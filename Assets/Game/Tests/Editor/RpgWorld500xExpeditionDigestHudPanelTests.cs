@@ -78,6 +78,56 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void ExpeditionDigestHudPanel_AllFourRegions_RejectsReopenAfterOwnerDisposal()
+        {
+            foreach (var spec in RpgExpandedWorldScale.AllSpecs)
+            {
+                var root = new GameObject("DigestDisposedOwner_" + spec.MapId);
+                try
+                {
+                    using (var boot = new RpgWorld500xSceneBootstrapper(
+                        initialMapId: spec.MapId, overrideTileSlices: new Sprite[] { null }))
+                    using (var panel = new RpgWorld500xExpeditionDigestHudPanel(root.transform, boot))
+                    {
+                        Assert.IsTrue(panel.Show(2f), spec.MapId.ToString());
+                        var canvas = root.transform.Find("World500xExpeditionDigestHudPanel");
+                        var refresh = canvas.Find("DigestModalBox/RefreshDigestButton").GetComponent<Button>();
+                        var close = canvas.Find("DigestModalBox/CloseDigestButton").GetComponent<Button>();
+                        var digest = panel.LastDigest;
+                        int refreshCount = panel.RefreshCount;
+                        string header = panel.HeaderText;
+                        string status = panel.StatusRibbonText;
+                        string risk = panel.RiskBannerText;
+                        string body = panel.DigestBodyText;
+
+                        boot.Dispose();
+                        refresh.onClick.Invoke();
+                        close.onClick.Invoke();
+                        Assert.IsFalse(panel.TryClickRefresh(9f));
+                        Assert.IsFalse(panel.TryClickClose());
+                        Assert.IsTrue(panel.Hide());
+                        Assert.IsFalse(panel.Show(12f), spec.MapId.ToString());
+                        Assert.IsFalse(panel.IsVisible);
+                        Assert.IsFalse(canvas.gameObject.activeSelf);
+                        panel.Refresh(15f);
+                        Assert.AreEqual(refreshCount, panel.RefreshCount);
+                        Assert.AreEqual(2f, panel.LastElapsedSeconds);
+                        Assert.AreEqual(digest, panel.LastDigest);
+                        Assert.AreEqual(header, panel.HeaderText);
+                        Assert.AreEqual(status, panel.StatusRibbonText);
+                        Assert.AreEqual(risk, panel.RiskBannerText);
+                        Assert.AreEqual(body, panel.DigestBodyText);
+                    }
+                    Assert.AreEqual(0, root.transform.childCount);
+                }
+                finally
+                {
+                    UnityEngine.Object.DestroyImmediate(root);
+                }
+            }
+        }
+
+        [Test]
         public void ExpeditionDigestHudPanel_DisabledCanvasRejectsInvisibleRefreshAndCloseUntilRestored()
         {
             var root = new GameObject("World500xDigestDisabledCanvas");
