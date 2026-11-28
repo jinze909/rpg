@@ -7,6 +7,54 @@ namespace Rpg.Tests.Editor
     public sealed class RpgWorld500xWorldAtlasHudPanelTests
     {
         [Test]
+        public void WorldAtlasHudPanel_AllFourRegions_RejectsReopenAfterOwnerDisposal()
+        {
+            foreach (var spec in RpgExpandedWorldScale.AllSpecs)
+            {
+                var root = new GameObject("AtlasDisposedOwner_" + spec.MapId);
+                try
+                {
+                    using (var boot = new RpgWorld500xSceneBootstrapper(
+                        initialMapId: spec.MapId, overrideTileSlices: new Sprite[] { null }))
+                    using (var panel = new RpgWorld500xWorldAtlasHudPanel(root.transform, boot))
+                    {
+                        Assert.IsTrue(panel.Show(), spec.MapId.ToString());
+                        var canvas = root.transform.Find("World500xAtlasHudPanel");
+                        Assert.IsNotNull(canvas);
+                        var rest = canvas.Find("AtlasModalBox/CampRestButton")
+                            .GetComponent<UnityEngine.UI.Button>().onClick;
+                        var summary = panel.LastAtlasSummary;
+                        int rows = panel.DisplayedRegionRowCount;
+                        string header = panel.HeaderText;
+                        string status = panel.StatusBannerText;
+                        string save = panel.LastCampSaveJson;
+
+                        boot.Dispose();
+                        rest.Invoke();
+                        Assert.IsFalse(panel.TryClickCampRest());
+                        Assert.IsTrue(panel.Hide());
+                        Assert.IsFalse(panel.Show(), spec.MapId.ToString());
+                        Assert.IsFalse(panel.IsVisible);
+                        Assert.IsFalse(canvas.gameObject.activeSelf);
+                        rest.Invoke();
+                        panel.Refresh();
+                        Assert.IsFalse(panel.TryClickCampRest());
+                        Assert.AreEqual(summary, panel.LastAtlasSummary);
+                        Assert.AreEqual(rows, panel.DisplayedRegionRowCount);
+                        Assert.AreEqual(header, panel.HeaderText);
+                        Assert.AreEqual(status, panel.StatusBannerText);
+                        Assert.AreEqual(save, panel.LastCampSaveJson);
+                    }
+                    Assert.AreEqual(0, root.transform.childCount);
+                }
+                finally
+                {
+                    UnityEngine.Object.DestroyImmediate(root);
+                }
+            }
+        }
+
+        [Test]
         public void WorldAtlasHudPanel_CapturesEncounterBlockedAndRecoveredFrames()
         {
             var root = new GameObject("WorldAtlasVisualEvidenceRoot");
