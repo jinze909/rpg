@@ -163,7 +163,8 @@ namespace Rpg.Soundwell
 
         public bool Show(RpgWorldMapId? destination = null, float elapsedSeconds = 0f)
         {
-            if (IsDisposed || _bootstrapper.IsDisposed)
+            if (IsDisposed || _bootstrapper.IsDisposed ||
+                (destination.HasValue && !_destinationButtons.ContainsKey(destination.Value)))
             {
                 return false;
             }
