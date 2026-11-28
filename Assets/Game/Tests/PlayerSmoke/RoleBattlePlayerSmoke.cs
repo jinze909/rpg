@@ -1,0 +1,278 @@
+#if RPG_TEST_PROFILE && !UNITY_EDITOR
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using GamingIsLove.Makinom;
+using GamingIsLove.ORKFramework;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
+using UnityEngine.InputSystem.UI;
+using UnityEngine.SceneManagement;
+using UnityEngine.UI;
+
+namespace Rpg.Soundwell
+{
+    internal sealed class RoleBattlePlayerSmoke : MonoBehaviour
+    {
+        private OrkRoleEncounter encounter;
+        private Mouse mouse;
+        private string prefix;
+        private int width, height;
+        private float deadline;
+        private string stage = "bootstrap";
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        private static void Initialize()
+        {
+            string[] args = Environment.GetCommandLineArgs();
+            int index = Array.IndexOf(args, "-rpg-role-battle");
+            if (index < 0) return;
+            if (index + 1 >= args.Length ||
+                !TryReadDimension(args, "-screen-width", out int width) ||
+                !TryReadDimension(args, "-screen-height", out int height))
+            {
+                Fail("Expected an artifact prefix and valid window dimensions.");
+                return;
+            }
+            var root = new GameObject("Role battle Player regression");
+            DontDestroyOnLoad(root);
+            var smoke = root.AddComponent<RoleBattlePlayerSmoke>();
+            smoke.prefix = args[index + 1];
+            smoke.width = width;
+            smoke.height = height;
+            Application.runInBackground = true;
+            Screen.SetResolution(smoke.width, smoke.height, FullScreenMode.Windowed);
+            smoke.deadline = Time.realtimeSinceStartup + 75f;
+        }
+
+        private static bool TryReadDimension(string[] args, string name, out int dimension)
+        {
+            dimension = 0;
+            int index = Array.IndexOf(args, name);
+            return index >= 0 && index + 1 < args.Length &&
+                int.TryParse(args[index + 1], out dimension) && dimension > 0;
+        }
+
+        private void Update()
+        {
+            if (Time.realtimeSinceStartup >= deadline)
+            {
+                enabled = false;
+                Fail($"Timed out during {stage}. Threat={encounter?.PendingThreat}, " +
+                    $"actor={encounter?.Party?.ChoosingRescuerIndex}, busy={encounter?.IsPresenting}.");
+            }
+        }
+
+        private IEnumerator Start()
+        {
+            while (Screen.width != width || Screen.height != height || !Maki.Initialized || !ORK.Initialized)
+                yield return null;
+            mouse = InputSystem.AddDevice<Mouse>();
+            while (EventSystem.current?.currentInputModule == null)
+                yield return null;
+            Button entry = GameObject.Find("Enter Soundwell button")?.GetComponent<Button>();
+            yield return Click(entry);
+
+            stage = "visible battle entry";
+            while ((encounter = FindAnyObjectByType<OrkRoleEncounter>()) == null ||
+                !encounter.IsActive || encounter.View == null)
+                yield return null;
+            Require(encounter.Party.Members.Count == 3 && AllyHealth().All(hp => hp == 16) && EnemyHealth() == 36,
+                "The visible entry must start a fresh three-rescuer battle.");
+            while (encounter.PendingThreat == OrkRoleEncounter.Threat.Gather)
+                yield return UseTurn();
+
+            stage = "unanswered lunge";
+            Require(encounter.PendingThreat == OrkRoleEncounter.Threat.Lunge, "Missing first lunge.");
+            while (encounter.IsPresenting || encounter.Party.ChoosingRescuerIndex < 0)
+                yield return null;
+            int threatened = encounter.TargetIndex;
+            int[] before = AllyHealth();
+            yield return Frame("threat", validateThreat: threatened);
+            while (encounter.PendingThreat == OrkRoleEncounter.Threat.Lunge)
+                yield return UseTurn();
+            Require(encounter.PendingThreat == OrkRoleEncounter.Threat.Howl, "Lunge never resolved into a howl.");
+            int[] wounded = AllyHealth();
+            Require((uint)threatened < (uint)wounded.Length, "Lunge had no live allied target.");
+            for (int i = 0; i < wounded.Length; i++)
+                Require(wounded[i] == before[i] - (i == threatened ? 8 : 0),
+                    $"Lunge on slot {threatened}, slot {i} HP {before[i]} -> {wounded[i]}.");
+            Debug.Log($"Role battle lunge: slot {threatened} HP {before[threatened]} -> {wounded[threatened]}.");
+            yield return Frame("wounded");
+
+            stage = "muffled howl";
+            bool sawInterruption = false;
+            while (encounter.PendingThreat == OrkRoleEncounter.Threat.Howl)
+            {
+                yield return UseTurn();
+                if (encounter.IsInterrupted && !sawInterruption)
+                {
+                    yield return Frame("interrupted");
+                    sawInterruption = true;
+                }
+            }
+            Require(sawInterruption && encounter.IsExposed && wounded.SequenceEqual(AllyHealth()),
+                "Muffling the howl must preserve each ally's ORK HP and open a counterattack.");
+
+            stage = "breaker counterattack";
+            while (encounter.Party.ChoosingRescuerIndex != 1 || encounter.IsPresenting ||
+                !encounter.View.PrimaryButton.IsInteractable())
+                yield return UseTurn();
+            int previous = EnemyHealth();
+            Require(encounter.IsExposed && previous >= 10, "Missing full punish window.");
+            yield return Click(encounter.View.PrimaryButton);
+            // The base attack and role bonus may arrive on different frames.
+            while (previous - EnemyHealth() < 10) yield return null;
+            int damage = previous - EnemyHealth();
+            Require(!encounter.IsExposed && damage >= 10,
+                $"Breaker's single heavy dealt {damage} HP or left the opening unspent.");
+            yield return Frame("punish");
+            stage = "retreat to the visible entry";
+            while (!encounter.View.RetreatButton.IsInteractable()) yield return null;
+            yield return Click(encounter.View.RetreatButton);
+            while (SceneManager.GetActiveScene().name != SoundwellEntrance.BootstrapSceneName)
+                yield return null;
+            Debug.Log($"RPG_ROLE_BATTLE_VALIDATED {width}x{height} lungeDamage={before[threatened] - wounded[threatened]} " +
+                $"cancelledHowlDamage=0 singleHeavyDamage={damage}");
+            Application.Quit(0);
+        }
+
+        // Vanguard and breaker attack; support muffles the howl or bandages
+        // before it. The test leaves the first lunge uncovered and unopposed.
+        private IEnumerator UseTurn()
+        {
+            if (!encounter.IsActive)
+                Fail("Battle ended while waiting for " + stage);
+            if (encounter.IsPresenting || encounter.Party.ChoosingRescuerIndex < 0)
+            {
+                yield return null;
+                yield break;
+            }
+            Button command = encounter.CanChoose(0) ? encounter.View.PrimaryButton : encounter.View.SecondaryButton;
+            if (command.IsInteractable())
+                yield return Click(command);
+            else
+                yield return null;
+        }
+
+        private void AssertThreatInViewport(int threatened)
+        {
+            Camera camera = Camera.main;
+            Require(camera != null && !string.IsNullOrWhiteSpace(encounter.View.ThreatLabel.text),
+                "The battle needs a camera and a readable threat label.");
+            var world = camera.pixelRect;
+            var top = (RectTransform)encounter.View.ThreatLabel.transform.parent;
+            var bottom = (RectTransform)encounter.View.PrimaryButton.transform.parent;
+            Require(FitScreen(top, out var topRect) && topRect.yMin >= world.yMax - 1f &&
+                    FitScreen(bottom, out var bottomRect) && bottomRect.yMax <= world.yMin + 1f,
+                $"The {width}x{height} HUD must leave the battle area unobstructed.");
+            var actors = encounter.Party.Members.Append(encounter.Party.Beast);
+            int index = 0;
+            foreach (var actor in actors)
+            {
+                var sprite = actor.GameObject.GetComponentsInChildren<SpriteRenderer>()
+                    .SingleOrDefault(renderer => renderer.name == $"Rescue actor visual {index}");
+                Require(sprite != null && sprite.enabled && sprite.sprite != null &&
+                        ProjectsIntoWorld(camera, sprite.bounds.min) &&
+                        ProjectsIntoWorld(camera, sprite.bounds.max),
+                    $"Battle actor {index} is missing or clipped at {width}x{height}.");
+                index++;
+            }
+            var line = encounter.GetComponentsInChildren<LineRenderer>()
+                .SingleOrDefault(renderer => renderer.enabled && renderer.positionCount > 1 &&
+                    renderer.name == $"Queued beast target {threatened}");
+            Require(line != null && ProjectsIntoWorld(camera, line.GetPosition(0)) &&
+                    ProjectsIntoWorld(camera, line.GetPosition(1)),
+                $"The lunge target line must stay visible at {width}x{height}.");
+        }
+
+        private static bool ProjectsIntoWorld(Camera camera, Vector3 position)
+        {
+            Vector3 screen = camera.WorldToScreenPoint(position);
+            return screen.z >= camera.nearClipPlane && screen.z <= camera.farClipPlane &&
+                camera.pixelRect.Contains(screen);
+        }
+
+        private static bool FitScreen(RectTransform rect, out Rect screenRect)
+        {
+            var corners = new Vector3[4];
+            rect.GetWorldCorners(corners);
+            Vector2 min = RectTransformUtility.WorldToScreenPoint(null, corners[0]);
+            Vector2 max = RectTransformUtility.WorldToScreenPoint(null, corners[2]);
+            screenRect = Rect.MinMaxRect(min.x, min.y, max.x, max.y);
+            return min.x >= -1f && min.y >= -1f &&
+                max.x <= Screen.width + 1f && max.y <= Screen.height + 1f;
+        }
+
+        private IEnumerator Click(Button expected)
+        {
+            var system = EventSystem.current;
+            Require(expected != null && expected.IsInteractable() && system != null &&
+                system.currentInputModule is InputSystemUIInputModule, "Expected a live Input System button at " + stage);
+            Canvas.ForceUpdateCanvases();
+            Require(FitScreen((RectTransform)expected.transform, out var rect),
+                expected.name + " is clipped in " + stage);
+            Vector2 point = rect.center;
+            var hits = new List<RaycastResult>();
+            system.RaycastAll(new PointerEventData(system) { position = point }, hits);
+            Require(hits.Count > 0 &&
+                hits[0].gameObject.GetComponentInParent<Button>() == expected,
+                expected.name + " is blocked in " + stage);
+            var position = new MouseState { position = point };
+            InputSystem.QueueStateEvent(mouse, position);
+            yield return null;
+            InputSystem.QueueStateEvent(mouse, position.WithButton(MouseButton.Left));
+            yield return null;
+            InputSystem.QueueStateEvent(mouse, position);
+            yield return null;
+        }
+
+        private int[] AllyHealth() => encounter.Party.Members
+            .Select(actor => actor.Status[OrkPartyBridge.HealthStatusIndex].GetValue()).ToArray();
+
+        private int EnemyHealth() => encounter.Party.Beast.Status[OrkPartyBridge.HealthStatusIndex].GetValue();
+
+        private IEnumerator Frame(string name, int validateThreat = -1)
+        {
+            yield return new WaitForEndOfFrame();
+            Require(Screen.width == width && Screen.height == height, "Window size changed during " + name);
+            var image = new Texture2D(width, height, TextureFormat.RGB24, false);
+            try
+            {
+                image.ReadPixels(new Rect(0, 0, width, height), 0, 0);
+                image.Apply(false);
+                File.WriteAllBytes(prefix + "-" + name + ".png", image.EncodeToPNG());
+            }
+            finally
+            {
+                Destroy(image);
+            }
+            // Check framing after rendering. Pixel Perfect can modify the
+            // camera viewport when it prepares the actual rendered frame.
+            if (validateThreat >= 0)
+                AssertThreatInViewport(validateThreat);
+        }
+
+        private static void Require(bool condition, string message)
+        {
+            if (!condition) Fail(message);
+        }
+
+        private static void Fail(string message)
+        {
+            Debug.LogError("Role battle Player regression failed. " + message);
+            Application.Quit(2);
+            throw new InvalidOperationException(message);
+        }
+
+        private void OnDestroy()
+        {
+            if (mouse != null && mouse.added) InputSystem.RemoveDevice(mouse);
+        }
+    }
+}
+#endif

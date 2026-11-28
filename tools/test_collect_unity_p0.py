@@ -4,6 +4,7 @@ import hashlib
 import io
 import json
 import re
+import struct
 import sys
 import tempfile
 import unittest
@@ -37,6 +38,7 @@ from collect_unity_p0 import (
     validate_memory_phases,
     validate_soundwell_route_starts,
     validate_build_profile_player,
+    validate_role_battle_player_frames,
     MEMORY_PHASES,
 )
 from restore_unity_p0 import restore, validate_candidate_contents, validate_manifest
@@ -386,7 +388,7 @@ class BuildProfilePlayerEvidenceTests(unittest.TestCase):
             "result": "Succeeded", "development_build": True,
             "total_errors": 0, "executable_bytes": 40000,
             "build_report_bytes": 90000, "data_directory_present": True, "save_restart_passed": True,
-            "portrait_hud_passed": True,
+            "portrait_hud_passed": True, "role_battle_passed": True,
             "environment": "Unity Linux Editor CI; real Player; not a user device",
         }
 
@@ -395,16 +397,34 @@ class BuildProfilePlayerEvidenceTests(unittest.TestCase):
         for name, changed in [
             ("no_executable", 0), ("non_linux", 1), ("test_as_release", False),
             ("wrong_scenes", []), ("bad_backend", "Other"),
-            ("missing_restart", False), ("portrait_hud", False),
+            ("missing_restart", False), ("portrait_hud", False), ("role_battle", False),
         ]:
             with self.subTest(name=name):
                 report = self.sample()
                 key = {"no_executable": "executable_bytes", "non_linux": "target",
                        "test_as_release": "development_build", "wrong_scenes": "scenes",
                        "bad_backend": "scripting_backend",
-                       "missing_restart": "save_restart_passed", "portrait_hud": "portrait_hud_passed"}[name]
+                       "missing_restart": "save_restart_passed", "portrait_hud": "portrait_hud_passed",
+                       "role_battle": "role_battle_passed"}[name]
                 report[key] = changed
                 self.assertTrue(validate_build_profile_player(report))
+
+    def test_requires_each_native_role_battle_frame_at_its_window_size(self):
+        with tempfile.TemporaryDirectory() as directory:
+            builds = Path(directory)
+            for width, height in ((960, 540), (320, 800)):
+                for stage in ("threat", "wounded", "interrupted", "punish"):
+                    frame = builds / f"role-battle-{width}x{height}-{stage}.png"
+                    frame.write_bytes(
+                        b"\x89PNG\r\n\x1a\n\x00\x00\x00\x0dIHDR"
+                        + struct.pack(">II", width, height) + b"\x00" * 1024
+                    )
+            self.assertEqual(validate_role_battle_player_frames(builds), [])
+            portrait = builds / "role-battle-320x800-interrupted.png"
+            portrait.write_bytes((builds / "role-battle-960x540-interrupted.png").read_bytes())
+            self.assertEqual(len(validate_role_battle_player_frames(builds)), 1)
+            portrait.unlink()
+            self.assertEqual(len(validate_role_battle_player_frames(builds)), 1)
 
 
 class MemoryPhasesEvidenceTests(unittest.TestCase):
