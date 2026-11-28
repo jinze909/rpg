@@ -190,7 +190,8 @@ namespace Rpg.Soundwell
 
         public bool Show(RpgWorld500xDangerBriefFilter? filter = null, float elapsedSeconds = 0f)
         {
-            if (IsDisposed || _bootstrapper.IsDisposed)
+            if (IsDisposed || _bootstrapper.IsDisposed ||
+                (filter.HasValue && !IsKnownFilter(filter.Value)))
             {
                 return false;
             }
@@ -218,8 +219,19 @@ namespace Rpg.Soundwell
             return true;
         }
 
+        private static bool IsKnownFilter(RpgWorld500xDangerBriefFilter filter)
+        {
+            return filter == RpgWorld500xDangerBriefFilter.UnclearedOnly ||
+                filter == RpgWorld500xDangerBriefFilter.AllZones;
+        }
+
         public bool TrySelectFilter(RpgWorld500xDangerBriefFilter filter)
         {
+            if (!IsKnownFilter(filter))
+            {
+                return false;
+            }
+
             Button btn = filter == RpgWorld500xDangerBriefFilter.UnclearedOnly
                 ? _unclearedTabButton
                 : _allZonesTabButton;
@@ -236,7 +248,8 @@ namespace Rpg.Soundwell
             int minEffectiveThreatLevel = 1,
             RpgWorld500xThreatTier? tierFilter = null)
         {
-            if (!CanClick(_refreshButton))
+            if (!CanClick(_refreshButton) ||
+                (tierFilter.HasValue && !Enum.IsDefined(typeof(RpgWorld500xThreatTier), tierFilter.Value)))
             {
                 return false;
             }
