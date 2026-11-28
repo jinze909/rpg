@@ -8,6 +8,66 @@ namespace Rpg.Tests.Editor
     public sealed class RpgWorld500xSaveSlotHudPanelTests
     {
         [Test]
+        public void SaveSlotHudPanel_AllFourRegions_RejectsReopenAfterOwnerDisposal()
+        {
+            foreach (var spec in RpgExpandedWorldScale.AllSpecs)
+            {
+                var root = new GameObject("SaveSlotDisposedOwner_" + spec.MapId);
+                try
+                {
+                    var storage = new RpgWorld500xInMemorySaveSlotStorage();
+                    var manager = new RpgWorld500xSaveSlotManager(storage);
+                    const RpgWorld500xSaveSlotId slot = RpgWorld500xSaveSlotId.Slot1;
+                    string key = RpgWorld500xSaveSlotManager.GetStorageKey(slot);
+                    using (var boot = new RpgWorld500xSceneBootstrapper(
+                        initialMapId: spec.MapId, overrideTileSlices: new Sprite[] { null }))
+                    using (var panel = new RpgWorld500xSaveSlotHudPanel(root.transform, boot, manager))
+                    {
+                        boot.Driver.Facade.BountyAndSupply.AddSaltSilver(40);
+                        Assert.IsTrue(panel.Show(), spec.MapId.ToString());
+                        Assert.IsTrue(panel.TryClickSave(slot));
+                        Assert.IsTrue(storage.TryRead(key, out string original));
+                        boot.Driver.Facade.BountyAndSupply.AddSaltSilver(60);
+                        var canvas = root.transform.Find("World500xSaveSlotHudPanel");
+                        var row = canvas.Find("SaveSlotModalBox/SaveSlotRows/SaveSlotRow_Slot1");
+                        var save = row.Find("SaveButton").GetComponent<UnityEngine.UI.Button>().onClick;
+                        var load = row.Find("LoadButton").GetComponent<UnityEngine.UI.Button>().onClick;
+                        var delete = row.Find("DeleteButton").GetComponent<UnityEngine.UI.Button>().onClick;
+                        string header = panel.HeaderText;
+                        string status = panel.StatusText;
+                        int rows = panel.DisplayedSlotRowCount;
+
+                        boot.Dispose();
+                        save.Invoke();
+                        load.Invoke();
+                        delete.Invoke();
+                        Assert.IsFalse(panel.TryClickSave(slot));
+                        Assert.IsFalse(panel.TryClickLoad(slot));
+                        Assert.IsFalse(panel.TryClickDelete(slot));
+                        Assert.IsTrue(panel.Hide());
+                        Assert.IsFalse(panel.Show(), spec.MapId.ToString());
+                        Assert.IsFalse(panel.IsVisible);
+                        Assert.IsFalse(canvas.gameObject.activeSelf);
+                        save.Invoke();
+                        load.Invoke();
+                        delete.Invoke();
+                        panel.Refresh();
+                        Assert.AreEqual(header, panel.HeaderText);
+                        Assert.AreEqual(status, panel.StatusText);
+                        Assert.AreEqual(rows, panel.DisplayedSlotRowCount);
+                        Assert.IsTrue(storage.TryRead(key, out string unchanged));
+                        Assert.AreEqual(original, unchanged);
+                    }
+                    Assert.AreEqual(0, root.transform.childCount);
+                }
+                finally
+                {
+                    UnityEngine.Object.DestroyImmediate(root);
+                }
+            }
+        }
+
+        [Test]
         public void SaveSlotHudPanel_DisabledCanvasRejectsSaveLoadAndDeleteUntilRestored()
         {
             var root = new GameObject("SaveSlotDisabledCanvasRoot");
