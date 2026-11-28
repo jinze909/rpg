@@ -8,6 +8,68 @@ namespace Rpg.Tests.Editor
     public sealed class RpgWorld500xBestiaryHudPanelTests
     {
         [Test]
+        public void BestiaryHudPanel_AllFourRegions_RejectsUnknownTierWithoutChangingStudyState()
+        {
+            var invalidTier = (RpgWorld500xThreatTier)255;
+            foreach (var spec in RpgExpandedWorldScale.AllSpecs)
+            {
+                var root = new GameObject("BestiaryUnknownTier_" + spec.MapId);
+                try
+                {
+                    using (var boot = new RpgWorld500xSceneBootstrapper(
+                        initialMapId: spec.MapId, overrideTileSlices: new Sprite[] { null }))
+                    using (var panel = new RpgWorld500xBestiaryHudPanel(root.transform, boot))
+                    {
+                        var facade = boot.Driver.Facade;
+                        var dossiers = facade.ThreatCodex.BuildMapDossiers(facade.Session.Host.Layout);
+                        Assert.Greater(dossiers.Count, 0, spec.MapId.ToString());
+                        var dossier = dossiers[0];
+                        var tier = dossier.Profile.Tier;
+                        int initialSilver = facade.BountyAndSupply.SaltSilverBalance;
+
+                        Assert.IsTrue(panel.Show());
+                        Assert.IsTrue(panel.TrySetUnstudiedOnly(true));
+                        Assert.IsTrue(panel.TrySetTierFilter(tier));
+                        int rows = panel.DisplayedDossierRowCount;
+                        int studied = panel.StudiedCount;
+                        int remaining = panel.RemainingStudySilver;
+                        string header = panel.HeaderText;
+                        string detail = panel.DetailText;
+                        string summary = panel.CodexSummaryText;
+                        Assert.Greater(rows, 0);
+
+                        Assert.IsFalse(panel.TrySetTierFilter(invalidTier));
+                        Assert.IsTrue(panel.IsVisible);
+                        Assert.IsTrue(panel.UnstudiedOnly);
+                        Assert.AreEqual(tier, panel.TierFilter);
+                        Assert.AreEqual(rows, panel.DisplayedDossierRowCount);
+                        Assert.AreEqual(studied, panel.StudiedCount);
+                        Assert.AreEqual(remaining, panel.RemainingStudySilver);
+                        Assert.AreEqual(header, panel.HeaderText);
+                        Assert.AreEqual(detail, panel.DetailText);
+                        Assert.AreEqual(summary, panel.CodexSummaryText);
+                        Assert.AreEqual(initialSilver, facade.BountyAndSupply.SaltSilverBalance);
+                        Assert.AreEqual(spec.MapId, facade.CurrentMapId);
+
+                        Assert.IsTrue(panel.TryClickStudyDossier(dossier.MarkerId));
+                        Assert.AreEqual(studied + 1, panel.StudiedCount);
+                        Assert.AreEqual(initialSilver + dossier.Profile.CodexStudySilverBonus,
+                            facade.BountyAndSupply.SaltSilverBalance);
+                        Assert.IsFalse(panel.TryClickStudyDossier(dossier.MarkerId));
+                        Assert.IsTrue(panel.TrySetTierFilter(null));
+                        Assert.IsNull(panel.TierFilter);
+                        Assert.IsTrue(panel.Hide());
+                    }
+                    Assert.AreEqual(0, root.transform.childCount);
+                }
+                finally
+                {
+                    UnityEngine.Object.DestroyImmediate(root);
+                }
+            }
+        }
+
+        [Test]
         public void BestiaryHudPanel_AllFourRegions_RejectsReopenAfterOwnerDisposal()
         {
             foreach (var spec in RpgExpandedWorldScale.AllSpecs)
