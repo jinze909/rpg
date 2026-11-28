@@ -192,7 +192,7 @@ namespace Rpg.Soundwell
 
         public bool Show(RpgWorld500xGazetteerHudTab? tab = null)
         {
-            if (IsDisposed)
+            if (IsDisposed || _bootstrapper.IsDisposed || (tab.HasValue && !IsKnownTab(tab.Value)))
             {
                 return false;
             }
@@ -220,8 +220,19 @@ namespace Rpg.Soundwell
             return true;
         }
 
+        private static bool IsKnownTab(RpgWorld500xGazetteerHudTab tab)
+        {
+            return tab == RpgWorld500xGazetteerHudTab.RegionOverview ||
+                tab == RpgWorld500xGazetteerHudTab.SearchResults;
+        }
+
         public bool TrySelectTab(RpgWorld500xGazetteerHudTab tab)
         {
+            if (!IsKnownTab(tab))
+            {
+                return false;
+            }
+
             Button btn = tab == RpgWorld500xGazetteerHudTab.RegionOverview
                 ? _overviewTabButton
                 : _searchTabButton;
