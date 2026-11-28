@@ -8,6 +8,76 @@ namespace Rpg.Tests.Editor
     public sealed class RpgWorld500xWorldGazetteerHudPanelTests
     {
         [Test]
+        public void WorldGazetteerHudPanel_AllFourRegions_RejectsInvalidTabAndDisposedOwner()
+        {
+            var invalidTab = (RpgWorld500xGazetteerHudTab)255;
+            foreach (var spec in RpgExpandedWorldScale.AllSpecs)
+            {
+                var root = new GameObject("GazetteerDisposedOwner_" + spec.MapId);
+                try
+                {
+                    using (var boot = new RpgWorld500xSceneBootstrapper(
+                        initialMapId: spec.MapId, overrideTileSlices: new Sprite[] { null }))
+                    using (var panel = new RpgWorld500xWorldGazetteerHudPanel(root.transform, boot))
+                    {
+                        Assert.IsFalse(panel.Show(invalidTab));
+                        Assert.IsFalse(panel.IsVisible);
+                        Assert.AreEqual(RpgWorld500xGazetteerHudTab.RegionOverview, panel.ActiveTab);
+                        Assert.IsTrue(panel.Show());
+                        Assert.IsTrue(panel.TrySearch("港区航标巡查", filterActiveMapOnly: false));
+                        Assert.IsTrue(panel.TrySetPreferSafestRoute(true));
+                        var canvas = root.transform.Find("World500xWorldGazetteerHudPanel");
+                        var modal = canvas.Find("GazetteerModalBox");
+                        var overview = modal.Find("Tab_RegionOverview").GetComponent<Button>();
+                        var scope = modal.Find("ToggleSearchScopeButton").GetComponent<Button>();
+                        var clear = modal.Find("ClearSearchButton").GetComponent<Button>();
+                        var close = modal.Find("CloseGazetteerButton").GetComponent<Button>();
+                        int rows = panel.DisplayedRowCount;
+                        int hits = panel.LastSearchHitCount;
+                        string query = panel.SearchQuery;
+                        string header = panel.HeaderText;
+                        string status = panel.StatusText;
+
+                        Assert.IsFalse(panel.TrySelectTab(invalidTab));
+                        Assert.IsFalse(panel.Show(invalidTab));
+                        Assert.IsTrue(panel.IsVisible);
+                        Assert.AreEqual(RpgWorld500xGazetteerHudTab.SearchResults, panel.ActiveTab);
+                        Assert.AreEqual(status, panel.StatusText);
+                        Assert.AreEqual(rows, panel.DisplayedRowCount);
+
+                        boot.Dispose();
+                        overview.onClick.Invoke();
+                        scope.onClick.Invoke();
+                        clear.onClick.Invoke();
+                        close.onClick.Invoke();
+                        Assert.IsFalse(panel.TrySelectTab(RpgWorld500xGazetteerHudTab.RegionOverview));
+                        Assert.IsFalse(panel.TrySearch("声井测绘初录", true));
+                        Assert.IsFalse(panel.TryToggleSafestRoute());
+                        Assert.IsTrue(panel.Hide());
+                        Assert.IsFalse(panel.Show(RpgWorld500xGazetteerHudTab.RegionOverview));
+                        Assert.IsFalse(panel.Show());
+                        Assert.IsFalse(panel.IsVisible);
+                        Assert.IsFalse(canvas.gameObject.activeSelf);
+                        panel.Refresh();
+                        Assert.AreEqual(RpgWorld500xGazetteerHudTab.SearchResults, panel.ActiveTab);
+                        Assert.IsFalse(panel.FilterActiveMapOnly);
+                        Assert.IsTrue(panel.PreferSafestRoute);
+                        Assert.AreEqual(query, panel.SearchQuery);
+                        Assert.AreEqual(rows, panel.DisplayedRowCount);
+                        Assert.AreEqual(hits, panel.LastSearchHitCount);
+                        Assert.AreEqual(header, panel.HeaderText);
+                        Assert.AreEqual(status, panel.StatusText);
+                    }
+                    Assert.AreEqual(0, root.transform.childCount);
+                }
+                finally
+                {
+                    UnityEngine.Object.DestroyImmediate(root);
+                }
+            }
+        }
+
+        [Test]
         public void WorldGazetteerHudPanel_DisabledCanvasRejectsSearchScopeAndRouteChangesUntilRestored()
         {
             var root = new GameObject("GazetteerDisabledCanvasRoot");
