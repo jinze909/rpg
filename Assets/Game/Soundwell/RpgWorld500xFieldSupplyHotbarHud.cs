@@ -17,6 +17,7 @@ namespace Rpg.Soundwell
         private readonly RpgWorld500xSceneBootstrapper _bootstrapper;
         private readonly RpgWorld500xFieldSupplyUseService _supplyUseService;
         private readonly Func<float> _clockSecondsProvider;
+        private readonly Func<bool> _canReceiveWorldInput;
         private readonly GameObject _rootObject;
         private readonly Canvas _canvas;
         private readonly Text _feedbackText;
@@ -46,13 +47,15 @@ namespace Rpg.Soundwell
             Transform parent,
             RpgWorld500xSceneBootstrapper bootstrapper,
             RpgWorld500xFieldSupplyUseService supplyUseService = null,
-            Func<float> clockSecondsProvider = null)
+            Func<float> clockSecondsProvider = null,
+            Func<bool> canReceiveWorldInput = null)
         {
             _bootstrapper = bootstrapper ?? throw new ArgumentNullException(nameof(bootstrapper));
             // A standalone hotbar must consume from the same authoritative
             // inventory that the merchant, world HUD and saved game use.
             _supplyUseService = supplyUseService ?? _bootstrapper.CreateFieldSupplyUseService();
             _clockSecondsProvider = clockSecondsProvider ?? (() => Time.unscaledTime);
+            _canReceiveWorldInput = canReceiveWorldInput ?? (() => true);
             _font = ResolveUiFont();
 
             _rootObject = new GameObject("World500xFieldSupplyHotbarHud", typeof(RectTransform), typeof(Canvas));
@@ -207,7 +210,8 @@ namespace Rpg.Soundwell
 
         private bool CanReceiveInput()
         {
-            return !IsDisposed && !_bootstrapper.IsDisposed && _canvas != null && _canvas.isActiveAndEnabled;
+            return !IsDisposed && !_bootstrapper.IsDisposed && _canvas != null &&
+                _canvas.isActiveAndEnabled && _canReceiveWorldInput();
         }
 
         private bool TryUseSupply(string itemId, float now)
