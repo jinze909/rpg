@@ -105,5 +105,74 @@ namespace Rpg.Tests.Editor
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }
+
+        [Test]
+        public void AllFourRegions_ReconHudRejectsInvalidFilterAndClockWithoutLosingPings()
+        {
+            Assert.AreEqual(4, RpgExpandedWorldScale.AllSpecs.Count);
+            foreach (var spec in RpgExpandedWorldScale.AllSpecs)
+            {
+                string context = spec.MapId.ToString();
+                var root = new GameObject("ReconInvalidRequest_" + spec.MapId);
+                try
+                {
+                    using (var boot = new RpgWorld500xSceneBootstrapper(
+                        initialMapId: spec.MapId, overrideTileSlices: new Sprite[] { null }))
+                    using (var bar = new RpgWorld500xReconPulseHudBar(root.transform, boot, cooldownSeconds: 4f))
+                    {
+                        var invalid = (RpgWorld500xReconPingKind)255;
+                        string initialBanner = bar.BannerText;
+                        Assert.IsFalse(bar.TrySetFilterKind(invalid), context);
+                        Assert.IsNull(bar.ActiveFilterKind, context);
+                        Assert.AreEqual(initialBanner, bar.BannerText, context);
+                        Assert.IsFalse(bar.TryClickPulseScan(-1f), context);
+                        Assert.IsTrue(bar.IsScanButtonInteractable, context);
+
+                        Assert.IsTrue(bar.TryClickPulseScan(10f), context);
+                        Assert.Greater(bar.LastPingCount, 0, context);
+                        var kind = bar.LastPings[0].Kind;
+                        Assert.IsTrue(bar.TrySetFilterKind(kind), context);
+                        Assert.IsTrue(bar.TryClickPulseScan(14f), context);
+                        Assert.Greater(bar.LastPingCount, 0, context);
+
+                        int count = bar.LastPingCount;
+                        string pings = bar.PingsText;
+                        string banner = bar.BannerText;
+                        bar.UpdateCooldownDisplay(15f);
+                        string cooldown = bar.ButtonLabelText;
+                        Assert.AreEqual("冷却中 (3s)", cooldown, context);
+
+                        Assert.IsFalse(bar.TrySetFilterKind(invalid), context);
+                        foreach (float badClock in new[] { -1f, float.NaN, float.PositiveInfinity, float.NegativeInfinity })
+                        {
+                            bar.UpdateCooldownDisplay(badClock);
+                            Assert.IsFalse(bar.TryClickPulseScan(badClock), context);
+                            Assert.AreEqual(kind, bar.ActiveFilterKind, context);
+                            Assert.AreEqual(count, bar.LastPingCount, context);
+                            Assert.AreEqual(pings, bar.PingsText, context);
+                            Assert.AreEqual(banner, bar.BannerText, context);
+                            Assert.AreEqual(cooldown, bar.ButtonLabelText, context);
+                            Assert.IsFalse(bar.IsScanButtonInteractable, context);
+                        }
+
+                        Assert.IsTrue(bar.TryPreviewNearestForActiveFilter(out var nearest), context);
+                        Assert.AreEqual(kind, nearest.Kind, context);
+                        Assert.IsFalse(bar.TryClickPulseScan(17f), context);
+                        Assert.IsTrue(bar.TryClickPulseScan(18f), context);
+                        Assert.Greater(bar.LastPingCount, 0, context);
+                        Assert.IsTrue(bar.TrySetFilterKind(null), context);
+                        Assert.IsNull(bar.ActiveFilterKind, context);
+                        Assert.AreEqual(0, bar.LastPingCount, context);
+                        Assert.IsFalse(bar.TryClickPulseScan(19f), context);
+                    }
+                    Assert.AreEqual(0, root.transform.childCount, context);
+                }
+                finally
+                {
+                    UnityEngine.Object.DestroyImmediate(root);
+                }
+            }
+        }
+
     }
 }
