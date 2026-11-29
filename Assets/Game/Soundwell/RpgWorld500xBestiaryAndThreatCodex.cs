@@ -193,6 +193,7 @@ namespace Rpg.Soundwell
         private readonly Func<string, int> _getInt;
         private readonly Action<string, int> _setInt;
         private readonly Action<RpgWorld500xDangerZoneDossier> _onDossierStudied;
+        private bool _studyInProgress;
 
         public RpgWorld500xThreatCodexService(
             Func<string, int> getInt = null,
@@ -223,7 +224,7 @@ namespace Rpg.Soundwell
             dossier = default;
             // Only real danger zones in the requested region can earn a study
             // reward, and a read-only codex cannot persist a study.
-            if (_setInt == null || !Enum.IsDefined(typeof(RpgWorldMapId), mapId) ||
+            if (_studyInProgress || _setInt == null || !Enum.IsDefined(typeof(RpgWorldMapId), mapId) ||
                 string.IsNullOrWhiteSpace(markerId) ||
                 !RpgWorldLandmarkCatalog.TryGetMarker(mapId, markerId, out RpgMapLandmarkMarker marker) ||
                 marker.Category != RpgMapMarkerCategory.DangerZone)
@@ -231,16 +232,27 @@ namespace Rpg.Soundwell
                 return false;
             }
 
-            dossier = GetDossier(mapId, marker.Id);
-            if (dossier.IsStudied)
+            // Reserve before calling external readers, writers or reward callbacks.
+            _studyInProgress = true;
+            try
             {
-                return false;
-            }
+                dossier = GetDossier(mapId, marker.Id);
+                if (dossier.IsStudied)
+                    return false;
 
-            _setInt(CodexKey(marker.Id), 1);
-            dossier = new RpgWorld500xDangerZoneDossier(mapId, markerId, dossier.Profile, true);
-            _onDossierStudied?.Invoke(dossier);
-            return true;
+                string key = CodexKey(marker.Id);
+                _setInt(key, 1);
+                if (_getInt(key) != 1)
+                    return false;
+
+                dossier = new RpgWorld500xDangerZoneDossier(mapId, markerId, dossier.Profile, true);
+                _onDossierStudied?.Invoke(dossier);
+                return true;
+            }
+            finally
+            {
+                _studyInProgress = false;
+            }
         }
 
         public List<RpgWorld500xDangerZoneDossier> BuildMapDossiers(RpgWorld500xMapLayout layout)
