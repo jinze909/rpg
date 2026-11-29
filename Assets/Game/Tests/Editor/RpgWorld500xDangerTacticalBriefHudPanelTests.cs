@@ -10,6 +10,70 @@ namespace Rpg.Tests.Editor
     public sealed class RpgWorld500xDangerTacticalBriefHudPanelTests
     {
         [Test]
+        public void DangerTacticalBriefHudPanel_AllFourRegions_RejectsUnknownFiltersWithoutMutatingState()
+        {
+            var invalidFilter = (RpgWorld500xDangerBriefFilter)255;
+            var invalidTier = (RpgWorld500xThreatTier)255;
+            foreach (var spec in RpgExpandedWorldScale.AllSpecs)
+            {
+                var root = new GameObject("DangerBriefUnknownFilters_" + spec.MapId);
+                try
+                {
+                    using (var boot = new RpgWorld500xSceneBootstrapper(
+                        initialMapId: spec.MapId, overrideTileSlices: new Sprite[] { null }))
+                    using (var panel = new RpgWorld500xDangerTacticalBriefHudPanel(root.transform, boot))
+                    {
+                        var canvas = root.transform.Find("World500xDangerTacticalBriefHudPanel");
+                        int initialRows = panel.DisplayedRowCount;
+                        string initialHeader = panel.HeaderText;
+                        Assert.IsFalse(panel.Show(invalidFilter, 99f));
+                        Assert.IsFalse(panel.IsVisible);
+                        Assert.IsFalse(canvas.gameObject.activeSelf);
+                        Assert.AreEqual(RpgWorld500xDangerBriefFilter.UnclearedOnly, panel.ActiveFilter);
+                        Assert.AreEqual(initialRows, panel.DisplayedRowCount);
+                        Assert.AreEqual(initialHeader, panel.HeaderText);
+
+                        Assert.IsTrue(panel.Show(RpgWorld500xDangerBriefFilter.UnclearedOnly, 5f));
+                        Assert.IsTrue(panel.TrySetThreatCriteria(2, RpgWorld500xThreatTier.ElitePatrol));
+                        int rows = panel.DisplayedRowCount;
+                        string header = panel.HeaderText;
+                        string ribbon = panel.SummaryRibbonText;
+                        string payout = panel.PayoutSummaryText;
+                        string reputation = panel.FirstClearSummaryText;
+
+                        Assert.IsFalse(panel.Show(invalidFilter, 99f));
+                        Assert.IsFalse(panel.TrySelectFilter(invalidFilter));
+                        Assert.IsFalse(panel.TrySetThreatCriteria(5, invalidTier));
+                        Assert.IsTrue(panel.IsVisible);
+                        Assert.IsTrue(canvas.gameObject.activeSelf);
+                        Assert.AreEqual(RpgWorld500xDangerBriefFilter.UnclearedOnly, panel.ActiveFilter);
+                        Assert.AreEqual(2, panel.MinEffectiveThreatLevel);
+                        Assert.AreEqual(RpgWorld500xThreatTier.ElitePatrol, panel.TierFilter);
+                        Assert.AreEqual(rows, panel.DisplayedRowCount);
+                        Assert.AreEqual(header, panel.HeaderText);
+                        Assert.AreEqual(ribbon, panel.SummaryRibbonText);
+                        Assert.AreEqual(payout, panel.PayoutSummaryText);
+                        Assert.AreEqual(reputation, panel.FirstClearSummaryText);
+                        Assert.AreEqual(spec.MapId, boot.Driver.Facade.CurrentMapId);
+
+                        Assert.IsTrue(panel.TrySelectFilter(RpgWorld500xDangerBriefFilter.AllZones));
+                        Assert.IsTrue(panel.TrySetThreatCriteria());
+                        Assert.AreEqual(RpgWorld500xDangerBriefFilter.AllZones, panel.ActiveFilter);
+                        Assert.AreEqual(1, panel.MinEffectiveThreatLevel);
+                        Assert.IsNull(panel.TierFilter);
+                        Assert.IsTrue(panel.TryClickClose());
+                        Assert.IsFalse(panel.IsVisible);
+                    }
+                    Assert.AreEqual(0, root.transform.childCount);
+                }
+                finally
+                {
+                    UnityEngine.Object.DestroyImmediate(root);
+                }
+            }
+        }
+
+        [Test]
         public void DangerTacticalBriefHudPanel_AllFourRegions_RejectsReopenAfterOwnerDisposal()
         {
             foreach (var spec in RpgExpandedWorldScale.AllSpecs)

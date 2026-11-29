@@ -9,6 +9,67 @@ namespace Rpg.Tests.Editor
     public sealed class RpgWorld500xFourRegionQuestJournalPanelE2ETests
     {
         [Test]
+        public void FourRegion_QuestJournalPanel_RejectsUnknownTabBeforeChangingVisibilityOrSelection()
+        {
+            var invalidTab = (RpgQuestJournalTab)255;
+            foreach (var spec in RpgExpandedWorldScale.AllSpecs)
+            {
+                var root = new GameObject("QuestJournalUnknownTab_" + spec.MapId);
+                try
+                {
+                    var tracker = new RpgMapExplorationTracker(spec.MapId);
+                    int tracked = 0;
+                    int travelled = 0;
+                    using (var panel = new RpgWorld500xQuestJournalPanel(
+                        root.transform, tracker,
+                        onFastTravelRequested: (id, tile) => travelled++,
+                        onTrackedQuestChanged: id => tracked++))
+                    {
+                        int initialRows = panel.DisplayedRowCount;
+                        string initialHeader = panel.HeaderText;
+                        string initialSummary = panel.BodySummaryText;
+                        Assert.IsFalse(panel.Show(invalidTab));
+                        Assert.IsFalse(panel.IsVisible);
+                        Assert.IsFalse(panel.RootObject.activeSelf);
+                        Assert.AreEqual(RpgQuestJournalTab.ActiveQuests, panel.CurrentTab);
+                        Assert.AreEqual(initialRows, panel.DisplayedRowCount);
+                        Assert.AreEqual(initialHeader, panel.HeaderText);
+                        Assert.AreEqual(initialSummary, panel.BodySummaryText);
+
+                        Assert.IsTrue(panel.Show(RpgQuestJournalTab.FastTravelBeacons));
+                        int rows = panel.DisplayedRowCount;
+                        string header = panel.HeaderText;
+                        string summary = panel.BodySummaryText;
+                        string network = panel.BeaconNetworkSummaryText;
+                        string quest = tracker.TrackedQuestId;
+                        Assert.IsFalse(panel.Show(invalidTab));
+                        Assert.IsFalse(panel.SetTab(invalidTab));
+                        Assert.IsTrue(panel.IsVisible);
+                        Assert.IsTrue(panel.RootObject.activeSelf);
+                        Assert.AreEqual(RpgQuestJournalTab.FastTravelBeacons, panel.CurrentTab);
+                        Assert.AreEqual(rows, panel.DisplayedRowCount);
+                        Assert.AreEqual(header, panel.HeaderText);
+                        Assert.AreEqual(summary, panel.BodySummaryText);
+                        Assert.AreEqual(network, panel.BeaconNetworkSummaryText);
+                        Assert.AreEqual(quest, tracker.TrackedQuestId);
+                        Assert.AreEqual(0, tracked);
+                        Assert.AreEqual(0, travelled);
+
+                        Assert.IsTrue(panel.SetTab(RpgQuestJournalTab.ActiveQuests));
+                        Assert.AreEqual(RpgQuestJournalTab.ActiveQuests, panel.CurrentTab);
+                        Assert.IsTrue(panel.Hide());
+                        Assert.IsFalse(panel.IsVisible);
+                    }
+                    Assert.AreEqual(0, root.transform.childCount);
+                }
+                finally
+                {
+                    Object.DestroyImmediate(root);
+                }
+            }
+        }
+
+        [Test]
         public void FourRegion_QuestJournalPanel_TabsTrackQuestAndBeaconFastTravelAcrossAllFourRegionsWithZeroSpriteLeak()
         {
             var root = new GameObject("World500xFourRegionQuestJournalRoot");

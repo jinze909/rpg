@@ -148,7 +148,8 @@ namespace Rpg.Soundwell
 
         public bool TrySetTierFilter(RpgWorld500xThreatTier? tierFilter)
         {
-            if (!IsPanelInteractable())
+            if (!IsPanelInteractable() ||
+                (tierFilter.HasValue && !Enum.IsDefined(typeof(RpgWorld500xThreatTier), tierFilter.Value)))
             {
                 return false;
             }

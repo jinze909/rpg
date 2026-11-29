@@ -174,7 +174,7 @@ namespace Rpg.Soundwell
 
         public bool Show(RpgQuestJournalTab? tab = null)
         {
-            if (IsDisposed)
+            if (IsDisposed || (tab.HasValue && !Enum.IsDefined(typeof(RpgQuestJournalTab), tab.Value)))
                 return false;
             if (tab.HasValue)
                 currentTab = tab.Value;
