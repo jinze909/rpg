@@ -99,6 +99,117 @@ namespace Rpg.Tests.Editor
             }
         }
 
+        private sealed class PartialWriteStorage : IRpgWorld500xSaveSlotStorage
+        {
+            private readonly RpgWorld500xInMemorySaveSlotStorage _inner =
+                new RpgWorld500xInMemorySaveSlotStorage();
+            public bool DamageNextWrite;
+            public bool ThrowAfterDamage;
+            public bool RejectRecovery;
+            public bool ThrowOnRead;
+            private bool _damaged;
+            public int WriteAttempts;
+
+            public bool TryRead(string storageKey, out string payload)
+            {
+                if (ThrowOnRead) throw new InvalidOperationException("Read unavailable");
+                return _inner.TryRead(storageKey, out payload);
+            }
+
+            public void Write(string storageKey, string payload)
+            {
+                WriteAttempts++;
+                if (DamageNextWrite)
+                {
+                    DamageNextWrite = false;
+                    _damaged = true;
+                    _inner.Write(storageKey, "{partial");
+                    if (ThrowAfterDamage) throw new InvalidOperationException("Partial write");
+                    return;
+                }
+
+                if (_damaged && RejectRecovery) return;
+                _damaged = false;
+                _inner.Write(storageKey, payload);
+            }
+
+            public void Delete(string storageKey)
+            {
+                if (_damaged && RejectRecovery) return;
+                _damaged = false;
+                _inner.Delete(storageKey);
+            }
+        }
+
+        [Test]
+        public void AllFourRegions_SaveAndCopyRestorePriorEnvelopeAfterPartialWrite()
+        {
+            var specs = RpgExpandedWorldScale.AllSpecs;
+            Assert.AreEqual(4, specs.Count);
+            foreach (var spec in specs)
+            {
+                var storage = new PartialWriteStorage();
+                var manager = new RpgWorld500xSaveSlotManager(storage);
+                const RpgWorld500xSaveSlotId slot = RpgWorld500xSaveSlotId.Slot1;
+                const RpgWorld500xSaveSlotId other = RpgWorld500xSaveSlotId.Slot2;
+                const RpgWorld500xSaveSlotId empty = RpgWorld500xSaveSlotId.Slot3;
+                string key = RpgWorld500xSaveSlotManager.GetStorageKey(slot);
+                string otherKey = RpgWorld500xSaveSlotManager.GetStorageKey(other);
+                using (var boot = new RpgWorld500xSceneBootstrapper(
+                    initialMapId: spec.MapId, overrideTileSlices: new Sprite[] { null }))
+                {
+                    var shop = boot.Driver.Facade.BountyAndSupply;
+                    shop.AddSaltSilver(40);
+                    Assert.IsTrue(manager.TrySaveSlot(boot, slot, out _, out string error), error);
+                    Assert.IsTrue(storage.TryRead(key, out string original));
+                    shop.AddSaltSilver(20);
+                    Assert.IsTrue(manager.TrySaveSlot(boot, other, out _, out error), error);
+                    Assert.IsTrue(storage.TryRead(otherKey, out string otherOriginal));
+
+                    storage.DamageNextWrite = true;
+                    Assert.IsFalse(manager.TrySaveSlot(boot, slot, out _, out error));
+                    StringAssert.Contains("写入未确认", error);
+                    Assert.IsTrue(storage.TryRead(key, out string retained));
+                    Assert.AreEqual(original, retained);
+                    Assert.AreEqual(40, manager.InspectSlot(slot).SaltSilverBalance);
+
+                    storage.DamageNextWrite = true;
+                    storage.ThrowAfterDamage = true;
+                    Assert.IsFalse(manager.TryCopySlot(other, slot, out error));
+                    StringAssert.Contains("失败", error);
+                    Assert.IsTrue(storage.TryRead(key, out retained));
+                    Assert.AreEqual(original, retained);
+
+                    storage.ThrowAfterDamage = false;
+                    storage.DamageNextWrite = true;
+                    Assert.IsFalse(manager.TryCopySlot(other, empty, out error));
+                    Assert.IsFalse(manager.InspectSlot(empty).IsOccupied);
+                    Assert.IsTrue(storage.TryRead(otherKey, out retained));
+                    Assert.AreEqual(otherOriginal, retained);
+
+                    int attemptsBefore = storage.WriteAttempts;
+                    storage.ThrowOnRead = true;
+                    Assert.IsFalse(manager.TrySaveSlot(boot, slot, out _, out error));
+                    StringAssert.Contains("未执行写入", error);
+                    Assert.AreEqual(attemptsBefore, storage.WriteAttempts);
+                    storage.ThrowOnRead = false;
+
+                    storage.RejectRecovery = true;
+                    storage.DamageNextWrite = true;
+                    Assert.IsFalse(manager.TrySaveSlot(boot, slot, out _, out error));
+                    StringAssert.Contains("原档恢复未确认", error);
+                    Assert.IsTrue(manager.InspectSlot(slot).IsCorrupted);
+                    Assert.IsTrue(storage.TryRead(otherKey, out retained));
+                    Assert.AreEqual(otherOriginal, retained);
+
+                    storage.RejectRecovery = false;
+                    Assert.IsTrue(manager.TrySaveSlot(boot, slot, out var saved, out error), error);
+                    Assert.AreEqual(60, saved.SaltSilverBalance);
+                    Assert.IsFalse(manager.InspectSlot(slot).IsCorrupted);
+                }
+            }
+        }
+
         [Test]
         public void SaveSlotManager_AllFourRegions_DistinctSlotsRemainIsolatedAcrossSaveCopyAndDelete()
         {
