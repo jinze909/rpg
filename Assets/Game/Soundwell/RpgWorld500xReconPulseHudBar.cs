@@ -131,7 +131,8 @@ namespace Rpg.Soundwell
 
         public bool TrySetFilterKind(RpgWorld500xReconPingKind? filterKind)
         {
-            if (IsDisposed || _bootstrapper.IsDisposed)
+            if (IsDisposed || _bootstrapper.IsDisposed ||
+                (filterKind.HasValue && !Enum.IsDefined(typeof(RpgWorld500xReconPingKind), filterKind.Value)))
             {
                 return false;
             }
@@ -169,7 +170,8 @@ namespace Rpg.Soundwell
 
         public void UpdateCooldownDisplay(float nowSeconds)
         {
-            if (IsDisposed || float.IsNaN(nowSeconds) || float.IsInfinity(nowSeconds))
+            if (IsDisposed || _bootstrapper.IsDisposed || nowSeconds < 0f ||
+                float.IsNaN(nowSeconds) || float.IsInfinity(nowSeconds))
             {
                 return;
             }
@@ -204,7 +206,8 @@ namespace Rpg.Soundwell
 
         public bool TryClickPulseScan(float nowSeconds)
         {
-            if (!CanReceiveInput() || float.IsNaN(nowSeconds) || float.IsInfinity(nowSeconds))
+            if (!CanReceiveInput() || nowSeconds < 0f ||
+                float.IsNaN(nowSeconds) || float.IsInfinity(nowSeconds))
             {
                 return false;
             }
