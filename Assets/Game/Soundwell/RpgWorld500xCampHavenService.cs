@@ -241,18 +241,13 @@ namespace Rpg.Soundwell
             }
 
             int totalCost = (int)totalCostLong;
-            int remainingBalance = balance - totalCost;
-            _setInt(RpgWorld500xFieldBountyAndSupplyService.WalletSaltSilverKey, remainingBalance);
-            // Do not grant supplies until the authoritative wallet confirms
-            // the exact debit. A disconnected or read-only wallet must fail closed.
-            if (_getInt(RpgWorld500xFieldBountyAndSupplyService.WalletSaltSilverKey) != remainingBalance)
-            {
-                return RpgCampSupplyPurchaseStatus.WalletWriteFailed;
-            }
-
-            _setInt(item.OwnedCountKey, owned + quantity);
-            totalCostCharged = totalCost;
-            return RpgCampSupplyPurchaseStatus.Succeeded;
+            RpgCampSupplyPurchaseStatus status =
+                RpgWorld500xFieldBountyAndSupplyService.CommitSupplyPurchase(
+                    _getInt, _setInt, item.OwnedCountKey, balance, owned, quantity, totalCost);
+            // Report the observed debit if compensation itself failed.
+            totalCostCharged = Math.Max(0, balance -
+                Math.Max(0, _getInt(RpgWorld500xFieldBountyAndSupplyService.WalletSaltSilverKey)));
+            return status;
         }
 
         public RpgWorld500xCampHavenSummary RestAndSyncCampHaven(RpgWorld500xSceneBootstrapper bootstrapper)
