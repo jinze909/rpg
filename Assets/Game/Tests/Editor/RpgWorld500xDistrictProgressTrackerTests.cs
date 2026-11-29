@@ -320,6 +320,49 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void AllFourRegions_StaleFogTrackersPreserveSharedBlockAndAvoidDuplicateWrites()
+        {
+            Assert.AreEqual(4, RpgExpandedWorldScale.AllSpecs.Count);
+            foreach (var spec in RpgExpandedWorldScale.AllSpecs)
+            {
+                var store = new Dictionary<string, int>(StringComparer.Ordinal);
+                int writes = 0;
+                Func<string, int> read = k => store.TryGetValue(k, out int v) ? v : 0;
+                Action<string, int> write = (k, v) => { writes++; store[k] = v; };
+                var first = new RpgWorld500xDistrictProgressTracker(spec, read, write);
+                var stale = new RpgWorld500xDistrictProgressTracker(spec, read, write);
+                float chunkSize = RpgLargeMapChunkRenderer.ChunkSizeTiles;
+                var a = new Vector2(0.5f, 0.5f);
+                var b = new Vector2(chunkSize + 0.5f, 0.5f);
+                var c = new Vector2(2 * chunkSize + 0.5f, 0.5f);
+
+                first.RecordPlayerTile(a, 0, out _);
+                Assert.AreEqual(1, writes);
+                Assert.IsFalse(stale.IsChunkVisited(0, 0));
+                stale.RecordPlayerTile(b, 0, out _);
+                Assert.AreEqual(2, writes);
+                Assert.IsTrue(stale.IsChunkVisited(0, 0));
+                Assert.IsTrue(stale.IsChunkVisited(1, 0));
+                Assert.AreEqual(2, stale.VisitedChunkCount);
+
+                first.RecordPlayerTile(b, 0, out _);
+                Assert.AreEqual(2, writes, "Already persisted chunks must not write again.");
+                Assert.AreEqual(2, first.VisitedChunkCount);
+
+                first.RecordPlayerTile(c, 0, out _);
+                Assert.AreEqual(3, writes);
+                stale.RecordPlayerTile(c, 0, out _);
+                Assert.AreEqual(3, writes);
+                Assert.AreEqual(3, stale.VisitedChunkCount);
+                Assert.AreEqual(1, store.Count);
+                var restored = new RpgWorld500xDistrictProgressTracker(spec, read, write);
+                Assert.AreEqual(3, restored.VisitedChunkCount);
+                for (int x = 0; x < 3; x++)
+                    Assert.IsTrue(restored.IsChunkVisited(x, 0), spec.MapId.ToString());
+            }
+        }
+
+        [Test]
         public void FogCoveragePersistsInCompactRegionalBlocksWithoutRepeatWrites()
         {
             var store = new Dictionary<string, int>(StringComparer.Ordinal);
