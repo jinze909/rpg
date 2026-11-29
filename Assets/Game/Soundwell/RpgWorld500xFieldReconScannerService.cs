@@ -166,7 +166,13 @@ namespace Rpg.Soundwell
                 float safeVis = (IsFinite(visibilityMultiplier) && visibilityMultiplier > 0.1f)
                     ? Mathf.Clamp(visibilityMultiplier, 0.35f, 1.50f)
                     : 1f;
-                float effectiveRadius = safeRadius * safeVis;
+                // A scan cannot reach beyond the diagonal of its playable region.
+                // Multiply in double precision before clamping so even finite
+                // float inputs cannot overflow the displayed radius.
+                double maxUsefulRadius = Math.Sqrt(
+                    (double)spec.ExpandedWidth * spec.ExpandedWidth +
+                    (double)spec.ExpandedHeight * spec.ExpandedHeight);
+                float effectiveRadius = (float)Math.Min((double)safeRadius * safeVis, maxUsefulRadius);
                 int cap = Math.Max(1, maxResults);
 
                 CollectByFilter(mapId, playerTile, effectiveRadius, filterKind, pings);

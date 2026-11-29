@@ -276,6 +276,40 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void AllFourRegions_ReconRadiusCannotOverflowEmptyScanReadout()
+        {
+            Assert.AreEqual(4, RpgExpandedWorldScale.AllSpecs.Count);
+            foreach (var spec in RpgExpandedWorldScale.AllSpecs)
+            {
+                var cache = RpgWorld500xContentCatalog.GetCaches(spec.MapId)[0];
+                var player = new Vector2(cache.Tile.x + 0.5f, cache.Tile.y + 0.5f);
+                int diagonal = Mathf.RoundToInt((float)Math.Sqrt(
+                    (double)spec.ExpandedWidth * spec.ExpandedWidth +
+                    (double)spec.ExpandedHeight * spec.ExpandedHeight));
+                var completed = new RpgWorld500xFieldReconScannerService(
+                    getInt: _ => 1, cooldownSeconds: 4f);
+                Assert.IsTrue(completed.TryPulseScan(spec.MapId, player, 10f,
+                    out var empty, out string banner, baseRadiusTiles: float.MaxValue,
+                    visibilityMultiplier: 1.5f, filterKind: RpgWorld500xReconPingKind.HiddenCache));
+                Assert.IsEmpty(empty);
+                Assert.AreEqual("半径 " + diagonal + " 格内暂无未探索目标", banner);
+                Assert.AreEqual(4f, completed.GetRemainingCooldown(10f), 0.001f);
+                Assert.IsTrue(completed.TryPulseScan(spec.MapId, player, 14f,
+                    out _, out string normalBanner, baseRadiusTiles: 100f,
+                    visibilityMultiplier: 1.5f, filterKind: RpgWorld500xReconPingKind.HiddenCache));
+                Assert.AreEqual("半径 150 格内暂无未探索目标", normalBanner);
+
+                var scanner = new RpgWorld500xFieldReconScannerService(cooldownSeconds: 0f);
+                Assert.IsTrue(scanner.TryPulseScan(spec.MapId, player, 10f,
+                    out var oversized, out _, baseRadiusTiles: float.MaxValue,
+                    visibilityMultiplier: 1.5f, maxResults: int.MaxValue,
+                    filterKind: RpgWorld500xReconPingKind.HiddenCache));
+                Assert.AreEqual(RpgWorld500xContentCatalog.GetCaches(spec.MapId).Count, oversized.Count);
+                Assert.AreEqual(cache.Id, oversized[0].EntityId);
+            }
+        }
+
+        [Test]
         public void ResolveDirection8Zh_CoversAllEightCompassSectorsAndUnderfoot()
         {
             var origin = new Vector2(100.5f, 100.5f);
