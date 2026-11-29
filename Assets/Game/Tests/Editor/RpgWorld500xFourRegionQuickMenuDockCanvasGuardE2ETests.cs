@@ -163,5 +163,59 @@ namespace Rpg.Tests.Editor
                 }
             }
         }
+
+        [Test]
+        public void AllFourRegions_QuickDockAndWeatherBadgeUseBundledChineseFont()
+        {
+            Font expectedFont = Resources.Load<Font>("Soundwell/Fonts/SoundwellChinese");
+            Assert.IsNotNull(expectedFont, "The existing bundled story font must be available.");
+            Assert.AreEqual(4, RpgExpandedWorldScale.AllSpecs.Count);
+
+            foreach (var spec in RpgExpandedWorldScale.AllSpecs)
+            {
+                string context = spec.MapId.ToString();
+                var root = new GameObject("ChineseDockWeather_" + spec.MapId);
+                try
+                {
+                    using (var boot = new RpgWorld500xSceneBootstrapper(
+                        initialMapId: spec.MapId, overrideTileSlices: new Sprite[] { null }))
+                    using (var router = new RpgWorld500xMenuRouter(root.transform, boot, new RpgWorld500xCampHavenService()))
+                    using (var dock = new RpgWorld500xQuickMenuDockHud(root.transform, router))
+                    using (var weather = new RpgWorld500xWeatherAdvisoryHudBadge(root.transform, boot))
+                    {
+                        var dockRoot = root.transform.Find("World500xQuickMenuDockHud");
+                        var weatherRoot = root.transform.Find("World500xWeatherAdvisoryHudBadge");
+                        var dockLabels = dockRoot.GetComponentsInChildren<Text>(true);
+                        var weatherLabels = weatherRoot.GetComponentsInChildren<Text>(true);
+                        Assert.AreEqual(16, dockLabels.Length, context);
+                        Assert.AreEqual(3, weatherLabels.Length, context);
+                        foreach (Text label in dockLabels)
+                        {
+                            Assert.AreSame(expectedFont, label.font, context + ": " + label.text);
+                            Assert.IsNotEmpty(label.text, context);
+                            Assert.GreaterOrEqual(label.fontSize, 11, context);
+                        }
+                        foreach (Text label in weatherLabels)
+                        {
+                            Assert.AreSame(expectedFont, label.font, context + ": " + label.name);
+                            Assert.IsNotEmpty(label.text, context);
+                        }
+                        Assert.IsTrue(dock.TryClickModalButton(RpgWorld500xModalKind.SaveSlots), context);
+                        Assert.AreEqual(RpgWorld500xModalKind.SaveSlots, dock.ActiveHighlightedModal, context);
+                        Assert.IsTrue(dock.TryClickModalButton(RpgWorld500xModalKind.SaveSlots), context);
+                        weather.Refresh(25f);
+                        Assert.IsNotEmpty(weather.AdvisoryText, context);
+                        foreach (Text label in weatherLabels)
+                            Assert.AreSame(expectedFont, label.font, context);
+                    }
+                    Assert.AreEqual(0, root.transform.childCount, context);
+                }
+                finally
+                {
+                    UnityEngine.Object.DestroyImmediate(root);
+                }
+            }
+        }
+
     }
 }
