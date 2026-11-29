@@ -294,6 +294,14 @@ namespace Rpg.Soundwell
                 if (_saveSlotManager.TryAutoSave(_bootstrapper, out RpgWorld500xSaveSlotSummary sum, out string err, "快速自动存档"))
                 {
                     _lastAutoSaveStatusZh = "自动存档成功：" + sum.MapDisplayNameZh + "（盐银 " + sum.SaltSilverBalance + "）";
+
+                    // F5 is available while the save book is open. Refresh its
+                    // displayed revision immediately so the new checkpoint can
+                    // be loaded without closing the panel or retrying a stale row.
+                    if (_menuRouter.SaveSlotPanel.IsVisible)
+                    {
+                        _menuRouter.SaveSlotPanel.Refresh();
+                    }
                 }
                 else
                 {
