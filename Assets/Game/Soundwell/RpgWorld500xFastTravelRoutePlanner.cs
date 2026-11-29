@@ -159,13 +159,15 @@ namespace Rpg.Soundwell
             float dangerProximityTiles = DefaultDangerProximityTiles,
             bool fastTravelLockedByEncounter = false)
         {
-            // An invalid region or position must not produce a travel recommendation
-            // from an invented origin, nor reach a throwing catalog lookup.
-            if (!Enum.IsDefined(typeof(RpgWorldMapId), mapId) || !IsFinite(playerTile))
+            // Both ends must belong to the selected expanded map. A finite
+            // off-map sample can otherwise invent a route or overflow HUD distances.
+            if (!Enum.IsDefined(typeof(RpgWorldMapId), mapId) ||
+                !IsInsideMap(mapId, playerTile) ||
+                !IsInsideMap(mapId, new Vector2(destinationTile.x, destinationTile.y)))
             {
                 return new RpgWorld500xRoutePlan(
                     mapId, destinationTile, 0f, false, string.Empty, string.Empty,
-                    default, 0f, 0f, 0f, 0f, false, "路线暂不可用：区域或当前位置无效");
+                    default, 0f, 0f, 0f, 0f, false, "路线暂不可用：区域、当前位置或目的地无效");
             }
 
             Vector2 safePlayer = playerTile;
@@ -277,7 +279,7 @@ namespace Rpg.Soundwell
         {
             nearest = default;
             distanceTiles = 0f;
-            if (!Enum.IsDefined(typeof(RpgWorldMapId), mapId) || !IsFinite(playerTile) || tracker == null)
+            if (!Enum.IsDefined(typeof(RpgWorldMapId), mapId) || !IsInsideMap(mapId, playerTile) || tracker == null)
             {
                 return false;
             }
@@ -350,6 +352,16 @@ namespace Rpg.Soundwell
             float t = Mathf.Clamp01(Vector2.Dot(p - a, ab) / lenSq);
             Vector2 proj = a + (ab * t);
             return (p - proj).sqrMagnitude;
+        }
+
+        private static bool IsInsideMap(RpgWorldMapId mapId, Vector2 tile)
+        {
+            if (!IsFinite(tile))
+                return false;
+
+            RpgExpandedMapSpec spec = RpgExpandedWorldScale.GetSpec(mapId);
+            return tile.x >= 0f && tile.y >= 0f &&
+                   tile.x < spec.ExpandedWidth && tile.y < spec.ExpandedHeight;
         }
 
         private static bool IsFinite(Vector2 v)

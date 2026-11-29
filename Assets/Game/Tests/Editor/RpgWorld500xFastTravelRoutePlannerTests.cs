@@ -95,6 +95,94 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void AllFourRegions_RouteAndBeaconQueriesRejectOffMapCoordinatesAndRecover()
+        {
+            Assert.AreEqual(4, RpgExpandedWorldScale.AllSpecs.Count);
+            foreach (var spec in RpgExpandedWorldScale.AllSpecs)
+            {
+                var tracker = new RpgMapExplorationTracker(spec.MapId);
+                RpgMapLandmarkMarker beacon = default;
+                bool found = false;
+                foreach (var marker in RpgWorldLandmarkCatalog.GetMarkers(spec.MapId))
+                {
+                    if (!marker.SupportsFastTravel)
+                        continue;
+                    beacon = marker;
+                    found = true;
+                    break;
+                }
+                Assert.IsTrue(found, spec.MapId.ToString());
+                Assert.IsTrue(tracker.TryDiscoverMarker(beacon.Id));
+                int discovered = tracker.DiscoveredMarkerCount;
+                Vector2 center = new Vector2(beacon.Tile.x + 0.5f, beacon.Tile.y + 0.5f);
+
+                foreach (Vector2 position in new[]
+                {
+                    new Vector2(-0.01f, center.y),
+                    new Vector2(center.x, -0.01f),
+                    new Vector2(spec.ExpandedWidth, center.y),
+                    new Vector2(center.x, spec.ExpandedHeight),
+                    new Vector2(float.MaxValue, float.MaxValue)
+                })
+                {
+                    var plan = RpgWorld500xFastTravelRoutePlanner.PlanRoute(
+                        spec.MapId, position, beacon.Tile, tracker);
+                    Assert.IsFalse(plan.RecommendFastTravel);
+                    Assert.IsEmpty(plan.BestBeaconId);
+                    Assert.AreEqual(0f, plan.DirectWalkTiles);
+                    Assert.AreEqual(0f, plan.EstimatedWalkSeconds);
+                    Assert.IsFalse(plan.CrossesDangerZone);
+                    StringAssert.Contains("路线暂不可用", plan.SummaryZh);
+
+                    Assert.IsFalse(RpgWorld500xFastTravelRoutePlanner.TryFindNearestDiscoveredBeacon(
+                        spec.MapId, position, tracker, out _, out float discoveredDistance));
+                    Assert.AreEqual(0f, discoveredDistance);
+                    Assert.IsFalse(RpgWorld500xFastTravelRoutePlanner.TryFindNearestUndiscoveredBeacon(
+                        spec.MapId, position, tracker, out _, out float undiscoveredDistance));
+                    Assert.AreEqual(0f, undiscoveredDistance);
+                }
+
+                foreach (Vector2Int destination in new[]
+                {
+                    new Vector2Int(-1, beacon.Tile.y),
+                    new Vector2Int(beacon.Tile.x, -1),
+                    new Vector2Int(spec.ExpandedWidth, beacon.Tile.y),
+                    new Vector2Int(beacon.Tile.x, spec.ExpandedHeight),
+                    new Vector2Int(int.MaxValue, int.MinValue)
+                })
+                {
+                    var plan = RpgWorld500xFastTravelRoutePlanner.PlanRoute(
+                        spec.MapId, center, destination, tracker);
+                    Assert.IsFalse(plan.RecommendFastTravel);
+                    Assert.IsEmpty(plan.BestBeaconId);
+                    Assert.AreEqual(0f, plan.DirectWalkTiles);
+                    Assert.AreEqual(0f, plan.EstimatedSprintSeconds);
+                    StringAssert.Contains("路线暂不可用", plan.SummaryZh);
+                }
+
+                var recovered = RpgWorld500xFastTravelRoutePlanner.PlanRoute(
+                    spec.MapId, center, beacon.Tile, tracker);
+                Assert.AreEqual(0f, recovered.DirectWalkTiles, 0.01f);
+                StringAssert.Contains("直行更近", recovered.SummaryZh);
+                Assert.IsTrue(RpgWorld500xFastTravelRoutePlanner.TryFindNearestDiscoveredBeacon(
+                    spec.MapId, center, tracker, out var nearest, out float distance));
+                Assert.AreEqual(beacon.Id, nearest.Id);
+                Assert.AreEqual(0f, distance, 0.01f);
+                Assert.IsTrue(RpgWorld500xFastTravelRoutePlanner.TryFindNearestUndiscoveredBeacon(
+                    spec.MapId, center, tracker, out var undiscovered, out _));
+                Assert.IsFalse(tracker.IsMarkerDiscovered(undiscovered.Id));
+
+                // The lower and last valid tile boundaries remain usable.
+                var boundary = RpgWorld500xFastTravelRoutePlanner.PlanRoute(
+                    spec.MapId, Vector2.zero,
+                    new Vector2Int(spec.ExpandedWidth - 1, spec.ExpandedHeight - 1), tracker);
+                Assert.Greater(boundary.DirectWalkTiles, 0f);
+                StringAssert.DoesNotContain("路线暂不可用", boundary.SummaryZh);
+                Assert.AreEqual(discovered, tracker.DiscoveredMarkerCount);
+            }
+        }
+
+        [Test]
         public void PlanRoute_FlagsDangerZoneCrossingAlongRecommendedLeg()
         {
             var tracker = new RpgMapExplorationTracker(RpgWorldMapId.Soundwell);
