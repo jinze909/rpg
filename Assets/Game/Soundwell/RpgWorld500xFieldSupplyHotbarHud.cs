@@ -105,7 +105,7 @@ namespace Rpg.Soundwell
 
         public bool TryClickUseSupply(string itemId, float nowSeconds)
         {
-            if (!CanReceiveInput() || string.IsNullOrEmpty(itemId))
+            if (!CanReceiveInput() || string.IsNullOrEmpty(itemId) || !IsValidClock(nowSeconds))
             {
                 return false;
             }
@@ -116,7 +116,7 @@ namespace Rpg.Soundwell
 
         public void Refresh(float nowSeconds)
         {
-            if (IsDisposed || _bootstrapper.IsDisposed)
+            if (IsDisposed || _bootstrapper.IsDisposed || !IsValidClock(nowSeconds))
             {
                 return;
             }
@@ -216,7 +216,7 @@ namespace Rpg.Soundwell
 
         private bool TryUseSupply(string itemId, float now)
         {
-            if (!CanReceiveInput() ||
+            if (!CanReceiveInput() || !IsValidClock(now) ||
                 !_slotButtons.TryGetValue(itemId, out Button btn) || btn == null ||
                 !btn.isActiveAndEnabled || !btn.gameObject.activeInHierarchy || !btn.IsInteractable())
             {
@@ -233,6 +233,10 @@ namespace Rpg.Soundwell
             Refresh(now);
             return res.Succeeded;
         }
+
+        // Invalid samples cannot replace a valid inventory/buff presentation.
+        private static bool IsValidClock(float seconds) =>
+            seconds >= 0f && !float.IsNaN(seconds) && !float.IsInfinity(seconds);
 
         private static string ResolveShortNameZh(string itemId, string fallback)
         {
