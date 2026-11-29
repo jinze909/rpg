@@ -288,6 +288,15 @@ namespace Rpg.Soundwell
             if (isFirstClear && RpgWorld500xEnrichedContentAuditor.IsSafeWorldKey(clearKey))
             {
                 writer(clearKey, 1);
+                // Do not award a first-clear bonus unless its one-time claim is
+                // confirmed. A rejected claim must remain retryable without payout.
+                if (reader(clearKey) != 1)
+                {
+                    return new RpgWorld500xDangerVictoryReward(
+                        mapId, markerId, reward.EnemyNameZh, reward.Tier, false,
+                        lockBreakAchieved, 0, 0, string.Empty, string.Empty, 0,
+                        "【战斗结算】首破记录未确认，未发放奖励。");
+                }
             }
 
             RpgWorld500xFieldBountyAndSupplyService supplySvc = bootstrapper.Driver.Facade.BountyAndSupply;
