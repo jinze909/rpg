@@ -362,6 +362,7 @@ namespace Rpg.Soundwell
             var skipped = new List<string>();
             long spent = 0;
             bool purchaseUnconfirmed = false;
+            bool rollbackFailed = false;
 
             for (int i = 0; i < plan.Lines.Count; i++)
             {
@@ -393,12 +394,24 @@ namespace Rpg.Soundwell
                     else
                     {
                         purchaseUnconfirmed = true;
+                        rollbackFailed = status == RpgCampSupplyPurchaseStatus.RollbackFailed;
                     }
                 }
 
                 if (confirmedQty < line.Quantity)
                 {
                     skipped.Add(line.ItemId);
+                }
+
+                // An uncompensated purchase leaves the wallet or inventory in an
+                // uncertain state. Do not debit any further items in this batch.
+                if (rollbackFailed)
+                {
+                    for (int j = i + 1; j < plan.Lines.Count; j++)
+                    {
+                        skipped.Add(plan.Lines[j].ItemId);
+                    }
+                    break;
                 }
             }
 
@@ -409,7 +422,8 @@ namespace Rpg.Soundwell
             bool fullyProvisioned = skipped.Count == 0;
             int clampedSpent = (int)Math.Min(int.MaxValue, spent);
             string summary = "【一键整备】" +
-                (fullyProvisioned ? "全额备齐" : purchaseUnconfirmed ? "采购未完整确认" : "按预算部分备齐") +
+                (fullyProvisioned ? "全额备齐" : rollbackFailed ? "采购未完整确认，退款或库存恢复失败，已停止后续采购" :
+                    purchaseUnconfirmed ? "采购未完整确认" : "按预算部分备齐") +
                 "｜支出 " + clampedSpent + " 盐银，结余 " + shop.SaltSilverBalance +
                 "｜整备评分 " + plan.ReadinessBefore.Score + " → " + readinessAfter.Score +
                 "（" + readinessAfter.GradeLabelZh + "）。";
