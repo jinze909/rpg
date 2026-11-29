@@ -260,6 +260,21 @@ namespace Rpg.Soundwell
             RpgWorld500xGrandRuntimeFacade facade = bootstrapper.Driver.Facade;
             RpgWorldMapId mapId = facade.CurrentMapId;
 
+            // The camp HUD already blocks this action during combat, but the
+            // service is also a public entry point. Never advance the clock,
+            // settle bounties or export a camp checkpoint in an active encounter.
+            if (facade.Session.Host.Bridge.IsInDangerEncounter)
+            {
+                return new RpgWorld500xCampHavenSummary(
+                    mapId,
+                    facade.Atmosphere.GetSnapshot(mapId),
+                    bootstrapper.CreateCampHavenService().Reputation.GetSnapshot(mapId),
+                    facade.BountyAndSupply.SaltSilverBalance,
+                    0,
+                    string.Empty,
+                    "危险遭遇尚未结束，暂不可营地休整或存档。");
+            }
+
             RpgWorld500xAtmosphereSnapshot dawn = facade.ActivityDirector.RestAtCampfire();
             RpgWorld500xMapCompletionSummary completion = facade.GetCompletionSummary();
 
