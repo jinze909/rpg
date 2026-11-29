@@ -235,7 +235,12 @@ namespace Rpg.Tests.Editor
                     var rested = haven.RestAndSyncCampHaven(boot);
                     Assert.IsFalse(host.Bridge.IsInDangerEncounter);
                     Assert.AreEqual("06:00", rested.Atmosphere.FormattedClock);
-                    Assert.AreEqual(RpgWorld500xWeatherKind.Clear, rested.Atmosphere.Weather);
+                    // Existing regional campfire rule: Soundwell storms subside
+                    // into mist; the other three regions clear.
+                    var expectedWeather = spec.MapId == RpgWorldMapId.Soundwell
+                        ? RpgWorld500xWeatherKind.MistFog
+                        : RpgWorld500xWeatherKind.Clear;
+                    Assert.AreEqual(expectedWeather, rested.Atmosphere.Weather, spec.MapId.ToString());
                     Assert.IsTrue(RpgWorld500xSaveSnapshotSerializer.TryDeserialize(
                         rested.SaveSnapshotJson, out _, out _));
                     StringAssert.Contains("营地休整完成", rested.SummaryZh);
