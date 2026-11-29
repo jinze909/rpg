@@ -442,8 +442,7 @@ namespace Rpg.Soundwell
         {
             nearest = default;
             distanceTiles = 0f;
-            if (float.IsNaN(playerTile.x) || float.IsInfinity(playerTile.x) ||
-                float.IsNaN(playerTile.y) || float.IsInfinity(playerTile.y))
+            if (!IsInMap(playerTile))
             {
                 return false;
             }
@@ -485,8 +484,7 @@ namespace Rpg.Soundwell
         {
             nearest = default;
             distanceTiles = 0f;
-            if (float.IsNaN(playerTile.x) || float.IsInfinity(playerTile.x) ||
-                float.IsNaN(playerTile.y) || float.IsInfinity(playerTile.y))
+            if (!IsInMap(playerTile))
             {
                 return false;
             }
@@ -586,6 +584,14 @@ namespace Rpg.Soundwell
                 interactionInProgress = false;
             }
         }
+
+        // Match the map bounds used by living-world, waypoint and route queries.
+        // Reject invalid origins before any interaction can mutate progress or tiles.
+        private bool IsInMap(Vector2 tile) =>
+            !float.IsNaN(tile.x) && !float.IsInfinity(tile.x) &&
+            !float.IsNaN(tile.y) && !float.IsInfinity(tile.y) &&
+            tile.x >= 0f && tile.x < layout.Width &&
+            tile.y >= 0f && tile.y < layout.Height;
 
         private void ApplyShortcutTiles(RpgWorldShortcutDef sc)
         {
