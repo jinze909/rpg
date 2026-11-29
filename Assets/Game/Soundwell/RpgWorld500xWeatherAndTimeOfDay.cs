@@ -191,6 +191,11 @@ namespace Rpg.Soundwell
 
         public RpgWorld500xAtmosphereSnapshot AdvanceRealSeconds(float deltaSeconds, RpgWorldMapId activeMap)
         {
+            // An unknown region cannot advance the shared world clock or
+            // refresh regional weather. Keep the read-only snapshot contract.
+            if (!Enum.IsDefined(typeof(RpgWorldMapId), activeMap))
+                return GetSnapshot(activeMap);
+
             if (deltaSeconds > 0f && !float.IsNaN(deltaSeconds) && !float.IsInfinity(deltaSeconds))
             {
                 // Calculate elapsed days directly: large finite time steps must
@@ -219,6 +224,10 @@ namespace Rpg.Soundwell
 
         public RpgWorld500xAtmosphereSnapshot RestAtCampfire(RpgWorldMapId activeMap)
         {
+            // Only a playable region can initiate a campfire rest.
+            if (!Enum.IsDefined(typeof(RpgWorldMapId), activeMap))
+                return GetSnapshot(activeMap);
+
             if (_timeOfDayMinutes >= DefaultDawnMinutes && _dayCount < int.MaxValue)
             {
                 _dayCount++;
