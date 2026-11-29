@@ -73,7 +73,9 @@ namespace Rpg.Soundwell
         InvalidQuantity = 2,
         OutOfStock = 3,
         InsufficientSaltSilver = 4,
-        WalletWriteFailed = 5
+        WalletWriteFailed = 5,
+        InventoryWriteFailed = 6,
+        RollbackFailed = 7
     }
 
     public readonly struct RpgWorld500xBountyBoardSummary
@@ -419,9 +421,45 @@ namespace Rpg.Soundwell
                 return RpgCampSupplyPurchaseStatus.InsufficientSaltSilver;
             }
 
-            _setInt(WalletSaltSilverKey, (int)(balance - totalCost));
-            _setInt(item.OwnedCountKey, owned + quantity);
-            return RpgCampSupplyPurchaseStatus.Succeeded;
+            return CommitSupplyPurchase(_getInt, _setInt, item.OwnedCountKey,
+                balance, owned, quantity, (int)totalCost);
+        }
+
+        // Both purchase entry points share the same confirmation and compensation
+        // rules. A callback-based store cannot guarantee atomicity, so distinguish
+        // a failed compensation from a cleanly rejected purchase.
+        internal static RpgCampSupplyPurchaseStatus CommitSupplyPurchase(
+            Func<string, int> read, Action<string, int> write, string stockKey,
+            int balance, int owned, int quantity, int cost)
+        {
+            int originalWallet = read(WalletSaltSilverKey);
+            int originalStock = read(stockKey);
+            int remaining = balance - cost;
+            write(WalletSaltSilverKey, remaining);
+            if (read(WalletSaltSilverKey) != remaining)
+            {
+                if (read(WalletSaltSilverKey) != originalWallet)
+                    write(WalletSaltSilverKey, originalWallet);
+                return read(WalletSaltSilverKey) == originalWallet
+                    ? RpgCampSupplyPurchaseStatus.WalletWriteFailed
+                    : RpgCampSupplyPurchaseStatus.RollbackFailed;
+            }
+
+            int expectedStock = owned + quantity;
+            write(stockKey, expectedStock);
+            if (read(stockKey) == expectedStock)
+                return RpgCampSupplyPurchaseStatus.Succeeded;
+
+            // Restore stock before refunding to avoid granting free partial stock.
+            if (read(stockKey) != originalStock)
+                write(stockKey, originalStock);
+            if (read(stockKey) != originalStock)
+                return RpgCampSupplyPurchaseStatus.RollbackFailed;
+
+            write(WalletSaltSilverKey, originalWallet);
+            return read(WalletSaltSilverKey) == originalWallet
+                ? RpgCampSupplyPurchaseStatus.InventoryWriteFailed
+                : RpgCampSupplyPurchaseStatus.RollbackFailed;
         }
     }
 }
