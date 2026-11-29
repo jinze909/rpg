@@ -228,5 +228,68 @@ namespace Rpg.Tests.Editor
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }
+
+        [Test]
+        public void AllFourRegions_InvalidHotbarClockPreservesActiveBuffsAndStockAcrossBothInputPaths()
+        {
+            Assert.AreEqual(4, RpgExpandedWorldScale.AllSpecs.Count);
+            foreach (var spec in RpgExpandedWorldScale.AllSpecs)
+            {
+                string context = spec.MapId.ToString();
+                var root = new GameObject("SupplyInvalidClock_" + spec.MapId);
+                float mouseClock = 10f;
+                try
+                {
+                    using (var boot = new RpgWorld500xSceneBootstrapper(
+                        initialMapId: spec.MapId, overrideTileSlices: new Sprite[] { null }))
+                    using (var hud = new RpgWorld500xFieldSupplyHotbarHud(root.transform, boot,
+                        clockSecondsProvider: () => mouseClock))
+                    {
+                        var shop = boot.Driver.Facade.BountyAndSupply;
+                        shop.AddSaltSilver(200);
+                        Assert.AreEqual(RpgCampSupplyPurchaseStatus.Succeeded, shop.TryPurchaseSupply("lamp_oil", 2), context);
+                        hud.Refresh(10f);
+                        Assert.IsTrue(hud.TryClickUseSupply("lamp_oil", 10f), context);
+                        hud.Refresh(20f);
+                        Assert.AreEqual(1, hud.TotalOwnedSupplyCount, context);
+                        Assert.AreEqual(1, hud.ActiveBuffCount, context);
+                        Assert.AreEqual(80f, hud.SupplyUseService.GetRemainingBuffSeconds("lamp_oil", 20f), 0.01f, context);
+                        string summary = hud.InventorySummaryText;
+                        string buffs = hud.ActiveBuffsText;
+                        string feedback = hud.FeedbackText;
+                        var button = root.transform.Find("World500xFieldSupplyHotbarHud/SupplyHotbarPanel/SupplySlot_lamp_oil")
+                            .GetComponent<UnityEngine.UI.Button>();
+                        Assert.IsTrue(button.IsInteractable(), context);
+                        foreach (float invalid in new[] { -1f, float.NaN, float.PositiveInfinity, float.NegativeInfinity })
+                        {
+                            hud.Refresh(invalid);
+                            Assert.IsFalse(hud.TryClickUseSupply("lamp_oil", invalid), context);
+                            mouseClock = invalid;
+                            button.onClick.Invoke();
+                            Assert.AreEqual(1, shop.GetOwnedSupplyCount("lamp_oil"), context);
+                            Assert.AreEqual(1, hud.TotalOwnedSupplyCount, context);
+                            Assert.AreEqual(1, hud.ActiveBuffCount, context);
+                            Assert.AreEqual(summary, hud.InventorySummaryText, context);
+                            Assert.AreEqual(buffs, hud.ActiveBuffsText, context);
+                            Assert.AreEqual(feedback, hud.FeedbackText, context);
+                            Assert.AreEqual(80f, hud.SupplyUseService.GetRemainingBuffSeconds("lamp_oil", 20f), 0.01f, context);
+                        }
+                        mouseClock = 20f;
+                        button.onClick.Invoke();
+                        Assert.AreEqual(0, shop.GetOwnedSupplyCount("lamp_oil"), context);
+                        Assert.AreEqual(170f, hud.SupplyUseService.GetRemainingBuffSeconds("lamp_oil", 20f), 0.01f, context);
+                        hud.Refresh(190f);
+                        Assert.AreEqual(0, hud.ActiveBuffCount, context);
+                        StringAssert.Contains("无", hud.ActiveBuffsText, context);
+                    }
+                    Assert.AreEqual(0, root.transform.childCount, context);
+                }
+                finally
+                {
+                    UnityEngine.Object.DestroyImmediate(root);
+                }
+            }
+        }
+
     }
 }
