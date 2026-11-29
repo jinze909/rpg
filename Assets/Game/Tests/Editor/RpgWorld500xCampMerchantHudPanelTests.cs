@@ -9,6 +9,83 @@ namespace Rpg.Tests.Editor
     public sealed class RpgWorld500xCampMerchantHudPanelTests
     {
         [Test]
+        public void AllFourRegions_CampMerchantFailedPurchaseRefreshesAuthoritativeBalanceAndRetiresOldOffer()
+        {
+            Assert.AreEqual(4, RpgExpandedWorldScale.AllSpecs.Count);
+            const string wallet = RpgWorld500xFieldBountyAndSupplyService.WalletSaltSilverKey;
+            const string stock = "rpg.return.world.supply.item.flare";
+            const string path = "World500xCampMerchantHudPanel/MerchantModalBox/MerchantRows/SupplyRow_flare/ActionButton";
+            foreach (var spec in RpgExpandedWorldScale.AllSpecs)
+            {
+                var root = new GameObject("MerchantFailedPurchase_" + spec.MapId);
+                try
+                {
+                    using (var boot = new RpgWorld500xSceneBootstrapper(
+                        initialMapId: spec.MapId, overrideTileSlices: new Sprite[] { null }))
+                    {
+                        boot.Driver.Facade.BountyAndSupply.AddSaltSilver(40);
+                        // Fault injection only: the public read-only view is backed by
+                        // the bootstrapper's authoritative dictionary. Keep production
+                        // storage API read-only and mutate only from this test callback.
+                        Assert.IsInstanceOf<IDictionary<string, int>>(boot.Store);
+                        var faultStore = (IDictionary<string, int>)boot.Store;
+                        bool rejectStock = true;
+                        bool rejectRefund = false;
+                        var haven = new RpgWorld500xCampHavenService(
+                            k => boot.Store.TryGetValue(k, out int v) ? v : 0,
+                            (k, v) =>
+                            {
+                                if ((k == stock && rejectStock) ||
+                                    (k == wallet && rejectRefund && v == 40))
+                                    return;
+                                faultStore[k] = v;
+                            });
+                        using (var panel = new RpgWorld500xCampMerchantHudPanel(root.transform, boot, haven))
+                        {
+                            Assert.IsTrue(panel.Show(RpgCampMerchantTab.Supplies));
+                            Assert.AreEqual(30, haven.GetDiscountedUnitCost(spec.MapId, "flare"));
+                            var oldOffer = root.transform.Find(path).GetComponent<UnityEngine.UI.Button>().onClick;
+                            oldOffer.Invoke();
+                            StringAssert.Contains("已退回扣款", panel.FeedbackText);
+                            StringAssert.Contains("盐银余额 40", panel.HeaderText);
+                            Assert.AreEqual(40, boot.Driver.Facade.BountyAndSupply.SaltSilverBalance);
+                            Assert.AreEqual(0, boot.Driver.Facade.BountyAndSupply.GetOwnedSupplyCount("flare"));
+
+                            rejectRefund = true;
+                            oldOffer.Invoke();
+                            Assert.AreEqual(40, boot.Driver.Facade.BountyAndSupply.SaltSilverBalance,
+                                "A retired quote must not perform another transaction.");
+                            var currentOffer = root.transform.Find(path).GetComponent<UnityEngine.UI.Button>().onClick;
+                            currentOffer.Invoke();
+                            StringAssert.Contains("回退未完成", panel.FeedbackText);
+                            StringAssert.Contains("实际扣除盐银 30", panel.FeedbackText);
+                            StringAssert.Contains("盐银余额 10", panel.HeaderText);
+                            Assert.AreEqual(10, boot.Driver.Facade.BountyAndSupply.SaltSilverBalance);
+                            Assert.AreEqual(0, boot.Driver.Facade.BountyAndSupply.GetOwnedSupplyCount("flare"));
+                            Assert.IsFalse(panel.TryClickBuySupply("flare"));
+                            currentOffer.Invoke();
+                            Assert.AreEqual(10, boot.Driver.Facade.BountyAndSupply.SaltSilverBalance);
+
+                            rejectRefund = false;
+                            rejectStock = false;
+                            boot.Driver.Facade.BountyAndSupply.AddSaltSilver(30);
+                            panel.Refresh();
+                            Assert.IsTrue(panel.TryClickBuySupply("flare"));
+                            StringAssert.Contains("已兑换", panel.FeedbackText);
+                            Assert.AreEqual(10, boot.Driver.Facade.BountyAndSupply.SaltSilverBalance);
+                            Assert.AreEqual(1, boot.Driver.Facade.BountyAndSupply.GetOwnedSupplyCount("flare"));
+                        }
+                    }
+                    Assert.AreEqual(0, root.transform.childCount);
+                }
+                finally
+                {
+                    UnityEngine.Object.DestroyImmediate(root);
+                }
+            }
+        }
+
+        [Test]
         public void CampMerchantPanel_AllFourRegions_RejectsInvalidTabAndDisposedOwner()
         {
             var invalidTab = (RpgCampMerchantTab)255;
