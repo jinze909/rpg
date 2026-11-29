@@ -57,6 +57,7 @@ namespace Rpg.Soundwell
         private readonly Func<string, int> _getInt;
         private readonly float _cooldownSeconds;
         private float _lastScanTimeSeconds = float.NegativeInfinity;
+        private bool _pulseInProgress;
 
         public float CooldownSeconds => _cooldownSeconds;
 
@@ -148,40 +149,63 @@ namespace Rpg.Soundwell
                 return false;
             }
 
-            _lastScanTimeSeconds = nowSeconds;
-
-            float safeRadius = (IsFinite(baseRadiusTiles) && baseRadiusTiles > 0f)
-                ? baseRadiusTiles
-                : DefaultBaseScanRadiusTiles;
-            float safeVis = (IsFinite(visibilityMultiplier) && visibilityMultiplier > 0.1f)
-                ? Mathf.Clamp(visibilityMultiplier, 0.35f, 1.50f)
-                : 1f;
-            float effectiveRadius = safeRadius * safeVis;
-            int cap = Math.Max(1, maxResults);
-
-            CollectByFilter(mapId, playerTile, effectiveRadius, filterKind, pings);
-
-            pings.Sort((a, b) =>
+            // A progress reader can synchronously invoke this service again.
+            // Reserve the pulse without spending cooldown until results exist.
+            if (_pulseInProgress)
             {
-                int cmp = a.DistanceTiles.CompareTo(b.DistanceTiles);
-                return cmp != 0 ? cmp : string.Compare(a.EntityId, b.EntityId, StringComparison.Ordinal);
-            });
-
-            if (pings.Count > cap)
-            {
-                pings.RemoveRange(cap, pings.Count - cap);
+                summaryBannerZh = "勘测正在进行，请稍后重试";
+                return false;
             }
 
-            if (pings.Count == 0)
+            _pulseInProgress = true;
+            try
             {
-                summaryBannerZh = "半径 " + Mathf.RoundToInt(effectiveRadius) + " 格内暂无未探索目标";
-            }
-            else
-            {
-                summaryBannerZh = "勘测发现 " + pings.Count + " 处近处目标 · 最近：" + pings[0].FormattedPingZh;
-            }
+                float safeRadius = (IsFinite(baseRadiusTiles) && baseRadiusTiles > 0f)
+                    ? baseRadiusTiles
+                    : DefaultBaseScanRadiusTiles;
+                float safeVis = (IsFinite(visibilityMultiplier) && visibilityMultiplier > 0.1f)
+                    ? Mathf.Clamp(visibilityMultiplier, 0.35f, 1.50f)
+                    : 1f;
+                float effectiveRadius = safeRadius * safeVis;
+                int cap = Math.Max(1, maxResults);
 
-            return true;
+                CollectByFilter(mapId, playerTile, effectiveRadius, filterKind, pings);
+
+                pings.Sort((a, b) =>
+                {
+                    int cmp = a.DistanceTiles.CompareTo(b.DistanceTiles);
+                    return cmp != 0 ? cmp : string.Compare(a.EntityId, b.EntityId, StringComparison.Ordinal);
+                });
+
+                if (pings.Count > cap)
+                {
+                    pings.RemoveRange(cap, pings.Count - cap);
+                }
+
+                if (pings.Count == 0)
+                {
+                    summaryBannerZh = "半径 " + Mathf.RoundToInt(effectiveRadius) + " 格内暂无未探索目标";
+                }
+                else
+                {
+                    summaryBannerZh = "勘测发现 " + pings.Count + " 处近处目标 · 最近：" + pings[0].FormattedPingZh;
+                }
+
+                _lastScanTimeSeconds = nowSeconds;
+                return true;
+            }
+            catch
+            {
+                // Preserve the previous successful timestamp and discard
+                // incomplete results. Keep the existing exception contract.
+                pings.Clear();
+                summaryBannerZh = string.Empty;
+                throw;
+            }
+            finally
+            {
+                _pulseInProgress = false;
+            }
         }
 
         public bool TryFindNearestByKind(
