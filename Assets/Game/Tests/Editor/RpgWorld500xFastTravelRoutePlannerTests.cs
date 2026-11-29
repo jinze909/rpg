@@ -41,6 +41,60 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void AllFourRegions_RoutePlannerRejectsInvalidPositionsAndUnknownRegion()
+        {
+            Assert.AreEqual(4, RpgExpandedWorldScale.AllSpecs.Count);
+            foreach (var spec in RpgExpandedWorldScale.AllSpecs)
+            {
+                var tracker = new RpgMapExplorationTracker(spec.MapId);
+                RpgMapLandmarkMarker beacon = default;
+                bool found = false;
+                foreach (var marker in RpgWorldLandmarkCatalog.GetMarkers(spec.MapId))
+                {
+                    if (!marker.SupportsFastTravel)
+                        continue;
+                    beacon = marker;
+                    found = true;
+                    break;
+                }
+                Assert.IsTrue(found, spec.MapId.ToString());
+                Assert.IsTrue(tracker.TryDiscoverMarker(beacon.Id));
+                int discovered = tracker.DiscoveredMarkerCount;
+
+                foreach (Vector2 position in new[]
+                {
+                    new Vector2(float.NaN, 0f),
+                    new Vector2(0f, float.PositiveInfinity),
+                    new Vector2(float.NegativeInfinity, 0f)
+                })
+                {
+                    var invalid = RpgWorld500xFastTravelRoutePlanner.PlanRoute(
+                        spec.MapId, position, beacon.Tile, tracker);
+                    Assert.IsFalse(invalid.RecommendFastTravel);
+                    Assert.IsEmpty(invalid.BestBeaconId);
+                    Assert.AreEqual(0f, invalid.EstimatedWalkSeconds);
+                    Assert.AreEqual(0f, invalid.EstimatedSprintSeconds);
+                    Assert.IsFalse(invalid.CrossesDangerZone);
+                    StringAssert.Contains("路线暂不可用", invalid.SummaryZh);
+                }
+
+                var unknown = RpgWorld500xFastTravelRoutePlanner.PlanRoute(
+                    (RpgWorldMapId)255, Vector2.zero, beacon.Tile, tracker);
+                Assert.IsFalse(unknown.RecommendFastTravel);
+                Assert.IsEmpty(unknown.BestBeaconId);
+                StringAssert.Contains("路线暂不可用", unknown.SummaryZh);
+
+                var center = new Vector2(beacon.Tile.x + 0.5f, beacon.Tile.y + 0.5f);
+                var recovered = RpgWorld500xFastTravelRoutePlanner.PlanRoute(
+                    spec.MapId, center + new Vector2(100f, 0f), beacon.Tile, tracker);
+                Assert.IsTrue(recovered.RecommendFastTravel);
+                Assert.AreEqual(beacon.Id, recovered.BestBeaconId);
+                Assert.AreEqual(0f, recovered.WalkAfterBeaconTiles, 0.01f);
+                Assert.AreEqual(discovered, tracker.DiscoveredMarkerCount);
+            }
+        }
+
+        [Test]
         public void PlanRoute_FlagsDangerZoneCrossingAlongRecommendedLeg()
         {
             var tracker = new RpgMapExplorationTracker(RpgWorldMapId.Soundwell);
