@@ -630,7 +630,8 @@ namespace Rpg.Soundwell
                     if (!heard)
                     {
                         setInt(n.RumorMakinomKey, 1);
-                        firstHearing = true;
+                        // Completion must reflect the authoritative persisted flag.
+                        firstHearing = getInt(n.RumorMakinomKey) == 1;
                     }
                     // Do not replace the player's waypoint with an already visited landmark.
                     if (!alreadyKnown)
@@ -666,9 +667,11 @@ namespace Rpg.Soundwell
                     continue;
 
                 spot = s;
-                firstInspection = getInt(s.MakinomKey) == 0;
-                if (firstInspection)
+                if (getInt(s.MakinomKey) != 1)
+                {
                     setInt(s.MakinomKey, 1);
+                    firstInspection = getInt(s.MakinomKey) == 1;
+                }
                 return true;
             }
             return false;
