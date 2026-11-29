@@ -38,6 +38,53 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void AllFourRegions_PatrolRejectsOffMapOriginsWithoutAdvancingAndRecovers()
+        {
+            foreach (RpgExpandedMapSpec spec in RpgExpandedWorldScale.AllSpecs)
+            {
+                int reads = 0;
+                int writes = 0;
+                var store = new Dictionary<string, int>(StringComparer.Ordinal);
+                var map = RpgWorld500xMapLayout.Build(spec.MapId);
+                var bridge = new RpgWorldOrkExplorationBridge(spec.MapId,
+                    k => { reads++; return store.TryGetValue(k, out int v) ? v : 0; },
+                    (k, v) => { writes++; store[k] = v; });
+                var director = new RpgWorld500xPatrolAndEncounterDirector(map, bridge);
+                var spawn = new Vector2(map.PlayerSpawn.x + 0.5f, map.PlayerSpawn.y + 0.5f);
+                Assert.IsTrue(director.TryGetNearestActiveThreat(spawn, out var before));
+                int initialReads = reads;
+                int initialWrites = writes;
+
+                foreach (Vector2 invalid in new[]
+                {
+                    new Vector2(-0.01f, spawn.y),
+                    new Vector2(map.Width, spawn.y),
+                    new Vector2(spawn.x, -0.01f),
+                    new Vector2(spawn.x, map.Height),
+                    new Vector2(float.MaxValue, spawn.y),
+                    new Vector2(float.NaN, spawn.y),
+                    new Vector2(spawn.x, float.PositiveInfinity)
+                })
+                {
+                    Assert.IsFalse(director.TryGetNearestActiveThreat(invalid, out _), spec.MapId.ToString());
+                    Assert.IsEmpty(director.Step(invalid, true, 5f), spec.MapId.ToString());
+                }
+                Assert.AreEqual(initialReads, reads, "Invalid coordinates must not read persisted threat state.");
+                Assert.AreEqual(initialWrites, writes);
+                Assert.IsFalse(bridge.IsInDangerEncounter);
+                Assert.IsTrue(director.TryGetNearestActiveThreat(spawn, out var after));
+                Assert.AreEqual(before.MarkerId, after.MarkerId);
+                Assert.AreEqual(before.Position, after.Position);
+                Assert.AreEqual(before.State, after.State);
+
+                // A valid in-map boundary is still a legal query; contact recovers normally.
+                Assert.IsTrue(director.TryGetNearestActiveThreat(Vector2.zero, out _));
+                Assert.AreEqual(before.MarkerId, director.Step(before.Position, false, 0.1f));
+                Assert.IsTrue(bridge.IsInDangerEncounter);
+            }
+        }
+
+        [Test]
         public void AllFourRegions_PatrolDirector_RemainsPatrollingWithoutEncounterWhenPlayerIsFarOutsideLeash()
         {
             var specs = RpgExpandedWorldScale.AllSpecs;
