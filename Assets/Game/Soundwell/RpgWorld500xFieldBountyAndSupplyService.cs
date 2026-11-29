@@ -334,6 +334,10 @@ namespace Rpg.Soundwell
                         continue;
                     }
 
+                    int previousClaim = _getInt(bounty.MakinomKey);
+                    int previousBalance = SaltSilverBalance;
+                    int expectedBalance = (int)Math.Min(int.MaxValue,
+                        (long)previousBalance + bounty.SaltSilverReward);
                     _setInt(bounty.MakinomKey, 1);
                     // A rejected claim remains available; never pay an unconfirmed flag.
                     if (!IsBountyClaimed(bounty))
@@ -342,6 +346,25 @@ namespace Rpg.Soundwell
                     }
 
                     AddSaltSilver(bounty.SaltSilverReward);
+                    if (SaltSilverBalance != expectedBalance)
+                    {
+                        // Undo a partial credit before releasing the claim. If
+                        // compensation cannot be confirmed, retain the flag and
+                        // stop this batch rather than allow a duplicate reward.
+                        if (SaltSilverBalance != previousBalance)
+                        {
+                            _setInt(WalletSaltSilverKey, previousBalance);
+                            if (SaltSilverBalance != previousBalance)
+                                break;
+                        }
+
+                        _setInt(bounty.MakinomKey, previousClaim);
+                        if (_getInt(bounty.MakinomKey) != previousClaim)
+                            break;
+
+                        continue;
+                    }
+
                     claimed.Add(bounty);
                 }
 

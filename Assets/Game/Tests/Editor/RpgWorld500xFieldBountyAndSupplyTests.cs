@@ -166,6 +166,79 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void AllFourRegions_BountyClaimsRequireConfirmedWalletCreditAndRetryCleanRejections()
+        {
+            Assert.AreEqual(4, RpgExpandedWorldScale.AllSpecs.Count);
+            foreach (var spec in RpgExpandedWorldScale.AllSpecs)
+            {
+                var store = new Dictionary<string, int>(StringComparer.Ordinal);
+                const string wallet = RpgWorld500xFieldBountyAndSupplyService.WalletSaltSilverKey;
+                store[wallet] = 10;
+                bool rejectWallet = true;
+                bool partialWallet = false;
+                bool rejectCompensation = false;
+                var bounties = RpgWorld500xBountyAndSupplyCatalog.GetBounties(spec.MapId);
+                var service = new RpgWorld500xFieldBountyAndSupplyService(
+                    k => store.TryGetValue(k, out int v) ? v : 0,
+                    (k, v) =>
+                    {
+                        if (k == wallet)
+                        {
+                            if (rejectWallet || (rejectCompensation && v == 10))
+                                return;
+                            if (partialWallet && v > 10)
+                            {
+                                store[k] = 11;
+                                return;
+                            }
+                        }
+
+                        store[k] = v;
+                    });
+                var completed = new RpgWorld500xMapCompletionSummary(
+                    spec.MapId, visitedChunks: 200, totalChunks: 2814,
+                    discoveredMarkers: 12, totalMarkers: 18,
+                    lootedCaches: 8, totalCaches: 12,
+                    unlockedShortcuts: 4, totalShortcuts: 4,
+                    inspectedStorySpots: 4, totalStorySpots: 4);
+                int total = service.BuildBountyBoardSummary(completed).ClaimableSaltSilver;
+
+                Assert.IsEmpty(service.ClaimCompletedBounties(completed));
+                Assert.AreEqual(10, service.SaltSilverBalance);
+                Assert.AreEqual(3, service.BuildBountyBoardSummary(completed).ClaimableCount);
+
+                rejectWallet = false;
+                partialWallet = true;
+                Assert.IsEmpty(service.ClaimCompletedBounties(completed));
+                Assert.AreEqual(10, service.SaltSilverBalance);
+                Assert.AreEqual(3, service.BuildBountyBoardSummary(completed).ClaimableCount);
+
+                // If the partial credit itself cannot be undone, stop the batch
+                // and keep its claim flag to prevent a second full reward.
+                rejectCompensation = true;
+                Assert.IsEmpty(service.ClaimCompletedBounties(completed));
+                Assert.AreEqual(11, service.SaltSilverBalance);
+                Assert.IsTrue(service.IsBountyClaimed(bounties[0]));
+                Assert.IsFalse(service.IsBountyClaimed(bounties[1]));
+                Assert.AreEqual(2, service.BuildBountyBoardSummary(completed).ClaimableCount);
+
+                rejectCompensation = false;
+                partialWallet = false;
+                Assert.AreEqual(2, service.ClaimCompletedBounties(completed).Count);
+                Assert.AreEqual(11 + total - bounties[0].SaltSilverReward, service.SaltSilverBalance);
+                Assert.IsEmpty(service.ClaimCompletedBounties(completed));
+
+                // A fresh store near the existing currency cap keeps saturation
+                // semantics and never overflows on a confirmed reward.
+                store.Clear();
+                store[wallet] = int.MaxValue - 1;
+                Assert.AreEqual(3, service.ClaimCompletedBounties(completed).Count);
+                Assert.AreEqual(int.MaxValue, service.SaltSilverBalance);
+                Assert.IsEmpty(service.ClaimCompletedBounties(completed));
+            }
+        }
+
+        [Test]
         public void BountyClaimReentryAndStorageExceptionDoNotDuplicateOrBlockRetry()
         {
             var store = new Dictionary<string, int>(StringComparer.Ordinal);
