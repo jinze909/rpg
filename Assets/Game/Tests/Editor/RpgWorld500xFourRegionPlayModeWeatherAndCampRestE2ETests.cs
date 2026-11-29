@@ -9,6 +9,55 @@ namespace Rpg.Tests.Editor
     public sealed class RpgWorld500xFourRegionPlayModeWeatherAndCampRestE2ETests
     {
         [Test]
+        public void AllFourRegions_AmbientForecastRejectsInvalidClockAndRecoversInHud()
+        {
+            Assert.AreEqual(4, RpgExpandedWorldScale.AllSpecs.Count);
+            foreach (var spec in RpgExpandedWorldScale.AllSpecs)
+            {
+                var host = new GameObject("AmbientClock_" + spec.MapId);
+                var ctrl = host.AddComponent<RpgWorld500xPlayModeController>();
+                try
+                {
+                    ctrl.Initialize(overrideMap: spec.MapId,
+                        saveStorage: new RpgWorld500xInMemorySaveSlotStorage(),
+                        overrideTileSlices: new Sprite[] { null });
+                    var facade = ctrl.Bootstrapper.Driver.Facade;
+                    var hud = ctrl.WeatherAdvisoryHud;
+                    hud.Refresh(0f);
+                    var initial = RpgWorld500xWeatherTravelAdvisoryService.ForecastAmbientWindows(spec.MapId, 0f);
+                    Assert.IsNotEmpty(initial);
+                    Assert.IsTrue(initial[0].IsCurrentlyActive);
+                    StringAssert.Contains("异象激活中", hud.AmbientForecastText);
+                    string validText = hud.AmbientForecastText;
+                    string validRisk = hud.RiskLabelText;
+
+                    foreach (float invalid in new[] { float.NaN, float.PositiveInfinity, float.NegativeInfinity, -1f })
+                    {
+                        Assert.IsEmpty(RpgWorld500xWeatherTravelAdvisoryService.ForecastAmbientWindows(spec.MapId, invalid));
+                        var report = RpgWorld500xWeatherTravelAdvisoryService.BuildAdvisory(
+                            facade.Atmosphere.GetSnapshot(spec.MapId), invalid);
+                        Assert.IsEmpty(report.AmbientWindows);
+                        hud.Refresh(invalid);
+                        Assert.AreEqual("异象预测暂不可用", hud.AmbientForecastText);
+                        Assert.AreEqual(validRisk, hud.RiskLabelText);
+                        Assert.AreEqual(4, hud.LastWorldDigest.RegionReports.Count);
+                        foreach (var region in hud.LastWorldDigest.RegionReports)
+                            Assert.IsEmpty(region.AmbientWindows);
+                    }
+
+                    hud.Refresh(0f);
+                    Assert.AreEqual(validText, hud.AmbientForecastText);
+                    Assert.AreEqual(validRisk, hud.RiskLabelText);
+                }
+                finally
+                {
+                    ctrl.Shutdown();
+                    Object.DestroyImmediate(host);
+                }
+            }
+        }
+
+        [Test]
         public void AllFourRegions_PlayModeControllerWeatherOverrideAndCampRestAutosavePersist()
         {
             IReadOnlyList<RpgExpandedMapSpec> specs = RpgExpandedWorldScale.AllSpecs;

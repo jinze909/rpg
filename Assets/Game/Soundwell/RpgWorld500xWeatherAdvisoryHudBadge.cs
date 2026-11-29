@@ -140,7 +140,11 @@ namespace Rpg.Soundwell
             _riskPillImage.color = ResolveRiskColor(report.RiskLevel);
             _advisoryText.text = report.TacticalAdvisoryZh;
 
-            if (report.AmbientWindows.Count > 0)
+            if (!RpgWorld500xWeatherTravelAdvisoryService.IsValidAmbientClock(elapsedSeconds))
+            {
+                _ambientForecastText.text = "异象预测暂不可用";
+            }
+            else if (report.AmbientWindows.Count > 0)
             {
                 RpgWorld500xAmbientWindowForecast best = report.AmbientWindows[0];
                 for (int i = 1; i < report.AmbientWindows.Count; i++)
