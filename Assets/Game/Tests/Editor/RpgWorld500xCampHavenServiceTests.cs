@@ -180,6 +180,70 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void AllFourRegions_CampHavenRejectsRestDuringDangerAndRecoversAfterVictory()
+        {
+            Assert.AreEqual(4, RpgExpandedWorldScale.AllSpecs.Count);
+            foreach (var spec in RpgExpandedWorldScale.AllSpecs)
+            {
+                using (var boot = new RpgWorld500xSceneBootstrapper(
+                    initialMapId: spec.MapId, overrideTileSlices: new Sprite[] { null }))
+                {
+                    var facade = boot.Driver.Facade;
+                    var host = facade.Session.Host;
+                    facade.Atmosphere.SetWeather(spec.MapId, RpgWorld500xWeatherKind.GaleStorm);
+                    RpgMapLandmarkMarker danger = default;
+                    bool found = false;
+                    foreach (var marker in host.Layout.Markers)
+                    {
+                        if (marker.Category == RpgMapMarkerCategory.DangerZone)
+                        {
+                            danger = marker;
+                            found = true;
+                            break;
+                        }
+                    }
+                    Assert.IsTrue(found, spec.MapId.ToString());
+                    Assert.IsTrue(host.Bridge.TryTriggerDangerZoneEncounter(
+                        danger.Id, new Vector2(danger.Tile.x + 0.5f, danger.Tile.y + 0.5f)));
+                    var before = facade.Atmosphere.GetSnapshot(spec.MapId);
+                    var facts = new Dictionary<string, int>();
+                    foreach (var pair in boot.Store)
+                        facts.Add(pair.Key, pair.Value);
+                    int balance = facade.BountyAndSupply.SaltSilverBalance;
+                    Vector2 position = host.PlayerPosition;
+                    var haven = new RpgWorld500xCampHavenService();
+                    var blocked = haven.RestAndSyncCampHaven(boot);
+                    Assert.AreEqual(spec.MapId, blocked.MapId);
+                    Assert.AreEqual(before.DayCount, blocked.Atmosphere.DayCount);
+                    Assert.AreEqual(before.FormattedClock, blocked.Atmosphere.FormattedClock);
+                    Assert.AreEqual(before.Weather, blocked.Atmosphere.Weather);
+                    Assert.AreEqual(0, blocked.NewlyClaimedBountyCount);
+                    Assert.IsEmpty(blocked.SaveSnapshotJson);
+                    StringAssert.Contains("暂不可营地休整", blocked.SummaryZh);
+                    var after = facade.Atmosphere.GetSnapshot(spec.MapId);
+                    Assert.AreEqual(before.DayCount, after.DayCount);
+                    Assert.AreEqual(before.FormattedClock, after.FormattedClock);
+                    Assert.AreEqual(before.Weather, after.Weather);
+                    Assert.AreEqual(balance, facade.BountyAndSupply.SaltSilverBalance);
+                    Assert.AreEqual(position, host.PlayerPosition);
+                    Assert.AreEqual(facts.Count, boot.Store.Count);
+                    foreach (var pair in facts)
+                        Assert.AreEqual(pair.Value, boot.Store[pair.Key]);
+                    Assert.IsTrue(host.Bridge.IsInDangerEncounter);
+
+                    Assert.IsTrue(host.Bridge.TryResolveDangerZoneVictory(danger.Id, true, out _));
+                    var rested = haven.RestAndSyncCampHaven(boot);
+                    Assert.IsFalse(host.Bridge.IsInDangerEncounter);
+                    Assert.AreEqual("06:00", rested.Atmosphere.FormattedClock);
+                    Assert.AreEqual(RpgWorld500xWeatherKind.Clear, rested.Atmosphere.Weather);
+                    Assert.IsTrue(RpgWorld500xSaveSnapshotSerializer.TryDeserialize(
+                        rested.SaveSnapshotJson, out _, out _));
+                    StringAssert.Contains("营地休整完成", rested.SummaryZh);
+                }
+            }
+        }
+
+        [Test]
         public void CampRestPersistsReputationInLiveSaveEvenWithStandaloneHaven()
         {
             using (var boot = new RpgWorld500xSceneBootstrapper(
