@@ -360,6 +360,8 @@ namespace Rpg.Soundwell
         private readonly HashSet<string> lootedCaches = new HashSet<string>(StringComparer.Ordinal);
         private readonly HashSet<string> unlockedShortcuts = new HashSet<string>(StringComparer.Ordinal);
 
+        private bool interactionInProgress;
+
         public int TotalCacheCount => cachesById.Count;
         public int LootedCacheCount => lootedCaches.Count;
         public int TotalShortcutCount => shortcutsById.Count;
@@ -522,7 +524,7 @@ namespace Rpg.Soundwell
         public bool TryLootNearbyCache(Vector2 playerTile, float interactRadius, out RpgSupplyCacheDef looted)
         {
             looted = default;
-            if (float.IsNaN(interactRadius) || float.IsInfinity(interactRadius) ||
+            if (interactionInProgress || float.IsNaN(interactRadius) || float.IsInfinity(interactRadius) ||
                 interactRadius <= 0f ||
                 !TryFindNearestUnlootedCache(playerTile, out RpgSupplyCacheDef nearest, out float distance) ||
                 distance > interactRadius)
@@ -533,24 +535,32 @@ namespace Rpg.Soundwell
             // Use the same nearest-target authority as the read-only exploration HUD.
             // The small regional catalog is bounded; no fixed chunk window can hide
             // a target that is within the caller's supplied interaction radius.
-            setInt(nearest.MakinomKey, 1);
-            // Do not grant loot or mark the cache consumed until its save fact is confirmed.
-            if (getInt(nearest.MakinomKey) != 1)
+            // Persistence and reward delegates may synchronously reenter this
+            // controller. Keep both interaction paths closed until settlement ends.
+            interactionInProgress = true;
+            try
             {
-                return false;
-            }
+                setInt(nearest.MakinomKey, 1);
+                // Do not grant loot or mark the cache consumed until its save fact is confirmed.
+                if (getInt(nearest.MakinomKey) != 1)
+                    return false;
 
-            lootedCaches.Add(nearest.Id);
-            onCacheLooted?.Invoke(nearest);
-            looted = nearest;
-            return true;
+                lootedCaches.Add(nearest.Id);
+                onCacheLooted?.Invoke(nearest);
+                looted = nearest;
+                return true;
+            }
+            finally
+            {
+                interactionInProgress = false;
+            }
         }
 
         public bool TryUnlockNearbyShortcut(Vector2 playerTile, float interactRadius,
             out RpgWorldShortcutDef unlocked)
         {
             unlocked = default;
-            if (float.IsNaN(interactRadius) || float.IsInfinity(interactRadius) ||
+            if (interactionInProgress || float.IsNaN(interactRadius) || float.IsInfinity(interactRadius) ||
                 interactRadius <= 0f ||
                 !TryFindNearestLockedShortcut(playerTile, out RpgWorldShortcutDef nearest, out float distance) ||
                 distance > interactRadius)
@@ -558,17 +568,23 @@ namespace Rpg.Soundwell
                 return false;
             }
 
-            setInt(nearest.MakinomKey, 1);
-            // Do not open a route that the next load would close again.
-            if (getInt(nearest.MakinomKey) != 1)
+            interactionInProgress = true;
+            try
             {
-                return false;
-            }
+                setInt(nearest.MakinomKey, 1);
+                // Do not open a route that the next load would close again.
+                if (getInt(nearest.MakinomKey) != 1)
+                    return false;
 
-            unlockedShortcuts.Add(nearest.Id);
-            ApplyShortcutTiles(nearest);
-            unlocked = nearest;
-            return true;
+                unlockedShortcuts.Add(nearest.Id);
+                ApplyShortcutTiles(nearest);
+                unlocked = nearest;
+                return true;
+            }
+            finally
+            {
+                interactionInProgress = false;
+            }
         }
 
         private void ApplyShortcutTiles(RpgWorldShortcutDef sc)

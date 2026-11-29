@@ -160,6 +160,78 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void AllFourRegions_CacheAndShortcutRejectReentrantSettlementAndRecover()
+        {
+            Assert.AreEqual(4, RpgExpandedWorldScale.AllSpecs.Count);
+            foreach (var spec in RpgExpandedWorldScale.AllSpecs)
+            {
+                var store = new Dictionary<string, int>(StringComparer.Ordinal);
+                var map = RpgWorld500xMapLayout.Build(spec.MapId);
+                var cache = RpgWorld500xContentCatalog.GetCaches(spec.MapId)[0];
+                var shortcut = RpgWorld500xContentCatalog.GetShortcuts(spec.MapId)[0];
+                var cacheTile = new Vector2(cache.Tile.x + 0.5f, cache.Tile.y + 0.5f);
+                var shortcutTile = new Vector2(shortcut.TriggerTile.x + 0.5f, shortcut.TriggerTile.y + 0.5f);
+                int rewards = 0, writes = 0, nestedAttempts = 0;
+                bool accept = false, insideCallback = false;
+                RpgWorld500xCachesAndShortcutsController ctrl = null;
+                Action attemptNested = () =>
+                {
+                    if (ctrl == null || insideCallback)
+                        return;
+                    insideCallback = true;
+                    try
+                    {
+                        nestedAttempts++;
+                        Assert.IsFalse(ctrl.TryLootNearbyCache(cacheTile, 0.5f, out _));
+                        Assert.IsFalse(ctrl.TryUnlockNearbyShortcut(shortcutTile, 0.5f, out _));
+                    }
+                    finally { insideCallback = false; }
+                };
+                Func<string, int> read = k =>
+                {
+                    attemptNested();
+                    return store.TryGetValue(k, out int v) ? v : 0;
+                };
+                Action<string, int> write = (k, v) =>
+                {
+                    writes++;
+                    attemptNested();
+                    if (accept) store[k] = v;
+                };
+                ctrl = new RpgWorld500xCachesAndShortcutsController(
+                    map, read, write, _ => { rewards++; attemptNested(); });
+
+                int x = Mathf.Max(1, shortcut.UnlockSpan.xMin);
+                int y = Mathf.Max(1, shortcut.UnlockSpan.yMin);
+                var originalTile = map.Tiles[x, y];
+                Assert.IsFalse(ctrl.TryLootNearbyCache(cacheTile, 0.5f, out _));
+                Assert.IsFalse(ctrl.TryUnlockNearbyShortcut(shortcutTile, 0.5f, out _));
+                Assert.AreEqual(2, writes);
+                Assert.AreEqual(0, rewards);
+                Assert.AreEqual(0, store.Count);
+                Assert.AreEqual(originalTile, map.Tiles[x, y]);
+
+                accept = true;
+                Assert.IsTrue(ctrl.TryLootNearbyCache(cacheTile, 0.5f, out var looted));
+                Assert.AreEqual(cache.Id, looted.Id);
+                Assert.AreEqual(1, rewards);
+                Assert.AreEqual(1, ctrl.LootedCacheCount);
+                Assert.AreEqual(0, ctrl.UnlockedShortcutCount);
+                Assert.IsTrue(ctrl.TryUnlockNearbyShortcut(shortcutTile, 0.5f, out var unlocked));
+                Assert.AreEqual(shortcut.Id, unlocked.Id);
+                Assert.AreEqual(1, ctrl.UnlockedShortcutCount);
+                Assert.AreEqual(shortcut.UnlockedTileCode, map.Tiles[x, y]);
+                Assert.AreEqual(4, writes);
+                Assert.AreEqual(2, store.Count);
+                Assert.AreEqual(9, nestedAttempts);
+                Assert.IsFalse(ctrl.TryLootNearbyCache(cacheTile, 0.5f, out _));
+                Assert.IsFalse(ctrl.TryUnlockNearbyShortcut(shortcutTile, 0.5f, out _));
+                Assert.AreEqual(1, rewards);
+                Assert.AreEqual(4, writes);
+            }
+        }
+
+        [Test]
         public void InteractionUsesSameNearestTargetAsGuidanceAcrossChunkBoundaries()
         {
             var store = new Dictionary<string, int>(StringComparer.Ordinal);
