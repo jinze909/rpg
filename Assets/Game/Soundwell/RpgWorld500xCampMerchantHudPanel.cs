@@ -318,13 +318,29 @@ namespace Rpg.Soundwell
             if (status == RpgCampSupplyPurchaseStatus.Succeeded)
             {
                 _feedbackText.text = "已兑换【" + itemNameZh + "】×1（消耗盐银 " + charged + "）";
-                _bootstrapper.StatusHud.SyncFromDriver(_bootstrapper.Driver);
-                Refresh();
+            }
+            else if (status == RpgCampSupplyPurchaseStatus.RollbackFailed)
+            {
+                _feedbackText.text = "兑换失败：回退未完成，实际扣除盐银 " + charged + "，请核对余额与库存";
+            }
+            else if (status == RpgCampSupplyPurchaseStatus.InventoryWriteFailed)
+            {
+                _feedbackText.text = "兑换失败：库存写入未完成，已退回扣款";
+            }
+            else if (status == RpgCampSupplyPurchaseStatus.WalletWriteFailed)
+            {
+                _feedbackText.text = "兑换失败：盐银扣款未完成";
             }
             else
             {
                 _feedbackText.text = "兑换失败：" + status;
             }
+
+            // A rejected transaction can still change the authoritative balance
+            // or stock if compensation failed. Retire the old offer and show
+            // the actual state before accepting another click.
+            _bootstrapper.StatusHud.SyncFromDriver(_bootstrapper.Driver);
+            Refresh();
         }
 
         private void HandleClaimBountiesClicked()
