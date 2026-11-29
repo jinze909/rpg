@@ -165,6 +165,45 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void AllFourRegions_StatusOverlayUsesBundledChineseFontDuringLiveSync()
+        {
+            Font expectedFont = Resources.Load<Font>("Soundwell/Fonts/SoundwellChinese");
+            Assert.IsNotNull(expectedFont, "The existing bundled story font must be available.");
+            Assert.AreEqual(4, RpgExpandedWorldScale.AllSpecs.Count);
+
+            foreach (var spec in RpgExpandedWorldScale.AllSpecs)
+            {
+                var root = new GameObject("ChineseStatusOverlay_" + spec.MapId);
+                try
+                {
+                    using (var boot = new RpgWorld500xSceneBootstrapper(
+                        initialMapId: spec.MapId, overrideTileSlices: new Sprite[] { null }))
+                    using (var overlay = new RpgWorld500xStatusOverlayHud(root.transform))
+                    {
+                        Assert.IsTrue(overlay.SyncFromDriver(boot.Driver), spec.MapId.ToString());
+                        var labels = root.transform.Find("World500xStatusOverlayHud")
+                            .GetComponentsInChildren<Text>(true);
+                        Assert.AreEqual(3, labels.Length);
+                        foreach (Text label in labels)
+                            Assert.AreSame(expectedFont, label.font, label.name);
+                        Assert.IsNotEmpty(overlay.EnvironmentReadout);
+                        StringAssert.Contains("盐银", overlay.WaypointAndEconomyReadout);
+                        StringAssert.Contains("探索度", overlay.WaypointAndEconomyReadout);
+
+                        Assert.IsTrue(overlay.SyncFromDriver(boot.Driver));
+                        foreach (Text label in labels)
+                            Assert.AreSame(expectedFont, label.font, label.name);
+                    }
+                    Assert.AreEqual(0, root.transform.childCount);
+                }
+                finally
+                {
+                    UnityEngine.Object.DestroyImmediate(root);
+                }
+            }
+        }
+
+        [Test]
         public void AllFourRegions_QuickDockAndWeatherBadgeUseBundledChineseFont()
         {
             Font expectedFont = Resources.Load<Font>("Soundwell/Fonts/SoundwellChinese");
