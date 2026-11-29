@@ -242,5 +242,70 @@ namespace Rpg.Tests.Editor
                 Assert.AreEqual("rsh.salt-market", route.BestBeaconId);
             }
         }
+        [Test]
+        public void BothSupplyPurchasePathsConfirmStockAndRefundRejectedWritesAcrossFourRegions()
+        {
+            const string wallet = RpgWorld500xFieldBountyAndSupplyService.WalletSaltSilverKey;
+            const string stock = "rpg.return.world.supply.item.flare";
+            Assert.AreEqual(4, RpgExpandedWorldScale.AllSpecs.Count);
+            foreach (var spec in RpgExpandedWorldScale.AllSpecs)
+            {
+                foreach (bool discounted in new[] { false, true })
+                {
+                    var store = new Dictionary<string, int>(StringComparer.Ordinal) { [wallet] = 100 };
+                    bool rejectDebit = true;
+                    bool rejectStock = true;
+                    bool rejectRefund = false;
+                    int stockWrites = 0;
+                    Func<string, int> read = k => store.TryGetValue(k, out int v) ? v : 0;
+                    Action<string, int> write = (k, v) =>
+                    {
+                        if (k == wallet && ((rejectDebit && v < 100) || (rejectRefund && v == 100)))
+                            return;
+                        if (k == stock)
+                        {
+                            stockWrites++;
+                            if (rejectStock)
+                                return;
+                        }
+                        store[k] = v;
+                    };
+                    var haven = new RpgWorld500xCampHavenService(read, write);
+                    var shop = new RpgWorld500xFieldBountyAndSupplyService(read, write);
+                    haven.Reputation.AddPoints(spec.MapId, 800);
+                    int charge = 0;
+                    RpgCampSupplyPurchaseStatus Buy() => discounted
+                        ? haven.TryPurchaseDiscountedSupply(spec.MapId, "flare", 1, out charge)
+                        : shop.TryPurchaseSupply("flare", 1);
+                    int cost = discounted ? 21 : 30;
+                    Assert.AreEqual(RpgCampSupplyPurchaseStatus.WalletWriteFailed, Buy());
+                    Assert.AreEqual(100, read(wallet));
+                    Assert.AreEqual(0, stockWrites);
+
+                    rejectDebit = false;
+                    Assert.AreEqual(RpgCampSupplyPurchaseStatus.InventoryWriteFailed, Buy());
+                    Assert.AreEqual(100, read(wallet));
+                    Assert.AreEqual(0, read(stock));
+                    if (discounted) Assert.AreEqual(0, charge);
+
+                    rejectStock = false;
+                    Assert.AreEqual(RpgCampSupplyPurchaseStatus.Succeeded, Buy());
+                    Assert.AreEqual(100 - cost, read(wallet));
+                    Assert.AreEqual(1, read(stock));
+                    if (discounted) Assert.AreEqual(cost, charge);
+
+                    // A store refusing both the stock grant and the refund
+                    // must never advertise success or a clean rollback.
+                    store[wallet] = 100;
+                    rejectStock = true;
+                    rejectRefund = true;
+                    Assert.AreEqual(RpgCampSupplyPurchaseStatus.RollbackFailed, Buy());
+                    Assert.AreEqual(100 - cost, read(wallet));
+                    Assert.AreEqual(1, read(stock));
+                    if (discounted) Assert.AreEqual(cost, charge);
+                }
+            }
+        }
+
     }
 }
