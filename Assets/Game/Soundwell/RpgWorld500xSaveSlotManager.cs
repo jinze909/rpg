@@ -382,24 +382,67 @@ namespace Rpg.Soundwell
         {
             error = string.Empty;
             string key = GetStorageKey(slotId);
+            bool hadPrevious;
+            string previous;
+            try
+            {
+                // Do not overwrite a checkpoint whose previous payload cannot
+                // be read. Keep even a corrupt prior envelope byte-for-byte.
+                hadPrevious = _storage.TryRead(key, out previous);
+            }
+            catch (Exception)
+            {
+                error = "存档原记录读取失败，未执行写入";
+                return false;
+            }
+
             try
             {
                 _storage.Write(key, encoded);
-                // Storage adapters return void. Only report success when the
-                // exact new envelope is observable through the same reader.
                 if (_storage.TryRead(key, out string stored) &&
                     string.Equals(encoded, stored, StringComparison.Ordinal))
                 {
                     return true;
                 }
+
+                error = "存档写入未确认，请重试";
             }
             catch (Exception)
             {
                 error = "存档存储写入或读取失败";
-                return false;
             }
 
-            error = "存档写入未确认，请重试";
+            // A void write may have partially replaced or removed the previous
+            // slot. Compensate only after observing its current state; the
+            // adapter does not provide an atomic transaction.
+            try
+            {
+                bool occupied = _storage.TryRead(key, out string current);
+                if (occupied == hadPrevious &&
+                    (!occupied || string.Equals(current, previous, StringComparison.Ordinal)))
+                {
+                    return false;
+                }
+
+                if (hadPrevious)
+                    _storage.Write(key, previous);
+                else
+                    _storage.Delete(key);
+
+                occupied = _storage.TryRead(key, out current);
+                if (occupied == hadPrevious &&
+                    (!occupied || string.Equals(current, previous, StringComparison.Ordinal)))
+                {
+                    return false;
+                }
+            }
+            catch (Exception)
+            {
+                // An unavailable reader or failed compensation cannot prove
+                // the original checkpoint is intact.
+            }
+
+            error += "；原档恢复未确认，请检查档位";
             return false;
         }
 
