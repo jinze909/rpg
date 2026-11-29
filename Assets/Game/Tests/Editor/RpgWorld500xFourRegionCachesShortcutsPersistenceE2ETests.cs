@@ -71,6 +71,71 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void AllFourRegions_StaleCacheAndShortcutControllersObservePriorSettlementWithoutRepeatingIt()
+        {
+            Assert.AreEqual(4, RpgExpandedWorldScale.AllSpecs.Count);
+            foreach (var spec in RpgExpandedWorldScale.AllSpecs)
+            {
+                var store = new Dictionary<string, int>(StringComparer.Ordinal);
+                int writes = 0;
+                int rewards = 0;
+                Func<string, int> read = k => store.TryGetValue(k, out int v) ? v : 0;
+                Action<string, int> write = (k, v) => { writes++; store[k] = v; };
+                var firstMap = RpgWorld500xMapLayout.Build(spec.MapId);
+                var staleMap = RpgWorld500xMapLayout.Build(spec.MapId);
+                var first = new RpgWorld500xCachesAndShortcutsController(
+                    firstMap, read, write, _ => rewards++);
+                var stale = new RpgWorld500xCachesAndShortcutsController(
+                    staleMap, read, write, _ => rewards++);
+
+                var cache = RpgWorld500xContentCatalog.GetCaches(spec.MapId)[0];
+                var shortcut = RpgWorld500xContentCatalog.GetShortcuts(spec.MapId)[0];
+                var cacheTile = new Vector2(cache.Tile.x + 0.5f, cache.Tile.y + 0.5f);
+                var shortcutTile = new Vector2(shortcut.TriggerTile.x + 0.5f, shortcut.TriggerTile.y + 0.5f);
+                int x = Mathf.Max(1, shortcut.UnlockSpan.xMin);
+                int y = Mathf.Max(1, shortcut.UnlockSpan.yMin);
+
+                Assert.IsTrue(first.TryLootNearbyCache(cacheTile, 0.5f, out var looted));
+                Assert.AreEqual(cache.Id, looted.Id);
+                Assert.IsTrue(first.TryUnlockNearbyShortcut(shortcutTile, 0.5f, out var unlocked));
+                Assert.AreEqual(shortcut.Id, unlocked.Id);
+                Assert.AreEqual(2, writes);
+                Assert.AreEqual(1, rewards);
+                Assert.IsFalse(stale.IsCacheLooted(cache.Id));
+                Assert.IsFalse(stale.IsShortcutUnlocked(shortcut.Id));
+
+                // A stale click must not grant a duplicate reward or unlock a
+                // different target in the same interaction, even with a wide radius.
+                Assert.IsFalse(stale.TryLootNearbyCache(cacheTile, float.MaxValue, out _));
+                Assert.IsFalse(stale.TryUnlockNearbyShortcut(shortcutTile, float.MaxValue, out _));
+                Assert.AreEqual(2, writes);
+                Assert.AreEqual(1, rewards);
+                Assert.AreEqual(2, store.Count);
+                Assert.IsTrue(stale.IsCacheLooted(cache.Id));
+                Assert.IsTrue(stale.IsShortcutUnlocked(shortcut.Id));
+                Assert.AreEqual(shortcut.UnlockedTileCode, staleMap.Tiles[x, y]);
+                Assert.AreEqual(1, stale.BuildProgressSummary().LootedCacheCount);
+                Assert.AreEqual(1, stale.BuildProgressSummary().UnlockedShortcutCount);
+
+                // The next genuinely unclaimed cache and shortcut remain playable.
+                Assert.IsTrue(stale.TryFindNearestUnlootedCache(cacheTile, out var nextCache, out _));
+                Assert.AreNotEqual(cache.Id, nextCache.Id);
+                Assert.IsTrue(stale.TryLootNearbyCache(
+                    new Vector2(nextCache.Tile.x + 0.5f, nextCache.Tile.y + 0.5f), 0.5f, out var nextLooted));
+                Assert.AreEqual(nextCache.Id, nextLooted.Id);
+                Assert.IsTrue(stale.TryFindNearestLockedShortcut(shortcutTile, out var nextShortcut, out _));
+                Assert.AreNotEqual(shortcut.Id, nextShortcut.Id);
+                Assert.IsTrue(stale.TryUnlockNearbyShortcut(
+                    new Vector2(nextShortcut.TriggerTile.x + 0.5f, nextShortcut.TriggerTile.y + 0.5f),
+                    0.5f, out var nextUnlocked));
+                Assert.AreEqual(nextShortcut.Id, nextUnlocked.Id);
+                Assert.AreEqual(4, writes);
+                Assert.AreEqual(2, rewards);
+                Assert.AreEqual(4, store.Count);
+            }
+        }
+
+        [Test]
         public void AllFourRegions_InvalidInputsAndOutOfRangeInteractions_RejectSafelyWithoutMutatingState()
         {
             var specs = RpgExpandedWorldScale.AllSpecs;
