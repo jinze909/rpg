@@ -99,5 +99,87 @@ namespace Rpg.Tests.Editor
                 }
             }
         }
+
+        [Test]
+        public void AllFourRegions_OpeningAndSwitchingModalSuppressSimultaneousWorldActions()
+        {
+            var supplies = RpgWorld500xBountyAndSupplyCatalog.GetCampSupplies();
+            int flareSlotIndex = 0;
+            for (int i = 0; i < supplies.Count; i++)
+            {
+                if (supplies[i].Id == "flare")
+                {
+                    flareSlotIndex = i + 1;
+                    break;
+                }
+            }
+
+            Assert.Greater(flareSlotIndex, 0);
+            IReadOnlyList<RpgExpandedMapSpec> specs = RpgExpandedWorldScale.AllSpecs;
+            Assert.AreEqual(4, specs.Count);
+            foreach (RpgExpandedMapSpec spec in specs)
+            {
+                var host = new GameObject("FourRegionModalOpeningGuard_" + spec.MapId);
+                var ctrl = host.AddComponent<RpgWorld500xPlayModeController>();
+                try
+                {
+                    ctrl.Initialize(
+                        overrideMap: spec.MapId,
+                        saveStorage: new RpgWorld500xInMemorySaveSlotStorage(),
+                        overrideTileSlices: new Sprite[] { null });
+
+                    var facade = ctrl.Bootstrapper.Driver.Facade;
+                    var shop = facade.BountyAndSupply;
+                    shop.AddSaltSilver(240);
+                    Assert.AreEqual(RpgCampSupplyPurchaseStatus.Succeeded,
+                        shop.TryPurchaseSupply("flare", 2), spec.MapId.ToString());
+                    int silver = shop.SaltSilverBalance;
+                    Vector2 position = facade.Session.Host.PlayerPosition;
+                    Assert.IsTrue(ctrl.ReconPulseHud.IsScanButtonInteractable, spec.MapId.ToString());
+
+                    // Both opening a modal and switching to another modal take precedence
+                    // over simultaneous movement, recon, interaction and supply requests.
+                    foreach (var kind in new[] { RpgWorld500xModalKind.WorldAtlas, RpgWorld500xModalKind.SaveSlots })
+                    {
+                        ctrl.ProcessInputFrame(new RpgWorld500xInputFrame
+                        {
+                            RequestedModalToggle = kind,
+                            RequestedSupplySlotIndex = flareSlotIndex,
+                            ReconPulsePressed = true,
+                            Move = Vector2.right,
+                            Sprint = true,
+                            InteractPressed = true
+                        }, 0.1f);
+
+                        string context = spec.MapId + ":" + kind;
+                        Assert.AreEqual(kind, ctrl.MenuRouter.ActiveModal, context);
+                        Assert.AreEqual(kind, ctrl.QuickMenuDockHud.ActiveHighlightedModal, context);
+                        Assert.IsFalse(ctrl.ReconPulseHud.IsScanButtonInteractable, context);
+                        Assert.AreEqual(2, shop.GetOwnedSupplyCount("flare"), context);
+                        Assert.AreEqual(silver, shop.SaltSilverBalance, context);
+                        Assert.AreEqual(position, facade.Session.Host.PlayerPosition, context);
+                    }
+
+                    ctrl.ProcessInputFrame(new RpgWorld500xInputFrame { CloseModalPressed = true }, 0.05f);
+                    Assert.AreEqual(RpgWorld500xModalKind.None, ctrl.MenuRouter.ActiveModal);
+                    ctrl.ProcessInputFrame(new RpgWorld500xInputFrame(), 0.05f);
+                    Assert.IsTrue(ctrl.ReconPulseHud.IsScanButtonInteractable, spec.MapId.ToString());
+                    ctrl.ProcessInputFrame(new RpgWorld500xInputFrame
+                    {
+                        RequestedSupplySlotIndex = flareSlotIndex
+                    }, 0.1f);
+                    Assert.AreEqual(1, shop.GetOwnedSupplyCount("flare"), spec.MapId.ToString());
+                    Assert.AreEqual(silver, shop.SaltSilverBalance, spec.MapId.ToString());
+
+                    ctrl.Shutdown();
+                    Assert.AreEqual(0, host.transform.childCount, spec.MapId.ToString());
+                }
+                finally
+                {
+                    ctrl.Shutdown();
+                    Object.DestroyImmediate(host);
+                }
+            }
+        }
     }
 }
