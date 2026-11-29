@@ -210,6 +210,72 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void AllFourRegions_ReconPulseCommitsCooldownOnlyAfterSuccessfulNonReentrantScan()
+        {
+            Assert.AreEqual(4, RpgExpandedWorldScale.AllSpecs.Count);
+            foreach (var spec in RpgExpandedWorldScale.AllSpecs)
+            {
+                var cache = RpgWorld500xContentCatalog.GetCaches(spec.MapId)[0];
+                var player = new Vector2(cache.Tile.x + 0.5f, cache.Tile.y + 0.5f);
+                bool throwOnRead = false;
+                int reads = 0;
+                var scanner = new RpgWorld500xFieldReconScannerService(
+                    getInt: _ =>
+                    {
+                        reads++;
+                        if (throwOnRead && reads == 2)
+                            throw new InvalidOperationException("progress unavailable");
+                        return 0;
+                    }, cooldownSeconds: 4f);
+                Assert.IsTrue(scanner.TryPulseScan(spec.MapId, player, 10f, out _, out _));
+                reads = 0;
+                throwOnRead = true;
+                List<RpgWorld500xReconPing> failedPings = null;
+                Assert.Throws<InvalidOperationException>(() => scanner.TryPulseScan(
+                    spec.MapId, player, 14f, out failedPings, out _,
+                    filterKind: RpgWorld500xReconPingKind.HiddenCache));
+                Assert.IsNotNull(failedPings);
+                Assert.IsEmpty(failedPings);
+                Assert.AreEqual(0f, scanner.GetRemainingCooldown(14f), 0.001f);
+                Assert.AreEqual(1f, scanner.GetRemainingCooldown(13f), 0.001f);
+
+                throwOnRead = false;
+                Assert.IsTrue(scanner.TryPulseScan(spec.MapId, player, 14f,
+                    out var recovered, out _, filterKind: RpgWorld500xReconPingKind.HiddenCache));
+                Assert.IsNotEmpty(recovered);
+                Assert.AreEqual(cache.Id, recovered[0].EntityId);
+                Assert.AreEqual(4f, scanner.GetRemainingCooldown(14f), 0.001f);
+
+                RpgWorld500xFieldReconScannerService immediate = null;
+                bool tryNested = true;
+                bool nestedSucceeded = true;
+                string nestedBanner = null;
+                List<RpgWorld500xReconPing> nestedPings = null;
+                immediate = new RpgWorld500xFieldReconScannerService(
+                    getInt: _ =>
+                    {
+                        if (tryNested)
+                        {
+                            tryNested = false;
+                            nestedSucceeded = immediate.TryPulseScan(spec.MapId, player, 30f,
+                                out nestedPings, out nestedBanner,
+                                filterKind: RpgWorld500xReconPingKind.HiddenCache);
+                        }
+                        return 0;
+                    }, cooldownSeconds: 0f);
+                Assert.IsTrue(immediate.TryPulseScan(spec.MapId, player, 20f,
+                    out var outer, out _, filterKind: RpgWorld500xReconPingKind.HiddenCache));
+                Assert.IsNotEmpty(outer);
+                Assert.IsFalse(nestedSucceeded);
+                Assert.IsEmpty(nestedPings);
+                StringAssert.Contains("勘测正在进行", nestedBanner);
+                // A rejected nested scan at 30 seconds must not move the
+                // successful clock forward and reject this legitimate retry.
+                Assert.IsTrue(immediate.TryPulseScan(spec.MapId, player, 21f, out _, out _));
+            }
+        }
+
+        [Test]
         public void ResolveDirection8Zh_CoversAllEightCompassSectorsAndUnderfoot()
         {
             var origin = new Vector2(100.5f, 100.5f);
