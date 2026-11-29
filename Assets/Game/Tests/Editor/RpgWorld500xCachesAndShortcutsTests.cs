@@ -223,7 +223,9 @@ namespace Rpg.Tests.Editor
                 Assert.AreEqual(shortcut.UnlockedTileCode, map.Tiles[x, y]);
                 Assert.AreEqual(4, writes);
                 Assert.AreEqual(2, store.Count);
-                Assert.AreEqual(9, nestedAttempts);
+                // Each of the four attempted settlements also checks its
+                // authoritative persisted flag before writing.
+                Assert.AreEqual(13, nestedAttempts);
                 Assert.IsFalse(ctrl.TryLootNearbyCache(cacheTile, 0.5f, out _));
                 Assert.IsFalse(ctrl.TryUnlockNearbyShortcut(shortcutTile, 0.5f, out _));
                 Assert.AreEqual(1, rewards);

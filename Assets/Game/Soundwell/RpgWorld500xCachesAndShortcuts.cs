@@ -538,6 +538,15 @@ namespace Rpg.Soundwell
             interactionInProgress = true;
             try
             {
+                // Another controller may have settled this cache since this
+                // controller was initialized. Synchronize its confirmed fact
+                // without paying it again or silently selecting another cache.
+                if (getInt(nearest.MakinomKey) == 1)
+                {
+                    lootedCaches.Add(nearest.Id);
+                    return false;
+                }
+
                 setInt(nearest.MakinomKey, 1);
                 // Do not grant loot or mark the cache consumed until its save fact is confirmed.
                 if (getInt(nearest.MakinomKey) != 1)
@@ -569,6 +578,15 @@ namespace Rpg.Soundwell
             interactionInProgress = true;
             try
             {
+                // Restore an already-persisted unlock to this layout without
+                // writing the fact again or reporting a new interaction.
+                if (getInt(nearest.MakinomKey) == 1)
+                {
+                    unlockedShortcuts.Add(nearest.Id);
+                    ApplyShortcutTiles(nearest);
+                    return false;
+                }
+
                 setInt(nearest.MakinomKey, 1);
                 // Do not open a route that the next load would close again.
                 if (getInt(nearest.MakinomKey) != 1)
