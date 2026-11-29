@@ -9,6 +9,50 @@ namespace Rpg.Tests.Editor
     public sealed class RpgWorld500xFourRegionDiscoveryBannerLayoutE2ETests
     {
         [Test]
+        public void AllFourRegions_DiscoveryBannerUsesBundledChineseFontForQueuedMessages()
+        {
+            Font expected = Resources.Load<Font>("Soundwell/Fonts/SoundwellChinese");
+            Assert.IsNotNull(expected, "The bundled story font must be available.");
+            var specs = RpgExpandedWorldScale.AllSpecs;
+            Assert.AreEqual(4, specs.Count);
+
+            var root = new GameObject("DiscoveryBannerChineseFontRoot");
+            try
+            {
+                using (var banner = new RpgWorld500xDiscoveryBannerHud(root.transform))
+                {
+                    Transform panel = banner.RootObject.transform.Find("BannerPanel");
+                    Text headline = panel.Find("Headline").GetComponent<Text>();
+                    Text subtitle = panel.Find("Subtitle").GetComponent<Text>();
+                    foreach (var spec in specs)
+                    {
+                        Assert.IsTrue(banner.Enqueue("发现新地标 · " + spec.DisplayNameZh,
+                            "已解锁快速传送灯标"));
+                    }
+
+                    foreach (var spec in specs)
+                    {
+                        Assert.IsTrue(banner.IsShowing);
+                        Assert.AreSame(expected, headline.font);
+                        Assert.AreSame(expected, subtitle.font);
+                        Assert.AreEqual("发现新地标 · " + spec.DisplayNameZh, headline.text);
+                        Assert.AreEqual("已解锁快速传送灯标", subtitle.text);
+                        Assert.IsFalse(headline.raycastTarget);
+                        Assert.IsFalse(subtitle.raycastTarget);
+                        banner.Step(4f);
+                    }
+                    Assert.IsFalse(banner.IsShowing);
+                    Assert.AreEqual(0, banner.QueuedCount);
+                }
+                Assert.AreEqual(0, root.transform.childCount);
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
         public void AllFourRegions_DiscoveryBannerHud_EnforcesTwoRowNonRaycastLayoutAndSequentialQueue()
         {
             var specs = RpgExpandedWorldScale.AllSpecs;
