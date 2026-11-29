@@ -158,6 +158,102 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void AllFourRegions_CartographyClaimBlocksReentrantPersistenceAndRewardCallbacks()
+        {
+            Assert.AreEqual(4, RpgExpandedWorldScale.AllSpecs.Count);
+            foreach (var spec in RpgExpandedWorldScale.AllSpecs)
+            {
+                var store = new Dictionary<string, int>(StringComparer.Ordinal);
+                var milestones = RpgWorld500xDistrictCatalog.GetMilestones(spec.MapId);
+                RpgWorld500xDistrictProgressTracker tracker = null;
+                bool readReentered = false;
+                bool writeReentered = false;
+                bool rewardReentered = false;
+                int rewards = 0;
+                int silver = 0;
+                int writes = 0;
+                bool rejectFirst = true;
+                tracker = new RpgWorld500xDistrictProgressTracker(spec,
+                    key =>
+                    {
+                        if (tracker != null && key == milestones[0].MakinomKey && !readReentered)
+                        {
+                            readReentered = true;
+                            Assert.IsEmpty(tracker.ClaimEligibleMilestones(100));
+                        }
+                        return store.TryGetValue(key, out int value) ? value : 0;
+                    },
+                    (key, value) =>
+                    {
+                        writes++;
+                        if (!writeReentered)
+                        {
+                            writeReentered = true;
+                            Assert.IsEmpty(tracker.ClaimEligibleMilestones(100));
+                        }
+                        if (!rejectFirst || key != milestones[0].MakinomKey)
+                            store[key] = value;
+                    },
+                    m =>
+                    {
+                        rewards++;
+                        silver += m.SaltSilverReward;
+                        if (!rewardReentered)
+                        {
+                            rewardReentered = true;
+                            Assert.IsEmpty(tracker.ClaimEligibleMilestones(100));
+                        }
+                    });
+
+                var first = tracker.ClaimEligibleMilestones(55);
+                Assert.IsTrue(readReentered && writeReentered && rewardReentered);
+                Assert.AreEqual(1, first.Count);
+                Assert.AreEqual(milestones[1].MakinomKey, first[0].MakinomKey);
+                Assert.AreEqual(2, writes);
+                Assert.AreEqual(1, rewards);
+                Assert.AreEqual(90, silver);
+                Assert.IsFalse(store.ContainsKey(milestones[0].MakinomKey));
+                Assert.IsFalse(store.ContainsKey(milestones[2].MakinomKey));
+
+                rejectFirst = false;
+                Assert.AreEqual(1, tracker.ClaimEligibleMilestones(55).Count);
+                Assert.AreEqual(135, silver);
+                Assert.AreEqual(1, tracker.ClaimEligibleMilestones(100).Count);
+                Assert.AreEqual(315, silver);
+                Assert.AreEqual(3, rewards);
+                Assert.AreEqual(4, writes);
+                Assert.IsEmpty(tracker.ClaimEligibleMilestones(100));
+                Assert.AreEqual(4, writes);
+            }
+        }
+
+        [Test]
+        public void AllFourRegions_CartographyClaimReleasesReservationAfterWriteException()
+        {
+            foreach (var spec in RpgExpandedWorldScale.AllSpecs)
+            {
+                var store = new Dictionary<string, int>(StringComparer.Ordinal);
+                bool fail = true;
+                int silver = 0;
+                var tracker = new RpgWorld500xDistrictProgressTracker(spec,
+                    k => store.TryGetValue(k, out int value) ? value : 0,
+                    (k, v) =>
+                    {
+                        if (fail)
+                            throw new InvalidOperationException("Injected write failure");
+                        store[k] = v;
+                    }, m => silver += m.SaltSilverReward);
+
+                Assert.Throws<InvalidOperationException>(() => tracker.ClaimEligibleMilestones(25));
+                Assert.AreEqual(0, silver);
+                fail = false;
+                Assert.AreEqual(1, tracker.ClaimEligibleMilestones(25).Count);
+                Assert.AreEqual(45, silver);
+                Assert.IsEmpty(tracker.ClaimEligibleMilestones(25));
+            }
+        }
+
+        [Test]
         public void AllFourRegions_FogRevealRequiresPersistedBitsAndRetriesRejectedWrites()
         {
             Assert.AreEqual(4, RpgExpandedWorldScale.AllSpecs.Count);

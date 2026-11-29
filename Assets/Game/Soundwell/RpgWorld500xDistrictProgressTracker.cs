@@ -248,6 +248,7 @@ namespace Rpg.Soundwell
         private readonly string[] _fogKeys;
         private readonly RpgWorld500xCartographyMilestone[] _milestones;
         private string _currentDistrictId = string.Empty;
+        private bool _claimInProgress;
 
         public RpgWorldMapId MapId => _mapId;
         public int TotalChunks => _chunksWide * _chunksHigh;
@@ -543,31 +544,44 @@ namespace Rpg.Soundwell
         public List<RpgWorld500xCartographyMilestone> ClaimEligibleMilestones(int completionPercent)
         {
             var claimed = new List<RpgWorld500xCartographyMilestone>();
-            for (int i = 0; i < _milestones.Length; i++)
+            // Persistence and reward callbacks can synchronously reenter this
+            // tracker. Reserve the whole claim before consulting either callback.
+            if (_claimInProgress)
+                return claimed;
+
+            _claimInProgress = true;
+            try
             {
-                RpgWorld500xCartographyMilestone m = _milestones[i];
-                if (completionPercent < m.ThresholdPercent)
+                for (int i = 0; i < _milestones.Length; i++)
                 {
-                    continue;
+                    RpgWorld500xCartographyMilestone m = _milestones[i];
+                    if (completionPercent < m.ThresholdPercent)
+                    {
+                        continue;
+                    }
+
+                    if (_getInt(m.MakinomKey) == 1)
+                    {
+                        continue;
+                    }
+
+                    _setInt(m.MakinomKey, 1);
+                    // A rejected or read-only write must not pay a repeatable reward.
+                    if (_getInt(m.MakinomKey) != 1)
+                    {
+                        continue;
+                    }
+
+                    _onMilestoneClaimed?.Invoke(m);
+                    claimed.Add(m);
                 }
 
-                if (_getInt(m.MakinomKey) == 1)
-                {
-                    continue;
-                }
-
-                _setInt(m.MakinomKey, 1);
-                // A rejected or read-only write must not pay a repeatable reward.
-                if (_getInt(m.MakinomKey) != 1)
-                {
-                    continue;
-                }
-
-                _onMilestoneClaimed?.Invoke(m);
-                claimed.Add(m);
+                return claimed;
             }
-
-            return claimed;
+            finally
+            {
+                _claimInProgress = false;
+            }
         }
     }
 }
