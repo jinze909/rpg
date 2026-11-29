@@ -97,6 +97,79 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void AllFourRegions_GrantVictoryRejectsUnknownNonDangerAndForeignMarkers()
+        {
+            var specs = RpgExpandedWorldScale.AllSpecs;
+            Assert.AreEqual(4, specs.Count);
+            for (int i = 0; i < specs.Count; i++)
+            {
+                RpgWorldMapId mapId = specs[i].MapId;
+                RpgWorldMapId foreignMapId = specs[(i + 1) % specs.Count].MapId;
+                var store = new Dictionary<string, int>(StringComparer.Ordinal);
+                Func<string, int> read = k => store.TryGetValue(k, out int v) ? v : 0;
+                Action<string, int> write = (k, v) => store[k] = v;
+
+                using (var boot = new RpgWorld500xSceneBootstrapper(
+                    initialMapId: mapId, overrideTileSlices: new Sprite[] { null }))
+                {
+                    var facade = boot.Driver.Facade;
+                    var campHaven = new RpgWorld500xCampHavenService(read, write);
+                    string validId = null;
+                    string nonDangerId = null;
+                    string foreignId = null;
+                    foreach (var marker in facade.Session.Host.Layout.Markers)
+                    {
+                        if (marker.Category == RpgMapMarkerCategory.DangerZone)
+                            validId = marker.Id;
+                        else
+                            nonDangerId = marker.Id;
+                    }
+                    foreach (var marker in RpgWorld500xMapLayout.Build(foreignMapId).Markers)
+                        if (marker.Category == RpgMapMarkerCategory.DangerZone)
+                            foreignId = marker.Id;
+                    Assert.IsNotEmpty(validId, mapId.ToString());
+                    Assert.IsNotEmpty(nonDangerId, mapId.ToString());
+                    Assert.IsNotEmpty(foreignId, foreignMapId.ToString());
+
+                    var shop = facade.BountyAndSupply;
+                    int balance = shop.SaltSilverBalance;
+                    var originalStock = new Dictionary<string, int>();
+                    foreach (var item in RpgWorld500xBountyAndSupplyCatalog.GetCampSupplies())
+                        originalStock[item.Id] = shop.GetOwnedSupplyCount(item.Id);
+
+                    void AssertRejected(RpgWorldMapId targetMap, string id)
+                    {
+                        var result = RpgWorld500xDangerVictoryRewardService.GrantVictoryReward(
+                            boot, campHaven, targetMap, id, true, read, write);
+                        Assert.IsFalse(result.IsFirstClear);
+                        Assert.AreEqual(0, result.SaltSilverReward);
+                        Assert.AreEqual(0, result.ReputationGain);
+                        Assert.AreEqual(0, result.BonusSupplyQuantity);
+                        StringAssert.Contains("未发放奖励", result.SummaryBannerZh);
+                        Assert.AreEqual(balance, shop.SaltSilverBalance);
+                        Assert.IsEmpty(store);
+                        foreach (var pair in originalStock)
+                            Assert.AreEqual(pair.Value, shop.GetOwnedSupplyCount(pair.Key));
+                    }
+
+                    AssertRejected(mapId, null);
+                    AssertRejected(mapId, "not_a_real_danger_zone");
+                    AssertRejected(mapId, nonDangerId);
+                    AssertRejected(mapId, foreignId);
+                    AssertRejected(foreignMapId, foreignId);
+
+                    var valid = RpgWorld500xDangerVictoryRewardService.GrantVictoryReward(
+                        boot, campHaven, mapId, validId, true, read, write);
+                    Assert.IsTrue(valid.IsFirstClear);
+                    Assert.Greater(valid.SaltSilverReward, 0);
+                    Assert.AreEqual(balance + valid.SaltSilverReward, shop.SaltSilverBalance);
+                    Assert.AreEqual(valid.ReputationGain, campHaven.Reputation.GetPoints(mapId));
+                    Assert.AreEqual(1, read(RpgWorld500xDangerVictoryRewardService.FirstClearKey(validId)));
+                }
+            }
+        }
+
+        [Test]
         public void GrantVictoryReward_CreditsSilverReputationMarksFirstClearAndRespectsRepeatScaling()
         {
             var metaStore = new Dictionary<string, int>(StringComparer.Ordinal);

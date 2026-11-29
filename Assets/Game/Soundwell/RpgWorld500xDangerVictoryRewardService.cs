@@ -246,6 +246,35 @@ namespace Rpg.Soundwell
                 throw new ArgumentNullException(nameof(bootstrapper));
             }
 
+            // Only a real DangerZone in the active region can grant victory
+            // rewards. The bestiary fallback is useful for previews, not payment.
+            RpgWorld500xGrandRuntimeFacade facade = bootstrapper.Driver.Facade;
+            RpgWorld500xMapLayout layout = facade.Session.Host.Layout;
+            bool validMarker = false;
+            if (facade.CurrentMapId == mapId && layout.Spec.MapId == mapId &&
+                !string.IsNullOrWhiteSpace(markerId) &&
+                RpgWorld500xEnrichedContentAuditor.IsSafeWorldKey(FirstClearKey(markerId)))
+            {
+                for (int i = 0; i < layout.Markers.Count; i++)
+                {
+                    RpgMapLandmarkMarker marker = layout.Markers[i];
+                    if (marker.Category == RpgMapMarkerCategory.DangerZone &&
+                        string.Equals(marker.Id, markerId, StringComparison.Ordinal))
+                    {
+                        validMarker = true;
+                        break;
+                    }
+                }
+            }
+
+            if (!validMarker)
+            {
+                return new RpgWorld500xDangerVictoryReward(
+                    mapId, markerId, string.Empty, default, false, false,
+                    0, 0, string.Empty, string.Empty, 0,
+                    "【战斗结算】危险区地标无效，未发放奖励。");
+            }
+
             Func<string, int> reader = getInt ??
                 (k => (bootstrapper.Store != null && bootstrapper.Store.TryGetValue(k, out int v)) ? v : 0);
 
