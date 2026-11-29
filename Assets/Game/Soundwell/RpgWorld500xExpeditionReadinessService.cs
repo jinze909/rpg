@@ -96,6 +96,10 @@ namespace Rpg.Soundwell
                 throw new ArgumentNullException(nameof(bootstrapper));
             }
 
+            // Unknown destinations have no authoritative weather or shortcut data.
+            if (!IsSupportedMap(targetMapId))
+                throw new ArgumentOutOfRangeException(nameof(targetMapId), targetMapId, "Unknown expedition region.");
+
             RpgWorld500xGrandRuntimeFacade facade = bootstrapper.Driver.Facade;
             RpgWorldMapId mapId = targetMapId;
             string mapNameZh = ResolveMapDisplayNameZh(mapId, facade);
@@ -250,6 +254,17 @@ namespace Rpg.Soundwell
                 lockedShortcuts,
                 recommended,
                 sb.ToString());
+        }
+
+        internal static bool IsSupportedMap(RpgWorldMapId mapId)
+        {
+            IReadOnlyList<RpgExpandedMapSpec> specs = RpgExpandedWorldScale.AllSpecs;
+            for (int i = 0; i < specs.Count; i++)
+            {
+                if (specs[i].MapId == mapId)
+                    return true;
+            }
+            return false;
         }
 
         public static RpgWorld500xReadinessGrade ClassifyGrade(int score)

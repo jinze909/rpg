@@ -196,6 +196,10 @@ namespace Rpg.Soundwell
                 return false;
             }
 
+            // Preserve the current valid report and purchase targets on a stale/invalid selection.
+            if (targetMapId.HasValue && !RpgWorld500xExpeditionReadinessService.IsSupportedMap(targetMapId.Value))
+                return false;
+
             _previewTargetMapId = targetMapId;
             Refresh(_lastElapsedSeconds);
             return true;
