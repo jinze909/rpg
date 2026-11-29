@@ -98,6 +98,65 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void TryConsumeSupply_CompensatesPartialDebitWithoutHealingOrExtendingBuff()
+        {
+            foreach (string itemId in new[] { "gauze", "lamp_oil" })
+            {
+                var store = new Dictionary<string, int>(StringComparer.Ordinal);
+                Func<string, int> read = k => store.TryGetValue(k, out int v) ? v : 0;
+                var shop = new RpgWorld500xFieldBountyAndSupplyService(read, (k, v) => store[k] = v);
+                shop.AddSaltSilver(300);
+                Assert.AreEqual(RpgCampSupplyPurchaseStatus.Succeeded, shop.TryPurchaseSupply(itemId, 2));
+
+                int healed = 0;
+                bool damageDebit = false;
+                bool rejectRecovery = false;
+                var service = new RpgWorld500xFieldSupplyUseService(read,
+                    (k, v) =>
+                    {
+                        int current = read(k);
+                        if (damageDebit && v < current)
+                            store[k] = v - 1;
+                        else if (!rejectRecovery)
+                            store[k] = v;
+                    }, (_, pct) => healed += pct);
+
+                // First use is ordinary; a faulty final-item debit writes -1
+                // rather than zero. The existing effect must not be extended.
+                Assert.IsTrue(service.TryConsumeSupply(itemId, 10f).Succeeded);
+                Assert.AreEqual(1, shop.GetOwnedSupplyCount(itemId));
+                int healedBefore = healed;
+                float buffBefore = service.GetRemainingBuffSeconds(itemId, 20f);
+                damageDebit = true;
+                var rejected = service.TryConsumeSupply(itemId, 20f);
+                Assert.AreEqual(RpgFieldSupplyUseStatus.InventoryWriteFailed, rejected.Status);
+                Assert.AreEqual(1, rejected.RemainingOwnedCount);
+                Assert.AreEqual(1, shop.GetOwnedSupplyCount(itemId));
+                Assert.AreEqual(healedBefore, healed);
+                Assert.AreEqual(buffBefore, service.GetRemainingBuffSeconds(itemId, 20f));
+                StringAssert.Contains("未生效", rejected.FeedbackBannerZh);
+
+                rejectRecovery = true;
+                var uncertain = service.TryConsumeSupply(itemId, 20f);
+                Assert.AreEqual(RpgFieldSupplyUseStatus.InventoryWriteFailed, uncertain.Status);
+                Assert.AreEqual(0, uncertain.RemainingOwnedCount);
+                StringAssert.Contains("库存恢复未确认", uncertain.FeedbackBannerZh);
+                Assert.AreEqual(healedBefore, healed);
+                Assert.AreEqual(buffBefore, service.GetRemainingBuffSeconds(itemId, 20f));
+
+                // A subsequent legitimate purchase and consumption still work.
+                damageDebit = false;
+                rejectRecovery = false;
+                foreach (var item in RpgWorld500xBountyAndSupplyCatalog.GetCampSupplies())
+                    if (item.Id == itemId)
+                        store[item.OwnedCountKey] = 0;
+                Assert.AreEqual(RpgCampSupplyPurchaseStatus.Succeeded, shop.TryPurchaseSupply(itemId, 1));
+                Assert.IsTrue(service.TryConsumeSupply(itemId, 21f).Succeeded);
+                Assert.AreEqual(0, shop.GetOwnedSupplyCount(itemId));
+            }
+        }
+
+        [Test]
         public void TryConsumeSupply_RejectsNestedReadAndWriteCallbacksWithoutDoubleHealing()
         {
             var store = new Dictionary<string, int>(StringComparer.Ordinal);
