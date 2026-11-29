@@ -1,13 +1,80 @@
+using System.Collections;
+using System.IO;
 using NUnit.Framework;
 using Rpg.Soundwell;
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.TestTools;
 
 namespace Rpg.Tests.Editor
 {
     [TestFixture]
     public sealed class RpgWorld500xFourRegionDiscoveryBannerLayoutE2ETests
     {
+        [UnityTest]
+        public IEnumerator AllFourRegions_DiscoveryBannerCapturesChineseGameViewEvidence()
+        {
+            yield return new EnterPlayMode(expectDomainReload: true);
+            yield return null;
+            var root = new GameObject("Discovery banner visual evidence root");
+            try
+            {
+                var specs = RpgExpandedWorldScale.AllSpecs;
+                Assert.AreEqual(4, specs.Count);
+                using (var banner = new RpgWorld500xDiscoveryBannerHud(root.transform))
+                {
+                    Canvas canvas = banner.RootObject.GetComponent<Canvas>();
+                    var panel = banner.RootObject.transform.Find("BannerPanel");
+                    Text headline = panel.Find("Headline").GetComponent<Text>();
+                    Text subtitle = panel.Find("Subtitle").GetComponent<Text>();
+                    Font font = Resources.Load<Font>("Soundwell/Fonts/SoundwellChinese");
+                    Assert.IsNotNull(font);
+                    foreach (var spec in specs)
+                    {
+                        var markers = RpgWorldLandmarkCatalog.GetMarkers(spec.MapId);
+                        int index = -1;
+                        for (int i = 0; i < markers.Count; i++)
+                        {
+                            if (markers[i].SupportsFastTravel)
+                            {
+                                index = i;
+                                break;
+                            }
+                        }
+                        Assert.GreaterOrEqual(index, 0, spec.MapId.ToString());
+                        var marker = markers[index];
+                        Assert.IsTrue(banner.EnqueueLandmarkDiscovered(marker));
+                        yield return null;
+                        Assert.IsTrue(banner.IsShowing);
+                        Assert.AreEqual("发现新地标 · " + marker.TitleZh, headline.text);
+                        StringAssert.Contains("已解锁快速传送灯标", subtitle.text);
+                        Assert.AreSame(font, headline.font);
+                        Assert.AreSame(font, subtitle.font);
+                        Assert.IsFalse(headline.raycastTarget);
+                        Assert.IsFalse(subtitle.raycastTarget);
+                        string stage = "world500x-discovery-banner-zh-" + spec.MapId.ToString().ToLowerInvariant();
+                        SoundwellSmokeHost.CaptureStoryCanvas(canvas, stage);
+                        if (SystemInfo.graphicsDeviceType != UnityEngine.Rendering.GraphicsDeviceType.Null)
+                        {
+                            string file = Path.Combine("artifacts/p0/story", stage + ".png");
+                            Assert.IsTrue(File.Exists(file), file);
+                            Debug.Log("RPG_DISCOVERY_BANNER_GAMEVIEW " + file);
+                        }
+                        banner.Step(4f);
+                    }
+                    Assert.IsFalse(banner.IsShowing);
+                    Assert.AreEqual(0, banner.QueuedCount);
+                }
+            }
+            finally
+            {
+                if (root != null)
+                    UnityEngine.Object.Destroy(root);
+            }
+            yield return null;
+            yield return new ExitPlayMode();
+        }
+
         [Test]
         public void AllFourRegions_DiscoveryBannerUsesBundledChineseFontForQueuedMessages()
         {
