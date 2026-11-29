@@ -8,6 +8,80 @@ namespace Rpg.Tests.Editor
     public sealed class RpgWorld500xFourRegionThreatCodexGuardE2ETests
     {
         [Test]
+        public void AllFourRegions_ThreatStudyRequiresConfirmedWriteAndBlocksNestedSettlement()
+        {
+            Assert.AreEqual(4, RpgExpandedWorldScale.AllSpecs.Count);
+            foreach (var spec in RpgExpandedWorldScale.AllSpecs)
+            {
+                var layout = RpgWorld500xMapLayout.Build(spec.MapId);
+                var facts = new Dictionary<string, int>(StringComparer.Ordinal);
+                var dossiers = new RpgWorld500xThreatCodexService().BuildMapDossiers(layout);
+                Assert.GreaterOrEqual(dossiers.Count, 2, spec.MapId.ToString());
+                string first = dossiers[0].MarkerId;
+                string second = dossiers[1].MarkerId;
+                string key = dossiers[0].CodexMakinomKey;
+                int writes = 0, rewards = 0, nestedChecks = 0;
+                bool reject = true, throwBeforeWrite = false;
+                RpgWorld500xThreatCodexService codex = null;
+                void CheckNested()
+                {
+                    nestedChecks++;
+                    Assert.IsFalse(codex.TryRecordDangerZoneStudied(spec.MapId, second, out _));
+                }
+                codex = new RpgWorld500xThreatCodexService(k =>
+                {
+                    CheckNested();
+                    return facts.TryGetValue(k, out int v) ? v : 0;
+                }, (k, v) =>
+                {
+                    writes++;
+                    CheckNested();
+                    if (throwBeforeWrite) throw new InvalidOperationException("unavailable");
+                    if (!reject) facts[k] = v;
+                }, _ =>
+                {
+                    rewards++;
+                    CheckNested();
+                });
+
+                Assert.IsFalse(codex.TryRecordDangerZoneStudied(spec.MapId, first, out var rejected));
+                Assert.IsFalse(rejected.IsStudied);
+                Assert.AreEqual(1, writes);
+                Assert.AreEqual(0, rewards);
+                Assert.IsEmpty(facts);
+
+                throwBeforeWrite = true;
+                Assert.Throws<InvalidOperationException>(() =>
+                    codex.TryRecordDangerZoneStudied(spec.MapId, first, out _));
+                Assert.AreEqual(2, writes);
+                Assert.AreEqual(0, rewards);
+                Assert.IsEmpty(facts);
+
+                throwBeforeWrite = false;
+                reject = false;
+                Assert.IsTrue(codex.TryRecordDangerZoneStudied(spec.MapId, first, out var confirmed));
+                Assert.IsTrue(confirmed.IsStudied);
+                Assert.AreEqual(1, facts[key]);
+                Assert.AreEqual(3, writes);
+                Assert.AreEqual(1, rewards);
+                Assert.AreEqual(1, facts.Count);
+                Assert.IsFalse(codex.TryRecordDangerZoneStudied(spec.MapId, first, out _));
+                Assert.AreEqual(3, writes);
+                Assert.AreEqual(1, rewards);
+
+                Assert.IsTrue(codex.TryRecordDangerZoneStudied(spec.MapId, second, out _));
+                Assert.AreEqual(4, writes);
+                Assert.AreEqual(2, rewards);
+                Assert.AreEqual(2, facts.Count);
+                Assert.Greater(nestedChecks, 0);
+                var restored = new RpgWorld500xThreatCodexService(k =>
+                    facts.TryGetValue(k, out int v) ? v : 0);
+                Assert.IsTrue(restored.IsStudied(first));
+                Assert.IsTrue(restored.IsStudied(second));
+            }
+        }
+
+        [Test]
         public void AllFourRegions_ThreatCodexEnforcesDangerValidationReadOnlyGuardAndIdempotentStudy()
         {
             RpgWorldMapId[] regions =
