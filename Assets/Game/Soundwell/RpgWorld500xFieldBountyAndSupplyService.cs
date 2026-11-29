@@ -75,7 +75,8 @@ namespace Rpg.Soundwell
         InsufficientSaltSilver = 4,
         WalletWriteFailed = 5,
         InventoryWriteFailed = 6,
-        RollbackFailed = 7
+        RollbackFailed = 7,
+        InvalidRegion = 8
     }
 
     public readonly struct RpgWorld500xBountyBoardSummary

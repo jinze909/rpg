@@ -9,6 +9,48 @@ namespace Rpg.Tests.Editor
     public sealed class RpgWorld500xCampHavenServiceTests
     {
         [Test]
+        public void AllFourRegions_CampTradeRejectsUnknownRegionBeforeReadingOrCharging()
+        {
+            Assert.AreEqual(4, RpgExpandedWorldScale.AllSpecs.Count);
+            const string wallet = RpgWorld500xFieldBountyAndSupplyService.WalletSaltSilverKey;
+            var invalid = (RpgWorldMapId)255;
+            foreach (var spec in RpgExpandedWorldScale.AllSpecs)
+            {
+                var facts = new Dictionary<string, int>(StringComparer.Ordinal) { [wallet] = 100 };
+                int reads = 0, writes = 0;
+                var haven = new RpgWorld500xCampHavenService(k =>
+                {
+                    reads++;
+                    return facts.TryGetValue(k, out int v) ? v : 0;
+                }, (k, v) => { writes++; facts[k] = v; });
+                haven.Reputation.AddPoints(spec.MapId, 800);
+                int readsBefore = reads, writesBefore = writes;
+                Assert.AreEqual(0, haven.GetDiscountedUnitCost(invalid, "flare"));
+                Assert.AreEqual(0, haven.GetMaxAffordableDiscountedQuantity(invalid, "flare"));
+                var rejected = haven.BuildSupplyRestockQuote(invalid, "flare", 1);
+                Assert.IsFalse(rejected.IsValidItem);
+                Assert.IsFalse(rejected.CanFulfillRequested);
+                Assert.AreEqual(0, rejected.MaxAffordableQuantity);
+                Assert.AreEqual(0, rejected.TotalDiscountedCost);
+                StringAssert.Contains("未知营地区域", rejected.SummaryZh);
+                Assert.AreEqual(RpgCampSupplyPurchaseStatus.InvalidRegion,
+                    haven.TryPurchaseDiscountedSupply(invalid, "flare", 1, out int charged));
+                Assert.AreEqual(0, charged);
+                Assert.AreEqual(readsBefore, reads);
+                Assert.AreEqual(writesBefore, writes);
+                Assert.AreEqual(100, facts[wallet]);
+                var valid = haven.BuildSupplyRestockQuote(spec.MapId, "flare", 1);
+                Assert.IsTrue(valid.CanFulfillRequested);
+                Assert.AreEqual(21, valid.DiscountedUnitCost);
+                Assert.AreEqual(RpgCampSupplyPurchaseStatus.Succeeded,
+                    haven.TryPurchaseDiscountedSupply(spec.MapId, "flare", 1, out charged));
+                Assert.AreEqual(21, charged);
+                Assert.AreEqual(79, facts[wallet]);
+                Assert.AreEqual(1, haven.BuildSupplyRestockQuote(spec.MapId, "flare", 1).OwnedCount);
+            }
+        }
+
+        [Test]
         public void TryPurchaseDiscountedSupply_AppliesReputationDiscountAndPreventsOverflow()
         {
             var store = new Dictionary<string, int>(StringComparer.Ordinal);

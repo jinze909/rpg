@@ -113,8 +113,17 @@ namespace Rpg.Soundwell
             }
         }
 
+        private static bool IsCampRegion(RpgWorldMapId mapId)
+        {
+            var specs = RpgExpandedWorldScale.AllSpecs;
+            for (int i = 0; i < specs.Count; i++)
+                if (specs[i].MapId == mapId) return true;
+            return false;
+        }
+
         public int GetDiscountedUnitCost(RpgWorldMapId mapId, string itemId)
         {
+            if (!IsCampRegion(mapId)) return 0;
             if (string.IsNullOrEmpty(itemId) || !_itemsById.TryGetValue(itemId, out RpgWorld500xCampSupplyItemDef item))
             {
                 return 0;
@@ -126,6 +135,8 @@ namespace Rpg.Soundwell
 
         public int GetMaxAffordableDiscountedQuantity(RpgWorldMapId mapId, string itemId)
         {
+            // Zero price is not a free supply offer for an unknown region.
+            if (!IsCampRegion(mapId)) return 0;
             if (string.IsNullOrEmpty(itemId) || !_itemsById.TryGetValue(itemId, out RpgWorld500xCampSupplyItemDef item))
             {
                 return 0;
@@ -154,6 +165,13 @@ namespace Rpg.Soundwell
             string itemId,
             int requestedQuantity)
         {
+            if (!IsCampRegion(mapId))
+            {
+                return new RpgWorld500xCampSupplyQuote(
+                    false, itemId, 0, 0, 0, 0, 0, 0, 0,
+                    requestedQuantity, 0, 0, false, "【营地补给报价】未知营地区域");
+            }
+
             RpgRegionalReputationSnapshot rep = _reputation.GetSnapshot(mapId);
             if (string.IsNullOrEmpty(itemId) || !_itemsById.TryGetValue(itemId, out RpgWorld500xCampSupplyItemDef item))
             {
@@ -221,6 +239,9 @@ namespace Rpg.Soundwell
             out int totalCostCharged)
         {
             totalCostCharged = 0;
+            if (!IsCampRegion(mapId))
+                return RpgCampSupplyPurchaseStatus.InvalidRegion;
+
             if (quantity <= 0)
             {
                 return RpgCampSupplyPurchaseStatus.InvalidQuantity;
