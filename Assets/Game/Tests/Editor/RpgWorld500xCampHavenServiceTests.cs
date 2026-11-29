@@ -116,6 +116,67 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void AllFourRegions_CampQuoteUsesOneStockAndRankSampleAndLocalizedItemName()
+        {
+            Assert.AreEqual(4, RpgExpandedWorldScale.AllSpecs.Count);
+            const string wallet = RpgWorld500xFieldBountyAndSupplyService.WalletSaltSilverKey;
+            RpgWorld500xCampSupplyItemDef flare = default;
+            foreach (var item in RpgWorld500xBountyAndSupplyCatalog.GetCampSupplies())
+                if (item.Id == "flare")
+                    flare = item;
+            Assert.AreEqual("flare", flare.Id);
+            Assert.GreaterOrEqual(flare.MaxStock, 2);
+
+            foreach (var spec in RpgExpandedWorldScale.AllSpecs)
+            {
+                int rankReads = 0;
+                int stockReads = 0;
+                int walletReads = 0;
+                int writes = 0;
+                string reputationKey = RpgWorld500xRegionalReputationService.ReputationKey(spec.MapId);
+                var haven = new RpgWorld500xCampHavenService(k =>
+                {
+                    if (k == reputationKey)
+                        return ++rankReads == 1 ? 800 : 0;
+                    if (k == flare.OwnedCountKey)
+                        return ++stockReads == 1 ? 0 : flare.MaxStock;
+                    if (k == wallet)
+                    {
+                        walletReads++;
+                        return 50;
+                    }
+                    return 0;
+                }, (_, __) => writes++);
+
+                var quote = haven.BuildSupplyRestockQuote(spec.MapId, flare.Id, 2);
+                Assert.IsTrue(quote.IsValidItem);
+                Assert.AreEqual(0, quote.OwnedCount);
+                Assert.AreEqual(flare.MaxStock, quote.RemainingCapacity);
+                Assert.AreEqual(30, quote.DiscountPercent);
+                Assert.AreEqual(21, quote.DiscountedUnitCost);
+                Assert.AreEqual(42, quote.TotalDiscountedCost);
+                Assert.AreEqual(2, quote.MaxAffordableQuantity);
+                Assert.IsTrue(quote.CanFulfillRequested);
+                Assert.AreEqual(flare.Id, quote.ItemId);
+                StringAssert.Contains(flare.DisplayNameZh, quote.SummaryZh);
+                StringAssert.DoesNotContain(flare.Id, quote.SummaryZh);
+                Assert.AreEqual(1, rankReads);
+                Assert.AreEqual(1, stockReads);
+                Assert.AreEqual(1, walletReads);
+                Assert.AreEqual(0, writes);
+
+                // A new quote observes the changed stock and reputation.
+                var updated = haven.BuildSupplyRestockQuote(spec.MapId, flare.Id, 1);
+                Assert.AreEqual(flare.MaxStock, updated.OwnedCount);
+                Assert.AreEqual(0, updated.DiscountPercent);
+                Assert.AreEqual(30, updated.DiscountedUnitCost);
+                Assert.AreEqual(0, updated.MaxAffordableQuantity);
+                Assert.IsFalse(updated.CanFulfillRequested);
+                Assert.AreEqual(0, writes);
+            }
+        }
+
+        [Test]
         public void PlanRouteFromCurrentPosition_RespectsEncounterLockAndRestoresBeaconAfterVictory()
         {
             using (var boot = new RpgWorld500xSceneBootstrapper(
