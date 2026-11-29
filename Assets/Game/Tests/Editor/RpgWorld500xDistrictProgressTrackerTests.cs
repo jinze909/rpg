@@ -158,6 +158,72 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void AllFourRegions_FogRevealRequiresPersistedBitsAndRetriesRejectedWrites()
+        {
+            Assert.AreEqual(4, RpgExpandedWorldScale.AllSpecs.Count);
+            foreach (var spec in RpgExpandedWorldScale.AllSpecs)
+            {
+                var store = new Dictionary<string, int>(StringComparer.Ordinal);
+                Func<string, int> read = k => store.TryGetValue(k, out int v) ? v : 0;
+                bool reject = true;
+                bool partial = false;
+                int writes = 0;
+                Action<string, int> write = (k, v) =>
+                {
+                    writes++;
+                    if (!reject)
+                        store[k] = partial ? v & 1 : v;
+                };
+                var tracker = new RpgWorld500xDistrictProgressTracker(spec, read, write);
+                var first = new Vector2(0.5f, 0.5f);
+                var second = new Vector2(RpgLargeMapChunkRenderer.ChunkSizeTiles + 0.5f, 0.5f);
+                tracker.RecordPlayerTile(first, 0, out var district);
+                Assert.IsFalse(tracker.IsChunkVisited(0, 0), spec.MapId.ToString());
+                Assert.AreEqual(0, tracker.VisitedChunkCount);
+                Assert.AreEqual(0f, tracker.ComputeDistrictChunkCoverageRatio(district.Id), 0.0001f);
+                Assert.IsEmpty(store);
+                Assert.AreEqual(1, writes);
+
+                reject = false;
+                tracker.RecordPlayerTile(first, 0, out _);
+                Assert.IsTrue(tracker.IsChunkVisited(0, 0));
+                Assert.AreEqual(1, tracker.VisitedChunkCount);
+                Assert.AreEqual(2, writes);
+                tracker.RecordPlayerTile(first, 0, out _);
+                Assert.AreEqual(2, writes, "Confirmed chunks must not write again.");
+
+                partial = true;
+                tracker.RecordPlayerTile(second, 0, out _);
+                Assert.IsTrue(tracker.IsChunkVisited(0, 0));
+                Assert.IsFalse(tracker.IsChunkVisited(1, 0));
+                Assert.AreEqual(1, tracker.VisitedChunkCount);
+                Assert.AreEqual(3, writes);
+                var restoredBeforeRetry = new RpgWorld500xDistrictProgressTracker(spec, read, write);
+                Assert.AreEqual(tracker.VisitedChunkCount, restoredBeforeRetry.VisitedChunkCount);
+
+                partial = false;
+                tracker.RecordPlayerTile(second, 0, out _);
+                Assert.AreEqual(2, tracker.VisitedChunkCount);
+                Assert.IsTrue(tracker.IsChunkVisited(1, 0));
+                Assert.AreEqual(4, writes);
+                var restored = new RpgWorld500xDistrictProgressTracker(spec, read, write);
+                Assert.AreEqual(2, restored.VisitedChunkCount);
+                Assert.IsTrue(restored.IsChunkVisited(0, 0));
+                Assert.IsTrue(restored.IsChunkVisited(1, 0));
+
+                var readOnly = new RpgWorld500xDistrictProgressTracker(spec, read);
+                readOnly.RecordPlayerTile(new Vector2(2 * RpgLargeMapChunkRenderer.ChunkSizeTiles + 0.5f, 0.5f), 0, out _);
+                Assert.AreEqual(2, readOnly.VisitedChunkCount);
+                Assert.IsFalse(readOnly.IsChunkVisited(2, 0));
+
+                var sessionOnly = new RpgWorld500xDistrictProgressTracker(spec);
+                sessionOnly.RecordPlayerTile(first, 0, out _);
+                Assert.AreEqual(1, sessionOnly.VisitedChunkCount);
+                Assert.IsTrue(sessionOnly.IsChunkVisited(0, 0));
+            }
+        }
+
+        [Test]
         public void FogCoveragePersistsInCompactRegionalBlocksWithoutRepeatWrites()
         {
             var store = new Dictionary<string, int>(StringComparer.Ordinal);

@@ -243,6 +243,7 @@ namespace Rpg.Soundwell
         // and compatible with the current world snapshot schema.
         private const int FogBitsPerBlock = 30;
         private readonly HashSet<int> _visitedChunkIndices = new HashSet<int>();
+        private readonly bool _hasFogStore;
         private readonly int[] _fogMasks;
         private readonly string[] _fogKeys;
         private readonly RpgWorld500xCartographyMilestone[] _milestones;
@@ -264,6 +265,7 @@ namespace Rpg.Soundwell
             _mapHeight = spec.ExpandedHeight;
             _chunksWide = Math.Max(1, spec.ExpandedWidth / RpgLargeMapChunkRenderer.ChunkSizeTiles);
             _chunksHigh = Math.Max(1, spec.ExpandedHeight / RpgLargeMapChunkRenderer.ChunkSizeTiles);
+            _hasFogStore = getInt != null || setInt != null;
             _getInt = getInt ?? (_ => 0);
             _setInt = setInt ?? ((_, __) => { });
             _onMilestoneClaimed = onMilestoneClaimed;
@@ -288,16 +290,22 @@ namespace Rpg.Soundwell
             _currentDistrictId = string.Empty;
             for (int block = 0; block < _fogMasks.Length; block++)
             {
-                int mask = Math.Max(0, _getInt(_fogKeys[block])) & ((1 << FogBitsPerBlock) - 1);
-                int start = block * FogBitsPerBlock;
-                int count = Math.Min(FogBitsPerBlock, TotalChunks - start);
-                mask &= (1 << count) - 1;
-                _fogMasks[block] = mask;
-                for (int bit = 0; bit < count; bit++)
-                {
-                    if ((mask & (1 << bit)) != 0)
-                        _visitedChunkIndices.Add(start + bit);
-                }
+                ApplyFogMask(block, _getInt(_fogKeys[block]));
+            }
+        }
+
+        private void ApplyFogMask(int block, int rawMask)
+        {
+            int start = block * FogBitsPerBlock;
+            int count = Math.Min(FogBitsPerBlock, TotalChunks - start);
+            int mask = Math.Max(0, rawMask) & ((1 << count) - 1);
+            _fogMasks[block] = mask;
+            for (int bit = 0; bit < count; bit++)
+            {
+                if ((mask & (1 << bit)) != 0)
+                    _visitedChunkIndices.Add(start + bit);
+                else
+                    _visitedChunkIndices.Remove(start + bit);
             }
         }
 
@@ -327,11 +335,22 @@ namespace Rpg.Soundwell
                 for (int cx = minCx; cx <= maxCx; cx++)
                 {
                     int index = (cy * _chunksWide) + cx;
-                    if (_visitedChunkIndices.Add(index))
+                    if (!_visitedChunkIndices.Contains(index))
                     {
                         int block = index / FogBitsPerBlock;
-                        _fogMasks[block] |= 1 << (index % FogBitsPerBlock);
-                        _setInt(_fogKeys[block], _fogMasks[block]);
+                        int proposedMask = _fogMasks[block] | (1 << (index % FogBitsPerBlock));
+                        if (!_hasFogStore)
+                        {
+                            // Keep standalone, session-only cartography previews working.
+                            _fogMasks[block] = proposedMask;
+                            _visitedChunkIndices.Add(index);
+                            continue;
+                        }
+
+                        _setInt(_fogKeys[block], proposedMask);
+                        // Reconcile the whole block with persisted truth, including
+                        // rejected or partial writes. Unconfirmed chunks remain retryable.
+                        ApplyFogMask(block, _getInt(_fogKeys[block]));
                     }
                 }
             }
