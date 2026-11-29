@@ -170,6 +170,69 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void AllFourRegions_VictoryLootReportsActualInventoryCreditAtStockLimit()
+        {
+            Assert.AreEqual(4, RpgExpandedWorldScale.AllSpecs.Count);
+            foreach (var spec in RpgExpandedWorldScale.AllSpecs)
+            {
+                using (var boot = new RpgWorld500xSceneBootstrapper(
+                    initialMapId: spec.MapId, overrideTileSlices: new Sprite[] { null }))
+                {
+                    string markerId = null;
+                    foreach (var marker in boot.Driver.Facade.Session.Host.Layout.Markers)
+                        if (marker.Category == RpgMapMarkerCategory.DangerZone)
+                        {
+                            markerId = marker.Id;
+                            break;
+                        }
+                    Assert.IsNotEmpty(markerId, spec.MapId.ToString());
+                    var shop = boot.Driver.Facade.BountyAndSupply;
+                    var preview = RpgWorld500xDangerVictoryRewardService.PreviewVictoryReward(
+                        spec.MapId, markerId, true);
+                    Assert.AreEqual(1, preview.BonusSupplyQuantity);
+                    int maxStock = 0;
+                    int cost = 0;
+                    foreach (var item in RpgWorld500xBountyAndSupplyCatalog.GetCampSupplies())
+                        if (item.Id == preview.BonusSupplyId)
+                        {
+                            maxStock = item.MaxStock;
+                            cost = item.SaltSilverCost;
+                        }
+                    Assert.Greater(maxStock, 0, spec.MapId.ToString());
+                    Assert.Less(shop.GetOwnedSupplyCount(preview.BonusSupplyId), maxStock);
+                    int beforeStock = shop.GetOwnedSupplyCount(preview.BonusSupplyId);
+
+                    var first = RpgWorld500xDangerVictoryRewardService.GrantVictoryReward(
+                        boot, null, spec.MapId, markerId, true);
+                    Assert.IsTrue(first.IsFirstClear);
+                    Assert.AreEqual(1, first.BonusSupplyQuantity);
+                    Assert.AreEqual(preview.BonusSupplyId, first.BonusSupplyId);
+                    Assert.AreEqual(beforeStock + 1, shop.GetOwnedSupplyCount(preview.BonusSupplyId));
+                    StringAssert.Contains("｜缴获", first.SummaryBannerZh);
+
+                    int remaining = maxStock - shop.GetOwnedSupplyCount(preview.BonusSupplyId);
+                    if (remaining > 0)
+                    {
+                        shop.AddSaltSilver(cost * remaining);
+                        Assert.AreEqual(RpgCampSupplyPurchaseStatus.Succeeded,
+                            shop.TryPurchaseSupply(preview.BonusSupplyId, remaining));
+                    }
+                    int wallet = shop.SaltSilverBalance;
+                    var capped = RpgWorld500xDangerVictoryRewardService.GrantVictoryReward(
+                        boot, null, spec.MapId, markerId, true);
+                    Assert.IsFalse(capped.IsFirstClear);
+                    Assert.AreEqual(0, capped.BonusSupplyQuantity);
+                    Assert.IsEmpty(capped.BonusSupplyId);
+                    Assert.IsEmpty(capped.BonusSupplyNameZh);
+                    Assert.AreEqual(maxStock, shop.GetOwnedSupplyCount(preview.BonusSupplyId));
+                    Assert.AreEqual(wallet + capped.SaltSilverReward, shop.SaltSilverBalance);
+                    StringAssert.Contains("补给已达持有上限", capped.SummaryBannerZh);
+                    StringAssert.DoesNotContain("｜缴获", capped.SummaryBannerZh);
+                }
+            }
+        }
+
+        [Test]
         public void GrantVictoryReward_CreditsSilverReputationMarksFirstClearAndRespectsRepeatScaling()
         {
             var metaStore = new Dictionary<string, int>(StringComparer.Ordinal);
