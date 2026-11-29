@@ -447,6 +447,7 @@ namespace Rpg.Soundwell
     public sealed class RpgWorld500xLivingWorldService
     {
         private readonly RpgWorldMapId mapId;
+        private readonly RpgExpandedMapSpec mapSpec;
         private readonly RpgMapExplorationTracker tracker;
         private readonly Func<string, int> getInt;
         private readonly Action<string, int> setInt;
@@ -461,6 +462,7 @@ namespace Rpg.Soundwell
             Action<string, int> setInt = null)
         {
             this.mapId = mapId;
+            mapSpec = RpgExpandedWorldScale.GetSpec(mapId);
             this.tracker = tracker ?? throw new ArgumentNullException(nameof(tracker));
             this.getInt = getInt ?? (_ => 0);
             this.setInt = setInt ?? ((_, __) => { });
@@ -514,7 +516,7 @@ namespace Rpg.Soundwell
         {
             nearest = default;
             distanceTiles = 0f;
-            if (!IsFinite(playerTile))
+            if (!IsInMap(playerTile))
             {
                 return false;
             }
@@ -556,7 +558,7 @@ namespace Rpg.Soundwell
         {
             nearest = default;
             distanceTiles = 0f;
-            if (!IsFinite(playerTile))
+            if (!IsInMap(playerTile))
             {
                 return false;
             }
@@ -606,7 +608,7 @@ namespace Rpg.Soundwell
             dialogueLineZh = string.Empty;
             revealedMarkerId = string.Empty;
             firstHearing = false;
-            if (!IsFinite(playerTile) || !IsFinite(interactRadius) || interactRadius <= 0f)
+            if (!IsInMap(playerTile) || !IsFinite(interactRadius) || interactRadius <= 0f)
                 return false;
 
             float radiusSq = interactRadius * interactRadius;
@@ -654,7 +656,7 @@ namespace Rpg.Soundwell
         {
             spot = default;
             firstInspection = false;
-            if (!IsFinite(playerTile) || !IsFinite(interactRadius) || interactRadius <= 0f)
+            if (!IsInMap(playerTile) || !IsFinite(interactRadius) || interactRadius <= 0f)
                 return false;
 
             float radiusSq = interactRadius * interactRadius;
@@ -679,7 +681,7 @@ namespace Rpg.Soundwell
 
         public RpgActiveAmbientState EvaluateAmbientEvent(Vector2 playerTile, float elapsedSeconds)
         {
-            if (!IsFinite(playerTile) || !IsFinite(elapsedSeconds) || elapsedSeconds < 0f)
+            if (!IsInMap(playerTile) || !IsFinite(elapsedSeconds) || elapsedSeconds < 0f)
                 return RpgActiveAmbientState.Neutral;
 
             for (int i = 0; i < ambientZones.Count; i++)
@@ -705,6 +707,11 @@ namespace Rpg.Soundwell
         }
 
         private static bool IsFinite(float v) => !float.IsNaN(v) && !float.IsInfinity(v);
-        private static bool IsFinite(Vector2 v) => IsFinite(v.x) && IsFinite(v.y);
+        // Match route, waypoint and fog bounds; an off-map origin must never
+        // manufacture a nearest hint or trigger a persisted world interaction.
+        private bool IsInMap(Vector2 tile) =>
+            IsFinite(tile.x) && IsFinite(tile.y) &&
+            tile.x >= 0f && tile.x < mapSpec.ExpandedWidth &&
+            tile.y >= 0f && tile.y < mapSpec.ExpandedHeight;
     }
 }
