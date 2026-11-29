@@ -296,10 +296,29 @@ namespace Rpg.Soundwell
             if (reward.BonusSupplyQuantity > 0 && TryFindSupply(reward.BonusSupplyId, out RpgWorld500xCampSupplyItemDef item))
             {
                 int owned = supplySvc.GetOwnedSupplyCount(item.Id);
+                int granted = 0;
                 if (owned < item.MaxStock)
                 {
-                    int capped = Math.Min(item.MaxStock, owned + reward.BonusSupplyQuantity);
+                    int capped = owned + Math.Min(item.MaxStock - owned, reward.BonusSupplyQuantity);
                     writer(item.OwnedCountKey, capped);
+                    granted = Math.Min(reward.BonusSupplyQuantity,
+                        Math.Max(0, supplySvc.GetOwnedSupplyCount(item.Id) - owned));
+                }
+
+                // The preview describes the potential loot, but the settlement
+                // must describe what the authoritative inventory actually received.
+                if (granted != reward.BonusSupplyQuantity)
+                {
+                    string originalLoot = "｜缴获" + reward.BonusSupplyNameZh + " ×" + reward.BonusSupplyQuantity;
+                    string actualLoot = granted > 0
+                        ? "｜缴获" + reward.BonusSupplyNameZh + " ×" + granted
+                        : owned >= item.MaxStock ? "｜补给已达持有上限" : "｜补给入账未确认";
+                    reward = new RpgWorld500xDangerVictoryReward(
+                        reward.MapId, reward.MarkerId, reward.EnemyNameZh, reward.Tier,
+                        reward.IsFirstClear, reward.LockBreakAchieved, reward.SaltSilverReward,
+                        reward.ReputationGain, granted > 0 ? reward.BonusSupplyId : string.Empty,
+                        granted > 0 ? reward.BonusSupplyNameZh : string.Empty, granted,
+                        reward.SummaryBannerZh.Replace(originalLoot, actualLoot));
                 }
             }
 
