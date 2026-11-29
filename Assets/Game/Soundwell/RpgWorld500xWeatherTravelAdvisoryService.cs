@@ -265,9 +265,10 @@ namespace Rpg.Soundwell
             RpgWorldMapId mapId,
             float elapsedSeconds)
         {
-            float safeElapsed = (!float.IsNaN(elapsedSeconds) && !float.IsInfinity(elapsedSeconds) && elapsedSeconds >= 0f)
-                ? elapsedSeconds
-                : 0f;
+            // Match the live ambient evaluator: an invalid clock does not
+            // establish any active or upcoming window. Do not invent phase zero.
+            if (!IsValidAmbientClock(elapsedSeconds))
+                return new List<RpgWorld500xAmbientWindowForecast>();
 
             IReadOnlyList<RpgAmbientMicroEventZoneDef> zones = RpgWorld500xLivingWorldCatalog.GetAmbientZones(mapId);
             var list = new List<RpgWorld500xAmbientWindowForecast>(zones.Count);
@@ -275,7 +276,7 @@ namespace Rpg.Soundwell
             for (int i = 0; i < zones.Count; i++)
             {
                 RpgAmbientMicroEventZoneDef z = zones[i];
-                float phase = z.CycleSeconds > 0f ? (safeElapsed % z.CycleSeconds) : 0f;
+                float phase = z.CycleSeconds > 0f ? (elapsedSeconds % z.CycleSeconds) : 0f;
                 bool active = phase < z.ActiveSeconds;
                 float secondsUntilChange = active
                     ? Mathf.Max(0f, z.ActiveSeconds - phase)
@@ -291,6 +292,9 @@ namespace Rpg.Soundwell
 
             return list;
         }
+
+        public static bool IsValidAmbientClock(float elapsedSeconds) =>
+            !float.IsNaN(elapsedSeconds) && !float.IsInfinity(elapsedSeconds) && elapsedSeconds >= 0f;
 
         public static string GetRiskLabelZh(RpgWorld500xTravelRiskLevel level)
         {
