@@ -249,6 +249,7 @@ namespace Rpg.Soundwell
         private readonly RpgWorld500xCartographyMilestone[] _milestones;
         private string _currentDistrictId = string.Empty;
         private bool _claimInProgress;
+        private bool _recordInProgress;
 
         public RpgWorldMapId MapId => _mapId;
         public int TotalChunks => _chunksWide * _chunksHigh;
@@ -311,6 +312,26 @@ namespace Rpg.Soundwell
         }
 
         public bool RecordPlayerTile(Vector2 playerTile, int revealRadiusChunks, out RpgWorld500xDistrictDef enteredDistrict)
+        {
+            enteredDistrict = default;
+            // A persistence delegate can synchronously reenter this tracker before
+            // the outer block mask is confirmed. Reject nested reveals rather
+            // than overwrite the nested bit or publish a stale district transition.
+            if (_recordInProgress)
+                return false;
+
+            _recordInProgress = true;
+            try
+            {
+                return RecordPlayerTileCore(playerTile, revealRadiusChunks, out enteredDistrict);
+            }
+            finally
+            {
+                _recordInProgress = false;
+            }
+        }
+
+        private bool RecordPlayerTileCore(Vector2 playerTile, int revealRadiusChunks, out RpgWorld500xDistrictDef enteredDistrict)
         {
             enteredDistrict = default;
             if (float.IsNaN(playerTile.x) || float.IsInfinity(playerTile.x) ||
