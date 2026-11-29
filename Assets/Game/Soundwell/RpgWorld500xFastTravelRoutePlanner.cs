@@ -159,7 +159,16 @@ namespace Rpg.Soundwell
             float dangerProximityTiles = DefaultDangerProximityTiles,
             bool fastTravelLockedByEncounter = false)
         {
-            Vector2 safePlayer = IsFinite(playerTile) ? playerTile : Vector2.zero;
+            // An invalid region or position must not produce a travel recommendation
+            // from an invented origin, nor reach a throwing catalog lookup.
+            if (!Enum.IsDefined(typeof(RpgWorldMapId), mapId) || !IsFinite(playerTile))
+            {
+                return new RpgWorld500xRoutePlan(
+                    mapId, destinationTile, 0f, false, string.Empty, string.Empty,
+                    default, 0f, 0f, 0f, 0f, false, "路线暂不可用：区域或当前位置无效");
+            }
+
+            Vector2 safePlayer = playerTile;
             Vector2 destCenter = new Vector2(destinationTile.x + 0.5f, destinationTile.y + 0.5f);
             float directDist = Vector2.Distance(safePlayer, destCenter);
 
