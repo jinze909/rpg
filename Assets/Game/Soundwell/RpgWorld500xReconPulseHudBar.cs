@@ -170,8 +170,7 @@ namespace Rpg.Soundwell
 
         public void UpdateCooldownDisplay(float nowSeconds)
         {
-            if (IsDisposed || _bootstrapper.IsDisposed || nowSeconds < 0f ||
-                float.IsNaN(nowSeconds) || float.IsInfinity(nowSeconds))
+            if (IsDisposed || _bootstrapper.IsDisposed || !_scanner.IsValidPulseClock(nowSeconds))
             {
                 return;
             }
@@ -206,8 +205,7 @@ namespace Rpg.Soundwell
 
         public bool TryClickPulseScan(float nowSeconds)
         {
-            if (!CanReceiveInput() || nowSeconds < 0f ||
-                float.IsNaN(nowSeconds) || float.IsInfinity(nowSeconds))
+            if (!CanReceiveInput() || !_scanner.IsValidPulseClock(nowSeconds))
             {
                 return false;
             }
