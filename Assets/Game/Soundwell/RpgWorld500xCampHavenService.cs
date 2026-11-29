@@ -179,14 +179,19 @@ namespace Rpg.Soundwell
             int baseUnitCost = Math.Max(0, item.SaltSilverCost);
             int discountedUnitCost = RpgWorld500xRegionalReputationService.ComputeDiscountedCost(baseUnitCost, rep.Rank);
             int unitSavings = Math.Max(0, baseUnitCost - discountedUnitCost);
-            int maxAffordable = GetMaxAffordableDiscountedQuantity(mapId, itemId);
+            // Derive affordability from the same stock and rank samples as
+            // the displayed price. Do not re-read them through a second quote.
+            int balance = Math.Max(0, _getInt(RpgWorld500xFieldBountyAndSupplyService.WalletSaltSilverKey));
+            int maxAffordable = discountedUnitCost > 0
+                ? Math.Min(remainingCapacity, balance / discountedUnitCost)
+                : remainingCapacity;
 
             int safeRequested = Math.Max(0, requestedQuantity);
             long totalCostLong = (long)discountedUnitCost * safeRequested;
             int totalDiscountedCost = totalCostLong > int.MaxValue ? int.MaxValue : (int)totalCostLong;
             bool canFulfill = requestedQuantity > 0 && requestedQuantity <= maxAffordable;
 
-            string summaryZh = "【营地补给报价】" + item.Id +
+            string summaryZh = "【营地补给报价】" + item.DisplayNameZh +
                                "｜声望折扣 " + rep.CampSupplyDiscountPercent + "%" +
                                "（单价 " + discountedUnitCost + " 盐银，原价 " + baseUnitCost + "）" +
                                "｜可购上限 " + maxAffordable +
