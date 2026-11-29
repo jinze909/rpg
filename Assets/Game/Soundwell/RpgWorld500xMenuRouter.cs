@@ -212,6 +212,11 @@ namespace Rpg.Soundwell
                 return false;
             }
 
+            if (!CanOpenModal(kind))
+            {
+                return false;
+            }
+
             CloseAll();
             switch (kind)
             {
@@ -251,6 +256,51 @@ namespace Rpg.Soundwell
                 case RpgWorld500xModalKind.None:
                 default:
                     return true;
+            }
+        }
+
+        // A retired target must not dismiss a still usable modal.
+        private bool CanOpenModal(RpgWorld500xModalKind kind)
+        {
+            switch (kind)
+            {
+                case RpgWorld500xModalKind.None:
+                    return true;
+                case RpgWorld500xModalKind.QuestJournal:
+                    var journal = _bootstrapper.Driver.Facade.Session.JournalPanel;
+                    return journal != null && !journal.IsDisposed;
+                case RpgWorld500xModalKind.WorldAtlas:
+                    return _atlasPanel != null && !_atlasPanel.IsDisposed;
+                case RpgWorld500xModalKind.CampMerchant:
+                    return _merchantPanel != null && !_merchantPanel.IsDisposed;
+                case RpgWorld500xModalKind.Bestiary:
+                    return _bestiaryPanel != null && !_bestiaryPanel.IsDisposed;
+                case RpgWorld500xModalKind.FastTravelBeacons:
+                    return _beaconWarpPanel != null && !_beaconWarpPanel.IsDisposed;
+                case RpgWorld500xModalKind.CartographyReputation:
+                    return _cartographyPanel != null && !_cartographyPanel.IsDisposed;
+                case RpgWorld500xModalKind.SaveSlots:
+                    return _saveSlotPanel != null && !_saveSlotPanel.IsDisposed;
+                case RpgWorld500xModalKind.FieldRumorAndLore:
+                    return _rumorLorePanel != null && !_rumorLorePanel.IsDisposed;
+                case RpgWorld500xModalKind.ExpeditionMilestones:
+                    return _milestonesPanel != null && !_milestonesPanel.IsDisposed;
+                case RpgWorld500xModalKind.CacheAndShortcut:
+                    return _cacheShortcutPanel != null && !_cacheShortcutPanel.IsDisposed;
+                case RpgWorld500xModalKind.ExpeditionDigest:
+                    return _expeditionDigestPanel != null && !_expeditionDigestPanel.IsDisposed;
+                case RpgWorld500xModalKind.BountyBoard:
+                    return _bountyBoardPanel != null && !_bountyBoardPanel.IsDisposed;
+                case RpgWorld500xModalKind.ExpeditionReadiness:
+                    return _readinessPanel != null && !_readinessPanel.IsDisposed;
+                case RpgWorld500xModalKind.DangerTacticalBrief:
+                    return _dangerBriefPanel != null && !_dangerBriefPanel.IsDisposed;
+                case RpgWorld500xModalKind.WorldGazetteer:
+                    return _gazetteerPanel != null && !_gazetteerPanel.IsDisposed;
+                case RpgWorld500xModalKind.TravelItinerary:
+                    return _itineraryPanel != null && !_itineraryPanel.IsDisposed;
+                default:
+                    return false;
             }
         }
 

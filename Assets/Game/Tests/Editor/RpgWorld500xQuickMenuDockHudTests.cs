@@ -72,5 +72,64 @@ namespace Rpg.Tests.Editor
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }
+
+        [Test]
+        public void QuickMenuDockHud_RetiredModalTargetPreservesActivePanelAndReportsFailureInAllRegions()
+        {
+            Assert.AreEqual(4, RpgExpandedWorldScale.AllSpecs.Count);
+            foreach (var spec in RpgExpandedWorldScale.AllSpecs)
+            {
+                var root = new GameObject("RetiredModalTarget_" + spec.MapId);
+                try
+                {
+                    using (var boot = new RpgWorld500xSceneBootstrapper(
+                        initialMapId: spec.MapId,
+                        overrideTileSlices: new Sprite[] { null }))
+                    using (var router = new RpgWorld500xMenuRouter(
+                        root.transform, boot, new RpgWorld500xCampHavenService(),
+                        new RpgWorld500xSaveSlotManager(new RpgWorld500xInMemorySaveSlotStorage())))
+                    using (var dock = new RpgWorld500xQuickMenuDockHud(root.transform, router))
+                    {
+                        Assert.IsTrue(dock.TryClickModalButton(RpgWorld500xModalKind.SaveSlots));
+                        var savePanel = router.SaveSlotPanel;
+                        string header = savePanel.HeaderText;
+                        string status = savePanel.StatusText;
+                        router.AtlasPanel.Dispose();
+                        router.MerchantPanel.Dispose();
+
+                        foreach (var kind in new[] { RpgWorld500xModalKind.WorldAtlas, RpgWorld500xModalKind.CampMerchant })
+                        {
+                            string context = spec.MapId + ":" + kind;
+                            var rawButton = root.transform.Find(
+                                "World500xQuickMenuDockHud/QuickMenuDockPanel/DockBtn_" + kind)
+                                .GetComponent<Button>();
+                            Assert.IsFalse(router.OpenModal(kind), context);
+                            Assert.IsFalse(router.ToggleModal(kind), context);
+                            Assert.IsFalse(dock.TryClickModalButton(kind), context);
+                            rawButton.onClick.Invoke();
+
+                            Assert.AreEqual(RpgWorld500xModalKind.SaveSlots, router.ActiveModal, context);
+                            Assert.AreEqual(RpgWorld500xModalKind.SaveSlots, dock.ActiveHighlightedModal, context);
+                            Assert.IsTrue(savePanel.IsVisible, context);
+                            Assert.AreEqual(header, savePanel.HeaderText, context);
+                            Assert.AreEqual(status, savePanel.StatusText, context);
+                        }
+
+                        Assert.IsTrue(dock.TryClickModalButton(RpgWorld500xModalKind.CacheAndShortcut));
+                        Assert.AreEqual(RpgWorld500xModalKind.CacheAndShortcut, router.ActiveModal);
+                        Assert.IsFalse(savePanel.IsVisible);
+                        Assert.IsTrue(dock.TryClickModalButton(RpgWorld500xModalKind.CacheAndShortcut));
+                        Assert.AreEqual(RpgWorld500xModalKind.None, router.ActiveModal);
+                        Assert.AreEqual(RpgWorld500xModalKind.None, dock.ActiveHighlightedModal);
+                    }
+
+                    Assert.AreEqual(0, root.transform.childCount, spec.MapId.ToString());
+                }
+                finally
+                {
+                    UnityEngine.Object.DestroyImmediate(root);
+                }
+            }
+        }
     }
 }

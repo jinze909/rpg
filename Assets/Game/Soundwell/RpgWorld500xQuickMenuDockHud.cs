@@ -126,8 +126,11 @@ namespace Rpg.Soundwell
                 return false;
             }
 
+            RpgWorld500xModalKind expected = _menuRouter.ActiveModal == kind
+                ? RpgWorld500xModalKind.None
+                : kind;
             btn.onClick.Invoke();
-            return true;
+            return !_menuRouter.IsDisposed && _menuRouter.ActiveModal == expected;
         }
 
         public void RefreshActiveHighlight()
