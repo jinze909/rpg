@@ -15,6 +15,80 @@ namespace Rpg.Tests.Editor
     public sealed class RpgWorld500xFourRegionLivingWorldProgressE2ETests
     {
         [Test]
+        public void AllFourRegions_LivingWorldInteractionsBlockNestedCallbacksAndRecover()
+        {
+            Assert.AreEqual(4, RpgExpandedWorldScale.AllSpecs.Count);
+            foreach (var spec in RpgExpandedWorldScale.AllSpecs)
+            {
+                var store = new Dictionary<string, int>(StringComparer.Ordinal);
+                var npc = RpgWorld500xLivingWorldCatalog.GetFieldNpcs(spec.MapId)[0];
+                var spot = RpgWorld500xLivingWorldCatalog.GetStorySpots(spec.MapId)[0];
+                var npcPos = new Vector2(npc.Tile.x + 0.5f, npc.Tile.y + 0.5f);
+                var spotPos = new Vector2(spot.Tile.x + 0.5f, spot.Tile.y + 0.5f);
+                int writes = 0, nestedChecks = 0;
+                bool throwBeforeWrite = true;
+                RpgWorld500xLivingWorldService service = null;
+                void CheckNested()
+                {
+                    nestedChecks++;
+                    Assert.IsFalse(service.TryTalkToNearbyNpc(npcPos, 0.5f,
+                        out _, out string dialogue, out string marker, out bool firstHearing));
+                    Assert.IsEmpty(dialogue);
+                    Assert.IsEmpty(marker);
+                    Assert.IsFalse(firstHearing);
+                    Assert.IsFalse(service.TryInspectNearbyStorySpot(spotPos, 0.5f, out _, out bool firstInspection));
+                    Assert.IsFalse(firstInspection);
+                }
+                service = new RpgWorld500xLivingWorldService(spec.MapId, new RpgMapExplorationTracker(spec.MapId),
+                    key =>
+                    {
+                        CheckNested();
+                        return store.TryGetValue(key, out int value) ? value : 0;
+                    },
+                    (key, value) =>
+                    {
+                        writes++;
+                        CheckNested();
+                        if (throwBeforeWrite)
+                            throw new InvalidOperationException("Injected interaction write failure");
+                        store[key] = value;
+                    });
+
+                Assert.Throws<InvalidOperationException>(() =>
+                    service.TryTalkToNearbyNpc(npcPos, 0.5f, out _, out _, out _, out _));
+                Assert.AreEqual(1, writes);
+                Assert.IsEmpty(store);
+                throwBeforeWrite = false;
+                Assert.IsTrue(service.TryTalkToNearbyNpc(npcPos, 0.5f,
+                    out var talked, out _, out _, out bool heard));
+                Assert.AreEqual(npc.Id, talked.Id);
+                Assert.IsTrue(heard);
+                Assert.AreEqual(2, writes);
+                Assert.AreEqual(1, store[npc.RumorMakinomKey]);
+                Assert.IsTrue(service.TryTalkToNearbyNpc(npcPos, 0.5f, out _, out _, out _, out heard));
+                Assert.IsFalse(heard);
+                Assert.AreEqual(2, writes);
+
+                throwBeforeWrite = true;
+                Assert.Throws<InvalidOperationException>(() =>
+                    service.TryInspectNearbyStorySpot(spotPos, 0.5f, out _, out _));
+                Assert.AreEqual(3, writes);
+                Assert.AreEqual(1, store.Count);
+                throwBeforeWrite = false;
+                Assert.IsTrue(service.TryInspectNearbyStorySpot(spotPos, 0.5f, out var inspected, out bool first));
+                Assert.AreEqual(spot.Id, inspected.Id);
+                Assert.IsTrue(first);
+                Assert.AreEqual(4, writes);
+                Assert.AreEqual(1, store[spot.MakinomKey]);
+                Assert.IsTrue(service.TryInspectNearbyStorySpot(spotPos, 0.5f, out _, out first));
+                Assert.IsFalse(first);
+                Assert.AreEqual(4, writes);
+                Assert.AreEqual(2, store.Count);
+                Assert.Greater(nestedChecks, 0);
+            }
+        }
+
+        [Test]
         public void AllFourRegions_LivingWorldProgressSummaryAndNearestQueries_DrainAllRumorsAndStorySpotsToZero()
         {
             IReadOnlyList<RpgExpandedMapSpec> specs = RpgExpandedWorldScale.AllSpecs;
