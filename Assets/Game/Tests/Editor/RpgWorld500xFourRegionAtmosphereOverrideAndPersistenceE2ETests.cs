@@ -50,6 +50,53 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void AllFourRegions_InvalidAtmosphereRegionCannotAdvanceClockOrRestAndValidCallsRecover()
+        {
+            var specs = RpgExpandedWorldScale.AllSpecs;
+            Assert.AreEqual(4, specs.Count);
+            foreach (var spec in specs)
+            {
+                var service = new RpgWorld500xWeatherAndTimeOfDayService(
+                    initialMinutes: 1380f, initialDay: 3, gameMinutesPerRealSecond: 1f);
+                foreach (var map in specs)
+                    service.SetWeather(map.MapId, RpgWorld500xWeatherKind.GaleStorm);
+                var before = service.ExportPersistenceState();
+
+                foreach (var invalid in new[] { (RpgWorldMapId)0, (RpgWorldMapId)255 })
+                {
+                    service.AdvanceRealSeconds(180f, invalid);
+                    CollectionAssert.AreEquivalent(before, service.ExportPersistenceState());
+                    service.RestAtCampfire(invalid);
+                    CollectionAssert.AreEquivalent(before, service.ExportPersistenceState());
+                    Assert.AreEqual(3, service.DayCount);
+                    Assert.AreEqual(1380f, service.TimeOfDayMinutes, 0.001f);
+                    foreach (var map in specs)
+                        Assert.AreEqual(RpgWorld500xWeatherKind.GaleStorm, service.GetWeather(map.MapId));
+                }
+
+                // Invalid requests must also leave automatic weather scheduling
+                // unchanged. Compare against a fresh service loaded from the preimage.
+                var control = new RpgWorld500xWeatherAndTimeOfDayService(gameMinutesPerRealSecond: 1f);
+                control.ImportPersistenceState(before);
+                service.AdvanceRealSeconds(180f, spec.MapId);
+                control.AdvanceRealSeconds(180f, spec.MapId);
+                Assert.AreEqual(4, service.DayCount);
+                Assert.AreEqual(120f, service.TimeOfDayMinutes, 0.001f);
+                CollectionAssert.AreEquivalent(control.ExportPersistenceState(), service.ExportPersistenceState());
+
+                service.SetWeather(spec.MapId, RpgWorld500xWeatherKind.GaleStorm);
+                control.SetWeather(spec.MapId, RpgWorld500xWeatherKind.GaleStorm);
+                var rested = service.RestAtCampfire(spec.MapId);
+                control.RestAtCampfire(spec.MapId);
+                Assert.AreEqual(4, service.DayCount);
+                Assert.AreEqual(RpgWorld500xWeatherAndTimeOfDayService.DefaultDawnMinutes,
+                    service.TimeOfDayMinutes, 0.001f);
+                Assert.AreNotEqual(RpgWorld500xWeatherKind.GaleStorm, rested.Weather);
+                CollectionAssert.AreEquivalent(control.ExportPersistenceState(), service.ExportPersistenceState());
+            }
+        }
+
+        [Test]
         public void FourRegion_WeatherAndTimeOfDayService_RestAtCampfireCalmsStormsAndPersistsAcrossAllFourRegions()
         {
             IReadOnlyList<RpgExpandedMapSpec> specs = RpgExpandedWorldScale.AllSpecs;
