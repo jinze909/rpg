@@ -448,20 +448,41 @@ namespace Rpg.Soundwell
 
         // The HUD uses the exact stored envelope as its revision token, including
         // corrupt payloads and same-timestamp replacements. No save format change.
-        internal string ReadSlotRevision(RpgWorld500xSaveSlotId slotId)
+        internal bool TryReadSlotRevision(RpgWorld500xSaveSlotId slotId, out string revision)
         {
-            return IsKnownSlot(slotId) && _storage.TryRead(GetStorageKey(slotId), out string payload)
-                ? payload : null;
+            revision = null;
+            if (!IsKnownSlot(slotId)) return false;
+            try
+            {
+                bool occupied = _storage.TryRead(GetStorageKey(slotId), out string payload);
+                revision = MakeSlotRevision(occupied, payload);
+                return true;
+            }
+            catch (Exception)
+            {
+                return false;
+            }
         }
 
-        public RpgWorld500xSaveSlotSummary InspectSlot(RpgWorld500xSaveSlotId slotId)
+        // An occupied null/blank payload must remain distinct from an empty slot.
+        private static string MakeSlotRevision(bool occupied, string payload) =>
+            !occupied ? "E" : payload == null ? "N" : "P" + payload;
+
+        public RpgWorld500xSaveSlotSummary InspectSlot(RpgWorld500xSaveSlotId slotId) =>
+            InspectSlotWithRevision(slotId, out _, out _);
+
+        internal RpgWorld500xSaveSlotSummary InspectSlotWithRevision(
+            RpgWorld500xSaveSlotId slotId, out string revision, out bool readable)
         {
             if (!TryReadAndVerifyEnvelope(
-                slotId, out SaveSlotEnvelope envelope, out RpgWorld500xSaveSnapshot snapshot, out bool occupied, out string error))
+                slotId, out SaveSlotEnvelope envelope, out RpgWorld500xSaveSnapshot snapshot,
+                out bool occupied, out string error, out revision))
             {
+                readable = revision != null;
                 return occupied ? BuildCorruptedSummary(slotId, error) : BuildEmptySummary(slotId);
             }
 
+            readable = true;
             return BuildValidSummary(slotId, envelope, snapshot);
         }
 
@@ -532,8 +553,18 @@ namespace Rpg.Soundwell
             out SaveSlotEnvelope envelope,
             out RpgWorld500xSaveSnapshot snapshot,
             out bool occupied,
-            out string error)
+            out string error) =>
+            TryReadAndVerifyEnvelope(slotId, out envelope, out snapshot, out occupied, out error, out _);
+
+        private bool TryReadAndVerifyEnvelope(
+            RpgWorld500xSaveSlotId slotId,
+            out SaveSlotEnvelope envelope,
+            out RpgWorld500xSaveSnapshot snapshot,
+            out bool occupied,
+            out string error,
+            out string revision)
         {
+            revision = null;
             envelope = null;
             snapshot = null;
             occupied = false;
@@ -545,13 +576,25 @@ namespace Rpg.Soundwell
                 return false;
             }
 
-            if (!_storage.TryRead(GetStorageKey(slotId), out string rawPayload))
+            string rawPayload;
+            try
+            {
+                occupied = _storage.TryRead(GetStorageKey(slotId), out rawPayload);
+                revision = MakeSlotRevision(occupied, rawPayload);
+            }
+            catch (Exception)
+            {
+                // Unknown occupancy must not be treated as a confirmed empty slot.
+                occupied = true;
+                error = "档位读取失败，原档状态未确认";
+                return false;
+            }
+
+            if (!occupied)
             {
                 error = "Save slot is empty.";
                 return false;
             }
-
-            occupied = true;
             if (string.IsNullOrWhiteSpace(rawPayload))
             {
                 error = "Save slot payload is missing or blank.";

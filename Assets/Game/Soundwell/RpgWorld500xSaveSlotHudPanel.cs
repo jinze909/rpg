@@ -146,14 +146,16 @@ namespace Rpg.Soundwell
 
             ClearRows();
 
-            List<RpgWorld500xSaveSlotSummary> slots = _slotManager.ListAllSlots();
+            var slots = new List<RpgWorld500xSaveSlotSummary>();
             int validCount = 0;
-            for (int i = 0; i < slots.Count; i++)
+            foreach (var slotId in RpgWorld500xSaveSlotManager.AllSlots)
             {
-                if (slots[i].IsOccupied && !slots[i].IsCorrupted)
-                {
+                var summary = _slotManager.InspectSlotWithRevision(slotId, out string revision, out bool readable);
+                slots.Add(summary);
+                if (readable)
+                    _slotRevisions[slotId] = revision;
+                if (readable && summary.IsOccupied && !summary.IsCorrupted)
                     validCount++;
-                }
             }
 
             _headerText.text = "500x 大世界远征存档簿（有效档位 " + validCount + "/" + slots.Count + "）";
@@ -165,7 +167,12 @@ namespace Rpg.Soundwell
             {
                 RpgWorld500xSaveSlotSummary s = slots[i];
                 string line;
-                if (!s.IsOccupied)
+                bool readable = _slotRevisions.ContainsKey(s.SlotId);
+                if (!readable)
+                {
+                    line = "[" + s.SlotDisplayNameZh + "] 读取失败，原档状态未确认（请刷新）";
+                }
+                else if (!s.IsOccupied)
                 {
                     line = "[" + s.SlotDisplayNameZh + "] 空档位（可随时写入当前远征进度）";
                 }
@@ -183,16 +190,15 @@ namespace Rpg.Soundwell
                 }
 
                 RpgWorld500xSaveSlotId capturedId = s.SlotId;
-                _slotRevisions[capturedId] = _slotManager.ReadSlotRevision(capturedId);
                 SpawnSlotRow(
                     "SaveSlotRow_" + s.SlotId,
                     i,
                     rowHeight,
                     spacing,
                     line,
-                    canSave: true,
-                    canLoad: s.IsOccupied && !s.IsCorrupted,
-                    canDelete: s.IsOccupied,
+                    canSave: readable,
+                    canLoad: readable && s.IsOccupied && !s.IsCorrupted,
+                    canDelete: readable && s.IsOccupied,
                     isCorrupted: s.IsCorrupted,
                     capturedId);
             }
@@ -245,7 +251,7 @@ namespace Rpg.Soundwell
         {
             string nameZh = RpgWorld500xSaveSlotManager.GetSlotDisplayNameZh(slotId);
             bool deleted = _slotManager.DeleteSlot(slotId);
-            _statusText.text = deleted ? "已清空【" + nameZh + "】" : "【" + nameZh + "】本为空档位";
+            _statusText.text = deleted ? "已清空【" + nameZh + "】" : "【" + nameZh + "】清空未确认，请检查档位";
             Refresh();
         }
 
@@ -281,7 +287,7 @@ namespace Rpg.Soundwell
                 Color.white);
             text.text = label;
 
-            string revision = _slotRevisions[slotId];
+            _slotRevisions.TryGetValue(slotId, out string revision);
             _saveButtons[slotId] = CreateActionButton(
                 rowGo.transform, "SaveButton",
                 new Vector2(0.67f, 0.16f), new Vector2(0.77f, 0.84f),
@@ -329,10 +335,11 @@ namespace Rpg.Soundwell
 
         private bool ValidateSlotRevision(RpgWorld500xSaveSlotId slotId, string expected)
         {
-            if (string.Equals(expected, _slotManager.ReadSlotRevision(slotId), StringComparison.Ordinal))
+            bool readable = _slotManager.TryReadSlotRevision(slotId, out string current);
+            if (readable && expected != null && string.Equals(expected, current, StringComparison.Ordinal))
                 return true;
 
-            _statusText.text = "档位已更新，请确认后重试";
+            _statusText.text = readable ? "档位已更新，请确认后重试" : "档位读取失败，未执行操作，请刷新后重试";
             Refresh();
             return false;
         }
