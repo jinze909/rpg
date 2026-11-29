@@ -86,6 +86,7 @@ namespace Rpg.Soundwell
         private readonly RpgWorld500xLivingWorldService _livingWorld;
         private readonly RpgWorld500xWeatherAndTimeOfDayService _atmosphere;
         private readonly Action<string, string> _onToast;
+        private bool _interactionInProgress;
 
         public RpgWorldMapId MapId => _mapId;
         public int TotalSaltSilverEarned { get; private set; }
@@ -130,6 +131,28 @@ namespace Rpg.Soundwell
         /// 3. Talk to nearby field NPC / rumor broker -> 4. Inspect nearby story spot.
         /// </summary>
         public bool TryInteractPriority(
+            Vector2 playerTile,
+            float interactRadius,
+            out RpgWorld500xInteractionResult result)
+        {
+            result = RpgWorld500xInteractionResult.None;
+            // Persisted state and toast callbacks may synchronously request another
+            // interaction. One input must dispatch at most one world activity.
+            if (_interactionInProgress)
+                return false;
+
+            _interactionInProgress = true;
+            try
+            {
+                return TryInteractPriorityCore(playerTile, interactRadius, out result);
+            }
+            finally
+            {
+                _interactionInProgress = false;
+            }
+        }
+
+        private bool TryInteractPriorityCore(
             Vector2 playerTile,
             float interactRadius,
             out RpgWorld500xInteractionResult result)

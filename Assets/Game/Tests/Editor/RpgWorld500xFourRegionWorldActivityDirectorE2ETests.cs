@@ -9,6 +9,86 @@ namespace Rpg.Tests.Editor
     public sealed class RpgWorld500xFourRegionWorldActivityDirectorE2ETests
     {
         [Test]
+        public void AllFourRegions_PriorityDispatchRejectsNestedPersistenceAndToastInteractions()
+        {
+            Assert.AreEqual(4, RpgExpandedWorldScale.AllSpecs.Count);
+            foreach (var spec in RpgExpandedWorldScale.AllSpecs)
+            {
+                var layout = RpgWorld500xMapLayout.Build(spec.MapId);
+                var tracker = new RpgMapExplorationTracker(spec.MapId);
+                var npc = RpgWorld500xLivingWorldCatalog.GetFieldNpcs(spec.MapId)[0];
+                var spot = RpgWorld500xLivingWorldCatalog.GetStorySpots(spec.MapId)[0];
+                var npcPos = new Vector2(npc.Tile.x + 0.5f, npc.Tile.y + 0.5f);
+                var spotPos = new Vector2(spot.Tile.x + 0.5f, spot.Tile.y + 0.5f);
+                var store = new Dictionary<string, int>(StringComparer.Ordinal);
+                RpgWorld500xWorldActivityDirector director = null;
+                int nested = 0;
+                int toasts = 0;
+                bool readProbe = true;
+                bool writeProbe = true;
+                bool throwToast = false;
+                Action probe = () =>
+                {
+                    Assert.IsFalse(director.TryInteractPriority(spotPos, 0.5f, out var blocked));
+                    Assert.AreEqual(RpgWorld500xInteractionKind.None, blocked.Kind);
+                    Assert.IsFalse(blocked.Succeeded);
+                    nested++;
+                };
+
+                director = new RpgWorld500xWorldActivityDirector(layout, tracker,
+                    k =>
+                    {
+                        if (director != null && k == npc.RumorMakinomKey && readProbe)
+                        {
+                            readProbe = false;
+                            probe();
+                        }
+                        return store.TryGetValue(k, out int value) ? value : 0;
+                    },
+                    (k, v) =>
+                    {
+                        if (k == npc.RumorMakinomKey && writeProbe)
+                        {
+                            writeProbe = false;
+                            probe();
+                        }
+                        store[k] = v;
+                    },
+                    onToast: (title, body) =>
+                    {
+                        toasts++;
+                        if (toasts == 1)
+                            probe();
+                        if (throwToast)
+                            throw new InvalidOperationException("Injected toast failure");
+                    });
+
+                Assert.IsTrue(director.TryInteractPriority(npcPos, 0.5f, out var first));
+                Assert.AreEqual(RpgWorld500xInteractionKind.NpcDialogue, first.Kind);
+                Assert.IsTrue(first.FirstTimeDiscovery);
+                Assert.AreEqual(3, nested);
+                Assert.AreEqual(1, toasts);
+                Assert.AreEqual(1, director.InteractionCount);
+                Assert.AreEqual(1, store[npc.RumorMakinomKey]);
+                Assert.IsFalse(store.ContainsKey(spot.MakinomKey));
+
+                // A later independent input remains valid, even after an exception
+                // in presentation after the interaction has committed.
+                throwToast = true;
+                Assert.Throws<InvalidOperationException>(() =>
+                    director.TryInteractPriority(spotPos, 0.5f, out _));
+                Assert.AreEqual(1, store[spot.MakinomKey]);
+                throwToast = false;
+                Assert.IsTrue(director.TryInteractPriority(spotPos, 0.5f, out var repeat));
+                Assert.AreEqual(RpgWorld500xInteractionKind.StorySpotInspected, repeat.Kind);
+                Assert.IsFalse(repeat.FirstTimeDiscovery);
+                Assert.AreEqual(3, director.InteractionCount);
+                Assert.AreEqual(3, toasts);
+                Assert.AreEqual(0, director.TotalSaltSilverEarned);
+            }
+        }
+
+        [Test]
         public void AllFourRegions_WorldActivityDirectorTracksFirstHearingStorySpotCacheAndShortcutConsistently()
         {
             int verifiedRegions = 0;
