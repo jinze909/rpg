@@ -115,6 +115,77 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void AllFourRegions_WaypointsRejectOffMapEndpointsAndRecoverWithoutReadingProgress()
+        {
+            Assert.AreEqual(4, RpgExpandedWorldScale.AllSpecs.Count);
+            foreach (var spec in RpgExpandedWorldScale.AllSpecs)
+            {
+                var layout = RpgWorld500xMapLayout.Build(spec.MapId);
+                var target = layout.Markers[0];
+                var category = RpgWorld500xWaypointCategory.UndiscoveredLandmark;
+                Vector2 center = new Vector2(target.Tile.x + 0.5f, target.Tile.y + 0.5f);
+                int reads = 0;
+                Func<string, int> read = _ => { reads++; return 0; };
+
+                foreach (var position in new[]
+                {
+                    new Vector2(-0.01f, center.y),
+                    new Vector2(center.x, -0.01f),
+                    new Vector2(spec.ExpandedWidth, center.y),
+                    new Vector2(center.x, spec.ExpandedHeight)
+                })
+                {
+                    var direct = RpgWorld500xWaypointNavigator.BuildGuidance(
+                        spec.MapId, position, category, target.Id, target.TitleZh, target.Tile);
+                    Assert.IsFalse(direct.IsAvailable);
+                    Assert.IsFalse(direct.IsArrived);
+                    Assert.IsEmpty(direct.CompassDirectionZh);
+                    Assert.AreEqual(0f, direct.DistanceTiles);
+                    StringAssert.Contains("导航暂不可用", direct.HudReadoutZh);
+                    Assert.IsFalse(RpgWorld500xWaypointNavigator.TryFindNearestTarget(
+                        layout, position, category, out _, getInt: read));
+                    Assert.IsEmpty(RpgWorld500xWaypointNavigator.FindTopNearbyPointsOfInterest(
+                        layout, position, 5, getInt: read));
+                }
+                Assert.AreEqual(0, reads, "Invalid positions must be rejected before querying progress.");
+
+                foreach (var invalidTarget in new[]
+                {
+                    new Vector2Int(-1, target.Tile.y),
+                    new Vector2Int(target.Tile.x, -1),
+                    new Vector2Int(spec.ExpandedWidth, target.Tile.y),
+                    new Vector2Int(target.Tile.x, spec.ExpandedHeight)
+                })
+                {
+                    var direct = RpgWorld500xWaypointNavigator.BuildGuidance(
+                        spec.MapId, center, category, target.Id, target.TitleZh, invalidTarget);
+                    Assert.IsFalse(direct.IsAvailable);
+                    Assert.IsFalse(direct.IsArrived);
+                    StringAssert.Contains("导航暂不可用", direct.HudReadoutZh);
+                }
+                var unknown = RpgWorld500xWaypointNavigator.BuildGuidance(
+                    (RpgWorldMapId)255, center, category, target.Id, target.TitleZh, target.Tile);
+                Assert.IsFalse(unknown.IsAvailable);
+                Assert.IsFalse(unknown.IsArrived);
+
+                Assert.IsTrue(RpgWorld500xWaypointNavigator.TryFindNearestTarget(
+                    layout, center, category, out var recovered, getInt: read));
+                Assert.AreEqual(target.Id, recovered.EntityId);
+                Assert.IsTrue(recovered.IsArrived);
+                Assert.Greater(reads, 0);
+                Assert.IsNotEmpty(RpgWorld500xWaypointNavigator.FindTopNearbyPointsOfInterest(
+                    layout, center, 5, getInt: read));
+
+                var boundary = RpgWorld500xWaypointNavigator.BuildGuidance(
+                    spec.MapId, Vector2.zero, category, target.Id, target.TitleZh,
+                    new Vector2Int(spec.ExpandedWidth - 1, spec.ExpandedHeight - 1));
+                Assert.IsTrue(boundary.IsAvailable);
+                Assert.IsFalse(boundary.IsArrived);
+                Assert.Greater(boundary.DistanceTiles, 0f);
+            }
+        }
+
+        [Test]
         public void LandmarkGuidanceUsesPlayerFacingTitlesAndPreservesEntityIds()
         {
             foreach (RpgExpandedMapSpec spec in RpgExpandedWorldScale.AllSpecs)
