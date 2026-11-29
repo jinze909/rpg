@@ -266,12 +266,24 @@ namespace Rpg.Soundwell
                 _setInt(item.OwnedCountKey, remaining);
                 // Only award effects after the authoritative inventory confirms
                 // the debit. Read-only or disconnected adapters must fail closed.
-                int confirmedRemaining = GetOwnedCount(itemId);
+                int confirmedRemaining = _getInt(item.OwnedCountKey);
                 if (confirmedRemaining != remaining)
                 {
+                    // A rejected or partial debit must not silently consume stock
+                    // without an effect. Compare raw values: a negative stored
+                    // count is not a confirmed final-item debit to zero.
+                    if (confirmedRemaining != owned)
+                    {
+                        _setInt(item.OwnedCountKey, owned);
+                        confirmedRemaining = _getInt(item.OwnedCountKey);
+                    }
+
+                    string feedback = confirmedRemaining == owned
+                        ? "补给库存扣减未确认，未生效"
+                        : "补给库存恢复未确认，未生效，请检查库存";
                     return new RpgWorld500xFieldSupplyUseResult(
                         RpgFieldSupplyUseStatus.InventoryWriteFailed, item.Id, item.DisplayNameZh,
-                        confirmedRemaining, 0f, 0, "补给库存扣减未确认，未生效");
+                        Math.Max(0, confirmedRemaining), 0f, 0, feedback);
                 }
 
                 ResolveEffect(item.Id, out float durationSeconds, out int healPercent, out string effectCaptionZh);
