@@ -95,6 +95,50 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void FourRegion_LivingWorldService_InteractionsSelectNearestRatherThanCatalogOrder()
+        {
+            foreach (var spec in RpgExpandedWorldScale.AllSpecs)
+            {
+                var store = new Dictionary<string, int>(StringComparer.Ordinal);
+                int writes = 0;
+                var tracker = new RpgMapExplorationTracker(spec.MapId);
+                var service = new RpgWorld500xLivingWorldService(spec.MapId, tracker,
+                    k => store.TryGetValue(k, out int value) ? value : 0,
+                    (k, v) => { writes++; store[k] = v; });
+                var npcs = RpgWorld500xLivingWorldCatalog.GetFieldNpcs(spec.MapId);
+                var spots = RpgWorld500xLivingWorldCatalog.GetStorySpots(spec.MapId);
+                var expectedNpc = npcs[npcs.Count - 1];
+                var expectedSpot = spots[spots.Count - 1];
+                // Every catalog entry is within range; the nearest is deliberately last.
+                float radius = spec.ExpandedWidth + spec.ExpandedHeight;
+                var npcTile = new Vector2(expectedNpc.Tile.x + 0.5f, expectedNpc.Tile.y + 0.5f);
+                var spotTile = new Vector2(expectedSpot.Tile.x + 0.5f, expectedSpot.Tile.y + 0.5f);
+
+                Assert.IsTrue(service.TryTalkToNearbyNpc(npcTile, radius,
+                    out var npc, out _, out _, out var firstHearing));
+                Assert.AreEqual(expectedNpc.Id, npc.Id);
+                Assert.IsTrue(firstHearing);
+                Assert.IsTrue(service.TryTalkToNearbyNpc(npcTile, radius,
+                    out npc, out _, out _, out firstHearing));
+                Assert.AreEqual(expectedNpc.Id, npc.Id);
+                Assert.IsFalse(firstHearing);
+
+                Assert.IsTrue(service.TryInspectNearbyStorySpot(spotTile, radius,
+                    out var spot, out var firstInspection));
+                Assert.AreEqual(expectedSpot.Id, spot.Id);
+                Assert.IsTrue(firstInspection);
+                Assert.IsTrue(service.TryInspectNearbyStorySpot(spotTile, radius,
+                    out spot, out firstInspection));
+                Assert.AreEqual(expectedSpot.Id, spot.Id);
+                Assert.IsFalse(firstInspection);
+                Assert.AreEqual(2, writes);
+                Assert.AreEqual(2, store.Count);
+                Assert.AreEqual(1, store[expectedNpc.RumorMakinomKey]);
+                Assert.AreEqual(1, store[expectedSpot.MakinomKey]);
+            }
+        }
+
+        [Test]
         public void FourRegion_LivingWorldService_RejectsOffMapOriginsBeforeReadsOrWrites()
         {
             Assert.AreEqual(4, RpgExpandedWorldScale.AllSpecs.Count);

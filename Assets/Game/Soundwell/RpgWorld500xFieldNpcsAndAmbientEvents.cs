@@ -612,43 +612,55 @@ namespace Rpg.Soundwell
                 return false;
 
             float radiusSq = interactRadius * interactRadius;
+            int nearestIndex = -1;
+            float nearestDistanceSq = radiusSq;
             for (int i = 0; i < npcs.Count; i++)
             {
-                RpgFieldNpcDef n = npcs[i];
-                float dx = playerTile.x - (n.Tile.x + 0.5f);
-                float dy = playerTile.y - (n.Tile.y + 0.5f);
-                if (dx * dx + dy * dy > radiusSq)
+                RpgFieldNpcDef candidate = npcs[i];
+                float dx = playerTile.x - (candidate.Tile.x + 0.5f);
+                float dy = playerTile.y - (candidate.Tile.y + 0.5f);
+                float distanceSq = dx * dx + dy * dy;
+                if (distanceSq > radiusSq)
                     continue;
-
-                npc = n;
-                bool hasTarget = !string.IsNullOrEmpty(n.RumorTargetMarkerId);
-                bool alreadyKnown = hasTarget && tracker.IsMarkerDiscovered(n.RumorTargetMarkerId);
-                bool heard = getInt(n.RumorMakinomKey) == 1;
-                // Hearing a rumor and visiting its landmark are independent
-                // completion goals. First conversation must count in either order.
-                if (hasTarget && (!heard || !alreadyKnown))
+                if (nearestIndex < 0 || distanceSq < nearestDistanceSq ||
+                    (distanceSq == nearestDistanceSq &&
+                     StringComparer.Ordinal.Compare(candidate.Id, npcs[nearestIndex].Id) < 0))
                 {
-                    dialogueLineZh = n.RumorHintZh;
-                    if (!heard)
-                    {
-                        setInt(n.RumorMakinomKey, 1);
-                        // Completion must reflect the authoritative persisted flag.
-                        firstHearing = getInt(n.RumorMakinomKey) == 1;
-                    }
-                    // Do not replace the player's waypoint with an already visited landmark.
-                    if (!alreadyKnown)
-                    {
-                        revealedMarkerId = n.RumorTargetMarkerId;
-                        tracker.TrySetTrackedMarker(n.RumorTargetMarkerId);
-                    }
+                    nearestIndex = i;
+                    nearestDistanceSq = distanceSq;
                 }
-                else
-                {
-                    dialogueLineZh = n.AmbientLineZh;
-                }
-                return true;
             }
-            return false;
+            if (nearestIndex < 0)
+                return false;
+
+            RpgFieldNpcDef n = npcs[nearestIndex];
+            npc = n;
+            bool hasTarget = !string.IsNullOrEmpty(n.RumorTargetMarkerId);
+            bool alreadyKnown = hasTarget && tracker.IsMarkerDiscovered(n.RumorTargetMarkerId);
+            bool heard = getInt(n.RumorMakinomKey) == 1;
+            // Hearing a rumor and visiting its landmark are independent
+            // completion goals. First conversation must count in either order.
+            if (hasTarget && (!heard || !alreadyKnown))
+            {
+                dialogueLineZh = n.RumorHintZh;
+                if (!heard)
+                {
+                    setInt(n.RumorMakinomKey, 1);
+                    // Completion must reflect the authoritative persisted flag.
+                    firstHearing = getInt(n.RumorMakinomKey) == 1;
+                }
+                // Do not replace the player's waypoint with an already visited landmark.
+                if (!alreadyKnown)
+                {
+                    revealedMarkerId = n.RumorTargetMarkerId;
+                    tracker.TrySetTrackedMarker(n.RumorTargetMarkerId);
+                }
+            }
+            else
+            {
+                dialogueLineZh = n.AmbientLineZh;
+            }
+            return true;
         }
 
         public bool TryInspectNearbyStorySpot(Vector2 playerTile, float interactRadius,
@@ -660,23 +672,35 @@ namespace Rpg.Soundwell
                 return false;
 
             float radiusSq = interactRadius * interactRadius;
+            int nearestIndex = -1;
+            float nearestDistanceSq = radiusSq;
             for (int i = 0; i < storySpots.Count; i++)
             {
-                RpgStorySpotDef s = storySpots[i];
-                float dx = playerTile.x - (s.Tile.x + 0.5f);
-                float dy = playerTile.y - (s.Tile.y + 0.5f);
-                if (dx * dx + dy * dy > radiusSq)
+                RpgStorySpotDef candidate = storySpots[i];
+                float dx = playerTile.x - (candidate.Tile.x + 0.5f);
+                float dy = playerTile.y - (candidate.Tile.y + 0.5f);
+                float distanceSq = dx * dx + dy * dy;
+                if (distanceSq > radiusSq)
                     continue;
-
-                spot = s;
-                if (getInt(s.MakinomKey) != 1)
+                if (nearestIndex < 0 || distanceSq < nearestDistanceSq ||
+                    (distanceSq == nearestDistanceSq &&
+                     StringComparer.Ordinal.Compare(candidate.Id, storySpots[nearestIndex].Id) < 0))
                 {
-                    setInt(s.MakinomKey, 1);
-                    firstInspection = getInt(s.MakinomKey) == 1;
+                    nearestIndex = i;
+                    nearestDistanceSq = distanceSq;
                 }
-                return true;
             }
-            return false;
+            if (nearestIndex < 0)
+                return false;
+
+            RpgStorySpotDef s = storySpots[nearestIndex];
+            spot = s;
+            if (getInt(s.MakinomKey) != 1)
+            {
+                setInt(s.MakinomKey, 1);
+                firstInspection = getInt(s.MakinomKey) == 1;
+            }
+            return true;
         }
 
         public RpgActiveAmbientState EvaluateAmbientEvent(Vector2 playerTile, float elapsedSeconds)
