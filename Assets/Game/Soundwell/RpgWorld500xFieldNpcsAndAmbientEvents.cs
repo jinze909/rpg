@@ -454,6 +454,7 @@ namespace Rpg.Soundwell
         private readonly IReadOnlyList<RpgFieldNpcDef> npcs;
         private readonly IReadOnlyList<RpgStorySpotDef> storySpots;
         private readonly IReadOnlyList<RpgAmbientMicroEventZoneDef> ambientZones;
+        private bool interactionInProgress;
 
         public RpgWorld500xLivingWorldService(
             RpgWorldMapId mapId,
@@ -608,6 +609,29 @@ namespace Rpg.Soundwell
             dialogueLineZh = string.Empty;
             revealedMarkerId = string.Empty;
             firstHearing = false;
+            if (interactionInProgress)
+                return false;
+
+            interactionInProgress = true;
+            try
+            {
+                return TryTalkToNearbyNpcCore(playerTile, interactRadius, out npc,
+                    out dialogueLineZh, out revealedMarkerId, out firstHearing);
+            }
+            finally
+            {
+                interactionInProgress = false;
+            }
+        }
+
+        private bool TryTalkToNearbyNpcCore(Vector2 playerTile, float interactRadius,
+            out RpgFieldNpcDef npc, out string dialogueLineZh, out string revealedMarkerId,
+            out bool firstHearing)
+        {
+            npc = default;
+            dialogueLineZh = string.Empty;
+            revealedMarkerId = string.Empty;
+            firstHearing = false;
             if (!IsInMap(playerTile) || !IsFinite(interactRadius) || interactRadius <= 0f)
                 return false;
 
@@ -664,6 +688,25 @@ namespace Rpg.Soundwell
         }
 
         public bool TryInspectNearbyStorySpot(Vector2 playerTile, float interactRadius,
+            out RpgStorySpotDef spot, out bool firstInspection)
+        {
+            spot = default;
+            firstInspection = false;
+            if (interactionInProgress)
+                return false;
+
+            interactionInProgress = true;
+            try
+            {
+                return TryInspectNearbyStorySpotCore(playerTile, interactRadius, out spot, out firstInspection);
+            }
+            finally
+            {
+                interactionInProgress = false;
+            }
+        }
+
+        private bool TryInspectNearbyStorySpotCore(Vector2 playerTile, float interactRadius,
             out RpgStorySpotDef spot, out bool firstInspection)
         {
             spot = default;

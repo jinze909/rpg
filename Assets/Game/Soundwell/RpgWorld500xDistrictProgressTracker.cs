@@ -369,6 +369,14 @@ namespace Rpg.Soundwell
                             continue;
                         }
 
+                        // A different tracker may have revealed another chunk in
+                        // this block since our last read. Merge into the current
+                        // persisted mask rather than overwriting its discoveries.
+                        ApplyFogMask(block, _getInt(_fogKeys[block]));
+                        if (_visitedChunkIndices.Contains(index))
+                            continue;
+
+                        proposedMask = _fogMasks[block] | (1 << (index % FogBitsPerBlock));
                         _setInt(_fogKeys[block], proposedMask);
                         // Reconcile the whole block with persisted truth, including
                         // rejected or partial writes. Unconfirmed chunks remain retryable.
