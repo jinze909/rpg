@@ -22,6 +22,50 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void InvalidRegionCannotReadOrWriteReputationOrDiscountAndValidRegionsRecover()
+        {
+            var store = new Dictionary<string, int>(StringComparer.Ordinal);
+            int reads = 0;
+            int writes = 0;
+            var service = new RpgWorld500xRegionalReputationService(
+                k => { reads++; return store.TryGetValue(k, out int value) ? value : 0; },
+                (k, v) => { writes++; store[k] = v; });
+
+            foreach (var spec in RpgExpandedWorldScale.AllSpecs)
+                service.AddPoints(spec.MapId, 400);
+
+            foreach (var invalid in new[] { (RpgWorldMapId)0, (RpgWorldMapId)255, (RpgWorldMapId)(-1) })
+            {
+                // Even legacy invalid-key data must not confer a merchant discount.
+                store[RpgWorld500xRegionalReputationService.ReputationKey(invalid)] = 1000;
+                int previousReads = reads;
+                int previousWrites = writes;
+                Assert.AreEqual(0, service.GetPoints(invalid));
+                Assert.AreEqual(30, service.ComputeDiscountedCostForMap(invalid, 30));
+                Assert.AreEqual("未知区域", service.GetSnapshot(invalid).FactionNameZh);
+                Assert.AreEqual(0, service.AddPoints(invalid, 1000).Points);
+                var summary = new RpgWorld500xMapCompletionSummary(invalid,
+                    100, 100, 20, 20, 10, 10, 4, 4, 4, 4);
+                var synced = service.SyncMinimumFromCompletion(summary, 10, 10);
+                Assert.AreEqual(0, synced.Points);
+                Assert.AreEqual(0, synced.CampSupplyDiscountPercent);
+                Assert.IsEmpty(synced.HonorTitleZh);
+                Assert.AreEqual(previousReads, reads);
+                Assert.AreEqual(previousWrites, writes);
+            }
+
+            foreach (var spec in RpgExpandedWorldScale.AllSpecs)
+            {
+                Assert.AreEqual(400, service.GetPoints(spec.MapId));
+                Assert.AreEqual(24, service.ComputeDiscountedCostForMap(spec.MapId, 30));
+                Assert.AreEqual(750, service.AddPoints(spec.MapId, 350).Points);
+                Assert.AreEqual(21, service.ComputeDiscountedCostForMap(spec.MapId, 30));
+            }
+            Assert.AreEqual(3000, service.BuildWorldOverview().TotalPoints);
+            Assert.AreEqual(4, service.BuildWorldOverview().SwornRegionCount);
+        }
+
+        [Test]
         public void LargePositiveReputationGrant_SaturatesWithoutIntegerOverflow()
         {
             var store = new Dictionary<string, int>(StringComparer.Ordinal);

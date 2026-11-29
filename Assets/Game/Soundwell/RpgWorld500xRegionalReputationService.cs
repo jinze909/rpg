@@ -181,12 +181,14 @@ namespace Rpg.Soundwell
 
         public int GetPoints(RpgWorldMapId mapId)
         {
+            if (!Enum.IsDefined(typeof(RpgWorldMapId), mapId))
+                return 0;
             return Mathf.Clamp(_getInt(ReputationKey(mapId)), 0, MaxReputationPoints);
         }
 
         public RpgRegionalReputationSnapshot AddPoints(RpgWorldMapId mapId, int delta)
         {
-            if (delta > 0)
+            if (delta > 0 && Enum.IsDefined(typeof(RpgWorldMapId), mapId))
             {
                 int current = GetPoints(mapId);
                 // Sum before clamping in a wider type: a large reputation grant
@@ -203,6 +205,9 @@ namespace Rpg.Soundwell
             int claimedBounties = 0,
             int studiedDossiers = 0)
         {
+            if (!Enum.IsDefined(typeof(RpgWorldMapId), summary.MapId))
+                return GetSnapshot(summary.MapId);
+
             long computed =
                 ((long)Math.Max(0, summary.DiscoveredMarkers) * PointsPerLandmark) +
                 ((long)Math.Max(0, summary.LootedCaches) * PointsPerCache) +
@@ -223,6 +228,11 @@ namespace Rpg.Soundwell
 
         public RpgRegionalReputationSnapshot GetSnapshot(RpgWorldMapId mapId)
         {
+            if (!Enum.IsDefined(typeof(RpgWorldMapId), mapId))
+                return new RpgRegionalReputationSnapshot(mapId, "未知区域", 0,
+                    RpgRegionalReputationRank.Stranger, GetRankNameZh(RpgRegionalReputationRank.Stranger),
+                    string.Empty, 0, 0);
+
             int points = GetPoints(mapId);
             RpgRegionalReputationRank rank = ResolveRank(points);
             int nextThreshold = rank == RpgRegionalReputationRank.Stranger ? TrustedThreshold
