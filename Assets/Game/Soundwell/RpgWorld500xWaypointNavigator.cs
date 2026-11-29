@@ -44,6 +44,7 @@ namespace Rpg.Soundwell
         public Vector2Int TargetTile { get; }
         public float DistanceTiles { get; }
         public string CompassDirectionZh { get; }
+        public bool IsAvailable => !string.IsNullOrEmpty(CompassDirectionZh);
         public bool IsArrived { get; }
         public string HudReadoutZh { get; }
     }
@@ -93,6 +94,17 @@ namespace Rpg.Soundwell
             Vector2 targetCenter = new Vector2(targetTile.x + 0.5f, targetTile.y + 0.5f);
             Vector2 delta = targetCenter - playerTile;
             float distance = delta.magnitude;
+            string safeLabel = string.IsNullOrEmpty(labelZh) ? entityId : labelZh;
+            // Reject unusable coordinates and distances before the integer HUD
+            // conversion. A finite component can still overflow magnitude or CeilToInt.
+            if (!IsFinite(playerTile) || float.IsNaN(distance) || float.IsInfinity(distance) ||
+                distance >= int.MaxValue)
+            {
+                return new RpgWorld500xWaypointGuidance(category, entityId, safeLabel,
+                    string.Empty, targetTile, 0f, string.Empty, false,
+                    "导航暂不可用：当前位置无效");
+            }
+
             string compass = ResolveCompassDirectionZh(delta);
             // Invalid thresholds must never turn a distant waypoint into an arrival.
             bool arrived = !float.IsNaN(arrivalThresholdTiles) &&
@@ -103,7 +115,6 @@ namespace Rpg.Soundwell
                 ? dist.DisplayNameZh
                 : string.Empty;
 
-            string safeLabel = string.IsNullOrEmpty(labelZh) ? entityId : labelZh;
             string readout;
             if (arrived)
             {
@@ -151,6 +162,7 @@ namespace Rpg.Soundwell
             var candidates = new List<RpgWorld500xWaypointGuidance>();
             CollectCategoryCandidates(
                 layout, playerTile, category, explorationTracker, cachesCtrl, getInt, arrivalThresholdTiles, candidates);
+            candidates.RemoveAll(candidate => !candidate.IsAvailable);
 
             if (candidates.Count == 0)
             {
@@ -197,6 +209,7 @@ namespace Rpg.Soundwell
             CollectCategoryCandidates(layout, playerTile, RpgWorld500xWaypointCategory.FieldNpc,
                 explorationTracker, cachesCtrl, getInt, arrivalThresholdTiles, all);
 
+            all.RemoveAll(candidate => !candidate.IsAvailable);
             all.Sort((a, b) => a.DistanceTiles.CompareTo(b.DistanceTiles));
             int count = Math.Min(maxResults, all.Count);
             for (int i = 0; i < count; i++)

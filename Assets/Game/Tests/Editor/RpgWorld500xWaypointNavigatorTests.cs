@@ -70,6 +70,51 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void AllFourRegions_WaypointsRejectUnusableDistancesAndRecover()
+        {
+            Assert.AreEqual(4, RpgExpandedWorldScale.AllSpecs.Count);
+            foreach (var spec in RpgExpandedWorldScale.AllSpecs)
+            {
+                var layout = RpgWorld500xMapLayout.Build(spec.MapId);
+                var target = layout.Markers[0];
+                var category = RpgWorld500xWaypointCategory.UndiscoveredLandmark;
+                foreach (var position in new[]
+                {
+                    new Vector2(float.NaN, 0f),
+                    new Vector2(0f, float.PositiveInfinity),
+                    new Vector2(float.NegativeInfinity, 0f),
+                    new Vector2(float.MaxValue, float.MaxValue),
+                    new Vector2(-3e9f, 0f)
+                })
+                {
+                    var direct = RpgWorld500xWaypointNavigator.BuildGuidance(
+                        spec.MapId, position, category, target.Id, target.TitleZh, target.Tile);
+                    Assert.IsFalse(direct.IsAvailable, spec.MapId.ToString());
+                    Assert.IsFalse(direct.IsArrived);
+                    Assert.IsEmpty(direct.CompassDirectionZh);
+                    Assert.AreEqual(0f, direct.DistanceTiles);
+                    StringAssert.Contains("导航暂不可用", direct.HudReadoutZh);
+                    StringAssert.DoesNotContain("格", direct.HudReadoutZh);
+                    Assert.IsFalse(RpgWorld500xWaypointNavigator.TryFindNearestTarget(
+                        layout, position, category, out var nearest));
+                    Assert.IsFalse(nearest.IsAvailable);
+                    Assert.IsEmpty(RpgWorld500xWaypointNavigator.FindTopNearbyPointsOfInterest(
+                        layout, position, 5));
+                }
+
+                var center = new Vector2(target.Tile.x + 0.5f, target.Tile.y + 0.5f);
+                Assert.IsTrue(RpgWorld500xWaypointNavigator.TryFindNearestTarget(
+                    layout, center, category, out var recovered));
+                Assert.IsTrue(recovered.IsAvailable);
+                Assert.IsTrue(recovered.IsArrived);
+                Assert.AreEqual(target.Id, recovered.EntityId);
+                var nearby = RpgWorld500xWaypointNavigator.FindTopNearbyPointsOfInterest(layout, center, 5);
+                Assert.IsNotEmpty(nearby);
+                Assert.IsTrue(nearby.TrueForAll(g => g.IsAvailable));
+            }
+        }
+
+        [Test]
         public void LandmarkGuidanceUsesPlayerFacingTitlesAndPreservesEntityIds()
         {
             foreach (RpgExpandedMapSpec spec in RpgExpandedWorldScale.AllSpecs)
