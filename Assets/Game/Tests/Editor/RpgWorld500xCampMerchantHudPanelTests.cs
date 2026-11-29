@@ -24,6 +24,11 @@ namespace Rpg.Tests.Editor
                         initialMapId: spec.MapId, overrideTileSlices: new Sprite[] { null }))
                     {
                         boot.Driver.Facade.BountyAndSupply.AddSaltSilver(40);
+                        // Fault injection only: the public read-only view is backed by
+                        // the bootstrapper's authoritative dictionary. Keep production
+                        // storage API read-only and mutate only from this test callback.
+                        Assert.IsInstanceOf<IDictionary<string, int>>(boot.Store);
+                        var faultStore = (IDictionary<string, int>)boot.Store;
                         bool rejectStock = true;
                         bool rejectRefund = false;
                         var haven = new RpgWorld500xCampHavenService(
@@ -33,7 +38,7 @@ namespace Rpg.Tests.Editor
                                 if ((k == stock && rejectStock) ||
                                     (k == wallet && rejectRefund && v == 40))
                                     return;
-                                boot.Store[k] = v;
+                                faultStore[k] = v;
                             });
                         using (var panel = new RpgWorld500xCampMerchantHudPanel(root.transform, boot, haven))
                         {
