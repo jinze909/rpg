@@ -95,14 +95,15 @@ namespace Rpg.Soundwell
             Vector2 delta = targetCenter - playerTile;
             float distance = delta.magnitude;
             string safeLabel = string.IsNullOrEmpty(labelZh) ? entityId : labelZh;
-            // Reject unusable coordinates and distances before the integer HUD
-            // conversion. A finite component can still overflow magnitude or CeilToInt.
-            if (!IsFinite(playerTile) || float.IsNaN(distance) || float.IsInfinity(distance) ||
-                distance >= int.MaxValue)
+            // Both endpoints must belong to the selected region. Even a
+            // finite off-map coordinate must not become a compass or arrival hint.
+            if (!IsInsideMap(mapId, playerTile) ||
+                !IsInsideMap(mapId, new Vector2(targetTile.x, targetTile.y)) ||
+                float.IsNaN(distance) || float.IsInfinity(distance) || distance >= int.MaxValue)
             {
                 return new RpgWorld500xWaypointGuidance(category, entityId, safeLabel,
                     string.Empty, targetTile, 0f, string.Empty, false,
-                    "导航暂不可用：当前位置无效");
+                    "导航暂不可用：区域、当前位置或目标无效");
             }
 
             string compass = ResolveCompassDirectionZh(delta);
@@ -154,7 +155,7 @@ namespace Rpg.Soundwell
             float arrivalThresholdTiles = 8f)
         {
             guidance = default;
-            if (layout == null || !IsFinite(playerTile))
+            if (layout == null || !IsInsideMap(layout.MapId, playerTile))
             {
                 return false;
             }
@@ -192,7 +193,7 @@ namespace Rpg.Soundwell
             float arrivalThresholdTiles = 8f)
         {
             var results = new List<RpgWorld500xWaypointGuidance>();
-            if (layout == null || !IsFinite(playerTile) || maxResults <= 0)
+            if (layout == null || !IsInsideMap(layout.MapId, playerTile) || maxResults <= 0)
             {
                 return results;
             }
@@ -316,6 +317,16 @@ namespace Rpg.Soundwell
                     }
                     break;
             }
+        }
+
+        private static bool IsInsideMap(RpgWorldMapId mapId, Vector2 tile)
+        {
+            if (!Enum.IsDefined(typeof(RpgWorldMapId), mapId) || !IsFinite(tile))
+                return false;
+
+            RpgExpandedMapSpec spec = RpgExpandedWorldScale.GetSpec(mapId);
+            return tile.x >= 0f && tile.y >= 0f &&
+                   tile.x < spec.ExpandedWidth && tile.y < spec.ExpandedHeight;
         }
 
         private static bool IsFinite(Vector2 v)
