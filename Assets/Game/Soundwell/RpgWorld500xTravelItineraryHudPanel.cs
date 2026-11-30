@@ -377,6 +377,17 @@ namespace Rpg.Soundwell
             }
 
             RpgWorld500xItineraryLeg firstLeg = _lastItinerary.Legs[0];
+            // A save import or external map switch can invalidate the displayed
+            // first leg even when its target is also adjacent to the new map.
+            // Refresh the plan, but never turn that stale click into a new trip.
+            RpgWorldMapId liveOrigin = _bootstrapper.Driver.Facade.CurrentMapId;
+            if (_lastItinerary.OriginMapId != liveOrigin || firstLeg.Route.FromMap != liveOrigin)
+            {
+                _feedbackText.text = "当前位置已变化，行程已更新，请确认后重新启程。";
+                Refresh(_lastElapsedSeconds);
+                return;
+            }
+
             if (RpgWorld500xWorldAtlasPortalService.TryTravelToConnectedRegion(
                 _bootstrapper,
                 firstLeg.Route.ToMap,
