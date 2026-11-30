@@ -110,6 +110,11 @@ namespace Rpg.Soundwell
                 throw new ArgumentNullException(nameof(explorationTracker));
             }
 
+            // Validate ownership before the cache controller reads saved facts
+            // or restores unlocked shortcut tiles into the supplied layout.
+            if (explorationTracker.MapId != layout.MapId)
+                throw new ArgumentException("Exploration tracker belongs to a different region.", nameof(explorationTracker));
+
             _mapId = layout.MapId;
             _onToast = onToast;
             _cachesAndShortcuts = new RpgWorld500xCachesAndShortcutsController(

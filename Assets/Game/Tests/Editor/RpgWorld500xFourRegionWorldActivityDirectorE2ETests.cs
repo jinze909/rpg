@@ -9,6 +9,59 @@ namespace Rpg.Tests.Editor
     public sealed class RpgWorld500xFourRegionWorldActivityDirectorE2ETests
     {
         [Test]
+        public void AllFourRegions_ActivityDirectorRejectsForeignTrackerBeforeRestoringWorldFacts()
+        {
+            var specs = RpgExpandedWorldScale.AllSpecs;
+            Assert.AreEqual(4, specs.Count);
+            for (int i = 0; i < specs.Count; i++)
+            {
+                var region = specs[i].MapId;
+                var layout = RpgWorld500xMapLayout.Build(region);
+                var foreign = new RpgMapExplorationTracker(specs[(i + 1) % specs.Count].MapId);
+                var shortcut = RpgWorld500xContentCatalog.GetShortcuts(region)[0];
+                var cache = RpgWorld500xContentCatalog.GetCaches(region)[0];
+                var npc = RpgWorld500xLivingWorldCatalog.GetFieldNpcs(region)[0];
+                var store = new Dictionary<string, int>(StringComparer.Ordinal)
+                {
+                    [shortcut.MakinomKey] = 1
+                };
+                int reads = 0, writes = 0, toasts = 0;
+                Func<string, int> read = k => { reads++; return store.TryGetValue(k, out int v) ? v : 0; };
+                Action<string, int> write = (k, v) => { writes++; store[k] = v; };
+                Action<string, string> toast = (title, body) => toasts++;
+                string foreignWaypoint = foreign.TrackedMarkerId;
+
+                var error = Assert.Throws<ArgumentException>(() =>
+                    new RpgWorld500xWorldActivityDirector(layout, foreign, read, write, onToast: toast));
+                Assert.AreEqual("explorationTracker", error.ParamName);
+                Assert.AreEqual(0, reads);
+                Assert.AreEqual(0, writes);
+                Assert.AreEqual(0, toasts);
+                Assert.AreEqual(1, store.Count);
+                Assert.AreEqual(1, store[shortcut.MakinomKey]);
+                Assert.AreEqual(foreignWaypoint, foreign.TrackedMarkerId);
+
+                var local = new RpgMapExplorationTracker(region);
+                var director = new RpgWorld500xWorldActivityDirector(layout, local, read, write, onToast: toast);
+                Assert.Greater(reads, 0);
+                Assert.AreEqual(0, writes);
+                Assert.IsTrue(director.CachesAndShortcuts.IsShortcutUnlocked(shortcut.Id));
+                var cachePos = new Vector2(cache.Tile.x + 0.5f, cache.Tile.y + 0.5f);
+                Assert.IsTrue(director.TryInteractPriority(cachePos, 0.5f, out var loot));
+                Assert.AreEqual(RpgWorld500xInteractionKind.CacheLooted, loot.Kind);
+                Assert.AreEqual(cache.SaltSilverReward, director.TotalSaltSilverEarned);
+                Assert.AreEqual(1, store[cache.MakinomKey]);
+                var npcPos = new Vector2(npc.Tile.x + 0.5f, npc.Tile.y + 0.5f);
+                Assert.IsTrue(director.TryInteractPriority(npcPos, 0.5f, out var talk));
+                Assert.AreEqual(RpgWorld500xInteractionKind.NpcDialogue, talk.Kind);
+                Assert.AreEqual(1, store[npc.RumorMakinomKey]);
+                Assert.AreEqual(2, director.InteractionCount);
+                Assert.AreEqual(2, toasts);
+                Assert.AreEqual(foreignWaypoint, foreign.TrackedMarkerId);
+            }
+        }
+
+        [Test]
         public void AllFourRegions_PriorityDispatchRejectsNestedPersistenceAndToastInteractions()
         {
             Assert.AreEqual(4, RpgExpandedWorldScale.AllSpecs.Count);
