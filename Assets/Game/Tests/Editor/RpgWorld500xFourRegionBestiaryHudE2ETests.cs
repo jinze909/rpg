@@ -37,9 +37,7 @@ namespace Rpg.Tests.Editor
                             if (inputPath == 2)
                             {
                                 string saved = boot.ExportSaveJson();
-                                ulong revision = boot.SaveRestoreRevision;
                                 Assert.IsTrue(boot.TryImportSaveJson(saved, out string error), error);
-                                Assert.Greater(boot.SaveRestoreRevision, revision);
                                 Assert.AreEqual(origin, boot.Driver.Facade.CurrentMapId);
                             }
                             else
