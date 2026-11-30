@@ -173,7 +173,7 @@ namespace Rpg.Soundwell
         public bool TryClickCampRest()
         {
             if (!CanReceiveInput() || RejectEncounterAction() ||
-                !CanInvoke(_campRestButton))
+                RejectStaleCampOrigin() || !CanInvoke(_campRestButton))
             {
                 return false;
             }
@@ -283,9 +283,21 @@ namespace Rpg.Soundwell
             }
         }
 
+        private bool RejectStaleCampOrigin()
+        {
+            if (_bootstrapper.Driver.Facade.CurrentMapId == _displayedMapId)
+            {
+                return false;
+            }
+
+            _statusBannerText.text = "所在区域已变化，请重新确认休整";
+            Refresh();
+            return true;
+        }
+
         private void HandleCampRestClicked()
         {
-            if (IsDisposed || _bootstrapper.IsDisposed || RejectEncounterAction())
+            if (IsDisposed || _bootstrapper.IsDisposed || RejectEncounterAction() || RejectStaleCampOrigin())
             {
                 return;
             }
