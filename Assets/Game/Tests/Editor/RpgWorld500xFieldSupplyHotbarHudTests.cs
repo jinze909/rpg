@@ -9,6 +9,66 @@ namespace Rpg.Tests.Editor
     public sealed class RpgWorld500xFieldSupplyHotbarHudTests
     {
         [Test]
+        public void AllFourRegions_HotbarChineseFontCoversSlotFeedbackAndBuffLabels()
+        {
+            Font chineseFont = Resources.Load<Font>("Soundwell/Fonts/SoundwellChinese");
+            Assert.IsNotNull(chineseFont, "The pinned Chinese HUD font must be available.");
+            Assert.AreEqual(4, RpgExpandedWorldScale.AllSpecs.Count);
+            foreach (var spec in RpgExpandedWorldScale.AllSpecs)
+            {
+                var root = new GameObject("SupplyChineseFont_" + spec.MapId);
+                try
+                {
+                    using (var boot = new RpgWorld500xSceneBootstrapper(
+                        initialMapId: spec.MapId, overrideTileSlices: new Sprite[] { null }))
+                    using (var hud = new RpgWorld500xFieldSupplyHotbarHud(root.transform, boot,
+                        clockSecondsProvider: () => 10f))
+                    {
+                        var shop = boot.Driver.Facade.BountyAndSupply;
+                        shop.AddSaltSilver(200);
+                        Assert.AreEqual(RpgCampSupplyPurchaseStatus.Succeeded,
+                            shop.TryPurchaseSupply("lamp_oil", 1));
+                        hud.Refresh(10f);
+
+                        var panel = root.transform.Find("World500xFieldSupplyHotbarHud/SupplyHotbarPanel");
+                        Assert.IsNotNull(panel);
+                        var texts = panel.GetComponentsInChildren<UnityEngine.UI.Text>(true);
+                        Assert.AreEqual(8, texts.Length);
+                        foreach (var label in texts)
+                        {
+                            Assert.AreSame(chineseFont, label.font, spec.MapId + ": " + label.name);
+                            Assert.GreaterOrEqual(label.fontSize, 16, label.name);
+                            if (label.name == "Label")
+                                StringAssert.Contains("\n×", label.text, label.transform.parent.name);
+                        }
+                        Assert.AreEqual(new Vector2(680f, 136f),
+                            panel.GetComponent<RectTransform>().sizeDelta);
+
+                        var button = panel.Find("SupplySlot_lamp_oil").GetComponent<UnityEngine.UI.Button>();
+                        Assert.IsTrue(button.IsInteractable());
+                        var canvas = panel.GetComponentInParent<Canvas>();
+                        Assert.IsNotNull(canvas);
+                        SoundwellSmokeHost.CaptureStoryCanvas(canvas, "world500x-hotbar-" + spec.MapId + "-stocked-zh");
+                        button.onClick.Invoke();
+                        Assert.AreEqual(0, shop.GetOwnedSupplyCount("lamp_oil"));
+                        StringAssert.Contains("矿灯灯油", hud.FeedbackText);
+                        StringAssert.Contains("灯油照明", hud.ActiveBuffsText);
+                        SoundwellSmokeHost.CaptureStoryCanvas(canvas, "world500x-hotbar-" + spec.MapId + "-active-buff-zh");
+                        hud.Refresh(120f);
+                        StringAssert.Contains("无", hud.ActiveBuffsText);
+                        foreach (var label in texts)
+                            Assert.AreSame(chineseFont, label.font, spec.MapId + ": " + label.name);
+                    }
+                    Assert.AreEqual(0, root.transform.childCount);
+                }
+                finally
+                {
+                    UnityEngine.Object.DestroyImmediate(root);
+                }
+            }
+        }
+
+        [Test]
         public void FieldSupplyHotbarHud_RejectsLockedEventsAndReportsActualConsumption()
         {
             var root = new GameObject("SupplyHotbarActionGuardRoot");
