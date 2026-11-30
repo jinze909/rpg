@@ -250,6 +250,98 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void AllFourRegions_VictoryRejectsNestedSettlementAndAllowsLaterVictory()
+        {
+            foreach (var spec in RpgExpandedWorldScale.AllSpecs)
+            {
+                using (var boot = new RpgWorld500xSceneBootstrapper(
+                    initialMapId: spec.MapId, overrideTileSlices: new Sprite[] { null }))
+                {
+                    string markerId = null;
+                    foreach (var marker in boot.Driver.Facade.Session.Host.Layout.Markers)
+                    {
+                        if (marker.Category == RpgMapMarkerCategory.DangerZone)
+                        {
+                            markerId = marker.Id;
+                            break;
+                        }
+                    }
+                    Assert.IsNotEmpty(markerId);
+                    string clearKey = RpgWorld500xDangerVictoryRewardService.FirstClearKey(markerId);
+                    var facts = new Dictionary<string, int>(StringComparer.Ordinal);
+                    Func<string, int> read = k => facts.TryGetValue(k, out int v) ? v : 0;
+                    Action<string, int> write = (k, v) => facts[k] = v;
+                    var camp = new RpgWorld500xCampHavenService(read, write);
+                    var shop = boot.Driver.Facade.BountyAndSupply;
+                    int balance = shop.SaltSilverBalance;
+                    int nestedAttempts = 0, clearWrites = 0;
+                    bool failWrite = true, readAttempted = false;
+
+                    Action attemptNested = () =>
+                    {
+                        nestedAttempts++;
+                        var nested = RpgWorld500xDangerVictoryRewardService.GrantVictoryReward(
+                            boot, camp, spec.MapId, markerId, true, read, write);
+                        Assert.IsFalse(nested.IsFirstClear);
+                        Assert.AreEqual(0, nested.SaltSilverReward);
+                        Assert.AreEqual(0, nested.ReputationGain);
+                        Assert.AreEqual(0, nested.BonusSupplyQuantity);
+                        StringAssert.Contains("未重复发放", nested.SummaryBannerZh);
+                    };
+                    Func<string, int> guardedRead = k =>
+                    {
+                        if (k == clearKey && !readAttempted)
+                        {
+                            readAttempted = true;
+                            attemptNested();
+                        }
+                        return read(k);
+                    };
+                    Action<string, int> guardedWrite = (k, v) =>
+                    {
+                        if (k == clearKey)
+                        {
+                            attemptNested();
+                            if (failWrite)
+                                throw new InvalidOperationException("Storage unavailable");
+                            clearWrites++;
+                        }
+                        write(k, v);
+                    };
+
+                    Assert.Throws<InvalidOperationException>(() =>
+                        RpgWorld500xDangerVictoryRewardService.GrantVictoryReward(
+                            boot, camp, spec.MapId, markerId, false, guardedRead, guardedWrite));
+                    Assert.AreEqual(2, nestedAttempts);
+                    Assert.AreEqual(0, clearWrites);
+                    Assert.AreEqual(0, read(clearKey));
+                    Assert.AreEqual(balance, shop.SaltSilverBalance);
+                    Assert.AreEqual(0, camp.Reputation.GetPoints(spec.MapId));
+
+                    failWrite = false;
+                    var first = RpgWorld500xDangerVictoryRewardService.GrantVictoryReward(
+                        boot, camp, spec.MapId, markerId, false, guardedRead, guardedWrite);
+                    Assert.IsTrue(first.IsFirstClear);
+                    Assert.AreEqual(3, nestedAttempts);
+                    Assert.AreEqual(1, clearWrites);
+                    Assert.AreEqual(balance + first.SaltSilverReward, shop.SaltSilverBalance);
+                    Assert.AreEqual(first.ReputationGain, camp.Reputation.GetPoints(spec.MapId));
+
+                    // A later real encounter still grants the normal repeat reward.
+                    var repeat = RpgWorld500xDangerVictoryRewardService.GrantVictoryReward(
+                        boot, camp, spec.MapId, markerId, false, read, write);
+                    Assert.IsFalse(repeat.IsFirstClear);
+                    Assert.Greater(repeat.SaltSilverReward, 0);
+                    Assert.Less(repeat.SaltSilverReward, first.SaltSilverReward);
+                    Assert.AreEqual(balance + first.SaltSilverReward + repeat.SaltSilverReward,
+                        shop.SaltSilverBalance);
+                    Assert.AreEqual(first.ReputationGain + repeat.ReputationGain,
+                        camp.Reputation.GetPoints(spec.MapId));
+                }
+            }
+        }
+
+        [Test]
         public void AllFourRegions_VictoryLootReportsActualInventoryCreditAtStockLimit()
         {
             Assert.AreEqual(4, RpgExpandedWorldScale.AllSpecs.Count);
