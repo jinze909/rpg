@@ -400,6 +400,74 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void AllFourRegions_BountyClaimsRejectNestedInstancesAndAllowRetry()
+        {
+            foreach (var spec in RpgExpandedWorldScale.AllSpecs)
+            {
+                var store = new Dictionary<string, int>(StringComparer.Ordinal);
+                var completed = new RpgWorld500xMapCompletionSummary(
+                    spec.MapId, visitedChunks: 200, totalChunks: 2814,
+                    discoveredMarkers: 12, totalMarkers: 18,
+                    lootedCaches: 8, totalCaches: 12,
+                    unlockedShortcuts: 4, totalShortcuts: 4,
+                    inspectedStorySpots: 4, totalStorySpots: 4);
+                var otherRegion = spec.MapId == RpgWorldMapId.Soundwell
+                    ? RpgWorldMapId.RedSaltHarbor : RpgWorldMapId.Soundwell;
+                var later = new RpgWorld500xMapCompletionSummary(
+                    otherRegion, visitedChunks: 200, totalChunks: 2814,
+                    discoveredMarkers: 12, totalMarkers: 18,
+                    lootedCaches: 8, totalCaches: 12,
+                    unlockedShortcuts: 4, totalShortcuts: 4,
+                    inspectedStorySpots: 4, totalStorySpots: 4);
+                Func<string, int> read = k => store.TryGetValue(k, out int v) ? v : 0;
+                int secondaryReads = 0, secondaryWrites = 0, nestedChecks = 0;
+                bool fail = true;
+                var secondary = new RpgWorld500xFieldBountyAndSupplyService(
+                    k => { secondaryReads++; return read(k); },
+                    (k, v) => { secondaryWrites++; store[k] = v; });
+                int expected = secondary.BuildBountyBoardSummary(completed).ClaimableSaltSilver;
+                int laterExpected = secondary.BuildBountyBoardSummary(later).ClaimableSaltSilver;
+                Assert.Greater(expected, 0);
+                Assert.Greater(laterExpected, 0);
+                int baselineReads = secondaryReads;
+
+                Action checkNested = () =>
+                {
+                    nestedChecks++;
+                    Assert.IsEmpty(secondary.ClaimCompletedBounties(completed));
+                    Assert.IsEmpty(secondary.ClaimCompletedBounties(later));
+                };
+                var primary = new RpgWorld500xFieldBountyAndSupplyService(
+                    k => { checkNested(); return read(k); },
+                    (k, v) =>
+                    {
+                        checkNested();
+                        if (fail) throw new InvalidOperationException("Storage unavailable");
+                        store[k] = v;
+                    });
+                Assert.Throws<InvalidOperationException>(() => primary.ClaimCompletedBounties(completed));
+                Assert.IsEmpty(store);
+                Assert.AreEqual(baselineReads, secondaryReads);
+                Assert.AreEqual(0, secondaryWrites);
+
+                fail = false;
+                Assert.AreEqual(3, primary.ClaimCompletedBounties(completed).Count);
+                Assert.Greater(nestedChecks, 0);
+                Assert.AreEqual(baselineReads, secondaryReads);
+                Assert.AreEqual(0, secondaryWrites);
+                Assert.AreEqual(expected, primary.SaltSilverBalance);
+                Assert.IsEmpty(secondary.ClaimCompletedBounties(completed));
+                Assert.AreEqual(0, secondaryWrites);
+
+                // A later independent regional claim remains legitimate.
+                Assert.AreEqual(3, secondary.ClaimCompletedBounties(later).Count);
+                Assert.AreEqual(expected + laterExpected, secondary.SaltSilverBalance);
+                Assert.IsEmpty(primary.ClaimCompletedBounties(later));
+                Assert.AreEqual(expected + laterExpected, primary.SaltSilverBalance);
+            }
+        }
+
+        [Test]
         public void ExtremeQuantityAndWalletCreditNeverOverflowSavedCurrencyOrInventory()
         {
             var store = new Dictionary<string, int>(StringComparer.Ordinal);
