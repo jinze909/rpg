@@ -93,6 +93,8 @@ namespace Rpg.Soundwell
     {
         public const string FirstClearKeyPrefix = "rpg.return.world.danger_clear.";
 
+        [ThreadStatic] private static bool _settlementInProgress;
+
         public static string FirstClearKey(string markerId) =>
             FirstClearKeyPrefix + (markerId ?? string.Empty);
 
@@ -246,6 +248,37 @@ namespace Rpg.Soundwell
                 throw new ArgumentNullException(nameof(bootstrapper));
             }
 
+            // Reserve before invoking any persistence or reward callbacks.
+            // Nested settlement is not a separate completed encounter.
+            if (_settlementInProgress)
+            {
+                return new RpgWorld500xDangerVictoryReward(
+                    mapId, markerId, string.Empty, default, false, false,
+                    0, 0, string.Empty, string.Empty, 0,
+                    "【战斗结算】奖励正在结算，未重复发放。");
+            }
+
+            _settlementInProgress = true;
+            try
+            {
+                return GrantVictoryRewardCore(bootstrapper, campHaven, mapId, markerId,
+                    lockBreakAchieved, getInt, setInt);
+            }
+            finally
+            {
+                _settlementInProgress = false;
+            }
+        }
+
+        private static RpgWorld500xDangerVictoryReward GrantVictoryRewardCore(
+            RpgWorld500xSceneBootstrapper bootstrapper,
+            RpgWorld500xCampHavenService campHaven,
+            RpgWorldMapId mapId,
+            string markerId,
+            bool lockBreakAchieved,
+            Func<string, int> getInt,
+            Action<string, int> setInt)
+        {
             // Only a real DangerZone in the active region can grant victory
             // rewards. The bestiary fallback is useful for previews, not payment.
             RpgWorld500xGrandRuntimeFacade facade = bootstrapper.Driver.Facade;
