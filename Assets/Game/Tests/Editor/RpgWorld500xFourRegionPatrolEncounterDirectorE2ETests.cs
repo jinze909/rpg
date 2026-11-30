@@ -10,6 +10,47 @@ namespace Rpg.Tests.Editor
     public sealed class RpgWorld500xFourRegionPatrolEncounterDirectorE2ETests
     {
         [Test]
+        public void AllFourRegions_PatrolRejectsForeignEncounterBridgeAndRecovers()
+        {
+            var specs = RpgExpandedWorldScale.AllSpecs;
+            Assert.AreEqual(4, specs.Count);
+            for (int i = 0; i < specs.Count; i++)
+            {
+                var region = specs[i].MapId;
+                var map = RpgWorld500xMapLayout.Build(region);
+                var store = new Dictionary<string, int>(StringComparer.Ordinal);
+                int reads = 0, writes = 0;
+                var foreignBridge = new RpgWorldOrkExplorationBridge(
+                    specs[(i + 1) % specs.Count].MapId,
+                    k => { reads++; return store.TryGetValue(k, out int v) ? v : 0; },
+                    (k, v) => { writes++; store[k] = v; });
+                int initialReads = reads;
+                int initialWrites = writes;
+                var before = new Dictionary<string, int>(store, StringComparer.Ordinal);
+
+                var error = Assert.Throws<ArgumentException>(() =>
+                    new RpgWorld500xPatrolAndEncounterDirector(map, foreignBridge));
+                Assert.AreEqual("bridge", error.ParamName);
+                Assert.AreEqual(initialReads, reads);
+                Assert.AreEqual(initialWrites, writes);
+                CollectionAssert.AreEquivalent(before, store);
+                Assert.IsFalse(foreignBridge.IsInDangerEncounter);
+
+                var localStore = new Dictionary<string, int>(StringComparer.Ordinal);
+                var localBridge = new RpgWorldOrkExplorationBridge(region,
+                    k => localStore.TryGetValue(k, out int v) ? v : 0,
+                    (k, v) => localStore[k] = v);
+                var director = new RpgWorld500xPatrolAndEncounterDirector(map, localBridge);
+                var spawn = new Vector2(map.PlayerSpawn.x + 0.5f, map.PlayerSpawn.y + 0.5f);
+                Assert.IsTrue(director.TryGetNearestActiveThreat(spawn, out var nearest));
+                Assert.AreEqual(nearest.MarkerId, director.Step(nearest.Position, false, 0.1f));
+                Assert.IsTrue(localBridge.IsInDangerEncounter);
+                Assert.IsFalse(foreignBridge.IsInDangerEncounter);
+                CollectionAssert.AreEquivalent(before, store);
+            }
+        }
+
+        [Test]
         public void AllFourRegions_PatrolDirector_SpawnsActiveThreatsAndTriggersContactEncounter()
         {
             var specs = RpgExpandedWorldScale.AllSpecs;

@@ -82,6 +82,8 @@ namespace Rpg.Soundwell
         {
             this.layout = layout ?? throw new ArgumentNullException(nameof(layout));
             this.bridge = bridge ?? throw new ArgumentNullException(nameof(bridge));
+            if (bridge.Tracker.MapId != layout.MapId)
+                throw new ArgumentException("Encounter bridge belongs to a different region.", nameof(bridge));
 
             IReadOnlyList<RpgMapLandmarkMarker> markers = layout.Markers;
             for (int i = 0; i < markers.Count; i++)
