@@ -234,11 +234,7 @@ namespace Rpg.Soundwell
             float patrolNoise = Mathf.Clamp(ambient.PatrolNoiseMultiplier, 0.60f, 1.50f);
             float tension = Mathf.Clamp(atmo.EncounterTensionMultiplier, 0.85f, 1.50f);
 
-            string caption = atmo.FormattedClock + " " + atmo.PhaseDisplayName + " · " + atmo.WeatherDisplayName;
-            if (ambient.IsActive && !string.IsNullOrEmpty(ambient.CaptionZh))
-            {
-                caption += "｜" + ambient.CaptionZh;
-            }
+            string caption = FormatEnvironmentCaptionZh(atmo, ambient);
 
             return new RpgWorld500xEffectiveExplorationModifiers(
                 atmo,
@@ -248,6 +244,23 @@ namespace Rpg.Soundwell
                 patrolNoise,
                 tension,
                 caption);
+        }
+
+        internal string ReadEnvironmentCaptionZh(Vector2 playerTile, float totalElapsedSeconds)
+        {
+            // HUD synchronization is a read, not an environment tick. In
+            // particular it must not refresh automatic weather or advance time.
+            return FormatEnvironmentCaptionZh(_atmosphere.GetSnapshot(_mapId),
+                _livingWorld.EvaluateAmbientEvent(playerTile, totalElapsedSeconds));
+        }
+
+        private static string FormatEnvironmentCaptionZh(
+            RpgWorld500xAtmosphereSnapshot atmo, RpgActiveAmbientState ambient)
+        {
+            string caption = atmo.FormattedClock + " " + atmo.PhaseDisplayName + " · " + atmo.WeatherDisplayName;
+            if (ambient.IsActive && !string.IsNullOrEmpty(ambient.CaptionZh))
+                caption += "｜" + ambient.CaptionZh;
+            return caption;
         }
 
         public RpgWorld500xAtmosphereSnapshot RestAtCampfire()

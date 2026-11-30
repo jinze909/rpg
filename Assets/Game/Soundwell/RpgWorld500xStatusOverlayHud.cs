@@ -86,12 +86,9 @@ namespace Rpg.Soundwell
                 districtName = dist.DisplayNameZh;
             }
 
-            string envCaption = driver.LastEnvironmentCaptionZh;
-            if (string.IsNullOrEmpty(envCaption))
-            {
-                RpgWorld500xAtmosphereSnapshot snap = facade.Atmosphere.GetSnapshot(facade.CurrentMapId);
-                envCaption = snap.FormattedClock + " " + snap.PhaseDisplayName + " · " + snap.WeatherDisplayName;
-            }
+            // Map travel, camp rest and save import can change the live
+            // atmosphere while the modal router pauses normal world frames.
+            string envCaption = facade.ReadEnvironmentCaptionZh();
 
             _environmentText.text = string.IsNullOrEmpty(districtName)
                 ? envCaption
