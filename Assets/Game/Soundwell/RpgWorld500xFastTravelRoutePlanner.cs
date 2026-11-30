@@ -100,6 +100,12 @@ namespace Rpg.Soundwell
                     mapId, 0, 0, 0, 0f, "【传送烽火】未知大区");
             }
 
+            // A tracker from another region cannot establish this region's
+            // discovery state. Do not advertise all beacons as undiscovered.
+            if (tracker != null && tracker.MapId != mapId)
+                return new RpgWorld500xBeaconNetworkSummary(
+                    mapId, 0, 0, 0, 0f, "【传送烽火】区域探索状态不匹配，暂不可用");
+
             IReadOnlyList<RpgMapLandmarkMarker> markers = RpgWorldLandmarkCatalog.GetMarkers(mapId);
             int total = 0;
             int discovered = 0;
@@ -169,6 +175,11 @@ namespace Rpg.Soundwell
                     mapId, destinationTile, 0f, false, string.Empty, string.Empty,
                     default, 0f, 0f, 0f, 0f, false, "路线暂不可用：区域、当前位置或目的地无效");
             }
+
+            if (tracker != null && tracker.MapId != mapId)
+                return new RpgWorld500xRoutePlan(
+                    mapId, destinationTile, 0f, false, string.Empty, string.Empty,
+                    default, 0f, 0f, 0f, 0f, false, "路线暂不可用：区域探索状态不匹配");
 
             Vector2 safePlayer = playerTile;
             Vector2 destCenter = new Vector2(destinationTile.x + 0.5f, destinationTile.y + 0.5f);
@@ -279,7 +290,8 @@ namespace Rpg.Soundwell
         {
             nearest = default;
             distanceTiles = 0f;
-            if (!Enum.IsDefined(typeof(RpgWorldMapId), mapId) || !IsInsideMap(mapId, playerTile) || tracker == null)
+            if (!Enum.IsDefined(typeof(RpgWorldMapId), mapId) || !IsInsideMap(mapId, playerTile) ||
+                tracker == null || tracker.MapId != mapId)
             {
                 return false;
             }
