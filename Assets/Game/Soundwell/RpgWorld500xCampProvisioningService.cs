@@ -231,6 +231,21 @@ namespace Rpg.Soundwell
                 }
             }
 
+            // Preserve the departure checklist and existing route priorities, but
+            // include each actual stop's supply recommendations. Fog or caution
+            // at an upcoming region can require preparation even when the origin
+            // is clear and the itinerary does not reach the hazardous tier.
+            for (int i = 0; i < itinerary.Legs.Count; i++)
+            {
+                RpgWorld500xExpeditionReadinessReport legReadiness =
+                    RpgWorld500xExpeditionReadinessService.EvaluateReadinessForMap(
+                        bootstrapper, itinerary.Legs[i].Route.ToMap, elapsedSeconds, supplyUseService);
+                for (int j = 0; j < legReadiness.RecommendedSupplyIds.Count; j++)
+                {
+                    EnsureTarget(legReadiness.RecommendedSupplyIds[j], 1);
+                }
+            }
+
             var lines = new List<RpgWorld500xProvisioningLine>(priorityOrder.Count);
             long totalCost = 0;
 
