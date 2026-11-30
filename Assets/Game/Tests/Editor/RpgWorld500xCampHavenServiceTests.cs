@@ -9,6 +9,66 @@ namespace Rpg.Tests.Editor
     public sealed class RpgWorld500xCampHavenServiceTests
     {
         [Test]
+        public void AllFourRegions_CampRestAndRouteRejectRetiredBootstrapperBeforeAccessAndRecover()
+        {
+            var haven = new RpgWorld500xCampHavenService();
+            Assert.AreEqual("bootstrapper", Assert.Throws<ArgumentNullException>(
+                () => haven.RestAndSyncCampHaven(null)).ParamName);
+            Assert.AreEqual("bootstrapper", Assert.Throws<ArgumentNullException>(
+                () => RpgWorld500xCampHavenService.PlanRouteFromCurrentPosition(null, Vector2Int.zero)).ParamName);
+            Assert.AreEqual(4, RpgExpandedWorldScale.AllSpecs.Count);
+            foreach (var spec in RpgExpandedWorldScale.AllSpecs)
+            {
+                foreach (bool retireSessionOnly in new[] { false, true })
+                {
+                    using (var boot = new RpgWorld500xSceneBootstrapper(
+                        initialMapId: spec.MapId, overrideTileSlices: new Sprite[] { null }))
+                    {
+                        var facade = boot.Driver.Facade;
+                        var destination = facade.Session.Host.Layout.Markers[0].Tile;
+                        var atmosphere = facade.Atmosphere;
+                        if (retireSessionOnly)
+                            facade.Session.Dispose();
+                        else
+                            boot.Dispose();
+
+                        Assert.IsTrue(boot.IsDisposed);
+                        var before = atmosphere.GetSnapshot(spec.MapId);
+                        var facts = new Dictionary<string, int>();
+                        foreach (var pair in boot.Store)
+                            facts.Add(pair.Key, pair.Value);
+
+                        Assert.AreEqual("bootstrapper", Assert.Throws<ArgumentNullException>(
+                            () => haven.RestAndSyncCampHaven(boot)).ParamName);
+                        Assert.AreEqual("bootstrapper", Assert.Throws<ArgumentNullException>(
+                            () => RpgWorld500xCampHavenService.PlanRouteFromCurrentPosition(
+                                boot, destination)).ParamName);
+                        var after = atmosphere.GetSnapshot(spec.MapId);
+                        Assert.AreEqual(before.DayCount, after.DayCount);
+                        Assert.AreEqual(before.FormattedClock, after.FormattedClock);
+                        Assert.AreEqual(before.Weather, after.Weather);
+                        Assert.AreEqual(facts.Count, boot.Store.Count);
+                        foreach (var pair in facts)
+                            Assert.AreEqual(pair.Value, boot.Store[pair.Key]);
+                    }
+                }
+
+                using (var live = new RpgWorld500xSceneBootstrapper(
+                    initialMapId: spec.MapId, overrideTileSlices: new Sprite[] { null }))
+                {
+                    var destination = live.Driver.Facade.Session.Host.Layout.Markers[0].Tile;
+                    var route = RpgWorld500xCampHavenService.PlanRouteFromCurrentPosition(live, destination);
+                    Assert.AreEqual(spec.MapId, route.MapId);
+                    var rested = haven.RestAndSyncCampHaven(live);
+                    Assert.AreEqual(spec.MapId, rested.MapId);
+                    Assert.AreEqual("06:00", rested.Atmosphere.FormattedClock);
+                    Assert.IsTrue(RpgWorld500xSaveSnapshotSerializer.TryDeserialize(
+                        rested.SaveSnapshotJson, out _, out _));
+                }
+            }
+        }
+
+        [Test]
         public void AllFourRegions_CampTradeRejectsUnknownRegionBeforeReadingOrCharging()
         {
             Assert.AreEqual(4, RpgExpandedWorldScale.AllSpecs.Count);
