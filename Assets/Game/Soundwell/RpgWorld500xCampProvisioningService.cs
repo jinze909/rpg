@@ -119,12 +119,7 @@ namespace Rpg.Soundwell
 
             if (plan.Lines == null || plan.Lines.Count == 0)
             {
-                var readiness = plan.ReadinessBefore;
-                bool allPrepCategoriesReady = readiness.HasHealingStock && readiness.HasVisibilityPrep &&
-                    readiness.HasStealthOrFlarePrep && readiness.HasShortcutTools;
-                return allPrepCategoriesReady
-                    ? "行囊已齐备（无需补购）"
-                    : "当前路线无需补购，仍可选备辅助物资";
+                return FormatNoPurchasePreparationZh(plan.ReadinessBefore);
             }
 
             var sb = new StringBuilder(160);
@@ -143,6 +138,19 @@ namespace Rpg.Soundwell
 
             sb.Append("｜合计 ").Append(plan.TotalRequiredSaltSilver).Append(" 盐银");
             return sb.ToString();
+        }
+
+        private static bool HasAllPreparationCategories(RpgWorld500xExpeditionReadinessReport readiness)
+        {
+            return readiness.HasHealingStock && readiness.HasVisibilityPrep &&
+                readiness.HasStealthOrFlarePrep && readiness.HasShortcutTools;
+        }
+
+        private static string FormatNoPurchasePreparationZh(RpgWorld500xExpeditionReadinessReport readiness)
+        {
+            return HasAllPreparationCategories(readiness)
+                ? "行囊已齐备（无需补购）"
+                : "当前路线无需补购，仍可选备辅助物资";
         }
 
         public static RpgWorld500xProvisioningPlan BuildProvisioningPlan(
@@ -280,8 +288,8 @@ namespace Rpg.Soundwell
             sb.Append("【营地整备方案】");
             if (lines.Count == 0)
             {
-                sb.Append("当前行囊已满足出征要求，无需补购（结余盐银 ")
-                  .Append(available).Append("）。");
+                sb.Append(FormatNoPurchasePreparationZh(readiness))
+                  .Append("（结余盐银 ").Append(available).Append("）。");
             }
             else
             {
@@ -346,7 +354,8 @@ namespace Rpg.Soundwell
                     remainingSaltSilver: shop.SaltSilverBalance,
                     purchasedLines: Array.Empty<RpgWorld500xProvisioningLine>(),
                     skippedItemIds: Array.Empty<string>(),
-                    summaryZh: "【一键整备】行囊已齐全，未产生额外花费。");
+                    summaryZh: "【一键整备】" + FormatNoPurchasePreparationZh(plan.ReadinessBefore) +
+                        "，未产生额外花费。");
             }
 
             int clampedCap = maxBudgetSaltSilver.HasValue ? Math.Max(0, maxBudgetSaltSilver.Value) : shop.SaltSilverBalance;
