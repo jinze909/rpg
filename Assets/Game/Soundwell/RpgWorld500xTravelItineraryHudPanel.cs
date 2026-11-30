@@ -353,6 +353,15 @@ namespace Rpg.Soundwell
                 return;
             }
 
+            // A region switch or save import invalidates the displayed camp quote.
+            // Replan without purchasing until the player confirms the new origin.
+            if (_lastItinerary.OriginMapId != _bootstrapper.Driver.Facade.CurrentMapId)
+            {
+                _feedbackText.text = "当前位置已变化，整备报价已更新，请确认后重新整备。";
+                Refresh(_lastElapsedSeconds);
+                return;
+            }
+
             _lastProvisioningReceipt = RpgWorld500xCampProvisioningService.ExecuteAutoProvisioning(
                 _bootstrapper,
                 _selectedDestination,

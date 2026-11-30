@@ -75,6 +75,69 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void AllFourRegions_ItineraryRejectsStaleOriginProvisioningBeforeChargingWallet()
+        {
+            var specs = RpgExpandedWorldScale.AllSpecs;
+            Assert.AreEqual(4, specs.Count);
+            for (int i = 0; i < specs.Count; i++)
+            {
+                var origin = specs[i].MapId;
+                var destination = specs[(i + 1) % specs.Count].MapId;
+                var relocated = specs[(i + 2) % specs.Count].MapId;
+                for (int inputPath = 0; inputPath < 2; inputPath++)
+                {
+                    var root = new GameObject("StaleProvisioning_" + origin + "_" + inputPath);
+                    try
+                    {
+                        using (var boot = new RpgWorld500xSceneBootstrapper(
+                            initialMapId: origin, overrideTileSlices: new Sprite[] { null }))
+                        using (var panel = new RpgWorld500xTravelItineraryHudPanel(root.transform, boot))
+                        {
+                            foreach (var spec in specs)
+                                boot.Driver.Facade.Atmosphere.SetWeather(spec.MapId, RpgWorld500xWeatherKind.Clear);
+                            boot.Driver.Facade.BountyAndSupply.AddSaltSilver(400);
+                            Assert.IsTrue(panel.Show(destination));
+                            Assert.AreEqual(origin, panel.LastItinerary.OriginMapId);
+                            var button = root.transform.Find(
+                                "World500xTravelItineraryHudPanel/ItineraryModalBox/AutoProvisionItineraryButton")
+                                .GetComponent<UnityEngine.UI.Button>();
+                            Assert.IsTrue(button.IsInteractable());
+                            Assert.IsTrue(boot.SwitchMap(relocated));
+                            var shop = boot.Driver.Facade.BountyAndSupply;
+                            int wallet = shop.SaltSilverBalance;
+                            var supplies = RpgWorld500xBountyAndSupplyCatalog.GetCampSupplies();
+                            var stock = new Dictionary<string, int>();
+                            foreach (var item in supplies)
+                                stock[item.Id] = shop.GetOwnedSupplyCount(item.Id);
+
+                            if (inputPath == 0)
+                                Assert.IsTrue(panel.TryClickAutoProvision());
+                            else
+                                button.onClick.Invoke();
+
+                            Assert.AreEqual(wallet, shop.SaltSilverBalance);
+                            foreach (var item in supplies)
+                                Assert.AreEqual(stock[item.Id], shop.GetOwnedSupplyCount(item.Id), item.Id);
+                            StringAssert.Contains("请确认后重新整备", panel.FeedbackText);
+                            Assert.AreEqual(relocated, panel.LastItinerary.OriginMapId);
+                            Assert.AreEqual(destination, panel.SelectedDestination);
+                            Assert.IsTrue(button.IsInteractable());
+
+                            Assert.IsTrue(panel.TryClickAutoProvision());
+                            Assert.Greater(panel.LastProvisioningReceipt.TotalSpentSaltSilver, 0);
+                            Assert.AreEqual(wallet - panel.LastProvisioningReceipt.TotalSpentSaltSilver,
+                                shop.SaltSilverBalance);
+                        }
+                    }
+                    finally
+                    {
+                        UnityEngine.Object.DestroyImmediate(root);
+                    }
+                }
+            }
+        }
+
+        [Test]
         public void AllFourRegions_ItineraryRejectsDepartureFromStaleOriginAndReplans()
         {
             var root = new GameObject("World500xStaleItineraryOriginRoot");
