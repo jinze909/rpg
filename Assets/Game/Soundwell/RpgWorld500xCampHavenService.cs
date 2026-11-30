@@ -239,6 +239,22 @@ namespace Rpg.Soundwell
             out int totalCostCharged)
         {
             totalCostCharged = 0;
+            if (!RpgWorld500xFieldBountyAndSupplyService.TryBeginSupplyPurchase())
+                return RpgCampSupplyPurchaseStatus.PurchaseInProgress;
+            try
+            {
+                return PurchaseDiscountedSupplyCore(mapId, itemId, quantity, out totalCostCharged);
+            }
+            finally
+            {
+                RpgWorld500xFieldBountyAndSupplyService.EndSupplyPurchase();
+            }
+        }
+
+        private RpgCampSupplyPurchaseStatus PurchaseDiscountedSupplyCore(
+            RpgWorldMapId mapId, string itemId, int quantity, out int totalCostCharged)
+        {
+            totalCostCharged = 0;
             if (!IsCampRegion(mapId))
                 return RpgCampSupplyPurchaseStatus.InvalidRegion;
 

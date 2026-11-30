@@ -56,6 +56,81 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void AllFourRegions_PurchaseRejectsNestedMerchantCallbacksAndReleasesReservation()
+        {
+            Assert.AreEqual(4, RpgExpandedWorldScale.AllSpecs.Count);
+            const string walletKey = RpgWorld500xFieldBountyAndSupplyService.WalletSaltSilverKey;
+            const string stockKey = "rpg.return.world.supply.item.flare";
+            foreach (var spec in RpgExpandedWorldScale.AllSpecs)
+            foreach (bool outerDiscounted in new[] { false, true })
+            foreach (bool enterOnRead in new[] { false, true })
+            {
+                var store = new Dictionary<string, int>(StringComparer.Ordinal)
+                {
+                    [walletKey] = 100,
+                    [stockKey] = 0,
+                    [RpgWorld500xRegionalReputationService.ReputationKey(spec.MapId)] = 800
+                };
+                RpgWorld500xFieldBountyAndSupplyService shop = null;
+                RpgWorld500xCampHavenService camp = null;
+                RpgCampSupplyPurchaseStatus nested = RpgCampSupplyPurchaseStatus.Succeeded;
+                int nestedCharge = -1, outerCharge = 0, writes = 0;
+                bool inject = true, throwOnWrite = false;
+                void TryNested()
+                {
+                    inject = false;
+                    nested = outerDiscounted
+                        ? shop.TryPurchaseSupply("flare", 1)
+                        : camp.TryPurchaseDiscountedSupply(spec.MapId, "flare", 1, out nestedCharge);
+                }
+                Func<string, int> read = key =>
+                {
+                    if (inject && enterOnRead && key == stockKey)
+                        TryNested();
+                    return store.TryGetValue(key, out int value) ? value : 0;
+                };
+                Action<string, int> write = (key, value) =>
+                {
+                    if (throwOnWrite)
+                        throw new InvalidOperationException("storage unavailable");
+                    store[key] = value;
+                    writes++;
+                    if (inject && !enterOnRead && key == walletKey)
+                        TryNested();
+                };
+                shop = new RpgWorld500xFieldBountyAndSupplyService(read, write);
+                camp = new RpgWorld500xCampHavenService(read, write);
+                RpgCampSupplyPurchaseStatus Buy() => outerDiscounted
+                    ? camp.TryPurchaseDiscountedSupply(spec.MapId, "flare", 1, out outerCharge)
+                    : shop.TryPurchaseSupply("flare", 1);
+
+                Assert.AreEqual(RpgCampSupplyPurchaseStatus.Succeeded, Buy());
+                Assert.IsFalse(inject);
+                Assert.AreEqual(RpgCampSupplyPurchaseStatus.PurchaseInProgress, nested);
+                if (!outerDiscounted)
+                    Assert.AreEqual(0, nestedCharge);
+                int cost = outerDiscounted ? 21 : 30;
+                Assert.AreEqual(100 - cost, store[walletKey]);
+                Assert.AreEqual(1, store[stockKey]);
+                Assert.AreEqual(2, writes);
+
+                // A thrown storage callback must not permanently lock either
+                // entry point; retry after recovery purchases exactly one item.
+                throwOnWrite = true;
+                Assert.Throws<InvalidOperationException>(() => Buy());
+                Assert.AreEqual(100 - cost, store[walletKey]);
+                Assert.AreEqual(1, store[stockKey]);
+                throwOnWrite = false;
+                Assert.AreEqual(RpgCampSupplyPurchaseStatus.Succeeded, Buy());
+                Assert.AreEqual(100 - 2 * cost, store[walletKey]);
+                Assert.AreEqual(2, store[stockKey]);
+                Assert.AreEqual(4, writes);
+                if (outerDiscounted)
+                    Assert.AreEqual(cost, outerCharge);
+            }
+        }
+
+        [Test]
         public void All12BountiesAnd6CampSupplies_HaveUniqueIdsValidKeysAndPositiveRewards()
         {
             var ids = new HashSet<string>(StringComparer.Ordinal);

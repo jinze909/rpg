@@ -319,6 +319,11 @@ namespace Rpg.Soundwell
             {
                 _feedbackText.text = "已兑换【" + itemNameZh + "】×1（消耗盐银 " + charged + "）";
             }
+            else if (status == RpgCampSupplyPurchaseStatus.PurchaseInProgress)
+            {
+                _feedbackText.text = "补给兑换结算中，请稍后重试";
+                return;
+            }
             else if (status == RpgCampSupplyPurchaseStatus.QuoteChanged)
             {
                 _feedbackText.text = "营地余额或库存已更新，请确认后重试";
