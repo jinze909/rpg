@@ -7,6 +7,46 @@ namespace Rpg.Tests.Editor
     public sealed class RpgWorld500xFourRegionReadinessWeatherGuidanceE2ETests
     {
         [Test]
+        public void AllFourRegions_ReadinessDistinguishesOptionalGearFromCompletePreparation()
+        {
+            Assert.AreEqual(4, RpgExpandedWorldScale.AllSpecs.Count);
+            foreach (var spec in RpgExpandedWorldScale.AllSpecs)
+            {
+                using (var boot = new RpgWorld500xSceneBootstrapper(
+                    initialMapId: spec.MapId,
+                    overrideTileSlices: new Sprite[] { null }))
+                {
+                    var facade = boot.Driver.Facade;
+                    var shop = facade.BountyAndSupply;
+                    facade.Atmosphere.SetWeather(spec.MapId, RpgWorld500xWeatherKind.Clear);
+                    shop.AddSaltSilver(300);
+                    foreach (string id in new[] { "gauze", "rations", "iron_clamps" })
+                        Assert.AreEqual(RpgCampSupplyPurchaseStatus.Succeeded, shop.TryPurchaseSupply(id, 1), id);
+
+                    int balance = shop.SaltSilverBalance;
+                    var basic = RpgWorld500xExpeditionReadinessService.EvaluateReadiness(boot);
+                    Assert.AreEqual(RpgWorld500xTravelRiskLevel.Safe, basic.TravelRiskLevel);
+                    Assert.IsEmpty(basic.RecommendedSupplyIds);
+                    Assert.IsFalse(basic.HasVisibilityPrep);
+                    Assert.IsFalse(basic.HasStealthOrFlarePrep);
+                    StringAssert.Contains("当前天时无需补购", basic.ChecklistSummaryZh);
+                    StringAssert.Contains("可直接启程", basic.ChecklistSummaryZh);
+                    StringAssert.DoesNotContain("随身整备齐全", basic.ChecklistSummaryZh);
+                    Assert.AreEqual(balance, shop.SaltSilverBalance);
+
+                    foreach (string id in new[] { "lamp_oil", "flare" })
+                        Assert.AreEqual(RpgCampSupplyPurchaseStatus.Succeeded, shop.TryPurchaseSupply(id, 1), id);
+                    var full = RpgWorld500xExpeditionReadinessService.EvaluateReadiness(boot);
+                    Assert.IsTrue(full.HasVisibilityPrep);
+                    Assert.IsTrue(full.HasStealthOrFlarePrep);
+                    Assert.Greater(full.Score, basic.Score);
+                    StringAssert.Contains("随身整备齐全", full.ChecklistSummaryZh);
+                    StringAssert.Contains("可直接启程", full.ChecklistSummaryZh);
+                }
+            }
+        }
+
+        [Test]
         public void AllFourRegions_FullyStockedReadinessPreservesHazardousRestGuidanceAndClearsInFairWeatherWithZeroLeak()
         {
             // Warm up one-time runtime caches before steady-state leak baseline.

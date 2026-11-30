@@ -228,9 +228,15 @@ namespace Rpg.Soundwell
             }
             else
             {
-                sb.Append(advisory.RecommendCampfireRest
+                // No required purchases for the current conditions does not
+                // imply that every optional preparation category is stocked.
+                bool allPrepCategoriesReady = hasHealing && hasVisibility &&
+                    hasStealthOrFlare && hasShortcutTools;
+                sb.Append(allPrepCategoriesReady
                     ? "｜随身整备齐全"
-                    : "｜随身整备齐全，可直接启程");
+                    : "｜当前天时无需补购，仍可选备辅助物资");
+                if (!advisory.RecommendCampfireRest)
+                    sb.Append("，可直接启程");
             }
 
             // Supply readiness does not override hazardous weather guidance.
