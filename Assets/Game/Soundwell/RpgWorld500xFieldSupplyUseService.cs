@@ -135,7 +135,10 @@ namespace Rpg.Soundwell
     public sealed class RpgWorld500xFieldSupplyUseService
     {
         private const float MaxPersistableBuffSeconds = 3600f;
-        private bool _consumeInProgress;
+        // Multiple field supply services can share one persisted inventory.
+        // Reserve before synchronous callbacks across instances, just as the
+        // existing purchase and milestone settlement guards do.
+        [ThreadStatic] private static bool _consumeInProgress;
 
         private readonly Func<string, int> _getInt;
         private readonly Action<string, int> _setInt;
