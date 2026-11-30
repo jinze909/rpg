@@ -360,7 +360,9 @@ namespace Rpg.Soundwell
         private readonly HashSet<string> lootedCaches = new HashSet<string>(StringComparer.Ordinal);
         private readonly HashSet<string> unlockedShortcuts = new HashSet<string>(StringComparer.Ordinal);
 
-        private bool interactionInProgress;
+        // Controllers may share persisted cache and shortcut keys. Block
+        // synchronous nested settlement across instances on the same thread.
+        [ThreadStatic] private static bool interactionInProgress;
 
         public int TotalCacheCount => cachesById.Count;
         public int LootedCacheCount => lootedCaches.Count;
@@ -533,8 +535,8 @@ namespace Rpg.Soundwell
             // Use the same nearest-target authority as the read-only exploration HUD.
             // The small regional catalog is bounded; no fixed chunk window can hide
             // a target that is within the caller's supplied interaction radius.
-            // Persistence and reward delegates may synchronously reenter this
-            // controller. Keep both interaction paths closed until settlement ends.
+            // Keep both interaction paths closed across controller instances
+            // until the synchronous persistence and reward callbacks finish.
             interactionInProgress = true;
             try
             {
