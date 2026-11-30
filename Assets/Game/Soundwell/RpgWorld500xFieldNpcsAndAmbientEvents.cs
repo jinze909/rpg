@@ -469,6 +469,8 @@ namespace Rpg.Soundwell
             this.mapId = mapId;
             mapSpec = RpgExpandedWorldScale.GetSpec(mapId);
             this.tracker = tracker ?? throw new ArgumentNullException(nameof(tracker));
+            if (tracker.MapId != mapId)
+                throw new ArgumentException("Exploration tracker belongs to a different region.", nameof(tracker));
             this.getInt = getInt ?? (_ => 0);
             this.setInt = setInt ?? ((_, __) => { });
             npcs = RpgWorld500xLivingWorldCatalog.GetFieldNpcs(mapId);

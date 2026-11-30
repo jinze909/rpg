@@ -9,6 +9,53 @@ namespace Rpg.Tests.Editor
     public sealed class RpgWorld500xFourRegionLivingWorldRumorStoryE2ETests
     {
         [Test]
+        public void AllFourRegions_LivingWorldRejectsForeignTrackerBeforePersistenceAndRecovers()
+        {
+            var specs = RpgExpandedWorldScale.AllSpecs;
+            Assert.AreEqual(4, specs.Count);
+            for (int i = 0; i < specs.Count; i++)
+            {
+                var region = specs[i].MapId;
+                var foreign = new RpgMapExplorationTracker(specs[(i + 1) % specs.Count].MapId);
+                string foreignTrackedBefore = foreign.TrackedMarkerId;
+                var store = new Dictionary<string, int>(StringComparer.Ordinal);
+                int reads = 0, writes = 0;
+                Func<string, int> read = k => { reads++; return store.TryGetValue(k, out int v) ? v : 0; };
+                Action<string, int> write = (k, v) => { writes++; store[k] = v; };
+
+                var error = Assert.Throws<ArgumentException>(() =>
+                    new RpgWorld500xLivingWorldService(region, foreign, read, write));
+                Assert.AreEqual("tracker", error.ParamName);
+                Assert.AreEqual(0, reads);
+                Assert.AreEqual(0, writes);
+                Assert.IsEmpty(store);
+                Assert.AreEqual(foreignTrackedBefore, foreign.TrackedMarkerId);
+
+                var local = new RpgMapExplorationTracker(region);
+                var service = new RpgWorld500xLivingWorldService(region, local, read, write);
+                var npcs = RpgWorld500xLivingWorldCatalog.GetFieldNpcs(region);
+                bool heard = false;
+                foreach (var npc in npcs)
+                {
+                    if (string.IsNullOrEmpty(npc.RumorTargetMarkerId))
+                        continue;
+                    var pos = new Vector2(npc.Tile.x + 0.5f, npc.Tile.y + 0.5f);
+                    Assert.IsTrue(service.TryTalkToNearbyNpc(pos, 1f, out var talked,
+                        out _, out string revealed, out bool first));
+                    Assert.AreEqual(npc.Id, talked.Id);
+                    Assert.IsTrue(first);
+                    Assert.AreEqual(npc.RumorTargetMarkerId, revealed);
+                    Assert.AreEqual(revealed, local.TrackedMarkerId);
+                    Assert.AreEqual(1, store[npc.RumorMakinomKey]);
+                    Assert.AreEqual(foreignTrackedBefore, foreign.TrackedMarkerId);
+                    heard = true;
+                    break;
+                }
+                Assert.IsTrue(heard, "Expected a rumor target in " + region);
+            }
+        }
+
+        [Test]
         public void LivingWorldService_AcrossAllFourRegions_PersistsRumorsAndStorySpotsThroughFreshRehydrationAndMarksRepeatInspections()
         {
             var specs = RpgExpandedWorldScale.AllSpecs;
