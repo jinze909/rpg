@@ -361,21 +361,34 @@ namespace Rpg.Soundwell
             }
 
             string key = GetStorageKey(slotId);
+            string previous;
             try
             {
-                if (!_storage.TryRead(key, out _))
-                {
+                if (!_storage.TryRead(key, out previous))
                     return false;
-                }
-
-                _storage.Delete(key);
-                return !_storage.TryRead(key, out _);
             }
             catch (Exception)
             {
-                // The slot is not confirmed empty; do not report deletion.
+                // Never mutate an unreadable slot.
                 return false;
             }
+
+            try
+            {
+                _storage.Delete(key);
+                if (!_storage.TryRead(key, out _))
+                    return true;
+            }
+            catch (Exception)
+            {
+                // A failed delete may already have changed the stored payload.
+            }
+
+            // Match failed-save compensation: preserve the exact previous
+            // envelope (including corrupt or blank records) if deletion was
+            // not confirmed. A failed recovery is still a failed deletion.
+            TryRestorePreviousSlot(key, true, previous);
+            return false;
         }
 
         private bool TryWriteVerified(RpgWorld500xSaveSlotId slotId, string encoded, out string error)
@@ -415,14 +428,19 @@ namespace Rpg.Soundwell
             // A void write may have partially replaced or removed the previous
             // slot. Compensate only after observing its current state; the
             // adapter does not provide an atomic transaction.
+            if (!TryRestorePreviousSlot(key, hadPrevious, previous))
+                error += "；原档恢复未确认，请检查档位";
+            return false;
+        }
+
+        private bool TryRestorePreviousSlot(string key, bool hadPrevious, string previous)
+        {
             try
             {
                 bool occupied = _storage.TryRead(key, out string current);
                 if (occupied == hadPrevious &&
                     (!occupied || string.Equals(current, previous, StringComparison.Ordinal)))
-                {
-                    return false;
-                }
+                    return true;
 
                 if (hadPrevious)
                     _storage.Write(key, previous);
@@ -430,20 +448,15 @@ namespace Rpg.Soundwell
                     _storage.Delete(key);
 
                 occupied = _storage.TryRead(key, out current);
-                if (occupied == hadPrevious &&
-                    (!occupied || string.Equals(current, previous, StringComparison.Ordinal)))
-                {
-                    return false;
-                }
+                return occupied == hadPrevious &&
+                    (!occupied || string.Equals(current, previous, StringComparison.Ordinal));
             }
             catch (Exception)
             {
                 // An unavailable reader or failed compensation cannot prove
                 // the original checkpoint is intact.
+                return false;
             }
-
-            error += "；原档恢复未确认，请检查档位";
-            return false;
         }
 
         // The HUD uses the exact stored envelope as its revision token, including
