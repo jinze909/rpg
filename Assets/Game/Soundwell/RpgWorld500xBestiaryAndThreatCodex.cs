@@ -193,7 +193,9 @@ namespace Rpg.Soundwell
         private readonly Func<string, int> _getInt;
         private readonly Action<string, int> _setInt;
         private readonly Action<RpgWorld500xDangerZoneDossier> _onDossierStudied;
-        private bool _studyInProgress;
+        // Codex instances may share the same persistent study keys. Reserve
+        // synchronous settlement across instances on the current thread.
+        [ThreadStatic] private static bool _studyInProgress;
 
         public RpgWorld500xThreatCodexService(
             Func<string, int> getInt = null,
