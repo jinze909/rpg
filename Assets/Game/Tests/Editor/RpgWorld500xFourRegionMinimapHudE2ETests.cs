@@ -8,6 +8,50 @@ namespace Rpg.Tests.Editor
     public sealed class RpgWorld500xFourRegionMinimapHudE2ETests
     {
         [Test]
+        public void AllFourRegions_MinimapCompassStaysBelowMapAndKeepsChineseFontAcrossOverviewToggle()
+        {
+            Font chineseFont = Resources.Load<Font>("Soundwell/Fonts/SoundwellChinese");
+            Assert.IsNotNull(chineseFont);
+            Assert.AreEqual(4, RpgExpandedWorldScale.AllSpecs.Count);
+            foreach (var spec in RpgExpandedWorldScale.AllSpecs)
+            {
+                var root = new GameObject("MinimapCompassLayout_" + spec.MapId);
+                try
+                {
+                    var tracker = new RpgMapExplorationTracker(spec.MapId);
+                    using (var hud = new RpgWorld500xMinimapHud(root.transform, spec,
+                        (x, y) => (int)SoundwellTileKind.WallTop, false, tracker))
+                    {
+                        var map = hud.RootObject.transform.Find("MapPanel").GetComponent<RectTransform>();
+                        var compass = hud.RootObject.transform.Find("CompassBanner").GetComponent<UnityEngine.UI.Text>();
+                        var canvas = hud.RootObject.GetComponent<Canvas>();
+                        Assert.AreSame(chineseFont, compass.font);
+                        Assert.IsTrue(hud.UpdatePlayerAndCompass(new Vector2(120f, 100f), spec.DisplayNameZh));
+                        string original = hud.LastCompassText;
+                        for (int i = 0; i < 3; i++)
+                        {
+                            bool overview = i == 1;
+                            Assert.IsTrue(hud.SetOverviewMode(overview));
+                            Assert.AreEqual(overview ? 280f : 136f, map.sizeDelta.y);
+                            Assert.AreEqual(map.anchoredPosition.y - map.sizeDelta.y - 6f,
+                                compass.rectTransform.anchoredPosition.y);
+                            Assert.AreEqual(map.anchoredPosition.x, compass.rectTransform.anchoredPosition.x);
+                            Assert.AreEqual(original, hud.LastCompassText);
+                            Assert.AreSame(chineseFont, compass.font);
+                            if (i < 2)
+                                SoundwellSmokeHost.CaptureStoryCanvas(canvas,
+                                    "world500x-minimap-" + spec.MapId + (overview ? "-overview-zh" : "-compact-zh"));
+                        }
+                    }
+                }
+                finally
+                {
+                    UnityEngine.Object.DestroyImmediate(root);
+                }
+            }
+        }
+
+        [Test]
         public void FourRegion_MinimapHud_RendersFixedResolutionTextureTracksDiscoveryOverviewAndDisposesCleanly()
         {
             var root = new GameObject("World500xFourRegionMinimapHudRoot");

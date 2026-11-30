@@ -130,10 +130,12 @@ namespace Rpg.Soundwell
                 compassRect.anchorMin = new Vector2(1f, 1f);
                 compassRect.anchorMax = new Vector2(1f, 1f);
                 compassRect.pivot = new Vector2(1f, 1f);
-                compassRect.anchoredPosition = new Vector2(-16f, -158f);
+                compassRect.anchoredPosition = new Vector2(mapPanelRect.anchoredPosition.x,
+                    mapPanelRect.anchoredPosition.y - mapPanelRect.sizeDelta.y - 6f);
                 compassRect.sizeDelta = new Vector2(360f, 44f);
                 compassText = compassObj.GetComponent<Text>();
-                compassText.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+                compassText.font = Resources.Load<Font>("Soundwell/Fonts/SoundwellChinese") ??
+                    Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
                 compassText.fontSize = 13;
                 compassText.alignment = TextAnchor.UpperRight;
                 compassText.color = new Color(0.95f, 0.93f, 0.86f, 1f);
@@ -169,6 +171,10 @@ namespace Rpg.Soundwell
             mapPanelRect.sizeDelta = overviewMode
                 ? new Vector2(480f, 280f)
                 : new Vector2(224f, 136f);
+            // Both views share the same top-right anchor. Keep navigation below
+            // the map instead of covering its pins when the overview expands.
+            compassText.rectTransform.anchoredPosition = new Vector2(mapPanelRect.anchoredPosition.x,
+                mapPanelRect.anchoredPosition.y - mapPanelRect.sizeDelta.y - 6f);
             RefreshLandmarkPins();
             return true;
         }
