@@ -237,6 +237,12 @@ namespace Rpg.Soundwell
             switch (category)
             {
                 case RpgWorld500xWaypointCategory.UndiscoveredLandmark:
+                    // A stale tracker from a previous region cannot establish
+                    // local discovery. Suppress only this category until the
+                    // matching tracker is mounted; other POIs remain usable.
+                    if (explorationTracker != null && explorationTracker.MapId != mapId)
+                        break;
+
                     for (int i = 0; i < layout.Markers.Count; i++)
                     {
                         RpgMapLandmarkMarker m = layout.Markers[i];
