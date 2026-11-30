@@ -8,6 +8,49 @@ namespace Rpg.Tests.Editor
     public sealed class RpgWorld500xFourRegionStatusOverlayHudSyncE2ETests
     {
         [Test]
+        public void AllFourRegions_StatusOverlayReadsLiveAtmosphereWithoutAdvancingWorldFrames()
+        {
+            var specs = RpgExpandedWorldScale.AllSpecs;
+            Assert.AreEqual(4, specs.Count);
+            using (var boot = new RpgWorld500xSceneBootstrapper(
+                initialMapId: specs[0].MapId, overrideTileSlices: new Sprite[] { null }))
+            {
+                var driver = boot.Driver;
+                foreach (var spec in specs)
+                {
+                    // Populate the previous-frame cache before switching or changing weather.
+                    driver.TickFrame(Vector2.zero, 0.1f);
+                    Assert.IsTrue(boot.SwitchMap(spec.MapId));
+                    var atmosphere = driver.Facade.Atmosphere;
+                    atmosphere.SetWeather(spec.MapId, RpgWorld500xWeatherKind.GaleStorm);
+                    atmosphere.AdvanceRealSeconds(75f, spec.MapId);
+                    AssertLiveCaption(boot);
+
+                    string save = boot.ExportSaveJson();
+                    atmosphere.RestAtCampfire(spec.MapId);
+                    AssertLiveCaption(boot);
+
+                    Assert.IsTrue(boot.TryImportSaveJson(save, out string error), error);
+                    AssertLiveCaption(boot);
+                }
+            }
+        }
+
+        private static void AssertLiveCaption(RpgWorld500xSceneBootstrapper boot)
+        {
+            var facade = boot.Driver.Facade;
+            var before = facade.Atmosphere.GetSnapshot(facade.CurrentMapId);
+            string expected = before.FormattedClock + " " + before.PhaseDisplayName + " · " + before.WeatherDisplayName;
+            Assert.IsTrue(boot.StatusHud.SyncFromDriver(boot.Driver));
+            StringAssert.Contains(expected, boot.StatusHud.EnvironmentReadout);
+            Assert.IsTrue(boot.StatusHud.SyncFromDriver(boot.Driver));
+            var after = facade.Atmosphere.GetSnapshot(facade.CurrentMapId);
+            Assert.AreEqual(before.DayCount, after.DayCount);
+            Assert.AreEqual(before.TimeOfDayMinutes, after.TimeOfDayMinutes);
+            Assert.AreEqual(before.WeatherDisplayName, after.WeatherDisplayName);
+        }
+
+        [Test]
         public void AllFourRegions_StatusOverlayHud_SyncsDistrictEconomyAndMapSwitchesWithZeroLeak()
         {
             var specs = RpgExpandedWorldScale.AllSpecs;

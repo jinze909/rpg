@@ -188,6 +188,12 @@ namespace Rpg.Soundwell
             return true;
         }
 
+        internal string ReadEnvironmentCaptionZh()
+        {
+            return IsDisposed ? string.Empty : _activityDirector.ReadEnvironmentCaptionZh(
+                _session.Host.PlayerPosition, _totalElapsedSeconds);
+        }
+
         public RpgWorld500xMapCompletionSummary GetCompletionSummary()
         {
             return _districtTracker.ComputeCompletionSummary(
