@@ -184,16 +184,8 @@ namespace Rpg.Soundwell
             {
                 _supplyHotbarInputGroup = supplyPanel.gameObject.AddComponent<CanvasGroup>();
                 supplyPanel.anchoredPosition = new Vector2(0f, 142f);
-                // This HUD currently uses Chinese copy regardless of story locale.
-                // Use the same pinned OFL font as the localized story presentation,
-                // rather than relying on the runner's Latin-only system font.
-                Font chineseFont = Resources.Load<Font>("Soundwell/Fonts/SoundwellChinese");
-                foreach (Text label in supplyPanel.GetComponentsInChildren<Text>(true))
-                {
-                    if (chineseFont != null)
-                        label.font = chineseFont;
-                    label.fontSize = 14;
-                }
+                // Font and text sizing belong to the hotbar itself. Composition
+                // only owns the panel position and the world-input lock.
             }
             _elapsedPlaySeconds = 0f;
 
