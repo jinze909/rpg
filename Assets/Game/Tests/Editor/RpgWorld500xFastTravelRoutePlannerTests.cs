@@ -183,6 +183,66 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void AllFourRegions_BeaconQueriesRejectForeignTrackerAndRecover()
+        {
+            foreach (var spec in RpgExpandedWorldScale.AllSpecs)
+            {
+                var otherMap = spec.MapId == RpgWorldMapId.Soundwell
+                    ? RpgWorldMapId.RedSaltHarbor : RpgWorldMapId.Soundwell;
+                var foreign = new RpgMapExplorationTracker(otherMap);
+                var current = new RpgMapExplorationTracker(spec.MapId);
+                RpgMapLandmarkMarker beacon = default;
+                foreach (var marker in RpgWorldLandmarkCatalog.GetMarkers(spec.MapId))
+                    if (marker.SupportsFastTravel)
+                    {
+                        beacon = marker;
+                        break;
+                    }
+                Assert.IsNotEmpty(beacon.Id);
+                Assert.IsTrue(current.TryDiscoverMarker(beacon.Id));
+                Vector2 center = new Vector2(beacon.Tile.x + 0.5f, beacon.Tile.y + 0.5f);
+
+                // A stale tracker must not invent undiscovered local beacons.
+                var rejected = RpgWorld500xFastTravelRoutePlanner.BuildBeaconNetworkSummary(spec.MapId, foreign);
+                Assert.AreEqual(0, rejected.TotalBeaconCount);
+                Assert.AreEqual(0, rejected.UndiscoveredBeaconCount);
+                StringAssert.Contains("区域探索状态不匹配", rejected.SummaryZh);
+                Assert.IsFalse(RpgWorld500xFastTravelRoutePlanner.TryFindNearestUndiscoveredBeacon(
+                    spec.MapId, center, foreign, out _, out float distance));
+                Assert.AreEqual(0f, distance);
+                Assert.IsFalse(RpgWorld500xFastTravelRoutePlanner.TryFindNearestDiscoveredBeacon(
+                    spec.MapId, center, foreign, out _, out distance));
+                Assert.AreEqual(0f, distance);
+
+                var route = RpgWorld500xFastTravelRoutePlanner.PlanRoute(
+                    spec.MapId, Vector2.zero, beacon.Tile, foreign);
+                Assert.IsFalse(route.RecommendFastTravel);
+                Assert.IsEmpty(route.BestBeaconId);
+                Assert.AreEqual(0f, route.EstimatedWalkSeconds);
+                StringAssert.Contains("区域探索状态不匹配", route.SummaryZh);
+
+                // A caller explicitly requesting a walking-only route may omit
+                // the tracker, and a current tracker restores real discovery.
+                var walking = RpgWorld500xFastTravelRoutePlanner.PlanRoute(
+                    spec.MapId, Vector2.zero, beacon.Tile, null);
+                Assert.Greater(walking.DirectWalkTiles, 0f);
+                Assert.IsFalse(walking.RecommendFastTravel);
+                var recovered = RpgWorld500xFastTravelRoutePlanner.BuildBeaconNetworkSummary(spec.MapId, current);
+                Assert.Greater(recovered.TotalBeaconCount, 1);
+                Assert.AreEqual(1, recovered.DiscoveredBeaconCount);
+                Assert.IsTrue(RpgWorld500xFastTravelRoutePlanner.TryFindNearestDiscoveredBeacon(
+                    spec.MapId, center, current, out var nearest, out distance));
+                Assert.AreEqual(beacon.Id, nearest.Id);
+                Assert.AreEqual(0f, distance, 0.01f);
+                Assert.IsTrue(RpgWorld500xFastTravelRoutePlanner.TryFindNearestUndiscoveredBeacon(
+                    spec.MapId, center, current, out var undiscovered, out _));
+                Assert.AreNotEqual(beacon.Id, undiscovered.Id);
+                Assert.AreEqual(1, current.DiscoveredMarkerCount);
+                Assert.AreEqual(0, foreign.DiscoveredMarkerCount);
+            }
+        }
+
+        [Test]
         public void PlanRoute_FlagsDangerZoneCrossingAlongRecommendedLeg()
         {
             var tracker = new RpgMapExplorationTracker(RpgWorldMapId.Soundwell);

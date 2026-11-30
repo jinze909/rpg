@@ -196,6 +196,11 @@ namespace Rpg.Soundwell
 
         public RpgWorld500xMapCompletionSummary GetCompletionSummary()
         {
+            // A retired facade or session no longer owns a live map. Match the
+            // other read paths' empty results without consulting torn-down state.
+            if (IsDisposed)
+                return default;
+
             return _districtTracker.ComputeCompletionSummary(
                 _session.Host.Layout,
                 _session.Host.Tracker,
