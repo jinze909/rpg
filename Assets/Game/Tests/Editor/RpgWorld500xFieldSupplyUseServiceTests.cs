@@ -96,6 +96,56 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void TryConsumeSupply_RejectsChangedStockBeforeDebitAndAllowsCleanRetry()
+        {
+            foreach (string itemId in new[] { "gauze", "lamp_oil" })
+            foreach (int changedStock in new[] { 0, 3 })
+            {
+                var store = new Dictionary<string, int>(StringComparer.Ordinal);
+                string stockKey = "rpg.return.world.supply.item." + itemId;
+                store[stockKey] = 2;
+                int reads = 0, writes = 0, healed = 0;
+                bool inject = true;
+                var service = new RpgWorld500xFieldSupplyUseService(
+                    key =>
+                    {
+                        if (inject && key == stockKey && ++reads == 2)
+                            store[key] = changedStock;
+                        return store.TryGetValue(key, out int value) ? value : 0;
+                    },
+                    (key, value) => { writes++; store[key] = value; },
+                    (_, percent) => healed += percent);
+
+                var rejected = service.TryConsumeSupply(itemId, 10f);
+                Assert.AreEqual(RpgFieldSupplyUseStatus.InventoryChanged, rejected.Status);
+                Assert.IsFalse(rejected.Succeeded);
+                Assert.AreEqual(changedStock, rejected.RemainingOwnedCount);
+                Assert.AreEqual(changedStock, store[stockKey]);
+                Assert.AreEqual(0, writes);
+                Assert.AreEqual(0, healed);
+                Assert.AreEqual(0f, service.GetRemainingBuffSeconds(itemId, 10f));
+                StringAssert.Contains("未消耗补给", rejected.FeedbackBannerZh);
+
+                inject = false;
+                if (changedStock == 0)
+                {
+                    Assert.AreEqual(RpgFieldSupplyUseStatus.NotOwned,
+                        service.TryConsumeSupply(itemId, 11f).Status);
+                    Assert.AreEqual(0, writes);
+                    store[stockKey] = 1;
+                }
+
+                int beforeRetry = store[stockKey];
+                Assert.IsTrue(service.TryConsumeSupply(itemId, 12f).Succeeded);
+                Assert.AreEqual(beforeRetry - 1, store[stockKey]);
+                Assert.AreEqual(1, writes);
+                Assert.AreEqual(itemId == "gauze" ? 25 : 0, healed);
+                Assert.AreEqual(itemId == "lamp_oil" ? 90f : 0f,
+                    service.GetRemainingBuffSeconds(itemId, 12f), 0.01f);
+            }
+        }
+
+        [Test]
         public void TryConsumeSupply_RequiresConfirmedDebitBeforeHealingOrTimedEffects()
         {
             var store = new Dictionary<string, int>(StringComparer.Ordinal);

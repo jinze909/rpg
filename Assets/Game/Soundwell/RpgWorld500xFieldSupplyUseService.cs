@@ -13,7 +13,8 @@ namespace Rpg.Soundwell
         InvalidTimestamp = 3,
         InventoryWriteFailed = 4,
         ConsumptionInProgress = 5,
-        TimedBuffLimitReached = 6
+        TimedBuffLimitReached = 6,
+        InventoryChanged = 7
     }
 
     public readonly struct RpgWorld500xFieldSupplySlotReadout
@@ -286,6 +287,17 @@ namespace Rpg.Soundwell
                             RpgFieldSupplyUseStatus.TimedBuffLimitReached, item.Id, item.DisplayNameZh,
                             owned, 0f, 0, "增益时长接近上限，请稍后使用（未消耗补给）");
                     }
+                }
+
+                // A newer authoritative inventory sample invalidates the
+                // debit calculated above. Preserve that stock and let the
+                // player retry instead of overwriting an intervening change.
+                int currentOwned = _getInt(item.OwnedCountKey);
+                if (currentOwned != owned)
+                {
+                    return new RpgWorld500xFieldSupplyUseResult(
+                        RpgFieldSupplyUseStatus.InventoryChanged, item.Id, item.DisplayNameZh,
+                        Math.Max(0, currentOwned), 0f, 0, "补给库存已更新，请确认后重试（未消耗补给）");
                 }
 
                 int remaining = owned - 1;
