@@ -9,6 +9,76 @@ namespace Rpg.Tests.Editor
     public sealed class RpgWorld500xFourRegionPlayModeHotbarDepletionAndRestockAcrossSaveReloadE2ETests
     {
         [Test]
+        public void AllFourRegions_ComposedHotbarPreservesChineseFontAndSizeThroughConsumptionAndReload()
+        {
+            var font = Resources.Load<Font>("Soundwell/Fonts/SoundwellChinese");
+            Assert.IsNotNull(font);
+            Assert.AreEqual(4, RpgExpandedWorldScale.AllSpecs.Count);
+            foreach (var spec in RpgExpandedWorldScale.AllSpecs)
+            {
+                var host = new GameObject("ComposedHotbarReadable_" + spec.MapId);
+                var ctrl = host.AddComponent<RpgWorld500xPlayModeController>();
+                try
+                {
+                    ctrl.Initialize(overrideMap: spec.MapId,
+                        saveStorage: new RpgWorld500xInMemorySaveSlotStorage(),
+                        overrideTileSlices: new Sprite[] { null });
+                    var boot = ctrl.Bootstrapper;
+                    var shop = boot.Driver.Facade.BountyAndSupply;
+                    shop.AddSaltSilver(200);
+                    Assert.AreEqual(RpgCampSupplyPurchaseStatus.Succeeded,
+                        shop.TryPurchaseSupply("lamp_oil", 1));
+                    ctrl.SupplyHotbarHud.Refresh(0f);
+                    var panel = host.transform.Find(
+                        "World500xPlayModeUiRoot/World500xFieldSupplyHotbarHud/SupplyHotbarPanel");
+                    Assert.IsNotNull(panel);
+                    var rect = panel.GetComponent<RectTransform>();
+                    Assert.AreEqual(new Vector2(680f, 136f), rect.sizeDelta);
+                    Assert.AreEqual(new Vector2(0f, 142f), rect.anchoredPosition);
+                    var canvas = panel.GetComponentInParent<Canvas>();
+                    Assert.IsNotNull(canvas);
+                    Assert.IsNotNull(canvas.GetComponent<GraphicRaycaster>());
+                    AssertComposedHotbarTypography(panel, font);
+                    Assert.IsTrue(ctrl.SaveSlotManager.TrySaveSlot(boot,
+                        RpgWorld500xSaveSlotId.Slot1, out _, out string saveError), saveError);
+                    SoundwellSmokeHost.CaptureStoryCanvas(canvas,
+                        "world500x-composed-hotbar-" + spec.MapId + "-stocked-zh");
+                    var button = panel.Find("SupplySlot_lamp_oil").GetComponent<Button>();
+                    Assert.IsTrue(button.IsInteractable());
+                    button.onClick.Invoke();
+                    Assert.AreEqual(0, shop.GetOwnedSupplyCount("lamp_oil"));
+                    StringAssert.Contains("灯油照明", ctrl.SupplyHotbarHud.ActiveBuffsText);
+                    AssertComposedHotbarTypography(panel, font);
+                    SoundwellSmokeHost.CaptureStoryCanvas(canvas,
+                        "world500x-composed-hotbar-" + spec.MapId + "-active-buff-zh");
+                    Assert.IsTrue(ctrl.SaveSlotManager.TryLoadSlot(boot,
+                        RpgWorld500xSaveSlotId.Slot1, out _, out string loadError), loadError);
+                    ctrl.ProcessInputFrame(new RpgWorld500xInputFrame(), 0.05f);
+                    Assert.AreEqual(1, boot.Driver.Facade.BountyAndSupply.GetOwnedSupplyCount("lamp_oil"));
+                    AssertComposedHotbarTypography(panel, font);
+                }
+                finally
+                {
+                    ctrl.Shutdown();
+                    Object.DestroyImmediate(host);
+                }
+            }
+        }
+
+        private static void AssertComposedHotbarTypography(Transform panel, Font font)
+        {
+            var labels = panel.GetComponentsInChildren<Text>(true);
+            Assert.AreEqual(8, labels.Length);
+            foreach (var label in labels)
+            {
+                Assert.AreSame(font, label.font, label.name);
+                Assert.AreEqual(label.name == "Label" ? 16 : 18, label.fontSize, label.name);
+                if (label.name == "Label")
+                    StringAssert.Contains("\n×", label.text);
+            }
+        }
+
+        [Test]
         public void AllFourRegions_DepleteSupplyViaUguiButton_RejectEmptyClick_RestockAndVerifyCrossRegionSaveReload()
         {
             IReadOnlyList<RpgExpandedMapSpec> specs = RpgExpandedWorldScale.AllSpecs;

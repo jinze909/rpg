@@ -297,6 +297,89 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void AllFourRegions_FieldSupplyRejectsNestedConsumptionAcrossInstancesAndRecovers()
+        {
+            Assert.AreEqual(4, RpgExpandedWorldScale.AllSpecs.Count);
+            foreach (var spec in RpgExpandedWorldScale.AllSpecs)
+            {
+                var store = new Dictionary<string, int>(StringComparer.Ordinal);
+                Func<string, int> read = k => store.TryGetValue(k, out int v) ? v : 0;
+                Action<string, int> write = (k, v) => store[k] = v;
+                var shop = new RpgWorld500xFieldBountyAndSupplyService(read, write);
+                shop.AddSaltSilver(300);
+                var camp = new RpgWorld500xCampHavenService(read, write);
+                Assert.AreEqual(RpgCampSupplyPurchaseStatus.Succeeded,
+                    camp.TryPurchaseDiscountedSupply(spec.MapId, "gauze", 2, out _));
+                Assert.AreEqual(RpgCampSupplyPurchaseStatus.Succeeded,
+                    camp.TryPurchaseDiscountedSupply(spec.MapId, "lamp_oil", 1, out _));
+
+                int nestedReads = 0;
+                int nestedWrites = 0;
+                int nestedHealing = 0;
+                var other = new RpgWorld500xFieldSupplyUseService(
+                    k => { nestedReads++; return read(k); },
+                    (k, v) => { nestedWrites++; write(k, v); },
+                    (_, pct) => nestedHealing += pct);
+                bool attemptRead = true;
+                bool attemptWrite = true;
+                int debits = 0;
+                int healed = 0;
+                RpgWorld500xFieldSupplyUseResult nestedRead = default;
+                RpgWorld500xFieldSupplyUseResult nestedWrite = default;
+                RpgWorld500xFieldSupplyUseResult nestedEffect = default;
+                var outer = new RpgWorld500xFieldSupplyUseService(
+                    k =>
+                    {
+                        int value = read(k);
+                        if (attemptRead)
+                        {
+                            attemptRead = false;
+                            nestedRead = other.TryConsumeSupply("gauze", 10f);
+                        }
+                        return value;
+                    },
+                    (k, v) =>
+                    {
+                        if (attemptWrite)
+                        {
+                            attemptWrite = false;
+                            nestedWrite = other.TryConsumeSupply("gauze", 10f);
+                        }
+                        debits++;
+                        write(k, v);
+                    },
+                    (_, pct) =>
+                    {
+                        healed += pct;
+                        nestedEffect = other.TryConsumeSupply("lamp_oil", 10f);
+                    });
+
+                Assert.IsTrue(outer.TryConsumeSupply("gauze", 10f).Succeeded);
+                Assert.AreEqual(RpgFieldSupplyUseStatus.ConsumptionInProgress, nestedRead.Status);
+                Assert.AreEqual(RpgFieldSupplyUseStatus.ConsumptionInProgress, nestedWrite.Status);
+                Assert.AreEqual(RpgFieldSupplyUseStatus.ConsumptionInProgress, nestedEffect.Status);
+                Assert.AreEqual(0, nestedReads);
+                Assert.AreEqual(0, nestedWrites);
+                Assert.AreEqual(0, nestedHealing);
+                Assert.AreEqual(1, debits);
+                Assert.AreEqual(25, healed);
+                Assert.AreEqual(1, shop.GetOwnedSupplyCount("gauze"));
+                Assert.AreEqual(1, shop.GetOwnedSupplyCount("lamp_oil"));
+                Assert.AreEqual(0f, other.GetRemainingBuffSeconds("lamp_oil", 10f));
+
+                // The other instance can legitimately consume after the
+                // transaction releases its reservation.
+                Assert.IsTrue(other.TryConsumeSupply("gauze", 11f).Succeeded);
+                Assert.AreEqual(25, nestedHealing);
+                Assert.AreEqual(0, shop.GetOwnedSupplyCount("gauze"));
+                Assert.IsTrue(other.TryConsumeSupply("lamp_oil", 12f).Succeeded);
+                Assert.AreEqual(90f, other.GetRemainingBuffSeconds("lamp_oil", 12f));
+                Assert.AreEqual(0, shop.GetOwnedSupplyCount("lamp_oil"));
+                Assert.AreEqual(2, nestedWrites);
+            }
+        }
+
+        [Test]
         public void TryConsumeSupply_ReleasesReservationAfterStorageException()
         {
             var store = new Dictionary<string, int>(StringComparer.Ordinal);
