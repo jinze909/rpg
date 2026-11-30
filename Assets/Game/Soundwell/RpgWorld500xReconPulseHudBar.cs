@@ -266,9 +266,12 @@ namespace Rpg.Soundwell
                 _lastScanRestoreRevision = _bootstrapper.SaveRestoreRevision;
                 _lastPings.Clear();
                 _lastPings.AddRange(pings);
+                // The ranked rows already show the nearest target, direction and distance.
+                // Keep the status in its reserved one/two-line header rather than repeating row one.
+                string status = pings.Count > 0 ? "勘测发现 " + pings.Count + " 处目标" : banner;
                 _bannerText.text = _activeFilterKind.HasValue
-                    ? "[" + ResolveFilterLabelZh(_activeFilterKind) + "] " + banner
-                    : banner;
+                    ? "[" + ResolveFilterLabelZh(_activeFilterKind) + "] " + status
+                    : status;
 
                 var sb = new StringBuilder(160);
                 for (int i = 0; i < pings.Count; i++)
