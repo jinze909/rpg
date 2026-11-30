@@ -9,6 +9,67 @@ namespace Rpg.Tests.Editor
     public sealed class RpgWorld500xFourRegionGazetteerLiveCardsE2ETests
     {
         [Test]
+        public void AllFourRegions_GazetteerAndProvisioningDistinguishOptionalGearFromCompletePreparation()
+        {
+            var specs = RpgExpandedWorldScale.AllSpecs;
+            Assert.AreEqual(4, specs.Count);
+            foreach (var origin in specs)
+            {
+                using (var boot = new RpgWorld500xSceneBootstrapper(
+                    initialMapId: origin.MapId,
+                    overrideTileSlices: new Sprite[] { null }))
+                {
+                    var facade = boot.Driver.Facade;
+                    foreach (var spec in specs)
+                        facade.Atmosphere.SetWeather(spec.MapId, RpgWorld500xWeatherKind.Clear);
+                    var shop = facade.BountyAndSupply;
+                    shop.AddSaltSilver(400);
+                    foreach (string id in new[] { "gauze", "rations", "rations", "iron_clamps" })
+                        Assert.AreEqual(RpgCampSupplyPurchaseStatus.Succeeded, shop.TryPurchaseSupply(id, 1), id);
+
+                    int balance = shop.SaltSilverBalance;
+                    var before = new Dictionary<string, int>(StringComparer.Ordinal);
+                    foreach (var fact in boot.Store)
+                        before.Add(fact.Key, fact.Value);
+                    var cards = RpgWorld500xWorldGazetteerService.BuildLiveWorldCards(boot);
+                    Assert.AreEqual(4, cards.Count);
+                    foreach (var spec in specs)
+                    {
+                        var plan = RpgWorld500xCampProvisioningService.BuildProvisioningPlan(boot, spec.MapId);
+                        Assert.IsTrue(plan.Itinerary.IsReachable);
+                        Assert.IsEmpty(plan.Lines);
+                        Assert.AreEqual(0, plan.TotalRequiredSaltSilver);
+                        Assert.IsFalse(plan.ReadinessBefore.HasVisibilityPrep);
+                        Assert.IsFalse(plan.ReadinessBefore.HasStealthOrFlarePrep);
+                        StringAssert.Contains("当前路线无需补购", RpgWorld500xCampProvisioningService.FormatPlanBreakdownZh(plan));
+                        var card = cards.Find(c => c.MapId == spec.MapId);
+                        Assert.AreEqual(0, card.ProvisioningCostSaltSilver);
+                        Assert.IsTrue(card.CanAffordProvisioning);
+                        StringAssert.Contains("仍可选备辅助物资", card.FormattedCardZh);
+                        StringAssert.DoesNotContain("行囊已齐备", card.FormattedCardZh);
+                    }
+                    Assert.AreEqual(balance, shop.SaltSilverBalance);
+                    CollectionAssert.AreEquivalent(before, boot.Store);
+
+                    foreach (string id in new[] { "lamp_oil", "flare" })
+                        Assert.AreEqual(RpgCampSupplyPurchaseStatus.Succeeded, shop.TryPurchaseSupply(id, 1), id);
+                    balance = shop.SaltSilverBalance;
+                    cards = RpgWorld500xWorldGazetteerService.BuildLiveWorldCards(boot);
+                    foreach (var spec in specs)
+                    {
+                        var plan = RpgWorld500xCampProvisioningService.BuildProvisioningPlan(boot, spec.MapId);
+                        Assert.IsEmpty(plan.Lines);
+                        Assert.AreEqual("行囊已齐备（无需补购）", RpgWorld500xCampProvisioningService.FormatPlanBreakdownZh(plan));
+                        var card = cards.Find(c => c.MapId == spec.MapId);
+                        StringAssert.Contains("行囊已齐备", card.FormattedCardZh);
+                        StringAssert.DoesNotContain("仍可选备辅助物资", card.FormattedCardZh);
+                    }
+                    Assert.AreEqual(balance, shop.SaltSilverBalance);
+                }
+            }
+        }
+
+        [Test]
         public void AllFourRegions_GazetteerLiveCardsReflectRestoredFactsAndHonorExplicitReaderOverrideWithZeroLeak()
         {
             // Warm up one-time runtime caches before steady-state leak baseline.
