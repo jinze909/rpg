@@ -1,11 +1,89 @@
 using NUnit.Framework;
 using Rpg.Soundwell;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace Rpg.Tests.Editor
 {
     public sealed class RpgWorld500xFourRegionBestiaryHudE2ETests
     {
+        [Test]
+        public void AllFourRegions_BestiaryRejectsStaleStudyAfterRegionSwitchOrSaveRestore()
+        {
+            var specs = RpgExpandedWorldScale.AllSpecs;
+            Assert.AreEqual(4, specs.Count);
+            for (int i = 0; i < specs.Count; i++)
+            {
+                var origin = specs[i].MapId;
+                var destination = specs[(i + 1) % specs.Count].MapId;
+                for (int inputPath = 0; inputPath < 3; inputPath++)
+                {
+                    var root = new GameObject("BestiaryStaleStudy_" + origin + "_" + inputPath);
+                    try
+                    {
+                        using (var boot = new RpgWorld500xSceneBootstrapper(
+                            initialMapId: origin, overrideTileSlices: new Sprite[] { null }))
+                        using (var panel = new RpgWorld500xBestiaryHudPanel(root.transform, boot))
+                        {
+                            Assert.IsTrue(panel.Show());
+                            var facade = boot.Driver.Facade;
+                            string markerId = facade.ThreatCodex.BuildMapDossiers(facade.Session.Host.Layout)[0].MarkerId;
+                            var oldButton = root.transform.Find(
+                                "World500xBestiaryHudPanel/BestiaryModalBox/DossierRows/DossierRow_" +
+                                markerId + "/StudyButton").GetComponent<Button>();
+                            Assert.IsTrue(oldButton.IsInteractable());
+
+                            // Exercise region change for batch/API and same-map restore for a queued UI event.
+                            if (inputPath == 2)
+                            {
+                                string saved = boot.ExportSaveJson();
+                                ulong revision = boot.SaveRestoreRevision;
+                                Assert.IsTrue(boot.TryImportSaveJson(saved, out string error), error);
+                                Assert.Greater(boot.SaveRestoreRevision, revision);
+                                Assert.AreEqual(origin, boot.Driver.Facade.CurrentMapId);
+                            }
+                            else
+                            {
+                                Assert.IsTrue(boot.SwitchMap(destination));
+                            }
+
+                            facade = boot.Driver.Facade;
+                            int wallet = facade.BountyAndSupply.SaltSilverBalance;
+                            int studiedBefore = facade.ThreatCodex.BuildMapCodexSummary(facade.Session.Host.Layout).StudiedCount;
+                            if (inputPath == 0)
+                            {
+                                Assert.IsFalse(panel.TryStudyAllUnstudied(out int count, out int award));
+                                Assert.AreEqual(0, count);
+                                Assert.AreEqual(0, award);
+                            }
+                            else if (inputPath == 1)
+                            {
+                                Assert.IsFalse(panel.TryClickStudyDossier(markerId));
+                            }
+                            else
+                            {
+                                oldButton.onClick.Invoke();
+                            }
+                            Assert.AreEqual(wallet, facade.BountyAndSupply.SaltSilverBalance);
+                            Assert.AreEqual(studiedBefore,
+                                facade.ThreatCodex.BuildMapCodexSummary(facade.Session.Host.Layout).StudiedCount);
+                            StringAssert.Contains("请确认后重新研读", panel.DetailText);
+                            StringAssert.Contains(facade.Session.Host.Layout.Spec.DisplayNameZh, panel.HeaderText);
+                            Assert.IsTrue(panel.TryStudyAllUnstudied(out int freshCount, out int freshAward));
+                            Assert.Greater(freshCount, 0);
+                            Assert.Greater(freshAward, 0);
+                            Assert.AreEqual(wallet + freshAward, facade.BountyAndSupply.SaltSilverBalance);
+                        }
+                        Assert.AreEqual(0, root.transform.childCount);
+                    }
+                    finally
+                    {
+                        Object.DestroyImmediate(root);
+                    }
+                }
+            }
+        }
+
         [Test]
         public void BestiaryHudPanel_AcrossAllFourRegions_StudiesSingleAndBatchFiltersByTierAndUnstudiedAndCreditsSilver()
         {
