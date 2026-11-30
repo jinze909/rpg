@@ -186,6 +186,63 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void AllFourRegions_WaypointLandmarksIgnoreForeignTrackerWithoutHidingOtherPois()
+        {
+            Assert.AreEqual(4, RpgExpandedWorldScale.AllSpecs.Count);
+            foreach (var spec in RpgExpandedWorldScale.AllSpecs)
+            {
+                var layout = RpgWorld500xMapLayout.Build(spec.MapId);
+                var target = layout.Markers[0];
+                var player = new Vector2(target.Tile.x + 0.5f, target.Tile.y + 0.5f);
+                var category = RpgWorld500xWaypointCategory.UndiscoveredLandmark;
+                var foreignMap = spec.MapId == RpgWorldMapId.Soundwell
+                    ? RpgWorldMapId.RedSaltHarbor : RpgWorldMapId.Soundwell;
+                var foreign = new RpgMapExplorationTracker(foreignMap);
+                var current = new RpgMapExplorationTracker(spec.MapId);
+                var saved = new Dictionary<string, int>(StringComparer.Ordinal);
+                foreach (var marker in layout.Markers)
+                    saved[RpgMapExplorationTracker.MarkerDiscoveryKey(marker.Id)] = 1;
+
+                int reads = 0;
+                Func<string, int> read = key =>
+                {
+                    reads++;
+                    return saved.TryGetValue(key, out int value) ? value : 0;
+                };
+                Assert.IsFalse(RpgWorld500xWaypointNavigator.TryFindNearestTarget(
+                    layout, player, category, out var blocked, foreign, getInt: read));
+                Assert.IsFalse(blocked.IsAvailable);
+                Assert.AreEqual(0, reads);
+
+                var nearby = RpgWorld500xWaypointNavigator.FindTopNearbyPointsOfInterest(
+                    layout, player, int.MaxValue, foreign, getInt: read);
+                Assert.IsNotEmpty(nearby);
+                Assert.IsFalse(nearby.Exists(p => p.Category == category));
+                Assert.IsTrue(nearby.Exists(p =>
+                    p.Category == RpgWorld500xWaypointCategory.UnlootedCache));
+                Assert.AreEqual(0, foreign.DiscoveredMarkerCount);
+
+                // The explicit standalone saved-state path is still available.
+                Assert.IsFalse(RpgWorld500xWaypointNavigator.TryFindNearestTarget(
+                    layout, player, category, out _, getInt: read));
+                saved.Remove(RpgMapExplorationTracker.MarkerDiscoveryKey(target.Id));
+                Assert.IsTrue(RpgWorld500xWaypointNavigator.TryFindNearestTarget(
+                    layout, player, category, out var restored, getInt: read));
+                Assert.AreEqual(target.Id, restored.EntityId);
+
+                // A matching live tracker remains authoritative over saved facts.
+                Assert.IsTrue(RpgWorld500xWaypointNavigator.TryFindNearestTarget(
+                    layout, player, category, out var live, current, getInt: read));
+                Assert.AreEqual(target.Id, live.EntityId);
+                Assert.IsTrue(current.TryDiscoverMarker(target.Id));
+                Assert.IsTrue(RpgWorld500xWaypointNavigator.TryFindNearestTarget(
+                    layout, player, category, out var next, current, getInt: read));
+                Assert.AreNotEqual(target.Id, next.EntityId);
+                Assert.AreEqual(1, current.DiscoveredMarkerCount);
+            }
+        }
+
+        [Test]
         public void LandmarkGuidanceUsesPlayerFacingTitlesAndPreservesEntityIds()
         {
             foreach (RpgExpandedMapSpec spec in RpgExpandedWorldScale.AllSpecs)
