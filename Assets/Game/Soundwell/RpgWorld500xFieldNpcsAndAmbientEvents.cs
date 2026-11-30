@@ -454,7 +454,11 @@ namespace Rpg.Soundwell
         private readonly IReadOnlyList<RpgFieldNpcDef> npcs;
         private readonly IReadOnlyList<RpgStorySpotDef> storySpots;
         private readonly IReadOnlyList<RpgAmbientMicroEventZoneDef> ambientZones;
-        private bool interactionInProgress;
+        // Persistence callbacks can synchronously enter another service instance.
+        // Reserve the interaction on this thread before any authoritative read/write.
+        // This is not a cross-thread transaction lock.
+        [ThreadStatic]
+        private static bool interactionInProgress;
 
         public RpgWorld500xLivingWorldService(
             RpgWorldMapId mapId,
