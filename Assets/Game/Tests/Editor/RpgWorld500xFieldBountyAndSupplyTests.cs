@@ -422,6 +422,7 @@ namespace Rpg.Tests.Editor
                 Func<string, int> read = k => store.TryGetValue(k, out int v) ? v : 0;
                 int secondaryReads = 0, secondaryWrites = 0, nestedChecks = 0;
                 bool fail = true;
+                bool probeNested = true;
                 var secondary = new RpgWorld500xFieldBountyAndSupplyService(
                     k => { secondaryReads++; return read(k); },
                     (k, v) => { secondaryWrites++; store[k] = v; });
@@ -433,6 +434,9 @@ namespace Rpg.Tests.Editor
 
                 Action checkNested = () =>
                 {
+                    // Probe only while the primary claim is in flight. A later
+                    // ordinary balance read must not start a new claim itself.
+                    if (!probeNested) return;
                     nestedChecks++;
                     Assert.IsEmpty(secondary.ClaimCompletedBounties(completed));
                     Assert.IsEmpty(secondary.ClaimCompletedBounties(later));
@@ -455,6 +459,7 @@ namespace Rpg.Tests.Editor
                 Assert.Greater(nestedChecks, 0);
                 Assert.AreEqual(baselineReads, secondaryReads);
                 Assert.AreEqual(0, secondaryWrites);
+                probeNested = false;
                 Assert.AreEqual(expected, primary.SaltSilverBalance);
                 Assert.IsEmpty(secondary.ClaimCompletedBounties(completed));
                 Assert.AreEqual(0, secondaryWrites);
