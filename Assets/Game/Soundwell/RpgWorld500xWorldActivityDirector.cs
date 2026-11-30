@@ -82,6 +82,8 @@ namespace Rpg.Soundwell
     public sealed class RpgWorld500xWorldActivityDirector
     {
         private readonly RpgWorldMapId _mapId;
+        private readonly int _mapWidth;
+        private readonly int _mapHeight;
         private readonly RpgWorld500xCachesAndShortcutsController _cachesAndShortcuts;
         private readonly RpgWorld500xLivingWorldService _livingWorld;
         private readonly RpgWorld500xWeatherAndTimeOfDayService _atmosphere;
@@ -116,6 +118,8 @@ namespace Rpg.Soundwell
                 throw new ArgumentException("Exploration tracker belongs to a different region.", nameof(explorationTracker));
 
             _mapId = layout.MapId;
+            _mapWidth = layout.Width;
+            _mapHeight = layout.Height;
             _onToast = onToast;
             _cachesAndShortcuts = new RpgWorld500xCachesAndShortcutsController(
                 layout,
@@ -231,8 +235,20 @@ namespace Rpg.Soundwell
             float deltaSeconds,
             float totalElapsedSeconds)
         {
-            RpgWorld500xAtmosphereSnapshot atmo = _atmosphere.AdvanceRealSeconds(deltaSeconds, _mapId);
-            RpgActiveAmbientState ambient = _livingWorld.EvaluateAmbientEvent(playerTile, totalElapsedSeconds);
+            // A malformed frame must not advance the shared clock or refresh
+            // any regional weather. Return the current atmosphere and no local
+            // ambient event until a complete valid sample arrives.
+            bool validSample = IsFinite(playerTile.x) && IsFinite(playerTile.y) &&
+                playerTile.x >= 0f && playerTile.x < _mapWidth &&
+                playerTile.y >= 0f && playerTile.y < _mapHeight &&
+                IsFinite(deltaSeconds) && deltaSeconds >= 0f &&
+                IsFinite(totalElapsedSeconds) && totalElapsedSeconds >= 0f;
+            RpgWorld500xAtmosphereSnapshot atmo = validSample
+                ? _atmosphere.AdvanceRealSeconds(deltaSeconds, _mapId)
+                : _atmosphere.GetSnapshot(_mapId);
+            RpgActiveAmbientState ambient = validSample
+                ? _livingWorld.EvaluateAmbientEvent(playerTile, totalElapsedSeconds)
+                : RpgActiveAmbientState.Neutral;
 
             float moveSpeed = Mathf.Clamp(atmo.MovementSpeedMultiplier * ambient.MoveSpeedMultiplier, 0.72f, 1.15f);
             float patrolSight = Mathf.Clamp(atmo.PatrolDetectionMultiplier * ambient.PatrolSightMultiplier, 0.45f, 1.35f);
@@ -250,6 +266,8 @@ namespace Rpg.Soundwell
                 tension,
                 caption);
         }
+
+        private static bool IsFinite(float value) => !float.IsNaN(value) && !float.IsInfinity(value);
 
         internal string ReadEnvironmentCaptionZh(Vector2 playerTile, float totalElapsedSeconds)
         {

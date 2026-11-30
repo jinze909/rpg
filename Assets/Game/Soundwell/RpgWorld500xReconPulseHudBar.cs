@@ -188,7 +188,7 @@ namespace Rpg.Soundwell
 
             _currentClockSeconds = nowSeconds;
             float remaining = _scanner.GetRemainingCooldown(nowSeconds);
-            bool ready = remaining <= 0.0001f;
+            bool ready = remaining <= 0f;
             _scanButton.interactable = ready && (_canReceiveWorldInput == null || _canReceiveWorldInput());
             _scanButtonLabel.text = ready
                 ? "野外勘测 [就绪]"

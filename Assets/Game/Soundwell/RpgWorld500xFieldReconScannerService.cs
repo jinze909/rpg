@@ -147,7 +147,8 @@ namespace Rpg.Soundwell
             }
 
             float remaining = GetRemainingCooldown(nowSeconds);
-            if (remaining > 0.0001f)
+            // Any positive remaining time is still an active cooldown.
+            if (remaining > 0f)
             {
                 summaryBannerZh = "勘测脉冲冷却中（剩余 " + Mathf.CeilToInt(remaining) + " 秒）";
                 return false;
