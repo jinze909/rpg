@@ -8,6 +8,54 @@ namespace Rpg.Tests.Editor
     public sealed class RpgWorld500xFieldBountyAndSupplyTests
     {
         [Test]
+        public void AllFourRegions_PurchaseRejectsChangedWalletOrStockBeforeWritingAndCanRetry()
+        {
+            Assert.AreEqual(4, RpgExpandedWorldScale.AllSpecs.Count);
+            const string walletKey = RpgWorld500xFieldBountyAndSupplyService.WalletSaltSilverKey;
+            foreach (var spec in RpgExpandedWorldScale.AllSpecs)
+            foreach (bool discounted in new[] { false, true })
+            foreach (bool changeWallet in new[] { false, true })
+            {
+                var store = new Dictionary<string, int>(StringComparer.Ordinal);
+                string stockKey = "rpg.return.world.supply.item.flare";
+                store[walletKey] = 100;
+                store[stockKey] = 0;
+                store[RpgWorld500xRegionalReputationService.ReputationKey(spec.MapId)] = 800;
+                string changingKey = changeWallet ? walletKey : stockKey;
+                int targetReads = 0, writes = 0;
+                bool inject = true;
+                Func<string, int> read = key =>
+                {
+                    if (inject && key == changingKey && ++targetReads == 2)
+                        store[key] = changeWallet ? 70 : 2;
+                    return store.TryGetValue(key, out int value) ? value : 0;
+                };
+                Action<string, int> write = (key, value) => { writes++; store[key] = value; };
+                var shop = new RpgWorld500xFieldBountyAndSupplyService(read, write);
+                var camp = new RpgWorld500xCampHavenService(read, write);
+                int charged = 0;
+                RpgCampSupplyPurchaseStatus Buy() => discounted
+                    ? camp.TryPurchaseDiscountedSupply(spec.MapId, "flare", 1, out charged)
+                    : shop.TryPurchaseSupply("flare", 1);
+
+                Assert.AreEqual(RpgCampSupplyPurchaseStatus.QuoteChanged, Buy());
+                Assert.AreEqual(0, writes);
+                Assert.AreEqual(0, charged);
+                Assert.AreEqual(changeWallet ? 70 : 100, store[walletKey]);
+                Assert.AreEqual(changeWallet ? 0 : 2, store[stockKey]);
+
+                inject = false;
+                Assert.AreEqual(RpgCampSupplyPurchaseStatus.Succeeded, Buy());
+                int cost = discounted ? 21 : 30;
+                Assert.AreEqual((changeWallet ? 70 : 100) - cost, store[walletKey]);
+                Assert.AreEqual(changeWallet ? 1 : 3, store[stockKey]);
+                Assert.AreEqual(2, writes);
+                if (discounted)
+                    Assert.AreEqual(cost, charged);
+            }
+        }
+
+        [Test]
         public void All12BountiesAnd6CampSupplies_HaveUniqueIdsValidKeysAndPositiveRewards()
         {
             var ids = new HashSet<string>(StringComparer.Ordinal);

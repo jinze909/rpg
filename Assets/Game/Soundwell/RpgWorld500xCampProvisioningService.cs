@@ -378,7 +378,9 @@ namespace Rpg.Soundwell
                     int balanceBefore = shop.SaltSilverBalance;
                     int ownedBefore = shop.GetOwnedSupplyCount(line.ItemId);
                     RpgCampSupplyPurchaseStatus status = shop.TryPurchaseSupply(line.ItemId, affordableQty);
-                    int actualDebit = Math.Max(0, balanceBefore - shop.SaltSilverBalance);
+                    int actualDebit = status == RpgCampSupplyPurchaseStatus.QuoteChanged
+                        ? 0
+                        : Math.Max(0, balanceBefore - shop.SaltSilverBalance);
                     spent += actualDebit;
 
                     // A requested quantity is not a receipt. Confirm both live values,

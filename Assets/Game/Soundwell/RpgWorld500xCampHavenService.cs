@@ -270,6 +270,11 @@ namespace Rpg.Soundwell
             RpgCampSupplyPurchaseStatus status =
                 RpgWorld500xFieldBountyAndSupplyService.CommitSupplyPurchase(
                     _getInt, _setInt, item.OwnedCountKey, balance, owned, quantity, totalCost);
+            // A changed quote was rejected before any purchase write. An
+            // intervening external balance change is not a charge for this item.
+            if (status == RpgCampSupplyPurchaseStatus.QuoteChanged)
+                return status;
+
             // Report the observed debit if compensation itself failed.
             totalCostCharged = Math.Max(0, balance -
                 Math.Max(0, _getInt(RpgWorld500xFieldBountyAndSupplyService.WalletSaltSilverKey)));

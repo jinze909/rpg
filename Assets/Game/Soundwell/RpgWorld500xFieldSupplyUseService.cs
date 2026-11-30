@@ -12,7 +12,8 @@ namespace Rpg.Soundwell
         NotOwned = 2,
         InvalidTimestamp = 3,
         InventoryWriteFailed = 4,
-        ConsumptionInProgress = 5
+        ConsumptionInProgress = 5,
+        TimedBuffLimitReached = 6
     }
 
     public readonly struct RpgWorld500xFieldSupplySlotReadout
@@ -132,7 +133,7 @@ namespace Rpg.Soundwell
     /// </summary>
     public sealed class RpgWorld500xFieldSupplyUseService
     {
-        private const float MaxRestoredBuffSeconds = 3600f;
+        private const float MaxPersistableBuffSeconds = 3600f;
         private bool _consumeInProgress;
 
         private readonly Func<string, int> _getInt;
@@ -262,6 +263,31 @@ namespace Rpg.Soundwell
                         "未持有【" + item.DisplayNameZh + "】");
                 }
 
+                ResolveEffect(item.Id, out float durationSeconds, out int healPercent, out string effectCaptionZh);
+                float nextExpiry = 0f;
+                if (durationSeconds > 0f)
+                {
+                    float baseStart = _buffExpiryByItemId.TryGetValue(item.Id, out float prevExpiry) && prevExpiry > nowSeconds
+                        ? prevExpiry
+                        : nowSeconds;
+                    nextExpiry = baseStart + durationSeconds;
+                    // Do not charge for a timed effect that cannot be represented by
+                    // the clock or fully preserved by the existing save restore cap.
+                    if (!IsFinite(nextExpiry) || nextExpiry <= baseStart)
+                    {
+                        return new RpgWorld500xFieldSupplyUseResult(
+                            RpgFieldSupplyUseStatus.InvalidTimestamp, item.Id, item.DisplayNameZh,
+                            owned, 0f, 0, "当前时钟无法记录补给时长，未消耗");
+                    }
+
+                    if (nextExpiry - nowSeconds > MaxPersistableBuffSeconds)
+                    {
+                        return new RpgWorld500xFieldSupplyUseResult(
+                            RpgFieldSupplyUseStatus.TimedBuffLimitReached, item.Id, item.DisplayNameZh,
+                            owned, 0f, 0, "增益时长接近上限，请稍后使用（未消耗补给）");
+                    }
+                }
+
                 int remaining = owned - 1;
                 _setInt(item.OwnedCountKey, remaining);
                 // Only award effects after the authoritative inventory confirms
@@ -286,7 +312,6 @@ namespace Rpg.Soundwell
                         Math.Max(0, confirmedRemaining), 0f, 0, feedback);
                 }
 
-                ResolveEffect(item.Id, out float durationSeconds, out int healPercent, out string effectCaptionZh);
                 if (healPercent > 0)
                 {
                     _onPartyHealPercent?.Invoke(item.Id, healPercent);
@@ -294,10 +319,7 @@ namespace Rpg.Soundwell
 
                 if (durationSeconds > 0f)
                 {
-                    float baseStart = _buffExpiryByItemId.TryGetValue(item.Id, out float prevExpiry) && prevExpiry > nowSeconds
-                        ? prevExpiry
-                        : nowSeconds;
-                    _buffExpiryByItemId[item.Id] = baseStart + durationSeconds;
+                    _buffExpiryByItemId[item.Id] = nextExpiry;
                 }
 
                 string banner = "已使用【" + item.DisplayNameZh + "】：" + effectCaptionZh +
@@ -431,7 +453,7 @@ namespace Rpg.Soundwell
                     continue;
                 }
 
-                float clamped = Mathf.Min(kv.Value, MaxRestoredBuffSeconds);
+                float clamped = Mathf.Min(kv.Value, MaxPersistableBuffSeconds);
                 _buffExpiryByItemId[kv.Key] = nowSeconds + clamped;
                 restored++;
             }

@@ -76,7 +76,8 @@ namespace Rpg.Soundwell
         WalletWriteFailed = 5,
         InventoryWriteFailed = 6,
         RollbackFailed = 7,
-        InvalidRegion = 8
+        InvalidRegion = 8,
+        QuoteChanged = 9
     }
 
     public readonly struct RpgWorld500xBountyBoardSummary
@@ -458,6 +459,12 @@ namespace Rpg.Soundwell
         {
             int originalWallet = read(WalletSaltSilverKey);
             int originalStock = read(stockKey);
+            // A storage adapter can return a newer wallet or inventory snapshot
+            // than the one used for pricing. Do not overwrite those facts with
+            // a debit or stock grant calculated from the old values.
+            if (Math.Max(0, originalWallet) != balance || Math.Max(0, originalStock) != owned)
+                return RpgCampSupplyPurchaseStatus.QuoteChanged;
+
             int remaining = balance - cost;
             write(WalletSaltSilverKey, remaining);
             if (read(WalletSaltSilverKey) != remaining)
