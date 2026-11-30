@@ -9,6 +9,82 @@ namespace Rpg.Tests.Editor
     public sealed class RpgWorld500xFourRegionCartographyPreviewPersistenceE2ETests
     {
         [Test]
+        public void AllFourRegions_CartographyFinalMilestoneRequiresLastUnvisitedChunk()
+        {
+            Assert.AreEqual(4, RpgExpandedWorldScale.AllSpecs.Count);
+            foreach (var spec in RpgExpandedWorldScale.AllSpecs)
+            {
+                var layout = RpgWorld500xMapLayout.Build(spec.MapId);
+                var exploration = new RpgMapExplorationTracker(spec.MapId);
+                foreach (var marker in layout.Markers)
+                    Assert.IsTrue(exploration.TryDiscoverMarker(marker.Id));
+
+                var store = new Dictionary<string, int>(StringComparer.Ordinal);
+                foreach (var cache in RpgWorld500xContentCatalog.GetCaches(spec.MapId))
+                    store[cache.MakinomKey] = 1;
+                foreach (var shortcut in RpgWorld500xContentCatalog.GetShortcuts(spec.MapId))
+                    store[shortcut.MakinomKey] = 1;
+                foreach (var spot in RpgWorld500xLivingWorldCatalog.GetStorySpots(spec.MapId))
+                    store[spot.MakinomKey] = 1;
+
+                Func<string, int> read = key => store.TryGetValue(key, out int value) ? value : 0;
+                Action<string, int> write = (key, value) => store[key] = value;
+                var content = new RpgWorld500xCachesAndShortcutsController(layout, read, write);
+                int silver = 0;
+                var tracker = new RpgWorld500xDistrictProgressTracker(
+                    spec, read, write, m => silver += m.SaltSilverReward);
+                int chunkSize = RpgLargeMapChunkRenderer.ChunkSizeTiles;
+                int width = spec.ExpandedWidth / chunkSize;
+                int height = spec.ExpandedHeight / chunkSize;
+
+                // Reveal all but the final chunk through the real fog tracker.
+                for (int y = 0; y < height; y++)
+                {
+                    for (int x = 0; x < width; x++)
+                    {
+                        if (x == width - 1 && y == height - 1)
+                            continue;
+                        tracker.RecordPlayerTile(
+                            new Vector2(x * chunkSize + 0.5f, y * chunkSize + 0.5f), 0, out _);
+                    }
+                }
+
+                // Restore the persisted fog before previewing or paying rewards.
+                tracker = new RpgWorld500xDistrictProgressTracker(
+                    spec, read, write, m => silver += m.SaltSilverReward);
+                var almost = tracker.ComputeCompletionSummary(layout, exploration, content);
+                Assert.AreEqual(almost.TotalChunks - 1, almost.VisitedChunks);
+                Assert.AreEqual(1f, almost.PoiCompletionRatio);
+                Assert.Less(almost.ChunkCoverageRatio, 1f);
+                Assert.AreEqual(99, almost.OverallCompletionPercent, spec.MapId.ToString());
+                var preview = tracker.BuildCartographyPreview(almost.OverallCompletionPercent);
+                Assert.AreEqual(2, preview.ClaimableCount);
+                Assert.AreEqual(100, preview.NextThresholdPercent);
+                Assert.AreEqual(2, tracker.ClaimEligibleMilestones(almost.OverallCompletionPercent).Count);
+                Assert.AreEqual(135, silver);
+                Assert.IsEmpty(tracker.ClaimEligibleMilestones(almost.OverallCompletionPercent));
+
+                tracker.RecordPlayerTile(
+                    new Vector2((width - 1) * chunkSize + 0.5f, (height - 1) * chunkSize + 0.5f),
+                    0, out _);
+                var complete = tracker.ComputeCompletionSummary(layout, exploration, content);
+                Assert.AreEqual(complete.TotalChunks, complete.VisitedChunks);
+                Assert.AreEqual(100, complete.OverallCompletionPercent);
+                Assert.AreEqual(1, tracker.BuildCartographyPreview(complete.OverallCompletionPercent).ClaimableCount);
+                Assert.AreEqual(1, tracker.ClaimEligibleMilestones(complete.OverallCompletionPercent).Count);
+                Assert.AreEqual(315, silver);
+                Assert.IsEmpty(tracker.ClaimEligibleMilestones(complete.OverallCompletionPercent));
+
+                var restored = new RpgWorld500xDistrictProgressTracker(
+                    spec, read, write, m => silver += m.SaltSilverReward);
+                var saved = restored.ComputeCompletionSummary(layout, exploration, content);
+                Assert.AreEqual(100, saved.OverallCompletionPercent);
+                Assert.IsEmpty(restored.ClaimEligibleMilestones(saved.OverallCompletionPercent));
+                Assert.AreEqual(315, silver);
+            }
+        }
+
+        [Test]
         public void DistrictProgressTracker_AcrossAllFourRegions_PersistsFogBlocksAndPreviewsClaimsMilestonesIdempotently()
         {
             var specs = RpgExpandedWorldScale.AllSpecs;

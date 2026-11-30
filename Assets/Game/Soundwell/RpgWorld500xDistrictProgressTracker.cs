@@ -142,10 +142,20 @@ namespace Rpg.Soundwell
             }
         }
 
-        public int OverallCompletionPercent => Mathf.Clamp(
-            Mathf.RoundToInt(((PoiCompletionRatio * 0.75f) + (ChunkCoverageRatio * 0.25f)) * 100f),
-            0,
-            100);
+        public int OverallCompletionPercent
+        {
+            get
+            {
+                float poi = PoiCompletionRatio;
+                float coverage = ChunkCoverageRatio;
+                int rounded = Mathf.Clamp(
+                    Mathf.RoundToInt(((poi * 0.75f) + (coverage * 0.25f)) * 100f), 0, 100);
+
+                // The final cartography milestone means the whole region was
+                // explored, not merely that the weighted score rounds to 100.
+                return rounded == 100 && (poi < 1f || coverage < 1f) ? 99 : rounded;
+            }
+        }
     }
 
     /// <summary>
