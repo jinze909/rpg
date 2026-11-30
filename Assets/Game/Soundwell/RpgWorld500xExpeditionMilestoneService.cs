@@ -208,7 +208,9 @@ namespace Rpg.Soundwell
         private readonly Func<string, int> _getInt;
         private readonly Action<string, int> _setInt;
         private readonly Action<RpgWorld500xExpeditionMilestoneDef> _onMilestoneUnlocked;
-        private bool _claimInProgress;
+        // Multiple HUD/service instances may share the same persisted claim keys.
+        // Serialize synchronous claim callbacks on this thread across instances.
+        [ThreadStatic] private static bool _claimInProgress;
         private RpgWorld500xCrossMapProgressSnapshot _claimProgress;
 
         public RpgWorld500xExpeditionMilestoneService(
@@ -326,7 +328,8 @@ namespace Rpg.Soundwell
             out RpgWorld500xCrossMapProgressSnapshot progress)
         {
             // Reserve before any external read, write or reward callback. A nested
-            // evaluation must not run another settlement on the same service.
+            // evaluation must not settle through any other service instance.
+            // A different instance has no in-flight progress of its own.
             if (_claimInProgress)
             {
                 progress = _claimProgress;
