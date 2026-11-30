@@ -127,13 +127,18 @@ namespace Rpg.Soundwell
             RpgWorld500xWorldReputationOverview worldRep = repService.BuildWorldOverview();
 
             int saltSilver = facade.BountyAndSupply.SaltSilverBalance;
-            int totalSupplies = 0;
+            // Save-backed individual counts can exceed shop stock limits. Sum
+            // in a wider type and preserve the public int summary without wraparound.
+            long totalSupplyCount = 0;
             IReadOnlyList<RpgWorld500xCampSupplyItemDef> supplyDefs =
                 RpgWorld500xBountyAndSupplyCatalog.GetCampSupplies();
             for (int i = 0; i < supplyDefs.Count; i++)
             {
-                totalSupplies += facade.BountyAndSupply.GetOwnedSupplyCount(supplyDefs[i].Id);
+                totalSupplyCount += facade.BountyAndSupply.GetOwnedSupplyCount(supplyDefs[i].Id);
             }
+            int totalSupplies = (int)Math.Min(int.MaxValue, totalSupplyCount);
+            string supplyCountZh = totalSupplyCount > int.MaxValue
+                ? totalSupplies + "+" : totalSupplies.ToString();
 
             RpgWorld500xMapCompletionSummary mapComp = facade.GetCompletionSummary();
 
@@ -173,7 +178,7 @@ namespace Rpg.Soundwell
                           "（" + advisory.RiskLabelZh + "）");
             sb.AppendLine("声望与补给：" + rep.FactionNameZh + "「" + rep.RankNameZh + "」（营地 -" +
                           rep.CampSupplyDiscountPercent + "%）｜盐银 " + saltSilver +
-                          "｜随身补给 " + totalSupplies + " 件");
+                          "｜随身补给 " + supplyCountZh + " 件");
             sb.Append("整备状态：").Append(readiness.Score).Append("/100（").Append(readiness.GradeLabelZh).Append("）");
             if (localPlan.Lines.Count > 0)
             {

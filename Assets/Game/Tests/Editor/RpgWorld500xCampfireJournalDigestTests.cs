@@ -9,6 +9,53 @@ namespace Rpg.Tests.Editor
     public sealed class RpgWorld500xCampfireJournalDigestTests
     {
         [Test]
+        public void AllFourRegions_DigestSupplyTotalSaturatesWithoutChangingSavedInventory()
+        {
+            Assert.AreEqual(4, RpgExpandedWorldScale.AllSpecs.Count);
+            foreach (var spec in RpgExpandedWorldScale.AllSpecs)
+            {
+                using (var boot = new RpgWorld500xSceneBootstrapper(
+                    initialMapId: spec.MapId,
+                    overrideTileSlices: new Sprite[] { null }))
+                {
+                    var facade = boot.Driver.Facade;
+                    var flags = new Dictionary<string, int>(StringComparer.Ordinal);
+                    foreach (var entry in boot.Store)
+                        flags[entry.Key] = entry.Value;
+                    foreach (var item in RpgWorld500xBountyAndSupplyCatalog.GetCampSupplies())
+                        flags[item.OwnedCountKey] = 0;
+
+                    const string gauzeKey = "rpg.return.world.supply.item.gauze";
+                    const string rationsKey = "rpg.return.world.supply.item.rations";
+                    flags[gauzeKey] = int.MaxValue;
+                    flags[rationsKey] = 2;
+                    var snapshot = RpgWorld500xSaveSnapshotSerializer.Capture(
+                        spec.MapId, facade.Session.Host.PlayerPosition, flags, facade.Atmosphere);
+                    Assert.IsTrue(boot.TryImportSaveJson(
+                        RpgWorld500xSaveSnapshotSerializer.Serialize(snapshot), out string error), error);
+
+                    var capped = RpgWorld500xCampfireJournalDigestService.BuildDigest(boot);
+                    Assert.AreEqual(int.MaxValue, capped.TotalOwnedSupplyItems);
+                    StringAssert.Contains("随身补给 " + int.MaxValue + "+ 件", capped.FormattedDigestZh);
+                    Assert.AreEqual(int.MaxValue, boot.Store[gauzeKey]);
+                    Assert.AreEqual(2, boot.Store[rationsKey]);
+
+                    flags[gauzeKey] = 3;
+                    snapshot = RpgWorld500xSaveSnapshotSerializer.Capture(
+                        spec.MapId, boot.Driver.Facade.Session.Host.PlayerPosition, flags,
+                        boot.Driver.Facade.Atmosphere);
+                    Assert.IsTrue(boot.TryImportSaveJson(
+                        RpgWorld500xSaveSnapshotSerializer.Serialize(snapshot), out error), error);
+                    var normal = RpgWorld500xCampfireJournalDigestService.BuildDigest(boot);
+                    Assert.AreEqual(5, normal.TotalOwnedSupplyItems);
+                    StringAssert.Contains("随身补给 5 件", normal.FormattedDigestZh);
+                    Assert.AreEqual(3, boot.Store[gauzeKey]);
+                    Assert.AreEqual(2, boot.Store[rationsKey]);
+                }
+            }
+        }
+
+        [Test]
         public void BuildDigest_IgnoresRepeatableAmbientZonesAndAdvancesToAdjacentRegionWhenDone()
         {
             using (var boot = new RpgWorld500xSceneBootstrapper(
