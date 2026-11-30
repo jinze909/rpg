@@ -690,7 +690,8 @@ namespace Rpg.Soundwell
                 {
                     if (string.Equals(snapshot.worldIntFlags[i].key, SaltSilverKey, StringComparison.Ordinal))
                     {
-                        saltSilver = snapshot.worldIntFlags[i].value;
+                        // Match the live wallet's non-negative balance without rewriting the saved fact.
+                        saltSilver = Math.Max(0, snapshot.worldIntFlags[i].value);
                         break;
                     }
                 }

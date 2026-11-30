@@ -8,6 +8,54 @@ namespace Rpg.Tests.Editor
     public sealed class RpgWorld500xFourRegionPlayModeSlotCopyGuardCrossMapE2ETests
     {
         [Test]
+        public void AllFourRegions_SaveSlotWalletSummaryMatchesLiveWalletWithoutRewritingLegacyBalance()
+        {
+            var specs = RpgExpandedWorldScale.AllSpecs;
+            Assert.AreEqual(4, specs.Count);
+            foreach (var spec in specs)
+            {
+                using (var boot = new RpgWorld500xSceneBootstrapper(
+                    initialMapId: spec.MapId, overrideTileSlices: new Sprite[] { null }))
+                {
+                    var storage = new RpgWorld500xInMemorySaveSlotStorage();
+                    var manager = new RpgWorld500xSaveSlotManager(storage);
+                    string walletKey = RpgWorld500xFieldBountyAndSupplyService.WalletSaltSilverKey;
+                    Assert.IsTrue(RpgWorld500xSaveSnapshotSerializer.TryDeserialize(
+                        boot.ExportSaveJson(), out var snapshot, out string parseError), parseError);
+                    snapshot.worldIntFlags.RemoveAll(entry => entry.key == walletKey);
+                    snapshot.worldIntFlags.Add(new RpgWorld500xIntKeyEntry { key = walletKey, value = -37 });
+                    Assert.IsTrue(boot.TryImportSaveJson(
+                        RpgWorld500xSaveSnapshotSerializer.Serialize(snapshot), out string importError), importError);
+                    Assert.AreEqual(0, boot.Driver.Facade.BountyAndSupply.SaltSilverBalance);
+                    Assert.IsTrue(manager.TrySaveSlot(boot, RpgWorld500xSaveSlotId.Slot1,
+                        out var saved, out string saveError), saveError);
+                    Assert.AreEqual(0, saved.SaltSilverBalance);
+                    Assert.IsTrue(storage.TryRead(RpgWorld500xSaveSlotManager.GetStorageKey(
+                        RpgWorld500xSaveSlotId.Slot1), out string original));
+                    Assert.AreEqual(0, manager.InspectSlot(RpgWorld500xSaveSlotId.Slot1).SaltSilverBalance);
+                    Assert.AreEqual(-37, boot.Store[walletKey]);
+                    Assert.IsTrue(manager.TryCopySlot(RpgWorld500xSaveSlotId.Slot1,
+                        RpgWorld500xSaveSlotId.Slot2, out string copyError), copyError);
+                    Assert.AreEqual(0, manager.InspectSlot(RpgWorld500xSaveSlotId.Slot2).SaltSilverBalance);
+                    boot.Driver.Facade.BountyAndSupply.AddSaltSilver(80);
+                    Assert.AreEqual(80, boot.Driver.Facade.BountyAndSupply.SaltSilverBalance);
+                    Assert.IsTrue(manager.TryLoadSlot(boot, RpgWorld500xSaveSlotId.Slot2,
+                        out var loaded, out string loadError), loadError);
+                    Assert.AreEqual(0, loaded.SaltSilverBalance);
+                    Assert.AreEqual(0, boot.Driver.Facade.BountyAndSupply.SaltSilverBalance);
+                    Assert.AreEqual(-37, boot.Store[walletKey]);
+                    Assert.IsTrue(storage.TryRead(RpgWorld500xSaveSlotManager.GetStorageKey(
+                        RpgWorld500xSaveSlotId.Slot1), out string after));
+                    Assert.AreEqual(original, after);
+                    boot.Driver.Facade.BountyAndSupply.AddSaltSilver(42);
+                    Assert.IsTrue(manager.TrySaveSlot(boot, RpgWorld500xSaveSlotId.Slot3,
+                        out var recovered, out string recoveryError), recoveryError);
+                    Assert.AreEqual(42, recovered.SaltSilverBalance);
+                }
+            }
+        }
+
+        [Test]
         public void AllFourRegions_PlayModeControllerRejectsEmptySlotCopyAndBouncesCrossRegionManualSlots()
         {
             IReadOnlyList<RpgExpandedMapSpec> specs = RpgExpandedWorldScale.AllSpecs;
