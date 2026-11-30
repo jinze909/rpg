@@ -32,6 +32,7 @@ namespace Rpg.Soundwell
         private float _currentClockSeconds;
         private RpgWorld500xReconPingKind? _activeFilterKind;
         private RpgWorldMapId? _lastScanMapId;
+        private ulong _lastScanRestoreRevision;
         private bool _disposed;
 
         public bool IsDisposed => _disposed || _rootObject == null;
@@ -170,17 +171,22 @@ namespace Rpg.Soundwell
 
         public void UpdateCooldownDisplay(float nowSeconds)
         {
-            if (IsDisposed || _bootstrapper.IsDisposed || !_scanner.IsValidPulseClock(nowSeconds))
-            {
+            if (IsDisposed || _bootstrapper.IsDisposed)
                 return;
-            }
 
-            _currentClockSeconds = nowSeconds;
-            if (!_bootstrapper.IsDisposed && _lastScanMapId.HasValue &&
-                _lastScanMapId.Value != _bootstrapper.Driver.Facade.CurrentMapId)
+            // A successful same-map load can change progress and position
+            // without changing the region ID. Never retain pre-load pings.
+            if (_lastScanMapId.HasValue &&
+                (_lastScanMapId.Value != _bootstrapper.Driver.Facade.CurrentMapId ||
+                 _lastScanRestoreRevision != _bootstrapper.SaveRestoreRevision))
             {
                 InvalidateScanResults();
             }
+
+            if (!_scanner.IsValidPulseClock(nowSeconds))
+                return;
+
+            _currentClockSeconds = nowSeconds;
             float remaining = _scanner.GetRemainingCooldown(nowSeconds);
             bool ready = remaining <= 0.0001f;
             _scanButton.interactable = ready && (_canReceiveWorldInput == null || _canReceiveWorldInput());
@@ -257,6 +263,7 @@ namespace Rpg.Soundwell
                 filterKind: _activeFilterKind))
             {
                 _lastScanMapId = mapId;
+                _lastScanRestoreRevision = _bootstrapper.SaveRestoreRevision;
                 _lastPings.Clear();
                 _lastPings.AddRange(pings);
                 _bannerText.text = _activeFilterKind.HasValue
