@@ -9,6 +9,79 @@ namespace Rpg.Tests.Editor
     public sealed class RpgWorld500xFourRegionDangerTacticalBriefServiceMatrixE2ETests
     {
         [Test]
+        public void AllFourRegions_DangerBriefPrefersActualNearestWithinRoundedDistanceTie()
+        {
+            Assert.That(RpgExpandedWorldScale.AllSpecs.Count, Is.EqualTo(4));
+            foreach (var spec in RpgExpandedWorldScale.AllSpecs)
+            {
+                using (var boot = new RpgWorld500xSceneBootstrapper(
+                    initialMapId: spec.MapId,
+                    overrideTileSlices: new Sprite[] { null }))
+                {
+                    var host = boot.Driver.Facade.Session.Host;
+                    var zones = new List<RpgMapLandmarkMarker>();
+                    foreach (var marker in host.Layout.Markers)
+                    {
+                        if (marker.Category == RpgMapMarkerCategory.DangerZone)
+                            zones.Add(marker);
+                    }
+                    zones.Sort((a, b) => StringComparer.Ordinal.Compare(a.Id, b.Id));
+
+                    bool found = false;
+                    for (int i = 0; i < zones.Count && !found; i++)
+                    {
+                        for (int j = i + 1; j < zones.Count && !found; j++)
+                        {
+                            var far = zones[i];
+                            var near = zones[j];
+                            Vector2 a = new Vector2(far.Tile.x + 0.5f, far.Tile.y + 0.5f);
+                            Vector2 b = new Vector2(near.Tile.x + 0.5f, near.Tile.y + 0.5f);
+                            Vector2 direction = (b - a).normalized;
+                            Vector2 perpendicular = new Vector2(-direction.y, direction.x);
+                            // Search the bisector for a walkable point with an
+                            // equal displayed distance but unequal real distances.
+                            for (int offset = -4000; offset <= 4000 && !found; offset++)
+                            {
+                                Vector2 p = (a + b) * 0.5f + perpendicular * offset + direction * 0.1f;
+                                if (p.x < 0f || p.y < 0f ||
+                                    p.x >= host.Layout.Width || p.y >= host.Layout.Height)
+                                    continue;
+                                float farDistance = Vector2.Distance(p, a);
+                                float nearDistance = Vector2.Distance(p, b);
+                                if (farDistance <= nearDistance ||
+                                    Mathf.CeilToInt(farDistance) != Mathf.CeilToInt(nearDistance))
+                                    continue;
+                                if (!host.TryPlaceAtWalkablePosition(p))
+                                    continue;
+
+                                string farKey = RpgWorld500xDangerVictoryRewardService.FirstClearKey(far.Id);
+                                string nearKey = RpgWorld500xDangerVictoryRewardService.FirstClearKey(near.Id);
+                                bool clearNear = false;
+                                Func<string, int> read = key =>
+                                    key == farKey || (key == nearKey && !clearNear) ? 0 : 1;
+                                var brief = RpgWorld500xDangerZoneTacticalBriefService.BuildRegionBrief(
+                                    boot, overrideGetInt: read);
+                                Assert.AreEqual(2, brief.RemainingDangerZones, spec.MapId.ToString());
+                                Assert.IsTrue(brief.HasNearestUncleared);
+                                Assert.AreEqual(near.Id, brief.NearestUnclearedZone.MarkerId);
+                                Assert.AreEqual(near.Id, brief.Entries[0].MarkerId);
+                                Assert.AreEqual(far.Id, brief.Entries[1].MarkerId);
+                                Assert.AreEqual(brief.Entries[0].DistanceTiles, brief.Entries[1].DistanceTiles);
+                                clearNear = true;
+                                var next = RpgWorld500xDangerZoneTacticalBriefService.BuildRegionBrief(
+                                    boot, overrideGetInt: read);
+                                Assert.AreEqual(1, next.RemainingDangerZones);
+                                Assert.AreEqual(far.Id, next.NearestUnclearedZone.MarkerId);
+                                found = true;
+                            }
+                        }
+                    }
+                    Assert.IsTrue(found, "No walkable rounded-distance tie in " + spec.MapId);
+                }
+            }
+        }
+
+        [Test]
         public void DangerBriefAndFirstClearRewardServices_AcrossAllFourRegions_StaySynchronizedAcrossPersistedFlagValues()
         {
             var specs = RpgExpandedWorldScale.AllSpecs;
