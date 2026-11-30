@@ -271,7 +271,7 @@ namespace Rpg.Soundwell
             {
                 _autoProvisionButtonLabel.text = needsProvisioning
                     ? "一键整备(" + _lastProvisioningPlan.TotalRequiredSaltSilver + "盐银)"
-                    : "行囊已齐备";
+                    : RpgWorld500xCampProvisioningService.FormatPlanBreakdownZh(_lastProvisioningPlan);
             }
 
             bool canDepart = _lastItinerary.IsReachable && _lastItinerary.HopCount > 0;

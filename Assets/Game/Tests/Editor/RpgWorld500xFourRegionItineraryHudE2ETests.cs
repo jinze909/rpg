@@ -9,6 +9,72 @@ namespace Rpg.Tests.Editor
     public sealed class RpgWorld500xFourRegionItineraryHudE2ETests
     {
         [Test]
+        public void AllFourRegions_ItineraryProvisionButtonDistinguishesOptionalGearFromCompletePreparation()
+        {
+            var root = new GameObject("World500xItineraryOptionalGearRoot");
+            try
+            {
+                var specs = RpgExpandedWorldScale.AllSpecs;
+                Assert.AreEqual(4, specs.Count);
+                foreach (var origin in specs)
+                {
+                    using (var boot = new RpgWorld500xSceneBootstrapper(
+                        initialMapId: origin.MapId, overrideTileSlices: new Sprite[] { null }))
+                    using (var panel = new RpgWorld500xTravelItineraryHudPanel(root.transform, boot))
+                    {
+                        var facade = boot.Driver.Facade;
+                        foreach (var spec in specs)
+                            facade.Atmosphere.SetWeather(spec.MapId, RpgWorld500xWeatherKind.Clear);
+                        var shop = facade.BountyAndSupply;
+                        shop.AddSaltSilver(400);
+                        var button = root.transform.Find(
+                            "World500xTravelItineraryHudPanel/ItineraryModalBox/AutoProvisionItineraryButton")
+                            .GetComponent<UnityEngine.UI.Button>();
+                        var label = button.GetComponentInChildren<UnityEngine.UI.Text>(true);
+
+                        Assert.IsTrue(panel.Show(origin.MapId));
+                        Assert.IsTrue(button.interactable);
+                        StringAssert.Contains("一键整备", label.text);
+
+                        foreach (string id in new[] { "gauze", "rations", "rations", "iron_clamps" })
+                            Assert.AreEqual(RpgCampSupplyPurchaseStatus.Succeeded, shop.TryPurchaseSupply(id, 1), id);
+                        int balance = shop.SaltSilverBalance;
+                        foreach (var destination in specs)
+                        {
+                            Assert.IsTrue(panel.TrySelectDestination(destination.MapId));
+                            Assert.IsTrue(panel.LastProvisioningPlan.Itinerary.IsReachable);
+                            Assert.IsEmpty(panel.LastProvisioningPlan.Lines);
+                            Assert.IsFalse(button.interactable);
+                            StringAssert.Contains("仍可选备辅助物资", label.text);
+                            StringAssert.DoesNotContain("行囊已齐备", label.text);
+                            Assert.IsFalse(panel.TryClickAutoProvision());
+                            button.onClick.Invoke();
+                            Assert.AreEqual(balance, shop.SaltSilverBalance);
+                        }
+
+                        foreach (string id in new[] { "lamp_oil", "flare" })
+                            Assert.AreEqual(RpgCampSupplyPurchaseStatus.Succeeded, shop.TryPurchaseSupply(id, 1), id);
+                        balance = shop.SaltSilverBalance;
+                        foreach (var destination in specs)
+                        {
+                            Assert.IsTrue(panel.TrySelectDestination(destination.MapId));
+                            Assert.IsEmpty(panel.LastProvisioningPlan.Lines);
+                            Assert.IsFalse(button.interactable);
+                            Assert.AreEqual("行囊已齐备（无需补购）", label.text);
+                            Assert.IsFalse(panel.TryClickAutoProvision());
+                            Assert.AreEqual(balance, shop.SaltSilverBalance);
+                        }
+                    }
+                    Assert.AreEqual(0, root.transform.childCount);
+                }
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
         public void AllFourRegions_ItineraryRejectsDepartureFromStaleOriginAndReplans()
         {
             var root = new GameObject("World500xStaleItineraryOriginRoot");
