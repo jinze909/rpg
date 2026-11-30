@@ -99,6 +99,67 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void AllFourRegions_CompletionSummaryIgnoresForeignRegionProgressAndRecovers()
+        {
+            Assert.AreEqual(4, RpgExpandedWorldScale.AllSpecs.Count);
+            foreach (var spec in RpgExpandedWorldScale.AllSpecs)
+            {
+                var foreignMap = spec.MapId == RpgWorldMapId.Soundwell
+                    ? RpgWorldMapId.RedSaltHarbor : RpgWorldMapId.Soundwell;
+                var localLayout = RpgWorld500xMapLayout.Build(spec.MapId);
+                var foreignLayout = RpgWorld500xMapLayout.Build(foreignMap);
+                var localTracker = new RpgMapExplorationTracker(spec.MapId);
+                var foreignTracker = new RpgMapExplorationTracker(foreignMap);
+                var store = new Dictionary<string, int>(StringComparer.Ordinal);
+                foreach (var marker in foreignLayout.Markers)
+                    Assert.IsTrue(foreignTracker.TryDiscoverMarker(marker.Id));
+                foreach (var cache in RpgWorld500xContentCatalog.GetCaches(foreignMap))
+                    store[cache.MakinomKey] = 1;
+                foreach (var shortcut in RpgWorld500xContentCatalog.GetShortcuts(foreignMap))
+                    store[shortcut.MakinomKey] = 1;
+
+                Func<string, int> read = key => store.TryGetValue(key, out int value) ? value : 0;
+                int writes = 0;
+                Action<string, int> write = (key, value) => { writes++; store[key] = value; };
+                var foreignContent = new RpgWorld500xCachesAndShortcutsController(foreignLayout, read, write);
+                Assert.Greater(foreignContent.LootedCacheCount, 0);
+                Assert.Greater(foreignContent.UnlockedShortcutCount, 0);
+                var tracker = new RpgWorld500xDistrictProgressTracker(spec, read, write);
+                int beforeWrites = writes;
+
+                var stale = tracker.ComputeCompletionSummary(foreignLayout, foreignTracker, foreignContent);
+                Assert.AreEqual(spec.MapId, stale.MapId);
+                Assert.AreEqual(localLayout.Markers.Count, stale.TotalMarkers);
+                Assert.AreEqual(0, stale.DiscoveredMarkers);
+                Assert.AreEqual(0, stale.LootedCaches);
+                Assert.AreEqual(0, stale.UnlockedShortcuts);
+                Assert.AreEqual(0, stale.OverallCompletionPercent);
+                Assert.AreEqual(beforeWrites, writes);
+
+                var localCache = RpgWorld500xContentCatalog.GetCaches(spec.MapId)[0];
+                var localShortcut = RpgWorld500xContentCatalog.GetShortcuts(spec.MapId)[0];
+                store[localCache.MakinomKey] = 1;
+                store[localShortcut.MakinomKey] = 1;
+                Assert.IsTrue(localTracker.TryDiscoverMarker(localLayout.Markers[0].Id));
+                var localContent = new RpgWorld500xCachesAndShortcutsController(localLayout, read, write);
+
+                var mixed = tracker.ComputeCompletionSummary(foreignLayout, localTracker, localContent);
+                var restored = tracker.ComputeCompletionSummary(localLayout, localTracker, localContent);
+                Assert.AreEqual(1, restored.DiscoveredMarkers);
+                Assert.AreEqual(1, restored.LootedCaches);
+                Assert.AreEqual(1, restored.UnlockedShortcuts);
+                Assert.AreEqual(restored.TotalMarkers, mixed.TotalMarkers);
+                Assert.AreEqual(restored.DiscoveredMarkers, mixed.DiscoveredMarkers);
+                Assert.AreEqual(restored.OverallCompletionPercent, mixed.OverallCompletionPercent);
+
+                var missing = tracker.ComputeCompletionSummary(null, null, foreignContent);
+                Assert.AreEqual(restored.TotalMarkers, missing.TotalMarkers);
+                Assert.AreEqual(0, missing.OverallCompletionPercent);
+                Assert.AreEqual(beforeWrites, writes);
+            }
+        }
+
+        [Test]
         public void CartographyClaimRequiresPersistedFlagAndRetriesRejectedWritesWithoutDuplicateReward()
         {
             foreach (var spec in RpgExpandedWorldScale.AllSpecs)
