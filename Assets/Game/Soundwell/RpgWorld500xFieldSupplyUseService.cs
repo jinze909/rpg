@@ -193,7 +193,9 @@ namespace Rpg.Soundwell
             IReadOnlyList<RpgWorld500xCampSupplyItemDef> supplies =
                 RpgWorld500xBountyAndSupplyCatalog.GetCampSupplies();
             var slots = new List<RpgWorld500xFieldSupplySlotReadout>(supplies.Count);
-            int totalOwned = 0;
+            // Imported inventory counts can individually reach int.MaxValue.
+            // Keep the existing public int total without overflowing the aggregate.
+            long totalOwnedCount = 0;
             int distinctOwned = 0;
 
             for (int i = 0; i < supplies.Count; i++)
@@ -202,7 +204,7 @@ namespace Rpg.Soundwell
                 int owned = Math.Max(0, _getInt(item.OwnedCountKey));
                 if (owned > 0)
                 {
-                    totalOwned += owned;
+                    totalOwnedCount += owned;
                     distinctOwned++;
                 }
 
@@ -219,7 +221,10 @@ namespace Rpg.Soundwell
             string buffSegment = mods.ActiveBuffCount > 0
                 ? "｜生效增益 " + mods.ActiveBuffCount + " 项（" + mods.ActiveBuffSummaryZh + "）"
                 : "｜当前无生效增益";
-            string summaryZh = "【随身补给】共 " + totalOwned + " 件（" + distinctOwned + "/" + supplies.Count + " 类）" + buffSegment;
+            int totalOwned = (int)Math.Min(int.MaxValue, totalOwnedCount);
+            string totalOwnedZh = totalOwnedCount > int.MaxValue
+                ? totalOwned + "+" : totalOwned.ToString();
+            string summaryZh = "【随身补给】共 " + totalOwnedZh + " 件（" + distinctOwned + "/" + supplies.Count + " 类）" + buffSegment;
 
             return new RpgWorld500xFieldSupplyInventorySummary(
                 totalOwned,
