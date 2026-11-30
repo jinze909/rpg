@@ -49,6 +49,56 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void AllFourRegions_ReconHudClearsSameMapSaveResultsWithoutResettingCooldown()
+        {
+            Assert.AreEqual(4, RpgExpandedWorldScale.AllSpecs.Count);
+            var root = new GameObject("ReconSameMapRestoreRoot");
+            try
+            {
+                foreach (var spec in RpgExpandedWorldScale.AllSpecs)
+                {
+                    using (var boot = new RpgWorld500xSceneBootstrapper(
+                        initialMapId: spec.MapId, overrideTileSlices: new Sprite[] { null }))
+                    using (var bar = new RpgWorld500xReconPulseHudBar(root.transform, boot, cooldownSeconds: 4f))
+                    {
+                        string checkpoint = boot.ExportSaveJson();
+                        Assert.IsNotEmpty(checkpoint);
+                        Assert.IsTrue(bar.TryClickPulseScan(10f));
+                        Assert.Greater(bar.LastPingCount, 0, spec.MapId.ToString());
+                        int originalCount = bar.LastPingCount;
+                        string originalText = bar.PingsText;
+                        Assert.IsFalse(boot.TryImportSaveJson("invalid", out _));
+                        bar.UpdateCooldownDisplay(11f);
+                        Assert.AreEqual(originalCount, bar.LastPingCount);
+                        Assert.AreEqual(originalText, bar.PingsText);
+                        Assert.AreEqual("冷却中 (3s)", bar.ButtonLabelText);
+
+                        // Same map and even identical position do not imply
+                        // the scan belongs to the newly loaded save context.
+                        Assert.IsTrue(boot.TryImportSaveJson(checkpoint, out string error), error);
+                        Assert.AreEqual(spec.MapId, boot.Driver.Facade.CurrentMapId);
+                        bar.UpdateCooldownDisplay(11f);
+                        Assert.AreEqual(0, bar.LastPingCount);
+                        Assert.IsEmpty(bar.PingsText);
+                        StringAssert.Contains("重新勘测", bar.BannerText);
+                        Assert.AreEqual("冷却中 (3s)", bar.ButtonLabelText);
+                        Assert.IsFalse(bar.TryClickPulseScan(13f));
+                        Assert.IsTrue(bar.TryClickPulseScan(14f));
+                        Assert.Greater(bar.LastPingCount, 0);
+                        bar.UpdateCooldownDisplay(15f);
+                        Assert.Greater(bar.LastPingCount, 0);
+                        Assert.AreEqual("冷却中 (3s)", bar.ButtonLabelText);
+                    }
+                    Assert.AreEqual(0, root.transform.childCount);
+                }
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
         public void ReconPulseHudBar_DisabledButtonCannotScanOrConsumeCooldown()
         {
             var root = new GameObject("ReconDisabledButtonRoot");
