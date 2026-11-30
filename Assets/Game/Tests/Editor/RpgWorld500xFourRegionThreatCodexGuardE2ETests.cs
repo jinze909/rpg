@@ -8,6 +8,66 @@ namespace Rpg.Tests.Editor
     public sealed class RpgWorld500xFourRegionThreatCodexGuardE2ETests
     {
         [Test]
+        public void AllFourRegions_DossierReadRejectsForeignOrNonDangerMarkerBeforeStoreAccess()
+        {
+            var specs = RpgExpandedWorldScale.AllSpecs;
+            Assert.AreEqual(4, specs.Count);
+            for (int r = 0; r < specs.Count; r++)
+            {
+                var localId = specs[r].MapId;
+                var foreignId = specs[(r + 1) % specs.Count].MapId;
+                var local = RpgWorld500xMapLayout.Build(localId);
+                var foreign = RpgWorld500xMapLayout.Build(foreignId);
+                var catalog = new RpgWorld500xThreatCodexService();
+                var localDanger = catalog.BuildMapDossiers(local)[0];
+                var foreignDanger = catalog.BuildMapDossiers(foreign)[0];
+                string ordinary = null;
+                foreach (var marker in local.Markers)
+                    if (marker.Category != RpgMapMarkerCategory.DangerZone)
+                    {
+                        ordinary = marker.Id;
+                        break;
+                    }
+                Assert.IsNotNull(ordinary);
+
+                var facts = new Dictionary<string, int>(StringComparer.Ordinal)
+                {
+                    [foreignDanger.CodexMakinomKey] = 1,
+                    [RpgWorld500xThreatCodexService.CodexKey(ordinary)] = 1,
+                    [RpgWorld500xThreatCodexService.CodexKey("not-a-real-marker")] = 1
+                };
+                int reads = 0, writes = 0, rewards = 0;
+                var codex = new RpgWorld500xThreatCodexService(
+                    k => { reads++; return facts.TryGetValue(k, out int value) ? value : 0; },
+                    (k, v) => { writes++; facts[k] = v; }, _ => rewards++);
+
+                foreach (string invalid in new[] { foreignDanger.MarkerId, ordinary, "not-a-real-marker", "", null })
+                {
+                    var rejected = codex.GetDossier(localId, invalid);
+                    Assert.IsTrue(string.IsNullOrEmpty(rejected.MarkerId));
+                    Assert.IsTrue(string.IsNullOrEmpty(rejected.Profile.ProfileId));
+                    Assert.IsFalse(rejected.IsStudied);
+                }
+                Assert.IsTrue(string.IsNullOrEmpty(
+                    codex.GetDossier((RpgWorldMapId)255, localDanger.MarkerId).MarkerId));
+                Assert.AreEqual(0, reads);
+                Assert.AreEqual(0, writes);
+                Assert.AreEqual(0, rewards);
+                Assert.AreEqual(3, facts.Count);
+
+                var foreignRead = codex.GetDossier(foreignId, foreignDanger.MarkerId);
+                Assert.IsTrue(foreignRead.IsStudied);
+                Assert.AreEqual(foreignId, foreignRead.Profile.MapId);
+                Assert.IsFalse(codex.GetDossier(localId, localDanger.MarkerId).IsStudied);
+                Assert.IsTrue(codex.TryRecordDangerZoneStudied(localId, localDanger.MarkerId, out _));
+                Assert.IsTrue(codex.GetDossier(localId, localDanger.MarkerId).IsStudied);
+                Assert.AreEqual(1, writes);
+                Assert.AreEqual(1, rewards);
+                Assert.AreEqual(1, codex.BuildMapCodexSummary(local).StudiedCount);
+            }
+        }
+
+        [Test]
         public void AllFourRegions_ThreatStudyRequiresConfirmedWriteAndBlocksNestedSettlement()
         {
             Assert.AreEqual(4, RpgExpandedWorldScale.AllSpecs.Count);
