@@ -8,6 +8,79 @@ namespace Rpg.Tests.Editor
     public sealed class RpgWorld500xFastTravelRoutePlannerTests
     {
         [Test]
+        public void AllFourRegions_BeaconQueriesUseTrueDistanceBeforeStableIdTie()
+        {
+            Assert.AreEqual(4, RpgExpandedWorldScale.AllSpecs.Count);
+            foreach (var spec in RpgExpandedWorldScale.AllSpecs)
+            {
+                var beacons = new List<RpgMapLandmarkMarker>();
+                foreach (var marker in RpgWorldLandmarkCatalog.GetMarkers(spec.MapId))
+                    if (marker.SupportsFastTravel)
+                        beacons.Add(marker);
+
+                // Select a catalog-order inversion so a lexicographically
+                // earlier but farther beacon used to override the nearer one.
+                RpgMapLandmarkMarker first = default;
+                RpgMapLandmarkMarker second = default;
+                for (int i = 0; i < beacons.Count && string.IsNullOrEmpty(first.Id); i++)
+                {
+                    for (int j = i + 1; j < beacons.Count; j++)
+                    {
+                        if (System.StringComparer.Ordinal.Compare(beacons[i].Id, beacons[j].Id) <= 0)
+                            continue;
+                        first = beacons[i];
+                        second = beacons[j];
+                        break;
+                    }
+                }
+                Assert.IsNotEmpty(first.Id, spec.MapId.ToString());
+                var a = new Vector2(first.Tile.x + 0.5f, first.Tile.y + 0.5f);
+                var b = new Vector2(second.Tile.x + 0.5f, second.Tile.y + 0.5f);
+                var middle = (a + b) * 0.5f;
+                var discovered = new RpgMapExplorationTracker(spec.MapId);
+                var undiscovered = new RpgMapExplorationTracker(spec.MapId);
+                Assert.IsTrue(discovered.TryDiscoverMarker(first.Id));
+                Assert.IsTrue(discovered.TryDiscoverMarker(second.Id));
+                foreach (var beacon in beacons)
+                    if (beacon.Id != first.Id && beacon.Id != second.Id)
+                        Assert.IsTrue(undiscovered.TryDiscoverMarker(beacon.Id));
+
+                Vector2 delta = a - b;
+                var step = Mathf.Abs(delta.x) >= Mathf.Abs(delta.y)
+                    ? new Vector2(Mathf.Sign(delta.x) * 0.000244140625f, 0f)
+                    : new Vector2(0f, Mathf.Sign(delta.y) * 0.000244140625f);
+                foreach (var sample in new[] { middle + step, middle, middle - step })
+                {
+                    string expected = sample == middle + step ? first.Id : second.Id;
+                    // Unity Vector2 == is approximate, but the step is
+                    // larger than its equality tolerance.
+                    Assert.IsTrue(RpgWorld500xFastTravelRoutePlanner.TryFindNearestDiscoveredBeacon(
+                        spec.MapId, sample, discovered, out var nearest, out var distance));
+                    Assert.AreEqual(expected, nearest.Id, spec.MapId.ToString());
+                    Assert.AreEqual(Vector2.Distance(sample,
+                        nearest.Id == first.Id ? a : b), distance, 0.001f);
+                    Assert.IsTrue(RpgWorld500xFastTravelRoutePlanner.TryFindNearestUndiscoveredBeacon(
+                        spec.MapId, sample, undiscovered, out var unlit, out _));
+                    Assert.AreEqual(expected, unlit.Id);
+                }
+
+                // The same pair has an integer-tile midpoint in each canonical region.
+                var destination = new Vector2Int(Mathf.FloorToInt(middle.x), Mathf.FloorToInt(middle.y));
+                Assert.AreEqual(middle, new Vector2(destination.x + 0.5f, destination.y + 0.5f));
+                var plan = RpgWorld500xFastTravelRoutePlanner.PlanRoute(spec.MapId, a, destination, discovered);
+                Assert.AreEqual(second.Id, plan.BestBeaconId);
+                var towardFirst = new Vector2Int((int)Mathf.Sign(delta.x), (int)Mathf.Sign(delta.y));
+                if (delta.x == 0f) towardFirst.x = 0;
+                if (delta.y == 0f) towardFirst.y = 0;
+                plan = RpgWorld500xFastTravelRoutePlanner.PlanRoute(
+                    spec.MapId, a, destination + towardFirst, discovered);
+                Assert.AreEqual(first.Id, plan.BestBeaconId);
+                Assert.AreEqual(2, discovered.DiscoveredMarkerCount);
+                Assert.AreEqual(beacons.Count - 2, undiscovered.DiscoveredMarkerCount);
+            }
+        }
+
+        [Test]
         public void AllFourRegions_RouteEstimatesRemainPositiveForExtremeFiniteSpeed()
         {
             Assert.AreEqual(4, RpgExpandedWorldScale.AllSpecs.Count);

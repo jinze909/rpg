@@ -201,7 +201,7 @@ namespace Rpg.Soundwell
             string bestBeaconId = string.Empty;
             string bestBeaconTitle = string.Empty;
             Vector2Int bestBeaconTile = default;
-            float bestBeaconWalkDist = float.MaxValue;
+            double bestBeaconDistSq = double.PositiveInfinity;
 
             if (tracker != null && !fastTravelLockedByEncounter)
             {
@@ -213,14 +213,13 @@ namespace Rpg.Soundwell
                         continue;
                     }
 
-                    Vector2 beaconCenter = new Vector2(m.Tile.x + 0.5f, m.Tile.y + 0.5f);
-                    float legDist = Vector2.Distance(beaconCenter, destCenter);
-                    if (!hasBeacon || legDist < bestBeaconWalkDist ||
-                        (Mathf.Approximately(legDist, bestBeaconWalkDist) &&
+                    double distSq = DistanceToBeaconSquared(destCenter, m);
+                    if (!hasBeacon || distSq < bestBeaconDistSq ||
+                        (distSq == bestBeaconDistSq &&
                          StringComparer.Ordinal.Compare(m.Id, bestBeaconId) < 0))
                     {
                         hasBeacon = true;
-                        bestBeaconWalkDist = legDist;
+                        bestBeaconDistSq = distSq;
                         bestBeaconId = m.Id;
                         bestBeaconTitle = m.TitleZh;
                         bestBeaconTile = m.Tile;
@@ -228,6 +227,7 @@ namespace Rpg.Soundwell
                 }
             }
 
+            float bestBeaconWalkDist = hasBeacon ? (float)Math.Sqrt(bestBeaconDistSq) : directDist;
             bool recommendFastTravel = hasBeacon && (bestBeaconWalkDist + overhead < directDist);
             float effectiveWalkDist = recommendFastTravel ? bestBeaconWalkDist : directDist;
             float tilesSaved = recommendFastTravel ? Mathf.Max(0f, directDist - bestBeaconWalkDist) : 0f;
@@ -301,7 +301,7 @@ namespace Rpg.Soundwell
 
             IReadOnlyList<RpgMapLandmarkMarker> markers = RpgWorldLandmarkCatalog.GetMarkers(mapId);
             bool found = false;
-            float bestDistSq = float.MaxValue;
+            double bestDistSq = double.PositiveInfinity;
             for (int i = 0; i < markers.Count; i++)
             {
                 RpgMapLandmarkMarker m = markers[i];
@@ -310,11 +310,9 @@ namespace Rpg.Soundwell
                     continue;
                 }
 
-                float dx = playerTile.x - (m.Tile.x + 0.5f);
-                float dy = playerTile.y - (m.Tile.y + 0.5f);
-                float distSq = (dx * dx) + (dy * dy);
+                double distSq = DistanceToBeaconSquared(playerTile, m);
                 if (!found || distSq < bestDistSq ||
-                    (Mathf.Approximately(distSq, bestDistSq) && StringComparer.Ordinal.Compare(m.Id, nearest.Id) < 0))
+                    (distSq == bestDistSq && StringComparer.Ordinal.Compare(m.Id, nearest.Id) < 0))
                 {
                     found = true;
                     bestDistSq = distSq;
@@ -324,10 +322,19 @@ namespace Rpg.Soundwell
 
             if (found)
             {
-                distanceTiles = Mathf.Sqrt(bestDistSq);
+                distanceTiles = (float)Math.Sqrt(bestDistSq);
             }
 
             return found;
+        }
+
+        // Compare actual squared distances, not approximately equal rounded
+        // lengths. Stable marker IDs break only genuine geometric ties.
+        private static double DistanceToBeaconSquared(Vector2 position, RpgMapLandmarkMarker marker)
+        {
+            double dx = (double)position.x - (marker.Tile.x + 0.5);
+            double dy = (double)position.y - (marker.Tile.y + 0.5);
+            return dx * dx + dy * dy;
         }
 
         private static bool SegmentNearAnyDangerZone(
