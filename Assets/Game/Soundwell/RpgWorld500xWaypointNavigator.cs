@@ -261,6 +261,10 @@ namespace Rpg.Soundwell
                     break;
 
                 case RpgWorld500xWaypointCategory.UnlootedCache:
+                    // A foreign mounted controller cannot establish local cache state.
+                    if (cachesCtrl != null && cachesCtrl.MapId != mapId)
+                        break;
+
                     IReadOnlyList<RpgSupplyCacheDef> caches = RpgWorld500xContentCatalog.GetCaches(mapId);
                     for (int i = 0; i < caches.Count; i++)
                     {
@@ -280,6 +284,9 @@ namespace Rpg.Soundwell
                     break;
 
                 case RpgWorld500xWaypointCategory.LockedShortcut:
+                    if (cachesCtrl != null && cachesCtrl.MapId != mapId)
+                        break;
+
                     IReadOnlyList<RpgWorldShortcutDef> shortcuts = RpgWorld500xContentCatalog.GetShortcuts(mapId);
                     for (int i = 0; i < shortcuts.Count; i++)
                     {
