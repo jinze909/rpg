@@ -305,7 +305,8 @@ namespace Rpg.Soundwell
 
         public RpgWorld500xCampHavenSummary RestAndSyncCampHaven(RpgWorld500xSceneBootstrapper bootstrapper)
         {
-            if (bootstrapper == null)
+            // A retired bootstrapper cannot provide a live camp or route context.
+            if (bootstrapper == null || bootstrapper.IsDisposed)
             {
                 throw new ArgumentNullException(nameof(bootstrapper));
             }
@@ -385,7 +386,8 @@ namespace Rpg.Soundwell
             RpgWorld500xSceneBootstrapper bootstrapper,
             Vector2Int destinationTile)
         {
-            if (bootstrapper == null)
+            // A retired bootstrapper cannot provide a live camp or route context.
+            if (bootstrapper == null || bootstrapper.IsDisposed)
             {
                 throw new ArgumentNullException(nameof(bootstrapper));
             }
