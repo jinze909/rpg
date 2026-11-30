@@ -8,6 +8,44 @@ namespace Rpg.Tests.Editor
     public sealed class RpgWorld500xFastTravelRoutePlannerTests
     {
         [Test]
+        public void AllFourRegions_RouteEstimatesRemainPositiveForExtremeFiniteSpeed()
+        {
+            Assert.AreEqual(4, RpgExpandedWorldScale.AllSpecs.Count);
+            foreach (var spec in RpgExpandedWorldScale.AllSpecs)
+            {
+                var tracker = new RpgMapExplorationTracker(spec.MapId);
+                var start = new Vector2(0.5f, 0.5f);
+                var destination = new Vector2Int(100, 100);
+                int discovered = tracker.DiscoveredMarkerCount;
+                var normal = RpgWorld500xFastTravelRoutePlanner.PlanRoute(
+                    spec.MapId, start, destination, tracker);
+                Assert.Greater(normal.EstimatedWalkSeconds, normal.EstimatedSprintSeconds);
+                foreach (float speed in new[] { float.MaxValue, float.MaxValue / 2f })
+                {
+                    var plan = RpgWorld500xFastTravelRoutePlanner.PlanRoute(
+                        spec.MapId, start, destination, tracker, moveSpeedMultiplier: speed);
+                    Assert.IsFalse(plan.RecommendFastTravel);
+                    Assert.AreEqual(normal.DirectWalkTiles, plan.DirectWalkTiles);
+                    Assert.Greater(plan.EstimatedWalkSeconds, 0f);
+                    Assert.Greater(plan.EstimatedSprintSeconds, 0f);
+                    Assert.Greater(plan.EstimatedWalkSeconds, plan.EstimatedSprintSeconds);
+                    Assert.IsFalse(float.IsInfinity(plan.EstimatedWalkSeconds));
+                    Assert.IsFalse(float.IsInfinity(plan.EstimatedSprintSeconds));
+                    StringAssert.Contains("约 1 秒", plan.SummaryZh);
+                }
+                var zeroLeg = RpgWorld500xFastTravelRoutePlanner.PlanRoute(
+                    spec.MapId, start, Vector2Int.zero, tracker, moveSpeedMultiplier: float.MaxValue);
+                Assert.AreEqual(0f, zeroLeg.EstimatedWalkSeconds);
+                Assert.AreEqual(0f, zeroLeg.EstimatedSprintSeconds);
+                var recovered = RpgWorld500xFastTravelRoutePlanner.PlanRoute(
+                    spec.MapId, start, destination, tracker);
+                Assert.AreEqual(normal.EstimatedWalkSeconds, recovered.EstimatedWalkSeconds);
+                Assert.AreEqual(normal.EstimatedSprintSeconds, recovered.EstimatedSprintSeconds);
+                Assert.AreEqual(discovered, tracker.DiscoveredMarkerCount);
+            }
+        }
+
+        [Test]
         public void PlanRoute_RecommendsDiscoveredBeaconWhenFarAndDirectWalkWhenClose()
         {
             var tracker = new RpgMapExplorationTracker(RpgWorldMapId.RedSaltHarbor);

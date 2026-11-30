@@ -237,8 +237,11 @@ namespace Rpg.Soundwell
                 : safePlayer;
             bool crossesDanger = SegmentNearAnyDangerZone(markers, walkStart, destCenter, dangerRadius);
 
-            float walkSeconds = effectiveWalkDist / (BaseWalkTilesPerSecond * safeSpeedMult);
-            float sprintSeconds = effectiveWalkDist / (BaseSprintTilesPerSecond * safeSpeedMult);
+            // Multiply in double precision so a large but finite speed
+            // multiplier cannot overflow the denominator and turn a nonzero
+            // walking leg into an instantaneous journey.
+            float walkSeconds = (float)(effectiveWalkDist / ((double)BaseWalkTilesPerSecond * safeSpeedMult));
+            float sprintSeconds = (float)(effectiveWalkDist / ((double)BaseSprintTilesPerSecond * safeSpeedMult));
 
             int walkTilesCeil = Mathf.CeilToInt(effectiveWalkDist);
             int savedTilesRound = Mathf.RoundToInt(tilesSaved);
