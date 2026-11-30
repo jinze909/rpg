@@ -30,6 +30,8 @@ namespace Rpg.Soundwell
         private int _studiedCount;
         private int _totalDossierCount;
         private int _remainingStudySilver;
+        private RpgWorldMapId? _displayedMapId;
+        private ulong _displayedRestoreRevision;
         private bool _visible;
         private bool _disposed;
 
@@ -163,7 +165,7 @@ namespace Rpg.Soundwell
         {
             if (string.IsNullOrEmpty(markerId) ||
                 !_studyButtons.TryGetValue(markerId, out Button btn) ||
-                !CanInvoke(btn))
+                !CanInvoke(btn) || !EnsureCurrentStudyView())
             {
                 return false;
             }
@@ -180,7 +182,7 @@ namespace Rpg.Soundwell
         {
             studiedCount = 0;
             totalSilverAwarded = 0;
-            if (!IsPanelInteractable())
+            if (!IsPanelInteractable() || !EnsureCurrentStudyView())
             {
                 return false;
             }
@@ -227,6 +229,13 @@ namespace Rpg.Soundwell
 
             RpgWorld500xGrandRuntimeFacade facade = _bootstrapper.Driver.Facade;
             RpgWorld500xMapLayout layout = facade.Session.Host.Layout;
+            if (_displayedMapId != facade.CurrentMapId ||
+                _displayedRestoreRevision != _bootstrapper.SaveRestoreRevision)
+            {
+                _detailText.text = string.Empty;
+            }
+            _displayedMapId = facade.CurrentMapId;
+            _displayedRestoreRevision = _bootstrapper.SaveRestoreRevision;
             _lastCodexSummary = facade.ThreatCodex.BuildMapCodexSummary(layout);
             _studiedCount = _lastCodexSummary.StudiedCount;
             _totalDossierCount = _lastCodexSummary.TotalDossiers;
@@ -269,8 +278,22 @@ namespace Rpg.Soundwell
             }
         }
 
+        private bool EnsureCurrentStudyView()
+        {
+            if (_displayedMapId == _bootstrapper.Driver.Facade.CurrentMapId &&
+                _displayedRestoreRevision == _bootstrapper.SaveRestoreRevision)
+                return true;
+
+            Refresh();
+            _detailText.text = "图鉴状态已更新，请确认后重新研读。";
+            return false;
+        }
+
         private void HandleStudyClicked(string markerId)
         {
+            if (!EnsureCurrentStudyView())
+                return;
+
             RpgWorld500xGrandRuntimeFacade facade = _bootstrapper.Driver.Facade;
             RpgWorldMapId mapId = facade.CurrentMapId;
 
