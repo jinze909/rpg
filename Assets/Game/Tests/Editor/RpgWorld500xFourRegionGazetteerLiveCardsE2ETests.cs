@@ -47,6 +47,17 @@ namespace Rpg.Tests.Editor
                         Assert.IsTrue(card.CanAffordProvisioning);
                         StringAssert.Contains("仍可选备辅助物资", card.FormattedCardZh);
                         StringAssert.DoesNotContain("行囊已齐备", card.FormattedCardZh);
+                        StringAssert.Contains("仍可选备辅助物资", plan.SummaryZh);
+                        StringAssert.DoesNotContain("行囊已齐备", plan.SummaryZh);
+                        var receipt = RpgWorld500xCampProvisioningService.ExecuteAutoProvisioning(boot, spec.MapId);
+                        Assert.IsTrue(receipt.AlreadyPrepared);
+                        Assert.IsTrue(receipt.FullyProvisioned);
+                        Assert.AreEqual(0, receipt.TotalSpentSaltSilver);
+                        Assert.AreEqual(balance, receipt.RemainingSaltSilver);
+                        Assert.IsEmpty(receipt.PurchasedLines);
+                        StringAssert.Contains("仍可选备辅助物资", receipt.SummaryZh);
+                        StringAssert.DoesNotContain("行囊已齐备", receipt.SummaryZh);
+                        StringAssert.DoesNotContain("行囊已齐全", receipt.SummaryZh);
                     }
                     Assert.AreEqual(balance, shop.SaltSilverBalance);
                     CollectionAssert.AreEquivalent(before, boot.Store);
@@ -63,6 +74,15 @@ namespace Rpg.Tests.Editor
                         var card = cards.Find(c => c.MapId == spec.MapId);
                         StringAssert.Contains("行囊已齐备", card.FormattedCardZh);
                         StringAssert.DoesNotContain("仍可选备辅助物资", card.FormattedCardZh);
+                        StringAssert.Contains("行囊已齐备", plan.SummaryZh);
+                        var receipt = RpgWorld500xCampProvisioningService.ExecuteAutoProvisioning(boot, spec.MapId);
+                        Assert.IsTrue(receipt.AlreadyPrepared);
+                        Assert.IsTrue(receipt.FullyProvisioned);
+                        Assert.AreEqual(0, receipt.TotalSpentSaltSilver);
+                        Assert.AreEqual(balance, receipt.RemainingSaltSilver);
+                        Assert.IsEmpty(receipt.PurchasedLines);
+                        StringAssert.Contains("行囊已齐备", receipt.SummaryZh);
+                        StringAssert.DoesNotContain("仍可选备辅助物资", receipt.SummaryZh);
                     }
                     Assert.AreEqual(balance, shop.SaltSilverBalance);
                 }
