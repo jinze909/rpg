@@ -97,6 +97,13 @@ namespace Rpg.Soundwell
             string safeLabel = string.IsNullOrEmpty(labelZh) ? entityId : labelZh;
             // Both endpoints must belong to the selected region. Even a
             // finite off-map coordinate must not become a compass or arrival hint.
+            if (!Enum.IsDefined(typeof(RpgWorld500xWaypointCategory), category))
+            {
+                return new RpgWorld500xWaypointGuidance(category, entityId, safeLabel,
+                    string.Empty, targetTile, 0f, string.Empty, false,
+                    "导航暂不可用：目标类别无效");
+            }
+
             if (!IsInsideMap(mapId, playerTile) ||
                 !IsInsideMap(mapId, new Vector2(targetTile.x, targetTile.y)) ||
                 float.IsNaN(distance) || float.IsInfinity(distance) || distance >= int.MaxValue)
@@ -155,7 +162,8 @@ namespace Rpg.Soundwell
             float arrivalThresholdTiles = 8f)
         {
             guidance = default;
-            if (layout == null || !IsInsideMap(layout.MapId, playerTile))
+            if (layout == null || !IsInsideMap(layout.MapId, playerTile) ||
+                !Enum.IsDefined(typeof(RpgWorld500xWaypointCategory), category))
             {
                 return false;
             }
