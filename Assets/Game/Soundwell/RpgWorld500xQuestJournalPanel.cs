@@ -71,7 +71,8 @@ namespace Rpg.Soundwell
             spec = RpgExpandedWorldScale.GetSpec(tracker.MapId);
             this.onFastTravelRequested = onFastTravelRequested;
             this.onTrackedQuestChanged = onTrackedQuestChanged;
-            defaultFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            defaultFont = Resources.Load<Font>("Soundwell/Fonts/SoundwellChinese") ??
+                Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
 
             rootObject = new GameObject("RpgWorld500xQuestJournal_" + spec.MapId,
                 typeof(RectTransform), typeof(Canvas), typeof(GraphicRaycaster));
@@ -99,7 +100,7 @@ namespace Rpg.Soundwell
                 headerRect.offsetMax = Vector2.zero;
                 headerText = headerObj.GetComponent<Text>();
                 headerText.font = defaultFont;
-                headerText.fontSize = 15;
+                headerText.fontSize = 20;
                 headerText.color = new Color(0.98f, 0.90f, 0.68f, 1f);
 
                 var summaryObj = new GameObject("SummaryText", typeof(RectTransform), typeof(Text));
@@ -111,7 +112,7 @@ namespace Rpg.Soundwell
                 summaryRect.offsetMax = Vector2.zero;
                 bodySummaryText = summaryObj.GetComponent<Text>();
                 bodySummaryText.font = defaultFont;
-                bodySummaryText.fontSize = 12;
+                bodySummaryText.fontSize = 16;
                 bodySummaryText.color = new Color(0.84f, 0.88f, 0.92f, 1f);
 
                 // These are real player-facing tabs, not only a programmatic SetTab API.
@@ -128,8 +129,13 @@ namespace Rpg.Soundwell
 
                 // A masked viewport and height-driven content keep 16+ quests reachable.
                 // Previously all rows had zero-sized RectTransforms at the same origin.
-                var rowsObj = new GameObject("Rows", typeof(RectTransform), typeof(RectMask2D), typeof(ScrollRect));
+                var rowsObj = new GameObject("Rows", typeof(RectTransform), typeof(Image), typeof(RectMask2D), typeof(ScrollRect));
                 rowsObj.transform.SetParent(panelObj.transform, false);
+                // A transparent raycast surface routes wheel/drag events over the
+                // entire viewport, not only over the small row action buttons.
+                var viewportImage = rowsObj.GetComponent<Image>();
+                viewportImage.color = Color.clear;
+                viewportImage.raycastTarget = true;
                 var rowsRect = rowsObj.GetComponent<RectTransform>();
                 rowsRect.anchorMin = new Vector2(0.04f, 0.06f);
                 rowsRect.anchorMax = new Vector2(0.96f, 0.65f);
@@ -322,7 +328,7 @@ namespace Rpg.Soundwell
             labelRect.offsetMax = Vector2.zero;
             var label = textObj.GetComponent<Text>();
             label.font = defaultFont;
-            label.fontSize = 13;
+            label.fontSize = 16;
             label.text = title;
             label.alignment = TextAnchor.MiddleCenter;
             label.color = new Color(0.98f, 0.94f, 0.84f, 1f);
@@ -343,8 +349,8 @@ namespace Rpg.Soundwell
             var rowObj = new GameObject(name, typeof(RectTransform), typeof(Image), typeof(LayoutElement));
             rowObj.transform.SetParent(rowContainer, false);
             var element = rowObj.GetComponent<LayoutElement>();
-            element.minHeight = 42f;
-            element.preferredHeight = 42f;
+            element.minHeight = 64f;
+            element.preferredHeight = 64f;
             var rowImage = rowObj.GetComponent<Image>();
             rowImage.color = new Color(0.12f, 0.15f, 0.20f, 0.85f);
             rowImage.raycastTarget = false;
@@ -358,7 +364,7 @@ namespace Rpg.Soundwell
             labelRect.offsetMax = Vector2.zero;
             var labelText = labelObj.GetComponent<Text>();
             labelText.font = defaultFont;
-            labelText.fontSize = 12;
+            labelText.fontSize = 16;
             labelText.text = text;
             labelText.alignment = TextAnchor.MiddleLeft;
             labelText.verticalOverflow = VerticalWrapMode.Truncate;
@@ -395,7 +401,7 @@ namespace Rpg.Soundwell
             btnLabelRect.offsetMax = Vector2.zero;
             var btnText = btnTextObj.GetComponent<Text>();
             btnText.font = defaultFont;
-            btnText.fontSize = 12;
+            btnText.fontSize = 16;
             btnText.text = actionLabel;
             btnText.alignment = TextAnchor.MiddleCenter;
             btnText.color = interactable ? new Color(0.98f, 0.90f, 0.56f, 1f) : new Color(0.55f, 0.58f, 0.62f, 1f);

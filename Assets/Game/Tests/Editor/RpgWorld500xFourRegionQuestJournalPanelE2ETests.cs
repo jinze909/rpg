@@ -3,11 +3,66 @@ using NUnit.Framework;
 using Rpg.Soundwell;
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.EventSystems;
 
 namespace Rpg.Tests.Editor
 {
     public sealed class RpgWorld500xFourRegionQuestJournalPanelE2ETests
     {
+        [Test]
+        public void AllFourRegions_QuestJournalUsesReadableChineseAndRaycastableScrollViewport()
+        {
+            var font = Resources.Load<Font>("Soundwell/Fonts/SoundwellChinese");
+            Assert.IsNotNull(font);
+            Assert.AreEqual(4, RpgExpandedWorldScale.AllSpecs.Count);
+            foreach (var spec in RpgExpandedWorldScale.AllSpecs)
+            {
+                var root = new GameObject("QuestJournalReadable_" + spec.MapId);
+                try
+                {
+                    var tracker = new RpgMapExplorationTracker(spec.MapId);
+                    using (var panel = new RpgWorld500xQuestJournalPanel(root.transform, tracker))
+                    {
+                        Assert.IsTrue(panel.Show());
+                        var journal = panel.RootObject.transform.Find("JournalPanel");
+                        var scroll = journal.GetComponentInChildren<ScrollRect>(true);
+                        Assert.IsNotNull(scroll);
+                        var surface = scroll.viewport.GetComponent<Image>();
+                        Assert.IsNotNull(surface);
+                        Assert.IsTrue(surface.raycastTarget);
+                        Assert.AreEqual(0f, surface.color.a);
+                        Assert.AreSame(scroll.gameObject,
+                            ExecuteEvents.GetEventHandler<IScrollHandler>(surface.gameObject));
+                        Assert.Greater(scroll.content.childCount, 0);
+
+                        foreach (var tab in new[] { RpgQuestJournalTab.ActiveQuests,
+                            RpgQuestJournalTab.CompletedQuests, RpgQuestJournalTab.FastTravelBeacons })
+                        {
+                            var button = journal.Find("TabBar/Tab_" + tab).GetComponent<Button>();
+                            button.onClick.Invoke();
+                            Assert.AreEqual(tab, panel.CurrentTab);
+                            foreach (var label in journal.GetComponentsInChildren<Text>(true))
+                            {
+                                Assert.AreSame(font, label.font, label.name);
+                                Assert.GreaterOrEqual(label.fontSize, 16, label.name);
+                            }
+                            foreach (var row in scroll.content.GetComponentsInChildren<LayoutElement>(true))
+                                Assert.GreaterOrEqual(row.preferredHeight, 64f);
+                            if (tab != RpgQuestJournalTab.CompletedQuests)
+                                Assert.Greater(panel.DisplayedRowCount, 0);
+                            SoundwellSmokeHost.CaptureStoryCanvas(panel.RootObject.GetComponent<Canvas>(),
+                                "world500x-quest-journal-" + spec.MapId + "-" + tab + "-zh");
+                        }
+                    }
+                    Assert.AreEqual(0, root.transform.childCount);
+                }
+                finally
+                {
+                    Object.DestroyImmediate(root);
+                }
+            }
+        }
+
         [Test]
         public void FourRegion_QuestJournalPanel_RejectsUnknownTabBeforeChangingVisibilityOrSelection()
         {
