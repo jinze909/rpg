@@ -77,7 +77,8 @@ namespace Rpg.Soundwell
         InventoryWriteFailed = 6,
         RollbackFailed = 7,
         InvalidRegion = 8,
-        QuoteChanged = 9
+        QuoteChanged = 9,
+        PurchaseInProgress = 10
     }
 
     public readonly struct RpgWorld500xBountyBoardSummary
@@ -192,6 +193,21 @@ namespace Rpg.Soundwell
         private readonly Func<string, int> _getInt;
         private readonly Action<string, int> _setInt;
         private bool _bountyClaimInProgress;
+
+        // Both merchant entry points use the same synchronous wallet/stock
+        // authority. Reject nested purchases on this thread even when a callback
+        // constructs another service instance. This is not a cross-thread lock.
+        [ThreadStatic] private static bool _purchaseInProgress;
+
+        internal static bool TryBeginSupplyPurchase()
+        {
+            if (_purchaseInProgress)
+                return false;
+            _purchaseInProgress = true;
+            return true;
+        }
+
+        internal static void EndSupplyPurchase() => _purchaseInProgress = false;
         private readonly Dictionary<string, RpgWorld500xCampSupplyItemDef> _itemsById =
             new Dictionary<string, RpgWorld500xCampSupplyItemDef>(StringComparer.Ordinal);
 
@@ -420,6 +436,20 @@ namespace Rpg.Soundwell
         }
 
         public RpgCampSupplyPurchaseStatus TryPurchaseSupply(string itemId, int quantity)
+        {
+            if (!TryBeginSupplyPurchase())
+                return RpgCampSupplyPurchaseStatus.PurchaseInProgress;
+            try
+            {
+                return PurchaseSupplyCore(itemId, quantity);
+            }
+            finally
+            {
+                EndSupplyPurchase();
+            }
+        }
+
+        private RpgCampSupplyPurchaseStatus PurchaseSupplyCore(string itemId, int quantity)
         {
             if (quantity <= 0)
             {
