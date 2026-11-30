@@ -15,6 +15,63 @@ namespace Rpg.Tests.Editor
     public sealed class RpgWorld500xFourRegionFastTravelBeaconHudE2ETests
     {
         [Test]
+        public void AllFourRegions_BeaconChineseFontPersistsAcrossDiscoveryAndWarpRefresh()
+        {
+            Font chineseFont = Resources.Load<Font>("Soundwell/Fonts/SoundwellChinese");
+            Assert.IsNotNull(chineseFont, "The pinned Chinese HUD font must be available.");
+            Assert.AreEqual(4, RpgExpandedWorldScale.AllSpecs.Count);
+            foreach (var spec in RpgExpandedWorldScale.AllSpecs)
+            {
+                var root = new GameObject("BeaconChineseFont_" + spec.MapId);
+                try
+                {
+                    using (var boot = new RpgWorld500xSceneBootstrapper(
+                        initialMapId: spec.MapId, overrideTileSlices: new Sprite[] { null }))
+                    using (var panel = new RpgWorld500xFastTravelBeaconHudPanel(root.transform, boot))
+                    {
+                        Assert.IsTrue(panel.Show());
+                        var modal = root.transform.Find("World500xFastTravelBeaconHudPanel/BeaconWarpModalBox");
+                        Assert.IsNotNull(modal);
+                        Assert.Greater(panel.DisplayedBeaconRowCount, 1);
+                        AssertBeaconTextFonts(modal, chineseFont, panel.DisplayedBeaconRowCount);
+                        var canvas = modal.GetComponentInParent<Canvas>();
+                        Assert.IsNotNull(canvas);
+                        SoundwellSmokeHost.CaptureStoryCanvas(canvas, "world500x-beacon-" + spec.MapId + "-before-discovery-zh");
+
+                        string target = panel.NearestUndiscoveredBeaconId;
+                        Assert.IsFalse(string.IsNullOrEmpty(target));
+                        var host = boot.Driver.Facade.Session.Host;
+                        Assert.IsTrue(host.Tracker.TryDiscoverMarker(target));
+                        panel.Refresh();
+                        AssertBeaconTextFonts(modal, chineseFont, panel.DisplayedBeaconRowCount);
+
+                        var button = modal.Find("BeaconRows/BeaconRow_" + target + "/WarpButton")
+                            .GetComponent<UnityEngine.UI.Button>();
+                        Assert.IsTrue(button.IsInteractable());
+                        button.onClick.Invoke();
+                        StringAssert.Contains("已传送至", panel.StatusText);
+                        Assert.AreEqual(target, panel.NearestDiscoveredBeaconId);
+                        AssertBeaconTextFonts(modal, chineseFont, panel.DisplayedBeaconRowCount);
+                        SoundwellSmokeHost.CaptureStoryCanvas(canvas, "world500x-beacon-" + spec.MapId + "-after-warp-zh");
+                    }
+                    Assert.AreEqual(0, root.transform.childCount);
+                }
+                finally
+                {
+                    UnityEngine.Object.DestroyImmediate(root);
+                }
+            }
+        }
+
+        private static void AssertBeaconTextFonts(Transform modal, Font expected, int rowCount)
+        {
+            var labels = modal.GetComponentsInChildren<UnityEngine.UI.Text>(true);
+            Assert.AreEqual(2 + 2 * rowCount, labels.Length);
+            foreach (var label in labels)
+                Assert.AreSame(expected, label.font, label.name);
+        }
+
+        [Test]
         public void AllFourRegions_FastTravelBeaconHud_TracksNetworkSummaryLocksWarpUnderCanvasGroupAndDisposesCleanly()
         {
             var root = new GameObject("FourRegionBeaconHudRoot");
