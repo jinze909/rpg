@@ -192,7 +192,9 @@ namespace Rpg.Soundwell
 
         private readonly Func<string, int> _getInt;
         private readonly Action<string, int> _setInt;
-        private bool _bountyClaimInProgress;
+        // A second service can share the same persisted bounty and wallet keys.
+        // Reserve synchronous claim settlement across instances on this thread.
+        [ThreadStatic] private static bool _bountyClaimInProgress;
 
         // Both merchant entry points use the same synchronous wallet/stock
         // authority. Reject nested purchases on this thread even when a callback
@@ -325,7 +327,7 @@ namespace Rpg.Soundwell
 
         public List<RpgWorld500xFieldBountyDef> ClaimCompletedBounties(RpgWorld500xMapCompletionSummary summary)
         {
-            // Storage and reward delegates may synchronously reenter this service.
+            // Storage callbacks may synchronously enter another service instance.
             if (_bountyClaimInProgress)
             {
                 return new List<RpgWorld500xFieldBountyDef>();
