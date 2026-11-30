@@ -74,6 +74,71 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void AllFourRegions_DiscountedPurchaseRejectsChangedPriceAndCanRetry()
+        {
+            const string wallet = RpgWorld500xFieldBountyAndSupplyService.WalletSaltSilverKey;
+            foreach (var spec in RpgExpandedWorldScale.AllSpecs)
+            {
+                string rankKey = RpgWorld500xRegionalReputationService.ReputationKey(spec.MapId);
+                foreach (var change in new[] { (Before: 800, After: 0), (Before: 0, After: 800),
+                    (Before: 800, After: 900) })
+                {
+                    // Simulate the authoritative rank changing during the wallet
+                    // read, after the first price was sampled.
+                    var store = new Dictionary<string, int>(StringComparer.Ordinal)
+                    {
+                        [wallet] = 100,
+                        [rankKey] = change.Before
+                    };
+                    var catalog = RpgWorld500xBountyAndSupplyCatalog.GetCampSupplies();
+                    string stockKey = null;
+                    foreach (var item in catalog)
+                        if (item.Id == "flare")
+                            stockKey = item.OwnedCountKey;
+                    Assert.IsNotEmpty(stockKey);
+                    bool changeOnRead = true;
+                    int writes = 0;
+                    Func<string, int> read = key =>
+                    {
+                        if (key == wallet && changeOnRead)
+                        {
+                            changeOnRead = false;
+                            store[rankKey] = change.After;
+                        }
+                        return store.TryGetValue(key, out int value) ? value : 0;
+                    };
+                    var haven = new RpgWorld500xCampHavenService(read,
+                        (key, value) => { writes++; store[key] = value; });
+                    int expectedCost = change.After >= 750 ? 21 : 30;
+
+                    var result = haven.TryPurchaseDiscountedSupply(spec.MapId, "flare", 1, out int charged);
+                    if (change.Before == 800 && change.After == 900)
+                    {
+                        // Same rank and effective price: the offer is still valid.
+                        Assert.AreEqual(RpgCampSupplyPurchaseStatus.Succeeded, result);
+                    }
+                    else
+                    {
+                        Assert.AreEqual(RpgCampSupplyPurchaseStatus.QuoteChanged, result);
+                        Assert.AreEqual(0, charged);
+                        Assert.AreEqual(0, writes);
+                        Assert.AreEqual(100, store[wallet]);
+                        Assert.IsFalse(store.ContainsKey(stockKey));
+                        Assert.AreEqual(change.After, store[rankKey]);
+                        Assert.AreEqual(RpgCampSupplyPurchaseStatus.Succeeded,
+                            haven.TryPurchaseDiscountedSupply(spec.MapId, "flare", 1, out charged));
+                    }
+
+                    Assert.AreEqual(expectedCost, charged);
+                    Assert.AreEqual(100 - expectedCost, store[wallet]);
+                    Assert.AreEqual(1, store[stockKey]);
+                    Assert.AreEqual(change.After, store[rankKey]);
+                    Assert.AreEqual(2, writes);
+                }
+            }
+        }
+
+        [Test]
         public void TryPurchaseDiscountedSupply_RejectsUnconfirmedWalletDebitBeforeGrantingStock()
         {
             var store = new Dictionary<string, int>(StringComparer.Ordinal);

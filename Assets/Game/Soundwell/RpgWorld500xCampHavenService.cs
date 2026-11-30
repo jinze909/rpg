@@ -277,6 +277,12 @@ namespace Rpg.Soundwell
             int unitCost = GetDiscountedUnitCost(mapId, itemId);
             long totalCostLong = (long)unitCost * quantity;
             int balance = Math.Max(0, _getInt(RpgWorld500xFieldBountyAndSupplyService.WalletSaltSilverKey));
+            // A save/reputation update during quote reads can change the price.
+            // Reject a stale discounted cost before entering wallet settlement;
+            // changes within the same effective price remain valid.
+            if (GetDiscountedUnitCost(mapId, itemId) != unitCost)
+                return RpgCampSupplyPurchaseStatus.QuoteChanged;
+
             if (totalCostLong > balance)
             {
                 return RpgCampSupplyPurchaseStatus.InsufficientSaltSilver;
