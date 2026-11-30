@@ -15,6 +15,8 @@ namespace Rpg.Tests.Editor
                 new RpgWorld500xInMemorySaveSlotStorage();
             public bool RejectMutations;
             public bool ThrowOnMutation;
+            public bool DamageOnDelete;
+            public bool ThrowAfterDelete;
 
             public bool TryRead(string storageKey, out string payload) =>
                 _inner.TryRead(storageKey, out payload);
@@ -28,7 +30,13 @@ namespace Rpg.Tests.Editor
             public void Delete(string storageKey)
             {
                 if (ThrowOnMutation) throw new InvalidOperationException("Storage unavailable");
-                if (!RejectMutations) _inner.Delete(storageKey);
+                if (RejectMutations) return;
+                if (DamageOnDelete)
+                    _inner.Write(storageKey, "partial deletion");
+                else
+                    _inner.Delete(storageKey);
+                if (ThrowAfterDelete)
+                    throw new InvalidOperationException("Delete interrupted");
             }
         }
 
@@ -77,6 +85,56 @@ namespace Rpg.Tests.Editor
                 Assert.IsTrue(manager.DeleteSlot(oldSlot));
                 Assert.IsFalse(manager.InspectSlot(oldSlot).IsOccupied);
                 Assert.AreEqual(60, manager.InspectSlot(newSlot).SaltSilverBalance);
+            }
+        }
+
+        [Test]
+        public void DeleteSlot_RecoversOriginalEnvelopeAfterPartialOrInterruptedDeletion()
+        {
+            const RpgWorld500xSaveSlotId manual = RpgWorld500xSaveSlotId.Slot1;
+            const RpgWorld500xSaveSlotId auto = RpgWorld500xSaveSlotId.AutoSave;
+            string manualKey = RpgWorld500xSaveSlotManager.GetStorageKey(manual);
+            string autoKey = RpgWorld500xSaveSlotManager.GetStorageKey(auto);
+
+            foreach (bool damage in new[] { false, true })
+            {
+                var storage = new RejectableStorage();
+                var manager = new RpgWorld500xSaveSlotManager(storage);
+                using (var boot = new RpgWorld500xSceneBootstrapper(
+                    initialMapId: RpgWorldMapId.Soundwell,
+                    overrideTileSlices: new Sprite[] { null }))
+                {
+                    boot.Driver.Facade.BountyAndSupply.AddSaltSilver(40);
+                    Assert.IsTrue(manager.TryAutoSave(boot, out _, out string error), error);
+                    Assert.IsTrue(manager.TrySaveSlot(boot, manual, out _, out error), error);
+                    Assert.IsTrue(storage.TryRead(manualKey, out string original));
+                    Assert.IsTrue(storage.TryRead(autoKey, out string originalAuto));
+
+                    // Test both a surviving damaged payload and an exception
+                    // after the adapter removed the entire slot.
+                    storage.DamageOnDelete = damage;
+                    storage.ThrowAfterDelete = !damage;
+                    Assert.IsFalse(manager.DeleteSlot(manual));
+                    Assert.IsTrue(storage.TryRead(manualKey, out string retained));
+                    Assert.AreEqual(original, retained);
+                    Assert.AreEqual(40, manager.InspectSlot(manual).SaltSilverBalance);
+                    Assert.IsTrue(storage.TryRead(autoKey, out string retainedAuto));
+                    Assert.AreEqual(originalAuto, retainedAuto);
+
+                    // Preserve even a blank occupied payload on failed delete.
+                    storage.Write(manualKey, string.Empty);
+                    Assert.IsFalse(manager.DeleteSlot(manual));
+                    Assert.IsTrue(storage.TryRead(manualKey, out retained));
+                    Assert.AreEqual(string.Empty, retained);
+                    Assert.IsTrue(manager.InspectSlot(manual).IsCorrupted);
+
+                    storage.DamageOnDelete = false;
+                    storage.ThrowAfterDelete = false;
+                    Assert.IsTrue(manager.DeleteSlot(manual));
+                    Assert.IsFalse(manager.InspectSlot(manual).IsOccupied);
+                    Assert.IsTrue(storage.TryRead(autoKey, out retainedAuto));
+                    Assert.AreEqual(originalAuto, retainedAuto);
+                }
             }
         }
 
