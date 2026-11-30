@@ -9,6 +9,59 @@ namespace Rpg.Tests.Editor
     public sealed class RpgWorld500xFourRegionWorldActivityDirectorE2ETests
     {
         [Test]
+        public void AllFourRegions_ActivityEnvironmentRejectsMalformedFramesWithoutAdvancingSharedClock()
+        {
+            var specs = RpgExpandedWorldScale.AllSpecs;
+            Assert.AreEqual(4, specs.Count);
+            foreach (var spec in specs)
+            {
+                var layout = RpgWorld500xMapLayout.Build(spec.MapId);
+                var tracker = new RpgMapExplorationTracker(spec.MapId);
+                var atmosphere = new RpgWorld500xWeatherAndTimeOfDayService(
+                    initialMinutes: 1380f, initialDay: 3, gameMinutesPerRealSecond: 1f);
+                foreach (var region in specs)
+                    atmosphere.SetWeather(region.MapId, RpgWorld500xWeatherKind.GaleStorm);
+                var director = new RpgWorld500xWorldActivityDirector(layout, tracker, atmosphere: atmosphere);
+                var before = atmosphere.ExportPersistenceState();
+                var valid = new Vector2(0.5f, 0.5f);
+                var positions = new[]
+                {
+                    new Vector2(float.NaN, 0.5f),
+                    new Vector2(0.5f, float.PositiveInfinity),
+                    new Vector2(-0.5f, 0.5f),
+                    new Vector2(layout.Width, 0.5f),
+                    new Vector2(0.5f, layout.Height)
+                };
+                foreach (var position in positions)
+                {
+                    var rejected = director.StepEnvironment(position, 180f, 180f);
+                    Assert.IsFalse(rejected.AmbientEvent.IsActive);
+                    Assert.AreEqual(3, rejected.Atmosphere.DayCount);
+                    Assert.AreEqual(1380f, rejected.Atmosphere.TimeOfDayMinutes, 0.001f);
+                    CollectionAssert.AreEquivalent(before, atmosphere.ExportPersistenceState());
+                }
+                foreach (float invalid in new[] { float.NaN, float.PositiveInfinity, float.NegativeInfinity, -1f })
+                {
+                    var badElapsed = director.StepEnvironment(valid, 180f, invalid);
+                    Assert.IsFalse(badElapsed.AmbientEvent.IsActive);
+                    CollectionAssert.AreEquivalent(before, atmosphere.ExportPersistenceState());
+                    var badDelta = director.StepEnvironment(valid, invalid, 180f);
+                    Assert.IsFalse(badDelta.AmbientEvent.IsActive);
+                    CollectionAssert.AreEquivalent(before, atmosphere.ExportPersistenceState());
+                }
+
+                var control = new RpgWorld500xWeatherAndTimeOfDayService(gameMinutesPerRealSecond: 1f);
+                control.ImportPersistenceState(before);
+                var expected = control.AdvanceRealSeconds(180f, spec.MapId);
+                var recovered = director.StepEnvironment(valid, 180f, 180f);
+                Assert.AreEqual(4, recovered.Atmosphere.DayCount);
+                Assert.AreEqual(120f, recovered.Atmosphere.TimeOfDayMinutes, 0.001f);
+                Assert.AreEqual(expected.Weather, recovered.Atmosphere.Weather);
+                CollectionAssert.AreEquivalent(control.ExportPersistenceState(), atmosphere.ExportPersistenceState());
+            }
+        }
+
+        [Test]
         public void AllFourRegions_ActivityDirectorRejectsForeignTrackerBeforeRestoringWorldFacts()
         {
             var specs = RpgExpandedWorldScale.AllSpecs;

@@ -9,6 +9,52 @@ namespace Rpg.Tests.Editor
     public sealed class RpgWorld500xWaypointNavigatorTests
     {
         [Test]
+        public void AllFourRegions_WaypointsRejectUnknownCategoriesAndRecover()
+        {
+            Assert.AreEqual(4, RpgExpandedWorldScale.AllSpecs.Count);
+            foreach (var spec in RpgExpandedWorldScale.AllSpecs)
+            {
+                var layout = RpgWorld500xMapLayout.Build(spec.MapId);
+                var marker = layout.Markers[0];
+                var center = new Vector2(marker.Tile.x + 0.5f, marker.Tile.y + 0.5f);
+                int reads = 0;
+                Func<string, int> read = _ => { reads++; return 0; };
+
+                foreach (var invalid in new[]
+                {
+                    (RpgWorld500xWaypointCategory)0,
+                    (RpgWorld500xWaypointCategory)6,
+                    (RpgWorld500xWaypointCategory)255
+                })
+                {
+                    var direct = RpgWorld500xWaypointNavigator.BuildGuidance(
+                        spec.MapId, center, invalid, marker.Id, marker.TitleZh, marker.Tile);
+                    Assert.IsFalse(direct.IsAvailable);
+                    Assert.IsFalse(direct.IsArrived);
+                    Assert.IsEmpty(direct.CompassDirectionZh);
+                    Assert.AreEqual(0f, direct.DistanceTiles);
+                    StringAssert.Contains("目标类别无效", direct.HudReadoutZh);
+                    Assert.IsFalse(RpgWorld500xWaypointNavigator.TryFindNearestTarget(
+                        layout, center, invalid, out var rejected, getInt: read));
+                    Assert.IsFalse(rejected.IsAvailable);
+                }
+                Assert.AreEqual(0, reads);
+
+                var valid = RpgWorld500xWaypointCategory.UndiscoveredLandmark;
+                var restored = RpgWorld500xWaypointNavigator.BuildGuidance(
+                    spec.MapId, center, valid, marker.Id, marker.TitleZh, marker.Tile);
+                Assert.IsTrue(restored.IsAvailable);
+                Assert.IsTrue(restored.IsArrived);
+                Assert.AreEqual(marker.Id, restored.EntityId);
+                Assert.IsTrue(RpgWorld500xWaypointNavigator.TryFindNearestTarget(
+                    layout, center, valid, out var nearest, getInt: read));
+                Assert.AreEqual(marker.Id, nearest.EntityId);
+                Assert.IsTrue(nearest.IsArrived);
+                Assert.Greater(reads, 0);
+            }
+        }
+
+        [Test]
         public void CompassDirections_ResolveAllEightCardinalsAndOrigin()
         {
             Assert.AreEqual("正东", RpgWorld500xWaypointNavigator.ResolveCompassDirectionZh(new Vector2(10f, 0f)));
