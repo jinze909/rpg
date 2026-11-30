@@ -58,6 +58,44 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void TryConsumeSupply_RejectsUnpersistableStackWithoutDebitingAndRoundTripsAtLimit()
+        {
+            var store = new Dictionary<string, int>(StringComparer.Ordinal);
+            Func<string, int> read = k => store.TryGetValue(k, out int v) ? v : 0;
+            Action<string, int> write = (k, v) => store[k] = v;
+            var shop = new RpgWorld500xFieldBountyAndSupplyService(read, write);
+            shop.AddSaltSilver(1000);
+            var service = new RpgWorld500xFieldSupplyUseService(read, write);
+
+            // Five ordinary restocks of eight 90-second lamp oils reach the
+            // existing save restore limit exactly, without injecting inventory.
+            for (int batch = 0; batch < 5; batch++)
+            {
+                Assert.AreEqual(RpgCampSupplyPurchaseStatus.Succeeded, shop.TryPurchaseSupply("lamp_oil", 8));
+                for (int i = 0; i < 8; i++)
+                    Assert.IsTrue(service.TryConsumeSupply("lamp_oil", 10f).Succeeded);
+            }
+            Assert.AreEqual(3600f, service.GetRemainingBuffSeconds("lamp_oil", 10f), 0.01f);
+            Assert.AreEqual(RpgCampSupplyPurchaseStatus.Succeeded, shop.TryPurchaseSupply("lamp_oil", 1));
+
+            var rejected = service.TryConsumeSupply("lamp_oil", 10f);
+            Assert.AreEqual(RpgFieldSupplyUseStatus.TimedBuffLimitReached, rejected.Status);
+            Assert.IsFalse(rejected.Succeeded);
+            Assert.AreEqual(1, rejected.RemainingOwnedCount);
+            Assert.AreEqual(1, shop.GetOwnedSupplyCount("lamp_oil"));
+            Assert.AreEqual(3600f, service.GetRemainingBuffSeconds("lamp_oil", 10f), 0.01f);
+            StringAssert.Contains("未消耗补给", rejected.FeedbackBannerZh);
+
+            var saved = service.ExportRemainingBuffSeconds(10f);
+            var restored = new RpgWorld500xFieldSupplyUseService(read, write);
+            Assert.AreEqual(1, restored.RestoreRemainingBuffSeconds(saved, 500f));
+            Assert.AreEqual(3600f, restored.GetRemainingBuffSeconds("lamp_oil", 500f), 0.01f);
+            Assert.IsTrue(restored.TryConsumeSupply("lamp_oil", 590f).Succeeded);
+            Assert.AreEqual(0, shop.GetOwnedSupplyCount("lamp_oil"));
+            Assert.AreEqual(3600f, restored.GetRemainingBuffSeconds("lamp_oil", 590f), 0.01f);
+        }
+
+        [Test]
         public void TryConsumeSupply_RequiresConfirmedDebitBeforeHealingOrTimedEffects()
         {
             var store = new Dictionary<string, int>(StringComparer.Ordinal);
