@@ -113,7 +113,7 @@ namespace Rpg.Tests.Editor
                         preferSafestRoute: true));
                     Assert.IsTrue(panel.LastProvisioningReceipt.FullyProvisioned);
                     Assert.AreEqual(
-                        "行囊已齐备（无需补购）",
+                        "当前路线无需补购，仍可选备辅助物资",
                         panel.FormatProvisioningBreakdownForDestination(RpgWorldMapId.MineCamp, preferSafestRoute: true));
 
                     // Traverse remaining regions and confirm readiness breakdown stays responsive.

@@ -60,7 +60,7 @@ namespace Rpg.Tests.Editor
                     RpgWorldMapId.MineCamp, allowPartialIfUnderBudget: false, preferSafestRoute: true));
                 Assert.IsTrue(ctrl.MenuRouter.ReadinessPanel.LastProvisioningReceipt.FullyProvisioned);
                 Assert.AreEqual(
-                    "行囊已齐备（无需补购）",
+                    "当前路线无需补购，仍可选备辅助物资",
                     ctrl.MenuRouter.ReadinessPanel.FormatProvisioningBreakdownForDestination(
                         RpgWorldMapId.MineCamp, preferSafestRoute: true));
 

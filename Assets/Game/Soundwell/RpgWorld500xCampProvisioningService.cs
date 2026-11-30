@@ -119,7 +119,12 @@ namespace Rpg.Soundwell
 
             if (plan.Lines == null || plan.Lines.Count == 0)
             {
-                return "行囊已齐备（无需补购）";
+                var readiness = plan.ReadinessBefore;
+                bool allPrepCategoriesReady = readiness.HasHealingStock && readiness.HasVisibilityPrep &&
+                    readiness.HasStealthOrFlarePrep && readiness.HasShortcutTools;
+                return allPrepCategoriesReady
+                    ? "行囊已齐备（无需补购）"
+                    : "当前路线无需补购，仍可选备辅助物资";
             }
 
             var sb = new StringBuilder(160);

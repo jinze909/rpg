@@ -248,7 +248,9 @@ namespace Rpg.Soundwell
         private readonly string[] _fogKeys;
         private readonly RpgWorld500xCartographyMilestone[] _milestones;
         private string _currentDistrictId = string.Empty;
-        private bool _claimInProgress;
+        // Same-thread callbacks may enter another tracker sharing this save.
+        // Reserve across instances just as expedition milestone claims do.
+        [ThreadStatic] private static bool _claimInProgress;
         private bool _recordInProgress;
 
         public RpgWorldMapId MapId => _mapId;
@@ -591,7 +593,7 @@ namespace Rpg.Soundwell
         {
             var claimed = new List<RpgWorld500xCartographyMilestone>();
             // Persistence and reward callbacks can synchronously reenter this
-            // tracker. Reserve the whole claim before consulting either callback.
+            // tracker or another tracker sharing the save. Reserve before either callback.
             if (_claimInProgress)
                 return claimed;
 
