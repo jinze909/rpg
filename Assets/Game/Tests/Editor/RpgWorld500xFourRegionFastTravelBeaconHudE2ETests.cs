@@ -68,7 +68,10 @@ namespace Rpg.Tests.Editor
             var labels = modal.GetComponentsInChildren<UnityEngine.UI.Text>(true);
             Assert.AreEqual(2 + 2 * rowCount, labels.Length);
             foreach (var label in labels)
+            {
                 Assert.AreSame(expected, label.font, label.name);
+                Assert.GreaterOrEqual(label.fontSize, 16, label.name);
+            }
         }
 
         [Test]
