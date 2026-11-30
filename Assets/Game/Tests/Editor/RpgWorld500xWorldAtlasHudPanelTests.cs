@@ -180,6 +180,76 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void WorldAtlasHudPanel_SameRegionRestoreRequiresFreshTravelAndRestConfirmation()
+        {
+            for (int path = 0; path < 4; path++)
+            {
+                var root = new GameObject("AtlasRestoredView_" + path);
+                try
+                {
+                    var manager = new RpgWorld500xSaveSlotManager(new RpgWorld500xInMemorySaveSlotStorage());
+                    using (var boot = new RpgWorld500xSceneBootstrapper(
+                        initialMapId: RpgWorldMapId.Soundwell,
+                        overrideTileSlices: new Sprite[] { null }))
+                    using (var panel = new RpgWorld500xWorldAtlasHudPanel(root.transform, boot, saveSlotManager: manager))
+                    {
+                        string snapshot = boot.ExportSaveJson();
+                        Assert.IsNotEmpty(snapshot);
+                        Assert.IsTrue(panel.Show());
+                        var modal = root.transform.Find("World500xAtlasHudPanel/AtlasModalBox");
+                        var travel = modal.Find("RegionRows/RegionRow_RedSaltHarbor/TravelButton")
+                            .GetComponent<UnityEngine.UI.Button>();
+                        var rest = modal.Find("CampRestButton").GetComponent<UnityEngine.UI.Button>();
+                        Assert.IsTrue(travel.IsInteractable());
+                        Assert.IsTrue(rest.IsInteractable());
+                        Assert.IsTrue(boot.TryImportSaveJson(snapshot, out string error), error);
+                        var facade = boot.Driver.Facade;
+                        float minutes = facade.Atmosphere.TimeOfDayMinutes;
+                        int day = facade.Atmosphere.DayCount;
+                        Vector2 position = facade.Session.Host.PlayerPosition;
+                        string saved = panel.LastCampSaveJson;
+                        Assert.IsFalse(manager.InspectSlot(RpgWorld500xSaveSlotId.AutoSave).IsOccupied);
+
+                        switch (path)
+                        {
+                            case 0: Assert.IsFalse(panel.TryClickTravelTo(RpgWorldMapId.RedSaltHarbor)); break;
+                            case 1: travel.onClick.Invoke(); break;
+                            case 2: Assert.IsFalse(panel.TryClickCampRest()); break;
+                            case 3: rest.onClick.Invoke(); break;
+                        }
+
+                        Assert.AreEqual(RpgWorldMapId.Soundwell, facade.CurrentMapId);
+                        Assert.AreEqual(minutes, facade.Atmosphere.TimeOfDayMinutes);
+                        Assert.AreEqual(day, facade.Atmosphere.DayCount);
+                        Assert.AreEqual(position, facade.Session.Host.PlayerPosition);
+                        Assert.AreEqual(saved, panel.LastCampSaveJson);
+                        Assert.IsFalse(manager.InspectSlot(RpgWorld500xSaveSlotId.AutoSave).IsOccupied);
+                        StringAssert.Contains(path < 2 ? "重新确认启程" : "重新确认休整", panel.StatusBannerText);
+                        Assert.AreEqual(4, panel.DisplayedRegionRowCount);
+
+                        if (path < 2)
+                        {
+                            Assert.IsTrue(panel.TryClickTravelTo(RpgWorldMapId.RedSaltHarbor));
+                            Assert.AreEqual(RpgWorldMapId.RedSaltHarbor, facade.CurrentMapId);
+                            StringAssert.Contains("已沿", panel.StatusBannerText);
+                        }
+                        else
+                        {
+                            Assert.IsTrue(panel.TryClickCampRest());
+                            Assert.IsTrue(manager.InspectSlot(RpgWorld500xSaveSlotId.AutoSave).IsOccupied);
+                            StringAssert.Contains("已存档", panel.StatusBannerText);
+                        }
+                    }
+                    Assert.AreEqual(0, root.transform.childCount);
+                }
+                finally
+                {
+                    Object.DestroyImmediate(root);
+                }
+            }
+        }
+
+        [Test]
         public void WorldAtlasHudPanel_RejectsStaleOriginBeforeChargingTravelTime()
         {
             var root = new GameObject("AtlasStaleOriginRoot");
