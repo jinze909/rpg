@@ -34,6 +34,8 @@ namespace Rpg.Soundwell
             new Dictionary<string, Button>(StringComparer.Ordinal);
         private RpgWorld500xRumorLoreTab _activeTab = RpgWorld500xRumorLoreTab.FieldRumors;
         private RpgWorld500xLivingWorldProgressSummary _lastProgressSummary;
+        private RpgWorldMapId? _displayedMapId;
+        private ulong _displayedRestoreRevision;
         private bool _undiscoveredOnly;
         private int _heardRumorCount;
         private int _totalRumorCount;
@@ -206,7 +208,7 @@ namespace Rpg.Soundwell
         {
             if (string.IsNullOrEmpty(npcId) ||
                 !_trackButtons.TryGetValue(npcId, out Button btn) ||
-                !CanInvoke(btn))
+                !CanInvoke(btn) || !ValidateTrackingView())
             {
                 return false;
             }
@@ -226,6 +228,13 @@ namespace Rpg.Soundwell
 
             RpgWorld500xGrandRuntimeFacade facade = _bootstrapper.Driver.Facade;
             RpgWorldMapId mapId = facade.CurrentMapId;
+            if (_displayedMapId != mapId ||
+                _displayedRestoreRevision != _bootstrapper.SaveRestoreRevision)
+            {
+                _statusText.text = string.Empty;
+            }
+            _displayedMapId = mapId;
+            _displayedRestoreRevision = _bootstrapper.SaveRestoreRevision;
             string mapNameZh = facade.Session.Host.Layout.Spec.DisplayNameZh;
             Vector2 playerPos = facade.Session.Host.PlayerPosition;
             IReadOnlyDictionary<string, int> store = _bootstrapper.Store;
@@ -367,9 +376,25 @@ namespace Rpg.Soundwell
             DestroySafe(_rootObject);
         }
 
+        private bool ValidateTrackingView()
+        {
+            if (IsDisposed || _bootstrapper.IsDisposed)
+                return false;
+
+            if (_displayedMapId == _bootstrapper.Driver.Facade.CurrentMapId &&
+                _displayedRestoreRevision == _bootstrapper.SaveRestoreRevision)
+                return true;
+
+            // A queued click can target a row from a previous map or save.
+            // Rebuild from the authoritative state and require a new click.
+            Refresh();
+            _statusText.text = "传闻记录已更新，请确认后重新追踪。";
+            return false;
+        }
+
         private void HandleTrackClicked(string markerId, string markerTitleZh)
         {
-            if (IsDisposed || _bootstrapper.IsDisposed || string.IsNullOrEmpty(markerId))
+            if (string.IsNullOrEmpty(markerId) || !ValidateTrackingView())
             {
                 return;
             }
