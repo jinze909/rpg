@@ -528,13 +528,19 @@ namespace Rpg.Soundwell
             RpgMapExplorationTracker explorationTracker,
             RpgWorld500xCachesAndShortcutsController cachesAndShortcuts)
         {
-            int totalMarkers = layout != null ? layout.Markers.Count : 0;
+            // Completion is scoped to this district tracker's region. A retired
+            // layout or exploration tracker must not contribute another region's facts
+            // or shrink the denominator while the current map is being mounted.
+            IReadOnlyList<RpgMapLandmarkMarker> markers = layout != null && layout.MapId == _mapId
+                ? layout.Markers
+                : RpgWorldLandmarkCatalog.GetMarkers(_mapId);
+            int totalMarkers = markers.Count;
             int discoveredMarkers = 0;
-            if (layout != null && explorationTracker != null)
+            if (explorationTracker != null && explorationTracker.MapId == _mapId)
             {
-                for (int i = 0; i < layout.Markers.Count; i++)
+                for (int i = 0; i < markers.Count; i++)
                 {
-                    if (explorationTracker.IsMarkerDiscovered(layout.Markers[i].Id))
+                    if (explorationTracker.IsMarkerDiscovered(markers[i].Id))
                     {
                         discoveredMarkers++;
                     }
@@ -543,8 +549,19 @@ namespace Rpg.Soundwell
 
             IReadOnlyList<RpgSupplyCacheDef> caches = RpgWorld500xContentCatalog.GetCaches(_mapId);
             IReadOnlyList<RpgWorldShortcutDef> shortcuts = RpgWorld500xContentCatalog.GetShortcuts(_mapId);
-            int lootedCaches = cachesAndShortcuts != null ? cachesAndShortcuts.LootedCacheCount : 0;
-            int unlockedShortcuts = cachesAndShortcuts != null ? cachesAndShortcuts.UnlockedShortcutCount : 0;
+            int lootedCaches = 0;
+            int unlockedShortcuts = 0;
+            if (cachesAndShortcuts != null)
+            {
+                // Query the local catalog IDs, not the controller's aggregate counts:
+                // a controller from another region has no matching IDs.
+                for (int i = 0; i < caches.Count; i++)
+                    if (cachesAndShortcuts.IsCacheLooted(caches[i].Id))
+                        lootedCaches++;
+                for (int i = 0; i < shortcuts.Count; i++)
+                    if (cachesAndShortcuts.IsShortcutUnlocked(shortcuts[i].Id))
+                        unlockedShortcuts++;
+            }
 
             IReadOnlyList<RpgStorySpotDef> spots = RpgWorld500xLivingWorldCatalog.GetStorySpots(_mapId);
             int inspectedSpots = 0;
