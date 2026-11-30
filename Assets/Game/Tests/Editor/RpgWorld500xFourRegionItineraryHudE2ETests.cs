@@ -9,6 +9,54 @@ namespace Rpg.Tests.Editor
     public sealed class RpgWorld500xFourRegionItineraryHudE2ETests
     {
         [Test]
+        public void AllFourRegions_ItineraryRejectsDepartureFromStaleOriginAndReplans()
+        {
+            var root = new GameObject("World500xStaleItineraryOriginRoot");
+            try
+            {
+                var specs = RpgExpandedWorldScale.AllSpecs;
+                Assert.AreEqual(4, specs.Count);
+                for (int i = 0; i < specs.Count; i++)
+                {
+                    var origin = specs[i].MapId;
+                    var destination = specs[(i + 1) % specs.Count].MapId;
+                    var relocated = specs[(i + 2) % specs.Count].MapId;
+                    using (var boot = new RpgWorld500xSceneBootstrapper(
+                        initialMapId: origin, overrideTileSlices: new Sprite[] { null }))
+                    using (var panel = new RpgWorld500xTravelItineraryHudPanel(root.transform, boot))
+                    {
+                        Assert.IsTrue(panel.Show(destination, elapsedSeconds: 10f));
+                        Assert.AreEqual(origin, panel.LastItinerary.OriginMapId);
+                        Assert.Greater(panel.LastItinerary.Legs.Count, 0);
+                        Assert.IsTrue(boot.SwitchMap(relocated));
+
+                        var atmosphere = boot.Driver.Facade.Atmosphere;
+                        var before = atmosphere.GetSnapshot(relocated);
+                        int wallet = boot.Driver.Facade.BountyAndSupply.SaltSilverBalance;
+                        Assert.IsTrue(panel.TryClickDepartFirstLeg());
+                        Assert.AreEqual(relocated, boot.Driver.Facade.CurrentMapId);
+                        var after = atmosphere.GetSnapshot(relocated);
+                        Assert.AreEqual(before.DayCount, after.DayCount);
+                        Assert.AreEqual(before.TimeOfDayMinutes, after.TimeOfDayMinutes);
+                        Assert.AreEqual(wallet, boot.Driver.Facade.BountyAndSupply.SaltSilverBalance);
+                        StringAssert.Contains("请确认后重新启程", panel.FeedbackText);
+                        Assert.AreEqual(relocated, panel.LastItinerary.OriginMapId);
+                        Assert.AreEqual(destination, panel.SelectedDestination);
+                        Assert.Greater(panel.LastItinerary.Legs.Count, 0);
+
+                        var next = panel.LastItinerary.Legs[0].Route.ToMap;
+                        Assert.IsTrue(panel.TryClickDepartFirstLeg());
+                        Assert.AreEqual(next, boot.Driver.Facade.CurrentMapId);
+                    }
+                }
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
         public void TravelItineraryHudPanel_PlansMultiHopHonorsActiveBuffAutoProvisionsAndClosesWithZeroLeak()
         {
             var root = new GameObject("World500xFourRegionItineraryHudE2ERoot");
