@@ -39,10 +39,14 @@ namespace Rpg.Tests.Editor
 
                         var button = panel.Find("SupplySlot_lamp_oil").GetComponent<UnityEngine.UI.Button>();
                         Assert.IsTrue(button.IsInteractable());
+                        var canvas = panel.GetComponentInParent<Canvas>();
+                        Assert.IsNotNull(canvas);
+                        SoundwellSmokeHost.CaptureStoryCanvas(canvas, "world500x-hotbar-" + spec.MapId + "-stocked-zh");
                         button.onClick.Invoke();
                         Assert.AreEqual(0, shop.GetOwnedSupplyCount("lamp_oil"));
                         StringAssert.Contains("矿灯灯油", hud.FeedbackText);
                         StringAssert.Contains("灯油照明", hud.ActiveBuffsText);
+                        SoundwellSmokeHost.CaptureStoryCanvas(canvas, "world500x-hotbar-" + spec.MapId + "-active-buff-zh");
                         hud.Refresh(120f);
                         StringAssert.Contains("无", hud.ActiveBuffsText);
                         foreach (var label in texts)
