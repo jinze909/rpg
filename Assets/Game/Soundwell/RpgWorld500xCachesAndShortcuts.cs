@@ -364,6 +364,7 @@ namespace Rpg.Soundwell
         // synchronous nested settlement across instances on the same thread.
         [ThreadStatic] private static bool interactionInProgress;
 
+        public RpgWorldMapId MapId => layout.MapId;
         public int TotalCacheCount => cachesById.Count;
         public int LootedCacheCount => lootedCaches.Count;
         public int TotalShortcutCount => shortcutsById.Count;

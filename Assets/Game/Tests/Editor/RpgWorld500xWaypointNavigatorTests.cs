@@ -243,6 +243,68 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void AllFourRegions_WaypointsRejectForeignCacheControllerAndRecover()
+        {
+            Assert.AreEqual(4, RpgExpandedWorldScale.AllSpecs.Count);
+            foreach (var spec in RpgExpandedWorldScale.AllSpecs)
+            {
+                var layout = RpgWorld500xMapLayout.Build(spec.MapId);
+                var other = spec.MapId == RpgWorldMapId.Soundwell
+                    ? RpgWorldMapId.RedSaltHarbor : RpgWorldMapId.Soundwell;
+                var saved = new Dictionary<string, int>(StringComparer.Ordinal);
+                var caches = RpgWorld500xContentCatalog.GetCaches(spec.MapId);
+                var shortcuts = RpgWorld500xContentCatalog.GetShortcuts(spec.MapId);
+                foreach (var cache in caches)
+                    saved[cache.MakinomKey] = 1;
+                foreach (var shortcut in shortcuts)
+                    saved[shortcut.MakinomKey] = 1;
+                int reads = 0;
+                int writes = 0;
+                Func<string, int> read = key =>
+                {
+                    reads++;
+                    return saved.TryGetValue(key, out int value) ? value : 0;
+                };
+                Action<string, int> write = (key, value) => { writes++; saved[key] = value; };
+                var foreign = new RpgWorld500xCachesAndShortcutsController(
+                    RpgWorld500xMapLayout.Build(other), read, write);
+                var cacheCategory = RpgWorld500xWaypointCategory.UnlootedCache;
+                var shortcutCategory = RpgWorld500xWaypointCategory.LockedShortcut;
+                var player = new Vector2(caches[0].Tile.x + 0.5f, caches[0].Tile.y + 0.5f);
+                int beforeReads = reads;
+                Assert.IsFalse(RpgWorld500xWaypointNavigator.TryFindNearestTarget(
+                    layout, player, cacheCategory, out var blocked, cachesCtrl: foreign, getInt: read));
+                Assert.IsFalse(blocked.IsAvailable);
+                Assert.IsFalse(RpgWorld500xWaypointNavigator.TryFindNearestTarget(
+                    layout, player, shortcutCategory, out blocked, cachesCtrl: foreign, getInt: read));
+                Assert.IsFalse(blocked.IsAvailable);
+                Assert.AreEqual(beforeReads, reads);
+
+                var nearby = RpgWorld500xWaypointNavigator.FindTopNearbyPointsOfInterest(
+                    layout, player, int.MaxValue, cachesCtrl: foreign, getInt: read);
+                Assert.IsFalse(nearby.Exists(p => p.Category == cacheCategory || p.Category == shortcutCategory));
+                Assert.IsTrue(nearby.Exists(p => p.Category == RpgWorld500xWaypointCategory.UndiscoveredLandmark));
+
+                // Standalone saved-state queries and matching live controllers still work.
+                Assert.IsFalse(RpgWorld500xWaypointNavigator.TryFindNearestTarget(
+                    layout, player, cacheCategory, out _, getInt: read));
+                Assert.IsFalse(RpgWorld500xWaypointNavigator.TryFindNearestTarget(
+                    layout, player, shortcutCategory, out _, getInt: read));
+                saved[caches[0].MakinomKey] = 0;
+                saved[shortcuts[0].MakinomKey] = 0;
+                var local = new RpgWorld500xCachesAndShortcutsController(layout, read, write);
+                Assert.AreEqual(spec.MapId, local.MapId);
+                Assert.IsTrue(RpgWorld500xWaypointNavigator.TryFindNearestTarget(
+                    layout, player, cacheCategory, out var cacheHit, cachesCtrl: local, getInt: read));
+                Assert.AreEqual(caches[0].Id, cacheHit.EntityId);
+                Assert.IsTrue(RpgWorld500xWaypointNavigator.TryFindNearestTarget(
+                    layout, player, shortcutCategory, out var shortcutHit, cachesCtrl: local, getInt: read));
+                Assert.AreEqual(shortcuts[0].Id, shortcutHit.EntityId);
+                Assert.AreEqual(0, writes);
+            }
+        }
+
+        [Test]
         public void LandmarkGuidanceUsesPlayerFacingTitlesAndPreservesEntityIds()
         {
             foreach (RpgExpandedMapSpec spec in RpgExpandedWorldScale.AllSpecs)
