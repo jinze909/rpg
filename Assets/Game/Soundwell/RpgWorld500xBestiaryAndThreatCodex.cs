@@ -214,6 +214,24 @@ namespace Rpg.Soundwell
 
         public RpgWorld500xDangerZoneDossier GetDossier(RpgWorldMapId mapId, string markerId)
         {
+            // A stale selection from another region is not a local dossier.
+            // Reject it before consulting persisted study flags or a fallback profile.
+            if (!IsRegionalDangerMarker(mapId, markerId))
+                return default;
+
+            return BuildValidatedDossier(mapId, markerId);
+        }
+
+        private static bool IsRegionalDangerMarker(RpgWorldMapId mapId, string markerId)
+        {
+            return Enum.IsDefined(typeof(RpgWorldMapId), mapId) &&
+                !string.IsNullOrWhiteSpace(markerId) &&
+                RpgWorldLandmarkCatalog.TryGetMarker(mapId, markerId, out RpgMapLandmarkMarker marker) &&
+                marker.Category == RpgMapMarkerCategory.DangerZone;
+        }
+
+        private RpgWorld500xDangerZoneDossier BuildValidatedDossier(RpgWorldMapId mapId, string markerId)
+        {
             RpgWorld500xThreatProfileDef profile = RpgWorld500xBestiaryCatalog.ResolveProfileForMarker(mapId, markerId);
             return new RpgWorld500xDangerZoneDossier(mapId, markerId, profile, IsStudied(markerId));
         }
@@ -226,10 +244,7 @@ namespace Rpg.Soundwell
             dossier = default;
             // Only real danger zones in the requested region can earn a study
             // reward, and a read-only codex cannot persist a study.
-            if (_studyInProgress || _setInt == null || !Enum.IsDefined(typeof(RpgWorldMapId), mapId) ||
-                string.IsNullOrWhiteSpace(markerId) ||
-                !RpgWorldLandmarkCatalog.TryGetMarker(mapId, markerId, out RpgMapLandmarkMarker marker) ||
-                marker.Category != RpgMapMarkerCategory.DangerZone)
+            if (_studyInProgress || _setInt == null || !IsRegionalDangerMarker(mapId, markerId))
             {
                 return false;
             }
@@ -238,11 +253,11 @@ namespace Rpg.Soundwell
             _studyInProgress = true;
             try
             {
-                dossier = GetDossier(mapId, marker.Id);
+                dossier = BuildValidatedDossier(mapId, markerId);
                 if (dossier.IsStudied)
                     return false;
 
-                string key = CodexKey(marker.Id);
+                string key = CodexKey(markerId);
                 _setInt(key, 1);
                 if (_getInt(key) != 1)
                     return false;
@@ -273,7 +288,9 @@ namespace Rpg.Soundwell
                     continue;
                 }
 
-                result.Add(GetDossier(layout.MapId, marker.Id));
+                var dossier = GetDossier(layout.MapId, marker.Id);
+                if (!string.IsNullOrEmpty(dossier.MarkerId))
+                    result.Add(dossier);
             }
 
             return result;
