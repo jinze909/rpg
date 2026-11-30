@@ -71,7 +71,7 @@ namespace Rpg.Tests.Editor
                     Assert.IsTrue(readiness.LastProvisioningReceipt.FullyProvisioned);
                     Assert.Greater(readiness.LastProvisioningReceipt.TotalSpentSaltSilver, 0);
                     Assert.AreEqual(
-                        "行囊已齐备（无需补购）",
+                        "当前路线无需补购，仍可选备辅助物资",
                         readiness.FormatProvisioningBreakdownForDestination(
                             RpgWorldMapId.MineCamp, preferSafestRoute: true));
 

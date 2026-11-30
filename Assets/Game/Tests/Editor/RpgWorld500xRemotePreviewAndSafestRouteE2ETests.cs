@@ -83,7 +83,8 @@ namespace Rpg.Tests.Editor
                         ctrl.Bootstrapper, elapsedSeconds: 5f, preferSafestRoute: true);
                 RpgWorld500xRegionGazetteerCard mineAfter = FindCard(safestAfter, RpgWorldMapId.MineCamp);
                 Assert.AreEqual(0, mineAfter.ProvisioningCostSaltSilver);
-                Assert.IsTrue(mineAfter.FormattedCardZh.Contains("行囊已齐备"));
+                StringAssert.Contains("当前路线无需补购，仍可选备辅助物资", mineAfter.FormattedCardZh);
+                StringAssert.DoesNotContain("行囊已齐备", mineAfter.FormattedCardZh);
 
                 ctrl.Shutdown();
                 Assert.AreEqual(0, hostGo.transform.childCount);
