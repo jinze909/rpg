@@ -10,6 +10,72 @@ namespace Rpg.Tests.Editor
     public sealed class RpgWorld500xFourRegionDistrictProgressTrackerE2ETests
     {
         [Test]
+        public void AllFourRegions_CartographyClaimsRejectNestedTrackersSharingSaveAndRecover()
+        {
+            foreach (var spec in RpgExpandedWorldScale.AllSpecs)
+            {
+                var milestones = RpgWorld500xDistrictCatalog.GetMilestones(spec.MapId);
+                Assert.GreaterOrEqual(milestones.Length, 2);
+                var first = milestones[0];
+                var store = new Dictionary<string, int>(StringComparer.Ordinal);
+                int nestedReads = 0, nestedWrites = 0, nestedSilver = 0, outerSilver = 0;
+                var nested = new RpgWorld500xDistrictProgressTracker(spec,
+                    k => { nestedReads++; return store.TryGetValue(k, out int v) ? v : 0; },
+                    (k, v) => { nestedWrites++; store[k] = v; },
+                    m => nestedSilver += m.SaltSilverReward);
+                int initialReads = nestedReads;
+                bool attempt = true;
+                bool throwOnRead = false;
+                int nestedAttempts = 0;
+                var outer = new RpgWorld500xDistrictProgressTracker(spec, k =>
+                {
+                    int captured = store.TryGetValue(k, out int v) ? v : 0;
+                    if (k == first.MakinomKey && attempt)
+                    {
+                        attempt = false;
+                        nestedAttempts++;
+                        Assert.IsEmpty(nested.ClaimEligibleMilestones(first.ThresholdPercent));
+                    }
+                    if (k == first.MakinomKey && throwOnRead)
+                        throw new InvalidOperationException("simulated persistence failure");
+                    return captured;
+                }, (k, v) => store[k] = v, m =>
+                {
+                    outerSilver += m.SaltSilverReward;
+                    nestedAttempts++;
+                    Assert.IsEmpty(nested.ClaimEligibleMilestones(100));
+                });
+                throwOnRead = true;
+                Assert.Throws<InvalidOperationException>(() => outer.ClaimEligibleMilestones(first.ThresholdPercent));
+                Assert.IsEmpty(store);
+                Assert.AreEqual(initialReads, nestedReads);
+                Assert.AreEqual(0, nestedWrites);
+                Assert.AreEqual(0, nestedSilver);
+                throwOnRead = false;
+                attempt = true;
+
+                var claimed = outer.ClaimEligibleMilestones(first.ThresholdPercent);
+                Assert.AreEqual(1, claimed.Count);
+                Assert.AreEqual(first.MakinomKey, claimed[0].MakinomKey);
+                Assert.AreEqual(first.SaltSilverReward, outerSilver);
+                Assert.AreEqual(3, nestedAttempts);
+                Assert.AreEqual(initialReads, nestedReads);
+                Assert.AreEqual(0, nestedWrites);
+                Assert.AreEqual(0, nestedSilver);
+                Assert.AreEqual(1, store[first.MakinomKey]);
+
+                int remainingSilver = 0;
+                for (int i = 1; i < milestones.Length; i++)
+                    remainingSilver += milestones[i].SaltSilverReward;
+                Assert.AreEqual(milestones.Length - 1, nested.ClaimEligibleMilestones(100).Count);
+                Assert.AreEqual(remainingSilver, nestedSilver);
+                Assert.AreEqual(milestones.Length - 1, nestedWrites);
+                Assert.IsEmpty(outer.ClaimEligibleMilestones(100));
+                Assert.AreEqual(first.SaltSilverReward, outerSilver);
+            }
+        }
+
+        [Test]
         public void AllFourRegions_DistrictCoverageAndFogPersistence_IsolatesPerRegionAndRejectsInvalidIds()
         {
             var specs = RpgExpandedWorldScale.AllSpecs;
