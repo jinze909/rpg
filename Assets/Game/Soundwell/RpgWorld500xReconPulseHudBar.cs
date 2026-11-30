@@ -93,15 +93,15 @@ namespace Rpg.Soundwell
                 bar.transform,
                 "BannerLabel",
                 new Vector2(0.34f, 0.66f), new Vector2(0.97f, 0.92f),
-                _font, 12, TextAnchor.MiddleLeft,
+                _font, 14, TextAnchor.MiddleLeft,
                 new Color(0.86f, 0.96f, 0.88f, 1f));
-            _bannerText.text = "点击「野外勘测」扫描附近暗藏补给、捷径与传闻";
+            _bannerText.text = "扫描附近补给、捷径与传闻";
 
             _pingsText = CreateText(
                 bar.transform,
                 "PingsLabel",
                 new Vector2(0.03f, 0.06f), new Vector2(0.97f, 0.62f),
-                _font, 11, TextAnchor.UpperLeft,
+                _font, 16, TextAnchor.UpperLeft,
                 new Color(0.84f, 0.90f, 0.96f, 1f));
             _pingsText.text = string.Empty;
         }
@@ -377,7 +377,7 @@ namespace Rpg.Soundwell
                 go.transform,
                 "Text",
                 Vector2.zero, Vector2.one,
-                font, 11, TextAnchor.MiddleCenter,
+                font, 14, TextAnchor.MiddleCenter,
                 Color.white);
             labelText.text = label;
             return btn;
@@ -385,7 +385,13 @@ namespace Rpg.Soundwell
 
         private static Font ResolveUiFont()
         {
-            Font font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            Font font = Resources.Load<Font>("Soundwell/Fonts/SoundwellChinese");
+            if (font != null)
+            {
+                return font;
+            }
+
+            font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             if (font == null)
             {
                 font = Resources.GetBuiltinResource<Font>("Arial.ttf");
