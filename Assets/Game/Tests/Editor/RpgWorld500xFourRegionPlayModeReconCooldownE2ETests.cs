@@ -8,6 +8,48 @@ namespace Rpg.Tests.Editor
     public sealed class RpgWorld500xFourRegionPlayModeReconCooldownE2ETests
     {
         [Test]
+        public void AllFourRegions_ReconHudWaitsForExactCooldownBoundary()
+        {
+            var specs = RpgExpandedWorldScale.AllSpecs;
+            Assert.AreEqual(4, specs.Count);
+            var host = new GameObject("FourRegionReconExactCooldown");
+            var ctrl = host.AddComponent<RpgWorld500xPlayModeController>();
+            try
+            {
+                ctrl.Initialize(
+                    overrideMap: specs[0].MapId,
+                    saveStorage: new RpgWorld500xInMemorySaveSlotStorage(),
+                    overrideTileSlices: new Sprite[] { null });
+
+                var hud = ctrl.ReconPulseHud;
+                Assert.IsNotNull(hud);
+                for (int i = 0; i < specs.Count; i++)
+                {
+                    if (i > 0)
+                        Assert.IsTrue(ctrl.Bootstrapper.Driver.SwitchMap(specs[i].MapId));
+                    float start = i * 8f;
+                    Assert.IsTrue(hud.TryClickPulseScan(start));
+                    Assert.Greater(hud.LastPingCount, 0);
+                    float boundary = start + RpgWorld500xFieldReconScannerService.DefaultCooldownSeconds;
+                    float early = boundary - 0.000025f;
+                    hud.UpdateCooldownDisplay(early);
+                    Assert.IsFalse(hud.IsScanButtonInteractable);
+                    Assert.AreEqual("冷却中 (1s)", hud.ButtonLabelText);
+                    Assert.IsFalse(hud.TryClickPulseScan(early));
+                    hud.UpdateCooldownDisplay(boundary);
+                    Assert.IsTrue(hud.IsScanButtonInteractable);
+                    Assert.IsTrue(hud.TryClickPulseScan(boundary));
+                    Assert.IsFalse(hud.IsScanButtonInteractable);
+                }
+            }
+            finally
+            {
+                ctrl.Shutdown();
+                Object.DestroyImmediate(host);
+            }
+        }
+
+        [Test]
         public void AllFourRegions_ReconHotkeyInvalidatesOldRegionPingsWithoutResettingCooldown()
         {
             IReadOnlyList<RpgExpandedMapSpec> specs = RpgExpandedWorldScale.AllSpecs;

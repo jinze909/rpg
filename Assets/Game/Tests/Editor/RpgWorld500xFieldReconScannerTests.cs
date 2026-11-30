@@ -9,6 +9,39 @@ namespace Rpg.Tests.Editor
     public sealed class RpgWorld500xFieldReconScannerTests
     {
         [Test]
+        public void AllFourRegions_ReconRejectsEveryPositiveRemainingCooldown()
+        {
+            Assert.AreEqual(4, RpgExpandedWorldScale.AllSpecs.Count);
+            foreach (var spec in RpgExpandedWorldScale.AllSpecs)
+            {
+                var cache = RpgWorld500xContentCatalog.GetCaches(spec.MapId)[0];
+                var player = new Vector2(cache.Tile.x + 0.5f, cache.Tile.y + 0.5f);
+                foreach (float cooldown in new[] { 4f, 0.00005f })
+                {
+                    int reads = 0;
+                    var scanner = new RpgWorld500xFieldReconScannerService(
+                        _ => { reads++; return 0; }, cooldown);
+                    Assert.IsTrue(scanner.TryPulseScan(spec.MapId, player, 0f,
+                        out _, out _, filterKind: RpgWorld500xReconPingKind.HiddenCache));
+                    int before = reads;
+                    float early = cooldown - 0.000025f;
+                    Assert.Greater(scanner.GetRemainingCooldown(early), 0f);
+                    Assert.IsFalse(scanner.TryPulseScan(spec.MapId, player, early,
+                        out var blocked, out var banner, filterKind: RpgWorld500xReconPingKind.HiddenCache));
+                    Assert.IsEmpty(blocked);
+                    StringAssert.Contains("冷却", banner);
+                    Assert.AreEqual(before, reads);
+                    Assert.AreEqual(0f, scanner.GetRemainingCooldown(cooldown));
+                    Assert.IsTrue(scanner.TryPulseScan(spec.MapId, player, cooldown,
+                        out var recovered, out _, filterKind: RpgWorld500xReconPingKind.HiddenCache));
+                    Assert.IsNotEmpty(recovered);
+                    Assert.AreEqual(cache.Id, recovered[0].EntityId);
+                    Assert.AreEqual(cooldown, scanner.GetRemainingCooldown(cooldown));
+                }
+            }
+        }
+
+        [Test]
         public void TryPulseScan_FindsSortedUncompletedTargetsRespectsCooldownAndFiltersCompleted()
         {
             var store = new Dictionary<string, int>(StringComparer.Ordinal);
