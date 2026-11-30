@@ -115,6 +115,74 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void AllFourRegions_StudyRejectsNestedCodexInstancesAndAllowsRetry()
+        {
+            foreach (var spec in RpgExpandedWorldScale.AllSpecs)
+            {
+                var store = new Dictionary<string, int>(StringComparer.Ordinal);
+                Func<string, int> read = k => store.TryGetValue(k, out int v) ? v : 0;
+                var catalog = new RpgWorld500xThreatCodexService();
+                var first = catalog.BuildMapDossiers(RpgWorld500xMapLayout.Build(spec.MapId))[0];
+                var otherMap = spec.MapId == RpgWorldMapId.Soundwell
+                    ? RpgWorldMapId.RedSaltHarbor : RpgWorldMapId.Soundwell;
+                var next = catalog.BuildMapDossiers(RpgWorld500xMapLayout.Build(otherMap))[0];
+                int writes = 0, rewards = 0, silver = 0;
+                bool failWrite = true, readAttempted = false;
+                Action<RpgWorld500xDangerZoneDossier> reward = d =>
+                {
+                    rewards++;
+                    silver += d.Profile.CodexStudySilverBonus;
+                };
+                var other = new RpgWorld500xThreatCodexService(
+                    read, (k, v) => { writes++; store[k] = v; }, reward);
+                var primary = new RpgWorld500xThreatCodexService(
+                    k =>
+                    {
+                        if (!readAttempted)
+                        {
+                            readAttempted = true;
+                            Assert.IsFalse(other.TryRecordDangerZoneStudied(spec.MapId, first.MarkerId, out _));
+                        }
+                        return read(k);
+                    },
+                    (k, v) =>
+                    {
+                        Assert.IsFalse(other.TryRecordDangerZoneStudied(spec.MapId, first.MarkerId, out _));
+                        if (failWrite)
+                            throw new InvalidOperationException("Storage unavailable");
+                        writes++;
+                        store[k] = v;
+                    },
+                    d =>
+                    {
+                        reward(d);
+                        Assert.IsFalse(other.TryRecordDangerZoneStudied(otherMap, next.MarkerId, out _));
+                    });
+
+                Assert.Throws<InvalidOperationException>(() =>
+                    primary.TryRecordDangerZoneStudied(spec.MapId, first.MarkerId, out _));
+                Assert.IsTrue(readAttempted);
+                Assert.AreEqual(0, writes);
+                Assert.AreEqual(0, rewards);
+                Assert.IsFalse(other.IsStudied(first.MarkerId));
+
+                failWrite = false;
+                Assert.IsTrue(primary.TryRecordDangerZoneStudied(spec.MapId, first.MarkerId, out var studied));
+                Assert.IsTrue(studied.IsStudied);
+                Assert.IsFalse(other.TryRecordDangerZoneStudied(spec.MapId, first.MarkerId, out _));
+                Assert.IsFalse(other.IsStudied(next.MarkerId));
+                Assert.AreEqual(1, writes);
+                Assert.AreEqual(1, rewards);
+                Assert.AreEqual(first.Profile.CodexStudySilverBonus, silver);
+
+                Assert.IsTrue(other.TryRecordDangerZoneStudied(otherMap, next.MarkerId, out _));
+                Assert.AreEqual(2, writes);
+                Assert.AreEqual(2, rewards);
+                Assert.AreEqual(first.Profile.CodexStudySilverBonus + next.Profile.CodexStudySilverBonus, silver);
+            }
+        }
+
+        [Test]
         public void BuildMapCodexSummaryAndFilterDossiers_AreReadOnlyAndTrackStudyProgress()
         {
             var store = new Dictionary<string, int>(StringComparer.Ordinal);
