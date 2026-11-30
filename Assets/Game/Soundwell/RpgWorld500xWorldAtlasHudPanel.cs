@@ -28,6 +28,7 @@ namespace Rpg.Soundwell
         private readonly Dictionary<RpgWorldMapId, Button> _travelButtons = new Dictionary<RpgWorldMapId, Button>();
         private RpgWorld500xWorldAtlasSummary _lastAtlasSummary;
         private RpgWorldMapId _displayedMapId;
+        private ulong _displayedRestoreRevision;
         private bool _visible;
         private bool _disposed;
 
@@ -155,7 +156,7 @@ namespace Rpg.Soundwell
         public bool TryClickTravelTo(RpgWorldMapId targetMap)
         {
             if (!CanReceiveInput() || RejectEncounterAction() ||
-                RejectStaleTravelOrigin(_displayedMapId))
+                RejectStaleTravelOrigin(_displayedMapId, _displayedRestoreRevision))
             {
                 return false;
             }
@@ -205,6 +206,8 @@ namespace Rpg.Soundwell
 
             RpgWorldMapId currentMap = _bootstrapper.Driver.Facade.CurrentMapId;
             _displayedMapId = currentMap;
+            _displayedRestoreRevision = _bootstrapper.SaveRestoreRevision;
+            ulong quotedRestoreRevision = _displayedRestoreRevision;
             RpgWorld500xAtmosphereSnapshot atmo = _bootstrapper.Driver.Facade.Atmosphere.GetSnapshot(currentMap);
             _headerText.text = "四境世界图册 · 第 " + atmo.DayCount + " 日 " + atmo.FormattedClock + " " + atmo.WeatherDisplayName;
 
@@ -238,7 +241,7 @@ namespace Rpg.Soundwell
                     rowLabel,
                     btnLabel,
                     hasDirectRoute && !encounterActive,
-                    () => HandleTravelClicked(currentMap, capturedTarget));
+                    () => HandleTravelClicked(currentMap, quotedRestoreRevision, capturedTarget));
 
                 _travelButtons[entry.MapId] = travelBtn;
             }
@@ -255,22 +258,23 @@ namespace Rpg.Soundwell
             return true;
         }
 
-        private bool RejectStaleTravelOrigin(RpgWorldMapId quotedOrigin)
+        private bool RejectStaleTravelOrigin(RpgWorldMapId quotedOrigin, ulong quotedRestoreRevision)
         {
-            if (_bootstrapper.Driver.Facade.CurrentMapId == quotedOrigin)
+            if (_bootstrapper.Driver.Facade.CurrentMapId == quotedOrigin &&
+                _bootstrapper.SaveRestoreRevision == quotedRestoreRevision)
             {
                 return false;
             }
 
-            _statusBannerText.text = "所在区域已变化，请重新确认启程";
+            _statusBannerText.text = "所在区域或存档已变化，请重新确认启程";
             Refresh();
             return true;
         }
 
-        private void HandleTravelClicked(RpgWorldMapId quotedOrigin, RpgWorldMapId targetMap)
+        private void HandleTravelClicked(RpgWorldMapId quotedOrigin, ulong quotedRestoreRevision, RpgWorldMapId targetMap)
         {
             if (IsDisposed || _bootstrapper.IsDisposed || RejectEncounterAction() ||
-                RejectStaleTravelOrigin(quotedOrigin))
+                RejectStaleTravelOrigin(quotedOrigin, quotedRestoreRevision))
             {
                 return;
             }
@@ -285,12 +289,13 @@ namespace Rpg.Soundwell
 
         private bool RejectStaleCampOrigin()
         {
-            if (_bootstrapper.Driver.Facade.CurrentMapId == _displayedMapId)
+            if (_bootstrapper.Driver.Facade.CurrentMapId == _displayedMapId &&
+                _bootstrapper.SaveRestoreRevision == _displayedRestoreRevision)
             {
                 return false;
             }
 
-            _statusBannerText.text = "所在区域已变化，请重新确认休整";
+            _statusBannerText.text = "所在区域或存档已变化，请重新确认休整";
             Refresh();
             return true;
         }
