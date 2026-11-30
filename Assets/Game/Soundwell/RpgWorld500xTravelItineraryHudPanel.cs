@@ -271,7 +271,7 @@ namespace Rpg.Soundwell
             {
                 _autoProvisionButtonLabel.text = needsProvisioning
                     ? "一键整备(" + _lastProvisioningPlan.TotalRequiredSaltSilver + "盐银)"
-                    : "行囊已齐备";
+                    : RpgWorld500xCampProvisioningService.FormatPlanBreakdownZh(_lastProvisioningPlan);
             }
 
             bool canDepart = _lastItinerary.IsReachable && _lastItinerary.HopCount > 0;
@@ -350,6 +350,15 @@ namespace Rpg.Soundwell
         {
             if (!CanClick(_autoProvisionButton))
             {
+                return;
+            }
+
+            // A region switch or save import invalidates the displayed camp quote.
+            // Replan without purchasing until the player confirms the new origin.
+            if (_lastItinerary.OriginMapId != _bootstrapper.Driver.Facade.CurrentMapId)
+            {
+                _feedbackText.text = "当前位置已变化，整备报价已更新，请确认后重新整备。";
+                Refresh(_lastElapsedSeconds);
                 return;
             }
 
@@ -571,7 +580,14 @@ namespace Rpg.Soundwell
 
         private static Font ResolveUiFont()
         {
-            Font font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            // Match the pinned font used by the Chinese world and supply HUDs.
+            Font font = Resources.Load<Font>("Soundwell/Fonts/SoundwellChinese");
+            if (font != null)
+            {
+                return font;
+            }
+
+            font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             if (font == null)
             {
                 font = Resources.GetBuiltinResource<Font>("Arial.ttf");
