@@ -187,7 +187,13 @@ namespace Rpg.Soundwell
             }
             else
             {
-                sb.AppendLine("｜行囊已齐备");
+                // No purchase is required for the current conditions, but
+                // optional preparation categories may still be missing.
+                bool allPrepCategoriesReady = readiness.HasHealingStock && readiness.HasVisibilityPrep &&
+                    readiness.HasStealthOrFlarePrep && readiness.HasShortcutTools;
+                sb.AppendLine(allPrepCategoriesReady
+                    ? "｜行囊已齐备"
+                    : "｜当前天时无需补购，仍可选备辅助物资");
             }
 
             sb.AppendLine("堪舆进度：本图 " + mapComp.OverallCompletionPercent + "%｜四境总进度 " +
