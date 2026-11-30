@@ -71,6 +71,10 @@ namespace Rpg.Soundwell
                 : DefaultCooldownSeconds;
         }
 
+        // A zero-length cooldown still requires a non-regressing scan clock.
+        public bool IsValidPulseClock(float nowSeconds) =>
+            IsFinite(nowSeconds) && nowSeconds >= 0f && nowSeconds >= _lastScanTimeSeconds;
+
         public float GetRemainingCooldown(float nowSeconds)
         {
             if (!IsFinite(nowSeconds) || nowSeconds < 0f)
@@ -136,7 +140,7 @@ namespace Rpg.Soundwell
 
             // Reject clock regression even when cooldown is configured to zero.
             // Keep the previous successful scan timestamp as the authority.
-            if (nowSeconds < _lastScanTimeSeconds)
+            if (!IsValidPulseClock(nowSeconds))
             {
                 summaryBannerZh = "勘测时钟无效";
                 return false;

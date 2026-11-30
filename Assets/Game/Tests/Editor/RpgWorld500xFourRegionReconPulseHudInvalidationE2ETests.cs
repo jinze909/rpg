@@ -107,6 +107,52 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void AllFourRegions_ReconHudRejectsRegressedClockEvenWithZeroCooldown()
+        {
+            Assert.AreEqual(4, RpgExpandedWorldScale.AllSpecs.Count);
+            foreach (var spec in RpgExpandedWorldScale.AllSpecs)
+            {
+                var root = new GameObject("ReconRegressedClock_" + spec.MapId);
+                try
+                {
+                    using (var boot = new RpgWorld500xSceneBootstrapper(
+                        initialMapId: spec.MapId, overrideTileSlices: new Sprite[] { null }))
+                    using (var bar = new RpgWorld500xReconPulseHudBar(root.transform, boot, cooldownSeconds: 0f))
+                    {
+                        Assert.IsTrue(bar.TryClickPulseScan(10f), spec.MapId.ToString());
+                        Assert.Greater(bar.LastPingCount, 0);
+                        Assert.IsTrue(bar.IsScanButtonInteractable);
+                        string banner = bar.BannerText;
+                        string pings = bar.PingsText;
+                        string label = bar.ButtonLabelText;
+                        int count = bar.LastPingCount;
+                        bar.UpdateCooldownDisplay(9f);
+                        Assert.IsFalse(bar.TryClickPulseScan(9f));
+                        Assert.AreEqual(banner, bar.BannerText);
+                        Assert.AreEqual(pings, bar.PingsText);
+                        Assert.AreEqual(label, bar.ButtonLabelText);
+                        Assert.AreEqual(count, bar.LastPingCount);
+                        // Invalid samples must not replace the clock used by the real button.
+                        var button = root.GetComponentInChildren<UnityEngine.UI.Button>(true);
+                        Assert.IsNotNull(button);
+                        button.onClick.Invoke();
+                        Assert.AreEqual(banner, bar.BannerText);
+                        Assert.AreEqual(pings, bar.PingsText);
+                        Assert.IsTrue(bar.TryClickPulseScan(10f));
+                        Assert.IsTrue(bar.TryClickPulseScan(11f));
+                        Assert.IsFalse(bar.TryClickPulseScan(10f));
+                        Assert.IsTrue(bar.IsScanButtonInteractable);
+                    }
+                    Assert.AreEqual(0, root.transform.childCount);
+                }
+                finally
+                {
+                    UnityEngine.Object.DestroyImmediate(root);
+                }
+            }
+        }
+
+        [Test]
         public void AllFourRegions_ReconHudRejectsInvalidFilterAndClockWithoutLosingPings()
         {
             Assert.AreEqual(4, RpgExpandedWorldScale.AllSpecs.Count);
