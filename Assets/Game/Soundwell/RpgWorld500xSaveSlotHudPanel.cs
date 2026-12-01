@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
+using System.Text;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -57,30 +59,31 @@ namespace Rpg.Soundwell
             _canvas = _rootObject.GetComponent<Canvas>();
             _canvas.renderMode = RenderMode.ScreenSpaceOverlay;
             _canvas.sortingOrder = 67;
+            _canvas.pixelPerfect = true;
 
             var scaler = _rootObject.AddComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution = new Vector2(1280f, 720f);
+            scaler.referenceResolution = new Vector2(960f, 540f);
 
             GameObject modal = CreateBox(
                 _rootObject.transform,
                 "SaveSlotModalBox",
                 new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                Vector2.zero, new Vector2(760f, 440f),
+                Vector2.zero, new Vector2(900f, 510f),
                 new Color(0.08f, 0.09f, 0.12f, 0.95f));
 
             _headerText = CreateText(
                 modal.transform,
                 "HeaderLabel",
                 new Vector2(0.04f, 0.88f), new Vector2(0.96f, 0.96f),
-                _font, 15, TextAnchor.MiddleLeft,
+                _font, 18, TextAnchor.MiddleLeft,
                 new Color(0.96f, 0.88f, 0.62f, 1f));
 
             _statusText = CreateText(
                 modal.transform,
                 "StatusLabel",
                 new Vector2(0.04f, 0.76f), new Vector2(0.96f, 0.87f),
-                _font, 12, TextAnchor.MiddleLeft,
+                _font, 16, TextAnchor.MiddleLeft,
                 new Color(0.84f, 0.92f, 0.96f, 1f));
 
             var rowsGo = new GameObject("SaveSlotRows", typeof(RectTransform));
@@ -160,7 +163,7 @@ namespace Rpg.Soundwell
 
             _headerText.text = "500x 大世界远征存档簿（有效档位 " + validCount + "/" + slots.Count + "）";
 
-            const float rowHeight = 64f;
+            const float rowHeight = 80f;
             const float spacing = 8f;
 
             for (int i = 0; i < slots.Count; i++)
@@ -182,11 +185,12 @@ namespace Rpg.Soundwell
                 }
                 else
                 {
-                    string custom = string.IsNullOrEmpty(s.CustomLabelZh) ? string.Empty : " · " + s.CustomLabelZh;
+                    string custom = FormatCustomLabelForDisplay(s.CustomLabelZh);
                     line = "[" + s.SlotDisplayNameZh + "] " + s.MapDisplayNameZh +
                            "｜第 " + s.DayCount + " 日 " + s.FormattedClock +
-                           "｜盐银 " + s.SaltSilverBalance + custom +
-                           "\n记录时间：" + RpgWorld500xSaveSlotManager.FormatSavedAtUtcForDisplay(s.SavedAtUtcIso) + "（世界标记 " + s.WorldFlagCount + " 项）";
+                           "｜盐银 " + s.SaltSilverBalance +
+                           "\n记录时间：" + RpgWorld500xSaveSlotManager.FormatSavedAtUtcForDisplay(s.SavedAtUtcIso) + "（世界标记 " + s.WorldFlagCount + " 项）" +
+                           (string.IsNullOrEmpty(custom) ? string.Empty : "\n备注：" + custom);
                 }
 
                 RpgWorld500xSaveSlotId capturedId = s.SlotId;
@@ -283,7 +287,7 @@ namespace Rpg.Soundwell
                 rowGo.transform,
                 "Label",
                 new Vector2(0.02f, 0.06f), new Vector2(0.65f, 0.94f),
-                _font, 12, TextAnchor.MiddleLeft,
+                _font, 16, TextAnchor.MiddleLeft,
                 Color.white);
             text.text = label;
 
@@ -415,6 +419,8 @@ namespace Rpg.Soundwell
             text.fontSize = fontSize;
             text.alignment = alignment;
             text.color = color;
+            text.supportRichText = false;
+            text.raycastTarget = false;
             return text;
         }
 
@@ -456,15 +462,42 @@ namespace Rpg.Soundwell
                 go.transform,
                 "Text",
                 Vector2.zero, Vector2.one,
-                font, 12, TextAnchor.MiddleCenter,
+                font, 16, TextAnchor.MiddleCenter,
                 interactable ? new Color(0.94f, 0.96f, 0.98f, 1f) : new Color(0.54f, 0.56f, 0.60f, 1f));
             txt.text = label;
             return btn;
         }
 
+        private static string FormatCustomLabelForDisplay(string label)
+        {
+            if (string.IsNullOrWhiteSpace(label))
+                return string.Empty;
+
+            // Keep the mandatory checkpoint metadata visible. Limit only the
+            // display copy, preserving the original label in the slot envelope.
+            const int maxElements = 18;
+            var elements = StringInfo.GetTextElementEnumerator(label);
+            var display = new StringBuilder();
+            int count = 0;
+            while (elements.MoveNext())
+            {
+                if (count++ == maxElements)
+                {
+                    display.Append('…');
+                    break;
+                }
+                string element = elements.GetTextElement();
+                foreach (char c in element)
+                    display.Append(char.IsControl(c) || char.IsWhiteSpace(c) ? ' ' : c);
+            }
+            return display.ToString();
+        }
+
         private static Font ResolveUiFont()
         {
-            Font font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            Font font = Resources.Load<Font>("Soundwell/Fonts/SoundwellChinese");
+            if (font == null)
+                font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             if (font == null)
             {
                 font = Resources.GetBuiltinResource<Font>("Arial.ttf");
