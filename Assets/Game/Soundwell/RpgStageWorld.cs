@@ -382,7 +382,7 @@ namespace Rpg.Soundwell
                     var anchor = new GameObject(ObjectPrefix + " lantern glow").transform;
                     anchor.SetParent(renderer.transform, false);
                     anchor.localPosition = new Vector3(0.2f, 1.55f, 0f);
-                    NewPointLight(anchor, new Color(1f, 0.8f, 0.48f), 3.6f, 0.95f);
+                    NewPointLight(anchor, new Color(1f, 0.8f, 0.48f), 3.6f, 0.7f);
                 }
             }
         }

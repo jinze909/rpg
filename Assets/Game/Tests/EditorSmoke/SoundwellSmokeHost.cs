@@ -1810,10 +1810,20 @@ namespace Rpg.Soundwell
             Camera previousCamera = canvas != null ? canvas.worldCamera : null;
             float previousPlane = canvas != null ? canvas.planeDistance : 100f;
             var frame = new Texture2D(width, height, TextureFormat.RGB24, false);
+            // Pixel Perfect picks its zoom from the player's screen, not from
+            // this 960x540 target. Frame exactly the 320x180 reference view
+            // the player sees, whatever size the editor's Game view has.
+            var pixelPerfect = camera.GetComponent("PixelPerfectCamera") as Behaviour;
+            bool pixelPerfectWasEnabled = pixelPerfect != null && pixelPerfect.enabled;
+            float previousSize = camera.orthographicSize;
             try
             {
                 world.Sync();
                 world.SnapCameraToFocus();
+                if (pixelPerfect != null)
+                    pixelPerfect.enabled = false;
+                camera.orthographicSize = SoundwellCameraRig.ReferenceHeight /
+                    (2f * SoundwellCameraRig.PixelsPerUnit);
                 camera.targetTexture = target;
                 if (canvas != null)
                 {
@@ -1844,6 +1854,9 @@ namespace Rpg.Soundwell
                 }
                 camera.targetTexture = previousTarget;
                 camera.transform.position = previousPosition;
+                camera.orthographicSize = previousSize;
+                if (pixelPerfect != null)
+                    pixelPerfect.enabled = pixelPerfectWasEnabled;
                 RenderTexture.active = previousActive;
                 RenderTexture.ReleaseTemporary(target);
                 if (Application.isPlaying)

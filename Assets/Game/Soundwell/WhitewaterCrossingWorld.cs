@@ -58,7 +58,7 @@ namespace Rpg.Soundwell
         protected override ICollection<string> ReplacedStageArt => Replaced;
         protected override string PlayerStageName => "S00 player";
         protected override Color GlobalLightColor => new Color(0.60f, 0.69f, 0.96f);
-        protected override float GlobalLightIntensity => 0.92f;
+        protected override float GlobalLightIntensity => 0.72f;
         protected override int FarSpanSplitX => Map.FarSpanSplitX;
         protected override bool PlayerCarriesLantern => true;
         protected override bool PropsCastLight => true;
