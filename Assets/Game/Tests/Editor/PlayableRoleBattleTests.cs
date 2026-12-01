@@ -205,6 +205,7 @@ namespace Rpg.Tests.Editor
                 yield return PressInteraction(keyboard);
                 Assert.That(rescue.GateOpen, Is.True, "Hauling the cable must raise the gate.");
                 Assert.That(OrkPartyBridge.RescueSettled, Is.False);
+                Capture(rescue.Canvas, "role-04-evacuation");
                 yield return WalkAxis(rescue, keyboard, 78.5f, horizontal: true);
                 Assert.That(Vector2.Distance(rescue.SurveyorPosition, rescue.Position), Is.LessThan(1.7f));
                 yield return PressInteraction(keyboard);
@@ -391,7 +392,10 @@ namespace Rpg.Tests.Editor
         }
 
         private static void Capture(OrkRoleEncounter encounter, string name,
-            SpriteRenderer visibleBeast = null)
+            SpriteRenderer visibleBeast = null) =>
+            Capture(encounter.View.Canvas, name, visibleBeast);
+
+        private static void Capture(Canvas hud, string name, SpriteRenderer visibleBeast = null)
         {
             const int width = 960, height = 540;
             Camera camera = Camera.main;
@@ -414,7 +418,6 @@ namespace Rpg.Tests.Editor
             var uiObject = new GameObject("Role evidence camera", typeof(Camera));
             var uiCamera = uiObject.GetComponent<Camera>();
             uiCamera.enabled = false;
-            var hud = encounter.View.Canvas;
             var previousMode = hud.renderMode;
             var previousCamera = hud.worldCamera;
             float previousPlane = hud.planeDistance;
