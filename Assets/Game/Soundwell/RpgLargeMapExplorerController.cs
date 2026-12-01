@@ -117,7 +117,10 @@ namespace Rpg.Soundwell
             ShakeRemaining = Mathf.Max(ShakeRemaining, durationSeconds);
         }
 
-        public bool StepMovement(Vector2 rawInput, float deltaTime)
+        public bool StepMovement(Vector2 rawInput, float deltaTime) =>
+            StepMovement(rawInput, deltaTime, null);
+
+        internal bool StepMovement(Vector2 rawInput, float deltaTime, Action<Vector2> onWalkableStep)
         {
             if (!IsFinite(deltaTime) || deltaTime <= 0f) return false;
 
@@ -154,6 +157,7 @@ namespace Rpg.Soundwell
                 if (candidateX.x != Position.x && IsPositionWalkable(candidateX))
                 {
                     Position = candidateX;
+                    onWalkableStep?.Invoke(Position);
                     moved = true;
                 }
 
@@ -161,6 +165,7 @@ namespace Rpg.Soundwell
                 if (candidateY.y != Position.y && IsPositionWalkable(candidateY))
                 {
                     Position = candidateY;
+                    onWalkableStep?.Invoke(Position);
                     moved = true;
                 }
             }
@@ -239,7 +244,7 @@ namespace Rpg.Soundwell
             return found;
         }
 
-        internal bool IsPositionWalkable(Vector2 worldPos)
+        private bool IsPositionWalkable(Vector2 worldPos)
         {
             const float radius = 0.28f;
             return IsTileWalkable(worldPos.x - radius, worldPos.y - radius) &&

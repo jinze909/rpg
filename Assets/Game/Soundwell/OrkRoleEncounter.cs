@@ -93,6 +93,7 @@ namespace Rpg.Soundwell
         private bool previousRigEnabled;
         private UnityEngine.Rendering.Universal.PixelPerfectCamera previousPixelCamera;
         private UnityEngine.Rendering.Universal.PixelPerfectCamera.CropFrame previousCropFrame;
+        private int previousPixelWidth, previousPixelHeight;
 
         public OrkPartyBridge Party => party;
         public bool IsConfigured => configured;
@@ -329,7 +330,8 @@ namespace Rpg.Soundwell
                 if (previousPixelCamera != null)
                 {
                     previousCropFrame = previousPixelCamera.cropFrame;
-                    previousPixelCamera.cropFrame = UnityEngine.Rendering.Universal.PixelPerfectCamera.CropFrame.None;
+                    previousPixelWidth = previousPixelCamera.refResolutionX;
+                    previousPixelHeight = previousPixelCamera.refResolutionY;
                 }
                 camera.transform.position = new Vector3(41f, 28f, -10f);
                 camera.orthographic = true;
@@ -645,7 +647,11 @@ namespace Rpg.Soundwell
                 encounterCamera.rect = previousCameraRect;
             }
             if (previousPixelCamera != null)
+            {
+                previousPixelCamera.refResolutionX = previousPixelWidth;
+                previousPixelCamera.refResolutionY = previousPixelHeight;
                 previousPixelCamera.cropFrame = previousCropFrame;
+            }
             if (previousCameraRig != null)
                 previousCameraRig.enabled = previousRigEnabled;
             if (previousCameraBrain != null)

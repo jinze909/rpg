@@ -24,7 +24,10 @@ namespace Rpg.Soundwell
         private readonly Rect previousViewport;
         private readonly Canvas canvas;
         private readonly Text prompt;
-        private readonly List<Vector2> trail = new List<Vector2>(40);
+        private readonly List<(Vector2 Point, float Distance)> trail = new List<(Vector2, float)>(128);
+        private readonly int[] companionTrailIndex = new int[3];
+        private readonly Action<Vector2> recordStep;
+        private int surveyorTrailIndex;
         private readonly List<GameObject> walkers = new List<GameObject>(3);
         private readonly List<Rigidbody2D> bodies = new List<Rigidbody2D>(3);
         private readonly string interactKey;
@@ -70,7 +73,8 @@ namespace Rpg.Soundwell
                 throw new InvalidOperationException("No standing rescuer on the Soundwell map.");
             if (bodies[0] != null) bodies[0].position = Position;
             walkers[0].transform.position = Position;
-            trail.Add(Position);
+            trail.Add((Position, 0f));
+            recordStep = RecordStep;
             root = new GameObject("Soundwell evacuation");
             root.transform.SetParent(party.transform, false);
             surveyor = Figure("Trapped surveyor", art.SurveyorFrames[0], new Vector2(43.5f, 29.5f), 31, root.transform);
@@ -149,10 +153,8 @@ namespace Rpg.Soundwell
             }
             if (!Rescued)
             {
-                Vector2 old = Position;
-                explorer.StepMovement(input.Movement, deltaTime);
-                if ((Position - old).sqrMagnitude > 0.000001f)
-                    MoveGroup(old);
+                explorer.StepMovement(input.Movement, deltaTime, recordStep);
+                MoveGroup(deltaTime);
                 if (input.Ring)
                     Interact();
             }
@@ -160,67 +162,58 @@ namespace Rpg.Soundwell
             RefreshPrompt();
         }
 
-        private void MoveGroup(Vector2 previous)
+        private void RecordStep(Vector2 point)
         {
-            walkingDistance += Vector2.Distance(previous, Position);
-            if (Vector2.Distance(Position, trail[trail.Count - 1]) >= 0.1f)
-                trail.Add(Position);
-            // Discard only the stretch behind the last companion. Keep the actual
-            // turns through the gate so followers don't chase a straight line through the wall.
-            float length = Vector2.Distance(Position, trail[trail.Count - 1]);
-            for (int i = trail.Count - 2; i >= 0; --i)
-            {
-                length += Vector2.Distance(trail[i + 1], trail[i]);
-                if (length < 4f) continue;
-                if (i > 0) trail.RemoveRange(0, i);
-                break;
-            }
+            walkingDistance += Vector2.Distance(trail[trail.Count - 1].Point, point);
+            trail.Add((point, walkingDistance));
+        }
+
+        private void MoveGroup(float deltaTime)
+        {
+            float pace = deltaTime * explorer.MoveSpeedTilesPerSecond * 1.4f;
             for (int i = 0; i < walkers.Count; i++)
             {
-                Vector2 target = i == 0 ? Position : TrailPosition((Escorting ? 0.9f : 0f) + i);
-                if (i > 0) target = FollowWalkable(walkers[i].transform.position, target,
-                    Vector2.Distance(previous, Position) * 1.2f);
+                Vector2 target = i == 0 ? Position : FollowTrail(walkers[i].transform.position,
+                    ref companionTrailIndex[i], (Escorting ? 0.9f : 0f) + i, pace);
                 if (bodies[i] != null) bodies[i].position = target;
                 walkers[i].transform.position = target;
             }
-            if (!Escorting) return;
-            Vector2 before = SurveyorPosition;
-            Vector2 after = FollowWalkable(before, TrailPosition(0.9f),
-                Vector2.Distance(previous, Position) * 1.25f);
-            surveyor.transform.position = after;
-            surveyor.sprite = art.SurveyorFrames[2 + (Mathf.FloorToInt(walkingDistance * 1.5f) & 1)];
-            if (Mathf.Abs(after.x - before.x) > 0.001f) surveyor.flipX = after.x < before.x;
+            if (Escorting)
+            {
+                Vector2 before = SurveyorPosition;
+                Vector2 after = FollowTrail(before, ref surveyorTrailIndex, 0.9f, pace);
+                surveyor.transform.position = after;
+                if ((after - before).sqrMagnitude > 0.000001f)
+                    surveyor.sprite = art.SurveyorFrames[2 + (Mathf.FloorToInt(walkingDistance * 1.5f) & 1)];
+                if (Mathf.Abs(after.x - before.x) > 0.001f) surveyor.flipX = after.x < before.x;
+            }
+
+            // Keep only path nodes that at least one follower still needs.
+            int consumed = Escorting ? surveyorTrailIndex : trail.Count - 1;
+            for (int i = 1; i < walkers.Count; i++)
+                consumed = Mathf.Min(consumed, companionTrailIndex[i]);
+            consumed = Mathf.Min(consumed, trail.Count - 1);
+            if (consumed < 64) return;
+            trail.RemoveRange(0, consumed);
+            for (int i = 1; i < walkers.Count; i++)
+                companionTrailIndex[i] -= consumed;
+            if (Escorting) surveyorTrailIndex -= consumed;
         }
 
-        private Vector2 FollowWalkable(Vector2 position, Vector2 target, float distance)
+        private Vector2 FollowTrail(Vector2 position, ref int index, float spacing, float pace)
         {
-            // Keep the followers on the same collision grid as the leader.
-            // Checking X then Y preserves the walkable path around wall corners.
-            float remaining = distance;
-            while (remaining > 0f && position != target)
+            // Pursue each accepted axis substep in order. Cutting toward the
+            // leader's latest position lets followers clip or stall at corners.
+            while (index < trail.Count && trail[index].Distance <= walkingDistance - spacing)
             {
-                float step = Mathf.Min(remaining, 0.16f);
-                remaining -= step;
-                Vector2 next = Vector2.MoveTowards(position, target, step);
-                var horizontal = new Vector2(next.x, position.y);
-                if (explorer.IsPositionWalkable(horizontal)) position = horizontal;
-                var vertical = new Vector2(position.x, next.y);
-                if (explorer.IsPositionWalkable(vertical)) position = vertical;
+                Vector2 point = trail[index].Point;
+                float distance = Vector2.Distance(position, point);
+                if (distance > pace) return Vector2.MoveTowards(position, point, pace);
+                index++;
+                position = point;
+                pace -= distance;
             }
             return position;
-        }
-
-        private Vector2 TrailPosition(float behind)
-        {
-            Vector2 last = Position;
-            for (int i = trail.Count - 1; i >= 0; i--)
-            {
-                float distance = Vector2.Distance(last, trail[i]);
-                if (distance >= behind) return Vector2.MoveTowards(last, trail[i], behind);
-                behind -= distance;
-                last = trail[i];
-            }
-            return last;
         }
 
         private void Interact()
@@ -229,6 +222,7 @@ namespace Rpg.Soundwell
             {
                 Maki.Game.Variables.Set(SurveyorClueKey, 1);
                 Maki.Game.Variables.Set(EscortKey, 1);
+                surveyorTrailIndex = trail.Count - 1;
                 surveyor.sprite = art.SurveyorFrames[1];
             }
             else if (Escorting && !GateOpen && Vector2.Distance(Position, Lever) <= Reach)
@@ -258,8 +252,8 @@ namespace Rpg.Soundwell
                 screenWidth = Screen.width;
                 screenHeight = Screen.height;
                 Canvas.ForceUpdateCanvases();
-                float bottom = Mathf.Clamp01(70f * canvas.scaleFactor / Mathf.Max(1, Screen.height));
-                camera.rect = new Rect(0f, bottom, 1f, 1f - bottom);
+                SoundwellPixelViewport.Fit(camera, 70f * canvas.scaleFactor, 0f,
+                    new Vector2Int(160, 88));
             }
             camera.transform.position = explorer.ComputeClampedCameraPosition(camera.transform.position, dt,
                 camera.orthographicSize * camera.aspect, camera.orthographicSize);
