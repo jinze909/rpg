@@ -3,6 +3,7 @@ using NUnit.Framework;
 using Rpg.Soundwell;
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.EventSystems;
 
 namespace Rpg.Tests.Editor
 {
@@ -29,6 +30,25 @@ namespace Rpg.Tests.Editor
                     Assert.IsNotNull(panel);
                     var canvas = panel.GetComponentInParent<Canvas>();
                     Assert.IsNotNull(canvas);
+                    var raycaster = canvas.GetComponent<GraphicRaycaster>();
+                    Assert.IsNotNull(raycaster, spec.MapId.ToString());
+                    var scan = panel.Find("PulseScanButton").GetComponent<Button>();
+                    Assert.AreEqual(1, panel.GetComponentsInChildren<Button>(true).Length);
+                    foreach (var graphic in panel.GetComponentsInChildren<Graphic>(true))
+                        Assert.AreEqual(graphic == scan.GetComponent<Image>(), graphic.raycastTarget,
+                            spec.MapId + ":" + graphic.name);
+                    Canvas.ForceUpdateCanvases();
+                    var events = EventSystem.current != null ? EventSystem.current :
+                        UnityEngine.Object.FindFirstObjectByType<EventSystem>();
+                    Assert.IsNotNull(events, spec.MapId.ToString());
+                    var hits = new List<RaycastResult>();
+                    RaycastCenter(raycaster, events, scan.GetComponent<RectTransform>(), hits);
+                    Assert.AreEqual(1, hits.Count, spec.MapId + ": scan target");
+                    Assert.AreSame(scan.gameObject, hits[0].gameObject, spec.MapId.ToString());
+                    RaycastCenter(raycaster, events, panel.Find("BannerLabel").GetComponent<RectTransform>(), hits);
+                    Assert.IsEmpty(hits, spec.MapId + ": passive banner");
+                    RaycastCenter(raycaster, events, panel.Find("PingsLabel").GetComponent<RectTransform>(), hits);
+                    Assert.IsEmpty(hits, spec.MapId + ": passive pings");
                     var labels = panel.GetComponentsInChildren<Text>(true);
                     Assert.AreEqual(3, labels.Length);
                     foreach (var label in labels)
@@ -57,6 +77,15 @@ namespace Rpg.Tests.Editor
                     Object.DestroyImmediate(host);
                 }
             }
+        }
+
+        private static void RaycastCenter(GraphicRaycaster raycaster, EventSystem events,
+            RectTransform rect, List<RaycastResult> hits)
+        {
+            hits.Clear();
+            Vector2 screen = RectTransformUtility.WorldToScreenPoint(null, rect.TransformPoint(rect.rect.center));
+            var pointer = new PointerEventData(events) { position = screen };
+            raycaster.Raycast(pointer, hits);
         }
 
         private static void AssertReconTextFits(Text[] labels)
