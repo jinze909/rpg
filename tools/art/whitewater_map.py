@@ -173,6 +173,10 @@ def props(ground):
     p += [(66, 27, "brazier"), (66, 37, "brazier"), (65, 36, "cable_anchor"),
           (60, 26, "cable_anchor"), (65, 34, "lantern_post"), (62, 26, "crate"),
           (63, 26, "barrel"), (59, 26, "sandbags_0")]
+    # Near span only (the far span sinks at the third bell): rail lanterns
+    # throw warm pools on the deck, and a few supplies wait at the edge.
+    p += [(52, 34, "lantern_post"), (59, 34, "lantern_post"), (55, 29, "barrel"),
+          (61, 29, "crate")]
     # The 3rd brigade camp behind the line.
     for (x, y) in ((76, 38), (80, 39), (86, 37), (77, 27), (88, 29), (84, 26)):
         p.append((x, y, "tent"))
