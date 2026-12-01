@@ -18,7 +18,8 @@ namespace Rpg.Soundwell
         private readonly OrkRoleEncounter encounter;
         private readonly Canvas canvas;
         private int focusedActor = -2;
-        private float lastAspect;
+        private int lastWidth, lastHeight;
+        private float lastScale;
         private bool disposed;
 
         public Canvas Canvas => canvas;
@@ -180,22 +181,17 @@ namespace Rpg.Soundwell
             }
             exchange.rectTransform.anchoredPosition = new Vector2(0, 119);
             exchange.rectTransform.sizeDelta = new Vector2(width - 18, 33);
-            foreach (var label in captions)
-            {
-                label.rectTransform.sizeDelta = new Vector2(width / 3f - 22, 34);
-                label.resizeTextForBestFit = true;
-                label.resizeTextMinSize = 11;
-            }
-            Camera camera = Camera.main;
-            if (camera != null)
-            {
-                float scale = canvas.scaleFactor;
-                if (float.IsNaN(scale) || float.IsInfinity(scale) || scale <= 0f)
-                    scale = 1f;
-                float lower = 160f * scale / Mathf.Max(1, Screen.height);
-                float upper = 106f * scale / Mathf.Max(1, Screen.height);
-                camera.rect = new Rect(0, lower, 1, Mathf.Max(0.25f, 1f - lower - upper));
-            }
+            // CreateButton already stretches the caption within the button's
+            // inset. Changing its sizeDelta here would extend the text past it.
+            lastWidth = Screen.width;
+            lastHeight = Screen.height;
+            lastScale = canvas.scaleFactor;
+            float scale = !float.IsNaN(lastScale) && !float.IsInfinity(lastScale) && lastScale > 0f
+                ? lastScale : 1f;
+            SoundwellPixelViewport.Fit(Camera.main,
+                (bottom.sizeDelta.y + bottom.anchoredPosition.y) * scale,
+                (top.sizeDelta.y - top.anchoredPosition.y) * scale,
+                new Vector2Int(160, 96));
         }
 
         public void Refresh(string lastExchange, bool ending)
@@ -210,10 +206,9 @@ namespace Rpg.Soundwell
             {
                 return;
             }
-            float aspect = (float)Screen.width / Mathf.Max(1, Screen.height);
-            if (!float.IsNaN(aspect) && !float.IsInfinity(aspect) && !Mathf.Approximately(aspect, lastAspect))
+            if (Screen.width != lastWidth || Screen.height != lastHeight ||
+                !Mathf.Approximately(canvas.scaleFactor, lastScale))
             {
-                lastAspect = aspect;
                 Layout();
                 if (disposed || IsDestroyedExternally())
                 {
