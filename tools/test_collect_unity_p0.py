@@ -1150,8 +1150,12 @@ class NarrativeV12WritingBaselineTests(unittest.TestCase):
         facts = (root / "NARRATIVE_FACTS.md").read_text(encoding="utf-8")
         for choice in ("[应声：“在。”]", "[离开人群]"):
             self.assertIn(choice, m00)
+        # Two-layer scripts (EDITING_RULES.md): the readable body offers the
+        # answer at each of the three calls; leaving is offered in the body
+        # and recorded at all three calls in the implementation notes.
         self.assertEqual(m00.count("[应声：“在。”]"), 3)
-        self.assertEqual(m00.count("[离开人群]"), 3)
+        self.assertGreaterEqual(m00.count("[离开人群]"), 1)
+        self.assertEqual(m00.count("identity_reveal = 离开人群"), 3)
         self.assertIn("一旦你应声，立即停止", m00)
         for outcome in ("应声第1遍", "应声第2遍", "应声第3遍",
                         "沉默", "离开人群"):
@@ -1239,7 +1243,10 @@ class NarrativeV12WritingBaselineTests(unittest.TestCase):
                 self.assertFalse((root / obsolete_name).exists(),
                                  f"Retired v1.0 draft has returned: {obsolete_name}")
         sources = sorted(root.glob("*.md"))
-        self.assertEqual(len(sources), 39)
+        # 39 v1.2 documents plus EDITING_RULES.md and OPEN_QUESTIONS.md.
+        self.assertEqual(len(sources), 41)
+        for added in ("EDITING_RULES.md", "OPEN_QUESTIONS.md"):
+            self.assertTrue((root / added).is_file(), added)
         self.assertIn("v1.2", (root / "STORY_OUTLINE.md").read_text(encoding="utf-8"))
         obsolete = ("SCENE_SCRIPT_P0_M00.md", "SCENE_SCRIPT_M03_M12.md")
         for doc in sources:
