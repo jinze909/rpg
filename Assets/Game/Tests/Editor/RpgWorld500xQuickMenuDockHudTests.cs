@@ -8,6 +8,58 @@ namespace Rpg.Tests.Editor
     public sealed class RpgWorld500xQuickMenuDockHudTests
     {
         [Test]
+        public void AllFourRegions_QuickMenuDockChineseLabelsFitAndRemainClickable()
+        {
+            var font = Resources.Load<Font>("Soundwell/Fonts/SoundwellChinese");
+            Assert.IsNotNull(font);
+            foreach (var spec in RpgExpandedWorldScale.AllSpecs)
+            {
+                var host = new GameObject("DockReadable_" + spec.MapId);
+                var ctrl = host.AddComponent<RpgWorld500xPlayModeController>();
+                try
+                {
+                    ctrl.Initialize(overrideMap: spec.MapId,
+                        saveStorage: new RpgWorld500xInMemorySaveSlotStorage(),
+                        overrideTileSlices: new Sprite[] { null });
+                    var dockRoot = host.transform.Find("World500xPlayModeUiRoot/World500xQuickMenuDockHud");
+                    Assert.IsNotNull(dockRoot);
+                    var canvas = dockRoot.GetComponent<Canvas>();
+                    var panel = dockRoot.Find("QuickMenuDockPanel");
+                    Assert.IsNotNull(panel);
+                    Canvas.ForceUpdateCanvases();
+                    var labels = panel.GetComponentsInChildren<Text>();
+                    Assert.AreEqual(16, labels.Length);
+                    foreach (var label in labels)
+                    {
+                        Assert.AreSame(font, label.font, label.text);
+                        Assert.AreEqual(16, label.fontSize, label.text);
+                        Assert.IsFalse(label.raycastTarget, label.text);
+                        Assert.GreaterOrEqual(label.rectTransform.rect.height + 1f,
+                            label.preferredHeight, label.text);
+                        Assert.GreaterOrEqual(label.rectTransform.rect.width + 1f,
+                            label.preferredWidth, label.text);
+                        Assert.IsTrue(label.GetComponentInParent<Button>().GetComponent<Image>().raycastTarget);
+                    }
+
+                    SoundwellSmokeHost.CaptureStoryCanvas(canvas,
+                        "world500x-quick-dock-" + spec.MapId + "-ready-zh");
+                    var journal = panel.Find("DockBtn_QuestJournal").GetComponent<Button>();
+                    journal.onClick.Invoke();
+                    Assert.AreEqual(RpgWorld500xModalKind.QuestJournal, ctrl.MenuRouter.ActiveModal);
+                    SoundwellSmokeHost.CaptureStoryCanvas(canvas,
+                        "world500x-quick-dock-" + spec.MapId + "-active-zh");
+                    journal.onClick.Invoke();
+                    Assert.AreEqual(RpgWorld500xModalKind.None, ctrl.MenuRouter.ActiveModal);
+                }
+                finally
+                {
+                    ctrl.Shutdown();
+                    Object.DestroyImmediate(host);
+                }
+            }
+        }
+
+        [Test]
         public void QuickMenuDockHud_ExposesAll16ModalsTogglesActiveHighlightRespectsLockAndZeroLeak()
         {
             var root = new GameObject("World500xQuickMenuDockHudTestRoot");
