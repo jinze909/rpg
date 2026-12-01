@@ -352,7 +352,7 @@ namespace Rpg.Soundwell
                     var anchor = new GameObject("Whitewater lantern glow").transform;
                     anchor.SetParent(renderer.transform, false);
                     anchor.localPosition = new Vector3(0.2f, 1.55f, 0f);
-                    NewPointLight(anchor, new Color(1f, 0.8f, 0.48f), 3.6f, 0.95f);
+                    NewPointLight(anchor, new Color(1f, 0.8f, 0.48f), 3.6f, 0.7f);
                 }
             }
         }
@@ -436,7 +436,7 @@ namespace Rpg.Soundwell
             var global = moon.GetComponent<Light2D>();
             global.lightType = Light2D.LightType.Global;
             global.color = new Color(0.60f, 0.69f, 0.96f);
-            global.intensity = 0.92f;
+            global.intensity = 0.72f;
             TargetAllSortingLayers(global);
         }
 
