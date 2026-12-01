@@ -33,6 +33,7 @@ namespace Rpg.Soundwell
         private readonly Button _overviewTabButton;
         private readonly Button _searchTabButton;
         private readonly Button _toggleScopeButton;
+        private readonly Button _toggleRouteButton;
         private readonly Button _clearSearchButton;
         private readonly Button _closeButton;
         private readonly Font _font;
@@ -143,7 +144,7 @@ namespace Rpg.Soundwell
 
             _toggleScopeButton = CreateActionButton(
                 modal.transform, "ToggleSearchScopeButton",
-                new Vector2(0.04f, 0.05f), new Vector2(0.42f, 0.13f),
+                new Vector2(0.04f, 0.05f), new Vector2(0.29f, 0.13f),
                 "检索范围：四境全图", _font,
                 () =>
                 {
@@ -156,9 +157,23 @@ namespace Rpg.Soundwell
                     Refresh();
                 });
 
+            _toggleRouteButton = CreateActionButton(
+                modal.transform, "ToggleRoutePreferenceButton",
+                new Vector2(0.31f, 0.05f), new Vector2(0.55f, 0.13f),
+                "路径：最短耗时", _font,
+                () =>
+                {
+                    if (!CanClick(_toggleRouteButton))
+                    {
+                        return;
+                    }
+
+                    TryToggleSafestRoute();
+                });
+
             _clearSearchButton = CreateActionButton(
                 modal.transform, "ClearSearchButton",
-                new Vector2(0.45f, 0.05f), new Vector2(0.70f, 0.13f),
+                new Vector2(0.57f, 0.05f), new Vector2(0.75f, 0.13f),
                 "清空关键词", _font,
                 () =>
                 {
@@ -173,7 +188,7 @@ namespace Rpg.Soundwell
 
             _closeButton = CreateActionButton(
                 modal.transform, "CloseGazetteerButton",
-                new Vector2(0.73f, 0.05f), new Vector2(0.96f, 0.13f),
+                new Vector2(0.77f, 0.05f), new Vector2(0.96f, 0.13f),
                 "关闭总录", _font,
                 () =>
                 {
@@ -349,6 +364,7 @@ namespace Rpg.Soundwell
                                "%｜补给箱 " + totalCaches + " · 捷径 " + totalShortcuts + " · 悬赏 " + totalBounties;
 
             UpdateButtonLabel(_toggleScopeButton, _filterActiveMapOnly ? "检索范围：仅本境" : "检索范围：四境全图");
+            UpdateButtonLabel(_toggleRouteButton, _preferSafestRoute ? "路径：避险优先" : "路径：最短耗时");
             UpdateTabHighlight();
 
             if (_activeTab == RpgWorld500xGazetteerHudTab.RegionOverview)
@@ -594,7 +610,13 @@ namespace Rpg.Soundwell
 
         private static Font ResolveUiFont()
         {
-            Font font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            Font font = Resources.Load<Font>("Soundwell/Fonts/SoundwellChinese");
+            if (font != null)
+            {
+                return font;
+            }
+
+            font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             if (font == null)
             {
                 font = Resources.GetBuiltinResource<Font>("Arial.ttf");

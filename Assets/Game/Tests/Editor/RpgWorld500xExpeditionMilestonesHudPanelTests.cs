@@ -3,11 +3,94 @@ using System.Collections.Generic;
 using NUnit.Framework;
 using Rpg.Soundwell;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace Rpg.Tests.Editor
 {
     public sealed class RpgWorld500xExpeditionMilestonesHudPanelTests
     {
+        [Test]
+        public void ExpeditionMilestonesHudPanel_AllFourRegions_UnclaimedFilterButtonChangesRowsWithoutPayingRewards()
+        {
+            var font = Resources.Load<Font>("Soundwell/Fonts/SoundwellChinese");
+            Assert.IsNotNull(font);
+            foreach (var spec in RpgExpandedWorldScale.AllSpecs)
+            {
+                var root = new GameObject("MilestoneFilter_" + spec.MapId);
+                var store = new Dictionary<string, int>(StringComparer.Ordinal);
+                foreach (var region in RpgExpandedWorldScale.AllSpecs)
+                    store[RpgWorld500xRegionalReputationService.ReputationKey(region.MapId)] =
+                        RpgWorld500xRegionalReputationService.SwornThreshold;
+                int writes = 0;
+                try
+                {
+                    using (var boot = new RpgWorld500xSceneBootstrapper(
+                        initialMapId: spec.MapId, overrideTileSlices: new Sprite[] { null }))
+                    using (var panel = new RpgWorld500xExpeditionMilestonesHudPanel(root.transform, boot,
+                        k => store.TryGetValue(k, out int value) ? value : 0,
+                        (k, v) => { writes++; store[k] = v; }))
+                    {
+                        var canvas = root.transform.Find("World500xExpeditionMilestonesHudPanel").GetComponent<Canvas>();
+                        var modal = canvas.transform.Find("MilestonesModalBox");
+                        var filter = modal.Find("ToggleUnclaimedFilterButton").GetComponent<Button>();
+                        var label = filter.GetComponentInChildren<Text>(true);
+                        var supply = boot.Driver.Facade.BountyAndSupply;
+                        int initialSilver = supply.SaltSilverBalance;
+                        filter.onClick.Invoke();
+                        Assert.IsFalse(panel.UnclaimedOnly);
+                        Assert.IsTrue(panel.Show());
+                        Assert.AreSame(font, label.font);
+                        Assert.AreEqual("显示：全部", label.text);
+                        Assert.AreEqual(8, panel.DisplayedMilestoneRowCount);
+                        filter.onClick.Invoke();
+                        Assert.IsTrue(panel.UnclaimedOnly);
+                        Assert.AreEqual("显示：未领取", label.text);
+                        Assert.AreEqual(8, panel.DisplayedMilestoneRowCount);
+                        Assert.AreEqual(0, writes);
+                        Assert.AreEqual(initialSilver, supply.SaltSilverBalance);
+                        canvas.enabled = false;
+                        filter.onClick.Invoke();
+                        Assert.IsTrue(panel.UnclaimedOnly);
+                        canvas.enabled = true;
+                        var group = root.AddComponent<CanvasGroup>();
+                        group.interactable = false;
+                        filter.onClick.Invoke();
+                        Assert.IsTrue(panel.UnclaimedOnly);
+                        group.interactable = true;
+                        filter.interactable = false;
+                        filter.onClick.Invoke();
+                        Assert.IsTrue(panel.UnclaimedOnly);
+                        filter.interactable = true;
+                        Assert.IsTrue(panel.TryClickClaimAllEligible());
+                        Assert.AreEqual(7, panel.DisplayedMilestoneRowCount);
+                        Assert.AreEqual(1, panel.ClaimedCount);
+                        Assert.AreEqual(0, panel.ClaimableCount);
+                        int paidWrites = writes;
+                        Assert.AreEqual(initialSilver + 300, supply.SaltSilverBalance);
+                        Canvas.ForceUpdateCanvases();
+                        Assert.GreaterOrEqual(label.rectTransform.rect.width + 1f, label.preferredWidth);
+                        Assert.GreaterOrEqual(label.rectTransform.rect.height + 1f, label.preferredHeight);
+                        SoundwellSmokeHost.CaptureStoryCanvas(canvas, "world500x-milestones-filter-" + spec.MapId + "-unclaimed-zh");
+                        filter.onClick.Invoke();
+                        Assert.IsFalse(panel.UnclaimedOnly);
+                        Assert.AreEqual(8, panel.DisplayedMilestoneRowCount);
+                        Assert.AreEqual("显示：全部", label.text);
+                        Assert.AreEqual(paidWrites, writes);
+                        Assert.AreEqual(initialSilver + 300, supply.SaltSilverBalance);
+                        SoundwellSmokeHost.CaptureStoryCanvas(canvas, "world500x-milestones-filter-" + spec.MapId + "-all-zh");
+                        boot.Dispose();
+                        filter.onClick.Invoke();
+                        Assert.IsFalse(panel.UnclaimedOnly);
+                    }
+                    Assert.AreEqual(0, root.transform.childCount);
+                }
+                finally
+                {
+                    UnityEngine.Object.DestroyImmediate(root);
+                }
+            }
+        }
+
         [Test]
         public void ExpeditionMilestonesHudPanel_AllFourRegions_RejectsReopenAfterOwnerDisposal()
         {
