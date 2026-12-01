@@ -208,7 +208,10 @@ namespace Rpg.Soundwell
             rect.pivot = pivot;
             rect.anchoredPosition = anchoredPos;
             rect.sizeDelta = size;
-            go.GetComponent<Image>().color = color;
+            var background = go.GetComponent<Image>();
+            background.color = color;
+            // Leave the gaps between action buttons transparent to pointer input.
+            background.raycastTarget = false;
             return go;
         }
 
