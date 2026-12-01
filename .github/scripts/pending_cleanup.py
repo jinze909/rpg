@@ -1,0 +1,205 @@
+#!/usr/bin/env python3
+"""Clean up codex/pending/* candidates. See production/workflow.md#候选分支清理.
+
+Rules, in order:
+  1. Open PR whose every changed file already exists, byte for byte, in codex/dev
+     (current tree or any earlier dev commit) and that has not been updated for
+     30 minutes -> comment, close, delete branch.
+  2. Open PR idle for 72 hours -> comment, close, delete branch.
+  3. codex/pending/* branch with no open PR, whose head commit belongs to some
+     PR (closed or merged) -> delete branch. The commits stay in that PR.
+  4. codex/pending/* branch with no PR at all, last commit older than 48 hours
+     -> tag archive/<branch name>, then delete branch.
+
+Never touches main, codex/dev or anything outside codex/pending/*.
+Environment: GH_TOKEN, GITHUB_REPOSITORY, DRY_RUN ("true" to only report),
+GITHUB_STEP_SUMMARY (optional). Run from a checkout of codex/dev with history.
+"""
+import collections
+import datetime as dt
+import json
+import os
+import subprocess
+import sys
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+
+REPO = os.environ["GITHUB_REPOSITORY"]
+TOKEN = os.environ["GH_TOKEN"]
+DRY = os.environ.get("DRY_RUN", "false").lower() == "true"
+DEV = "codex/dev"
+PREFIX = "codex/pending/"
+PROTECTED = {"main", DEV}
+NOW = dt.datetime.now(dt.timezone.utc)
+FRESH = dt.timedelta(minutes=30)
+IDLE = dt.timedelta(hours=72)
+ORPHAN = dt.timedelta(hours=48)
+API = "https://api.github.com/repos/" + REPO
+
+log = []
+
+
+def note(line):
+    print(line, flush=True)
+    log.append(line)
+
+
+def api(method, path, body=None, ok404=False):
+    url = path if path.startswith("http") else API + path
+    data = json.dumps(body).encode() if body is not None else None
+    req = urllib.request.Request(url, data=data, method=method, headers={
+        "Authorization": "Bearer " + TOKEN,
+        "Accept": "application/vnd.github+json",
+        "X-GitHub-Api-Version": "2022-11-28",
+        "Content-Type": "application/json",
+    })
+    for attempt in (1, 2):
+        try:
+            with urllib.request.urlopen(req, timeout=60) as r:
+                raw = r.read()
+            if method != "GET":
+                time.sleep(1)  # stay under GitHub's limit on bursts of writes
+            return json.loads(raw) if raw else None
+        except urllib.error.HTTPError as e:
+            if ok404 and e.code in (404, 422):
+                return None
+            if e.code in (500, 502, 503, 504) and attempt == 1:
+                note(f"  server error {e.code} on {method} {path}; retrying once")
+                time.sleep(10)
+                continue
+            if e.code in (403, 429) and attempt == 1:
+                wait = int(e.headers.get("Retry-After") or 60)
+                note(f"  rate limited on {method} {path}; waiting {wait}s")
+                time.sleep(min(wait, 300))
+                continue
+            raise RuntimeError(f"{method} {path}: HTTP {e.code} {e.read()[:300]!r}")
+
+
+def paged(path):
+    sep = "&" if "?" in path else "?"
+    page, out = 1, []
+    while True:
+        chunk = api("GET", f"{path}{sep}per_page=100&page={page}")
+        out.extend(chunk)
+        if len(chunk) < 100:
+            return out
+        page += 1
+
+
+def ts(s):
+    return dt.datetime.fromisoformat(s.replace("Z", "+00:00"))
+
+
+def git(*args):
+    return subprocess.run(["git", *args], capture_output=True, text=True, check=True).stdout
+
+
+def quote_ref(name):
+    return urllib.parse.quote(name, safe="/")
+
+
+def delete_branch(name, why):
+    if name in PROTECTED or not name.startswith(PREFIX):
+        note(f"  refuse to delete {name}")
+        return
+    note(f"  delete branch {name} ({why})")
+    if not DRY:
+        api("DELETE", "/git/refs/heads/" + quote_ref(name), ok404=True)
+
+
+def close_pr(pr, why, branch_in_use):
+    n = pr["number"]
+    note(f"close #{n} ({why}): {pr['title'][:90]}")
+    if not DRY:
+        api("POST", f"/issues/{n}/comments", {"body": (
+            f"自动清理：{why}。\n\n分支随后删除；提交仍保留在本 PR 里，需要时可以在本页恢复分支并重新打开。"
+            "规则见 production/workflow.md 的“候选分支清理”。")})
+        api("PATCH", f"/pulls/{n}", {"state": "closed"})
+    if pr["head"]["ref"] not in branch_in_use:
+        delete_branch(pr["head"]["ref"], f"PR #{n} closed")
+
+
+def dev_blob_index(paths):
+    """Return (current blob per path, every blob each path ever held in dev history)."""
+    cur, hist = {}, collections.defaultdict(set)
+    paths = sorted(paths)
+    for i in range(0, len(paths), 200):
+        for line in git("ls-tree", "-r", "HEAD", "--", *paths[i:i + 200]).splitlines():
+            meta, path = line.split("\t", 1)
+            cur[path] = meta.split()[2]
+    for i in range(0, len(paths), 200):
+        out = git("log", "--format=", "--raw", "--no-abbrev", "--no-renames", "HEAD", "--", *paths[i:i + 200])
+        for line in out.splitlines():
+            if line.startswith(":"):
+                meta, path = line.split("\t", 1)
+                parts = meta.split()
+                hist[path].update((parts[2], parts[3]))
+    return cur, hist
+
+
+def main():
+    prs =[p for p in paged("/pulls?state=open&base=" + urllib.parse.quote(DEV, safe=""))
+           if p["head"]["ref"].startswith(PREFIX) and p["head"]["repo"]
+           and p["head"]["repo"]["full_name"] == REPO]
+    files = {p["number"]: paged(f"/pulls/{p['number']}/files") for p in prs}
+    cur, hist = dev_blob_index({f["filename"] for fl in files.values() for f in fl})
+
+    open_heads = collections.Counter(p["head"]["ref"] for p in prs)
+    closed = set()
+    for p in prs:
+        fl = files[p["number"]]
+        updated = ts(p["updated_at"])
+        delivered = bool(fl) and all(
+            (f["filename"] not in cur) if f["status"] == "removed"
+            else (cur.get(f["filename"]) == f["sha"] or f["sha"] in hist[f["filename"]])
+            for f in fl)
+        if delivered and NOW - updated > FRESH:
+            why = "改动的每个文件都已以完全相同的内容进入 codex/dev"
+        elif NOW - updated > IDLE:
+            why = "超过 72 小时没有更新"
+        else:
+            continue
+        open_heads[p["head"]["ref"]] -= 1
+        in_use = {b for b, c in open_heads.items() if c > 0}
+        close_pr(p, why, in_use)
+        closed.add(p["number"])
+
+    still_open = {b for b, c in open_heads.items() if c > 0}
+    for b in paged("/branches"):
+        name = b["name"]
+        if not name.startswith(PREFIX) or name in still_open or b.get("protected"):
+            continue
+        sha = b["commit"]["sha"]
+        pulls = api("GET", f"/commits/{sha}/pulls") or []
+        if any(p["state"] == "open" and p["head"]["ref"] == name for p in pulls):
+            continue
+        if pulls:
+            delete_branch(name, "its PR is closed; commits kept in PR #" + str(pulls[0]["number"]))
+            continue
+        commit = api("GET", f"/commits/{sha}")
+        when = ts(commit["commit"]["committer"]["date"])
+        if NOW - when <= ORPHAN:
+            note(f"keep {name}: no PR yet, last commit {when:%Y-%m-%d %H:%M}Z (under 48 hours)")
+            continue
+        tag = "archive/" + name[len(PREFIX):]
+        existing = api("GET", "/git/ref/tags/" + quote_ref(tag), ok404=True)
+        if existing and existing["object"]["sha"] != sha:
+            tag = f"{tag}-{sha[:7]}"
+            existing = api("GET", "/git/ref/tags/" + quote_ref(tag), ok404=True)
+        note(f"archive {name} -> tag {tag}")
+        if not DRY and not existing:
+            api("POST", "/git/refs", {"ref": "refs/tags/" + tag, "sha": sha})
+        delete_branch(name, "no PR, older than 48 hours, archived as " + tag)
+
+    summary = os.environ.get("GITHUB_STEP_SUMMARY")
+    head = f"## Pending cleanup{' (dry run)' if DRY else ''}\n\nClosed PRs: {len(closed)}\n\n"
+    if summary:
+        with open(summary, "a", encoding="utf-8") as fh:
+            fh.write(head + "```\n" + "\n".join(log or ["nothing to do"]) + "\n```\n")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
