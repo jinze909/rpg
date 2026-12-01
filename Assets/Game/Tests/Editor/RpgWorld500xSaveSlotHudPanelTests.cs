@@ -31,6 +31,72 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void AllFourRegions_SaveSlotHudLongLabelsPreserveTimestampAndStoredPayload()
+        {
+            const RpgWorld500xSaveSlotId slot = RpgWorld500xSaveSlotId.Slot1;
+            string originalLabel = "<size=99>远征\n手记</size>" + new string('境', 100);
+            foreach (var spec in RpgExpandedWorldScale.AllSpecs)
+            {
+                var root = new GameObject("SaveSlotReadable_" + spec.MapId);
+                try
+                {
+                    var storage = new RpgWorld500xInMemorySaveSlotStorage();
+                    var manager = new RpgWorld500xSaveSlotManager(storage);
+                    string key = RpgWorld500xSaveSlotManager.GetStorageKey(slot);
+                    using (var boot = new RpgWorld500xSceneBootstrapper(
+                        initialMapId: spec.MapId, overrideTileSlices: new Sprite[] { null }))
+                    {
+                        boot.Driver.Facade.BountyAndSupply.AddSaltSilver(40);
+                        Assert.IsTrue(manager.TrySaveSlot(boot, slot, out _, out string error, originalLabel), error);
+                        Assert.IsTrue(storage.TryRead(key, out string originalPayload));
+                        using (var panel = new RpgWorld500xSaveSlotHudPanel(root.transform, boot, manager))
+                        {
+                            Assert.IsTrue(panel.Show());
+                            var canvas = root.transform.Find("World500xSaveSlotHudPanel").GetComponent<Canvas>();
+                            var rows = canvas.transform.Find("SaveSlotModalBox/SaveSlotRows").GetComponent<RectTransform>();
+                            var label = rows.Find("SaveSlotRow_Slot1/Label").GetComponent<UnityEngine.UI.Text>();
+                            StringAssert.Contains("盐银 40", label.text);
+                            StringAssert.Contains("\n记录时间：", label.text);
+                            StringAssert.Contains("\n备注：", label.text);
+                            StringAssert.EndsWith("…", label.text);
+                            Assert.AreEqual(3, label.text.Split('\n').Length);
+                            Assert.IsFalse(label.supportRichText);
+                            Assert.AreEqual(4, panel.DisplayedSlotRowCount);
+                            Canvas.ForceUpdateCanvases();
+                            Assert.IsTrue(canvas.pixelPerfect);
+                            var font = Resources.Load<Font>("Soundwell/Fonts/SoundwellChinese");
+                            Assert.IsNotNull(font);
+                            foreach (var text in canvas.GetComponentsInChildren<UnityEngine.UI.Text>())
+                            {
+                                Assert.AreSame(font, text.font);
+                                Assert.GreaterOrEqual(text.fontSize, 16);
+                                Assert.LessOrEqual(text.preferredHeight, text.rectTransform.rect.height + 1f, text.text);
+                                Assert.IsFalse(text.raycastTarget);
+                            }
+                            foreach (Transform child in rows)
+                            {
+                                if (!child.gameObject.activeInHierarchy)
+                                    continue;
+                                var rect = child.GetComponent<RectTransform>();
+                                Assert.GreaterOrEqual(rect.anchoredPosition.y - rect.rect.height,
+                                    -rows.rect.height - 0.1f, child.name);
+                            }
+                            panel.Refresh();
+                            Assert.IsTrue(storage.TryRead(key, out string unchanged));
+                            Assert.AreEqual(originalPayload, unchanged);
+                            Assert.AreEqual(originalLabel, manager.InspectSlot(slot).CustomLabelZh);
+                            SoundwellSmokeHost.CaptureStoryCanvas(canvas, "world500x-save-slot-long-label-" + spec.MapId);
+                        }
+                    }
+                }
+                finally
+                {
+                    UnityEngine.Object.DestroyImmediate(root);
+                }
+            }
+        }
+
+        [Test]
         public void AllFourRegions_SaveSlotHudBindsDisplayedRevisionAndProtectsUnreadableSlot()
         {
             Assert.AreEqual(4, RpgExpandedWorldScale.AllSpecs.Count);
