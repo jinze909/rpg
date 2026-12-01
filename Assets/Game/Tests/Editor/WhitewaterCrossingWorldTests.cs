@@ -1,0 +1,259 @@
+using System.Collections;
+using System.Linq;
+using NUnit.Framework;
+using Rpg.Soundwell;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.Rendering.Universal;
+using UnityEngine.SceneManagement;
+using UnityEngine.TestTools;
+using UnityEngine.UI;
+
+namespace Rpg.Tests.Editor
+{
+    // The S00 tile-map world is presentation for WhitewaterPrelude. These
+    // checks pin the one stage-to-world mapping to the authored stations, so
+    // every place the prologue lets the player reach is solid footing and
+    // every actor that belongs in the river is in the river.
+    public sealed class WhitewaterCrossingWorldTests
+    {
+        // Mirrors WhitewaterPrelude's private stage constants.
+        private const float WalkMinX = -325f, WalkMaxX = 275f, WalkReachY = 43f, LaneY = 12f;
+        private const float ClampX = 178f, BridgePostX = ClampX + 30f, FarBankLookoutX = 75f;
+        private const float EvacueeStartX = -72f, EvacueeSafeX = -265f;
+
+        private static WhitewaterCrossingMap LoadMap()
+        {
+            WhitewaterCrossingMap map = WhitewaterCrossingMap.LoadDefault();
+            Assert.That(map, Is.Not.Null, "The generated crossing map must load from Resources.");
+            return map;
+        }
+
+        private static Vector2Int Cell(WhitewaterCrossingMap map, Vector2 stage)
+        {
+            Vector2 world = map.StageToWorld(stage);
+            return new Vector2Int(Mathf.FloorToInt(world.x), Mathf.FloorToInt(world.y));
+        }
+
+        [Test]
+        public void CrossingMapIsAFullScaleRegionAroundTheBridge()
+        {
+            WhitewaterCrossingMap map = LoadMap();
+            Assert.That(map.Width, Is.GreaterThanOrEqualTo(96));
+            Assert.That(map.Height, Is.GreaterThanOrEqualTo(60));
+            Assert.That(map.RiverX1 - map.RiverX0, Is.GreaterThanOrEqualTo(20),
+                "The river must read as a river, not a ditch.");
+            // The stage's x = 0 is the boundary between the far span that
+            // sinks and the near span that holds.
+            Assert.That(map.StageToWorld(new Vector2(0f, LaneY)).x, Is.EqualTo(map.FarSpanSplitX).Within(0.001f));
+        }
+
+        [Test]
+        public void EveryReachableStagePointIsSolidFooting()
+        {
+            WhitewaterCrossingMap map = LoadMap();
+            for (float x = WalkMinX; x <= WalkMaxX; x += 5f)
+                foreach (float y in new[] { -WalkReachY, 0f, WalkReachY })
+                {
+                    Vector2 world = map.StageToWorld(new Vector2(x, LaneY + y));
+                    Assert.That(map.IsWalkableSurface(world), Is.True,
+                        $"Stage ({x}, {y}) maps to {world}, which is open water.");
+                }
+            foreach (float station in new[] { ClampX, BridgePostX, FarBankLookoutX, EvacueeStartX, EvacueeSafeX, 60f, -70f })
+            {
+                Vector2Int cell = Cell(map, new Vector2(station, LaneY));
+                Assert.That(map.IsBridge(cell.x, cell.y) || !map.IsWater(cell.x, cell.y), Is.True,
+                    $"Station x={station} must stand on the deck or the bank.");
+            }
+        }
+
+        [Test]
+        public void RiverActorsAreInOpenWater()
+        {
+            WhitewaterCrossingMap map = LoadMap();
+            // Han Qiao is swept along the upstream side of the deck, and the
+            // last boat waits in open water north of the near landing.
+            foreach (Vector2 stage in new[] { new Vector2(-70f, 92f), new Vector2(110f, 96f), new Vector2(295f, 91f) })
+            {
+                Vector2Int cell = Cell(map, stage);
+                Assert.That(map.IsWater(cell.x, cell.y) && !map.IsBridge(cell.x, cell.y), Is.True,
+                    $"Stage {stage} maps to cell {cell}, which must be open water.");
+            }
+            // The far-bank lanterns stand on the bank, not in the river.
+            foreach (Vector2 stage in new[] { new Vector2(-293f, 90f), new Vector2(-256f, 90f) })
+            {
+                Vector2Int cell = Cell(map, stage);
+                Assert.That(map.IsWater(cell.x, cell.y), Is.False, $"Lantern {stage} must be on land.");
+            }
+        }
+
+        [Test]
+        public void GeneratedSheetHasEverySpriteTheMapUses()
+        {
+            WhitewaterCrossingMap map = LoadMap();
+            var texture = Resources.Load<Texture2D>("World/Whitewater/whitewater_night");
+            Assert.That(texture, Is.Not.Null);
+            Assert.That(texture.filterMode, Is.EqualTo(FilterMode.Point));
+            Assert.That(texture.mipmapCount, Is.EqualTo(1));
+            var canvas = new GameObject("World sheet probe");
+            try
+            {
+                var world = WhitewaterCrossingWorld.Attach(canvas.transform, null);
+                Assert.That(world, Is.Not.Null);
+                Assert.That(world.GroundTilemap.GetUsedTilesCount(), Is.GreaterThan(0));
+                Assert.That(world.GroundTilemap.cellBounds.size.x, Is.EqualTo(map.Width));
+                Assert.That(world.GroundTilemap.cellBounds.size.y, Is.EqualTo(map.Height));
+                Assert.That(world.NearSpanTilemap.GetUsedTilesCount(), Is.GreaterThan(0));
+                Assert.That(world.FarSpanTilemap.GetUsedTilesCount(), Is.GreaterThan(0));
+                int props = world.WorldRoot.GetComponentsInChildren<SpriteRenderer>(true)
+                    .Count(r => r.gameObject.name.StartsWith("Whitewater prop "));
+                Assert.That(props, Is.GreaterThan(100), "The banks need real set dressing.");
+                Assert.That(world.WorldRoot.GetComponentsInChildren<SpriteRenderer>(true)
+                    .Where(r => r.gameObject.name.StartsWith("Whitewater prop ")).All(r => r.sprite != null), Is.True);
+                var lights = world.WorldRoot.GetComponentsInChildren<Light2D>(true);
+                Assert.That(lights.Count(l => l.lightType == Light2D.LightType.Global), Is.EqualTo(1));
+                Assert.That(lights.Count(l => l.lightType == Light2D.LightType.Point), Is.GreaterThan(4));
+            }
+            finally
+            {
+                Object.DestroyImmediate(canvas);
+            }
+        }
+
+        [Test]
+        public void WorldMirrorsStageActorsAndHidesTheFlatStage()
+        {
+            var root = new GameObject("World mirror probe");
+            try
+            {
+                var canvas = new GameObject("S00 Whitewater playable canvas", typeof(RectTransform), typeof(Canvas))
+                    .GetComponent<Canvas>();
+                canvas.transform.SetParent(root.transform, false);
+                canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+                var art = RpgPixelArtManifest.LoadDefault();
+                Assert.That(art, Is.Not.Null);
+                Image water = NewImage(canvas.transform, "S00 ferry water", art.HarborTiles[0], Vector2.zero);
+                Image player = NewImage(canvas.transform, "S00 player", art.FerryGuideIdle, new Vector2(178f, 12f));
+                Image menu = NewImage(canvas.transform, "S00 dialogue box", null, new Vector2(0f, -112f));
+
+                var world = WhitewaterCrossingWorld.Attach(root.transform, canvas);
+                Assert.That(world, Is.Not.Null);
+                Assert.That(water.canvasRenderer.cull, Is.True, "The flat water must give way to the tile map.");
+                Assert.That(player.canvasRenderer.cull, Is.True, "The flat actor is replaced by its world sprite.");
+                Assert.That(menu.canvasRenderer.cull, Is.False, "Dialogue UI stays on the canvas.");
+                Assert.That(world.MirrorCount, Is.EqualTo(1));
+                var sprite = world.WorldRoot.GetComponentsInChildren<SpriteRenderer>(true)
+                    .Single(r => r.gameObject.name == "S00 world S00 player");
+                Assert.That(sprite.sprite, Is.SameAs(art.FerryGuideIdle));
+                Vector2 expected = world.Map.StageToWorld(new Vector2(178f, 12f));
+                Vector3 local = sprite.transform.localPosition;
+                Assert.That(local.x, Is.EqualTo(expected.x).Within(0.6f));
+                Assert.That(local.y, Is.EqualTo(expected.y).Within(1.6f));
+
+                // The actor walks; the mirror and camera focus follow.
+                player.rectTransform.anchoredPosition = new Vector2(-200f, 30f);
+                player.rectTransform.localScale = new Vector3(-1f, 1f, 1f);
+                world.Sync();
+                Vector2 moved = world.Map.StageToWorld(new Vector2(-200f, 30f));
+                Assert.That(sprite.transform.localPosition.x, Is.EqualTo(moved.x).Within(0.6f));
+                Assert.That(sprite.flipX, Is.True);
+                Assert.That(world.CameraFocus.localPosition.x, Is.EqualTo(sprite.transform.localPosition.x).Within(0.01f));
+
+                // A hidden stage actor hides its world sprite too.
+                player.gameObject.SetActive(false);
+                world.Sync();
+                Assert.That(sprite.gameObject.activeSelf, Is.False);
+
+                Assert.That(world.WorldCamera.orthographic, Is.True);
+                Assert.That(world.WorldCamera.GetComponent<PixelPerfectCamera>(), Is.Not.Null);
+                Assert.That(world.CameraRig.VirtualCamera, Is.Not.Null);
+
+                player.gameObject.SetActive(true);
+                player.rectTransform.anchoredPosition = new Vector2(40f, 12f);
+                SoundwellSmokeHost.CaptureWorldWithCanvas(world, null, "s00-world-bridge-overview");
+            }
+            finally
+            {
+                Object.DestroyImmediate(root);
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator LivePrologueRendersTheWorldBehindItsDialogue()
+        {
+            EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            yield return new EnterPlayMode(expectDomainReload: true);
+            WhitewaterPrelude prelude = null;
+            string originalLanguage = SoundwellUiLocalization.Language;
+            try
+            {
+                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                EditorSceneManager.LoadSceneInPlayMode("Assets/Game/Scenes/Bootstrap.unity",
+                    new LoadSceneParameters(LoadSceneMode.Single));
+                float deadline = Time.realtimeSinceStartup + 5f;
+                var entrance = Object.FindFirstObjectByType<SoundwellEntrance>();
+                while (entrance == null && Time.realtimeSinceStartup < deadline)
+                {
+                    yield return null;
+                    entrance = Object.FindFirstObjectByType<SoundwellEntrance>();
+                }
+                Assert.That(entrance, Is.Not.Null);
+                entrance.OpenPrelude();
+                yield return null;
+                prelude = entrance.GetComponentInChildren<WhitewaterPrelude>(true);
+                Assert.That(prelude, Is.Not.Null);
+                WhitewaterCrossingWorld world = prelude.CrossingWorld;
+                Assert.That(world, Is.Not.Null, "The live prologue must build its tile-map world.");
+                Assert.That(world.WorldCamera.depth, Is.GreaterThan(
+                    Camera.main != null ? Camera.main.depth : float.MinValue));
+                for (int i = 0; i < 3; i++)
+                    yield return null;
+                SoundwellSmokeHost.CaptureWhitewater(prelude, "s00-world-roll-call");
+
+                Click(prelude, "S00 choice 0"); // answer the roll call
+                Click(prelude, "S00 choice 0"); // ask about the wrench
+                Assert.That(prelude.Phase, Is.EqualTo(1));
+                var walker = typeof(WhitewaterPrelude).GetField("walker",
+                    System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+                Assert.That(walker, Is.Not.Null);
+                foreach (var stop in new[] { (new Vector2(-60f, 0f), "s00-world-mid-bridge"),
+                                             (new Vector2(150f, 10f), "s00-world-near-clamp") })
+                {
+                    walker.SetValue(prelude, stop.Item1);
+                    for (int i = 0; i < 4; i++)
+                        yield return null;
+                    Vector2 feet = world.Map.StageToWorld(new Vector2(stop.Item1.x, LaneY + stop.Item1.y));
+                    Vector3 local = world.PlayerWorldPosition - world.WorldRoot.position;
+                    Assert.That(local.x, Is.EqualTo(feet.x).Within(0.6f),
+                        "The world player must stand where the prologue's walker is.");
+                    SoundwellSmokeHost.CaptureWhitewater(prelude, stop.Item2);
+                }
+            }
+            finally
+            {
+                if (prelude != null)
+                    prelude.Close();
+                SoundwellUiLocalization.SetLanguage(originalLanguage);
+            }
+            yield return new ExitPlayMode();
+        }
+
+        private static void Click(WhitewaterPrelude prelude, string name)
+        {
+            prelude.GetComponentsInChildren<Button>(true)
+                .Single(button => button.gameObject.name == name).onClick.Invoke();
+        }
+
+        private static Image NewImage(Transform parent, string name, Sprite sprite, Vector2 position)
+        {
+            var go = new GameObject(name, typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+            go.transform.SetParent(parent, false);
+            var image = go.GetComponent<Image>();
+            image.sprite = sprite;
+            image.rectTransform.anchorMin = image.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
+            image.rectTransform.anchoredPosition = position;
+            image.rectTransform.sizeDelta = new Vector2(32f, 48f);
+            return image;
+        }
+    }
+}

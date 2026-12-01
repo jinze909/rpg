@@ -1781,7 +1781,77 @@ namespace Rpg.Soundwell
         {
             var canvas = prelude.GetComponentsInChildren<Canvas>(true).SingleOrDefault(
                 candidate => candidate.gameObject.name == "S00 Whitewater playable canvas");
-            CaptureStoryCanvas(canvas, stage);
+            WhitewaterCrossingWorld world = prelude.CrossingWorld;
+            if (world != null && world.WorldCamera != null)
+                CaptureWorldWithCanvas(world, canvas, stage);
+            else
+                CaptureStoryCanvas(canvas, stage);
+        }
+
+        // The live S00 is the tile-map world camera plus the dialogue canvas
+        // on top. Render both through the world camera in one pass: the
+        // overlay canvas is briefly presented on that camera, as the real
+        // overlay is omitted by Camera.Render().
+        public static void CaptureWorldWithCanvas(WhitewaterCrossingWorld world, Canvas canvas, string stage)
+        {
+            if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null)
+                return;
+            Require(world != null && world.WorldCamera != null,
+                $"GameView evidence needs the live crossing world camera: {stage}");
+
+            const int width = 960;
+            const int height = 540;
+            Camera camera = world.WorldCamera;
+            var target = RenderTexture.GetTemporary(width, height, 24);
+            var previousActive = RenderTexture.active;
+            var previousTarget = camera.targetTexture;
+            Vector3 previousPosition = camera.transform.position;
+            RenderMode previousMode = canvas != null ? canvas.renderMode : RenderMode.ScreenSpaceOverlay;
+            Camera previousCamera = canvas != null ? canvas.worldCamera : null;
+            float previousPlane = canvas != null ? canvas.planeDistance : 100f;
+            var frame = new Texture2D(width, height, TextureFormat.RGB24, false);
+            try
+            {
+                world.Sync();
+                world.SnapCameraToFocus();
+                camera.targetTexture = target;
+                if (canvas != null)
+                {
+                    canvas.renderMode = RenderMode.ScreenSpaceCamera;
+                    canvas.worldCamera = camera;
+                    canvas.planeDistance = 1f;
+                }
+                Canvas.ForceUpdateCanvases();
+                camera.Render();
+
+                RenderTexture.active = target;
+                frame.ReadPixels(new Rect(0, 0, width, height), 0, 0);
+                frame.Apply();
+                var colors = frame.GetPixels32().Where((_, index) => index % 173 == 0).Distinct();
+                Require(colors.Take(7).Count() == 7,
+                    $"The GameView capture was blank or incomplete: {stage}");
+                const string directory = "artifacts/p0/story";
+                Directory.CreateDirectory(directory);
+                File.WriteAllBytes(Path.Combine(directory, stage + ".png"), frame.EncodeToPNG());
+            }
+            finally
+            {
+                if (canvas != null)
+                {
+                    canvas.renderMode = previousMode;
+                    canvas.worldCamera = previousCamera;
+                    canvas.planeDistance = previousPlane;
+                }
+                camera.targetTexture = previousTarget;
+                camera.transform.position = previousPosition;
+                RenderTexture.active = previousActive;
+                RenderTexture.ReleaseTemporary(target);
+                if (Application.isPlaying)
+                    Destroy(frame);
+                else
+                    DestroyImmediate(frame);
+                Canvas.ForceUpdateCanvases();
+            }
         }
 
         private static void RequireBeastPose(
