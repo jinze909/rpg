@@ -30,7 +30,8 @@ namespace Rpg.Soundwell
             int hazardousRegionCount = 0,
             string worldWeatherBulletinZh = "",
             string worldReputationSummaryZh = "",
-            string milestoneSummaryZh = "")
+            string milestoneSummaryZh = "",
+            bool totalOwnedSupplyItemsOverflowed = false)
         {
             MapId = mapId;
             MapDisplayNameZh = mapDisplayNameZh ?? string.Empty;
@@ -44,6 +45,7 @@ namespace Rpg.Soundwell
             CampDiscountPercent = campDiscountPercent;
             SaltSilverBalance = saltSilverBalance;
             TotalOwnedSupplyItems = totalOwnedSupplyItems;
+            TotalOwnedSupplyItemsOverflowed = totalOwnedSupplyItemsOverflowed;
             ActiveMapCompletionPercent = activeMapCompletionPercent;
             GlobalWorldCompletionPercent = globalWorldCompletionPercent;
             ClaimableMilestoneCount = claimableMilestoneCount;
@@ -69,6 +71,12 @@ namespace Rpg.Soundwell
         public int CampDiscountPercent { get; }
         public int SaltSilverBalance { get; }
         public int TotalOwnedSupplyItems { get; }
+        public bool TotalOwnedSupplyItemsOverflowed { get; }
+        public string TotalOwnedSupplyItemsDisplayZh =>
+            FormatOwnedSupplyCount(TotalOwnedSupplyItems, TotalOwnedSupplyItemsOverflowed);
+
+        internal static string FormatOwnedSupplyCount(int cappedCount, bool overflowed) =>
+            cappedCount.ToString() + (overflowed ? "+" : string.Empty);
         public int ActiveMapCompletionPercent { get; }
         public int GlobalWorldCompletionPercent { get; }
         public int ClaimableMilestoneCount { get; }
@@ -137,8 +145,9 @@ namespace Rpg.Soundwell
                 totalSupplyCount += facade.BountyAndSupply.GetOwnedSupplyCount(supplyDefs[i].Id);
             }
             int totalSupplies = (int)Math.Min(int.MaxValue, totalSupplyCount);
-            string supplyCountZh = totalSupplyCount > int.MaxValue
-                ? totalSupplies + "+" : totalSupplies.ToString();
+            bool supplyCountOverflowed = totalSupplyCount > int.MaxValue;
+            string supplyCountZh = RpgWorld500xExpeditionDigest.FormatOwnedSupplyCount(
+                totalSupplies, supplyCountOverflowed);
 
             RpgWorld500xMapCompletionSummary mapComp = facade.GetCompletionSummary();
 
@@ -231,7 +240,8 @@ namespace Rpg.Soundwell
                 worldWeather.HazardousRegionCount,
                 worldWeather.WorldBulletinZh,
                 worldRep.SummaryLineZh,
-                milestoneSummary.SummaryLineZh);
+                milestoneSummary.SummaryLineZh,
+                supplyCountOverflowed);
         }
 
         private static string ResolveNextObjectiveHintZh(

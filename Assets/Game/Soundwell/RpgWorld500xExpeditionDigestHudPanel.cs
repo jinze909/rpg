@@ -209,7 +209,7 @@ namespace Rpg.Soundwell
                                      "｜" + _lastDigest.WeatherDisplayNameZh +
                                      "｜" + _lastDigest.FactionNameZh + "「" + _lastDigest.ReputationRankZh + "」" +
                                      "｜盐银 " + _lastDigest.SaltSilverBalance +
-                                     "｜随身补给 " + _lastDigest.TotalOwnedSupplyItems + " 件";
+                                     "｜随身补给 " + _lastDigest.TotalOwnedSupplyItemsDisplayZh + " 件";
 
             _riskBannerImage.color = ResolveRiskColor(_lastDigest.TravelRiskLevel);
             _riskBannerText.text = ResolveRiskLabelZh(_lastDigest.TravelRiskLevel) +
