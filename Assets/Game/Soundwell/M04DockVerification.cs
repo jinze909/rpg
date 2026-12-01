@@ -169,7 +169,8 @@ namespace Rpg.Soundwell
             var border = band.AddComponent<Outline>();
             border.effectColor = new Color(0.62f, 0.55f, 0.40f);
             border.effectDistance = Vector2.one;
-            Text label = SoundwellUiTheme.CreateLabel(rect, 18, Vector2.zero, Vector2.zero);
+            Text label = SoundwellUiTheme.CreateLabel(rect, 18, Vector2.zero, Vector2.zero,
+                new Color32(224, 233, 222, 255));
             label.rectTransform.anchorMin = Vector2.zero;
             label.rectTransform.anchorMax = Vector2.one;
             label.rectTransform.offsetMin = new Vector2(8f, 2f);
