@@ -9,6 +9,82 @@ namespace Rpg.Tests.Editor
     public sealed class RpgWorld500xBestiaryHudPanelTests
     {
         [Test]
+        public void BestiaryHudPanel_AllFourRegions_NativeReadableRowsFitWithoutExtraRewards()
+        {
+            var font = Resources.Load<Font>("Soundwell/Fonts/SoundwellChinese");
+            Assert.IsNotNull(font);
+            foreach (var spec in RpgExpandedWorldScale.AllSpecs)
+            {
+                var root = new GameObject("BestiaryNativeReadable_" + spec.MapId);
+                try
+                {
+                    using (var boot = new RpgWorld500xSceneBootstrapper(
+                        initialMapId: spec.MapId, overrideTileSlices: new Sprite[] { null }))
+                    using (var panel = new RpgWorld500xBestiaryHudPanel(root.transform, boot))
+                    {
+                        var facade = boot.Driver.Facade;
+                        var dossiers = facade.ThreatCodex.BuildMapDossiers(facade.Session.Host.Layout);
+                        Assert.Greater(dossiers.Count, 0);
+                        int wallet = facade.BountyAndSupply.SaltSilverBalance;
+                        Assert.IsTrue(panel.Show());
+                        var canvas = root.transform.Find("World500xBestiaryHudPanel").GetComponent<Canvas>();
+                        var modal = canvas.transform.Find("BestiaryModalBox");
+                        var rows = modal.Find("DossierRows").GetComponent<RectTransform>();
+                        Assert.IsTrue(canvas.pixelPerfect);
+                        Assert.AreEqual(new Vector2(960f, 540f), canvas.GetComponent<CanvasScaler>().referenceResolution);
+
+                        void AssertReadable()
+                        {
+                            Canvas.ForceUpdateCanvases();
+                            int count = 0;
+                            float previousBottom = 0f;
+                            foreach (Transform child in rows)
+                            {
+                                if (!child.gameObject.activeInHierarchy)
+                                    continue;
+                                var rect = child.GetComponent<RectTransform>();
+                                Assert.LessOrEqual(rect.anchoredPosition.y, previousBottom + 0.1f, child.name);
+                                previousBottom = rect.anchoredPosition.y - rect.rect.height;
+                                Assert.GreaterOrEqual(previousBottom, -rows.rect.height - 0.1f, child.name);
+                                count++;
+                            }
+                            Assert.AreEqual(panel.DisplayedDossierRowCount, count);
+                            foreach (Text label in modal.GetComponentsInChildren<Text>())
+                            {
+                                Assert.AreSame(font, label.font, label.name);
+                                Assert.GreaterOrEqual(label.fontSize, 16, label.name);
+                                Assert.IsFalse(label.raycastTarget, label.name);
+                                Assert.LessOrEqual(label.preferredHeight, label.rectTransform.rect.height + 1f, label.text);
+                            }
+                        }
+
+                        Assert.AreEqual(dossiers.Count, panel.DisplayedDossierRowCount);
+                        AssertReadable();
+                        Assert.AreEqual(wallet, facade.BountyAndSupply.SaltSilverBalance);
+                        SoundwellSmokeHost.CaptureStoryCanvas(canvas, "world500x-bestiary-native-" + spec.MapId);
+
+                        var first = dossiers[0];
+                        Assert.IsTrue(panel.TryClickStudyDossier(first.MarkerId));
+                        int expected = wallet + first.Profile.CodexStudySilverBonus;
+                        Assert.AreEqual(expected, facade.BountyAndSupply.SaltSilverBalance);
+                        StringAssert.Contains("战术建议", panel.DetailText);
+                        AssertReadable();
+                        Assert.IsTrue(panel.TrySetUnstudiedOnly(true));
+                        AssertReadable();
+                        Assert.IsTrue(panel.TrySetUnstudiedOnly(false));
+                        AssertReadable();
+                        Assert.AreEqual(expected, facade.BountyAndSupply.SaltSilverBalance);
+                        SoundwellSmokeHost.CaptureStoryCanvas(canvas, "world500x-bestiary-native-studied-" + spec.MapId);
+                    }
+                }
+                finally
+                {
+                    UnityEngine.Object.DestroyImmediate(root);
+                }
+            }
+        }
+
+        [Test]
         public void BestiaryHudPanel_AllFourRegions_FilterButtonsExposeUnstudiedAndTierWithoutRewards()
         {
             var font = Resources.Load<Font>("Soundwell/Fonts/SoundwellChinese");
