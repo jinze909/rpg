@@ -36,6 +36,7 @@ namespace Rpg.Soundwell
         private readonly List<GameObject> _spawnedRows = new List<GameObject>();
         private RpgWorld500xBountyBoardScope _activeScope = RpgWorld500xBountyBoardScope.ActiveMap;
         private RpgWorld500xBountyBoardSummary _activeMapSummary;
+        private ulong _displayedRestoreRevision;
         private int _claimedCount;
         private int _claimableCount;
         private int _totalBountyCount;
@@ -259,6 +260,7 @@ namespace Rpg.Soundwell
             RpgWorld500xFieldBountyAndSupplyService bountySvc = facade.BountyAndSupply;
 
             _activeMapSummary = bountySvc.BuildBountyBoardSummary(activeSummary);
+            _displayedRestoreRevision = _bootstrapper.SaveRestoreRevision;
             _claimableCount = _activeMapSummary.ClaimableCount;
 
             IReadOnlyList<RpgExpandedMapSpec> specs = RpgExpandedWorldScale.AllSpecs;
@@ -398,9 +400,10 @@ namespace Rpg.Soundwell
             }
 
             RpgWorld500xGrandRuntimeFacade facade = _bootstrapper.Driver.Facade;
-            // The visible claim belongs to the region displayed when the board
-            // was refreshed. Do not settle a different region on a stale click.
-            if (facade.CurrentMapId != _activeMapSummary.MapId)
+            // A claim belongs to the displayed region and save revision. A
+            // same-region restore can replace eligibility and wallet state.
+            if (facade.CurrentMapId != _activeMapSummary.MapId ||
+                _bootstrapper.SaveRestoreRevision != _displayedRestoreRevision)
             {
                 _feedbackText.text = "本境悬赏已更新，请确认后重试";
                 Refresh();
