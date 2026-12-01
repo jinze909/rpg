@@ -121,7 +121,8 @@ namespace Rpg.Soundwell
 
         public bool Show(RpgCampMerchantTab? tab = null)
         {
-            if (IsDisposed)
+            if (IsDisposed || _bootstrapper.IsDisposed ||
+                (tab.HasValue && !Enum.IsDefined(typeof(RpgCampMerchantTab), tab.Value)))
             {
                 return false;
             }
@@ -151,7 +152,7 @@ namespace Rpg.Soundwell
 
         public bool SetTab(RpgCampMerchantTab tab)
         {
-            if (IsDisposed || !Enum.IsDefined(typeof(RpgCampMerchantTab), tab))
+            if (IsDisposed || _bootstrapper.IsDisposed || !Enum.IsDefined(typeof(RpgCampMerchantTab), tab))
             {
                 return false;
             }
@@ -317,13 +318,38 @@ namespace Rpg.Soundwell
             if (status == RpgCampSupplyPurchaseStatus.Succeeded)
             {
                 _feedbackText.text = "已兑换【" + itemNameZh + "】×1（消耗盐银 " + charged + "）";
-                _bootstrapper.StatusHud.SyncFromDriver(_bootstrapper.Driver);
-                Refresh();
+            }
+            else if (status == RpgCampSupplyPurchaseStatus.PurchaseInProgress)
+            {
+                _feedbackText.text = "补给兑换结算中，请稍后重试";
+                return;
+            }
+            else if (status == RpgCampSupplyPurchaseStatus.QuoteChanged)
+            {
+                _feedbackText.text = "营地余额或库存已更新，请确认后重试";
+            }
+            else if (status == RpgCampSupplyPurchaseStatus.RollbackFailed)
+            {
+                _feedbackText.text = "兑换失败：回退未完成，实际扣除盐银 " + charged + "，请核对余额与库存";
+            }
+            else if (status == RpgCampSupplyPurchaseStatus.InventoryWriteFailed)
+            {
+                _feedbackText.text = "兑换失败：库存写入未完成，已退回扣款";
+            }
+            else if (status == RpgCampSupplyPurchaseStatus.WalletWriteFailed)
+            {
+                _feedbackText.text = "兑换失败：盐银扣款未完成";
             }
             else
             {
                 _feedbackText.text = "兑换失败：" + status;
             }
+
+            // A rejected transaction can still change the authoritative balance
+            // or stock if compensation failed. Retire the old offer and show
+            // the actual state before accepting another click.
+            _bootstrapper.StatusHud.SyncFromDriver(_bootstrapper.Driver);
+            Refresh();
         }
 
         private void HandleClaimBountiesClicked()

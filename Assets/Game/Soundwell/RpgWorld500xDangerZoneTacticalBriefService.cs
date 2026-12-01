@@ -208,6 +208,12 @@ namespace Rpg.Soundwell
                 if (clearedCmp != 0) return clearedCmp;
                 int distCmp = a.DistanceTiles.CompareTo(b.DistanceTiles);
                 if (distCmp != 0) return distCmp;
+                // Displayed tile counts are rounded up. Within the same
+                // displayed bucket, prefer the genuinely closer danger zone.
+                float aDistanceSq = (playerPos - new Vector2(a.Tile.x + 0.5f, a.Tile.y + 0.5f)).sqrMagnitude;
+                float bDistanceSq = (playerPos - new Vector2(b.Tile.x + 0.5f, b.Tile.y + 0.5f)).sqrMagnitude;
+                int exactDistanceCmp = aDistanceSq.CompareTo(bDistanceSq);
+                if (exactDistanceCmp != 0) return exactDistanceCmp;
                 return StringComparer.Ordinal.Compare(a.MarkerId, b.MarkerId);
             });
 

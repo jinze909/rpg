@@ -142,10 +142,20 @@ namespace Rpg.Soundwell
             }
         }
 
-        public int OverallCompletionPercent => Mathf.Clamp(
-            Mathf.RoundToInt(((PoiCompletionRatio * 0.75f) + (ChunkCoverageRatio * 0.25f)) * 100f),
-            0,
-            100);
+        public int OverallCompletionPercent
+        {
+            get
+            {
+                float poi = PoiCompletionRatio;
+                float coverage = ChunkCoverageRatio;
+                int rounded = Mathf.Clamp(
+                    Mathf.RoundToInt(((poi * 0.75f) + (coverage * 0.25f)) * 100f), 0, 100);
+
+                // The final cartography milestone means the whole region was
+                // explored, not merely that the weighted score rounds to 100.
+                return rounded == 100 && (poi < 1f || coverage < 1f) ? 99 : rounded;
+            }
+        }
     }
 
     /// <summary>
@@ -243,10 +253,15 @@ namespace Rpg.Soundwell
         // and compatible with the current world snapshot schema.
         private const int FogBitsPerBlock = 30;
         private readonly HashSet<int> _visitedChunkIndices = new HashSet<int>();
+        private readonly bool _hasFogStore;
         private readonly int[] _fogMasks;
         private readonly string[] _fogKeys;
         private readonly RpgWorld500xCartographyMilestone[] _milestones;
         private string _currentDistrictId = string.Empty;
+        // Same-thread callbacks may enter another tracker sharing this save.
+        // Reserve across instances just as expedition milestone claims do.
+        [ThreadStatic] private static bool _claimInProgress;
+        private bool _recordInProgress;
 
         public RpgWorldMapId MapId => _mapId;
         public int TotalChunks => _chunksWide * _chunksHigh;
@@ -264,6 +279,7 @@ namespace Rpg.Soundwell
             _mapHeight = spec.ExpandedHeight;
             _chunksWide = Math.Max(1, spec.ExpandedWidth / RpgLargeMapChunkRenderer.ChunkSizeTiles);
             _chunksHigh = Math.Max(1, spec.ExpandedHeight / RpgLargeMapChunkRenderer.ChunkSizeTiles);
+            _hasFogStore = getInt != null || setInt != null;
             _getInt = getInt ?? (_ => 0);
             _setInt = setInt ?? ((_, __) => { });
             _onMilestoneClaimed = onMilestoneClaimed;
@@ -288,20 +304,46 @@ namespace Rpg.Soundwell
             _currentDistrictId = string.Empty;
             for (int block = 0; block < _fogMasks.Length; block++)
             {
-                int mask = Math.Max(0, _getInt(_fogKeys[block])) & ((1 << FogBitsPerBlock) - 1);
-                int start = block * FogBitsPerBlock;
-                int count = Math.Min(FogBitsPerBlock, TotalChunks - start);
-                mask &= (1 << count) - 1;
-                _fogMasks[block] = mask;
-                for (int bit = 0; bit < count; bit++)
-                {
-                    if ((mask & (1 << bit)) != 0)
-                        _visitedChunkIndices.Add(start + bit);
-                }
+                ApplyFogMask(block, _getInt(_fogKeys[block]));
+            }
+        }
+
+        private void ApplyFogMask(int block, int rawMask)
+        {
+            int start = block * FogBitsPerBlock;
+            int count = Math.Min(FogBitsPerBlock, TotalChunks - start);
+            int mask = Math.Max(0, rawMask) & ((1 << count) - 1);
+            _fogMasks[block] = mask;
+            for (int bit = 0; bit < count; bit++)
+            {
+                if ((mask & (1 << bit)) != 0)
+                    _visitedChunkIndices.Add(start + bit);
+                else
+                    _visitedChunkIndices.Remove(start + bit);
             }
         }
 
         public bool RecordPlayerTile(Vector2 playerTile, int revealRadiusChunks, out RpgWorld500xDistrictDef enteredDistrict)
+        {
+            enteredDistrict = default;
+            // A persistence delegate can synchronously reenter this tracker before
+            // the outer block mask is confirmed. Reject nested reveals rather
+            // than overwrite the nested bit or publish a stale district transition.
+            if (_recordInProgress)
+                return false;
+
+            _recordInProgress = true;
+            try
+            {
+                return RecordPlayerTileCore(playerTile, revealRadiusChunks, out enteredDistrict);
+            }
+            finally
+            {
+                _recordInProgress = false;
+            }
+        }
+
+        private bool RecordPlayerTileCore(Vector2 playerTile, int revealRadiusChunks, out RpgWorld500xDistrictDef enteredDistrict)
         {
             enteredDistrict = default;
             if (float.IsNaN(playerTile.x) || float.IsInfinity(playerTile.x) ||
@@ -327,11 +369,30 @@ namespace Rpg.Soundwell
                 for (int cx = minCx; cx <= maxCx; cx++)
                 {
                     int index = (cy * _chunksWide) + cx;
-                    if (_visitedChunkIndices.Add(index))
+                    if (!_visitedChunkIndices.Contains(index))
                     {
                         int block = index / FogBitsPerBlock;
-                        _fogMasks[block] |= 1 << (index % FogBitsPerBlock);
-                        _setInt(_fogKeys[block], _fogMasks[block]);
+                        int proposedMask = _fogMasks[block] | (1 << (index % FogBitsPerBlock));
+                        if (!_hasFogStore)
+                        {
+                            // Keep standalone, session-only cartography previews working.
+                            _fogMasks[block] = proposedMask;
+                            _visitedChunkIndices.Add(index);
+                            continue;
+                        }
+
+                        // A different tracker may have revealed another chunk in
+                        // this block since our last read. Merge into the current
+                        // persisted mask rather than overwriting its discoveries.
+                        ApplyFogMask(block, _getInt(_fogKeys[block]));
+                        if (_visitedChunkIndices.Contains(index))
+                            continue;
+
+                        proposedMask = _fogMasks[block] | (1 << (index % FogBitsPerBlock));
+                        _setInt(_fogKeys[block], proposedMask);
+                        // Reconcile the whole block with persisted truth, including
+                        // rejected or partial writes. Unconfirmed chunks remain retryable.
+                        ApplyFogMask(block, _getInt(_fogKeys[block]));
                     }
                 }
             }
@@ -479,13 +540,19 @@ namespace Rpg.Soundwell
             RpgMapExplorationTracker explorationTracker,
             RpgWorld500xCachesAndShortcutsController cachesAndShortcuts)
         {
-            int totalMarkers = layout != null ? layout.Markers.Count : 0;
+            // Completion is scoped to this district tracker's region. A retired
+            // layout or exploration tracker must not contribute another region's facts
+            // or shrink the denominator while the current map is being mounted.
+            IReadOnlyList<RpgMapLandmarkMarker> markers = layout != null && layout.MapId == _mapId
+                ? layout.Markers
+                : RpgWorldLandmarkCatalog.GetMarkers(_mapId);
+            int totalMarkers = markers.Count;
             int discoveredMarkers = 0;
-            if (layout != null && explorationTracker != null)
+            if (explorationTracker != null && explorationTracker.MapId == _mapId)
             {
-                for (int i = 0; i < layout.Markers.Count; i++)
+                for (int i = 0; i < markers.Count; i++)
                 {
-                    if (explorationTracker.IsMarkerDiscovered(layout.Markers[i].Id))
+                    if (explorationTracker.IsMarkerDiscovered(markers[i].Id))
                     {
                         discoveredMarkers++;
                     }
@@ -494,8 +561,19 @@ namespace Rpg.Soundwell
 
             IReadOnlyList<RpgSupplyCacheDef> caches = RpgWorld500xContentCatalog.GetCaches(_mapId);
             IReadOnlyList<RpgWorldShortcutDef> shortcuts = RpgWorld500xContentCatalog.GetShortcuts(_mapId);
-            int lootedCaches = cachesAndShortcuts != null ? cachesAndShortcuts.LootedCacheCount : 0;
-            int unlockedShortcuts = cachesAndShortcuts != null ? cachesAndShortcuts.UnlockedShortcutCount : 0;
+            int lootedCaches = 0;
+            int unlockedShortcuts = 0;
+            if (cachesAndShortcuts != null)
+            {
+                // Query the local catalog IDs, not the controller's aggregate counts:
+                // a controller from another region has no matching IDs.
+                for (int i = 0; i < caches.Count; i++)
+                    if (cachesAndShortcuts.IsCacheLooted(caches[i].Id))
+                        lootedCaches++;
+                for (int i = 0; i < shortcuts.Count; i++)
+                    if (cachesAndShortcuts.IsShortcutUnlocked(shortcuts[i].Id))
+                        unlockedShortcuts++;
+            }
 
             IReadOnlyList<RpgStorySpotDef> spots = RpgWorld500xLivingWorldCatalog.GetStorySpots(_mapId);
             int inspectedSpots = 0;
@@ -524,25 +602,44 @@ namespace Rpg.Soundwell
         public List<RpgWorld500xCartographyMilestone> ClaimEligibleMilestones(int completionPercent)
         {
             var claimed = new List<RpgWorld500xCartographyMilestone>();
-            for (int i = 0; i < _milestones.Length; i++)
+            // Persistence and reward callbacks can synchronously reenter this
+            // tracker or another tracker sharing the save. Reserve before either callback.
+            if (_claimInProgress)
+                return claimed;
+
+            _claimInProgress = true;
+            try
             {
-                RpgWorld500xCartographyMilestone m = _milestones[i];
-                if (completionPercent < m.ThresholdPercent)
+                for (int i = 0; i < _milestones.Length; i++)
                 {
-                    continue;
+                    RpgWorld500xCartographyMilestone m = _milestones[i];
+                    if (completionPercent < m.ThresholdPercent)
+                    {
+                        continue;
+                    }
+
+                    if (_getInt(m.MakinomKey) == 1)
+                    {
+                        continue;
+                    }
+
+                    _setInt(m.MakinomKey, 1);
+                    // A rejected or read-only write must not pay a repeatable reward.
+                    if (_getInt(m.MakinomKey) != 1)
+                    {
+                        continue;
+                    }
+
+                    _onMilestoneClaimed?.Invoke(m);
+                    claimed.Add(m);
                 }
 
-                if (_getInt(m.MakinomKey) == 1)
-                {
-                    continue;
-                }
-
-                _setInt(m.MakinomKey, 1);
-                _onMilestoneClaimed?.Invoke(m);
-                claimed.Add(m);
+                return claimed;
             }
-
-            return claimed;
+            finally
+            {
+                _claimInProgress = false;
+            }
         }
     }
 }

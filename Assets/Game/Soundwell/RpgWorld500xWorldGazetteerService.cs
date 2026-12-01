@@ -243,7 +243,7 @@ namespace Rpg.Soundwell
 
                 if (plan.Lines.Count == 0)
                 {
-                    sb.Append("｜行囊已齐备");
+                    sb.Append("｜").Append(RpgWorld500xCampProvisioningService.FormatPlanBreakdownZh(plan));
                 }
                 else
                 {

@@ -82,10 +82,13 @@ namespace Rpg.Soundwell
     public sealed class RpgWorld500xWorldActivityDirector
     {
         private readonly RpgWorldMapId _mapId;
+        private readonly int _mapWidth;
+        private readonly int _mapHeight;
         private readonly RpgWorld500xCachesAndShortcutsController _cachesAndShortcuts;
         private readonly RpgWorld500xLivingWorldService _livingWorld;
         private readonly RpgWorld500xWeatherAndTimeOfDayService _atmosphere;
         private readonly Action<string, string> _onToast;
+        private bool _interactionInProgress;
 
         public RpgWorldMapId MapId => _mapId;
         public int TotalSaltSilverEarned { get; private set; }
@@ -109,7 +112,14 @@ namespace Rpg.Soundwell
                 throw new ArgumentNullException(nameof(explorationTracker));
             }
 
+            // Validate ownership before the cache controller reads saved facts
+            // or restores unlocked shortcut tiles into the supplied layout.
+            if (explorationTracker.MapId != layout.MapId)
+                throw new ArgumentException("Exploration tracker belongs to a different region.", nameof(explorationTracker));
+
             _mapId = layout.MapId;
+            _mapWidth = layout.Width;
+            _mapHeight = layout.Height;
             _onToast = onToast;
             _cachesAndShortcuts = new RpgWorld500xCachesAndShortcutsController(
                 layout,
@@ -130,6 +140,28 @@ namespace Rpg.Soundwell
         /// 3. Talk to nearby field NPC / rumor broker -> 4. Inspect nearby story spot.
         /// </summary>
         public bool TryInteractPriority(
+            Vector2 playerTile,
+            float interactRadius,
+            out RpgWorld500xInteractionResult result)
+        {
+            result = RpgWorld500xInteractionResult.None;
+            // Persisted state and toast callbacks may synchronously request another
+            // interaction. One input must dispatch at most one world activity.
+            if (_interactionInProgress)
+                return false;
+
+            _interactionInProgress = true;
+            try
+            {
+                return TryInteractPriorityCore(playerTile, interactRadius, out result);
+            }
+            finally
+            {
+                _interactionInProgress = false;
+            }
+        }
+
+        private bool TryInteractPriorityCore(
             Vector2 playerTile,
             float interactRadius,
             out RpgWorld500xInteractionResult result)
@@ -203,19 +235,27 @@ namespace Rpg.Soundwell
             float deltaSeconds,
             float totalElapsedSeconds)
         {
-            RpgWorld500xAtmosphereSnapshot atmo = _atmosphere.AdvanceRealSeconds(deltaSeconds, _mapId);
-            RpgActiveAmbientState ambient = _livingWorld.EvaluateAmbientEvent(playerTile, totalElapsedSeconds);
+            // A malformed frame must not advance the shared clock or refresh
+            // any regional weather. Return the current atmosphere and no local
+            // ambient event until a complete valid sample arrives.
+            bool validSample = IsFinite(playerTile.x) && IsFinite(playerTile.y) &&
+                playerTile.x >= 0f && playerTile.x < _mapWidth &&
+                playerTile.y >= 0f && playerTile.y < _mapHeight &&
+                IsFinite(deltaSeconds) && deltaSeconds >= 0f &&
+                IsFinite(totalElapsedSeconds) && totalElapsedSeconds >= 0f;
+            RpgWorld500xAtmosphereSnapshot atmo = validSample
+                ? _atmosphere.AdvanceRealSeconds(deltaSeconds, _mapId)
+                : _atmosphere.GetSnapshot(_mapId);
+            RpgActiveAmbientState ambient = validSample
+                ? _livingWorld.EvaluateAmbientEvent(playerTile, totalElapsedSeconds)
+                : RpgActiveAmbientState.Neutral;
 
             float moveSpeed = Mathf.Clamp(atmo.MovementSpeedMultiplier * ambient.MoveSpeedMultiplier, 0.72f, 1.15f);
             float patrolSight = Mathf.Clamp(atmo.PatrolDetectionMultiplier * ambient.PatrolSightMultiplier, 0.45f, 1.35f);
             float patrolNoise = Mathf.Clamp(ambient.PatrolNoiseMultiplier, 0.60f, 1.50f);
             float tension = Mathf.Clamp(atmo.EncounterTensionMultiplier, 0.85f, 1.50f);
 
-            string caption = atmo.FormattedClock + " " + atmo.PhaseDisplayName + " · " + atmo.WeatherDisplayName;
-            if (ambient.IsActive && !string.IsNullOrEmpty(ambient.CaptionZh))
-            {
-                caption += "｜" + ambient.CaptionZh;
-            }
+            string caption = FormatEnvironmentCaptionZh(atmo, ambient);
 
             return new RpgWorld500xEffectiveExplorationModifiers(
                 atmo,
@@ -225,6 +265,25 @@ namespace Rpg.Soundwell
                 patrolNoise,
                 tension,
                 caption);
+        }
+
+        private static bool IsFinite(float value) => !float.IsNaN(value) && !float.IsInfinity(value);
+
+        internal string ReadEnvironmentCaptionZh(Vector2 playerTile, float totalElapsedSeconds)
+        {
+            // HUD synchronization is a read, not an environment tick. In
+            // particular it must not refresh automatic weather or advance time.
+            return FormatEnvironmentCaptionZh(_atmosphere.GetSnapshot(_mapId),
+                _livingWorld.EvaluateAmbientEvent(playerTile, totalElapsedSeconds));
+        }
+
+        private static string FormatEnvironmentCaptionZh(
+            RpgWorld500xAtmosphereSnapshot atmo, RpgActiveAmbientState ambient)
+        {
+            string caption = atmo.FormattedClock + " " + atmo.PhaseDisplayName + " · " + atmo.WeatherDisplayName;
+            if (ambient.IsActive && !string.IsNullOrEmpty(ambient.CaptionZh))
+                caption += "｜" + ambient.CaptionZh;
+            return caption;
         }
 
         public RpgWorld500xAtmosphereSnapshot RestAtCampfire()

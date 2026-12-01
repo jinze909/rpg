@@ -18,7 +18,9 @@ namespace Rpg.Soundwell
     {
         private readonly RpgWorld500xSceneBootstrapper _bootstrapper;
         private readonly RpgWorld500xFieldReconScannerService _scanner;
+        private readonly Func<bool> _canReceiveWorldInput;
         private readonly GameObject _rootObject;
+        private readonly Canvas _canvas;
         private readonly Button _scanButton;
         private readonly Text _scanButtonLabel;
         private readonly Text _bannerText;
@@ -30,10 +32,11 @@ namespace Rpg.Soundwell
         private float _currentClockSeconds;
         private RpgWorld500xReconPingKind? _activeFilterKind;
         private RpgWorldMapId? _lastScanMapId;
+        private ulong _lastScanRestoreRevision;
         private bool _disposed;
 
         public bool IsDisposed => _disposed || _rootObject == null;
-        public bool IsScanButtonInteractable => !IsDisposed && _scanButton != null &&
+        public bool IsScanButtonInteractable => CanReceiveInput() && _scanButton != null &&
             _scanButton.isActiveAndEnabled && _scanButton.gameObject.activeInHierarchy && _scanButton.IsInteractable();
         public RpgWorld500xReconPingKind? ActiveFilterKind => _activeFilterKind;
         public string ActiveFilterLabelZh => ResolveFilterLabelZh(_activeFilterKind);
@@ -46,9 +49,11 @@ namespace Rpg.Soundwell
         public RpgWorld500xReconPulseHudBar(
             Transform parent,
             RpgWorld500xSceneBootstrapper bootstrapper,
-            float cooldownSeconds = RpgWorld500xFieldReconScannerService.DefaultCooldownSeconds)
+            float cooldownSeconds = RpgWorld500xFieldReconScannerService.DefaultCooldownSeconds,
+            Func<bool> canReceiveWorldInput = null)
         {
             _bootstrapper = bootstrapper ?? throw new ArgumentNullException(nameof(bootstrapper));
+            _canReceiveWorldInput = canReceiveWorldInput;
             _font = ResolveUiFont();
             _scanner = new RpgWorld500xFieldReconScannerService(
                 getInt: k => (_bootstrapper.Store != null && _bootstrapper.Store.TryGetValue(k, out int v)) ? v : 0,
@@ -60,9 +65,9 @@ namespace Rpg.Soundwell
                 _rootObject.transform.SetParent(parent, false);
             }
 
-            var canvas = _rootObject.GetComponent<Canvas>();
-            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-            canvas.sortingOrder = 58;
+            _canvas = _rootObject.GetComponent<Canvas>();
+            _canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            _canvas.sortingOrder = 58;
 
             var scaler = _rootObject.AddComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
@@ -127,7 +132,8 @@ namespace Rpg.Soundwell
 
         public bool TrySetFilterKind(RpgWorld500xReconPingKind? filterKind)
         {
-            if (IsDisposed || _bootstrapper.IsDisposed)
+            if (IsDisposed || _bootstrapper.IsDisposed ||
+                (filterKind.HasValue && !Enum.IsDefined(typeof(RpgWorld500xReconPingKind), filterKind.Value)))
             {
                 return false;
             }
@@ -165,20 +171,25 @@ namespace Rpg.Soundwell
 
         public void UpdateCooldownDisplay(float nowSeconds)
         {
-            if (IsDisposed || float.IsNaN(nowSeconds) || float.IsInfinity(nowSeconds))
-            {
+            if (IsDisposed || _bootstrapper.IsDisposed)
                 return;
-            }
 
-            _currentClockSeconds = nowSeconds;
-            if (!_bootstrapper.IsDisposed && _lastScanMapId.HasValue &&
-                _lastScanMapId.Value != _bootstrapper.Driver.Facade.CurrentMapId)
+            // A successful same-map load can change progress and position
+            // without changing the region ID. Never retain pre-load pings.
+            if (_lastScanMapId.HasValue &&
+                (_lastScanMapId.Value != _bootstrapper.Driver.Facade.CurrentMapId ||
+                 _lastScanRestoreRevision != _bootstrapper.SaveRestoreRevision))
             {
                 InvalidateScanResults();
             }
+
+            if (!_scanner.IsValidPulseClock(nowSeconds))
+                return;
+
+            _currentClockSeconds = nowSeconds;
             float remaining = _scanner.GetRemainingCooldown(nowSeconds);
-            bool ready = remaining <= 0.0001f;
-            _scanButton.interactable = ready;
+            bool ready = remaining <= 0f;
+            _scanButton.interactable = ready && (_canReceiveWorldInput == null || _canReceiveWorldInput());
             _scanButtonLabel.text = ready
                 ? "野外勘测 [就绪]"
                 : "冷却中 (" + Mathf.CeilToInt(remaining) + "s)";
@@ -192,9 +203,15 @@ namespace Rpg.Soundwell
             }
         }
 
+        private bool CanReceiveInput()
+        {
+            return !IsDisposed && !_bootstrapper.IsDisposed && _canvas != null && _canvas.isActiveAndEnabled &&
+                (_canReceiveWorldInput == null || _canReceiveWorldInput());
+        }
+
         public bool TryClickPulseScan(float nowSeconds)
         {
-            if (IsDisposed || _bootstrapper.IsDisposed || float.IsNaN(nowSeconds) || float.IsInfinity(nowSeconds))
+            if (!CanReceiveInput() || !_scanner.IsValidPulseClock(nowSeconds))
             {
                 return false;
             }
@@ -223,7 +240,7 @@ namespace Rpg.Soundwell
 
         private void HandleScanButtonClicked()
         {
-            if (_bootstrapper.IsDisposed || !IsScanButtonInteractable)
+            if (!IsScanButtonInteractable)
             {
                 return;
             }
@@ -246,6 +263,7 @@ namespace Rpg.Soundwell
                 filterKind: _activeFilterKind))
             {
                 _lastScanMapId = mapId;
+                _lastScanRestoreRevision = _bootstrapper.SaveRestoreRevision;
                 _lastPings.Clear();
                 _lastPings.AddRange(pings);
                 _bannerText.text = _activeFilterKind.HasValue

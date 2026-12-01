@@ -8,6 +8,64 @@ namespace Rpg.Tests.Editor
     public sealed class RpgWorld500xFourRegionFieldSupplyHotbarHudE2ETests
     {
         [Test]
+        public void AllFourRegions_HotbarInventoryTotalSaturatesAndRecoversAfterSaveImport()
+        {
+            var root = new GameObject("World500xHotbarInventoryTotalRoot");
+            try
+            {
+                Assert.AreEqual(4, RpgExpandedWorldScale.AllSpecs.Count);
+                foreach (var spec in RpgExpandedWorldScale.AllSpecs)
+                {
+                    using (var boot = new RpgWorld500xSceneBootstrapper(
+                        initialMapId: spec.MapId,
+                        overrideTileSlices: new Sprite[] { null }))
+                    using (var hud = new RpgWorld500xFieldSupplyHotbarHud(root.transform, boot))
+                    {
+                        const string gauzeKey = "rpg.return.world.supply.item.gauze";
+                        const string rationsKey = "rpg.return.world.supply.item.rations";
+                        var flags = new Dictionary<string, int>(System.StringComparer.Ordinal);
+                        foreach (var entry in boot.Store)
+                            flags[entry.Key] = entry.Value;
+                        foreach (var item in RpgWorld500xBountyAndSupplyCatalog.GetCampSupplies())
+                            flags[item.OwnedCountKey] = 0;
+
+                        // Above the int boundary, exactly at it, then ordinary stock.
+                        int[] gauzeCounts = { int.MaxValue, int.MaxValue, 3 };
+                        int[] rationCounts = { 2, 0, 2 };
+                        string[] expectedTotals = { int.MaxValue + "+", int.MaxValue.ToString(), "5" };
+                        for (int i = 0; i < gauzeCounts.Length; i++)
+                        {
+                            flags[gauzeKey] = gauzeCounts[i];
+                            flags[rationsKey] = rationCounts[i];
+                            var facade = boot.Driver.Facade;
+                            var snapshot = RpgWorld500xSaveSnapshotSerializer.Capture(
+                                spec.MapId, facade.Session.Host.PlayerPosition, flags, facade.Atmosphere);
+                            Assert.IsTrue(boot.TryImportSaveJson(
+                                RpgWorld500xSaveSnapshotSerializer.Serialize(snapshot), out string error), error);
+
+                            hud.Refresh(10f + i);
+                            Assert.AreEqual(i < 2 ? int.MaxValue : 5, hud.TotalOwnedSupplyCount);
+                            StringAssert.Contains("共 " + expectedTotals[i] + " 件", hud.InventorySummaryText);
+                            Assert.AreEqual(i == 1 ? 1 : 2, hud.DistinctOwnedSupplyKinds);
+                            Assert.AreEqual(gauzeCounts[i], hud.SupplyUseService.GetOwnedCount("gauze"));
+                            Assert.AreEqual(rationCounts[i], hud.SupplyUseService.GetOwnedCount("rations"));
+                            Assert.AreEqual(gauzeCounts[i], boot.Store[gauzeKey]);
+                            Assert.AreEqual(rationCounts[i], boot.Store[rationsKey]);
+                            Assert.AreEqual(0, hud.ActiveBuffCount);
+                            Assert.IsTrue(hud.HasUsableSupply("gauze"));
+                            Assert.AreEqual(rationCounts[i] > 0, hud.HasUsableSupply("rations"));
+                        }
+                    }
+                    Assert.AreEqual(0, root.transform.childCount);
+                }
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
         public void FourRegion_FieldSupplyHotbarHud_ConsumesLiveInventoryPersistsAcrossSaveAndExpiresBuffWithZeroSpriteLeak()
         {
             var root = new GameObject("World500xFourRegionSupplyHotbarRoot");

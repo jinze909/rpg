@@ -82,14 +82,14 @@ namespace Rpg.Soundwell
                 _rootObject.transform,
                 "ItineraryModalBox",
                 new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                Vector2.zero, new Vector2(760f, 500f),
+                Vector2.zero, new Vector2(940f, 560f),
                 new Color(0.08f, 0.09f, 0.12f, 0.96f));
 
             _headerText = CreateText(
                 modal.transform,
                 "HeaderLabel",
                 new Vector2(0.04f, 0.89f), new Vector2(0.96f, 0.96f),
-                _font, 15, TextAnchor.MiddleLeft,
+                _font, 20, TextAnchor.MiddleLeft,
                 new Color(0.97f, 0.89f, 0.60f, 1f));
 
             BuildDestinationButtons(modal.transform);
@@ -109,14 +109,14 @@ namespace Rpg.Soundwell
                 bannerBox.transform,
                 "SummaryBannerLabel",
                 new Vector2(0.03f, 0.06f), new Vector2(0.97f, 0.94f),
-                _font, 12, TextAnchor.MiddleLeft,
+                _font, 16, TextAnchor.MiddleLeft,
                 Color.white);
 
             _feedbackText = CreateText(
                 modal.transform,
                 "FeedbackLabel",
                 new Vector2(0.04f, 0.61f), new Vector2(0.96f, 0.68f),
-                _font, 12, TextAnchor.MiddleLeft,
+                _font, 16, TextAnchor.MiddleLeft,
                 new Color(0.84f, 0.92f, 0.96f, 1f));
             _feedbackText.text = "选择目标区域查看最优多跳路线、耗时与沿途天时风险。";
 
@@ -163,7 +163,8 @@ namespace Rpg.Soundwell
 
         public bool Show(RpgWorldMapId? destination = null, float elapsedSeconds = 0f)
         {
-            if (IsDisposed)
+            if (IsDisposed || _bootstrapper.IsDisposed ||
+                (destination.HasValue && !_destinationButtons.ContainsKey(destination.Value)))
             {
                 return false;
             }
@@ -270,14 +271,14 @@ namespace Rpg.Soundwell
             {
                 _autoProvisionButtonLabel.text = needsProvisioning
                     ? "一键整备(" + _lastProvisioningPlan.TotalRequiredSaltSilver + "盐银)"
-                    : "行囊已齐备";
+                    : RpgWorld500xCampProvisioningService.FormatPlanBreakdownZh(_lastProvisioningPlan);
             }
 
             bool canDepart = _lastItinerary.IsReachable && _lastItinerary.HopCount > 0;
             _departFirstLegButton.interactable = canDepart;
             SetButtonColor(_departFirstLegButton, canDepart);
 
-            const float rowHeight = 52f;
+            const float rowHeight = 70f;
             const float spacing = 8f;
             for (int i = 0; i < _lastItinerary.Legs.Count; i++)
             {
@@ -352,6 +353,15 @@ namespace Rpg.Soundwell
                 return;
             }
 
+            // A region switch or save import invalidates the displayed camp quote.
+            // Replan without purchasing until the player confirms the new origin.
+            if (_lastItinerary.OriginMapId != _bootstrapper.Driver.Facade.CurrentMapId)
+            {
+                _feedbackText.text = "当前位置已变化，整备报价已更新，请确认后重新整备。";
+                Refresh(_lastElapsedSeconds);
+                return;
+            }
+
             _lastProvisioningReceipt = RpgWorld500xCampProvisioningService.ExecuteAutoProvisioning(
                 _bootstrapper,
                 _selectedDestination,
@@ -376,6 +386,17 @@ namespace Rpg.Soundwell
             }
 
             RpgWorld500xItineraryLeg firstLeg = _lastItinerary.Legs[0];
+            // A save import or external map switch can invalidate the displayed
+            // first leg even when its target is also adjacent to the new map.
+            // Refresh the plan, but never turn that stale click into a new trip.
+            RpgWorldMapId liveOrigin = _bootstrapper.Driver.Facade.CurrentMapId;
+            if (_lastItinerary.OriginMapId != liveOrigin || firstLeg.Route.FromMap != liveOrigin)
+            {
+                _feedbackText.text = "当前位置已变化，行程已更新，请确认后重新启程。";
+                Refresh(_lastElapsedSeconds);
+                return;
+            }
+
             if (RpgWorld500xWorldAtlasPortalService.TryTravelToConnectedRegion(
                 _bootstrapper,
                 firstLeg.Route.ToMap,
@@ -452,7 +473,7 @@ namespace Rpg.Soundwell
                 rowGo.transform,
                 "Label",
                 new Vector2(0.02f, 0.04f), new Vector2(0.98f, 0.96f),
-                _font, 11, TextAnchor.MiddleLeft,
+                _font, 16, TextAnchor.MiddleLeft,
                 Color.white);
             text.text = label;
 
@@ -551,7 +572,7 @@ namespace Rpg.Soundwell
                 go.transform,
                 "Text",
                 Vector2.zero, Vector2.one,
-                font, 12, TextAnchor.MiddleCenter,
+                font, 16, TextAnchor.MiddleCenter,
                 Color.white);
             txt.text = label;
             return btn;
@@ -559,7 +580,14 @@ namespace Rpg.Soundwell
 
         private static Font ResolveUiFont()
         {
-            Font font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            // Match the pinned font used by the Chinese world and supply HUDs.
+            Font font = Resources.Load<Font>("Soundwell/Fonts/SoundwellChinese");
+            if (font != null)
+            {
+                return font;
+            }
+
+            font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             if (font == null)
             {
                 font = Resources.GetBuiltinResource<Font>("Arial.ttf");

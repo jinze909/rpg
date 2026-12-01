@@ -44,6 +44,7 @@ namespace Rpg.Soundwell
         public Vector2Int TargetTile { get; }
         public float DistanceTiles { get; }
         public string CompassDirectionZh { get; }
+        public bool IsAvailable => !string.IsNullOrEmpty(CompassDirectionZh);
         public bool IsArrived { get; }
         public string HudReadoutZh { get; }
     }
@@ -93,6 +94,25 @@ namespace Rpg.Soundwell
             Vector2 targetCenter = new Vector2(targetTile.x + 0.5f, targetTile.y + 0.5f);
             Vector2 delta = targetCenter - playerTile;
             float distance = delta.magnitude;
+            string safeLabel = string.IsNullOrEmpty(labelZh) ? entityId : labelZh;
+            // Both endpoints must belong to the selected region. Even a
+            // finite off-map coordinate must not become a compass or arrival hint.
+            if (!Enum.IsDefined(typeof(RpgWorld500xWaypointCategory), category))
+            {
+                return new RpgWorld500xWaypointGuidance(category, entityId, safeLabel,
+                    string.Empty, targetTile, 0f, string.Empty, false,
+                    "导航暂不可用：目标类别无效");
+            }
+
+            if (!IsInsideMap(mapId, playerTile) ||
+                !IsInsideMap(mapId, new Vector2(targetTile.x, targetTile.y)) ||
+                float.IsNaN(distance) || float.IsInfinity(distance) || distance >= int.MaxValue)
+            {
+                return new RpgWorld500xWaypointGuidance(category, entityId, safeLabel,
+                    string.Empty, targetTile, 0f, string.Empty, false,
+                    "导航暂不可用：区域、当前位置或目标无效");
+            }
+
             string compass = ResolveCompassDirectionZh(delta);
             // Invalid thresholds must never turn a distant waypoint into an arrival.
             bool arrived = !float.IsNaN(arrivalThresholdTiles) &&
@@ -103,7 +123,6 @@ namespace Rpg.Soundwell
                 ? dist.DisplayNameZh
                 : string.Empty;
 
-            string safeLabel = string.IsNullOrEmpty(labelZh) ? entityId : labelZh;
             string readout;
             if (arrived)
             {
@@ -143,7 +162,8 @@ namespace Rpg.Soundwell
             float arrivalThresholdTiles = 8f)
         {
             guidance = default;
-            if (layout == null || !IsFinite(playerTile))
+            if (layout == null || !IsInsideMap(layout.MapId, playerTile) ||
+                !Enum.IsDefined(typeof(RpgWorld500xWaypointCategory), category))
             {
                 return false;
             }
@@ -151,6 +171,7 @@ namespace Rpg.Soundwell
             var candidates = new List<RpgWorld500xWaypointGuidance>();
             CollectCategoryCandidates(
                 layout, playerTile, category, explorationTracker, cachesCtrl, getInt, arrivalThresholdTiles, candidates);
+            candidates.RemoveAll(candidate => !candidate.IsAvailable);
 
             if (candidates.Count == 0)
             {
@@ -180,7 +201,7 @@ namespace Rpg.Soundwell
             float arrivalThresholdTiles = 8f)
         {
             var results = new List<RpgWorld500xWaypointGuidance>();
-            if (layout == null || !IsFinite(playerTile) || maxResults <= 0)
+            if (layout == null || !IsInsideMap(layout.MapId, playerTile) || maxResults <= 0)
             {
                 return results;
             }
@@ -197,6 +218,7 @@ namespace Rpg.Soundwell
             CollectCategoryCandidates(layout, playerTile, RpgWorld500xWaypointCategory.FieldNpc,
                 explorationTracker, cachesCtrl, getInt, arrivalThresholdTiles, all);
 
+            all.RemoveAll(candidate => !candidate.IsAvailable);
             all.Sort((a, b) => a.DistanceTiles.CompareTo(b.DistanceTiles));
             int count = Math.Min(maxResults, all.Count);
             for (int i = 0; i < count; i++)
@@ -223,6 +245,12 @@ namespace Rpg.Soundwell
             switch (category)
             {
                 case RpgWorld500xWaypointCategory.UndiscoveredLandmark:
+                    // A stale tracker from a previous region cannot establish
+                    // local discovery. Suppress only this category until the
+                    // matching tracker is mounted; other POIs remain usable.
+                    if (explorationTracker != null && explorationTracker.MapId != mapId)
+                        break;
+
                     for (int i = 0; i < layout.Markers.Count; i++)
                     {
                         RpgMapLandmarkMarker m = layout.Markers[i];
@@ -241,6 +269,10 @@ namespace Rpg.Soundwell
                     break;
 
                 case RpgWorld500xWaypointCategory.UnlootedCache:
+                    // A foreign mounted controller cannot establish local cache state.
+                    if (cachesCtrl != null && cachesCtrl.MapId != mapId)
+                        break;
+
                     IReadOnlyList<RpgSupplyCacheDef> caches = RpgWorld500xContentCatalog.GetCaches(mapId);
                     for (int i = 0; i < caches.Count; i++)
                     {
@@ -260,6 +292,9 @@ namespace Rpg.Soundwell
                     break;
 
                 case RpgWorld500xWaypointCategory.LockedShortcut:
+                    if (cachesCtrl != null && cachesCtrl.MapId != mapId)
+                        break;
+
                     IReadOnlyList<RpgWorldShortcutDef> shortcuts = RpgWorld500xContentCatalog.GetShortcuts(mapId);
                     for (int i = 0; i < shortcuts.Count; i++)
                     {
@@ -303,6 +338,16 @@ namespace Rpg.Soundwell
                     }
                     break;
             }
+        }
+
+        private static bool IsInsideMap(RpgWorldMapId mapId, Vector2 tile)
+        {
+            if (!Enum.IsDefined(typeof(RpgWorldMapId), mapId) || !IsFinite(tile))
+                return false;
+
+            RpgExpandedMapSpec spec = RpgExpandedWorldScale.GetSpec(mapId);
+            return tile.x >= 0f && tile.y >= 0f &&
+                   tile.x < spec.ExpandedWidth && tile.y < spec.ExpandedHeight;
         }
 
         private static bool IsFinite(Vector2 v)

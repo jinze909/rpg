@@ -21,6 +21,8 @@ namespace Rpg.Soundwell
         public RpgWorld500xRuntimeDriver Driver => _driver;
         public RpgWorld500xStatusOverlayHud StatusHud => _statusHud;
         public IReadOnlyDictionary<string, int> Store => _intStore;
+        // Session-only revision for HUD snapshots, not a persisted save field.
+        internal ulong SaveRestoreRevision { get; private set; }
         public bool IsDisposed => _disposed || _driver == null || !_driver.IsInitialized;
 
         // Victory rewards use the same authoritative store as inventory and saves.
@@ -204,6 +206,7 @@ namespace Rpg.Soundwell
                 restoredHost.ChunkRenderer.StreamingRadiusChunks, out _);
             _driver.Facade.PropSpawner.RefreshActiveSprites();
             _statusHud.SyncFromDriver(_driver);
+            SaveRestoreRevision++;
             return true;
         }
 

@@ -113,8 +113,17 @@ namespace Rpg.Soundwell
             }
         }
 
+        private static bool IsCampRegion(RpgWorldMapId mapId)
+        {
+            var specs = RpgExpandedWorldScale.AllSpecs;
+            for (int i = 0; i < specs.Count; i++)
+                if (specs[i].MapId == mapId) return true;
+            return false;
+        }
+
         public int GetDiscountedUnitCost(RpgWorldMapId mapId, string itemId)
         {
+            if (!IsCampRegion(mapId)) return 0;
             if (string.IsNullOrEmpty(itemId) || !_itemsById.TryGetValue(itemId, out RpgWorld500xCampSupplyItemDef item))
             {
                 return 0;
@@ -126,6 +135,8 @@ namespace Rpg.Soundwell
 
         public int GetMaxAffordableDiscountedQuantity(RpgWorldMapId mapId, string itemId)
         {
+            // Zero price is not a free supply offer for an unknown region.
+            if (!IsCampRegion(mapId)) return 0;
             if (string.IsNullOrEmpty(itemId) || !_itemsById.TryGetValue(itemId, out RpgWorld500xCampSupplyItemDef item))
             {
                 return 0;
@@ -154,6 +165,13 @@ namespace Rpg.Soundwell
             string itemId,
             int requestedQuantity)
         {
+            if (!IsCampRegion(mapId))
+            {
+                return new RpgWorld500xCampSupplyQuote(
+                    false, itemId, 0, 0, 0, 0, 0, 0, 0,
+                    requestedQuantity, 0, 0, false, "【营地补给报价】未知营地区域");
+            }
+
             RpgRegionalReputationSnapshot rep = _reputation.GetSnapshot(mapId);
             if (string.IsNullOrEmpty(itemId) || !_itemsById.TryGetValue(itemId, out RpgWorld500xCampSupplyItemDef item))
             {
@@ -179,14 +197,19 @@ namespace Rpg.Soundwell
             int baseUnitCost = Math.Max(0, item.SaltSilverCost);
             int discountedUnitCost = RpgWorld500xRegionalReputationService.ComputeDiscountedCost(baseUnitCost, rep.Rank);
             int unitSavings = Math.Max(0, baseUnitCost - discountedUnitCost);
-            int maxAffordable = GetMaxAffordableDiscountedQuantity(mapId, itemId);
+            // Derive affordability from the same stock and rank samples as
+            // the displayed price. Do not re-read them through a second quote.
+            int balance = Math.Max(0, _getInt(RpgWorld500xFieldBountyAndSupplyService.WalletSaltSilverKey));
+            int maxAffordable = discountedUnitCost > 0
+                ? Math.Min(remainingCapacity, balance / discountedUnitCost)
+                : remainingCapacity;
 
             int safeRequested = Math.Max(0, requestedQuantity);
             long totalCostLong = (long)discountedUnitCost * safeRequested;
             int totalDiscountedCost = totalCostLong > int.MaxValue ? int.MaxValue : (int)totalCostLong;
             bool canFulfill = requestedQuantity > 0 && requestedQuantity <= maxAffordable;
 
-            string summaryZh = "【营地补给报价】" + item.Id +
+            string summaryZh = "【营地补给报价】" + item.DisplayNameZh +
                                "｜声望折扣 " + rep.CampSupplyDiscountPercent + "%" +
                                "（单价 " + discountedUnitCost + " 盐银，原价 " + baseUnitCost + "）" +
                                "｜可购上限 " + maxAffordable +
@@ -216,6 +239,25 @@ namespace Rpg.Soundwell
             out int totalCostCharged)
         {
             totalCostCharged = 0;
+            if (!RpgWorld500xFieldBountyAndSupplyService.TryBeginSupplyPurchase())
+                return RpgCampSupplyPurchaseStatus.PurchaseInProgress;
+            try
+            {
+                return PurchaseDiscountedSupplyCore(mapId, itemId, quantity, out totalCostCharged);
+            }
+            finally
+            {
+                RpgWorld500xFieldBountyAndSupplyService.EndSupplyPurchase();
+            }
+        }
+
+        private RpgCampSupplyPurchaseStatus PurchaseDiscountedSupplyCore(
+            RpgWorldMapId mapId, string itemId, int quantity, out int totalCostCharged)
+        {
+            totalCostCharged = 0;
+            if (!IsCampRegion(mapId))
+                return RpgCampSupplyPurchaseStatus.InvalidRegion;
+
             if (quantity <= 0)
             {
                 return RpgCampSupplyPurchaseStatus.InvalidQuantity;
@@ -235,35 +277,57 @@ namespace Rpg.Soundwell
             int unitCost = GetDiscountedUnitCost(mapId, itemId);
             long totalCostLong = (long)unitCost * quantity;
             int balance = Math.Max(0, _getInt(RpgWorld500xFieldBountyAndSupplyService.WalletSaltSilverKey));
+            // A save/reputation update during quote reads can change the price.
+            // Reject a stale discounted cost before entering wallet settlement;
+            // changes within the same effective price remain valid.
+            if (GetDiscountedUnitCost(mapId, itemId) != unitCost)
+                return RpgCampSupplyPurchaseStatus.QuoteChanged;
+
             if (totalCostLong > balance)
             {
                 return RpgCampSupplyPurchaseStatus.InsufficientSaltSilver;
             }
 
             int totalCost = (int)totalCostLong;
-            int remainingBalance = balance - totalCost;
-            _setInt(RpgWorld500xFieldBountyAndSupplyService.WalletSaltSilverKey, remainingBalance);
-            // Do not grant supplies until the authoritative wallet confirms
-            // the exact debit. A disconnected or read-only wallet must fail closed.
-            if (_getInt(RpgWorld500xFieldBountyAndSupplyService.WalletSaltSilverKey) != remainingBalance)
-            {
-                return RpgCampSupplyPurchaseStatus.WalletWriteFailed;
-            }
+            RpgCampSupplyPurchaseStatus status =
+                RpgWorld500xFieldBountyAndSupplyService.CommitSupplyPurchase(
+                    _getInt, _setInt, item.OwnedCountKey, balance, owned, quantity, totalCost);
+            // A changed quote was rejected before any purchase write. An
+            // intervening external balance change is not a charge for this item.
+            if (status == RpgCampSupplyPurchaseStatus.QuoteChanged)
+                return status;
 
-            _setInt(item.OwnedCountKey, owned + quantity);
-            totalCostCharged = totalCost;
-            return RpgCampSupplyPurchaseStatus.Succeeded;
+            // Report the observed debit if compensation itself failed.
+            totalCostCharged = Math.Max(0, balance -
+                Math.Max(0, _getInt(RpgWorld500xFieldBountyAndSupplyService.WalletSaltSilverKey)));
+            return status;
         }
 
         public RpgWorld500xCampHavenSummary RestAndSyncCampHaven(RpgWorld500xSceneBootstrapper bootstrapper)
         {
-            if (bootstrapper == null)
+            // A retired bootstrapper cannot provide a live camp or route context.
+            if (bootstrapper == null || bootstrapper.IsDisposed)
             {
                 throw new ArgumentNullException(nameof(bootstrapper));
             }
 
             RpgWorld500xGrandRuntimeFacade facade = bootstrapper.Driver.Facade;
             RpgWorldMapId mapId = facade.CurrentMapId;
+
+            // The camp HUD already blocks this action during combat, but the
+            // service is also a public entry point. Never advance the clock,
+            // settle bounties or export a camp checkpoint in an active encounter.
+            if (facade.Session.Host.Bridge.IsInDangerEncounter)
+            {
+                return new RpgWorld500xCampHavenSummary(
+                    mapId,
+                    facade.Atmosphere.GetSnapshot(mapId),
+                    bootstrapper.CreateCampHavenService().Reputation.GetSnapshot(mapId),
+                    facade.BountyAndSupply.SaltSilverBalance,
+                    0,
+                    string.Empty,
+                    "危险遭遇尚未结束，暂不可营地休整或存档。");
+            }
 
             RpgWorld500xAtmosphereSnapshot dawn = facade.ActivityDirector.RestAtCampfire();
             RpgWorld500xMapCompletionSummary completion = facade.GetCompletionSummary();
@@ -322,7 +386,8 @@ namespace Rpg.Soundwell
             RpgWorld500xSceneBootstrapper bootstrapper,
             Vector2Int destinationTile)
         {
-            if (bootstrapper == null)
+            // A retired bootstrapper cannot provide a live camp or route context.
+            if (bootstrapper == null || bootstrapper.IsDisposed)
             {
                 throw new ArgumentNullException(nameof(bootstrapper));
             }

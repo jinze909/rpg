@@ -191,6 +191,11 @@ namespace Rpg.Soundwell
 
         public RpgWorld500xAtmosphereSnapshot AdvanceRealSeconds(float deltaSeconds, RpgWorldMapId activeMap)
         {
+            // An unknown region cannot advance the shared world clock or
+            // refresh regional weather. Keep the read-only snapshot contract.
+            if (!Enum.IsDefined(typeof(RpgWorldMapId), activeMap))
+                return GetSnapshot(activeMap);
+
             if (deltaSeconds > 0f && !float.IsNaN(deltaSeconds) && !float.IsInfinity(deltaSeconds))
             {
                 // Calculate elapsed days directly: large finite time steps must
@@ -219,6 +224,10 @@ namespace Rpg.Soundwell
 
         public RpgWorld500xAtmosphereSnapshot RestAtCampfire(RpgWorldMapId activeMap)
         {
+            // Only a playable region can initiate a campfire rest.
+            if (!Enum.IsDefined(typeof(RpgWorldMapId), activeMap))
+                return GetSnapshot(activeMap);
+
             if (_timeOfDayMinutes >= DefaultDawnMinutes && _dayCount < int.MaxValue)
             {
                 _dayCount++;
@@ -575,7 +584,7 @@ namespace Rpg.Soundwell
             }
         }
 
-        private static float NormalizeMinutes(float minutes)
+        internal static float NormalizeMinutes(float minutes)
         {
             if (float.IsNaN(minutes) || float.IsInfinity(minutes))
             {
@@ -583,7 +592,14 @@ namespace Rpg.Soundwell
             }
 
             float mod = minutes % MinutesPerDay;
-            return mod < 0f ? mod + MinutesPerDay : mod;
+            if (mod >= 0f)
+                return mod;
+
+            // A tiny negative remainder belongs to the preceding day's final
+            // minute. Rounding the sum to 1440 would create an invalid clock
+            // and a ninth weather slot, or display midnight on the wrong day.
+            float wrapped = mod + MinutesPerDay;
+            return wrapped >= MinutesPerDay ? 1439.9998779296875f : wrapped;
         }
     }
 }

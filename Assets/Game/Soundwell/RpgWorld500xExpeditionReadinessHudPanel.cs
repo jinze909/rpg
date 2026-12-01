@@ -166,7 +166,7 @@ namespace Rpg.Soundwell
 
         public bool Show(float elapsedSeconds = 0f)
         {
-            if (IsDisposed)
+            if (IsDisposed || _bootstrapper.IsDisposed)
             {
                 return false;
             }
@@ -195,6 +195,10 @@ namespace Rpg.Soundwell
             {
                 return false;
             }
+
+            // Preserve the current valid report and purchase targets on a stale/invalid selection.
+            if (targetMapId.HasValue && !RpgWorld500xExpeditionReadinessService.IsSupportedMap(targetMapId.Value))
+                return false;
 
             _previewTargetMapId = targetMapId;
             Refresh(_lastElapsedSeconds);

@@ -119,7 +119,7 @@ namespace Rpg.Soundwell
 
             if (plan.Lines == null || plan.Lines.Count == 0)
             {
-                return "行囊已齐备（无需补购）";
+                return FormatNoPurchasePreparationZh(plan.ReadinessBefore);
             }
 
             var sb = new StringBuilder(160);
@@ -138,6 +138,19 @@ namespace Rpg.Soundwell
 
             sb.Append("｜合计 ").Append(plan.TotalRequiredSaltSilver).Append(" 盐银");
             return sb.ToString();
+        }
+
+        private static bool HasAllPreparationCategories(RpgWorld500xExpeditionReadinessReport readiness)
+        {
+            return readiness.HasHealingStock && readiness.HasVisibilityPrep &&
+                readiness.HasStealthOrFlarePrep && readiness.HasShortcutTools;
+        }
+
+        private static string FormatNoPurchasePreparationZh(RpgWorld500xExpeditionReadinessReport readiness)
+        {
+            return HasAllPreparationCategories(readiness)
+                ? "行囊已齐备（无需补购）"
+                : "当前路线无需补购，仍可选备辅助物资";
         }
 
         public static RpgWorld500xProvisioningPlan BuildProvisioningPlan(
@@ -231,6 +244,21 @@ namespace Rpg.Soundwell
                 }
             }
 
+            // Preserve the departure checklist and existing route priorities, but
+            // include each actual stop's supply recommendations. Fog or caution
+            // at an upcoming region can require preparation even when the origin
+            // is clear and the itinerary does not reach the hazardous tier.
+            for (int i = 0; i < itinerary.Legs.Count; i++)
+            {
+                RpgWorld500xExpeditionReadinessReport legReadiness =
+                    RpgWorld500xExpeditionReadinessService.EvaluateReadinessForMap(
+                        bootstrapper, itinerary.Legs[i].Route.ToMap, elapsedSeconds, supplyUseService);
+                for (int j = 0; j < legReadiness.RecommendedSupplyIds.Count; j++)
+                {
+                    EnsureTarget(legReadiness.RecommendedSupplyIds[j], 1);
+                }
+            }
+
             var lines = new List<RpgWorld500xProvisioningLine>(priorityOrder.Count);
             long totalCost = 0;
 
@@ -260,8 +288,8 @@ namespace Rpg.Soundwell
             sb.Append("【营地整备方案】");
             if (lines.Count == 0)
             {
-                sb.Append("当前行囊已满足出征要求，无需补购（结余盐银 ")
-                  .Append(available).Append("）。");
+                sb.Append(FormatNoPurchasePreparationZh(readiness))
+                  .Append("（结余盐银 ").Append(available).Append("）。");
             }
             else
             {
@@ -326,7 +354,8 @@ namespace Rpg.Soundwell
                     remainingSaltSilver: shop.SaltSilverBalance,
                     purchasedLines: Array.Empty<RpgWorld500xProvisioningLine>(),
                     skippedItemIds: Array.Empty<string>(),
-                    summaryZh: "【一键整备】行囊已齐全，未产生额外花费。");
+                    summaryZh: "【一键整备】" + FormatNoPurchasePreparationZh(plan.ReadinessBefore) +
+                        "，未产生额外花费。");
             }
 
             int clampedCap = maxBudgetSaltSilver.HasValue ? Math.Max(0, maxBudgetSaltSilver.Value) : shop.SaltSilverBalance;
@@ -362,6 +391,7 @@ namespace Rpg.Soundwell
             var skipped = new List<string>();
             long spent = 0;
             bool purchaseUnconfirmed = false;
+            bool rollbackFailed = false;
 
             for (int i = 0; i < plan.Lines.Count; i++)
             {
@@ -377,7 +407,10 @@ namespace Rpg.Soundwell
                     int balanceBefore = shop.SaltSilverBalance;
                     int ownedBefore = shop.GetOwnedSupplyCount(line.ItemId);
                     RpgCampSupplyPurchaseStatus status = shop.TryPurchaseSupply(line.ItemId, affordableQty);
-                    int actualDebit = Math.Max(0, balanceBefore - shop.SaltSilverBalance);
+                    int actualDebit = status == RpgCampSupplyPurchaseStatus.QuoteChanged ||
+                        status == RpgCampSupplyPurchaseStatus.PurchaseInProgress
+                        ? 0
+                        : Math.Max(0, balanceBefore - shop.SaltSilverBalance);
                     spent += actualDebit;
 
                     // A requested quantity is not a receipt. Confirm both live values,
@@ -393,12 +426,24 @@ namespace Rpg.Soundwell
                     else
                     {
                         purchaseUnconfirmed = true;
+                        rollbackFailed = status == RpgCampSupplyPurchaseStatus.RollbackFailed;
                     }
                 }
 
                 if (confirmedQty < line.Quantity)
                 {
                     skipped.Add(line.ItemId);
+                }
+
+                // An uncompensated purchase leaves the wallet or inventory in an
+                // uncertain state. Do not debit any further items in this batch.
+                if (rollbackFailed)
+                {
+                    for (int j = i + 1; j < plan.Lines.Count; j++)
+                    {
+                        skipped.Add(plan.Lines[j].ItemId);
+                    }
+                    break;
                 }
             }
 
@@ -409,7 +454,8 @@ namespace Rpg.Soundwell
             bool fullyProvisioned = skipped.Count == 0;
             int clampedSpent = (int)Math.Min(int.MaxValue, spent);
             string summary = "【一键整备】" +
-                (fullyProvisioned ? "全额备齐" : purchaseUnconfirmed ? "采购未完整确认" : "按预算部分备齐") +
+                (fullyProvisioned ? "全额备齐" : rollbackFailed ? "采购未完整确认，退款或库存恢复失败，已停止后续采购" :
+                    purchaseUnconfirmed ? "采购未完整确认" : "按预算部分备齐") +
                 "｜支出 " + clampedSpent + " 盐银，结余 " + shop.SaltSilverBalance +
                 "｜整备评分 " + plan.ReadinessBefore.Score + " → " + readinessAfter.Score +
                 "（" + readinessAfter.GradeLabelZh + "）。";

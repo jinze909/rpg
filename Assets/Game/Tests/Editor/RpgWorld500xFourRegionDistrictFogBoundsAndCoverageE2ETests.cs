@@ -9,6 +9,75 @@ namespace Rpg.Tests.Editor
     public sealed class RpgWorld500xFourRegionDistrictFogBoundsAndCoverageE2ETests
     {
         [Test]
+        public void FourRegion_FogRevealBlocksNestedPersistenceCallbacksAndAllowsRetry()
+        {
+            Assert.AreEqual(4, RpgExpandedWorldScale.AllSpecs.Count);
+            foreach (var spec in RpgExpandedWorldScale.AllSpecs)
+            {
+                var store = new Dictionary<string, int>(StringComparer.Ordinal);
+                var first = new Vector2(0.5f, 0.5f);
+                var second = new Vector2(RpgLargeMapChunkRenderer.ChunkSizeTiles + 0.5f, 0.5f);
+                RpgWorld500xDistrictProgressTracker tracker = null;
+                bool writeReentered = false;
+                bool readReentered = false;
+                bool failWrite = true;
+                int writes = 0;
+                Func<string, int> read = key =>
+                {
+                    if (tracker != null && writes > 0 && !readReentered)
+                    {
+                        readReentered = true;
+                        Assert.IsFalse(tracker.RecordPlayerTile(second, 0, out var nestedDistrict));
+                        Assert.IsTrue(string.IsNullOrEmpty(nestedDistrict.Id));
+                    }
+                    return store.TryGetValue(key, out int value) ? value : 0;
+                };
+                Action<string, int> write = (key, value) =>
+                {
+                    writes++;
+                    if (!writeReentered)
+                    {
+                        writeReentered = true;
+                        Assert.IsFalse(tracker.RecordPlayerTile(second, 0, out var nestedDistrict));
+                        Assert.IsTrue(string.IsNullOrEmpty(nestedDistrict.Id));
+                    }
+                    if (failWrite)
+                        throw new InvalidOperationException("Injected fog write failure");
+                    store[key] = value;
+                };
+                tracker = new RpgWorld500xDistrictProgressTracker(spec, read, write);
+
+                Assert.Throws<InvalidOperationException>(() => tracker.RecordPlayerTile(first, 0, out _));
+                Assert.IsTrue(writeReentered);
+                Assert.AreEqual(1, writes);
+                Assert.AreEqual(0, tracker.VisitedChunkCount);
+                Assert.IsEmpty(tracker.CurrentDistrictId);
+                Assert.IsEmpty(store);
+
+                failWrite = false;
+                Assert.IsTrue(tracker.RecordPlayerTile(first, 0, out var entered));
+                Assert.IsTrue(readReentered);
+                Assert.AreEqual(2, writes);
+                Assert.AreEqual(1, tracker.VisitedChunkCount);
+                Assert.IsTrue(tracker.IsChunkVisited(0, 0));
+                Assert.IsFalse(tracker.IsChunkVisited(1, 0));
+                Assert.AreEqual(entered.Id, tracker.CurrentDistrictId);
+
+                tracker.RecordPlayerTile(second, 0, out _);
+                Assert.AreEqual(3, writes);
+                Assert.AreEqual(2, tracker.VisitedChunkCount);
+                Assert.IsTrue(tracker.IsChunkVisited(0, 0));
+                Assert.IsTrue(tracker.IsChunkVisited(1, 0));
+                Assert.AreEqual(1, store.Count, "Both chunks share the first persisted fog block.");
+                var restored = new RpgWorld500xDistrictProgressTracker(spec, read, write);
+                Assert.AreEqual(2, restored.VisitedChunkCount);
+                Assert.IsTrue(restored.IsChunkVisited(0, 0));
+                Assert.IsTrue(restored.IsChunkVisited(1, 0));
+                Assert.AreEqual(3, writes);
+            }
+        }
+
+        [Test]
         public void FourRegion_DistrictProgressTracker_RejectsOutOfBoundsAndBoundsOversizedReveal()
         {
             IReadOnlyList<RpgExpandedMapSpec> specs = RpgExpandedWorldScale.AllSpecs;

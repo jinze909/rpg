@@ -360,6 +360,11 @@ namespace Rpg.Soundwell
         private readonly HashSet<string> lootedCaches = new HashSet<string>(StringComparer.Ordinal);
         private readonly HashSet<string> unlockedShortcuts = new HashSet<string>(StringComparer.Ordinal);
 
+        // Controllers may share persisted cache and shortcut keys. Block
+        // synchronous nested settlement across instances on the same thread.
+        [ThreadStatic] private static bool interactionInProgress;
+
+        public RpgWorldMapId MapId => layout.MapId;
         public int TotalCacheCount => cachesById.Count;
         public int LootedCacheCount => lootedCaches.Count;
         public int TotalShortcutCount => shortcutsById.Count;
@@ -440,8 +445,7 @@ namespace Rpg.Soundwell
         {
             nearest = default;
             distanceTiles = 0f;
-            if (float.IsNaN(playerTile.x) || float.IsInfinity(playerTile.x) ||
-                float.IsNaN(playerTile.y) || float.IsInfinity(playerTile.y))
+            if (!IsInMap(playerTile))
             {
                 return false;
             }
@@ -483,8 +487,7 @@ namespace Rpg.Soundwell
         {
             nearest = default;
             distanceTiles = 0f;
-            if (float.IsNaN(playerTile.x) || float.IsInfinity(playerTile.x) ||
-                float.IsNaN(playerTile.y) || float.IsInfinity(playerTile.y))
+            if (!IsInMap(playerTile))
             {
                 return false;
             }
@@ -522,7 +525,7 @@ namespace Rpg.Soundwell
         public bool TryLootNearbyCache(Vector2 playerTile, float interactRadius, out RpgSupplyCacheDef looted)
         {
             looted = default;
-            if (float.IsNaN(interactRadius) || float.IsInfinity(interactRadius) ||
+            if (interactionInProgress || float.IsNaN(interactRadius) || float.IsInfinity(interactRadius) ||
                 interactRadius <= 0f ||
                 !TryFindNearestUnlootedCache(playerTile, out RpgSupplyCacheDef nearest, out float distance) ||
                 distance > interactRadius)
@@ -533,18 +536,41 @@ namespace Rpg.Soundwell
             // Use the same nearest-target authority as the read-only exploration HUD.
             // The small regional catalog is bounded; no fixed chunk window can hide
             // a target that is within the caller's supplied interaction radius.
-            lootedCaches.Add(nearest.Id);
-            setInt(nearest.MakinomKey, 1);
-            onCacheLooted?.Invoke(nearest);
-            looted = nearest;
-            return true;
+            // Keep both interaction paths closed across controller instances
+            // until the synchronous persistence and reward callbacks finish.
+            interactionInProgress = true;
+            try
+            {
+                // Another controller may have settled this cache since this
+                // controller was initialized. Synchronize its confirmed fact
+                // without paying it again or silently selecting another cache.
+                if (getInt(nearest.MakinomKey) == 1)
+                {
+                    lootedCaches.Add(nearest.Id);
+                    return false;
+                }
+
+                setInt(nearest.MakinomKey, 1);
+                // Do not grant loot or mark the cache consumed until its save fact is confirmed.
+                if (getInt(nearest.MakinomKey) != 1)
+                    return false;
+
+                lootedCaches.Add(nearest.Id);
+                onCacheLooted?.Invoke(nearest);
+                looted = nearest;
+                return true;
+            }
+            finally
+            {
+                interactionInProgress = false;
+            }
         }
 
         public bool TryUnlockNearbyShortcut(Vector2 playerTile, float interactRadius,
             out RpgWorldShortcutDef unlocked)
         {
             unlocked = default;
-            if (float.IsNaN(interactRadius) || float.IsInfinity(interactRadius) ||
+            if (interactionInProgress || float.IsNaN(interactRadius) || float.IsInfinity(interactRadius) ||
                 interactRadius <= 0f ||
                 !TryFindNearestLockedShortcut(playerTile, out RpgWorldShortcutDef nearest, out float distance) ||
                 distance > interactRadius)
@@ -552,12 +578,41 @@ namespace Rpg.Soundwell
                 return false;
             }
 
-            unlockedShortcuts.Add(nearest.Id);
-            setInt(nearest.MakinomKey, 1);
-            ApplyShortcutTiles(nearest);
-            unlocked = nearest;
-            return true;
+            interactionInProgress = true;
+            try
+            {
+                // Restore an already-persisted unlock to this layout without
+                // writing the fact again or reporting a new interaction.
+                if (getInt(nearest.MakinomKey) == 1)
+                {
+                    unlockedShortcuts.Add(nearest.Id);
+                    ApplyShortcutTiles(nearest);
+                    return false;
+                }
+
+                setInt(nearest.MakinomKey, 1);
+                // Do not open a route that the next load would close again.
+                if (getInt(nearest.MakinomKey) != 1)
+                    return false;
+
+                unlockedShortcuts.Add(nearest.Id);
+                ApplyShortcutTiles(nearest);
+                unlocked = nearest;
+                return true;
+            }
+            finally
+            {
+                interactionInProgress = false;
+            }
         }
+
+        // Match the map bounds used by living-world, waypoint and route queries.
+        // Reject invalid origins before any interaction can mutate progress or tiles.
+        private bool IsInMap(Vector2 tile) =>
+            !float.IsNaN(tile.x) && !float.IsInfinity(tile.x) &&
+            !float.IsNaN(tile.y) && !float.IsInfinity(tile.y) &&
+            tile.x >= 0f && tile.x < layout.Width &&
+            tile.y >= 0f && tile.y < layout.Height;
 
         private void ApplyShortcutTiles(RpgWorldShortcutDef sc)
         {

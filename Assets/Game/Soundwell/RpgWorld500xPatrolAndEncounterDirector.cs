@@ -82,6 +82,8 @@ namespace Rpg.Soundwell
         {
             this.layout = layout ?? throw new ArgumentNullException(nameof(layout));
             this.bridge = bridge ?? throw new ArgumentNullException(nameof(bridge));
+            if (bridge.Tracker.MapId != layout.MapId)
+                throw new ArgumentException("Encounter bridge belongs to a different region.", nameof(bridge));
 
             IReadOnlyList<RpgMapLandmarkMarker> markers = layout.Markers;
             for (int i = 0; i < markers.Count; i++)
@@ -109,7 +111,7 @@ namespace Rpg.Soundwell
         public string Step(Vector2 playerTile, bool playerSprinting, float deltaSeconds,
             RpgWorld500xMinimapHud optionalHud = null)
         {
-            if (!IsFinite(playerTile) || !IsFinite(deltaSeconds) || deltaSeconds <= 0f)
+            if (!IsInsideMap(playerTile) || !IsFinite(deltaSeconds) || deltaSeconds <= 0f)
                 return string.Empty;
 
             string triggeredMarkerId = string.Empty;
@@ -187,7 +189,7 @@ namespace Rpg.Soundwell
         public bool TryGetNearestActiveThreat(Vector2 fromTile, out RpgWorldPatrolSnapshot snapshot)
         {
             snapshot = default;
-            if (!IsFinite(fromTile))
+            if (!IsInsideMap(fromTile))
                 return false;
 
             float bestDist = float.PositiveInfinity;
@@ -249,6 +251,10 @@ namespace Rpg.Soundwell
                 pts.Add(anchor);
             return pts.ToArray();
         }
+
+        private bool IsInsideMap(Vector2 tile) => IsFinite(tile) &&
+            tile.x >= 0f && tile.x < layout.Width &&
+            tile.y >= 0f && tile.y < layout.Height;
 
         private static bool IsFinite(float v) => !float.IsNaN(v) && !float.IsInfinity(v);
         private static bool IsFinite(Vector2 v) => IsFinite(v.x) && IsFinite(v.y);

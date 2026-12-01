@@ -96,6 +96,10 @@ namespace Rpg.Soundwell
                 throw new ArgumentNullException(nameof(bootstrapper));
             }
 
+            // Unknown destinations have no authoritative weather or shortcut data.
+            if (!IsSupportedMap(targetMapId))
+                throw new ArgumentOutOfRangeException(nameof(targetMapId), targetMapId, "Unknown expedition region.");
+
             RpgWorld500xGrandRuntimeFacade facade = bootstrapper.Driver.Facade;
             RpgWorldMapId mapId = targetMapId;
             string mapNameZh = ResolveMapDisplayNameZh(mapId, facade);
@@ -224,9 +228,15 @@ namespace Rpg.Soundwell
             }
             else
             {
-                sb.Append(advisory.RecommendCampfireRest
+                // No required purchases for the current conditions does not
+                // imply that every optional preparation category is stocked.
+                bool allPrepCategoriesReady = hasHealing && hasVisibility &&
+                    hasStealthOrFlare && hasShortcutTools;
+                sb.Append(allPrepCategoriesReady
                     ? "｜随身整备齐全"
-                    : "｜随身整备齐全，可直接启程");
+                    : "｜当前天时无需补购，仍可选备辅助物资");
+                if (!advisory.RecommendCampfireRest)
+                    sb.Append("，可直接启程");
             }
 
             // Supply readiness does not override hazardous weather guidance.
@@ -250,6 +260,17 @@ namespace Rpg.Soundwell
                 lockedShortcuts,
                 recommended,
                 sb.ToString());
+        }
+
+        internal static bool IsSupportedMap(RpgWorldMapId mapId)
+        {
+            IReadOnlyList<RpgExpandedMapSpec> specs = RpgExpandedWorldScale.AllSpecs;
+            for (int i = 0; i < specs.Count; i++)
+            {
+                if (specs[i].MapId == mapId)
+                    return true;
+            }
+            return false;
         }
 
         public static RpgWorld500xReadinessGrade ClassifyGrade(int score)

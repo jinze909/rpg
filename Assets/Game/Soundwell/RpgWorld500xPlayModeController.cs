@@ -69,6 +69,7 @@ namespace Rpg.Soundwell
         private CanvasGroup _supplyHotbarInputGroup;
         private float _elapsedPlaySeconds;
         private bool _initialized;
+        private bool _allowWorldHudInput;
         private string _lastAutoSaveStatusZh = string.Empty;
         private string _lastDangerVictoryBannerZh = string.Empty;
 
@@ -167,13 +168,15 @@ namespace Rpg.Soundwell
             _saveSlotManager = new RpgWorld500xSaveSlotManager(resolvedStorage, utcNowProvider);
             _menuRouter = new RpgWorld500xMenuRouter(_uiRoot.transform, _bootstrapper, _campHaven, _saveSlotManager);
             _quickMenuDockHud = new RpgWorld500xQuickMenuDockHud(_uiRoot.transform, _menuRouter);
-            _reconPulseHud = new RpgWorld500xReconPulseHudBar(_uiRoot.transform, _bootstrapper);
+            _reconPulseHud = new RpgWorld500xReconPulseHudBar(_uiRoot.transform, _bootstrapper,
+                canReceiveWorldInput: () => IsInitialized && _allowWorldHudInput && !_menuRouter.HasAnyModalOpen);
             _weatherAdvisoryHud = new RpgWorld500xWeatherAdvisoryHudBadge(_uiRoot.transform, _bootstrapper);
             _supplyHotbarHud = new RpgWorld500xFieldSupplyHotbarHud(
                 _uiRoot.transform,
                 _bootstrapper,
                 _bootstrapper.CreateFieldSupplyUseService(),
-                () => _elapsedPlaySeconds);
+                () => _elapsedPlaySeconds,
+                canReceiveWorldInput: () => IsInitialized && _allowWorldHudInput && !_menuRouter.HasAnyModalOpen);
             // Reserve the bottom row for recon, weather and transient world toasts.
             // Position the hotbar above that row when composing the live world HUD.
             var supplyPanel = _uiRoot.transform.Find("World500xFieldSupplyHotbarHud/SupplyHotbarPanel") as RectTransform;
@@ -181,16 +184,8 @@ namespace Rpg.Soundwell
             {
                 _supplyHotbarInputGroup = supplyPanel.gameObject.AddComponent<CanvasGroup>();
                 supplyPanel.anchoredPosition = new Vector2(0f, 142f);
-                // This HUD currently uses Chinese copy regardless of story locale.
-                // Use the same pinned OFL font as the localized story presentation,
-                // rather than relying on the runner's Latin-only system font.
-                Font chineseFont = Resources.Load<Font>("Soundwell/Fonts/SoundwellChinese");
-                foreach (Text label in supplyPanel.GetComponentsInChildren<Text>(true))
-                {
-                    if (chineseFont != null)
-                        label.font = chineseFont;
-                    label.fontSize = 14;
-                }
+                // Font and text sizing belong to the hotbar itself. Composition
+                // only owns the panel position and the world-input lock.
             }
             _elapsedPlaySeconds = 0f;
 
@@ -214,6 +209,7 @@ namespace Rpg.Soundwell
 
             _lastAutoSaveStatusZh = string.Empty;
             _lastDangerVictoryBannerZh = string.Empty;
+            _allowWorldHudInput = true;
             _initialized = true;
         }
 
@@ -290,6 +286,14 @@ namespace Rpg.Soundwell
                 if (_saveSlotManager.TryAutoSave(_bootstrapper, out RpgWorld500xSaveSlotSummary sum, out string err, "快速自动存档"))
                 {
                     _lastAutoSaveStatusZh = "自动存档成功：" + sum.MapDisplayNameZh + "（盐银 " + sum.SaltSilverBalance + "）";
+
+                    // F5 is available while the save book is open. Refresh its
+                    // displayed revision immediately so the new checkpoint can
+                    // be loaded without closing the panel or retrying a stale row.
+                    if (_menuRouter.SaveSlotPanel.IsVisible)
+                    {
+                        _menuRouter.SaveSlotPanel.Refresh();
+                    }
                 }
                 else
                 {
@@ -298,6 +302,8 @@ namespace Rpg.Soundwell
             }
 
             bool allowOpenWorldActions = !wasModalOpen && !_menuRouter.HasAnyModalOpen;
+            // Raw UGUI callbacks must obey the live modal and closing-frame guard.
+            _allowWorldHudInput = allowOpenWorldActions;
             // Mouse and keyboard must share the modal guard, including the closing frame.
             if (_supplyHotbarInputGroup != null)
             {
@@ -342,6 +348,7 @@ namespace Rpg.Soundwell
         public void Shutdown()
         {
             _initialized = false;
+            _allowWorldHudInput = false;
             _supplyHotbarHud?.Dispose();
             _supplyHotbarHud = null;
             _supplyHotbarInputGroup = null;

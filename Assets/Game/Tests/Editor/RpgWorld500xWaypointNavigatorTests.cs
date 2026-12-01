@@ -9,6 +9,52 @@ namespace Rpg.Tests.Editor
     public sealed class RpgWorld500xWaypointNavigatorTests
     {
         [Test]
+        public void AllFourRegions_WaypointsRejectUnknownCategoriesAndRecover()
+        {
+            Assert.AreEqual(4, RpgExpandedWorldScale.AllSpecs.Count);
+            foreach (var spec in RpgExpandedWorldScale.AllSpecs)
+            {
+                var layout = RpgWorld500xMapLayout.Build(spec.MapId);
+                var marker = layout.Markers[0];
+                var center = new Vector2(marker.Tile.x + 0.5f, marker.Tile.y + 0.5f);
+                int reads = 0;
+                Func<string, int> read = _ => { reads++; return 0; };
+
+                foreach (var invalid in new[]
+                {
+                    (RpgWorld500xWaypointCategory)0,
+                    (RpgWorld500xWaypointCategory)6,
+                    (RpgWorld500xWaypointCategory)255
+                })
+                {
+                    var direct = RpgWorld500xWaypointNavigator.BuildGuidance(
+                        spec.MapId, center, invalid, marker.Id, marker.TitleZh, marker.Tile);
+                    Assert.IsFalse(direct.IsAvailable);
+                    Assert.IsFalse(direct.IsArrived);
+                    Assert.IsEmpty(direct.CompassDirectionZh);
+                    Assert.AreEqual(0f, direct.DistanceTiles);
+                    StringAssert.Contains("目标类别无效", direct.HudReadoutZh);
+                    Assert.IsFalse(RpgWorld500xWaypointNavigator.TryFindNearestTarget(
+                        layout, center, invalid, out var rejected, getInt: read));
+                    Assert.IsFalse(rejected.IsAvailable);
+                }
+                Assert.AreEqual(0, reads);
+
+                var valid = RpgWorld500xWaypointCategory.UndiscoveredLandmark;
+                var restored = RpgWorld500xWaypointNavigator.BuildGuidance(
+                    spec.MapId, center, valid, marker.Id, marker.TitleZh, marker.Tile);
+                Assert.IsTrue(restored.IsAvailable);
+                Assert.IsTrue(restored.IsArrived);
+                Assert.AreEqual(marker.Id, restored.EntityId);
+                Assert.IsTrue(RpgWorld500xWaypointNavigator.TryFindNearestTarget(
+                    layout, center, valid, out var nearest, getInt: read));
+                Assert.AreEqual(marker.Id, nearest.EntityId);
+                Assert.IsTrue(nearest.IsArrived);
+                Assert.Greater(reads, 0);
+            }
+        }
+
+        [Test]
         public void CompassDirections_ResolveAllEightCardinalsAndOrigin()
         {
             Assert.AreEqual("正东", RpgWorld500xWaypointNavigator.ResolveCompassDirectionZh(new Vector2(10f, 0f)));
@@ -67,6 +113,241 @@ namespace Rpg.Tests.Editor
             Assert.IsTrue(RpgWorld500xWaypointNavigator.BuildGuidance(
                 layout.MapId, player, RpgWorld500xWaypointCategory.UndiscoveredLandmark,
                 target.Id, target.TitleZh, target.Tile, 8f).IsArrived);
+        }
+
+        [Test]
+        public void AllFourRegions_WaypointsRejectUnusableDistancesAndRecover()
+        {
+            Assert.AreEqual(4, RpgExpandedWorldScale.AllSpecs.Count);
+            foreach (var spec in RpgExpandedWorldScale.AllSpecs)
+            {
+                var layout = RpgWorld500xMapLayout.Build(spec.MapId);
+                var target = layout.Markers[0];
+                var category = RpgWorld500xWaypointCategory.UndiscoveredLandmark;
+                foreach (var position in new[]
+                {
+                    new Vector2(float.NaN, 0f),
+                    new Vector2(0f, float.PositiveInfinity),
+                    new Vector2(float.NegativeInfinity, 0f),
+                    new Vector2(float.MaxValue, float.MaxValue),
+                    new Vector2(-3e9f, 0f)
+                })
+                {
+                    var direct = RpgWorld500xWaypointNavigator.BuildGuidance(
+                        spec.MapId, position, category, target.Id, target.TitleZh, target.Tile);
+                    Assert.IsFalse(direct.IsAvailable, spec.MapId.ToString());
+                    Assert.IsFalse(direct.IsArrived);
+                    Assert.IsEmpty(direct.CompassDirectionZh);
+                    Assert.AreEqual(0f, direct.DistanceTiles);
+                    StringAssert.Contains("导航暂不可用", direct.HudReadoutZh);
+                    StringAssert.DoesNotContain("格", direct.HudReadoutZh);
+                    Assert.IsFalse(RpgWorld500xWaypointNavigator.TryFindNearestTarget(
+                        layout, position, category, out var nearest));
+                    Assert.IsFalse(nearest.IsAvailable);
+                    Assert.IsEmpty(RpgWorld500xWaypointNavigator.FindTopNearbyPointsOfInterest(
+                        layout, position, 5));
+                }
+
+                var center = new Vector2(target.Tile.x + 0.5f, target.Tile.y + 0.5f);
+                Assert.IsTrue(RpgWorld500xWaypointNavigator.TryFindNearestTarget(
+                    layout, center, category, out var recovered));
+                Assert.IsTrue(recovered.IsAvailable);
+                Assert.IsTrue(recovered.IsArrived);
+                Assert.AreEqual(target.Id, recovered.EntityId);
+                var nearby = RpgWorld500xWaypointNavigator.FindTopNearbyPointsOfInterest(layout, center, 5);
+                Assert.IsNotEmpty(nearby);
+                Assert.IsTrue(nearby.TrueForAll(g => g.IsAvailable));
+            }
+        }
+
+        [Test]
+        public void AllFourRegions_WaypointsRejectOffMapEndpointsAndRecoverWithoutReadingProgress()
+        {
+            Assert.AreEqual(4, RpgExpandedWorldScale.AllSpecs.Count);
+            foreach (var spec in RpgExpandedWorldScale.AllSpecs)
+            {
+                var layout = RpgWorld500xMapLayout.Build(spec.MapId);
+                var target = layout.Markers[0];
+                var category = RpgWorld500xWaypointCategory.UndiscoveredLandmark;
+                Vector2 center = new Vector2(target.Tile.x + 0.5f, target.Tile.y + 0.5f);
+                int reads = 0;
+                Func<string, int> read = _ => { reads++; return 0; };
+
+                foreach (var position in new[]
+                {
+                    new Vector2(-0.01f, center.y),
+                    new Vector2(center.x, -0.01f),
+                    new Vector2(spec.ExpandedWidth, center.y),
+                    new Vector2(center.x, spec.ExpandedHeight)
+                })
+                {
+                    var direct = RpgWorld500xWaypointNavigator.BuildGuidance(
+                        spec.MapId, position, category, target.Id, target.TitleZh, target.Tile);
+                    Assert.IsFalse(direct.IsAvailable);
+                    Assert.IsFalse(direct.IsArrived);
+                    Assert.IsEmpty(direct.CompassDirectionZh);
+                    Assert.AreEqual(0f, direct.DistanceTiles);
+                    StringAssert.Contains("导航暂不可用", direct.HudReadoutZh);
+                    Assert.IsFalse(RpgWorld500xWaypointNavigator.TryFindNearestTarget(
+                        layout, position, category, out _, getInt: read));
+                    Assert.IsEmpty(RpgWorld500xWaypointNavigator.FindTopNearbyPointsOfInterest(
+                        layout, position, 5, getInt: read));
+                }
+                Assert.AreEqual(0, reads, "Invalid positions must be rejected before querying progress.");
+
+                foreach (var invalidTarget in new[]
+                {
+                    new Vector2Int(-1, target.Tile.y),
+                    new Vector2Int(target.Tile.x, -1),
+                    new Vector2Int(spec.ExpandedWidth, target.Tile.y),
+                    new Vector2Int(target.Tile.x, spec.ExpandedHeight)
+                })
+                {
+                    var direct = RpgWorld500xWaypointNavigator.BuildGuidance(
+                        spec.MapId, center, category, target.Id, target.TitleZh, invalidTarget);
+                    Assert.IsFalse(direct.IsAvailable);
+                    Assert.IsFalse(direct.IsArrived);
+                    StringAssert.Contains("导航暂不可用", direct.HudReadoutZh);
+                }
+                var unknown = RpgWorld500xWaypointNavigator.BuildGuidance(
+                    (RpgWorldMapId)255, center, category, target.Id, target.TitleZh, target.Tile);
+                Assert.IsFalse(unknown.IsAvailable);
+                Assert.IsFalse(unknown.IsArrived);
+
+                Assert.IsTrue(RpgWorld500xWaypointNavigator.TryFindNearestTarget(
+                    layout, center, category, out var recovered, getInt: read));
+                Assert.AreEqual(target.Id, recovered.EntityId);
+                Assert.IsTrue(recovered.IsArrived);
+                Assert.Greater(reads, 0);
+                Assert.IsNotEmpty(RpgWorld500xWaypointNavigator.FindTopNearbyPointsOfInterest(
+                    layout, center, 5, getInt: read));
+
+                var boundary = RpgWorld500xWaypointNavigator.BuildGuidance(
+                    spec.MapId, Vector2.zero, category, target.Id, target.TitleZh,
+                    new Vector2Int(spec.ExpandedWidth - 1, spec.ExpandedHeight - 1));
+                Assert.IsTrue(boundary.IsAvailable);
+                Assert.IsFalse(boundary.IsArrived);
+                Assert.Greater(boundary.DistanceTiles, 0f);
+            }
+        }
+
+        [Test]
+        public void AllFourRegions_WaypointLandmarksIgnoreForeignTrackerWithoutHidingOtherPois()
+        {
+            Assert.AreEqual(4, RpgExpandedWorldScale.AllSpecs.Count);
+            foreach (var spec in RpgExpandedWorldScale.AllSpecs)
+            {
+                var layout = RpgWorld500xMapLayout.Build(spec.MapId);
+                var target = layout.Markers[0];
+                var player = new Vector2(target.Tile.x + 0.5f, target.Tile.y + 0.5f);
+                var category = RpgWorld500xWaypointCategory.UndiscoveredLandmark;
+                var foreignMap = spec.MapId == RpgWorldMapId.Soundwell
+                    ? RpgWorldMapId.RedSaltHarbor : RpgWorldMapId.Soundwell;
+                var foreign = new RpgMapExplorationTracker(foreignMap);
+                var current = new RpgMapExplorationTracker(spec.MapId);
+                var saved = new Dictionary<string, int>(StringComparer.Ordinal);
+                foreach (var marker in layout.Markers)
+                    saved[RpgMapExplorationTracker.MarkerDiscoveryKey(marker.Id)] = 1;
+
+                int reads = 0;
+                Func<string, int> read = key =>
+                {
+                    reads++;
+                    return saved.TryGetValue(key, out int value) ? value : 0;
+                };
+                Assert.IsFalse(RpgWorld500xWaypointNavigator.TryFindNearestTarget(
+                    layout, player, category, out var blocked, foreign, getInt: read));
+                Assert.IsFalse(blocked.IsAvailable);
+                Assert.AreEqual(0, reads);
+
+                var nearby = RpgWorld500xWaypointNavigator.FindTopNearbyPointsOfInterest(
+                    layout, player, int.MaxValue, foreign, getInt: read);
+                Assert.IsNotEmpty(nearby);
+                Assert.IsFalse(nearby.Exists(p => p.Category == category));
+                Assert.IsTrue(nearby.Exists(p =>
+                    p.Category == RpgWorld500xWaypointCategory.UnlootedCache));
+                Assert.AreEqual(0, foreign.DiscoveredMarkerCount);
+
+                // The explicit standalone saved-state path is still available.
+                Assert.IsFalse(RpgWorld500xWaypointNavigator.TryFindNearestTarget(
+                    layout, player, category, out _, getInt: read));
+                saved.Remove(RpgMapExplorationTracker.MarkerDiscoveryKey(target.Id));
+                Assert.IsTrue(RpgWorld500xWaypointNavigator.TryFindNearestTarget(
+                    layout, player, category, out var restored, getInt: read));
+                Assert.AreEqual(target.Id, restored.EntityId);
+
+                // A matching live tracker remains authoritative over saved facts.
+                Assert.IsTrue(RpgWorld500xWaypointNavigator.TryFindNearestTarget(
+                    layout, player, category, out var live, current, getInt: read));
+                Assert.AreEqual(target.Id, live.EntityId);
+                Assert.IsTrue(current.TryDiscoverMarker(target.Id));
+                Assert.IsTrue(RpgWorld500xWaypointNavigator.TryFindNearestTarget(
+                    layout, player, category, out var next, current, getInt: read));
+                Assert.AreNotEqual(target.Id, next.EntityId);
+                Assert.AreEqual(1, current.DiscoveredMarkerCount);
+            }
+        }
+
+        [Test]
+        public void AllFourRegions_WaypointsRejectForeignCacheControllerAndRecover()
+        {
+            Assert.AreEqual(4, RpgExpandedWorldScale.AllSpecs.Count);
+            foreach (var spec in RpgExpandedWorldScale.AllSpecs)
+            {
+                var layout = RpgWorld500xMapLayout.Build(spec.MapId);
+                var other = spec.MapId == RpgWorldMapId.Soundwell
+                    ? RpgWorldMapId.RedSaltHarbor : RpgWorldMapId.Soundwell;
+                var saved = new Dictionary<string, int>(StringComparer.Ordinal);
+                var caches = RpgWorld500xContentCatalog.GetCaches(spec.MapId);
+                var shortcuts = RpgWorld500xContentCatalog.GetShortcuts(spec.MapId);
+                foreach (var cache in caches)
+                    saved[cache.MakinomKey] = 1;
+                foreach (var shortcut in shortcuts)
+                    saved[shortcut.MakinomKey] = 1;
+                int reads = 0;
+                int writes = 0;
+                Func<string, int> read = key =>
+                {
+                    reads++;
+                    return saved.TryGetValue(key, out int value) ? value : 0;
+                };
+                Action<string, int> write = (key, value) => { writes++; saved[key] = value; };
+                var foreign = new RpgWorld500xCachesAndShortcutsController(
+                    RpgWorld500xMapLayout.Build(other), read, write);
+                var cacheCategory = RpgWorld500xWaypointCategory.UnlootedCache;
+                var shortcutCategory = RpgWorld500xWaypointCategory.LockedShortcut;
+                var player = new Vector2(caches[0].Tile.x + 0.5f, caches[0].Tile.y + 0.5f);
+                int beforeReads = reads;
+                Assert.IsFalse(RpgWorld500xWaypointNavigator.TryFindNearestTarget(
+                    layout, player, cacheCategory, out var blocked, cachesCtrl: foreign, getInt: read));
+                Assert.IsFalse(blocked.IsAvailable);
+                Assert.IsFalse(RpgWorld500xWaypointNavigator.TryFindNearestTarget(
+                    layout, player, shortcutCategory, out blocked, cachesCtrl: foreign, getInt: read));
+                Assert.IsFalse(blocked.IsAvailable);
+                Assert.AreEqual(beforeReads, reads);
+
+                var nearby = RpgWorld500xWaypointNavigator.FindTopNearbyPointsOfInterest(
+                    layout, player, int.MaxValue, cachesCtrl: foreign, getInt: read);
+                Assert.IsFalse(nearby.Exists(p => p.Category == cacheCategory || p.Category == shortcutCategory));
+                Assert.IsTrue(nearby.Exists(p => p.Category == RpgWorld500xWaypointCategory.UndiscoveredLandmark));
+
+                // Standalone saved-state queries and matching live controllers still work.
+                Assert.IsFalse(RpgWorld500xWaypointNavigator.TryFindNearestTarget(
+                    layout, player, cacheCategory, out _, getInt: read));
+                Assert.IsFalse(RpgWorld500xWaypointNavigator.TryFindNearestTarget(
+                    layout, player, shortcutCategory, out _, getInt: read));
+                saved[caches[0].MakinomKey] = 0;
+                saved[shortcuts[0].MakinomKey] = 0;
+                var local = new RpgWorld500xCachesAndShortcutsController(layout, read, write);
+                Assert.AreEqual(spec.MapId, local.MapId);
+                Assert.IsTrue(RpgWorld500xWaypointNavigator.TryFindNearestTarget(
+                    layout, player, cacheCategory, out var cacheHit, cachesCtrl: local, getInt: read));
+                Assert.AreEqual(caches[0].Id, cacheHit.EntityId);
+                Assert.IsTrue(RpgWorld500xWaypointNavigator.TryFindNearestTarget(
+                    layout, player, shortcutCategory, out var shortcutHit, cachesCtrl: local, getInt: read));
+                Assert.AreEqual(shortcuts[0].Id, shortcutHit.EntityId);
+                Assert.AreEqual(0, writes);
+            }
         }
 
         [Test]

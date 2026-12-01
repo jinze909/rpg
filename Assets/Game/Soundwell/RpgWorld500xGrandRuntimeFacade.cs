@@ -188,8 +188,19 @@ namespace Rpg.Soundwell
             return true;
         }
 
+        internal string ReadEnvironmentCaptionZh()
+        {
+            return IsDisposed ? string.Empty : _activityDirector.ReadEnvironmentCaptionZh(
+                _session.Host.PlayerPosition, _totalElapsedSeconds);
+        }
+
         public RpgWorld500xMapCompletionSummary GetCompletionSummary()
         {
+            // A retired facade or session no longer owns a live map. Match the
+            // other read paths' empty results without consulting torn-down state.
+            if (IsDisposed)
+                return default;
+
             return _districtTracker.ComputeCompletionSummary(
                 _session.Host.Layout,
                 _session.Host.Tracker,

@@ -9,6 +9,108 @@ namespace Rpg.Tests.Editor
     public sealed class RpgWorld500xCampfireJournalDigestTests
     {
         [Test]
+        public void AllFourRegions_CampfireDigestDistinguishesOptionalGearFromCompletePreparation()
+        {
+            Assert.AreEqual(4, RpgExpandedWorldScale.AllSpecs.Count);
+            foreach (var spec in RpgExpandedWorldScale.AllSpecs)
+            {
+                using (var boot = new RpgWorld500xSceneBootstrapper(
+                    initialMapId: spec.MapId,
+                    overrideTileSlices: new Sprite[] { null }))
+                {
+                    var facade = boot.Driver.Facade;
+                    foreach (var region in RpgExpandedWorldScale.AllSpecs)
+                        facade.Atmosphere.SetWeather(region.MapId, RpgWorld500xWeatherKind.Clear);
+                    var shop = facade.BountyAndSupply;
+                    shop.AddSaltSilver(400);
+                    foreach (string id in new[] { "gauze", "rations", "rations", "iron_clamps" })
+                        Assert.AreEqual(RpgCampSupplyPurchaseStatus.Succeeded, shop.TryPurchaseSupply(id, 1), id);
+
+                    int balance = shop.SaltSilverBalance;
+                    var before = new Dictionary<string, int>(StringComparer.Ordinal);
+                    foreach (var fact in boot.Store)
+                        before.Add(fact.Key, fact.Value);
+                    var plan = RpgWorld500xCampProvisioningService.BuildProvisioningPlan(boot, spec.MapId);
+                    Assert.IsEmpty(plan.Lines);
+                    Assert.AreEqual(0, plan.TotalRequiredSaltSilver);
+                    Assert.IsFalse(plan.ReadinessBefore.HasVisibilityPrep);
+                    Assert.IsFalse(plan.ReadinessBefore.HasStealthOrFlarePrep);
+                    var optional = RpgWorld500xCampfireJournalDigestService.BuildDigest(boot);
+                    Assert.AreEqual(plan.ReadinessBefore.Score, optional.ReadinessScore);
+                    StringAssert.Contains("当前天时无需补购，仍可选备辅助物资", optional.FormattedDigestZh);
+                    StringAssert.DoesNotContain("行囊已齐备", optional.FormattedDigestZh);
+                    Assert.AreEqual(balance, shop.SaltSilverBalance);
+                    CollectionAssert.AreEquivalent(before, boot.Store);
+
+                    foreach (string id in new[] { "lamp_oil", "flare" })
+                        Assert.AreEqual(RpgCampSupplyPurchaseStatus.Succeeded, shop.TryPurchaseSupply(id, 1), id);
+                    balance = shop.SaltSilverBalance;
+                    before.Clear();
+                    foreach (var fact in boot.Store)
+                        before.Add(fact.Key, fact.Value);
+                    plan = RpgWorld500xCampProvisioningService.BuildProvisioningPlan(boot, spec.MapId);
+                    Assert.IsEmpty(plan.Lines);
+                    Assert.IsTrue(plan.ReadinessBefore.HasHealingStock);
+                    Assert.IsTrue(plan.ReadinessBefore.HasVisibilityPrep);
+                    Assert.IsTrue(plan.ReadinessBefore.HasStealthOrFlarePrep);
+                    Assert.IsTrue(plan.ReadinessBefore.HasShortcutTools);
+                    var stocked = RpgWorld500xCampfireJournalDigestService.BuildDigest(boot);
+                    StringAssert.Contains("行囊已齐备", stocked.FormattedDigestZh);
+                    StringAssert.DoesNotContain("仍可选备辅助物资", stocked.FormattedDigestZh);
+                    Assert.AreEqual(balance, shop.SaltSilverBalance);
+                    CollectionAssert.AreEquivalent(before, boot.Store);
+                }
+            }
+        }
+
+        [Test]
+        public void AllFourRegions_DigestSupplyTotalSaturatesWithoutChangingSavedInventory()
+        {
+            Assert.AreEqual(4, RpgExpandedWorldScale.AllSpecs.Count);
+            foreach (var spec in RpgExpandedWorldScale.AllSpecs)
+            {
+                using (var boot = new RpgWorld500xSceneBootstrapper(
+                    initialMapId: spec.MapId,
+                    overrideTileSlices: new Sprite[] { null }))
+                {
+                    var facade = boot.Driver.Facade;
+                    var flags = new Dictionary<string, int>(StringComparer.Ordinal);
+                    foreach (var entry in boot.Store)
+                        flags[entry.Key] = entry.Value;
+                    foreach (var item in RpgWorld500xBountyAndSupplyCatalog.GetCampSupplies())
+                        flags[item.OwnedCountKey] = 0;
+
+                    const string gauzeKey = "rpg.return.world.supply.item.gauze";
+                    const string rationsKey = "rpg.return.world.supply.item.rations";
+                    flags[gauzeKey] = int.MaxValue;
+                    flags[rationsKey] = 2;
+                    var snapshot = RpgWorld500xSaveSnapshotSerializer.Capture(
+                        spec.MapId, facade.Session.Host.PlayerPosition, flags, facade.Atmosphere);
+                    Assert.IsTrue(boot.TryImportSaveJson(
+                        RpgWorld500xSaveSnapshotSerializer.Serialize(snapshot), out string error), error);
+
+                    var capped = RpgWorld500xCampfireJournalDigestService.BuildDigest(boot);
+                    Assert.AreEqual(int.MaxValue, capped.TotalOwnedSupplyItems);
+                    StringAssert.Contains("随身补给 " + int.MaxValue + "+ 件", capped.FormattedDigestZh);
+                    Assert.AreEqual(int.MaxValue, boot.Store[gauzeKey]);
+                    Assert.AreEqual(2, boot.Store[rationsKey]);
+
+                    flags[gauzeKey] = 3;
+                    snapshot = RpgWorld500xSaveSnapshotSerializer.Capture(
+                        spec.MapId, boot.Driver.Facade.Session.Host.PlayerPosition, flags,
+                        boot.Driver.Facade.Atmosphere);
+                    Assert.IsTrue(boot.TryImportSaveJson(
+                        RpgWorld500xSaveSnapshotSerializer.Serialize(snapshot), out error), error);
+                    var normal = RpgWorld500xCampfireJournalDigestService.BuildDigest(boot);
+                    Assert.AreEqual(5, normal.TotalOwnedSupplyItems);
+                    StringAssert.Contains("随身补给 5 件", normal.FormattedDigestZh);
+                    Assert.AreEqual(3, boot.Store[gauzeKey]);
+                    Assert.AreEqual(2, boot.Store[rationsKey]);
+                }
+            }
+        }
+
+        [Test]
         public void BuildDigest_IgnoresRepeatableAmbientZonesAndAdvancesToAdjacentRegionWhenDone()
         {
             using (var boot = new RpgWorld500xSceneBootstrapper(

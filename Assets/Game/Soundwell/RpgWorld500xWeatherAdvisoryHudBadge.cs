@@ -140,7 +140,11 @@ namespace Rpg.Soundwell
             _riskPillImage.color = ResolveRiskColor(report.RiskLevel);
             _advisoryText.text = report.TacticalAdvisoryZh;
 
-            if (report.AmbientWindows.Count > 0)
+            if (!RpgWorld500xWeatherTravelAdvisoryService.IsValidAmbientClock(elapsedSeconds))
+            {
+                _ambientForecastText.text = "异象预测暂不可用";
+            }
+            else if (report.AmbientWindows.Count > 0)
             {
                 RpgWorld500xAmbientWindowForecast best = report.AmbientWindows[0];
                 for (int i = 1; i < report.AmbientWindows.Count; i++)
@@ -243,7 +247,15 @@ namespace Rpg.Soundwell
 
         private static Font ResolveUiFont()
         {
-            Font font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            // Match the existing Chinese story/field HUD font instead of relying
+            // on platform-specific fallback glyphs in the Latin runtime font.
+            Font font = Resources.Load<Font>("Soundwell/Fonts/SoundwellChinese");
+            if (font != null)
+            {
+                return font;
+            }
+
+            font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             if (font == null)
             {
                 font = Resources.GetBuiltinResource<Font>("Arial.ttf");

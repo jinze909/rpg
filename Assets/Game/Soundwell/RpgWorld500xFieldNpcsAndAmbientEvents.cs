@@ -447,12 +447,18 @@ namespace Rpg.Soundwell
     public sealed class RpgWorld500xLivingWorldService
     {
         private readonly RpgWorldMapId mapId;
+        private readonly RpgExpandedMapSpec mapSpec;
         private readonly RpgMapExplorationTracker tracker;
         private readonly Func<string, int> getInt;
         private readonly Action<string, int> setInt;
         private readonly IReadOnlyList<RpgFieldNpcDef> npcs;
         private readonly IReadOnlyList<RpgStorySpotDef> storySpots;
         private readonly IReadOnlyList<RpgAmbientMicroEventZoneDef> ambientZones;
+        // Persistence callbacks can synchronously enter another service instance.
+        // Reserve the interaction on this thread before any authoritative read/write.
+        // This is not a cross-thread transaction lock.
+        [ThreadStatic]
+        private static bool interactionInProgress;
 
         public RpgWorld500xLivingWorldService(
             RpgWorldMapId mapId,
@@ -461,7 +467,10 @@ namespace Rpg.Soundwell
             Action<string, int> setInt = null)
         {
             this.mapId = mapId;
+            mapSpec = RpgExpandedWorldScale.GetSpec(mapId);
             this.tracker = tracker ?? throw new ArgumentNullException(nameof(tracker));
+            if (tracker.MapId != mapId)
+                throw new ArgumentException("Exploration tracker belongs to a different region.", nameof(tracker));
             this.getInt = getInt ?? (_ => 0);
             this.setInt = setInt ?? ((_, __) => { });
             npcs = RpgWorld500xLivingWorldCatalog.GetFieldNpcs(mapId);
@@ -514,7 +523,7 @@ namespace Rpg.Soundwell
         {
             nearest = default;
             distanceTiles = 0f;
-            if (!IsFinite(playerTile))
+            if (!IsInMap(playerTile))
             {
                 return false;
             }
@@ -556,7 +565,7 @@ namespace Rpg.Soundwell
         {
             nearest = default;
             distanceTiles = 0f;
-            if (!IsFinite(playerTile))
+            if (!IsInMap(playerTile))
             {
                 return false;
             }
@@ -606,46 +615,82 @@ namespace Rpg.Soundwell
             dialogueLineZh = string.Empty;
             revealedMarkerId = string.Empty;
             firstHearing = false;
-            if (!IsFinite(playerTile) || !IsFinite(interactRadius) || interactRadius <= 0f)
+            if (interactionInProgress)
+                return false;
+
+            interactionInProgress = true;
+            try
+            {
+                return TryTalkToNearbyNpcCore(playerTile, interactRadius, out npc,
+                    out dialogueLineZh, out revealedMarkerId, out firstHearing);
+            }
+            finally
+            {
+                interactionInProgress = false;
+            }
+        }
+
+        private bool TryTalkToNearbyNpcCore(Vector2 playerTile, float interactRadius,
+            out RpgFieldNpcDef npc, out string dialogueLineZh, out string revealedMarkerId,
+            out bool firstHearing)
+        {
+            npc = default;
+            dialogueLineZh = string.Empty;
+            revealedMarkerId = string.Empty;
+            firstHearing = false;
+            if (!IsInMap(playerTile) || !IsFinite(interactRadius) || interactRadius <= 0f)
                 return false;
 
             float radiusSq = interactRadius * interactRadius;
+            int nearestIndex = -1;
+            float nearestDistanceSq = radiusSq;
             for (int i = 0; i < npcs.Count; i++)
             {
-                RpgFieldNpcDef n = npcs[i];
-                float dx = playerTile.x - (n.Tile.x + 0.5f);
-                float dy = playerTile.y - (n.Tile.y + 0.5f);
-                if (dx * dx + dy * dy > radiusSq)
+                RpgFieldNpcDef candidate = npcs[i];
+                float dx = playerTile.x - (candidate.Tile.x + 0.5f);
+                float dy = playerTile.y - (candidate.Tile.y + 0.5f);
+                float distanceSq = dx * dx + dy * dy;
+                if (distanceSq > radiusSq)
                     continue;
-
-                npc = n;
-                bool hasTarget = !string.IsNullOrEmpty(n.RumorTargetMarkerId);
-                bool alreadyKnown = hasTarget && tracker.IsMarkerDiscovered(n.RumorTargetMarkerId);
-                bool heard = getInt(n.RumorMakinomKey) == 1;
-                // Hearing a rumor and visiting its landmark are independent
-                // completion goals. First conversation must count in either order.
-                if (hasTarget && (!heard || !alreadyKnown))
+                if (nearestIndex < 0 || distanceSq < nearestDistanceSq ||
+                    (distanceSq == nearestDistanceSq &&
+                     StringComparer.Ordinal.Compare(candidate.Id, npcs[nearestIndex].Id) < 0))
                 {
-                    dialogueLineZh = n.RumorHintZh;
-                    if (!heard)
-                    {
-                        setInt(n.RumorMakinomKey, 1);
-                        firstHearing = true;
-                    }
-                    // Do not replace the player's waypoint with an already visited landmark.
-                    if (!alreadyKnown)
-                    {
-                        revealedMarkerId = n.RumorTargetMarkerId;
-                        tracker.TrySetTrackedMarker(n.RumorTargetMarkerId);
-                    }
+                    nearestIndex = i;
+                    nearestDistanceSq = distanceSq;
                 }
-                else
-                {
-                    dialogueLineZh = n.AmbientLineZh;
-                }
-                return true;
             }
-            return false;
+            if (nearestIndex < 0)
+                return false;
+
+            RpgFieldNpcDef n = npcs[nearestIndex];
+            npc = n;
+            bool hasTarget = !string.IsNullOrEmpty(n.RumorTargetMarkerId);
+            bool alreadyKnown = hasTarget && tracker.IsMarkerDiscovered(n.RumorTargetMarkerId);
+            bool heard = getInt(n.RumorMakinomKey) == 1;
+            // Hearing a rumor and visiting its landmark are independent
+            // completion goals. First conversation must count in either order.
+            if (hasTarget && (!heard || !alreadyKnown))
+            {
+                dialogueLineZh = n.RumorHintZh;
+                if (!heard)
+                {
+                    setInt(n.RumorMakinomKey, 1);
+                    // Completion must reflect the authoritative persisted flag.
+                    firstHearing = getInt(n.RumorMakinomKey) == 1;
+                }
+                // Do not replace the player's waypoint with an already visited landmark.
+                if (!alreadyKnown)
+                {
+                    revealedMarkerId = n.RumorTargetMarkerId;
+                    tracker.TrySetTrackedMarker(n.RumorTargetMarkerId);
+                }
+            }
+            else
+            {
+                dialogueLineZh = n.AmbientLineZh;
+            }
+            return true;
         }
 
         public bool TryInspectNearbyStorySpot(Vector2 playerTile, float interactRadius,
@@ -653,30 +698,63 @@ namespace Rpg.Soundwell
         {
             spot = default;
             firstInspection = false;
-            if (!IsFinite(playerTile) || !IsFinite(interactRadius) || interactRadius <= 0f)
+            if (interactionInProgress)
+                return false;
+
+            interactionInProgress = true;
+            try
+            {
+                return TryInspectNearbyStorySpotCore(playerTile, interactRadius, out spot, out firstInspection);
+            }
+            finally
+            {
+                interactionInProgress = false;
+            }
+        }
+
+        private bool TryInspectNearbyStorySpotCore(Vector2 playerTile, float interactRadius,
+            out RpgStorySpotDef spot, out bool firstInspection)
+        {
+            spot = default;
+            firstInspection = false;
+            if (!IsInMap(playerTile) || !IsFinite(interactRadius) || interactRadius <= 0f)
                 return false;
 
             float radiusSq = interactRadius * interactRadius;
+            int nearestIndex = -1;
+            float nearestDistanceSq = radiusSq;
             for (int i = 0; i < storySpots.Count; i++)
             {
-                RpgStorySpotDef s = storySpots[i];
-                float dx = playerTile.x - (s.Tile.x + 0.5f);
-                float dy = playerTile.y - (s.Tile.y + 0.5f);
-                if (dx * dx + dy * dy > radiusSq)
+                RpgStorySpotDef candidate = storySpots[i];
+                float dx = playerTile.x - (candidate.Tile.x + 0.5f);
+                float dy = playerTile.y - (candidate.Tile.y + 0.5f);
+                float distanceSq = dx * dx + dy * dy;
+                if (distanceSq > radiusSq)
                     continue;
-
-                spot = s;
-                firstInspection = getInt(s.MakinomKey) == 0;
-                if (firstInspection)
-                    setInt(s.MakinomKey, 1);
-                return true;
+                if (nearestIndex < 0 || distanceSq < nearestDistanceSq ||
+                    (distanceSq == nearestDistanceSq &&
+                     StringComparer.Ordinal.Compare(candidate.Id, storySpots[nearestIndex].Id) < 0))
+                {
+                    nearestIndex = i;
+                    nearestDistanceSq = distanceSq;
+                }
             }
-            return false;
+            if (nearestIndex < 0)
+                return false;
+
+            RpgStorySpotDef s = storySpots[nearestIndex];
+            spot = s;
+            if (getInt(s.MakinomKey) != 1)
+            {
+                setInt(s.MakinomKey, 1);
+                firstInspection = getInt(s.MakinomKey) == 1;
+            }
+            return true;
         }
 
         public RpgActiveAmbientState EvaluateAmbientEvent(Vector2 playerTile, float elapsedSeconds)
         {
-            if (!IsFinite(playerTile) || !IsFinite(elapsedSeconds) || elapsedSeconds < 0f)
+            if (!IsInMap(playerTile) || !IsFinite(elapsedSeconds) || elapsedSeconds < 0f)
                 return RpgActiveAmbientState.Neutral;
 
             for (int i = 0; i < ambientZones.Count; i++)
@@ -702,6 +780,11 @@ namespace Rpg.Soundwell
         }
 
         private static bool IsFinite(float v) => !float.IsNaN(v) && !float.IsInfinity(v);
-        private static bool IsFinite(Vector2 v) => IsFinite(v.x) && IsFinite(v.y);
+        // Match route, waypoint and fog bounds; an off-map origin must never
+        // manufacture a nearest hint or trigger a persisted world interaction.
+        private bool IsInMap(Vector2 tile) =>
+            IsFinite(tile.x) && IsFinite(tile.y) &&
+            tile.x >= 0f && tile.x < mapSpec.ExpandedWidth &&
+            tile.y >= 0f && tile.y < mapSpec.ExpandedHeight;
     }
 }

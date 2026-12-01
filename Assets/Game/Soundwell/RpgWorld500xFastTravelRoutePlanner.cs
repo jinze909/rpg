@@ -100,6 +100,12 @@ namespace Rpg.Soundwell
                     mapId, 0, 0, 0, 0f, "【传送烽火】未知大区");
             }
 
+            // A tracker from another region cannot establish this region's
+            // discovery state. Do not advertise all beacons as undiscovered.
+            if (tracker != null && tracker.MapId != mapId)
+                return new RpgWorld500xBeaconNetworkSummary(
+                    mapId, 0, 0, 0, 0f, "【传送烽火】区域探索状态不匹配，暂不可用");
+
             IReadOnlyList<RpgMapLandmarkMarker> markers = RpgWorldLandmarkCatalog.GetMarkers(mapId);
             int total = 0;
             int discovered = 0;
@@ -159,7 +165,23 @@ namespace Rpg.Soundwell
             float dangerProximityTiles = DefaultDangerProximityTiles,
             bool fastTravelLockedByEncounter = false)
         {
-            Vector2 safePlayer = IsFinite(playerTile) ? playerTile : Vector2.zero;
+            // Both ends must belong to the selected expanded map. A finite
+            // off-map sample can otherwise invent a route or overflow HUD distances.
+            if (!Enum.IsDefined(typeof(RpgWorldMapId), mapId) ||
+                !IsInsideMap(mapId, playerTile) ||
+                !IsInsideMap(mapId, new Vector2(destinationTile.x, destinationTile.y)))
+            {
+                return new RpgWorld500xRoutePlan(
+                    mapId, destinationTile, 0f, false, string.Empty, string.Empty,
+                    default, 0f, 0f, 0f, 0f, false, "路线暂不可用：区域、当前位置或目的地无效");
+            }
+
+            if (tracker != null && tracker.MapId != mapId)
+                return new RpgWorld500xRoutePlan(
+                    mapId, destinationTile, 0f, false, string.Empty, string.Empty,
+                    default, 0f, 0f, 0f, 0f, false, "路线暂不可用：区域探索状态不匹配");
+
+            Vector2 safePlayer = playerTile;
             Vector2 destCenter = new Vector2(destinationTile.x + 0.5f, destinationTile.y + 0.5f);
             float directDist = Vector2.Distance(safePlayer, destCenter);
 
@@ -179,7 +201,7 @@ namespace Rpg.Soundwell
             string bestBeaconId = string.Empty;
             string bestBeaconTitle = string.Empty;
             Vector2Int bestBeaconTile = default;
-            float bestBeaconWalkDist = float.MaxValue;
+            double bestBeaconDistSq = double.PositiveInfinity;
 
             if (tracker != null && !fastTravelLockedByEncounter)
             {
@@ -191,14 +213,13 @@ namespace Rpg.Soundwell
                         continue;
                     }
 
-                    Vector2 beaconCenter = new Vector2(m.Tile.x + 0.5f, m.Tile.y + 0.5f);
-                    float legDist = Vector2.Distance(beaconCenter, destCenter);
-                    if (!hasBeacon || legDist < bestBeaconWalkDist ||
-                        (Mathf.Approximately(legDist, bestBeaconWalkDist) &&
+                    double distSq = DistanceToBeaconSquared(destCenter, m);
+                    if (!hasBeacon || distSq < bestBeaconDistSq ||
+                        (distSq == bestBeaconDistSq &&
                          StringComparer.Ordinal.Compare(m.Id, bestBeaconId) < 0))
                     {
                         hasBeacon = true;
-                        bestBeaconWalkDist = legDist;
+                        bestBeaconDistSq = distSq;
                         bestBeaconId = m.Id;
                         bestBeaconTitle = m.TitleZh;
                         bestBeaconTile = m.Tile;
@@ -206,6 +227,7 @@ namespace Rpg.Soundwell
                 }
             }
 
+            float bestBeaconWalkDist = hasBeacon ? (float)Math.Sqrt(bestBeaconDistSq) : directDist;
             bool recommendFastTravel = hasBeacon && (bestBeaconWalkDist + overhead < directDist);
             float effectiveWalkDist = recommendFastTravel ? bestBeaconWalkDist : directDist;
             float tilesSaved = recommendFastTravel ? Mathf.Max(0f, directDist - bestBeaconWalkDist) : 0f;
@@ -215,8 +237,11 @@ namespace Rpg.Soundwell
                 : safePlayer;
             bool crossesDanger = SegmentNearAnyDangerZone(markers, walkStart, destCenter, dangerRadius);
 
-            float walkSeconds = effectiveWalkDist / (BaseWalkTilesPerSecond * safeSpeedMult);
-            float sprintSeconds = effectiveWalkDist / (BaseSprintTilesPerSecond * safeSpeedMult);
+            // Multiply in double precision so a large but finite speed
+            // multiplier cannot overflow the denominator and turn a nonzero
+            // walking leg into an instantaneous journey.
+            float walkSeconds = (float)(effectiveWalkDist / ((double)BaseWalkTilesPerSecond * safeSpeedMult));
+            float sprintSeconds = (float)(effectiveWalkDist / ((double)BaseSprintTilesPerSecond * safeSpeedMult));
 
             int walkTilesCeil = Mathf.CeilToInt(effectiveWalkDist);
             int savedTilesRound = Mathf.RoundToInt(tilesSaved);
@@ -268,14 +293,15 @@ namespace Rpg.Soundwell
         {
             nearest = default;
             distanceTiles = 0f;
-            if (!Enum.IsDefined(typeof(RpgWorldMapId), mapId) || !IsFinite(playerTile) || tracker == null)
+            if (!Enum.IsDefined(typeof(RpgWorldMapId), mapId) || !IsInsideMap(mapId, playerTile) ||
+                tracker == null || tracker.MapId != mapId)
             {
                 return false;
             }
 
             IReadOnlyList<RpgMapLandmarkMarker> markers = RpgWorldLandmarkCatalog.GetMarkers(mapId);
             bool found = false;
-            float bestDistSq = float.MaxValue;
+            double bestDistSq = double.PositiveInfinity;
             for (int i = 0; i < markers.Count; i++)
             {
                 RpgMapLandmarkMarker m = markers[i];
@@ -284,11 +310,9 @@ namespace Rpg.Soundwell
                     continue;
                 }
 
-                float dx = playerTile.x - (m.Tile.x + 0.5f);
-                float dy = playerTile.y - (m.Tile.y + 0.5f);
-                float distSq = (dx * dx) + (dy * dy);
+                double distSq = DistanceToBeaconSquared(playerTile, m);
                 if (!found || distSq < bestDistSq ||
-                    (Mathf.Approximately(distSq, bestDistSq) && StringComparer.Ordinal.Compare(m.Id, nearest.Id) < 0))
+                    (distSq == bestDistSq && StringComparer.Ordinal.Compare(m.Id, nearest.Id) < 0))
                 {
                     found = true;
                     bestDistSq = distSq;
@@ -298,10 +322,19 @@ namespace Rpg.Soundwell
 
             if (found)
             {
-                distanceTiles = Mathf.Sqrt(bestDistSq);
+                distanceTiles = (float)Math.Sqrt(bestDistSq);
             }
 
             return found;
+        }
+
+        // Compare actual squared distances, not approximately equal rounded
+        // lengths. Stable marker IDs break only genuine geometric ties.
+        private static double DistanceToBeaconSquared(Vector2 position, RpgMapLandmarkMarker marker)
+        {
+            double dx = (double)position.x - (marker.Tile.x + 0.5);
+            double dy = (double)position.y - (marker.Tile.y + 0.5);
+            return dx * dx + dy * dy;
         }
 
         private static bool SegmentNearAnyDangerZone(
@@ -341,6 +374,16 @@ namespace Rpg.Soundwell
             float t = Mathf.Clamp01(Vector2.Dot(p - a, ab) / lenSq);
             Vector2 proj = a + (ab * t);
             return (p - proj).sqrMagnitude;
+        }
+
+        private static bool IsInsideMap(RpgWorldMapId mapId, Vector2 tile)
+        {
+            if (!IsFinite(tile))
+                return false;
+
+            RpgExpandedMapSpec spec = RpgExpandedWorldScale.GetSpec(mapId);
+            return tile.x >= 0f && tile.y >= 0f &&
+                   tile.x < spec.ExpandedWidth && tile.y < spec.ExpandedHeight;
         }
 
         private static bool IsFinite(Vector2 v)

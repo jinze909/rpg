@@ -15,6 +15,8 @@ namespace Rpg.Tests.Editor
                 new RpgWorld500xInMemorySaveSlotStorage();
             public bool RejectMutations;
             public bool ThrowOnMutation;
+            public bool DamageOnDelete;
+            public bool ThrowAfterDelete;
 
             public bool TryRead(string storageKey, out string payload) =>
                 _inner.TryRead(storageKey, out payload);
@@ -28,7 +30,13 @@ namespace Rpg.Tests.Editor
             public void Delete(string storageKey)
             {
                 if (ThrowOnMutation) throw new InvalidOperationException("Storage unavailable");
-                if (!RejectMutations) _inner.Delete(storageKey);
+                if (RejectMutations) return;
+                if (DamageOnDelete)
+                    _inner.Write(storageKey, "partial deletion");
+                else
+                    _inner.Delete(storageKey);
+                if (ThrowAfterDelete)
+                    throw new InvalidOperationException("Delete interrupted");
             }
         }
 
@@ -77,6 +85,56 @@ namespace Rpg.Tests.Editor
                 Assert.IsTrue(manager.DeleteSlot(oldSlot));
                 Assert.IsFalse(manager.InspectSlot(oldSlot).IsOccupied);
                 Assert.AreEqual(60, manager.InspectSlot(newSlot).SaltSilverBalance);
+            }
+        }
+
+        [Test]
+        public void DeleteSlot_RecoversOriginalEnvelopeAfterPartialOrInterruptedDeletion()
+        {
+            const RpgWorld500xSaveSlotId manual = RpgWorld500xSaveSlotId.Slot1;
+            const RpgWorld500xSaveSlotId auto = RpgWorld500xSaveSlotId.AutoSave;
+            string manualKey = RpgWorld500xSaveSlotManager.GetStorageKey(manual);
+            string autoKey = RpgWorld500xSaveSlotManager.GetStorageKey(auto);
+
+            foreach (bool damage in new[] { false, true })
+            {
+                var storage = new RejectableStorage();
+                var manager = new RpgWorld500xSaveSlotManager(storage);
+                using (var boot = new RpgWorld500xSceneBootstrapper(
+                    initialMapId: RpgWorldMapId.Soundwell,
+                    overrideTileSlices: new Sprite[] { null }))
+                {
+                    boot.Driver.Facade.BountyAndSupply.AddSaltSilver(40);
+                    Assert.IsTrue(manager.TryAutoSave(boot, out _, out string error), error);
+                    Assert.IsTrue(manager.TrySaveSlot(boot, manual, out _, out error), error);
+                    Assert.IsTrue(storage.TryRead(manualKey, out string original));
+                    Assert.IsTrue(storage.TryRead(autoKey, out string originalAuto));
+
+                    // Test both a surviving damaged payload and an exception
+                    // after the adapter removed the entire slot.
+                    storage.DamageOnDelete = damage;
+                    storage.ThrowAfterDelete = !damage;
+                    Assert.IsFalse(manager.DeleteSlot(manual));
+                    Assert.IsTrue(storage.TryRead(manualKey, out string retained));
+                    Assert.AreEqual(original, retained);
+                    Assert.AreEqual(40, manager.InspectSlot(manual).SaltSilverBalance);
+                    Assert.IsTrue(storage.TryRead(autoKey, out string retainedAuto));
+                    Assert.AreEqual(originalAuto, retainedAuto);
+
+                    // Preserve even a blank occupied payload on failed delete.
+                    storage.Write(manualKey, string.Empty);
+                    Assert.IsFalse(manager.DeleteSlot(manual));
+                    Assert.IsTrue(storage.TryRead(manualKey, out retained));
+                    Assert.AreEqual(string.Empty, retained);
+                    Assert.IsTrue(manager.InspectSlot(manual).IsCorrupted);
+
+                    storage.DamageOnDelete = false;
+                    storage.ThrowAfterDelete = false;
+                    Assert.IsTrue(manager.DeleteSlot(manual));
+                    Assert.IsFalse(manager.InspectSlot(manual).IsOccupied);
+                    Assert.IsTrue(storage.TryRead(autoKey, out retainedAuto));
+                    Assert.AreEqual(originalAuto, retainedAuto);
+                }
             }
         }
 
@@ -327,6 +385,113 @@ namespace Rpg.Tests.Editor
                     Assert.IsTrue(manager.DeleteSlot(damaged));
                     Assert.IsFalse(manager.InspectSlot(damaged).IsOccupied);
                 }
+            }
+        }
+
+        // Exercise the production PlayerPrefs adapter without touching a player's
+        // real slot keys or relying on a shared in-memory dictionary.
+        private sealed class ScopedPlayerPrefsStorage : IRpgWorld500xSaveSlotStorage
+        {
+            private readonly string _scope;
+            private readonly RpgWorld500xPlayerPrefsSaveSlotStorage _storage =
+                new RpgWorld500xPlayerPrefsSaveSlotStorage();
+
+            public ScopedPlayerPrefsStorage(string scope) => _scope = scope;
+            public string ScopedKey(string storageKey) => storageKey + "." + _scope;
+            public bool TryRead(string storageKey, out string payload) =>
+                _storage.TryRead(ScopedKey(storageKey), out payload);
+            public void Write(string storageKey, string payload) =>
+                _storage.Write(ScopedKey(storageKey), payload);
+            public void Delete(string storageKey) =>
+                _storage.Delete(ScopedKey(storageKey));
+        }
+
+        [Test]
+        public void PlayerPrefsStorage_FourRegionCheckpointsSurviveFreshManagersAndIsolateSlotMutations()
+        {
+            string scope = "test_" + Guid.NewGuid().ToString("N");
+            var storage = new ScopedPlayerPrefsStorage(scope);
+            var slots = RpgWorld500xSaveSlotManager.AllSlots;
+            var specs = RpgExpandedWorldScale.AllSpecs;
+            Assert.AreEqual(4, slots.Count);
+            Assert.AreEqual(4, specs.Count);
+            var originalPayloads = new Dictionary<RpgWorld500xSaveSlotId, string>();
+            DateTime clock = new DateTime(2026, 11, 23, 8, 0, 0, DateTimeKind.Utc);
+
+            try
+            {
+                var writer = new RpgWorld500xSaveSlotManager(storage, () => clock);
+                using (var boot = new RpgWorld500xSceneBootstrapper(
+                    initialMapId: specs[0].MapId, overrideTileSlices: new Sprite[] { null }))
+                {
+                    for (int i = 0; i < slots.Count; i++)
+                    {
+                        string key = RpgWorld500xSaveSlotManager.GetStorageKey(slots[i]);
+                        Assert.IsFalse(PlayerPrefs.HasKey(storage.ScopedKey(key)));
+                        if (i > 0)
+                            Assert.IsTrue(boot.SwitchMap(specs[i].MapId));
+                        boot.Driver.Facade.BountyAndSupply.AddSaltSilver(25);
+                        clock = clock.AddSeconds(1);
+                        Assert.IsTrue(writer.TrySaveSlot(boot, slots[i], out var saved,
+                            out string error, "测试档" + i), error);
+                        Assert.AreEqual(25 * (i + 1), saved.SaltSilverBalance);
+                        Assert.AreEqual(specs[i].MapId, saved.MapId);
+                        Assert.IsTrue(PlayerPrefs.HasKey(storage.ScopedKey(key)));
+                        originalPayloads.Add(slots[i], PlayerPrefs.GetString(storage.ScopedKey(key)));
+                    }
+                }
+
+                // No shared adapter or manager instance from the writing session.
+                var readerStorage = new ScopedPlayerPrefsStorage(scope);
+                var reader = new RpgWorld500xSaveSlotManager(readerStorage);
+                Assert.IsTrue(reader.TryFindMostRecentValidSlot(out var latest));
+                Assert.AreEqual(RpgWorld500xSaveSlotId.Slot3, latest.SlotId);
+                using (var restored = new RpgWorld500xSceneBootstrapper(
+                    initialMapId: specs[0].MapId, overrideTileSlices: new Sprite[] { null }))
+                {
+                    for (int i = slots.Count - 1; i >= 0; i--)
+                    {
+                        Assert.IsTrue(reader.TryLoadSlot(restored, slots[i], out var loaded,
+                            out string error), error);
+                        Assert.AreEqual(specs[i].MapId, restored.Driver.Facade.CurrentMapId);
+                        Assert.AreEqual(25 * (i + 1), restored.Driver.Facade.BountyAndSupply.SaltSilverBalance);
+                        Assert.AreEqual("测试档" + i, loaded.CustomLabelZh);
+                    }
+                }
+
+                Assert.IsTrue(reader.DeleteSlot(RpgWorld500xSaveSlotId.Slot2));
+                var verifierStorage = new ScopedPlayerPrefsStorage(scope);
+                var verifier = new RpgWorld500xSaveSlotManager(verifierStorage);
+                Assert.IsFalse(verifier.InspectSlot(RpgWorld500xSaveSlotId.Slot2).IsOccupied);
+                foreach (var slot in slots)
+                {
+                    string key = RpgWorld500xSaveSlotManager.GetStorageKey(slot);
+                    if (slot == RpgWorld500xSaveSlotId.Slot2)
+                        Assert.IsFalse(PlayerPrefs.HasKey(verifierStorage.ScopedKey(key)));
+                    else
+                        Assert.AreEqual(originalPayloads[slot], PlayerPrefs.GetString(verifierStorage.ScopedKey(key)));
+                }
+
+                Assert.IsTrue(verifier.TryCopySlot(RpgWorld500xSaveSlotId.AutoSave,
+                    RpgWorld500xSaveSlotId.Slot2, out string copyError), copyError);
+                var finalManager = new RpgWorld500xSaveSlotManager(new ScopedPlayerPrefsStorage(scope));
+                var copied = finalManager.InspectSlot(RpgWorld500xSaveSlotId.Slot2);
+                Assert.IsTrue(copied.IsOccupied);
+                Assert.IsFalse(copied.IsCorrupted);
+                Assert.AreEqual(specs[0].MapId, copied.MapId);
+                Assert.AreEqual(25, copied.SaltSilverBalance);
+                Assert.AreEqual("测试档0", copied.CustomLabelZh);
+                foreach (var slot in slots)
+                {
+                    if (slot == RpgWorld500xSaveSlotId.Slot2) continue;
+                    string key = RpgWorld500xSaveSlotManager.GetStorageKey(slot);
+                    Assert.AreEqual(originalPayloads[slot], PlayerPrefs.GetString(storage.ScopedKey(key)));
+                }
+            }
+            finally
+            {
+                foreach (var slot in slots)
+                    storage.Delete(RpgWorld500xSaveSlotManager.GetStorageKey(slot));
             }
         }
 

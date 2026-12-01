@@ -7,6 +7,74 @@ namespace Rpg.Tests.Editor
     public sealed class RpgWorld500xFourRegionAtlasFullLoopE2ETests
     {
         [Test]
+        public void AllFourRegions_AtlasRejectsStaleCampRestWithoutOverwritingAutosave()
+        {
+            var root = new GameObject("World500xStaleAtlasRestRoot");
+            try
+            {
+                var specs = RpgExpandedWorldScale.AllSpecs;
+                Assert.AreEqual(4, specs.Count);
+                for (int i = 0; i < specs.Count; i++)
+                {
+                    var origin = specs[i].MapId;
+                    var relocated = specs[(i + 1) % specs.Count].MapId;
+                    foreach (bool useRawClick in new[] { false, true })
+                    {
+                        var storage = new RpgWorld500xInMemorySaveSlotStorage();
+                        var slots = new RpgWorld500xSaveSlotManager(storage);
+                        string key = RpgWorld500xSaveSlotManager.GetStorageKey(RpgWorld500xSaveSlotId.AutoSave);
+                        using (var boot = new RpgWorld500xSceneBootstrapper(
+                            initialMapId: origin, overrideTileSlices: new Sprite[] { null }))
+                        using (var panel = new RpgWorld500xWorldAtlasHudPanel(root.transform, boot,
+                            saveSlotManager: slots))
+                        {
+                            Assert.IsTrue(slots.TryAutoSave(boot, out _, out string error), error);
+                            Assert.IsTrue(storage.TryRead(key, out string oldPayload));
+                            Assert.IsTrue(panel.Show());
+                            var button = root.transform.Find("World500xAtlasHudPanel/AtlasModalBox/CampRestButton")
+                                .GetComponent<UnityEngine.UI.Button>();
+                            Assert.IsTrue(button.IsInteractable());
+                            Assert.IsTrue(boot.SwitchMap(relocated));
+                            var facade = boot.Driver.Facade;
+                            var before = facade.Atmosphere.GetSnapshot(relocated);
+                            var facts = new System.Collections.Generic.Dictionary<string, int>();
+                            foreach (var entry in boot.Store)
+                                facts.Add(entry.Key, entry.Value);
+
+                            if (useRawClick)
+                                button.onClick.Invoke();
+                            else
+                                Assert.IsFalse(panel.TryClickCampRest());
+
+                            Assert.AreEqual(relocated, facade.CurrentMapId);
+                            var after = facade.Atmosphere.GetSnapshot(relocated);
+                            Assert.AreEqual(before.DayCount, after.DayCount);
+                            Assert.AreEqual(before.TimeOfDayMinutes, after.TimeOfDayMinutes);
+                            CollectionAssert.AreEquivalent(facts, boot.Store);
+                            Assert.IsTrue(storage.TryRead(key, out string retained));
+                            Assert.AreEqual(oldPayload, retained);
+                            Assert.IsEmpty(panel.LastCampSaveJson);
+                            StringAssert.Contains("请重新确认休整", panel.StatusBannerText);
+
+                            Assert.IsTrue(panel.TryClickCampRest());
+                            Assert.IsNotEmpty(panel.LastCampSaveJson);
+                            var saved = slots.InspectSlot(RpgWorld500xSaveSlotId.AutoSave);
+                            Assert.IsTrue(saved.IsOccupied);
+                            Assert.IsFalse(saved.IsCorrupted);
+                            Assert.AreEqual(relocated, saved.MapId);
+                            StringAssert.Contains("已存档", panel.StatusBannerText);
+                        }
+                        Assert.AreEqual(0, root.transform.childCount);
+                    }
+                }
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
         public void WorldAtlasHudPanel_PreviewsAll16RegionPairsAndCompletesFourRegionGrandCircuitWithZeroLeak()
         {
             var root = new GameObject("World500xFourRegionAtlasGrandCircuitRoot");

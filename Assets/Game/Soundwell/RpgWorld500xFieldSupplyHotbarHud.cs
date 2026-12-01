@@ -17,6 +17,7 @@ namespace Rpg.Soundwell
         private readonly RpgWorld500xSceneBootstrapper _bootstrapper;
         private readonly RpgWorld500xFieldSupplyUseService _supplyUseService;
         private readonly Func<float> _clockSecondsProvider;
+        private readonly Func<bool> _canReceiveWorldInput;
         private readonly GameObject _rootObject;
         private readonly Canvas _canvas;
         private readonly Text _feedbackText;
@@ -46,13 +47,15 @@ namespace Rpg.Soundwell
             Transform parent,
             RpgWorld500xSceneBootstrapper bootstrapper,
             RpgWorld500xFieldSupplyUseService supplyUseService = null,
-            Func<float> clockSecondsProvider = null)
+            Func<float> clockSecondsProvider = null,
+            Func<bool> canReceiveWorldInput = null)
         {
             _bootstrapper = bootstrapper ?? throw new ArgumentNullException(nameof(bootstrapper));
             // A standalone hotbar must consume from the same authoritative
             // inventory that the merchant, world HUD and saved game use.
             _supplyUseService = supplyUseService ?? _bootstrapper.CreateFieldSupplyUseService();
             _clockSecondsProvider = clockSecondsProvider ?? (() => Time.unscaledTime);
+            _canReceiveWorldInput = canReceiveWorldInput ?? (() => true);
             _font = ResolveUiFont();
 
             _rootObject = new GameObject("World500xFieldSupplyHotbarHud", typeof(RectTransform), typeof(Canvas));
@@ -73,21 +76,21 @@ namespace Rpg.Soundwell
                 _rootObject.transform,
                 "SupplyHotbarPanel",
                 new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f),
-                new Vector2(0f, 16f), new Vector2(540f, 94f),
+                new Vector2(0f, 16f), new Vector2(680f, 136f),
                 new Color(0.07f, 0.09f, 0.13f, 0.88f));
 
             _activeBuffsText = CreateText(
                 bar.transform,
                 "ActiveBuffsLabel",
-                new Vector2(0.03f, 0.72f), new Vector2(0.97f, 0.96f),
-                _font, 11, TextAnchor.MiddleLeft,
+                new Vector2(0.03f, 0.70f), new Vector2(0.97f, 0.98f),
+                _font, 18, TextAnchor.MiddleLeft,
                 new Color(0.96f, 0.88f, 0.56f, 1f));
 
             _feedbackText = CreateText(
                 bar.transform,
                 "FeedbackLabel",
-                new Vector2(0.03f, 0.50f), new Vector2(0.97f, 0.72f),
-                _font, 11, TextAnchor.MiddleLeft,
+                new Vector2(0.03f, 0.43f), new Vector2(0.97f, 0.70f),
+                _font, 18, TextAnchor.MiddleLeft,
                 new Color(0.84f, 0.92f, 0.96f, 1f));
             _feedbackText.text = "野外补给快捷栏：点击已持有补给品立即生效";
 
@@ -102,7 +105,7 @@ namespace Rpg.Soundwell
 
         public bool TryClickUseSupply(string itemId, float nowSeconds)
         {
-            if (!CanReceiveInput() || string.IsNullOrEmpty(itemId))
+            if (!CanReceiveInput() || string.IsNullOrEmpty(itemId) || !IsValidClock(nowSeconds))
             {
                 return false;
             }
@@ -113,7 +116,7 @@ namespace Rpg.Soundwell
 
         public void Refresh(float nowSeconds)
         {
-            if (IsDisposed || _bootstrapper.IsDisposed)
+            if (IsDisposed || _bootstrapper.IsDisposed || !IsValidClock(nowSeconds))
             {
                 return;
             }
@@ -144,8 +147,8 @@ namespace Rpg.Soundwell
                 if (_slotLabels.TryGetValue(item.Id, out Text lbl) && lbl != null)
                 {
                     string shortName = _shortNameById.TryGetValue(item.Id, out string sn) ? sn : item.DisplayNameZh;
-                    lbl.text = (i + 1) + ":" + shortName + " ×" + owned;
-                    lbl.color = hasStock ? Color.white : new Color(0.55f, 0.57f, 0.62f, 1f);
+                    lbl.text = (i + 1) + ":" + shortName + "\n×" + owned;
+                    lbl.color = hasStock ? Color.white : new Color(0.74f, 0.77f, 0.82f, 1f);
                 }
             }
 
@@ -184,8 +187,8 @@ namespace Rpg.Soundwell
                 var go = new GameObject("SupplySlot_" + item.Id, typeof(RectTransform), typeof(Image), typeof(Button));
                 go.transform.SetParent(parent, false);
                 var rect = go.GetComponent<RectTransform>();
-                rect.anchorMin = new Vector2(xMin, 0.08f);
-                rect.anchorMax = new Vector2(xMax, 0.46f);
+                rect.anchorMin = new Vector2(xMin, 0.04f);
+                rect.anchorMax = new Vector2(xMax, 0.41f);
                 rect.offsetMin = Vector2.zero;
                 rect.offsetMax = Vector2.zero;
 
@@ -197,7 +200,7 @@ namespace Rpg.Soundwell
                     go.transform,
                     "Label",
                     Vector2.zero, Vector2.one,
-                    _font, 11, TextAnchor.MiddleCenter,
+                    _font, 16, TextAnchor.MiddleCenter,
                     Color.white);
 
                 _slotButtons[item.Id] = btn;
@@ -207,12 +210,13 @@ namespace Rpg.Soundwell
 
         private bool CanReceiveInput()
         {
-            return !IsDisposed && !_bootstrapper.IsDisposed && _canvas != null && _canvas.isActiveAndEnabled;
+            return !IsDisposed && !_bootstrapper.IsDisposed && _canvas != null &&
+                _canvas.isActiveAndEnabled && _canReceiveWorldInput();
         }
 
         private bool TryUseSupply(string itemId, float now)
         {
-            if (!CanReceiveInput() ||
+            if (!CanReceiveInput() || !IsValidClock(now) ||
                 !_slotButtons.TryGetValue(itemId, out Button btn) || btn == null ||
                 !btn.isActiveAndEnabled || !btn.gameObject.activeInHierarchy || !btn.IsInteractable())
             {
@@ -229,6 +233,10 @@ namespace Rpg.Soundwell
             Refresh(now);
             return res.Succeeded;
         }
+
+        // Invalid samples cannot replace a valid inventory/buff presentation.
+        private static bool IsValidClock(float seconds) =>
+            seconds >= 0f && !float.IsNaN(seconds) && !float.IsInfinity(seconds);
 
         private static string ResolveShortNameZh(string itemId, string fallback)
         {
@@ -294,7 +302,15 @@ namespace Rpg.Soundwell
 
         private static Font ResolveUiFont()
         {
-            Font font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            // Use the same bundled Chinese font as the weather and story HUDs.
+            // Supply names, buff countdowns and consumption feedback are Chinese.
+            Font font = Resources.Load<Font>("Soundwell/Fonts/SoundwellChinese");
+            if (font != null)
+            {
+                return font;
+            }
+
+            font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             if (font == null)
             {
                 font = Resources.GetBuiltinResource<Font>("Arial.ttf");

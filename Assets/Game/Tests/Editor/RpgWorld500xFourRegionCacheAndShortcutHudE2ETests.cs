@@ -8,6 +8,91 @@ namespace Rpg.Tests.Editor
     public sealed class RpgWorld500xFourRegionCacheAndShortcutHudE2ETests
     {
         [Test]
+        public void AllFourRegions_CacheShortcutFilterButtonTogglesActualRowsAndExplainsCompletion()
+        {
+            var font = Resources.Load<Font>("Soundwell/Fonts/SoundwellChinese");
+            Assert.IsNotNull(font);
+            foreach (var spec in RpgExpandedWorldScale.AllSpecs)
+            {
+                var root = new GameObject("CacheShortcutPlayerFilter_" + spec.MapId);
+                try
+                {
+                    using (var boot = new RpgWorld500xSceneBootstrapper(
+                        initialMapId: spec.MapId, overrideTileSlices: new Sprite[] { null }))
+                    using (var panel = new RpgWorld500xCacheAndShortcutHudPanel(root.transform, boot))
+                    {
+                        var shortcuts = RpgWorld500xContentCatalog.GetShortcuts(spec.MapId);
+                        var caches = RpgWorld500xContentCatalog.GetCaches(spec.MapId);
+                        var canvas = root.transform.Find("World500xCacheAndShortcutHudPanel").GetComponent<Canvas>();
+                        var modal = canvas.transform.Find("CacheShortcutModalBox");
+                        var filter = modal.Find("IncompleteFilter").GetComponent<UnityEngine.UI.Button>();
+                        var filterLabel = filter.GetComponentInChildren<UnityEngine.UI.Text>();
+                        var empty = modal.Find("EmptyStateLabel").GetComponent<UnityEngine.UI.Text>();
+
+                        filter.onClick.Invoke();
+                        Assert.IsFalse(panel.IncompleteOnly);
+                        Assert.IsTrue(panel.Show(RpgWorld500xCacheShortcutTab.Shortcuts));
+                        Assert.AreSame(font, filterLabel.font);
+                        Assert.GreaterOrEqual(filterLabel.fontSize, 16);
+                        Assert.AreEqual("仅未完成", filterLabel.text);
+                        Assert.AreEqual(shortcuts.Count, panel.DisplayedRowCount);
+                        Assert.IsFalse(empty.gameObject.activeSelf);
+
+                        var ctrl = boot.Driver.Facade.ActivityDirector.CachesAndShortcuts;
+                        var first = shortcuts[0];
+                        Assert.IsTrue(ctrl.TryUnlockNearbyShortcut(
+                            new Vector2(first.TriggerTile.x + 0.5f, first.TriggerTile.y + 0.5f), 6f, out _));
+                        panel.Refresh();
+                        var group = root.AddComponent<CanvasGroup>();
+                        group.interactable = false;
+                        filter.onClick.Invoke();
+                        Assert.IsFalse(panel.IncompleteOnly);
+                        Assert.AreEqual(shortcuts.Count, panel.DisplayedRowCount);
+                        group.interactable = true;
+
+                        filter.onClick.Invoke();
+                        Assert.IsTrue(panel.IncompleteOnly);
+                        Assert.AreEqual("显示全部", filterLabel.text);
+                        Assert.AreEqual(shortcuts.Count - 1, panel.DisplayedRowCount);
+                        SoundwellSmokeHost.CaptureStoryCanvas(canvas,
+                            "world500x-cache-shortcut-" + spec.MapId + "-filtered-zh");
+
+                        for (int i = 1; i < shortcuts.Count; i++)
+                        {
+                            var sc = shortcuts[i];
+                            Assert.IsTrue(ctrl.TryUnlockNearbyShortcut(
+                                new Vector2(sc.TriggerTile.x + 0.5f, sc.TriggerTile.y + 0.5f), 6f, out _));
+                        }
+                        panel.Refresh();
+                        Assert.AreEqual(0, panel.DisplayedRowCount);
+                        Assert.IsTrue(empty.gameObject.activeInHierarchy);
+                        Assert.IsFalse(empty.raycastTarget);
+                        StringAssert.Contains("捷径已全部打通", empty.text);
+                        SoundwellSmokeHost.CaptureStoryCanvas(canvas,
+                            "world500x-cache-shortcut-" + spec.MapId + "-complete-zh");
+
+                        Assert.IsTrue(panel.TrySelectTab(RpgWorld500xCacheShortcutTab.HiddenCaches));
+                        Assert.IsTrue(panel.IncompleteOnly);
+                        Assert.AreEqual(caches.Count, panel.DisplayedRowCount);
+                        Assert.IsFalse(empty.gameObject.activeSelf);
+                        Assert.IsTrue(panel.TrySelectTab(RpgWorld500xCacheShortcutTab.Shortcuts));
+                        Assert.IsTrue(empty.gameObject.activeInHierarchy);
+                        filter.onClick.Invoke();
+                        Assert.IsFalse(panel.IncompleteOnly);
+                        Assert.AreEqual("仅未完成", filterLabel.text);
+                        Assert.AreEqual(shortcuts.Count, panel.DisplayedRowCount);
+                        Assert.IsFalse(empty.gameObject.activeSelf);
+                    }
+                    Assert.AreEqual(0, root.transform.childCount);
+                }
+                finally
+                {
+                    Object.DestroyImmediate(root);
+                }
+            }
+        }
+
+        [Test]
         public void FourRegion_CacheAndShortcutHudPanel_TabsNearestTargetAndIncompleteOnlyAcrossAllFourRegionsWithZeroSpriteLeak()
         {
             var root = new GameObject("World500xFourRegionCacheShortcutHudRoot");

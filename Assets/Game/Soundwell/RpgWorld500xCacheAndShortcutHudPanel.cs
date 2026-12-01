@@ -26,8 +26,11 @@ namespace Rpg.Soundwell
         private readonly Transform _rowContainer;
         private readonly Text _headerText;
         private readonly Text _summaryText;
+        private readonly Text _emptyStateText;
         private readonly Button _cachesTabButton;
         private readonly Button _shortcutsTabButton;
+        private readonly Button _incompleteFilterButton;
+        private readonly Text _incompleteFilterText;
         private readonly Font _font;
         private readonly List<GameObject> _spawnedRows = new List<GameObject>();
         private RpgWorld500xCacheShortcutTab _activeTab = RpgWorld500xCacheShortcutTab.HiddenCaches;
@@ -95,7 +98,7 @@ namespace Rpg.Soundwell
 
             _cachesTabButton = CreateActionButton(
                 modal.transform, "Tab_HiddenCaches",
-                new Vector2(0.04f, 0.80f), new Vector2(0.49f, 0.88f),
+                new Vector2(0.04f, 0.80f), new Vector2(0.34f, 0.88f),
                 "暗藏补给箱", _font,
                 () =>
                 {
@@ -110,7 +113,7 @@ namespace Rpg.Soundwell
 
             _shortcutsTabButton = CreateActionButton(
                 modal.transform, "Tab_Shortcuts",
-                new Vector2(0.51f, 0.80f), new Vector2(0.96f, 0.88f),
+                new Vector2(0.35f, 0.80f), new Vector2(0.65f, 0.88f),
                 "可解锁捷径", _font,
                 () =>
                 {
@@ -122,6 +125,18 @@ namespace Rpg.Soundwell
                     _activeTab = RpgWorld500xCacheShortcutTab.Shortcuts;
                     Refresh();
                 });
+
+            _incompleteFilterButton = CreateActionButton(
+                modal.transform, "IncompleteFilter",
+                new Vector2(0.66f, 0.80f), new Vector2(0.96f, 0.88f),
+                "仅未完成", _font,
+                () =>
+                {
+                    if (CanClick(_incompleteFilterButton))
+                        TrySetIncompleteOnly(!_incompleteOnly);
+                });
+            _incompleteFilterText = _incompleteFilterButton.GetComponentInChildren<Text>();
+            _incompleteFilterText.raycastTarget = false;
 
             _summaryText = CreateText(
                 modal.transform,
@@ -139,6 +154,13 @@ namespace Rpg.Soundwell
             rowsRect.offsetMax = Vector2.zero;
             _rowContainer = rowsGo.transform;
 
+            _emptyStateText = CreateText(
+                modal.transform, "EmptyStateLabel",
+                new Vector2(0.04f, 0.48f), new Vector2(0.96f, 0.66f),
+                _font, 16, TextAnchor.MiddleCenter,
+                new Color(0.84f, 0.92f, 0.96f, 1f));
+            _emptyStateText.raycastTarget = false;
+
             _visible = false;
             _rootObject.SetActive(false);
             Refresh();
@@ -146,7 +168,7 @@ namespace Rpg.Soundwell
 
         public bool Show(RpgWorld500xCacheShortcutTab? tab = null)
         {
-            if (IsDisposed)
+            if (IsDisposed || _bootstrapper.IsDisposed || (tab.HasValue && !IsKnownTab(tab.Value)))
             {
                 return false;
             }
@@ -174,8 +196,19 @@ namespace Rpg.Soundwell
             return true;
         }
 
+        private static bool IsKnownTab(RpgWorld500xCacheShortcutTab tab)
+        {
+            return tab == RpgWorld500xCacheShortcutTab.HiddenCaches ||
+                tab == RpgWorld500xCacheShortcutTab.Shortcuts;
+        }
+
         public bool TrySelectTab(RpgWorld500xCacheShortcutTab tab)
         {
+            if (!IsKnownTab(tab))
+            {
+                return false;
+            }
+
             Button btn = tab == RpgWorld500xCacheShortcutTab.HiddenCaches
                 ? _cachesTabButton
                 : _shortcutsTabButton;
@@ -190,10 +223,7 @@ namespace Rpg.Soundwell
 
         public bool TrySetIncompleteOnly(bool incompleteOnly)
         {
-            Button guardBtn = _activeTab == RpgWorld500xCacheShortcutTab.HiddenCaches
-                ? _cachesTabButton
-                : _shortcutsTabButton;
-            if (!CanClick(guardBtn))
+            if (!CanClick(_incompleteFilterButton))
             {
                 return false;
             }
@@ -211,6 +241,7 @@ namespace Rpg.Soundwell
             }
 
             ClearRows();
+            _emptyStateText.gameObject.SetActive(false);
 
             RpgWorld500xGrandRuntimeFacade facade = _bootstrapper.Driver.Facade;
             RpgWorldMapId mapId = facade.CurrentMapId;
@@ -328,6 +359,12 @@ namespace Rpg.Soundwell
                         unlocked ? new Color(0.16f, 0.24f, 0.18f, 0.90f) : new Color(0.13f, 0.15f, 0.21f, 0.88f));
                 }
             }
+
+            if (_incompleteOnly && _spawnedRows.Count == 0)
+            {
+                _emptyStateText.text = _nearestIncompleteLabelZh;
+                _emptyStateText.gameObject.SetActive(true);
+            }
         }
 
         public void Dispose()
@@ -354,6 +391,8 @@ namespace Rpg.Soundwell
         {
             SetButtonColor(_cachesTabButton, _activeTab == RpgWorld500xCacheShortcutTab.HiddenCaches);
             SetButtonColor(_shortcutsTabButton, _activeTab == RpgWorld500xCacheShortcutTab.Shortcuts);
+            SetButtonColor(_incompleteFilterButton, _incompleteOnly);
+            _incompleteFilterText.text = _incompleteOnly ? "显示全部" : "仅未完成";
         }
 
         private static void SetButtonColor(Button btn, bool active)
@@ -493,15 +532,17 @@ namespace Rpg.Soundwell
                 go.transform,
                 "Text",
                 Vector2.zero, Vector2.one,
-                font, 12, TextAnchor.MiddleCenter,
+                font, 16, TextAnchor.MiddleCenter,
                 Color.white);
             txt.text = label;
+            txt.raycastTarget = false;
             return btn;
         }
 
         private static Font ResolveUiFont()
         {
-            Font font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            Font font = Resources.Load<Font>("Soundwell/Fonts/SoundwellChinese") ??
+                Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             if (font == null)
             {
                 font = Resources.GetBuiltinResource<Font>("Arial.ttf");

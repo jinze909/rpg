@@ -7,6 +7,155 @@ namespace Rpg.Tests.Editor
 {
     public sealed class RpgWorld500xSaveSlotHudPanelTests
     {
+        private sealed class ChangingSlotStorage : IRpgWorld500xSaveSlotStorage
+        {
+            private readonly RpgWorld500xInMemorySaveSlotStorage _inner = new RpgWorld500xInMemorySaveSlotStorage();
+            public string TargetKey;
+            public string ReplaceAfterRead;
+            public bool ThrowOnRead;
+            public int MutationCount;
+            public bool TryRead(string key, out string payload)
+            {
+                if (key == TargetKey && ThrowOnRead)
+                    throw new InvalidOperationException("slot unavailable");
+                bool found = _inner.TryRead(key, out payload);
+                if (key == TargetKey && ReplaceAfterRead != null)
+                {
+                    _inner.Write(key, ReplaceAfterRead);
+                    ReplaceAfterRead = null;
+                }
+                return found;
+            }
+            public void Write(string key, string payload) { MutationCount++; _inner.Write(key, payload); }
+            public void Delete(string key) { MutationCount++; _inner.Delete(key); }
+        }
+
+        [Test]
+        public void AllFourRegions_SaveSlotHudBindsDisplayedRevisionAndProtectsUnreadableSlot()
+        {
+            Assert.AreEqual(4, RpgExpandedWorldScale.AllSpecs.Count);
+            const RpgWorld500xSaveSlotId slot = RpgWorld500xSaveSlotId.Slot1;
+            const RpgWorld500xSaveSlotId other = RpgWorld500xSaveSlotId.Slot2;
+            foreach (var spec in RpgExpandedWorldScale.AllSpecs)
+            {
+                var root = new GameObject("SaveSlotReadGuard_" + spec.MapId);
+                try
+                {
+                    var storage = new ChangingSlotStorage { TargetKey = RpgWorld500xSaveSlotManager.GetStorageKey(slot) };
+                    var manager = new RpgWorld500xSaveSlotManager(storage);
+                    using (var boot = new RpgWorld500xSceneBootstrapper(
+                        initialMapId: spec.MapId, overrideTileSlices: new Sprite[] { null }))
+                    {
+                        var shop = boot.Driver.Facade.BountyAndSupply;
+                        shop.AddSaltSilver(40);
+                        Assert.IsTrue(manager.TrySaveSlot(boot, slot, out _, out string error), error);
+                        shop.AddSaltSilver(20);
+                        Assert.IsTrue(manager.TrySaveSlot(boot, other, out _, out error), error);
+                        Assert.IsTrue(storage.TryRead(RpgWorld500xSaveSlotManager.GetStorageKey(other), out string replacement));
+                        using (var panel = new RpgWorld500xSaveSlotHudPanel(root.transform, boot, manager))
+                        {
+                            const string row = "World500xSaveSlotHudPanel/SaveSlotModalBox/SaveSlotRows/SaveSlotRow_Slot1/";
+                            storage.ReplaceAfterRead = replacement;
+                            Assert.IsTrue(panel.Show());
+                            var label = root.transform.Find(row + "Label").GetComponent<UnityEngine.UI.Text>();
+                            StringAssert.Contains("盐银 40", label.text);
+                            int writes = storage.MutationCount;
+                            Assert.IsFalse(panel.TryClickDelete(slot));
+                            StringAssert.Contains("档位已更新", panel.StatusText);
+                            Assert.AreEqual(writes, storage.MutationCount);
+                            Assert.AreEqual(60, manager.InspectSlot(slot).SaltSilverBalance);
+
+                            storage.ThrowOnRead = true;
+                            Assert.IsFalse(panel.TryClickLoad(slot));
+                            StringAssert.Contains("读取失败", panel.StatusText);
+                            Assert.IsFalse(panel.TryClickSave(slot));
+                            Assert.IsFalse(panel.TryClickDelete(slot));
+                            Assert.AreEqual(4, panel.DisplayedSlotRowCount);
+                            Assert.AreEqual(writes, storage.MutationCount);
+                            Assert.IsFalse(manager.TryLoadSlot(boot, slot, out _, out error));
+                            Assert.IsFalse(manager.TryCopySlot(slot, other, out error));
+                            Assert.AreEqual(60, shop.SaltSilverBalance);
+                            StringAssert.Contains("读取失败",
+                                root.transform.Find(row + "Label").GetComponent<UnityEngine.UI.Text>().text);
+
+                            storage.ThrowOnRead = false;
+                            panel.Refresh();
+                            Assert.IsTrue(panel.TryClickLoad(slot));
+                            Assert.AreEqual(60, boot.Driver.Facade.BountyAndSupply.SaltSilverBalance);
+                            Assert.AreEqual(60, manager.InspectSlot(other).SaltSilverBalance);
+                            Assert.IsTrue(panel.TryClickDelete(slot));
+                            Assert.IsFalse(manager.InspectSlot(slot).IsOccupied);
+                        }
+                    }
+                    Assert.AreEqual(0, root.transform.childCount);
+                }
+                finally
+                {
+                    UnityEngine.Object.DestroyImmediate(root);
+                }
+            }
+        }
+
+        [Test]
+        public void SaveSlotHudPanel_AllFourRegions_RejectsReopenAfterOwnerDisposal()
+        {
+            foreach (var spec in RpgExpandedWorldScale.AllSpecs)
+            {
+                var root = new GameObject("SaveSlotDisposedOwner_" + spec.MapId);
+                try
+                {
+                    var storage = new RpgWorld500xInMemorySaveSlotStorage();
+                    var manager = new RpgWorld500xSaveSlotManager(storage);
+                    const RpgWorld500xSaveSlotId slot = RpgWorld500xSaveSlotId.Slot1;
+                    string key = RpgWorld500xSaveSlotManager.GetStorageKey(slot);
+                    using (var boot = new RpgWorld500xSceneBootstrapper(
+                        initialMapId: spec.MapId, overrideTileSlices: new Sprite[] { null }))
+                    using (var panel = new RpgWorld500xSaveSlotHudPanel(root.transform, boot, manager))
+                    {
+                        boot.Driver.Facade.BountyAndSupply.AddSaltSilver(40);
+                        Assert.IsTrue(panel.Show(), spec.MapId.ToString());
+                        Assert.IsTrue(panel.TryClickSave(slot));
+                        Assert.IsTrue(storage.TryRead(key, out string original));
+                        boot.Driver.Facade.BountyAndSupply.AddSaltSilver(60);
+                        var canvas = root.transform.Find("World500xSaveSlotHudPanel");
+                        var row = canvas.Find("SaveSlotModalBox/SaveSlotRows/SaveSlotRow_Slot1");
+                        var save = row.Find("SaveButton").GetComponent<UnityEngine.UI.Button>().onClick;
+                        var load = row.Find("LoadButton").GetComponent<UnityEngine.UI.Button>().onClick;
+                        var delete = row.Find("DeleteButton").GetComponent<UnityEngine.UI.Button>().onClick;
+                        string header = panel.HeaderText;
+                        string status = panel.StatusText;
+                        int rows = panel.DisplayedSlotRowCount;
+
+                        boot.Dispose();
+                        save.Invoke();
+                        load.Invoke();
+                        delete.Invoke();
+                        Assert.IsFalse(panel.TryClickSave(slot));
+                        Assert.IsFalse(panel.TryClickLoad(slot));
+                        Assert.IsFalse(panel.TryClickDelete(slot));
+                        Assert.IsTrue(panel.Hide());
+                        Assert.IsFalse(panel.Show(), spec.MapId.ToString());
+                        Assert.IsFalse(panel.IsVisible);
+                        Assert.IsFalse(canvas.gameObject.activeSelf);
+                        save.Invoke();
+                        load.Invoke();
+                        delete.Invoke();
+                        panel.Refresh();
+                        Assert.AreEqual(header, panel.HeaderText);
+                        Assert.AreEqual(status, panel.StatusText);
+                        Assert.AreEqual(rows, panel.DisplayedSlotRowCount);
+                        Assert.IsTrue(storage.TryRead(key, out string unchanged));
+                        Assert.AreEqual(original, unchanged);
+                    }
+                    Assert.AreEqual(0, root.transform.childCount);
+                }
+                finally
+                {
+                    UnityEngine.Object.DestroyImmediate(root);
+                }
+            }
+        }
+
         [Test]
         public void SaveSlotHudPanel_DisabledCanvasRejectsSaveLoadAndDeleteUntilRestored()
         {

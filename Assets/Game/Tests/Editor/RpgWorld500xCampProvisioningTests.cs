@@ -176,6 +176,92 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void AllFourRegions_AutoProvisioningStopsAfterUncompensatedPurchase()
+        {
+            Assert.AreEqual(4, RpgExpandedWorldScale.AllSpecs.Count);
+            foreach (var spec in RpgExpandedWorldScale.AllSpecs)
+            {
+                using (var boot = new RpgWorld500xSceneBootstrapper(
+                    initialMapId: spec.MapId,
+                    overrideTileSlices: new Sprite[] { null }))
+                {
+                    var store = new Dictionary<string, int>();
+                    const string walletKey = RpgWorld500xFieldBountyAndSupplyService.WalletSaltSilverKey;
+                    bool reject = false;
+                    string rejectedStockKey = string.Empty;
+                    int debitAttempts = 0;
+                    int refundAttempts = 0;
+                    int stockAttempts = 0;
+                    boot.Driver.Initialize(
+                        overrideMap: spec.MapId,
+                        getInt: k => store.TryGetValue(k, out int value) ? value : 0,
+                        setInt: (k, v) =>
+                        {
+                            if (reject && k == walletKey)
+                            {
+                                int current = store.TryGetValue(k, out int value) ? value : 0;
+                                if (v > current)
+                                {
+                                    refundAttempts++;
+                                    return;
+                                }
+                                if (v < current)
+                                    debitAttempts++;
+                            }
+                            if (reject && k == rejectedStockKey)
+                            {
+                                stockAttempts++;
+                                return;
+                            }
+                            store[k] = v;
+                        },
+                        overrideTileSlices: new Sprite[] { null });
+
+                    var facade = boot.Driver.Facade;
+                    facade.Atmosphere.SetWeather(spec.MapId, RpgWorld500xWeatherKind.GaleStorm);
+                    var shop = facade.BountyAndSupply;
+                    shop.AddSaltSilver(300);
+                    var plan = RpgWorld500xCampProvisioningService.BuildProvisioningPlan(
+                        boot, spec.MapId, elapsedSeconds: 5f);
+                    Assert.IsTrue(plan.CanAffordFullPlan, spec.MapId.ToString());
+                    Assert.Greater(plan.Lines.Count, 1, spec.MapId.ToString());
+                    foreach (var item in RpgWorld500xBountyAndSupplyCatalog.GetCampSupplies())
+                        if (item.Id == plan.Lines[0].ItemId)
+                            rejectedStockKey = item.OwnedCountKey;
+                    Assert.IsNotEmpty(rejectedStockKey);
+                    var originalCounts = new Dictionary<string, int>();
+                    foreach (var line in plan.Lines)
+                        originalCounts[line.ItemId] = shop.GetOwnedSupplyCount(line.ItemId);
+
+                    reject = true;
+                    var failed = RpgWorld500xCampProvisioningService.ExecuteAutoProvisioning(
+                        boot, spec.MapId, elapsedSeconds: 5f);
+                    Assert.IsFalse(failed.FullyProvisioned);
+                    Assert.IsEmpty(failed.PurchasedLines);
+                    Assert.AreEqual(1, debitAttempts);
+                    Assert.AreEqual(1, stockAttempts);
+                    Assert.AreEqual(1, refundAttempts);
+                    Assert.AreEqual(plan.Lines[0].SubtotalSaltSilver, failed.TotalSpentSaltSilver);
+                    Assert.AreEqual(300 - failed.TotalSpentSaltSilver, failed.RemainingSaltSilver);
+                    Assert.AreEqual(plan.Lines.Count, failed.SkippedItemIds.Count);
+                    StringAssert.Contains("已停止后续采购", failed.SummaryZh);
+                    foreach (var line in plan.Lines)
+                    {
+                        CollectionAssert.Contains(failed.SkippedItemIds, line.ItemId);
+                        Assert.AreEqual(originalCounts[line.ItemId], shop.GetOwnedSupplyCount(line.ItemId));
+                    }
+
+                    reject = false;
+                    var retry = RpgWorld500xCampProvisioningService.ExecuteAutoProvisioning(
+                        boot, spec.MapId, elapsedSeconds: 5f);
+                    Assert.IsTrue(retry.FullyProvisioned);
+                    Assert.AreEqual(plan.TotalRequiredSaltSilver, retry.TotalSpentSaltSilver);
+                    Assert.IsEmpty(retry.SkippedItemIds);
+                }
+            }
+        }
+
+        [Test]
         public void UnreachableDestination_DoesNotQuoteOrSpendSupplies()
         {
             using (var boot = new RpgWorld500xSceneBootstrapper(
@@ -223,6 +309,68 @@ namespace Rpg.Tests.Editor
                     boot, RpgWorldMapId.Soundwell, elapsedSeconds: 5f);
                 Assert.IsTrue(valid.Itinerary.IsReachable);
                 Assert.Greater(valid.TotalRequiredSaltSilver, 0);
+            }
+        }
+
+        [Test]
+        public void AllFourRegions_ProvisioningIncludesFogAndCautionAtRouteDestination()
+        {
+            Assert.AreEqual(4, RpgExpandedWorldScale.AllSpecs.Count);
+            foreach (var spec in RpgExpandedWorldScale.AllSpecs)
+            {
+                var destination = spec.MapId;
+                var origin = RpgWorld500xWorldAtlasPortalService.GetConnectedRegions(destination)[0].ToMap;
+                using (var boot = new RpgWorld500xSceneBootstrapper(
+                    initialMapId: origin,
+                    overrideTileSlices: new Sprite[] { null }))
+                {
+                    var facade = boot.Driver.Facade;
+                    var shop = facade.BountyAndSupply;
+                    foreach (var region in RpgExpandedWorldScale.AllSpecs)
+                        facade.Atmosphere.SetWeather(region.MapId, RpgWorld500xWeatherKind.Clear);
+                    shop.AddSaltSilver(300);
+                    foreach (string id in new[] { "gauze", "rations", "iron_clamps" })
+                        Assert.AreEqual(RpgCampSupplyPurchaseStatus.Succeeded, shop.TryPurchaseSupply(id, 1));
+
+                    int balance = shop.SaltSilverBalance;
+                    var clear = RpgWorld500xCampProvisioningService.BuildProvisioningPlan(boot, destination);
+                    Assert.AreEqual(1, clear.Itinerary.HopCount);
+                    Assert.AreEqual(origin, clear.ReadinessBefore.MapId);
+                    Assert.AreEqual(RpgWorld500xTravelRiskLevel.Safe, clear.ReadinessBefore.TravelRiskLevel);
+                    Assert.IsEmpty(clear.Lines);
+
+                    facade.Atmosphere.SetWeather(destination, RpgWorld500xWeatherKind.MistFog);
+                    var fog = RpgWorld500xCampProvisioningService.BuildProvisioningPlan(boot, destination);
+                    Assert.AreEqual(RpgWorld500xTravelRiskLevel.StealthAdvantage, fog.Itinerary.HighestRiskLevel);
+                    Assert.AreEqual(1, fog.Lines.Count);
+                    Assert.AreEqual("lamp_oil", fog.Lines[0].ItemId);
+                    Assert.AreEqual(1, fog.Lines[0].Quantity);
+
+                    facade.Atmosphere.SetWeather(destination, RpgWorld500xWeatherKind.AshHaze);
+                    var caution = RpgWorld500xCampProvisioningService.BuildProvisioningPlan(boot, destination);
+                    Assert.AreEqual(RpgWorld500xTravelRiskLevel.Caution, caution.Itinerary.HighestRiskLevel);
+                    Assert.AreEqual(2, caution.Lines.Count);
+                    Assert.AreEqual("lamp_oil", caution.Lines[0].ItemId);
+                    Assert.AreEqual("flare", caution.Lines[1].ItemId);
+                    Assert.AreEqual(1, caution.Lines[0].Quantity);
+                    Assert.AreEqual(1, caution.Lines[1].Quantity);
+                    Assert.AreEqual(balance, shop.SaltSilverBalance);
+                    Assert.AreEqual(0, shop.GetOwnedSupplyCount("lamp_oil"));
+                    Assert.AreEqual(0, shop.GetOwnedSupplyCount("flare"));
+
+                    var receipt = RpgWorld500xCampProvisioningService.ExecuteAutoProvisioning(
+                        boot, destination, allowPartialIfUnderBudget: false);
+                    Assert.IsTrue(receipt.FullyProvisioned);
+                    Assert.AreEqual(caution.TotalRequiredSaltSilver, receipt.TotalSpentSaltSilver);
+                    Assert.AreEqual(balance - receipt.TotalSpentSaltSilver, shop.SaltSilverBalance);
+                    Assert.AreEqual(1, shop.GetOwnedSupplyCount("lamp_oil"));
+                    Assert.AreEqual(1, shop.GetOwnedSupplyCount("flare"));
+                    Assert.AreEqual(origin, facade.CurrentMapId);
+
+                    var repeat = RpgWorld500xCampProvisioningService.ExecuteAutoProvisioning(boot, destination);
+                    Assert.IsTrue(repeat.AlreadyPrepared);
+                    Assert.AreEqual(0, repeat.TotalSpentSaltSilver);
+                }
             }
         }
 

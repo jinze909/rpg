@@ -73,21 +73,21 @@ namespace Rpg.Soundwell
                 _rootObject.transform,
                 "BeaconWarpModalBox",
                 new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                Vector2.zero, new Vector2(720f, 460f),
+                Vector2.zero, new Vector2(940f, 560f),
                 new Color(0.07f, 0.09f, 0.13f, 0.95f));
 
             _headerText = CreateText(
                 modal.transform,
                 "HeaderLabel",
                 new Vector2(0.04f, 0.88f), new Vector2(0.96f, 0.96f),
-                _font, 15, TextAnchor.MiddleLeft,
+                _font, 20, TextAnchor.MiddleLeft,
                 new Color(0.76f, 0.92f, 1f, 1f));
 
             _statusText = CreateText(
                 modal.transform,
                 "StatusLabel",
                 new Vector2(0.04f, 0.76f), new Vector2(0.96f, 0.87f),
-                _font, 12, TextAnchor.MiddleLeft,
+                _font, 16, TextAnchor.MiddleLeft,
                 new Color(0.88f, 0.92f, 0.96f, 1f));
 
             var rowsGo = new GameObject("BeaconRows", typeof(RectTransform));
@@ -106,7 +106,7 @@ namespace Rpg.Soundwell
 
         public bool Show()
         {
-            if (IsDisposed)
+            if (IsDisposed || _bootstrapper.IsDisposed)
             {
                 return false;
             }
@@ -215,7 +215,7 @@ namespace Rpg.Soundwell
             _headerText.text = host.Layout.Spec.DisplayNameZh + " · 区域信标快速传送（已点亮 " +
                                _unlockedBeaconCount + "/" + _lastNetworkSummary.TotalBeaconCount + "）";
 
-            const float rowHeight = 46f;
+            const float rowHeight = 52f;
             const float spacing = 6f;
 
             for (int i = 0; i < beacons.Count; i++)
@@ -332,7 +332,7 @@ namespace Rpg.Soundwell
                 rowGo.transform,
                 "Label",
                 new Vector2(0.02f, 0.08f), new Vector2(0.76f, 0.92f),
-                _font, 12, TextAnchor.MiddleLeft,
+                _font, 16, TextAnchor.MiddleLeft,
                 Color.white);
             text.text = label;
 
@@ -464,7 +464,7 @@ namespace Rpg.Soundwell
                 go.transform,
                 "Text",
                 Vector2.zero, Vector2.one,
-                font, 12, TextAnchor.MiddleCenter,
+                font, 16, TextAnchor.MiddleCenter,
                 interactable ? new Color(0.88f, 0.96f, 1f, 1f) : new Color(0.56f, 0.58f, 0.62f, 1f));
             txt.text = label;
             return btn;
@@ -472,7 +472,14 @@ namespace Rpg.Soundwell
 
         private static Font ResolveUiFont()
         {
-            Font font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            // Beacon names, discovery state and warp feedback use the bundled Chinese HUD font.
+            Font font = Resources.Load<Font>("Soundwell/Fonts/SoundwellChinese");
+            if (font != null)
+            {
+                return font;
+            }
+
+            font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             if (font == null)
             {
                 font = Resources.GetBuiltinResource<Font>("Arial.ttf");

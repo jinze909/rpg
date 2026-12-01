@@ -193,6 +193,9 @@ namespace Rpg.Soundwell
         private readonly Func<string, int> _getInt;
         private readonly Action<string, int> _setInt;
         private readonly Action<RpgWorld500xDangerZoneDossier> _onDossierStudied;
+        // Codex instances may share the same persistent study keys. Reserve
+        // synchronous settlement across instances on the current thread.
+        [ThreadStatic] private static bool _studyInProgress;
 
         public RpgWorld500xThreatCodexService(
             Func<string, int> getInt = null,
@@ -211,6 +214,24 @@ namespace Rpg.Soundwell
 
         public RpgWorld500xDangerZoneDossier GetDossier(RpgWorldMapId mapId, string markerId)
         {
+            // A stale selection from another region is not a local dossier.
+            // Reject it before consulting persisted study flags or a fallback profile.
+            if (!IsRegionalDangerMarker(mapId, markerId))
+                return default;
+
+            return BuildValidatedDossier(mapId, markerId);
+        }
+
+        private static bool IsRegionalDangerMarker(RpgWorldMapId mapId, string markerId)
+        {
+            return Enum.IsDefined(typeof(RpgWorldMapId), mapId) &&
+                !string.IsNullOrWhiteSpace(markerId) &&
+                RpgWorldLandmarkCatalog.TryGetMarker(mapId, markerId, out RpgMapLandmarkMarker marker) &&
+                marker.Category == RpgMapMarkerCategory.DangerZone;
+        }
+
+        private RpgWorld500xDangerZoneDossier BuildValidatedDossier(RpgWorldMapId mapId, string markerId)
+        {
             RpgWorld500xThreatProfileDef profile = RpgWorld500xBestiaryCatalog.ResolveProfileForMarker(mapId, markerId);
             return new RpgWorld500xDangerZoneDossier(mapId, markerId, profile, IsStudied(markerId));
         }
@@ -223,24 +244,32 @@ namespace Rpg.Soundwell
             dossier = default;
             // Only real danger zones in the requested region can earn a study
             // reward, and a read-only codex cannot persist a study.
-            if (_setInt == null || !Enum.IsDefined(typeof(RpgWorldMapId), mapId) ||
-                string.IsNullOrWhiteSpace(markerId) ||
-                !RpgWorldLandmarkCatalog.TryGetMarker(mapId, markerId, out RpgMapLandmarkMarker marker) ||
-                marker.Category != RpgMapMarkerCategory.DangerZone)
+            if (_studyInProgress || _setInt == null || !IsRegionalDangerMarker(mapId, markerId))
             {
                 return false;
             }
 
-            dossier = GetDossier(mapId, marker.Id);
-            if (dossier.IsStudied)
+            // Reserve before calling external readers, writers or reward callbacks.
+            _studyInProgress = true;
+            try
             {
-                return false;
-            }
+                dossier = BuildValidatedDossier(mapId, markerId);
+                if (dossier.IsStudied)
+                    return false;
 
-            _setInt(CodexKey(marker.Id), 1);
-            dossier = new RpgWorld500xDangerZoneDossier(mapId, markerId, dossier.Profile, true);
-            _onDossierStudied?.Invoke(dossier);
-            return true;
+                string key = CodexKey(markerId);
+                _setInt(key, 1);
+                if (_getInt(key) != 1)
+                    return false;
+
+                dossier = new RpgWorld500xDangerZoneDossier(mapId, markerId, dossier.Profile, true);
+                _onDossierStudied?.Invoke(dossier);
+                return true;
+            }
+            finally
+            {
+                _studyInProgress = false;
+            }
         }
 
         public List<RpgWorld500xDangerZoneDossier> BuildMapDossiers(RpgWorld500xMapLayout layout)
@@ -259,7 +288,9 @@ namespace Rpg.Soundwell
                     continue;
                 }
 
-                result.Add(GetDossier(layout.MapId, marker.Id));
+                var dossier = GetDossier(layout.MapId, marker.Id);
+                if (!string.IsNullOrEmpty(dossier.MarkerId))
+                    result.Add(dossier);
             }
 
             return result;

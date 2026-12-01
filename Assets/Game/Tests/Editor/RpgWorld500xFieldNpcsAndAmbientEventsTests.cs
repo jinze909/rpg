@@ -224,5 +224,62 @@ namespace Rpg.Tests.Editor
 
             Assert.That(service.EvaluateAmbientEvent(new Vector2(float.NaN, 0f), 5f).IsActive, Is.False);
         }
+
+        [Test]
+        public void AllFourRegions_LivingWorldFirstCompletionRequiresConfirmedPersistedFlag()
+        {
+            Assert.AreEqual(4, RpgExpandedWorldScale.AllSpecs.Count);
+            foreach (var spec in RpgExpandedWorldScale.AllSpecs)
+            {
+                string context = spec.MapId.ToString();
+                var store = new Dictionary<string, int>(StringComparer.Ordinal);
+                bool allowWrites = false;
+                int attemptedWrites = 0;
+                Func<string, int> read = k => store.TryGetValue(k, out int v) ? v : 0;
+                Action<string, int> write = (k, v) =>
+                {
+                    attemptedWrites++;
+                    if (allowWrites)
+                        store[k] = v;
+                };
+                var tracker = new RpgMapExplorationTracker(spec.MapId);
+                var service = new RpgWorld500xLivingWorldService(spec.MapId, tracker, read, write);
+                var npc = RpgWorld500xLivingWorldCatalog.GetFieldNpcs(spec.MapId)[0];
+                var spot = RpgWorld500xLivingWorldCatalog.GetStorySpots(spec.MapId)[0];
+                var npcPos = new Vector2(npc.Tile.x + 0.5f, npc.Tile.y + 0.5f);
+                var spotPos = new Vector2(spot.Tile.x + 0.5f, spot.Tile.y + 0.5f);
+
+                Assert.IsTrue(service.TryTalkToNearbyNpc(npcPos, 1f, out _, out string hint,
+                    out string revealed, out bool heard), context);
+                Assert.AreEqual(npc.RumorHintZh, hint, context);
+                Assert.AreEqual(npc.RumorTargetMarkerId, revealed, context);
+                Assert.IsFalse(heard, context);
+                Assert.IsTrue(service.TryInspectNearbyStorySpot(spotPos, 1f, out _, out bool inspected), context);
+                Assert.IsFalse(inspected, context);
+                Assert.AreEqual(2, attemptedWrites, context);
+                Assert.AreEqual(0, service.BuildLivingWorldProgressSummary().HeardRumorCount, context);
+                Assert.AreEqual(0, service.BuildLivingWorldProgressSummary().InspectedStorySpotCount, context);
+
+                allowWrites = true;
+                // Noncanonical persisted story flags are incomplete in the progress summary.
+                store[spot.MakinomKey] = 2;
+                Assert.IsTrue(service.TryTalkToNearbyNpc(npcPos, 1f, out _, out _, out _, out heard), context);
+                Assert.IsTrue(heard, context);
+                Assert.IsTrue(service.TryInspectNearbyStorySpot(spotPos, 1f, out _, out inspected), context);
+                Assert.IsTrue(inspected, context);
+                Assert.AreEqual(1, read(npc.RumorMakinomKey), context);
+                Assert.AreEqual(1, read(spot.MakinomKey), context);
+                Assert.AreEqual(1, service.BuildLivingWorldProgressSummary().HeardRumorCount, context);
+                Assert.AreEqual(1, service.BuildLivingWorldProgressSummary().InspectedStorySpotCount, context);
+                Assert.AreEqual(4, attemptedWrites, context);
+
+                Assert.IsTrue(service.TryTalkToNearbyNpc(npcPos, 1f, out _, out _, out _, out heard), context);
+                Assert.IsFalse(heard, context);
+                Assert.IsTrue(service.TryInspectNearbyStorySpot(spotPos, 1f, out _, out inspected), context);
+                Assert.IsFalse(inspected, context);
+                Assert.AreEqual(4, attemptedWrites, context);
+            }
+        }
+
     }
 }

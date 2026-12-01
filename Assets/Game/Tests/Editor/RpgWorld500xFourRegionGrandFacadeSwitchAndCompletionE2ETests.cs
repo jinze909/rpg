@@ -8,6 +8,60 @@ namespace Rpg.Tests.Editor
     public sealed class RpgWorld500xFourRegionGrandFacadeSwitchAndCompletionE2ETests
     {
         [Test]
+        public void AllFourRegions_CompletionReadAfterFacadeOrSessionDisposalIsEmptyAndReadOnly()
+        {
+            var root = new GameObject("World500xDisposedFacadeCompletionRoot");
+            try
+            {
+                Assert.AreEqual(4, RpgExpandedWorldScale.AllSpecs.Count);
+                foreach (var spec in RpgExpandedWorldScale.AllSpecs)
+                {
+                    var store = new Dictionary<string, int>(System.StringComparer.Ordinal);
+                    int reads = 0;
+                    int writes = 0;
+                    foreach (bool disposeSessionOnly in new[] { false, true })
+                    {
+                        using (var facade = new RpgWorld500xGrandRuntimeFacade(
+                            root.transform, spec.MapId,
+                            getInt: k => { reads++; return store.TryGetValue(k, out int v) ? v : 0; },
+                            setInt: (k, v) => { writes++; store[k] = v; },
+                            streamingRadiusChunks: 1,
+                            overrideTileSlices: new Sprite[] { null }))
+                        {
+                            var live = facade.GetCompletionSummary();
+                            Assert.AreEqual(spec.MapId, live.MapId);
+                            Assert.Greater(live.TotalChunks, 0);
+                            Assert.Greater(live.TotalMarkers, 0);
+
+                            if (disposeSessionOnly)
+                                facade.Session.Dispose();
+                            else
+                                facade.Dispose();
+
+                            Assert.IsTrue(facade.IsDisposed);
+                            int beforeReads = reads;
+                            int beforeWrites = writes;
+                            var retired = facade.GetCompletionSummary();
+                            Assert.AreEqual(0, retired.TotalChunks);
+                            Assert.AreEqual(0, retired.TotalMarkers);
+                            Assert.AreEqual(0, retired.TotalCaches);
+                            Assert.AreEqual(0, retired.TotalShortcuts);
+                            Assert.AreEqual(0, retired.OverallCompletionPercent);
+                            Assert.AreEqual(beforeReads, reads);
+                            Assert.AreEqual(beforeWrites, writes);
+                            Assert.AreEqual(retired, facade.GetCompletionSummary());
+                        }
+                        Assert.AreEqual(0, root.transform.childCount);
+                    }
+                }
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
         public void FourRegion_GrandRuntimeFacade_SameMapAndInvalidSwitchPreserveSubsystemsAcrossAllFourRegionsWithZeroSpriteLeak()
         {
             var root = new GameObject("World500xFourRegionGrandFacadeSwitchRoot");

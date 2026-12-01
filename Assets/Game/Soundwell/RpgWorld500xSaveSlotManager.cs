@@ -361,64 +361,141 @@ namespace Rpg.Soundwell
             }
 
             string key = GetStorageKey(slotId);
+            string previous;
             try
             {
-                if (!_storage.TryRead(key, out _))
-                {
+                if (!_storage.TryRead(key, out previous))
                     return false;
-                }
-
-                _storage.Delete(key);
-                return !_storage.TryRead(key, out _);
             }
             catch (Exception)
             {
-                // The slot is not confirmed empty; do not report deletion.
+                // Never mutate an unreadable slot.
                 return false;
             }
+
+            try
+            {
+                _storage.Delete(key);
+                if (!_storage.TryRead(key, out _))
+                    return true;
+            }
+            catch (Exception)
+            {
+                // A failed delete may already have changed the stored payload.
+            }
+
+            // Match failed-save compensation: preserve the exact previous
+            // envelope (including corrupt or blank records) if deletion was
+            // not confirmed. A failed recovery is still a failed deletion.
+            TryRestorePreviousSlot(key, true, previous);
+            return false;
         }
 
         private bool TryWriteVerified(RpgWorld500xSaveSlotId slotId, string encoded, out string error)
         {
             error = string.Empty;
             string key = GetStorageKey(slotId);
+            bool hadPrevious;
+            string previous;
+            try
+            {
+                // Do not overwrite a checkpoint whose previous payload cannot
+                // be read. Keep even a corrupt prior envelope byte-for-byte.
+                hadPrevious = _storage.TryRead(key, out previous);
+            }
+            catch (Exception)
+            {
+                error = "存档原记录读取失败，未执行写入";
+                return false;
+            }
+
             try
             {
                 _storage.Write(key, encoded);
-                // Storage adapters return void. Only report success when the
-                // exact new envelope is observable through the same reader.
                 if (_storage.TryRead(key, out string stored) &&
                     string.Equals(encoded, stored, StringComparison.Ordinal))
                 {
                     return true;
                 }
+
+                error = "存档写入未确认，请重试";
             }
             catch (Exception)
             {
                 error = "存档存储写入或读取失败";
-                return false;
             }
 
-            error = "存档写入未确认，请重试";
+            // A void write may have partially replaced or removed the previous
+            // slot. Compensate only after observing its current state; the
+            // adapter does not provide an atomic transaction.
+            if (!TryRestorePreviousSlot(key, hadPrevious, previous))
+                error += "；原档恢复未确认，请检查档位";
             return false;
+        }
+
+        private bool TryRestorePreviousSlot(string key, bool hadPrevious, string previous)
+        {
+            try
+            {
+                bool occupied = _storage.TryRead(key, out string current);
+                if (occupied == hadPrevious &&
+                    (!occupied || string.Equals(current, previous, StringComparison.Ordinal)))
+                    return true;
+
+                if (hadPrevious)
+                    _storage.Write(key, previous);
+                else
+                    _storage.Delete(key);
+
+                occupied = _storage.TryRead(key, out current);
+                return occupied == hadPrevious &&
+                    (!occupied || string.Equals(current, previous, StringComparison.Ordinal));
+            }
+            catch (Exception)
+            {
+                // An unavailable reader or failed compensation cannot prove
+                // the original checkpoint is intact.
+                return false;
+            }
         }
 
         // The HUD uses the exact stored envelope as its revision token, including
         // corrupt payloads and same-timestamp replacements. No save format change.
-        internal string ReadSlotRevision(RpgWorld500xSaveSlotId slotId)
+        internal bool TryReadSlotRevision(RpgWorld500xSaveSlotId slotId, out string revision)
         {
-            return IsKnownSlot(slotId) && _storage.TryRead(GetStorageKey(slotId), out string payload)
-                ? payload : null;
+            revision = null;
+            if (!IsKnownSlot(slotId)) return false;
+            try
+            {
+                bool occupied = _storage.TryRead(GetStorageKey(slotId), out string payload);
+                revision = MakeSlotRevision(occupied, payload);
+                return true;
+            }
+            catch (Exception)
+            {
+                return false;
+            }
         }
 
-        public RpgWorld500xSaveSlotSummary InspectSlot(RpgWorld500xSaveSlotId slotId)
+        // An occupied null/blank payload must remain distinct from an empty slot.
+        private static string MakeSlotRevision(bool occupied, string payload) =>
+            !occupied ? "E" : payload == null ? "N" : "P" + payload;
+
+        public RpgWorld500xSaveSlotSummary InspectSlot(RpgWorld500xSaveSlotId slotId) =>
+            InspectSlotWithRevision(slotId, out _, out _);
+
+        internal RpgWorld500xSaveSlotSummary InspectSlotWithRevision(
+            RpgWorld500xSaveSlotId slotId, out string revision, out bool readable)
         {
             if (!TryReadAndVerifyEnvelope(
-                slotId, out SaveSlotEnvelope envelope, out RpgWorld500xSaveSnapshot snapshot, out bool occupied, out string error))
+                slotId, out SaveSlotEnvelope envelope, out RpgWorld500xSaveSnapshot snapshot,
+                out bool occupied, out string error, out revision))
             {
+                readable = revision != null;
                 return occupied ? BuildCorruptedSummary(slotId, error) : BuildEmptySummary(slotId);
             }
 
+            readable = true;
             return BuildValidSummary(slotId, envelope, snapshot);
         }
 
@@ -489,8 +566,18 @@ namespace Rpg.Soundwell
             out SaveSlotEnvelope envelope,
             out RpgWorld500xSaveSnapshot snapshot,
             out bool occupied,
-            out string error)
+            out string error) =>
+            TryReadAndVerifyEnvelope(slotId, out envelope, out snapshot, out occupied, out error, out _);
+
+        private bool TryReadAndVerifyEnvelope(
+            RpgWorld500xSaveSlotId slotId,
+            out SaveSlotEnvelope envelope,
+            out RpgWorld500xSaveSnapshot snapshot,
+            out bool occupied,
+            out string error,
+            out string revision)
         {
+            revision = null;
             envelope = null;
             snapshot = null;
             occupied = false;
@@ -502,13 +589,25 @@ namespace Rpg.Soundwell
                 return false;
             }
 
-            if (!_storage.TryRead(GetStorageKey(slotId), out string rawPayload))
+            string rawPayload;
+            try
+            {
+                occupied = _storage.TryRead(GetStorageKey(slotId), out rawPayload);
+                revision = MakeSlotRevision(occupied, rawPayload);
+            }
+            catch (Exception)
+            {
+                // Unknown occupancy must not be treated as a confirmed empty slot.
+                occupied = true;
+                error = "档位读取失败，原档状态未确认";
+                return false;
+            }
+
+            if (!occupied)
             {
                 error = "Save slot is empty.";
                 return false;
             }
-
-            occupied = true;
             if (string.IsNullOrWhiteSpace(rawPayload))
             {
                 error = "Save slot payload is missing or blank.";
@@ -591,7 +690,8 @@ namespace Rpg.Soundwell
                 {
                     if (string.Equals(snapshot.worldIntFlags[i].key, SaltSilverKey, StringComparison.Ordinal))
                     {
-                        saltSilver = snapshot.worldIntFlags[i].value;
+                        // Match the live wallet's non-negative balance without rewriting the saved fact.
+                        saltSilver = Math.Max(0, snapshot.worldIntFlags[i].value);
                         break;
                     }
                 }
