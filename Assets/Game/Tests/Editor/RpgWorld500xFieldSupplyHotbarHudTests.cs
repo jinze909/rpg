@@ -3,11 +3,76 @@ using System.Collections.Generic;
 using NUnit.Framework;
 using Rpg.Soundwell;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace Rpg.Tests.Editor
 {
     public sealed class RpgWorld500xFieldSupplyHotbarHudTests
     {
+        [Test]
+        public void AllFourRegions_HotbarOnlySupplyButtonsReceivePointerInput()
+        {
+            Assert.AreEqual(4, RpgExpandedWorldScale.AllSpecs.Count);
+            foreach (var spec in RpgExpandedWorldScale.AllSpecs)
+            {
+                string context = spec.MapId.ToString();
+                var host = new GameObject("HotbarPointerTargets_" + spec.MapId);
+                var ctrl = host.AddComponent<RpgWorld500xPlayModeController>();
+                try
+                {
+                    ctrl.Initialize(overrideMap: spec.MapId,
+                        saveStorage: new RpgWorld500xInMemorySaveSlotStorage(),
+                        overrideTileSlices: new Sprite[] { null });
+                    var hudRoot = host.transform.Find("World500xPlayModeUiRoot/World500xFieldSupplyHotbarHud");
+                    Assert.IsNotNull(hudRoot, context);
+                    var canvas = hudRoot.GetComponent<Canvas>();
+                    Assert.IsNotNull(canvas.GetComponent<GraphicRaycaster>(), context);
+                    var panel = hudRoot.Find("SupplyHotbarPanel");
+                    Assert.IsNotNull(panel, context);
+                    var buttons = panel.GetComponentsInChildren<Button>(true);
+                    Assert.AreEqual(6, buttons.Length, context);
+                    Assert.AreEqual(8, panel.GetComponentsInChildren<Text>(true).Length, context);
+                    foreach (var graphic in panel.GetComponentsInChildren<Graphic>(true))
+                    {
+                        bool isSlotTarget = graphic is Image && graphic.GetComponent<Button>() != null;
+                        Assert.AreEqual(isSlotTarget, graphic.raycastTarget,
+                            context + ":" + graphic.name);
+                    }
+
+                    var shop = ctrl.Bootstrapper.Driver.Facade.BountyAndSupply;
+                    shop.AddSaltSilver(200);
+                    Assert.AreEqual(RpgCampSupplyPurchaseStatus.Succeeded,
+                        shop.TryPurchaseSupply("lamp_oil", 1), context);
+                    var hud = ctrl.SupplyHotbarHud;
+                    hud.Refresh(0f);
+                    var button = panel.Find("SupplySlot_lamp_oil").GetComponent<Button>();
+                    Assert.IsTrue(button.IsInteractable(), context);
+                    Assert.IsTrue(button.GetComponent<Image>().raycastTarget, context);
+                    string feedback = hud.FeedbackText;
+                    var group = panel.GetComponent<CanvasGroup>();
+                    Assert.IsNotNull(group, context);
+                    group.interactable = false;
+                    group.blocksRaycasts = false;
+                    button.onClick.Invoke();
+                    Assert.AreEqual(1, shop.GetOwnedSupplyCount("lamp_oil"), context);
+                    Assert.AreEqual(feedback, hud.FeedbackText, context);
+                    group.interactable = true;
+                    group.blocksRaycasts = true;
+                    button.onClick.Invoke();
+                    Assert.AreEqual(0, shop.GetOwnedSupplyCount("lamp_oil"), context);
+                    Assert.IsFalse(button.IsInteractable(), context);
+                    StringAssert.Contains("灯油照明", hud.ActiveBuffsText, context);
+                    button.onClick.Invoke();
+                    Assert.AreEqual(0, shop.GetOwnedSupplyCount("lamp_oil"), context);
+                }
+                finally
+                {
+                    ctrl.Shutdown();
+                    UnityEngine.Object.DestroyImmediate(host);
+                }
+            }
+        }
+
         [Test]
         public void AllFourRegions_HotbarChineseFontCoversSlotFeedbackAndBuffLabels()
         {
