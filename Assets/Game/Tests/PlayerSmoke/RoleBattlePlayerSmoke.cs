@@ -7,6 +7,7 @@ using System.Linq;
 using GamingIsLove.Makinom;
 using GamingIsLove.ORKFramework;
 using UnityEngine;
+using UnityEngine.Events;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.LowLevel;
@@ -222,13 +223,31 @@ namespace Rpg.Soundwell
             Require(hits.Count > 0 &&
                 hits[0].gameObject.GetComponentInParent<Button>() == expected,
                 expected.name + " is blocked in " + stage);
-            var position = new MouseState { position = point };
-            InputSystem.QueueStateEvent(mouse, position);
-            yield return null;
-            InputSystem.QueueStateEvent(mouse, position.WithButton(MouseButton.Left));
-            yield return null;
-            InputSystem.QueueStateEvent(mouse, position);
-            yield return null;
+            // WithButton mutates its MouseState receiver. Keep press and
+            // release as distinct states so UGUI receives a real pointer-up.
+            var released = new MouseState { position = point };
+            MouseState pressed = released;
+            pressed.WithButton(MouseButton.Left);
+            bool clicked = false;
+            UnityAction recordClick = () => clicked = true;
+            expected.onClick.AddListener(recordClick);
+            try
+            {
+                InputSystem.QueueStateEvent(mouse, released);
+                yield return null;
+                InputSystem.QueueStateEvent(mouse, pressed);
+                yield return null;
+                Require(mouse.leftButton.isPressed, "Input System did not receive the press in " + stage);
+                InputSystem.QueueStateEvent(mouse, released);
+                yield return null;
+                Require(!mouse.leftButton.isPressed, "Input System did not receive the release in " + stage);
+                Require(clicked, "UGUI did not dispatch the click in " + stage);
+            }
+            finally
+            {
+                if (expected != null)
+                    expected.onClick.RemoveListener(recordClick);
+            }
         }
 
         private int[] AllyHealth() => encounter.Party.Members
