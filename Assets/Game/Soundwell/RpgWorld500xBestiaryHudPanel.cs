@@ -84,28 +84,28 @@ namespace Rpg.Soundwell
                 _rootObject.transform,
                 "BestiaryModalBox",
                 new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                Vector2.zero, new Vector2(900f, 510f),
+                Vector2.zero, new Vector2(900f, 530f),
                 new Color(0.08f, 0.08f, 0.11f, 0.95f));
 
             _headerText = CreateText(
                 modal.transform,
                 "HeaderLabel",
-                new Vector2(0.04f, 0.88f), new Vector2(0.96f, 0.96f),
+                new Vector2(0.04f, 0.92f), new Vector2(0.96f, 0.99f),
                 _font, 18, TextAnchor.MiddleLeft,
                 new Color(0.98f, 0.82f, 0.62f, 1f));
 
             _detailText = CreateText(
                 modal.transform,
                 "DetailLabel",
-                new Vector2(0.04f, 0.72f), new Vector2(0.96f, 0.86f),
+                new Vector2(0.04f, 0.775f), new Vector2(0.96f, 0.91f),
                 _font, 16, TextAnchor.MiddleLeft,
                 new Color(0.86f, 0.90f, 0.94f, 1f));
 
             var rowsGo = new GameObject("DossierRows", typeof(RectTransform));
             rowsGo.transform.SetParent(modal.transform, false);
             var rowsRect = rowsGo.GetComponent<RectTransform>();
-            rowsRect.anchorMin = new Vector2(0.04f, 0.14f);
-            rowsRect.anchorMax = new Vector2(0.96f, 0.70f);
+            rowsRect.anchorMin = new Vector2(0.04f, 0.12f);
+            rowsRect.anchorMax = new Vector2(0.96f, 0.765f);
             rowsRect.offsetMin = Vector2.zero;
             rowsRect.offsetMax = Vector2.zero;
             _rowContainer = rowsGo.transform;
@@ -116,10 +116,10 @@ namespace Rpg.Soundwell
             _emptyText.raycastTarget = false;
 
             _filterButton = CreateActionButton(modal.transform, "ToggleUnstudiedFilterButton",
-                new Vector2(0.04f, 0.04f), new Vector2(0.49f, 0.12f),
+                new Vector2(0.04f, 0.025f), new Vector2(0.49f, 0.105f),
                 "显示：全部图鉴", _font, true, () => TrySetUnstudiedOnly(!_unstudiedOnly));
             _tierButton = CreateActionButton(modal.transform, "CycleDossierTierButton",
-                new Vector2(0.51f, 0.04f), new Vector2(0.96f, 0.12f),
+                new Vector2(0.51f, 0.025f), new Vector2(0.96f, 0.105f),
                 "类型：全部", _font, true, () => TrySetTierFilter(NextTier(_tierFilter)));
 
             _visible = false;
@@ -273,8 +273,9 @@ namespace Rpg.Soundwell
                 : "没有符合当前筛选的图鉴，请调整筛选条件。";
             _emptyText.gameObject.SetActive(visibleDossiers.Count == 0);
 
-            const float rowHeight = 52f;
-            const float spacing = 6f;
+            // Reserve three full lines at the pinned 16-point font, including long Chinese weakness hints.
+            const float rowHeight = 64f;
+            const float spacing = 4f;
             for (int i = 0; i < visibleDossiers.Count; i++)
             {
                 RpgWorld500xDangerZoneDossier d = visibleDossiers[i];
@@ -383,7 +384,7 @@ namespace Rpg.Soundwell
             Text text = CreateText(
                 rowGo.transform,
                 "Label",
-                new Vector2(0.02f, 0.08f), new Vector2(0.74f, 0.92f),
+                new Vector2(0.02f, 0.02f), new Vector2(0.78f, 0.98f),
                 _font, 16, TextAnchor.MiddleLeft,
                 Color.white);
             text.text = label;
@@ -391,7 +392,7 @@ namespace Rpg.Soundwell
             Button btn = CreateActionButton(
                 rowGo.transform,
                 "StudyButton",
-                new Vector2(0.76f, 0.14f), new Vector2(0.98f, 0.86f),
+                new Vector2(0.80f, 0.10f), new Vector2(0.98f, 0.90f),
                 buttonLabel,
                 _font,
                 interactable,
