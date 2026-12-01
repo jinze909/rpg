@@ -420,7 +420,7 @@ namespace Rpg.Soundwell
         {
             // URP logs an error for two global lights on one layer. A world
             // still being torn down (deferred Destroy) may own the moon.
-            foreach (Light2D existing in UnityEngine.Object.FindObjectsByType<Light2D>(FindObjectsSortMode.None))
+            foreach (Light2D existing in UnityEngine.Object.FindObjectsByType<Light2D>())
             {
                 if (existing == null || !existing.isActiveAndEnabled ||
                     existing.lightType != Light2D.LightType.Global)

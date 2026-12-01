@@ -114,7 +114,7 @@ namespace Rpg.Tests.Editor
                 var lights = world.WorldRoot.GetComponentsInChildren<Light2D>(true);
                 // The world brings the moon unless the scene already has a global light.
                 Assert.That(lights.Count(l => l.lightType == Light2D.LightType.Global), Is.LessThanOrEqualTo(1));
-                Assert.That(Object.FindObjectsByType<Light2D>(FindObjectsSortMode.None)
+                Assert.That(Object.FindObjectsByType<Light2D>()
                     .Count(l => l.isActiveAndEnabled && l.lightType == Light2D.LightType.Global), Is.EqualTo(1));
                 Assert.That(lights.Count(l => l.lightType == Light2D.LightType.Point), Is.GreaterThan(4));
             }
@@ -205,11 +205,11 @@ namespace Rpg.Tests.Editor
                 EditorSceneManager.LoadSceneInPlayMode("Assets/Game/Scenes/Bootstrap.unity",
                     new LoadSceneParameters(LoadSceneMode.Single));
                 float deadline = Time.realtimeSinceStartup + 5f;
-                var entrance = Object.FindFirstObjectByType<SoundwellEntrance>();
+                var entrance = Object.FindAnyObjectByType<SoundwellEntrance>();
                 while (entrance == null && Time.realtimeSinceStartup < deadline)
                 {
                     yield return null;
-                    entrance = Object.FindFirstObjectByType<SoundwellEntrance>();
+                    entrance = Object.FindAnyObjectByType<SoundwellEntrance>();
                 }
                 Assert.That(entrance, Is.Not.Null);
                 entrance.OpenPrelude();
