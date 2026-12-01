@@ -100,9 +100,37 @@ def quote_ref(name):
     return urllib.parse.quote(name, safe="/")
 
 
-def delete_branch(name, why):
+def branch_safe(name, sha):
+    """Fail closed for moved/protected refs or any unfinished CI on the branch."""
+    if name in PROTECTED or not name.startswith(PREFIX):
+        return False
+    branch = api("GET", "/branches/" + urllib.parse.quote(name, safe=""), ok404=True)
+    if not branch or branch.get("protected") or branch["commit"]["sha"] != sha:
+        note(f"keep {name}: missing, protected or moved ref")
+        return False
+    query = urllib.parse.urlencode({"branch": name, "per_page": 100})
+    page = 1
+    while True:
+        runs = api("GET", f"/actions/runs?{query}&page={page}")["workflow_runs"]
+        if any(run.get("status") != "completed" for run in runs):
+            note(f"keep {name}: active or queued CI")
+            return False
+        if len(runs) < 100:
+            return True
+        page += 1
+
+
+def delete_branch(name, sha, why):
     if name in PROTECTED or not name.startswith(PREFIX):
         note(f"  refuse to delete {name}")
+        return
+    # Check live PRs, not just the initial listing, and recheck the exact head.
+    owner = REPO.split("/", 1)[0]
+    query = urllib.parse.urlencode({"state": "open", "head": owner + ":" + name})
+    if paged("/pulls?" + query):
+        note(f"keep {name}: open PR")
+        return
+    if not branch_safe(name, sha):
         return
     note(f"  delete branch {name} ({why})")
     if not DRY:
@@ -111,6 +139,15 @@ def delete_branch(name, why):
 
 def close_pr(pr, why, branch_in_use):
     n = pr["number"]
+    name, sha = pr["head"]["ref"], pr["head"]["sha"]
+    live = api("GET", f"/pulls/{n}", ok404=True)
+    if (not live or live["state"] != "open" or
+            live["head"]["sha"] != sha or live["head"]["ref"] != name or
+            live["updated_at"] != pr["updated_at"]):
+        note(f"keep #{n}: PR changed since listing")
+        return False
+    if not branch_safe(name, sha):
+        return False
     note(f"close #{n} ({why}): {pr['title'][:90]}")
     if not DRY:
         api("POST", f"/issues/{n}/comments", {"body": (
@@ -118,7 +155,8 @@ def close_pr(pr, why, branch_in_use):
             "规则见 production/workflow.md 的“候选分支清理”。")})
         api("PATCH", f"/pulls/{n}", {"state": "closed"})
     if pr["head"]["ref"] not in branch_in_use:
-        delete_branch(pr["head"]["ref"], f"PR #{n} closed")
+        delete_branch(name, sha, f"PR #{n} closed")
+    return True
 
 
 def dev_blob_index(paths):
@@ -161,10 +199,11 @@ def main():
             why = "超过 72 小时没有更新"
         else:
             continue
-        open_heads[p["head"]["ref"]] -= 1
-        in_use = {b for b, c in open_heads.items() if c > 0}
-        close_pr(p, why, in_use)
-        closed.add(p["number"])
+        name = p["head"]["ref"]
+        in_use = {b for b, c in open_heads.items() if c > (1 if b == name else 0)}
+        if close_pr(p, why, in_use):
+            open_heads[name] -= 1
+            closed.add(p["number"])
 
     still_open = {b for b, c in open_heads.items() if c > 0}
     for b in paged("/branches"):
@@ -175,23 +214,30 @@ def main():
         pulls = api("GET", f"/commits/{sha}/pulls") or []
         if any(p["state"] == "open" and p["head"]["ref"] == name for p in pulls):
             continue
-        if pulls:
-            delete_branch(name, "its PR is closed; commits kept in PR #" + str(pulls[0]["number"]))
+        matching = [p for p in pulls if p["head"]["ref"] == name and
+                    p["head"].get("repo") and p["head"]["repo"]["full_name"] == REPO]
+        if matching:
+            delete_branch(name, sha, "its PR is closed; commits kept in PR #" + str(matching[0]["number"]))
             continue
         commit = api("GET", f"/commits/{sha}")
         when = ts(commit["commit"]["committer"]["date"])
         if NOW - when <= ORPHAN:
             note(f"keep {name}: no PR yet, last commit {when:%Y-%m-%d %H:%M}Z (under 48 hours)")
             continue
+        if not branch_safe(name, sha):
+            continue
         tag = "archive/" + name[len(PREFIX):]
         existing = api("GET", "/git/ref/tags/" + quote_ref(tag), ok404=True)
         if existing and existing["object"]["sha"] != sha:
             tag = f"{tag}-{sha[:7]}"
             existing = api("GET", "/git/ref/tags/" + quote_ref(tag), ok404=True)
+        if existing and existing["object"]["sha"] != sha:
+            note(f"keep {name}: archive tag points at another commit")
+            continue
         note(f"archive {name} -> tag {tag}")
         if not DRY and not existing:
             api("POST", "/git/refs", {"ref": "refs/tags/" + tag, "sha": sha})
-        delete_branch(name, "no PR, older than 48 hours, archived as " + tag)
+        delete_branch(name, sha, "no PR, older than 48 hours, archived as " + tag)
 
     summary = os.environ.get("GITHUB_STEP_SUMMARY")
     head = f"## Pending cleanup{' (dry run)' if DRY else ''}\n\nClosed PRs: {len(closed)}\n\n"
