@@ -8,6 +8,79 @@ namespace Rpg.Tests.Editor
     public sealed class RpgWorld500xFourRegionRumorAndLoreHudE2ETests
     {
         [Test]
+        public void AllFourRegions_RumorTrackingRejectsStaleMapAndRestoredUnheardRumor()
+        {
+            var specs = RpgExpandedWorldScale.AllSpecs;
+            Assert.AreEqual(4, specs.Count);
+            for (int i = 0; i < specs.Count; i++)
+            {
+                var origin = specs[i].MapId;
+                var destination = specs[(i + 1) % specs.Count].MapId;
+                for (int inputPath = 0; inputPath < 3; inputPath++)
+                {
+                    var root = new GameObject("RumorStaleTracking_" + origin + "_" + inputPath);
+                    try
+                    {
+                        using (var boot = new RpgWorld500xSceneBootstrapper(
+                            initialMapId: origin, overrideTileSlices: new Sprite[] { null }))
+                        using (var panel = new RpgWorld500xFieldRumorAndLoreHudPanel(root.transform, boot))
+                        {
+                            var npc = RpgWorld500xLivingWorldCatalog.GetFieldNpcs(origin)[0];
+                            var tile = new Vector2(npc.Tile.x + 0.5f, npc.Tile.y + 0.5f);
+                            string unheardSave = boot.ExportSaveJson();
+                            Assert.IsNotEmpty(unheardSave);
+                            Assert.IsTrue(boot.Driver.Facade.ActivityDirector.LivingWorld.TryTalkToNearbyNpc(
+                                tile, 4f, out _, out _, out _));
+                            Assert.IsTrue(panel.Show());
+                            Assert.AreEqual(1, panel.HeardRumorCount);
+                            var oldButton = root.transform.Find(
+                                "World500xFieldRumorAndLoreHudPanel/RumorLoreModalBox/RumorLoreRows/RumorRow_" +
+                                npc.Id + "/TrackButton").GetComponent<UnityEngine.UI.Button>();
+                            Assert.IsTrue(oldButton.IsInteractable());
+
+                            if (inputPath == 2)
+                                Assert.IsTrue(boot.SwitchMap(destination));
+                            else
+                            {
+                                Assert.IsTrue(boot.TryImportSaveJson(unheardSave, out string error), error);
+                                Assert.AreEqual(origin, boot.Driver.Facade.CurrentMapId);
+                                Assert.IsFalse(boot.Store.TryGetValue(npc.RumorMakinomKey, out int heard) && heard == 1);
+                            }
+
+                            var tracker = boot.Driver.Facade.Session.Host.Tracker;
+                            string before = tracker.TrackedMarkerId;
+                            if (inputPath == 0)
+                                Assert.IsFalse(panel.TryClickTrackRumorTarget(npc.Id));
+                            else
+                                oldButton.onClick.Invoke();
+
+                            Assert.AreEqual(before, tracker.TrackedMarkerId);
+                            StringAssert.Contains("请确认后重新追踪", panel.StatusText);
+                            StringAssert.Contains(boot.Driver.Facade.Session.Host.Layout.Spec.DisplayNameZh, panel.HeaderText);
+                            Assert.AreEqual(0, panel.HeardRumorCount);
+                            Assert.IsFalse(panel.TryClickTrackRumorTarget(npc.Id));
+
+                            if (inputPath != 2)
+                            {
+                                Assert.IsTrue(boot.Driver.Facade.ActivityDirector.LivingWorld.TryTalkToNearbyNpc(
+                                    tile, 4f, out _, out _, out _));
+                                panel.Refresh();
+                                Assert.IsTrue(panel.TryClickTrackRumorTarget(npc.Id));
+                                Assert.AreEqual(npc.RumorTargetMarkerId, tracker.TrackedMarkerId);
+                                StringAssert.Contains("罗盘追踪", panel.StatusText);
+                            }
+                        }
+                        Assert.AreEqual(0, root.transform.childCount);
+                    }
+                    finally
+                    {
+                        Object.DestroyImmediate(root);
+                    }
+                }
+            }
+        }
+
+        [Test]
         public void FieldRumorAndLoreHudPanel_TracksHeardRumorsAndInspectedStorySpotsAcrossAllFourRegionsWithZeroLeak()
         {
             var root = new GameObject("World500xFourRegionRumorLoreE2ERoot");
