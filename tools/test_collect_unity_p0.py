@@ -865,108 +865,166 @@ class Urp2DAcceptanceContractTests(unittest.TestCase):
 
 
 class PendingBranchCleanupWorkflowTests(unittest.TestCase):
-    def test_reviewed_legacy_retirements_keep_exact_sha_evidence_and_valid_python(self):
-        # The cleanup workflow is a YAML-embedded Python program. Compiler-
-        # check its exact checked-out body before a green Unity verification
-        # may deliver a replacement for any of these diverged branches.
-        import textwrap
-        source = (Path(__file__).resolve().parents[1] /
-                  ".github/workflows/close-merged-pending.yml").read_text(encoding="utf-8")
-        opening = "          python3 - <<'PY'\n"
-        closing = "\n          PY"
-        self.assertEqual(source.count(opening), 1)
-        body = source.split(opening, 1)[1].split(closing, 1)[0]
-        script = textwrap.dedent(body)
-        compile(script, "close-merged-pending.yml:python", "exec")
-        # Besides being syntactically valid, the original-run check must
-        # execute inside the per-branch proof, never at module scope.
-        import ast
-        module = ast.parse(script)
-        proof = next((node for node in module.body
-                      if isinstance(node, ast.FunctionDef)
-                      and node.name == "verified_archived_proof"), None)
-        self.assertIsNotNone(proof)
-        self.assertIn('if entry.get("original_run"):',
-                      ast.get_source_segment(script, proof))
+    """Exercise the extracted cleanup script without real GitHub operations."""
 
-        expected = {
-            "codex/pending/story-003-ork-attack-choice":
-                ("6f546b89d4a2bc59688e82bb2451adf13c24290a", 43125796222),
-            "codex/pending/s00-escort-separation-visual-regroup-nov13":
-                ("e3cfeb109d8dece1db29ee400c055100856f5894", 43671553145),
-            "codex/pending/story003-escort-checkpoint-follower-resync-nov14":
-                ("878e2dbd8976dd840c9855229bda984e92ba5f57", 43619755853),
-            "codex/pending/story003-fixed-full-rescue-evidence-nov14":
-                ("4ca0a38d83a9de80b7b1bd9eaf6e32796eeb9834", 43590517380),
-        }
-        for name, (head, original_run) in expected.items():
-            with self.subTest(name=name):
-                start = script.index('"' + name + '": {')
-                receipt = script[start:start + 450]
-                self.assertIn('"head": "' + head + '"', receipt)
-                self.assertIn('"verified": "84f7ff5a255b56c1099daa7421f7e22e8546ed50"', receipt)
-                self.assertIn('"run": 43757378497', receipt)
-                self.assertIn('"original_run": ' + str(original_run), receipt)
-                self.assertIn('"pin_verified_snapshot": True', receipt)
-        # Never accept a green replacement without confirming its original
-        # SHA and artifact; this is stronger than the generic snapshot rule.
-        self.assertIn('original.get("head_sha")==sha', script)
-        self.assertIn('"original candidate exact-SHA artifact missing"', script)
-
+    def load_cleanup(self):
+        import os
+        root = Path(__file__).resolve().parents[1]
+        path = root / ".github/scripts/pending_cleanup.py"
+        workflow = (root / ".github/workflows/close-merged-pending.yml").read_text(
+            encoding="utf-8")
+        self.assertIn("run: python3 .github/scripts/pending_cleanup.py", workflow)
+        self.assertIn("actions: read", workflow)
+        scope = {"__name__": "cleanup_under_test"}
+        with patch.dict(os.environ, {"GITHUB_REPOSITORY": "jinze909/rpg",
+                                    "GH_TOKEN": "test-only", "DRY_RUN": "false"}):
+            exec(compile(path.read_text(encoding="utf-8"), str(path), "exec"), scope)
+        scope["note"] = lambda message: None
+        return scope
 
     def test_cleanup_refuses_queued_or_running_branch_ci(self):
-        # Execute only the cleanup workflow's exact runs_for function with
-        # an in-memory API stub: no network, branch deletion or workflow edits.
-        # A string-only assertion would pass even if its safety check were
-        # accidentally moved outside the function or stopped executing.
-        import ast
-        import textwrap
-        import urllib.parse
-
-        workflow = (Path(__file__).resolve().parents[1] /
-                    ".github/workflows/close-merged-pending.yml").read_text(
-                        encoding="utf-8")
-        opening = "          python3 - <<'PY'\n"
-        closing = "\n          PY"
-        self.assertEqual(workflow.count(opening), 1)
-        script = textwrap.dedent(workflow.split(opening, 1)[1].split(closing, 1)[0])
-        tree = ast.parse(script)
-        function = next((node for node in tree.body
-                         if isinstance(node, ast.FunctionDef)
-                         and node.name == "runs_for"), None)
-        self.assertIsNotNone(function, "The cleanup must keep a per-branch CI gate.")
-
-        isolated = ast.fix_missing_locations(
-            ast.Module(body=[function], type_ignores=[]))
-        def require(ok, reason):
-            if not ok:
-                raise RuntimeError(reason)
-
-        for status in ("queued", "in_progress", "waiting", "requested"):
+        name, sha = "codex/pending/r5-ci-safety", "a" * 40
+        for status in ("queued", "in_progress", "waiting", "requested", "pending", None):
             with self.subTest(status=status):
+                scope = self.load_cleanup()
                 calls = []
-                def pages(path, key):
-                    calls.append((path, key))
-                    return [{"status": "completed"}, {"status": status}]
-                scope = {"REPO": "jinze909/rpg", "urllib": urllib,
-                         "pages": pages, "check": require}
-                exec(compile(isolated, "cleanup:runs_for", "exec"), scope)
-                with self.assertRaisesRegex(RuntimeError, "active or queued CI"):
-                    scope["runs_for"]("codex/pending/r5-ci-safety")
-                self.assertEqual(len(calls), 1)
-                self.assertEqual(calls[0][1], "workflow_runs")
-                self.assertIn("branch=codex%2Fpending%2Fr5-ci-safety", calls[0][0])
+                def api(method, path, *args, **kwargs):
+                    calls.append((method, path))
+                    if path.startswith("/branches/"):
+                        return {"protected": False, "commit": {"sha": sha}}
+                    if path.startswith("/actions/runs?"):
+                        return {"workflow_runs": [{"status": "completed"}, {"status": status}]}
+                    self.fail("Unexpected API mutation: " + method + " " + path)
+                scope["api"] = api
+                scope["paged"] = lambda path: []
+                self.assertFalse(scope["branch_safe"](name, sha))
+                scope["delete_branch"](name, sha, "test")
+                self.assertTrue(any("branch=codex%2Fpending%2Fr5-ci-safety" in path
+                                    for method, path in calls))
+                self.assertTrue(all(method == "GET" for method, path in calls))
 
-        # No active job must leave the branch eligible for the remaining
-        # exact-SHA / artifact checks; it must not make the branch deletable.
-        for statuses in ([], [{"status": "completed"}]):
-            def pages(path, key):
-                return statuses
-            scope = {"REPO": "jinze909/rpg", "urllib": urllib,
-                     "pages": pages, "check": require}
-            exec(compile(isolated, "cleanup:runs_for", "exec"), scope)
-            self.assertEqual(scope["runs_for"]("codex/pending/r5-ci-safety"),
-                             statuses)
+    def test_cleanup_requires_current_unprotected_pending_ref_and_completed_ci(self):
+        name, sha = "codex/pending/r5-ci-safety", "a" * 40
+        for branch, allowed in (
+            (None, False),
+            ({"protected": True, "commit": {"sha": sha}}, False),
+            ({"protected": False, "commit": {"sha": "b" * 40}}, False),
+            ({"protected": False, "commit": {"sha": sha}}, True),
+        ):
+            with self.subTest(branch=branch):
+                scope = self.load_cleanup()
+                def api(method, path, *args, **kwargs):
+                    self.assertEqual(method, "GET")
+                    if path.startswith("/branches/"):
+                        return branch
+                    return {"workflow_runs": [{"status": "completed"}]}
+                scope["api"] = api
+                self.assertEqual(scope["branch_safe"](name, sha), allowed)
+                for protected in ("main", "codex/dev", "feature/other"):
+                    self.assertFalse(scope["branch_safe"](protected, sha))
+        scope = self.load_cleanup()
+        scope["api"] = lambda *a, **kw: (_ for _ in ()).throw(RuntimeError("API unavailable"))
+        with self.assertRaisesRegex(RuntimeError, "API unavailable"):
+            scope["branch_safe"](name, sha)
+
+    def test_cleanup_close_and_delete_recheck_live_pr_and_active_ci(self):
+        name, sha = "codex/pending/r5-ci-safety", "a" * 40
+        pr = {"number": 7, "title": "test", "state": "open",
+              "updated_at": "2026-11-01T00:00:00Z",
+              "head": {"ref": name, "sha": sha}}
+        for live, active, expected in (
+            (dict(pr, updated_at="2026-11-02T00:00:00Z"), False, False),
+            (pr, True, False),
+            (pr, False, True),
+        ):
+            with self.subTest(active=active, expected=expected, live=live):
+                scope = self.load_cleanup()
+                writes = []
+                def api(method, path, *args, **kwargs):
+                    if method != "GET":
+                        writes.append(method)
+                        return None
+                    if path == "/pulls/7":
+                        return live
+                    if path.startswith("/branches/"):
+                        return {"protected": False, "commit": {"sha": sha}}
+                    if path.startswith("/actions/runs?"):
+                        return {"workflow_runs": [{"status": "queued" if active else "completed"}]}
+                    self.fail("Unexpected path " + path)
+                scope["api"] = api
+                scope["paged"] = lambda path: [pr]  # new/live open PR blocks deletion
+                self.assertEqual(scope["close_pr"](pr, "test", set()), expected)
+                self.assertEqual(writes, ["POST", "PATCH"] if expected else [])
+                scope["delete_branch"](name, sha, "test")
+                self.assertNotIn("DELETE", writes)
+
+    def test_cleanup_dry_run_and_archive_keep_commits(self):
+        name, sha = "codex/pending/r5-ci-safety", "a" * 40
+        scope = self.load_cleanup()
+        calls = []
+        def api(method, path, *args, **kwargs):
+            calls.append((method, path))
+            if path.startswith("/branches/"):
+                return {"protected": False, "commit": {"sha": sha}}
+            if path.startswith("/actions/runs?"):
+                return {"workflow_runs": []}
+            return None
+        scope["api"] = api
+        scope["paged"] = lambda path: []
+        scope["DRY"] = True
+        scope["delete_branch"](name, sha, "test")
+        self.assertTrue(all(method == "GET" for method, path in calls))
+        scope["DRY"] = False
+        scope["delete_branch"](name, sha, "test")
+        self.assertEqual(calls[-1], ("DELETE", "/git/refs/heads/" + name))
+
+
+    def test_closed_head_index_requires_same_repo_name_and_exact_sha(self):
+        scope = self.load_cleanup()
+        repo = {"full_name": "jinze909/rpg"}
+        sha, name = "a" * 40, "codex/pending/closed-example"
+        scope["paged"] = lambda path: [
+            {"number": 1, "head": {"repo": repo, "ref": name, "sha": sha}},
+            {"number": 2, "head": {"repo": {"full_name": "other/rpg"}, "ref": name, "sha": sha}},
+            {"number": 3, "head": {"repo": repo, "ref": "other", "sha": sha}},
+            {"number": 4, "head": {"repo": None, "ref": name, "sha": sha}},
+        ]
+        index = scope["closed_head_index"]()
+        self.assertEqual(dict(index), {(name, sha): {1}})
+        self.assertFalse(index.get((name, "b" * 40)))
+        self.assertFalse(index.get((name + "-other", sha)))
+
+    def test_archive_tag_deletion_is_exact_live_and_dry_run_safe(self):
+        name, sha = "codex/pending/closed-example", "a" * 40
+        obj = {"type": "commit", "sha": sha}
+        live = {"state": "closed", "head": {"ref": name, "sha": sha,
+                "repo": {"full_name": "jinze909/rpg"}}, "base": {"ref": "codex/dev"}}
+        for ref, pr, current, dry, expected in (
+            ("refs/tags/archive/closed-example", live, obj, False, True),
+            ("refs/tags/archive/closed-example-" + sha[:7], live, obj, False, True),
+            ("refs/tags/archive/closed-example", live, obj, True, False),
+            ("refs/tags/archive/closed-example", dict(live, state="open"), obj, False, False),
+            ("refs/tags/archive/closed-example", live, {"type": "commit", "sha": "b" * 40}, False, False),
+            ("refs/tags/archive/other", live, obj, False, False),
+            ("refs/tags/archive-other", live, obj, False, False),
+        ):
+            with self.subTest(ref=ref, dry=dry, expected=expected):
+                scope = self.load_cleanup()
+                scope["DRY"] = dry
+                writes = []
+                def api(method, path, *args, **kwargs):
+                    if method == "DELETE":
+                        writes.append(path)
+                        return None
+                    if path == "/pulls/1":
+                        return pr
+                    if path.startswith("/git/ref/tags/"):
+                        return {"object": current}
+                    self.fail("Unexpected API " + method + " " + path)
+                scope["api"] = api
+                scope["drop_redundant_archive_tag"](
+                    {"ref": ref, "object": obj}, {(name, sha): {1}})
+                self.assertEqual(writes, ["/git/" + ref] if expected else [])
 
 
 class UnityTestManifestPreflightTests(unittest.TestCase):
