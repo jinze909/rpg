@@ -8,6 +8,75 @@ namespace Rpg.Tests.Editor
     public sealed class RpgWorld500xWorldGazetteerHudPanelTests
     {
         [Test]
+        public void WorldGazetteerHudPanel_AllFourRegions_RoutePreferenceButtonUsesLiveCardsAndRespectsInputGuards()
+        {
+            var font = Resources.Load<Font>("Soundwell/Fonts/SoundwellChinese");
+            Assert.IsNotNull(font);
+            foreach (var spec in RpgExpandedWorldScale.AllSpecs)
+            {
+                var root = new GameObject("GazetteerRouteButton_" + spec.MapId);
+                try
+                {
+                    using (var boot = new RpgWorld500xSceneBootstrapper(
+                        initialMapId: spec.MapId, overrideTileSlices: new Sprite[] { null }))
+                    using (var panel = new RpgWorld500xWorldGazetteerHudPanel(root.transform, boot))
+                    {
+                        var canvas = root.transform.Find("World500xWorldGazetteerHudPanel").GetComponent<Canvas>();
+                        var button = canvas.transform.Find("GazetteerModalBox/ToggleRoutePreferenceButton").GetComponent<Button>();
+                        var label = button.GetComponentInChildren<Text>(true);
+                        Assert.AreSame(font, label.font);
+                        button.onClick.Invoke();
+                        Assert.IsFalse(panel.PreferSafestRoute, "Hidden callback must not change route preference.");
+                        Assert.IsTrue(panel.Show());
+                        Canvas.ForceUpdateCanvases();
+                        Assert.AreEqual("路径：最短耗时", label.text);
+                        button.onClick.Invoke();
+                        Assert.IsTrue(panel.PreferSafestRoute);
+                        Assert.AreEqual("路径：避险优先", label.text);
+                        StringAssert.Contains("路径：避险优先", panel.StatusText);
+                        Assert.AreEqual(4, panel.LastCards.Count);
+                        Assert.AreEqual(4, panel.DisplayedRowCount);
+                        foreach (char glyph in label.text)
+                            Assert.IsTrue(font.HasCharacter(glyph), "Missing route label glyph: " + glyph);
+                        Assert.GreaterOrEqual(label.rectTransform.rect.width + 1f, label.preferredWidth);
+                        Assert.GreaterOrEqual(label.rectTransform.rect.height + 1f, label.preferredHeight);
+                        canvas.enabled = false;
+                        button.onClick.Invoke();
+                        Assert.IsTrue(panel.PreferSafestRoute);
+                        canvas.enabled = true;
+                        var group = root.AddComponent<CanvasGroup>();
+                        group.interactable = false;
+                        button.onClick.Invoke();
+                        Assert.IsTrue(panel.PreferSafestRoute);
+                        group.interactable = true;
+                        button.onClick.Invoke();
+                        Assert.IsFalse(panel.PreferSafestRoute);
+                        Assert.AreEqual("路径：最短耗时", label.text);
+                        StringAssert.Contains("路径：最短耗时", panel.StatusText);
+                        Assert.IsTrue(panel.TrySearch("港区航标巡查", false));
+                        int hits = panel.LastSearchHitCount;
+                        button.onClick.Invoke();
+                        Assert.IsTrue(panel.PreferSafestRoute);
+                        Assert.AreEqual(RpgWorld500xGazetteerHudTab.SearchResults, panel.ActiveTab);
+                        Assert.AreEqual("港区航标巡查", panel.SearchQuery);
+                        Assert.AreEqual(hits, panel.LastSearchHitCount);
+                        Assert.IsTrue(panel.TrySelectTab(RpgWorld500xGazetteerHudTab.RegionOverview));
+                        StringAssert.Contains("路径：避险优先", panel.StatusText);
+                        SoundwellSmokeHost.CaptureStoryCanvas(canvas, "world500x-gazetteer-route-" + spec.MapId + "-zh");
+                        boot.Dispose();
+                        button.onClick.Invoke();
+                        Assert.IsTrue(panel.PreferSafestRoute);
+                    }
+                    Assert.AreEqual(0, root.transform.childCount);
+                }
+                finally
+                {
+                    Object.DestroyImmediate(root);
+                }
+            }
+        }
+
+        [Test]
         public void WorldGazetteerHudPanel_AllFourRegions_RejectsInvalidTabAndDisposedOwner()
         {
             var invalidTab = (RpgWorld500xGazetteerHudTab)255;
