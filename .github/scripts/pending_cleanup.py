@@ -6,10 +6,12 @@ Rules, in order:
      (current tree or any earlier dev commit) and that has not been updated for
      30 minutes -> comment, close, delete branch.
   2. Open PR idle for 72 hours -> comment, close, delete branch.
-  3. codex/pending/* branch with no open PR, whose head commit belongs to some
-     PR (closed or merged) -> delete branch. The commits stay in that PR.
+  3. codex/pending/* branch with no open PR whose head is the head of a closed
+     PR of the same name -> delete branch. The commits stay in that PR.
   4. codex/pending/* branch with no PR at all, last commit older than 48 hours
      -> tag archive/<branch name>, then delete branch.
+  5. archive/* tag pointing at the head of a closed PR -> delete the tag
+     (redundant: the PR keeps those commits).
 
 Never touches main, codex/dev or anything outside codex/pending/*.
 Environment: GH_TOKEN, GITHUB_REPOSITORY, DRY_RUN ("true" to only report),
@@ -167,16 +169,25 @@ def main():
         closed.add(p["number"])
 
     still_open = {b for b, c in open_heads.items() if c > 0}
+    # Closed PRs by head branch name. The commits/{sha}/pulls endpoint only
+    # reports open PRs for commits outside the default branch, so match by name.
+    closed_heads = collections.defaultdict(set)
+    for p in paged("/pulls?state=closed&base=" + urllib.parse.quote(DEV, safe="")):
+        if p["head"]["repo"] and p["head"]["repo"]["full_name"] == REPO:
+            closed_heads[p["head"]["ref"]].add(p["head"]["sha"])
+            closed_heads["#" + p["head"]["sha"]].add(str(p["number"]))
+
     for b in paged("/branches"):
         name = b["name"]
         if not name.startswith(PREFIX) or name in still_open or b.get("protected"):
             continue
         sha = b["commit"]["sha"]
+        if sha in closed_heads.get(name, ()):
+            nums = ", ".join("#" + n for n in sorted(closed_heads["#" + sha]))
+            delete_branch(name, f"its PR is closed; commits kept in {nums}")
+            continue
         pulls = api("GET", f"/commits/{sha}/pulls") or []
         if any(p["state"] == "open" and p["head"]["ref"] == name for p in pulls):
-            continue
-        if pulls:
-            delete_branch(name, "its PR is closed; commits kept in PR #" + str(pulls[0]["number"]))
             continue
         commit = api("GET", f"/commits/{sha}")
         when = ts(commit["commit"]["committer"]["date"])
@@ -192,6 +203,16 @@ def main():
         if not DRY and not existing:
             api("POST", "/git/refs", {"ref": "refs/tags/" + tag, "sha": sha})
         delete_branch(name, "no PR, older than 48 hours, archived as " + tag)
+
+    # Archive tags that only duplicate a closed PR's head add nothing: the PR
+    # already keeps those commits. Remove them so the tag list stays useful.
+    for t in api("GET", "/git/matching-refs/tags/archive") or []:
+        sha = t["object"]["sha"]
+        if ("#" + sha) in closed_heads:
+            note(f"drop redundant tag {t['ref']} (same commit as closed PR "
+                 + ", ".join("#" + n for n in sorted(closed_heads["#" + sha])) + ")")
+            if not DRY:
+                api("DELETE", "/git/" + quote_ref(t["ref"]), ok404=True)
 
     summary = os.environ.get("GITHUB_STEP_SUMMARY")
     head = f"## Pending cleanup{' (dry run)' if DRY else ''}\n\nClosed PRs: {len(closed)}\n\n"
