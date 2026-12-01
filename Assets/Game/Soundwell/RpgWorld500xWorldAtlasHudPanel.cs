@@ -65,23 +65,24 @@ namespace Rpg.Soundwell
             _canvas = _rootObject.GetComponent<Canvas>();
             _canvas.renderMode = RenderMode.ScreenSpaceOverlay;
             _canvas.sortingOrder = 60;
+            _canvas.pixelPerfect = true;
 
             var scaler = _rootObject.AddComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution = new Vector2(1280f, 720f);
+            scaler.referenceResolution = new Vector2(960f, 540f);
 
             GameObject panel = CreateBox(
                 _rootObject.transform,
                 "AtlasModalBox",
                 new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                Vector2.zero, new Vector2(680f, 420f),
+                Vector2.zero, new Vector2(900f, 510f),
                 new Color(0.07f, 0.09f, 0.12f, 0.94f));
 
             _headerText = CreateText(
                 panel.transform,
                 "HeaderLabel",
                 new Vector2(0.04f, 0.86f), new Vector2(0.68f, 0.96f),
-                _font, 16, TextAnchor.MiddleLeft,
+                _font, 18, TextAnchor.MiddleLeft,
                 new Color(0.98f, 0.90f, 0.66f, 1f));
 
             _campRestButton = CreateActionButton(
@@ -97,7 +98,7 @@ namespace Rpg.Soundwell
                 panel.transform,
                 "StatusBannerLabel",
                 new Vector2(0.04f, 0.75f), new Vector2(0.96f, 0.84f),
-                _font, 13, TextAnchor.MiddleLeft,
+                _font, 16, TextAnchor.MiddleLeft,
                 new Color(0.84f, 0.90f, 0.94f, 1f));
 
             var rowsGo = new GameObject("RegionRows", typeof(RectTransform));
@@ -214,7 +215,7 @@ namespace Rpg.Soundwell
             _lastAtlasSummary = RpgWorld500xWorldAtlasPortalService.BuildWorldAtlasSummary(_bootstrapper.Store);
             IReadOnlyList<RpgWorld500xRegionAtlasEntry> entries = _lastAtlasSummary.Entries;
 
-            const float rowHeight = 56f;
+            const float rowHeight = 72f;
             const float rowSpacing = 8f;
             for (int i = 0; i < entries.Count; i++)
             {
@@ -342,7 +343,7 @@ namespace Rpg.Soundwell
                 rowGo.transform,
                 "Label",
                 new Vector2(0.02f, 0.08f), new Vector2(0.72f, 0.92f),
-                _font, 13, TextAnchor.MiddleLeft,
+                _font, 16, TextAnchor.MiddleLeft,
                 Color.white);
             text.text = label;
 
@@ -444,6 +445,7 @@ namespace Rpg.Soundwell
             text.fontSize = fontSize;
             text.alignment = alignment;
             text.color = color;
+            text.raycastTarget = false;
             return text;
         }
 
@@ -483,7 +485,7 @@ namespace Rpg.Soundwell
                 go.transform,
                 "Text",
                 Vector2.zero, Vector2.one,
-                font, 13, TextAnchor.MiddleCenter,
+                font, 16, TextAnchor.MiddleCenter,
                 interactable ? new Color(0.98f, 0.90f, 0.56f, 1f) : new Color(0.58f, 0.60f, 0.64f, 1f));
             txt.text = label;
             return btn;
