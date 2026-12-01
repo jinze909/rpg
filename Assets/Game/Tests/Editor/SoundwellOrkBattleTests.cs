@@ -92,8 +92,8 @@ namespace Rpg.Tests.Editor
             Assert.That(slots, Is.Not.Null);
             Vector2 regular = (Vector2)slots.Invoke(null,
                 new object[] { 16f / 9f });
-            Assert.That(regular, Is.EqualTo(new Vector2(190f, -190f)),
-                "Ordinary 16:9 battle positioning must not change.");
+            Assert.That(regular, Is.EqualTo(new Vector2(244f, -214f)),
+                "The standard battle layout must leave the middle of the bridge open.");
 
             // Under a CanvasScaler 960x540 MatchWidthOrHeight=0.5 the
             // logical height collapses as a screen becomes wider.
@@ -103,9 +103,9 @@ namespace Rpg.Tests.Editor
                     Mathf.Sqrt(960f * 540f / aspect);
                 Vector2 anchors = (Vector2)slots.Invoke(null,
                     new object[] { aspect });
-                Assert.That(anchors.x + 22f,
+                Assert.That(anchors.x + 14f,
                     Is.LessThanOrEqualTo(halfHeight - 12f),
-                    "The 44px heading must not crop above the viewport.");
+                    "The 28px heading must not crop above the viewport.");
                 Assert.That(anchors.y - 26f,
                     Is.GreaterThanOrEqualTo(-halfHeight + 12f),
                     "The 52px Attack/Guard/Leave row must remain selectable.");

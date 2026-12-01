@@ -1,4 +1,6 @@
 using System.Collections;
+using System.IO;
+using GamingIsLove.ORKFramework;
 using GamingIsLove.Makinom;
 using System.Linq;
 using NUnit.Framework;
@@ -7,6 +9,7 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 using UnityEngine.TestTools;
@@ -1744,26 +1747,7 @@ namespace Rpg.Tests.Editor
                         Assert.That(defense.BattleInProgress, Is.True,
                             "The bridgehead must enter a live ORK encounter.");
                         yield return null;
-                        var battleReadout = GameObject.Find("S00 bridge defence readout")?.GetComponent<Text>();
-                        Assert.That(battleReadout, Is.Not.Null);
-                        Assert.That(battleReadout.text, Does.Contain("HOLD THE CROSSING"));
-                        Assert.That(battleReadout.text, Does.Contain("Defender"));
-                        Assert.That(battleReadout.text, Does.Contain("Spear squad"));
-                        Assert.That(battleReadout.text, Does.Not.Contain("ORK").And.Not.Contain("PLACEHOLDER"));
-                        SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
-                        Assert.That(battleReadout.text, Does.Contain("守住渡口"));
-                        Assert.That(battleReadout.text, Does.Contain("守桥队员"));
-                        Assert.That(battleReadout.text, Does.Contain("持矛小队"));
-                        SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
-                        float actionDeadline = Time.realtimeSinceStartup + 8f;
-                        bool acceptedAction = false;
-                        while (!acceptedAction && Time.realtimeSinceStartup < actionDeadline)
-                        {
-                            acceptedAction = defense.TryAttack() || defense.TryGuard();
-                            yield return null;
-                        }
-                        Assert.That(acceptedAction, Is.True,
-                            "At least one live ORK chooser must accept a real Attack or Guard action.");
+                        yield return AssertSoloBridgeBattle(entrance, activePrelude, input, pad);
                     }
 
                     activePrelude.Close();
@@ -1784,6 +1768,122 @@ namespace Rpg.Tests.Editor
             yield return new ExitPlayMode();
         }
 
+
+        private static IEnumerator AssertSoloBridgeBattle(SoundwellEntrance entrance,
+            WhitewaterPrelude stage, InputTestFixture input, Gamepad pad)
+        {
+            var defence = entrance.GetComponent<WhitewaterDefenseEncounter>();
+            var party = entrance.GetComponent<OrkPartyBridge>();
+            var hero = party.Members[0];
+            var enemy = party.Beast;
+            CollectionAssert.AreEquivalent(new[] { hero, enemy }, ORK.Game.Combatants.GetInBattle(),
+                "The visible duel must have only the hero and the spearmen in ORK.");
+            var hud = entrance.GetComponentsInChildren<Canvas>(true)
+                .Single(canvas => canvas.name == "S00 ORK bridgehead defence HUD");
+            var bridge = stage.GetComponentsInChildren<Canvas>(true)
+                .Single(canvas => canvas.name == "S00 Whitewater playable canvas");
+            var player = bridge.transform.Find("S00 player").GetComponent<Image>();
+            var shenLi = bridge.transform.Find("S00 Shen Li").GetComponent<Image>();
+            var spear = bridge.transform.Find("S00 far-bank approaching figure 2").GetComponent<Image>();
+            var readout = hud.transform.Find("S00 bridge defence readout").GetComponent<Text>();
+            Assert.That(player.isActiveAndEnabled && shenLi.isActiveAndEnabled && spear.isActiveAndEnabled,
+                Is.True, "Both sides and Shen Li must remain visible during battle.");
+            Assert.That(readout.text, Does.Not.Contain("ORK").And.Not.Contain("PLACEHOLDER"));
+            Assert.That(hud.transform.Find("S00 hero health").GetComponentInChildren<Text>().text,
+                Does.Contain("YOU"));
+            Assert.That(hud.transform.Find("S00 enemy health").GetComponentInChildren<Text>().text,
+                Does.Contain("SPEARMEN"));
+            SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+            yield return null;
+            Assert.That(hud.transform.Find("S00 enemy health").GetComponentInChildren<Text>().text,
+                Does.Contain("持矛小队"));
+            SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+
+            float deadline = Time.realtimeSinceStartup + 8f;
+            while (!defence.CanGuard && Time.realtimeSinceStartup < deadline)
+                yield return null;
+            Assert.That(defence.CanGuard, Is.True, "The hero must get the first live defence command.");
+            var guard = hud.transform.Find("S00 ORK guard").GetComponent<Button>();
+            EventSystem.current.SetSelectedGameObject(guard.gameObject);
+            input.Press(pad.buttonSouth);
+            yield return null;
+            input.Release(pad.buttonSouth);
+            deadline = Time.realtimeSinceStartup + 4f;
+            var art = RpgPixelArtManifest.LoadDefault();
+            while (player.sprite != art.FerryGuideBrace && Time.realtimeSinceStartup < deadline)
+                yield return null;
+            Assert.That(player.sprite, Is.SameAs(art.FerryGuideBrace),
+                "A real guard command should raise the hero's visible defence pose.");
+            CaptureBridgeBattle(bridge, hud);
+
+            int enemyHp = enemy.Status[OrkPartyBridge.HealthStatusIndex].GetValue();
+            deadline = Time.realtimeSinceStartup + 8f;
+            while (!defence.CanAttack && Time.realtimeSinceStartup < deadline)
+                yield return null;
+            Assert.That(defence.CanAttack, Is.True, "A resolved Guard must give the hero a later turn.");
+            var attack = hud.transform.Find("S00 ORK attack").GetComponent<Button>();
+            EventSystem.current.SetSelectedGameObject(attack.gameObject);
+            input.Press(pad.buttonSouth);
+            yield return null;
+            input.Release(pad.buttonSouth);
+            deadline = Time.realtimeSinceStartup + 5f;
+            while (enemy.Status[OrkPartyBridge.HealthStatusIndex].GetValue() == enemyHp &&
+                   Time.realtimeSinceStartup < deadline)
+                yield return null;
+            Assert.That(enemy.Status[OrkPartyBridge.HealthStatusIndex].GetValue(), Is.LessThan(enemyHp),
+                "The selected live Attack must change enemy HP in ORK.");
+        }
+
+        private static void CaptureBridgeBattle(Canvas bridge, Canvas hud)
+        {
+            if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null)
+                return;
+
+            const int width = 960;
+            const int height = 540;
+            var cameraObject = new GameObject("S00 bridge battle evidence", typeof(Camera));
+            var camera = cameraObject.GetComponent<Camera>();
+            camera.enabled = false;
+            camera.orthographic = true;
+            camera.clearFlags = CameraClearFlags.SolidColor;
+            camera.backgroundColor = Color.black;
+            camera.cullingMask = (1 << bridge.gameObject.layer) | (1 << hud.gameObject.layer);
+            var target = RenderTexture.GetTemporary(width, height, 24);
+            var oldTarget = RenderTexture.active;
+            var frame = new Texture2D(width, height, TextureFormat.RGB24, false);
+            try
+            {
+                camera.targetTexture = target;
+                foreach (Canvas canvas in new[] { bridge, hud })
+                {
+                    canvas.renderMode = RenderMode.ScreenSpaceCamera;
+                    canvas.worldCamera = camera;
+                }
+                Canvas.ForceUpdateCanvases();
+                camera.Render();
+                RenderTexture.active = target;
+                frame.ReadPixels(new Rect(0, 0, width, height), 0, 0);
+                frame.Apply();
+                Assert.That(frame.GetPixels32().Where((_, index) => index % 173 == 0)
+                    .Distinct().Take(7).Count(), Is.EqualTo(7), "The live bridge capture must render.");
+                const string folder = "artifacts/p0/story";
+                Directory.CreateDirectory(folder);
+                File.WriteAllBytes(Path.Combine(folder, "s00-whitewater-solo-guard.png"), frame.EncodeToPNG());
+            }
+            finally
+            {
+                foreach (Canvas canvas in new[] { bridge, hud })
+                {
+                    canvas.worldCamera = null;
+                    canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+                }
+                camera.targetTexture = null;
+                RenderTexture.active = oldTarget;
+                RenderTexture.ReleaseTemporary(target);
+                Object.Destroy(frame);
+                Object.Destroy(cameraObject);
+            }
+        }
 
         // Rebinding does not move a character or change locale. The station
         // hint must still refresh on the NEXT real input frame, then return

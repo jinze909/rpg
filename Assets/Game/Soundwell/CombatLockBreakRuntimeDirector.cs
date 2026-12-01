@@ -165,7 +165,8 @@ namespace Rpg.Soundwell
         private void LateUpdate()
         {
             OrkPartyBridge party = FindFirstObjectByType<OrkPartyBridge>();
-            bool active = party != null && party.BattleInProgress && party.RoleEncounter == null;
+            bool active = party != null && party.BattleInProgress && party.RoleEncounter == null &&
+                !WhitewaterDefenseEncounter.OwnsBattlePresentation(party);
             if (!active)
             {
                 if (battleAttached || hudView != null || adapter != null)
