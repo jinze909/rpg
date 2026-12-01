@@ -1897,7 +1897,7 @@ namespace Rpg.Soundwell
             RpgStageWorld world = canvas != null && canvas.transform.parent != null
                 ? canvas.transform.parent.GetComponentInChildren<RpgStageWorld>(false)
                 : null;
-            if (world != null && world.WorldCamera != null && !world.IsDisposed)
+            if (world != null && world.WorldCamera != null && world.Presents(canvas))
             {
                 CaptureWorldWithCanvas(world, canvas, stage);
                 return;

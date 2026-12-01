@@ -258,18 +258,28 @@ namespace Rpg.Soundwell
                 return new Vector2(
                     Mathf.Clamp(walker.x + delta.x, -430f, 430f),
                     Mathf.Clamp(walker.y + delta.y, -42f, 42f));
-            RpgStageMap map = townWorld.Map;
             Vector2 target = walker + delta;
-            if (map.IsWalkableStage(target))
+            if (WalkableAt(target))
                 return target;
             var alongX = new Vector2(target.x, walker.y);
-            if (delta.x != 0f && map.IsWalkableStage(alongX))
+            if (delta.x != 0f && WalkableAt(alongX))
                 return alongX;
             var alongY = new Vector2(walker.x, target.y);
-            if (delta.y != 0f && map.IsWalkableStage(alongY))
+            if (delta.y != 0f && WalkableAt(alongY))
                 return alongY;
             return walker;
         }
+
+        // The walker is offset from the stage lane; the player stands at
+        // (walker.x, LaneY + walker.y) in stage coordinates.
+        private bool WalkableAt(Vector2 walkerPoint) =>
+            townWorld.Map.IsWalkableStage(new Vector2(walkerPoint.x, LaneY + walkerPoint.y));
+
+        /// <summary>Whether the player may stand at this walker position (tests and tools).</summary>
+        public bool CanStandAt(Vector2 walkerPoint) =>
+            !FreeRoam
+                ? Mathf.Abs(walkerPoint.x) <= 430f && Mathf.Abs(walkerPoint.y) <= 42f
+                : WalkableAt(walkerPoint);
 
         private void TiledArt(string name, Vector2 position, Vector2 size, Sprite tile)
         {

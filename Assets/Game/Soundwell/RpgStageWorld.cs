@@ -98,6 +98,11 @@ namespace Rpg.Soundwell
                 ? playerMirror.Renderer.transform.position : Vector3.zero;
 
         internal RpgStageAtlas Atlas => atlas;
+
+        /// <summary>True when this world presents the stage art under the given canvas.</summary>
+        public bool Presents(Canvas canvas) =>
+            canvas != null && stageRoot != null && !disposed &&
+            (stageRoot == canvas.transform || stageRoot.IsChildOf(canvas.transform));
         protected Transform StageRoot => stageRoot;
         protected Transform FarSpanRoot => farSpanRoot;
         protected IReadOnlyList<StageMirror> Mirrors => mirrors;
