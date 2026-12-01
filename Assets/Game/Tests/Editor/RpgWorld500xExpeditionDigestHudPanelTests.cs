@@ -78,6 +78,70 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void ExpeditionDigestHudPanel_AllFourRegions_SupplyTotalMatchesDigestAtAndBeyondIntLimit()
+        {
+            foreach (var spec in RpgExpandedWorldScale.AllSpecs)
+            {
+                var root = new GameObject("DigestSupplySummary_" + spec.MapId);
+                try
+                {
+                    using (var boot = new RpgWorld500xSceneBootstrapper(
+                        initialMapId: spec.MapId, overrideTileSlices: new Sprite[] { null }))
+                    using (var panel = new RpgWorld500xExpeditionDigestHudPanel(root.transform, boot))
+                    {
+                        var flags = new Dictionary<string, int>(StringComparer.Ordinal);
+                        foreach (var entry in boot.Store)
+                            flags[entry.Key] = entry.Value;
+                        foreach (var item in RpgWorld500xBountyAndSupplyCatalog.GetCampSupplies())
+                            flags[item.OwnedCountKey] = 0;
+
+                        const string gauzeKey = "rpg.return.world.supply.item.gauze";
+                        const string rationsKey = "rpg.return.world.supply.item.rations";
+                        Assert.IsTrue(panel.Show());
+                        var canvas = root.transform.Find("World500xExpeditionDigestHudPanel").GetComponent<Canvas>();
+                        var ribbon = canvas.transform.Find("DigestModalBox/StatusRibbonLabel").GetComponent<Text>();
+
+                        void CheckTotal(int gauze, int rations, int capped, bool overflowed)
+                        {
+                            flags[gauzeKey] = gauze;
+                            flags[rationsKey] = rations;
+                            var facade = boot.Driver.Facade;
+                            var snapshot = RpgWorld500xSaveSnapshotSerializer.Capture(
+                                spec.MapId, facade.Session.Host.PlayerPosition, flags, facade.Atmosphere);
+                            Assert.IsTrue(boot.TryImportSaveJson(
+                                RpgWorld500xSaveSnapshotSerializer.Serialize(snapshot), out string error), error);
+                            var before = new Dictionary<string, int>(StringComparer.Ordinal);
+                            foreach (var entry in boot.Store)
+                                before[entry.Key] = entry.Value;
+
+                            Assert.IsTrue(panel.TryClickRefresh());
+                            string display = capped.ToString() + (overflowed ? "+" : string.Empty);
+                            Assert.AreEqual(capped, panel.LastDigest.TotalOwnedSupplyItems);
+                            Assert.AreEqual(overflowed, panel.LastDigest.TotalOwnedSupplyItemsOverflowed);
+                            Assert.AreEqual(display, panel.LastDigest.TotalOwnedSupplyItemsDisplayZh);
+                            StringAssert.Contains("随身补给 " + display + " 件", panel.StatusRibbonText);
+                            StringAssert.Contains("随身补给 " + display + " 件", panel.DigestBodyText);
+                            CollectionAssert.AreEquivalent(before, boot.Store);
+                            Canvas.ForceUpdateCanvases();
+                            Assert.LessOrEqual(ribbon.preferredHeight, ribbon.rectTransform.rect.height + 1f,
+                                ribbon.text);
+                        }
+
+                        CheckTotal(3, 2, 5, false);
+                        CheckTotal(int.MaxValue - 2, 2, int.MaxValue, false);
+                        CheckTotal(int.MaxValue, 2, int.MaxValue, true);
+                        SoundwellSmokeHost.CaptureStoryCanvas(canvas, "world500x-digest-supply-overflow-" + spec.MapId);
+                        CheckTotal(3, 2, 5, false);
+                    }
+                }
+                finally
+                {
+                    UnityEngine.Object.DestroyImmediate(root);
+                }
+            }
+        }
+
+        [Test]
         public void ExpeditionDigestHudPanel_AllFourRegions_RejectsReopenAfterOwnerDisposal()
         {
             foreach (var spec in RpgExpandedWorldScale.AllSpecs)
