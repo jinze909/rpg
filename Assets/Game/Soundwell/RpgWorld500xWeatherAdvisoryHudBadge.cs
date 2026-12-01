@@ -61,13 +61,14 @@ namespace Rpg.Soundwell
                 _rootObject.transform,
                 "WeatherAdvisoryCard",
                 new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(1f, 0f),
-                new Vector2(-16f, 16f), new Vector2(440f, 96f),
+                // Keep the card top at 134, leaving the hotbar its required 8-unit gap.
+                new Vector2(-16f, 16f), new Vector2(440f, 118f),
                 new Color(0.07f, 0.09f, 0.13f, 0.88f));
 
             GameObject pill = CreateBox(
                 card.transform,
                 "RiskPill",
-                new Vector2(0.03f, 0.64f), new Vector2(0.24f, 0.90f), new Vector2(0.5f, 0.5f),
+                new Vector2(0.03f, 0.62f), new Vector2(0.24f, 0.91f), new Vector2(0.5f, 0.5f),
                 Vector2.zero, Vector2.zero,
                 new Color(0.16f, 0.34f, 0.24f, 0.96f));
             var pillRect = pill.GetComponent<RectTransform>();
@@ -79,21 +80,21 @@ namespace Rpg.Soundwell
                 pill.transform,
                 "RiskLabel",
                 Vector2.zero, Vector2.one,
-                _font, 11, TextAnchor.MiddleCenter,
+                _font, 14, TextAnchor.MiddleCenter,
                 Color.white);
 
             _advisoryText = CreateText(
                 card.transform,
                 "AdvisoryLabel",
-                new Vector2(0.26f, 0.54f), new Vector2(0.97f, 0.94f),
-                _font, 11, TextAnchor.MiddleLeft,
+                new Vector2(0.26f, 0.44f), new Vector2(0.97f, 0.99f),
+                _font, 14, TextAnchor.MiddleLeft,
                 new Color(0.92f, 0.95f, 0.98f, 1f));
 
             _ambientForecastText = CreateText(
                 card.transform,
                 "AmbientForecastLabel",
-                new Vector2(0.03f, 0.08f), new Vector2(0.97f, 0.50f),
-                _font, 11, TextAnchor.MiddleLeft,
+                new Vector2(0.03f, 0.04f), new Vector2(0.97f, 0.43f),
+                _font, 14, TextAnchor.MiddleLeft,
                 new Color(0.78f, 0.88f, 0.96f, 1f));
 
             Refresh(0f);
@@ -215,7 +216,10 @@ namespace Rpg.Soundwell
             rect.pivot = pivot;
             rect.anchoredPosition = anchoredPos;
             rect.sizeDelta = size;
-            go.GetComponent<Image>().color = color;
+            var image = go.GetComponent<Image>();
+            image.color = color;
+            // This HUD is informational, including when the controller attaches a raycaster.
+            image.raycastTarget = false;
             return go;
         }
 
@@ -242,6 +246,7 @@ namespace Rpg.Soundwell
             text.fontSize = fontSize;
             text.alignment = alignment;
             text.color = color;
+            text.raycastTarget = false;
             return text;
         }
 
