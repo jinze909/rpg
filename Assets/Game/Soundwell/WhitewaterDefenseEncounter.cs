@@ -26,8 +26,8 @@ namespace Rpg.Soundwell
         private const string PlayerCopyUnavailableChinese = "守桥行动未能开始。请返回港口入口。";
         private const string PlayerCopyStartFailureEnglish = "The defence could not start. Regroup and try again.";
         private const string PlayerCopyStartFailureChinese = "守桥行动未能开始。重新整队，再试一次。";
-        private const string PlayerCopyFirstTurnEnglish = "The spearmen lower their pikes.";
-        private const string PlayerCopyFirstTurnChinese = "持矛的人压低矛尖。";
+        private const string PlayerCopyFirstTurnEnglish = "Hold the crossing. The spearmen lower their pikes.";
+        private const string PlayerCopyFirstTurnChinese = "守住渡口。持矛的人压低矛尖。";
         private const string PlayerCopyInactiveEnglish = "The defence did not begin. Regroup and try again.";
         private const string PlayerCopyInactiveChinese = "桥头防守尚未开始。重新整队，再试一次。";
         private const string PlayerCopyDefeatEnglish = "The spearmen still hold the span. Regroup and try again.";
@@ -52,6 +52,7 @@ namespace Rpg.Soundwell
         // Only a displayed retry may start another ORK encounter. Consumed
         // synchronously to reject duplicate gamepad Submit/cached callbacks.
         private bool retryArmed;
+        private Button commandFocusAfterExchange;
         private float layoutAspect = -1f;
         private sealed class StatusCard
         {
@@ -85,6 +86,9 @@ namespace Rpg.Soundwell
             party.CanGuard(0);
         public int ChoosingRescuerIndex => party != null ? party.ChoosingRescuerIndex : -1;
         public string InitializationError => party != null ? party.InitializationError : "ORK party is missing.";
+
+        internal static bool OwnsBattlePresentation(OrkPartyBridge bridge) =>
+            bridge.TryGetComponent(out WhitewaterDefenseEncounter encounter) && encounter.IsActive;
 
         private void Awake()
         {
@@ -238,6 +242,7 @@ namespace Rpg.Soundwell
             previousHeroHp = party.Members[0].Status[OrkPartyBridge.HealthStatusIndex].GetValue();
             previousEnemyHp = party.Beast.Status[OrkPartyBridge.HealthStatusIndex].GetValue();
             commandReadyAt = 0f;
+            commandFocusAfterExchange = attackButton;
             heroAttackAt = enemyAttackAt = guardStartedAt = float.NegativeInfinity;
             heroHitAt = enemyHitAt = float.NegativeInfinity;
             stage?.PresentDefenseExchange(0f, 0f, false, false, false, false, false);
@@ -277,7 +282,8 @@ namespace Rpg.Soundwell
             stage?.PresentDefenseExchange(ActionReach(now - heroAttackAt), ActionReach(now - enemyAttackAt),
                 party.Members[0].Battle.Defending || now - guardStartedAt < ExchangeSeconds,
                 now - heroHitAt < 0.12f, now - enemyHitAt < 0.12f,
-                party.Beast.Status.IsDead, party.Members[0].Status.IsDead);
+                party.Beast.Status.IsDead && now - enemyHitAt >= 0.12f,
+                party.Members[0].Status.IsDead && now - heroHitAt >= 0.12f);
             UpdateStatusCard(heroCard, party.Members[0], Copy("YOU", "你"), now - heroHitAt < 0.12f);
             UpdateStatusCard(enemyCard, party.Beast, Copy("SPEARMEN", "持矛小队"), now - enemyHitAt < 0.12f);
         }
@@ -294,7 +300,7 @@ namespace Rpg.Soundwell
         {
             if (!active || !CanAttack || !party.TryAttackBeast())
                 return false;
-            commandReadyAt = Time.unscaledTime + ExchangeSeconds;
+            RememberCommandFocus(attackButton);
             return true;
         }
 
@@ -302,8 +308,15 @@ namespace Rpg.Soundwell
         {
             if (!active || !CanGuard || !party.TryGuard())
                 return false;
-            commandReadyAt = Time.unscaledTime + ExchangeSeconds;
+            RememberCommandFocus(guardButton);
             return true;
+        }
+
+        private void RememberCommandFocus(Button command)
+        {
+            commandReadyAt = Time.unscaledTime + ExchangeSeconds;
+            if (EventSystem.current?.currentSelectedGameObject == command.gameObject)
+                commandFocusAfterExchange = command;
         }
 
         private void RefreshReadout()
@@ -312,10 +325,10 @@ namespace Rpg.Soundwell
             bool enemyStriking = Time.unscaledTime - enemyAttackAt < ExchangeSeconds;
             SetReadout(
                 enemyStriking ? "The spear line thrusts." :
-                    heroReady ? "Strike the spear line or brace for its next thrust." :
+                    heroReady ? "Hold the crossing. Strike or brace for the next thrust." :
                     "Shen Li is working the cable.",
                 enemyStriking ? "矛尖刺了过来。" :
-                    heroReady ? "攻击持矛的人，或防御下一次突刺。" :
+                    heroReady ? "守住渡口。出手攻击，或防住下一次突刺。" :
                     "沈砾正在处理缆索。");
 
             attackButton.interactable = CanAttack;
@@ -323,6 +336,20 @@ namespace Rpg.Soundwell
             EventSystem eventSystem = EventSystem.current;
             if (eventSystem == null)
                 return;
+
+            if (commandFocusAfterExchange != null)
+            {
+                GameObject selected = eventSystem.currentSelectedGameObject;
+                if (selected != retreatButton.gameObject &&
+                    selected != commandFocusAfterExchange.gameObject && selected != null)
+                    commandFocusAfterExchange = null;
+                else if (commandFocusAfterExchange.IsInteractable())
+                {
+                    eventSystem.SetSelectedGameObject(commandFocusAfterExchange.gameObject);
+                    commandFocusAfterExchange = null;
+                    return;
+                }
+            }
 
             Button candidate = ChooseAvailableActionFocus(
                 eventSystem.currentSelectedGameObject, attackButton, guardButton, retreatButton);
@@ -562,10 +589,10 @@ namespace Rpg.Soundwell
                 ? 16f / 9f : aspect;
             layoutAspect = aspect;
             bool compact = aspect <= 1.35f;
-            float halfHeight = 0.5f * Mathf.Sqrt(960f * 540f / aspect);
+            Vector2 slots = VerticalHudSlots(aspect);
             float width = Mathf.Min(820f, Mathf.Max(200f,
                 Mathf.Sqrt(960f * 540f * aspect) - 40f));
-            float actionY = compact ? -halfHeight + 98f : Mathf.Max(-214f, -halfHeight + 38f);
+            float actionY = compact ? slots.y + 60f : slots.y;
             float actionX = compact ? Mathf.Min(84f, width * 0.25f) : -Mathf.Min(320f, width * 0.4f);
             float leaveY = compact ? actionY - 60f : actionY;
             float leaveX = compact ? 0f : -actionX;
@@ -583,7 +610,7 @@ namespace Rpg.Soundwell
                 commandPanel.sizeDelta = new Vector2(width + 16f, actionY - leaveY + 64f);
             }
 
-            float titleY = halfHeight - 26f;
+            float titleY = slots.x;
             if (heading != null)
             {
                 heading.rectTransform.anchoredPosition = new Vector2(0f, titleY);
@@ -605,15 +632,11 @@ namespace Rpg.Soundwell
             LayoutStatusCard(enemyCard, new Vector2(width * 0.25f, titleY - 64f), cardWidth);
         }
 
-        // Full-height 16:9 and portrait keep their existing HUD positions.
-        // A 32:9/5:1 viewport instead uses its actual logical Canvas height:
-        // the heading leaves 16px above its 44px rect and the 52px action
-        // row leaves 12px below, even after a live resolution change.
+        // The 28px heading and 52px buttons leave 12px above and below.
         private static Vector2 VerticalHudSlots(float aspect)
         {
             float halfHeight = 0.5f * Mathf.Sqrt(960f * 540f / aspect);
-            return new Vector2(Mathf.Min(190f, halfHeight - 38f),
-                Mathf.Max(-190f, -halfHeight + 38f));
+            return new Vector2(halfHeight - 26f, Mathf.Max(-214f, -halfHeight + 38f));
         }
 
         private static void PositionButton(Button button, Vector2 position, float width)

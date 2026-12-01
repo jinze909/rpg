@@ -1451,7 +1451,7 @@ namespace Rpg.Soundwell
 
             SetDefenseOverlayHidden(true);
             // Keep the cable and both fighters on-screen in a narrow window.
-            stageScaler.matchWidthOrHeight = 0f;
+            FitDefenseStage();
             PresentDefenseExchange(0f, 0f, false, false, false, false, false);
             narration.text = Copy(
                 "Spear points reach the bridgehead. On the dark far bank, you can no longer make out the figures. Shen Li grips the cable as you turn to hold the crossing.",
@@ -1486,6 +1486,12 @@ namespace Rpg.Soundwell
             StartCoroutine(PlayThirdBellCollapse());
         }
 
+        private void FitDefenseStage()
+        {
+            if (stageScaler != null)
+                stageScaler.matchWidthOrHeight = Screen.width * 9f < Screen.height * 16f ? 0f : 1f;
+        }
+
         // ORK resolves the exchange. These positions and poses only affect
         // the sprites already on the bridge, including when the HUD is open.
         internal void PresentDefenseExchange(float heroReach, float enemyReach, bool guarding,
@@ -1494,15 +1500,16 @@ namespace Rpg.Soundwell
             if (playerFigure == null)
                 return;
 
+            FitDefenseStage();
             Image enemyFront = farBankThreats[farBankThreats.Length - 1];
             float gap = DefenseHeroPost.x - DefenseEnemyFront.x;
             float heroX = DefenseHeroPost.x - (gap - 24f) * heroReach + (heroHit ? 6f : 0f);
             float enemyX = DefenseEnemyFront.x + (gap - 24f) * enemyReach - (enemyHit ? 6f : 0f);
             marker.anchoredPosition = new Vector2(Mathf.Round(heroX), DefenseHeroPost.y);
             playerFigure.color = heroHit ? DefenseImpactTint : Color.white;
-            RpgStoryArtResolver.ApplyPixelSprite(playerFigure, guarding
-                ? art?.FerryGuideBrace : heroReach > 0f ? art?.FerryGuideSideWalk1 : art?.FerryGuideSideIdle);
-            playerFigure.gameObject.SetActive(!heroDefeated && playerFigure.sprite != null);
+            SetDefensePose(playerFigure, guarding
+                ? art?.FerryGuideBrace : heroReach > 0f ? art?.FerryGuideSideWalk1 : art?.FerryGuideSideIdle,
+                !heroDefeated);
 
             for (int i = 0; i < farBankThreats.Length; i++)
             {
@@ -1512,11 +1519,17 @@ namespace Rpg.Soundwell
                 enemy.rectTransform.anchoredPosition = new Vector2(Mathf.Round(x),
                     DefenseEnemyFront.y + (front ? 0f : 5f * (i + 1)));
                 enemy.color = enemyHit ? DefenseImpactTint : Color.white;
-                RpgStoryArtResolver.ApplyPixelSprite(enemy, front
-                    ? enemyReach > 0f ? art?.BridgeGuardThrust : art?.BridgeGuardAdvance
-                    : art?.BridgeGuardIdle);
-                enemy.gameObject.SetActive(!enemyDefeated && enemy.sprite != null);
+                SetDefensePose(enemy, front && enemyReach > 0f
+                    ? art?.BridgeGuardThrust : art?.BridgeGuardIdle, !enemyDefeated);
             }
+        }
+
+        private static void SetDefensePose(Image image, Sprite frame, bool standing)
+        {
+            image.sprite = frame;
+            bool visible = standing && frame != null;
+            if (image.gameObject.activeSelf != visible)
+                image.gameObject.SetActive(visible);
         }
 
         internal void PlayDefenseContact(bool braced)
