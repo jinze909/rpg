@@ -61,23 +61,24 @@ namespace Rpg.Soundwell
             _canvas = _rootObject.GetComponent<Canvas>();
             _canvas.renderMode = RenderMode.ScreenSpaceOverlay;
             _canvas.sortingOrder = 62;
+            _canvas.pixelPerfect = true;
 
             var scaler = _rootObject.AddComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution = new Vector2(1280f, 720f);
+            scaler.referenceResolution = new Vector2(960f, 540f);
 
             GameObject modal = CreateBox(
                 _rootObject.transform,
                 "MerchantModalBox",
                 new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                Vector2.zero, new Vector2(700f, 460f),
+                Vector2.zero, new Vector2(900f, 510f),
                 new Color(0.08f, 0.09f, 0.12f, 0.95f));
 
             _headerText = CreateText(
                 modal.transform,
                 "HeaderLabel",
                 new Vector2(0.04f, 0.88f), new Vector2(0.96f, 0.97f),
-                _font, 15, TextAnchor.MiddleLeft,
+                _font, 18, TextAnchor.MiddleLeft,
                 new Color(0.98f, 0.90f, 0.66f, 1f));
 
             _suppliesTabButton = CreateActionButton(
@@ -102,7 +103,7 @@ namespace Rpg.Soundwell
                 modal.transform,
                 "FeedbackLabel",
                 new Vector2(0.04f, 0.69f), new Vector2(0.96f, 0.77f),
-                _font, 13, TextAnchor.MiddleLeft,
+                _font, 16, TextAnchor.MiddleLeft,
                 new Color(0.84f, 0.91f, 0.94f, 1f));
 
             var rowsGo = new GameObject("MerchantRows", typeof(RectTransform));
@@ -225,7 +226,7 @@ namespace Rpg.Soundwell
             int balance)
         {
             IReadOnlyList<RpgWorld500xCampSupplyItemDef> supplies = RpgWorld500xBountyAndSupplyCatalog.GetCampSupplies();
-            const float rowHeight = 40f;
+            const float rowHeight = 46f;
             const float spacing = 6f;
 
             for (int i = 0; i < supplies.Count; i++)
@@ -292,7 +293,7 @@ namespace Rpg.Soundwell
             _claimBountiesButton = SpawnRow(
                 "ClaimAllBountiesRow",
                 bounties.Count,
-                44f,
+                rowHeight,
                 spacing,
                 "一次性结算本区域全部已完成悬赏契约",
                 anyReady ? "领取已完成悬赏" : "暂无可领",
@@ -395,7 +396,7 @@ namespace Rpg.Soundwell
                 rowGo.transform,
                 "Label",
                 new Vector2(0.02f, 0.08f), new Vector2(0.75f, 0.92f),
-                _font, 12, TextAnchor.MiddleLeft,
+                _font, 16, TextAnchor.MiddleLeft,
                 Color.white);
             text.text = label;
 
@@ -487,6 +488,7 @@ namespace Rpg.Soundwell
             text.fontSize = fontSize;
             text.alignment = alignment;
             text.color = color;
+            text.raycastTarget = false;
             return text;
         }
 
@@ -530,7 +532,7 @@ namespace Rpg.Soundwell
                 go.transform,
                 "Text",
                 Vector2.zero, Vector2.one,
-                font, 12, TextAnchor.MiddleCenter,
+                font, 16, TextAnchor.MiddleCenter,
                 interactable ? new Color(0.98f, 0.90f, 0.56f, 1f) : new Color(0.58f, 0.60f, 0.64f, 1f));
             txt.text = label;
             return btn;
@@ -538,7 +540,9 @@ namespace Rpg.Soundwell
 
         private static Font ResolveUiFont()
         {
-            Font font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            Font font = Resources.Load<Font>("Soundwell/Fonts/SoundwellChinese");
+            if (font == null)
+                font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             if (font == null)
             {
                 font = Resources.GetBuiltinResource<Font>("Arial.ttf");

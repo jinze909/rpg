@@ -9,6 +9,74 @@ namespace Rpg.Tests.Editor
     public sealed class RpgWorld500xBountyBoardHudPanelTests
     {
         [Test]
+        public void BountyBoardHudPanel_AllFourRegions_ReadableRowsFitBothScopesWithoutRewardWrites()
+        {
+            Font font = Resources.Load<Font>("Soundwell/Fonts/SoundwellChinese");
+            Assert.IsNotNull(font);
+            foreach (var spec in RpgExpandedWorldScale.AllSpecs)
+            {
+                var root = new GameObject("BountyReadableRows_" + spec.MapId);
+                try
+                {
+                    using (var boot = new RpgWorld500xSceneBootstrapper(
+                        initialMapId: spec.MapId, overrideTileSlices: new Sprite[] { null }))
+                    using (var panel = new RpgWorld500xBountyBoardHudPanel(root.transform, boot))
+                    {
+                        Assert.IsTrue(panel.Show());
+                        var canvas = root.transform.Find("World500xBountyBoardHudPanel").GetComponent<Canvas>();
+                        var modal = canvas.transform.Find("BountyBoardModalBox");
+                        var rows = modal.Find("BountyRows").GetComponent<RectTransform>();
+                        var all = modal.Find("Tab_AllRegions").GetComponent<Button>();
+                        var active = modal.Find("Tab_ActiveMap").GetComponent<Button>();
+                        var supply = boot.Driver.Facade.BountyAndSupply;
+                        int balance = supply.SaltSilverBalance;
+                        int claimed = panel.ClaimedCount;
+
+                        void AssertReadable(int expectedRows)
+                        {
+                            Canvas.ForceUpdateCanvases();
+                            Assert.AreEqual(expectedRows, panel.DisplayedRowCount);
+                            int visibleRows = 0;
+                            foreach (Transform child in rows)
+                            {
+                                if (!child.gameObject.activeInHierarchy)
+                                    continue;
+                                visibleRows++;
+                                var rect = child.GetComponent<RectTransform>();
+                                Assert.GreaterOrEqual(rect.anchoredPosition.y - rect.rect.height,
+                                    -rows.rect.height - 0.1f, child.name);
+                            }
+                            Assert.AreEqual(expectedRows, visibleRows);
+                            foreach (Text label in modal.GetComponentsInChildren<Text>())
+                            {
+                                Assert.AreSame(font, label.font, label.text);
+                                Assert.GreaterOrEqual(label.fontSize, 14, label.text);
+                                Assert.LessOrEqual(label.preferredHeight,
+                                    label.rectTransform.rect.height + 1f, label.text);
+                            }
+                            Assert.AreEqual(balance, supply.SaltSilverBalance);
+                            Assert.AreEqual(claimed, panel.ClaimedCount);
+                        }
+
+                        AssertReadable(3);
+                        SoundwellSmokeHost.CaptureStoryCanvas(canvas, "world500x-bounty-readable-active-" + spec.MapId);
+                        all.onClick.Invoke();
+                        Assert.AreEqual(RpgWorld500xBountyBoardScope.AllRegions, panel.ActiveScope);
+                        AssertReadable(12);
+                        SoundwellSmokeHost.CaptureStoryCanvas(canvas, "world500x-bounty-readable-all-" + spec.MapId);
+                        active.onClick.Invoke();
+                        Assert.AreEqual(RpgWorld500xBountyBoardScope.ActiveMap, panel.ActiveScope);
+                        AssertReadable(3);
+                    }
+                }
+                finally
+                {
+                    UnityEngine.Object.DestroyImmediate(root);
+                }
+            }
+        }
+
+        [Test]
         public void BountyBoardHudPanel_AllFourRegions_RejectsInvalidScopeAndDisposedOwner()
         {
             var invalidScope = (RpgWorld500xBountyBoardScope)255;
