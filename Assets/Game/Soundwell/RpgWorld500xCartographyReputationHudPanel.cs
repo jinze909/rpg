@@ -71,30 +71,31 @@ namespace Rpg.Soundwell
             _canvas = _rootObject.GetComponent<Canvas>();
             _canvas.renderMode = RenderMode.ScreenSpaceOverlay;
             _canvas.sortingOrder = 65;
+            _canvas.pixelPerfect = true;
 
             var scaler = _rootObject.AddComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution = new Vector2(1280f, 720f);
+            scaler.referenceResolution = new Vector2(960f, 540f);
 
             GameObject modal = CreateBox(
                 _rootObject.transform,
                 "CartographyReputationModalBox",
                 new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                Vector2.zero, new Vector2(740f, 490f),
+                Vector2.zero, new Vector2(900f, 510f),
                 new Color(0.07f, 0.09f, 0.12f, 0.95f));
 
             _headerText = CreateText(
                 modal.transform,
                 "HeaderLabel",
-                new Vector2(0.04f, 0.89f), new Vector2(0.96f, 0.96f),
-                _font, 15, TextAnchor.MiddleLeft,
+                new Vector2(0.04f, 0.88f), new Vector2(0.96f, 0.98f),
+                _font, 18, TextAnchor.MiddleLeft,
                 new Color(0.96f, 0.86f, 0.58f, 1f));
 
             var tabsGo = new GameObject("RegionTabs", typeof(RectTransform));
             tabsGo.transform.SetParent(modal.transform, false);
             var tabsRect = tabsGo.GetComponent<RectTransform>();
-            tabsRect.anchorMin = new Vector2(0.04f, 0.80f);
-            tabsRect.anchorMax = new Vector2(0.96f, 0.88f);
+            tabsRect.anchorMin = new Vector2(0.04f, 0.79f);
+            tabsRect.anchorMax = new Vector2(0.96f, 0.87f);
             tabsRect.offsetMin = Vector2.zero;
             tabsRect.offsetMax = Vector2.zero;
             _tabContainer = tabsGo.transform;
@@ -104,15 +105,15 @@ namespace Rpg.Soundwell
             _summaryText = CreateText(
                 modal.transform,
                 "SummaryLabel",
-                new Vector2(0.04f, 0.67f), new Vector2(0.96f, 0.79f),
-                _font, 12, TextAnchor.MiddleLeft,
+                new Vector2(0.04f, 0.51f), new Vector2(0.96f, 0.78f),
+                _font, 16, TextAnchor.MiddleLeft,
                 new Color(0.84f, 0.92f, 0.96f, 1f));
 
             var rowsGo = new GameObject("DistrictAndMilestoneRows", typeof(RectTransform));
             rowsGo.transform.SetParent(modal.transform, false);
             var rowsRect = rowsGo.GetComponent<RectTransform>();
-            rowsRect.anchorMin = new Vector2(0.04f, 0.04f);
-            rowsRect.anchorMax = new Vector2(0.96f, 0.65f);
+            rowsRect.anchorMin = new Vector2(0.04f, 0.025f);
+            rowsRect.anchorMax = new Vector2(0.96f, 0.495f);
             rowsRect.offsetMin = Vector2.zero;
             rowsRect.offsetMax = Vector2.zero;
             _rowContainer = rowsGo.transform;
@@ -162,7 +163,17 @@ namespace Rpg.Soundwell
 
         public bool TrySelectHighestStandingRegion()
         {
-            return TrySelectRegion(_lastWorldReputationOverview.HighestStandingMapId);
+            if (!IsVisible || _canvas == null || !_canvas.isActiveAndEnabled || _bootstrapper.IsDisposed)
+            {
+                return false;
+            }
+
+            // Read authoritative standing at the time of selection. The displayed
+            // overview may predate a reputation grant while the panel is open.
+            IReadOnlyDictionary<string, int> store = _bootstrapper.Store;
+            var reputation = new RpgWorld500xRegionalReputationService(
+                k => store != null && store.TryGetValue(k, out int v) ? v : 0);
+            return TrySelectRegion(reputation.BuildWorldOverview().HighestStandingMapId);
         }
 
         public void Refresh()
@@ -244,8 +255,8 @@ namespace Rpg.Soundwell
             IReadOnlyList<RpgWorld500xDistrictDef> districts = RpgWorld500xDistrictCatalog.GetDistricts(_selectedMapId);
             string activeDistrictId = isCurrentMap ? facade.DistrictTracker.CurrentDistrictId : string.Empty;
 
-            const float rowHeight = 32f;
-            const float spacing = 5f;
+            const float rowHeight = 29f;
+            const float spacing = 4f;
             int rowIndex = 0;
 
             for (int i = 0; i < districts.Count; i++)
@@ -306,7 +317,7 @@ namespace Rpg.Soundwell
         private void BuildRegionTabs()
         {
             IReadOnlyList<RpgExpandedMapSpec> specs = RpgExpandedWorldScale.AllSpecs;
-            float width = specs.Count > 0 ? 1f / specs.Count : 1f;
+            float width = 1f / (specs.Count + 1);
             for (int i = 0; i < specs.Count; i++)
             {
                 RpgExpandedMapSpec spec = specs[i];
@@ -336,12 +347,31 @@ namespace Rpg.Soundwell
                     go.transform,
                     "Label",
                     Vector2.zero, Vector2.one,
-                    _font, 12, TextAnchor.MiddleCenter,
+                    _font, 16, TextAnchor.MiddleCenter,
                     Color.white);
                 txt.text = spec.DisplayNameZh;
 
                 _regionTabButtons[spec.MapId] = btn;
             }
+
+            var highestGo = new GameObject("HighestStandingButton", typeof(RectTransform), typeof(Image), typeof(Button));
+            highestGo.transform.SetParent(_tabContainer, false);
+            var highestRect = highestGo.GetComponent<RectTransform>();
+            highestRect.anchorMin = new Vector2(specs.Count * width + 0.006f, 0.05f);
+            highestRect.anchorMax = new Vector2(0.994f, 0.95f);
+            highestRect.offsetMin = Vector2.zero;
+            highestRect.offsetMax = Vector2.zero;
+            highestGo.GetComponent<Image>().color = new Color(0.26f, 0.23f, 0.14f, 0.96f);
+            var highestButton = highestGo.GetComponent<Button>();
+            highestButton.onClick.AddListener(() =>
+            {
+                if (CanSelectRegion(highestButton))
+                    TrySelectHighestStandingRegion();
+            });
+            Text highestLabel = CreateText(highestGo.transform, "Label",
+                Vector2.zero, Vector2.one, _font, 16, TextAnchor.MiddleCenter, Color.white);
+            highestLabel.text = "最高声望";
+            highestLabel.raycastTarget = false;
         }
 
         private void UpdateTabHighlight()
@@ -385,7 +415,7 @@ namespace Rpg.Soundwell
                 rowGo.transform,
                 "Label",
                 new Vector2(0.02f, 0.05f), new Vector2(0.98f, 0.95f),
-                _font, 12, TextAnchor.MiddleLeft,
+                _font, 16, TextAnchor.MiddleLeft,
                 Color.white);
             text.text = label;
 
@@ -465,12 +495,17 @@ namespace Rpg.Soundwell
             text.fontSize = fontSize;
             text.alignment = alignment;
             text.color = color;
+            text.raycastTarget = false;
             return text;
         }
 
         private static Font ResolveUiFont()
         {
-            Font font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            Font font = Resources.Load<Font>("Soundwell/Fonts/SoundwellChinese");
+            if (font == null)
+            {
+                font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            }
             if (font == null)
             {
                 font = Resources.GetBuiltinResource<Font>("Arial.ttf");
