@@ -74,30 +74,31 @@ namespace Rpg.Soundwell
             _canvas = _rootObject.GetComponent<Canvas>();
             _canvas.renderMode = RenderMode.ScreenSpaceOverlay;
             _canvas.sortingOrder = 64;
+            _canvas.pixelPerfect = true;
 
             var scaler = _rootObject.AddComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution = new Vector2(1280f, 720f);
+            scaler.referenceResolution = new Vector2(960f, 540f);
 
             GameObject modal = CreateBox(
                 _rootObject.transform,
                 "BestiaryModalBox",
                 new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                Vector2.zero, new Vector2(720f, 540f),
+                Vector2.zero, new Vector2(900f, 510f),
                 new Color(0.08f, 0.08f, 0.11f, 0.95f));
 
             _headerText = CreateText(
                 modal.transform,
                 "HeaderLabel",
                 new Vector2(0.04f, 0.88f), new Vector2(0.96f, 0.96f),
-                _font, 15, TextAnchor.MiddleLeft,
+                _font, 18, TextAnchor.MiddleLeft,
                 new Color(0.98f, 0.82f, 0.62f, 1f));
 
             _detailText = CreateText(
                 modal.transform,
                 "DetailLabel",
                 new Vector2(0.04f, 0.72f), new Vector2(0.96f, 0.86f),
-                _font, 12, TextAnchor.MiddleLeft,
+                _font, 16, TextAnchor.MiddleLeft,
                 new Color(0.86f, 0.90f, 0.94f, 1f));
 
             var rowsGo = new GameObject("DossierRows", typeof(RectTransform));
@@ -111,7 +112,7 @@ namespace Rpg.Soundwell
 
             _emptyText = CreateText(modal.transform, "EmptyDossierLabel",
                 new Vector2(0.04f, 0.42f), new Vector2(0.96f, 0.58f),
-                _font, 14, TextAnchor.MiddleCenter, Color.white);
+                _font, 16, TextAnchor.MiddleCenter, Color.white);
             _emptyText.raycastTarget = false;
 
             _filterButton = CreateActionButton(modal.transform, "ToggleUnstudiedFilterButton",
@@ -273,7 +274,7 @@ namespace Rpg.Soundwell
             _emptyText.gameObject.SetActive(visibleDossiers.Count == 0);
 
             const float rowHeight = 52f;
-            const float spacing = 8f;
+            const float spacing = 6f;
             for (int i = 0; i < visibleDossiers.Count; i++)
             {
                 RpgWorld500xDangerZoneDossier d = visibleDossiers[i];
@@ -383,7 +384,7 @@ namespace Rpg.Soundwell
                 rowGo.transform,
                 "Label",
                 new Vector2(0.02f, 0.08f), new Vector2(0.74f, 0.92f),
-                _font, 12, TextAnchor.MiddleLeft,
+                _font, 16, TextAnchor.MiddleLeft,
                 Color.white);
             text.text = label;
 
@@ -509,6 +510,7 @@ namespace Rpg.Soundwell
             text.fontSize = fontSize;
             text.alignment = alignment;
             text.color = color;
+            text.raycastTarget = false;
             return text;
         }
 
@@ -549,7 +551,7 @@ namespace Rpg.Soundwell
                 go.transform,
                 "Text",
                 Vector2.zero, Vector2.one,
-                font, 12, TextAnchor.MiddleCenter,
+                font, 16, TextAnchor.MiddleCenter,
                 interactable ? new Color(0.98f, 0.88f, 0.56f, 1f) : new Color(0.58f, 0.60f, 0.64f, 1f));
             txt.text = label;
             return btn;
