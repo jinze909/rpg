@@ -227,9 +227,9 @@ namespace Rpg.Tests.Editor
                         "World500xBountyBoardHudPanel/BountyBoardModalBox/ClaimEligibleBountiesButton")
                         .GetComponent<Button>();
                     Assert.IsTrue(claim.IsInteractable());
-                    ulong revision = boot.SaveRestoreRevision;
+                    int balanceBeforeRestore = boot.Driver.Facade.BountyAndSupply.SaltSilverBalance;
                     Assert.IsTrue(boot.TryImportSaveJson(snapshot, out string error), error);
-                    Assert.AreNotEqual(revision, boot.SaveRestoreRevision);
+                    Assert.AreNotEqual(balanceBeforeRestore, boot.Driver.Facade.BountyAndSupply.SaltSilverBalance);
                     var facade = boot.Driver.Facade;
                     Assert.AreEqual(RpgWorldMapId.Soundwell, facade.CurrentMapId);
                     var supply = facade.BountyAndSupply;
