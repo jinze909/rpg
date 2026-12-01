@@ -85,8 +85,9 @@ namespace Rpg.Soundwell
             GameObject dock = CreateBox(
                 _rootObject.transform,
                 "QuickMenuDockPanel",
-                new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
-                new Vector2(0f, -10f), new Vector2(880f, 68f),
+                // Reserve the top status strip and the upper-right minimap.
+                new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f),
+                new Vector2(16f, -84f), new Vector2(820f, 68f),
                 new Color(0.07f, 0.09f, 0.13f, 0.88f));
 
             const int cols = 8;

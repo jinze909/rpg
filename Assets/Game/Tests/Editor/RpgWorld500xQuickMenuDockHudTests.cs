@@ -27,6 +27,18 @@ namespace Rpg.Tests.Editor
                     var panel = dockRoot.Find("QuickMenuDockPanel");
                     Assert.IsNotNull(panel);
                     Canvas.ForceUpdateCanvases();
+                    var statusRoot = ctrl.Bootstrapper.Driver.transform.Find("World500xStatusOverlayHud");
+                    Assert.IsNotNull(statusRoot);
+                    var dockBounds = ScreenBounds((RectTransform)panel);
+                    foreach (string statusName in new[] { "EnvironmentStatusPanel", "WaypointEconomyPanel" })
+                    {
+                        var status = statusRoot.Find(statusName) as RectTransform;
+                        Assert.IsNotNull(status, statusName);
+                        var statusBounds = ScreenBounds(status);
+                        Assert.Greater(dockBounds.width, 0f);
+                        Assert.Greater(statusBounds.height, 0f);
+                        Assert.IsFalse(dockBounds.Overlaps(statusBounds), spec.MapId + ":" + statusName);
+                    }
                     var labels = panel.GetComponentsInChildren<Text>();
                     Assert.AreEqual(16, labels.Length);
                     foreach (var label in labels)
@@ -57,6 +69,15 @@ namespace Rpg.Tests.Editor
                     Object.DestroyImmediate(host);
                 }
             }
+        }
+
+        private static Rect ScreenBounds(RectTransform rect)
+        {
+            var corners = new Vector3[4];
+            rect.GetWorldCorners(corners);
+            Vector2 min = RectTransformUtility.WorldToScreenPoint(null, corners[0]);
+            Vector2 max = RectTransformUtility.WorldToScreenPoint(null, corners[2]);
+            return Rect.MinMaxRect(min.x, min.y, max.x, max.y);
         }
 
         [Test]
