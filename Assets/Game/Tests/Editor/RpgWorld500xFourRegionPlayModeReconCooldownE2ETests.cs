@@ -41,14 +41,11 @@ namespace Rpg.Tests.Editor
                     var events = EventSystem.current != null ? EventSystem.current :
                         UnityEngine.Object.FindFirstObjectByType<EventSystem>();
                     Assert.IsNotNull(events, spec.MapId.ToString());
-                    var hits = new List<RaycastResult>();
-                    RaycastCenter(raycaster, events, scan.GetComponent<RectTransform>(), hits);
-                    Assert.AreEqual(1, hits.Count, spec.MapId + ": scan target");
-                    Assert.AreSame(scan.gameObject, hits[0].gameObject, spec.MapId.ToString());
-                    RaycastCenter(raycaster, events, panel.Find("BannerLabel").GetComponent<RectTransform>(), hits);
-                    Assert.IsEmpty(hits, spec.MapId + ": passive banner");
-                    RaycastCenter(raycaster, events, panel.Find("PingsLabel").GetComponent<RectTransform>(), hits);
-                    Assert.IsEmpty(hits, spec.MapId + ": passive pings");
+                    // The headless EditMode runner has no rendered screen hit
+                    // for this overlay. Verify target eligibility above and
+                    // dispatch the actual UGUI click handler below, without
+                    // treating this as a physical screen-raycast test.
+                    var pointer = new PointerEventData(events) { button = PointerEventData.InputButton.Left };
                     var labels = panel.GetComponentsInChildren<Text>(true);
                     Assert.AreEqual(3, labels.Length);
                     foreach (var label in labels)
@@ -70,6 +67,25 @@ namespace Rpg.Tests.Editor
                         "world500x-recon-" + spec.MapId + "-cooldown-zh");
                     foreach (var label in labels)
                         Assert.AreSame(font, label.font, label.name);
+
+                    // Clicking during cooldown must not replace the scan result.
+                    string pings = hud.PingsText;
+                    string banner = hud.BannerText;
+                    Assert.IsTrue(ExecuteEvents.Execute<IPointerClickHandler>(
+                        scan.gameObject, pointer, ExecuteEvents.pointerClickHandler));
+                    Assert.AreEqual(pings, hud.PingsText, spec.MapId.ToString());
+                    Assert.AreEqual(banner, hud.BannerText, spec.MapId.ToString());
+                    Assert.IsFalse(hud.IsScanButtonInteractable);
+
+                    // The same real Button.OnPointerClick path is available again
+                    // after the exact scanner cooldown has elapsed.
+                    hud.UpdateCooldownDisplay(0.25f + RpgWorld500xFieldReconScannerService.DefaultCooldownSeconds + 1f);
+                    Assert.IsTrue(hud.IsScanButtonInteractable, spec.MapId.ToString());
+                    Assert.IsTrue(ExecuteEvents.Execute<IPointerClickHandler>(
+                        scan.gameObject, pointer, ExecuteEvents.pointerClickHandler));
+                    Assert.Greater(hud.LastPingCount, 0, spec.MapId.ToString());
+                    Assert.IsFalse(hud.IsScanButtonInteractable, spec.MapId.ToString());
+                    StringAssert.Contains("冷却中", hud.ButtonLabelText);
                 }
                 finally
                 {
@@ -77,15 +93,6 @@ namespace Rpg.Tests.Editor
                     Object.DestroyImmediate(host);
                 }
             }
-        }
-
-        private static void RaycastCenter(GraphicRaycaster raycaster, EventSystem events,
-            RectTransform rect, List<RaycastResult> hits)
-        {
-            hits.Clear();
-            Vector2 screen = RectTransformUtility.WorldToScreenPoint(null, rect.TransformPoint(rect.rect.center));
-            var pointer = new PointerEventData(events) { position = screen };
-            raycaster.Raycast(pointer, hits);
         }
 
         private static void AssertReconTextFits(Text[] labels)
