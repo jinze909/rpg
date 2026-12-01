@@ -407,7 +407,7 @@ namespace Rpg.Tests.Editor
                 Action<string, int> write = (key, value) => variables.Set(key, value);
                 Assert.That(ReturnOpeningContinuation.TryResetPreviousOutboundFacts(write), Is.True);
                 SeedChosenRoute(write, M03VoyageChoice.QiQueMerchant);
-                Assert.That(M04DepartureFacts.TryRead(read, out _), Is.False);
+                AssertDepartureUnrecorded(read);
 
                 owner = new GameObject("live M04 first departure");
                 var continuation = owner.AddComponent<ReturnOpeningContinuation>();
@@ -423,7 +423,7 @@ namespace Rpg.Tests.Editor
                 var dock = continuation.ActiveDockVerification;
                 Assert.That(dock, Is.Not.Null);
                 Assert.That(SoundwellInputAdapter.IsGameplayContextActive, Is.True);
-                Assert.That(M04DepartureFacts.TryRead(read, out _), Is.False);
+                AssertDepartureUnrecorded(read);
 
                 yield return Interact(input, keyboard);
                 Assert.That(dock.Readiness, Is.Null, "The ledger cannot open while on the other side of the wharf.");
@@ -434,7 +434,7 @@ namespace Rpg.Tests.Editor
                 yield return Interact(input, keyboard);
                 Assert.That(dock.Readiness, Is.Not.Null);
                 Assert.That(dock.Readiness.ConfirmButton.interactable, Is.False);
-                Assert.That(M04DepartureFacts.TryRead(read, out _), Is.False);
+                AssertDepartureUnrecorded(read);
                 dock.Readiness.BackButton.onClick.Invoke();
 
                 yield return WalkAxis(input, keyboard, dock, Key.A, 17.75f);
@@ -454,7 +454,7 @@ namespace Rpg.Tests.Editor
                 yield return null;
                 Assert.That(dock.Readiness, Is.Not.Null);
                 Assert.That(dock.Readiness.ConfirmButton.interactable, Is.True);
-                Assert.That(M04DepartureFacts.TryRead(read, out _), Is.False,
+                AssertDepartureUnrecorded(read,
                     "The button that opens the ledger must not confirm it in the same press.");
                 input.Release(gamepad.buttonSouth);
                 yield return null;
@@ -480,6 +480,14 @@ namespace Rpg.Tests.Editor
                 if (owner != null) UnityEngine.Object.DestroyImmediate(owner);
                 input.TearDown();
             }
+        }
+
+        private static void AssertDepartureUnrecorded(Func<string, int> read, string message = null)
+        {
+            Assert.That(M04DepartureFacts.TryRead(read, out M04DepartureRecord? record), Is.True);
+            Assert.That(record, Is.Null, message);
+            Assert.That(read(M04DepartureFacts.ConfirmedKey), Is.Zero, message);
+            Assert.That(read(M04DepartureFacts.SailedKey), Is.Zero, message);
         }
 
         private static IEnumerator WalkAxis(InputTestFixture input, Keyboard keyboard,
