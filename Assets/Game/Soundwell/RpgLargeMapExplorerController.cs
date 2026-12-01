@@ -239,7 +239,7 @@ namespace Rpg.Soundwell
             return found;
         }
 
-        private bool IsPositionWalkable(Vector2 worldPos)
+        internal bool IsPositionWalkable(Vector2 worldPos)
         {
             const float radius = 0.28f;
             return IsTileWalkable(worldPos.x - radius, worldPos.y - radius) &&

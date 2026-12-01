@@ -2,7 +2,6 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using GamingIsLove.ORKFramework;
-using GamingIsLove.Makinom;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -52,6 +51,9 @@ namespace Rpg.Soundwell
 
         private OrkPartyBridge party;
         private RoleCombatView view;
+        private SoundwellLargeMapLayout layout;
+        private SoundwellRescueAftermath aftermath;
+        private bool leaving;
         private Threat pendingThreat = Threat.Gather;
         private int targetIndex;
         private bool interrupted;
@@ -110,6 +112,8 @@ namespace Rpg.Soundwell
         public Threat PendingThreat => pendingThreat;
         public int TargetIndex => targetIndex;
         public RoleCombatView View => view;
+        public SoundwellRescueAftermath Aftermath => aftermath;
+        public bool CanContinue => ending && !IsPresenting && !leaving;
         internal (Threat Kind, int TargetIndex, bool Interrupted)? ActiveEnemyAction { get; private set; }
 
         private IEnumerator Start()
@@ -139,7 +143,8 @@ namespace Rpg.Soundwell
                 "Rescue the trapped surveyor. Read the beast, then choose your response.");
             // Leave Beast.AI untouched (same native ORK Turn-Based setup proven
             // by SoundwellOrkBattleTests) so enemy turns never deadlock.
-            party.TryStartDirectEncounter();
+            if (!party.TryStartDirectEncounter())
+                ShowStartFailure();
         }
 
         private static void InitializeHealth(Combatant actor, int amount)
@@ -171,7 +176,15 @@ namespace Rpg.Soundwell
 
         private void Update()
         {
-            if (!configured || party == null || view == null) return;
+            if (!configured || party == null || leaving) return;
+            if (aftermath != null)
+            {
+                aftermath.Tick(SoundwellInputAdapter.ReadGameplay(), Time.deltaTime);
+                return;
+            }
+            if (view == null) return;
+            if (!ending && party.EncounterStartFailed)
+                ShowStartFailure();
             if (party.BattleInProgress)
             {
                 int currentTurn = MaxLivingMemberTurn();
@@ -275,7 +288,7 @@ namespace Rpg.Soundwell
                 art.Actors[3] == null || art.BeastWindup == null ||
                 art.BeastLunge == null || art.BeastRecoil == null || art.BeastStagger == null)
                 throw new InvalidOperationException("The player encounter requires the authored actors and beast poses in AdventureArt.");
-            var layout = SoundwellLargeMapLayout.Build();
+            layout = SoundwellLargeMapLayout.Build();
             mapRenderer = RpgLargeMapChunkRenderer.BuildForSoundwell(transform, layout, art.SoundwellTiles);
             Vector2[] positions = { new Vector2(39, 28), new Vector2(37, 29), new Vector2(37, 26), new Vector2(45, 28) };
             for (int i = 0; i < 4; i++)
@@ -507,11 +520,42 @@ namespace Rpg.Soundwell
             return true;
         }
 
+        private void ShowStartFailure()
+        {
+            ending = true;
+            SetExchange("队伍未能进入交锋。回港重新整队。",
+                "The party could not enter combat. Return to port and regroup.");
+        }
+
+        public void ContinueAfterBattle()
+        {
+            if (!CanContinue || aftermath != null) return;
+            if (!party.EncounterWon)
+            {
+                Leave();
+                return;
+            }
+
+            aftermath = new SoundwellRescueAftermath(party, layout, art, Leave);
+            view.Dispose();
+            view = null;
+            foreach (LineRenderer line in threatLines)
+                line.enabled = false;
+            if (beastRenderer != null)
+                beastRenderer.enabled = false;
+            for (int i = 0; i < party.Members.Count; i++)
+            {
+                Combatant member = party.Members[i];
+                if (!member.Status.IsDead) continue;
+                Transform visual = FindVisual(member);
+                if (visual != null) visual.gameObject.SetActive(false);
+            }
+        }
+
         public void Leave()
         {
-            if (party == null || IsPresenting) return;
-            if (observedBattle && party.Beast.Status.IsDead && party.SettleRescue())
-                Maki.Game.Variables.Set(SoundwellSignalKeys.RescueKey, 1);
+            if (party == null || IsPresenting || leaving) return;
+            leaving = true;
             party.ResetEncounter();
             GetComponent<TrialFlowController>().ReturnToBootstrap();
         }
@@ -590,6 +634,7 @@ namespace Rpg.Soundwell
 
         private void OnDestroy()
         {
+            aftermath?.Dispose();
             // Restore the owning camera before another scene uses its live
             // pixel-perfect framing; do not resurrect destroyed scene objects.
             if (encounterCamera != null)

@@ -10,6 +10,8 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
 using UnityEngine.TestTools;
 
 namespace Rpg.Tests.Editor
@@ -171,12 +173,82 @@ namespace Rpg.Tests.Editor
             yield return PlayUntil(encounter, () => encounter.Party.Beast.Status.IsDead, interrupt: true);
             yield return Wait(() => !encounter.Party.BattleInProgress && !encounter.IsPresenting, "ORK victory");
             Capture(encounter, "role-03-rescue-victory");
+            Assert.That(OrkPartyBridge.RescueSettled, Is.False, "Victory alone does not rescue the surveyor.");
+            yield return Wait(() => encounter.CanContinue, "open the victory action");
             encounter.View.PrimaryButton.onClick.Invoke();
-            yield return Wait(() => SceneManager.GetActiveScene().name == SoundwellEntrance.BootstrapSceneName,
-                "rescue return");
+            yield return Wait(() => encounter.Aftermath != null, "return movement to the surviving party");
+            yield return WalkTheRescue(encounter);
             Assert.That(OrkPartyBridge.RescueSettled, Is.True);
             Assert.That(Maki.Game.Variables.GetInt(SoundwellSignalKeys.RescueKey), Is.EqualTo(1));
             LogAssert.NoUnexpectedReceived();
+        }
+
+        private static IEnumerator WalkTheRescue(OrkRoleEncounter encounter)
+        {
+            var rescue = encounter.Aftermath;
+            Assert.That(SceneManager.GetActiveScene().name, Is.EqualTo(SoundwellEntrance.SceneName));
+            var members = encounter.Party.Members;
+            int[] before = members.Select(member => member.Status[OrkPartyBridge.ExperienceStatus].GetValue()).ToArray();
+            var keyboard = InputSystem.AddDevice<Keyboard>();
+            try
+            {
+                yield return PressInteraction(keyboard);
+                Assert.That(rescue.Escorting || rescue.Rescued, Is.False,
+                    "An interaction across the room must not pick up the surveyor.");
+                yield return WalkAxis(rescue, keyboard, 43.5f, horizontal: true);
+                yield return PressInteraction(keyboard);
+                Assert.That(rescue.Escorting, Is.True, "The nearby surveyor must follow.");
+                Assert.That(OrkPartyBridge.RescueSettled, Is.False);
+                yield return WalkAxis(rescue, keyboard, 36.5f, horizontal: true);
+                yield return WalkAxis(rescue, keyboard, 11.5f, horizontal: false);
+                yield return WalkAxis(rescue, keyboard, 46.5f, horizontal: true);
+                yield return PressInteraction(keyboard);
+                Assert.That(rescue.GateOpen, Is.True, "Hauling the cable must raise the gate.");
+                Assert.That(OrkPartyBridge.RescueSettled, Is.False);
+                yield return WalkAxis(rescue, keyboard, 78.5f, horizontal: true);
+                Assert.That(Vector2.Distance(rescue.SurveyorPosition, rescue.Position), Is.LessThan(1.7f));
+                yield return PressInteraction(keyboard);
+                Assert.That(rescue.Rescued && OrkPartyBridge.RescueSettled, Is.True,
+                    "Reward follows the surveyor's actual arrival at the ladder.");
+                int[] after = members.Select(member => member.Status[OrkPartyBridge.ExperienceStatus].GetValue()).ToArray();
+                Assert.That(after, Is.EqualTo(before.Select(x => x + OrkPartyBridge.RescueExperience).ToArray()));
+                yield return PressInteraction(keyboard);
+                yield return Wait(() => SceneManager.GetActiveScene().name == SoundwellEntrance.BootstrapSceneName,
+                    "return from the completed evacuation");
+                Assert.That(members.Select(member => member.Status[OrkPartyBridge.ExperienceStatus].GetValue()).ToArray(),
+                    Is.EqualTo(after), "Leaving after the reward must never award it again.");
+            }
+            finally
+            {
+                InputSystem.RemoveDevice(keyboard);
+            }
+        }
+
+        private static IEnumerator WalkAxis(SoundwellRescueAftermath rescue, Keyboard keyboard,
+            float target, bool horizontal)
+        {
+            float Coordinate() => horizontal ? rescue.Position.x : rescue.Position.y;
+            bool positive = target > Coordinate();
+            Key direction = horizontal ? (positive ? Key.D : Key.A) : (positive ? Key.W : Key.S);
+            InputSystem.QueueStateEvent(keyboard, new KeyboardState(direction));
+            float deadline = Time.realtimeSinceStartup + 15f;
+            while ((positive ? target - Coordinate() : Coordinate() - target) > 0.12f)
+            {
+                Assert.That(Time.realtimeSinceStartup, Is.LessThan(deadline),
+                    $"Evacuation path stalled at {rescue.Position} while walking toward {target} along {direction}.");
+                yield return null;
+            }
+            InputSystem.QueueStateEvent(keyboard, new KeyboardState());
+            yield return null;
+        }
+
+        private static IEnumerator PressInteraction(Keyboard keyboard)
+        {
+            InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.E));
+            yield return null;
+            yield return null;
+            InputSystem.QueueStateEvent(keyboard, new KeyboardState());
+            yield return null;
         }
 
         private static IEnumerator RunUninterruptedLunge()

@@ -36,6 +36,7 @@ namespace Rpg.Soundwell
         private float walkingDistance;
         private bool leaving;
 
+        public Canvas Canvas => canvas;
         public Vector2 Position => explorer.Position;
         public Vector2 SurveyorPosition => surveyor.transform.position;
         public bool Escorting => Maki.Game.Variables.GetInt(EscortKey) == 1;
@@ -177,18 +178,36 @@ namespace Rpg.Soundwell
             for (int i = 0; i < walkers.Count; i++)
             {
                 Vector2 target = i == 0 ? Position : TrailPosition((Escorting ? 0.9f : 0f) + i);
-                if (i > 0) target = Vector2.MoveTowards(walkers[i].transform.position, target,
+                if (i > 0) target = FollowWalkable(walkers[i].transform.position, target,
                     Vector2.Distance(previous, Position) * 1.2f);
                 if (bodies[i] != null) bodies[i].position = target;
                 walkers[i].transform.position = target;
             }
             if (!Escorting) return;
             Vector2 before = SurveyorPosition;
-            Vector2 after = Vector2.MoveTowards(before, TrailPosition(0.9f),
+            Vector2 after = FollowWalkable(before, TrailPosition(0.9f),
                 Vector2.Distance(previous, Position) * 1.25f);
             surveyor.transform.position = after;
             surveyor.sprite = art.SurveyorFrames[2 + (Mathf.FloorToInt(walkingDistance * 1.5f) & 1)];
             if (Mathf.Abs(after.x - before.x) > 0.001f) surveyor.flipX = after.x < before.x;
+        }
+
+        private Vector2 FollowWalkable(Vector2 position, Vector2 target, float distance)
+        {
+            // Keep the followers on the same collision grid as the leader.
+            // Checking X then Y preserves the walkable path around wall corners.
+            float remaining = distance;
+            while (remaining > 0f && position != target)
+            {
+                float step = Mathf.Min(remaining, 0.16f);
+                remaining -= step;
+                Vector2 next = Vector2.MoveTowards(position, target, step);
+                var horizontal = new Vector2(next.x, position.y);
+                if (explorer.IsPositionWalkable(horizontal)) position = horizontal;
+                var vertical = new Vector2(position.x, next.y);
+                if (explorer.IsPositionWalkable(vertical)) position = vertical;
+            }
+            return position;
         }
 
         private Vector2 TrailPosition(float behind)

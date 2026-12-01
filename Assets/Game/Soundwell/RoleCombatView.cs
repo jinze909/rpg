@@ -110,10 +110,8 @@ namespace Rpg.Soundwell
                 encounter.Leave();
                 return;
             }
-            if (encounter.Party == null || encounter.Party.Beast == null || encounter.Party.Beast.Status == null)
-                return;
-            if (encounter.Party.Beast.Status.IsDead)
-                encounter.Leave();
+            if (index == 0 && encounter.CanContinue)
+                encounter.ContinueAfterBattle();
             else
                 encounter.Choose(index);
         }
@@ -258,7 +256,7 @@ namespace Rpg.Soundwell
             bool beastDead = encounter.Party.Beast.Status != null && encounter.Party.Beast.Status.IsDead;
             captions[0].text = ending
                 ? beastDead
-                    ? (zh ? "救出测路人" : "Rescue surveyor")
+                    ? (zh ? "去找测路人" : "Find the surveyor")
                     : (zh ? "回港整队" : "Regroup")
                 : pair[0];
             captions[1].text = pair[1];
@@ -267,11 +265,15 @@ namespace Rpg.Soundwell
             commands[0].interactable = !encounter.IsPresenting && (ending || encounter.CanChoose(0));
             commands[1].interactable = !ending && encounter.CanChoose(1);
             commands[2].interactable = !encounter.IsPresenting;
-            if (active != focusedActor && active >= 0 && !encounter.IsPresenting)
+            int focusState = ending ? -3 : active;
+            if (focusState != focusedActor && (ending || active >= 0) && !encounter.IsPresenting)
             {
-                focusedActor = active;
-                SoundwellInputAdapter.KeepDialogFocus(canvasObject.transform,
-                    commands[0].interactable ? commands[0] : commands[1]);
+                focusedActor = focusState;
+                if (ending && UnityEngine.EventSystems.EventSystem.current != null)
+                    UnityEngine.EventSystems.EventSystem.current.SetSelectedGameObject(commands[0].gameObject);
+                else
+                    SoundwellInputAdapter.KeepDialogFocus(canvasObject.transform,
+                        commands[0].interactable ? commands[0] : commands[1]);
             }
         }
 
