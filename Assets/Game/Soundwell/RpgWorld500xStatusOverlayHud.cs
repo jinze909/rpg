@@ -156,6 +156,7 @@ namespace Rpg.Soundwell
 
             var img = go.AddComponent<Image>();
             img.color = backgroundColor;
+            img.raycastTarget = false;
             return go;
         }
 
@@ -176,12 +177,18 @@ namespace Rpg.Soundwell
             text.color = new Color(0.95f, 0.93f, 0.87f, 1f);
             text.horizontalOverflow = HorizontalWrapMode.Wrap;
             text.verticalOverflow = VerticalWrapMode.Truncate;
+            text.raycastTarget = false;
             return text;
         }
 
         private static Font ResolveUiFont()
         {
-            Font font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            // Chinese district names and navigation hints share the bundled story font.
+            Font font = Resources.Load<Font>("Soundwell/Fonts/SoundwellChinese");
+            if (font != null)
+                return font;
+
+            font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             if (font == null)
             {
                 font = Resources.GetBuiltinResource<Font>("Arial.ttf");
