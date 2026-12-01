@@ -9,6 +9,74 @@ namespace Rpg.Tests.Editor
     public sealed class RpgWorld500xBountyBoardHudPanelTests
     {
         [Test]
+        public void BountyBoardHudPanel_AllFourRegions_ReadableRowsFitBothScopesWithoutRewardWrites()
+        {
+            Font font = Resources.Load<Font>("Soundwell/Fonts/SoundwellChinese");
+            Assert.IsNotNull(font);
+            foreach (var spec in RpgExpandedWorldScale.AllSpecs)
+            {
+                var root = new GameObject("BountyReadableRows_" + spec.MapId);
+                try
+                {
+                    using (var boot = new RpgWorld500xSceneBootstrapper(
+                        initialMapId: spec.MapId, overrideTileSlices: new Sprite[] { null }))
+                    using (var panel = new RpgWorld500xBountyBoardHudPanel(root.transform, boot))
+                    {
+                        Assert.IsTrue(panel.Show());
+                        var canvas = root.transform.Find("World500xBountyBoardHudPanel").GetComponent<Canvas>();
+                        var modal = canvas.transform.Find("BountyBoardModalBox");
+                        var rows = modal.Find("BountyRows").GetComponent<RectTransform>();
+                        var all = modal.Find("Tab_AllRegions").GetComponent<Button>();
+                        var active = modal.Find("Tab_ActiveMap").GetComponent<Button>();
+                        var supply = boot.Driver.Facade.BountyAndSupply;
+                        int balance = supply.SaltSilverBalance;
+                        int claimed = panel.ClaimedCount;
+
+                        void AssertReadable(int expectedRows)
+                        {
+                            Canvas.ForceUpdateCanvases();
+                            Assert.AreEqual(expectedRows, panel.DisplayedRowCount);
+                            int visibleRows = 0;
+                            foreach (Transform child in rows)
+                            {
+                                if (!child.gameObject.activeInHierarchy)
+                                    continue;
+                                visibleRows++;
+                                var rect = child.GetComponent<RectTransform>();
+                                Assert.GreaterOrEqual(rect.anchoredPosition.y - rect.rect.height,
+                                    -rows.rect.height - 0.1f, child.name);
+                            }
+                            Assert.AreEqual(expectedRows, visibleRows);
+                            foreach (Text label in modal.GetComponentsInChildren<Text>())
+                            {
+                                Assert.AreSame(font, label.font, label.text);
+                                Assert.GreaterOrEqual(label.fontSize, 14, label.text);
+                                Assert.LessOrEqual(label.preferredHeight,
+                                    label.rectTransform.rect.height + 1f, label.text);
+                            }
+                            Assert.AreEqual(balance, supply.SaltSilverBalance);
+                            Assert.AreEqual(claimed, panel.ClaimedCount);
+                        }
+
+                        AssertReadable(3);
+                        SoundwellSmokeHost.CaptureStoryCanvas(canvas, "world500x-bounty-readable-active-" + spec.MapId);
+                        all.onClick.Invoke();
+                        Assert.AreEqual(RpgWorld500xBountyBoardScope.AllRegions, panel.ActiveScope);
+                        AssertReadable(12);
+                        SoundwellSmokeHost.CaptureStoryCanvas(canvas, "world500x-bounty-readable-all-" + spec.MapId);
+                        active.onClick.Invoke();
+                        Assert.AreEqual(RpgWorld500xBountyBoardScope.ActiveMap, panel.ActiveScope);
+                        AssertReadable(3);
+                    }
+                }
+                finally
+                {
+                    UnityEngine.Object.DestroyImmediate(root);
+                }
+            }
+        }
+
+        [Test]
         public void BountyBoardHudPanel_AllFourRegions_RejectsInvalidScopeAndDisposedOwner()
         {
             var invalidScope = (RpgWorld500xBountyBoardScope)255;
@@ -130,6 +198,57 @@ namespace Rpg.Tests.Editor
                     Assert.IsFalse(panel.TryClickClaimEligible());
                     Assert.IsTrue(panel.TryClickClose());
                     Assert.IsFalse(panel.IsVisible);
+                }
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
+        public void BountyBoardHudPanel_SameRegionRestoreRequiresFreshClaimConfirmation()
+        {
+            var root = new GameObject("World500xBountyBoardRestoredView");
+            try
+            {
+                using (var boot = new RpgWorld500xSceneBootstrapper(
+                    initialMapId: RpgWorldMapId.Soundwell,
+                    overrideTileSlices: new Sprite[] { null }))
+                using (var panel = new RpgWorld500xBountyBoardHudPanel(root.transform, boot))
+                {
+                    UnlockRegionShortcuts(boot, RpgWorldMapId.Soundwell);
+                    string snapshot = boot.ExportSaveJson();
+                    Assert.IsNotEmpty(snapshot);
+                    boot.Driver.Facade.BountyAndSupply.AddSaltSilver(37);
+                    Assert.IsTrue(panel.Show());
+                    Assert.Greater(panel.ClaimableCount, 0);
+                    var claim = root.transform.Find(
+                        "World500xBountyBoardHudPanel/BountyBoardModalBox/ClaimEligibleBountiesButton")
+                        .GetComponent<Button>();
+                    Assert.IsTrue(claim.IsInteractable());
+                    int balanceBeforeRestore = boot.Driver.Facade.BountyAndSupply.SaltSilverBalance;
+                    Assert.IsTrue(boot.TryImportSaveJson(snapshot, out string error), error);
+                    Assert.AreNotEqual(balanceBeforeRestore, boot.Driver.Facade.BountyAndSupply.SaltSilverBalance);
+                    var facade = boot.Driver.Facade;
+                    Assert.AreEqual(RpgWorldMapId.Soundwell, facade.CurrentMapId);
+                    var supply = facade.BountyAndSupply;
+                    int before = supply.SaltSilverBalance;
+                    var current = supply.BuildBountyBoardSummary(facade.GetCompletionSummary());
+                    Assert.Greater(current.ClaimableCount, 0);
+                    int claimedBefore = panel.ClaimedCount;
+
+                    claim.onClick.Invoke();
+                    Assert.AreEqual(before, supply.SaltSilverBalance);
+                    Assert.AreEqual(claimedBefore, panel.ClaimedCount);
+                    Assert.AreEqual(current.ClaimableCount, panel.ClaimableCount);
+                    StringAssert.Contains("本境悬赏已更新", panel.FeedbackText);
+
+                    Assert.IsTrue(panel.TryClickClaimEligible());
+                    Assert.AreEqual(before + current.ClaimableSaltSilver, supply.SaltSilverBalance);
+                    Assert.AreEqual(claimedBefore + current.ClaimableCount, panel.ClaimedCount);
+                    Assert.IsFalse(panel.TryClickClaimEligible());
+                    Assert.AreEqual(before + current.ClaimableSaltSilver, supply.SaltSilverBalance);
                 }
             }
             finally

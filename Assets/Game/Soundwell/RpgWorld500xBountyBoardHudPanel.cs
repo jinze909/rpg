@@ -36,6 +36,7 @@ namespace Rpg.Soundwell
         private readonly List<GameObject> _spawnedRows = new List<GameObject>();
         private RpgWorld500xBountyBoardScope _activeScope = RpgWorld500xBountyBoardScope.ActiveMap;
         private RpgWorld500xBountyBoardSummary _activeMapSummary;
+        private ulong _displayedRestoreRevision;
         private int _claimedCount;
         private int _claimableCount;
         private int _totalBountyCount;
@@ -82,14 +83,14 @@ namespace Rpg.Soundwell
                 _rootObject.transform,
                 "BountyBoardModalBox",
                 new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                Vector2.zero, new Vector2(760f, 500f),
+                Vector2.zero, new Vector2(820f, 620f),
                 new Color(0.08f, 0.09f, 0.12f, 0.96f));
 
             _headerText = CreateText(
                 modal.transform,
                 "HeaderLabel",
                 new Vector2(0.04f, 0.89f), new Vector2(0.96f, 0.96f),
-                _font, 15, TextAnchor.MiddleLeft,
+                _font, 16, TextAnchor.MiddleLeft,
                 new Color(0.97f, 0.88f, 0.58f, 1f));
 
             _activeMapTabButton = CreateActionButton(
@@ -126,7 +127,7 @@ namespace Rpg.Soundwell
                 modal.transform,
                 "FeedbackLabel",
                 new Vector2(0.04f, 0.72f), new Vector2(0.96f, 0.79f),
-                _font, 12, TextAnchor.MiddleLeft,
+                _font, 14, TextAnchor.MiddleLeft,
                 new Color(0.84f, 0.92f, 0.96f, 1f));
             _feedbackText.text = "完成片区踏勘、补给回收或捷径贯通后，可在此一键结算盐银悬赏。";
 
@@ -259,6 +260,7 @@ namespace Rpg.Soundwell
             RpgWorld500xFieldBountyAndSupplyService bountySvc = facade.BountyAndSupply;
 
             _activeMapSummary = bountySvc.BuildBountyBoardSummary(activeSummary);
+            _displayedRestoreRevision = _bootstrapper.SaveRestoreRevision;
             _claimableCount = _activeMapSummary.ClaimableCount;
 
             IReadOnlyList<RpgExpandedMapSpec> specs = RpgExpandedWorldScale.AllSpecs;
@@ -326,7 +328,7 @@ namespace Rpg.Soundwell
             }
             else
             {
-                const float rowHeight = 20f;
+                const float rowHeight = 26f;
                 const float spacing = 2f;
                 int rowIndex = 0;
 
@@ -398,9 +400,10 @@ namespace Rpg.Soundwell
             }
 
             RpgWorld500xGrandRuntimeFacade facade = _bootstrapper.Driver.Facade;
-            // The visible claim belongs to the region displayed when the board
-            // was refreshed. Do not settle a different region on a stale click.
-            if (facade.CurrentMapId != _activeMapSummary.MapId)
+            // A claim belongs to the displayed region and save revision. A
+            // same-region restore can replace eligibility and wallet state.
+            if (facade.CurrentMapId != _activeMapSummary.MapId ||
+                _bootstrapper.SaveRestoreRevision != _displayedRestoreRevision)
             {
                 _feedbackText.text = "本境悬赏已更新，请确认后重试";
                 Refresh();
@@ -473,7 +476,7 @@ namespace Rpg.Soundwell
                 rowGo.transform,
                 "Label",
                 new Vector2(0.02f, 0.04f), new Vector2(0.98f, 0.96f),
-                _font, 11, TextAnchor.MiddleLeft,
+                _font, 14, TextAnchor.MiddleLeft,
                 Color.white);
             text.text = label;
 
@@ -572,7 +575,7 @@ namespace Rpg.Soundwell
                 go.transform,
                 "Text",
                 Vector2.zero, Vector2.one,
-                font, 12, TextAnchor.MiddleCenter,
+                font, 14, TextAnchor.MiddleCenter,
                 Color.white);
             txt.text = label;
             return btn;
@@ -580,7 +583,11 @@ namespace Rpg.Soundwell
 
         private static Font ResolveUiFont()
         {
-            Font font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            Font font = Resources.Load<Font>("Soundwell/Fonts/SoundwellChinese");
+            if (font == null)
+            {
+                font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            }
             if (font == null)
             {
                 font = Resources.GetBuiltinResource<Font>("Arial.ttf");

@@ -8,6 +8,77 @@ namespace Rpg.Tests.Editor
     public sealed class RpgWorld500xExpeditionReadinessHudPanelTests
     {
         [Test]
+        public void ExpeditionReadinessHudPanel_RejectsPurchasesFromStaleRestoreOrRemoteOrigin()
+        {
+            for (int path = 0; path < 4; path++)
+            {
+                var root = new GameObject("ReadinessStalePurchase_" + path);
+                try
+                {
+                    using (var boot = new RpgWorld500xSceneBootstrapper(
+                        initialMapId: RpgWorldMapId.Soundwell, overrideTileSlices: new Sprite[] { null }))
+                    using (var panel = new RpgWorld500xExpeditionReadinessHudPanel(root.transform, boot))
+                    {
+                        var facade = boot.Driver.Facade;
+                        facade.Atmosphere.SetWeather(RpgWorldMapId.Soundwell, RpgWorld500xWeatherKind.Clear);
+                        facade.Atmosphere.SetWeather(RpgWorldMapId.MineCamp, RpgWorld500xWeatherKind.GaleStorm);
+                        facade.BountyAndSupply.AddSaltSilver(300);
+                        string snapshot = boot.ExportSaveJson();
+                        Assert.IsNotEmpty(snapshot);
+                        Assert.IsTrue(panel.Show(5f));
+                        if (path == 3)
+                            Assert.IsTrue(panel.TryPreviewTargetMap(RpgWorldMapId.MineCamp));
+                        Assert.Greater(panel.LastReport.RecommendedSupplyIds.Count, 0);
+                        var button = root.transform.Find(
+                            "World500xExpeditionReadinessHudPanel/ReadinessModalBox/BuyRecommendedSuppliesButton")
+                            .GetComponent<Button>();
+                        Assert.IsTrue(button.IsInteractable());
+                        var receipt = panel.LastProvisioningReceipt;
+
+                        if (path == 3)
+                            Assert.IsTrue(boot.SwitchMap(RpgWorldMapId.RedSaltHarbor));
+                        else
+                            Assert.IsTrue(boot.TryImportSaveJson(snapshot, out string error), error);
+
+                        var shop = boot.Driver.Facade.BountyAndSupply;
+                        int balance = shop.SaltSilverBalance;
+                        var ids = panel.LastReport.RecommendedSupplyIds;
+                        var counts = new int[ids.Count];
+                        for (int i = 0; i < ids.Count; i++)
+                            counts[i] = shop.GetOwnedSupplyCount(ids[i]);
+
+                        switch (path)
+                        {
+                            case 0: Assert.IsFalse(panel.TryClickBuyRecommended()); break;
+                            case 1: button.onClick.Invoke(); break;
+                            case 2: Assert.IsFalse(panel.TryAutoProvisionForDestination(RpgWorldMapId.MineCamp)); break;
+                            case 3: Assert.IsFalse(panel.TryClickBuyRecommended()); break;
+                        }
+
+                        Assert.AreEqual(balance, shop.SaltSilverBalance);
+                        for (int i = 0; i < ids.Count; i++)
+                            Assert.AreEqual(counts[i], shop.GetOwnedSupplyCount(ids[i]));
+                        Assert.AreEqual(receipt, panel.LastProvisioningReceipt);
+                        StringAssert.Contains("请核对新的整备单后再补购", panel.FeedbackText);
+                        Assert.AreEqual(4, panel.DisplayedRowCount);
+                        Assert.IsTrue(panel.IsVisible);
+
+                        if (path == 2)
+                            Assert.IsTrue(panel.TryAutoProvisionForDestination(RpgWorldMapId.MineCamp));
+                        else
+                            Assert.IsTrue(panel.TryClickBuyRecommended());
+                        Assert.Less(shop.SaltSilverBalance, balance);
+                    }
+                    Assert.AreEqual(0, root.transform.childCount);
+                }
+                finally
+                {
+                    Object.DestroyImmediate(root);
+                }
+            }
+        }
+
+        [Test]
         public void ExpeditionReadinessHudPanel_AllFourRegions_RejectsReopenAfterOwnerDisposal()
         {
             foreach (var spec in RpgExpandedWorldScale.AllSpecs)

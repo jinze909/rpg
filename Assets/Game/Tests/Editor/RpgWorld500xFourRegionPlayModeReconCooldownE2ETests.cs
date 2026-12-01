@@ -2,11 +2,112 @@ using System.Collections.Generic;
 using NUnit.Framework;
 using Rpg.Soundwell;
 using UnityEngine;
+using UnityEngine.UI;
+using UnityEngine.EventSystems;
 
 namespace Rpg.Tests.Editor
 {
     public sealed class RpgWorld500xFourRegionPlayModeReconCooldownE2ETests
     {
+        [Test]
+        public void AllFourRegions_ReconHudChineseLabelsRemainReadableDuringScanAndCooldown()
+        {
+            var font = Resources.Load<Font>("Soundwell/Fonts/SoundwellChinese");
+            Assert.IsNotNull(font);
+            Assert.AreEqual(4, RpgExpandedWorldScale.AllSpecs.Count);
+            foreach (var spec in RpgExpandedWorldScale.AllSpecs)
+            {
+                var host = new GameObject("ReconReadable_" + spec.MapId);
+                var ctrl = host.AddComponent<RpgWorld500xPlayModeController>();
+                try
+                {
+                    ctrl.Initialize(overrideMap: spec.MapId,
+                        saveStorage: new RpgWorld500xInMemorySaveSlotStorage(),
+                        overrideTileSlices: new Sprite[] { null });
+                    var hud = ctrl.ReconPulseHud;
+                    Assert.IsNotNull(hud);
+                    var panel = host.transform.Find("World500xPlayModeUiRoot/World500xReconPulseHudBar/ReconPulsePanel");
+                    Assert.IsNotNull(panel);
+                    var canvas = panel.GetComponentInParent<Canvas>();
+                    Assert.IsNotNull(canvas);
+                    var raycaster = canvas.GetComponent<GraphicRaycaster>();
+                    Assert.IsNotNull(raycaster, spec.MapId.ToString());
+                    var scan = panel.Find("PulseScanButton").GetComponent<Button>();
+                    Assert.AreEqual(1, panel.GetComponentsInChildren<Button>(true).Length);
+                    foreach (var graphic in panel.GetComponentsInChildren<Graphic>(true))
+                        Assert.AreEqual(graphic == scan.GetComponent<Image>(), graphic.raycastTarget,
+                            spec.MapId + ":" + graphic.name);
+                    Canvas.ForceUpdateCanvases();
+                    var events = EventSystem.current != null ? EventSystem.current :
+                        UnityEngine.Object.FindFirstObjectByType<EventSystem>();
+                    Assert.IsNotNull(events, spec.MapId.ToString());
+                    // The headless EditMode runner has no rendered screen hit
+                    // for this overlay. Verify target eligibility above and
+                    // dispatch the actual UGUI click handler below, without
+                    // treating this as a physical screen-raycast test.
+                    var pointer = new PointerEventData(events) { button = PointerEventData.InputButton.Left };
+                    var labels = panel.GetComponentsInChildren<Text>(true);
+                    Assert.AreEqual(3, labels.Length);
+                    foreach (var label in labels)
+                    {
+                        Assert.AreSame(font, label.font, label.name);
+                        Assert.AreEqual(label.name == "PingsLabel" ? 16 : 14, label.fontSize, label.name);
+                    }
+                    Assert.IsTrue(hud.IsScanButtonInteractable);
+                    AssertReconTextFits(labels);
+                    SoundwellSmokeHost.CaptureStoryCanvas(canvas,
+                        "world500x-recon-" + spec.MapId + "-ready-zh");
+                    ctrl.ProcessInputFrame(new RpgWorld500xInputFrame { ReconPulsePressed = true }, 0.25f);
+                    Assert.Greater(hud.LastPingCount, 0);
+                    Assert.IsFalse(hud.IsScanButtonInteractable);
+                    StringAssert.Contains("冷却中", hud.ButtonLabelText);
+                    Assert.IsNotEmpty(hud.PingsText);
+                    AssertReconTextFits(labels);
+                    SoundwellSmokeHost.CaptureStoryCanvas(canvas,
+                        "world500x-recon-" + spec.MapId + "-cooldown-zh");
+                    foreach (var label in labels)
+                        Assert.AreSame(font, label.font, label.name);
+
+                    // Clicking during cooldown must not replace the scan result.
+                    string pings = hud.PingsText;
+                    string banner = hud.BannerText;
+                    Assert.IsTrue(ExecuteEvents.Execute<IPointerClickHandler>(
+                        scan.gameObject, pointer, ExecuteEvents.pointerClickHandler));
+                    Assert.AreEqual(pings, hud.PingsText, spec.MapId.ToString());
+                    Assert.AreEqual(banner, hud.BannerText, spec.MapId.ToString());
+                    Assert.IsFalse(hud.IsScanButtonInteractable);
+
+                    // The same real Button.OnPointerClick path is available again
+                    // after the exact scanner cooldown has elapsed.
+                    hud.UpdateCooldownDisplay(0.25f + RpgWorld500xFieldReconScannerService.DefaultCooldownSeconds + 1f);
+                    Assert.IsTrue(hud.IsScanButtonInteractable, spec.MapId.ToString());
+                    Assert.IsTrue(ExecuteEvents.Execute<IPointerClickHandler>(
+                        scan.gameObject, pointer, ExecuteEvents.pointerClickHandler));
+                    Assert.Greater(hud.LastPingCount, 0, spec.MapId.ToString());
+                    Assert.IsFalse(hud.IsScanButtonInteractable, spec.MapId.ToString());
+                    StringAssert.Contains("冷却中", hud.ButtonLabelText);
+                }
+                finally
+                {
+                    ctrl.Shutdown();
+                    Object.DestroyImmediate(host);
+                }
+            }
+        }
+
+        private static void AssertReconTextFits(Text[] labels)
+        {
+            Canvas.ForceUpdateCanvases();
+            foreach (var label in labels)
+            {
+                if (string.IsNullOrEmpty(label.text))
+                    continue;
+                Assert.Greater(label.rectTransform.rect.width, 0f, label.name);
+                Assert.GreaterOrEqual(label.rectTransform.rect.height + 1f,
+                    label.preferredHeight, label.name + ": " + label.text);
+            }
+        }
+
         [Test]
         public void AllFourRegions_ReconHudWaitsForExactCooldownBoundary()
         {

@@ -21,6 +21,7 @@ namespace Rpg.Soundwell
         private readonly Func<bool> _canReceiveWorldInput;
         private readonly GameObject _rootObject;
         private readonly Canvas _canvas;
+        private readonly RectTransform _barRect;
         private readonly Button _scanButton;
         private readonly Text _scanButtonLabel;
         private readonly Text _bannerText;
@@ -80,6 +81,8 @@ namespace Rpg.Soundwell
                 new Vector2(16f, 16f), new Vector2(460f, 118f),
                 new Color(0.07f, 0.10f, 0.14f, 0.88f));
 
+            _barRect = bar.GetComponent<RectTransform>();
+
             _scanButton = CreateActionButton(
                 bar.transform,
                 "PulseScanButton",
@@ -93,17 +96,18 @@ namespace Rpg.Soundwell
                 bar.transform,
                 "BannerLabel",
                 new Vector2(0.34f, 0.66f), new Vector2(0.97f, 0.92f),
-                _font, 12, TextAnchor.MiddleLeft,
+                _font, 14, TextAnchor.MiddleLeft,
                 new Color(0.86f, 0.96f, 0.88f, 1f));
-            _bannerText.text = "点击「野外勘测」扫描附近暗藏补给、捷径与传闻";
+            _bannerText.text = "扫描附近补给、捷径与传闻";
 
             _pingsText = CreateText(
                 bar.transform,
                 "PingsLabel",
                 new Vector2(0.03f, 0.06f), new Vector2(0.97f, 0.62f),
-                _font, 11, TextAnchor.UpperLeft,
+                _font, 16, TextAnchor.UpperLeft,
                 new Color(0.84f, 0.90f, 0.96f, 1f));
             _pingsText.text = string.Empty;
+            ResizeForPings();
         }
 
         public static string ResolveFilterLabelZh(RpgWorld500xReconPingKind? filterKind)
@@ -266,9 +270,12 @@ namespace Rpg.Soundwell
                 _lastScanRestoreRevision = _bootstrapper.SaveRestoreRevision;
                 _lastPings.Clear();
                 _lastPings.AddRange(pings);
+                // The ranked rows already show the nearest target, direction and distance.
+                // Keep the status in its reserved one/two-line header rather than repeating row one.
+                string status = pings.Count > 0 ? "勘测发现 " + pings.Count + " 处目标" : banner;
                 _bannerText.text = _activeFilterKind.HasValue
-                    ? "[" + ResolveFilterLabelZh(_activeFilterKind) + "] " + banner
-                    : banner;
+                    ? "[" + ResolveFilterLabelZh(_activeFilterKind) + "] " + status
+                    : status;
 
                 var sb = new StringBuilder(160);
                 for (int i = 0; i < pings.Count; i++)
@@ -282,6 +289,7 @@ namespace Rpg.Soundwell
                 }
 
                 _pingsText.text = sb.ToString();
+                ResizeForPings();
             }
             else
             {
@@ -297,6 +305,42 @@ namespace Rpg.Soundwell
             _lastPings.Clear();
             _pingsText.text = string.Empty;
             _bannerText.text = "[" + ActiveFilterLabelZh + "] 请重新勘测附近目标";
+            ResizeForPings();
+        }
+
+        private void ResizeForPings()
+        {
+            // Keep the scan controls a fixed height, and reserve the measured
+            // wrapped text height rather than clipping long ambient captions.
+            const float width = 460f;
+            const float headerHeight = 32f;
+            const float headerTop = 9f;
+            const float gap = 5f;
+            const float bottom = 7f;
+            const float minHeight = 118f;
+            var pingsRect = _pingsText.rectTransform;
+            float textWidth = width * 0.94f;
+            var settings = _pingsText.GetGenerationSettings(new Vector2(textWidth, 0f));
+            float preferred = _pingsText.cachedTextGeneratorForLayout.GetPreferredHeight(
+                _pingsText.text, settings) / _pingsText.pixelsPerUnit;
+            float height = Mathf.Max(minHeight, headerTop + headerHeight + gap + bottom +
+                Mathf.Ceil(preferred) + 4f);
+            _barRect.sizeDelta = new Vector2(width, height);
+            SetHeaderBounds(_scanButton.GetComponent<RectTransform>(), 0.03f, 0.32f, headerTop, headerHeight);
+            SetHeaderBounds(_bannerText.rectTransform, 0.34f, 0.97f, headerTop, headerHeight);
+            pingsRect.anchorMin = new Vector2(0.03f, 0f);
+            pingsRect.anchorMax = new Vector2(0.97f, 1f);
+            pingsRect.offsetMin = new Vector2(0f, bottom);
+            pingsRect.offsetMax = new Vector2(0f, -(headerTop + headerHeight + gap));
+        }
+
+        private static void SetHeaderBounds(RectTransform rect, float left, float right,
+            float top, float height)
+        {
+            rect.anchorMin = new Vector2(left, 1f);
+            rect.anchorMax = new Vector2(right, 1f);
+            rect.offsetMin = new Vector2(0f, -(top + height));
+            rect.offsetMax = new Vector2(0f, -top);
         }
 
         private static GameObject CreateBox(
@@ -317,7 +361,10 @@ namespace Rpg.Soundwell
             rect.pivot = pivot;
             rect.anchoredPosition = anchoredPos;
             rect.sizeDelta = size;
-            go.GetComponent<Image>().color = color;
+            var background = go.GetComponent<Image>();
+            background.color = color;
+            // Passive recon readouts must not consume pointer input.
+            background.raycastTarget = false;
             return go;
         }
 
@@ -344,6 +391,7 @@ namespace Rpg.Soundwell
             text.fontSize = fontSize;
             text.alignment = alignment;
             text.color = color;
+            text.raycastTarget = false;
             return text;
         }
 
@@ -377,7 +425,7 @@ namespace Rpg.Soundwell
                 go.transform,
                 "Text",
                 Vector2.zero, Vector2.one,
-                font, 11, TextAnchor.MiddleCenter,
+                font, 14, TextAnchor.MiddleCenter,
                 Color.white);
             labelText.text = label;
             return btn;
@@ -385,7 +433,13 @@ namespace Rpg.Soundwell
 
         private static Font ResolveUiFont()
         {
-            Font font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            Font font = Resources.Load<Font>("Soundwell/Fonts/SoundwellChinese");
+            if (font != null)
+            {
+                return font;
+            }
+
+            font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             if (font == null)
             {
                 font = Resources.GetBuiltinResource<Font>("Arial.ttf");

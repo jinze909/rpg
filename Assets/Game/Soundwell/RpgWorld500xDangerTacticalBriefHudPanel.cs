@@ -32,6 +32,9 @@ namespace Rpg.Soundwell
         private readonly Button _unclearedTabButton;
         private readonly Button _allZonesTabButton;
         private readonly Button _refreshButton;
+        private readonly Button _threatLevelButton;
+        private readonly Button _tierButton;
+        private readonly Text _emptyText;
         private readonly Button _closeButton;
         private readonly Font _font;
         private readonly List<GameObject> _spawnedRows = new List<GameObject>();
@@ -155,9 +158,35 @@ namespace Rpg.Soundwell
             rowsRect.offsetMax = Vector2.zero;
             _rowContainer = rowsGo.transform;
 
+            _emptyText = CreateText(
+                modal.transform, "EmptyFilterLabel",
+                new Vector2(0.04f, 0.48f), new Vector2(0.96f, 0.62f),
+                _font, 14, TextAnchor.MiddleCenter, Color.white);
+            _emptyText.raycastTarget = false;
+
+            _threatLevelButton = CreateActionButton(
+                modal.transform, "CycleThreatLevelButton",
+                new Vector2(0.04f, 0.05f), new Vector2(0.26f, 0.13f),
+                "最低威胁：1", _font,
+                () =>
+                {
+                    if (CanClick(_threatLevelButton))
+                        TrySetThreatCriteria(_minEffectiveThreatLevel % 5 + 1, _tierFilter);
+                });
+
+            _tierButton = CreateActionButton(
+                modal.transform, "CycleThreatTierButton",
+                new Vector2(0.28f, 0.05f), new Vector2(0.50f, 0.13f),
+                "类型：全部", _font,
+                () =>
+                {
+                    if (CanClick(_tierButton))
+                        TrySetThreatCriteria(_minEffectiveThreatLevel, NextTier(_tierFilter));
+                });
+
             _refreshButton = CreateActionButton(
                 modal.transform, "RefreshDangerBriefButton",
-                new Vector2(0.04f, 0.05f), new Vector2(0.48f, 0.13f),
+                new Vector2(0.52f, 0.05f), new Vector2(0.73f, 0.13f),
                 "刷新战备简报", _font,
                 () =>
                 {
@@ -171,7 +200,7 @@ namespace Rpg.Soundwell
 
             _closeButton = CreateActionButton(
                 modal.transform, "CloseDangerBriefButton",
-                new Vector2(0.52f, 0.05f), new Vector2(0.96f, 0.13f),
+                new Vector2(0.75f, 0.05f), new Vector2(0.96f, 0.13f),
                 "关闭简报", _font,
                 () =>
                 {
@@ -260,6 +289,28 @@ namespace Rpg.Soundwell
             return true;
         }
 
+        private static RpgWorld500xThreatTier? NextTier(RpgWorld500xThreatTier? tier)
+        {
+            if (!tier.HasValue) return RpgWorld500xThreatTier.Skirmisher;
+            switch (tier.Value)
+            {
+                case RpgWorld500xThreatTier.Skirmisher: return RpgWorld500xThreatTier.ElitePatrol;
+                case RpgWorld500xThreatTier.ElitePatrol: return RpgWorld500xThreatTier.HazardBoss;
+                default: return null;
+            }
+        }
+
+        private static string TierLabel(RpgWorld500xThreatTier? tier)
+        {
+            switch (tier)
+            {
+                case RpgWorld500xThreatTier.Skirmisher: return "类型：游击";
+                case RpgWorld500xThreatTier.ElitePatrol: return "类型：精英巡逻";
+                case RpgWorld500xThreatTier.HazardBoss: return "类型：首领";
+                default: return "类型：全部";
+            }
+        }
+
         public bool TryClickRefresh(float elapsedSeconds = 0f)
         {
             if (!CanClick(_refreshButton))
@@ -326,6 +377,13 @@ namespace Rpg.Soundwell
                     unclearedOnly: _activeFilter == RpgWorld500xDangerBriefFilter.UnclearedOnly,
                     minEffectiveThreatLevel: _minEffectiveThreatLevel,
                     tierFilter: _tierFilter);
+
+            _threatLevelButton.GetComponentInChildren<Text>(true).text = "最低威胁：" + _minEffectiveThreatLevel;
+            _tierButton.GetComponentInChildren<Text>(true).text = TierLabel(_tierFilter);
+            _emptyText.text = _activeFilter == RpgWorld500xDangerBriefFilter.UnclearedOnly && _lastBrief.RemainingDangerZones == 0
+                ? "本境危险区均已首破，切换全境危险区可查看记录。"
+                : "没有符合当前筛选的危险区，请调整威胁等级或类型。";
+            _emptyText.gameObject.SetActive(filtered.Count == 0);
 
             const float rowHeight = 36f;
             const float spacing = 6f;
@@ -529,7 +587,13 @@ namespace Rpg.Soundwell
 
         private static Font ResolveUiFont()
         {
-            Font font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            Font font = Resources.Load<Font>("Soundwell/Fonts/SoundwellChinese");
+            if (font != null)
+            {
+                return font;
+            }
+
+            font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             if (font == null)
             {
                 font = Resources.GetBuiltinResource<Font>("Arial.ttf");

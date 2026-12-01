@@ -7,6 +7,108 @@ namespace Rpg.Tests.Editor
     public sealed class RpgWorld500xCartographyReputationHudPanelTests
     {
         [Test]
+        public void CartographyReputationHudPanel_AllFourRegions_HighestStandingButtonUsesLiveOverviewAndInputGuards()
+        {
+            foreach (RpgExpandedMapSpec spec in RpgExpandedWorldScale.AllSpecs)
+            {
+                var root = new GameObject("CartographyHighestStandingRoot");
+                try
+                {
+                    using (var boot = new RpgWorld500xSceneBootstrapper(
+                        initialMapId: spec.MapId, overrideTileSlices: new Sprite[] { null }))
+                    using (var panel = new RpgWorld500xCartographyReputationHudPanel(root.transform, boot))
+                    {
+                        var canvas = root.transform.Find("World500xCartographyReputationHudPanel").GetComponent<Canvas>();
+                        var button = canvas.transform.Find("CartographyReputationModalBox/RegionTabs/HighestStandingButton")
+                            .GetComponent<UnityEngine.UI.Button>();
+                        var label = button.transform.Find("Label").GetComponent<UnityEngine.UI.Text>();
+                        var action = button.onClick;
+                        action.Invoke();
+                        Assert.AreEqual(spec.MapId, panel.SelectedMapId);
+                        Assert.IsTrue(panel.Show());
+                        var highest = panel.LastWorldReputationOverview.HighestStandingMapId;
+                        var other = highest == RpgWorldMapId.Soundwell ? RpgWorldMapId.RedSaltHarbor : RpgWorldMapId.Soundwell;
+                        Assert.IsTrue(panel.TrySelectRegion(other));
+                        string summary = panel.SummaryText;
+                        canvas.enabled = false;
+                        action.Invoke();
+                        Assert.AreEqual(other, panel.SelectedMapId);
+                        Assert.AreEqual(summary, panel.SummaryText);
+                        canvas.enabled = true;
+                        button.interactable = false;
+                        action.Invoke();
+                        Assert.AreEqual(other, panel.SelectedMapId);
+                        button.interactable = true;
+                        var group = canvas.gameObject.AddComponent<CanvasGroup>();
+                        group.interactable = false;
+                        action.Invoke();
+                        Assert.AreEqual(other, panel.SelectedMapId);
+                        group.interactable = true;
+                        action.Invoke();
+                        Assert.AreEqual(highest, panel.SelectedMapId);
+                        Assert.AreEqual(panel.LastWorldReputationOverview.HighestStandingMapId, panel.SelectedMapId);
+
+                        // Simulate an authoritative reputation grant after the last
+                        // rendered overview, without refreshing the panel.
+                        var target = spec.MapId == highest ? other : spec.MapId;
+                        var store = (System.Collections.Generic.IDictionary<string, int>)boot.Store;
+                        string key = RpgWorld500xRegionalReputationService.ReputationKey(target);
+                        store[key] = RpgWorld500xRegionalReputationService.SwornThreshold;
+                        int wallet = boot.Driver.Facade.BountyAndSupply.SaltSilverBalance;
+                        Assert.AreEqual(highest, panel.LastWorldReputationOverview.HighestStandingMapId);
+                        action.Invoke();
+                        Assert.AreEqual(target, panel.SelectedMapId);
+                        Assert.AreEqual(target, panel.LastWorldReputationOverview.HighestStandingMapId);
+                        Assert.AreEqual(RpgWorld500xRegionalReputationService.SwornThreshold, store[key]);
+                        Assert.AreEqual(wallet, boot.Driver.Facade.BountyAndSupply.SaltSilverBalance);
+                        other = highest;
+
+                        Assert.AreSame(Resources.Load<Font>("Soundwell/Fonts/SoundwellChinese"), label.font);
+                        Assert.AreEqual("最高声望", label.text);
+                        Assert.IsFalse(label.raycastTarget);
+                        Canvas.ForceUpdateCanvases();
+                        Assert.IsTrue(canvas.pixelPerfect);
+                        Assert.AreEqual(new Vector2(960f, 540f),
+                            canvas.GetComponent<UnityEngine.UI.CanvasScaler>().referenceResolution);
+                        foreach (var text in canvas.GetComponentsInChildren<UnityEngine.UI.Text>())
+                        {
+                            Assert.AreSame(label.font, text.font);
+                            Assert.GreaterOrEqual(text.fontSize, 16, text.name);
+                            Assert.IsFalse(text.raycastTarget);
+                            Assert.LessOrEqual(text.preferredHeight, text.rectTransform.rect.height + 1f, text.text);
+                        }
+                        var rows = canvas.transform.Find("CartographyReputationModalBox/DistrictAndMilestoneRows")
+                            .GetComponent<RectTransform>();
+                        foreach (Transform child in rows)
+                        {
+                            if (!child.gameObject.activeInHierarchy)
+                                continue;
+                            var rect = child.GetComponent<RectTransform>();
+                            Assert.GreaterOrEqual(rect.anchoredPosition.y - rect.rect.height,
+                                -rows.rect.height - 0.1f, child.name);
+                        }
+                        Assert.LessOrEqual(label.preferredWidth, label.rectTransform.rect.width + 1f);
+                        Assert.LessOrEqual(label.preferredHeight, label.rectTransform.rect.height + 1f);
+                        SoundwellSmokeHost.CaptureStoryCanvas(canvas, "world500x-cartography-highest-standing-" + spec.MapId);
+                        Assert.IsTrue(panel.TrySelectRegion(other));
+                        panel.Hide();
+                        action.Invoke();
+                        Assert.AreEqual(other, panel.SelectedMapId);
+                        Assert.IsTrue(panel.Show());
+                        Assert.IsTrue(panel.TrySelectRegion(other));
+                        boot.Dispose();
+                        action.Invoke();
+                        Assert.AreEqual(other, panel.SelectedMapId);
+                    }
+                }
+                finally
+                {
+                    UnityEngine.Object.DestroyImmediate(root);
+                }
+            }
+        }
+
+        [Test]
         public void CartographyReputationHudPanel_DisabledCanvasRejectsRegionSelectionUntilRestored()
         {
             var root = new GameObject("CartographyDisabledCanvasRoot");

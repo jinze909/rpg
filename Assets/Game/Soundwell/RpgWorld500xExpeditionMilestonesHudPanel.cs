@@ -25,6 +25,7 @@ namespace Rpg.Soundwell
         private readonly Text _summaryText;
         private readonly Text _statusText;
         private readonly Button _claimAllButton;
+        private readonly Button _filterButton;
         private readonly Font _font;
         private readonly List<GameObject> _spawnedRows = new List<GameObject>();
         private RpgWorld500xMilestoneSummary _lastMilestoneSummary;
@@ -150,9 +151,22 @@ namespace Rpg.Soundwell
             _statusText = CreateText(
                 modal.transform,
                 "StatusLabel",
-                new Vector2(0.04f, 0.69f), new Vector2(0.96f, 0.76f),
+                new Vector2(0.04f, 0.69f), new Vector2(0.73f, 0.76f),
                 _font, 12, TextAnchor.MiddleLeft,
                 new Color(0.96f, 0.90f, 0.68f, 1f));
+
+            _filterButton = CreateActionButton(
+                modal.transform, "ToggleUnclaimedFilterButton",
+                new Vector2(0.75f, 0.69f), new Vector2(0.96f, 0.76f),
+                "显示：全部", _font, interactable: true,
+                () =>
+                {
+                    if (CanReceiveInput() && _filterButton != null &&
+                        _filterButton.isActiveAndEnabled && _filterButton.IsInteractable())
+                    {
+                        TrySetUnclaimedOnly(!_unclaimedOnly);
+                    }
+                });
 
             var rowsGo = new GameObject("MilestoneRows", typeof(RectTransform));
             rowsGo.transform.SetParent(modal.transform, false);
@@ -256,6 +270,8 @@ namespace Rpg.Soundwell
                                 _lastMilestoneSummary.SummaryLineZh;
 
             UpdateClaimButtonState();
+            _filterButton.GetComponentInChildren<Text>(true).text =
+                _unclaimedOnly ? "显示：未领取" : "显示：全部";
 
             const float rowHeight = 32f;
             const float spacing = 5f;
@@ -514,7 +530,13 @@ namespace Rpg.Soundwell
 
         private static Font ResolveUiFont()
         {
-            Font font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            Font font = Resources.Load<Font>("Soundwell/Fonts/SoundwellChinese");
+            if (font != null)
+            {
+                return font;
+            }
+
+            font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             if (font == null)
             {
                 font = Resources.GetBuiltinResource<Font>("Arial.ttf");

@@ -362,12 +362,22 @@ namespace Rpg.Soundwell
                 return;
             }
 
+            var livePlan = RpgWorld500xCampProvisioningService.BuildProvisioningPlan(
+                _bootstrapper, _selectedDestination, _lastElapsedSeconds, _supplyUseService);
+            if (!MatchesProvisioningQuote(_lastProvisioningPlan, livePlan))
+            {
+                _feedbackText.text = "物资或盐银已变化，整备报价已更新，请确认后重新整备。";
+                Refresh(_lastElapsedSeconds);
+                return;
+            }
+
             _lastProvisioningReceipt = RpgWorld500xCampProvisioningService.ExecuteAutoProvisioning(
                 _bootstrapper,
                 _selectedDestination,
                 allowPartialIfUnderBudget: true,
                 elapsedSeconds: _lastElapsedSeconds,
-                supplyUseService: _supplyUseService);
+                supplyUseService: _supplyUseService,
+                maxBudgetSaltSilver: Math.Min(livePlan.TotalRequiredSaltSilver, livePlan.AvailableSaltSilver));
 
             _feedbackText.text = _lastProvisioningReceipt.SummaryZh;
             if (_lastProvisioningReceipt.TotalSpentSaltSilver > 0)
@@ -376,6 +386,30 @@ namespace Rpg.Soundwell
             }
 
             Refresh(_lastElapsedSeconds);
+        }
+
+        private static bool MatchesProvisioningQuote(
+            RpgWorld500xProvisioningPlan displayed, RpgWorld500xProvisioningPlan live)
+        {
+            if (displayed.OriginMapId != live.OriginMapId ||
+                displayed.DestinationMapId != live.DestinationMapId ||
+                displayed.Itinerary.IsReachable != live.Itinerary.IsReachable ||
+                displayed.TotalRequiredSaltSilver != live.TotalRequiredSaltSilver ||
+                displayed.AvailableSaltSilver != live.AvailableSaltSilver ||
+                displayed.Lines.Count != live.Lines.Count)
+                return false;
+
+            // Order is significant: partial purchases follow the priority of
+            // the displayed list, not just its total cost.
+            for (int i = 0; i < displayed.Lines.Count; i++)
+            {
+                var a = displayed.Lines[i];
+                var b = live.Lines[i];
+                if (!string.Equals(a.ItemId, b.ItemId, StringComparison.Ordinal) ||
+                    a.Quantity != b.Quantity || a.UnitCostSaltSilver != b.UnitCostSaltSilver)
+                    return false;
+            }
+            return true;
         }
 
         private void HandleDepartFirstLegClicked()

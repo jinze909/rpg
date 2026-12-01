@@ -28,6 +28,7 @@ namespace Rpg.Soundwell
         private readonly Dictionary<RpgWorldMapId, Button> _travelButtons = new Dictionary<RpgWorldMapId, Button>();
         private RpgWorld500xWorldAtlasSummary _lastAtlasSummary;
         private RpgWorldMapId _displayedMapId;
+        private ulong _displayedRestoreRevision;
         private bool _visible;
         private bool _disposed;
 
@@ -64,23 +65,24 @@ namespace Rpg.Soundwell
             _canvas = _rootObject.GetComponent<Canvas>();
             _canvas.renderMode = RenderMode.ScreenSpaceOverlay;
             _canvas.sortingOrder = 60;
+            _canvas.pixelPerfect = true;
 
             var scaler = _rootObject.AddComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution = new Vector2(1280f, 720f);
+            scaler.referenceResolution = new Vector2(960f, 540f);
 
             GameObject panel = CreateBox(
                 _rootObject.transform,
                 "AtlasModalBox",
                 new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                Vector2.zero, new Vector2(680f, 420f),
+                Vector2.zero, new Vector2(900f, 510f),
                 new Color(0.07f, 0.09f, 0.12f, 0.94f));
 
             _headerText = CreateText(
                 panel.transform,
                 "HeaderLabel",
                 new Vector2(0.04f, 0.86f), new Vector2(0.68f, 0.96f),
-                _font, 16, TextAnchor.MiddleLeft,
+                _font, 18, TextAnchor.MiddleLeft,
                 new Color(0.98f, 0.90f, 0.66f, 1f));
 
             _campRestButton = CreateActionButton(
@@ -96,7 +98,7 @@ namespace Rpg.Soundwell
                 panel.transform,
                 "StatusBannerLabel",
                 new Vector2(0.04f, 0.75f), new Vector2(0.96f, 0.84f),
-                _font, 13, TextAnchor.MiddleLeft,
+                _font, 16, TextAnchor.MiddleLeft,
                 new Color(0.84f, 0.90f, 0.94f, 1f));
 
             var rowsGo = new GameObject("RegionRows", typeof(RectTransform));
@@ -155,7 +157,7 @@ namespace Rpg.Soundwell
         public bool TryClickTravelTo(RpgWorldMapId targetMap)
         {
             if (!CanReceiveInput() || RejectEncounterAction() ||
-                RejectStaleTravelOrigin(_displayedMapId))
+                RejectStaleTravelOrigin(_displayedMapId, _displayedRestoreRevision))
             {
                 return false;
             }
@@ -205,13 +207,15 @@ namespace Rpg.Soundwell
 
             RpgWorldMapId currentMap = _bootstrapper.Driver.Facade.CurrentMapId;
             _displayedMapId = currentMap;
+            _displayedRestoreRevision = _bootstrapper.SaveRestoreRevision;
+            ulong quotedRestoreRevision = _displayedRestoreRevision;
             RpgWorld500xAtmosphereSnapshot atmo = _bootstrapper.Driver.Facade.Atmosphere.GetSnapshot(currentMap);
             _headerText.text = "四境世界图册 · 第 " + atmo.DayCount + " 日 " + atmo.FormattedClock + " " + atmo.WeatherDisplayName;
 
             _lastAtlasSummary = RpgWorld500xWorldAtlasPortalService.BuildWorldAtlasSummary(_bootstrapper.Store);
             IReadOnlyList<RpgWorld500xRegionAtlasEntry> entries = _lastAtlasSummary.Entries;
 
-            const float rowHeight = 56f;
+            const float rowHeight = 72f;
             const float rowSpacing = 8f;
             for (int i = 0; i < entries.Count; i++)
             {
@@ -238,7 +242,7 @@ namespace Rpg.Soundwell
                     rowLabel,
                     btnLabel,
                     hasDirectRoute && !encounterActive,
-                    () => HandleTravelClicked(currentMap, capturedTarget));
+                    () => HandleTravelClicked(currentMap, quotedRestoreRevision, capturedTarget));
 
                 _travelButtons[entry.MapId] = travelBtn;
             }
@@ -255,22 +259,23 @@ namespace Rpg.Soundwell
             return true;
         }
 
-        private bool RejectStaleTravelOrigin(RpgWorldMapId quotedOrigin)
+        private bool RejectStaleTravelOrigin(RpgWorldMapId quotedOrigin, ulong quotedRestoreRevision)
         {
-            if (_bootstrapper.Driver.Facade.CurrentMapId == quotedOrigin)
+            if (_bootstrapper.Driver.Facade.CurrentMapId == quotedOrigin &&
+                _bootstrapper.SaveRestoreRevision == quotedRestoreRevision)
             {
                 return false;
             }
 
-            _statusBannerText.text = "所在区域已变化，请重新确认启程";
+            _statusBannerText.text = "所在区域或存档已变化，请重新确认启程";
             Refresh();
             return true;
         }
 
-        private void HandleTravelClicked(RpgWorldMapId quotedOrigin, RpgWorldMapId targetMap)
+        private void HandleTravelClicked(RpgWorldMapId quotedOrigin, ulong quotedRestoreRevision, RpgWorldMapId targetMap)
         {
             if (IsDisposed || _bootstrapper.IsDisposed || RejectEncounterAction() ||
-                RejectStaleTravelOrigin(quotedOrigin))
+                RejectStaleTravelOrigin(quotedOrigin, quotedRestoreRevision))
             {
                 return;
             }
@@ -285,12 +290,13 @@ namespace Rpg.Soundwell
 
         private bool RejectStaleCampOrigin()
         {
-            if (_bootstrapper.Driver.Facade.CurrentMapId == _displayedMapId)
+            if (_bootstrapper.Driver.Facade.CurrentMapId == _displayedMapId &&
+                _bootstrapper.SaveRestoreRevision == _displayedRestoreRevision)
             {
                 return false;
             }
 
-            _statusBannerText.text = "所在区域已变化，请重新确认休整";
+            _statusBannerText.text = "所在区域或存档已变化，请重新确认休整";
             Refresh();
             return true;
         }
@@ -337,7 +343,7 @@ namespace Rpg.Soundwell
                 rowGo.transform,
                 "Label",
                 new Vector2(0.02f, 0.08f), new Vector2(0.72f, 0.92f),
-                _font, 13, TextAnchor.MiddleLeft,
+                _font, 16, TextAnchor.MiddleLeft,
                 Color.white);
             text.text = label;
 
@@ -439,6 +445,7 @@ namespace Rpg.Soundwell
             text.fontSize = fontSize;
             text.alignment = alignment;
             text.color = color;
+            text.raycastTarget = false;
             return text;
         }
 
@@ -478,7 +485,7 @@ namespace Rpg.Soundwell
                 go.transform,
                 "Text",
                 Vector2.zero, Vector2.one,
-                font, 13, TextAnchor.MiddleCenter,
+                font, 16, TextAnchor.MiddleCenter,
                 interactable ? new Color(0.98f, 0.90f, 0.56f, 1f) : new Color(0.58f, 0.60f, 0.64f, 1f));
             txt.text = label;
             return btn;

@@ -230,7 +230,10 @@ namespace Rpg.Soundwell
                 panelImage.color = new Color(0.08f, 0.10f, 0.14f, 0.92f);
                 panelImage.raycastTarget = false;
 
-                Font font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+                // Use the same bundled Chinese glyphs as the story, dock and weather HUD.
+                Font font = Resources.Load<Font>("Soundwell/Fonts/SoundwellChinese");
+                if (font == null)
+                    font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
 
                 var hObj = new GameObject("Headline", typeof(RectTransform), typeof(Text));
                 hObj.transform.SetParent(bannerPanel.transform, false);
