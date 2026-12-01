@@ -78,11 +78,15 @@ namespace Rpg.Soundwell
         private bool oldWomanStoneObserved;
         private bool xiaodouPrompted;
         private bool closing;
+        private LinchaoSquareWorld townWorld;
 
         // 0: approach statue; 1: statue reaction; 2: approach old woman;
         // 3: approach Xiaodou; 4: prompt/leave/stay choice; 5: before roll call; 6: continuation.
         public int Phase => phase;
         public Vector2 WalkerPosition => walker;
+        public LinchaoSquareWorld TownWorld => townWorld;
+        /// <summary>True when the player can roam the plaza instead of one lane.</summary>
+        public bool FreeRoam => townWorld != null && townWorld.Map != null && townWorld.Map.HasWalkMask;
         public bool OldWomanStoneObserved => oldWomanStoneObserved;
         public bool XiaodouPrompted => xiaodouPrompted;
         public int StatueReaction => statueReaction;
@@ -227,6 +231,44 @@ namespace Rpg.Soundwell
                 new Vector2(350f, 91f), new Vector2(220f, 42f), BeginRollCall);
             rollCallButton.gameObject.SetActive(false);
             RefreshViewLayout();
+            AttachTownWorld();
+        }
+
+        // The town is presentation plus a walk mask. If it cannot be built,
+        // M00 keeps its flat stage and its single promenade lane.
+        private void AttachTownWorld()
+        {
+            try
+            {
+                townWorld = LinchaoSquareWorld.Attach(this, authoredView);
+            }
+            catch (Exception error)
+            {
+                townWorld = null;
+                Debug.LogWarning("M00 keeps its flat stage; the Linchao world failed to build: " + error);
+            }
+        }
+
+        // Free roam across the plaza: the walker stays in the scene's stage
+        // coordinates, slides along blocked cells (stalls, houses, the stage
+        // platform, the quay edge) and never leaves the walkable town.
+        private Vector2 MoveWalker(Vector2 delta)
+        {
+            if (!FreeRoam)
+                return new Vector2(
+                    Mathf.Clamp(walker.x + delta.x, -430f, 430f),
+                    Mathf.Clamp(walker.y + delta.y, -42f, 42f));
+            RpgStageMap map = townWorld.Map;
+            Vector2 target = walker + delta;
+            if (map.IsWalkableStage(target))
+                return target;
+            var alongX = new Vector2(target.x, walker.y);
+            if (delta.x != 0f && map.IsWalkableStage(alongX))
+                return alongX;
+            var alongY = new Vector2(walker.x, target.y);
+            if (delta.y != 0f && map.IsWalkableStage(alongY))
+                return alongY;
+            return walker;
         }
 
         private void TiledArt(string name, Vector2 position, Vector2 size, Sprite tile)
@@ -367,9 +409,7 @@ namespace Rpg.Soundwell
 
             Vector2 delta = Vector2.ClampMagnitude(frame.Movement, 1f) *
                 WalkSpeed * Time.unscaledDeltaTime;
-            walker = new Vector2(
-                Mathf.Clamp(walker.x + delta.x, -430f, 430f),
-                Mathf.Clamp(walker.y + delta.y, -42f, 42f));
+            walker = MoveWalker(delta);
             playerImage.rectTransform.anchoredPosition = new Vector2(
                 Mathf.Round(walker.x), Mathf.Round(LaneY + walker.y));
             if (artManifest != null)
@@ -562,6 +602,8 @@ namespace Rpg.Soundwell
 
             phase = 6;
             canvas.gameObject.SetActive(false);
+            if (townWorld != null)
+                townWorld.gameObject.SetActive(false);
             gameObject.AddComponent<ReturnOpeningContinuation>().Begin(Close);
         }
 

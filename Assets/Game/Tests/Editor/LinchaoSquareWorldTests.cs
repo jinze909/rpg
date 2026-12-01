@@ -1,0 +1,130 @@
+using System.Linq;
+using NUnit.Framework;
+using Rpg.Soundwell;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace Rpg.Tests.Editor
+{
+    // M00 plays in the Linchao harbor town. The walk mask must keep every
+    // authored lane position and station reachable, give the player real
+    // room to roam the plaza, and keep the stage platform and the stele
+    // plinth solid.
+    public sealed class LinchaoSquareWorldTests
+    {
+        // Mirrors M00MemorialSquare's private stage constants.
+        private const float LaneMinX = -430f, LaneMaxX = 430f, LaneReachY = 42f, LaneY = 12f;
+        private const float StatueX = 70f, OldWomanX = 210f, StageX = -45f;
+
+        private static RpgStageMap LoadMap()
+        {
+            RpgStageMap map = RpgStageMap.Load(RpgStageMap.LinchaoSquarePath);
+            Assert.That(map, Is.Not.Null, "The generated Linchao map must load from Resources.");
+            return map;
+        }
+
+        [Test]
+        public void LinchaoIsAFullScaleTownWithAWalkMask()
+        {
+            RpgStageMap map = LoadMap();
+            Assert.That(map.Width, Is.GreaterThanOrEqualTo(90));
+            Assert.That(map.Height, Is.GreaterThanOrEqualTo(60));
+            Assert.That(map.HasWalkMask, Is.True);
+            Assert.That(map.TryGetMarker("player_start", out _), Is.True);
+            for (int i = 1; i <= 12; i++)
+                Assert.That(map.TryGetMarker("crowd_" + i, out _), Is.True, "crowd_" + i);
+        }
+
+        [Test]
+        public void EveryAuthoredLanePointAndStationIsWalkable()
+        {
+            RpgStageMap map = LoadMap();
+            for (float x = LaneMinX; x <= LaneMaxX; x += 5f)
+                foreach (float y in new[] { -LaneReachY, 0f, LaneReachY })
+                    Assert.That(map.IsWalkableStage(new Vector2(x, LaneY + y)), Is.True,
+                        $"Lane point ({x}, {y}) must stay walkable.");
+            foreach (float station in new[] { StatueX, OldWomanX, StageX, -360f, -275f, -230f })
+                Assert.That(map.IsWalkableStage(new Vector2(station, LaneY)), Is.True, $"x={station}");
+        }
+
+        [Test]
+        public void PlazaOffersRoomToRoamBeyondTheOldLane()
+        {
+            RpgStageMap map = LoadMap();
+            int beyond = 0;
+            for (float x = LaneMinX; x <= LaneMaxX; x += 20f)
+                for (float y = -200f; y <= 300f; y += 20f)
+                    if (Mathf.Abs(y) > LaneReachY + 20f && map.IsWalkableStage(new Vector2(x, LaneY + y)))
+                        beyond++;
+            Assert.That(beyond, Is.GreaterThan(200),
+                "Free roam must open the plaza, not just the promenade strip.");
+            foreach (string solid in new[] { "stage", "stele", "statue" })
+            {
+                Assert.That(map.TryGetMarker(solid, out Vector2Int cell), Is.True, solid);
+                Assert.That(map.IsBlocked(cell.x, cell.y), Is.True, $"{solid} must be solid.");
+            }
+        }
+
+        [Test]
+        public void TownBuildsCrowdMirrorsActorsAndHidesTheFlatSquare()
+        {
+            var root = new GameObject("Linchao probe");
+            LinchaoSquareWorld world = null;
+            try
+            {
+                var canvas = new GameObject("M00 memorial square canvas", typeof(RectTransform), typeof(Canvas))
+                    .GetComponent<Canvas>();
+                canvas.transform.SetParent(root.transform, false);
+                canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+                var view = new GameObject("M00 responsive authored view", typeof(RectTransform));
+                view.transform.SetParent(canvas.transform, false);
+                var art = RpgPixelArtManifest.LoadDefault();
+                Assert.That(art, Is.Not.Null);
+                Image paving = NewImage(view.transform, "M00 memorial square paving", art.M00SquarePaving, new Vector2(0f, -112f));
+                Image player = NewImage(view.transform, "M00 player", art.FerryGuideIdle, new Vector2(-45f, 12f));
+                Image stone = NewImage(view.transform, "M00 memorial stone", art.M00MemorialStele, new Vector2(70f, 29f));
+                Image footer = NewImage(view.transform, "M00 objective footer", null, new Vector2(0f, -240f));
+
+                world = LinchaoSquareWorld.Attach(root.transform, view.transform);
+                Assert.That(world, Is.Not.Null);
+                Assert.That(paving.canvasRenderer.cull, Is.True, "The flat paving gives way to the town.");
+                Assert.That(player.canvasRenderer.cull, Is.True);
+                Assert.That(stone.canvasRenderer.cull, Is.True);
+                Assert.That(footer.canvasRenderer.cull, Is.False, "UI stays on the canvas.");
+                Assert.That(world.MirrorCount, Is.EqualTo(2));
+                Assert.That(world.TownspersonCount, Is.GreaterThanOrEqualTo(12), "The festival needs a crowd.");
+                Assert.That(world.GroundTilemap.GetUsedTilesCount(), Is.GreaterThan(0));
+                var sprite = world.WorldRoot.GetComponentsInChildren<SpriteRenderer>(true)
+                    .Single(r => r.gameObject.name == "M00 world M00 player");
+                Vector2 expected = world.Map.StageToWorld(new Vector2(-45f, 12f));
+                Assert.That(sprite.transform.localPosition.x, Is.EqualTo(expected.x).Within(0.6f));
+                SoundwellSmokeHost.CaptureWorldWithCanvas(world, null, "m00-linchao-stage-overview");
+
+                player.rectTransform.anchoredPosition = new Vector2(150f, 12f);
+                world.Sync();
+                SoundwellSmokeHost.CaptureWorldWithCanvas(world, null, "m00-linchao-stele-overview");
+
+                world.Dispose();
+                Assert.That(paving.canvasRenderer.cull, Is.False, "Disposing restores the flat square.");
+            }
+            finally
+            {
+                if (world != null)
+                    world.Dispose();
+                Object.DestroyImmediate(root);
+            }
+        }
+
+        private static Image NewImage(Transform parent, string name, Sprite sprite, Vector2 position)
+        {
+            var go = new GameObject(name, typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+            go.transform.SetParent(parent, false);
+            var image = go.GetComponent<Image>();
+            image.sprite = sprite;
+            image.rectTransform.anchorMin = image.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
+            image.rectTransform.anchoredPosition = position;
+            image.rectTransform.sizeDelta = new Vector2(32f, 48f);
+            return image;
+        }
+    }
+}

@@ -22,14 +22,14 @@ namespace Rpg.Tests.Editor
         private const float ClampX = 178f, BridgePostX = ClampX + 30f, FarBankLookoutX = 75f;
         private const float EvacueeStartX = -72f, EvacueeSafeX = -265f;
 
-        private static WhitewaterCrossingMap LoadMap()
+        private static RpgStageMap LoadMap()
         {
-            WhitewaterCrossingMap map = WhitewaterCrossingMap.LoadDefault();
+            RpgStageMap map = RpgStageMap.LoadDefault();
             Assert.That(map, Is.Not.Null, "The generated crossing map must load from Resources.");
             return map;
         }
 
-        private static Vector2Int Cell(WhitewaterCrossingMap map, Vector2 stage)
+        private static Vector2Int Cell(RpgStageMap map, Vector2 stage)
         {
             Vector2 world = map.StageToWorld(stage);
             return new Vector2Int(Mathf.FloorToInt(world.x), Mathf.FloorToInt(world.y));
@@ -38,7 +38,7 @@ namespace Rpg.Tests.Editor
         [Test]
         public void CrossingMapIsAFullScaleRegionAroundTheBridge()
         {
-            WhitewaterCrossingMap map = LoadMap();
+            RpgStageMap map = LoadMap();
             Assert.That(map.Width, Is.GreaterThanOrEqualTo(96));
             Assert.That(map.Height, Is.GreaterThanOrEqualTo(60));
             Assert.That(map.RiverX1 - map.RiverX0, Is.GreaterThanOrEqualTo(20),
@@ -51,7 +51,7 @@ namespace Rpg.Tests.Editor
         [Test]
         public void EveryReachableStagePointIsSolidFooting()
         {
-            WhitewaterCrossingMap map = LoadMap();
+            RpgStageMap map = LoadMap();
             for (float x = WalkMinX; x <= WalkMaxX; x += 5f)
                 foreach (float y in new[] { -WalkReachY, 0f, WalkReachY })
                 {
@@ -70,7 +70,7 @@ namespace Rpg.Tests.Editor
         [Test]
         public void RiverActorsAreInOpenWater()
         {
-            WhitewaterCrossingMap map = LoadMap();
+            RpgStageMap map = LoadMap();
             // Han Qiao is swept along the upstream side of the deck, and the
             // last boat waits in open water north of the near landing.
             foreach (Vector2 stage in new[] { new Vector2(-70f, 92f), new Vector2(110f, 96f), new Vector2(295f, 91f) })
@@ -90,7 +90,7 @@ namespace Rpg.Tests.Editor
         [Test]
         public void GeneratedSheetHasEverySpriteTheMapUses()
         {
-            WhitewaterCrossingMap map = LoadMap();
+            RpgStageMap map = LoadMap();
             var texture = Resources.Load<Texture2D>("World/Whitewater/whitewater_night");
             Assert.That(texture, Is.Not.Null);
             Assert.That(texture.filterMode, Is.EqualTo(FilterMode.Point));
