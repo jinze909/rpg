@@ -17,6 +17,7 @@ namespace Rpg.Soundwell
         private readonly UnityEngine.UI.Text[] captions = new UnityEngine.UI.Text[3];
         private readonly OrkRoleEncounter encounter;
         private readonly Canvas canvas;
+        private readonly UnityEngine.UI.CanvasScaler scaler;
         private int focusedActor = -2;
         private int lastWidth, lastHeight;
         private float lastScale;
@@ -43,7 +44,7 @@ namespace Rpg.Soundwell
             canvas = canvasObject.GetComponent<Canvas>();
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
             canvas.sortingOrder = 180;
-            var scaler = canvasObject.AddComponent<UnityEngine.UI.CanvasScaler>();
+            scaler = canvasObject.AddComponent<UnityEngine.UI.CanvasScaler>();
             scaler.uiScaleMode = UnityEngine.UI.CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scaler.referenceResolution = new Vector2(960f, 540f);
             scaler.matchWidthOrHeight = 0.5f;
@@ -148,6 +149,8 @@ namespace Rpg.Soundwell
         {
             if (disposed || IsDestroyedExternally())
                 return;
+            // A very wide, short window must still leave vertical room for the arena.
+            scaler.matchWidthOrHeight = Screen.width * 9f > Screen.height * 16f ? 1f : 0.5f;
             Canvas.ForceUpdateCanvases();
             var canvasRect = canvas.transform as RectTransform;
             float rawWidth = canvasRect != null ? canvasRect.rect.width - 20f : 940f;
