@@ -96,9 +96,10 @@ namespace Rpg.Tests.Editor
             Assert.That(texture.filterMode, Is.EqualTo(FilterMode.Point));
             Assert.That(texture.mipmapCount, Is.EqualTo(1));
             var canvas = new GameObject("World sheet probe");
+            WhitewaterCrossingWorld world = null;
             try
             {
-                var world = WhitewaterCrossingWorld.Attach(canvas.transform, null);
+                world = WhitewaterCrossingWorld.Attach(canvas.transform, null);
                 Assert.That(world, Is.Not.Null);
                 Assert.That(world.GroundTilemap.GetUsedTilesCount(), Is.GreaterThan(0));
                 Assert.That(world.GroundTilemap.cellBounds.size.x, Is.EqualTo(map.Width));
@@ -111,11 +112,17 @@ namespace Rpg.Tests.Editor
                 Assert.That(world.WorldRoot.GetComponentsInChildren<SpriteRenderer>(true)
                     .Where(r => r.gameObject.name.StartsWith("Whitewater prop ")).All(r => r.sprite != null), Is.True);
                 var lights = world.WorldRoot.GetComponentsInChildren<Light2D>(true);
-                Assert.That(lights.Count(l => l.lightType == Light2D.LightType.Global), Is.EqualTo(1));
+                // The world brings the moon unless the scene already has a global light.
+                Assert.That(lights.Count(l => l.lightType == Light2D.LightType.Global), Is.LessThanOrEqualTo(1));
+                Assert.That(Object.FindObjectsByType<Light2D>(FindObjectsSortMode.None)
+                    .Count(l => l.isActiveAndEnabled && l.lightType == Light2D.LightType.Global), Is.EqualTo(1));
                 Assert.That(lights.Count(l => l.lightType == Light2D.LightType.Point), Is.GreaterThan(4));
             }
             finally
             {
+                // OnDestroy does not run in edit mode; release tiles and sprites.
+                if (world != null)
+                    world.Dispose();
                 Object.DestroyImmediate(canvas);
             }
         }
@@ -124,6 +131,7 @@ namespace Rpg.Tests.Editor
         public void WorldMirrorsStageActorsAndHidesTheFlatStage()
         {
             var root = new GameObject("World mirror probe");
+            WhitewaterCrossingWorld world = null;
             try
             {
                 var canvas = new GameObject("S00 Whitewater playable canvas", typeof(RectTransform), typeof(Canvas))
@@ -136,7 +144,7 @@ namespace Rpg.Tests.Editor
                 Image player = NewImage(canvas.transform, "S00 player", art.FerryGuideIdle, new Vector2(178f, 12f));
                 Image menu = NewImage(canvas.transform, "S00 dialogue box", null, new Vector2(0f, -112f));
 
-                var world = WhitewaterCrossingWorld.Attach(root.transform, canvas);
+                world = WhitewaterCrossingWorld.Attach(root.transform, canvas);
                 Assert.That(world, Is.Not.Null);
                 Assert.That(water.canvasRenderer.cull, Is.True, "The flat water must give way to the tile map.");
                 Assert.That(player.canvasRenderer.cull, Is.True, "The flat actor is replaced by its world sprite.");
@@ -171,9 +179,15 @@ namespace Rpg.Tests.Editor
                 player.gameObject.SetActive(true);
                 player.rectTransform.anchoredPosition = new Vector2(40f, 12f);
                 SoundwellSmokeHost.CaptureWorldWithCanvas(world, null, "s00-world-bridge-overview");
+
+                // Disposing restores the flat stage it had hidden.
+                world.Dispose();
+                Assert.That(water.canvasRenderer.cull, Is.False);
             }
             finally
             {
+                if (world != null)
+                    world.Dispose();
                 Object.DestroyImmediate(root);
             }
         }

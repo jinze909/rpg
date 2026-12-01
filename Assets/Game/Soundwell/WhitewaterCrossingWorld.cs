@@ -63,6 +63,7 @@ namespace Rpg.Soundwell
             public Light2D Light;
             public bool IsBoat;
             public bool IsHanQiao;
+            public bool IsEvacuee;
         }
 
         private sealed class AnimatedTiles
@@ -107,6 +108,9 @@ namespace Rpg.Soundwell
         private readonly List<Flame> flames = new List<Flame>();
         private readonly List<Mirror> mirrors = new List<Mirror>();
         private readonly Dictionary<Image, Mirror> mirrorBySource = new Dictionary<Image, Mirror>();
+        private readonly HashSet<Image> replacedImages = new HashSet<Image>();
+        private readonly HashSet<Image> ignoredImages = new HashSet<Image>();
+        private float lastFarSpanSink = -1f;
         private readonly List<SpriteRenderer> mist = new List<SpriteRenderer>();
         private int waterFrame = -1;
         private Mirror playerMirror;
@@ -153,6 +157,9 @@ namespace Rpg.Soundwell
             }
             catch
             {
+                // Destroy is deferred in play mode; never Sync a half-built world.
+                world.enabled = false;
+                world.Dispose();
                 DestroyOwned(root);
                 throw;
             }
@@ -411,6 +418,19 @@ namespace Rpg.Soundwell
 
         private void BuildLights()
         {
+            // URP logs an error for two global lights on one layer. A world
+            // still being torn down (deferred Destroy) may own the moon.
+            foreach (Light2D existing in UnityEngine.Object.FindObjectsByType<Light2D>(FindObjectsSortMode.None))
+            {
+                if (existing == null || !existing.isActiveAndEnabled ||
+                    existing.lightType != Light2D.LightType.Global)
+                    continue;
+                WhitewaterCrossingWorld owner = existing.GetComponentInParent<WhitewaterCrossingWorld>();
+                if (owner != null && owner != this)
+                    existing.gameObject.SetActive(false);   // a retiring S00 world
+                else if (owner == null)
+                    return;                                 // the scene already has its own global light
+            }
             var moon = new GameObject("Whitewater moonlight", typeof(Light2D));
             moon.transform.SetParent(worldRoot, false);
             var global = moon.GetComponent<Light2D>();
@@ -448,6 +468,9 @@ namespace Rpg.Soundwell
             var rect = (RectTransform)go.transform;
             rect.sizeDelta = new Vector2(120f, 24f);
             rect.localScale = new Vector3(1f / 40f, 1f / 40f, 1f);
+            // Rasterise glyphs at the pixel-perfect upscale, not 1:1.
+            var scaler = go.AddComponent<CanvasScaler>();
+            scaler.dynamicPixelsPerUnit = 4f;
             go.SetActive(false);
         }
 
@@ -616,7 +639,7 @@ namespace Rpg.Soundwell
                     continue;
                 }
                 SyncMirror(mirror);
-                if (mirror.Source.gameObject.name == "S00 last evacuee")
+                if (mirror.IsEvacuee)
                     evacuee = mirror;
             }
             SyncStageStructures();
@@ -639,16 +662,27 @@ namespace Rpg.Soundwell
             {
                 Transform child = root.GetChild(i);
                 var image = child.GetComponent<Image>();
-                if (image == null)
+                if (image == null || mirrorBySource.ContainsKey(image))
                     continue;
-                string name = child.gameObject.name;
-                if (ReplacedStageArt.Contains(name))
+                if (replacedImages.Contains(image))
                 {
                     image.canvasRenderer.cull = true;
                     continue;
                 }
-                if (mirrorBySource.ContainsKey(image) || !IsMirrored(name))
+                if (ignoredImages.Contains(image))
                     continue;
+                string name = child.gameObject.name;
+                if (ReplacedStageArt.Contains(name))
+                {
+                    replacedImages.Add(image);
+                    image.canvasRenderer.cull = true;
+                    continue;
+                }
+                if (!IsMirrored(name))
+                {
+                    ignoredImages.Add(image);
+                    continue;
+                }
                 var renderer = NewSprite("S00 world " + name, image.sprite, Vector2.zero);
                 var mirror = new Mirror
                 {
@@ -656,6 +690,7 @@ namespace Rpg.Soundwell
                     Renderer = renderer,
                     IsBoat = name == "S00 last boat",
                     IsHanQiao = name == "S00 Han Qiao in water",
+                    IsEvacuee = name == "S00 last evacuee",
                 };
                 if (name.StartsWith("S00 encircling torch light", StringComparison.Ordinal))
                     mirror.Light = NewPointLight(renderer.transform, new Color(1f, 0.52f, 0.22f), 5f, 1.2f);
@@ -756,7 +791,11 @@ namespace Rpg.Soundwell
                 if (farSpanRoot.gameObject.activeSelf != show)
                     farSpanRoot.gameObject.SetActive(show);
                 farSpanRoot.localPosition = new Vector3(0f, -Snap(t * 0.8f), 0f);
-                farSpanMap.color = new Color(1f - 0.5f * t, 1f - 0.45f * t, 1f - 0.3f * t, 1f - t);
+                if (!Mathf.Approximately(t, lastFarSpanSink))
+                {
+                    lastFarSpanSink = t;
+                    farSpanMap.color = new Color(1f - 0.5f * t, 1f - 0.45f * t, 1f - 0.3f * t, 1f - t);
+                }
             }
 
             // The main cable follows the stage cable's extent, along the north rail.
@@ -858,7 +897,14 @@ namespace Rpg.Soundwell
 
         // ---------------------------------------------------------------- teardown
 
-        private void OnDestroy()
+        private void OnDestroy() => Dispose();
+
+        /// <summary>
+        /// Release runtime tiles and sprites and restore the flat stage.
+        /// Called from OnDestroy; edit-mode callers must call it before
+        /// DestroyImmediate, because OnDestroy does not run there.
+        /// </summary>
+        public void Dispose()
         {
             if (disposed)
                 return;
