@@ -67,6 +67,10 @@ namespace Rpg.Soundwell
         private RectTransform objectivePanel;
         private RectTransform commandPanel;
         private List<Combatant> originalBattleMembers;
+        private (int Current, int Maximum) originalHeroHealth;
+        private (int Current, int Maximum) originalEnemyHealth;
+        private const int BridgeHeroHealth = 5;
+        private const int BridgeEnemyHealth = 3;
         private WhitewaterPrelude stage;
         private float commandReadyAt;
         private float guardStartedAt = float.NegativeInfinity;
@@ -232,20 +236,42 @@ namespace Rpg.Soundwell
 
         private void WatchSoloBattle()
         {
+            Combatant hero = party.Members[0];
+            Combatant enemy = party.Beast;
             if (originalBattleMembers == null)
             {
                 originalBattleMembers = new List<Combatant>(party.PlayerGroup.GetBattle());
-                party.PlayerGroup.SetBattleGroup(new List<Combatant> { party.Members[0] }, false);
-                party.Members[0].Events.CurrentActionChangedSimple += OnHeroActionChanged;
-                party.Beast.Events.CurrentActionChangedSimple += OnEnemyActionChanged;
+                party.PlayerGroup.SetBattleGroup(new List<Combatant> { hero }, false);
+                originalHeroHealth = ReadHealth(hero);
+                originalEnemyHealth = ReadHealth(enemy);
+                hero.Events.CurrentActionChangedSimple += OnHeroActionChanged;
+                enemy.Events.CurrentActionChangedSimple += OnEnemyActionChanged;
             }
-            previousHeroHp = party.Members[0].Status[OrkPartyBridge.HealthStatusIndex].GetValue();
-            previousEnemyHp = party.Beast.Status[OrkPartyBridge.HealthStatusIndex].GetValue();
+
+            // The shared prototype starts at one HP. A short solo exchange
+            // needs room for a defence and a few attacks before it can end.
+            SetHealth(hero, BridgeHeroHealth, BridgeHeroHealth);
+            SetHealth(enemy, BridgeEnemyHealth, BridgeEnemyHealth);
+            previousHeroHp = BridgeHeroHealth;
+            previousEnemyHp = BridgeEnemyHealth;
             commandReadyAt = 0f;
             commandFocusAfterExchange = attackButton;
             heroAttackAt = enemyAttackAt = guardStartedAt = float.NegativeInfinity;
             heroHitAt = enemyHitAt = float.NegativeInfinity;
             stage?.PresentDefenseExchange(0f, 0f, false, false, false, false, false);
+        }
+
+        private static (int Current, int Maximum) ReadHealth(Combatant actor)
+        {
+            StatusValue health = actor.Status[OrkPartyBridge.HealthStatusIndex];
+            return (health.GetValue(), health.GetMaxValue());
+        }
+
+        private static void SetHealth(Combatant actor, int current, int maximum)
+        {
+            StatusValue health = actor.Status[OrkPartyBridge.HealthStatusIndex];
+            health.MaxStatusValue?.InitValue(maximum);
+            health.InitValue(current);
         }
 
         private void OnHeroActionChanged()
@@ -493,7 +519,11 @@ namespace Rpg.Soundwell
             if (originalBattleMembers != null)
             {
                 if (ORK.Initialized)
+                {
                     party.PlayerGroup.SetBattleGroup(originalBattleMembers, false);
+                    SetHealth(party.Members[0], originalHeroHealth.Current, originalHeroHealth.Maximum);
+                    SetHealth(party.Beast, originalEnemyHealth.Current, originalEnemyHealth.Maximum);
+                }
                 originalBattleMembers = null;
             }
             stage = null;
