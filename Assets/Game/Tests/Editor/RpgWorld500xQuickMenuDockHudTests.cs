@@ -8,6 +8,98 @@ namespace Rpg.Tests.Editor
     public sealed class RpgWorld500xQuickMenuDockHudTests
     {
         [Test]
+        public void AllFourRegions_QuickMenuDockChineseLabelsFitAndRemainClickable()
+        {
+            var font = Resources.Load<Font>("Soundwell/Fonts/SoundwellChinese");
+            Assert.IsNotNull(font);
+            foreach (var spec in RpgExpandedWorldScale.AllSpecs)
+            {
+                var host = new GameObject("DockReadable_" + spec.MapId);
+                var ctrl = host.AddComponent<RpgWorld500xPlayModeController>();
+                try
+                {
+                    ctrl.Initialize(overrideMap: spec.MapId,
+                        saveStorage: new RpgWorld500xInMemorySaveSlotStorage(),
+                        overrideTileSlices: new Sprite[] { null });
+                    var dockRoot = host.transform.Find("World500xPlayModeUiRoot/World500xQuickMenuDockHud");
+                    Assert.IsNotNull(dockRoot);
+                    var canvas = dockRoot.GetComponent<Canvas>();
+                    var panel = dockRoot.Find("QuickMenuDockPanel");
+                    Assert.IsNotNull(panel);
+                    Canvas.ForceUpdateCanvases();
+                    var statusRoot = ctrl.Bootstrapper.Driver.transform.Find("World500xStatusOverlayHud");
+                    Assert.IsNotNull(statusRoot);
+                    var dockBounds = ScreenBounds((RectTransform)panel);
+                    foreach (string statusName in new[] { "EnvironmentStatusPanel", "WaypointEconomyPanel" })
+                    {
+                        var status = statusRoot.Find(statusName) as RectTransform;
+                        Assert.IsNotNull(status, statusName);
+                        var statusBounds = ScreenBounds(status);
+                        Assert.Greater(dockBounds.width, 0f);
+                        Assert.Greater(statusBounds.height, 0f);
+                        Assert.IsFalse(dockBounds.Overlaps(statusBounds), spec.MapId + ":" + statusName);
+                    }
+                    var mapRoot = ctrl.Bootstrapper.Driver.transform.Find("RpgWorld500xMinimapHud_" + spec.MapId);
+                    Assert.IsNotNull(mapRoot);
+                    var mapPanel = mapRoot.Find("MapPanel") as RectTransform;
+                    Assert.IsNotNull(mapPanel);
+                    var mapScaler = mapRoot.GetComponent<CanvasScaler>();
+                    var dockScaler = dockRoot.GetComponent<CanvasScaler>();
+                    Assert.IsNotNull(mapScaler);
+                    Assert.IsNotNull(dockScaler);
+                    Assert.AreEqual(dockScaler.referenceResolution, mapScaler.referenceResolution);
+                    Assert.AreEqual(dockScaler.uiScaleMode, mapScaler.uiScaleMode);
+                    Assert.IsFalse(dockBounds.Overlaps(ScreenBounds(mapPanel)), spec.MapId + ":compact map");
+                    ctrl.ProcessInputFrame(new RpgWorld500xInputFrame { ToggleOverviewMapPressed = true }, 0.05f);
+                    Assert.IsTrue(ctrl.Bootstrapper.Driver.Facade.Session.MinimapHud.IsOverviewMode);
+                    Canvas.ForceUpdateCanvases();
+                    Assert.IsFalse(ScreenBounds((RectTransform)panel).Overlaps(ScreenBounds(mapPanel)),
+                        spec.MapId + ":expanded map");
+                    ctrl.ProcessInputFrame(new RpgWorld500xInputFrame { ToggleOverviewMapPressed = true }, 0.05f);
+                    Assert.IsFalse(ctrl.Bootstrapper.Driver.Facade.Session.MinimapHud.IsOverviewMode);
+                    Canvas.ForceUpdateCanvases();
+                    var labels = panel.GetComponentsInChildren<Text>();
+                    Assert.AreEqual(16, labels.Length);
+                    foreach (var label in labels)
+                    {
+                        Assert.AreSame(font, label.font, label.text);
+                        Assert.AreEqual(16, label.fontSize, label.text);
+                        Assert.IsFalse(label.raycastTarget, label.text);
+                        Assert.GreaterOrEqual(label.rectTransform.rect.height + 1f,
+                            label.preferredHeight, label.text);
+                        Assert.GreaterOrEqual(label.rectTransform.rect.width + 1f,
+                            label.preferredWidth, label.text);
+                        Assert.IsTrue(label.GetComponentInParent<Button>().GetComponent<Image>().raycastTarget);
+                    }
+
+                    SoundwellSmokeHost.CaptureStoryCanvas(canvas,
+                        "world500x-quick-dock-" + spec.MapId + "-ready-zh");
+                    var journal = panel.Find("DockBtn_QuestJournal").GetComponent<Button>();
+                    journal.onClick.Invoke();
+                    Assert.AreEqual(RpgWorld500xModalKind.QuestJournal, ctrl.MenuRouter.ActiveModal);
+                    SoundwellSmokeHost.CaptureStoryCanvas(canvas,
+                        "world500x-quick-dock-" + spec.MapId + "-active-zh");
+                    journal.onClick.Invoke();
+                    Assert.AreEqual(RpgWorld500xModalKind.None, ctrl.MenuRouter.ActiveModal);
+                }
+                finally
+                {
+                    ctrl.Shutdown();
+                    Object.DestroyImmediate(host);
+                }
+            }
+        }
+
+        private static Rect ScreenBounds(RectTransform rect)
+        {
+            var corners = new Vector3[4];
+            rect.GetWorldCorners(corners);
+            Vector2 min = RectTransformUtility.WorldToScreenPoint(null, corners[0]);
+            Vector2 max = RectTransformUtility.WorldToScreenPoint(null, corners[2]);
+            return Rect.MinMaxRect(min.x, min.y, max.x, max.y);
+        }
+
+        [Test]
         public void QuickMenuDockHud_ExposesAll16ModalsTogglesActiveHighlightRespectsLockAndZeroLeak()
         {
             var root = new GameObject("World500xQuickMenuDockHudTestRoot");

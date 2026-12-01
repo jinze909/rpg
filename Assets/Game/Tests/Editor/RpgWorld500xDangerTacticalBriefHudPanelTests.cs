@@ -10,6 +10,92 @@ namespace Rpg.Tests.Editor
     public sealed class RpgWorld500xDangerTacticalBriefHudPanelTests
     {
         [Test]
+        public void DangerTacticalBriefHudPanel_AllFourRegions_ThreatCriteriaButtonsFilterLiveRowsAndExplainEmptyResults()
+        {
+            foreach (var spec in RpgExpandedWorldScale.AllSpecs)
+            {
+                var root = new GameObject("DangerCriteriaButtons_" + spec.MapId);
+                try
+                {
+                    using (var boot = new RpgWorld500xSceneBootstrapper(
+                        initialMapId: spec.MapId, overrideTileSlices: new Sprite[] { null }))
+                    using (var panel = new RpgWorld500xDangerTacticalBriefHudPanel(root.transform, boot))
+                    {
+                        var canvas = root.transform.Find("World500xDangerTacticalBriefHudPanel").GetComponent<Canvas>();
+                        var modal = canvas.transform.Find("DangerBriefModalBox");
+                        var level = modal.Find("CycleThreatLevelButton").GetComponent<Button>();
+                        var tier = modal.Find("CycleThreatTierButton").GetComponent<Button>();
+                        var empty = modal.Find("EmptyFilterLabel").GetComponent<Text>();
+                        var levelLabel = level.GetComponentInChildren<Text>(true);
+                        var tierLabel = tier.GetComponentInChildren<Text>(true);
+                        level.onClick.Invoke();
+                        tier.onClick.Invoke();
+                        Assert.AreEqual(1, panel.MinEffectiveThreatLevel);
+                        Assert.IsNull(panel.TierFilter);
+                        Assert.IsTrue(panel.Show(RpgWorld500xDangerBriefFilter.AllZones));
+                        int total = panel.LastBrief.TotalDangerZones;
+                        int silver = panel.LastPayoutSummary.RemainingStandardSilver;
+                        int wallet = boot.Driver.Facade.BountyAndSupply.SaltSilverBalance;
+                        Assert.AreEqual(total, panel.DisplayedRowCount);
+                        Assert.IsFalse(empty.gameObject.activeSelf);
+                        Assert.AreSame(Resources.Load<Font>("Soundwell/Fonts/SoundwellChinese"), levelLabel.font);
+                        for (int i = 2; i <= 5; i++)
+                        {
+                            level.onClick.Invoke();
+                            Assert.AreEqual(i, panel.MinEffectiveThreatLevel);
+                            Assert.AreEqual("最低威胁：" + i, levelLabel.text);
+                            Assert.AreEqual(RpgWorld500xDangerZoneTacticalBriefService.FilterEntries(panel.LastBrief, false, i).Count, panel.DisplayedRowCount);
+                        }
+                        tier.onClick.Invoke();
+                        Assert.AreEqual(RpgWorld500xThreatTier.Skirmisher, panel.TierFilter);
+                        Assert.AreEqual(0, panel.DisplayedRowCount);
+                        Assert.IsTrue(empty.gameObject.activeSelf);
+                        StringAssert.Contains("没有符合当前筛选", empty.text);
+                        Canvas.ForceUpdateCanvases();
+                        Assert.GreaterOrEqual(levelLabel.rectTransform.rect.width + 1f, levelLabel.preferredWidth);
+                        Assert.GreaterOrEqual(tierLabel.rectTransform.rect.width + 1f, tierLabel.preferredWidth);
+                        SoundwellSmokeHost.CaptureStoryCanvas(canvas, "world500x-danger-criteria-" + spec.MapId + "-empty-zh");
+                        canvas.enabled = false;
+                        level.onClick.Invoke();
+                        tier.onClick.Invoke();
+                        Assert.AreEqual(5, panel.MinEffectiveThreatLevel);
+                        Assert.AreEqual(RpgWorld500xThreatTier.Skirmisher, panel.TierFilter);
+                        canvas.enabled = true;
+                        var group = root.AddComponent<CanvasGroup>();
+                        group.interactable = false;
+                        tier.onClick.Invoke();
+                        Assert.AreEqual(RpgWorld500xThreatTier.Skirmisher, panel.TierFilter);
+                        group.interactable = true;
+                        level.onClick.Invoke();
+                        Assert.AreEqual(1, panel.MinEffectiveThreatLevel);
+                        tier.onClick.Invoke();
+                        Assert.AreEqual(RpgWorld500xThreatTier.ElitePatrol, panel.TierFilter);
+                        tier.onClick.Invoke();
+                        Assert.AreEqual(RpgWorld500xThreatTier.HazardBoss, panel.TierFilter);
+                        tier.onClick.Invoke();
+                        Assert.IsNull(panel.TierFilter);
+                        Assert.AreEqual("类型：全部", tierLabel.text);
+                        Assert.AreEqual(total, panel.DisplayedRowCount);
+                        Assert.IsFalse(empty.gameObject.activeSelf);
+                        Assert.AreEqual(silver, panel.LastPayoutSummary.RemainingStandardSilver);
+                        Assert.AreEqual(wallet, boot.Driver.Facade.BountyAndSupply.SaltSilverBalance);
+                        SoundwellSmokeHost.CaptureStoryCanvas(canvas, "world500x-danger-criteria-" + spec.MapId + "-all-zh");
+                        boot.Dispose();
+                        level.onClick.Invoke();
+                        tier.onClick.Invoke();
+                        Assert.AreEqual(1, panel.MinEffectiveThreatLevel);
+                        Assert.IsNull(panel.TierFilter);
+                    }
+                    Assert.AreEqual(0, root.transform.childCount);
+                }
+                finally
+                {
+                    UnityEngine.Object.DestroyImmediate(root);
+                }
+            }
+        }
+
+        [Test]
         public void DangerTacticalBriefHudPanel_AllFourRegions_RejectsUnknownFiltersWithoutMutatingState()
         {
             var invalidFilter = (RpgWorld500xDangerBriefFilter)255;

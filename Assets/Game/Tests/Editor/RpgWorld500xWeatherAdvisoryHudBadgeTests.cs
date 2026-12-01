@@ -1,11 +1,65 @@
 using NUnit.Framework;
 using Rpg.Soundwell;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace Rpg.Tests.Editor
 {
     public sealed class RpgWorld500xWeatherAdvisoryHudBadgeTests
     {
+        [Test]
+        public void AllFourRegions_WeatherAdvisoryTextFitsAndDoesNotInterceptInput()
+        {
+            var font = Resources.Load<Font>("Soundwell/Fonts/SoundwellChinese");
+            Assert.IsNotNull(font);
+            foreach (var spec in RpgExpandedWorldScale.AllSpecs)
+            {
+                var host = new GameObject("ReadableWeather_" + spec.MapId);
+                var ctrl = host.AddComponent<RpgWorld500xPlayModeController>();
+                try
+                {
+                    ctrl.Initialize(overrideMap: spec.MapId,
+                        saveStorage: new RpgWorld500xInMemorySaveSlotStorage(),
+                        overrideTileSlices: new Sprite[] { null });
+                    var hud = host.transform.Find(
+                        "World500xPlayModeUiRoot/World500xWeatherAdvisoryHudBadge");
+                    Assert.IsNotNull(hud);
+                    var canvas = hud.GetComponent<Canvas>();
+                    Assert.IsNotNull(canvas.GetComponent<GraphicRaycaster>());
+                    var card = hud.Find("WeatherAdvisoryCard");
+                    Assert.IsNotNull(card);
+                    var labels = card.GetComponentsInChildren<Text>();
+                    Assert.AreEqual(3, labels.Length);
+                    foreach (var graphic in card.GetComponentsInChildren<Graphic>())
+                        Assert.IsFalse(graphic.raycastTarget, graphic.name);
+
+                    var atmosphere = ctrl.Bootstrapper.Driver.Facade.Atmosphere;
+                    foreach (var weather in new[] { RpgWorld500xWeatherKind.Clear, RpgWorld500xWeatherKind.GaleStorm })
+                    {
+                        atmosphere.SetWeather(spec.MapId, weather);
+                        ctrl.ProcessInputFrame(new RpgWorld500xInputFrame(), 0.25f);
+                        Canvas.ForceUpdateCanvases();
+                        foreach (var label in labels)
+                        {
+                            Assert.AreSame(font, label.font, label.name);
+                            Assert.AreEqual(14, label.fontSize, label.name);
+                            Assert.IsNotEmpty(label.text, label.name);
+                            Assert.Greater(label.rectTransform.rect.width, 0f, label.name);
+                            Assert.GreaterOrEqual(label.rectTransform.rect.height + 1f,
+                                label.preferredHeight, spec.MapId + ":" + weather + ":" + label.name + ":" + label.text);
+                        }
+                        SoundwellSmokeHost.CaptureStoryCanvas(canvas,
+                            "world500x-weather-advisory-" + spec.MapId + "-" + weather + "-zh");
+                    }
+                }
+                finally
+                {
+                    ctrl.Shutdown();
+                    Object.DestroyImmediate(host);
+                }
+            }
+        }
+
         [Test]
         public void WeatherAdvisoryHudBadge_ReflectsWeatherRiskAmbientForecastAndDisposesWithZeroLeak()
         {

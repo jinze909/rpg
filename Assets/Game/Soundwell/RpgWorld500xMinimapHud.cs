@@ -69,6 +69,12 @@ namespace Rpg.Soundwell
                 canvas.renderMode = RenderMode.ScreenSpaceOverlay;
                 canvas.sortingOrder = 40;
 
+                // Share the world HUD's reference scale so an expanded map does not
+                // consume a disproportionate amount of the screen at lower resolutions.
+                var scaler = rootObject.AddComponent<CanvasScaler>();
+                scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+                scaler.referenceResolution = new Vector2(1280f, 720f);
+
                 minimapTexture = BuildDownsampledTexture(
                     spec.ExpandedWidth, spec.ExpandedHeight,
                     textureWidth, textureHeight, tileSampler, useHarborPalette);

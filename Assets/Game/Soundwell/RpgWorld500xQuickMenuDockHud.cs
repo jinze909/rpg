@@ -85,8 +85,9 @@ namespace Rpg.Soundwell
             GameObject dock = CreateBox(
                 _rootObject.transform,
                 "QuickMenuDockPanel",
-                new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
-                new Vector2(0f, -10f), new Vector2(880f, 54f),
+                // Reserve the top status strip and the upper-right minimap.
+                new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f),
+                new Vector2(16f, -84f), new Vector2(760f, 68f),
                 new Color(0.07f, 0.09f, 0.13f, 0.88f));
 
             const int cols = 8;
@@ -246,7 +247,8 @@ namespace Rpg.Soundwell
 
             var txt = textGo.GetComponent<Text>();
             txt.font = font;
-            txt.fontSize = 11;
+            txt.fontSize = 16;
+            txt.raycastTarget = false;
             txt.alignment = TextAnchor.MiddleCenter;
             txt.color = Color.white;
             txt.text = label;

@@ -35,6 +35,8 @@ namespace Rpg.Soundwell
         private RpgWorld500xExpeditionReadinessReport _lastReport;
         private RpgWorld500xProvisioningReceipt _lastProvisioningReceipt;
         private RpgWorldMapId? _previewTargetMapId;
+        private RpgWorldMapId _displayedOriginMapId;
+        private ulong _displayedRestoreRevision;
         private float _lastElapsedSeconds;
         private bool _visible;
         private bool _disposed;
@@ -214,6 +216,8 @@ namespace Rpg.Soundwell
 
             ClearRows();
             _lastElapsedSeconds = elapsedSeconds;
+            _displayedOriginMapId = _bootstrapper.Driver.Facade.CurrentMapId;
+            _displayedRestoreRevision = _bootstrapper.SaveRestoreRevision;
             _lastReport = _previewTargetMapId.HasValue
                 ? RpgWorld500xExpeditionReadinessService.EvaluateReadinessForMap(
                     _bootstrapper,
@@ -256,7 +260,7 @@ namespace Rpg.Soundwell
 
         public bool TryClickBuyRecommended()
         {
-            if (!CanClick(_buyRecommendedButton))
+            if (!CanClick(_buyRecommendedButton) || RejectStalePurchaseView())
             {
                 return false;
             }
@@ -289,7 +293,7 @@ namespace Rpg.Soundwell
             int? maxBudgetSaltSilver = null,
             bool preferSafestRoute = false)
         {
-            if (!CanClick(_refreshButton))
+            if (!CanClick(_refreshButton) || RejectStalePurchaseView())
             {
                 return false;
             }
@@ -356,9 +360,25 @@ namespace Rpg.Soundwell
                 button.isActiveAndEnabled && button.IsInteractable();
         }
 
+        private bool RejectStalePurchaseView()
+        {
+            bool originChanged = _displayedOriginMapId != _bootstrapper.Driver.Facade.CurrentMapId;
+            bool saveChanged = _displayedRestoreRevision != _bootstrapper.SaveRestoreRevision;
+            if (!originChanged && !saveChanged)
+                return false;
+
+            // A restored wallet or new departure region is a different purchase
+            // context even when a remote preview still names the same destination.
+            Refresh(_lastElapsedSeconds);
+            _feedbackText.text = originChanged
+                ? "所在地区已变化，请核对新的整备单后再补购。"
+                : "存档已变化，请核对新的整备单后再补购。";
+            return true;
+        }
+
         private void HandleBuyRecommendedClicked()
         {
-            if (!CanClick(_buyRecommendedButton))
+            if (!CanClick(_buyRecommendedButton) || RejectStalePurchaseView())
             {
                 return;
             }

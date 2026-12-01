@@ -9,6 +9,93 @@ namespace Rpg.Tests.Editor
     public sealed class RpgWorld500xCampMerchantHudPanelTests
     {
         [Test]
+        public void AllFourRegions_CampMerchantBountyClaimRowDoesNotOverlapContractRows()
+        {
+            foreach (var spec in RpgExpandedWorldScale.AllSpecs)
+            {
+                var root = new GameObject("MerchantBountyClearance_" + spec.MapId);
+                try
+                {
+                    using (var boot = new RpgWorld500xSceneBootstrapper(
+                        initialMapId: spec.MapId, overrideTileSlices: new Sprite[] { null }))
+                    {
+                        var store = (IDictionary<string, int>)boot.Store;
+                        var haven = new RpgWorld500xCampHavenService(
+                            k => store.TryGetValue(k, out int v) ? v : 0,
+                            (k, v) => store[k] = v);
+                        using (var panel = new RpgWorld500xCampMerchantHudPanel(root.transform, boot, haven))
+                        {
+                            Assert.IsTrue(panel.Show(RpgCampMerchantTab.Supplies));
+                            var canvas = root.transform.Find("World500xCampMerchantHudPanel").GetComponent<Canvas>();
+                            var modal = canvas.transform.Find("MerchantModalBox");
+                            var rows = modal.Find("MerchantRows").GetComponent<RectTransform>();
+                            var supply = boot.Driver.Facade.BountyAndSupply;
+                            int before = supply.SaltSilverBalance;
+                            Font font = Resources.Load<Font>("Soundwell/Fonts/SoundwellChinese");
+                            Assert.IsNotNull(font);
+                            void AssertReadableRows(int expected)
+                            {
+                                Canvas.ForceUpdateCanvases();
+                                Assert.IsTrue(canvas.pixelPerfect);
+                                Assert.AreEqual(new Vector2(960f, 540f),
+                                    canvas.GetComponent<UnityEngine.UI.CanvasScaler>().referenceResolution);
+                                Assert.AreEqual(expected, panel.DisplayedRowCount);
+                                foreach (var label in modal.GetComponentsInChildren<UnityEngine.UI.Text>())
+                                {
+                                    Assert.AreSame(font, label.font, label.text);
+                                    Assert.GreaterOrEqual(label.fontSize, 16, label.text);
+                                    Assert.IsFalse(label.raycastTarget);
+                                    Assert.LessOrEqual(label.preferredHeight, label.rectTransform.rect.height + 1f, label.text);
+                                }
+                                float lastBottom = 0f;
+                                foreach (Transform child in rows)
+                                {
+                                    if (!child.gameObject.activeInHierarchy)
+                                        continue;
+                                    var rect = child.GetComponent<RectTransform>();
+                                    Assert.LessOrEqual(rect.anchoredPosition.y, lastBottom + 0.1f, child.name);
+                                    lastBottom = rect.anchoredPosition.y - rect.rect.height;
+                                    Assert.GreaterOrEqual(lastBottom, -rows.rect.height - 0.1f, child.name);
+                                }
+                            }
+                            AssertReadableRows(RpgWorld500xBountyAndSupplyCatalog.GetCampSupplies().Count);
+                            SoundwellSmokeHost.CaptureStoryCanvas(canvas, "world500x-merchant-supply-readable-" + spec.MapId);
+                            modal.Find("BountiesTabButton").GetComponent<UnityEngine.UI.Button>().onClick.Invoke();
+                            Assert.AreEqual(RpgCampMerchantTab.Bounties, panel.CurrentTab);
+                            Canvas.ForceUpdateCanvases();
+
+                            float previousBottom = 0f;
+                            int contractCount = 0;
+                            foreach (Transform child in rows)
+                            {
+                                if (!child.gameObject.activeInHierarchy)
+                                    continue;
+                                var rect = child.GetComponent<RectTransform>();
+                                float top = rect.anchoredPosition.y;
+                                float bottom = top - rect.rect.height;
+                                Assert.LessOrEqual(top, previousBottom + 0.1f, child.name + " overlaps previous row");
+                                Assert.GreaterOrEqual(bottom, -rows.rect.height - 0.1f, child.name + " exceeds rows container");
+                                previousBottom = bottom;
+                                if (child.name.StartsWith("BountyRow_", StringComparison.Ordinal))
+                                    contractCount++;
+                            }
+                            Assert.AreEqual(RpgWorld500xBountyAndSupplyCatalog.GetBounties(spec.MapId).Count, contractCount);
+                            Assert.AreEqual(contractCount + 1, panel.DisplayedRowCount);
+                            AssertReadableRows(contractCount + 1);
+                            Assert.IsNotNull(rows.Find("ClaimAllBountiesRow/ActionButton"));
+                            Assert.AreEqual(before, supply.SaltSilverBalance);
+                            SoundwellSmokeHost.CaptureStoryCanvas(canvas, "world500x-merchant-bounty-row-clearance-" + spec.MapId);
+                        }
+                    }
+                }
+                finally
+                {
+                    UnityEngine.Object.DestroyImmediate(root);
+                }
+            }
+        }
+
+        [Test]
         public void AllFourRegions_CampMerchantFailedPurchaseRefreshesAuthoritativeBalanceAndRetiresOldOffer()
         {
             Assert.AreEqual(4, RpgExpandedWorldScale.AllSpecs.Count);

@@ -10,6 +10,77 @@ namespace Rpg.Tests.Editor
     public sealed class RpgWorld500xTravelItineraryHudPanelTests
     {
         [Test]
+        public void TravelItineraryHudPanel_AllFourRegions_RequiresConfirmationOfChangedProvisioningQuote()
+        {
+            var specs = RpgExpandedWorldScale.AllSpecs;
+            for (int i = 0; i < specs.Count; i++)
+            {
+                var origin = specs[i].MapId;
+                var destination = specs[(i + 1) % specs.Count].MapId;
+                var root = new GameObject("ItineraryQuote_" + origin);
+                try
+                {
+                    using (var boot = new RpgWorld500xSceneBootstrapper(
+                        initialMapId: origin, overrideTileSlices: new Sprite[] { null }))
+                    using (var panel = new RpgWorld500xTravelItineraryHudPanel(root.transform, boot))
+                    {
+                        var facade = boot.Driver.Facade;
+                        var shop = facade.BountyAndSupply;
+                        foreach (var spec in specs)
+                            facade.Atmosphere.SetWeather(spec.MapId, RpgWorld500xWeatherKind.Clear);
+                        shop.AddSaltSilver(500);
+                        Assert.IsTrue(panel.Show(destination));
+                        var canvas = root.transform.Find("World500xTravelItineraryHudPanel").GetComponent<Canvas>();
+                        var action = canvas.transform.Find("ItineraryModalBox/AutoProvisionItineraryButton")
+                            .GetComponent<Button>().onClick;
+                        var original = panel.LastProvisioningPlan;
+                        var receipt = panel.LastProvisioningReceipt;
+                        Assert.Greater(original.Lines.Count, 1);
+
+                        shop.AddSaltSilver(20);
+                        action.Invoke();
+                        StringAssert.Contains("整备报价已更新", panel.FeedbackText);
+                        Assert.AreEqual(520, shop.SaltSilverBalance);
+                        Assert.AreEqual(receipt, panel.LastProvisioningReceipt);
+                        Assert.AreEqual(520, panel.LastProvisioningPlan.AvailableSaltSilver);
+                        foreach (var line in original.Lines)
+                            Assert.AreEqual(0, shop.GetOwnedSupplyCount(line.ItemId));
+
+                        // A separate merchant purchase changes the list without
+                        // changing the origin. The old button must not buy again.
+                        var first = panel.LastProvisioningPlan.Lines[0];
+                        Assert.AreEqual(RpgCampSupplyPurchaseStatus.Succeeded,
+                            shop.TryPurchaseSupply(first.ItemId, first.Quantity));
+                        int balance = shop.SaltSilverBalance;
+                        action.Invoke();
+                        StringAssert.Contains("整备报价已更新", panel.FeedbackText);
+                        Assert.AreEqual(balance, shop.SaltSilverBalance);
+                        Assert.AreEqual(receipt, panel.LastProvisioningReceipt);
+                        Assert.AreEqual(first.Quantity, shop.GetOwnedSupplyCount(first.ItemId));
+                        Assert.Less(panel.LastProvisioningPlan.TotalRequiredSaltSilver,
+                            original.TotalRequiredSaltSilver);
+                        foreach (var line in panel.LastProvisioningPlan.Lines)
+                            Assert.AreEqual(0, shop.GetOwnedSupplyCount(line.ItemId));
+                        SoundwellSmokeHost.CaptureStoryCanvas(canvas, "world500x-itinerary-quote-refresh-" + origin);
+
+                        int confirmedCost = panel.LastProvisioningPlan.TotalRequiredSaltSilver;
+                        Assert.Greater(confirmedCost, 0);
+                        Assert.IsTrue(panel.TryClickAutoProvision());
+                        Assert.IsTrue(panel.LastProvisioningReceipt.FullyProvisioned);
+                        Assert.AreEqual(confirmedCost, panel.LastProvisioningReceipt.TotalSpentSaltSilver);
+                        Assert.AreEqual(balance - confirmedCost, shop.SaltSilverBalance);
+                        Assert.AreEqual(origin, facade.CurrentMapId);
+                    }
+                    Assert.AreEqual(0, root.transform.childCount);
+                }
+                finally
+                {
+                    UnityEngine.Object.DestroyImmediate(root);
+                }
+            }
+        }
+
+        [Test]
         public void TravelItineraryHudPanel_AllFourRegions_RejectsUnknownDestinationWithoutMutatingState()
         {
             var specs = RpgExpandedWorldScale.AllSpecs;
