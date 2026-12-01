@@ -20,6 +20,9 @@ namespace Rpg.Soundwell
         private readonly Transform _rowContainer;
         private readonly Text _headerText;
         private readonly Text _detailText;
+        private readonly Text _emptyText;
+        private readonly Button _filterButton;
+        private readonly Button _tierButton;
         private readonly Font _font;
         private readonly Dictionary<string, string> _supplyNameById = new Dictionary<string, string>(StringComparer.Ordinal);
         private readonly List<GameObject> _spawnedRows = new List<GameObject>();
@@ -80,7 +83,7 @@ namespace Rpg.Soundwell
                 _rootObject.transform,
                 "BestiaryModalBox",
                 new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                Vector2.zero, new Vector2(720f, 460f),
+                Vector2.zero, new Vector2(720f, 540f),
                 new Color(0.08f, 0.08f, 0.11f, 0.95f));
 
             _headerText = CreateText(
@@ -100,11 +103,23 @@ namespace Rpg.Soundwell
             var rowsGo = new GameObject("DossierRows", typeof(RectTransform));
             rowsGo.transform.SetParent(modal.transform, false);
             var rowsRect = rowsGo.GetComponent<RectTransform>();
-            rowsRect.anchorMin = new Vector2(0.04f, 0.05f);
+            rowsRect.anchorMin = new Vector2(0.04f, 0.14f);
             rowsRect.anchorMax = new Vector2(0.96f, 0.70f);
             rowsRect.offsetMin = Vector2.zero;
             rowsRect.offsetMax = Vector2.zero;
             _rowContainer = rowsGo.transform;
+
+            _emptyText = CreateText(modal.transform, "EmptyDossierLabel",
+                new Vector2(0.04f, 0.42f), new Vector2(0.96f, 0.58f),
+                _font, 14, TextAnchor.MiddleCenter, Color.white);
+            _emptyText.raycastTarget = false;
+
+            _filterButton = CreateActionButton(modal.transform, "ToggleUnstudiedFilterButton",
+                new Vector2(0.04f, 0.04f), new Vector2(0.49f, 0.12f),
+                "显示：全部图鉴", _font, true, () => TrySetUnstudiedOnly(!_unstudiedOnly));
+            _tierButton = CreateActionButton(modal.transform, "CycleDossierTierButton",
+                new Vector2(0.51f, 0.04f), new Vector2(0.96f, 0.12f),
+                "类型：全部", _font, true, () => TrySetTierFilter(NextTier(_tierFilter)));
 
             _visible = false;
             _rootObject.SetActive(false);
@@ -248,6 +263,15 @@ namespace Rpg.Soundwell
             List<RpgWorld500xDangerZoneDossier> visibleDossiers =
                 facade.ThreatCodex.FilterDossiers(layout, unstudiedOnly: _unstudiedOnly, tierFilter: _tierFilter);
 
+            _filterButton.GetComponentInChildren<Text>(true).text =
+                _unstudiedOnly ? "显示：未研读" : "显示：全部图鉴";
+            _tierButton.GetComponentInChildren<Text>(true).text =
+                "类型：" + (_tierFilter.HasValue ? GetTierLabelZh(_tierFilter.Value) : "全部");
+            _emptyText.text = _unstudiedOnly && _studiedCount == _totalDossierCount
+                ? "本境图鉴均已研读，切换全部图鉴可回顾战术。"
+                : "没有符合当前筛选的图鉴，请调整筛选条件。";
+            _emptyText.gameObject.SetActive(visibleDossiers.Count == 0);
+
             const float rowHeight = 52f;
             const float spacing = 8f;
             for (int i = 0; i < visibleDossiers.Count; i++)
@@ -310,6 +334,17 @@ namespace Rpg.Soundwell
                 _detailText.text = "战术建议：" + studied.Profile.CounterplayNoteZh + routeSummary;
                 _bootstrapper.StatusHud.SyncFromDriver(_bootstrapper.Driver);
                 Refresh();
+            }
+        }
+
+        private static RpgWorld500xThreatTier? NextTier(RpgWorld500xThreatTier? tier)
+        {
+            if (!tier.HasValue) return RpgWorld500xThreatTier.Skirmisher;
+            switch (tier.Value)
+            {
+                case RpgWorld500xThreatTier.Skirmisher: return RpgWorld500xThreatTier.ElitePatrol;
+                case RpgWorld500xThreatTier.ElitePatrol: return RpgWorld500xThreatTier.HazardBoss;
+                default: return null;
             }
         }
 
@@ -522,7 +557,13 @@ namespace Rpg.Soundwell
 
         private static Font ResolveUiFont()
         {
-            Font font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            Font font = Resources.Load<Font>("Soundwell/Fonts/SoundwellChinese");
+            if (font != null)
+            {
+                return font;
+            }
+
+            font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             if (font == null)
             {
                 font = Resources.GetBuiltinResource<Font>("Arial.ttf");
