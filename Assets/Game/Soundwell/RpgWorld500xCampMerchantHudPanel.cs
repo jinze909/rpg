@@ -292,7 +292,7 @@ namespace Rpg.Soundwell
             _claimBountiesButton = SpawnRow(
                 "ClaimAllBountiesRow",
                 bounties.Count,
-                44f,
+                rowHeight,
                 spacing,
                 "一次性结算本区域全部已完成悬赏契约",
                 anyReady ? "领取已完成悬赏" : "暂无可领",
