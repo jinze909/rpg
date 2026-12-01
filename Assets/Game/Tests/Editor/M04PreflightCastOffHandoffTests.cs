@@ -392,6 +392,7 @@ namespace Rpg.Tests.Editor
             try
             {
                 Keyboard keyboard = InputSystem.AddDevice<Keyboard>();
+                Gamepad gamepad = InputSystem.AddDevice<Gamepad>();
                 EditorSceneManager.LoadSceneInPlayMode(
                     "Assets/Game/Scenes/Bootstrap.unity",
                     new LoadSceneParameters(LoadSceneMode.Single));
@@ -447,11 +448,20 @@ namespace Rpg.Tests.Editor
                 yield return Interact(input, keyboard);
                 yield return WalkAxis(input, keyboard, dock, Key.W, 15.25f);
                 yield return WalkAxis(input, keyboard, dock, Key.D, 35.25f);
-                yield return Interact(input, keyboard);
+                input.Press(gamepad.buttonSouth);
+                yield return null;
+                yield return null;
+                yield return null;
                 Assert.That(dock.Readiness, Is.Not.Null);
                 Assert.That(dock.Readiness.ConfirmButton.interactable, Is.True);
-                Assert.That(M04DepartureFacts.TryRead(read, out _), Is.False);
-                dock.Readiness.ConfirmButton.onClick.Invoke();
+                Assert.That(M04DepartureFacts.TryRead(read, out _), Is.False,
+                    "The button that opens the ledger must not confirm it in the same press.");
+                input.Release(gamepad.buttonSouth);
+                yield return null;
+                input.Press(gamepad.buttonSouth);
+                yield return null;
+                input.Release(gamepad.buttonSouth);
+                yield return null;
                 Assert.That(M04DepartureFacts.TryRead(read, out M04DepartureRecord? manifest), Is.True);
                 Assert.That(manifest.Value.AssignedCrew, Is.EqualTo(3));
                 Assert.That(manifest.Value.ReturneesToBook, Is.EqualTo(3));

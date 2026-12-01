@@ -41,6 +41,7 @@ namespace Rpg.Soundwell
         private readonly bool official;
         private bool hullVerified;
         private bool tenderVerified;
+        private bool ledgerInspectionPending;
         private bool disposed;
         private float viewportAspect;
         private string shownStation;
@@ -188,6 +189,13 @@ namespace Rpg.Soundwell
                 return;
             }
 
+            if (ledgerInspectionPending)
+            {
+                ledgerInspectionPending = false;
+                OpenReadiness();
+                return;
+            }
+
             bool moved = explorer.StepMovement(frame.Movement, deltaTime);
             hero.Sync(explorer.Position, explorer.Facing, moved ? RpgActorVisualState.Moving :
                 RpgActorVisualState.Idle, deltaTime);
@@ -239,7 +247,9 @@ namespace Rpg.Soundwell
                     if (tenderVerified) lastInspectedStation = nearby.Id;
                     break;
                 case "ledger":
-                    OpenReadiness();
+                    // The interact button also drives UGUI Submit. Give the
+                    // new confirmation button focus on the next input frame.
+                    ledgerInspectionPending = true;
                     break;
             }
         }
