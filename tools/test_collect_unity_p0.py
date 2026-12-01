@@ -979,6 +979,54 @@ class PendingBranchCleanupWorkflowTests(unittest.TestCase):
         self.assertEqual(calls[-1], ("DELETE", "/git/refs/heads/" + name))
 
 
+    def test_closed_head_index_requires_same_repo_name_and_exact_sha(self):
+        scope = self.load_cleanup()
+        repo = {"full_name": "jinze909/rpg"}
+        sha, name = "a" * 40, "codex/pending/closed-example"
+        scope["paged"] = lambda path: [
+            {"number": 1, "head": {"repo": repo, "ref": name, "sha": sha}},
+            {"number": 2, "head": {"repo": {"full_name": "other/rpg"}, "ref": name, "sha": sha}},
+            {"number": 3, "head": {"repo": repo, "ref": "other", "sha": sha}},
+            {"number": 4, "head": {"repo": None, "ref": name, "sha": sha}},
+        ]
+        index = scope["closed_head_index"]()
+        self.assertEqual(dict(index), {(name, sha): {1}})
+        self.assertFalse(index.get((name, "b" * 40)))
+        self.assertFalse(index.get((name + "-other", sha)))
+
+    def test_archive_tag_deletion_is_exact_live_and_dry_run_safe(self):
+        name, sha = "codex/pending/closed-example", "a" * 40
+        obj = {"type": "commit", "sha": sha}
+        live = {"state": "closed", "head": {"ref": name, "sha": sha,
+                "repo": {"full_name": "jinze909/rpg"}}, "base": {"ref": "codex/dev"}}
+        for ref, pr, current, dry, expected in (
+            ("refs/tags/archive/closed-example", live, obj, False, True),
+            ("refs/tags/archive/closed-example-" + sha[:7], live, obj, False, True),
+            ("refs/tags/archive/closed-example", live, obj, True, False),
+            ("refs/tags/archive/closed-example", dict(live, state="open"), obj, False, False),
+            ("refs/tags/archive/closed-example", live, {"type": "commit", "sha": "b" * 40}, False, False),
+            ("refs/tags/archive/other", live, obj, False, False),
+            ("refs/tags/archive-other", live, obj, False, False),
+        ):
+            with self.subTest(ref=ref, dry=dry, expected=expected):
+                scope = self.load_cleanup()
+                scope["DRY"] = dry
+                writes = []
+                def api(method, path, *args, **kwargs):
+                    if method == "DELETE":
+                        writes.append(path)
+                        return None
+                    if path == "/pulls/1":
+                        return pr
+                    if path.startswith("/git/ref/tags/"):
+                        return {"object": current}
+                    self.fail("Unexpected API " + method + " " + path)
+                scope["api"] = api
+                scope["drop_redundant_archive_tag"](
+                    {"ref": ref, "object": obj}, {(name, sha): {1}})
+                self.assertEqual(writes, ["/git/" + ref] if expected else [])
+
+
 class UnityTestManifestPreflightTests(unittest.TestCase):
     def test_live_editor_unitytests_are_registered_before_unity_starts(self):
         root = Path(__file__).resolve().parents[1]
