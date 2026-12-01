@@ -1,5 +1,7 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
+using GamingIsLove.ORKFramework;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -7,9 +9,7 @@ using UnityEngine.UI;
 namespace Rpg.Soundwell
 {
     /// <summary>
-    /// Runs the S00 bridgehead as a real ORK encounter. The three player
-    /// rescuers and the far-bank guard squad are registered by OrkPartyBridge;
-    /// this class only presents the live ORK chooser and accepted actions.
+    /// Runs the solo S00 defence using ORK actions and the existing bridge sprites.
     /// </summary>
     public sealed class WhitewaterDefenseEncounter : MonoBehaviour
     {
@@ -20,14 +20,14 @@ namespace Rpg.Soundwell
         // ORK diagnostics stay in logs, never in HUD dialogue or titles.
         private const string PlayerCopyTitleEnglish = "WHITEWATER BRIDGEHEAD";
         private const string PlayerCopyTitleChinese = "白水渡桥头";
-        private const string PlayerCopyPreparingEnglish = "The defenders are gathering at the bridge…";
-        private const string PlayerCopyPreparingChinese = "守桥的人正在桥头集结……";
+        private const string PlayerCopyPreparingEnglish = "Shen Li takes the cable. Hold the crossing.";
+        private const string PlayerCopyPreparingChinese = "沈砾握住缆索。守住渡口。";
         private const string PlayerCopyUnavailableEnglish = "The defence could not begin. Return to the harbor entrance.";
         private const string PlayerCopyUnavailableChinese = "守桥行动未能开始。请返回港口入口。";
         private const string PlayerCopyStartFailureEnglish = "The defence could not start. Regroup and try again.";
         private const string PlayerCopyStartFailureChinese = "守桥行动未能开始。重新整队，再试一次。";
-        private const string PlayerCopyFirstTurnEnglish = "Spearmen are closing in. Your defenders are taking position…";
-        private const string PlayerCopyFirstTurnChinese = "持矛的人正在逼近，守桥的人正在各就各位……";
+        private const string PlayerCopyFirstTurnEnglish = "The spearmen lower their pikes.";
+        private const string PlayerCopyFirstTurnChinese = "持矛的人压低矛尖。";
         private const string PlayerCopyInactiveEnglish = "The defence did not begin. Regroup and try again.";
         private const string PlayerCopyInactiveChinese = "桥头防守尚未开始。重新整队，再试一次。";
         private const string PlayerCopyDefeatEnglish = "The spearmen still hold the span. Regroup and try again.";
@@ -53,14 +53,36 @@ namespace Rpg.Soundwell
         // synchronously to reject duplicate gamepad Submit/cached callbacks.
         private bool retryArmed;
         private float layoutAspect = -1f;
-private sealed class StatusCard { public GameObject Root; public Outline Border; public Text Label; public RectTransform FillRect; public Image FillImage; public float BarWidth; }
-private readonly System.Collections.Generic.List<StatusCard> allyCards = new System.Collections.Generic.List<StatusCard>();
+        private sealed class StatusCard
+        {
+            public GameObject Root;
+            public Text Label;
+            public RectTransform Track;
+            public RectTransform Fill;
+        }
+
+        private StatusCard heroCard;
         private StatusCard enemyCard;
+        private RectTransform objectivePanel;
+        private RectTransform commandPanel;
+        private List<Combatant> originalBattleMembers;
+        private WhitewaterPrelude stage;
+        private float commandReadyAt;
+        private float guardStartedAt = float.NegativeInfinity;
+        private float heroAttackAt = float.NegativeInfinity;
+        private float enemyAttackAt = float.NegativeInfinity;
+        private int previousHeroHp;
+        private int previousEnemyHp;
+        private float heroHitAt = float.NegativeInfinity;
+        private float enemyHitAt = float.NegativeInfinity;
+        private const float ExchangeSeconds = 0.34f;
         public bool IsActive => active;
         public bool IsReady => party != null && party.IsReady;
         public bool BattleInProgress => party != null && party.BattleInProgress;
-        public bool CanAttack => party != null && party.ReadyBaseAttackerIndex >= 0;
-        public bool CanGuard => party != null && party.CanGuard(party.ChoosingRescuerIndex);
+        public bool CanAttack => party != null && Time.unscaledTime >= commandReadyAt &&
+            party.ReadyBaseAttackerIndex == 0;
+        public bool CanGuard => party != null && Time.unscaledTime >= commandReadyAt &&
+            party.CanGuard(0);
         public int ChoosingRescuerIndex => party != null ? party.ChoosingRescuerIndex : -1;
         public string InitializationError => party != null ? party.InitializationError : "ORK party is missing.";
 
@@ -86,7 +108,7 @@ private readonly System.Collections.Generic.List<StatusCard> allyCards = new Sys
                 Stop();
         }
 
-        public bool Begin(Action<bool> completed)
+        public bool Begin(Action<bool> completed, WhitewaterPrelude bridgeStage = null)
         {
             if (active)
                 return false;
@@ -100,6 +122,7 @@ private readonly System.Collections.Generic.List<StatusCard> allyCards = new Sys
             }
 
             onCompleted = completed;
+            stage = bridgeStage;
             active = true;
             retryArmed = false;
             SoundwellInputAdapter.SetUiContext();
@@ -147,6 +170,7 @@ private readonly System.Collections.Generic.List<StatusCard> allyCards = new Sys
             if (party.BattleStarted)
                 party.ResetEncounter();
 
+            WatchSoloBattle();
             if (!party.TryStartDirectEncounter())
             {
                 ShowRetry(PlayerCopyStartFailureEnglish,
@@ -181,8 +205,11 @@ private readonly System.Collections.Generic.List<StatusCard> allyCards = new Sys
 
             while (active)
             {
+                PresentExchange();
                 if (party.EncounterWon)
                 {
+                    yield return new WaitForSecondsRealtime(ExchangeSeconds);
+                    PresentExchange();
                     ShowVictory();
                     yield break;
                 }
@@ -199,47 +226,108 @@ private readonly System.Collections.Generic.List<StatusCard> allyCards = new Sys
             }
         }
 
+        private void WatchSoloBattle()
+        {
+            if (originalBattleMembers == null)
+            {
+                originalBattleMembers = new List<Combatant>(party.PlayerGroup.GetBattle());
+                party.PlayerGroup.SetBattleGroup(new List<Combatant> { party.Members[0] }, false);
+                party.Members[0].Events.CurrentActionChangedSimple += OnHeroActionChanged;
+                party.Beast.Events.CurrentActionChangedSimple += OnEnemyActionChanged;
+            }
+            previousHeroHp = party.Members[0].Status[OrkPartyBridge.HealthStatusIndex].GetValue();
+            previousEnemyHp = party.Beast.Status[OrkPartyBridge.HealthStatusIndex].GetValue();
+            commandReadyAt = 0f;
+            heroAttackAt = enemyAttackAt = guardStartedAt = float.NegativeInfinity;
+            heroHitAt = enemyHitAt = float.NegativeInfinity;
+            stage?.PresentDefenseExchange(0f, 0f, false, false, false, false, false);
+        }
+
+        private void OnHeroActionChanged()
+        {
+            BaseAction action = party.Members[0].Actions.Current;
+            if (action == null)
+                return;
+            if (action.IsType(ActionType.Attack) || action.IsType(ActionType.Ability))
+                heroAttackAt = Time.unscaledTime;
+            if (action.IsType(ActionType.Defend))
+                guardStartedAt = Time.unscaledTime;
+        }
+
+        private void OnEnemyActionChanged()
+        {
+            BaseAction action = party.Beast.Actions.Current;
+            if (action != null && (action.IsType(ActionType.Attack) || action.IsType(ActionType.Ability)))
+                enemyAttackAt = Time.unscaledTime;
+        }
+
+        private void PresentExchange()
+        {
+            int heroHp = party.Members[0].Status[OrkPartyBridge.HealthStatusIndex].GetValue();
+            int enemyHp = party.Beast.Status[OrkPartyBridge.HealthStatusIndex].GetValue();
+            float now = Time.unscaledTime;
+            if (heroHp < previousHeroHp)
+                heroHitAt = now;
+            if (enemyHp < previousEnemyHp)
+                enemyHitAt = now;
+            if (heroHp < previousHeroHp || enemyHp < previousEnemyHp)
+                stage?.PlayDefenseContact(now - guardStartedAt < ExchangeSeconds && heroHp < previousHeroHp);
+            previousHeroHp = heroHp;
+            previousEnemyHp = enemyHp;
+            stage?.PresentDefenseExchange(ActionReach(now - heroAttackAt), ActionReach(now - enemyAttackAt),
+                party.Members[0].Battle.Defending || now - guardStartedAt < ExchangeSeconds,
+                now - heroHitAt < 0.12f, now - enemyHitAt < 0.12f,
+                party.Beast.Status.IsDead, party.Members[0].Status.IsDead);
+            UpdateStatusCard(heroCard, party.Members[0], Copy("YOU", "你"), now - heroHitAt < 0.12f);
+            UpdateStatusCard(enemyCard, party.Beast, Copy("SPEARMEN", "持矛小队"), now - enemyHitAt < 0.12f);
+        }
+
+        private static float ActionReach(float elapsed)
+        {
+            if (elapsed < 0f || elapsed >= ExchangeSeconds)
+                return 0f;
+            // The ORK action has already started; show contact first and recover.
+            return 1f - elapsed / ExchangeSeconds;
+        }
+
         public bool TryAttack()
         {
-            if (!active || !BattleInProgress || party == null)
+            if (!active || !CanAttack || !party.TryAttackBeast())
                 return false;
-            return party.TryAttackBeast();
+            commandReadyAt = Time.unscaledTime + ExchangeSeconds;
+            return true;
         }
 
         public bool TryGuard()
         {
-            if (!active || !BattleInProgress || party == null)
+            if (!active || !CanGuard || !party.TryGuard())
                 return false;
-            return party.TryGuard();
+            commandReadyAt = Time.unscaledTime + ExchangeSeconds;
+            return true;
         }
 
         private void RefreshReadout()
         {
-            if (party == null || !party.BattleInProgress)
-               { HideStatusCards();  return; }
+            bool heroReady = party.ChoosingRescuerIndex == 0;
+            bool enemyStriking = Time.unscaledTime - enemyAttackAt < ExchangeSeconds;
+            SetReadout(
+                enemyStriking ? "The spear line thrusts." :
+                    heroReady ? "Strike the spear line or brace for its next thrust." :
+                    "Shen Li is working the cable.",
+                enemyStriking ? "矛尖刺了过来。" :
+                    heroReady ? "攻击持矛的人，或防御下一次突刺。" :
+                    "沈砾正在处理缆索。");
 
-            string snapshot = party.BuildBattleReadout(
-                Copy("HOLD THE CROSSING", "守住渡口"),
-                Copy("Defender", "守桥队员"),
-                Copy("Spear squad", "持矛小队"), includeMoveBudget: false);
-            readoutEnglish = null;
-            readoutChinese = null;
-            readout.text =FormatCompactReadout( snapshot);
-                        RefreshStatusCards();
             attackButton.interactable = CanAttack;
             guardButton.interactable = CanGuard;
-            // A gamepad can remain focused on Attack while ORK only permits
-            // Guard this turn. Restore a legal command without stealing the
-            // player's intentional focus on Leave or another enabled button.
             EventSystem eventSystem = EventSystem.current;
-            if (eventSystem != null)
-            {
-                Button candidate = ChooseAvailableActionFocus(
-                    eventSystem.currentSelectedGameObject, attackButton, guardButton,
-                    retreatButton);
-                if (candidate != null)
-                    eventSystem.SetSelectedGameObject(candidate.gameObject);
-            }
+            if (eventSystem == null)
+                return;
+
+            Button candidate = ChooseAvailableActionFocus(
+                eventSystem.currentSelectedGameObject, attackButton, guardButton, retreatButton);
+            if (candidate != null)
+                eventSystem.SetSelectedGameObject(candidate.gameObject);
         }
 
         // Only repairs stale/disabled selection; an intentional valid choice
@@ -368,8 +456,20 @@ private readonly System.Collections.Generic.List<StatusCard> allyCards = new Sys
                 StopCoroutine(encounterRoutine);
                 encounterRoutine = null;
             }
+            if (originalBattleMembers != null)
+            {
+                party.Members[0].Events.CurrentActionChangedSimple -= OnHeroActionChanged;
+                party.Beast.Events.CurrentActionChangedSimple -= OnEnemyActionChanged;
+            }
             if (party != null && party.BattleStarted)
                 party.ResetEncounter();
+            if (originalBattleMembers != null)
+            {
+                if (ORK.Initialized)
+                    party.PlayerGroup.SetBattleGroup(originalBattleMembers, false);
+                originalBattleMembers = null;
+            }
+            stage = null;
             if (hud != null)
             {
                 Canvas retiringHud = hud;
@@ -382,7 +482,7 @@ private readonly System.Collections.Generic.List<StatusCard> allyCards = new Sys
                 // Destroy happens after the current frame. Deactivate now so
                 // stale Attack/Guard/Continue can never receive another click.
                 retiringHud.gameObject.SetActive(false);
-                Destroy(retiringHud.gameObject);
+                SoundwellUiTheme.SafeDestroyCanvas(retiringHud.gameObject);
             }
             onCompleted = null;
         }
@@ -400,46 +500,25 @@ private readonly System.Collections.Generic.List<StatusCard> allyCards = new Sys
             scaler.matchWidthOrHeight = 0.5f;
             hud.gameObject.AddComponent<GraphicRaycaster>();
 
-            var backdropObject = new GameObject("S00 bridgehead defence backdrop",
-                typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
-            backdropObject.transform.SetParent(hud.transform, false);
-            var backdropRect = (RectTransform)backdropObject.transform;
-            backdropRect.anchorMin = Vector2.zero;
-            backdropRect.anchorMax = Vector2.one;
-            backdropRect.offsetMin = Vector2.zero;
-            backdropRect.offsetMax = Vector2.zero;
-            var backdrop = backdropObject.GetComponent<Image>();
-            backdrop.color = new Color(0.025f, 0.040f, 0.055f, 0.92f);
-            backdrop.raycastTarget = false;
-
-            CreatePanel("S00 battle top bar", new Vector2(0f, 234f),
-                new Vector2(880f, 40f), new Color(0.06f, 0.08f, 0.11f, 0.90f),
-                new Color(0.35f, 0.42f, 0.46f, 0.90f));
+            Color panel = new Color(0.06f, 0.08f, 0.11f, 0.96f);
+            Color border = new Color(0.46f, 0.41f, 0.32f, 0.98f);
+            objectivePanel = (RectTransform)CreatePanel("S00 bridgehead objective", Vector2.zero,
+                Vector2.zero, panel, border).transform;
             heading = SoundwellView.AddLabel(hud.transform,
-                Copy(PlayerCopyTitleEnglish, PlayerCopyTitleChinese), 22,
-                          Brass, new Vector2(0f, 234f), new Vector2(820f, 34f));
-                          heading.alignment = TextAnchor.MiddleCenter;
-          CreatePanel("S00 bridge defence readout bar", new Vector2(0f, 194f),
-                new Vector2(856f, 32f), new Color(0.06f, 0.08f, 0.11f, 0.80f),
-                new Color(0.20f, 0.25f, 0.29f, 0.65f));
-          readout = SoundwellView.AddLabel(hud.transform,
+                Copy(PlayerCopyTitleEnglish, PlayerCopyTitleChinese), 19,
+                Brass, Vector2.zero, new Vector2(820f, 28f));
+            readout = SoundwellView.AddLabel(hud.transform,
                 Copy(PlayerCopyPreparingEnglish, PlayerCopyPreparingChinese),
-                            14, Ink, new Vector2(0f, 194f), new Vector2(840f, 30f));
-                            readout.gameObject.name = "S00 bridge defence readout";
-            readout.alignment = TextAnchor.MiddleCenter;
-            readout.horizontalOverflow = HorizontalWrapMode.Wrap;
-            readout.verticalOverflow = VerticalWrapMode.Overflow;
+                16, Ink, Vector2.zero, new Vector2(820f, 28f));
+            readout.gameObject.name = "S00 bridge defence readout";
             readout.resizeTextForBestFit = true;
-            readout.resizeTextMinSize = 11; readout.resizeTextMaxSize = 14; allyCards.Clear();
-            for (int i = 0; i < 3; i++)
-                allyCards.Add(CreateStatusCard("S00 ally card " + i,
-                    new Vector2(-322f, 144f - i * 50f), false));
-            enemyCard = CreateStatusCard("S00 enemy card",
-                new Vector2(322f, 144f), true);
-            CreatePanel("S00 battle command bar", new Vector2(0f, -214f),
-                new Vector2(880f, 68f), new Color(0.06f, 0.08f, 0.11f, 0.92f),
-                new Color(0.35f, 0.42f, 0.46f, 0.90f));
-            
+            readout.resizeTextMinSize = 12;
+            readout.resizeTextMaxSize = 16;
+            heroCard = CreateStatusCard("S00 hero health", new Color(0.38f, 0.75f, 0.54f));
+            enemyCard = CreateStatusCard("S00 enemy health", new Color(0.84f, 0.42f, 0.33f));
+            commandPanel = (RectTransform)CreatePanel("S00 battle command bar", Vector2.zero,
+                Vector2.zero, panel, border).transform;
+
             attackButton = CreateButton("S00 ORK attack", Copy("Attack", "攻击"),
                 new Vector2(-320f, -190f), () => TryAttack());
             guardButton = CreateButton("S00 ORK guard", Copy("Guard", "防御"),
@@ -483,69 +562,47 @@ private readonly System.Collections.Generic.List<StatusCard> allyCards = new Sys
                 ? 16f / 9f : aspect;
             layoutAspect = aspect;
             bool compact = aspect <= 1.35f;
-
-            // The portrait menu needs a compact horizontal arrangement.
-            // Ultrawide screens are the inverse problem: CanvasScaler makes
-            // the logical height too short for fixed +/-190 UI positions,
-            // clipping ORK commands and the only safe retreat route.
-            Vector2 vertical = VerticalHudSlots(aspect);
-            bool shallow = aspect > 2.55f;
-            float actionY = vertical.y;
-            PositionButton(attackButton, compact
-                ? new Vector2(-84f, -160f) : new Vector2(-320f, actionY));
-            PositionButton(guardButton, compact
-                ? new Vector2(84f, -160f) : new Vector2(-160f, actionY));
-            PositionButton(retryButton, compact
-                ? new Vector2(0f, -160f) : new Vector2(0f, actionY));
-            PositionButton(continueButton, compact
-                ? new Vector2(0f, -160f) : new Vector2(0f, actionY));
-            PositionButton(retreatButton, compact
-                ? new Vector2(0f, -235f) : new Vector2(320f, actionY));
-
-            // CanvasScaler's 0.5 MatchWidthOrHeight is the geometric
-            // mean: logical width = sqrt(referenceWidth * referenceHeight
-            // * viewportAspect). Preserve a margin on narrow screens.
-            float width = Mathf.Min(820f, Mathf.Max(240f,
+            float halfHeight = 0.5f * Mathf.Sqrt(960f * 540f / aspect);
+            float width = Mathf.Min(820f, Mathf.Max(200f,
                 Mathf.Sqrt(960f * 540f * aspect) - 40f));
+            float actionY = compact ? -halfHeight + 98f : Mathf.Max(-214f, -halfHeight + 38f);
+            float actionX = compact ? Mathf.Min(84f, width * 0.25f) : -Mathf.Min(320f, width * 0.4f);
+            float leaveY = compact ? actionY - 60f : actionY;
+            float leaveX = compact ? 0f : -actionX;
+            Vector2 attackPosition = new Vector2(compact ? -actionX : actionX, actionY);
+            Vector2 guardPosition = new Vector2(compact ? actionX : actionX * 0.5f, actionY);
+            float buttonWidth = compact ? Mathf.Min(148f, width * 0.46f) : 148f;
+            PositionButton(attackButton, attackPosition, buttonWidth);
+            PositionButton(guardButton, guardPosition, buttonWidth);
+            PositionButton(retryButton, new Vector2(0f, actionY), buttonWidth);
+            PositionButton(continueButton, new Vector2(0f, actionY), buttonWidth);
+            PositionButton(retreatButton, new Vector2(leaveX, leaveY), buttonWidth);
+            if (commandPanel != null)
+            {
+                commandPanel.anchoredPosition = new Vector2(0f, (actionY + leaveY) * 0.5f);
+                commandPanel.sizeDelta = new Vector2(width + 16f, actionY - leaveY + 64f);
+            }
+
+            float titleY = halfHeight - 26f;
             if (heading != null)
             {
-                heading.rectTransform.anchoredPosition =
-                    new Vector2(0f, vertical.x);
-                heading.rectTransform.SetSizeWithCurrentAnchors(
-                    RectTransform.Axis.Horizontal, width);
+                heading.rectTransform.anchoredPosition = new Vector2(0f, titleY);
+                heading.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, width);
             }
             if (readout != null)
             {
-                readout.rectTransform.anchoredPosition = new Vector2(0f,
-                    shallow ? 0f : 28f);
-                readout.rectTransform.SetSizeWithCurrentAnchors(
-                    RectTransform.Axis.Horizontal, width);
-                readout.rectTransform.SetSizeWithCurrentAnchors(
-                    RectTransform.Axis.Vertical,
-                    shallow ? Mathf.Clamp(
-                        Mathf.Sqrt(960f * 540f / aspect) - 170f, 100f, 250f)
-                    : 250f);
+                readout.rectTransform.anchoredPosition = new Vector2(0f, titleY - 28f);
+                readout.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, width);
+                readout.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, 30f);
             }
-            if (!compact && !shallow)
+            if (objectivePanel != null)
             {
-                // Preserve the previously verified landscape command targets.
-                PositionButton(attackButton, new Vector2(-320f, -214f));
-                PositionButton(guardButton, new Vector2(-160f, -214f));
-                PositionButton(retryButton, new Vector2(0f, -214f));
-                PositionButton(continueButton, new Vector2(0f, -214f));
-                PositionButton(retreatButton, new Vector2(320f, -214f));
-                if (heading != null)
-                    heading.rectTransform.anchoredPosition = new Vector2(0f, 234f);
+                objectivePanel.anchoredPosition = new Vector2(0f, titleY - 40f);
+                objectivePanel.sizeDelta = new Vector2(width + 16f, 110f);
             }
-            if (readout != null)
-            {
-                readout.rectTransform.anchoredPosition =
-                    new Vector2(0f, shallow ? vertical.x - 36f : 194f);
-                readout.rectTransform.SetSizeWithCurrentAnchors(
-                    RectTransform.Axis.Horizontal, width);
-                readout.rectTransform.SetSizeWithCurrentAnchors(
-                    RectTransform.Axis.Vertical, 30f);
-            }
+            float cardWidth = Mathf.Min(236f, width * 0.5f - 10f);
+            LayoutStatusCard(heroCard, new Vector2(-width * 0.25f, titleY - 64f), cardWidth);
+            LayoutStatusCard(enemyCard, new Vector2(width * 0.25f, titleY - 64f), cardWidth);
         }
 
         // Full-height 16:9 and portrait keep their existing HUD positions.
@@ -559,10 +616,16 @@ private readonly System.Collections.Generic.List<StatusCard> allyCards = new Sys
                 Mathf.Max(-190f, -halfHeight + 38f));
         }
 
-        private static void PositionButton(Button button, Vector2 position)
+        private static void PositionButton(Button button, Vector2 position, float width)
         {
-            if (button != null)
-                ((RectTransform)button.transform).anchoredPosition = position;
+            if (button == null)
+                return;
+            var rect = (RectTransform)button.transform;
+            rect.anchoredPosition = position;
+            rect.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, width);
+            Text label = button.GetComponentInChildren<Text>(true);
+            if (label != null)
+                label.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, width - 8f);
         }
 
         private Button CreateButton(string objectName, string caption,
@@ -608,6 +671,10 @@ private readonly System.Collections.Generic.List<StatusCard> allyCards = new Sys
                 heading.text = Copy(PlayerCopyTitleEnglish, PlayerCopyTitleChinese);
                 heading.font = font;
             }
+            if (heroCard != null)
+                heroCard.Label.font = font;
+            if (enemyCard != null)
+                enemyCard.Label.font = font;
             RefreshButtonCaption(attackButton, "Attack", "攻击", font);
             RefreshButtonCaption(guardButton, "Guard", "防御", font);
             RefreshButtonCaption(retryButton, "Retry", "重试", font);
@@ -618,7 +685,7 @@ private readonly System.Collections.Generic.List<StatusCard> allyCards = new Sys
                 readout.font = font;
                 if (readoutEnglish != null && readoutChinese != null)
                     readout.text = Copy(readoutEnglish, readoutChinese);
-                else if (BattleInProgress)
+                if (BattleInProgress)
                     RefreshReadout();
             }
         }
@@ -671,132 +738,54 @@ private readonly System.Collections.Generic.List<StatusCard> allyCards = new Sys
             outline.effectDistance = new Vector2(1.5f, -1.5f);
             return panel;
         }
-        
-        private StatusCard CreateStatusCard(string objectName, Vector2 position, bool isEnemy)
+
+        private StatusCard CreateStatusCard(string name, Color fillColor)
         {
-            const float cardWidth = 236f;
-            const float cardHeight = 42f;
-            const float barWidth = 216f;
-            Color border = isEnemy
-                ? new Color(0.68f, 0.28f, 0.26f, 0.90f)
-                : new Color(0.45f, 0.52f, 0.58f, 0.85f);
-            GameObject root = CreatePanel(objectName, position, new Vector2(cardWidth, cardHeight),
-                new Color(0.06f, 0.08f, 0.11f, 0.90f), border);
-
-            Text label = SoundwellView.AddLabel(root.transform, string.Empty, 13,
-                Ink, new Vector2(0f, 8f), new Vector2(barWidth, 20f));
-            label.alignment = TextAnchor.MiddleLeft;
-            label.resizeTextForBestFit = true;
-            label.resizeTextMinSize = 10;
-            label.resizeTextMaxSize = 13;
-
-            var track = new GameObject(objectName + " hp track",
-                typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+            var root = CreatePanel(name, Vector2.zero, Vector2.zero,
+                new Color(0.09f, 0.12f, 0.14f), new Color(0.40f, 0.44f, 0.44f));
+            Text label = SoundwellView.AddLabel(root.transform, string.Empty, 14,
+                Ink, new Vector2(0f, 7f), new Vector2(236f, 18f));
+            var track = new GameObject(name + " track", typeof(RectTransform), typeof(Image));
             track.transform.SetParent(root.transform, false);
-            var trackRect = (RectTransform)track.transform;
-            trackRect.anchorMin = trackRect.anchorMax = new Vector2(0.5f, 0.5f);
-            trackRect.pivot = new Vector2(0f, 0.5f);
-            trackRect.anchoredPosition = new Vector2(-barWidth * 0.5f, -11f);
-            trackRect.sizeDelta = new Vector2(barWidth, 8f);
-            var trackImage = track.GetComponent<Image>();
-            trackImage.color = new Color(0.14f, 0.17f, 0.20f, 0.95f);
-            trackImage.raycastTarget = false;
+            RectTransform trackRect = (RectTransform)track.transform;
+            trackRect.anchoredPosition = new Vector2(0f, -9f);
+            track.GetComponent<Image>().color = new Color(0.20f, 0.23f, 0.26f);
+            track.GetComponent<Image>().raycastTarget = false;
 
-            var fill = new GameObject(objectName + " hp fill",
-                typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+            var fill = new GameObject(name + " fill", typeof(RectTransform), typeof(Image));
             fill.transform.SetParent(track.transform, false);
-            var fillRect = (RectTransform)fill.transform;
+            RectTransform fillRect = (RectTransform)fill.transform;
             fillRect.anchorMin = fillRect.anchorMax = new Vector2(0f, 0.5f);
             fillRect.pivot = new Vector2(0f, 0.5f);
             fillRect.anchoredPosition = Vector2.zero;
-            fillRect.sizeDelta = new Vector2(barWidth, 8f);
-            var fillImage = fill.GetComponent<Image>();
-            fillImage.color = isEnemy
-                ? new Color(0.76f, 0.25f, 0.23f, 1f)
-                : new Color(0.32f, 0.72f, 0.44f, 1f);
-            fillImage.raycastTarget = false;
-
+            fillRect.sizeDelta = new Vector2(0f, 6f);
+            fill.GetComponent<Image>().color = fillColor;
+            fill.GetComponent<Image>().raycastTarget = false;
             root.SetActive(false);
-            return new StatusCard
-            {
-                Root = root,
-                Border = root.GetComponent<Outline>(),
-                Label = label,
-                FillRect = fillRect,
-                FillImage = fillImage,
-                BarWidth = barWidth
-            };
+            return new StatusCard { Root = root, Label = label, Track = trackRect, Fill = fillRect };
         }
 
-        private static string FormatCompactReadout(string snapshot)
+        private static void LayoutStatusCard(StatusCard card, Vector2 position, float width)
         {
-            if (string.IsNullOrWhiteSpace(snapshot))
-                return string.Empty;
-            string[] lines = snapshot.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries);
-            return string.Join("  |  ", lines);
-        }
-
-        private void HideStatusCards()
-        {
-            for (int i = 0; i < allyCards.Count; i++)
-                if (allyCards[i]?.Root != null)
-                    allyCards[i].Root.SetActive(false);
-            if (enemyCard?.Root != null)
-                enemyCard.Root.SetActive(false);
-        }
-        
-        private void RefreshStatusCards()
-        {
-            if (party == null || !party.BattleInProgress)
-            {
-                HideStatusCards();
+            if (card == null)
                 return;
-            }
-            OrkPartyBridge.BattleUnitSnapshot[] snapshots = party.CaptureBattleSnapshots(
-                Copy("Defender", "守桥队员"), Copy("Spear squad", "持矛小队"));
-            int allyIndex = 0;
-            bool enemyUpdated = false;
-            for (int i = 0; i < snapshots.Length; i++)
-            {
-                OrkPartyBridge.BattleUnitSnapshot unit = snapshots[i];
-                float ratio = unit.MaxHp > 0 ? Mathf.Clamp01((float)unit.Hp / unit.MaxHp) : 0f;
-                if (unit.IsEnemy)
-                {
-                    if (enemyCard?.Root != null)
-                    {
-                        enemyCard.Root.SetActive(true);
-                        enemyCard.Label.text = unit.Name + "  HP " + unit.Hp + "/" + unit.MaxHp;
-                        enemyCard.FillRect.sizeDelta = new Vector2(enemyCard.BarWidth * ratio, 8f);
-                        enemyUpdated = true;
-                    }
-                    continue;
-                }
-                if (allyIndex >= allyCards.Count)
-                    continue;
-                StatusCard card = allyCards[allyIndex++];
-                if (card?.Root == null)
-                    continue;
-                card.Root.SetActive(true);
-                string tag = unit.IsChoosing ? Copy(" [TURN]", " [行动]")
-                    : unit.Defending ? Copy(" [GUARD]", " [防御]")
-                    : string.Empty;
-                card.Label.text = unit.Name + "  HP " + unit.Hp + "/" + unit.MaxHp + tag;
-                card.FillRect.sizeDelta = new Vector2(card.BarWidth * ratio, 8f);
-                card.FillImage.color = ratio > 0.35f
-                    ? new Color(0.32f, 0.72f, 0.44f, 1f)
-                    : new Color(0.86f, 0.58f, 0.22f, 1f);
-                card.Border.effectColor = unit.IsChoosing
-                    ? new Color(0.95f, 0.80f, 0.36f, 1f)
-                    : new Color(0.45f, 0.52f, 0.58f, 0.85f);
-                card.Border.effectDistance = unit.IsChoosing
-                    ? new Vector2(2.5f, -2.5f)
-                    : new Vector2(1.5f, -1.5f);
-            }
-            for (int i = allyIndex; i < allyCards.Count; i++)
-                if (allyCards[i]?.Root != null)
-                    allyCards[i].Root.SetActive(false);
-            if (!enemyUpdated && enemyCard?.Root != null)
-                enemyCard.Root.SetActive(false);
+            RectTransform rect = (RectTransform)card.Root.transform;
+            rect.anchoredPosition = position;
+            rect.sizeDelta = new Vector2(width, 34f);
+            card.Label.rectTransform.sizeDelta = new Vector2(width - 8f, 18f);
+            card.Track.sizeDelta = new Vector2(width - 12f, 6f);
+        }
+
+        private static void UpdateStatusCard(StatusCard card, Combatant combatant,
+            string name, bool hit)
+        {
+            var health = combatant.Status[OrkPartyBridge.HealthStatusIndex];
+            int hp = health.GetValue();
+            int max = Mathf.Max(1, health.GetMaxValue());
+            card.Root.SetActive(true);
+            card.Label.text = $"{name}  {hp}/{max}";
+            card.Label.color = hit ? new Color(1f, 0.58f, 0.45f) : Ink;
+            card.Fill.sizeDelta = new Vector2(card.Track.sizeDelta.x * Mathf.Clamp01((float)hp / max), 6f);
         }
     }
 }
