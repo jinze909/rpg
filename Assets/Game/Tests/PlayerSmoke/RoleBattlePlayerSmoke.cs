@@ -46,6 +46,10 @@ namespace Rpg.Soundwell
             smoke.width = width;
             smoke.height = height;
             Application.runInBackground = true;
+            // Xvfb need not grant foreground focus to the smoke window.
+            // Drive its own virtual device in explicit Input System updates.
+            InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
+            InputSystem.settings.updateMode = InputSettings.UpdateMode.ProcessEventsManually;
             Screen.SetResolution(smoke.width, smoke.height, FullScreenMode.Windowed);
             smoke.deadline = Time.realtimeSinceStartup + 75f;
         }
@@ -234,13 +238,16 @@ namespace Rpg.Soundwell
             try
             {
                 InputSystem.QueueStateEvent(mouse, released);
+                InputSystem.Update();
                 yield return null;
                 InputSystem.QueueStateEvent(mouse, pressed);
-                yield return null;
+                InputSystem.Update();
                 Require(mouse.leftButton.isPressed, "Input System did not receive the press in " + stage);
-                InputSystem.QueueStateEvent(mouse, released);
                 yield return null;
+                InputSystem.QueueStateEvent(mouse, released);
+                InputSystem.Update();
                 Require(!mouse.leftButton.isPressed, "Input System did not receive the release in " + stage);
+                yield return null;
                 Require(clicked, "UGUI did not dispatch the click in " + stage);
             }
             finally
