@@ -27,7 +27,7 @@
 python3 tools/narrative/lint_scripts.py docs/narrative --facts docs/narrative/NARRATIVE_FACTS.md
 ```
 
-每份稿的注记末尾有“新增细节（待确认）”一节，列出改写时补的对白和画面；跨文件的疑问见 [OPEN_QUESTIONS.md](OPEN_QUESTIONS.md)。
+每份稿的注记末尾有“新增细节（已确认 2026-12-01）”一节，列出改写时补的对白和画面，已由创作总监确认；改写时发现的跨文件疑问已全部裁决，裁决和改动见 [OPEN_QUESTIONS.md](OPEN_QUESTIONS.md)。
 
 ## 二、原有骨架与 v1.2 新增剧情写作设定
 

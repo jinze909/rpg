@@ -130,7 +130,7 @@
 ## 实现注记
 
 **出场**：你、沈砾、祁雀、阿鸢、欧林、小七、陶霁、伊蕾、韩峤（伊蕾、韩峤在标准路径中以其凭证和授权出现，不必到场）。
-**读取事实**：`truth_disclosure`、`shen_relation`、`pension_path`、`harbor_registration`、`han_ledger_use`、`supply_contract`、`voyage_path`、`qi_debt_known`、`survivor_liang`、`survivor_ruiya`、`st_states`。
+**读取事实**：`shen_relation`、`pension_path`、`harbor_registration`、`han_ledger_use`、`supply_contract`、`survivor_liang`、`survivor_ruiya`、`st_states`。
 **写入事实**：`landing_capacity`；`crew_ayuan_risk_acceptance`（已补齐准备／准备不足但明确接受／路线A不进入高风险哨位／未确认）；`final_route_choice`（A／B／C，只有实际确认启程才写入）；`crew_ayuan_assignment`（本人自愿值守／已落实替代班组／未落实）；确认启动封航下的终局行动。
 
 ### 一、伙伴场
@@ -202,8 +202,6 @@
 | 三·回退 | 阿鸢已经重伤或没能回来 | 他的去向和已付代价随队带回；重选 B/C 只能重新落实安全替代班组 |
 | 三·信件 | 推进前说明 | 已联络、确实愿寄出的消息之后可能走尾声信件；未开启的地区线和未查到的人只记为暂缓或下落待查，不凭空寄来完成通知 |
 
-### 待确认
+### 新增细节（已确认 2026-12-01）
 
-- 读取事实表列了 `truth_disclosure`、`voyage_path`、`qi_debt_known`，原稿正文没有写它们在本章如何被用到。
-- 新增细节（待确认）：船坞补帆的船工、倒扣的木箱和茶壶；沈砾倒出又装回工具袋；祁雀名册折角、做记号；阿鸢坐船舷拨弦、靠门框；海图上的四块镇纸；风灯油下去一截；起锚时阿鸢回到舵边、哼歌换词；沈砾替小七换扳手。
-- 正文标准路径让玩家在伙伴场说第二句、在风险处说第一句；原稿未规定哪一句为标准回答。
+- 船坞补帆的船工、倒扣的木箱和茶壶；沈砾倒出又装回工具袋；祁雀名册折角、做记号；阿鸢坐船舷拨弦、靠门框；海图上的四块镇纸；风灯油下去一截；起锚时阿鸢回到舵边、哼歌换词；沈砾替小七换扳手。
