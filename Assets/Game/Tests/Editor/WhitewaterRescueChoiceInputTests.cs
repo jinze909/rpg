@@ -1816,22 +1816,49 @@ namespace Rpg.Tests.Editor
                 "A real guard command should raise the hero's visible defence pose.");
             CaptureBridgeBattle(bridge, hud);
 
-            int enemyHp = enemy.Status[OrkPartyBridge.HealthStatusIndex].GetValue();
-            deadline = Time.realtimeSinceStartup + 8f;
-            while (!defence.CanAttack && Time.realtimeSinceStartup < deadline)
-                yield return null;
-            Assert.That(defence.CanAttack, Is.True, "A resolved Guard must give the hero a later turn.");
+            var enemyHealth = enemy.Status[OrkPartyBridge.HealthStatusIndex];
+            Assert.That(enemyHealth.GetValue(), Is.EqualTo(3),
+                "The opening must allow a short exchange before victory.");
+            Assert.That(hero.Status[OrkPartyBridge.HealthStatusIndex].GetMaxValue(), Is.EqualTo(5));
             var attack = hud.transform.Find("S00 ORK attack").GetComponent<Button>();
-            EventSystem.current.SetSelectedGameObject(attack.gameObject);
+            for (int expectedHp = 2; expectedHp >= 0; expectedHp--)
+            {
+                deadline = Time.realtimeSinceStartup + 8f;
+                while (!defence.CanAttack && Time.realtimeSinceStartup < deadline)
+                    yield return null;
+                Assert.That(defence.CanAttack, Is.True,
+                    "The hero must get another live command after defending or attacking.");
+                EventSystem.current.SetSelectedGameObject(attack.gameObject);
+                input.Press(pad.buttonSouth);
+                yield return null;
+                input.Release(pad.buttonSouth);
+                deadline = Time.realtimeSinceStartup + 5f;
+                while (enemyHealth.GetValue() > expectedHp && Time.realtimeSinceStartup < deadline)
+                    yield return null;
+                Assert.That(enemyHealth.GetValue(), Is.EqualTo(expectedHp),
+                    "Each selected Attack must deal one point of ORK damage.");
+                Assert.That(stage.ThirdBellStarted, Is.False,
+                    "The cable must wait for the player to confirm a real ORK victory.");
+            }
+
+            var continueButton = hud.transform.Find("S00 ORK continue").GetComponent<Button>();
+            deadline = Time.realtimeSinceStartup + 6f;
+            while (!continueButton.gameObject.activeInHierarchy && Time.realtimeSinceStartup < deadline)
+                yield return null;
+            Assert.That(party.EncounterWon, Is.True);
+            Assert.That(continueButton.gameObject.activeInHierarchy, Is.True);
+            EventSystem.current.SetSelectedGameObject(continueButton.gameObject);
             input.Press(pad.buttonSouth);
             yield return null;
             input.Release(pad.buttonSouth);
             deadline = Time.realtimeSinceStartup + 5f;
-            while (enemy.Status[OrkPartyBridge.HealthStatusIndex].GetValue() == enemyHp &&
-                   Time.realtimeSinceStartup < deadline)
+            while (!stage.ThirdBellStarted && Time.realtimeSinceStartup < deadline)
                 yield return null;
-            Assert.That(enemy.Status[OrkPartyBridge.HealthStatusIndex].GetValue(), Is.LessThan(enemyHp),
-                "The selected live Attack must change enemy HP in ORK.");
+            Assert.That(stage.ThirdBellStarted, Is.True);
+            Assert.That(party.PlayerGroup.GetBattle().Count, Is.EqualTo(3),
+                "The solo encounter must restore the native party roster when it leaves.");
+            Assert.That(hero.Status[OrkPartyBridge.HealthStatusIndex].GetMaxValue(), Is.EqualTo(1),
+                "The S00 health override is scoped to the bridge encounter.");
         }
 
         private static void CaptureBridgeBattle(Canvas bridge, Canvas hud)
