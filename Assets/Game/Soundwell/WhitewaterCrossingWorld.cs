@@ -114,6 +114,8 @@ namespace Rpg.Soundwell
         private readonly List<SpriteRenderer> mist = new List<SpriteRenderer>();
         private int waterFrame = -1;
         private Mirror playerMirror;
+        private WhitewaterPrelude prelude;
+        private Vector2? defenseFocus;
         private bool disposed;
 
         public WhitewaterCrossingMap Map => map;
@@ -153,6 +155,7 @@ namespace Rpg.Soundwell
             var world = root.AddComponent<WhitewaterCrossingWorld>();
             try
             {
+                world.prelude = owner as WhitewaterPrelude;
                 world.Build(loadedMap, loadedAtlas, canvas);
             }
             catch
@@ -611,6 +614,28 @@ namespace Rpg.Soundwell
                 target.position.z - 10f);
         }
 
+        internal void SetDefenseFocus(Vector2? stagePoint)
+        {
+            defenseFocus = stagePoint.HasValue ? map.StageToWorld(stagePoint.Value) : (Vector2?)null;
+            if (!defenseFocus.HasValue)
+                cameraRig.SetWorldViewportReference(SoundwellCameraRig.ReferenceWidth,
+                    SoundwellCameraRig.ReferenceHeight);
+            Sync();
+        }
+
+        internal void ReserveDefenseBands(int width, int height, float hudPixels)
+        {
+            int usableHeight = Mathf.Max(1, height - 2 * (Mathf.CeilToInt(hudPixels) + 2));
+            int horizontalScale = Mathf.Max(1, width / SoundwellCameraRig.ReferenceWidth);
+            int scale = Mathf.Min(horizontalScale, Mathf.Max(1, usableHeight / 65));
+            // Windowbox centers this integer-scaled rectangle on the actual
+            // back buffer. Both HUD bands sit beyond that viewport.
+            int referenceWidth = Mathf.Max(1, width / scale);
+            int referenceHeight = Mathf.Min(SoundwellCameraRig.ReferenceHeight,
+                Mathf.Max(1, usableHeight / scale));
+            cameraRig.SetWorldViewportReference(referenceWidth, referenceHeight);
+        }
+
         // ---------------------------------------------------------------- frame sync
 
         private void LateUpdate()
@@ -647,7 +672,9 @@ namespace Rpg.Soundwell
             if (playerMirror != null && playerMirror.Renderer != null && cameraFocus != null)
             {
                 Vector3 local = playerMirror.Renderer.transform.localPosition;
-                cameraFocus.localPosition = new Vector3(local.x, local.y - FocusDropBelowPlayer, 0f);
+                float drop = prelude != null && prelude.Phase == 0 ? 0f : FocusDropBelowPlayer;
+                Vector2 focus = defenseFocus ?? new Vector2(local.x, local.y - drop);
+                cameraFocus.localPosition = new Vector3(focus.x, focus.y, 0f);
                 if (playerLight != null)
                     playerLight.gameObject.SetActive(playerMirror.Renderer.gameObject.activeSelf);
             }

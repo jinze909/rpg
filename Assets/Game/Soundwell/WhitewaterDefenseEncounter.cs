@@ -54,6 +54,7 @@ namespace Rpg.Soundwell
         private bool retryArmed;
         private Button commandFocusAfterExchange;
         private float layoutAspect = -1f;
+        private Vector2Int layoutScreen;
         private sealed class StatusCard
         {
             public GameObject Root;
@@ -607,7 +608,8 @@ namespace Rpg.Soundwell
             // orientation change; do not touch ORK turns or input focus.
             float aspect = (float)Mathf.Max(1, Screen.width) /
                 Mathf.Max(1, Screen.height);
-            if (Mathf.Abs(layoutAspect - aspect) > 0.01f)
+            if (Mathf.Abs(layoutAspect - aspect) > 0.01f ||
+                layoutScreen.x != Screen.width || layoutScreen.y != Screen.height)
                 LayoutForViewportAspect(aspect);
         }
 
@@ -618,8 +620,21 @@ namespace Rpg.Soundwell
             aspect = float.IsNaN(aspect) || float.IsInfinity(aspect) || aspect <= 0f
                 ? 16f / 9f : aspect;
             layoutAspect = aspect;
+            layoutScreen = new Vector2Int(Screen.width, Screen.height);
             bool compact = aspect <= 1.35f;
             Vector2 slots = VerticalHudSlots(aspect);
+            if (stage?.CrossingWorld != null)
+            {
+                // At tall aspect ratios the flat stage keeps its original
+                // control anchor. The map puts commands at the screen edge.
+                float halfHeight = 0.5f * Mathf.Sqrt(960f * 540f / aspect);
+                slots.y = -halfHeight + 38f;
+                int screenWidth = Mathf.Max(1, Screen.width);
+                int screenHeight = Mathf.Max(1, Screen.height);
+                float scale = Mathf.Sqrt(screenWidth * screenHeight / (960f * 540f));
+                stage.CrossingWorld.ReserveDefenseBands(screenWidth, screenHeight,
+                    (compact ? 132f : 123f) * scale);
+            }
             float width = Mathf.Min(820f, Mathf.Max(200f,
                 Mathf.Sqrt(960f * 540f * aspect) - 40f));
             float actionY = compact ? slots.y + 60f : slots.y;

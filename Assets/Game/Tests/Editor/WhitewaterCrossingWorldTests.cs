@@ -222,7 +222,19 @@ namespace Rpg.Tests.Editor
                     Camera.main != null ? Camera.main.depth : float.MinValue));
                 for (int i = 0; i < 3; i++)
                     yield return null;
-                SoundwellSmokeHost.CaptureWhitewater(prelude, "s00-world-roll-call");
+                var rollCallCanvas = prelude.GetComponentsInChildren<Canvas>(true)
+                    .Single(canvas => canvas.name == "S00 Whitewater playable canvas");
+                var worldPlayer = world.WorldRoot.GetComponentsInChildren<SpriteRenderer>(true)
+                    .Single(sprite => sprite.name == "S00 world S00 player");
+                SoundwellSmokeHost.CaptureWorldWithCanvas(world, rollCallCanvas, "s00-world-roll-call", camera =>
+                {
+                    Vector3 lower = camera.WorldToViewportPoint(worldPlayer.bounds.min);
+                    Vector3 upper = camera.WorldToViewportPoint(worldPlayer.bounds.max);
+                    Assert.That(lower.y, Is.InRange(0.35f, 0.7f),
+                        "The opening player must be above the dialogue frame.");
+                    Assert.That(upper.y, Is.LessThan(1f),
+                        "The opening player must fit entirely inside the viewport.");
+                });
 
                 Click(prelude, "S00 choice 0"); // answer the roll call
                 Click(prelude, "S00 choice 0"); // ask about the wrench

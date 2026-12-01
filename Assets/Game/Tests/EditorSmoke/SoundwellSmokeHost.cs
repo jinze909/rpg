@@ -1792,40 +1792,92 @@ namespace Rpg.Soundwell
         // on top. Render both through the world camera in one pass: the
         // overlay canvas is briefly presented on that camera, as the real
         // overlay is omitted by Camera.Render().
-        public static void CaptureWorldWithCanvas(WhitewaterCrossingWorld world, Canvas canvas, string stage)
+        public static void CaptureWorldWithCanvas(WhitewaterCrossingWorld world, Canvas canvas, string stage,
+            Action<Camera> verifyCamera = null, bool reserveHudBands = false)
         {
             if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null)
                 return;
             Require(world != null && world.WorldCamera != null,
                 $"GameView evidence needs the live crossing world camera: {stage}");
 
-            const int width = 960;
-            const int height = 540;
+            int width = Mathf.Max(1, Screen.width);
+            int height = Mathf.Max(1, Screen.height);
             Camera camera = world.WorldCamera;
             var target = RenderTexture.GetTemporary(width, height, 24);
             var previousActive = RenderTexture.active;
             var previousTarget = camera.targetTexture;
             Vector3 previousPosition = camera.transform.position;
+            Rect previousViewport = camera.rect;
+            float previousLens = camera.orthographicSize;
             RenderMode previousMode = canvas != null ? canvas.renderMode : RenderMode.ScreenSpaceOverlay;
             Camera previousCamera = canvas != null ? canvas.worldCamera : null;
             float previousPlane = canvas != null ? canvas.planeDistance : 100f;
             var frame = new Texture2D(width, height, TextureFormat.RGB24, false);
+            GameObject hudCameraObject = null;
             try
             {
+                camera.targetTexture = target;
+                Canvas.ForceUpdateCanvases();
                 world.Sync();
                 world.SnapCameraToFocus();
-                camera.targetTexture = target;
-                if (canvas != null)
-                {
-                    canvas.renderMode = RenderMode.ScreenSpaceCamera;
-                    canvas.worldCamera = camera;
-                    canvas.planeDistance = 1f;
-                }
-                Canvas.ForceUpdateCanvases();
                 camera.Render();
 
-                RenderTexture.active = target;
-                frame.ReadPixels(new Rect(0, 0, width, height), 0, 0);
+                // The first render applies URP's real Pixel Perfect viewport
+                // for this target. Update Cinemachine's lens with that grid.
+                var pixels = camera.GetComponent<PixelPerfectCamera>();
+                if (pixels != null && world.CameraRig.VirtualCamera != null)
+                    camera.orthographicSize = pixels.CorrectCinemachineOrthoSize(
+                        world.CameraRig.VirtualCamera.Lens.OrthographicSize);
+                camera.Render();
+                verifyCamera?.Invoke(camera);
+
+                if (canvas != null && reserveHudBands)
+                {
+                    // The live overlay occupies the full backbuffer while
+                    // the pixel camera renders into its own windowbox.
+                    Rect viewport = camera.pixelRect;
+                    RenderTexture.active = target;
+                    frame.ReadPixels(new Rect(0, 0, width, height), 0, 0);
+                    frame.Apply();
+                    Color32[] worldPixels = frame.GetPixels32();
+                    hudCameraObject = new GameObject("S00 HUD evidence camera", typeof(Camera));
+                    Camera hudCamera = hudCameraObject.GetComponent<Camera>();
+                    hudCamera.enabled = false;
+                    hudCamera.transform.position = new Vector3(-1024f, 0f, -10f);
+                    hudCamera.orthographic = true;
+                    hudCamera.clearFlags = CameraClearFlags.SolidColor;
+                    hudCamera.backgroundColor = Color.black;
+                    hudCamera.targetTexture = target;
+                    SetStoryCanvasCamera(canvas, hudCamera);
+                    hudCamera.Render();
+
+                    RenderTexture.active = target;
+                    frame.ReadPixels(new Rect(0, 0, width, height), 0, 0);
+                    frame.Apply();
+                    Color32[] composed = frame.GetPixels32();
+                    int left = Mathf.Clamp(Mathf.RoundToInt(viewport.xMin), 0, width);
+                    int right = Mathf.Clamp(Mathf.RoundToInt(viewport.xMax), left, width);
+                    int bottom = Mathf.Clamp(Mathf.RoundToInt(viewport.yMin), 0, height);
+                    int top = Mathf.Clamp(Mathf.RoundToInt(viewport.yMax), bottom, height);
+                    for (int y = bottom; y < top; y++)
+                    {
+                        int offset = y * width + left;
+                        Array.Copy(worldPixels, offset, composed, offset, right - left);
+                    }
+                    frame.SetPixels32(composed);
+                }
+                else
+                {
+                    if (canvas != null)
+                    {
+                        SetStoryCanvasCamera(canvas, camera);
+                        world.Sync();
+                        camera.Render();
+                    }
+                    RenderTexture.active = target;
+                    frame.ReadPixels(new Rect(0, 0, width, height), 0, 0);
+                }
+
                 frame.Apply();
                 var colors = frame.GetPixels32().Where((_, index) => index % 173 == 0).Distinct();
                 Require(colors.Take(7).Count() == 7,
@@ -1844,14 +1896,34 @@ namespace Rpg.Soundwell
                 }
                 camera.targetTexture = previousTarget;
                 camera.transform.position = previousPosition;
+                camera.rect = previousViewport;
+                camera.orthographicSize = previousLens;
                 RenderTexture.active = previousActive;
+                if (hudCameraObject != null)
+                    hudCameraObject.GetComponent<Camera>().targetTexture = null;
                 RenderTexture.ReleaseTemporary(target);
                 if (Application.isPlaying)
+                {
                     Destroy(frame);
+                    if (hudCameraObject != null)
+                        Destroy(hudCameraObject);
+                }
                 else
+                {
                     DestroyImmediate(frame);
+                    if (hudCameraObject != null)
+                        DestroyImmediate(hudCameraObject);
+                }
                 Canvas.ForceUpdateCanvases();
             }
+        }
+
+        private static void SetStoryCanvasCamera(Canvas canvas, Camera camera)
+        {
+            canvas.renderMode = RenderMode.ScreenSpaceCamera;
+            canvas.worldCamera = camera;
+            canvas.planeDistance = 1f;
+            Canvas.ForceUpdateCanvases();
         }
 
         private static void RequireBeastPose(
