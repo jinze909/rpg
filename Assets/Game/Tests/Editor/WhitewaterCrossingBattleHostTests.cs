@@ -23,7 +23,8 @@ namespace Rpg.Tests.Editor
 
                 Assert.That(host.MapRenderer.ChunkCount, Is.EqualTo(6));
                 Assert.That(host.MapRenderer.LightHaloCount, Is.EqualTo(4));
-                Assert.That(host.MapRenderer.UsedRealArtSlices, Is.True);
+                Assert.That(host.MapRenderer.UsedSkin, Is.True,
+                    "The bridge map draws generated skin art, not the flat fallback palette.");
                 Assert.That(host.HeroSpriteRenderer.sprite, Is.EqualTo(manifest.S00PlayerReady));
                 Assert.That(host.ShenLiSpriteRenderer.sprite, Is.EqualTo(manifest.ShenLiBridgeIdle));
                 Assert.That(host.EnemySpriteRenderer.sprite, Is.EqualTo(manifest.S00SapperReady));

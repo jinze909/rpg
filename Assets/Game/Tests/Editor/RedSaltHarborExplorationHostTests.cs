@@ -496,7 +496,8 @@ namespace Rpg.Tests.Editor
                     observedLanding: new M05LandingReport(3, 10, true, true));
 
                 Assert.That(host.ChunkRenderer.ChunkCount, Is.EqualTo(15));
-                Assert.That(host.ChunkRenderer.UsedRealArtSlices, Is.True);
+                Assert.That(host.ChunkRenderer.UsedSkin, Is.True,
+                    "The harbor map draws generated skin art, not the flat fallback palette.");
                 Assert.That(host.HeroVisual.SpriteRenderer.sprite, Is.Not.Null);
                 Assert.That(host.SeranVisual.SpriteRenderer.sprite, Is.Not.Null);
                 Assert.That(host.RepairerVisual.SpriteRenderer.sprite, Is.Not.Null);

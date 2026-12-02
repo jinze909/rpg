@@ -815,8 +815,11 @@ namespace Rpg.Soundwell
             meeting?.Dispose();
             westLane?.Dispose();
             dock?.Dispose();
-            ReleaseSceneBackdrop();
-            // Reference drop only: the camp walk is a child and goes with us.
+            // The held town walk and the camp walk are children of this
+            // object and are destroyed with it (their worlds dispose
+            // themselves in OnDestroy); deactivating and destroying a child
+            // mid-teardown is not allowed, so only drop the references here.
+            sceneBackdrop = null;
             campWalk = null;
             harborVisit?.Dispose();
             qiQueNight?.Dispose();

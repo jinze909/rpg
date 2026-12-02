@@ -197,7 +197,7 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
-        public void AllThreeLargeMapChunkRenderersUseRealPixelArtSlicesByDefault()
+        public void AllThreeLargeMapChunkRenderersDrawRealPixelArtSlicesWithoutTheSkin()
         {
             var root = new GameObject("Real art chunk renderer test");
             RpgLargeMapChunkRenderer soundwell = null;
@@ -205,12 +205,19 @@ namespace Rpg.Tests.Editor
             RpgLargeMapChunkRenderer crossing = null;
             try
             {
+                // The default manifest slices still resolve and draw when the
+                // generated skin is switched off (the skin path is covered in
+                // RpgTileSkinTests).
                 soundwell = RpgLargeMapChunkRenderer.BuildForSoundwell(
-                    root.transform, SoundwellLargeMapLayout.Build());
+                    root.transform, SoundwellLargeMapLayout.Build(), useSkin: false);
                 harbor = RpgLargeMapChunkRenderer.BuildForRedSaltHarbor(
-                    root.transform, RedSaltHarborMapLayout.Build());
+                    root.transform, RedSaltHarborMapLayout.Build(), useSkin: false);
                 crossing = RpgLargeMapChunkRenderer.BuildForWhitewaterCrossing(
-                    root.transform, WhitewaterCrossingMapLayout.Build());
+                    root.transform, WhitewaterCrossingMapLayout.Build(), useSkin: false);
+
+                Assert.That(soundwell.UsedSkin, Is.False);
+                Assert.That(harbor.UsedSkin, Is.False);
+                Assert.That(crossing.UsedSkin, Is.False);
 
                 Assert.That(soundwell.UsedRealArtSlices, Is.True);
                 Assert.That(harbor.UsedRealArtSlices, Is.True);
