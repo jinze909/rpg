@@ -149,6 +149,8 @@ namespace Rpg.Soundwell
             bool chinese = SoundwellUiLocalization.Language == SoundwellUiLocalization.Chinese;
             Font font = SoundwellUiLocalization.PresentationFont(latinFont);
             title.font = dialogue.font = leaveLabel.font = font;
+            // Give the pinned CJK face more room for dense glyphs; best-fit still wraps long replies.
+            dialogue.resizeTextMaxSize = chinese ? 26 : 18;
             title.text = chinese ? "临潮港务署 · 船坞与旧账" : "HARBOR OFFICE · SHIPS AND DEBTS";
             string intro = M02HarborDeskDialogue.Introduction(desk, chinese);
             dialogue.text = intro + (desk.LastAction.HasValue
