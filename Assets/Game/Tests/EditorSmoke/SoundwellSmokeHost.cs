@@ -1819,6 +1819,10 @@ namespace Rpg.Soundwell
             try
             {
                 world.Sync();
+                // Clamp the framing for the 16:9 capture, not for whatever
+                // aspect the editor's Game view has: otherwise a target near
+                // the map edge shows background beyond the map.
+                camera.aspect = (float)width / height;
                 world.SnapCameraToFocus();
                 if (pixelPerfect != null)
                     pixelPerfect.enabled = false;
@@ -1855,6 +1859,7 @@ namespace Rpg.Soundwell
                 camera.targetTexture = previousTarget;
                 camera.transform.position = previousPosition;
                 camera.orthographicSize = previousSize;
+                camera.ResetAspect();
                 if (pixelPerfect != null)
                     pixelPerfect.enabled = pixelPerfectWasEnabled;
                 RenderTexture.active = previousActive;
