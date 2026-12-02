@@ -1,0 +1,140 @@
+using System;
+using NUnit.Framework;
+using Rpg.Soundwell;
+using UnityEngine;
+
+namespace Rpg.Tests.Editor
+{
+    public sealed class RpgAmbienceTests
+    {
+        [Test]
+        public void GeneratorsCreateMonoClipsWithExpectedNamesAndDurations()
+        {
+            AudioClip river = null;
+            AudioClip fire = null;
+            AudioClip harbor = null;
+            try
+            {
+                river = RpgAmbience.RiverNight(17, 1f);
+                fire = RpgAmbience.FireCrackle(23, 1f);
+                harbor = RpgAmbience.HarborDay(31, 1f);
+
+                AssertClipMetadataAndWaveform(river, "Whitewater river at night", RpgAmbience.SampleRate);
+                AssertClipMetadataAndWaveform(fire, "Brazier crackle", RpgAmbience.SampleRate);
+                AssertClipMetadataAndWaveform(harbor, "Linchao harbor by day", RpgAmbience.SampleRate);
+            }
+            finally
+            {
+                DestroyClip(river);
+                DestroyClip(fire);
+                DestroyClip(harbor);
+            }
+        }
+
+        [Test]
+        public void ShortDurationClampsToMinimumHalfSecond()
+        {
+            AudioClip clip = null;
+            try
+            {
+                clip = RpgAmbience.HarborDay(9, 0.05f);
+                AssertClipMetadataAndWaveform(clip, "Linchao harbor by day", RpgAmbience.SampleRate / 2);
+            }
+            finally
+            {
+                DestroyClip(clip);
+            }
+        }
+
+        [Test]
+        public void SameSeedProducesDeterministicWaveform()
+        {
+            AudioClip first = null;
+            AudioClip second = null;
+            try
+            {
+                first = RpgAmbience.RiverNight(42, 0.5f);
+                second = RpgAmbience.RiverNight(42, 0.5f);
+                Assert.That(first, Is.Not.Null);
+                Assert.That(second, Is.Not.Null);
+                Assert.That(second.samples, Is.EqualTo(first.samples));
+
+                var samplesA = new float[first.samples];
+                var samplesB = new float[second.samples];
+                if (first.GetData(samplesA, 0) && second.GetData(samplesB, 0))
+                {
+                    Assert.That(samplesB, Is.EqualTo(samplesA));
+                }
+            }
+            finally
+            {
+                DestroyClip(first);
+                DestroyClip(second);
+            }
+        }
+
+        [Test]
+        public void PlayAttachesLooping2DAudioSourceWithoutAutoPlayInEditMode()
+        {
+            GameObject host = null;
+            AudioClip clip = null;
+            try
+            {
+                host = new GameObject("RpgAmbience play probe");
+                clip = RpgAmbience.HarborDay(5, 0.5f);
+
+                AudioSource source = RpgAmbience.Play(host, clip, 0.35f);
+
+                Assert.That(source, Is.Not.Null);
+                Assert.That(source.clip, Is.SameAs(clip));
+                Assert.That(source.loop, Is.True);
+                Assert.That(source.playOnAwake, Is.False);
+                Assert.That(source.spatialBlend, Is.EqualTo(0f).Within(0.0001f));
+                Assert.That(source.volume, Is.EqualTo(0.35f).Within(0.0001f));
+                Assert.That(source.isPlaying, Is.False);
+            }
+            finally
+            {
+                if (host != null)
+                    UnityEngine.Object.DestroyImmediate(host);
+                DestroyClip(clip);
+            }
+        }
+
+        private static void AssertClipMetadataAndWaveform(AudioClip clip, string expectedName, int expectedSamples)
+        {
+            Assert.That(clip, Is.Not.Null);
+            Assert.That(clip.name, Is.EqualTo(expectedName));
+            Assert.That(clip.channels, Is.EqualTo(1));
+            Assert.That(clip.frequency, Is.EqualTo(RpgAmbience.SampleRate));
+            Assert.That(clip.samples, Is.EqualTo(expectedSamples));
+
+            var samples = new float[clip.samples];
+            if (!clip.GetData(samples, 0))
+                return;
+
+            float maxAbs = 0f;
+            for (int i = 0; i < samples.Length; i++)
+            {
+                float v = samples[i];
+                Assert.That(float.IsNaN(v) || float.IsInfinity(v), Is.False,
+                    $"Non-finite sample at index {i} for {expectedName}.");
+                float abs = Mathf.Abs(v);
+                Assert.That(abs, Is.LessThanOrEqualTo(1f),
+                    $"Sample out of [-1, 1] range at index {i} for {expectedName}.");
+                if (abs > maxAbs)
+                    maxAbs = abs;
+            }
+
+            if (maxAbs > 0f)
+                Assert.That(maxAbs, Is.EqualTo(0.7f).Within(0.02f),
+                    $"Expected normalized peak near 0.7 for {expectedName}.");
+        }
+
+        private static void DestroyClip(AudioClip clip)
+        {
+            if (clip != null)
+                UnityEngine.Object.DestroyImmediate(clip);
+        }
+    }
+}
