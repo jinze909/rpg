@@ -58,6 +58,7 @@ namespace Rpg.Soundwell
         private float lastViewAspect = -1f;
         private Image playerImage;
         private RpgPixelArtManifest artManifest;
+        private RpgHeroWalkCycle heroWalk;
         private Image oldWomanImage;
         private Image childImage;
         private Text narration;
@@ -449,10 +450,22 @@ namespace Rpg.Soundwell
                 Mathf.Round(walker.x), Mathf.Round(LaneY + walker.y));
             if (artManifest != null)
             {
-                Sprite sprite = artManifest.FerryGuideIdle;
-                if (delta.sqrMagnitude > 0f)
-                    sprite = (Mathf.FloorToInt(Time.unscaledTime * 7f) & 1) == 0
-                        ? artManifest.FerryGuideWalk1 : artManifest.FerryGuideWalk2;
+                Sprite sprite;
+                heroWalk = heroWalk ?? new RpgHeroWalkCycle(artManifest.FerryGuideIdle);
+                if (heroWalk.HasSheet)
+                {
+                    // Face the way the player walks: up the plaza, down to
+                    // the quay, or sideways along the promenade.
+                    sprite = heroWalk.Step(delta, Time.unscaledTime);
+                    playerImage.rectTransform.localScale = new Vector3(heroWalk.ScaleX, 1f, 1f);
+                }
+                else
+                {
+                    sprite = artManifest.FerryGuideIdle;
+                    if (delta.sqrMagnitude > 0f)
+                        sprite = (Mathf.FloorToInt(Time.unscaledTime * 7f) & 1) == 0
+                            ? artManifest.FerryGuideWalk1 : artManifest.FerryGuideWalk2;
+                }
                 RpgStoryArtResolver.ApplyPixelSprite(playerImage, sprite ?? artManifest.FerryGuideIdle);
             }
             RefreshObjective();
