@@ -79,6 +79,45 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void HarborWaterShowsQuayLedgeAndBridgeUndersideBelowUpperTiles()
+        {
+            RpgTileSkin skin = Load(RpgTileSkin.HarborPath);
+            int shallow = (int)HarborTileKind.WaterShallow;
+            int deep = (int)HarborTileKind.WaterDeep;
+            int quay = (int)HarborTileKind.QuayStone;
+            int bridge = (int)HarborTileKind.BridgePlank;
+
+            Func<int, int, int> openShallow = (x, y) => shallow;
+            var plainShallow = new HashSet<Color32[]>();
+            for (int x = 0; x < 32; x++)
+                plainShallow.Add(skin.PixelsFor(shallow, x, 4, openShallow));
+
+            Func<int, int, int> openDeep = (x, y) => deep;
+            var plainDeep = new HashSet<Color32[]>();
+            for (int x = 0; x < 32; x++)
+                plainDeep.Add(skin.PixelsFor(deep, x, 4, openDeep));
+
+            // Quay at y >= 1, shallow water at y == 0 -> QuayLedge.
+            Func<int, int, int> belowQuay = (x, y) => y < 0 ? -1 : y == 0 ? shallow : quay;
+            Color32[] quayLedge = skin.PixelsFor(shallow, 5, 0, belowQuay);
+            Assert.That(quayLedge, Is.Not.Null);
+            Assert.That(quayLedge.Length, Is.EqualTo(RpgTileSkin.TilePixels * RpgTileSkin.TilePixels));
+            Assert.That(skin.PixelsFor(shallow, 5, 0, belowQuay), Is.SameAs(quayLedge));
+            Assert.That(plainShallow.Contains(quayLedge), Is.False,
+                "Water directly below a quay tile must draw the QuayLedge sprite.");
+
+            // Bridge at y >= 1, deep water at y == 0 -> BridgeUnderside.
+            Func<int, int, int> belowBridge = (x, y) => y < 0 ? -1 : y == 0 ? deep : bridge;
+            Color32[] bridgeUnderside = skin.PixelsFor(deep, 5, 0, belowBridge);
+            Assert.That(bridgeUnderside, Is.Not.Null);
+            Assert.That(bridgeUnderside.Length, Is.EqualTo(RpgTileSkin.TilePixels * RpgTileSkin.TilePixels));
+            Assert.That(skin.PixelsFor(deep, 5, 0, belowBridge), Is.SameAs(bridgeUnderside));
+            Assert.That(plainDeep.Contains(bridgeUnderside), Is.False,
+                "Water directly below a bridge tile must draw the BridgeUnderside sprite.");
+            Assert.That(bridgeUnderside, Is.Not.SameAs(quayLedge));
+        }
+
+        [Test]
         public void MineCampMapDrawsWithTheSkin()
         {
             var root = new GameObject("Skin probe");
