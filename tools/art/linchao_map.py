@@ -80,7 +80,16 @@ MARKERS = {
     "han_qiao_house_door": (49, 28),
     "jiang_house_door": (5, 42),                # outside the courtyard gate
     "jiang_yard_table": (8, 45),
-    "warehouse_door": (79, 13),
+    "warehouse_door": (79, 13),                 # Qi Que's dock warehouse (M01 by day, M02 at night)
+    # M02 on location. The harbour office is the awninged house_c on the
+    # plaza's north side; its old archive is the side house behind it,
+    # across the back street; the ferry warehouse is the wooden house_d on
+    # the west quay, where the old bridge keeper sits on the step.
+    "harbor_office_door": (57, 33),
+    "harbor_archive_door": (56, 39),
+    "archive_clerk": (54, 39),                  # the old clerk dozing by the archive door
+    "ferry_warehouse_door": (21, 13),
+    "bridge_keeper": (23, 13),                  # on the step, right of the warehouse door
     "vendor_1": (53, 17),                       # sugar-figure seller near the stele
     "vendor_2": (36, 29),
     "vendor_3": (58, 29),

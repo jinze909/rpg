@@ -26,6 +26,17 @@ namespace Rpg.Soundwell
         private Action<M02HarborDeskOutcome> onFinished;
         private bool disposed;
         private bool delivered;
+        // On location only (see BuildOnLocationLayout).
+        private Image portraitFrame;
+        private Image choicePanel;
+        private Image choicePanelFill;
+
+        /// <summary>True when the desk scene plays at the harbor office door instead of a paper card.</summary>
+        public bool OnLocation { get; }
+        /// <summary>Smallest body text size on location (best fit never goes below it).</summary>
+        public const int OnLocationMinTextSize = 14;
+        /// <summary>Body text size on location, in both languages.</summary>
+        public const int OnLocationTextSize = 17;
 
         public M02HarborDesk Desk => desk;
         public Text Dialogue => dialogue;
@@ -70,7 +81,7 @@ namespace Rpg.Soundwell
         }
 
         public M02HarborDeskView(Transform parent, M01PensionChoice pensionChoice,
-            Action<M02HarborDeskOutcome> onFinished)
+            Action<M02HarborDeskOutcome> onFinished, bool onLocation = false)
         {
             if (parent == null)
                 throw new ArgumentNullException(nameof(parent));
@@ -79,6 +90,7 @@ namespace Rpg.Soundwell
             desk = new M02HarborDesk(pensionChoice);
             desk.Begin();
             this.onFinished = onFinished;
+            OnLocation = onLocation;
             latinFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             artManifest = RpgPixelArtManifest.LoadDefault();
 
@@ -108,6 +120,8 @@ namespace Rpg.Soundwell
                 new Vector2(400f, 40f), 16, out leaveLabel);
             leaveButton.onClick.AddListener(Leave);
 
+            if (onLocation)
+                BuildOnLocationLayout();
             LayoutForViewportAspect((float)Mathf.Max(Screen.width, 1) /
                 Mathf.Max(Screen.height, 1));
             Refresh();
@@ -167,9 +181,112 @@ namespace Rpg.Soundwell
             }
             leaveLabel.text = chinese ? "离开港务署" : "Leave the harbor office";
             leaveButton.gameObject.SetActive(!delivered);
+            if (OnLocation)
+                RefreshOnLocation(chinese);
             if (!delivered)
                 SoundwellInputAdapter.KeepDialogFocus(canvasObject.transform,
                     PreferredFocusTarget);
+        }
+
+        // On location the harbor office door stays on screen behind the
+        // desk scene: the card's backdrop and paper turn transparent, the
+        // text and portrait move into a dark dialogue box along the bottom
+        // and the topics and the way out into a column on the right, clear
+        // of the player framed above the box. The card layout above is
+        // left as it is; this only moves the same controls.
+        private void BuildOnLocationLayout()
+        {
+            SoundwellUiTheme.ClearOverlayBackdrop(canvasObject, authoredView);
+            Image box = SoundwellUiTheme.CreateBorderedPanel(authoredView, "M02 harbor desk dialogue box",
+                SoundwellUiTheme.DialogueBoxPosition, SoundwellUiTheme.DialogueBoxSize);
+            portraitFrame = SoundwellUiTheme.CreateBorderedPanel(authoredView, "M02 harbor desk portrait frame",
+                SoundwellUiTheme.DialoguePortraitPosition,
+                SoundwellUiTheme.DialoguePortraitSize + new Vector2(6f, 6f),
+                SoundwellUiTheme.DialoguePortraitColor);
+            Image nameplate = SoundwellUiTheme.CreateBorderedPanel(authoredView, "M02 harbor desk nameplate",
+                SoundwellUiTheme.NameplatePosition, SoundwellUiTheme.NameplateSize);
+            int rows = actionButtons.Length + 1;
+            choicePanel = SoundwellUiTheme.CreateBorderedPanel(authoredView, "M02 harbor desk choice panel",
+                SoundwellUiTheme.ChoiceColumnPosition(rows), SoundwellUiTheme.ChoiceColumnSize(rows));
+            Transform fill = choicePanel.transform.Find("M02 harbor desk choice panel fill");
+            choicePanelFill = fill != null ? fill.GetComponent<Image>() : null;
+            // The panels go behind the scene's own portrait, text and buttons
+            // (right after the transparent paper).
+            int sibling = 1;
+            foreach (Image panel in new[] { box, portraitFrame, nameplate, choicePanel })
+                panel.transform.SetSiblingIndex(sibling++);
+
+            Place(stageIcon.rectTransform, SoundwellUiTheme.DialoguePortraitPosition,
+                SoundwellUiTheme.DialoguePortraitSize);
+            Place(title.rectTransform, SoundwellUiTheme.NameplatePosition,
+                SoundwellUiTheme.NameplateSize - new Vector2(16f, 2f));
+            title.fontSize = title.resizeTextMaxSize = OnLocationTextSize;
+            title.color = SoundwellUiTheme.NameplateTextColor;
+            title.alignment = TextAnchor.MiddleLeft;
+            // No action row under the text: the way out is the last row of
+            // the column, so Han Qiao's opening has the box's full height.
+            Place(dialogue.rectTransform, OnLocationTextAreaPosition, OnLocationTextArea);
+            dialogue.fontSize = dialogue.resizeTextMaxSize = OnLocationTextSize;
+            dialogue.resizeTextMinSize = OnLocationMinTextSize;
+            dialogue.color = SoundwellUiTheme.DefaultPaperColor;
+            dialogue.alignment = TextAnchor.UpperLeft;
+            for (int i = 0; i < actionButtons.Length; i++)
+                PlaceChoice(actionButtons[i], actionLabels[i], i, rows);
+            PlaceChoice(leaveButton, leaveLabel, actionButtons.Length, rows);
+        }
+
+        // The full height of the dialogue box beside the portrait.
+        private static readonly Vector2 OnLocationTextArea = new Vector2(
+            SoundwellUiTheme.DialogueTextSize.x, 162f);
+        private static readonly Vector2 OnLocationTextAreaPosition = new Vector2(
+            SoundwellUiTheme.DialogueTextPosition.x, -171f);
+
+        private static void Place(RectTransform rect, Vector2 position, Vector2 size)
+        {
+            rect.anchoredPosition = position;
+            rect.sizeDelta = size;
+        }
+
+        private static void PlaceChoice(Button button, Text label, int row, int rows)
+        {
+            Place((RectTransform)button.transform, SoundwellUiTheme.ChoicePosition(row, rows),
+                SoundwellUiTheme.ChoiceSize);
+            label.fontSize = label.resizeTextMaxSize = 16;
+        }
+
+        // The box shows what Han Qiao says now: his opening, then his answer
+        // to the topic just raised. The column fits the topics on offer plus
+        // the way out, top to bottom, above the box.
+        private void RefreshOnLocation(bool chinese)
+        {
+            if (portraitFrame != null)
+                portraitFrame.gameObject.SetActive(stageIcon != null && stageIcon.gameObject.activeSelf);
+            dialogue.resizeTextMaxSize = OnLocationTextSize;
+            if (desk.LastAction.HasValue)
+                dialogue.text = M02HarborDeskDialogue.Result(desk.LastAction.Value, chinese);
+            var rowsShown = new System.Collections.Generic.List<Button>(actionButtons.Length + 1);
+            foreach (Button button in actionButtons)
+                if (button.gameObject.activeSelf)
+                    rowsShown.Add(button);
+            if (leaveButton.gameObject.activeSelf)
+                rowsShown.Add(leaveButton);
+            int rows = rowsShown.Count;
+            if (choicePanel != null)
+            {
+                choicePanel.gameObject.SetActive(rows > 0);
+                if (rows > 0)
+                {
+                    Vector2 size = SoundwellUiTheme.ChoiceColumnSize(rows);
+                    choicePanel.rectTransform.sizeDelta = size + new Vector2(
+                        2f * SoundwellUiTheme.DialogueBorderWidth, 2f * SoundwellUiTheme.DialogueBorderWidth);
+                    choicePanel.rectTransform.anchoredPosition = SoundwellUiTheme.ChoiceColumnPosition(rows);
+                    if (choicePanelFill != null)
+                        choicePanelFill.rectTransform.sizeDelta = size;
+                }
+            }
+            for (int row = 0; row < rows; row++)
+                ((RectTransform)rowsShown[row].transform).anchoredPosition =
+                    SoundwellUiTheme.ChoicePosition(row, rows);
         }
 
         private Sprite ResolveStageSprite()

@@ -7,6 +7,9 @@ namespace Rpg.Soundwell
     /// <summary>
     /// Scene-owned bilingual UGUI for M02's optional Qi Que night conversation.
     /// The host supplies the debt discovery already stored by Makinom.
+    ///
+    /// With onLocation the conversation plays at the dock warehouse door in
+    /// the night town: no paper card, only a dialogue box along the bottom.
     /// </summary>
     public sealed class M02QiQueNightView : IDisposable
     {
@@ -20,9 +23,18 @@ namespace Rpg.Soundwell
         private readonly Text dialogue;
         private readonly Button progressButton;
         private readonly Text progressLabel;
+        // On location only: the dark frame behind the portrait, shown only
+        // while the portrait has a sprite.
+        private readonly Image portraitFrame;
         private Action onFinished;
         private bool delivered;
         private bool disposed;
+
+        /// <summary>Smallest body text size on location (best fit never goes below it).</summary>
+        public const int OnLocationMinTextSize = 14;
+
+        /// <summary>True when the conversation plays at the warehouse door instead of a paper card.</summary>
+        public bool OnLocation { get; }
 
         public M02QiQueNight Night => night;
         public Text Dialogue => dialogue;
@@ -30,7 +42,8 @@ namespace Rpg.Soundwell
         public Button ProgressButton => progressButton;
         public bool IsDisposed => disposed || CanvasDestroyed();
 
-        public M02QiQueNightView(Transform parent, bool debtAlreadyKnown, Action onFinished)
+        public M02QiQueNightView(Transform parent, bool debtAlreadyKnown, Action onFinished,
+            bool onLocation = false)
         {
             if (parent == null)
                 throw new ArgumentNullException(nameof(parent));
@@ -43,23 +56,60 @@ namespace Rpg.Soundwell
             latinFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             artManifest = RpgPixelArtManifest.LoadDefault();
 
+            OnLocation = onLocation;
             canvasObject = SoundwellUiTheme.CreateOverlayCanvas(
                 parent, "M02 Qi Que warehouse canvas", 125, out authoredView,
                 new Color(0.04f, 0.06f, 0.08f, 0.98f));
-            stageIcon = RpgStoryArtResolver.CreateOrUpdatePixelIcon(
-                authoredView, "M02 Qi Que stage icon",
-                new Vector2(-346f, 39f), new Vector2(112f, 112f),
-                ResolveStageSprite());
-            heading = SoundwellUiTheme.CreateLabel(authoredView, 25,
-                new Vector2(0f, 211f), new Vector2(835f, 50f));
-            dialogue = SoundwellUiTheme.CreateLabel(authoredView, 21,
-                new Vector2(72f, 39f), new Vector2(678f, 265f));
-            dialogue.alignment = TextAnchor.MiddleLeft;
-            progressButton = SoundwellUiTheme.CreateButton(authoredView,
-                "M02 Qi Que continue", new Vector2(0f, -213f),
-                new Vector2(540f, 55f), 18, out progressLabel,
-                new Color(0.81f, 0.82f, 0.76f));
-            progressButton.onClick.AddListener(Advance);
+            if (onLocation)
+            {
+                // The lit warehouse door stays on screen in the night town:
+                // only a dialogue box along the bottom, clear of the player.
+                SoundwellUiTheme.ClearOverlayBackdrop(canvasObject, authoredView);
+                SoundwellUiTheme.CreateBorderedPanel(authoredView, "M02 Qi Que dialogue box",
+                    SoundwellUiTheme.DialogueBoxPosition, SoundwellUiTheme.DialogueBoxSize);
+                portraitFrame = SoundwellUiTheme.CreateBorderedPanel(authoredView,
+                    "M02 Qi Que portrait frame", SoundwellUiTheme.DialoguePortraitPosition,
+                    SoundwellUiTheme.DialoguePortraitSize + new Vector2(6f, 6f),
+                    SoundwellUiTheme.DialoguePortraitColor);
+                SoundwellUiTheme.CreateBorderedPanel(authoredView, "M02 Qi Que nameplate",
+                    SoundwellUiTheme.NameplatePosition, SoundwellUiTheme.NameplateSize);
+                stageIcon = RpgStoryArtResolver.CreateOrUpdatePixelIcon(
+                    authoredView, "M02 Qi Que stage icon",
+                    SoundwellUiTheme.DialoguePortraitPosition, SoundwellUiTheme.DialoguePortraitSize,
+                    ResolveStageSprite());
+                heading = SoundwellUiTheme.CreateLabel(authoredView, 17,
+                    SoundwellUiTheme.NameplatePosition,
+                    SoundwellUiTheme.NameplateSize - new Vector2(16f, 2f),
+                    SoundwellUiTheme.NameplateTextColor);
+                heading.alignment = TextAnchor.MiddleLeft;
+                dialogue = SoundwellUiTheme.CreateLabel(authoredView, 18,
+                    SoundwellUiTheme.DialogueTextPosition, SoundwellUiTheme.DialogueTextSize,
+                    SoundwellUiTheme.DefaultPaperColor);
+                dialogue.alignment = TextAnchor.UpperLeft;
+                dialogue.resizeTextMinSize = OnLocationMinTextSize;
+                progressButton = SoundwellUiTheme.CreateButton(authoredView,
+                    "M02 Qi Que continue", SoundwellUiTheme.DialogueAdvancePosition,
+                    SoundwellUiTheme.DialogueAdvanceSize, 16, out progressLabel,
+                    new Color(0.81f, 0.82f, 0.76f));
+                progressButton.onClick.AddListener(Advance);
+            }
+            else
+            {
+                stageIcon = RpgStoryArtResolver.CreateOrUpdatePixelIcon(
+                    authoredView, "M02 Qi Que stage icon",
+                    new Vector2(-346f, 39f), new Vector2(112f, 112f),
+                    ResolveStageSprite());
+                heading = SoundwellUiTheme.CreateLabel(authoredView, 25,
+                    new Vector2(0f, 211f), new Vector2(835f, 50f));
+                dialogue = SoundwellUiTheme.CreateLabel(authoredView, 21,
+                    new Vector2(72f, 39f), new Vector2(678f, 265f));
+                dialogue.alignment = TextAnchor.MiddleLeft;
+                progressButton = SoundwellUiTheme.CreateButton(authoredView,
+                    "M02 Qi Que continue", new Vector2(0f, -213f),
+                    new Vector2(540f, 55f), 18, out progressLabel,
+                    new Color(0.81f, 0.82f, 0.76f));
+                progressButton.onClick.AddListener(Advance);
+            }
 
             LayoutForViewportAspect((float)Mathf.Max(1, Screen.width) /
                 Mathf.Max(1, Screen.height));
@@ -94,6 +144,8 @@ namespace Rpg.Soundwell
             }
             if (stageIcon != null)
                 RpgStoryArtResolver.ApplyPixelSprite(stageIcon, ResolveStageSprite());
+            if (portraitFrame != null)
+                portraitFrame.gameObject.SetActive(stageIcon != null && stageIcon.gameObject.activeSelf);
 
             bool chinese = SoundwellUiLocalization.Language == SoundwellUiLocalization.Chinese;
             Font font = SoundwellUiLocalization.PresentationFont(latinFont);

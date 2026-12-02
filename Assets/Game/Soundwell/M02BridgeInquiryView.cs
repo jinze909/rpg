@@ -8,6 +8,13 @@ namespace Rpg.Soundwell
     /// <summary>
     /// Scene-owned UGUI for M02's optional investigation. It only reports
     /// observed clues; the host may persist each new discovery immediately.
+    ///
+    /// With onLocation the inquiry plays over the live town (no paper card,
+    /// a dark dialogue box along the bottom and the clues in a column on the
+    /// right). On location the host may send the player from the ferry
+    /// warehouse to the harbor archive on foot (ArchiveWalk /
+    /// ArriveAtArchive); the inquiry state is exactly the one the continue
+    /// button produces on the card.
     /// </summary>
     public sealed class M02BridgeInquiryView : IDisposable
     {
@@ -32,10 +39,32 @@ namespace Rpg.Soundwell
         private readonly Button continueButton;
         private readonly Text continueLabel;
         private readonly Font latinFont;
+        // On location only: the dark frame behind the portrait (shown only
+        // while the portrait has a sprite) and the clue column.
+        private readonly Image portraitFrame;
+        private readonly Image choicePanel;
+        private readonly Image choicePanelFill;
         private Action<M02BridgeEvidence> onCompleted;
         private Action<M02BridgeEvidence> onObserved;
         private bool disposed;
         private bool completed;
+        private bool walkingToArchive;
+
+        /// <summary>Smallest body text size on location (best fit never goes below it).</summary>
+        public const int OnLocationMinTextSize = 14;
+
+        /// <summary>True when the inquiry plays over the live town instead of a paper card.</summary>
+        public bool OnLocation { get; }
+        /// <summary>True while the player walks to the archive (the panel is hidden).</summary>
+        public bool WalkingToArchive => walkingToArchive;
+
+        /// <summary>
+        /// On location only: start the walk from the ferry warehouse to the
+        /// harbor archive. Return true when a walk started; the panel then
+        /// hides until the host calls ArriveAtArchive. Without a hook (or when
+        /// it returns false) continue enters the archive directly, as on the card.
+        /// </summary>
+        public Func<bool> ArchiveWalk { get; set; }
 
         public Button ContinueButton => continueButton;
         public Text Narrative => narrative;
@@ -71,7 +100,7 @@ namespace Rpg.Soundwell
 
         public M02BridgeInquiryView(Transform parent,
             M02BridgeInquiry inquiry, Action<M02BridgeEvidence> onCompleted,
-            Action<M02BridgeEvidence> onObserved = null)
+            Action<M02BridgeEvidence> onObserved = null, bool onLocation = false)
         {
             if (parent == null)
                 throw new ArgumentNullException(nameof(parent));
@@ -87,34 +116,87 @@ namespace Rpg.Soundwell
             this.onObserved = onObserved;
             latinFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             artManifest = RpgPixelArtManifest.LoadDefault();
+            OnLocation = onLocation;
             canvasObject = SoundwellUiTheme.CreateOverlayCanvas(
                 parent, "M02 bridge evidence canvas", 122, out authoredView,
                 new Color(0.05f, 0.08f, 0.09f, 0.98f));
 
-            stageIcon = RpgStoryArtResolver.CreateOrUpdatePixelIcon(
-                authoredView, "M02 bridge inquiry stage icon",
-                new Vector2(-346f, 58f), new Vector2(112f, 112f),
-                ResolveStageSprite());
-            heading = SoundwellUiTheme.CreateLabel(authoredView, 24,
-                new Vector2(0f, 215f), new Vector2(840f, 50f), Ink);
-            narrative = SoundwellUiTheme.CreateLabel(authoredView, 19,
-                new Vector2(72f, 58f), new Vector2(692f, 205f), Ink);
-            narrative.alignment = TextAnchor.MiddleLeft;
-
-            for (int i = 0; i < clueButtons.Length; i++)
+            if (onLocation)
             {
-                int captured = i;
-                clueButtons[i] = SoundwellUiTheme.CreateButton(authoredView,
-                    "M02 evidence " + i, new Vector2(0f, -69f - 53f * i),
-                    new Vector2(820f, 46f), 17, out clueLabels[i],
+                // The warehouse step (or the archive door) stays on screen: a
+                // dialogue box along the bottom, the clues in a column on the
+                // right, clear of the player and the old keeper above the box.
+                SoundwellUiTheme.ClearOverlayBackdrop(canvasObject, authoredView);
+                SoundwellUiTheme.CreateBorderedPanel(authoredView, "M02 bridge inquiry dialogue box",
+                    SoundwellUiTheme.DialogueBoxPosition, SoundwellUiTheme.DialogueBoxSize);
+                portraitFrame = SoundwellUiTheme.CreateBorderedPanel(authoredView,
+                    "M02 bridge inquiry portrait frame", SoundwellUiTheme.DialoguePortraitPosition,
+                    SoundwellUiTheme.DialoguePortraitSize + new Vector2(6f, 6f),
+                    SoundwellUiTheme.DialoguePortraitColor);
+                SoundwellUiTheme.CreateBorderedPanel(authoredView, "M02 bridge inquiry nameplate",
+                    SoundwellUiTheme.NameplatePosition, SoundwellUiTheme.NameplateSize);
+                choicePanel = SoundwellUiTheme.CreateBorderedPanel(authoredView,
+                    "M02 bridge inquiry choice panel",
+                    SoundwellUiTheme.ChoiceColumnPosition(clueButtons.Length),
+                    SoundwellUiTheme.ChoiceColumnSize(clueButtons.Length));
+                Transform fill = choicePanel.transform.Find("M02 bridge inquiry choice panel fill");
+                choicePanelFill = fill != null ? fill.GetComponent<Image>() : null;
+                stageIcon = RpgStoryArtResolver.CreateOrUpdatePixelIcon(
+                    authoredView, "M02 bridge inquiry stage icon",
+                    SoundwellUiTheme.DialoguePortraitPosition, SoundwellUiTheme.DialoguePortraitSize,
+                    ResolveStageSprite());
+                heading = SoundwellUiTheme.CreateLabel(authoredView, 17,
+                    SoundwellUiTheme.NameplatePosition,
+                    SoundwellUiTheme.NameplateSize - new Vector2(16f, 2f),
+                    SoundwellUiTheme.NameplateTextColor);
+                heading.alignment = TextAnchor.MiddleLeft;
+                narrative = SoundwellUiTheme.CreateLabel(authoredView, 17,
+                    SoundwellUiTheme.DialogueTextPosition, SoundwellUiTheme.DialogueTextSize,
+                    SoundwellUiTheme.DefaultPaperColor);
+                narrative.alignment = TextAnchor.UpperLeft;
+                narrative.resizeTextMinSize = OnLocationMinTextSize;
+                for (int i = 0; i < clueButtons.Length; i++)
+                {
+                    int captured = i;
+                    clueButtons[i] = SoundwellUiTheme.CreateButton(authoredView,
+                        "M02 evidence " + i, SoundwellUiTheme.ChoicePosition(i, clueButtons.Length),
+                        SoundwellUiTheme.ChoiceSize, 16, out clueLabels[i],
+                        ButtonFill, Ink);
+                    clueButtons[i].onClick.AddListener(() => Examine(captured));
+                }
+                continueButton = SoundwellUiTheme.CreateButton(authoredView,
+                    "M02 continue", SoundwellUiTheme.DialogueAdvancePosition,
+                    SoundwellUiTheme.DialogueAdvanceSize, 16, out continueLabel,
                     ButtonFill, Ink);
-                clueButtons[i].onClick.AddListener(() => Examine(captured));
+                continueButton.onClick.AddListener(Advance);
             }
-            continueButton = SoundwellUiTheme.CreateButton(authoredView,
-                "M02 continue", new Vector2(0f, -225f),
-                new Vector2(450f, 46f), 17, out continueLabel,
-                ButtonFill, Ink);
-            continueButton.onClick.AddListener(Advance);
+            else
+            {
+                stageIcon = RpgStoryArtResolver.CreateOrUpdatePixelIcon(
+                    authoredView, "M02 bridge inquiry stage icon",
+                    new Vector2(-346f, 58f), new Vector2(112f, 112f),
+                    ResolveStageSprite());
+                heading = SoundwellUiTheme.CreateLabel(authoredView, 24,
+                    new Vector2(0f, 215f), new Vector2(840f, 50f), Ink);
+                narrative = SoundwellUiTheme.CreateLabel(authoredView, 19,
+                    new Vector2(72f, 58f), new Vector2(692f, 205f), Ink);
+                narrative.alignment = TextAnchor.MiddleLeft;
+
+                for (int i = 0; i < clueButtons.Length; i++)
+                {
+                    int captured = i;
+                    clueButtons[i] = SoundwellUiTheme.CreateButton(authoredView,
+                        "M02 evidence " + i, new Vector2(0f, -69f - 53f * i),
+                        new Vector2(820f, 46f), 17, out clueLabels[i],
+                        ButtonFill, Ink);
+                    clueButtons[i].onClick.AddListener(() => Examine(captured));
+                }
+                continueButton = SoundwellUiTheme.CreateButton(authoredView,
+                    "M02 continue", new Vector2(0f, -225f),
+                    new Vector2(450f, 46f), 17, out continueLabel,
+                    ButtonFill, Ink);
+                continueButton.onClick.AddListener(Advance);
+            }
 
             LayoutForViewportAspect((float)Mathf.Max(1, Screen.width) /
                 Mathf.Max(1, Screen.height));
@@ -154,6 +236,8 @@ namespace Rpg.Soundwell
             }
             if (stageIcon != null)
                 RpgStoryArtResolver.ApplyPixelSprite(stageIcon, ResolveStageSprite());
+            if (portraitFrame != null)
+                portraitFrame.gameObject.SetActive(stageIcon != null && stageIcon.gameObject.activeSelf);
 
             bool chinese = SoundwellUiLocalization.Language == SoundwellUiLocalization.Chinese;
             Font font = SoundwellUiLocalization.PresentationFont(latinFont);
@@ -181,13 +265,45 @@ namespace Rpg.Soundwell
                         (inquiry.Has(M02BridgeEvidence.WarReportDraft) ? (chinese ? "（已查）" : " (seen)") : string.Empty);
             }
             continueLabel.text = location == M02EvidenceLocation.FerryWarehouse
-                ? (chinese ? "继续到港务署旧档案室" : "Continue to the harbor archive")
+                ? (OnLocation && ArchiveWalk != null
+                    ? (chinese ? "去港务署旧档案室" : "Walk to the harbor archive")
+                    : (chinese ? "继续到港务署旧档案室" : "Continue to the harbor archive"))
                 : location == M02EvidenceLocation.HarborArchive
                 ? (chinese ? "结束调查" : "Finish investigating")
                 : (chinese ? "调查结束" : "Inquiry complete");
             continueButton.gameObject.SetActive(!completed && location != M02EvidenceLocation.Finished);
+            if (OnLocation)
+                LayoutClueColumn();
             if (!completed)
                 SoundwellInputAdapter.KeepDialogFocus(canvasObject.transform, PreferredFocusTarget);
+        }
+
+        // The column fits the clues on offer here (three at the warehouse,
+        // the draft in the archive), top to bottom, above the dialogue box.
+        private void LayoutClueColumn()
+        {
+            int rows = 0;
+            foreach (Button button in clueButtons)
+                if (button.gameObject.activeSelf)
+                    rows++;
+            if (choicePanel != null)
+            {
+                choicePanel.gameObject.SetActive(rows > 0);
+                if (rows > 0)
+                {
+                    Vector2 size = SoundwellUiTheme.ChoiceColumnSize(rows);
+                    choicePanel.rectTransform.sizeDelta = size + new Vector2(
+                        2f * SoundwellUiTheme.DialogueBorderWidth, 2f * SoundwellUiTheme.DialogueBorderWidth);
+                    choicePanel.rectTransform.anchoredPosition = SoundwellUiTheme.ChoiceColumnPosition(rows);
+                    if (choicePanelFill != null)
+                        choicePanelFill.rectTransform.sizeDelta = size;
+                }
+            }
+            int row = 0;
+            foreach (Button button in clueButtons)
+                if (button.gameObject.activeSelf)
+                    ((RectTransform)button.transform).anchoredPosition =
+                        SoundwellUiTheme.ChoicePosition(row++, rows);
         }
 
         private Sprite ResolveStageSprite()
@@ -225,7 +341,7 @@ namespace Rpg.Soundwell
 
         private void Examine(int index)
         {
-            if (disposed || completed)
+            if (disposed || completed || walkingToArchive)
                 return;
             if (CanvasDestroyed())
             {
@@ -263,7 +379,7 @@ namespace Rpg.Soundwell
 
         private void Advance()
         {
-            if (disposed || completed)
+            if (disposed || completed || walkingToArchive)
                 return;
             if (CanvasDestroyed())
             {
@@ -271,6 +387,11 @@ namespace Rpg.Soundwell
                 return;
             }
             bool enteringArchive = inquiry.Location == M02EvidenceLocation.FerryWarehouse;
+            // On location the archive is a place in town: walk there first.
+            if (enteringArchive && TryWalkToArchive())
+                return;
+            if (disposed || CanvasDestroyed())
+                return;
             if (enteringArchive)
                 inquiry.LeaveWarehouse();
             else if (inquiry.Location == M02EvidenceLocation.HarborArchive)
@@ -314,6 +435,81 @@ namespace Rpg.Soundwell
             }
         }
 
+        // Hide the inquiry while the player walks from the warehouse to the
+        // archive. Block re-entry first; a failed hook leaves the card path.
+        private bool TryWalkToArchive()
+        {
+            Func<bool> walk = OnLocation ? ArchiveWalk : null;
+            if (walk == null)
+                return false;
+            walkingToArchive = true;
+            bool started;
+            try
+            {
+                started = walk();
+            }
+            catch
+            {
+                walkingToArchive = false;
+                throw;
+            }
+            if (!started)
+            {
+                walkingToArchive = false;
+                return false;
+            }
+            // The host may already have arrived (ArriveAtArchive ran inside walk()).
+            if (walkingToArchive && !disposed && !CanvasDestroyed())
+                canvasObject.SetActive(false);
+            return true;
+        }
+
+        /// <summary>
+        /// The host's walk reached the archive: show the panel again, in the
+        /// archive, exactly as continue enters it on the card.
+        /// </summary>
+        public void ArriveAtArchive()
+        {
+            if (disposed || !walkingToArchive)
+                return;
+            walkingToArchive = false;
+            if (CanvasDestroyed())
+            {
+                Dispose();
+                return;
+            }
+            canvasObject.SetActive(true);
+            if (inquiry.Location == M02EvidenceLocation.FerryWarehouse)
+                inquiry.LeaveWarehouse();
+            Refresh();
+            // As on the card: a pad user lands on the unread draft, not on
+            // the continue button that would leave the archive at once.
+            EventSystem system = EventSystem.current;
+            if (!disposed && Application.isPlaying && system != null && !system.alreadySelecting)
+            {
+                GameObject current = system.currentSelectedGameObject;
+                Button first = PreferredFocusTarget;
+                if (first != null && first != continueButton &&
+                    (current == null || current == continueButton.gameObject || !current.activeInHierarchy))
+                    system.SetSelectedGameObject(first.gameObject);
+            }
+        }
+
+        /// <summary>The host could not finish the walk: show the warehouse again.</summary>
+        public void CancelArchiveWalk()
+        {
+            if (disposed || !walkingToArchive)
+                return;
+            walkingToArchive = false;
+            if (CanvasDestroyed())
+            {
+                Dispose();
+                return;
+            }
+            canvasObject.SetActive(true);
+            Refresh();
+        }
+
         public void Dispose()
         {
             if (disposed)
@@ -321,6 +517,7 @@ namespace Rpg.Soundwell
             disposed = true;
             onCompleted = null;
             onObserved = null;
+            ArchiveWalk = null;
             SoundwellUiLocalization.Changed -= Refresh;
             foreach (Button button in clueButtons)
                 if (button != null)
