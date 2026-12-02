@@ -59,6 +59,9 @@ namespace Rpg.Soundwell
         private static readonly Vector2 SpareRopeDispatch = new Vector2(-290f, 51f);
         private static readonly Vector2 SpareRopeDock = new Vector2(ClampX + 30f, 51f);
         private static readonly Vector2 SpareRopeBrace = new Vector2(ClampX - 3f, 30f);
+        private static readonly Vector2 DefenseHeroPost = new Vector2(130f, 14f);
+        private static readonly Vector2 DefenseEnemyFront = new Vector2(28f, 15f);
+        private static readonly Color DefenseImpactTint = new Color(1f, 0.59f, 0.47f);
         private static readonly Color Ink = new Color(0.87f, 0.90f, 0.88f);
         private static readonly Color Brass = new Color(0.91f, 0.72f, 0.40f);
         // A wounded follower needs visible readiness and separation feedback.
@@ -94,6 +97,9 @@ namespace Rpg.Soundwell
         private AudioClip firstBellClip;
         private AudioClip secondBellClip;
         private AudioClip thirdBellClip;
+        private AudioClip defenceImpactClip;
+        private AudioClip defenceGuardClip;
+        private CanvasScaler stageScaler;
         private Image shenLiFigure;
         private Image cable;
         private RectTransform bridgeWalkway;
@@ -343,10 +349,10 @@ namespace Rpg.Soundwell
             bellAudio.playOnAwake = false;
             bellAudio.spatialBlend = 0f;
             SoundwellAudioBus.Route(bellAudio);
-            var scaler = canvas.gameObject.AddComponent<CanvasScaler>();
-            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution = new Vector2(960f, 540f);
-            scaler.matchWidthOrHeight = 0.5f;
+            stageScaler = canvas.gameObject.AddComponent<CanvasScaler>();
+            stageScaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            stageScaler.referenceResolution = new Vector2(960f, 540f);
+            stageScaler.matchWidthOrHeight = 0.5f;
             canvas.gameObject.AddComponent<GraphicRaycaster>();
             CreateFullCanvasNightBackdrop(canvas.transform);
 
@@ -1452,7 +1458,7 @@ namespace Rpg.Soundwell
                 return;
             }
 
-            defenseStarted = defenseEncounter.Begin(OnWhitewaterDefenseCompleted);
+            defenseStarted = defenseEncounter.Begin(OnWhitewaterDefenseCompleted, this);
             if (!defenseStarted)
             {
                 instructions.text = Copy(
@@ -1462,6 +1468,9 @@ namespace Rpg.Soundwell
             }
 
             SetDefenseOverlayHidden(true);
+            // Keep the cable and both fighters on-screen in a narrow window.
+            FitDefenseStage();
+            PresentDefenseExchange(0f, 0f, false, false, false, false, false);
             narration.text = Copy(
                 "Spear points reach the bridgehead. On the dark far bank, you can no longer make out the figures. Shen Li grips the cable as you turn to hold the crossing.",
                 "持矛的人逼到桥头。对岸已经看不清人影。沈砾攥紧缆索，你转身守桥。");
@@ -1484,8 +1493,88 @@ namespace Rpg.Soundwell
             }
 
             SetDefenseOverlayHidden(false);
+            if (stageScaler != null)
+                stageScaler.matchWidthOrHeight = 0.5f;
+            if (playerFigure != null)
+            {
+                playerFigure.color = Color.white;
+                RpgStoryArtResolver.ApplyPixelSprite(playerFigure, art?.FerryGuideIdle);
+            }
             defenseWon = true;
             StartCoroutine(PlayThirdBellCollapse());
+        }
+
+        private void FitDefenseStage()
+        {
+            if (stageScaler != null)
+                stageScaler.matchWidthOrHeight = Screen.width * 9f < Screen.height * 16f ? 0f : 1f;
+        }
+
+        // ORK resolves the exchange. These positions and poses only affect
+        // the sprites already on the bridge, including when the HUD is open.
+        internal void PresentDefenseExchange(float heroReach, float enemyReach, bool guarding,
+            bool heroHit, bool enemyHit, bool enemyDefeated, bool heroDefeated)
+        {
+            if (playerFigure == null)
+                return;
+
+            FitDefenseStage();
+            Image enemyFront = farBankThreats[farBankThreats.Length - 1];
+            float gap = DefenseHeroPost.x - DefenseEnemyFront.x;
+            float heroX = DefenseHeroPost.x - (gap - 24f) * heroReach + (heroHit ? 6f : 0f);
+            float enemyX = DefenseEnemyFront.x + (gap - 24f) * enemyReach - (enemyHit ? 6f : 0f);
+            marker.anchoredPosition = new Vector2(Mathf.Round(heroX), DefenseHeroPost.y);
+            playerFigure.color = heroHit ? DefenseImpactTint : Color.white;
+            SetDefensePose(playerFigure, guarding
+                ? art?.FerryGuideBrace : heroReach > 0f ? art?.FerryGuideSideWalk1 : art?.FerryGuideSideIdle,
+                !heroDefeated);
+
+            for (int i = 0; i < farBankThreats.Length; i++)
+            {
+                Image enemy = farBankThreats[i];
+                bool front = enemy == enemyFront;
+                float x = front ? enemyX : DefenseEnemyFront.x - 25f * (farBankThreats.Length - 1 - i);
+                enemy.rectTransform.anchoredPosition = new Vector2(Mathf.Round(x),
+                    DefenseEnemyFront.y + (front ? 0f : 5f * (i + 1)));
+                enemy.color = enemyHit ? DefenseImpactTint : Color.white;
+                SetDefensePose(enemy, front && enemyReach > 0f
+                    ? art?.BridgeGuardThrust : art?.BridgeGuardIdle, !enemyDefeated);
+            }
+        }
+
+        private static void SetDefensePose(Image image, Sprite frame, bool standing)
+        {
+            image.sprite = frame;
+            bool visible = standing && frame != null;
+            if (image.gameObject.activeSelf != visible)
+                image.gameObject.SetActive(visible);
+        }
+
+        internal void PlayDefenseContact(bool braced)
+        {
+            if (bellAudio == null)
+                return;
+            if (braced && defenceGuardClip == null)
+                defenceGuardClip = CreateContactClip("S00 wooden block", 340f);
+            if (!braced && defenceImpactClip == null)
+                defenceImpactClip = CreateContactClip("S00 bridge hit", 130f);
+            bellAudio.PlayOneShot(braced ? defenceGuardClip : defenceImpactClip);
+        }
+
+        private static AudioClip CreateContactClip(string name, float pitch)
+        {
+            const int sampleRate = 22050;
+            var samples = new float[sampleRate / 9];
+            for (int i = 0; i < samples.Length; i++)
+            {
+                float t = (float)i / sampleRate;
+                float ring = Mathf.Sin(t * pitch * 2f * Mathf.PI) +
+                    0.28f * Mathf.Sin(t * pitch * 6.4f * Mathf.PI);
+                samples[i] = 0.23f * ring * Mathf.Exp(-48f * t);
+            }
+            AudioClip clip = AudioClip.Create(name, samples.Length, 1, sampleRate, false);
+            clip.SetData(samples, 0);
+            return clip;
         }
 
         private void SetDefenseOverlayHidden(bool hidden)
@@ -1802,6 +1891,10 @@ namespace Rpg.Soundwell
                 Destroy(secondBellClip);
             if (thirdBellClip != null)
                 Destroy(thirdBellClip);
+            if (defenceImpactClip != null)
+                Destroy(defenceImpactClip);
+            if (defenceGuardClip != null)
+                Destroy(defenceGuardClip);
         }
 
         private void ShowWorkshopPromise()

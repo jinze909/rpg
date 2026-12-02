@@ -201,7 +201,8 @@ namespace Rpg.Soundwell
             UpdateRecoils(dt);
 
             OrkPartyBridge party = FindFirstObjectByType<OrkPartyBridge>();
-            bool active = party != null && party.BattleInProgress && party.RoleEncounter == null;
+            bool active = party != null && party.BattleInProgress && party.RoleEncounter == null &&
+                !WhitewaterDefenseEncounter.OwnsBattlePresentation(party);
             if (!active)
             {
                 if (wasBattleActive)
