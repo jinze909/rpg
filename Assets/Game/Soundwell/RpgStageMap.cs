@@ -85,6 +85,7 @@ namespace Rpg.Soundwell
     {
         public const string WhitewaterPath = "World/Whitewater/whitewater_crossing_map";
         public const string LinchaoSquarePath = "World/Linchao/linchao_square_map";
+        public const string OldGuardCampPath = "World/OldGuardCamp/oldguard_camp_map";
         public const string ResourcePath = WhitewaterPath;
 
         private readonly RpgStageMapData data;
@@ -235,6 +236,8 @@ namespace Rpg.Soundwell
         public const string DataPath = "World/Whitewater/whitewater_night_atlas";
         public const string LinchaoTexturePath = "World/Linchao/linchao_day";
         public const string LinchaoDataPath = "World/Linchao/linchao_day_atlas";
+        public const string OldGuardTexturePath = "World/OldGuardCamp/oldguard_dusk";
+        public const string OldGuardDataPath = "World/OldGuardCamp/oldguard_dusk_atlas";
 
         private readonly Dictionary<string, Sprite> sprites =
             new Dictionary<string, Sprite>(StringComparer.Ordinal);

@@ -87,6 +87,34 @@ namespace Rpg.Soundwell
                 return data;
             });
 
+        /// <summary>
+        /// Tidal flats at dusk: distant low surf rolling in a few times per
+        /// loop, a steady onshore wind with slow gusts, no quay wash.
+        /// </summary>
+        public static AudioClip ShoreDusk(int seed, float seconds = 14f) =>
+            Build("Tidal flats at dusk", seconds, seed, (rng, n) =>
+            {
+                var data = new float[n];
+                float brown = 0f, wind = 0f, hiss = 0f;
+                int rollers = 3;
+                for (int i = 0; i < n; i++)
+                {
+                    float t = (float)i / SampleRate;
+                    float white = (float)(rng.NextDouble() * 2.0 - 1.0);
+                    brown = Mathf.Clamp(brown * 0.997f + white * 0.04f, -1f, 1f);
+                    hiss = hiss * 0.75f + white * 0.25f;
+                    wind = wind * 0.9988f + white * 0.0012f * 22f;
+                    // Far rollers: a slow rise and a long fall, far out on the flats.
+                    float phase = Mathf.Repeat(t * rollers / seconds, 1f);
+                    float roll = phase < 0.45f ? Mathf.Sin(phase / 0.45f * Mathf.PI * 0.5f)
+                        : Mathf.Exp(-(phase - 0.45f) * 3.5f);
+                    float gust = 0.55f + 0.45f * Mathf.Sin(2f * Mathf.PI * t * 2f / seconds + 0.9f);
+                    data[i] = 0.5f * brown * (0.45f + 0.55f * roll) + 0.05f * hiss * roll +
+                              0.2f * wind * gust;
+                }
+                return data;
+            });
+
         private static AudioClip Build(string name, float seconds, int seed, Func<System.Random, int, float[]> synth)
         {
             int n = Mathf.Max(SampleRate / 2, Mathf.RoundToInt(seconds * SampleRate));

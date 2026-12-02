@@ -336,7 +336,110 @@ namespace Rpg.Soundwell
             // Use this visit's evidence and stamp. Previous M03 answers
             // must not count as choices made during the new camp visit.
             luJunPending = false;
-            luJun = new M03LuJunView(transform, evidence, officialStamp, FinishLuJun);
+            WalkIntoCamp(evidence, officialStamp);
+        }
+
+        private OldGuardCampWalk campWalk;
+        // Where the player stood at Lu Jun's table, to rejoin the roll call
+        // there after the informant's tent.
+        private Vector2 campTableStop;
+        /// <summary>The walk into Lu Jun's camp, or the held camp behind the M03 conversation.</summary>
+        public OldGuardCampWalk ActiveCampWalk => campWalk;
+        public M03LuJunView ActiveLuJun => luJun;
+
+        // M03 is reached on foot: down the camp road, past the ranks, to the
+        // front of Lu Jun's roll table, where the conversation plays on
+        // location. Without the camp assets it opens on its card as before.
+        private void WalkIntoCamp(M02BridgeEvidence evidence, bool officialStamp)
+        {
+            OldGuardCampWalk walk = null;
+            try
+            {
+                walk = OldGuardCampWalk.BeginToRollTable(transform, "M03 walk into the old guard camp",
+                    () => OpenLuJunAtTable(walk, evidence, officialStamp));
+            }
+            catch (Exception error)
+            {
+                Debug.LogWarning("Old guard camp walk unavailable; opening M03 directly: " + error);
+                walk = null;
+            }
+            if (walk == null)
+            {
+                campWalk = null;
+                OpenLuJun(evidence, officialStamp, null);
+                return;
+            }
+            campWalk = walk;
+        }
+
+        private void OpenLuJunAtTable(OldGuardCampWalk walk, M02BridgeEvidence evidence, bool officialStamp)
+        {
+            OldGuardCampWalk backdrop = walk != null && walk.IsHolding ? walk : null;
+            if (backdrop == null)
+                campWalk = null;
+            else
+            {
+                campTableStop = backdrop.WalkerPosition;
+                backdrop.FaceMarker(OldGuardCampWorld.LuJunMarker);
+            }
+            try
+            {
+                OpenLuJun(evidence, officialStamp, backdrop);
+            }
+            catch
+            {
+                // A scene that failed to open must not leave the camp frozen
+                // on screen behind nothing.
+                ReleaseCampWalk();
+                throw;
+            }
+        }
+
+        private void OpenLuJun(M02BridgeEvidence evidence, bool officialStamp, OldGuardCampWalk backdrop)
+        {
+            luJun = new M03LuJunView(transform, evidence, officialStamp, FinishLuJun,
+                onLocation: backdrop != null);
+            if (backdrop == null)
+                return;
+            M03LuJunView view = luJun;
+            view.InformantWalk = () => WalkToInformant(view);
+            view.InformantLeft = ReturnToRollTable;
+            view.Refresh();
+        }
+
+        // The optional informant is a place in the camp: the held walk walks
+        // on to his tent and the view asks him on arrival, exactly as its
+        // button does on the card.
+        private bool WalkToInformant(M03LuJunView view)
+        {
+            OldGuardCampWalk walk = campWalk;
+            if (walk == null || !walk.IsHolding || view != luJun)
+                return false;
+            return walk.ContinueToInformant(() =>
+            {
+                if (campWalk != null && campWalk.IsHolding)
+                    campWalk.FaceMarker(OldGuardCampWorld.InformantMarker);
+                if (view == luJun && !view.IsDisposed)
+                    view.ArriveAtInformant();
+            });
+        }
+
+        // Back from the tent, the player rejoins the roll call where they stood.
+        private void ReturnToRollTable()
+        {
+            OldGuardCampWalk walk = campWalk;
+            if (walk == null || !walk.IsHolding)
+                return;
+            walk.PlaceWalker(campTableStop);
+            walk.FaceMarker(OldGuardCampWorld.LuJunMarker);
+        }
+
+        private void ReleaseCampWalk()
+        {
+            OldGuardCampWalk walk = campWalk;
+            campWalk = null;
+            if (!ReferenceEquals(walk, null))
+                walk.Release();
         }
 
         private void FinishLuJun(M03LuJunEncounter result)
@@ -359,6 +462,8 @@ namespace Rpg.Soundwell
             // departed: the child can still offer the dockside sweet.
             luJun?.Dispose();
             luJun = null;
+            // Leave the camp: the farewell plays at the dock.
+            ReleaseCampWalk();
             xiaodouPending = true;
             OpenXiaodouFarewellWhenReady();
         }
@@ -615,6 +720,7 @@ namespace Rpg.Soundwell
         private void CloseOpening()
         {
             ReleaseSceneBackdrop();
+            ReleaseCampWalk();
             qiQueNight?.Dispose();
             qiQueNight = null;
             luJun?.Dispose();

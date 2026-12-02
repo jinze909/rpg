@@ -520,6 +520,34 @@ namespace Rpg.Tests.Editor
             Assert.That(continuation.ActiveTownWalk, Is.Null, "Knocking at the door opens the next scene.");
         }
 
+        // M03 is reached on foot: down the camp road to Lu Jun's roll table,
+        // where the conversation plays on location over the old guard camp.
+        private static IEnumerator WalkIntoLuJunsCamp(M00MemorialSquare memorial, string capture)
+        {
+            var continuation = memorial.GetComponent<ReturnOpeningContinuation>();
+            OldGuardCampWalk walk = continuation.ActiveCampWalk;
+            Assert.That(walk, Is.Not.Null, "Lu Jun's camp is reached on foot.");
+            Assert.That(walk.CanArrive, Is.False, "The walk starts on the camp road.");
+            Assert.That(continuation.ActiveLuJun, Is.Null);
+            walk.PlaceAtTarget();
+            yield return null;
+            Assert.That(walk.CanArrive, Is.True);
+            Assert.That(walk.ObjectiveText, Is.Not.Empty);
+            SoundwellSmokeHost.CaptureStoryCanvas(walk.GetComponentInChildren<Canvas>(), capture);
+            Assert.That(walk.TryArrive(), Is.True);
+            float deadline = Time.realtimeSinceStartup + 4f;
+            while (continuation.ActiveLuJun == null && Time.realtimeSinceStartup < deadline)
+                yield return null;
+            Assert.That(continuation.ActiveLuJun, Is.Not.Null, "Arriving at the table opens M03.");
+            Assert.That(continuation.ActiveLuJun.OnLocation, Is.True);
+            Assert.That(walk.IsHolding, Is.True);
+            Assert.That(walk.World.HostsScene, Is.True);
+            Canvas canvas = NamedCanvas(memorial, "M03 Lu Jun camp canvas");
+            Image backdropImage = canvas.transform.Find("M03 Lu Jun camp canvas backdrop").GetComponent<Image>();
+            Assert.That(backdropImage.color.a, Is.EqualTo(0f), "The camp shows through the M03 canvas.");
+            SoundwellSmokeHost.CaptureStoryCanvas(canvas, "m03-lu-jun-on-location-live");
+        }
+
         private static IEnumerator VisitHarborThroughTheWarehouse(M00MemorialSquare memorial)
         {
             var variables = Maki.Game.Variables;
@@ -599,6 +627,7 @@ namespace Rpg.Tests.Editor
                 "Reading Qi Que's chart must not silently select the route.");
             nightContinue.onClick.Invoke();
             yield return null;
+            yield return WalkIntoLuJunsCamp(memorial, "m03-walk-into-camp");
 
             // The current opening now leads to Lu Jun's camp instead of
             // returning to Entry as soon as Qi Que's night conversation ends.

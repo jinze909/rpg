@@ -79,6 +79,7 @@ namespace Rpg.Tests.Editor
 
                 Assert.That(night.gameObject.activeInHierarchy, Is.False,
                     "The finished night should not remain interactive.");
+                yield return WalkToLuJunsTable(opening);
                 Button roll = FindButton(owner, "M03 Lu Jun advance");
                 Assert.That(roll.gameObject.activeInHierarchy, Is.True,
                     "The night-to-camp handoff must open an actual M03 scene.");
@@ -89,6 +90,32 @@ namespace Rpg.Tests.Editor
                 Assert.That(pendingVoyage, Is.Null,
                     "A fresh camp visit must not inherit the previously selected official route.");
                 Assert.That(deliveries, Is.Zero);
+
+                // The optional informant is a walk to his tent on the camp's
+                // east edge; the report is the same as the card's button.
+                M03LuJunView camp = opening.ActiveLuJun;
+                OldGuardCampWalk campWalk = opening.ActiveCampWalk;
+                Vector2 tableStop = campWalk.WalkerPosition;
+                FindButton(owner, "M03 miner informant").onClick.Invoke();
+                Assert.That(camp.WalkingToInformant, Is.True);
+                Assert.That(camp.InformantVisited, Is.False);
+                Assert.That(campWalk.IsHolding, Is.False, "The player walks again.");
+                Assert.That(SoundwellInputAdapter.IsGameplayContextActive, Is.True);
+                Assert.That(roll.gameObject.activeInHierarchy, Is.False,
+                    "The conversation steps aside while the player walks.");
+                campWalk.PlaceAtTarget();
+                Assert.That(campWalk.TryArrive(), Is.True);
+                float tentDeadline = Time.realtimeSinceStartup + 4f;
+                while (camp.WalkingToInformant && Time.realtimeSinceStartup < tentDeadline)
+                    yield return null;
+                Assert.That(camp.InformantVisited, Is.True);
+                Assert.That(campWalk.IsHolding, Is.True, "The tent scene plays on location too.");
+                Assert.That(camp.Dialogue.text, Does.Contain("alternate landing lead"));
+                Assert.That(roll.gameObject.activeInHierarchy, Is.True);
+                roll.onClick.Invoke();
+                Assert.That(campWalk.WalkerPosition, Is.EqualTo(tableStop),
+                    "Leaving the tent rejoins the roll call at Lu Jun's table.");
+                Assert.That(camp.RollCallBeat, Is.Zero);
 
                 // Both the original and the extended three-name roll call
                 // must finish before opening Lu Jun's conversation.
@@ -114,6 +141,9 @@ namespace Rpg.Tests.Editor
 
                 Assert.That(deliveries, Is.Zero,
                     "M03 should lead into M04, not skip the playable farewell.");
+                Assert.That(opening.ActiveCampWalk, Is.Null, "The farewell leaves the camp.");
+                Assert.That(campWalk.IsHolding, Is.False, "The held camp is released.");
+                Assert.That(campWalk.StageWorld.IsDisposed, Is.True);
                 Button sweet = FindButton(owner, "M04 Xiaodou advance");
                 Assert.That(sweet.gameObject.activeInHierarchy, Is.True);
                 Assert.That(variables.GetInt(M04XiaodouFarewellFacts.RealLineKey), Is.Zero,
@@ -188,6 +218,27 @@ namespace Rpg.Tests.Editor
                 input.TearDown();
             }
             yield return new ExitPlayMode();
+        }
+
+        // M03 is reached on foot through Lu Jun's camp; the conversation then
+        // plays on location at the roll table.
+        internal static IEnumerator WalkToLuJunsTable(ReturnOpeningContinuation opening)
+        {
+            OldGuardCampWalk walk = opening.ActiveCampWalk;
+            Assert.That(walk, Is.Not.Null, "Lu Jun's camp is reached on foot.");
+            Assert.That(walk.World, Is.Not.Null);
+            Assert.That(walk.CanArrive, Is.False, "The walk starts on the camp road.");
+            Assert.That(opening.ActiveLuJun, Is.Null, "M03 opens at the table, not on the road.");
+            walk.PlaceAtTarget();
+            Assert.That(walk.TryArrive(), Is.True);
+            float deadline = Time.realtimeSinceStartup + 4f;
+            while (opening.ActiveLuJun == null && Time.realtimeSinceStartup < deadline)
+                yield return null;
+            Assert.That(opening.ActiveLuJun, Is.Not.Null, "Arriving at the table opens M03.");
+            Assert.That(opening.ActiveLuJun.OnLocation, Is.True);
+            Assert.That(opening.ActiveCampWalk, Is.SameAs(walk));
+            Assert.That(walk.IsHolding, Is.True);
+            Assert.That(walk.World.HostsScene, Is.True);
         }
 
         private static Button FindButton(GameObject owner, string name)
