@@ -220,8 +220,8 @@ namespace Rpg.Soundwell
                 throw new InvalidOperationException("Begin the M02 office before rendering dialogue.");
 
             string initial = chinese
-                ? "韩峤拨了拨算盘：“按三十个人备四天的面，就够我算一阵。船坞里头一条船我能作保，得有港务署盖过印的身份文书。”"
-                : "Han Qiao works his abacus. 'Just the flour for thirty people for four days takes some reckoning. I can vouch for the first ship. The dock needs identity papers stamped by this office.'";
+                ? "韩峤拨了拨算盘：“第一条船我能作保，但船坞只认港务署盖印的文书。”\n他推来一份镜湾赎人文书：鲁斯正把战俘改记成债工，要赶在监察船抵达前拆散转运。伊蕾能给出合法登岛窗口，却管不了私人押运队。"
+                : "Han Qiao works his abacus. 'I can vouch for one ship, but the dock needs stamped papers.'\nHe slides over a ransom warrant from Mirror Bay: Rus is relabeling prisoners as bonded laborers and moving them before the inspection ship arrives. Ilei can arrange lawful landing, but cannot command private escorts.";
 
             if (desk.LivingRegistryStamped)
                 return initial + (chinese
