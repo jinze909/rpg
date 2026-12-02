@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using GamingIsLove.ORKFramework;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.InputSystem.Controls;
 using UnityEngine.InputSystem.UI;
 using UnityEngine.UI;
 
@@ -56,6 +57,7 @@ namespace Rpg.Soundwell
         // An accepted combat Submit cannot become a second HUD action when focus changes.
         private bool commandSubmitFence;
         private int commandSubmitFrame;
+        private ButtonControl commandSubmitControl;
         private bool victoryArmed;
         private bool victoryPresented;
         private int victoryShownFrame;
@@ -90,6 +92,7 @@ namespace Rpg.Soundwell
         private float enemyHitAt = float.NegativeInfinity;
         private const float ExchangeSeconds = 0.34f;
         public bool IsActive => active;
+        public string LastStopReason { get; private set; }
         public bool IsReady => party != null && party.IsReady;
         public bool BattleInProgress => party != null && party.BattleInProgress;
         public bool CanAttack => party != null && Time.unscaledTime >= commandReadyAt &&
@@ -121,7 +124,7 @@ namespace Rpg.Soundwell
             // latch set, otherwise preventing a fresh bridgehead attempt.
             // Teardown must never report an unearned S00 victory callback.
             if (active)
-                Stop();
+                StopWithReason("owner disabled");
         }
 
         public bool Begin(Action<bool> completed, WhitewaterPrelude bridgeStage = null)
@@ -140,6 +143,7 @@ namespace Rpg.Soundwell
             onCompleted = completed;
             stage = bridgeStage;
             active = true;
+            LastStopReason = null;
             retryArmed = false;
             SoundwellInputAdapter.SetUiContext();
             BuildHud();
@@ -358,6 +362,22 @@ namespace Rpg.Soundwell
             commandReadyAt = Time.unscaledTime + ExchangeSeconds;
             commandSubmitFence = true;
             commandSubmitFrame = Time.frameCount;
+            // Keep the actual initiating control across action/module resets at battle end.
+            var module = EventSystem.current?.currentInputModule as InputSystemUIInputModule;
+            var submit = module?.submit?.action;
+            commandSubmitControl = submit?.activeControl as ButtonControl;
+            if (commandSubmitControl == null || !commandSubmitControl.isPressed)
+            {
+                commandSubmitControl = null;
+                if (submit != null)
+                    foreach (var control in submit.controls)
+                        if (control is ButtonControl button && button.isPressed)
+                        {
+                            commandSubmitControl = button;
+                            break;
+                        }
+            }
+            retreatButton.interactable = false;
             if (EventSystem.current?.currentSelectedGameObject == command.gameObject)
                 commandFocusAfterExchange = command;
         }
@@ -390,6 +410,13 @@ namespace Rpg.Soundwell
                 {
                     eventSystem.SetSelectedGameObject(commandFocusAfterExchange.gameObject);
                     commandFocusAfterExchange = null;
+                    return;
+                }
+                else
+                {
+                    // Between turns, do not automatically hand the accepted
+                    // command's focus to Leave. Cancel and pointer input are
+                    // available once the original Submit has been released.
                     return;
                 }
             }
@@ -519,7 +546,9 @@ namespace Rpg.Soundwell
         {
             // A queued callback from the final attack must not discard an earned
             // victory before its separate input handoff. Ordinary retreat remains available.
-            if (commandSubmitFence || (!victoryArmed && party != null && party.EncounterWon))
+            if (commandSubmitFence || (!victoryArmed && party != null &&
+                    (party.EncounterWon || (party.BattleStarted && party.Beast != null &&
+                        party.Beast.Status.IsDead))))
                 return;
             Complete(false);
         }
@@ -528,14 +557,29 @@ namespace Rpg.Soundwell
         {
             var module = EventSystem.current?.currentInputModule as InputSystemUIInputModule;
             var submit = module?.submit?.action;
-            return submit != null && (submit.IsPressed() || submit.WasPressedThisFrame());
+            if (submit == null)
+                return false;
+            if (submit.IsPressed() || submit.WasPressedThisFrame())
+                return true;
+            // The action phase can reset when ORK releases its battle UI,
+            // even though the input device still holds the same button.
+            foreach (var control in submit.controls)
+                if (control is ButtonControl button && button.isPressed)
+                    return true;
+            return false;
         }
 
         private void RefreshSubmitFence()
         {
-            bool submitInFlight = UiSubmitInFlight();
+            bool submitInFlight = UiSubmitInFlight() ||
+                (commandSubmitControl != null && commandSubmitControl.isPressed);
             if (commandSubmitFence && Time.frameCount > commandSubmitFrame && !submitInFlight)
+            {
                 commandSubmitFence = false;
+                commandSubmitControl = null;
+                if (!victoryPresented && retreatButton != null)
+                    retreatButton.interactable = true;
+            }
             if (!active || victoryArmed || commandSubmitFence || submitInFlight ||
                 Time.frameCount <= victoryShownFrame || continueButton == null ||
                 !continueButton.gameObject.activeInHierarchy || party == null || !party.EncounterWon)
@@ -561,7 +605,7 @@ namespace Rpg.Soundwell
 
             Action<bool> callback = onCompleted;
             onCompleted = null;
-            Stop();
+            StopWithReason(victory ? "confirmed victory" : "voluntary retreat callback");
             callback?.Invoke(victory);
         }
 
@@ -573,11 +617,16 @@ namespace Rpg.Soundwell
             selected != null && retiringHud != null &&
             selected.transform.IsChildOf(retiringHud);
 
-        public void Stop()
+        public void Stop() => StopWithReason("external stage stop");
+
+        private void StopWithReason(string reason)
         {
+            if (active)
+                LastStopReason = reason;
             active = false;
             retryArmed = false;
             commandSubmitFence = false;
+            commandSubmitControl = null;
             victoryArmed = false;
             victoryPresented = false;
             if (encounterRoutine != null)
@@ -864,7 +913,7 @@ namespace Rpg.Soundwell
 
         private void OnDestroy()
         {
-            Stop();
+            StopWithReason("owner destroyed");
         }
 
         private GameObject CreatePanel(string objectName, Vector2 position, Vector2 size,

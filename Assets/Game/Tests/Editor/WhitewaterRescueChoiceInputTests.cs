@@ -434,6 +434,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(result, Is.Zero,
                     "The existing voluntary retreat must remain available.");
                 Assert.That(defence.IsActive, Is.False);
+                Assert.That(defence.LastStopReason, Is.EqualTo("voluntary retreat callback"));
             }
             finally
             {
@@ -1861,11 +1862,13 @@ namespace Rpg.Tests.Editor
                    Time.realtimeSinceStartup < deadline)
             {
                 Assert.That(defence.IsActive && hud != null, Is.True,
-                    "A held final Attack must not invoke a stale retreat callback.");
+                    $"A held final Attack must not invoke a stale retreat callback. Stop={defence.LastStopReason ?? "none"}.");
                 yield return null;
             }
             Assert.That(defence.IsActive && hud != null, Is.True,
-                "The battle HUD must survive the terminal ORK result.");
+                $"The battle HUD must survive the terminal ORK result. Stop={defence.LastStopReason ?? "none"}, " +
+                $"Active={defence.IsActive}, HUD={hud != null}, PadHeld={pad.buttonSouth.isPressed}, " +
+                $"BattleStarted={party.BattleStarted}, InProgress={party.BattleInProgress}.");
             Assert.That(party.EncounterWon, Is.True,
                 $"Native ORK victory must resolve before offering Continue. InProgress={party.BattleInProgress}, " +
                 $"Failed={party.EncounterFailed}, EnemyDead={enemy.Status.IsDead}.");
