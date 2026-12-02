@@ -84,6 +84,7 @@ namespace Rpg.Soundwell
         private int waterFrame = -1;
         private StageMirror playerMirror;
         private float? sceneFocusDrop;
+        private float sceneFocusShift;
         private bool disposed;
 
         public RpgStageMap Map => map;
@@ -564,16 +565,46 @@ namespace Rpg.Soundwell
         /// <summary>
         /// Frame the player for a story scene that plays over this world:
         /// the camera centre sits focusDrop world units below the player so
-        /// the player stays in the free band above the scene's dialogue box.
-        /// Null restores the world's own framing.
+        /// the player stays in the free band above the scene's dialogue box,
+        /// and focusShiftX world units to the right of the player (negative:
+        /// left) so the people the scene is about stay clear of a choice
+        /// column. Null restores the world's own framing.
         /// </summary>
-        public void FrameForScene(float? focusDrop)
+        public void FrameForScene(float? focusDrop, float focusShiftX = 0f)
         {
             if (disposed)
                 return;
             sceneFocusDrop = focusDrop.HasValue && !float.IsNaN(focusDrop.Value) &&
                 !float.IsInfinity(focusDrop.Value) ? focusDrop : null;
+            sceneFocusShift = sceneFocusDrop.HasValue && !float.IsNaN(focusShiftX) &&
+                !float.IsInfinity(focusShiftX) ? focusShiftX : 0f;
             Sync();
+        }
+
+        /// <summary>Horizontal camera offset from the player while a scene plays (world units).</summary>
+        public float SceneFocusShift => HostsScene ? sceneFocusShift : 0f;
+
+        /// <summary>
+        /// Cut the camera to its framing target now, without the follow
+        /// damping gliding across the map (after the player is moved, e.g.
+        /// back from another place in the same world).
+        /// </summary>
+        public void CutCameraToFocus()
+        {
+            if (disposed)
+                return;
+            Sync();
+            SnapCameraToFocus();
+            // Cinemachine damps from its previous state; drop it so the next
+            // frame starts at the new target. Set by reflection, like the
+            // channel isolation, so a renamed member only loses the cut.
+            Component virtualCamera = cameraRig != null ? cameraRig.VirtualCamera : null;
+            if (virtualCamera == null)
+                return;
+            PropertyInfo valid = virtualCamera.GetType().GetProperty("PreviousStateIsValid",
+                BindingFlags.Instance | BindingFlags.Public);
+            if (valid != null && valid.CanWrite && valid.PropertyType == typeof(bool))
+                valid.SetValue(virtualCamera, false);
         }
 
         // ---------------------------------------------------------------- frame sync
@@ -609,7 +640,8 @@ namespace Rpg.Soundwell
             {
                 Vector3 local = playerMirror.Renderer.transform.localPosition;
                 float drop = sceneFocusDrop ?? FocusDropBelowPlayer;
-                cameraFocus.localPosition = new Vector3(local.x, local.y - drop, 0f);
+                float shift = sceneFocusDrop.HasValue ? sceneFocusShift : 0f;
+                cameraFocus.localPosition = new Vector3(local.x + shift, local.y - drop, 0f);
                 if (playerLight != null)
                     playerLight.gameObject.SetActive(playerMirror.Renderer.gameObject.activeSelf);
             }

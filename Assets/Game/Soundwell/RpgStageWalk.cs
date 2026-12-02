@@ -50,6 +50,7 @@ namespace Rpg.Soundwell
         private Vector2Int target;
         private float arriveRadius = ArriveRadius;
         private float sceneFocusDrop = SceneFocusDrop;
+        private float sceneFocusShift;
         private string englishGoal;
         private string chineseGoal;
         private string englishArrive;
@@ -74,6 +75,8 @@ namespace Rpg.Soundwell
         public float ArrivalRadius => arriveRadius;
         /// <summary>Camera drop below the player while a scene plays at the target.</summary>
         public float HeldFocusDrop => sceneFocusDrop;
+        /// <summary>Camera shift right of the player while a scene plays at the target.</summary>
+        public float HeldFocusShift => sceneFocusShift;
         public RpgHeroFacing PlayerFacing => heroWalk != null ? heroWalk.Facing : RpgHeroFacing.Side;
 
         /// <summary>True when the player stands at the target.</summary>
@@ -105,7 +108,7 @@ namespace Rpg.Soundwell
         protected static T BeginWalk<T>(Transform parent, string name, string fromMarker, string toMarker,
             Vector2Int toOffset, string englishGoal, string chineseGoal, Action arrived,
             string englishArrive, string chineseArrive, bool holdWorldOnArrival,
-            float arriveRadius, float sceneFocusDrop) where T : RpgStageWalk
+            float arriveRadius, float sceneFocusDrop, float sceneFocusShift = 0f) where T : RpgStageWalk
         {
             if (parent == null)
                 throw new ArgumentNullException(nameof(parent));
@@ -119,6 +122,8 @@ namespace Rpg.Soundwell
             setup.arriveRadius = arriveRadius > 0f && !float.IsInfinity(arriveRadius) ? arriveRadius : ArriveRadius;
             setup.sceneFocusDrop = float.IsNaN(sceneFocusDrop) || float.IsInfinity(sceneFocusDrop)
                 ? SceneFocusDrop : sceneFocusDrop;
+            setup.sceneFocusShift = float.IsNaN(sceneFocusShift) || float.IsInfinity(sceneFocusShift)
+                ? 0f : sceneFocusShift;
             bool built;
             try
             {
@@ -127,6 +132,9 @@ namespace Rpg.Soundwell
             }
             catch
             {
+                // Build may already have switched to gameplay input; the
+                // caller's fallback is a menu card.
+                SoundwellInputAdapter.SetUiContext();
                 setup.ReleaseWorld();
                 DestroyNow(host);
                 throw;
@@ -246,10 +254,33 @@ namespace Rpg.Soundwell
             PlacePlayer(Vector2.zero, false);
             Refresh();
             if (IsHolding)
-                stageWorld.FrameForScene(sceneFocusDrop);
+                stageWorld.FrameForScene(sceneFocusDrop, sceneFocusShift);
             else
                 stageWorld.Sync();
             return true;
+        }
+
+        /// <summary>Put the walker on the centre of a walkable map cell (see PlaceWalker).</summary>
+        public bool PlaceAtCell(Vector2Int cell)
+        {
+            if (released || stageWorld == null || stageWorld.Map == null || stageWorld.IsDisposed)
+                return false;
+            return PlaceWalker(CellToWalker(cell));
+        }
+
+        /// <summary>
+        /// Change how a held scene frames the player (camera drop below and
+        /// shift right of the player, world units). A holding walk re-frames
+        /// now; otherwise the framing applies at the next arrival.
+        /// </summary>
+        public void SetSceneFraming(float drop, float shiftX)
+        {
+            if (float.IsNaN(drop) || float.IsInfinity(drop) || float.IsNaN(shiftX) || float.IsInfinity(shiftX))
+                return;
+            sceneFocusDrop = drop;
+            sceneFocusShift = shiftX;
+            if (IsHolding && stageWorld != null && !stageWorld.IsDisposed)
+                stageWorld.FrameForScene(sceneFocusDrop, sceneFocusShift);
         }
 
         /// <summary>Turn the standing player toward a map cell (e.g. the person they talk to).</summary>
@@ -390,6 +421,8 @@ namespace Rpg.Soundwell
                 HoldForScene();
             else
             {
+                // OnDestroy does not run in edit mode: release the world first.
+                ReleaseWorld();
                 gameObject.SetActive(false);
                 DestroyNow(gameObject);
             }
@@ -406,7 +439,7 @@ namespace Rpg.Soundwell
             if (objectiveBar != null)
                 objectiveBar.gameObject.SetActive(false);
             PlacePlayer(Vector2.zero, false);
-            stageWorld.FrameForScene(sceneFocusDrop);
+            stageWorld.FrameForScene(sceneFocusDrop, sceneFocusShift);
         }
 
         /// <summary>

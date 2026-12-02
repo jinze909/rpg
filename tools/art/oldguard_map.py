@@ -23,8 +23,12 @@ Layout, south to north:
                 sunset, rows of bamboo net poles (west field x 9..25, east
                 field x 64..92), a beached sampan, a plank walkway from the
                 muster ground down to the water's edge
-  rows 25..37   the muster ground (x ~40..62): three ranks of veterans
-                facing Lu Jun's table on its north edge
+  rows 25..37   the muster ground (x ~40..62): three close ranks of
+                veterans (rows 34..36, x 48..55) facing Lu Jun's table on its
+                north edge; the player joins the west end of the front rank.
+                The formation is compact so the whole roll call fits in the
+                free band of the on-location dialogue (above the dialogue
+                box, left of the choice column) at one camera framing.
   rows ~38..50  the camp on the upper-beach sand: a row of tents (y 46),
                 cook fires between them (y 43), drying nets, laundry; the
                 informant's ragged tent alone at the east edge (x 88..90)
@@ -64,8 +68,9 @@ WALKWAY_X = 51
 CODES = {"grass": "g", "grass_dark": "d", "path": "p", "water_deep": "w", "water_shallow": "s",
          "cobble": "c", "sand": "n", "mud": "m", "earth": "e"}
 
-VETERAN_ROWS = (33, 31, 29)
-VETERAN_XS = tuple(range(44, 59, 2))   # 8 per rank, centred on the table (x 51)
+VETERAN_ROWS = (36, 35, 34)           # front rank right against the table
+VETERAN_XS = tuple(range(48, 56))      # 8 per rank, shoulder to shoulder
+ROLL_CALL_PLACE = (47, 36)             # the player's place: west end of the front rank
 
 
 def build_markers() -> dict:
@@ -73,9 +78,10 @@ def build_markers() -> dict:
         "camp_road": (0, 41),          # west exit back to Linchao
         "player_start": (3, 41),       # arriving from the Linchao road
         "roll_table": TABLE,           # the table itself (blocked); stand on any side
+        "roll_call_place": ROLL_CALL_PLACE,  # where the player stands for the roll call
         "lu_jun": (51, 38),            # behind the table, facing the ranks
-        "crippled_veteran": (50, 36),  # front-left of the table, being paid
-        "carpenter": (54, 36),         # by the crate he leaves his purse on
+        "crippled_veteran": (49, 37),  # at the west end of the table, being paid
+        "carpenter": (54, 37),         # east of the table, by the crate he leaves his purse on
         "informant_tent": (89, 41),    # door cell in front of the ragged tent
         "informant": (90, 41),         # sitting at the tent mouth by his chart
         "muster_ground": (51, 31),
@@ -92,6 +98,11 @@ def build_markers() -> dict:
 MARKERS = build_markers()
 # Markers that name a solid object: only a neighbour must be reachable.
 OBJECT_MARKERS = {"roll_table"}
+# People stand on their cells: the walk mask blocks them so the player
+# cannot walk through the cast. A ranked veteran inside the formation is
+# approached through the formation (see check_walkable).
+ACTOR_MARKERS = {"lu_jun", "crippled_veteran", "carpenter", "informant"} | {
+    k for k in MARKERS if k.startswith("veteran_")}
 
 
 def stage_to_world(sx: float, sy: float) -> tuple[float, float]:
@@ -240,8 +251,8 @@ def props(g):
     rng = random.Random(303)
     p = []
     # --- the muster ground: Lu Jun's table, the purse crate, the old flag
-    p += [(TABLE[0], TABLE[1], "roll_table"), (54, 37, "crate_purse"), (47, 37, "banner_pole"),
-          (49, 38, "lantern_post"), (48, 38, "water_jar"), (53, 38, "stool"), (56, 38, "crate"), (57, 38, "basket")]
+    p += [(TABLE[0], TABLE[1], "roll_table"), (55, 37, "crate_purse"), (47, 37, "banner_pole"),
+          (49, 38, "lantern_post"), (46, 38, "water_jar"), (50, 39, "stool"), (56, 38, "crate"), (57, 38, "basket")]
     # --- the tent row
     tents = ((20, "tent_a"), (26, "tent_c"), (32, "lean_to"), (38, "tent_a"), (44, "tent_c"),
              (51, "tent_bell"), (59, "tent_a"), (65, "lean_to"), (71, "tent_c"), (77, "tent_a"),
@@ -322,6 +333,9 @@ def blocked_grid(g, prop_list):
         for (cx, cy) in footprint(t, x, y):
             if 0 <= cx < W and 0 <= cy < H:
                 blk[cy][cx] = 1
+    for name in ACTOR_MARKERS:
+        x, y = MARKERS[name]
+        blk[y][x] = 1
     # keep the camera off the far dune crest: the top rows are scenery
     for y in range(H - 3, H):
         for x in range(W):
@@ -343,15 +357,39 @@ def reachable(blk, start):
 
 
 def check_walkable(blk):
-    """Every actor marker stands on a reachable cell; every object marker
-    has a reachable neighbour. Raises with the offending markers."""
+    """Every place marker stands on a reachable cell with room around it;
+    every object and person (blocked) has a reachable neighbour, a ranked
+    veteran through its formation. Raises with the offending markers."""
     start = MARKERS["player_start"]
     assert not blk[start[1]][start[0]], "player_start is blocked"
     seen = reachable(blk, start)
+    sides = ((1, 0), (-1, 0), (0, 1), (0, -1))
+    ranks = {MARKERS[k] for k in MARKERS if k.startswith("veteran_")}
+
+    def formation(cell):
+        # the ranked veterans connected to this one, shoulder to shoulder
+        group, todo = {cell}, [cell]
+        while todo:
+            cx, cy = todo.pop()
+            for dx, dy in sides:
+                n = (cx + dx, cy + dy)
+                if n in ranks and n not in group:
+                    group.add(n)
+                    todo.append(n)
+        return group
+
     bad = []
     for name, (x, y) in MARKERS.items():
-        if name in OBJECT_MARKERS:
-            if not any((x + dx, y + dy) in seen for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))):
+        if name in OBJECT_MARKERS or name in ACTOR_MARKERS:
+            if (x, y) in ranks:
+                cells = formation((x, y))
+            elif name in OBJECT_MARKERS:
+                cells = set(footprint(name, x, y)) | {(x, y)}
+            else:
+                cells = {(x, y)}
+            if not blk[y][x]:
+                bad.append(name + " (actor not blocked)" if name in ACTOR_MARKERS else name)
+            elif not any((cx + dx, cy + dy) in seen for cx, cy in cells for dx, dy in sides):
                 bad.append(name)
         elif (x, y) not in seen:
             bad.append(name)

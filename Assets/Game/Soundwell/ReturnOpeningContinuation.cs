@@ -340,16 +340,14 @@ namespace Rpg.Soundwell
         }
 
         private OldGuardCampWalk campWalk;
-        // Where the player stood at Lu Jun's table, to rejoin the roll call
-        // there after the informant's tent.
-        private Vector2 campTableStop;
         /// <summary>The walk into Lu Jun's camp, or the held camp behind the M03 conversation.</summary>
         public OldGuardCampWalk ActiveCampWalk => campWalk;
         public M03LuJunView ActiveLuJun => luJun;
 
-        // M03 is reached on foot: down the camp road, past the ranks, to the
-        // front of Lu Jun's roll table, where the conversation plays on
-        // location. Without the camp assets it opens on its card as before.
+        // M03 is reached on foot: down the camp road to the player's place at
+        // the end of the front rank before Lu Jun's roll table, where the
+        // conversation plays on location. Without the camp assets it opens
+        // on its card as before.
         private void WalkIntoCamp(M02BridgeEvidence evidence, bool officialStamp)
         {
             OldGuardCampWalk walk = null;
@@ -378,10 +376,7 @@ namespace Rpg.Soundwell
             if (backdrop == null)
                 campWalk = null;
             else
-            {
-                campTableStop = backdrop.WalkerPosition;
-                backdrop.FaceMarker(OldGuardCampWorld.LuJunMarker);
-            }
+                backdrop.TakeRollCallPlace();
             try
             {
                 OpenLuJun(evidence, officialStamp, backdrop);
@@ -417,29 +412,49 @@ namespace Rpg.Soundwell
                 return false;
             return walk.ContinueToInformant(() =>
             {
+                if (view != luJun || view.IsDisposed)
+                {
+                    // The conversation is gone: do not leave the camp held
+                    // on screen behind nothing.
+                    ReleaseCampWalk();
+                    return;
+                }
                 if (campWalk != null && campWalk.IsHolding)
                     campWalk.FaceMarker(OldGuardCampWorld.InformantMarker);
-                if (view == luJun && !view.IsDisposed)
-                    view.ArriveAtInformant();
+                view.ArriveAtInformant();
             });
         }
 
-        // Back from the tent, the player rejoins the roll call where they stood.
+        // Leaving the tent cuts straight back to the player's place in the
+        // front rank (no walk back across the camp); the camera cuts with it.
         private void ReturnToRollTable()
         {
             OldGuardCampWalk walk = campWalk;
             if (walk == null || !walk.IsHolding)
                 return;
-            walk.PlaceWalker(campTableStop);
-            walk.FaceMarker(OldGuardCampWorld.LuJunMarker);
+            walk.TakeRollCallPlace();
         }
 
         private void ReleaseCampWalk()
         {
             OldGuardCampWalk walk = campWalk;
             campWalk = null;
+            // A conversation hidden for the walk to the tent must come back.
+            if (luJun != null && luJun.WalkingToInformant)
+                luJun.CancelInformantWalk();
             if (!ReferenceEquals(walk, null))
                 walk.Release();
+        }
+
+        // The camp walk can be destroyed from outside (scene teardown) while
+        // the player walks to the tent: show the conversation again.
+        private void RecoverLostCampWalk()
+        {
+            if (luJun != null && luJun.WalkingToInformant && campWalk == null)
+            {
+                campWalk = null;
+                luJun.CancelInformantWalk();
+            }
         }
 
         private void FinishLuJun(M03LuJunEncounter result)
@@ -766,6 +781,7 @@ namespace Rpg.Soundwell
                 OpenQiQueNightWhenReady();
             if (luJunPending)
                 OpenLuJunWhenReady();
+            RecoverLostCampWalk();
             if (completedLuJun != null)
                 RecordLuJunWhenReady();
             if (xiaodouPending)
@@ -800,6 +816,8 @@ namespace Rpg.Soundwell
             westLane?.Dispose();
             dock?.Dispose();
             ReleaseSceneBackdrop();
+            // Reference drop only: the camp walk is a child and goes with us.
+            campWalk = null;
             harborVisit?.Dispose();
             qiQueNight?.Dispose();
             luJun?.Dispose();

@@ -128,6 +128,9 @@ namespace Rpg.Soundwell
                     SoundwellUiTheme.DialogueTextPosition, SoundwellUiTheme.DialogueTextSize,
                     SoundwellUiTheme.DefaultPaperColor);
                 dialogue.alignment = TextAnchor.UpperLeft;
+                // Long roll-call and confession copy may shrink, but never
+                // below a readable body size.
+                dialogue.resizeTextMinSize = OnLocationMinTextSize;
                 for (int i = 0; i < choices.Length; i++)
                 {
                     int index = i;
@@ -179,6 +182,17 @@ namespace Rpg.Soundwell
             Refresh();
             SoundwellUiLocalization.Changed += Refresh;
         }
+
+        /// <summary>Smallest body text size on location (best fit never goes below it).</summary>
+        public const int OnLocationMinTextSize = 14;
+
+        // Without the action row (the answer stages) the text may use the
+        // full height of the dialogue box: the confession and the voyage
+        // terms are the longest copy.
+        private static readonly Vector2 OnLocationTallTextSize = new Vector2(
+            SoundwellUiTheme.DialogueTextSize.x, 162f);
+        private static readonly Vector2 OnLocationTallTextPosition = new Vector2(
+            SoundwellUiTheme.DialogueTextPosition.x, -171f);
 
         // On location the informant button shares the dialogue box's action
         // row, left of the advance button.
@@ -300,6 +314,10 @@ namespace Rpg.Soundwell
                 ((RectTransform)choices[i].transform).anchoredPosition =
                     SoundwellUiTheme.ChoicePosition(i, Mathf.Max(1, Mathf.Max(rows, optionCount)));
             advance.gameObject.SetActive(atRollCall);
+            dialogue.rectTransform.sizeDelta = atRollCall
+                ? SoundwellUiTheme.DialogueTextSize : OnLocationTallTextSize;
+            dialogue.rectTransform.anchoredPosition = atRollCall
+                ? SoundwellUiTheme.DialogueTextPosition : OnLocationTallTextPosition;
             informantLabel.font = font;
             informantLabel.text = InformantWalk != null
                 ? (chinese ? "去东边破帐篷找矿区线人" : "Walk to the informant's tent")
@@ -501,8 +519,9 @@ namespace Rpg.Soundwell
                 showingInformant = false;
                 Refresh();
                 FocusFirstActionAfterStageChange();
-                // On location the player walks back to the ranks before the
-                // next name is read; the host re-frames them at the table.
+                // On location the scene cuts back from the tent to the
+                // player's place in the front rank before the next name is
+                // read; the host moves the player and cuts the camera.
                 if (OnLocation)
                     InformantLeft?.Invoke();
                 return;

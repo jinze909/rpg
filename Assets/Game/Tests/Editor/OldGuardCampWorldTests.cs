@@ -9,21 +9,30 @@ using UnityEngine.UI;
 namespace Rpg.Tests.Editor
 {
     // M03 is a place: the player walks down the camp road onto the tidal
-    // flats at dusk, past the old guard's ranks, to Lu Jun's roll table,
-    // and the conversation plays there over the camp. The informant is a
+    // flats at dusk and takes their place at the end of the old guard's
+    // front rank before Lu Jun's roll table; the conversation plays there
+    // over the camp, with the whole roll call in view. The informant is a
     // walk to the ragged tent at the camp's east edge.
     public sealed class OldGuardCampWorldTests
     {
         private static readonly string[] NamedMarkers =
         {
-            "camp_road", "player_start", "roll_table", "lu_jun", "crippled_veteran", "carpenter",
-            "informant_tent", "informant", "muster_ground", "walkway_end",
+            "camp_road", "player_start", "roll_table", "roll_call_place", "lu_jun", "crippled_veteran",
+            "carpenter", "informant_tent", "informant", "muster_ground", "walkway_end",
         };
 
-        // Where the held camp frames the player in the authored 960x540 view
-        // (camera centre CampSceneFocusDrop units below the feet), with margin.
-        private static readonly Bounds PlayerBand =
-            new Bounds(new Vector3(0f, 60f, 0f), new Vector3(160f, 160f, 1f));
+        // People stand on their cells; the walk mask keeps the player out of them.
+        private static readonly string[] NamedCast =
+        {
+            OldGuardCampWorld.LuJunMarker, OldGuardCampWorld.CrippledVeteranMarker,
+            OldGuardCampWorld.CarpenterMarker, OldGuardCampWorld.InformantMarker,
+        };
+
+        // The world camera shows 320x180 pixels at 16 PPU on the authored
+        // 960x540 view: 48 authored px per world unit (as in the capture).
+        private const float AuthoredPerUnit = SoundwellUiTheme.ReferenceHeight /
+            ((float)SoundwellCameraRig.ReferenceHeight / SoundwellCameraRig.PixelsPerUnit);
+        private const int MaxChoices = 5;
 
         private GameObject root;
         private string previousLanguage;
@@ -51,13 +60,13 @@ namespace Rpg.Tests.Editor
             return map;
         }
 
-        private static IEnumerable<string> AllMarkers()
+        private static IEnumerable<string> Veterans()
         {
-            foreach (string marker in NamedMarkers)
-                yield return marker;
             for (int i = 1; i <= OldGuardCampWorld.RankedVeterans; i++)
                 yield return "veteran_" + i;
         }
+
+        private static IEnumerable<string> AllMarkers() => NamedMarkers.Concat(Veterans());
 
         [Test]
         public void CampIsAFullScaleMapWithAWalkMaskAndEveryMarker()
@@ -73,30 +82,44 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
-        public void EveryMarkerAndBothWalkTargetsAreReachableFromTheCampRoad()
+        public void EveryMarkerIsReachableAndThePlayerCannotWalkThroughTheCast()
         {
             RpgStageMap map = LoadMap();
             Assert.That(map.TryGetMarker(OldGuardCampWalk.StartMarker, out Vector2Int start), Is.True);
             Assert.That(map.IsBlocked(start.x, start.y), Is.False, "The walk starts on open ground.");
             HashSet<Vector2Int> reached = Reachable(map, start);
+            var ranks = new HashSet<Vector2Int>(Veterans().Select(name => Marker(map, name)));
+
+            foreach (string name in NamedCast.Concat(Veterans()))
+            {
+                Vector2Int cell = Marker(map, name);
+                Assert.That(map.IsBlocked(cell.x, cell.y), Is.True, name + " is a person, not open ground.");
+            }
 
             foreach (string marker in AllMarkers())
             {
-                Assert.That(map.TryGetMarker(marker, out Vector2Int cell), Is.True, marker);
+                Vector2Int cell = Marker(map, marker);
+                // A ranked veteran inside the formation is approached through
+                // the formation: some veteran of it has open ground beside them.
+                IEnumerable<Vector2Int> body = ranks.Contains(cell)
+                    ? (IEnumerable<Vector2Int>)Formation(cell, ranks) : new[] { cell };
                 bool approach = reached.Contains(cell) ||
-                    Neighbours(cell).Any(reached.Contains);
+                    body.SelectMany(c => Neighbours(c)).Any(c => reached.Contains(c)) ||
+                    (marker == OldGuardCampWalk.TableMarker &&
+                     Enumerable.Range(-1, 3).Select(dx => cell + new Vector2Int(dx, 0))
+                         .SelectMany(c => Neighbours(c)).Any(c => reached.Contains(c)));
                 Assert.That(approach, Is.True, marker + " must be reachable on foot from " +
                     OldGuardCampWalk.StartMarker + ".");
             }
 
-            Assert.That(map.TryGetMarker(OldGuardCampWalk.TableMarker, out Vector2Int table), Is.True);
-            Vector2Int front = table + OldGuardCampWalk.TableFrontOffset;
-            Assert.That(reached.Contains(front), Is.True,
-                "The player can stand in front of Lu Jun's table.");
-            Assert.That(map.TryGetMarker(OldGuardCampWalk.InformantTentMarker, out Vector2Int tent), Is.True);
+            Vector2Int place = Marker(map, OldGuardCampWalk.RollCallMarker);
+            Assert.That(reached.Contains(place), Is.True, "The player can take their place in the front rank.");
+            Vector2Int tent = Marker(map, OldGuardCampWalk.InformantTentMarker);
             Assert.That(reached.Contains(tent), Is.True, "The informant's tent door is reachable.");
-            Assert.That(map.TryGetMarker(OldGuardCampWorld.LuJunMarker, out Vector2Int luJun), Is.True);
-            Assert.That(front.y, Is.LessThan(luJun.y), "The player faces Lu Jun across the table.");
+            Vector2Int luJun = Marker(map, OldGuardCampWorld.LuJunMarker);
+            Assert.That(place.y, Is.LessThan(luJun.y), "The player faces Lu Jun across the table.");
+            Assert.That(ranks.Any(cell => cell.y == place.y && Mathf.Abs(cell.x - place.x) == 1), Is.True,
+                "The player stands beside a veteran of the front rank.");
             Assert.That(reached.Count, Is.GreaterThan(2000), "The flats are a place to walk, not a corridor.");
         }
 
@@ -107,9 +130,8 @@ namespace Rpg.Tests.Editor
             var art = RpgPixelArtManifest.LoadDefault();
             Assert.That(art, Is.Not.Null);
             RpgStageMap map = LoadMap();
-            Assert.That(map.TryGetMarker(OldGuardCampWalk.TableMarker, out Vector2Int table), Is.True);
-            Vector2Int front = table + OldGuardCampWalk.TableFrontOffset;
-            Vector2 playerStage = map.WorldToStage(new Vector2(front.x + 0.5f, front.y + 0.5f));
+            Vector2Int place = Marker(map, OldGuardCampWalk.RollCallMarker);
+            Vector2 playerStage = map.WorldToStage(new Vector2(place.x + 0.5f, place.y + 0.5f));
             Image player = NewImage(view, OldGuardCampWorld.PlayerName, art.FerryGuideIdle, playerStage);
             Image footer = NewImage(view, "M03 objective footer", null, new Vector2(0f, -240f));
 
@@ -125,11 +147,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(world.VeteranCount, Is.EqualTo(OldGuardCampWorld.RankedVeterans),
                     "Two dozen veterans stand in three ranks.");
                 Assert.That(world.CastCount, Is.GreaterThanOrEqualTo(OldGuardCampWorld.RankedVeterans + 4));
-                foreach (string marker in new[]
-                         {
-                             OldGuardCampWorld.LuJunMarker, OldGuardCampWorld.CrippledVeteranMarker,
-                             OldGuardCampWorld.CarpenterMarker, OldGuardCampWorld.InformantMarker,
-                         })
+                foreach (string marker in NamedCast)
                     Assert.That(world.HasCastAt(marker), Is.True, marker);
 
                 Light2D[] lights = world.WorldRoot.GetComponentsInChildren<Light2D>(true);
@@ -142,9 +160,8 @@ namespace Rpg.Tests.Editor
                     Is.GreaterThan(world.CookfireLightCount), "Braziers and lantern posts glow too.");
                 Assert.That(world.AmbienceLoopCount, Is.EqualTo(2), "Surf and wind, and the fires.");
 
-                SpriteRenderer sprite = world.WorldRoot.GetComponentsInChildren<SpriteRenderer>(true)
-                    .Single(r => r.gameObject.name == "M03 world " + OldGuardCampWorld.PlayerName);
-                Assert.That(sprite.transform.localPosition.x, Is.EqualTo(front.x + 0.5f).Within(0.6f));
+                SpriteRenderer sprite = PlayerSprite(world);
+                Assert.That(sprite.transform.localPosition.x, Is.EqualTo(place.x + 0.5f).Within(0.6f));
                 SoundwellSmokeHost.CaptureWorldWithCanvas(world, null, "m03-camp-overview");
 
                 world.Dispose();
@@ -176,7 +193,7 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
-        public void LuJunTalksOnLocationAndTheInformantIsAWalkToHisTent()
+        public void LuJunTalksOnLocationWithTheWholeRollCallInViewAndTheInformantIsAWalk()
         {
             const string walkName = "M03 camp probe walk";
             OldGuardCampWalk walk = null;
@@ -189,63 +206,74 @@ namespace Rpg.Tests.Editor
                 OldGuardCampWorld world = walk.World;
                 Assert.That(world, Is.Not.Null);
                 Assert.That(walk.CanArrive, Is.False, "The walk starts on the camp road.");
-                Assert.That(walk.ObjectiveText, Does.Contain("Lu Jun's roll table"));
+                Assert.That(walk.ObjectiveText, Does.Contain("front rank"));
                 Assert.That(world.HostsScene, Is.False);
                 SoundwellSmokeHost.CaptureWorldWithCanvas(world, null, "m03-camp-road");
 
                 walk.PlaceAtTarget();
                 Assert.That(walk.CanArrive, Is.True);
-                Assert.That(walk.ObjectiveText, Does.Contain("Lu Jun's table"));
+                Assert.That(walk.ObjectiveText, Does.Contain("fall in"));
                 Assert.That(walk.TryArrive(), Is.True);
                 Assert.That(arrivals, Is.EqualTo(1));
                 Assert.That(walk.IsHolding, Is.True, "The camp stays on screen for the conversation.");
                 Assert.That(world.HostsScene, Is.True);
-                walk.FaceMarker(OldGuardCampWorld.LuJunMarker);
-                Assert.That(walk.PlayerFacing, Is.EqualTo(RpgHeroFacing.Up),
-                    "The player turns to Lu Jun across the table.");
-                Vector2 tableStop = walk.WalkerPosition;
+                Assert.That(walk.TakeRollCallPlace(), Is.True);
+                Assert.That(walk.PlayerFacing, Is.EqualTo(RpgHeroFacing.Side),
+                    "The player turns along the rank toward Lu Jun's table.");
+                Vector2 place = walk.WalkerPosition;
 
-                SpriteRenderer playerSprite = world.WorldRoot.GetComponentsInChildren<SpriteRenderer>(true)
-                    .Single(r => r.gameObject.name == "M03 world " + OldGuardCampWorld.PlayerName);
+                SpriteRenderer playerSprite = PlayerSprite(world);
                 Assert.That(playerSprite.gameObject.activeSelf, Is.True);
-                Assert.That(playerSprite.transform.localPosition.y - world.CameraFocus.localPosition.y,
-                    Is.EqualTo(OldGuardCampWalk.CampSceneFocusDrop).Within(0.001f),
-                    "The camera frames the player above the dialogue box with Lu Jun in view.");
+                AssertFraming(world, playerSprite, OldGuardCampWalk.CampSceneFocusDrop,
+                    OldGuardCampWalk.CampSceneFocusShift);
                 Image objective = root.GetComponentsInChildren<Image>(true)
                     .Single(image => image.gameObject.name == walkName + " objective");
                 Assert.That(objective.gameObject.activeSelf, Is.False);
 
                 view = new M03LuJunView(root.transform, M02BridgeEvidence.None, false,
-                    _ => Assert.Fail("The informant cannot book passage."), onLocation: true);
+                    _ => Assert.Fail("Looking at the voyage terms cannot book passage."), onLocation: true);
                 M03LuJunView live = view;
                 OldGuardCampWalk held = walk;
                 view.InformantWalk = () => held.ContinueToInformant(live.ArriveAtInformant);
-                view.InformantLeft = () =>
-                {
-                    held.PlaceWalker(tableStop);
-                    held.FaceMarker(OldGuardCampWorld.LuJunMarker);
-                };
+                view.InformantLeft = () => held.TakeRollCallPlace();
                 view.Refresh();
+                view.LayoutForViewportAspect(16f / 9f);
                 Assert.That(view.OnLocation, Is.True);
 
                 const string canvasName = "M03 Lu Jun camp canvas";
-                Transform canvas = root.transform.Find(canvasName);
-                Assert.That(canvas, Is.Not.Null);
-                AssertTransparent(canvas.Find(canvasName + " backdrop"));
-                var authored = (RectTransform)canvas.Find(canvasName + " panel");
+                Transform canvasTransform = root.transform.Find(canvasName);
+                Assert.That(canvasTransform, Is.Not.Null);
+                Canvas canvas = canvasTransform.GetComponent<Canvas>();
+                AssertTransparent(canvasTransform.Find(canvasName + " backdrop"));
+                var authored = (RectTransform)canvasTransform.Find(canvasName + " panel");
                 AssertTransparent(authored.Find(canvasName + " paper"));
-                Bounds box = AssertDarkPanel(authored, "M03 Lu Jun dialogue box");
-                AssertClearOfPlayer(authored, box, view);
+                Rect box = AssertDarkPanel(authored, "M03 Lu Jun dialogue box");
+                Rect nameplate = Relative(authored, authored.Find("M03 Lu Jun nameplate"));
+                Rect column = MaxChoiceColumn();
+
+                IList<SpriteRenderer> rollCall = RollCallCast(world);
+                Assert.That(rollCall.Count, Is.EqualTo(OldGuardCampWorld.RankedVeterans + 5),
+                    "Veterans, Lu Jun, the disabled veteran, the carpenter, the table and the player.");
+                AssertCastInFreeBand(world, rollCall, box, nameplate, column, "roll call");
+                AssertTextInBox(authored, box, view);
                 Assert.That(view.InformantButton.gameObject.activeSelf, Is.True);
                 Assert.That(view.InformantButton.GetComponentInChildren<Text>().text,
                     Does.Contain("informant's tent"));
-                SoundwellSmokeHost.CaptureStoryCanvas(canvas.GetComponent<Canvas>(), "m03-lu-jun-on-location");
+                Assert.That(view.Dialogue.resizeTextMinSize,
+                    Is.GreaterThanOrEqualTo(M03LuJunView.OnLocationMinTextSize));
+                SoundwellSmokeHost.CaptureStoryCanvas(canvas, "m03-lu-jun-on-location");
+                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                Assert.That(view.Dialogue.text, Does.Contain("陆钧"));
+                AssertTextInBox(authored, box, view);
+                SoundwellSmokeHost.CaptureStoryCanvas(canvas, "m03-lu-jun-on-location-zh");
+                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
 
                 // The optional informant: walk to his tent instead of a button report.
                 view.InformantButton.onClick.Invoke();
                 Assert.That(view.WalkingToInformant, Is.True);
                 Assert.That(view.InformantVisited, Is.False, "Nothing is learned before reaching the tent.");
-                Assert.That(canvas.gameObject.activeSelf, Is.False, "The conversation steps aside for the walk.");
+                Assert.That(canvasTransform.gameObject.activeSelf, Is.False,
+                    "The conversation steps aside for the walk.");
                 Assert.That(walk.IsHolding, Is.False);
                 Assert.That(world.HostsScene, Is.False);
                 Assert.That(objective.gameObject.activeSelf, Is.True);
@@ -258,41 +286,50 @@ namespace Rpg.Tests.Editor
                 Assert.That(walk.TryArrive(), Is.True);
                 Assert.That(view.WalkingToInformant, Is.False);
                 Assert.That(view.InformantVisited, Is.True);
-                Assert.That(canvas.gameObject.activeSelf, Is.True);
+                Assert.That(canvasTransform.gameObject.activeSelf, Is.True);
                 Assert.That(view.Dialogue.text, Does.Contain("alternate landing lead"));
                 Assert.That(view.Encounter.Stage, Is.EqualTo(M03LuJunStage.VisitingVeterans));
                 Assert.That(view.RollCallBeat, Is.Zero);
                 Assert.That(walk.IsHolding, Is.True);
                 Assert.That(world.HostsScene, Is.True);
-                AssertClearOfPlayer(authored, box, view);
-                SoundwellSmokeHost.CaptureStoryCanvas(canvas.GetComponent<Canvas>(), "m03-informant-on-location");
+                AssertFraming(world, playerSprite, OldGuardCampWalk.InformantSceneFocusDrop,
+                    OldGuardCampWalk.InformantSceneFocusShift);
+                // No answers are offered at the tent: only the box and nameplate are on screen.
+                Assert.That(authored.Find("M03 Lu Jun choice panel").gameObject.activeSelf, Is.False);
+                var tentScene = new List<SpriteRenderer> { playerSprite, CastSprite(world, OldGuardCampWorld.InformantMarker) };
+                tentScene.AddRange(world.WorldRoot.GetComponentsInChildren<SpriteRenderer>(true)
+                    .Where(r => r.gameObject.name == "Old guard camp prop tent_ragged"));
+                Assert.That(tentScene.Count, Is.EqualTo(3));
+                AssertCastInFreeBand(world, tentScene, box, nameplate, null, "informant's tent");
+                AssertTextInBox(authored, box, view);
+                SoundwellSmokeHost.CaptureStoryCanvas(canvas, "m03-informant-on-location");
 
                 view.AdvanceButton.onClick.Invoke();
-                Assert.That(walk.WalkerPosition, Is.EqualTo(tableStop), "Back at the table for the roll call.");
+                Assert.That(walk.WalkerPosition, Is.EqualTo(place), "Back in the front rank for the roll call.");
+                AssertFraming(world, playerSprite, OldGuardCampWalk.CampSceneFocusDrop,
+                    OldGuardCampWalk.CampSceneFocusShift);
                 Assert.That(view.InformantButton.gameObject.activeSelf, Is.False);
                 Assert.That(view.RollCallBeat, Is.Zero,
                     "Returning from the tent cannot skip the first missing name.");
 
                 for (int beat = 0; beat < 4; beat++)
-                    view.AdvanceButton.onClick.Invoke();
-                Assert.That(view.Encounter.Stage, Is.EqualTo(M03LuJunStage.ChoosingOpening));
-                RectTransform choicePanel = (RectTransform)authored.Find("M03 Lu Jun choice panel");
-                Assert.That(choicePanel, Is.Not.Null);
-                Assert.That(choicePanel.gameObject.activeSelf, Is.True);
-                Bounds column = Relative(authored, choicePanel);
-                for (int i = 0; i < 3; i++)
                 {
-                    Button choice = view.GetChoiceButton(i);
-                    Assert.That(choice.gameObject.activeSelf, Is.True);
-                    Bounds bounds = Relative(authored, choice.transform);
-                    Assert.That(ContainsXY(column, bounds), Is.True,
-                        "Answer " + i + " sits in the choice column.");
-                    Assert.That(bounds.min.y, Is.GreaterThanOrEqualTo(box.max.y - 1f),
-                        "Answers stay above the dialogue box.");
+                    view.AdvanceButton.onClick.Invoke();
+                    AssertCastInFreeBand(world, rollCall, box, nameplate, column, "roll call beat " + beat);
                 }
-                Assert.That(view.GetChoiceButton(3).gameObject.activeSelf, Is.False);
-                AssertClearOfPlayer(authored, box, view);
-                SoundwellSmokeHost.CaptureStoryCanvas(canvas.GetComponent<Canvas>(), "m03-lu-jun-on-location-choices");
+                Assert.That(view.Encounter.Stage, Is.EqualTo(M03LuJunStage.ChoosingOpening));
+                AssertAnswersInColumn(authored, box, column, view, 3);
+                AssertCastInFreeBand(world, rollCall, box, nameplate, column, "opening question");
+                AssertTextInBox(authored, box, view);
+                SoundwellSmokeHost.CaptureStoryCanvas(canvas, "m03-lu-jun-on-location-choices");
+
+                // The beat with the most answers: the voyage terms.
+                view.GetChoiceButton((int)M03LuJunOpening.NeedAShip).onClick.Invoke();
+                Assert.That(view.Encounter.Stage, Is.EqualTo(M03LuJunStage.ChoosingVoyage));
+                AssertAnswersInColumn(authored, box, column, view, MaxChoices);
+                AssertCastInFreeBand(world, rollCall, box, nameplate, column, "voyage terms");
+                AssertTextInBox(authored, box, view);
+                SoundwellSmokeHost.CaptureStoryCanvas(canvas, "m03-lu-jun-on-location-voyage");
             }
             finally
             {
@@ -337,6 +374,12 @@ namespace Rpg.Tests.Editor
 
         // ------------------------------------------------------------ helpers
 
+        private static Vector2Int Marker(RpgStageMap map, string name)
+        {
+            Assert.That(map.TryGetMarker(name, out Vector2Int cell), Is.True, name);
+            return cell;
+        }
+
         private static HashSet<Vector2Int> Reachable(RpgStageMap map, Vector2Int start)
         {
             var seen = new HashSet<Vector2Int> { start };
@@ -352,12 +395,138 @@ namespace Rpg.Tests.Editor
             return seen;
         }
 
+        private static HashSet<Vector2Int> Formation(Vector2Int cell, HashSet<Vector2Int> ranks)
+        {
+            var group = new HashSet<Vector2Int> { cell };
+            var todo = new Stack<Vector2Int>();
+            todo.Push(cell);
+            while (todo.Count > 0)
+                foreach (Vector2Int next in Neighbours(todo.Pop()))
+                    if (ranks.Contains(next) && group.Add(next))
+                        todo.Push(next);
+            return group;
+        }
+
         private static IEnumerable<Vector2Int> Neighbours(Vector2Int cell)
         {
             yield return cell + Vector2Int.right;
             yield return cell + Vector2Int.left;
             yield return cell + Vector2Int.up;
             yield return cell + Vector2Int.down;
+        }
+
+        private static SpriteRenderer PlayerSprite(RpgStageWorld world) =>
+            world.WorldRoot.GetComponentsInChildren<SpriteRenderer>(true)
+                .Single(r => r.gameObject.name == "M03 world " + OldGuardCampWorld.PlayerName);
+
+        private static SpriteRenderer CastSprite(RpgStageWorld world, string marker) =>
+            world.WorldRoot.GetComponentsInChildren<SpriteRenderer>(true)
+                .Single(r => r.gameObject.name == "M03 camp " + marker);
+
+        // Everyone the roll call is about: every ranked veteran, Lu Jun, the
+        // disabled veteran, the carpenter, Lu Jun's table and the player.
+        private static IList<SpriteRenderer> RollCallCast(RpgStageWorld world)
+        {
+            var cast = Veterans().Select(name => CastSprite(world, name)).ToList();
+            cast.Add(CastSprite(world, OldGuardCampWorld.LuJunMarker));
+            cast.Add(CastSprite(world, OldGuardCampWorld.CrippledVeteranMarker));
+            cast.Add(CastSprite(world, OldGuardCampWorld.CarpenterMarker));
+            cast.Add(world.WorldRoot.GetComponentsInChildren<SpriteRenderer>(true)
+                .Single(r => r.gameObject.name == "Old guard camp prop roll_table"));
+            cast.Add(PlayerSprite(world));
+            return cast;
+        }
+
+        private static void AssertFraming(RpgStageWorld world, SpriteRenderer player, float drop, float shift)
+        {
+            Vector3 pivot = player.transform.localPosition;
+            Vector3 focus = world.CameraFocus.localPosition;
+            Assert.That(pivot.y - focus.y, Is.EqualTo(drop).Within(0.001f), "camera drop below the player");
+            Assert.That(focus.x - pivot.x, Is.EqualTo(shift).Within(0.001f), "camera shift right of the player");
+        }
+
+        // The choice column sized for the most answers M03 ever offers, with its border.
+        private static Rect MaxChoiceColumn()
+        {
+            Vector2 size = SoundwellUiTheme.ChoiceColumnSize(MaxChoices) +
+                2f * SoundwellUiTheme.DialogueBorderWidth * Vector2.one;
+            Vector2 centre = SoundwellUiTheme.ChoiceColumnPosition(MaxChoices);
+            return new Rect(centre - size * 0.5f, size);
+        }
+
+        // Project each sprite's bounds through the world camera exactly as
+        // the GameView capture frames it (16:9, 320x180 reference, camera
+        // snapped to its framing target) into authored 960x540 coordinates,
+        // and require it fully on screen and clear of the dialogue UI.
+        private static void AssertCastInFreeBand(RpgStageWorld world, IEnumerable<SpriteRenderer> cast,
+            Rect box, Rect nameplate, Rect? column, string beat)
+        {
+            Camera camera = world.WorldCamera;
+            Assert.That(camera, Is.Not.Null);
+            camera.aspect = 16f / 9f;
+            try
+            {
+                world.Sync();
+                world.SnapCameraToFocus();
+                Vector3 eye = camera.transform.position;
+                var screen = new Rect(-SoundwellUiTheme.ReferenceWidth * 0.5f, -SoundwellUiTheme.ReferenceHeight * 0.5f,
+                    SoundwellUiTheme.ReferenceWidth, SoundwellUiTheme.ReferenceHeight);
+                foreach (SpriteRenderer person in cast)
+                {
+                    Assert.That(person.gameObject.activeInHierarchy, Is.True, person.name + " at " + beat);
+                    Bounds b = person.bounds;
+                    Rect sprite = Rect.MinMaxRect(
+                        (b.min.x - eye.x) * AuthoredPerUnit, (b.min.y - eye.y) * AuthoredPerUnit,
+                        (b.max.x - eye.x) * AuthoredPerUnit, (b.max.y - eye.y) * AuthoredPerUnit);
+                    string where = person.name + " at " + beat + " " + sprite;
+                    Assert.That(sprite.xMin >= screen.xMin && sprite.xMax <= screen.xMax &&
+                        sprite.yMin >= screen.yMin && sprite.yMax <= screen.yMax, Is.True,
+                        where + " must be on screen.");
+                    Assert.That(sprite.Overlaps(box), Is.False, where + " is hidden by the dialogue box " + box);
+                    Assert.That(sprite.Overlaps(nameplate), Is.False, where + " is hidden by the nameplate " + nameplate);
+                    if (column.HasValue)
+                        Assert.That(sprite.Overlaps(column.Value), Is.False,
+                            where + " is hidden by the choice column " + column.Value);
+                }
+            }
+            finally
+            {
+                camera.ResetAspect();
+            }
+        }
+
+        private static void AssertAnswersInColumn(RectTransform authored, Rect box, Rect column,
+            M03LuJunView view, int count)
+        {
+            var panel = (RectTransform)authored.Find("M03 Lu Jun choice panel");
+            Assert.That(panel, Is.Not.Null);
+            Assert.That(panel.gameObject.activeSelf, Is.True);
+            Rect panelRect = Relative(authored, panel);
+            Assert.That(ContainsRect(column, panelRect), Is.True, "The choice panel fits the column.");
+            for (int i = 0; i < MaxChoices; i++)
+            {
+                Button choice = view.GetChoiceButton(i);
+                Assert.That(choice.gameObject.activeSelf, Is.EqualTo(i < count), "answer " + i);
+                if (i >= count)
+                    continue;
+                Rect bounds = Relative(authored, choice.transform);
+                Assert.That(ContainsRect(panelRect, bounds), Is.True, "Answer " + i + " sits in the choice panel.");
+                Assert.That(bounds.yMin, Is.GreaterThanOrEqualTo(box.yMax - 1f), "Answers stay above the dialogue box.");
+            }
+        }
+
+        // The story text and the action row live in the dialogue box.
+        private static void AssertTextInBox(RectTransform authored, Rect box, M03LuJunView view)
+        {
+            foreach (Transform part in new[]
+                     {
+                         view.Dialogue.transform, view.AdvanceButton.transform, view.InformantButton.transform,
+                     })
+            {
+                if (!part.gameObject.activeInHierarchy)
+                    continue;
+                Assert.That(ContainsRect(box, Relative(authored, part)), Is.True, part.name + " belongs in the dialogue box.");
+            }
         }
 
         private static void AssertTransparent(Transform panel)
@@ -368,59 +537,29 @@ namespace Rpg.Tests.Editor
             Assert.That(image.raycastTarget, Is.False, panel.name);
         }
 
-        private static Bounds AssertDarkPanel(RectTransform authored, string boxName)
+        private static Rect AssertDarkPanel(RectTransform authored, string boxName)
         {
             Transform box = authored.Find(boxName);
             Assert.That(box, Is.Not.Null, boxName);
             Image fill = box.Find(boxName + " fill").GetComponent<Image>();
             Assert.That(fill.color.grayscale, Is.LessThan(0.15f), "The dialogue box is dark.");
             Assert.That(fill.color.a, Is.GreaterThan(0.8f));
-            Bounds bounds = Relative(authored, box);
-            Assert.That(bounds.min.y, Is.GreaterThanOrEqualTo(-270f), "The box stays on screen.");
-            Assert.That(bounds.max.y, Is.LessThan(PlayerBand.min.y), "The box stays below the player.");
+            Rect bounds = Relative(authored, box);
+            Assert.That(bounds.yMin, Is.GreaterThanOrEqualTo(-270f), "The box stays on screen.");
             return bounds;
         }
 
-        // Nothing interactive or written covers the band where the player stands.
-        private static void AssertClearOfPlayer(RectTransform authored, Bounds box, M03LuJunView view)
-        {
-            var parts = new List<Transform>
-            {
-                view.Dialogue.transform, view.AdvanceButton.transform, view.InformantButton.transform,
-            };
-            if (view.StageIcon != null)
-                parts.Add(view.StageIcon.transform);
-            for (int i = 0; i < 5; i++)
-                parts.Add(view.GetChoiceButton(i).transform);
-            foreach (Transform part in parts)
-            {
-                if (!part.gameObject.activeInHierarchy)
-                    continue;
-                Bounds bounds = Relative(authored, part);
-                Assert.That(bounds.Intersects(PlayerBand), Is.False, part.name + " covers the player.");
-            }
-            foreach (Transform part in new[] { view.Dialogue.transform, view.AdvanceButton.transform })
-                if (part.gameObject.activeInHierarchy)
-                {
-                    Bounds bounds = Relative(authored, part);
-                    Assert.That(box.Contains(new Vector3(bounds.center.x, bounds.center.y, 0f)), Is.True,
-                        part.name + " belongs in the dialogue box.");
-                }
-        }
+        private static bool ContainsRect(Rect outer, Rect inner) =>
+            inner.xMin >= outer.xMin - 0.01f && inner.xMax <= outer.xMax + 0.01f &&
+            inner.yMin >= outer.yMin - 0.01f && inner.yMax <= outer.yMax + 0.01f;
 
-        private static bool ContainsXY(Bounds outer, Bounds inner) =>
-            inner.min.x >= outer.min.x - 0.01f && inner.max.x <= outer.max.x + 0.01f &&
-            inner.min.y >= outer.min.y - 0.01f && inner.max.y <= outer.max.y + 0.01f;
-
-        private static Bounds Relative(RectTransform authored, Transform part)
+        private static Rect Relative(RectTransform authored, Transform part)
         {
             Bounds bounds = RectTransformUtility.CalculateRelativeRectTransformBounds(authored, part);
-            bounds.center = new Vector3(bounds.center.x, bounds.center.y, 0f);
-            bounds.size = new Vector3(bounds.size.x, bounds.size.y, 1f);
-            return bounds;
+            return Rect.MinMaxRect(bounds.min.x, bounds.min.y, bounds.max.x, bounds.max.y);
         }
 
-        private Canvas NewCanvas(string name, out RectTransform view)
+        private void NewCanvas(string name, out RectTransform view)
         {
             var canvas = new GameObject(name, typeof(RectTransform), typeof(Canvas)).GetComponent<Canvas>();
             canvas.transform.SetParent(root.transform, false);
@@ -428,7 +567,6 @@ namespace Rpg.Tests.Editor
             var viewObject = new GameObject(name + " authored view", typeof(RectTransform));
             viewObject.transform.SetParent(canvas.transform, false);
             view = (RectTransform)viewObject.transform;
-            return canvas;
         }
 
         private static Image NewImage(Transform parent, string name, Sprite sprite, Vector2 position)
