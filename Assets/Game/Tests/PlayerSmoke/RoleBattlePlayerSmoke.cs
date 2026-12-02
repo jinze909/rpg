@@ -136,8 +136,16 @@ namespace Rpg.Soundwell
             int previous = EnemyHealth();
             Require(encounter.IsExposed && previous >= 10, "Missing full punish window.");
             yield return Click(encounter.View.PrimaryButton);
-            // The base attack and role bonus may arrive on different frames.
-            while (previous - EnemyHealth() < 10) yield return null;
+            // In ORK classic turn mode, the role bonus lands immediately while
+            // the queued base attack resolves once the remaining non-damaging
+            // rescuer (support, slot 2) submits their turn to finish the round.
+            while (previous - EnemyHealth() < 10)
+            {
+                if (encounter.Party.ChoosingRescuerIndex == 2 && !encounter.IsPresenting)
+                    yield return UseTurn();
+                else
+                    yield return null;
+            }
             int damage = previous - EnemyHealth();
             Require(!encounter.IsExposed && damage >= 10,
                 $"Breaker's single heavy dealt {damage} HP or left the opening unspent.");
