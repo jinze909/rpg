@@ -16,7 +16,13 @@ namespace Rpg.Soundwell
             int padding = Mathf.Min((height - 1) / 2,
                 Mathf.CeilToInt(Mathf.Max(reservedBottomPixels, reservedTopPixels)) + 2);
             int drawableHeight = height - 2 * padding;
-            int zoom = Mathf.Max(1, Mathf.Min(width / minimumLogicalSize.x,
+            // The role battle spans x=37..45 around camera x=41 plus the full
+            // beast sprite width. Requiring at least 192 logical px (12 world
+            // units at 16 PPU, x in [35, 47]) prevents narrow portrait windows
+            // (320x800) from selecting 2x zoom (160 logical px, [36, 46]) and
+            // clipping the beast, while keeping 960x540 at 2x zoom.
+            int minLogicalWidth = Mathf.Max(192, minimumLogicalSize.x);
+            int zoom = Mathf.Max(1, Mathf.Min(width / minLogicalWidth,
                 drawableHeight / minimumLogicalSize.y));
 
             // URP recomputes zoom against the entire back buffer. Use a reference
