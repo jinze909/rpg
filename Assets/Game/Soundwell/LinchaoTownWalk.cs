@@ -12,6 +12,12 @@ namespace Rpg.Soundwell
     ///
     /// The town is the shared LinchaoSquareWorld. The walker moves in stage
     /// coordinates against the map's walk mask, exactly like M00's plaza.
+    ///
+    /// With holdWorldOnArrival the walk does not remove itself on arrival:
+    /// it stops taking input, hides its objective, keeps the player standing
+    /// at the door and frames the town for the scene that opens there, so
+    /// that scene plays on location. Its owner calls Release when the scene
+    /// ends.
     /// </summary>
     public sealed class LinchaoTownWalk : MonoBehaviour
     {
@@ -19,12 +25,19 @@ namespace Rpg.Soundwell
         /// <summary>How close (in cells) the player must be to the door to knock.</summary>
         public const float ArriveRadius = 1.8f;
         private const float LaneY = 12f;
+        /// <summary>
+        /// Camera centre below the player (world units) while a scene plays at
+        /// the door: the scene's dialogue box covers the bottom of the screen,
+        /// so the player is framed in the free band above it.
+        /// </summary>
+        public const float SceneFocusDrop = 2.1f;
 
         private LinchaoSquareWorld world;
         private Canvas canvas;
         private RectTransform authoredView;
         private Image player;
         private Text objective;
+        private Image objectiveBar;
         private RpgPixelArtManifest art;
         private Vector2 walker;
         private Vector2Int target;
@@ -35,11 +48,16 @@ namespace Rpg.Soundwell
         private Action onArrived;
         private bool arrived;
         private bool handOffNextFrame;
+        private bool holdWorldOnArrival;
+        private bool holding;
+        private bool released;
 
         public Vector2 WalkerPosition => walker;
         public LinchaoSquareWorld World => world;
         public string ObjectiveText => objective != null ? objective.text : string.Empty;
         public bool HasArrived => arrived;
+        /// <summary>True while the arrived walk keeps the town on screen for the next scene.</summary>
+        public bool IsHolding => holding && !released;
 
         /// <summary>True when the player stands at the target door.</summary>
         public bool CanArrive
@@ -62,7 +80,8 @@ namespace Rpg.Soundwell
         public static LinchaoTownWalk Begin(Transform parent, string name, string fromMarker, string toMarker,
             string englishGoal, string chineseGoal, Action arrived,
             string englishArrive = "You are there. Press {0} / Pad A.",
-            string chineseArrive = "到了。按 {0}／手柄 A。")
+            string chineseArrive = "到了。按 {0}／手柄 A。",
+            bool holdWorldOnArrival = false)
         {
             if (parent == null)
                 throw new ArgumentNullException(nameof(parent));
@@ -71,6 +90,7 @@ namespace Rpg.Soundwell
             var host = new GameObject(name);
             host.transform.SetParent(parent, false);
             var walk = host.AddComponent<LinchaoTownWalk>();
+            walk.holdWorldOnArrival = holdWorldOnArrival;
             bool built;
             try
             {
@@ -141,6 +161,7 @@ namespace Rpg.Soundwell
             // The objective bar spans the bottom edge at any aspect ratio.
             Image footer = SoundwellUiTheme.CreatePanel(canvas.transform, gameObject.name + " objective",
                 new Vector2(0f, 40f), new Color(0.05f, 0.07f, 0.08f, 0.88f));
+            objectiveBar = footer;
             RectTransform bar = footer.rectTransform;
             bar.anchorMin = new Vector2(0f, 0f);
             bar.anchorMax = new Vector2(1f, 0f);
@@ -275,9 +296,46 @@ namespace Rpg.Soundwell
             Action callback = onArrived;
             onArrived = null;
             SoundwellUiLocalization.Changed -= Refresh;
+            if (holdWorldOnArrival && !released && world != null && !world.IsDisposed)
+                HoldForScene();
+            else
+            {
+                gameObject.SetActive(false);
+                DestroyNow(gameObject);
+            }
+            callback?.Invoke();
+        }
+
+        // Keep the town as the backdrop of the scene that opens at the door.
+        // The world keeps animating and mirroring the player (its own
+        // LateUpdate); this walk only stops reading input.
+        private void HoldForScene()
+        {
+            holding = true;
+            enabled = false;
+            if (objectiveBar != null)
+                objectiveBar.gameObject.SetActive(false);
+            PlacePlayer(false);
+            world.FrameForScene(SceneFocusDrop);
+        }
+
+        /// <summary>
+        /// End a held walk: release the town and remove the walk. Idempotent;
+        /// safe in edit mode, where OnDestroy does not run.
+        /// </summary>
+        public void Release()
+        {
+            if (released)
+                return;
+            released = true;
+            holding = false;
+            onArrived = null;
+            SoundwellUiLocalization.Changed -= Refresh;
+            ReleaseWorld();
+            if (this == null)
+                return;
             gameObject.SetActive(false);
             DestroyNow(gameObject);
-            callback?.Invoke();
         }
 
         private void OnDestroy()

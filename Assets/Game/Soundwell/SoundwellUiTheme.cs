@@ -123,6 +123,95 @@ namespace Rpg.Soundwell
             return button;
         }
 
+        // ------------------------------------------------ on-location dialogue
+        // A scene that plays where the player stands (the town stays on
+        // screen behind it) uses a dark JRPG dialogue box along the bottom of
+        // the authored 960x540 view and a choice column on the right above
+        // it. The centre and upper band stay free: the world camera frames
+        // the player there (see LinchaoTownWalk.SceneFocusDrop).
+
+        public static readonly Color DialogueBoxColor = new Color(0.05f, 0.07f, 0.08f, 0.92f);
+        public static readonly Color DialogueBorderColor = new Color(0.66f, 0.55f, 0.36f, 1f);
+        public static readonly Color DialoguePortraitColor = new Color(0.11f, 0.14f, 0.15f, 1f);
+        public static readonly Color NameplateTextColor = new Color(0.94f, 0.81f, 0.54f, 1f);
+        public const float DialogueBorderWidth = 2f;
+
+        public static readonly Vector2 DialogueBoxPosition = new Vector2(0f, -165f);
+        public static readonly Vector2 DialogueBoxSize = new Vector2(900f, 190f);
+        public static readonly Vector2 DialoguePortraitPosition = new Vector2(-386f, -150f);
+        public static readonly Vector2 DialoguePortraitSize = new Vector2(96f, 96f);
+        public static readonly Vector2 DialogueTextPosition = new Vector2(56f, -149f);
+        public static readonly Vector2 DialogueTextSize = new Vector2(740f, 118f);
+        public static readonly Vector2 NameplatePosition = new Vector2(-270f, -68f);
+        public static readonly Vector2 NameplateSize = new Vector2(320f, 30f);
+        public static readonly Vector2 DialogueAdvancePosition = new Vector2(304f, -230f);
+        public static readonly Vector2 DialogueAdvanceSize = new Vector2(260f, 36f);
+
+        public const float ChoiceColumnX = 280f;
+        public const float ChoiceColumnWidth = 360f;
+        public const float ChoiceHeight = 44f;
+        public const float ChoiceSpacing = 6f;
+        public const float ChoiceColumnPadding = 8f;
+        /// <summary>Bottom edge of the choice column, just above the dialogue box.</summary>
+        public const float ChoiceColumnBottom = -58f;
+
+        public static Vector2 ChoiceColumnSize(int count)
+        {
+            int rows = Mathf.Max(1, count);
+            return new Vector2(ChoiceColumnWidth + 2f * ChoiceColumnPadding,
+                rows * ChoiceHeight + (rows - 1) * ChoiceSpacing + 2f * ChoiceColumnPadding);
+        }
+
+        public static Vector2 ChoiceColumnPosition(int count) =>
+            new Vector2(ChoiceColumnX, ChoiceColumnBottom + ChoiceColumnSize(count).y * 0.5f);
+
+        public static Vector2 ChoicePosition(int index, int count)
+        {
+            float top = ChoiceColumnBottom + ChoiceColumnSize(count).y;
+            return new Vector2(ChoiceColumnX,
+                top - ChoiceColumnPadding - ChoiceHeight * 0.5f - index * (ChoiceHeight + ChoiceSpacing));
+        }
+
+        public static Vector2 ChoiceSize => new Vector2(ChoiceColumnWidth, ChoiceHeight);
+
+        /// <summary>
+        /// Make an overlay canvas's full-screen backdrop and paper fully
+        /// transparent and non-raycast so the live world shows through.
+        /// </summary>
+        public static void ClearOverlayBackdrop(GameObject canvasObject, RectTransform authoredPanel)
+        {
+            if (canvasObject == null) throw new ArgumentNullException(nameof(canvasObject));
+            string canvasName = canvasObject.name;
+            ClearPanel(canvasObject.transform.Find(canvasName + " backdrop"));
+            if (authoredPanel != null)
+                ClearPanel(authoredPanel.Find(canvasName + " paper"));
+        }
+
+        private static void ClearPanel(Transform panel)
+        {
+            Image image = panel != null ? panel.GetComponent<Image>() : null;
+            if (image == null)
+                return;
+            image.color = Color.clear;
+            image.raycastTarget = false;
+        }
+
+        /// <summary>
+        /// A dark panel with a thin light border: the border is the returned
+        /// outer image, the fill is its child "name fill". Hiding the outer
+        /// object hides both.
+        /// </summary>
+        public static Image CreateBorderedPanel(Transform parent, string name, Vector2 position,
+            Vector2 size, Color? fillColor = null, Color? borderColor = null)
+        {
+            Image border = CreatePanel(parent, name,
+                size + new Vector2(2f * DialogueBorderWidth, 2f * DialogueBorderWidth),
+                borderColor ?? DialogueBorderColor);
+            border.rectTransform.anchoredPosition = position;
+            CreatePanel(border.transform, name + " fill", size, fillColor ?? DialogueBoxColor);
+            return border;
+        }
+
         public static void ApplyViewportAspectScale(RectTransform authoredPanel, float aspect)
         {
             if (authoredPanel == null || !(aspect > 0f) || float.IsNaN(aspect) ||

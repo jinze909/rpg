@@ -81,6 +81,7 @@ namespace Rpg.Soundwell
         private readonly HashSet<Image> ignoredImages = new HashSet<Image>();
         private int waterFrame = -1;
         private StageMirror playerMirror;
+        private float? sceneFocusDrop;
         private bool disposed;
 
         public RpgStageMap Map => map;
@@ -93,6 +94,8 @@ namespace Rpg.Soundwell
         public Tilemap NearSpanTilemap => nearSpanMap;
         public int MirrorCount => mirrors.Count;
         public bool IsDisposed => disposed;
+        /// <summary>True while a story scene plays over this world (see FrameForScene).</summary>
+        public bool HostsScene => sceneFocusDrop.HasValue && !disposed;
         public Vector3 PlayerWorldPosition =>
             playerMirror != null && playerMirror.Renderer != null
                 ? playerMirror.Renderer.transform.position : Vector3.zero;
@@ -535,6 +538,21 @@ namespace Rpg.Soundwell
                 target.position.z - 10f);
         }
 
+        /// <summary>
+        /// Frame the player for a story scene that plays over this world:
+        /// the camera centre sits focusDrop world units below the player so
+        /// the player stays in the free band above the scene's dialogue box.
+        /// Null restores the world's own framing.
+        /// </summary>
+        public void FrameForScene(float? focusDrop)
+        {
+            if (disposed)
+                return;
+            sceneFocusDrop = focusDrop.HasValue && !float.IsNaN(focusDrop.Value) &&
+                !float.IsInfinity(focusDrop.Value) ? focusDrop : null;
+            Sync();
+        }
+
         // ---------------------------------------------------------------- frame sync
 
         private void LateUpdate()
@@ -567,7 +585,8 @@ namespace Rpg.Soundwell
             if (playerMirror != null && playerMirror.Renderer != null && cameraFocus != null)
             {
                 Vector3 local = playerMirror.Renderer.transform.localPosition;
-                cameraFocus.localPosition = new Vector3(local.x, local.y - FocusDropBelowPlayer, 0f);
+                float drop = sceneFocusDrop ?? FocusDropBelowPlayer;
+                cameraFocus.localPosition = new Vector3(local.x, local.y - drop, 0f);
                 if (playerLight != null)
                     playerLight.gameObject.SetActive(playerMirror.Renderer.gameObject.activeSelf);
             }
