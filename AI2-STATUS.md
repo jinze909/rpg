@@ -2,6 +2,17 @@
 
 > 开场历史记录截至 2026-11-19；下方地区故事交付核对更新至 2026-11-26。实时分支、PR 和 CI 以 GitHub 为准，旧候选 SHA 不代表当前活动工作。
 
+- **画面与地图重构（2026-12-01，Claude 主导）**：序章白水渡与 M00 临潮从平面 UGUI 布景换成真正的 2D 世界，并接入后续走路。
+  - 白水渡：104×64 格夜间渡口（Tilemap、URP 2D 月光与火光、Cinemachine + Pixel Perfect 跟随、会沉的远端桥身、桥面分节与撤退遗落物），剧情逻辑与舞台坐标不变（#1600、#1605）。
+  - M00 临潮：96×64 格白天海港小镇，广场可自由行走（行走遮罩），石碑、戏台、摊位、民居、人群；标题与旁白有深色底板（#1604）。
+  - 城镇走路：韩峤会谈后走到西巷姜婶家门口、西巷后走到仓库码头，到门口按互动键才进入下一场（#1607）。
+  - 共用基类 `RpgStageWorld`（`WhitewaterCrossingWorld`、`LinchaoSquareWorld`）；地图与图集由 `tools/art/` 脚本生成；程序化环境声 `RpgAmbience`（#1606）。
+  - CI 截图改为发布到 `refs/story-frames/<分支>`，智能体会话可以 `git fetch` 后逐张检查（下载 artifact 在会话里不可达）。
+  - 证据：dev `5c229dc039369109675e4dd36f353d9bd0df58ff` 的 Unity ORK P0 通过；各候选同 SHA CI 通过，S00/M00/M01 走路截图已逐张检查。
+  - 剧情：29 份场景稿改为“正文 + 实现注记”两层格式并全部通过 `tools/narrative/lint_scripts.py`；35 条疑问已裁决，见 [裁决记录](docs/narrative/OPEN_QUESTIONS.md)。
+  - **实现下一步**：大地图（M04 码头、M06 矿营、声井、赤盐港、500x 世界）换生成的瓦片皮肤（变体、墙面、阴影）；主角四向行走动画；之后把 M01–M02 的卡片场景放进临潮世界里演。
+  - **智能体验证下一步**：每个画面改动都取回 `refs/story-frames` 截图检查标题、按钮与角色遮挡；不以截图或通过的测试证明真人乐趣。
+
 - **地区故事已交付的生命周期与结算增量（2026-11-26）**：ST03 澡堂失效抉择不得写入或关闭替代界面（#1005）；ST05 居住协议与程午工作决定的退场保护（#1014）；ST06 陶霁返乡防重入与失效打开（#1003）。`cb711e3b4f3517bdf8e5de1d802603f5ecd8e6d6`，[候选 CI 45937757774](https://github.com/jinze909/rpg/actions/runs/45937757774) 1816/1816、零失败、零跳过、`passed-clean-candidate`；[dev CI 45939703770](https://github.com/jinze909/rpg/actions/runs/45939703770) 通过，[清理 45939703758](https://github.com/jinze909/rpg/actions/runs/45939703758) 确认三个支线候选分支已删除。 仅证明上述实现与工程回归，不代表三条支线全流程或主观体验已验收。
 
 - **第二批地区故事保护已交付（2026-11-26）**：ST01 剧院永久选择、ST02 河灯节救援、ST04 回声谷道路结算与失效会话保护（#1012、#994、#1009）。`6fc08cf12ded021a8a932276e88d31daa9fd3e4e`，[候选 CI 45940520614](https://github.com/jinze909/rpg/actions/runs/45940520614) 1827/1827、零失败、零跳过、`passed-clean-candidate`；[dev CI 45942547257](https://github.com/jinze909/rpg/actions/runs/45942547257) 通过，[清理 45942547108](https://github.com/jinze909/rpg/actions/runs/45942547108) 确认三个支线候选分支已删除。 这不等于完整支线或主观体验验收。
