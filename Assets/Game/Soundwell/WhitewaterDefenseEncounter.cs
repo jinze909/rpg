@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using GamingIsLove.ORKFramework;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.InputSystem.UI;
 using UnityEngine.UI;
 
 namespace Rpg.Soundwell
@@ -52,6 +53,11 @@ namespace Rpg.Soundwell
         // Only a displayed retry may start another ORK encounter. Consumed
         // synchronously to reject duplicate gamepad Submit/cached callbacks.
         private bool retryArmed;
+        // An accepted combat Submit cannot become a second HUD action when focus changes.
+        private bool commandSubmitFence;
+        private int commandSubmitFrame;
+        private bool victoryArmed;
+        private int victoryShownFrame;
         private Button commandFocusAfterExchange;
         private float layoutAspect = -1f;
         private Vector2Int layoutScreen;
@@ -342,6 +348,8 @@ namespace Rpg.Soundwell
         private void RememberCommandFocus(Button command)
         {
             commandReadyAt = Time.unscaledTime + ExchangeSeconds;
+            commandSubmitFence = true;
+            commandSubmitFrame = Time.frameCount;
             if (EventSystem.current?.currentSelectedGameObject == command.gameObject)
                 commandFocusAfterExchange = command;
         }
@@ -377,6 +385,10 @@ namespace Rpg.Soundwell
                     return;
                 }
             }
+
+            // Do not move a held combat Submit onto the escape button.
+            if (commandSubmitFence)
+                return;
 
             Button candidate = ChooseAvailableActionFocus(
                 eventSystem.currentSelectedGameObject, attackButton, guardButton, retreatButton);
@@ -422,6 +434,7 @@ namespace Rpg.Soundwell
         private void ShowRetry(string english, string chinese, bool canRetry)
         {
             retryArmed = canRetry;
+            victoryArmed = false;
             SetReadout(english, chinese);
             attackButton.gameObject.SetActive(false);
             guardButton.gameObject.SetActive(false);
@@ -435,14 +448,21 @@ namespace Rpg.Soundwell
         private void ShowVictory()
         {
             retryArmed = false;
+            victoryArmed = false;
+            victoryShownFrame = Time.frameCount;
             SetReadout(PlayerCopyVictoryEnglish,
                 PlayerCopyVictoryChinese);
             attackButton.gameObject.SetActive(false);
             guardButton.gameObject.SetActive(false);
             retryButton.gameObject.SetActive(false);
+            continueButton.interactable = false;
             continueButton.gameObject.SetActive(true);
             retreatButton.gameObject.SetActive(true);
-            EventSystem.current?.SetSelectedGameObject(continueButton.gameObject);
+            EventSystem eventSystem = EventSystem.current;
+            if (eventSystem != null && ShouldClearRetiredHudFocus(
+                    eventSystem.currentSelectedGameObject, hud.transform))
+                eventSystem.SetSelectedGameObject(null);
+            // LateUpdate offers Continue only after the combat input is released.
         }
 
         // The real retry UGUI button can receive more than one Submit in a
@@ -473,9 +493,44 @@ namespace Rpg.Soundwell
             encounterRoutine = StartCoroutine(StartEncounter());
         }
 
-        private void Continue() => Complete(true);
+        private void Continue()
+        {
+            if (!victoryArmed || continueButton == null || !continueButton.IsActive() ||
+                !continueButton.IsInteractable())
+                return;
+            Complete(true);
+        }
 
-        private void Retreat() => Complete(false);
+        private void Retreat()
+        {
+            if (commandSubmitFence)
+                return;
+            Complete(false);
+        }
+
+        private static bool UiSubmitInFlight()
+        {
+            var module = EventSystem.current?.currentInputModule as InputSystemUIInputModule;
+            var submit = module?.submit?.action;
+            return submit != null && (submit.IsPressed() || submit.WasPressedThisFrame());
+        }
+
+        private void RefreshSubmitFence()
+        {
+            bool submitInFlight = UiSubmitInFlight();
+            if (commandSubmitFence && Time.frameCount > commandSubmitFrame && !submitInFlight)
+                commandSubmitFence = false;
+            if (!active || victoryArmed || commandSubmitFence || submitInFlight ||
+                Time.frameCount <= victoryShownFrame || continueButton == null ||
+                !continueButton.gameObject.activeInHierarchy || party == null || !party.EncounterWon)
+                return;
+            victoryArmed = true;
+            continueButton.interactable = true;
+            EventSystem eventSystem = EventSystem.current;
+            if (eventSystem != null && (eventSystem.currentSelectedGameObject == null ||
+                !eventSystem.currentSelectedGameObject.activeInHierarchy))
+                eventSystem.SetSelectedGameObject(continueButton.gameObject);
+        }
 
         private void Complete(bool victory)
         {
@@ -505,6 +560,8 @@ namespace Rpg.Soundwell
         {
             active = false;
             retryArmed = false;
+            commandSubmitFence = false;
+            victoryArmed = false;
             if (encounterRoutine != null)
             {
                 StopCoroutine(encounterRoutine);
@@ -604,6 +661,7 @@ namespace Rpg.Soundwell
         {
             if (hud == null)
                 return;
+            RefreshSubmitFence();
             // Keep the real overlay playable after a window resize or
             // orientation change; do not touch ORK turns or input focus.
             float aspect = (float)Mathf.Max(1, Screen.width) /

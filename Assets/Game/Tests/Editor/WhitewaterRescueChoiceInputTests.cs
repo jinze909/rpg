@@ -1842,7 +1842,8 @@ namespace Rpg.Tests.Editor
                 EventSystem.current.SetSelectedGameObject(attack.gameObject);
                 input.Press(pad.buttonSouth);
                 yield return null;
-                input.Release(pad.buttonSouth);
+                if (expectedHp != 0)
+                    input.Release(pad.buttonSouth);
                 deadline = Time.realtimeSinceStartup + 5f;
                 while (enemyHealth.GetValue() > expectedHp && Time.realtimeSinceStartup < deadline)
                     yield return null;
@@ -1852,12 +1853,27 @@ namespace Rpg.Tests.Editor
                     "The cable must wait for the player to confirm a real ORK victory.");
             }
 
+            Assert.That(hud != null, Is.True, "The final combat Submit must not retire the HUD.");
             var continueButton = hud.transform.Find("S00 ORK continue").GetComponent<Button>();
             deadline = Time.realtimeSinceStartup + 6f;
-            while (!continueButton.gameObject.activeInHierarchy && Time.realtimeSinceStartup < deadline)
+            // Keep the final Attack's real gamepad Submit held until the victory offer appears.
+            while (continueButton != null && !continueButton.gameObject.activeInHierarchy &&
+                   Time.realtimeSinceStartup < deadline)
                 yield return null;
+            Assert.That(continueButton != null && continueButton.gameObject.activeInHierarchy, Is.True,
+                "Victory must retain its HUD until a separate player confirmation.");
             Assert.That(party.EncounterWon, Is.True);
-            Assert.That(continueButton.gameObject.activeInHierarchy, Is.True);
+            Assert.That(continueButton.IsInteractable(), Is.False,
+                "A held combat Submit cannot immediately confirm victory.");
+            Assert.That(stage.ThirdBellStarted, Is.False);
+            input.Release(pad.buttonSouth);
+            deadline = Time.realtimeSinceStartup + 6f;
+            while (continueButton != null && !continueButton.IsInteractable() &&
+                   Time.realtimeSinceStartup < deadline)
+                yield return null;
+            Assert.That(continueButton != null && continueButton.IsInteractable(), Is.True,
+                "A released Submit must arm the real victory confirmation.");
+            Assert.That(stage.ThirdBellStarted, Is.False);
             EventSystem.current.SetSelectedGameObject(continueButton.gameObject);
             input.Press(pad.buttonSouth);
             yield return null;
