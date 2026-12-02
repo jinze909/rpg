@@ -79,6 +79,8 @@ namespace Rpg.Soundwell
         private bool xiaodouPrompted;
         private bool closing;
         private LinchaoSquareWorld townWorld;
+        private Text titleLabel;
+        private Text subtitleLabel;
 
         // 0: approach statue; 1: statue reaction; 2: approach old woman;
         // 3: approach Xiaodou; 4: prompt/leave/stay choice; 5: before roll call; 6: continuation.
@@ -142,10 +144,10 @@ namespace Rpg.Soundwell
             TiledArt("M00 memorial square paving", new Vector2(0f, -112f),
                 new Vector2(960f, 220f), artManifest?.M00SquarePaving);
 
-            Label(authoredView,
+            titleLabel = Label(authoredView,
                 Copy("Your Name Carved in Stone", "你的名字刻在石头上"),
                 27, Ink, new Vector2(0f, 232f), new Vector2(820f, 38f));
-            Label(authoredView,
+            subtitleLabel = Label(authoredView,
                 Copy("Twelve years later · Linchao Harbor Memorial Day", "十二年后 · 临潮港纪念日"),
                 16, Ink, new Vector2(0f, 201f), new Vector2(820f, 28f));
             narration = Label(authoredView,
@@ -241,12 +243,35 @@ namespace Rpg.Soundwell
             try
             {
                 townWorld = LinchaoSquareWorld.Attach(this, authoredView);
+                if (townWorld != null)
+                    ApplyWorldReadability();
             }
             catch (Exception error)
             {
                 townWorld = null;
                 Debug.LogWarning("M00 keeps its flat stage; the Linchao world failed to build: " + error);
             }
+        }
+
+        // The title and narration were dark ink on a pale painted sky. Over
+        // the town they sit on dark plates with paper-coloured text, like
+        // every other panel in the game.
+        private void ApplyWorldReadability()
+        {
+            Color plate = new Color(0.05f, 0.07f, 0.08f, 0.84f);
+            Image titlePlate = Panel(authoredView, "M00 title backing",
+                new Vector2(0f, 219f), new Vector2(560f, 72f), plate);
+            Image narrationPlate = Panel(authoredView, "M00 narration backing",
+                new Vector2(-105f, 151f), new Vector2(646f, 74f), plate);
+            foreach (Image backing in new[] { titlePlate, narrationPlate })
+                backing.raycastTarget = false;
+            if (titleLabel != null)
+                titlePlate.transform.SetSiblingIndex(titleLabel.transform.GetSiblingIndex());
+            if (narration != null)
+                narrationPlate.transform.SetSiblingIndex(narration.transform.GetSiblingIndex());
+            foreach (Text text in new[] { titleLabel, subtitleLabel, narration, inscription })
+                if (text != null)
+                    text.color = SoundwellUiTheme.DefaultPaperColor;
         }
 
         // Free roam across the plaza: the walker stays in the scene's stage
