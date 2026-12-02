@@ -81,6 +81,9 @@ namespace Rpg.Soundwell
         protected override void BuildScene()
         {
             whiteSprite = Atlas.Get("white");
+            // The river under the bridge and the braziers on both banks.
+            AddAmbience(RpgAmbience.RiverNight(1209), 0.32f);
+            AddAmbience(RpgAmbience.FireCrackle(77), 0.12f);
             BuildMist();
             BuildLines();
             BuildLabels();
