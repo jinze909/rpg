@@ -138,9 +138,13 @@ namespace Rpg.Soundwell
             source.playOnAwake = false;
             source.spatialBlend = 0f;
             source.volume = volume;
-            SoundwellAudioBus.Route(source);
+            // The SFX mixer only takes parameters while the audio system
+            // runs; an edit-mode source never plays, so it is not routed.
             if (Application.isPlaying)
+            {
+                SoundwellAudioBus.Route(source);
                 source.Play();
+            }
             return source;
         }
     }

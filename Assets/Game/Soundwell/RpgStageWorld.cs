@@ -79,6 +79,8 @@ namespace Rpg.Soundwell
         private readonly Dictionary<Image, StageMirror> mirrorBySource = new Dictionary<Image, StageMirror>();
         private readonly HashSet<Image> replacedImages = new HashSet<Image>();
         private readonly HashSet<Image> ignoredImages = new HashSet<Image>();
+        private readonly List<AudioClip> ambienceClips = new List<AudioClip>();
+        private GameObject ambienceHost;
         private int waterFrame = -1;
         private StageMirror playerMirror;
         private bool disposed;
@@ -386,6 +388,27 @@ namespace Rpg.Soundwell
                 }
             }
         }
+
+        // ---------------------------------------------------------------- ambience
+
+        /// <summary>
+        /// Loop a procedural ambience clip in this world (routed through the
+        /// SFX bus, so mute applies). The world owns and releases the clip.
+        /// </summary>
+        protected AudioSource AddAmbience(AudioClip clip, float volume)
+        {
+            if (clip == null)
+                return null;
+            ambienceClips.Add(clip);
+            if (ambienceHost == null)
+            {
+                ambienceHost = new GameObject(ObjectPrefix + " ambience");
+                ambienceHost.transform.SetParent(worldRoot, false);
+            }
+            return RpgAmbience.Play(ambienceHost, clip, volume);
+        }
+
+        public int AmbienceLoopCount => ambienceClips.Count;
 
         // ---------------------------------------------------------------- lights
 
@@ -706,6 +729,13 @@ namespace Rpg.Soundwell
                 if (image != null)
                     image.canvasRenderer.cull = false;
             DisposeScene();
+            if (ambienceHost != null)
+                foreach (AudioSource source in ambienceHost.GetComponents<AudioSource>())
+                    if (source != null)
+                        source.Stop();
+            foreach (AudioClip clip in ambienceClips)
+                DestroyOwned(clip);
+            ambienceClips.Clear();
             cameraRig?.Dispose();
             foreach (Tile tile in createdTiles)
                 DestroyOwned(tile);

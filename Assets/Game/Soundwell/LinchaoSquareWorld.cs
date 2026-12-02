@@ -85,7 +85,12 @@ namespace Rpg.Soundwell
         protected override int SortingOrderFor(StageMirror mirror, Vector2 ground) =>
             mirror.Name == Xiaodou ? SortingOrderFor(OnStageSortY) : SortingOrderFor(ground.y);
 
-        protected override void BuildScene() => BuildCrowd();
+        protected override void BuildScene()
+        {
+            // Waves on the quay and a sea breeze over the festival.
+            AddAmbience(RpgAmbience.HarborDay(2401), 0.28f);
+            BuildCrowd();
+        }
 
         // Festival-goers and vendors at the map's crowd and vendor markers,
         // drawn from the game's own character art with small tints so the
