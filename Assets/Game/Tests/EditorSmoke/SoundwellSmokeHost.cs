@@ -1792,7 +1792,7 @@ namespace Rpg.Soundwell
         // on top. Render both through the world camera in one pass: the
         // overlay canvas is briefly presented on that camera, as the real
         // overlay is omitted by Camera.Render().
-        public static void CaptureWorldWithCanvas(WhitewaterCrossingWorld world, Canvas canvas, string stage)
+        public static void CaptureWorldWithCanvas(RpgStageWorld world, Canvas canvas, string stage)
         {
             if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null)
                 return;
@@ -1905,6 +1905,16 @@ namespace Rpg.Soundwell
         {
             if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null)
                 return;
+            // A story scene that plays in a tile-map world (S00, M00) is
+            // captured as the player sees it: world camera plus its canvas.
+            RpgStageWorld world = canvas != null && canvas.transform.parent != null
+                ? canvas.transform.parent.GetComponentInChildren<RpgStageWorld>(false)
+                : null;
+            if (world != null && world.WorldCamera != null && world.Presents(canvas))
+            {
+                CaptureWorldWithCanvas(world, canvas, stage);
+                return;
+            }
 
             Require(canvas != null && canvas.isActiveAndEnabled &&
                 canvas.renderMode == RenderMode.ScreenSpaceOverlay,
