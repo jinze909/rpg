@@ -14,6 +14,8 @@ namespace Rpg.Tests.Editor
             Assert.That(desk.CanPresentLivingPapers, Is.True);
             desk.Begin();
             Assert.That(desk.LivingRegistryStamped, Is.False);
+            Assert.That(M02HarborDeskDialogue.Introduction(desk, true), Does.Contain("镜湾赎人文书"));
+            Assert.That(M02HarborDeskDialogue.Introduction(desk, false), Does.Contain("bonded laborers"));
             desk.Act(M02HarborDeskAction.PresentLivingRegistration);
             Assert.That(desk.LivingRegistryStamped, Is.True);
             Assert.That(desk.CanPresentLivingPapers, Is.False);
@@ -37,6 +39,15 @@ namespace Rpg.Tests.Editor
                 desk.Begin();
                 string chinese = M02HarborDeskDialogue.Introduction(desk, true);
                 string english = M02HarborDeskDialogue.Introduction(desk, false);
+                Assert.That(chinese, Does.Contain("镜湾赎人文书").And.Contain("债工")
+                    .And.Contain("监察船").And.Contain("私人押运队"));
+                Assert.That(english, Does.Contain("ransom warrant from Mirror Bay")
+                    .And.Contain("bonded laborers").And.Contain("inspection ship")
+                    .And.Contain("cannot command private escorts"));
+                Assert.That(desk.TransferAssistanceAccepted, Is.False,
+                    "Reading the warrant is not agreeing to check the transfer list.");
+                Assert.That(desk.QiQueDebtDiscovered, Is.False,
+                    "The warrant does not expose Qi Que's debt.");
                 if (prior == M01PensionChoice.KeepIdentityUnregistered)
                 {
                     Assert.That(chinese, Does.Contain("暂不登记").And.Not.Contain("申请可以先递"));
