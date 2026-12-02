@@ -232,6 +232,7 @@ namespace Rpg.Tests.Editor
                 NamedButton(memorial, "M00 Han Qiao continue").onClick.Invoke();
                 NamedButton(memorial, "M00 Han Qiao choice 1").onClick.Invoke();
                 NamedButton(memorial, "M00 Han Qiao continue").onClick.Invoke();
+                yield return WalkThroughLinchaoAndKnock(memorial, input, keys, "m01-walk-to-west-lane");
 
                 Button westLaneProgress = NamedButton(memorial, "M01 West Lane continue");
                 Assert.That(EventSystem.current.currentSelectedGameObject,
@@ -246,6 +247,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(variables.GetInt(M01HomecomingResponse.PensionChoiceKey), Is.Zero);
                 westLaneProgress.onClick.Invoke();
                 yield return null;
+                yield return WalkThroughLinchaoAndKnock(memorial, input, keys, "m01-walk-to-warehouse-docks");
                 Assert.That(variables.GetInt(M01HomecomingResponse.PensionChoiceKey), Is.EqualTo(3),
                     "This records the request for review, while the narrative pension path stays unresolved.");
                 Assert.That(M01HomecomingResponse.PensionPathFor(M01PensionChoice.RequestMissingReturnReview),
@@ -475,6 +477,43 @@ namespace Rpg.Tests.Editor
             }
             memorial.LayoutForViewportAspect(
                 (float)Mathf.Max(1, Screen.width) / Mathf.Max(1, Screen.height));
+        }
+
+        // Between M00 and M01, and between M01 and the dock, the player walks
+        // through the real town. Knocking works only at the target door.
+        private static IEnumerator WalkThroughLinchaoAndKnock(M00MemorialSquare memorial,
+            InputTestFixture input, Keyboard keys, string capture)
+        {
+            var continuation = memorial.GetComponent<ReturnOpeningContinuation>();
+            Assert.That(continuation, Is.Not.Null);
+            LinchaoTownWalk walk = continuation.ActiveTownWalk;
+            Assert.That(walk, Is.Not.Null, "The next scene is reached on foot through Linchao.");
+            Assert.That(walk.CanArrive, Is.False, "The walk starts away from the next door.");
+            input.Press(keys.eKey);
+            yield return null;
+            input.Release(keys.eKey);
+            yield return null;
+            Assert.That(walk.HasArrived, Is.False, "Knocking does nothing away from the door.");
+
+            Vector2 before = walk.WalkerPosition;
+            input.Press(keys.aKey);
+            for (int i = 0; i < 8; i++)
+                yield return null;
+            input.Release(keys.aKey);
+            yield return null;
+            Assert.That(walk.WalkerPosition, Is.Not.EqualTo(before), "Real input walks the player through town.");
+
+            walk.PlaceAtTarget();
+            yield return null;
+            Assert.That(walk.CanArrive, Is.True);
+            Assert.That(walk.ObjectiveText, Is.Not.Empty);
+            Canvas walkCanvas = walk.GetComponentInChildren<Canvas>();
+            SoundwellSmokeHost.CaptureStoryCanvas(walkCanvas, capture);
+            input.Press(keys.eKey);
+            yield return null;
+            input.Release(keys.eKey);
+            yield return null;
+            Assert.That(continuation.ActiveTownWalk, Is.Null, "Knocking at the door opens the next scene.");
         }
 
         private static IEnumerator VisitHarborThroughTheWarehouse(M00MemorialSquare memorial)

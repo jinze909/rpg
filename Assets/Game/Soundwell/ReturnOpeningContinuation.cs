@@ -184,7 +184,43 @@ namespace Rpg.Soundwell
             meeting.Dispose();
             meeting = null;
             meetingFinished = false;
-            westLane = new M01WestLaneView(transform, outcome, prompted, FinishWestLane);
+            // Walk from Han Qiao's door behind the memorial through town to
+            // the West Lane; the door scene opens when the player knocks.
+            WalkThroughTown("M01 walk to the West Lane", "han_qiao_house_door", "jiang_house_door",
+                "Walk to the West Lane. Jiang Shen's door is at the far end of the alley.",
+                "去西巷。姜婶家在巷子最里头。",
+                () => westLane = new M01WestLaneView(transform, outcome, prompted, FinishWestLane));
+        }
+
+        private LinchaoTownWalk townWalk;
+        public LinchaoTownWalk ActiveTownWalk => townWalk;
+
+        // A town walk is presentation between two scenes. Without the town
+        // assets the next scene opens directly, as it always did.
+        private void WalkThroughTown(string name, string from, string to,
+            string english, string chinese, Action next)
+        {
+            LinchaoTownWalk walk = null;
+            try
+            {
+                walk = LinchaoTownWalk.Begin(transform, name, from, to, english, chinese, () =>
+                {
+                    townWalk = null;
+                    next();
+                });
+            }
+            catch (Exception error)
+            {
+                Debug.LogWarning("Linchao town walk unavailable; opening the next scene directly: " + error);
+                walk = null;
+            }
+            if (walk == null)
+            {
+                townWalk = null;
+                next();
+                return;
+            }
+            townWalk = walk;
         }
 
         private void FinishWestLane(M01PensionChoice choice)
@@ -203,7 +239,10 @@ namespace Rpg.Soundwell
             pensionChoice = null;
             westLane.Dispose();
             westLane = null;
-            dock = new M01DockBriefingView(transform, () => OpenHarbor(recordedChoice));
+            WalkThroughTown("M01 walk to the warehouse docks", "jiang_house_door", "warehouse_door",
+                "Walk down to the warehouse docks. Someone is waiting with the crossing plan.",
+                "下到仓库码头去，有人在等着谈出海的事。",
+                () => dock = new M01DockBriefingView(transform, () => OpenHarbor(recordedChoice)));
         }
 
         private void OpenHarbor(M01PensionChoice recordedChoice)
