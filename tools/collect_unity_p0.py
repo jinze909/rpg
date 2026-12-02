@@ -102,6 +102,8 @@ ADDITIONAL_SOUNDWELL_TESTS = {
     "Assets/Game/Tests/Editor/M04PreflightCastOffHandoffTests.cs": {
         "LivePreflightOffersCastOffOnlyWithSavedPhysicalReadiness":
             "Rpg.Tests.Editor.M04PreflightCastOffHandoffTests.LivePreflightOffersCastOffOnlyWithSavedPhysicalReadiness",
+        "WalkTheWharfToConfirmAFirstDeparture":
+            "Rpg.Tests.Editor.M04PreflightCastOffHandoffTests.WalkTheWharfToConfirmAFirstDeparture",
     },
     "Assets/Game/Tests/Editor/M04QiQueCupFactsTests.cs": {
         "CupStateDistinguishesUnplayedDepartureFromCompletedGiftAndNoGift":

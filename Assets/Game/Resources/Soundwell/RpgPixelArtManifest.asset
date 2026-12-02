@@ -166,6 +166,8 @@ MonoBehaviour:
   whitewaterYoungShieldBearer: {fileID: 7040578783926731404, guid: 2229058b8c9d48158b830b1150a21f13, type: 3}
   whitewaterBraidedLine: {fileID: -5906308315159703539, guid: bc6a404d69bf42588ef246762dfabe6f, type: 3}
   whitewaterFerryDeck: {fileID: -4893807380266608565, guid: 1bb6274eb4794fe0a5f8d504dfea12e9, type: 3}
+  officialVoyageDeck: {fileID: -354387829373560911, guid: 1bb6274eb4794fe0a5f8d504dfea12e9, type: 3}
+  escortVoyageDeck: {fileID: 6505547590101405893, guid: 1bb6274eb4794fe0a5f8d504dfea12e9, type: 3}
   m00MemorialWoman: {fileID: -3119215184146059120, guid: 876add407a2e4033b4cdd101593b49a9, type: 3}
   m00Xiaodou: {fileID: -7004041170578881218, guid: 876add407a2e4033b4cdd101593b49a9, type: 3}
   m00XiaodouPrompted: {fileID: 5899328728422113224, guid: 876add407a2e4033b4cdd101593b49a9, type: 3}

@@ -22,9 +22,11 @@ namespace Rpg.Soundwell
         private bool cupPending;
         private M04DockPreflightView dockPreflight;
         private bool dockPreflightPending;
+        private M04DockVerification dockVerification;
         private M04ToM05SeaCrossingHost seaCrossing;
         private M06MineCampSceneHost mineCamp;
         public M04ToM05SeaCrossingHost ActiveSeaCrossing => seaCrossing;
+        public M04DockVerification ActiveDockVerification => dockVerification;
         public M06MineCampSceneHost ActiveMineCamp => mineCamp;
         private Action onFinished;
         private bool ransomCountPending;
@@ -410,20 +412,65 @@ namespace Rpg.Soundwell
                 throw new InvalidOperationException(
                     "The current voyage store is unavailable at dock preflight.");
 
-            var read = (Func<string, int>)(key => variables.GetInt(key));
-            if (!TryReadCurrentCastOff(read, out _))
+            Func<string, int> read = key => variables.GetInt(key);
+            Action<string, int> write = (key, value) => variables.Set(key, value);
+            if (TryReadCurrentCastOff(read, out _))
             {
-                // With no actually confirmed ship, hand control back to the
-                // dock. The opening never creates a hull or sails on its own.
-                CloseOpening();
+                OpenConfirmedCrossing(read, write);
                 return;
             }
 
-            // Keep the complete crossing under one owner: the real cast-off,
-            // sailed fog leg, player-recorded arrival, and M05 harbor story.
-            // The landing view starts only after the fog passage succeeds;
-            // it never copies departure crew or berth counts into arrival facts.
-            Action<string, int> write = (key, value) => variables.Set(key, value);
+            // A saved route determines which dock resources are present.
+            // Only a live preflight can lead to inspecting those resources.
+            if (dockPreflight == null || dockPreflight.IsDisposed ||
+                !CanVerifyDeparture(read, dockPreflight.Route))
+            {
+                CloseOpening();
+                return;
+            }
+            dockVerification = new M04DockVerification(transform, Camera.main,
+                dockPreflight.Route, read,
+                manifest => ConfirmDockReadiness(manifest, read, write), CloseOpening);
+            dockPreflight.Dispose();
+            dockPreflight = null;
+        }
+
+        private static bool CanVerifyDeparture(Func<string, int> read, M03VoyageChoice route)
+        {
+            return read(M04DepartureFacts.ConfirmedKey) == 0 &&
+                read(M04DepartureFacts.SailedKey) == 0 &&
+                read(M04DepartureFacts.SailingSequenceKey) >= 0 &&
+                read(M04DepartureFacts.SailingSequenceKey) < int.MaxValue &&
+                M04DepartureFacts.CanBeginFreshFogLeg(read) &&
+                M03LuJunFacts.TryRead(read, out _, out _, out M03VoyageChoice? chosen) &&
+                chosen == route;
+        }
+
+        private void ConfirmDockReadiness(M04DepartureManifest manifest,
+            Func<string, int> read, Action<string, int> write)
+        {
+            if (!TryReadCurrentCastOff(read, out M04DepartureRecord? saved))
+            {
+                if (!CanVerifyDeparture(read, manifest.Route) ||
+                    !M04DepartureFacts.TryRecord(manifest, write))
+                    throw new InvalidOperationException(
+                        "The current voyage changed before its departure preparations could be verified.");
+            }
+            else if (saved.Value.Route != manifest.Route ||
+                saved.Value.AssignedCrew != manifest.AssignedCrew ||
+                saved.Value.AvailableBerths != manifest.AvailableBerths ||
+                saved.Value.ReturneesToBook != manifest.ReturneesToBook ||
+                saved.Value.OfficialRegistrationEffective != manifest.OfficialRegistrationEffective ||
+                saved.Value.EscortFlagAccepted != manifest.EscortFlagAccepted)
+            {
+                throw new InvalidOperationException(
+                    "The saved readiness differs from the live dock inspection.");
+            }
+            OpenConfirmedCrossing(read, write);
+        }
+
+        private void OpenConfirmedCrossing(Func<string, int> read, Action<string, int> write)
+        {
             if (!M04ToM05SeaCrossingHost.TryOpenWithInteractiveLandingObservation(
                 transform, CreateSailedFogLeg, read, write,
                 outcome => OpenMineCamp(outcome), _ => CloseOpening(),
@@ -434,6 +481,8 @@ namespace Rpg.Soundwell
             seaCrossing = next;
             dockPreflight?.Dispose();
             dockPreflight = null;
+            dockVerification?.Dispose();
+            dockVerification = null;
         }
 
         private void OpenMineCamp(M05OuterHarborOutcome outcome)
@@ -495,6 +544,8 @@ namespace Rpg.Soundwell
             dockPreflight?.Dispose();
             dockPreflight = null;
             dockPreflightPending = false;
+            dockVerification?.Dispose();
+            dockVerification = null;
             mineCamp?.Dispose();
             mineCamp = null;
             seaCrossing?.Dispose();
@@ -520,6 +571,8 @@ namespace Rpg.Soundwell
                 FinishAfterRecordingChoice();
 
             float aspect = (float)Mathf.Max(1, Screen.width) / Mathf.Max(1, Screen.height);
+            if (dockVerification != null)
+                dockVerification.Tick(SoundwellInputAdapter.ReadGameplay(), Time.unscaledDeltaTime);
             harborVisit?.Tick(aspect);
             if (qiQueNightPending)
                 OpenQiQueNightWhenReady();
@@ -548,6 +601,7 @@ namespace Rpg.Soundwell
                 xiaodouFarewell?.LayoutForViewportAspect(aspect);
                 qiQueCup?.LayoutForViewportAspect(aspect);
                 dockPreflight?.LayoutForViewportAspect(aspect);
+                dockVerification?.LayoutForViewportAspect(aspect);
                 seaCrossing?.LayoutForViewportAspect(aspect);
             }
         }
@@ -563,6 +617,7 @@ namespace Rpg.Soundwell
             xiaodouFarewell?.Dispose();
             qiQueCup?.Dispose();
             dockPreflight?.Dispose();
+            dockVerification?.Dispose();
             mineCamp?.Dispose();
             mineCamp = null;
             seaCrossing?.Dispose();

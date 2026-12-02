@@ -146,6 +146,8 @@ namespace Rpg.Soundwell
         [SerializeField] private Sprite whitewaterYoungShieldBearer;
         [SerializeField] private Sprite whitewaterBraidedLine;
         [SerializeField] private Sprite whitewaterFerryDeck;
+        [SerializeField] private Sprite officialVoyageDeck;
+        [SerializeField] private Sprite escortVoyageDeck;
         [SerializeField] private Sprite m00MemorialWoman;
         [SerializeField] private Sprite m00Xiaodou;
         [SerializeField] private Sprite m00XiaodouPrompted;
@@ -297,6 +299,8 @@ namespace Rpg.Soundwell
         public Sprite WhitewaterYoungShieldBearer => whitewaterYoungShieldBearer;
         public Sprite WhitewaterBraidedLine => whitewaterBraidedLine;
         public Sprite WhitewaterFerryDeck => whitewaterFerryDeck;
+        public Sprite OfficialVoyageDeck => officialVoyageDeck;
+        public Sprite EscortVoyageDeck => escortVoyageDeck;
         public Sprite M00MemorialWoman => m00MemorialWoman;
         public Sprite M00Xiaodou => m00Xiaodou;
         public Sprite M00XiaodouPrompted => m00XiaodouPrompted;

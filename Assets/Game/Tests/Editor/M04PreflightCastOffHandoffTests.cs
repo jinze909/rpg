@@ -9,6 +9,7 @@ using NUnit.Framework;
 using Rpg.Soundwell;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 using UnityEngine.UI;
@@ -374,7 +375,160 @@ namespace Rpg.Tests.Editor
             yield return new ExitPlayMode();
         }
 
-        private static void CaptureM06GameView(Transform owner, string filename, Vector3 heroPosition)
+        [UnityTest]
+        public IEnumerator WalkTheWharfToConfirmAFirstDeparture()
+        {
+            EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            yield return new EnterPlayMode(expectDomainReload: true);
+            yield return VerifyFirstDeparture();
+            yield return new ExitPlayMode();
+        }
+
+        private static IEnumerator VerifyFirstDeparture()
+        {
+            var input = new InputTestFixture();
+            input.Setup();
+            GameObject owner = null;
+            try
+            {
+                Keyboard keyboard = InputSystem.AddDevice<Keyboard>();
+                Gamepad gamepad = InputSystem.AddDevice<Gamepad>();
+                EditorSceneManager.LoadSceneInPlayMode(
+                    "Assets/Game/Scenes/Bootstrap.unity",
+                    new LoadSceneParameters(LoadSceneMode.Single));
+                float deadline = Time.realtimeSinceStartup + 8f;
+                while ((!Maki.Initialized || Maki.Game?.Variables == null) &&
+                    Time.realtimeSinceStartup < deadline)
+                    yield return null;
+                Assert.That(Maki.Initialized && Maki.Game?.Variables != null, Is.True);
+
+                var variables = Maki.Game.Variables;
+                Func<string, int> read = key => variables.GetInt(key);
+                Action<string, int> write = (key, value) => variables.Set(key, value);
+                Assert.That(ReturnOpeningContinuation.TryResetPreviousOutboundFacts(write), Is.True);
+                SeedChosenRoute(write, M03VoyageChoice.QiQueMerchant);
+                AssertDepartureUnrecorded(read);
+
+                owner = new GameObject("live M04 first departure");
+                var continuation = owner.AddComponent<ReturnOpeningContinuation>();
+                const BindingFlags privateInstance = BindingFlags.Instance | BindingFlags.NonPublic;
+                typeof(ReturnOpeningContinuation).GetField("onFinished", privateInstance)
+                    .SetValue(continuation, new Action(() => { }));
+                typeof(ReturnOpeningContinuation).GetMethod("QueueDockPreflight", privateInstance)
+                    .Invoke(continuation, null);
+
+                Button next = FindButton(owner, "M04 dock preflight advance");
+                for (int page = 0; page < 3; page++)
+                    next.onClick.Invoke();
+                var dock = continuation.ActiveDockVerification;
+                Assert.That(dock, Is.Not.Null);
+                Assert.That(SoundwellInputAdapter.IsGameplayContextActive, Is.True);
+                AssertDepartureUnrecorded(read);
+
+                yield return Interact(input, keyboard);
+                Assert.That(dock.Readiness, Is.Null, "The ledger cannot open while on the other side of the wharf.");
+
+                // Visit the clerk first. A real ledger is available, but out-of-order
+                // observation must not manufacture a ship, pilot, tender or berths.
+                yield return WalkAxis(input, keyboard, dock, Key.D, 35.25f);
+                yield return Interact(input, keyboard);
+                Assert.That(dock.Readiness, Is.Not.Null);
+                Assert.That(dock.Readiness.ConfirmButton.interactable, Is.False);
+                AssertDepartureUnrecorded(read);
+                dock.Readiness.BackButton.onClick.Invoke();
+
+                yield return WalkAxis(input, keyboard, dock, Key.A, 17.75f);
+                yield return WalkAxis(input, keyboard, dock, Key.S, 13.75f);
+                yield return Interact(input, keyboard);
+                CaptureStoryGameView(owner.transform, "m04-live-wharf-gangway.png",
+                    dock.PlayerPosition, "M04 wharf HUD", false);
+
+                yield return WalkAxis(input, keyboard, dock, Key.D, 28.25f);
+                yield return WalkAxis(input, keyboard, dock, Key.S, 9.75f);
+                yield return Interact(input, keyboard);
+                yield return WalkAxis(input, keyboard, dock, Key.W, 15.25f);
+                yield return WalkAxis(input, keyboard, dock, Key.D, 35.25f);
+                input.Press(gamepad.buttonSouth);
+                yield return null;
+                yield return null;
+                yield return null;
+                Assert.That(dock.Readiness, Is.Not.Null);
+                Assert.That(dock.Readiness.ConfirmButton.interactable, Is.True);
+                AssertDepartureUnrecorded(read,
+                    "The button that opens the ledger must not confirm it in the same press.");
+                input.Release(gamepad.buttonSouth);
+                yield return null;
+                input.Press(gamepad.buttonSouth);
+                yield return null;
+                input.Release(gamepad.buttonSouth);
+                yield return null;
+                Assert.That(M04DepartureFacts.TryRead(read, out M04DepartureRecord? manifest), Is.True);
+                Assert.That(manifest.Value.AssignedCrew, Is.EqualTo(3));
+                Assert.That(manifest.Value.ReturneesToBook, Is.EqualTo(3));
+                Assert.That(read(M04DepartureFacts.SailedKey), Is.Zero);
+                Assert.That(continuation.ActiveDockVerification, Is.Null);
+                Assert.That(read(M05LandingFacts.ConfirmedKey), Is.Zero);
+
+                FindButton(owner, "M04 cast off confirm").onClick.Invoke();
+                Assert.That(read(M04DepartureFacts.SailedKey), Is.EqualTo(1));
+                Assert.That(FindButton(owner, "Fog helm hold").interactable, Is.True);
+                Assert.That(read(M05LandingFacts.ConfirmedKey), Is.Zero);
+                LogAssert.NoUnexpectedReceived();
+            }
+            finally
+            {
+                if (owner != null) UnityEngine.Object.DestroyImmediate(owner);
+                input.TearDown();
+            }
+        }
+
+        private static void AssertDepartureUnrecorded(Func<string, int> read, string message = null)
+        {
+            Assert.That(M04DepartureFacts.TryRead(read, out M04DepartureRecord? record), Is.True);
+            Assert.That(record, Is.Null, message);
+            Assert.That(read(M04DepartureFacts.ConfirmedKey), Is.Zero, message);
+            Assert.That(read(M04DepartureFacts.SailedKey), Is.Zero, message);
+        }
+
+        private static IEnumerator WalkAxis(InputTestFixture input, Keyboard keyboard,
+            M04DockVerification dock, Key key, float target)
+        {
+            bool horizontal = key == Key.A || key == Key.D;
+            bool increasing = key == Key.D || key == Key.W;
+            float deadline = Time.realtimeSinceStartup + 10f;
+            input.Press(keyboard[key]);
+            try
+            {
+                while (true)
+                {
+                    float position = horizontal ? dock.PlayerPosition.x : dock.PlayerPosition.y;
+                    if (increasing ? position >= target : position <= target)
+                        break;
+                    Assert.That(Time.realtimeSinceStartup, Is.LessThan(deadline),
+                        $"Wharf movement {key} towards {target} stalled at {dock.PlayerPosition}.");
+                    yield return null;
+                }
+            }
+            finally
+            {
+                input.Release(keyboard[key]);
+            }
+            yield return null;
+        }
+
+        private static IEnumerator Interact(InputTestFixture input, Keyboard keyboard)
+        {
+            input.Press(keyboard.eKey);
+            yield return null;
+            input.Release(keyboard.eKey);
+            yield return null;
+        }
+
+        private static void CaptureM06GameView(Transform owner, string filename, Vector3 heroPosition) =>
+            CaptureStoryGameView(owner, filename, heroPosition, "M06 ", true);
+
+        private static void CaptureStoryGameView(Transform owner, string filename, Vector3 heroPosition,
+            string canvasPrefix, bool requireCameraRig)
         {
             Assert.That(SystemInfo.graphicsDeviceType,
                 Is.Not.EqualTo(UnityEngine.Rendering.GraphicsDeviceType.Null),
@@ -386,19 +540,21 @@ namespace Rpg.Tests.Editor
 
             Canvas[] canvases = owner.GetComponentsInChildren<Canvas>(true)
                 .Where(canvas => canvas != null && canvas.isActiveAndEnabled &&
-                    canvas.gameObject.name.StartsWith("M06 ", StringComparison.Ordinal))
+                    canvas.gameObject.name.StartsWith(canvasPrefix, StringComparison.Ordinal))
                 .ToArray();
-            Assert.That(canvases.Any(canvas =>
-                canvas.gameObject.name == "M06 mine camp HUD canvas"), Is.True);
-            if (filename.Contains("reunion"))
+            Assert.That(canvases.Length, Is.GreaterThan(0));
+            if (requireCameraRig)
             {
                 Assert.That(canvases.Any(canvas =>
-                    canvas.gameObject.name == "M06 pump room reunion canvas"), Is.True);
+                    canvas.gameObject.name == "M06 mine camp HUD canvas"), Is.True);
+                if (filename.Contains("reunion"))
+                    Assert.That(canvases.Any(canvas =>
+                        canvas.gameObject.name == "M06 pump room reunion canvas"), Is.True);
             }
 
             var rig = camera.GetComponent<SoundwellCameraRig>();
-            Assert.That(rig, Is.Not.Null);
-            Assert.That(rig.VirtualCamera, Is.Not.Null);
+            if (requireCameraRig)
+                Assert.That(rig?.VirtualCamera, Is.Not.Null);
 
             RenderMode[] previousModes = canvases.Select(canvas => canvas.renderMode).ToArray();
             Camera[] previousWorldCameras = canvases.Select(canvas => canvas.worldCamera).ToArray();
@@ -415,7 +571,8 @@ namespace Rpg.Tests.Editor
             {
                 camera.targetTexture = target;
                 camera.aspect = 960f / 540f;
-                camera.orthographicSize = rig.VirtualCamera.Lens.OrthographicSize;
+                if (rig?.VirtualCamera != null)
+                    camera.orthographicSize = rig.VirtualCamera.Lens.OrthographicSize;
 
                 camera.Render();
                 RenderTexture.active = target;
@@ -465,9 +622,9 @@ namespace Rpg.Tests.Editor
                 Assert.That(viewport.z, Is.GreaterThan(0f),
                     $"M06 hero must be in front of the live camera. Hero={heroPosition}, camera={camera.transform.position}.");
                 Assert.That(viewport.x, Is.InRange(0.02f, 0.98f),
-                    $"M06 hero must remain horizontally visible. Viewport={viewport}, camera={camera.transform.position}, target={rig.FramingTarget.position}.");
+                    $"M06 hero must remain horizontally visible. Viewport={viewport}, camera={camera.transform.position}, target={rig?.FramingTarget?.position}.");
                 Assert.That(viewport.y, Is.InRange(0.02f, 0.98f),
-                    $"M06 hero must remain vertically visible. Viewport={viewport}, camera={camera.transform.position}, target={rig.FramingTarget.position}, lens={camera.orthographicSize}.");
+                    $"M06 hero must remain vertically visible. Viewport={viewport}, camera={camera.transform.position}, target={rig?.FramingTarget?.position}, lens={camera.orthographicSize}.");
 
                 string directory = Path.Combine("artifacts", "p0", "story");
                 Directory.CreateDirectory(directory);
