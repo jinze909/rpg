@@ -189,7 +189,9 @@ namespace Rpg.Soundwell
             WalkThroughTown("M01 walk to the West Lane", "han_qiao_house_door", "jiang_house_door",
                 "Walk to the West Lane. Jiang Shen's door is at the far end of the alley.",
                 "去西巷。姜婶家在巷子最里头。",
-                () => westLane = new M01WestLaneView(transform, outcome, prompted, FinishWestLane));
+                () => westLane = new M01WestLaneView(transform, outcome, prompted, FinishWestLane),
+                "Jiang Shen's door. Press {0} / Pad A to step up to it.",
+                "姜婶家门口。按 {0}／手柄 A 走上前。");
         }
 
         private LinchaoTownWalk townWalk;
@@ -198,7 +200,7 @@ namespace Rpg.Soundwell
         // A town walk is presentation between two scenes. Without the town
         // assets the next scene opens directly, as it always did.
         private void WalkThroughTown(string name, string from, string to,
-            string english, string chinese, Action next)
+            string english, string chinese, Action next, string englishArrive, string chineseArrive)
         {
             LinchaoTownWalk walk = null;
             try
@@ -207,7 +209,7 @@ namespace Rpg.Soundwell
                 {
                     townWalk = null;
                     next();
-                });
+                }, englishArrive, chineseArrive);
             }
             catch (Exception error)
             {
@@ -242,7 +244,9 @@ namespace Rpg.Soundwell
             WalkThroughTown("M01 walk to the warehouse docks", "jiang_house_door", "warehouse_door",
                 "Walk down to the warehouse docks. Someone is waiting with the crossing plan.",
                 "下到仓库码头去，有人在等着谈出海的事。",
-                () => dock = new M01DockBriefingView(transform, () => OpenHarbor(recordedChoice)));
+                () => dock = new M01DockBriefingView(transform, () => OpenHarbor(recordedChoice)),
+                "The warehouse doors. Press {0} / Pad A to go in.",
+                "仓库门口。按 {0}／手柄 A 进去。");
         }
 
         private void OpenHarbor(M01PensionChoice recordedChoice)
