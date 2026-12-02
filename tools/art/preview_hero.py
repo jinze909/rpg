@@ -16,7 +16,7 @@ from PIL import Image, ImageDraw
 
 ROOT = Path(__file__).resolve().parents[2]
 SHEET = ROOT / "Assets/Game/Resources/World/Characters/hero_walk.png"
-DATA = ROOT / "Assets/Game/Resources/World/Characters/hero_walk.json"
+DATA = ROOT / "Assets/Game/Resources/World/Characters/hero_walk_atlas.json"
 SOURCE = ROOT / "Assets/Game/Art/Characters/return_characters_sheet.png"
 S = 8
 GREY = (118, 118, 118, 255)

@@ -40,8 +40,10 @@ namespace Rpg.Tests.Editor
                 }
                 Assert.That(seen.Count, Is.EqualTo(4), $"{move} plays four distinct frames.");
             }
-            Assert.That(cycle.Step(Vector2.zero, 0f), Is.SameAs(art.FerryGuideIdle),
-                "Standing sideways keeps the authored idle art.");
+            Assert.That(cycle.Step(Vector2.zero, 0f).name, Is.EqualTo("hero_side_idle"),
+                "After walking, stopping sideways uses the sheet's matching idle.");
+            Assert.That(new RpgHeroWalkCycle(art.FerryGuideIdle).Step(Vector2.zero, 0f),
+                Is.SameAs(art.FerryGuideIdle), "Before the first step the authored idle shows.");
         }
 
         [Test]
@@ -66,6 +68,12 @@ namespace Rpg.Tests.Editor
             Assert.That(cycle.FacingLeft, Is.True);
             Assert.That(cycle.ScaleX, Is.EqualTo(-1f), "Walking left mirrors the side frames.");
             Assert.That(cycle.Current(0f).name, Does.StartWith("hero_side_walk"));
+
+            // Pushing into a wall turns the hero but does not walk in place.
+            Sprite blocked = cycle.Step(Vector2.up, false, 0.3f);
+            Assert.That(cycle.Facing, Is.EqualTo(RpgHeroFacing.Up));
+            Assert.That(cycle.IsMoving, Is.False);
+            Assert.That(blocked.name, Is.EqualTo("hero_up_idle"));
         }
     }
 }

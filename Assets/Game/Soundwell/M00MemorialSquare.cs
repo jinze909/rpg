@@ -445,7 +445,9 @@ namespace Rpg.Soundwell
 
             Vector2 delta = Vector2.ClampMagnitude(frame.Movement, 1f) *
                 WalkSpeed * Time.unscaledDeltaTime;
+            Vector2 previousWalker = walker;
             walker = MoveWalker(delta);
+            bool moved = (walker - previousWalker).sqrMagnitude > 1e-6f;
             playerImage.rectTransform.anchoredPosition = new Vector2(
                 Mathf.Round(walker.x), Mathf.Round(LaneY + walker.y));
             if (artManifest != null)
@@ -456,7 +458,7 @@ namespace Rpg.Soundwell
                 {
                     // Face the way the player walks: up the plaza, down to
                     // the quay, or sideways along the promenade.
-                    sprite = heroWalk.Step(delta, Time.unscaledTime);
+                    sprite = heroWalk.Step(delta, moved, Time.unscaledTime);
                     playerImage.rectTransform.localScale = new Vector3(heroWalk.ScaleX, 1f, 1f);
                 }
                 else
@@ -466,7 +468,8 @@ namespace Rpg.Soundwell
                         sprite = (Mathf.FloorToInt(Time.unscaledTime * 7f) & 1) == 0
                             ? artManifest.FerryGuideWalk1 : artManifest.FerryGuideWalk2;
                 }
-                RpgStoryArtResolver.ApplyPixelSprite(playerImage, sprite ?? artManifest.FerryGuideIdle);
+                RpgStoryArtResolver.ApplyPixelSprite(playerImage,
+                    sprite != null ? sprite : artManifest.FerryGuideIdle);
             }
             RefreshObjective();
 

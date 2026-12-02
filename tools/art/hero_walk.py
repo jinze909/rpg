@@ -3,7 +3,7 @@
 Run:  python3 tools/art/hero_walk.py
 Reads  Assets/Game/Art/Characters/return_characters_sheet.png (palette and
        the authored side-facing body of ferry_guide_idle).
-Writes Assets/Game/Resources/World/Characters/hero_walk.png + hero_walk.json.
+Writes Assets/Game/Resources/World/Characters/hero_walk.png + hero_walk_atlas.json.
 
 Layout: an 80x72 sheet of 16x24 cells. Rows (top to bottom) face down
 (toward the camera), up (away) and side (right; the runtime mirrors it with
@@ -367,7 +367,7 @@ def main() -> None:
     img, meta = render(build())
     OUT.mkdir(parents=True, exist_ok=True)
     img.save(OUT / "hero_walk.png", optimize=True)
-    (OUT / "hero_walk.json").write_text(json.dumps(meta, ensure_ascii=False, indent=1) + "\n",
+    (OUT / "hero_walk_atlas.json").write_text(json.dumps(meta, ensure_ascii=False, indent=1) + "\n",
                                         encoding="utf-8")
     print(f"wrote {OUT / 'hero_walk.png'} ({img.width}x{img.height}, {len(meta['sprites'])} sprites)")
 
