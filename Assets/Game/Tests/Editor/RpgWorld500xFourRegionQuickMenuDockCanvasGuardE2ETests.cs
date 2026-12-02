@@ -165,6 +165,52 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void AllFourRegions_StatusOverlayUsesBundledChineseFontDuringLiveSync()
+        {
+            Font expectedFont = Resources.Load<Font>("Soundwell/Fonts/SoundwellChinese");
+            Assert.IsNotNull(expectedFont, "The existing bundled story font must be available.");
+            Assert.AreEqual(4, RpgExpandedWorldScale.AllSpecs.Count);
+
+            foreach (var spec in RpgExpandedWorldScale.AllSpecs)
+            {
+                var root = new GameObject("ChineseStatusOverlay_" + spec.MapId);
+                try
+                {
+                    using (var boot = new RpgWorld500xSceneBootstrapper(
+                        initialMapId: spec.MapId, overrideTileSlices: new Sprite[] { null }))
+                    using (var overlay = new RpgWorld500xStatusOverlayHud(root.transform))
+                    {
+                        Assert.IsTrue(overlay.SyncFromDriver(boot.Driver), spec.MapId.ToString());
+                        var overlayRoot = root.transform.Find("World500xStatusOverlayHud");
+                        var canvas = overlayRoot.GetComponent<Canvas>();
+                        var labels = overlayRoot.GetComponentsInChildren<Text>(true);
+                        Assert.AreEqual(3, labels.Length);
+                        foreach (Text label in labels)
+                            Assert.AreSame(expectedFont, label.font, label.name);
+                        Assert.IsNotEmpty(overlay.EnvironmentReadout);
+                        StringAssert.Contains("盐银", overlay.WaypointAndEconomyReadout);
+                        StringAssert.Contains("探索度", overlay.WaypointAndEconomyReadout);
+                        foreach (char glyph in "盐银探索度航点")
+                            Assert.IsTrue(expectedFont.HasCharacter(glyph), "Missing glyph: " + glyph);
+                        foreach (Graphic graphic in overlayRoot.GetComponentsInChildren<Graphic>(true))
+                            Assert.IsFalse(graphic.raycastTarget, graphic.name);
+                        Canvas.ForceUpdateCanvases();
+                        SoundwellSmokeHost.CaptureStoryCanvas(canvas, "world500x-status-overlay-chinese-" + spec.MapId);
+
+                        Assert.IsTrue(overlay.SyncFromDriver(boot.Driver));
+                        foreach (Text label in labels)
+                            Assert.AreSame(expectedFont, label.font, label.name);
+                    }
+                    Assert.AreEqual(0, root.transform.childCount);
+                }
+                finally
+                {
+                    UnityEngine.Object.DestroyImmediate(root);
+                }
+            }
+        }
+
+        [Test]
         public void AllFourRegions_QuickDockAndWeatherBadgeUseBundledChineseFont()
         {
             Font expectedFont = Resources.Load<Font>("Soundwell/Fonts/SoundwellChinese");

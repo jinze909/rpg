@@ -1781,7 +1781,90 @@ namespace Rpg.Soundwell
         {
             var canvas = prelude.GetComponentsInChildren<Canvas>(true).SingleOrDefault(
                 candidate => candidate.gameObject.name == "S00 Whitewater playable canvas");
-            CaptureStoryCanvas(canvas, stage);
+            WhitewaterCrossingWorld world = prelude.CrossingWorld;
+            if (world != null && world.WorldCamera != null)
+                CaptureWorldWithCanvas(world, canvas, stage);
+            else
+                CaptureStoryCanvas(canvas, stage);
+        }
+
+        // The live S00 is the tile-map world camera plus the dialogue canvas
+        // on top. Render both through the world camera in one pass: the
+        // overlay canvas is briefly presented on that camera, as the real
+        // overlay is omitted by Camera.Render().
+        public static void CaptureWorldWithCanvas(RpgStageWorld world, Canvas canvas, string stage)
+        {
+            if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null)
+                return;
+            Require(world != null && world.WorldCamera != null,
+                $"GameView evidence needs the live crossing world camera: {stage}");
+
+            const int width = 960;
+            const int height = 540;
+            Camera camera = world.WorldCamera;
+            var target = RenderTexture.GetTemporary(width, height, 24);
+            var previousActive = RenderTexture.active;
+            var previousTarget = camera.targetTexture;
+            Vector3 previousPosition = camera.transform.position;
+            RenderMode previousMode = canvas != null ? canvas.renderMode : RenderMode.ScreenSpaceOverlay;
+            Camera previousCamera = canvas != null ? canvas.worldCamera : null;
+            float previousPlane = canvas != null ? canvas.planeDistance : 100f;
+            var frame = new Texture2D(width, height, TextureFormat.RGB24, false);
+            // Pixel Perfect picks its zoom from the player's screen, not from
+            // this 960x540 target. Frame exactly the 320x180 reference view
+            // the player sees, whatever size the editor's Game view has.
+            var pixelPerfect = camera.GetComponent("PixelPerfectCamera") as Behaviour;
+            bool pixelPerfectWasEnabled = pixelPerfect != null && pixelPerfect.enabled;
+            float previousSize = camera.orthographicSize;
+            try
+            {
+                world.Sync();
+                world.SnapCameraToFocus();
+                if (pixelPerfect != null)
+                    pixelPerfect.enabled = false;
+                camera.orthographicSize = SoundwellCameraRig.ReferenceHeight /
+                    (2f * SoundwellCameraRig.PixelsPerUnit);
+                camera.targetTexture = target;
+                if (canvas != null)
+                {
+                    canvas.renderMode = RenderMode.ScreenSpaceCamera;
+                    canvas.worldCamera = camera;
+                    canvas.planeDistance = 1f;
+                }
+                Canvas.ForceUpdateCanvases();
+                camera.Render();
+
+                RenderTexture.active = target;
+                frame.ReadPixels(new Rect(0, 0, width, height), 0, 0);
+                frame.Apply();
+                var colors = frame.GetPixels32().Where((_, index) => index % 173 == 0).Distinct();
+                Require(colors.Take(7).Count() == 7,
+                    $"The GameView capture was blank or incomplete: {stage}");
+                const string directory = "artifacts/p0/story";
+                Directory.CreateDirectory(directory);
+                File.WriteAllBytes(Path.Combine(directory, stage + ".png"), frame.EncodeToPNG());
+            }
+            finally
+            {
+                if (canvas != null)
+                {
+                    canvas.renderMode = previousMode;
+                    canvas.worldCamera = previousCamera;
+                    canvas.planeDistance = previousPlane;
+                }
+                camera.targetTexture = previousTarget;
+                camera.transform.position = previousPosition;
+                camera.orthographicSize = previousSize;
+                if (pixelPerfect != null)
+                    pixelPerfect.enabled = pixelPerfectWasEnabled;
+                RenderTexture.active = previousActive;
+                RenderTexture.ReleaseTemporary(target);
+                if (Application.isPlaying)
+                    Destroy(frame);
+                else
+                    DestroyImmediate(frame);
+                Canvas.ForceUpdateCanvases();
+            }
         }
 
         private static void RequireBeastPose(
@@ -1822,6 +1905,32 @@ namespace Rpg.Soundwell
         {
             if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null)
                 return;
+            // A story scene that plays in a tile-map world (S00, M00) is
+            // captured as the player sees it: world camera plus its canvas.
+            // A scene that plays on location (over a held town walk) is a
+            // sibling of that world's owner and is captured the same way.
+            RpgStageWorld world = null;
+            if (canvas != null && canvas.transform.parent != null)
+            {
+                foreach (RpgStageWorld candidate in
+                    canvas.transform.parent.GetComponentsInChildren<RpgStageWorld>(false))
+                {
+                    if (candidate == null || candidate.IsDisposed || candidate.WorldCamera == null)
+                        continue;
+                    if (candidate.Presents(canvas))
+                    {
+                        world = candidate;
+                        break;
+                    }
+                    if (world == null && candidate.HostsScene)
+                        world = candidate;
+                }
+            }
+            if (world != null)
+            {
+                CaptureWorldWithCanvas(world, canvas, stage);
+                return;
+            }
 
             Require(canvas != null && canvas.isActiveAndEnabled &&
                 canvas.renderMode == RenderMode.ScreenSpaceOverlay,

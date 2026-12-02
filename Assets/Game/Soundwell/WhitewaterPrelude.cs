@@ -151,6 +151,7 @@ namespace Rpg.Soundwell
         private string shownEvacueeSafeLineLanguage;
         private string shownEvacueeSafeLineBindings;
         private Vector2 walker = new Vector2(-245f, 0f);
+        private WhitewaterCrossingWorld crossingWorld;
 
         // 0: roll call; 1: walk; 2: cable decision; 3: stretcher crossing;
         // 4: workshop promise choice; 5: its response; 6: man overboard;
@@ -167,6 +168,7 @@ namespace Rpg.Soundwell
         public int EvacueesRescued => evacueesRescued;
         public bool ThirdBellStarted => thirdBellStarted;
         public Vector2 WalkerPosition => walker;
+        public WhitewaterCrossingWorld CrossingWorld => crossingWorld;
         public string CurrentNarration => narration != null ? narration.text : string.Empty;
         public string CurrentInstructions => instructions != null ? instructions.text : string.Empty;
         public bool CanRepair => phase == 1 && Mathf.Abs(walker.x - ClampX) <= RepairReach &&
@@ -513,6 +515,22 @@ namespace Rpg.Soundwell
             RefreshCompletedReplayLabel();
             ShowRollCall();
             RefreshStageLayout(true);
+            AttachCrossingWorld(canvas);
+        }
+
+        // The tile-map world is presentation only. If it cannot be built the
+        // flat stage remains fully playable, so a failure never blocks S00.
+        private void AttachCrossingWorld(Canvas canvas)
+        {
+            try
+            {
+                crossingWorld = WhitewaterCrossingWorld.Attach(this, canvas);
+            }
+            catch (Exception error)
+            {
+                crossingWorld = null;
+                Debug.LogWarning("S00 keeps its flat stage; the crossing world failed to build: " + error);
+            }
         }
 
         // Keep real UGUI options reachable at extreme aspect ratios. The

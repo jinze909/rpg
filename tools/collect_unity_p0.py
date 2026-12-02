@@ -102,6 +102,8 @@ ADDITIONAL_SOUNDWELL_TESTS = {
     "Assets/Game/Tests/Editor/M04PreflightCastOffHandoffTests.cs": {
         "LivePreflightOffersCastOffOnlyWithSavedPhysicalReadiness":
             "Rpg.Tests.Editor.M04PreflightCastOffHandoffTests.LivePreflightOffersCastOffOnlyWithSavedPhysicalReadiness",
+        "WalkTheWharfToConfirmAFirstDeparture":
+            "Rpg.Tests.Editor.M04PreflightCastOffHandoffTests.WalkTheWharfToConfirmAFirstDeparture",
     },
     "Assets/Game/Tests/Editor/M04QiQueCupFactsTests.cs": {
         "CupStateDistinguishesUnplayedDepartureFromCompletedGiftAndNoGift":
@@ -202,6 +204,10 @@ ADDITIONAL_SOUNDWELL_TESTS = {
             "Rpg.Tests.Editor.WhitewaterRescueChoiceInputTests.V12RollCallAndTaxCollectorDialogueKeepTheirFullAuthoredCopy",
         "ThirdBellRequiresAnEarnedDefenseCompletionAndEndsAtTwelveYearsLater":
             "Rpg.Tests.Editor.WhitewaterRescueChoiceInputTests.ThirdBellRequiresAnEarnedDefenseCompletionAndEndsAtTwelveYearsLater",
+    },
+    "Assets/Game/Tests/Editor/WhitewaterCrossingWorldTests.cs": {
+        "LivePrologueRendersTheWorldBehindItsDialogue":
+            "Rpg.Tests.Editor.WhitewaterCrossingWorldTests.LivePrologueRendersTheWorldBehindItsDialogue",
     },
     "Assets/Game/Tests/Editor/SoundwellThreatPreviewTests.cs": {
         "SideBellLureDisplaysRealPursuitAndExpiresAfterWrapping":

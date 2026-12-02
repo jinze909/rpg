@@ -20,6 +20,32 @@ M1–M11 已有工程贡献，部分阶段仍有范围/验收缺口。逐阶段�
 
 当前采用 Unity 6000.6.8f1、ORK/Makinom、URP 2D、UGUI、Input System 适配及单一镜头控制路径；其余已落地技术与剩余验收按上述记录核对，不在本文件复制另一份“最新候选”。
 
+### 2.1 实际在用什么（2026-12-01 按代码盘点）
+
+| 层 | 在用的技术 | 在哪里 | 现状与下一步 |
+| --- | --- | --- | --- |
+| 渲染 | URP 17.6 + 2D Renderer（`Assets/Game/Rendering/URP2D`） | GraphicsSettings 指向该资产 | 已启用。**2D 光照**此前只有大地图的光源锚点和假光晕；S00 白水渡起用真正的 `Light2D`（全局月光 + 火盆/路灯点光）。新区域照此做，不再画假光晕 |
+| 地图 | Tilemap（内置模块）、Tilemap Extras 9.0.1 | S00 白水渡世界、大地图分块 | S00 用运行时生成的 `Tile` 铺 104×64 格。Rule Tile 尚未使用：等有手工编辑地图的需求再引入 |
+| 镜头 | Cinemachine 6.6（Unity 6.6 内置版本，命名空间 `Unity.Cinemachine`）+ URP Pixel Perfect | `SoundwellCameraRig` 是唯一镜头控制者 | 320×180、16 PPU、Windowbox。S00 世界、M06 矿营都走 `InitializeForWorldMap` |
+| 输入 | Input System（Both 模式）+ `SoundwellInputAdapter` | 所有可玩场景 | 已统一；新场景只从适配器读 Gameplay/UI 上下文 |
+| UI | UGUI Screen Space Overlay + Fusion Pixel 字体 | 对话、选项、HUD | 世界内的小标签用 World Space Canvas（S00 伤员“跟随”标签） |
+| 角色与动画 | 16×24 逐帧精灵 + 代码切帧 | `RpgPixelArtManifest` | Animator 只在少数地方用；角色动作仍是两帧走路。下一步：给主角和沈砾做 4 向 × 4 帧行走，用 Animator 或同一个切帧组件，二选一 |
+| 音频 | AudioSource + 现有 SFX 混音路由（`SoundwellAudioBus`） | 钟声、战斗 | 尚无环境声层（河水、风、营火）；白水渡最值得先加 |
+| 美术生产 | **代码生成像素图**：`tools/art/pixelkit.py`（画布、打包图集）、`whitewater_night.py`（图块和道具）、`whitewater_map.py`（地图 + 预览） | `Assets/Game/Resources/World/Whitewater/` | 同一套调色板，16 px 网格，Point 过滤，无 mipmap。改图先跑脚本出预览 PNG，再看 Unity 截图 |
+| 叙事 | 场景稿双层格式 + `tools/narrative/lint_scripts.py` | `docs/narrative/` | 29/29 通过 |
+| 逻辑权威 | ORK 3.22（战斗、物品、任务、存档）、Makinom 2.21（交互、剧情事实） | 不变 | 世界表现层只读剧情状态，不写 |
+
+不在用、也暂时不需要：Addressables、ECS/DOTS、HDRP、TextMeshPro（UGUI Text + 像素字体已够）、粒子系统（雾和火都用精灵帧做，像素风更统一）。
+
+### 2.2 怎么做一个可玩区域（以 S00 白水渡为样板）
+
+1. **布局是数据。** 地图在 `tools/art/*_map.py` 里生成：地面编码、静态变体、桥/建筑图块、遮罩、道具、标记点，导出 JSON 放进 `Resources/World/<区域>/`。同一份数据出预览 PNG，先在不开 Unity 的情况下看构图。
+2. **图集是数据。** 图块和道具由脚本按同一调色板画出，打成一张 2 的幂纹理加一份矩形表；运行时 `Sprite.Create` 切图，不维护几十个 `.meta` 子精灵。
+3. **逻辑与表现分开。** 剧情脚本（如 `WhitewaterPrelude`、`M00MemorialSquare`）保留自己的坐标和判定；世界组件继承 `RpgStageWorld`（S00 是 `WhitewaterCrossingWorld`，M00 是 `LinchaoSquareWorld`），每帧把场景的角色映射到世界精灵、隐藏平面副本，子类只声明替换哪些布景、镜像哪些角色、加哪些场景专属结构。映射只有一个函数（`RpgStageMap.StageToWorld`），测试把每个可到达点钉在可走的地面上。地图带 `blocked` 行时（如临潮），场景可以自由行走：移动先在舞台坐标里算，再按行走遮罩沿墙滑动。
+4. **排序和光。** 地面、遮罩、薄雾、桥面用固定排序层级；角色和道具按脚底 y 排序；所有世界精灵用 URP 2D 默认的 Sprite-Lit 材质，光由 `Light2D` 给。
+5. **镜头。** 世界用自己的相机，深度高于 Bootstrap 主相机；`SoundwellCameraRig.InitializeForWorldMap` 跟随一个“焦点”物体，焦点在主角下方一点，让主角落在对话框上方。虚拟相机优先级设为 0 并隔离输出通道，不抢其他大脑。
+6. **验收截图。** `SoundwellSmokeHost.CaptureWhitewater` 用世界相机一次渲染世界和对话画布，存到 `artifacts/p0/story/`。每次改画面都要看这些截图：标题不重叠、按钮不压住主角和桥面、字不糊。
+
 ## 3. 技术路线：按价值与风险实施，官方免费优先
 
 | 顺序 | 方案 / 官方包或内置能力 | 预期收益 | 采用触发条件与边界 |

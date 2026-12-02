@@ -217,6 +217,15 @@ namespace Rpg.Soundwell
             }
             RefreshBeastPose();
             view.Refresh(lastExchange, ending);
+        }
+
+        private void LateUpdate()
+        {
+            // ORK presentation coroutines can finish after Update. Publish the
+            // current telegraph at render time rather than leaving a stale line
+            // disabled on the first frame of the next legal player turn.
+            if (!configured || party == null || leaving || aftermath != null || view == null)
+                return;
             RefreshThreatLines();
         }
 

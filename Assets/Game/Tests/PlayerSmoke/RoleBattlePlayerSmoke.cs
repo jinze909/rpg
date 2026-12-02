@@ -97,6 +97,12 @@ namespace Rpg.Soundwell
                 yield return null;
             int threatened = encounter.TargetIndex;
             int[] before = AllyHealth();
+            // Allow one complete Update/LateUpdate cycle after the chooser becomes
+            // available; the captured frame must still show the same unanswered threat.
+            yield return null;
+            Require(encounter.PendingThreat == OrkRoleEncounter.Threat.Lunge &&
+                    encounter.TargetIndex == threatened && !encounter.IsPresenting,
+                "The unanswered lunge changed before the threat frame.");
             yield return Frame("threat", validateThreat: threatened);
             while (encounter.PendingThreat == OrkRoleEncounter.Threat.Lunge)
                 yield return UseTurn();
@@ -190,9 +196,12 @@ namespace Rpg.Soundwell
             var line = encounter.GetComponentsInChildren<LineRenderer>()
                 .SingleOrDefault(renderer => renderer.enabled && renderer.positionCount > 1 &&
                     renderer.name == $"Queued beast target {threatened}");
-            Require(line != null && ProjectsIntoWorld(camera, line.GetPosition(0)) &&
+            Require(line != null,
+                $"The queued lunge target line for slot {threatened} must be enabled at {width}x{height}.");
+            Require(ProjectsIntoWorld(camera, line.GetPosition(0)) &&
                     ProjectsIntoWorld(camera, line.GetPosition(1)),
-                $"The lunge target line must stay visible at {width}x{height}.");
+                $"The lunge target line must stay visible at {width}x{height}: " +
+                $"{line.GetPosition(0)} -> {line.GetPosition(1)}, camera {camera.pixelRect}.");
         }
 
         private static bool ProjectsIntoWorld(Camera camera, Vector3 position)

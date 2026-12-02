@@ -7,6 +7,7 @@ using NUnit.Framework;
 using Rpg.Soundwell;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 using UnityEngine.UI;
@@ -22,9 +23,12 @@ namespace Rpg.Tests.Editor
             yield return new EnterPlayMode(expectDomainReload: true);
             yield return null;
 
+            var input = new InputTestFixture();
+            input.Setup();
             GameObject owner = null;
             try
             {
+                Keyboard keyboard = InputSystem.AddDevice<Keyboard>();
                 EditorSceneManager.LoadSceneInPlayMode(
                     "Assets/Game/Scenes/Bootstrap.unity",
                     new LoadSceneParameters(LoadSceneMode.Single));
@@ -154,7 +158,18 @@ namespace Rpg.Tests.Editor
                 Assert.That(deliveries, Is.Zero,
                     "Route review and the physical-check beat must be heard before leaving.");
                 preflight.onClick.Invoke();
-                Assert.That(deliveries, Is.EqualTo(1));
+                Assert.That(opening.ActiveDockVerification, Is.Not.Null,
+                    "The chosen merchant route opens the working wharf for physical checks.");
+                Assert.That(SoundwellInputAdapter.IsGameplayContextActive, Is.True);
+                Assert.That(deliveries, Is.Zero,
+                    "The opening stays active until the player leaves the wharf.");
+                Assert.That(variables.GetInt(M04DepartureFacts.ConfirmedKey), Is.Zero);
+                input.Press(keyboard.escapeKey);
+                yield return null;
+                input.Release(keyboard.escapeKey);
+                yield return null;
+                Assert.That(deliveries, Is.EqualTo(1),
+                    "Leaving the wharf returns control exactly once.");
                 Assert.That(variables.GetInt(M04DepartureFacts.SailedKey), Is.Zero,
                     "Dockside preflight must never be mistaken for actually sailing.");
                 Assert.That(M03LuJunFacts.TryRead(out M03LuConfession confession,
@@ -170,6 +185,7 @@ namespace Rpg.Tests.Editor
             {
                 if (owner != null)
                     UnityEngine.Object.Destroy(owner);
+                input.TearDown();
             }
             yield return new ExitPlayMode();
         }

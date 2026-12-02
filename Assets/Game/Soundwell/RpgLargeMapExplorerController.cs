@@ -64,7 +64,7 @@ namespace Rpg.Soundwell
                 layout.Districts, layout.Triggers, moveSpeedTilesPerSecond);
         }
 
-        private RpgLargeMapExplorerController(int width, int height, Bounds cameraBounds,
+        internal RpgLargeMapExplorerController(int width, int height, Bounds cameraBounds,
             Vector2 startPosition, Func<int, int, bool> isWalkable,
             IReadOnlyList<RpgMapZone> zones, IReadOnlyList<RpgMapTriggerAnchor> triggers,
             float moveSpeedTilesPerSecond)

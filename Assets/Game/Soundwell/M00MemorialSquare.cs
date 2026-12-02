@@ -78,11 +78,17 @@ namespace Rpg.Soundwell
         private bool oldWomanStoneObserved;
         private bool xiaodouPrompted;
         private bool closing;
+        private LinchaoSquareWorld townWorld;
+        private Text titleLabel;
+        private Text subtitleLabel;
 
         // 0: approach statue; 1: statue reaction; 2: approach old woman;
         // 3: approach Xiaodou; 4: prompt/leave/stay choice; 5: before roll call; 6: continuation.
         public int Phase => phase;
         public Vector2 WalkerPosition => walker;
+        public LinchaoSquareWorld TownWorld => townWorld;
+        /// <summary>True when the player can roam the plaza instead of one lane.</summary>
+        public bool FreeRoam => townWorld != null && townWorld.Map != null && townWorld.Map.HasWalkMask;
         public bool OldWomanStoneObserved => oldWomanStoneObserved;
         public bool XiaodouPrompted => xiaodouPrompted;
         public int StatueReaction => statueReaction;
@@ -138,10 +144,10 @@ namespace Rpg.Soundwell
             TiledArt("M00 memorial square paving", new Vector2(0f, -112f),
                 new Vector2(960f, 220f), artManifest?.M00SquarePaving);
 
-            Label(authoredView,
+            titleLabel = Label(authoredView,
                 Copy("Your Name Carved in Stone", "你的名字刻在石头上"),
                 27, Ink, new Vector2(0f, 232f), new Vector2(820f, 38f));
-            Label(authoredView,
+            subtitleLabel = Label(authoredView,
                 Copy("Twelve years later · Linchao Harbor Memorial Day", "十二年后 · 临潮港纪念日"),
                 16, Ink, new Vector2(0f, 201f), new Vector2(820f, 28f));
             narration = Label(authoredView,
@@ -227,7 +233,78 @@ namespace Rpg.Soundwell
                 new Vector2(350f, 91f), new Vector2(220f, 42f), BeginRollCall);
             rollCallButton.gameObject.SetActive(false);
             RefreshViewLayout();
+            AttachTownWorld();
         }
+
+        // The town is presentation plus a walk mask. If it cannot be built,
+        // M00 keeps its flat stage and its single promenade lane.
+        private void AttachTownWorld()
+        {
+            try
+            {
+                townWorld = LinchaoSquareWorld.Attach(this, authoredView);
+                if (townWorld != null)
+                    ApplyWorldReadability();
+            }
+            catch (Exception error)
+            {
+                townWorld = null;
+                Debug.LogWarning("M00 keeps its flat stage; the Linchao world failed to build: " + error);
+            }
+        }
+
+        // The title and narration were dark ink on a pale painted sky. Over
+        // the town they sit on dark plates with paper-coloured text, like
+        // every other panel in the game.
+        private void ApplyWorldReadability()
+        {
+            Color plate = new Color(0.05f, 0.07f, 0.08f, 0.84f);
+            Image titlePlate = Panel(authoredView, "M00 title backing",
+                new Vector2(0f, 219f), new Vector2(560f, 72f), plate);
+            Image narrationPlate = Panel(authoredView, "M00 narration backing",
+                new Vector2(-105f, 151f), new Vector2(646f, 74f), plate);
+            foreach (Image backing in new[] { titlePlate, narrationPlate })
+                backing.raycastTarget = false;
+            if (titleLabel != null)
+                titlePlate.transform.SetSiblingIndex(titleLabel.transform.GetSiblingIndex());
+            if (narration != null)
+                narrationPlate.transform.SetSiblingIndex(narration.transform.GetSiblingIndex());
+            foreach (Text text in new[] { titleLabel, subtitleLabel, narration, inscription })
+                if (text != null)
+                    text.color = SoundwellUiTheme.DefaultPaperColor;
+        }
+
+        // Free roam across the plaza: the walker stays in the scene's stage
+        // coordinates, slides along blocked cells (stalls, houses, the stage
+        // platform, the quay edge) and never leaves the walkable town.
+        private Vector2 MoveWalker(Vector2 delta)
+        {
+            if (!FreeRoam)
+                return new Vector2(
+                    Mathf.Clamp(walker.x + delta.x, -430f, 430f),
+                    Mathf.Clamp(walker.y + delta.y, -42f, 42f));
+            Vector2 target = walker + delta;
+            if (WalkableAt(target))
+                return target;
+            var alongX = new Vector2(target.x, walker.y);
+            if (delta.x != 0f && WalkableAt(alongX))
+                return alongX;
+            var alongY = new Vector2(walker.x, target.y);
+            if (delta.y != 0f && WalkableAt(alongY))
+                return alongY;
+            return walker;
+        }
+
+        // The walker is offset from the stage lane; the player stands at
+        // (walker.x, LaneY + walker.y) in stage coordinates.
+        private bool WalkableAt(Vector2 walkerPoint) =>
+            townWorld.Map.IsWalkableStage(new Vector2(walkerPoint.x, LaneY + walkerPoint.y));
+
+        /// <summary>Whether the player may stand at this walker position (tests and tools).</summary>
+        public bool CanStandAt(Vector2 walkerPoint) =>
+            !FreeRoam
+                ? Mathf.Abs(walkerPoint.x) <= 430f && Mathf.Abs(walkerPoint.y) <= 42f
+                : WalkableAt(walkerPoint);
 
         private void TiledArt(string name, Vector2 position, Vector2 size, Sprite tile)
         {
@@ -367,9 +444,7 @@ namespace Rpg.Soundwell
 
             Vector2 delta = Vector2.ClampMagnitude(frame.Movement, 1f) *
                 WalkSpeed * Time.unscaledDeltaTime;
-            walker = new Vector2(
-                Mathf.Clamp(walker.x + delta.x, -430f, 430f),
-                Mathf.Clamp(walker.y + delta.y, -42f, 42f));
+            walker = MoveWalker(delta);
             playerImage.rectTransform.anchoredPosition = new Vector2(
                 Mathf.Round(walker.x), Mathf.Round(LaneY + walker.y));
             if (artManifest != null)
@@ -562,6 +637,8 @@ namespace Rpg.Soundwell
 
             phase = 6;
             canvas.gameObject.SetActive(false);
+            if (townWorld != null)
+                townWorld.gameObject.SetActive(false);
             gameObject.AddComponent<ReturnOpeningContinuation>().Begin(Close);
         }
 

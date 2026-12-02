@@ -26,6 +26,15 @@ namespace Rpg.Tests.Editor
                     var canvas = dockRoot.GetComponent<Canvas>();
                     var panel = dockRoot.Find("QuickMenuDockPanel");
                     Assert.IsNotNull(panel);
+                    Assert.IsNotNull(canvas.GetComponent<GraphicRaycaster>(), spec.MapId.ToString());
+                    Assert.AreEqual(16, panel.GetComponentsInChildren<Button>(true).Length);
+                    Assert.IsFalse(panel.GetComponent<Image>().raycastTarget, "Dock background must not intercept input.");
+                    foreach (var graphic in panel.GetComponentsInChildren<Graphic>(true))
+                    {
+                        bool isActionTarget = graphic is Image && graphic.GetComponent<Button>() != null;
+                        Assert.AreEqual(isActionTarget, graphic.raycastTarget,
+                            spec.MapId + ":" + graphic.name);
+                    }
                     Canvas.ForceUpdateCanvases();
                     var statusRoot = ctrl.Bootstrapper.Driver.transform.Find("World500xStatusOverlayHud");
                     Assert.IsNotNull(statusRoot);

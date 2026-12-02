@@ -22,9 +22,11 @@ namespace Rpg.Soundwell
         private bool cupPending;
         private M04DockPreflightView dockPreflight;
         private bool dockPreflightPending;
+        private M04DockVerification dockVerification;
         private M04ToM05SeaCrossingHost seaCrossing;
         private M06MineCampSceneHost mineCamp;
         public M04ToM05SeaCrossingHost ActiveSeaCrossing => seaCrossing;
+        public M04DockVerification ActiveDockVerification => dockVerification;
         public M06MineCampSceneHost ActiveMineCamp => mineCamp;
         private Action onFinished;
         private bool ransomCountPending;
@@ -182,7 +184,78 @@ namespace Rpg.Soundwell
             meeting.Dispose();
             meeting = null;
             meetingFinished = false;
-            westLane = new M01WestLaneView(transform, outcome, prompted, FinishWestLane);
+            // Walk from Han Qiao's door behind the memorial through town to
+            // the West Lane; the door scene opens when the player knocks.
+            WalkThroughTown("M01 walk to the West Lane", "han_qiao_house_door", "jiang_house_door",
+                "Walk to the West Lane. Jiang Shen's door is at the far end of the alley.",
+                "去西巷。姜婶家在巷子最里头。",
+                backdrop => westLane = new M01WestLaneView(transform, outcome, prompted,
+                    FinishWestLane, onLocation: backdrop != null),
+                "Jiang Shen's door. Press {0} / Pad A to step up to it.",
+                "姜婶家门口。按 {0}／手柄 A 走上前。");
+        }
+
+        private LinchaoTownWalk townWalk;
+        public LinchaoTownWalk ActiveTownWalk => townWalk;
+        // The arrived walk whose town stays on screen behind the door scene.
+        private LinchaoTownWalk sceneBackdrop;
+        public LinchaoTownWalk ActiveSceneBackdrop => sceneBackdrop;
+
+        // A town walk is presentation between two scenes. On arrival the
+        // town stays on screen and the door scene plays on location over it
+        // (next receives that held walk). Without the town assets the next
+        // scene opens directly on its own card (next receives null), as it
+        // always did.
+        private void WalkThroughTown(string name, string from, string to,
+            string english, string chinese, Action<LinchaoTownWalk> next,
+            string englishArrive, string chineseArrive)
+        {
+            LinchaoTownWalk walk = null;
+            try
+            {
+                walk = LinchaoTownWalk.Begin(transform, name, from, to, english, chinese, () =>
+                {
+                    townWalk = null;
+                    OpenOnLocation(walk, next);
+                }, englishArrive, chineseArrive, holdWorldOnArrival: true);
+            }
+            catch (Exception error)
+            {
+                Debug.LogWarning("Linchao town walk unavailable; opening the next scene directly: " + error);
+                walk = null;
+            }
+            if (walk == null)
+            {
+                townWalk = null;
+                next(null);
+                return;
+            }
+            townWalk = walk;
+        }
+
+        private void OpenOnLocation(LinchaoTownWalk walk, Action<LinchaoTownWalk> next)
+        {
+            ReleaseSceneBackdrop();
+            sceneBackdrop = walk != null && walk.IsHolding ? walk : null;
+            try
+            {
+                next(sceneBackdrop);
+            }
+            catch
+            {
+                // A scene that failed to open must not leave the town frozen
+                // on screen behind nothing.
+                ReleaseSceneBackdrop();
+                throw;
+            }
+        }
+
+        private void ReleaseSceneBackdrop()
+        {
+            LinchaoTownWalk backdrop = sceneBackdrop;
+            sceneBackdrop = null;
+            if (!ReferenceEquals(backdrop, null))
+                backdrop.Release();
         }
 
         private void FinishWestLane(M01PensionChoice choice)
@@ -201,13 +274,23 @@ namespace Rpg.Soundwell
             pensionChoice = null;
             westLane.Dispose();
             westLane = null;
-            dock = new M01DockBriefingView(transform, () => OpenHarbor(recordedChoice));
+            // Leave Jiang Shen's door before walking on: the next walk builds
+            // its own town and camera.
+            ReleaseSceneBackdrop();
+            WalkThroughTown("M01 walk to the warehouse docks", "jiang_house_door", "warehouse_door",
+                "Walk down to the warehouse docks. Someone is waiting with the crossing plan.",
+                "下到仓库码头去，有人在等着谈出海的事。",
+                backdrop => dock = new M01DockBriefingView(transform,
+                    () => OpenHarbor(recordedChoice), onLocation: backdrop != null),
+                "The warehouse doors. Press {0} / Pad A to go in.",
+                "仓库门口。按 {0}／手柄 A 进去。");
         }
 
         private void OpenHarbor(M01PensionChoice recordedChoice)
         {
             dock.Dispose();
             dock = null;
+            ReleaseSceneBackdrop();
             harborVisit = new M02HarborVisit(transform, recordedChoice, QueueQiQueNight);
         }
 
@@ -410,20 +493,65 @@ namespace Rpg.Soundwell
                 throw new InvalidOperationException(
                     "The current voyage store is unavailable at dock preflight.");
 
-            var read = (Func<string, int>)(key => variables.GetInt(key));
-            if (!TryReadCurrentCastOff(read, out _))
+            Func<string, int> read = key => variables.GetInt(key);
+            Action<string, int> write = (key, value) => variables.Set(key, value);
+            if (TryReadCurrentCastOff(read, out _))
             {
-                // With no actually confirmed ship, hand control back to the
-                // dock. The opening never creates a hull or sails on its own.
-                CloseOpening();
+                OpenConfirmedCrossing(read, write);
                 return;
             }
 
-            // Keep the complete crossing under one owner: the real cast-off,
-            // sailed fog leg, player-recorded arrival, and M05 harbor story.
-            // The landing view starts only after the fog passage succeeds;
-            // it never copies departure crew or berth counts into arrival facts.
-            Action<string, int> write = (key, value) => variables.Set(key, value);
+            // A saved route determines which dock resources are present.
+            // Only a live preflight can lead to inspecting those resources.
+            if (dockPreflight == null || dockPreflight.IsDisposed ||
+                !CanVerifyDeparture(read, dockPreflight.Route))
+            {
+                CloseOpening();
+                return;
+            }
+            dockVerification = new M04DockVerification(transform, Camera.main,
+                dockPreflight.Route, read,
+                manifest => ConfirmDockReadiness(manifest, read, write), CloseOpening);
+            dockPreflight.Dispose();
+            dockPreflight = null;
+        }
+
+        private static bool CanVerifyDeparture(Func<string, int> read, M03VoyageChoice route)
+        {
+            return read(M04DepartureFacts.ConfirmedKey) == 0 &&
+                read(M04DepartureFacts.SailedKey) == 0 &&
+                read(M04DepartureFacts.SailingSequenceKey) >= 0 &&
+                read(M04DepartureFacts.SailingSequenceKey) < int.MaxValue &&
+                M04DepartureFacts.CanBeginFreshFogLeg(read) &&
+                M03LuJunFacts.TryRead(read, out _, out _, out M03VoyageChoice? chosen) &&
+                chosen == route;
+        }
+
+        private void ConfirmDockReadiness(M04DepartureManifest manifest,
+            Func<string, int> read, Action<string, int> write)
+        {
+            if (!TryReadCurrentCastOff(read, out M04DepartureRecord? saved))
+            {
+                if (!CanVerifyDeparture(read, manifest.Route) ||
+                    !M04DepartureFacts.TryRecord(manifest, write))
+                    throw new InvalidOperationException(
+                        "The current voyage changed before its departure preparations could be verified.");
+            }
+            else if (saved.Value.Route != manifest.Route ||
+                saved.Value.AssignedCrew != manifest.AssignedCrew ||
+                saved.Value.AvailableBerths != manifest.AvailableBerths ||
+                saved.Value.ReturneesToBook != manifest.ReturneesToBook ||
+                saved.Value.OfficialRegistrationEffective != manifest.OfficialRegistrationEffective ||
+                saved.Value.EscortFlagAccepted != manifest.EscortFlagAccepted)
+            {
+                throw new InvalidOperationException(
+                    "The saved readiness differs from the live dock inspection.");
+            }
+            OpenConfirmedCrossing(read, write);
+        }
+
+        private void OpenConfirmedCrossing(Func<string, int> read, Action<string, int> write)
+        {
             if (!M04ToM05SeaCrossingHost.TryOpenWithInteractiveLandingObservation(
                 transform, CreateSailedFogLeg, read, write,
                 outcome => OpenMineCamp(outcome), _ => CloseOpening(),
@@ -434,6 +562,8 @@ namespace Rpg.Soundwell
             seaCrossing = next;
             dockPreflight?.Dispose();
             dockPreflight = null;
+            dockVerification?.Dispose();
+            dockVerification = null;
         }
 
         private void OpenMineCamp(M05OuterHarborOutcome outcome)
@@ -484,6 +614,7 @@ namespace Rpg.Soundwell
 
         private void CloseOpening()
         {
+            ReleaseSceneBackdrop();
             qiQueNight?.Dispose();
             qiQueNight = null;
             luJun?.Dispose();
@@ -495,6 +626,8 @@ namespace Rpg.Soundwell
             dockPreflight?.Dispose();
             dockPreflight = null;
             dockPreflightPending = false;
+            dockVerification?.Dispose();
+            dockVerification = null;
             mineCamp?.Dispose();
             mineCamp = null;
             seaCrossing?.Dispose();
@@ -520,6 +653,8 @@ namespace Rpg.Soundwell
                 FinishAfterRecordingChoice();
 
             float aspect = (float)Mathf.Max(1, Screen.width) / Mathf.Max(1, Screen.height);
+            if (dockVerification != null)
+                dockVerification.Tick(SoundwellInputAdapter.ReadGameplay(), Time.unscaledDeltaTime);
             harborVisit?.Tick(aspect);
             if (qiQueNightPending)
                 OpenQiQueNightWhenReady();
@@ -548,6 +683,7 @@ namespace Rpg.Soundwell
                 xiaodouFarewell?.LayoutForViewportAspect(aspect);
                 qiQueCup?.LayoutForViewportAspect(aspect);
                 dockPreflight?.LayoutForViewportAspect(aspect);
+                dockVerification?.LayoutForViewportAspect(aspect);
                 seaCrossing?.LayoutForViewportAspect(aspect);
             }
         }
@@ -557,12 +693,14 @@ namespace Rpg.Soundwell
             meeting?.Dispose();
             westLane?.Dispose();
             dock?.Dispose();
+            ReleaseSceneBackdrop();
             harborVisit?.Dispose();
             qiQueNight?.Dispose();
             luJun?.Dispose();
             xiaodouFarewell?.Dispose();
             qiQueCup?.Dispose();
             dockPreflight?.Dispose();
+            dockVerification?.Dispose();
             mineCamp?.Dispose();
             mineCamp = null;
             seaCrossing?.Dispose();
