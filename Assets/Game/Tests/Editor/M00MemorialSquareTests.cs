@@ -237,12 +237,15 @@ namespace Rpg.Tests.Editor
                 Button westLaneProgress = NamedButton(memorial, "M01 West Lane continue");
                 Assert.That(EventSystem.current.currentSelectedGameObject,
                     Is.EqualTo(westLaneProgress.gameObject));
+                AssertSceneOnLocation(memorial, "M01 West Lane canvas", "m01-west-lane-on-location");
                 westLaneProgress.onClick.Invoke();
                 Assert.That(westLaneProgress.GetComponentInParent<Canvas>()
                     .GetComponentsInChildren<Text>().Any(label =>
                         label.text.Contains("answered the roll call in the square today")), Is.True,
                     "Xiaodou recognizes the recorded public answer before the separate stage prompt.");
                 westLaneProgress.onClick.Invoke();
+                SoundwellSmokeHost.CaptureStoryCanvas(NamedCanvas(memorial, "M01 West Lane canvas"),
+                    "m01-west-lane-on-location-choices");
                 NamedButton(memorial, "M01 pension choice 2").onClick.Invoke();
                 Assert.That(variables.GetInt(M01HomecomingResponse.PensionChoiceKey), Is.Zero);
                 westLaneProgress.onClick.Invoke();
@@ -253,6 +256,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(M01HomecomingResponse.PensionPathFor(M01PensionChoice.RequestMissingReturnReview),
                     Is.EqualTo("未处理"));
                 Assert.That(entry.MemorialSquareOpen, Is.True);
+                AssertSceneOnLocation(memorial, "M01 dock briefing canvas", "m01-dock-on-location");
                 yield return VisitHarborThroughTheWarehouse(memorial);
                 Assert.That(entry.MemorialSquareOpen, Is.True,
                     "The preflight hands off to the working wharf while the opening stays active.");
@@ -675,6 +679,28 @@ namespace Rpg.Tests.Editor
             Assert.That(variables.GetInt(M04DepartureFacts.ConfirmedKey), Is.Zero);
             Assert.That(variables.GetInt(M04DepartureFacts.SailedKey), Is.Zero,
                 "Reading the preflight cannot create a cast-off fact.");
+        }
+
+        private static Canvas NamedCanvas(M00MemorialSquare memorial, string name)
+        {
+            return memorial.GetComponentsInChildren<Canvas>()
+                .Single(canvas => canvas.gameObject.name == name);
+        }
+
+        // The door scene plays where the player stands: the walk's town stays
+        // on screen behind a transparent scene canvas, framed for the box.
+        private static void AssertSceneOnLocation(M00MemorialSquare memorial, string canvasName, string capture)
+        {
+            var continuation = memorial.GetComponent<ReturnOpeningContinuation>();
+            LinchaoTownWalk backdrop = continuation.ActiveSceneBackdrop;
+            Assert.That(backdrop, Is.Not.Null, canvasName + " plays on location in Linchao.");
+            Assert.That(backdrop.IsHolding, Is.True);
+            Assert.That(backdrop.World, Is.Not.Null);
+            Assert.That(backdrop.World.HostsScene, Is.True);
+            Canvas canvas = NamedCanvas(memorial, canvasName);
+            Image backdropImage = canvas.transform.Find(canvasName + " backdrop").GetComponent<Image>();
+            Assert.That(backdropImage.color.a, Is.EqualTo(0f), "The town shows through the scene canvas.");
+            SoundwellSmokeHost.CaptureStoryCanvas(canvas, capture);
         }
 
         private static Button NamedButton(M00MemorialSquare memorial, string name)

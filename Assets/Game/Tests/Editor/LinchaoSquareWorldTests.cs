@@ -93,6 +93,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(footer.canvasRenderer.cull, Is.False, "UI stays on the canvas.");
                 Assert.That(world.MirrorCount, Is.EqualTo(2));
                 Assert.That(world.TownspersonCount, Is.GreaterThanOrEqualTo(12), "The festival needs a crowd.");
+                Assert.That(world.AmbienceLoopCount, Is.EqualTo(1), "Harbor waves and breeze.");
                 Assert.That(world.GroundTilemap.GetUsedTilesCount(), Is.GreaterThan(0));
                 var sprite = world.WorldRoot.GetComponentsInChildren<SpriteRenderer>(true)
                     .Single(r => r.gameObject.name == "M00 world M00 player");

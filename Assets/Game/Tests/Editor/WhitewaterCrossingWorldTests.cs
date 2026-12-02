@@ -117,6 +117,9 @@ namespace Rpg.Tests.Editor
                 Assert.That(Object.FindObjectsByType<Light2D>()
                     .Count(l => l.isActiveAndEnabled && l.lightType == Light2D.LightType.Global), Is.EqualTo(1));
                 Assert.That(lights.Count(l => l.lightType == Light2D.LightType.Point), Is.GreaterThan(4));
+                Assert.That(world.AmbienceLoopCount, Is.EqualTo(2), "River and brazier ambience.");
+                Assert.That(world.WorldRoot.GetComponentsInChildren<AudioSource>(true)
+                    .All(source => source.loop && source.clip != null && !source.playOnAwake), Is.True);
             }
             finally
             {

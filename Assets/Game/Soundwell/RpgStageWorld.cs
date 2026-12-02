@@ -79,8 +79,11 @@ namespace Rpg.Soundwell
         private readonly Dictionary<Image, StageMirror> mirrorBySource = new Dictionary<Image, StageMirror>();
         private readonly HashSet<Image> replacedImages = new HashSet<Image>();
         private readonly HashSet<Image> ignoredImages = new HashSet<Image>();
+        private readonly List<AudioClip> ambienceClips = new List<AudioClip>();
+        private GameObject ambienceHost;
         private int waterFrame = -1;
         private StageMirror playerMirror;
+        private float? sceneFocusDrop;
         private bool disposed;
 
         public RpgStageMap Map => map;
@@ -93,6 +96,8 @@ namespace Rpg.Soundwell
         public Tilemap NearSpanTilemap => nearSpanMap;
         public int MirrorCount => mirrors.Count;
         public bool IsDisposed => disposed;
+        /// <summary>True while a story scene plays over this world (see FrameForScene).</summary>
+        public bool HostsScene => sceneFocusDrop.HasValue && !disposed;
         public Vector3 PlayerWorldPosition =>
             playerMirror != null && playerMirror.Renderer != null
                 ? playerMirror.Renderer.transform.position : Vector3.zero;
@@ -387,6 +392,27 @@ namespace Rpg.Soundwell
             }
         }
 
+        // ---------------------------------------------------------------- ambience
+
+        /// <summary>
+        /// Loop a procedural ambience clip in this world (routed through the
+        /// SFX bus, so mute applies). The world owns and releases the clip.
+        /// </summary>
+        protected AudioSource AddAmbience(AudioClip clip, float volume)
+        {
+            if (clip == null)
+                return null;
+            ambienceClips.Add(clip);
+            if (ambienceHost == null)
+            {
+                ambienceHost = new GameObject(ObjectPrefix + " ambience");
+                ambienceHost.transform.SetParent(worldRoot, false);
+            }
+            return RpgAmbience.Play(ambienceHost, clip, volume);
+        }
+
+        public int AmbienceLoopCount => ambienceClips.Count;
+
         // ---------------------------------------------------------------- lights
 
         protected Light2D NewPointLight(Transform parent, Color color, float radius, float intensity)
@@ -535,6 +561,21 @@ namespace Rpg.Soundwell
                 target.position.z - 10f);
         }
 
+        /// <summary>
+        /// Frame the player for a story scene that plays over this world:
+        /// the camera centre sits focusDrop world units below the player so
+        /// the player stays in the free band above the scene's dialogue box.
+        /// Null restores the world's own framing.
+        /// </summary>
+        public void FrameForScene(float? focusDrop)
+        {
+            if (disposed)
+                return;
+            sceneFocusDrop = focusDrop.HasValue && !float.IsNaN(focusDrop.Value) &&
+                !float.IsInfinity(focusDrop.Value) ? focusDrop : null;
+            Sync();
+        }
+
         // ---------------------------------------------------------------- frame sync
 
         private void LateUpdate()
@@ -567,7 +608,8 @@ namespace Rpg.Soundwell
             if (playerMirror != null && playerMirror.Renderer != null && cameraFocus != null)
             {
                 Vector3 local = playerMirror.Renderer.transform.localPosition;
-                cameraFocus.localPosition = new Vector3(local.x, local.y - FocusDropBelowPlayer, 0f);
+                float drop = sceneFocusDrop ?? FocusDropBelowPlayer;
+                cameraFocus.localPosition = new Vector3(local.x, local.y - drop, 0f);
                 if (playerLight != null)
                     playerLight.gameObject.SetActive(playerMirror.Renderer.gameObject.activeSelf);
             }
@@ -706,6 +748,13 @@ namespace Rpg.Soundwell
                 if (image != null)
                     image.canvasRenderer.cull = false;
             DisposeScene();
+            if (ambienceHost != null)
+                foreach (AudioSource source in ambienceHost.GetComponents<AudioSource>())
+                    if (source != null)
+                        source.Stop();
+            foreach (AudioClip clip in ambienceClips)
+                DestroyOwned(clip);
+            ambienceClips.Clear();
             cameraRig?.Dispose();
             foreach (Tile tile in createdTiles)
                 DestroyOwned(tile);

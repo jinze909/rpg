@@ -189,16 +189,26 @@ namespace Rpg.Soundwell
             WalkThroughTown("M01 walk to the West Lane", "han_qiao_house_door", "jiang_house_door",
                 "Walk to the West Lane. Jiang Shen's door is at the far end of the alley.",
                 "去西巷。姜婶家在巷子最里头。",
-                () => westLane = new M01WestLaneView(transform, outcome, prompted, FinishWestLane));
+                backdrop => westLane = new M01WestLaneView(transform, outcome, prompted,
+                    FinishWestLane, onLocation: backdrop != null),
+                "Jiang Shen's door. Press {0} / Pad A to step up to it.",
+                "姜婶家门口。按 {0}／手柄 A 走上前。");
         }
 
         private LinchaoTownWalk townWalk;
         public LinchaoTownWalk ActiveTownWalk => townWalk;
+        // The arrived walk whose town stays on screen behind the door scene.
+        private LinchaoTownWalk sceneBackdrop;
+        public LinchaoTownWalk ActiveSceneBackdrop => sceneBackdrop;
 
-        // A town walk is presentation between two scenes. Without the town
-        // assets the next scene opens directly, as it always did.
+        // A town walk is presentation between two scenes. On arrival the
+        // town stays on screen and the door scene plays on location over it
+        // (next receives that held walk). Without the town assets the next
+        // scene opens directly on its own card (next receives null), as it
+        // always did.
         private void WalkThroughTown(string name, string from, string to,
-            string english, string chinese, Action next)
+            string english, string chinese, Action<LinchaoTownWalk> next,
+            string englishArrive, string chineseArrive)
         {
             LinchaoTownWalk walk = null;
             try
@@ -206,8 +216,8 @@ namespace Rpg.Soundwell
                 walk = LinchaoTownWalk.Begin(transform, name, from, to, english, chinese, () =>
                 {
                     townWalk = null;
-                    next();
-                });
+                    OpenOnLocation(walk, next);
+                }, englishArrive, chineseArrive, holdWorldOnArrival: true);
             }
             catch (Exception error)
             {
@@ -217,10 +227,35 @@ namespace Rpg.Soundwell
             if (walk == null)
             {
                 townWalk = null;
-                next();
+                next(null);
                 return;
             }
             townWalk = walk;
+        }
+
+        private void OpenOnLocation(LinchaoTownWalk walk, Action<LinchaoTownWalk> next)
+        {
+            ReleaseSceneBackdrop();
+            sceneBackdrop = walk != null && walk.IsHolding ? walk : null;
+            try
+            {
+                next(sceneBackdrop);
+            }
+            catch
+            {
+                // A scene that failed to open must not leave the town frozen
+                // on screen behind nothing.
+                ReleaseSceneBackdrop();
+                throw;
+            }
+        }
+
+        private void ReleaseSceneBackdrop()
+        {
+            LinchaoTownWalk backdrop = sceneBackdrop;
+            sceneBackdrop = null;
+            if (!ReferenceEquals(backdrop, null))
+                backdrop.Release();
         }
 
         private void FinishWestLane(M01PensionChoice choice)
@@ -239,16 +274,23 @@ namespace Rpg.Soundwell
             pensionChoice = null;
             westLane.Dispose();
             westLane = null;
+            // Leave Jiang Shen's door before walking on: the next walk builds
+            // its own town and camera.
+            ReleaseSceneBackdrop();
             WalkThroughTown("M01 walk to the warehouse docks", "jiang_house_door", "warehouse_door",
                 "Walk down to the warehouse docks. Someone is waiting with the crossing plan.",
                 "下到仓库码头去，有人在等着谈出海的事。",
-                () => dock = new M01DockBriefingView(transform, () => OpenHarbor(recordedChoice)));
+                backdrop => dock = new M01DockBriefingView(transform,
+                    () => OpenHarbor(recordedChoice), onLocation: backdrop != null),
+                "The warehouse doors. Press {0} / Pad A to go in.",
+                "仓库门口。按 {0}／手柄 A 进去。");
         }
 
         private void OpenHarbor(M01PensionChoice recordedChoice)
         {
             dock.Dispose();
             dock = null;
+            ReleaseSceneBackdrop();
             harborVisit = new M02HarborVisit(transform, recordedChoice, QueueQiQueNight);
         }
 
@@ -572,6 +614,7 @@ namespace Rpg.Soundwell
 
         private void CloseOpening()
         {
+            ReleaseSceneBackdrop();
             qiQueNight?.Dispose();
             qiQueNight = null;
             luJun?.Dispose();
@@ -650,6 +693,7 @@ namespace Rpg.Soundwell
             meeting?.Dispose();
             westLane?.Dispose();
             dock?.Dispose();
+            ReleaseSceneBackdrop();
             harborVisit?.Dispose();
             qiQueNight?.Dispose();
             luJun?.Dispose();

@@ -12,6 +12,12 @@ namespace Rpg.Soundwell
     ///
     /// The town is the shared LinchaoSquareWorld. The walker moves in stage
     /// coordinates against the map's walk mask, exactly like M00's plaza.
+    ///
+    /// With holdWorldOnArrival the walk does not remove itself on arrival:
+    /// it stops taking input, hides its objective, keeps the player standing
+    /// at the door and frames the town for the scene that opens there, so
+    /// that scene plays on location. Its owner calls Release when the scene
+    /// ends.
     /// </summary>
     public sealed class LinchaoTownWalk : MonoBehaviour
     {
@@ -19,24 +25,39 @@ namespace Rpg.Soundwell
         /// <summary>How close (in cells) the player must be to the door to knock.</summary>
         public const float ArriveRadius = 1.8f;
         private const float LaneY = 12f;
+        /// <summary>
+        /// Camera centre below the player (world units) while a scene plays at
+        /// the door: the scene's dialogue box covers the bottom of the screen,
+        /// so the player is framed in the free band above it.
+        /// </summary>
+        public const float SceneFocusDrop = 2.1f;
 
         private LinchaoSquareWorld world;
         private Canvas canvas;
         private RectTransform authoredView;
         private Image player;
         private Text objective;
+        private Image objectiveBar;
         private RpgPixelArtManifest art;
         private Vector2 walker;
         private Vector2Int target;
         private string englishGoal;
         private string chineseGoal;
+        private string englishArrive;
+        private string chineseArrive;
         private Action onArrived;
         private bool arrived;
+        private bool handOffNextFrame;
+        private bool holdWorldOnArrival;
+        private bool holding;
+        private bool released;
 
         public Vector2 WalkerPosition => walker;
         public LinchaoSquareWorld World => world;
         public string ObjectiveText => objective != null ? objective.text : string.Empty;
         public bool HasArrived => arrived;
+        /// <summary>True while the arrived walk keeps the town on screen for the next scene.</summary>
+        public bool IsHolding => holding && !released;
 
         /// <summary>True when the player stands at the target door.</summary>
         public bool CanArrive
@@ -57,7 +78,10 @@ namespace Rpg.Soundwell
         /// directly, as before the town existed.
         /// </summary>
         public static LinchaoTownWalk Begin(Transform parent, string name, string fromMarker, string toMarker,
-            string englishGoal, string chineseGoal, Action arrived)
+            string englishGoal, string chineseGoal, Action arrived,
+            string englishArrive = "You are there. Press {0} / Pad A.",
+            string chineseArrive = "到了。按 {0}／手柄 A。",
+            bool holdWorldOnArrival = false)
         {
             if (parent == null)
                 throw new ArgumentNullException(nameof(parent));
@@ -66,18 +90,42 @@ namespace Rpg.Soundwell
             var host = new GameObject(name);
             host.transform.SetParent(parent, false);
             var walk = host.AddComponent<LinchaoTownWalk>();
-            if (!walk.Build(fromMarker, toMarker, englishGoal, chineseGoal, arrived))
+            walk.holdWorldOnArrival = holdWorldOnArrival;
+            bool built;
+            try
             {
+                built = walk.Build(fromMarker, toMarker, englishGoal, chineseGoal,
+                    englishArrive, chineseArrive, arrived);
+            }
+            catch
+            {
+                walk.ReleaseWorld();
+                DestroyNow(host);
+                throw;
+            }
+            if (!built)
+            {
+                // OnDestroy does not run in edit mode: release the town first.
+                walk.ReleaseWorld();
                 DestroyNow(host);
                 return null;
             }
             return walk;
         }
 
-        private bool Build(string fromMarker, string toMarker, string english, string chinese, Action arrivedAction)
+        private void ReleaseWorld()
+        {
+            if (world != null)
+                world.Dispose();
+        }
+
+        private bool Build(string fromMarker, string toMarker, string english, string chinese,
+            string arriveEnglish, string arriveChinese, Action arrivedAction)
         {
             englishGoal = english;
             chineseGoal = chinese;
+            englishArrive = arriveEnglish;
+            chineseArrive = arriveChinese;
             onArrived = arrivedAction;
             art = RpgPixelArtManifest.LoadDefault();
 
@@ -98,15 +146,35 @@ namespace Rpg.Soundwell
             authoredView.anchorMin = authoredView.anchorMax = new Vector2(0.5f, 0.5f);
             authoredView.sizeDelta = new Vector2(960f, 540f);
 
-            // The world mirrors this stage actor; its canvas copy is culled.
+            // The world mirrors these stage actors; their canvas copies are
+            // culled. The memorial stands on its plinth in every town scene.
             player = RpgStoryArtResolver.CreateOrUpdatePixelIcon(authoredView, "M00 player",
                 Vector2.zero, new Vector2(32f, 48f), art?.FerryGuideIdle);
+            if (art != null)
+            {
+                RpgStoryArtResolver.CreateOrUpdatePixelIcon(authoredView, "M00 memorial stone",
+                    Vector2.zero, new Vector2(48f, 48f), art.M00MemorialStele);
+                RpgStoryArtResolver.CreateOrUpdatePixelIcon(authoredView, "M00 memorial statue",
+                    Vector2.zero, new Vector2(48f, 64f), art.M00MemorialStatue);
+            }
 
-            Image footer = SoundwellUiTheme.CreatePanel(authoredView, gameObject.name + " objective",
-                new Vector2(760f, 40f), new Color(0.05f, 0.07f, 0.08f, 0.88f));
-            footer.rectTransform.anchoredPosition = new Vector2(0f, -238f);
+            // The objective bar spans the bottom edge at any aspect ratio.
+            Image footer = SoundwellUiTheme.CreatePanel(canvas.transform, gameObject.name + " objective",
+                new Vector2(0f, 40f), new Color(0.05f, 0.07f, 0.08f, 0.88f));
+            objectiveBar = footer;
+            RectTransform bar = footer.rectTransform;
+            bar.anchorMin = new Vector2(0f, 0f);
+            bar.anchorMax = new Vector2(1f, 0f);
+            bar.pivot = new Vector2(0.5f, 0f);
+            bar.offsetMin = new Vector2(24f, 12f);
+            bar.offsetMax = new Vector2(-24f, 52f);
             objective = SoundwellUiTheme.CreateLabel(footer.transform, 15, Vector2.zero,
-                new Vector2(740f, 34f), SoundwellUiTheme.DefaultPaperColor);
+                new Vector2(100f, 34f), SoundwellUiTheme.DefaultPaperColor);
+            RectTransform label = objective.rectTransform;
+            label.anchorMin = Vector2.zero;
+            label.anchorMax = Vector2.one;
+            label.offsetMin = new Vector2(12f, 2f);
+            label.offsetMax = new Vector2(-12f, -2f);
             objective.alignment = TextAnchor.MiddleCenter;
 
             world = LinchaoSquareWorld.Attach(this, authoredView);
@@ -136,6 +204,14 @@ namespace Rpg.Soundwell
 
         private void Update()
         {
+            if (handOffNextFrame)
+            {
+                // The press that knocked has been consumed; the next scene's
+                // focused button cannot receive the same Submit.
+                handOffNextFrame = false;
+                HandOff();
+                return;
+            }
             if (arrived || world == null)
                 return;
             SoundwellControlFrame frame = SoundwellInputAdapter.ReadGameplay();
@@ -187,8 +263,7 @@ namespace Rpg.Soundwell
             if (string.IsNullOrEmpty(keyboard))
                 keyboard = Copy("Interact", "互动");
             string text = CanArrive
-                ? Copy("At the door: press " + keyboard + " / Pad A to knock.",
-                    "到门口了：按 " + keyboard + "／手柄 A 敲门。")
+                ? string.Format(Copy(englishArrive, chineseArrive), keyboard)
                 : Copy(englishGoal, chineseGoal);
             if (objective.text != text)
                 objective.text = text;
@@ -208,12 +283,59 @@ namespace Rpg.Soundwell
             if (arrived)
                 return;
             arrived = true;
+            // The scenes after a walk are menus; hand input back to the UI.
+            SoundwellInputAdapter.SetUiContext();
+            if (Application.isPlaying)
+                handOffNextFrame = true;
+            else
+                HandOff();
+        }
+
+        private void HandOff()
+        {
             Action callback = onArrived;
             onArrived = null;
             SoundwellUiLocalization.Changed -= Refresh;
+            if (holdWorldOnArrival && !released && world != null && !world.IsDisposed)
+                HoldForScene();
+            else
+            {
+                gameObject.SetActive(false);
+                DestroyNow(gameObject);
+            }
+            callback?.Invoke();
+        }
+
+        // Keep the town as the backdrop of the scene that opens at the door.
+        // The world keeps animating and mirroring the player (its own
+        // LateUpdate); this walk only stops reading input.
+        private void HoldForScene()
+        {
+            holding = true;
+            enabled = false;
+            if (objectiveBar != null)
+                objectiveBar.gameObject.SetActive(false);
+            PlacePlayer(false);
+            world.FrameForScene(SceneFocusDrop);
+        }
+
+        /// <summary>
+        /// End a held walk: release the town and remove the walk. Idempotent;
+        /// safe in edit mode, where OnDestroy does not run.
+        /// </summary>
+        public void Release()
+        {
+            if (released)
+                return;
+            released = true;
+            holding = false;
+            onArrived = null;
+            SoundwellUiLocalization.Changed -= Refresh;
+            ReleaseWorld();
+            if (this == null)
+                return;
             gameObject.SetActive(false);
             DestroyNow(gameObject);
-            callback?.Invoke();
         }
 
         private void OnDestroy()
