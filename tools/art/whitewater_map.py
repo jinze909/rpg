@@ -108,8 +108,10 @@ def build_grid():
     bridge = []
     for x in range(BRIDGE_X0, BRIDGE_X1):
         bridge.append((x, RAIL_S, "rail_s"))
+        joint = (x - BRIDGE_X0) % 4 == 3
         for y in range(RAIL_S + 1, RAIL_N):
-            bridge.append((x, y, "deck"))
+            mid = RAIL_S + 2 <= y <= RAIL_N - 2
+            bridge.append((x, y, "deck_joint" if joint else ("deck_mid" if mid else "deck")))
         bridge.append((x, RAIL_N, "rail_n"))
         if RIVER_X0 <= x < RIVER_X1 and x % 4 == 1:
             bridge.append((x, RAIL_S - 1, "pontoon_s"))
@@ -177,6 +179,10 @@ def props(ground):
     # throw warm pools on the deck, and a few supplies wait at the edge.
     p += [(52, 34, "lantern_post"), (59, 34, "lantern_post"), (55, 29, "barrel"),
           (61, 29, "crate")]
+    # What the retreat dropped: kept off the far span, which sinks.
+    p += [(53, 31, "debris_arrows"), (57, 32, "debris_helmet"), (62, 30, "debris_rope"),
+          (51, 33, "debris_plank"), (35, 30, "debris_bundle"), (33, 32, "debris_arrows"),
+          (61, 26, "debris_rope"), (30, 29, "debris_helmet")]
     # The 3rd brigade camp behind the line.
     for (x, y) in ((76, 38), (80, 39), (86, 37), (77, 27), (88, 29), (84, 26)):
         p.append((x, y, "tent"))

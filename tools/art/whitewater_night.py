@@ -196,45 +196,95 @@ def fringe(side: str, seed: int) -> Canvas:
 
 # ---------------------------------------------------------------- bridge
 
-def deck(seed: int) -> Canvas:
-    """Pontoon deck. The bridge runs left-right, planks are laid top-bottom."""
+def deck(seed: int, lane: str = "edge") -> Canvas:
+    """Pontoon deck. The bridge runs left-right, planks are laid top-bottom.
+
+    lane "edge": the outer rows, darker and wetter from spray.
+    lane "mid":  the two centre rows the column walked, worn pale and muddy.
+    lane "joint": the seam between two pontoon sections, iron strapped.
+    """
     cv = tile()
     rng = noise_rng(seed)
+    base = {"edge": ["w1", "w2", "w2", "w1"], "mid": ["w2", "w3", "w3", "w2", "w4"],
+            "joint": ["w1", "w2"]}[lane]
     x = 0
     while x < T:
-        width = 4 if x + 4 <= T else T - x
-        tone = rng.choice(["w2", "w2", "w3", "w1"])
+        width = rng.choice([3, 4, 4, 5])
+        width = min(width, T - x)
+        tone = rng.choice(base)
         for px in range(x, x + width):
             for y in range(T):
                 c = P[tone]
                 if px == x + width - 1:
                     c = P["w0"]                    # gap between planks
                 elif px == x and y % 7 != 3:
-                    c = P["w3"] if tone != "w3" else P["w4"]  # lit edge
+                    c = P["w3"] if tone in ("w1", "w2") else P["w4"]  # lit edge
                 cv.set(px, y, c)
-        # grain and nails
-        for _ in range(2):
-            gy = rng.randrange(T)
-            cv.set(x + 1, gy, P["w1"])
-        cv.set(x + 1, 2, P["nail"])
-        cv.set(x + 1, 13, P["nail"])
+        # grain: short darker streaks along each plank
+        for _ in range(rng.randrange(1, 4)):
+            gy = rng.randrange(T - 3)
+            gx = x + rng.randrange(max(1, width - 1))
+            for k in range(rng.randrange(2, 4)):
+                cv.set(gx, gy + k, P["w1"] if tone != "w1" else P["w0"])
+        if width >= 3:
+            cv.set(x + 1, 1, P["nail"])
+            cv.set(x + 1, T - 2, P["nail"])
         x += width
-    # wet sheen near the middle
-    for _ in range(4):
-        cv.set(rng.randrange(T), rng.randrange(5, 11), P["w4"])
-    kind = seed % 6
-    if kind == 3:      # muddy boot prints from the retreat
-        for (bx, by) in ((3, 4), (9, 9), (5, 12)):
-            cv.rect(bx, by, bx + 1, by + 2, P["m1"])
-            cv.set(bx, by + 3, P["m0"])
-    elif kind == 4:    # a puddle catching the moon
-        cv.ellipse(8, 8, 4, 2, P["pud"])
-        cv.hline(6, 9, 7, P["glint"])
-    elif kind == 5:    # a split plank, patched with rope
-        cv.vline(6, 0, T - 1, P["w0"])
-        cv.hline(4, 9, 6, P["r1"])
-        cv.hline(4, 9, 7, P["r0"])
+    if lane == "edge":
+        # spray keeps the outer planks dark and glinting
+        if seed % 3 == 0:
+            cv.set(rng.randrange(T), rng.randrange(T), P["w4"])
+        for y in range(T):
+            if rng.random() < 0.08:
+                cv.set(rng.randrange(T), y, P["w0"])
+    elif lane == "mid":
+        # trodden mud and boot scuffs from the retreat
+        for _ in range(rng.randrange(2, 5)):
+            bx, by = rng.randrange(1, T - 2), rng.randrange(1, T - 3)
+            cv.rect(bx, by, bx + 1, by + 1, P[rng.choice(["m1", "m2"])])
+        if seed % 5 == 0:
+            cv.ellipse(8, 8, 4, 2, P["pud"])
+            cv.hline(6, 9, 7, P["glint"])
+    else:
+        # double gap and two iron straps holding the sections together
+        cv.vline(7, 0, T - 1, P["w0"])
+        cv.vline(8, 0, T - 1, P["w0"])
+        for y0 in (3, 11):
+            cv.rect(5, y0, 10, y0 + 1, P["i1"])
+            cv.hline(5, 10, y0, P["i2"])
+            cv.set(6, y0 + 1, P["i3"])
+            cv.set(9, y0 + 1, P["i3"])
     return cv
+
+
+def debris(kind: str) -> Canvas:
+    """Flat things the retreat left on the planks. Bottom pivot."""
+    cv = Canvas(16, 8)
+    if kind == "arrows":
+        for (x0, y0, x1) in ((1, 5, 12), (3, 2, 14)):
+            for x in range(x0, x1):
+                cv.set(x, y0 + (x - x0) // 6, P["w3"])
+            cv.set(x1, y0 + (x1 - x0) // 6, P["i3"])
+            cv.set(x0, y0, P["c2"]); cv.set(x0 - 1 if x0 else 0, y0, P["c3"])
+    elif kind == "helmet":
+        cv.ellipse(7.5, 4.5, 4, 2.5, P["i2"])
+        cv.hline(4, 11, 3, P["i3"])
+        cv.hline(3, 12, 6, P["i1"])
+    elif kind == "rope":
+        cv.ellipse(7.5, 4, 5, 3, P["r1"])
+        cv.ellipse(7.5, 4, 3, 1.6, P["r0"])
+        cv.ellipse(7.5, 4, 1.5, 0.8, P["w1"])
+        cv.hline(12, 15, 5, P["r1"])
+    elif kind == "bundle":
+        cv.ellipse(7.5, 4.5, 5, 3, P["c1"])
+        cv.hline(4, 11, 3, P["c2"])
+        cv.vline(7, 2, 7, P["r0"])
+    elif kind == "plank":
+        cv.rect(1, 3, 14, 5, P["w2"])
+        cv.hline(1, 14, 3, P["w3"])
+        cv.hline(1, 14, 6, P["w0"])
+        cv.set(4, 4, P["nail"])
+    return finish(cv)
 
 
 def rail(side: str) -> Canvas:
@@ -565,7 +615,11 @@ def build() -> None:
     for i in range(3):
         sh.add(f"path_{i}", path(30 + i), group="path")
     for i in range(6):
-        sh.add(f"deck_{i}", deck(42 + i), group="deck")
+        sh.add(f"deck_{i}", deck(42 + i, "edge"), group="deck")
+    for i in range(5):
+        sh.add(f"deck_mid_{i}", deck(60 + i, "mid"), group="deck_mid")
+    sh.add("deck_joint_0", deck(70, "joint"), group="deck_joint")
+    sh.add("deck_joint_1", deck(71, "joint"), group="deck_joint")
     sh.add("rail_n", rail("n"), group="rail")
     sh.add("rail_s", rail("s"), group="rail")
     for side in "ns":
@@ -581,6 +635,8 @@ def build() -> None:
         sh.add(f"flame_{f}", flame(f), pivot=(0.5, 0.0), group="flame")
     sh.add("sandbags_0", sandbags(70), pivot=(0.5, 0.1), group="prop")
     sh.add("sandbags_1", sandbags(71), pivot=(0.5, 0.1), group="prop")
+    for kind in ("arrows", "helmet", "rope", "bundle", "plank"):
+        sh.add(f"debris_{kind}", debris(kind), pivot=(0.5, 0.1), group="prop")
     sh.add("crate", crate(), pivot=(0.5, 0.05), group="prop")
     sh.add("barrel", barrel(), pivot=(0.5, 0.05), group="prop")
     sh.add("banner", banner(), pivot=(0.3, 0.02), group="prop")
