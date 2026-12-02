@@ -47,7 +47,8 @@ namespace Rpg.Tests.Editor
                 lights: lights,
                 initialFocusTile: new Vector2(360f, 540f),
                 streamingRadiusChunks: 1,
-                tileSlices: new Sprite[] { null });
+                tileSlices: new Sprite[] { null },
+                useSkin: false);
 
             Assert.That(renderer.IsStreaming, Is.True);
             Assert.That(renderer.TotalPossibleChunks, Is.EqualTo(98 * 59));
@@ -110,7 +111,8 @@ namespace Rpg.Tests.Editor
             renderer = RpgLargeMapChunkRenderer.BuildStreaming(
                 root.transform, "Edge streaming", 96, 64, (x, y) => 0,
                 false, null, Vector2.zero, streamingRadiusChunks: 0,
-                tileSlices: new Sprite[] { null });
+                tileSlices: new Sprite[] { null },
+                useSkin: false);
             Assert.AreEqual(1, renderer.ChunkCount);
             Assert.IsTrue(renderer.UpdateStreamingFocus(new Vector2(float.MaxValue, float.MaxValue)));
             Assert.AreEqual(1, renderer.ChunkCount);

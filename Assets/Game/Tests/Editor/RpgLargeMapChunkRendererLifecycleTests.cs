@@ -90,8 +90,9 @@ namespace Rpg.Tests.Editor
         public void BuildForWhitewaterCrossing_WithNullSlicesArray_UsesFallbackPaletteCleanly()
         {
             renderer = RpgLargeMapChunkRenderer.BuildForWhitewaterCrossing(
-                root.transform, WhitewaterCrossingMapLayout.Build(), new Sprite[] { null });
+                root.transform, WhitewaterCrossingMapLayout.Build(), new Sprite[] { null }, useSkin: false);
 
+            Assert.That(renderer.UsedSkin, Is.False);
             Assert.That(renderer.UsedRealArtSlices, Is.False);
             Assert.That(renderer.ChunkCount, Is.EqualTo(6));
             foreach (SpriteRenderer sr in renderer.RootObject.GetComponentsInChildren<SpriteRenderer>())

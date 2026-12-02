@@ -31,7 +31,8 @@ namespace Rpg.Tests.Editor
 
                 Assert.That(host.MapRenderer.ChunkCount, Is.EqualTo(6));
                 Assert.That(host.MapRenderer.LightHaloCount, Is.EqualTo(4));
-                Assert.That(host.MapRenderer.UsedRealArtSlices, Is.True);
+                Assert.That(host.MapRenderer.UsedSkin, Is.True,
+                    "The host map draws generated skin art, not the flat fallback palette.");
                 Assert.That(host.HeroVisual.SpriteRenderer.sprite, Is.Not.Null);
                 Assert.That(host.BeastVisual.SpriteRenderer.sprite, Is.Not.Null);
                 Assert.That(host.AcousticPulseVfxRenderer.enabled, Is.False);

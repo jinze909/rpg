@@ -1,7 +1,10 @@
+using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
 using Rpg.Soundwell;
 using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 namespace Rpg.Tests.Editor
@@ -19,12 +22,25 @@ namespace Rpg.Tests.Editor
 
         private GameObject root;
         private string previousLanguage;
+        // LinchaoTownWalk.Begin switches the shared Soundwell action maps
+        // (gameplay, then UI on arrival) and may create an EventSystem; the
+        // tests put both back so later edit-mode suites see what they left.
+        private InputActionAsset soundwellControls;
+        private readonly List<InputAction> previouslyEnabledActions = new List<InputAction>();
+        private readonly HashSet<EventSystem> previousEventSystems = new HashSet<EventSystem>();
 
         [SetUp]
         public void SetUp()
         {
             previousLanguage = SoundwellUiLocalization.Language;
             SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+            soundwellControls = Resources.Load<InputActionAsset>("Input/SoundwellControls");
+            previouslyEnabledActions.Clear();
+            if (soundwellControls != null)
+                previouslyEnabledActions.AddRange(soundwellControls.Where(action => action.enabled));
+            previousEventSystems.Clear();
+            previousEventSystems.UnionWith(
+                Object.FindObjectsByType<EventSystem>(FindObjectsInactive.Include));
             root = new GameObject("M01 on-location layout root");
         }
 
@@ -33,6 +49,17 @@ namespace Rpg.Tests.Editor
         {
             if (root != null)
                 Object.DestroyImmediate(root);
+            foreach (EventSystem system in Object.FindObjectsByType<EventSystem>(FindObjectsInactive.Include))
+                if (system != null && !previousEventSystems.Contains(system))
+                    Object.DestroyImmediate(system.gameObject);
+            previousEventSystems.Clear();
+            if (soundwellControls != null)
+            {
+                soundwellControls.Disable();
+                foreach (InputAction action in previouslyEnabledActions)
+                    action.Enable();
+            }
+            previouslyEnabledActions.Clear();
             SoundwellUiLocalization.SetLanguage(previousLanguage);
         }
 
@@ -254,6 +281,14 @@ namespace Rpg.Tests.Editor
             Assert.That(Relative(authored, heading.transform).Intersects(PlayerBand), Is.False);
             if (icon != null && icon.gameObject.activeSelf)
                 AssertInside(authored, box, icon.transform, "portrait");
+            // The dark portrait frame shows only with a portrait in it, never
+            // as an empty box when the stage has no sprite.
+            Transform frame = authored.GetComponentsInChildren<Transform>(true)
+                .SingleOrDefault(t => t.name.EndsWith(" portrait frame"));
+            Assert.That(frame, Is.Not.Null, "The on-location view has a portrait frame.");
+            Assert.That(frame.gameObject.activeSelf,
+                Is.EqualTo(icon != null && icon.gameObject.activeSelf),
+                "The portrait frame is shown exactly when the portrait is.");
             if (advance != null)
             {
                 Assert.That(advance.gameObject.activeSelf, Is.True);

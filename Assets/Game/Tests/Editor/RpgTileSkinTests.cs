@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Reflection;
 using NUnit.Framework;
 using Rpg.Soundwell;
 using UnityEngine;
@@ -117,16 +118,129 @@ namespace Rpg.Tests.Editor
             Assert.That(bridgeUnderside, Is.Not.SameAs(quayLedge));
         }
 
+        // Counts how often each distinct face variant is picked for wall cells
+        // that sit directly above open floor (every odd row over an even one).
+        private static List<int> FaceVariantCounts(RpgTileSkin skin, int wall, int floor, out int total)
+        {
+            Func<int, int, int> rows = (x, y) => y < 0 ? -1 : (y % 2 == 0 ? floor : wall);
+            var counts = new Dictionary<Color32[], int>();
+            total = 0;
+            for (int x = 0; x < 64; x++)
+                for (int y = 1; y < 128; y += 2)
+                {
+                    Color32[] face = skin.PixelsFor(wall, x, y, rows);
+                    Assert.That(face, Is.Not.Null);
+                    counts.TryGetValue(face, out int n);
+                    counts[face] = n + 1;
+                    total++;
+                }
+            var sorted = new List<int>(counts.Values);
+            sorted.Sort();
+            return sorted;
+        }
+
         [Test]
-        public void MineCampMapDrawsWithTheSkin()
+        public void RareFromAppliesToWallFaceGroups()
+        {
+            RpgTileSkin skin = Load(RpgTileSkin.UndergroundPath);
+            int floor = (int)SoundwellTileKind.FloorPlain;
+
+            // WallGratingFace: 7 variants, rare from 4 -> the 3 rare ones are
+            // picked for about 8% of face cells, not 3/7 of them.
+            List<int> grating = FaceVariantCounts(skin, (int)SoundwellTileKind.WallGrating, floor, out int total);
+            Assert.That(grating.Count, Is.EqualTo(7), "All grating faces, common and rare, still appear.");
+            int rareGrating = grating[0] + grating[1] + grating[2];
+            Assert.That(rareGrating, Is.LessThan(total * 0.2f),
+                "WallGratingFace's rare variants must stay rare (rare.from = 4).");
+
+            // WallMossFace: 4 variants, rare from 3 -> one rare face.
+            List<int> moss = FaceVariantCounts(skin, (int)SoundwellTileKind.WallMoss, floor, out total);
+            Assert.That(moss.Count, Is.EqualTo(4));
+            Assert.That(moss[0], Is.LessThan(total * 0.15f),
+                "WallMossFace's rare variant must stay rare (rare.from = 3).");
+        }
+
+        [Test]
+        public void FailedLoadIsNotCached()
+        {
+            const string missing = "World/Skins/__missing_skin_probe";
+            FieldInfo field = typeof(RpgTileSkin).GetField("cache", BindingFlags.NonPublic | BindingFlags.Static);
+            Assert.That(field, Is.Not.Null, "RpgTileSkin keeps its per-domain cache in a static 'cache' field.");
+            var cache = (Dictionary<string, RpgTileSkin>)field.GetValue(null);
+
+            Assert.That(RpgTileSkin.Load(missing), Is.Null);
+            Assert.That(cache.ContainsKey(missing), Is.False, "A failed load must not be cached for the domain.");
+
+            RpgTileSkin loaded = Load(RpgTileSkin.UndergroundPath);
+            Assert.That(cache.ContainsKey(RpgTileSkin.UndergroundPath), Is.True);
+            Assert.That(RpgTileSkin.Load(RpgTileSkin.UndergroundPath), Is.SameAs(loaded),
+                "A loaded skin is cached once per domain.");
+        }
+
+        private static void AssertDrawsWithSkin(Func<Transform, RpgLargeMapChunkRenderer> build)
         {
             var root = new GameObject("Skin probe");
             RpgLargeMapChunkRenderer renderer = null;
             try
             {
-                renderer = RpgLargeMapChunkRenderer.BuildForMineCamp(root.transform, M06MineCampMapLayout.Build());
+                renderer = build(root.transform);
                 Assert.That(renderer.UsedSkin, Is.True);
+                Assert.That(renderer.UsedRealArtSlices, Is.False,
+                    "The skin covers every kind on the map, so no authored slice is drawn.");
                 Assert.That(renderer.ChunkCount, Is.GreaterThan(0));
+            }
+            finally
+            {
+                renderer?.Dispose();
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
+        public void MineCampMapDrawsWithTheSkin()
+        {
+            AssertDrawsWithSkin(parent =>
+                RpgLargeMapChunkRenderer.BuildForMineCamp(parent, M06MineCampMapLayout.Build()));
+        }
+
+        [Test]
+        public void RedSaltHarborMapDrawsWithTheSkin()
+        {
+            AssertDrawsWithSkin(parent =>
+                RpgLargeMapChunkRenderer.BuildForRedSaltHarbor(parent, RedSaltHarborMapLayout.Build()));
+        }
+
+        [Test]
+        public void WhitewaterCrossingMapDrawsWithTheSkin()
+        {
+            AssertDrawsWithSkin(parent =>
+                RpgLargeMapChunkRenderer.BuildForWhitewaterCrossing(parent, WhitewaterCrossingMapLayout.Build()));
+        }
+
+        [Test]
+        public void StreamingHarborMapDrawsWithTheSkin()
+        {
+            AssertDrawsWithSkin(parent =>
+                RpgLargeMapChunkRenderer.BuildStreaming(parent, "Skin streaming harbor", 96, 64,
+                    (x, y) => y < 20 ? (int)HarborTileKind.WaterCalm : (int)HarborTileKind.QuayStone,
+                    useHarborPalette: true, lights: null, initialFocusTile: new Vector2(40f, 20f),
+                    streamingRadiusChunks: 1));
+        }
+
+        [Test]
+        public void SkinCanBeSwitchedOffAndTheMapStillRenders()
+        {
+            var root = new GameObject("No-skin probe");
+            RpgLargeMapChunkRenderer renderer = null;
+            try
+            {
+                renderer = RpgLargeMapChunkRenderer.BuildForMineCamp(root.transform, M06MineCampMapLayout.Build(),
+                    new Sprite[] { null }, useSkin: false);
+                Assert.That(renderer.UsedSkin, Is.False);
+                Assert.That(renderer.UsedRealArtSlices, Is.False, "Null slices draw the fallback palette.");
+                Assert.That(renderer.ChunkCount, Is.GreaterThan(0));
+                foreach (SpriteRenderer sr in renderer.RootObject.GetComponentsInChildren<SpriteRenderer>())
+                    Assert.That(sr.sprite, Is.Not.Null);
             }
             finally
             {

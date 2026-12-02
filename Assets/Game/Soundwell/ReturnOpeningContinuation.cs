@@ -693,7 +693,11 @@ namespace Rpg.Soundwell
             meeting?.Dispose();
             westLane?.Dispose();
             dock?.Dispose();
-            ReleaseSceneBackdrop();
+            // The held town walk is a child of this object and is destroyed
+            // with it (its world disposes itself in OnDestroy); deactivating
+            // and destroying a child mid-teardown is not allowed, so only
+            // drop the reference here.
+            sceneBackdrop = null;
             harborVisit?.Dispose();
             qiQueNight?.Dispose();
             luJun?.Dispose();

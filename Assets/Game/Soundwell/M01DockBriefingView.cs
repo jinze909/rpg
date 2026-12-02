@@ -18,6 +18,9 @@ namespace Rpg.Soundwell
         private readonly Font latinFont;
         private readonly RpgPixelArtManifest artManifest;
         private readonly Image stageIcon;
+        // On location only: the dark frame behind the portrait, shown only
+        // while the portrait itself has a sprite.
+        private readonly Image portraitFrame;
         private readonly Text heading;
         private readonly Text dialogue;
         private readonly Button[] choices = new Button[3];
@@ -80,7 +83,7 @@ namespace Rpg.Soundwell
                 SoundwellUiTheme.ClearOverlayBackdrop(canvasObject, authoredView);
                 SoundwellUiTheme.CreateBorderedPanel(authoredView, "M01 dock dialogue box",
                     SoundwellUiTheme.DialogueBoxPosition, SoundwellUiTheme.DialogueBoxSize);
-                SoundwellUiTheme.CreateBorderedPanel(authoredView, "M01 dock portrait frame",
+                portraitFrame = SoundwellUiTheme.CreateBorderedPanel(authoredView, "M01 dock portrait frame",
                     SoundwellUiTheme.DialoguePortraitPosition,
                     SoundwellUiTheme.DialoguePortraitSize + new Vector2(6f, 6f),
                     SoundwellUiTheme.DialoguePortraitColor);
@@ -179,6 +182,8 @@ namespace Rpg.Soundwell
             }
             if (stageIcon != null)
                 RpgStoryArtResolver.ApplyPixelSprite(stageIcon, ResolveStageSprite());
+            if (portraitFrame != null)
+                portraitFrame.gameObject.SetActive(stageIcon != null && stageIcon.gameObject.activeSelf);
             bool chinese = SoundwellUiLocalization.Language == SoundwellUiLocalization.Chinese;
             Font font = SoundwellUiLocalization.PresentationFont(latinFont);
             M01DockBeat beat = M01DockBriefingDialogue.Describe(briefing, chinese);
