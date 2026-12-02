@@ -1907,10 +1907,26 @@ namespace Rpg.Soundwell
                 return;
             // A story scene that plays in a tile-map world (S00, M00) is
             // captured as the player sees it: world camera plus its canvas.
-            RpgStageWorld world = canvas != null && canvas.transform.parent != null
-                ? canvas.transform.parent.GetComponentInChildren<RpgStageWorld>(false)
-                : null;
-            if (world != null && world.WorldCamera != null && world.Presents(canvas))
+            // A scene that plays on location (over a held town walk) is a
+            // sibling of that world's owner and is captured the same way.
+            RpgStageWorld world = null;
+            if (canvas != null && canvas.transform.parent != null)
+            {
+                foreach (RpgStageWorld candidate in
+                    canvas.transform.parent.GetComponentsInChildren<RpgStageWorld>(false))
+                {
+                    if (candidate == null || candidate.IsDisposed || candidate.WorldCamera == null)
+                        continue;
+                    if (candidate.Presents(canvas))
+                    {
+                        world = candidate;
+                        break;
+                    }
+                    if (world == null && candidate.HostsScene)
+                        world = candidate;
+                }
+            }
+            if (world != null)
             {
                 CaptureWorldWithCanvas(world, canvas, stage);
                 return;
