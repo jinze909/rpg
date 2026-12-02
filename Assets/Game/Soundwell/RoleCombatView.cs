@@ -17,8 +17,10 @@ namespace Rpg.Soundwell
         private readonly UnityEngine.UI.Text[] captions = new UnityEngine.UI.Text[3];
         private readonly OrkRoleEncounter encounter;
         private readonly Canvas canvas;
+        private readonly UnityEngine.UI.CanvasScaler scaler;
         private int focusedActor = -2;
-        private float lastAspect;
+        private int lastWidth, lastHeight;
+        private float lastScale;
         private bool disposed;
 
         public Canvas Canvas => canvas;
@@ -42,7 +44,7 @@ namespace Rpg.Soundwell
             canvas = canvasObject.GetComponent<Canvas>();
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
             canvas.sortingOrder = 180;
-            var scaler = canvasObject.AddComponent<UnityEngine.UI.CanvasScaler>();
+            scaler = canvasObject.AddComponent<UnityEngine.UI.CanvasScaler>();
             scaler.uiScaleMode = UnityEngine.UI.CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scaler.referenceResolution = new Vector2(960f, 540f);
             scaler.matchWidthOrHeight = 0.5f;
@@ -110,10 +112,8 @@ namespace Rpg.Soundwell
                 encounter.Leave();
                 return;
             }
-            if (encounter.Party == null || encounter.Party.Beast == null || encounter.Party.Beast.Status == null)
-                return;
-            if (encounter.Party.Beast.Status.IsDead)
-                encounter.Leave();
+            if (index == 0 && encounter.CanContinue)
+                encounter.ContinueAfterBattle();
             else
                 encounter.Choose(index);
         }
@@ -149,6 +149,8 @@ namespace Rpg.Soundwell
         {
             if (disposed || IsDestroyedExternally())
                 return;
+            // A very wide, short window must still leave vertical room for the arena.
+            scaler.matchWidthOrHeight = Screen.width * 9f > Screen.height * 16f ? 1f : 0.5f;
             Canvas.ForceUpdateCanvases();
             var canvasRect = canvas.transform as RectTransform;
             float rawWidth = canvasRect != null ? canvasRect.rect.width - 20f : 940f;
@@ -182,22 +184,17 @@ namespace Rpg.Soundwell
             }
             exchange.rectTransform.anchoredPosition = new Vector2(0, 119);
             exchange.rectTransform.sizeDelta = new Vector2(width - 18, 33);
-            foreach (var label in captions)
-            {
-                label.rectTransform.sizeDelta = new Vector2(width / 3f - 22, 34);
-                label.resizeTextForBestFit = true;
-                label.resizeTextMinSize = 11;
-            }
-            Camera camera = Camera.main;
-            if (camera != null)
-            {
-                float scale = canvas.scaleFactor;
-                if (float.IsNaN(scale) || float.IsInfinity(scale) || scale <= 0f)
-                    scale = 1f;
-                float lower = 160f * scale / Mathf.Max(1, Screen.height);
-                float upper = 106f * scale / Mathf.Max(1, Screen.height);
-                camera.rect = new Rect(0, lower, 1, Mathf.Max(0.25f, 1f - lower - upper));
-            }
+            // CreateButton already stretches the caption within the button's
+            // inset. Changing its sizeDelta here would extend the text past it.
+            lastWidth = Screen.width;
+            lastHeight = Screen.height;
+            lastScale = canvas.scaleFactor;
+            float scale = !float.IsNaN(lastScale) && !float.IsInfinity(lastScale) && lastScale > 0f
+                ? lastScale : 1f;
+            SoundwellPixelViewport.Fit(Camera.main,
+                (bottom.sizeDelta.y + bottom.anchoredPosition.y) * scale,
+                (top.sizeDelta.y - top.anchoredPosition.y) * scale,
+                new Vector2Int(160, 96));
         }
 
         public void Refresh(string lastExchange, bool ending)
@@ -212,10 +209,9 @@ namespace Rpg.Soundwell
             {
                 return;
             }
-            float aspect = (float)Screen.width / Mathf.Max(1, Screen.height);
-            if (!float.IsNaN(aspect) && !float.IsInfinity(aspect) && !Mathf.Approximately(aspect, lastAspect))
+            if (Screen.width != lastWidth || Screen.height != lastHeight ||
+                !Mathf.Approximately(canvas.scaleFactor, lastScale))
             {
-                lastAspect = aspect;
                 Layout();
                 if (disposed || IsDestroyedExternally())
                 {
@@ -258,7 +254,7 @@ namespace Rpg.Soundwell
             bool beastDead = encounter.Party.Beast.Status != null && encounter.Party.Beast.Status.IsDead;
             captions[0].text = ending
                 ? beastDead
-                    ? (zh ? "救出测路人" : "Rescue surveyor")
+                    ? (zh ? "去找测路人" : "Find the surveyor")
                     : (zh ? "回港整队" : "Regroup")
                 : pair[0];
             captions[1].text = pair[1];
@@ -267,11 +263,15 @@ namespace Rpg.Soundwell
             commands[0].interactable = !encounter.IsPresenting && (ending || encounter.CanChoose(0));
             commands[1].interactable = !ending && encounter.CanChoose(1);
             commands[2].interactable = !encounter.IsPresenting;
-            if (active != focusedActor && active >= 0 && !encounter.IsPresenting)
+            int focusState = ending ? -3 : active;
+            if (focusState != focusedActor && (ending || active >= 0) && !encounter.IsPresenting)
             {
-                focusedActor = active;
-                SoundwellInputAdapter.KeepDialogFocus(canvasObject.transform,
-                    commands[0].interactable ? commands[0] : commands[1]);
+                focusedActor = focusState;
+                if (ending && UnityEngine.EventSystems.EventSystem.current != null)
+                    UnityEngine.EventSystems.EventSystem.current.SetSelectedGameObject(commands[0].gameObject);
+                else
+                    SoundwellInputAdapter.KeepDialogFocus(canvasObject.transform,
+                        commands[0].interactable ? commands[0] : commands[1]);
             }
         }
 

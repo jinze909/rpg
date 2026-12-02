@@ -10,6 +10,7 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnityEngine.InputSystem;
 using UnityEngine.TestTools;
 
 namespace Rpg.Tests.Editor
@@ -19,9 +20,9 @@ namespace Rpg.Tests.Editor
         [UnityTest, Timeout(240000)]
         public IEnumerator VisibleEntryPlaysRealInterruptAndPunishExchange()
         {
-            EditorSceneManager.OpenScene("Assets/Game/Scenes/Bootstrap.unity", OpenSceneMode.Single);
-            yield return new EnterPlayMode();
-            yield return RunVisibleEntryExchange();
+            EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            yield return new EnterPlayMode(expectDomainReload: true);
+            yield return RunWithKeyboard();
             yield return new ExitPlayMode();
         }
 
@@ -59,7 +60,29 @@ namespace Rpg.Tests.Editor
             receive(encounter);
         }
 
-        private static IEnumerator RunVisibleEntryExchange()
+        private static IEnumerator RunWithKeyboard()
+        {
+            // Install the test runtime before Bootstrap binds its action maps.
+            // A real editor keyboard is disabled when its window lacks focus.
+            var input = new InputTestFixture();
+            input.Setup();
+            try
+            {
+                // Configure the test device before registering it in the
+                // unfocused editor. The fixture restores both settings.
+                InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
+                InputSystem.settings.updateMode = InputSettings.UpdateMode.ProcessEventsManually;
+                var keyboard = InputSystem.AddDevice<Keyboard>();
+                yield return SceneManager.LoadSceneAsync(SoundwellEntrance.BootstrapSceneName);
+                yield return RunVisibleEntryExchange(input, keyboard);
+            }
+            finally
+            {
+                input.TearDown();
+            }
+        }
+
+        private static IEnumerator RunVisibleEntryExchange(InputTestFixture input, Keyboard keyboard)
         {
             OrkRoleEncounter encounter = null;
             yield return OpenVisibleRoleEncounter(value => encounter = value);
@@ -171,12 +194,94 @@ namespace Rpg.Tests.Editor
             yield return PlayUntil(encounter, () => encounter.Party.Beast.Status.IsDead, interrupt: true);
             yield return Wait(() => !encounter.Party.BattleInProgress && !encounter.IsPresenting, "ORK victory");
             Capture(encounter, "role-03-rescue-victory");
+            Assert.That(OrkPartyBridge.RescueSettled, Is.False, "Victory alone does not rescue the surveyor.");
+            yield return Wait(() => encounter.CanContinue, "open the victory action");
             encounter.View.PrimaryButton.onClick.Invoke();
-            yield return Wait(() => SceneManager.GetActiveScene().name == SoundwellEntrance.BootstrapSceneName,
-                "rescue return");
+            yield return Wait(() => encounter.Aftermath != null, "return movement to the surviving party");
+            // Explicit input updates keep this path deterministic when the
+            // headless editor's test coroutine and GameView advance separately.
+            encounter.enabled = false;
+            yield return WalkTheRescue(encounter, input, keyboard);
             Assert.That(OrkPartyBridge.RescueSettled, Is.True);
             Assert.That(Maki.Game.Variables.GetInt(SoundwellSignalKeys.RescueKey), Is.EqualTo(1));
             LogAssert.NoUnexpectedReceived();
+        }
+
+        private static IEnumerator WalkTheRescue(OrkRoleEncounter encounter,
+            InputTestFixture input, Keyboard keyboard)
+        {
+            var rescue = encounter.Aftermath;
+            Assert.That(SceneManager.GetActiveScene().name, Is.EqualTo(SoundwellEntrance.SceneName));
+            var members = encounter.Party.Members;
+            int[] before = members.Select(member => member.Status[OrkPartyBridge.ExperienceStatus].GetValue()).ToArray();
+            yield return PressInteraction(rescue, input, keyboard);
+            Assert.That(rescue.Escorting || rescue.Rescued, Is.False,
+                "An interaction across the room must not pick up the surveyor.");
+            yield return WalkAxis(rescue, input, keyboard, 43.5f, horizontal: true);
+            yield return PressInteraction(rescue, input, keyboard);
+            Assert.That(rescue.Escorting, Is.True, "The nearby surveyor must follow.");
+            Assert.That(OrkPartyBridge.RescueSettled, Is.False);
+            yield return WalkAxis(rescue, input, keyboard, 36.5f, horizontal: true);
+            yield return WalkAxis(rescue, input, keyboard, 11.5f, horizontal: false);
+            yield return WalkAxis(rescue, input, keyboard, 46.5f, horizontal: true);
+            yield return PressInteraction(rescue, input, keyboard);
+            Assert.That(rescue.GateOpen, Is.True, "Hauling the cable must raise the gate.");
+            Assert.That(OrkPartyBridge.RescueSettled, Is.False);
+            Capture(rescue.Canvas, "role-04-evacuation");
+            yield return WalkAxis(rescue, input, keyboard, 78.5f, horizontal: true);
+            Assert.That(Vector2.Distance(rescue.SurveyorPosition, rescue.Position), Is.LessThan(1.7f));
+            yield return PressInteraction(rescue, input, keyboard);
+            Assert.That(rescue.Rescued && OrkPartyBridge.RescueSettled, Is.True,
+                "Reward follows the surveyor's actual arrival at the ladder.");
+            int[] after = members.Select(member => member.Status[OrkPartyBridge.ExperienceStatus].GetValue()).ToArray();
+            Assert.That(after, Is.EqualTo(before.Select(x => x + OrkPartyBridge.RescueExperience).ToArray()));
+            yield return PressInteraction(rescue, input, keyboard);
+            yield return Wait(() => SceneManager.GetActiveScene().name == SoundwellEntrance.BootstrapSceneName,
+                "return from the completed evacuation");
+            Assert.That(members.Select(member => member.Status[OrkPartyBridge.ExperienceStatus].GetValue()).ToArray(),
+                Is.EqualTo(after), "Leaving after the reward must never award it again.");
+        }
+
+        private static IEnumerator WalkAxis(SoundwellRescueAftermath rescue, InputTestFixture input, Keyboard keyboard,
+            float target, bool horizontal)
+        {
+            float Coordinate() => horizontal ? rescue.Position.x : rescue.Position.y;
+            bool positive = target > Coordinate();
+            Key direction = horizontal ? (positive ? Key.D : Key.A) : (positive ? Key.W : Key.S);
+            input.Press(keyboard[direction]);
+            InputSystem.Update();
+            Assert.That(keyboard[direction].isPressed, Is.True, "The test keyboard must receive the move press.");
+            Assert.That(SoundwellInputAdapter.IsGameplayContextActive, Is.True,
+                "Evacuation must enable the production gameplay action map.");
+            var movement = SoundwellInputAdapter.ReadGameplay();
+            Assert.That(movement.Movement.sqrMagnitude, Is.GreaterThan(0.8f),
+                "Movement must be read from the real gameplay action.");
+            bool StillWalking() => (positive ? target - Coordinate() : Coordinate() - target) > 0.12f;
+            float deadline = Time.realtimeSinceStartup + 15f;
+            while (StillWalking())
+            {
+                Assert.That(Time.realtimeSinceStartup, Is.LessThan(deadline),
+                    $"Evacuation path stalled at {rescue.Position} while walking toward {target} along {direction}.");
+                for (int step = 0; step < 4 && StillWalking(); step++)
+                    rescue.Tick(movement, 1f / 60f);
+                yield return null;
+            }
+            input.Release(keyboard[direction]);
+            InputSystem.Update();
+            yield return null;
+        }
+
+        private static IEnumerator PressInteraction(SoundwellRescueAftermath rescue,
+            InputTestFixture input, Keyboard keyboard)
+        {
+            input.Press(keyboard.eKey);
+            InputSystem.Update();
+            SoundwellControlFrame controls = SoundwellInputAdapter.ReadGameplay();
+            Assert.That(controls.Ring, Is.True, "The real Gameplay interaction must read the E press.");
+            rescue.Tick(controls, 0f);
+            input.Release(keyboard.eKey);
+            InputSystem.Update();
+            yield return null;
         }
 
         private static IEnumerator RunUninterruptedLunge()
@@ -319,7 +424,10 @@ namespace Rpg.Tests.Editor
         }
 
         private static void Capture(OrkRoleEncounter encounter, string name,
-            SpriteRenderer visibleBeast = null)
+            SpriteRenderer visibleBeast = null) =>
+            Capture(encounter.View.Canvas, name, visibleBeast);
+
+        private static void Capture(Canvas hud, string name, SpriteRenderer visibleBeast = null)
         {
             const int width = 960, height = 540;
             Camera camera = Camera.main;
@@ -342,7 +450,6 @@ namespace Rpg.Tests.Editor
             var uiObject = new GameObject("Role evidence camera", typeof(Camera));
             var uiCamera = uiObject.GetComponent<Camera>();
             uiCamera.enabled = false;
-            var hud = encounter.View.Canvas;
             var previousMode = hud.renderMode;
             var previousCamera = hud.worldCamera;
             float previousPlane = hud.planeDistance;
