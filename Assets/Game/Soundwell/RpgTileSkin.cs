@@ -1,0 +1,204 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace Rpg.Soundwell
+{
+    [Serializable]
+    internal sealed class RpgTileSkinFaceData
+    {
+        public string wall;
+        public string face;
+    }
+
+    [Serializable]
+    internal sealed class RpgTileSkinRareData
+    {
+        public string group;
+        public int from;
+    }
+
+    [Serializable]
+    internal sealed class RpgTileSkinData
+    {
+        public int pixelsPerUnit;
+        public int width;
+        public int height;
+        public RpgStageAtlasSpriteData[] sprites;
+        public string[] kinds;
+        public string[] walls;
+        public RpgTileSkinFaceData[] faces;
+        public RpgTileSkinRareData[] rare;
+    }
+
+    /// <summary>
+    /// A generated look for the tile-kind maps (SoundwellTileKind or
+    /// HarborTileKind) drawn by RpgLargeMapChunkRenderer: several 16x16
+    /// variants per kind picked per cell, rare detailed variants, a front
+    /// face for walls whose lower neighbour is open, and a soft shadow on
+    /// floor directly under a wall. Pure data and pixels; the layouts and
+    /// their walkability never change.
+    /// </summary>
+    public sealed class RpgTileSkin
+    {
+        public const string UndergroundPath = "World/Skins/underground_skin";
+        public const string HarborPath = "World/Skins/harbor_skin";
+        public const int TilePixels = 16;
+        private const int RarePercent = 8;
+        private const int ShadowRows = 4;
+
+        private readonly Color32[][][] variants;
+        private readonly Color32[][][] faceVariants;
+        private readonly int[] rareFrom;
+        private readonly bool[] walls;
+
+        public int KindCount => variants.Length;
+
+        private RpgTileSkin(Color32[][][] variants, Color32[][][] faceVariants, int[] rareFrom, bool[] walls)
+        {
+            this.variants = variants;
+            this.faceVariants = faceVariants;
+            this.rareFrom = rareFrom;
+            this.walls = walls;
+        }
+
+        private static readonly Dictionary<string, RpgTileSkin> cache = new Dictionary<string, RpgTileSkin>();
+
+        /// <summary>Load (once per domain) a skin from Resources; null when missing or invalid.</summary>
+        public static RpgTileSkin Load(string resourcePath)
+        {
+            if (string.IsNullOrEmpty(resourcePath))
+                return null;
+            if (cache.TryGetValue(resourcePath, out RpgTileSkin cached))
+                return cached;
+            RpgTileSkin skin = LoadUncached(resourcePath);
+            cache[resourcePath] = skin;
+            return skin;
+        }
+
+        private static RpgTileSkin LoadUncached(string resourcePath)
+        {
+            var texture = Resources.Load<Texture2D>(resourcePath);
+            var text = Resources.Load<TextAsset>(resourcePath);
+            if (texture == null || text == null || !texture.isReadable)
+                return null;
+            RpgTileSkinData data = JsonUtility.FromJson<RpgTileSkinData>(text.text);
+            if (data == null || data.sprites == null || data.kinds == null || data.kinds.Length == 0)
+                return null;
+
+            var groups = new Dictionary<string, List<Color32[]>>(StringComparer.Ordinal);
+            foreach (RpgStageAtlasSpriteData entry in data.sprites)
+            {
+                if (entry == null || entry.w != TilePixels || entry.h != TilePixels ||
+                    entry.x < 0 || entry.y < 0 || entry.x + entry.w > texture.width ||
+                    entry.y + entry.h > texture.height)
+                    continue;
+                string group = string.IsNullOrEmpty(entry.group) ? entry.name : entry.group;
+                Color[] raw = texture.GetPixels(entry.x, entry.y, TilePixels, TilePixels);
+                var pixels = new Color32[raw.Length];
+                for (int i = 0; i < raw.Length; i++)
+                    pixels[i] = raw[i];
+                if (!groups.TryGetValue(group, out List<Color32[]> list))
+                    groups[group] = list = new List<Color32[]>();
+                list.Add(pixels);
+            }
+
+            int kinds = data.kinds.Length;
+            var kindVariants = new Color32[kinds][][];
+            var kindFaces = new Color32[kinds][][];
+            var rare = new int[kinds];
+            var wallKinds = new bool[kinds];
+            var wallNames = new HashSet<string>(data.walls ?? Array.Empty<string>(), StringComparer.Ordinal);
+            var faceOf = new Dictionary<string, string>(StringComparer.Ordinal);
+            if (data.faces != null)
+                foreach (RpgTileSkinFaceData face in data.faces)
+                    if (face != null && !string.IsNullOrEmpty(face.wall) && !string.IsNullOrEmpty(face.face))
+                        faceOf[face.wall] = face.face;
+            var rareOf = new Dictionary<string, int>(StringComparer.Ordinal);
+            if (data.rare != null)
+                foreach (RpgTileSkinRareData entry in data.rare)
+                    if (entry != null && !string.IsNullOrEmpty(entry.group))
+                        rareOf[entry.group] = entry.from;
+
+            int usable = 0;
+            for (int id = 0; id < kinds; id++)
+            {
+                string name = data.kinds[id];
+                if (string.IsNullOrEmpty(name) || !groups.TryGetValue(name, out List<Color32[]> list))
+                    continue;
+                kindVariants[id] = list.ToArray();
+                rare[id] = rareOf.TryGetValue(name, out int from) && from > 0 && from < list.Count
+                    ? from : list.Count;
+                wallKinds[id] = wallNames.Contains(name);
+                if (faceOf.TryGetValue(name, out string faceGroup) &&
+                    groups.TryGetValue(faceGroup, out List<Color32[]> faces) && faces.Count > 0)
+                    kindFaces[id] = faces.ToArray();
+                usable++;
+            }
+            return usable > 0 ? new RpgTileSkin(kindVariants, kindFaces, rare, wallKinds) : null;
+        }
+
+        public bool HasKind(int kind) => kind >= 0 && kind < variants.Length && variants[kind] != null;
+
+        public bool IsWall(int kind) => kind >= 0 && kind < walls.Length && walls[kind];
+
+        internal static uint CellHash(int x, int y)
+        {
+            unchecked
+            {
+                uint n = (uint)(x * 73856093) ^ (uint)(y * 19349663);
+                n = (n ^ (n >> 13)) * 1274126177u;
+                return n ^ (n >> 16);
+            }
+        }
+
+        /// <summary>
+        /// The 16x16 pixels (bottom row first, like Texture2D) for the tile of
+        /// this kind at (x, y), or null when the skin does not cover the kind.
+        /// tileAt reads neighbours; it returns -1 outside the map.
+        /// </summary>
+        public Color32[] PixelsFor(int kind, int x, int y, Func<int, int, int> tileAt)
+        {
+            if (!HasKind(kind))
+                return null;
+            Color32[][] pool = variants[kind];
+            if (IsWall(kind) && faceVariants[kind] != null)
+            {
+                int below = tileAt(x, y - 1);
+                if (below >= 0 && !IsWall(below))
+                    pool = faceVariants[kind];
+            }
+            uint h = CellHash(x, y);
+            int common = pool == variants[kind] ? rareFrom[kind] : pool.Length;
+            int index;
+            if (common < pool.Length && (h % 100) < RarePercent)
+                index = common + (int)((h >> 8) % (uint)(pool.Length - common));
+            else
+                index = (int)((h >> 8) % (uint)Mathf.Max(1, common));
+            return pool[index];
+        }
+
+        /// <summary>Darken the top rows of an open tile that sits directly under a wall.</summary>
+        public void ApplyWallShadow(Color32[] dest, int destWidth, int ox, int oy, int kind, int x, int y,
+            Func<int, int, int> tileAt)
+        {
+            if (IsWall(kind))
+                return;
+            int above = tileAt(x, y + 1);
+            if (above < 0 || !IsWall(above))
+                return;
+            for (int row = 0; row < ShadowRows; row++)
+            {
+                // Texture rows run bottom-up: the tile's top row is TilePixels - 1.
+                int ty = TilePixels - 1 - row;
+                float k = 0.55f + 0.1f * row;
+                int start = (oy + ty) * destWidth + ox;
+                for (int px = 0; px < TilePixels; px++)
+                {
+                    Color32 c = dest[start + px];
+                    dest[start + px] = new Color32((byte)(c.r * k), (byte)(c.g * k), (byte)(c.b * k), c.a);
+                }
+            }
+        }
+    }
+}

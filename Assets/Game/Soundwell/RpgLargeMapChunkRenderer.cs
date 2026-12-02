@@ -61,6 +61,9 @@ namespace Rpg.Soundwell
         public bool IsStreaming => isStreaming;
         public int StreamingRadiusChunks => streamingRadiusChunks;
         public bool UsedRealArtSlices { get; }
+        /// <summary>True when a generated tile skin (variants, wall faces, shadows) drew the map.</summary>
+        public bool UsedSkin => skin != null;
+        private readonly RpgTileSkin skin;
         public bool IsDisposed => disposed || rootObject == null;
 
         public static RpgLargeMapChunkRenderer BuildForSoundwell(Transform parent,
@@ -78,7 +81,8 @@ namespace Rpg.Soundwell
                 resolvedSlices,
                 streaming: false,
                 initialFocusTile: Vector2.zero,
-                streamingRadius: 0);
+                streamingRadius: 0,
+                skin: RpgTileSkin.Load(RpgTileSkin.UndergroundPath));
         }
 
         public static RpgLargeMapChunkRenderer BuildForRedSaltHarbor(Transform parent,
@@ -96,7 +100,8 @@ namespace Rpg.Soundwell
                 resolvedSlices,
                 streaming: false,
                 initialFocusTile: Vector2.zero,
-                streamingRadius: 0);
+                streamingRadius: 0,
+                skin: RpgTileSkin.Load(RpgTileSkin.HarborPath));
         }
 
         /// <summary>
@@ -119,7 +124,8 @@ namespace Rpg.Soundwell
                 resolvedSlices,
                 streaming: false,
                 initialFocusTile: Vector2.zero,
-                streamingRadius: 0);
+                streamingRadius: 0,
+                skin: RpgTileSkin.Load(RpgTileSkin.UndergroundPath));
         }
 
         public static RpgLargeMapChunkRenderer BuildForWhitewaterCrossing(Transform parent,
@@ -137,7 +143,8 @@ namespace Rpg.Soundwell
                 resolvedSlices,
                 streaming: false,
                 initialFocusTile: Vector2.zero,
-                streamingRadius: 0);
+                streamingRadius: 0,
+                skin: RpgTileSkin.Load(RpgTileSkin.HarborPath));
         }
 
         /// <summary>
@@ -178,7 +185,8 @@ namespace Rpg.Soundwell
                 mapWidth, mapHeight, tileIndexAt, palette, lights, resolvedSlices,
                 streaming: true,
                 initialFocusTile: safeFocus,
-                streamingRadius: streamingRadiusChunks);
+                streamingRadius: streamingRadiusChunks,
+                skin: RpgTileSkin.Load(useHarborPalette ? RpgTileSkin.HarborPath : RpgTileSkin.UndergroundPath));
         }
 
         private RpgLargeMapChunkRenderer(Transform parent, string rootName,
@@ -188,8 +196,10 @@ namespace Rpg.Soundwell
             Sprite[] tileSlices,
             bool streaming,
             Vector2 initialFocusTile,
-            int streamingRadius)
+            int streamingRadius,
+            RpgTileSkin skin = null)
         {
+            this.skin = skin;
             this.mapWidth = mapWidth;
             this.mapHeight = mapHeight;
             chunkGridWidth = 1 + (mapWidth - 1) / ChunkSizeTiles;
@@ -312,12 +322,18 @@ namespace Rpg.Soundwell
             {
                 for (int tx = 0; tx < tilesW; tx++)
                 {
-                    int tileId = tileIndexAt(originX + tx, originY + ty);
-                    Color32[] src = (cachedSlicePixels != null && tileId >= 0 && tileId < cachedSlicePixels.Length)
-                        ? cachedSlicePixels[tileId]
-                        : null;
+                    int gx = originX + tx;
+                    int gy = originY + ty;
+                    int tileId = tileIndexAt(gx, gy);
+                    Color32[] src = skin != null ? skin.PixelsFor(tileId, gx, gy, SafeTileAt) : null;
+                    if (src == null)
+                        src = (cachedSlicePixels != null && tileId >= 0 && tileId < cachedSlicePixels.Length)
+                            ? cachedSlicePixels[tileId]
+                            : null;
                     Color32 baseColor = fallbackPalette(tileId);
                     BlitTile(pixels, texW, tx * TilePixels, ty * TilePixels, src, baseColor);
+                    skin?.ApplyWallShadow(pixels, texW, tx * TilePixels, ty * TilePixels,
+                        tileId, gx, gy, SafeTileAt);
                 }
             }
 
@@ -339,6 +355,10 @@ namespace Rpg.Soundwell
 
             activeChunks[chunkCoord] = new ChunkHandle(chunkObj, sr, sprite, tex);
         }
+
+        // Neighbour reads for skins: -1 outside the map.
+        private int SafeTileAt(int x, int y) =>
+            x < 0 || y < 0 || x >= mapWidth || y >= mapHeight ? -1 : tileIndexAt(x, y);
 
         private void UnloadChunk(Vector2Int chunkCoord)
         {
