@@ -1859,12 +1859,23 @@ namespace Rpg.Tests.Editor
             // Keep the final Attack's real gamepad Submit held until the victory offer appears.
             while (continueButton != null && !continueButton.gameObject.activeInHierarchy &&
                    Time.realtimeSinceStartup < deadline)
+            {
+                Assert.That(defence.IsActive && hud != null, Is.True,
+                    "A held final Attack must not invoke a stale retreat callback.");
                 yield return null;
+            }
+            Assert.That(defence.IsActive && hud != null, Is.True,
+                "The battle HUD must survive the terminal ORK result.");
+            Assert.That(party.EncounterWon, Is.True,
+                $"Native ORK victory must resolve before offering Continue. InProgress={party.BattleInProgress}, " +
+                $"Failed={party.EncounterFailed}, EnemyDead={enemy.Status.IsDead}.");
             Assert.That(continueButton != null && continueButton.gameObject.activeInHierarchy, Is.True,
                 "Victory must retain its HUD until a separate player confirmation.");
-            Assert.That(party.EncounterWon, Is.True);
             Assert.That(continueButton.IsInteractable(), Is.False,
                 "A held combat Submit cannot immediately confirm victory.");
+            var retreatButton = hud.transform.Find("S00 ORK retreat").GetComponent<Button>();
+            Assert.That(retreatButton.IsInteractable(), Is.False,
+                "A held combat Submit cannot retreat from an earned victory.");
             Assert.That(stage.ThirdBellStarted, Is.False);
             input.Release(pad.buttonSouth);
             deadline = Time.realtimeSinceStartup + 6f;
@@ -1874,6 +1885,8 @@ namespace Rpg.Tests.Editor
             Assert.That(continueButton != null && continueButton.IsInteractable(), Is.True,
                 "A released Submit must arm the real victory confirmation.");
             Assert.That(stage.ThirdBellStarted, Is.False);
+            Assert.That(retreatButton.IsInteractable(), Is.True,
+                "Releasing the held Submit restores the voluntary leave option.");
             EventSystem.current.SetSelectedGameObject(continueButton.gameObject);
             input.Press(pad.buttonSouth);
             yield return null;

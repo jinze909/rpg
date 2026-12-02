@@ -57,6 +57,7 @@ namespace Rpg.Soundwell
         private bool commandSubmitFence;
         private int commandSubmitFrame;
         private bool victoryArmed;
+        private bool victoryPresented;
         private int victoryShownFrame;
         private Button commandFocusAfterExchange;
         private float layoutAspect = -1f;
@@ -223,9 +224,16 @@ namespace Rpg.Soundwell
                 PresentExchange();
                 if (party.EncounterWon)
                 {
-                    yield return new WaitForSecondsRealtime(ExchangeSeconds);
-                    PresentExchange();
+                    // The native ORK result owns the offer, not the timing of the final pose.
                     ShowVictory();
+                    float finishAt = Time.realtimeSinceStartup + ExchangeSeconds;
+                    while (active && Time.realtimeSinceStartup < finishAt)
+                    {
+                        PresentExchange();
+                        yield return null;
+                    }
+                    if (active)
+                        PresentExchange();
                     yield break;
                 }
 
@@ -435,6 +443,8 @@ namespace Rpg.Soundwell
         {
             retryArmed = canRetry;
             victoryArmed = false;
+            victoryPresented = false;
+            retreatButton.interactable = true;
             SetReadout(english, chinese);
             attackButton.gameObject.SetActive(false);
             guardButton.gameObject.SetActive(false);
@@ -447,6 +457,9 @@ namespace Rpg.Soundwell
 
         private void ShowVictory()
         {
+            if (!active || victoryPresented || party == null || !party.EncounterWon)
+                return;
+            victoryPresented = true;
             retryArmed = false;
             victoryArmed = false;
             victoryShownFrame = Time.frameCount;
@@ -457,6 +470,7 @@ namespace Rpg.Soundwell
             retryButton.gameObject.SetActive(false);
             continueButton.interactable = false;
             continueButton.gameObject.SetActive(true);
+            retreatButton.interactable = false;
             retreatButton.gameObject.SetActive(true);
             EventSystem eventSystem = EventSystem.current;
             if (eventSystem != null && ShouldClearRetiredHudFocus(
@@ -503,7 +517,9 @@ namespace Rpg.Soundwell
 
         private void Retreat()
         {
-            if (commandSubmitFence)
+            // A queued callback from the final attack must not discard an earned
+            // victory before its separate input handoff. Ordinary retreat remains available.
+            if (commandSubmitFence || (!victoryArmed && party != null && party.EncounterWon))
                 return;
             Complete(false);
         }
@@ -526,6 +542,7 @@ namespace Rpg.Soundwell
                 return;
             victoryArmed = true;
             continueButton.interactable = true;
+            retreatButton.interactable = true;
             EventSystem eventSystem = EventSystem.current;
             if (eventSystem != null && (eventSystem.currentSelectedGameObject == null ||
                 !eventSystem.currentSelectedGameObject.activeInHierarchy))
@@ -562,6 +579,7 @@ namespace Rpg.Soundwell
             retryArmed = false;
             commandSubmitFence = false;
             victoryArmed = false;
+            victoryPresented = false;
             if (encounterRoutine != null)
             {
                 StopCoroutine(encounterRoutine);
@@ -661,6 +679,10 @@ namespace Rpg.Soundwell
         {
             if (hud == null)
                 return;
+            // Observe the same native result even if the encounter coroutine is
+            // between presentation frames. ShowVictory is idempotent.
+            if (active && !victoryPresented && party != null && party.EncounterWon)
+                ShowVictory();
             RefreshSubmitFence();
             // Keep the real overlay playable after a window resize or
             // orientation change; do not touch ORK turns or input focus.
