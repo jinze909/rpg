@@ -1,6 +1,8 @@
 using System;
 using NUnit.Framework;
 using Rpg.Soundwell;
+using UnityEditor;
+using UnityEditor.SceneManagement;
 using UnityEngine;
 
 namespace Rpg.Tests.Editor
@@ -76,11 +78,13 @@ namespace Rpg.Tests.Editor
         [Test]
         public void PlayAttachesLooping2DAudioSourceWithoutAutoPlayInEditMode()
         {
+            bool wasDirty = EditorSceneManager.GetActiveScene().isDirty;
             GameObject host = null;
             AudioClip clip = null;
             try
             {
-                host = new GameObject("RpgAmbience play probe");
+                host = EditorUtility.CreateGameObjectWithHideFlags(
+                    "RpgAmbience play probe", HideFlags.HideAndDontSave);
                 clip = RpgAmbience.HarborDay(5, 0.5f);
 
                 AudioSource source = RpgAmbience.Play(host, clip, 0.35f);
@@ -99,6 +103,8 @@ namespace Rpg.Tests.Editor
                     UnityEngine.Object.DestroyImmediate(host);
                 DestroyClip(clip);
             }
+            Assert.That(EditorSceneManager.GetActiveScene().isDirty, Is.EqualTo(wasDirty),
+                "EditMode ambience test must not dirty the active editor scene.");
         }
 
         private static void AssertClipMetadataAndWaveform(AudioClip clip, string expectedName, int expectedSamples)
