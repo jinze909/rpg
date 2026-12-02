@@ -252,6 +252,12 @@ namespace Rpg.Tests.Editor
                     Is.EqualTo("未处理"));
                 Assert.That(entry.MemorialSquareOpen, Is.True);
                 yield return VisitHarborThroughTheWarehouse(memorial);
+                Assert.That(entry.MemorialSquareOpen, Is.True,
+                    "The preflight hands off to the working wharf while the opening stays active.");
+                input.Press(keys.escapeKey);
+                yield return null;
+                input.Release(keys.escapeKey);
+                yield return null;
                 Assert.That(entry.MemorialSquareOpen, Is.False);
                 Assert.That(SoundwellInputAdapter.IsEntryContextActive, Is.True);
                 memorial = null;
@@ -623,6 +629,11 @@ namespace Rpg.Tests.Editor
             Assert.That(preflight.gameObject.activeInHierarchy, Is.True);
             preflight.onClick.Invoke();
             yield return null;
+            var continuation = memorial.GetComponent<ReturnOpeningContinuation>();
+            Assert.That(continuation.ActiveDockVerification, Is.Not.Null,
+                "Reading the preflight must open the official route's physical verification.");
+            Assert.That(SoundwellInputAdapter.IsGameplayContextActive, Is.True);
+            Assert.That(variables.GetInt(M04DepartureFacts.ConfirmedKey), Is.Zero);
             Assert.That(variables.GetInt(M04DepartureFacts.SailedKey), Is.Zero,
                 "Reading the preflight cannot create a cast-off fact.");
         }
