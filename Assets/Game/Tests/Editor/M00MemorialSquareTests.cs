@@ -548,6 +548,30 @@ namespace Rpg.Tests.Editor
             SoundwellSmokeHost.CaptureStoryCanvas(canvas, "m03-lu-jun-on-location-live");
         }
 
+        private static void AssertAndCaptureHarborWarrant(Canvas canvas)
+        {
+            string priorLanguage = SoundwellUiLocalization.Language;
+            try
+            {
+                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                Canvas.ForceUpdateCanvases();
+                Text warrant = canvas.GetComponentsInChildren<Text>().Single(label =>
+                    label.text.Contains("ransom warrant from Mirror Bay"));
+                Assert.That(warrant.isActiveAndEnabled && !warrant.canvasRenderer.cull, Is.True);
+                Assert.That(warrant.text, Does.Contain("bonded laborers").And.Contain("inspection ship"));
+                SoundwellSmokeHost.CaptureStoryCanvas(canvas, "m02-harbor-warrant-en");
+
+                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                Canvas.ForceUpdateCanvases();
+                Assert.That(warrant.text, Does.Contain("镜湾赎人文书").And.Contain("债工").And.Contain("监察船"));
+                SoundwellSmokeHost.CaptureStoryCanvas(canvas, "m02-harbor-warrant-zh");
+            }
+            finally
+            {
+                SoundwellUiLocalization.SetLanguage(priorLanguage);
+            }
+        }
+
         private static IEnumerator VisitHarborThroughTheWarehouse(M00MemorialSquare memorial)
         {
             var variables = Maki.Game.Variables;
@@ -572,6 +596,7 @@ namespace Rpg.Tests.Editor
             Assert.That(memorial.GetComponentsInChildren<Button>().Any(button =>
                 button.gameObject.name == "M02 office action 0"), Is.False,
                 "Asking for missing-return review does not enable living registration.");
+            AssertAndCaptureHarborWarrant(NamedCanvas(memorial, "M02 harbor desk canvas"));
             NamedButton(memorial, "M02 office action 1").onClick.Invoke();
             NamedButton(memorial, "M02 harbor leave").onClick.Invoke();
             yield return null;
