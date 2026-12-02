@@ -169,6 +169,7 @@ namespace Rpg.Tests.Editor
                 cupAdvance.onClick.Invoke();
                 Assert.That(cupAdvance.gameObject.activeInHierarchy, Is.False,
                     "Inspecting the cup is not accepting the gift.");
+                CaptureQiCupRefusalChoice(owner);
                 Button debtReply = FindButton(owner, "M04 Qi cup choice 2");
                 Assert.That(debtReply.gameObject.activeInHierarchy, Is.True,
                     "Only the known debt grants this third reply.");
@@ -239,6 +240,32 @@ namespace Rpg.Tests.Editor
             Assert.That(opening.ActiveCampWalk, Is.SameAs(walk));
             Assert.That(walk.IsHolding, Is.True);
             Assert.That(walk.World.HostsScene, Is.True);
+        }
+
+        private static void CaptureQiCupRefusalChoice(GameObject owner)
+        {
+            Button decline = FindButton(owner, "M04 Qi cup choice 3");
+            Canvas canvas = decline.GetComponentInParent<Canvas>();
+            Text caption = decline.GetComponentInChildren<Text>();
+            Assert.That(decline.gameObject.activeInHierarchy && decline.IsInteractable(), Is.True,
+                "Players must be able to decline after inspecting the offered cup.");
+            string previousLanguage = SoundwellUiLocalization.Language;
+            try
+            {
+                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                Canvas.ForceUpdateCanvases();
+                Assert.That(caption.text, Does.Contain("leave it with you"));
+                SoundwellSmokeHost.CaptureStoryCanvas(canvas, "m04-qi-cup-refusal-choice-en");
+
+                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                Canvas.ForceUpdateCanvases();
+                Assert.That(caption.text, Does.Contain("我还是不收了"));
+                SoundwellSmokeHost.CaptureStoryCanvas(canvas, "m04-qi-cup-refusal-choice-zh");
+            }
+            finally
+            {
+                SoundwellUiLocalization.SetLanguage(previousLanguage);
+            }
         }
 
         private static Button FindButton(GameObject owner, string name)
