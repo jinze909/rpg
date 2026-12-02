@@ -12,6 +12,14 @@ namespace Rpg.Soundwell
     }
 
     [Serializable]
+    internal sealed class RpgTileSkinLedgeData
+    {
+        public string[] upper;
+        public string[] lower;
+        public string group;
+    }
+
+    [Serializable]
     internal sealed class RpgTileSkinRareData
     {
         public string group;
@@ -28,6 +36,7 @@ namespace Rpg.Soundwell
         public string[] kinds;
         public string[] walls;
         public RpgTileSkinFaceData[] faces;
+        public RpgTileSkinLedgeData[] ledges;
         public RpgTileSkinRareData[] rare;
     }
 
@@ -35,9 +44,11 @@ namespace Rpg.Soundwell
     /// A generated look for the tile-kind maps (SoundwellTileKind or
     /// HarborTileKind) drawn by RpgLargeMapChunkRenderer: several 16x16
     /// variants per kind picked per cell, rare detailed variants, a front
-    /// face for walls whose lower neighbour is open, and a soft shadow on
-    /// floor directly under a wall. Pure data and pixels; the layouts and
-    /// their walkability never change.
+    /// face for walls whose lower neighbour is open, ledge transitions where
+    /// lower tiles sit below upper tiles (such as quay walls and bridge
+    /// undersides over harbor water), and a soft shadow on floor directly
+    /// under a wall. Pure data and pixels; the layouts and their walkability
+    /// never change.
     /// </summary>
     public sealed class RpgTileSkin
     {
@@ -47,19 +58,36 @@ namespace Rpg.Soundwell
         private const int RarePercent = 8;
         private const int ShadowRows = 4;
 
+        private sealed class LedgeRule
+        {
+            public readonly bool[] Upper;
+            public readonly bool[] Lower;
+            public readonly Color32[][] Variants;
+
+            public LedgeRule(bool[] upper, bool[] lower, Color32[][] variants)
+            {
+                Upper = upper;
+                Lower = lower;
+                Variants = variants;
+            }
+        }
+
         private readonly Color32[][][] variants;
         private readonly Color32[][][] faceVariants;
         private readonly int[] rareFrom;
         private readonly bool[] walls;
+        private readonly LedgeRule[] ledges;
 
         public int KindCount => variants.Length;
 
-        private RpgTileSkin(Color32[][][] variants, Color32[][][] faceVariants, int[] rareFrom, bool[] walls)
+        private RpgTileSkin(Color32[][][] variants, Color32[][][] faceVariants, int[] rareFrom,
+            bool[] walls, LedgeRule[] ledges)
         {
             this.variants = variants;
             this.faceVariants = faceVariants;
             this.rareFrom = rareFrom;
             this.walls = walls;
+            this.ledges = ledges;
         }
 
         private static readonly Dictionary<string, RpgTileSkin> cache = new Dictionary<string, RpgTileSkin>();
@@ -108,6 +136,7 @@ namespace Rpg.Soundwell
             var kindFaces = new Color32[kinds][][];
             var rare = new int[kinds];
             var wallKinds = new bool[kinds];
+            var kindIndex = new Dictionary<string, int>(StringComparer.Ordinal);
             var wallNames = new HashSet<string>(data.walls ?? Array.Empty<string>(), StringComparer.Ordinal);
             var faceOf = new Dictionary<string, string>(StringComparer.Ordinal);
             if (data.faces != null)
@@ -124,7 +153,10 @@ namespace Rpg.Soundwell
             for (int id = 0; id < kinds; id++)
             {
                 string name = data.kinds[id];
-                if (string.IsNullOrEmpty(name) || !groups.TryGetValue(name, out List<Color32[]> list))
+                if (string.IsNullOrEmpty(name))
+                    continue;
+                kindIndex[name] = id;
+                if (!groups.TryGetValue(name, out List<Color32[]> list))
                     continue;
                 kindVariants[id] = list.ToArray();
                 rare[id] = rareOf.TryGetValue(name, out int from) && from > 0 && from < list.Count
@@ -135,7 +167,41 @@ namespace Rpg.Soundwell
                     kindFaces[id] = faces.ToArray();
                 usable++;
             }
-            return usable > 0 ? new RpgTileSkin(kindVariants, kindFaces, rare, wallKinds) : null;
+
+            var ledgeRules = new List<LedgeRule>();
+            if (data.ledges != null)
+            {
+                foreach (RpgTileSkinLedgeData ledge in data.ledges)
+                {
+                    if (ledge == null || string.IsNullOrEmpty(ledge.group) ||
+                        ledge.upper == null || ledge.lower == null ||
+                        !groups.TryGetValue(ledge.group, out List<Color32[]> ledgeSprites) ||
+                        ledgeSprites.Count == 0)
+                        continue;
+                    var upper = new bool[kinds];
+                    bool hasUpper = false;
+                    foreach (string upperName in ledge.upper)
+                        if (!string.IsNullOrEmpty(upperName) && kindIndex.TryGetValue(upperName, out int upperId))
+                        {
+                            upper[upperId] = true;
+                            hasUpper = true;
+                        }
+                    var lower = new bool[kinds];
+                    bool hasLower = false;
+                    foreach (string lowerName in ledge.lower)
+                        if (!string.IsNullOrEmpty(lowerName) && kindIndex.TryGetValue(lowerName, out int lowerId))
+                        {
+                            lower[lowerId] = true;
+                            hasLower = true;
+                        }
+                    if (hasUpper && hasLower)
+                        ledgeRules.Add(new LedgeRule(upper, lower, ledgeSprites.ToArray()));
+                }
+            }
+
+            return usable > 0
+                ? new RpgTileSkin(kindVariants, kindFaces, rare, wallKinds, ledgeRules.ToArray())
+                : null;
         }
 
         public bool HasKind(int kind) => kind >= 0 && kind < variants.Length && variants[kind] != null;
@@ -167,6 +233,19 @@ namespace Rpg.Soundwell
                 int below = tileAt(x, y - 1);
                 if (below >= 0 && !IsWall(below))
                     pool = faceVariants[kind];
+            }
+            if (ledges != null && ledges.Length > 0)
+            {
+                int above = tileAt(x, y + 1);
+                if (above >= 0 && above < variants.Length)
+                {
+                    for (int i = 0; i < ledges.Length; i++)
+                    {
+                        LedgeRule rule = ledges[i];
+                        if (rule.Lower[kind] && rule.Upper[above])
+                            pool = rule.Variants;
+                    }
+                }
             }
             uint h = CellHash(x, y);
             int common = pool == variants[kind] ? rareFrom[kind] : pool.Length;
