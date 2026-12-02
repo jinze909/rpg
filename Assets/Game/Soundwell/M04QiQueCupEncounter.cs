@@ -36,6 +36,7 @@ namespace Rpg.Soundwell
         public bool QiQuePresent { get; }
         public bool DebtKnown { get; }
         public bool CupTaken { get; private set; }
+        public bool CupRefused { get; private set; }
         public M04QiQueCupReply? Reply { get; private set; }
         public M04QiQueCupStage Stage { get; private set; }
 
@@ -50,6 +51,13 @@ namespace Rpg.Soundwell
         {
             Require(M04QiQueCupStage.OfferingCup);
             Stage = M04QiQueCupStage.ChoosingReply;
+        }
+
+        public void DeclineGift()
+        {
+            Require(M04QiQueCupStage.ChoosingReply);
+            CupRefused = true;
+            Stage = M04QiQueCupStage.WithoutCup;
         }
 
         public bool CanChoose(M04QiQueCupReply reply)
@@ -150,7 +158,7 @@ namespace Rpg.Soundwell
             if (getInt == null || setInt == null ||
                 M06RescuePlanFacts.HasOrphanedDownstreamFacts(getInt))
                 return false;
-            setInt(CupCarriedKey, cup.CupTaken ? 1 : 2);
+            setInt(CupCarriedKey, cup.CupTaken ? 1 : cup.CupRefused ? 3 : 2);
             return true;
         }
 
@@ -168,10 +176,11 @@ namespace Rpg.Soundwell
             carrying = false;
             if (getInt == null)
                 return false;
-            // 0/unknown means the encounter has not happened; 2 explicitly
-            // means no physical cup. Only a completed farewell writes either.
+            // 0/unknown means the encounter has not happened; 2 means no gift
+            // was received, 3 means explicitly refused. Both use the ordinary lamp.
+            // Existing 1/2 saves remain valid.
             int recorded = getInt(CupCarriedKey);
-            if (recorded != 1 && recorded != 2)
+            if (recorded != 1 && recorded != 2 && recorded != 3)
                 return false;
             carrying = recorded == 1;
             return true;
@@ -191,8 +200,8 @@ namespace Rpg.Soundwell
                         : "Before departure Qi Que opens a box of hideous cups on the moored deck. She offers a chipped black-clay cup: 'Take it sailing. Ugly enough to make you return alive and replace it.'";
                 case M04QiQueCupStage.ChoosingReply:
                     return chinese
-                        ? "杯子还在她手边。收下，放进随船的包里，再告诉她你怎么想。"
-                        : "The cup still rests beside her. Accept it into your voyage bag, then answer.";
+                        ? "杯子还在她手边。你可以收下，也可以谢绝。"
+                        : "The cup still rests beside her. You can accept it or politely decline.";
                 case M04QiQueCupStage.Responding:
                     string response;
                     switch (cup.Reply)
@@ -216,6 +225,10 @@ namespace Rpg.Soundwell
                         ? "\n祁雀晃了晃自己的茶杯：我连商号的招牌名字都想好了。你只管别在半路把命丢了。"
                         : "\nQi Que raises her own cup: 'I've already named my trading house. Just don't lose your life halfway there.'");
                 case M04QiQueCupStage.WithoutCup:
+                    if (cup.CupRefused)
+                        return chinese
+                            ? "你谢过祁雀，把黑泥杯留给她。这趟仍用约好的普通遮光识别灯。"
+                            : "You thank Qi Que and leave the cup with her. The voyage will use the agreed ordinary signal lamp.";
                     return chinese
                         ? "这趟临行前没能见到祁雀，也没有收到那只黑泥杯。将来需用事先约定的普通遮光识别灯。"
                         : "You did not meet Qi Que or receive the chipped cup before departure. A conventional pre-arranged signal lamp will be needed instead.";
@@ -223,8 +236,9 @@ namespace Rpg.Soundwell
                     return cup.CupTaken
                         ? chinese ? "你收起缺口黑泥杯，继续准备启航。" :
                             "The chipped cup is packed for departure."
-                        : chinese ? "你没有收到杯子，继续准备启航。" :
-                            "You leave without the cup and continue preparations.";
+                        : cup.CupRefused
+                            ? (chinese ? "你谢绝了杯子，继续准备启航。" : "You declined the cup and continue preparations.")
+                            : (chinese ? "你没有收到杯子，继续准备启航。" : "You leave without the cup and continue preparations.");
                 default:
                     throw new InvalidOperationException("Begin M04 before showing the farewell.");
             }

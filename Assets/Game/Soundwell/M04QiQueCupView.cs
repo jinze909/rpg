@@ -18,8 +18,9 @@ namespace Rpg.Soundwell
         private readonly Image giftIcon;
         private readonly Text heading;
         private readonly Text dialogue;
-        private readonly Button[] choices = new Button[3];
-        private readonly Text[] choiceLabels = new Text[3];
+        private const int DeclineIndex = 3;
+        private readonly Button[] choices = new Button[4];
+        private readonly Text[] choiceLabels = new Text[4];
         private readonly Button advance;
         private readonly Text advanceLabel;
         private Action<M04QiQueCupEncounter> onFinished;
@@ -106,8 +107,10 @@ namespace Rpg.Soundwell
             for (int i = 0; i < choices.Length; i++)
             {
                 choiceLabels[i].font = font;
-                choiceLabels[i].text = i < options.Length ? options[i] : "";
-                choices[i].gameObject.SetActive(!delivered && i < options.Length);
+                bool decline = i == DeclineIndex && cup.Stage == M04QiQueCupStage.ChoosingReply;
+                choiceLabels[i].text = decline ? (zh ? "谢谢你，我还是不收了。" : "Thank you, but I will leave it with you.") :
+                    i < options.Length ? options[i] : "";
+                choices[i].gameObject.SetActive(!delivered && (decline || i < options.Length));
             }
             advanceLabel.text = cup.Stage == M04QiQueCupStage.OfferingCup
                 ? (zh ? "看看那只杯子" : "Look at the cup")
@@ -159,9 +162,14 @@ namespace Rpg.Soundwell
             }
             if (cup.Stage != M04QiQueCupStage.ChoosingReply)
                 return;
-            if (index < 0 || index >= M04QiQueCupCopy.Choices(cup, false).Length)
-                return;
-            cup.Choose((M04QiQueCupReply)index);
+            if (index == DeclineIndex)
+                cup.DeclineGift();
+            else
+            {
+                if (index < 0 || index >= M04QiQueCupCopy.Choices(cup, false).Length)
+                    return;
+                cup.Choose((M04QiQueCupReply)index);
+            }
             Refresh();
         }
 

@@ -54,6 +54,18 @@ namespace Rpg.Tests.Editor
                     "Only a completed no-encounter branch confirms the ordinary lamp.");
 
                 Assert.That(M04QiQueCupFacts.TryResetForNewVisit(), Is.True);
+                var refused = new M04QiQueCupEncounter(true, false);
+                refused.Begin();
+                refused.ExamineGift();
+                refused.DeclineGift();
+                Assert.Throws<InvalidOperationException>(() => M04QiQueCupFacts.TryRecord(refused));
+                refused.Finish();
+                Assert.That(M04QiQueCupFacts.TryRecord(refused), Is.True);
+                Assert.That(variables.GetInt(M04QiQueCupFacts.CupCarriedKey), Is.EqualTo(3));
+                Assert.That(M04QiQueCupFacts.TryRead(out carrying), Is.True);
+                Assert.That(carrying, Is.False);
+
+                Assert.That(M04QiQueCupFacts.TryResetForNewVisit(), Is.True);
                 var received = new M04QiQueCupEncounter(true, false);
                 received.Begin();
                 received.ExamineGift();
