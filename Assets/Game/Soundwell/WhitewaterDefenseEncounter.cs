@@ -124,7 +124,17 @@ namespace Rpg.Soundwell
             // latch set, otherwise preventing a fresh bridgehead attempt.
             // Teardown must never report an unearned S00 victory callback.
             if (active)
-                StopWithReason("owner disabled");
+            {
+                // Record the transition before Stop clears the ORK and input state.
+                var ownerScene = gameObject.scene;
+                var currentScene = UnityEngine.SceneManagement.SceneManager.GetActiveScene();
+                StopWithReason($"owner disabled: frame={Time.frameCount}, " +
+                    $"playing={Application.isPlaying}, ownerScene={ownerScene.name}, " +
+                    $"ownerSceneLoaded={ownerScene.isLoaded}, currentScene={currentScene.name}, " +
+                    $"selfActive={gameObject.activeSelf}, hierarchyActive={gameObject.activeInHierarchy}, " +
+                    $"enabled={enabled}, battleStarted={party?.BattleStarted}, " +
+                    $"submitHeld={commandSubmitControl?.isPressed}.\n{System.Environment.StackTrace}");
+            }
         }
 
         public bool Begin(Action<bool> completed, WhitewaterPrelude bridgeStage = null)
