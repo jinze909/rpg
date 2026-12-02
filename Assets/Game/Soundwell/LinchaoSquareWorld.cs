@@ -57,7 +57,9 @@ namespace Rpg.Soundwell
         protected override Color GlobalLightColor => new Color(1f, 0.95f, 0.86f);
         protected override float GlobalLightIntensity => 1f;
         protected override Color BackgroundColor => new Color(0.36f, 0.56f, 0.72f);
-        protected override float FocusDropBelowPlayer => 1.2f;
+        // M00 keeps its title and narration plates at the top and the objective
+        // footer at the bottom: frame the player in the free band between them.
+        protected override float FocusDropBelowPlayer => -0.9f;
 
         protected override bool IsMirrored(string stageName) => MirroredNames.Contains(stageName);
 
