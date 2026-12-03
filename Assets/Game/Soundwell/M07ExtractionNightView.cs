@@ -181,10 +181,12 @@ namespace Rpg.Soundwell
             {
                 case M07ExtractionStage.RouteExecution:
                     heading.text = zh ? "赤盐营救之夜 · 启动方案" : "RED SALT EXTRACTION NIGHT · LAUNCH";
-                    body.text = (zh ? "既定方案：" : "Selected plan: ") +
-                        M06PumpRoomReunionSession.FormatPlanLabel(session.M06Record.Plan, zh);
+                    string plan = M06PumpRoomReunionSession.FormatPlanLabel(session.M06Record.Plan, zh);
+                    body.text = zh
+                        ? $"既定方案：{plan}\n按计划推进：首批按 {defaultBoardedCount} 人筹备。\n受阻转监察移交：已付损耗照算，首批缩为 {fallbackBoardedCount} 人，营救继续。"
+                        : $"Selected plan: {plan}\nProceed as planned: prepare for {defaultBoardedCount} in the first group.\nSwitch to inspector handover: keep losses already incurred and continue with {fallbackBoardedCount} in the first group.";
                     ShowChoice(0, zh ? "按既定方案推进撤离" : "Execute selected rescue plan");
-                    ShowChoice(1, zh ? "现场受阻，叠计损耗转分批监察移交" : "Blocked in field: pivot to fallback handover");
+                    ShowChoice(1, zh ? "受阻，转分批监察移交" : "Blocked: switch to inspector handover");
                     SoundwellInputAdapter.KeepDialogFocus(canvasObject.transform, choiceButtons[0]);
                     break;
 

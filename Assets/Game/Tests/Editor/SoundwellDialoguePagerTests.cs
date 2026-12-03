@@ -70,6 +70,54 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void EveryPageReadIsKeptForThePauseMenuDialogueLog()
+        {
+            float speed = SoundwellDialoguePager.CharactersPerSecond;
+            var root = new GameObject("pager log test", typeof(RectTransform), typeof(Canvas));
+            try
+            {
+                SoundwellDialoguePager.CharactersPerSecond = 0f;
+                SoundwellDialogueLog.Clear();
+                var text = new GameObject("dialogue", typeof(RectTransform), typeof(CanvasRenderer), typeof(Text))
+                    .GetComponent<Text>();
+                text.transform.SetParent(root.transform, false);
+                text.rectTransform.sizeDelta = new Vector2(420f, 90f);
+                text.font = SoundwellUiLocalization.UiFontOr(Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf"));
+                text.fontSize = 17;
+                text.text = LongScene;
+                SoundwellDialoguePager pager = SoundwellDialoguePager.Attach(text);
+                Assert.That(pager.HasMorePages, Is.True);
+                Assert.That(SoundwellDialogueLog.Entries.Count, Is.EqualTo(1), "The first page is in the log.");
+                pager.Sync();
+                Assert.That(SoundwellDialogueLog.Entries.Count, Is.EqualTo(1), "Re-showing a page is not a new line.");
+                int pages = 1;
+                while (pager.HasMorePages)
+                {
+                    pager.NextButton.onClick.Invoke();
+                    pages++;
+                }
+                Assert.That(SoundwellDialogueLog.Entries.Count, Is.EqualTo(pages), "Every page read is kept, in order.");
+                Assert.That(LongScene, Does.Contain(SoundwellDialogueLog.Entries[0].Text.Substring(0, 8)));
+
+                SoundwellDialogueLog.Clear();
+                for (int i = 0; i < SoundwellDialogueLog.Capacity + 5; i++)
+                    SoundwellDialogueLog.Record(i % 2 == 0 ? "Han Qiao" : string.Empty, "Line " + i);
+                Assert.That(SoundwellDialogueLog.Entries.Count, Is.EqualTo(SoundwellDialogueLog.Capacity));
+                Assert.That(SoundwellDialogueLog.Entries[SoundwellDialogueLog.Capacity - 1].Text,
+                    Is.EqualTo("Line " + (SoundwellDialogueLog.Capacity + 4)), "The newest line is last.");
+                SoundwellDialogueLog.Record("x", "   ");
+                Assert.That(SoundwellDialogueLog.Entries.Count, Is.EqualTo(SoundwellDialogueLog.Capacity),
+                    "Blank lines are not kept.");
+            }
+            finally
+            {
+                SoundwellDialoguePager.CharactersPerSecond = speed;
+                SoundwellDialogueLog.Clear();
+                Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
         public void ChoicesWaitForTheLastPage()
         {
             float speed = SoundwellDialoguePager.CharactersPerSecond;

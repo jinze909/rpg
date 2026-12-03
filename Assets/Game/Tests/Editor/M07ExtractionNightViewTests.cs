@@ -167,6 +167,16 @@ namespace Rpg.Tests.Editor
                 });
 
                 AssertStageArt(view, "m07_inspection_barrier_closed", "m07_oulin_hidden_lock_closed");
+                Assert.That(view.Body.text, Does.Contain("首批按 300 人筹备"));
+                Assert.That(view.Body.text, Does.Contain("已付损耗照算，首批缩为 180 人"));
+                Assert.That(view.Body.preferredHeight, Is.LessThanOrEqualTo(view.Body.rectTransform.rect.height));
+
+                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                Assert.That(view.Body.text, Does.Contain("prepare for 300 in the first group"));
+                Assert.That(view.Body.text, Does.Contain("continue with 180 in the first group"));
+                Assert.That(view.Body.preferredHeight, Is.LessThanOrEqualTo(view.Body.rectTransform.rect.height));
+                Assert.That(session.Stage, Is.EqualTo(M07ExtractionStage.RouteExecution));
+                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
 
                 view.PivotFallbackButton.onClick.Invoke();
                 AssertStageArt(view, "m07_sluice_released_open", "m07_oulin_hidden_lock_open");

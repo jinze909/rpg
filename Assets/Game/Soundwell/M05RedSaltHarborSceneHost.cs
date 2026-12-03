@@ -26,6 +26,8 @@ namespace Rpg.Soundwell
         private Action onExit;
         private bool disposed;
         private bool ownsGameplayContext;
+        private RpgStoryPauseView pause;
+        private int resumedPauseFrame = -1;
         // Set for one frame once the harbor is done: the camera rig is
         // released first (Unity destroys its Cinemachine brain at the end
         // of the frame) and the next scene opens on the following tick.
@@ -139,10 +141,17 @@ namespace Rpg.Soundwell
                 return;
             }
 
+            if (pause != null || resumedPauseFrame == Time.frameCount)
+                return;
             var frame = SoundwellInputAdapter.ReadGameplay();
+            // Back pauses (continue, sound, text speed, dialogue log, or a
+            // confirmed return to the title) instead of leaving at once,
+            // like the wharf and the M06 camp.
             if (frame.Back && !exploration.IsDialogueOpen)
             {
-                Exit();
+                float aspect = (float)Mathf.Max(1, Screen.width) / Mathf.Max(1, Screen.height);
+                pause = new RpgStoryPauseView(parent, aspect, ResumeFromPause, Exit);
+                SoundwellInputAdapter.SetUiContext();
                 return;
             }
             if (exploration.IsDialogueOpen) return;
@@ -150,6 +159,17 @@ namespace Rpg.Soundwell
             if (!float.IsNaN(deltaSeconds) && !float.IsInfinity(deltaSeconds) && deltaSeconds > 0f)
                 exploration.StepExploration(frame.Movement, deltaSeconds);
             if (frame.Ring) exploration.TryInteractAtCurrentPosition();
+        }
+
+        internal bool IsPaused => pause != null;
+
+        private void ResumeFromPause()
+        {
+            if (disposed || pause == null) return;
+            pause.Dispose();
+            pause = null;
+            resumedPauseFrame = Time.frameCount;
+            SoundwellInputAdapter.SetGameplayContext();
         }
 
         // The M06 camp adds its own Cinemachine brain to the same camera;
@@ -187,6 +207,8 @@ namespace Rpg.Soundwell
         {
             if (disposed) return;
             disposed = true;
+            pause?.Dispose();
+            pause = null;
             if (ownsGameplayContext)
             {
                 SoundwellInputAdapter.SetEntryContext();
