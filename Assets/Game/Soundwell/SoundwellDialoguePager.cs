@@ -96,12 +96,13 @@ namespace Rpg.Soundwell
         /// nameplate follows the speaker, and the scene refreshes (focus,
         /// choices) whenever a page turns.
         /// </summary>
-        public static SoundwellDialoguePager AttachScene(Text dialogue, Text nameplate, Action refresh,
-            params string[] speakers)
+        public static SoundwellDialoguePager AttachScene(Text dialogue, Text nameplate, Image portrait,
+            Action refresh, params string[] speakers)
         {
             dialogue.resizeTextForBestFit = false;
             SoundwellDialoguePager pager = Attach(dialogue);
             pager.Nameplate = nameplate;
+            pager.Portrait = portrait;
             if (speakers != null)
                 pager.Speakers.UnionWith(speakers);
             if (refresh != null)
@@ -229,8 +230,46 @@ namespace Rpg.Soundwell
             RefreshNameplate();
         }
 
+        /// <summary>
+        /// The scene's portrait. While a cast member speaks it shows their
+        /// face (see <see cref="CastPortrait"/>); otherwise the scene's own picture.
+        /// </summary>
+        public Image Portrait { get; set; }
+        private Sprite scenePortrait;
+        private Sprite shownPortrait;
+
+        /// <summary>The face of a named cast member (either language), or null.</summary>
+        public static Sprite CastPortrait(string speaker, RpgPixelArtManifest art)
+        {
+            if (art == null || speaker == null)
+                return null;
+            switch (speaker)
+            {
+                case "Han Qiao": case "韩峤": return art.HanQiaoPresentDay;
+                case "Qi Que": case "祁雀": return art.QiQue;
+                case "Aunt Jiang": case "姜婶": case "蒋婶": return art.JiangAunt;
+                case "Lu Jun": case "陆钧": return art.M03LuJunStanding;
+                case "Xiaodou": case "小豆": return art.M00Xiaodou;
+                default: return null;
+            }
+        }
+
+        private void RefreshPortrait(string speaker)
+        {
+            if (Portrait == null)
+                return;
+            if (Portrait.sprite != shownPortrait || shownPortrait == null)
+                scenePortrait = Portrait.sprite;
+            Sprite face = CastPortrait(speaker, RpgPixelArtManifest.LoadDefault());
+            Sprite want = face != null ? face : scenePortrait;
+            shownPortrait = face;
+            if (want != null && Portrait.sprite != want)
+                RpgStoryArtResolver.ApplyPixelSprite(Portrait, want);
+        }
+
         private void RefreshNameplate()
         {
+            RefreshPortrait(CurrentSpeaker);
             if (Nameplate == null)
                 return;
             // Whatever the scene wrote (not our speaker override) is its name.

@@ -246,7 +246,7 @@ namespace Rpg.Soundwell
             PlaceChoice(leaveButton, leaveLabel, actionButtons.Length, rows);
             // Han Qiao's lines are read a page at a time at full size rather
             // than shrunk to fit the box.
-            pager = SoundwellDialoguePager.AttachScene(dialogue, title, () =>
+            pager = SoundwellDialoguePager.AttachScene(dialogue, title, stageIcon, () =>
             {
                 if (!disposed && !CanvasDestroyed())
                     Refresh();

@@ -186,7 +186,7 @@ namespace Rpg.Soundwell
             // On location the scene is read a page at a time at full size,
             // the nameplate following whoever speaks (SoundwellDialoguePager).
             if (OnLocation)
-                pager = SoundwellDialoguePager.AttachScene(dialogue, heading, Refresh, "Lu Jun", "陆钧", "A voice", "有人");
+                pager = SoundwellDialoguePager.AttachScene(dialogue, heading, stageIcon, Refresh, "Lu Jun", "陆钧", "A voice", "有人");
             Refresh();
             SoundwellUiLocalization.Changed += Refresh;
         }
