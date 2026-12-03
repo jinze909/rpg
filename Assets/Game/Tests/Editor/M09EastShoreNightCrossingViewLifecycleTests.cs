@@ -20,6 +20,43 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void InsufficientBerthsAreExplainedBeforeAndAfterConsentWithoutBoarding()
+        {
+            var root = new GameObject("M09 ferry full household");
+            string savedLanguage = SoundwellUiLocalization.Language;
+            M09EastShoreNightCrossingView view = null;
+            try
+            {
+                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                var session = new M09EastShoreNightCrossingSession(1);
+                int checks = 0;
+                view = new M09EastShoreNightCrossingView(
+                    root.transform, session, 3, _ => { checks++; return true; }, _ => { });
+                view.ListenOrProceedButton.onClick.Invoke();
+                view.ListenOrProceedButton.onClick.Invoke();
+                view.ListenOrProceedButton.onClick.Invoke();
+                Assert.That(session.Stage, Is.EqualTo(M09NightCrossingStage.JettyRollCall));
+                Assert.That(view.Body.text, Does.Contain("Household: 3. Free berths: 1."));
+                Assert.That(view.Body.text, Does.Contain("Not enough berths"));
+                SoundwellSmokeHost.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(), "m09-ferry-berth-shortfall");
+                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                Assert.That(view.Body.text, Does.Contain("这班也只能记作待接"));
+                view.ListenOrProceedButton.onClick.Invoke();
+                Assert.That(session.Outcome, Is.EqualTo(M09RuiyaOutcome.Deferred));
+                Assert.That(session.RuiyaConsented, Is.True);
+                Assert.That(session.ActuallyBoardedCount, Is.Zero);
+                Assert.That(checks, Is.Zero);
+                Assert.That(view.Body.text, Does.Contain("这班铺位不足"));
+            }
+            finally
+            {
+                view?.Dispose();
+                SoundwellUiLocalization.SetLanguage(savedLanguage);
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
         public void DestroyingCoreChildControlDetachesLocaleAndBlocksClicks()
         {
             var root = new GameObject("M09 night ferry partial teardown");
