@@ -32,6 +32,9 @@ namespace Rpg.Soundwell
         private bool ransomCountPending;
         private bool meetingFinished;
         private bool qiQueNightPending;
+        // The debt discovery for the night walk to Qi Que's warehouse under
+        // way on the held M02 town (null when no such walk is under way).
+        private bool? qiQueWalkDebt;
         private bool luJunPending;
         private M01PensionChoice? pensionChoice;
         private float layoutAspect;
@@ -208,7 +211,8 @@ namespace Rpg.Soundwell
         // always did.
         private void WalkThroughTown(string name, string from, string to,
             string english, string chinese, Action<LinchaoTownWalk> next,
-            string englishArrive, string chineseArrive)
+            string englishArrive, string chineseArrive,
+            LinchaoTimeOfDay timeOfDay = LinchaoTimeOfDay.Day)
         {
             LinchaoTownWalk walk = null;
             try
@@ -231,6 +235,19 @@ namespace Rpg.Soundwell
                 return;
             }
             townWalk = walk;
+            LinchaoSquareWorld world = walk.World;
+            if (world != null && timeOfDay != LinchaoTimeOfDay.Day)
+            {
+                try
+                {
+                    world.SetTimeOfDay(timeOfDay);
+                }
+                catch (Exception error)
+                {
+                    // The walk still works in daylight.
+                    Debug.LogWarning("Linchao time of day unavailable: " + error);
+                }
+            }
         }
 
         private void OpenOnLocation(LinchaoTownWalk walk, Action<LinchaoTownWalk> next)
@@ -286,12 +303,140 @@ namespace Rpg.Soundwell
                 "仓库门口。按 {0}／手柄 A 进去。");
         }
 
+        public M02HarborVisit ActiveHarborVisit => harborVisit;
+        public M02QiQueNightView ActiveQiQueNight => qiQueNight;
+
+        // M02 is reached on foot: from Qi Que's warehouse up to the harbor
+        // office, where Han Qiao's desk plays on location. The visit then
+        // walks the player on through the same held town (WalkHarborTo):
+        // to the ferry warehouse, to the archive at dusk and round to the
+        // front hall. Without the town M02 opens on its cards as before.
         private void OpenHarbor(M01PensionChoice recordedChoice)
         {
             dock.Dispose();
             dock = null;
+            // Leave the warehouse door before walking on: the next walk builds
+            // its own town and camera.
             ReleaseSceneBackdrop();
-            harborVisit = new M02HarborVisit(transform, recordedChoice, QueueQiQueNight);
+            WalkThroughTown("M02 walk to the harbor office", M02HarborTown.StartMarker,
+                M02HarborTown.HarborOfficeDoorMarker,
+                M02HarborTown.HarborOfficeGoalEnglish, M02HarborTown.HarborOfficeGoalChinese,
+                backdrop => OpenHarborVisit(recordedChoice, backdrop),
+                M02HarborTown.HarborOfficeArriveEnglish, M02HarborTown.HarborOfficeArriveChinese);
+            // The old bridge keeper and the archive clerk are out today.
+            if (townWalk != null)
+                M02HarborTown.Populate(townWalk.World);
+        }
+
+        private void OpenHarborVisit(M01PensionChoice recordedChoice, LinchaoTownWalk backdrop)
+        {
+            bool onLocation = backdrop != null;
+            Func<M02HarborPlace, Action, bool> walkTo = null;
+            if (onLocation)
+            {
+                try
+                {
+                    M02HarborTown.TakePlace(backdrop, M02HarborPlace.HarborOffice);
+                    walkTo = WalkHarborTo;
+                }
+                catch (Exception exception)
+                {
+                    // The town could not take the office: the visit still
+                    // opens, on its cards, so M02 never stalls.
+                    Debug.LogWarning("M02 harbor office could not open on location: " + exception.Message);
+                    LeaveHarborTown();
+                    SoundwellInputAdapter.SetUiContext();
+                    onLocation = false;
+                    walkTo = null;
+                }
+            }
+            harborVisit = new M02HarborVisit(transform, recordedChoice, QueueQiQueNight, onLocation, walkTo);
+        }
+
+        // The visit asks to walk on to its next place; the held town walks
+        // there and the scene opens on arrival. False opens it at once.
+        private bool WalkHarborTo(M02HarborPlace place, Action arrived)
+        {
+            LinchaoTownWalk walk = sceneBackdrop;
+            if (walk == null || !walk.IsHolding)
+            {
+                LeaveHarborTown();
+                return false;
+            }
+            bool started = false;
+            try
+            {
+                started = M02HarborTown.ContinueTo(walk, place, () => ArriveInHarbor(walk, place, arrived));
+            }
+            catch (Exception error)
+            {
+                Debug.LogWarning("M02 walk to " + place + " unavailable; continuing on the cards: " + error);
+                started = false;
+            }
+            if (!started)
+            {
+                // The walk may have switched to gameplay input before failing.
+                SoundwellInputAdapter.SetUiContext();
+                LeaveHarborTown();
+            }
+            return started;
+        }
+
+        private void ArriveInHarbor(LinchaoTownWalk walk, M02HarborPlace place, Action arrived)
+        {
+            M02HarborVisit visit = harborVisit;
+            if (visit == null || visit.IsDisposed || !ReferenceEquals(walk, sceneBackdrop))
+            {
+                // The visit is gone: do not leave the town held on screen
+                // behind nothing.
+                if (ReferenceEquals(walk, sceneBackdrop))
+                    ReleaseSceneBackdrop();
+                return;
+            }
+            M02HarborTown.TakePlace(walk, place);
+            try
+            {
+                arrived();
+            }
+            catch
+            {
+                // A scene that failed to open must not leave the town frozen
+                // on screen behind nothing; the rest of M02 uses its cards.
+                SoundwellInputAdapter.SetUiContext();
+                LeaveHarborTown();
+                throw;
+            }
+        }
+
+        // The town is gone or cannot walk on: release it and let the rest
+        // of M02 open on its cards.
+        private void LeaveHarborTown()
+        {
+            ReleaseSceneBackdrop();
+            harborVisit?.LeaveLocation();
+        }
+
+        // The held town can be destroyed from outside (scene teardown) while
+        // the player walks between M02's places: open the next scene anyway.
+        private void RecoverLostHarborWalk()
+        {
+            if (sceneBackdrop != null)
+                return;
+            if (harborVisit != null && harborVisit.IsWalking)
+            {
+                sceneBackdrop = null;
+                // The walk left gameplay input on; the card needs UI input.
+                SoundwellInputAdapter.SetUiContext();
+                harborVisit.LeaveLocation();
+            }
+            if (qiQueWalkDebt.HasValue && qiQueNight == null && onFinished != null)
+            {
+                bool debtKnown = qiQueWalkDebt.Value;
+                qiQueWalkDebt = null;
+                sceneBackdrop = null;
+                SoundwellInputAdapter.SetUiContext();
+                OpenQiQueAtWarehouse(null, debtKnown);
+            }
         }
 
         private void QueueQiQueNight()
@@ -313,13 +458,92 @@ namespace Rpg.Soundwell
             // Only a question asked at Han Qiao's desk reveals the mortgage.
             // The night conversation neither invents that discovery nor books a ship.
             qiQueNightPending = false;
-            qiQueNight = new M02QiQueNightView(transform, debtKnown, QueueLuJun);
+            WalkToQiQueAtNight(debtKnown);
+        }
+
+        // Night falls as the player leaves Han Qiao's door and walks back to
+        // the dock warehouse, where Qi Que's conversation plays on location.
+        // The held M02 town walks on; without it a night walk starts from
+        // the harbor office; without the town the scene opens on its card.
+        private void WalkToQiQueAtNight(bool debtKnown)
+        {
+            LinchaoTownWalk held = sceneBackdrop;
+            if (held != null && held.IsHolding)
+            {
+                bool started = false;
+                try
+                {
+                    started = M02HarborTown.ContinueTo(held, M02HarborPlace.QiQueWarehouse,
+                        () => ArriveAtQiQue(held, debtKnown));
+                }
+                catch (Exception error)
+                {
+                    Debug.LogWarning("M02 night walk unavailable; opening Qi Que's warehouse directly: " + error);
+                    started = false;
+                }
+                if (started)
+                {
+                    qiQueWalkDebt = debtKnown;
+                    return;
+                }
+                SoundwellInputAdapter.SetUiContext();
+                ReleaseSceneBackdrop();
+                OpenQiQueAtWarehouse(null, debtKnown);
+                return;
+            }
+            ReleaseSceneBackdrop();
+            const M02HarborPlace night = M02HarborPlace.QiQueWarehouse;
+            WalkThroughTown("M02 walk to the dock warehouse at night", M02HarborTown.HarborOfficeDoorMarker,
+                M02HarborTown.QiQueWarehouseDoorMarker,
+                M02HarborTown.GoalEnglish(night), M02HarborTown.GoalChinese(night),
+                backdrop => OpenQiQueAtWarehouse(backdrop, debtKnown),
+                M02HarborTown.ArriveEnglish(night), M02HarborTown.ArriveChinese(night),
+                M02HarborTown.TimeAt(night));
+            if (townWalk != null)
+                M02HarborTown.Populate(townWalk.World);
+        }
+
+        private void ArriveAtQiQue(LinchaoTownWalk held, bool debtKnown)
+        {
+            qiQueWalkDebt = null;
+            if (onFinished == null || qiQueNight != null || !ReferenceEquals(held, sceneBackdrop))
+            {
+                // The opening moved on: do not leave the town held behind nothing.
+                if (ReferenceEquals(held, sceneBackdrop))
+                    ReleaseSceneBackdrop();
+                return;
+            }
+            OpenQiQueAtWarehouse(held, debtKnown);
+        }
+
+        private void OpenQiQueAtWarehouse(LinchaoTownWalk backdrop, bool debtKnown)
+        {
+            bool onLocation = backdrop != null && backdrop.IsHolding;
+            if (onLocation)
+                M02HarborTown.TakePlace(backdrop, M02HarborPlace.QiQueWarehouse);
+            try
+            {
+                qiQueNight = new M02QiQueNightView(transform, debtKnown, QueueLuJun, onLocation);
+            }
+            catch
+            {
+                // A scene that failed to open must not leave the town frozen
+                // on screen behind nothing.
+                SoundwellInputAdapter.SetUiContext();
+                ReleaseSceneBackdrop();
+                throw;
+            }
+            if (!onLocation)
+                ReleaseSceneBackdrop();
         }
 
         private void QueueLuJun()
         {
             qiQueNight?.Dispose();
             qiQueNight = null;
+            // Leave Linchao: Lu Jun's camp is a walk of its own.
+            qiQueWalkDebt = null;
+            ReleaseSceneBackdrop();
             luJunPending = true;
             OpenLuJunWhenReady();
         }
@@ -453,6 +677,7 @@ namespace Rpg.Soundwell
             if (luJun != null && luJun.WalkingToInformant && campWalk == null)
             {
                 campWalk = null;
+                SoundwellInputAdapter.SetUiContext();
                 luJun.CancelInformantWalk();
             }
         }
@@ -734,6 +959,7 @@ namespace Rpg.Soundwell
 
         private void CloseOpening()
         {
+            qiQueWalkDebt = null;
             ReleaseSceneBackdrop();
             ReleaseCampWalk();
             qiQueNight?.Dispose();
@@ -776,6 +1002,7 @@ namespace Rpg.Soundwell
             float aspect = (float)Mathf.Max(1, Screen.width) / Mathf.Max(1, Screen.height);
             if (dockVerification != null)
                 dockVerification.Tick(SoundwellInputAdapter.ReadGameplay(), Time.unscaledDeltaTime);
+            RecoverLostHarborWalk();
             harborVisit?.Tick(aspect);
             if (qiQueNightPending)
                 OpenQiQueNightWhenReady();
@@ -821,6 +1048,7 @@ namespace Rpg.Soundwell
             // mid-teardown is not allowed, so only drop the references here.
             sceneBackdrop = null;
             campWalk = null;
+            qiQueWalkDebt = null;
             harborVisit?.Dispose();
             qiQueNight?.Dispose();
             luJun?.Dispose();

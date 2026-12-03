@@ -87,6 +87,7 @@ namespace Rpg.Soundwell
         private GameObject ambienceHost;
         private int waterFrame = -1;
         private StageMirror playerMirror;
+        private Light2D globalLight;
         private float? sceneFocusDrop;
         private float sceneFocusShift;
         private bool disposed;
@@ -460,6 +461,28 @@ namespace Rpg.Soundwell
             global.color = GlobalLightColor;
             global.intensity = GlobalLightIntensity;
             TargetAllSortingLayers(global);
+            globalLight = global;
+        }
+
+        /// <summary>The world's own global light (null when the scene already lit itself).</summary>
+        public Light2D GlobalLight => globalLight;
+
+        /// <summary>
+        /// Re-apply GlobalLightColor, GlobalLightIntensity and BackgroundColor
+        /// after a subclass changed them (e.g. a time of day). A scene that
+        /// brought its own global light keeps it.
+        /// </summary>
+        protected void RefreshEnvironment()
+        {
+            if (disposed)
+                return;
+            if (globalLight != null)
+            {
+                globalLight.color = GlobalLightColor;
+                globalLight.intensity = GlobalLightIntensity;
+            }
+            if (worldCamera != null)
+                worldCamera.backgroundColor = BackgroundColor;
         }
 
         // Some URP versions start a code-created Light2D with no target
