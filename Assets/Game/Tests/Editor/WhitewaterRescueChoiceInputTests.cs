@@ -1750,11 +1750,24 @@ namespace Rpg.Tests.Editor
                         yield return AssertSoloBridgeBattle(entrance, activePrelude, input, pad);
                     }
 
+                    bool earnedThirdBell = activePrelude.ThirdBellStarted;
                     activePrelude.Close();
                     yield return null;
                     Assert.That(root == null, Is.True,
                         "Replaying an alternate S00 path must release its earlier stage.");
                     activePrelude = null;
+                    Assert.That(entrance.MemorialSquareOpen, Is.EqualTo(earnedThirdBell),
+                        "Only an earned third bell may hand off into M00.");
+                    if (earnedThirdBell)
+                    {
+                        var memorial = entrance.GetComponentInChildren<M00MemorialSquare>(true);
+                        Assert.That(memorial, Is.Not.Null);
+                        // Return to the entry before opening another independent rescue replay.
+                        memorial.Close();
+                        yield return null;
+                        Assert.That(entrance.MemorialSquareOpen, Is.False);
+                        Assert.That(SoundwellInputAdapter.IsEntryContextActive, Is.True);
+                    }
                 }
             }
             finally
