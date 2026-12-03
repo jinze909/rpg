@@ -165,7 +165,7 @@ namespace Rpg.Soundwell
             chineseArrive = arriveChinese;
             onArrived = arrivedAction;
             art = RpgPixelArtManifest.LoadDefault();
-            heroWalk = new RpgHeroWalkCycle(art != null ? art.FerryGuideIdle : null);
+            heroWalk = new RpgHeroWalkCycle(art != null ? art.FerryGuideIdle : null, player != null ? player.transform : transform);
 
             var canvasObject = new GameObject(gameObject.name + " canvas", typeof(RectTransform), typeof(Canvas));
             canvasObject.transform.SetParent(transform, false);

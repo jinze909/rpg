@@ -453,7 +453,7 @@ namespace Rpg.Soundwell
             if (artManifest != null)
             {
                 Sprite sprite;
-                heroWalk = heroWalk ?? new RpgHeroWalkCycle(artManifest.FerryGuideIdle);
+                heroWalk = heroWalk ?? new RpgHeroWalkCycle(artManifest.FerryGuideIdle, playerImage.transform);
                 if (heroWalk.HasSheet)
                 {
                     // Face the way the player walks: up the plaza, down to
