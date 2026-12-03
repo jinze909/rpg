@@ -47,6 +47,10 @@ namespace Rpg.Soundwell
         private string shownStation;
         private string lastInspectedStation;
         private M04DepartureReadinessView readiness;
+        private RpgStoryPauseView pause;
+        private int resumedPauseFrame = -1;
+
+        internal RpgStoryPauseView Pause => pause;
 
         public Vector2 PlayerPosition => explorer.Position;
         public M04DepartureReadinessView Readiness => readiness;
@@ -183,10 +187,12 @@ namespace Rpg.Soundwell
 
         internal void Tick(SoundwellControlFrame frame, float deltaTime)
         {
-            if (disposed || readiness != null) return;
+            if (disposed || readiness != null || pause != null || resumedPauseFrame == Time.frameCount)
+                return;
             if (frame.Back)
             {
-                leave();
+                SoundwellInputAdapter.SetUiContext();
+                pause = new RpgStoryPauseView(parent, viewportAspect, ResumeFromPause, leave);
                 return;
             }
 
@@ -219,6 +225,7 @@ namespace Rpg.Soundwell
             if (disposed || (float.IsNaN(aspect) || float.IsInfinity(aspect)) || aspect <= 0f) return;
             viewportAspect = aspect;
             readiness?.LayoutForViewportAspect(aspect);
+            pause?.LayoutForViewportAspect(aspect);
             camera.rect = new Rect(0f, SafeBand, 1f, 1f - 2f * SafeBand);
             camera.orthographicSize = Mathf.Max(5.625f, 3.6f * camera.rect.height / aspect);
             FollowCamera(0f);
@@ -285,6 +292,15 @@ namespace Rpg.Soundwell
             hud.gameObject.SetActive(false);
         }
 
+        private void ResumeFromPause()
+        {
+            if (disposed || pause == null) return;
+            pause.Dispose();
+            pause = null;
+            resumedPauseFrame = Time.frameCount;
+            SoundwellInputAdapter.SetGameplayContext();
+        }
+
         private void ResumeWalking()
         {
             if (disposed || readiness == null) return;
@@ -339,6 +355,8 @@ namespace Rpg.Soundwell
             if (disposed) return;
             disposed = true;
             SoundwellUiLocalization.Changed -= RefreshHud;
+            pause?.Dispose();
+            pause = null;
             readiness?.Dispose();
             readiness = null;
             hero.Dispose();

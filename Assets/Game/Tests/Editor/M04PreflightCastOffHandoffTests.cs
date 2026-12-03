@@ -425,6 +425,31 @@ namespace Rpg.Tests.Editor
                 Assert.That(SoundwellInputAdapter.IsGameplayContextActive, Is.True);
                 AssertDepartureUnrecorded(read);
 
+                Vector2 beforePause = dock.PlayerPosition;
+                input.Press(keyboard.escapeKey);
+                yield return null;
+                input.Release(keyboard.escapeKey);
+                yield return null;
+                Assert.That(continuation.ActiveDockVerification, Is.SameAs(dock), "Back must not exit the wharf.");
+                var pause = dock.Pause;
+                Assert.That(pause, Is.Not.Null);
+                Assert.That(SoundwellInputAdapter.IsUiContextActive, Is.True);
+                SoundwellSmokeHost.CaptureStoryCanvas(pause.Canvas, "m04-live-wharf-pause");
+                input.Press(keyboard.dKey);
+                yield return null;
+                input.Release(keyboard.dKey);
+                yield return null;
+                Assert.That(dock.PlayerPosition, Is.EqualTo(beforePause), "Movement cannot leak through the pause menu.");
+                pause.ExitButton.onClick.Invoke();
+                pause.ExitButton.onClick.Invoke();
+                Assert.That(continuation.ActiveDockVerification, Is.SameAs(dock), "One frame must not confirm exit.");
+                Assert.That(dock.Pause, Is.SameAs(pause));
+                pause.ResumeButton.onClick.Invoke();
+                yield return null;
+                Assert.That(dock.Pause, Is.Null);
+                Assert.That(SoundwellInputAdapter.IsGameplayContextActive, Is.True);
+                AssertDepartureUnrecorded(read);
+
                 yield return Interact(input, keyboard);
                 Assert.That(dock.Readiness, Is.Null, "The ledger cannot open while on the other side of the wharf.");
 
