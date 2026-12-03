@@ -17,9 +17,9 @@ namespace Rpg.Soundwell
         public const int ClearCueThreshold = 60;
 
         private static readonly Color FogBackdropColor = new Color(0.04f, 0.07f, 0.09f, 0.98f);
-        private static readonly Color FogPaperColor = new Color(0.90f, 0.91f, 0.87f, 1f);
-        private static readonly Color FogInkColor = new Color(0.11f, 0.16f, 0.20f, 1f);
-        private static readonly Color FogButtonColor = new Color(0.80f, 0.83f, 0.80f, 1f);
+        private static readonly Color FogPaperColor = SoundwellUiTheme.CardPaperColor;
+        private static readonly Color FogInkColor = SoundwellUiTheme.CardInkColor;
+        private static readonly Color FogButtonColor = SoundwellUiTheme.CardButtonColor;
 
         private readonly FogListeningSession session;
         private readonly GameObject canvasObject;

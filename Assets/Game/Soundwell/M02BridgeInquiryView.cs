@@ -18,8 +18,8 @@ namespace Rpg.Soundwell
     /// </summary>
     public sealed class M02BridgeInquiryView : IDisposable
     {
-        private static readonly Color Ink = new Color(0.14f, 0.17f, 0.20f);
-        private static readonly Color ButtonFill = new Color(0.81f, 0.82f, 0.76f);
+        private static readonly Color Ink = SoundwellUiTheme.CardInkColor;
+        private static readonly Color ButtonFill = SoundwellUiTheme.CardButtonColor;
         private static readonly M02BridgeEvidence[] WarehouseClues =
         {
             M02BridgeEvidence.CleanCableCut,
