@@ -18,6 +18,58 @@ namespace Rpg.Tests.Editor
         });
 
         [Test]
+        public void TheChosenTextSpeedScalesTypingAndInstantShowsTheWholePage()
+        {
+            bool had = PlayerPrefs.HasKey(SoundwellTextSpeed.PreferenceKey);
+            int saved = PlayerPrefs.GetInt(SoundwellTextSpeed.PreferenceKey, 1);
+            try
+            {
+                SoundwellTextSpeed.Set(SoundwellTextSpeedLevel.Normal);
+                Assert.That(SoundwellTextSpeed.Scale(40f), Is.EqualTo(40f));
+                Assert.That(SoundwellTextSpeed.Caption(true), Is.EqualTo("文字速度：中"));
+                Assert.That(SoundwellTextSpeed.Cycle(), Is.EqualTo(SoundwellTextSpeedLevel.Fast));
+                Assert.That(SoundwellTextSpeed.Scale(40f), Is.EqualTo(80f));
+                Assert.That(SoundwellTextSpeed.Cycle(), Is.EqualTo(SoundwellTextSpeedLevel.Instant));
+                Assert.That(SoundwellTextSpeed.Scale(40f), Is.Zero);
+                Assert.That(SoundwellTextSpeed.Caption(false), Is.EqualTo("Text speed: instant"));
+                Assert.That(SoundwellTextSpeed.Cycle(), Is.EqualTo(SoundwellTextSpeedLevel.Slow),
+                    "Instant wraps round to slow.");
+                Assert.That(SoundwellTextSpeed.Scale(40f), Is.EqualTo(24f).Within(0.001f));
+                Assert.That(SoundwellTextSpeed.Scale(0f), Is.Zero, "A base speed of zero stays instant.");
+                PlayerPrefs.SetInt(SoundwellTextSpeed.PreferenceKey, 99);
+                Assert.That(SoundwellTextSpeed.Current, Is.EqualTo(SoundwellTextSpeedLevel.Normal),
+                    "A corrupt preference reads as normal.");
+
+                // Instant: a new page is fully shown the moment it opens.
+                SoundwellTextSpeed.Set(SoundwellTextSpeedLevel.Instant);
+                var root = new GameObject("pager text speed test", typeof(RectTransform), typeof(Canvas));
+                try
+                {
+                    var text = new GameObject("dialogue", typeof(RectTransform), typeof(CanvasRenderer), typeof(Text))
+                        .GetComponent<Text>();
+                    text.transform.SetParent(root.transform, false);
+                    text.rectTransform.sizeDelta = new Vector2(420f, 90f);
+                    text.font = SoundwellUiLocalization.UiFontOr(Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf"));
+                    text.fontSize = 17;
+                    text.text = LongScene;
+                    SoundwellDialoguePager pager = SoundwellDialoguePager.Attach(text);
+                    Assert.That(pager.PageText.text, Does.Not.Contain("<color=#00000000>"),
+                        "Instant text speed shows the whole page at once.");
+                    Assert.That(pager.PageText.text, Is.Not.Empty);
+                }
+                finally
+                {
+                    Object.DestroyImmediate(root);
+                }
+            }
+            finally
+            {
+                if (had) PlayerPrefs.SetInt(SoundwellTextSpeed.PreferenceKey, saved);
+                else PlayerPrefs.DeleteKey(SoundwellTextSpeed.PreferenceKey);
+            }
+        }
+
+        [Test]
         public void ChoicesWaitForTheLastPage()
         {
             float speed = SoundwellDialoguePager.CharactersPerSecond;
