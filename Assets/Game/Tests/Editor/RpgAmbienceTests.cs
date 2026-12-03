@@ -11,6 +11,35 @@ namespace Rpg.Tests.Editor
     public sealed class RpgAmbienceTests
     {
         [Test]
+        public void HuilanCueHasThreeSeparateStrikesAndAnEnding()
+        {
+            AudioClip clip = RpgAmbience.HuilanSignalBells();
+            try
+            {
+                Assert.That(clip.channels, Is.EqualTo(1));
+                Assert.That(clip.frequency, Is.EqualTo(RpgAmbience.SampleRate));
+                var samples = new float[clip.samples];
+                Assert.That(clip.GetData(samples, 0), Is.True);
+                float Peak(float seconds, float duration)
+                {
+                    int start = Mathf.RoundToInt(seconds * clip.frequency);
+                    int end = Mathf.RoundToInt((seconds + duration) * clip.frequency);
+                    float peak = 0f;
+                    for (int i = start; i < end; i++)
+                        peak = Mathf.Max(peak, Mathf.Abs(samples[i]));
+                    return peak;
+                }
+                for (int strike = 0; strike < 3; strike++)
+                {
+                    float onset = 0.06f + strike * 0.78f;
+                    Assert.That(Peak(onset + 0.015f, 0.045f), Is.GreaterThan(0.30f));
+                    Assert.That(Peak(onset + 0.58f, 0.09f), Is.Zero);
+                }
+            }
+            finally { DestroyClip(clip); }
+        }
+
+        [Test]
         public void AmbienceRoutesToTheAmbientGroupAndFollowsTheSavedMute()
         {
             // M6: ambience loops belong on the mixer's Ambient group, not on
