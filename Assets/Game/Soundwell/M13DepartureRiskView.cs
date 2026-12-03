@@ -166,9 +166,16 @@ namespace Rpg.Soundwell
                     ? (zh ? "祁雀已发出风险警告" : "Qi Que warned of risk")
                     : (zh ? "未确认高风险" : "No risk consent"));
 
+            string riskGuidance = !session.SafetyPreparationComplete && session.QiQueWarningGiven
+                ? (zh
+                    ? "接应不足：阿鸢可能重伤离船，或再也回不来。先补齐接应，或明确接受后果再走 B/C。"
+                    : "With incomplete prep, A Yuan may leave badly injured or never return. Complete prep or accept that risk before B/C.")
+                : (zh
+                    ? "路线 B/C 须先补齐接应，或在祁雀警告后独立确认阿鸢高风险哨位方可启程。"
+                    : "Route B/C require complete prep or explicit high-risk consent after Qi Que's warning.");
             summary.text = zh
-                ? $"状态：{prepState}  ｜  {bellState}  ｜  {consentState}\n路线 B/C 须先补齐接应，或在祁雀警告后独立确认阿鸢高风险哨位方可启程。"
-                : $"Status: {prepState}  |  {bellState}  |  {consentState}\nRoute B/C require complete prep or explicit high-risk consent after Qi Que's warning.";
+                ? $"状态：{prepState}  ｜  {bellState}  ｜  {consentState}\n{riskGuidance}"
+                : $"Status: {prepState}  |  {bellState}  |  {consentState}\n{riskGuidance}";
 
             completePrepLabel.text = zh ? "补齐人手与接应" : "Complete safety prep";
             agreeThreeBellsLabel.text = zh ? "约定三声钟反号" : "Agree 3-bell signal";
