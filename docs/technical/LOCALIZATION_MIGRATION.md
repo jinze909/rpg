@@ -1,9 +1,10 @@
 # M9 localization migration: single-sourcing Soundwell UI copy
 
-Status (2026-12-03, base `f5c25af2`): the Soundwell UGUI copy is **partly** single-sourced.
-The saved Unity Localization StringTables hold 199 keys; about 2,460 lines of
-runtime C# in 147 files still carry inline Chinese literals (most of them paired with
-an inline English twin). This page is the recipe for moving one group of strings
+Status (2026-12-03, base `f5c25af2` plus the batches below): the Soundwell UGUI copy is
+**partly** single-sourced. The saved Unity Localization StringTables hold 367 keys; about
+2,310 lines of runtime C# in 142 files still carry inline Chinese literals (most of them
+paired with an inline English twin). The player's first hour (S00 Whitewater prologue,
+M00 roll call and Han Qiao meeting) is migrated, apart from the M00 memorial square. This page is the recipe for moving one group of strings
 into the tables and the per-file inventory of what is left. It is a technical
 reference, not a priority queue; pick the next file by player value as
 [AGENTS.md](../../AGENTS.md) describes.
@@ -84,12 +85,51 @@ keys in the validator, which earlier batches did not.
   `m06.hud.*` and `explore.prompt.inspect`. District names stay with the map zone data
   (`RpgMapZone.DisplayNameEn/Zh`).
 
+### First-hour batches (168 keys, ids 94572955267526 to 94572955267693)
+
+Three batch files, one per group. Every value was extracted from the original C#
+literals (concatenations joined, `"a" + x + "b"` turned into `"a{0}b"`) and checked
+byte for byte against them, so the existing copy assertions in the tests still hold.
+Multi-line story text that was one literal with `\n` keeps the `\n` in the value; where
+code joined two lines (`followUp + "\n" + response`, the aftermath retreat hint) the
+newline stays in code.
+
+- `s00_whitewater_prologue.json` (139 keys):
+  - `WhitewaterPrelude.cs`: chapter card, buttons, speaker names given to the pager,
+    every narration line, instruction, station cue and dialogue choice: `s00.*`.
+    `Copy(key)` keeps the live-binding rewrite (`WASD / left stick`, `E / Pad A`,
+    `Esc / Pad B` and their Chinese forms are replaced after the lookup), so the table
+    text keeps those default labels. Choices go through `ShowChoiceKeys`, which still
+    stores both locales so a language switch re-renders an open decision.
+    The Ma Xiaoliu beat is `s00.rollcall.ma_xiaoliu` with the roll-call reply as `{0}`.
+  - `WhitewaterDefenseEncounter.cs`: status-card names, readouts and the five command
+    captions: `s00.bridgehead.*`. `SetReadout(string, string)` keeps its signature.
+  - `WhitewaterCrossingBattleHost.cs`: stage title and six status lines:
+    `s00.crossing.*` (the host now stores the status key).
+  - `SoundwellRescueAftermath.cs`: the eight surveyor prompts and the retreat hint:
+    `s00.aftermath.prompt.*`, `{0}` = the live control label.
+- `m00_rollcall_meeting.json` (25 keys): `M00RollCallDialogue.cs` and
+  `M00RollCallView.cs` (`m00.rollcall.*`; `m00.rollcall.call` takes the call number,
+  written in words in Chinese by `ChineseNumber`), `M00HanQiaoMeeting.cs`
+  (`m00.meeting.*`). Both `Describe(sequence, bool chinese)` APIs are unchanged.
+- `settings_text_speed.json` (4 keys): `SoundwellTextSpeed.Caption`:
+  `settings.text_speed.*`.
+
+Deliberately left inline: the eight `PlayerCopy*` constants in
+`WhitewaterDefenseEncounter.cs` (a test reads them as compile-time constants); the
+control-label words in `WhitewaterPrelude`'s binding rewrite (`手柄`, `／`, `返回`,
+`互动`, the `WASD／左摇杆` match patterns; same treatment as
+`SoundwellUiLocalization.WithRetryControls`); `ChineseNumber` (一/二/三);
+the M00 identity-reveal fact values (`应声第1遍` ...) in `M00RollCallSequence.cs` and
+`M00RollCallFacts.cs`, which are narrative fact data, not display copy.
+
 ## Inventory of remaining inline copy
 
-Counts from base `f5c25af2` plus this batch. **CJK lines**: non-comment lines in the
+Counts from base `f5c25af2` plus the batches above. **CJK lines**: non-comment lines in the
 file containing a string literal with Chinese characters or full-width punctuation
 (an upper bound: it includes a few exception messages and data records).
-**Selectors**: lines that read `SoundwellUiLocalization.Language` or call `Copy(`.
+**Selectors**: lines that read `SoundwellUiLocalization.Language` or call `Copy(`
+(in migrated files `Copy(key)` is a table lookup, not an inline choice).
 **Get**: lines already calling `SoundwellUiLocalization.Get(`. Excludes `Tests/` and
 `Editor/`. Files marked *in progress* are being edited elsewhere; do not migrate them
 in parallel.
@@ -117,7 +157,7 @@ EOF
 | `SoundwellEntrance.cs` | 11 | 2 | 18 | Title screen; mostly migrated. |
 | `SoundwellView.cs` | 2 | 1 | 71 | Trial HUD; mostly migrated. |
 | `SoundwellUiLocalization.cs` | 3 | 0 | 0 | Retry control label words ("Pad", "Retry"). |
-| `SoundwellTextSpeed.cs` | 4 | 0 | 0 | Text speed setting names. |
+| `SoundwellTextSpeed.cs` | 0 | 5 | 1 | **Done** (`settings_text_speed.json`). |
 | `RpgStoryPauseView.cs` | 8 | 1 | 0 | *In progress elsewhere.* |
 | `SoundwellDialoguePager.cs` | 13 | 0 | 0 | *In progress elsewhere.* |
 
@@ -125,22 +165,22 @@ EOF
 
 | File | CJK lines | Selectors | Get | Notes |
 | --- | ---: | ---: | ---: | --- |
-| `WhitewaterPrelude.cs` | 120 | 95 | 0 | Largest S00 file; split into several batches. |
-| `WhitewaterDefenseEncounter.cs` | 23 | 15 | 6 | Command hints done; labels/status left. |
-| `WhitewaterCrossingBattleHost.cs` | 7 | 1 | 0 | |
-| `SoundwellRescueAftermath.cs` | 9 | 1 | 0 | |
+| `WhitewaterPrelude.cs` | 13 | 95 | 4 | **Done** (`s00_whitewater_prologue.json`); the 13 lines left are control-label words of the live binding rewrite. |
+| `WhitewaterDefenseEncounter.cs` | 8 | 7 | 16 | **Done**; the 8 lines left are the `PlayerCopy*` consts a test pins as constants. |
+| `WhitewaterCrossingBattleHost.cs` | 0 | 0 | 2 | **Done**. |
+| `SoundwellRescueAftermath.cs` | 0 | 1 | 9 | **Done**; the selector left is the prompt refresh cache. |
 
 ### 3. M00 to M06 (main story, in order)
 
 | File | CJK lines | Selectors | Get | Notes |
 | --- | ---: | ---: | ---: | --- |
 | `M00MemorialSquare.cs` | 45 | 43 | 0 | *In progress elsewhere.* |
-| `M00RollCallDialogue.cs` | 13 | 0 | 0 | Dialogue lines. |
-| `M00RollCallView.cs` | 3 | 6 | 0 | |
-| `M00RollCallSequence.cs` | 5 | 0 | 0 | |
-| `M00RollCallFacts.cs` | 5 | 0 | 0 | |
-| `M00HanQiaoMeeting.cs` | 8 | 0 | 0 | |
-| `M00HanQiaoMeetingView.cs` | 2 | 1 | 0 | |
+| `M00RollCallDialogue.cs` | 3 | 12 | 1 | **Done** (`m00_rollcall_meeting.json`); 一/二/三 left in `ChineseNumber`. |
+| `M00RollCallView.cs` | 0 | 1 | 3 | **Done**. |
+| `M00RollCallSequence.cs` | 5 | 0 | 0 | Identity-reveal fact values (data, not display copy); stay. |
+| `M00RollCallFacts.cs` | 5 | 0 | 0 | Identity-reveal fact values (data, not display copy); stay. |
+| `M00HanQiaoMeeting.cs` | 0 | 11 | 1 | **Done**. |
+| `M00HanQiaoMeetingView.cs` | 2 | 1 | 0 | *In progress elsewhere.* |
 | `M01WestLaneView.cs` | 17 | 1 | 0 | |
 | `M01DockBriefing.cs` | 8 | 0 | 0 | |
 | `M01DockBriefingView.cs` | 4 | 1 | 0 | |
@@ -306,9 +346,9 @@ per HUD label; plan that as its own increment.
 
 - ORK/Makinom texts (combatant names, items, quests) stay in their databases.
 - Long-form story dialogue (`*Dialogue.cs`, story `*Session.cs` lines) is UI copy
-  for this purpose, but large batches of it may belong in a separate "Soundwell Story"
-  collection; decide that before migrating `WhitewaterPrelude.cs` or `M00RollCallDialogue.cs`
-  in bulk.
+  for this purpose. The S00/M00 story lines went into the "Soundwell UI" collection
+  with `s00.*` / `m00.*` keys; if a separate "Soundwell Story" collection is wanted
+  later, move whole key namespaces, keeping the key names.
 - GameObject names, exception messages, save keys and log lines are not translated.
 
 ## Risks to check on every batch

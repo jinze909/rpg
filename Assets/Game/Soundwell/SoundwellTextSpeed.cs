@@ -61,15 +61,20 @@ namespace Rpg.Soundwell
             }
         }
 
+        // M9: captions from tools/localization/strings/settings_text_speed.json.
+        private static string Copy(string key, bool chinese) =>
+            SoundwellUiLocalization.Get(key, chinese
+                ? SoundwellUiLocalization.Chinese : SoundwellUiLocalization.English);
+
         /// <summary>The pause-menu caption for the current speed.</summary>
         public static string Caption(bool chinese)
         {
             switch (Current)
             {
-                case SoundwellTextSpeedLevel.Slow: return chinese ? "文字速度：慢" : "Text speed: slow";
-                case SoundwellTextSpeedLevel.Fast: return chinese ? "文字速度：快" : "Text speed: fast";
-                case SoundwellTextSpeedLevel.Instant: return chinese ? "文字速度：立即" : "Text speed: instant";
-                default: return chinese ? "文字速度：中" : "Text speed: normal";
+                case SoundwellTextSpeedLevel.Slow: return Copy("settings.text_speed.slow", chinese);
+                case SoundwellTextSpeedLevel.Fast: return Copy("settings.text_speed.fast", chinese);
+                case SoundwellTextSpeedLevel.Instant: return Copy("settings.text_speed.instant", chinese);
+                default: return Copy("settings.text_speed.normal", chinese);
             }
         }
     }
