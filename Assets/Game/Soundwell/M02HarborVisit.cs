@@ -4,7 +4,17 @@ using UnityEngine;
 
 namespace Rpg.Soundwell
 {
-    /// <summary>Connects the M02 office, clue search and review to the live opening.</summary>
+    /// <summary>
+    /// Connects the M02 office, clue search and review to the live opening.
+    ///
+    /// With onLocation every scene plays on location in Linchao, and with a
+    /// walkTo hook the player walks between them: from Han Qiao's desk to
+    /// the ferry warehouse, from the warehouse to the archive, and round to
+    /// the front hall. walkTo(place, arrived) returns true when a walk
+    /// started (the next scene opens when the host calls arrived) and false
+    /// to open the next scene at once. The walks change only presentation:
+    /// every scene, outcome and Makinom write is the one the cards produce.
+    /// </summary>
     public sealed class M02HarborVisit : IDisposable
     {
         private readonly Transform parent;
@@ -19,12 +29,29 @@ namespace Rpg.Soundwell
         private M02BridgeEvidence unwrittenEvidence;
         private bool started;
         private bool finishedInquiry;
+        private bool deskRecorded;
         private bool disposed;
+        private bool ticking;
         private float layoutAspect;
+        private bool onLocation;
+        private Func<M02HarborPlace, Action, bool> walkTo;
+        private M02HarborPlace? walkingTo;
+        private int reachedPlaces;
 
         public bool IsDisposed => disposed || parent == null;
+        /// <summary>True while the scenes open on location instead of on paper cards.</summary>
+        public bool OnLocation => onLocation;
+        /// <summary>The place the player is walking to between two scenes (null when no walk is under way).</summary>
+        public M02HarborPlace? WalkingTo => walkingTo;
+        public bool IsWalking => walkingTo.HasValue;
 
         public M02HarborVisit(Transform parent, M01PensionChoice priorChoice, Action onFinished)
+            : this(parent, priorChoice, onFinished, false, null)
+        {
+        }
+
+        public M02HarborVisit(Transform parent, M01PensionChoice priorChoice, Action onFinished,
+            bool onLocation, Func<M02HarborPlace, Action, bool> walkTo = null)
         {
             if (parent == null)
                 throw new ArgumentNullException(nameof(parent));
@@ -35,6 +62,8 @@ namespace Rpg.Soundwell
             this.parent = parent;
             this.priorChoice = priorChoice;
             this.onFinished = onFinished;
+            this.onLocation = onLocation;
+            this.walkTo = onLocation ? walkTo : null;
             Tick((float)Mathf.Max(1, Screen.width) / Mathf.Max(1, Screen.height));
         }
 
@@ -42,6 +71,19 @@ namespace Rpg.Soundwell
         {
             if (disposed || onFinished == null)
                 return;
+            ticking = true;
+            try
+            {
+                TickOnce(aspect);
+            }
+            finally
+            {
+                ticking = false;
+            }
+        }
+
+        private void TickOnce(float aspect)
+        {
             if (parent == null)
             {
                 Dispose();
@@ -60,19 +102,21 @@ namespace Rpg.Soundwell
                     variables.Set(M02MissingReturnFacts.ApprovalKey, 0);
                     variables.Set(M02BridgeEvidenceFacts.EvidenceKey, 0);
                     variables.Set(M02QiQueDebtFacts.DebtKnownKey, 0);
-                    desk = new M02HarborDeskView(parent, priorChoice, LeaveDesk);
+                    desk = new M02HarborDeskView(parent, priorChoice, LeaveDesk, onLocation);
                     if (layoutAspect > 0f)
                         desk.LayoutForViewportAspect(layoutAspect);
                     started = true;
                 }
 
-                if (deskOutcome != null && inquiry == null && review == null)
+                if (deskOutcome != null && !finishedInquiry && inquiry == null && review == null &&
+                    !walkingTo.HasValue)
                     OpenInquiry();
 
                 if (unwrittenEvidence != M02BridgeEvidence.None)
                     RetryEvidence();
 
-                if (finishedInquiry && unwrittenEvidence == M02BridgeEvidence.None && review == null)
+                if (finishedInquiry && unwrittenEvidence == M02BridgeEvidence.None && review == null &&
+                    !walkingTo.HasValue)
                     OpenReview();
 
                 if (reviewOutcome != null)
@@ -118,19 +162,142 @@ namespace Rpg.Soundwell
 
         private void OpenInquiry()
         {
-            if (deskOutcome.LivingRegistryStamped && !M02OfficialDockFacts.TryRecordLivingRegistration(deskOutcome))
-                return;
-            if (deskOutcome.QiQueDebtDiscovered && !M02QiQueDebtFacts.TryRecordDiscovered())
-                return;
+            if (!deskRecorded)
+            {
+                if (deskOutcome.LivingRegistryStamped && !M02OfficialDockFacts.TryRecordLivingRegistration(deskOutcome))
+                    return;
+                if (deskOutcome.QiQueDebtDiscovered && !M02QiQueDebtFacts.TryRecordDiscovered())
+                    return;
+                deskRecorded = true;
+            }
 
             desk?.Dispose();
             desk = null;
+            // On location the warehouse is across town: walk there first.
+            if (!Reach(M02HarborPlace.FerryWarehouse))
+                return;
             var investigation = new M02BridgeInquiry();
             investigation.Begin();
-            inquiry = new M02BridgeInquiryView(parent, investigation, FinishInquiry, ObserveClue);
+            inquiry = new M02BridgeInquiryView(parent, investigation, FinishInquiry, ObserveClue, onLocation);
             if (layoutAspect > 0f)
                 inquiry.LayoutForViewportAspect(layoutAspect);
+            if (walkTo != null)
+            {
+                inquiry.ArchiveWalk = WalkToArchive;
+                inquiry.Refresh();
+            }
         }
+
+        // True when the scene at the place may open now: off location, once
+        // the player is there, or when the host has no walk to offer.
+        private bool Reach(M02HarborPlace place)
+        {
+            if (walkTo == null || Reached(place))
+                return true;
+            if (walkingTo.HasValue)
+                return false;
+            walkingTo = place;
+            bool walking = StartWalk(place);
+            if (Reached(place))
+                return true;
+            if (walking && walkingTo == place)
+                return false;
+            // No walk: open the scene here.
+            walkingTo = null;
+            reachedPlaces |= Bit(place);
+            return true;
+        }
+
+        private bool StartWalk(M02HarborPlace place)
+        {
+            Func<M02HarborPlace, Action, bool> hook = walkTo;
+            if (hook == null)
+                return false;
+            try
+            {
+                return hook(place, () => ArriveAt(place));
+            }
+            catch (Exception error)
+            {
+                // The host restores its own input and town; the scene opens
+                // where the player stands instead of stranding the visit.
+                Debug.LogWarning("M02 walk to " + place + " unavailable; opening the scene directly: " + error);
+                return false;
+            }
+        }
+
+        // The archive walk starts from the inquiry's continue button.
+        private bool WalkToArchive()
+        {
+            if (disposed || walkTo == null || walkingTo.HasValue || inquiry == null)
+                return false;
+            walkingTo = M02HarborPlace.HarborArchive;
+            bool walking = StartWalk(M02HarborPlace.HarborArchive);
+            if (!walking && walkingTo == M02HarborPlace.HarborArchive)
+                walkingTo = null;
+            return walking;
+        }
+
+        private void ArriveAt(M02HarborPlace place)
+        {
+            if (disposed || walkingTo != place)
+                return;
+            walkingTo = null;
+            reachedPlaces |= Bit(place);
+            if (place == M02HarborPlace.HarborArchive)
+            {
+                inquiry?.ArriveAtArchive();
+                return;
+            }
+            OpenArrivedScene();
+        }
+
+        /// <summary>
+        /// The host could not finish the walk under way (e.g. the town was
+        /// torn down): the next scene opens where the player is.
+        /// </summary>
+        public void CancelWalk()
+        {
+            if (disposed || !walkingTo.HasValue)
+                return;
+            M02HarborPlace place = walkingTo.Value;
+            walkingTo = null;
+            if (place == M02HarborPlace.HarborArchive)
+            {
+                inquiry?.CancelArchiveWalk();
+                return;
+            }
+            reachedPlaces |= Bit(place);
+            OpenArrivedScene();
+        }
+
+        /// <summary>
+        /// The town is gone: stop walking and open the remaining scenes on
+        /// their paper cards, exactly as without the town. The scene on
+        /// screen stays as it is.
+        /// </summary>
+        public void LeaveLocation()
+        {
+            if (disposed)
+                return;
+            onLocation = false;
+            walkTo = null;
+            if (inquiry != null)
+                inquiry.ArchiveWalk = null;
+            CancelWalk();
+        }
+
+        private void OpenArrivedScene()
+        {
+            if (ticking || disposed)
+                return;
+            Tick(layoutAspect > 0f ? layoutAspect
+                : (float)Mathf.Max(1, Screen.width) / Mathf.Max(1, Screen.height));
+        }
+
+        private bool Reached(M02HarborPlace place) => (reachedPlaces & Bit(place)) != 0;
+
+        private static int Bit(M02HarborPlace place) => 1 << (int)place;
 
         private void ObserveClue(M02BridgeEvidence clue)
         {
@@ -163,8 +330,11 @@ namespace Rpg.Soundwell
         {
             inquiry?.Dispose();
             inquiry = null;
+            // On location: round from the archive to Han Qiao's lit door.
+            if (!Reach(M02HarborPlace.FrontHall))
+                return;
             review = new M02MissingReturnView(parent, priorChoice, evidenceFound,
-                deskOutcome.TransferAssistanceAccepted, outcome => reviewOutcome = outcome);
+                deskOutcome.TransferAssistanceAccepted, outcome => reviewOutcome = outcome, onLocation);
             if (layoutAspect > 0f)
                 review.LayoutForViewportAspect(layoutAspect);
         }
@@ -175,6 +345,8 @@ namespace Rpg.Soundwell
                 return;
             disposed = true;
             onFinished = null;
+            walkTo = null;
+            walkingTo = null;
             desk?.Dispose();
             desk = null;
             inquiry?.Dispose();
