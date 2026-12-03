@@ -1376,8 +1376,31 @@ namespace Rpg.Tests.Editor
                 yield return null;
                 input.Release(gamepad.buttonEast);
                 yield return null;
+                Assert.That(entry.GetComponentInChildren<WhitewaterPrelude>(true), Is.SameAs(prelude),
+                    "The first Gamepad B press must pause the walk without leaving S00.");
+                Assert.That(SoundwellInputAdapter.IsUiContextActive, Is.True);
+                var pauseButtons = prelude.GetComponentsInChildren<Button>(false);
+                Button pauseContinue = pauseButtons.Single(button => button.name == "Story pause continue");
+                Button pauseReturn = pauseButtons.Single(button => button.name == "Story pause return");
+                Assert.That(events.currentSelectedGameObject, Is.SameAs(pauseContinue.gameObject));
+
+                events.SetSelectedGameObject(pauseReturn.gameObject);
+                input.Press(gamepad.buttonSouth);
+                yield return null;
+                input.Release(gamepad.buttonSouth);
+                yield return null;
+                Assert.That(entry.GetComponentInChildren<WhitewaterPrelude>(true), Is.SameAs(prelude),
+                    "The first Submit on Return must only open confirmation.");
+                Assert.That(events.currentSelectedGameObject, Is.SameAs(pauseContinue.gameObject),
+                    "Confirmation must focus the safe action.");
+
+                events.SetSelectedGameObject(pauseReturn.gameObject);
+                input.Press(gamepad.buttonSouth);
+                yield return null;
+                input.Release(gamepad.buttonSouth);
+                yield return null;
                 Assert.That(entry.GetComponentInChildren<WhitewaterPrelude>(true), Is.Null,
-                    "Gamepad B during the walk must return to entry.");
+                    "Only a second deliberate Submit may return to entry.");
                 Assert.That(SoundwellInputAdapter.IsEntryContextActive, Is.True);
                 Assert.That(events.currentSelectedGameObject, Is.SameAs(prologueButton.gameObject));
                 input.Press(gamepad.buttonSouth);
