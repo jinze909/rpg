@@ -839,8 +839,13 @@ namespace Rpg.Soundwell
 
         private void BuildPause()
         {
-            pauseOverlay = Panel(authoredView, "M00 pause menu", Vector2.zero,
-                new Vector2(960f, 540f), new Color(0.025f, 0.035f, 0.045f, 0.78f));
+            pauseOverlay = Panel(canvas.transform, "M00 pause menu", Vector2.zero,
+                Vector2.zero, new Color(0.025f, 0.035f, 0.045f, 0.78f));
+            // Block the full viewport, while the pause card remains centered.
+            pauseOverlay.rectTransform.anchorMin = Vector2.zero;
+            pauseOverlay.rectTransform.anchorMax = Vector2.one;
+            pauseOverlay.rectTransform.offsetMin = Vector2.zero;
+            pauseOverlay.rectTransform.offsetMax = Vector2.zero;
             pauseOverlay.raycastTarget = true;
             Transform panel = Panel(pauseOverlay.transform, "M00 pause card", Vector2.zero,
                 new Vector2(480f, 332f), SoundwellUiTheme.DialogueBoxColor).transform;
