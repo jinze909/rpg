@@ -66,6 +66,10 @@ namespace Rpg.Soundwell
             Sprite stern = RpgStoryArtResolver.ResolveM04WakeSprite(false, frame, art);
             if (sternWake != null && sternWake.gameObject.activeSelf && stern != null)
                 sternWake.sprite = stern;
+            // The surf over a reef rises and falls with the swell.
+            Image surf = stage.ReefSurf;
+            if (surf != null && surf.gameObject.activeSelf)
+                surf.canvasRenderer.SetAlpha(0.65f + 0.35f * Mathf.Sin(t * 2.2f));
             Image faint = stage.FaintSound;
             if (faint != null && Faint)
             {
