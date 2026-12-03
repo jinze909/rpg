@@ -236,6 +236,14 @@ namespace Rpg.Tests.Editor
                 M02HarborTown.Populate(world);
                 Assert.That(world.HasResidentAt(M02HarborTown.BridgeKeeperMarker), Is.True);
                 Assert.That(world.HasResidentAt(M02HarborTown.ArchiveClerkMarker), Is.True);
+                Assert.That(world.HasResidentAt(M02HarborTown.HanQiaoKey), Is.True, "Han Qiao waits at his door.");
+                Assert.That(world.HasResidentAt(M02HarborTown.QiQueKey), Is.True, "Qi Que waits at her warehouse.");
+                Assert.That(world.HasResidentAt(M02HarborTown.HarborOfficeDoorMarker), Is.False,
+                    "The cast is keyed by name, not by the door the player stops at.");
+                SpriteRenderer hanQiao = world.ResidentAt(M02HarborTown.HanQiaoKey);
+                SpriteRenderer qiQue = world.ResidentAt(M02HarborTown.QiQueKey);
+                Assert.That(hanQiao.sprite, Is.SameAs(RpgPixelArtManifest.LoadDefault().HanQiaoPresentDay));
+                Assert.That(qiQue.sprite, Is.SameAs(RpgPixelArtManifest.LoadDefault().QiQue));
                 Assert.That(world.TimeOfDay, Is.EqualTo(LinchaoTimeOfDay.Day));
                 Assert.That(walk.CanArrive, Is.False, "The walk starts at the dock warehouse.");
                 Assert.That(walk.ObjectiveText, Does.Contain("harbor office"));
@@ -243,7 +251,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(walk.TryArrive(), Is.True);
                 Assert.That(arrivals, Is.EqualTo(1));
                 Assert.That(M02HarborTown.TakePlace(walk, M02HarborPlace.HarborOffice), Is.True);
-                Assert.That(walk.PlayerFacing, Is.EqualTo(RpgHeroFacing.Up), "The player faces the office door.");
+                Assert.That(walk.PlayerFacing, Is.EqualTo(RpgHeroFacing.Side), "The player turns to Han Qiao.");
                 SpriteRenderer player = PlayerSprite(world);
                 AssertFraming(world, player, M02HarborTown.SceneFocusDrop, 0f);
                 Image objective = root.GetComponentsInChildren<Image>(true)
@@ -266,7 +274,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(Relative(authored, desk.LeaveButton.transform).yMax,
                     Is.LessThan(Relative(authored, topics[3].transform).yMin), "The way out is the last row.");
                 AssertInBox(authored, box, desk.Dialogue.transform, desk.StageIcon.transform);
-                AssertCastInFreeBand(world, new[] { player }, box, nameplate, column, "harbor office");
+                AssertCastInFreeBand(world, new[] { player, hanQiao }, box, nameplate, column, "harbor office");
                 // The opening carries Han Qiao's abacus and the Mirror Bay warrant.
                 Assert.That(desk.Dialogue.text, Does.Contain("abacus"));
                 Assert.That(desk.Dialogue.text, Does.Contain("ransom warrant from Mirror Bay"));
@@ -426,7 +434,7 @@ namespace Rpg.Tests.Editor
                 column = ChoiceColumn(M02HarborTown.MaxChoicesAt(M02HarborPlace.FrontHall));
                 AssertAnswersInColumn(authored, box, column, "M02 missing-return choice panel",
                     new[] { review.RequestButton }, 2);
-                AssertCastInFreeBand(world, new[] { player }, box, nameplate, column, "front hall");
+                AssertCastInFreeBand(world, new[] { player, hanQiao }, box, nameplate, column, "front hall");
                 AssertInBox(authored, box, review.Narrative.transform, review.LeaveButton.transform,
                     review.DocumentIcon.transform);
                 review.RequestButton.onClick.Invoke();
@@ -457,7 +465,7 @@ namespace Rpg.Tests.Editor
                 authored = AssertTransparentCanvas("M02 Qi Que warehouse canvas");
                 box = AssertDarkPanel(authored, "M02 Qi Que dialogue box");
                 nameplate = Relative(authored, authored.Find("M02 Qi Que nameplate"));
-                AssertCastInFreeBand(world, new[] { player }, box, nameplate, null, "Qi Que's warehouse");
+                AssertCastInFreeBand(world, new[] { player, qiQue }, box, nameplate, null, "Qi Que's warehouse");
                 AssertInBox(authored, box, night.Dialogue.transform, night.ProgressButton.transform);
                 Assert.That(night.Dialogue.text, Does.Contain("osmanthus cake"));
                 SoundwellSmokeHost.CaptureStoryCanvas(

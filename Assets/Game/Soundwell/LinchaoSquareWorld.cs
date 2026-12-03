@@ -251,18 +251,26 @@ namespace Rpg.Soundwell
         /// bridge keeper on the ferry warehouse step). Residents are not part
         /// of the festival crowd and stay out at every time of day.
         /// </summary>
-        public bool AddResident(string marker, Sprite sprite, Color tint, bool faceLeft)
+        public bool AddResident(string marker, Sprite sprite, Color tint, bool faceLeft) =>
+            AddResident(marker, 0, marker, sprite, tint, faceLeft);
+
+        /// <summary>
+        /// Put a story character a few cells beside a marker (e.g. Han Qiao
+        /// at his office door, left of where the player stands), keyed by
+        /// its own name so it never collides with a resident at the marker.
+        /// </summary>
+        public bool AddResident(string marker, int cellsRight, string key, Sprite sprite, Color tint, bool faceLeft)
         {
-            if (IsDisposed || sprite == null || string.IsNullOrEmpty(marker) || HasResidentAt(marker) ||
-                Map == null || !Map.TryGetMarker(marker, out Vector2Int cell))
+            if (IsDisposed || sprite == null || string.IsNullOrEmpty(marker) || string.IsNullOrEmpty(key) ||
+                HasResidentAt(key) || Map == null || !Map.TryGetMarker(marker, out Vector2Int cell))
                 return false;
-            var ground = new Vector2(cell.x + 0.5f, cell.y + 0.3f);
-            SpriteRenderer renderer = NewSprite("Linchao resident " + marker, sprite, ground);
+            var ground = new Vector2(cell.x + cellsRight + 0.5f, cell.y + 0.3f);
+            SpriteRenderer renderer = NewSprite("Linchao resident " + key, sprite, ground);
             renderer.color = tint;
             renderer.flipX = faceLeft;
             PlaceOnGround(renderer, ground);
             renderer.sortingOrder = SortingOrderFor(ground.y);
-            residents.Add(new Resident { Marker = marker, Renderer = renderer });
+            residents.Add(new Resident { Marker = key, Renderer = renderer });
             return true;
         }
 
