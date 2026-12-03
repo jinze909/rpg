@@ -1,0 +1,187 @@
+using System.Linq;
+using NUnit.Framework;
+using Rpg.Soundwell;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace Rpg.Tests.Editor
+{
+    public sealed class SoundwellDialoguePagerTests
+    {
+        private static readonly string LongScene = string.Join("\n", new[]
+        {
+            "Han Qiao works his abacus. 'I can vouch for one ship, but the dock needs stamped papers.'",
+            "He slides over a ransom warrant from Mirror Bay: Rus is relabeling prisoners as bonded laborers and moving them before the inspection ship arrives.",
+            "Ilei can arrange lawful landing, but cannot command private escorts.",
+            "In West Lane you decided to restore your living registration. You still have the papers in hand, ready to present.",
+            "Outside, the harbor bell rings the hour. Somebody is arguing about rope prices at the next window.",
+        });
+
+        [Test]
+        public void ChoicesWaitForTheLastPage()
+        {
+            float speed = SoundwellDialoguePager.CharactersPerSecond;
+            var root = new GameObject("pager choice test", typeof(RectTransform), typeof(Canvas));
+            try
+            {
+                SoundwellDialoguePager.CharactersPerSecond = 0f;
+                var text = new GameObject("dialogue", typeof(RectTransform), typeof(CanvasRenderer), typeof(Text))
+                    .GetComponent<Text>();
+                text.transform.SetParent(root.transform, false);
+                text.rectTransform.sizeDelta = new Vector2(420f, 90f);
+                text.font = SoundwellUiLocalization.UiFontOr(Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf"));
+                text.fontSize = 17;
+                text.text = LongScene;
+                Button choice = SoundwellUiTheme.CreateButton(root.transform, "choice", Vector2.zero,
+                    new Vector2(200f, 40f), 15, out _);
+
+                SoundwellDialoguePager pager = SoundwellDialoguePager.Attach(text);
+                pager.HoldChoices(choice);
+                var group = choice.GetComponent<CanvasGroup>();
+                Assert.That(pager.HasMorePages, Is.True);
+                Assert.That(group, Is.Not.Null);
+                Assert.That(group.alpha, Is.Zero, "The question is not on screen yet.");
+                Assert.That(group.blocksRaycasts, Is.False, "A hidden choice cannot be clicked.");
+                Assert.That(choice.interactable, Is.True, "The scene still owns whether a choice exists.");
+
+                while (pager.HasMorePages)
+                    pager.NextButton.onClick.Invoke();
+                Assert.That(group.alpha, Is.EqualTo(1f), "On the last page, once read, the choices are there.");
+                Assert.That(group.blocksRaycasts, Is.True);
+
+                text.text = LongScene + " Again.";
+                pager.Sync();
+                Assert.That(group.alpha, Is.Zero, "A new scene line holds them back again.");
+
+                text.gameObject.SetActive(false);
+                pager.Sync();
+                Assert.That(group.alpha, Is.EqualTo(1f), "Without a line on screen nothing holds the choices.");
+                Assert.That(group.blocksRaycasts, Is.True);
+            }
+            finally
+            {
+                SoundwellDialoguePager.CharactersPerSecond = speed;
+                Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
+        public void LongTextIsReadAPageAtATimeAtFullSize()
+        {
+            float speed = SoundwellDialoguePager.CharactersPerSecond;
+            var root = new GameObject("pager test", typeof(RectTransform), typeof(Canvas));
+            try
+            {
+                SoundwellDialoguePager.CharactersPerSecond = 0f;
+                var text = new GameObject("dialogue", typeof(RectTransform), typeof(CanvasRenderer), typeof(Text))
+                    .GetComponent<Text>();
+                text.transform.SetParent(root.transform, false);
+                text.rectTransform.sizeDelta = new Vector2(420f, 90f);
+                text.font = SoundwellUiLocalization.UiFontOr(Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf"));
+                text.fontSize = 17;
+                text.resizeTextForBestFit = false;
+                text.text = LongScene;
+
+                SoundwellDialoguePager pager = SoundwellDialoguePager.Attach(text);
+                Assert.That(SoundwellDialoguePager.Attach(text), Is.SameAs(pager), "Attach is idempotent.");
+                Assert.That(pager.PageCount, Is.GreaterThan(1), "The scene does not fit one box at 17px.");
+                Assert.That(text.text, Is.EqualTo(LongScene), "The scene keeps its full text.");
+                Assert.That(text.canvasRenderer.cull, Is.True, "Only the page is drawn.");
+                Assert.That(pager.PageText.fontSize, Is.EqualTo(17), "Pages never shrink the type.");
+
+                var settings = pager.PageText.GetGenerationSettings(text.rectTransform.rect.size);
+                settings.resizeTextForBestFit = false;
+                settings.scaleFactor = 1f;
+                var generator = new TextGenerator();
+                var seen = new System.Collections.Generic.List<string>();
+                for (int i = 0; i < pager.PageCount; i++)
+                {
+                    Assert.That(pager.PageIndex, Is.EqualTo(i));
+                    Assert.That(pager.CurrentPage, Is.Not.Empty);
+                    Assert.That(generator.GetPreferredHeight(pager.CurrentPage, settings),
+                        Is.LessThanOrEqualTo(90.5f), "Page " + i + " fits the box.");
+                    Assert.That(pager.PageText.text, Is.EqualTo(pager.CurrentPage));
+                    Assert.That(pager.NextButton.gameObject.activeSelf, Is.EqualTo(pager.HasMorePages),
+                        "The next control shows only while another page waits.");
+                    seen.Add(pager.CurrentPage);
+                    if (pager.HasMorePages)
+                        pager.NextButton.onClick.Invoke();
+                }
+                Assert.That(pager.IsReading, Is.False);
+                string Squash(string s) => new string(s.Where(c => !char.IsWhiteSpace(c)).ToArray());
+                Assert.That(Squash(string.Concat(seen)), Is.EqualTo(Squash(LongScene)),
+                    "Every word is read once, in order.");
+
+                // A new line from the scene starts again at page one.
+                text.text = "Short reply.";
+                pager.Sync();
+                Assert.That(pager.PageCount, Is.EqualTo(1));
+                Assert.That(pager.CurrentPage, Is.EqualTo("Short reply."));
+                Assert.That(pager.NextButton.gameObject.activeSelf, Is.False);
+            }
+            finally
+            {
+                SoundwellDialoguePager.CharactersPerSecond = speed;
+                Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
+        public void TheNameplateNamesOnlyTheSceneCastWhenTheyOpenAPageSpeaking()
+        {
+            var cast = new System.Collections.Generic.HashSet<string> { "Han Qiao", "韩峤" };
+            Assert.That(SoundwellDialoguePager.SpeakerOf("Han Qiao: 'Qi Que's ship loan comes due.'", cast),
+                Is.EqualTo("Han Qiao"));
+            Assert.That(SoundwellDialoguePager.SpeakerOf("韩峤：“失踪归还的申请可以先递。”", cast), Is.EqualTo("韩峤"));
+            Assert.That(SoundwellDialoguePager.SpeakerOf("韩峤拨了拨算盘：“第一条船我能作保，", cast), Is.Null,
+                "Narration before a quotation is not a speaker.");
+            Assert.That(SoundwellDialoguePager.SpeakerOf("He slides over a ransom warrant from Mirror Bay: Rus is", cast),
+                Is.Null);
+            Assert.That(SoundwellDialoguePager.SpeakerOf("Lu Jun: 'Fly the flag.'", cast), Is.Null,
+                "Only the scene's cast is named.");
+            Assert.That(SoundwellDialoguePager.SpeakerOf("Han Qiao: 'x'", null), Is.Null);
+        }
+
+        [Test]
+        public void TypingPausesAfterPunctuation()
+        {
+            Assert.That(SoundwellDialoguePager.TypedCount("abc", 2f), Is.EqualTo(2));
+            // "a." types 2, then the sentence pause holds the next character.
+            Assert.That(SoundwellDialoguePager.TypedCount("a. b", 3f), Is.EqualTo(2));
+            Assert.That(SoundwellDialoguePager.TypedCount("a. b", 2f + SoundwellDialoguePager.SentencePause + 2f),
+                Is.EqualTo(4));
+            Assert.That(SoundwellDialoguePager.TypedCount("在，修着呢。", 100f), Is.EqualTo(6));
+            Assert.That(SoundwellDialoguePager.SpeakerColor("韩峤"), Is.EqualTo(SoundwellDialoguePager.SpeakerColor("Han Qiao")),
+                "A speaker keeps one nameplate colour in both languages.");
+        }
+
+        [Test]
+        public void ATypedPageHidesItsRestWithoutReflowing()
+        {
+            var root = new GameObject("pager typing test", typeof(RectTransform), typeof(Canvas));
+            try
+            {
+                var text = new GameObject("dialogue", typeof(RectTransform), typeof(CanvasRenderer), typeof(Text))
+                    .GetComponent<Text>();
+                text.transform.SetParent(root.transform, false);
+                text.rectTransform.sizeDelta = new Vector2(420f, 200f);
+                text.font = SoundwellUiLocalization.UiFontOr(Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf"));
+                text.fontSize = 17;
+                text.text = "Han Qiao works his abacus.";
+                SoundwellDialoguePager pager = SoundwellDialoguePager.Attach(text);
+                Assert.That(pager.PageCount, Is.EqualTo(1));
+                Assert.That(pager.PageText.text, Does.Contain("<color=#00000000>"),
+                    "A fresh page types out; the untyped rest is transparent, not removed.");
+                Assert.That(pager.PageText.text.Replace("<color=#00000000>", "").Replace("</color>", ""),
+                    Is.EqualTo("Han Qiao works his abacus."));
+                pager.Continue();
+                Assert.That(pager.PageText.text, Is.EqualTo("Han Qiao works his abacus."));
+                Assert.That(pager.IsReading, Is.False);
+            }
+            finally
+            {
+                Object.DestroyImmediate(root);
+            }
+        }
+    }
+}

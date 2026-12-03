@@ -16,6 +16,9 @@ namespace Rpg.Soundwell
         private readonly Text _waypointAndEconomyText;
         private readonly Text _toastText;
         private readonly GameObject _toastPanel;
+        private readonly RectTransform _environmentPanel;
+        private readonly RectTransform _waypointPanel;
+        private float _lastAspect = -1f;
         private bool _disposed;
 
         public bool IsDisposed => _disposed || _rootObject == null;
@@ -39,6 +42,7 @@ namespace Rpg.Soundwell
             var scaler = _rootObject.AddComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scaler.referenceResolution = new Vector2(1280f, 720f);
+            scaler.matchWidthOrHeight = 0.5f;
 
             Font font = ResolveUiFont();
 
@@ -48,7 +52,8 @@ namespace Rpg.Soundwell
                 new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f),
                 new Vector2(16f, -16f), new Vector2(440f, 56f),
                 new Color(0.08f, 0.10f, 0.13f, 0.82f));
-            _environmentText = CreateLabel(leftPanel.transform, "EnvironmentLabel", font, 14, TextAnchor.MiddleLeft);
+            _environmentPanel = (RectTransform)leftPanel.transform;
+            _environmentText = CreateLabel(leftPanel.transform, "EnvironmentLabel", font, 18, TextAnchor.MiddleLeft);
 
             GameObject rightPanel = CreatePanel(
                 _rootObject.transform,
@@ -56,7 +61,8 @@ namespace Rpg.Soundwell
                 new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(1f, 1f),
                 new Vector2(-16f, -16f), new Vector2(460f, 56f),
                 new Color(0.08f, 0.10f, 0.13f, 0.82f));
-            _waypointAndEconomyText = CreateLabel(rightPanel.transform, "WaypointEconomyLabel", font, 14, TextAnchor.MiddleRight);
+            _waypointPanel = (RectTransform)rightPanel.transform;
+            _waypointAndEconomyText = CreateLabel(rightPanel.transform, "WaypointEconomyLabel", font, 18, TextAnchor.MiddleRight);
 
             _toastPanel = CreatePanel(
                 _rootObject.transform,
@@ -64,8 +70,35 @@ namespace Rpg.Soundwell
                 new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f),
                 new Vector2(0f, 20f), new Vector2(540f, 42f),
                 new Color(0.14f, 0.11f, 0.08f, 0.90f));
-            _toastText = CreateLabel(_toastPanel.transform, "ToastLabel", font, 14, TextAnchor.MiddleCenter);
+            _toastText = CreateLabel(_toastPanel.transform, "ToastLabel", font, 17, TextAnchor.MiddleCenter);
             _toastPanel.SetActive(false);
+            LayoutForViewportAspect(CurrentAspect());
+        }
+
+        private static float CurrentAspect() =>
+            (float)Mathf.Max(1, Screen.width) / Mathf.Max(1, Screen.height);
+
+        public void LayoutForViewportAspect(float aspect)
+        {
+            if (IsDisposed || aspect <= 0f || float.IsNaN(aspect) || float.IsInfinity(aspect) ||
+                Mathf.Abs(aspect - _lastAspect) < 0.001f)
+                return;
+
+            _lastAspect = aspect;
+            // Width under the CanvasScaler's equal-width/height match. Keep
+            // legible rows on a narrow screen instead of shrinking the entire
+            // overlay to 1280 logical pixels across.
+            float logicalWidth = Mathf.Sqrt(1280f * 720f * aspect);
+            float available = Mathf.Max(1f, logicalWidth - 32f);
+            bool compact = available < 916f;
+            _environmentPanel.sizeDelta = new Vector2(Mathf.Min(440f, available), 56f);
+            _waypointPanel.sizeDelta = new Vector2(Mathf.Min(460f, available), 56f);
+            _waypointPanel.anchorMin = _waypointPanel.anchorMax =
+                _waypointPanel.pivot = new Vector2(compact ? 0f : 1f, 1f);
+            _waypointPanel.anchoredPosition = compact
+                ? new Vector2(16f, -80f) : new Vector2(-16f, -16f);
+            _waypointAndEconomyText.alignment = compact ? TextAnchor.MiddleLeft : TextAnchor.MiddleRight;
+            ((RectTransform)_toastPanel.transform).sizeDelta = new Vector2(Mathf.Min(540f, available), 42f);
         }
 
         public bool SyncFromDriver(RpgMapRuntimeDriver driver)
@@ -75,6 +108,7 @@ namespace Rpg.Soundwell
                 return false;
             }
 
+            LayoutForViewportAspect(CurrentAspect());
             RpgMapGrandRuntimeFacade facade = driver.Facade;
             RpgMapCompletionSummary summary = facade.GetCompletionSummary();
 
@@ -157,6 +191,9 @@ namespace Rpg.Soundwell
             var img = go.AddComponent<Image>();
             img.color = backgroundColor;
             img.raycastTarget = false;
+            var edge = go.AddComponent<Outline>();
+            edge.effectColor = SoundwellUiTheme.DialogueBorderColor;
+            edge.effectDistance = new Vector2(1f, -1f);
             return go;
         }
 
@@ -173,6 +210,9 @@ namespace Rpg.Soundwell
             var text = go.AddComponent<Text>();
             text.font = font;
             text.fontSize = fontSize;
+            text.resizeTextForBestFit = true;
+            text.resizeTextMinSize = 12;
+            text.resizeTextMaxSize = fontSize;
             text.alignment = alignment;
             text.color = new Color(0.95f, 0.93f, 0.87f, 1f);
             text.horizontalOverflow = HorizontalWrapMode.Wrap;
