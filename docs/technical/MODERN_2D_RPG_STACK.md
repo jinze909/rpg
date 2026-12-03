@@ -90,6 +90,38 @@ M1–M11 已有工程贡献，部分阶段仍有范围/验收缺口。逐阶段�
 - **不强推：** Addressables、DOTS/ECS、HDRP；没有现阶段需求就不装。
 - 既有用户决定：**ORK/Makinom 可经充分验证修改、无新增花费、UGUI 保留**。这是对任何旧的框架升级建议的明确覆盖。
 
+### M10 Profiler 标记（`Unity.Profiling.ProfilerMarker`）
+
+逐帧热点与重建路径都带有 `static readonly ProfilerMarker`，名称统一为 `Rpg.<类>.<方法>`，用 `using (Marker.Auto())` 包裹，不改变行为。标记与字段名由 `Assets/Game/Tests/Editor/ProfilerMarkerHotPathTests.cs` 检查。
+
+| 标记 | 何时出现 |
+| --- | --- |
+| `Rpg.RpgLargeMapChunkRenderer.UpdateStreamingFocus` | 大地图流式 chunk 焦点更新（每帧调用；焦点 chunk 未变时很短） |
+| `Rpg.RpgLargeMapChunkRenderer.LoadChunk` | 生成单个 32×32 tile chunk 贴图与 Sprite（重建） |
+| `Rpg.RpgStageWorld.LateUpdate` | 舞台世界每帧总量，含下面两项 |
+| `Rpg.RpgStageWorld.Sync` | UGUI 舞台 → SpriteRenderer 世界镜像、`SyncScene` |
+| `Rpg.RpgStageWorld.Animate` | 水面/火焰帧与子类 `AnimateScene` |
+| `Rpg.LinchaoSquareWorld.AnimateScene` | 临潮广场每帧：灯笼摇曳、人群朝向、气泡 |
+| `Rpg.LinchaoSquareWorld.BuildDecorativeWindowBatch` | 只在队列非空的帧出现：分批创建装饰窗户 Light2D |
+| `Rpg.LinchaoSquareWorld.SetTimeOfDay` | 时段切换：灯光、环境色、环境音重建 |
+| `Rpg.RpgLargeMapExplorerController.StepMovement` | 每帧移动与碰撞子步 |
+| `Rpg.SoundwellDialoguePager.Sync` | 对话分页每个 LateUpdate：同步文字设置、打字机显示、渲染 |
+| `Rpg.SoundwellDialoguePager.Paginate` | 文本/字号/框尺寸变化时重新分页（重建） |
+| `Rpg.RpgMapMinimapHud.UpdatePlayerAndCompass` | 小地图玩家点与指南文字（每帧，含字符串拼接） |
+| `Rpg.RpgMapMinimapHud.RefreshLandmarkPins` | 地标图钉可见性刷新 |
+
+读取方式：Window ▸ Analysis ▸ Profiler，CPU Usage 模块选 Hierarchy 或 Timeline，在搜索框输入 `Rpg.` 即可只看本项目标记（无需 Deep Profiling）。Hierarchy 中看 Total/Self ms、Calls 与 GC Alloc；Timeline 中看它们在 `PlayerLoop` / `PreLateUpdate` 中的位置。玩家构建需用 Development 构建（如下方 Debug Profile）并在 Profiler 目标列表中连接该 Player。这些标记只用于定位，**Editor 数字不是玩家设备基准**。
+
+### M11 Build Profiles（`Assets/Settings/Build Profiles/`）
+
+由 `Assets/Game/Editor/SoundwellBuildProfilesSetup.cs` 通过原生 `BuildProfile.CreateBuildProfile` 创建，`Validate()` 在 P0 Editor 测试中校验（场景列表沿用全局 Build Settings）：
+
+| Profile | 定义 | 平台开关 |
+| --- | --- | --- |
+| Soundwell Debug Linux | `RPG_DEBUG_PROFILE` | Development Build、Script Debugging 开；不等待调试器、不自动连接 Profiler、不开 Deep Profiling |
+| Soundwell Test Linux | `RPG_TEST_PROFILE` | 保持 Unity 默认；CI 在 `ValidateAndBuild` 中显式以 `BuildOptions.Development` 构建并运行 Player 回归 |
+| Soundwell Release Linux | `RPG_RELEASE_PROFILE` | 非 Development；调试/Profiler/Deep Profiling 全关。**尚未在 CI 构建或验证 Release Player** |
+
 ## 6. 官方参考（先查与 Unity 6.6 当前兼容的版本）
 
 - Unity 6 渲染管线配置与 Built-in 判定：https://docs.unity3d.com/6000.1/Documentation/Manual/srp-setting-render-pipeline-asset.html
