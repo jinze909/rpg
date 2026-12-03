@@ -2,6 +2,7 @@ using System;
 using NUnit.Framework;
 using Rpg.Soundwell;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace Rpg.Tests.Editor
 {
@@ -30,6 +31,12 @@ namespace Rpg.Tests.Editor
                     _ => completed++, () => returned++);
                 Assert.That(view.ConfirmButton.interactable, Is.False);
                 Assert.That(view.BackButton.interactable, Is.True);
+                var page = view.Details.transform.parent.Find("M04 departure readiness canvas paper");
+                Assert.That(page, Is.Not.Null);
+                Assert.That(page.GetComponent<Image>().color, Is.EqualTo(SoundwellUiTheme.DialogueBoxColor));
+                Assert.That(view.Details.color, Is.EqualTo(SoundwellUiTheme.DefaultPaperColor));
+                Assert.That(view.BackButton.colors.selectedColor, Is.Not.EqualTo(view.BackButton.colors.normalColor));
+                Assert.That(view.ConfirmButton.colors.disabledColor, Is.Not.EqualTo(view.BackButton.colors.normalColor));
                 Assert.That(view.Details.text, Does.Contain("Not enough verified berths"));
                 Assert.That(view.Details.text, Does.Contain("Official passage lacks a valid stamp"));
                 view.ConfirmButton.onClick.Invoke();
