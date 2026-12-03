@@ -306,6 +306,89 @@ namespace Rpg.Soundwell
             return true;
         }
 
+        // ------------------------------------------------ speech bubble
+        // While a dialogue page has a townsperson speaking, a small pixel
+        // speech bubble floats over their head (SoundwellDialoguePager.
+        // SpeakerShown); narration or the scene closing takes it away.
+        private SpriteRenderer speechBubble;
+        private static Sprite bubbleSprite;
+
+        /// <summary>The resident a speech bubble is over (null when nobody speaks).</summary>
+        public string SpeakingKey { get; private set; }
+        public SpriteRenderer SpeechBubble => speechBubble;
+
+        private void OnSpeakerShown(string speaker)
+        {
+            if (IsDisposed)
+            {
+                SoundwellDialoguePager.SpeakerShown -= OnSpeakerShown;
+                return;
+            }
+            ShowSpeaking(LinchaoDoorCast.ResidentKeyFor(speaker));
+        }
+
+        /// <summary>Put the speech bubble over this resident (null or unknown: hide it).</summary>
+        public void ShowSpeaking(string key)
+        {
+            SpriteRenderer who = key != null && !IsDisposed ? ResidentAt(key) : null;
+            SpeakingKey = who != null ? key : null;
+            if (who == null)
+            {
+                if (speechBubble != null)
+                    speechBubble.gameObject.SetActive(false);
+                return;
+            }
+            if (speechBubble == null)
+                speechBubble = NewSprite("Linchao speech bubble", BubbleSprite(), Vector2.zero);
+            Bounds body = who.bounds;
+            speechBubble.transform.position = new Vector3(body.center.x + 0.35f, body.max.y + 0.4f,
+                who.transform.position.z);
+            speechBubble.sortingOrder = who.sortingOrder + 2;
+            speechBubble.gameObject.SetActive(true);
+        }
+
+        // 12 x 10 pixels at 16 PPU: a white bubble with a dark outline, three
+        // dots and a tail at the bottom left, pointing at the speaker.
+        private static Sprite BubbleSprite()
+        {
+            if (bubbleSprite != null)
+                return bubbleSprite;
+            string[] rows =
+            {
+                " ########## ",
+                "#..........#",
+                "#..........#",
+                "#..o..o..o.#",
+                "#..........#",
+                "#..........#",
+                " ###.###### ",
+                "   #.#      ",
+                "   ##       ",
+                "            ",
+            };
+            var texture = new Texture2D(12, rows.Length, TextureFormat.RGBA32, false)
+            {
+                filterMode = FilterMode.Point,
+                wrapMode = TextureWrapMode.Clamp,
+                name = "Linchao speech bubble",
+                hideFlags = HideFlags.DontSave,
+            };
+            var ink = new Color32(28, 30, 36, 255);
+            var paper = new Color32(246, 240, 226, 255);
+            var clear = new Color32(0, 0, 0, 0);
+            for (int y = 0; y < rows.Length; y++)
+                for (int x = 0; x < 12; x++)
+                {
+                    char c = rows[rows.Length - 1 - y][x];
+                    texture.SetPixel(x, y, c == '#' || c == 'o' ? (Color)ink : c == '.' ? (Color)paper : (Color)clear);
+                }
+            texture.Apply(false, true);
+            bubbleSprite = Sprite.Create(texture, new Rect(0, 0, 12, rows.Length), new Vector2(0.25f, 0f), 16f);
+            bubbleSprite.name = "Linchao speech bubble";
+            bubbleSprite.hideFlags = HideFlags.DontSave;
+            return bubbleSprite;
+        }
+
         public bool HasResidentAt(string marker)
         {
             foreach (Resident resident in residents)
@@ -340,6 +423,8 @@ namespace Rpg.Soundwell
 
         protected override void BuildScene()
         {
+            SoundwellDialoguePager.SpeakerShown -= OnSpeakerShown;
+            SoundwellDialoguePager.SpeakerShown += OnSpeakerShown;
             // Waves on the quay and a sea breeze over the festival.
             harborDay = AddAmbience(RpgAmbience.HarborDay(2401), DayAmbienceVolume);
             BuildCrowd();

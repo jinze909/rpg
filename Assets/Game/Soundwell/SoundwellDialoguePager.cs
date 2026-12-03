@@ -267,9 +267,31 @@ namespace Rpg.Soundwell
                 RpgStoryArtResolver.ApplyPixelSprite(Portrait, want);
         }
 
+        /// <summary>
+        /// Raised when the speaker on screen changes (null: narration or the
+        /// scene closed). The town uses it to put a speech bubble over them.
+        /// </summary>
+        public static event Action<string> SpeakerShown;
+        private string announcedSpeaker;
+
+        private void Announce(string speaker)
+        {
+            if (speaker == announcedSpeaker)
+                return;
+            announcedSpeaker = speaker;
+            SpeakerShown?.Invoke(speaker);
+        }
+
+        private void OnDisable()
+        {
+            if (announcedSpeaker != null)
+                Announce(null);
+        }
+
         private void RefreshNameplate()
         {
             RefreshPortrait(CurrentSpeaker);
+            Announce(source != null && source.gameObject.activeInHierarchy ? CurrentSpeaker : null);
             if (Nameplate == null)
                 return;
             // Whatever the scene wrote (not our speaker override) is its name.
