@@ -817,6 +817,79 @@ namespace Rpg.Tests.Editor
         }
 
         [UnityTest]
+        public IEnumerator BackDuringCableRepairPausesWithoutDroppingTheWalk()
+        {
+            EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            yield return new EnterPlayMode(expectDomainReload: true);
+
+            var input = new InputTestFixture();
+            input.Setup();
+            WhitewaterPrelude stage = null;
+            string originalLanguage = SoundwellUiLocalization.Language;
+            try
+            {
+                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                var keyboard = InputSystem.AddDevice<Keyboard>();
+                var pad = InputSystem.AddDevice<Gamepad>();
+                int exits = 0;
+                stage = new GameObject("S00 repair pause regression").AddComponent<WhitewaterPrelude>();
+                stage.Begin(() => exits++);
+                yield return null;
+                FindButton(stage, "S00 choice 0").onClick.Invoke();
+                FindButton(stage, "S00 choice 0").onClick.Invoke();
+                Assert.That(stage.Phase, Is.EqualTo(1));
+                Assert.That(stage.CurrentInstructions, Does.Contain("pause"));
+
+                Vector2 initial = stage.WalkerPosition;
+                input.Press(keyboard.dKey);
+                float deadline = Time.realtimeSinceStartup + 2f;
+                while (stage.WalkerPosition.x <= initial.x + 5f && Time.realtimeSinceStartup < deadline)
+                    yield return null;
+                Assert.That(stage.WalkerPosition.x, Is.GreaterThan(initial.x + 5f));
+                input.Press(keyboard.escapeKey);
+                yield return null;
+                input.Release(keyboard.escapeKey);
+                Vector2 pausedAt = stage.WalkerPosition;
+                yield return null;
+                Assert.That(stage.WalkerPosition, Is.EqualTo(pausedAt), "Held movement must not leak through the pause.");
+                input.Release(keyboard.dKey);
+                Assert.That(exits, Is.Zero);
+                Assert.That(SoundwellInputAdapter.IsUiContextActive, Is.True);
+                var resume = FindButton(stage, "Story pause continue");
+                Assert.That(resume.gameObject.activeInHierarchy, Is.True);
+                SoundwellSmokeHost.CaptureStoryCanvas(resume.GetComponentInParent<Canvas>(),
+                    "s00-cable-repair-paused");
+                resume.onClick.Invoke();
+                yield return null;
+                Assert.That(stage.WalkerPosition, Is.EqualTo(pausedAt));
+                Assert.That(stage.Phase, Is.EqualTo(1));
+                Assert.That(SoundwellInputAdapter.IsUiContextActive, Is.False);
+
+                input.Press(pad.buttonEast);
+                yield return null;
+                input.Release(pad.buttonEast);
+                yield return null;
+                var leave = FindButton(stage, "Story pause return");
+                leave.onClick.Invoke();
+                Assert.That(exits, Is.Zero, "One press on Return is only a confirmation prompt.");
+                yield return null;
+                leave.onClick.Invoke();
+                Assert.That(exits, Is.EqualTo(1));
+                yield return null;
+                Assert.That(stage == null, Is.True);
+            }
+            finally
+            {
+                if (stage != null)
+                    stage.Close();
+                SoundwellUiLocalization.SetLanguage(originalLanguage);
+                SoundwellInputAdapter.SetUiContext();
+                input.TearDown();
+            }
+            yield return new ExitPlayMode();
+        }
+
+        [UnityTest]
         public IEnumerator V12RollCallAndTaxCollectorDialogueKeepTheirFullAuthoredCopy()
         {
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);

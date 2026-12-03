@@ -198,6 +198,8 @@ ADDITIONAL_SOUNDWELL_TESTS = {
             "Rpg.Tests.Editor.WhitewaterRescueChoiceInputTests.CompletedS00ReplayCanSkipToM00OnlyAfterTheEarnedThirdBell",
         "OpenS00ChoicesFollowLocaleWithoutAdvancingOrChangingSelection":
             "Rpg.Tests.Editor.WhitewaterRescueChoiceInputTests.OpenS00ChoicesFollowLocaleWithoutAdvancingOrChangingSelection",
+        "BackDuringCableRepairPausesWithoutDroppingTheWalk":
+            "Rpg.Tests.Editor.WhitewaterRescueChoiceInputTests.BackDuringCableRepairPausesWithoutDroppingTheWalk",
         "V12RollCallDelayedAnswerAndMaXiaoliuHaveDistinctEarnedCopy":
             "Rpg.Tests.Editor.WhitewaterRescueChoiceInputTests.V12RollCallDelayedAnswerAndMaXiaoliuHaveDistinctEarnedCopy",
         "V12RollCallAndTaxCollectorDialogueKeepTheirFullAuthoredCopy":
