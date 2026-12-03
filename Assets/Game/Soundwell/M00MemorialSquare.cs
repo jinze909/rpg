@@ -560,7 +560,9 @@ namespace Rpg.Soundwell
                     "台下有人笑，孩子红了脸。");
                 crowdLine.gameObject.SetActive(true);
                 childImage.color = new Color(1f, 0.80f, 0.78f);
-                ShowStory(Copy("Xiaodou · on the stage", "小豆 · 高台上"), artManifest?.M00Xiaodou);
+                // The box still tells the old woman's beat; Xiaodou's
+                // faltering line plays in its own strip. The nameplate turns
+                // to Xiaodou when the player reaches the stage.
             }
 
             var frame = SoundwellInputAdapter.ReadGameplay();
