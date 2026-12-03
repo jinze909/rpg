@@ -78,9 +78,11 @@ namespace Rpg.Soundwell
 
         private static void ApplyButtonPalette(Button button)
         {
+            // Unlike other story buttons, this custom ColorBlock expects a
+            // dark image base. CreateButton now uses a white base for generic
+            // brass tinting; restore the readiness base before applying our tint.
+            button.image.color = new Color(0.22f, 0.22f, 0.20f);
             ColorBlock colors = button.colors;
-            // The Image itself is dark before the first selectable color
-            // transition; input and immediate captures therefore both have contrast.
             colors.normalColor = new Color(0.34f, 0.40f, 0.47f);
             colors.highlightedColor = colors.selectedColor = new Color(0.88f, 0.65f, 0.35f);
             colors.pressedColor = new Color(1f, 0.76f, 0.42f);
