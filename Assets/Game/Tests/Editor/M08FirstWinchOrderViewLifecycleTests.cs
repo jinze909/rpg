@@ -23,6 +23,7 @@ namespace Rpg.Tests.Editor
         public void EffectiveInputLockProtectsPartsRecoverableFaultAndDepositDelivery()
         {
             var root = new GameObject("M08 winch effective input lock");
+            string savedLanguage = SoundwellUiLocalization.Language;
             M08FirstWinchOrderView view = null;
             try
             {
@@ -80,6 +81,13 @@ namespace Rpg.Tests.Editor
                 AssertBlockedClicks();
                 view.PrimaryButton.onClick.Invoke();
                 Assert.That(session.Stage, Is.EqualTo(M08WinchOrderStage.TestLift));
+                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                Assert.That(view.Body.text, Does.Contain("钢索现在偏松"));
+                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                Assert.That(view.Body.text, Does.Contain("The cable is loose"));
+                Assert.That(view.SecondaryButton.gameObject.activeSelf, Is.True);
+                Assert.That(session.TestAttempts, Is.Zero);
+                SoundwellSmokeHost.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(), "m08-winch-loose-cable");
                 AssertBlockedClicks();
                 view.PrimaryButton.onClick.Invoke();
                 Assert.That(session.Stage, Is.EqualTo(M08WinchOrderStage.RepairLooseCable));
@@ -88,6 +96,9 @@ namespace Rpg.Tests.Editor
                 AssertBlockedClicks();
                 view.PrimaryButton.onClick.Invoke();
                 Assert.That(session.Stage, Is.EqualTo(M08WinchOrderStage.TestLift));
+                Assert.That(view.Body.text, Does.Contain("The cable is tight"));
+                Assert.That(view.SecondaryButton.gameObject.activeSelf, Is.False);
+                SoundwellSmokeHost.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(), "m08-winch-ready-to-lift");
                 AssertBlockedClicks();
                 view.PrimaryButton.onClick.Invoke();
                 Assert.That(session.TestAttempts, Is.EqualTo(2));
@@ -108,6 +119,7 @@ namespace Rpg.Tests.Editor
             finally
             {
                 view?.Dispose();
+                SoundwellUiLocalization.SetLanguage(savedLanguage);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }
