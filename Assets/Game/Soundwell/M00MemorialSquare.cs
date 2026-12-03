@@ -80,6 +80,7 @@ namespace Rpg.Soundwell
         private Button pauseExit;
         private Text pauseExitLabel;
         private GameObject focusBeforePause;
+        private bool uiContextBeforePause;
         private float pauseStartedAt;
         private int pauseOpenedFrame;
         private int exitConfirmFrame;
@@ -343,6 +344,7 @@ namespace Rpg.Soundwell
                 caption.resizeTextMinSize = 11;
                 HighlightSelection(choices[i]);
                 choices[i].onClick.AddListener(() => SelectChoice(index));
+                choices[i].gameObject.AddComponent<SoundwellActionMenuCancelHandler>().Initialize(OpenPause);
                 choices[i].gameObject.SetActive(false);
             }
             rollCallButton = SoundwellUiTheme.CreateButton(authoredView, "M00 begin roll call",
@@ -351,6 +353,7 @@ namespace Rpg.Soundwell
             rollCaption.text = Copy("Attend the roll call", "参加正式点名");
             HighlightSelection(rollCallButton);
             rollCallButton.onClick.AddListener(BeginRollCall);
+            rollCallButton.gameObject.AddComponent<SoundwellActionMenuCancelHandler>().Initialize(OpenPause);
             rollCallButton.gameObject.SetActive(false);
         }
 
@@ -756,6 +759,8 @@ namespace Rpg.Soundwell
 
         private void SelectChoice(int index)
         {
+            if (pauseOverlay != null && pauseOverlay.gameObject.activeSelf)
+                return;
             if (phase == 1 && index >= 0 && index < StatueReactionEnglish.Length)
             {
                 statueReaction = index;
@@ -805,7 +810,7 @@ namespace Rpg.Soundwell
 
         private void BeginRollCall()
         {
-            if (closing || phase != 5)
+            if (closing || phase != 5 || (pauseOverlay != null && pauseOverlay.gameObject.activeSelf))
                 return;
 
             phase = 6;
@@ -826,6 +831,7 @@ namespace Rpg.Soundwell
                 BuildPause();
             focusBeforePause = EventSystem.current != null
                 ? EventSystem.current.currentSelectedGameObject : null;
+            uiContextBeforePause = SoundwellInputAdapter.IsUiContextActive;
             pauseStartedAt = Time.unscaledTime;
             pauseOpenedFrame = Time.frameCount;
             exitConfirmArmed = false;
@@ -942,7 +948,10 @@ namespace Rpg.Soundwell
             stageStartedAt += duration;
             titleShownAt += duration;
             pauseOverlay.gameObject.SetActive(false);
-            SoundwellInputAdapter.SetGameplayContext();
+            if (uiContextBeforePause)
+                SoundwellInputAdapter.SetUiContext();
+            else
+                SoundwellInputAdapter.SetGameplayContext();
             if (EventSystem.current != null)
                 EventSystem.current.SetSelectedGameObject(
                     focusBeforePause != null && focusBeforePause.activeInHierarchy ? focusBeforePause : null);

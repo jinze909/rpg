@@ -180,6 +180,26 @@ namespace Rpg.Tests.Editor
                 yield return null;
                 Assert.That(memorial.Phase, Is.EqualTo(1));
                 Assert.That(memorial.CurrentNarration, Does.Contain("Third Brigade"));
+                string epitaph = memorial.CurrentNarration;
+                Button rememberedChoice = memorial.GetComponentsInChildren<Button>(true)
+                    .Single(button => button.name == "M00 choice 1");
+                EventSystem.current.SetSelectedGameObject(rememberedChoice.gameObject);
+                input.Press(gamepad.buttonEast);
+                yield return null;
+                input.Release(gamepad.buttonEast);
+                yield return null;
+                Assert.That(resume.gameObject.activeInHierarchy, Is.True,
+                    "Back should also pause while the epitaph answers are visible.");
+                Assert.That(EventSystem.current.currentSelectedGameObject, Is.SameAs(resume.gameObject));
+                rememberedChoice.onClick.Invoke();
+                Assert.That(memorial.Phase, Is.EqualTo(1),
+                    "A background answer cannot run behind the pause menu.");
+                resume.onClick.Invoke();
+                yield return null;
+                Assert.That(SoundwellInputAdapter.IsUiContextActive, Is.True);
+                Assert.That(EventSystem.current.currentSelectedGameObject,
+                    Is.SameAs(rememberedChoice.gameObject));
+                Assert.That(memorial.CurrentNarration, Is.EqualTo(epitaph));
 
                 memorial.GetComponentsInChildren<Button>(true)
                     .Single(button => button.gameObject.name == "M00 choice 0")
