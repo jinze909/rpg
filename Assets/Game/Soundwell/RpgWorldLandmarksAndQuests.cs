@@ -83,7 +83,7 @@ namespace Rpg.Soundwell
     }
 
     /// <summary>
-    /// 500x-area world-scale targets (~22.4x width x ~22.4x height) for all four
+    /// world-map world-scale targets (~22.4x width x ~22.4x height) for all four
     /// playable RPG maps so exploration spans genuine multi-minute districts
     /// backed by camera-windowed chunk streaming and landmark wayfinding.
     /// </summary>
@@ -232,7 +232,7 @@ namespace Rpg.Soundwell
     }
 
     /// <summary>
-    /// Authoritative catalog of 500x-scale marked locations and landmark quests
+    /// Authoritative catalog of world-map marked locations and landmark quests
     /// across Soundwell, Red Salt Harbor, Whitewater Crossing, and Mine Camp.
     /// </summary>
     public static class RpgWorldLandmarkCatalog
@@ -732,7 +732,7 @@ namespace Rpg.Soundwell
 
     /// <summary>
     /// Tracks discovered landmarks, unlocked fast-travel beacons, landmark quest
-    /// progress, and live wayfinding compass readings on a 500x-scale map.
+    /// progress, and live wayfinding compass readings on a world-map map.
     /// </summary>
     public sealed class RpgMapExplorationTracker
     {

@@ -187,6 +187,8 @@ namespace Rpg.Tests.Editor
                        Time.realtimeSinceStartup < forgottenDeadline)
                     yield return null;
                 Assert.That(memorial.ChildLineText, Does.Contain("...the bridge"));
+                Assert.That(StoryName(memorial), Does.Contain("old woman"),
+                    "The nameplate stays with the beat the box tells (the old woman), not the stage strip.");
                 AssertStageDialogueDoesNotOverlapNarration(memorial);
                 SoundwellSmokeHost.CaptureStoryCanvas(squareCanvas, "m00-memorial-square-stage-dialogue");
 
@@ -204,6 +206,8 @@ namespace Rpg.Tests.Editor
                 input.Release(keys.eKey);
                 yield return null;
                 Assert.That(memorial.Phase, Is.EqualTo(4));
+                Assert.That(StoryName(memorial), Does.Contain("Xiaodou"),
+                    "At the stage the box turns to Xiaodou.");
                 AssertStageDialogueDoesNotOverlapNarration(memorial);
                 AssertChoicePanelDoesNotCoverPlayableWorld(memorial, "M00 Xiaodou in oversized uniform");
                 SoundwellSmokeHost.CaptureStoryCanvas(squareCanvas, "m00-memorial-square-choices");
@@ -300,6 +304,12 @@ namespace Rpg.Tests.Editor
                 yield return null;
                 input.Release(keys.escapeKey);
                 yield return null;
+                Assert.That(entry.MemorialSquareOpen, Is.True, "Back pauses the wharf instead of leaving.");
+                Button returnFromWharf = NamedButton(memorial, "Story pause return");
+                returnFromWharf.onClick.Invoke();
+                Assert.That(entry.MemorialSquareOpen, Is.True, "The first Return asks for confirmation.");
+                yield return null;
+                returnFromWharf.onClick.Invoke();
                 Assert.That(entry.MemorialSquareOpen, Is.False);
                 Assert.That(SoundwellInputAdapter.IsEntryContextActive, Is.True);
                 memorial = null;
@@ -467,6 +477,9 @@ namespace Rpg.Tests.Editor
                 HudRect(authored, "M00 objective plate"));
             memorial.LayoutForViewportAspect((float)Mathf.Max(1, Screen.width) / Mathf.Max(1, Screen.height));
         }
+
+        private static string StoryName(M00MemorialSquare memorial) =>
+            MemorialView(memorial).Find("M00 story name").GetComponent<Text>().text;
 
         private static void AssertStageDialogueHidden(M00MemorialSquare memorial)
         {

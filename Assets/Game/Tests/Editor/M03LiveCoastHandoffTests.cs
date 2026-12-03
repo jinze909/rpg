@@ -203,8 +203,14 @@ namespace Rpg.Tests.Editor
                 yield return null;
                 input.Release(keyboard.escapeKey);
                 yield return null;
+                Assert.That(deliveries, Is.Zero, "Back pauses the wharf instead of leaving.");
+                Button returnFromWharf = FindButton(owner, "Story pause return");
+                returnFromWharf.onClick.Invoke();
+                Assert.That(deliveries, Is.Zero, "The first Return only asks for confirmation.");
+                yield return null;
+                returnFromWharf.onClick.Invoke();
                 Assert.That(deliveries, Is.EqualTo(1),
-                    "Leaving the wharf returns control exactly once.");
+                    "Confirmed exit from the wharf returns control exactly once.");
                 Assert.That(variables.GetInt(M04DepartureFacts.SailedKey), Is.Zero,
                     "Dockside preflight must never be mistaken for actually sailing.");
                 Assert.That(M03LuJunFacts.TryRead(out M03LuConfession confession,
