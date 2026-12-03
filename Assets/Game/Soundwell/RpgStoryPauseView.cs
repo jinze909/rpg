@@ -15,9 +15,23 @@ namespace Rpg.Soundwell
         private readonly Text resumeLabel;
         private readonly Text audioLabel;
         private readonly Text textSpeedLabel;
+        private readonly Text logLabel;
         private readonly Text exitLabel;
         private readonly Button audioButton;
         private readonly Button textSpeedButton;
+        private readonly Button logButton;
+        private readonly GameObject cardObject;
+        private readonly GameObject logPanel;
+        private readonly Text logTitle;
+        private readonly Text logBody;
+        private readonly Button logOlder;
+        private readonly Button logNewer;
+        private readonly Button logClose;
+        private readonly Text logOlderLabel;
+        private readonly Text logNewerLabel;
+        private readonly Text logCloseLabel;
+        private int logPage;
+        private const int LogLinesPerPage = 7;
         private readonly Action onResume;
         private readonly Action onExit;
         private readonly int openedFrame;
@@ -27,6 +41,11 @@ namespace Rpg.Soundwell
 
         internal Button ResumeButton { get; }
         internal Button ExitButton { get; }
+        internal Button LogButton => logButton;
+        internal GameObject LogPanel => logPanel;
+        internal Text LogBody => logBody;
+        internal Button LogOlderButton => logOlder;
+        internal Button LogCloseButton => logClose;
 
         internal RpgStoryPauseView(Transform parent, float aspect, Action resume, Action exit)
         {
@@ -46,25 +65,57 @@ namespace Rpg.Soundwell
             scrim.rectTransform.offsetMax = Vector2.zero;
             scrim.raycastTarget = true;
             Transform card = SoundwellUiTheme.CreateBorderedPanel(page, "Pause card",
-                Vector2.zero, new Vector2(484f, 372f)).transform;
-            heading = SoundwellUiTheme.CreateLabel(card, 28, new Vector2(0f, 118f),
+                Vector2.zero, new Vector2(484f, 424f)).transform;
+            cardObject = card.gameObject;
+            heading = SoundwellUiTheme.CreateLabel(card, 28, new Vector2(0f, 144f),
                 new Vector2(428f, 42f), SoundwellUiTheme.NameplateTextColor);
-            detail = SoundwellUiTheme.CreateLabel(card, 18, new Vector2(0f, 64f),
+            detail = SoundwellUiTheme.CreateLabel(card, 18, new Vector2(0f, 90f),
                 new Vector2(428f, 44f), SoundwellUiTheme.DefaultPaperColor);
-            ResumeButton = SoundwellUiTheme.CreateButton(card, "Story pause continue", new Vector2(0f, 7f),
+            ResumeButton = SoundwellUiTheme.CreateButton(card, "Story pause continue", new Vector2(0f, 33f),
                 new Vector2(320f, 42f), 20, out resumeLabel);
-            audioButton = SoundwellUiTheme.CreateButton(card, "Story pause audio", new Vector2(0f, -45f),
+            audioButton = SoundwellUiTheme.CreateButton(card, "Story pause audio", new Vector2(0f, -19f),
                 new Vector2(320f, 42f), 20, out audioLabel);
-            textSpeedButton = SoundwellUiTheme.CreateButton(card, "Story pause text speed", new Vector2(0f, -97f),
+            textSpeedButton = SoundwellUiTheme.CreateButton(card, "Story pause text speed", new Vector2(0f, -71f),
                 new Vector2(320f, 42f), 20, out textSpeedLabel);
-            ExitButton = SoundwellUiTheme.CreateButton(card, "Story pause return", new Vector2(0f, -149f),
+            logButton = SoundwellUiTheme.CreateButton(card, "Story pause dialogue log", new Vector2(0f, -123f),
+                new Vector2(320f, 42f), 20, out logLabel);
+            ExitButton = SoundwellUiTheme.CreateButton(card, "Story pause return", new Vector2(0f, -175f),
                 new Vector2(320f, 42f), 20, out exitLabel);
             heading.alignment = detail.alignment = resumeLabel.alignment = audioLabel.alignment =
-                textSpeedLabel.alignment = exitLabel.alignment = TextAnchor.MiddleCenter;
+                textSpeedLabel.alignment = logLabel.alignment = exitLabel.alignment = TextAnchor.MiddleCenter;
             Bind(ResumeButton, Continue);
             Bind(audioButton, ToggleAudio);
             Bind(textSpeedButton, CycleTextSpeed);
+            Bind(logButton, OpenLog);
             Bind(ExitButton, RequestExit);
+
+            // The dialogue log: the lines shown this session, newest at the
+            // bottom, a page at a time.
+            logPanel = SoundwellUiTheme.CreateBorderedPanel(page, "Story pause log",
+                Vector2.zero, new Vector2(820f, 460f)).gameObject;
+            Transform log = logPanel.transform;
+            logTitle = SoundwellUiTheme.CreateLabel(log, 24, new Vector2(0f, 196f),
+                new Vector2(760f, 38f), SoundwellUiTheme.NameplateTextColor);
+            logTitle.alignment = TextAnchor.MiddleCenter;
+            logBody = SoundwellUiTheme.CreateLabel(log, 16, new Vector2(0f, 14f),
+                new Vector2(760f, 316f), SoundwellUiTheme.CardInkColor);
+            logBody.alignment = TextAnchor.LowerLeft;
+            logBody.supportRichText = true;
+            logBody.verticalOverflow = VerticalWrapMode.Truncate;
+            logOlder = SoundwellUiTheme.CreateButton(log, "Story pause log older", new Vector2(-260f, -190f),
+                new Vector2(220f, 40f), 18, out logOlderLabel);
+            logNewer = SoundwellUiTheme.CreateButton(log, "Story pause log newer", new Vector2(0f, -190f),
+                new Vector2(220f, 40f), 18, out logNewerLabel);
+            logClose = SoundwellUiTheme.CreateButton(log, "Story pause log close", new Vector2(260f, -190f),
+                new Vector2(220f, 40f), 18, out logCloseLabel);
+            logOlderLabel.alignment = logNewerLabel.alignment = logCloseLabel.alignment = TextAnchor.MiddleCenter;
+            BindLog(logOlder, () => TurnLog(1));
+            BindLog(logNewer, () => TurnLog(-1));
+            BindLog(logClose, CloseLog);
+            LinkRow(logOlder, logClose, logNewer);
+            LinkRow(logNewer, logOlder, logClose);
+            LinkRow(logClose, logNewer, logOlder);
+            logPanel.SetActive(false);
             LayoutForViewportAspect(aspect);
             Refresh();
             FocusResume();
@@ -94,6 +145,91 @@ namespace Rpg.Soundwell
                 Refresh();
         }
 
+        private void BindLog(Button button, Action onSubmit)
+        {
+            button.onClick.AddListener(() => onSubmit());
+            button.gameObject.AddComponent<SoundwellActionMenuCancelHandler>().Initialize(CloseLog);
+        }
+
+        private static void LinkRow(Button button, Button left, Button right)
+        {
+            Navigation nav = button.navigation;
+            nav.mode = Navigation.Mode.Explicit;
+            nav.selectOnLeft = left;
+            nav.selectOnRight = right;
+            button.navigation = nav;
+        }
+
+        internal bool IsLogOpen => logPanel != null && logPanel.activeSelf;
+
+        private void OpenLog()
+        {
+            if (disposed || confirming || Time.frameCount == openedFrame)
+                return;
+            logPage = 0;
+            cardObject.SetActive(false);
+            logPanel.SetActive(true);
+            RefreshLog();
+            if (EventSystem.current != null)
+                EventSystem.current.SetSelectedGameObject(logClose.gameObject);
+        }
+
+        private void CloseLog()
+        {
+            if (disposed || !IsLogOpen)
+                return;
+            logPanel.SetActive(false);
+            cardObject.SetActive(true);
+            if (EventSystem.current != null)
+                EventSystem.current.SetSelectedGameObject(logButton.gameObject);
+        }
+
+        private int LogPageCount =>
+            Mathf.Max(1, (SoundwellDialogueLog.Entries.Count + LogLinesPerPage - 1) / LogLinesPerPage);
+
+        private void TurnLog(int step)
+        {
+            if (disposed || !IsLogOpen)
+                return;
+            logPage = Mathf.Clamp(logPage + step, 0, LogPageCount - 1);
+            RefreshLog();
+        }
+
+        private void RefreshLog()
+        {
+            bool zh = SoundwellUiLocalization.Language == SoundwellUiLocalization.Chinese;
+            Font font = SoundwellUiLocalization.PresentationFont(
+                Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf"));
+            logTitle.font = logBody.font = logOlderLabel.font = logNewerLabel.font = logCloseLabel.font = font;
+            var entries = SoundwellDialogueLog.Entries;
+            int end = entries.Count - logPage * LogLinesPerPage;
+            int start = Mathf.Max(0, end - LogLinesPerPage);
+            var lines = new System.Text.StringBuilder();
+            for (int i = start; i < end; i++)
+            {
+                SoundwellDialogueLog.Entry entry = entries[i];
+                if (lines.Length > 0)
+                    lines.Append("\n\n");
+                if (entry.Speaker.Length > 0)
+                {
+                    Color tint = SoundwellDialoguePager.SpeakerColor(entry.Speaker) ?? SoundwellUiTheme.CardAccentColor;
+                    lines.Append("<color=#").Append(ColorUtility.ToHtmlStringRGB(tint)).Append('>')
+                        .Append(entry.Speaker).Append("</color>  ");
+                }
+                lines.Append(entry.Text.Replace("\n", " "));
+            }
+            logBody.text = lines.Length > 0 ? lines.ToString()
+                : (zh ? "这一路上还没有对话。" : "Nothing has been said yet on this journey.");
+            int pages = LogPageCount;
+            logTitle.text = (zh ? "对话记录" : "Dialogue log") +
+                (pages > 1 ? "  " + (pages - logPage) + "/" + pages : string.Empty);
+            logOlderLabel.text = zh ? "◀ 更早" : "◀ Earlier";
+            logNewerLabel.text = zh ? "更近 ▶" : "Later ▶";
+            logCloseLabel.text = zh ? "返回" : "Back";
+            logOlder.interactable = logPage < pages - 1;
+            logNewer.interactable = logPage > 0;
+        }
+
         private void CycleTextSpeed()
         {
             if (disposed || confirming || Time.frameCount == openedFrame)
@@ -120,14 +256,18 @@ namespace Rpg.Soundwell
                 ? (zh ? "音效：关闭" : "Sound effects: off")
                 : (zh ? "音效：开启" : "Sound effects: on");
             textSpeedLabel.text = SoundwellTextSpeed.Caption(zh);
+            logLabel.font = font;
+            logLabel.text = zh ? "对话记录" : "Dialogue log";
             audioButton.gameObject.SetActive(!confirming);
             textSpeedButton.gameObject.SetActive(!confirming);
+            logButton.gameObject.SetActive(!confirming);
             ((RectTransform)ExitButton.transform).anchoredPosition =
-                new Vector2(0f, confirming ? -53f : -149f);
+                new Vector2(0f, confirming ? -27f : -175f);
             Link(ResumeButton, ExitButton, confirming ? ExitButton : audioButton);
             Link(audioButton, ResumeButton, textSpeedButton);
-            Link(textSpeedButton, audioButton, ExitButton);
-            Link(ExitButton, confirming ? ResumeButton : textSpeedButton, ResumeButton);
+            Link(textSpeedButton, audioButton, logButton);
+            Link(logButton, textSpeedButton, ExitButton);
+            Link(ExitButton, confirming ? ResumeButton : logButton, ResumeButton);
         }
 
         private void FocusResume()
@@ -164,6 +304,10 @@ namespace Rpg.Soundwell
             if (ResumeButton != null) ResumeButton.onClick.RemoveAllListeners();
             if (audioButton != null) audioButton.onClick.RemoveAllListeners();
             if (textSpeedButton != null) textSpeedButton.onClick.RemoveAllListeners();
+            if (logButton != null) logButton.onClick.RemoveAllListeners();
+            if (logOlder != null) logOlder.onClick.RemoveAllListeners();
+            if (logNewer != null) logNewer.onClick.RemoveAllListeners();
+            if (logClose != null) logClose.onClick.RemoveAllListeners();
             if (ExitButton != null) ExitButton.onClick.RemoveAllListeners();
             SoundwellUiTheme.SafeDestroyCanvas(root);
         }
