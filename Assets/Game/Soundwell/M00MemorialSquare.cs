@@ -25,7 +25,6 @@ namespace Rpg.Soundwell
         private const float StageX = -45f;
         private const float ChildForgetsAfter = 1.8f;
 
-        private static readonly Color Ink = new Color(0.12f, 0.17f, 0.20f);
         private static readonly string[] StatueReactionEnglish =
         {
             "The nose is too straight.",
@@ -82,6 +81,42 @@ namespace Rpg.Soundwell
         private LinchaoSquareWorld townWorld;
         private Text titleLabel;
         private Text subtitleLabel;
+        private Image titlePlate;
+        private Text controlsLabel;
+        private Image storyBox;
+        private Image storyNameplate;
+        private Text storyNameLabel;
+        private Image storyPortraitFrame;
+        private Image storyPortrait;
+        private float titleShownAt = float.NegativeInfinity;
+        private Vector2 beatOrigin;
+
+        // ------------------------------------------------------------ HUD
+        // M00 plays where the player walks, so its HUD keeps to the edges of
+        // the authored 960x540 view like every on-location scene: a chapter
+        // card that fades, a small objective plate top-right (over the choice
+        // column, so whoever the player faces stays clear of both), the story box
+        // (nameplate, portrait, narration and the stage line) along the
+        // bottom, and the choice column on the right above it. While a choice
+        // is open the camera slides the player left of the column.
+        public static readonly Vector2 ChapterCardPosition = new Vector2(0f, 150f);
+        public static readonly Vector2 ChapterCardSize = new Vector2(540f, 74f);
+        public static readonly Vector2 ObjectivePlatePosition = new Vector2(280f, 228f);
+        public static readonly Vector2 ObjectivePlateSize = new Vector2(380f, 58f);
+        private static readonly Vector2 NarrationPosition = new Vector2(56f, -116f);
+        private static readonly Vector2 NarrationSize = new Vector2(740f, 58f);
+        private static readonly Vector2 StageLinePanelPosition = new Vector2(56f, -186f);
+        private static readonly Vector2 StageLinePanelSize = new Vector2(748f, 52f);
+        private static readonly Color StageLineFill = new Color(0.09f, 0.12f, 0.13f, 1f);
+        private static readonly Color MutedPaper = new Color(0.74f, 0.72f, 0.66f, 1f);
+        public const float ChapterCardSeconds = 4.5f;
+        private const float ChapterCardFadeSeconds = 0.8f;
+        /// <summary>Stage pixels the player walks before a read beat steps aside.</summary>
+        public const float StoryStepsAsideAfter = 90f;
+        /// <summary>Camera shift (cells) right of the player while a choice is open.</summary>
+        public const float ChoiceFocusShift = 3f;
+        /// <summary>Camera drop below the player while a choice is open (keeps the stage in view).</summary>
+        public const float ChoiceFocusDrop = 0.6f;
 
         // 0: approach statue; 1: statue reaction; 2: approach old woman;
         // 3: approach Xiaodou; 4: prompt/leave/stay choice; 5: before roll call; 6: continuation.
@@ -145,29 +180,12 @@ namespace Rpg.Soundwell
             TiledArt("M00 memorial square paving", new Vector2(0f, -112f),
                 new Vector2(960f, 220f), artManifest?.M00SquarePaving);
 
-            titleLabel = Label(authoredView,
-                Copy("Your Name Carved in Stone", "你的名字刻在石头上"),
-                27, Ink, new Vector2(0f, 232f), new Vector2(820f, 38f));
-            subtitleLabel = Label(authoredView,
-                Copy("Twelve years later · Linchao Harbor Memorial Day", "十二年后 · 临潮港纪念日"),
-                16, Ink, new Vector2(0f, 201f), new Vector2(820f, 28f));
-            narration = Label(authoredView,
-                Copy("Daytime. Linchao Harbor. The sea wind carries a vendor’s call for “hero sugar figures.” Children line up to touch the memorial; one patch of stone has been polished bright.",
-                    "白天。临潮港。海风里有人叫卖“英雄糖人”。孩子们排着队，摸石碑上刻的字，那一块已经摸得发亮。"),
-                16, Ink, new Vector2(-105f, 151f), new Vector2(630f, 66f));
-            narration.gameObject.name = "M00 scene narration";
-            narration.alignment = TextAnchor.MiddleCenter;
-
             // The polished memorial stone and the statue remain visible from
             // the start. The epitaph is revealed only after a real approach.
             RpgStoryArtResolver.CreateOrUpdatePixelIcon(authoredView, "M00 memorial stone",
                 new Vector2(StatueX, 29f), new Vector2(96f, 96f), artManifest?.M00MemorialStele);
             RpgStoryArtResolver.CreateOrUpdatePixelIcon(authoredView, "M00 memorial statue",
                 new Vector2(StatueX, 87f), new Vector2(64f, 64f), artManifest?.M00MemorialStatue);
-            inscription = Label(authoredView, "", 16, Ink,
-                new Vector2(-105f, 151f), new Vector2(630f, 66f));
-            inscription.alignment = TextAnchor.MiddleCenter;
-            inscription.gameObject.SetActive(false);
 
             var actorSize = new Vector2(32f, 48f);
             oldWomanImage = RpgStoryArtResolver.CreateOrUpdatePixelIcon(authoredView,
@@ -186,53 +204,13 @@ namespace Rpg.Soundwell
             childImage = RpgStoryArtResolver.CreateOrUpdatePixelIcon(authoredView,
                 "M00 Xiaodou in oversized uniform", new Vector2(StageX, 62f),
                 actorSize, artManifest?.M00Xiaodou);
-            // Give the stage dialogue its own high-contrast backing in the
-            // non-walkable water band. It stays left of the stage art and below
-            // narration; both lines are clipped to this reserved panel.
-            stageDialoguePanel = Panel(authoredView, "M00 stage dialogue panel",
-                new Vector2(-280f, 80f), new Vector2(340f, 66f),
-                new Color(0.43f, 0.47f, 0.45f));
-            Panel(stageDialoguePanel.rectTransform, "M00 stage dialogue backing",
-                Vector2.zero, new Vector2(338f, 64f), SoundwellUiTheme.DefaultBackdropColor);
-            stageDialoguePanel.gameObject.SetActive(false);
-            childLine = Label(authoredView, "", 16, SoundwellUiTheme.DefaultPaperColor,
-                new Vector2(-280f, 92f), new Vector2(320f, 24f));
-            childLine.gameObject.name = "M00 Xiaodou stage line";
-            childLine.gameObject.SetActive(false);
-            crowdLine = Label(authoredView, "", 13, SoundwellUiTheme.DefaultPaperColor,
-                new Vector2(-280f, 62f), new Vector2(320f, 20f));
-            crowdLine.gameObject.name = "M00 crowd reaction";
-            crowdLine.gameObject.SetActive(false);
-
             playerImage = RpgStoryArtResolver.CreateOrUpdatePixelIcon(authoredView, "M00 player",
                 new Vector2(walker.x, LaneY), actorSize, artManifest?.FerryGuideIdle);
 
-            // Set aside the strip below the paving so the prompt stays readable
-            // over both the daylight scene and the final roll-call choice.
-            Image footer = Panel(authoredView, "M00 objective footer",
-                new Vector2(0f, -243f), new Vector2(920f, 40f),
-                new Color(0.43f, 0.47f, 0.45f));
-            Image footerBacking = Panel(footer.rectTransform, "M00 objective footer backing",
-                Vector2.zero, new Vector2(918f, 38f), SoundwellUiTheme.DefaultBackdropColor);
-            instructions = Label(footerBacking.rectTransform, "", 15, SoundwellUiTheme.DefaultPaperColor,
-                Vector2.zero, new Vector2(888f, 32f));
-
-            // Choice controls live in the non-walkable water band at the right
-            // edge, clear of the playable paving, actors, and narration.
-            choicePanel = Panel(authoredView, "M00 choice panel",
-                new Vector2(350f, 91f), new Vector2(240f, 184f),
-                new Color(0.43f, 0.47f, 0.45f));
-            Panel(choicePanel.rectTransform, "M00 choice panel backing",
-                Vector2.zero, new Vector2(238f, 182f), SoundwellUiTheme.DefaultBackdropColor);
-            choicePanel.gameObject.SetActive(false);
-
-            for (int i = 0; i < choices.Length; i++)
-                choices[i] = CreateChoiceButton(i,
-                    new Vector2(350f, 151f - i * 43f));
-            rollCallButton = CreateButton("M00 begin roll call",
-                Copy("Attend the roll call", "参加正式点名"),
-                new Vector2(350f, 91f), new Vector2(220f, 42f), BeginRollCall);
-            rollCallButton.gameObject.SetActive(false);
+            BuildChapterCard();
+            BuildObjectivePlate();
+            BuildStoryBox();
+            BuildChoiceColumn();
             RefreshViewLayout();
             AttachTownWorld();
         }
@@ -244,8 +222,6 @@ namespace Rpg.Soundwell
             try
             {
                 townWorld = LinchaoSquareWorld.Attach(this, authoredView);
-                if (townWorld != null)
-                    ApplyWorldReadability();
             }
             catch (Exception error)
             {
@@ -254,25 +230,211 @@ namespace Rpg.Soundwell
             }
         }
 
-        // The title and narration were dark ink on a pale painted sky. Over
-        // the town they sit on dark plates with paper-coloured text, like
-        // every other panel in the game.
-        private void ApplyWorldReadability()
+        private void BuildChapterCard()
         {
-            Color plate = new Color(0.05f, 0.07f, 0.08f, 0.84f);
-            Image titlePlate = Panel(authoredView, "M00 title backing",
-                new Vector2(0f, 219f), new Vector2(560f, 72f), plate);
-            Image narrationPlate = Panel(authoredView, "M00 narration backing",
-                new Vector2(-105f, 151f), new Vector2(646f, 74f), plate);
-            foreach (Image backing in new[] { titlePlate, narrationPlate })
-                backing.raycastTarget = false;
-            if (titleLabel != null)
-                titlePlate.transform.SetSiblingIndex(titleLabel.transform.GetSiblingIndex());
-            if (narration != null)
-                narrationPlate.transform.SetSiblingIndex(narration.transform.GetSiblingIndex());
-            foreach (Text text in new[] { titleLabel, subtitleLabel, narration, inscription })
-                if (text != null)
-                    text.color = SoundwellUiTheme.DefaultPaperColor;
+            titlePlate = SoundwellUiTheme.CreateBorderedPanel(authoredView, "M00 title backing",
+                ChapterCardPosition, ChapterCardSize);
+            titleLabel = Label(authoredView,
+                Copy("Your Name Carved in Stone", "你的名字刻在石头上"),
+                27, SoundwellUiTheme.NameplateTextColor, ChapterCardPosition + new Vector2(0f, 12f),
+                new Vector2(ChapterCardSize.x - 24f, 36f));
+            titleLabel.gameObject.name = "M00 chapter title";
+            subtitleLabel = Label(authoredView,
+                Copy("Twelve years later · Linchao Harbor Memorial Day", "十二年后 · 临潮港纪念日"),
+                15, SoundwellUiTheme.DefaultPaperColor, ChapterCardPosition + new Vector2(0f, -19f),
+                new Vector2(ChapterCardSize.x - 24f, 24f));
+            subtitleLabel.gameObject.name = "M00 chapter subtitle";
+            titleShownAt = Time.unscaledTime;
+        }
+
+        private void BuildObjectivePlate()
+        {
+            Image plate = SoundwellUiTheme.CreateBorderedPanel(authoredView, "M00 objective plate",
+                ObjectivePlatePosition, ObjectivePlateSize);
+            plate.raycastTarget = false;
+            instructions = Label(authoredView, "", 14, SoundwellUiTheme.NameplateTextColor,
+                ObjectivePlatePosition + new Vector2(0f, 8f), new Vector2(ObjectivePlateSize.x - 20f, 34f));
+            instructions.gameObject.name = "M00 objective";
+            instructions.alignment = TextAnchor.MiddleLeft;
+            instructions.resizeTextMinSize = 11;
+            controlsLabel = Label(authoredView, "", 11, MutedPaper,
+                ObjectivePlatePosition + new Vector2(0f, -18f), new Vector2(ObjectivePlateSize.x - 20f, 16f));
+            controlsLabel.gameObject.name = "M00 objective controls";
+            controlsLabel.alignment = TextAnchor.MiddleLeft;
+            controlsLabel.resizeTextMinSize = 10;
+        }
+
+        private void BuildStoryBox()
+        {
+            storyBox = SoundwellUiTheme.CreateBorderedPanel(authoredView, "M00 story box",
+                SoundwellUiTheme.DialogueBoxPosition, SoundwellUiTheme.DialogueBoxSize);
+            storyPortraitFrame = SoundwellUiTheme.CreateBorderedPanel(authoredView, "M00 story portrait frame",
+                SoundwellUiTheme.DialoguePortraitPosition,
+                SoundwellUiTheme.DialoguePortraitSize + new Vector2(6f, 6f),
+                SoundwellUiTheme.DialoguePortraitColor);
+            storyPortrait = RpgStoryArtResolver.CreateOrUpdatePixelIcon(authoredView, "M00 story portrait",
+                SoundwellUiTheme.DialoguePortraitPosition, SoundwellUiTheme.DialoguePortraitSize,
+                artManifest?.M00MemorialStele);
+            storyNameplate = SoundwellUiTheme.CreateBorderedPanel(authoredView, "M00 story nameplate",
+                SoundwellUiTheme.NameplatePosition, SoundwellUiTheme.NameplateSize);
+            storyNameLabel = Label(authoredView, "", 16, SoundwellUiTheme.NameplateTextColor,
+                SoundwellUiTheme.NameplatePosition, SoundwellUiTheme.NameplateSize - new Vector2(16f, 2f));
+            storyNameLabel.gameObject.name = "M00 story name";
+            storyNameLabel.alignment = TextAnchor.MiddleLeft;
+
+            narration = Label(authoredView,
+                Copy("Daytime. Linchao Harbor. The sea wind carries a vendor’s call for “hero sugar figures.” Children line up to touch the memorial; one patch of stone has been polished bright.",
+                    "白天。临潮港。海风里有人叫卖“英雄糖人”。孩子们排着队，摸石碑上刻的字，那一块已经摸得发亮。"),
+                16, SoundwellUiTheme.DefaultPaperColor, NarrationPosition, NarrationSize);
+            narration.gameObject.name = "M00 scene narration";
+            narration.alignment = TextAnchor.UpperLeft;
+            inscription = Label(authoredView, "", 16, SoundwellUiTheme.DefaultPaperColor,
+                NarrationPosition, NarrationSize);
+            inscription.gameObject.name = "M00 memorial inscription";
+            inscription.alignment = TextAnchor.UpperLeft;
+            inscription.gameObject.SetActive(false);
+
+            // Xiaodou's stage line and the crowd's reaction share one inset
+            // strip under the narration, each on its own line.
+            stageDialoguePanel = Panel(authoredView, "M00 stage dialogue panel",
+                StageLinePanelPosition, StageLinePanelSize, SoundwellUiTheme.DialogueBorderColor * 0.6f);
+            Panel(stageDialoguePanel.rectTransform, "M00 stage dialogue backing",
+                Vector2.zero, StageLinePanelSize - new Vector2(2f, 2f), StageLineFill);
+            stageDialoguePanel.gameObject.SetActive(false);
+            childLine = Label(authoredView, "", 16, SoundwellUiTheme.DefaultPaperColor,
+                StageLinePanelPosition + new Vector2(0f, 11f), new Vector2(StageLinePanelSize.x - 24f, 22f));
+            childLine.gameObject.name = "M00 Xiaodou stage line";
+            childLine.alignment = TextAnchor.MiddleLeft;
+            childLine.gameObject.SetActive(false);
+            crowdLine = Label(authoredView, "", 13, MutedPaper,
+                StageLinePanelPosition + new Vector2(0f, -13f), new Vector2(StageLinePanelSize.x - 24f, 18f));
+            crowdLine.gameObject.name = "M00 crowd reaction";
+            crowdLine.alignment = TextAnchor.MiddleLeft;
+            crowdLine.gameObject.SetActive(false);
+            ShowStory(Copy("Linchao Harbor · Memorial Day", "临潮港 · 纪念日"), artManifest?.M00MemorialStele);
+        }
+
+        private void BuildChoiceColumn()
+        {
+            int rows = choices.Length;
+            choicePanel = SoundwellUiTheme.CreateBorderedPanel(authoredView, "M00 choice panel",
+                SoundwellUiTheme.ChoiceColumnPosition(rows), SoundwellUiTheme.ChoiceColumnSize(rows));
+            choicePanel.gameObject.SetActive(false);
+            for (int i = 0; i < rows; i++)
+            {
+                int index = i;
+                choices[i] = SoundwellUiTheme.CreateButton(authoredView, "M00 choice " + i,
+                    SoundwellUiTheme.ChoicePosition(i, rows), SoundwellUiTheme.ChoiceSize, 15, out Text caption);
+                caption.font = SoundwellUiLocalization.PresentationFont(caption.font);
+                caption.resizeTextMinSize = 11;
+                HighlightSelection(choices[i]);
+                choices[i].onClick.AddListener(() => SelectChoice(index));
+                choices[i].gameObject.SetActive(false);
+            }
+            rollCallButton = SoundwellUiTheme.CreateButton(authoredView, "M00 begin roll call",
+                SoundwellUiTheme.ChoicePosition(0, 1), SoundwellUiTheme.ChoiceSize, 16, out Text rollCaption);
+            rollCaption.font = SoundwellUiLocalization.PresentationFont(rollCaption.font);
+            rollCaption.text = Copy("Attend the roll call", "参加正式点名");
+            HighlightSelection(rollCallButton);
+            rollCallButton.onClick.AddListener(BeginRollCall);
+            rollCallButton.gameObject.SetActive(false);
+        }
+
+        // The selected answer glows brass so a pad player always sees it.
+        private static void HighlightSelection(Button button)
+        {
+            button.navigation = new Navigation { mode = Navigation.Mode.Automatic };
+            ColorBlock colors = button.colors;
+            colors.normalColor = Color.white;
+            colors.highlightedColor = new Color(1f, 0.91f, 0.69f);
+            colors.selectedColor = new Color(1f, 0.84f, 0.54f);
+            colors.pressedColor = new Color(0.88f, 0.68f, 0.39f);
+            button.colors = colors;
+        }
+
+        // Size the choice column to the rows it shows (the roll call is one).
+        private void FitChoiceColumn(int rows)
+        {
+            var rect = choicePanel.rectTransform;
+            Vector2 inner = SoundwellUiTheme.ChoiceColumnSize(rows);
+            rect.anchoredPosition = SoundwellUiTheme.ChoiceColumnPosition(rows);
+            rect.sizeDelta = inner + new Vector2(2f * SoundwellUiTheme.DialogueBorderWidth,
+                2f * SoundwellUiTheme.DialogueBorderWidth);
+            var fill = (RectTransform)rect.Find("M00 choice panel fill");
+            if (fill != null)
+                fill.sizeDelta = inner;
+            for (int i = 0; i < choices.Length; i++)
+                ((RectTransform)choices[i].transform).anchoredPosition =
+                    SoundwellUiTheme.ChoicePosition(i, rows);
+        }
+
+        /// <summary>Show a read beat in the story box: who or where it is, and its picture.</summary>
+        private void ShowStory(string name, Sprite portrait)
+        {
+            beatOrigin = walker;
+            SetStoryVisible(true);
+            if (storyNameLabel != null)
+                storyNameLabel.text = name;
+            if (storyPortrait != null && portrait != null)
+                RpgStoryArtResolver.ApplyPixelSprite(storyPortrait, portrait);
+        }
+
+        private void SetStoryVisible(bool visible)
+        {
+            foreach (Graphic part in new Graphic[]
+                     {
+                         storyBox, storyPortraitFrame, storyPortrait, storyNameplate, storyNameLabel,
+                     })
+                if (part != null && part.gameObject.activeSelf != visible)
+                    part.gameObject.SetActive(visible);
+            Text body = phase == 1 ? inscription : narration;
+            if (body != null && body.gameObject.activeSelf != visible)
+                body.gameObject.SetActive(visible);
+        }
+
+        /// <summary>Whether the story box is on screen (a read beat or the stage).</summary>
+        public bool StoryBoxVisible => storyBox != null && storyBox.gameObject.activeSelf;
+
+        /// <summary>Whether the chapter title card is still on screen.</summary>
+        public bool ChapterCardVisible => titlePlate != null && titlePlate.gameObject.activeSelf;
+
+        // The chapter card fades after a few seconds, or at once when the
+        // first beat needs the top of the screen.
+        private void UpdateChapterCard(bool dismiss)
+        {
+            if (titlePlate == null || !titlePlate.gameObject.activeSelf)
+                return;
+            float age = Time.unscaledTime - titleShownAt;
+            float alpha = dismiss ? 0f
+                : Mathf.Clamp01(1f - (age - ChapterCardSeconds) / ChapterCardFadeSeconds);
+            if (alpha <= 0f)
+            {
+                foreach (Graphic part in new Graphic[] { titlePlate, titleLabel, subtitleLabel })
+                    if (part != null)
+                        part.gameObject.SetActive(false);
+                return;
+            }
+            titlePlate.canvasRenderer.SetAlpha(alpha);
+            foreach (Transform child in titlePlate.transform)
+            {
+                Graphic graphic = child.GetComponent<Graphic>();
+                if (graphic != null)
+                    graphic.canvasRenderer.SetAlpha(alpha);
+            }
+            titleLabel.canvasRenderer.SetAlpha(alpha);
+            subtitleLabel.canvasRenderer.SetAlpha(alpha);
+        }
+
+        // While a choice is open the camera slides right so the player and
+        // whoever they face stand left of the choice column.
+        private void FrameForChoice(bool open)
+        {
+            if (townWorld == null || townWorld.IsDisposed)
+                return;
+            if (open)
+                townWorld.FrameForScene(ChoiceFocusDrop, ChoiceFocusShift);
+            else
+                townWorld.FrameForScene(null);
         }
 
         // Free roam across the plaza: the walker stays in the scene's stage
@@ -345,43 +507,6 @@ namespace Rpg.Soundwell
             return label;
         }
 
-        private Button CreateChoiceButton(int index, Vector2 position)
-        {
-            Button button = CreateButton("M00 choice " + index, "",
-                position, new Vector2(220f, 38f), () => SelectChoice(index));
-            Text caption = button.GetComponentInChildren<Text>(true);
-            caption.resizeTextMinSize = 11;
-            caption.resizeTextMaxSize = 13;
-            button.gameObject.SetActive(false);
-            return button;
-        }
-
-        private Button CreateButton(string name, string caption, Vector2 position,
-            Vector2 size, UnityEngine.Events.UnityAction action)
-        {
-            var obj = new GameObject(name,
-                typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(Button));
-            obj.transform.SetParent(authoredView, false);
-            var rect = (RectTransform)obj.transform;
-            rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.5f);
-            rect.anchoredPosition = position;
-            rect.sizeDelta = size;
-            obj.GetComponent<Image>().color = new Color(0.16f, 0.24f, 0.28f, 0.98f);
-            var button = obj.GetComponent<Button>();
-            button.navigation = new Navigation { mode = Navigation.Mode.Automatic };
-            var colors = button.colors;
-            colors.normalColor = Color.white;
-            colors.highlightedColor = new Color(1f, 0.91f, 0.69f);
-            colors.selectedColor = new Color(1f, 0.84f, 0.54f);
-            colors.pressedColor = new Color(0.88f, 0.68f, 0.39f);
-            button.colors = colors;
-            button.onClick.AddListener(action);
-            Text label = Label(rect, caption, 15, new Color(0.94f, 0.94f, 0.89f),
-                Vector2.zero, size - new Vector2(16f, 4f));
-            label.raycastTarget = false;
-            return button;
-        }
-
         private bool WithinReach(float targetX) =>
             Mathf.Abs(walker.x - targetX) <= ReachX &&
             Mathf.Abs(walker.y) <= ReachY &&
@@ -419,6 +544,7 @@ namespace Rpg.Soundwell
         private void Update()
         {
             RefreshViewLayout();
+            UpdateChapterCard(phase != 0);
             if (phase != 0 && phase != 2 && phase != 3)
                 return;
 
@@ -434,6 +560,7 @@ namespace Rpg.Soundwell
                     "台下有人笑，孩子红了脸。");
                 crowdLine.gameObject.SetActive(true);
                 childImage.color = new Color(1f, 0.80f, 0.78f);
+                ShowStory(Copy("Xiaodou · on the stage", "小豆 · 高台上"), artManifest?.M00Xiaodou);
             }
 
             var frame = SoundwellInputAdapter.ReadGameplay();
@@ -471,6 +598,11 @@ namespace Rpg.Soundwell
                 RpgStoryArtResolver.ApplyPixelSprite(playerImage,
                     sprite != null ? sprite : artManifest.FerryGuideIdle);
             }
+            // A read beat steps aside once the player walks on; the stage
+            // line stays while Xiaodou performs.
+            if (StoryBoxVisible && !stageDialoguePanel.gameObject.activeSelf &&
+                (walker - beatOrigin).magnitude > StoryStepsAsideAfter)
+                SetStoryVisible(false);
             RefreshObjective();
 
             if (!frame.Ring)
@@ -513,8 +645,10 @@ namespace Rpg.Soundwell
             if (string.IsNullOrEmpty(gamepad))
                 gamepad = Copy("confirm", "确认");
             string controls = Copy(
-                "Move " + movement + " / left stick · Interact " + keyboard + " / Pad " + gamepad + ". ",
-                "移动 " + movement + "／左摇杆 · 互动 " + keyboard + "／手柄 " + gamepad + "。");
+                "Move " + movement + " / left stick · Interact " + keyboard + " / Pad " + gamepad,
+                "移动 " + movement + "／左摇杆 · 互动 " + keyboard + "／手柄 " + gamepad);
+            if (controlsLabel != null && controlsLabel.text != controls)
+                controlsLabel.text = controls;
 
             string objective;
             if (phase == 0)
@@ -532,7 +666,7 @@ namespace Rpg.Soundwell
             else
                 objective = Copy("Approach the stage. Xiaodou is performing for the crowd.", "走近高台，小豆正在为人群表演。");
 
-            string text = controls + objective;
+            string text = "◆ " + objective;
             if (instructions.text != text)
                 instructions.text = text;
         }
@@ -544,10 +678,11 @@ namespace Rpg.Soundwell
                 "Your name is carved beneath the memorial’s claim:\n“The enemy burned the pontoon bridge. The Third Brigade held the bridgehead; all perished.”",
                 "你的名字刻在这段碑文之下：\n“敌军火攻浮桥，第三旅死守桥头，全员殉国。”");
             narration.gameObject.SetActive(false);
-            inscription.gameObject.SetActive(true);
             narration.text = Copy(
                 "The statue stands above the polished stone. The epitaph says the entire Third Brigade died defending the bridge.",
                 "雕像立在已经摸得发亮的石碑上方。碑文说，第三旅死守浮桥，全员殉国。");
+            ShowStory(Copy("The memorial · the epitaph", "纪念碑 · 碑文"), artManifest?.M00MemorialStele);
+            inscription.gameObject.SetActive(true);
             SetChoices(StatueReactionEnglish, StatueReactionChinese, 4);
         }
 
@@ -570,6 +705,7 @@ namespace Rpg.Soundwell
             narration.text = Copy(
                 "She is wiping the name “3rd Brigade, 1st Battalion, 3rd Squad · Hao Lie.” Someone presses past; she steps aside half a pace without arguing. When they pass, she resumes.",
                 "她擦的名字是“第三旅一营三班·郝烈”。有人挤过来，她不争，只往旁边让了半步，等那人走了又继续擦。");
+            ShowStory(Copy("The old woman at the stone", "碑旁的老妇人"), artManifest?.M00MemorialWoman);
             RefreshObjective();
         }
 
@@ -579,12 +715,16 @@ namespace Rpg.Soundwell
             narration.text = Copy(
                 "Xiaodou has lost the next line. Someone in the crowd laughs; the child’s face reddens.",
                 "小豆接下去忘词了。台下有人笑，孩子红了脸。");
+            ShowStory(Copy("Xiaodou · on the stage", "小豆 · 高台上"), artManifest?.M00Xiaodou);
             SetChoices(XiaodouChoiceEnglish, XiaodouChoiceChinese, 3);
         }
 
         private void SetChoices(string[] english, string[] chinese, int count)
         {
+            UpdateChapterCard(true);
+            FitChoiceColumn(count);
             choicePanel.gameObject.SetActive(true);
+            FrameForChoice(true);
             SoundwellInputAdapter.SetUiContext();
             for (int i = 0; i < choices.Length; i++)
             {
@@ -606,11 +746,11 @@ namespace Rpg.Soundwell
             {
                 statueReaction = index;
                 inscription.gameObject.SetActive(false);
-                narration.gameObject.SetActive(true);
                 phase = 2;
                 HideChoices();
                 SoundwellInputAdapter.SetGameplayContext();
                 narration.text = Copy(StatueReactionEnglish[index], StatueReactionChinese[index]);
+                ShowStory(Copy("You, at the memorial", "你，站在碑前"), artManifest?.M00MemorialStatue);
                 RefreshObjective();
                 return;
             }
@@ -629,7 +769,9 @@ namespace Rpg.Soundwell
             phase = 5;
             HideChoices();
             HideStageDialogue();
+            FitChoiceColumn(1);
             choicePanel.gameObject.SetActive(true);
+            FrameForChoice(true);
             SoundwellInputAdapter.SetUiContext();
             narration.text = index == 0
                 ? Copy("You step forward and give Xiaodou the line: “Who has spare rope?”",
@@ -638,9 +780,10 @@ namespace Rpg.Soundwell
                     ? Copy("You turn away from the stage and go look for someone.",
                         "你绕开高台，去找人。")
                     : Copy("You stay where you are.", "你留在原地。");
-            instructions.text = Copy(
+            instructions.text = "◆ " + Copy(
                 "The performance ends. Han Qiao is reading the last page of names at the memorial.",
                 "广场小戏散场了。碑前，韩峤正在念最后一页名单。");
+            ShowStory(Copy("The memorial square", "纪念广场"), artManifest?.M00MemorialStele);
             rollCallButton.gameObject.SetActive(true);
             if (EventSystem.current != null)
                 EventSystem.current.SetSelectedGameObject(rollCallButton.gameObject);
@@ -652,6 +795,7 @@ namespace Rpg.Soundwell
                 return;
 
             phase = 6;
+            FrameForChoice(false);
             canvas.gameObject.SetActive(false);
             if (townWorld != null)
                 townWorld.gameObject.SetActive(false);
@@ -664,6 +808,7 @@ namespace Rpg.Soundwell
                 choice.gameObject.SetActive(false);
             if (choicePanel != null)
                 choicePanel.gameObject.SetActive(false);
+            FrameForChoice(false);
             if (EventSystem.current != null)
                 EventSystem.current.SetSelectedGameObject(null);
         }
