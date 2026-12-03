@@ -48,6 +48,42 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void HarborAdvanceLabelRemainsReadableDuringKeyboardFocusAndPress()
+        {
+            var root = new GameObject("M05 harbor advance contrast");
+            M05HarborWalkView view = null;
+            try
+            {
+                view = new M05HarborWalkView(root.transform, () => { });
+                Button button = view.AdvanceButton;
+                var label = button.GetComponentInChildren<Text>(true);
+                Assert.That(label, Is.Not.Null);
+                var tint = button.colors;
+                Assert.That(button.transition, Is.EqualTo(Selectable.Transition.ColorTint));
+                Assert.That(button.image.color, Is.EqualTo(Color.white));
+                Assert.That(tint.colorMultiplier, Is.EqualTo(1f));
+                foreach (Color background in new[] {
+                    tint.normalColor, tint.highlightedColor, tint.selectedColor, tint.pressedColor })
+                {
+                    var ink = label.color.linear;
+                    var fill = background.linear;
+                    float inkLuminance = 0.2126f * ink.r + 0.7152f * ink.g + 0.0722f * ink.b;
+                    float fillLuminance = 0.2126f * fill.r + 0.7152f * fill.g + 0.0722f * fill.b;
+                    float ratio = (Mathf.Max(inkLuminance, fillLuminance) + 0.05f) /
+                        (Mathf.Min(inkLuminance, fillLuminance) + 0.05f);
+                    Assert.That(ratio, Is.GreaterThanOrEqualTo(4.5f));
+                }
+                Assert.That(tint.selectedColor, Is.Not.EqualTo(tint.normalColor),
+                    "Keyboard and gamepad focus still needs its own visible state.");
+            }
+            finally
+            {
+                view?.Dispose();
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
         public void SpeakerPortraitTracksEachHarborBeatWithPointFilteredPixelArtAndHidesOnFinish()
         {
             var root = new GameObject("M05 harbor portrait test");
