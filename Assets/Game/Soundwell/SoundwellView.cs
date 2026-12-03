@@ -384,8 +384,6 @@ namespace Rpg.Soundwell
             surveyorStatus = AddLabel(rect, "", 15, Cloth,
                 new Vector2(0, -148), new Vector2(760, 32));
             surveyorStatus.gameObject.name = "Soundwell surveyor response";
-            hint = AddLabel(rect, "", 18, Ink, new Vector2(0, -194), new Vector2(790, 34));
-            hint.gameObject.name = "Soundwell trial hint";
             Localize(AddLabel(rect, "", 14, Cloth,
                 new Vector2(0, -222), new Vector2(760, 26)), "hud.controls");
 
@@ -403,6 +401,17 @@ namespace Rpg.Soundwell
             // shrink every action target to a tiny fraction of the reference UI.
             SoundwellUiTheme.FitReferenceArea(scaler);
             actionCanvas.gameObject.AddComponent<GraphicRaycaster>();
+            // Context guidance is not a fixed point on the mine wall: the
+            // camera follows the party and can otherwise crop the live hint.
+            var hintPanel = SoundwellUiTheme.CreatePanel(actionCanvas.transform,
+                "Soundwell trial hint panel", new Vector2(720f, 52f), SoundwellUiTheme.DialogueBoxColor);
+            hint = AddLabel(hintPanel.transform, "", 18, SoundwellUiTheme.DefaultPaperColor,
+                Vector2.zero, new Vector2(700f, 46f));
+            hint.gameObject.name = "Soundwell trial hint";
+            hint.raycastTarget = false;
+            hint.resizeTextForBestFit = true;
+            hint.resizeTextMinSize = 12;
+            hint.resizeTextMaxSize = 18;
 
             // Read-only player-facing status, sourced exclusively from ORK combatants.
             // Do not add a raycaster or a second EventSystem: ORK owns combat actions.
@@ -1069,6 +1078,14 @@ namespace Rpg.Soundwell
             compactHud = compact;
             layoutCanvasWidth = viewport.width;
             float contentWidth = Mathf.Max(1f, viewport.width - 24f);
+            var hintRect = (RectTransform)hint.transform.parent;
+            hintRect.anchorMin = hintRect.anchorMax = new Vector2(0.5f, 0f);
+            hintRect.pivot = new Vector2(0.5f, 0f);
+            hintRect.anchoredPosition = new Vector2(0f,
+                battleMode ? (compact ? 200f : 154f) : (compact ? 244f : 62f));
+            hintRect.sizeDelta = new Vector2(Mathf.Min(720f, contentWidth), compact ? 66f : 52f);
+            hint.rectTransform.sizeDelta = new Vector2(
+                Mathf.Max(1f, hintRect.sizeDelta.x - 20f), hintRect.sizeDelta.y - 8f);
             // Reserve the bottom row for combat so the retreat button does
             // not cover the beast or its target cue in the right-hand room.
             if (battleMode)
