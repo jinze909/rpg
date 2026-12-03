@@ -190,6 +190,18 @@ namespace Rpg.Soundwell
             tiles[23, 19] = HarborTileKind.Crates;
             tiles[21, 19] = HarborTileKind.SaltSacks;
 
+            // Within sight of the walk (row 17, just behind it): cargo
+            // waiting to be loaded, salt sacks and a lamp, so the quay
+            // around the player is at work too. Row 16 and below stay open.
+            foreach (var item in new[]
+            {
+                (5, HarborTileKind.Crates), (6, HarborTileKind.SaltSacks), (9, HarborTileKind.LanternPost),
+                (12, HarborTileKind.SaltSacks), (19, HarborTileKind.Crates), (20, HarborTileKind.Crates),
+                (26, HarborTileKind.SaltSacks), (31, HarborTileKind.LanternPost), (38, HarborTileKind.Crates),
+                (39, HarborTileKind.SaltSacks)
+            })
+                tiles[item.Item1, 17] = item.Item2;
+
             // The far ends of the quay are cargo yards.
             foreach (var cell in new[]
             {
