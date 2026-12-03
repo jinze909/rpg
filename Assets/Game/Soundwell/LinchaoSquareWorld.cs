@@ -89,6 +89,8 @@ namespace Rpg.Soundwell
         private readonly List<Townsperson> crowd = new List<Townsperson>();
         private readonly List<Resident> residents = new List<Resident>();
         private readonly List<TownLight> townLights = new List<TownLight>();
+        private const int DecorativeWindowLightsPerFrame = 6;
+        private readonly Queue<RpgStageCellData> pendingWindowLights = new Queue<RpgStageCellData>();
         private LinchaoTimeOfDay timeOfDay = LinchaoTimeOfDay.Day;
         private bool townLightsBuilt;
 
@@ -228,9 +230,9 @@ namespace Rpg.Soundwell
             return light.Lantern ? (night ? 1.25f : 0.85f) : (night ? 0.95f : 0.55f);
         }
 
-        // A point light in every lantern on the poles and strings, and in the
-        // windows of most houses (always in the houses whose doors the story
-        // walks to). Built once; daylight only switches them off.
+        // Story doors and lanterns light immediately. Queue decorative windows
+        // rather than creating the whole town's Light2D objects in one frame.
+        // Built lights are reused on later transitions; daylight pauses the queue.
         private void BuildTownLights()
         {
             townLightsBuilt = true;
@@ -251,10 +253,26 @@ namespace Rpg.Soundwell
                     AddTownLight(prop, new Vector2(0f, 2.2f), LanternColor, 3.4f, true);
                 else if (prop.t == LanternString)
                     AddTownLight(prop, new Vector2(0f, 1.75f), LanternColor, 3.8f, true);
-                else if (Buildings.Contains(prop.t) && (HasDoor(prop, doors) || (prop.x * 7 + prop.y * 11) % 5 < 3))
-                    AddTownLight(prop, new Vector2(0.25f, 1.3f), WindowColor,
-                        prop.t == "warehouse" ? 3.6f : 3f, false);
+                else if (Buildings.Contains(prop.t))
+                {
+                    if (HasDoor(prop, doors))
+                        AddWindowLight(prop);
+                    else if ((prop.x * 7 + prop.y * 11) % 5 < 3)
+                        pendingWindowLights.Enqueue(prop);
+                }
             }
+        }
+
+        private void AddWindowLight(RpgStageCellData prop) =>
+            AddTownLight(prop, new Vector2(0.25f, 1.3f), WindowColor,
+                prop.t == "warehouse" ? 3.6f : 3f, false);
+
+        private void BuildDecorativeWindowBatch()
+        {
+            if (timeOfDay == LinchaoTimeOfDay.Day)
+                return;
+            for (int i = 0; i < DecorativeWindowLightsPerFrame && pendingWindowLights.Count > 0; i++)
+                AddWindowLight(pendingWindowLights.Dequeue());
         }
 
         private static bool HasDoor(RpgStageCellData building, List<Vector2Int> doors)
@@ -390,6 +408,7 @@ namespace Rpg.Soundwell
         // Festival-goers glance around now and then; lanterns sway a little.
         protected override void AnimateScene(float time)
         {
+            BuildDecorativeWindowBatch();
             if (timeOfDay != LinchaoTimeOfDay.Day)
                 foreach (TownLight light in townLights)
                     if (light.Lantern && light.Light != null)
