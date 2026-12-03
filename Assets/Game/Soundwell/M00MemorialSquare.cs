@@ -75,6 +75,9 @@ namespace Rpg.Soundwell
         private Text pauseMessage;
         private Button pauseResume;
         private Text pauseResumeLabel;
+        private Button pauseAudio;
+        private Text pauseAudioLabel;
+        private Button pauseExit;
         private Text pauseExitLabel;
         private GameObject focusBeforePause;
         private float pauseStartedAt;
@@ -840,7 +843,7 @@ namespace Rpg.Soundwell
                 new Vector2(960f, 540f), new Color(0.025f, 0.035f, 0.045f, 0.78f));
             pauseOverlay.raycastTarget = true;
             Transform panel = Panel(pauseOverlay.transform, "M00 pause card", Vector2.zero,
-                new Vector2(480f, 276f), SoundwellUiTheme.DialogueBoxColor).transform;
+                new Vector2(480f, 332f), SoundwellUiTheme.DialogueBoxColor).transform;
 
             pauseHeading = Label(panel, "", 29, SoundwellUiTheme.NameplateTextColor,
                 new Vector2(0f, 96f), new Vector2(426f, 42f));
@@ -849,26 +852,40 @@ namespace Rpg.Soundwell
             pauseHeading.alignment = pauseMessage.alignment = TextAnchor.MiddleCenter;
             pauseResume = SoundwellUiTheme.CreateButton(panel, "M00 pause resume",
                 new Vector2(0f, -25f), new Vector2(326f, 46f), 21, out pauseResumeLabel);
-            Button exit = SoundwellUiTheme.CreateButton(panel, "M00 pause return",
-                new Vector2(0f, -85f), new Vector2(326f, 46f), 21, out pauseExitLabel);
-            pauseResumeLabel.alignment = pauseExitLabel.alignment = TextAnchor.MiddleCenter;
+            pauseAudio = SoundwellUiTheme.CreateButton(panel, "M00 pause audio",
+                new Vector2(0f, -80f), new Vector2(326f, 46f), 21, out pauseAudioLabel);
+            pauseExit = SoundwellUiTheme.CreateButton(panel, "M00 pause return",
+                new Vector2(0f, -135f), new Vector2(326f, 46f), 21, out pauseExitLabel);
+            pauseResumeLabel.alignment = pauseAudioLabel.alignment =
+                pauseExitLabel.alignment = TextAnchor.MiddleCenter;
 
-            pauseResume.onClick.AddListener(ResumeFromPause);
-            exit.onClick.AddListener(ReturnFromPause);
-            pauseResume.gameObject.AddComponent<SoundwellActionMenuCancelHandler>()
-                .Initialize(ResumeFromPause);
-            exit.gameObject.AddComponent<SoundwellActionMenuCancelHandler>()
-                .Initialize(ResumeFromPause);
-            LinkPauseButtons(pauseResume, exit);
-            LinkPauseButtons(exit, pauseResume);
+            BindPauseButton(pauseResume, ResumeFromPause);
+            BindPauseButton(pauseAudio, TogglePauseAudio);
+            BindPauseButton(pauseExit, ReturnFromPause);
         }
 
-        private static void LinkPauseButtons(Button first, Button other)
+        private void BindPauseButton(Button button, UnityEngine.Events.UnityAction action)
         {
-            Navigation navigation = first.navigation;
+            button.onClick.AddListener(action);
+            button.gameObject.AddComponent<SoundwellActionMenuCancelHandler>().Initialize(ResumeFromPause);
+        }
+
+        private static void LinkPauseButtons(Button button, Button up, Button down)
+        {
+            Navigation navigation = button.navigation;
             navigation.mode = Navigation.Mode.Explicit;
-            navigation.selectOnUp = navigation.selectOnDown = other;
-            first.navigation = navigation;
+            navigation.selectOnUp = up;
+            navigation.selectOnDown = down;
+            button.navigation = navigation;
+        }
+
+        private void TogglePauseAudio()
+        {
+            if (closing || exitConfirmArmed || !pauseOverlay.gameObject.activeSelf ||
+                Time.frameCount == pauseOpenedFrame)
+                return;
+            if (SoundwellAudioBus.ToggleMuted())
+                RefreshPauseCopy();
         }
 
         private void RefreshPauseCopy()
@@ -881,6 +898,14 @@ namespace Rpg.Soundwell
             pauseResumeLabel.text = Copy("Continue", "继续游戏");
             pauseExitLabel.text = exitConfirmArmed
                 ? Copy("Confirm return", "确认返回") : Copy("Return to title…", "返回标题界面…");
+            pauseAudioLabel.text = SoundwellAudioBus.IsMuted
+                ? Copy("Sound effects: off", "音效：关闭") : Copy("Sound effects: on", "音效：开启");
+            pauseAudio.gameObject.SetActive(!exitConfirmArmed);
+            ((RectTransform)pauseExit.transform).anchoredPosition =
+                new Vector2(0f, exitConfirmArmed ? -85f : -135f);
+            LinkPauseButtons(pauseResume, pauseExit, exitConfirmArmed ? pauseExit : pauseAudio);
+            LinkPauseButtons(pauseAudio, pauseResume, pauseExit);
+            LinkPauseButtons(pauseExit, exitConfirmArmed ? pauseResume : pauseAudio, pauseResume);
         }
 
         private void ReturnFromPause()
