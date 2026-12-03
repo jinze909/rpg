@@ -6,6 +6,7 @@ using NUnit.Framework;
 using Rpg.Soundwell;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
 using UnityEngine.TestTools;
 using UnityEngine.UI;
 using UnityEditor.SceneManagement;
@@ -106,7 +107,7 @@ namespace Rpg.Tests.Editor
                 // any stale release before asking the host to handle Back.
                 yield return null;
                 host.Tick(0f);
-                InputSystem.QueueDeltaStateEvent(gamepad.buttonEast, 1f);
+                InputSystem.QueueStateEvent(gamepad, new GamepadState().WithButton(GamepadButton.East));
                 float firstPauseDeadline = Time.realtimeSinceStartup + 2f;
                 do
                 {
@@ -116,7 +117,7 @@ namespace Rpg.Tests.Editor
                          Time.realtimeSinceStartup < firstPauseDeadline);
                 Assert.That(SoundwellInputAdapter.IsUiContextActive, Is.True,
                     "A new Back input must open the pause menu.");
-                InputSystem.QueueDeltaStateEvent(gamepad.buttonEast, 0f);
+                InputSystem.QueueStateEvent(gamepad, new GamepadState());
                 yield return null;
                 Button resume = root.GetComponentsInChildren<Button>()
                     .Single(button => button.name == "Story pause continue");
@@ -135,7 +136,7 @@ namespace Rpg.Tests.Editor
                 // any stale release before asking the host to handle Back.
                 yield return null;
                 host.Tick(0f);
-                InputSystem.QueueDeltaStateEvent(gamepad.buttonEast, 1f);
+                InputSystem.QueueStateEvent(gamepad, new GamepadState().WithButton(GamepadButton.East));
                 float secondPauseDeadline = Time.realtimeSinceStartup + 2f;
                 do
                 {
@@ -145,7 +146,7 @@ namespace Rpg.Tests.Editor
                          Time.realtimeSinceStartup < secondPauseDeadline);
                 Assert.That(SoundwellInputAdapter.IsUiContextActive, Is.True,
                     "A new Back input must open the pause menu.");
-                InputSystem.QueueDeltaStateEvent(gamepad.buttonEast, 0f);
+                InputSystem.QueueStateEvent(gamepad, new GamepadState());
                 yield return null;
                 Button leave = root.GetComponentsInChildren<Button>()
                     .Single(button => button.name == "Story pause return");
