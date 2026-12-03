@@ -27,7 +27,7 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
-        public void Streaming500xMapBoundsActiveChunksUnloadsOldTexturesAndCullsLightHalos()
+        public void StreamingMapBoundsActiveChunksUnloadsOldTexturesAndCullsLightHalos()
         {
             const int width = 3136;
             const int height = 1888;
@@ -39,7 +39,7 @@ namespace Rpg.Tests.Editor
 
             renderer = RpgLargeMapChunkRenderer.BuildStreaming(
                 root.transform,
-                "Harbor 500x Streaming",
+                "Harbor world-map Streaming",
                 width,
                 height,
                 (x, y) => (x + y) % 2 == 0 ? (int)HarborTileKind.QuayStone : (int)HarborTileKind.WaterCalm,
@@ -53,7 +53,7 @@ namespace Rpg.Tests.Editor
             Assert.That(renderer.IsStreaming, Is.True);
             Assert.That(renderer.TotalPossibleChunks, Is.EqualTo(98 * 59));
             Assert.That(renderer.ChunkCount, Is.LessThanOrEqualTo(9),
-                "Radius 1 streaming window must keep at most 3x3 = 9 active chunks on a 500x map.");
+                "Radius 1 streaming window must keep at most 3x3 = 9 active chunks on a world-map map.");
             Assert.That(renderer.ChunkCount, Is.EqualTo(9));
 
             var initialTextures = new List<Texture2D>();

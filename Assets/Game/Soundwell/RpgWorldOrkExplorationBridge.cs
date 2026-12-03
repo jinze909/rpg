@@ -78,7 +78,7 @@ namespace Rpg.Soundwell
     }
 
     /// <summary>
-    /// Integrates 500x-scale world exploration (RpgMapExplorationTracker) with
+    /// Integrates world-map world exploration (RpgMapExplorationTracker) with
     /// ORK Framework party recovery, DangerZone combat encounters, idempotent
     /// landmark quest rewards, discovered fast-travel beacons, and Makinom
     /// variable persistence.
