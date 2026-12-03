@@ -280,11 +280,18 @@ namespace Rpg.Tests.Editor
                 Assert.That(heading.rectTransform.rect.width, Is.LessThan(540f));
 
                 layout.Invoke(defence, new object[] { 16f / 9f });
-                Assert.That(((RectTransform)attack.transform).anchoredPosition.x,
-                    Is.EqualTo(-320f), "Landscape keeps the verified action layout.");
-                Assert.That(((RectTransform)leave.transform).anchoredPosition.x,
-                    Is.EqualTo(320f), "Landscape keeps the existing Leave position.");
-                Assert.That(readout.rectTransform.rect.width, Is.EqualTo(820f));
+                // Landscape: the commands are one list in the bottom-right
+                // corner, Leave last, clear of the middle of the bridge.
+                var attackRect = (RectTransform)attack.transform;
+                var leaveRect = (RectTransform)leave.transform;
+                Assert.That(attackRect.anchoredPosition.x - attackRect.sizeDelta.x * 0.5f,
+                    Is.GreaterThan(200f), "Commands sit in the right-hand corner.");
+                Assert.That(leaveRect.anchoredPosition.x, Is.EqualTo(attackRect.anchoredPosition.x));
+                Assert.That(leaveRect.anchoredPosition.y, Is.LessThan(attackRect.anchoredPosition.y - 52f));
+                Assert.That(attackRect.anchoredPosition.y, Is.LessThan(-90f),
+                    "Commands stay below the bridge deck.");
+                Assert.That(readout.rectTransform.rect.width, Is.LessThan(480f),
+                    "The status line is a compact corner plate, not a full-width banner.");
             }
             finally
             {
