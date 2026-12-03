@@ -143,11 +143,14 @@ namespace Rpg.Soundwell
                     Show(0, zh ? "组装小绞盘" : "Assemble small winch");
                     break;
                 case M08WinchOrderStage.TestLift:
-                    body.text = zh
-                        ? "绞盘可试着吊重物。若钢索松动，试机会失败，但可以修好重试。"
-                        : "Ready to lift a test load. Loose cable can fail the test, but the fault is repairable.";
+                    bool cableLoose = session.CableTension < M08FirstWinchOrderSession.MinimumSafeTension;
+                    body.text = cableLoose
+                        ? (zh ? "钢索现在偏松。可以先收紧，也可以直接试吊；直接试吊会失败，但修好后能重试。"
+                              : "The cable is loose. Tighten it first, or try a lift now: it will fail, but you can repair it and retry.")
+                        : (zh ? "钢索已经收紧，可以试吊。"
+                              : "The cable is tight. The winch is ready for a test lift.");
                     Show(0, zh ? "吊重物试机" : "Test lifting the load");
-                    if (session.CableTension < M08FirstWinchOrderSession.MinimumSafeTension)
+                    if (cableLoose)
                         Show(1, zh ? "先检查并收紧钢索" : "Inspect and tighten cable");
                     break;
                 case M08WinchOrderStage.RepairLooseCable:
