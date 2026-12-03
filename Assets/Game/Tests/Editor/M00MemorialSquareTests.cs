@@ -238,6 +238,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(EventSystem.current.currentSelectedGameObject,
                     Is.EqualTo(westLaneProgress.gameObject));
                 AssertSceneOnLocation(memorial, "M01 West Lane canvas", "m01-west-lane-on-location");
+                AssertDoorCast(memorial, LinchaoDoorCast.JiangAuntKey);
                 westLaneProgress.onClick.Invoke();
                 Assert.That(westLaneProgress.GetComponentInParent<Canvas>()
                     .GetComponentsInChildren<Text>().Any(label =>
@@ -257,6 +258,7 @@ namespace Rpg.Tests.Editor
                     Is.EqualTo("未处理"));
                 Assert.That(entry.MemorialSquareOpen, Is.True);
                 AssertSceneOnLocation(memorial, "M01 dock briefing canvas", "m01-dock-on-location");
+                AssertDoorCast(memorial, LinchaoDoorCast.QiQueKey);
                 yield return VisitHarborThroughTheWarehouse(memorial, input, keys);
                 Assert.That(entry.MemorialSquareOpen, Is.True,
                     "The preflight hands off to the working wharf while the opening stays active.");
@@ -804,6 +806,18 @@ namespace Rpg.Tests.Editor
             Image backdropImage = canvas.transform.Find(canvasName + " backdrop").GetComponent<Image>();
             Assert.That(backdropImage.color.a, Is.EqualTo(0f), "The town shows through the scene canvas.");
             SoundwellSmokeHost.CaptureStoryCanvas(canvas, capture);
+        }
+
+        // Whoever the door scene is with waits beside the player, who turns
+        // to them (LinchaoDoorCast).
+        private static void AssertDoorCast(M00MemorialSquare memorial, string key)
+        {
+            LinchaoTownWalk backdrop = memorial.GetComponent<ReturnOpeningContinuation>().ActiveSceneBackdrop;
+            Assert.That(backdrop, Is.Not.Null);
+            SpriteRenderer speaker = backdrop.World.ResidentAt(key);
+            Assert.That(speaker, Is.Not.Null, key + " waits at the door.");
+            Assert.That(speaker.gameObject.activeInHierarchy && speaker.enabled, Is.True, key);
+            Assert.That(backdrop.PlayerFacing, Is.EqualTo(RpgHeroFacing.Side), "The player turns to " + key + ".");
         }
 
         private static Button NamedButton(M00MemorialSquare memorial, string name)

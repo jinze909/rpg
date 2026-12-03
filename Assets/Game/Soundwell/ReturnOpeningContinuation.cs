@@ -224,6 +224,16 @@ namespace Rpg.Soundwell
                 walk = LinchaoTownWalk.Begin(transform, name, from, to, english, chinese, () =>
                 {
                     townWalk = null;
+                    try
+                    {
+                        if (walk.IsHolding)
+                            LinchaoDoorCast.FaceSpeaker(walk, to);
+                    }
+                    catch (Exception error)
+                    {
+                        // The scene still opens where the player stopped.
+                        Debug.LogWarning("Linchao door cast unavailable: " + error);
+                    }
                     OpenOnLocation(walk, next);
                 }, englishArrive, chineseArrive, holdWorldOnArrival: true);
             }
@@ -240,6 +250,15 @@ namespace Rpg.Soundwell
             }
             townWalk = walk;
             LinchaoSquareWorld world = walk.World;
+            try
+            {
+                // Whoever the door scene is with waits there (LinchaoDoorCast).
+                LinchaoDoorCast.StandAt(world, to);
+            }
+            catch (Exception error)
+            {
+                Debug.LogWarning("Linchao door cast unavailable: " + error);
+            }
             if (world != null && timeOfDay != LinchaoTimeOfDay.Day)
             {
                 try

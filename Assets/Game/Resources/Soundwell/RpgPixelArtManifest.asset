@@ -63,6 +63,9 @@ MonoBehaviour:
   harborRepairer: {fileID: -5593145734732868953, guid: 0593dfaf4d044347b868b228ece41766, type: 3}
   outerHarborFisher: {fileID: 180794819925285916, guid: 0593dfaf4d044347b868b228ece41766, type: 3}
   miningFamilySaltVendor: {fileID: -1379897276236937679, guid: 0593dfaf4d044347b868b228ece41766, type: 3}
+  hanQiaoPresentDay: {fileID: 7989029355756799033, guid: 876add407a2e4033b4cdd101593b49a9, type: 3}
+  qiQue: {fileID: 7124949283959244233, guid: 0593dfaf4d044347b868b228ece41766, type: 3}
+  jiangAunt: {fileID: 2666533712399957400, guid: 876add407a2e4033b4cdd101593b49a9, type: 3}
   s00PlayerReady: {fileID: -5282955199768563493, guid: dae6c559d2e246e3b19c9e9a464021b0, type: 3}
   s00PlayerDraw: {fileID: 3264183262655240663, guid: dae6c559d2e246e3b19c9e9a464021b0, type: 3}
   s00PlayerSlash: {fileID: 2128059836725506759, guid: dae6c559d2e246e3b19c9e9a464021b0, type: 3}

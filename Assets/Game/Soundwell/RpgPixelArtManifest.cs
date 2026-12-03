@@ -38,6 +38,11 @@ namespace Rpg.Soundwell
         [SerializeField] private Sprite outerHarborFisher;
         [SerializeField] private Sprite miningFamilySaltVendor;
 
+        [Header("Present-day Story Cast (16x24)")]
+        [SerializeField] private Sprite hanQiaoPresentDay;
+        [SerializeField] private Sprite qiQue;
+        [SerializeField] private Sprite jiangAunt;
+
         [Header("S00 Whitewater Battle Actions (24x24)")]
         [SerializeField] private Sprite s00PlayerReady;
         [SerializeField] private Sprite s00PlayerDraw;
@@ -199,6 +204,9 @@ namespace Rpg.Soundwell
         public Sprite HarborRepairer => harborRepairer;
         public Sprite OuterHarborFisher => outerHarborFisher;
         public Sprite MiningFamilySaltVendor => miningFamilySaltVendor;
+        public Sprite HanQiaoPresentDay => hanQiaoPresentDay;
+        public Sprite QiQue => qiQue;
+        public Sprite JiangAunt => jiangAunt;
 
         public Sprite S00PlayerReady => s00PlayerReady;
         public Sprite S00PlayerDraw => s00PlayerDraw;
