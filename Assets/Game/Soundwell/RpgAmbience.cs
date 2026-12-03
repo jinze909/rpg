@@ -88,6 +88,65 @@ namespace Rpg.Soundwell
             });
 
         /// <summary>
+        /// The harbor after dark, the festival gone home: a low swell under
+        /// the quay, soft water slapping the pilings now and then, a faint
+        /// breeze and the odd creak of a moored hull.
+        /// </summary>
+        public static AudioClip HarborNight(int seed, float seconds = 12f) =>
+            Build("Linchao harbor at night", seconds, seed, (rng, n) =>
+            {
+                var data = new float[n];
+                float brown = 0f, breeze = 0f;
+                for (int i = 0; i < n; i++)
+                {
+                    float t = (float)i / SampleRate;
+                    float white = (float)(rng.NextDouble() * 2.0 - 1.0);
+                    brown = Mathf.Clamp(brown * 0.997f + white * 0.035f, -1f, 1f);
+                    breeze = breeze * 0.9995f + white * 0.0005f * 18f;
+                    float swell = 0.6f + 0.4f * Mathf.Sin(2f * Mathf.PI * t * 2f / seconds + 0.7f);
+                    data[i] = 0.42f * brown * swell + 0.06f * breeze;
+                }
+                // Water slapping the pilings: short, soft, band-limited bursts.
+                int slaps = Mathf.Max(1, Mathf.RoundToInt(seconds * 1.1f));
+                for (int s = 0; s < slaps; s++)
+                {
+                    int start = rng.Next(0, n);
+                    float amp = 0.12f + 0.18f * (float)rng.NextDouble();
+                    int length = SampleRate / 12 + rng.Next(0, SampleRate / 10);
+                    float low = 0f, lower = 0f;
+                    for (int k = 0; k < length && start + k < n; k++)
+                    {
+                        float white = (float)(rng.NextDouble() * 2.0 - 1.0);
+                        low = low * 0.82f + white * 0.18f;
+                        lower = lower * 0.96f + white * 0.04f;
+                        float env = Mathf.Sin(Mathf.PI * Mathf.Min(1f, k / (length * 0.15f)) * 0.5f) *
+                                    Mathf.Exp(-4f * k / length);
+                        data[start + k] += amp * (low - lower) * 3f * env;
+                    }
+                }
+                // A moored hull creaks once or twice a loop: a low, wavering tone.
+                int creaks = Mathf.Max(1, Mathf.RoundToInt(seconds / 6f));
+                for (int c = 0; c < creaks; c++)
+                {
+                    int start = rng.Next(0, Mathf.Max(1, n - SampleRate / 2));
+                    float pitch = 95f + 60f * (float)rng.NextDouble();
+                    int length = SampleRate * 2 / 5;
+                    float phase = 0f;
+                    for (int k = 0; k < length && start + k < n; k++)
+                    {
+                        float u = (float)k / length;
+                        phase += 2f * Mathf.PI * pitch * (1f + 0.06f * Mathf.Sin(2f * Mathf.PI * 7f * u)) /
+                                 SampleRate;
+                        float env = Mathf.Sin(Mathf.PI * u);
+                        // A rough, reedy wave: a sine with its odd harmonic.
+                        float tone = Mathf.Sin(phase) + 0.35f * Mathf.Sin(3f * phase);
+                        data[start + k] += 0.05f * env * env * tone;
+                    }
+                }
+                return data;
+            });
+
+        /// <summary>
         /// Tidal flats at dusk: distant low surf rolling in a few times per
         /// loop, a steady onshore wind with slow gusts, no quay wash.
         /// </summary>

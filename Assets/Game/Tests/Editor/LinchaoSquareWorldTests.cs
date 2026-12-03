@@ -95,6 +95,19 @@ namespace Rpg.Tests.Editor
                 Assert.That(world.MirrorCount, Is.EqualTo(2));
                 Assert.That(world.TownspersonCount, Is.GreaterThanOrEqualTo(12), "The festival needs a crowd.");
                 Assert.That(world.AmbienceLoopCount, Is.EqualTo(1), "Harbor waves and breeze.");
+                Assert.That(world.HarborDayVolume, Is.EqualTo(LinchaoSquareWorld.DayAmbienceVolume));
+                // After dark the festival harbor gives way to the quiet night harbor.
+                world.SetTimeOfDay(LinchaoTimeOfDay.Dusk);
+                Assert.That(world.AmbienceLoopCount, Is.EqualTo(2), "The night harbor loop joins at dusk.");
+                Assert.That(world.HarborDayVolume, Is.GreaterThan(0f).And.LessThan(LinchaoSquareWorld.DayAmbienceVolume));
+                Assert.That(world.HarborNightVolume, Is.GreaterThan(0f));
+                world.SetTimeOfDay(LinchaoTimeOfDay.Night);
+                Assert.That(world.HarborDayVolume, Is.Zero, "No daytime harbor after dark.");
+                Assert.That(world.HarborNightVolume, Is.EqualTo(LinchaoSquareWorld.NightAmbienceVolume));
+                world.SetTimeOfDay(LinchaoTimeOfDay.Day);
+                Assert.That(world.AmbienceLoopCount, Is.EqualTo(2));
+                Assert.That(world.HarborDayVolume, Is.EqualTo(LinchaoSquareWorld.DayAmbienceVolume));
+                Assert.That(world.HarborNightVolume, Is.Zero);
                 Assert.That(world.GroundTilemap.GetUsedTilesCount(), Is.GreaterThan(0));
                 var sprite = world.WorldRoot.GetComponentsInChildren<SpriteRenderer>(true)
                     .Single(r => r.gameObject.name == "M00 world M00 player");
