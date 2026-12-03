@@ -117,6 +117,11 @@ namespace Rpg.Soundwell
         /// <summary>The chapter card's current opacity (1 on arrival, 0 once faded).</summary>
         public float ChapterCardAlpha { get; private set; } = 1f;
         private GameObject dialogueBox;
+        private Text speakerName;
+        private SoundwellDialoguePager pager;
+
+        /// <summary>Reads the prologue one speaker at a time (nameplate follows the speaker).</summary>
+        public SoundwellDialoguePager Pager => pager;
         private GameObject speakerPlate;
         private float lastStageLayoutAspect = -1f;
         private Button exit;
@@ -481,6 +486,7 @@ namespace Rpg.Soundwell
                 Vector2.zero, new Vector2(176f, 24f), Brass);
             speakerPlateLabel.alignment = TextAnchor.MiddleCenter;
             speakerPlate = speakerPlateImage.gameObject;
+            speakerName = speakerPlateLabel;
             narration = Label(canvas.transform, "", 18,
                 new Vector2(0f, -98f), new Vector2(824f, 68f), Ink);
             narration.alignment = TextAnchor.UpperLeft;
@@ -489,6 +495,15 @@ namespace Rpg.Soundwell
             instructions = Label(canvas.transform, "", 14,
                 new Vector2(0f, -149f), new Vector2(824f, 26f), Brass);
             instructions.alignment = TextAnchor.MiddleLeft;
+            // One speaker per page: the sergeant, Shen Li and Han Qiao each
+            // get their own line with the nameplate turning to them.
+            pager = SoundwellDialoguePager.AttachScene(narration, speakerPlateLabel, null, null,
+                "Sergeant", "军士", "Shen Li", "沈砾", "Han Qiao", "韩峤");
+            pager.SpeakerPages = true;
+            // Pad B / Esc on the next-page control leaves S00 like every
+            // other S00 control.
+            pager.NextButton.gameObject.AddComponent<SoundwellActionMenuCancelHandler>()
+                .Initialize(Close);
             for (int i = 0; i < choices.Length; i++)
             {
                 int choice = i;
@@ -499,6 +514,7 @@ namespace Rpg.Soundwell
                     .Initialize(Close);
                 choiceLabels[i] = Label(choices[i].transform, "", 17,
                     Vector2.zero, new Vector2(224f, 48f), Ink);
+                pager.HoldChoices(choices[i]);
             }
             next = Button(canvas.transform, "S00 continue to workshop",
                 new Vector2(145f, -245f), new Vector2(228f, 29f), ContinueScene);
@@ -507,6 +523,7 @@ namespace Rpg.Soundwell
             Label(next.transform, Copy("Talk about the workshop", "聊聊战后的工坊"), 14,
                 Vector2.zero, new Vector2(222f, 27f), Ink);
             next.gameObject.SetActive(false);
+            pager.HoldChoices(next);
             exit = Button(canvas.transform, "S00 return to Bootstrap",
                 new Vector2(388f, 232f), new Vector2(144f, 32f), Close);
             exit.gameObject.AddComponent<SoundwellActionMenuCancelHandler>()
@@ -588,12 +605,16 @@ namespace Rpg.Soundwell
                 };
             }
 
+            // Landscape uses the on-location layout every other scene uses:
+            // the dialogue box along the bottom, the prompt in its lower
+            // left, the answers in a column on the right above it, and the
+            // continue control in the box's lower right.
             return new[]
             {
-                new Vector2(0f, 209f), new Vector2(0f, 168f),
-                new Vector2(0f, -100f), new Vector2(0f, -143f),
-                new Vector2(-250f, -192f), new Vector2(0f, -192f),
-                new Vector2(250f, -192f), new Vector2(145f, -245f),
+                new Vector2(0f, 238f), new Vector2(0f, 212f),
+                new Vector2(0f, -128f), new Vector2(-130f, -232f),
+                ChoiceSlot(0, 3), ChoiceSlot(1, 3), ChoiceSlot(2, 3),
+                SoundwellUiTheme.DialogueAdvancePosition,
                 // The way back sits in the top-right corner, off the bridge
                 // and clear of the chapter card.
                 new Vector2(396f, 240f)
@@ -623,11 +644,15 @@ namespace Rpg.Soundwell
                 };
             }
 
-            return new[]
-            {
-                new Vector2(-125f, -192f), new Vector2(125f, -192f)
-            };
+            return new[] { ChoiceSlot(0, 2), ChoiceSlot(1, 2) };
         }
+
+        private const float ChoiceColumnX = 300f;
+
+        private static Vector2 ChoiceSlot(int index, int count) =>
+            new Vector2(ChoiceColumnX, SoundwellUiTheme.ChoicePosition(index, count).y);
+
+        private static bool LandscapeLayout(float aspect) => aspect > 0.95f && aspect < 2.55f;
 
         private void FadeChapterCard()
         {
@@ -670,6 +695,33 @@ namespace Rpg.Soundwell
             ((RectTransform)next.transform).anchoredPosition = slots[7];
             ((RectTransform)exit.transform).anchoredPosition = slots[8];
 
+            bool landscape = LandscapeLayout(aspect);
+            var box = (RectTransform)dialogueBox.transform;
+            var plate = (RectTransform)speakerPlate.transform;
+            if (landscape)
+            {
+                box.anchoredPosition = SoundwellUiTheme.DialogueBoxPosition;
+                box.sizeDelta = SoundwellUiTheme.DialogueBoxSize;
+                plate.anchoredPosition = SoundwellUiTheme.NameplatePosition;
+                plate.sizeDelta = SoundwellUiTheme.NameplateSize;
+            }
+            else
+            {
+                box.anchoredPosition = slots[2] + new Vector2(0f, -14f);
+                box.sizeDelta = new Vector2(860f, 118f);
+                plate.anchoredPosition = slots[2] + new Vector2(-338f, 54f);
+                plate.sizeDelta = new Vector2(184f, 28f);
+            }
+            speakerName.rectTransform.sizeDelta = plate.sizeDelta - new Vector2(12f, 4f);
+            Vector2 choiceSize = landscape ? SoundwellUiTheme.ChoiceSize : new Vector2(232f, 50f);
+            for (int i = 0; i < choices.Length; i++)
+            {
+                ((RectTransform)choices[i].transform).sizeDelta = choiceSize;
+                choiceLabels[i].rectTransform.sizeDelta = choiceSize - new Vector2(16f, 4f);
+            }
+            if (chapterCard != null)
+                chapterCard.rectTransform.sizeDelta = landscape ? new Vector2(440f, 58f) : new Vector2(600f, 92f);
+
             // In portrait, constrain narrative copy to the actual Canvas
             // width instead of letting labels bleed behind the entry screen.
             float logicalWidth = Mathf.Sqrt(960f * 540f * aspect);
@@ -681,16 +733,16 @@ namespace Rpg.Soundwell
                 RectTransform.Axis.Horizontal, portrait ? Mathf.Min(580f, textWidth) : 580f);
             narration.rectTransform.SetSizeWithCurrentAnchors(
                 RectTransform.Axis.Horizontal, portrait ? Mathf.Min(840f, textWidth) : 840f);
+            narration.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, landscape ? 96f : 68f);
             instructions.rectTransform.SetSizeWithCurrentAnchors(
-                RectTransform.Axis.Horizontal, portrait ? Mathf.Min(790f, textWidth) : 790f);
+                RectTransform.Axis.Horizontal, portrait ? Mathf.Min(790f, textWidth) : landscape ? 560f : 790f);
         }
 
         private void ShowRollCall()
         {
-            narration.text = Copy("Sergeant: Shen Li.  Shen Li: 'Here. Still fixing it.'\nThen the sergeant calls your name.",
-                "军士：“沈砾。”沈砾头也不抬：“在，修着呢。”\n军士接着念到你的名字。");
-            instructions.text = Copy("Choose what you say; none of these is a skill check.",
-                "选择怎样应声。没有口才检定，也不会因此救不了谁。");
+            narration.text = Copy("Sergeant: 'Shen Li.'\nShen Li (without looking up): 'Here. Still fixing it.'\nThe sergeant reads out your name next.",
+                "军士：“沈砾。”\n沈砾（头也不抬）：“在，修着呢。”\n军士接着念到了你的名字。");
+            instructions.text = Copy("How do you answer?", "你怎么应声？");
             // v1.2 P0: each reply is audible. The third reply occurs only
             // after the sergeant calls the player's name a second time.
             ShowChoices(new[] { "Here.", "Here. Has she fixed that nut?", "...Here. (Second call)" },
@@ -2331,13 +2383,13 @@ namespace Rpg.Soundwell
             rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.5f);
             rect.anchoredPosition = pos;
             rect.sizeDelta = size;
-            obj.GetComponent<Image>().color = new Color(0.15f, 0.24f, 0.30f);
+            // The same dark, brass-glow buttons as every other scene.
+            obj.GetComponent<Image>().color = Color.white;
             var button = obj.GetComponent<Button>();
-            var colors = button.colors;
-            colors.normalColor = Color.white;
-            colors.highlightedColor = new Color(0.96f, 0.88f, 0.66f);
-            colors.selectedColor = new Color(0.96f, 0.82f, 0.49f);
-            button.colors = colors;
+            button.colors = SoundwellUiTheme.ButtonTint(SoundwellUiTheme.CardButtonColor);
+            var border = obj.AddComponent<Outline>();
+            border.effectColor = SoundwellUiTheme.CardBorderColor;
+            border.effectDistance = new Vector2(1f, -1f);
             button.onClick.AddListener(action);
             return button;
         }

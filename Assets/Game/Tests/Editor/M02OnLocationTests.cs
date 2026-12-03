@@ -271,6 +271,30 @@ namespace Rpg.Tests.Editor
                 Assert.That(world.IsOccupied(Marker(world.Map, M02HarborTown.HarborOfficeDoorMarker)), Is.False,
                     "The door the player stops at stays open.");
                 SpriteRenderer hanQiao = world.ResidentAt(M02HarborTown.HanQiaoKey);
+                // A speech bubble floats over whoever speaks on the page.
+                Assert.That(LinchaoDoorCast.ResidentKeyFor("韩峤"), Is.EqualTo(M02HarborTown.HanQiaoKey));
+                Assert.That(LinchaoDoorCast.ResidentKeyFor("Lu Jun"), Is.Null);
+                world.ShowSpeaking(M02HarborTown.HanQiaoKey);
+                Assert.That(world.SpeakingKey, Is.EqualTo(M02HarborTown.HanQiaoKey));
+                Assert.That(world.SpeechBubble.gameObject.activeSelf, Is.True);
+                Assert.That(world.SpeechBubble.bounds.min.y,
+                    Is.GreaterThan(world.ResidentAt(M02HarborTown.HanQiaoKey).bounds.max.y),
+                    "The bubble sits over the speaker's head.");
+                Sprite talking = world.SpeechBubble.sprite;
+                // The bubble shows the tone of the line.
+                Assert.That(SoundwellDialoguePager.MoodOf("“港口今晚封了！”"), Is.EqualTo(SpeechMood.Exclaim));
+                Assert.That(SoundwellDialoguePager.MoodOf("'Where did he go?'"), Is.EqualTo(SpeechMood.Question));
+                Assert.That(SoundwellDialoguePager.MoodOf("“……”"), Is.EqualTo(SpeechMood.Silence));
+                Assert.That(SoundwellDialoguePager.MoodOf("（头也不抬）“在，修着呢。”"), Is.EqualTo(SpeechMood.Talking));
+                world.ShowSpeaking(M02HarborTown.HanQiaoKey, SpeechMood.Question);
+                Assert.That(world.SpeakingMood, Is.EqualTo(SpeechMood.Question));
+                Assert.That(world.SpeechBubble.sprite, Is.Not.SameAs(talking), "A question has its own bubble.");
+                world.ShowSpeaking(M02HarborTown.HanQiaoKey, 'x');
+                Assert.That(world.SpeakingMood, Is.EqualTo(SpeechMood.Talking), "Unknown tones talk.");
+                Assert.That(world.SpeechBubble.sprite, Is.SameAs(talking));
+                world.ShowSpeaking(null);
+                Assert.That(world.SpeakingKey, Is.Null);
+                Assert.That(world.SpeechBubble.gameObject.activeSelf, Is.False, "Narration hides the bubble.");
                 SpriteRenderer qiQue = world.ResidentAt(M02HarborTown.QiQueKey);
                 Assert.That(hanQiao.sprite, Is.SameAs(RpgPixelArtManifest.LoadDefault().HanQiaoPresentDay));
                 Assert.That(qiQue.sprite, Is.SameAs(RpgPixelArtManifest.LoadDefault().QiQue));
