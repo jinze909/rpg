@@ -257,7 +257,9 @@ namespace Rpg.Tests.Editor
 
                 RedSaltHarborExplorationHost harbor = redSalt.Exploration;
                 VisitHarbor(harbor, 50.5f, 26.5f);
+                ReadThrough(harbor.ActiveSeranView.Pager);
                 harbor.ActiveSeranView.TakeButton.onClick.Invoke();
+                ReadThrough(harbor.ActiveSeranView.Pager);
                 harbor.ActiveSeranView.ContinueButton.onClick.Invoke();
                 // GameView evidence: the player on foot beside the repair stall.
                 Assert.That(harbor.Explorer.TryPlaceAtWalkableTile(new Vector2Int(83, 30)), Is.True);
@@ -274,15 +276,18 @@ namespace Rpg.Tests.Editor
                     harbor.HeroVisual.ActorObject.transform.position, "RedSalt", false);
                 VisitHarbor(harbor, 84.5f, 30.5f);
                 Assert.That(harbor.ActiveHarborWalkView.Beat, Is.EqualTo(M05HarborBeat.RepairStall));
+                ReadThrough(harbor.ActiveHarborWalkView.Pager);
                 harbor.ActiveHarborWalkView.AdvanceButton.onClick.Invoke();
                 VisitHarbor(harbor, 118.5f, 22.5f);
                 Assert.That(harbor.ActiveHarborWalkView.Beat, Is.EqualTo(M05HarborBeat.FisherRumor));
+                ReadThrough(harbor.ActiveHarborWalkView.Pager);
                 harbor.ActiveHarborWalkView.AdvanceButton.onClick.Invoke();
                 redSalt.Tick(0f);
                 Assert.That(continuation.ActiveMineCamp, Is.Null,
                     "The camp waits until every harbor conversation has been heard.");
                 VisitHarbor(harbor, 76.5f, 56.5f);
                 Assert.That(harbor.ActiveHarborWalkView.Beat, Is.EqualTo(M05HarborBeat.MarketAccusation));
+                ReadThrough(harbor.ActiveHarborWalkView.Pager);
                 harbor.ActiveHarborWalkView.AdvanceButton.onClick.Invoke();
                 // The harbor hands over across two frames (camera first).
                 for (int handoverFrames = 0; handoverFrames < 20 &&
@@ -741,6 +746,16 @@ namespace Rpg.Tests.Editor
         {
             return owner.GetComponentsInChildren<Button>(true)
                 .Single(b => b.gameObject.name == name);
+        }
+
+        // A held answer waits until the whole conversation has been read:
+        // turn every page first, as a player pressing ▼ would.
+        private static void ReadThrough(SoundwellDialoguePager pager)
+        {
+            if (pager == null) return;
+            for (int turns = 0; turns < 32 && pager.HasMorePages; turns++)
+                pager.NextButton.onClick.Invoke();
+            Assert.That(pager.HasMorePages, Is.False, "The conversation must be readable to its end.");
         }
 
         // Stand on a harbor character's tile and talk to them (the routes
