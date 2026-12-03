@@ -38,7 +38,7 @@ namespace Rpg.Tests.Editor
                     PlayerPrefs.SetInt(SoundwellAudioBus.MutePreferenceKey, previous);
                 else
                     PlayerPrefs.DeleteKey(SoundwellAudioBus.MutePreferenceKey);
-                Object.DestroyImmediate(host);
+                UnityEngine.Object.DestroyImmediate(host);
             }
         }
 
