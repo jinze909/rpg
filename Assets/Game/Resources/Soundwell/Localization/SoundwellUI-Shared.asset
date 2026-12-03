@@ -623,6 +623,30 @@ MonoBehaviour:
     m_Key: walk.m02.qi_que_warehouse.arrive
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955267479
+    m_Key: battle.s00.hint.attack
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267480
+    m_Key: battle.s00.hint.guard
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267481
+    m_Key: battle.s00.hint.leave
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267482
+    m_Key: battle.s00.hint.retry
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267483
+    m_Key: battle.s00.hint.continue
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267484
+    m_Key: battle.s00.braced
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

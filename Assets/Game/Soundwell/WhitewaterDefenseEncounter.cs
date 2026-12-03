@@ -920,7 +920,7 @@ namespace Rpg.Soundwell
             card.ShakeUntil = now + ShakeSeconds;
             string text = "-" + damage;
             if (braced)
-                text = Copy("Braced ", "防住 ") + text;
+                text = SoundwellUiLocalization.Get("battle.s00.braced") + " " + text;
             Text label = SoundwellView.AddLabel(hud.transform, text, braced ? 18 : 22,
                 hero ? new Color(1f, 0.62f, 0.5f) : new Color(1f, 0.92f, 0.62f),
                 Vector2.zero, new Vector2(200f, 30f));
@@ -984,15 +984,15 @@ namespace Rpg.Soundwell
                 ? EventSystem.current.currentSelectedGameObject : null;
             string hint = string.Empty;
             if (selected == attackButton?.gameObject)
-                hint = Copy("Attack: step in and thrust. Ends your turn.", "攻击：上前刺出，结束你的回合。");
+                hint = SoundwellUiLocalization.Get("battle.s00.hint.attack");
             else if (selected == guardButton?.gameObject)
-                hint = Copy("Guard: brace and take the next thrust for less.", "防御：架住下一次突刺，少受伤。");
+                hint = SoundwellUiLocalization.Get("battle.s00.hint.guard");
             else if (selected == retreatButton?.gameObject)
-                hint = Copy("Leave: fall back from the bridgehead.", "离开：从桥头退下。");
+                hint = SoundwellUiLocalization.Get("battle.s00.hint.leave");
             else if (selected == retryButton?.gameObject)
-                hint = Copy("Retry: regroup and hold the crossing again.", "重试：重新整队，再守一次。");
+                hint = SoundwellUiLocalization.Get("battle.s00.hint.retry");
             else if (selected == continueButton?.gameObject)
-                hint = Copy("Continue: the bridgehead is held.", "继续：桥头守住了。");
+                hint = SoundwellUiLocalization.Get("battle.s00.hint.continue");
             if (commandHint.text != hint)
                 commandHint.text = hint;
         }

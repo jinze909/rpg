@@ -22,6 +22,8 @@ namespace Rpg.Tests.Editor
             "walk.m02.harbor_archive.goal", "walk.m02.harbor_archive.arrive",
             "walk.m02.front_hall.goal", "walk.m02.front_hall.arrive",
             "walk.m02.qi_que_warehouse.goal", "walk.m02.qi_que_warehouse.arrive",
+            "battle.s00.hint.attack", "battle.s00.hint.guard", "battle.s00.hint.leave",
+            "battle.s00.hint.retry", "battle.s00.hint.continue", "battle.s00.braced",
         };
 
         [Test]

@@ -626,6 +626,30 @@ MonoBehaviour:
     m_Localized: "The warehouse door. Press {0} / Pad A to go in."
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955267479
+    m_Localized: "Attack: step in and thrust. Ends your turn."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267480
+    m_Localized: "Guard: brace and take the next thrust for less."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267481
+    m_Localized: "Leave: fall back from the bridgehead."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267482
+    m_Localized: "Retry: regroup and hold the crossing again."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267483
+    m_Localized: "Continue: the bridgehead is held."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267484
+    m_Localized: "Braced"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

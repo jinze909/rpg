@@ -622,6 +622,30 @@ MonoBehaviour:
     m_Localized: "货栈门口。按 {0}／手柄 A 进去。"
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955267479
+    m_Localized: "攻击：上前刺出，结束你的回合。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267480
+    m_Localized: "防御：架住下一次突刺，少受伤。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267481
+    m_Localized: "离开：从桥头退下。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267482
+    m_Localized: "重试：重新整队，再守一次。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267483
+    m_Localized: "继续：桥头守住了。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267484
+    m_Localized: "防住"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
