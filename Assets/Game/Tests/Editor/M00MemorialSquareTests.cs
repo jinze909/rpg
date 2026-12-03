@@ -32,6 +32,7 @@ namespace Rpg.Tests.Editor
             InputTestFixture input = null;
             bool inputReady = false;
             string originalLanguage = null;
+            bool originalSoundMuted = SoundwellAudioBus.IsMuted;
             M00MemorialSquare memorial = null;
             SoundwellEntrance entry = null;
             try
@@ -107,11 +108,29 @@ namespace Rpg.Tests.Editor
                 Button returnToTitle = memorial.GetComponentsInChildren<Button>()
                     .Single(button => button.name == "M00 pause return");
                 Assert.That(EventSystem.current.currentSelectedGameObject, Is.EqualTo(resume.gameObject));
+                Button audio = memorial.GetComponentsInChildren<Button>()
+                    .Single(button => button.name == "M00 pause audio");
+                Assert.That(resume.navigation.selectOnDown, Is.SameAs(audio));
+                Assert.That(audio.navigation.selectOnDown, Is.SameAs(returnToTitle));
+                EventSystem.current.SetSelectedGameObject(audio.gameObject);
+                input.Press(gamepad.buttonSouth);
+                yield return null;
+                input.Release(gamepad.buttonSouth);
+                yield return null;
+                Assert.That(SoundwellAudioBus.IsMuted, Is.EqualTo(!originalSoundMuted));
+                Assert.That(audio.GetComponentInChildren<Text>().text,
+                    Is.EqualTo(originalSoundMuted ? "Sound effects: on" : "Sound effects: off"));
+                Assert.That(memorial.Phase, Is.Zero, "Changing sound cannot advance the story.");
                 SoundwellSmokeHost.CaptureStoryCanvas(squareCanvas, "m00-memorial-square-pause");
 
                 returnToTitle.onClick.Invoke();
                 Assert.That(entry.MemorialSquareOpen, Is.True, "The first Return only asks for confirmation.");
                 Assert.That(returnToTitle.GetComponentInChildren<Text>().text, Is.EqualTo("Confirm return"));
+                Assert.That(audio.gameObject.activeInHierarchy, Is.False);
+                Assert.That(resume.navigation.selectOnDown, Is.SameAs(returnToTitle));
+                audio.onClick.Invoke();
+                Assert.That(SoundwellAudioBus.IsMuted, Is.EqualTo(!originalSoundMuted),
+                    "Hidden audio cannot change a preference during exit confirmation.");
                 Assert.That(EventSystem.current.currentSelectedGameObject, Is.EqualTo(resume.gameObject));
                 returnToTitle.onClick.Invoke();
                 Assert.That(entry.MemorialSquareOpen, Is.True, "Same-frame Submit must not also confirm.");
@@ -324,6 +343,8 @@ namespace Rpg.Tests.Editor
             finally
             {
                 // ExitPlayMode owns the remaining scene teardown.
+                if (SoundwellAudioBus.IsMuted != originalSoundMuted)
+                    SoundwellAudioBus.ToggleMuted();
                 if (!string.IsNullOrEmpty(originalLanguage))
                     SoundwellUiLocalization.SetLanguage(originalLanguage);
                 if (inputReady && input != null)
