@@ -28,6 +28,8 @@ namespace Rpg.Soundwell
         private readonly Font latinFont;
         private readonly Text districtBanner;
         private readonly Text promptBanner;
+        private readonly GameObject districtPlate;
+        private readonly GameObject promptPlate;
         private M06MineCampReconView activeReconView;
         private M06PumpRoomReunionView activeReunionView;
         private Vector2 playerPosition;
@@ -125,14 +127,17 @@ namespace Rpg.Soundwell
                 SoundwellUiTheme.ReferenceWidth, SoundwellUiTheme.ReferenceHeight);
             scaler.matchWidthOrHeight = 0.5f;
 
+            // The same HUD as Red Salt Harbor: a district badge in the top
+            // left corner and an interact prompt above the bottom edge, both
+            // dark plates with a brass border, the prompt only when there is
+            // something to do (plain text over the cave floor was hard to read).
             var hudRoot = (RectTransform)hudCanvasObject.transform;
-            Color ink = new Color(0.93f, 0.89f, 0.81f, 1f);
-            districtBanner = SoundwellUiTheme.CreateLabel(hudRoot, 16,
-                new Vector2(-240f, 232f), new Vector2(460f, 32f), ink);
-            districtBanner.alignment = TextAnchor.MiddleLeft;
-            promptBanner = SoundwellUiTheme.CreateLabel(hudRoot, 15,
-                new Vector2(0f, -236f), new Vector2(560f, 28f), ink);
-            promptBanner.alignment = TextAnchor.MiddleCenter;
+            districtBanner = SoundwellUiTheme.CreateHudPlate(hudRoot, "M06 district badge",
+                new Vector2(0f, 1f), new Vector2(200f, -30f), new Vector2(380f, 34f), 15,
+                SoundwellUiTheme.CardInkColor, out districtPlate);
+            promptBanner = SoundwellUiTheme.CreateHudPlate(hudRoot, "M06 interact prompt",
+                new Vector2(0.5f, 0f), new Vector2(0f, 40f), new Vector2(440f, 32f), 14,
+                SoundwellUiTheme.CardAccentColor, out promptPlate);
 
             RefreshHud();
             SoundwellUiLocalization.Changed += RefreshHud;
@@ -379,6 +384,8 @@ namespace Rpg.Soundwell
             promptBanner.text = string.IsNullOrEmpty(nearby)
                 ? string.Empty
                 : FormatTriggerPrompt(nearby, zh);
+            if (promptPlate != null && promptPlate.activeSelf != (promptBanner.text.Length > 0))
+                promptPlate.SetActive(promptBanner.text.Length > 0);
         }
 
         private bool HasVerifiedLanding()

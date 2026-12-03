@@ -258,6 +258,35 @@ namespace Rpg.Soundwell
             authoredPanel.localScale = new Vector3(scale, scale, 1f);
         }
 
+        /// <summary>
+        /// A HUD plate anchored to a screen edge or corner: a dark panel with
+        /// a thin brass border and one centred line of text. The label is
+        /// returned; the plate (to show or hide) comes back as <paramref name="plate"/>.
+        /// </summary>
+        public static Text CreateHudPlate(RectTransform parent, string name, Vector2 anchor,
+            Vector2 position, Vector2 size, int fontSize, Color ink, out GameObject plate)
+        {
+            if (parent == null) throw new ArgumentNullException(nameof(parent));
+            plate = new GameObject(name, typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+            plate.transform.SetParent(parent, false);
+            var rect = (RectTransform)plate.transform;
+            rect.anchorMin = rect.anchorMax = anchor;
+            rect.anchoredPosition = position;
+            rect.sizeDelta = size;
+            var fill = plate.GetComponent<Image>();
+            fill.color = CardPaperColor;
+            fill.raycastTarget = false;
+            var border = plate.AddComponent<Outline>();
+            border.effectColor = CardBorderColor;
+            border.effectDistance = new Vector2(1f, -1f);
+            Text label = CreateLabel(rect, fontSize, Vector2.zero, size - new Vector2(16f, 6f), ink);
+            label.alignment = TextAnchor.MiddleCenter;
+            label.resizeTextForBestFit = true;
+            label.resizeTextMinSize = Mathf.Max(10, fontSize - 4);
+            label.resizeTextMaxSize = fontSize;
+            return label;
+        }
+
         public static void SafeDestroyCanvas(GameObject canvasObject)
         {
             if (canvasObject == null)
