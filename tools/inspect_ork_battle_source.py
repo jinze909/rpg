@@ -452,6 +452,54 @@ def inspect_attack_orchestration_contract():
                       ",".join(relevant) + " branches=" + str(len(re.findall(
                           r"\\b(?:if|switch)\\s*\\(", source))))
 
+
+def inspect_s00_death_cleanup_contract():
+    """Report API symbols and receiver chains, not vendor implementation bodies."""
+    import re
+
+    target_files = {
+        "AddCombatant.cs", "AddCombatantSettings.cs", "Battle.cs", "Combatant.cs",
+        "CombatantAccessHandler.cs", "CombatantObject.cs", "CombatantSettings.cs",
+        "CombatantStatus.cs", "DeathSettings.cs", "CombatantDeathSettings.cs",
+        "UnityDestroySetting.cs", "UnityWrapper.cs",
+    }
+    selected = re.compile(
+        r"addCombatantSettings|keepPrefab|removeFromBattle|deathSettings|"
+        r"DestroyPrefab|GetDeath|SetGameObject|HasDied|DestroyOnDeath|"
+        r"\.transform\.root|\.transform\.parent", re.IGNORECASE)
+    access = re.compile(r"\b(public|internal|protected)\s+[^;={}]+")
+    symbols = re.compile(r"[A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*")
+    reports = []
+    for path in (ARCHIVE, ARCHIVE.with_name("Makinom_Source_Code.zip")):
+        with zipfile.ZipFile(path) as archive:
+            for name in sorted(archive.namelist()):
+                fname = Path(name).name
+                if fname not in target_files:
+                    continue
+                source = archive.read(name).decode("utf-8-sig", errors="replace")
+                seen = set()
+                for line in source.splitlines():
+                    if not selected.search(line) or line.lstrip().startswith(("//", "*")):
+                        continue
+                    declaration = access.match(line.strip())
+                    if declaration:
+                        report = "API " + declaration.group(0).strip()[:170]
+                    else:
+                        pointers = [item for item in symbols.findall(line) if selected.search(item)]
+                        qualified = [item for item in symbols.findall(line)
+                                     if "." in item and len(item.split(".")) <= 6]
+                        report = "members " + ", ".join(dict.fromkeys(pointers + qualified))
+                    if report not in seen:
+                        seen.add(report)
+                        reports.append(fname + ": " + report)
+                    if len(seen) >= 24:
+                        break
+    output = PROJECT / "artifacts/p0/ork-s00-death-contract.txt"
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_text("\n".join(reports) + "\n", encoding="utf-8")
+    print(f"Recorded {len(reports)} S00 ORK death-cleanup API observations.")
+
+
 if __name__ == "__main__":
     main()
     inspect_battle_system_selection()
@@ -465,3 +513,4 @@ if __name__ == "__main__":
     inspect_exact_attack_damage_configuration()
     inspect_attack_execution_pipeline()
     inspect_attack_orchestration_contract()
+    inspect_s00_death_cleanup_contract()
