@@ -14,8 +14,10 @@ namespace Rpg.Soundwell
         private readonly Text detail;
         private readonly Text resumeLabel;
         private readonly Text audioLabel;
+        private readonly Text textSpeedLabel;
         private readonly Text exitLabel;
         private readonly Button audioButton;
+        private readonly Button textSpeedButton;
         private readonly Action onResume;
         private readonly Action onExit;
         private readonly int openedFrame;
@@ -44,21 +46,24 @@ namespace Rpg.Soundwell
             scrim.rectTransform.offsetMax = Vector2.zero;
             scrim.raycastTarget = true;
             Transform card = SoundwellUiTheme.CreateBorderedPanel(page, "Pause card",
-                Vector2.zero, new Vector2(484f, 322f)).transform;
-            heading = SoundwellUiTheme.CreateLabel(card, 28, new Vector2(0f, 93f),
+                Vector2.zero, new Vector2(484f, 372f)).transform;
+            heading = SoundwellUiTheme.CreateLabel(card, 28, new Vector2(0f, 118f),
                 new Vector2(428f, 42f), SoundwellUiTheme.NameplateTextColor);
-            detail = SoundwellUiTheme.CreateLabel(card, 18, new Vector2(0f, 39f),
+            detail = SoundwellUiTheme.CreateLabel(card, 18, new Vector2(0f, 64f),
                 new Vector2(428f, 44f), SoundwellUiTheme.DefaultPaperColor);
-            ResumeButton = SoundwellUiTheme.CreateButton(card, "Story pause continue", new Vector2(0f, -18f),
+            ResumeButton = SoundwellUiTheme.CreateButton(card, "Story pause continue", new Vector2(0f, 7f),
                 new Vector2(320f, 42f), 20, out resumeLabel);
-            audioButton = SoundwellUiTheme.CreateButton(card, "Story pause audio", new Vector2(0f, -70f),
+            audioButton = SoundwellUiTheme.CreateButton(card, "Story pause audio", new Vector2(0f, -45f),
                 new Vector2(320f, 42f), 20, out audioLabel);
-            ExitButton = SoundwellUiTheme.CreateButton(card, "Story pause return", new Vector2(0f, -122f),
+            textSpeedButton = SoundwellUiTheme.CreateButton(card, "Story pause text speed", new Vector2(0f, -97f),
+                new Vector2(320f, 42f), 20, out textSpeedLabel);
+            ExitButton = SoundwellUiTheme.CreateButton(card, "Story pause return", new Vector2(0f, -149f),
                 new Vector2(320f, 42f), 20, out exitLabel);
             heading.alignment = detail.alignment = resumeLabel.alignment = audioLabel.alignment =
-                exitLabel.alignment = TextAnchor.MiddleCenter;
+                textSpeedLabel.alignment = exitLabel.alignment = TextAnchor.MiddleCenter;
             Bind(ResumeButton, Continue);
             Bind(audioButton, ToggleAudio);
+            Bind(textSpeedButton, CycleTextSpeed);
             Bind(ExitButton, RequestExit);
             LayoutForViewportAspect(aspect);
             Refresh();
@@ -89,12 +94,21 @@ namespace Rpg.Soundwell
                 Refresh();
         }
 
+        private void CycleTextSpeed()
+        {
+            if (disposed || confirming || Time.frameCount == openedFrame)
+                return;
+            SoundwellTextSpeed.Cycle();
+            Refresh();
+        }
+
         private void Refresh()
         {
             bool zh = SoundwellUiLocalization.Language == SoundwellUiLocalization.Chinese;
             Font font = SoundwellUiLocalization.PresentationFont(
                 Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf"));
-            heading.font = detail.font = resumeLabel.font = audioLabel.font = exitLabel.font = font;
+            heading.font = detail.font = resumeLabel.font = audioLabel.font = textSpeedLabel.font =
+                exitLabel.font = font;
             heading.text = confirming ? (zh ? "返回标题界面？" : "Return to title?") : (zh ? "已暂停" : "Paused");
             detail.text = confirming
                 ? (zh ? "本场景尚未保存的进度将丢失。" : "Unsaved progress in this scene will be lost.")
@@ -105,12 +119,15 @@ namespace Rpg.Soundwell
             audioLabel.text = SoundwellAudioBus.IsMuted
                 ? (zh ? "音效：关闭" : "Sound effects: off")
                 : (zh ? "音效：开启" : "Sound effects: on");
+            textSpeedLabel.text = SoundwellTextSpeed.Caption(zh);
             audioButton.gameObject.SetActive(!confirming);
+            textSpeedButton.gameObject.SetActive(!confirming);
             ((RectTransform)ExitButton.transform).anchoredPosition =
-                new Vector2(0f, confirming ? -78f : -122f);
+                new Vector2(0f, confirming ? -53f : -149f);
             Link(ResumeButton, ExitButton, confirming ? ExitButton : audioButton);
-            Link(audioButton, ResumeButton, ExitButton);
-            Link(ExitButton, confirming ? ResumeButton : audioButton, ResumeButton);
+            Link(audioButton, ResumeButton, textSpeedButton);
+            Link(textSpeedButton, audioButton, ExitButton);
+            Link(ExitButton, confirming ? ResumeButton : textSpeedButton, ResumeButton);
         }
 
         private void FocusResume()
@@ -146,6 +163,7 @@ namespace Rpg.Soundwell
             disposed = true;
             if (ResumeButton != null) ResumeButton.onClick.RemoveAllListeners();
             if (audioButton != null) audioButton.onClick.RemoveAllListeners();
+            if (textSpeedButton != null) textSpeedButton.onClick.RemoveAllListeners();
             if (ExitButton != null) ExitButton.onClick.RemoveAllListeners();
             SoundwellUiTheme.SafeDestroyCanvas(root);
         }
