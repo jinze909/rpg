@@ -129,6 +129,8 @@ namespace Rpg.Soundwell
         private Button skipCompletedReplay;
         private Text skipCompletedReplayLabel;
         private Action onExit;
+        private RpgStoryPauseView repairPause;
+        private int repairPauseClosedFrame = -1;
         private WhitewaterDefenseEncounter defenseEncounter;
         private bool defenseStarted;
         private bool defenseWon;
@@ -525,7 +527,7 @@ namespace Rpg.Soundwell
             next.gameObject.SetActive(false);
             pager.HoldChoices(next);
             exit = Button(canvas.transform, "S00 return to Bootstrap",
-                new Vector2(388f, 232f), new Vector2(144f, 32f), Close);
+                new Vector2(388f, 232f), new Vector2(144f, 32f), RequestStageExit);
             exit.gameObject.AddComponent<SoundwellActionMenuCancelHandler>()
                 .Initialize(Close);
             Label(exit.transform, Copy("Back to entry", "返回入口"), 14,
@@ -692,6 +694,7 @@ namespace Rpg.Soundwell
             if (!force && Mathf.Abs(lastStageLayoutAspect - aspect) < 0.01f)
                 return;
             lastStageLayoutAspect = aspect;
+            repairPause?.LayoutForViewportAspect(aspect);
             Vector2[] slots = StageLayoutSlots(aspect);
             title.rectTransform.anchoredPosition = slots[0];
             stageSubtitle.rectTransform.anchoredPosition = slots[1];
@@ -817,8 +820,8 @@ namespace Rpg.Soundwell
                     "Shen Li: 'Knock twice and it will listen. Try it.'",
                     "沈砾：“敲两下，它才肯听话。试试。”");
                 instructions.text = Copy(
-                    "WASD / left stick: reach the red clamp. Press E / Pad A twice; the first knock does not repair the bridge. Esc / Pad B: back.",
-                    "WASD／左摇杆走近红色缆桩，按 E／手柄 A 敲两下；第一下不会修好桥。Esc／手柄 B 返回。");
+                    "WASD / left stick: reach the red clamp. Press E / Pad A twice; the first knock does not repair the bridge. Esc / Pad B: pause.",
+                    "WASD／左摇杆走近红色缆桩，按 E／手柄 A 敲两下；第一下不会修好桥。Esc／手柄 B 暂停。");
             }
             else if (phase == 2)
             {
@@ -1980,6 +1983,8 @@ namespace Rpg.Soundwell
 
         private void OnDestroy()
         {
+            repairPause?.Dispose();
+            repairPause = null;
             defenseEncounter?.Stop();
             // AudioSource belongs to the scene canvas and stops with it.
             // Release the generated sample clip when the temporary scene ends.
@@ -2147,20 +2152,21 @@ namespace Rpg.Soundwell
                 RefreshEpilogueExitPosition();
                 return;
             }
-            if (phase == 1 && wrenchQuestionsOpen)
+            if (repairPause != null || Time.frameCount == repairPauseClosedFrame ||
+                (phase == 1 && wrenchQuestionsOpen))
                 return;
             if (phase != 1 && phase != 7 && phase != 9 && phase != 10 &&
                 phase != 12 && phase != 14 && phase != 15)
                 return;
             SoundwellControlFrame frame = SoundwellInputAdapter.ReadGameplay();
-            // An uncommitted Han Qiao rescue plan is cancellable. In other
-            // movement phases Esc / Pad B still leaves the scene as before.
+            // During the repair walk, Back must not throw away the player's progress.
+            // An uncommitted Han Qiao rescue plan still cancels back to its choices.
             if (frame.Back)
             {
                 if (phase == 7)
                     CancelUncommittedRescue();
                 else
-                    Close();
+                    RequestStageExit();
                 return;
             }
             Vector2 delta = Vector2.ClampMagnitude(frame.Movement, 1f) *
@@ -2321,8 +2327,38 @@ namespace Rpg.Soundwell
             Close();
         }
 
+        private void RequestStageExit()
+        {
+            if (repairPause != null)
+                return;
+            if (phase != 1 || wrenchQuestionsOpen)
+            {
+                Close();
+                return;
+            }
+            if (Time.frameCount == repairPauseClosedFrame)
+                return;
+
+            SoundwellInputAdapter.SetUiContext();
+            float aspect = lastStageLayoutAspect > 0f ? lastStageLayoutAspect :
+                (float)Mathf.Max(1, Screen.width) / Mathf.Max(1, Screen.height);
+            repairPause = new RpgStoryPauseView(transform, aspect, ResumeRepair, Close);
+        }
+
+        private void ResumeRepair()
+        {
+            if (repairPause == null)
+                return;
+            repairPause.Dispose();
+            repairPause = null;
+            repairPauseClosedFrame = Time.frameCount;
+            SoundwellInputAdapter.SetGameplayContext();
+        }
+
         public void Close()
         {
+            repairPause?.Dispose();
+            repairPause = null;
             defenseEncounter?.Stop();
             // Leaving the unfinished prologue never awards quest experience.
             // Makinom retains only dialogue/repair outcomes already earned
