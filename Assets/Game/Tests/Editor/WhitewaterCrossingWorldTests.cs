@@ -234,6 +234,27 @@ namespace Rpg.Tests.Editor
                     prelude.LayoutForAspect((float)shape.Width / shape.Height);
                     SoundwellSmokeHost.CaptureWhitewaterAt(prelude, "s00-world-roll-call-" + shape.Name,
                         shape.Width, shape.Height);
+                    if (SystemInfo.graphicsDeviceType != UnityEngine.Rendering.GraphicsDeviceType.Null)
+                    {
+                        var pager = prelude.GetComponentsInChildren<SoundwellDialoguePager>(false)
+                            .FirstOrDefault(p => p.PageCount > 0 && p.PageText != null);
+                        Assert.That(pager, Is.Not.Null, "The resized roll call keeps a live dialogue page.");
+                        string rendered = pager.PageText.text;
+                        int page = pager.PageIndex;
+                        pager.RevealPage();
+                        Assert.That(rendered, Is.Not.Empty, "Evidence must include the roll-call text.");
+                        Assert.That(rendered, Is.EqualTo(pager.PageText.text),
+                            "Capture must finish the current page without advancing it: " + shape.Name);
+                        Assert.That(pager.PageIndex, Is.EqualTo(page));
+                        var namePlate = prelude.transform.Find(
+                            "S00 Whitewater playable canvas/S00 speaker plate") as RectTransform;
+                        Assert.That(namePlate, Is.Not.Null);
+                        RectTransform body = pager.PageText.rectTransform;
+                        float bodyTop = body.anchoredPosition.y + body.rect.yMax;
+                        float plateBottom = namePlate.anchoredPosition.y + namePlate.rect.yMin;
+                        Assert.That(plateBottom - bodyTop, Is.GreaterThanOrEqualTo(6f),
+                            "Speaker plate must clear the first line including its outline: " + shape.Name);
+                    }
                 }
                 prelude.LayoutForAspect(0f);
 
