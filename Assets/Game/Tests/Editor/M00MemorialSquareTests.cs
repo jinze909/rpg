@@ -111,7 +111,10 @@ namespace Rpg.Tests.Editor
                 Button audio = memorial.GetComponentsInChildren<Button>()
                     .Single(button => button.name == "M00 pause audio");
                 Assert.That(resume.navigation.selectOnDown, Is.SameAs(audio));
-                Assert.That(audio.navigation.selectOnDown, Is.SameAs(returnToTitle));
+                Button textSpeed = memorial.GetComponentsInChildren<Button>()
+                    .Single(button => button.name == "M00 pause text speed");
+                Assert.That(audio.navigation.selectOnDown, Is.SameAs(textSpeed));
+                Assert.That(textSpeed.navigation.selectOnDown, Is.SameAs(returnToTitle));
                 EventSystem.current.SetSelectedGameObject(audio.gameObject);
                 input.Press(gamepad.buttonSouth);
                 yield return null;

@@ -77,6 +77,8 @@ namespace Rpg.Soundwell
         private Text pauseResumeLabel;
         private Button pauseAudio;
         private Text pauseAudioLabel;
+        private Button pauseTextSpeed;
+        private Text pauseTextSpeedLabel;
         private Button pauseExit;
         private Text pauseExitLabel;
         private GameObject focusBeforePause;
@@ -854,24 +856,27 @@ namespace Rpg.Soundwell
             pauseOverlay.rectTransform.offsetMax = Vector2.zero;
             pauseOverlay.raycastTarget = true;
             Transform panel = Panel(pauseOverlay.transform, "M00 pause card", Vector2.zero,
-                new Vector2(480f, 332f), SoundwellUiTheme.DialogueBoxColor).transform;
+                new Vector2(480f, 388f), SoundwellUiTheme.DialogueBoxColor).transform;
 
             pauseHeading = Label(panel, "", 29, SoundwellUiTheme.NameplateTextColor,
-                new Vector2(0f, 96f), new Vector2(426f, 42f));
+                new Vector2(0f, 124f), new Vector2(426f, 42f));
             pauseMessage = Label(panel, "", 19, Color.white,
-                new Vector2(0f, 42f), new Vector2(426f, 46f));
+                new Vector2(0f, 70f), new Vector2(426f, 46f));
             pauseHeading.alignment = pauseMessage.alignment = TextAnchor.MiddleCenter;
             pauseResume = SoundwellUiTheme.CreateButton(panel, "M00 pause resume",
-                new Vector2(0f, -25f), new Vector2(326f, 46f), 21, out pauseResumeLabel);
+                new Vector2(0f, 3f), new Vector2(326f, 46f), 21, out pauseResumeLabel);
             pauseAudio = SoundwellUiTheme.CreateButton(panel, "M00 pause audio",
-                new Vector2(0f, -80f), new Vector2(326f, 46f), 21, out pauseAudioLabel);
+                new Vector2(0f, -52f), new Vector2(326f, 46f), 21, out pauseAudioLabel);
+            pauseTextSpeed = SoundwellUiTheme.CreateButton(panel, "M00 pause text speed",
+                new Vector2(0f, -107f), new Vector2(326f, 46f), 21, out pauseTextSpeedLabel);
             pauseExit = SoundwellUiTheme.CreateButton(panel, "M00 pause return",
-                new Vector2(0f, -135f), new Vector2(326f, 46f), 21, out pauseExitLabel);
-            pauseResumeLabel.alignment = pauseAudioLabel.alignment =
+                new Vector2(0f, -162f), new Vector2(326f, 46f), 21, out pauseExitLabel);
+            pauseResumeLabel.alignment = pauseAudioLabel.alignment = pauseTextSpeedLabel.alignment =
                 pauseExitLabel.alignment = TextAnchor.MiddleCenter;
 
             BindPauseButton(pauseResume, ResumeFromPause);
             BindPauseButton(pauseAudio, TogglePauseAudio);
+            BindPauseButton(pauseTextSpeed, CyclePauseTextSpeed);
             BindPauseButton(pauseExit, ReturnFromPause);
         }
 
@@ -888,6 +893,15 @@ namespace Rpg.Soundwell
             navigation.selectOnUp = up;
             navigation.selectOnDown = down;
             button.navigation = navigation;
+        }
+
+        private void CyclePauseTextSpeed()
+        {
+            if (closing || exitConfirmArmed || !pauseOverlay.gameObject.activeSelf ||
+                Time.frameCount == pauseOpenedFrame)
+                return;
+            SoundwellTextSpeed.Cycle();
+            RefreshPauseCopy();
         }
 
         private void TogglePauseAudio()
@@ -911,12 +925,16 @@ namespace Rpg.Soundwell
                 ? Copy("Confirm return", "确认返回") : Copy("Return to title…", "返回标题界面…");
             pauseAudioLabel.text = SoundwellAudioBus.IsMuted
                 ? Copy("Sound effects: off", "音效：关闭") : Copy("Sound effects: on", "音效：开启");
+            pauseTextSpeedLabel.text = SoundwellTextSpeed.Caption(
+                SoundwellUiLocalization.Language == SoundwellUiLocalization.Chinese);
             pauseAudio.gameObject.SetActive(!exitConfirmArmed);
+            pauseTextSpeed.gameObject.SetActive(!exitConfirmArmed);
             ((RectTransform)pauseExit.transform).anchoredPosition =
-                new Vector2(0f, exitConfirmArmed ? -85f : -135f);
+                new Vector2(0f, exitConfirmArmed ? -57f : -162f);
             LinkPauseButtons(pauseResume, pauseExit, exitConfirmArmed ? pauseExit : pauseAudio);
-            LinkPauseButtons(pauseAudio, pauseResume, pauseExit);
-            LinkPauseButtons(pauseExit, exitConfirmArmed ? pauseResume : pauseAudio, pauseResume);
+            LinkPauseButtons(pauseAudio, pauseResume, pauseTextSpeed);
+            LinkPauseButtons(pauseTextSpeed, pauseAudio, pauseExit);
+            LinkPauseButtons(pauseExit, exitConfirmArmed ? pauseResume : pauseTextSpeed, pauseResume);
         }
 
         private void ReturnFromPause()
