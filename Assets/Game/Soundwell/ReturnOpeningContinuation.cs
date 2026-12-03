@@ -439,18 +439,26 @@ namespace Rpg.Soundwell
             harborVisit?.LeaveLocation();
         }
 
-        // The held town can be destroyed from outside (scene teardown) while
-        // the player walks between M02's places: open the next scene anyway.
+        // The held town can be destroyed while walking or mid-dialogue.
+        // Preserve the current conversation instead of reopening it from page one.
         private void RecoverLostHarborWalk()
         {
             if (sceneBackdrop != null)
                 return;
-            if (harborVisit != null && harborVisit.IsWalking)
+            bool lostHeldBackdrop = !ReferenceEquals(sceneBackdrop, null);
+            if (harborVisit != null && (harborVisit.IsWalking || harborVisit.OnLocation))
             {
                 sceneBackdrop = null;
-                // The walk left gameplay input on; the card needs UI input.
-                SoundwellInputAdapter.SetUiContext();
+                // A failed walk needs to give input back to the next card.
+                // An active scene already owns UI input: leave its focus alone.
+                if (harborVisit.IsWalking)
+                    SoundwellInputAdapter.SetUiContext();
                 harborVisit.LeaveLocation();
+            }
+            if (lostHeldBackdrop && qiQueNight != null && qiQueNight.OnLocation)
+            {
+                sceneBackdrop = null;
+                qiQueNight.RestoreLostWorldBackdrop();
             }
             if (qiQueWalkDebt.HasValue && qiQueNight == null && onFinished != null)
             {

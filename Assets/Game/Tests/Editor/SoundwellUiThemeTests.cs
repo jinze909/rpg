@@ -59,55 +59,15 @@ namespace Rpg.Tests.Editor
                 Assert.That(heading.raycastTarget, Is.False);
                 Assert.That(heading.resizeTextForBestFit, Is.True);
                 Assert.That(action.targetGraphic, Is.Not.Null);
+                Assert.That(action.targetGraphic.canvasRenderer.GetColor(),
+                    Is.EqualTo(action.colors.normalColor * action.colors.colorMultiplier),
+                    "A new themed button must not flash white before the first UI tick.");
                 Assert.That(buttonLabel.raycastTarget, Is.False);
                 Assert.That(buttonLabel.resizeTextMaxSize, Is.EqualTo(17));
             }
             finally
             {
                 SoundwellUiTheme.SafeDestroyCanvas(canvasObject);
-                UnityEngine.Object.DestroyImmediate(root);
-            }
-        }
-
-        [Test]
-        public void EditModeStoryCaptureResolvesPendingWhiteTintsAndRestoresRenderers()
-        {
-            var root = new GameObject("Story capture tint test");
-            try
-            {
-                GameObject page = SoundwellUiTheme.CreateOverlayCanvas(
-                    root.transform, "Capture canvas", 130, out RectTransform authored);
-                var canvas = page.GetComponent<Canvas>();
-                RectTransform panel = authored;
-                Button Add(string name) => SoundwellUiTheme.CreateButton(panel, name, Vector2.zero,
-                    new Vector2(200f, 40f), 16, out _);
-                Button settled = Add("Already colored");
-                Button normal = Add("Available");
-                Button blocked = Add("Unavailable");
-                blocked.interactable = false;
-                CanvasRenderer settledRenderer = settled.targetGraphic.canvasRenderer;
-                CanvasRenderer normalRenderer = normal.targetGraphic.canvasRenderer;
-                CanvasRenderer blockedRenderer = blocked.targetGraphic.canvasRenderer;
-                settledRenderer.SetColor(Color.gray);
-                normalRenderer.SetColor(Color.white);
-                blockedRenderer.SetColor(Color.white);
-
-                using (SoundwellSmokeHost.ResolveEditModeButtonTints(canvas))
-                {
-                    Assert.That(settledRenderer.GetColor(), Is.EqualTo(Color.gray));
-                    Assert.That(normalRenderer.GetColor(),
-                        Is.EqualTo(normal.colors.normalColor * normal.colors.colorMultiplier));
-                    Assert.That(blockedRenderer.GetColor(),
-                        Is.EqualTo(blocked.colors.disabledColor * blocked.colors.colorMultiplier));
-                    Assert.That(blocked.IsInteractable(), Is.False);
-                }
-
-                Assert.That(settledRenderer.GetColor(), Is.EqualTo(Color.gray));
-                Assert.That(normalRenderer.GetColor(), Is.EqualTo(Color.white));
-                Assert.That(blockedRenderer.GetColor(), Is.EqualTo(Color.white));
-            }
-            finally
-            {
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }

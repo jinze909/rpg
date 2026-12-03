@@ -682,6 +682,27 @@ namespace Rpg.Tests.Editor
             Assert.That(night, Is.Not.Null);
             Assert.That(night.OnLocation, Is.True);
             Assert.That(night.Night.DebtAlreadyKnown, Is.False);
+
+            // Now remove the actual held town while Qi Que is still speaking.
+            // The dialogue and its page stay open instead of showing the entry scene.
+            var activePager = root.GetComponentsInChildren<SoundwellDialoguePager>(false)
+                .Single(pager => pager.PageCount > 0);
+            int page = activePager.PageIndex;
+            bool couldProgress = night.ProgressButton.IsInteractable();
+            var canvas = activePager.GetComponentInParent<Canvas>();
+            var background = canvas.transform.Find(canvas.name + " backdrop").GetComponent<Image>();
+            Assert.That(background.color.a, Is.Zero);
+            held.Release();
+            Invoke(continuation, "RecoverLostHarborWalk");
+            Assert.That(continuation.ActiveQiQueNight, Is.SameAs(night));
+            Assert.That(activePager.PageIndex, Is.EqualTo(page));
+            Assert.That(background.color, Is.EqualTo(SoundwellUiTheme.DefaultBackdropColor));
+            Assert.That(background.raycastTarget, Is.False);
+            Assert.That(background.rectTransform.anchorMin, Is.EqualTo(Vector2.zero));
+            Assert.That(background.rectTransform.anchorMax, Is.EqualTo(Vector2.one));
+            Assert.That(night.ProgressButton.IsInteractable(), Is.EqualTo(couldProgress));
+            SoundwellSmokeHost.CaptureStoryCanvas(canvas, "m02-qi-que-night-after-town-loss");
+
             Invoke(continuation, "CloseOpening");
             Assert.That(continuation.ActiveSceneBackdrop, Is.Null, "Closing the opening releases the town.");
             Assert.That(held == null, Is.True);

@@ -134,6 +134,10 @@ namespace Rpg.Soundwell
             var button = obj.GetComponent<Button>();
             button.targetGraphic = image;
             button.colors = ButtonTint(fill);
+            // The Button component is enabled before its palette is assigned.
+            // Seed its resting tint now; otherwise the first rendered frame
+            // can use Unity's white multiplier until ColorTint has ticked.
+            image.canvasRenderer.SetColor(button.colors.normalColor * button.colors.colorMultiplier);
             Color ink = textColor ?? (fill.grayscale > 0.5f ? new Color(0.12f, 0.17f, 0.20f, 1f) : CardInkColor);
             label = CreateLabel(obj.transform, fontSize, Vector2.zero, size, ink);
             label.rectTransform.anchorMin = Vector2.zero;
@@ -219,6 +223,22 @@ namespace Rpg.Soundwell
             ClearPanel(canvasObject.transform.Find(canvasName + " backdrop"));
             if (authoredPanel != null)
                 ClearPanel(authoredPanel.Find(canvasName + " paper"));
+        }
+
+        // When a held world vanishes, keep the active dialogue and its page;
+        // restore only a dark background, not the old paper or input targets.
+        internal static void RestoreDarkBackdrop(GameObject canvasObject)
+        {
+            if (canvasObject == null)
+                return;
+            Transform backdrop = canvasObject.transform.Find(canvasObject.name + " backdrop");
+            if (backdrop == null || !backdrop.TryGetComponent<Image>(out var image))
+                return;
+            RectTransform rect = image.rectTransform;
+            rect.anchorMin = Vector2.zero;
+            rect.anchorMax = Vector2.one;
+            rect.offsetMin = rect.offsetMax = Vector2.zero;
+            image.color = DefaultBackdropColor;
         }
 
         private static void ClearPanel(Transform panel)
