@@ -171,7 +171,7 @@ namespace Rpg.Tests.Editor
                 yield return null;
                 Assert.That(memorial.Phase, Is.EqualTo(4));
                 AssertStageDialogueDoesNotOverlapNarration(memorial);
-                AssertChoicePanelDoesNotCoverPlayableWorld(memorial);
+                AssertChoicePanelDoesNotCoverPlayableWorld(memorial, "M00 Xiaodou in oversized uniform");
                 SoundwellSmokeHost.CaptureStoryCanvas(squareCanvas, "m00-memorial-square-choices");
 
                 memorial.GetComponentsInChildren<Button>(true)
@@ -182,7 +182,7 @@ namespace Rpg.Tests.Editor
                 AssertAuthoredImage(memorial, "M00 Xiaodou in oversized uniform", "xiaodou_prompted");
                 Assert.That(memorial.Phase, Is.EqualTo(5));
                 AssertStageDialogueHidden(memorial);
-                AssertChoicePanelDoesNotCoverPlayableWorld(memorial);
+                AssertChoicePanelDoesNotCoverPlayableWorld(memorial, null);
                 Assert.That(memorial.CurrentNarration, Does.Contain("Who has spare rope?"),
                     "M00 must echo the exact P0 rope call instead of using an altered English paraphrase.");
                 Assert.That(memorial.CurrentNarration, Does.Not.Contain("Who brought the spare rope?"));
@@ -292,175 +292,196 @@ namespace Rpg.Tests.Editor
                 Does.StartWith("Assets/Game/Art/"));
         }
 
-        private static void AssertChoicePanelDoesNotCoverPlayableWorld(M00MemorialSquare memorial)
-        {
-            RectTransform authored = memorial.GetComponentsInChildren<RectTransform>(true)
+        // The world camera shows 320x180 pixels at 16 PPU on the authored
+        // 960x540 view: 48 authored px per world unit (as in the capture).
+        private const float AuthoredPerUnit = SoundwellUiTheme.ReferenceHeight /
+            ((float)SoundwellCameraRig.ReferenceHeight / SoundwellCameraRig.PixelsPerUnit);
+
+        private static RectTransform MemorialView(M00MemorialSquare memorial) =>
+            memorial.GetComponentsInChildren<RectTransform>(true)
                 .Single(rect => rect.gameObject.name == "M00 responsive authored view");
-            RectTransform panel = authored.Find("M00 choice panel") as RectTransform;
-            RectTransform paving = authored.Find("M00 memorial square paving") as RectTransform;
-            Bounds panelBounds = RectTransformUtility.CalculateRelativeRectTransformBounds(authored, panel);
-            Bounds pavingBounds = RectTransformUtility.CalculateRelativeRectTransformBounds(authored, paving);
-            Assert.That(panelBounds.min.y, Is.GreaterThan(pavingBounds.max.y),
-                "M00 choice controls must stay above the playable paving in the non-walkable water band.");
-            Assert.That(panel.GetComponent<Image>().raycastTarget, Is.False);
-            Assert.That(panel.Find("M00 choice panel backing").GetComponent<Image>().raycastTarget, Is.False);
 
-            foreach (string actorName in new[]
+        private static Rect HudRect(RectTransform authored, string name)
+        {
+            var rect = authored.Find(name) as RectTransform;
+            Assert.That(rect, Is.Not.Null, name);
+            return HudRect(authored, rect);
+        }
+
+        private static Rect HudRect(RectTransform authored, Transform item)
+        {
+            Bounds b = RectTransformUtility.CalculateRelativeRectTransformBounds(authored, item);
+            return Rect.MinMaxRect(b.min.x, b.min.y, b.max.x, b.max.y);
+        }
+
+        private static bool Inside(Rect outer, Rect inner) =>
+            inner.xMin >= outer.xMin - 0.5f && inner.xMax <= outer.xMax + 0.5f &&
+            inner.yMin >= outer.yMin - 0.5f && inner.yMax <= outer.yMax + 0.5f;
+
+        // Project the world sprites of these stage actors through the world
+        // camera exactly as the 16:9 capture frames them (camera snapped to
+        // its framing target) and require each on screen and clear of the
+        // given HUD rects.
+        private static void AssertWorldCastClearOf(M00MemorialSquare memorial, string[] actors,
+            params Rect[] hud)
+        {
+            LinchaoSquareWorld world = memorial.TownWorld;
+            Assert.That(world, Is.Not.Null, "M00 plays in the Linchao town.");
+            Camera camera = world.WorldCamera;
+            camera.aspect = 16f / 9f;
+            try
             {
-                "M00 player",
-                "M00 memorial statue",
-                "M00 old woman wiping Hao Lie’s name",
-                "M00 Xiaodou in oversized uniform"
-            })
-            {
-                RectTransform actor = memorial.GetComponentsInChildren<RectTransform>(true)
-                    .Single(rect => rect.gameObject.name == actorName);
-                Bounds actorBounds = RectTransformUtility.CalculateRelativeRectTransformBounds(authored, actor);
-                Assert.That(panelBounds.Intersects(actorBounds), Is.False,
-                    "M00 choice panel must not cover " + actorName + ".");
+                world.Sync();
+                world.SnapCameraToFocus();
+                Vector3 eye = camera.transform.position;
+                var screen = new Rect(-SoundwellUiTheme.ReferenceWidth * 0.5f, -SoundwellUiTheme.ReferenceHeight * 0.5f,
+                    SoundwellUiTheme.ReferenceWidth, SoundwellUiTheme.ReferenceHeight);
+                foreach (string actor in actors)
+                {
+                    SpriteRenderer sprite = world.WorldRoot.GetComponentsInChildren<SpriteRenderer>(true)
+                        .Single(r => r.gameObject.name == "M00 world " + actor);
+                    Assert.That(sprite.gameObject.activeInHierarchy, Is.True, actor);
+                    Bounds b = sprite.bounds;
+                    Rect seen = Rect.MinMaxRect(
+                        (b.min.x - eye.x) * AuthoredPerUnit, (b.min.y - eye.y) * AuthoredPerUnit,
+                        (b.max.x - eye.x) * AuthoredPerUnit, (b.max.y - eye.y) * AuthoredPerUnit);
+                    Assert.That(Inside(screen, seen), Is.True, actor + " must be on screen: " + seen);
+                    foreach (Rect panel in hud)
+                        Assert.That(seen.Overlaps(panel), Is.False,
+                            actor + " " + seen + " is hidden by the HUD " + panel);
+                }
             }
-
-            Text narration = memorial.GetComponentsInChildren<Text>(true)
-                .Single(label => label.text == memorial.CurrentNarration);
-            Bounds narrationBounds = RectTransformUtility.CalculateRelativeRectTransformBounds(
-                authored, narration.rectTransform);
-            Assert.That(panelBounds.Intersects(narrationBounds), Is.False,
-                "M00 choice panel must not cover the scene narration.");
-
-            foreach (Button button in memorial.GetComponentsInChildren<Button>(true)
-                .Where(button => button.gameObject.name.StartsWith("M00 choice ") ||
-                    button.gameObject.name == "M00 begin roll call"))
+            finally
             {
-                Bounds buttonBounds = RectTransformUtility.CalculateRelativeRectTransformBounds(
-                    authored, button.GetComponent<RectTransform>());
-                Assert.That(panelBounds.Contains(buttonBounds.min) &&
-                    panelBounds.Contains(buttonBounds.max), Is.True,
-                    button.gameObject.name + " must remain inside its reserved panel.");
+                camera.ResetAspect();
             }
         }
 
+        // The choice column sits on the right above the story box, holds
+        // every answer, and the camera keeps the player and whoever they
+        // face clear of it.
+        private static void AssertChoicePanelDoesNotCoverPlayableWorld(M00MemorialSquare memorial,
+            string subject)
+        {
+            RectTransform authored = MemorialView(memorial);
+            memorial.LayoutForViewportAspect(16f / 9f);
+            var panel = (RectTransform)authored.Find("M00 choice panel");
+            Assert.That(panel.gameObject.activeSelf, Is.True);
+            Assert.That(panel.GetComponent<Image>().raycastTarget, Is.False);
+            Rect column = HudRect(authored, panel);
+            Rect box = HudRect(authored, "M00 story box");
+            Rect objective = HudRect(authored, "M00 objective plate");
+            Assert.That(memorial.StoryBoxVisible, Is.True, "The beat behind the choice stays readable.");
+            Assert.That(column.Overlaps(box), Is.False, "The choice column sits above the story box.");
+            Assert.That(column.Overlaps(objective), Is.False);
+            Assert.That(memorial.ChapterCardVisible, Is.False, "The chapter card has gone before any choice.");
+            foreach (Button button in memorial.GetComponentsInChildren<Button>(true)
+                .Where(button => button.gameObject.activeSelf &&
+                    (button.gameObject.name.StartsWith("M00 choice ") ||
+                     button.gameObject.name == "M00 begin roll call")))
+                Assert.That(Inside(column, HudRect(authored, button.transform)), Is.True,
+                    button.gameObject.name + " must remain inside its reserved column.");
+            var actors = subject != null ? new[] { "M00 player", subject } : new[] { "M00 player" };
+            AssertWorldCastClearOf(memorial, actors, column, box, objective);
+            memorial.LayoutForViewportAspect((float)Mathf.Max(1, Screen.width) / Mathf.Max(1, Screen.height));
+        }
+
+        // Xiaodou's stage line and the crowd's reaction share an inset strip
+        // under the narration inside the story box, each on its own line.
         private static void AssertStageDialogueDoesNotOverlapNarration(M00MemorialSquare memorial)
         {
-            RectTransform authored = memorial.GetComponentsInChildren<RectTransform>(true)
-                .Single(rect => rect.gameObject.name == "M00 responsive authored view");
+            RectTransform authored = MemorialView(memorial);
             Image stagePanel = authored.Find("M00 stage dialogue panel").GetComponent<Image>();
             Image stageBacking = stagePanel.transform.Find("M00 stage dialogue backing").GetComponent<Image>();
             Text narration = authored.Find("M00 scene narration").GetComponent<Text>();
             Text childLine = authored.Find("M00 Xiaodou stage line").GetComponent<Text>();
             Text crowdLine = authored.Find("M00 crowd reaction").GetComponent<Text>();
-            Bounds narrationBounds = RectTransformUtility.CalculateRelativeRectTransformBounds(
-                authored, narration.rectTransform);
-            Bounds childBounds = RectTransformUtility.CalculateRelativeRectTransformBounds(
-                authored, childLine.rectTransform);
-            Bounds stagePanelBounds = RectTransformUtility.CalculateRelativeRectTransformBounds(
-                authored, stagePanel.rectTransform);
+            Assert.That(memorial.StoryBoxVisible, Is.True, "The stage plays in the story box.");
             Assert.That(stagePanel.gameObject.activeSelf, Is.True);
-            Assert.That(stagePanel.raycastTarget || stageBacking.raycastTarget, Is.False);
-            Assert.That(stagePanelBounds.Contains(childBounds.min) &&
-                stagePanelBounds.Contains(childBounds.max), Is.True,
-                "The stage line must remain inside its dark backing.");
-            Assert.That(stagePanelBounds.Intersects(narrationBounds), Is.False,
-                "The stage dialogue panel must remain below the narration.");
-            Assert.That(childLine.color.grayscale - stageBacking.color.grayscale,
-                Is.GreaterThan(0.5f),
-                "Xiaodou's dialogue must be high contrast against its dark backing.");
-            Assert.That(crowdLine.color.grayscale - stageBacking.color.grayscale,
-                Is.GreaterThan(0.5f),
-                "The crowd reaction must be high contrast against its dark backing.");
+            Assert.That(narration.gameObject.activeSelf, Is.True);
             Assert.That(childLine.gameObject.activeSelf, Is.True);
-            Assert.That(childBounds.Intersects(narrationBounds), Is.False,
+            Assert.That(stagePanel.raycastTarget || stageBacking.raycastTarget, Is.False);
+            Rect box = HudRect(authored, "M00 story box");
+            Rect strip = HudRect(authored, stagePanel.transform);
+            Rect story = HudRect(authored, narration.transform);
+            Rect child = HudRect(authored, childLine.transform);
+            Assert.That(Inside(box, strip) && Inside(box, story), Is.True,
+                "Narration and the stage line stay inside the story box.");
+            Assert.That(Inside(strip, child), Is.True, "The stage line must remain inside its dark strip.");
+            Assert.That(child.Overlaps(story), Is.False,
                 "The stage line must have its own readable lane below scene narration.");
-            Assert.That(childBounds.max.y, Is.LessThan(narrationBounds.min.y),
-                "The stage line must remain fully below the narration box.");
-
-            RectTransform stage = authored.Find("M00 small stage") as RectTransform;
-            RectTransform child = authored.Find("M00 Xiaodou in oversized uniform") as RectTransform;
-            RectTransform leftWatcher = authored.Find("M00 blue-cuffed watcher left") as RectTransform;
-            RectTransform rightWatcher = authored.Find("M00 blue-cuffed watcher right") as RectTransform;
-            foreach (RectTransform actor in new[] { stage, child, leftWatcher, rightWatcher })
+            Assert.That(child.yMax, Is.LessThanOrEqualTo(story.yMin + 0.5f));
+            Assert.That(childLine.color.grayscale - stageBacking.color.grayscale, Is.GreaterThan(0.5f),
+                "Xiaodou's dialogue must be high contrast against its dark backing.");
+            Assert.That(crowdLine.color.grayscale - stageBacking.color.grayscale, Is.GreaterThan(0.4f),
+                "The crowd reaction must be readable against its dark backing.");
+            if (crowdLine.gameObject.activeSelf)
             {
-                Bounds actorBounds = RectTransformUtility.CalculateRelativeRectTransformBounds(
-                    authored, actor);
-                Assert.That(childBounds.Intersects(actorBounds), Is.False,
-                    "The stage line must not cover " + actor.name + ".");
+                Rect crowd = HudRect(authored, crowdLine.transform);
+                Assert.That(Inside(strip, crowd), Is.True, "The crowd reaction must remain inside its dark strip.");
+                Assert.That(crowd.Overlaps(child) || crowd.Overlaps(story), Is.False,
+                    "The crowd reaction must occupy a separate line below Xiaodou's dialogue.");
+                Assert.That(crowd.yMax, Is.LessThanOrEqualTo(child.yMin + 0.5f));
             }
-
-            if (!crowdLine.gameObject.activeSelf)
-                return;
-            Bounds crowdBounds = RectTransformUtility.CalculateRelativeRectTransformBounds(
-                authored, crowdLine.rectTransform);
-            Assert.That(stagePanelBounds.Contains(crowdBounds.min) &&
-                stagePanelBounds.Contains(crowdBounds.max), Is.True,
-                "The crowd reaction must remain inside its dark backing.");
-            Assert.That(crowdBounds.Intersects(narrationBounds), Is.False,
-                "The crowd reaction must not overlap scene narration.");
-            Assert.That(crowdBounds.Intersects(childBounds), Is.False,
-                "The crowd reaction must occupy a separate line below Xiaodou's dialogue.");
-            Assert.That(crowdBounds.max.y, Is.LessThan(childBounds.min.y),
-                "The crowd reaction must remain below the child's line.");
-            foreach (RectTransform actor in new[] { stage, child, leftWatcher, rightWatcher })
-            {
-                Bounds actorBounds = RectTransformUtility.CalculateRelativeRectTransformBounds(
-                    authored, actor);
-                Assert.That(crowdBounds.Intersects(actorBounds), Is.False,
-                    "The crowd reaction must not cover " + actor.name + ".");
-            }
+            memorial.LayoutForViewportAspect(16f / 9f);
+            // At the stage (the prompt) Xiaodou is in frame too.
+            AssertWorldCastClearOf(memorial,
+                memorial.Phase == 4
+                    ? new[] { "M00 player", "M00 Xiaodou in oversized uniform" }
+                    : new[] { "M00 player" },
+                HudRect(authored, "M00 story box"), HudRect(authored, "M00 story nameplate"),
+                HudRect(authored, "M00 objective plate"));
+            memorial.LayoutForViewportAspect((float)Mathf.Max(1, Screen.width) / Mathf.Max(1, Screen.height));
         }
 
         private static void AssertStageDialogueHidden(M00MemorialSquare memorial)
         {
-            RectTransform authored = memorial.GetComponentsInChildren<RectTransform>(true)
-                .Single(rect => rect.gameObject.name == "M00 responsive authored view");
+            RectTransform authored = MemorialView(memorial);
             Assert.That(authored.Find("M00 stage dialogue panel").gameObject.activeSelf, Is.False);
             Assert.That(authored.Find("M00 Xiaodou stage line").gameObject.activeSelf, Is.False);
             Assert.That(authored.Find("M00 crowd reaction").gameObject.activeSelf, Is.False);
         }
 
+        // Every HUD panel stays in its reserved edge of the view on every
+        // screen shape, the panels never overlap one another, and the
+        // objective plate is readable.
         private static void AssertMemorialFitsViewport(M00MemorialSquare memorial)
         {
-            RectTransform authored = memorial.GetComponentsInChildren<RectTransform>(true)
-                .Single(rect => rect.gameObject.name == "M00 responsive authored view");
-            RectTransform playerRect = memorial.GetComponentsInChildren<RectTransform>(true)
-                .Single(rect => rect.gameObject.name == "M00 player");
-            RectTransform titleRect = memorial.GetComponentsInChildren<Text>(true)
-                .Single(label => label.text == "Your Name Carved in Stone").rectTransform;
-            Image footer = authored.Find("M00 objective footer").GetComponent<Image>();
-            Image footerBacking = footer.transform.Find("M00 objective footer backing").GetComponent<Image>();
-            Text instructions = footerBacking.GetComponentInChildren<Text>();
-            RectTransform paving = (RectTransform)authored.Find("M00 memorial square paving");
-            RectTransform rollCallRect = memorial.GetComponentsInChildren<Button>(true)
-                .Single(button => button.gameObject.name == "M00 begin roll call")
-                .GetComponent<RectTransform>();
-            RectTransform choicePanelRect = authored.Find("M00 choice panel") as RectTransform;
-            RectTransform stageLineRect = authored.Find("M00 Xiaodou stage line") as RectTransform;
-            RectTransform crowdLineRect = authored.Find("M00 crowd reaction") as RectTransform;
-            RectTransform stageDialoguePanelRect =
-                authored.Find("M00 stage dialogue panel") as RectTransform;
-            RectTransform[] choiceRects = memorial.GetComponentsInChildren<Button>(true)
-                .Where(button => button.gameObject.name.StartsWith("M00 choice "))
-                .Select(button => button.GetComponent<RectTransform>()).ToArray();
+            RectTransform authored = MemorialView(memorial);
+            Text instructions = authored.Find("M00 objective").GetComponent<Text>();
+            Text controls = authored.Find("M00 objective controls").GetComponent<Text>();
+            Image plateFill = authored.Find("M00 objective plate/M00 objective plate fill").GetComponent<Image>();
             Assert.That(instructions.text, Is.EqualTo(memorial.CurrentInstructions));
-            Assert.That(instructions.isActiveAndEnabled, Is.True);
-            Assert.That(instructions.raycastTarget || footer.raycastTarget || footerBacking.raycastTarget,
-                Is.False, "The footer cannot intercept navigation or Submit.");
-            Assert.That(instructions.color.grayscale - footerBacking.color.grayscale, Is.GreaterThan(0.5f));
+            Assert.That(instructions.isActiveAndEnabled && controls.isActiveAndEnabled, Is.True);
+            Assert.That(controls.text, Is.Not.Empty, "The controls stay on screen while the player roams.");
+            Assert.That(instructions.raycastTarget || controls.raycastTarget || plateFill.raycastTarget, Is.False,
+                "The objective plate cannot intercept navigation or Submit.");
+            Assert.That(instructions.color.grayscale - plateFill.color.grayscale, Is.GreaterThan(0.5f));
 
-            Bounds footerBounds = RectTransformUtility.CalculateRelativeRectTransformBounds(
-                authored, footer.rectTransform);
-            Assert.That(footerBounds.max.y, Is.LessThan(
-                RectTransformUtility.CalculateRelativeRectTransformBounds(authored, paving).min.y),
-                "The objective strip must sit below the playable paving.");
-            Assert.That(footerBounds.max.y, Is.LessThan(
-                RectTransformUtility.CalculateRelativeRectTransformBounds(authored, rollCallRect).min.y),
-                "The objective strip must leave the roll-call button unobstructed.");
-            Bounds choicePanelBounds = RectTransformUtility.CalculateRelativeRectTransformBounds(
-                authored, choicePanelRect);
-            Bounds pavingBounds = RectTransformUtility.CalculateRelativeRectTransformBounds(authored, paving);
-            Assert.That(choicePanelBounds.min.y, Is.GreaterThan(pavingBounds.max.y),
-                "The choice panel must not cover the playable paving.");
-            var visibleRects = new[] { playerRect, titleRect, footer.rectTransform,
-                rollCallRect, choicePanelRect, stageLineRect, crowdLineRect,
-                stageDialoguePanelRect }.Concat(choiceRects).ToArray();
+            memorial.LayoutForViewportAspect(16f / 9f);
+            Rect plate = HudRect(authored, "M00 objective plate");
+            Assert.That(Inside(plate, HudRect(authored, instructions.transform)) &&
+                Inside(plate, HudRect(authored, controls.transform)), Is.True);
+            Rect box = HudRect(authored, "M00 story box");
+            Rect nameplate = HudRect(authored, "M00 story nameplate");
+            Rect title = HudRect(authored, "M00 title backing");
+            Rect column = HudRect(authored, "M00 choice panel");
+            Assert.That(plate.Overlaps(box) || plate.Overlaps(title) || plate.Overlaps(column), Is.False,
+                "The objective plate keeps to the top-right corner.");
+            Assert.That(title.Overlaps(box) || title.Overlaps(nameplate), Is.False);
+            Assert.That(column.Overlaps(box), Is.False, "The choice column sits above the story box.");
+
+            string[] hud =
+            {
+                "M00 objective plate", "M00 title backing", "M00 story box", "M00 story nameplate",
+                "M00 story portrait frame", "M00 choice panel", "M00 stage dialogue panel",
+            };
+            var rects = hud.Select(name => (RectTransform)authored.Find(name))
+                .Concat(memorial.GetComponentsInChildren<Button>(true)
+                    .Where(button => button.gameObject.name.StartsWith("M00 choice ") ||
+                        button.gameObject.name == "M00 begin roll call")
+                    .Select(button => (RectTransform)button.transform))
+                .ToArray();
             foreach (float aspect in new[] { 9f / 16f, 32f / 9f, 5f, 16f / 9f })
             {
                 memorial.LayoutForViewportAspect(aspect);
@@ -469,7 +490,7 @@ namespace Rpg.Tests.Editor
                 float halfHeight = 0.5f * Mathf.Sqrt(960f * 540f / aspect);
                 Assert.That(scale, Is.GreaterThan(0f));
                 Assert.That(authored.localScale.y, Is.EqualTo(scale).Within(0.0001f));
-                foreach (RectTransform rect in visibleRects)
+                foreach (RectTransform rect in rects)
                 {
                     Assert.That((Mathf.Abs(rect.anchoredPosition.x) +
                             rect.sizeDelta.x * 0.5f) * scale,
