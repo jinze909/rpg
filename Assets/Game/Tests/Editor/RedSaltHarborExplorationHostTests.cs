@@ -520,6 +520,10 @@ namespace Rpg.Tests.Editor
                 Assert.That(host.MinimapHud.PlayerMarkerRect.anchoredPosition.x,
                     Is.GreaterThan(startMarker.x),
                     "The minimap marker follows the actual player motor.");
+                var facingTip = (RectTransform)host.MinimapHud.PlayerMarkerRect.Find("Player facing tip");
+                Assert.That(facingTip.anchoredPosition, Is.EqualTo(Vector2.right * 4f));
+                SoundwellSmokeHost.CaptureStoryCanvas(host.MinimapHud.Panel.GetComponentInParent<Canvas>(),
+                    "m05-red-salt-exploration-minimap-facing");
                 Assert.That(host.TryInteractAtCurrentPosition(), Is.True);
                 Assert.That(host.IsDialogueOpen, Is.True);
                 Assert.That(host.ActiveLandingView, Is.Not.Null);

@@ -1,0 +1,223 @@
+using NUnit.Framework;
+using Rpg.Soundwell;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace Rpg.Tests.Editor
+{
+    public sealed class RpgMapCacheAndShortcutHudPanelTests
+    {
+        [Test]
+        public void CacheAndShortcutHudPanel_RejectsUnknownTabWithoutChangingTrackingOrVisibility()
+        {
+            var root = new GameObject("CacheShortcutUnknownTabRoot");
+            try
+            {
+                foreach (var spec in RpgExpandedWorldScale.AllSpecs)
+                {
+                    using (var boot = new RpgMapSceneBootstrapper(
+                        initialMapId: spec.MapId, overrideTileSlices: new Sprite[] { null }))
+                    using (var panel = new RpgMapCacheAndShortcutHudPanel(root.transform, boot))
+                    {
+                        var invalid = (RpgMapCacheShortcutTab)255;
+                        Assert.IsFalse(panel.Show(invalid));
+                        Assert.IsFalse(panel.IsVisible);
+                        Assert.AreEqual(RpgMapCacheShortcutTab.HiddenCaches, panel.ActiveTab);
+
+                        Assert.IsTrue(panel.Show(RpgMapCacheShortcutTab.HiddenCaches));
+                        Assert.IsTrue(panel.TrySetIncompleteOnly(true));
+                        int rows = panel.DisplayedRowCount;
+                        string header = panel.HeaderText;
+                        string summary = panel.SummaryText;
+                        string nearest = panel.NearestIncompleteId;
+                        float distance = panel.NearestIncompleteDistanceTiles;
+                        Assert.IsFalse(panel.TrySelectTab(invalid));
+                        Assert.IsFalse(panel.Show(invalid));
+                        Assert.IsTrue(panel.IsVisible);
+                        Assert.AreEqual(RpgMapCacheShortcutTab.HiddenCaches, panel.ActiveTab);
+                        Assert.IsTrue(panel.IncompleteOnly);
+                        Assert.AreEqual(rows, panel.DisplayedRowCount);
+                        Assert.AreEqual(header, panel.HeaderText);
+                        Assert.AreEqual(summary, panel.SummaryText);
+                        Assert.AreEqual(nearest, panel.NearestIncompleteId);
+                        Assert.AreEqual(distance, panel.NearestIncompleteDistanceTiles);
+                        Assert.IsTrue(panel.TrySelectTab(RpgMapCacheShortcutTab.Shortcuts));
+                        Assert.AreEqual(RpgMapCacheShortcutTab.Shortcuts, panel.ActiveTab);
+
+                        Assert.IsTrue(panel.Hide());
+                        Assert.IsFalse(panel.Show(invalid));
+                        Assert.IsFalse(panel.IsVisible);
+                        Assert.AreEqual(RpgMapCacheShortcutTab.Shortcuts, panel.ActiveTab);
+                        Assert.IsTrue(panel.Show());
+                        Assert.AreEqual(RpgMapCacheShortcutTab.Shortcuts, panel.ActiveTab);
+                    }
+                    Assert.AreEqual(0, root.transform.childCount, spec.MapId.ToString());
+                }
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
+        public void CacheAndShortcutHudPanel_DisabledCanvasRejectsTabAndFilterUntilRestored()
+        {
+            var root = new GameObject("CacheShortcutDisabledCanvasRoot");
+            try
+            {
+                using (var boot = new RpgMapSceneBootstrapper(
+                    initialMapId: RpgWorldMapId.Soundwell,
+                    overrideTileSlices: new Sprite[] { null }))
+                using (var panel = new RpgMapCacheAndShortcutHudPanel(root.transform, boot))
+                {
+                    Assert.IsTrue(panel.Show());
+                    var canvas = root.transform.Find("MapCacheAndShortcutHudPanel").GetComponent<Canvas>();
+                    var button = canvas.transform.Find("CacheShortcutModalBox/Tab_Shortcuts").GetComponent<Button>();
+                    var action = button.onClick;
+                    string header = panel.HeaderText;
+                    string summary = panel.SummaryText;
+                    string nearest = panel.NearestIncompleteId;
+                    string label = panel.NearestIncompleteLabelZh;
+                    float distance = panel.NearestIncompleteDistanceTiles;
+                    int remaining = panel.RemainingCacheSaltSilver;
+                    Assert.AreEqual(12, panel.DisplayedRowCount);
+
+                    canvas.enabled = false;
+                    Assert.IsTrue(button.IsInteractable());
+                    action.Invoke();
+                    Assert.IsFalse(panel.TrySelectTab(RpgMapCacheShortcutTab.Shortcuts));
+                    Assert.IsFalse(panel.TrySetIncompleteOnly(true));
+                    Assert.AreEqual(RpgMapCacheShortcutTab.HiddenCaches, panel.ActiveTab);
+                    Assert.IsFalse(panel.IncompleteOnly);
+                    Assert.AreEqual(12, panel.DisplayedRowCount);
+                    Assert.AreEqual(header, panel.HeaderText);
+                    Assert.AreEqual(summary, panel.SummaryText);
+                    Assert.AreEqual(nearest, panel.NearestIncompleteId);
+                    Assert.AreEqual(label, panel.NearestIncompleteLabelZh);
+                    Assert.AreEqual(distance, panel.NearestIncompleteDistanceTiles);
+                    Assert.AreEqual(remaining, panel.RemainingCacheSaltSilver);
+
+                    // World progress can still update independently of hidden input.
+                    Assert.IsTrue(boot.Driver.Facade.ActivityDirector.CachesAndShortcuts
+                        .TryUnlockNearbyShortcut(new Vector2(380.5f, 920.5f), 6f, out _));
+                    panel.Refresh();
+                    Assert.AreEqual(1, panel.UnlockedShortcutCount);
+                    Assert.AreEqual(RpgMapCacheShortcutTab.HiddenCaches, panel.ActiveTab);
+
+                    canvas.enabled = true;
+                    action.Invoke();
+                    Assert.AreEqual(RpgMapCacheShortcutTab.Shortcuts, panel.ActiveTab);
+                    Assert.AreEqual(4, panel.DisplayedRowCount);
+                    Assert.IsTrue(panel.TrySetIncompleteOnly(true));
+                    Assert.AreEqual(3, panel.DisplayedRowCount);
+                    Assert.IsTrue(panel.TrySelectTab(RpgMapCacheShortcutTab.HiddenCaches));
+                    Assert.AreEqual(12, panel.DisplayedRowCount);
+                }
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
+        public void CacheAndShortcutHudPanel_ListsAllCachesAndShortcutsTracksProgressAndZeroLeak()
+        {
+            var root = new GameObject("MapCacheAndShortcutHudPanelTestRoot");
+            try
+            {
+                // Warm up one-time UGUI/font caches before steady-state leak baseline.
+                using (var warmupBoot = new RpgMapSceneBootstrapper(
+                    initialMapId: RpgWorldMapId.Soundwell,
+                    overrideTileSlices: new Sprite[] { null }))
+                using (var warmupPanel = new RpgMapCacheAndShortcutHudPanel(root.transform, warmupBoot))
+                {
+                    warmupPanel.Show();
+                    warmupPanel.TrySelectTab(RpgMapCacheShortcutTab.Shortcuts);
+                    warmupPanel.Hide();
+                }
+
+                int texBefore = Resources.FindObjectsOfTypeAll<Texture2D>().Length;
+                int spriteBefore = Resources.FindObjectsOfTypeAll<Sprite>().Length;
+
+                using (var boot = new RpgMapSceneBootstrapper(
+                    initialMapId: RpgWorldMapId.Soundwell,
+                    overrideTileSlices: new Sprite[] { null }))
+                using (var panel = new RpgMapCacheAndShortcutHudPanel(root.transform, boot))
+                {
+                    // Hidden panel rejects tab switch, incomplete filter, AND direct stale tab callbacks cleanly.
+                    Assert.IsFalse(panel.TrySelectTab(RpgMapCacheShortcutTab.Shortcuts));
+                    Assert.IsFalse(panel.TrySetIncompleteOnly(true));
+                    Button shortcutsTabBtn = root.transform
+                        .Find("MapCacheAndShortcutHudPanel/CacheShortcutModalBox/Tab_Shortcuts")
+                        .GetComponent<Button>();
+                    shortcutsTabBtn.onClick.Invoke();
+                    Assert.AreEqual(RpgMapCacheShortcutTab.HiddenCaches, panel.ActiveTab);
+
+                    Assert.IsTrue(panel.Show());
+                    Assert.AreEqual(RpgMapCacheShortcutTab.HiddenCaches, panel.ActiveTab);
+                    Assert.IsFalse(panel.IncompleteOnly);
+                    // Soundwell has 12 hidden caches and 4 shortcuts.
+                    Assert.AreEqual(12, panel.DisplayedRowCount);
+                    Assert.AreEqual(0, panel.LootedCacheCount);
+                    Assert.AreEqual(0, panel.UnlockedShortcutCount);
+                    Assert.AreEqual(12, panel.LastProgressSummary.TotalCacheCount);
+                    Assert.AreEqual(4, panel.LastProgressSummary.TotalShortcutCount);
+                    StringAssert.Contains("【秘藏与捷径】", panel.ProgressSummaryText);
+                    Assert.Greater(panel.RemainingCacheSaltSilver, 0);
+                    Assert.IsNotEmpty(panel.NearestIncompleteId);
+                    Assert.GreaterOrEqual(panel.NearestIncompleteDistanceTiles, 0f);
+                    Assert.IsFalse(string.IsNullOrEmpty(panel.NearestIncompleteLabelZh));
+                    StringAssert.Contains("未领补给盐银", panel.SummaryText);
+
+                    // Parent CanvasGroup lock prevents tab switch, incomplete filter, AND direct stale tab callbacks cleanly.
+                    CanvasGroup group = root.AddComponent<CanvasGroup>();
+                    group.interactable = false;
+                    Assert.IsFalse(panel.TrySelectTab(RpgMapCacheShortcutTab.Shortcuts));
+                    Assert.IsFalse(panel.TrySetIncompleteOnly(true));
+                    shortcutsTabBtn.onClick.Invoke();
+                    Assert.AreEqual(RpgMapCacheShortcutTab.HiddenCaches, panel.ActiveTab);
+                    Assert.IsFalse(panel.IncompleteOnly);
+                    group.interactable = true;
+
+                    // Switch to Shortcuts tab -> 4 shortcut rows.
+                    Assert.IsTrue(panel.TrySelectTab(RpgMapCacheShortcutTab.Shortcuts));
+                    Assert.AreEqual(RpgMapCacheShortcutTab.Shortcuts, panel.ActiveTab);
+                    Assert.AreEqual(4, panel.DisplayedRowCount);
+
+                    // Unlock shortcut sw_sc_entry_north at (380, 920) and verify counter & IncompleteOnly filter updates.
+                    Assert.IsTrue(boot.Driver.Facade.ActivityDirector.CachesAndShortcuts
+                        .TryUnlockNearbyShortcut(new Vector2(380.5f, 920.5f), 6f, out _));
+                    panel.Refresh();
+                    Assert.AreEqual(1, panel.UnlockedShortcutCount);
+                    Assert.AreEqual(1, panel.LastProgressSummary.UnlockedShortcutCount);
+                    Assert.AreEqual(3, panel.LastProgressSummary.LockedShortcutCount);
+                    Assert.AreEqual(4, panel.DisplayedRowCount);
+                    Assert.IsTrue(panel.HeaderText.Contains("捷径 1/4"));
+
+                    Assert.IsTrue(panel.TrySetIncompleteOnly(true));
+                    Assert.IsTrue(panel.IncompleteOnly);
+                    Assert.AreEqual(3, panel.DisplayedRowCount);
+                    Assert.IsNotEmpty(panel.NearestIncompleteId);
+                    Assert.IsFalse(string.IsNullOrEmpty(panel.NearestIncompleteLabelZh));
+
+                    Assert.IsTrue(panel.TrySetIncompleteOnly(false));
+                    Assert.AreEqual(4, panel.DisplayedRowCount);
+
+                    Assert.IsTrue(panel.Hide());
+                    Assert.IsFalse(panel.IsVisible);
+                    Assert.IsFalse(panel.TrySelectTab(RpgMapCacheShortcutTab.HiddenCaches));
+                }
+
+                Assert.AreEqual(0, root.transform.childCount);
+                Assert.LessOrEqual(Resources.FindObjectsOfTypeAll<Texture2D>().Length, texBefore);
+                Assert.LessOrEqual(Resources.FindObjectsOfTypeAll<Sprite>().Length, spriteBefore);
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+    }
+}

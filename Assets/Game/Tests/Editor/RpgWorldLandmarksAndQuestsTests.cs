@@ -9,7 +9,7 @@ namespace Rpg.Tests.Editor
     public sealed class RpgWorldLandmarksAndQuestsTests
     {
         [Test]
-        public void AllFourMapsMeet500xAreaScaleAndContainValidUniqueLandmarksAndQuests()
+        public void AllFourMapsMeetAreaScaleAndContainValidUniqueLandmarksAndQuests()
         {
             Assert.That(RpgExpandedWorldScale.AllSpecs.Count, Is.EqualTo(4));
 
@@ -21,9 +21,9 @@ namespace Rpg.Tests.Editor
             foreach (RpgExpandedMapSpec spec in RpgExpandedWorldScale.AllSpecs)
             {
                 Assert.That(spec.AreaMultiplier, Is.GreaterThanOrEqualTo(495f),
-                    spec.DisplayNameEn + " must be ~500x legacy area.");
+                    spec.DisplayNameEn + " must be ~world-map legacy area.");
                 Assert.That(spec.AreaMultiplier, Is.LessThanOrEqualTo(515f),
-                    spec.DisplayNameEn + " must stay close to 500x legacy area.");
+                    spec.DisplayNameEn + " must stay close to world-map legacy area.");
                 Assert.That(spec.ExpandedWidth % RpgLargeMapChunkRenderer.ChunkSizeTiles, Is.Zero,
                     spec.DisplayNameEn + " width should align cleanly to 32-tile chunks.");
                 Assert.That(spec.ExpandedHeight % RpgLargeMapChunkRenderer.ChunkSizeTiles, Is.Zero,
@@ -56,7 +56,7 @@ namespace Rpg.Tests.Editor
                 }
 
                 Assert.That(fastTravelCount, Is.GreaterThanOrEqualTo(5),
-                    spec.DisplayNameEn + " needs fast-travel beacons across 500x scale.");
+                    spec.DisplayNameEn + " needs fast-travel beacons across world-map.");
 
                 foreach (RpgLandmarkQuestDefinition quest in quests)
                 {

@@ -96,6 +96,40 @@ namespace Rpg.Tests.Editor
                     .Single(canvas => canvas.gameObject.name == "M00 memorial square canvas");
                 SoundwellSmokeHost.CaptureStoryCanvas(squareCanvas, "m00-memorial-square");
 
+                input.Press(keys.escapeKey);
+                yield return null;
+                input.Release(keys.escapeKey);
+                yield return null;
+                Assert.That(entry.MemorialSquareOpen, Is.True, "Escape must not leave M00.");
+                Assert.That(SoundwellInputAdapter.IsUiContextActive, Is.True);
+                Button resume = memorial.GetComponentsInChildren<Button>()
+                    .Single(button => button.name == "M00 pause resume");
+                Button returnToTitle = memorial.GetComponentsInChildren<Button>()
+                    .Single(button => button.name == "M00 pause return");
+                Assert.That(EventSystem.current.currentSelectedGameObject, Is.EqualTo(resume.gameObject));
+                SoundwellSmokeHost.CaptureStoryCanvas(squareCanvas, "m00-memorial-square-pause");
+
+                returnToTitle.onClick.Invoke();
+                Assert.That(entry.MemorialSquareOpen, Is.True, "The first Return only asks for confirmation.");
+                Assert.That(returnToTitle.GetComponentInChildren<Text>().text, Is.EqualTo("Confirm return"));
+                Assert.That(EventSystem.current.currentSelectedGameObject, Is.EqualTo(resume.gameObject));
+                returnToTitle.onClick.Invoke();
+                Assert.That(entry.MemorialSquareOpen, Is.True, "Same-frame Submit must not also confirm.");
+                resume.onClick.Invoke();
+                yield return null;
+                Assert.That(SoundwellInputAdapter.IsGameplayContextActive, Is.True);
+                Assert.That(resume.gameObject.activeInHierarchy, Is.False);
+
+                input.Press(gamepad.buttonEast);
+                yield return null;
+                input.Release(gamepad.buttonEast);
+                yield return null;
+                Assert.That(resume.gameObject.activeInHierarchy, Is.True, "Gamepad B must also pause.");
+                Assert.That(returnToTitle.GetComponentInChildren<Text>().text, Is.EqualTo("Return to title…"));
+                resume.onClick.Invoke();
+                yield return null;
+                Assert.That(entry.MemorialSquareOpen, Is.True);
+
                 Assert.That(memorial.Phase, Is.Zero);
                 Assert.That(memorial.CanInspectStatue, Is.False,
                     "The player must walk to the memorial before reading it.");

@@ -8,7 +8,7 @@ using UnityEngine;
 namespace Rpg.Tests.Editor
 {
     // The large tile-kind maps (Soundwell underground, M06 mine camp, Red
-    // Salt Harbor, Whitewater battle, M04 wharf, the 500x world) draw through
+    // Salt Harbor, Whitewater battle, M04 wharf, the world-map world) draw through
     // generated skins: every kind covered, varied per cell, walls with faces.
     public sealed class RpgTileSkinTests
     {

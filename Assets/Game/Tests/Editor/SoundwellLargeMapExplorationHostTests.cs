@@ -48,7 +48,12 @@ namespace Rpg.Tests.Editor
                 Assert.That(host.ZoneLabel.text, Is.EqualTo("下井入口"));
 
                 Vector2 initialMarker = host.MinimapHud.PlayerMarkerRect.anchoredPosition;
+                var facingTip = (RectTransform)host.MinimapHud.PlayerMarkerRect.Find("Player facing tip");
+                Assert.That(facingTip.anchoredPosition, Is.EqualTo(Vector2.down * 4f));
                 host.Step(Vector2.right, 0.1f, camObj.transform);
+                Assert.That(facingTip.anchoredPosition, Is.EqualTo(Vector2.right * 4f));
+                SoundwellSmokeHost.CaptureStoryCanvas(host.MinimapHud.Panel.GetComponentInParent<Canvas>(),
+                    "soundwell-exploration-minimap-facing");
                 Assert.That(host.MinimapHud.PlayerMarkerRect.anchoredPosition.x,
                     Is.GreaterThan(initialMarker.x));
                 Assert.That(host.HeroVisual.ActorObject.transform.localPosition.x,
