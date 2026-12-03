@@ -449,9 +449,16 @@ namespace Rpg.Soundwell
 
         protected Light2D NewPointLight(Transform parent, Color color, float radius, float intensity)
         {
-            var go = new GameObject(ObjectPrefix + " light", typeof(Light2D));
+            // Build the light switched off and switch it on once it is in
+            // place: a Light2D works out its shape, bounds and target layers
+            // when it wakes, and one woken at the origin as the default
+            // light type kept those until its next LateUpdate (a capture or
+            // the first frame after a time-of-day change showed the town's
+            // lanterns without any glow).
+            var go = new GameObject(ObjectPrefix + " light");
+            go.SetActive(false);
             go.transform.SetParent(parent, false);
-            var light = go.GetComponent<Light2D>();
+            var light = go.AddComponent<Light2D>();
             light.lightType = Light2D.LightType.Point;
             light.color = color;
             light.intensity = intensity;
@@ -459,6 +466,8 @@ namespace Rpg.Soundwell
             light.pointLightOuterRadius = radius;
             light.falloffIntensity = 0.72f;
             TargetAllSortingLayers(light);
+            go.SetActive(true);
+            RefreshLight(light);
             return light;
         }
 
@@ -506,6 +515,28 @@ namespace Rpg.Soundwell
             }
             if (worldCamera != null)
                 worldCamera.backgroundColor = BackgroundColor;
+        }
+
+        // Bring a light's mesh and bounds up to date now instead of at its
+        // next LateUpdate (URP keeps that update internal).
+        private static readonly MethodInfo LightLateUpdate = typeof(Light2D).GetMethod("LateUpdate",
+            BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+
+        internal static void RefreshLight(Light2D light)
+        {
+            if (light == null || !light.isActiveAndEnabled || LightLateUpdate == null ||
+                LightLateUpdate.GetParameters().Length != 0)
+                return;
+            LightLateUpdate.Invoke(light, null);
+        }
+
+        /// <summary>Bring every live light under this world up to date (captures, tests).</summary>
+        public void RefreshLights()
+        {
+            if (worldRoot == null)
+                return;
+            foreach (Light2D light in worldRoot.GetComponentsInChildren<Light2D>())
+                RefreshLight(light);
         }
 
         // Some URP versions start a code-created Light2D with no target

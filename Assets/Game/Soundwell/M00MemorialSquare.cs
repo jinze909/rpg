@@ -170,7 +170,7 @@ namespace Rpg.Soundwell
             var scaler = canvasObject.AddComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scaler.referenceResolution = new Vector2(960f, 540f);
-            scaler.matchWidthOrHeight = 0.5f;
+            SoundwellUiTheme.FitReferenceArea(scaler);
             canvasObject.AddComponent<GraphicRaycaster>();
 
             // Fit the authored 960x540 logical scene inside portrait and ultrawide
@@ -520,16 +520,16 @@ namespace Rpg.Soundwell
 
         private bool NearStage => WithinReach(StageX);
 
-        // CanvasScaler's geometric-mean factor leaves logical width
-        // sqrt(960*540*aspect) and height sqrt(960*540/aspect). Scale only
-        // the view, never the stored actor coordinates or Makinom facts.
+        // The shared screen fit (SoundwellUiTheme.LogicalCanvasSize) keeps
+        // the whole 960x540 view on screen. Scale only the view, never the
+        // stored actor coordinates or Makinom facts.
         public void LayoutForViewportAspect(float aspect)
         {
             if (authoredView == null || !(aspect > 0f) ||
                 float.IsNaN(aspect) || float.IsInfinity(aspect))
                 return;
-            float width = Mathf.Sqrt(960f * 540f * aspect);
-            float height = Mathf.Sqrt(960f * 540f / aspect);
+            float width = SoundwellUiTheme.LogicalCanvasSize(aspect).x;
+            float height = SoundwellUiTheme.LogicalCanvasSize(aspect).y;
             float scale = Mathf.Min(1f, Mathf.Min(width / 960f, height / 540f));
             if (scale < 1f)
                 scale *= 0.95f;

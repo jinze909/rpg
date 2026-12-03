@@ -123,17 +123,21 @@ namespace Rpg.Tests.Editor
             RectTransform authored = session.View.ContinueButton.transform.parent as RectTransform;
             Assert.That(authored, Is.Not.Null);
 
+            // The shared Expand fit keeps the whole view on screen at full
+            // size in portrait too; invalid aspects leave the scale alone.
+            authored.localScale = new Vector3(0.6f, 0.6f, 1f);
             session.LayoutForViewportAspect(9f / 16f);
             Vector3 portraitScale = authored.localScale;
-            Assert.That(portraitScale.x, Is.LessThan(1f));
+            Assert.That(portraitScale.x, Is.EqualTo(1f).Within(0.001f));
 
+            authored.localScale = new Vector3(0.6f, 0.6f, 1f);
             session.LayoutForViewportAspect(float.NaN);
             session.LayoutForViewportAspect(float.PositiveInfinity);
             session.LayoutForViewportAspect(0f);
-            Assert.That(authored.localScale, Is.EqualTo(portraitScale));
+            Assert.That(authored.localScale.x, Is.EqualTo(0.6f));
 
             session.LayoutForViewportAspect(16f / 9f);
-            Assert.That(authored.localScale.x, Is.GreaterThan(portraitScale.x));
+            Assert.That(authored.localScale.x, Is.EqualTo(1f).Within(0.001f));
 
             M00RollCallView staleView = session.View;
             Assert.That(staleView, Is.Not.Null);

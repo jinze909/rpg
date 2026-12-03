@@ -125,7 +125,7 @@ namespace Rpg.Soundwell
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scaler.referenceResolution = new Vector2(
                 SoundwellUiTheme.ReferenceWidth, SoundwellUiTheme.ReferenceHeight);
-            scaler.matchWidthOrHeight = 0.5f;
+            SoundwellUiTheme.FitReferenceArea(scaler);
 
             // The same HUD as Red Salt Harbor: a district badge in the top
             // left corner and an interact prompt above the bottom edge, both

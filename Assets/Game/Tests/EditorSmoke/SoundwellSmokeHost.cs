@@ -1799,19 +1799,51 @@ namespace Rpg.Soundwell
                 CaptureStoryCanvas(canvas, stage);
         }
 
+        /// <summary>
+        /// Screen shapes other than 16:9 that every fitted scene is captured
+        /// at: ultrawide 21:9 (2560x1080, 3440x1440), 16:10 laptops
+        /// (1920x1200, 2560x1600) and 4:3. Sizes are the logical canvas the
+        /// shared Expand fit gives them, at 1x.
+        /// </summary>
+        public static readonly (int Width, int Height, string Name)[] ScreenShapes =
+        {
+            (1280, 540, "21x9"), (960, 600, "16x10"), (960, 720, "4x3"),
+        };
+
+        /// <summary>Capture the S00 world and its canvas as a screen of another shape.</summary>
+        public static void CaptureWhitewaterAt(WhitewaterPrelude prelude, string stage, int width, int height)
+        {
+            var canvas = prelude.GetComponentsInChildren<Canvas>(true).SingleOrDefault(
+                candidate => candidate.gameObject.name == "S00 Whitewater playable canvas");
+            CaptureWorldWithCanvas(prelude.CrossingWorld, canvas, stage, width, height);
+        }
+
         // The live S00 is the tile-map world camera plus the dialogue canvas
         // on top. Render both through the world camera in one pass: the
         // overlay canvas is briefly presented on that camera, as the real
         // overlay is omitted by Camera.Render().
-        public static void CaptureWorldWithCanvas(RpgStageWorld world, Canvas canvas, string stage)
+        public static void CaptureWorldWithCanvas(RpgStageWorld world, Canvas canvas, string stage) =>
+            CaptureWorldWithCanvas(world, canvas, stage, 960, 540);
+
+        /// <summary>
+        /// Capture the world and canvas as a screen of width x height logical
+        /// pixels. Sizes other than 960x540 give the canvas the size the
+        /// shared Expand fit gives that screen shape (the views lay out for
+        /// that shape first: see ScreenShapes).
+        /// </summary>
+        public static void CaptureWorldWithCanvas(RpgStageWorld world, Canvas canvas, string stage,
+            int width, int height)
         {
             if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null)
                 return;
             Require(world != null && world.WorldCamera != null,
                 $"GameView evidence needs the live crossing world camera: {stage}");
-
-            const int width = 960;
-            const int height = 540;
+            Require(width >= 960 && height >= 540,
+                $"Captures cover at least the 960x540 reference area: {stage}");
+            bool reshaped = width != 960 || height != 540;
+            CanvasScaler scaler = canvas != null ? canvas.GetComponent<CanvasScaler>() : null;
+            CanvasScaler.ScaleMode previousScaleMode = scaler != null ? scaler.uiScaleMode : default;
+            float previousScaleFactor = scaler != null ? scaler.scaleFactor : 1f;
             Camera camera = world.WorldCamera;
             var target = RenderTexture.GetTemporary(width, height, 24);
             var previousActive = RenderTexture.active;
@@ -1830,6 +1862,10 @@ namespace Rpg.Soundwell
             try
             {
                 world.Sync();
+                // Lights made or switched on this frame (a time-of-day change
+                // just before the capture) would otherwise wait for their
+                // first LateUpdate.
+                world.RefreshLights();
                 // Clamp the framing for the 16:9 capture, not for whatever
                 // aspect the editor's Game view has: otherwise a target near
                 // the map edge shows background beyond the map.
@@ -1837,14 +1873,25 @@ namespace Rpg.Soundwell
                 world.SnapCameraToFocus();
                 if (pixelPerfect != null)
                     pixelPerfect.enabled = false;
-                camera.orthographicSize = SoundwellCameraRig.ReferenceHeight /
-                    (2f * SoundwellCameraRig.PixelsPerUnit);
+                // Pixel Perfect shows the 320x180 view at the largest whole
+                // zoom that fits, and the rest of a screen of another shape
+                // as extra world around it.
+                int zoom = Mathf.Max(1, Mathf.Min(width / 320, height / 180));
+                camera.orthographicSize = height / (2f * SoundwellCameraRig.PixelsPerUnit * zoom);
                 camera.targetTexture = target;
                 if (canvas != null)
                 {
                     canvas.renderMode = RenderMode.ScreenSpaceCamera;
                     canvas.worldCamera = camera;
                     canvas.planeDistance = 1f;
+                }
+                if (reshaped && scaler != null)
+                {
+                    // The capture target is exactly the logical canvas: 1x.
+                    scaler.uiScaleMode = CanvasScaler.ScaleMode.ConstantPixelSize;
+                    scaler.scaleFactor = 1f;
+                    scaler.enabled = false;
+                    scaler.enabled = true;
                 }
                 Canvas.ForceUpdateCanvases();
                 camera.Render();
@@ -1866,6 +1913,13 @@ namespace Rpg.Soundwell
                     canvas.renderMode = previousMode;
                     canvas.worldCamera = previousCamera;
                     canvas.planeDistance = previousPlane;
+                }
+                if (reshaped && scaler != null)
+                {
+                    scaler.uiScaleMode = previousScaleMode;
+                    scaler.scaleFactor = previousScaleFactor;
+                    scaler.enabled = false;
+                    scaler.enabled = true;
                 }
                 camera.targetTexture = previousTarget;
                 camera.transform.position = previousPosition;
@@ -1917,18 +1971,13 @@ namespace Rpg.Soundwell
                 $"The live Soundwell beast frame must remain a 16x24 Point-filtered 16-PPU sprite: {stage}.");
         }
 
-        public static void CaptureStoryCanvas(Canvas canvas, string stage)
+        // The tile-map world a story canvas is played over, if any.
+        private static RpgStageWorld PresentingWorld(Canvas canvas)
         {
-            if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null)
-                return;
             // Evidence shows each page as the player reads it, typed out in
-            // full (a capture taken the frame a line opens would be blank).
+            // full rather than blank when the line has just opened.
             if (canvas != null)
                 SoundwellDialoguePager.RevealPages(canvas.transform);
-            // A story scene that plays in a tile-map world (S00, M00) is
-            // captured as the player sees it: world camera plus its canvas.
-            // A scene that plays on location (over a held town walk) is a
-            // sibling of that world's owner and is captured the same way.
             RpgStageWorld world = null;
             if (canvas != null && canvas.transform.parent != null)
             {
@@ -1946,6 +1995,32 @@ namespace Rpg.Soundwell
                         world = candidate;
                 }
             }
+            return world;
+        }
+
+        /// <summary>
+        /// Capture a story scene played over a tile-map world as a screen of
+        /// another shape (see ScreenShapes); the scene lays itself out for
+        /// that shape first.
+        /// </summary>
+        public static void CaptureStoryCanvasAt(Canvas canvas, string stage, int width, int height)
+        {
+            if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null)
+                return;
+            RpgStageWorld world = PresentingWorld(canvas);
+            Require(world != null, $"Screen-shape captures need the scene's world: {stage}");
+            CaptureWorldWithCanvas(world, canvas, stage, width, height);
+        }
+
+        public static void CaptureStoryCanvas(Canvas canvas, string stage)
+        {
+            if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null)
+                return;
+            // A story scene that plays in a tile-map world (S00, M00) is
+            // captured as the player sees it: world camera plus its canvas.
+            // A scene that plays on location (over a held town walk) is a
+            // sibling of that world's owner and is captured the same way.
+            RpgStageWorld world = PresentingWorld(canvas);
             if (world != null)
             {
                 CaptureWorldWithCanvas(world, canvas, stage);

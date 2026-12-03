@@ -67,8 +67,8 @@ namespace Rpg.Tests.Editor
             {
                 var slots = (Vector2[])layout.Invoke(null, new object[] { aspect });
                 Assert.That(slots.Length, Is.EqualTo(9));
-                float halfWidth = 0.5f * Mathf.Sqrt(960f * 540f * aspect);
-                float halfHeight = 0.5f * Mathf.Sqrt(960f * 540f / aspect);
+                float halfWidth = 0.5f * SoundwellUiTheme.LogicalCanvasSize(aspect).x;
+                float halfHeight = 0.5f * SoundwellUiTheme.LogicalCanvasSize(aspect).y;
                 for (int choice = 4; choice <= 6; choice++)
                 {
                     Assert.That(Mathf.Abs(slots[choice].x) + 116f,

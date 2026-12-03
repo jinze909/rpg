@@ -202,7 +202,7 @@ namespace Rpg.Soundwell
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scaler.referenceResolution = new Vector2(
                 SoundwellUiTheme.ReferenceWidth, SoundwellUiTheme.ReferenceHeight);
-            scaler.matchWidthOrHeight = 0.5f;
+            SoundwellUiTheme.FitReferenceArea(scaler);
 
             var zoneHolder = new GameObject("Soundwell zone badge", typeof(RectTransform));
             zoneHolder.transform.SetParent(hudCanvasObject.transform, false);

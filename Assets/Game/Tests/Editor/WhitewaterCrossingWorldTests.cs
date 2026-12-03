@@ -226,6 +226,16 @@ namespace Rpg.Tests.Editor
                 for (int i = 0; i < 3; i++)
                     yield return null;
                 SoundwellSmokeHost.CaptureWhitewater(prelude, "s00-world-roll-call");
+                // The same moment on other screen shapes: the whole stage
+                // stays on screen at full size, the extra room goes to the
+                // sides (21:9) or above and below (16:10, 4:3).
+                foreach (var shape in SoundwellSmokeHost.ScreenShapes)
+                {
+                    prelude.LayoutForAspect((float)shape.Width / shape.Height);
+                    SoundwellSmokeHost.CaptureWhitewaterAt(prelude, "s00-world-roll-call-" + shape.Name,
+                        shape.Width, shape.Height);
+                }
+                prelude.LayoutForAspect(0f);
 
                 Click(prelude, "S00 choice 0"); // answer the roll call
                 Click(prelude, "S00 choice 0"); // ask about the wrench

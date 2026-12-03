@@ -179,6 +179,7 @@ namespace Rpg.Soundwell
                 if (light.Light.gameObject.activeSelf != lit)
                     light.Light.gameObject.SetActive(lit);
                 light.Light.intensity = BaseIntensity(light);
+                RefreshLight(light.Light);
             }
             for (int i = 0; i < crowd.Count; i++)
                 if (crowd[i].Renderer != null)

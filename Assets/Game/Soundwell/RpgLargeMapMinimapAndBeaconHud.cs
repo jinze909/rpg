@@ -218,7 +218,7 @@ namespace Rpg.Soundwell
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scaler.referenceResolution = new Vector2(
                 SoundwellUiTheme.ReferenceWidth, SoundwellUiTheme.ReferenceHeight);
-            scaler.matchWidthOrHeight = 0.5f;
+            SoundwellUiTheme.FitReferenceArea(scaler);
 
             var holder = new GameObject("Minimap panel", typeof(RectTransform));
             holder.transform.SetParent(canvasObject.transform, false);

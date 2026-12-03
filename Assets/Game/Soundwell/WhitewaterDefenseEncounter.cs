@@ -727,7 +727,7 @@ namespace Rpg.Soundwell
             var scaler = hud.gameObject.AddComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scaler.referenceResolution = new Vector2(960f, 540f);
-            scaler.matchWidthOrHeight = 0.5f;
+            SoundwellUiTheme.FitReferenceArea(scaler);
             hud.gameObject.AddComponent<GraphicRaycaster>();
 
             art = RpgPixelArtManifest.LoadDefault();
@@ -808,10 +808,10 @@ namespace Rpg.Soundwell
             aspect = float.IsNaN(aspect) || float.IsInfinity(aspect) || aspect <= 0f
                 ? 16f / 9f : aspect;
             layoutAspect = aspect;
-            // The canvas scales 960x540 by matching width and height half
-            // way, so its visible extent follows the aspect.
-            float halfWidth = 0.5f * Mathf.Sqrt(960f * 540f * aspect);
-            float halfHeight = 0.5f * Mathf.Sqrt(960f * 540f / aspect);
+            // The canvas keeps the whole 960x540 area on screen and extends
+            // on one side (SoundwellUiTheme.LogicalCanvasSize).
+            float halfWidth = 0.5f * SoundwellUiTheme.LogicalCanvasSize(aspect).x;
+            float halfHeight = 0.5f * SoundwellUiTheme.LogicalCanvasSize(aspect).y;
             const float margin = 14f;
             bool compact = aspect <= 1.35f;
 

@@ -53,7 +53,7 @@ namespace Rpg.Soundwell
             var scaler = canvasObject.AddComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scaler.referenceResolution = new Vector2(ReferenceWidth, ReferenceHeight);
-            scaler.matchWidthOrHeight = 0.5f;
+            FitReferenceArea(scaler);
             canvasObject.AddComponent<GraphicRaycaster>();
 
             CreatePanel(canvas.transform, canvasName + " backdrop",
@@ -246,15 +246,55 @@ namespace Rpg.Soundwell
             return border;
         }
 
+        // ------------------------------------------------------ screen fit
+        //
+        // Every canvas scales the 960x540 reference area to the screen with
+        // CanvasScaler's Expand mode: the whole reference area is always on
+        // screen at the largest size that fits, and a screen of another
+        // shape gets extra room on one side only (16:10 and 4:3 are taller,
+        // 21:9 and 32:9 are wider). The old geometric-mean match (0.5)
+        // instead cut the height to 467 on 21:9 and the width to 832 on
+        // 4:3, so a 900-wide dialogue box or a bottom-row button ran off
+        // the screen and every view had to shrink itself to compensate.
+        // Edge-anchored HUD then sits at the real screen edges and the story
+        // panels stay centred at full size on every monitor.
+
+        /// <summary>Use the shared screen fit (Expand) on a canvas scaler.</summary>
+        public static void FitReferenceArea(CanvasScaler scaler)
+        {
+            if (scaler == null)
+                return;
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(ReferenceWidth, ReferenceHeight);
+            scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
+            scaler.matchWidthOrHeight = 0.5f;
+        }
+
+        /// <summary>
+        /// The canvas size, in reference units, that a screen of this shape
+        /// gets: never smaller than 960x540 on either side.
+        /// </summary>
+        public static Vector2 LogicalCanvasSize(float aspect)
+        {
+            if (!(aspect > 0f) || float.IsNaN(aspect) || float.IsInfinity(aspect))
+                aspect = ReferenceWidth / ReferenceHeight;
+            return new Vector2(Mathf.Max(ReferenceWidth, ReferenceHeight * aspect),
+                Mathf.Max(ReferenceHeight, ReferenceWidth / aspect));
+        }
+
+        /// <summary>
+        /// Fit a 960x540 authored panel into the canvas of a screen of this
+        /// shape. With the Expand fit the whole reference area is always on
+        /// screen, so the panel keeps its full size; invalid aspects leave it
+        /// untouched.
+        /// </summary>
         public static void ApplyViewportAspectScale(RectTransform authoredPanel, float aspect)
         {
             if (authoredPanel == null || !(aspect > 0f) || float.IsNaN(aspect) ||
                 float.IsInfinity(aspect))
                 return;
-            float width = Mathf.Sqrt(ReferenceWidth * ReferenceHeight * aspect);
-            float height = Mathf.Sqrt(ReferenceWidth * ReferenceHeight / aspect);
-            float scale = Mathf.Min(1f, Mathf.Min(width / ReferenceWidth, height / ReferenceHeight));
-            if (scale < 1f) scale *= 0.95f;
+            Vector2 canvas = LogicalCanvasSize(aspect);
+            float scale = Mathf.Min(1f, Mathf.Min(canvas.x / ReferenceWidth, canvas.y / ReferenceHeight));
             authoredPanel.localScale = new Vector3(scale, scale, 1f);
         }
 

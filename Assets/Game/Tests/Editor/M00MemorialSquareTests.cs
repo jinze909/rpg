@@ -211,6 +211,13 @@ namespace Rpg.Tests.Editor
                 AssertStageDialogueDoesNotOverlapNarration(memorial);
                 AssertChoicePanelDoesNotCoverPlayableWorld(memorial, "M00 Xiaodou in oversized uniform");
                 SoundwellSmokeHost.CaptureStoryCanvas(squareCanvas, "m00-memorial-square-choices");
+                foreach (var shape in SoundwellSmokeHost.ScreenShapes)
+                {
+                    memorial.LayoutForViewportAspect((float)shape.Width / shape.Height);
+                    SoundwellSmokeHost.CaptureStoryCanvasAt(squareCanvas,
+                        "m00-memorial-square-choices-" + shape.Name, shape.Width, shape.Height);
+                }
+                memorial.LayoutForViewportAspect((float)Mathf.Max(1, Screen.width) / Mathf.Max(1, Screen.height));
 
                 memorial.GetComponentsInChildren<Button>(true)
                     .Single(button => button.gameObject.name == "M00 choice 0")
@@ -533,8 +540,8 @@ namespace Rpg.Tests.Editor
             {
                 memorial.LayoutForViewportAspect(aspect);
                 float scale = authored.localScale.x;
-                float halfWidth = 0.5f * Mathf.Sqrt(960f * 540f * aspect);
-                float halfHeight = 0.5f * Mathf.Sqrt(960f * 540f / aspect);
+                float halfWidth = 0.5f * SoundwellUiTheme.LogicalCanvasSize(aspect).x;
+                float halfHeight = 0.5f * SoundwellUiTheme.LogicalCanvasSize(aspect).y;
                 Assert.That(scale, Is.GreaterThan(0f));
                 Assert.That(authored.localScale.y, Is.EqualTo(scale).Within(0.0001f));
                 foreach (RectTransform rect in rects)
