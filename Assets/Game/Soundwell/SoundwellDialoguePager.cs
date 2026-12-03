@@ -26,6 +26,10 @@ namespace Rpg.Soundwell
         // ~25 ms a character, as dialogue-UI guides recommend (30-50 ms per
         // character for reading pace), with pauses after punctuation.
         public static float CharactersPerSecond = 40f;
+
+        // The typing speed the reader chose in the pause menu
+        // (SoundwellTextSpeed) applied to the base speed; 0 is instant.
+        private static float TypingSpeed => SoundwellTextSpeed.Scale(CharactersPerSecond);
         /// <summary>Extra beats (in characters) after sentence ends and after commas.</summary>
         public const int SentencePause = 8, CommaPause = 3;
 
@@ -266,7 +270,7 @@ namespace Rpg.Soundwell
             {
                 page++;
                 pageShownAt = Time.unscaledTime;
-                revealedAll = CharactersPerSecond <= 0f;
+                revealedAll = TypingSpeed <= 0f;
             }
             Render();
             RefreshNameplate();
@@ -341,7 +345,7 @@ namespace Rpg.Soundwell
                 {
                     page = 0;
                     pageShownAt = Time.unscaledTime;
-                    revealedAll = CharactersPerSecond <= 0f || string.IsNullOrEmpty(paged);
+                    revealedAll = TypingSpeed <= 0f || string.IsNullOrEmpty(paged);
                 }
                 page = Mathf.Clamp(page, 0, Mathf.Max(0, pages.Count - 1));
                 if (!sameText)
@@ -350,8 +354,8 @@ namespace Rpg.Soundwell
                     FocusNext();
                 }
             }
-            if (!revealedAll && CharactersPerSecond > 0f &&
-                TypedCount(Spoken(CurrentPage, Speakers), (Time.unscaledTime - pageShownAt) * CharactersPerSecond) >=
+            if (!revealedAll && TypingSpeed > 0f &&
+                TypedCount(Spoken(CurrentPage, Speakers), (Time.unscaledTime - pageShownAt) * TypingSpeed) >=
                 Spoken(CurrentPage, Speakers).Length)
                 revealedAll = true;
             Render();
@@ -512,7 +516,7 @@ namespace Rpg.Soundwell
             string current = Spoken(CurrentPage, Speakers);
             int shown = revealedAll
                 ? current.Length
-                : TypedCount(current, (Time.unscaledTime - pageShownAt) * CharactersPerSecond);
+                : TypedCount(current, (Time.unscaledTime - pageShownAt) * TypingSpeed);
             // Hidden characters keep their place (transparent), so words do
             // not jump lines while the page types out.
             string display = shown >= current.Length
