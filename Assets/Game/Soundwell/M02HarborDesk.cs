@@ -220,23 +220,23 @@ namespace Rpg.Soundwell
                 throw new InvalidOperationException("Begin the M02 office before rendering dialogue.");
 
             string initial = chinese
-                ? "韩峤拨了拨算盘：“第一条船我能作保，但船坞只认港务署盖印的文书。”\n他推来一份镜湾赎人文书：鲁斯正把战俘改记成债工，要赶在监察船抵达前拆散转运。伊蕾能给出合法登岛窗口，却管不了私人押运队。"
+                ? "韩峤拨了拨算盘：“第一条船我能作保，\n但船坞只认港务署盖印的文书。”\n他推来一份镜湾赎人文书：\n鲁斯正把战俘改记成债工，要赶在监察船抵达前拆散转运。\n伊蕾能给出合法登岛窗口，却管不了私人押运队。"
                 : "Han Qiao works his abacus. 'I can vouch for one ship, but the dock needs stamped papers.'\nHe slides over a ransom warrant from Mirror Bay: Rus is relabeling prisoners as bonded laborers and moving them before the inspection ship arrives. Ilei can arrange lawful landing, but cannot command private escorts.";
 
             if (desk.LivingRegistryStamped)
                 return initial + (chinese
-                    ? "\n你的活人户籍呈文已经盖印。第一条官船可以备着，走哪条航路仍由你定。"
+                    ? "\n你的活人户籍呈文已经盖印。\n第一条官船可以备着，走哪条航路仍由你定。"
                     : "\nYour living-registration papers bear the seal. The first official ship can be held for you. The route is still yours to choose.");
             if (desk.PriorPensionChoice == M01PensionChoice.RegisterLivingIdentity)
                 return initial + (chinese
-                    ? "\n你在西巷决定恢复活人户籍，呈文还在你手里，等着递交。"
+                    ? "\n你在西巷决定恢复活人户籍，\n呈文还在你手里，等着递交。"
                     : "\nIn West Lane you decided to restore your living registration. You still have the papers in hand, ready to present.");
             if (desk.PriorPensionChoice == M01PensionChoice.KeepIdentityUnregistered)
                 return initial + (chinese
-                    ? "\n你在西巷答应姜婶暂不登记。韩峤收起船坞的文书：“商船和旧部的护卫，你都还可以问。”"
+                    ? "\n你在西巷答应姜婶暂不登记。\n韩峤收起船坞的文书：“商船和旧部的护卫，你都还可以问。”"
                     : "\nIn West Lane you agreed to stay off the register. Han Qiao sets the dock papers aside. 'You can still ask about a merchant ship or an escort from the old brigade.'");
             return initial + (chinese
-                ? "\n韩峤：“失踪归还的申请可以先递。要批，我得有凭据，或有你协理移交的约定。等这份文书盖了印，船坞也认。”"
+                ? "\n韩峤：“失踪归还的申请可以先递。\n要批，我得有凭据，或有你协理移交的约定。\n等这份文书盖了印，船坞也认。”"
                 : "\nHan Qiao: 'You can file a missing-return petition now. I need evidence or your help checking the transfer list before I can approve it. Once it bears my seal, the dock will take it.'");
         }
 
@@ -246,19 +246,19 @@ namespace Rpg.Soundwell
             {
                 case M02HarborDeskAction.PresentLivingRegistration:
                     return chinese
-                        ? "你递上用真名恢复户籍的呈文。韩峤当场盖印：第一条官船给你备着，但尚未选定实际航路。"
+                        ? "你递上用真名恢复户籍的呈文。韩峤当场盖印：\n第一条官船给你备着，但尚未选定实际航路。"
                         : "You present your living-registration petition under your real name. Han Qiao stamps it and offers to prepare the first official ship; no voyage route is chosen yet.";
                 case M02HarborDeskAction.AskAboutQiQueShip:
                     return chinese
-                        ? "韩峤：祁雀的船贷下个月初五到期，船还押在港务署，我管着债权。她没跟你说？"
+                        ? "韩峤：祁雀的船贷下个月初五到期，\n船还押在港务署，我管着债权。她没跟你说？"
                         : "Han Qiao: 'Qi Que's ship loan comes due on the fifth of next month. Her ship is still mortgaged at this office, and I hold the account. She didn't tell you?'";
                 case M02HarborDeskAction.AskAboutLuJunEscort:
                     return chinese
-                        ? "陆钧的旧部能出护卫和矿营线人，但他们要求公开挂第三旅旧军旗。能谈，不代表你已经选了这条船。"
+                        ? "陆钧的旧部能出护卫和矿营线人，\n但他们要求公开挂第三旅旧军旗。能谈，不代表你已经选了这条船。"
                         : "Lu Jun's former soldiers can provide escorts and mine contacts, but insist on openly flying the Third Brigade flag. Asking about them does not choose that ship.";
                 case M02HarborDeskAction.AssistTransferList:
                     return chinese
-                        ? "你答应替韩峤协理赎俘移交，核对镜湾来的名单。伊蕾能提供合法登岛窗口，不能命令私人押运队。此事不自动批准“失踪归还”。"
+                        ? "你答应替韩峤协理赎俘移交，核对镜湾来的名单。\n伊蕾能提供合法登岛窗口，不能命令私人押运队。\n此事不自动批准“失踪归还”。"
                         : "You agree to help verify the transferred captive list. Ilei can offer a lawful landing window but cannot command private escorts. This does not approve a missing-return petition.";
                 default:
                     throw new ArgumentOutOfRangeException(nameof(action), action, null);
