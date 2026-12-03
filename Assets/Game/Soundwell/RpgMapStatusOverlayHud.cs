@@ -40,9 +40,7 @@ namespace Rpg.Soundwell
             canvas.sortingOrder = 25;
 
             var scaler = _rootObject.AddComponent<CanvasScaler>();
-            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution = new Vector2(ReferenceWidth, ReferenceHeight);
-            scaler.matchWidthOrHeight = 0.5f;
+            SoundwellUiTheme.FitReferenceArea(scaler, new Vector2(ReferenceWidth, ReferenceHeight));
 
             Font font = ResolveUiFont();
 
@@ -81,14 +79,24 @@ namespace Rpg.Soundwell
         private const float StatusHeight = 56f;
         private const float StackedRowTop = 80f;
 
-        private static float AvailableWidth(float aspect) =>
-            Mathf.Max(1f, Mathf.Sqrt(ReferenceWidth * ReferenceHeight * aspect) - 2f * SidePadding);
+        /// <summary>
+        /// The overlay's canvas size for a screen of this shape. Like every
+        /// world-map HUD it uses the shared Expand fit of its 1280x720
+        /// reference, so it is never narrower than 1280 or shorter than 720.
+        /// </summary>
+        internal static Vector2 LogicalCanvasSize(float aspect) =>
+            SoundwellUiTheme.LogicalCanvasSize(aspect, new Vector2(ReferenceWidth, ReferenceHeight));
 
-        internal static float BottomInWidthMatchedCanvas(float aspect)
-        {
-            float localBottom = (AvailableWidth(aspect) < 916f ? StackedRowTop : SidePadding) + StatusHeight;
-            return localBottom * Mathf.Sqrt((ReferenceWidth / ReferenceHeight) / aspect);
-        }
+        private static float AvailableWidth(float aspect) =>
+            Mathf.Max(1f, LogicalCanvasSize(aspect).x - 2f * SidePadding);
+
+        /// <summary>
+        /// Lower edge of the status rows, measured down from the top of the
+        /// canvas. The other 1280x720 map HUD canvases share this Expand fit,
+        /// so the value is already in their units.
+        /// </summary>
+        internal static float StatusRowsBottom(float aspect) =>
+            (AvailableWidth(aspect) < 916f ? StackedRowTop : SidePadding) + StatusHeight;
 
         private static float CurrentAspect() =>
             (float)Mathf.Max(1, Screen.width) / Mathf.Max(1, Screen.height);
@@ -100,9 +108,8 @@ namespace Rpg.Soundwell
                 return;
 
             _lastAspect = aspect;
-            // Width under the CanvasScaler's equal-width/height match. Keep
-            // legible rows on a narrow screen instead of shrinking the entire
-            // overlay to 1280 logical pixels across.
+            // Canvas width under the shared Expand fit. Stack the waypoint row
+            // under the district row whenever both no longer fit side by side.
             float available = AvailableWidth(aspect);
             bool compact = available < 916f;
             _environmentPanel.sizeDelta = new Vector2(Mathf.Min(440f, available), StatusHeight);

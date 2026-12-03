@@ -70,17 +70,34 @@ namespace Rpg.Tests.Editor
                     Assert.IsFalse(ctrl.Bootstrapper.Driver.Facade.Session.MinimapHud.IsOverviewMode);
                     Canvas.ForceUpdateCanvases();
                     var actualDockPanel = (RectTransform)panel;
-                    ctrl.QuickMenuDockHud.LayoutForViewportAspect(320f / 800f);
-                    // The compact status rows end at 136 units on their 50/50
-                    // canvas. Convert to the dock's width-matched reference.
-                    float statusBottomInDockUnits = 136f * Mathf.Sqrt((1280f / 720f) / (320f / 800f));
+                    // The dock and the status rows share the 1280x720 Expand fit,
+                    // so the status rows' lower edge is already in dock units.
+                    var statusScaler = statusRoot.GetComponent<CanvasScaler>();
+                    Assert.IsNotNull(statusScaler);
+                    Assert.AreEqual(dockScaler.referenceResolution, statusScaler.referenceResolution);
+                    Assert.AreEqual(CanvasScaler.ScreenMatchMode.Expand, dockScaler.screenMatchMode);
+                    Assert.AreEqual(CanvasScaler.ScreenMatchMode.Expand, statusScaler.screenMatchMode);
+                    Assert.AreEqual(CanvasScaler.ScreenMatchMode.Expand, mapScaler.screenMatchMode);
+                    const float portrait = 320f / 800f;
+                    ctrl.QuickMenuDockHud.LayoutForViewportAspect(portrait);
+                    ctrl.Bootstrapper.StatusHud.LayoutForViewportAspect(portrait);
+                    float statusBottomInDockUnits = 0f;
+                    foreach (string statusName in new[] { "EnvironmentStatusPanel", "WaypointEconomyPanel" })
+                    {
+                        var status = (RectTransform)statusRoot.Find(statusName);
+                        Assert.AreEqual(1f, status.pivot.y, statusName);
+                        statusBottomInDockUnits = Mathf.Max(statusBottomInDockUnits,
+                            -status.anchoredPosition.y + status.sizeDelta.y);
+                    }
                     Assert.GreaterOrEqual(-actualDockPanel.anchoredPosition.y,
-                        statusBottomInDockUnits + 12f, "Portrait shortcuts must not cover the stacked status row.");
+                        statusBottomInDockUnits + 12f, "Portrait shortcuts must not cover the status rows.");
                     Assert.AreEqual(16f, actualDockPanel.anchoredPosition.x,
                         "Narrow layout must keep horizontal clearance from the expanded map.");
                     ctrl.QuickMenuDockHud.LayoutForViewportAspect(1920f / 1080f);
                     Assert.AreEqual(-84f, actualDockPanel.anchoredPosition.y);
                     ctrl.QuickMenuDockHud.LayoutForViewportAspect(
+                        (float)Mathf.Max(1, Screen.width) / Mathf.Max(1, Screen.height));
+                    ctrl.Bootstrapper.StatusHud.LayoutForViewportAspect(
                         (float)Mathf.Max(1, Screen.width) / Mathf.Max(1, Screen.height));
                     Canvas.ForceUpdateCanvases();
                     var labels = panel.GetComponentsInChildren<Text>();

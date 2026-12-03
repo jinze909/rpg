@@ -67,10 +67,9 @@ namespace Rpg.Soundwell
             _canvas.pixelPerfect = true;
 
             var scaler = _rootObject.AddComponent<CanvasScaler>();
-            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             // Use the native 960x540 acceptance frame as the design size; avoid
             // rendering CJK text at fractional sub-12-pixel glyph sizes there.
-            scaler.referenceResolution = new Vector2(960f, 540f);
+            SoundwellUiTheme.FitReferenceArea(scaler, new Vector2(960f, 540f));
 
             GameObject modal = CreateBox(
                 _rootObject.transform,

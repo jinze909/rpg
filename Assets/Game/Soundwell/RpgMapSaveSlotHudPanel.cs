@@ -62,8 +62,7 @@ namespace Rpg.Soundwell
             _canvas.pixelPerfect = true;
 
             var scaler = _rootObject.AddComponent<CanvasScaler>();
-            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution = new Vector2(960f, 540f);
+            SoundwellUiTheme.FitReferenceArea(scaler, new Vector2(960f, 540f));
 
             GameObject modal = CreateBox(
                 _rootObject.transform,

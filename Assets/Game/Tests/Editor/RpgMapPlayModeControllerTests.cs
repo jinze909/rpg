@@ -182,6 +182,50 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void PlayModeController_EveryMapHudCanvasUsesTheSharedExpandFit()
+        {
+            var hostGo = new GameObject("MapHudScreenFitTestHost");
+            var ctrl = hostGo.AddComponent<RpgMapPlayModeController>();
+            try
+            {
+                ctrl.Initialize(
+                    overrideMap: RpgWorldMapId.Soundwell,
+                    saveStorage: new RpgMapInMemorySaveSlotStorage(),
+                    overrideTileSlices: new Sprite[] { null });
+                var uiRoot = hostGo.transform.Find("MapPlayModeUiRoot");
+                Assert.IsNotNull(uiRoot);
+                var scalers = new List<UnityEngine.UI.CanvasScaler>(
+                    uiRoot.GetComponentsInChildren<UnityEngine.UI.CanvasScaler>(true));
+                Assert.AreEqual(19, scalers.Count, "Every modal, dock and HUD bar canvas has a scaler.");
+
+                // The status rows and the minimap live on the map driver.
+                Transform driver = ctrl.Bootstrapper.Driver.transform;
+                var statusRoot = driver.Find("MapStatusOverlayHud");
+                var mapRoot = driver.Find("RpgMapMinimapHud_" + RpgWorldMapId.Soundwell);
+                Assert.IsNotNull(statusRoot);
+                Assert.IsNotNull(mapRoot);
+                scalers.Add(statusRoot.GetComponent<UnityEngine.UI.CanvasScaler>());
+                scalers.Add(mapRoot.GetComponent<UnityEngine.UI.CanvasScaler>());
+
+                foreach (var scaler in scalers)
+                {
+                    Assert.IsNotNull(scaler);
+                    string name = scaler.gameObject.name;
+                    Assert.AreEqual(UnityEngine.UI.CanvasScaler.ScaleMode.ScaleWithScreenSize, scaler.uiScaleMode, name);
+                    Assert.AreEqual(UnityEngine.UI.CanvasScaler.ScreenMatchMode.Expand, scaler.screenMatchMode, name);
+                    Vector2 reference = scaler.referenceResolution;
+                    Assert.IsTrue(reference == new Vector2(1280f, 720f) || reference == new Vector2(960f, 540f),
+                        name + " keeps its authored reference, got " + reference);
+                }
+            }
+            finally
+            {
+                ctrl.Shutdown();
+                UnityEngine.Object.DestroyImmediate(hostGo);
+            }
+        }
+
+        [Test]
         public void PlayModeController_CampMerchantSharesWalletStockAndReputationWithSave()
         {
             var hostGo = new GameObject("MapSharedCampStoreTestHost");

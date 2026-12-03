@@ -277,15 +277,27 @@ namespace Rpg.Soundwell
         // 4:3, so a 900-wide dialogue box or a bottom-row button ran off
         // the screen and every view had to shrink itself to compensate.
         // Edge-anchored HUD then sits at the real screen edges and the story
-        // panels stay centred at full size on every monitor.
+        // panels stay centred at full size on every monitor. The world-map
+        // HUD canvases keep their own 1280x720 or 960x540 reference and use
+        // the same Expand fit through the overloads that take a reference.
 
         /// <summary>Use the shared screen fit (Expand) on a canvas scaler.</summary>
         public static void FitReferenceArea(CanvasScaler scaler)
         {
+            FitReferenceArea(scaler, new Vector2(ReferenceWidth, ReferenceHeight));
+        }
+
+        /// <summary>
+        /// Use the shared screen fit (Expand) on a canvas scaler that keeps
+        /// its own reference resolution (the world-map HUD canvases are
+        /// authored at 1280x720 or 960x540).
+        /// </summary>
+        public static void FitReferenceArea(CanvasScaler scaler, Vector2 referenceResolution)
+        {
             if (scaler == null)
                 return;
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution = new Vector2(ReferenceWidth, ReferenceHeight);
+            scaler.referenceResolution = referenceResolution;
             scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
             scaler.matchWidthOrHeight = 0.5f;
         }
@@ -296,10 +308,21 @@ namespace Rpg.Soundwell
         /// </summary>
         public static Vector2 LogicalCanvasSize(float aspect)
         {
+            return LogicalCanvasSize(aspect, new Vector2(ReferenceWidth, ReferenceHeight));
+        }
+
+        /// <summary>
+        /// The canvas size, in reference units, that a screen of this shape
+        /// gets under the Expand fit of the given reference resolution: never
+        /// smaller than the reference on either side. Invalid aspects use the
+        /// reference's own shape.
+        /// </summary>
+        public static Vector2 LogicalCanvasSize(float aspect, Vector2 referenceResolution)
+        {
             if (!(aspect > 0f) || float.IsNaN(aspect) || float.IsInfinity(aspect))
-                aspect = ReferenceWidth / ReferenceHeight;
-            return new Vector2(Mathf.Max(ReferenceWidth, ReferenceHeight * aspect),
-                Mathf.Max(ReferenceHeight, ReferenceWidth / aspect));
+                aspect = referenceResolution.x / referenceResolution.y;
+            return new Vector2(Mathf.Max(referenceResolution.x, referenceResolution.y * aspect),
+                Mathf.Max(referenceResolution.y, referenceResolution.x / aspect));
         }
 
         /// <summary>
