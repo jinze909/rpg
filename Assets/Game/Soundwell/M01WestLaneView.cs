@@ -20,9 +20,9 @@ namespace Rpg.Soundwell
     /// </summary>
     public sealed class M01WestLaneView : IDisposable
     {
-        private static readonly Color Ink = new Color(0.12f, 0.17f, 0.20f);
-        private static readonly Color Paper = new Color(0.91f, 0.88f, 0.79f);
-        private static readonly Color Brass = new Color(0.57f, 0.37f, 0.18f);
+        private static readonly Color Ink = SoundwellUiTheme.CardInkColor;
+        private static readonly Color Paper = SoundwellUiTheme.CardPaperColor;
+        private static readonly Color Brass = SoundwellUiTheme.CardAccentColor;
 
         private readonly M00RollCallOutcome identity;
         private readonly bool xiaodouPrompted;

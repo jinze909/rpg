@@ -11,11 +11,11 @@ namespace Rpg.Soundwell
     /// </summary>
     public sealed class M00RollCallView : IDisposable
     {
-        private static readonly Color Ink = new Color(0.10f, 0.15f, 0.18f);
-        private static readonly Color Paper = new Color(0.91f, 0.89f, 0.80f);
-        private static readonly Color Gold = new Color(0.60f, 0.39f, 0.17f);
-        private static readonly Color ButtonInk = new Color(0.16f, 0.23f, 0.26f);
-        private static readonly Color ButtonFill = new Color(0.82f, 0.84f, 0.80f);
+        private static readonly Color Ink = SoundwellUiTheme.CardInkColor;
+        private static readonly Color Paper = SoundwellUiTheme.CardPaperColor;
+        private static readonly Color Gold = SoundwellUiTheme.CardAccentColor;
+        private static readonly Color ButtonInk = SoundwellUiTheme.CardInkColor;
+        private static readonly Color ButtonFill = SoundwellUiTheme.CardButtonColor;
 
         private readonly M00RollCallSequence sequence;
         private readonly GameObject canvasObject;

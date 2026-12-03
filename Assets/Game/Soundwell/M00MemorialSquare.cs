@@ -340,16 +340,11 @@ namespace Rpg.Soundwell
             rollCallButton.gameObject.SetActive(false);
         }
 
-        // The selected answer glows brass so a pad player always sees it.
+        // The theme's button tint already glows brass on focus
+        // (SoundwellUiTheme.ButtonTint); keep pad navigation automatic.
         private static void HighlightSelection(Button button)
         {
             button.navigation = new Navigation { mode = Navigation.Mode.Automatic };
-            ColorBlock colors = button.colors;
-            colors.normalColor = Color.white;
-            colors.highlightedColor = new Color(1f, 0.91f, 0.69f);
-            colors.selectedColor = new Color(1f, 0.84f, 0.54f);
-            colors.pressedColor = new Color(0.88f, 0.68f, 0.39f);
-            button.colors = colors;
         }
 
         // Size the choice column to the rows it shows (the roll call is one).
@@ -560,7 +555,9 @@ namespace Rpg.Soundwell
                     "台下有人笑，孩子红了脸。");
                 crowdLine.gameObject.SetActive(true);
                 childImage.color = new Color(1f, 0.80f, 0.78f);
-                ShowStory(Copy("Xiaodou · on the stage", "小豆 · 高台上"), artManifest?.M00Xiaodou);
+                // The box still tells the old woman's beat; Xiaodou's
+                // faltering line plays in its own strip. The nameplate turns
+                // to Xiaodou when the player reaches the stage.
             }
 
             var frame = SoundwellInputAdapter.ReadGameplay();

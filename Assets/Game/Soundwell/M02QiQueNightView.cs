@@ -94,7 +94,7 @@ namespace Rpg.Soundwell
                 progressButton = SoundwellUiTheme.CreateButton(authoredView,
                     "M02 Qi Que continue", SoundwellUiTheme.DialogueAdvancePosition,
                     SoundwellUiTheme.DialogueAdvanceSize, 16, out progressLabel,
-                    new Color(0.81f, 0.82f, 0.76f));
+                    SoundwellUiTheme.CardButtonColor);
                 progressButton.onClick.AddListener(Advance);
             }
             else
@@ -111,7 +111,7 @@ namespace Rpg.Soundwell
                 progressButton = SoundwellUiTheme.CreateButton(authoredView,
                     "M02 Qi Que continue", new Vector2(0f, -213f),
                     new Vector2(540f, 55f), 18, out progressLabel,
-                    new Color(0.81f, 0.82f, 0.76f));
+                    SoundwellUiTheme.CardButtonColor);
                 progressButton.onClick.AddListener(Advance);
             }
 

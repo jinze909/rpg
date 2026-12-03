@@ -79,7 +79,7 @@ namespace Rpg.Soundwell
                 parent, "M01 dock briefing canvas", 122, out authoredView,
                 new Color(0.05f, 0.07f, 0.08f, 0.98f));
 
-            Color buttonColor = new Color(0.81f, 0.82f, 0.76f);
+            Color buttonColor = SoundwellUiTheme.CardButtonColor;
             if (onLocation)
             {
                 // The warehouse door stays on screen behind the conversation:
