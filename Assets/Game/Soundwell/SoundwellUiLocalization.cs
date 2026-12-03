@@ -63,14 +63,39 @@ namespace Rpg.Soundwell
             language = saved == Chinese ? Chinese : English;
         }
 
+        /// <summary>
+        /// The game's one UI typeface: the pinned Fusion Pixel 12px (OFL,
+        /// see Fonts/OFL.txt), which carries Latin and CJK glyphs, so English
+        /// and Chinese text share one crisp pixel face that matches the art.
+        /// Null only if the asset is missing or lacks Latin glyphs.
+        /// </summary>
+        public static Font UiFont
+        {
+            get
+            {
+                if (cjkFont == null)
+                    cjkFont = Resources.Load<Font>(CjkFontPath);
+                return cjkFont != null && cjkFont.HasCharacter('A') && cjkFont.HasCharacter('g')
+                    ? cjkFont : null;
+            }
+        }
+
+        /// <summary>The UI typeface, or the given fallback when it is missing.</summary>
+        public static Font UiFontOr(Font fallback)
+        {
+            Font font = UiFont;
+            return font != null ? font : fallback;
+        }
+
         // M9: use one pinned, game-owned OFL typeface imported by Unity.
         // The previous OS-font fallback advertised HasCharacter(true), yet
         // rendered blank CJK glyphs on the actual CI GameView screenshots.
-        // Keep the original Latin font for English and do not touch ORK UI.
+        // English uses the same pixel face (its Latin glyphs); the built-in
+        // font passed in is only a fallback. ORK UI is not touched.
         public static Font PresentationFont(Font englishFont)
         {
             if (language != Chinese)
-                return englishFont;
+                return UiFontOr(englishFont);
             if (cjkFont == null)
                 cjkFont = Resources.Load<Font>(CjkFontPath);
             if (cjkFont == null || !cjkFont.HasCharacter('中') ||

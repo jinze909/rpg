@@ -1805,7 +1805,7 @@ namespace Rpg.Soundwell
             label.transform.SetParent(parent, false);
             label.rectTransform.anchoredPosition = position;
             label.rectTransform.sizeDelta = size;
-            label.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            label.font = SoundwellUiLocalization.UiFontOr(Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf"));
             label.fontSize = fontSize;
             label.alignment = TextAnchor.MiddleCenter;
             label.color = color;
