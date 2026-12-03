@@ -58,6 +58,9 @@ namespace Rpg.Soundwell
                 {
                     lastBattleReadout = readout;
                     view.SetBattleReadout(readout);
+                    // Cards follow the same live ORK snapshot, only when it changed.
+                    if (orkParty != null)
+                        view.SetBattleSnapshots(orkParty.CaptureBattleSnapshots());
                 }
                 // Read ORK's authoritative HP each frame. A drop produces
                 // only a brief pixel hit cue; never subtract HP in Unity.

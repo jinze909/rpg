@@ -1149,6 +1149,21 @@ namespace Rpg.Tests.Editor
             Assert.That(battleReadout.text, Does.Contain("< TURN"),
                 "The active ORK chooser must be visible before attacks execute.");
             Assert.That(battleReadout.raycastTarget, Is.False);
+            Assert.That(battleReadout.enabled, Is.False,
+                "The multi-line readout is not drawn; compact cards show the roster.");
+            var cards = battleHud.GetComponentsInChildren<Outline>(false)
+                .Where(outline => outline.gameObject.name.StartsWith("Soundwell ORK status card"))
+                .Select(outline => (RectTransform)outline.transform).ToArray();
+            Assert.That(cards.Length, Is.GreaterThanOrEqualTo(2),
+                "Every live rescuer and the beast get a status card.");
+            Assert.That(cards.Any(card => card.GetComponentsInChildren<Text>()
+                    .Any(label => label.text == SoundwellUiLocalization.Get("battle.rescuer") + " 1")), Is.True);
+            Assert.That(cards.Any(card => card.pivot.x == 1f && card.GetComponentsInChildren<Text>()
+                    .Any(label => label.text == SoundwellUiLocalization.Get("battle.beast"))), Is.True,
+                "The beast's card sits in the top-right corner.");
+            Assert.That(cards.Any(card => card.GetComponentsInChildren<Text>()
+                    .Any(label => label.text.Length > 0 && SoundwellUiLocalization.Get("battle.turn").Contains(label.text))),
+                Is.True, "The current ORK chooser's card is tagged.");
             Assert.That(battleHud.GetComponent<GraphicRaycaster>(), Is.Null,
                 "A status-only overlay cannot intercept ORK input.");
             SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
