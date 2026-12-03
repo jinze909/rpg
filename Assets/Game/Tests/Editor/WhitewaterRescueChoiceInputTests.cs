@@ -195,6 +195,14 @@ namespace Rpg.Tests.Editor
                     Assert.That(slots[0].y, Is.GreaterThan(slots[1].y),
                         "Portrait must stack the two questions in authored order.");
                 }
+                else if (aspect < 2.55f)
+                {
+                    // Landscape: the right-hand choice column of every
+                    // on-location scene, first question on top.
+                    Assert.That(slots[0].x, Is.EqualTo(slots[1].x));
+                    Assert.That(slots[0].x, Is.GreaterThan(0f));
+                    Assert.That(slots[0].y, Is.GreaterThan(slots[1].y));
+                }
                 else
                 {
                     Assert.That(slots[0].x, Is.LessThan(0f));

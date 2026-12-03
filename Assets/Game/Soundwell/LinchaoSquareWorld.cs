@@ -325,6 +325,133 @@ namespace Rpg.Soundwell
             return true;
         }
 
+        // ------------------------------------------------ speech bubble
+        // While a dialogue page has a townsperson speaking, a small pixel
+        // speech bubble floats over their head (SoundwellDialoguePager.
+        // LineShown) with the tone of the line: talking dots, '!', '?' or a
+        // trailing-off '…'. It pops in when the line changes and bobs a
+        // pixel while they talk; narration or the scene closing takes it away.
+        private SpriteRenderer speechBubble;
+        private static readonly Dictionary<char, Sprite> bubbleSprites = new Dictionary<char, Sprite>();
+        private float bubbleShownAt = -1f;
+        private Vector3 bubbleAnchor;
+
+        /// <summary>The resident a speech bubble is over (null when nobody speaks).</summary>
+        public string SpeakingKey { get; private set; }
+        /// <summary>The emote the bubble shows (see <see cref="SpeechMood"/>).</summary>
+        public char SpeakingMood { get; private set; } = SpeechMood.Talking;
+        public SpriteRenderer SpeechBubble => speechBubble;
+
+        private void OnLineShown(string speaker, char mood)
+        {
+            if (IsDisposed)
+            {
+                SoundwellDialoguePager.LineShown -= OnLineShown;
+                return;
+            }
+            ShowSpeaking(LinchaoDoorCast.ResidentKeyFor(speaker), mood);
+        }
+
+        /// <summary>Put the speech bubble over this resident (null or unknown: hide it).</summary>
+        public void ShowSpeaking(string key) => ShowSpeaking(key, SpeechMood.Talking);
+
+        /// <summary>Put a speech bubble with this emote over the resident (null or unknown: hide it).</summary>
+        public void ShowSpeaking(string key, char mood)
+        {
+            SpriteRenderer who = key != null && !IsDisposed ? ResidentAt(key) : null;
+            SpeakingKey = who != null ? key : null;
+            if (who == null)
+            {
+                if (speechBubble != null)
+                    speechBubble.gameObject.SetActive(false);
+                return;
+            }
+            SpeakingMood = BubbleFaces.ContainsKey(mood) ? mood : SpeechMood.Talking;
+            if (speechBubble == null)
+                speechBubble = NewSprite("Linchao speech bubble", BubbleSprite(SpeakingMood), Vector2.zero);
+            speechBubble.sprite = BubbleSprite(SpeakingMood);
+            Bounds body = who.bounds;
+            bubbleAnchor = new Vector3(body.center.x + 0.35f, body.max.y + 0.4f, who.transform.position.z);
+            speechBubble.transform.position = bubbleAnchor;
+            speechBubble.transform.localScale = Vector3.one;
+            speechBubble.sortingOrder = who.sortingOrder + 2;
+            speechBubble.gameObject.SetActive(true);
+            bubbleShownAt = -1f;
+        }
+
+        // Pop in over a tenth of a second, then bob one pixel while talking
+        // (a silence holds still).
+        private void AnimateBubble(float time)
+        {
+            if (speechBubble == null || !speechBubble.gameObject.activeSelf)
+                return;
+            if (bubbleShownAt < 0f)
+                bubbleShownAt = time;
+            float age = time - bubbleShownAt;
+            float pop = age < 0.12f ? Mathf.Lerp(0.6f, 1f, age / 0.12f) : 1f;
+            speechBubble.transform.localScale = new Vector3(pop, pop, 1f);
+            float bob = SpeakingMood == SpeechMood.Silence || Mathf.Repeat(age, 0.8f) < 0.4f ? 0f : 1f / 16f;
+            speechBubble.transform.position = bubbleAnchor + new Vector3(0f, bob, 0f);
+        }
+
+        // 12 x 10 pixels at 16 PPU: a white bubble with a dark outline and a
+        // tail at the bottom left pointing at the speaker; the middle five
+        // rows show the emote.
+        private static readonly Dictionary<char, string[]> BubbleFaces = new Dictionary<char, string[]>
+        {
+            { SpeechMood.Talking, new[] { "..........", "..........", "..o..o..o.", "..........", ".........." } },
+            { SpeechMood.Exclaim, new[] { "....oo....", "....oo....", "....oo....", "..........", "....oo...." } },
+            { SpeechMood.Question, new[] { "...oooo...", "......oo..", "....oo....", "..........", "....oo...." } },
+            { SpeechMood.Silence, new[] { "..........", "..........", "..........", "..o..o..o.", ".........." } },
+        };
+
+        private static Sprite BubbleSprite(char mood)
+        {
+            if (!BubbleFaces.ContainsKey(mood))
+                mood = SpeechMood.Talking;
+            if (bubbleSprites.TryGetValue(mood, out Sprite cached) && cached != null)
+                return cached;
+            string[] face = BubbleFaces[mood];
+            string[] rows =
+            {
+                " ########## ",
+                "#" + face[0] + "#",
+                "#" + face[1] + "#",
+                "#" + face[2] + "#",
+                "#" + face[3] + "#",
+                "#" + face[4] + "#",
+                " ###.###### ",
+                "   #.#      ",
+                "   ##       ",
+                "            ",
+            };
+            var texture = new Texture2D(12, rows.Length, TextureFormat.RGBA32, false)
+            {
+                filterMode = FilterMode.Point,
+                wrapMode = TextureWrapMode.Clamp,
+                name = "Linchao speech bubble " + mood,
+                hideFlags = HideFlags.DontSave,
+            };
+            var ink = new Color32(28, 30, 36, 255);
+            var accent = new Color32(170, 58, 40, 255);
+            var paper = new Color32(246, 240, 226, 255);
+            var clear = new Color32(0, 0, 0, 0);
+            Color32 mark = mood == SpeechMood.Exclaim ? accent : ink;
+            for (int y = 0; y < rows.Length; y++)
+                for (int x = 0; x < 12; x++)
+                {
+                    char c = rows[rows.Length - 1 - y][x];
+                    texture.SetPixel(x, y, c == '#' ? (Color)ink : c == 'o' ? (Color)mark :
+                        c == '.' ? (Color)paper : (Color)clear);
+                }
+            texture.Apply(false, true);
+            Sprite sprite = Sprite.Create(texture, new Rect(0, 0, 12, rows.Length), new Vector2(0.25f, 0f), 16f);
+            sprite.name = "Linchao speech bubble";
+            sprite.hideFlags = HideFlags.DontSave;
+            bubbleSprites[mood] = sprite;
+            return sprite;
+        }
+
         public bool HasResidentAt(string marker)
         {
             foreach (Resident resident in residents)
@@ -359,6 +486,8 @@ namespace Rpg.Soundwell
 
         protected override void BuildScene()
         {
+            SoundwellDialoguePager.LineShown -= OnLineShown;
+            SoundwellDialoguePager.LineShown += OnLineShown;
             // Waves on the quay and a sea breeze over the festival.
             harborDay = AddAmbience(RpgAmbience.HarborDay(2401), DayAmbienceVolume);
             BuildCrowd();
@@ -410,6 +539,7 @@ namespace Rpg.Soundwell
         protected override void AnimateScene(float time)
         {
             BuildDecorativeWindowBatch();
+            AnimateBubble(time);
             if (timeOfDay != LinchaoTimeOfDay.Day)
                 foreach (TownLight light in townLights)
                     if (light.Lantern && light.Light != null)

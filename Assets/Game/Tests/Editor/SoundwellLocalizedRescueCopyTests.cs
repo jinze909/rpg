@@ -95,7 +95,8 @@ namespace Rpg.Tests.Editor
             }
             Vector2[] regular = (Vector2[])layout.Invoke(null,
                 new object[] { 16f / 9f });
-            Assert.That(regular[4], Is.EqualTo(new Vector2(-250f, -192f)));
+            Assert.That(regular[4], Is.EqualTo(new Vector2(300f, SoundwellUiTheme.ChoicePosition(0, 3).y)),
+                "Landscape answers stand in the on-location choice column above the dialogue box.");
             Assert.That(regular[8], Is.EqualTo(new Vector2(396f, 240f)),
                 "The way back to the entry sits in the top-right corner, off the bridge.");
         }

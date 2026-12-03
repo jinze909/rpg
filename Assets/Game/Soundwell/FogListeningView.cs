@@ -45,6 +45,7 @@ namespace Rpg.Soundwell
         private readonly Text signalLabel;
         private readonly Button continueButton;
         private readonly Text continueLabel;
+        private readonly FogSeaStage sea;
         private readonly Action<FogListeningSession> onFinished;
         private FogResolution? lastResolution;
         private bool delivered;
@@ -64,6 +65,8 @@ namespace Rpg.Soundwell
         public Button StarboardButton => starboardButton;
         public Button SignalButton => signalButton;
         public Button ContinueButton => continueButton;
+        /// <summary>The sea the crossing is shown on (presentation only).</summary>
+        public FogSeaStage Sea => sea;
         // After focus is spent or the passage ends, the gamepad must land on
         // a still-interactable button, not the just-disabled action.
         public Button PreferredFocusButton =>
@@ -86,33 +89,43 @@ namespace Rpg.Soundwell
                 parent, "Fog listening canvas", 131, out authored,
                 FogBackdropColor, FogPaperColor);
 
-            heading = SoundwellUiTheme.CreateLabel(authored, 23, new Vector2(0f, 215f), new Vector2(840f, 42f), FogInkColor);
-            statusText = SoundwellUiTheme.CreateLabel(authored, 17, new Vector2(0f, 155f), new Vector2(840f, 64f), FogInkColor);
-            statusText.alignment = TextAnchor.UpperLeft;
-            cueText = SoundwellUiTheme.CreateLabel(authored, 18, new Vector2(46f, 54f), new Vector2(710f, 122f), FogInkColor);
+            // The crossing is seen, not only read: a framed sea where the
+            // boat runs east through drifting fog. The fog thins as the
+            // sound clears; an identified reef or signal lamp appears on its
+            // bearing (port above, ahead, starboard below), a faint sound
+            // only as rings with no direction. The helm sits in a command
+            // bar below the narration.
+            heading = SoundwellUiTheme.CreateLabel(authored, 20, new Vector2(-200f, 228f), new Vector2(480f, 34f), SoundwellUiTheme.CardAccentColor);
+            heading.alignment = TextAnchor.MiddleLeft;
+            statusText = SoundwellUiTheme.CreateLabel(authored, 13, new Vector2(230f, 228f), new Vector2(420f, 40f), FogInkColor);
+            statusText.alignment = TextAnchor.MiddleRight;
+            sea = new FogSeaStage(authored, artManifest);
+            cueIcon = RpgStoryArtResolver.CreateOrUpdatePixelIcon(sea.Root,
+                "M04 identified fog clue", FogSeaStage.BearingPosition(FogBearing.Ahead),
+                new Vector2(96f, 96f), ResolveCueSprite());
+            cueText = SoundwellUiTheme.CreateLabel(authored, 16, new Vector2(-110f, -102f), new Vector2(660f, 62f), FogInkColor);
             cueText.alignment = TextAnchor.UpperLeft;
-            cueIcon = RpgStoryArtResolver.CreateOrUpdatePixelIcon(authored,
-                "M04 identified fog clue", new Vector2(-350f, 60f),
-                new Vector2(92f, 92f), ResolveCueSprite());
+            cueText.resizeTextForBestFit = true;
+            cueText.resizeTextMinSize = 12;
+            cueText.resizeTextMaxSize = 16;
             cueAudio = new FogListeningAudioCuePlayer(canvasObject.transform);
 
-            focusButton = SoundwellUiTheme.CreateButton(authored, "Fog focus listen",
-                new Vector2(0f, -44f), new Vector2(400f, 40f), 16, out focusLabel, FogButtonColor, FogInkColor);
-
             portButton = SoundwellUiTheme.CreateButton(authored, "Fog helm port",
-                new Vector2(-280f, -98f), new Vector2(250f, 40f), 16, out portLabel, FogButtonColor, FogInkColor);
+                new Vector2(-290f, -162f), new Vector2(270f, 40f), 16, out portLabel, FogButtonColor, FogInkColor);
             holdButton = SoundwellUiTheme.CreateButton(authored, "Fog helm hold",
-                new Vector2(0f, -98f), new Vector2(250f, 40f), 16, out holdLabel, FogButtonColor, FogInkColor);
+                new Vector2(0f, -162f), new Vector2(270f, 40f), 16, out holdLabel, FogButtonColor, FogInkColor);
             starboardButton = SoundwellUiTheme.CreateButton(authored, "Fog helm starboard",
-                new Vector2(280f, -98f), new Vector2(250f, 40f), 16, out starboardLabel, FogButtonColor, FogInkColor);
+                new Vector2(290f, -162f), new Vector2(270f, 40f), 16, out starboardLabel, FogButtonColor, FogInkColor);
 
+            focusButton = SoundwellUiTheme.CreateButton(authored, "Fog focus listen",
+                new Vector2(-290f, -212f), new Vector2(270f, 40f), 16, out focusLabel, FogButtonColor, FogInkColor);
             slowButton = SoundwellUiTheme.CreateButton(authored, "Fog helm slow",
-                new Vector2(-210f, -152f), new Vector2(340f, 40f), 16, out slowLabel, FogButtonColor, FogInkColor);
+                new Vector2(0f, -212f), new Vector2(270f, 40f), 16, out slowLabel, FogButtonColor, FogInkColor);
             signalButton = SoundwellUiTheme.CreateButton(authored, "Fog helm signal",
-                new Vector2(210f, -152f), new Vector2(340f, 40f), 16, out signalLabel, FogButtonColor, FogInkColor);
+                new Vector2(290f, -212f), new Vector2(270f, 40f), 16, out signalLabel, FogButtonColor, FogInkColor);
 
             continueButton = SoundwellUiTheme.CreateButton(authored, "Fog continue",
-                new Vector2(0f, -210f), new Vector2(400f, 44f), 16, out continueLabel, FogButtonColor, FogInkColor);
+                new Vector2(330f, -102f), new Vector2(200f, 44f), 16, out continueLabel, FogButtonColor, FogInkColor);
 
             focusButton.onClick.AddListener(FocusListen);
             portButton.onClick.AddListener(() => Steer(FogHelmAction.TurnPort));
@@ -149,6 +162,10 @@ namespace Rpg.Soundwell
             statusText.text = FogListeningCopy.DescribeStatus(session, zh);
             cueText.text = FogListeningCopy.DescribeCurrentCue(session, lastResolution, zh);
             RpgStoryArtResolver.ApplyPixelSprite(cueIcon, ResolveCueSprite());
+            if (!session.IsComplete)
+                ((RectTransform)cueIcon.transform).anchoredPosition =
+                    FogSeaStage.BearingPosition(session.CurrentCue.Bearing);
+            sea.Show(session, cueIcon.gameObject.activeSelf);
             cueAudio.Sync(session);
 
             focusLabel.text = zh ? "凝神听雾" : "Focus listen";

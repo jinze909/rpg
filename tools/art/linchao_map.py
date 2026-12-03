@@ -42,14 +42,20 @@ ROOT = Path(__file__).resolve().parents[2]
 SHEET = ROOT / "Assets/Game/Resources/World/Linchao/linchao_day"
 OUT_JSON = ROOT / "Assets/Game/Resources/World/Linchao/linchao_square_map.json"
 
-W, H = 96, 64
+# The original town is the 96 x 64 south-west quarter; the map grows east
+# (the fishing village, the east market and the headland) and north (the
+# terraced hill, the upper village and the shrine) without moving anything
+# the stories stand on.
+OW, OH = 96, 64
+W, H = 192, 128
 QUAY_Y0, QUAY_Y1 = 11, 13             # quay rows (inclusive)
 PLAZA = (30, 65, 14, 33)              # x0, x1, y0, y1 inclusive
 LANE = (18, 21)                       # promenade rows
 ALLEY_X = (11, 12)
 STAGE = {"originX": 48.0, "originY": 20.2, "pxPerCell": 24.0, "laneY": 12.0,
          "farSpanSplitX": 0}
-PIERS = ((72, 73, 3), (86, 87, 2))    # x0, x1, southmost row
+PIERS = ((72, 73, 3), (86, 87, 2),    # x0, x1, southmost row
+         (104, 105, 3), (118, 119, 2), (132, 133, 4))   # the fishing village
 
 CODES = {"grass": "g", "grass_dark": "d", "path": "p", "water_deep": "w", "water_shallow": "s",
          "cobble": "c", "road": "r", "sand": "n", "quay": "q"}
@@ -175,6 +181,47 @@ def build_grid():
         lo, hi = (min(x2, prev), max(x2, prev)) if prev is not None else (x2, x2)
         fill(lo, hi, y, y, "path")
         prev = x2
+    # --- the expansion east and north ------------------------------------
+    # East: the beach comes back past the fishing village, below the headland.
+    for x in range(150, W):
+        top = 8 + int(round(2.0 * value_noise(x, 3, 3.0)))
+        for y in range(0, QUAY_Y1 + 1):
+            ground[y][x] = "water_deep" if y <= top else "sand"
+    fill(150, W - 1, QUAY_Y1 + 1, 15, "sand")
+    fill(96, 149, QUAY_Y1 + 1, 17, "quay")             # the fishing village apron
+    fill(96, 149, 22, 22, "cobble")                      # east market frontage
+    fill(150, W - 4, LANE[0], LANE[1], "path")           # the promenade becomes a coast path
+    # North-south lanes: up from the east market to the upper village.
+    fill(146, 147, LANE[1] + 1, 66, "road")
+    fill(108, 109, LANE[1] + 1, 37, "cobble")
+    # The hill road along the old town's top edge, west to east.
+    fill(13, 180, 62, 63, "road")
+    # The upper village street and its frontage.
+    fill(100, 180, 76, 77, "road")
+    fill(100, 180, 78, 78, "cobble")
+    fill(124, 125, 63, 76, "path")
+    # The shrine road: the north street keeps climbing to the shrine yard.
+    prev = None
+    for y in range(64, 108):
+        x = 47 + int(round(5 * math.sin((y - 64) / 7.0)))
+        lo, hi = (min(x, prev), max(x, prev)) if prev is not None else (x, x)
+        fill(lo - 1, hi, y, y, "path")
+        prev = x
+    fill(38, 58, 108, 120, "path")                       # the shrine yard
+    fill(44, 52, 112, 118, "cobble")
+    # Terraced fields on the west slope: dark crop rows between earth bunds.
+    for y in range(70, 104):
+        for x in range(6, 36):
+            ground[y][x] = "path" if (y - 70) % 5 == 0 else "grass_dark"
+    fill(20, 21, 63, 104, "path")
+    # Headland path out to the watch house.
+    prev = None
+    for x in range(150, 186):
+        y = 24 + int(round(3 * math.sin((x - 150) / 6.0)))
+        lo, hi = (min(y, prev), max(y, prev)) if prev is not None else (y, y)
+        fill(x, x, lo, hi + 1, "path")
+        prev = y
+
     # Shaded, lusher grass in patches (and near the hill's tree line).
     for y in range(H):
         for x in range(W):
@@ -379,7 +426,7 @@ def props(ground):
         for c in footprint(t, x, y):
             taken.add(c)
     for _ in range(260):
-        x, y = rng.randrange(1, W - 1), rng.randrange(44, H - 1)
+        x, y = rng.randrange(1, OW - 1), rng.randrange(44, OH - 1)
         if not ground[y][x].startswith("grass") or any((x + dx, y + dy) in taken for dx in (-1, 0, 1) for dy in (-1, 0, 1, 2, 3)):
             continue
         if any(ground[yy][xx] in ("road", "path", "cobble") for yy in range(y - 1, min(H, y + 2))
@@ -389,6 +436,96 @@ def props(ground):
         if y < 50 and rng.random() < 0.4:
             continue
         p.append((x, y, t))
+        for dx in (-1, 0, 1):
+            for dy in range(0, 3):
+                taken.add((x + dx, y + dy))
+    p += expansion_props(ground, taken)
+    return p
+
+
+def expansion_props(ground, taken):
+    """The new districts east and north of the original town."""
+    rng = random.Random(2026)
+    p = []
+
+    def put(x, y, t):
+        p.append((x, y, t))
+        for c in footprint(t, x, y):
+            taken.add(c)
+
+    # --- fishing village (x 96..149): piers, boats, racks, huts, warehouses
+    for (px0, px1, py0) in PIERS[2:]:
+        put(px0, py0, "pier_post"); put(px1, py0, "pier_post")
+    for x in range(98, 150, 5):
+        put(x, 11, "bollard")
+    for (x, y) in ((101, 6), (111, 8), (124, 5), (138, 7), (145, 9)):
+        put(x, y, "boat")
+    for (x, t) in ((99, "net_rack"), (103, "fish_rack"), (114, "net_rack"), (121, "fish_rack"),
+                   (129, "net_rack"), (136, "fish_rack"), (142, "net_rack")):
+        put(x, 12, t)
+    put(110, 14, "warehouse"); put(126, 14, "warehouse")
+    for (x, t) in ((99, "house_d"), (103, "house_d"), (117, "house_d"), (133, "house_d"),
+                   (137, "house_a"), (141, "house_d"), (145, "house_d")):
+        put(x, 14, t)
+    for (x, t) in ((107, "crate_stack"), (115, "sacks"), (122, "barrel"), (131, "net_pile"),
+                   (140, "rope_coil"), (148, "crate")):
+        put(x, 16 if t in ("crate_stack", "sacks") else 13, t)
+    # --- east market street (promenade rows 18..21, x 96..149)
+    for x in range(97, 146, 4):
+        put(x, 17, rng.choice(["stall_red", "stall_blue", "stall_red_cloth", "stall_blue_snacks"]))
+    for x in range(97, 146, 4):
+        put(x, 23, rng.choice(HOUSES))
+    for (x, y, t) in ((112, 27, "house_c"), (116, 27, "house_a"), (120, 27, "house_b"),
+                      (130, 27, "house_d"), (134, 27, "house_a"), (138, 27, "house_c"),
+                      (112, 31, "house_b"), (118, 31, "house_d"), (130, 31, "house_a"),
+                      (136, 31, "house_b"), (101, 27, "house_a"), (101, 31, "house_d")):
+        put(x, y, t)
+    put(124, 28, "well"); put(126, 25, "notice_board"); put(105, 25, "tree_blossom")
+    for x in range(98, 150, 12):
+        put(x, 22, "lantern_pole")
+    # --- the headland and its watch house
+    put(178, 27, "house_c"); put(182, 25, "bench"); put(175, 25, "lantern_pole")
+    for (x, y) in ((160, 12), (170, 11), (184, 12)):
+        put(x, y, "boat")
+    put(166, 14, "net_rack"); put(174, 14, "fish_rack")
+    # --- upper village along the street at rows 76..77
+    for x in range(102, 179, 5):
+        put(x, 79, rng.choice(HOUSES))
+    for x in range(104, 179, 7):
+        put(x, 72, rng.choice(HOUSES))
+    put(140, 74, "well"); put(158, 74, "laundry_line"); put(118, 74, "stone_table")
+    # --- along the hill road (rows 62..63)
+    for x in range(56, 176, 9):
+        if not any((x + dx, 64) in taken for dx in (-1, 0, 1, 2, 3)):
+            put(x, 64, rng.choice(HOUSES))
+    # --- the shrine at the top of the hill
+    for x in range(38, 59):
+        if x in (47, 48):
+            continue
+        put(x, 108, "courtyard_wall_h_broken" if x in (41, 55) else "courtyard_wall_h")
+    put(47, 108, "courtyard_gate")
+    for y in range(109, 121):
+        put(37, y, "courtyard_wall_v"); put(59, y, "courtyard_wall_v")
+    put(48, 117, "house_c"); put(48, 113, "incense_burner"); put(45, 113, "banner_red")
+    put(51, 113, "banner_red"); put(42, 111, "tree_big"); put(55, 111, "tree_big")
+    put(44, 115, "stone_table"); put(53, 115, "pot_2")
+    for (x, y) in ((40, 109), (56, 109)):
+        put(x, y, "lantern_pole")
+    # --- the terraced fields: a hut and racks at the bund ends
+    put(8, 105, "house_d"); put(30, 106, "house_d"); put(14, 104, "fish_rack")
+    # --- trees across the new ground (not on roads, paths, setts or houses)
+    for _ in range(1400):
+        x, y = rng.randrange(1, W - 1), rng.randrange(1, H - 1)
+        if x < OW and y < OH:
+            continue
+        if not ground[y][x].startswith("grass") or any((x + dx, y + dy) in taken
+                                                       for dx in (-1, 0, 1) for dy in (-1, 0, 1, 2, 3)):
+            continue
+        if any(ground[yy][xx] in ("road", "path", "cobble", "quay", "sand")
+               for yy in range(y - 1, min(H, y + 3)) for xx in range(max(0, x - 1), min(W, x + 2))):
+            continue
+        t = rng.choice(["tree_big", "tree_big", "tree_blossom"])
+        put(x, y, t)
         for dx in (-1, 0, 1):
             for dy in range(0, 3):
                 taken.add((x + dx, y + dy))

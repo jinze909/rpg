@@ -1336,9 +1336,12 @@ namespace Rpg.Tests.Editor
                 // A UGUI choice owns focus during S00 dialogue. Gamepad B
                 // must cancel here as reliably as it does during movement,
                 // without selecting an answer or starting the trial.
+                // While the roll call has another line to read, the next-page
+                // control holds focus; otherwise the first answer does.
                 Assert.That(SoundwellInputAdapter.IsUiContextActive, Is.True);
                 Assert.That(events.currentSelectedGameObject?.name,
-                    Is.EqualTo("S00 choice 0"));
+                    Is.EqualTo(prelude.Pager != null && prelude.Pager.HasMorePages
+                        ? prelude.Pager.NextButton.gameObject.name : "S00 choice 0"));
                 input.Press(gamepad.buttonEast);
                 yield return null;
                 input.Release(gamepad.buttonEast);

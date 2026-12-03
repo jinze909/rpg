@@ -2,6 +2,7 @@ using System;
 using NUnit.Framework;
 using Rpg.Soundwell;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace Rpg.Tests.Editor
 {
@@ -127,6 +128,73 @@ namespace Rpg.Tests.Editor
                 Assert.That(session.Succeeded, Is.True);
                 Assert.That(view.CueIcon.gameObject.activeSelf, Is.False,
                     "Completing the fog leg must clear the last clue image.");
+            }
+            finally
+            {
+                view?.Dispose();
+                SoundwellUiLocalization.SetLanguage(savedLanguage);
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
+        public void TheSeaShowsTheCrossingWithoutGivingAwayAFaintBearing()
+        {
+            var root = new GameObject("Fog view sea");
+            FogListeningView view = null;
+            string savedLanguage = SoundwellUiLocalization.Language;
+            try
+            {
+                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                var session = new FogListeningSession(new[]
+                {
+                    new FogListeningCue(FogBearing.Starboard, FogCueKind.ReefSurf, 30),
+                    new FogListeningCue(FogBearing.Port, FogCueKind.SignalResponse, 80,
+                        requiresReceiverLamp: true),
+                    new FogListeningCue(FogBearing.Ahead, FogCueKind.ClearWater, 85)
+                }, maxListenFocus: 1, maxHullIntegrity: 2);
+                view = new FogListeningView(root.transform, session, _ => { });
+                FogSeaStage sea = view.Sea;
+                Assert.That(sea, Is.Not.Null);
+                Assert.That(sea.Ship.sprite, Is.SameAs(RpgPixelArtManifest.LoadDefault().OfficialVoyageDeck),
+                    "The crossing is shown with the voyage ship.");
+                Assert.That(sea.FogBanks.Length, Is.EqualTo(FogSeaStage.FogBankCount));
+                Assert.That(view.CueIcon.transform.parent, Is.SameAs(sea.Root), "Clues appear on the sea.");
+
+                // A faint sound: thick fog and rings ahead, no bearing.
+                Assert.That(sea.FaintSound.gameObject.activeSelf, Is.True);
+                Assert.That(view.CueIcon.gameObject.activeSelf, Is.False);
+                float faintFog = sea.FogDensity;
+                Assert.That(faintFog, Is.GreaterThan(0.6f));
+
+                // Listening clears the fog and places the reef to starboard.
+                view.FocusButton.onClick.Invoke();
+                Assert.That(sea.FaintSound.gameObject.activeSelf, Is.False);
+                Assert.That(view.CueIcon.gameObject.activeSelf, Is.True);
+                Assert.That(((RectTransform)view.CueIcon.transform).anchoredPosition,
+                    Is.EqualTo(FogSeaStage.BearingPosition(FogBearing.Starboard)));
+                Assert.That(FogSeaStage.BearingPosition(FogBearing.Starboard).y, Is.LessThan(0f),
+                    "Starboard is below the ship running east.");
+                Assert.That(FogSeaStage.BearingPosition(FogBearing.Port).y, Is.GreaterThan(0f));
+                Assert.That(sea.FogDensity, Is.LessThan(faintFog));
+                Assert.That(sea.ShipLamp.gameObject.activeSelf, Is.False);
+
+                view.SlowButton.onClick.Invoke();
+                Assert.That(((RectTransform)view.CueIcon.transform).anchoredPosition,
+                    Is.EqualTo(FogSeaStage.BearingPosition(FogBearing.Port)));
+                view.SignalButton.onClick.Invoke();
+                Assert.That(session.MatchedSignals, Is.EqualTo(1));
+                Assert.That(sea.ShipLamp.gameObject.activeSelf, Is.True, "An answered signal lights the ship's lamp.");
+
+                // Every control stays clear of the sea.
+                var seaRect = new Rect(sea.Root.anchoredPosition - sea.Root.sizeDelta * 0.5f, sea.Root.sizeDelta);
+                foreach (Button button in new[] { view.FocusButton, view.HoldButton, view.SlowButton,
+                    view.PortButton, view.StarboardButton, view.SignalButton, view.ContinueButton })
+                {
+                    var rect = (RectTransform)button.transform;
+                    var r = new Rect(rect.anchoredPosition - rect.sizeDelta * 0.5f, rect.sizeDelta);
+                    Assert.That(r.Overlaps(seaRect), Is.False, button.name + " covers the sea.");
+                }
             }
             finally
             {

@@ -311,6 +311,12 @@ namespace Rpg.Tests.Editor
                 yield return null;
                 input.Release(keys.escapeKey);
                 yield return null;
+                Assert.That(entry.MemorialSquareOpen, Is.True, "Back pauses the wharf instead of leaving.");
+                Button returnFromWharf = NamedButton(memorial, "Story pause return");
+                returnFromWharf.onClick.Invoke();
+                Assert.That(entry.MemorialSquareOpen, Is.True, "The first Return asks for confirmation.");
+                yield return null;
+                returnFromWharf.onClick.Invoke();
                 Assert.That(entry.MemorialSquareOpen, Is.False);
                 Assert.That(SoundwellInputAdapter.IsEntryContextActive, Is.True);
                 memorial = null;
@@ -654,8 +660,10 @@ namespace Rpg.Tests.Editor
             {
                 SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
                 Canvas.ForceUpdateCanvases();
+                // The drawn text: on location the scene's own Text keeps the
+                // full copy unrendered and its page Text draws it.
                 Text warrant = canvas.GetComponentsInChildren<Text>().Single(label =>
-                    label.text.Contains("ransom warrant from Mirror Bay"));
+                    !label.canvasRenderer.cull && label.text.Contains("ransom warrant from Mirror Bay"));
                 Assert.That(warrant.isActiveAndEnabled && !warrant.canvasRenderer.cull, Is.True);
                 Assert.That(warrant.text, Does.Contain("bonded laborers").And.Contain("inspection ship"));
                 SoundwellSmokeHost.CaptureStoryCanvas(canvas, "m02-harbor-warrant-en");

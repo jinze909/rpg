@@ -1406,9 +1406,13 @@ namespace Rpg.Tests.Editor
             Assert.That(explorationBackLabel.text,
                 Is.EqualTo(SoundwellUiLocalization.Get("action.back")),
                 "After ORK victory, the same UGUI action must return to its exploration label.");
-            Assert.That(retreatRect.anchoredPosition.y,
-                Is.Not.EqualTo(attackRect.anchoredPosition.y),
-                "The reused Retreat button must return to the exploration layout.");
+            // Exploration and battle share the bottom row; the exploration
+            // command bar has six 40px slots, the battle bar five 44px ones.
+            Assert.That(retreatRect.sizeDelta.y, Is.EqualTo(40f),
+                "The reused Retreat button must return to the exploration command bar.");
+            Assert.That(retreatRect.anchoredPosition.x,
+                Is.Not.EqualTo(attackRect.anchoredPosition.x + 4f * (attackRect.sizeDelta.x + 8f)).Within(0.5f),
+                "The reused Retreat button must leave its battle slot.");
             leaderBody.position = new Vector2(-0.55f, 0f);
             Physics2D.SyncTransforms();
             Assert.That(trial.GateOpen, Is.True,

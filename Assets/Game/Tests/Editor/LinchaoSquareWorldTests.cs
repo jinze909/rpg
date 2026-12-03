@@ -119,6 +119,30 @@ namespace Rpg.Tests.Editor
                 world.Sync();
                 SoundwellSmokeHost.CaptureWorldWithCanvas(world, null, "m00-linchao-stele-overview");
 
+                Assert.That(world.Map.Width, Is.EqualTo(192));
+                Assert.That(world.Map.Height, Is.EqualTo(128));
+                var visited = Reachable(world.Map, Marker(world.Map, "player_start"), new HashSet<Vector2Int>());
+                var districts = new[]
+                {
+                    new Vector2Int(112, 17), // Fishing village apron
+                    new Vector2Int(120, 20), // East market
+                    new Vector2Int(177, 24), // Headland path
+                    new Vector2Int(130, 76), // Upper village street
+                    new Vector2Int(20, 90),  // Terrace path
+                    new Vector2Int(48, 111), // Shrine courtyard
+                };
+                foreach (Vector2Int tile in districts)
+                    Assert.That(visited.Contains(tile), Is.True, $"The expanded route from the old plaza must reach {tile}.");
+
+                foreach (int i in new[] { 0, 3, 5 })
+                {
+                    Vector2Int tile = districts[i];
+                    player.rectTransform.anchoredPosition =
+                        world.Map.WorldToStage(new Vector2(tile.x + 0.5f, tile.y + 0.5f));
+                    world.Sync();
+                    SoundwellSmokeHost.CaptureWorldWithCanvas(world, null, "m02-linchao-expanded-" + i);
+                }
+
                 world.Dispose();
                 Assert.That(paving.canvasRenderer.cull, Is.False, "Disposing restores the flat square.");
             }
