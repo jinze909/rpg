@@ -28,8 +28,11 @@ namespace Rpg.Soundwell
         private bool transitioning;
         private bool completed;
         private bool disposed;
+        private SoundwellDialoguePager pager;
 
         public Button CastOffButton => castOffButton;
+        /// <summary>Reads the cast-off briefing a page at a time.</summary>
+        public SoundwellDialoguePager Pager => pager;
         public Text Details => details;
         public RectTransform Panel => panel;
         public Image StatusIcon => statusIcon;
@@ -88,6 +91,16 @@ namespace Rpg.Soundwell
                 "M04 cast off confirm", new Vector2(310f, -74f),
                 new Vector2(220f, 36f), 16, out actionLabel);
             castOffButton.onClick.AddListener(CastOff);
+            // The briefing is read a page at a time at its authored size
+            // (no best-fit shrinking); the cast-off control waits for it.
+            details.resizeTextForBestFit = false;
+            pager = SoundwellDialoguePager.Attach(details);
+            pager.PageTurned += () =>
+            {
+                if (!disposed && !CanvasDestroyed())
+                    Refresh();
+            };
+            pager.HoldChoices(castOffButton);
             LayoutForViewportAspect((float)Mathf.Max(1, Screen.width) /
                 Mathf.Max(1, Screen.height));
             SoundwellUiLocalization.Changed += Refresh;
@@ -127,13 +140,25 @@ namespace Rpg.Soundwell
                 RpgStoryArtResolver.ApplyPixelSprite(statusIcon, ResolveStatusSprite(ready));
             details.text = M04CastOffCopy.Describe(
                 ready ? manifest : null, sailed, zh);
+            if (pager != null)
+                pager.Sync();
             actionLabel.text = sailed
                 ? (zh ? "继续听雾航程" : "Continue into the fog")
                 : (zh ? "松缆，正式出航" : "Cast off now");
             castOffButton.gameObject.SetActive(!completed);
             castOffButton.interactable = !completed && !transitioning && ready;
-            if (castOffButton.interactable)
-                SoundwellInputAdapter.KeepDialogFocus(canvasObject.transform, castOffButton);
+            Button focus = ReadingFocus(castOffButton.interactable ? castOffButton : null);
+            if (focus != null)
+                SoundwellInputAdapter.KeepDialogFocus(canvasObject.transform, focus);
+        }
+
+        // While more of the briefing waits, Submit / Pad A turns the page.
+        private Button ReadingFocus(Button target)
+        {
+            if (pager != null && pager.HasMorePages && pager.NextButton != null &&
+                pager.NextButton.gameObject.activeInHierarchy)
+                return pager.NextButton;
+            return target;
         }
 
         private bool CanvasDestroyed()

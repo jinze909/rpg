@@ -32,8 +32,11 @@ namespace Rpg.Soundwell
         private Action onFinished;
         private bool delivering;
         private bool disposed;
+        private SoundwellDialoguePager pager;
 
         public M03VoyageChoice Route { get; }
+        /// <summary>Reads each dockside beat a page at a time.</summary>
+        public SoundwellDialoguePager Pager => pager;
         public M04DockPreflightStage Stage { get; private set; }
         public Button AdvanceButton => advance;
         public Text Dialogue => dialogue;
@@ -98,6 +101,16 @@ namespace Rpg.Soundwell
                 new Vector2(295f, -91f), new Vector2(252f, 36f),
                 16, out advanceLabel);
             advance.onClick.AddListener(Advance);
+            // Each beat is read a page at a time at its authored size (no
+            // best-fit shrinking); the advance control waits for the reading.
+            dialogue.resizeTextForBestFit = false;
+            pager = SoundwellDialoguePager.Attach(dialogue);
+            pager.PageTurned += () =>
+            {
+                if (!disposed && !CanvasDestroyed())
+                    Refresh();
+            };
+            pager.HoldChoices(advance);
             LayoutForViewportAspect((float)Mathf.Max(1, Screen.width) /
                 Mathf.Max(1, Screen.height));
             Refresh();
@@ -132,13 +145,24 @@ namespace Rpg.Soundwell
             heading.font = dialogue.font = advanceLabel.font = font;
             heading.text = M04DockPreflightCopy.Title(Stage, zh);
             dialogue.text = M04DockPreflightCopy.Describe(Stage, Route, zh);
+            if (pager != null)
+                pager.Sync();
             advanceLabel.text = Stage == M04DockPreflightStage.VerifyPhysicalReadiness
                 ? (zh ? "读完清单" : "Finish reviewing the checklist")
                 : (zh ? "继续核对" : "Continue checking");
             advance.gameObject.SetActive(Stage != M04DockPreflightStage.Finished);
             advance.interactable = !delivering && Stage != M04DockPreflightStage.Finished;
             if (advance.interactable)
-                SoundwellInputAdapter.KeepDialogFocus(canvasObject.transform, advance);
+                SoundwellInputAdapter.KeepDialogFocus(canvasObject.transform, ReadingFocus(advance));
+        }
+
+        // While more of the beat waits, Submit / Pad A turns the page.
+        private Button ReadingFocus(Button target)
+        {
+            if (pager != null && pager.HasMorePages && pager.NextButton != null &&
+                pager.NextButton.gameObject.activeInHierarchy)
+                return pager.NextButton;
+            return target;
         }
 
         private bool CanvasDestroyed()

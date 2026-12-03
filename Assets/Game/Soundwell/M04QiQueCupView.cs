@@ -26,8 +26,11 @@ namespace Rpg.Soundwell
         private Action<M04QiQueCupEncounter> onFinished;
         private bool delivered;
         private bool disposed;
+        private SoundwellDialoguePager pager;
 
         public M04QiQueCupEncounter Encounter => cup;
+        /// <summary>Reads the farewell a page at a time.</summary>
+        public SoundwellDialoguePager Pager => pager;
         public Text Dialogue => dialogue;
         public Image GiftIcon => giftIcon;
         public Button AdvanceButton => advance;
@@ -69,6 +72,19 @@ namespace Rpg.Soundwell
             advance = SoundwellUiTheme.CreateButton(authored, "M04 Qi cup continue",
                 new Vector2(0f, -239f), new Vector2(460f, 38f), 17, out advanceLabel);
             advance.onClick.AddListener(Advance);
+            // The farewell is read a page at a time at its authored size (no
+            // best-fit shrinking); replies and the advance control wait for it.
+            // The heading is a title, not a nameplate, so the "You:" lines
+            // keep their speaker in the text.
+            dialogue.resizeTextForBestFit = false;
+            pager = SoundwellDialoguePager.Attach(dialogue);
+            pager.PageTurned += () =>
+            {
+                if (!disposed && !CanvasDestroyed())
+                    Refresh();
+            };
+            pager.HoldChoices(choices);
+            pager.HoldChoices(advance);
             LayoutForViewportAspect((float)Mathf.Max(1, Screen.width) /
                 Mathf.Max(1, Screen.height));
             Refresh();
@@ -103,6 +119,8 @@ namespace Rpg.Soundwell
             heading.font = dialogue.font = advanceLabel.font = font;
             heading.text = zh ? "出航前 · 祁雀的丑杯子" : "BEFORE DEPARTURE · QI QUE'S CUP";
             dialogue.text = M04QiQueCupCopy.Narration(cup, zh);
+            if (pager != null)
+                pager.Sync();
             string[] options = M04QiQueCupCopy.Choices(cup, zh);
             for (int i = 0; i < choices.Length; i++)
             {
@@ -121,7 +139,16 @@ namespace Rpg.Soundwell
                  cup.Stage == M04QiQueCupStage.WithoutCup));
             if (!delivered)
                 SoundwellInputAdapter.KeepDialogFocus(canvasObject.transform,
-                    advance.gameObject.activeInHierarchy ? advance : choices[0]);
+                    ReadingFocus(advance.gameObject.activeInHierarchy ? advance : choices[0]));
+        }
+
+        // While more of the farewell waits, Submit / Pad A turns the page.
+        private Button ReadingFocus(Button target)
+        {
+            if (pager != null && pager.HasMorePages && pager.NextButton != null &&
+                pager.NextButton.gameObject.activeInHierarchy)
+                return pager.NextButton;
+            return target;
         }
 
         private bool CanvasDestroyed()
