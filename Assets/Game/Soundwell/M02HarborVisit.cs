@@ -273,13 +273,18 @@ namespace Rpg.Soundwell
 
         /// <summary>
         /// The town is gone: stop walking and open the remaining scenes on
-        /// their paper cards, exactly as without the town. The scene on
-        /// screen stays as it is.
+        /// their paper cards. Keep the active page and choices on a dark background.
         /// </summary>
         public void LeaveLocation()
         {
             if (disposed)
                 return;
+            if (onLocation)
+            {
+                desk?.RestoreLostWorldBackdrop();
+                inquiry?.RestoreLostWorldBackdrop();
+                review?.RestoreLostWorldBackdrop();
+            }
             onLocation = false;
             walkTo = null;
             if (inquiry != null)

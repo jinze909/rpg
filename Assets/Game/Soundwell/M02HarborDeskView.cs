@@ -142,6 +142,12 @@ namespace Rpg.Soundwell
             return actionButtons[index];
         }
 
+        internal void RestoreLostWorldBackdrop()
+        {
+            if (!disposed && OnLocation)
+                SoundwellUiTheme.RestoreDarkBackdrop(canvasObject);
+        }
+
         public void LayoutForViewportAspect(float aspect)
         {
             if (disposed)
