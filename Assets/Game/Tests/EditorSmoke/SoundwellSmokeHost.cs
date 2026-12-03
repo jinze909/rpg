@@ -2016,6 +2016,14 @@ namespace Rpg.Soundwell
             var previousMode = actionHud.renderMode;
             var previousHudCamera = actionHud.worldCamera;
             float previousPlaneDistance = actionHud.planeDistance;
+            // The ORK status cards live on their own overlay canvas; composite
+            // it too while a battle shows it, or the evidence omits the cards.
+            var battleHud = trial.GetComponentsInChildren<Canvas>(false).SingleOrDefault(
+                canvas => canvas.gameObject.name == "Soundwell ORK battle HUD");
+            if (battleHud != null && battleHud.renderMode != RenderMode.ScreenSpaceOverlay)
+                battleHud = null;
+            var previousBattleCamera = battleHud != null ? battleHud.worldCamera : null;
+            float previousBattlePlane = battleHud != null ? battleHud.planeDistance : 0f;
             var target = RenderTexture.GetTemporary(width, height, 24);
             var frame = new Texture2D(width, height, TextureFormat.RGB24, false);
             try
@@ -2056,6 +2064,12 @@ namespace Rpg.Soundwell
                 actionHud.worldCamera = camera;
                 actionHud.planeDistance = 1f;
                 actionHud.renderMode = RenderMode.ScreenSpaceCamera;
+                if (battleHud != null)
+                {
+                    battleHud.worldCamera = camera;
+                    battleHud.planeDistance = 1f;
+                    battleHud.renderMode = RenderMode.ScreenSpaceCamera;
+                }
                 Canvas.ForceUpdateCanvases();
                 camera.Render();
                 RenderTexture.active = target;
@@ -2109,6 +2123,12 @@ namespace Rpg.Soundwell
                 actionHud.renderMode = previousMode;
                 actionHud.worldCamera = previousHudCamera;
                 actionHud.planeDistance = previousPlaneDistance;
+                if (battleHud != null)
+                {
+                    battleHud.renderMode = RenderMode.ScreenSpaceOverlay;
+                    battleHud.worldCamera = previousBattleCamera;
+                    battleHud.planeDistance = previousBattlePlane;
+                }
                 camera.targetTexture = previousTarget;
                 camera.orthographicSize = previousOrthoSize;
                 RenderTexture.active = previousActive;
