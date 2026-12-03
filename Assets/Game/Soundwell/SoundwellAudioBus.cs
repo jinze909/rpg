@@ -21,6 +21,7 @@ namespace Rpg.Soundwell
         // authored mixer and SFX group across scene-local source replacements.
         private static AudioMixer cachedMixer;
         private static AudioMixerGroup cachedSfxGroup;
+        private static AudioMixerGroup cachedAmbientGroup;
         // If a damaged/missing mixer forces direct output, these live sources
         // still need to follow a later successful SFX mute change.
         private static readonly List<AudioSource> directMuteSources = new List<AudioSource>();
@@ -103,6 +104,36 @@ namespace Rpg.Soundwell
             directMuteSources.Remove(bell);
             bell.mute = false;
             return true;
+        }
+
+        /// <summary>
+        /// Route a looping ambience source to the M6 mixer's Ambient group.
+        /// The saved sound preference still mutes it: the exposed volume
+        /// parameter only drives SFX, so ambience follows the preference
+        /// directly on the source. Without the mixer or the group it plays
+        /// unrouted, still muted when the player muted sound.
+        /// </summary>
+        public static bool RouteAmbient(AudioSource source)
+        {
+            if (source == null)
+                throw new ArgumentNullException(nameof(source));
+            AudioMixer mixer = CurrentMixer();
+            AudioMixerGroup output = null;
+            if (mixer != null)
+            {
+                if (cachedAmbientGroup == null || cachedAmbientGroup.audioMixer != mixer)
+                {
+                    var groups = mixer.FindMatchingGroups("Ambient")
+                        .Where(group => group.name == "Ambient").ToArray();
+                    cachedAmbientGroup = groups.Length == 1 ? groups[0] : null;
+                }
+                output = cachedAmbientGroup;
+            }
+            source.outputAudioMixerGroup = output;
+            TrackDirectMuteSource(source);
+            if (output == null)
+                Debug.LogWarning("M6 Soundwell mixer has no single Ambient group; ambience plays unrouted.");
+            return output != null;
         }
 
         public static bool ToggleMuted()

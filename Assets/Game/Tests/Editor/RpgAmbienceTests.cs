@@ -11,6 +11,38 @@ namespace Rpg.Tests.Editor
     public sealed class RpgAmbienceTests
     {
         [Test]
+        public void AmbienceRoutesToTheAmbientGroupAndFollowsTheSavedMute()
+        {
+            // M6: ambience loops belong on the mixer's Ambient group, not on
+            // SFX, and still obey the player's saved sound preference.
+            var host = new GameObject("Ambient bus probe");
+            bool hadPreference = PlayerPrefs.HasKey(SoundwellAudioBus.MutePreferenceKey);
+            int previous = PlayerPrefs.GetInt(SoundwellAudioBus.MutePreferenceKey, 0);
+            try
+            {
+                var source = host.AddComponent<AudioSource>();
+                PlayerPrefs.SetInt(SoundwellAudioBus.MutePreferenceKey, 1);
+                Assert.That(SoundwellAudioBus.RouteAmbient(source), Is.True,
+                    "The M6 mixer must offer exactly one Ambient group.");
+                Assert.That(source.outputAudioMixerGroup, Is.Not.Null);
+                Assert.That(source.outputAudioMixerGroup.name, Is.EqualTo("Ambient"));
+                Assert.That(source.mute, Is.True, "A muted player hears no ambience either.");
+
+                PlayerPrefs.SetInt(SoundwellAudioBus.MutePreferenceKey, 0);
+                SoundwellAudioBus.RouteAmbient(source);
+                Assert.That(source.mute, Is.False);
+            }
+            finally
+            {
+                if (hadPreference)
+                    PlayerPrefs.SetInt(SoundwellAudioBus.MutePreferenceKey, previous);
+                else
+                    PlayerPrefs.DeleteKey(SoundwellAudioBus.MutePreferenceKey);
+                Object.DestroyImmediate(host);
+            }
+        }
+
+        [Test]
         public void GeneratorsCreateMonoClipsWithExpectedNamesAndDurations()
         {
             AudioClip river = null;
