@@ -257,7 +257,7 @@ namespace Rpg.Tests.Editor
                     Is.EqualTo("未处理"));
                 Assert.That(entry.MemorialSquareOpen, Is.True);
                 AssertSceneOnLocation(memorial, "M01 dock briefing canvas", "m01-dock-on-location");
-                yield return VisitHarborThroughTheWarehouse(memorial);
+                yield return VisitHarborThroughTheWarehouse(memorial, input, keys);
                 Assert.That(entry.MemorialSquareOpen, Is.True,
                     "The preflight hands off to the working wharf while the opening stays active.");
                 input.Press(keys.escapeKey);
@@ -520,6 +520,34 @@ namespace Rpg.Tests.Editor
             Assert.That(continuation.ActiveTownWalk, Is.Null, "Knocking at the door opens the next scene.");
         }
 
+        // M02 walks on through the same held town between its places: the
+        // scene steps aside, the player walks, and the next scene opens on
+        // location on arrival in that place's light.
+        private static IEnumerator WalkOnThroughLinchao(M00MemorialSquare memorial, string canvasName,
+            LinchaoTimeOfDay light, string capture)
+        {
+            var continuation = memorial.GetComponent<ReturnOpeningContinuation>();
+            LinchaoTownWalk walk = continuation.ActiveSceneBackdrop;
+            Assert.That(walk, Is.Not.Null, "M02 walks on through the same town.");
+            Assert.That(walk.IsHolding, Is.False, "The player walks to the next place.");
+            Assert.That(walk.CanArrive, Is.False, "The next place is a walk away.");
+            Assert.That(SoundwellInputAdapter.IsGameplayContextActive, Is.True);
+            Assert.That(walk.World.TimeOfDay, Is.EqualTo(light));
+            Assert.That(memorial.GetComponentsInChildren<Canvas>().Any(canvas =>
+                canvas.gameObject.name == canvasName), Is.False, canvasName + " opens on arrival.");
+            walk.PlaceAtTarget();
+            yield return null;
+            Assert.That(walk.CanArrive, Is.True);
+            Assert.That(walk.ObjectiveText, Is.Not.Empty);
+            SoundwellSmokeHost.CaptureStoryCanvas(walk.GetComponentInChildren<Canvas>(), capture);
+            Assert.That(walk.TryArrive(), Is.True);
+            float deadline = Time.realtimeSinceStartup + 4f;
+            while ((!walk.IsHolding || !memorial.GetComponentsInChildren<Canvas>().Any(canvas =>
+                       canvas.gameObject.name == canvasName)) && Time.realtimeSinceStartup < deadline)
+                yield return null;
+            AssertSceneOnLocation(memorial, canvasName, capture + "-on-location");
+        }
+
         // M03 is reached on foot: down the camp road to Lu Jun's roll table,
         // where the conversation plays on location over the old guard camp.
         private static IEnumerator WalkIntoLuJunsCamp(M00MemorialSquare memorial, string capture)
@@ -574,9 +602,11 @@ namespace Rpg.Tests.Editor
             }
         }
 
-        private static IEnumerator VisitHarborThroughTheWarehouse(M00MemorialSquare memorial)
+        private static IEnumerator VisitHarborThroughTheWarehouse(M00MemorialSquare memorial,
+            InputTestFixture input, Keyboard keys)
         {
             var variables = Maki.Game.Variables;
+            var continuation = memorial.GetComponent<ReturnOpeningContinuation>();
             variables.Set(M02OfficialDockFacts.LivingRegistrationStampedKey, 1);
             variables.Set(M02MissingReturnFacts.ApprovalKey, 1);
             variables.Set(M02BridgeEvidenceFacts.EvidenceKey, (int)M02BridgeEvidence.ThirdBellSignal);
@@ -591,6 +621,10 @@ namespace Rpg.Tests.Editor
 
             NamedButton(memorial, "M01 dock continue").onClick.Invoke();
             yield return null;
+            // M02 plays in town: up from the warehouse to the harbor office.
+            yield return WalkThroughLinchaoAndKnock(memorial, input, keys, "m02-walk-to-harbor-office");
+            AssertSceneOnLocation(memorial, "M02 harbor desk canvas", "m02-harbor-office-on-location-live");
+            Assert.That(continuation.ActiveSceneBackdrop.World.TimeOfDay, Is.EqualTo(LinchaoTimeOfDay.Day));
             Assert.That(M02OfficialDockFacts.TryReadEffective(out bool official), Is.True);
             Assert.That(official, Is.False, "An earlier replay stamp cannot approve this visit.");
             Assert.That(M02BridgeEvidenceFacts.TryRead(out M02BridgeEvidence observed), Is.True);
@@ -605,14 +639,23 @@ namespace Rpg.Tests.Editor
             Assert.That(M02QiQueDebtFacts.TryRead(out bool debtKnown), Is.True);
             Assert.That(debtKnown, Is.True);
 
+            // Down to the old bridge keeper at the ferry warehouse.
+            yield return WalkOnThroughLinchao(memorial, "M02 bridge evidence canvas",
+                LinchaoTimeOfDay.Day, "m02-walk-to-ferry-warehouse");
             NamedButton(memorial, "M02 evidence 0").onClick.Invoke();
             M02BridgeEvidenceFacts.TryRead(out observed);
             Assert.That(observed, Is.EqualTo(M02BridgeEvidence.CleanCableCut),
                 "An inspected clue must reach the story store before leaving the warehouse.");
             NamedButton(memorial, "M02 continue").onClick.Invoke();
+            // To the archive behind the office at dusk.
+            yield return WalkOnThroughLinchao(memorial, "M02 bridge evidence canvas",
+                LinchaoTimeOfDay.Dusk, "m02-walk-to-archive");
             NamedButton(memorial, "M02 evidence 0").onClick.Invoke();
             NamedButton(memorial, "M02 continue").onClick.Invoke();
             yield return null;
+            // Round to Han Qiao's lit door in the front hall.
+            yield return WalkOnThroughLinchao(memorial, "M02 missing-return canvas",
+                LinchaoTimeOfDay.Dusk, "m02-walk-to-front-hall");
 
             Assert.That(memorial.GetComponentsInChildren<Button>().Any(button =>
                 button.gameObject.name == "M02 stamp approved review"), Is.False);
@@ -634,6 +677,10 @@ namespace Rpg.Tests.Editor
             Assert.That(observed, Is.EqualTo(M02BridgeEvidence.CleanCableCut |
                 M02BridgeEvidence.WarReportDraft));
 
+            // Night falls on the walk back to Qi Que's dock warehouse.
+            yield return WalkOnThroughLinchao(memorial, "M02 Qi Que warehouse canvas",
+                LinchaoTimeOfDay.Night, "m02-walk-to-qi-que-at-night");
+
             // M02 now continues to the night warehouse before returning to Entry.
             // Asking Han Qiao about the loan must be the only reason Qi Que
             // discloses it; the office result has already been persisted.
@@ -654,6 +701,7 @@ namespace Rpg.Tests.Editor
                 "Reading Qi Que's chart must not silently select the route.");
             nightContinue.onClick.Invoke();
             yield return null;
+            Assert.That(continuation.ActiveSceneBackdrop, Is.Null, "Leaving Qi Que leaves Linchao.");
             yield return WalkIntoLuJunsCamp(memorial, "m03-walk-into-camp");
 
             // The current opening now leads to Lu Jun's camp instead of
@@ -728,7 +776,6 @@ namespace Rpg.Tests.Editor
             Assert.That(preflight.gameObject.activeInHierarchy, Is.True);
             preflight.onClick.Invoke();
             yield return null;
-            var continuation = memorial.GetComponent<ReturnOpeningContinuation>();
             Assert.That(continuation.ActiveDockVerification, Is.Not.Null,
                 "Reading the preflight must open the official route's physical verification.");
             Assert.That(SoundwellInputAdapter.IsGameplayContextActive, Is.True);
