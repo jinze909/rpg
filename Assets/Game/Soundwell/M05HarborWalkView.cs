@@ -109,7 +109,9 @@ namespace Rpg.Soundwell
             dialogue.horizontalOverflow = HorizontalWrapMode.Wrap;
             advance = SoundwellUiTheme.CreateButton(panel, "M05 harbor advance",
                 new Vector2(312f, -79f), new Vector2(202f, 35f), 16,
-                out advanceLabel);
+                out advanceLabel,
+                // Dark ink stays readable as the brass fill brightens on focus and press.
+                buttonColor: new Color(0.76f, 0.65f, 0.46f, 1f));
             advance.onClick.AddListener(Advance);
             LayoutForViewportAspect((float)Mathf.Max(1, Screen.width) /
                 Mathf.Max(1, Screen.height));
