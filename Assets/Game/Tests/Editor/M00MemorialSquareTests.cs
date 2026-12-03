@@ -353,6 +353,28 @@ namespace Rpg.Tests.Editor
                 Assert.That(entry.MemorialSquareOpen, Is.True);
                 AssertSceneOnLocation(memorial, "M01 dock briefing canvas", "m01-dock-on-location");
                 AssertDoorCast(memorial, LinchaoDoorCast.QiQueKey);
+
+                // Every opening scene shares the story pause: Tab opens it
+                // over Qi Que's briefing, Tab closes it and focus returns.
+                var opening = memorial.GetComponent<ReturnOpeningContinuation>();
+                Assert.That(opening, Is.Not.Null);
+                GameObject focusBeforePause = EventSystem.current.currentSelectedGameObject;
+                input.Press(keys.tabKey);
+                yield return null;
+                input.Release(keys.tabKey);
+                yield return null;
+                Assert.That(opening.IsStoryPaused, Is.True, "Tab pauses the opening's story scenes.");
+                Button pausedContinue = NamedButton(memorial, "Story pause continue");
+                Assert.That(EventSystem.current.currentSelectedGameObject, Is.SameAs(pausedContinue.gameObject));
+                Assert.That(NamedButton(memorial, "Story pause dialogue log"), Is.Not.Null);
+                input.Press(keys.tabKey);
+                yield return null;
+                input.Release(keys.tabKey);
+                yield return null;
+                Assert.That(opening.IsStoryPaused, Is.False, "Tab closes the pause it opened.");
+                Assert.That(EventSystem.current.currentSelectedGameObject, Is.SameAs(focusBeforePause),
+                    "Focus returns to the scene.");
+
                 yield return VisitHarborThroughTheWarehouse(memorial, input, keys);
                 Assert.That(entry.MemorialSquareOpen, Is.True,
                     "The preflight hands off to the working wharf while the opening stays active.");
