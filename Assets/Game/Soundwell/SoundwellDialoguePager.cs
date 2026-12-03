@@ -198,6 +198,23 @@ namespace Rpg.Soundwell
             FocusNext();
         }
 
+        /// <summary>Finish typing the page on screen (stays on this page).</summary>
+        public void RevealPage()
+        {
+            Sync();
+            revealedAll = true;
+            Render();
+        }
+
+        /// <summary>Finish typing every page on screen under a root (evidence captures).</summary>
+        public static void RevealPages(Transform root)
+        {
+            if (root == null)
+                return;
+            foreach (SoundwellDialoguePager pager in root.GetComponentsInChildren<SoundwellDialoguePager>(false))
+                pager.RevealPage();
+        }
+
         /// <summary>Skip to the end of the last page.</summary>
         public void FinishAll()
         {

@@ -1912,6 +1912,10 @@ namespace Rpg.Soundwell
         {
             if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null)
                 return;
+            // Evidence shows each page as the player reads it, typed out in
+            // full (a capture taken the frame a line opens would be blank).
+            if (canvas != null)
+                SoundwellDialoguePager.RevealPages(canvas.transform);
             // A story scene that plays in a tile-map world (S00, M00) is
             // captured as the player sees it: world camera plus its canvas.
             // A scene that plays on location (over a held town walk) is a
