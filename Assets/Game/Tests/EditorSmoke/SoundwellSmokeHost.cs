@@ -305,9 +305,13 @@ namespace Rpg.Soundwell
             camera.ResetAspect();
             yield return null;
             yield return null;
-            Require(((RectTransform)compactRing.transform).anchorMin == Vector2.one &&
-                ((RectTransform)compactBack.transform).anchorMin == Vector2.one,
-                "Landscape viewports must restore the original top-right HUD stack.");
+            var landscapeRing = (RectTransform)compactRing.transform;
+            var landscapeBack = (RectTransform)compactBack.transform;
+            Require(landscapeRing.anchorMin == new Vector2(0.5f, 0f) &&
+                Mathf.Approximately(landscapeRing.anchoredPosition.y, 12f) &&
+                Mathf.Approximately(landscapeBack.anchoredPosition.y, 12f) &&
+                landscapeRing.anchoredPosition.x < landscapeBack.anchoredPosition.x,
+                "Landscape viewports must restore the one-row bottom command bar (ring first, back last).");
             AssertHudHit(trial, "Back");
             Capture(trial, "00-m8-widescreen-pixel-perfect", 960, 540);
             RequireAuthoredSoundwellArt(trial);
