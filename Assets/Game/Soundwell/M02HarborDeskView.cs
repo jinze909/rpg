@@ -251,6 +251,7 @@ namespace Rpg.Soundwell
                 if (!disposed && !CanvasDestroyed())
                     Refresh();
             }, "Han Qiao", "韩峤");
+            pager.HoldChoices(actionButtons);
         }
 
         // The full height of the dialogue box beside the portrait.

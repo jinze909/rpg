@@ -280,6 +280,18 @@ namespace Rpg.Tests.Editor
                 Assert.That(world.SpeechBubble.bounds.min.y,
                     Is.GreaterThan(world.ResidentAt(M02HarborTown.HanQiaoKey).bounds.max.y),
                     "The bubble sits over the speaker's head.");
+                Sprite talking = world.SpeechBubble.sprite;
+                // The bubble shows the tone of the line.
+                Assert.That(SoundwellDialoguePager.MoodOf("“港口今晚封了！”"), Is.EqualTo(SpeechMood.Exclaim));
+                Assert.That(SoundwellDialoguePager.MoodOf("'Where did he go?'"), Is.EqualTo(SpeechMood.Question));
+                Assert.That(SoundwellDialoguePager.MoodOf("“……”"), Is.EqualTo(SpeechMood.Silence));
+                Assert.That(SoundwellDialoguePager.MoodOf("（头也不抬）“在，修着呢。”"), Is.EqualTo(SpeechMood.Talking));
+                world.ShowSpeaking(M02HarborTown.HanQiaoKey, SpeechMood.Question);
+                Assert.That(world.SpeakingMood, Is.EqualTo(SpeechMood.Question));
+                Assert.That(world.SpeechBubble.sprite, Is.Not.SameAs(talking), "A question has its own bubble.");
+                world.ShowSpeaking(M02HarborTown.HanQiaoKey, 'x');
+                Assert.That(world.SpeakingMood, Is.EqualTo(SpeechMood.Talking), "Unknown tones talk.");
+                Assert.That(world.SpeechBubble.sprite, Is.SameAs(talking));
                 world.ShowSpeaking(null);
                 Assert.That(world.SpeakingKey, Is.Null);
                 Assert.That(world.SpeechBubble.gameObject.activeSelf, Is.False, "Narration hides the bubble.");
