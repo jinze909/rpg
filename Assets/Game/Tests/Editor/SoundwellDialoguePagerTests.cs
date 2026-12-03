@@ -1,4 +1,5 @@
 using System.Linq;
+using System.Reflection;
 using NUnit.Framework;
 using Rpg.Soundwell;
 using UnityEngine;
@@ -120,8 +121,19 @@ namespace Rpg.Tests.Editor
         [Test]
         public void DialogueLogNeverDropsTextWhenARecordDoesNotFitThePage()
         {
+            // This assembly accesses the runtime's internal pause view without
+            // making its test seam a public game API.
+            var pauseType = typeof(SoundwellDialogueLog).Assembly.GetType(
+                "Rpg.Soundwell.RpgStoryPauseView", throwOnError: true);
+            var paginate = pauseType.GetMethod(
+                "PaginateDialogueLog", BindingFlags.Static | BindingFlags.NonPublic);
+            Assert.That(paginate, Is.Not.Null);
+            System.Collections.Generic.List<string> Pages(
+                SoundwellDialogueLog.Entry[] input, System.Func<string, bool> fits) =>
+                (System.Collections.Generic.List<string>)paginate.Invoke(null, new object[] { input, fits });
+
             const string spoken = "矿道里的回声不会断。矿工把信交给了守夜人。";
-            var pages = RpgStoryPauseView.PaginateDialogueLog(
+            var pages = Pages(
                 new[] { new SoundwellDialogueLog.Entry(string.Empty, spoken) },
                 candidate => candidate.Length <= 9);
             Assert.That(pages.Count, Is.GreaterThan(1));
@@ -134,7 +146,7 @@ namespace Rpg.Tests.Editor
                 new SoundwellDialogueLog.Entry(string.Empty, "middle"),
                 new SoundwellDialogueLog.Entry(string.Empty, "newer")
             };
-            Assert.That(RpgStoryPauseView.PaginateDialogueLog(shortEntries, text => text.Length <= 13),
+            Assert.That(Pages(shortEntries, text => text.Length <= 13),
                 Is.EqualTo(new[] { "older\n\nmiddle", "newer" }));
         }
 
