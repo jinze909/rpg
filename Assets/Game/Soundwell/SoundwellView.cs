@@ -2,6 +2,7 @@ using Action = System.Action;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 namespace Rpg.Soundwell
@@ -81,6 +82,8 @@ namespace Rpg.Soundwell
         private readonly Text escapeStatus;
         private readonly Text surveyorStatus;
         private readonly Button ringButton;
+        private readonly Text ringButtonLabel;
+        private bool ringShortcutDirty = true;
         private readonly Button wrapButton;
         private readonly Button retryButton;
         private readonly Button backButton;
@@ -422,7 +425,7 @@ namespace Rpg.Soundwell
             battleReadout.enabled = false;
             battleCanvas.gameObject.SetActive(false);
             ringButton = CreateActionButton(actionCanvas.transform, "Ring", "", 0, ring);
-            Localize(ringButton.GetComponentInChildren<Text>(), "action.ring");
+            ringButtonLabel = ringButton.GetComponentInChildren<Text>();
             wrapButton = CreateActionButton(actionCanvas.transform, "Wrap", "", 1, wrap);
             wrapButtonLabel = wrapButton.GetComponentInChildren<Text>();
             retryButton = CreateActionButton(actionCanvas.transform, "Retry", "", 2, retry);
@@ -499,6 +502,7 @@ namespace Rpg.Soundwell
             langRect.sizeDelta = new Vector2(138f, 34f);
             Localize(languageButton.GetComponentInChildren<Text>(), "action.language");
             SoundwellUiLocalization.Changed += RefreshLocalizedLabels;
+            InputSystem.onActionChange += OnRingBindingChanged;
             RefreshLocalizedLabels();
 
             // The Input System sends Cancel directly to the selected object.
@@ -1229,10 +1233,36 @@ namespace Rpg.Soundwell
                 menuStatus.font = displayFont;
                 menuStatus.text = SoundwellUiLocalization.Get(actionMenuOpen ? "hud.focus_active" : "hud.focus");
             }
+            ringButtonLabel.font = displayFont;
+            ringShortcutDirty = true;
+            RefreshRingShortcut();
             if (wrapButtonLabel != null)
                 wrapButtonLabel.font = displayFont;
             if (carryButtonLabel != null)
                 carryButtonLabel.font = displayFont;
+        }
+
+        private void OnRingBindingChanged(object source, InputActionChange change)
+        {
+            if (change == InputActionChange.BoundControlsChanged)
+                ringShortcutDirty = true;
+        }
+
+        private void RefreshRingShortcut()
+        {
+            if (!ringShortcutDirty)
+                return;
+
+            string translated = SoundwellUiLocalization.Get("action.ring");
+            int start = translated.LastIndexOf('[');
+            string keyboard = SoundwellInputAdapter.GameplayKeyboardInteractionLabel();
+            string pad = SoundwellInputAdapter.GameplayGamepadInteractionLabel();
+            string binding = string.IsNullOrEmpty(keyboard) ? pad :
+                string.IsNullOrEmpty(pad) ? keyboard : keyboard + " / " + pad;
+            string actionName = start >= 0 ? translated.Substring(0, start) : translated + " ";
+            ringButtonLabel.text = string.IsNullOrEmpty(binding)
+                ? actionName.TrimEnd() : actionName + "[" + binding + "]";
+            ringShortcutDirty = false;
         }
 
         private static Button CreateActionButton(Transform parent, string name, string caption, int index, Action action)
@@ -1353,6 +1383,7 @@ namespace Rpg.Soundwell
             RefreshBeastSearchPresentation(ringing, searching,
                 searchRemainingFraction, beastDestination);
             ArrangeActionHud(camera.aspect);
+            RefreshRingShortcut();
             // The west side is protected by the locked gate. Telegraph the
             // danger only after opening the inner room, and remove the ring
             // after the survivor reaches safety.
@@ -1778,6 +1809,7 @@ namespace Rpg.Soundwell
         public void Dispose()
         {
             SoundwellUiLocalization.Changed -= RefreshLocalizedLabels;
+            InputSystem.onActionChange -= OnRingBindingChanged;
             // Return the EventSystem to its pre-trial state if ORK keeps it alive
             // across the scene transition.
             if (actionEventSystem != null)

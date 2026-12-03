@@ -11,6 +11,7 @@ using UnityEngine.TestTools;
 using UnityEngine.Audio;
 using UnityEngine.UI;
 using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
 
 namespace Rpg.Tests.Editor
 {
@@ -569,6 +570,43 @@ namespace Rpg.Tests.Editor
             yield return new ExitPlayMode();
         }
 
+        private static IEnumerator AssertRingButtonTracksReboundKey(SoundwellTrial trial)
+        {
+            var button = trial.GetComponentsInChildren<Button>(true)
+                .Single(candidate => candidate.name == "Soundwell Ring button");
+            Text caption = button.GetComponentInChildren<Text>();
+            var asset = Resources.Load<InputActionAsset>("Input/SoundwellControls");
+            var ring = asset.FindActionMap("Gameplay", true).FindAction("Ring", true);
+            int index = System.Linq.Enumerable.Range(0, ring.bindings.Count)
+                .Single(i => ring.bindings[i].path == "<Keyboard>/e");
+            string originalOverride = ring.bindings[index].overridePath;
+            string originalCaption = caption.text;
+            try
+            {
+                ring.ApplyBindingOverride(index, "<Keyboard>/h");
+                yield return null;
+                string keyboard = SoundwellInputAdapter.GameplayKeyboardInteractionLabel();
+                string gamepad = SoundwellInputAdapter.GameplayGamepadInteractionLabel();
+                Assert.That(keyboard, Is.Not.Empty);
+                Assert.That(gamepad, Is.Not.Empty);
+                Assert.That(caption.text, Does.EndWith("[" + keyboard + " / " + gamepad + "]"));
+                Assert.That(caption.text, Is.Not.EqualTo(originalCaption));
+                Assert.That(trial.HasBellTarget, Is.False, "Changing the printed hint cannot ring the bell.");
+
+                ring.ApplyBindingOverride(index, "");
+                yield return null;
+                Assert.That(caption.text, Does.EndWith("[" + gamepad + "]"),
+                    "A disabled keyboard binding cannot leave a stale key in the button.");
+            }
+            finally
+            {
+                if (originalOverride == null) ring.RemoveBindingOverride(index);
+                else ring.ApplyBindingOverride(index, originalOverride);
+            }
+            yield return null;
+            Assert.That(caption.text, Is.EqualTo(originalCaption));
+        }
+
         private static IEnumerator VerifyCarriedBellFollowsBeastKnockback()
         {
             float deadline = Time.realtimeSinceStartup + 30f;
@@ -597,6 +635,7 @@ namespace Rpg.Tests.Editor
             }
             Assert.That(trial != null && trial.IsReady, Is.True);
             trial.ReadInput = false;
+            yield return AssertRingButtonTracksReboundKey(trial);
             Rigidbody2D body = trial.PlayerActor.GetComponent<Rigidbody2D>();
             Assert.That(body, Is.Not.Null);
             Vector2 retreat = trial.PlayerPosition;
