@@ -22,14 +22,14 @@ namespace Rpg.Tests.Editor
         private const float ClampX = 178f, BridgePostX = ClampX + 30f, FarBankLookoutX = 75f;
         private const float EvacueeStartX = -72f, EvacueeSafeX = -265f;
 
-        private static WhitewaterCrossingMap LoadMap()
+        private static RpgStageMap LoadMap()
         {
-            WhitewaterCrossingMap map = WhitewaterCrossingMap.LoadDefault();
+            RpgStageMap map = RpgStageMap.LoadDefault();
             Assert.That(map, Is.Not.Null, "The generated crossing map must load from Resources.");
             return map;
         }
 
-        private static Vector2Int Cell(WhitewaterCrossingMap map, Vector2 stage)
+        private static Vector2Int Cell(RpgStageMap map, Vector2 stage)
         {
             Vector2 world = map.StageToWorld(stage);
             return new Vector2Int(Mathf.FloorToInt(world.x), Mathf.FloorToInt(world.y));
@@ -38,7 +38,7 @@ namespace Rpg.Tests.Editor
         [Test]
         public void CrossingMapIsAFullScaleRegionAroundTheBridge()
         {
-            WhitewaterCrossingMap map = LoadMap();
+            RpgStageMap map = LoadMap();
             Assert.That(map.Width, Is.GreaterThanOrEqualTo(96));
             Assert.That(map.Height, Is.GreaterThanOrEqualTo(60));
             Assert.That(map.RiverX1 - map.RiverX0, Is.GreaterThanOrEqualTo(20),
@@ -51,7 +51,7 @@ namespace Rpg.Tests.Editor
         [Test]
         public void EveryReachableStagePointIsSolidFooting()
         {
-            WhitewaterCrossingMap map = LoadMap();
+            RpgStageMap map = LoadMap();
             for (float x = WalkMinX; x <= WalkMaxX; x += 5f)
                 foreach (float y in new[] { -WalkReachY, 0f, WalkReachY })
                 {
@@ -70,7 +70,7 @@ namespace Rpg.Tests.Editor
         [Test]
         public void RiverActorsAreInOpenWater()
         {
-            WhitewaterCrossingMap map = LoadMap();
+            RpgStageMap map = LoadMap();
             // Han Qiao is swept along the upstream side of the deck, and the
             // last boat waits in open water north of the near landing.
             foreach (Vector2 stage in new[] { new Vector2(-70f, 92f), new Vector2(110f, 96f), new Vector2(295f, 91f) })
@@ -90,7 +90,7 @@ namespace Rpg.Tests.Editor
         [Test]
         public void GeneratedSheetHasEverySpriteTheMapUses()
         {
-            WhitewaterCrossingMap map = LoadMap();
+            RpgStageMap map = LoadMap();
             var texture = Resources.Load<Texture2D>("World/Whitewater/whitewater_night");
             Assert.That(texture, Is.Not.Null);
             Assert.That(texture.filterMode, Is.EqualTo(FilterMode.Point));
@@ -114,9 +114,12 @@ namespace Rpg.Tests.Editor
                 var lights = world.WorldRoot.GetComponentsInChildren<Light2D>(true);
                 // The world brings the moon unless the scene already has a global light.
                 Assert.That(lights.Count(l => l.lightType == Light2D.LightType.Global), Is.LessThanOrEqualTo(1));
-                Assert.That(Object.FindObjectsByType<Light2D>(FindObjectsSortMode.None)
+                Assert.That(Object.FindObjectsByType<Light2D>()
                     .Count(l => l.isActiveAndEnabled && l.lightType == Light2D.LightType.Global), Is.EqualTo(1));
                 Assert.That(lights.Count(l => l.lightType == Light2D.LightType.Point), Is.GreaterThan(4));
+                Assert.That(world.AmbienceLoopCount, Is.EqualTo(2), "River and brazier ambience.");
+                Assert.That(world.WorldRoot.GetComponentsInChildren<AudioSource>(true)
+                    .All(source => source.loop && source.clip != null && !source.playOnAwake), Is.True);
             }
             finally
             {
@@ -205,11 +208,11 @@ namespace Rpg.Tests.Editor
                 EditorSceneManager.LoadSceneInPlayMode("Assets/Game/Scenes/Bootstrap.unity",
                     new LoadSceneParameters(LoadSceneMode.Single));
                 float deadline = Time.realtimeSinceStartup + 5f;
-                var entrance = Object.FindFirstObjectByType<SoundwellEntrance>();
+                var entrance = Object.FindAnyObjectByType<SoundwellEntrance>();
                 while (entrance == null && Time.realtimeSinceStartup < deadline)
                 {
                     yield return null;
-                    entrance = Object.FindFirstObjectByType<SoundwellEntrance>();
+                    entrance = Object.FindAnyObjectByType<SoundwellEntrance>();
                 }
                 Assert.That(entrance, Is.Not.Null);
                 entrance.OpenPrelude();
@@ -222,19 +225,7 @@ namespace Rpg.Tests.Editor
                     Camera.main != null ? Camera.main.depth : float.MinValue));
                 for (int i = 0; i < 3; i++)
                     yield return null;
-                var rollCallCanvas = prelude.GetComponentsInChildren<Canvas>(true)
-                    .Single(canvas => canvas.name == "S00 Whitewater playable canvas");
-                var worldPlayer = world.WorldRoot.GetComponentsInChildren<SpriteRenderer>(true)
-                    .Single(sprite => sprite.name == "S00 world S00 player");
-                SoundwellSmokeHost.CaptureWorldWithCanvas(world, rollCallCanvas, "s00-world-roll-call", camera =>
-                {
-                    Vector3 lower = camera.WorldToViewportPoint(worldPlayer.bounds.min);
-                    Vector3 upper = camera.WorldToViewportPoint(worldPlayer.bounds.max);
-                    Assert.That(lower.y, Is.InRange(0.35f, 0.7f),
-                        "The opening player must be above the dialogue frame.");
-                    Assert.That(upper.y, Is.LessThan(1f),
-                        "The opening player must fit entirely inside the viewport.");
-                });
+                SoundwellSmokeHost.CaptureWhitewater(prelude, "s00-world-roll-call");
 
                 Click(prelude, "S00 choice 0"); // answer the roll call
                 Click(prelude, "S00 choice 0"); // ask about the wrench

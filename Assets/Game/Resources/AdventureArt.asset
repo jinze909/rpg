@@ -55,3 +55,11 @@ MonoBehaviour:
   - {fileID: -369068637447258567, guid: da0d30ea6fb84a79bad4cd095c1a6062, type: 3}
   - {fileID: 8630901827735489737, guid: da0d30ea6fb84a79bad4cd095c1a6062, type: 3}
   - {fileID: -8414513272466360699, guid: da0d30ea6fb84a79bad4cd095c1a6062, type: 3}
+  SurveyorFrames:
+  - {fileID: 1301571159773257347, guid: cc82f6fcdc0d453ba78f0eae41129069, type: 3}
+  - {fileID: -36274133784812468, guid: cc82f6fcdc0d453ba78f0eae41129069, type: 3}
+  - {fileID: -6974481454770229911, guid: cc82f6fcdc0d453ba78f0eae41129069, type: 3}
+  - {fileID: 3187149250368567259, guid: cc82f6fcdc0d453ba78f0eae41129069, type: 3}
+  GateCableFrames:
+  - {fileID: -4884565938533751635, guid: b80bce26a5da46f3a8acfc47e9b2d570, type: 3}
+  - {fileID: 2562031295573959948, guid: b80bce26a5da46f3a8acfc47e9b2d570, type: 3}

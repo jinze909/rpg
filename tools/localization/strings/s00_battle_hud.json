@@ -1,0 +1,8 @@
+{
+  "battle.s00.hint.attack": {"en": "Attack: step in and thrust. Ends your turn.", "zh": "攻击：上前刺出，结束你的回合。"},
+  "battle.s00.hint.guard": {"en": "Guard: brace and take the next thrust for less.", "zh": "防御：架住下一次突刺，少受伤。"},
+  "battle.s00.hint.leave": {"en": "Leave: fall back from the bridgehead.", "zh": "离开：从桥头退下。"},
+  "battle.s00.hint.retry": {"en": "Retry: regroup and hold the crossing again.", "zh": "重试：重新整队，再守一次。"},
+  "battle.s00.hint.continue": {"en": "Continue: the bridgehead is held.", "zh": "继续：桥头守住了。"},
+  "battle.s00.braced": {"en": "Braced", "zh": "防住"}
+}

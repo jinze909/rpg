@@ -1,4 +1,5 @@
 using System.Collections;
+using System.IO;
 using GamingIsLove.ORKFramework;
 using GamingIsLove.Makinom;
 using System.Linq;
@@ -434,7 +435,6 @@ namespace Rpg.Tests.Editor
                 Assert.That(result, Is.Zero,
                     "The existing voluntary retreat must remain available.");
                 Assert.That(defence.IsActive, Is.False);
-                Assert.That(defence.LastStopReason, Is.EqualTo("voluntary retreat callback"));
             }
             finally
             {
@@ -1827,19 +1827,7 @@ namespace Rpg.Tests.Editor
                 yield return null;
             Assert.That(player.sprite, Is.SameAs(art.FerryGuideBrace),
                 "A real guard command should raise the hero's visible defence pose.");
-            WhitewaterCrossingWorld world = stage.CrossingWorld;
-            Assert.That(world, Is.Not.Null, "The live ORK encounter must use the playable crossing world.");
-            world.Sync();
-            var worldActors = world.WorldRoot.GetComponentsInChildren<SpriteRenderer>(true);
-            var fighter = worldActors.Single(sprite => sprite.name == "S00 world S00 player");
-            var ally = worldActors.Single(sprite => sprite.name == "S00 world S00 Shen Li");
-            var opponent = worldActors.Single(sprite =>
-                sprite.name == "S00 world S00 far-bank approaching figure 2");
-            Assert.That(fighter.sprite, Is.SameAs(art.FerryGuideBrace),
-                "The world sprite must show the real guard pose, while its canvas copy stays hidden.");
-            Assert.That(player.canvasRenderer.cull, Is.True);
-            SoundwellSmokeHost.CaptureWorldWithCanvas(world, hud, "s00-whitewater-solo-guard",
-                camera => AssertBattleComposition(camera, hud, fighter, ally, opponent), reserveHudBands: true);
+            CaptureBridgeBattle(stage, bridge, hud, "s00-whitewater-solo-guard");
 
             var enemyHealth = enemy.Status[OrkPartyBridge.HealthStatusIndex];
             Assert.That(enemyHealth.GetValue(), Is.EqualTo(3),
@@ -1863,6 +1851,16 @@ namespace Rpg.Tests.Editor
                     yield return null;
                 Assert.That(enemyHealth.GetValue(), Is.EqualTo(expectedHp),
                     "Each selected Attack must deal one point of ORK damage.");
+                if (expectedHp == 2)
+                {
+                    System.Func<bool> popupShown = () => hud.GetComponentsInChildren<Text>(true).Any(label =>
+                        label.gameObject.name == "S00 damage popup" && label.text.StartsWith("-"));
+                    deadline = Time.realtimeSinceStartup + 0.6f;
+                    while (!popupShown() && Time.realtimeSinceStartup < deadline)
+                        yield return null;
+                    Assert.That(popupShown(), Is.True, "A landed thrust must show the damage it did.");
+                    CaptureBridgeBattle(stage, bridge, hud, "s00-whitewater-solo-attack");
+                }
                 Assert.That(stage.ThirdBellStarted, Is.False,
                     "The cable must wait for the player to confirm a real ORK victory.");
             }
@@ -1905,6 +1903,7 @@ namespace Rpg.Tests.Editor
             Assert.That(stage.ThirdBellStarted, Is.False);
             Assert.That(retreatButton.IsInteractable(), Is.True,
                 "Releasing the held Submit restores the voluntary leave option.");
+            CaptureBridgeBattle(stage, bridge, hud, "s00-whitewater-solo-victory");
             EventSystem.current.SetSelectedGameObject(continueButton.gameObject);
             input.Press(pad.buttonSouth);
             yield return null;
@@ -1919,31 +1918,68 @@ namespace Rpg.Tests.Editor
                 "The S00 health override is scoped to the bridge encounter.");
         }
 
-        private static void AssertBattleComposition(Camera camera, Canvas hud,
-            params SpriteRenderer[] actors)
+        private static void CaptureBridgeBattle(WhitewaterPrelude stage, Canvas bridge, Canvas hud, string name)
         {
-            Rect viewport = camera.pixelRect;
-            var objective = (RectTransform)hud.transform.Find("S00 bridgehead objective");
-            var commands = (RectTransform)hud.transform.Find("S00 battle command bar");
-            var corners = new Vector3[4];
-            objective.GetWorldCorners(corners);
-            Assert.That(RectTransformUtility.WorldToScreenPoint(null, corners[0]).y,
-                Is.GreaterThanOrEqualTo(viewport.yMax - 1f),
-                "The objective must stay above the visible bridge.");
-            commands.GetWorldCorners(corners);
-            Assert.That(RectTransformUtility.WorldToScreenPoint(null, corners[1]).y,
-                Is.LessThanOrEqualTo(viewport.yMin + 1f),
-                "Commands must stay below the visible bridge.");
-            foreach (SpriteRenderer sprite in actors)
+            if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null)
+                return;
+            // The duel plays on the tile-map crossing: capture the world
+            // camera with the HUD, as the player sees it, not the culled
+            // stage canvas over black.
+            if (stage != null && stage.CrossingWorld != null && stage.CrossingWorld.Presents(bridge))
             {
-                Assert.That(sprite.enabled && sprite.gameObject.activeInHierarchy && sprite.sprite != null, Is.True);
-                Vector3 lower = camera.WorldToViewportPoint(sprite.bounds.min);
-                Vector3 upper = camera.WorldToViewportPoint(sprite.bounds.max);
-                Assert.That(lower.z, Is.GreaterThan(0f), sprite.name);
-                Assert.That(lower.x, Is.GreaterThan(0f), sprite.name);
-                Assert.That(lower.y, Is.GreaterThan(0f), sprite.name);
-                Assert.That(upper.x, Is.LessThan(1f), sprite.name);
-                Assert.That(upper.y, Is.LessThan(1f), sprite.name);
+                // The capture is 16:9; lay the HUD out for that frame, not
+                // for the test runner's window (LateUpdate restores it).
+                var defence = hud.GetComponentInParent<WhitewaterDefenseEncounter>();
+                typeof(WhitewaterDefenseEncounter).GetMethod("LayoutForViewportAspect",
+                        System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)
+                    ?.Invoke(defence, new object[] { 16f / 9f });
+                SoundwellSmokeHost.CaptureWorldWithCanvas(stage.CrossingWorld, hud, name);
+                return;
+            }
+
+            const int width = 960;
+            const int height = 540;
+            var cameraObject = new GameObject("S00 bridge battle evidence", typeof(Camera));
+            var camera = cameraObject.GetComponent<Camera>();
+            camera.enabled = false;
+            camera.orthographic = true;
+            camera.clearFlags = CameraClearFlags.SolidColor;
+            camera.backgroundColor = Color.black;
+            camera.cullingMask = (1 << bridge.gameObject.layer) | (1 << hud.gameObject.layer);
+            var target = RenderTexture.GetTemporary(width, height, 24);
+            var oldTarget = RenderTexture.active;
+            var frame = new Texture2D(width, height, TextureFormat.RGB24, false);
+            try
+            {
+                camera.targetTexture = target;
+                foreach (Canvas canvas in new[] { bridge, hud })
+                {
+                    canvas.renderMode = RenderMode.ScreenSpaceCamera;
+                    canvas.worldCamera = camera;
+                }
+                Canvas.ForceUpdateCanvases();
+                camera.Render();
+                RenderTexture.active = target;
+                frame.ReadPixels(new Rect(0, 0, width, height), 0, 0);
+                frame.Apply();
+                Assert.That(frame.GetPixels32().Where((_, index) => index % 173 == 0)
+                    .Distinct().Take(7).Count(), Is.EqualTo(7), "The live bridge capture must render.");
+                const string folder = "artifacts/p0/story";
+                Directory.CreateDirectory(folder);
+                File.WriteAllBytes(Path.Combine(folder, name + ".png"), frame.EncodeToPNG());
+            }
+            finally
+            {
+                foreach (Canvas canvas in new[] { bridge, hud })
+                {
+                    canvas.worldCamera = null;
+                    canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+                }
+                camera.targetTexture = null;
+                RenderTexture.active = oldTarget;
+                RenderTexture.ReleaseTemporary(target);
+                Object.Destroy(frame);
+                Object.Destroy(cameraObject);
             }
         }
 

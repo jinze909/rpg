@@ -217,6 +217,50 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void DecliningOfferedCupUsesOrdinaryLampAndRetriesWithoutGrantingGift()
+        {
+            foreach (bool debtKnown in new[] { false, true })
+            {
+                var root = new GameObject("M04 declined gift");
+                M04QiQueCupView view = null;
+                try
+                {
+                    int attempts = 0;
+                    view = new M04QiQueCupView(root.transform, true, debtKnown, cup =>
+                    {
+                        attempts++;
+                        Assert.That(cup.CupRefused, Is.True);
+                        Assert.That(cup.CupTaken, Is.False);
+                        Assert.That(cup.Reply.HasValue, Is.False);
+                        view.AdvanceButton.onClick.Invoke();
+                        if (attempts == 1)
+                            throw new InvalidOperationException("Interrupted refusal write");
+                    });
+                    Assert.That(view.GetChoiceButton(3).gameObject.activeSelf, Is.False);
+                    view.AdvanceButton.onClick.Invoke();
+                    Assert.That(view.GetChoiceButton(3).gameObject.activeSelf, Is.True);
+                    Assert.That(view.GetChoiceButton(2).gameObject.activeSelf, Is.EqualTo(debtKnown));
+                    view.GetChoiceButton(3).onClick.Invoke();
+                    Assert.That(view.Encounter.Stage, Is.EqualTo(M04QiQueCupStage.WithoutCup));
+                    Assert.That(M04QiQueCupCopy.Narration(view.Encounter, true), Does.Contain("谢过祁雀"));
+                    Assert.That(M04QiQueCupCopy.Narration(view.Encounter, false), Does.Contain("ordinary signal lamp"));
+                    AssertGiftIcon(view.GiftIcon, RpgPixelArtManifest.LoadDefault().FogSignalLanternOff);
+                    Assert.Throws<InvalidOperationException>(() => view.AdvanceButton.onClick.Invoke());
+                    Assert.That(view.Encounter.Stage, Is.EqualTo(M04QiQueCupStage.WithoutCup));
+                    view.AdvanceButton.onClick.Invoke();
+                    view.AdvanceButton.onClick.Invoke();
+                    Assert.That(attempts, Is.EqualTo(2));
+                    Assert.That(view.Encounter.Stage, Is.EqualTo(M04QiQueCupStage.Complete));
+                }
+                finally
+                {
+                    view?.Dispose();
+                    UnityEngine.Object.DestroyImmediate(root);
+                }
+            }
+        }
+
+        [Test]
         public void NoGiftViewIsAPlayableNoCupOutcome()
         {
             var root = new GameObject("M04 no gift");

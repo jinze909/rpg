@@ -31,12 +31,16 @@ namespace Rpg.Soundwell
         private readonly Font latinFont;
         private readonly RpgPixelArtManifest artManifest;
         private readonly Image stageIcon;
+        // On location only: the dark frame behind the portrait, shown only
+        // while the portrait itself has a sprite.
+        private readonly Image portraitFrame;
         private readonly Text heading;
         private readonly Text dialogue;
         private readonly Button progressButton;
         private readonly Text progressLabel;
         private readonly Button[] choices = new Button[4];
         private readonly Text[] choiceLabels = new Text[4];
+        private readonly Image choicePanel;
         private Action<M01PensionChoice> onChosen;
         private bool delivered;
         private bool disposed;
@@ -48,10 +52,12 @@ namespace Rpg.Soundwell
         public Image StageIcon => stageIcon;
         public Button ProgressButton => progressButton;
         public bool IsDisposed => disposed || CanvasDestroyed();
+        /// <summary>True when the scene plays over the live town instead of a paper card.</summary>
+        public bool OnLocation { get; }
 
         public M01WestLaneView(
             Transform parent, M00RollCallOutcome identity, bool xiaodouPrompted,
-            Action<M01PensionChoice> onChosen)
+            Action<M01PensionChoice> onChosen, bool onLocation = false)
         {
             if (parent == null)
                 throw new ArgumentNullException(nameof(parent));
@@ -68,32 +74,76 @@ namespace Rpg.Soundwell
             latinFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             artManifest = RpgPixelArtManifest.LoadDefault();
 
+            OnLocation = onLocation;
             canvasObject = SoundwellUiTheme.CreateOverlayCanvas(
                 parent, "M01 West Lane canvas", 121, out authoredView,
                 paperColor: Paper);
-            stageIcon = RpgStoryArtResolver.CreateOrUpdatePixelIcon(
-                authoredView, "M01 West Lane stage icon",
-                new Vector2(-346f, 69f), new Vector2(112f, 112f),
-                ResolveStageSprite());
-            heading = SoundwellUiTheme.CreateLabel(authoredView, 24,
-                new Vector2(0f, 216f), new Vector2(845f, 43f), Brass);
-            dialogue = SoundwellUiTheme.CreateLabel(authoredView, 19,
-                new Vector2(72f, 69f), new Vector2(688f, 232f), Ink);
-            dialogue.alignment = TextAnchor.MiddleLeft;
+            if (onLocation)
+            {
+                // The town stays on screen: no paper, a dialogue box along the
+                // bottom and a choice column on the right, clear of the player.
+                SoundwellUiTheme.ClearOverlayBackdrop(canvasObject, authoredView);
+                SoundwellUiTheme.CreateBorderedPanel(authoredView, "M01 West Lane dialogue box",
+                    SoundwellUiTheme.DialogueBoxPosition, SoundwellUiTheme.DialogueBoxSize);
+                portraitFrame = SoundwellUiTheme.CreateBorderedPanel(authoredView, "M01 West Lane portrait frame",
+                    SoundwellUiTheme.DialoguePortraitPosition,
+                    SoundwellUiTheme.DialoguePortraitSize + new Vector2(6f, 6f),
+                    SoundwellUiTheme.DialoguePortraitColor);
+                SoundwellUiTheme.CreateBorderedPanel(authoredView, "M01 West Lane nameplate",
+                    SoundwellUiTheme.NameplatePosition, SoundwellUiTheme.NameplateSize);
+                choicePanel = SoundwellUiTheme.CreateBorderedPanel(authoredView,
+                    "M01 West Lane choice panel",
+                    SoundwellUiTheme.ChoiceColumnPosition(choices.Length),
+                    SoundwellUiTheme.ChoiceColumnSize(choices.Length));
+                stageIcon = RpgStoryArtResolver.CreateOrUpdatePixelIcon(
+                    authoredView, "M01 West Lane stage icon",
+                    SoundwellUiTheme.DialoguePortraitPosition, SoundwellUiTheme.DialoguePortraitSize,
+                    ResolveStageSprite());
+                heading = SoundwellUiTheme.CreateLabel(authoredView, 17,
+                    SoundwellUiTheme.NameplatePosition,
+                    SoundwellUiTheme.NameplateSize - new Vector2(16f, 2f),
+                    SoundwellUiTheme.NameplateTextColor);
+                heading.alignment = TextAnchor.MiddleLeft;
+                dialogue = SoundwellUiTheme.CreateLabel(authoredView, 18,
+                    SoundwellUiTheme.DialogueTextPosition, SoundwellUiTheme.DialogueTextSize,
+                    SoundwellUiTheme.DefaultPaperColor);
+                dialogue.alignment = TextAnchor.UpperLeft;
+            }
+            else
+            {
+                stageIcon = RpgStoryArtResolver.CreateOrUpdatePixelIcon(
+                    authoredView, "M01 West Lane stage icon",
+                    new Vector2(-346f, 69f), new Vector2(112f, 112f),
+                    ResolveStageSprite());
+                heading = SoundwellUiTheme.CreateLabel(authoredView, 24,
+                    new Vector2(0f, 216f), new Vector2(845f, 43f), Brass);
+                dialogue = SoundwellUiTheme.CreateLabel(authoredView, 19,
+                    new Vector2(72f, 69f), new Vector2(688f, 232f), Ink);
+                dialogue.alignment = TextAnchor.MiddleLeft;
+            }
 
             for (int i = 0; i < choices.Length; i++)
             {
                 int selected = i;
-                choices[i] = SoundwellUiTheme.CreateButton(authoredView,
-                    "M01 pension choice " + i,
-                    new Vector2(0f, -72f - 57f * i),
-                    new Vector2(830f, 48f), 17, out choiceLabels[i]);
+                choices[i] = onLocation
+                    ? SoundwellUiTheme.CreateButton(authoredView,
+                        "M01 pension choice " + i,
+                        SoundwellUiTheme.ChoicePosition(i, choices.Length),
+                        SoundwellUiTheme.ChoiceSize, 16, out choiceLabels[i])
+                    : SoundwellUiTheme.CreateButton(authoredView,
+                        "M01 pension choice " + i,
+                        new Vector2(0f, -72f - 57f * i),
+                        new Vector2(830f, 48f), 17, out choiceLabels[i]);
                 choices[i].onClick.AddListener(() => Choose((M01PensionChoice)selected));
             }
 
-            progressButton = SoundwellUiTheme.CreateButton(authoredView,
-                "M01 West Lane continue", new Vector2(0f, -199f),
-                new Vector2(360f, 50f), 17, out progressLabel);
+            progressButton = onLocation
+                ? SoundwellUiTheme.CreateButton(authoredView,
+                    "M01 West Lane continue", SoundwellUiTheme.DialogueAdvancePosition,
+                    SoundwellUiTheme.DialogueAdvanceSize, 16, out progressLabel)
+                : SoundwellUiTheme.CreateButton(authoredView,
+                    "M01 West Lane continue", new Vector2(0f, -199f),
+                    new Vector2(360f, 50f), 17, out progressLabel);
             progressButton.onClick.AddListener(Advance);
 
             LayoutForViewportAspect((float)Mathf.Max(Screen.width, 1) /
@@ -136,6 +186,8 @@ namespace Rpg.Soundwell
             }
             if (stageIcon != null)
                 RpgStoryArtResolver.ApplyPixelSprite(stageIcon, ResolveStageSprite());
+            if (portraitFrame != null)
+                portraitFrame.gameObject.SetActive(stageIcon != null && stageIcon.gameObject.activeSelf);
 
             bool chinese = SoundwellUiLocalization.Language == SoundwellUiLocalization.Chinese;
             Font font = SoundwellUiLocalization.PresentationFont(latinFont);
@@ -146,6 +198,8 @@ namespace Rpg.Soundwell
 
             foreach (Button choice in choices)
                 choice.gameObject.SetActive(Stage == M01WestLaneStage.ChoosingPension);
+            if (choicePanel != null)
+                choicePanel.gameObject.SetActive(Stage == M01WestLaneStage.ChoosingPension);
             for (int i = 0; i < choiceLabels.Length; i++)
                 choiceLabels[i].font = font;
 

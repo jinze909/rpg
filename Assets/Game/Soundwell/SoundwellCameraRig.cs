@@ -96,15 +96,6 @@ namespace Rpg.Soundwell
             createdBrain = sceneCamera.gameObject.AddComponent<CinemachineBrain>();
         }
 
-        internal void SetWorldViewportReference(int width, int height)
-        {
-            if (!worldMapFraming || createdPixelCamera == null)
-                return;
-            createdPixelCamera.refResolutionX = width;
-            createdPixelCamera.refResolutionY = height;
-            RefreshFraming();
-        }
-
         // Broken or uninitialized serialized floats must not produce an
         // invalid Cinemachine lens or move the focus to NaN coordinates.
         // Valid authored values remain unchanged.
@@ -139,7 +130,7 @@ namespace Rpg.Soundwell
             // live ORK battle's camera contract.
             // Horizontal and vertical padding include the 0.12 edge margin.
             float desiredSize = worldMapFraming
-                ? createdPixelCamera.refResolutionY / (2f * PixelsPerUnit)
+                ? ReferenceHeight / (2f * PixelsPerUnit)
                 : Mathf.Max(ReferenceHeight / (2f * PixelsPerUnit),
                     worldHalfHeight + edgeMargin + 0.5f,
                     (worldHalfWidth + edgeMargin + 0.28f) / aspect);

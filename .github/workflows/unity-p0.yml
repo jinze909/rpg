@@ -94,6 +94,50 @@ jobs:
       UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
       UNITY_LICENSING_SERVER: ${{ secrets.UNITY_LICENSING_SERVER }}
 
+  # Agents review GameView captures without downloading artifact zips
+  # (artifact storage is unreachable from agent sessions). Publish the
+  # story frames of a successful verify run to one hidden ref per branch,
+  # refs/story-frames/<branch>, replaced on every run. Not a branch, so
+  # it never shows up in branch lists or candidate cleanup.
+  story-frames:
+    needs: bootstrap
+    if: ${{ !cancelled() && needs.bootstrap.result == 'success' && needs.bootstrap.outputs.mode == 'verify' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: unity-ork-p0-verify-${{ github.sha }}-attempt-${{ github.run_attempt }}
+          path: p0
+      - name: Publish story GameView captures to refs/story-frames
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          if ! compgen -G "p0/story/*.png" > /dev/null && ! compgen -G "p0/soundwell/*.png" > /dev/null; then
+            echo "No story or Soundwell captures in this run." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          mkdir -p frames/soundwell
+          if compgen -G "p0/story/*.png" > /dev/null; then cp p0/story/*.png frames/; fi
+          # The Soundwell trial (exploration and the three-rescuer ORK
+          # battle) captures live under p0/soundwell; publish them too so
+          # agents can inspect the battle screens, not just story scenes.
+          if compgen -G "p0/soundwell/*.png" > /dev/null; then cp p0/soundwell/*.png frames/soundwell/; fi
+          cd frames
+          printf '%s\n' "$GITHUB_SHA" > SOURCE_SHA
+          git init -q
+          git add .
+          git -c user.name='github-actions[bot]' \
+            -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+            commit -qm "GameView story captures for $GITHUB_SHA"
+          ref="refs/story-frames/$GITHUB_REF_NAME"
+          git push -qf "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "HEAD:$ref"
+          echo "Story captures: \`git fetch origin $ref\` ($(find . -name '*.png' | wc -l) frames)" >> "$GITHUB_STEP_SUMMARY"
+
   publish:
     needs: bootstrap
     # A prepare-only push can defer the generated commit to an explicit rerun.

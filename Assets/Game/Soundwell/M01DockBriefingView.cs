@@ -18,12 +18,16 @@ namespace Rpg.Soundwell
         private readonly Font latinFont;
         private readonly RpgPixelArtManifest artManifest;
         private readonly Image stageIcon;
+        // On location only: the dark frame behind the portrait, shown only
+        // while the portrait itself has a sprite.
+        private readonly Image portraitFrame;
         private readonly Text heading;
         private readonly Text dialogue;
         private readonly Button[] choices = new Button[3];
         private readonly Text[] choiceLabels = new Text[3];
         private readonly Button advanceButton;
         private readonly Text advanceLabel;
+        private readonly Image choicePanel;
         private Action onFinished;
         private bool delivered;
         private bool disposed;
@@ -34,6 +38,8 @@ namespace Rpg.Soundwell
         public Image StageIcon => stageIcon;
         public Button AdvanceButton => advanceButton;
         public bool IsDisposed => disposed || CanvasDestroyed();
+        /// <summary>True when the scene plays over the live town instead of a paper card.</summary>
+        public bool OnLocation { get; }
 
         // When opening the route chart, prefer the first explorable lead.
         // Leaving is still allowed, but a repeated pad Submit must not
@@ -52,7 +58,7 @@ namespace Rpg.Soundwell
             }
         }
 
-        public M01DockBriefingView(Transform parent, Action onFinished)
+        public M01DockBriefingView(Transform parent, Action onFinished, bool onLocation = false)
         {
             if (parent == null)
                 throw new ArgumentNullException(nameof(parent));
@@ -64,31 +70,77 @@ namespace Rpg.Soundwell
             latinFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             artManifest = RpgPixelArtManifest.LoadDefault();
 
+            OnLocation = onLocation;
             canvasObject = SoundwellUiTheme.CreateOverlayCanvas(
                 parent, "M01 dock briefing canvas", 122, out authoredView,
                 new Color(0.05f, 0.07f, 0.08f, 0.98f));
 
-            stageIcon = RpgStoryArtResolver.CreateOrUpdatePixelIcon(
-                authoredView, "M01 dock briefing stage icon",
-                new Vector2(-346f, 76f), new Vector2(112f, 112f),
-                ResolveStageSprite());
-            heading = SoundwellUiTheme.CreateLabel(authoredView, 25,
-                new Vector2(0f, 216f), new Vector2(830f, 50f));
-            dialogue = SoundwellUiTheme.CreateLabel(authoredView, 20,
-                new Vector2(72f, 76f), new Vector2(686f, 235f));
-            dialogue.alignment = TextAnchor.MiddleLeft;
             Color buttonColor = new Color(0.81f, 0.82f, 0.76f);
-            for (int i = 0; i < choices.Length; i++)
+            if (onLocation)
             {
-                int chosen = i;
-                choices[i] = SoundwellUiTheme.CreateButton(authoredView,
-                    "M01 dock option " + i, new Vector2(0f, -72f - 59f * i),
-                    new Vector2(820f, 48f), 17, out choiceLabels[i], buttonColor);
-                choices[i].onClick.AddListener(() => Choose(chosen));
+                // The warehouse door stays on screen behind the conversation:
+                // a dialogue box along the bottom, replies on the right.
+                SoundwellUiTheme.ClearOverlayBackdrop(canvasObject, authoredView);
+                SoundwellUiTheme.CreateBorderedPanel(authoredView, "M01 dock dialogue box",
+                    SoundwellUiTheme.DialogueBoxPosition, SoundwellUiTheme.DialogueBoxSize);
+                portraitFrame = SoundwellUiTheme.CreateBorderedPanel(authoredView, "M01 dock portrait frame",
+                    SoundwellUiTheme.DialoguePortraitPosition,
+                    SoundwellUiTheme.DialoguePortraitSize + new Vector2(6f, 6f),
+                    SoundwellUiTheme.DialoguePortraitColor);
+                SoundwellUiTheme.CreateBorderedPanel(authoredView, "M01 dock nameplate",
+                    SoundwellUiTheme.NameplatePosition, SoundwellUiTheme.NameplateSize);
+                choicePanel = SoundwellUiTheme.CreateBorderedPanel(authoredView,
+                    "M01 dock choice panel",
+                    SoundwellUiTheme.ChoiceColumnPosition(choices.Length),
+                    SoundwellUiTheme.ChoiceColumnSize(choices.Length));
+                stageIcon = RpgStoryArtResolver.CreateOrUpdatePixelIcon(
+                    authoredView, "M01 dock briefing stage icon",
+                    SoundwellUiTheme.DialoguePortraitPosition, SoundwellUiTheme.DialoguePortraitSize,
+                    ResolveStageSprite());
+                heading = SoundwellUiTheme.CreateLabel(authoredView, 17,
+                    SoundwellUiTheme.NameplatePosition,
+                    SoundwellUiTheme.NameplateSize - new Vector2(16f, 2f),
+                    SoundwellUiTheme.NameplateTextColor);
+                heading.alignment = TextAnchor.MiddleLeft;
+                dialogue = SoundwellUiTheme.CreateLabel(authoredView, 17,
+                    SoundwellUiTheme.DialogueTextPosition, SoundwellUiTheme.DialogueTextSize,
+                    SoundwellUiTheme.DefaultPaperColor);
+                dialogue.alignment = TextAnchor.UpperLeft;
+                for (int i = 0; i < choices.Length; i++)
+                {
+                    int chosen = i;
+                    choices[i] = SoundwellUiTheme.CreateButton(authoredView,
+                        "M01 dock option " + i, SoundwellUiTheme.ChoicePosition(i, choices.Length),
+                        SoundwellUiTheme.ChoiceSize, 16, out choiceLabels[i], buttonColor);
+                    choices[i].onClick.AddListener(() => Choose(chosen));
+                }
+                advanceButton = SoundwellUiTheme.CreateButton(authoredView,
+                    "M01 dock continue", SoundwellUiTheme.DialogueAdvancePosition,
+                    SoundwellUiTheme.DialogueAdvanceSize, 16, out advanceLabel, buttonColor);
             }
-            advanceButton = SoundwellUiTheme.CreateButton(authoredView,
-                "M01 dock continue", new Vector2(0f, -227f),
-                new Vector2(440f, 45f), 17, out advanceLabel, buttonColor);
+            else
+            {
+                stageIcon = RpgStoryArtResolver.CreateOrUpdatePixelIcon(
+                    authoredView, "M01 dock briefing stage icon",
+                    new Vector2(-346f, 76f), new Vector2(112f, 112f),
+                    ResolveStageSprite());
+                heading = SoundwellUiTheme.CreateLabel(authoredView, 25,
+                    new Vector2(0f, 216f), new Vector2(830f, 50f));
+                dialogue = SoundwellUiTheme.CreateLabel(authoredView, 20,
+                    new Vector2(72f, 76f), new Vector2(686f, 235f));
+                dialogue.alignment = TextAnchor.MiddleLeft;
+                for (int i = 0; i < choices.Length; i++)
+                {
+                    int chosen = i;
+                    choices[i] = SoundwellUiTheme.CreateButton(authoredView,
+                        "M01 dock option " + i, new Vector2(0f, -72f - 59f * i),
+                        new Vector2(820f, 48f), 17, out choiceLabels[i], buttonColor);
+                    choices[i].onClick.AddListener(() => Choose(chosen));
+                }
+                advanceButton = SoundwellUiTheme.CreateButton(authoredView,
+                    "M01 dock continue", new Vector2(0f, -227f),
+                    new Vector2(440f, 45f), 17, out advanceLabel, buttonColor);
+            }
             advanceButton.onClick.AddListener(Advance);
             LayoutForViewportAspect((float)Mathf.Max(Screen.width, 1) /
                 Mathf.Max(Screen.height, 1));
@@ -130,19 +182,25 @@ namespace Rpg.Soundwell
             }
             if (stageIcon != null)
                 RpgStoryArtResolver.ApplyPixelSprite(stageIcon, ResolveStageSprite());
+            if (portraitFrame != null)
+                portraitFrame.gameObject.SetActive(stageIcon != null && stageIcon.gameObject.activeSelf);
             bool chinese = SoundwellUiLocalization.Language == SoundwellUiLocalization.Chinese;
             Font font = SoundwellUiLocalization.PresentationFont(latinFont);
             M01DockBeat beat = M01DockBriefingDialogue.Describe(briefing, chinese);
             heading.font = dialogue.font = advanceLabel.font = font;
             heading.text = chinese ? "临潮 · 祁雀的货栈" : "HARBOR · QI QUE'S WAREHOUSE";
             dialogue.text = beat.Text;
+            bool anyChoice = false;
             for (int i = 0; i < choices.Length; i++)
             {
                 bool active = !delivered && i < beat.Choices.Length;
+                anyChoice |= active;
                 choices[i].gameObject.SetActive(active);
                 choiceLabels[i].font = font;
                 choiceLabels[i].text = active ? beat.Choices[i] : string.Empty;
             }
+            if (choicePanel != null)
+                choicePanel.gameObject.SetActive(anyChoice);
             advanceLabel.text = briefing.Stage == M01DockStage.OfferingCake
                 ? (chinese ? "接过桂花糕，看看海图" : "Accept the cake and study the chart")
                 : (chinese ? "记下三条路，告别祁雀" : "Remember the three routes and leave");

@@ -1,0 +1,369 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.Rendering.Universal;
+
+namespace Rpg.Soundwell
+{
+    /// <summary>The light over Linchao: M00 and M01 are day; M02 runs on into dusk and night.</summary>
+    public enum LinchaoTimeOfDay
+    {
+        Day,
+        Dusk,
+        Night
+    }
+
+    /// <summary>
+    /// M00 Memorial Day in Linchao as a sunlit harbor town: the memorial
+    /// plaza with the stele, statue and small stage, market stalls, rows of
+    /// townhouses, the quay and the sea, and a festival crowd. The player
+    /// roams the plaza freely (the walk mask comes from the map); the scene
+    /// logic in M00MemorialSquare keeps every phase and reach check.
+    ///
+    /// The town can also be shown at dusk or at night (SetTimeOfDay): the
+    /// sky light dims and cools, the lanterns on the lantern poles and
+    /// strings and the windows of the houses are lit with real point lights,
+    /// and the festival crowd thins out and then goes home. Day, the
+    /// default, builds exactly the sunlit town M00 and M01 use.
+    /// </summary>
+    [DefaultExecutionOrder(-100)]
+    public sealed class LinchaoSquareWorld : RpgStageWorld
+    {
+        public const string RootName = "M00 Linchao square world";
+        public const string WorldCameraName = "M00 Linchao world camera";
+
+        private const string Stone = "M00 memorial stone";
+        private const string Statue = "M00 memorial statue";
+        private const string Xiaodou = "M00 Xiaodou in oversized uniform";
+
+        private static readonly HashSet<string> Replaced = new HashSet<string>(StringComparer.Ordinal)
+        {
+            "M00 daylight harbor sky", "M00 distant harbor water", "M00 memorial square paving",
+            "M00 small stage",
+        };
+
+        private static readonly HashSet<string> MirroredNames = new HashSet<string>(StringComparer.Ordinal)
+        {
+            Stone, Statue, Xiaodou, "M00 old woman wiping Hao Lie’s name",
+            "M00 blue-cuffed watcher left", "M00 blue-cuffed watcher right", "M00 player",
+        };
+
+        // The stele and statue stand on the map's plinth; the stage actor
+        // stands on the platform and is drawn in front of it.
+        private static readonly Vector2 StoneGround = new Vector2(50.5f, 22.55f);
+        private static readonly Vector2 StatueGround = new Vector2(51.95f, 23.7f);
+        private const float OnStageLift = 0.45f;
+        private const float OnStageSortY = 21.9f;
+
+        private sealed class Townsperson
+        {
+            public SpriteRenderer Renderer;
+            public float Phase;
+            public bool Facing;
+        }
+
+        private sealed class Resident
+        {
+            public string Marker;
+            public SpriteRenderer Renderer;
+        }
+
+        private sealed class TownLight
+        {
+            public Light2D Light;
+            public bool Lantern;
+            public float Phase;
+        }
+
+        // Linchao's atlas has lantern poles and lantern strings (not the
+        // night maps' lantern_post or brazier), so the town lights its own.
+        private const string LanternPole = "lantern_pole";
+        private const string LanternString = "lantern_string";
+        private static readonly HashSet<string> Buildings = new HashSet<string>(StringComparer.Ordinal)
+        {
+            "house_a", "house_b", "house_c", "house_d", "han_house", "jiang_house", "warehouse",
+        };
+        private static readonly Color LanternColor = new Color(1f, 0.58f, 0.34f);
+        private static readonly Color WindowColor = new Color(1f, 0.8f, 0.5f);
+
+        private readonly List<Townsperson> crowd = new List<Townsperson>();
+        private readonly List<Resident> residents = new List<Resident>();
+        private readonly List<TownLight> townLights = new List<TownLight>();
+        private LinchaoTimeOfDay timeOfDay = LinchaoTimeOfDay.Day;
+        private bool townLightsBuilt;
+
+        protected override string ObjectPrefix => "Linchao";
+        protected override string MirrorPrefix => "M00 world ";
+        protected override string CameraName => WorldCameraName;
+        protected override ICollection<string> ReplacedStageArt => Replaced;
+        protected override string PlayerStageName => "M00 player";
+        protected override Color GlobalLightColor => LightColorAt(timeOfDay);
+        protected override float GlobalLightIntensity => LightIntensityAt(timeOfDay);
+        protected override Color BackgroundColor => SkyColorAt(timeOfDay);
+        // M00 keeps its title and narration plates at the top and the objective
+        // footer at the bottom: frame the player in the free band between them.
+        protected override float FocusDropBelowPlayer => -0.9f;
+
+        protected override bool IsMirrored(string stageName) => MirroredNames.Contains(stageName);
+
+        public int TownspersonCount => crowd.Count;
+        /// <summary>Festival-goers and vendors still out at this time of day.</summary>
+        public int VisibleTownspersonCount
+        {
+            get
+            {
+                int count = 0;
+                foreach (Townsperson person in crowd)
+                    if (person.Renderer != null && person.Renderer.enabled)
+                        count++;
+                return count;
+            }
+        }
+        public LinchaoTimeOfDay TimeOfDay => timeOfDay;
+        /// <summary>Lit lantern lights (poles and strings) at this time of day.</summary>
+        public int LanternLightCount => CountLit(true);
+        /// <summary>Lit window lights at this time of day.</summary>
+        public int WindowLightCount => CountLit(false);
+        public int ResidentCount => residents.Count;
+
+        /// <summary>Build the town for a live M00 square; null keeps the flat stage.</summary>
+        public static LinchaoSquareWorld Attach(Component owner, Transform authoredView) =>
+            AttachWorld<LinchaoSquareWorld>(owner, authoredView, RootName,
+                RpgStageMap.LinchaoSquarePath, RpgStageAtlas.LinchaoTexturePath, RpgStageAtlas.LinchaoDataPath);
+
+        /// <summary>Build the town at a time of day; null keeps the flat stage.</summary>
+        public static LinchaoSquareWorld Attach(Component owner, Transform authoredView, LinchaoTimeOfDay timeOfDay)
+        {
+            LinchaoSquareWorld world = Attach(owner, authoredView);
+            if (world != null)
+                world.SetTimeOfDay(timeOfDay);
+            return world;
+        }
+
+        // Day is the sunlit festival town; dusk is warm and low; night is
+        // cool moonlight, carried by lanterns and lit windows.
+        public static Color LightColorAt(LinchaoTimeOfDay time) =>
+            time == LinchaoTimeOfDay.Night ? new Color(0.52f, 0.6f, 0.9f)
+            : time == LinchaoTimeOfDay.Dusk ? new Color(1f, 0.74f, 0.6f)
+            : new Color(1f, 0.95f, 0.86f);
+
+        public static float LightIntensityAt(LinchaoTimeOfDay time) =>
+            time == LinchaoTimeOfDay.Night ? 0.4f : time == LinchaoTimeOfDay.Dusk ? 0.7f : 1f;
+
+        public static Color SkyColorAt(LinchaoTimeOfDay time) =>
+            time == LinchaoTimeOfDay.Night ? new Color(0.03f, 0.05f, 0.1f)
+            : time == LinchaoTimeOfDay.Dusk ? new Color(0.3f, 0.22f, 0.3f)
+            : new Color(0.36f, 0.56f, 0.72f);
+
+        /// <summary>
+        /// Change the light over the town: the sky light and background, the
+        /// lantern and window lights (built the first time the town is not
+        /// in daylight) and how many of the festival crowd are still out.
+        /// </summary>
+        public void SetTimeOfDay(LinchaoTimeOfDay value)
+        {
+            if (IsDisposed || !Enum.IsDefined(typeof(LinchaoTimeOfDay), value))
+                return;
+            timeOfDay = value;
+            if (value != LinchaoTimeOfDay.Day && !townLightsBuilt)
+                BuildTownLights();
+            RefreshEnvironment();
+            foreach (TownLight light in townLights)
+            {
+                if (light.Light == null)
+                    continue;
+                bool lit = value != LinchaoTimeOfDay.Day;
+                if (light.Light.gameObject.activeSelf != lit)
+                    light.Light.gameObject.SetActive(lit);
+                light.Light.intensity = BaseIntensity(light);
+            }
+            for (int i = 0; i < crowd.Count; i++)
+                if (crowd[i].Renderer != null)
+                    crowd[i].Renderer.enabled = value == LinchaoTimeOfDay.Day ||
+                        (value == LinchaoTimeOfDay.Dusk && i % 2 == 0);
+        }
+
+        private int CountLit(bool lantern)
+        {
+            int count = 0;
+            foreach (TownLight light in townLights)
+                if (light.Lantern == lantern && light.Light != null && light.Light.gameObject.activeInHierarchy)
+                    count++;
+            return count;
+        }
+
+        private float BaseIntensity(TownLight light)
+        {
+            bool night = timeOfDay == LinchaoTimeOfDay.Night;
+            return light.Lantern ? (night ? 1.25f : 0.85f) : (night ? 0.95f : 0.55f);
+        }
+
+        // A point light in every lantern on the poles and strings, and in the
+        // windows of most houses (always in the houses whose doors the story
+        // walks to). Built once; daylight only switches them off.
+        private void BuildTownLights()
+        {
+            townLightsBuilt = true;
+            RpgStageCellData[] props = Map.Data.props;
+            if (props == null)
+                return;
+            var doors = new List<Vector2Int>();
+            if (Map.Data.markers != null)
+                foreach (RpgStageMarkerData marker in Map.Data.markers)
+                    if (marker != null && marker.name != null &&
+                        marker.name.EndsWith("_door", StringComparison.Ordinal))
+                        doors.Add(new Vector2Int(marker.x, marker.y));
+            foreach (RpgStageCellData prop in props)
+            {
+                if (prop == null || prop.t == null)
+                    continue;
+                if (prop.t == LanternPole)
+                    AddTownLight(prop, new Vector2(0f, 2.2f), LanternColor, 3.4f, true);
+                else if (prop.t == LanternString)
+                    AddTownLight(prop, new Vector2(0f, 1.75f), LanternColor, 3.8f, true);
+                else if (Buildings.Contains(prop.t) && (HasDoor(prop, doors) || (prop.x * 7 + prop.y * 11) % 5 < 3))
+                    AddTownLight(prop, new Vector2(0.25f, 1.3f), WindowColor,
+                        prop.t == "warehouse" ? 3.6f : 3f, false);
+            }
+        }
+
+        private static bool HasDoor(RpgStageCellData building, List<Vector2Int> doors)
+        {
+            foreach (Vector2Int door in doors)
+                if (door.y == building.y - 1 && Mathf.Abs(door.x - building.x) <= 2)
+                    return true;
+            return false;
+        }
+
+        private void AddTownLight(RpgStageCellData prop, Vector2 offset, Color color, float radius, bool lantern)
+        {
+            var anchor = new GameObject(ObjectPrefix + (lantern ? " lantern glow" : " window glow")).transform;
+            anchor.SetParent(WorldRoot, false);
+            anchor.localPosition = new Vector3(prop.x + 0.5f + offset.x, prop.y + offset.y, 0f);
+            Light2D light = NewPointLight(anchor, color, radius, 1f);
+            var entry = new TownLight { Light = light, Lantern = lantern, Phase = (prop.x * 0.61f + prop.y * 0.37f) % 1f };
+            light.intensity = BaseIntensity(entry);
+            townLights.Add(entry);
+        }
+
+        /// <summary>
+        /// Put a townsperson the story needs at a map marker (e.g. the old
+        /// bridge keeper on the ferry warehouse step). Residents are not part
+        /// of the festival crowd and stay out at every time of day.
+        /// </summary>
+        public bool AddResident(string marker, Sprite sprite, Color tint, bool faceLeft)
+        {
+            if (IsDisposed || sprite == null || string.IsNullOrEmpty(marker) || HasResidentAt(marker) ||
+                Map == null || !Map.TryGetMarker(marker, out Vector2Int cell))
+                return false;
+            var ground = new Vector2(cell.x + 0.5f, cell.y + 0.3f);
+            SpriteRenderer renderer = NewSprite("Linchao resident " + marker, sprite, ground);
+            renderer.color = tint;
+            renderer.flipX = faceLeft;
+            PlaceOnGround(renderer, ground);
+            renderer.sortingOrder = SortingOrderFor(ground.y);
+            residents.Add(new Resident { Marker = marker, Renderer = renderer });
+            return true;
+        }
+
+        public bool HasResidentAt(string marker)
+        {
+            foreach (Resident resident in residents)
+                if (resident.Marker == marker && resident.Renderer != null)
+                    return true;
+            return false;
+        }
+
+        /// <summary>The world sprite of the resident at a marker (null when there is none).</summary>
+        public SpriteRenderer ResidentAt(string marker)
+        {
+            foreach (Resident resident in residents)
+                if (resident.Marker == marker && resident.Renderer != null)
+                    return resident.Renderer;
+            return null;
+        }
+
+        protected override Vector2 GroundPoint(StageMirror mirror, Vector2 stage)
+        {
+            if (mirror.Name == Stone)
+                return StoneGround;
+            if (mirror.Name == Statue)
+                return StatueGround;
+            Vector2 ground = Map.StageToWorld(stage);
+            if (mirror.Name == Xiaodou)
+                ground.y += OnStageLift;
+            return ground;
+        }
+
+        protected override int SortingOrderFor(StageMirror mirror, Vector2 ground) =>
+            mirror.Name == Xiaodou ? SortingOrderFor(OnStageSortY) : SortingOrderFor(ground.y);
+
+        protected override void BuildScene()
+        {
+            // Waves on the quay and a sea breeze over the festival.
+            AddAmbience(RpgAmbience.HarborDay(2401), 0.28f);
+            BuildCrowd();
+        }
+
+        // Festival-goers and vendors at the map's crowd and vendor markers,
+        // drawn from the game's own character art with small tints so the
+        // plaza reads as busy without new character sheets.
+        private void BuildCrowd()
+        {
+            RpgPixelArtManifest art = RpgPixelArtManifest.LoadDefault();
+            if (art == null)
+                return;
+            Sprite[] people =
+            {
+                art.SeranLetterCarrier, art.HarborRepairer, art.WhitewaterRetreatCook, art.OuterHarborFisher,
+                art.M03VeteranNetMender, art.WhitewaterYoungShieldBearer, art.RescueRiggerIdle,
+                art.M03VeteranTidalGuide, art.HarborRepairer, art.SeranLetterCarrier,
+                art.OuterHarborFisher, art.WhitewaterRetreatCook,
+            };
+            Color[] tints =
+            {
+                Color.white, new Color(1f, 0.86f, 0.78f), new Color(0.84f, 0.9f, 1f), Color.white,
+                new Color(1f, 0.96f, 0.82f), new Color(0.95f, 0.85f, 0.95f), Color.white,
+                new Color(0.86f, 1f, 0.9f), new Color(1f, 0.84f, 0.84f), Color.white,
+                new Color(0.88f, 0.92f, 1f), new Color(1f, 0.93f, 0.84f),
+            };
+            for (int i = 0; i < people.Length; i++)
+                AddTownsperson("crowd_" + (i + 1), people[i], tints[i], i);
+            AddTownsperson("vendor_1", art.MiningFamilySaltVendor, Color.white, 20);
+            AddTownsperson("vendor_2", art.OuterHarborFisher, new Color(0.9f, 0.95f, 1f), 21);
+            AddTownsperson("vendor_3", art.HarborRepairer, new Color(1f, 0.9f, 0.8f), 22);
+        }
+
+        private void AddTownsperson(string marker, Sprite sprite, Color tint, int index)
+        {
+            if (sprite == null || !Map.TryGetMarker(marker, out Vector2Int cell))
+                return;
+            var ground = new Vector2(cell.x + 0.5f + ((index * 37) % 5 - 2) * 0.08f, cell.y + 0.3f);
+            SpriteRenderer renderer = NewSprite("Linchao townsperson " + marker, sprite, ground);
+            renderer.color = tint;
+            renderer.flipX = index % 2 == 1;
+            PlaceOnGround(renderer, ground);
+            renderer.sortingOrder = SortingOrderFor(ground.y);
+            crowd.Add(new Townsperson { Renderer = renderer, Phase = index * 1.37f, Facing = renderer.flipX });
+        }
+
+        // Festival-goers glance around now and then; lanterns sway a little.
+        protected override void AnimateScene(float time)
+        {
+            if (timeOfDay != LinchaoTimeOfDay.Day)
+                foreach (TownLight light in townLights)
+                    if (light.Lantern && light.Light != null)
+                        light.Light.intensity = BaseIntensity(light) *
+                            (0.9f + 0.16f * Mathf.PerlinNoise(time * 1.7f, light.Phase * 11f));
+            foreach (Townsperson person in crowd)
+            {
+                if (person.Renderer == null)
+                    continue;
+                bool look = Mathf.Repeat(time * 0.23f + person.Phase, 1f) < 0.18f;
+                bool flip = look ? !person.Facing : person.Facing;
+                if (person.Renderer.flipX != flip)
+                    person.Renderer.flipX = flip;
+            }
+        }
+    }
+}

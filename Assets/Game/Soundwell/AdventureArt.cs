@@ -11,5 +11,7 @@ namespace Rpg.Soundwell
         public Sprite BeastStagger;
         public Sprite[] SoundwellTiles;
         public Sprite[] HarborTiles;
+        public Sprite[] SurveyorFrames;
+        public Sprite[] GateCableFrames;
     }
 }

@@ -8,6 +8,13 @@ namespace Rpg.Soundwell
     /// <summary>
     /// Optional playable M03 camp panel. Rendering reflects the exact
     /// state-machine gates. Host persists the completed choices through Makinom.
+    ///
+    /// With onLocation the conversation plays over the live old guard camp
+    /// (OldGuardCampWorld): no paper card, a dark dialogue box along the
+    /// bottom and a choice column on the right, clear of the player framed
+    /// above the box. On location the host may also send the player to the
+    /// informant's tent on foot (InformantWalk / ArriveAtInformant); the
+    /// encounter state is exactly the one the informant button produces.
     /// </summary>
     public sealed class M03LuJunView : IDisposable
     {
@@ -25,12 +32,15 @@ namespace Rpg.Soundwell
         private readonly Text advanceLabel;
         private readonly Button informantButton;
         private readonly Text informantLabel;
+        private readonly Image choicePanel;
+        private readonly Image choicePanelFill;
         private Action<M03LuJunEncounter> onFinished;
         private bool disposed;
         private bool delivered;
         private int rollCallBeat;
         private bool informantVisited;
         private bool showingInformant;
+        private bool walkingToInformant;
 
         public M03LuJunEncounter Encounter => encounter;
         public Text Dialogue => dialogue;
@@ -40,6 +50,21 @@ namespace Rpg.Soundwell
         public bool InformantVisited => informantVisited;
         public int RollCallBeat => rollCallBeat;
         public bool IsDisposed => disposed || CanvasDestroyed();
+        /// <summary>True when the conversation plays over the live camp instead of a paper card.</summary>
+        public bool OnLocation { get; }
+        /// <summary>True while the player walks to the informant's tent (the panel is hidden).</summary>
+        public bool WalkingToInformant => walkingToInformant;
+
+        /// <summary>
+        /// On location only: start the walk to the informant's tent. Return
+        /// true when a walk started; the panel then hides until the host calls
+        /// ArriveAtInformant. Without a hook (or when it returns false) the
+        /// informant button asks the informant directly, as on the card.
+        /// </summary>
+        public Func<bool> InformantWalk { get; set; }
+
+        /// <summary>On location only: the player leaves the informant to rejoin the roll call.</summary>
+        public Action InformantLeft { get; set; }
 
         private Button PreferredFocusTarget
         {
@@ -58,7 +83,8 @@ namespace Rpg.Soundwell
         }
 
         public M03LuJunView(Transform parent, M02BridgeEvidence evidence,
-            bool officialRegistrationEffective, Action<M03LuJunEncounter> onFinished)
+            bool officialRegistrationEffective, Action<M03LuJunEncounter> onFinished,
+            bool onLocation = false)
         {
             if (parent == null) throw new ArgumentNullException(nameof(parent));
             if (onFinished == null) throw new ArgumentNullException(nameof(onFinished));
@@ -67,38 +93,112 @@ namespace Rpg.Soundwell
             this.onFinished = onFinished;
             latinFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             artManifest = RpgPixelArtManifest.LoadDefault();
+            OnLocation = onLocation;
             canvasObject = SoundwellUiTheme.CreateOverlayCanvas(
                 parent, "M03 Lu Jun camp canvas", 126, out authoredView);
-            stageIcon = RpgStoryArtResolver.CreateOrUpdatePixelIcon(
-                authoredView, "M03 Lu Jun stage icon",
-                new Vector2(-346f, 106f), new Vector2(112f, 112f),
-                ResolveStageSprite());
-            heading = SoundwellUiTheme.CreateLabel(authoredView, 23,
-                new Vector2(0f, 218f), new Vector2(835f, 48f));
-            dialogue = SoundwellUiTheme.CreateLabel(authoredView, 19,
-                new Vector2(72f, 106f), new Vector2(690f, 151f));
-            dialogue.alignment = TextAnchor.MiddleLeft;
-            for (int i = 0; i < choices.Length; i++)
+            if (onLocation)
             {
-                int index = i;
-                choices[i] = SoundwellUiTheme.CreateButton(authoredView,
-                    "M03 Lu Jun option " + i, new Vector2(0f, -29f - i * 42f),
-                    new Vector2(825f, 39f), 17, out choiceLabels[i]);
-                choices[i].onClick.AddListener(() => Choose(index));
+                // The camp stays on screen: no paper, a dialogue box along the
+                // bottom and a choice column on the right, clear of the player.
+                SoundwellUiTheme.ClearOverlayBackdrop(canvasObject, authoredView);
+                SoundwellUiTheme.CreateBorderedPanel(authoredView, "M03 Lu Jun dialogue box",
+                    SoundwellUiTheme.DialogueBoxPosition, SoundwellUiTheme.DialogueBoxSize);
+                SoundwellUiTheme.CreateBorderedPanel(authoredView, "M03 Lu Jun portrait frame",
+                    SoundwellUiTheme.DialoguePortraitPosition,
+                    SoundwellUiTheme.DialoguePortraitSize + new Vector2(6f, 6f),
+                    SoundwellUiTheme.DialoguePortraitColor);
+                SoundwellUiTheme.CreateBorderedPanel(authoredView, "M03 Lu Jun nameplate",
+                    SoundwellUiTheme.NameplatePosition, SoundwellUiTheme.NameplateSize);
+                choicePanel = SoundwellUiTheme.CreateBorderedPanel(authoredView,
+                    "M03 Lu Jun choice panel",
+                    SoundwellUiTheme.ChoiceColumnPosition(choices.Length),
+                    SoundwellUiTheme.ChoiceColumnSize(choices.Length));
+                Transform fill = choicePanel.transform.Find("M03 Lu Jun choice panel fill");
+                choicePanelFill = fill != null ? fill.GetComponent<Image>() : null;
+                stageIcon = RpgStoryArtResolver.CreateOrUpdatePixelIcon(
+                    authoredView, "M03 Lu Jun stage icon",
+                    SoundwellUiTheme.DialoguePortraitPosition, SoundwellUiTheme.DialoguePortraitSize,
+                    ResolveStageSprite());
+                heading = SoundwellUiTheme.CreateLabel(authoredView, 17,
+                    SoundwellUiTheme.NameplatePosition,
+                    SoundwellUiTheme.NameplateSize - new Vector2(16f, 2f),
+                    SoundwellUiTheme.NameplateTextColor);
+                heading.alignment = TextAnchor.MiddleLeft;
+                dialogue = SoundwellUiTheme.CreateLabel(authoredView, 18,
+                    SoundwellUiTheme.DialogueTextPosition, SoundwellUiTheme.DialogueTextSize,
+                    SoundwellUiTheme.DefaultPaperColor);
+                dialogue.alignment = TextAnchor.UpperLeft;
+                // Long roll-call and confession copy may shrink, but never
+                // below a readable body size.
+                dialogue.resizeTextMinSize = OnLocationMinTextSize;
+                for (int i = 0; i < choices.Length; i++)
+                {
+                    int index = i;
+                    choices[i] = SoundwellUiTheme.CreateButton(authoredView,
+                        "M03 Lu Jun option " + i,
+                        SoundwellUiTheme.ChoicePosition(i, choices.Length),
+                        SoundwellUiTheme.ChoiceSize, 16, out choiceLabels[i]);
+                    choices[i].onClick.AddListener(() => Choose(index));
+                }
+                advance = SoundwellUiTheme.CreateButton(authoredView,
+                    "M03 Lu Jun advance", SoundwellUiTheme.DialogueAdvancePosition,
+                    SoundwellUiTheme.DialogueAdvanceSize, 16, out advanceLabel);
+                advance.onClick.AddListener(Advance);
+                informantButton = SoundwellUiTheme.CreateButton(authoredView,
+                    "M03 miner informant", OnLocationInformantPosition,
+                    SoundwellUiTheme.DialogueAdvanceSize, 16, out informantLabel);
+                informantButton.onClick.AddListener(PressInformant);
             }
-            advance = SoundwellUiTheme.CreateButton(authoredView,
-                "M03 Lu Jun advance", new Vector2(0f, -238f),
-                new Vector2(405f, 38f), 17, out advanceLabel);
-            advance.onClick.AddListener(Advance);
-            informantButton = SoundwellUiTheme.CreateButton(authoredView,
-                "M03 miner informant", new Vector2(-210f, -238f),
-                new Vector2(400f, 38f), 17, out informantLabel);
-            informantButton.onClick.AddListener(AskInformant);
+            else
+            {
+                stageIcon = RpgStoryArtResolver.CreateOrUpdatePixelIcon(
+                    authoredView, "M03 Lu Jun stage icon",
+                    new Vector2(-346f, 106f), new Vector2(112f, 112f),
+                    ResolveStageSprite());
+                heading = SoundwellUiTheme.CreateLabel(authoredView, 23,
+                    new Vector2(0f, 218f), new Vector2(835f, 48f));
+                dialogue = SoundwellUiTheme.CreateLabel(authoredView, 19,
+                    new Vector2(72f, 106f), new Vector2(690f, 151f));
+                dialogue.alignment = TextAnchor.MiddleLeft;
+                for (int i = 0; i < choices.Length; i++)
+                {
+                    int index = i;
+                    choices[i] = SoundwellUiTheme.CreateButton(authoredView,
+                        "M03 Lu Jun option " + i, new Vector2(0f, -29f - i * 42f),
+                        new Vector2(825f, 39f), 17, out choiceLabels[i]);
+                    choices[i].onClick.AddListener(() => Choose(index));
+                }
+                advance = SoundwellUiTheme.CreateButton(authoredView,
+                    "M03 Lu Jun advance", new Vector2(0f, -238f),
+                    new Vector2(405f, 38f), 17, out advanceLabel);
+                advance.onClick.AddListener(Advance);
+                informantButton = SoundwellUiTheme.CreateButton(authoredView,
+                    "M03 miner informant", new Vector2(-210f, -238f),
+                    new Vector2(400f, 38f), 17, out informantLabel);
+                informantButton.onClick.AddListener(PressInformant);
+            }
             LayoutForViewportAspect((float)Mathf.Max(1, Screen.width) /
                 Mathf.Max(1, Screen.height));
             Refresh();
             SoundwellUiLocalization.Changed += Refresh;
         }
+
+        /// <summary>Smallest body text size on location (best fit never goes below it).</summary>
+        public const int OnLocationMinTextSize = 14;
+
+        // Without the action row (the answer stages) the text may use the
+        // full height of the dialogue box: the confession and the voyage
+        // terms are the longest copy.
+        private static readonly Vector2 OnLocationTallTextSize = new Vector2(
+            SoundwellUiTheme.DialogueTextSize.x, 162f);
+        private static readonly Vector2 OnLocationTallTextPosition = new Vector2(
+            SoundwellUiTheme.DialogueTextPosition.x, -171f);
+
+        // On location the informant button shares the dialogue box's action
+        // row, left of the advance button.
+        private static Vector2 OnLocationInformantPosition =>
+            SoundwellUiTheme.DialogueAdvancePosition -
+            new Vector2(SoundwellUiTheme.DialogueAdvanceSize.x + 12f, 0f);
 
         public Button GetChoiceButton(int index)
         {
@@ -136,7 +236,9 @@ namespace Rpg.Soundwell
             bool chinese = SoundwellUiLocalization.Language == SoundwellUiLocalization.Chinese;
             Font font = SoundwellUiLocalization.PresentationFont(latinFont);
             heading.font = dialogue.font = advanceLabel.font = informantLabel.font = font;
-            heading.text = chinese ? "海边旧营 · 陆钧的名册" : "OLD GUARD CAMP · LU JUN'S ROLL";
+            heading.text = OnLocation && showingInformant
+                ? (chinese ? "破帐篷 · 矿区线人" : "RAGGED TENT · MINE INFORMANT")
+                : chinese ? "海边旧营 · 陆钧的名册" : "OLD GUARD CAMP · LU JUN'S ROLL";
             dialogue.text = encounter.Stage == M03LuJunStage.VisitingVeterans
                 ? (showingInformant ? M03LuJunCopy.MineInformantReport(chinese)
                     : M03LuJunCopy.RollCallMoment(rollCallBeat, chinese))
@@ -163,28 +265,73 @@ namespace Rpg.Soundwell
                     : (chinese ? "听完点名，向陆钧走去" : "After the roll, approach Lu Jun");
             bool atRollCall = !delivered &&
                 encounter.Stage == M03LuJunStage.VisitingVeterans;
-            // The roll call has no choice rows: use that space for readable
-            // fixed-size dialogue instead of shrinking long CJK copy to 10 pt.
-            dialogue.resizeTextForBestFit = !atRollCall;
-            dialogue.rectTransform.sizeDelta = new Vector2(690f, atRollCall ? 240f : 151f);
-            dialogue.rectTransform.anchoredPosition = new Vector2(72f, atRollCall ? 61.5f : 106f);
-            dialogue.alignment = atRollCall ? TextAnchor.UpperLeft : TextAnchor.MiddleLeft;
-            advance.gameObject.SetActive(atRollCall);
-            informantLabel.font = font;
-            informantLabel.text = chinese ? "询问矿区线人" : "Ask the miner informant";
-            informantButton.gameObject.SetActive(atRollCall && !informantVisited);
-            // Share the existing bottom action row; never cover the story text.
-            advance.GetComponent<RectTransform>().anchoredPosition =
-                informantButton.gameObject.activeSelf
-                    ? new Vector2(210f, -238f) : new Vector2(0f, -238f);
+            if (OnLocation)
+                RefreshOnLocation(atRollCall, options.Length, chinese, font);
+            else
+            {
+                // The roll call has no choice rows: use that space for readable
+                // fixed-size dialogue instead of shrinking long CJK copy to 10 pt.
+                dialogue.resizeTextForBestFit = !atRollCall;
+                dialogue.rectTransform.sizeDelta = new Vector2(690f, atRollCall ? 240f : 151f);
+                dialogue.rectTransform.anchoredPosition = new Vector2(72f, atRollCall ? 61.5f : 106f);
+                dialogue.alignment = atRollCall ? TextAnchor.UpperLeft : TextAnchor.MiddleLeft;
+                advance.gameObject.SetActive(atRollCall);
+                informantLabel.font = font;
+                informantLabel.text = chinese ? "询问矿区线人" : "Ask the miner informant";
+                informantButton.gameObject.SetActive(atRollCall && !informantVisited);
+                // Share the existing bottom action row; never cover the story text.
+                advance.GetComponent<RectTransform>().anchoredPosition =
+                    informantButton.gameObject.activeSelf
+                        ? new Vector2(210f, -238f) : new Vector2(0f, -238f);
+            }
             if (!delivered)
                 SoundwellInputAdapter.KeepDialogFocus(canvasObject.transform, PreferredFocusTarget);
+        }
+
+        // The dialogue box keeps the bottom band: text on the left, the
+        // action row along its bottom edge, and the choice column sized to
+        // the visible answers on the right above it.
+        private void RefreshOnLocation(bool atRollCall, int optionCount, bool chinese, Font font)
+        {
+            int rows = 0;
+            for (int i = 0; i < choices.Length; i++)
+                if (choices[i].gameObject.activeSelf)
+                    rows = i + 1;
+            if (choicePanel != null)
+            {
+                choicePanel.gameObject.SetActive(rows > 0);
+                if (rows > 0)
+                {
+                    Vector2 size = SoundwellUiTheme.ChoiceColumnSize(rows);
+                    choicePanel.rectTransform.sizeDelta = size + new Vector2(
+                        2f * SoundwellUiTheme.DialogueBorderWidth, 2f * SoundwellUiTheme.DialogueBorderWidth);
+                    choicePanel.rectTransform.anchoredPosition = SoundwellUiTheme.ChoiceColumnPosition(rows);
+                    if (choicePanelFill != null)
+                        choicePanelFill.rectTransform.sizeDelta = size;
+                }
+            }
+            for (int i = 0; i < choices.Length; i++)
+                ((RectTransform)choices[i].transform).anchoredPosition =
+                    SoundwellUiTheme.ChoicePosition(i, Mathf.Max(1, Mathf.Max(rows, optionCount)));
+            advance.gameObject.SetActive(atRollCall);
+            dialogue.rectTransform.sizeDelta = atRollCall
+                ? SoundwellUiTheme.DialogueTextSize : OnLocationTallTextSize;
+            dialogue.rectTransform.anchoredPosition = atRollCall
+                ? SoundwellUiTheme.DialogueTextPosition : OnLocationTallTextPosition;
+            informantLabel.font = font;
+            informantLabel.text = InformantWalk != null
+                ? (chinese ? "去东边破帐篷找矿区线人" : "Walk to the informant's tent")
+                : (chinese ? "询问矿区线人" : "Ask the miner informant");
+            informantButton.gameObject.SetActive(atRollCall && !informantVisited && !walkingToInformant);
         }
 
         private Sprite ResolveStageSprite()
         {
             if (delivered || encounter.Stage == M03LuJunStage.Complete)
                 return null;
+            if (OnLocation && showingInformant &&
+                encounter.Stage == M03LuJunStage.VisitingVeterans)
+                return RpgStoryArtResolver.ResolveM03TidalChartSprite(true, artManifest);
             switch (encounter.Stage)
             {
                 case M03LuJunStage.VisitingVeterans:
@@ -264,6 +411,79 @@ namespace Rpg.Soundwell
             FocusFirstActionAfterStageChange();
         }
 
+        private void PressInformant()
+        {
+            if (disposed || delivered)
+                return;
+            if (CanvasDestroyed())
+            {
+                Dispose();
+                return;
+            }
+            if (encounter.Stage != M03LuJunStage.VisitingVeterans || informantVisited ||
+                walkingToInformant)
+                return;
+            Func<bool> walk = OnLocation ? InformantWalk : null;
+            if (walk != null)
+            {
+                // The informant is a place in the camp: hide the conversation
+                // while the player walks to the tent. Block re-entry first.
+                walkingToInformant = true;
+                bool started;
+                try
+                {
+                    started = walk();
+                }
+                catch
+                {
+                    walkingToInformant = false;
+                    throw;
+                }
+                if (started && !disposed && !CanvasDestroyed())
+                {
+                    canvasObject.SetActive(false);
+                    return;
+                }
+                walkingToInformant = false;
+                if (disposed || CanvasDestroyed())
+                    return;
+            }
+            AskInformant();
+        }
+
+        /// <summary>
+        /// The host's walk reached the informant's tent: show the panel again
+        /// with exactly the report the informant button gives on the card.
+        /// </summary>
+        public void ArriveAtInformant()
+        {
+            if (disposed || !walkingToInformant)
+                return;
+            walkingToInformant = false;
+            if (CanvasDestroyed())
+            {
+                Dispose();
+                return;
+            }
+            canvasObject.SetActive(true);
+            AskInformant();
+        }
+
+        /// <summary>The host could not finish the walk: show the roll call again unvisited.</summary>
+        public void CancelInformantWalk()
+        {
+            if (disposed || !walkingToInformant)
+                return;
+            walkingToInformant = false;
+            if (CanvasDestroyed())
+            {
+                Dispose();
+                return;
+            }
+            canvasObject.SetActive(true);
+            Refresh();
+        }
+
         private void AskInformant()
         {
             if (disposed || delivered)
@@ -299,6 +519,11 @@ namespace Rpg.Soundwell
                 showingInformant = false;
                 Refresh();
                 FocusFirstActionAfterStageChange();
+                // On location the scene cuts back from the tent to the
+                // player's place in the front rank before the next name is
+                // read; the host moves the player and cuts the camera.
+                if (OnLocation)
+                    InformantLeft?.Invoke();
                 return;
             }
             // The third unanswered name must actually be heard before the
@@ -335,6 +560,8 @@ namespace Rpg.Soundwell
             if (disposed) return;
             disposed = true;
             onFinished = null;
+            InformantWalk = null;
+            InformantLeft = null;
             SoundwellUiLocalization.Changed -= Refresh;
             foreach (Button button in choices)
                 if (button != null)

@@ -7,6 +7,7 @@ using NUnit.Framework;
 using Rpg.Soundwell;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 using UnityEngine.UI;
@@ -22,9 +23,12 @@ namespace Rpg.Tests.Editor
             yield return new EnterPlayMode(expectDomainReload: true);
             yield return null;
 
+            var input = new InputTestFixture();
+            input.Setup();
             GameObject owner = null;
             try
             {
+                Keyboard keyboard = InputSystem.AddDevice<Keyboard>();
                 EditorSceneManager.LoadSceneInPlayMode(
                     "Assets/Game/Scenes/Bootstrap.unity",
                     new LoadSceneParameters(LoadSceneMode.Single));
@@ -68,6 +72,9 @@ namespace Rpg.Tests.Editor
                 // The M00 -> M02 path is verified separately. Run the actual
                 // night UI callback that this story owner wires to M03.
                 nextNight.Invoke(opening, null);
+                // Night has fallen: the player walks from the harbor office
+                // back to the dock warehouse, where Qi Que talks on location.
+                yield return WalkToQiQuesWarehouseAtNight(opening);
                 Button night = FindButton(owner, "M02 Qi Que continue");
                 Assert.That(night.gameObject.activeInHierarchy, Is.True);
                 for (int i = 0; i < 4; i++)
@@ -75,6 +82,8 @@ namespace Rpg.Tests.Editor
 
                 Assert.That(night.gameObject.activeInHierarchy, Is.False,
                     "The finished night should not remain interactive.");
+                Assert.That(opening.ActiveSceneBackdrop, Is.Null, "Leaving Qi Que leaves Linchao.");
+                yield return WalkToLuJunsTable(opening);
                 Button roll = FindButton(owner, "M03 Lu Jun advance");
                 Assert.That(roll.gameObject.activeInHierarchy, Is.True,
                     "The night-to-camp handoff must open an actual M03 scene.");
@@ -85,6 +94,32 @@ namespace Rpg.Tests.Editor
                 Assert.That(pendingVoyage, Is.Null,
                     "A fresh camp visit must not inherit the previously selected official route.");
                 Assert.That(deliveries, Is.Zero);
+
+                // The optional informant is a walk to his tent on the camp's
+                // east edge; the report is the same as the card's button.
+                M03LuJunView camp = opening.ActiveLuJun;
+                OldGuardCampWalk campWalk = opening.ActiveCampWalk;
+                Vector2 tableStop = campWalk.WalkerPosition;
+                FindButton(owner, "M03 miner informant").onClick.Invoke();
+                Assert.That(camp.WalkingToInformant, Is.True);
+                Assert.That(camp.InformantVisited, Is.False);
+                Assert.That(campWalk.IsHolding, Is.False, "The player walks again.");
+                Assert.That(SoundwellInputAdapter.IsGameplayContextActive, Is.True);
+                Assert.That(roll.gameObject.activeInHierarchy, Is.False,
+                    "The conversation steps aside while the player walks.");
+                campWalk.PlaceAtTarget();
+                Assert.That(campWalk.TryArrive(), Is.True);
+                float tentDeadline = Time.realtimeSinceStartup + 4f;
+                while (camp.WalkingToInformant && Time.realtimeSinceStartup < tentDeadline)
+                    yield return null;
+                Assert.That(camp.InformantVisited, Is.True);
+                Assert.That(campWalk.IsHolding, Is.True, "The tent scene plays on location too.");
+                Assert.That(camp.Dialogue.text, Does.Contain("alternate landing lead"));
+                Assert.That(roll.gameObject.activeInHierarchy, Is.True);
+                roll.onClick.Invoke();
+                Assert.That(campWalk.WalkerPosition, Is.EqualTo(tableStop),
+                    "Leaving the tent rejoins the roll call at Lu Jun's table.");
+                Assert.That(camp.RollCallBeat, Is.Zero);
 
                 // Both the original and the extended three-name roll call
                 // must finish before opening Lu Jun's conversation.
@@ -110,6 +145,9 @@ namespace Rpg.Tests.Editor
 
                 Assert.That(deliveries, Is.Zero,
                     "M03 should lead into M04, not skip the playable farewell.");
+                Assert.That(opening.ActiveCampWalk, Is.Null, "The farewell leaves the camp.");
+                Assert.That(campWalk.IsHolding, Is.False, "The held camp is released.");
+                Assert.That(campWalk.StageWorld.IsDisposed, Is.True);
                 Button sweet = FindButton(owner, "M04 Xiaodou advance");
                 Assert.That(sweet.gameObject.activeInHierarchy, Is.True);
                 Assert.That(variables.GetInt(M04XiaodouFarewellFacts.RealLineKey), Is.Zero,
@@ -135,6 +173,7 @@ namespace Rpg.Tests.Editor
                 cupAdvance.onClick.Invoke();
                 Assert.That(cupAdvance.gameObject.activeInHierarchy, Is.False,
                     "Inspecting the cup is not accepting the gift.");
+                CaptureQiCupRefusalChoice(owner);
                 Button debtReply = FindButton(owner, "M04 Qi cup choice 2");
                 Assert.That(debtReply.gameObject.activeInHierarchy, Is.True,
                     "Only the known debt grants this third reply.");
@@ -154,7 +193,18 @@ namespace Rpg.Tests.Editor
                 Assert.That(deliveries, Is.Zero,
                     "Route review and the physical-check beat must be heard before leaving.");
                 preflight.onClick.Invoke();
-                Assert.That(deliveries, Is.EqualTo(1));
+                Assert.That(opening.ActiveDockVerification, Is.Not.Null,
+                    "The chosen merchant route opens the working wharf for physical checks.");
+                Assert.That(SoundwellInputAdapter.IsGameplayContextActive, Is.True);
+                Assert.That(deliveries, Is.Zero,
+                    "The opening stays active until the player leaves the wharf.");
+                Assert.That(variables.GetInt(M04DepartureFacts.ConfirmedKey), Is.Zero);
+                input.Press(keyboard.escapeKey);
+                yield return null;
+                input.Release(keyboard.escapeKey);
+                yield return null;
+                Assert.That(deliveries, Is.EqualTo(1),
+                    "Leaving the wharf returns control exactly once.");
                 Assert.That(variables.GetInt(M04DepartureFacts.SailedKey), Is.Zero,
                     "Dockside preflight must never be mistaken for actually sailing.");
                 Assert.That(M03LuJunFacts.TryRead(out M03LuConfession confession,
@@ -170,8 +220,79 @@ namespace Rpg.Tests.Editor
             {
                 if (owner != null)
                     UnityEngine.Object.Destroy(owner);
+                input.TearDown();
             }
             yield return new ExitPlayMode();
+        }
+
+        // M02's night conversation is reached on foot through Linchao at
+        // night; it then plays on location at the dock warehouse door.
+        internal static IEnumerator WalkToQiQuesWarehouseAtNight(ReturnOpeningContinuation opening)
+        {
+            LinchaoTownWalk walk = opening.ActiveTownWalk != null
+                ? opening.ActiveTownWalk : opening.ActiveSceneBackdrop;
+            Assert.That(walk, Is.Not.Null, "Qi Que's warehouse is reached on foot.");
+            Assert.That(walk.World, Is.Not.Null);
+            Assert.That(walk.World.TimeOfDay, Is.EqualTo(LinchaoTimeOfDay.Night));
+            Assert.That(walk.CanArrive, Is.False, "The walk starts at the harbor office.");
+            Assert.That(opening.ActiveQiQueNight, Is.Null, "The night scene opens at the warehouse door.");
+            walk.PlaceAtTarget();
+            Assert.That(walk.TryArrive(), Is.True);
+            float deadline = Time.realtimeSinceStartup + 4f;
+            while (opening.ActiveQiQueNight == null && Time.realtimeSinceStartup < deadline)
+                yield return null;
+            Assert.That(opening.ActiveQiQueNight, Is.Not.Null, "Arriving at the warehouse opens the night scene.");
+            Assert.That(opening.ActiveQiQueNight.OnLocation, Is.True);
+            Assert.That(opening.ActiveSceneBackdrop, Is.SameAs(walk));
+            Assert.That(walk.IsHolding, Is.True);
+            Assert.That(walk.World.HostsScene, Is.True);
+        }
+
+        // M03 is reached on foot through Lu Jun's camp; the conversation then
+        // plays on location at the roll table.
+        internal static IEnumerator WalkToLuJunsTable(ReturnOpeningContinuation opening)
+        {
+            OldGuardCampWalk walk = opening.ActiveCampWalk;
+            Assert.That(walk, Is.Not.Null, "Lu Jun's camp is reached on foot.");
+            Assert.That(walk.World, Is.Not.Null);
+            Assert.That(walk.CanArrive, Is.False, "The walk starts on the camp road.");
+            Assert.That(opening.ActiveLuJun, Is.Null, "M03 opens at the table, not on the road.");
+            walk.PlaceAtTarget();
+            Assert.That(walk.TryArrive(), Is.True);
+            float deadline = Time.realtimeSinceStartup + 4f;
+            while (opening.ActiveLuJun == null && Time.realtimeSinceStartup < deadline)
+                yield return null;
+            Assert.That(opening.ActiveLuJun, Is.Not.Null, "Arriving at the table opens M03.");
+            Assert.That(opening.ActiveLuJun.OnLocation, Is.True);
+            Assert.That(opening.ActiveCampWalk, Is.SameAs(walk));
+            Assert.That(walk.IsHolding, Is.True);
+            Assert.That(walk.World.HostsScene, Is.True);
+        }
+
+        private static void CaptureQiCupRefusalChoice(GameObject owner)
+        {
+            Button decline = FindButton(owner, "M04 Qi cup choice 3");
+            Canvas canvas = decline.GetComponentInParent<Canvas>();
+            Text caption = decline.GetComponentInChildren<Text>();
+            Assert.That(decline.gameObject.activeInHierarchy && decline.IsInteractable(), Is.True,
+                "Players must be able to decline after inspecting the offered cup.");
+            string previousLanguage = SoundwellUiLocalization.Language;
+            try
+            {
+                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                Canvas.ForceUpdateCanvases();
+                Assert.That(caption.text, Does.Contain("leave it with you"));
+                SoundwellSmokeHost.CaptureStoryCanvas(canvas, "m04-qi-cup-refusal-choice-en");
+
+                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                Canvas.ForceUpdateCanvases();
+                Assert.That(caption.text, Does.Contain("我还是不收了"));
+                SoundwellSmokeHost.CaptureStoryCanvas(canvas, "m04-qi-cup-refusal-choice-zh");
+            }
+            finally
+            {
+                SoundwellUiLocalization.SetLanguage(previousLanguage);
+            }
         }
 
         private static Button FindButton(GameObject owner, string name)

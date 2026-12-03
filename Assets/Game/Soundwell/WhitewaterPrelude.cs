@@ -531,13 +531,6 @@ namespace Rpg.Soundwell
             try
             {
                 crossingWorld = WhitewaterCrossingWorld.Attach(this, canvas);
-                if (crossingWorld != null)
-                {
-                    // The dialogue plate names this location without placing
-                    // another heading over its world characters.
-                    title.gameObject.SetActive(false);
-                    stageSubtitle.gameObject.SetActive(false);
-                }
             }
             catch (Exception error)
             {
@@ -1475,12 +1468,7 @@ namespace Rpg.Soundwell
             }
 
             SetDefenseOverlayHidden(true);
-            if (crossingWorld != null)
-            {
-                float left = DefenseEnemyFront.x - 25f * (farBankThreats.Length - 1);
-                crossingWorld.SetDefenseFocus(new Vector2(
-                    (left + shenLiFigure.rectTransform.anchoredPosition.x) * 0.5f, DefenseHeroPost.y));
-            }
+            // Keep the cable and both fighters on-screen in a narrow window.
             FitDefenseStage();
             PresentDefenseExchange(0f, 0f, false, false, false, false, false);
             narration.text = Copy(
@@ -1505,7 +1493,6 @@ namespace Rpg.Soundwell
             }
 
             SetDefenseOverlayHidden(false);
-            crossingWorld?.SetDefenseFocus(null);
             if (stageScaler != null)
                 stageScaler.matchWidthOrHeight = 0.5f;
             if (playerFigure != null)
@@ -1519,7 +1506,7 @@ namespace Rpg.Soundwell
 
         private void FitDefenseStage()
         {
-            if (stageScaler != null && crossingWorld == null)
+            if (stageScaler != null)
                 stageScaler.matchWidthOrHeight = Screen.width * 9f < Screen.height * 16f ? 0f : 1f;
         }
 
@@ -1594,9 +1581,9 @@ namespace Rpg.Soundwell
         {
             bool visible = !hidden;
             if (title != null)
-                title.gameObject.SetActive(visible && crossingWorld == null);
+                title.gameObject.SetActive(visible);
             if (stageSubtitle != null)
-                stageSubtitle.gameObject.SetActive(visible && crossingWorld == null);
+                stageSubtitle.gameObject.SetActive(visible);
             if (dialogueBox != null)
                 dialogueBox.SetActive(visible);
             if (speakerPlate != null)

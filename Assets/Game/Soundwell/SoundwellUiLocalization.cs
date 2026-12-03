@@ -80,6 +80,23 @@ namespace Rpg.Soundwell
             return cjkFont;
         }
 
+        /// <summary>
+        /// The authored copy for one locale, whatever the current language.
+        /// Walk objectives keep both languages so a live language switch can
+        /// re-render them; both still come only from the saved tables.
+        /// </summary>
+        public static string Get(string key, string languageCode)
+        {
+            if (string.IsNullOrEmpty(key))
+                throw new ArgumentException("Localization key cannot be empty.", nameof(key));
+            if (languageCode != English && languageCode != Chinese)
+                throw new ArgumentOutOfRangeException(nameof(languageCode), "Only authored EN/zh UI is supported.");
+            var en = RequireSavedTable(English);
+            var selected = languageCode == Chinese ? RequireSavedTable(Chinese) : en;
+            var translated = selected.GetEntry(key)?.LocalizedValue;
+            return !string.IsNullOrEmpty(translated) ? translated : en.GetEntry(key)?.LocalizedValue ?? key;
+        }
+
         public static string Get(string key)
         {
             if (string.IsNullOrEmpty(key))

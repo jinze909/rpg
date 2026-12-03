@@ -102,6 +102,8 @@ ADDITIONAL_SOUNDWELL_TESTS = {
     "Assets/Game/Tests/Editor/M04PreflightCastOffHandoffTests.cs": {
         "LivePreflightOffersCastOffOnlyWithSavedPhysicalReadiness":
             "Rpg.Tests.Editor.M04PreflightCastOffHandoffTests.LivePreflightOffersCastOffOnlyWithSavedPhysicalReadiness",
+        "WalkTheWharfToConfirmAFirstDeparture":
+            "Rpg.Tests.Editor.M04PreflightCastOffHandoffTests.WalkTheWharfToConfirmAFirstDeparture",
     },
     "Assets/Game/Tests/Editor/M04QiQueCupFactsTests.cs": {
         "CupStateDistinguishesUnplayedDepartureFromCompletedGiftAndNoGift":
@@ -532,6 +534,8 @@ def validate_memory_phases(report):
 BUILD_SCENES = (
     "Assets/Game/Scenes/Bootstrap.unity", "Assets/Game/Scenes/SoundwellTrial.unity",
 )
+ROLE_BATTLE_PLAYER_SIZES = ((960, 540), (320, 800))
+ROLE_BATTLE_PLAYER_STAGES = ("threat", "wounded", "interrupted", "punish")
 
 
 def validate_build_profile_player(report):
@@ -546,7 +550,7 @@ def validate_build_profile_player(report):
         "test_profile": "Assets/Settings/Build Profiles/Soundwell Test Linux.asset",
         "result": "Succeeded", "development_build": True,
         "total_errors": 0, "data_directory_present": True, "save_restart_passed": True,
-        "portrait_hud_passed": True,
+        "portrait_hud_passed": True, "role_battle_passed": True,
     }
     for k, v in expected.items():
         if report.get(k) != v or type(report.get(k)) != type(v):
@@ -560,6 +564,27 @@ def validate_build_profile_player(report):
             errors.append("M11 requires a nonempty actual player artifact: " + k)
     if "not a user device" not in str(report.get("environment", "")):
         errors.append("M11 evidence must identify CI and not a user device.")
+    return errors
+
+
+def validate_role_battle_player_frames(builds: Path) -> list[str]:
+    errors = []
+    for width, height in ROLE_BATTLE_PLAYER_SIZES:
+        for stage in ROLE_BATTLE_PLAYER_STAGES:
+            filename = f"role-battle-{width}x{height}-{stage}.png"
+            frame = builds / filename
+            try:
+                with frame.open("rb") as stream:
+                    header = stream.read(24)
+                valid = (
+                    frame.stat().st_size >= 1024 and len(header) == 24
+                    and header[:8] == PNG_SIGNATURE and header[12:16] == b"IHDR"
+                    and struct.unpack(">II", header[16:24]) == (width, height)
+                )
+            except OSError:
+                valid = False
+            if not valid:
+                errors.append(f"Missing or invalid {width}x{height} role battle Player frame: {filename}")
     return errors
 
 
@@ -631,6 +656,7 @@ def collect(mode):
             errors.extend(validate_build_profile_player(test_player))
         except (OSError, ValueError, TypeError, AttributeError) as error:
             errors.append(f"Missing or invalid M11 Linux Player build evidence: {error}")
+        errors.extend(validate_role_battle_player_frames(evidence / "builds"))
         for filename in ("01-ringing.png", "02-wrapped-searching.png",
                          "03-retreat-reset.png", "14-localized-zh-Hans.png"):
             frame = evidence / "soundwell" / filename

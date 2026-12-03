@@ -44,6 +44,7 @@ namespace Rpg.Editor
             public bool save_restart_passed;
             public bool voyage_facts_passed;
             public bool portrait_hud_passed;
+            public bool role_battle_passed;
             public string environment =
                 "Unity 6000.6.8f1 Linux Editor CI; actual Linux Player build; not a user device";
         }
@@ -195,11 +196,13 @@ namespace Rpg.Editor
             bool dataFound = Directory.Exists(BuildDirectory + "/Soundwell_Data");
             if (!dataFound)
                 throw new InvalidOperationException("The real built Player has no scene data directory.");
-            bool ranSaveRegression = Application.platform == RuntimePlatform.LinuxEditor;
-            if (ranSaveRegression)
+            bool ranPlayerRegressions = Application.platform == RuntimePlatform.LinuxEditor;
+            if (ranPlayerRegressions)
             {
                 VerifySaveAcrossPlayerRestart(executable);
                 VerifyPortraitHud(executable);
+                VerifyRoleBattle(executable, 960, 540);
+                VerifyRoleBattle(executable, 320, 800);
             }
             var result = new BuildEvidence
             {
@@ -215,9 +218,10 @@ namespace Rpg.Editor
                 executable_bytes = playerFile.Length,
                 build_report_bytes = (long)report.summary.totalSize,
                 data_directory_present = dataFound,
-                save_restart_passed = ranSaveRegression,
-                voyage_facts_passed = ranSaveRegression,
-                portrait_hud_passed = ranSaveRegression,
+                save_restart_passed = ranPlayerRegressions,
+                voyage_facts_passed = ranPlayerRegressions,
+                portrait_hud_passed = ranPlayerRegressions,
+                role_battle_passed = ranPlayerRegressions,
             };
             Directory.CreateDirectory(Path.GetDirectoryName(ResultPath));
             File.WriteAllText(ResultPath, JsonUtility.ToJson(result, true) + "\n");
@@ -262,6 +266,30 @@ namespace Rpg.Editor
                     sandbox, requiresDisplay: true);
                 if (!File.Exists(screenshot) || new FileInfo(screenshot).Length == 0)
                     throw new InvalidOperationException("Portrait regression did not capture the Player viewport.");
+            }
+            finally
+            {
+                Directory.Delete(sandbox, recursive: true);
+            }
+        }
+
+        private static void VerifyRoleBattle(string executable, int width, int height)
+        {
+            string evidence = Path.GetFullPath(Path.GetDirectoryName(ResultPath));
+            string prefix = Path.Combine(evidence, $"role-battle-{width}x{height}");
+            string sandbox = Path.GetFullPath(Path.Combine(BuildDirectory, Guid.NewGuid().ToString("N")));
+            Directory.CreateDirectory(sandbox);
+            try
+            {
+                RunPlayerRegression(executable,
+                    $"-force-glcore -screen-fullscreen 0 -screen-width {width} -screen-height {height} -rpg-role-battle \"{prefix}\"",
+                    prefix + ".log", $"RPG_ROLE_BATTLE_VALIDATED {width}x{height}", sandbox, requiresDisplay: true);
+                foreach (string stage in new[] { "threat", "wounded", "interrupted", "punish" })
+                {
+                    string path = prefix + "-" + stage + ".png";
+                    if (!File.Exists(path) || new FileInfo(path).Length == 0)
+                        throw new InvalidOperationException("Missing role battle Player frame: " + path);
+                }
             }
             finally
             {
