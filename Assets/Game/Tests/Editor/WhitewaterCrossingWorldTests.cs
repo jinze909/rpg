@@ -234,6 +234,19 @@ namespace Rpg.Tests.Editor
                     prelude.LayoutForAspect((float)shape.Width / shape.Height);
                     SoundwellSmokeHost.CaptureWhitewaterAt(prelude, "s00-world-roll-call-" + shape.Name,
                         shape.Width, shape.Height);
+                    if (SystemInfo.graphicsDeviceType != UnityEngine.Rendering.GraphicsDeviceType.Null)
+                    {
+                        var pager = prelude.GetComponentsInChildren<SoundwellDialoguePager>(false)
+                            .FirstOrDefault(p => p.PageCount > 0 && p.PageText != null);
+                        Assert.That(pager, Is.Not.Null, "The resized roll call keeps a live dialogue page.");
+                        string rendered = pager.PageText.text;
+                        int page = pager.PageIndex;
+                        pager.RevealPage();
+                        Assert.That(rendered, Is.Not.Empty, "Evidence must include the roll-call text.");
+                        Assert.That(rendered, Is.EqualTo(pager.PageText.text),
+                            "Capture must finish the current page without advancing it: " + shape.Name);
+                        Assert.That(pager.PageIndex, Is.EqualTo(page));
+                    }
                 }
                 prelude.LayoutForAspect(0f);
 
