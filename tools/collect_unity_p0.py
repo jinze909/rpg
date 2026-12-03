@@ -69,13 +69,13 @@ ORK_UI_MARKER = "RPG_ORK_UI_SURFACE_VALIDATED"
 # Require every test actually declared in the clean candidate; never accept
 # partial/skipped results or silently disregard a new UnityTest.
 ADDITIONAL_SOUNDWELL_TESTS = {
-    "Assets/Game/Tests/Editor/RpgWorld500xFourRegionDiscoveryBannerLayoutE2ETests.cs": {
+    "Assets/Game/Tests/Editor/RpgMapFourRegionDiscoveryBannerLayoutE2ETests.cs": {
         "AllFourRegions_DiscoveryBannerCapturesChineseGameViewEvidence":
-            "Rpg.Tests.Editor.RpgWorld500xFourRegionDiscoveryBannerLayoutE2ETests.AllFourRegions_DiscoveryBannerCapturesChineseGameViewEvidence",
+            "Rpg.Tests.Editor.RpgMapFourRegionDiscoveryBannerLayoutE2ETests.AllFourRegions_DiscoveryBannerCapturesChineseGameViewEvidence",
     },
-    "Assets/Game/Tests/Editor/RpgWorld500xExpeditionDigestHudPanelTests.cs": {
+    "Assets/Game/Tests/Editor/RpgMapExpeditionDigestHudPanelTests.cs": {
         "ExpeditionDigestRiskBannerCapturesSafeAndHazardousGameView":
-            "Rpg.Tests.Editor.RpgWorld500xExpeditionDigestHudPanelTests.ExpeditionDigestRiskBannerCapturesSafeAndHazardousGameView",
+            "Rpg.Tests.Editor.RpgMapExpeditionDigestHudPanelTests.ExpeditionDigestRiskBannerCapturesSafeAndHazardousGameView",
     },
     "Assets/Game/Tests/Editor/M10WorldNoticeGameViewEvidenceTests.cs": {
         "LinchaoThirdOmenCapturesChineseAndEnglishGameViewEvidence":
@@ -85,9 +85,9 @@ ADDITIONAL_SOUNDWELL_TESTS = {
         "DeskLetterReadoutsCaptureChineseAndEnglishGameViewEvidence":
             "Rpg.Tests.Editor.M16EpilogueGameViewEvidenceTests.DeskLetterReadoutsCaptureChineseAndEnglishGameViewEvidence",
     },
-    "Assets/Game/Tests/Editor/RpgWorld500xPlayModeControllerTests.cs": {
+    "Assets/Game/Tests/Editor/RpgMapPlayModeControllerTests.cs": {
         "PlayModeController_SupplyHotbarReservesSeparateHudRowAndCapturesEvidence":
-            "Rpg.Tests.Editor.RpgWorld500xPlayModeControllerTests.PlayModeController_SupplyHotbarReservesSeparateHudRowAndCapturesEvidence",
+            "Rpg.Tests.Editor.RpgMapPlayModeControllerTests.PlayModeController_SupplyHotbarReservesSeparateHudRowAndCapturesEvidence",
     },
     "Assets/Game/Tests/Editor/M06FamilyLetterDeliveryGameViewEvidenceTests.cs": {
         "FamilyLetterHandoffCapturesChineseAndEnglishGameViewEvidence":

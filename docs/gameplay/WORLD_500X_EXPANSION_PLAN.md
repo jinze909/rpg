@@ -101,4 +101,4 @@
 1. **显存与活跃区块红线**：流式模式下单图活跃 chunk 数严格受限于 `(2R+1)^2`（默认 `R=3`，上限 49 块），`Dispose()` 必须 100% 释放所有运行时 `Texture2D` 与 `Sprite`。
 2. **数值安全红线**：所有坐标、位移、距离、方向与传送入口均拒绝 `NaN` / `Infinity`（使用 `!float.IsNaN(v) && !float.IsInfinity(v)`，不使用 `float.IsFinite`）。
 3. **测试与元数据规范**：所有新增 NUnit 测试仅使用 `[Test]`（不使用 `[TestCase]`）；`Assets/` 下所有新增 `.meta` 文件均带唯一 32 位十六进制 GUID 且以换行符结尾。
-4. **严格隔离原则**：所有扩张增量均在自有 `codex/pending/world-500x-*` 分支逐项提交、验证同 SHA `evidence` + `bootstrap` 双绿后合入 `codex/dev`，不触碰任何外部候选分支。
+4. **严格隔离原则**：所有扩张增量均在自有 `codex/pending/world-world-map-*` 分支逐项提交、验证同 SHA `evidence` + `bootstrap` 双绿后合入 `codex/dev`，不触碰任何外部候选分支。
