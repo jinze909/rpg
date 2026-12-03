@@ -265,19 +265,23 @@ namespace Rpg.Tests.Editor
                 var layout = owner.GetMethod("LayoutForViewportAspect", flags);
                 Assert.That(layout, Is.Not.Null);
                 layout.Invoke(defence, new object[] { 9f / 16f });
-                // 960 x 540 reference + 0.5 CanvasScaler match means a
-                // 9:16 window has 540 logical px across (270 per side).
+                // The shared screen fit gives a 9:16 window the full 960
+                // logical px across (SoundwellUiTheme.LogicalCanvasSize).
+                float portraitHalfWidth = 0.5f * SoundwellUiTheme.LogicalCanvasSize(9f / 16f).x;
+                float portraitHalfHeight = 0.5f * SoundwellUiTheme.LogicalCanvasSize(9f / 16f).y;
                 foreach (Button button in new[] { attack, guard, retry, advance, leave })
                 {
-                    float x = ((RectTransform)button.transform).anchoredPosition.x;
-                    Assert.That(Mathf.Abs(x) + 74f, Is.LessThan(270f),
+                    Vector2 at = ((RectTransform)button.transform).anchoredPosition;
+                    Assert.That(Mathf.Abs(at.x) + 74f, Is.LessThan(portraitHalfWidth),
+                        button.name + " must remain visible in portrait.");
+                    Assert.That(Mathf.Abs(at.y) + 20f, Is.LessThan(portraitHalfHeight),
                         button.name + " must remain visible in portrait.");
                 }
                 Assert.That(((RectTransform)leave.transform).anchoredPosition.y,
                     Is.LessThan(((RectTransform)attack.transform).anchoredPosition.y - 52f),
                     "Leave must remain separately visible below the live command row.");
-                Assert.That(readout.rectTransform.rect.width, Is.LessThan(540f));
-                Assert.That(heading.rectTransform.rect.width, Is.LessThan(540f));
+                Assert.That(readout.rectTransform.rect.width, Is.LessThan(2f * portraitHalfWidth));
+                Assert.That(heading.rectTransform.rect.width, Is.LessThan(2f * portraitHalfWidth));
 
                 layout.Invoke(defence, new object[] { 16f / 9f });
                 // Landscape: the commands are one list in the bottom-right
