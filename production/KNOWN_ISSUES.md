@@ -55,7 +55,7 @@
 ## BASE-001 · 基础体验审查（2026-12-02）
 
 - 类型与状态。基础项审查，部分已修（#1640），其余待做。
-- 已修。① 英文界面原用系统 Arial（LegacyRuntime），与像素美术和中文的 Fusion Pixel 不一致；现在 `SoundwellUiLocalization.PresentationFont` / `SoundwellView.AddLabel` 对中英文都用同一像素字体（字体已核对含全部拉丁字形）。② Fusion Pixel（OFL 1.1）原无随附许可文本；已加 [许可](../docs/licenses/fusion-pixel-font-OFL.txt) 与 [第三方声明](../docs/licenses/THIRD_PARTY_NOTICES.md)。③ 产品名原为 `workspace`、公司名 `DefaultCompany`（窗口标题、存档路径），改为 `Return` / `Guilai`；窗口原不可调整大小，现可调整。
+- 已修。① 英文界面原用系统 Arial（LegacyRuntime），与像素美术和中文的 Fusion Pixel 不一致；现在 `SoundwellUiLocalization.PresentationFont` / `SoundwellView.AddLabel` 对中英文都用同一像素字体（字体已核对含全部拉丁字形）。② Fusion Pixel（OFL 1.1）原无随附许可文本；已加 [许可](../docs/licenses/fusion-pixel-font-OFL.txt) 与 [第三方声明](../docs/licenses/THIRD_PARTY_NOTICES.md)。③ 窗口现可调整大小。保留 Unity 公司名、产品名与 Windows Store 包标识，避免已有存档和玩家偏好被转到新路径；游戏内继续显示《归来 / RETURN》。修改系统窗口名或包标识前先验证旧数据迁移。
 - 待做。④ 剧情中按 Esc / 手柄 B 会直接退出当前剧情回到入口（S00 移动阶段、M00、码头核验），无确认、无暂停菜单，误触即丢进度；需要统一的暂停菜单（继续 / 语言 / 音效 / 返回标题并确认）并改写相应测试。⑤ M03/M04 的米色整屏纸片卡与就地演出的深色面板风格不一致。⑥ 世界 500x 系列面板自建 Text 与字体，仍是表格式文字墙。⑦ Soundwell 试炼竖屏下地图缩得过小、右侧按钮列压住地图。⑧ 发布包需随附第三方声明（见 ENG-003）。
 - 下一行动。实现：按 ④→⑦ 顺序拆成独立 PR。验证：每项附同 SHA CI 与截图检查。
 
