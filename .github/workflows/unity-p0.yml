@@ -30,14 +30,12 @@ on:
 permissions:
   contents: read
 
-# GitHub keeps at most one pending run per concurrency group, even when
-# cancel-in-progress is false. A repository-wide group silently cancelled
-# unrelated Story 003 candidates while an earlier dev run occupied the runner.
-# Scope the gate to a branch: successive commits on that SAME branch still
-# supersede stale queued checks, but independent candidates retain their CI.
+# Keep new runs out of the legacy group: re-running an old SHA uses its original queue policy.
+# Each branch and Windows validation lane still runs serially within this group.
 concurrency:
-  group: unity-ork-p0-${{ github.ref }}${{ inputs.mode == 'windows' && '-windows' || '' }}
+  group: unity-ork-p0-queue-v2-${{ github.ref }}${{ inputs.mode == 'windows' && '-windows' || '' }}
   cancel-in-progress: false
+  queue: max
 
 jobs:
   evidence:
