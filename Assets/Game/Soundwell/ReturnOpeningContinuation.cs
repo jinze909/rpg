@@ -1,6 +1,8 @@
 using System;
 using GamingIsLove.Makinom;
 using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem.UI;
 
 namespace Rpg.Soundwell
 {
@@ -25,9 +27,17 @@ namespace Rpg.Soundwell
         private M04DockVerification dockVerification;
         private M04ToM05SeaCrossingHost seaCrossing;
         private M06MineCampSceneHost mineCamp;
+        private M05RedSaltHarborSceneHost redSaltHarbor;
+        private RpgStoryPauseView storyPause;
+        private bool storyPauseFromGameplay;
+        private GameObject storyPauseSelection;
+        private int storyPauseResumedFrame = -1;
         public M04ToM05SeaCrossingHost ActiveSeaCrossing => seaCrossing;
         public M04DockVerification ActiveDockVerification => dockVerification;
         public M06MineCampSceneHost ActiveMineCamp => mineCamp;
+        public M05RedSaltHarborSceneHost ActiveRedSaltHarbor => redSaltHarbor;
+        /// <summary>True while the opening's story scenes are paused.</summary>
+        public bool IsStoryPaused => storyPause != null;
         private Action onFinished;
         private bool ransomCountPending;
         private bool meetingFinished;
@@ -931,6 +941,7 @@ namespace Rpg.Soundwell
             if (!M04ToM05SeaCrossingHost.TryOpenWithInteractiveLandingObservation(
                 transform, CreateSailedFogLeg, read, write,
                 outcome => OpenMineCamp(outcome), _ => CloseOpening(),
+                () => OpenRedSaltHarbor(read, write),
                 out M04ToM05SeaCrossingHost next))
                 throw new InvalidOperationException(
                     "Unable to open the current voyage's M04-to-M05 crossing.");
@@ -940,6 +951,22 @@ namespace Rpg.Soundwell
             dockPreflight = null;
             dockVerification?.Dispose();
             dockVerification = null;
+        }
+
+        // Once the landing is saved, Red Salt's outer harbor is walked on
+        // foot: Seran and the three harbor conversations are found where
+        // they stand. Their outcome opens the M06 mine camp like the card
+        // flow did. False (no saved landing, unreadable facts) keeps the
+        // card flow.
+        private bool OpenRedSaltHarbor(Func<string, int> read, Action<string, int> write)
+        {
+            if (redSaltHarbor != null && !redSaltHarbor.IsDisposed)
+                return true;
+            if (!M05RedSaltHarborSceneHost.CanOpen(read))
+                return false;
+            redSaltHarbor = new M05RedSaltHarborSceneHost(
+                transform, Camera.main, read, write, OpenMineCamp, CloseOpening);
+            return true;
         }
 
         private void OpenMineCamp(M05OuterHarborOutcome outcome)
@@ -964,6 +991,8 @@ namespace Rpg.Soundwell
                 transform, Camera.main, read, write, CloseOpening);
             seaCrossing?.Dispose();
             seaCrossing = null;
+            redSaltHarbor?.Dispose();
+            redSaltHarbor = null;
             mineCamp = next;
         }
 
@@ -988,8 +1017,85 @@ namespace Rpg.Soundwell
             }, maxListenFocus: 2, maxHullIntegrity: 2);
         }
 
+        // ------------------------------------------------------------ pause
+        // The opening's story scenes (Han Qiao's meeting, West Lane, the
+        // dock, the harbor visit and walks, Qi Que, Lu Jun and the camp,
+        // Xiaodou, the cup, the preflight) share one pause: Tab / Start, or
+        // Esc / pad B, opens continue, sound, text speed, the dialogue log
+        // and a confirmed return to the title. The wharf, the sea crossing,
+        // Red Salt and the mine camp keep their own handling.
+        private bool CanPauseStory =>
+            onFinished != null && storyPause == null && dockVerification == null &&
+            seaCrossing == null && mineCamp == null && redSaltHarbor == null &&
+            (meeting != null || westLane != null || dock != null || harborVisit != null ||
+             qiQueNight != null || luJun != null || xiaodouFarewell != null || qiQueCup != null ||
+             dockPreflight != null || townWalk != null || campWalk != null);
+
+        private static bool UiCancelPressed()
+        {
+            EventSystem events = EventSystem.current;
+            if (events == null)
+                return false;
+            var module = events.currentInputModule as InputSystemUIInputModule;
+            if (module == null || module.cancel == null || module.cancel.action == null)
+                return false;
+            return module.cancel.action.WasPressedThisFrame();
+        }
+
+        private bool StoryPauseRequested()
+        {
+            if (SoundwellInputAdapter.ToggleMenuPressed())
+                return true;
+            return SoundwellInputAdapter.IsGameplayContextActive
+                ? SoundwellInputAdapter.ReadGameplay().Back
+                : UiCancelPressed();
+        }
+
+        /// <summary>Open the shared story pause over the current opening scene.</summary>
+        public bool OpenStoryPause()
+        {
+            if (!CanPauseStory)
+                return false;
+            storyPauseFromGameplay = SoundwellInputAdapter.IsGameplayContextActive;
+            EventSystem events = EventSystem.current;
+            storyPauseSelection = events != null ? events.currentSelectedGameObject : null;
+            float aspect = (float)Mathf.Max(1, Screen.width) / Mathf.Max(1, Screen.height);
+            storyPause = new RpgStoryPauseView(transform, aspect, ResumeStoryPause, ReturnToTitleFromPause);
+            SoundwellInputAdapter.SetUiContext();
+            return true;
+        }
+
+        private void ResumeStoryPause()
+        {
+            if (storyPause == null)
+                return;
+            storyPause.Dispose();
+            storyPause = null;
+            storyPauseResumedFrame = Time.frameCount;
+            if (storyPauseFromGameplay)
+                SoundwellInputAdapter.SetGameplayContext();
+            else
+                SoundwellInputAdapter.SetUiContext();
+            EventSystem events = EventSystem.current;
+            if (events != null && storyPauseSelection != null && storyPauseSelection.activeInHierarchy)
+                events.SetSelectedGameObject(storyPauseSelection);
+            storyPauseSelection = null;
+        }
+
+        private void ReturnToTitleFromPause()
+        {
+            if (storyPause == null)
+                return;
+            storyPause.Dispose();
+            storyPause = null;
+            storyPauseSelection = null;
+            CloseOpening();
+        }
+
         private void CloseOpening()
         {
+            storyPause?.Dispose();
+            storyPause = null;
             qiQueWalkDebt = null;
             ReleaseSceneBackdrop();
             ReleaseCampWalk();
@@ -1008,6 +1114,8 @@ namespace Rpg.Soundwell
             dockVerification = null;
             mineCamp?.Dispose();
             mineCamp = null;
+            redSaltHarbor?.Dispose();
+            redSaltHarbor = null;
             seaCrossing?.Dispose();
             seaCrossing = null;
             Action completed = onFinished;
@@ -1020,6 +1128,32 @@ namespace Rpg.Soundwell
             if (mineCamp != null)
             {
                 mineCamp.Tick(Time.unscaledDeltaTime);
+                return;
+            }
+            if (redSaltHarbor != null)
+            {
+                if (redSaltHarbor.IsDisposed)
+                    redSaltHarbor = null;
+                else
+                {
+                    redSaltHarbor.Tick(Time.unscaledDeltaTime);
+                    return;
+                }
+            }
+
+            // While paused, the scenes wait where they are.
+            if (storyPause != null)
+            {
+                float pausedAspect = (float)Mathf.Max(1, Screen.width) / Mathf.Max(1, Screen.height);
+                storyPause.LayoutForViewportAspect(pausedAspect);
+                // Tab / Start closes the pause it opened.
+                if (SoundwellInputAdapter.ToggleMenuPressed())
+                    ResumeStoryPause();
+                return;
+            }
+            if (storyPauseResumedFrame != Time.frameCount && CanPauseStory && StoryPauseRequested())
+            {
+                OpenStoryPause();
                 return;
             }
 
@@ -1070,6 +1204,8 @@ namespace Rpg.Soundwell
 
         private void OnDestroy()
         {
+            storyPause?.Dispose();
+            storyPause = null;
             meeting?.Dispose();
             westLane?.Dispose();
             dock?.Dispose();
@@ -1089,6 +1225,8 @@ namespace Rpg.Soundwell
             dockVerification?.Dispose();
             mineCamp?.Dispose();
             mineCamp = null;
+            redSaltHarbor?.Dispose();
+            redSaltHarbor = null;
             seaCrossing?.Dispose();
             seaCrossing = null;
             onFinished = null;

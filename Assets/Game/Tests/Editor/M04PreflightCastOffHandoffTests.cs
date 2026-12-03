@@ -241,8 +241,12 @@ namespace Rpg.Tests.Editor
                 Assert.That(activeCrossing.Stage,
                     Is.EqualTo(M04ToM05SeaCrossingStage.OuterHarbor));
                 Assert.That(activeCrossing.LandingObservationView, Is.Null);
-                Assert.That(activeCrossing.OuterHarborHost.Stage,
-                    Is.EqualTo(M05OuterHarborFlowStage.ArrivalSession));
+                // Real play walks Red Salt's outer harbor on foot instead of
+                // the M05 card flow.
+                Assert.That(activeCrossing.OuterHarborHost, Is.Null);
+                M05RedSaltHarborSceneHost redSalt = continuation.ActiveRedSaltHarbor;
+                Assert.That(redSalt, Is.Not.Null);
+                Assert.That(redSalt.CameraRig, Is.Not.Null, "The harbor is seen through the world camera.");
                 Assert.That(M05LandingFacts.TryRead(read,
                     out M05LandingReport? savedLanding), Is.True);
                 Assert.That(savedLanding.HasValue, Is.True);
@@ -251,14 +255,41 @@ namespace Rpg.Tests.Editor
                 Assert.That(savedLanding.Value.TenderArrived, Is.True);
                 Assert.That(savedLanding.Value.ReceiverMet, Is.True);
 
-                var harbor = activeCrossing.OuterHarborHost;
-                harbor.ArrivalSession.SeranView.TakeButton.onClick.Invoke();
-                harbor.ArrivalSession.SeranView.ContinueButton.onClick.Invoke();
-                var harborWalk = harbor.ArrivalSession.HarborWalkView;
-                harborWalk.AdvanceButton.onClick.Invoke();
-                harborWalk.AdvanceButton.onClick.Invoke();
-                Assert.That(harborWalk.Beat, Is.EqualTo(M05HarborBeat.MarketAccusation));
-                harborWalk.AdvanceButton.onClick.Invoke();
+                RedSaltHarborExplorationHost harbor = redSalt.Exploration;
+                VisitHarbor(harbor, 50.5f, 26.5f);
+                harbor.ActiveSeranView.TakeButton.onClick.Invoke();
+                harbor.ActiveSeranView.ContinueButton.onClick.Invoke();
+                // GameView evidence: the player on foot beside the repair stall.
+                Assert.That(harbor.Explorer.TryPlaceAtWalkableTile(new Vector2Int(83, 30)), Is.True);
+                harbor.StepExploration(Vector2.zero, 0.1f);
+                // Placing the player there is a jump; give the following
+                // camera time to catch up before the frame is taken.
+                Transform heroOnFoot = harbor.HeroVisual.ActorObject.transform;
+                for (int settle = 0; settle < 120 &&
+                    Mathf.Abs(Camera.main.transform.position.x - heroOnFoot.position.x) > 1f; settle++)
+                    yield return new WaitForSecondsRealtime(0.05f);
+                yield return null;
+                yield return new WaitForEndOfFrame();
+                CaptureStoryGameView(owner.transform, "m05-red-salt-harbor-walk.png",
+                    harbor.HeroVisual.ActorObject.transform.position, "RedSalt", false);
+                VisitHarbor(harbor, 84.5f, 30.5f);
+                Assert.That(harbor.ActiveHarborWalkView.Beat, Is.EqualTo(M05HarborBeat.RepairStall));
+                harbor.ActiveHarborWalkView.AdvanceButton.onClick.Invoke();
+                VisitHarbor(harbor, 118.5f, 22.5f);
+                Assert.That(harbor.ActiveHarborWalkView.Beat, Is.EqualTo(M05HarborBeat.FisherRumor));
+                harbor.ActiveHarborWalkView.AdvanceButton.onClick.Invoke();
+                redSalt.Tick(0f);
+                Assert.That(continuation.ActiveMineCamp, Is.Null,
+                    "The camp waits until every harbor conversation has been heard.");
+                VisitHarbor(harbor, 76.5f, 56.5f);
+                Assert.That(harbor.ActiveHarborWalkView.Beat, Is.EqualTo(M05HarborBeat.MarketAccusation));
+                harbor.ActiveHarborWalkView.AdvanceButton.onClick.Invoke();
+                // The harbor hands over across two frames (camera first).
+                for (int handoverFrames = 0; handoverFrames < 20 &&
+                    continuation.ActiveMineCamp == null; handoverFrames++)
+                    yield return null;
+                Assert.That(redSalt.IsDisposed, Is.True);
+                Assert.That(continuation.ActiveRedSaltHarbor, Is.Null);
                 Assert.That(deliveries, Is.Zero,
                     "M05 must hand its verified outcome into the playable M06 mine camp, not end the opening.");
                 Assert.That(continuation.ActiveSeaCrossing, Is.Null);
@@ -710,6 +741,16 @@ namespace Rpg.Tests.Editor
         {
             return owner.GetComponentsInChildren<Button>(true)
                 .Single(b => b.gameObject.name == name);
+        }
+
+        // Stand on a harbor character's tile and talk to them (the routes
+        // themselves are walked in RedSaltHarborExplorationHostTests).
+        private static void VisitHarbor(RedSaltHarborExplorationHost harbor, float x, float y)
+        {
+            Assert.That(harbor.Explorer.TryPlaceAtWalkableTile(
+                new Vector2Int(Mathf.FloorToInt(x), Mathf.FloorToInt(y))), Is.True);
+            Assert.That(harbor.TryInteractAtCurrentPosition(), Is.True,
+                $"Someone must be there to talk to at ({x}, {y}).");
         }
     }
 }

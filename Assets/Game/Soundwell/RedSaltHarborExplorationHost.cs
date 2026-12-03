@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 namespace Rpg.Soundwell
@@ -16,6 +17,9 @@ namespace Rpg.Soundwell
     public sealed class RedSaltHarborExplorationHost : IDisposable
     {
         private readonly Transform parent;
+        private bool promptBindingsDirty = true;
+        private string keyboardPrompt;
+        private string gamepadPrompt;
         private readonly Func<string, int> getInt;
         private readonly Action<string, int> setInt;
         private readonly M05LandingReport? observedLanding;
@@ -156,6 +160,7 @@ namespace Rpg.Soundwell
             promptLabel.alignment = TextAnchor.MiddleCenter;
 
             SoundwellUiLocalization.Changed += RefreshHud;
+            InputSystem.onActionChange += OnPromptBindingsChanged;
             RefreshHud();
         }
 
@@ -533,7 +538,24 @@ namespace Rpg.Soundwell
                 CanOfferPrompt(trigger.Id);
             promptBox.SetActive(showPrompt);
             if (showPrompt)
-                promptLabel.text = FormatTriggerPrompt(trigger.Id, zh);
+            {
+                if (promptBindingsDirty)
+                {
+                    keyboardPrompt = SoundwellInputAdapter.GameplayKeyboardInteractionLabel();
+                    gamepadPrompt = SoundwellInputAdapter.GameplayGamepadInteractionLabel();
+                    promptBindingsDirty = false;
+                }
+                string prefix = string.IsNullOrEmpty(keyboardPrompt) ? gamepadPrompt
+                    : string.IsNullOrEmpty(gamepadPrompt) ? keyboardPrompt : keyboardPrompt + " / " + gamepadPrompt;
+                promptLabel.text = (string.IsNullOrEmpty(prefix) ? string.Empty : "[" + prefix + "] ")
+                    + FormatTriggerPrompt(trigger.Id, zh);
+            }
+        }
+
+        private void OnPromptBindingsChanged(object _, InputActionChange change)
+        {
+            if (change == InputActionChange.BoundControlsChanged)
+                promptBindingsDirty = true;
         }
 
         private static string FormatTriggerPrompt(string triggerId, bool zh)
@@ -541,17 +563,17 @@ namespace Rpg.Soundwell
             switch (triggerId)
             {
                 case "m05.landing-check":
-                    return zh ? "[交互] 核查靠岸与驳船运力" : "[Interact] Verify Landing & Berth";
+                    return zh ? "核查靠岸与驳船运力" : "Verify Landing & Berth";
                 case "m05.seran-letters":
-                    return zh ? "[交互] 与瑟兰老人对话（八封家书）" : "[Interact] Speak with Seran Courier";
+                    return zh ? "与瑟兰老人对话（八封家书）" : "Speak with Seran Courier";
                 case "m05.repair-stall":
-                    return zh ? "[交互] 靠近修船摊听矿工交谈" : "[Interact] Listen at Repair Stall";
+                    return zh ? "靠近修船摊听矿工交谈" : "Listen at Repair Stall";
                 case "m05.fisher-rumor":
-                    return zh ? "[交互] 询问东南防波堤渔民" : "[Interact] Ask Breakwater Fisherman";
+                    return zh ? "询问东南防波堤渔民" : "Ask Breakwater Fisherman";
                 case "m05.salt-market":
-                    return zh ? "[交互] 走进赤盐盐市摊位" : "[Interact] Approach Salt Market Stall";
+                    return zh ? "走进赤盐盐市摊位" : "Approach Salt Market Stall";
                 default:
-                    return zh ? "[交互] 查看" : "[Interact] Inspect";
+                    return zh ? "查看" : "Inspect";
             }
         }
 
@@ -560,6 +582,7 @@ namespace Rpg.Soundwell
             if (disposed) return;
             disposed = true;
             SoundwellUiLocalization.Changed -= RefreshHud;
+            InputSystem.onActionChange -= OnPromptBindingsChanged;
             activeLandingView?.Dispose();
             activeLandingView = null;
             activeSeranView?.Dispose();

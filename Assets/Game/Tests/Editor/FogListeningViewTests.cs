@@ -177,11 +177,17 @@ namespace Rpg.Tests.Editor
                     "Starboard is below the ship running east.");
                 Assert.That(FogSeaStage.BearingPosition(FogBearing.Port).y, Is.GreaterThan(0f));
                 Assert.That(sea.FogDensity, Is.LessThan(faintFog));
+                Assert.That(sea.ReefSurf.gameObject.activeSelf, Is.True, "Surf breaks over the reef once it is placed.");
+                Assert.That(sea.ReefSurf.rectTransform.anchoredPosition,
+                    Is.EqualTo(FogSeaStage.BearingPosition(FogBearing.Starboard)));
+                Assert.That(sea.ReefSurf.transform.GetSiblingIndex(),
+                    Is.LessThan(view.CueIcon.transform.GetSiblingIndex()), "The reef marker sits on its surf.");
                 Assert.That(sea.ShipLamp.gameObject.activeSelf, Is.False);
 
                 view.SlowButton.onClick.Invoke();
                 Assert.That(((RectTransform)view.CueIcon.transform).anchoredPosition,
                     Is.EqualTo(FogSeaStage.BearingPosition(FogBearing.Port)));
+                Assert.That(sea.ReefSurf.gameObject.activeSelf, Is.False, "A signal lamp has no surf.");
                 view.SignalButton.onClick.Invoke();
                 Assert.That(session.MatchedSignals, Is.EqualTo(1));
                 Assert.That(sea.ShipLamp.gameObject.activeSelf, Is.True, "An answered signal lights the ship's lamp.");

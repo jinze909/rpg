@@ -34,6 +34,9 @@ namespace Rpg.Soundwell
         private readonly M04DepartureRecord departure;
         private int openedSailingSequence;
         private readonly bool useInteractiveLandingObservation;
+        // Opens the outer harbor as a walkable scene once the landing is
+        // saved (real play); null keeps the M05 card flow.
+        private readonly Func<bool> openOuterHarborScene;
         private Action<M05OuterHarborOutcome> onOuterHarborCompleted;
         private Action<FogListeningRecord> onFogFailed;
         private M04CastOffView castOffView;
@@ -154,6 +157,26 @@ namespace Rpg.Soundwell
                 useInteractiveLandingObservation: true, out host);
         }
 
+        /// <summary>
+        /// Real play: as the interactive overload above,         /// but once the landing is saved the outer harbor opens through
+        /// <paramref name="openOuterHarborScene"/> (the walkable Red Salt
+        /// harbor). It returns false to fall back to the M05 card flow.
+        /// </summary>
+        public static bool TryOpenWithInteractiveLandingObservation(
+            Transform parent,
+            Func<FogListeningSession> createFogLeg,
+            Func<string, int> getInt,
+            Action<string, int> setInt,
+            Action<M05OuterHarborOutcome> onOuterHarborCompleted,
+            Action<FogListeningRecord> onFogFailed,
+            Func<bool> openOuterHarborScene,
+            out M04ToM05SeaCrossingHost host)
+        {
+            return TryOpenWithLandingObservationCore(parent, createFogLeg,
+                () => null, getInt, setInt, onOuterHarborCompleted, onFogFailed,
+                useInteractiveLandingObservation: true, out host, openOuterHarborScene);
+        }
+
         private static bool TryOpenWithLandingObservationCore(
             Transform parent,
             Func<FogListeningSession> createFogLeg,
@@ -163,7 +186,8 @@ namespace Rpg.Soundwell
             Action<M05OuterHarborOutcome> onOuterHarborCompleted,
             Action<FogListeningRecord> onFogFailed,
             bool useInteractiveLandingObservation,
-            out M04ToM05SeaCrossingHost host)
+            out M04ToM05SeaCrossingHost host,
+            Func<bool> openOuterHarborScene = null)
         {
             if (parent == null) throw new ArgumentNullException(nameof(parent));
             if (createFogLeg == null) throw new ArgumentNullException(nameof(createFogLeg));
@@ -198,7 +222,7 @@ namespace Rpg.Soundwell
                 host = new M04ToM05SeaCrossingHost(
                     parent, getInt, setInt, createFogLeg, observeLandingAtArrival,
                     departure.Value, useInteractiveLandingObservation,
-                    onOuterHarborCompleted, onFogFailed);
+                    onOuterHarborCompleted, onFogFailed, openOuterHarborScene);
                 host.OpenCastOff();
                 return true;
             }
@@ -214,7 +238,7 @@ namespace Rpg.Soundwell
                 var candidate = new M04ToM05SeaCrossingHost(
                     parent, getInt, setInt, createFogLeg, observeLandingAtArrival,
                     departure.Value, useInteractiveLandingObservation,
-                    onOuterHarborCompleted, onFogFailed);
+                    onOuterHarborCompleted, onFogFailed, openOuterHarborScene);
                 if (!candidate.TryOpenFogPassage())
                 {
                     candidate.Dispose();
@@ -231,7 +255,7 @@ namespace Rpg.Soundwell
             var resumeCandidate = new M04ToM05SeaCrossingHost(
                 parent, getInt, setInt, createFogLeg, observeLandingAtArrival,
                 departure.Value, useInteractiveLandingObservation,
-                onOuterHarborCompleted, onFogFailed);
+                onOuterHarborCompleted, onFogFailed, openOuterHarborScene);
             if (!resumeCandidate.TryOpenOuterHarbor())
             {
                 resumeCandidate.Dispose();
@@ -250,9 +274,11 @@ namespace Rpg.Soundwell
             M04DepartureRecord departure,
             bool useInteractiveLandingObservation,
             Action<M05OuterHarborOutcome> onOuterHarborCompleted,
-            Action<FogListeningRecord> onFogFailed)
+            Action<FogListeningRecord> onFogFailed,
+            Func<bool> openOuterHarborScene = null)
         {
             this.parent = parent;
+            this.openOuterHarborScene = openOuterHarborScene;
             this.getInt = getInt;
             this.setInt = setInt;
             this.createFogLeg = createFogLeg;
@@ -429,6 +455,17 @@ namespace Rpg.Soundwell
 
         private bool TryOpenOuterHarborFlow(M05LandingReport? observation)
         {
+            // Real play walks the harbor once the landing is saved.
+            if (!observation.HasValue && openOuterHarborScene != null &&
+                M05LandingFacts.TryRead(getInt, out M05LandingReport? saved) && saved.HasValue &&
+                openOuterHarborScene())
+            {
+                stage = M04ToM05SeaCrossingStage.OuterHarbor;
+                landingObservationView?.Dispose();
+                landingObservationView = null;
+                return true;
+            }
+
             if (!M05OuterHarborFlowHost.TryOpen(
                 parent, observation, getInt, setInt,
                 OnOuterHarborFlowCompleted, out M05OuterHarborFlowHost nextHarbor))

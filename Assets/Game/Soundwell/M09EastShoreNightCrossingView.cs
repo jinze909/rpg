@@ -161,11 +161,19 @@ namespace Rpg.Soundwell
                     Show(0, zh ? "划向东岸小码头" : "Approach east-shore jetty");
                     break;
                 case M09NightCrossingStage.JettyRollCall:
+                    bool enoughBerths = observedHouseholdSize <= session.AvailableBerths;
                     body.text = (zh
                         ? "到了小码头，先问蕊亚一家本人愿不愿走。"
                         : "At the jetty, ask Ruiya's household whether they agree to board.") +
-                        "\n" + berths + session.AvailableBerths;
-                    Show(0, zh ? "本人同意本班接应" : "Household consents");
+                        "\n" + (zh
+                            ? $"一家 {observedHouseholdSize} 人，本艇有 {session.AvailableBerths} 个空铺。"
+                            : $"Household: {observedHouseholdSize}. Free berths: {session.AvailableBerths}.") +
+                        (enoughBerths ? string.Empty : (zh
+                            ? " 铺位不足，即使本人同意，这班也只能记作待接。"
+                            : " Not enough berths. Consent still leaves the household pending."));
+                    Show(0, enoughBerths
+                        ? (zh ? "本人同意本班接应" : "Household consents")
+                        : (zh ? "本人同意，等下班接应" : "Household consents: wait for a later ferry"));
                     Show(1, zh ? "本人不愿同行" : "Household declines");
                     Show(2, zh ? "接驳条件不具备，延后" : "Transfer unavailable: defer");
                     break;
@@ -182,8 +190,11 @@ namespace Rpg.Soundwell
                         ? (zh ? "已核实蕊亚一家实际登船，共 " : "Actual household boardings verified: ") +
                             session.ActuallyBoardedCount
                         : session.Outcome == M09RuiyaOutcome.Deferred
-                            ? (zh ? "当前无法接出，保留待接名单；无人被记作已登船。"
-                                  : "Transfer deferred. The household remains pending, not boarded.")
+                            ? (session.RuiyaConsented && session.ConfirmedHouseholdSize > session.AvailableBerths
+                                ? (zh ? "蕊亚一家愿意走，但这班铺位不足。全家仍待接，无人被记作已登船。"
+                                      : "The household agreed, but there were not enough berths. Everyone remains pending; nobody boarded.")
+                                : (zh ? "当前无法接出，保留待接名单；无人被记作已登船。"
+                                      : "Transfer deferred. The household remains pending, not boarded."))
                             : (zh ? "本人拒绝这班接应；不得记作已接出。"
                                   : "The household declined; nobody may be marked rescued.");
                     finishLabel.text = zh ? "确认实况并交给存档宿主" : "Submit verified outcome to host";

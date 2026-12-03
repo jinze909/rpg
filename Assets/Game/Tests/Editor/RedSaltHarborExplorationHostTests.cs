@@ -1,8 +1,11 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using NUnit.Framework;
 using Rpg.Soundwell;
 using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.UI;
 
 namespace Rpg.Tests.Editor
 {
@@ -844,6 +847,33 @@ namespace Rpg.Tests.Editor
                 // Visiting the repair stall cannot play the fisherman's
                 // rumor or the market accusation without walking there.
                 WalkTo(host, 84.5f, 30.5f);
+                Text prompt = root.GetComponentsInChildren<Text>()
+                    .Single(label => label.transform.parent.name == "Interact prompt");
+                string originalPrompt = prompt.text;
+                var ring = Resources.Load<InputActionAsset>("Input/SoundwellControls")
+                    .FindActionMap("Gameplay", true).FindAction("Ring", true);
+                int keyIndex = Enumerable.Range(0, ring.bindings.Count)
+                    .Single(i => ring.bindings[i].path == "<Keyboard>/e");
+                string previousOverride = ring.bindings[keyIndex].overridePath;
+                try
+                {
+                    ring.ApplyBindingOverride(keyIndex, "<Keyboard>/h");
+                    host.StepExploration(Vector2.zero, 0f);
+                    string key = SoundwellInputAdapter.GameplayKeyboardInteractionLabel();
+                    string pad = SoundwellInputAdapter.GameplayGamepadInteractionLabel();
+                    Assert.That(prompt.text, Is.EqualTo("[" + key + " / " + pad + "] Listen at Repair Stall"));
+                    Assert.That(prompt.text, Is.Not.EqualTo(originalPrompt));
+                    ring.ApplyBindingOverride(keyIndex, "");
+                    host.StepExploration(Vector2.zero, 0f);
+                    Assert.That(prompt.text, Is.EqualTo("[" + pad + "] Listen at Repair Stall"));
+                    Assert.That(host.IsDialogueOpen, Is.False,
+                        "The displayed binding cannot activate the story interaction.");
+                }
+                finally
+                {
+                    if (previousOverride == null) ring.RemoveBindingOverride(keyIndex);
+                    else ring.ApplyBindingOverride(keyIndex, previousOverride);
+                }
                 Assert.That(host.TryInteractAtCurrentPosition(), Is.True);
                 Assert.That(host.ActiveHarborWalkView.Beat, Is.EqualTo(M05HarborBeat.RepairStall));
                 Assert.That(host.ActiveHarborWalkView.Dialogue.text,

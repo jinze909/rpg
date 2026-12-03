@@ -155,7 +155,10 @@ namespace Rpg.Soundwell
             if (disposed)
                 return false;
             CloseActivePanel();
-            return ReturnStoryLedger.TryResetAllDownstreamVoyageFacts(setInt);
+            if (!ReturnStoryLedger.TryResetAllDownstreamVoyageFacts(setInt))
+                return false;
+            SoundwellDialogueLog.Clear();
+            return true;
         }
 
         public void Dispose()

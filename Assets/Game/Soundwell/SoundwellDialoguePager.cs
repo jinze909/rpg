@@ -496,6 +496,9 @@ namespace Rpg.Soundwell
         {
             RefreshPortrait(CurrentSpeaker);
             Announce(source != null && source.gameObject.activeInHierarchy ? CurrentSpeaker : null);
+            // The pause menu's dialogue log keeps every page the reader saw.
+            if (source != null && source.gameObject.activeInHierarchy && pages.Count > 0)
+                SoundwellDialogueLog.Record(CurrentSpeaker ?? string.Empty, Spoken(CurrentPage, Speakers));
             if (Nameplate == null)
                 return;
             // Whatever the scene wrote (not our speaker override) is its name.
