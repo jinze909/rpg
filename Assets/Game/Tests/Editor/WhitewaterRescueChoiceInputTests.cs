@@ -1814,7 +1814,7 @@ namespace Rpg.Tests.Editor
                 yield return null;
             Assert.That(player.sprite, Is.SameAs(art.FerryGuideBrace),
                 "A real guard command should raise the hero's visible defence pose.");
-            CaptureBridgeBattle(bridge, hud);
+            CaptureBridgeBattle(stage, bridge, hud, "s00-whitewater-solo-guard");
 
             int enemyHp = enemy.Status[OrkPartyBridge.HealthStatusIndex].GetValue();
             deadline = Time.realtimeSinceStartup + 8f;
@@ -1832,12 +1832,27 @@ namespace Rpg.Tests.Editor
                 yield return null;
             Assert.That(enemy.Status[OrkPartyBridge.HealthStatusIndex].GetValue(), Is.LessThan(enemyHp),
                 "The selected live Attack must change enemy HP in ORK.");
+            System.Func<bool> popupShown = () => hud.GetComponentsInChildren<Text>(true).Any(label =>
+                label.gameObject.name == "S00 damage popup" && label.text.StartsWith("-"));
+            deadline = Time.realtimeSinceStartup + 0.6f;
+            while (!popupShown() && Time.realtimeSinceStartup < deadline)
+                yield return null;
+            Assert.That(popupShown(), Is.True, "A landed thrust must show the damage it did.");
+            CaptureBridgeBattle(stage, bridge, hud, "s00-whitewater-solo-attack");
         }
 
-        private static void CaptureBridgeBattle(Canvas bridge, Canvas hud)
+        private static void CaptureBridgeBattle(WhitewaterPrelude stage, Canvas bridge, Canvas hud, string name)
         {
             if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null)
                 return;
+            // The duel plays on the tile-map crossing: capture the world
+            // camera with the HUD, as the player sees it, not the culled
+            // stage canvas over black.
+            if (stage != null && stage.CrossingWorld != null && stage.CrossingWorld.Presents(bridge))
+            {
+                SoundwellSmokeHost.CaptureWorldWithCanvas(stage.CrossingWorld, hud, name);
+                return;
+            }
 
             const int width = 960;
             const int height = 540;
@@ -1868,7 +1883,7 @@ namespace Rpg.Tests.Editor
                     .Distinct().Take(7).Count(), Is.EqualTo(7), "The live bridge capture must render.");
                 const string folder = "artifacts/p0/story";
                 Directory.CreateDirectory(folder);
-                File.WriteAllBytes(Path.Combine(folder, "s00-whitewater-solo-guard.png"), frame.EncodeToPNG());
+                File.WriteAllBytes(Path.Combine(folder, name + ".png"), frame.EncodeToPNG());
             }
             finally
             {
