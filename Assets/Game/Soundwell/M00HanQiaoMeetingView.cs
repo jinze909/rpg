@@ -11,10 +11,10 @@ namespace Rpg.Soundwell
     /// </summary>
     public sealed class M00HanQiaoMeetingView : IDisposable
     {
-        private static readonly Color Ink = new Color(0.13f, 0.17f, 0.19f);
-        private static readonly Color Paper = new Color(0.92f, 0.89f, 0.80f);
-        private static readonly Color Brass = new Color(0.59f, 0.39f, 0.18f);
-        private static readonly Color ButtonFill = new Color(0.81f, 0.84f, 0.79f);
+        private static readonly Color Ink = SoundwellUiTheme.CardInkColor;
+        private static readonly Color Paper = SoundwellUiTheme.CardPaperColor;
+        private static readonly Color Brass = SoundwellUiTheme.CardAccentColor;
+        private static readonly Color ButtonFill = SoundwellUiTheme.CardButtonColor;
 
         private readonly M00HanQiaoMeetingSequence sequence;
         private readonly GameObject canvasObject;

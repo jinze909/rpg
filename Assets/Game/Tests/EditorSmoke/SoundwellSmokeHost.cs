@@ -1576,15 +1576,20 @@ namespace Rpg.Soundwell
             var first = EventSystem.current.currentSelectedGameObject;
             Require(first == TrialActionButton(mouseTrial, "Retry").gameObject,
                 "At safety, focus must start at the enabled Reset button, not a disabled bell action.");
+            var backSelection = TrialActionButton(mouseTrial, "Back");
+            var retryRect = (RectTransform)first.transform;
+            var backRect = (RectTransform)backSelection.transform;
+            Require(backRect.anchoredPosition.x > retryRect.anchoredPosition.x &&
+                Mathf.Approximately(backRect.anchoredPosition.y, retryRect.anchoredPosition.y),
+                "Back must be the enabled action to the right of Retry in the command bar.");
             var nav = new AxisEventData(EventSystem.current)
             {
-                moveDir = MoveDirection.Down,
-                moveVector = Vector2.down
+                moveDir = MoveDirection.Right,
+                moveVector = Vector2.right
             };
             ExecuteEvents.Execute<IMoveHandler>(first, nav, ExecuteEvents.moveHandler);
-            var backSelection = TrialActionButton(mouseTrial, "Back");
             Require(EventSystem.current.currentSelectedGameObject == backSelection.gameObject,
-                "Down/left-stick navigation must reach the Back action.");
+                "Right/left-stick navigation must reach the Back action.");
             ExecuteEvents.Execute<ISubmitHandler>(backSelection.gameObject,
                 new BaseEventData(EventSystem.current), ExecuteEvents.submitHandler);
             for (var wait = Until(() => SceneManager.GetActiveScene().name == SoundwellEntrance.BootstrapSceneName,

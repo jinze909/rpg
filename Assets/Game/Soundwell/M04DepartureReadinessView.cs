@@ -46,23 +46,48 @@ namespace Rpg.Soundwell
             manifest = initial;
             latinFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             canvasObject = SoundwellUiTheme.CreateOverlayCanvas(
-                parent, "M04 departure readiness canvas", 129, out authored);
-            heading = SoundwellUiTheme.CreateLabel(authored, 24, new Vector2(0f, 209f), new Vector2(820f, 46f));
+                parent, "M04 departure readiness canvas", 129, out authored,
+                paperColor: SoundwellUiTheme.DialogueBoxColor);
+            Image divider = SoundwellUiTheme.CreatePanel(authored, "M04 voyage check divider",
+                new Vector2(760f, 2f), SoundwellUiTheme.DialogueBorderColor);
+            divider.rectTransform.anchoredPosition = new Vector2(0f, 183f);
+            heading = SoundwellUiTheme.CreateLabel(authored, 24,
+                new Vector2(0f, 209f), new Vector2(820f, 46f), SoundwellUiTheme.NameplateTextColor);
+            heading.alignment = TextAnchor.MiddleCenter;
             statusIcon = RpgStoryArtResolver.CreateOrUpdatePixelIcon(
                 authored, "M04 readiness status icon",
                 new Vector2(-372f, 118f), new Vector2(76f, 76f), null);
-            details = SoundwellUiTheme.CreateLabel(authored, 18, new Vector2(44f, 40f), new Vector2(742f, 277f));
+            details = SoundwellUiTheme.CreateLabel(authored, 18,
+                new Vector2(44f, 40f), new Vector2(742f, 277f), SoundwellUiTheme.DefaultPaperColor);
             details.alignment = TextAnchor.UpperLeft;
             confirm = SoundwellUiTheme.CreateButton(authored, "M04 confirm departure",
-                new Vector2(-210f, -207f), new Vector2(340f, 46f), 18, out confirmLabel);
+                new Vector2(-210f, -207f), new Vector2(340f, 46f), 18, out confirmLabel,
+                new Color(0.22f, 0.22f, 0.20f), SoundwellUiTheme.NameplateTextColor);
             back = SoundwellUiTheme.CreateButton(authored, "M04 return to preparations",
-                new Vector2(210f, -207f), new Vector2(340f, 46f), 18, out backLabel);
+                new Vector2(210f, -207f), new Vector2(340f, 46f), 18, out backLabel,
+                new Color(0.22f, 0.22f, 0.20f), SoundwellUiTheme.DefaultPaperColor);
+            ApplyButtonPalette(confirm);
+            ApplyButtonPalette(back);
             confirm.onClick.AddListener(Confirm);
             back.onClick.AddListener(GoBack);
             LayoutForViewportAspect((float)Mathf.Max(1, Screen.width) /
                 Mathf.Max(1, Screen.height));
             SoundwellUiLocalization.Changed += Refresh;
             Refresh();
+        }
+
+        private static void ApplyButtonPalette(Button button)
+        {
+            ColorBlock colors = button.colors;
+            // The Image itself is dark before the first selectable color
+            // transition; input and immediate captures therefore both have contrast.
+            colors.normalColor = new Color(0.34f, 0.40f, 0.47f);
+            colors.highlightedColor = colors.selectedColor = new Color(0.88f, 0.65f, 0.35f);
+            colors.pressedColor = new Color(1f, 0.76f, 0.42f);
+            colors.disabledColor = new Color(0.20f, 0.22f, 0.25f);
+            colors.colorMultiplier = 2f;
+            colors.fadeDuration = 0f;
+            button.colors = colors;
         }
 
         public void SetConfirmedManifest(M04DepartureManifest updated)
