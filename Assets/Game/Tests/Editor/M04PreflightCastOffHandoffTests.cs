@@ -434,6 +434,8 @@ namespace Rpg.Tests.Editor
                 yield return Interact(input, keyboard);
                 Assert.That(dock.Readiness, Is.Not.Null);
                 Assert.That(dock.Readiness.ConfirmButton.interactable, Is.False);
+                SoundwellSmokeHost.CaptureStoryCanvas(dock.Readiness.Details.GetComponentInParent<Canvas>(),
+                    "m04-voyage-readiness-blocked");
                 AssertDepartureUnrecorded(read);
                 dock.Readiness.BackButton.onClick.Invoke();
 
@@ -454,6 +456,8 @@ namespace Rpg.Tests.Editor
                 yield return null;
                 Assert.That(dock.Readiness, Is.Not.Null);
                 Assert.That(dock.Readiness.ConfirmButton.interactable, Is.True);
+                SoundwellSmokeHost.CaptureStoryCanvas(dock.Readiness.Details.GetComponentInParent<Canvas>(),
+                    "m04-voyage-readiness-ready");
                 AssertDepartureUnrecorded(read,
                     "The button that opens the ledger must not confirm it in the same press.");
                 input.Release(gamepad.buttonSouth);
