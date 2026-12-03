@@ -131,7 +131,12 @@ namespace Rpg.Tests.Editor
                     Assert.That(entry.TryOpenNextMainStoryStage(), Is.True);
                     Assert.That(entry.HasAnyActivePanel, Is.True);
 
+                    SoundwellDialogueLog.Clear();
+                    SoundwellDialogueLog.Record("Harbor clerk", "A line from the previous voyage.");
+                    Assert.That(SoundwellDialogueLog.Entries, Has.Count.EqualTo(1));
+
                     Assert.That(entry.TryStartNewVoyageReset(), Is.True);
+                    Assert.That(SoundwellDialogueLog.Entries, Is.Empty);
                     Assert.That(entry.HasAnyActivePanel, Is.False);
                     Assert.That(entry.ActiveMode, Is.EqualTo(ReturnCampaignEntryMode.None));
 
@@ -142,6 +147,7 @@ namespace Rpg.Tests.Editor
             }
             finally
             {
+                SoundwellDialogueLog.Clear();
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }

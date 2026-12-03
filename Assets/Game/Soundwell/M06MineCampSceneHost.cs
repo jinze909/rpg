@@ -18,6 +18,8 @@ namespace Rpg.Soundwell
         private Action onExit;
         private bool disposed;
         private bool ownsGameplayContext;
+        private RpgStoryPauseView pause;
+        private int resumedPauseFrame = -1;
 
         public M06MineCampExplorationHost Exploration => exploration;
         public SoundwellCameraRig CameraRig => cameraRig;
@@ -83,10 +85,14 @@ namespace Rpg.Soundwell
                 return;
             }
 
+            if (pause != null || resumedPauseFrame == Time.frameCount)
+                return;
             var frame = SoundwellInputAdapter.ReadGameplay();
             if (frame.Back && !exploration.IsDialogueOpen)
             {
-                Exit();
+                float aspect = (float)Mathf.Max(1, Screen.width) / Mathf.Max(1, Screen.height);
+                pause = new RpgStoryPauseView(parent, aspect, ResumeFromPause, Exit);
+                SoundwellInputAdapter.SetUiContext();
                 return;
             }
             if (exploration.IsDialogueOpen) return;
@@ -94,6 +100,15 @@ namespace Rpg.Soundwell
             if (!float.IsNaN(deltaSeconds) && !float.IsInfinity(deltaSeconds) && deltaSeconds > 0f)
                 exploration.StepMovement(frame.Movement, deltaSeconds);
             if (frame.Ring) exploration.TryInteractAtCurrentPosition();
+        }
+
+        private void ResumeFromPause()
+        {
+            if (disposed || pause == null) return;
+            pause.Dispose();
+            pause = null;
+            resumedPauseFrame = Time.frameCount;
+            SoundwellInputAdapter.SetGameplayContext();
         }
 
         public void Exit()
@@ -109,6 +124,8 @@ namespace Rpg.Soundwell
         {
             if (disposed) return;
             disposed = true;
+            pause?.Dispose();
+            pause = null;
             if (ownsGameplayContext)
             {
                 SoundwellInputAdapter.SetEntryContext();

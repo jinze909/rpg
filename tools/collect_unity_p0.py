@@ -209,6 +209,10 @@ ADDITIONAL_SOUNDWELL_TESTS = {
         "ThirdBellRequiresAnEarnedDefenseCompletionAndEndsAtTwelveYearsLater":
             "Rpg.Tests.Editor.WhitewaterRescueChoiceInputTests.ThirdBellRequiresAnEarnedDefenseCompletionAndEndsAtTwelveYearsLater",
     },
+    "Assets/Game/Tests/Editor/M06MineCampSceneHostLifecycleTests.cs": {
+        "MineCampBackPausesAndRequiresTwoDistinctReturnPresses":
+            "Rpg.Tests.Editor.M06MineCampSceneHostLifecycleTests.MineCampBackPausesAndRequiresTwoDistinctReturnPresses",
+    },
     "Assets/Game/Tests/Editor/WhitewaterCrossingWorldTests.cs": {
         "LivePrologueRendersTheWorldBehindItsDialogue":
             "Rpg.Tests.Editor.WhitewaterCrossingWorldTests.LivePrologueRendersTheWorldBehindItsDialogue",

@@ -101,6 +101,12 @@ namespace Rpg.Soundwell
             AddSprite(world, "Harbor clerk", art?.SeranLetterCarrier, new Vector2(35.5f, 15f));
             ledger = AddSprite(world, "Mooring ledger", art?.M02BridgeKeeperOpenLedger,
                 new Vector2(36.5f, 15.5f));
+            // The wharf is at work around the voyage: a salt seller at her
+            // stall, a porter by the brazier and a fisher mending at the
+            // east cargo yard. Scenery only; they stand off the walk.
+            AddSprite(world, "Wharf salt seller", art?.MiningFamilySaltVendor, new Vector2(28.5f, 20.4f));
+            AddSprite(world, "Wharf porter", art?.RescueRiggerIdle, new Vector2(10.4f, 18.6f));
+            AddSprite(world, "Wharf fisher", art?.OuterHarborFisher, new Vector2(42.4f, 15.6f)).flipX = true;
 
             latinFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             var hudObject = new GameObject("M04 wharf HUD", typeof(RectTransform), typeof(Canvas));
@@ -142,7 +148,69 @@ namespace Rpg.Soundwell
             tiles[31, 12] = HarborTileKind.MooringPost;
             tiles[36, 16] = HarborTileKind.LanternPost;
             tiles[38, 15] = HarborTileKind.Crates;
+            DressWorkingWharf(tiles);
             return tiles;
+        }
+
+        // A working wharf, not an empty square of paving: a plank quay edge
+        // along the water, mooring posts, lamp and brazier posts along the
+        // walk, and the back of the quay stacked with cargo, salt and a
+        // salt stall. Only the back rows (18 and up), the far ends and the
+        // waterline change: the walk between the gangway, the tender and the
+        // ledger (rows 13-16, x 12-36) stays open.
+        private static void DressWorkingWharf(HarborTileKind[,] tiles)
+        {
+            for (int x = 2; x <= 45; x++)
+                if (tiles[x, 12] == HarborTileKind.QuayStone)
+                    tiles[x, 12] = HarborTileKind.BridgePlank;
+            foreach (int x in new[] { 4, 8, 25, 35, 40, 44 })
+                tiles[x, 12] = HarborTileKind.MooringPost;
+
+            // Lamp and brazier posts along the back of the walk.
+            foreach (int x in new[] { 6, 16, 28, 42 })
+                tiles[x, 18] = HarborTileKind.LanternPost;
+            tiles[11, 18] = HarborTileKind.Brazier;
+            tiles[33, 18] = HarborTileKind.Brazier;
+
+            // Cargo stacked against the warehouse wall (rows 21-23), with
+            // gaps between the stacks.
+            for (int x = 2; x <= 45; x++)
+            {
+                int stack = x % 7;
+                if (stack >= 5)
+                    continue;
+                tiles[x, 23] = stack % 2 == 0 ? HarborTileKind.Crates : HarborTileKind.SaltSacks;
+                if (stack <= 2)
+                    tiles[x, 22] = stack == 1 ? HarborTileKind.SaltSacks : HarborTileKind.Crates;
+                if (stack == 1)
+                    tiles[x, 21] = HarborTileKind.Crates;
+            }
+            tiles[29, 20] = HarborTileKind.SaltStall;
+            tiles[30, 20] = HarborTileKind.SaltSacks;
+            tiles[23, 19] = HarborTileKind.Crates;
+            tiles[21, 19] = HarborTileKind.SaltSacks;
+
+            // Within sight of the walk (row 17, just behind it): cargo
+            // waiting to be loaded, salt sacks and a lamp, so the quay
+            // around the player is at work too. Row 16 and below stay open.
+            foreach (var item in new[]
+            {
+                (5, HarborTileKind.Crates), (6, HarborTileKind.SaltSacks), (9, HarborTileKind.LanternPost),
+                (12, HarborTileKind.SaltSacks), (19, HarborTileKind.Crates), (20, HarborTileKind.Crates),
+                (26, HarborTileKind.SaltSacks), (31, HarborTileKind.LanternPost), (38, HarborTileKind.Crates),
+                (39, HarborTileKind.SaltSacks)
+            })
+                tiles[item.Item1, 17] = item.Item2;
+
+            // The far ends of the quay are cargo yards.
+            foreach (var cell in new[]
+            {
+                new Vector2Int(3, 16), new Vector2Int(3, 17), new Vector2Int(4, 17),
+                new Vector2Int(43, 14), new Vector2Int(44, 14), new Vector2Int(44, 15),
+                new Vector2Int(43, 17), new Vector2Int(44, 17)
+            })
+                tiles[cell.x, cell.y] = (cell.x + cell.y) % 2 == 0
+                    ? HarborTileKind.Crates : HarborTileKind.SaltSacks;
         }
 
         private static SpriteRenderer AddSprite(Transform parent, string name, Sprite sprite,
