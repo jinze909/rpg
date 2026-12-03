@@ -1,0 +1,1025 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Reflection;
+using NUnit.Framework;
+using Rpg.Soundwell;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
+using UnityEngine.Rendering.Universal;
+using UnityEngine.UI;
+using Object = UnityEngine.Object;
+
+namespace Rpg.Tests.Editor
+{
+    // M02 is played in Linchao, not on paper cards: the player walks from
+    // Qi Que's warehouse up to the harbor office (Han Qiao's desk, by day),
+    // down to the ferry warehouse on the west quay (the old bridge keeper,
+    // in the afternoon), to the archive behind the office at dusk, round to
+    // the lit front hall, and at night back to the dock warehouse (Qi Que).
+    // Every conversation plays in the dark dialogue box over the town, and
+    // the player and the person they talk to stay clear of the box, the
+    // nameplate and the choice column.
+    public sealed class M02OnLocationTests
+    {
+        private static readonly string[] M02Markers =
+        {
+            M02HarborTown.StartMarker, M02HarborTown.HarborOfficeDoorMarker, M02HarborTown.FerryWarehouseDoorMarker,
+            M02HarborTown.BridgeKeeperMarker, M02HarborTown.ArchiveDoorMarker, M02HarborTown.ArchiveClerkMarker,
+            M02HarborTown.QiQueWarehouseDoorMarker,
+        };
+
+        // The world camera shows 320x180 pixels at 16 PPU on the authored
+        // 960x540 view: 48 authored px per world unit (as in the capture).
+        private const float AuthoredPerUnit = SoundwellUiTheme.ReferenceHeight /
+            ((float)SoundwellCameraRig.ReferenceHeight / SoundwellCameraRig.PixelsPerUnit);
+        private const string PlayerSpriteName = "M00 world M00 player";
+
+        private GameObject root;
+        private string previousLanguage;
+        // The town walks switch the shared Soundwell action maps (gameplay,
+        // then UI on arrival) and may create an EventSystem; the tests put
+        // both back so later edit-mode suites see what they left.
+        private InputActionAsset soundwellControls;
+        private readonly List<InputAction> previouslyEnabledActions = new List<InputAction>();
+        private readonly HashSet<EventSystem> previousEventSystems = new HashSet<EventSystem>();
+
+        [SetUp]
+        public void SetUp()
+        {
+            previousLanguage = SoundwellUiLocalization.Language;
+            SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+            soundwellControls = Resources.Load<InputActionAsset>("Input/SoundwellControls");
+            previouslyEnabledActions.Clear();
+            if (soundwellControls != null)
+                previouslyEnabledActions.AddRange(soundwellControls.Where(action => action.enabled));
+            previousEventSystems.Clear();
+            previousEventSystems.UnionWith(
+                Object.FindObjectsByType<EventSystem>(FindObjectsInactive.Include));
+            root = new GameObject("M02 on-location probe");
+        }
+
+        [TearDown]
+        public void TearDown()
+        {
+            if (root != null)
+                Object.DestroyImmediate(root);
+            foreach (EventSystem system in Object.FindObjectsByType<EventSystem>(FindObjectsInactive.Include))
+                if (system != null && !previousEventSystems.Contains(system))
+                    Object.DestroyImmediate(system.gameObject);
+            previousEventSystems.Clear();
+            if (soundwellControls != null)
+            {
+                soundwellControls.Disable();
+                foreach (InputAction action in previouslyEnabledActions)
+                    action.Enable();
+            }
+            previouslyEnabledActions.Clear();
+            SoundwellUiLocalization.SetLanguage(previousLanguage);
+        }
+
+        // ------------------------------------------------------------ the town
+
+        [Test]
+        public void EveryM02PlaceIsMarkedOnOpenGroundAndReachableOnFoot()
+        {
+            RpgStageMap map = RpgStageMap.Load(RpgStageMap.LinchaoSquarePath);
+            Assert.That(map, Is.Not.Null);
+            foreach (string marker in M02Markers)
+            {
+                Vector2Int cell = Marker(map, marker);
+                Assert.That(map.IsBlocked(cell.x, cell.y), Is.False, marker + " is open ground.");
+            }
+            HashSet<Vector2Int> reached = Reachable(map, Marker(map, M02HarborTown.StartMarker));
+            foreach (string marker in M02Markers)
+                Assert.That(reached.Contains(Marker(map, marker)), Is.True,
+                    marker + " can be reached on foot from Qi Que's warehouse.");
+            Assert.That(reached.Contains(Marker(map, "player_start")), Is.True,
+                "M02's places are part of the same town as M00's plaza.");
+
+            // Each door stands right in front of its building, and the
+            // people sit beside the doors the player walks to.
+            foreach (string door in new[]
+                     {
+                         M02HarborTown.HarborOfficeDoorMarker, M02HarborTown.ArchiveDoorMarker,
+                         M02HarborTown.FerryWarehouseDoorMarker, M02HarborTown.QiQueWarehouseDoorMarker,
+                     })
+            {
+                Vector2Int cell = Marker(map, door);
+                Assert.That(map.IsBlocked(cell.x, cell.y + 1), Is.True, door + " faces a building.");
+            }
+            Vector2Int keeper = Marker(map, M02HarborTown.BridgeKeeperMarker);
+            Vector2Int ferry = Marker(map, M02HarborTown.FerryWarehouseDoorMarker);
+            Assert.That(keeper.y, Is.EqualTo(ferry.y));
+            Assert.That(Mathf.Abs(keeper.x - ferry.x), Is.InRange(1, 3), "The keeper sits on the warehouse step.");
+            Vector2Int clerk = Marker(map, M02HarborTown.ArchiveClerkMarker);
+            Vector2Int archive = Marker(map, M02HarborTown.ArchiveDoorMarker);
+            Assert.That(clerk.y, Is.EqualTo(archive.y));
+            Assert.That(Mathf.Abs(clerk.x - archive.x), Is.InRange(1, 3), "The clerk dozes by the archive door.");
+            // The archive is the side house behind the office, across the back street.
+            Vector2Int office = Marker(map, M02HarborTown.HarborOfficeDoorMarker);
+            Assert.That(archive.y, Is.GreaterThan(office.y));
+            Assert.That(Mathf.Abs(archive.x - office.x), Is.LessThanOrEqualTo(2));
+        }
+
+        [Test]
+        public void M02ScenesRunFromDayIntoDuskAndNight()
+        {
+            Assert.That(M02HarborTown.TimeAt(M02HarborPlace.HarborOffice), Is.EqualTo(LinchaoTimeOfDay.Day));
+            Assert.That(M02HarborTown.TimeAt(M02HarborPlace.FerryWarehouse), Is.EqualTo(LinchaoTimeOfDay.Day));
+            Assert.That(M02HarborTown.TimeAt(M02HarborPlace.HarborArchive), Is.EqualTo(LinchaoTimeOfDay.Dusk));
+            Assert.That(M02HarborTown.TimeAt(M02HarborPlace.FrontHall), Is.EqualTo(LinchaoTimeOfDay.Dusk));
+            Assert.That(M02HarborTown.TimeAt(M02HarborPlace.QiQueWarehouse), Is.EqualTo(LinchaoTimeOfDay.Night));
+            foreach (M02HarborPlace place in (M02HarborPlace[])Enum.GetValues(typeof(M02HarborPlace)))
+            {
+                Assert.That(M02HarborTown.GoalEnglish(place), Is.Not.Empty, place.ToString());
+                Assert.That(M02HarborTown.GoalChinese(place), Is.Not.Empty, place.ToString());
+                Assert.That(M02HarborTown.ArriveEnglish(place), Does.Contain("{0}"), place.ToString());
+                Assert.That(M02HarborTown.ArriveChinese(place), Does.Contain("{0}"), place.ToString());
+            }
+            Assert.That(M02HarborTown.GoalEnglish(M02HarborPlace.FrontHall), Does.Contain("Han Qiao's window"));
+            Assert.That(M02HarborTown.GoalChinese(M02HarborPlace.FrontHall), Does.Contain("韩峤那扇窗还亮着"));
+        }
+
+        [Test]
+        public void TownTimeOfDayDimsTheSkyAndLightsLanternsAndWindows()
+        {
+            RectTransform view = NewStage(out _);
+            LinchaoSquareWorld world = LinchaoSquareWorld.Attach(root.transform, view);
+            try
+            {
+                Assert.That(world, Is.Not.Null, "The Linchao town must build from its generated assets.");
+                // Day is the default: exactly the sunlit town M00 and M01 use.
+                Assert.That(world.TimeOfDay, Is.EqualTo(LinchaoTimeOfDay.Day));
+                AssertLight(world, LinchaoTimeOfDay.Day);
+                Assert.That(world.GlobalLight.intensity, Is.EqualTo(1f));
+                Assert.That(PointLights(world), Is.Zero, "The sunlit town carries no lamps.");
+                Assert.That(world.VisibleTownspersonCount, Is.EqualTo(world.TownspersonCount));
+                Assert.That(world.ResidentCount, Is.Zero, "The festival town has no M02 residents of its own.");
+                int dayMirrors = world.MirrorCount;
+
+                world.SetTimeOfDay(LinchaoTimeOfDay.Dusk);
+                Assert.That(world.TimeOfDay, Is.EqualTo(LinchaoTimeOfDay.Dusk));
+                AssertLight(world, LinchaoTimeOfDay.Dusk);
+                Assert.That(world.GlobalLight.intensity, Is.LessThan(1f));
+                Assert.That(world.LanternLightCount, Is.EqualTo(5), "Three lantern poles and two lantern strings.");
+                Assert.That(world.WindowLightCount, Is.GreaterThanOrEqualTo(6), "Windows light up along the walks.");
+                Assert.That(PointLights(world), Is.EqualTo(world.LanternLightCount + world.WindowLightCount));
+                Assert.That(world.VisibleTownspersonCount, Is.GreaterThan(0));
+                Assert.That(world.VisibleTownspersonCount, Is.LessThan(world.TownspersonCount),
+                    "At dusk the festival crowd thins out.");
+                float duskLantern = LanternIntensity(world);
+                SoundwellSmokeHost.CaptureWorldWithCanvas(world, null, "m02-linchao-dusk-overview");
+
+                world.SetTimeOfDay(LinchaoTimeOfDay.Night);
+                AssertLight(world, LinchaoTimeOfDay.Night);
+                Assert.That(world.GlobalLight.intensity, Is.LessThan(LinchaoSquareWorld.LightIntensityAt(LinchaoTimeOfDay.Dusk)));
+                Assert.That(world.WorldCamera.backgroundColor.grayscale, Is.LessThan(0.1f));
+                Assert.That(world.LanternLightCount, Is.EqualTo(5));
+                Assert.That(LanternIntensity(world), Is.GreaterThan(duskLantern), "Lanterns carry the night.");
+                Assert.That(world.VisibleTownspersonCount, Is.Zero, "At night the plaza has emptied.");
+                Assert.That(world.MirrorCount, Is.EqualTo(dayMirrors), "The player is still mirrored at night.");
+                SoundwellSmokeHost.CaptureWorldWithCanvas(world, null, "m02-linchao-night-overview");
+
+                world.SetTimeOfDay(LinchaoTimeOfDay.Day);
+                AssertLight(world, LinchaoTimeOfDay.Day);
+                Assert.That(world.LanternLightCount + world.WindowLightCount, Is.Zero, "Daylight puts the lamps out.");
+                Assert.That(world.VisibleTownspersonCount, Is.EqualTo(world.TownspersonCount));
+
+                world.Dispose();
+                Assert.That(() => world.SetTimeOfDay(LinchaoTimeOfDay.Night), Throws.Nothing);
+            }
+            finally
+            {
+                if (world != null)
+                    world.Dispose();
+            }
+
+            LinchaoSquareWorld night = LinchaoSquareWorld.Attach(root.transform, NewStage(out _), LinchaoTimeOfDay.Night);
+            try
+            {
+                Assert.That(night, Is.Not.Null);
+                Assert.That(night.TimeOfDay, Is.EqualTo(LinchaoTimeOfDay.Night), "A town can be attached at night.");
+                AssertLight(night, LinchaoTimeOfDay.Night);
+                Assert.That(night.LanternLightCount, Is.EqualTo(5));
+            }
+            finally
+            {
+                if (night != null)
+                    night.Dispose();
+            }
+        }
+
+        // ------------------------------------------------------------ the flow
+
+        [Test]
+        public void M02PlaysOnLocationFromHanQiaosDeskToQiQuesWarehouseAtNight()
+        {
+            const string walkName = "M02 on-location probe walk";
+            LinchaoTownWalk walk = null;
+            M02HarborDeskView desk = null;
+            M02BridgeInquiryView inquiry = null;
+            M02MissingReturnView review = null;
+            M02QiQueNightView night = null;
+            int arrivals = 0;
+            try
+            {
+                // Up from Qi Que's warehouse to the harbor office, by day.
+                walk = LinchaoTownWalk.Begin(root.transform, walkName, M02HarborTown.StartMarker,
+                    M02HarborTown.HarborOfficeDoorMarker, M02HarborTown.HarborOfficeGoalEnglish,
+                    M02HarborTown.HarborOfficeGoalChinese, () => arrivals++,
+                    M02HarborTown.HarborOfficeArriveEnglish, M02HarborTown.HarborOfficeArriveChinese,
+                    holdWorldOnArrival: true);
+                Assert.That(walk, Is.Not.Null, "The Linchao town must build for M02.");
+                LinchaoSquareWorld world = walk.World;
+                M02HarborTown.Populate(world);
+                Assert.That(world.HasResidentAt(M02HarborTown.BridgeKeeperMarker), Is.True);
+                Assert.That(world.HasResidentAt(M02HarborTown.ArchiveClerkMarker), Is.True);
+                Assert.That(world.TimeOfDay, Is.EqualTo(LinchaoTimeOfDay.Day));
+                Assert.That(walk.CanArrive, Is.False, "The walk starts at the dock warehouse.");
+                Assert.That(walk.ObjectiveText, Does.Contain("harbor office"));
+                walk.PlaceAtTarget();
+                Assert.That(walk.TryArrive(), Is.True);
+                Assert.That(arrivals, Is.EqualTo(1));
+                Assert.That(M02HarborTown.TakePlace(walk, M02HarborPlace.HarborOffice), Is.True);
+                Assert.That(walk.PlayerFacing, Is.EqualTo(RpgHeroFacing.Up), "The player faces the office door.");
+                SpriteRenderer player = PlayerSprite(world);
+                AssertFraming(world, player, M02HarborTown.SceneFocusDrop, 0f);
+                Image objective = root.GetComponentsInChildren<Image>(true)
+                    .Single(image => image.gameObject.name == walkName + " objective");
+                Assert.That(objective.gameObject.activeSelf, Is.False);
+
+                // Han Qiao's desk: four topics and the way out are the most it offers.
+                M02HarborDeskOutcome deskOutcome = null;
+                desk = new M02HarborDeskView(root.transform, M01PensionChoice.RegisterLivingIdentity,
+                    outcome => deskOutcome = outcome, onLocation: true);
+                desk.LayoutForViewportAspect(16f / 9f);
+                Assert.That(desk.OnLocation, Is.True);
+                RectTransform authored = AssertTransparentCanvas("M02 harbor desk canvas");
+                Rect box = AssertDarkPanel(authored, "M02 harbor desk dialogue box");
+                Rect nameplate = Relative(authored, authored.Find("M02 harbor desk nameplate"));
+                Rect column = ChoiceColumn(M02HarborTown.MaxChoicesAt(M02HarborPlace.HarborOffice));
+                Button[] topics = Enumerable.Range(0, 4).Select(desk.GetActionButton).ToArray();
+                Button[] rows = topics.Concat(new[] { desk.LeaveButton }).ToArray();
+                AssertAnswersInColumn(authored, box, column, "M02 harbor desk choice panel", rows, 5);
+                Assert.That(Relative(authored, desk.LeaveButton.transform).yMax,
+                    Is.LessThan(Relative(authored, topics[3].transform).yMin), "The way out is the last row.");
+                AssertInBox(authored, box, desk.Dialogue.transform, desk.StageIcon.transform);
+                AssertCastInFreeBand(world, new[] { player }, box, nameplate, column, "harbor office");
+                // The opening carries Han Qiao's abacus and the Mirror Bay warrant.
+                Assert.That(desk.Dialogue.text, Does.Contain("abacus"));
+                Assert.That(desk.Dialogue.text, Does.Contain("ransom warrant from Mirror Bay"));
+                Assert.That(desk.Dialogue.resizeTextMinSize, Is.GreaterThanOrEqualTo(M02HarborDeskView.OnLocationMinTextSize));
+                Assert.That(desk.Dialogue.resizeTextMaxSize, Is.EqualTo(M02HarborDeskView.OnLocationTextSize));
+                // The panels sit behind the scene's own text and buttons.
+                Assert.That(authored.Find("M02 harbor desk dialogue box").GetSiblingIndex(),
+                    Is.LessThan(desk.Dialogue.transform.GetSiblingIndex()));
+                Assert.That(authored.Find("M02 harbor desk choice panel").GetSiblingIndex(),
+                    Is.LessThan(desk.GetActionButton(0).transform.GetSiblingIndex()));
+                Canvas deskCanvas = root.transform.Find("M02 harbor desk canvas").GetComponent<Canvas>();
+                SoundwellSmokeHost.CaptureStoryCanvas(deskCanvas, "m02-harbor-office-on-location");
+                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                Assert.That(desk.Dialogue.text, Does.Contain("算盘"));
+                Assert.That(desk.Dialogue.text, Does.Contain("镜湾赎人文书"));
+                Assert.That(desk.Dialogue.resizeTextMaxSize, Is.EqualTo(M02HarborDeskView.OnLocationTextSize),
+                    "The dialogue box keeps one body size in both languages.");
+                AssertInBox(authored, box, desk.Dialogue.transform);
+                SoundwellSmokeHost.CaptureStoryCanvas(deskCanvas, "m02-harbor-office-on-location-zh");
+                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+
+                // Stamping the papers leaves three topics and the way out in a column that fits them.
+                desk.GetActionButton((int)M02HarborDeskAction.PresentLivingRegistration).onClick.Invoke();
+                Assert.That(desk.Desk.LivingRegistryStamped, Is.True);
+                desk.GetActionButton((int)M02HarborDeskAction.AskAboutQiQueShip).onClick.Invoke();
+                Assert.That(desk.Dialogue.text, Does.Contain("mortgaged"),
+                    "The box shows Han Qiao's answer to the topic just raised.");
+                Assert.That(desk.Dialogue.text, Does.Not.Contain("abacus"));
+                AssertAnswersInColumn(authored, box, column, "M02 harbor desk choice panel",
+                    rows.Where(t => t.gameObject.activeSelf).ToArray(), 5);
+                Assert.That(rows.Count(t => t.gameObject.activeSelf), Is.EqualTo(4));
+                desk.LeaveButton.onClick.Invoke();
+                Assert.That(deskOutcome, Is.Not.Null);
+                Assert.That(deskOutcome.LivingRegistryStamped, Is.True);
+                Assert.That(deskOutcome.QiQueDebtDiscovered, Is.True);
+                desk.Dispose();
+                desk = null;
+
+                // Down to the ferry warehouse on the west quay, still by day.
+                int ferryArrivals = 0;
+                Assert.That(M02HarborTown.ContinueTo(walk, M02HarborPlace.FerryWarehouse, () => ferryArrivals++), Is.True);
+                Assert.That(walk.IsHolding, Is.False, "The player walks again.");
+                Assert.That(world.HostsScene, Is.False);
+                Assert.That(objective.gameObject.activeSelf, Is.True);
+                Assert.That(walk.ObjectiveText, Does.Contain("ferry warehouse"));
+                Assert.That(world.TimeOfDay, Is.EqualTo(LinchaoTimeOfDay.Day));
+                Assert.That(walk.CanArrive, Is.False);
+                walk.PlaceAtTarget();
+                Assert.That(walk.ObjectiveText, Does.Contain("old keeper"));
+                Assert.That(walk.TryArrive(), Is.True);
+                Assert.That(ferryArrivals, Is.EqualTo(1));
+                Assert.That(M02HarborTown.TakePlace(walk, M02HarborPlace.FerryWarehouse), Is.True);
+                Assert.That(walk.PlayerFacing, Is.EqualTo(RpgHeroFacing.Side), "The player turns to the old keeper.");
+                AssertFraming(world, player, M02HarborTown.SceneFocusDrop, M02HarborTown.FerrySceneFocusShift);
+
+                var observed = new List<M02BridgeEvidence>();
+                M02BridgeEvidence? completed = null;
+                var investigation = new M02BridgeInquiry();
+                investigation.Begin();
+                inquiry = new M02BridgeInquiryView(root.transform, investigation, found => completed = found,
+                    observed.Add, onLocation: true);
+                M02BridgeInquiryView live = inquiry;
+                LinchaoTownWalk held = walk;
+                int archiveWalks = 0;
+                inquiry.ArchiveWalk = () =>
+                {
+                    archiveWalks++;
+                    return M02HarborTown.ContinueTo(held, M02HarborPlace.HarborArchive, () =>
+                    {
+                        M02HarborTown.TakePlace(held, M02HarborPlace.HarborArchive);
+                        live.ArriveAtArchive();
+                    });
+                };
+                inquiry.Refresh();
+                inquiry.LayoutForViewportAspect(16f / 9f);
+                Assert.That(inquiry.OnLocation, Is.True);
+                authored = AssertTransparentCanvas("M02 bridge evidence canvas");
+                box = AssertDarkPanel(authored, "M02 bridge inquiry dialogue box");
+                nameplate = Relative(authored, authored.Find("M02 bridge inquiry nameplate"));
+                column = ChoiceColumn(M02HarborTown.MaxChoicesAt(M02HarborPlace.FerryWarehouse));
+                Button[] clues = Enumerable.Range(0, 3).Select(inquiry.GetEvidenceButton).ToArray();
+                AssertAnswersInColumn(authored, box, column, "M02 bridge inquiry choice panel", clues, 3);
+                AssertInBox(authored, box, inquiry.Narrative.transform, inquiry.ContinueButton.transform);
+                SpriteRenderer keeper = world.ResidentAt(M02HarborTown.BridgeKeeperMarker);
+                Assert.That(keeper, Is.Not.Null);
+                AssertCastInFreeBand(world, new[] { player, keeper }, box, nameplate, column, "ferry warehouse");
+                Assert.That(inquiry.ContinueButton.GetComponentInChildren<Text>().text,
+                    Is.EqualTo("Walk to the harbor archive"));
+                Canvas inquiryCanvas = root.transform.Find("M02 bridge evidence canvas").GetComponent<Canvas>();
+                SoundwellSmokeHost.CaptureStoryCanvas(inquiryCanvas, "m02-bridge-keeper-on-location");
+
+                inquiry.GetEvidenceButton(0).onClick.Invoke();
+                Assert.That(investigation.Has(M02BridgeEvidence.CleanCableCut), Is.True);
+                Assert.That(observed, Is.EqualTo(new[] { M02BridgeEvidence.CleanCableCut }));
+                AssertInBox(authored, box, inquiry.Narrative.transform, inquiry.ContinueButton.transform);
+
+                // To the archive behind the office: the light goes to dusk on the way.
+                inquiry.ContinueButton.onClick.Invoke();
+                Assert.That(archiveWalks, Is.EqualTo(1));
+                Assert.That(inquiry.WalkingToArchive, Is.True);
+                Assert.That(investigation.Location, Is.EqualTo(M02EvidenceLocation.FerryWarehouse),
+                    "The archive is entered on arrival, not on the press.");
+                Assert.That(inquiryCanvas.gameObject.activeSelf, Is.False, "The inquiry steps aside for the walk.");
+                Assert.That(walk.IsHolding, Is.False);
+                Assert.That(world.TimeOfDay, Is.EqualTo(LinchaoTimeOfDay.Dusk));
+                Assert.That(walk.ObjectiveText, Does.Contain("archive"));
+                inquiry.ContinueButton.onClick.Invoke();
+                inquiry.GetEvidenceButton(1).onClick.Invoke();
+                Assert.That(archiveWalks, Is.EqualTo(1), "A second press cannot restart the walk.");
+                Assert.That(investigation.Has(M02BridgeEvidence.FerrymanLog), Is.False,
+                    "Nothing is read at the warehouse once the player has left it.");
+
+                walk.PlaceAtTarget();
+                Assert.That(walk.TryArrive(), Is.True);
+                Assert.That(inquiry.WalkingToArchive, Is.False);
+                Assert.That(investigation.Location, Is.EqualTo(M02EvidenceLocation.HarborArchive));
+                Assert.That(inquiryCanvas.gameObject.activeSelf, Is.True);
+                Assert.That(walk.IsHolding, Is.True);
+                Assert.That(walk.PlayerFacing, Is.EqualTo(RpgHeroFacing.Up));
+                AssertFraming(world, player, M02HarborTown.SceneFocusDrop, 0f);
+                column = ChoiceColumn(M02HarborTown.MaxChoicesAt(M02HarborPlace.HarborArchive));
+                AssertAnswersInColumn(authored, box, column, "M02 bridge inquiry choice panel",
+                    new[] { inquiry.GetEvidenceButton(0) }, 3);
+                SpriteRenderer clerk = world.ResidentAt(M02HarborTown.ArchiveClerkMarker);
+                Assert.That(clerk, Is.Not.Null);
+                AssertCastInFreeBand(world, new[] { player, clerk }, box, nameplate, column, "archive");
+                AssertInBox(authored, box, inquiry.Narrative.transform, inquiry.ContinueButton.transform);
+                SoundwellSmokeHost.CaptureStoryCanvas(inquiryCanvas, "m02-archive-dusk-on-location");
+
+                inquiry.GetEvidenceButton(0).onClick.Invoke();
+                Assert.That(inquiry.Narrative.text, Does.Contain("Han Qiao's signature"));
+                inquiry.ContinueButton.onClick.Invoke();
+                Assert.That(completed, Is.EqualTo(M02BridgeEvidence.CleanCableCut | M02BridgeEvidence.WarReportDraft),
+                    "The walk changes nothing the inquiry records.");
+                inquiry.Dispose();
+                inquiry = null;
+
+                // Round to Han Qiao's lit door in the emptied front hall.
+                int hallArrivals = 0;
+                Assert.That(M02HarborTown.ContinueTo(walk, M02HarborPlace.FrontHall, () => hallArrivals++), Is.True);
+                Assert.That(walk.ObjectiveText, Does.Contain("Han Qiao's window"));
+                Assert.That(world.TimeOfDay, Is.EqualTo(LinchaoTimeOfDay.Dusk));
+                Assert.That(walk.CanArrive, Is.False, "The front hall is round the corner from the archive.");
+                walk.PlaceAtTarget();
+                Assert.That(walk.TryArrive(), Is.True);
+                Assert.That(hallArrivals, Is.EqualTo(1));
+                Assert.That(M02HarborTown.TakePlace(walk, M02HarborPlace.FrontHall), Is.True);
+                M02MissingReturnOutcome reviewOutcome = null;
+                review = new M02MissingReturnView(root.transform, M01PensionChoice.RequestMissingReturnReview,
+                    M02BridgeEvidence.CleanCableCut | M02BridgeEvidence.WarReportDraft, false,
+                    outcome => reviewOutcome = outcome, onLocation: true);
+                review.LayoutForViewportAspect(16f / 9f);
+                Assert.That(review.OnLocation, Is.True);
+                authored = AssertTransparentCanvas("M02 missing-return canvas");
+                box = AssertDarkPanel(authored, "M02 missing-return dialogue box");
+                nameplate = Relative(authored, authored.Find("M02 missing-return nameplate"));
+                column = ChoiceColumn(M02HarborTown.MaxChoicesAt(M02HarborPlace.FrontHall));
+                AssertAnswersInColumn(authored, box, column, "M02 missing-return choice panel",
+                    new[] { review.RequestButton }, 2);
+                AssertCastInFreeBand(world, new[] { player }, box, nameplate, column, "front hall");
+                AssertInBox(authored, box, review.Narrative.transform, review.LeaveButton.transform,
+                    review.DocumentIcon.transform);
+                review.RequestButton.onClick.Invoke();
+                AssertAnswersInColumn(authored, box, column, "M02 missing-return choice panel",
+                    new[] { review.StampButton }, 2);
+                review.StampButton.onClick.Invoke();
+                review.LeaveButton.onClick.Invoke();
+                Assert.That(reviewOutcome, Is.Not.Null);
+                Assert.That(reviewOutcome.Approved, Is.True);
+                review.Dispose();
+                review = null;
+
+                // Night falls on the walk back to the dock warehouse.
+                int nightArrivals = 0;
+                Assert.That(M02HarborTown.ContinueTo(walk, M02HarborPlace.QiQueWarehouse, () => nightArrivals++), Is.True);
+                Assert.That(world.TimeOfDay, Is.EqualTo(LinchaoTimeOfDay.Night));
+                Assert.That(world.LanternLightCount, Is.GreaterThan(0));
+                Assert.That(walk.ObjectiveText, Does.Contain("Qi Que"));
+                walk.PlaceAtTarget();
+                Assert.That(walk.TryArrive(), Is.True);
+                Assert.That(nightArrivals, Is.EqualTo(1));
+                Assert.That(M02HarborTown.TakePlace(walk, M02HarborPlace.QiQueWarehouse), Is.True);
+                Assert.That(world.WindowLightCount, Is.GreaterThan(0), "Qi Que's lamp is still burning.");
+                int finished = 0;
+                night = new M02QiQueNightView(root.transform, true, () => finished++, onLocation: true);
+                night.LayoutForViewportAspect(16f / 9f);
+                Assert.That(night.OnLocation, Is.True);
+                authored = AssertTransparentCanvas("M02 Qi Que warehouse canvas");
+                box = AssertDarkPanel(authored, "M02 Qi Que dialogue box");
+                nameplate = Relative(authored, authored.Find("M02 Qi Que nameplate"));
+                AssertCastInFreeBand(world, new[] { player }, box, nameplate, null, "Qi Que's warehouse");
+                AssertInBox(authored, box, night.Dialogue.transform, night.ProgressButton.transform);
+                Assert.That(night.Dialogue.text, Does.Contain("osmanthus cake"));
+                SoundwellSmokeHost.CaptureStoryCanvas(
+                    root.transform.Find("M02 Qi Que warehouse canvas").GetComponent<Canvas>(),
+                    "m02-qi-que-night-on-location");
+                for (int i = 0; i < 4; i++)
+                {
+                    night.ProgressButton.onClick.Invoke();
+                    if (night.ProgressButton.gameObject.activeSelf)
+                        AssertInBox(authored, box, night.Dialogue.transform, night.ProgressButton.transform);
+                }
+                Assert.That(finished, Is.EqualTo(1));
+                Assert.That(night.Night.DebtConfronted, Is.True);
+
+                walk.Release();
+                Assert.That(world.IsDisposed, Is.True, "Leaving Linchao releases the town.");
+            }
+            finally
+            {
+                desk?.Dispose();
+                inquiry?.Dispose();
+                review?.Dispose();
+                night?.Dispose();
+                if (walk != null)
+                    walk.Release();
+            }
+        }
+
+        [Test]
+        public void ArchiveWalkHidesTheInquiryOnlyOnLocationAndCanBeCancelled()
+        {
+            var investigation = new M02BridgeInquiry();
+            investigation.Begin();
+            var view = new M02BridgeInquiryView(root.transform, investigation, _ => { }, onLocation: true);
+            try
+            {
+                Transform canvas = root.transform.Find("M02 bridge evidence canvas");
+                // Without a hook (no town) continue enters the archive at once.
+                Assert.That(view.ContinueButton.GetComponentInChildren<Text>().text,
+                    Is.EqualTo("Continue to the harbor archive"));
+
+                // A hook that cannot walk falls back to the card behaviour.
+                view.ArchiveWalk = () => false;
+                view.Refresh();
+                view.ContinueButton.onClick.Invoke();
+                Assert.That(view.WalkingToArchive, Is.False);
+                Assert.That(investigation.Location, Is.EqualTo(M02EvidenceLocation.HarborArchive));
+                Assert.That(canvas.gameObject.activeSelf, Is.True);
+            }
+            finally
+            {
+                view.Dispose();
+            }
+
+            investigation = new M02BridgeInquiry();
+            investigation.Begin();
+            view = new M02BridgeInquiryView(root.transform, investigation, _ => { }, onLocation: true);
+            try
+            {
+                Transform canvas = root.transform.Find("M02 bridge evidence canvas");
+                view.ArchiveWalk = () => true;
+                view.Refresh();
+                view.ContinueButton.onClick.Invoke();
+                Assert.That(view.WalkingToArchive, Is.True);
+                Assert.That(canvas.gameObject.activeSelf, Is.False);
+                Assert.That(investigation.Location, Is.EqualTo(M02EvidenceLocation.FerryWarehouse));
+
+                // The town was lost on the way: the warehouse comes back as it was.
+                view.CancelArchiveWalk();
+                Assert.That(view.WalkingToArchive, Is.False);
+                Assert.That(canvas.gameObject.activeSelf, Is.True);
+                Assert.That(investigation.Location, Is.EqualTo(M02EvidenceLocation.FerryWarehouse));
+                Assert.That(() => view.ArriveAtArchive(), Throws.Nothing);
+                Assert.That(investigation.Location, Is.EqualTo(M02EvidenceLocation.FerryWarehouse),
+                    "A stale arrival cannot move the inquiry.");
+
+                view.ContinueButton.onClick.Invoke();
+                Assert.That(view.WalkingToArchive, Is.True);
+                view.Dispose();
+                Assert.That(() => view.ArriveAtArchive(), Throws.Nothing, "Arriving after disposal is ignored.");
+                Assert.That(() => view.CancelArchiveWalk(), Throws.Nothing);
+            }
+            finally
+            {
+                view.Dispose();
+            }
+        }
+
+        [Test]
+        public void HarborVisitOnlyWalksOnLocationAndCanLeaveTheTown()
+        {
+            int walks = 0;
+            Func<M02HarborPlace, Action, bool> hook = (place, arrived) =>
+            {
+                walks++;
+                return true;
+            };
+            using (var card = new M02HarborVisit(root.transform, M01PensionChoice.LeaveWithoutDecision, () => { },
+                       false, hook))
+            {
+                Assert.That(card.OnLocation, Is.False, "Off location the walk hook is ignored.");
+                Assert.That(card.IsWalking, Is.False);
+            }
+            using (var onLocation = new M02HarborVisit(root.transform, M01PensionChoice.LeaveWithoutDecision,
+                       () => { }, true, hook))
+            {
+                Assert.That(onLocation.OnLocation, Is.True);
+                Assert.That(onLocation.WalkingTo, Is.Null, "Nothing walks before Han Qiao's desk is left.");
+                Assert.That(() => onLocation.CancelWalk(), Throws.Nothing);
+                onLocation.LeaveLocation();
+                Assert.That(onLocation.OnLocation, Is.False, "Without the town the rest of M02 uses its cards.");
+            }
+            Assert.That(walks, Is.Zero);
+        }
+
+        // ------------------------------------------------------------ the host
+
+        [Test]
+        public void NightWalkToQiQueOpensOnLocationAndReleasesTheTownWhenSheIsDone()
+        {
+            // No completion callback: finishing the night must not walk on
+            // into Lu Jun's camp in this probe.
+            var continuation = root.AddComponent<ReturnOpeningContinuation>();
+            Invoke(continuation, "WalkToQiQueAtNight", true);
+            LinchaoTownWalk walk = continuation.ActiveTownWalk;
+            Assert.That(walk, Is.Not.Null, "Without a held M02 town a night walk starts from the harbor office.");
+            Assert.That(walk.World.TimeOfDay, Is.EqualTo(LinchaoTimeOfDay.Night));
+            Assert.That(walk.ObjectiveText, Does.Contain("dock warehouse"));
+            Assert.That(continuation.ActiveQiQueNight, Is.Null, "Qi Que is reached on foot.");
+            walk.PlaceAtTarget();
+            Assert.That(walk.TryArrive(), Is.True);
+
+            M02QiQueNightView night = continuation.ActiveQiQueNight;
+            Assert.That(night, Is.Not.Null);
+            Assert.That(night.OnLocation, Is.True);
+            Assert.That(continuation.ActiveSceneBackdrop, Is.SameAs(walk));
+            Assert.That(walk.IsHolding, Is.True);
+            Assert.That(walk.World.HostsScene, Is.True);
+            LinchaoSquareWorld world = walk.World;
+            for (int i = 0; i < 4; i++)
+                night.ProgressButton.onClick.Invoke();
+            Assert.That(continuation.ActiveQiQueNight, Is.Null);
+            Assert.That(continuation.ActiveSceneBackdrop, Is.Null, "Finishing the night leaves Linchao.");
+            Assert.That(world.IsDisposed, Is.True);
+        }
+
+        [Test]
+        public void HeldHarborTownWalksOnToQiQueAndRecoversWhenTheTownIsLost()
+        {
+            var continuation = root.AddComponent<ReturnOpeningContinuation>();
+            SetOnFinished(continuation);
+            LinchaoTownWalk held = HoldTownAtTheFrontHall(continuation);
+            Invoke(continuation, "WalkToQiQueAtNight", false);
+            Assert.That(continuation.ActiveTownWalk, Is.Null, "The held M02 town walks on; no new town is built.");
+            Assert.That(held.IsHolding, Is.False);
+            Assert.That(held.World.TimeOfDay, Is.EqualTo(LinchaoTimeOfDay.Night));
+            held.PlaceAtTarget();
+            Assert.That(held.TryArrive(), Is.True);
+            M02QiQueNightView night = continuation.ActiveQiQueNight;
+            Assert.That(night, Is.Not.Null);
+            Assert.That(night.OnLocation, Is.True);
+            Assert.That(night.Night.DebtAlreadyKnown, Is.False);
+            Invoke(continuation, "CloseOpening");
+            Assert.That(continuation.ActiveSceneBackdrop, Is.Null, "Closing the opening releases the town.");
+            Assert.That(held == null, Is.True);
+
+            // The town is torn down while the player walks: Qi Que opens on her card.
+            continuation = root.AddComponent<ReturnOpeningContinuation>();
+            SetOnFinished(continuation);
+            held = HoldTownAtTheFrontHall(continuation);
+            Invoke(continuation, "WalkToQiQueAtNight", true);
+            Assert.That(continuation.ActiveQiQueNight, Is.Null);
+            held.Release();
+            Invoke(continuation, "RecoverLostHarborWalk");
+            Assert.That(continuation.ActiveQiQueNight, Is.Not.Null);
+            Assert.That(continuation.ActiveQiQueNight.OnLocation, Is.False);
+            Assert.That(continuation.ActiveQiQueNight.Night.DebtAlreadyKnown, Is.True);
+        }
+
+        [Test]
+        public void HarborWalksReleaseTheTownWhenTheVisitIsGoneOrTheSceneFailsToOpen()
+        {
+            var continuation = root.AddComponent<ReturnOpeningContinuation>();
+            SetOnFinished(continuation);
+            var visit = new M02HarborVisit(root.transform, M01PensionChoice.LeaveWithoutDecision, () => { },
+                true, (place, arrived) => false);
+            SetField(continuation, "harborVisit", visit);
+
+            // A scene that throws on arrival releases the town and restores UI input.
+            LinchaoTownWalk held = HoldTownAtTheFrontHall(continuation);
+            Func<M02HarborPlace, Action, bool> walkHarborTo = WalkHarborTo(continuation);
+            Assert.That(walkHarborTo(M02HarborPlace.FerryWarehouse,
+                () => throw new InvalidOperationException("scene failed")), Is.True);
+            Assert.That(SoundwellInputAdapter.IsGameplayContextActive, Is.True, "The player walks.");
+            held.PlaceAtTarget();
+            Assert.Throws<InvalidOperationException>(() => held.TryArrive());
+            Assert.That(continuation.ActiveSceneBackdrop, Is.Null);
+            Assert.That(held == null, Is.True, "The town is not left frozen behind nothing.");
+            Assert.That(SoundwellInputAdapter.IsUiContextActive, Is.True);
+            Assert.That(visit.OnLocation, Is.False, "The rest of M02 opens on its cards.");
+
+            // Without a held town the visit is told to use its cards.
+            visit.Dispose();
+            visit = new M02HarborVisit(root.transform, M01PensionChoice.LeaveWithoutDecision, () => { },
+                true, (place, arrived) => false);
+            SetField(continuation, "harborVisit", visit);
+            Assert.That(WalkHarborTo(continuation)(M02HarborPlace.FrontHall, () => Assert.Fail("No walk.")),
+                Is.False);
+            Assert.That(visit.OnLocation, Is.False);
+
+            // The visit is disposed while the player walks: arriving releases the town.
+            visit.Dispose();
+            visit = new M02HarborVisit(root.transform, M01PensionChoice.LeaveWithoutDecision, () => { },
+                true, (place, arrived) => false);
+            SetField(continuation, "harborVisit", visit);
+            held = HoldTownAtTheFrontHall(continuation);
+            int arrivedScenes = 0;
+            Assert.That(WalkHarborTo(continuation)(M02HarborPlace.HarborArchive, () => arrivedScenes++), Is.True);
+            Assert.That(held.World.TimeOfDay, Is.EqualTo(LinchaoTimeOfDay.Dusk));
+            visit.Dispose();
+            held.PlaceAtTarget();
+            Assert.That(held.TryArrive(), Is.True);
+            Assert.That(arrivedScenes, Is.Zero);
+            Assert.That(continuation.ActiveSceneBackdrop, Is.Null);
+            Assert.That(held == null, Is.True);
+        }
+
+        // ------------------------------------------------------------ default layouts
+
+        [Test]
+        public void DefaultM02LayoutsKeepTheirPaperCards()
+        {
+            var desk = new M02HarborDeskView(root.transform, M01PensionChoice.RegisterLivingIdentity, _ => { });
+            var investigation = new M02BridgeInquiry();
+            investigation.Begin();
+            var inquiry = new M02BridgeInquiryView(root.transform, investigation, _ => { });
+            var review = new M02MissingReturnView(root.transform, M01PensionChoice.RequestMissingReturnReview,
+                M02BridgeEvidence.WarReportDraft, false, _ => { });
+            var night = new M02QiQueNightView(root.transform, true, () => { });
+            try
+            {
+                Assert.That(desk.OnLocation || inquiry.OnLocation || review.OnLocation || night.OnLocation, Is.False);
+                foreach (string canvasName in new[]
+                         {
+                             "M02 harbor desk canvas", "M02 bridge evidence canvas", "M02 missing-return canvas",
+                             "M02 Qi Que warehouse canvas",
+                         })
+                {
+                    Transform canvas = root.transform.Find(canvasName);
+                    Assert.That(canvas, Is.Not.Null, canvasName);
+                    Assert.That(canvas.Find(canvasName + " backdrop").GetComponent<Image>().color.a,
+                        Is.GreaterThan(0.9f), canvasName);
+                    Assert.That(canvas.Find(canvasName + " panel").Find(canvasName + " paper")
+                        .GetComponent<Image>().color.a, Is.GreaterThan(0.9f), canvasName);
+                }
+                Assert.That(root.GetComponentsInChildren<Transform>(true)
+                    .Any(t => t.name.EndsWith(" dialogue box") || t.name.EndsWith(" nameplate") ||
+                              t.name.EndsWith(" portrait frame") || t.name.EndsWith(" choice panel")), Is.False);
+
+                // The card positions are the ones the cards always had.
+                Assert.That(Position(desk.GetActionButton(0)), Is.EqualTo(new Vector2(0f, -58f)));
+                Assert.That(Position(desk.GetActionButton(3)), Is.EqualTo(new Vector2(0f, -58f - 3 * 43f)));
+                Assert.That(Position(desk.LeaveButton), Is.EqualTo(new Vector2(0f, -230f)));
+                Assert.That(desk.Dialogue.rectTransform.anchoredPosition, Is.EqualTo(new Vector2(72f, 74f)));
+                Assert.That(desk.Dialogue.rectTransform.sizeDelta, Is.EqualTo(new Vector2(696f, 206f)));
+                Assert.That(desk.StageIcon.rectTransform.anchoredPosition, Is.EqualTo(new Vector2(-346f, 74f)));
+                Assert.That(Position(inquiry.GetEvidenceButton(2)), Is.EqualTo(new Vector2(0f, -69f - 53f * 2)));
+                Assert.That(Position(inquiry.ContinueButton), Is.EqualTo(new Vector2(0f, -225f)));
+                Assert.That(inquiry.Narrative.rectTransform.sizeDelta, Is.EqualTo(new Vector2(692f, 205f)));
+                Assert.That(Position(review.RequestButton), Is.EqualTo(new Vector2(0f, -90f)));
+                Assert.That(Position(review.StampButton), Is.EqualTo(new Vector2(0f, -150f)));
+                Assert.That(Position(review.LeaveButton), Is.EqualTo(new Vector2(0f, -211f)));
+                Assert.That(review.Narrative.rectTransform.sizeDelta, Is.EqualTo(new Vector2(678f, 225f)));
+                Assert.That(Position(night.ProgressButton), Is.EqualTo(new Vector2(0f, -213f)));
+                Assert.That(night.Dialogue.rectTransform.sizeDelta, Is.EqualTo(new Vector2(678f, 265f)));
+
+                // The card's desk text keeps the opening above each answer.
+                desk.GetActionButton((int)M02HarborDeskAction.AskAboutQiQueShip).onClick.Invoke();
+                Assert.That(desk.Dialogue.text, Does.Contain("abacus"));
+                Assert.That(desk.Dialogue.text, Does.Contain("mortgaged"));
+
+                // The card never walks: continue enters the archive directly.
+                inquiry.ArchiveWalk = () =>
+                {
+                    Assert.Fail("The card never walks.");
+                    return true;
+                };
+                inquiry.Refresh();
+                Assert.That(inquiry.ContinueButton.GetComponentInChildren<Text>().text,
+                    Is.EqualTo("Continue to the harbor archive"));
+                inquiry.ContinueButton.onClick.Invoke();
+                Assert.That(investigation.Location, Is.EqualTo(M02EvidenceLocation.HarborArchive));
+                Assert.That(inquiry.WalkingToArchive, Is.False);
+            }
+            finally
+            {
+                desk.Dispose();
+                inquiry.Dispose();
+                review.Dispose();
+                night.Dispose();
+            }
+        }
+
+        // ------------------------------------------------------------ helpers
+
+        // A held town walk standing at Han Qiao's door in the front hall, as
+        // the M02 review leaves it, registered as the continuation's backdrop.
+        private LinchaoTownWalk HoldTownAtTheFrontHall(ReturnOpeningContinuation continuation)
+        {
+            LinchaoTownWalk walk = LinchaoTownWalk.Begin(continuation.transform, "M02 held probe walk",
+                M02HarborTown.ArchiveDoorMarker, M02HarborTown.HarborOfficeDoorMarker, "Walk.", "走。",
+                () => { }, holdWorldOnArrival: true);
+            Assert.That(walk, Is.Not.Null);
+            walk.PlaceAtTarget();
+            Assert.That(walk.TryArrive(), Is.True);
+            Assert.That(M02HarborTown.TakePlace(walk, M02HarborPlace.FrontHall), Is.True);
+            SetField(continuation, "sceneBackdrop", walk);
+            return walk;
+        }
+
+        private static Func<M02HarborPlace, Action, bool> WalkHarborTo(ReturnOpeningContinuation continuation)
+        {
+            MethodInfo method = typeof(ReturnOpeningContinuation).GetMethod("WalkHarborTo",
+                BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.That(method, Is.Not.Null);
+            return (Func<M02HarborPlace, Action, bool>)Delegate.CreateDelegate(
+                typeof(Func<M02HarborPlace, Action, bool>), continuation, method);
+        }
+
+        private static void Invoke(ReturnOpeningContinuation continuation, string name, params object[] args)
+        {
+            MethodInfo method = typeof(ReturnOpeningContinuation).GetMethod(name,
+                BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.That(method, Is.Not.Null, name);
+            try
+            {
+                method.Invoke(continuation, args);
+            }
+            catch (TargetInvocationException error) when (error.InnerException != null)
+            {
+                throw error.InnerException;
+            }
+        }
+
+        private static void SetField(ReturnOpeningContinuation continuation, string name, object value)
+        {
+            FieldInfo field = typeof(ReturnOpeningContinuation).GetField(name,
+                BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.That(field, Is.Not.Null, name);
+            field.SetValue(continuation, value);
+        }
+
+        private static void SetOnFinished(ReturnOpeningContinuation continuation) =>
+            SetField(continuation, "onFinished", new Action(() => { }));
+
+        private static Vector2 Position(Button button) => ((RectTransform)button.transform).anchoredPosition;
+
+        private RectTransform NewStage(out Image player)
+        {
+            var canvas = new GameObject("M02 town probe canvas", typeof(RectTransform), typeof(Canvas))
+                .GetComponent<Canvas>();
+            canvas.transform.SetParent(root.transform, false);
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            var view = new GameObject("M02 town probe authored view", typeof(RectTransform));
+            view.transform.SetParent(canvas.transform, false);
+            var go = new GameObject("M00 player", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+            go.transform.SetParent(view.transform, false);
+            player = go.GetComponent<Image>();
+            RpgPixelArtManifest art = RpgPixelArtManifest.LoadDefault();
+            player.sprite = art != null ? art.FerryGuideIdle : null;
+            player.rectTransform.anchorMin = player.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
+            player.rectTransform.anchoredPosition = new Vector2(-45f, 12f);
+            player.rectTransform.sizeDelta = new Vector2(32f, 48f);
+            return (RectTransform)view.transform;
+        }
+
+        private static void AssertLight(LinchaoSquareWorld world, LinchaoTimeOfDay time)
+        {
+            Light2D global = world.GlobalLight;
+            Assert.That(global, Is.Not.Null, "The town brings its own sky light.");
+            Assert.That(global.lightType, Is.EqualTo(Light2D.LightType.Global));
+            Assert.That(global.color, Is.EqualTo(LinchaoSquareWorld.LightColorAt(time)), time.ToString());
+            Assert.That(global.intensity, Is.EqualTo(LinchaoSquareWorld.LightIntensityAt(time)), time.ToString());
+            Assert.That(world.WorldCamera.backgroundColor, Is.EqualTo(LinchaoSquareWorld.SkyColorAt(time)));
+            Assert.That(world.WorldRoot.GetComponentsInChildren<Light2D>(true)
+                .Count(light => light.lightType == Light2D.LightType.Global), Is.EqualTo(1));
+        }
+
+        private static int PointLights(LinchaoSquareWorld world) =>
+            world.WorldRoot.GetComponentsInChildren<Light2D>(false)
+                .Count(light => light.lightType == Light2D.LightType.Point);
+
+        private static float LanternIntensity(LinchaoSquareWorld world) =>
+            world.WorldRoot.GetComponentsInChildren<Light2D>(false)
+                .Where(light => light.transform.parent != null && light.transform.parent.name == "Linchao lantern glow")
+                .Max(light => light.intensity);
+
+        private static Vector2Int Marker(RpgStageMap map, string name)
+        {
+            Assert.That(map.TryGetMarker(name, out Vector2Int cell), Is.True, name);
+            return cell;
+        }
+
+        private static HashSet<Vector2Int> Reachable(RpgStageMap map, Vector2Int start)
+        {
+            var seen = new HashSet<Vector2Int> { start };
+            var queue = new Queue<Vector2Int>();
+            queue.Enqueue(start);
+            while (queue.Count > 0)
+            {
+                Vector2Int cell = queue.Dequeue();
+                foreach (Vector2Int next in new[]
+                         {
+                             cell + Vector2Int.right, cell + Vector2Int.left, cell + Vector2Int.up, cell + Vector2Int.down,
+                         })
+                    if (!map.IsBlocked(next.x, next.y) && seen.Add(next))
+                        queue.Enqueue(next);
+            }
+            return seen;
+        }
+
+        private static SpriteRenderer PlayerSprite(RpgStageWorld world) =>
+            world.WorldRoot.GetComponentsInChildren<SpriteRenderer>(true)
+                .Single(r => r.gameObject.name == PlayerSpriteName);
+
+        private static void AssertFraming(RpgStageWorld world, SpriteRenderer player, float drop, float shift)
+        {
+            Vector3 pivot = player.transform.localPosition;
+            Vector3 focus = world.CameraFocus.localPosition;
+            Assert.That(pivot.y - focus.y, Is.EqualTo(drop).Within(0.001f), "camera drop below the player");
+            Assert.That(focus.x - pivot.x, Is.EqualTo(shift).Within(0.001f), "camera shift right of the player");
+        }
+
+        // The choice column sized for the most answers a scene offers, with its border.
+        private static Rect ChoiceColumn(int count)
+        {
+            Vector2 size = SoundwellUiTheme.ChoiceColumnSize(count) +
+                2f * SoundwellUiTheme.DialogueBorderWidth * Vector2.one;
+            Vector2 centre = SoundwellUiTheme.ChoiceColumnPosition(count);
+            return new Rect(centre - size * 0.5f, size);
+        }
+
+        // Project each sprite's bounds through the world camera exactly as
+        // the GameView capture frames it (16:9, 320x180 reference, camera
+        // snapped to its framing target) into authored 960x540 coordinates,
+        // and require it fully on screen and clear of the dialogue UI.
+        private static void AssertCastInFreeBand(RpgStageWorld world, IEnumerable<SpriteRenderer> cast,
+            Rect box, Rect nameplate, Rect? column, string beat)
+        {
+            Camera camera = world.WorldCamera;
+            Assert.That(camera, Is.Not.Null);
+            camera.aspect = 16f / 9f;
+            try
+            {
+                world.Sync();
+                world.SnapCameraToFocus();
+                Vector3 eye = camera.transform.position;
+                var screen = new Rect(-SoundwellUiTheme.ReferenceWidth * 0.5f, -SoundwellUiTheme.ReferenceHeight * 0.5f,
+                    SoundwellUiTheme.ReferenceWidth, SoundwellUiTheme.ReferenceHeight);
+                foreach (SpriteRenderer person in cast)
+                {
+                    Assert.That(person.gameObject.activeInHierarchy && person.enabled, Is.True, person.name + " at " + beat);
+                    Bounds b = person.bounds;
+                    Rect sprite = Rect.MinMaxRect(
+                        (b.min.x - eye.x) * AuthoredPerUnit, (b.min.y - eye.y) * AuthoredPerUnit,
+                        (b.max.x - eye.x) * AuthoredPerUnit, (b.max.y - eye.y) * AuthoredPerUnit);
+                    string where = person.name + " at " + beat + " " + sprite;
+                    Assert.That(sprite.xMin >= screen.xMin && sprite.xMax <= screen.xMax &&
+                        sprite.yMin >= screen.yMin && sprite.yMax <= screen.yMax, Is.True,
+                        where + " must be on screen.");
+                    Assert.That(sprite.Overlaps(box), Is.False, where + " is hidden by the dialogue box " + box);
+                    Assert.That(sprite.Overlaps(nameplate), Is.False, where + " is hidden by the nameplate " + nameplate);
+                    if (column.HasValue)
+                        Assert.That(sprite.Overlaps(column.Value), Is.False,
+                            where + " is hidden by the choice column " + column.Value);
+                }
+            }
+            finally
+            {
+                camera.ResetAspect();
+            }
+        }
+
+        // The visible answers sit in a panel that fits the column sized for
+        // the scene's most answers, above the dialogue box.
+        private static void AssertAnswersInColumn(RectTransform authored, Rect box, Rect column, string panelName,
+            Button[] visible, int maxAnswers)
+        {
+            var panel = (RectTransform)authored.Find(panelName);
+            Assert.That(panel, Is.Not.Null, panelName);
+            Assert.That(panel.gameObject.activeSelf, Is.True, panelName);
+            Rect panelRect = Relative(authored, panel);
+            Assert.That(ContainsRect(column, panelRect), Is.True, "The choice panel fits the column " + column);
+            Assert.That(ContainsRect(ChoiceColumn(maxAnswers), panelRect), Is.True);
+            Assert.That(panelRect.yMin, Is.GreaterThanOrEqualTo(box.yMax - 1f), "The column sits above the dialogue box.");
+            foreach (Button answer in visible)
+            {
+                Assert.That(answer.gameObject.activeSelf, Is.True, answer.name);
+                Rect bounds = Relative(authored, answer.transform);
+                Assert.That(ContainsRect(panelRect, bounds), Is.True, answer.name + " sits in the choice panel.");
+                Text label = answer.GetComponentInChildren<Text>(true);
+                Assert.That(label.text, Is.Not.Empty, answer.name);
+                Assert.That(label.resizeTextForBestFit, Is.True, answer.name + " must shrink to fit.");
+            }
+        }
+
+        // The story text, the portrait and the action row live in the dialogue box.
+        private static void AssertInBox(RectTransform authored, Rect box, params Transform[] parts)
+        {
+            foreach (Transform part in parts)
+            {
+                if (part == null || !part.gameObject.activeInHierarchy)
+                    continue;
+                Assert.That(ContainsRect(box, Relative(authored, part)), Is.True, part.name + " belongs in the dialogue box.");
+            }
+            Text text = parts.Select(p => p != null ? p.GetComponent<Text>() : null).FirstOrDefault(t => t != null);
+            if (text != null)
+            {
+                Assert.That(text.text, Is.Not.Empty);
+                Assert.That(text.color.grayscale, Is.GreaterThan(0.7f), "Dialogue text is light on the dark box.");
+            }
+        }
+
+        private RectTransform AssertTransparentCanvas(string canvasName)
+        {
+            Transform canvas = root.transform.Find(canvasName);
+            Assert.That(canvas, Is.Not.Null, canvasName);
+            AssertTransparent(canvas.Find(canvasName + " backdrop"));
+            var authored = (RectTransform)canvas.Find(canvasName + " panel");
+            Assert.That(authored, Is.Not.Null);
+            AssertTransparent(authored.Find(canvasName + " paper"));
+            return authored;
+        }
+
+        private static void AssertTransparent(Transform panel)
+        {
+            Assert.That(panel, Is.Not.Null);
+            Image image = panel.GetComponent<Image>();
+            Assert.That(image.color.a, Is.EqualTo(0f), panel.name + " must let the town show through.");
+            Assert.That(image.raycastTarget, Is.False, panel.name);
+        }
+
+        private static Rect AssertDarkPanel(RectTransform authored, string boxName)
+        {
+            Transform box = authored.Find(boxName);
+            Assert.That(box, Is.Not.Null, boxName);
+            Image fill = box.Find(boxName + " fill").GetComponent<Image>();
+            Assert.That(fill.color.grayscale, Is.LessThan(0.15f), "The dialogue box is dark.");
+            Assert.That(fill.color.a, Is.GreaterThan(0.8f));
+            Rect bounds = Relative(authored, box);
+            Assert.That(bounds.yMin, Is.GreaterThanOrEqualTo(-270f), "The box stays on screen.");
+            return bounds;
+        }
+
+        private static bool ContainsRect(Rect outer, Rect inner) =>
+            inner.xMin >= outer.xMin - 0.01f && inner.xMax <= outer.xMax + 0.01f &&
+            inner.yMin >= outer.yMin - 0.01f && inner.yMax <= outer.yMax + 0.01f;
+
+        private static Rect Relative(RectTransform authored, Transform part)
+        {
+            Bounds bounds = RectTransformUtility.CalculateRelativeRectTransformBounds(authored, part);
+            return Rect.MinMaxRect(bounds.min.x, bounds.min.y, bounds.max.x, bounds.max.y);
+        }
+    }
+}
