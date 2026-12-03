@@ -118,6 +118,27 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void DialogueLogNeverDropsTextWhenARecordDoesNotFitThePage()
+        {
+            const string spoken = "矿道里的回声不会断。矿工把信交给了守夜人。";
+            var pages = RpgStoryPauseView.PaginateDialogueLog(
+                new[] { new SoundwellDialogueLog.Entry(string.Empty, spoken) },
+                candidate => candidate.Length <= 9);
+            Assert.That(pages.Count, Is.GreaterThan(1));
+            foreach (string page in pages)
+                Assert.That(page.Length, Is.LessThanOrEqualTo(9));
+            Assert.That(string.Concat(pages), Is.EqualTo(spoken));
+            var shortEntries = new[]
+            {
+                new SoundwellDialogueLog.Entry(string.Empty, "older"),
+                new SoundwellDialogueLog.Entry(string.Empty, "middle"),
+                new SoundwellDialogueLog.Entry(string.Empty, "newer")
+            };
+            Assert.That(RpgStoryPauseView.PaginateDialogueLog(shortEntries, text => text.Length <= 13),
+                Is.EqualTo(new[] { "older\n\nmiddle", "newer" }));
+        }
+
+        [Test]
         public void ChoicesWaitForTheLastPage()
         {
             float speed = SoundwellDialoguePager.CharactersPerSecond;
