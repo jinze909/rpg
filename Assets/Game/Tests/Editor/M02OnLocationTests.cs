@@ -163,9 +163,9 @@ namespace Rpg.Tests.Editor
                 Assert.That(world.TimeOfDay, Is.EqualTo(LinchaoTimeOfDay.Dusk));
                 AssertLight(world, LinchaoTimeOfDay.Dusk);
                 Assert.That(world.GlobalLight.intensity, Is.LessThan(1f));
-                Assert.That(world.LanternLightCount, Is.EqualTo(5), "Three lantern poles and two lantern strings.");
-                Assert.That(world.WindowLightCount, Is.EqualTo(6), "Story windows light immediately, not all 60.");
-                Assert.That(PointLights(world), Is.EqualTo(11), "Only five lanterns and six story windows are built on entry.");
+                Assert.That(world.LanternLightCount, Is.EqualTo(13), "Old town, east market, headland and shrine lanterns light immediately.");
+                Assert.That(world.WindowLightCount, Is.EqualTo(6), "Story windows light immediately; the 92 decorative windows are deferred.");
+                Assert.That(PointLights(world), Is.EqualTo(19), "Only 13 lanterns and six story windows are built on entry.");
                 var animate = typeof(LinchaoSquareWorld).GetMethod("AnimateScene",
                     BindingFlags.Instance | BindingFlags.NonPublic);
                 Assert.That(animate, Is.Not.Null);
@@ -181,9 +181,9 @@ namespace Rpg.Tests.Editor
 
                 world.SetTimeOfDay(LinchaoTimeOfDay.Dusk);
                 Assert.That(world.WindowLightCount, Is.EqualTo(12), "Returning to dusk reuses the lights built so far.");
-                for (int frame = 0; frame < 10; frame++)
+                for (int frame = 0; frame < 16; frame++)
                     animate.Invoke(world, new object[] { 3f + frame * 0.02f });
-                Assert.That(world.WindowLightCount, Is.EqualTo(60), "The complete authored set comes on without duplicates.");
+                Assert.That(world.WindowLightCount, Is.EqualTo(98), "The expanded map’s complete authored set comes on without duplicates.");
                 Assert.That(PointLights(world), Is.EqualTo(world.LanternLightCount + world.WindowLightCount));
                 Assert.That(world.VisibleTownspersonCount, Is.GreaterThan(0));
                 Assert.That(world.VisibleTownspersonCount, Is.LessThan(world.TownspersonCount),
@@ -195,7 +195,7 @@ namespace Rpg.Tests.Editor
                 AssertLight(world, LinchaoTimeOfDay.Night);
                 Assert.That(world.GlobalLight.intensity, Is.LessThan(LinchaoSquareWorld.LightIntensityAt(LinchaoTimeOfDay.Dusk)));
                 Assert.That(world.WorldCamera.backgroundColor.grayscale, Is.LessThan(0.1f));
-                Assert.That(world.LanternLightCount, Is.EqualTo(5));
+                Assert.That(world.LanternLightCount, Is.EqualTo(13));
                 Assert.That(LanternIntensity(world), Is.GreaterThan(duskLantern), "Lanterns carry the night.");
                 Assert.That(world.VisibleTownspersonCount, Is.Zero, "At night the plaza has emptied.");
                 Assert.That(world.MirrorCount, Is.EqualTo(dayMirrors), "The player is still mirrored at night.");
@@ -221,7 +221,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(night, Is.Not.Null);
                 Assert.That(night.TimeOfDay, Is.EqualTo(LinchaoTimeOfDay.Night), "A town can be attached at night.");
                 AssertLight(night, LinchaoTimeOfDay.Night);
-                Assert.That(night.LanternLightCount, Is.EqualTo(5));
+                Assert.That(night.LanternLightCount, Is.EqualTo(13));
             }
             finally
             {
