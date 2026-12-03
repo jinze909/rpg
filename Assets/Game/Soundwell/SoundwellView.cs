@@ -84,6 +84,8 @@ namespace Rpg.Soundwell
         private readonly Button ringButton;
         private readonly Text ringButtonLabel;
         private bool ringShortcutDirty = true;
+        private string ringKey;
+        private string ringPad;
         private readonly Button wrapButton;
         private readonly Button retryButton;
         private readonly Button backButton;
@@ -1255,14 +1257,28 @@ namespace Rpg.Soundwell
 
             string translated = SoundwellUiLocalization.Get("action.ring");
             int start = translated.LastIndexOf('[');
-            string keyboard = SoundwellInputAdapter.GameplayKeyboardInteractionLabel();
-            string pad = SoundwellInputAdapter.GameplayGamepadInteractionLabel();
-            string binding = string.IsNullOrEmpty(keyboard) ? pad :
-                string.IsNullOrEmpty(pad) ? keyboard : keyboard + " / " + pad;
+            ringKey = SoundwellInputAdapter.GameplayKeyboardInteractionLabel();
+            ringPad = SoundwellInputAdapter.GameplayGamepadInteractionLabel();
+            string binding = JoinRingBindings(ringKey, ringPad);
             string actionName = start >= 0 ? translated.Substring(0, start) : translated + " ";
             ringButtonLabel.text = string.IsNullOrEmpty(binding)
                 ? actionName.TrimEnd() : actionName + "[" + binding + "]";
             ringShortcutDirty = false;
+        }
+
+        private static string JoinRingBindings(string keyboard, string pad) =>
+            string.IsNullOrEmpty(keyboard) ? pad :
+                string.IsNullOrEmpty(pad) ? keyboard : keyboard + " / " + pad;
+
+        private string RingInteractionHint(bool wrapped)
+        {
+            bool chinese = SoundwellUiLocalization.Language == SoundwellUiLocalization.Chinese;
+            string raw = SoundwellUiLocalization.Get(wrapped ? "hint.bell_wrapped" : "hint.bell_ready");
+            string pad = string.IsNullOrEmpty(ringPad) ? string.Empty :
+                (chinese ? "手柄 " : "Pad ") + ringPad;
+            string binding = JoinRingBindings(ringKey, pad);
+            return raw.Replace(chinese ? "[E / 手柄 A] " : "[E / Pad A] ",
+                string.IsNullOrEmpty(binding) ? string.Empty : "[" + binding + "] ");
         }
 
         private static Button CreateActionButton(Transform parent, string name, string caption, int index, Action action)
@@ -1679,8 +1695,7 @@ namespace Rpg.Soundwell
                         ? SoundwellUiLocalization.Get("hint.gate_claw_route")
                         : SoundwellUiLocalization.Get("hint.gate_search");
             else if (atBell)
-                prompt = wrapped ? SoundwellUiLocalization.Get("hint.bell_wrapped")
-                    : SoundwellUiLocalization.Get("hint.bell_ready");
+                prompt = RingInteractionHint(wrapped);
             else if (ringing || wrapped)
                 prompt = ReturnRouteHint(atSafePoint, surveyorEscorting);
             else

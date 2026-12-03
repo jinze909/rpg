@@ -575,6 +575,11 @@ namespace Rpg.Tests.Editor
             var button = trial.GetComponentsInChildren<Button>(true)
                 .Single(candidate => candidate.name == "Soundwell Ring button");
             Text caption = button.GetComponentInChildren<Text>();
+            Text contextHint = trial.GetComponentsInChildren<Text>(true)
+                .Single(candidate => candidate.name == "Soundwell trial hint");
+            bool chinese = SoundwellUiLocalization.Language == SoundwellUiLocalization.Chinese;
+            string padPrefix = chinese ? "手柄 " : "Pad ";
+            string originalHint = contextHint.text;
             var asset = Resources.Load<InputActionAsset>("Input/SoundwellControls");
             var ring = asset.FindActionMap("Gameplay", true).FindAction("Ring", true);
             int index = System.Linq.Enumerable.Range(0, ring.bindings.Count)
@@ -591,12 +596,16 @@ namespace Rpg.Tests.Editor
                 Assert.That(gamepad, Is.Not.Empty);
                 Assert.That(caption.text, Does.EndWith("[" + keyboard + " / " + gamepad + "]"));
                 Assert.That(caption.text, Is.Not.EqualTo(originalCaption));
+                Assert.That(contextHint.text, Does.StartWith("[" + keyboard + " / " + padPrefix + gamepad + "]"));
                 Assert.That(trial.HasBellTarget, Is.False, "Changing the printed hint cannot ring the bell.");
+                if (SystemInfo.graphicsDeviceType != UnityEngine.Rendering.GraphicsDeviceType.Null)
+                    SoundwellSmokeHost.Capture(trial, "15-ring-key-rebound");
 
                 ring.ApplyBindingOverride(index, "");
                 yield return null;
                 Assert.That(caption.text, Does.EndWith("[" + gamepad + "]"),
                     "A disabled keyboard binding cannot leave a stale key in the button.");
+                Assert.That(contextHint.text, Does.StartWith("[" + padPrefix + gamepad + "]"));
             }
             finally
             {
@@ -605,6 +614,7 @@ namespace Rpg.Tests.Editor
             }
             yield return null;
             Assert.That(caption.text, Is.EqualTo(originalCaption));
+            Assert.That(contextHint.text, Is.EqualTo(originalHint));
         }
 
         private static IEnumerator VerifyCarriedBellFollowsBeastKnockback()
@@ -635,7 +645,6 @@ namespace Rpg.Tests.Editor
             }
             Assert.That(trial != null && trial.IsReady, Is.True);
             trial.ReadInput = false;
-            yield return AssertRingButtonTracksReboundKey(trial);
             Rigidbody2D body = trial.PlayerActor.GetComponent<Rigidbody2D>();
             Assert.That(body, Is.Not.Null);
             Vector2 retreat = trial.PlayerPosition;
@@ -643,6 +652,8 @@ namespace Rpg.Tests.Editor
             var carryPose = trial.PlayerActor.GetComponentInChildren<SoundwellPlayerVisualAnimation>();
             Assert.That(carryPose, Is.Not.Null);
             MoveTestLeader(body, trial.BellPosition);
+            yield return null;
+            yield return AssertRingButtonTracksReboundKey(trial);
             trial.ApplyInput(Vector2.zero, false, false, false, true);
             Assert.That(trial.IsCarrying, Is.True);
             Assert.That(carryPose.CurrentState, Is.EqualTo("Action"),
