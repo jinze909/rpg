@@ -168,6 +168,7 @@ namespace Rpg.Soundwell
             if (value != LinchaoTimeOfDay.Day && !townLightsBuilt)
                 BuildTownLights();
             RefreshEnvironment();
+            RefreshAmbience();
             foreach (TownLight light in townLights)
             {
                 if (light.Light == null)
@@ -181,6 +182,35 @@ namespace Rpg.Soundwell
                 if (crowd[i].Renderer != null)
                     crowd[i].Renderer.enabled = value == LinchaoTimeOfDay.Day ||
                         (value == LinchaoTimeOfDay.Dusk && i % 2 == 0);
+        }
+
+        // The festival harbor by day; after dark the quiet night harbor takes
+        // over (both loops are built in the world's ambience host; the night
+        // one only when the light first leaves day).
+        public const float DayAmbienceVolume = 0.28f;
+        public const float NightAmbienceVolume = 0.26f;
+        private AudioSource harborDay;
+        private AudioSource harborNight;
+
+        /// <summary>The current volume of the day and night harbor loops (tests).</summary>
+        public float HarborDayVolume => harborDay != null ? harborDay.volume : 0f;
+        public float HarborNightVolume => harborNight != null ? harborNight.volume : 0f;
+
+        private void RefreshAmbience()
+        {
+            if (harborNight == null && timeOfDay != LinchaoTimeOfDay.Day)
+                harborNight = AddAmbience(RpgAmbience.HarborNight(2402), 0f);
+            float night;
+            switch (timeOfDay)
+            {
+                case LinchaoTimeOfDay.Night: night = 1f; break;
+                case LinchaoTimeOfDay.Dusk: night = 0.45f; break;
+                default: night = 0f; break;
+            }
+            if (harborDay != null)
+                harborDay.volume = DayAmbienceVolume * (1f - night);
+            if (harborNight != null)
+                harborNight.volume = NightAmbienceVolume * night;
         }
 
         private int CountLit(bool lantern)
@@ -311,7 +341,7 @@ namespace Rpg.Soundwell
         protected override void BuildScene()
         {
             // Waves on the quay and a sea breeze over the festival.
-            AddAmbience(RpgAmbience.HarborDay(2401), 0.28f);
+            harborDay = AddAmbience(RpgAmbience.HarborDay(2401), DayAmbienceVolume);
             BuildCrowd();
         }
 

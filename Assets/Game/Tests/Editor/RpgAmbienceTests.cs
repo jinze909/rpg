@@ -48,21 +48,25 @@ namespace Rpg.Tests.Editor
             AudioClip river = null;
             AudioClip fire = null;
             AudioClip harbor = null;
+            AudioClip night = null;
             try
             {
                 river = RpgAmbience.RiverNight(17, 1f);
                 fire = RpgAmbience.FireCrackle(23, 1f);
                 harbor = RpgAmbience.HarborDay(31, 1f);
+                night = RpgAmbience.HarborNight(37, 1f);
 
                 AssertClipMetadataAndWaveform(river, "Whitewater river at night", RpgAmbience.SampleRate);
                 AssertClipMetadataAndWaveform(fire, "Brazier crackle", RpgAmbience.SampleRate);
                 AssertClipMetadataAndWaveform(harbor, "Linchao harbor by day", RpgAmbience.SampleRate);
+                AssertClipMetadataAndWaveform(night, "Linchao harbor at night", RpgAmbience.SampleRate);
             }
             finally
             {
                 DestroyClip(river);
                 DestroyClip(fire);
                 DestroyClip(harbor);
+                DestroyClip(night);
             }
         }
 
