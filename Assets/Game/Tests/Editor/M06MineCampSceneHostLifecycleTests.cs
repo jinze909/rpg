@@ -1,8 +1,14 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using NUnit.Framework;
 using Rpg.Soundwell;
 using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.TestTools;
+using UnityEngine.UI;
+using UnityEditor.SceneManagement;
 
 namespace Rpg.Tests.Editor
 {
@@ -71,6 +77,70 @@ namespace Rpg.Tests.Editor
                 UnityEngine.Object.DestroyImmediate(camObj);
                 UnityEngine.Object.DestroyImmediate(root);
             }
+        }
+
+        [UnityTest]
+        public IEnumerator MineCampBackPausesAndRequiresTwoDistinctReturnPresses()
+        {
+            EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            yield return new EnterPlayMode(expectDomainReload: true);
+            yield return null;
+
+            var input = new InputTestFixture();
+            var root = new GameObject("M06 live pause test");
+            var camObj = CreateTestOrthographicCamera(out Camera camera);
+            M06MineCampSceneHost host = null;
+            input.Setup();
+            try
+            {
+                var gamepad = InputSystem.AddDevice<Gamepad>();
+                var save = new Dictionary<string, int>();
+                SeedVerifiedLanding(save);
+                Func<string, int> read = key => save.TryGetValue(key, out int v) ? v : 0;
+                int exits = 0;
+                host = new M06MineCampSceneHost(root.transform, camera, read, (key, value) => save[key] = value,
+                    () => exits++);
+                Vector2 initial = host.Exploration.PlayerPosition;
+
+                input.Press(gamepad.buttonEast);
+                host.Tick(0.016f);
+                input.Release(gamepad.buttonEast);
+                yield return null;
+                Button resume = root.GetComponentsInChildren<Button>()
+                    .Single(button => button.name == "Story pause continue");
+                Assert.That(SoundwellInputAdapter.IsUiContextActive, Is.True);
+                Assert.That(exits, Is.Zero);
+                input.Set(gamepad.leftStick, Vector2.right);
+                host.Tick(0.15f);
+                Assert.That(host.Exploration.PlayerPosition, Is.EqualTo(initial));
+                input.Set(gamepad.leftStick, Vector2.zero);
+                resume.onClick.Invoke();
+                yield return null;
+                Assert.That(SoundwellInputAdapter.IsGameplayContextActive, Is.True);
+                Assert.That(host.Exploration.PlayerPosition, Is.EqualTo(initial));
+
+                input.Press(gamepad.buttonEast);
+                host.Tick(0.016f);
+                input.Release(gamepad.buttonEast);
+                yield return null;
+                Button leave = root.GetComponentsInChildren<Button>()
+                    .Single(button => button.name == "Story pause return");
+                leave.onClick.Invoke();
+                leave.onClick.Invoke();
+                Assert.That(exits, Is.Zero, "A single frame cannot request and confirm leaving.");
+                yield return null;
+                leave.onClick.Invoke();
+                Assert.That(host.IsDisposed, Is.True);
+                Assert.That(exits, Is.EqualTo(1));
+            }
+            finally
+            {
+                host?.Dispose();
+                input.TearDown();
+                UnityEngine.Object.Destroy(camObj);
+                UnityEngine.Object.Destroy(root);
+            }
+            yield return new ExitPlayMode();
         }
 
         [Test]

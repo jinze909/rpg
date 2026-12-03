@@ -200,6 +200,8 @@ ADDITIONAL_SOUNDWELL_TESTS = {
             "Rpg.Tests.Editor.WhitewaterRescueChoiceInputTests.OpenS00ChoicesFollowLocaleWithoutAdvancingOrChangingSelection",
         "BackDuringCableRepairPausesWithoutDroppingTheWalk":
             "Rpg.Tests.Editor.WhitewaterRescueChoiceInputTests.BackDuringCableRepairPausesWithoutDroppingTheWalk",
+        "MineCampBackPausesAndRequiresTwoDistinctReturnPresses":
+            "Rpg.Tests.Editor.M06MineCampSceneHostLifecycleTests.MineCampBackPausesAndRequiresTwoDistinctReturnPresses",
         "V12RollCallDelayedAnswerAndMaXiaoliuHaveDistinctEarnedCopy":
             "Rpg.Tests.Editor.WhitewaterRescueChoiceInputTests.V12RollCallDelayedAnswerAndMaXiaoliuHaveDistinctEarnedCopy",
         "V12RollCallAndTaxCollectorDialogueKeepTheirFullAuthoredCopy":
