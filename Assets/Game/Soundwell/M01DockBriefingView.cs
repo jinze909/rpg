@@ -39,6 +39,10 @@ namespace Rpg.Soundwell
         public Button AdvanceButton => advanceButton;
         public bool IsDisposed => disposed || CanvasDestroyed();
         /// <summary>True when the scene plays over the live town instead of a paper card.</summary>
+        private SoundwellDialoguePager pager;
+
+        /// <summary>On location: reads the scene a page at a time (null on the card).</summary>
+        public SoundwellDialoguePager Pager => pager;
         public bool OnLocation { get; }
 
         // When opening the route chart, prefer the first explorable lead.
@@ -144,6 +148,10 @@ namespace Rpg.Soundwell
             advanceButton.onClick.AddListener(Advance);
             LayoutForViewportAspect((float)Mathf.Max(Screen.width, 1) /
                 Mathf.Max(Screen.height, 1));
+            // On location the scene is read a page at a time at full size,
+            // the nameplate following whoever speaks (SoundwellDialoguePager).
+            if (OnLocation)
+                pager = SoundwellDialoguePager.AttachScene(dialogue, heading, stageIcon, Refresh, "Qi Que", "祁雀");
             Refresh();
             SoundwellUiLocalization.Changed += Refresh;
         }

@@ -54,6 +54,10 @@ namespace Rpg.Soundwell
         public const int OnLocationMinTextSize = 14;
 
         /// <summary>True when the inquiry plays over the live town instead of a paper card.</summary>
+        private SoundwellDialoguePager pager;
+
+        /// <summary>On location: reads the scene a page at a time (null on the card).</summary>
+        public SoundwellDialoguePager Pager => pager;
         public bool OnLocation { get; }
         /// <summary>True while the player walks to the archive (the panel is hidden).</summary>
         public bool WalkingToArchive => walkingToArchive;
@@ -200,6 +204,10 @@ namespace Rpg.Soundwell
 
             LayoutForViewportAspect((float)Mathf.Max(1, Screen.width) /
                 Mathf.Max(1, Screen.height));
+            // On location the scene is read a page at a time at full size,
+            // the nameplate following whoever speaks (SoundwellDialoguePager).
+            if (OnLocation)
+                pager = SoundwellDialoguePager.AttachScene(narrative, heading, null, Refresh, "Old keeper", "老守桥人");
             Refresh();
             SoundwellUiLocalization.Changed += Refresh;
         }
