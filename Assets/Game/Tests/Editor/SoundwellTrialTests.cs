@@ -577,6 +577,12 @@ namespace Rpg.Tests.Editor
             Text caption = button.GetComponentInChildren<Text>();
             Text contextHint = trial.GetComponentsInChildren<Text>(true)
                 .Single(candidate => candidate.name == "Soundwell trial hint");
+            Canvas contextCanvas = contextHint.GetComponentInParent<Canvas>();
+            Assert.That(contextCanvas, Is.SameAs(button.GetComponentInParent<Canvas>()));
+            Assert.That(contextCanvas.renderMode, Is.EqualTo(RenderMode.ScreenSpaceOverlay));
+            Assert.That(contextHint.raycastTarget, Is.False,
+                "Placing the hint above the commands must not steal a click.");
+            Assert.That(contextHint.transform.parent.GetComponent<Image>().raycastTarget, Is.False);
             bool chinese = SoundwellUiLocalization.Language == SoundwellUiLocalization.Chinese;
             string padPrefix = chinese ? "手柄 " : "Pad ";
             string originalHint = contextHint.text;
