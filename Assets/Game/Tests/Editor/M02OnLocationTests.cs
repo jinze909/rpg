@@ -348,7 +348,18 @@ namespace Rpg.Tests.Editor
                     "The dialogue box keeps one body size in both languages.");
                 AssertInBox(authored, box, desk.Dialogue.transform);
                 SoundwellSmokeHost.CaptureStoryCanvas(deskCanvas, "m02-harbor-office-on-location-zh");
+                desk.LayoutForViewportAspect(4f / 3f);
+                AssertCastInFreeBand(world, new[] { player, hanQiao }, box, nameplate, column,
+                    "harbor office 4:3", width: 960, height: 720);
+                SoundwellSmokeHost.CaptureWorldWithCanvas(world, deskCanvas,
+                    "m02-harbor-office-on-location-4x3-zh", 960, 720);
                 SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                desk.LayoutForViewportAspect(21f / 9f);
+                AssertCastInFreeBand(world, new[] { player, hanQiao }, box, nameplate, column,
+                    "harbor office 21:9", width: 1260, height: 540);
+                SoundwellSmokeHost.CaptureWorldWithCanvas(world, deskCanvas,
+                    "m02-harbor-office-on-location-21x9-en", 1260, 540);
+                desk.LayoutForViewportAspect(16f / 9f);
 
                 // Stamping the papers leaves three topics and the way out in a column that fits them.
                 desk.GetActionButton((int)M02HarborDeskAction.PresentLivingRegistration).onClick.Invoke();
@@ -984,22 +995,21 @@ namespace Rpg.Tests.Editor
         }
 
         // Project each sprite's bounds through the world camera exactly as
-        // the GameView capture frames it (16:9, 320x180 reference, camera
-        // snapped to its framing target) into authored 960x540 coordinates,
+        // the GameView capture frames it (3x integer zoom from 320x180,
+        // camera snapped to its framing target) into authored UI coordinates,
         // and require it fully on screen and clear of the dialogue UI.
         private static void AssertCastInFreeBand(RpgStageWorld world, IEnumerable<SpriteRenderer> cast,
-            Rect box, Rect nameplate, Rect? column, string beat)
+            Rect box, Rect nameplate, Rect? column, string beat, int width = 960, int height = 540)
         {
             Camera camera = world.WorldCamera;
             Assert.That(camera, Is.Not.Null);
-            camera.aspect = 16f / 9f;
+            camera.aspect = (float)width / height;
             try
             {
                 world.Sync();
                 world.SnapCameraToFocus();
                 Vector3 eye = camera.transform.position;
-                var screen = new Rect(-SoundwellUiTheme.ReferenceWidth * 0.5f, -SoundwellUiTheme.ReferenceHeight * 0.5f,
-                    SoundwellUiTheme.ReferenceWidth, SoundwellUiTheme.ReferenceHeight);
+                var screen = new Rect(-width * 0.5f, -height * 0.5f, width, height);
                 foreach (SpriteRenderer person in cast)
                 {
                     Assert.That(person.gameObject.activeInHierarchy && person.enabled, Is.True, person.name + " at " + beat);
