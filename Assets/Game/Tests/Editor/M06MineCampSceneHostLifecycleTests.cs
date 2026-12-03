@@ -102,9 +102,21 @@ namespace Rpg.Tests.Editor
                     () => exits++);
                 Vector2 initial = host.Exploration.PlayerPosition;
 
-                input.Press(gamepad.buttonEast);
-                host.Tick(0.016f);
-                input.Release(gamepad.buttonEast);
+                // Give the new action map one live input frame and consume
+                // any stale release before asking the host to handle Back.
+                yield return null;
+                host.Tick(0f);
+                InputSystem.QueueDeltaStateEvent(gamepad.buttonEast, 1f);
+                float firstPauseDeadline = Time.realtimeSinceStartup + 2f;
+                do
+                {
+                    yield return null;
+                    host.Tick(0.016f);
+                } while (!SoundwellInputAdapter.IsUiContextActive &&
+                         Time.realtimeSinceStartup < firstPauseDeadline);
+                Assert.That(SoundwellInputAdapter.IsUiContextActive, Is.True,
+                    "A new Back input must open the pause menu.");
+                InputSystem.QueueDeltaStateEvent(gamepad.buttonEast, 0f);
                 yield return null;
                 Button resume = root.GetComponentsInChildren<Button>()
                     .Single(button => button.name == "Story pause continue");
@@ -119,9 +131,21 @@ namespace Rpg.Tests.Editor
                 Assert.That(SoundwellInputAdapter.IsGameplayContextActive, Is.True);
                 Assert.That(host.Exploration.PlayerPosition, Is.EqualTo(initial));
 
-                input.Press(gamepad.buttonEast);
-                host.Tick(0.016f);
-                input.Release(gamepad.buttonEast);
+                // Give the new action map one live input frame and consume
+                // any stale release before asking the host to handle Back.
+                yield return null;
+                host.Tick(0f);
+                InputSystem.QueueDeltaStateEvent(gamepad.buttonEast, 1f);
+                float secondPauseDeadline = Time.realtimeSinceStartup + 2f;
+                do
+                {
+                    yield return null;
+                    host.Tick(0.016f);
+                } while (!SoundwellInputAdapter.IsUiContextActive &&
+                         Time.realtimeSinceStartup < secondPauseDeadline);
+                Assert.That(SoundwellInputAdapter.IsUiContextActive, Is.True,
+                    "A new Back input must open the pause menu.");
+                InputSystem.QueueDeltaStateEvent(gamepad.buttonEast, 0f);
                 yield return null;
                 Button leave = root.GetComponentsInChildren<Button>()
                     .Single(button => button.name == "Story pause return");
