@@ -1850,6 +1850,12 @@ namespace Rpg.Tests.Editor
             // stage canvas over black.
             if (stage != null && stage.CrossingWorld != null && stage.CrossingWorld.Presents(bridge))
             {
+                // The capture is 16:9; lay the HUD out for that frame, not
+                // for the test runner's window (LateUpdate restores it).
+                var defence = hud.GetComponentInParent<WhitewaterDefenseEncounter>();
+                typeof(WhitewaterDefenseEncounter).GetMethod("LayoutForViewportAspect",
+                        System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)
+                    ?.Invoke(defence, new object[] { 16f / 9f });
                 SoundwellSmokeHost.CaptureWorldWithCanvas(stage.CrossingWorld, hud, name);
                 return;
             }
