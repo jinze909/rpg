@@ -226,11 +226,13 @@ namespace Rpg.Soundwell
     }
 
     /// <summary>
-    /// Runtime sprites for a generated tile sheet. Sprites are cut from one
-    /// point-filtered 16 PPU texture by the rects in the JSON. Groups keep
-    /// the JSON order, so animated groups list their frames.
+    /// Sprites for a generated tile sheet. The sheet is imported as a
+    /// Multiple-sprite texture (tools/art/unity_sprite_meta.py, M7), so the
+    /// sprites are real assets that Sprite Atlas V2 packs; the JSON keeps
+    /// the groups and their frame order. A sheet without imported sprites
+    /// falls back to cutting runtime sprites from the JSON rects.
     /// </summary>
-    internal sealed class RpgStageAtlas : IDisposable
+    public sealed class RpgStageAtlas : IDisposable
     {
         public const string TexturePath = "World/Whitewater/whitewater_night";
         public const string DataPath = "World/Whitewater/whitewater_night_atlas";
@@ -244,9 +246,14 @@ namespace Rpg.Soundwell
         private readonly Dictionary<string, List<Sprite>> groups =
             new Dictionary<string, List<Sprite>>(StringComparer.Ordinal);
 
+        // Runtime cuts are ours to destroy; imported sprite assets are not.
+        private readonly List<Sprite> createdSprites = new List<Sprite>();
+
         public Texture2D Texture { get; private set; }
         public int PixelsPerUnit { get; private set; }
         public int Count => sprites.Count;
+        /// <summary>True when every sprite came from the imported asset.</summary>
+        public bool UsesImportedSprites { get; private set; }
 
         public static RpgStageAtlas LoadDefault() => Load(TexturePath, DataPath);
 
@@ -260,22 +267,33 @@ namespace Rpg.Soundwell
             if (data == null || data.sprites == null || data.pixelsPerUnit <= 0)
                 return null;
             var atlas = new RpgStageAtlas { Texture = texture, PixelsPerUnit = data.pixelsPerUnit };
+            var imported = new Dictionary<string, Sprite>(StringComparer.Ordinal);
+            foreach (Sprite asset in Resources.LoadAll<Sprite>(texturePath))
+                if (asset != null && !imported.ContainsKey(asset.name))
+                    imported[asset.name] = asset;
+            bool allImported = imported.Count > 0;
             foreach (RpgStageAtlasSpriteData entry in data.sprites)
             {
                 if (entry == null || string.IsNullOrEmpty(entry.name) || entry.w <= 0 || entry.h <= 0 ||
                     entry.x < 0 || entry.y < 0 || entry.x + entry.w > texture.width ||
                     entry.y + entry.h > texture.height)
                     continue;
-                Sprite sprite = Sprite.Create(texture, new Rect(entry.x, entry.y, entry.w, entry.h),
-                    new Vector2(entry.pivotX, entry.pivotY), data.pixelsPerUnit, 0,
-                    SpriteMeshType.FullRect);
-                sprite.name = entry.name;
+                if (!imported.TryGetValue(entry.name, out Sprite sprite))
+                {
+                    allImported = false;
+                    sprite = Sprite.Create(texture, new Rect(entry.x, entry.y, entry.w, entry.h),
+                        new Vector2(entry.pivotX, entry.pivotY), data.pixelsPerUnit, 0,
+                        SpriteMeshType.FullRect);
+                    sprite.name = entry.name;
+                    atlas.createdSprites.Add(sprite);
+                }
                 atlas.sprites[entry.name] = sprite;
                 string group = string.IsNullOrEmpty(entry.group) ? entry.name : entry.group;
                 if (!atlas.groups.TryGetValue(group, out List<Sprite> list))
                     atlas.groups[group] = list = new List<Sprite>();
                 list.Add(sprite);
             }
+            atlas.UsesImportedSprites = allImported && atlas.sprites.Count > 0;
             return atlas;
         }
 
@@ -297,12 +315,13 @@ namespace Rpg.Soundwell
 
         public void Dispose()
         {
-            foreach (Sprite sprite in sprites.Values)
+            foreach (Sprite sprite in createdSprites)
                 if (sprite != null)
                 {
                     if (Application.isPlaying) UnityEngine.Object.Destroy(sprite);
                     else UnityEngine.Object.DestroyImmediate(sprite);
                 }
+            createdSprites.Clear();
             sprites.Clear();
             groups.Clear();
             Texture = null;
