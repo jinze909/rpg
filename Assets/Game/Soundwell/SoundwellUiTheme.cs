@@ -221,6 +221,22 @@ namespace Rpg.Soundwell
                 ClearPanel(authoredPanel.Find(canvasName + " paper"));
         }
 
+        // When a held world vanishes, keep the active dialogue and its page;
+        // restore only a dark background, not the old paper or input targets.
+        internal static void RestoreDarkBackdrop(GameObject canvasObject)
+        {
+            if (canvasObject == null)
+                return;
+            Transform backdrop = canvasObject.transform.Find(canvasObject.name + " backdrop");
+            if (backdrop == null || !backdrop.TryGetComponent<Image>(out var image))
+                return;
+            RectTransform rect = image.rectTransform;
+            rect.anchorMin = Vector2.zero;
+            rect.anchorMax = Vector2.one;
+            rect.offsetMin = rect.offsetMax = Vector2.zero;
+            image.color = DefaultBackdropColor;
+        }
+
         private static void ClearPanel(Transform panel)
         {
             Image image = panel != null ? panel.GetComponent<Image>() : null;
