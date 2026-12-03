@@ -82,6 +82,34 @@ namespace Rpg.Soundwell
                 speakers.Contains(name) ? name : null;
         }
 
+        /// <summary>
+        /// The scene's nameplate. While a page opens with one of
+        /// <see cref="Speakers"/> speaking, the pager shows that name on it;
+        /// otherwise it shows what the scene last wrote there.
+        /// </summary>
+        public Text Nameplate { get; set; }
+        private string sceneName;
+        private string shownSpeaker;
+
+        /// <summary>
+        /// Attach a pager to a scene that plays on location: no best fit, the
+        /// nameplate follows the speaker, and the scene refreshes (focus,
+        /// choices) whenever a page turns.
+        /// </summary>
+        public static SoundwellDialoguePager AttachScene(Text dialogue, Text nameplate, Action refresh,
+            params string[] speakers)
+        {
+            dialogue.resizeTextForBestFit = false;
+            SoundwellDialoguePager pager = Attach(dialogue);
+            pager.Nameplate = nameplate;
+            if (speakers != null)
+                pager.Speakers.UnionWith(speakers);
+            if (refresh != null)
+                pager.PageTurned += refresh;
+            pager.Sync();
+            return pager;
+        }
+
         /// <summary>Raised when the reader turns a page (the view may refocus or relayout).</summary>
         public event Action PageTurned;
 
@@ -132,7 +160,9 @@ namespace Rpg.Soundwell
                 revealedAll = CharactersPerSecond <= 0f;
             }
             Render();
+            RefreshNameplate();
             PageTurned?.Invoke();
+            FocusNext();
         }
 
         /// <summary>Skip to the end of the last page.</summary>
@@ -186,11 +216,43 @@ namespace Rpg.Soundwell
                     revealedAll = CharactersPerSecond <= 0f || string.IsNullOrEmpty(paged);
                 }
                 page = Mathf.Clamp(page, 0, Mathf.Max(0, pages.Count - 1));
+                if (!sameText)
+                {
+                    Render();
+                    FocusNext();
+                }
             }
             if (!revealedAll && CharactersPerSecond > 0f &&
                 (Time.unscaledTime - pageShownAt) * CharactersPerSecond >= CurrentPage.Length)
                 revealedAll = true;
             Render();
+            RefreshNameplate();
+        }
+
+        private void RefreshNameplate()
+        {
+            if (Nameplate == null)
+                return;
+            // Whatever the scene wrote (not our speaker override) is its name.
+            if (Nameplate.text != shownSpeaker)
+                sceneName = Nameplate.text;
+            string speaker = CurrentSpeaker;
+            string want = speaker ?? sceneName;
+            shownSpeaker = speaker;
+            if (want != null && Nameplate.text != want)
+                Nameplate.text = want;
+        }
+
+        // While another page waits, the next control holds focus so Submit /
+        // Pad A reads on; on the last page the scene's own focus returns.
+        private void FocusNext()
+        {
+            UnityEngine.EventSystems.EventSystem system = UnityEngine.EventSystems.EventSystem.current;
+            if (!Application.isPlaying || system == null || system.alreadySelecting || !HasMorePages ||
+                !nextButton.gameObject.activeInHierarchy)
+                return;
+            if (system.currentSelectedGameObject != nextButton.gameObject)
+                system.SetSelectedGameObject(nextButton.gameObject);
         }
 
         private void Render()
@@ -263,16 +325,19 @@ namespace Rpg.Soundwell
                     current.Append(paragraph);
                     continue;
                 }
-                // One paragraph taller than the box: break at sentence ends.
+                // One paragraph taller than the box: break at sentence ends,
+                // and a sentence taller than the box at words (characters
+                // for CJK), so no page ever overflows.
                 foreach (string sentence in Sentences(paragraph))
+                foreach (string unit in Fits(sentence.TrimStart()) ? new[] { sentence } : Words(sentence))
                 {
-                    string next = current.Length == 0 ? sentence : current + sentence;
+                    string next = current.Length == 0 ? unit.TrimStart() : current + unit;
                     if (Fits(next) || current.Length == 0)
                         current.Clear().Append(next);
                     else
                     {
                         pages.Add(current.ToString());
-                        current.Clear().Append(sentence.TrimStart());
+                        current.Clear().Append(unit.TrimStart());
                     }
                 }
             }
@@ -281,6 +346,26 @@ namespace Rpg.Soundwell
             // A page never starts with blank lines.
             for (int i = 0; i < pages.Count; i++)
                 pages[i] = pages[i].TrimStart('\n');
+        }
+
+        // Words keep their leading space; text without spaces (CJK) breaks
+        // between characters.
+        private static IEnumerable<string> Words(string sentence)
+        {
+            if (sentence.IndexOf(' ') < 0)
+            {
+                foreach (char c in sentence)
+                    yield return c.ToString();
+                yield break;
+            }
+            int start = 0;
+            for (int i = 1; i < sentence.Length; i++)
+                if (sentence[i] == ' ')
+                {
+                    yield return sentence.Substring(start, i - start);
+                    start = i;
+                }
+            yield return sentence.Substring(start);
         }
 
         private static IEnumerable<string> Sentences(string paragraph)

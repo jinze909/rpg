@@ -34,6 +34,10 @@ namespace Rpg.Soundwell
         public const int OnLocationMinTextSize = 14;
 
         /// <summary>True when the conversation plays at the warehouse door instead of a paper card.</summary>
+        private SoundwellDialoguePager pager;
+
+        /// <summary>On location: reads the scene a page at a time (null on the card).</summary>
+        public SoundwellDialoguePager Pager => pager;
         public bool OnLocation { get; }
 
         public M02QiQueNight Night => night;
@@ -113,6 +117,10 @@ namespace Rpg.Soundwell
 
             LayoutForViewportAspect((float)Mathf.Max(1, Screen.width) /
                 Mathf.Max(1, Screen.height));
+            // On location the scene is read a page at a time at full size,
+            // the nameplate following whoever speaks (SoundwellDialoguePager).
+            if (OnLocation)
+                pager = SoundwellDialoguePager.AttachScene(dialogue, heading, Refresh, "Qi Que", "祁雀");
             Refresh();
             SoundwellUiLocalization.Changed += Refresh;
         }

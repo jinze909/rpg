@@ -51,6 +51,10 @@ namespace Rpg.Soundwell
         public int RollCallBeat => rollCallBeat;
         public bool IsDisposed => disposed || CanvasDestroyed();
         /// <summary>True when the conversation plays over the live camp instead of a paper card.</summary>
+        private SoundwellDialoguePager pager;
+
+        /// <summary>On location: reads the scene a page at a time (null on the card).</summary>
+        public SoundwellDialoguePager Pager => pager;
         public bool OnLocation { get; }
         /// <summary>True while the player walks to the informant's tent (the panel is hidden).</summary>
         public bool WalkingToInformant => walkingToInformant;
@@ -179,6 +183,10 @@ namespace Rpg.Soundwell
             }
             LayoutForViewportAspect((float)Mathf.Max(1, Screen.width) /
                 Mathf.Max(1, Screen.height));
+            // On location the scene is read a page at a time at full size,
+            // the nameplate following whoever speaks (SoundwellDialoguePager).
+            if (OnLocation)
+                pager = SoundwellDialoguePager.AttachScene(dialogue, heading, Refresh, "Lu Jun", "陆钧", "A voice", "有人");
             Refresh();
             SoundwellUiLocalization.Changed += Refresh;
         }

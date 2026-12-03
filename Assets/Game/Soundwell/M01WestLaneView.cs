@@ -53,6 +53,10 @@ namespace Rpg.Soundwell
         public Button ProgressButton => progressButton;
         public bool IsDisposed => disposed || CanvasDestroyed();
         /// <summary>True when the scene plays over the live town instead of a paper card.</summary>
+        private SoundwellDialoguePager pager;
+
+        /// <summary>On location: reads the scene a page at a time (null on the card).</summary>
+        public SoundwellDialoguePager Pager => pager;
         public bool OnLocation { get; }
 
         public M01WestLaneView(
@@ -148,6 +152,10 @@ namespace Rpg.Soundwell
 
             LayoutForViewportAspect((float)Mathf.Max(Screen.width, 1) /
                 Mathf.Max(Screen.height, 1));
+            // On location the scene is read a page at a time at full size,
+            // the nameplate following whoever speaks (SoundwellDialoguePager).
+            if (OnLocation)
+                pager = SoundwellDialoguePager.AttachScene(dialogue, heading, Refresh, "Xiaodou", "小豆", "Aunt Jiang", "姜婶", "蒋婶");
             Refresh();
             SoundwellUiLocalization.Changed += Refresh;
         }

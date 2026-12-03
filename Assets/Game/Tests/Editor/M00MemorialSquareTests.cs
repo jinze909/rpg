@@ -606,8 +606,10 @@ namespace Rpg.Tests.Editor
             {
                 SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
                 Canvas.ForceUpdateCanvases();
+                // The drawn text: on location the scene's own Text keeps the
+                // full copy unrendered and its page Text draws it.
                 Text warrant = canvas.GetComponentsInChildren<Text>().Single(label =>
-                    label.text.Contains("ransom warrant from Mirror Bay"));
+                    !label.canvasRenderer.cull && label.text.Contains("ransom warrant from Mirror Bay"));
                 Assert.That(warrant.isActiveAndEnabled && !warrant.canvasRenderer.cull, Is.True);
                 Assert.That(warrant.text, Does.Contain("bonded laborers").And.Contain("inspection ship"));
                 SoundwellSmokeHost.CaptureStoryCanvas(canvas, "m02-harbor-warrant-en");

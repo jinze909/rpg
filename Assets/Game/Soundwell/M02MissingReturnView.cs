@@ -41,6 +41,10 @@ namespace Rpg.Soundwell
         public const int OnLocationMinTextSize = 14;
 
         /// <summary>True when the review plays in the front hall instead of a paper card.</summary>
+        private SoundwellDialoguePager pager;
+
+        /// <summary>On location: reads the scene a page at a time (null on the card).</summary>
+        public SoundwellDialoguePager Pager => pager;
         public bool OnLocation { get; }
 
         public M02MissingReturnReview Review => review;
@@ -142,6 +146,10 @@ namespace Rpg.Soundwell
             }
             LayoutForViewportAspect((float)Mathf.Max(Screen.width, 1) /
                 Mathf.Max(Screen.height, 1));
+            // On location the scene is read a page at a time at full size,
+            // the nameplate following whoever speaks (SoundwellDialoguePager).
+            if (OnLocation)
+                pager = SoundwellDialoguePager.AttachScene(narrative, heading, Refresh, "Han Qiao", "韩峤");
             Refresh();
             SoundwellUiLocalization.Changed += Refresh;
         }
