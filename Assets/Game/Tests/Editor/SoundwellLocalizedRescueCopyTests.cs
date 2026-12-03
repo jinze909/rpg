@@ -96,7 +96,8 @@ namespace Rpg.Tests.Editor
             Vector2[] regular = (Vector2[])layout.Invoke(null,
                 new object[] { 16f / 9f });
             Assert.That(regular[4], Is.EqualTo(new Vector2(-250f, -192f)));
-            Assert.That(regular[8], Is.EqualTo(new Vector2(-145f, -245f)));
+            Assert.That(regular[8], Is.EqualTo(new Vector2(396f, 240f)),
+                "The way back to the entry sits in the top-right corner, off the bridge.");
         }
 
         [Test]

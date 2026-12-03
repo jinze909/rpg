@@ -35,6 +35,22 @@ namespace Rpg.Tests.Editor
                 soundwell.UpdatePlayerPosition(new Vector2(80.5f, 34.5f));
                 Assert.That(soundwell.PlayerMarkerRect.anchoredPosition.x,
                     Is.GreaterThan(initialMarker.x + 80f));
+                var tip = (RectTransform)soundwell.PlayerMarkerRect.Find("Player facing tip");
+                Assert.That(tip, Is.Not.Null);
+                Assert.That(tip.gameObject.activeSelf, Is.False, "Position-only callers do not guess a heading.");
+                Vector2 markerAfterMove = soundwell.PlayerMarkerRect.anchoredPosition;
+                foreach (Vector2Int direction in new[] {
+                    Vector2Int.right, Vector2Int.up, Vector2Int.left, Vector2Int.down })
+                {
+                    soundwell.UpdatePlayerPose(new Vector2(80.5f, 34.5f), direction);
+                    Assert.That(tip.gameObject.activeSelf, Is.True);
+                    Assert.That(tip.anchoredPosition, Is.EqualTo((Vector2)direction * 4f));
+                    Assert.That(soundwell.PlayerMarkerRect.anchoredPosition, Is.EqualTo(markerAfterMove),
+                        "Changing heading moves the facing tip, not the player position.");
+                }
+                soundwell.UpdatePlayerPose(new Vector2(float.NaN, 0f), Vector2Int.right);
+                Assert.That(tip.anchoredPosition, Is.EqualTo(Vector2.down * 4f),
+                    "Invalid position must not overwrite a previously valid heading.");
 
                 Assert.That(soundwell.SetBeaconCompleted("soundwell.bell", true), Is.True);
                 Assert.That(soundwell.ActiveBeaconCount, Is.EqualTo(3));
