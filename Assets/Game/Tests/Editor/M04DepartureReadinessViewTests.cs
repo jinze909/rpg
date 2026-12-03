@@ -35,6 +35,8 @@ namespace Rpg.Tests.Editor
                 Assert.That(page, Is.Not.Null);
                 Assert.That(page.GetComponent<Image>().color, Is.EqualTo(SoundwellUiTheme.DialogueBoxColor));
                 Assert.That(view.Details.color, Is.EqualTo(SoundwellUiTheme.DefaultPaperColor));
+                Assert.That(view.ConfirmButton.image.color.grayscale, Is.LessThan(0.35f),
+                    "Before any focus transition, the button itself must not be white.");
                 Assert.That(view.BackButton.colors.selectedColor, Is.Not.EqualTo(view.BackButton.colors.normalColor));
                 Assert.That(view.ConfirmButton.colors.disabledColor, Is.Not.EqualTo(view.BackButton.colors.normalColor));
                 Assert.That(view.Details.text, Does.Contain("Not enough verified berths"));
