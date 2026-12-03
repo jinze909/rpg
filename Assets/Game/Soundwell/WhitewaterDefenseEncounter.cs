@@ -60,7 +60,26 @@ namespace Rpg.Soundwell
             public Text Label;
             public RectTransform Track;
             public RectTransform Fill;
+            public RectTransform Lag;
+            public Image Portrait;
+            public Vector2 Home;
+            public float ShakeUntil = float.NegativeInfinity;
+            public float LagFraction = 1f;
         }
+
+        // A hit number rises from the struck side's card and fades.
+        private sealed class DamagePopup
+        {
+            public Text Label;
+            public Vector2 Origin;
+            public float BornAt;
+        }
+
+        private const float PopupSeconds = 0.9f;
+        private const float ShakeSeconds = 0.28f;
+        private readonly List<DamagePopup> popups = new List<DamagePopup>();
+        private Text commandHint;
+        private RpgPixelArtManifest art;
 
         private StatusCard heroCard;
         private StatusCard enemyCard;
@@ -275,8 +294,13 @@ namespace Rpg.Soundwell
                 heroHitAt = now;
             if (enemyHp < previousEnemyHp)
                 enemyHitAt = now;
+            bool braced = now - guardStartedAt < ExchangeSeconds || party.Members[0].Battle.Defending;
             if (heroHp < previousHeroHp || enemyHp < previousEnemyHp)
                 stage?.PlayDefenseContact(now - guardStartedAt < ExchangeSeconds && heroHp < previousHeroHp);
+            if (heroHp < previousHeroHp)
+                ShowHit(heroCard, previousHeroHp - heroHp, braced, true);
+            if (enemyHp < previousEnemyHp)
+                ShowHit(enemyCard, previousEnemyHp - enemyHp, false, false);
             previousHeroHp = heroHp;
             previousEnemyHp = enemyHp;
             stage?.PresentDefenseExchange(ActionReach(now - heroAttackAt), ActionReach(now - enemyAttackAt),
@@ -527,35 +551,48 @@ namespace Rpg.Soundwell
             scaler.matchWidthOrHeight = 0.5f;
             hud.gameObject.AddComponent<GraphicRaycaster>();
 
-            Color panel = new Color(0.06f, 0.08f, 0.11f, 0.96f);
-            Color border = new Color(0.46f, 0.41f, 0.32f, 0.98f);
+            art = RpgPixelArtManifest.LoadDefault();
+            Color panel = new Color(0.05f, 0.07f, 0.09f, 0.9f);
+            Color border = new Color(0.66f, 0.55f, 0.36f, 0.98f);
+            // The bridge stays in view: a compact title plate at the top
+            // left, the enemy card top right, the hero card bottom left and
+            // a command list bottom right. Nothing spans the middle.
             objectivePanel = (RectTransform)CreatePanel("S00 bridgehead objective", Vector2.zero,
                 Vector2.zero, panel, border).transform;
             heading = SoundwellView.AddLabel(hud.transform,
-                Copy(PlayerCopyTitleEnglish, PlayerCopyTitleChinese), 19,
-                Brass, Vector2.zero, new Vector2(820f, 28f));
+                Copy(PlayerCopyTitleEnglish, PlayerCopyTitleChinese), 16,
+                Brass, Vector2.zero, new Vector2(420f, 22f));
+            heading.alignment = TextAnchor.MiddleLeft;
             readout = SoundwellView.AddLabel(hud.transform,
                 Copy(PlayerCopyPreparingEnglish, PlayerCopyPreparingChinese),
-                16, Ink, Vector2.zero, new Vector2(820f, 28f));
+                15, Ink, Vector2.zero, new Vector2(420f, 24f));
             readout.gameObject.name = "S00 bridge defence readout";
+            readout.alignment = TextAnchor.MiddleLeft;
             readout.resizeTextForBestFit = true;
             readout.resizeTextMinSize = 12;
-            readout.resizeTextMaxSize = 16;
-            heroCard = CreateStatusCard("S00 hero health", new Color(0.38f, 0.75f, 0.54f));
-            enemyCard = CreateStatusCard("S00 enemy health", new Color(0.84f, 0.42f, 0.33f));
+            readout.resizeTextMaxSize = 15;
+            heroCard = CreateStatusCard("S00 hero health", new Color(0.38f, 0.75f, 0.54f),
+                art != null ? art.FerryGuideIdle : null, false);
+            enemyCard = CreateStatusCard("S00 enemy health", new Color(0.84f, 0.42f, 0.33f),
+                art != null ? art.BridgeGuardIdle : null, true);
             commandPanel = (RectTransform)CreatePanel("S00 battle command bar", Vector2.zero,
                 Vector2.zero, panel, border).transform;
+            commandHint = SoundwellView.AddLabel(hud.transform, string.Empty, 13,
+                new Color(0.78f, 0.80f, 0.76f), Vector2.zero, new Vector2(300f, 36f));
+            commandHint.gameObject.name = "S00 battle command hint";
+            commandHint.alignment = TextAnchor.LowerRight;
+            commandHint.horizontalOverflow = HorizontalWrapMode.Wrap;
 
             attackButton = CreateButton("S00 ORK attack", Copy("Attack", "攻击"),
-                new Vector2(-320f, -190f), () => TryAttack());
+                Vector2.zero, () => TryAttack());
             guardButton = CreateButton("S00 ORK guard", Copy("Guard", "防御"),
-                new Vector2(-160f, -190f), () => TryGuard());
+                Vector2.zero, () => TryGuard());
             retryButton = CreateButton("S00 ORK retry", Copy("Retry", "重试"),
-                new Vector2(0f, -190f), Retry);
+                Vector2.zero, Retry);
             continueButton = CreateButton("S00 ORK continue", Copy("Continue", "继续"),
-                new Vector2(0f, -190f), Continue);
+                Vector2.zero, Continue);
             retreatButton = CreateButton("S00 ORK retreat", Copy("Leave", "离开"),
-                new Vector2(320f, -190f), Retreat);
+                Vector2.zero, Retreat);
             retryButton.gameObject.SetActive(false);
             continueButton.gameObject.SetActive(false);
             DisableActionsUntilOrkReady(attackButton, guardButton);
@@ -573,6 +610,7 @@ namespace Rpg.Soundwell
         {
             if (hud == null)
                 return;
+            AnimateFeedback(Time.unscaledTime);
             // Keep the real overlay playable after a window resize or
             // orientation change; do not touch ORK turns or input focus.
             float aspect = (float)Mathf.Max(1, Screen.width) /
@@ -588,55 +626,66 @@ namespace Rpg.Soundwell
             aspect = float.IsNaN(aspect) || float.IsInfinity(aspect) || aspect <= 0f
                 ? 16f / 9f : aspect;
             layoutAspect = aspect;
+            // The canvas scales 960x540 by matching width and height half
+            // way, so its visible extent follows the aspect.
+            float halfWidth = 0.5f * Mathf.Sqrt(960f * 540f * aspect);
+            float halfHeight = 0.5f * Mathf.Sqrt(960f * 540f / aspect);
+            const float margin = 14f;
             bool compact = aspect <= 1.35f;
-            Vector2 slots = VerticalHudSlots(aspect);
-            float width = Mathf.Min(820f, Mathf.Max(200f,
-                Mathf.Sqrt(960f * 540f * aspect) - 40f));
-            float actionY = compact ? slots.y + 60f : slots.y;
-            float actionX = compact ? Mathf.Min(84f, width * 0.25f) : -Mathf.Min(320f, width * 0.4f);
-            float leaveY = compact ? actionY - 60f : actionY;
-            float leaveX = compact ? 0f : -actionX;
-            Vector2 attackPosition = new Vector2(compact ? -actionX : actionX, actionY);
-            Vector2 guardPosition = new Vector2(compact ? actionX : actionX * 0.5f, actionY);
-            float buttonWidth = compact ? Mathf.Min(148f, width * 0.46f) : 148f;
-            PositionButton(attackButton, attackPosition, buttonWidth);
-            PositionButton(guardButton, guardPosition, buttonWidth);
-            PositionButton(retryButton, new Vector2(0f, actionY), buttonWidth);
-            PositionButton(continueButton, new Vector2(0f, actionY), buttonWidth);
-            PositionButton(retreatButton, new Vector2(leaveX, leaveY), buttonWidth);
-            if (commandPanel != null)
-            {
-                commandPanel.anchoredPosition = new Vector2(0f, (actionY + leaveY) * 0.5f);
-                commandPanel.sizeDelta = new Vector2(width + 16f, actionY - leaveY + 64f);
-            }
 
-            float titleY = slots.x;
+            float plateWidth = Mathf.Min(440f, 2f * halfWidth - 2f * margin);
+            Vector2 plate = new Vector2(-halfWidth + margin + plateWidth * 0.5f, halfHeight - margin - 31f);
+            if (objectivePanel != null)
+            {
+                objectivePanel.anchoredPosition = plate;
+                objectivePanel.sizeDelta = new Vector2(plateWidth, 62f);
+            }
             if (heading != null)
             {
-                heading.rectTransform.anchoredPosition = new Vector2(0f, titleY);
-                heading.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, width);
+                heading.rectTransform.anchoredPosition = plate + new Vector2(0f, 14f);
+                heading.rectTransform.sizeDelta = new Vector2(plateWidth - 20f, 22f);
             }
             if (readout != null)
             {
-                readout.rectTransform.anchoredPosition = new Vector2(0f, titleY - 28f);
-                readout.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, width);
-                readout.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, 30f);
+                readout.rectTransform.anchoredPosition = plate + new Vector2(0f, -11f);
+                readout.rectTransform.sizeDelta = new Vector2(plateWidth - 20f, 24f);
             }
-            if (objectivePanel != null)
-            {
-                objectivePanel.anchoredPosition = new Vector2(0f, titleY - 40f);
-                objectivePanel.sizeDelta = new Vector2(width + 16f, 110f);
-            }
-            float cardWidth = Mathf.Min(236f, width * 0.5f - 10f);
-            LayoutStatusCard(heroCard, new Vector2(-width * 0.25f, titleY - 64f), cardWidth);
-            LayoutStatusCard(enemyCard, new Vector2(width * 0.25f, titleY - 64f), cardWidth);
-        }
 
-        // The 28px heading and 52px buttons leave 12px above and below.
-        private static Vector2 VerticalHudSlots(float aspect)
-        {
-            float halfHeight = 0.5f * Mathf.Sqrt(960f * 540f / aspect);
-            return new Vector2(halfHeight - 26f, Mathf.Max(-214f, -halfHeight + 38f));
+            float cardWidth = Mathf.Min(250f, halfWidth - margin * 1.5f);
+            float enemyY = compact ? plate.y - 31f - 8f - 29f : halfHeight - margin - 29f;
+            LayoutStatusCard(enemyCard, new Vector2(halfWidth - margin - cardWidth * 0.5f, enemyY), cardWidth);
+
+            const float rowHeight = 40f;
+            const float rowGap = 6f;
+            float listWidth = Mathf.Min(196f, halfWidth - margin * 1.5f);
+            float listHeight = 3f * rowHeight + 2f * rowGap + 16f;
+            Vector2 list = new Vector2(halfWidth - margin - listWidth * 0.5f,
+                -halfHeight + margin + listHeight * 0.5f);
+            if (commandPanel != null)
+            {
+                commandPanel.anchoredPosition = list;
+                commandPanel.sizeDelta = new Vector2(listWidth, listHeight);
+            }
+            float top = list.y + listHeight * 0.5f - 8f - rowHeight * 0.5f;
+            float buttonWidth = listWidth - 16f;
+            PositionButton(attackButton, new Vector2(list.x, top), buttonWidth);
+            PositionButton(retryButton, new Vector2(list.x, top), buttonWidth);
+            PositionButton(continueButton, new Vector2(list.x, top), buttonWidth);
+            PositionButton(guardButton, new Vector2(list.x, top - rowHeight - rowGap), buttonWidth);
+            PositionButton(retreatButton, new Vector2(list.x, top - 2f * (rowHeight + rowGap)), buttonWidth);
+            if (commandHint != null)
+            {
+                float hintWidth = Mathf.Min(300f, 2f * halfWidth - 2f * margin);
+                commandHint.rectTransform.sizeDelta = new Vector2(hintWidth, 36f);
+                commandHint.rectTransform.anchoredPosition = new Vector2(
+                    halfWidth - margin - hintWidth * 0.5f, list.y + listHeight * 0.5f + 4f + 18f);
+            }
+
+            float heroX = -halfWidth + margin + cardWidth * 0.5f;
+            float heroY = -halfHeight + margin + 29f;
+            if (compact && heroX + cardWidth * 0.5f > list.x - listWidth * 0.5f - 8f)
+                heroY = list.y + listHeight * 0.5f + 44f + 29f;
+            LayoutStatusCard(heroCard, new Vector2(heroX, heroY), cardWidth);
         }
 
         private static void PositionButton(Button button, Vector2 position, float width)
@@ -646,9 +695,13 @@ namespace Rpg.Soundwell
             var rect = (RectTransform)button.transform;
             rect.anchoredPosition = position;
             rect.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, width);
+            rect.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, 40f);
             Text label = button.GetComponentInChildren<Text>(true);
             if (label != null)
+            {
                 label.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, width - 8f);
+                label.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, 36f);
+            }
         }
 
         private Button CreateButton(string objectName, string caption,
@@ -663,16 +716,24 @@ namespace Rpg.Soundwell
             rect.anchoredPosition = position;
             rect.sizeDelta = new Vector2(148f, 52f);
             var image = buttonObject.GetComponent<Image>();
-            image.color = new Color(0.15f, 0.24f, 0.30f);
+            image.color = Color.white;
             var button = buttonObject.GetComponent<Button>();
             var colors = button.colors;
-            colors.highlightedColor = new Color(0.96f, 0.88f, 0.66f);
-            colors.selectedColor = new Color(0.96f, 0.82f, 0.49f);
+            // Dark rows; the focused command lights up in brass so the
+            // gamepad cursor is obvious against the night bridge.
+            colors.normalColor = new Color(0.14f, 0.19f, 0.22f);
+            colors.highlightedColor = new Color(0.55f, 0.45f, 0.26f);
+            colors.selectedColor = new Color(0.62f, 0.49f, 0.25f);
+            colors.pressedColor = new Color(0.78f, 0.62f, 0.32f);
+            colors.disabledColor = new Color(0.10f, 0.12f, 0.14f, 0.85f);
             button.colors = colors;
+            var buttonOutline = buttonObject.AddComponent<Outline>();
+            buttonOutline.effectColor = new Color(0.66f, 0.55f, 0.36f, 0.55f);
+            buttonOutline.effectDistance = new Vector2(1f, -1f);
             button.navigation = new Navigation { mode = Navigation.Mode.Automatic };
             button.onClick.AddListener(() => action());
-            Text label = SoundwellView.AddLabel(rect, caption, 18,
-                Color.white, Vector2.zero, new Vector2(140f, 46f));
+            Text label = SoundwellView.AddLabel(rect, caption, 17,
+                Color.white, Vector2.zero, new Vector2(140f, 36f));
             label.alignment = TextAnchor.MiddleCenter;
             label.font = SoundwellUiLocalization.PresentationFont(label.font);
             buttonObject.AddComponent<SoundwellActionMenuCancelHandler>()
@@ -694,6 +755,8 @@ namespace Rpg.Soundwell
                 heading.text = Copy(PlayerCopyTitleEnglish, PlayerCopyTitleChinese);
                 heading.font = font;
             }
+            if (commandHint != null)
+                commandHint.font = font;
             if (heroCard != null)
                 heroCard.Label.font = font;
             if (enemyCard != null)
@@ -762,18 +825,42 @@ namespace Rpg.Soundwell
             return panel;
         }
 
-        private StatusCard CreateStatusCard(string name, Color fillColor)
+        private StatusCard CreateStatusCard(string name, Color fillColor, Sprite portraitSprite, bool facingLeft)
         {
             var root = CreatePanel(name, Vector2.zero, Vector2.zero,
-                new Color(0.09f, 0.12f, 0.14f), new Color(0.40f, 0.44f, 0.44f));
-            Text label = SoundwellView.AddLabel(root.transform, string.Empty, 14,
-                Ink, new Vector2(0f, 7f), new Vector2(236f, 18f));
+                new Color(0.05f, 0.07f, 0.09f, 0.9f), new Color(0.66f, 0.55f, 0.36f, 0.98f));
+            // The first Text under the card is its name and HP line.
+            Text label = SoundwellView.AddLabel(root.transform, string.Empty, 15,
+                Ink, Vector2.zero, new Vector2(236f, 20f));
+            label.alignment = TextAnchor.MiddleLeft;
+
+            var portraitObject = new GameObject(name + " portrait", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+            portraitObject.transform.SetParent(root.transform, false);
+            Image portrait = portraitObject.GetComponent<Image>();
+            portrait.sprite = portraitSprite;
+            portrait.preserveAspect = true;
+            portrait.raycastTarget = false;
+            portrait.enabled = portraitSprite != null;
+            RectTransform portraitRect = portrait.rectTransform;
+            portraitRect.sizeDelta = new Vector2(28f, 42f);
+            portraitRect.localScale = new Vector3(facingLeft ? -1f : 1f, 1f, 1f);
+
             var track = new GameObject(name + " track", typeof(RectTransform), typeof(Image));
             track.transform.SetParent(root.transform, false);
             RectTransform trackRect = (RectTransform)track.transform;
-            trackRect.anchoredPosition = new Vector2(0f, -9f);
-            track.GetComponent<Image>().color = new Color(0.20f, 0.23f, 0.26f);
+            track.GetComponent<Image>().color = new Color(0.16f, 0.18f, 0.21f);
             track.GetComponent<Image>().raycastTarget = false;
+
+            // A pale bar trails the fill so a hit reads as a chunk lost.
+            var lag = new GameObject(name + " lag", typeof(RectTransform), typeof(Image));
+            lag.transform.SetParent(track.transform, false);
+            RectTransform lagRect = (RectTransform)lag.transform;
+            lagRect.anchorMin = lagRect.anchorMax = new Vector2(0f, 0.5f);
+            lagRect.pivot = new Vector2(0f, 0.5f);
+            lagRect.anchoredPosition = Vector2.zero;
+            lagRect.sizeDelta = new Vector2(0f, 8f);
+            lag.GetComponent<Image>().color = new Color(0.95f, 0.88f, 0.70f, 0.85f);
+            lag.GetComponent<Image>().raycastTarget = false;
 
             var fill = new GameObject(name + " fill", typeof(RectTransform), typeof(Image));
             fill.transform.SetParent(track.transform, false);
@@ -781,11 +868,14 @@ namespace Rpg.Soundwell
             fillRect.anchorMin = fillRect.anchorMax = new Vector2(0f, 0.5f);
             fillRect.pivot = new Vector2(0f, 0.5f);
             fillRect.anchoredPosition = Vector2.zero;
-            fillRect.sizeDelta = new Vector2(0f, 6f);
+            fillRect.sizeDelta = new Vector2(0f, 8f);
             fill.GetComponent<Image>().color = fillColor;
             fill.GetComponent<Image>().raycastTarget = false;
             root.SetActive(false);
-            return new StatusCard { Root = root, Label = label, Track = trackRect, Fill = fillRect };
+            return new StatusCard
+            {
+                Root = root, Label = label, Track = trackRect, Fill = fillRect, Lag = lagRect, Portrait = portrait,
+            };
         }
 
         private static void LayoutStatusCard(StatusCard card, Vector2 position, float width)
@@ -793,10 +883,16 @@ namespace Rpg.Soundwell
             if (card == null)
                 return;
             RectTransform rect = (RectTransform)card.Root.transform;
+            card.Home = position;
             rect.anchoredPosition = position;
-            rect.sizeDelta = new Vector2(width, 34f);
-            card.Label.rectTransform.sizeDelta = new Vector2(width - 8f, 18f);
-            card.Track.sizeDelta = new Vector2(width - 12f, 6f);
+            rect.sizeDelta = new Vector2(width, 58f);
+            float textLeft = card.Portrait.enabled ? 44f : 10f;
+            float textWidth = width - textLeft - 10f;
+            card.Portrait.rectTransform.anchoredPosition = new Vector2(-width * 0.5f + 24f, 0f);
+            card.Label.rectTransform.sizeDelta = new Vector2(textWidth, 20f);
+            card.Label.rectTransform.anchoredPosition = new Vector2(-width * 0.5f + textLeft + textWidth * 0.5f, 11f);
+            card.Track.sizeDelta = new Vector2(textWidth, 10f);
+            card.Track.anchoredPosition = new Vector2(-width * 0.5f + textLeft + textWidth * 0.5f, -12f);
         }
 
         private static void UpdateStatusCard(StatusCard card, Combatant combatant,
@@ -808,7 +904,97 @@ namespace Rpg.Soundwell
             card.Root.SetActive(true);
             card.Label.text = $"{name}  {hp}/{max}";
             card.Label.color = hit ? new Color(1f, 0.58f, 0.45f) : Ink;
-            card.Fill.sizeDelta = new Vector2(card.Track.sizeDelta.x * Mathf.Clamp01((float)hp / max), 6f);
+            float fraction = Mathf.Clamp01((float)hp / max);
+            card.Fill.sizeDelta = new Vector2(card.Track.sizeDelta.x * fraction, 8f);
+            if (fraction > card.LagFraction)
+                card.LagFraction = fraction;
+            card.Lag.sizeDelta = new Vector2(card.Track.sizeDelta.x * card.LagFraction, 8f);
+            card.Portrait.color = hit ? new Color(1f, 0.55f, 0.5f) : Color.white;
+        }
+
+        private void ShowHit(StatusCard card, int damage, bool braced, bool hero)
+        {
+            if (hud == null || card == null || damage <= 0)
+                return;
+            float now = Time.unscaledTime;
+            card.ShakeUntil = now + ShakeSeconds;
+            string text = "-" + damage;
+            if (braced)
+                text = SoundwellUiLocalization.Get("battle.s00.braced") + " " + text;
+            Text label = SoundwellView.AddLabel(hud.transform, text, braced ? 18 : 22,
+                hero ? new Color(1f, 0.62f, 0.5f) : new Color(1f, 0.92f, 0.62f),
+                Vector2.zero, new Vector2(200f, 30f));
+            label.gameObject.name = "S00 damage popup";
+            label.font = SoundwellUiLocalization.PresentationFont(label.font);
+            var shadow = label.gameObject.AddComponent<Outline>();
+            shadow.effectColor = new Color(0f, 0f, 0f, 0.85f);
+            shadow.effectDistance = new Vector2(1.5f, -1.5f);
+            // Rise from the inner edge of the card, toward the bridge.
+            Vector2 origin = card.Home + new Vector2(0f, hero ? 44f : -44f);
+            label.rectTransform.anchoredPosition = origin;
+            popups.Add(new DamagePopup { Label = label, Origin = origin, BornAt = now });
+        }
+
+        private void AnimateFeedback(float now)
+        {
+            for (int i = popups.Count - 1; i >= 0; i--)
+            {
+                DamagePopup popup = popups[i];
+                float t = (now - popup.BornAt) / PopupSeconds;
+                if (popup.Label == null || t >= 1f)
+                {
+                    if (popup.Label != null)
+                        Destroy(popup.Label.gameObject);
+                    popups.RemoveAt(i);
+                    continue;
+                }
+                float rise = 30f * (1f - (1f - t) * (1f - t));
+                popup.Label.rectTransform.anchoredPosition = popup.Origin + new Vector2(0f, rise);
+                Color color = popup.Label.color;
+                color.a = t < 0.6f ? 1f : 1f - (t - 0.6f) / 0.4f;
+                popup.Label.color = color;
+            }
+            foreach (StatusCard card in new[] { heroCard, enemyCard })
+            {
+                if (card == null || card.Root == null)
+                    continue;
+                var rect = (RectTransform)card.Root.transform;
+                float left = card.ShakeUntil - now;
+                rect.anchoredPosition = left > 0f
+                    ? card.Home + new Vector2(Mathf.Round(Mathf.Sin(now * 70f) * 4f * left / ShakeSeconds), 0f)
+                    : card.Home;
+                // The pale lag bar catches up with the HP fill.
+                float target = card.Track.sizeDelta.x > 0f
+                    ? card.Fill.sizeDelta.x / card.Track.sizeDelta.x : card.LagFraction;
+                if (card.LagFraction > target)
+                {
+                    card.LagFraction = Mathf.Max(target, card.LagFraction - Time.unscaledDeltaTime * 0.8f);
+                    card.Lag.sizeDelta = new Vector2(card.Track.sizeDelta.x * card.LagFraction, 8f);
+                }
+            }
+            RefreshCommandHint();
+        }
+
+        // One line under the cursor says what the focused command does.
+        private void RefreshCommandHint()
+        {
+            if (commandHint == null)
+                return;
+            GameObject selected = EventSystem.current != null
+                ? EventSystem.current.currentSelectedGameObject : null;
+            string hint = string.Empty;
+            if (selected == attackButton?.gameObject)
+                hint = SoundwellUiLocalization.Get("battle.s00.hint.attack");
+            else if (selected == guardButton?.gameObject)
+                hint = SoundwellUiLocalization.Get("battle.s00.hint.guard");
+            else if (selected == retreatButton?.gameObject)
+                hint = SoundwellUiLocalization.Get("battle.s00.hint.leave");
+            else if (selected == retryButton?.gameObject)
+                hint = SoundwellUiLocalization.Get("battle.s00.hint.retry");
+            else if (selected == continueButton?.gameObject)
+                hint = SoundwellUiLocalization.Get("battle.s00.hint.continue");
+            if (commandHint.text != hint)
+                commandHint.text = hint;
         }
     }
 }

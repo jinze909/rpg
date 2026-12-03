@@ -83,33 +83,54 @@ namespace Rpg.Tests.Editor
             Assert.That(noRoomToPan, Is.EqualTo(0.013f));
         }
         [Test]
-        public void S00BridgeheadActionsRemainInViewOnUltrawideScreens()
+        public void S00BridgeheadHudKeepsTheBridgeOpenOnEveryScreenShape()
         {
-            var slots = typeof(WhitewaterDefenseEncounter).GetMethod(
-                "VerticalHudSlots",
-                System.Reflection.BindingFlags.Static |
-                System.Reflection.BindingFlags.NonPublic);
-            Assert.That(slots, Is.Not.Null);
-            Vector2 regular = (Vector2)slots.Invoke(null,
-                new object[] { 16f / 9f });
-            Assert.That(regular, Is.EqualTo(new Vector2(244f, -214f)),
-                "The standard battle layout must leave the middle of the bridge open.");
-
-            // Under a CanvasScaler 960x540 MatchWidthOrHeight=0.5 the
-            // logical height collapses as a screen becomes wider.
-            foreach (float aspect in new[] { 32f / 9f, 5f })
+            // The duel plays on the crossing: title, cards and commands sit
+            // in the corners, inside the viewport, and never over the middle
+            // of the bridge where the hero and the spear line meet.
+            var root = new GameObject("S00 battle HUD layout probe");
+            try
             {
-                float halfHeight = 0.5f *
-                    Mathf.Sqrt(960f * 540f / aspect);
-                Vector2 anchors = (Vector2)slots.Invoke(null,
-                    new object[] { aspect });
-                Assert.That(anchors.x + 14f,
-                    Is.LessThanOrEqualTo(halfHeight - 12f),
-                    "The 28px heading must not crop above the viewport.");
-                Assert.That(anchors.y - 26f,
-                    Is.GreaterThanOrEqualTo(-halfHeight + 12f),
-                    "The 52px Attack/Guard/Leave row must remain selectable.");
-                Assert.That(anchors.x, Is.GreaterThan(anchors.y));
+                var defence = root.AddComponent<WhitewaterDefenseEncounter>();
+                var flags = System.Reflection.BindingFlags.Instance |
+                    System.Reflection.BindingFlags.NonPublic;
+                var build = typeof(WhitewaterDefenseEncounter).GetMethod("BuildHud", flags);
+                var layout = typeof(WhitewaterDefenseEncounter).GetMethod("LayoutForViewportAspect", flags);
+                Assert.That(build, Is.Not.Null);
+                Assert.That(layout, Is.Not.Null);
+                build.Invoke(defence, null);
+                var hud = root.GetComponentsInChildren<Canvas>(true)
+                    .Single(canvas => canvas.name == "S00 ORK bridgehead defence HUD");
+                string[] parts =
+                {
+                    "S00 bridgehead objective", "S00 bridge defence readout", "S00 hero health",
+                    "S00 enemy health", "S00 battle command bar", "S00 battle command hint",
+                    "S00 ORK attack", "S00 ORK guard", "S00 ORK retreat",
+                };
+                foreach (float aspect in new[] { 16f / 9f, 4f / 3f, 21f / 9f, 32f / 9f, 9f / 16f })
+                {
+                    layout.Invoke(defence, new object[] { aspect });
+                    float halfWidth = 0.5f * Mathf.Sqrt(960f * 540f * aspect);
+                    float halfHeight = 0.5f * Mathf.Sqrt(960f * 540f / aspect);
+                    var viewport = new Rect(-halfWidth, -halfHeight, 2f * halfWidth, 2f * halfHeight);
+                    float clearX = Mathf.Min(160f, 0.4f * halfWidth);
+                    var bridge = new Rect(-clearX, -90f, 2f * clearX, 180f);
+                    foreach (string name in parts)
+                    {
+                        var rect = (RectTransform)hud.transform.Find(name);
+                        Assert.That(rect, Is.Not.Null, name);
+                        var box = new Rect(rect.anchoredPosition - rect.sizeDelta * 0.5f, rect.sizeDelta);
+                        Assert.That(box.xMin >= viewport.xMin - 1f && box.xMax <= viewport.xMax + 1f &&
+                                    box.yMin >= viewport.yMin - 1f && box.yMax <= viewport.yMax + 1f,
+                            Is.True, $"{name} must stay on screen at aspect {aspect:0.00} ({box}).");
+                        Assert.That(box.Overlaps(bridge), Is.False,
+                            $"{name} must not cover the middle of the bridge at aspect {aspect:0.00} ({box}).");
+                    }
+                }
+            }
+            finally
+            {
+                Object.DestroyImmediate(root);
             }
         }
 
@@ -1149,6 +1170,21 @@ namespace Rpg.Tests.Editor
             Assert.That(battleReadout.text, Does.Contain("< TURN"),
                 "The active ORK chooser must be visible before attacks execute.");
             Assert.That(battleReadout.raycastTarget, Is.False);
+            Assert.That(battleReadout.enabled, Is.False,
+                "The multi-line readout is not drawn; compact cards show the roster.");
+            var cards = battleHud.GetComponentsInChildren<Outline>(false)
+                .Where(outline => outline.gameObject.name.StartsWith("Soundwell ORK status card"))
+                .Select(outline => (RectTransform)outline.transform).ToArray();
+            Assert.That(cards.Length, Is.GreaterThanOrEqualTo(2),
+                "Every live rescuer and the beast get a status card.");
+            Assert.That(cards.Any(card => card.GetComponentsInChildren<Text>()
+                    .Any(label => label.text == SoundwellUiLocalization.Get("battle.rescuer") + " 1")), Is.True);
+            Assert.That(cards.Any(card => card.pivot.x == 1f && card.GetComponentsInChildren<Text>()
+                    .Any(label => label.text == SoundwellUiLocalization.Get("battle.beast"))), Is.True,
+                "The beast's card sits in the top-right corner.");
+            Assert.That(cards.Any(card => card.GetComponentsInChildren<Text>()
+                    .Any(label => label.text.Length > 0 && SoundwellUiLocalization.Get("battle.turn").Contains(label.text))),
+                Is.True, "The current ORK chooser's card is tagged.");
             Assert.That(battleHud.GetComponent<GraphicRaycaster>(), Is.Null,
                 "A status-only overlay cannot intercept ORK input.");
             SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);

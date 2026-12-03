@@ -546,6 +546,106 @@ MonoBehaviour:
     m_Localized: "S00 · 第三声号钟 · 重玩"
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955267460
+    m_Localized: "互动"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267461
+    m_Localized: "去西巷。姜婶家在巷子最里头。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267462
+    m_Localized: "姜婶家门口。按 {0}／手柄 A 走上前。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267463
+    m_Localized: "下到仓库码头去，有人在等着谈出海的事。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267464
+    m_Localized: "仓库门口。按 {0}／手柄 A 进去。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267465
+    m_Localized: "下到滩涂上去。在前排队尾站好，陆钧的点名桌就在前头。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267466
+    m_Localized: "前排队尾。按 {0}／手柄 A 入列。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267467
+    m_Localized: "矿区线人的破帐篷在营地东边。走过去。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267468
+    m_Localized: "线人的帐篷。按 {0}／手柄 A 掀帘进去。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267469
+    m_Localized: "去广场北边的港务署。韩峤说过，船的事今天去那儿谈。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267470
+    m_Localized: "港务署门口。按 {0}／手柄 A 进去。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267471
+    m_Localized: "去西边渡口的仓库。守桥老人坐在门口石阶上，白水渡那截断缆他一直留着。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267472
+    m_Localized: "渡口仓库。按 {0}／手柄 A 在老人身边坐下。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267473
+    m_Localized: "天擦黑了。港务署旧档案室在署后的偏房，临着后街。管档案的老吏守着灯。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267474
+    m_Localized: "档案室门口。按 {0}／手柄 A 从老吏手里接过灯。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267475
+    m_Localized: "绕回港务署前厅。长廊上的人散了，只有韩峤那扇窗还亮着。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267476
+    m_Localized: "韩峤的门口。按 {0}／手柄 A 推门进去。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267477
+    m_Localized: "夜里了。回码头货栈找祁雀，她那盏灯还亮着。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267478
+    m_Localized: "货栈门口。按 {0}／手柄 A 进去。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267479
+    m_Localized: "攻击：上前刺出，结束你的回合。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267480
+    m_Localized: "防御：架住下一次突刺，少受伤。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267481
+    m_Localized: "离开：从桥头退下。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267482
+    m_Localized: "重试：重新整队，再守一次。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267483
+    m_Localized: "继续：桥头守住了。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267484
+    m_Localized: "防住"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

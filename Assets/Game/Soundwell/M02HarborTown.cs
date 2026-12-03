@@ -47,11 +47,24 @@ namespace Rpg.Soundwell
         public const float SceneFocusDrop = RpgStageWalk.SceneFocusDrop;
         public const float FerrySceneFocusShift = 1.5f;
 
-        public const string HarborOfficeGoalEnglish =
-            "Walk up to the harbor office on the north side of the plaza. Han Qiao said to talk ships there today.";
-        public const string HarborOfficeGoalChinese = "去广场北边的港务署。韩峤说过，船的事今天去那儿谈。";
-        public const string HarborOfficeArriveEnglish = "The harbor office. Press {0} / Pad A to go in.";
-        public const string HarborOfficeArriveChinese = "港务署门口。按 {0}／手柄 A 进去。";
+        // Walk copy lives in the Soundwell StringTables (M9).
+        public static string HarborOfficeGoalEnglish => GoalEnglish(M02HarborPlace.HarborOffice);
+        public static string HarborOfficeGoalChinese => GoalChinese(M02HarborPlace.HarborOffice);
+        public static string HarborOfficeArriveEnglish => ArriveEnglish(M02HarborPlace.HarborOffice);
+        public static string HarborOfficeArriveChinese => ArriveChinese(M02HarborPlace.HarborOffice);
+
+        private static string Key(M02HarborPlace place, string kind)
+        {
+            switch (place)
+            {
+                case M02HarborPlace.HarborOffice: return "walk.m02.harbor_office." + kind;
+                case M02HarborPlace.FerryWarehouse: return "walk.m02.ferry_warehouse." + kind;
+                case M02HarborPlace.HarborArchive: return "walk.m02.harbor_archive." + kind;
+                case M02HarborPlace.FrontHall: return "walk.m02.front_hall." + kind;
+                case M02HarborPlace.QiQueWarehouse: return "walk.m02.qi_que_warehouse." + kind;
+                default: throw new ArgumentOutOfRangeException(nameof(place), place, null);
+            }
+        }
 
         public static string DoorMarker(M02HarborPlace place)
         {
@@ -113,81 +126,17 @@ namespace Rpg.Soundwell
         public static string CompanionMarker(M02HarborPlace place) =>
             place == M02HarborPlace.FerryWarehouse ? BridgeKeeperMarker : null;
 
-        public static string GoalEnglish(M02HarborPlace place)
-        {
-            switch (place)
-            {
-                case M02HarborPlace.HarborOffice:
-                    return HarborOfficeGoalEnglish;
-                case M02HarborPlace.FerryWarehouse:
-                    return "Walk down to the ferry warehouse on the west quay. The old bridge keeper sits on its step; he kept the cable from Whitewater.";
-                case M02HarborPlace.HarborArchive:
-                    return "Dusk. The harbor archive is the side house behind the office, on the back street. The old clerk keeps the lamp.";
-                case M02HarborPlace.FrontHall:
-                    return "Go back round to the harbor office. The hall has emptied; only Han Qiao's window is still lit.";
-                case M02HarborPlace.QiQueWarehouse:
-                    return "Night. Go back to the dock warehouse and find Qi Que. Her lamp is still burning.";
-                default:
-                    throw new ArgumentOutOfRangeException(nameof(place), place, null);
-            }
-        }
+        public static string GoalEnglish(M02HarborPlace place) =>
+            SoundwellUiLocalization.Get(Key(place, "goal"), SoundwellUiLocalization.English);
 
-        public static string GoalChinese(M02HarborPlace place)
-        {
-            switch (place)
-            {
-                case M02HarborPlace.HarborOffice:
-                    return HarborOfficeGoalChinese;
-                case M02HarborPlace.FerryWarehouse:
-                    return "去西边渡口的仓库。守桥老人坐在门口石阶上，白水渡那截断缆他一直留着。";
-                case M02HarborPlace.HarborArchive:
-                    return "天擦黑了。港务署旧档案室在署后的偏房，临着后街。管档案的老吏守着灯。";
-                case M02HarborPlace.FrontHall:
-                    return "绕回港务署前厅。长廊上的人散了，只有韩峤那扇窗还亮着。";
-                case M02HarborPlace.QiQueWarehouse:
-                    return "夜里了。回码头货栈找祁雀，她那盏灯还亮着。";
-                default:
-                    throw new ArgumentOutOfRangeException(nameof(place), place, null);
-            }
-        }
+        public static string GoalChinese(M02HarborPlace place) =>
+            SoundwellUiLocalization.Get(Key(place, "goal"), SoundwellUiLocalization.Chinese);
 
-        public static string ArriveEnglish(M02HarborPlace place)
-        {
-            switch (place)
-            {
-                case M02HarborPlace.HarborOffice:
-                    return HarborOfficeArriveEnglish;
-                case M02HarborPlace.FerryWarehouse:
-                    return "The ferry warehouse. Press {0} / Pad A to sit down by the old keeper.";
-                case M02HarborPlace.HarborArchive:
-                    return "The archive door. Press {0} / Pad A to take the lamp from the clerk.";
-                case M02HarborPlace.FrontHall:
-                    return "Han Qiao's door. Press {0} / Pad A to go in.";
-                case M02HarborPlace.QiQueWarehouse:
-                    return "The warehouse door. Press {0} / Pad A to go in.";
-                default:
-                    throw new ArgumentOutOfRangeException(nameof(place), place, null);
-            }
-        }
+        public static string ArriveEnglish(M02HarborPlace place) =>
+            SoundwellUiLocalization.Get(Key(place, "arrive"), SoundwellUiLocalization.English);
 
-        public static string ArriveChinese(M02HarborPlace place)
-        {
-            switch (place)
-            {
-                case M02HarborPlace.HarborOffice:
-                    return HarborOfficeArriveChinese;
-                case M02HarborPlace.FerryWarehouse:
-                    return "渡口仓库。按 {0}／手柄 A 在老人身边坐下。";
-                case M02HarborPlace.HarborArchive:
-                    return "档案室门口。按 {0}／手柄 A 从老吏手里接过灯。";
-                case M02HarborPlace.FrontHall:
-                    return "韩峤的门口。按 {0}／手柄 A 推门进去。";
-                case M02HarborPlace.QiQueWarehouse:
-                    return "货栈门口。按 {0}／手柄 A 进去。";
-                default:
-                    throw new ArgumentOutOfRangeException(nameof(place), place, null);
-            }
-        }
+        public static string ArriveChinese(M02HarborPlace place) =>
+            SoundwellUiLocalization.Get(Key(place, "arrive"), SoundwellUiLocalization.Chinese);
 
         /// <summary>
         /// The townspeople M02 needs that the festival town does not have:
