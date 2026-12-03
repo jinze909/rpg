@@ -74,7 +74,7 @@ namespace Rpg.Soundwell
             int colon = first.IndexOfAny(new[] { ':', '：' });
             if (colon <= 0 || colon > 16 || colon + 1 >= first.Length)
                 return null;
-            string name = first.Substring(0, colon).Trim();
+            string name = StageDirectionStart(first.Substring(0, colon).Trim(), out _);
             if (name.Length == 0 || name.IndexOfAny(new[] { '.', '。', ',', '，', '\n', '“', '\'', '"' }) >= 0)
                 return null;
             string rest = first.Substring(colon + 1).TrimStart();
@@ -109,6 +109,38 @@ namespace Rpg.Soundwell
                 pager.PageTurned += refresh;
             pager.Sync();
             return pager;
+        }
+
+        // "沈砾（头也不抬）" -> "沈砾" with the direction "（头也不抬）".
+        private static string StageDirectionStart(string name, out string direction)
+        {
+            direction = string.Empty;
+            int open = name.IndexOfAny(new[] { '（', '(' });
+            if (open > 0 && (name.EndsWith("）") || name.EndsWith(")")))
+            {
+                direction = name.Substring(open);
+                return name.Substring(0, open).Trim();
+            }
+            return name;
+        }
+
+        /// <summary>
+        /// One speaker per page: every spoken line gets its own page (the
+        /// nameplate and portrait change with it) and narration never
+        /// shares a page with speech. Off by default.
+        /// </summary>
+        public bool SpeakerPages { get; set; }
+
+        /// <summary>What the page shows: a spoken line without its "Name:" (the nameplate says who).</summary>
+        public static string Spoken(string page, ICollection<string> speakers)
+        {
+            if (SpeakerOf(page, speakers) == null)
+                return page;
+            string first = page.TrimStart();
+            int colon = first.IndexOfAny(new[] { ':', '：' });
+            StageDirectionStart(first.Substring(0, colon).Trim(), out string direction);
+            string line = first.Substring(colon + 1).TrimStart();
+            return direction.Length > 0 ? direction + line : line;
         }
 
         /// <summary>Raised when the reader turns a page (the view may refocus or relayout).</summary>
@@ -282,10 +314,22 @@ namespace Rpg.Soundwell
             SpeakerShown?.Invoke(speaker);
         }
 
+        // The page and its next control are siblings of the scene's Text, so
+        // they follow it when the scene hides or shows that Text.
         private void OnDisable()
         {
+            if (pageText != null)
+                pageText.gameObject.SetActive(false);
+            if (nextButton != null)
+                nextButton.gameObject.SetActive(false);
             if (announcedSpeaker != null)
                 Announce(null);
+        }
+
+        private void OnEnable()
+        {
+            if (pageText != null)
+                Sync();
         }
 
         private void RefreshNameplate()
@@ -318,7 +362,7 @@ namespace Rpg.Soundwell
 
         private void Render()
         {
-            string current = CurrentPage;
+            string current = Spoken(CurrentPage, Speakers);
             int shown = revealedAll
                 ? current.Length
                 : Mathf.Clamp(Mathf.FloorToInt((Time.unscaledTime - pageShownAt) * CharactersPerSecond), 0,
@@ -368,8 +412,16 @@ namespace Rpg.Soundwell
                 pagedSize.y <= 1f || generator.GetPreferredHeight(candidate, settings) <= limit;
 
             var current = new StringBuilder();
+            bool currentSpoken = false;
             foreach (string paragraph in text.Split('\n'))
             {
+                bool spoken = SpeakerPages && SpeakerOf(paragraph, Speakers) != null;
+                if (SpeakerPages && current.Length > 0 && (spoken || currentSpoken))
+                {
+                    pages.Add(current.ToString().TrimEnd('\n'));
+                    current.Clear();
+                }
+                currentSpoken = spoken;
                 string joined = current.Length == 0 ? paragraph : current + "\n" + paragraph;
                 if (Fits(joined))
                 {
