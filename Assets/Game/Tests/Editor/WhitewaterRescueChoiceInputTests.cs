@@ -1750,11 +1750,24 @@ namespace Rpg.Tests.Editor
                         yield return AssertSoloBridgeBattle(entrance, activePrelude, input, pad);
                     }
 
+                    bool earnedThirdBell = activePrelude.ThirdBellStarted;
                     activePrelude.Close();
                     yield return null;
                     Assert.That(root == null, Is.True,
                         "Replaying an alternate S00 path must release its earlier stage.");
                     activePrelude = null;
+                    Assert.That(entrance.MemorialSquareOpen, Is.EqualTo(earnedThirdBell),
+                        "Only an earned third bell may hand off into M00.");
+                    if (earnedThirdBell)
+                    {
+                        var memorial = entrance.GetComponentInChildren<M00MemorialSquare>(true);
+                        Assert.That(memorial, Is.Not.Null);
+                        // Return to the entry before opening another independent rescue replay.
+                        memorial.Close();
+                        yield return null;
+                        Assert.That(entrance.MemorialSquareOpen, Is.False);
+                        Assert.That(SoundwellInputAdapter.IsEntryContextActive, Is.True);
+                    }
                 }
             }
             finally
@@ -1816,29 +1829,93 @@ namespace Rpg.Tests.Editor
                 "A real guard command should raise the hero's visible defence pose.");
             CaptureBridgeBattle(stage, bridge, hud, "s00-whitewater-solo-guard");
 
-            int enemyHp = enemy.Status[OrkPartyBridge.HealthStatusIndex].GetValue();
-            deadline = Time.realtimeSinceStartup + 8f;
-            while (!defence.CanAttack && Time.realtimeSinceStartup < deadline)
-                yield return null;
-            Assert.That(defence.CanAttack, Is.True, "A resolved Guard must give the hero a later turn.");
+            var enemyHealth = enemy.Status[OrkPartyBridge.HealthStatusIndex];
+            Assert.That(enemyHealth.GetValue(), Is.EqualTo(3),
+                "The opening must allow a short exchange before victory.");
+            Assert.That(hero.Status[OrkPartyBridge.HealthStatusIndex].GetMaxValue(), Is.EqualTo(5));
             var attack = hud.transform.Find("S00 ORK attack").GetComponent<Button>();
-            EventSystem.current.SetSelectedGameObject(attack.gameObject);
+            for (int expectedHp = 2; expectedHp >= 0; expectedHp--)
+            {
+                deadline = Time.realtimeSinceStartup + 8f;
+                while (!defence.CanAttack && Time.realtimeSinceStartup < deadline)
+                    yield return null;
+                Assert.That(defence.CanAttack, Is.True,
+                    "The hero must get another live command after defending or attacking.");
+                EventSystem.current.SetSelectedGameObject(attack.gameObject);
+                input.Press(pad.buttonSouth);
+                yield return null;
+                if (expectedHp != 0)
+                    input.Release(pad.buttonSouth);
+                deadline = Time.realtimeSinceStartup + 5f;
+                while (enemyHealth.GetValue() > expectedHp && Time.realtimeSinceStartup < deadline)
+                    yield return null;
+                Assert.That(enemyHealth.GetValue(), Is.EqualTo(expectedHp),
+                    "Each selected Attack must deal one point of ORK damage.");
+                if (expectedHp == 2)
+                {
+                    System.Func<bool> popupShown = () => hud.GetComponentsInChildren<Text>(true).Any(label =>
+                        label.gameObject.name == "S00 damage popup" && label.text.StartsWith("-"));
+                    deadline = Time.realtimeSinceStartup + 0.6f;
+                    while (!popupShown() && Time.realtimeSinceStartup < deadline)
+                        yield return null;
+                    Assert.That(popupShown(), Is.True, "A landed thrust must show the damage it did.");
+                    CaptureBridgeBattle(stage, bridge, hud, "s00-whitewater-solo-attack");
+                }
+                Assert.That(stage.ThirdBellStarted, Is.False,
+                    "The cable must wait for the player to confirm a real ORK victory.");
+            }
+
+            Assert.That(hud != null, Is.True, "The final combat Submit must not retire the HUD.");
+            var continueButton = hud.transform.Find("S00 ORK continue").GetComponent<Button>();
+            deadline = Time.realtimeSinceStartup + 6f;
+            // Keep the final Attack's real gamepad Submit held until the victory offer appears.
+            while (continueButton != null && !continueButton.gameObject.activeInHierarchy &&
+                   Time.realtimeSinceStartup < deadline)
+            {
+                Assert.That(defence.IsActive && hud != null, Is.True,
+                    $"A held final Attack must not invoke a stale retreat callback. Stop={defence.LastStopReason ?? "none"}.");
+                yield return null;
+            }
+            Assert.That(defence.IsActive && hud != null, Is.True,
+                $"The battle HUD must survive the terminal ORK result. Stop={defence.LastStopReason ?? "none"}, " +
+                $"Active={defence.IsActive}, HUD={hud != null}, PadHeld={pad.buttonSouth.isPressed}, " +
+                $"BattleStarted={party.BattleStarted}, InProgress={party.BattleInProgress}.");
+            Assert.That(party.EncounterWon, Is.True,
+                $"Native ORK victory must resolve before offering Continue. InProgress={party.BattleInProgress}, " +
+                $"Failed={party.EncounterFailed}, EnemyDead={enemy.Status.IsDead}.");
+            Assert.That(entrance.isActiveAndEnabled && enemy.GameObject != null, Is.True,
+                "Native victory must retain the Bootstrap scene owner and the enemy's scene object.");
+            Assert.That(continueButton != null && continueButton.gameObject.activeInHierarchy, Is.True,
+                "Victory must retain its HUD until a separate player confirmation.");
+            Assert.That(continueButton.IsInteractable(), Is.False,
+                "A held combat Submit cannot immediately confirm victory.");
+            var retreatButton = hud.transform.Find("S00 ORK retreat").GetComponent<Button>();
+            Assert.That(retreatButton.IsInteractable(), Is.False,
+                "A held combat Submit cannot retreat from an earned victory.");
+            Assert.That(stage.ThirdBellStarted, Is.False);
+            input.Release(pad.buttonSouth);
+            deadline = Time.realtimeSinceStartup + 6f;
+            while (continueButton != null && !continueButton.IsInteractable() &&
+                   Time.realtimeSinceStartup < deadline)
+                yield return null;
+            Assert.That(continueButton != null && continueButton.IsInteractable(), Is.True,
+                "A released Submit must arm the real victory confirmation.");
+            Assert.That(stage.ThirdBellStarted, Is.False);
+            Assert.That(retreatButton.IsInteractable(), Is.True,
+                "Releasing the held Submit restores the voluntary leave option.");
+            CaptureBridgeBattle(stage, bridge, hud, "s00-whitewater-solo-victory");
+            EventSystem.current.SetSelectedGameObject(continueButton.gameObject);
             input.Press(pad.buttonSouth);
             yield return null;
             input.Release(pad.buttonSouth);
             deadline = Time.realtimeSinceStartup + 5f;
-            while (enemy.Status[OrkPartyBridge.HealthStatusIndex].GetValue() == enemyHp &&
-                   Time.realtimeSinceStartup < deadline)
+            while (!stage.ThirdBellStarted && Time.realtimeSinceStartup < deadline)
                 yield return null;
-            Assert.That(enemy.Status[OrkPartyBridge.HealthStatusIndex].GetValue(), Is.LessThan(enemyHp),
-                "The selected live Attack must change enemy HP in ORK.");
-            System.Func<bool> popupShown = () => hud.GetComponentsInChildren<Text>(true).Any(label =>
-                label.gameObject.name == "S00 damage popup" && label.text.StartsWith("-"));
-            deadline = Time.realtimeSinceStartup + 0.6f;
-            while (!popupShown() && Time.realtimeSinceStartup < deadline)
-                yield return null;
-            Assert.That(popupShown(), Is.True, "A landed thrust must show the damage it did.");
-            CaptureBridgeBattle(stage, bridge, hud, "s00-whitewater-solo-attack");
+            Assert.That(stage.ThirdBellStarted, Is.True);
+            Assert.That(party.PlayerGroup.GetBattle().Count, Is.EqualTo(3),
+                "The solo encounter must restore the native party roster when it leaves.");
+            Assert.That(hero.Status[OrkPartyBridge.HealthStatusIndex].GetMaxValue(), Is.EqualTo(1),
+                "The S00 health override is scoped to the bridge encounter.");
         }
 
         private static void CaptureBridgeBattle(WhitewaterPrelude stage, Canvas bridge, Canvas hud, string name)

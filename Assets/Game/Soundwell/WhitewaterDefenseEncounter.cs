@@ -4,6 +4,8 @@ using System.Collections.Generic;
 using GamingIsLove.ORKFramework;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.InputSystem.Controls;
+using UnityEngine.InputSystem.UI;
 using UnityEngine.UI;
 
 namespace Rpg.Soundwell
@@ -48,10 +50,18 @@ namespace Rpg.Soundwell
         private Button retreatButton;
         private Coroutine encounterRoutine;
         private Action<bool> onCompleted;
+        private Action restoreEnemyPrefabRule;
         private bool active;
         // Only a displayed retry may start another ORK encounter. Consumed
         // synchronously to reject duplicate gamepad Submit/cached callbacks.
         private bool retryArmed;
+        // An accepted combat Submit cannot become a second HUD action when focus changes.
+        private bool commandSubmitFence;
+        private int commandSubmitFrame;
+        private ButtonControl commandSubmitControl;
+        private bool victoryArmed;
+        private bool victoryPresented;
+        private int victoryShownFrame;
         private Button commandFocusAfterExchange;
         private float layoutAspect = -1f;
         private sealed class StatusCard
@@ -86,6 +96,10 @@ namespace Rpg.Soundwell
         private RectTransform objectivePanel;
         private RectTransform commandPanel;
         private List<Combatant> originalBattleMembers;
+        private (int Current, int Maximum) originalHeroHealth;
+        private (int Current, int Maximum) originalEnemyHealth;
+        private const int BridgeHeroHealth = 5;
+        private const int BridgeEnemyHealth = 3;
         private WhitewaterPrelude stage;
         private float commandReadyAt;
         private float guardStartedAt = float.NegativeInfinity;
@@ -97,6 +111,7 @@ namespace Rpg.Soundwell
         private float enemyHitAt = float.NegativeInfinity;
         private const float ExchangeSeconds = 0.34f;
         public bool IsActive => active;
+        public string LastStopReason { get; private set; }
         public bool IsReady => party != null && party.IsReady;
         public bool BattleInProgress => party != null && party.BattleInProgress;
         public bool CanAttack => party != null && Time.unscaledTime >= commandReadyAt &&
@@ -128,7 +143,7 @@ namespace Rpg.Soundwell
             // latch set, otherwise preventing a fresh bridgehead attempt.
             // Teardown must never report an unearned S00 victory callback.
             if (active)
-                Stop();
+                StopWithReason("owner disabled");
         }
 
         public bool Begin(Action<bool> completed, WhitewaterPrelude bridgeStage = null)
@@ -147,6 +162,7 @@ namespace Rpg.Soundwell
             onCompleted = completed;
             stage = bridgeStage;
             active = true;
+            LastStopReason = null;
             retryArmed = false;
             SoundwellInputAdapter.SetUiContext();
             BuildHud();
@@ -194,8 +210,10 @@ namespace Rpg.Soundwell
                 party.ResetEncounter();
 
             WatchSoloBattle();
+            KeepEnemySceneObjectForDuel();
             if (!party.TryStartDirectEncounter())
             {
+                RestoreEnemyPrefabRule();
                 ShowRetry(PlayerCopyStartFailureEnglish,
                     PlayerCopyStartFailureChinese, true);
                 yield break;
@@ -231,9 +249,16 @@ namespace Rpg.Soundwell
                 PresentExchange();
                 if (party.EncounterWon)
                 {
-                    yield return new WaitForSecondsRealtime(ExchangeSeconds);
-                    PresentExchange();
+                    // The native ORK result owns the offer, not the timing of the final pose.
                     ShowVictory();
+                    float finishAt = Time.realtimeSinceStartup + ExchangeSeconds;
+                    while (active && Time.realtimeSinceStartup < finishAt)
+                    {
+                        PresentExchange();
+                        yield return null;
+                    }
+                    if (active)
+                        PresentExchange();
                     yield break;
                 }
 
@@ -249,22 +274,65 @@ namespace Rpg.Soundwell
             }
         }
 
+        private void KeepEnemySceneObjectForDuel()
+        {
+            // ORK may destroy the prefab root of a registered scene combatant.
+            // In Bootstrap that root also owns the bridge and its confirmation HUD.
+            // Retain the object, not the fighter: HP, removal and victory remain ORK's.
+            if (restoreEnemyPrefabRule != null)
+                return;
+            var death = party.Beast.Setting.Death;
+            if (death.deathKeepPrefab)
+                return;
+            death.deathKeepPrefab = true;
+            restoreEnemyPrefabRule = () => death.deathKeepPrefab = false;
+        }
+
+        private void RestoreEnemyPrefabRule()
+        {
+            Action restore = restoreEnemyPrefabRule;
+            restoreEnemyPrefabRule = null;
+            restore?.Invoke();
+        }
+
         private void WatchSoloBattle()
         {
+            Combatant hero = party.Members[0];
+            Combatant enemy = party.Beast;
             if (originalBattleMembers == null)
             {
                 originalBattleMembers = new List<Combatant>(party.PlayerGroup.GetBattle());
-                party.PlayerGroup.SetBattleGroup(new List<Combatant> { party.Members[0] }, false);
-                party.Members[0].Events.CurrentActionChangedSimple += OnHeroActionChanged;
-                party.Beast.Events.CurrentActionChangedSimple += OnEnemyActionChanged;
+                party.PlayerGroup.SetBattleGroup(new List<Combatant> { hero }, false);
+                originalHeroHealth = ReadHealth(hero);
+                originalEnemyHealth = ReadHealth(enemy);
+                hero.Events.CurrentActionChangedSimple += OnHeroActionChanged;
+                enemy.Events.CurrentActionChangedSimple += OnEnemyActionChanged;
             }
-            previousHeroHp = party.Members[0].Status[OrkPartyBridge.HealthStatusIndex].GetValue();
-            previousEnemyHp = party.Beast.Status[OrkPartyBridge.HealthStatusIndex].GetValue();
+
+            // The shared prototype starts at one HP. A short solo exchange
+            // needs room for a defence and a few attacks before it can end.
+            SetHealth(hero, BridgeHeroHealth, BridgeHeroHealth);
+            SetHealth(enemy, BridgeEnemyHealth, BridgeEnemyHealth);
+            previousHeroHp = BridgeHeroHealth;
+            previousEnemyHp = BridgeEnemyHealth;
             commandReadyAt = 0f;
             commandFocusAfterExchange = attackButton;
             heroAttackAt = enemyAttackAt = guardStartedAt = float.NegativeInfinity;
             heroHitAt = enemyHitAt = float.NegativeInfinity;
             stage?.PresentDefenseExchange(0f, 0f, false, false, false, false, false);
+        }
+
+        private static (int Current, int Maximum) ReadHealth(Combatant actor)
+        {
+            StatusValue health = actor.Status[OrkPartyBridge.HealthStatusIndex];
+            return (health.GetValue(), health.GetMaxValue());
+        }
+
+        private static void SetHealth(Combatant actor, int current, int maximum)
+        {
+            StatusValue health = actor.Status[OrkPartyBridge.HealthStatusIndex];
+            health.MaxStatusValue?.InitValue(maximum);
+            health.InitValue(current);
         }
 
         private void OnHeroActionChanged()
@@ -339,6 +407,24 @@ namespace Rpg.Soundwell
         private void RememberCommandFocus(Button command)
         {
             commandReadyAt = Time.unscaledTime + ExchangeSeconds;
+            commandSubmitFence = true;
+            commandSubmitFrame = Time.frameCount;
+            // Keep the actual initiating control across action/module resets at battle end.
+            var module = EventSystem.current?.currentInputModule as InputSystemUIInputModule;
+            var submit = module?.submit?.action;
+            commandSubmitControl = submit?.activeControl as ButtonControl;
+            if (commandSubmitControl == null || !commandSubmitControl.isPressed)
+            {
+                commandSubmitControl = null;
+                if (submit != null)
+                    foreach (var control in submit.controls)
+                        if (control is ButtonControl button && button.isPressed)
+                        {
+                            commandSubmitControl = button;
+                            break;
+                        }
+            }
+            retreatButton.interactable = false;
             if (EventSystem.current?.currentSelectedGameObject == command.gameObject)
                 commandFocusAfterExchange = command;
         }
@@ -373,7 +459,18 @@ namespace Rpg.Soundwell
                     commandFocusAfterExchange = null;
                     return;
                 }
+                else
+                {
+                    // Between turns, do not automatically hand the accepted
+                    // command's focus to Leave. Cancel and pointer input are
+                    // available once the original Submit has been released.
+                    return;
+                }
             }
+
+            // Do not move a held combat Submit onto the escape button.
+            if (commandSubmitFence)
+                return;
 
             Button candidate = ChooseAvailableActionFocus(
                 eventSystem.currentSelectedGameObject, attackButton, guardButton, retreatButton);
@@ -419,6 +516,9 @@ namespace Rpg.Soundwell
         private void ShowRetry(string english, string chinese, bool canRetry)
         {
             retryArmed = canRetry;
+            victoryArmed = false;
+            victoryPresented = false;
+            retreatButton.interactable = true;
             SetReadout(english, chinese);
             attackButton.gameObject.SetActive(false);
             guardButton.gameObject.SetActive(false);
@@ -431,15 +531,26 @@ namespace Rpg.Soundwell
 
         private void ShowVictory()
         {
+            if (!active || victoryPresented || party == null || !party.EncounterWon)
+                return;
+            victoryPresented = true;
             retryArmed = false;
+            victoryArmed = false;
+            victoryShownFrame = Time.frameCount;
             SetReadout(PlayerCopyVictoryEnglish,
                 PlayerCopyVictoryChinese);
             attackButton.gameObject.SetActive(false);
             guardButton.gameObject.SetActive(false);
             retryButton.gameObject.SetActive(false);
+            continueButton.interactable = false;
             continueButton.gameObject.SetActive(true);
+            retreatButton.interactable = false;
             retreatButton.gameObject.SetActive(true);
-            EventSystem.current?.SetSelectedGameObject(continueButton.gameObject);
+            EventSystem eventSystem = EventSystem.current;
+            if (eventSystem != null && ShouldClearRetiredHudFocus(
+                    eventSystem.currentSelectedGameObject, hud.transform))
+                eventSystem.SetSelectedGameObject(null);
+            // LateUpdate offers Continue only after the combat input is released.
         }
 
         // The real retry UGUI button can receive more than one Submit in a
@@ -470,9 +581,64 @@ namespace Rpg.Soundwell
             encounterRoutine = StartCoroutine(StartEncounter());
         }
 
-        private void Continue() => Complete(true);
+        private void Continue()
+        {
+            if (!victoryArmed || continueButton == null || !continueButton.IsActive() ||
+                !continueButton.IsInteractable())
+                return;
+            Complete(true);
+        }
 
-        private void Retreat() => Complete(false);
+        private void Retreat()
+        {
+            // A queued callback from the final attack must not discard an earned
+            // victory before its separate input handoff. Ordinary retreat remains available.
+            if (commandSubmitFence || (!victoryArmed && party != null &&
+                    (party.EncounterWon || (party.BattleStarted && party.Beast != null &&
+                        party.Beast.Status.IsDead))))
+                return;
+            Complete(false);
+        }
+
+        private static bool UiSubmitInFlight()
+        {
+            var module = EventSystem.current?.currentInputModule as InputSystemUIInputModule;
+            var submit = module?.submit?.action;
+            if (submit == null)
+                return false;
+            if (submit.IsPressed() || submit.WasPressedThisFrame())
+                return true;
+            // The action phase can reset when ORK releases its battle UI,
+            // even though the input device still holds the same button.
+            foreach (var control in submit.controls)
+                if (control is ButtonControl button && button.isPressed)
+                    return true;
+            return false;
+        }
+
+        private void RefreshSubmitFence()
+        {
+            bool submitInFlight = UiSubmitInFlight() ||
+                (commandSubmitControl != null && commandSubmitControl.isPressed);
+            if (commandSubmitFence && Time.frameCount > commandSubmitFrame && !submitInFlight)
+            {
+                commandSubmitFence = false;
+                commandSubmitControl = null;
+                if (!victoryPresented && retreatButton != null)
+                    retreatButton.interactable = true;
+            }
+            if (!active || victoryArmed || commandSubmitFence || submitInFlight ||
+                Time.frameCount <= victoryShownFrame || continueButton == null ||
+                !continueButton.gameObject.activeInHierarchy || party == null || !party.EncounterWon)
+                return;
+            victoryArmed = true;
+            continueButton.interactable = true;
+            retreatButton.interactable = true;
+            EventSystem eventSystem = EventSystem.current;
+            if (eventSystem != null && (eventSystem.currentSelectedGameObject == null ||
+                !eventSystem.currentSelectedGameObject.activeInHierarchy))
+                eventSystem.SetSelectedGameObject(continueButton.gameObject);
+        }
 
         private void Complete(bool victory)
         {
@@ -486,7 +652,7 @@ namespace Rpg.Soundwell
 
             Action<bool> callback = onCompleted;
             onCompleted = null;
-            Stop();
+            StopWithReason(victory ? "confirmed victory" : "voluntary retreat callback");
             callback?.Invoke(victory);
         }
 
@@ -498,10 +664,18 @@ namespace Rpg.Soundwell
             selected != null && retiringHud != null &&
             selected.transform.IsChildOf(retiringHud);
 
-        public void Stop()
+        public void Stop() => StopWithReason("external stage stop");
+
+        private void StopWithReason(string reason)
         {
+            if (active)
+                LastStopReason = reason;
             active = false;
             retryArmed = false;
+            commandSubmitFence = false;
+            commandSubmitControl = null;
+            victoryArmed = false;
+            victoryPresented = false;
             if (encounterRoutine != null)
             {
                 StopCoroutine(encounterRoutine);
@@ -514,10 +688,15 @@ namespace Rpg.Soundwell
             }
             if (party != null && party.BattleStarted)
                 party.ResetEncounter();
+            RestoreEnemyPrefabRule();
             if (originalBattleMembers != null)
             {
                 if (ORK.Initialized)
+                {
                     party.PlayerGroup.SetBattleGroup(originalBattleMembers, false);
+                    SetHealth(party.Members[0], originalHeroHealth.Current, originalHeroHealth.Maximum);
+                    SetHealth(party.Beast, originalEnemyHealth.Current, originalEnemyHealth.Maximum);
+                }
                 originalBattleMembers = null;
             }
             stage = null;
@@ -611,6 +790,9 @@ namespace Rpg.Soundwell
             if (hud == null)
                 return;
             AnimateFeedback(Time.unscaledTime);
+            if (active && !victoryPresented && party != null && party.EncounterWon)
+                ShowVictory();
+            RefreshSubmitFence();
             // Keep the real overlay playable after a window resize or
             // orientation change; do not touch ORK turns or input focus.
             float aspect = (float)Mathf.Max(1, Screen.width) /
