@@ -17,9 +17,25 @@ namespace Rpg.Soundwell
     /// authored ferry_guide_idle is shown, so scenes still open on the
     /// original art.
     /// The cycle owns presentation only; walkers keep their own position.
+    ///
+    /// M4: the frames are played by an Animator (hero_walk_animator: Facing
+    /// int and Moving bool pick one of six clips) on a hidden SpriteRenderer;
+    /// the cycle reads the animated sprite. Without the controller it falls
+    /// back to picking frames from the sheet directly.
     /// </summary>
-    public sealed class RpgHeroWalkCycle
+    public sealed class RpgHeroWalkCycle : System.IDisposable
     {
+        public const string AnimatorPath = "World/Characters/hero_walk_animator";
+        private static readonly int FacingParameter = Animator.StringToHash("Facing");
+        private static readonly int MovingParameter = Animator.StringToHash("Moving");
+
+        private readonly Transform animatorOwner;
+        private GameObject animatorHost;
+        private Animator animator;
+        private SpriteRenderer animatedSprite;
+        private bool animatorUnavailable;
+        private float lastAnimatedTime = -1f;
+
         public const string TexturePath = "World/Characters/hero_walk";
         public const string DataPath = "World/Characters/hero_walk_atlas";
         public const float FramesPerSecond = 8f;
@@ -41,9 +57,31 @@ namespace Rpg.Soundwell
         /// <summary>The horizontal scale a stage Image needs for the current facing.</summary>
         public float ScaleX => Facing == RpgHeroFacing.Side && FacingLeft ? -1f : 1f;
 
-        public RpgHeroWalkCycle(Sprite authoredSideIdle)
+        /// <summary>True when the M4 Animator drives the frames.</summary>
+        public bool UsesAnimator => EnsureAnimator();
+
+        /// <summary>The Animator playing the walk (tests), or null.</summary>
+        public Animator Animator => EnsureAnimator() ? animator : null;
+
+        /// <param name="owner">Parent for the hidden animator host, so it goes away with the walker.</param>
+        public RpgHeroWalkCycle(Sprite authoredSideIdle, Transform owner = null)
         {
             this.authoredSideIdle = authoredSideIdle;
+            animatorOwner = owner;
+        }
+
+        public void Dispose()
+        {
+            if (animatorHost != null)
+            {
+                if (Application.isPlaying)
+                    Object.Destroy(animatorHost);
+                else
+                    Object.DestroyImmediate(animatorHost);
+            }
+            animatorHost = null;
+            animator = null;
+            animatedSprite = null;
         }
 
         /// <summary>
@@ -77,13 +115,16 @@ namespace Rpg.Soundwell
         /// <summary>The sprite for the current facing and motion.</summary>
         public Sprite Current(float time)
         {
+            if (!IsMoving && !hasMoved && authoredSideIdle != null)
+                return authoredSideIdle;
+            Sprite animated = Animate(time);
+            if (animated != null)
+                return animated;
             RpgStageAtlas atlas = Atlas();
             string prefix = Facing == RpgHeroFacing.Down ? "hero_down"
                 : Facing == RpgHeroFacing.Up ? "hero_up" : "hero_side";
             if (!IsMoving)
             {
-                if (!hasMoved && authoredSideIdle != null)
-                    return authoredSideIdle;
                 Sprite idle = atlas != null ? atlas.Get(prefix + "_idle") : null;
                 return idle != null ? idle : authoredSideIdle;
             }
@@ -102,6 +143,52 @@ namespace Rpg.Soundwell
             FacingLeft = left;
             IsMoving = false;
             hasMoved = true;
+        }
+
+        private bool EnsureAnimator()
+        {
+            if (animator != null && animatedSprite != null)
+                return true;
+            if (animatorUnavailable)
+                return false;
+            var controller = Resources.Load<RuntimeAnimatorController>(AnimatorPath);
+            if (controller == null)
+            {
+                animatorUnavailable = true;
+                return false;
+            }
+            animatorHost = new GameObject("Hero walk animator");
+            if (animatorOwner != null)
+                animatorHost.transform.SetParent(animatorOwner, false);
+            else
+                animatorHost.hideFlags = HideFlags.HideAndDontSave;
+            animatedSprite = animatorHost.AddComponent<SpriteRenderer>();
+            // The stage Image (mirrored into the world) shows the frame;
+            // this renderer only receives the animated sprite.
+            animatedSprite.enabled = false;
+            animator = animatorHost.AddComponent<Animator>();
+            animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+            animator.runtimeAnimatorController = controller;
+            animator.Rebind();
+            lastAnimatedTime = -1f;
+            return true;
+        }
+
+        private Sprite Animate(float time)
+        {
+            if (!EnsureAnimator())
+                return null;
+            animator.SetInteger(FacingParameter,
+                Facing == RpgHeroFacing.Down ? 0 : Facing == RpgHeroFacing.Up ? 1 : 2);
+            animator.SetBool(MovingParameter, IsMoving);
+            float elapsed = lastAnimatedTime < 0f ? 0f : Mathf.Max(0f, time - lastAnimatedTime);
+            lastAnimatedTime = time;
+            // In play mode an active Animator advances itself each frame;
+            // Update(0) only applies a facing change now. Otherwise (edit
+            // mode, inactive owner) the cycle advances it by the elapsed time.
+            bool selfAdvancing = Application.isPlaying && animator.isActiveAndEnabled;
+            animator.Update(selfAdvancing ? 0f : elapsed);
+            return animatedSprite.sprite;
         }
 
         // Reload when the cached sprites were destroyed (e.g. by an unload
