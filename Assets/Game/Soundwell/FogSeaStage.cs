@@ -29,6 +29,7 @@ namespace Rpg.Soundwell
         private readonly Image sternWake;
         private readonly Image shipLamp;
         private readonly Image faintSound;
+        private readonly Image reefSurf;
         private readonly Image[] fogBanks = new Image[FogBankCount];
         private readonly RectTransform[] swells = new RectTransform[8];
         private readonly FogSeaMotion motion;
@@ -37,6 +38,8 @@ namespace Rpg.Soundwell
         public Image Ship => ship;
         public Image ShipLamp => shipLamp;
         public Image FaintSound => faintSound;
+        /// <summary>Surf breaking over an identified reef, under its marker.</summary>
+        public Image ReefSurf => reefSurf;
         public Image[] FogBanks => fogBanks;
         /// <summary>How thick the fog is drawn (0 clear, 1 opaque).</summary>
         public float FogDensity { get; private set; }
@@ -74,6 +77,13 @@ namespace Rpg.Soundwell
                 new Vector2(-40f, -6f));
             shipLamp = Pixel("M04 fog ship lamp", RpgStoryArtResolver.ResolveM04LanternSprite(true, art),
                 new Vector2(-118f, 30f), 2);
+
+            // Surf breaking white over a reef once it can be told apart: the
+            // submerged-rock marker alone was hard to see on the night sea.
+            reefSurf = Pixel("M04 fog reef surf", RpgStoryArtResolver.ResolveM04ReefSprite(
+                exposed: false, withWash: true, manifest: art), BearingPosition(FogBearing.Ahead), 5);
+            if (reefSurf != null)
+                reefSurf.gameObject.SetActive(false);
 
             faintSound = Plain("M04 fog faint sound", Color.white, new Vector2(230f, 0f), new Vector2(120f, 120f));
             faintSound.sprite = RingSprite();
@@ -119,6 +129,14 @@ namespace Rpg.Soundwell
             // A sound that cannot be placed yet is only rings ahead.
             bool faint = !session.IsComplete && !cueIdentified;
             faintSound.gameObject.SetActive(faint);
+            bool surf = !session.IsComplete && cueIdentified &&
+                session.CurrentCue.Kind == FogCueKind.ReefSurf && reefSurf != null && reefSurf.sprite != null;
+            if (reefSurf != null)
+            {
+                reefSurf.gameObject.SetActive(surf);
+                if (surf)
+                    reefSurf.rectTransform.anchoredPosition = BearingPosition(session.CurrentCue.Bearing);
+            }
             shipLamp.gameObject.SetActive(session.MatchedSignals > 0 && shipLamp.sprite != null);
             if (startingHull <= 0 || session.HullIntegrity > startingHull)
                 startingHull = session.HullIntegrity;
