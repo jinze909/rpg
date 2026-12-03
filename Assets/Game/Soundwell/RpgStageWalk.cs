@@ -382,7 +382,7 @@ namespace Rpg.Soundwell
             objective.font = SoundwellUiLocalization.PresentationFont(objective.font);
             string keyboard = SoundwellInputAdapter.GameplayKeyboardInteractionLabel();
             if (string.IsNullOrEmpty(keyboard))
-                keyboard = Copy("Interact", "互动");
+                keyboard = SoundwellUiLocalization.Get("walk.interact");
             string text = CanArrive
                 ? string.Format(Copy(englishArrive, chineseArrive), keyboard)
                 : Copy(englishGoal, chineseGoal);

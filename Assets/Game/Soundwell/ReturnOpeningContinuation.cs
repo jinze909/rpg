@@ -187,13 +187,17 @@ namespace Rpg.Soundwell
             // Walk from Han Qiao's door behind the memorial through town to
             // the West Lane; the door scene opens when the player knocks.
             WalkThroughTown("M01 walk to the West Lane", "han_qiao_house_door", "jiang_house_door",
-                "Walk to the West Lane. Jiang Shen's door is at the far end of the alley.",
-                "去西巷。姜婶家在巷子最里头。",
+                Text("walk.m01.west_lane.goal", SoundwellUiLocalization.English),
+                Text("walk.m01.west_lane.goal", SoundwellUiLocalization.Chinese),
                 backdrop => westLane = new M01WestLaneView(transform, outcome, prompted,
                     FinishWestLane, onLocation: backdrop != null),
-                "Jiang Shen's door. Press {0} / Pad A to step up to it.",
-                "姜婶家门口。按 {0}／手柄 A 走上前。");
+                Text("walk.m01.west_lane.arrive", SoundwellUiLocalization.English),
+                Text("walk.m01.west_lane.arrive", SoundwellUiLocalization.Chinese));
         }
+
+        // Walk copy lives in the Soundwell StringTables (M9).
+        private static string Text(string key, string language) =>
+            SoundwellUiLocalization.Get(key, language);
 
         private LinchaoTownWalk townWalk;
         public LinchaoTownWalk ActiveTownWalk => townWalk;
@@ -278,12 +282,12 @@ namespace Rpg.Soundwell
             // its own town and camera.
             ReleaseSceneBackdrop();
             WalkThroughTown("M01 walk to the warehouse docks", "jiang_house_door", "warehouse_door",
-                "Walk down to the warehouse docks. Someone is waiting with the crossing plan.",
-                "下到仓库码头去，有人在等着谈出海的事。",
+                Text("walk.m01.warehouse.goal", SoundwellUiLocalization.English),
+                Text("walk.m01.warehouse.goal", SoundwellUiLocalization.Chinese),
                 backdrop => dock = new M01DockBriefingView(transform,
                     () => OpenHarbor(recordedChoice), onLocation: backdrop != null),
-                "The warehouse doors. Press {0} / Pad A to go in.",
-                "仓库门口。按 {0}／手柄 A 进去。");
+                Text("walk.m01.warehouse.arrive", SoundwellUiLocalization.English),
+                Text("walk.m01.warehouse.arrive", SoundwellUiLocalization.Chinese));
         }
 
         private void OpenHarbor(M01PensionChoice recordedChoice)

@@ -546,6 +546,42 @@ MonoBehaviour:
     m_Localized: "S00 · 第三声号钟 · 重玩"
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955267460
+    m_Localized: "互动"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267461
+    m_Localized: "去西巷。姜婶家在巷子最里头。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267462
+    m_Localized: "姜婶家门口。按 {0}／手柄 A 走上前。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267463
+    m_Localized: "下到仓库码头去，有人在等着谈出海的事。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267464
+    m_Localized: "仓库门口。按 {0}／手柄 A 进去。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267465
+    m_Localized: "下到滩涂上去。在前排队尾站好，陆钧的点名桌就在前头。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267466
+    m_Localized: "前排队尾。按 {0}／手柄 A 入列。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267467
+    m_Localized: "矿区线人的破帐篷在营地东边。走过去。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267468
+    m_Localized: "线人的帐篷。按 {0}／手柄 A 掀帘进去。"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
