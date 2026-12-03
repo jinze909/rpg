@@ -72,6 +72,9 @@ namespace Rpg.Tests.Editor
                 // The M00 -> M02 path is verified separately. Run the actual
                 // night UI callback that this story owner wires to M03.
                 nextNight.Invoke(opening, null);
+                // Night has fallen: the player walks from the harbor office
+                // back to the dock warehouse, where Qi Que talks on location.
+                yield return WalkToQiQuesWarehouseAtNight(opening);
                 Button night = FindButton(owner, "M02 Qi Que continue");
                 Assert.That(night.gameObject.activeInHierarchy, Is.True);
                 for (int i = 0; i < 4; i++)
@@ -79,6 +82,7 @@ namespace Rpg.Tests.Editor
 
                 Assert.That(night.gameObject.activeInHierarchy, Is.False,
                     "The finished night should not remain interactive.");
+                Assert.That(opening.ActiveSceneBackdrop, Is.Null, "Leaving Qi Que leaves Linchao.");
                 yield return WalkToLuJunsTable(opening);
                 Button roll = FindButton(owner, "M03 Lu Jun advance");
                 Assert.That(roll.gameObject.activeInHierarchy, Is.True,
@@ -219,6 +223,29 @@ namespace Rpg.Tests.Editor
                 input.TearDown();
             }
             yield return new ExitPlayMode();
+        }
+
+        // M02's night conversation is reached on foot through Linchao at
+        // night; it then plays on location at the dock warehouse door.
+        internal static IEnumerator WalkToQiQuesWarehouseAtNight(ReturnOpeningContinuation opening)
+        {
+            LinchaoTownWalk walk = opening.ActiveTownWalk != null
+                ? opening.ActiveTownWalk : opening.ActiveSceneBackdrop;
+            Assert.That(walk, Is.Not.Null, "Qi Que's warehouse is reached on foot.");
+            Assert.That(walk.World, Is.Not.Null);
+            Assert.That(walk.World.TimeOfDay, Is.EqualTo(LinchaoTimeOfDay.Night));
+            Assert.That(walk.CanArrive, Is.False, "The walk starts at the harbor office.");
+            Assert.That(opening.ActiveQiQueNight, Is.Null, "The night scene opens at the warehouse door.");
+            walk.PlaceAtTarget();
+            Assert.That(walk.TryArrive(), Is.True);
+            float deadline = Time.realtimeSinceStartup + 4f;
+            while (opening.ActiveQiQueNight == null && Time.realtimeSinceStartup < deadline)
+                yield return null;
+            Assert.That(opening.ActiveQiQueNight, Is.Not.Null, "Arriving at the warehouse opens the night scene.");
+            Assert.That(opening.ActiveQiQueNight.OnLocation, Is.True);
+            Assert.That(opening.ActiveSceneBackdrop, Is.SameAs(walk));
+            Assert.That(walk.IsHolding, Is.True);
+            Assert.That(walk.World.HostsScene, Is.True);
         }
 
         // M03 is reached on foot through Lu Jun's camp; the conversation then
