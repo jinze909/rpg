@@ -92,7 +92,7 @@ namespace Rpg.Soundwell
             var scaler = canvas.gameObject.AddComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scaler.referenceResolution = new Vector2(960, 540);
-            scaler.matchWidthOrHeight = 0.5f;
+            SoundwellUiTheme.FitReferenceArea(scaler);
             canvas.gameObject.AddComponent<GraphicRaycaster>();
 
             titleText = SoundwellView.AddLabel(canvas.transform, "SOUNDWELL SIGNAL TRIAL", 32,
@@ -647,10 +647,9 @@ namespace Rpg.Soundwell
             // title, the menu panel (begin the story, then the trial), the
             // control hint, the return summary and the settings row.
             float column = compact ? 310f : 460f;
-            // Between 16:9 and the two-column ultrawide layout the logical
-            // height shrinks (CanvasScaler's geometric mean): squeeze the
-            // column vertically so the top and settings rows stay on screen.
-            float halfHeight = 0.5f * Mathf.Sqrt(960f * 540f / layoutAspect);
+            // Squeeze the column vertically only if the logical height ever
+            // drops below the reference (the shared Expand fit keeps 540).
+            float halfHeight = 0.5f * SoundwellUiTheme.LogicalCanvasSize(layoutAspect).y;
             float k = compact ? 1f : Mathf.Min(1f, (halfHeight - 8f) / 262f);
             if (k > 0.99f)
                 k = 1f;
@@ -685,10 +684,8 @@ namespace Rpg.Soundwell
             menuPanel.gameObject.SetActive(!ultrawide);
             titleRule.gameObject.SetActive(!ultrawide);
 
-            // CanvasScaler's geometric-mean scale makes the logical height
-            // just ~322 at 5:1. Keep every real button reachable in two
-            // clear columns: the title and trial left, the story and
-            // settings right.
+            // Very wide screens (32:9 and up) get two clear columns: the
+            // title and trial left, the story and settings right.
             if (ultrawide)
             {
                 Place(titleText.rectTransform, -270f, 115f, 520f, 50f);

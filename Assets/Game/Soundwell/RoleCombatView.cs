@@ -47,7 +47,7 @@ namespace Rpg.Soundwell
             scaler = canvasObject.AddComponent<UnityEngine.UI.CanvasScaler>();
             scaler.uiScaleMode = UnityEngine.UI.CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scaler.referenceResolution = new Vector2(960f, 540f);
-            scaler.matchWidthOrHeight = 0.5f;
+            SoundwellUiTheme.FitReferenceArea(scaler);
             canvasObject.AddComponent<UnityEngine.UI.GraphicRaycaster>();
             top = Panel("Enemy intent", new Vector2(0.5f, 1f));
             bottom = Panel("Party commands", new Vector2(0.5f, 0f));
@@ -149,8 +149,9 @@ namespace Rpg.Soundwell
         {
             if (disposed || IsDestroyedExternally())
                 return;
-            // A very wide, short window must still leave vertical room for the arena.
-            scaler.matchWidthOrHeight = Screen.width * 9f > Screen.height * 16f ? 1f : 0.5f;
+            // The shared Expand fit keeps the full 540 height on a very wide,
+            // short window, leaving vertical room for the arena.
+            SoundwellUiTheme.FitReferenceArea(scaler);
             Canvas.ForceUpdateCanvases();
             var canvasRect = canvas.transform as RectTransform;
             float rawWidth = canvasRect != null ? canvasRect.rect.width - 20f : 940f;

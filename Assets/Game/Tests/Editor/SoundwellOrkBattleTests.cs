@@ -110,8 +110,8 @@ namespace Rpg.Tests.Editor
                 foreach (float aspect in new[] { 16f / 9f, 4f / 3f, 21f / 9f, 32f / 9f, 9f / 16f })
                 {
                     layout.Invoke(defence, new object[] { aspect });
-                    float halfWidth = 0.5f * Mathf.Sqrt(960f * 540f * aspect);
-                    float halfHeight = 0.5f * Mathf.Sqrt(960f * 540f / aspect);
+                    float halfWidth = 0.5f * SoundwellUiTheme.LogicalCanvasSize(aspect).x;
+                    float halfHeight = 0.5f * SoundwellUiTheme.LogicalCanvasSize(aspect).y;
                     var viewport = new Rect(-halfWidth, -halfHeight, 2f * halfWidth, 2f * halfHeight);
                     float clearX = Mathf.Min(160f, 0.4f * halfWidth);
                     var bridge = new Rect(-clearX, -90f, 2f * clearX, 180f);

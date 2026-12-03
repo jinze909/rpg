@@ -57,7 +57,7 @@ namespace Rpg.Tests.Editor
                 Vector2 slot = (Vector2)position.Invoke(null,
                     new object[] { aspect });
                 float halfHeight = 0.5f *
-                    Mathf.Sqrt(960f * 540f / aspect);
+                    SoundwellUiTheme.LogicalCanvasSize(aspect).y;
                 Assert.That(slot.x, Is.EqualTo(0f));
                 Assert.That(slot.y - 14.5f,
                     Is.GreaterThanOrEqualTo(-halfHeight + 12f - 0.01f),
@@ -1154,8 +1154,8 @@ namespace Rpg.Tests.Editor
                 foreach (float aspect in new[] { 32f / 9f, 5f })
                 {
                     entry.LayoutForViewportAspect(aspect);
-                    float halfWidth = 0.5f * Mathf.Sqrt(960f * 540f * aspect);
-                    float halfHeight = 0.5f * Mathf.Sqrt(960f * 540f / aspect);
+                    float halfWidth = 0.5f * SoundwellUiTheme.LogicalCanvasSize(aspect).x;
+                    float halfHeight = 0.5f * SoundwellUiTheme.LogicalCanvasSize(aspect).y;
                     for (int i = 0; i < allEntryRects.Length; i++)
                     {
                         RectTransform current = allEntryRects[i];

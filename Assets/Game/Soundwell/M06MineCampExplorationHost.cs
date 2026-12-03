@@ -123,7 +123,7 @@ namespace Rpg.Soundwell
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scaler.referenceResolution = new Vector2(
                 SoundwellUiTheme.ReferenceWidth, SoundwellUiTheme.ReferenceHeight);
-            scaler.matchWidthOrHeight = 0.5f;
+            SoundwellUiTheme.FitReferenceArea(scaler);
 
             var hudRoot = (RectTransform)hudCanvasObject.transform;
             Color ink = new Color(0.93f, 0.89f, 0.81f, 1f);

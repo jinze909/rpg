@@ -52,7 +52,7 @@ namespace Rpg.Soundwell
             scaler.referenceResolution = new Vector2(
                 SoundwellUiTheme.ReferenceWidth,
                 SoundwellUiTheme.ReferenceHeight);
-            scaler.matchWidthOrHeight = 0.5f;
+            SoundwellUiTheme.FitReferenceArea(scaler);
             canvasObject.AddComponent<GraphicRaycaster>();
 
             var holder = new GameObject("ST04 Echo Valley bottom panel",

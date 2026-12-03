@@ -175,7 +175,7 @@ namespace Rpg.Soundwell
             var scaler = canvasObject.AddComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scaler.referenceResolution = new Vector2(960f, 540f);
-            scaler.matchWidthOrHeight = 0.5f;
+            SoundwellUiTheme.FitReferenceArea(scaler);
             canvasObject.AddComponent<GraphicRaycaster>();
 
             var viewObject = new GameObject(gameObject.name + " authored view", typeof(RectTransform));

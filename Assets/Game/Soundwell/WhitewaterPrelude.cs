@@ -352,7 +352,7 @@ namespace Rpg.Soundwell
             stageScaler = canvas.gameObject.AddComponent<CanvasScaler>();
             stageScaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             stageScaler.referenceResolution = new Vector2(960f, 540f);
-            stageScaler.matchWidthOrHeight = 0.5f;
+            SoundwellUiTheme.FitReferenceArea(stageScaler);
             canvas.gameObject.AddComponent<GraphicRaycaster>();
             CreateFullCanvasNightBackdrop(canvas.transform);
 
@@ -561,7 +561,7 @@ namespace Rpg.Soundwell
 
             if (aspect >= 2.55f)
             {
-                float halfHeight = 0.5f * Mathf.Sqrt(960f * 540f / aspect);
+                float halfHeight = 0.5f * SoundwellUiTheme.LogicalCanvasSize(aspect).y;
                 return new[]
                 {
                     new Vector2(0f, halfHeight - 30f),
@@ -601,7 +601,7 @@ namespace Rpg.Soundwell
 
             if (aspect >= 2.55f)
             {
-                float halfHeight = 0.5f * Mathf.Sqrt(960f * 540f / aspect);
+                float halfHeight = 0.5f * SoundwellUiTheme.LogicalCanvasSize(aspect).y;
                 return new[]
                 {
                     new Vector2(-125f, halfHeight - 245f),
@@ -615,12 +615,26 @@ namespace Rpg.Soundwell
             };
         }
 
+        // A screen shape to lay out for instead of the live screen's (the
+        // capture matrix in tests); zero follows the screen.
+        private float layoutAspectOverride;
+
+        /// <summary>
+        /// Lay the stage out for a screen of this shape (tests capture each
+        /// supported shape); zero or less goes back to the live screen.
+        /// </summary>
+        public void LayoutForAspect(float aspect)
+        {
+            layoutAspectOverride = aspect > 0f && !float.IsInfinity(aspect) ? aspect : 0f;
+            RefreshStageLayout(true);
+        }
+
         private void RefreshStageLayout(bool force = false)
         {
             if (title == null || stageSubtitle == null || exit == null)
                 return;
-            float aspect = (float)Mathf.Max(1, Screen.width) /
-                Mathf.Max(1, Screen.height);
+            float aspect = layoutAspectOverride > 0f ? layoutAspectOverride :
+                (float)Mathf.Max(1, Screen.width) / Mathf.Max(1, Screen.height);
             if (!force && Mathf.Abs(lastStageLayoutAspect - aspect) < 0.01f)
                 return;
             lastStageLayoutAspect = aspect;
@@ -642,7 +656,7 @@ namespace Rpg.Soundwell
 
             // In portrait, constrain narrative copy to the actual Canvas
             // width instead of letting labels bleed behind the entry screen.
-            float logicalWidth = Mathf.Sqrt(960f * 540f * aspect);
+            float logicalWidth = SoundwellUiTheme.LogicalCanvasSize(aspect).x;
             bool portrait = aspect <= 0.95f;
             float textWidth = Mathf.Max(240f, logicalWidth - 30f);
             title.rectTransform.SetSizeWithCurrentAnchors(
@@ -1494,7 +1508,7 @@ namespace Rpg.Soundwell
 
             SetDefenseOverlayHidden(false);
             if (stageScaler != null)
-                stageScaler.matchWidthOrHeight = 0.5f;
+                SoundwellUiTheme.FitReferenceArea(stageScaler);
             if (playerFigure != null)
             {
                 playerFigure.color = Color.white;
@@ -1507,7 +1521,7 @@ namespace Rpg.Soundwell
         private void FitDefenseStage()
         {
             if (stageScaler != null)
-                stageScaler.matchWidthOrHeight = Screen.width * 9f < Screen.height * 16f ? 0f : 1f;
+                SoundwellUiTheme.FitReferenceArea(stageScaler);
         }
 
         // ORK resolves the exchange. These positions and poses only affect
@@ -1697,13 +1711,12 @@ namespace Rpg.Soundwell
         }
 
         // The ending must always offer a clickable return to the entry
-        // screen. The 960x540 CanvasScaler uses the geometric mean of width
-        // and height; fixed y=-190 slips below the viewport on 32:9 screens.
+        // screen, kept inside the logical canvas of every screen shape.
         private static Vector2 EpilogueExitPosition(float aspect)
         {
             if (float.IsNaN(aspect) || float.IsInfinity(aspect) || aspect <= 0f)
                 aspect = 16f / 9f;
-            float halfHeight = 0.5f * Mathf.Sqrt(960f * 540f / aspect);
+            float halfHeight = 0.5f * SoundwellUiTheme.LogicalCanvasSize(aspect).y;
             // A 29px button retains 12px of visible bottom breathing room.
             return new Vector2(0f, Mathf.Max(-190f,
                 -halfHeight + 14.5f + 12f));

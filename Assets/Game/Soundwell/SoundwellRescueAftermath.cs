@@ -102,7 +102,7 @@ namespace Rpg.Soundwell
             var scale = hud.GetComponent<CanvasScaler>();
             scale.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scale.referenceResolution = new Vector2(960, 540);
-            scale.matchWidthOrHeight = 0.5f;
+            SoundwellUiTheme.FitReferenceArea(scale);
             var strip = SoundwellUiTheme.CreatePanel(hud.transform, "Evacuation dialogue",
                 Vector2.zero, SoundwellUiTheme.DefaultBackdropColor);
             strip.rectTransform.anchorMin = Vector2.zero;

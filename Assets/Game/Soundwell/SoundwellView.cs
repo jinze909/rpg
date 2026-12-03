@@ -396,7 +396,7 @@ namespace Rpg.Soundwell
             scaler.referenceResolution = new Vector2(960f, 540f);
             // Balance width and height scaling so a portrait viewport does not
             // shrink every action target to a tiny fraction of the reference UI.
-            scaler.matchWidthOrHeight = 0.5f;
+            SoundwellUiTheme.FitReferenceArea(scaler);
             actionCanvas.gameObject.AddComponent<GraphicRaycaster>();
 
             // Read-only player-facing status, sourced exclusively from ORK combatants.
@@ -409,7 +409,7 @@ namespace Rpg.Soundwell
             var battleScaler = battleCanvas.gameObject.AddComponent<CanvasScaler>();
             battleScaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             battleScaler.referenceResolution = new Vector2(960f, 540f);
-            battleScaler.matchWidthOrHeight = 0.5f;
+            SoundwellUiTheme.FitReferenceArea(battleScaler);
             battleReadout = AddLabel(battleCanvas.transform, "", 17, Ink,
                 Vector2.zero, new Vector2(460f, 195f));
             battleReadout.gameObject.name = "Soundwell ORK battle readout";

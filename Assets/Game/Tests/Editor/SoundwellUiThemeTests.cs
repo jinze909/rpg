@@ -70,6 +70,50 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void EveryScreenShapeGetsTheWholeReferenceArea()
+        {
+            // 1920x1080, 2560x1440, 3840x2160, 1366x768, 1280x800, 1920x1200,
+            // 2560x1600, 1024x768, 2560x1080, 3440x1440, 5120x1440.
+            int[,] screens =
+            {
+                { 1920, 1080 }, { 2560, 1440 }, { 3840, 2160 }, { 1366, 768 }, { 1280, 800 },
+                { 1920, 1200 }, { 2560, 1600 }, { 1024, 768 }, { 2560, 1080 }, { 3440, 1440 },
+                { 5120, 1440 }
+            };
+            for (int i = 0; i < screens.GetLength(0); i++)
+            {
+                float aspect = (float)screens[i, 0] / screens[i, 1];
+                Vector2 canvas = SoundwellUiTheme.LogicalCanvasSize(aspect);
+                string screen = screens[i, 0] + "x" + screens[i, 1];
+                Assert.That(canvas.x, Is.GreaterThanOrEqualTo(960f - 0.01f), screen);
+                Assert.That(canvas.y, Is.GreaterThanOrEqualTo(540f - 0.01f), screen);
+                Assert.That(canvas.x / canvas.y, Is.EqualTo(aspect).Within(0.001f), screen);
+                Assert.That(Mathf.Min(canvas.x - 960f, canvas.y - 540f), Is.LessThan(0.01f),
+                    screen + ": the spare room goes to one side only.");
+            }
+            Assert.That(SoundwellUiTheme.LogicalCanvasSize(21f / 9f).y, Is.EqualTo(540f).Within(0.01f),
+                "21:9 keeps the full height (the old 0.5 match left 467).");
+            Assert.That(SoundwellUiTheme.LogicalCanvasSize(4f / 3f).x, Is.EqualTo(960f).Within(0.01f),
+                "4:3 keeps the full width (the old 0.5 match left 832).");
+            Assert.That(SoundwellUiTheme.LogicalCanvasSize(float.NaN), Is.EqualTo(new Vector2(960f, 540f)));
+
+            var root = new GameObject("UiTheme screen fit test");
+            GameObject canvasObject = null;
+            try
+            {
+                canvasObject = SoundwellUiTheme.CreateOverlayCanvas(root.transform, "Fit canvas", 134, out _);
+                var scaler = canvasObject.GetComponent<CanvasScaler>();
+                Assert.That(scaler.screenMatchMode, Is.EqualTo(CanvasScaler.ScreenMatchMode.Expand));
+                Assert.That(scaler.referenceResolution, Is.EqualTo(new Vector2(960f, 540f)));
+            }
+            finally
+            {
+                SoundwellUiTheme.SafeDestroyCanvas(canvasObject);
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
         public void ApplyViewportAspectScaleHandlesPortraitUltrawideAndInvalidValues()
         {
             var root = new GameObject("UiTheme aspect test");
@@ -82,15 +126,20 @@ namespace Rpg.Tests.Editor
                 SoundwellUiTheme.ApplyViewportAspectScale(authored, 16f / 9f);
                 Assert.That(authored.localScale.x, Is.EqualTo(1f).Within(0.001f));
 
-                SoundwellUiTheme.ApplyViewportAspectScale(authored, 9f / 16f);
-                Assert.That(authored.localScale.x, Is.LessThan(1f));
-                Assert.That(authored.localScale.x, Is.GreaterThan(0f));
+                // The Expand fit keeps the whole reference area on screen,
+                // so portrait and ultrawide panels keep their full size.
+                foreach (float aspect in new[] { 9f / 16f, 4f / 3f, 16f / 10f, 21f / 9f, 32f / 9f })
+                {
+                    authored.localScale = new Vector3(0.5f, 0.5f, 1f);
+                    SoundwellUiTheme.ApplyViewportAspectScale(authored, aspect);
+                    Assert.That(authored.localScale.x, Is.EqualTo(1f).Within(0.001f), aspect.ToString());
+                }
 
-                float portraitScale = authored.localScale.x;
+                authored.localScale = new Vector3(0.75f, 0.75f, 1f);
                 SoundwellUiTheme.ApplyViewportAspectScale(authored, 0f);
                 SoundwellUiTheme.ApplyViewportAspectScale(authored, float.NaN);
                 SoundwellUiTheme.ApplyViewportAspectScale(authored, float.PositiveInfinity);
-                Assert.That(authored.localScale.x, Is.EqualTo(portraitScale));
+                Assert.That(authored.localScale.x, Is.EqualTo(0.75f), "Invalid aspects leave the panel alone.");
             }
             finally
             {

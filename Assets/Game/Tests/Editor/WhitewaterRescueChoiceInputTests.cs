@@ -176,8 +176,8 @@ namespace Rpg.Tests.Editor
             {
                 var slots = (Vector2[])layout.Invoke(null, new object[] { aspect });
                 Assert.That(slots.Length, Is.EqualTo(2));
-                float halfWidth = 0.5f * Mathf.Sqrt(960f * 540f * aspect);
-                float halfHeight = 0.5f * Mathf.Sqrt(960f * 540f / aspect);
+                float halfWidth = 0.5f * SoundwellUiTheme.LogicalCanvasSize(aspect).x;
+                float halfHeight = 0.5f * SoundwellUiTheme.LogicalCanvasSize(aspect).y;
                 foreach (Vector2 position in slots)
                 {
                     Assert.That(Mathf.Abs(position.x) + 116f,
