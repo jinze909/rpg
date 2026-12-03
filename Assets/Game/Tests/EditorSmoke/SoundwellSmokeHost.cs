@@ -1894,7 +1894,8 @@ namespace Rpg.Soundwell
                     scaler.enabled = true;
                 }
                 FinishStoryCaptureLayout(canvas);
-                camera.Render();
+                using (ResolveEditModeButtonTints(canvas))
+                    camera.Render();
 
                 RenderTexture.active = target;
                 frame.ReadPixels(new Rect(0, 0, width, height), 0, 0);
@@ -1969,6 +1970,51 @@ namespace Rpg.Soundwell
             Require(sprite.pixelsPerUnit == 16f && sprite.texture.filterMode == FilterMode.Point &&
                 Mathf.RoundToInt(sprite.rect.width) == 16 && Mathf.RoundToInt(sprite.rect.height) == 24,
                 $"The live Soundwell beast frame must remain a 16x24 Point-filtered 16-PPU sprite: {stage}.");
+        }
+
+        // Edit-mode camera captures can happen before uGUI has advanced a
+        // ColorTint transition. A still-white multiplier then washes out the
+        // story button text. Finish only those pending tints, only for the
+        // render, and leave all real Play Mode frames untouched.
+        public static IDisposable ResolveEditModeButtonTints(Canvas canvas)
+        {
+            var scope = new CaptureButtonTints();
+            if (Application.isPlaying || canvas == null)
+                return scope;
+            GameObject selected = EventSystem.current != null
+                ? EventSystem.current.currentSelectedGameObject : null;
+            foreach (Button button in canvas.GetComponentsInChildren<Button>(false))
+            {
+                if (!button.isActiveAndEnabled || button.transition != Selectable.Transition.ColorTint ||
+                    button.targetGraphic == null)
+                    continue;
+                CanvasRenderer renderer = button.targetGraphic.canvasRenderer;
+                Color prior = renderer.GetColor();
+                if (prior != Color.white || scope.Prior.ContainsKey(renderer))
+                    continue;
+                ColorBlock colors = button.colors;
+                Color tint = !button.IsInteractable() ? colors.disabledColor
+                    : button.gameObject == selected ? colors.selectedColor : colors.normalColor;
+                tint *= colors.colorMultiplier;
+                if (tint == prior)
+                    continue;
+                scope.Prior.Add(renderer, prior);
+                renderer.SetColor(tint);
+            }
+            return scope;
+        }
+
+        private sealed class CaptureButtonTints : IDisposable
+        {
+            public readonly Dictionary<CanvasRenderer, Color> Prior = new Dictionary<CanvasRenderer, Color>();
+
+            public void Dispose()
+            {
+                foreach (var entry in Prior)
+                    if (entry.Key != null)
+                        entry.Key.SetColor(entry.Value);
+                Prior.Clear();
+            }
         }
 
         private static void FinishStoryCaptureLayout(Canvas canvas)
@@ -2065,7 +2111,8 @@ namespace Rpg.Soundwell
                 canvas.worldCamera = camera;
                 canvas.planeDistance = 1f;
                 FinishStoryCaptureLayout(canvas);
-                camera.Render();
+                using (ResolveEditModeButtonTints(canvas))
+                    camera.Render();
 
                 RenderTexture.active = target;
                 frame.ReadPixels(new Rect(0, 0, width, height), 0, 0);
