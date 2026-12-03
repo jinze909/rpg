@@ -3,9 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
-#if ENABLE_INPUT_SYSTEM
 using UnityEngine.InputSystem.UI;
-#endif
 
 namespace Rpg.Soundwell
 {
@@ -34,26 +32,6 @@ namespace Rpg.Soundwell
     /// </summary>
     public sealed class RpgMapPlayModeController : MonoBehaviour
     {
-        private static readonly KeyCode[] ModalHotkeyOrder =
-        {
-            KeyCode.J,
-            KeyCode.M,
-            KeyCode.B,
-            KeyCode.K,
-            KeyCode.T,
-            KeyCode.N,
-            KeyCode.O,
-            KeyCode.L,
-            KeyCode.U,
-            KeyCode.C,
-            KeyCode.H,
-            KeyCode.V,
-            KeyCode.P,
-            KeyCode.X,
-            KeyCode.G,
-            KeyCode.Y
-        };
-
         [SerializeField] private RpgWorldMapId initialMapId = RpgWorldMapId.Soundwell;
         [SerializeField] private bool autoInitializeOnStart = true;
 
@@ -70,6 +48,7 @@ namespace Rpg.Soundwell
         private float _elapsedPlaySeconds;
         private bool _initialized;
         private bool _allowWorldHudInput;
+        private bool _ownsWorldInputContext;
         private string _lastAutoSaveStatusZh = string.Empty;
         private string _lastDangerVictoryBannerZh = string.Empty;
 
@@ -85,6 +64,8 @@ namespace Rpg.Soundwell
         public string LastAutoSaveStatusZh => _lastAutoSaveStatusZh;
         public string LastDangerVictoryBannerZh => _lastDangerVictoryBannerZh;
 
+        // Default keyboard key for each modal. Live input reads the
+        // World/Modal* actions of the project action asset (rebindable).
         public static bool TryResolveModalHotkey(KeyCode key, out RpgMapModalKind modalKind)
         {
             switch (key)
@@ -200,17 +181,21 @@ namespace Rpg.Soundwell
                 UnityEngine.Object.FindFirstObjectByType<EventSystem>() == null)
             {
                 _uiRoot.AddComponent<EventSystem>();
-#if ENABLE_INPUT_SYSTEM
                 _uiRoot.AddComponent<InputSystemUIInputModule>();
-#elif ENABLE_LEGACY_INPUT_MANAGER
-                _uiRoot.AddComponent<StandaloneInputModule>();
-#endif
             }
 
             _lastAutoSaveStatusZh = string.Empty;
             _lastDangerVictoryBannerZh = string.Empty;
             _allowWorldHudInput = true;
             _initialized = true;
+
+            // Live play reads the project's action asset (player remaps and
+            // gamepads); edit-mode tests drive ProcessInputFrame directly.
+            if (Application.isPlaying)
+            {
+                SoundwellInputAdapter.SetWorldMapContext();
+                _ownsWorldInputContext = true;
+            }
         }
 
         public bool TryResolveActiveDangerVictory(
@@ -349,6 +334,11 @@ namespace Rpg.Soundwell
         {
             _initialized = false;
             _allowWorldHudInput = false;
+            if (_ownsWorldInputContext)
+            {
+                _ownsWorldInputContext = false;
+                SoundwellInputAdapter.ReleaseWorldMapContext();
+            }
             _supplyHotbarHud?.Dispose();
             _supplyHotbarHud = null;
             _supplyHotbarInputGroup = null;
@@ -382,38 +372,10 @@ namespace Rpg.Soundwell
             }
         }
 
-        private static RpgMapInputFrame PollHardwareInput()
-        {
-            var frame = new RpgMapInputFrame();
-#if ENABLE_LEGACY_INPUT_MANAGER
-            float h = Input.GetAxisRaw("Horizontal");
-            float v = Input.GetAxisRaw("Vertical");
-            frame.Move = new Vector2(h, v);
-            frame.Sprint = Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift);
-            frame.InteractPressed = Input.GetKeyDown(KeyCode.E) || Input.GetKeyDown(KeyCode.Space);
-            frame.ToggleOverviewMapPressed = Input.GetKeyDown(KeyCode.Tab);
-            frame.QuickAutoSavePressed = Input.GetKeyDown(KeyCode.F5);
-            frame.CloseModalPressed = Input.GetKeyDown(KeyCode.Escape);
-            frame.ReconPulsePressed = Input.GetKeyDown(KeyCode.R);
-
-            if (Input.GetKeyDown(KeyCode.Alpha1)) frame.RequestedSupplySlotIndex = 1;
-            else if (Input.GetKeyDown(KeyCode.Alpha2)) frame.RequestedSupplySlotIndex = 2;
-            else if (Input.GetKeyDown(KeyCode.Alpha3)) frame.RequestedSupplySlotIndex = 3;
-            else if (Input.GetKeyDown(KeyCode.Alpha4)) frame.RequestedSupplySlotIndex = 4;
-            else if (Input.GetKeyDown(KeyCode.Alpha5)) frame.RequestedSupplySlotIndex = 5;
-            else if (Input.GetKeyDown(KeyCode.Alpha6)) frame.RequestedSupplySlotIndex = 6;
-
-            for (int i = 0; i < ModalHotkeyOrder.Length; i++)
-            {
-                if (Input.GetKeyDown(ModalHotkeyOrder[i]) &&
-                    TryResolveModalHotkey(ModalHotkeyOrder[i], out RpgMapModalKind modalKind))
-                {
-                    frame.RequestedModalToggle = modalKind;
-                    break;
-                }
-            }
-#endif
-            return frame;
-        }
+        // M2: the only hardware source is the project's Input System action
+        // asset via SoundwellInputAdapter (Gameplay Move/Ring/Back/ToggleMenu
+        // plus World actions), never the legacy UnityEngine.Input API.
+        private static RpgMapInputFrame PollHardwareInput() =>
+            SoundwellInputAdapter.ReadWorldMap();
     }
 }

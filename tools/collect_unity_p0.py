@@ -190,6 +190,8 @@ ADDITIONAL_SOUNDWELL_TESTS = {
             "Rpg.Tests.Editor.SoundwellInputSystemTests.GamepadSubmitOnFocusedEntrySfxButtonDoesNotStartTheTrial",
         "WhitewaterCableRepairRequiresRealGamepadStickAndFreshSouthPress":
             "Rpg.Tests.Editor.SoundwellInputSystemTests.WhitewaterCableRepairRequiresRealGamepadStickAndFreshSouthPress",
+        "LargeMapControllerPollsWorldActionsFromTheProjectAsset":
+            "Rpg.Tests.Editor.SoundwellInputSystemTests.LargeMapControllerPollsWorldActionsFromTheProjectAsset",
     },
     "Assets/Game/Tests/Editor/WhitewaterRescueChoiceInputTests.cs": {
         "PlayerAndSoldierRescuesBothRequireAnEarnedStationInteraction":

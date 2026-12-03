@@ -1844,5 +1844,200 @@ namespace Rpg.Tests.Editor
 
             yield return new ExitPlayMode();
         }
+
+        [Test]
+        public void LargeMapModalActionsKeepTheControllerDefaultHotkeys()
+        {
+            // The 16 large-map modal hotkeys moved from legacy KeyCode polling
+            // to World/Modal* actions. Their authored keyboard defaults must
+            // stay the keys the controller and quick-menu dock advertise.
+            SoundwellInputAdapter.ValidateActionAsset();
+            var world = Resources.Load<InputActionAsset>("Input/SoundwellControls")
+                .FindActionMap("World", true);
+            var seen = new System.Collections.Generic.HashSet<RpgMapModalKind>();
+            foreach (KeyCode key in new[]
+            {
+                KeyCode.J, KeyCode.M, KeyCode.B, KeyCode.K, KeyCode.T, KeyCode.N, KeyCode.O, KeyCode.L,
+                KeyCode.U, KeyCode.C, KeyCode.H, KeyCode.V, KeyCode.P, KeyCode.X, KeyCode.G, KeyCode.Y
+            })
+            {
+                Assert.That(RpgMapPlayModeController.TryResolveModalHotkey(key, out RpgMapModalKind kind), Is.True);
+                Assert.That(seen.Add(kind), Is.True);
+                InputAction action = world.FindAction("Modal" + kind, true);
+                string path = "<Keyboard>/" + key.ToString().ToLowerInvariant();
+                Assert.That(action.bindings.Any(b => b.path == path), Is.True,
+                    "World/Modal" + kind + " must default to " + path + ".");
+            }
+            Assert.That(seen.Count, Is.EqualTo(16));
+        }
+
+        [UnityTest]
+        public IEnumerator LargeMapControllerPollsWorldActionsFromTheProjectAsset()
+        {
+            // M2: RpgMapPlayModeController's live hardware poll must read the
+            // Input System action asset (remaps and gamepads), not legacy
+            // UnityEngine.Input. Drive real devices through the real poll.
+            EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            yield return new EnterPlayMode(expectDomainReload: true);
+            var input = new InputTestFixture();
+            input.Setup();
+            var poll = typeof(RpgMapPlayModeController).GetMethod("PollHardwareInput",
+                System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static);
+            Assert.That(poll, Is.Not.Null);
+            var host = new GameObject("M2 large-map live input regression");
+            var ctrl = host.AddComponent<RpgMapPlayModeController>();
+            var ring = Resources.Load<InputActionAsset>("Input/SoundwellControls")
+                .FindActionMap("Gameplay", true).FindAction("Ring", true);
+            int ringKey = Enumerable.Range(0, ring.bindings.Count)
+                .Single(i => ring.bindings[i].path == "<Keyboard>/e");
+            string priorRingOverride = ring.bindings[ringKey].overridePath;
+            try
+            {
+                Keyboard keyboard = InputSystem.AddDevice<Keyboard>();
+                Gamepad pad = InputSystem.AddDevice<Gamepad>();
+                ctrl.Initialize(overrideMap: RpgWorldMapId.Soundwell,
+                    saveStorage: new RpgMapInMemorySaveSlotStorage(),
+                    overrideTileSlices: new Sprite[] { null });
+                Assert.That(SoundwellInputAdapter.IsWorldMapContextActive, Is.True,
+                    "A live controller owns the World input context.");
+                Assert.That(SoundwellInputAdapter.IsGameplayContextActive, Is.False);
+
+                RpgMapInputFrame frame = (RpgMapInputFrame)poll.Invoke(null, null);
+                Assert.That(frame.Move, Is.EqualTo(Vector2.zero));
+                Assert.That(frame.InteractPressed || frame.CloseModalPressed ||
+                    frame.RequestedSupplySlotIndex != 0 ||
+                    frame.RequestedModalToggle != RpgMapModalKind.None, Is.False);
+
+                // Keyboard defaults keep the former hotkeys.
+                input.Press(keyboard.wKey);
+                input.Press(keyboard.leftShiftKey);
+                InputSystem.Update();
+                frame = (RpgMapInputFrame)poll.Invoke(null, null);
+                Assert.That(frame.Move.y, Is.GreaterThan(0.5f), "W must move up through Gameplay/Move.");
+                Assert.That(frame.Sprint, Is.True, "Shift must sprint through World/Sprint.");
+                input.Release(keyboard.wKey);
+                input.Release(keyboard.leftShiftKey);
+                InputSystem.Update();
+
+                var keyCases = new (UnityEngine.InputSystem.Controls.KeyControl Key, System.Func<RpgMapInputFrame, bool> Check, string Label)[]
+                {
+                    (keyboard.eKey, f => f.InteractPressed, "E interact"),
+                    (keyboard.spaceKey, f => f.InteractPressed, "Space interact"),
+                    (keyboard.tabKey, f => f.ToggleOverviewMapPressed, "Tab overview"),
+                    (keyboard.f5Key, f => f.QuickAutoSavePressed, "F5 quick save"),
+                    (keyboard.rKey, f => f.ReconPulsePressed, "R recon pulse"),
+                    (keyboard.digit3Key, f => f.RequestedSupplySlotIndex == 3, "3 supply slot"),
+                    (keyboard.digit6Key, f => f.RequestedSupplySlotIndex == 6, "6 supply slot"),
+                    (keyboard.yKey, f => f.RequestedModalToggle == RpgMapModalKind.TravelItinerary, "Y itinerary"),
+                    (keyboard.escapeKey, f => f.CloseModalPressed, "Escape close"),
+                };
+                foreach (var keyCase in keyCases)
+                {
+                    input.Press(keyCase.Key);
+                    InputSystem.Update();
+                    frame = (RpgMapInputFrame)poll.Invoke(null, null);
+                    Assert.That(keyCase.Check(frame), Is.True, keyCase.Label);
+                    input.Release(keyCase.Key);
+                    InputSystem.Update();
+                    frame = (RpgMapInputFrame)poll.Invoke(null, null);
+                    Assert.That(keyCase.Check(frame), Is.False, keyCase.Label + " is a press, not a hold");
+                }
+
+                // The polled frame drives the real controller: J opens the
+                // journal modal and Escape closes it, as the legacy keys did.
+                input.Press(keyboard.jKey);
+                InputSystem.Update();
+                frame = (RpgMapInputFrame)poll.Invoke(null, null);
+                Assert.That(frame.RequestedModalToggle, Is.EqualTo(RpgMapModalKind.QuestJournal));
+                ctrl.ProcessInputFrame(frame, 0.02f);
+                Assert.That(ctrl.MenuRouter.ActiveModal, Is.EqualTo(RpgMapModalKind.QuestJournal));
+                input.Release(keyboard.jKey);
+                InputSystem.Update();
+                input.Press(keyboard.escapeKey);
+                InputSystem.Update();
+                ctrl.ProcessInputFrame((RpgMapInputFrame)poll.Invoke(null, null), 0.02f);
+                Assert.That(ctrl.MenuRouter.HasAnyModalOpen, Is.False);
+                input.Release(keyboard.escapeKey);
+                InputSystem.Update();
+
+                // Gamepad support now exists for the map's world actions.
+                input.Set(pad.leftStick, Vector2.right);
+                InputSystem.Update();
+                frame = (RpgMapInputFrame)poll.Invoke(null, null);
+                Assert.That(frame.Move.x, Is.GreaterThan(0.5f), "Left stick must move on the large map.");
+                input.Set(pad.leftStick, Vector2.zero);
+                InputSystem.Update();
+                var padCases = new (UnityEngine.InputSystem.Controls.ButtonControl Button, System.Func<RpgMapInputFrame, bool> Check, string Label)[]
+                {
+                    (pad.buttonSouth, f => f.InteractPressed, "Pad South interact"),
+                    (pad.buttonEast, f => f.CloseModalPressed, "Pad East close"),
+                    (pad.startButton, f => f.ToggleOverviewMapPressed, "Pad Start overview"),
+                    (pad.buttonNorth, f => f.ReconPulsePressed, "Pad North recon"),
+                    (pad.selectButton, f => f.QuickAutoSavePressed, "Pad Select quick save"),
+                    (pad.leftShoulder, f => f.RequestedSupplySlotIndex == 1, "Pad LB slot 1"),
+                    (pad.leftTrigger, f => f.RequestedSupplySlotIndex == 3, "Pad LT slot 3"),
+                    (pad.leftStickButton, f => f.Sprint, "Pad L3 sprint"),
+                };
+                foreach (var padCase in padCases)
+                {
+                    input.Press(padCase.Button);
+                    InputSystem.Update();
+                    frame = (RpgMapInputFrame)poll.Invoke(null, null);
+                    Assert.That(padCase.Check(frame), Is.True, padCase.Label);
+                    input.Release(padCase.Button);
+                    InputSystem.Update();
+                }
+
+                // A held Tab used to reach the map cannot replay as an
+                // overview toggle; its release rearms the next real press.
+                input.Press(keyboard.tabKey);
+                InputSystem.Update();
+                SoundwellInputAdapter.SetWorldMapContext();
+                InputSystem.Update();
+                Assert.That(((RpgMapInputFrame)poll.Invoke(null, null)).ToggleOverviewMapPressed, Is.False);
+                input.Release(keyboard.tabKey);
+                InputSystem.Update();
+                Assert.That(((RpgMapInputFrame)poll.Invoke(null, null)).ToggleOverviewMapPressed, Is.False);
+                input.Press(keyboard.tabKey);
+                InputSystem.Update();
+                Assert.That(((RpgMapInputFrame)poll.Invoke(null, null)).ToggleOverviewMapPressed, Is.True);
+                input.Release(keyboard.tabKey);
+                InputSystem.Update();
+
+                // A player remap of the shared Gameplay/Ring applies to the map.
+                SoundwellInputAdapter.SetUiContext();
+                // F7 is unused by every World action, so only Ring can fire.
+                ring.ApplyBindingOverride(ringKey, "<Keyboard>/f7");
+                SoundwellInputAdapter.SetWorldMapContext();
+                input.Press(keyboard.eKey);
+                InputSystem.Update();
+                Assert.That(((RpgMapInputFrame)poll.Invoke(null, null)).InteractPressed, Is.False,
+                    "The superseded E key cannot interact after remapping.");
+                input.Release(keyboard.eKey);
+                InputSystem.Update();
+                input.Press(keyboard.f7Key);
+                InputSystem.Update();
+                Assert.That(((RpgMapInputFrame)poll.Invoke(null, null)).InteractPressed, Is.True,
+                    "The remapped key must interact on the large map.");
+                input.Release(keyboard.f7Key);
+                InputSystem.Update();
+
+                ctrl.Shutdown();
+                Assert.That(SoundwellInputAdapter.IsWorldMapContextActive, Is.False,
+                    "Shutting the map down releases its World input context.");
+            }
+            finally
+            {
+                SoundwellInputAdapter.SetUiContext();
+                if (priorRingOverride == null)
+                    ring.RemoveBindingOverride(ringKey);
+                else
+                    ring.ApplyBindingOverride(ringKey, priorRingOverride);
+                Object.Destroy(host);
+                input.TearDown();
+            }
+
+            yield return new ExitPlayMode();
+        }
     }
 }

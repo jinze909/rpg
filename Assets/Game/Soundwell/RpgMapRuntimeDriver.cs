@@ -22,6 +22,7 @@ namespace Rpg.Soundwell
         private readonly Dictionary<string, int> _fallbackStore = new Dictionary<string, int>(StringComparer.Ordinal);
         private readonly List<string> _recentToasts = new List<string>();
         private RpgMapGrandRuntimeFacade _facade;
+        private bool _ownsWorldInputContext;
 
         public RpgMapGrandRuntimeFacade Facade => _facade;
         public bool IsInitialized => _facade != null && !_facade.IsDisposed;
@@ -87,21 +88,23 @@ namespace Rpg.Soundwell
                 return;
             }
 
-            Vector2 move = Vector2.zero;
-            bool sprint = false;
-            bool interact = false;
-            bool toggleJournal = false;
-            bool toggleOverview = false;
+            // Only a standalone driver (no menu router) owns world input.
+            // Acquire it on its first live frame, not in Initialize: a router
+            // disables AutomaticFrameUpdates right after construction.
+            if (!_ownsWorldInputContext)
+            {
+                SoundwellInputAdapter.SetWorldMapContext();
+                _ownsWorldInputContext = true;
+            }
 
-#if ENABLE_LEGACY_INPUT_MANAGER
-            move = new Vector2(Input.GetAxisRaw("Horizontal"), Input.GetAxisRaw("Vertical"));
-            sprint = Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift);
-            interact = Input.GetKeyDown(KeyCode.E) || Input.GetKeyDown(KeyCode.Space);
-            toggleJournal = Input.GetKeyDown(KeyCode.J);
-            toggleOverview = Input.GetKeyDown(KeyCode.M);
-#endif
-
-            TickFrame(move, Time.deltaTime, sprint, interact, toggleJournal, toggleOverview);
+            // Standalone driver input comes from the project action asset
+            // (World context, same as RpgMapPlayModeController): J opens the
+            // journal (World/ModalQuestJournal) and M the overview map
+            // (World/ModalWorldAtlas), keeping the former default keys.
+            RpgMapInputFrame frame = SoundwellInputAdapter.ReadWorldMap();
+            TickFrame(frame.Move, Time.deltaTime, frame.Sprint, frame.InteractPressed,
+                frame.RequestedModalToggle == RpgMapModalKind.QuestJournal,
+                frame.RequestedModalToggle == RpgMapModalKind.WorldAtlas);
         }
 
         public RpgMapEffectiveExplorationModifiers TickFrame(
@@ -180,6 +183,12 @@ namespace Rpg.Soundwell
 
         public void Shutdown()
         {
+            if (_ownsWorldInputContext)
+            {
+                _ownsWorldInputContext = false;
+                SoundwellInputAdapter.ReleaseWorldMapContext();
+            }
+
             if (_facade != null)
             {
                 _facade.Dispose();
