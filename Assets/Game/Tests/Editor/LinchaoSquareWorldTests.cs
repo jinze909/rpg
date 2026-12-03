@@ -116,6 +116,46 @@ namespace Rpg.Tests.Editor
             }
         }
 
+        [Test]
+        public void OnlyTheWorldCameraDrawsWhileTheTownIsUp()
+        {
+            // M3: one camera draws the game at a time. The Bootstrap camera
+            // keeps existing (Camera.main stays valid) but renders nothing
+            // until the world is disposed.
+            var root = new GameObject("Linchao single camera probe");
+            var mainObject = new GameObject("Bootstrap main camera probe", typeof(Camera));
+            LinchaoSquareWorld world = null;
+            try
+            {
+                mainObject.tag = "MainCamera";
+                Camera main = mainObject.GetComponent<Camera>();
+                main.cullingMask = ~0;
+                var canvas = new GameObject("M00 memorial square canvas", typeof(RectTransform), typeof(Canvas))
+                    .GetComponent<Canvas>();
+                canvas.transform.SetParent(root.transform, false);
+                var view = new GameObject("M00 responsive authored view", typeof(RectTransform));
+                view.transform.SetParent(canvas.transform, false);
+                NewImage(view.transform, "M00 player", RpgPixelArtManifest.LoadDefault().FerryGuideIdle,
+                    new Vector2(-45f, 12f));
+
+                world = LinchaoSquareWorld.Attach(root.transform, view.transform);
+                Assert.That(world, Is.Not.Null);
+                Assert.That(world.SilencedMainCamera, Is.SameAs(Camera.main));
+                Assert.That(Camera.main.cullingMask, Is.EqualTo(0), "The Bootstrap camera draws nothing under the world.");
+                Assert.That(world.WorldCamera.depth, Is.GreaterThan(Camera.main.depth));
+
+                world.Dispose();
+                Assert.That(main.cullingMask, Is.EqualTo(~0), "Disposing the world gives the view back.");
+            }
+            finally
+            {
+                if (world != null)
+                    world.Dispose();
+                Object.DestroyImmediate(root);
+                Object.DestroyImmediate(mainObject);
+            }
+        }
+
         private static Image NewImage(Transform parent, string name, Sprite sprite, Vector2 position)
         {
             var go = new GameObject(name, typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
