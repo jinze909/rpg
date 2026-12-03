@@ -274,7 +274,9 @@ namespace Rpg.Soundwell
             continueButton.gameObject.SetActive(!completed && location != M02EvidenceLocation.Finished);
             if (OnLocation)
                 LayoutClueColumn();
-            if (!completed)
+            // While the player walks to the archive the canvas is hidden;
+            // a language change then must not select inside it.
+            if (!completed && !WalkingToArchive)
                 SoundwellInputAdapter.KeepDialogFocus(canvasObject.transform, PreferredFocusTarget);
         }
 

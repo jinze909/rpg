@@ -334,8 +334,21 @@ namespace Rpg.Soundwell
             Func<M02HarborPlace, Action, bool> walkTo = null;
             if (onLocation)
             {
-                M02HarborTown.TakePlace(backdrop, M02HarborPlace.HarborOffice);
-                walkTo = WalkHarborTo;
+                try
+                {
+                    M02HarborTown.TakePlace(backdrop, M02HarborPlace.HarborOffice);
+                    walkTo = WalkHarborTo;
+                }
+                catch (Exception exception)
+                {
+                    // The town could not take the office: the visit still
+                    // opens, on its cards, so M02 never stalls.
+                    Debug.LogWarning("M02 harbor office could not open on location: " + exception.Message);
+                    LeaveHarborTown();
+                    SoundwellInputAdapter.SetUiContext();
+                    onLocation = false;
+                    walkTo = null;
+                }
             }
             harborVisit = new M02HarborVisit(transform, recordedChoice, QueueQiQueNight, onLocation, walkTo);
         }
@@ -412,6 +425,8 @@ namespace Rpg.Soundwell
             if (harborVisit != null && harborVisit.IsWalking)
             {
                 sceneBackdrop = null;
+                // The walk left gameplay input on; the card needs UI input.
+                SoundwellInputAdapter.SetUiContext();
                 harborVisit.LeaveLocation();
             }
             if (qiQueWalkDebt.HasValue && qiQueNight == null && onFinished != null)
@@ -419,6 +434,7 @@ namespace Rpg.Soundwell
                 bool debtKnown = qiQueWalkDebt.Value;
                 qiQueWalkDebt = null;
                 sceneBackdrop = null;
+                SoundwellInputAdapter.SetUiContext();
                 OpenQiQueAtWarehouse(null, debtKnown);
             }
         }
@@ -661,6 +677,7 @@ namespace Rpg.Soundwell
             if (luJun != null && luJun.WalkingToInformant && campWalk == null)
             {
                 campWalk = null;
+                SoundwellInputAdapter.SetUiContext();
                 luJun.CancelInformantWalk();
             }
         }
