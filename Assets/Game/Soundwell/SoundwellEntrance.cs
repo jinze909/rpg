@@ -728,9 +728,12 @@ namespace Rpg.Soundwell
             // Backdrop bands: night sky, a faint horizon glow, dark water.
             Image sky = Backdrop(canvas, "Soundwell entry backdrop", Vector2.zero, Vector2.one,
                 new Color(0.03f, 0.05f, 0.08f, 1f));
-            Image horizon = Backdrop(canvas, "Soundwell entry horizon", new Vector2(0f, 0.28f),
-                new Vector2(1f, 0.36f), new Color(0.08f, 0.11f, 0.15f, 1f));
-            Image water = Backdrop(canvas, "Soundwell entry water", Vector2.zero, new Vector2(1f, 0.28f),
+            // The horizon is a thin glow low on the screen, under the return
+            // summary and above the settings row, so it never reads as a bar
+            // behind the control hint (it sat behind the footer before).
+            Image horizon = Backdrop(canvas, "Soundwell entry horizon", new Vector2(0f, 0.125f),
+                new Vector2(1f, 0.135f), new Color(0.16f, 0.15f, 0.13f, 1f));
+            Image water = Backdrop(canvas, "Soundwell entry water", Vector2.zero, new Vector2(1f, 0.125f),
                 new Color(0.02f, 0.06f, 0.09f, 1f));
             water.transform.SetAsFirstSibling();
             horizon.transform.SetAsFirstSibling();
