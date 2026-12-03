@@ -262,6 +262,12 @@ namespace Rpg.Tests.Editor
                 // GameView evidence: the player on foot beside the repair stall.
                 Assert.That(harbor.Explorer.TryPlaceAtWalkableTile(new Vector2Int(83, 30)), Is.True);
                 harbor.StepExploration(Vector2.zero, 0.1f);
+                // Placing the player there is a jump; give the following
+                // camera time to catch up before the frame is taken.
+                Transform heroOnFoot = harbor.HeroVisual.ActorObject.transform;
+                for (int settle = 0; settle < 120 &&
+                    Mathf.Abs(Camera.main.transform.position.x - heroOnFoot.position.x) > 1f; settle++)
+                    yield return new WaitForSecondsRealtime(0.05f);
                 yield return null;
                 yield return new WaitForEndOfFrame();
                 CaptureStoryGameView(owner.transform, "m05-red-salt-harbor-walk.png",
