@@ -24,11 +24,14 @@ namespace Rpg.Soundwell
         private readonly Func<ST01TheaterChoice, bool> canCommit;
         private Action<ST01TheaterChoice> onSubmit;
         private bool disposed;
+        private SoundwellDialoguePager pager;
         private bool submitting;
 
         public RectTransform Panel => panel;
         public Text Heading => heading;
         public Text Body => body;
+        /// <summary>Reads the case text a page at a time (presentation only).</summary>
+        public SoundwellDialoguePager Pager => pager;
         public Button RewriteButton => buttons[0];
         public Button ContractButton => buttons[1];
         public Button BoycottButton => buttons[2];
@@ -97,6 +100,16 @@ namespace Rpg.Soundwell
                 buttons[i].onClick.AddListener(() => OnClick(slot));
             }
 
+            // The case is read a page at a time at the panel's own size (no
+            // best-fit shrinking) and the choices wait for its last page. The
+            // heading names the case, not a speaker, so there is no nameplate.
+            pager = SoundwellDialoguePager.AttachScene(body, null, null, () =>
+            {
+                if (!disposed && !CanvasDestroyed())
+                    Refresh();
+            });
+            pager.HoldChoices(buttons);
+
             LayoutForViewportAspect((float)Mathf.Max(1, Screen.width) /
                 Mathf.Max(1, Screen.height));
             Refresh();
@@ -147,14 +160,29 @@ namespace Rpg.Soundwell
                 buttons[i].gameObject.SetActive(true);
                 buttons[i].interactable = allowed;
             }
+            if (pager != null)
+                pager.Sync();
             for (int i = 0; i < buttons.Length; i++)
             {
                 if (buttons[i].interactable)
                 {
-                    SoundwellInputAdapter.KeepDialogFocus(canvasObject.transform, buttons[i]);
+                    KeepFocus(buttons[i]);
                     break;
                 }
             }
+        }
+
+        // Read on before choosing: while another page waits, its next
+        // control keeps the focus instead of the scene's own choice.
+        private void KeepFocus(Button choice)
+        {
+            if (pager != null)
+            {
+                pager.Sync();
+                if (pager.HasMorePages && pager.NextButton.gameObject.activeInHierarchy)
+                    choice = pager.NextButton;
+            }
+            SoundwellInputAdapter.KeepDialogFocus(canvasObject.transform, choice);
         }
 
         private void OnClick(int index)

@@ -32,12 +32,15 @@ namespace Rpg.Soundwell
         private Action onRansomCountShown;
         private bool delivered;
         private bool disposed;
+        private SoundwellDialoguePager pager;
 
         public M00HanQiaoMeetingBeat CurrentBeat { get; private set; }
         public Text DialogueText => dialogue;
         public Text HeadingText => heading;
         public Image StageIcon => stageIcon;
         public Button ContinueButton => continueButton;
+        /// <summary>Reads Han Qiao's lines a page at a time (presentation only).</summary>
+        public SoundwellDialoguePager Pager => pager;
         public bool IsDisposed => disposed || CanvasDestroyed();
 
         public M00HanQiaoMeetingView(Transform parent,
@@ -88,6 +91,18 @@ namespace Rpg.Soundwell
                 ButtonFill, Ink);
             continueButton.onClick.AddListener(Continue);
 
+            // The meeting is read a page at a time at its own size rather
+            // than best-fit shrunk; the choices and Continue wait for the
+            // last page. The heading names the place, not the speaker, so
+            // there is no nameplate to follow.
+            pager = SoundwellDialoguePager.AttachScene(dialogue, null, null, () =>
+            {
+                if (!disposed && !CanvasDestroyed())
+                    Refresh();
+            });
+            pager.HoldChoices(choices);
+            pager.HoldChoices(continueButton);
+
             LayoutForViewportAspect((float)Mathf.Max(1, Screen.width) /
                 Mathf.Max(1, Screen.height));
             Refresh();
@@ -131,9 +146,14 @@ namespace Rpg.Soundwell
                 choices[i].gameObject.SetActive(!delivered && visible);
             }
             continueButton.gameObject.SetActive(!delivered && CurrentBeat.CanContinue);
+            if (pager != null)
+                pager.Sync();
             Button firstVisible = CurrentBeat.CanContinue ? continueButton : null;
             if (CurrentBeat.Choices.Length != 0)
                 firstVisible = choices[0];
+            // Read on before choosing: the next page comes first.
+            if (pager != null && pager.HasMorePages && pager.NextButton.gameObject.activeInHierarchy)
+                firstVisible = pager.NextButton;
             if (!delivered)
                 SoundwellInputAdapter.KeepDialogFocus(canvasObject.transform, firstVisible);
         }
