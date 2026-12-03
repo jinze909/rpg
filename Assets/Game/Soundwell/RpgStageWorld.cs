@@ -61,6 +61,10 @@ namespace Rpg.Soundwell
         private Transform stageRoot;
         private Transform worldRoot;
         private Camera worldCamera;
+        // M3: one camera draws the game. While this world is up the
+        // Bootstrap camera renders nothing; Dispose gives its view back.
+        private Camera silencedMainCamera;
+        private int silencedMainMask;
         private SoundwellCameraRig cameraRig;
         private Transform cameraFocus;
         private Transform cameraFrame;
@@ -88,6 +92,9 @@ namespace Rpg.Soundwell
         private bool disposed;
 
         public RpgStageMap Map => map;
+        /// <summary>The Bootstrap camera this world silenced, if any (tests).</summary>
+        public Camera SilencedMainCamera => silencedMainCamera;
+
         public Camera WorldCamera => worldCamera;
         public SoundwellCameraRig CameraRig => cameraRig;
         public Transform WorldRoot => worldRoot;
@@ -496,6 +503,12 @@ namespace Rpg.Soundwell
             worldCamera.farClipPlane = 40f;
             Camera main = Camera.main;
             worldCamera.depth = main != null ? main.depth + 1f : 1f;
+            if (main != null && main != worldCamera)
+            {
+                silencedMainCamera = main;
+                silencedMainMask = main.cullingMask;
+                main.cullingMask = 0;
+            }
 
             cameraRig = cameraObject.AddComponent<SoundwellCameraRig>();
             cameraRig.InitializeForWorldMap(worldCamera, cameraFocus, cameraFrame,
@@ -788,6 +801,9 @@ namespace Rpg.Soundwell
                 DestroyOwned(clip);
             ambienceClips.Clear();
             cameraRig?.Dispose();
+            if (silencedMainCamera != null && silencedMainCamera.cullingMask == 0)
+                silencedMainCamera.cullingMask = silencedMainMask;
+            silencedMainCamera = null;
             foreach (Tile tile in createdTiles)
                 DestroyOwned(tile);
             createdTiles.Clear();
