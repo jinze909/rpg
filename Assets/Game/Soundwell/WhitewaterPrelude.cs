@@ -108,6 +108,14 @@ namespace Rpg.Soundwell
         private Text instructions;
         private Text title;
         private Text stageSubtitle;
+        // The chapter title reads as a card that fades, not a caption left
+        // floating over the bridge for the whole prologue.
+        private Image chapterCard;
+        private float chapterShownAt = float.NegativeInfinity;
+        public const float ChapterCardSeconds = 5f;
+        private const float ChapterCardFadeSeconds = 0.8f;
+        /// <summary>The chapter card's current opacity (1 on arrival, 0 once faded).</summary>
+        public float ChapterCardAlpha { get; private set; } = 1f;
         private GameObject dialogueBox;
         private GameObject speakerPlate;
         private float lastStageLayoutAspect = -1f;
@@ -356,6 +364,9 @@ namespace Rpg.Soundwell
             canvas.gameObject.AddComponent<GraphicRaycaster>();
             CreateFullCanvasNightBackdrop(canvas.transform);
 
+            chapterCard = SoundwellUiTheme.CreateBorderedPanel(canvas.transform, "S00 chapter card",
+                new Vector2(0f, 189f), new Vector2(600f, 92f));
+            chapterShownAt = Time.unscaledTime;
             title = Label(canvas.transform, SceneTitle, 28,
                 new Vector2(0f, 209f), new Vector2(740f, 48f), Brass);
             stageSubtitle = Label(canvas.transform, Copy("Night roll call · the last bridge",
@@ -572,7 +583,8 @@ namespace Rpg.Soundwell
                     new Vector2(0f, halfHeight - 245f),
                     new Vector2(250f, halfHeight - 245f),
                     new Vector2(145f, halfHeight - 296f),
-                    new Vector2(-145f, halfHeight - 296f)
+                    // The way back sits in the top-right corner, off the bridge.
+                    new Vector2(400f, halfHeight - 22f)
                 };
             }
 
@@ -582,7 +594,9 @@ namespace Rpg.Soundwell
                 new Vector2(0f, -100f), new Vector2(0f, -143f),
                 new Vector2(-250f, -192f), new Vector2(0f, -192f),
                 new Vector2(250f, -192f), new Vector2(145f, -245f),
-                new Vector2(-145f, -245f)
+                // The way back sits in the top-right corner, off the bridge
+                // and clear of the chapter card.
+                new Vector2(396f, 240f)
             };
         }
 
@@ -615,6 +629,20 @@ namespace Rpg.Soundwell
             };
         }
 
+        private void FadeChapterCard()
+        {
+            if (chapterCard == null || ChapterCardAlpha <= 0f)
+                return;
+            float age = Time.unscaledTime - chapterShownAt;
+            ChapterCardAlpha = Mathf.Clamp01(1f - (age - ChapterCardSeconds) / ChapterCardFadeSeconds);
+            foreach (Graphic part in chapterCard.GetComponentsInChildren<Graphic>(true))
+                part.canvasRenderer.SetAlpha(ChapterCardAlpha);
+            if (title != null)
+                title.canvasRenderer.SetAlpha(ChapterCardAlpha);
+            if (stageSubtitle != null)
+                stageSubtitle.canvasRenderer.SetAlpha(ChapterCardAlpha);
+        }
+
         private void RefreshStageLayout(bool force = false)
         {
             if (title == null || stageSubtitle == null || exit == null)
@@ -627,6 +655,8 @@ namespace Rpg.Soundwell
             Vector2[] slots = StageLayoutSlots(aspect);
             title.rectTransform.anchoredPosition = slots[0];
             stageSubtitle.rectTransform.anchoredPosition = slots[1];
+            if (chapterCard != null)
+                chapterCard.rectTransform.anchoredPosition = 0.5f * (slots[0] + slots[1]);
             narration.rectTransform.anchoredPosition = slots[2];
             instructions.rectTransform.anchoredPosition = slots[3];
             Vector2[] twoChoiceSlots = openChoicesEnglish != null &&
@@ -646,9 +676,9 @@ namespace Rpg.Soundwell
             bool portrait = aspect <= 0.95f;
             float textWidth = Mathf.Max(240f, logicalWidth - 30f);
             title.rectTransform.SetSizeWithCurrentAnchors(
-                RectTransform.Axis.Horizontal, portrait ? Mathf.Min(740f, textWidth) : 740f);
+                RectTransform.Axis.Horizontal, portrait ? Mathf.Min(580f, textWidth) : 580f);
             stageSubtitle.rectTransform.SetSizeWithCurrentAnchors(
-                RectTransform.Axis.Horizontal, portrait ? Mathf.Min(750f, textWidth) : 750f);
+                RectTransform.Axis.Horizontal, portrait ? Mathf.Min(580f, textWidth) : 580f);
             narration.rectTransform.SetSizeWithCurrentAnchors(
                 RectTransform.Axis.Horizontal, portrait ? Mathf.Min(840f, textWidth) : 840f);
             instructions.rectTransform.SetSizeWithCurrentAnchors(
@@ -1584,6 +1614,8 @@ namespace Rpg.Soundwell
                 title.gameObject.SetActive(visible);
             if (stageSubtitle != null)
                 stageSubtitle.gameObject.SetActive(visible);
+            if (chapterCard != null)
+                chapterCard.gameObject.SetActive(visible);
             if (dialogueBox != null)
                 dialogueBox.SetActive(visible);
             if (speakerPlate != null)
@@ -2037,6 +2069,7 @@ namespace Rpg.Soundwell
 
         private void Update()
         {
+            FadeChapterCard();
             // Dialogue selection uses UI input, not the exploration motor.
             // Refresh visible options even when the player cannot walk.
             RefreshOpenChoiceLanguage();
