@@ -9,6 +9,31 @@ namespace Rpg.Tests.Editor
     public sealed class RpgMapSaveSlotManagerTests
     {
 
+        [Test]
+        public void SlotReaderAcceptsTheFrozenPreRenameWorldMapEnvelope()
+        {
+            // Build-time fixture from the v1 envelope and FNV-1a wire format
+            // at 59e4eee8, before the world-map types were renamed. Do not
+            // recalculate it with the current serializer: that would hide a
+            // wire-format drift.
+            const string legacyKey = "rpg.return.world.save_slot.slot_1";
+            const string envelope = "{\"envelopeVersion\":1,\"savedAtUtcIso\":\"2026-11-27T21:20:00Z\",\"customLabelZh\":\"旧声井档\",\"snapshotJson\":\"{\\\"schemaVersion\\\":1,\\\"activeMapId\\\":1,\\\"playerTileX\\\":100.5,\\\"playerTileY\\\":200.25,\\\"worldIntFlags\\\":[{\\\"key\\\":\\\"rpg.return.world.cache.sw_c03\\\",\\\"value\\\":1},{\\\"key\\\":\\\"rpg.return.world.supply.salt_silver_balance\\\",\\\"value\\\":145}],\\\"atmosphereState\\\":[],\\\"checksum\\\":\\\"36618b699773cd04\\\"}\"}";
+            var storage = new RpgMapInMemorySaveSlotStorage();
+            storage.Write(legacyKey, envelope);
+            var manager = new RpgMapSaveSlotManager(storage);
+
+            var slot = manager.InspectSlot(RpgMapSaveSlotId.Slot1);
+            Assert.That(slot.IsOccupied, Is.True);
+            Assert.That(slot.IsCorrupted, Is.False, slot.DiagnosticMessageZh);
+            Assert.That(slot.MapId, Is.EqualTo(RpgWorldMapId.Soundwell));
+            Assert.That(slot.SaltSilverBalance, Is.EqualTo(145));
+            Assert.That(slot.WorldFlagCount, Is.EqualTo(2));
+            Assert.That(slot.SavedAtUtcIso, Is.EqualTo("2026-11-27T21:20:00Z"));
+            Assert.That(slot.CustomLabelZh, Is.EqualTo("旧声井档"));
+            Assert.That(storage.TryRead(legacyKey, out var unchanged), Is.True);
+            Assert.That(unchanged, Is.EqualTo(envelope), "Inspect must not rewrite a legacy save.");
+        }
+
         private sealed class RejectableStorage : IRpgMapSaveSlotStorage
         {
             private readonly RpgMapInMemorySaveSlotStorage _inner =
