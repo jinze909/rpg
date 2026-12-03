@@ -184,9 +184,19 @@ namespace Rpg.Tests.Editor
             }
         }
 
-        [TestCase(false)]
-        [TestCase(true)]
-        public void OpeningRejectsCampDepartureOrNewTruthFactsDuringParticipantRead(bool persistTruth)
+        [Test]
+        public void OpeningRejectsCampDepartureDuringParticipantRead()
+        {
+            AssertOpeningRejectsCampDepartureOrNewTruthFactsDuringParticipantRead(false);
+        }
+
+        [Test]
+        public void OpeningRejectsNewTruthFactsDuringParticipantRead()
+        {
+            AssertOpeningRejectsCampDepartureOrNewTruthFactsDuringParticipantRead(true);
+        }
+
+        private static void AssertOpeningRejectsCampDepartureOrNewTruthFactsDuringParticipantRead(bool persistTruth)
         {
             var root = new GameObject("M12 stale opening proof");
             var values = new Dictionary<string, int>();
