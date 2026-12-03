@@ -1872,6 +1872,8 @@ namespace Rpg.Tests.Editor
             Assert.That(party.EncounterWon, Is.True,
                 $"Native ORK victory must resolve before offering Continue. InProgress={party.BattleInProgress}, " +
                 $"Failed={party.EncounterFailed}, EnemyDead={enemy.Status.IsDead}.");
+            Assert.That(entrance.isActiveAndEnabled && enemy.GameObject != null, Is.True,
+                "Native victory must retain the Bootstrap scene owner and the enemy's scene object.");
             Assert.That(continueButton != null && continueButton.gameObject.activeInHierarchy, Is.True,
                 "Victory must retain its HUD until a separate player confirmation.");
             Assert.That(continueButton.IsInteractable(), Is.False,

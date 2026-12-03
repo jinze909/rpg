@@ -50,6 +50,7 @@ namespace Rpg.Soundwell
         private Button retreatButton;
         private Coroutine encounterRoutine;
         private Action<bool> onCompleted;
+        private Action restoreEnemyPrefabRule;
         private bool active;
         // Only a displayed retry may start another ORK encounter. Consumed
         // synchronously to reject duplicate gamepad Submit/cached callbacks.
@@ -124,17 +125,7 @@ namespace Rpg.Soundwell
             // latch set, otherwise preventing a fresh bridgehead attempt.
             // Teardown must never report an unearned S00 victory callback.
             if (active)
-            {
-                // Record the transition before Stop clears the ORK and input state.
-                var ownerScene = gameObject.scene;
-                var currentScene = UnityEngine.SceneManagement.SceneManager.GetActiveScene();
-                StopWithReason($"owner disabled: frame={Time.frameCount}, " +
-                    $"playing={Application.isPlaying}, ownerScene={ownerScene.name}, " +
-                    $"ownerSceneLoaded={ownerScene.isLoaded}, currentScene={currentScene.name}, " +
-                    $"selfActive={gameObject.activeSelf}, hierarchyActive={gameObject.activeInHierarchy}, " +
-                    $"enabled={enabled}, battleStarted={party?.BattleStarted}, " +
-                    $"submitHeld={commandSubmitControl?.isPressed}.\n{System.Environment.StackTrace}");
-            }
+                StopWithReason("owner disabled");
         }
 
         public bool Begin(Action<bool> completed, WhitewaterPrelude bridgeStage = null)
@@ -201,8 +192,10 @@ namespace Rpg.Soundwell
                 party.ResetEncounter();
 
             WatchSoloBattle();
+            KeepEnemySceneObjectForDuel();
             if (!party.TryStartDirectEncounter())
             {
+                RestoreEnemyPrefabRule();
                 ShowRetry(PlayerCopyStartFailureEnglish,
                     PlayerCopyStartFailureChinese, true);
                 yield break;
@@ -261,6 +254,27 @@ namespace Rpg.Soundwell
                 RefreshReadout();
                 yield return null;
             }
+        }
+
+        private void KeepEnemySceneObjectForDuel()
+        {
+            // ORK may destroy the prefab root of a registered scene combatant.
+            // In Bootstrap that root also owns the bridge and its confirmation HUD.
+            // Retain the object, not the fighter: HP, removal and victory remain ORK's.
+            if (restoreEnemyPrefabRule != null)
+                return;
+            var death = party.Beast.Setting.Death;
+            if (death.deathKeepPrefab)
+                return;
+            death.deathKeepPrefab = true;
+            restoreEnemyPrefabRule = () => death.deathKeepPrefab = false;
+        }
+
+        private void RestoreEnemyPrefabRule()
+        {
+            Action restore = restoreEnemyPrefabRule;
+            restoreEnemyPrefabRule = null;
+            restore?.Invoke();
         }
 
         private void WatchSoloBattle()
@@ -651,6 +665,7 @@ namespace Rpg.Soundwell
             }
             if (party != null && party.BattleStarted)
                 party.ResetEncounter();
+            RestoreEnemyPrefabRule();
             if (originalBattleMembers != null)
             {
                 if (ORK.Initialized)
