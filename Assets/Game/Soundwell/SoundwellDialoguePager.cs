@@ -151,6 +151,77 @@ namespace Rpg.Soundwell
         /// <summary>Raised when the reader turns a page (the view may refocus or relayout).</summary>
         public event Action PageTurned;
 
+        // Choices wait for the line that asks them: hidden (and not
+        // clickable) while earlier pages remain, dimmed while the last page
+        // types, full once it has. Focus is on the next control while pages
+        // remain, so keyboard and pad never reach a hidden choice.
+        private readonly List<Selectable> heldChoices = new List<Selectable>();
+        private const float HeldTypingAlpha = 0.4f;
+        private const float ChoiceFadeSeconds = 0.2f;
+        private float choicesReadyAt = -1f;
+
+        /// <summary>
+        /// Keep these choices back until the reader reaches the last page
+        /// (presentation only: the scene still owns which choices exist).
+        /// </summary>
+        public void HoldChoices(params Selectable[] choices)
+        {
+            if (choices == null)
+                return;
+            foreach (Selectable choice in choices)
+                if (choice != null && !heldChoices.Contains(choice))
+                    heldChoices.Add(choice);
+            ApplyHeldChoices();
+        }
+
+        /// <summary>How visible held choices are now: 0 hidden, 1 shown.</summary>
+        public float ChoiceAlpha { get; private set; } = 1f;
+
+        private void ApplyHeldChoices()
+        {
+            if (heldChoices.Count == 0)
+                return;
+            bool reading = source != null && source.gameObject.activeInHierarchy && pages.Count > 0;
+            float alpha;
+            if (reading && HasMorePages)
+            {
+                alpha = 0f;
+                choicesReadyAt = -1f;
+            }
+            else if (reading && !revealedAll)
+            {
+                alpha = HeldTypingAlpha;
+                choicesReadyAt = -1f;
+            }
+            else
+            {
+                if (choicesReadyAt < 0f)
+                    choicesReadyAt = Time.unscaledTime;
+                alpha = Mathf.Lerp(HeldTypingAlpha, 1f,
+                    Mathf.Clamp01((Time.unscaledTime - choicesReadyAt) / ChoiceFadeSeconds));
+                if (!Application.isPlaying)
+                    alpha = 1f;
+            }
+            ChoiceAlpha = alpha;
+            for (int i = heldChoices.Count - 1; i >= 0; i--)
+            {
+                Selectable choice = heldChoices[i];
+                if (choice == null)
+                {
+                    heldChoices.RemoveAt(i);
+                    continue;
+                }
+                CanvasGroup group = choice.GetComponent<CanvasGroup>();
+                if (group == null)
+                    group = choice.gameObject.AddComponent<CanvasGroup>();
+                if (!Mathf.Approximately(group.alpha, alpha))
+                    group.alpha = alpha;
+                bool raycasts = alpha > 0f;
+                if (group.blocksRaycasts != raycasts)
+                    group.blocksRaycasts = raycasts;
+            }
+        }
+
         /// <summary>Attach a pager to a scene's dialogue Text (idempotent).</summary>
         public static SoundwellDialoguePager Attach(Text dialogue)
         {
@@ -208,6 +279,8 @@ namespace Rpg.Soundwell
         {
             Sync();
             revealedAll = true;
+            // Choices waiting on this page come in fully at once.
+            choicesReadyAt = Time.unscaledTime - ChoiceFadeSeconds;
             Render();
         }
 
@@ -331,16 +404,62 @@ namespace Rpg.Soundwell
 
         private void Announce(string speaker)
         {
-            if (speaker == announcedSpeaker)
-                return;
-            announcedSpeaker = speaker;
-            SpeakerShown?.Invoke(speaker);
+            char mood = speaker != null ? MoodOf(Spoken(CurrentPage, Speakers)) : SpeechMood.Talking;
+            if (speaker != announcedSpeaker)
+            {
+                announcedSpeaker = speaker;
+                SpeakerShown?.Invoke(speaker);
+            }
+            if (speaker != moodSpeaker || mood != announcedMood)
+            {
+                moodSpeaker = speaker;
+                announcedMood = mood;
+                LineShown?.Invoke(speaker, mood);
+            }
+        }
+
+        /// <summary>
+        /// Raised when the speaker or the tone of their line changes (speaker
+        /// null: narration or the scene closed). The town shows it as an
+        /// emote over the speaker: '!' '?' '…' or plain talking dots.
+        /// </summary>
+        public static event Action<string, char> LineShown;
+        private string moodSpeaker;
+        private char announcedMood = SpeechMood.Talking;
+
+        /// <summary>The emote a line reads as (see <see cref="SpeechMood"/>).</summary>
+        public static char MoodOf(string line)
+        {
+            if (string.IsNullOrEmpty(line))
+                return SpeechMood.Talking;
+            string spoken = line.Trim().Trim('“', '”', '"', '\'', '‘', '’', '「', '」').Trim();
+            if (spoken.Length == 0)
+                return SpeechMood.Talking;
+            // A line that is only (or opens on) a trailing-off silence.
+            if (spoken.StartsWith("……") || spoken.StartsWith("...") || spoken.StartsWith("…"))
+                return SpeechMood.Silence;
+            char last = spoken[spoken.Length - 1];
+            if (last == '？' || last == '?')
+                return SpeechMood.Question;
+            if (spoken.IndexOf('！') >= 0 || spoken.IndexOf('!') >= 0)
+                return SpeechMood.Exclaim;
+            return SpeechMood.Talking;
         }
 
         // The page and its next control are siblings of the scene's Text, so
         // they follow it when the scene hides or shows that Text.
         private void OnDisable()
         {
+            // Without a page to read, nothing holds the choices back.
+            foreach (Selectable choice in heldChoices)
+            {
+                CanvasGroup group = choice != null ? choice.GetComponent<CanvasGroup>() : null;
+                if (group != null)
+                {
+                    group.alpha = 1f;
+                    group.blocksRaycasts = true;
+                }
+            }
             if (pageText != null)
                 pageText.gameObject.SetActive(false);
             if (nextButton != null)
@@ -420,6 +539,7 @@ namespace Rpg.Soundwell
                 nextLabel.canvasRenderer.SetAlpha(revealedAll
                     ? 0.55f + 0.45f * Mathf.Abs(Mathf.Sin(Time.unscaledTime * 3f)) : 0.35f);
             }
+            ApplyHeldChoices();
         }
 
         /// <summary>
@@ -572,5 +692,14 @@ namespace Rpg.Soundwell
             if (start < paragraph.Length)
                 yield return paragraph.Substring(start);
         }
+    }
+
+    /// <summary>The emotes a spoken line can show over its speaker.</summary>
+    public static class SpeechMood
+    {
+        public const char Talking = '.';
+        public const char Exclaim = '!';
+        public const char Question = '?';
+        public const char Silence = '…';
     }
 }

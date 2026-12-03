@@ -18,6 +18,54 @@ namespace Rpg.Tests.Editor
         });
 
         [Test]
+        public void ChoicesWaitForTheLastPage()
+        {
+            float speed = SoundwellDialoguePager.CharactersPerSecond;
+            var root = new GameObject("pager choice test", typeof(RectTransform), typeof(Canvas));
+            try
+            {
+                SoundwellDialoguePager.CharactersPerSecond = 0f;
+                var text = new GameObject("dialogue", typeof(RectTransform), typeof(CanvasRenderer), typeof(Text))
+                    .GetComponent<Text>();
+                text.transform.SetParent(root.transform, false);
+                text.rectTransform.sizeDelta = new Vector2(420f, 90f);
+                text.font = SoundwellUiLocalization.UiFontOr(Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf"));
+                text.fontSize = 17;
+                text.text = LongScene;
+                Button choice = SoundwellUiTheme.CreateButton(root.transform, "choice", Vector2.zero,
+                    new Vector2(200f, 40f), 15, out _);
+
+                SoundwellDialoguePager pager = SoundwellDialoguePager.Attach(text);
+                pager.HoldChoices(choice);
+                var group = choice.GetComponent<CanvasGroup>();
+                Assert.That(pager.HasMorePages, Is.True);
+                Assert.That(group, Is.Not.Null);
+                Assert.That(group.alpha, Is.Zero, "The question is not on screen yet.");
+                Assert.That(group.blocksRaycasts, Is.False, "A hidden choice cannot be clicked.");
+                Assert.That(choice.interactable, Is.True, "The scene still owns whether a choice exists.");
+
+                while (pager.HasMorePages)
+                    pager.NextButton.onClick.Invoke();
+                Assert.That(group.alpha, Is.EqualTo(1f), "On the last page, once read, the choices are there.");
+                Assert.That(group.blocksRaycasts, Is.True);
+
+                text.text = LongScene + " Again.";
+                pager.Sync();
+                Assert.That(group.alpha, Is.Zero, "A new scene line holds them back again.");
+
+                text.gameObject.SetActive(false);
+                pager.Sync();
+                Assert.That(group.alpha, Is.EqualTo(1f), "Without a line on screen nothing holds the choices.");
+                Assert.That(group.blocksRaycasts, Is.True);
+            }
+            finally
+            {
+                SoundwellDialoguePager.CharactersPerSecond = speed;
+                Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
         public void LongTextIsReadAPageAtATimeAtFullSize()
         {
             float speed = SoundwellDialoguePager.CharactersPerSecond;

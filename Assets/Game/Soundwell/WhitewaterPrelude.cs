@@ -510,6 +510,7 @@ namespace Rpg.Soundwell
                     .Initialize(Close);
                 choiceLabels[i] = Label(choices[i].transform, "", 17,
                     Vector2.zero, new Vector2(224f, 48f), Ink);
+                pager.HoldChoices(choices[i]);
             }
             next = Button(canvas.transform, "S00 continue to workshop",
                 new Vector2(145f, -245f), new Vector2(228f, 29f), ContinueScene);
@@ -518,6 +519,7 @@ namespace Rpg.Soundwell
             Label(next.transform, Copy("Talk about the workshop", "聊聊战后的工坊"), 14,
                 Vector2.zero, new Vector2(222f, 27f), Ink);
             next.gameObject.SetActive(false);
+            pager.HoldChoices(next);
             exit = Button(canvas.transform, "S00 return to Bootstrap",
                 new Vector2(388f, 232f), new Vector2(144f, 32f), Close);
             exit.gameObject.AddComponent<SoundwellActionMenuCancelHandler>()
