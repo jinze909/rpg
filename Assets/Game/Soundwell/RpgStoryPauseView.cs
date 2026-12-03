@@ -33,8 +33,15 @@ namespace Rpg.Soundwell
             openedFrame = Time.frameCount;
             root = SoundwellUiTheme.CreateOverlayCanvas(parent, "Story pause canvas", 130, out page,
                 backdropColor: Color.clear, paperColor: Color.clear);
-            var scrim = SoundwellUiTheme.CreatePanel(page, "Pause scrim", new Vector2(960f, 540f),
+            // The card uses the 960x540 safe area, but the modal shield
+            // must also cover the added sides/top/bottom on other ratios.
+            var scrim = SoundwellUiTheme.CreatePanel(root.transform, "Pause scrim", Vector2.zero,
                 new Color(0.02f, 0.03f, 0.04f, 0.75f));
+            scrim.transform.SetSiblingIndex(page.GetSiblingIndex());
+            scrim.rectTransform.anchorMin = Vector2.zero;
+            scrim.rectTransform.anchorMax = Vector2.one;
+            scrim.rectTransform.offsetMin = Vector2.zero;
+            scrim.rectTransform.offsetMax = Vector2.zero;
             scrim.raycastTarget = true;
             Transform card = SoundwellUiTheme.CreateBorderedPanel(page, "Pause card",
                 Vector2.zero, new Vector2(484f, 322f)).transform;

@@ -857,8 +857,18 @@ namespace Rpg.Tests.Editor
                 Assert.That(SoundwellInputAdapter.IsUiContextActive, Is.True);
                 var resume = FindButton(stage, "Story pause continue");
                 Assert.That(resume.gameObject.activeInHierarchy, Is.True);
-                SoundwellSmokeHost.CaptureStoryCanvas(resume.GetComponentInParent<Canvas>(),
-                    "s00-cable-repair-paused");
+                Canvas pauseCanvas = resume.GetComponentInParent<Canvas>();
+                var scrim = pauseCanvas.transform.Find("Pause scrim").GetComponent<Image>();
+                Assert.That(scrim.raycastTarget, Is.True);
+                Assert.That(scrim.rectTransform.anchorMin, Is.EqualTo(Vector2.zero));
+                Assert.That(scrim.rectTransform.anchorMax, Is.EqualTo(Vector2.one));
+                Assert.That(scrim.rectTransform.offsetMin, Is.EqualTo(Vector2.zero));
+                Assert.That(scrim.rectTransform.offsetMax, Is.EqualTo(Vector2.zero));
+                Assert.That(scrim.transform.GetSiblingIndex(),
+                    Is.LessThan(pauseCanvas.transform.Find("Story pause canvas panel").GetSiblingIndex()));
+                SoundwellSmokeHost.CaptureStoryCanvas(pauseCanvas, "s00-cable-repair-paused");
+                SoundwellSmokeHost.CaptureWorldWithCanvas(stage.CrossingWorld, pauseCanvas,
+                    "s00-cable-repair-paused-21x9", 1260, 540);
                 resume.onClick.Invoke();
                 yield return null;
                 Assert.That(stage.WalkerPosition, Is.EqualTo(pausedAt));
