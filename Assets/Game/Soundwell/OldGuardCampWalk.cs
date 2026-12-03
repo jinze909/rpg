@@ -49,11 +49,11 @@ namespace Rpg.Soundwell
         public static OldGuardCampWalk BeginToRollTable(Transform parent, string name, Action arrived,
             bool holdWorldOnArrival = true) =>
             BeginWalk<OldGuardCampWalk>(parent, name, StartMarker, RollCallMarker, Vector2Int.zero,
-                "Walk down onto the flats. Take your place at the end of the front rank, before Lu Jun's table.",
-                "下到滩涂上去。在前排队尾站好，陆钧的点名桌就在前头。",
+                SoundwellUiLocalization.Get("walk.m03.camp.goal", SoundwellUiLocalization.English),
+                SoundwellUiLocalization.Get("walk.m03.camp.goal", SoundwellUiLocalization.Chinese),
                 arrived,
-                "The end of the front rank. Press {0} / Pad A to fall in.",
-                "前排队尾。按 {0}／手柄 A 入列。",
+                SoundwellUiLocalization.Get("walk.m03.camp.arrive", SoundwellUiLocalization.English),
+                SoundwellUiLocalization.Get("walk.m03.camp.arrive", SoundwellUiLocalization.Chinese),
                 holdWorldOnArrival, RollCallArriveRadius, CampSceneFocusDrop, CampSceneFocusShift);
 
         /// <summary>
@@ -78,11 +78,11 @@ namespace Rpg.Soundwell
         public bool ContinueToInformant(Action arrived)
         {
             if (!ContinueTo(InformantTentMarker, Vector2Int.zero,
-                    "The mine informant's ragged tent is at the east edge of the camp. Walk there.",
-                    "矿区线人的破帐篷在营地东边。走过去。",
+                    SoundwellUiLocalization.Get("walk.m03.informant.goal", SoundwellUiLocalization.English),
+                    SoundwellUiLocalization.Get("walk.m03.informant.goal", SoundwellUiLocalization.Chinese),
                     arrived,
-                    "The informant's tent. Press {0} / Pad A to duck inside.",
-                    "线人的帐篷。按 {0}／手柄 A 掀帘进去。"))
+                    SoundwellUiLocalization.Get("walk.m03.informant.arrive", SoundwellUiLocalization.English),
+                    SoundwellUiLocalization.Get("walk.m03.informant.arrive", SoundwellUiLocalization.Chinese)))
                 return false;
             // Applies when the walk holds again at the tent.
             SetSceneFraming(InformantSceneFocusDrop, InformantSceneFocusShift);

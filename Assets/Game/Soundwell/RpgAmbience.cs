@@ -157,7 +157,7 @@ namespace Rpg.Soundwell
                 data[i] *= k;
         }
 
-        /// <summary>A looping 2D ambience source routed through the game's SFX bus (mute aware).</summary>
+        /// <summary>A looping 2D ambience source on the M6 mixer's Ambient group (mute aware).</summary>
         public static AudioSource Play(GameObject host, AudioClip clip, float volume)
         {
             var source = host.AddComponent<AudioSource>();
@@ -166,11 +166,11 @@ namespace Rpg.Soundwell
             source.playOnAwake = false;
             source.spatialBlend = 0f;
             source.volume = volume;
-            // The SFX mixer only takes parameters while the audio system
-            // runs; an edit-mode source never plays, so it is not routed.
+            // Ambience belongs on the Ambient group, not SFX. An edit-mode
+            // source never plays, so it is routed only in play mode.
             if (Application.isPlaying)
             {
-                SoundwellAudioBus.Route(source);
+                SoundwellAudioBus.RouteAmbient(source);
                 source.Play();
             }
             return source;

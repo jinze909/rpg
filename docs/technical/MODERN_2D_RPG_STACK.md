@@ -40,7 +40,7 @@ M1–M11 已有工程贡献，部分阶段仍有范围/验收缺口。逐阶段�
 ### 2.2 怎么做一个可玩区域（以 S00 白水渡为样板）
 
 1. **布局是数据。** 地图在 `tools/art/*_map.py` 里生成：地面编码、静态变体、桥/建筑图块、遮罩、道具、标记点，导出 JSON 放进 `Resources/World/<区域>/`。同一份数据出预览 PNG，先在不开 Unity 的情况下看构图。
-2. **图集是数据。** 图块和道具由脚本按同一调色板画出，打成一张 2 的幂纹理加一份矩形表；运行时 `Sprite.Create` 切图，不维护几十个 `.meta` 子精灵。
+2. **图集是数据，精灵是导入资产（M7）。** 图块和道具由脚本按同一调色板画出，打成一张 2 的幂纹理加一份矩形表；再用 `tools/art/unity_sprite_meta.py` 按矩形表写出多精灵导入设置（保留原 GUID，内部 ID 由精灵名决定，重生成不变），每张图配一个 Sprite Atlas V2（`*_sprites.spriteatlasv2`）。运行时 `RpgStageAtlas` 先取导入的精灵，缺失时才退回 `Sprite.Create`。改图后先跑生成脚本，再跑 `unity_sprite_meta.py`。
 3. **逻辑与表现分开。** 剧情脚本（如 `WhitewaterPrelude`、`M00MemorialSquare`）保留自己的坐标和判定；世界组件继承 `RpgStageWorld`（S00 是 `WhitewaterCrossingWorld`，M00 是 `LinchaoSquareWorld`），每帧把场景的角色映射到世界精灵、隐藏平面副本，子类只声明替换哪些布景、镜像哪些角色、加哪些场景专属结构。映射只有一个函数（`RpgStageMap.StageToWorld`），测试把每个可到达点钉在可走的地面上。地图带 `blocked` 行时（如临潮），场景可以自由行走：移动先在舞台坐标里算，再按行走遮罩沿墙滑动。
 4. **排序和光。** 地面、遮罩、薄雾、桥面用固定排序层级；角色和道具按脚底 y 排序；所有世界精灵用 URP 2D 默认的 Sprite-Lit 材质，光由 `Light2D` 给。
 5. **镜头。** 世界用自己的相机，深度高于 Bootstrap 主相机；`SoundwellCameraRig.InitializeForWorldMap` 跟随一个“焦点”物体，焦点在主角下方一点，让主角落在对话框上方。虚拟相机优先级设为 0 并隔离输出通道，不抢其他大脑。
