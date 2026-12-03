@@ -614,7 +614,8 @@ namespace Rpg.Soundwell
             return new[]
             {
                 new Vector2(0f, 238f), new Vector2(0f, 212f),
-                new Vector2(0f, -128f), new Vector2(-130f, -232f),
+                // Keep the body below the 30px speaker plate and its 2px outline.
+                new Vector2(0f, -140f), new Vector2(-130f, -232f),
                 ChoiceSlot(0, 3), ChoiceSlot(1, 3), ChoiceSlot(2, 3),
                 SoundwellUiTheme.DialogueAdvancePosition,
                 // The way back sits in the top-right corner, off the bridge

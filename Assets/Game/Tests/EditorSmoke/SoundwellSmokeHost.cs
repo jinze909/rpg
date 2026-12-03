@@ -1893,7 +1893,7 @@ namespace Rpg.Soundwell
                     scaler.enabled = false;
                     scaler.enabled = true;
                 }
-                Canvas.ForceUpdateCanvases();
+                FinishStoryCaptureLayout(canvas);
                 camera.Render();
 
                 RenderTexture.active = target;
@@ -1971,13 +1971,21 @@ namespace Rpg.Soundwell
                 $"The live Soundwell beast frame must remain a 16x24 Point-filtered 16-PPU sprite: {stage}.");
         }
 
+        private static void FinishStoryCaptureLayout(Canvas canvas)
+        {
+            Canvas.ForceUpdateCanvases();
+            if (canvas == null)
+                return;
+            // For evidence only: finish the current page after the capture
+            // size is established. Direct stage and overlay captures must
+            // both show the full text instead of an in-progress typewriter frame.
+            SoundwellDialoguePager.RevealPages(canvas.transform);
+            Canvas.ForceUpdateCanvases();
+        }
+
         // The tile-map world a story canvas is played over, if any.
         private static RpgStageWorld PresentingWorld(Canvas canvas)
         {
-            // Evidence shows each page as the player reads it, typed out in
-            // full rather than blank when the line has just opened.
-            if (canvas != null)
-                SoundwellDialoguePager.RevealPages(canvas.transform);
             RpgStageWorld world = null;
             if (canvas != null && canvas.transform.parent != null)
             {
@@ -2056,7 +2064,7 @@ namespace Rpg.Soundwell
                 canvas.renderMode = RenderMode.ScreenSpaceCamera;
                 canvas.worldCamera = camera;
                 canvas.planeDistance = 1f;
-                Canvas.ForceUpdateCanvases();
+                FinishStoryCaptureLayout(canvas);
                 camera.Render();
 
                 RenderTexture.active = target;
