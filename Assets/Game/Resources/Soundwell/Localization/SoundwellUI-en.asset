@@ -586,6 +586,46 @@ MonoBehaviour:
     m_Localized: "The informant's tent. Press {0} / Pad A to duck inside."
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955267469
+    m_Localized: "Walk up to the harbor office on the north side of the plaza. Han Qiao said to talk ships there today."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267470
+    m_Localized: "The harbor office. Press {0} / Pad A to go in."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267471
+    m_Localized: "Walk down to the ferry warehouse on the west quay. The old bridge keeper sits on its step; he kept the cable from Whitewater."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267472
+    m_Localized: "The ferry warehouse. Press {0} / Pad A to sit down by the old keeper."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267473
+    m_Localized: "Dusk. The harbor archive is the side house behind the office, on the back street. The old clerk keeps the lamp."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267474
+    m_Localized: "The archive door. Press {0} / Pad A to take the lamp from the clerk."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267475
+    m_Localized: "Go back round to the harbor office. The hall has emptied; only Han Qiao's window is still lit."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267476
+    m_Localized: "Han Qiao's door. Press {0} / Pad A to go in."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267477
+    m_Localized: "Night. Go back to the dock warehouse and find Qi Que. Her lamp is still burning."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267478
+    m_Localized: "The warehouse door. Press {0} / Pad A to go in."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

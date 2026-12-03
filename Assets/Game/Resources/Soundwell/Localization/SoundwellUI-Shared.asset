@@ -583,6 +583,46 @@ MonoBehaviour:
     m_Key: walk.m03.informant.arrive
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955267469
+    m_Key: walk.m02.harbor_office.goal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267470
+    m_Key: walk.m02.harbor_office.arrive
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267471
+    m_Key: walk.m02.ferry_warehouse.goal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267472
+    m_Key: walk.m02.ferry_warehouse.arrive
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267473
+    m_Key: walk.m02.harbor_archive.goal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267474
+    m_Key: walk.m02.harbor_archive.arrive
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267475
+    m_Key: walk.m02.front_hall.goal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267476
+    m_Key: walk.m02.front_hall.arrive
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267477
+    m_Key: walk.m02.qi_que_warehouse.goal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267478
+    m_Key: walk.m02.qi_que_warehouse.arrive
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

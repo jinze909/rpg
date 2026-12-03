@@ -17,6 +17,11 @@ namespace Rpg.Tests.Editor
             "walk.m01.warehouse.goal", "walk.m01.warehouse.arrive",
             "walk.m03.camp.goal", "walk.m03.camp.arrive",
             "walk.m03.informant.goal", "walk.m03.informant.arrive",
+            "walk.m02.harbor_office.goal", "walk.m02.harbor_office.arrive",
+            "walk.m02.ferry_warehouse.goal", "walk.m02.ferry_warehouse.arrive",
+            "walk.m02.harbor_archive.goal", "walk.m02.harbor_archive.arrive",
+            "walk.m02.front_hall.goal", "walk.m02.front_hall.arrive",
+            "walk.m02.qi_que_warehouse.goal", "walk.m02.qi_que_warehouse.arrive",
         };
 
         [Test]
