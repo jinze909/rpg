@@ -858,13 +858,13 @@ namespace Rpg.Tests.Editor
                 try
                 {
                     ring.ApplyBindingOverride(keyIndex, "<Keyboard>/h");
-                    host.StepMovement(Vector2.zero, 0f);
+                    host.StepExploration(Vector2.zero, 0f);
                     string key = SoundwellInputAdapter.GameplayKeyboardInteractionLabel();
                     string pad = SoundwellInputAdapter.GameplayGamepadInteractionLabel();
                     Assert.That(prompt.text, Is.EqualTo("[" + key + " / " + pad + "] Listen at Repair Stall"));
                     Assert.That(prompt.text, Is.Not.EqualTo(originalPrompt));
                     ring.ApplyBindingOverride(keyIndex, "");
-                    host.StepMovement(Vector2.zero, 0f);
+                    host.StepExploration(Vector2.zero, 0f);
                     Assert.That(prompt.text, Is.EqualTo("[" + pad + "] Listen at Repair Stall"));
                     Assert.That(host.IsDialogueOpen, Is.False,
                         "The displayed binding cannot activate the story interaction.");
