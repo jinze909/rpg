@@ -8,7 +8,7 @@ namespace Rpg.Soundwell
     /// Renders RPG tilemap layouts into crisp 16-PPU, Point-filtered 32x32-tile
     /// SpriteRenderer chunks plus warm beacon halos at every RpgLight2DAnchor.
     /// Supports both eager full-map builds (for compact maps) and camera-windowed
-    /// chunk streaming (for 500x-area world maps, bounding active GPU textures to
+    /// chunk streaming (for world-map world maps, bounding active GPU textures to
     /// (2R+1)^2 chunks around the focus tile with immediate native cleanup).
     /// </summary>
     public sealed class RpgLargeMapChunkRenderer : IDisposable
@@ -158,7 +158,7 @@ namespace Rpg.Soundwell
         }
 
         /// <summary>
-        /// Builds a camera-windowed streaming chunk renderer for 500x-area world
+        /// Builds a camera-windowed streaming chunk renderer for world-map world
         /// maps. Only chunks within streamingRadiusChunks of focusTile are
         /// materialized; distant chunks are unloaded and destroyed immediately.
         /// </summary>

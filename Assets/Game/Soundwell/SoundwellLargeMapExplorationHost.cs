@@ -187,6 +187,7 @@ namespace Rpg.Soundwell
             LockBreakHud = new CombatLockBreakHudView(hostRoot.transform, AcousticTracker);
             MinimapHud = RpgLargeMapMinimapAndBeaconHud.BuildForSoundwell(
                 hostRoot.transform, Layout);
+            MinimapHud.UpdatePlayerPose(Explorer.Position, Explorer.Facing);
 
             latinFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
 
@@ -271,7 +272,7 @@ namespace Rpg.Soundwell
             acousticPulseChannel.Step(safeDt);
             threatBreakChannel.Step(safeDt);
             if (!MinimapHud.IsDisposed)
-                MinimapHud.UpdatePlayerPosition(Explorer.Position);
+                MinimapHud.UpdatePlayerPose(Explorer.Position, Explorer.Facing);
             UpdateBeastMinimapMarker();
 
             if (cameraTransform != null)

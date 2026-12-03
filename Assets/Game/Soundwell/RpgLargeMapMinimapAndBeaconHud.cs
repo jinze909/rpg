@@ -31,6 +31,7 @@ namespace Rpg.Soundwell
         private readonly RectTransform panel;
         private readonly RectTransform mapFrameRect;
         private readonly RectTransform playerMarkerRect;
+        private readonly RectTransform playerFacingTip;
         private readonly RectTransform threatMarkerRect;
         private readonly Image threatMarkerImage;
         private readonly Text titleLabel;
@@ -298,6 +299,17 @@ namespace Rpg.Soundwell
             playerImg.color = new Color(1f, 0.98f, 0.92f, 1f);
             playerImg.raycastTarget = false;
 
+            var tipObject = new GameObject("Player facing tip",
+                typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+            tipObject.transform.SetParent(playerMarkerRect, false);
+            playerFacingTip = (RectTransform)tipObject.transform;
+            playerFacingTip.anchorMin = playerFacingTip.anchorMax = new Vector2(0.5f, 0.5f);
+            playerFacingTip.sizeDelta = new Vector2(3f, 3f);
+            Image tip = tipObject.GetComponent<Image>();
+            tip.color = new Color(1f, 0.68f, 0.24f);
+            tip.raycastTarget = false;
+            tipObject.SetActive(false);
+
             UpdatePlayerPosition(initialPlayerTilePos);
             LayoutForViewportAspect((float)Mathf.Max(1, Screen.width) /
                 Mathf.Max(1, Screen.height));
@@ -305,16 +317,32 @@ namespace Rpg.Soundwell
             Refresh();
         }
 
-        public void UpdatePlayerPosition(Vector2 tilePosition)
+        public void UpdatePlayerPosition(Vector2 tilePosition) => TryUpdatePlayerPosition(tilePosition);
+
+        /// <summary>Keep the minimap direction in sync with the live explorer, even at rest.</summary>
+        public void UpdatePlayerPose(Vector2 tilePosition, Vector2Int facing)
         {
-            if (disposed) return;
+            if (!TryUpdatePlayerPosition(tilePosition) || playerFacingTip == null)
+                return;
+            bool hasFacing = facing == Vector2Int.right || facing == Vector2Int.left ||
+                facing == Vector2Int.up || facing == Vector2Int.down;
+            if (playerFacingTip.gameObject.activeSelf != hasFacing)
+                playerFacingTip.gameObject.SetActive(hasFacing);
+            if (hasFacing)
+                playerFacingTip.anchoredPosition = (Vector2)facing * 4f;
+        }
+
+        private bool TryUpdatePlayerPosition(Vector2 tilePosition)
+        {
+            if (disposed) return false;
             if (CanvasDestroyed())
             {
                 Dispose();
-                return;
+                return false;
             }
-            if (!IsFinite(tilePosition)) return;
+            if (!IsFinite(tilePosition)) return false;
             playerMarkerRect.anchoredPosition = TileToMinimapLocal(tilePosition);
+            return true;
         }
 
         public void UpdateThreatMarker(Vector2 tilePosition, bool visible, Color? tint = null)

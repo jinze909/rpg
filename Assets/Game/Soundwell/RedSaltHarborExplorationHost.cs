@@ -89,7 +89,7 @@ namespace Rpg.Soundwell
                 lastPersistedTile = savedTile.Value;
             explorer.ZoneEntered += _ => RefreshHud();
             minimapHud = RpgLargeMapMinimapAndBeaconHud.BuildForRedSaltHarbor(parent, layout);
-            minimapHud.UpdatePlayerPosition(explorer.Position);
+            minimapHud.UpdatePlayerPose(explorer.Position, explorer.Facing);
 
             Transform actorParent = chunkRenderer.RootObject.transform;
             heroVisual = new RpgMapActorVisualBinder(
@@ -224,7 +224,7 @@ namespace Rpg.Soundwell
                 deltaTime);
             if (moved)
             {
-                minimapHud.UpdatePlayerPosition(explorer.Position);
+                minimapHud.UpdatePlayerPose(explorer.Position, explorer.Facing);
                 if (HasVerifiedLanding())
                 {
                     var walkedTile = new Vector2Int(
