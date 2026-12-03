@@ -29,11 +29,14 @@ namespace Rpg.Soundwell
         private bool requesting;
         private bool delivered;
         private bool disposed;
+        private SoundwellDialoguePager pager;
 
         public RC04DingYueReefSession Session => session;
         public RectTransform Panel => panel;
         public Text Heading => heading;
         public Text Body => body;
+        /// <summary>Reads the case text a page at a time (presentation only).</summary>
+        public SoundwellDialoguePager Pager => pager;
         public Button SlowEchoButton => slowEchoButton;
         public Button FastEchoButton => fastEchoButton;
         public Button ApproachButton => approachButton;
@@ -96,6 +99,19 @@ namespace Rpg.Soundwell
             slowEchoButton.onClick.AddListener(() => Choose(RC04EchoChoice.SlowHumanEcho));
             fastEchoButton.onClick.AddListener(() => Choose(RC04EchoChoice.FastMimicReply));
             approachButton.onClick.AddListener(RequestApproach);
+
+            // The case is read a page at a time at the panel's own size (no
+            // best-fit shrinking) and the choices wait for its last page. The
+            // heading names the case, not a speaker, so there is no nameplate.
+            pager = SoundwellDialoguePager.AttachScene(body, null, null, () =>
+            {
+                if (!disposed && !CanvasDestroyed())
+                    Refresh();
+            });
+            pager.HoldChoices(slowEchoButton);
+            pager.HoldChoices(fastEchoButton);
+            pager.HoldChoices(approachButton);
+
             LayoutForViewportAspect((float)Mathf.Max(1, Screen.width) /
                 Mathf.Max(1, Screen.height));
             SoundwellUiLocalization.Changed += Refresh;
@@ -112,6 +128,13 @@ namespace Rpg.Soundwell
         public void Refresh()
         {
             if (disposed || IsDestroyedExternally()) return;
+            RefreshContent();
+            if (pager != null)
+                pager.Sync();
+        }
+
+        private void RefreshContent()
+        {
             bool zh = SoundwellUiLocalization.Language == SoundwellUiLocalization.Chinese;
             Font font = SoundwellUiLocalization.PresentationFont(latinFont);
             heading.font = body.font = slowEchoLabel.font =
@@ -146,8 +169,7 @@ namespace Rpg.Soundwell
                 approachButton.gameObject.SetActive(true);
                 approachButton.interactable = !requesting;
                 if (!requesting)
-                    SoundwellInputAdapter.KeepDialogFocus(
-                        canvasObject.transform, approachButton);
+                    KeepFocus(approachButton);
                 return;
             }
 
@@ -184,8 +206,20 @@ namespace Rpg.Soundwell
             fastEchoButton.gameObject.SetActive(true);
             slowEchoButton.interactable = true;
             fastEchoButton.interactable = true;
-            SoundwellInputAdapter.KeepDialogFocus(
-                canvasObject.transform, slowEchoButton);
+            KeepFocus(slowEchoButton);
+        }
+
+        // Read on before choosing: while another page waits, its next
+        // control keeps the focus instead of the scene's own choice.
+        private void KeepFocus(Button choice)
+        {
+            if (pager != null)
+            {
+                pager.Sync();
+                if (pager.HasMorePages && pager.NextButton.gameObject.activeInHierarchy)
+                    choice = pager.NextButton;
+            }
+            SoundwellInputAdapter.KeepDialogFocus(canvasObject.transform, choice);
         }
 
         private void Choose(RC04EchoChoice choice)

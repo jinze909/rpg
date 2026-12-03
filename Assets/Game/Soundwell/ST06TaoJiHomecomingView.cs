@@ -32,12 +32,15 @@ namespace Rpg.Soundwell
         private ST06HomecomingViewStep step;
         private bool settling;
         private bool disposed;
+        private SoundwellDialoguePager pager;
 
         public ST06TaoJiHomecomingSession Session => session;
         public ST06HomecomingViewStep Step => step;
         public RectTransform Panel => panel;
         public Text Heading => heading;
         public Text Body => body;
+        /// <summary>Reads the case text a page at a time (presentation only).</summary>
+        public SoundwellDialoguePager Pager => pager;
         public Button RefundRebuildButton => choiceButtons[0];
         public Button TeachJointButton => choiceButtons[1];
         public Button TaoJiExplainsButton => choiceButtons[2];
@@ -116,6 +119,16 @@ namespace Rpg.Soundwell
                 choiceButtons[i].onClick.AddListener(() => HandleChoiceClick(index));
             }
 
+            // The case is read a page at a time at the panel's own size (no
+            // best-fit shrinking) and the choices wait for its last page. The
+            // heading names the case, not a speaker, so there is no nameplate.
+            pager = SoundwellDialoguePager.AttachScene(body, null, null, () =>
+            {
+                if (!disposed && !CanvasDestroyed())
+                    Refresh();
+            });
+            pager.HoldChoices(choiceButtons);
+
             LayoutForViewportAspect((float)Mathf.Max(1, Screen.width) /
                 Mathf.Max(1, Screen.height));
             Refresh();
@@ -156,7 +169,7 @@ namespace Rpg.Soundwell
                     ShowChoice(1, zh ? "请小满当面教新接口并向顾客说明" : "Have Xiaoman teach joint & explain");
                     ShowChoice(2, zh ? "让陶霁本人去向顾客说清楚" : "Let Tao Ji explain to customer herself");
                     ShowChoice(3, zh ? "先替她遮掩，只换新椅不解释" : "Cover up the mistake (swap chair only)");
-                    SoundwellInputAdapter.KeepDialogFocus(canvasObject.transform, choiceButtons[0]);
+                    KeepFocus(choiceButtons[0]);
                     break;
 
                 case ST06HomecomingViewStep.PostResolution:
@@ -179,7 +192,7 @@ namespace Rpg.Soundwell
                     ShowChoice(1, zh ? "参加陶家返乡欢迎饭" : "Hold Tao family welcome dinner", active && !session.WelcomeDinnerHeld);
                     ShowChoice(2, zh ? "落盘记录 ST-06 返乡状态" : "Record ST-06 homecoming outcome", active);
                     if (active)
-                        SoundwellInputAdapter.KeepDialogFocus(canvasObject.transform, choiceButtons[2]);
+                        KeepFocus(choiceButtons[2]);
                     break;
 
                 case ST06HomecomingViewStep.Completed:
@@ -189,6 +202,8 @@ namespace Rpg.Soundwell
                         : "ST-06 chair resolution and homecoming status recorded without fabricating undelivered letters.";
                     break;
             }
+            if (pager != null)
+                pager.Sync();
         }
 
         private void ShowChoice(int index, string text, bool interactable = true)
@@ -196,6 +211,19 @@ namespace Rpg.Soundwell
             choiceLabels[index].text = text;
             choiceButtons[index].gameObject.SetActive(true);
             choiceButtons[index].interactable = interactable;
+        }
+
+        // Read on before choosing: while another page waits, its next
+        // control keeps the focus instead of the scene's own choice.
+        private void KeepFocus(Button choice)
+        {
+            if (pager != null)
+            {
+                pager.Sync();
+                if (pager.HasMorePages && pager.NextButton.gameObject.activeInHierarchy)
+                    choice = pager.NextButton;
+            }
+            SoundwellInputAdapter.KeepDialogFocus(canvasObject.transform, choice);
         }
 
         private void HandleChoiceClick(int index)

@@ -24,11 +24,14 @@ namespace Rpg.Soundwell
         private Action<RC02Resolution> onResolutionSubmitted;
         private bool submitting;
         private bool disposed;
+        private SoundwellDialoguePager pager;
 
         public RC02ZhengYuanSession Session => session;
         public RectTransform Panel => panel;
         public Text Heading => heading;
         public Text Body => body;
+        /// <summary>Reads the case text a page at a time (presentation only).</summary>
+        public SoundwellDialoguePager Pager => pager;
         public Button ToothCheckButton => choiceButtons[0];
         public Button FlankQuestionButton => choiceButtons[1];
         public Button HandQuestionButton => choiceButtons[2];
@@ -104,6 +107,16 @@ namespace Rpg.Soundwell
                     new Vector2(272f, 38f), 13, out choiceLabels[i]);
                 choiceButtons[i].onClick.AddListener(() => HandleChoiceClick(index));
             }
+
+            // The case is read a page at a time at the panel's own size (no
+            // best-fit shrinking) and the choices wait for its last page. The
+            // heading names the case, not a speaker, so there is no nameplate.
+            pager = SoundwellDialoguePager.AttachScene(body, null, null, () =>
+            {
+                if (!disposed && !CanvasDestroyed())
+                    Refresh();
+            });
+            pager.HoldChoices(choiceButtons);
 
             LayoutForViewportAspect((float)Mathf.Max(1, Screen.width) /
                 Mathf.Max(1, Screen.height));
@@ -197,6 +210,8 @@ namespace Rpg.Soundwell
                         : "The intake desk registration outcome has been recorded.";
                     break;
             }
+            if (pager != null)
+                pager.Sync();
         }
 
         private void ShowChoice(int index, string text, bool interactable = true)
@@ -208,6 +223,16 @@ namespace Rpg.Soundwell
 
         private void FocusFirstInteractable()
         {
+            // Read on before choosing: the next page comes first.
+            if (pager != null)
+            {
+                pager.Sync();
+                if (pager.HasMorePages && pager.NextButton.gameObject.activeInHierarchy)
+                {
+                    SoundwellInputAdapter.KeepDialogFocus(canvasObject.transform, pager.NextButton);
+                    return;
+                }
+            }
             for (int i = 0; i < choiceButtons.Length; i++)
             {
                 if (choiceButtons[i].gameObject.activeSelf && choiceButtons[i].interactable)
