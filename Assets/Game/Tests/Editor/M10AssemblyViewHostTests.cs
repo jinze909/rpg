@@ -212,6 +212,18 @@ namespace Rpg.Tests.Editor
                 Assert.That(host.ActiveView, Is.SameAs(view));
                 Assert.That(read(M10AssemblyFacts.ConfirmedKey), Is.Zero,
                     "A stale name reconciliation must never be persisted.");
+                string language = SoundwellUiLocalization.Language;
+                try
+                {
+                    SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                    Assert.That(view.Body.text, Does.Contain("assembly is not yet confirmed"));
+                    Assert.That(view.ConfirmAssemblyButton.GetComponentInChildren<UnityEngine.UI.Text>().text,
+                        Is.EqualTo("Retry assembly confirmation"));
+                    SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                    Assert.That(view.Body.text, Does.Contain("会盟暂未确认入册"));
+                    SoundwellSmokeHost.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(), "m10-assembly-retry-confirmation");
+                }
+                finally { SoundwellUiLocalization.SetLanguage(language); }
 
                 // After the records are genuinely consistent again the
                 // same dialogue may finish, without a duplicate write.

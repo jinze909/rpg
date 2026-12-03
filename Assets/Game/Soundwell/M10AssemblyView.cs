@@ -27,6 +27,7 @@ namespace Rpg.Soundwell
         private readonly Func<bool> rc05NeedsSupplyContract;
         private Action onCommitRequested;
         private bool submitting;
+        private bool commitNotConfirmed;
         private bool disposed;
 
         public M10AssemblySession Session => session;
@@ -226,10 +227,15 @@ namespace Rpg.Soundwell
                     }
                     else
                     {
-                        body.text = zh
-                            ? "镜湾会盟各项账目与回澜关急报均已核清，请确认落盘保存。"
-                            : "All Jingwan assembly outcomes and the Huilan Pass report are verified. Confirm to save.";
-                        ShowChoice(0, zh ? "确认落盘结束 M10 会盟" : "Confirm & save M10 assembly", !submitting);
+                        body.text = commitNotConfirmed
+                            ? (zh ? "会盟暂未确认入册。请核对当前靠岸记录与三表，再重试确认；方才的选择仍在。"
+                                  : "The assembly is not yet confirmed. Check the current arrival and all three records, then try again. Your choices are still here.")
+                            : (zh ? "镜湾会盟各项账目与回澜关急报均已核清，请确认落盘保存。"
+                                  : "All Jingwan assembly outcomes and the Huilan Pass report are verified. Confirm to save.");
+                        string confirmLabel = commitNotConfirmed
+                            ? (zh ? "重试确认会盟" : "Retry assembly confirmation")
+                            : (zh ? "确认落盘结束 M10 会盟" : "Confirm & save M10 assembly");
+                        ShowChoice(0, confirmLabel, !submitting);
                         if (!submitting) FocusFirstInteractable();
                     }
                     break;
@@ -326,6 +332,7 @@ namespace Rpg.Soundwell
                         finally
                         {
                             submitting = false;
+                            commitNotConfirmed = !session.IsCompleted;
                             if (!disposed) Refresh();
                         }
                     }
