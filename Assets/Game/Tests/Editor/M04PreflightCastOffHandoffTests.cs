@@ -437,7 +437,24 @@ namespace Rpg.Tests.Editor
                 var pauseButtons = pauseCanvas.GetComponentsInChildren<Button>();
                 Button resume = pauseButtons.Single(button => button.name == "Story pause continue");
                 Button exit = pauseButtons.Single(button => button.name == "Story pause return");
+                Button audio = pauseButtons.Single(button => button.name == "Story pause audio");
                 Assert.That(SoundwellInputAdapter.IsUiContextActive, Is.True);
+                Assert.That(resume.navigation.selectOnDown, Is.SameAs(audio));
+                bool mutedBeforePause = SoundwellAudioBus.IsMuted;
+                Text audioCaption = audio.GetComponentInChildren<Text>();
+                string captionBeforeMute = audioCaption.text;
+                try
+                {
+                    audio.onClick.Invoke();
+                    Assert.That(SoundwellAudioBus.IsMuted, Is.Not.EqualTo(mutedBeforePause));
+                    Assert.That(audioCaption.text, Is.Not.EqualTo(captionBeforeMute));
+                    Assert.That(continuation.ActiveDockVerification, Is.SameAs(dock));
+                }
+                finally
+                {
+                    if (SoundwellAudioBus.IsMuted != mutedBeforePause)
+                        audio.onClick.Invoke();
+                }
                 SoundwellSmokeHost.CaptureStoryCanvas(pauseCanvas, "m04-live-wharf-pause");
                 input.Press(keyboard.dKey);
                 yield return null;
@@ -448,6 +465,8 @@ namespace Rpg.Tests.Editor
                 exit.onClick.Invoke();
                 Assert.That(continuation.ActiveDockVerification, Is.SameAs(dock), "One frame must not confirm exit.");
                 Assert.That(pauseCanvas.isActiveAndEnabled, Is.True);
+                Assert.That(audio.gameObject.activeSelf, Is.False, "Exit confirmation is separate from audio settings.");
+                Assert.That(resume.navigation.selectOnDown, Is.SameAs(exit));
                 resume.onClick.Invoke();
                 yield return null;
                 Assert.That(pauseCanvas == null || !pauseCanvas.isActiveAndEnabled, Is.True);

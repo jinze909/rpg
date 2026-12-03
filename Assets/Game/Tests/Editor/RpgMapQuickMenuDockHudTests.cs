@@ -14,10 +14,12 @@ namespace Rpg.Tests.Editor
             Assert.IsNotNull(font);
             foreach (var spec in RpgExpandedWorldScale.AllSpecs)
             {
+                string previousLanguage = SoundwellUiLocalization.Language;
                 var host = new GameObject("DockReadable_" + spec.MapId);
                 var ctrl = host.AddComponent<RpgMapPlayModeController>();
                 try
                 {
+                    SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
                     ctrl.Initialize(overrideMap: spec.MapId,
                         saveStorage: new RpgMapInMemorySaveSlotStorage(),
                         overrideTileSlices: new Sprite[] { null });
@@ -90,10 +92,27 @@ namespace Rpg.Tests.Editor
                         "map-quick-dock-" + spec.MapId + "-active-zh");
                     journal.onClick.Invoke();
                     Assert.AreEqual(RpgMapModalKind.None, ctrl.MenuRouter.ActiveModal);
+
+                    Assert.AreEqual("日志[J]", journal.GetComponentInChildren<Text>().text);
+                    journal.onClick.Invoke();
+                    SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                    Assert.AreEqual("Log[J]", journal.GetComponentInChildren<Text>().text);
+                    Assert.AreEqual(RpgMapModalKind.QuestJournal, ctrl.MenuRouter.ActiveModal);
+                    foreach (var label in labels)
+                    {
+                        StringAssert.IsMatch(@"^[A-Za-z]+\[[A-Z]\]$", label.text);
+                        Assert.GreaterOrEqual(label.rectTransform.rect.width + 1f,
+                            label.preferredWidth, label.text);
+                    }
+                    journal.onClick.Invoke();
+                    Assert.AreEqual(RpgMapModalKind.None, ctrl.MenuRouter.ActiveModal);
+                    SoundwellSmokeHost.CaptureStoryCanvas(canvas,
+                        "map-quick-dock-" + spec.MapId + "-ready-en");
                 }
                 finally
                 {
                     ctrl.Shutdown();
+                    SoundwellUiLocalization.SetLanguage(previousLanguage);
                     Object.DestroyImmediate(host);
                 }
             }

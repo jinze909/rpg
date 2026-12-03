@@ -18,34 +18,36 @@ namespace Rpg.Soundwell
         {
             public readonly RpgMapModalKind Kind;
             public readonly string ShortLabelZh;
+            public readonly string ShortLabelEn;
             public readonly string HotkeyTag;
 
-            public DockEntry(RpgMapModalKind kind, string shortLabelZh, string hotkeyTag)
+            public DockEntry(RpgMapModalKind kind, string shortLabelZh, string shortLabelEn, string hotkeyTag)
             {
                 Kind = kind;
                 ShortLabelZh = shortLabelZh;
+                ShortLabelEn = shortLabelEn;
                 HotkeyTag = hotkeyTag;
             }
         }
 
         private static readonly DockEntry[] Entries =
         {
-            new DockEntry(RpgMapModalKind.QuestJournal, "日志", "J"),
-            new DockEntry(RpgMapModalKind.WorldAtlas, "图志", "M"),
-            new DockEntry(RpgMapModalKind.CampMerchant, "营商", "B"),
-            new DockEntry(RpgMapModalKind.Bestiary, "图鉴", "K"),
-            new DockEntry(RpgMapModalKind.FastTravelBeacons, "信标", "T"),
-            new DockEntry(RpgMapModalKind.CartographyReputation, "堪舆", "N"),
-            new DockEntry(RpgMapModalKind.SaveSlots, "存档", "O"),
-            new DockEntry(RpgMapModalKind.FieldRumorAndLore, "传闻", "L"),
-            new DockEntry(RpgMapModalKind.ExpeditionMilestones, "远征", "U"),
-            new DockEntry(RpgMapModalKind.CacheAndShortcut, "秘藏", "C"),
-            new DockEntry(RpgMapModalKind.ExpeditionDigest, "手记", "H"),
-            new DockEntry(RpgMapModalKind.BountyBoard, "悬赏", "V"),
-            new DockEntry(RpgMapModalKind.ExpeditionReadiness, "整备", "P"),
-            new DockEntry(RpgMapModalKind.DangerTacticalBrief, "战备", "X"),
-            new DockEntry(RpgMapModalKind.WorldGazetteer, "总录", "G"),
-            new DockEntry(RpgMapModalKind.TravelItinerary, "行程", "Y")
+            new DockEntry(RpgMapModalKind.QuestJournal, "日志", "Log", "J"),
+            new DockEntry(RpgMapModalKind.WorldAtlas, "图志", "Atlas", "M"),
+            new DockEntry(RpgMapModalKind.CampMerchant, "营商", "Trade", "B"),
+            new DockEntry(RpgMapModalKind.Bestiary, "图鉴", "Beasts", "K"),
+            new DockEntry(RpgMapModalKind.FastTravelBeacons, "信标", "Warp", "T"),
+            new DockEntry(RpgMapModalKind.CartographyReputation, "堪舆", "Renown", "N"),
+            new DockEntry(RpgMapModalKind.SaveSlots, "存档", "Saves", "O"),
+            new DockEntry(RpgMapModalKind.FieldRumorAndLore, "传闻", "Rumor", "L"),
+            new DockEntry(RpgMapModalKind.ExpeditionMilestones, "远征", "Exped", "U"),
+            new DockEntry(RpgMapModalKind.CacheAndShortcut, "秘藏", "Cache", "C"),
+            new DockEntry(RpgMapModalKind.ExpeditionDigest, "手记", "Notes", "H"),
+            new DockEntry(RpgMapModalKind.BountyBoard, "悬赏", "Bounty", "V"),
+            new DockEntry(RpgMapModalKind.ExpeditionReadiness, "整备", "Gear", "P"),
+            new DockEntry(RpgMapModalKind.DangerTacticalBrief, "战备", "Brief", "X"),
+            new DockEntry(RpgMapModalKind.WorldGazetteer, "总录", "Places", "G"),
+            new DockEntry(RpgMapModalKind.TravelItinerary, "行程", "Route", "Y")
         };
 
         private readonly RpgMapMenuRouter _menuRouter;
@@ -111,13 +113,30 @@ namespace Rpg.Soundwell
                     dock.transform,
                     "DockBtn_" + entry.Kind,
                     new Vector2(xMin, yMin), new Vector2(xMax, yMax),
-                    entry.ShortLabelZh + "[" + entry.HotkeyTag + "]",
+                    Caption(entry),
                     _font,
                     () => HandleDockButtonClicked(captured));
                 _buttons[entry.Kind] = btn;
             }
 
             RefreshActiveHighlight();
+            SoundwellUiLocalization.Changed += RefreshCaptions;
+        }
+
+        private static string Caption(DockEntry entry)
+        {
+            bool chinese = SoundwellUiLocalization.Language == SoundwellUiLocalization.Chinese;
+            return (chinese ? entry.ShortLabelZh : entry.ShortLabelEn) + "[" + entry.HotkeyTag + "]";
+        }
+
+        private void RefreshCaptions()
+        {
+            if (IsDisposed) return;
+            foreach (DockEntry entry in Entries)
+            {
+                if (_buttons.TryGetValue(entry.Kind, out var button) && button != null)
+                    button.GetComponentInChildren<Text>().text = Caption(entry);
+            }
         }
 
         public bool TryClickModalButton(RpgMapModalKind kind)
@@ -168,6 +187,7 @@ namespace Rpg.Soundwell
             }
 
             _disposed = true;
+            SoundwellUiLocalization.Changed -= RefreshCaptions;
             _buttons.Clear();
             DestroySafe(_rootObject);
         }
