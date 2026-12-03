@@ -53,6 +53,8 @@ namespace Rpg.Soundwell
         private readonly RpgMapMenuRouter _menuRouter;
         private readonly GameObject _rootObject;
         private readonly Canvas _canvas;
+        private readonly RectTransform _panel;
+        private float _lastAspect = -1f;
         private readonly Dictionary<RpgMapModalKind, Button> _buttons =
             new Dictionary<RpgMapModalKind, Button>();
         private readonly Font _font;
@@ -92,6 +94,7 @@ namespace Rpg.Soundwell
                 new Vector2(16f, -84f), new Vector2(760f, 68f),
                 new Color(0.07f, 0.09f, 0.13f, 0.88f));
 
+            _panel = (RectTransform)dock.transform;
             const int cols = 8;
             const int rows = 2;
             float cellW = 0.98f / cols;
@@ -153,6 +156,19 @@ namespace Rpg.Soundwell
             return !_menuRouter.IsDisposed && _menuRouter.ActiveModal == expected;
         }
 
+        public void LayoutForViewportAspect(float aspect)
+        {
+            if (IsDisposed || aspect <= 0f || float.IsNaN(aspect) || float.IsInfinity(aspect) ||
+                Mathf.Abs(aspect - _lastAspect) < 0.001f)
+                return;
+            _lastAspect = aspect;
+            // This dock scales with screen width like the map, while the status
+            // rows use a 50/50 width-height match. Convert their actual lower edge
+            // into dock reference units without changing horizontal map clearance.
+            float statusBottom = RpgMapStatusOverlayHud.BottomInWidthMatchedCanvas(aspect);
+            _panel.anchoredPosition = new Vector2(16f, -Mathf.Max(84f, Mathf.Ceil(statusBottom + 12f)));
+        }
+
         public void RefreshActiveHighlight()
         {
             if (IsDisposed || _menuRouter.IsDisposed)
@@ -160,6 +176,7 @@ namespace Rpg.Soundwell
                 return;
             }
 
+            LayoutForViewportAspect((float)Mathf.Max(1, Screen.width) / Mathf.Max(1, Screen.height));
             _activeHighlightedModal = _menuRouter.ActiveModal;
             foreach (KeyValuePair<RpgMapModalKind, Button> kv in _buttons)
             {

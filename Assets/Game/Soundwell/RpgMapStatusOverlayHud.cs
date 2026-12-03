@@ -41,7 +41,7 @@ namespace Rpg.Soundwell
 
             var scaler = _rootObject.AddComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution = new Vector2(1280f, 720f);
+            scaler.referenceResolution = new Vector2(ReferenceWidth, ReferenceHeight);
             scaler.matchWidthOrHeight = 0.5f;
 
             Font font = ResolveUiFont();
@@ -75,6 +75,21 @@ namespace Rpg.Soundwell
             LayoutForViewportAspect(CurrentAspect());
         }
 
+        private const float ReferenceWidth = 1280f;
+        private const float ReferenceHeight = 720f;
+        private const float SidePadding = 16f;
+        private const float StatusHeight = 56f;
+        private const float StackedRowTop = 80f;
+
+        private static float AvailableWidth(float aspect) =>
+            Mathf.Max(1f, Mathf.Sqrt(ReferenceWidth * ReferenceHeight * aspect) - 2f * SidePadding);
+
+        internal static float BottomInWidthMatchedCanvas(float aspect)
+        {
+            float localBottom = (AvailableWidth(aspect) < 916f ? StackedRowTop : SidePadding) + StatusHeight;
+            return localBottom * Mathf.Sqrt((ReferenceWidth / ReferenceHeight) / aspect);
+        }
+
         private static float CurrentAspect() =>
             (float)Mathf.Max(1, Screen.width) / Mathf.Max(1, Screen.height);
 
@@ -88,15 +103,14 @@ namespace Rpg.Soundwell
             // Width under the CanvasScaler's equal-width/height match. Keep
             // legible rows on a narrow screen instead of shrinking the entire
             // overlay to 1280 logical pixels across.
-            float logicalWidth = Mathf.Sqrt(1280f * 720f * aspect);
-            float available = Mathf.Max(1f, logicalWidth - 32f);
+            float available = AvailableWidth(aspect);
             bool compact = available < 916f;
-            _environmentPanel.sizeDelta = new Vector2(Mathf.Min(440f, available), 56f);
-            _waypointPanel.sizeDelta = new Vector2(Mathf.Min(460f, available), 56f);
+            _environmentPanel.sizeDelta = new Vector2(Mathf.Min(440f, available), StatusHeight);
+            _waypointPanel.sizeDelta = new Vector2(Mathf.Min(460f, available), StatusHeight);
             _waypointPanel.anchorMin = _waypointPanel.anchorMax =
                 _waypointPanel.pivot = new Vector2(compact ? 0f : 1f, 1f);
             _waypointPanel.anchoredPosition = compact
-                ? new Vector2(16f, -80f) : new Vector2(-16f, -16f);
+                ? new Vector2(SidePadding, -StackedRowTop) : new Vector2(-SidePadding, -SidePadding);
             _waypointAndEconomyText.alignment = compact ? TextAnchor.MiddleLeft : TextAnchor.MiddleRight;
             ((RectTransform)_toastPanel.transform).sizeDelta = new Vector2(Mathf.Min(540f, available), 42f);
         }
