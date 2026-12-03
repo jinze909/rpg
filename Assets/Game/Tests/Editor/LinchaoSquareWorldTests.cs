@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using System.Reflection;
 using NUnit.Framework;
 using Rpg.Soundwell;
 using UnityEngine;
@@ -34,6 +35,50 @@ namespace Rpg.Tests.Editor
             Assert.That(map.TryGetMarker("player_start", out _), Is.True);
             for (int i = 1; i <= 12; i++)
                 Assert.That(map.TryGetMarker("crowd_" + i, out _), Is.True, "crowd_" + i);
+        }
+
+        [Test]
+        public void NewDistrictBadgeUpdatesWithoutChangingTheStoryObjective()
+        {
+            var root = new GameObject("Linchao district badge test");
+            LinchaoTownWalk walk = null;
+            string previousLanguage = SoundwellUiLocalization.Language;
+            try
+            {
+                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                walk = LinchaoTownWalk.Begin(root.transform, "District walk", "player_start", "harbor_archive_door",
+                    "Reach the archive", "前往档案室", () => Assert.Fail("A district badge cannot finish the walk."));
+                Assert.That(walk, Is.Not.Null);
+                var badge = walk.GetComponentsInChildren<Image>(true)
+                    .Single(image => image.name == "Linchao district badge");
+                Assert.That(badge.gameObject.activeSelf, Is.False);
+                var refresh = typeof(LinchaoTownWalk).GetMethod("RefreshDistrictBadge",
+                    BindingFlags.Instance | BindingFlags.NonPublic);
+                Assert.That(refresh, Is.Not.Null);
+
+                Assert.That(walk.PlaceAtCell(new Vector2Int(112, 17)), Is.True);
+                refresh.Invoke(walk, null);
+                Assert.That(badge.gameObject.activeSelf, Is.True);
+                Assert.That(badge.GetComponentInChildren<Text>().text, Is.EqualTo("Fishing Village"));
+                Assert.That(walk.ObjectiveText, Does.Contain("Reach the archive"));
+                Assert.That(walk.HasArrived, Is.False);
+                SoundwellSmokeHost.CaptureWorldWithCanvas(walk.World, badge.GetComponentInParent<Canvas>(),
+                    "m02-linchao-fishing-district-badge");
+
+                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                Assert.That(walk.PlaceAtCell(new Vector2Int(48, 111)), Is.True);
+                refresh.Invoke(walk, null);
+                Assert.That(badge.GetComponentInChildren<Text>().text, Is.EqualTo("神社院落"));
+                Assert.That(walk.PlaceAtCell(Marker(walk.World.Map, "player_start")), Is.True);
+                refresh.Invoke(walk, null);
+                Assert.That(badge.gameObject.activeSelf, Is.False, "Do not mislabel the original plaza.");
+            }
+            finally
+            {
+                walk?.Release();
+                SoundwellUiLocalization.SetLanguage(previousLanguage);
+                Object.DestroyImmediate(root);
+            }
         }
 
         [Test]

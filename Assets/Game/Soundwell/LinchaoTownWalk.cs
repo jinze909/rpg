@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace Rpg.Soundwell
 {
@@ -23,6 +24,18 @@ namespace Rpg.Soundwell
     {
         public LinchaoSquareWorld World => StageWorld as LinchaoSquareWorld;
 
+        private static readonly (Vector2 Centre, string English, string Chinese)[] ExpansionDistricts =
+        {
+            (new Vector2(112.5f, 17.5f), "Fishing Village", "渔村"),
+            (new Vector2(120.5f, 20.5f), "East Market", "东市"),
+            (new Vector2(177.5f, 24.5f), "Headland", "海岬"),
+            (new Vector2(130.5f, 76.5f), "Upper Village", "上村"),
+            (new Vector2(20.5f, 90.5f), "Terraced Fields", "梯田"),
+            (new Vector2(48.5f, 111.5f), "Shrine Courtyard", "神社院落"),
+        };
+        private Image districtPlate;
+        private Text districtLabel;
+
         protected override string PlayerStageName => "M00 player";
 
         protected override RpgStageWorld AttachStageWorld(RectTransform authoredView) =>
@@ -35,6 +48,57 @@ namespace Rpg.Soundwell
                 Vector2.zero, new Vector2(48f, 48f), manifest.M00MemorialStele);
             RpgStoryArtResolver.CreateOrUpdatePixelIcon(view, "M00 memorial statue",
                 Vector2.zero, new Vector2(48f, 64f), manifest.M00MemorialStatue);
+            districtPlate = SoundwellUiTheme.CreateBorderedPanel(view, "Linchao district badge",
+                new Vector2(-306f, 225f), new Vector2(276f, 40f));
+            districtLabel = SoundwellUiTheme.CreateLabel(districtPlate.transform, 18,
+                Vector2.zero, new Vector2(252f, 32f), SoundwellUiTheme.NameplateTextColor);
+            districtLabel.alignment = TextAnchor.MiddleCenter;
+            districtPlate.gameObject.SetActive(false);
+        }
+
+        protected override void Update()
+        {
+            base.Update();
+            if (this != null && isActiveAndEnabled)
+                RefreshDistrictBadge();
+        }
+
+        private void OnDisable()
+        {
+            if (districtPlate != null)
+                districtPlate.gameObject.SetActive(false);
+        }
+
+        private void RefreshDistrictBadge()
+        {
+            if (districtPlate == null || World == null || World.IsDisposed)
+                return;
+
+            string name = IsHolding ? string.Empty : DistrictAt(World.Map.StageToWorld(
+                new Vector2(WalkerPosition.x, LaneY + WalkerPosition.y)));
+            bool visible = !string.IsNullOrEmpty(name);
+            if (districtPlate.gameObject.activeSelf != visible)
+                districtPlate.gameObject.SetActive(visible);
+            if (visible && districtLabel.text != name)
+            {
+                districtLabel.font = SoundwellUiLocalization.PresentationFont(districtLabel.font);
+                districtLabel.text = name;
+            }
+        }
+
+        private static string DistrictAt(Vector2 point)
+        {
+            float closest = 36f;
+            string text = string.Empty;
+            foreach (var district in ExpansionDistricts)
+            {
+                float distance = (point - district.Centre).sqrMagnitude;
+                if (distance >= closest)
+                    continue;
+                closest = distance;
+                text = Copy(district.English, district.Chinese);
+            }
+            return text;
         }
 
         /// <summary>
