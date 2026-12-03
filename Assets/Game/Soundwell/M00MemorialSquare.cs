@@ -70,6 +70,17 @@ namespace Rpg.Soundwell
         private Button rollCallButton;
         private Image choicePanel;
         private Action onExit;
+        private Image pauseOverlay;
+        private Text pauseHeading;
+        private Text pauseMessage;
+        private Button pauseResume;
+        private Text pauseResumeLabel;
+        private Text pauseExitLabel;
+        private GameObject focusBeforePause;
+        private float pauseStartedAt;
+        private int pauseOpenedFrame;
+        private int exitConfirmFrame;
+        private bool exitConfirmArmed;
         private Vector2 walker = new Vector2(-360f, 0f);
         private float stageStartedAt;
         private int phase;
@@ -544,6 +555,9 @@ namespace Rpg.Soundwell
         private void Update()
         {
             RefreshViewLayout();
+            if (pauseOverlay != null && pauseOverlay.gameObject.activeSelf)
+                return;
+
             UpdateChapterCard(phase != 0);
             if (phase != 0 && phase != 2 && phase != 3)
                 return;
@@ -566,7 +580,7 @@ namespace Rpg.Soundwell
             var frame = SoundwellInputAdapter.ReadGameplay();
             if (frame.Back)
             {
-                Close();
+                OpenPause();
                 return;
             }
 
@@ -800,6 +814,112 @@ namespace Rpg.Soundwell
             if (townWorld != null)
                 townWorld.gameObject.SetActive(false);
             gameObject.AddComponent<ReturnOpeningContinuation>().Begin(Close);
+        }
+
+        private void OpenPause()
+        {
+            if (closing || authoredView == null ||
+                (pauseOverlay != null && pauseOverlay.gameObject.activeSelf))
+                return;
+
+            if (pauseOverlay == null)
+                BuildPause();
+            focusBeforePause = EventSystem.current != null
+                ? EventSystem.current.currentSelectedGameObject : null;
+            pauseStartedAt = Time.unscaledTime;
+            pauseOpenedFrame = Time.frameCount;
+            exitConfirmArmed = false;
+            pauseOverlay.transform.SetAsLastSibling();
+            pauseOverlay.gameObject.SetActive(true);
+            RefreshPauseCopy();
+            SoundwellInputAdapter.SetUiContext();
+            if (EventSystem.current != null)
+                EventSystem.current.SetSelectedGameObject(pauseResume.gameObject);
+        }
+
+        private void BuildPause()
+        {
+            pauseOverlay = Panel(authoredView, "M00 pause menu", Vector2.zero,
+                new Vector2(960f, 540f), new Color(0.025f, 0.035f, 0.045f, 0.78f));
+            pauseOverlay.raycastTarget = true;
+            Transform panel = Panel(pauseOverlay.transform, "M00 pause card", Vector2.zero,
+                new Vector2(480f, 276f), SoundwellUiTheme.DialogueBoxColor).transform;
+
+            pauseHeading = Label(panel, "", 29, SoundwellUiTheme.NameplateTextColor,
+                new Vector2(0f, 96f), new Vector2(426f, 42f));
+            pauseMessage = Label(panel, "", 19, Color.white,
+                new Vector2(0f, 42f), new Vector2(426f, 46f));
+            pauseHeading.alignment = pauseMessage.alignment = TextAnchor.MiddleCenter;
+            pauseResume = SoundwellUiTheme.CreateButton(panel, "M00 pause resume",
+                new Vector2(0f, -25f), new Vector2(326f, 46f), 21, out pauseResumeLabel);
+            Button exit = SoundwellUiTheme.CreateButton(panel, "M00 pause return",
+                new Vector2(0f, -85f), new Vector2(326f, 46f), 21, out pauseExitLabel);
+            pauseResumeLabel.alignment = pauseExitLabel.alignment = TextAnchor.MiddleCenter;
+
+            pauseResume.onClick.AddListener(ResumeFromPause);
+            exit.onClick.AddListener(ReturnFromPause);
+            pauseResume.gameObject.AddComponent<SoundwellActionMenuCancelHandler>()
+                .Initialize(ResumeFromPause);
+            exit.gameObject.AddComponent<SoundwellActionMenuCancelHandler>()
+                .Initialize(ResumeFromPause);
+            LinkPauseButtons(pauseResume, exit);
+            LinkPauseButtons(exit, pauseResume);
+        }
+
+        private static void LinkPauseButtons(Button first, Button other)
+        {
+            Navigation navigation = first.navigation;
+            navigation.mode = Navigation.Mode.Explicit;
+            navigation.selectOnUp = navigation.selectOnDown = other;
+            first.navigation = navigation;
+        }
+
+        private void RefreshPauseCopy()
+        {
+            pauseHeading.text = exitConfirmArmed
+                ? Copy("Return to title?", "返回标题界面？") : Copy("Paused", "已暂停");
+            pauseMessage.text = exitConfirmArmed
+                ? Copy("Unsaved progress in this scene will be lost.", "本场景尚未保存的进度将丢失。")
+                : Copy("Continue whenever you’re ready.", "准备好后可以继续。");
+            pauseResumeLabel.text = Copy("Continue", "继续游戏");
+            pauseExitLabel.text = exitConfirmArmed
+                ? Copy("Confirm return", "确认返回") : Copy("Return to title…", "返回标题界面…");
+        }
+
+        private void ReturnFromPause()
+        {
+            if (closing || !pauseOverlay.gameObject.activeSelf || Time.frameCount == pauseOpenedFrame)
+                return;
+
+            if (!exitConfirmArmed)
+            {
+                exitConfirmArmed = true;
+                exitConfirmFrame = Time.frameCount;
+                RefreshPauseCopy();
+                // Require a deliberate move back to the destructive option.
+                if (EventSystem.current != null)
+                    EventSystem.current.SetSelectedGameObject(pauseResume.gameObject);
+                return;
+            }
+
+            if (Time.frameCount != exitConfirmFrame)
+                Close();
+        }
+
+        private void ResumeFromPause()
+        {
+            if (closing || !pauseOverlay.gameObject.activeSelf || Time.frameCount == pauseOpenedFrame)
+                return;
+
+            float duration = Time.unscaledTime - pauseStartedAt;
+            stageStartedAt += duration;
+            titleShownAt += duration;
+            pauseOverlay.gameObject.SetActive(false);
+            SoundwellInputAdapter.SetGameplayContext();
+            if (EventSystem.current != null)
+                EventSystem.current.SetSelectedGameObject(
+                    focusBeforePause != null && focusBeforePause.activeInHierarchy ? focusBeforePause : null);
+            focusBeforePause = null;
         }
 
         private void HideChoices()
