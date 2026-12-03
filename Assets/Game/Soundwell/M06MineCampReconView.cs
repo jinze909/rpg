@@ -22,8 +22,11 @@ namespace Rpg.Soundwell
         private Action<M06MineCampLead> onRecorded;
         private bool recorded;
         private bool disposed;
+        private SoundwellDialoguePager pager;
 
         public M06MineCampLead Lead => lead;
+        /// <summary>Reads the inspected lead a page at a time.</summary>
+        public SoundwellDialoguePager Pager => pager;
         public Text Heading => heading;
         public Text Summary => summary;
         public Button ConfirmButton => confirmButton;
@@ -85,6 +88,17 @@ namespace Rpg.Soundwell
                 new Vector2(302f, -79f), new Vector2(222f, 35f), 16,
                 out confirmLabel);
             confirmButton.onClick.AddListener(Confirm);
+            // The finding is read at its authored size (no best-fit
+            // shrinking), paged if it ever outgrows the box; recording the
+            // lead waits for the reading.
+            summary.resizeTextForBestFit = false;
+            pager = SoundwellDialoguePager.Attach(summary);
+            pager.PageTurned += () =>
+            {
+                if (!disposed && !CanvasDestroyed())
+                    Refresh();
+            };
+            pager.HoldChoices(confirmButton);
 
             LayoutForViewportAspect((float)Mathf.Max(1, Screen.width) /
                 Mathf.Max(1, Screen.height));
@@ -120,12 +134,23 @@ namespace Rpg.Soundwell
             string prefix = zh ? "赤盐矿营侦察 · " : "RED SALT MINE CAMP · ";
             heading.text = prefix + M06MineCampReconSession.FormatLeadTitle(lead, zh);
             summary.text = M06MineCampReconSession.FormatLeadFindings(lead, zh);
+            if (pager != null)
+                pager.Sync();
             confirmLabel.text = zh ? "记下这条线索" : "Record recon lead";
 
             confirmButton.gameObject.SetActive(!recorded);
             confirmButton.interactable = !recorded;
             if (!recorded)
-                SoundwellInputAdapter.KeepDialogFocus(canvasObject.transform, confirmButton);
+                SoundwellInputAdapter.KeepDialogFocus(canvasObject.transform, ReadingFocus(confirmButton));
+        }
+
+        // While more of the finding waits, Submit / Pad A turns the page.
+        private Button ReadingFocus(Button target)
+        {
+            if (pager != null && pager.HasMorePages && pager.NextButton != null &&
+                pager.NextButton.gameObject.activeInHierarchy)
+                return pager.NextButton;
+            return target;
         }
 
         private bool CanvasDestroyed()

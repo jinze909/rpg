@@ -28,8 +28,11 @@ namespace Rpg.Soundwell
         private bool disposed;
         private bool delivered;
         private bool navigatingBack;
+        private SoundwellDialoguePager pager;
 
         public M04DepartureManifest Manifest => manifest;
+        /// <summary>Reads a long voyage check a page at a time.</summary>
+        public SoundwellDialoguePager Pager => pager;
         public Image StatusIcon => statusIcon;
         public Text Details => details;
         public Button ConfirmButton => confirm;
@@ -70,6 +73,16 @@ namespace Rpg.Soundwell
             ApplyButtonPalette(back);
             confirm.onClick.AddListener(Confirm);
             back.onClick.AddListener(GoBack);
+            // A long blocker list is read a page at a time at its authored
+            // size instead of being shrunk to fit. This is a checklist, so
+            // the confirm and back controls are not held back.
+            details.resizeTextForBestFit = false;
+            pager = SoundwellDialoguePager.Attach(details);
+            pager.PageTurned += () =>
+            {
+                if (!disposed && !CanvasDestroyed())
+                    Refresh();
+            };
             LayoutForViewportAspect((float)Mathf.Max(1, Screen.width) /
                 Mathf.Max(1, Screen.height));
             SoundwellUiLocalization.Changed += Refresh;
@@ -117,6 +130,8 @@ namespace Rpg.Soundwell
             heading.font = details.font = confirmLabel.font = backLabel.font = font;
             heading.text = zh ? "启航前 · 船位与接应核验" : "BEFORE DEPARTURE · VOYAGE CHECK";
             details.text = M04DepartureReadinessCopy.Describe(manifest, zh);
+            if (pager != null)
+                pager.Sync();
             confirmLabel.text = manifest.DepartureConfirmed
                 ? (zh ? "准备已确认" : "Readiness confirmed")
                 : (zh ? "确认准备齐全" : "Confirm readiness");
@@ -128,7 +143,16 @@ namespace Rpg.Soundwell
             back.interactable = active;
             if (active)
                 SoundwellInputAdapter.KeepDialogFocus(canvasObject.transform,
-                    confirm.interactable ? confirm : back);
+                    ReadingFocus(confirm.interactable ? confirm : back));
+        }
+
+        // While more of the check waits, Submit / Pad A turns the page.
+        private Button ReadingFocus(Button target)
+        {
+            if (pager != null && pager.HasMorePages && pager.NextButton != null &&
+                pager.NextButton.gameObject.activeInHierarchy)
+                return pager.NextButton;
+            return target;
         }
 
         private void UpdateStatusIcon(bool ready)

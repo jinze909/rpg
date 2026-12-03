@@ -34,8 +34,11 @@ namespace Rpg.Soundwell
         private readonly bool singleBeat;
         private bool delivering;
         private bool disposed;
+        private SoundwellDialoguePager pager;
 
         public M05HarborBeat Beat => beat;
+        /// <summary>Reads each overheard conversation a page at a time.</summary>
+        public SoundwellDialoguePager Pager => pager;
         public Text Dialogue => dialogue;
         public Button AdvanceButton => advance;
         public RectTransform Panel => panel;
@@ -113,6 +116,18 @@ namespace Rpg.Soundwell
                 // Dark ink stays readable as the brass fill brightens on focus and press.
                 buttonColor: new Color(0.76f, 0.65f, 0.46f, 1f));
             advance.onClick.AddListener(Advance);
+            // Each conversation is read a page at a time at its authored size
+            // (no best-fit shrinking); the advance control waits for it. The
+            // heading is a place title, not a nameplate, so the overheard
+            // speakers stay named in the text.
+            dialogue.resizeTextForBestFit = false;
+            pager = SoundwellDialoguePager.Attach(dialogue);
+            pager.PageTurned += () =>
+            {
+                if (!disposed && !CanvasDestroyed())
+                    Refresh();
+            };
+            pager.HoldChoices(advance);
             LayoutForViewportAspect((float)Mathf.Max(1, Screen.width) /
                 Mathf.Max(1, Screen.height));
             Refresh();
@@ -147,6 +162,8 @@ namespace Rpg.Soundwell
             heading.font = dialogue.font = advanceLabel.font = font;
             heading.text = M05HarborWalkCopy.Title(beat, zh);
             dialogue.text = M05HarborWalkCopy.Describe(beat, zh);
+            if (pager != null)
+                pager.Sync();
             advanceLabel.text = beat == M05HarborBeat.MarketAccusation
                 ? (zh ? "离开盐市" : "Leave the market")
                 : singleBeat
@@ -155,7 +172,16 @@ namespace Rpg.Soundwell
             advance.gameObject.SetActive(beat != M05HarborBeat.Finished);
             advance.interactable = !delivering && beat != M05HarborBeat.Finished;
             if (advance.interactable)
-                SoundwellInputAdapter.KeepDialogFocus(canvasObject.transform, advance);
+                SoundwellInputAdapter.KeepDialogFocus(canvasObject.transform, ReadingFocus(advance));
+        }
+
+        // While more of the conversation waits, Submit / Pad A turns the page.
+        private Button ReadingFocus(Button target)
+        {
+            if (pager != null && pager.HasMorePages && pager.NextButton != null &&
+                pager.NextButton.gameObject.activeInHierarchy)
+                return pager.NextButton;
+            return target;
         }
 
         private bool CanvasDestroyed()
