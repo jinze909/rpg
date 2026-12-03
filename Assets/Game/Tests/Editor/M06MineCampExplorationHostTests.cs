@@ -81,6 +81,13 @@ namespace Rpg.Tests.Editor
                 Assert.That(host.CurrentDistrict.HasValue, Is.True);
                 Assert.That(host.CurrentDistrict.Value.Id, Is.EqualTo("minecamp.south-gate"));
                 Assert.That(host.DistrictBanner.text, Does.Contain("矿营入山口"));
+                // The district sits on a dark plate in the top-left corner; the
+                // interact prompt plate shows only when there is something to do.
+                var badge = (RectTransform)host.DistrictBanner.transform.parent;
+                Assert.That(badge.GetComponent<UnityEngine.UI.Image>(), Is.Not.Null);
+                Assert.That(badge.anchorMin, Is.EqualTo(new Vector2(0f, 1f)));
+                GameObject promptPlate = host.PromptBanner.transform.parent.gameObject;
+                Assert.That(promptPlate.activeSelf, Is.EqualTo(host.PromptBanner.text.Length > 0));
 
                 // Place into connector corridor between SouthGate and EscortCheckpost.
                 Assert.That(host.TryPlaceAtWalkableTile(new Vector2Int(30, 12)), Is.True);
