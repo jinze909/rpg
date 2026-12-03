@@ -592,6 +592,8 @@ namespace Rpg.Tests.Editor
                 SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
                 Canvas.ForceUpdateCanvases();
                 Assert.That(warrant.text, Does.Contain("镜湾赎人文书").And.Contain("债工").And.Contain("监察船"));
+                Assert.That(warrant.cachedTextGenerator.lineCount, Is.GreaterThanOrEqualTo(6),
+                    "Long Chinese warrant copy must wrap into readable clauses rather than shrink to a few lines.");
                 SoundwellSmokeHost.CaptureStoryCanvas(canvas, "m02-harbor-warrant-zh");
             }
             finally
