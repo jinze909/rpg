@@ -26,6 +26,10 @@ namespace Rpg.Soundwell
         private Action onExit;
         private bool disposed;
         private bool ownsGameplayContext;
+        // Set for one frame once the harbor is done: the camera rig is
+        // released first (Unity destroys its Cinemachine brain at the end
+        // of the frame) and the next scene opens on the following tick.
+        private M05OuterHarborOutcome? handoff;
 
         public RedSaltHarborExplorationHost Exploration => exploration;
         public SoundwellCameraRig CameraRig => cameraRig;
@@ -123,9 +127,15 @@ namespace Rpg.Soundwell
                 return;
             }
 
+            if (handoff.HasValue)
+            {
+                Complete(handoff.Value);
+                return;
+            }
             if (TryReadOutcome(out M05OuterHarborOutcome outcome))
             {
-                Complete(outcome);
+                ReleaseCamera();
+                handoff = outcome;
                 return;
             }
 
@@ -140,6 +150,15 @@ namespace Rpg.Soundwell
             if (!float.IsNaN(deltaSeconds) && !float.IsInfinity(deltaSeconds) && deltaSeconds > 0f)
                 exploration.StepExploration(frame.Movement, deltaSeconds);
             if (frame.Ring) exploration.TryInteractAtCurrentPosition();
+        }
+
+        // The M06 camp adds its own Cinemachine brain to the same camera;
+        // the harbor's must be gone first.
+        private void ReleaseCamera()
+        {
+            cameraRig?.Dispose();
+            if (cameraRig != null) DestroyOwned(cameraRig);
+            cameraRig = null;
         }
 
         private void Complete(M05OuterHarborOutcome outcome)

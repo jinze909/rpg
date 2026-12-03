@@ -284,7 +284,10 @@ namespace Rpg.Tests.Editor
                 VisitHarbor(harbor, 76.5f, 56.5f);
                 Assert.That(harbor.ActiveHarborWalkView.Beat, Is.EqualTo(M05HarborBeat.MarketAccusation));
                 harbor.ActiveHarborWalkView.AdvanceButton.onClick.Invoke();
-                redSalt.Tick(0f);
+                // The harbor hands over across two frames (camera first).
+                for (int handoverFrames = 0; handoverFrames < 20 &&
+                    continuation.ActiveMineCamp == null; handoverFrames++)
+                    yield return null;
                 Assert.That(redSalt.IsDisposed, Is.True);
                 Assert.That(continuation.ActiveRedSaltHarbor, Is.Null);
                 Assert.That(deliveries, Is.Zero,
