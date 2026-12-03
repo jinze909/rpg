@@ -25,6 +25,8 @@ namespace Rpg.Soundwell
         private Action onCommitRequested;
         private bool submitting;
         private bool disposed;
+        private AudioSource bellSource;
+        private AudioClip entryBells;
 
         public M11ReverseRescueSession Session => session;
         public RectTransform Panel => panel;
@@ -109,6 +111,18 @@ namespace Rpg.Soundwell
                 Mathf.Max(1, Screen.height));
             Refresh();
             SoundwellUiLocalization.Changed += Refresh;
+            if (Application.isPlaying && session.Phase == M11Phase.ThreeBellsAndEntry)
+            {
+                bellSource = canvasObject.AddComponent<AudioSource>();
+                bellSource.playOnAwake = false;
+                bellSource.loop = false;
+                bellSource.spatialBlend = 0f;
+                bellSource.volume = 0.25f;
+                SoundwellAudioBus.Route(bellSource);
+                entryBells = RpgAmbience.HuilanSignalBells();
+                bellSource.clip = entryBells;
+                bellSource.Play();
+            }
         }
 
         public void LayoutForViewportAspect(float aspect)
@@ -362,6 +376,18 @@ namespace Rpg.Soundwell
             {
                 if (choiceButtons[i] != null)
                     choiceButtons[i].onClick.RemoveAllListeners();
+            }
+            if (bellSource != null)
+            {
+                bellSource.Stop();
+                bellSource.clip = null;
+            }
+            if (entryBells != null)
+            {
+                if (Application.isPlaying)
+                    UnityEngine.Object.Destroy(entryBells);
+                else
+                    UnityEngine.Object.DestroyImmediate(entryBells);
             }
             SoundwellUiTheme.SafeDestroyCanvas(canvasObject);
         }
