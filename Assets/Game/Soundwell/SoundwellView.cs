@@ -1122,6 +1122,11 @@ namespace Rpg.Soundwell
             var buttons = new[] { ringButton, wrapButton, retryButton, backButton,
                 carryButton, gateButton };
             float compactWidth = Mathf.Clamp((contentWidth - 20f) / 2f, 1f, 190f);
+            // Landscape: one command bar along the bottom edge, the same row
+            // the battle commands use, so the whole map stays in view (the
+            // old right-hand stack covered the east room and its wall).
+            float barWidth = Mathf.Clamp((contentWidth - 5f * 8f) / 6f, 1f, 146f);
+            var barOrder = new[] { ringButton, wrapButton, carryButton, gateButton, retryButton, backButton };
             for (int i = 0; i < buttons.Length; i++)
             {
                 var rect = (RectTransform)buttons[i].transform;
@@ -1135,10 +1140,11 @@ namespace Rpg.Soundwell
                 }
                 else
                 {
-                    rect.anchorMin = rect.anchorMax = Vector2.one;
-                    rect.pivot = Vector2.one;
-                    rect.anchoredPosition = new Vector2(-16f, -26f - i * 52f);
-                    rect.sizeDelta = new Vector2(198f, 44f);
+                    int slot = System.Array.IndexOf(barOrder, buttons[i]);
+                    rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0f);
+                    rect.pivot = new Vector2(0.5f, 0f);
+                    rect.anchoredPosition = new Vector2((slot - 2.5f) * (barWidth + 8f), 12f);
+                    rect.sizeDelta = new Vector2(barWidth, 40f);
                 }
                 FitActionCaption(buttons[i], rect.sizeDelta.x, 38f, 15);
             }
