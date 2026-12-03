@@ -13,6 +13,33 @@ namespace Rpg.Soundwell
     {
         public const int SampleRate = 22050;
 
+        /// <summary>The three finite signal strikes at Huilan Pass, not a looping ambience.</summary>
+        public static AudioClip HuilanSignalBells()
+        {
+            const float length = 2.48f;
+            const float strikeLength = 0.54f;
+            var clip = AudioClip.Create("Huilan Pass three signal bells",
+                Mathf.RoundToInt(length * SampleRate), 1, SampleRate, false);
+            var samples = new float[clip.samples];
+            for (int strike = 0; strike < 3; strike++)
+            {
+                int onset = Mathf.RoundToInt((0.06f + strike * 0.78f) * SampleRate);
+                int count = Mathf.RoundToInt(strikeLength * SampleRate);
+                for (int i = 0; i < count; i++)
+                {
+                    float time = (float)i / SampleRate;
+                    float edge = Mathf.Min(1f, time * 180f) *
+                        Mathf.Min(1f, (strikeLength - time) * 30f);
+                    float ring = 0.56f * Mathf.Sin(2f * Mathf.PI * 215f * time) +
+                        0.26f * Mathf.Sin(2f * Mathf.PI * 433f * time) +
+                        0.10f * Mathf.Sin(2f * Mathf.PI * 709f * time);
+                    samples[onset + i] = ring * edge * Mathf.Exp(-5f * time);
+                }
+            }
+            clip.SetData(samples, 0);
+            return clip;
+        }
+
         /// <summary>A wide river at night: a low current, slow swells, a little wind.</summary>
         public static AudioClip RiverNight(int seed, float seconds = 12f) =>
             Build("Whitewater river at night", seconds, seed, (rng, n) =>

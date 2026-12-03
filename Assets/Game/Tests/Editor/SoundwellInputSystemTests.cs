@@ -1879,6 +1879,7 @@ namespace Rpg.Tests.Editor
             // UnityEngine.Input. Drive real devices through the real poll.
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             yield return new EnterPlayMode(expectDomainReload: true);
+            yield return null; // Let the new Play Mode domain and its Resources settle.
             var input = new InputTestFixture();
             input.Setup();
             var poll = typeof(RpgMapPlayModeController).GetMethod("PollHardwareInput",
@@ -1886,11 +1887,9 @@ namespace Rpg.Tests.Editor
             Assert.That(poll, Is.Not.Null);
             var host = new GameObject("M2 large-map live input regression");
             var ctrl = host.AddComponent<RpgMapPlayModeController>();
-            var ring = Resources.Load<InputActionAsset>("Input/SoundwellControls")
-                .FindActionMap("Gameplay", true).FindAction("Ring", true);
-            int ringKey = Enumerable.Range(0, ring.bindings.Count)
-                .Single(i => ring.bindings[i].path == "<Keyboard>/e");
-            string priorRingOverride = ring.bindings[ringKey].overridePath;
+            InputAction ring = null;
+            int ringKey = -1;
+            string priorRingOverride = null;
             try
             {
                 Keyboard keyboard = InputSystem.AddDevice<Keyboard>();
@@ -1901,6 +1900,12 @@ namespace Rpg.Tests.Editor
                 Assert.That(SoundwellInputAdapter.IsWorldMapContextActive, Is.True,
                     "A live controller owns the World input context.");
                 Assert.That(SoundwellInputAdapter.IsGameplayContextActive, Is.False);
+                var inputAsset = Resources.Load<InputActionAsset>("Input/SoundwellControls");
+                Assert.That(inputAsset, Is.Not.Null, "The initialized controller must use the project's input asset.");
+                ring = inputAsset.FindActionMap("Gameplay", true).FindAction("Ring", true);
+                ringKey = Enumerable.Range(0, ring.bindings.Count)
+                    .Single(i => ring.bindings[i].path == "<Keyboard>/e");
+                priorRingOverride = ring.bindings[ringKey].overridePath;
 
                 RpgMapInputFrame frame = (RpgMapInputFrame)poll.Invoke(null, null);
                 Assert.That(frame.Move, Is.EqualTo(Vector2.zero));
@@ -2028,11 +2033,14 @@ namespace Rpg.Tests.Editor
             }
             finally
             {
-                SoundwellInputAdapter.SetUiContext();
-                if (priorRingOverride == null)
-                    ring.RemoveBindingOverride(ringKey);
-                else
-                    ring.ApplyBindingOverride(ringKey, priorRingOverride);
+                if (ring != null && ringKey >= 0)
+                {
+                    if (priorRingOverride == null)
+                        ring.RemoveBindingOverride(ringKey);
+                    else
+                        ring.ApplyBindingOverride(ringKey, priorRingOverride);
+                    SoundwellInputAdapter.SetUiContext();
+                }
                 Object.Destroy(host);
                 input.TearDown();
             }
