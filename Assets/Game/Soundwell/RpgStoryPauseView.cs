@@ -23,7 +23,6 @@ namespace Rpg.Soundwell
 
         internal Button ResumeButton { get; }
         internal Button ExitButton { get; }
-        internal Canvas Canvas => root != null ? root.GetComponent<Canvas>() : null;
 
         internal RpgStoryPauseView(Transform parent, float aspect, Action resume, Action exit)
         {

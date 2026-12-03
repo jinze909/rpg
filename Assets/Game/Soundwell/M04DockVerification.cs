@@ -50,8 +50,6 @@ namespace Rpg.Soundwell
         private RpgStoryPauseView pause;
         private int resumedPauseFrame = -1;
 
-        internal RpgStoryPauseView Pause => pause;
-
         public Vector2 PlayerPosition => explorer.Position;
         public M04DepartureReadinessView Readiness => readiness;
 

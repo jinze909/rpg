@@ -431,22 +431,26 @@ namespace Rpg.Tests.Editor
                 input.Release(keyboard.escapeKey);
                 yield return null;
                 Assert.That(continuation.ActiveDockVerification, Is.SameAs(dock), "Back must not exit the wharf.");
-                var pause = dock.Pause;
-                Assert.That(pause, Is.Not.Null);
+                var pauseCanvas = owner.GetComponentsInChildren<Canvas>()
+                    .SingleOrDefault(canvas => canvas.name == "Story pause canvas");
+                Assert.That(pauseCanvas, Is.Not.Null);
+                var pauseButtons = pauseCanvas.GetComponentsInChildren<Button>();
+                Button resume = pauseButtons.Single(button => button.name == "Story pause continue");
+                Button exit = pauseButtons.Single(button => button.name == "Story pause return");
                 Assert.That(SoundwellInputAdapter.IsUiContextActive, Is.True);
-                SoundwellSmokeHost.CaptureStoryCanvas(pause.Canvas, "m04-live-wharf-pause");
+                SoundwellSmokeHost.CaptureStoryCanvas(pauseCanvas, "m04-live-wharf-pause");
                 input.Press(keyboard.dKey);
                 yield return null;
                 input.Release(keyboard.dKey);
                 yield return null;
                 Assert.That(dock.PlayerPosition, Is.EqualTo(beforePause), "Movement cannot leak through the pause menu.");
-                pause.ExitButton.onClick.Invoke();
-                pause.ExitButton.onClick.Invoke();
+                exit.onClick.Invoke();
+                exit.onClick.Invoke();
                 Assert.That(continuation.ActiveDockVerification, Is.SameAs(dock), "One frame must not confirm exit.");
-                Assert.That(dock.Pause, Is.SameAs(pause));
-                pause.ResumeButton.onClick.Invoke();
+                Assert.That(pauseCanvas.isActiveAndEnabled, Is.True);
+                resume.onClick.Invoke();
                 yield return null;
-                Assert.That(dock.Pause, Is.Null);
+                Assert.That(pauseCanvas == null || !pauseCanvas.isActiveAndEnabled, Is.True);
                 Assert.That(SoundwellInputAdapter.IsGameplayContextActive, Is.True);
                 AssertDepartureUnrecorded(read);
 
