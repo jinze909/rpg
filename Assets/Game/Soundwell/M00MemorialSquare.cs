@@ -351,16 +351,11 @@ namespace Rpg.Soundwell
             rollCallButton.gameObject.SetActive(false);
         }
 
-        // The selected answer glows brass so a pad player always sees it.
+        // The theme's button tint already glows brass on focus
+        // (SoundwellUiTheme.ButtonTint); keep pad navigation automatic.
         private static void HighlightSelection(Button button)
         {
             button.navigation = new Navigation { mode = Navigation.Mode.Automatic };
-            ColorBlock colors = button.colors;
-            colors.normalColor = Color.white;
-            colors.highlightedColor = new Color(1f, 0.91f, 0.69f);
-            colors.selectedColor = new Color(1f, 0.84f, 0.54f);
-            colors.pressedColor = new Color(0.88f, 0.68f, 0.39f);
-            button.colors = colors;
         }
 
         // Size the choice column to the rows it shows (the roll call is one).

@@ -15,9 +15,21 @@ namespace Rpg.Soundwell
         public const float ReferenceHeight = 540f;
 
         public static readonly Color DefaultBackdropColor = new Color(0.04f, 0.07f, 0.08f, 0.98f);
+        /// <summary>Light paper tone: body text on dark panels.</summary>
         public static readonly Color DefaultPaperColor = new Color(0.92f, 0.89f, 0.81f, 1f);
-        public static readonly Color DefaultInkColor = new Color(0.12f, 0.17f, 0.20f, 1f);
-        public static readonly Color DefaultButtonColor = new Color(0.82f, 0.83f, 0.77f, 1f);
+
+        // Story card palette. Every story card is a dark JRPG panel with a
+        // thin brass border, light text and dark buttons that glow brass
+        // when focused, the same look as the on-location dialogue box and
+        // the title screen (the cream paper cards are gone).
+        public static readonly Color CardPaperColor = new Color(0.06f, 0.08f, 0.10f, 0.97f);
+        public static readonly Color CardInkColor = new Color(0.90f, 0.87f, 0.80f, 1f);
+        public static readonly Color CardAccentColor = new Color(0.94f, 0.78f, 0.48f, 1f);
+        public static readonly Color CardButtonColor = new Color(0.11f, 0.14f, 0.17f, 1f);
+        public static readonly Color CardBorderColor = new Color(0.66f, 0.55f, 0.36f, 0.95f);
+
+        public static readonly Color DefaultInkColor = CardInkColor;
+        public static readonly Color DefaultButtonColor = CardButtonColor;
 
         public static GameObject CreateOverlayCanvas(
             Transform parent,
@@ -54,9 +66,12 @@ namespace Rpg.Soundwell
             authoredPanel.anchorMin = authoredPanel.anchorMax = new Vector2(0.5f, 0.5f);
             authoredPanel.sizeDelta = new Vector2(ReferenceWidth, ReferenceHeight);
 
-            CreatePanel(authoredPanel, canvasName + " paper",
+            Image paper = CreatePanel(authoredPanel, canvasName + " paper",
                 new Vector2(ReferenceWidth - 40f, ReferenceHeight - 25f),
-                paperColor ?? DefaultPaperColor);
+                paperColor ?? CardPaperColor);
+            var border = paper.gameObject.AddComponent<Outline>();
+            border.effectColor = CardBorderColor;
+            border.effectDistance = new Vector2(2f, -2f);
 
             return canvasObject;
         }
@@ -108,19 +123,38 @@ namespace Rpg.Soundwell
                 typeof(CanvasRenderer), typeof(Image), typeof(Button));
             obj.transform.SetParent(parent, false);
             var image = obj.GetComponent<Image>();
-            image.color = buttonColor ?? DefaultButtonColor;
+            // The tint multiplies a white image, so the resting colour and
+            // the brass focus glow both show on dark and light buttons.
+            Color fill = buttonColor ?? DefaultButtonColor;
+            image.color = Color.white;
             var rect = (RectTransform)obj.transform;
             rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.5f);
             rect.anchoredPosition = position;
             rect.sizeDelta = size;
             var button = obj.GetComponent<Button>();
             button.targetGraphic = image;
-            label = CreateLabel(obj.transform, fontSize, Vector2.zero, size, textColor);
+            button.colors = ButtonTint(fill);
+            Color ink = textColor ?? (fill.grayscale > 0.5f ? new Color(0.12f, 0.17f, 0.20f, 1f) : CardInkColor);
+            label = CreateLabel(obj.transform, fontSize, Vector2.zero, size, ink);
             label.rectTransform.anchorMin = Vector2.zero;
             label.rectTransform.anchorMax = Vector2.one;
             label.rectTransform.offsetMin = new Vector2(10f, 2f);
             label.rectTransform.offsetMax = new Vector2(-10f, -2f);
             return button;
+        }
+
+        /// <summary>Resting fill, brass when hovered or focused, deeper brass when pressed.</summary>
+        public static ColorBlock ButtonTint(Color fill)
+        {
+            ColorBlock tint = ColorBlock.defaultColorBlock;
+            tint.normalColor = fill;
+            tint.highlightedColor = Color.Lerp(fill, CardAccentColor, 0.35f);
+            tint.selectedColor = Color.Lerp(fill, CardAccentColor, 0.5f);
+            tint.pressedColor = Color.Lerp(fill, CardAccentColor, 0.7f);
+            tint.disabledColor = new Color(fill.r, fill.g, fill.b, fill.a * 0.5f);
+            tint.colorMultiplier = 1f;
+            tint.fadeDuration = 0.08f;
+            return tint;
         }
 
         // ------------------------------------------------ on-location dialogue
