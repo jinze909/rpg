@@ -46,11 +46,14 @@ namespace Rpg.Soundwell
         private bool handlingChoice;
         private bool refreshing;
         private bool disposed;
+        private SoundwellDialoguePager pager;
 
         public M14FinalPassageSession Session => session;
         public RectTransform Panel => panel;
         public Text Heading => heading;
         public Text Body => body;
+        /// <summary>Reads the final passage a page at a time at full size.</summary>
+        public SoundwellDialoguePager Pager => pager;
         public Button RelieveLuJunButton => choiceButtons[0];
         public Button DetainLuJunButton => choiceButtons[1];
         public Button WithdrawLuJunButton => choiceButtons[2];
@@ -141,6 +144,15 @@ namespace Rpg.Soundwell
                     new Vector2(272f, 38f), 13, out choiceLabels[i]);
                 choiceButtons[i].onClick.AddListener(() => HandleChoiceClick(index));
             }
+
+            // The passage is read a page at a time at the body's own size
+            // (no best-fit shrinking); the choices wait for the last page.
+            pager = SoundwellDialoguePager.AttachScene(body, null, null, () =>
+            {
+                if (!disposed && !CanvasDestroyed())
+                    Refresh();
+            });
+            pager.HoldChoices(choiceButtons);
 
             LayoutForViewportAspect((float)Mathf.Max(1, Screen.width) /
                 Mathf.Max(1, Screen.height));
@@ -272,6 +284,8 @@ namespace Rpg.Soundwell
                         : "The M14 final passage and A Yuan outcome have been saved.";
                     break;
             }
+            if (pager != null)
+                pager.Sync();
         }
 
         private void ShowChoice(int index, string text, bool interactable = true)
@@ -281,13 +295,24 @@ namespace Rpg.Soundwell
             choiceButtons[index].interactable = interactable;
         }
 
+        // Read on before choosing: while the body has another page, the
+        // pager's next control keeps keyboard/pad focus.
+        private Button ReadingFocus(Button choice)
+        {
+            if (pager == null)
+                return choice;
+            pager.Sync();
+            return pager.HasMorePages && pager.NextButton != null &&
+                pager.NextButton.gameObject.activeInHierarchy ? pager.NextButton : choice;
+        }
+
         private void FocusFirstInteractable()
         {
             for (int i = 0; i < choiceButtons.Length; i++)
             {
                 if (choiceButtons[i].IsActive() && choiceButtons[i].IsInteractable())
                 {
-                    SoundwellInputAdapter.KeepDialogFocus(canvasObject.transform, choiceButtons[i]);
+                    SoundwellInputAdapter.KeepDialogFocus(canvasObject.transform, ReadingFocus(choiceButtons[i]));
                     return;
                 }
             }
