@@ -163,9 +163,27 @@ namespace Rpg.Tests.Editor
                 Assert.That(world.TimeOfDay, Is.EqualTo(LinchaoTimeOfDay.Dusk));
                 AssertLight(world, LinchaoTimeOfDay.Dusk);
                 Assert.That(world.GlobalLight.intensity, Is.LessThan(1f));
-                Assert.That(world.LanternLightCount, Is.EqualTo(13),
-                    "Every lantern pole and string in the town (the old town's three poles and two strings, plus the east market, headland and shrine).");
-                Assert.That(world.WindowLightCount, Is.GreaterThanOrEqualTo(6), "Windows light up along the walks.");
+                Assert.That(world.LanternLightCount, Is.EqualTo(13), "Old town, east market, headland and shrine lanterns light immediately.");
+                Assert.That(world.WindowLightCount, Is.EqualTo(6), "Story windows light immediately; the 92 decorative windows are deferred.");
+                Assert.That(PointLights(world), Is.EqualTo(19), "Only 13 lanterns and six story windows are built on entry.");
+                var animate = typeof(LinchaoSquareWorld).GetMethod("AnimateScene",
+                    BindingFlags.Instance | BindingFlags.NonPublic);
+                Assert.That(animate, Is.Not.Null);
+                animate.Invoke(world, new object[] { 1f });
+                Assert.That(world.WindowLightCount, Is.EqualTo(12), "Only six decorative lights are created per frame.");
+
+                world.SetTimeOfDay(LinchaoTimeOfDay.Day);
+                int builtAtDawn = world.WorldRoot.GetComponentsInChildren<Light2D>(true).Length;
+                animate.Invoke(world, new object[] { 2f });
+                Assert.That(world.WorldRoot.GetComponentsInChildren<Light2D>(true).Length,
+                    Is.EqualTo(builtAtDawn), "Daylight does not allocate queued lights.");
+                Assert.That(world.WindowLightCount, Is.Zero);
+
+                world.SetTimeOfDay(LinchaoTimeOfDay.Dusk);
+                Assert.That(world.WindowLightCount, Is.EqualTo(12), "Returning to dusk reuses the lights built so far.");
+                for (int frame = 0; frame < 16; frame++)
+                    animate.Invoke(world, new object[] { 3f + frame * 0.02f });
+                Assert.That(world.WindowLightCount, Is.EqualTo(98), "The expanded map’s complete authored set comes on without duplicates.");
                 Assert.That(PointLights(world), Is.EqualTo(world.LanternLightCount + world.WindowLightCount));
                 Assert.That(world.VisibleTownspersonCount, Is.GreaterThan(0));
                 Assert.That(world.VisibleTownspersonCount, Is.LessThan(world.TownspersonCount),
