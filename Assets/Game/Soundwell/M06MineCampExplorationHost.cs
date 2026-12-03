@@ -372,18 +372,21 @@ namespace Rpg.Soundwell
             RpgMapZone? zone = CurrentDistrict;
             string zoneTitle = zone.HasValue
                 ? (zh ? zone.Value.DisplayNameZh : zone.Value.DisplayNameEn)
-                : (zh ? "赤盐矿营连廊" : "Red Salt Mine Camp Corridor");
+                : SoundwellUiLocalization.Get("m06.hud.corridor");
 
+            // M9: HUD copy is read from the saved Soundwell StringTables
+            // (m06.hud.*); district names stay with the map zone data.
             string planStatus = RescuePlanSettled
-                ? (zh ? "营救方案已定" : "Rescue Plan Settled")
-                : (zh ? $"侦察 {ObservedReconCount}/4" : $"Recon {ObservedReconCount}/4");
+                ? SoundwellUiLocalization.Get("m06.hud.plan_settled")
+                : string.Format(SoundwellUiLocalization.Get("m06.hud.recon"),
+                    ObservedReconCount, 4);
 
             districtBanner.text = $"{zoneTitle} · {planStatus}";
 
             string nearby = FindNearbyInteractableTriggerId();
             promptBanner.text = string.IsNullOrEmpty(nearby)
                 ? string.Empty
-                : FormatTriggerPrompt(nearby, zh);
+                : FormatTriggerPrompt(nearby);
             if (promptPlate != null && promptPlate.activeSelf != (promptBanner.text.Length > 0))
                 promptPlate.SetActive(promptBanner.text.Length > 0);
         }
@@ -531,22 +534,22 @@ namespace Rpg.Soundwell
             }
         }
 
-        private static string FormatTriggerPrompt(string triggerId, bool zh)
+        private static string FormatTriggerPrompt(string triggerId)
         {
             switch (triggerId)
             {
                 case "m06.pump-reunion":
-                    return zh ? "[交互] 走近主排水泵与沈砾会合" : "[Interact] Meet Shen Li at the Main Pump";
+                    return SoundwellUiLocalization.Get("m06.hud.prompt.pump_reunion");
                 case "m06.recon.escort-schedule":
-                    return zh ? "[交互] 查探押运窗口与登岛核验" : "[Interact] Inspect Escort Schedule";
+                    return SoundwellUiLocalization.Get("m06.hud.prompt.escort_schedule");
                 case "m06.recon.guard-patrol":
-                    return zh ? "[交互] 观察看守与巡逻艇间隔" : "[Interact] Observe Guard Patrol";
+                    return SoundwellUiLocalization.Get("m06.hud.prompt.guard_patrol");
                 case "m06.recon.supply-ledger":
-                    return zh ? "[交互] 核对物资账与盐箱货单" : "[Interact] Inspect Supply Ledger";
+                    return SoundwellUiLocalization.Get("m06.hud.prompt.supply_ledger");
                 case "m06.recon.mine-tunnel-pump":
-                    return zh ? "[交互] 查勘矿道与主排水泵安全底线" : "[Interact] Inspect Mine Tunnels & Pump";
+                    return SoundwellUiLocalization.Get("m06.hud.prompt.mine_tunnel_pump");
                 default:
-                    return zh ? "[交互] 查看" : "[Interact] Inspect";
+                    return SoundwellUiLocalization.Get("explore.prompt.inspect");
             }
         }
 

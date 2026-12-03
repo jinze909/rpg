@@ -650,6 +650,166 @@ MonoBehaviour:
     m_Localized: "最后一座浮桥之后的第十二年"
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955267486
+    m_Localized: "航行听雾 · 辨声掌舵"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267487
+    m_Localized: "航段进度：{0}/{1}；听雾专注：{2}/{3}；船体完好：{4}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267488
+    m_Localized: "避开暗礁：{0}；接上信号：{1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267489
+    m_Localized: "上一步结果：{0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267490
+    m_Localized: "本段迷雾已安全通过，可继续航程。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267491
+    m_Localized: "船体受损过重，被迫中止本段雾航。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267492
+    m_Localized: "方位：{0}；清晰度：{1}%"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267493
+    m_Localized: "雾中声响模糊难辨，可凝神听雾或减速测水深。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267494
+    m_Localized: "对方等待约定识别灯回应。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267495
+    m_Localized: "难辨"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267496
+    m_Localized: "左舷"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267497
+    m_Localized: "正前"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267498
+    m_Localized: "右舷"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267499
+    m_Localized: "水声平稳，前方暂无障碍。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267500
+    m_Localized: "低沉礁浪拍击声，需及时避让或减速。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267501
+    m_Localized: "雾钟节律清晰，可回应确认方位。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267502
+    m_Localized: "远处有接应信号回应。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267503
+    m_Localized: "杂乱回声，谨防误判方位。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267504
+    m_Localized: "平稳通过"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267505
+    m_Localized: "避开暗礁"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267506
+    m_Localized: "信号对接成功"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267507
+    m_Localized: "船体擦伤"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267508
+    m_Localized: "方位判断失准；请再听雾或减速测深"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267509
+    m_Localized: "凝神听雾"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267510
+    m_Localized: "向左舷避让"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267511
+    m_Localized: "保持航向"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267512
+    m_Localized: "向右舷避让"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267513
+    m_Localized: "减速测水深"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267514
+    m_Localized: "回应信号"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267515
+    m_Localized: "继续航程"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267516
+    m_Localized: "确认本段雾航失败"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267517
+    m_Localized: "赤盐矿营连廊"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267518
+    m_Localized: "营救方案已定"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267519
+    m_Localized: "侦察 {0}/{1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267520
+    m_Localized: "[交互] 走近主排水泵与沈砾会合"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267521
+    m_Localized: "[交互] 查探押运窗口与登岛核验"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267522
+    m_Localized: "[交互] 观察看守与巡逻艇间隔"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267523
+    m_Localized: "[交互] 核对物资账与盐箱货单"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267524
+    m_Localized: "[交互] 查勘矿道与主排水泵安全底线"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267525
+    m_Localized: "[交互] 查看"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

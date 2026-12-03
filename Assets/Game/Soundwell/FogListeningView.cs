@@ -158,7 +158,7 @@ namespace Rpg.Soundwell
             focusLabel.font = holdLabel.font = slowLabel.font = font;
             portLabel.font = starboardLabel.font = signalLabel.font = continueLabel.font = font;
 
-            heading.text = zh ? "航行听雾 · 辨声掌舵" : "FOG LISTENING · LISTEN AND STEER";
+            heading.text = SoundwellUiLocalization.Get("m04.fog.heading");
             statusText.text = FogListeningCopy.DescribeStatus(session, zh);
             cueText.text = FogListeningCopy.DescribeCurrentCue(session, lastResolution, zh);
             RpgStoryArtResolver.ApplyPixelSprite(cueIcon, ResolveCueSprite());
@@ -168,18 +168,19 @@ namespace Rpg.Soundwell
             sea.Show(session, cueIcon.gameObject.activeSelf);
             cueAudio.Sync(session);
 
-            focusLabel.text = zh ? "凝神听雾" : "Focus listen";
-            portLabel.text = zh ? "向左舷避让" : "Turn port";
-            holdLabel.text = zh ? "保持航向" : "Hold course";
-            starboardLabel.text = zh ? "向右舷避让" : "Turn starboard";
-            slowLabel.text = zh ? "减速测水深" : "Slow and sound";
-            signalLabel.text = zh ? "回应信号" : "Answer signal";
+            focusLabel.text = SoundwellUiLocalization.Get("m04.fog.helm.focus");
+            portLabel.text = SoundwellUiLocalization.Get("m04.fog.helm.port");
+            holdLabel.text = SoundwellUiLocalization.Get("m04.fog.helm.hold");
+            starboardLabel.text = SoundwellUiLocalization.Get("m04.fog.helm.starboard");
+            slowLabel.text = SoundwellUiLocalization.Get("m04.fog.helm.slow");
+            signalLabel.text = SoundwellUiLocalization.Get("m04.fog.helm.signal");
             // A failed leg is reported to the host, not represented as
             // another successful voyage step. Do not promise safe passage
             // after the hull has been exhausted.
-            continueLabel.text = session.IsComplete && !session.Succeeded
-                ? (zh ? "确认本段雾航失败" : "Acknowledge failed leg")
-                : (zh ? "继续航程" : "Continue voyage");
+            continueLabel.text = SoundwellUiLocalization.Get(
+                session.IsComplete && !session.Succeeded
+                    ? "m04.fog.continue_failed"
+                    : "m04.fog.continue");
 
             bool activeLeg = !delivered && !session.IsComplete;
             focusButton.interactable = activeLeg &&
@@ -315,24 +316,29 @@ namespace Rpg.Soundwell
         }
     }
 
+    // M9: every word of the fog crossing comes from the saved Soundwell
+    // StringTables (keys m04.fog.*). The bool parameter keeps the public API
+    // used by the view and tests; it only picks which saved locale to read.
     public static class FogListeningCopy
     {
+        private static string L(string key, bool chinese)
+        {
+            return SoundwellUiLocalization.Get(key, chinese
+                ? SoundwellUiLocalization.Chinese
+                : SoundwellUiLocalization.English);
+        }
+
         public static string DescribeStatus(FogListeningSession session, bool chinese)
         {
             if (session == null) throw new ArgumentNullException(nameof(session));
             var copy = new StringBuilder();
             int shownStep = session.IsComplete ? session.CurrentStep : session.CurrentStep + 1;
-            copy.Append(chinese ? "航段进度：" : "Leg step: ")
-                .Append(shownStep).Append('/').Append(session.TotalSteps)
-                .Append(chinese ? "；听雾专注：" : "; listen focus: ")
-                .Append(session.RemainingFocus).Append('/').Append(session.MaxListenFocus)
-                .Append(chinese ? "；船体完好：" : "; hull integrity: ")
-                .Append(session.HullIntegrity)
-                .AppendLine();
-            copy.Append(chinese ? "避开暗礁：" : "Hazards avoided: ")
-                .Append(session.AvoidedHazards)
-                .Append(chinese ? "；接上信号：" : "; signals matched: ")
-                .Append(session.MatchedSignals);
+            copy.AppendLine(string.Format(L("m04.fog.status.progress", chinese),
+                shownStep, session.TotalSteps,
+                session.RemainingFocus, session.MaxListenFocus,
+                session.HullIntegrity));
+            copy.Append(string.Format(L("m04.fog.status.tally", chinese),
+                session.AvoidedHazards, session.MatchedSignals));
             return copy.ToString();
         }
 
@@ -343,14 +349,14 @@ namespace Rpg.Soundwell
             var copy = new StringBuilder();
             if (lastResolution.HasValue)
             {
-                copy.Append(chinese ? "上一步结果：" : "Last result: ")
-                    .AppendLine(ResolutionText(lastResolution.Value, chinese));
+                copy.AppendLine(string.Format(L("m04.fog.cue.last_result", chinese),
+                    ResolutionText(lastResolution.Value, chinese)));
             }
             if (session.IsComplete)
             {
-                copy.Append(session.Succeeded
-                    ? (chinese ? "本段迷雾已安全通过，可继续航程。" : "Cleared this fog leg safely. Continue the voyage.")
-                    : (chinese ? "船体受损过重，被迫中止本段雾航。" : "Hull integrity exhausted. This fog leg failed."));
+                copy.Append(L(session.Succeeded
+                    ? "m04.fog.cue.leg_cleared"
+                    : "m04.fog.cue.leg_failed", chinese));
                 return copy.ToString();
             }
 
@@ -360,17 +366,14 @@ namespace Rpg.Soundwell
             // bearing before the player chooses to listen more closely.
             // Keep the clarity visible so focus remains an informed choice.
             bool canIdentifyBearing = clarity >= FogListeningView.ClearCueThreshold;
-            copy.Append(chinese ? "方位：" : "Bearing: ")
-                .Append(canIdentifyBearing
+            copy.AppendLine(string.Format(L("m04.fog.cue.bearing", chinese),
+                canIdentifyBearing
                     ? BearingText(cue.Bearing, chinese)
-                    : (chinese ? "难辨" : "indistinct"))
-                .Append(chinese ? "；清晰度：" : "; clarity: ")
-                .Append(clarity).AppendLine("%");
+                    : L("m04.fog.bearing.indistinct", chinese),
+                clarity));
             if (!canIdentifyBearing)
             {
-                copy.Append(chinese
-                    ? "雾中声响模糊难辨，可凝神听雾或减速测水深。"
-                    : "Sound is faint in the fog; focus listen or slow and sound.");
+                copy.Append(L("m04.fog.cue.faint", chinese));
             }
             else
             {
@@ -378,9 +381,7 @@ namespace Rpg.Soundwell
                 if (cue.RequiresReceiverLamp)
                 {
                     copy.AppendLine();
-                    copy.Append(chinese
-                        ? "对方等待约定识别灯回应。"
-                        : "Receiver awaits the pre-arranged signal lamp.");
+                    copy.Append(L("m04.fog.cue.receiver_lamp", chinese));
                 }
             }
             return copy.ToString();
@@ -390,9 +391,9 @@ namespace Rpg.Soundwell
         {
             switch (bearing)
             {
-                case FogBearing.Port: return chinese ? "左舷" : "Port";
-                case FogBearing.Ahead: return chinese ? "正前" : "Ahead";
-                case FogBearing.Starboard: return chinese ? "右舷" : "Starboard";
+                case FogBearing.Port: return L("m04.fog.bearing.port", chinese);
+                case FogBearing.Ahead: return L("m04.fog.bearing.ahead", chinese);
+                case FogBearing.Starboard: return L("m04.fog.bearing.starboard", chinese);
                 default: throw new ArgumentOutOfRangeException(nameof(bearing));
             }
         }
@@ -401,16 +402,11 @@ namespace Rpg.Soundwell
         {
             switch (kind)
             {
-                case FogCueKind.ClearWater:
-                    return chinese ? "水声平稳，前方暂无障碍。" : "Steady water; path appears clear.";
-                case FogCueKind.ReefSurf:
-                    return chinese ? "低沉礁浪拍击声，需及时避让或减速。" : "Low reef surf; check the bearing and evade or slow down.";
-                case FogCueKind.FogBell:
-                    return chinese ? "雾钟节律清晰，可回应确认方位。" : "Distinct fog bell; answer to confirm bearing.";
-                case FogCueKind.SignalResponse:
-                    return chinese ? "远处有接应信号回应。" : "Distant signal response detected.";
-                case FogCueKind.FalseEcho:
-                    return chinese ? "杂乱回声，谨防误判方位。" : "Scattered false echo; hold steady.";
+                case FogCueKind.ClearWater: return L("m04.fog.cue_kind.clear_water", chinese);
+                case FogCueKind.ReefSurf: return L("m04.fog.cue_kind.reef_surf", chinese);
+                case FogCueKind.FogBell: return L("m04.fog.cue_kind.fog_bell", chinese);
+                case FogCueKind.SignalResponse: return L("m04.fog.cue_kind.signal_response", chinese);
+                case FogCueKind.FalseEcho: return L("m04.fog.cue_kind.false_echo", chinese);
                 default:
                     throw new ArgumentOutOfRangeException(nameof(kind));
             }
@@ -420,13 +416,11 @@ namespace Rpg.Soundwell
         {
             switch (resolution)
             {
-                case FogResolution.SafePassage: return chinese ? "平稳通过" : "Safe passage";
-                case FogResolution.HazardAvoided: return chinese ? "避开暗礁" : "Hazard avoided";
-                case FogResolution.SignalMatched: return chinese ? "信号对接成功" : "Signal matched";
-                case FogResolution.HullScraped: return chinese ? "船体擦伤" : "Hull scraped";
-                case FogResolution.LostBearing:
-                    return chinese ? "方位判断失准；请再听雾或减速测深" :
-                        "Lost bearing; listen again or slow and sound";
+                case FogResolution.SafePassage: return L("m04.fog.result.safe_passage", chinese);
+                case FogResolution.HazardAvoided: return L("m04.fog.result.hazard_avoided", chinese);
+                case FogResolution.SignalMatched: return L("m04.fog.result.signal_matched", chinese);
+                case FogResolution.HullScraped: return L("m04.fog.result.hull_scraped", chinese);
+                case FogResolution.LostBearing: return L("m04.fog.result.lost_bearing", chinese);
                 default: throw new ArgumentOutOfRangeException(nameof(resolution));
             }
         }
