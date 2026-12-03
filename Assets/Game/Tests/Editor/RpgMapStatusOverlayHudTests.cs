@@ -1,11 +1,49 @@
 using NUnit.Framework;
 using Rpg.Soundwell;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace Rpg.Tests.Editor
 {
     public sealed class RpgMapStatusOverlayHudTests
     {
+        [Test]
+        public void NarrowStatusHudStacksReadableRowsAndRestoresTheLandscapeLayout()
+        {
+            var root = new GameObject("Status overlay aspect probe");
+            RpgMapStatusOverlayHud hud = null;
+            try
+            {
+                hud = new RpgMapStatusOverlayHud(root.transform);
+                var canvas = root.GetComponentInChildren<Canvas>();
+                var left = (RectTransform)canvas.transform.Find("EnvironmentStatusPanel");
+                var right = (RectTransform)canvas.transform.Find("WaypointEconomyPanel");
+                var toast = (RectTransform)canvas.transform.Find("ToastBannerPanel");
+                const float portrait = 0.4f;
+                float logicalWidth = Mathf.Sqrt(1280f * 720f * portrait);
+                hud.LayoutForViewportAspect(portrait);
+                Assert.That(right.anchorMin, Is.EqualTo(new Vector2(0f, 1f)));
+                Assert.That(right.anchoredPosition.y, Is.LessThan(left.anchoredPosition.y - left.sizeDelta.y));
+                Assert.That(right.sizeDelta.x + 32f, Is.LessThanOrEqualTo(logicalWidth + 0.01f));
+                Assert.That(toast.sizeDelta.x + 32f, Is.LessThanOrEqualTo(logicalWidth + 0.01f));
+                var label = right.GetComponentInChildren<Text>();
+                Assert.That(label.resizeTextForBestFit, Is.True);
+                Assert.That(label.fontSize, Is.EqualTo(18));
+                Assert.That(label.alignment, Is.EqualTo(TextAnchor.MiddleLeft));
+                Assert.That(root.GetComponentInChildren<GraphicRaycaster>(), Is.Null);
+
+                hud.LayoutForViewportAspect(16f / 9f);
+                Assert.That(right.anchorMin, Is.EqualTo(Vector2.one));
+                Assert.That(right.anchoredPosition.y, Is.EqualTo(left.anchoredPosition.y));
+                Assert.That(label.alignment, Is.EqualTo(TextAnchor.MiddleRight));
+            }
+            finally
+            {
+                hud?.Dispose();
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
         [Test]
         public void StatusOverlayHud_SyncsDistrictClockWaypointEconomyAndDisposesCleanly()
         {

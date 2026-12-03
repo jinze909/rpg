@@ -36,6 +36,19 @@ namespace Rpg.Soundwell
             }
         }
 
+        /// <summary>The resident key of a speaker named on a dialogue page (either language), or null.</summary>
+        public static string ResidentKeyFor(string speaker)
+        {
+            switch (speaker)
+            {
+                case "Han Qiao": case "韩峤": return HanQiaoKey;
+                case "Qi Que": case "祁雀": return QiQueKey;
+                case "Aunt Jiang": case "姜婶": case "蒋婶": return JiangAuntKey;
+                case "Old keeper": case "老守桥人": return M02HarborTown.BridgeKeeperMarker;
+                default: return null;
+            }
+        }
+
         public static Sprite SpeakerSprite(RpgPixelArtManifest art, string doorMarker)
         {
             if (art == null)

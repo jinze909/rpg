@@ -30,6 +30,10 @@ namespace Rpg.Soundwell
         private Image portraitFrame;
         private Image choicePanel;
         private Image choicePanelFill;
+        private SoundwellDialoguePager pager;
+
+        /// <summary>On location: reads Han Qiao's lines a page at a time (null on the card).</summary>
+        public SoundwellDialoguePager Pager => pager;
 
         /// <summary>True when the desk scene plays at the harbor office door instead of a paper card.</summary>
         public bool OnLocation { get; }
@@ -53,6 +57,9 @@ namespace Rpg.Soundwell
             {
                 if (disposed || delivered || CanvasDestroyed())
                     return null;
+                // Read on before choosing: the next page comes first.
+                if (pager != null && pager.HasMorePages && pager.NextButton.gameObject.activeInHierarchy)
+                    return pager.NextButton;
                 for (int i = 0; i < actionButtons.Length; i++)
                     if (actionButtons[i] != null &&
                         actionButtons[i].gameObject.activeInHierarchy &&
@@ -185,6 +192,8 @@ namespace Rpg.Soundwell
             leaveButton.gameObject.SetActive(!delivered);
             if (OnLocation)
                 RefreshOnLocation(chinese);
+            if (pager != null)
+                pager.Sync();
             if (!delivered)
                 SoundwellInputAdapter.KeepDialogFocus(canvasObject.transform,
                     PreferredFocusTarget);
@@ -235,6 +244,14 @@ namespace Rpg.Soundwell
             for (int i = 0; i < actionButtons.Length; i++)
                 PlaceChoice(actionButtons[i], actionLabels[i], i, rows);
             PlaceChoice(leaveButton, leaveLabel, actionButtons.Length, rows);
+            // Han Qiao's lines are read a page at a time at full size rather
+            // than shrunk to fit the box.
+            pager = SoundwellDialoguePager.AttachScene(dialogue, title, stageIcon, () =>
+            {
+                if (!disposed && !CanvasDestroyed())
+                    Refresh();
+            }, "Han Qiao", "韩峤");
+            pager.HoldChoices(actionButtons);
         }
 
         // The full height of the dialogue box beside the portrait.
