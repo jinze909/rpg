@@ -425,6 +425,35 @@ namespace Rpg.Tests.Editor
                 Assert.That(SoundwellInputAdapter.IsGameplayContextActive, Is.True);
                 AssertDepartureUnrecorded(read);
 
+                Vector2 beforePause = dock.PlayerPosition;
+                input.Press(keyboard.escapeKey);
+                yield return null;
+                input.Release(keyboard.escapeKey);
+                yield return null;
+                Assert.That(continuation.ActiveDockVerification, Is.SameAs(dock), "Back must not exit the wharf.");
+                var pauseCanvas = owner.GetComponentsInChildren<Canvas>()
+                    .SingleOrDefault(canvas => canvas.name == "Story pause canvas");
+                Assert.That(pauseCanvas, Is.Not.Null);
+                var pauseButtons = pauseCanvas.GetComponentsInChildren<Button>();
+                Button resume = pauseButtons.Single(button => button.name == "Story pause continue");
+                Button exit = pauseButtons.Single(button => button.name == "Story pause return");
+                Assert.That(SoundwellInputAdapter.IsUiContextActive, Is.True);
+                SoundwellSmokeHost.CaptureStoryCanvas(pauseCanvas, "m04-live-wharf-pause");
+                input.Press(keyboard.dKey);
+                yield return null;
+                input.Release(keyboard.dKey);
+                yield return null;
+                Assert.That(dock.PlayerPosition, Is.EqualTo(beforePause), "Movement cannot leak through the pause menu.");
+                exit.onClick.Invoke();
+                exit.onClick.Invoke();
+                Assert.That(continuation.ActiveDockVerification, Is.SameAs(dock), "One frame must not confirm exit.");
+                Assert.That(pauseCanvas.isActiveAndEnabled, Is.True);
+                resume.onClick.Invoke();
+                yield return null;
+                Assert.That(pauseCanvas == null || !pauseCanvas.isActiveAndEnabled, Is.True);
+                Assert.That(SoundwellInputAdapter.IsGameplayContextActive, Is.True);
+                AssertDepartureUnrecorded(read);
+
                 yield return Interact(input, keyboard);
                 Assert.That(dock.Readiness, Is.Null, "The ledger cannot open while on the other side of the wharf.");
 
