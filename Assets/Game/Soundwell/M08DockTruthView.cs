@@ -27,9 +27,12 @@ namespace Rpg.Soundwell
         private Func<M08DockTruthResponse, bool> recordResponse;
         private bool acknowledging;
         private bool disposed;
+        private SoundwellDialoguePager pager;
 
         public M08DockTruthSession Session => session;
         public Text Body => body;
+        /// <summary>Reads the night-dock conversation a page at a time at full size.</summary>
+        public SoundwellDialoguePager Pager => pager;
         public RectTransform Panel => panel;
         public Button HearButton => hearButton;
         public Button FirstResponseButton => responseButtons[0];
@@ -104,6 +107,16 @@ namespace Rpg.Soundwell
                 panel, "M08 truth finish", new Vector2(0f, -111f),
                 new Vector2(388f, 34f), 15, out finishLabel);
             finishButton.onClick.AddListener(Finish);
+
+            // Shen Li's account is read a page at a time at the body's own
+            // size (no best-fit shrinking); the replies wait for the last page.
+            pager = SoundwellDialoguePager.AttachScene(body, null, null, () =>
+            {
+                if (!disposed && !CanvasDestroyed())
+                    Refresh();
+            });
+            pager.HoldChoices(hearButton, finishButton);
+            pager.HoldChoices(responseButtons);
 
             LayoutForViewportAspect((float)Mathf.Max(1, Screen.width) /
                 Mathf.Max(1, Screen.height));
@@ -193,8 +206,21 @@ namespace Rpg.Soundwell
                     break;
             }
 
+            if (pager != null)
+                pager.Sync();
             if (focus != null)
-                SoundwellInputAdapter.KeepDialogFocus(canvasObject.transform, focus);
+                SoundwellInputAdapter.KeepDialogFocus(canvasObject.transform, ReadingFocus(focus));
+        }
+
+        // Read on before choosing: while the body has another page, the
+        // pager's next control keeps keyboard/pad focus.
+        private Button ReadingFocus(Button choice)
+        {
+            if (pager == null)
+                return choice;
+            pager.Sync();
+            return pager.HasMorePages && pager.NextButton != null &&
+                pager.NextButton.gameObject.activeInHierarchy ? pager.NextButton : choice;
         }
 
         private void SetResponse(int index, string label)

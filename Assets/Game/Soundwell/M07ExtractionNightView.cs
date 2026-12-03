@@ -31,11 +31,14 @@ namespace Rpg.Soundwell
         private Action<M07LiangChoice, M07YidaChoice> onRollCallConfirmed;
         private bool submittingRollCall;
         private bool disposed;
+        private SoundwellDialoguePager pager;
 
         public M07ExtractionNightSession Session => session;
         public RectTransform Panel => panel;
         public Text Heading => heading;
         public Text Body => body;
+        /// <summary>Reads the night's narration a page at a time at full size.</summary>
+        public SoundwellDialoguePager Pager => pager;
         public Button AdvanceButton => advanceButton;
         public Button ExecutePlanButton => choiceButtons[0];
         public Button PivotFallbackButton => choiceButtons[1];
@@ -143,6 +146,16 @@ namespace Rpg.Soundwell
                 new Vector2(222f, 36f), 15, out advanceLabel);
             advanceButton.onClick.AddListener(HandleAdvanceClick);
 
+            // The night is read a page at a time at the body's own size
+            // (no best-fit shrinking); choices wait for the last page.
+            pager = SoundwellDialoguePager.AttachScene(body, null, null, () =>
+            {
+                if (!disposed && !CanvasDestroyed())
+                    Refresh();
+            });
+            pager.HoldChoices(choiceButtons);
+            pager.HoldChoices(advanceButton);
+
             LayoutForViewportAspect((float)Mathf.Max(1, Screen.width) /
                 Mathf.Max(1, Screen.height));
             Refresh();
@@ -185,7 +198,7 @@ namespace Rpg.Soundwell
                         M06PumpRoomReunionSession.FormatPlanLabel(session.M06Record.Plan, zh);
                     ShowChoice(0, zh ? "按既定方案推进撤离" : "Execute selected rescue plan");
                     ShowChoice(1, zh ? "现场受阻，叠计损耗转分批监察移交" : "Blocked in field: pivot to fallback handover");
-                    SoundwellInputAdapter.KeepDialogFocus(canvasObject.transform, choiceButtons[0]);
+                    SoundwellInputAdapter.KeepDialogFocus(canvasObject.transform, ReadingFocus(choiceButtons[0]));
                     break;
 
                 case M07ExtractionStage.OulinLockAndYidaGate:
@@ -212,7 +225,7 @@ namespace Rpg.Soundwell
                     ShowChoice(1, zh ? "鲁斯趁乱逃亡（账册部分烧毁）" : "Rus flees (ledger partially burned)");
                     ShowChoice(2, zh ? "取证追责令其失去供给合同" : "Strip Rus's supply contract");
                     ShowChoice(3, zh ? "鲁斯退入庇护（保留分散凭证）" : "Rus takes shelter (dispersed proof kept)");
-                    SoundwellInputAdapter.KeepDialogFocus(canvasObject.transform, choiceButtons[0]);
+                    SoundwellInputAdapter.KeepDialogFocus(canvasObject.transform, ReadingFocus(choiceButtons[0]));
                     break;
 
                 case M07ExtractionStage.ReturnLettersCheck:
@@ -238,7 +251,7 @@ namespace Rpg.Soundwell
                     ShowChoice(1, zh ? "耐心劝说梁伯同行" : "Persuade Uncle Liang to board", !submittingRollCall);
                     ShowChoice(2, zh ? "强行带走梁伯（将损伤与沈砾关系）" : "Force Uncle Liang aboard (strains Shen Li)", !submittingRollCall);
                     if (!submittingRollCall)
-                        SoundwellInputAdapter.KeepDialogFocus(canvasObject.transform, choiceButtons[0]);
+                        SoundwellInputAdapter.KeepDialogFocus(canvasObject.transform, ReadingFocus(choiceButtons[0]));
                     break;
 
                 case M07ExtractionStage.Completed:
@@ -248,6 +261,19 @@ namespace Rpg.Soundwell
                         : $"First batch boarded off-island: {session.BoardedFirstBatchCount}; lower-level moved to upper gallery: {session.LowerLevelEvacuatedCount}.";
                     break;
             }
+            if (pager != null)
+                pager.Sync();
+        }
+
+        // Read on before choosing: while the body has another page, the
+        // pager's next control keeps keyboard/pad focus.
+        private Button ReadingFocus(Button choice)
+        {
+            if (pager == null)
+                return choice;
+            pager.Sync();
+            return pager.HasMorePages && pager.NextButton != null &&
+                pager.NextButton.gameObject.activeInHierarchy ? pager.NextButton : choice;
         }
 
         private void UpdateStageArt()
@@ -302,7 +328,7 @@ namespace Rpg.Soundwell
             advanceLabel.text = text;
             advanceButton.gameObject.SetActive(true);
             advanceButton.interactable = true;
-            SoundwellInputAdapter.KeepDialogFocus(canvasObject.transform, advanceButton);
+            SoundwellInputAdapter.KeepDialogFocus(canvasObject.transform, ReadingFocus(advanceButton));
         }
 
         private void HandleChoiceClick(int index)
