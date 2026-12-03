@@ -500,6 +500,10 @@ namespace Rpg.Soundwell
             pager = SoundwellDialoguePager.AttachScene(narration, speakerPlateLabel, null, null,
                 "Sergeant", "军士", "Shen Li", "沈砾", "Han Qiao", "韩峤");
             pager.SpeakerPages = true;
+            // Pad B / Esc on the next-page control leaves S00 like every
+            // other S00 control.
+            pager.NextButton.gameObject.AddComponent<SoundwellActionMenuCancelHandler>()
+                .Initialize(Close);
             for (int i = 0; i < choices.Length; i++)
             {
                 int choice = i;
