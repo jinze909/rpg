@@ -121,7 +121,14 @@ namespace Rpg.Tests.Editor
                 Assert.That(audio.GetComponentInChildren<Text>().text,
                     Is.EqualTo(originalSoundMuted ? "Sound effects: on" : "Sound effects: off"));
                 Assert.That(memorial.Phase, Is.Zero, "Changing sound cannot advance the story.");
+                var shield = squareCanvas.transform.Find("M00 pause menu").GetComponent<Image>();
+                Assert.That(shield.raycastTarget, Is.True);
+                Assert.That(shield.rectTransform.anchorMin, Is.EqualTo(Vector2.zero));
+                Assert.That(shield.rectTransform.anchorMax, Is.EqualTo(Vector2.one));
+                Assert.That(shield.rectTransform.offsetMin, Is.EqualTo(Vector2.zero));
+                Assert.That(shield.rectTransform.offsetMax, Is.EqualTo(Vector2.zero));
                 SoundwellSmokeHost.CaptureStoryCanvas(squareCanvas, "m00-memorial-square-pause");
+                SoundwellSmokeHost.CaptureStoryCanvasAt(squareCanvas, "m00-memorial-square-pause-21x9", 1260, 540);
 
                 returnToTitle.onClick.Invoke();
                 Assert.That(entry.MemorialSquareOpen, Is.True, "The first Return only asks for confirmation.");
