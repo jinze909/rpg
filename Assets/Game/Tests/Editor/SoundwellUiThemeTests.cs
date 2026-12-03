@@ -59,6 +59,9 @@ namespace Rpg.Tests.Editor
                 Assert.That(heading.raycastTarget, Is.False);
                 Assert.That(heading.resizeTextForBestFit, Is.True);
                 Assert.That(action.targetGraphic, Is.Not.Null);
+                Assert.That(action.targetGraphic.canvasRenderer.GetColor(),
+                    Is.EqualTo(action.colors.normalColor * action.colors.colorMultiplier),
+                    "A new themed button must not flash white before the first UI tick.");
                 Assert.That(buttonLabel.raycastTarget, Is.False);
                 Assert.That(buttonLabel.resizeTextMaxSize, Is.EqualTo(17));
             }

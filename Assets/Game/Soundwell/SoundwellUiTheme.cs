@@ -134,6 +134,10 @@ namespace Rpg.Soundwell
             var button = obj.GetComponent<Button>();
             button.targetGraphic = image;
             button.colors = ButtonTint(fill);
+            // The Button component is enabled before its palette is assigned.
+            // Seed its resting tint now; otherwise the first rendered frame
+            // can use Unity's white multiplier until ColorTint has ticked.
+            image.canvasRenderer.SetColor(button.colors.normalColor * button.colors.colorMultiplier);
             Color ink = textColor ?? (fill.grayscale > 0.5f ? new Color(0.12f, 0.17f, 0.20f, 1f) : CardInkColor);
             label = CreateLabel(obj.transform, fontSize, Vector2.zero, size, ink);
             label.rectTransform.anchorMin = Vector2.zero;
