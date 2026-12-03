@@ -115,6 +115,23 @@ namespace Rpg.Soundwell
         private readonly Canvas actionCanvas;
         private readonly Canvas battleCanvas;
         private readonly Text battleReadout;
+        // Compact ORK status cards (rescuers top-left, beast top-right)
+        // replace the multi-line readout on screen. The readout keeps its
+        // text for tooling but is not drawn (AGENTS: no debug text walls).
+        private sealed class BattleStatusCard
+        {
+            public RectTransform Root;
+            public Outline Border;
+            public Text Name;
+            public Text Hp;
+            public Text Tag;
+            public RectTransform Track;
+            public RectTransform Fill;
+        }
+
+        private readonly List<BattleStatusCard> battleCards = new List<BattleStatusCard>();
+        public const float BattleCardWidth = 220f;
+        public const float BattleCardHeight = 46f;
         private bool actionMenuOpen;
         private bool battleMode;
         private bool waitingForEscortLeader;
@@ -402,6 +419,7 @@ namespace Rpg.Soundwell
             battleRect.anchoredPosition = new Vector2(20f, -20f);
             battleReadout.alignment = TextAnchor.UpperLeft;
             battleReadout.font = SoundwellUiLocalization.PresentationFont(battleReadout.font);
+            battleReadout.enabled = false;
             battleCanvas.gameObject.SetActive(false);
             ringButton = CreateActionButton(actionCanvas.transform, "Ring", "", 0, ring);
             Localize(ringButton.GetComponentInChildren<Text>(), "action.ring");
@@ -913,6 +931,118 @@ namespace Rpg.Soundwell
         {
             if (battleMode && battleReadout.text != summary)
                 battleReadout.text = summary;
+        }
+
+        /// <summary>
+        /// Show ORK's live roster as compact cards: one per rescuer down the
+        /// top-left corner, the beast top-right. Name, HP bar and HP numbers,
+        /// a brass border and TURN tag on the current chooser, a GUARD tag on
+        /// a defending unit. Read-only; ORK owns every value.
+        /// </summary>
+        public void SetBattleSnapshots(OrkPartyBridge.BattleUnitSnapshot[] snapshots)
+        {
+            if (!battleMode || snapshots == null)
+                return;
+            while (battleCards.Count < snapshots.Length)
+                battleCards.Add(CreateBattleCard(battleCards.Count));
+            Font font = SoundwellUiLocalization.PresentationFont(
+                Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf"));
+            int ally = 0;
+            for (int i = 0; i < battleCards.Count; i++)
+            {
+                BattleStatusCard card = battleCards[i];
+                if (i >= snapshots.Length)
+                {
+                    card.Root.gameObject.SetActive(false);
+                    continue;
+                }
+                OrkPartyBridge.BattleUnitSnapshot unit = snapshots[i];
+                card.Root.gameObject.SetActive(true);
+                bool enemy = unit.IsEnemy;
+                card.Root.anchorMin = card.Root.anchorMax = card.Root.pivot =
+                    new Vector2(enemy ? 1f : 0f, 1f);
+                card.Root.anchoredPosition = enemy
+                    ? new Vector2(-14f, -14f)
+                    : new Vector2(14f, -14f - ally++ * (BattleCardHeight + 6f));
+                card.Name.font = card.Hp.font = card.Tag.font = font;
+                SetIfChanged(card.Name, unit.Name);
+                SetIfChanged(card.Hp, unit.Hp + "/" + unit.MaxHp);
+                string tag = unit.IsChoosing
+                    ? SoundwellUiLocalization.Get("battle.turn").Trim('<', '>', ' ')
+                    : unit.Defending ? SoundwellUiLocalization.Get("battle.defending").Trim('<', '>', '[', ']', ' ')
+                    : string.Empty;
+                SetIfChanged(card.Tag, tag);
+                card.Border.effectColor = unit.IsChoosing
+                    ? new Color(0.95f, 0.74f, 0.36f, 1f) : new Color(0.66f, 0.55f, 0.36f, 0.7f);
+                card.Border.effectDistance = unit.IsChoosing ? new Vector2(2f, -2f) : new Vector2(1f, -1f);
+                float fraction = unit.MaxHp > 0 ? Mathf.Clamp01((float)unit.Hp / unit.MaxHp) : 0f;
+                card.Fill.sizeDelta = new Vector2(card.Track.sizeDelta.x * fraction, card.Track.sizeDelta.y);
+            }
+        }
+
+        /// <summary>The live status cards (tests).</summary>
+        public int ActiveBattleCardCount
+        {
+            get
+            {
+                int count = 0;
+                foreach (BattleStatusCard card in battleCards)
+                    if (card.Root.gameObject.activeSelf)
+                        count++;
+                return count;
+            }
+        }
+
+        private static void SetIfChanged(Text label, string value)
+        {
+            if (label.text != value)
+                label.text = value;
+        }
+
+        private BattleStatusCard CreateBattleCard(int index)
+        {
+            var rootObject = new GameObject("Soundwell ORK status card " + index,
+                typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(Outline));
+            rootObject.transform.SetParent(battleCanvas.transform, false);
+            var root = (RectTransform)rootObject.transform;
+            root.sizeDelta = new Vector2(BattleCardWidth, BattleCardHeight);
+            var panel = rootObject.GetComponent<Image>();
+            panel.color = new Color(0.05f, 0.07f, 0.09f, 0.9f);
+            panel.raycastTarget = false;
+            var border = rootObject.GetComponent<Outline>();
+
+            Text name = AddLabel(root, string.Empty, 14, Ink, new Vector2(-30f, 10f),
+                new Vector2(BattleCardWidth - 80f, 18f));
+            name.alignment = TextAnchor.MiddleLeft;
+            Text hp = AddLabel(root, string.Empty, 14, Ink, new Vector2(BattleCardWidth * 0.5f - 34f, 10f),
+                new Vector2(56f, 18f));
+            hp.alignment = TextAnchor.MiddleRight;
+            Text tag = AddLabel(root, string.Empty, 11, Gold, new Vector2(BattleCardWidth * 0.5f - 34f, -11f),
+                new Vector2(56f, 14f));
+            tag.alignment = TextAnchor.MiddleRight;
+
+            var trackObject = new GameObject("track", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+            trackObject.transform.SetParent(root, false);
+            var track = (RectTransform)trackObject.transform;
+            track.sizeDelta = new Vector2(BattleCardWidth - 84f, 8f);
+            track.anchoredPosition = new Vector2(-30f, -11f);
+            var trackImage = trackObject.GetComponent<Image>();
+            trackImage.color = new Color(0.16f, 0.18f, 0.21f);
+            trackImage.raycastTarget = false;
+            var fillObject = new GameObject("fill", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+            fillObject.transform.SetParent(track, false);
+            var fill = (RectTransform)fillObject.transform;
+            fill.anchorMin = fill.anchorMax = fill.pivot = new Vector2(0f, 0.5f);
+            fill.anchoredPosition = Vector2.zero;
+            fill.sizeDelta = new Vector2(track.sizeDelta.x, 8f);
+            var fillImage = fillObject.GetComponent<Image>();
+            fillImage.raycastTarget = false;
+            fillImage.color = new Color(0.38f, 0.75f, 0.54f);
+            rootObject.SetActive(false);
+            return new BattleStatusCard
+            {
+                Root = root, Border = border, Name = name, Hp = hp, Tag = tag, Track = track, Fill = fill,
+            };
         }
 
         private void ArrangeActionHud(float viewportAspect)
