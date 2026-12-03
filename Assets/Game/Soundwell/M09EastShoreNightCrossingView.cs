@@ -231,7 +231,7 @@ namespace Rpg.Soundwell
             if (pager == null)
                 return choice;
             pager.Sync();
-            return pager.HasMorePages && pager.NextButton != null &&
+            return pager.IsReading && pager.NextButton != null &&
                 pager.NextButton.gameObject.activeInHierarchy ? pager.NextButton : choice;
         }
 

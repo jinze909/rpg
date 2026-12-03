@@ -223,6 +223,11 @@ namespace Rpg.Soundwell
                 bool raycasts = alpha > 0f;
                 if (group.blocksRaycasts != raycasts)
                     group.blocksRaycasts = raycasts;
+                // In play a hidden choice cannot be reached by keyboard or pad
+                // either (edit-mode tests invoke choices directly).
+                bool reachable = !Application.isPlaying || alpha > 0f;
+                if (group.interactable != reachable)
+                    group.interactable = reachable;
             }
         }
 
@@ -462,6 +467,7 @@ namespace Rpg.Soundwell
                 {
                     group.alpha = 1f;
                     group.blocksRaycasts = true;
+                    group.interactable = true;
                 }
             }
             if (pageText != null)
@@ -504,10 +510,30 @@ namespace Rpg.Soundwell
 
         // While another page waits, the next control holds focus so Submit /
         // Pad A reads on; on the last page the scene's own focus returns.
+        private void HandFocusOnFromNext()
+        {
+            UnityEngine.EventSystems.EventSystem system = UnityEngine.EventSystems.EventSystem.current;
+            if (!Application.isPlaying || system == null || system.alreadySelecting ||
+                system.currentSelectedGameObject != nextButton.gameObject)
+                return;
+            PageTurned?.Invoke();
+            if (system.currentSelectedGameObject != nextButton.gameObject)
+                return;
+            foreach (Selectable choice in heldChoices)
+            {
+                if (choice != null && choice.gameObject.activeInHierarchy && choice.IsInteractable())
+                {
+                    system.SetSelectedGameObject(choice.gameObject);
+                    return;
+                }
+            }
+            system.SetSelectedGameObject(null);
+        }
+
         private void FocusNext()
         {
             UnityEngine.EventSystems.EventSystem system = UnityEngine.EventSystems.EventSystem.current;
-            if (!Application.isPlaying || system == null || system.alreadySelecting || !HasMorePages ||
+            if (!Application.isPlaying || system == null || system.alreadySelecting ||
                 !nextButton.gameObject.activeInHierarchy)
                 return;
             if (system.currentSelectedGameObject != nextButton.gameObject)
@@ -528,11 +554,18 @@ namespace Rpg.Soundwell
             if (pageText.text != display)
                 pageText.text = display;
 
-            // The next control appears only when there is another page; a
-            // page still typing finishes on its own (or on a click of it).
-            bool showNext = source.gameObject.activeInHierarchy && HasMorePages;
-            if (nextButton.gameObject.activeSelf != showNext)
+            // The next control stands while there is reading left: another
+            // page, or (in play) the last page still typing. Pressing it then
+            // finishes the line, so a quick Submit can never pick a choice
+            // before the question has been read. When it goes, focus passes
+            // to the scene (its page-turn refresh) or the first choice.
+            bool reading = HasMorePages || (Application.isPlaying && !revealedAll);
+            bool showNext = source.gameObject.activeInHierarchy && reading;
+            bool wasShown = nextButton.gameObject.activeSelf;
+            if (wasShown != showNext)
                 nextButton.gameObject.SetActive(showNext);
+            if (wasShown && !showNext)
+                HandFocusOnFromNext();
             if (showNext)
             {
                 RectTransform box = source.rectTransform;
@@ -541,7 +574,7 @@ namespace Rpg.Soundwell
                 rect.anchoredPosition = box.anchoredPosition +
                     new Vector2(box.sizeDelta.x * 0.5f - 34f, -box.sizeDelta.y * 0.5f + 12f);
                 nextLabel.font = source.font;
-                nextLabel.text = "▼ " + (page + 1) + "/" + pages.Count;
+                nextLabel.text = pages.Count > 1 ? "▼ " + (page + 1) + "/" + pages.Count : "▼";
                 // The next control pulses once the page has typed out.
                 nextLabel.canvasRenderer.SetAlpha(revealedAll
                     ? 0.55f + 0.45f * Mathf.Abs(Mathf.Sin(Time.unscaledTime * 3f)) : 0.35f);

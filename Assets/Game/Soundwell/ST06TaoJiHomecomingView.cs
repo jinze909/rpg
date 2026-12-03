@@ -220,7 +220,7 @@ namespace Rpg.Soundwell
             if (pager != null)
             {
                 pager.Sync();
-                if (pager.HasMorePages && pager.NextButton.gameObject.activeInHierarchy)
+                if (pager.IsReading && pager.NextButton.gameObject.activeInHierarchy)
                     choice = pager.NextButton;
             }
             SoundwellInputAdapter.KeepDialogFocus(canvasObject.transform, choice);

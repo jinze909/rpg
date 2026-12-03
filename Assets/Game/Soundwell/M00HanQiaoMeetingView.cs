@@ -152,7 +152,7 @@ namespace Rpg.Soundwell
             if (CurrentBeat.Choices.Length != 0)
                 firstVisible = choices[0];
             // Read on before choosing: the next page comes first.
-            if (pager != null && pager.HasMorePages && pager.NextButton.gameObject.activeInHierarchy)
+            if (pager != null && pager.IsReading && pager.NextButton.gameObject.activeInHierarchy)
                 firstVisible = pager.NextButton;
             if (!delivered)
                 SoundwellInputAdapter.KeepDialogFocus(canvasObject.transform, firstVisible);

@@ -227,7 +227,7 @@ namespace Rpg.Soundwell
             if (pager != null)
             {
                 pager.Sync();
-                if (pager.HasMorePages && pager.NextButton.gameObject.activeInHierarchy)
+                if (pager.IsReading && pager.NextButton.gameObject.activeInHierarchy)
                 {
                     SoundwellInputAdapter.KeepDialogFocus(canvasObject.transform, pager.NextButton);
                     return;

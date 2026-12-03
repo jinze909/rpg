@@ -155,7 +155,7 @@ namespace Rpg.Soundwell
         // While more of the briefing waits, Submit / Pad A turns the page.
         private Button ReadingFocus(Button target)
         {
-            if (pager != null && pager.HasMorePages && pager.NextButton != null &&
+            if (pager != null && pager.IsReading && pager.NextButton != null &&
                 pager.NextButton.gameObject.activeInHierarchy)
                 return pager.NextButton;
             return target;
