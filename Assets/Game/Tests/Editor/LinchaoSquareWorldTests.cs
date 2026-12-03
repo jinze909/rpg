@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
 using Rpg.Soundwell;
@@ -154,6 +155,71 @@ namespace Rpg.Tests.Editor
                 Object.DestroyImmediate(root);
                 Object.DestroyImmediate(mainObject);
             }
+        }
+
+        [Test]
+        public void TheTownspeopleStandOnOpenGroundAndNeverCloseARoute()
+        {
+            RpgStageMap map = LoadMap();
+            // Where the story's townspeople stand: the M02 residents at their
+            // markers and each door scene's speaker one cell left of the door.
+            var people = new HashSet<Vector2Int>
+            {
+                Marker(map, M02HarborTown.BridgeKeeperMarker),
+                Marker(map, M02HarborTown.ArchiveClerkMarker),
+            };
+            foreach (string door in new[]
+                     {
+                         LinchaoDoorCast.WestLaneDoorMarker, LinchaoDoorCast.WarehouseDoorMarker,
+                         LinchaoDoorCast.HarborOfficeDoorMarker,
+                     })
+            {
+                Assert.That(LinchaoDoorCast.SpeakerKey(door), Is.Not.Null, door);
+                people.Add(Marker(map, door) + new Vector2Int(LinchaoDoorCast.SpeakerOffset, 0));
+            }
+            foreach (Vector2Int cell in people)
+                Assert.That(map.IsBlocked(cell.x, cell.y), Is.False, cell + " is open ground, not a wall.");
+
+            Vector2Int start = Marker(map, "player_start");
+            HashSet<Vector2Int> open = Reachable(map, start, new HashSet<Vector2Int>());
+            HashSet<Vector2Int> round = Reachable(map, start, people);
+            foreach (string marker in new[]
+                     {
+                         "han_qiao_house_door", LinchaoDoorCast.WestLaneDoorMarker, LinchaoDoorCast.WarehouseDoorMarker,
+                         LinchaoDoorCast.HarborOfficeDoorMarker, M02HarborTown.FerryWarehouseDoorMarker,
+                         M02HarborTown.ArchiveDoorMarker,
+                     })
+            {
+                Vector2Int cell = Marker(map, marker);
+                Assert.That(people.Contains(cell), Is.False, marker + " is where the player stops, not a person.");
+                Assert.That(round.Contains(cell), Is.True, marker + " is still reachable round the townspeople.");
+            }
+            Assert.That(round.Count, Is.EqualTo(open.Count - people.Count),
+                "Standing people close their own cells and nothing else.");
+        }
+
+        private static Vector2Int Marker(RpgStageMap map, string name)
+        {
+            Assert.That(map.TryGetMarker(name, out Vector2Int cell), Is.True, name);
+            return cell;
+        }
+
+        private static HashSet<Vector2Int> Reachable(RpgStageMap map, Vector2Int start, HashSet<Vector2Int> filled)
+        {
+            var seen = new HashSet<Vector2Int> { start };
+            var queue = new Queue<Vector2Int>();
+            queue.Enqueue(start);
+            while (queue.Count > 0)
+            {
+                Vector2Int cell = queue.Dequeue();
+                foreach (Vector2Int next in new[]
+                         {
+                             cell + Vector2Int.right, cell + Vector2Int.left, cell + Vector2Int.up, cell + Vector2Int.down,
+                         })
+                    if (!map.IsBlocked(next.x, next.y) && !filled.Contains(next) && seen.Add(next))
+                        queue.Enqueue(next);
+            }
+            return seen;
         }
 
         private static Image NewImage(Transform parent, string name, Sprite sprite, Vector2 position)

@@ -265,6 +265,8 @@ namespace Rpg.Soundwell
                 HasResidentAt(key) || Map == null || !Map.TryGetMarker(marker, out Vector2Int cell))
                 return false;
             var ground = new Vector2(cell.x + cellsRight + 0.5f, cell.y + 0.3f);
+            // The player walks round a townsperson, not through them.
+            Occupy(new Vector2Int(cell.x + cellsRight, cell.y));
             SpriteRenderer renderer = NewSprite("Linchao resident " + key, sprite, ground);
             renderer.color = tint;
             renderer.flipX = faceLeft;

@@ -240,6 +240,17 @@ namespace Rpg.Tests.Editor
                 Assert.That(world.HasResidentAt(M02HarborTown.QiQueKey), Is.True, "Qi Que waits at her warehouse.");
                 Assert.That(world.HasResidentAt(M02HarborTown.HarborOfficeDoorMarker), Is.False,
                     "The cast is keyed by name, not by the door the player stops at.");
+                // The player walks round the townspeople, never through them.
+                Vector2Int keeperCell = Marker(world.Map, M02HarborTown.BridgeKeeperMarker);
+                Vector2Int hanQiaoCell = Marker(world.Map, M02HarborTown.HarborOfficeDoorMarker) +
+                    new Vector2Int(LinchaoDoorCast.SpeakerOffset, 0);
+                foreach (Vector2Int filled in new[] { keeperCell, hanQiaoCell })
+                {
+                    Assert.That(world.IsOccupied(filled), Is.True, filled.ToString());
+                    Assert.That(walk.PlaceAtCell(filled), Is.False, "Nobody stands inside a townsperson at " + filled);
+                }
+                Assert.That(world.IsOccupied(Marker(world.Map, M02HarborTown.HarborOfficeDoorMarker)), Is.False,
+                    "The door the player stops at stays open.");
                 SpriteRenderer hanQiao = world.ResidentAt(M02HarborTown.HanQiaoKey);
                 SpriteRenderer qiQue = world.ResidentAt(M02HarborTown.QiQueKey);
                 Assert.That(hanQiao.sprite, Is.SameAs(RpgPixelArtManifest.LoadDefault().HanQiaoPresentDay));
