@@ -23,7 +23,11 @@ namespace Rpg.Soundwell
     public sealed class SoundwellDialoguePager : MonoBehaviour
     {
         /// <summary>Typing speed; 0 shows each page at once.</summary>
-        public static float CharactersPerSecond = 55f;
+        // ~25 ms a character, as dialogue-UI guides recommend (30-50 ms per
+        // character for reading pace), with pauses after punctuation.
+        public static float CharactersPerSecond = 40f;
+        /// <summary>Extra beats (in characters) after sentence ends and after commas.</summary>
+        public const int SentencePause = 8, CommaPause = 3;
 
         private Text source;
         private Text pageText;
@@ -89,6 +93,7 @@ namespace Rpg.Soundwell
         /// </summary>
         public Text Nameplate { get; set; }
         private string sceneName;
+        private Color? sceneNameColor;
         private string shownSpeaker;
 
         /// <summary>
@@ -273,7 +278,8 @@ namespace Rpg.Soundwell
                 }
             }
             if (!revealedAll && CharactersPerSecond > 0f &&
-                (Time.unscaledTime - pageShownAt) * CharactersPerSecond >= CurrentPage.Length)
+                TypedCount(Spoken(CurrentPage, Speakers), (Time.unscaledTime - pageShownAt) * CharactersPerSecond) >=
+                Spoken(CurrentPage, Speakers).Length)
                 revealedAll = true;
             Render();
             RefreshNameplate();
@@ -360,9 +366,14 @@ namespace Rpg.Soundwell
                 sceneName = Nameplate.text;
             string speaker = CurrentSpeaker;
             string want = speaker ?? sceneName;
+            if (shownSpeaker == null && speaker != null)
+                sceneNameColor = Nameplate.color;
             shownSpeaker = speaker;
             if (want != null && Nameplate.text != want)
                 Nameplate.text = want;
+            Color tint = (speaker != null ? SpeakerColor(speaker) : null) ?? sceneNameColor ?? Nameplate.color;
+            if (Nameplate.color != tint)
+                Nameplate.color = tint;
         }
 
         // While another page waits, the next control holds focus so Submit /
@@ -382,8 +393,7 @@ namespace Rpg.Soundwell
             string current = Spoken(CurrentPage, Speakers);
             int shown = revealedAll
                 ? current.Length
-                : Mathf.Clamp(Mathf.FloorToInt((Time.unscaledTime - pageShownAt) * CharactersPerSecond), 0,
-                    current.Length);
+                : TypedCount(current, (Time.unscaledTime - pageShownAt) * CharactersPerSecond);
             // Hidden characters keep their place (transparent), so words do
             // not jump lines while the page types out.
             string display = shown >= current.Length
@@ -406,6 +416,49 @@ namespace Rpg.Soundwell
                     new Vector2(box.sizeDelta.x * 0.5f - 34f, -box.sizeDelta.y * 0.5f + 12f);
                 nextLabel.font = source.font;
                 nextLabel.text = "▼ " + (page + 1) + "/" + pages.Count;
+                // The next control pulses once the page has typed out.
+                nextLabel.canvasRenderer.SetAlpha(revealedAll
+                    ? 0.55f + 0.45f * Mathf.Abs(Mathf.Sin(Time.unscaledTime * 3f)) : 0.35f);
+            }
+        }
+
+        /// <summary>
+        /// How many characters of a page have typed out after this many
+        /// character ticks: sentence ends hold for a beat, commas briefly.
+        /// </summary>
+        public static int TypedCount(string page, float ticks)
+        {
+            if (string.IsNullOrEmpty(page) || ticks <= 0f)
+                return 0;
+            float budget = ticks;
+            for (int i = 0; i < page.Length; i++)
+            {
+                budget -= 1f;
+                if (budget < 0f)
+                    return i;
+                char c = page[i];
+                if (c == '。' || c == '！' || c == '？' || c == '…' || c == '.' || c == '!' || c == '?')
+                    budget -= SentencePause;
+                else if (c == '，' || c == ',' || c == '、' || c == '；' || c == ';' || c == '：' || c == ':')
+                    budget -= CommaPause;
+            }
+            return page.Length;
+        }
+
+        // Each speaker keeps one nameplate colour, so the cast is recognisable
+        // at a glance; narration uses the scene's own colour.
+        public static Color? SpeakerColor(string speaker)
+        {
+            switch (speaker)
+            {
+                case "Han Qiao": case "韩峤": return new Color(0.95f, 0.78f, 0.45f);
+                case "Qi Que": case "祁雀": return new Color(0.55f, 0.86f, 0.86f);
+                case "Lu Jun": case "陆钧": return new Color(0.94f, 0.55f, 0.45f);
+                case "Shen Li": case "沈砾": return new Color(0.62f, 0.86f, 0.55f);
+                case "Xiaodou": case "小豆": return new Color(0.98f, 0.70f, 0.78f);
+                case "Aunt Jiang": case "姜婶": case "蒋婶": return new Color(0.86f, 0.74f, 0.95f);
+                case "Sergeant": case "军士": return new Color(0.80f, 0.82f, 0.86f);
+                default: return null;
             }
         }
 

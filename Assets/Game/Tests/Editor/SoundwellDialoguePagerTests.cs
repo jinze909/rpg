@@ -95,6 +95,19 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void TypingPausesAfterPunctuation()
+        {
+            Assert.That(SoundwellDialoguePager.TypedCount("abc", 2f), Is.EqualTo(2));
+            // "a." types 2, then the sentence pause holds the next character.
+            Assert.That(SoundwellDialoguePager.TypedCount("a. b", 3f), Is.EqualTo(2));
+            Assert.That(SoundwellDialoguePager.TypedCount("a. b", 2f + SoundwellDialoguePager.SentencePause + 2f),
+                Is.EqualTo(4));
+            Assert.That(SoundwellDialoguePager.TypedCount("在，修着呢。", 100f), Is.EqualTo(6));
+            Assert.That(SoundwellDialoguePager.SpeakerColor("韩峤"), Is.EqualTo(SoundwellDialoguePager.SpeakerColor("Han Qiao")),
+                "A speaker keeps one nameplate colour in both languages.");
+        }
+
+        [Test]
         public void ATypedPageHidesItsRestWithoutReflowing()
         {
             var root = new GameObject("pager typing test", typeof(RectTransform), typeof(Canvas));
