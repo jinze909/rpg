@@ -25,9 +25,11 @@ namespace Rpg.Soundwell
         private M04DockVerification dockVerification;
         private M04ToM05SeaCrossingHost seaCrossing;
         private M06MineCampSceneHost mineCamp;
+        private M05RedSaltHarborSceneHost redSaltHarbor;
         public M04ToM05SeaCrossingHost ActiveSeaCrossing => seaCrossing;
         public M04DockVerification ActiveDockVerification => dockVerification;
         public M06MineCampSceneHost ActiveMineCamp => mineCamp;
+        public M05RedSaltHarborSceneHost ActiveRedSaltHarbor => redSaltHarbor;
         private Action onFinished;
         private bool ransomCountPending;
         private bool meetingFinished;
@@ -931,6 +933,7 @@ namespace Rpg.Soundwell
             if (!M04ToM05SeaCrossingHost.TryOpenWithInteractiveLandingObservation(
                 transform, CreateSailedFogLeg, read, write,
                 outcome => OpenMineCamp(outcome), _ => CloseOpening(),
+                () => OpenRedSaltHarbor(read, write),
                 out M04ToM05SeaCrossingHost next))
                 throw new InvalidOperationException(
                     "Unable to open the current voyage's M04-to-M05 crossing.");
@@ -940,6 +943,22 @@ namespace Rpg.Soundwell
             dockPreflight = null;
             dockVerification?.Dispose();
             dockVerification = null;
+        }
+
+        // Once the landing is saved, Red Salt's outer harbor is walked on
+        // foot: Seran and the three harbor conversations are found where
+        // they stand. Their outcome opens the M06 mine camp like the card
+        // flow did. False (no saved landing, unreadable facts) keeps the
+        // card flow.
+        private bool OpenRedSaltHarbor(Func<string, int> read, Action<string, int> write)
+        {
+            if (redSaltHarbor != null && !redSaltHarbor.IsDisposed)
+                return true;
+            if (!M05RedSaltHarborSceneHost.CanOpen(read))
+                return false;
+            redSaltHarbor = new M05RedSaltHarborSceneHost(
+                transform, Camera.main, read, write, OpenMineCamp, CloseOpening);
+            return true;
         }
 
         private void OpenMineCamp(M05OuterHarborOutcome outcome)
@@ -964,6 +983,8 @@ namespace Rpg.Soundwell
                 transform, Camera.main, read, write, CloseOpening);
             seaCrossing?.Dispose();
             seaCrossing = null;
+            redSaltHarbor?.Dispose();
+            redSaltHarbor = null;
             mineCamp = next;
         }
 
@@ -1008,6 +1029,8 @@ namespace Rpg.Soundwell
             dockVerification = null;
             mineCamp?.Dispose();
             mineCamp = null;
+            redSaltHarbor?.Dispose();
+            redSaltHarbor = null;
             seaCrossing?.Dispose();
             seaCrossing = null;
             Action completed = onFinished;
@@ -1021,6 +1044,16 @@ namespace Rpg.Soundwell
             {
                 mineCamp.Tick(Time.unscaledDeltaTime);
                 return;
+            }
+            if (redSaltHarbor != null)
+            {
+                if (redSaltHarbor.IsDisposed)
+                    redSaltHarbor = null;
+                else
+                {
+                    redSaltHarbor.Tick(Time.unscaledDeltaTime);
+                    return;
+                }
             }
 
             if (ransomCountPending)
@@ -1089,6 +1122,8 @@ namespace Rpg.Soundwell
             dockVerification?.Dispose();
             mineCamp?.Dispose();
             mineCamp = null;
+            redSaltHarbor?.Dispose();
+            redSaltHarbor = null;
             seaCrossing?.Dispose();
             seaCrossing = null;
             onFinished = null;
