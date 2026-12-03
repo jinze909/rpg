@@ -8,7 +8,7 @@ namespace Rpg.Tests.Editor
     public sealed class RpgMapStatusOverlayHudTests
     {
         [Test]
-        public void NarrowStatusHudStacksReadableRowsAndRestoresTheLandscapeLayout()
+        public void StatusHudRowsStayInsideTheExpandCanvasOnEveryScreenShape()
         {
             var root = new GameObject("Status overlay aspect probe");
             RpgMapStatusOverlayHud hud = null;
@@ -16,21 +16,48 @@ namespace Rpg.Tests.Editor
             {
                 hud = new RpgMapStatusOverlayHud(root.transform);
                 var canvas = root.GetComponentInChildren<Canvas>();
+                var scaler = canvas.GetComponent<CanvasScaler>();
+                Assert.That(scaler.uiScaleMode, Is.EqualTo(CanvasScaler.ScaleMode.ScaleWithScreenSize));
+                Assert.That(scaler.screenMatchMode, Is.EqualTo(CanvasScaler.ScreenMatchMode.Expand));
+                Assert.That(scaler.referenceResolution, Is.EqualTo(new Vector2(1280f, 720f)));
                 var left = (RectTransform)canvas.transform.Find("EnvironmentStatusPanel");
                 var right = (RectTransform)canvas.transform.Find("WaypointEconomyPanel");
                 var toast = (RectTransform)canvas.transform.Find("ToastBannerPanel");
-                const float portrait = 0.4f;
-                float logicalWidth = Mathf.Sqrt(1280f * 720f * portrait);
-                hud.LayoutForViewportAspect(portrait);
-                Assert.That(right.anchorMin, Is.EqualTo(new Vector2(0f, 1f)));
-                Assert.That(right.anchoredPosition.y, Is.LessThan(left.anchoredPosition.y - left.sizeDelta.y));
-                Assert.That(right.sizeDelta.x + 32f, Is.LessThanOrEqualTo(logicalWidth + 0.01f));
-                Assert.That(toast.sizeDelta.x + 32f, Is.LessThanOrEqualTo(logicalWidth + 0.01f));
                 var label = right.GetComponentInChildren<Text>();
                 Assert.That(label.resizeTextForBestFit, Is.True);
                 Assert.That(label.fontSize, Is.EqualTo(18));
-                Assert.That(label.alignment, Is.EqualTo(TextAnchor.MiddleLeft));
                 Assert.That(root.GetComponentInChildren<GraphicRaycaster>(), Is.Null);
+
+                // Portrait, 4:3, 16:9, 21:9 and 32:9. Under the Expand fit the
+                // canvas is never narrower than 1280 or shorter than 720, so
+                // both rows stay on screen and never overlap each other.
+                float[] aspects = { 0.4f, 4f / 3f, 16f / 9f, 21f / 9f, 32f / 9f };
+                foreach (float aspect in aspects)
+                {
+                    string shape = "aspect " + aspect.ToString("0.000");
+                    Vector2 logical = SoundwellUiTheme.LogicalCanvasSize(aspect, new Vector2(1280f, 720f));
+                    Assert.That(logical.x, Is.GreaterThanOrEqualTo(1280f - 0.01f), shape);
+                    Assert.That(logical.y, Is.GreaterThanOrEqualTo(720f - 0.01f), shape);
+                    hud.LayoutForViewportAspect(aspect);
+
+                    Vector2 leftX = HorizontalExtent(left, logical.x);
+                    Vector2 rightX = HorizontalExtent(right, logical.x);
+                    Assert.That(leftX.x, Is.GreaterThanOrEqualTo(-0.01f), shape);
+                    Assert.That(leftX.y, Is.LessThanOrEqualTo(logical.x + 0.01f), shape);
+                    Assert.That(rightX.x, Is.GreaterThanOrEqualTo(-0.01f), shape);
+                    Assert.That(rightX.y, Is.LessThanOrEqualTo(logical.x + 0.01f), shape);
+                    bool sameRow = Mathf.Abs(right.anchoredPosition.y - left.anchoredPosition.y) < 0.01f;
+                    if (sameRow)
+                        Assert.That(leftX.y, Is.LessThan(rightX.x), shape + ": rows side by side must not overlap.");
+                    else
+                        Assert.That(right.anchoredPosition.y, Is.LessThan(left.anchoredPosition.y - left.sizeDelta.y),
+                            shape + ": a stacked row sits under the district row.");
+                    Assert.That(label.alignment,
+                        Is.EqualTo(right.anchorMin.x > 0.5f ? TextAnchor.MiddleRight : TextAnchor.MiddleLeft), shape);
+                    Assert.That(toast.sizeDelta.x + 32f, Is.LessThanOrEqualTo(logical.x + 0.01f), shape);
+                    Assert.That(-left.anchoredPosition.y + left.sizeDelta.y, Is.LessThanOrEqualTo(logical.y), shape);
+                    Assert.That(-right.anchoredPosition.y + right.sizeDelta.y, Is.LessThanOrEqualTo(logical.y), shape);
+                }
 
                 hud.LayoutForViewportAspect(16f / 9f);
                 Assert.That(right.anchorMin, Is.EqualTo(Vector2.one));
@@ -42,6 +69,14 @@ namespace Rpg.Tests.Editor
                 hud?.Dispose();
                 UnityEngine.Object.DestroyImmediate(root);
             }
+        }
+
+        // Left and right edges of a fixed-size panel on a canvas this wide.
+        private static Vector2 HorizontalExtent(RectTransform rect, float canvasWidth)
+        {
+            float anchorX = rect.anchorMin.x * canvasWidth + rect.anchoredPosition.x;
+            float leftEdge = anchorX - rect.pivot.x * rect.sizeDelta.x;
+            return new Vector2(leftEdge, leftEdge + rect.sizeDelta.x);
         }
 
         [Test]

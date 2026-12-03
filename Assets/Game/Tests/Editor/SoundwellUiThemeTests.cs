@@ -117,6 +117,49 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void MapHudReferenceFitKeepsItsOwnReferenceAndExpands()
+        {
+            var mapHud = new Vector2(1280f, 720f);
+            Assert.That(SoundwellUiTheme.LogicalCanvasSize(16f / 9f, mapHud), Is.EqualTo(mapHud));
+            Vector2 ultrawide = SoundwellUiTheme.LogicalCanvasSize(32f / 9f, mapHud);
+            Assert.That(ultrawide.y, Is.EqualTo(720f).Within(0.01f),
+                "32:9 keeps the full height (the old width match left 360).");
+            Assert.That(ultrawide.x, Is.EqualTo(2560f).Within(0.01f));
+            Vector2 portrait = SoundwellUiTheme.LogicalCanvasSize(0.4f, mapHud);
+            Assert.That(portrait.x, Is.EqualTo(1280f).Within(0.01f),
+                "Portrait keeps the full width (the old 0.5 match left 607).");
+            Assert.That(portrait.y, Is.EqualTo(3200f).Within(0.01f));
+            Assert.That(SoundwellUiTheme.LogicalCanvasSize(-1f, mapHud), Is.EqualTo(mapHud));
+            Assert.That(SoundwellUiTheme.LogicalCanvasSize(float.PositiveInfinity, mapHud), Is.EqualTo(mapHud));
+
+            // A 1280x720 canvas is the 960x540 one scaled by 4/3 on every screen shape.
+            foreach (float aspect in new[] { 0.4f, 4f / 3f, 16f / 9f, 21f / 9f, 32f / 9f })
+            {
+                Vector2 small = SoundwellUiTheme.LogicalCanvasSize(aspect);
+                Vector2 large = SoundwellUiTheme.LogicalCanvasSize(aspect, mapHud);
+                Assert.That(large.x / small.x, Is.EqualTo(4f / 3f).Within(0.0001f), aspect.ToString());
+                Assert.That(large.y / small.y, Is.EqualTo(4f / 3f).Within(0.0001f), aspect.ToString());
+            }
+
+            var root = new GameObject("UiTheme map HUD fit test", typeof(RectTransform), typeof(Canvas));
+            try
+            {
+                var scaler = root.AddComponent<CanvasScaler>();
+                SoundwellUiTheme.FitReferenceArea(scaler, mapHud);
+                Assert.That(scaler.uiScaleMode, Is.EqualTo(CanvasScaler.ScaleMode.ScaleWithScreenSize));
+                Assert.That(scaler.screenMatchMode, Is.EqualTo(CanvasScaler.ScreenMatchMode.Expand));
+                Assert.That(scaler.referenceResolution, Is.EqualTo(mapHud));
+                SoundwellUiTheme.FitReferenceArea(scaler);
+                Assert.That(scaler.referenceResolution, Is.EqualTo(new Vector2(960f, 540f)));
+                Assert.DoesNotThrow(() => SoundwellUiTheme.FitReferenceArea(null, mapHud));
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
         public void ApplyViewportAspectScaleHandlesPortraitUltrawideAndInvalidValues()
         {
             var root = new GameObject("UiTheme aspect test");
