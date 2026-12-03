@@ -155,15 +155,15 @@ namespace Rpg.Soundwell
                 new Color(0.86f, 0.84f, 0.8f), false);
             world.AddResident(ArchiveClerkMarker, Either(art.SeranLetterCarrier, art.HarborRepairer),
                 new Color(0.9f, 0.86f, 0.78f), false);
-            // The people the M02 conversations are with stand at their doors,
-            // one cell left of where the player stops, facing the player:
-            // Han Qiao at the harbor office, Qi Que at her dock warehouse.
-            world.AddResident(HarborOfficeDoorMarker, -1, HanQiaoKey, art.HanQiaoPresentDay, Color.white, false);
-            world.AddResident(QiQueWarehouseDoorMarker, -1, QiQueKey, art.QiQue, Color.white, false);
+            // The people the M02 conversations are with stand at their doors
+            // (LinchaoDoorCast): Han Qiao at the harbor office, Qi Que at her
+            // dock warehouse.
+            LinchaoDoorCast.StandAt(world, HarborOfficeDoorMarker);
+            LinchaoDoorCast.StandAt(world, QiQueWarehouseDoorMarker);
         }
 
-        public const string HanQiaoKey = "han_qiao";
-        public const string QiQueKey = "qi_que";
+        public const string HanQiaoKey = LinchaoDoorCast.HanQiaoKey;
+        public const string QiQueKey = LinchaoDoorCast.QiQueKey;
 
         /// <summary>
         /// The story character standing one cell left of the door at this
@@ -225,7 +225,7 @@ namespace Rpg.Soundwell
             if (companion != null && world.Map.TryGetMarker(companion, out Vector2Int who))
                 walk.FaceToward(who);
             else if (speaker != null && world.HasResidentAt(speaker))
-                walk.FaceToward(door + Vector2Int.left);
+                walk.FaceToward(door + new Vector2Int(LinchaoDoorCast.SpeakerOffset, 0));
             else
                 walk.FaceToward(door + Vector2Int.up);
             world.CutCameraToFocus();
