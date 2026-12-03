@@ -698,8 +698,10 @@ namespace Rpg.Tests.Editor
             Assert.That(activePager.PageIndex, Is.EqualTo(page));
             Assert.That(background.color, Is.EqualTo(SoundwellUiTheme.DefaultBackdropColor));
             Assert.That(background.raycastTarget, Is.False);
+            Assert.That(background.rectTransform.anchorMin, Is.EqualTo(Vector2.zero));
             Assert.That(background.rectTransform.anchorMax, Is.EqualTo(Vector2.one));
             Assert.That(night.ProgressButton.IsInteractable(), Is.EqualTo(couldProgress));
+            SoundwellSmokeHost.CaptureStoryCanvas(canvas, "m02-qi-que-night-after-town-loss");
 
             Invoke(continuation, "CloseOpening");
             Assert.That(continuation.ActiveSceneBackdrop, Is.Null, "Closing the opening releases the town.");
