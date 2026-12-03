@@ -316,16 +316,68 @@ def slabs(seed: int, pal, ladder, base: float, ports_x, ports_y, junctions: int,
     return cv
 
 
-def ground(seed: int, damp: float = 0.0, stones: int = 2, grains: int = 2) -> Canvas:
-    """Salt-mine floor: fractured bedrock slabs, cool grey-blue, with a soft
-    interior damp/dusty blotch and the odd red-salt grain. `stones` sets how
-    many joint junctions the variant routes through (more = smaller slabs)."""
+BAYER4 = ((0, 8, 2, 10), (12, 4, 14, 6), (3, 11, 1, 9), (15, 7, 13, 5))
+
+
+def hairline(rng, mask, x: int, y: int, steps: int) -> None:
+    """A short, thin fissure kept off the tile edges (marks `mask` only)."""
+    dx = rng.choice([-1, 1])
+    for _ in range(steps):
+        mask[y][x] = True
+        if rng.random() < 0.6:
+            x += dx
+        else:
+            y += rng.choice([-1, 1, 1])
+        if rng.random() < 0.15:
+            dx = -dx
+        x = max(2, min(13, x))
+        y = max(2, min(13, y))
+
+
+def calm_stone(seed: int, hair: int = 0) -> Canvas:
+    """Packed salt-mine stone that recedes: one mid tone with soft, low-contrast
+    mottling (two smoothed noise octaves, ordered-dithered over three
+    neighbouring tones) and, only when asked, a couple of faint hairline
+    fissures. Noise is smoothed on a torus and its amplitude stays within one
+    ladder step, so any two variants meet without a visible seam."""
+    rng = noise_rng(seed)
+    broad = smooth_noise(rng, passes=5)
+    fine = smooth_noise(rng, passes=1)
+    nb = max(1e-6, max(abs(v) for row in broad for v in row))
+    nf = max(1e-6, max(abs(v) for row in fine for v in row))
+    base = 3.0 + rng.uniform(-0.08, 0.08)
+    mask = [[False] * T for _ in range(T)]
+    for _ in range(hair):
+        hairline(rng, mask, rng.randrange(3, 13), rng.randrange(3, 13), rng.randrange(3, 6))
+    cv = tile()
+    for y in range(T):
+        for x in range(T):
+            v = base + 0.55 * broad[y][x] / nb + 0.3 * fine[y][x] / nf
+            v += (BAYER4[y % 4][x % 4] + 0.5) / 16 - 0.5
+            k = max(2, min(4, int(math.floor(v + 0.5))))
+            cv.set(x, y, U[FLOOR[k]])
+    for y in range(T):
+        for x in range(T):
+            if mask[y][x]:
+                cv.set(x, y, U["f2"])
+                if y + 1 < T and not mask[y + 1][x]:
+                    tint(cv, x, y + 1, U["f4"], 0.25)   # faint lit lower lip
+    cv.joints = mask
+    return cv
+
+
+def ground(seed: int, damp: float = 0.0, stones: int = 2, grains: int = 2, hair: int = 0) -> Canvas:
+    """Salt-mine floor: calm packed stone (see calm_stone), cool grey-blue,
+    with a soft interior damp/dusty blotch and the odd red-salt grain. `stones`
+    only varies the seed now (the old slab joints made every plain tile look
+    crazed); `hair` adds faint fissures that joint_fill can grow things in."""
     rng = noise_rng(seed * 7 + 3)
-    cv = slabs(seed, U, FLOOR, 3.3, FLOOR_PORTS_X, FLOOR_PORTS_Y, max(1, min(3, stones)), use=0.4,
-               spread=0.8, grit=0.75, joint=("f1", "f2"), bevel=0.5)
+    cv = calm_stone(seed * 13 + stones, hair)
     bx, by = rng.uniform(4, 12), rng.uniform(4, 12)
     br = rng.uniform(3.5, 6.0)
-    bs = damp if damp else rng.choice([-0.5, -0.4, 0.4, 0.0, 0.0])
+    # Default blotches stay faint: a strong one in most tiles reads as a dot
+    # grid at map scale. Damp/dusty kinds pass `damp` explicitly.
+    bs = damp if damp else rng.choice([-0.22, 0.0, 0.0, 0.0, 0.18])
     for y in range(T):
         for x in range(T):
             d = ((x - bx) ** 2 + (y - by) ** 2) / br ** 2
@@ -339,7 +391,7 @@ def ground(seed: int, damp: float = 0.0, stones: int = 2, grains: int = 2) -> Ca
     for _ in range(grains):
         x, y = rng.randrange(1, 15), rng.randrange(1, 15)
         if not cv.joints[y][x]:
-            tint(cv, x, y, U[rng.choice(["rs2", "sa1", "f6"])], 0.6)
+            tint(cv, x, y, U[rng.choice(["rs2", "sa1", "f5"])], 0.4)
     if bs < -0.55:  # really wet ground catches a glint of light
         x = int(bx + rng.uniform(-2, 2))
         y = int(by + rng.uniform(-1.5, 1.5))
@@ -423,7 +475,8 @@ def moss_tuft(cv: Canvas, rng, cx: int, cy: int, size: int) -> None:
 def floor_plain(i: int) -> Canvas:
     """0-4 common and quiet; 5-8 rare ground features (never loose items: at
     ~8% of all plain floor they recur too often to read as one-off props)."""
-    cv = ground(101 + i, stones=[1, 2, 1, 2, 2, 1, 2, 1, 2][i], damp=0.45 if i == 4 else 0.0)
+    cv = ground(101 + i, stones=[1, 2, 1, 2, 2, 1, 2, 1, 2][i], damp=0.3 if i == 4 else 0.0,
+                hair=[0, 0, 0, 1, 0, 3, 0, 0, 1][i])
     rng = noise_rng(500 + i)
     if i == 2:              # faint boot-worn track
         for k in range(4):
@@ -475,12 +528,14 @@ def floor_cracked(i: int) -> Canvas:
 def floor_puddle(i: int) -> Canvas:
     cv = ground(301 + i, damp=-0.6, stones=[1, 2, 1, 2, 1, 1, 1][i])
     rng = noise_rng(700 + i)
-    spots = [(6, 9, 2.6, 1.4), (10, 6, 2.2, 1.2), (7, 6, 3.2, 1.6), (9, 10, 2.0, 1.0), (6, 7, 2.4, 1.3)]
+    # Common pools are big enough that a cluster of them reads as wet ground
+    # from a screen away, but stay inside the tile so neighbours never seam.
+    spots = [(7, 8, 4.2, 2.4), (8.5, 7, 3.6, 2.0), (7.5, 7.5, 4.6, 2.6), (8, 9, 3.4, 1.9), (7, 7, 3.9, 2.2)]
     if i < 5:
         cx, cy, rx, ry = spots[i]
         puddle(cv, rng, cx, cy, rx, ry)
         if i in (1, 3):      # a second splash
-            puddle(cv, rng, cx - 4 if cx > 8 else cx + 5, cy + 4 if cy < 8 else cy - 4, 1.2, 0.6)
+            puddle(cv, rng, cx - 4 if cx > 8 else cx + 4.5, cy + 4.5 if cy < 8 else cy - 4.5, 1.4, 0.7)
     elif i == 5:        # RARE: wide pool with drip rings from the ceiling
         puddle(cv, rng, 8, 8, 5.2, 2.8)
         cv.ellipse(9, 8, 2.2, 1.0, U["wa2"]); cv.ellipse(9, 8, 1.2, 0.4, U["wa1"])
@@ -495,7 +550,7 @@ def floor_puddle(i: int) -> Canvas:
 
 
 def floor_moss(i: int) -> Canvas:
-    cv = ground(401 + i, damp=-0.35, stones=[2, 3, 2, 3, 2, 3, 2][i])
+    cv = ground(401 + i, damp=-0.35, stones=[2, 3, 2, 3, 2, 3, 2][i], hair=3)
     rng = noise_rng(800 + i)
     cx, cy = rng.uniform(5, 11), rng.uniform(5, 11)
 
@@ -1686,6 +1741,8 @@ def render_map(groups, extra, grid, walkable_shadow=True):
 
 
 def m06_grid():
+    # Rough stand-in for the M06 room shapes only (no pillars, channels or
+    # props); M06MineCampMapLayout.Build is the authority for the real map.
     W, Hh = 96, 64
     t = [["WallTop"] * W for _ in range(Hh)]
 
