@@ -24,6 +24,23 @@ namespace Rpg.Tests.Editor
             "walk.m02.qi_que_warehouse.goal", "walk.m02.qi_que_warehouse.arrive",
             "battle.s00.hint.attack", "battle.s00.hint.guard", "battle.s00.hint.leave",
             "battle.s00.hint.retry", "battle.s00.hint.continue", "battle.s00.braced",
+            // M04 fog crossing and M06 mine-camp HUD (tools/localization/strings/m04_fog_m06_hud.json).
+            "m04.fog.heading", "m04.fog.status.progress", "m04.fog.status.tally",
+            "m04.fog.cue.last_result", "m04.fog.cue.leg_cleared", "m04.fog.cue.leg_failed",
+            "m04.fog.cue.bearing", "m04.fog.cue.faint", "m04.fog.cue.receiver_lamp",
+            "m04.fog.bearing.indistinct", "m04.fog.bearing.port",
+            "m04.fog.bearing.ahead", "m04.fog.bearing.starboard",
+            "m04.fog.cue_kind.clear_water", "m04.fog.cue_kind.reef_surf", "m04.fog.cue_kind.fog_bell",
+            "m04.fog.cue_kind.signal_response", "m04.fog.cue_kind.false_echo",
+            "m04.fog.result.safe_passage", "m04.fog.result.hazard_avoided",
+            "m04.fog.result.signal_matched", "m04.fog.result.hull_scraped", "m04.fog.result.lost_bearing",
+            "m04.fog.helm.focus", "m04.fog.helm.port", "m04.fog.helm.hold",
+            "m04.fog.helm.starboard", "m04.fog.helm.slow", "m04.fog.helm.signal",
+            "m04.fog.continue", "m04.fog.continue_failed",
+            "m06.hud.corridor", "m06.hud.plan_settled", "m06.hud.recon",
+            "m06.hud.prompt.pump_reunion", "m06.hud.prompt.escort_schedule",
+            "m06.hud.prompt.guard_patrol", "m06.hud.prompt.supply_ledger",
+            "m06.hud.prompt.mine_tunnel_pump", "explore.prompt.inspect",
         };
 
         [Test]
