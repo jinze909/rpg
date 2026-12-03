@@ -299,7 +299,7 @@ namespace Rpg.Soundwell
         // The walker is offset from the stage lane; the player stands at
         // (walker.x, LaneY + walker.y) in stage coordinates.
         private bool WalkableAt(Vector2 walkerPoint) =>
-            townWorld.Map.IsWalkableStage(new Vector2(walkerPoint.x, LaneY + walkerPoint.y));
+            townWorld.IsWalkableStage(new Vector2(walkerPoint.x, LaneY + walkerPoint.y));
 
         /// <summary>Whether the player may stand at this walker position (tests and tools).</summary>
         public bool CanStandAt(Vector2 walkerPoint) =>

@@ -345,7 +345,7 @@ namespace Rpg.Soundwell
         }
 
         private bool Walkable(Vector2 walkerPoint) =>
-            stageWorld.Map.IsWalkableStage(new Vector2(walkerPoint.x, LaneY + walkerPoint.y));
+            stageWorld.IsWalkableStage(new Vector2(walkerPoint.x, LaneY + walkerPoint.y));
 
         // Face the way the player pushes and play the walk only when the
         // walker actually moved (pushing into a wall just turns), like M00.

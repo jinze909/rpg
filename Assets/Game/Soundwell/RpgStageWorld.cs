@@ -93,6 +93,29 @@ namespace Rpg.Soundwell
         private bool disposed;
 
         public RpgStageMap Map => map;
+
+        // Cells a standing story character fills: the walker goes round them.
+        private readonly HashSet<Vector2Int> occupiedCells = new HashSet<Vector2Int>();
+
+        /// <summary>Mark a map cell as filled by a standing character (the walker goes round it).</summary>
+        protected void Occupy(Vector2Int cell) => occupiedCells.Add(cell);
+
+        /// <summary>Whether a standing character fills this map cell.</summary>
+        public bool IsOccupied(Vector2Int cell) => occupiedCells.Contains(cell);
+
+        /// <summary>
+        /// Whether the walker may stand at this stage point: the map's walk
+        /// mask, minus the cells standing characters fill.
+        /// </summary>
+        public bool IsWalkableStage(Vector2 stage)
+        {
+            if (map == null)
+                return false;
+            Vector2 world = map.StageToWorld(stage);
+            return map.IsWalkableSurface(world) &&
+                (occupiedCells.Count == 0 ||
+                 !occupiedCells.Contains(new Vector2Int(Mathf.FloorToInt(world.x), Mathf.FloorToInt(world.y))));
+        }
         /// <summary>The Bootstrap camera this world silenced, if any (tests).</summary>
         public Camera SilencedMainCamera => silencedMainCamera;
 
