@@ -193,7 +193,14 @@ namespace Rpg.Soundwell
             if (OnLocation)
                 RefreshOnLocation(chinese);
             if (pager != null)
+            {
                 pager.Sync();
+                // The nameplate follows the page: Han Qiao when he speaks,
+                // the office when the page narrates.
+                string speaker = pager.CurrentSpeaker;
+                if (speaker != null)
+                    title.text = speaker;
+            }
             if (!delivered)
                 SoundwellInputAdapter.KeepDialogFocus(canvasObject.transform,
                     PreferredFocusTarget);
@@ -248,10 +255,12 @@ namespace Rpg.Soundwell
             // than shrunk to fit the box.
             dialogue.resizeTextForBestFit = false;
             pager = SoundwellDialoguePager.Attach(dialogue);
+            pager.Speakers.Add("Han Qiao");
+            pager.Speakers.Add("韩峤");
             pager.PageTurned += () =>
             {
-                if (!disposed && !delivered && !CanvasDestroyed())
-                    SoundwellInputAdapter.KeepDialogFocus(canvasObject.transform, PreferredFocusTarget);
+                if (!disposed && !CanvasDestroyed())
+                    Refresh();
             };
         }
 

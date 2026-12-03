@@ -50,6 +50,38 @@ namespace Rpg.Soundwell
         /// <summary>The page now on screen, without markup.</summary>
         public string CurrentPage => page < pages.Count ? pages[page] : string.Empty;
 
+        /// <summary>
+        /// Who speaks on the page now on screen: the name before a colon that
+        /// opens the page and introduces a quotation ("Han Qiao: '…'",
+        /// "韩峤：“…”"); null for narration. Views show it on the nameplate.
+        /// </summary>
+        public string CurrentSpeaker => SpeakerOf(CurrentPage, Speakers);
+
+        /// <summary>
+        /// The cast this scene may name on the nameplate (both languages).
+        /// Only these names count, so narration such as "韩峤拨了拨算盘：“…”"
+        /// is not mistaken for a speaker.
+        /// </summary>
+        public HashSet<string> Speakers { get; } = new HashSet<string>();
+
+        public static string SpeakerOf(string page, ICollection<string> speakers)
+        {
+            if (speakers == null || speakers.Count == 0)
+                return null;
+            if (string.IsNullOrEmpty(page))
+                return null;
+            string first = page.TrimStart();
+            int colon = first.IndexOfAny(new[] { ':', '：' });
+            if (colon <= 0 || colon > 16 || colon + 1 >= first.Length)
+                return null;
+            string name = first.Substring(0, colon).Trim();
+            if (name.Length == 0 || name.IndexOfAny(new[] { '.', '。', ',', '，', '\n', '“', '\'', '"' }) >= 0)
+                return null;
+            string rest = first.Substring(colon + 1).TrimStart();
+            return rest.Length > 0 && (rest[0] == '“' || rest[0] == '\'' || rest[0] == '"' || rest[0] == '‘') &&
+                speakers.Contains(name) ? name : null;
+        }
+
         /// <summary>Raised when the reader turns a page (the view may refocus or relayout).</summary>
         public event Action PageTurned;
 

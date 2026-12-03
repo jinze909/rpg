@@ -79,6 +79,22 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void TheNameplateNamesOnlyTheSceneCastWhenTheyOpenAPageSpeaking()
+        {
+            var cast = new System.Collections.Generic.HashSet<string> { "Han Qiao", "韩峤" };
+            Assert.That(SoundwellDialoguePager.SpeakerOf("Han Qiao: 'Qi Que's ship loan comes due.'", cast),
+                Is.EqualTo("Han Qiao"));
+            Assert.That(SoundwellDialoguePager.SpeakerOf("韩峤：“失踪归还的申请可以先递。”", cast), Is.EqualTo("韩峤"));
+            Assert.That(SoundwellDialoguePager.SpeakerOf("韩峤拨了拨算盘：“第一条船我能作保，", cast), Is.Null,
+                "Narration before a quotation is not a speaker.");
+            Assert.That(SoundwellDialoguePager.SpeakerOf("He slides over a ransom warrant from Mirror Bay: Rus is", cast),
+                Is.Null);
+            Assert.That(SoundwellDialoguePager.SpeakerOf("Lu Jun: 'Fly the flag.'", cast), Is.Null,
+                "Only the scene's cast is named.");
+            Assert.That(SoundwellDialoguePager.SpeakerOf("Han Qiao: 'x'", null), Is.Null);
+        }
+
+        [Test]
         public void ATypedPageHidesItsRestWithoutReflowing()
         {
             var root = new GameObject("pager typing test", typeof(RectTransform), typeof(Canvas));
