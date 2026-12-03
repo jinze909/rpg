@@ -203,6 +203,8 @@ namespace Rpg.Soundwell
 
             entrance.LayoutForViewportAspect(16f / 9f);
             Canvas.ForceUpdateCanvases();
+            // The title screen as the player first sees it (inspected per run).
+            CaptureStoryCanvas(entrance.GetComponentInChildren<Canvas>(), "entry-title-screen");
             Require(Mathf.Approximately(entryButton.GetComponent<RectTransform>().sizeDelta.x, 460f),
                 "The entry must restore its landscape button size.");
             Require(eventSystem.currentSelectedGameObject == entryButton.gameObject,

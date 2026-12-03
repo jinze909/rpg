@@ -204,9 +204,10 @@ namespace Rpg.Soundwell
             saveCheckpointButton.onClick.AddListener(SaveCheckpoint);
             loadCheckpointButton.onClick.AddListener(LoadCheckpoint);
             ConfigureEntrySettingsNavigation();
+            DressTitleScreen(canvas.transform);
             titleText.resizeTextForBestFit = true;
-            titleText.resizeTextMinSize = 18;
-            titleText.resizeTextMaxSize = 32;
+            titleText.resizeTextMinSize = 24;
+            titleText.resizeTextMaxSize = 46;
             actionText.resizeTextForBestFit = true;
             actionText.resizeTextMinSize = 15;
             actionText.resizeTextMaxSize = 22;
@@ -256,6 +257,11 @@ namespace Rpg.Soundwell
             Font font = SoundwellUiLocalization.PresentationFont(englishFont);
             titleText.font = actionText.font = footerText.font = outcomeText.font = font;
             titleText.text = SoundwellUiLocalization.Get("entry.title");
+            if (subtitleText != null)
+            {
+                subtitleText.font = font;
+                subtitleText.text = SoundwellUiLocalization.Get("entry.subtitle");
+            }
             // Re-render both effective shortcut labels on a locale switch.
             shownEntryPrompt = null;
             RefreshEntryShortcutHint();
@@ -636,67 +642,175 @@ namespace Rpg.Soundwell
         {
             layoutAspect = Mathf.Max(0.1f, aspect);
             bool compact = layoutAspect <= 1.25f;
-            entryRect.sizeDelta = new Vector2(compact ? 310f : 460f, compact ? 68f : 62f);
-            entryRect.anchoredPosition = new Vector2(0f, compact ? -5f : -8f);
-            titleText.rectTransform.sizeDelta = new Vector2(compact ? 340f : 520f, 50f);
-            titleText.rectTransform.anchoredPosition = new Vector2(0f, compact ? 96f : 70f);
-            titleText.fontSize = compact ? 26 : 32;
-            actionText.rectTransform.sizeDelta = new Vector2(compact ? 295f : 440f, 50f);
+            bool ultrawide = layoutAspect >= 2.55f;
+            // One centred title-screen column: utility row on top, the game
+            // title, the menu panel (begin the story, then the trial), the
+            // control hint, the return summary and the settings row.
+            float column = compact ? 310f : 460f;
+            // Between 16:9 and the two-column ultrawide layout the logical
+            // height shrinks (CanvasScaler's geometric mean): squeeze the
+            // column vertically so the top and settings rows stay on screen.
+            float halfHeight = 0.5f * Mathf.Sqrt(960f * 540f / layoutAspect);
+            float k = compact ? 1f : Mathf.Min(1f, (halfHeight - 8f) / 262f);
+            if (k > 0.99f)
+                k = 1f;
+            Place(languageRect, 0f, compact ? 230f : 228f * k, compact ? 150f : 168f, 32f);
+            Place(saveCheckpointRect, compact ? -160f : -190f, compact ? 230f : 228f * k, compact ? 144f : 168f, 32f);
+            Place(loadCheckpointRect, compact ? 160f : 190f, compact ? 230f : 228f * k, compact ? 144f : 168f, 32f);
+            Place(titleText.rectTransform, 0f, compact ? 165f : 145f * k, compact ? 340f : 560f, 54f);
+            titleText.fontSize = compact ? 38 : 46;
+            Place(subtitleText.rectTransform, 0f, compact ? 130f : 108f * k, compact ? 340f : 560f, 24f);
+            Place(titleRule.rectTransform, 0f, compact ? 113f : 90f * k, compact ? 220f : 320f, 2f);
+            Place(menuPanel.rectTransform, 0f, compact ? 21f : -6f * k, column + 34f, 146f);
+            Place(prologueRect, 0f, compact ? 52f : -6f * k + 31f, column, 52f);
+            Place(entryRect, 0f, compact ? -10f : -6f * k - 32f, column, 52f);
+            actionText.rectTransform.sizeDelta = new Vector2(column - 20f, 46f);
             actionText.fontSize = compact ? 19 : 22;
-            footerText.rectTransform.sizeDelta = new Vector2(compact ? 320f : 440f, 30f);
-            footerText.rectTransform.anchoredPosition = new Vector2(0f, compact ? -80f : -65f);
-            footerText.fontSize = compact ? 13 : 15;
-            // The return summary sits BETWEEN the footer and SFX button.
-            // Its previous top overlapped the footer by 12-16 canvas units,
-            // obscuring the rescue result on both wide and narrow screens.
-            outcomeText.rectTransform.sizeDelta = new Vector2(compact ? 350f : 600f, compact ? 102f : 116f);
-            outcomeText.rectTransform.anchoredPosition = new Vector2(0f, compact ? -153f : -145f);
+            var prologueLabel = prologueButton.GetComponentInChildren<Text>();
+            if (prologueLabel != null)
+                prologueLabel.rectTransform.sizeDelta = new Vector2(column - 20f, 46f);
+            Place(footerText.rectTransform, 0f, compact ? -75f : -95f * k, compact ? 320f : 460f, 30f);
+            footerText.fontSize = compact ? 12 : 14;
+            // The return summary sits BETWEEN the footer and the settings row.
+            Place(outcomeText.rectTransform, 0f, compact ? -148f : -168f * k, compact ? 350f : 600f, compact ? 102f : 100f * k);
             outcomeText.fontSize = compact ? 15 : 17;
-            // Same horizontal row keeps both settings above the bottom edge,
-            // and prevents the return summary from overlapping either control.
-            sfxRect.anchoredPosition = new Vector2(compact ? -94f : -150f, -230f);
-            sfxRect.sizeDelta = new Vector2(compact ? 176f : 280f, 40f);
-            sfxText.rectTransform.sizeDelta = new Vector2(compact ? 166f : 270f, 36f);
+            Place(sfxRect, compact ? -94f : -150f, compact ? -230f : -244f * k, compact ? 176f : 280f, 38f);
+            Place(formationRect, compact ? 94f : 150f, compact ? -230f : -244f * k, compact ? 176f : 280f, 38f);
+            sfxText.rectTransform.sizeDelta = formationText.rectTransform.sizeDelta =
+                new Vector2(compact ? 166f : 270f, 34f);
             sfxText.resizeTextForBestFit = true;
             sfxText.resizeTextMinSize = 11;
             sfxText.resizeTextMaxSize = 16;
-            formationRect.anchoredPosition = new Vector2(compact ? 94f : 150f, -230f);
-            formationRect.sizeDelta = new Vector2(compact ? 176f : 280f, 40f);
-            formationText.rectTransform.sizeDelta =
-                new Vector2(compact ? 166f : 270f, 36f);
-            languageRect.anchoredPosition = new Vector2(0f, compact ? 181f : 160f);
-            languageRect.sizeDelta = new Vector2(compact ? 186f : 204f, 40f);
-            prologueRect.anchoredPosition = new Vector2(0f, compact ? 140f : 119f);
-            prologueRect.sizeDelta = new Vector2(compact ? 220f : 254f, compact ? 32f : 36f);
-            var prologueLabel = prologueButton.GetComponentInChildren<Text>();
-            if (prologueLabel != null)
-                prologueLabel.rectTransform.sizeDelta =
-                    new Vector2(compact ? 210f : 242f, compact ? 28f : 33f);
-            languageText.rectTransform.sizeDelta = new Vector2(compact ? 180f : 198f, 36f);
-            saveCheckpointRect.anchoredPosition = new Vector2(compact ? -83f : -300f, compact ? 228f : 160f);
-            loadCheckpointRect.anchoredPosition = new Vector2(compact ? 83f : 300f, compact ? 228f : 160f);
-            saveCheckpointRect.sizeDelta = loadCheckpointRect.sizeDelta =
-                new Vector2(compact ? 144f : 168f, 36f);
+            languageText.rectTransform.sizeDelta = new Vector2(compact ? 140f : 158f, 30f);
+            menuPanel.gameObject.SetActive(!ultrawide);
+            titleRule.gameObject.SetActive(!ultrawide);
 
             // CanvasScaler's geometric-mean scale makes the logical height
-            // just ~322 at 5:1. The normal y=-230 settings row is then fully
-            // offscreen, even though the window has ample horizontal space.
-            // Keep all five real buttons reachable in two clear columns.
-            if (layoutAspect >= 2.55f)
+            // just ~322 at 5:1. Keep every real button reachable in two
+            // clear columns: the title and trial left, the story and
+            // settings right.
+            if (ultrawide)
             {
-                titleText.rectTransform.anchoredPosition = new Vector2(-270f, 101f);
-                entryRect.anchoredPosition = new Vector2(-270f, 15f);
-                footerText.rectTransform.anchoredPosition = new Vector2(-270f, -60f);
-                outcomeText.rectTransform.anchoredPosition = new Vector2(-270f, -112f);
-                outcomeText.rectTransform.sizeDelta = new Vector2(500f, 64f);
+                Place(titleText.rectTransform, -270f, 115f, 520f, 50f);
+                Place(subtitleText.rectTransform, -270f, 66f, 520f, 24f);
+                Place(entryRect, -270f, 20f, 460f, 52f);
+                Place(footerText.rectTransform, -270f, -30f, 440f, 30f);
+                Place(outcomeText.rectTransform, -270f, -100f, 500f, 64f);
 
-                languageRect.anchoredPosition = new Vector2(300f, 105f);
-                prologueRect.anchoredPosition = new Vector2(300f, 52f);
-                formationRect.anchoredPosition = new Vector2(300f, -13f);
-                sfxRect.anchoredPosition = new Vector2(300f, -77f);
-                saveCheckpointRect.anchoredPosition = new Vector2(205f, -129f);
-                loadCheckpointRect.anchoredPosition = new Vector2(405f, -129f);
+                Place(languageRect, 300f, 105f, 168f, 32f);
+                Place(prologueRect, 300f, 52f, 460f, 52f);
+                Place(formationRect, 300f, -13f, 280f, 38f);
+                Place(sfxRect, 300f, -77f, 280f, 38f);
+                Place(saveCheckpointRect, 205f, -129f, 168f, 32f);
+                Place(loadCheckpointRect, 405f, -129f, 168f, 32f);
             }
+        }
+
+        private static void Place(RectTransform rect, float x, float y, float width, float height)
+        {
+            rect.anchoredPosition = new Vector2(x, y);
+            rect.sizeDelta = new Vector2(width, height);
+        }
+
+        // ------------------------------------------------------ title screen
+        // A night-harbor backdrop, a brass title over a thin rule, one dark
+        // bordered menu panel, and every button in the same dark style with
+        // a brass glow on the focused one (keyboard, pad and mouse alike).
+
+        private Text subtitleText;
+        private Image titleRule;
+        private Image menuPanel;
+        private static readonly Color Brass = new Color(0.94f, 0.78f, 0.48f, 1f);
+        private static readonly Color PanelBorder = new Color(0.66f, 0.55f, 0.36f, 0.95f);
+
+        private void DressTitleScreen(Transform canvas)
+        {
+            // Backdrop bands: night sky, a faint horizon glow, dark water.
+            Image sky = Backdrop(canvas, "Soundwell entry backdrop", Vector2.zero, Vector2.one,
+                new Color(0.03f, 0.05f, 0.08f, 1f));
+            Image horizon = Backdrop(canvas, "Soundwell entry horizon", new Vector2(0f, 0.28f),
+                new Vector2(1f, 0.36f), new Color(0.08f, 0.11f, 0.15f, 1f));
+            Image water = Backdrop(canvas, "Soundwell entry water", Vector2.zero, new Vector2(1f, 0.28f),
+                new Color(0.02f, 0.06f, 0.09f, 1f));
+            water.transform.SetAsFirstSibling();
+            horizon.transform.SetAsFirstSibling();
+            sky.transform.SetAsFirstSibling();
+
+            menuPanel = NewPlainImage(canvas, "Soundwell entry menu panel", new Color(0.04f, 0.06f, 0.08f, 0.9f));
+            menuPanel.gameObject.AddComponent<Outline>().effectColor = PanelBorder;
+            menuPanel.transform.SetSiblingIndex(3);
+            titleRule = NewPlainImage(canvas, "Soundwell entry title rule", PanelBorder);
+
+            titleText.color = Brass;
+            subtitleText = SoundwellView.AddLabel(canvas, "", 15, new Color(0.74f, 0.72f, 0.66f, 1f),
+                Vector2.zero, new Vector2(560f, 24f));
+            subtitleText.gameObject.name = "Soundwell entry subtitle";
+            subtitleText.raycastTarget = false;
+            footerText.color = new Color(0.62f, 0.66f, 0.66f, 1f);
+            outcomeText.color = new Color(0.66f, 0.86f, 0.74f, 1f);
+
+            ColorBlock tint = MenuTint();
+            foreach (Button button in new[]
+                     {
+                         entryButton, prologueButton, sfxButton, formationButton, languageButton,
+                         saveCheckpointButton, loadCheckpointButton,
+                     })
+            {
+                var image = button.GetComponent<Image>();
+                image.color = Color.white;
+                button.targetGraphic = image;
+                button.transition = Selectable.Transition.ColorTint;
+                button.colors = tint;
+                Outline border = button.GetComponent<Outline>();
+                if (border == null)
+                    border = button.gameObject.AddComponent<Outline>();
+                border.effectColor = PanelBorder;
+                border.effectDistance = new Vector2(1f, -1f);
+            }
+            foreach (Text label in new[] { sfxText, formationText, languageText, saveCheckpointText, loadCheckpointText })
+                if (label != null)
+                    label.color = new Color(0.88f, 0.86f, 0.80f, 1f);
+            Text prologueLabel = prologueButton.GetComponentInChildren<Text>();
+            if (prologueLabel != null)
+                prologueLabel.color = Brass;
+        }
+
+        // Dark buttons that glow brass when focused: the tint multiplies a
+        // white image, so the dark normal colour and the brass glow are both
+        // visible (a dark image would swallow the glow).
+        private static ColorBlock MenuTint()
+        {
+            ColorBlock tint = ColorBlock.defaultColorBlock;
+            tint.normalColor = new Color(0.09f, 0.12f, 0.15f, 0.96f);
+            tint.highlightedColor = new Color(0.30f, 0.24f, 0.14f, 1f);
+            tint.selectedColor = new Color(0.42f, 0.32f, 0.16f, 1f);
+            tint.pressedColor = new Color(0.56f, 0.42f, 0.20f, 1f);
+            tint.disabledColor = new Color(0.07f, 0.08f, 0.09f, 0.6f);
+            tint.colorMultiplier = 1f;
+            tint.fadeDuration = 0.08f;
+            return tint;
+        }
+
+        private static Image Backdrop(Transform canvas, string name, Vector2 min, Vector2 max, Color color)
+        {
+            Image image = NewPlainImage(canvas, name, color);
+            RectTransform rect = image.rectTransform;
+            rect.anchorMin = min;
+            rect.anchorMax = max;
+            rect.offsetMin = rect.offsetMax = Vector2.zero;
+            return image;
+        }
+
+        private static Image NewPlainImage(Transform parent, string name, Color color)
+        {
+            var go = new GameObject(name, typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+            go.transform.SetParent(parent, false);
+            var image = go.GetComponent<Image>();
+            image.color = color;
+            image.raycastTarget = false;
+            var rect = image.rectTransform;
+            rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.5f);
+            return image;
         }
 
         private void Update()

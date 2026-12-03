@@ -115,7 +115,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267300
-    m_Localized: "SOUNDWELL SIGNAL TRIAL"
+    m_Localized: "RETURN"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267301
@@ -123,7 +123,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267302
-    m_Localized: "CLICK / ENTER / PAD A TO BEGIN"
+    m_Localized: "Arrows / D-pad to choose · Enter / Pad A to confirm"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267303
@@ -531,7 +531,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267455
-    m_Localized: "S00 · Whitewater Bridge"
+    m_Localized: "Begin the story · Whitewater"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267456
@@ -648,6 +648,10 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 94572955267484
     m_Localized: "Braced"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267485
+    m_Localized: "Twelve years after the last bridge"
     m_Metadata:
       m_Items: []
   references:

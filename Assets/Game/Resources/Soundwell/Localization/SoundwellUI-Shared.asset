@@ -647,6 +647,10 @@ MonoBehaviour:
     m_Key: battle.s00.braced
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955267485
+    m_Key: entry.subtitle
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
