@@ -69,6 +69,20 @@ namespace Rpg.Tests.Editor
                     ctrl.ProcessInputFrame(new RpgMapInputFrame { ToggleOverviewMapPressed = true }, 0.05f);
                     Assert.IsFalse(ctrl.Bootstrapper.Driver.Facade.Session.MinimapHud.IsOverviewMode);
                     Canvas.ForceUpdateCanvases();
+                    var actualDockPanel = (RectTransform)panel;
+                    ctrl.QuickMenuDockHud.LayoutForViewportAspect(320f / 800f);
+                    // The compact status rows end at 136 units on their 50/50
+                    // canvas. Convert to the dock's width-matched reference.
+                    float statusBottomInDockUnits = 136f * Mathf.Sqrt((1280f / 720f) / (320f / 800f));
+                    Assert.GreaterOrEqual(-actualDockPanel.anchoredPosition.y,
+                        statusBottomInDockUnits + 12f, "Portrait shortcuts must not cover the stacked status row.");
+                    Assert.AreEqual(16f, actualDockPanel.anchoredPosition.x,
+                        "Narrow layout must keep horizontal clearance from the expanded map.");
+                    ctrl.QuickMenuDockHud.LayoutForViewportAspect(1920f / 1080f);
+                    Assert.AreEqual(-84f, actualDockPanel.anchoredPosition.y);
+                    ctrl.QuickMenuDockHud.LayoutForViewportAspect(
+                        (float)Mathf.Max(1, Screen.width) / Mathf.Max(1, Screen.height));
+                    Canvas.ForceUpdateCanvases();
                     var labels = panel.GetComponentsInChildren<Text>();
                     Assert.AreEqual(16, labels.Length);
                     foreach (var label in labels)
