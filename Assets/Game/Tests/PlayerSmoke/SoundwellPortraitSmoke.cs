@@ -127,6 +127,12 @@ namespace Rpg.Soundwell
                 Fail("The Ring action did not become available at the bell.");
                 yield break;
             }
+            if (!HasReadableExplorationActions() || !CanHitButton(ring) || !CanHitBackButton())
+            {
+                Fail("Portrait exploration commands must fit below the map and have readable, reachable touch targets.");
+                yield break;
+            }
+            Debug.Log("RPG_SOUNDWELL_PORTRAIT_EXPLORATION_TARGETS_VALIDATED");
             events.SetSelectedGameObject(ring.gameObject);
             yield return WaitFor(() => TryReadVisibleCursor(out _));
             yield return new WaitForEndOfFrame();
@@ -206,6 +212,35 @@ namespace Rpg.Soundwell
             center = Vector2.zero;
             var pointer = GameObject.Find("PixelSelectionPointer")?.GetComponent<RectTransform>();
             return pointer != null && FitScreen(pointer, out center);
+        }
+
+        private static bool HasReadableExplorationActions()
+        {
+            Canvas.ForceUpdateCanvases();
+            float worldBottom = (Height - SoundwellCameraRig.ReferenceHeight) * 0.5f;
+            var occupied = new List<Rect>(6);
+            foreach (string action in new[] { "Ring", "Wrap", "Retry", "Back", "Carry", "Gate" })
+            {
+                var button = GameObject.Find("Soundwell " + action + " button")
+                    ?.GetComponent<UnityEngine.UI.Button>();
+                if (button == null || !FitScreen((RectTransform)button.transform, out _))
+                    return false;
+
+                var corners = new Vector3[4];
+                ((RectTransform)button.transform).GetWorldCorners(corners);
+                var bounds = Rect.MinMaxRect(corners[0].x, corners[0].y, corners[2].x, corners[2].y);
+                var label = button.GetComponentInChildren<UnityEngine.UI.Text>();
+                var canvas = button.GetComponentInParent<Canvas>();
+                if (bounds.height < 24f || bounds.width < 88f || bounds.yMax >= worldBottom ||
+                    label == null || canvas == null || label.resizeTextMinSize * canvas.scaleFactor < 8f)
+                    return false;
+
+                foreach (Rect previous in occupied)
+                    if (bounds.Overlaps(previous))
+                        return false;
+                occupied.Add(bounds);
+            }
+            return true;
         }
 
         private static bool ControlsAreNearTrialImage()

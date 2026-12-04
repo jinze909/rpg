@@ -143,6 +143,7 @@ namespace Rpg.Soundwell
         private bool waitingForEscortLeader;
         private bool layoutReady;
         private bool compactHud;
+        private float layoutExplorationRowHeight;
         private float layoutCanvasWidth;
         private float layoutHudLift;
         private float pulseStarted = float.NegativeInfinity;
@@ -1109,23 +1110,40 @@ namespace Rpg.Soundwell
             // The Pixel Perfect Camera crops the world independently of this overlay.
             bool compact = Mathf.Min(viewportAspect, viewport.width / viewport.height) <= 1.25f ||
                 viewport.height < 330f;
-            float lift = compact
-                ? PortraitActionLift(viewport.size, actionCanvas.scaleFactor, battleMode)
-                : 0f;
+            float scale = actionCanvas.scaleFactor;
+            float lowerBar = compact ? PortraitLowerBar(viewport.size, scale) : 0f;
+            float explorationRowHeight = 46f;
+            if (compact && !battleMode && scale > 0f)
+            {
+                // A 46-unit action was about 15 pixels at 320x800. Use the
+                // otherwise empty lower letterbox to grow the touch targets,
+                // but only if the full stack still fits below the picture.
+                float touchHeight = Mathf.Max(46f, 26f / scale);
+                float extraStack = 3f * (touchHeight - 46f);
+                if (lowerBar >= 394f + extraStack + 12f)
+                    explorationRowHeight = touchHeight;
+            }
+            float tallerRow = explorationRowHeight - 46f;
+            float extraExplorationStack = 3f * tallerRow;
+            float stackTop = battleMode ? 266f : 394f + extraExplorationStack;
+            float lift = compact ? Mathf.Max(0f, lowerBar - stackTop - 12f) : 0f;
             if (layoutReady && compactHud == compact &&
                 Mathf.Approximately(layoutCanvasWidth, viewport.width) &&
-                Mathf.Approximately(layoutHudLift, lift))
+                Mathf.Approximately(layoutHudLift, lift) &&
+                Mathf.Approximately(layoutExplorationRowHeight, explorationRowHeight))
                 return;
             layoutReady = true;
             compactHud = compact;
             layoutCanvasWidth = viewport.width;
             layoutHudLift = lift;
+            layoutExplorationRowHeight = explorationRowHeight;
             float contentWidth = Mathf.Max(1f, viewport.width - 24f);
             var hintRect = (RectTransform)hint.transform.parent;
             hintRect.anchorMin = hintRect.anchorMax = new Vector2(0.5f, 0f);
             hintRect.pivot = new Vector2(0.5f, 0f);
             hintRect.anchoredPosition = new Vector2(0f,
-                lift + (battleMode ? (compact ? 200f : 154f) : (compact ? 244f : 62f)));
+                lift + (battleMode ? (compact ? 200f : 154f) :
+                    (compact ? 244f + extraExplorationStack : 62f)));
             hintRect.sizeDelta = new Vector2(Mathf.Min(720f, contentWidth), compact ? 66f : 52f);
             hint.rectTransform.sizeDelta = new Vector2(
                 Mathf.Max(1f, hintRect.sizeDelta.x - 20f), hintRect.sizeDelta.y - 8f);
@@ -1134,7 +1152,8 @@ namespace Rpg.Soundwell
             responseRect.pivot = new Vector2(0.5f, 0f);
             // The wide caption fits on one slim line just above the
             // context hint. A taller band covers the gate and beast readouts.
-            responseRect.anchoredPosition = new Vector2(0f, lift + (compact ? 354f : 116f));
+            responseRect.anchoredPosition = new Vector2(0f,
+                lift + (compact ? 354f + extraExplorationStack : 116f));
             responseRect.sizeDelta = new Vector2(Mathf.Min(720f, contentWidth), compact ? 40f : 24f);
             surveyorStatus.rectTransform.sizeDelta = new Vector2(
                 Mathf.Max(1f, responseRect.sizeDelta.x - 20f), compact ? 32f : 22f);
@@ -1196,7 +1215,9 @@ namespace Rpg.Soundwell
 
             var buttons = new[] { ringButton, wrapButton, retryButton, backButton,
                 carryButton, gateButton };
-            float compactWidth = Mathf.Clamp((contentWidth - 20f) / 2f, 1f, 190f);
+            bool largerTouchTargets = tallerRow > 0f;
+            float compactWidth = Mathf.Clamp((contentWidth - 20f) / 2f, 1f,
+                largerTouchTargets ? Mathf.Max(190f, 106f / scale) : 190f);
             // Landscape: one command bar along the bottom edge, the same row
             // the battle commands use, so the whole map stays in view (the
             // old right-hand stack covered the east room and its wall).
@@ -1209,9 +1230,10 @@ namespace Rpg.Soundwell
                 {
                     rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0f);
                     rect.pivot = new Vector2(0.5f, 0f);
+                    int rowFromBottom = 2 - i / 2;
                     rect.anchoredPosition = new Vector2((i % 2 == 0 ? -0.5f : 0.5f) * (compactWidth + 20f),
-                        lift + (i < 2 ? 138f : i < 4 ? 80f : 22f));
-                    rect.sizeDelta = new Vector2(compactWidth, 46f);
+                        lift + 22f + rowFromBottom * (explorationRowHeight + 12f));
+                    rect.sizeDelta = new Vector2(compactWidth, explorationRowHeight);
                 }
                 else
                 {
@@ -1221,7 +1243,11 @@ namespace Rpg.Soundwell
                     rect.anchoredPosition = new Vector2((slot - 2.5f) * (barWidth + 8f), 12f);
                     rect.sizeDelta = new Vector2(barWidth, 40f);
                 }
-                FitActionCaption(buttons[i], rect.sizeDelta.x, 38f, 15);
+                if (largerTouchTargets)
+                    FitActionCaption(buttons[i], rect.sizeDelta.x, explorationRowHeight - 8f,
+                        Mathf.CeilToInt(11f / scale), Mathf.CeilToInt(8f / scale));
+                else
+                    FitActionCaption(buttons[i], rect.sizeDelta.x, 38f, 15);
             }
 
             var statusRect = menuStatus.rectTransform;
@@ -1230,14 +1256,14 @@ namespace Rpg.Soundwell
             {
                 statusRect.anchorMin = statusRect.anchorMax = new Vector2(0.5f, 0f);
                 statusRect.pivot = new Vector2(0.5f, 0f);
-                statusRect.anchoredPosition = new Vector2(0f, 202f + lift);
+                statusRect.anchoredPosition = new Vector2(0f, 202f + lift + extraExplorationStack);
                 statusRect.sizeDelta = new Vector2(Mathf.Min(435f, contentWidth), 36f);
                 menuStatus.alignment = TextAnchor.MiddleCenter;
                 // Leave the bottom commands, focus status and context prompt
                 // untouched; put general guidance just above the prompt.
                 controlsRect.anchorMin = controlsRect.anchorMax = new Vector2(0.5f, 0f);
                 controlsRect.pivot = new Vector2(0.5f, 0f);
-                controlsRect.anchoredPosition = new Vector2(0f, 316f + lift);
+                controlsRect.anchoredPosition = new Vector2(0f, 316f + lift + extraExplorationStack);
                 controlsRect.sizeDelta = new Vector2(Mathf.Min(400f, contentWidth), 34f);
                 explorationControls.alignment = TextAnchor.MiddleCenter;
             }
@@ -1256,30 +1282,26 @@ namespace Rpg.Soundwell
             }
         }
 
-        private static float PortraitActionLift(Vector2 viewport, float pixelsPerUiUnit, bool inBattle)
+        private static float PortraitLowerBar(Vector2 viewport, float pixelsPerUiUnit)
         {
             if (pixelsPerUiUnit <= 0f)
                 return 0f;
             // The trial camera uses an integer-scaled, centered Windowbox.
-            // Only lift the stack when it fits entirely beneath the picture.
             int pixelWidth = Mathf.RoundToInt(viewport.x * pixelsPerUiUnit);
             int pixelHeight = Mathf.RoundToInt(viewport.y * pixelsPerUiUnit);
             int zoom = Mathf.Max(1, Mathf.Min(pixelWidth / SoundwellCameraRig.ReferenceWidth,
                 pixelHeight / SoundwellCameraRig.ReferenceHeight));
-            float lowerBar = (pixelHeight - SoundwellCameraRig.ReferenceHeight * zoom)
+            return (pixelHeight - SoundwellCameraRig.ReferenceHeight * zoom)
                 / (2f * pixelsPerUiUnit);
-            // The top edge includes either the combat context or exploration
-            // controls. Keep both clear of the visible room and its captions.
-            float stackTop = inBattle ? 266f : 394f;
-            return Mathf.Max(0f, lowerBar - stackTop - 12f);
         }
 
-        private static void FitActionCaption(UnityEngine.UI.Button button, float width, float height, int maxSize)
+        private static void FitActionCaption(
+            UnityEngine.UI.Button button, float width, float height, int maxSize, int minSize = 10)
         {
             var label = button.GetComponentInChildren<UnityEngine.UI.Text>();
             label.rectTransform.sizeDelta = new Vector2(Mathf.Max(1f, width - 8f), height);
             label.resizeTextForBestFit = true;
-            label.resizeTextMinSize = 10;
+            label.resizeTextMinSize = minSize;
             label.resizeTextMaxSize = maxSize;
         }
 
