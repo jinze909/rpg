@@ -326,23 +326,24 @@ namespace Rpg.Soundwell
             out string subtitle,
             out Color titleColor)
         {
+            bool chinese = SoundwellUiLocalization.Language == SoundwellUiLocalization.Chinese;
             switch (kind)
             {
                 case BattleStingerKind.GuardBreak:
-                    title = "破绽击破";
-                    subtitle = "GUARD BROKEN · 趁势追击";
+                    title = chinese ? "破绽击破" : "GUARD BROKEN";
+                    subtitle = chinese ? "趁势追击" : "Press the advantage";
                     titleColor = new Color(1.00f, 0.80f, 0.36f, 1f);
                     break;
 
                 case BattleStingerKind.Victory:
-                    title = "战斗胜利";
-                    subtitle = "VICTORY · 潮声暂息";
+                    title = chinese ? "战斗胜利" : "VICTORY";
+                    subtitle = chinese ? "潮声暂息" : "The tide falls quiet";
                     titleColor = new Color(0.98f, 0.94f, 0.72f, 1f);
                     break;
 
                 default:
-                    title = "遭遇战";
-                    subtitle = "BATTLE ENGAGED · 迎敌戒备";
+                    title = chinese ? "遭遇战" : "BATTLE ENGAGED";
+                    subtitle = chinese ? "迎敌戒备" : "Ready your party";
                     titleColor = new Color(0.98f, 0.94f, 0.86f, 1f);
                     break;
             }
