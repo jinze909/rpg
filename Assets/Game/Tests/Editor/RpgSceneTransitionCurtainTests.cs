@@ -110,6 +110,21 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void CancelTransition_DeactivatesCurtainImmediatelyAndResetsProgress()
+        {
+            _director.TriggerTransition(TransitionCurtainMood.EmberClash, 0.20f, 0.10f, 0.20f);
+            _director.StepTransition(0.15f);
+            Assert.That(_director.IsTransitioning, Is.True);
+            Assert.That(_director.IsCanvasActive, Is.True);
+
+            _director.CancelTransition();
+            Assert.That(_director.Phase, Is.EqualTo(TransitionCurtainPhase.Idle));
+            Assert.That(_director.ClosedProgress, Is.EqualTo(0f));
+            Assert.That(_director.IsTransitioning, Is.False);
+            Assert.That(_director.IsCanvasActive, Is.False);
+        }
+
+        [Test]
         public void RefreshWorldTransition_TriggersOnlyOnActualStageWorldSwap()
         {
             var firstOwner = new GameObject("FirstTransitionStage");
