@@ -58,6 +58,8 @@ namespace Rpg.Soundwell
         private readonly Dictionary<RpgMapModalKind, Button> _buttons =
             new Dictionary<RpgMapModalKind, Button>();
         private readonly Font _font;
+        private static readonly Color InactiveButtonColor = new Color(0.14f, 0.17f, 0.23f, 0.88f);
+        private static readonly Color ActiveButtonColor = new Color(0.28f, 0.44f, 0.58f, 0.96f);
         private RpgMapModalKind _activeHighlightedModal = RpgMapModalKind.None;
         private bool _disposed;
 
@@ -176,23 +178,22 @@ namespace Rpg.Soundwell
             }
 
             LayoutForViewportAspect((float)Mathf.Max(1, Screen.width) / Mathf.Max(1, Screen.height));
-            _activeHighlightedModal = _menuRouter.ActiveModal;
-            foreach (KeyValuePair<RpgMapModalKind, Button> kv in _buttons)
-            {
-                Button btn = kv.Value;
-                if (btn == null)
-                {
-                    continue;
-                }
+            RpgMapModalKind next = _menuRouter.ActiveModal;
+            if (next == _activeHighlightedModal)
+                return;
 
-                var img = btn.GetComponent<Image>();
-                if (img != null)
-                {
-                    img.color = kv.Key == _activeHighlightedModal
-                        ? new Color(0.28f, 0.44f, 0.58f, 0.96f)
-                        : new Color(0.14f, 0.17f, 0.23f, 0.88f);
-                }
-            }
+            // Refresh is called on every exploration tick. Only the old and
+            // new choices can need a different tint after a modal transition.
+            SetHighlight(_activeHighlightedModal, InactiveButtonColor);
+            SetHighlight(next, ActiveButtonColor);
+            _activeHighlightedModal = next;
+        }
+
+        private void SetHighlight(RpgMapModalKind kind, Color color)
+        {
+            if (_buttons.TryGetValue(kind, out var button) && button != null &&
+                button.targetGraphic is Image image)
+                image.color = color;
         }
 
         public void Dispose()
@@ -267,9 +268,11 @@ namespace Rpg.Soundwell
             rect.anchorMax = anchorMax;
             rect.offsetMin = Vector2.zero;
             rect.offsetMax = Vector2.zero;
-            go.GetComponent<Image>().color = new Color(0.14f, 0.17f, 0.23f, 0.88f);
+            var image = go.GetComponent<Image>();
+            image.color = InactiveButtonColor;
 
             var btn = go.GetComponent<Button>();
+            btn.targetGraphic = image;
             btn.interactable = true;
             if (onClick != null)
             {

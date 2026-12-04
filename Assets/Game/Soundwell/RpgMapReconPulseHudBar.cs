@@ -31,6 +31,8 @@ namespace Rpg.Soundwell
         // The controller supplies its session clock each frame. Mouse and hotkey
         // clicks must share it rather than mixing it with Unity's global clock.
         private float _currentClockSeconds;
+        private bool _hasRenderedCooldown;
+        private int? _renderedCooldownSeconds;
         private RpgMapReconPingKind? _activeFilterKind;
         private RpgWorldMapId? _lastScanMapId;
         private ulong _lastScanRestoreRevision;
@@ -193,17 +195,26 @@ namespace Rpg.Soundwell
             float remaining = _scanner.GetRemainingCooldown(nowSeconds);
             bool ready = remaining <= 0f;
             _scanButton.interactable = ready && (_canReceiveWorldInput == null || _canReceiveWorldInput());
-            _scanButtonLabel.text = ready
-                ? "野外勘测 [就绪]"
-                : "冷却中 (" + Mathf.CeilToInt(remaining) + "s)";
+            // The clock and modal ownership still update every frame; only
+            // format the label at visible seconds and retint on readiness changes.
+            int? displayedSeconds = ready ? (int?)null : Mathf.CeilToInt(remaining);
+            if (_hasRenderedCooldown && _renderedCooldownSeconds == displayedSeconds)
+                return;
 
-            var img = _scanButton.GetComponent<Image>();
-            if (img != null)
+            if (!_hasRenderedCooldown || _renderedCooldownSeconds.HasValue == ready)
             {
-                img.color = ready
-                    ? new Color(0.18f, 0.36f, 0.44f, 0.95f)
-                    : new Color(0.16f, 0.18f, 0.22f, 0.72f);
+                var img = _scanButton.GetComponent<Image>();
+                if (img != null)
+                {
+                    img.color = ready
+                        ? new Color(0.18f, 0.36f, 0.44f, 0.95f)
+                        : new Color(0.16f, 0.18f, 0.22f, 0.72f);
+                }
             }
+
+            _hasRenderedCooldown = true;
+            _renderedCooldownSeconds = displayedSeconds;
+            _scanButtonLabel.text = ready ? "野外勘测 [就绪]" : "冷却中 (" + displayedSeconds + "s)";
         }
 
         private bool CanReceiveInput()
