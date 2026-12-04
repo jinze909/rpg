@@ -56,6 +56,8 @@ namespace Rpg.Soundwell
         private float _elapsed;
         private float _duration;
         private bool _isShowing;
+        private bool _upperLeft;
+        private object _scope;
 
         public static RpgItemPickupToastDirector Instance => _instance;
         public Canvas ToastCanvas => _canvas;
@@ -112,10 +114,15 @@ namespace Rpg.Soundwell
             StepToast(Time.unscaledDeltaTime, Screen.width);
         }
 
-        public void ShowPickup(ItemPickupToastKind kind, string itemDisplayName = null, float durationSeconds = DefaultDuration)
+        public void ShowPickup(ItemPickupToastKind kind, string itemDisplayName = null,
+            float durationSeconds = DefaultDuration, bool upperLeft = false, object scope = null)
         {
             EnsureVisualsBuilt();
 
+            _upperLeft = upperLeft;
+            _scope = scope;
+            Vector2 corner = upperLeft ? new Vector2(0f, 1f) : new Vector2(1f, 0f);
+            _toastRect.anchorMin = _toastRect.anchorMax = _toastRect.pivot = corner;
             _currentKind = kind;
             _customItemName = string.IsNullOrWhiteSpace(itemDisplayName) ? string.Empty : itemDisplayName.Trim();
             _duration = Mathf.Clamp(SanitizeFinite(durationSeconds, DefaultDuration), 0.5f, 5.0f);
@@ -131,8 +138,15 @@ namespace Rpg.Soundwell
             ApplyMotion(0f, Screen.width);
         }
 
+        internal void DismissForScope(object scope)
+        {
+            if (scope != null && ReferenceEquals(_scope, scope))
+                DismissToast();
+        }
+
         public void DismissToast()
         {
+            _scope = null;
             _isShowing = false;
             _elapsed = 0f;
             if (_canvasGroup != null)
@@ -386,7 +400,9 @@ namespace Rpg.Soundwell
 
             _canvasGroup.alpha = Mathf.Min(easedEnter, exitAlpha);
             float slideX = (1f - easedEnter) * SlideDistancePx;
-            _toastRect.anchoredPosition = new Vector2(-RightMarginPx + slideX, BottomMarginPx);
+            _toastRect.anchoredPosition = _upperLeft
+                ? new Vector2(RightMarginPx - Mathf.Min(RightMarginPx, slideX), -BottomMarginPx)
+                : new Vector2(-RightMarginPx + slideX, BottomMarginPx);
         }
 
         private void EnsureIconTexturesBuilt()

@@ -306,7 +306,7 @@ namespace Rpg.Soundwell
 
         private void ObserveClue(M02BridgeEvidence clue)
         {
-            if (!M02BridgeEvidenceFacts.TryRecordObserved(clue))
+            if (!RecordClue(clue))
                 unwrittenEvidence |= clue;
         }
 
@@ -321,8 +321,32 @@ namespace Rpg.Soundwell
 
         private void RetryClue(M02BridgeEvidence clue)
         {
-            if ((unwrittenEvidence & clue) != 0 && M02BridgeEvidenceFacts.TryRecordObserved(clue))
+            if ((unwrittenEvidence & clue) != 0 && RecordClue(clue))
                 unwrittenEvidence &= ~clue;
+        }
+
+        private bool RecordClue(M02BridgeEvidence clue)
+        {
+            bool alreadyRecorded = M02BridgeEvidenceFacts.TryRead(out var observed) && (observed & clue) != 0;
+            if (!M02BridgeEvidenceFacts.TryRecordObserved(clue)) return false;
+            if (alreadyRecorded || !M02BridgeEvidenceFacts.TryRead(out observed) || (observed & clue) == 0)
+                return true;
+
+            bool zh = SoundwellUiLocalization.Language == SoundwellUiLocalization.Chinese;
+            string label;
+            switch (clue)
+            {
+                case M02BridgeEvidence.CleanCableCut: label = zh ? "断缆切口" : "Cut mooring cable"; break;
+                case M02BridgeEvidence.FerrymanLog: label = zh ? "守桥旧记录" : "Old bridge log"; break;
+                case M02BridgeEvidence.ThirdBellSignal: label = zh ? "三声钟信号" : "Third-bell signal"; break;
+                case M02BridgeEvidence.WarReportDraft: label = zh ? "战报草稿" : "War report draft"; break;
+                default: return true;
+            }
+            var kind = clue == M02BridgeEvidence.FerrymanLog || clue == M02BridgeEvidence.WarReportDraft
+                ? ItemPickupToastKind.Document : ItemPickupToastKind.Clue;
+            // The lower right contains the clue choices and the dialogue pager.
+            RpgItemPickupToastDirector.Instance?.ShowPickup(kind, label, upperLeft: true, scope: this);
+            return true;
         }
 
         private void FinishInquiry(M02BridgeEvidence observed)
@@ -349,6 +373,7 @@ namespace Rpg.Soundwell
             if (disposed)
                 return;
             disposed = true;
+            RpgItemPickupToastDirector.Instance?.DismissForScope(this);
             onFinished = null;
             walkTo = null;
             walkingTo = null;
