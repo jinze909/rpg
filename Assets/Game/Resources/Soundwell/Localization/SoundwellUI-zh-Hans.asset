@@ -787,23 +787,23 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267520
-    m_Localized: "[交互] 走近主排水泵与沈砾会合"
+    m_Localized: "走近主排水泵与沈砾会合"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267521
-    m_Localized: "[交互] 查探押运窗口与登岛核验"
+    m_Localized: "查探押运窗口与登岛核验"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267522
-    m_Localized: "[交互] 观察看守与巡逻艇间隔"
+    m_Localized: "观察看守与巡逻艇间隔"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267523
-    m_Localized: "[交互] 核对物资账与盐箱货单"
+    m_Localized: "核对物资账与盐箱货单"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267524
-    m_Localized: "[交互] 查勘矿道与主排水泵安全底线"
+    m_Localized: "查勘矿道与主排水泵安全底线"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267525
