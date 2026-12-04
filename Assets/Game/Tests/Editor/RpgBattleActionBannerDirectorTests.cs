@@ -47,6 +47,7 @@ namespace Rpg.Tests.Editor
             Assert.That(_director.BannerCanvas, Is.Not.Null);
             Assert.That(_director.BannerCanvas.renderMode, Is.EqualTo(RenderMode.ScreenSpaceOverlay));
             Assert.That(_director.BannerCanvas.isRootCanvas, Is.True);
+            Assert.That(_director.BannerCanvas.sortingOrder, Is.EqualTo(175));
             Assert.That(_director.BannerCanvas.GetComponent<GraphicRaycaster>(), Is.Null);
             Assert.That(_director.CachedTextureCount, Is.EqualTo(5));
 
