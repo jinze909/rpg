@@ -43,6 +43,10 @@ namespace Rpg.Soundwell
         public bool Requested => requested;
         public bool Approved => stamped;
         public bool HasEligibleSupportingRecord => hasReportDraft || assistanceAccepted;
+        /// <summary>The player brought the signed war-report draft copy (presentation reads it).</summary>
+        public bool HasReportDraft => hasReportDraft;
+        /// <summary>The player agreed at the desk to check the transfer list (presentation reads it).</summary>
+        public bool TransferAssistanceAccepted => assistanceAccepted;
         public bool CanRequest =>
             priorChoice == M01PensionChoice.RequestMissingReturnReview ||
             priorChoice == M01PensionChoice.LeaveWithoutDecision;
@@ -190,6 +194,9 @@ namespace Rpg.Soundwell
 
     public static class M02MissingReturnCopy
     {
+        // Han Qiao's lit room after dark. What the player carries in (the
+        // signed draft, the warrant, or nothing) shows in the scene; his
+        // answer follows from it.
         public static string Description(M02MissingReturnReview review, bool chinese)
         {
             if (review == null)
@@ -199,23 +206,38 @@ namespace Rpg.Soundwell
 
             if (!review.CanRequest)
                 return chinese
-                    ? "你在西巷已选定公开登记或隐瞒身份，此处不会替你改写旧选择。"
-                    : "Your West Lane decision was public registration or concealment; this desk cannot silently rewrite it.";
+                    ? "前厅的人散尽了，只有韩峤屋里还亮着灯。\n他从粮册上抬起眼，见是你，又低下头去。\n韩峤：“户籍的事，你自己拿了主意，我这儿不替你改。天黑了，早些回去歇着。”"
+                    : "The front hall has emptied; only Han Qiao's lamp is still lit.\nHe looks up from the grain ledger, sees it is you, and looks back down.\nHan Qiao: \"You've made up your own mind about your papers. I won't change that for you. It's dark. Go and get some rest.\"";
             if (review.Approved)
                 return chinese
-                    ? "韩峤在“失踪归还”的文书上盖了印：“拿给船坞看，他们就能给你备船了。”姜婶的旧账仍挂在港务署，留待会盟前后清算。"
-                    : "Han Qiao stamps the missing-return papers. 'Show these at the official dock and they can hold a ship for you.' Aunt Jiang's benefit account stays on the harbor ledger for settlement around the summit.";
+                    ? "他在申请上写了一行字，盖了印。印泥是红的，按得很重。\n韩峤：“这笔数先挂在港务署的账上。姜婶这十二年的抚恤，等会盟前后再一并清算。”\n韩峤：“拿给船坞看，他们就给你备船。”"
+                    : "He writes a line on the petition and stamps it. The ink is red, and he presses hard.\nHan Qiao: \"The sum stays on the harbor ledger for now. Aunt Jiang's twelve years of pension, we settle in full around the summit.\"\nHan Qiao: \"Show it at the official dock and they'll fit out a ship for you.\"";
             if (review.Requested && !review.HasEligibleSupportingRecord)
                 return chinese
-                    ? "申请已提出，却没有可供韩峤批注的战报底稿，也未答应协理移交；仍未获准。"
-                    : "You asked for review, but have neither the war-report draft nor a pledge to check the transfer list. No approval has been granted.";
+                    ? "你把申请递过去：“把我登记为失踪归还。姜婶那十二年的抚恤，慢慢清算。”\n韩峤把申请压在镇纸底下，没有提笔。\n韩峤：“申请我收着，等条件成熟再说。没有能批注的凭据，名单你也没答应替我核，我拿什么批？”"
+                    : "You hand him the petition. \"Register me as missing-return. Aunt Jiang's twelve years of pension can be settled bit by bit.\"\nHan Qiao slides it under his paperweight and leaves the brush where it lies.\nHan Qiao: \"I'll keep it on file until the time is right. No grounds I can annotate, and you haven't agreed to check the list. What would I sign it on?\"";
+            if (review.Requested && review.HasReportDraft)
+                return chinese
+                    ? "你把战报底稿的副本放在桌上，摊开，署名朝着他：“把我登记为失踪归还。姜婶那十二年的抚恤，作为迟到的补偿，慢慢清算。”\n韩峤低头，看见自己的署名。\n他没有去拿那张纸，也没有把它推开。屋里很静，能听见外面的潮水一层一层往石阶上爬。\n他沉默了片刻，片刻比你想的长。\n韩峤：“……可以。”"
+                    : "You lay the copy of the battle report draft on his desk, open, the signature facing him. \"Register me as missing-return. Aunt Jiang's twelve years of pension can be settled bit by bit, as late compensation.\"\nHan Qiao looks down and sees his own name.\nHe doesn't pick the page up, and he doesn't push it away. The room is so quiet you can hear the tide climbing the stone steps outside, one step at a time.\nHe is silent a moment, longer than you expected.\nHan Qiao: \"...Very well.\"";
             if (review.Requested)
                 return chinese
-                    ? "韩峤看过合格的凭据，愿意批注。必须实际盖印，才能改登记为“失踪归还”。"
-                    : "Han Qiao has acceptable grounds for review. The status changes only once he actually stamps the papers.";
-            return chinese
-                ? "你可提出“失踪归还”申请。仅拿到战报底稿副本，或答应协理移交名册，才有批注条件；申请本身不算批准。"
-                : "You can request missing-return review. Only the war-report draft or agreeing to check the transfer list supports a later stamp; requesting alone is not approval.";
+                    ? "你把申请递过去：“把我登记为失踪归还。姜婶那十二年的抚恤，慢慢清算。”\n韩峤翻开先前给你看的那份移交名册，按在申请旁边。\n韩峤：“那份名单就托你核了。”\n他看了你一会儿，把笔蘸饱了墨。"
+                    : "You hand him the petition. \"Register me as missing-return. Aunt Jiang's twelve years of pension can be settled bit by bit.\"\nHan Qiao opens the transfer list he showed you earlier and lays it beside the petition.\nHan Qiao: \"Then I'm counting on you to check that list.\"\nHe studies you a moment, then wets his brush.";
+            string arrival = chinese
+                ? "天已经暗了。长廊上的人散得差不多，只有韩峤的屋里还亮着灯。"
+                : "It is dark now. The corridor has nearly emptied; only Han Qiao's room is still lit.";
+            string carried = review.HasReportDraft
+                ? (chinese ? "\n战报底稿的副本揣在你怀里，纸角硌着胸口。"
+                    : "\nThe copy of the battle report draft is inside your coat; its corner presses against your chest.")
+                : review.TransferAssistanceAccepted
+                ? (chinese ? "\n那份赎人文书还折在你怀里。"
+                    : "\nThe ransom warrant is still folded inside your coat.")
+                : (chinese ? "\n你两手空空，只带着一句话来。"
+                    : "\nYou come empty-handed, with only something to say.");
+            return arrival + carried + (chinese
+                ? "\n韩峤从粮册上抬起头。\n韩峤：“这么晚了，还有事？”"
+                : "\nHan Qiao looks up from the grain ledger.\nHan Qiao: \"This late? What is it?\"");
         }
     }
 }
