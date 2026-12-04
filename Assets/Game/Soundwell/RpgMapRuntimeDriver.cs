@@ -29,6 +29,7 @@ namespace Rpg.Soundwell
         // A menu router owns the frame loop when present; standalone drivers still poll input.
         public bool AutomaticFrameUpdates { get; set; } = true;
         public IReadOnlyList<string> RecentToasts => _recentToasts;
+        public float LastToastTime { get; private set; } = float.NegativeInfinity;
         public string LastEnvironmentCaptionZh { get; private set; } = string.Empty;
         public string LastNearestWaypointReadoutZh { get; private set; } = string.Empty;
 
@@ -196,6 +197,7 @@ namespace Rpg.Soundwell
             }
 
             _recentToasts.Clear();
+            LastToastTime = float.NegativeInfinity;
             LastEnvironmentCaptionZh = string.Empty;
             LastNearestWaypointReadoutZh = string.Empty;
         }
@@ -209,6 +211,7 @@ namespace Rpg.Soundwell
         {
             string entry = string.IsNullOrEmpty(body) ? (title ?? string.Empty) : (title + "：" + body);
             _recentToasts.Add(entry);
+            LastToastTime = Time.unscaledTime;
             while (_recentToasts.Count > MaxRecentToasts)
             {
                 _recentToasts.RemoveAt(0);

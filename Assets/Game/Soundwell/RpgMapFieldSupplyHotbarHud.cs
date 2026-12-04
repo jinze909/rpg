@@ -31,13 +31,19 @@ namespace Rpg.Soundwell
         private readonly Dictionary<string, string> _shortNameById =
             new Dictionary<string, string>(StringComparer.Ordinal);
         private RpgMapFieldSupplyInventorySummary _lastInventorySnapshot;
+        private readonly RpgMapFieldSupplySlotReadout[] _sampledSlots;
+        private readonly string[] _shownShortcuts;
         private bool _disposed;
         private string _previewItem;
         private string _feedbackBeforePreview;
 
         public bool IsDisposed => _disposed || _rootObject == null;
         public RpgMapFieldSupplyUseService SupplyUseService => _supplyUseService;
-        public RpgMapFieldSupplyInventorySummary LastInventorySnapshot => _lastInventorySnapshot;
+        public RpgMapFieldSupplyInventorySummary LastInventorySnapshot =>
+            new RpgMapFieldSupplyInventorySummary(
+                TotalOwnedSupplyCount, DistinctOwnedSupplyKinds, ActiveBuffCount,
+                _lastInventorySnapshot.ActiveBuffSummaryZh,
+                (RpgMapFieldSupplySlotReadout[])_sampledSlots.Clone(), InventorySummaryText);
         public int TotalOwnedSupplyCount => _lastInventorySnapshot.TotalOwnedItems;
         public int DistinctOwnedSupplyKinds => _lastInventorySnapshot.DistinctOwnedKinds;
         public int ActiveBuffCount => _lastInventorySnapshot.ActiveBuffCount;
@@ -60,6 +66,9 @@ namespace Rpg.Soundwell
             _clockSecondsProvider = clockSecondsProvider ?? (() => Time.unscaledTime);
             _canReceiveWorldInput = canReceiveWorldInput ?? (() => true);
             _font = ResolveUiFont();
+            int supplyCount = RpgMapBountyAndSupplyCatalog.GetCampSupplies().Count;
+            _sampledSlots = new RpgMapFieldSupplySlotReadout[supplyCount];
+            _shownShortcuts = new string[supplyCount];
 
             _rootObject = new GameObject("MapFieldSupplyHotbarHud", typeof(RectTransform), typeof(Canvas));
             if (parent != null)
@@ -125,16 +134,23 @@ namespace Rpg.Soundwell
 
             if (_previewItem != null && !CanReceiveInput())
                 EndPreview(_previewItem);
-            _lastInventorySnapshot = _supplyUseService.BuildInventorySnapshot(nowSeconds);
-
             IReadOnlyList<RpgMapCampSupplyItemDef> supplies =
                 RpgMapBountyAndSupplyCatalog.GetCampSupplies();
+            bool snapshotDirty = _lastInventorySnapshot.Slots == null;
 
             for (int i = 0; i < supplies.Count; i++)
             {
                 RpgMapCampSupplyItemDef item = supplies[i];
                 int owned = _supplyUseService.GetOwnedCount(item.Id);
                 bool hasStock = owned > 0;
+                float seconds = _supplyUseService.GetRemainingBuffSeconds(item.Id, nowSeconds);
+                var last = _sampledSlots[i];
+                if (last.OwnedCount != owned || Mathf.CeilToInt(last.RemainingBuffSeconds) != Mathf.CeilToInt(seconds))
+                    snapshotDirty = true;
+                // Public snapshots retain full timing precision. The HUD
+                // reads whole seconds, and only rebuilds its display on change.
+                _sampledSlots[i] = new RpgMapFieldSupplySlotReadout(
+                    item.Id, item.DisplayNameZh, owned, item.MaxStock, seconds);
 
                 if (_slotButtons.TryGetValue(item.Id, out Button btn) && btn != null)
                 {
@@ -152,16 +168,24 @@ namespace Rpg.Soundwell
                 {
                     string shortName = _shortNameById.TryGetValue(item.Id, out string sn) ? sn : item.DisplayNameZh;
                     string shortcut = SoundwellInputAdapter.WorldSupplyKeyboardShortcutLabel(i);
-                    lbl.text = string.IsNullOrEmpty(shortcut)
-                        ? shortName + "\n×" + owned
-                        : shortcut + ":" + shortName + "\n×" + owned;
+                    if (last.ItemId == null || last.OwnedCount != owned || _shownShortcuts[i] != shortcut)
+                    {
+                        lbl.text = string.IsNullOrEmpty(shortcut)
+                            ? shortName + "\n×" + owned
+                            : shortcut + ":" + shortName + "\n×" + owned;
+                        _shownShortcuts[i] = shortcut;
+                    }
                     lbl.color = hasStock ? Color.white : new Color(0.74f, 0.77f, 0.82f, 1f);
                 }
             }
 
-            _activeBuffsText.text = _lastInventorySnapshot.ActiveBuffCount > 0
-                ? "生效增益：" + _lastInventorySnapshot.ActiveBuffSummaryZh
-                : "生效增益：无";
+            if (snapshotDirty)
+            {
+                _lastInventorySnapshot = _supplyUseService.BuildInventorySnapshot(nowSeconds);
+                _activeBuffsText.text = _lastInventorySnapshot.ActiveBuffCount > 0
+                    ? "生效增益：" + _lastInventorySnapshot.ActiveBuffSummaryZh
+                    : "生效增益：无";
+            }
         }
 
         public void Dispose()

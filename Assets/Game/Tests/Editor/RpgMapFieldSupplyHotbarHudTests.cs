@@ -174,6 +174,42 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void HotbarKeepsExactSnapshotSecondsWithoutRebuildingUnchangedUi()
+        {
+            var root = new GameObject("Supply display cache");
+            try
+            {
+                using (var boot = new RpgMapSceneBootstrapper(initialMapId: RpgWorldMapId.Soundwell,
+                    overrideTileSlices: new Sprite[] { null }))
+                using (var hud = new RpgMapFieldSupplyHotbarHud(root.transform, boot))
+                {
+                    var shop = boot.Driver.Facade.BountyAndSupply;
+                    shop.AddSaltSilver(200);
+                    Assert.AreEqual(RpgCampSupplyPurchaseStatus.Succeeded,
+                        shop.TryPurchaseSupply("lamp_oil", 2));
+                    Assert.IsTrue(hud.TryClickUseSupply("lamp_oil", 10f));
+                    var precise = hud.LastInventorySnapshot;
+                    var text = hud.ActiveBuffsText;
+                    var summary = hud.InventorySummaryText;
+                    hud.Refresh(10.25f);
+                    Assert.That(hud.ActiveBuffsText, Is.SameAs(text));
+                    Assert.That(hud.InventorySummaryText, Is.SameAs(summary));
+                    Assert.That(precise.Slots[2].RemainingBuffSeconds, Is.EqualTo(90f));
+                    Assert.That(hud.LastInventorySnapshot.Slots[2].RemainingBuffSeconds, Is.EqualTo(89.75f));
+                    hud.Refresh(11f);
+                    StringAssert.Contains("89s", hud.ActiveBuffsText);
+                    hud.Refresh(100f);
+                    Assert.That(hud.ActiveBuffCount, Is.Zero);
+                    Assert.That(hud.TotalOwnedSupplyCount, Is.EqualTo(1));
+                }
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
         public void SupplySlotHoverShowsTheActualEffectBeforeConsuming()
         {
             var root = new GameObject("Supply effect preview");
