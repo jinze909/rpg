@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
@@ -7,69 +6,81 @@ namespace Rpg.Soundwell
 {
     public enum FootstepSurfaceKind
     {
-        WarmStone,
-        WeatheredTimber,
-        DampHarborMist
+        SunlitStone,
+        MoonlitSlate,
+        TimberBridge,
+        ShoreMist
     }
 
     /// <summary>
-    /// Spawns crisp 3-frame point-filtered pixel dust puffs behind the player's heels
-    /// during exploration walking and sharp direction reversals (inspired by Celeste / Sea of Stars).
-    /// Surface-aware tinting (cobblestone, weathered timber bridge, damp night harbor),
-    /// completely non-blocking (no GraphicRaycaster, raycastTarget = false), and hides in combat.
+    /// Renders crisp, point-filtered 7x5 pixel footstep dust puffs behind the player's feet
+    /// during overworld exploration, with surface-aware tints (sunlit stone, timber bridge,
+    /// shore mist, moonlit slate). Completely non-blocking (no GraphicRaycaster, raycastTarget = false),
+    /// fixed-pool zero-GC stepping, and auto-hides in combat or when no stage world is visible.
     /// </summary>
     public sealed class RpgFootstepDustFxDirector : MonoBehaviour
     {
-        private const int DustSortingOrder = 14;
-        private const int PuffPoolSize = 14;
-        private const float ContextPollInterval = 0.40f;
-        private const float StrideStepWorldUnits = 0.55f;
-        private const float MaxStepJumpWorldUnits = 2.50f;
-        private const float MinMoveEpsilon = 0.0025f;
-        private const float PuffLifetimeSeconds = 0.36f;
-        private const float PuffDisplaySizePx = 18f;
-        private const float HeelOffsetYWorld = -0.22f;
-        private const float HeelTrailWorld = 0.14f;
+        private const int OverlaySortingOrder = 14;
+        private const int PoolCapacity = 16;
+        private const float ContextPollInterval = 0.45f;
+        private const float StrideDistanceThreshold = 0.52f;
+        private const float TeleportDistanceThreshold = 4.0f;
+        private const float FootWorldOffsetY = -0.32f;
+        private const float PuffLifetimeSeconds = 0.42f;
+        private const float PuffRiseSpeedPx = 18f;
+        private const float PuffKickSpeedPx = 14f;
+        private const float BaseWidthPx = 14f;
+        private const float BaseHeightPx = 10f;
 
         private sealed class DustPuff
         {
             public RectTransform Rect;
             public RawImage Image;
-            public bool Active;
-            public bool UseWorldSpace;
-            public Vector3 WorldPos;
             public Vector2 ScreenPos;
             public Vector2 Velocity;
+            public Color BaseColor;
             public float Age;
-            public float Lifetime;
-            public float BaseScale;
-            public float BaseAlpha;
-            public Color Tint;
+            public float Duration;
+            public bool Active;
         }
 
         private static RpgFootstepDustFxDirector _instance;
 
         private GameObject _canvasRoot;
         private Canvas _canvas;
-        private Texture2D[] _frameTextures;
-        private readonly List<DustPuff> _pool = new List<DustPuff>(PuffPoolSize);
+        private Texture2D _puffTexture;
+        private readonly List<DustPuff> _pool = new List<DustPuff>(PoolCapacity);
 
         private RpgStageWorld _activeWorld;
-        private Vector2 _lastHeroPos;
-        private Vector2 _lastMoveDir;
+        private Vector3 _lastFocusWorldPos;
         private bool _hasLastHeroPos;
-        private float _strideAccum;
+        private float _accumulatedStride;
         private float _pollTimer;
         private int _nextPoolIndex;
-        private int _emittedCount;
+        private int _strideParity;
 
         public static RpgFootstepDustFxDirector Instance => _instance;
-        public Canvas DustCanvas => _canvas;
-        public int PoolCount => _pool.Count;
-        public int ActivePuffCount => CountActivePuffs();
-        public int EmittedCount => _emittedCount;
-        public Texture2D[] FrameTextures => _frameTextures;
-        public bool IsWorldTrackingActive => _activeWorld != null && !_activeWorld.IsDisposed;
+        public Canvas OverlayCanvas => _canvas;
+        public Texture2D PuffTexture => _puffTexture;
+        public int PoolSize => _pool.Count;
+        public bool IsOverlayVisible => _canvasRoot != null && _canvasRoot.activeSelf;
+
+        public int ActivePuffCount
+        {
+            get
+            {
+                int count = 0;
+                for (int i = 0; i < _pool.Count; i++)
+                {
+                    if (_pool[i].Active)
+                    {
+                        count++;
+                    }
+                }
+
+                return count;
+            }
+        }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void EnsureRuntimeInstance()
@@ -133,38 +144,34 @@ namespace Rpg.Soundwell
                 return;
             }
 
-            _frameTextures = new[]
-            {
-                BuildDustFrameTexture(0),
-                BuildDustFrameTexture(1),
-                BuildDustFrameTexture(2)
-            };
+            _puffTexture = BuildPixelDustPuffTexture();
 
             _canvasRoot = new GameObject("FootstepDustFxCanvas", typeof(RectTransform), typeof(Canvas));
             _canvasRoot.transform.SetParent(transform, false);
 
             _canvas = _canvasRoot.GetComponent<Canvas>();
             _canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-            _canvas.sortingOrder = DustSortingOrder;
+            _canvas.sortingOrder = OverlaySortingOrder;
             _canvas.overrideSorting = true;
 
             _pool.Clear();
-            for (int i = 0; i < PuffPoolSize; i++)
+            for (int i = 0; i < PoolCapacity; i++)
             {
-                var go = new GameObject("FootstepDustPuff_" + i, typeof(RectTransform), typeof(RawImage));
-                go.transform.SetParent(_canvasRoot.transform, false);
+                var puffGo = new GameObject("FootstepDustPuff_" + i, typeof(RectTransform), typeof(RawImage));
+                puffGo.transform.SetParent(_canvasRoot.transform, false);
 
-                var rect = go.GetComponent<RectTransform>();
+                var rect = puffGo.GetComponent<RectTransform>();
                 rect.anchorMin = Vector2.zero;
                 rect.anchorMax = Vector2.zero;
                 rect.pivot = new Vector2(0.5f, 0.5f);
-                rect.sizeDelta = new Vector2(PuffDisplaySizePx, PuffDisplaySizePx);
+                rect.sizeDelta = new Vector2(BaseWidthPx, BaseHeightPx);
+                rect.anchoredPosition = Vector2.zero;
 
-                var img = go.GetComponent<RawImage>();
-                img.texture = _frameTextures[0];
-                img.color = Color.white;
+                var img = puffGo.GetComponent<RawImage>();
+                img.texture = _puffTexture;
+                img.color = Color.clear;
                 img.raycastTarget = false;
-                go.SetActive(false);
+                puffGo.SetActive(false);
 
                 _pool.Add(new DustPuff
                 {
@@ -173,32 +180,20 @@ namespace Rpg.Soundwell
                     Active = false
                 });
             }
+
+            _canvasRoot.SetActive(false);
         }
 
         public void RefreshActiveWorld()
         {
-            RpgStageWorld visibleWorld = null;
-            foreach (var world in UnityEngine.Object.FindObjectsByType<RpgStageWorld>(FindObjectsSortMode.None))
-            {
-                if (!world.isActiveAndEnabled || world.IsDisposed || world.WorldRoot == null ||
-                    !world.WorldRoot.gameObject.activeInHierarchy || world.WorldCamera == null ||
-                    !world.WorldCamera.isActiveAndEnabled || world.WorldCamera.cullingMask == 0)
-                {
-                    continue;
-                }
-
-                if (visibleWorld == null || world.WorldCamera.depth > visibleWorld.WorldCamera.depth)
-                {
-                    visibleWorld = world;
-                }
-            }
+            RpgStageWorld visibleWorld = RpgStageWorld.FindVisibleWorld();
 
             if (visibleWorld == null || IsBattleActive())
             {
                 _activeWorld = null;
                 _hasLastHeroPos = false;
-                _strideAccum = 0f;
-                HideAllPuffs();
+                _accumulatedStride = 0f;
+                ClearActivePuffs();
                 return;
             }
 
@@ -206,71 +201,70 @@ namespace Rpg.Soundwell
             {
                 _activeWorld = visibleWorld;
                 _hasLastHeroPos = false;
-                _strideAccum = 0f;
+                _accumulatedStride = 0f;
             }
         }
 
         public void StepWorldTracking(float deltaTime)
         {
-            if (_activeWorld == null || _activeWorld.IsDisposed)
-                return;
-
-            // CameraFocus intentionally moves during reframing. Surface
-            // and stride must be based on the actual visible hero instead.
-            Vector3 worldPos = _activeWorld.PlayerWorldPosition;
-            if (!IsFinite(worldPos) || worldPos == Vector3.zero)
+            if (_activeWorld == null || _activeWorld.IsDisposed ||
+                _activeWorld.WorldCamera == null || !_activeWorld.WorldCamera.isActiveAndEnabled)
             {
-                _hasLastHeroPos = false;
-                _strideAccum = 0f;
                 return;
             }
 
-            Vector2 current = new Vector2(worldPos.x, worldPos.y);
+            Vector3 currentPos = _activeWorld.PlayerWorldPosition;
+            // Camera framing can move when the actor is stationary.
+            if (!IsFinite(currentPos) || currentPos == Vector3.zero)
+            {
+                _hasLastHeroPos = false;
+                _accumulatedStride = 0f;
+                return;
+            }
+
             if (!_hasLastHeroPos)
             {
-                _lastHeroPos = current;
+                _lastFocusWorldPos = currentPos;
                 _hasLastHeroPos = true;
                 return;
             }
 
-            Vector2 delta = current - _lastHeroPos;
+            Vector3 delta = currentPos - _lastFocusWorldPos;
+            delta.z = 0f;
             float dist = delta.magnitude;
-            _lastHeroPos = current;
+            _lastFocusWorldPos = currentPos;
 
-            if (dist <= MinMoveEpsilon)
+            if (dist <= 0.0001f)
             {
                 return;
             }
 
-            if (dist > MaxStepJumpWorldUnits)
+            if (dist >= TeleportDistanceThreshold)
             {
-                _strideAccum = 0f;
-                _lastMoveDir = Vector2.zero;
+                _accumulatedStride = 0f;
                 return;
             }
 
-            Vector2 moveDir = delta / dist;
-            bool sharpTurn = _lastMoveDir.sqrMagnitude > 0.25f && Vector2.Dot(_lastMoveDir, moveDir) < -0.35f;
-            _lastMoveDir = moveDir;
-            _strideAccum += dist;
-
-            if (_strideAccum >= StrideStepWorldUnits || (sharpTurn && _strideAccum >= StrideStepWorldUnits * 0.35f))
+            _accumulatedStride += dist;
+            if (_accumulatedStride < StrideDistanceThreshold)
             {
-                _strideAccum = 0f;
-                FootstepSurfaceKind surface = ResolveSurfaceAtWorldPos(_activeWorld, worldPos);
-                Vector3 spawnWorld = new Vector3(
-                    worldPos.x - moveDir.x * HeelTrailWorld,
-                    worldPos.y - moveDir.y * HeelTrailWorld + HeelOffsetYWorld,
-                    worldPos.z);
-                EmitWorldPuff(spawnWorld, moveDir, surface, sharpTurn ? 1.18f : 1.0f);
+                return;
             }
+
+            _accumulatedStride -= StrideDistanceThreshold;
+            Vector2 moveDir = new Vector2(delta.x, delta.y).normalized;
+            Vector3 footWorldPos = currentPos + new Vector3(-moveDir.x * 0.14f, FootWorldOffsetY, 0f);
+            Vector3 screenPos = _activeWorld.WorldCamera.WorldToScreenPoint(footWorldPos);
+            if (!IsFinite(screenPos) || screenPos.z < 0f)
+            {
+                return;
+            }
+
+            FootstepSurfaceKind surface = SampleWorldSurface(_activeWorld, footWorldPos);
+            EmitPuffAtScreenPosition(new Vector2(screenPos.x, screenPos.y), moveDir, surface);
         }
 
-        public void EmitPuffAtScreenPosition(
-            Vector2 screenPos,
-            Vector2 moveDir,
-            FootstepSurfaceKind surface,
-            float scaleMultiplier = 1f)
+        public void EmitPuffAtScreenPosition(Vector2 screenPos, Vector2 moveDir, FootstepSurfaceKind surface)
         {
             if (!IsFinite(screenPos))
             {
@@ -278,28 +272,36 @@ namespace Rpg.Soundwell
             }
 
             EnsureVisualsBuilt();
-            DustPuff puff = AcquirePuff();
-            Vector2 dir = IsFinite(moveDir) && moveDir.sqrMagnitude > 0.0001f
+            if (!_canvasRoot.activeSelf)
+            {
+                _canvasRoot.SetActive(true);
+            }
+
+            Vector2 safeDir = IsFinite(moveDir) && moveDir.sqrMagnitude > 0.0001f
                 ? moveDir.normalized
                 : Vector2.right;
 
-            puff.Active = true;
-            puff.UseWorldSpace = false;
-            puff.ScreenPos = screenPos;
-            puff.Velocity = new Vector2(-dir.x * 18f, 16f + (_emittedCount % 3) * 4f);
+            DustPuff puff = _pool[_nextPoolIndex];
+            _nextPoolIndex = (_nextPoolIndex + 1) % _pool.Count;
+
+            float sideSign = (_strideParity++ & 1) == 0 ? 1f : -1f;
+            Vector2 jitter = new Vector2(sideSign * 2f, -1f);
+
+            puff.ScreenPos = new Vector2(Mathf.Round(screenPos.x + jitter.x), Mathf.Round(screenPos.y + jitter.y));
+            puff.Velocity = new Vector2(
+                -safeDir.x * PuffKickSpeedPx + sideSign * 4f,
+                PuffRiseSpeedPx - safeDir.y * (PuffKickSpeedPx * 0.35f));
+            puff.BaseColor = ResolveSurfaceTint(surface);
             puff.Age = 0f;
-            puff.Lifetime = PuffLifetimeSeconds;
-            puff.BaseScale = Mathf.Clamp(SanitizeFinite(scaleMultiplier, 1f), 0.7f, 1.5f);
-            puff.BaseAlpha = 0.78f;
-            puff.Tint = ResolveSurfaceTint(surface);
+            puff.Duration = PuffLifetimeSeconds;
+            puff.Active = true;
 
-            ApplyPuffVisual(puff, Vector2.zero, false);
-            if (!puff.Image.gameObject.activeSelf)
-            {
-                puff.Image.gameObject.SetActive(true);
-            }
-
-            _emittedCount++;
+            puff.Rect.anchoredPosition = puff.ScreenPos;
+            puff.Rect.sizeDelta = new Vector2(BaseWidthPx, BaseHeightPx);
+            Color startColor = puff.BaseColor;
+            startColor.a = 0.72f;
+            puff.Image.color = startColor;
+            puff.Image.gameObject.SetActive(true);
         }
 
         public void StepPuffs(float deltaTime)
@@ -310,7 +312,7 @@ namespace Rpg.Soundwell
             }
 
             float dt = Mathf.Max(0f, SanitizeFinite(deltaTime, 0f));
-            Vector2 screenSize = new Vector2(Screen.width, Screen.height);
+            bool anyActive = false;
 
             for (int i = 0; i < _pool.Count; i++)
             {
@@ -321,97 +323,52 @@ namespace Rpg.Soundwell
                 }
 
                 puff.Age += dt;
-                if (puff.Age >= puff.Lifetime)
+                if (puff.Age >= puff.Duration)
                 {
                     puff.Active = false;
-                    if (puff.Image.gameObject.activeSelf)
-                    {
-                        puff.Image.gameObject.SetActive(false);
-                    }
-
+                    puff.Image.color = Color.clear;
+                    puff.Image.gameObject.SetActive(false);
                     continue;
                 }
 
-                if (puff.UseWorldSpace)
-                {
-                    if (_activeWorld == null || _activeWorld.IsDisposed || _activeWorld.WorldCamera == null)
-                    {
-                        puff.Active = false;
-                        puff.Image.gameObject.SetActive(false);
-                        continue;
-                    }
+                anyActive = true;
+                float t = Mathf.Clamp01(puff.Age / puff.Duration);
+                float drag = 1f - 0.55f * t;
+                puff.ScreenPos += puff.Velocity * (dt * drag);
 
-                    puff.WorldPos += new Vector3(puff.Velocity.x * dt, puff.Velocity.y * dt, 0f);
-                    Vector3 projected = _activeWorld.WorldCamera.WorldToScreenPoint(puff.WorldPos);
-                    if (projected.z < 0f || !IsFinite(projected))
-                    {
-                        puff.Image.gameObject.SetActive(false);
-                        continue;
-                    }
+                float scale = 1f + 0.45f * t;
+                float alpha = (1f - t) * (1f - t) * 0.72f;
 
-                    ApplyPuffVisual(puff, new Vector2(projected.x, projected.y), true, screenSize);
-                }
-                else
-                {
-                    puff.ScreenPos += puff.Velocity * dt;
-                    ApplyPuffVisual(puff, puff.ScreenPos, screenSize.x > 0f && screenSize.y > 0f, screenSize);
-                }
+                puff.Rect.anchoredPosition = new Vector2(Mathf.Round(puff.ScreenPos.x), Mathf.Round(puff.ScreenPos.y));
+                puff.Rect.sizeDelta = new Vector2(Mathf.Round(BaseWidthPx * scale), Mathf.Round(BaseHeightPx * scale));
+
+                Color c = puff.BaseColor;
+                c.a = alpha;
+                puff.Image.color = c;
+            }
+
+            if (!anyActive && _canvasRoot.activeSelf)
+            {
+                _canvasRoot.SetActive(false);
             }
         }
 
-        public static FootstepSurfaceKind ResolveSurfaceKind(bool isBridge, bool isNightOrDusk, bool isWaterAdjacent)
-        {
-            if (isBridge)
-            {
-                return FootstepSurfaceKind.WeatheredTimber;
-            }
-
-            if (isNightOrDusk || isWaterAdjacent)
-            {
-                return FootstepSurfaceKind.DampHarborMist;
-            }
-
-            return FootstepSurfaceKind.WarmStone;
-        }
-
-        public static Color ResolveSurfaceTint(FootstepSurfaceKind surface)
-        {
-            switch (surface)
-            {
-                case FootstepSurfaceKind.WeatheredTimber:
-                    return new Color(0.88f, 0.79f, 0.63f, 1f);
-                case FootstepSurfaceKind.DampHarborMist:
-                    return new Color(0.78f, 0.86f, 0.92f, 1f);
-                default:
-                    return new Color(0.93f, 0.88f, 0.77f, 1f);
-            }
-        }
-
-        public static int ResolveFrameIndex(float normalizedAge)
-        {
-            float t = Mathf.Clamp01(SanitizeFinite(normalizedAge, 0f));
-            if (t < 0.30f)
-            {
-                return 0;
-            }
-
-            if (t < 0.68f)
-            {
-                return 1;
-            }
-
-            return 2;
-        }
-
-        public void HideAllPuffs()
+        public void ClearActivePuffs()
         {
             for (int i = 0; i < _pool.Count; i++)
             {
-                _pool[i].Active = false;
-                if (_pool[i].Image != null && _pool[i].Image.gameObject.activeSelf)
+                DustPuff puff = _pool[i];
+                puff.Active = false;
+                if (puff.Image != null)
                 {
-                    _pool[i].Image.gameObject.SetActive(false);
+                    puff.Image.color = Color.clear;
+                    puff.Image.gameObject.SetActive(false);
                 }
+            }
+
+            if (_canvasRoot != null && _canvasRoot.activeSelf)
+            {
+                _canvasRoot.SetActive(false);
             }
         }
 
@@ -419,7 +376,7 @@ namespace Rpg.Soundwell
         {
             _activeWorld = null;
             _hasLastHeroPos = false;
-            _strideAccum = 0f;
+            _accumulatedStride = 0f;
             _pool.Clear();
 
             if (_canvasRoot != null)
@@ -429,128 +386,74 @@ namespace Rpg.Soundwell
                 _canvas = null;
             }
 
-            if (_frameTextures != null)
+            if (_puffTexture != null)
             {
-                for (int i = 0; i < _frameTextures.Length; i++)
-                {
-                    if (_frameTextures[i] != null)
-                    {
-                        DestroySafe(_frameTextures[i]);
-                    }
-                }
-
-                _frameTextures = null;
+                DestroySafe(_puffTexture);
+                _puffTexture = null;
             }
         }
 
-        private void EmitWorldPuff(
-            Vector3 worldPos,
-            Vector2 moveDir,
-            FootstepSurfaceKind surface,
-            float scaleMultiplier)
+        public static FootstepSurfaceKind ResolveSurfaceKind(bool isBridge, bool nearWater, bool isNightOrCamp)
         {
-            if (_activeWorld == null || _activeWorld.WorldCamera == null)
+            if (isBridge)
             {
-                return;
+                return FootstepSurfaceKind.TimberBridge;
             }
 
-            EnsureVisualsBuilt();
-            DustPuff puff = AcquirePuff();
-
-            puff.Active = true;
-            puff.UseWorldSpace = true;
-            puff.WorldPos = worldPos;
-            puff.Velocity = new Vector2(-moveDir.x * 0.42f, 0.36f + (_emittedCount % 3) * 0.08f);
-            puff.Age = 0f;
-            puff.Lifetime = PuffLifetimeSeconds;
-            puff.BaseScale = Mathf.Clamp(SanitizeFinite(scaleMultiplier, 1f), 0.7f, 1.5f);
-            puff.BaseAlpha = 0.78f;
-            puff.Tint = ResolveSurfaceTint(surface);
-
-            Vector3 projected = _activeWorld.WorldCamera.WorldToScreenPoint(puff.WorldPos);
-            Vector2 screenSize = new Vector2(Screen.width, Screen.height);
-            ApplyPuffVisual(puff, new Vector2(projected.x, projected.y), screenSize.x > 0f && screenSize.y > 0f, screenSize);
-            if (!puff.Image.gameObject.activeSelf)
+            if (nearWater)
             {
-                puff.Image.gameObject.SetActive(true);
+                return FootstepSurfaceKind.ShoreMist;
             }
 
-            _emittedCount++;
+            return isNightOrCamp ? FootstepSurfaceKind.MoonlitSlate : FootstepSurfaceKind.SunlitStone;
         }
 
-        private DustPuff AcquirePuff()
+        public static Color ResolveSurfaceTint(FootstepSurfaceKind surface)
         {
-            for (int i = 0; i < _pool.Count; i++)
+            switch (surface)
             {
-                int idx = (_nextPoolIndex + i) % _pool.Count;
-                if (!_pool[idx].Active)
-                {
-                    _nextPoolIndex = (idx + 1) % _pool.Count;
-                    return _pool[idx];
-                }
-            }
+                case FootstepSurfaceKind.TimberBridge:
+                    return new Color(0.84f, 0.76f, 0.62f, 1f);
 
-            DustPuff recycled = _pool[_nextPoolIndex];
-            _nextPoolIndex = (_nextPoolIndex + 1) % _pool.Count;
-            return recycled;
+                case FootstepSurfaceKind.ShoreMist:
+                    return new Color(0.84f, 0.93f, 0.98f, 1f);
+
+                case FootstepSurfaceKind.MoonlitSlate:
+                    return new Color(0.76f, 0.82f, 0.90f, 1f);
+
+                default:
+                    return new Color(0.95f, 0.90f, 0.78f, 1f);
+            }
         }
 
-        private void ApplyPuffVisual(
-            DustPuff puff,
-            Vector2 pos,
-            bool clampToScreen,
-            Vector2 screenSize = default)
+        private static FootstepSurfaceKind SampleWorldSurface(RpgStageWorld world, Vector3 footWorldPos)
         {
-            float t = Mathf.Clamp01(puff.Lifetime > 0f ? puff.Age / puff.Lifetime : 1f);
-            int frameIndex = ResolveFrameIndex(t);
-            puff.Image.texture = _frameTextures[frameIndex];
+            bool isNightOrCamp = world is OldGuardCampWorld ||
+                                 (world is LinchaoSquareWorld town && town.TimeOfDay == LinchaoTimeOfDay.Night);
 
-            float size = Mathf.Round(PuffDisplaySizePx * puff.BaseScale * (0.85f + 0.35f * t));
-            puff.Rect.sizeDelta = new Vector2(size, size);
-
-            Vector2 finalPos = puff.UseWorldSpace ? pos : puff.ScreenPos;
-            if (clampToScreen && screenSize.x > 0f && screenSize.y > 0f)
+            if (world.WorldRoot == null || world.Map == null)
             {
-                float half = size * 0.5f;
-                finalPos.x = Mathf.Clamp(Mathf.Round(finalPos.x), half, Mathf.Max(half, screenSize.x - half));
-                finalPos.y = Mathf.Clamp(Mathf.Round(finalPos.y), half, Mathf.Max(half, screenSize.y - half));
-            }
-            else
-            {
-                finalPos = new Vector2(Mathf.Round(finalPos.x), Mathf.Round(finalPos.y));
+                return ResolveSurfaceKind(false, false, isNightOrCamp);
             }
 
-            puff.Rect.anchoredPosition = finalPos;
+            Vector3 local = world.WorldRoot.InverseTransformPoint(footWorldPos);
+            int x = Mathf.FloorToInt(local.x);
+            int y = Mathf.FloorToInt(local.y);
 
-            float fade = 1f - t * t;
-            Color c = puff.Tint;
-            c.a = puff.BaseAlpha * fade;
-            puff.Image.color = c;
-        }
+            bool isBridge = world.Map.IsBridge(x, y);
+            bool nearWater = !isBridge && (
+                world.Map.IsWater(x, y) ||
+                world.Map.IsWater(x + 1, y) ||
+                world.Map.IsWater(x - 1, y) ||
+                world.Map.IsWater(x, y + 1) ||
+                world.Map.IsWater(x, y - 1));
 
-        private static FootstepSurfaceKind ResolveSurfaceAtWorldPos(RpgStageWorld world, Vector3 worldPos)
-        {
-            bool isBridge = false;
-            bool isWaterAdjacent = false;
-            if (world != null && world.WorldRoot != null && world.Map != null)
-            {
-                Vector3 local = world.WorldRoot.InverseTransformPoint(worldPos);
-                int x = Mathf.FloorToInt(local.x);
-                int y = Mathf.FloorToInt(local.y);
-                isBridge = world.Map.IsBridge(x, y);
-                isWaterAdjacent = world.Map.IsWater(x, y) ||
-                                  world.Map.IsWater(x + 1, y) ||
-                                  world.Map.IsWater(x - 1, y) ||
-                                  world.Map.IsWater(x, y - 1);
-            }
-
-            bool isNightOrDusk = world is LinchaoSquareWorld town && town.TimeOfDay != LinchaoTimeOfDay.Day;
-            return ResolveSurfaceKind(isBridge, isNightOrDusk, isWaterAdjacent);
+            return ResolveSurfaceKind(isBridge, nearWater, isNightOrCamp);
         }
 
         private static bool IsBattleActive()
         {
-            foreach (var encounter in UnityEngine.Object.FindObjectsByType<OrkRoleEncounter>(FindObjectsSortMode.None))
+            foreach (var encounter in UnityEngine.Object.FindObjectsByType<OrkRoleEncounter>())
             {
                 if (encounter.isActiveAndEnabled && encounter.IsActive)
                 {
@@ -558,7 +461,7 @@ namespace Rpg.Soundwell
                 }
             }
 
-            foreach (var encounter in UnityEngine.Object.FindObjectsByType<WhitewaterDefenseEncounter>(FindObjectsSortMode.None))
+            foreach (var encounter in UnityEngine.Object.FindObjectsByType<WhitewaterDefenseEncounter>())
             {
                 if (!encounter.isActiveAndEnabled || !encounter.IsActive)
                 {
@@ -575,100 +478,45 @@ namespace Rpg.Soundwell
             return false;
         }
 
-        private int CountActivePuffs()
+        private static Texture2D BuildPixelDustPuffTexture()
         {
-            int count = 0;
-            for (int i = 0; i < _pool.Count; i++)
-            {
-                if (_pool[i].Active)
-                {
-                    count++;
-                }
-            }
-
-            return count;
-        }
-
-        private static Texture2D BuildDustFrameTexture(int frameIndex)
-        {
-            const int size = 7;
-            var tex = new Texture2D(size, size, TextureFormat.RGBA32, false)
+            const int width = 7;
+            const int height = 5;
+            var tex = new Texture2D(width, height, TextureFormat.RGBA32, false)
             {
                 filterMode = FilterMode.Point,
                 wrapMode = TextureWrapMode.Clamp,
-                name = "RpgFootstepDust_Frame_" + frameIndex
+                name = "RpgFootstepDust_PixelPuff"
             };
 
-            string[] mask;
-            switch (frameIndex)
-            {
-                case 0:
-                    mask = new[]
-                    {
-                        ".......",
-                        ".......",
-                        "..#.#..",
-                        "..###..",
-                        "..###..",
-                        "...#...",
-                        "......."
-                    };
-                    break;
-                case 1:
-                    mask = new[]
-                    {
-                        ".......",
-                        "..###..",
-                        ".##o##.",
-                        ".#ooo#.",
-                        ".##o##.",
-                        "..###..",
-                        "......."
-                    };
-                    break;
-                default:
-                    mask = new[]
-                    {
-                        "..#.#..",
-                        ".#...#.",
-                        "#.....#",
-                        "..o.o..",
-                        ".#...#.",
-                        "..#.#..",
-                        "......."
-                    };
-                    break;
-            }
-
             Color clear = new Color(1f, 1f, 1f, 0f);
-            Color soft = new Color(1f, 1f, 1f, 0.62f);
-            Color core = new Color(1f, 1f, 1f, 1.00f);
+            Color soft = new Color(1f, 1f, 1f, 0.55f);
+            Color core = new Color(1f, 1f, 1f, 1f);
 
-            var pixels = new Color[size * size];
-            for (int y = 0; y < size; y++)
+            // 7x5 rounded pixel cloud silhouette (bottom-to-top rows).
+            tex.SetPixels(new[]
             {
-                string row = mask[size - 1 - y];
-                for (int x = 0; x < size; x++)
-                {
-                    char ch = row[x];
-                    pixels[y * size + x] = ch == 'o' ? core : (ch == '#' ? soft : clear);
-                }
-            }
-
-            tex.SetPixels(pixels);
+                clear, soft,  core,  core,  core,  soft,  clear,
+                soft,  core,  core,  core,  core,  core,  soft,
+                soft,  core,  core,  core,  core,  core,  soft,
+                clear, soft,  core,  core,  core,  soft,  clear,
+                clear, clear, soft,  soft,  soft,  clear, clear
+            });
             tex.Apply(false, false);
             return tex;
         }
 
-        private static bool IsFinite(Vector2 v)
+        private static bool IsFinite(Vector2 value)
         {
-            return !(float.IsNaN(v.x) || float.IsNaN(v.y) || float.IsInfinity(v.x) || float.IsInfinity(v.y));
+            return !(float.IsNaN(value.x) || float.IsInfinity(value.x) ||
+                     float.IsNaN(value.y) || float.IsInfinity(value.y));
         }
 
-        private static bool IsFinite(Vector3 v)
+        private static bool IsFinite(Vector3 value)
         {
-            return !(float.IsNaN(v.x) || float.IsNaN(v.y) || float.IsNaN(v.z) ||
-                     float.IsInfinity(v.x) || float.IsInfinity(v.y) || float.IsInfinity(v.z));
+            return !(float.IsNaN(value.x) || float.IsInfinity(value.x) ||
+                     float.IsNaN(value.y) || float.IsInfinity(value.y) ||
+                     float.IsNaN(value.z) || float.IsInfinity(value.z));
         }
 
         private static float SanitizeFinite(float value, float fallback)

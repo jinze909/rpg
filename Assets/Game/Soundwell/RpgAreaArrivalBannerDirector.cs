@@ -167,20 +167,9 @@ namespace Rpg.Soundwell
         {
             // Authored chapters share Bootstrap; entering a town does not
             // load a Unity scene. Follow the live world camera instead.
-            string area = null;
-            float frontDepth = float.NegativeInfinity;
-            foreach (var world in UnityEngine.Object.FindObjectsByType<RpgStageWorld>(FindObjectsSortMode.None))
-            {
-                if (!world.isActiveAndEnabled || world.IsDisposed || world.WorldRoot == null ||
-                    !world.WorldRoot.gameObject.activeInHierarchy || world.WorldCamera == null ||
-                    !world.WorldCamera.isActiveAndEnabled || world.WorldCamera.cullingMask == 0 ||
-                    world.WorldCamera.depth <= frontDepth)
-                    continue;
-
-                frontDepth = world.WorldCamera.depth;
-                area = world is LinchaoSquareWorld ? "Linchao"
-                    : world is OldGuardCampWorld ? "OldGuardCamp" : null;
-            }
+            RpgStageWorld current = RpgStageWorld.FindVisibleWorld();
+            string area = current is LinchaoSquareWorld ? "Linchao"
+                : current is OldGuardCampWorld ? "OldGuardCamp" : null;
 
             if (string.Equals(area, _activeStoryArea, StringComparison.Ordinal))
                 return;

@@ -26,6 +26,7 @@ namespace Rpg.Soundwell
     {
         // Far from the Bootstrap origin so the entry camera never sees it.
         public static readonly Vector3 WorldOrigin = new Vector3(1024f, 0f, 0f);
+        private static readonly List<RpgStageWorld> LiveWorlds = new List<RpgStageWorld>(2);
 
         // M10: Profiler markers for the per-frame stage mirror and animation.
         // LateUpdate contains Sync (stage -> world mirror, SyncScene) and
@@ -131,6 +132,26 @@ namespace Rpg.Soundwell
         public Camera SilencedMainCamera => silencedMainCamera;
 
         public Camera WorldCamera => worldCamera;
+
+        // The stage cameras are already known at attach/disposal. Presentation
+        // overlays can ask for the visible world without allocating a fresh
+        // scene search on every poll.
+        public static RpgStageWorld FindVisibleWorld()
+        {
+            RpgStageWorld front = null;
+            foreach (RpgStageWorld world in LiveWorlds)
+            {
+                if (world == null || !world.isActiveAndEnabled || world.IsDisposed || world.WorldRoot == null ||
+                    !world.WorldRoot.gameObject.activeInHierarchy || world.WorldCamera == null ||
+                    !world.WorldCamera.isActiveAndEnabled || world.WorldCamera.cullingMask == 0)
+                    continue;
+
+                if (front == null || world.WorldCamera.depth >= front.WorldCamera.depth)
+                    front = world;
+            }
+
+            return front;
+        }
         public SoundwellCameraRig CameraRig => cameraRig;
         public Transform WorldRoot => worldRoot;
         public Transform CameraFocus => cameraFocus;
@@ -225,6 +246,7 @@ namespace Rpg.Soundwell
                 DestroyOwned(root);
                 throw;
             }
+            LiveWorlds.Add(world);
             return world;
         }
 
@@ -888,6 +910,7 @@ namespace Rpg.Soundwell
             if (disposed)
                 return;
             disposed = true;
+            LiveWorlds.Remove(this);
             // Show the flat stage again if the world goes away first.
             foreach (StageMirror mirror in mirrors)
                 if (mirror.Source != null)

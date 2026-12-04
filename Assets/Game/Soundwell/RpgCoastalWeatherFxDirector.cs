@@ -128,17 +128,7 @@ namespace Rpg.Soundwell
 
         private void RefreshSceneWeather()
         {
-            RpgStageWorld visibleWorld = null;
-            foreach (var world in UnityEngine.Object.FindObjectsByType<RpgStageWorld>(FindObjectsSortMode.None))
-            {
-                if (!world.isActiveAndEnabled || world.IsDisposed || world.WorldRoot == null ||
-                    !world.WorldRoot.gameObject.activeInHierarchy || world.WorldCamera == null ||
-                    !world.WorldCamera.isActiveAndEnabled || world.WorldCamera.cullingMask == 0)
-                    continue;
-
-                if (visibleWorld == null || world.WorldCamera.depth > visibleWorld.WorldCamera.depth)
-                    visibleWorld = world;
-            }
+            RpgStageWorld visibleWorld = RpgStageWorld.FindVisibleWorld();
 
             if (visibleWorld == null || IsBattleActive())
             {
@@ -155,13 +145,13 @@ namespace Rpg.Soundwell
 
         private static bool IsBattleActive()
         {
-            foreach (var encounter in UnityEngine.Object.FindObjectsByType<OrkRoleEncounter>(FindObjectsSortMode.None))
+            foreach (var encounter in UnityEngine.Object.FindObjectsByType<OrkRoleEncounter>())
             {
                 if (encounter.isActiveAndEnabled && encounter.IsActive)
                     return true;
             }
 
-            foreach (var encounter in UnityEngine.Object.FindObjectsByType<WhitewaterDefenseEncounter>(FindObjectsSortMode.None))
+            foreach (var encounter in UnityEngine.Object.FindObjectsByType<WhitewaterDefenseEncounter>())
             {
                 if (!encounter.isActiveAndEnabled || !encounter.IsActive)
                     continue;
