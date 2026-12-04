@@ -291,6 +291,10 @@ namespace Rpg.Soundwell
             logCloseLabel.text = zh ? "返回" : "Back";
             bool canGoOlder = logPage < pages - 1;
             bool canGoNewer = logPage > 0;
+            // UGUI immediately clears selection when the focused button loses
+            // interactability, so remember focus before changing the buttons.
+            EventSystem events = EventSystem.current;
+            GameObject selected = events != null ? events.currentSelectedGameObject : null;
             logOlder.interactable = canGoOlder;
             logNewer.interactable = canGoNewer;
 
@@ -300,10 +304,8 @@ namespace Rpg.Soundwell
             LinkRow(logClose, canGoNewer ? logNewer : canGoOlder ? logOlder : null,
                 canGoOlder ? logOlder : canGoNewer ? logNewer : null);
 
-            EventSystem events = EventSystem.current;
             if (events == null)
                 return;
-            GameObject selected = events.currentSelectedGameObject;
             if (selected == logOlder.gameObject && !canGoOlder)
                 events.SetSelectedGameObject((canGoNewer ? logNewer : logClose).gameObject);
             else if (selected == logNewer.gameObject && !canGoNewer)
