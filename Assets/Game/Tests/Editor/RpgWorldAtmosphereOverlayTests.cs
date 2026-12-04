@@ -32,7 +32,7 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
-        public void EnsureVisualsBuilt_CreatesNonBlockingOverlayBelowHudWithReadableTextures()
+        public void EnsureVisualsBuilt_CreatesPerimeterOnlyOverlayBelowHudWithReadableTextures()
         {
             _director.EnsureVisualsBuilt();
 
@@ -43,22 +43,23 @@ namespace Rpg.Tests.Editor
             Assert.That(_director.AmbientMoteCount, Is.EqualTo(10));
 
             var graphics = _director.OverlayCanvas.GetComponentsInChildren<Graphic>(true);
-            Assert.That(graphics.Length, Is.GreaterThanOrEqualTo(16));
+            Assert.That(graphics.Length, Is.EqualTo(16));
             for (int i = 0; i < graphics.Length; i++)
             {
                 Assert.That(graphics[i].raycastTarget, Is.False, "Atmosphere graphics must never block UI raycasts.");
+                RectTransform rect = graphics[i].rectTransform;
+                float heightSpan = rect.anchorMax.y - rect.anchorMin.y;
+                Assert.That(heightSpan, Is.LessThan(0.25f), "Atmosphere graphics must stay perimeter-scoped, never fullscreen.");
             }
 
-            Assert.That(_director.VignetteTexture, Is.Not.Null);
             Assert.That(_director.HorizonTexture, Is.Not.Null);
+            Assert.That(_director.BottomShadeTexture, Is.Not.Null);
             Assert.That(_director.MistTexture, Is.Not.Null);
             Assert.That(_director.MoteTexture, Is.Not.Null);
 
-            // Center of vignette must stay completely clear while corners carry edge shading.
-            Color centerPixel = _director.VignetteTexture.GetPixel(64, 36);
-            Color cornerPixel = _director.VignetteTexture.GetPixel(0, 0);
-            Assert.That(centerPixel.a, Is.LessThan(0.01f));
-            Assert.That(cornerPixel.a, Is.GreaterThan(0.5f));
+            // Top sky strip fades from opaque top edge to transparent bottom edge.
+            Assert.That(_director.HorizonTexture.GetPixel(4, 31).a, Is.GreaterThan(0.95f));
+            Assert.That(_director.HorizonTexture.GetPixel(4, 0).a, Is.LessThan(0.01f));
 
             // Point-filtered 4x4 pixel mote must have transparent corner and solid center.
             Assert.That(_director.MoteTexture.filterMode, Is.EqualTo(FilterMode.Point));
@@ -107,7 +108,7 @@ namespace Rpg.Tests.Editor
 
             _director.CleanupVisuals();
             Assert.That(_director.OverlayCanvas, Is.Null);
-            Assert.That(_director.VignetteTexture, Is.Null);
+            Assert.That(_director.HorizonTexture, Is.Null);
             Assert.That(_director.MistRibbonCount, Is.EqualTo(0));
             Assert.That(_director.AmbientMoteCount, Is.EqualTo(0));
         }
