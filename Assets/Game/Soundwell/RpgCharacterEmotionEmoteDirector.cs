@@ -52,6 +52,7 @@ namespace Rpg.Soundwell
         private CharacterEmoteKind _currentKind = CharacterEmoteKind.Alert;
         private Vector2 _normalizedAnchor = new Vector2(0.5f, 0.6f);
         private Transform _followTarget;
+        private bool _hasWorldTarget;
         private Camera _worldCamera;
         private Vector3 _worldOffset = new Vector3(0f, 1.35f, 0f);
         private float _elapsed;
@@ -123,6 +124,7 @@ namespace Rpg.Soundwell
             EnsureVisualsBuilt();
 
             _currentKind = kind;
+            _hasWorldTarget = false;
             _followTarget = null;
             _worldCamera = null;
             _normalizedAnchor = new Vector2(
@@ -143,6 +145,7 @@ namespace Rpg.Soundwell
             _currentKind = kind;
             _followTarget = target;
             _worldCamera = worldCamera;
+            _hasWorldTarget = target != null && worldCamera != null;
             _worldOffset = new Vector3(
                 SanitizeFinite(worldOffset.x, 0f),
                 SanitizeFinite(worldOffset.y, 1.35f),
@@ -151,9 +154,16 @@ namespace Rpg.Soundwell
             StartEmote(kind, durationSeconds);
         }
 
+        internal void DismissAboveTarget(Transform target)
+        {
+            if (target != null && _followTarget == target)
+                DismissEmote();
+        }
+
         public void DismissEmote()
         {
             _isShowing = false;
+            _hasWorldTarget = false;
             _followTarget = null;
             _worldCamera = null;
             _elapsed = 0f;
@@ -174,6 +184,13 @@ namespace Rpg.Soundwell
         {
             if (!_isShowing)
             {
+                return;
+            }
+
+            if (_hasWorldTarget && (_followTarget == null || !_followTarget.gameObject.activeInHierarchy ||
+                _worldCamera == null || !_worldCamera.isActiveAndEnabled))
+            {
+                DismissEmote();
                 return;
             }
 
