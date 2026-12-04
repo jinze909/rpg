@@ -114,7 +114,7 @@ namespace Rpg.Soundwell
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void EnsureRuntimeInstance()
         {
-            if (instance != null)
+            if (!Application.isPlaying || instance != null)
             {
                 return;
             }
@@ -133,7 +133,13 @@ namespace Rpg.Soundwell
 
         private void Awake()
         {
-            if (instance == null)
+            if (instance != null && instance != this && Application.isPlaying)
+            {
+                Destroy(gameObject);
+                return;
+            }
+
+            if (Application.isPlaying)
             {
                 instance = this;
             }
@@ -156,6 +162,11 @@ namespace Rpg.Soundwell
 
         private void LateUpdate()
         {
+            if (!Application.isPlaying)
+            {
+                return;
+            }
+
             AdvanceSimulation(Time.unscaledDeltaTime, Screen.width, Screen.height);
         }
 
@@ -242,6 +253,15 @@ namespace Rpg.Soundwell
                 currentAlpha = 1f;
             }
 
+            if (overlayCanvas != null)
+            {
+                bool active = currentAlpha > 0.001f || shouldShow;
+                if (overlayCanvas.gameObject.activeSelf != active)
+                {
+                    overlayCanvas.gameObject.SetActive(active);
+                }
+            }
+
             if (rootGroup != null)
             {
                 rootGroup.alpha = currentAlpha;
@@ -300,28 +320,33 @@ namespace Rpg.Soundwell
             DestroyAsset(ref bellTexture);
         }
 
-        private bool ShouldAutoDisplay()
+        private static bool ShouldAutoDisplay()
         {
             if (RpgStageWorld.FindVisibleWorld() != null)
             {
                 return true;
             }
 
-            if (OrkPartyBridge.BattleInProgress)
+            foreach (OrkRoleEncounter roleEncounter in UnityEngine.Object.FindObjectsByType<OrkRoleEncounter>())
             {
-                return true;
+                if (roleEncounter != null && roleEncounter.isActiveAndEnabled && roleEncounter.IsActive)
+                {
+                    return true;
+                }
             }
 
-            OrkRoleEncounter roleEncounter = FindFirstObjectByType<OrkRoleEncounter>();
-            if (roleEncounter != null && roleEncounter.isActiveAndEnabled && roleEncounter.IsActive)
+            foreach (WhitewaterDefenseEncounter defenseEncounter in UnityEngine.Object.FindObjectsByType<WhitewaterDefenseEncounter>())
             {
-                return true;
-            }
+                if (defenseEncounter == null || !defenseEncounter.isActiveAndEnabled || !defenseEncounter.IsActive)
+                {
+                    continue;
+                }
 
-            WhitewaterDefenseEncounter defenseEncounter = FindFirstObjectByType<WhitewaterDefenseEncounter>();
-            if (defenseEncounter != null && defenseEncounter.isActiveAndEnabled && defenseEncounter.IsActive)
-            {
-                return true;
+                OrkPartyBridge party = defenseEncounter.GetComponent<OrkPartyBridge>();
+                if (party != null && party.BattleInProgress)
+                {
+                    return true;
+                }
             }
 
             return false;
@@ -405,6 +430,8 @@ namespace Rpg.Soundwell
                 includeTrail: false);
             resonanceValueText = CreateLabel(innerGo.transform, "ResonanceValueLabel", font, 10, FontStyle.Normal, ValueTextColor, TextAnchor.MiddleRight);
             SetRect(resonanceValueText.rectTransform, 26f, -41f, -10f, 12f, anchorTop: true);
+
+            canvasGo.SetActive(false);
         }
 
         private void ApplyLayout(float viewportWidth, float viewportHeight)
