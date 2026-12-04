@@ -857,15 +857,18 @@ namespace Rpg.Tests.Editor
                 string previousOverride = ring.bindings[keyIndex].overridePath;
                 try
                 {
-                    ring.ApplyBindingOverride(keyIndex, "<Keyboard>/h");
+                    ring.ApplyBindingOverride(keyIndex, "<Keyboard>/numpadEnter");
                     host.StepExploration(Vector2.zero, 0f);
                     string key = SoundwellInputAdapter.GameplayKeyboardInteractionLabel();
                     string pad = SoundwellInputAdapter.GameplayGamepadInteractionLabel();
-                    Assert.That(prompt.text, Is.EqualTo("[" + key + " / " + pad + "] Listen at Repair Stall"));
+                    Assert.That(prompt.text, Is.EqualTo("[" + key + " / " + pad + "]\nListen at Repair Stall"));
+                    Assert.That(prompt.rectTransform.rect.height, Is.GreaterThanOrEqualTo(2 * prompt.fontSize));
+                    SoundwellSmokeHost.CaptureStoryCanvas(prompt.GetComponentInParent<Canvas>(),
+                        "m05-repair-stall-long-binding-en");
                     Assert.That(prompt.text, Is.Not.EqualTo(originalPrompt));
                     ring.ApplyBindingOverride(keyIndex, "");
                     host.StepExploration(Vector2.zero, 0f);
-                    Assert.That(prompt.text, Is.EqualTo("[" + pad + "] Listen at Repair Stall"));
+                    Assert.That(prompt.text, Is.EqualTo("[" + pad + "]\nListen at Repair Stall"));
                     Assert.That(host.IsDialogueOpen, Is.False,
                         "The displayed binding cannot activate the story interaction.");
                 }
