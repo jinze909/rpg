@@ -291,17 +291,15 @@ namespace Rpg.Soundwell
             for (int i = 0; i < layout.Triggers.Count; i++)
             {
                 RpgMapTriggerAnchor anchor = layout.Triggers[i];
-                if (!CanOfferTrigger(anchor.Id))
-                    continue;
-
                 Vector2 center = new Vector2(anchor.Tile.x + 0.5f, anchor.Tile.y + 0.5f);
                 float distSq = (playerPosition - center).sqrMagnitude;
                 float radiusSq = anchor.RadiusTiles * anchor.RadiusTiles;
-                if (distSq <= radiusSq && distSq < bestDistSq)
-                {
-                    bestDistSq = distSq;
-                    bestId = anchor.Id;
-                }
+                // Avoid traversing the saved voyage and chapter facts for distant clues.
+                if (distSq > radiusSq || distSq >= bestDistSq || !CanOfferTrigger(anchor.Id))
+                    continue;
+
+                bestDistSq = distSq;
+                bestId = anchor.Id;
             }
             return bestId;
         }
