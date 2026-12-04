@@ -86,12 +86,13 @@ namespace Rpg.Soundwell
                 Fail("The selected left-side action has no fully visible focus cursor.");
                 yield break;
             }
+            var backRect = (RectTransform)back.transform;
             events.SetSelectedGameObject(back);
-            yield return WaitFor(() => TryReadVisibleCursor(out Vector2 point) && point.x > ringPointer.x + 45f);
+            yield return WaitFor(() => CursorHasReachedBack(backRect, ringPointer.x));
             yield return new WaitForEndOfFrame();
-            if (!TryReadVisibleCursor(out Vector2 backPointer) || backPointer.x <= ringPointer.x + 45f)
+            if (!CursorHasReachedBack(backRect, ringPointer.x))
             {
-                Fail("The portrait focus cursor did not follow selection to Back.");
+                Fail("The portrait focus cursor did not settle next to the selected Back button.");
                 yield break;
             }
             Capture(Path.ChangeExtension(screenshot, "explore.png"));
@@ -123,6 +124,20 @@ namespace Rpg.Soundwell
             Capture(screenshot);
             Debug.Log("RPG_SOUNDWELL_PORTRAIT_HUD_VALIDATED");
             Application.Quit(0);
+        }
+
+        private static bool CursorHasReachedBack(RectTransform back, float startX)
+        {
+            if (!TryReadVisibleCursor(out Vector2 pointer) || pointer.x < startX + 45f)
+                return false;
+
+            var corners = new Vector3[4];
+            back.GetWorldCorners(corners);
+            float targetY = (corners[0].y + corners[1].y) * 0.5f;
+            // Cursor center includes its half-width and padding. Allow the
+            // horizontal bob without accepting an in-flight pointer.
+            float centerGap = corners[0].x - pointer.x;
+            return Mathf.Abs(pointer.y - targetY) < 4f && centerGap >= 18f && centerGap <= 28f;
         }
 
         private static bool TryReadVisibleCursor(out Vector2 center)

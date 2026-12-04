@@ -10,10 +10,13 @@ namespace Rpg.Tests.Editor
     {
         private GameObject _host;
         private RpgBattleCinematicsOverlayDirector _director;
+        private string _previousLanguage;
 
         [SetUp]
         public void SetUp()
         {
+            _previousLanguage = SoundwellUiLocalization.Language;
+            SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
             _host = new GameObject("BattleCinematicsOverlayTestHost");
             _director = _host.AddComponent<RpgBattleCinematicsOverlayDirector>();
         }
@@ -21,6 +24,7 @@ namespace Rpg.Tests.Editor
         [TearDown]
         public void TearDown()
         {
+            SoundwellUiLocalization.SetLanguage(_previousLanguage);
             if (_director != null)
             {
                 _director.CleanupVisuals();
@@ -30,6 +34,19 @@ namespace Rpg.Tests.Editor
             {
                 UnityEngine.Object.DestroyImmediate(_host);
             }
+        }
+
+        [Test]
+        public void BattleStinger_UsesThePlayersLanguageWithoutMixingCopy()
+        {
+            _director.TriggerStinger(BattleStingerKind.BattleStart);
+            Assert.That(_director.CurrentTitle, Is.EqualTo("BATTLE ENGAGED"));
+            Assert.That(_director.CurrentSubtitle, Is.EqualTo("Ready your party"));
+
+            SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+            _director.TriggerStinger(BattleStingerKind.BattleStart);
+            Assert.That(_director.CurrentTitle, Is.EqualTo("遭遇战"));
+            Assert.That(_director.CurrentSubtitle, Is.EqualTo("迎敌戒备"));
         }
 
         [Test]
@@ -63,8 +80,8 @@ namespace Rpg.Tests.Editor
             Assert.That(_director.CinematicsCanvas.GetComponent<GraphicRaycaster>(), Is.Null);
             Assert.That(_director.IsPlayingStinger, Is.True);
             Assert.That(_director.ActiveKind, Is.EqualTo(BattleStingerKind.GuardBreak));
-            Assert.That(_director.CurrentTitle, Is.EqualTo("破绽击破"));
-            Assert.That(_director.CurrentSubtitle, Does.Contain("GUARD BROKEN"));
+            Assert.That(_director.CurrentTitle, Is.EqualTo("GUARD BROKEN"));
+            Assert.That(_director.CurrentSubtitle, Is.EqualTo("Press the advantage"));
 
             var graphics = _director.CinematicsCanvas.GetComponentsInChildren<Graphic>(true);
             Assert.That(graphics.Length, Is.GreaterThanOrEqualTo(9));
