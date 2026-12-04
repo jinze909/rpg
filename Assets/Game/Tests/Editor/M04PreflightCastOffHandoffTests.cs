@@ -372,6 +372,16 @@ namespace Rpg.Tests.Editor
                     Is.EqualTo(M06LetterDeliveryOutcome.DeliveredWithPending));
                 Assert.That(deliveries, Is.Zero);
 
+                // Capture furnished rooms in the actual rendered mine camp
+                // after the uninterrupted movement and reunion have succeeded.
+                // These extra camera samples are not walking/interaction tests.
+                yield return CaptureMineCampAt(mineCamp, owner.transform, new Vector2Int(18, 34),
+                    "m06-shift-barracks.png");
+                yield return CaptureMineCampAt(mineCamp, owner.transform, new Vector2Int(42, 12),
+                    "m06-escort-checkpost.png");
+                yield return CaptureMineCampAt(mineCamp, owner.transform, new Vector2Int(78, 16),
+                    "m06-salt-supply-yard.png");
+
                 activeMineCamp.Exit();
                 Assert.That(deliveries, Is.EqualTo(1));
                 Assert.That(continuation.ActiveMineCamp, Is.Null);
@@ -633,6 +643,23 @@ namespace Rpg.Tests.Editor
             CaptureStoryGameView(owner.transform, filename, hero.position, "RedSalt", false);
         }
 
+        private static IEnumerator CaptureMineCampAt(M06MineCampExplorationHost camp, Transform owner,
+            Vector2Int tile, string filename)
+        {
+            Assert.That(camp.TryPlaceAtWalkableTile(tile), Is.True, filename);
+            Transform hero = camp.HeroVisual.ActorObject.transform;
+            // Batch mode can run dozens of frames before the damped camera
+            // has advanced enough in seconds. Wait for the real image,
+            // with a bounded deadline; don't bypass the framing assertions.
+            float deadline = Time.realtimeSinceStartup + 4f;
+            while (Time.realtimeSinceStartup < deadline &&
+                (Mathf.Abs(Camera.main.transform.position.x - hero.position.x) > 1f ||
+                 Mathf.Abs(Camera.main.transform.position.y - hero.position.y) > 1f))
+                yield return new WaitForSecondsRealtime(0.05f);
+            yield return new WaitForEndOfFrame();
+            CaptureM06GameView(owner, filename, hero.position);
+        }
+
         private static void CaptureM06GameView(Transform owner, string filename, Vector3 heroPosition) =>
             CaptureStoryGameView(owner, filename, heroPosition, "M06 ", true);
 
@@ -668,6 +695,7 @@ namespace Rpg.Tests.Editor
             RenderMode[] previousModes = canvases.Select(canvas => canvas.renderMode).ToArray();
             Camera[] previousWorldCameras = canvases.Select(canvas => canvas.worldCamera).ToArray();
             float[] previousPlaneDistances = canvases.Select(canvas => canvas.planeDistance).ToArray();
+            int[] previousSortingOrders = canvases.Select(canvas => canvas.sortingOrder).ToArray();
             int previousCullingMask = camera.cullingMask;
             float previousOrthographicSize = camera.orthographicSize;
             float previousAspect = camera.aspect;
@@ -696,6 +724,10 @@ namespace Rpg.Tests.Editor
                     canvas.worldCamera = camera;
                     canvas.planeDistance = 1f;
                     canvas.renderMode = RenderMode.ScreenSpaceCamera;
+                    // Keep original HUD ordering while preserving the same
+                    // foreground position as the real ScreenSpaceOverlay.
+                    // New map props use row-based sorting orders up to 206.
+                    canvas.sortingOrder = previousSortingOrders[index] + 1000;
                     camera.cullingMask |= 1 << canvas.gameObject.layer;
                 }
 
@@ -750,6 +782,7 @@ namespace Rpg.Tests.Editor
                     canvas.renderMode = previousModes[index];
                     canvas.worldCamera = previousWorldCameras[index];
                     canvas.planeDistance = previousPlaneDistances[index];
+                    canvas.sortingOrder = previousSortingOrders[index];
                 }
 
                 camera.cullingMask = previousCullingMask;
