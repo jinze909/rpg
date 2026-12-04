@@ -428,6 +428,40 @@ namespace Rpg.Tests.Editor
                 Canvas.ForceUpdateCanvases();
                 SoundwellSmokeHost.CaptureStoryCanvas(supply.GetComponentInParent<Canvas>(),
                     "map-live-supply-hotbar-active");
+
+                // The real Atlas hotkey and actual Runtime EventSystem must
+                // move away from the outside dock without selecting an action.
+                var events = UnityEngine.EventSystems.EventSystem.current;
+                Assert.That(events, Is.Not.Null);
+                var openButton = Array.Find(ui.GetComponentsInChildren<UnityEngine.UI.Button>(true),
+                    action => action.name == "DockBtn_WorldAtlas");
+                Assert.That(openButton, Is.Not.Null);
+                events.SetSelectedGameObject(openButton.gameObject);
+                Assert.That(events.currentSelectedGameObject, Is.SameAs(openButton.gameObject));
+                var facade = ctrl.Bootstrapper.Driver.Facade;
+                float minutes = facade.Atmosphere.TimeOfDayMinutes;
+                ctrl.ProcessInputFrame(new RpgMapInputFrame { RequestedModalToggle = RpgMapModalKind.WorldAtlas }, 0f);
+                var atlas = ctrl.MenuRouter.AtlasPanel;
+                Assert.That(atlas.IsVisible, Is.True);
+                GameObject first = events.currentSelectedGameObject;
+                Assert.That(first, Is.Not.Null);
+                Assert.That(first.name, Is.EqualTo("TravelButton"));
+                Assert.That(first.GetComponent<UnityEngine.UI.Button>().IsInteractable(), Is.True);
+                string route = first.transform.parent.name;
+
+                atlas.Refresh();
+                GameObject rebuilt = events.currentSelectedGameObject;
+                Assert.That(rebuilt, Is.Not.Null);
+                Assert.That(rebuilt, Is.Not.SameAs(first));
+                Assert.That(rebuilt.transform.parent.name, Is.EqualTo(route));
+                Assert.That(rebuilt.GetComponent<UnityEngine.UI.Button>().IsInteractable(), Is.True);
+                Assert.That(facade.CurrentMapId, Is.EqualTo(RpgWorldMapId.Soundwell));
+                Assert.That(facade.Atmosphere.TimeOfDayMinutes, Is.EqualTo(minutes));
+                Assert.That(atlas.LastCampSaveJson, Is.Empty);
+
+                ctrl.ProcessInputFrame(new RpgMapInputFrame { CloseModalPressed = true }, 0f);
+                Assert.That(atlas.IsVisible, Is.False);
+                Assert.That(events.currentSelectedGameObject, Is.SameAs(openButton.gameObject));
             }
             finally
             {

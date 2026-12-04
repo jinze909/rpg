@@ -1,4 +1,5 @@
 using System.Collections;
+using GamingIsLove.Makinom;
 using NUnit.Framework;
 using Rpg.Soundwell;
 using UnityEditor.SceneManagement;
@@ -6,7 +7,9 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.UI;
+using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
+using UnityEngine.UI;
 
 namespace Rpg.Tests.Editor
 {
@@ -149,7 +152,7 @@ namespace Rpg.Tests.Editor
             Assert.That(inquiry.Found, Is.EqualTo(M02BridgeEvidence.None));
         }
 
-        [UnityTest]
+        [UnityTest, Timeout(180000)]
         public IEnumerator GamepadEnteringArchiveFocusesUnreadDraftBeforeFinish()
         {
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
@@ -206,7 +209,72 @@ namespace Rpg.Tests.Editor
                 Object.Destroy(owner);
                 input.TearDown();
             }
+            yield return LiveHarborClueConfirmsItsRecordedFactOnce();
             yield return new ExitPlayMode();
+        }
+
+        private static IEnumerator LiveHarborClueConfirmsItsRecordedFactOnce()
+        {
+            yield return SceneManager.LoadSceneAsync(SoundwellEntrance.BootstrapSceneName);
+            float deadline = Time.realtimeSinceStartup + 45f;
+            while ((!Maki.Initialized || Maki.Game?.Variables == null ||
+                RpgItemPickupToastDirector.Instance == null) && Time.realtimeSinceStartup < deadline)
+                yield return null;
+            Assert.That(Maki.Game?.Variables, Is.Not.Null);
+            var toast = RpgItemPickupToastDirector.Instance;
+            Assert.That(toast, Is.Not.Null);
+            string language = SoundwellUiLocalization.Language;
+            var liveRoot = new GameObject("Live M02 clue proof");
+            try
+            {
+                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                using var live = new M02HarborVisit(liveRoot.transform,
+                    M01PensionChoice.LeaveWithoutDecision, () => { }, onLocation: true);
+                live.Tick(16f / 9f);
+                Assert.That(M02BridgeEvidenceFacts.TryRead(out var before), Is.True);
+                Assert.That(before, Is.EqualTo(M02BridgeEvidence.None));
+                Assert.That(toast.IsToastVisible, Is.False);
+                GameObject.Find("M02 harbor leave").GetComponent<Button>().onClick.Invoke();
+                live.Tick(16f / 9f);
+                var clue = GameObject.Find("M02 evidence 0").GetComponent<Button>();
+                Assert.That(clue.gameObject.activeInHierarchy, Is.True);
+                clue.onClick.Invoke();
+                Assert.That(M02BridgeEvidenceFacts.TryRead(out var after), Is.True);
+                Assert.That(after, Is.EqualTo(M02BridgeEvidence.CleanCableCut));
+                Assert.That(toast.IsToastVisible, Is.True);
+                Assert.That(toast.ItemNameLabelText, Is.EqualTo("断缆切口"));
+                Assert.That(toast.ToastRect.anchorMin, Is.EqualTo(new Vector2(0f, 1f)),
+                    "The notice belongs above the scene, not above the bottom evidence controls.");
+                toast.StepToast(0.2f, Screen.width);
+                Canvas.ForceUpdateCanvases();
+                Assert.That(toast.CurrentAlpha, Is.GreaterThan(0.95f));
+                Rect noticeBounds = ScreenBounds(toast.ToastRect);
+                foreach (string panelName in new[] { "M02 bridge inquiry dialogue box", "M02 bridge inquiry choice panel" })
+                {
+                    var panel = GameObject.Find(panelName)?.GetComponent<RectTransform>();
+                    Assert.That(panel, Is.Not.Null, panelName);
+                    Assert.That(noticeBounds.Overlaps(ScreenBounds(panel)), Is.False,
+                        "The live notice must not cover " + panelName);
+                }
+                SoundwellSmokeHost.CaptureStoryCanvas(toast.ToastCanvas, "m02-real-recorded-clue-toast");
+                toast.DismissToast();
+                clue.onClick.Invoke();
+                Assert.That(toast.IsToastVisible, Is.False, "Reading the same clue again must stay quiet.");
+            }
+            finally
+            {
+                SoundwellUiLocalization.SetLanguage(language);
+                UnityEngine.Object.Destroy(liveRoot);
+            }
+        }
+
+        private static Rect ScreenBounds(RectTransform element)
+        {
+            var corners = new Vector3[4];
+            element.GetWorldCorners(corners);
+            Vector2 lower = RectTransformUtility.WorldToScreenPoint(null, corners[0]);
+            Vector2 upper = RectTransformUtility.WorldToScreenPoint(null, corners[2]);
+            return Rect.MinMaxRect(lower.x, lower.y, upper.x, upper.y);
         }
 
         [Test]

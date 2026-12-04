@@ -1,58 +1,11 @@
 using NUnit.Framework;
 using Rpg.Soundwell;
 using UnityEngine;
-using UnityEngine.EventSystems;
 
 namespace Rpg.Tests.Editor
 {
     public sealed class RpgMapWorldAtlasHudPanelTests
     {
-        [Test]
-        public void WorldAtlasOpenAndRebuildKeepARealSelectableWithoutTravelOrRest()
-        {
-            var root = new GameObject("AtlasKeyboardFocusProof");
-            EventSystem previousSystem = EventSystem.current;
-            try
-            {
-                var events = root.AddComponent<EventSystem>();
-                EventSystem.current = events;
-                var openButton = new GameObject("Atlas Dock focus", typeof(RectTransform), typeof(UnityEngine.UI.Button));
-                openButton.transform.SetParent(root.transform, false);
-                events.SetSelectedGameObject(openButton);
-
-                using var boot = new RpgMapSceneBootstrapper(
-                    initialMapId: RpgWorldMapId.Soundwell, overrideTileSlices: new Sprite[] { null });
-                using var panel = new RpgMapWorldAtlasHudPanel(root.transform, boot);
-                var facade = boot.Driver.Facade;
-                float minutes = facade.Atmosphere.TimeOfDayMinutes;
-                Assert.IsTrue(panel.Show());
-                GameObject first = events.currentSelectedGameObject;
-                Assert.That(first, Is.Not.Null);
-                Assert.That(first.name, Is.EqualTo("TravelButton"));
-                Assert.That(first.GetComponent<UnityEngine.UI.Button>().IsInteractable(), Is.True);
-                string focusedRoute = first.transform.parent.name;
-
-                panel.Refresh();
-                GameObject rebuilt = events.currentSelectedGameObject;
-                Assert.That(rebuilt, Is.Not.Null);
-                Assert.That(rebuilt, Is.Not.SameAs(first));
-                Assert.That(rebuilt.transform.parent.name, Is.EqualTo(focusedRoute));
-                Assert.That(rebuilt.GetComponent<UnityEngine.UI.Button>().IsInteractable(), Is.True);
-                Assert.That(facade.CurrentMapId, Is.EqualTo(RpgWorldMapId.Soundwell));
-                Assert.That(facade.Atmosphere.TimeOfDayMinutes, Is.EqualTo(minutes));
-                Assert.That(panel.LastCampSaveJson, Is.Empty);
-
-                Assert.IsTrue(panel.Hide());
-                Assert.That(events.currentSelectedGameObject, Is.SameAs(openButton));
-            }
-            finally
-            {
-                UnityEngine.Object.DestroyImmediate(root);
-                if (previousSystem != null)
-                    EventSystem.current = previousSystem;
-            }
-        }
-
         [Test]
         public void WorldAtlasHudPanel_AllFourRegions_ReadableRowsFitAndDoNotMutateWorld()
         {

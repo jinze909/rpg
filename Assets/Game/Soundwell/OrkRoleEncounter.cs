@@ -213,6 +213,7 @@ namespace Rpg.Soundwell
             else if (observedBattle && !ending)
             {
                 ending = true;
+                RpgBattleActionBannerDirector.Instance?.DismissRoleAction(view?.Canvas);
                 submittedActions.Clear();
                 turnSubmittedParty.Clear();
                 SetExchange(party.Beast.Status.IsDead
@@ -483,6 +484,9 @@ namespace Rpg.Soundwell
             if (!CanChoose(option)) return false;
             int index = party.ChoosingRescuerIndex;
             Combatant actor = party.Members[index];
+            var button = option == 0 ? view?.PrimaryButton : view?.SecondaryButton;
+            string caption = button != null
+                ? button.GetComponentInChildren<UnityEngine.UI.Text>()?.text : null;
 
             // Player attacks use the exact native ORK AbilityShortcut.Use path
             // proven by OrkPartyBridge.TryAttackBeast, plus role scaling.
@@ -504,6 +508,7 @@ namespace Rpg.Soundwell
                         false, false, false, true, false, null);
                 if (consumeExposed)
                     party.Beast.Variables.Set("rpg.role.exposed", 0);
+                ShowAcceptedAction(BattleActionBannerKind.Strike, caption);
                 StartCoroutine(Present(actor, party.Beast, null, false));
                 return true;
             }
@@ -572,8 +577,20 @@ namespace Rpg.Soundwell
                 }
             }
 
+            var kind = index == 0 ? BattleActionBannerKind.Guard
+                : index == 2 && option == 1 ? BattleActionBannerKind.Support
+                : BattleActionBannerKind.Resonance;
+            ShowAcceptedAction(kind, caption);
             StartCoroutine(Present(actor, actor, null, true));
             return true;
+        }
+
+        private void ShowAcceptedAction(BattleActionBannerKind kind, string caption)
+        {
+            if (string.IsNullOrWhiteSpace(caption)) return;
+            var intent = view?.Canvas?.transform.Find("Enemy intent") as RectTransform;
+            if (intent != null)
+                RpgBattleActionBannerDirector.Instance?.ShowAction(kind, caption, roleIntent: intent);
         }
 
         private void ShowStartFailure()
@@ -593,6 +610,7 @@ namespace Rpg.Soundwell
             }
 
             aftermath = new SoundwellRescueAftermath(party, layout, art, Leave);
+            RpgBattleActionBannerDirector.Instance?.DismissRoleAction(view.Canvas);
             view.Dispose();
             view = null;
             foreach (LineRenderer line in threatLines)
@@ -612,6 +630,7 @@ namespace Rpg.Soundwell
         {
             if (party == null || IsPresenting || leaving) return;
             leaving = true;
+            RpgBattleActionBannerDirector.Instance?.DismissRoleAction(view?.Canvas);
             party.ResetEncounter();
             GetComponent<TrialFlowController>().ReturnToBootstrap();
         }
@@ -690,6 +709,7 @@ namespace Rpg.Soundwell
 
         private void OnDestroy()
         {
+            RpgBattleActionBannerDirector.Instance?.DismissRoleAction(view?.Canvas);
             aftermath?.Dispose();
             // Restore the owning camera before another scene uses its live
             // pixel-perfect framing; do not resurrect destroyed scene objects.
