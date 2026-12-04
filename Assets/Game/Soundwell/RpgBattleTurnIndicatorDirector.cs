@@ -30,6 +30,7 @@ namespace Rpg.Soundwell
         private GameObject _canvasRoot;
         private Canvas _canvas;
         private RectTransform _panelRect;
+        private readonly Vector3[] _intentCorners = new Vector3[4];
         private RawImage _backdropImage;
         private RawImage _trimTopImage;
         private RawImage _trimBottomImage;
@@ -113,7 +114,69 @@ namespace Rpg.Soundwell
 
         public void RefreshLiveBattleState()
         {
-            RefreshLiveBattleState(IsBattleActive());
+            var cinematic = UnityEngine.Object.FindFirstObjectByType<RpgBattleCinematicsOverlayDirector>();
+            if (cinematic != null && cinematic.IsPlayingStinger)
+            {
+                HideIndicator();
+                return;
+            }
+
+            foreach (var encounter in UnityEngine.Object.FindObjectsByType<OrkRoleEncounter>())
+            {
+                if (!encounter.isActiveAndEnabled || !encounter.IsActive || encounter.Party == null)
+                    continue;
+
+                RectTransform intent = encounter.View?.Canvas?.transform.Find("Enemy intent") as RectTransform;
+                BattleTurnPhase phase = ResolveLivePhase(encounter.EnemyChooserActive,
+                    encounter.Party.ChoosingRescuerIndex >= 0 && !encounter.IsPresenting, encounter.IsExposed);
+                if (intent == null || phase == BattleTurnPhase.Hidden)
+                {
+                    HideIndicator();
+                    return;
+                }
+
+                intent.GetWorldCorners(_intentCorners);
+                Vector2 bottom = RectTransformUtility.WorldToScreenPoint(null, _intentCorners[0]);
+                ApplyObservedPhase(phase, Mathf.Max(TopMarginPx, Screen.height - bottom.y + 4f));
+                return;
+            }
+
+            foreach (var encounter in UnityEngine.Object.FindObjectsByType<WhitewaterDefenseEncounter>())
+            {
+                if (!encounter.isActiveAndEnabled || !encounter.IsActive || !encounter.BattleInProgress)
+                    continue;
+
+                var party = encounter.GetComponent<OrkPartyBridge>();
+                BattleTurnPhase phase = ResolveLivePhase(party != null && party.Beast != null &&
+                    party.Beast.Actions.IsChoosing, encounter.ChoosingRescuerIndex >= 0, false);
+                ApplyObservedPhase(phase, Mathf.Max(TopMarginPx, Screen.height * 0.155f));
+                return;
+            }
+
+            HideIndicator();
+        }
+
+        private void ApplyObservedPhase(BattleTurnPhase phase, float topOffset)
+        {
+            if (phase == BattleTurnPhase.Hidden)
+            {
+                HideIndicator();
+                return;
+            }
+
+            if (_currentPhase != phase ||
+                !string.Equals(_appliedLanguage, SoundwellUiLocalization.Language, StringComparison.Ordinal))
+                SetPhase(phase);
+            _panelRect.anchoredPosition = new Vector2(0f, -topOffset);
+        }
+
+        public static BattleTurnPhase ResolveLivePhase(bool enemyChooser, bool alliedChooser, bool exposed)
+        {
+            if (enemyChooser)
+                return BattleTurnPhase.EnemyPhase;
+            if (alliedChooser)
+                return exposed ? BattleTurnPhase.GuardBreakPhase : BattleTurnPhase.PlayerPhase;
+            return BattleTurnPhase.Hidden;
         }
 
         public void RefreshLiveBattleState(bool battleActive)
@@ -355,33 +418,6 @@ namespace Rpg.Soundwell
             img.texture = _trimTexture;
             img.raycastTarget = false;
             return img;
-        }
-
-        private static bool IsBattleActive()
-        {
-            foreach (var encounter in UnityEngine.Object.FindObjectsByType<OrkRoleEncounter>(FindObjectsSortMode.None))
-            {
-                if (encounter.isActiveAndEnabled && encounter.IsActive)
-                {
-                    return true;
-                }
-            }
-
-            foreach (var encounter in UnityEngine.Object.FindObjectsByType<WhitewaterDefenseEncounter>(FindObjectsSortMode.None))
-            {
-                if (!encounter.isActiveAndEnabled || !encounter.IsActive)
-                {
-                    continue;
-                }
-
-                var party = encounter.GetComponent<OrkPartyBridge>();
-                if (party != null && party.BattleInProgress)
-                {
-                    return true;
-                }
-            }
-
-            return false;
         }
 
         private static Font ResolveFallbackFont()
