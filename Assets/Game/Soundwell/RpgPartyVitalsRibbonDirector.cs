@@ -217,11 +217,16 @@ namespace Rpg.Soundwell
         }
 
         /// <summary>
-        /// Clears explicit test/sync vitals override and returns to automatic visibility detection.
+        /// Clears the ribbon as soon as its authoritative vitals source is gone.
         /// </summary>
         public void ClearOverride()
         {
             hasExplicitVitals = false;
+            currentAlpha = 0f;
+            if (rootGroup != null)
+                rootGroup.alpha = 0f;
+            if (overlayCanvas != null)
+                overlayCanvas.gameObject.SetActive(false);
             customActorName = string.Empty;
             trailHoldTimer = 0f;
             healFlashTimer = 0f;
@@ -242,7 +247,9 @@ namespace Rpg.Soundwell
             RefreshLocalizedLabels(force: false);
             ApplyLayout(safeWidth, safeHeight);
 
-            bool shouldShow = hasExplicitVitals || ShouldAutoDisplay();
+            // A visible room or encounter is not a vitals source. Leave
+            // placeholder values hidden until an authoritative caller sets them.
+            bool shouldShow = hasExplicitVitals;
             float targetAlpha = shouldShow ? 1f : 0f;
             if (dt > 0f)
             {
@@ -320,38 +327,6 @@ namespace Rpg.Soundwell
             DestroyAsset(ref bellTexture);
         }
 
-        private static bool ShouldAutoDisplay()
-        {
-            if (RpgStageWorld.FindVisibleWorld() != null)
-            {
-                return true;
-            }
-
-            foreach (OrkRoleEncounter roleEncounter in UnityEngine.Object.FindObjectsByType<OrkRoleEncounter>())
-            {
-                if (roleEncounter != null && roleEncounter.isActiveAndEnabled && roleEncounter.IsActive)
-                {
-                    return true;
-                }
-            }
-
-            foreach (WhitewaterDefenseEncounter defenseEncounter in UnityEngine.Object.FindObjectsByType<WhitewaterDefenseEncounter>())
-            {
-                if (defenseEncounter == null || !defenseEncounter.isActiveAndEnabled || !defenseEncounter.IsActive)
-                {
-                    continue;
-                }
-
-                OrkPartyBridge party = defenseEncounter.GetComponent<OrkPartyBridge>();
-                if (party != null && party.BattleInProgress)
-                {
-                    return true;
-                }
-            }
-
-            return false;
-        }
-
         private void EnsureVisuals()
         {
             if (overlayCanvas != null)
@@ -364,7 +339,6 @@ namespace Rpg.Soundwell
 
             overlayCanvas = canvasGo.AddComponent<Canvas>();
             overlayCanvas.renderMode = RenderMode.ScreenSpaceOverlay;
-            overlayCanvas.overrideSorting = true;
             overlayCanvas.sortingOrder = OverlaySortingOrder;
             overlayCanvas.pixelPerfect = true;
 

@@ -68,6 +68,43 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void EvidenceLabelsRemainReadableDuringControllerFocusAndPress()
+        {
+            foreach (bool onLocation in new[] { false, true })
+            {
+                var inquiry = new M02BridgeInquiry();
+                inquiry.Begin();
+                view = new M02BridgeInquiryView(root.transform, inquiry, _ => { }, onLocation: onLocation);
+                var buttons = new[] { view.GetEvidenceButton(0), view.GetEvidenceButton(1),
+                    view.GetEvidenceButton(2), view.ContinueButton };
+                foreach (var button in buttons)
+                {
+                    var palette = button.colors;
+                    var label = button.GetComponentInChildren<UnityEngine.UI.Text>().color;
+                    float ink = RelativeLuminance(label);
+                    string description = button.name + " onLocation=" + onLocation;
+                    foreach (var fill in new[] { palette.normalColor, palette.highlightedColor,
+                        palette.selectedColor, palette.pressedColor })
+                    {
+                        Assert.That((ink + 0.05f) / (RelativeLuminance(fill) + 0.05f),
+                            Is.GreaterThanOrEqualTo(4.5f), description + " should keep the label readable.");
+                    }
+                    Assert.That(RelativeLuminance(palette.selectedColor) -
+                        RelativeLuminance(palette.normalColor), Is.GreaterThan(0.045f),
+                        description + " still needs a visible controller-focus cue.");
+                }
+                view.Dispose();
+                view = null;
+            }
+        }
+
+        private static float RelativeLuminance(Color color)
+        {
+            Color linear = color.linear;
+            return linear.r * 0.2126f + linear.g * 0.7152f + linear.b * 0.0722f;
+        }
+
+        [Test]
         public void GamepadFocusPrefersUnreadCluesThenContinueWithoutRevealingAnyForFree()
         {
             var inquiry = new M02BridgeInquiry();

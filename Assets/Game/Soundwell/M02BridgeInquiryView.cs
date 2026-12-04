@@ -202,6 +202,10 @@ namespace Rpg.Soundwell
                 continueButton.onClick.AddListener(Advance);
             }
 
+            foreach (var button in clueButtons)
+                ApplyEvidenceFocusPalette(button);
+            ApplyEvidenceFocusPalette(continueButton);
+
             LayoutForViewportAspect((float)Mathf.Max(1, Screen.width) /
                 Mathf.Max(1, Screen.height));
             // On location the scene is read a page at a time at full size,
@@ -214,6 +218,17 @@ namespace Rpg.Soundwell
             }
             Refresh();
             SoundwellUiLocalization.Changed += Refresh;
+        }
+
+        private static void ApplyEvidenceFocusPalette(Button button)
+        {
+            // Keep the brass cue without washing out the fixed pale label
+            // when focus moves to the next unread clue with a controller.
+            var colors = button.colors;
+            colors.highlightedColor = Color.Lerp(ButtonFill, SoundwellUiTheme.CardAccentColor, 0.19f);
+            colors.selectedColor = Color.Lerp(ButtonFill, SoundwellUiTheme.CardAccentColor, 0.29f);
+            colors.pressedColor = Color.Lerp(ButtonFill, SoundwellUiTheme.CardAccentColor, 0.24f);
+            button.colors = colors;
         }
 
         public Button GetEvidenceButton(int index)

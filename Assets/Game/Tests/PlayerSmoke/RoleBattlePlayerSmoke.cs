@@ -104,6 +104,15 @@ namespace Rpg.Soundwell
                     encounter.TargetIndex == threatened && !encounter.IsPresenting,
                 "The unanswered lunge changed before the threat frame.");
             yield return Frame("threat", validateThreat: threatened);
+            stage = "visible player phase after the opening stinger";
+            var indicator = RpgBattleTurnIndicatorDirector.Instance;
+            Require(indicator != null, "No phase ribbon is registered in the player.");
+            while (!indicator.IsIndicatorVisible || indicator.CurrentPhase != BattleTurnPhase.PlayerPhase)
+                yield return null;
+            AssertPhaseBelowIntent(indicator);
+            yield return Frame("player-phase");
+
+            stage = "visible enemy phase while the lunge plays";
             while (encounter.PendingThreat == OrkRoleEncounter.Threat.Lunge)
                 yield return UseTurn();
             Require(encounter.PendingThreat == OrkRoleEncounter.Threat.Howl, "Lunge never resolved into a howl.");
@@ -114,6 +123,10 @@ namespace Rpg.Soundwell
                     $"Lunge on slot {threatened}, slot {i} HP {before[i]} -> {wounded[i]}.");
             Debug.Log($"Role battle lunge: slot {threatened} HP {before[threatened]} -> {wounded[threatened]}.");
             yield return Frame("wounded");
+            while (!indicator.IsIndicatorVisible || indicator.CurrentPhase != BattleTurnPhase.EnemyPhase)
+                yield return null;
+            AssertPhaseBelowIntent(indicator);
+            yield return Frame("enemy-phase");
 
             stage = "muffled howl";
             bool sawInterruption = false;
@@ -176,6 +189,22 @@ namespace Rpg.Soundwell
                 yield return Click(command);
             else
                 yield return null;
+        }
+
+        private void AssertPhaseBelowIntent(RpgBattleTurnIndicatorDirector indicator)
+        {
+            var badge = indicator.IndicatorCanvas.transform.Find("BattleTurnIndicatorPanel") as RectTransform;
+            var intent = encounter.View.Canvas.transform.Find("Enemy intent") as RectTransform;
+            Require(badge != null && intent != null, "Missing phase badge or enemy-intent bar.");
+            var corners = new Vector3[4];
+            intent.GetWorldCorners(corners);
+            float intentBottom = RectTransformUtility.WorldToScreenPoint(null, corners[0]).y;
+            badge.GetWorldCorners(corners);
+            Vector2 lowerLeft = RectTransformUtility.WorldToScreenPoint(null, corners[0]);
+            Vector2 upperRight = RectTransformUtility.WorldToScreenPoint(null, corners[2]);
+            Require(lowerLeft.x >= 0f && lowerLeft.y >= 0f &&
+                    upperRight.x <= Screen.width && upperRight.y < intentBottom,
+                "The phase badge must be fully visible below, not inside, enemy intent.");
         }
 
         private void AssertThreatInViewport(int threatened)

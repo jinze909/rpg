@@ -38,6 +38,20 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void PlaceholderAndClearedVitalsNeverAppear()
+        {
+            director.AdvanceSimulation(0.25f, 960f, 540f);
+            Assert.That(director.CurrentAlpha, Is.Zero);
+            Assert.That(director.OverlayCanvas.gameObject.activeSelf, Is.False);
+            director.SetVitals(27, 40, 3, 5);
+            director.AdvanceSimulation(0.25f, 960f, 540f);
+            Assert.That(director.CurrentAlpha, Is.GreaterThan(0f));
+            director.ClearOverride();
+            Assert.That(director.CurrentAlpha, Is.Zero);
+            Assert.That(director.OverlayCanvas.gameObject.activeSelf, Is.False);
+        }
+
+        [Test]
         public void OverlayCanvas_IsNonBlockingAndUsesPointFilteredPixelGlyphs()
         {
             director.SetVitals(80, 100, 30, 40);
@@ -45,7 +59,8 @@ namespace Rpg.Tests.Editor
 
             Assert.That(director.OverlayCanvas, Is.Not.Null);
             Assert.That(director.OverlayCanvas.renderMode, Is.EqualTo(RenderMode.ScreenSpaceOverlay));
-            Assert.That(director.OverlayCanvas.overrideSorting, Is.True);
+            Assert.That(director.OverlayCanvas.isRootCanvas, Is.True);
+            Assert.That(director.OverlayCanvas.sortingOrder, Is.EqualTo(540));
             Assert.That(director.OverlayCanvas.GetComponent<GraphicRaycaster>(), Is.Null);
 
             Graphic[] graphics = director.OverlayCanvas.GetComponentsInChildren<Graphic>(includeInactive: true);

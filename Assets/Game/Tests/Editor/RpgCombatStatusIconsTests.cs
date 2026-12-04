@@ -64,6 +64,29 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void AdvanceTurn_DecrementsCountersHighlightsLastTurnAndHidesWhenEmpty()
+        {
+            _director.SetStatus(CombatStatusBadgeKind.GuardUp, 2);
+            _director.SetStatus(CombatStatusBadgeKind.Broken, 1);
+
+            Assert.That(_director.HasStatus(CombatStatusBadgeKind.GuardUp), Is.True);
+            Assert.That(_director.GetRemainingTurns(CombatStatusBadgeKind.GuardUp), Is.EqualTo(2));
+            Assert.That(_director.GetRemainingTurns(CombatStatusBadgeKind.Broken), Is.EqualTo(1));
+
+            _director.AdvanceTurn();
+            Assert.That(_director.HasStatus(CombatStatusBadgeKind.Broken), Is.False);
+            Assert.That(_director.GetRemainingTurns(CombatStatusBadgeKind.GuardUp), Is.EqualTo(1));
+            Assert.That(_director.ActiveBadgeCount, Is.EqualTo(1));
+            Assert.That(_director.IsStripVisible, Is.True);
+
+            _director.StepBadges(0.08f);
+
+            _director.AdvanceTurn();
+            Assert.That(_director.ActiveBadgeCount, Is.EqualTo(0));
+            Assert.That(_director.IsStripVisible, Is.False);
+        }
+
+        [Test]
         public void SetStatusAndStep_BuildsNonBlockingPointFilteredBadgesAndCleansUp()
         {
             _director.SetStatus(CombatStatusBadgeKind.GuardUp, 2);
