@@ -3,7 +3,11 @@ using UnityEngine;
 
 namespace Rpg.Soundwell
 {
-    /// <summary>One compact command surface for the live ORK encounter.</summary>
+    /// <summary>
+    /// One compact command surface for the live ORK encounter, with framed
+    /// pixel-RPG health bars, delayed trailing damage gauges, top sheen
+    /// highlights, low-HP warning tints, and active-rescuer backing plates.
+    /// </summary>
     public sealed class RoleCombatView : IDisposable
     {
         private readonly GameObject canvasObject;
@@ -11,8 +15,13 @@ namespace Rpg.Soundwell
         private readonly RectTransform bottom;
         private readonly UnityEngine.UI.Text threat;
         private readonly UnityEngine.UI.Text exchange;
+        private readonly UnityEngine.UI.Image[] cardPlates = new UnityEngine.UI.Image[3];
         private readonly UnityEngine.UI.Text[] cards = new UnityEngine.UI.Text[4];
+        private readonly UnityEngine.UI.Image[] healthTracks = new UnityEngine.UI.Image[4];
+        private readonly UnityEngine.UI.Image[] healthTrails = new UnityEngine.UI.Image[4];
         private readonly UnityEngine.UI.Image[] healthBars = new UnityEngine.UI.Image[4];
+        private readonly UnityEngine.UI.Image[] healthSheens = new UnityEngine.UI.Image[4];
+        private readonly float[] displayedTrailRatios = { 1f, 1f, 1f, 1f };
         private readonly UnityEngine.UI.Button[] commands = new UnityEngine.UI.Button[3];
         private readonly UnityEngine.UI.Text[] captions = new UnityEngine.UI.Text[3];
         private readonly OrkRoleEncounter encounter;
@@ -30,6 +39,22 @@ namespace Rpg.Soundwell
         public UnityEngine.UI.Text ThreatLabel => threat;
         public UnityEngine.UI.Text ExchangeLabel => exchange;
         public bool IsDisposed => disposed || CanvasDestroyed();
+
+        /// <summary>
+        /// Advances a trailing damage gauge ratio: snaps up immediately on heal
+        /// and drains smoothly toward a lower HP ratio after damage.
+        /// </summary>
+        public static float EvaluateTrailRatio(float currentTrail, float targetRatio, float deltaTime)
+        {
+            if (float.IsNaN(targetRatio) || float.IsInfinity(targetRatio))
+                return 0f;
+            float target = Mathf.Clamp01(targetRatio);
+            if (float.IsNaN(currentTrail) || float.IsInfinity(currentTrail) || currentTrail <= target)
+                return target;
+            if (float.IsNaN(deltaTime) || float.IsInfinity(deltaTime) || deltaTime <= 0f)
+                return Mathf.Clamp01(currentTrail);
+            return Mathf.MoveTowards(Mathf.Clamp01(currentTrail), target, deltaTime * 0.65f);
+        }
 
         public RoleCombatView(Transform parent, OrkRoleEncounter encounter)
         {
@@ -54,15 +79,63 @@ namespace Rpg.Soundwell
             threat = SoundwellUiTheme.CreateLabel(top, 18, Vector2.zero, new Vector2(850, 48), Color.white);
             threat.alignment = TextAnchor.MiddleCenter;
             exchange = SoundwellUiTheme.CreateLabel(bottom, 15, new Vector2(0, 50), new Vector2(850, 32), Color.white);
+
+            // Subtle backing plates highlight whichever rescuer is currently choosing.
+            for (int i = 0; i < cardPlates.Length; i++)
+            {
+                var plate = new GameObject("ORK rescuer plate " + i, typeof(RectTransform), typeof(UnityEngine.UI.Image));
+                plate.transform.SetParent(bottom, false);
+                cardPlates[i] = plate.GetComponent<UnityEngine.UI.Image>();
+                cardPlates[i].color = new Color(0.10f, 0.14f, 0.17f, 0.45f);
+                cardPlates[i].raycastTarget = false;
+                var plateOutline = plate.AddComponent<UnityEngine.UI.Outline>();
+                plateOutline.effectColor = new Color(0.45f, 0.42f, 0.34f, 0.45f);
+                plateOutline.effectDistance = Vector2.one;
+            }
+
             for (int i = 0; i < 4; i++)
             {
                 RectTransform parentPanel = i == 3 ? top : bottom;
                 cards[i] = SoundwellUiTheme.CreateLabel(parentPanel, 15, Vector2.zero, new Vector2(250, 24), Color.white);
+
+                // Framed dark recessed HP track.
+                var track = new GameObject("ORK health track " + i, typeof(RectTransform), typeof(UnityEngine.UI.Image));
+                track.transform.SetParent(parentPanel, false);
+                healthTracks[i] = track.GetComponent<UnityEngine.UI.Image>();
+                healthTracks[i].color = new Color(0.06f, 0.08f, 0.10f, 0.96f);
+                healthTracks[i].raycastTarget = false;
+                var trackOutline = track.AddComponent<UnityEngine.UI.Outline>();
+                trackOutline.effectColor = new Color(0.56f, 0.48f, 0.34f, 0.85f);
+                trackOutline.effectDistance = Vector2.one;
+
+                // Delayed trailing damage bar (left-aligned inside the track).
+                var trail = new GameObject("ORK health trail " + i, typeof(RectTransform), typeof(UnityEngine.UI.Image));
+                trail.transform.SetParent(track.transform, false);
+                healthTrails[i] = trail.GetComponent<UnityEngine.UI.Image>();
+                healthTrails[i].color = new Color(0.98f, 0.86f, 0.56f, 0.92f);
+                healthTrails[i].raycastTarget = false;
+                ConfigureLeftFill(healthTrails[i].rectTransform);
+
+                // Live HP fill bar (left-aligned inside the track).
                 var bar = new GameObject("ORK health " + i, typeof(RectTransform), typeof(UnityEngine.UI.Image));
-                bar.transform.SetParent(parentPanel, false);
+                bar.transform.SetParent(track.transform, false);
                 healthBars[i] = bar.GetComponent<UnityEngine.UI.Image>();
                 healthBars[i].color = i == 3 ? new Color(0.88f, 0.34f, 0.31f) : new Color(0.34f, 0.78f, 0.65f);
                 healthBars[i].raycastTarget = false;
+                ConfigureLeftFill(healthBars[i].rectTransform);
+
+                // Crisp 2px top sheen strip for retro pixel-RPG bar depth.
+                var sheen = new GameObject("ORK health sheen " + i, typeof(RectTransform), typeof(UnityEngine.UI.Image));
+                sheen.transform.SetParent(bar.transform, false);
+                healthSheens[i] = sheen.GetComponent<UnityEngine.UI.Image>();
+                healthSheens[i].color = new Color(1f, 1f, 1f, 0.28f);
+                healthSheens[i].raycastTarget = false;
+                var sheenRect = healthSheens[i].rectTransform;
+                sheenRect.anchorMin = new Vector2(0f, 1f);
+                sheenRect.anchorMax = new Vector2(1f, 1f);
+                sheenRect.pivot = new Vector2(0.5f, 1f);
+                sheenRect.offsetMin = new Vector2(0f, -2f);
+                sheenRect.offsetMax = Vector2.zero;
             }
             for (int i = 0; i < commands.Length; i++)
             {
@@ -79,6 +152,14 @@ namespace Rpg.Soundwell
             Layout();
         }
 
+        private static void ConfigureLeftFill(RectTransform rect)
+        {
+            rect.anchorMin = new Vector2(0f, 0.5f);
+            rect.anchorMax = new Vector2(0f, 0.5f);
+            rect.pivot = new Vector2(0f, 0.5f);
+            rect.anchoredPosition = new Vector2(1f, 0f);
+        }
+
         private bool CanvasDestroyed() => canvasObject == null || canvas == null;
 
         private bool IsDestroyedExternally()
@@ -87,7 +168,7 @@ namespace Rpg.Soundwell
                 return true;
             for (int i = 0; i < cards.Length; i++)
             {
-                if (cards[i] == null || healthBars[i] == null)
+                if (cards[i] == null || healthBars[i] == null || healthTracks[i] == null || healthTrails[i] == null)
                     return true;
             }
             for (int i = 0; i < commands.Length; i++)
@@ -149,9 +230,8 @@ namespace Rpg.Soundwell
         {
             if (disposed || IsDestroyedExternally())
                 return;
-            // The shared Expand fit keeps the full 540 height on a very wide,
-            // short window, leaving vertical room for the arena.
-            SoundwellUiTheme.FitReferenceArea(scaler);
+            // A very wide, short window must still leave vertical room for the arena.
+            scaler.matchWidthOrHeight = Screen.width * 9f > Screen.height * 16f ? 1f : 0.5f;
             Canvas.ForceUpdateCanvases();
             var canvasRect = canvas.transform as RectTransform;
             float rawWidth = canvasRect != null ? canvasRect.rect.width - 20f : 940f;
@@ -168,19 +248,27 @@ namespace Rpg.Soundwell
                 child.anchorMin = child.anchorMax = new Vector2(0.5f, 0f);
             threat.rectTransform.anchoredPosition = new Vector2(0, -26);
             threat.rectTransform.sizeDelta = new Vector2(width - 20, 44);
-            cards[3].rectTransform.anchoredPosition = new Vector2(0, -60);
-            healthBars[3].rectTransform.anchoredPosition = new Vector2(0, -76);
+            cards[3].rectTransform.anchoredPosition = new Vector2(0, -58);
+            healthTracks[3].rectTransform.anchoredPosition = new Vector2(0, -75);
+            healthTracks[3].rectTransform.sizeDelta = new Vector2(width * 0.55f, 10f);
             for (int i = 0; i < 3; i++)
             {
                 float x = (i - 1) * width / 3f;
-                cards[i].rectTransform.anchoredPosition = new Vector2(x, 83);
-                cards[i].rectTransform.sizeDelta = new Vector2(width / 3f - 12, 25);
-                healthBars[i].rectTransform.anchoredPosition = new Vector2(x, 67);
+                float slotWidth = width / 3f - 12f;
+                if (cardPlates[i] != null)
+                {
+                    cardPlates[i].rectTransform.anchoredPosition = new Vector2(x, 76f);
+                    cardPlates[i].rectTransform.sizeDelta = new Vector2(slotWidth, 40f);
+                }
+                cards[i].rectTransform.anchoredPosition = new Vector2(x, 84f);
+                cards[i].rectTransform.sizeDelta = new Vector2(slotWidth, 25f);
+                healthTracks[i].rectTransform.anchoredPosition = new Vector2(x, 66f);
+                healthTracks[i].rectTransform.sizeDelta = new Vector2(Mathf.Max(40f, width / 3f - 24f), 9f);
                 var buttonRect = commands[i].GetComponent<RectTransform>();
                 if (buttonRect != null)
                 {
                     buttonRect.anchoredPosition = new Vector2(x, 25);
-                    buttonRect.sizeDelta = new Vector2(width / 3f - 12, 38);
+                    buttonRect.sizeDelta = new Vector2(slotWidth, 38);
                 }
             }
             exchange.rectTransform.anchoredPosition = new Vector2(0, 119);
@@ -237,7 +325,8 @@ namespace Rpg.Soundwell
                         : (zh ? "蓄力猛扑 → " : "CHARGED LUNGE → ") + RoleName(encounter.TargetIndex, zh);
                 exchange.text = lastExchange ?? string.Empty;
             }
-            float width = bottom.sizeDelta.x;
+
+            float dt = Time.unscaledDeltaTime;
             for (int i = 0; i < cards.Length; i++)
             {
                 var actor = i == 3 ? encounter.Party.Beast : encounter.Party.Members[i];
@@ -245,11 +334,42 @@ namespace Rpg.Soundwell
                     continue;
                 int hp = actor.Status[1].GetValue();
                 int max = Mathf.Max(1, actor.Status[1].GetMaxValue());
+                float ratio = Mathf.Clamp01((float)hp / max);
+                displayedTrailRatios[i] = EvaluateTrailRatio(displayedTrailRatios[i], ratio, dt);
+
                 cards[i].font = font;
                 cards[i].text = (i == 3 ? (zh ? "借声兽" : "Echo beast") : RoleName(i, zh)) + "  " + hp + "/" + max;
-                cards[i].color = i == active ? new Color(1f, 0.82f, 0.40f) : Color.white;
-                healthBars[i].rectTransform.sizeDelta = new Vector2(
-                    (i == 3 ? width * 0.55f : width / 3f - 24f) * Mathf.Clamp01((float)hp / max), 5);
+                bool isActiveRescuer = i < 3 && i == active && !ending;
+                cards[i].color = isActiveRescuer ? new Color(1f, 0.85f, 0.44f) : Color.white;
+
+                if (i < cardPlates.Length && cardPlates[i] != null)
+                {
+                    cardPlates[i].color = isActiveRescuer
+                        ? new Color(0.20f, 0.17f, 0.10f, 0.78f)
+                        : new Color(0.08f, 0.11f, 0.14f, 0.36f);
+                    var outline = cardPlates[i].GetComponent<UnityEngine.UI.Outline>();
+                    if (outline != null)
+                        outline.effectColor = isActiveRescuer
+                            ? new Color(0.94f, 0.76f, 0.38f, 0.92f)
+                            : new Color(0.42f, 0.40f, 0.34f, 0.32f);
+                }
+
+                float innerMaxW = Mathf.Max(4f, healthTracks[i].rectTransform.sizeDelta.x - 2f);
+                float fillH = Mathf.Max(4f, healthTracks[i].rectTransform.sizeDelta.y - 2f);
+                healthTrails[i].rectTransform.sizeDelta = new Vector2(innerMaxW * displayedTrailRatios[i], fillH);
+                healthBars[i].rectTransform.sizeDelta = new Vector2(innerMaxW * ratio, fillH);
+                if (i == 3)
+                {
+                    healthBars[i].color = encounter.IsExposed
+                        ? new Color(0.96f, 0.62f, 0.24f)
+                        : new Color(0.88f, 0.34f, 0.31f);
+                }
+                else
+                {
+                    healthBars[i].color = ratio <= 0.35f
+                        ? new Color(0.92f, 0.42f, 0.28f)
+                        : new Color(0.34f, 0.78f, 0.65f);
+                }
             }
             string[] pair = Commands(active, zh);
             bool beastDead = encounter.Party.Beast.Status != null && encounter.Party.Beast.Status.IsDead;
