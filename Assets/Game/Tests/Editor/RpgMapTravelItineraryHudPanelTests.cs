@@ -1,17 +1,29 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using NUnit.Framework;
 using Rpg.Soundwell;
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.EventSystems;
+using UnityEngine.TestTools;
 
 namespace Rpg.Tests.Editor
 {
     public sealed class RpgMapTravelItineraryHudPanelTests
     {
-        [Test]
-        public void TravelItineraryHudPanel_DirectionalFocusStaysInPanelAndReturnsOnClose()
+        [UnityTest]
+        public IEnumerator TravelItineraryHudPanel_DirectionalFocusStaysInPanelAndReturnsOnClose()
+        {
+            // EventSystem.Current is populated by enabling a live EventSystem.
+            // A detached Edit Mode instance can accept SetSelectedGameObject
+            // without ever becoming the scene's registered system.
+            yield return new EnterPlayMode(expectDomainReload: true);
+            yield return VerifyItineraryDirectionalFocus();
+            yield return new ExitPlayMode();
+        }
+
+        private static IEnumerator VerifyItineraryDirectionalFocus()
         {
             var root = new GameObject("Itinerary directional input");
             var previousSystem = EventSystem.current;
@@ -21,11 +33,15 @@ namespace Rpg.Tests.Editor
                 EventSystem.current = events;
                 var opener = new GameObject("Prior menu selection", typeof(RectTransform), typeof(Button));
                 opener.transform.SetParent(root.transform, false);
-                events.SetSelectedGameObject(opener);
                 using (var boot = new RpgMapSceneBootstrapper(
                     initialMapId: RpgWorldMapId.Soundwell, overrideTileSlices: new Sprite[] { null }))
                 using (var panel = new RpgMapTravelItineraryHudPanel(root.transform, boot))
                 {
+                    yield return null;
+                    EventSystem.current = events;
+                    Assert.AreSame(events, EventSystem.current,
+                        "The menu must use the registered scene EventSystem.");
+                    events.SetSelectedGameObject(opener);
                     var facade = boot.Driver.Facade;
                     int silver = facade.BountyAndSupply.SaltSilverBalance;
                     float clock = facade.Atmosphere.TimeOfDayMinutes;
