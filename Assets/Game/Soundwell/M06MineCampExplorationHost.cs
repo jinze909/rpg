@@ -21,6 +21,7 @@ namespace Rpg.Soundwell
         private readonly Action<string, int> setInt;
         private readonly M06MineCampMapLayout layout;
         private readonly RpgLargeMapChunkRenderer chunkRenderer;
+        private readonly RpgMapDecorRenderer decorRenderer;
         private readonly RpgLargeMapMinimapAndBeaconHud minimapHud;
         private readonly RpgMapActorVisualBinder heroVisual;
         private readonly RpgMapActorVisualBinder shenLiVisual;
@@ -38,6 +39,8 @@ namespace Rpg.Soundwell
 
         public M06MineCampMapLayout Layout => layout;
         public RpgLargeMapChunkRenderer ChunkRenderer => chunkRenderer;
+        /// <summary>The camp's tents, shelters, crates and fires (Old Guard dusk atlas).</summary>
+        public RpgMapDecorRenderer DecorRenderer => decorRenderer;
         public RpgLargeMapMinimapAndBeaconHud MinimapHud => minimapHud;
         public RpgMapActorVisualBinder HeroVisual => heroVisual;
         public RpgMapActorVisualBinder ShenLiVisual => shenLiVisual;
@@ -97,6 +100,8 @@ namespace Rpg.Soundwell
             // world objects without giving Unity a second ORK fact store.
             RpgPixelArtManifest art = RpgPixelArtManifest.LoadDefault();
             chunkRenderer = RpgLargeMapChunkRenderer.BuildForMineCamp(parent, layout);
+            decorRenderer = RpgMapDecorRenderer.Build(chunkRenderer.RootObject.transform,
+                layout.Decor, RpgStageAtlas.OldGuardTexturePath, RpgStageAtlas.OldGuardDataPath);
             minimapHud = RpgLargeMapMinimapAndBeaconHud.BuildForMineCamp(parent, layout);
             Transform actors = chunkRenderer.RootObject.transform;
             heroVisual = new RpgMapActorVisualBinder(
@@ -587,6 +592,7 @@ namespace Rpg.Soundwell
             heroVisual?.Dispose();
             shenLiVisual?.Dispose();
             minimapHud?.Dispose();
+            decorRenderer?.Dispose();
             chunkRenderer?.Dispose();
             SoundwellUiTheme.SafeDestroyCanvas(hudCanvasObject);
         }

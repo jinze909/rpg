@@ -545,7 +545,8 @@ namespace Rpg.Soundwell
         {
             switch ((SoundwellTileKind)tileId)
             {
-                case SoundwellTileKind.FloorPlain: return new Color32(54, 62, 72, 255);
+                case SoundwellTileKind.FloorPlain:
+                case SoundwellTileKind.Footprint: return new Color32(54, 62, 72, 255);
                 case SoundwellTileKind.FloorCracked: return new Color32(48, 55, 64, 255);
                 case SoundwellTileKind.FloorPuddle: return new Color32(40, 58, 76, 255);
                 case SoundwellTileKind.FloorMoss: return new Color32(48, 66, 62, 255);
