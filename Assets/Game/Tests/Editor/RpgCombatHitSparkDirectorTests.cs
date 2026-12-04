@@ -38,7 +38,7 @@ namespace Rpg.Tests.Editor
 
             Assert.That(_director.SparkCanvas, Is.Not.Null);
             Assert.That(_director.SparkCanvas.renderMode, Is.EqualTo(RenderMode.ScreenSpaceOverlay));
-            Assert.That(_director.SparkCanvas.overrideSorting, Is.True);
+            Assert.That(_director.SparkCanvas.isRootCanvas, Is.True);
             Assert.That(_director.SparkCanvas.GetComponent<GraphicRaycaster>(), Is.Null);
             Assert.That(_director.IsOverlayActive, Is.True);
             Assert.That(_director.IsFlashActive, Is.True);

@@ -66,6 +66,42 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void SearchingFromTheMineGateDoesNotReadDistantJourneyFacts()
+        {
+            var root = new GameObject("M06 distant prompts");
+            var values = new Dictionary<string, int>();
+            SeedVerifiedM05Arrival(values);
+            Func<string, int> read = Reader(values);
+            int landingReads = 0;
+            try
+            {
+                using (var host = new M06MineCampExplorationHost(root.transform, key =>
+                {
+                    if (key == M05LandingFacts.ConfirmedKey) landingReads++;
+                    return read(key);
+                }, (key, value) => values[key] = value))
+                {
+                    landingReads = 0;
+                    Assert.That(host.FindNearbyInteractableTriggerId(), Is.Null);
+                    Assert.That(landingReads, Is.Zero);
+
+                    Assert.That(host.TryPlaceAtWalkableTile(new Vector2Int(42, 12)), Is.True);
+                    landingReads = 0;
+                    Assert.That(host.FindNearbyInteractableTriggerId(), Is.EqualTo("m06.recon.escort-schedule"));
+                    Assert.That(landingReads, Is.EqualTo(1), "Only the nearby clue should verify the landing.");
+
+                    values[M05LandingFacts.ConfirmedKey] = 0;
+                    Assert.That(host.FindNearbyInteractableTriggerId(), Is.Null,
+                        "A nearby clue must still honor live landing eligibility.");
+                }
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
         public void PumpPromptShowsTheGameplayInteractionKeysInBothLanguages()
         {
             var values = new Dictionary<string, int>();
