@@ -151,7 +151,17 @@ namespace Rpg.Soundwell
                 yield return UseTurn();
             int previous = EnemyHealth();
             Require(encounter.IsExposed && previous >= 10, "Missing full punish window.");
+            string commandCaption = encounter.View.PrimaryButton.GetComponentInChildren<Text>().text;
             yield return Click(encounter.View.PrimaryButton);
+            var callout = RpgBattleActionBannerDirector.Instance;
+            Require(callout != null && callout.IsBannerVisible && callout.CurrentLabelText == commandCaption,
+                "The accepted heavy strike must show its actual localized button name.");
+            Require(!encounter.Choose(0), "A repeated command during the same exchange must be rejected.");
+            while (callout.IsBannerVisible && callout.CurrentAlpha < 0.85f)
+                yield return null;
+            AssertCalloutBelowCombatHud(callout, indicator);
+            yield return Frame("accepted-heavy-strike");
+            Debug.Log($"RPG_ROLE_ACTION_CALLOUT_VALIDATED {width}x{height} {commandCaption}");
             // In ORK classic turn mode, the role bonus lands immediately while
             // the queued base attack resolves once the remaining non-damaging
             // rescuer (support, slot 2) submits their turn to finish the round.
@@ -169,6 +179,7 @@ namespace Rpg.Soundwell
             stage = "retreat to the visible entry";
             while (!encounter.View.RetreatButton.IsInteractable()) yield return null;
             yield return Click(encounter.View.RetreatButton);
+            Require(!callout.IsBannerVisible, "A retreat must clear the encounter callout.");
             while (SceneManager.GetActiveScene().name != SoundwellEntrance.BootstrapSceneName)
                 yield return null;
             Debug.Log($"RPG_ROLE_BATTLE_VALIDATED {width}x{height} lungeDamage={before[threatened] - wounded[threatened]} " +
@@ -208,6 +219,31 @@ namespace Rpg.Soundwell
             Require(lowerLeft.x >= 0f && lowerLeft.y >= 0f &&
                     upperRight.x <= Screen.width && upperRight.y < intentBottom,
                 "The phase badge must be fully visible below, not inside, enemy intent.");
+        }
+
+        private void AssertCalloutBelowCombatHud(RpgBattleActionBannerDirector callout,
+            RpgBattleTurnIndicatorDirector indicator)
+        {
+            var intent = encounter.View.Canvas.transform.Find("Enemy intent") as RectTransform;
+            Require(intent != null && callout.IsBannerVisible,
+                "The accepted action callout expired before its captured frame.");
+            var corners = new Vector3[4];
+            intent.GetWorldCorners(corners);
+            float intentBottom = RectTransformUtility.WorldToScreenPoint(null, corners[0]).y;
+            callout.BannerRect.GetWorldCorners(corners);
+            Vector2 lowerLeft = RectTransformUtility.WorldToScreenPoint(null, corners[0]);
+            Vector2 upperRight = RectTransformUtility.WorldToScreenPoint(null, corners[2]);
+            Require(lowerLeft.x >= 0f && lowerLeft.y >= 0f && upperRight.x <= Screen.width &&
+                    upperRight.y <= intentBottom - 34f,
+                "The action callout must remain fully visible below the enemy intent and phase strip.");
+            if (indicator.IsIndicatorVisible)
+            {
+                var badge = indicator.IndicatorCanvas.transform.Find("BattleTurnIndicatorPanel") as RectTransform;
+                Require(badge != null, "The visible phase indicator must have a panel.");
+                badge.GetWorldCorners(corners);
+                Require(upperRight.y < RectTransformUtility.WorldToScreenPoint(null, corners[0]).y,
+                    "The action callout must not overlap the visible phase badge.");
+            }
         }
 
         private void AssertThreatInViewport(int threatened)
