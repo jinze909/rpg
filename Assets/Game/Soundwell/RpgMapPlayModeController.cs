@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Unity.Profiling;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -32,6 +33,11 @@ namespace Rpg.Soundwell
     /// </summary>
     public sealed class RpgMapPlayModeController : MonoBehaviour
     {
+        internal static readonly ProfilerMarker StepWorldFrameMarker =
+            new ProfilerMarker("Rpg.RpgMapPlayModeController.StepWorldFrame");
+        internal static readonly ProfilerMarker RefreshExplorationHudMarker =
+            new ProfilerMarker("Rpg.RpgMapPlayModeController.RefreshExplorationHud");
+
         [SerializeField] private RpgWorldMapId initialMapId = RpgWorldMapId.Soundwell;
         [SerializeField] private bool autoInitializeOnStart = true;
 
@@ -325,16 +331,23 @@ namespace Rpg.Soundwell
                 }
             }
 
-            RpgMapEffectiveExplorationModifiers mods = _menuRouter.StepFrameWithModalGuard(
-                wasModalOpen ? Vector2.zero : frame.Move,
-                wasModalOpen ? 0f : deltaSeconds,
-                !wasModalOpen && frame.Sprint,
-                !wasModalOpen && frame.InteractPressed);
+            RpgMapEffectiveExplorationModifiers mods;
+            using (StepWorldFrameMarker.Auto())
+            {
+                mods = _menuRouter.StepFrameWithModalGuard(
+                    wasModalOpen ? Vector2.zero : frame.Move,
+                    wasModalOpen ? 0f : deltaSeconds,
+                    !wasModalOpen && frame.Sprint,
+                    !wasModalOpen && frame.InteractPressed);
+            }
 
-            _quickMenuDockHud?.RefreshActiveHighlight();
-            _weatherAdvisoryHud?.Refresh(_elapsedPlaySeconds);
-            _supplyHotbarHud?.Refresh(_elapsedPlaySeconds);
-            RefreshAutoSaveNotice();
+            using (RefreshExplorationHudMarker.Auto())
+            {
+                _quickMenuDockHud?.RefreshActiveHighlight();
+                _weatherAdvisoryHud?.Refresh(_elapsedPlaySeconds);
+                _supplyHotbarHud?.Refresh(_elapsedPlaySeconds);
+                RefreshAutoSaveNotice();
+            }
             return mods;
         }
 
