@@ -171,6 +171,18 @@ namespace Rpg.Soundwell
             StepFeedback(0f);
         }
 
+        public void PresentHeroHealth(int previous, int current, int maximum)
+        {
+            if (maximum <= 0)
+                return;
+
+            // A defeated hero gets a short impact, not a sustained pulse
+            // over the retry prompt. Never pulse on healing or a zero hit.
+            SetLowHealthRatio(current > 0 ? (float)current / maximum : 1f);
+            if (current < previous)
+                TriggerPulse(CombatEdgePulseKind.DamageHit, 0.45f);
+        }
+
         public void SetLowHealthRatio(float normalizedHealthRatio)
         {
             _lowHealthRatio = Mathf.Clamp01(SanitizeFinite(normalizedHealthRatio, 1f));
