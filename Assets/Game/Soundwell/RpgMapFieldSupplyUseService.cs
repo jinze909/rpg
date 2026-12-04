@@ -486,6 +486,15 @@ namespace Rpg.Soundwell
             _buffExpiryByItemId.Clear();
         }
 
+        internal string PreviewEffectZh(string itemId)
+        {
+            if (string.IsNullOrEmpty(itemId) || !_itemsById.TryGetValue(itemId, out var item))
+                return string.Empty;
+
+            ResolveEffect(item.Id, out _, out _, out string caption);
+            return item.DisplayNameZh + "：" + caption;
+        }
+
         private static void ResolveEffect(
             string itemId,
             out float durationSeconds,

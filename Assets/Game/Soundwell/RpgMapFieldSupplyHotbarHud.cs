@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.EventSystems;
 
 namespace Rpg.Soundwell
 {
@@ -31,6 +32,8 @@ namespace Rpg.Soundwell
             new Dictionary<string, string>(StringComparer.Ordinal);
         private RpgMapFieldSupplyInventorySummary _lastInventorySnapshot;
         private bool _disposed;
+        private string _previewItem;
+        private string _feedbackBeforePreview;
 
         public bool IsDisposed => _disposed || _rootObject == null;
         public RpgMapFieldSupplyUseService SupplyUseService => _supplyUseService;
@@ -120,6 +123,8 @@ namespace Rpg.Soundwell
                 return;
             }
 
+            if (_previewItem != null && !CanReceiveInput())
+                EndPreview(_previewItem);
             _lastInventorySnapshot = _supplyUseService.BuildInventorySnapshot(nowSeconds);
 
             IReadOnlyList<RpgMapCampSupplyItemDef> supplies =
@@ -197,6 +202,11 @@ namespace Rpg.Soundwell
                 var btn = go.GetComponent<Button>();
                 string capturedId = item.Id;
                 btn.onClick.AddListener(() => TryUseSupply(capturedId, _clockSecondsProvider()));
+                var events = go.AddComponent<EventTrigger>();
+                AddPreviewEvent(events, EventTriggerType.PointerEnter, () => StartPreview(capturedId, btn));
+                AddPreviewEvent(events, EventTriggerType.PointerExit, () => EndPreview(capturedId));
+                AddPreviewEvent(events, EventTriggerType.Select, () => StartPreview(capturedId, btn));
+                AddPreviewEvent(events, EventTriggerType.Deselect, () => EndPreview(capturedId));
 
                 Text lbl = CreateText(
                     go.transform,
@@ -208,6 +218,34 @@ namespace Rpg.Soundwell
                 _slotButtons[item.Id] = btn;
                 _slotLabels[item.Id] = lbl;
             }
+        }
+
+        private static void AddPreviewEvent(EventTrigger trigger, EventTriggerType id, Action action)
+        {
+            var entry = new EventTrigger.Entry { eventID = id };
+            entry.callback.AddListener(_ => action());
+            trigger.triggers.Add(entry);
+        }
+
+        private void StartPreview(string itemId, Button button)
+        {
+            if (!CanReceiveInput() || button == null || !button.IsActive() || !button.IsInteractable())
+                return;
+            string preview = _supplyUseService.PreviewEffectZh(itemId);
+            if (string.IsNullOrEmpty(preview))
+                return;
+            if (_previewItem == null)
+                _feedbackBeforePreview = _feedbackText.text;
+            _previewItem = itemId;
+            _feedbackText.text = preview;
+        }
+
+        private void EndPreview(string itemId)
+        {
+            if (IsDisposed || !string.Equals(_previewItem, itemId, StringComparison.Ordinal))
+                return;
+            _previewItem = null;
+            _feedbackText.text = _feedbackBeforePreview;
         }
 
         private bool CanReceiveInput()
@@ -226,6 +264,7 @@ namespace Rpg.Soundwell
             }
 
             RpgMapFieldSupplyUseResult res = _supplyUseService.TryConsumeSupply(itemId, now);
+            _previewItem = null;
             _feedbackText.text = res.FeedbackBannerZh;
             if (res.Succeeded)
             {
