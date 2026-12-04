@@ -49,6 +49,11 @@ namespace Rpg.Tests.Editor
                 Assert.That(_director.TrySpawnHealthDelta(7, 3, camera, Vector3.zero), Is.True);
                 Assert.That(_director.ActivePopupCount, Is.EqualTo(1));
                 Assert.That(_director.PopupCanvas.GetComponentInChildren<Text>().text, Is.EqualTo("-4"));
+
+                Assert.That(_director.TrySpawnHealthDelta(3, 6, camera, Vector3.zero), Is.True);
+                Assert.That(_director.ActivePopupCount, Is.EqualTo(2));
+                Assert.That(System.Array.Exists(_director.PopupCanvas.GetComponentsInChildren<Text>(),
+                    label => label.text == "+3"), Is.True);
             }
             finally
             {

@@ -166,7 +166,7 @@ namespace Rpg.Soundwell
 
             float bounceX = Mathf.Round(Mathf.Sin(_elapsed * 6.0f) * 3.0f);
             _cursorRect.anchoredPosition = new Vector2(
-                Mathf.Round(_smoothedAnchorPos.x - CursorPaddingPx + bounceX),
+                LayoutPointerPivotX(_smoothedAnchorPos.x, bounceX, _cursorRect.rect.width, Screen.width),
                 Mathf.Round(_smoothedAnchorPos.y));
 
             float shimmer = 0.88f + 0.12f * Mathf.Sin(_elapsed * 4.5f);
@@ -176,6 +176,14 @@ namespace Rpg.Soundwell
             {
                 _cursorImage.gameObject.SetActive(true);
             }
+        }
+
+        public static float LayoutPointerPivotX(float targetLeft, float bounce, float pointerWidth, float screenWidth)
+        {
+            float screen = Mathf.Max(0f, SanitizeFinite(screenWidth, 0f));
+            float width = Mathf.Clamp(SanitizeFinite(pointerWidth, 0f), 0f, screen);
+            float desired = SanitizeFinite(targetLeft, width) - CursorPaddingPx + SanitizeFinite(bounce, 0f);
+            return Mathf.Clamp(Mathf.Round(desired), width, screen);
         }
 
         public void CleanupVisuals()

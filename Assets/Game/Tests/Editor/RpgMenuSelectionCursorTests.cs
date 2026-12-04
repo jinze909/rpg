@@ -40,6 +40,15 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void PointerPivot_StaysInsidePortraitEdges()
+        {
+            Assert.That(RpgMenuSelectionCursorDirector.LayoutPointerPivotX(8f, -3f, 18f, 320f), Is.EqualTo(18f));
+            Assert.That(RpgMenuSelectionCursorDirector.LayoutPointerPivotX(350f, 3f, 18f, 320f), Is.EqualTo(320f));
+            Assert.That(RpgMenuSelectionCursorDirector.LayoutPointerPivotX(160f, 0f, 18f, 320f),
+                Is.InRange(100f, 160f));
+        }
+
+        [Test]
         public void TrackTargetAndStep_DisplaysNonBlockingPointFilteredPointerAndHidesWhenCleared()
         {
             var buttonGo = new GameObject("TestActionButton", typeof(RectTransform), typeof(Button));
