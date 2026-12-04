@@ -103,6 +103,8 @@ namespace Rpg.Soundwell
             Require(encounter.PendingThreat == OrkRoleEncounter.Threat.Lunge &&
                     encounter.TargetIndex == threatened && !encounter.IsPresenting,
                 "The unanswered lunge changed before the threat frame.");
+            if (width <= 360 && height > width)
+                AssertPortraitCommandsReadable();
             yield return Frame("threat", validateThreat: threatened);
             stage = "visible player phase after the opening stinger";
             var indicator = RpgBattleTurnIndicatorDirector.Instance;
@@ -219,6 +221,21 @@ namespace Rpg.Soundwell
             Require(lowerLeft.x >= 0f && lowerLeft.y >= 0f &&
                     upperRight.x <= Screen.width && upperRight.y < intentBottom,
                 "The phase badge must be fully visible below, not inside, enemy intent.");
+        }
+
+        private void AssertPortraitCommandsReadable()
+        {
+            Canvas.ForceUpdateCanvases();
+            foreach (Button button in new[] { encounter.View.PrimaryButton, encounter.View.SecondaryButton,
+                encounter.View.RetreatButton })
+            {
+                Require(FitScreen((RectTransform)button.transform, out Rect bounds) && bounds.height >= 24f,
+                    "Portrait battle commands need at least 24 visible pixels of pointer target height.");
+                Text label = button.GetComponentInChildren<Text>();
+                Require(label != null && label.fontSize * encounter.View.Canvas.scaleFactor >= 10f,
+                    "Portrait battle commands require a readable physical font size.");
+            }
+            Debug.Log("RPG_ROLE_PORTRAIT_COMMANDS_READABLE");
         }
 
         private void AssertCalloutBelowCombatHud(RpgBattleActionBannerDirector callout,
