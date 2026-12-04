@@ -62,9 +62,11 @@ namespace Rpg.Tests.Editor
             Assert.That(_director.IsCompassVisible, Is.True);
             Assert.That(_director.CurrentKind, Is.EqualTo(CompassPipKind.SideLandmark));
             Assert.That(_director.NormalizedBearing, Is.EqualTo(0.75f).Within(0.001f));
+            Assert.That(_director.IsLeftOverflowActive, Is.False);
+            Assert.That(_director.IsRightOverflowActive, Is.False);
 
             var graphics = _director.CompassCanvas.GetComponentsInChildren<Graphic>(true);
-            Assert.That(graphics.Length, Is.EqualTo(3));
+            Assert.That(graphics.Length, Is.EqualTo(5));
             for (int i = 0; i < graphics.Length; i++)
             {
                 Assert.That(graphics[i].raycastTarget, Is.False);
@@ -75,6 +77,9 @@ namespace Rpg.Tests.Editor
             Assert.That(_director.PipTexture.filterMode, Is.EqualTo(FilterMode.Point));
             Assert.That(_director.PipTexture.GetPixel(3, 3).a, Is.EqualTo(1f));
             Assert.That(_director.PipTexture.GetPixel(0, 0).a, Is.EqualTo(0f));
+            Assert.That(_director.ChevronTexture.filterMode, Is.EqualTo(FilterMode.Point));
+            Assert.That(_director.ChevronTexture.GetPixel(4, 3).a, Is.EqualTo(1f));
+            Assert.That(_director.ChevronTexture.GetPixel(0, 0).a, Is.EqualTo(0f));
 
             // Arriving within hide radius automatically hides the compass strip.
             _director.StepCompass(new Vector3(11.8f, 2.0f, 0f), 0.05f);
@@ -85,6 +90,42 @@ namespace Rpg.Tests.Editor
             Assert.That(_director.CompassCanvas, Is.Null);
             Assert.That(_director.TicksTexture, Is.Null);
             Assert.That(_director.PipTexture, Is.Null);
+            Assert.That(_director.ChevronTexture, Is.Null);
+        }
+
+        [Test]
+        public void TransformTargetAndOverflowChevrons_TrackDynamicTargetAndHideWhenDestroyed()
+        {
+            var landmark = new GameObject("DynamicHarborLandmark");
+            try
+            {
+                landmark.transform.position = new Vector3(30f, 0f, 0f);
+                _director.SetTarget(landmark.transform, CompassPipKind.MainObjective);
+                _director.StepCompass(Vector3.zero, 0.05f);
+
+                Assert.That(_director.IsCompassVisible, Is.True);
+                Assert.That(_director.IsRightOverflowActive, Is.True);
+                Assert.That(_director.IsLeftOverflowActive, Is.False);
+
+                landmark.transform.position = new Vector3(-30f, 0f, 0f);
+                _director.StepCompass(Vector3.zero, 0.05f);
+                Assert.That(_director.IsLeftOverflowActive, Is.True);
+                Assert.That(_director.IsRightOverflowActive, Is.False);
+
+                UnityEngine.Object.DestroyImmediate(landmark);
+                landmark = null;
+                _director.StepCompass(Vector3.zero, 0.05f);
+                Assert.That(_director.IsCompassVisible, Is.False);
+                Assert.That(_director.IsLeftOverflowActive, Is.False);
+                Assert.That(_director.IsRightOverflowActive, Is.False);
+            }
+            finally
+            {
+                if (landmark != null)
+                {
+                    UnityEngine.Object.DestroyImmediate(landmark);
+                }
+            }
         }
     }
 }
