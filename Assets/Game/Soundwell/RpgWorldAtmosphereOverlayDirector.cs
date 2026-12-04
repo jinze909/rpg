@@ -14,13 +14,13 @@ namespace Rpg.Soundwell
     }
 
     /// <summary>
-    /// Adds a non-blocking M1 atmospheric depth layer over world-exploration scenes:
+    /// Adds a subtle, non-blocking M1 atmospheric depth layer over world-exploration scenes:
     /// soft edge vignette, adaptive horizon sky-wash, parallax sea-mist ribbons, and drifting ambient motes.
-    /// Automatically hides during title screens and active combat encounters.
+    /// Renders behind all HUD/dialogue canvases (sortingOrder = 5) and hides on title and battle screens.
     /// </summary>
     public sealed class RpgWorldAtmosphereOverlayDirector : MonoBehaviour
     {
-        private const int OverlaySortingOrder = 40;
+        private const int OverlaySortingOrder = 5;
         private const int MistCount = 4;
         private const int MoteCount = 10;
         private const float ContextPollInterval = 0.35f;
@@ -290,22 +290,22 @@ namespace Rpg.Soundwell
             switch (mood)
             {
                 case WorldAtmosphereMood.HarborNight:
-                    vignetteTint = new Color(0.05f, 0.08f, 0.17f, 0.42f);
-                    horizonTint = new Color(0.16f, 0.28f, 0.50f, 0.16f);
+                    vignetteTint = new Color(0.05f, 0.08f, 0.17f, 0.26f);
+                    horizonTint = new Color(0.16f, 0.28f, 0.50f, 0.12f);
                     mistTint = new Color(0.56f, 0.72f, 0.90f, 1f);
                     moteTint = new Color(0.76f, 0.92f, 1.00f, 1f);
                     break;
 
                 case WorldAtmosphereMood.WarmInterior:
-                    vignetteTint = new Color(0.14f, 0.08f, 0.05f, 0.36f);
-                    horizonTint = new Color(0.95f, 0.68f, 0.36f, 0.12f);
+                    vignetteTint = new Color(0.14f, 0.08f, 0.05f, 0.22f);
+                    horizonTint = new Color(0.95f, 0.68f, 0.36f, 0.10f);
                     mistTint = new Color(0.96f, 0.80f, 0.58f, 1f);
                     moteTint = new Color(1.00f, 0.84f, 0.52f, 1f);
                     break;
 
                 default:
-                    vignetteTint = new Color(0.08f, 0.14f, 0.18f, 0.24f);
-                    horizonTint = new Color(0.78f, 0.92f, 0.98f, 0.14f);
+                    vignetteTint = new Color(0.08f, 0.14f, 0.18f, 0.18f);
+                    horizonTint = new Color(0.78f, 0.92f, 0.98f, 0.11f);
                     mistTint = new Color(0.86f, 0.94f, 0.96f, 1f);
                     moteTint = new Color(1.00f, 0.96f, 0.82f, 1f);
                     break;

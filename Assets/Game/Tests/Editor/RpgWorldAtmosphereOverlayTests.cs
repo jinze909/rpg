@@ -37,7 +37,7 @@ namespace Rpg.Tests.Editor
             _director.EnsureVisualsBuilt();
 
             Assert.That(_director.OverlayCanvas, Is.Not.Null);
-            Assert.That(_director.OverlayCanvas.sortingOrder, Is.EqualTo(40));
+            Assert.That(_director.OverlayCanvas.sortingOrder, Is.EqualTo(5));
             Assert.That(_director.OverlayCanvas.GetComponent<GraphicRaycaster>(), Is.Null);
             Assert.That(_director.MistRibbonCount, Is.EqualTo(4));
             Assert.That(_director.AmbientMoteCount, Is.EqualTo(10));
