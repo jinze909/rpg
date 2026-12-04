@@ -26,6 +26,40 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void VisibleWorldRegistry_FollowsCameraDepthAndReleasesDisposedWorlds()
+        {
+            var firstRoot = new GameObject("First stage");
+            var secondRoot = new GameObject("Second stage");
+            LinchaoSquareWorld first = null, second = null;
+            try
+            {
+                first = LinchaoSquareWorld.Attach(firstRoot.transform, firstRoot.transform);
+                second = LinchaoSquareWorld.Attach(secondRoot.transform, secondRoot.transform);
+                Assert.That(first, Is.Not.Null);
+                Assert.That(second, Is.Not.Null);
+                first.WorldCamera.depth = 3f;
+                second.WorldCamera.depth = 4f;
+                Assert.That(RpgStageWorld.FindVisibleWorld(), Is.SameAs(second));
+
+                second.WorldCamera.cullingMask = 0;
+                Assert.That(RpgStageWorld.FindVisibleWorld(), Is.SameAs(first));
+                second.WorldCamera.cullingMask = -1;
+                second.Dispose();
+                Assert.That(RpgStageWorld.FindVisibleWorld(), Is.SameAs(first));
+
+                first.Dispose();
+                Assert.That(RpgStageWorld.FindVisibleWorld(), Is.Null);
+            }
+            finally
+            {
+                second?.Dispose();
+                first?.Dispose();
+                Object.DestroyImmediate(secondRoot);
+                Object.DestroyImmediate(firstRoot);
+            }
+        }
+
+        [Test]
         public void LinchaoIsAFullScaleTownWithAWalkMask()
         {
             RpgStageMap map = LoadMap();
