@@ -78,6 +78,7 @@ namespace Rpg.Soundwell
         private SpriteRenderer beastRenderer;
         private Sprite performingBeastPose;
         private int lastVisualBeastHp;
+        private int[] lastVisualPartyHp = Array.Empty<int>();
         private float beastRecoilUntil;
 
         // The trial camera may be retained by another scene/test. Never leak
@@ -130,6 +131,10 @@ namespace Rpg.Soundwell
                 InitializeHealth(member, 16);
             InitializeHealth(party.Beast, 36);
             lastVisualBeastHp = party.Beast.Status[OrkPartyBridge.HealthStatusIndex].GetValue();
+            lastVisualPartyHp = new int[party.Members.Count];
+            for (int i = 0; i < lastVisualPartyHp.Length; i++)
+                lastVisualPartyHp[i] = party.Members[i] != null
+                    ? party.Members[i].Status[OrkPartyBridge.HealthStatusIndex].GetValue() : 0;
             party.Beast.Variables.Set("rpg.role.exposed", 0);
             pendingThreat = Threat.Gather;
             targetIndex = 0;
@@ -216,6 +221,7 @@ namespace Rpg.Soundwell
                     ? "The beast falls. The passage is safe." : "The party fell. Regroup and try again.");
             }
             RefreshBeastPose();
+            RefreshPartyHealthPopups();
             view.Refresh(lastExchange, ending);
         }
 
@@ -366,6 +372,31 @@ namespace Rpg.Soundwell
                 samples[i] = Mathf.Sin(i * 0.19f) * Mathf.Exp(-i / 520f) * 0.25f;
             hitSound.SetData(samples, 0);
             Physics2D.SyncTransforms();
+        }
+
+        private void RefreshPartyHealthPopups()
+        {
+            var popups = RpgFloatingCombatPopupsDirector.Instance;
+            if (!observedBattle || popups == null || encounterCamera == null)
+                return;
+
+            int count = Math.Min(lastVisualPartyHp.Length, party.Members.Count);
+            for (int i = 0; i < count; i++)
+            {
+                Combatant member = party.Members[i];
+                if (member == null || member.GameObject == null)
+                    continue;
+
+                int hp = member.Status[OrkPartyBridge.HealthStatusIndex].GetValue();
+                if (hp == lastVisualPartyHp[i])
+                    continue;
+
+                // Present the committed health result, including a real
+                // bandage recovery; no extra animation for a cancelled hit.
+                popups.TrySpawnHealthDelta(lastVisualPartyHp[i], hp,
+                    encounterCamera, member.GameObject.transform.position + Vector3.up * 0.72f);
+                lastVisualPartyHp[i] = hp;
+            }
         }
 
         private void RefreshBeastPose()
