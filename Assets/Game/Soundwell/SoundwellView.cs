@@ -521,7 +521,6 @@ namespace Rpg.Soundwell
             controlsRect.pivot = new Vector2(0f, 1f);
             controlsRect.anchoredPosition = new Vector2(18f, -46f);
             explorationControls.alignment = TextAnchor.UpperLeft;
-            Localize(explorationControls, "hud.controls");
 
             // The locale toggle remains a UGUI setting, not a gameplay action.
             // Let focused keyboard/gamepad navigation reach it as well as the pointer.
@@ -1291,6 +1290,10 @@ namespace Rpg.Soundwell
                 menuStatus.font = displayFont;
                 menuStatus.text = SoundwellUiLocalization.Get(actionMenuOpen ? "hud.focus_active" : "hud.focus");
             }
+            explorationControls.font = displayFont;
+            // Keep each localized control chord together when the guidance
+            // column is narrow. The text table separates the two with padding.
+            explorationControls.text = SoundwellUiLocalization.Get("hud.controls").Replace("    ", "\n");
             ringButtonLabel.font = displayFont;
             ringShortcutDirty = true;
             RefreshRingShortcut();

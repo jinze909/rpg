@@ -515,7 +515,7 @@ namespace Rpg.Tests.Editor
             Assert.That(controls.rectTransform.anchoredPosition.y,
                 Is.LessThanOrEqualTo(focusHint.anchoredPosition.y - focusHint.sizeDelta.y),
                 "The two top-left instructions must not cover each other.");
-            Assert.That(controls.text, Is.EqualTo(SoundwellUiLocalization.Get("hud.controls")));
+            Assert.That(controls.text, Is.EqualTo(SoundwellUiLocalization.Get("hud.controls").Replace("    ", "\n")));
             var worldUi = controls.GetComponentInParent<Canvas>().transform.parent.Find("Soundwell trial UI");
             Assert.That(worldUi, Is.Not.Null);
             // Do not hoist controls into a lambda closure across the editor's
@@ -563,7 +563,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(trial.ActionMenuOpen, Is.False,
                     "UGUI Cancel must close the focused menu from Language.");
                 Assert.That(controls.gameObject.activeSelf, Is.True);
-                Assert.That(controls.text, Is.EqualTo(SoundwellUiLocalization.Get("hud.controls")),
+                Assert.That(controls.text, Is.EqualTo(SoundwellUiLocalization.Get("hud.controls").Replace("    ", "\n")),
                     "The restored movement hint should match the newly selected language.");
                 Assert.That(SoundwellInputAdapter.IsGameplayContextActive, Is.True,
                     "After Cancel, movement and world controls must be restored.");
