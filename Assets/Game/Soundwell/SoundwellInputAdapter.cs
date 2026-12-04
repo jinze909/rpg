@@ -155,6 +155,14 @@ namespace Rpg.Soundwell
             for (int i = 0; i < worldButtons.Length; i++)
                 worldPressed[i] = WorldButtonPressed(i);
 
+            // A text field owns its keystrokes until editing ends. Keep
+            // sampling latches above, but don't convert typed keys to a
+            // modal switch, movement, or even a quick save.
+            GameObject selection = EventSystem.current?.currentSelectedGameObject;
+            if (selection != null && selection.TryGetComponent<InputField>(out var field) &&
+                field.isActiveAndEnabled && field.IsInteractable() && field.isFocused)
+                return frame;
+
             frame.Move = move.enabled ? move.ReadValue<Vector2>() : Vector2.zero;
             frame.Sprint = sprint.enabled && ActionControlHeld(sprint);
             frame.InteractPressed = worldPressed[WorldRing] || worldPressed[WorldInteractAlt];

@@ -1880,13 +1880,13 @@ namespace Rpg.Tests.Editor
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             yield return new EnterPlayMode(expectDomainReload: true);
             yield return null;
-            ExerciseWorldMapInputsAfterReload();
+            yield return ExerciseWorldMapInputsAfterReload();
             yield return new ExitPlayMode();
         }
 
         // Build the fixture and the binding lambda's closure only after domain
         // reload. The UnityTest iterator itself crosses that reload boundary.
-        private static void ExerciseWorldMapInputsAfterReload()
+        private static IEnumerator ExerciseWorldMapInputsAfterReload()
         {
             var input = new InputTestFixture();
             input.Setup();
@@ -1977,6 +1977,43 @@ namespace Rpg.Tests.Editor
                 Assert.That(ctrl.MenuRouter.HasAnyModalOpen, Is.False);
                 input.Release(keyboard.escapeKey);
                 InputSystem.Update();
+
+                ctrl.ProcessInputFrame(new RpgMapInputFrame
+                    { RequestedModalToggle = RpgMapModalKind.WorldGazetteer }, 0.02f);
+                var gazetteer = host.transform.Find("MapPlayModeUiRoot/MapWorldGazetteerHudPanel/GazetteerModalBox");
+                Assert.That(gazetteer, Is.Not.Null);
+                gazetteer.Find("Tab_SearchResults").GetComponent<Button>().onClick.Invoke();
+                var keyword = gazetteer.Find("GazetteerKeywordInput").GetComponent<InputField>();
+                Assert.That(EventSystem.current, Is.Not.Null);
+                EventSystem.current.SetSelectedGameObject(keyword.gameObject);
+                keyword.ActivateInputField();
+                yield return null;
+                yield return null;
+                Assert.That(keyword.isFocused, Is.True, "The real UGUI keyword field must own keyboard input.");
+
+                foreach (var key in new[] { keyboard.mKey, keyboard.gKey, keyboard.wKey, keyboard.f5Key })
+                {
+                    input.Press(key);
+                    InputSystem.Update();
+                    frame = (RpgMapInputFrame)poll.Invoke(null, null);
+                    Assert.That(frame.RequestedModalToggle, Is.EqualTo(RpgMapModalKind.None), key.displayName);
+                    Assert.That(frame.Move, Is.EqualTo(Vector2.zero), key.displayName);
+                    Assert.That(frame.QuickAutoSavePressed, Is.False, key.displayName);
+                    ctrl.ProcessInputFrame(frame, 0f);
+                    Assert.That(ctrl.MenuRouter.ActiveModal, Is.EqualTo(RpgMapModalKind.WorldGazetteer));
+                    input.Release(key);
+                    InputSystem.Update();
+                }
+                keyword.DeactivateInputField();
+                EventSystem.current.SetSelectedGameObject(null);
+                input.Press(keyboard.mKey);
+                InputSystem.Update();
+                frame = (RpgMapInputFrame)poll.Invoke(null, null);
+                Assert.That(frame.RequestedModalToggle, Is.EqualTo(RpgMapModalKind.WorldAtlas),
+                    "Leaving the field re-enables world hotkeys.");
+                input.Release(keyboard.mKey);
+                InputSystem.Update();
+                ctrl.ProcessInputFrame(new RpgMapInputFrame { CloseModalPressed = true }, 0f);
 
                 // Gamepad support now exists for the map's world actions.
                 input.Set(pad.leftStick, Vector2.right);
