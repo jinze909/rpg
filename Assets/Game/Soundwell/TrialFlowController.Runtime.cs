@@ -12,11 +12,15 @@ namespace Rpg.Soundwell
     {
         private const int HealthStatusIndex = 1;
         private string lastBattleReadout;
+        private RpgInteractPromptBubbleDirector bellPromptOwner;
 
         protected void LateUpdate()
         {
             if (!IsReady || bootstrapLoad != null)
+            {
+                ClearBellPrompt();
                 return;
+            }
 
             // ORK can instantiate its own UI root after the initial scene setup.
             // Reconcile the EventSystem after framework/party startup so both
@@ -146,6 +150,7 @@ namespace Rpg.Soundwell
                 BeastBlocksEscape, BeastContacted, LowerPlankBroken,
                 combatStartedInThisScene && !DirectCombatStarted && !DirectCombatComplete,
                 SearchRemainingFraction, destination);
+            RefreshBellPrompt(battleMode);
             // Makinom owns the rescue outcome. Neither opening the gate nor
             // reaching safety alone is enough: the survivor must physically
             // make it back to the same marked retreat point.
@@ -176,6 +181,34 @@ namespace Rpg.Soundwell
                 Vector2.Distance(view.SurveyorWorldPosition, view.FalseMarkerWorldPosition) <= routeMarkerArrivalReach)
                 variables.Set(SafeRouteMarkedKey, 1);
         }
+
+        private void RefreshBellPrompt(bool battleMode)
+        {
+            // Only the actual bell in reach gets an overhead affordance.
+            // Never hint the side stand, and leave the existing key hints intact.
+            if (battleMode || ActionMenuOpen || !AtBell || IsCarrying || GateOpen ||
+                RescueComplete || bell == null || trialCamera == null)
+            {
+                ClearBellPrompt();
+                return;
+            }
+
+            var prompt = RpgInteractPromptBubbleDirector.Instance;
+            if (prompt != null && bellPromptOwner != prompt)
+            {
+                bellPromptOwner = prompt;
+                prompt.ShowForSceneWorldTarget(bell, trialCamera, InteractPromptKind.RingBell);
+            }
+        }
+
+        private void ClearBellPrompt()
+        {
+            if (bellPromptOwner != null)
+                bellPromptOwner.HideWorldTarget(bell);
+            bellPromptOwner = null;
+        }
+
+        protected void OnDisable() => ClearBellPrompt();
 
         // The 0.35-unit hand offset belongs to the authored trial, not the
         // global X axis. Keep the single carried bell beside the real physics

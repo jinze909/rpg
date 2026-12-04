@@ -58,6 +58,12 @@ namespace Rpg.Soundwell
                 Fail("The exploration commands are too far below the windowboxed trial.");
                 yield break;
             }
+            var prompt = RpgInteractPromptBubbleDirector.Instance;
+            if (prompt == null || prompt.IsPromptVisible)
+            {
+                Fail("The bell prompt must not be shown from the spawn point.");
+                yield break;
+            }
             var ring = GameObject.Find("Soundwell Ring button")?.GetComponent<UnityEngine.UI.Button>();
             var back = GameObject.Find("Soundwell Back button");
             var events = EventSystem.current;
@@ -95,6 +101,12 @@ namespace Rpg.Soundwell
                 Fail("The portrait focus cursor did not settle next to the selected Back button.");
                 yield break;
             }
+            if (!prompt.IsPromptVisible || prompt.CurrentKind != InteractPromptKind.RingBell ||
+                string.IsNullOrEmpty(prompt.CurrentLabel))
+            {
+                Fail("The real bell did not show its localized overhead prompt when in reach.");
+                yield break;
+            }
             Capture(Path.ChangeExtension(screenshot, "explore.png"));
             events.SetSelectedGameObject(null);
             trial.PlayerActor.GetComponent<Rigidbody2D>().position = new Vector2(-0.55f, 0f);
@@ -108,6 +120,12 @@ namespace Rpg.Soundwell
             }
 
             yield return new WaitForEndOfFrame();
+            if (prompt.IsPromptVisible)
+            {
+                Fail("The bell prompt leaked into the ORK encounter.");
+                yield break;
+            }
+            Debug.Log("RPG_SOUNDWELL_BELL_PROMPT_VALIDATED");
             var readout = GameObject.Find("Soundwell ORK battle readout")
                 ?.GetComponent<UnityEngine.UI.Text>();
             if (readout == null || string.IsNullOrEmpty(readout.text) ||
