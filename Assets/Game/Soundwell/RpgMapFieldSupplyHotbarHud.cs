@@ -146,7 +146,10 @@ namespace Rpg.Soundwell
                 if (_slotLabels.TryGetValue(item.Id, out Text lbl) && lbl != null)
                 {
                     string shortName = _shortNameById.TryGetValue(item.Id, out string sn) ? sn : item.DisplayNameZh;
-                    lbl.text = (i + 1) + ":" + shortName + "\n×" + owned;
+                    string shortcut = SoundwellInputAdapter.WorldSupplyKeyboardShortcutLabel(i);
+                    lbl.text = string.IsNullOrEmpty(shortcut)
+                        ? shortName + "\n×" + owned
+                        : shortcut + ":" + shortName + "\n×" + owned;
                     lbl.color = hasStock ? Color.white : new Color(0.74f, 0.77f, 0.82f, 1f);
                 }
             }

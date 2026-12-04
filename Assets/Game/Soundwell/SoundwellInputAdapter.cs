@@ -293,6 +293,40 @@ namespace Rpg.Soundwell
             return FirstBindingDisplayString(back, "<Gamepad>/");
         }
 
+        private static readonly string[] supplyKeyboardPaths = new string[SupplySlotCount];
+        private static readonly string[] supplyKeyboardLabels = new string[SupplySlotCount];
+
+        public static string WorldSupplyKeyboardShortcutLabel(int slotIndex)
+        {
+            if (slotIndex < 0 || slotIndex >= SupplySlotCount)
+                return string.Empty;
+            EnsureLoaded();
+            InputAction action = supplySlots[slotIndex];
+            int bindingIndex = -1;
+            string path = string.Empty;
+            for (int i = 0; i < action.bindings.Count; i++)
+            {
+                var binding = action.bindings[i];
+                if (!binding.isComposite && !binding.isPartOfComposite &&
+                    binding.effectivePath?.StartsWith("<Keyboard>/", StringComparison.OrdinalIgnoreCase) == true)
+                {
+                    path = binding.effectivePath;
+                    bindingIndex = i;
+                    break;
+                }
+            }
+            // The hotbar refreshes every frame. Only format labels when their
+            // actual bindings (including a cleared binding) change.
+            if (!string.Equals(supplyKeyboardPaths[slotIndex], path, StringComparison.Ordinal))
+            {
+                supplyKeyboardPaths[slotIndex] = path;
+                supplyKeyboardLabels[slotIndex] = bindingIndex < 0
+                    ? string.Empty
+                    : action.GetBindingDisplayString(bindingIndex);
+            }
+            return supplyKeyboardLabels[slotIndex] ?? string.Empty;
+        }
+
         private static string FirstBindingDisplayString(InputAction action, string devicePrefix)
         {
             for (int i = 0; i < action.bindings.Count; i++)

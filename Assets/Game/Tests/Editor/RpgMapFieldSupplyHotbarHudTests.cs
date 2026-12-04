@@ -4,6 +4,7 @@ using NUnit.Framework;
 using Rpg.Soundwell;
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.InputSystem;
 
 namespace Rpg.Tests.Editor
 {
@@ -130,6 +131,44 @@ namespace Rpg.Tests.Editor
                 {
                     UnityEngine.Object.DestroyImmediate(root);
                 }
+            }
+        }
+
+        [Test]
+        public void FieldSupplyHotbarHud_ShowsEffectiveKeyAndHidesClearedKeyboardShortcut()
+        {
+            var root = new GameObject("SupplyShortcutHints");
+            var asset = Resources.Load<InputActionAsset>("Input/SoundwellControls");
+            Assert.IsNotNull(asset);
+            var action = asset.FindActionMap("World", true).FindAction("SupplySlot3", true);
+            int keyIndex = -1;
+            for (int i = 0; i < action.bindings.Count; i++)
+                if (action.bindings[i].path == "<Keyboard>/3")
+                    keyIndex = i;
+            Assert.GreaterOrEqual(keyIndex, 0);
+            var previous = action.bindings[keyIndex];
+            try
+            {
+                using (var boot = new RpgMapSceneBootstrapper(
+                    initialMapId: RpgWorldMapId.Soundwell, overrideTileSlices: new Sprite[] { null }))
+                using (var hud = new RpgMapFieldSupplyHotbarHud(root.transform, boot))
+                {
+                    var slot = root.transform.Find("MapFieldSupplyHotbarHud/SupplyHotbarPanel/SupplySlot_lamp_oil");
+                    var label = slot.Find("Label").GetComponent<Text>();
+                    action.ApplyBindingOverride(keyIndex, "<Keyboard>/k");
+                    hud.Refresh(1f);
+                    Assert.AreEqual(action.GetBindingDisplayString(keyIndex) + ":灯油\n×0", label.text);
+                    SoundwellSmokeHost.CaptureStoryCanvas(slot.GetComponentInParent<Canvas>(),
+                        "map-hotbar-effective-keyboard-shortcut");
+                    action.ApplyBindingOverride(keyIndex, "");
+                    hud.Refresh(2f);
+                    Assert.AreEqual("灯油\n×0", label.text);
+                }
+            }
+            finally
+            {
+                action.ApplyBindingOverride(keyIndex, previous);
+                UnityEngine.Object.DestroyImmediate(root);
             }
         }
 
