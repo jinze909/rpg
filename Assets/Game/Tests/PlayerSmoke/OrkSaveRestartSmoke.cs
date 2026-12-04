@@ -109,14 +109,21 @@ namespace Rpg.Soundwell
                     Fail("Makinom did not create a save file.");
                     yield break;
                 }
+                var seal = RpgSaveSealToastDirector.Instance;
+                if (seal == null || !seal.IsToastVisible || seal.CurrentKind != SaveSealKind.Saved ||
+                    seal.CurrentLabel != "SAVED")
+                {
+                    Fail("The real Bootstrap save write did not raise its English confirmation seal.");
+                    yield break;
+                }
                 string path = CheckpointPath(saves);
                 byte[] recorded = File.ReadAllBytes(path);
                 // Start a confirmation, then leave and return to the same Bootstrap owner.
                 var saveLabel = saveButton.GetComponentInChildren<UnityEngine.UI.Text>();
                 saveButton.onClick.Invoke();
-                if (saveLabel.text != "Confirm overwrite")
+                if (saveLabel.text != "Confirm overwrite" || seal.IsToastVisible)
                 {
-                    Fail("The existing checkpoint did not ask for overwrite confirmation.");
+                    Fail("The overwrite prompt must not show a successful save before confirmation.");
                     yield break;
                 }
                 FindFirstObjectByType<SoundwellEntrance>().OpenPrelude();
