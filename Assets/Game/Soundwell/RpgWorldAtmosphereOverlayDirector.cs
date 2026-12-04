@@ -68,11 +68,13 @@ namespace Rpg.Soundwell
         private readonly List<AmbientMote> _ambientMotes = new List<AmbientMote>(MoteCount);
 
         private WorldAtmosphereMood _currentMood = WorldAtmosphereMood.CoastalDay;
+        private WorldAtmosphereMood? _moodOverride;
         private float _elapsed;
         private float _pollTimer;
 
         public Canvas OverlayCanvas => _overlayCanvas;
         public WorldAtmosphereMood CurrentMood => _currentMood;
+        public WorldAtmosphereMood? MoodOverride => _moodOverride;
         public bool IsActiveOverlay => _overlayRoot != null && _overlayRoot.activeSelf;
         public int MistRibbonCount => _mistRibbons.Count;
         public int AmbientMoteCount => _ambientMotes.Count;
@@ -145,40 +147,52 @@ namespace Rpg.Soundwell
 
         private void RefreshSceneContext()
         {
-            // A live stage world is a concrete subclass, not a component named
-            // "RpgStageWorld". Pick the frontmost world camera during transitions.
-            RpgStageWorld visibleWorld = null;
-            foreach (var world in UnityEngine.Object.FindObjectsByType<RpgStageWorld>(FindObjectsSortMode.None))
-            {
-                if (!world.isActiveAndEnabled || world.IsDisposed || world.WorldRoot == null ||
-                    !world.WorldRoot.gameObject.activeInHierarchy || world.WorldCamera == null ||
-                    !world.WorldCamera.isActiveAndEnabled || world.WorldCamera.cullingMask == 0)
-                    continue;
+            bool hasWorld = false;
+            bool blockedByTitleOrBattle = false;
+            string worldHint = string.Empty;
 
-                if (visibleWorld == null || world.WorldCamera.depth > visibleWorld.WorldCamera.depth)
-                    visibleWorld = world;
-            }
-
-            bool battleActive = false;
-            foreach (var encounter in UnityEngine.Object.FindObjectsByType<OrkRoleEncounter>(FindObjectsSortMode.None))
+            var behaviours = UnityEngine.Object.FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None);
+            for (int i = 0; i < behaviours.Length; i++)
             {
-                if (encounter.isActiveAndEnabled && encounter.IsActive)
+                MonoBehaviour mb = behaviours[i];
+                if (mb == null || !mb.isActiveAndEnabled || !mb.gameObject.activeInHierarchy)
                 {
-                    battleActive = true;
+                    continue;
+                }
+
+                string typeName = mb.GetType().Name;
+                if (string.Equals(typeName, "SoundwellTitleBackdrop", StringComparison.Ordinal) ||
+                    string.Equals(typeName, "SoundwellEntrance", StringComparison.Ordinal) ||
+                    string.Equals(typeName, "OrkRoleEncounter", StringComparison.Ordinal) ||
+                    string.Equals(typeName, "RoleCombatView", StringComparison.Ordinal) ||
+                    string.Equals(typeName, "WhitewaterBridgeDefenseDirector", StringComparison.Ordinal))
+                {
+                    blockedByTitleOrBattle = true;
                     break;
+                }
+
+                if (string.Equals(typeName, "RpgStageWorld", StringComparison.Ordinal) ||
+                    string.Equals(typeName, "RpgLargeMapChunkRenderer", StringComparison.Ordinal) ||
+                    string.Equals(typeName, "RpgHeroWalkCycle", StringComparison.Ordinal))
+                {
+                    hasWorld = true;
+                    if (string.IsNullOrEmpty(worldHint))
+                    {
+                        worldHint = mb.gameObject.name;
+                    }
                 }
             }
 
-            if (visibleWorld == null || battleActive)
+            bool shouldShow = hasWorld && !blockedByTitleOrBattle;
+            if (!shouldShow)
             {
                 SetOverlayActive(false);
                 return;
             }
 
             EnsureVisualsBuilt();
-            WorldAtmosphereMood desiredMood = visibleWorld is LinchaoSquareWorld town
-                ? (town.TimeOfDay == LinchaoTimeOfDay.Day ? WorldAtmosphereMood.CoastalDay : WorldAtmosphereMood.HarborNight)
-                : ResolveMoodFromContext(visibleWorld.WorldRoot.gameObject.scene.name, visibleWorld.WorldRoot.name);
+            string sceneName = SceneManager.GetActiveScene().name;
+            WorldAtmosphereMood desiredMood = _moodOverride ?? ResolveMoodFromContext(sceneName, worldHint);
             if (desiredMood != _currentMood || !IsActiveOverlay)
             {
                 ApplyMood(desiredMood);
@@ -206,6 +220,15 @@ namespace Rpg.Soundwell
             }
 
             return WorldAtmosphereMood.CoastalDay;
+        }
+
+        public void SetMoodOverride(WorldAtmosphereMood? mood)
+        {
+            _moodOverride = mood;
+            if (mood.HasValue)
+            {
+                ApplyMood(mood.Value);
+            }
         }
 
         public void EnsureVisualsBuilt()
@@ -239,7 +262,7 @@ namespace Rpg.Soundwell
             BuildAmbientMotes(_overlayRoot.transform);
             _vignetteImage = CreateFullscreenRawImage("AtmosphereVignette", _overlayRoot.transform, _vignetteTexture);
 
-            ApplyMood(_currentMood);
+            ApplyMood(_moodOverride ?? _currentMood);
             StepEffects(0f);
         }
 
@@ -498,7 +521,7 @@ namespace Rpg.Soundwell
                 {
                     float nx = (x / (float)(width - 1)) * 2f - 1f;
                     float radial = Mathf.Sqrt(nx * nx * 0.85f + ny * ny * 1.05f);
-                    float edge = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.62f, 1.32f, radial));
+                    float edge = Mathf.SmoothStep(0.62f, 1.32f, radial);
                     pixels[y * width + x] = new Color(1f, 1f, 1f, edge * edge);
                 }
             }
@@ -521,7 +544,7 @@ namespace Rpg.Soundwell
             for (int y = 0; y < height; y++)
             {
                 float t = y / (float)(height - 1);
-                float alpha = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.45f, 1f, t));
+                float alpha = Mathf.SmoothStep(0.45f, 1.0f, t);
                 Color rowColor = new Color(1f, 1f, 1f, alpha * alpha);
                 for (int x = 0; x < width; x++)
                 {

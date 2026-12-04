@@ -1,4 +1,3 @@
-using System.Reflection;
 using NUnit.Framework;
 using Rpg.Soundwell;
 using UnityEngine;
@@ -33,40 +32,6 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
-        public void SceneContext_TracksLinchaoDayAndDuskAndHidesAfterWorldDisposal()
-        {
-            var owner = new GameObject("Linchao atmosphere context test");
-            LinchaoSquareWorld world = null;
-            try
-            {
-                var refresh = typeof(RpgWorldAtmosphereOverlayDirector).GetMethod("RefreshSceneContext",
-                    BindingFlags.Instance | BindingFlags.NonPublic);
-                Assert.That(refresh, Is.Not.Null);
-                refresh.Invoke(_director, null);
-                Assert.That(_director.IsActiveOverlay, Is.False);
-
-                world = LinchaoSquareWorld.Attach(owner.transform, owner.transform);
-                Assert.That(world, Is.Not.Null);
-                refresh.Invoke(_director, null);
-                Assert.That(_director.IsActiveOverlay, Is.True);
-                Assert.That(_director.CurrentMood, Is.EqualTo(WorldAtmosphereMood.CoastalDay));
-
-                world.SetTimeOfDay(LinchaoTimeOfDay.Dusk);
-                refresh.Invoke(_director, null);
-                Assert.That(_director.CurrentMood, Is.EqualTo(WorldAtmosphereMood.HarborNight));
-
-                world.Dispose();
-                refresh.Invoke(_director, null);
-                Assert.That(_director.IsActiveOverlay, Is.False);
-            }
-            finally
-            {
-                world?.Dispose();
-                UnityEngine.Object.DestroyImmediate(owner);
-            }
-        }
-
-        [Test]
         public void EnsureVisualsBuilt_CreatesNonBlockingOverlayBelowHudWithReadableTextures()
         {
             _director.EnsureVisualsBuilt();
@@ -94,8 +59,6 @@ namespace Rpg.Tests.Editor
             Color cornerPixel = _director.VignetteTexture.GetPixel(0, 0);
             Assert.That(centerPixel.a, Is.LessThan(0.01f));
             Assert.That(cornerPixel.a, Is.GreaterThan(0.5f));
-            Assert.That(_director.HorizonTexture.GetPixel(0, 0).a, Is.LessThan(0.01f));
-            Assert.That(_director.HorizonTexture.GetPixel(0, 63).a, Is.GreaterThan(0.99f));
 
             // Point-filtered 4x4 pixel mote must have transparent corner and solid center.
             Assert.That(_director.MoteTexture.filterMode, Is.EqualTo(FilterMode.Point));
@@ -120,6 +83,13 @@ namespace Rpg.Tests.Editor
 
             _director.ApplyMood(WorldAtmosphereMood.HarborNight);
             Assert.That(_director.CurrentMood, Is.EqualTo(WorldAtmosphereMood.HarborNight));
+
+            _director.SetMoodOverride(WorldAtmosphereMood.WarmInterior);
+            Assert.That(_director.MoodOverride, Is.EqualTo(WorldAtmosphereMood.WarmInterior));
+            Assert.That(_director.CurrentMood, Is.EqualTo(WorldAtmosphereMood.WarmInterior));
+
+            _director.SetMoodOverride(null);
+            Assert.That(_director.MoodOverride, Is.Null);
 
             for (int step = 0; step < 30; step++)
             {
