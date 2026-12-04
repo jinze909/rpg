@@ -246,6 +246,16 @@ namespace Rpg.Tests.Editor
                 Assert.That(toast.ToastRect.anchorMin, Is.EqualTo(new Vector2(0f, 1f)),
                     "The notice belongs above the scene, not above the bottom evidence controls.");
                 toast.StepToast(0.2f, Screen.width);
+                Canvas.ForceUpdateCanvases();
+                Assert.That(toast.CurrentAlpha, Is.GreaterThan(0.95f));
+                Rect noticeBounds = ScreenBounds(toast.ToastRect);
+                foreach (string panelName in new[] { "M02 bridge inquiry dialogue box", "M02 bridge inquiry choice panel" })
+                {
+                    var panel = GameObject.Find(panelName)?.GetComponent<RectTransform>();
+                    Assert.That(panel, Is.Not.Null, panelName);
+                    Assert.That(noticeBounds.Overlaps(ScreenBounds(panel)), Is.False,
+                        "The live notice must not cover " + panelName);
+                }
                 SoundwellSmokeHost.CaptureStoryCanvas(toast.ToastCanvas, "m02-real-recorded-clue-toast");
                 toast.DismissToast();
                 clue.onClick.Invoke();
@@ -256,6 +266,15 @@ namespace Rpg.Tests.Editor
                 SoundwellUiLocalization.SetLanguage(language);
                 UnityEngine.Object.Destroy(liveRoot);
             }
+        }
+
+        private static Rect ScreenBounds(RectTransform element)
+        {
+            var corners = new Vector3[4];
+            element.GetWorldCorners(corners);
+            Vector2 lower = RectTransformUtility.WorldToScreenPoint(null, corners[0]);
+            Vector2 upper = RectTransformUtility.WorldToScreenPoint(null, corners[2]);
+            return Rect.MinMaxRect(lower.x, lower.y, upper.x, upper.y);
         }
 
         [Test]
