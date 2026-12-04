@@ -610,6 +610,22 @@ namespace Rpg.Tests.Editor
                 RpgMapSaveSlotSummary autoSlot = ctrl.SaveSlotManager.InspectSlot(RpgMapSaveSlotId.AutoSave);
                 Assert.IsTrue(autoSlot.IsOccupied && !autoSlot.IsCorrupted);
                 Assert.AreEqual(75, autoSlot.SaltSilverBalance);
+                var notice = GameObject.Find("Map quick save notice");
+                Assert.That(notice, Is.Not.Null, "F5 should acknowledge the checkpoint without opening a menu.");
+                string savedLanguage = SoundwellUiLocalization.Language;
+                try
+                {
+                    SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                    ctrl.ProcessInputFrame(default, 0f);
+                    Assert.That(notice.GetComponentInChildren<UnityEngine.UI.Text>().text, Is.EqualTo("Quick save complete"));
+                    SoundwellSmokeHost.CaptureStoryCanvas(notice.GetComponent<Canvas>(), "world-map-quick-save-confirmed");
+                    SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                    ctrl.ProcessInputFrame(default, 0f);
+                    Assert.That(notice.GetComponentInChildren<UnityEngine.UI.Text>().text, Is.EqualTo("已完成快速存档"));
+                }
+                finally { SoundwellUiLocalization.SetLanguage(savedLanguage); }
+                ctrl.ProcessInputFrame(default, 3.1f);
+                Assert.That(notice.activeSelf, Is.False, "The acknowledgement clears without another key press.");
 
                 ctrl.Shutdown();
                 Assert.IsFalse(ctrl.IsInitialized);
