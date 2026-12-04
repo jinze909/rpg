@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Text;
+using Unity.Profiling;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -314,8 +315,21 @@ namespace Rpg.Soundwell
 
         private void LateUpdate() => Sync();
 
+        // M10: Profiler markers. Sync runs every LateUpdate (mirror settings,
+        // typewriter reveal, render); Paginate re-measures the text into pages.
+        internal static readonly ProfilerMarker SyncMarker =
+            new ProfilerMarker("Rpg.SoundwellDialoguePager.Sync");
+        internal static readonly ProfilerMarker PaginateMarker =
+            new ProfilerMarker("Rpg.SoundwellDialoguePager.Paginate");
+
         /// <summary>Re-page when the scene changed its text, font, size or box.</summary>
         public void Sync()
+        {
+            using (SyncMarker.Auto())
+                SyncCore();
+        }
+
+        private void SyncCore()
         {
             if (source == null || pageText == null)
                 return;
@@ -623,6 +637,12 @@ namespace Rpg.Soundwell
         }
 
         private void Paginate()
+        {
+            using (PaginateMarker.Auto())
+                PaginateCore();
+        }
+
+        private void PaginateCore()
         {
             pages.Clear();
             string text = paged ?? string.Empty;
