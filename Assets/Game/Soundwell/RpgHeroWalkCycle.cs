@@ -33,6 +33,8 @@ namespace Rpg.Soundwell
         private GameObject animatorHost;
         private Animator animator;
         private SpriteRenderer animatedSprite;
+        private RpgHeroPresentationJuice presentationJuice;
+        private Vector2 lastMoveInput = Vector2.right;
         private bool animatorUnavailable;
         private float lastAnimatedTime = -1f;
 
@@ -68,10 +70,20 @@ namespace Rpg.Soundwell
         {
             this.authoredSideIdle = authoredSideIdle;
             animatorOwner = owner;
+            presentationJuice = RpgHeroPresentationJuice.EnsureAttached(owner);
         }
 
         public void Dispose()
         {
+            if (presentationJuice != null)
+            {
+                presentationJuice.Cleanup();
+                if (Application.isPlaying)
+                    Object.Destroy(presentationJuice);
+                else
+                    Object.DestroyImmediate(presentationJuice);
+                presentationJuice = null;
+            }
             if (animatorHost != null)
             {
                 if (Application.isPlaying)
@@ -99,6 +111,7 @@ namespace Rpg.Soundwell
         {
             if (input.sqrMagnitude > 1e-6f)
             {
+                lastMoveInput = input;
                 if (Mathf.Abs(input.x) > Mathf.Abs(input.y) * 1.1f)
                 {
                     Facing = RpgHeroFacing.Side;
@@ -109,6 +122,7 @@ namespace Rpg.Soundwell
                 hasMoved = true;
             }
             IsMoving = moved;
+            presentationJuice?.Sample(Facing, FacingLeft, IsMoving, lastMoveInput, time);
             return Current(time);
         }
 
