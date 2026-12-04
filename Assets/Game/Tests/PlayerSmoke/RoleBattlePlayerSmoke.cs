@@ -235,7 +235,22 @@ namespace Rpg.Soundwell
                 Require(label != null && label.fontSize * encounter.View.Canvas.scaleFactor >= 10f,
                     "Portrait battle commands require a readable physical font size.");
             }
+            var intent = encounter.View.Canvas.transform.Find("Enemy intent");
+            Require(intent != null, "Missing the actual portrait enemy header.");
+            var enemyReadouts = intent.GetComponentsInChildren<Text>();
+            Require(enemyReadouts.Length >= 2, "The enemy heading and health readout must be present.");
+            foreach (Text label in enemyReadouts)
+                AssertPortraitBestFitUsesScaledSize(label);
+            AssertPortraitBestFitUsesScaledSize(encounter.View.ExchangeLabel);
             Debug.Log("RPG_ROLE_PORTRAIT_COMMANDS_READABLE");
+            Debug.Log("RPG_ROLE_PORTRAIT_READOUTS_READABLE");
+        }
+
+        private void AssertPortraitBestFitUsesScaledSize(Text label)
+        {
+            Require(label != null && label.resizeTextForBestFit && label.resizeTextMaxSize == label.fontSize &&
+                    label.resizeTextMaxSize * encounter.View.Canvas.scaleFactor >= 9.9f,
+                "The real portrait readout must not remain capped at its landscape font size.");
         }
 
         private void AssertCalloutBelowCombatHud(RpgBattleActionBannerDirector callout,

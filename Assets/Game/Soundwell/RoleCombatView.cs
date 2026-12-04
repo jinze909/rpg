@@ -278,17 +278,13 @@ namespace Rpg.Soundwell
             }
             exchange.rectTransform.anchoredPosition = new Vector2(0, 119f * rowScale);
             exchange.rectTransform.sizeDelta = new Vector2(width - 18, 33f * rowScale);
-            threat.fontSize = Mathf.RoundToInt(18f * rowScale);
-            exchange.fontSize = Mathf.RoundToInt(15f * rowScale);
+            ScaleHudFont(threat, 18, rowScale);
+            ScaleHudFont(exchange, 15, rowScale);
             foreach (var card in cards)
-                card.fontSize = Mathf.RoundToInt(15f * rowScale);
+                ScaleHudFont(card, 15, rowScale);
             // Existing caption insets stay attached to their taller buttons.
             foreach (var caption in captions)
-            {
-                caption.fontSize = Mathf.RoundToInt(17f * rowScale);
-                caption.resizeTextMinSize = Mathf.RoundToInt(12f * rowScale);
-                caption.resizeTextMaxSize = caption.fontSize;
-            }
+                ScaleHudFont(caption, 17, rowScale, 12);
             lastWidth = Screen.width;
             lastHeight = Screen.height;
             lastScale = canvas.scaleFactor;
@@ -298,6 +294,14 @@ namespace Rpg.Soundwell
                 (bottom.sizeDelta.y + bottom.anchoredPosition.y) * scale,
                 (top.sizeDelta.y - top.anchoredPosition.y) * scale,
                 new Vector2Int(160, 96));
+        }
+
+        private static void ScaleHudFont(UnityEngine.UI.Text label, int baseSize, float scale, int minimum = 10)
+        {
+            label.fontSize = Mathf.RoundToInt(baseSize * scale);
+            // Best Fit uses its separate maximum, not Text.fontSize.
+            label.resizeTextMinSize = Mathf.RoundToInt(minimum * scale);
+            label.resizeTextMaxSize = label.fontSize;
         }
 
         public void Refresh(string lastExchange, bool ending)
