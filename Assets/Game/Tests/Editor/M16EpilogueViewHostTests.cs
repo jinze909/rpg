@@ -159,6 +159,18 @@ namespace Rpg.Tests.Editor
                 var view = host.ActiveView;
                 view.ProceedToDeskButton.onClick.Invoke();
                 Assert.That(view.ReadNextLetterButton.interactable, Is.False);
+                string language = SoundwellUiLocalization.Language;
+                try
+                {
+                    SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                    Assert.That(view.Body.text, Does.Contain("No letters have arrived"));
+                    Assert.That(view.Body.text, Does.Not.Contain("letters have been read"));
+                    SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                    Assert.That(view.Body.text, Does.Contain("暂时没有来信"));
+                    view.Pager.FinishAll();
+                    SoundwellSmokeHost.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(), "m16-desk-no-mail");
+                }
+                finally { SoundwellUiLocalization.SetLanguage(language); }
                 view.StepOutsideButton.onClick.Invoke();
                 Assert.That(view.Body.text, Does.Not.Contain("沈砾"));
 

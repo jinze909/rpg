@@ -191,7 +191,10 @@ namespace Rpg.Soundwell
                     heading.text = zh ? "M16 · 桌上的来信与名册笔迹" : "M16 · DESK LETTERS & REGISTER";
                     M16DeliveredLettersFlags nextLetter = FindNextUnreadLetter();
                     body.text = FormatDeskBody(nextLetter, zh);
-                    ShowChoice(0, FormatNextLetterButtonLabel(nextLetter, zh),
+                    bool receivedAnyLetters = session.EligibleLetters != M16DeliveredLettersFlags.None;
+                    ShowChoice(0, receivedAnyLetters
+                        ? FormatNextLetterButtonLabel(nextLetter, zh)
+                        : (zh ? "尚无来信送到" : "No letters have arrived"),
                         nextLetter != M16DeliveredLettersFlags.None);
                     ShowChoice(1, zh ? "翻看名册页边笔迹" : "Review register notes",
                         !session.DeskRegisterReviewed);
@@ -221,6 +224,9 @@ namespace Rpg.Soundwell
 
         private string FormatDeskBody(M16DeliveredLettersFlags nextLetter, bool zh)
         {
+            if (session.EligibleLetters == M16DeliveredLettersFlags.None)
+                return zh ? "桌上暂时没有来信。你仍可翻看名册，或出去吹吹傍晚的海风。"
+                          : "No letters have arrived. You can still review the register or step outside for the evening breeze.";
             if (lastReadLetter != M16DeliveredLettersFlags.None)
             {
                 string letterText = FormatDeliveredLetterBody(lastReadLetter, zh);
@@ -234,8 +240,8 @@ namespace Rpg.Soundwell
             return nextLetter != M16DeliveredLettersFlags.None
                 ? (zh ? "桌上只放着确实寄出并送达的朋友来信，可逐封拆读或翻看名册上的各方笔迹。"
                       : "Only actually delivered letters from completed tales rest on the desk. Read them or review the register notes.")
-                : (zh ? "桌上已送达的来信均已看清，未开支线不生成虚构回信。随时可走出屋门看傍晚海风。"
-                      : "All delivered letters have been read; unstarted tales stay unfabricated. Step outside whenever ready.");
+                : (zh ? "桌上送达的信都已读完。随时可出门吹吹傍晚的海风。"
+                      : "You have read all the letters on the desk. Step outside whenever ready.");
         }
 
         private static string FormatNextLetterButtonLabel(M16DeliveredLettersFlags nextLetter, bool zh)
