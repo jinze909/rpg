@@ -782,7 +782,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(second.GetComponentInChildren<Text>(true).text,
                     Is.EqualTo("Here. Has she fixed that nut?"));
                 Assert.That(delayed.GetComponentInChildren<Text>(true).text,
-                    Is.EqualTo("...Here. (Second call)"));
+                    Is.EqualTo("(Stay quiet) ...Here."));
                 Assert.That(stage.Phase, Is.Zero);
 
                 SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
@@ -791,7 +791,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(second.GetComponentInChildren<Text>(true).text,
                     Is.EqualTo("在。——她那个螺母，修好了吗？"));
                 Assert.That(delayed.GetComponentInChildren<Text>(true).text,
-                    Is.EqualTo("……在。（第二遍应声）"));
+                    Is.EqualTo("（先沉默）……在。"));
                 Assert.That(stage.Phase, Is.Zero,
                     "Changing language cannot answer the roll call for the player.");
 
@@ -934,7 +934,7 @@ namespace Rpg.Tests.Editor
 
                     if (chinese)
                     {
-                        Assert.That(stage.CurrentNarration, Does.Contain("军士又念了一遍你的名字"));
+                        Assert.That(stage.CurrentNarration, Does.Contain("抬头又念了一遍你的名字"));
                         Assert.That(stage.CurrentNarration, Does.Contain("别走神，待会儿过桥紧着点。"));
                         Assert.That(stage.CurrentNarration, Does.Contain("草丛里有人提着裤子冲出来"));
                         Assert.That(stage.CurrentNarration, Does.Contain("三遍没人答，你就是死人了，知道吗？"));
@@ -969,7 +969,7 @@ namespace Rpg.Tests.Editor
                     Assert.That(SoundwellInputAdapter.IsGameplayContextActive, Is.True,
                         "Movement begins only after the player has chosen a wrench question.");
                     Assert.That(stage.CurrentNarration, Does.Contain(
-                        chinese ? "敲两下，它才肯听话。试试。" : "Knock twice and it will listen. Try it."));
+                        chinese ? "敲两下才肯听话。试试。" : "Knock twice and it will listen. Try it."));
                     stage.Close();
                     yield return null;
                     stage = null;

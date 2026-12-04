@@ -847,7 +847,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267534
-    m_Localized: "Talk about the workshop"
+    m_Localized: "Follow Shen Li to the cable"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267535
@@ -867,7 +867,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267539
-    m_Localized: "Sergeant: 'Shen Li.'\nShen Li (without looking up): 'Here. Still fixing it.'\nThe sergeant reads out your name next."
+    m_Localized: "Night. The pontoon bridge. Water slaps under the boats, again and again, like someone knocking from below. A sergeant opens the roll by lantern light.\nSergeant: 'Third Brigade, roll call. Shen Li.'\nAt the cable post, someone kneels in the mud, a wrench locked on a rusted nut.\nShen Li: 'Here. Still fixing it.'\nThe sergeant marks her down. The lantern swings your way, and he reads your name."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267540
@@ -883,23 +883,23 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267543
-    m_Localized: "...Here. (Second call)"
+    m_Localized: "(Stay quiet) ...Here."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267544
-    m_Localized: "Sergeant: 'Right.' "
+    m_Localized: "Sergeant: 'Right.'\n"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267545
-    m_Localized: "Shen Li: 'In a hurry? Come see.' Sergeant: 'Two alive.' "
+    m_Localized: "Shen Li: 'In a hurry? Come and look.'\nSergeant: 'Right. Two alive.'\n"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267546
-    m_Localized: "The sergeant calls your name a second time. You answer '...Here.' The sergeant marks the list: 'Stay alert. Keep close when we cross the bridge.' "
+    m_Localized: "You say nothing. The sergeant's pen stops; he looks up and reads your name a second time.\nYou: '...Here.'\nSergeant: 'Stay sharp. Keep close when we cross the bridge.'\n"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267547
-    m_Localized: "{0}Ma Xiaoliu is called three times. As the sergeant raises his pen, a soldier rushes out of the brush, pulling up his trousers: 'Here, here, here!' The sergeant stops his pen beside the name: 'Three unanswered calls and you're marked dead, understand?' Ma Xiaoliu nods while tying his belt: 'I know, I know! Next time I have to run to the latrine, I'll answer first!' The others laugh. Shen Li hands you the 'Tax Collector' wrench."
+    m_Localized: "{0}Sergeant: 'Ma Xiaoliu.'\nNo answer. A few soldiers hauling crates stop and look over.\nSergeant: 'Ma Xiaoliu. ...Ma Xiaoliu.'\nHe raises the pen. The nib is on the paper when someone crashes out of the brush, pulling up his trousers, nearly tripping on his own belt.\nMa Xiaoliu: 'Here, here, here!'\nSergeant: 'Three unanswered calls and you're marked dead, understand?'\nMa Xiaoliu: 'I know, I know! Next time I have to run to the latrine, I'll answer first!'\nThe others laugh. Not loudly; the water soon drowns it out.\nThe column moves onto the bridge. Shen Li stands, shakes the mud off her hands and tosses you a wrench. The iron is cold, the grip worn shiny.\nShen Li: 'Catch. This one's called the Tax Collector.'"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267548
@@ -919,23 +919,23 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267552
-    m_Localized: "WASD / left stick: reach the red clamp. Press E / Pad A twice; the first knock does not repair the bridge. Esc / Pad B: pause."
+    m_Localized: "WASD / left stick: reach the red clamp. Press E / Pad A twice. Esc / Pad B: pause."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267553
-    m_Localized: "The 'Tax Collector' strikes the rusted nut once. It is still stuck."
+    m_Localized: "You knock once. The rusted nut doesn't budge."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267554
-    m_Localized: "Strike the clamp a second time: E / Pad A. The bridge is not repaired yet."
+    m_Localized: "Knock the clamp again: E / Pad A."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267555
-    m_Localized: "Two knocks loosen the nut. Shen Li: 'See? It understands. My wrench is called Inspector—leaks oil, but recognizes people. How shall we secure the cable and chain?'"
+    m_Localized: "On the second knock the nut gives, then turns down tight.\nShen Li: 'See? It understands. Mine's called the Inspector. Leaks oil, but it knows who's holding it.'\nShen Li: 'Now the chain has to pin the foot of the post. How do you want to do it?'"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267556
-    m_Localized: "Choose how to secure the chain; the repair has not been recorded yet."
+    m_Localized: "Choose how to secure the chain."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267557
@@ -951,27 +951,27 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267560
-    m_Localized: "You hold the plate while Shen Li tightens the cable. The stretcher rolls across."
+    m_Localized: "You hold the plate steady while Shen Li draws the cable tight. The chain is heavier than it looks. The bridge sways a little less, and the first stretcher cart starts across."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267561
-    m_Localized: "You set the wooden wedge. The cable draws tight and the stretcher rolls across."
+    m_Localized: "You drive the wooden wedge in at the foot of the post. The cable draws tight again. The bridge sways a little less, and the first stretcher cart starts across."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267562
-    m_Localized: "Shen Li demonstrates one turn. You brace the plate together. The stretcher rolls across."
+    m_Localized: "Shen Li shows you one turn, then you brace the plate and tighten the cable together. The bridge sways a little less, and the first stretcher cart starts across."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267563
-    m_Localized: "The stretcher is crossing. Then ask Shen Li about life after the war."
+    m_Localized: "The stretcher cart rattles across. Shen Li is already eyeing the main cable."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267564
-    m_Localized: "Shen Li: 'After this war I want to open a shop. Let the quartermaster keep his paperwork. Anyone can bring me a job. I'll choose which ones to take. Will you come?'"
+    m_Localized: "She doesn't rest. A night against the post has frayed the main cable near the iron band. She draws a short knife from behind her belt, presses the frayed length to the post and cuts it clean.\nShen Li: 'With cable, you learn to read the ends. Worn through or burned through, the end's ragged. Every strand sticks out.'\nShe tosses you the offcut. In the firelight its end is flat and even, like a slice of bread.\nShen Li: 'Only a knife leaves it flat.'\nShe looks up and finally meets your eyes. There's a smudge of soot on her nose she doesn't know about.\nShen Li: 'When this war's over, I'm opening a shop. The quartermaster can stamp it or not. Anyone can come ask. I pick which jobs I take. You in?'"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267565
-    m_Localized: "Tell Shen Li what you think of her plan."
+    m_Localized: "She's waiting for an answer."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267566
@@ -987,7 +987,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267569
-    m_Localized: "Shen Li: 'All right. I'll owe you the wages for now.'"
+    m_Localized: "Shen Li: 'All right. I'll owe you the wages for now.'\nShe bends back to winding rope, as if that's settled."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267570
@@ -999,15 +999,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267572
-    m_Localized: "Someone cries out from the river. Go see who needs help near the last boat."
+    m_Localized: "Someone is shouting in the water, upstream of the bridge."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267573
-    m_Localized: "A splash. Han Qiao clings to broken timber; his soaked uniform pulls him down. He shouts only: 'Rope!'"
+    m_Localized: "In the muddy current, a young staff officer clings to a length of driftwood. The rush is driving him at the bridge piers.\nShen Li: 'That's an officer! If he goes under the bridge, he's gone!'"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267574
-    m_Localized: "Choose who takes the line. You still have to pull him out."
+    m_Localized: "Who takes the line?"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267575
@@ -1023,15 +1023,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267578
-    m_Localized: "Grab the wet line and haul Han Qiao yourself."
+    m_Localized: "You grab the wet line and run down the shallows. The river is cold as a blade and floods your boots."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267579
-    m_Localized: "Shen Li throws the rope. Help her draw Han Qiao out."
+    m_Localized: "Shen Li throws the rope. You run down the shallows to haul with her."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267580
-    m_Localized: "The soldiers take your call. Join their lift at the rail."
+    m_Localized: "You shout, and a few soldiers come running. They make for the rail."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267581
@@ -1047,27 +1047,27 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267584
-    m_Localized: "You heave Han Qiao ashore. He clutches your sleeve: 'The bridge?' 'Not yet.' 'Before the third watch...' He faints."
+    m_Localized: "Your first throw falls short. On the second he catches it. You heave Han Qiao onto the mud; there's a deep gash in his left shoulder and his face is white.\nHan Qiao: '...The bridge. Are they across?'\nYou: 'Not yet.'\nHan Qiao: 'Before the third watch... they have to be...'\nHis fingers are still hooked in your sleeve when his head drops and he passes out."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267585
-    m_Localized: "Shen Li's rope holds. You haul Han Qiao ashore. 'The bridge?' 'Not yet.' 'Before the third watch...' He faints."
+    m_Localized: "Shen Li's rope holds. Together you drag him onto the mud; there's a deep gash in his left shoulder.\nHan Qiao: '...The bridge. Are they across?'\nYou: 'Not yet.'\nHan Qiao: 'Before the third watch... they have to be...'\nHe grips your sleeve, and then his head drops and he passes out."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267586
-    m_Localized: "The soldiers lift Han Qiao free. He grips your sleeve: 'The bridge?' 'Not yet.' 'Before the third watch...' He faints."
+    m_Localized: "The soldiers lift him clear and lay him on the mud; there's a deep gash in his left shoulder.\nHan Qiao: '...The bridge. Are they across?'\nYou: 'Not yet.'\nHan Qiao: 'Before the third watch... they have to be...'\nHe grips your sleeve, and then his head drops and he passes out."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267587
-    m_Localized: "The medics carry Han Qiao onto the last boat across."
+    m_Localized: "Two medics run up and carry him onto the last boat across."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267588
-    m_Localized: "Han Qiao is aboard. A cook with a pot on his back is stranded by the bridge railing."
+    m_Localized: "The boat is loaded. By the bridge rail sits a cook with a pot on his back."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267589
-    m_Localized: "The last boat pulls away as enemy torches approach. A cook with a cooking pot on his back collapses by the railing: 'My legs won't move!'"
+    m_Localized: "The boat pulls away. His hand hangs over the side and draws a line across the water.\nOn the far slope, torches flare one by one. The fodder at the bridgehead catches. A cook with a cooking pot on his back sags against the rail; the pot hits stone with a clang.\nCook: 'I can't walk... my legs won't listen...'"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267590
@@ -1095,15 +1095,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267596
-    m_Localized: "You pull the cook to his feet and take his arm. 'Stay close. We have to cross.'"
+    m_Localized: "You pull the cook to his feet and take his arm. His pot keeps knocking against your elbow.\nYou: 'Stay close. We have to cross.'"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267597
-    m_Localized: "You lift the straggling wounded soldier onto your back. The bridge is still under fire."
+    m_Localized: "You turn back and lift the straggling wounded soldier onto your back. He's lighter than you expected."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267598
-    m_Localized: "You brace the young soldier's shield and haul him back from the edge."
+    m_Localized: "You charge in behind your shield, grab his collar and haul him back from the edge."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267599
@@ -1151,27 +1151,27 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267610
-    m_Localized: "Shen Li: 'Get him up! More wounded are falling behind!' A wounded soldier staggers beside the railing."
+    m_Localized: "Shen Li: 'Get them up! There are wounded falling behind!'\nA straggling wounded soldier staggers against the rail."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267611
-    m_Localized: "A young soldier slips toward the bridge edge. His shield catches the rail; reach him before he falls."
+    m_Localized: "On the slick planks a young soldier's feet go out from under him. Half of him is already over the edge; only his shield, caught on the rail, holds him."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267612
-    m_Localized: "Reach the amber figure with WASD / left stick and press E / Pad A. The next rescue has not been earned."
+    m_Localized: "Reach the amber figure with WASD / left stick and press E / Pad A."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267613
-    m_Localized: "All three are across: the cook, the wounded soldier, and the young shield-bearer. Enemy troops close in; Shen Li still watches the bridge cable."
+    m_Localized: "All three are across: the cook, the wounded straggler, and the young soldier who nearly went over.\nThe planks are still swaying. Shen Li turns back to the main cable. It's strung tight as a bowstring; she lays a hand on it like she's calming a spooked horse."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267614
-    m_Localized: "Call for spare rope to help the bridge crew."
+    m_Localized: "The cable won't hold on its own."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267615
-    m_Localized: "You shout, 'Who has spare rope?' A coil reaches Shen Li at the clamp. The first bell sounds; she turns toward the strained cable."
+    m_Localized: "You: 'Who has spare rope?!'\nA coil passes back through the crowd, hand to hand, to Shen Li at the cable post. She loops it over the post to take some of the strain.\nShen Li: 'Pull! Tighter!'\nThe first bell sounds from the far bank. Without meaning to, you count: one."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267616
@@ -1179,11 +1179,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267617
-    m_Localized: "You take the bridge post beside Shen Li. The cook, wounded soldier and young shield-bearer are all safe; you face the approaching troops together."
+    m_Localized: "You haul with her; the rope bites into your palms. The cook, wounded soldier and young shield-bearer are all clear. Only the two of you are left at the bridgehead."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267618
-    m_Localized: "Hold the post. Choose 'Watch the opposite bank' when ready; the third bell is still ahead."
+    m_Localized: "Hold the bridgehead. Choose 'Watch the opposite bank' when ready."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267619
@@ -1211,23 +1211,23 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267625
-    m_Localized: "The second bell rolls across the bridge. On the far bank, the lamps withdraw one by one. Shen Li grips the cable and looks across the span."
+    m_Localized: "The second bell rolls across the bridge. You count: two.\nOn the far bank the lamps go out one by one, from the bridgehead outward, like someone blowing out a row of candles."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267626
-    m_Localized: "The lights are going dark. Use WASD / left stick to reach the amber lookout, then E / Pad A to identify the movement."
+    m_Localized: "The lights are going out. WASD / left stick to the amber lookout, then E / Pad A to look across."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267627
-    m_Localized: "Three armed silhouettes appear where the far-bank lamps vanished. You cannot make out their uniforms. You warn Shen Li and the bridge crew. The cable is still under strain."
+    m_Localized: "Shapes move in the fog. Three armed silhouettes, maybe more. You can't make out whose uniforms they wear.\nYou shout a warning and turn back to find Shen Li. The cable is still straining."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267628
-    m_Localized: "WASD / left stick: return to Shen Li's amber cable post; press E / Pad A to hold the cable. The bridgehead is still exposed."
+    m_Localized: "WASD / left stick: back to Shen Li's amber cable post; press E / Pad A to hold the cable."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267629
-    m_Localized: "You brace the strained cable beside Shen Li, hauling the spare coil onto the clamp. For a moment it holds. There is still movement across the river."
+    m_Localized: "You put both hands on the cable she's gripping. It shudders in your hands, again and again. For a moment it holds. Something is still moving across the river."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267630
@@ -1243,7 +1243,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267633
-    m_Localized: "Spear points reach the bridgehead. On the dark far bank, you can no longer make out the figures. Shen Li grips the cable as you turn to hold the crossing."
+    m_Localized: "The spearmen reach the bridgehead, points glinting in the firelight. The far bank is too dark now to make anyone out.\nShen Li grips the cable. You turn to hold the crossing."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267634
@@ -1251,15 +1251,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267635
-    m_Localized: "A third bell strikes. The bridgehead is held, but the far-side cable breaks in the firelight."
+    m_Localized: "The third bell. You count: three. The cable snaps in the firelight before the fire ever reaches it, a sharp crack like a thick bone breaking beside your ear."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267636
-    m_Localized: "The far span is sinking. The cable gave way before the fire reached it."
+    m_Localized: "The far span is going under."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267637
-    m_Localized: "The far span disappears under the water. Shen Li catches your hand: 'Don't look at the water. Look at me.' Torches close in; the crowd tears you apart."
+    m_Localized: "The far planks flip up and the water swallows them. Shen Li grabs your hand, hers all oil and mud: 'Don't look at the water. Look at me.' Torches flare on every side; the crowd tears you apart."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267638
@@ -1371,23 +1371,23 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267665
-    m_Localized: "Han Qiao stops at your answer, looks up for three seconds, and closes the list with a trembling hand: 'That is all for today.'"
+    m_Localized: "Heads turn. Han Qiao looks up and holds still for three seconds. His hand trembles as he slowly closes the page.\nHan Qiao: 'That is all for today. Please, go about your day.'"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267666
-    m_Localized: "Han Qiao stops at your answer, looks up for three seconds, and closes the list: 'That is all for today.'"
+    m_Localized: "Heads turn. Han Qiao looks up and holds still for three seconds, then slowly closes the page.\nHan Qiao: 'That is all for today. Please, go about your day.'"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267667
-    m_Localized: "After three unanswered calls, Han Qiao closes the list and looks where you left. He sends someone to invite you behind the memorial."
+    m_Localized: "The third call goes unanswered. Han Qiao closes the list and looks toward where you left. He says something low to an attendant, who heads for the lane."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267668
-    m_Localized: "After three unanswered calls, Han Qiao closes the list and finds you in the crowd. He asks someone to invite you behind the memorial."
+    m_Localized: "The third call goes unanswered. Han Qiao closes the list. His eyes search the square and he finds you in the crowd. He says something low to an attendant."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267669
-    m_Localized: "The ceremony ends. Continue to the room behind the memorial."
+    m_Localized: "An attendant finds you: Han Qiao asks you to the room behind the memorial."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267670
@@ -1395,15 +1395,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267671
-    m_Localized: "You have left the crowd. Han Qiao still completes all three calls; there is no response window."
+    m_Localized: "You are already in the lane. Behind you, Han Qiao keeps reading your name."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267672
-    m_Localized: "No answer this time. Han Qiao pauses before the next call."
+    m_Localized: "No one answers. Someone in front glances back, then turns away. Han Qiao waits a beat."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267673
-    m_Localized: "Answer now, remain silent, or leave the crowd."
+    m_Localized: "The square goes quiet. He waits."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267674
@@ -1427,7 +1427,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267679
-    m_Localized: "Han Qiao points to the seat across the table: 'Sit down and have something warm. ...You're not dead.'"
+    m_Localized: "Hot fish soup, pickles and two bowls of rice steam on the little table. Through the window you can see the back of the memorial. Nothing is carved there.\nHan Qiao sets a pair of chopsticks in front of you, perfectly straight.\nHan Qiao: 'Sit down and have something warm. ...You're not dead.'"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267680
@@ -1443,19 +1443,19 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267683
-    m_Localized: "Han Qiao: 'I knew some people were still alive. I've brought a few back.'\nYou: 'How many?'\nHan Qiao: 'Forty-one, since the ceasefire.'"
+    m_Localized: "He doesn't answer that. He just pushes the soup bowl toward you.\nHan Qiao: 'I knew some people were still alive. I've brought a few back.'\nYou: 'How many?'\nHan Qiao: 'Forty-one. Since the ceasefire.'\nHe says it fast, like a grain tally he runs through every day. Your hand is curled around your bowl; you hadn't noticed. His chopsticks pause, then go on."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267684
-    m_Localized: "You: 'Was she among those forty-one?'"
+    m_Localized: "You set down your chopsticks.\nYou: 'Was she among those forty-one?'"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267685
-    m_Localized: "You: 'Where is Shen Li?'"
+    m_Localized: "You set down your chopsticks.\nYou: 'Where is Shen Li?'"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267686
-    m_Localized: "Han Qiao: 'She isn't on the list I have.' (A pause.) Word came from Red Salt a few days ago: before the Mirror Bay summit, mine owner Russ is moving laborers to split them up and transport them. Do you want me to investigate, or should we find a ship first?"
+    m_Localized: "Han Qiao: 'She isn't on the list I have.'\nHe is quiet a while, as if choosing where to begin.\nHan Qiao: 'Word came from Red Salt a few days ago. Before the Mirror Bay summit, the mine owner Russ is moving his laborers, splitting them up and shipping them out. Do you want me to look into it, or should we find you a ship first?'"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267687
@@ -1467,7 +1467,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267689
-    m_Localized: "Han Qiao pauses. 'We'll discuss the ship at the harbor office tomorrow. Tonight, go see Auntie Jiang in West Lane. You left her as your emergency contact twelve years ago; she's been receiving the death benefits in your name ever since.'\n\n(Han Qiao gets up to pour tea. His ransom ledger lies open on the table. On the last page, your name has been inked out, written back in, and inked out again.)\n\nThe camera holds on that page."
+    m_Localized: "Han Qiao is still for a beat.\nHan Qiao: 'We'll talk about the ship at the harbor office tomorrow. Tonight, go see Auntie Jiang in West Lane. You left her as your emergency contact twelve years ago; she's been receiving the death benefits in your name ever since.'\nHe gets up to pour tea and stands with his back to you, waiting on water that hasn't boiled.\nHis ransom ledger lies open on the table under an empty bowl. On the last page your name has been inked out, written back in, and inked out again.\nThe kettle boils. Han Qiao doesn't turn around."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267690

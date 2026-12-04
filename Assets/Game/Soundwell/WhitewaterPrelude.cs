@@ -513,12 +513,14 @@ namespace Rpg.Soundwell
             instructions = Label(canvas.transform, "", 14,
                 new Vector2(0f, -149f), new Vector2(824f, 26f), Brass);
             instructions.alignment = TextAnchor.MiddleLeft;
-            // One speaker per page: the sergeant, Shen Li and Han Qiao each
+            // One speaker per page: the sergeant, Shen Li, Han Qiao and the
+            // two bit parts (Ma Xiaoliu at roll call, the stranded cook) each
             // get their own line with the nameplate turning to them.
             pager = SoundwellDialoguePager.AttachScene(narration, speakerPlateLabel, null, null,
                 EnglishCopy("s00.speaker.sergeant"), ChineseCopy("s00.speaker.sergeant"),
                 EnglishCopy("s00.speaker.shen_li"), ChineseCopy("s00.speaker.shen_li"),
-                EnglishCopy("s00.speaker.han_qiao"), ChineseCopy("s00.speaker.han_qiao"));
+                EnglishCopy("s00.speaker.han_qiao"), ChineseCopy("s00.speaker.han_qiao"),
+                "Ma Xiaoliu", "马小六", "Cook", "炊事兵");
             pager.SpeakerPages = true;
             // Pad B / Esc on the next-page control leaves S00 like every
             // other S00 control.
