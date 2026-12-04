@@ -25,6 +25,7 @@ namespace Rpg.Soundwell
         private readonly M05LandingReport? observedLanding;
         private readonly RedSaltHarborMapLayout layout;
         private readonly RpgLargeMapChunkRenderer chunkRenderer;
+        private readonly RpgMapDecorRenderer decorRenderer;
         private readonly RpgLargeMapExplorerController explorer;
         private readonly RpgLargeMapMinimapAndBeaconHud minimapHud;
         private readonly RpgMapActorVisualBinder heroVisual;
@@ -46,6 +47,8 @@ namespace Rpg.Soundwell
 
         public RedSaltHarborMapLayout Layout => layout;
         public RpgLargeMapChunkRenderer ChunkRenderer => chunkRenderer;
+        /// <summary>The harbor's houses, stalls and props (Linchao day atlas).</summary>
+        public RpgMapDecorRenderer DecorRenderer => decorRenderer;
         public RpgLargeMapExplorerController Explorer => explorer;
         public RpgLargeMapMinimapAndBeaconHud MinimapHud => minimapHud;
         public RpgMapActorVisualBinder HeroVisual => heroVisual;
@@ -84,6 +87,10 @@ namespace Rpg.Soundwell
             layout = RedSaltHarborMapLayout.Build();
             chunkRenderer = RpgLargeMapChunkRenderer.BuildForRedSaltHarbor(
                 parent, layout, harborTileSlices);
+            // Houses, warehouses, stalls and props over the tiles, y-sorted
+            // with the actors and lit like the chunks.
+            decorRenderer = RpgMapDecorRenderer.Build(chunkRenderer.RootObject.transform,
+                layout.Decor, RpgStageAtlas.LinchaoTexturePath, RpgStageAtlas.LinchaoDataPath);
             explorer = RpgLargeMapExplorerController.ForRedSaltHarbor(layout);
             // Never trust an old save location without a real, verified M05
             // arrival and a walkable tile from this exact map layout.
@@ -595,6 +602,7 @@ namespace Rpg.Soundwell
             fisherVisual?.Dispose();
             saltVendorVisual?.Dispose();
             minimapHud?.Dispose();
+            decorRenderer?.Dispose();
             chunkRenderer?.Dispose();
             SoundwellUiTheme.SafeDestroyCanvas(hudCanvas);
         }
