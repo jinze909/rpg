@@ -907,7 +907,7 @@ namespace Rpg.Tests.Editor
             nightContinue.onClick.Invoke();
             nightContinue.onClick.Invoke();
             Assert.That(memorial.GetComponentsInChildren<Text>().Any(text =>
-                text.text.Contains("not booked a ship")), Is.True,
+                text.text.Contains("made up your mind")), Is.True,
                 "Reading Qi Que's chart must not silently select the route.");
             nightContinue.onClick.Invoke();
             yield return null;
