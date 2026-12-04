@@ -58,7 +58,7 @@ namespace Rpg.Soundwell
                 Fail("The exploration commands are too far below the windowboxed trial.");
                 yield break;
             }
-            var ring = GameObject.Find("Soundwell Ring button");
+            var ring = GameObject.Find("Soundwell Ring button")?.GetComponent<UnityEngine.UI.Button>();
             var back = GameObject.Find("Soundwell Back button");
             var events = EventSystem.current;
             if (ring == null || back == null || events == null)
@@ -66,7 +66,20 @@ namespace Rpg.Soundwell
                 Fail("Visible portrait navigation targets are missing.");
                 yield break;
             }
-            events.SetSelectedGameObject(ring);
+            // Ring is deliberately disabled until the player reaches the
+            // bell. Exercise the real eligibility rule instead of forcing
+            // focus onto a disabled button or bypassing the control.
+            trial.PlayerActor.GetComponent<Rigidbody2D>().position = trial.BellPosition + Vector2.up * 0.35f;
+            Physics2D.SyncTransforms();
+            trial.ApplyInput(Vector2.zero, false, false, false, false, false);
+            yield return WaitFor(() => ring.IsInteractable());
+            if (!ring.IsInteractable())
+            {
+                Fail("The Ring action did not become available at the bell.");
+                yield break;
+            }
+            events.SetSelectedGameObject(ring.gameObject);
+            yield return WaitFor(() => TryReadVisibleCursor(out _));
             yield return new WaitForEndOfFrame();
             if (!TryReadVisibleCursor(out Vector2 ringPointer))
             {

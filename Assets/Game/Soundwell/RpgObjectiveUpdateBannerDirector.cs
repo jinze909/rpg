@@ -173,7 +173,7 @@ namespace Rpg.Soundwell
             _iconImage.texture = _starIconTexture;
             _iconImage.raycastTarget = false;
 
-            Font font = ResolveFallbackFont();
+            Font font = SoundwellUiLocalization.PresentationFont(ResolveFallbackFont());
             _tagText = CreateText("ObjectiveTagText", _panelRect, new Vector2(44f, 14f), new Vector2(300f, 22f),
                 14, FontStyle.Bold, new Color(0.88f, 0.76f, 0.46f, 1f), font);
             _bodyText = CreateText("ObjectiveBodyText", _panelRect, new Vector2(44f, -11f), new Vector2(300f, 28f),
@@ -276,20 +276,21 @@ namespace Rpg.Soundwell
 
         public static void ResolveBannerStyle(ObjectiveBannerKind kind, out string tag, out Color accentColor)
         {
+            bool chinese = SoundwellUiLocalization.Language == SoundwellUiLocalization.Chinese;
             switch (kind)
             {
                 case ObjectiveBannerKind.ClueDiscovered:
-                    tag = "新线索 · CLUE";
+                    tag = chinese ? "新线索" : "CLUE";
                     accentColor = new Color(0.56f, 0.86f, 1.00f, 1f);
                     break;
 
                 case ObjectiveBannerKind.ObjectiveCompleted:
-                    tag = "目标达成 · COMPLETE";
+                    tag = chinese ? "目标达成" : "COMPLETE";
                     accentColor = new Color(0.46f, 0.92f, 0.64f, 1f);
                     break;
 
                 default:
-                    tag = "目标更新 · OBJECTIVE";
+                    tag = chinese ? "目标更新" : "OBJECTIVE";
                     accentColor = new Color(0.94f, 0.78f, 0.42f, 1f);
                     break;
             }

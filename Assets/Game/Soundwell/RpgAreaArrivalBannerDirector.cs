@@ -119,6 +119,9 @@ namespace Rpg.Soundwell
             }
 
             _lastSceneShown = sceneName;
+            if (sceneName == SoundwellEntrance.SceneName && HasRoleEncounterPresentation())
+                return;
+
             if (string.Equals(sceneName, SoundwellEntrance.SceneName, StringComparison.Ordinal) &&
                 SoundwellUiLocalization.Language != SoundwellUiLocalization.Chinese)
             {
@@ -138,11 +141,26 @@ namespace Rpg.Soundwell
             if (_worldPollTimer <= 0f)
             {
                 _worldPollTimer = WorldPollInterval;
+                DismissTrialBannerForRoleEncounter();
                 RefreshStoryArea();
             }
 
             if (_isPlayingSequence)
                 StepAnimation(dt);
+        }
+
+        private static bool HasRoleEncounterPresentation()
+        {
+            // The role encounter owns the room as soon as it is installed.
+            // Waiting for a first turn leaves its opening HUD behind the banner.
+            return UnityEngine.Object.FindFirstObjectByType<OrkRoleEncounter>() != null;
+        }
+
+        private void DismissTrialBannerForRoleEncounter()
+        {
+            if (_isPlayingSequence && _curtainEnabled &&
+                _lastSceneShown == SoundwellEntrance.SceneName && HasRoleEncounterPresentation())
+                StepAnimation(TotalBannerDuration);
         }
 
         private void RefreshStoryArea()

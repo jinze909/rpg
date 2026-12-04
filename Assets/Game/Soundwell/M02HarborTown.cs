@@ -199,6 +199,8 @@ namespace Rpg.Soundwell
                     arrived, ArriveEnglish(place), ArriveChinese(place)))
                 return false;
             walk.World.SetTimeOfDay(TimeAt(place));
+            RpgObjectiveUpdateBannerDirector.Instance?.EnqueueBanner(ObjectiveBannerKind.ObjectiveUpdated,
+                SoundwellUiLocalization.Language == SoundwellUiLocalization.Chinese ? GoalChinese(place) : GoalEnglish(place));
             // Applies when the walk holds again at the place.
             walk.SetSceneFraming(SceneFocusDrop, SceneShiftAt(place));
             return true;
