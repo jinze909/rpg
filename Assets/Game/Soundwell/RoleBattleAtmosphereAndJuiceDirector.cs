@@ -378,9 +378,9 @@ namespace Rpg.Soundwell
         /// <summary>
         /// Triggers world-space hit flash, volume-conserving squash-and-stretch,
         /// pixel crescent slash + shockwave ring + 10 directional sparks, and
-        /// delta-only micro camera shake. Exposed internal for deterministic tests.
+        /// delta-only micro camera shake.
         /// </summary>
-        internal void TriggerImpactJuice(
+        public void TriggerImpactJuice(
             SpriteRenderer targetRenderer,
             Vector3 worldHitPos,
             Color burstColor,
@@ -472,7 +472,7 @@ namespace Rpg.Soundwell
             });
         }
 
-        internal void StepEffects(float dt, float unscaledTime, Camera camera)
+        public void StepEffects(float dt, float unscaledTime, Camera camera)
         {
             if (!IsFinite(dt) || dt < 0f)
                 return;
@@ -616,7 +616,7 @@ namespace Rpg.Soundwell
             shakenCamera.transform.position += appliedCameraOffset;
         }
 
-        internal void CleanupEncounterVisuals()
+        public void CleanupEncounterVisuals()
         {
             if (shakenCamera != null && appliedCameraOffset.sqrMagnitude > 0f)
                 shakenCamera.transform.position -= appliedCameraOffset;
@@ -694,7 +694,7 @@ namespace Rpg.Soundwell
                     else
                         tex.SetPixel(x, y, Color.clear);
                 }
-            tex.Apply(false, true);
+            tex.Apply(false, false);
             contactShadowSprite = ToWorldSprite(tex, "RoleVfx_ContactShadow");
             return contactShadowSprite;
         }
@@ -718,7 +718,7 @@ namespace Rpg.Soundwell
                     else
                         tex.SetPixel(x, y, Color.clear);
                 }
-            tex.Apply(false, true);
+            tex.Apply(false, false);
             turnRingSprite = ToWorldSprite(tex, "RoleVfx_TurnRing");
             return turnRingSprite;
         }
@@ -742,7 +742,7 @@ namespace Rpg.Soundwell
                     else
                         tex.SetPixel(x, y, Color.clear);
                 }
-            tex.Apply(false, true);
+            tex.Apply(false, false);
             slashSprite = ToWorldSprite(tex, "RoleVfx_Slash");
             return slashSprite;
         }
@@ -764,7 +764,7 @@ namespace Rpg.Soundwell
                     else
                         tex.SetPixel(x, y, Color.clear);
                 }
-            tex.Apply(false, true);
+            tex.Apply(false, false);
             impactRingSprite = ToWorldSprite(tex, "RoleVfx_ImpactRing");
             return impactRingSprite;
         }
@@ -784,7 +784,7 @@ namespace Rpg.Soundwell
                     else if (m == 2 && (x == 2 || y == 2)) tex.SetPixel(x, y, new Color(1f, 1f, 1f, 0.42f));
                     else tex.SetPixel(x, y, Color.clear);
                 }
-            tex.Apply(false, true);
+            tex.Apply(false, false);
             sparkSprite = ToWorldSprite(tex, "RoleVfx_Spark");
             return sparkSprite;
         }
@@ -801,7 +801,7 @@ namespace Rpg.Soundwell
                     int m = Mathf.Abs(x - 1) + Mathf.Abs(y - 1);
                     tex.SetPixel(x, y, m == 0 ? Color.white : m == 1 ? new Color(1f, 1f, 1f, 0.45f) : Color.clear);
                 }
-            tex.Apply(false, true);
+            tex.Apply(false, false);
             dustMoteSprite = ToWorldSprite(tex, "RoleVfx_DustMote");
             return dustMoteSprite;
         }
@@ -829,7 +829,7 @@ namespace Rpg.Soundwell
             return sprite;
         }
 
-        private static void DestroySafe(Object obj)
+        private static void DestroySafe(UnityEngine.Object obj)
         {
             if (obj == null) return;
             if (Application.isPlaying) Destroy(obj);
