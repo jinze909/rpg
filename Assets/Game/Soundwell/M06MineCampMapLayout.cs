@@ -367,12 +367,6 @@ namespace Rpg.Soundwell
                 FillRect(tiles, new RectInt(corners[i].x, corners[i].y, 2, 2), kind);
         }
 
-        private static void FillRects(SoundwellTileKind[,] tiles, RectInt[] rects, SoundwellTileKind kind)
-        {
-            for (int i = 0; i < rects.Length; i++)
-                FillRect(tiles, rects[i], kind);
-        }
-
         private static void FillRect(SoundwellTileKind[,] tiles, RectInt rect, SoundwellTileKind kind)
         {
             for (int x = rect.xMin; x < rect.xMax; x++)

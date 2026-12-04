@@ -445,6 +445,9 @@ namespace Rpg.Soundwell
                 case SoundwellTileKind.WallCorner:
                 case SoundwellTileKind.WallMoss:
                     return new Color32(18, 22, 30, 255);
+                case SoundwellTileKind.Footprint:
+                    // Furnishings: a dim block inside the room, not open floor.
+                    return new Color32(38, 44, 54, 255);
                 case SoundwellTileKind.GateClosed:
                     return new Color32(180, 96, 54, 255);
                 case SoundwellTileKind.BellPedestal:
