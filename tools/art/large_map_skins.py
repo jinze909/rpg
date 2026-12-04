@@ -38,6 +38,8 @@ SOUNDWELL_KINDS = [
     "FloorPlain", "FloorCracked", "FloorPuddle", "FloorMoss", "WallTop", "WallGrating",
     "WallCorner", "WallMoss", "GateClosed", "GateOpen", "BellPedestal", "WetClothSpot",
     "WallTorch", "ExtractionHatch", "Rubble", "FloorDrain",
+    # Floor under the M06 camp's furnishings (blocked, drawn as plain floor).
+    "Footprint",
 ]
 HARBOR_KINDS = [
     "WaterDeep", "WaterCalm", "WaterFoam", "WaterShallow", "BridgePlank", "BridgeCable",
@@ -1071,6 +1073,7 @@ def build_underground():
         ("ExtractionHatch", [extraction_hatch(i) for i in range(2)], None),
         ("Rubble", [rubble(i) for i in range(2)], None),
         ("FloorDrain", [floor_drain(i) for i in range(2)], None),
+        ("Footprint", [floor_plain(i) for i in range(5)], None),
         ("WallTopFace", [rock_face(i) for i in range(4)], None),
         ("WallGratingFace", [grating_face(i) for i in range(7)], 4),
         ("WallCornerFace", [corner_face(i) for i in range(3)], None),

@@ -49,7 +49,10 @@ namespace Rpg.Soundwell
         WallTorch = 12,
         ExtractionHatch = 13,
         Rubble = 14,
-        FloorDrain = 15
+        FloorDrain = 15,
+        // Floor under the M06 camp's furnishings (M06MineCampDressing):
+        // blocked, drawn as plain floor.
+        Footprint = 16
     }
 
     public enum HarborTileKind

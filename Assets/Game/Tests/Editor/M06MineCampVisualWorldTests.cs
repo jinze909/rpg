@@ -31,7 +31,11 @@ namespace Rpg.Tests.Editor
                     "Shen Li is not present before the verified M05 landing.");
                 SpriteRenderer[] world = host.ChunkRenderer.RootObject
                     .GetComponentsInChildren<SpriteRenderer>(true);
-                Assert.That(world.Length, Is.EqualTo(6 + host.Layout.PointLights.Count + 2));
+                // Chunks, light halos, the two actors and the camp's furnishings.
+                Assert.That(host.DecorRenderer.Count, Is.EqualTo(host.Layout.Decor.Count),
+                    "Every furnishing must resolve to an Old Guard atlas sprite.");
+                Assert.That(world.Length, Is.EqualTo(
+                    6 + host.Layout.PointLights.Count + 2 + host.DecorRenderer.Count));
                 foreach (SpriteRenderer sprite in world)
                 {
                     if (sprite == host.HeroVisual.SpriteRenderer ||
