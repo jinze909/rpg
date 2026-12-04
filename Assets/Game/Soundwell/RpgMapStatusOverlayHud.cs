@@ -11,6 +11,8 @@ namespace Rpg.Soundwell
     /// </summary>
     public sealed class RpgMapStatusOverlayHud : IDisposable
     {
+        private const float ToastVisibleSeconds = 4f;
+        private readonly Func<float> _unscaledClock;
         private readonly GameObject _rootObject;
         private readonly Text _environmentText;
         private readonly Text _waypointAndEconomyText;
@@ -27,8 +29,9 @@ namespace Rpg.Soundwell
         public string ToastReadout => _toastText != null ? _toastText.text : string.Empty;
         public bool IsToastVisible => _toastPanel != null && _toastPanel.activeSelf;
 
-        public RpgMapStatusOverlayHud(Transform parent)
+        public RpgMapStatusOverlayHud(Transform parent, Func<float> unscaledClock = null)
         {
+            _unscaledClock = unscaledClock ?? (() => Time.unscaledTime);
             _rootObject = new GameObject("MapStatusOverlayHud");
             if (parent != null)
             {
@@ -155,16 +158,15 @@ namespace Rpg.Soundwell
                 : driver.LastNearestWaypointReadoutZh;
             _waypointAndEconomyText.text = wp + "\n盐银 " + silver + " · 探索度 " + summary.OverallCompletionPercent + "%";
 
-            if (driver.RecentToasts.Count > 0)
-            {
-                _toastText.text = driver.RecentToasts[driver.RecentToasts.Count - 1];
-                _toastPanel.SetActive(true);
-            }
-            else
-            {
-                _toastText.text = string.Empty;
-                _toastPanel.SetActive(false);
-            }
+            // Toast history stays available, but a display message stops
+            // occupying the HUD even when no additional world event occurs.
+            float age = _unscaledClock() - driver.LastToastTime;
+            bool showToast = driver.RecentToasts.Count > 0 && age >= 0f && age < ToastVisibleSeconds;
+            string toast = showToast ? driver.RecentToasts[driver.RecentToasts.Count - 1] : string.Empty;
+            if (_toastText.text != toast)
+                _toastText.text = toast;
+            if (_toastPanel.activeSelf != showToast)
+                _toastPanel.SetActive(showToast);
 
             return true;
         }

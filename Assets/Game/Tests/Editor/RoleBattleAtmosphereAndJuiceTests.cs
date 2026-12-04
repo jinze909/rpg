@@ -1,4 +1,5 @@
 using NUnit.Framework;
+using System.Reflection;
 using Rpg.Soundwell;
 using UnityEngine;
 
@@ -43,6 +44,15 @@ namespace Rpg.Tests.Editor
             Assert.That(RoleBattleAtmosphereAndJuiceDirector.EvaluateWhiteFlash(float.PositiveInfinity), Is.Zero);
         }
 
+        private static void InvokeVfxStep(RoleBattleAtmosphereAndJuiceDirector director,
+            string name, params object[] args)
+        {
+            var method = typeof(RoleBattleAtmosphereAndJuiceDirector).GetMethod(
+                name, BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+            Assert.That(method, Is.Not.Null, name);
+            method.Invoke(director, args);
+        }
+
         [Test]
         public void ImpactJuiceSpawnsWorldBurstDeformsAndRestoresActorAndCameraWithoutDrift()
         {
@@ -63,7 +73,7 @@ namespace Rpg.Tests.Editor
             try
             {
                 var director = directorObj.AddComponent<RoleBattleAtmosphereAndJuiceDirector>();
-                director.TriggerImpactJuice(
+                InvokeVfxStep(director, "TriggerImpactJuice",
                     actorRenderer,
                     new Vector3(45f, 28f, 0f),
                     new Color(1f, 0.88f, 0.44f, 1f),
@@ -76,14 +86,14 @@ namespace Rpg.Tests.Editor
                 Assert.That(vfxRenderers.Length, Is.EqualTo(12));
 
                 // Mid-impact: actor flashes pure white, squashes/stretches, camera kicks.
-                director.StepEffects(0.03f, 0.03f, cam);
+                InvokeVfxStep(director, "StepEffects", 0.03f, 0.03f, cam);
                 Assert.That(actorRenderer.color, Is.EqualTo(Color.white));
                 Assert.That(actorObj.transform.localScale.x, Is.LessThan(restScale.x));
                 Assert.That(actorObj.transform.localScale.y, Is.GreaterThan(restScale.y));
                 Assert.That(camObj.transform.position, Is.Not.EqualTo(restCamPos));
 
                 // Settlement: exact actor scale/color, exact camera position, and zero leaked VFX.
-                director.StepEffects(0.5f, 0.53f, cam);
+                InvokeVfxStep(director, "StepEffects", 0.5f, 0.53f, cam);
                 Assert.That(actorObj.transform.localScale, Is.EqualTo(restScale));
                 Assert.That(actorRenderer.color, Is.EqualTo(restColor));
                 Assert.That(camObj.transform.position, Is.EqualTo(restCamPos));
