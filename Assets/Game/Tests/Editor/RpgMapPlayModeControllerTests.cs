@@ -156,9 +156,13 @@ namespace Rpg.Tests.Editor
                 Assert.IsNull(uiRoot.GetComponent<UnityEngine.EventSystems.EventSystem>(),
                     "Do not create a duplicate scene EventSystem.");
                 var canvases = uiRoot.GetComponentsInChildren<Canvas>(true);
-                Assert.AreEqual(19, canvases.Length);
+                Assert.AreEqual(20, canvases.Length);
+                var notice = uiRoot.Find("Map quick save notice").GetComponent<Canvas>();
+                Assert.IsNull(notice.GetComponent<UnityEngine.UI.GraphicRaycaster>(),
+                    "The temporary save acknowledgement must not intercept clicks.");
                 foreach (Canvas canvas in canvases)
-                    Assert.IsNotNull(canvas.GetComponent<UnityEngine.UI.GraphicRaycaster>(), canvas.name);
+                    if (canvas != notice)
+                        Assert.IsNotNull(canvas.GetComponent<UnityEngine.UI.GraphicRaycaster>(), canvas.name);
 
                 Assert.IsTrue(ctrl.MenuRouter.OpenModal(RpgMapModalKind.CampMerchant));
                 var merchant = uiRoot.Find("MapCampMerchantHudPanel");
@@ -196,7 +200,7 @@ namespace Rpg.Tests.Editor
                 Assert.IsNotNull(uiRoot);
                 var scalers = new List<UnityEngine.UI.CanvasScaler>(
                     uiRoot.GetComponentsInChildren<UnityEngine.UI.CanvasScaler>(true));
-                Assert.AreEqual(19, scalers.Count, "Every modal, dock and HUD bar canvas has a scaler.");
+                Assert.AreEqual(20, scalers.Count, "Every modal, dock and HUD canvas, including the save notice, has a scaler.");
 
                 // The status rows and the minimap live on the map driver.
                 Transform driver = ctrl.Bootstrapper.Driver.transform;
@@ -506,6 +510,44 @@ namespace Rpg.Tests.Editor
             }
         }
 
+        private sealed class WriteBlockedSaveStorage : IRpgMapSaveSlotStorage
+        {
+            public bool TryRead(string key, out string payload)
+            {
+                payload = null;
+                return false;
+            }
+            public void Write(string key, string payload) => throw new System.IO.IOException("Write blocked.");
+            public void Delete(string key) { }
+        }
+
+        [Test]
+        public void QuickSaveFailureIsVisibleAndDoesNotClaimAStoredCheckpoint()
+        {
+            var root = new GameObject("Map quick save failure");
+            var ctrl = root.AddComponent<RpgMapPlayModeController>();
+            string language = SoundwellUiLocalization.Language;
+            try
+            {
+                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                ctrl.Initialize(overrideMap: RpgWorldMapId.Soundwell,
+                    saveStorage: new WriteBlockedSaveStorage(), overrideTileSlices: new Sprite[] { null });
+                ctrl.ProcessInputFrame(new RpgMapInputFrame { QuickAutoSavePressed = true }, 0f);
+                Assert.That(ctrl.SaveSlotManager.InspectSlot(RpgMapSaveSlotId.AutoSave).IsOccupied, Is.False);
+                var notice = GameObject.Find("Map quick save notice");
+                Assert.That(notice, Is.Not.Null);
+                Assert.That(notice.GetComponentInChildren<UnityEngine.UI.Text>().text,
+                    Is.EqualTo("Quick save failed. Try again."));
+                SoundwellSmokeHost.CaptureStoryCanvas(notice.GetComponent<Canvas>(), "world-map-quick-save-failed");
+            }
+            finally
+            {
+                ctrl.Shutdown();
+                SoundwellUiLocalization.SetLanguage(language);
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
         [Test]
         public void PlayModeController_DrivesAll9ModalsOverviewReconPulseQuickAutoSaveAndDisposesWithZeroLeak()
         {
@@ -610,6 +652,37 @@ namespace Rpg.Tests.Editor
                 RpgMapSaveSlotSummary autoSlot = ctrl.SaveSlotManager.InspectSlot(RpgMapSaveSlotId.AutoSave);
                 Assert.IsTrue(autoSlot.IsOccupied && !autoSlot.IsCorrupted);
                 Assert.AreEqual(75, autoSlot.SaltSilverBalance);
+                var notice = GameObject.Find("Map quick save notice");
+                Assert.That(notice, Is.Not.Null, "F5 should acknowledge the checkpoint without opening a menu.");
+                Canvas.ForceUpdateCanvases();
+                var noticeCorners = new Vector3[4];
+                notice.GetComponentInChildren<UnityEngine.UI.Image>().rectTransform.GetWorldCorners(noticeCorners);
+                foreach (string hudName in new[] { "ReconPulsePanel", "WeatherAdvisoryCard", "SupplyHotbarPanel" })
+                {
+                    var neighbour = GameObject.Find(hudName)?.GetComponent<RectTransform>();
+                    Assert.That(neighbour, Is.Not.Null, hudName);
+                    var corners = new Vector3[4];
+                    neighbour.GetWorldCorners(corners);
+                    bool separated = noticeCorners[0].x >= corners[2].x ||
+                        noticeCorners[2].x <= corners[0].x ||
+                        noticeCorners[0].y >= corners[2].y ||
+                        noticeCorners[2].y <= corners[0].y;
+                    Assert.That(separated, Is.True, "The save notice must not cover " + hudName);
+                }
+                string savedLanguage = SoundwellUiLocalization.Language;
+                try
+                {
+                    SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                    ctrl.ProcessInputFrame(default, 0f);
+                    Assert.That(notice.GetComponentInChildren<UnityEngine.UI.Text>().text, Is.EqualTo("Quick save complete"));
+                    SoundwellSmokeHost.CaptureStoryCanvas(notice.GetComponent<Canvas>(), "world-map-quick-save-confirmed");
+                    SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                    ctrl.ProcessInputFrame(default, 0f);
+                    Assert.That(notice.GetComponentInChildren<UnityEngine.UI.Text>().text, Is.EqualTo("已完成快速存档"));
+                }
+                finally { SoundwellUiLocalization.SetLanguage(savedLanguage); }
+                ctrl.ProcessInputFrame(default, 3.1f);
+                Assert.That(notice.activeSelf, Is.False, "The acknowledgement clears without another key press.");
 
                 ctrl.Shutdown();
                 Assert.IsFalse(ctrl.IsInitialized);
