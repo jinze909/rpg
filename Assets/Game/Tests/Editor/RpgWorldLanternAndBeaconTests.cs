@@ -1,3 +1,4 @@
+using System.Reflection;
 using NUnit.Framework;
 using Rpg.Soundwell;
 using UnityEngine;
@@ -35,6 +36,50 @@ namespace Rpg.Tests.Editor
             if (_host != null)
             {
                 UnityEngine.Object.DestroyImmediate(_host);
+            }
+        }
+
+        [Test]
+        public void SceneScan_UsesLiveWorldWithoutMutatingAuthoredHierarchy()
+        {
+            var owner = new GameObject("Linchao scan owner");
+            LinchaoSquareWorld world = null;
+            Texture2D texture = null;
+            Sprite sprite = null;
+            try
+            {
+                world = LinchaoSquareWorld.Attach(owner.transform, _canvasRoot.transform);
+                Assert.That(world, Is.Not.Null);
+                var scan = typeof(RpgWorldLanternAndBeaconDirector).GetMethod("ScanActiveWorldScene",
+                    BindingFlags.Instance | BindingFlags.NonPublic);
+                Assert.That(scan, Is.Not.Null);
+                scan.Invoke(_director, null);
+                int startCount = _director.TrackedLightCount;
+
+                texture = new Texture2D(8, 8);
+                sprite = Sprite.Create(texture, new Rect(0f, 0f, 8f, 8f), Vector2.one * 0.5f);
+                var outside = new GameObject("Offstage lantern", typeof(SpriteRenderer));
+                outside.transform.SetParent(owner.transform, false);
+                outside.GetComponent<SpriteRenderer>().sprite = sprite;
+                scan.Invoke(_director, null);
+                Assert.That(_director.TrackedLightCount, Is.EqualTo(startCount));
+
+                var stage = new GameObject("Dock Lantern Test", typeof(SpriteRenderer));
+                stage.transform.SetParent(world.WorldRoot, false);
+                stage.GetComponent<SpriteRenderer>().sprite = sprite;
+                int before = world.WorldRoot.childCount;
+                scan.Invoke(_director, null);
+                scan.Invoke(_director, null);
+                Assert.That(_director.TrackedLightCount, Is.EqualTo(startCount + 1));
+                Assert.That(world.WorldRoot.childCount, Is.EqualTo(before));
+                Assert.That(stage.transform.childCount, Is.Zero);
+            }
+            finally
+            {
+                world?.Dispose();
+                UnityEngine.Object.DestroyImmediate(owner);
+                if (sprite != null) UnityEngine.Object.DestroyImmediate(sprite);
+                if (texture != null) UnityEngine.Object.DestroyImmediate(texture);
             }
         }
 
