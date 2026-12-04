@@ -128,7 +128,7 @@ namespace Rpg.Soundwell
                     }
                 }
             }
-            tex.Apply(false, true);
+            tex.Apply(false, false);
             slashArcSprite = CreateSprite(tex, "CombatVfx_SlashArc");
             return slashArcSprite;
         }
@@ -162,7 +162,7 @@ namespace Rpg.Soundwell
                     }
                 }
             }
-            tex.Apply(false, true);
+            tex.Apply(false, false);
             impactRingSprite = CreateSprite(tex, "CombatVfx_ImpactRing");
             return impactRingSprite;
         }
@@ -200,7 +200,7 @@ namespace Rpg.Soundwell
                         tex.SetPixel(x, y, new Color(0.70f, 0.88f, 1f, 0.14f));
                 }
             }
-            tex.Apply(false, true);
+            tex.Apply(false, false);
             guardWardSprite = CreateSprite(tex, "CombatVfx_GuardWard");
             return guardWardSprite;
         }
@@ -230,7 +230,7 @@ namespace Rpg.Soundwell
                         tex.SetPixel(x, y, Color.clear);
                 }
             }
-            tex.Apply(false, true);
+            tex.Apply(false, false);
             sparkSprite = CreateSprite(tex, "CombatVfx_Spark");
             return sparkSprite;
         }
