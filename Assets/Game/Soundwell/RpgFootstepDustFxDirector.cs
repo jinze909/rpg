@@ -55,10 +55,9 @@ namespace Rpg.Soundwell
         private readonly List<DustPuff> _pool = new List<DustPuff>(PuffPoolSize);
 
         private RpgStageWorld _activeWorld;
-        private Transform _trackedFocus;
-        private Vector2 _lastFocusPos;
+        private Vector2 _lastHeroPos;
         private Vector2 _lastMoveDir;
-        private bool _hasLastFocusPos;
+        private bool _hasLastHeroPos;
         private float _strideAccum;
         private float _pollTimer;
         private int _nextPoolIndex;
@@ -197,8 +196,7 @@ namespace Rpg.Soundwell
             if (visibleWorld == null || IsBattleActive())
             {
                 _activeWorld = null;
-                _trackedFocus = null;
-                _hasLastFocusPos = false;
+                _hasLastHeroPos = false;
                 _strideAccum = 0f;
                 HideAllPuffs();
                 return;
@@ -207,40 +205,37 @@ namespace Rpg.Soundwell
             if (_activeWorld != visibleWorld)
             {
                 _activeWorld = visibleWorld;
-                _trackedFocus = visibleWorld.CameraFocus;
-                _hasLastFocusPos = false;
+                _hasLastHeroPos = false;
                 _strideAccum = 0f;
-            }
-            else if (_trackedFocus == null)
-            {
-                _trackedFocus = visibleWorld.CameraFocus;
             }
         }
 
         public void StepWorldTracking(float deltaTime)
         {
-            if (_activeWorld == null || _activeWorld.IsDisposed || _trackedFocus == null)
-            {
+            if (_activeWorld == null || _activeWorld.IsDisposed)
                 return;
-            }
 
-            Vector3 worldPos = _trackedFocus.position;
-            if (!IsFinite(worldPos))
+            // CameraFocus intentionally moves during reframing. Surface
+            // and stride must be based on the actual visible hero instead.
+            Vector3 worldPos = _activeWorld.PlayerWorldPosition;
+            if (!IsFinite(worldPos) || worldPos == Vector3.zero)
             {
+                _hasLastHeroPos = false;
+                _strideAccum = 0f;
                 return;
             }
 
             Vector2 current = new Vector2(worldPos.x, worldPos.y);
-            if (!_hasLastFocusPos)
+            if (!_hasLastHeroPos)
             {
-                _lastFocusPos = current;
-                _hasLastFocusPos = true;
+                _lastHeroPos = current;
+                _hasLastHeroPos = true;
                 return;
             }
 
-            Vector2 delta = current - _lastFocusPos;
+            Vector2 delta = current - _lastHeroPos;
             float dist = delta.magnitude;
-            _lastFocusPos = current;
+            _lastHeroPos = current;
 
             if (dist <= MinMoveEpsilon)
             {
@@ -423,8 +418,7 @@ namespace Rpg.Soundwell
         public void CleanupVisuals()
         {
             _activeWorld = null;
-            _trackedFocus = null;
-            _hasLastFocusPos = false;
+            _hasLastHeroPos = false;
             _strideAccum = 0f;
             _pool.Clear();
 

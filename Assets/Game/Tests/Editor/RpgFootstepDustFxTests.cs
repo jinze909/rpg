@@ -32,6 +32,33 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void WorldTracking_DoesNotMakeFootstepsWhenOnlyTheCameraReframes()
+        {
+            LinchaoTownWalk walk = null;
+            try
+            {
+                walk = LinchaoTownWalk.Begin(_host.transform, "Footstep world test",
+                    M02HarborTown.StartMarker, M02HarborTown.HarborOfficeDoorMarker,
+                    "Reach the harbor office", "前往港务署", () => { }, holdWorldOnArrival: true);
+                Assert.That(walk, Is.Not.Null);
+                var world = walk.World;
+                Assert.That(world.PlayerWorldPosition, Is.Not.EqualTo(Vector3.zero));
+                _director.RefreshActiveWorld();
+                _director.StepWorldTracking(0.016f);
+
+                Vector3 hero = world.PlayerWorldPosition;
+                world.CameraFocus.position += new Vector3(0.75f, 0f, 0f);
+                _director.StepWorldTracking(0.016f);
+                Assert.That(world.PlayerWorldPosition, Is.EqualTo(hero));
+                Assert.That(_director.EmittedCount, Is.Zero);
+            }
+            finally
+            {
+                walk?.Release();
+            }
+        }
+
+        [Test]
         public void ResolveSurfaceKindAndFrameIndex_ClassifySurfacesAndFramesCleanly()
         {
             Assert.That(
