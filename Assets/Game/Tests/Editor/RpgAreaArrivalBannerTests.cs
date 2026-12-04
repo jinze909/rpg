@@ -1,3 +1,4 @@
+using System.Reflection;
 using NUnit.Framework;
 using Rpg.Soundwell;
 using UnityEngine;
@@ -28,6 +29,45 @@ namespace Rpg.Tests.Editor
             if (_host != null)
             {
                 UnityEngine.Object.DestroyImmediate(_host);
+            }
+        }
+
+        [Test]
+        public void StoryArea_AnnouncesLinchaoOnceWithoutLoadingAnotherScene()
+        {
+            var root = new GameObject("Linchao arrival test");
+            LinchaoSquareWorld town = null;
+            string previousLanguage = SoundwellUiLocalization.Language;
+            try
+            {
+                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                var refresh = typeof(RpgAreaArrivalBannerDirector).GetMethod("RefreshStoryArea",
+                    BindingFlags.Instance | BindingFlags.NonPublic);
+                Assert.That(refresh, Is.Not.Null);
+                refresh.Invoke(_director, null);
+                Assert.That(_director.BannerCanvas, Is.Null);
+
+                town = LinchaoSquareWorld.Attach(root.transform, root.transform);
+                Assert.That(town, Is.Not.Null);
+                refresh.Invoke(_director, null);
+                Assert.That(_director.CurrentTitle, Is.EqualTo("LINCHAO SQUARE"));
+                Assert.That(_director.CurtainAlpha, Is.Zero);
+
+                _director.StepAnimation(0.4f);
+                float visibleAlpha = _director.BannerAlpha;
+                Assert.That(visibleAlpha, Is.GreaterThan(0.9f));
+                refresh.Invoke(_director, null);
+                Assert.That(_director.BannerAlpha, Is.EqualTo(visibleAlpha));
+
+                town.Dispose();
+                refresh.Invoke(_director, null);
+                Assert.That(_director.IsBannerVisible, Is.False);
+            }
+            finally
+            {
+                town?.Dispose();
+                UnityEngine.Object.DestroyImmediate(root);
+                SoundwellUiLocalization.SetLanguage(previousLanguage);
             }
         }
 
