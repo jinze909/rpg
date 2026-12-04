@@ -28,7 +28,7 @@ namespace Rpg.Soundwell
         private static readonly string[] StatueReactionEnglish =
         {
             "The nose is too straight.",
-            "Who picked the cloak? I did not even have a blanket then.",
+            "Who picked the cloak? I didn’t even have a blanket back then.",
             "Take it down.",
             "Who paid for this?"
         };
@@ -38,6 +38,21 @@ namespace Rpg.Soundwell
             "谁给挑的披风？我那会儿连被子都没有。",
             "拆了吧。",
             "这钱是谁捐的？"
+        };
+        // What the square does with each reaction (narration after the choice).
+        private static readonly string[] StatueAftermathEnglish =
+        {
+            "You: “The nose is too straight.”\nA sugar-figure seller glances back, doesn’t follow, and goes back to calling his wares.",
+            "You: “Who picked the cloak? I didn’t even have a blanket back then.”\nA child in the queue looks up at the statue, then at you.",
+            "You: “Take it down.”\nThe sea wind carries it off. The children keep queuing to touch the stone.",
+            "You: “Who paid for this?”\nNobody answers. The sugar-figure seller only calls louder."
+        };
+        private static readonly string[] StatueAftermathChinese =
+        {
+            "你：“鼻子雕得太直了。”\n旁边一个卖糖人的听见了，回头看你一眼，没听懂，又转回去吆喝。",
+            "你：“谁给挑的披风？我那会儿连被子都没有。”\n排队的孩子抬头看看雕像，又看看你。",
+            "你：“拆了吧。”\n话被海风吹散了。孩子们还在排队摸碑。",
+            "你：“这钱是谁捐的？”\n没人回答。卖糖人吆喝得更响了。"
         };
         private static readonly string[] XiaodouChoiceEnglish =
         {
@@ -352,7 +367,7 @@ namespace Rpg.Soundwell
             rollCallButton = SoundwellUiTheme.CreateButton(authoredView, "M00 begin roll call",
                 SoundwellUiTheme.ChoicePosition(0, 1), SoundwellUiTheme.ChoiceSize, 16, out Text rollCaption);
             rollCaption.font = SoundwellUiLocalization.PresentationFont(rollCaption.font);
-            rollCaption.text = Copy("Attend the roll call", "参加正式点名");
+            rollCaption.text = Copy("Go to the stone for the roll call", "到碑前听点名");
             HighlightSelection(rollCallButton);
             rollCallButton.onClick.AddListener(BeginRollCall);
             rollCallButton.gameObject.AddComponent<SoundwellActionMenuCancelHandler>().Initialize(OpenPause);
@@ -570,8 +585,8 @@ namespace Rpg.Soundwell
             {
                 childForgotLine = true;
                 childLine.text = Copy(
-                    "Xiaodou (losing the line): “...the bridge...”",
-                    "小豆（接下去，忘词了）：……桥……");
+                    "Xiaodou: “...the bridge...”",
+                    "小豆：“……桥……”");
                 crowdLine.text = Copy(
                     "Someone in the crowd laughs. The child reddens.",
                     "台下有人笑，孩子红了脸。");
@@ -681,7 +696,7 @@ namespace Rpg.Soundwell
             else if (CanPromptChild)
                 objective = Copy("At the stage: press interact to respond to Xiaodou’s forgotten line.", "已到高台旁：按互动键回应小豆忘掉的台词。");
             else if (NearStage && !childForgotLine)
-                objective = Copy("Wait. Xiaodou is still reciting; she has not forgotten the line yet.", "稍等。小豆还在背词，还没有忘词。");
+                objective = Copy("Wait a moment. Xiaodou is in the middle of her lines.", "稍等，台上的小豆正背着词。");
             else
                 objective = Copy("Approach the stage. Xiaodou is performing for the crowd.", "走近高台，小豆正在为人群表演。");
 
@@ -694,12 +709,12 @@ namespace Rpg.Soundwell
         {
             phase = 1;
             inscription.text = Copy(
-                "Your name is carved beneath the memorial’s claim:\n“The enemy burned the pontoon bridge. The Third Brigade held the bridgehead; all perished.”",
-                "你的名字刻在这段碑文之下：\n“敌军火攻浮桥，第三旅死守桥头，全员殉国。”");
+                "The stone is warm from the sun. It reads:\n“The enemy burned the pontoon bridge. The Third Brigade held the bridgehead; all perished.”\nName after name below. Yours is there, cut deep, its edges worn round by children’s fingers.",
+                "石头被太阳晒得温热。上面刻着：\n“敌军火攻浮桥，第三旅死守桥头，全员殉国。”\n下面一行行是名字。你的名字也在其中，刻得很深，边上被孩子的手指磨圆了。");
             narration.gameObject.SetActive(false);
             narration.text = Copy(
-                "The statue stands above the polished stone. The epitaph says the entire Third Brigade died defending the bridge.",
-                "雕像立在已经摸得发亮的石碑上方。碑文说，第三旅死守浮桥，全员殉国。");
+                "Beside the Third Brigade’s stone stands a statue. The you in stone is taller than you, and cleaner: chin up, cloak carved as if into the wind.",
+                "第三旅的石碑旁立着一尊雕像。石头上的你比你高，比你干净，下巴抬着，披风被雕成迎风的样子。");
             ShowStory(Copy("The memorial · the epitaph", "纪念碑 · 碑文"), artManifest?.M00MemorialStele);
             inscription.gameObject.SetActive(true);
             SetChoices(StatueReactionEnglish, StatueReactionChinese, 4);
@@ -716,14 +731,14 @@ namespace Rpg.Soundwell
             stageStartedAt = Time.unscaledTime;
             childLine.text = Copy(
                 "Xiaodou (loudly): “While the bridge stands, so do I!”",
-                "小豆（台词，背得很响）：桥在我在！");
+                "小豆（背得很响）：“桥在我在！”");
             stageDialoguePanel.gameObject.SetActive(true);
             childLine.gameObject.SetActive(true);
             crowdLine.gameObject.SetActive(false);
             childImage.color = Color.white;
             narration.text = Copy(
-                "She is wiping the name “3rd Brigade, 1st Battalion, 3rd Squad · Hao Lie.” Someone presses past; she steps aside half a pace without arguing. When they pass, she resumes.",
-                "她擦的名字是“第三旅一营三班·郝烈”。有人挤过来，她不争，只往旁边让了半步，等那人走了又继续擦。");
+                "She is wiping “3rd Brigade, 1st Battalion, 3rd Squad · Hao Lie,” stroke by stroke, as if the name could hurt. Someone shoves past; she gives half a step without a word, then goes back to it.",
+                "她擦的名字是“第三旅一营三班·郝烈”，一笔一画地擦，像是怕把字擦疼了。有人挤过来，她不争，只往旁边让了半步，等那人走了又继续擦。");
             ShowStory(Copy("The old woman at the stone", "碑旁的老妇人"), artManifest?.M00MemorialWoman);
             RefreshObjective();
         }
@@ -732,8 +747,8 @@ namespace Rpg.Soundwell
         {
             phase = 4;
             narration.text = Copy(
-                "Xiaodou has lost the next line. Someone in the crowd laughs; the child’s face reddens.",
-                "小豆接下去忘词了。台下有人笑，孩子红了脸。");
+                "Xiaodou stands with her mouth open, the wooden sword held up. Someone laughs; she flushes and looks to the wings for a grown-up. No one gives her the line.",
+                "小豆张着嘴，木刀举在半空。台下有人笑，孩子红了脸，眼睛往台边找大人，台边没有人提她。");
             ShowStory(Copy("Xiaodou · on the stage", "小豆 · 高台上"), artManifest?.M00Xiaodou);
             SetChoices(XiaodouChoiceEnglish, XiaodouChoiceChinese, 3);
         }
@@ -770,7 +785,7 @@ namespace Rpg.Soundwell
                 phase = 2;
                 HideChoices();
                 SoundwellInputAdapter.SetGameplayContext();
-                narration.text = Copy(StatueReactionEnglish[index], StatueReactionChinese[index]);
+                narration.text = Copy(StatueAftermathEnglish[index], StatueAftermathChinese[index]);
                 ShowStory(Copy("You, at the memorial", "你，站在碑前"), artManifest?.M00MemorialStatue);
                 RefreshObjective();
                 return;
@@ -795,15 +810,16 @@ namespace Rpg.Soundwell
             FrameForChoice(true);
             SoundwellInputAdapter.SetUiContext();
             narration.text = index == 0
-                ? Copy("You step forward and give Xiaodou the line: “Who has spare rope?”",
-                    "你上前提词：“谁带了多余的绳子。”")
+                ? Copy("You push two steps closer and say it low, toward the stage: “Who has spare rope?”\nXiaodou blinks at you. She doesn’t repeat it, but the sword comes down and the red fades. She nods, and finds the rest on her own.",
+                    "你往前挤了两步，压低声音朝台上说：“谁带了多余的绳子。”\n小豆愣了一下。她没有照着念，可是刀放下来了，脸也没那么红了。她冲你点点头，自己想起了后半段。")
                 : index == 1
-                    ? Copy("You turn away from the stage and go look for someone.",
-                        "你绕开高台，去找人。")
-                    : Copy("You stay where you are.", "你留在原地。");
+                    ? Copy("You skirt the stage and push out through the crowd to find someone. Behind you, the laughter hasn’t stopped.",
+                        "你绕开高台，从人群里挤出去，去找人。身后，台下的笑声还没停。")
+                    : Copy("You stay where you are. On the stage, the child still holds the wooden sword up, looking to the wings.",
+                        "你留在原地。台上，孩子还举着木刀，眼睛往台边找。");
             instructions.text = "◆ " + Copy(
-                "The performance ends. Han Qiao is reading the last page of names at the memorial.",
-                "广场小戏散场了。碑前，韩峤正在念最后一页名单。");
+                "The play breaks up and the crowd drifts to the stone. Han Qiao is reading the last page of names.",
+                "小戏散场，人群往碑前聚拢。韩峤在念最后一页名单。");
             ShowStory(Copy("The memorial square", "纪念广场"), artManifest?.M00MemorialStele);
             rollCallButton.gameObject.SetActive(true);
             if (EventSystem.current != null)
