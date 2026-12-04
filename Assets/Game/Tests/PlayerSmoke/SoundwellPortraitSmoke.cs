@@ -67,6 +67,12 @@ namespace Rpg.Soundwell
                 Fail("The visible title sky did not receive the new atmosphere layer.");
                 yield break;
             }
+            if (!HasReadableTitleControls(entryButton))
+            {
+                Fail("Both title actions must stay in bounds, have a tall touch target, and win the UI raycast.");
+                yield break;
+            }
+            Debug.Log("RPG_PORTRAIT_TITLE_CONTROLS_VALIDATED");
             Capture(Path.ChangeExtension(screenshot, "title.png"));
             yield return FindFirstObjectByType<SoundwellEntrance>().OpenTrial();
             yield return WaitFor(() => FindFirstObjectByType<OrkPartyBridge>()?.IsReady == true &&
@@ -239,9 +245,30 @@ namespace Rpg.Soundwell
             Destroy(image);
         }
 
-        private static bool CanHitBackButton()
+        private static bool HasReadableTitleControls(GameObject trial)
         {
-            var button = GameObject.Find("Soundwell Back button")?.GetComponent<UnityEngine.UI.Button>();
+            var story = GameObject.Find("S00 Whitewater prologue button");
+            if (trial == null || story == null)
+                return false;
+            Canvas.ForceUpdateCanvases();
+            foreach (GameObject action in new[] { trial, story })
+            {
+                var rect = (RectTransform)action.transform;
+                var corners = new Vector3[4];
+                rect.GetWorldCorners(corners);
+                // Assert physical pixels, not the unscaled authored rect.
+                if (corners[2].x - corners[0].x < 180f || corners[2].y - corners[0].y < 30f ||
+                    !CanHitButton(action.GetComponent<UnityEngine.UI.Button>()))
+                    return false;
+            }
+            return true;
+        }
+
+        private static bool CanHitBackButton() =>
+            CanHitButton(GameObject.Find("Soundwell Back button")?.GetComponent<UnityEngine.UI.Button>());
+
+        private static bool CanHitButton(UnityEngine.UI.Button button)
+        {
             var input = EventSystem.current;
             if (button == null || !button.interactable || input == null ||
                 !FitScreen((RectTransform)button.transform, out Vector2 center))
