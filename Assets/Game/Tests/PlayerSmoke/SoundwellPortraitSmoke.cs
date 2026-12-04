@@ -134,10 +134,10 @@ namespace Rpg.Soundwell
             var corners = new Vector3[4];
             back.GetWorldCorners(corners);
             float targetY = (corners[0].y + corners[1].y) * 0.5f;
-            // Cursor center includes its half-width and padding. Allow the
-            // horizontal bob without accepting an in-flight pointer.
-            float centerGap = corners[0].x - pointer.x;
-            return Mathf.Abs(pointer.y - targetY) < 4f && centerGap >= 18f && centerGap <= 28f;
+            // In a narrow window the small pointer belongs inside the
+            // selected button, not in the adjacent button’s footprint.
+            float inset = pointer.x - corners[0].x;
+            return Mathf.Abs(pointer.y - targetY) < 4f && inset >= 4f && inset <= 9f;
         }
 
         private static bool TryReadVisibleCursor(out Vector2 center)
