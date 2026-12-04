@@ -49,7 +49,24 @@ namespace Rpg.Soundwell
                 Fail("The title atmosphere must be visible behind the real menu and not block it.");
                 yield break;
             }
+            var backdrop = GameObject.Find("Soundwell entry backdrop")?.GetComponent<Canvas>();
+            if (backdrop == null || backdrop.sortingOrder >= atmosphere.AtmosphereCanvas.sortingOrder)
+            {
+                Fail("The opaque backdrop must not cover the title atmosphere.");
+                yield break;
+            }
+            // A correct object/layer can still be completely covered. Compare
+            // the actual pixels in the glow band, outside the menu and boat.
+            atmosphere.AtmosphereCanvas.enabled = false;
             yield return new WaitForEndOfFrame();
+            float unlitRed = SampleTitleSkyRed();
+            atmosphere.AtmosphereCanvas.enabled = true;
+            yield return new WaitForEndOfFrame();
+            if (SampleTitleSkyRed() <= unlitRed + 0.01f)
+            {
+                Fail("The visible title sky did not receive the new atmosphere layer.");
+                yield break;
+            }
             Capture(Path.ChangeExtension(screenshot, "title.png"));
             yield return FindFirstObjectByType<SoundwellEntrance>().OpenTrial();
             yield return WaitFor(() => FindFirstObjectByType<OrkPartyBridge>()?.IsReady == true &&
@@ -195,6 +212,20 @@ namespace Rpg.Soundwell
             // requiring the commands in the top half of the lower black bar.
             float worldBottom = (Height - SoundwellCameraRig.ReferenceHeight) * 0.5f;
             return center.y > worldBottom * 0.5f && center.y < worldBottom;
+        }
+
+        private static float SampleTitleSkyRed()
+        {
+            const int extent = 24;
+            var patch = new Texture2D(extent, extent, TextureFormat.RGB24, false);
+            patch.ReadPixels(new Rect(24f, Screen.height - 48f, extent, extent), 0, 0);
+            patch.Apply(false);
+            Color32[] pixels = patch.GetPixels32();
+            float sum = 0f;
+            foreach (Color32 pixel in pixels)
+                sum += pixel.r;
+            Destroy(patch);
+            return sum / (255f * pixels.Length);
         }
 
         private static void Capture(string path)

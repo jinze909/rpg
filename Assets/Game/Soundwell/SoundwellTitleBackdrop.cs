@@ -46,7 +46,11 @@ namespace Rpg.Soundwell
             Stretch(root, Vector2.zero, Vector2.one);
             // A nested canvas keeps the per-frame drift from rebuilding the
             // menu's text batches.
-            rootObject.AddComponent<Canvas>();
+            Canvas artCanvas = rootObject.AddComponent<Canvas>();
+            // Put the opaque sky/sea beneath the atmospheric particles, while
+            // letting the parent canvas keep the title text and buttons above both.
+            artCanvas.overrideSorting = true;
+            artCanvas.sortingOrder = -10;
 
             RawImage sky = Raw(root, "Soundwell entry sky", SkyTexture(), new Vector2(0f, Horizon), Vector2.one);
             RawImage sea = Raw(root, "Soundwell entry sea", SeaTexture(), Vector2.zero, new Vector2(1f, Horizon));
