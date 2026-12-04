@@ -533,9 +533,32 @@ namespace Rpg.Tests.Editor
                 AssertCastInFreeBand(world, new[] { player, qiQue }, box, nameplate, null, "Qi Que's warehouse");
                 AssertInBox(authored, box, night.Dialogue.transform, night.ProgressButton.transform);
                 Assert.That(night.Dialogue.text, Does.Contain("osmanthus cake"));
-                SoundwellSmokeHost.CaptureStoryCanvas(
-                    root.transform.Find("M02 Qi Que warehouse canvas").GetComponent<Canvas>(),
-                    "m02-qi-que-night-on-location");
+                Canvas warehouseCanvas = root.transform.Find("M02 Qi Que warehouse canvas").GetComponent<Canvas>();
+                SoundwellSmokeHost.CaptureStoryCanvas(warehouseCanvas, "m02-qi-que-night-on-location");
+
+                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                night.LayoutForViewportAspect(4f / 3f);
+                box = AssertDarkPanel(authored, "M02 Qi Que dialogue box");
+                nameplate = Relative(authored, authored.Find("M02 Qi Que nameplate"));
+                AssertCastInFreeBand(world, new[] { player, qiQue }, box, nameplate, null,
+                    "Qi Que's warehouse 4:3", width: 960, height: 720);
+                AssertInBox(authored, box, night.Dialogue.transform, night.ProgressButton.transform);
+                Assert.That(night.Dialogue.text, Does.Not.Contain("osmanthus cake"));
+                SoundwellSmokeHost.CaptureWorldWithCanvas(world, warehouseCanvas,
+                    "m02-qi-que-night-on-location-4x3-zh", 960, 720);
+
+                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                night.LayoutForViewportAspect(21f / 9f);
+                box = AssertDarkPanel(authored, "M02 Qi Que dialogue box");
+                nameplate = Relative(authored, authored.Find("M02 Qi Que nameplate"));
+                AssertCastInFreeBand(world, new[] { player, qiQue }, box, nameplate, null,
+                    "Qi Que's warehouse 21:9", width: 1260, height: 540);
+                AssertInBox(authored, box, night.Dialogue.transform, night.ProgressButton.transform);
+                SoundwellSmokeHost.CaptureWorldWithCanvas(world, warehouseCanvas,
+                    "m02-qi-que-night-on-location-21x9-en", 1260, 540);
+
+                night.LayoutForViewportAspect(16f / 9f);
+                box = AssertDarkPanel(authored, "M02 Qi Que dialogue box");
                 for (int i = 0; i < 4; i++)
                 {
                     night.ProgressButton.onClick.Invoke();

@@ -370,16 +370,24 @@ namespace Rpg.Soundwell
 
         private void RefreshBeastPose()
         {
-            if (beastRenderer == null || party.Beast == null || party.Beast.Status.IsDead)
+            if (beastRenderer == null || party.Beast == null)
                 return;
 
-            // Observe the same living ORK actor used by the health bar.
-            // The pose never deals damage or keeps a defeated actor alive.
+            // Read the same ORK health value as the battle HUD. Presentation
+            // never changes combat state or adds a second damage event.
             int hp = party.Beast.Status[OrkPartyBridge.HealthStatusIndex].GetValue();
             float now = Time.unscaledTime;
-            if (hp > 0 && hp < lastVisualBeastHp)
-                beastRecoilUntil = now + 0.32f;
-            lastVisualBeastHp = hp;
+            if (hp != lastVisualBeastHp)
+            {
+                RpgFloatingCombatPopupsDirector.Instance?.TrySpawnHealthDelta(lastVisualBeastHp, hp,
+                    encounterCamera, beastRenderer.bounds.center + Vector3.up * beastRenderer.bounds.extents.y);
+                if (hp > 0 && hp < lastVisualBeastHp)
+                    beastRecoilUntil = now + 0.32f;
+                lastVisualBeastHp = hp;
+            }
+
+            if (party.Beast.Status.IsDead)
+                return;
 
             Sprite pose = art.Actors[3];
             if (!ending)

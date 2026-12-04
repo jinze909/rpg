@@ -121,6 +121,26 @@ namespace Rpg.Soundwell
             scaler.matchWidthOrHeight = 0.5f;
         }
 
+        public bool TrySpawnHealthDelta(int before, int after, Camera view, Vector3 worldPosition)
+        {
+            if (before == after || view == null)
+                return false;
+
+            Vector3 point = view.WorldToViewportPoint(worldPosition);
+            if (!(point.z > 0f && point.x >= 0f && point.x <= 1f &&
+                point.y >= 0f && point.y <= 1f))
+                return false;
+
+            Rect viewport = view.rect;
+            Vector2 anchor = new Vector2(viewport.x + point.x * viewport.width,
+                viewport.y + point.y * viewport.height);
+            if (after < before)
+                SpawnDamage(before - after, anchor);
+            else
+                SpawnHeal(after - before, anchor);
+            return true;
+        }
+
         public void SpawnDamage(int amount, Vector2 normalizedViewportPos, bool isCritical = false)
         {
             int clamped = Mathf.Max(0, amount);

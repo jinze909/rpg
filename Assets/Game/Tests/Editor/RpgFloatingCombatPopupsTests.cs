@@ -32,6 +32,31 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void ObservedHealthDelta_ShowsOnceAndRespectsTheEncounterCamera()
+        {
+            var cameraHost = new GameObject("Popup projection camera", typeof(Camera));
+            try
+            {
+                Camera camera = cameraHost.GetComponent<Camera>();
+                camera.orthographic = true;
+                camera.orthographicSize = 3f;
+                camera.aspect = 2f;
+                camera.rect = new Rect(0.15f, 0.1f, 0.7f, 0.8f);
+                camera.transform.position = new Vector3(0f, 0f, -10f);
+
+                Assert.That(_director.TrySpawnHealthDelta(7, 7, camera, Vector3.zero), Is.False);
+                Assert.That(_director.TrySpawnHealthDelta(7, 3, camera, new Vector3(20f, 0f, 0f)), Is.False);
+                Assert.That(_director.TrySpawnHealthDelta(7, 3, camera, Vector3.zero), Is.True);
+                Assert.That(_director.ActivePopupCount, Is.EqualTo(1));
+                Assert.That(_director.PopupCanvas.GetComponentInChildren<Text>().text, Is.EqualTo("-4"));
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(cameraHost);
+            }
+        }
+
+        [Test]
         public void Curves_GuardAgainstNonFiniteInputsAndFollowElasticArcProfile()
         {
             Assert.That(RpgFloatingCombatPopupsDirector.EvaluatePopScale(float.NaN, false), Is.GreaterThan(0.5f));
