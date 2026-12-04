@@ -86,7 +86,9 @@ namespace Rpg.Tests.Editor
             Assert.That(_director.IsToastVisible, Is.True);
             Assert.That(_director.CurrentAlpha, Is.EqualTo(1f).Within(0.01f));
 
-            _director.StepToast(0.65f, 1280f);
+            _director.StepToast(0.25f, 1280f);
+            _director.StepToast(0.20f, 1280f);
+            _director.StepToast(0.20f, 1280f);
             Assert.That(_director.IsToastVisible, Is.True);
             Assert.That(_director.CurrentAlpha, Is.LessThan(0.5f));
 
