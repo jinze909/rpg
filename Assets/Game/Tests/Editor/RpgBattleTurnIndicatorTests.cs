@@ -36,6 +36,16 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void ResolveLivePhase_DistinguishesActualChoosersFromAnimations()
+        {
+            Assert.That(RpgBattleTurnIndicatorDirector.ResolveLivePhase(false, false, false), Is.EqualTo(BattleTurnPhase.Hidden));
+            Assert.That(RpgBattleTurnIndicatorDirector.ResolveLivePhase(false, true, false), Is.EqualTo(BattleTurnPhase.PlayerPhase));
+            Assert.That(RpgBattleTurnIndicatorDirector.ResolveLivePhase(true, false, false), Is.EqualTo(BattleTurnPhase.EnemyPhase));
+            Assert.That(RpgBattleTurnIndicatorDirector.ResolveLivePhase(false, true, true), Is.EqualTo(BattleTurnPhase.GuardBreakPhase));
+            Assert.That(RpgBattleTurnIndicatorDirector.ResolveLivePhase(true, false, true), Is.EqualTo(BattleTurnPhase.EnemyPhase));
+        }
+
+        [Test]
         public void ResolvePhaseStyle_MatchesSelectedLanguageWithoutMixingCopy()
         {
             RpgBattleTurnIndicatorDirector.ResolvePhaseStyle(BattleTurnPhase.PlayerPhase, out string enPlayer, out _);
