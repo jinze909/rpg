@@ -1,3 +1,4 @@
+using System.Reflection;
 using NUnit.Framework;
 using Rpg.Soundwell;
 using UnityEngine;
@@ -28,6 +29,47 @@ namespace Rpg.Tests.Editor
             if (_host != null)
             {
                 UnityEngine.Object.DestroyImmediate(_host);
+            }
+        }
+
+        [Test]
+        public void SceneContext_TracksLinchaoDayAndDuskAndHidesAfterWorldDisposal()
+        {
+            var owner = new GameObject("Linchao atmosphere context test");
+            LinchaoSquareWorld world = null;
+            try
+            {
+                var refresh = typeof(RpgWorldAtmosphereOverlayDirector).GetMethod("RefreshSceneContext",
+                    BindingFlags.Instance | BindingFlags.NonPublic);
+                Assert.That(refresh, Is.Not.Null);
+                refresh.Invoke(_director, null);
+                Assert.That(_director.IsActiveOverlay, Is.False);
+
+                world = LinchaoSquareWorld.Attach(owner.transform, owner.transform);
+                Assert.That(world, Is.Not.Null);
+                refresh.Invoke(_director, null);
+                Assert.That(_director.IsActiveOverlay, Is.True);
+                Assert.That(_director.CurrentMood, Is.EqualTo(WorldAtmosphereMood.CoastalDay));
+
+                world.SetTimeOfDay(LinchaoTimeOfDay.Dusk);
+                refresh.Invoke(_director, null);
+                Assert.That(_director.CurrentMood, Is.EqualTo(WorldAtmosphereMood.HarborNight));
+
+                _director.SetMoodOverride(WorldAtmosphereMood.WarmInterior);
+                refresh.Invoke(_director, null);
+                Assert.That(_director.CurrentMood, Is.EqualTo(WorldAtmosphereMood.WarmInterior));
+                _director.SetMoodOverride(null);
+                refresh.Invoke(_director, null);
+                Assert.That(_director.CurrentMood, Is.EqualTo(WorldAtmosphereMood.HarborNight));
+
+                world.Dispose();
+                refresh.Invoke(_director, null);
+                Assert.That(_director.IsActiveOverlay, Is.False);
+            }
+            finally
+            {
+                world?.Dispose();
+                UnityEngine.Object.DestroyImmediate(owner);
             }
         }
 
