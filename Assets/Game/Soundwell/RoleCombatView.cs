@@ -320,9 +320,7 @@ namespace Rpg.Soundwell
             {
                 threat.text = ending ? (zh ? "交锋结束" : "ENCOUNTER ENDED") :
                     encounter.IsInterrupted ? (zh ? "打断成功 · 下次重击可追击破绽" : "INTERRUPTED · Exploit the opening with a heavy strike") :
-                    encounter.PendingThreat == OrkRoleEncounter.Threat.Howl
-                        ? (zh ? "回声嚎叫 → 全队 · 湿布可以封住声口" : "ECHO HOWL → Whole party · Muffle the echo")
-                        : (zh ? "蓄力猛扑 → " : "CHARGED LUNGE → ") + RoleName(encounter.TargetIndex, zh);
+                    QueuedThreatCopy(encounter.PendingThreat, encounter.TargetIndex, zh);
                 exchange.text = lastExchange ?? string.Empty;
             }
 
@@ -393,6 +391,22 @@ namespace Rpg.Soundwell
                 else
                     SoundwellInputAdapter.KeepDialogFocus(canvasObject.transform,
                         commands[0].interactable ? commands[0] : commands[1]);
+            }
+        }
+
+        private static string QueuedThreatCopy(OrkRoleEncounter.Threat threat, int target, bool zh)
+        {
+            switch (threat)
+            {
+                case OrkRoleEncounter.Threat.Gather:
+                    return zh ? "借声兽蓄势 · 本回合不会攻击" : "GATHERING STRENGTH · No attack this turn";
+                case OrkRoleEncounter.Threat.Howl:
+                    return zh ? "回声嚎叫 → 全队 · 湿布可以封住声口"
+                        : "ECHO HOWL → Whole party · Muffle the echo";
+                case OrkRoleEncounter.Threat.Lunge:
+                    return (zh ? "蓄力猛扑 → " : "CHARGED LUNGE → ") + RoleName(target, zh);
+                default:
+                    return string.Empty;
             }
         }
 

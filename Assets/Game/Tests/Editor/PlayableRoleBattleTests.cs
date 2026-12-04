@@ -89,6 +89,11 @@ namespace Rpg.Tests.Editor
             bool zh = SoundwellUiLocalization.Language == SoundwellUiLocalization.Chinese;
             yield return Wait(() => !string.IsNullOrEmpty(encounter.View.ThreatLabel.text),
                 "initialize the role HUD before capturing the live arena");
+            Assert.That(encounter.PendingThreat, Is.EqualTo(OrkRoleEncounter.Threat.Gather));
+            Assert.That(encounter.IsPresenting, Is.False, "The opening chooser is still unanswered.");
+            Assert.That(encounter.View.ThreatLabel.text, Is.EqualTo(
+                zh ? "借声兽蓄势 · 本回合不会攻击" : "GATHERING STRENGTH · No attack this turn"),
+                "The first decision must not advertise a lunge before the beast is actually ready.");
             var art = Resources.Load<AdventureArt>("AdventureArt");
             Assert.That(art, Is.Not.Null);
             AssertBeastFrame(art.BeastLunge, "sound_borrowing_beast_lunge");
