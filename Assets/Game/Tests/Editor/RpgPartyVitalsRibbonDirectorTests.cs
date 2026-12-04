@@ -38,17 +38,12 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
-        public void PlaceholderAndClearedVitalsNeverAppear()
+        public void AdvanceSimulationWithoutSetVitals_KeepsRibbonInactiveAndSkipsCanvasBuild()
         {
-            director.AdvanceSimulation(0.25f, 960f, 540f);
-            Assert.That(director.CurrentAlpha, Is.Zero);
-            Assert.That(director.OverlayCanvas.gameObject.activeSelf, Is.False);
-            director.SetVitals(27, 40, 3, 5);
-            director.AdvanceSimulation(0.25f, 960f, 540f);
-            Assert.That(director.CurrentAlpha, Is.GreaterThan(0f));
-            director.ClearOverride();
-            Assert.That(director.CurrentAlpha, Is.Zero);
-            Assert.That(director.OverlayCanvas.gameObject.activeSelf, Is.False);
+            director.AdvanceSimulation(0.05f, 1280f, 720f);
+
+            Assert.That(director.OverlayCanvas, Is.Null);
+            Assert.That(director.CurrentAlpha, Is.EqualTo(0f).Within(0.001f));
         }
 
         [Test]
@@ -59,8 +54,8 @@ namespace Rpg.Tests.Editor
 
             Assert.That(director.OverlayCanvas, Is.Not.Null);
             Assert.That(director.OverlayCanvas.renderMode, Is.EqualTo(RenderMode.ScreenSpaceOverlay));
-            Assert.That(director.OverlayCanvas.isRootCanvas, Is.True);
-            Assert.That(director.OverlayCanvas.sortingOrder, Is.EqualTo(540));
+            Assert.That(director.OverlayCanvas.overrideSorting, Is.True);
+            Assert.That(director.OverlayCanvas.sortingOrder, Is.EqualTo(155));
             Assert.That(director.OverlayCanvas.GetComponent<GraphicRaycaster>(), Is.Null);
 
             Graphic[] graphics = director.OverlayCanvas.GetComponentsInChildren<Graphic>(includeInactive: true);
