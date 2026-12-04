@@ -1132,10 +1132,12 @@ namespace Rpg.Soundwell
             var responseRect = (RectTransform)surveyorStatus.transform.parent;
             responseRect.anchorMin = responseRect.anchorMax = new Vector2(0.5f, 0f);
             responseRect.pivot = new Vector2(0.5f, 0f);
-            responseRect.anchoredPosition = new Vector2(0f, lift + (compact ? 354f : 122f));
-            responseRect.sizeDelta = new Vector2(Mathf.Min(720f, contentWidth), 40f);
+            // The wide caption fits on one slim line just above the
+            // context hint. A taller band covers the gate and beast readouts.
+            responseRect.anchoredPosition = new Vector2(0f, lift + (compact ? 354f : 116f));
+            responseRect.sizeDelta = new Vector2(Mathf.Min(720f, contentWidth), compact ? 40f : 24f);
             surveyorStatus.rectTransform.sizeDelta = new Vector2(
-                Mathf.Max(1f, responseRect.sizeDelta.x - 20f), 32f);
+                Mathf.Max(1f, responseRect.sizeDelta.x - 20f), compact ? 32f : 22f);
             // Reserve the bottom row for combat so the retreat button does
             // not cover the beast or its target cue in the right-hand room.
             if (battleMode)
