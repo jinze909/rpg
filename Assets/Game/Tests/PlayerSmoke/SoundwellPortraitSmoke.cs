@@ -53,6 +53,13 @@ namespace Rpg.Soundwell
                 Fail("The exploration Back button is outside the viewport or blocked.");
                 yield break;
             }
+            if (!ControlsAreNearTrialImage())
+            {
+                Fail("The exploration commands are too far below the windowboxed trial.");
+                yield break;
+            }
+            yield return new WaitForEndOfFrame();
+            Capture(Path.ChangeExtension(screenshot, "explore.png"));
             trial.PlayerActor.GetComponent<Rigidbody2D>().position = new Vector2(-0.55f, 0f);
             Physics2D.SyncTransforms();
             trial.ApplyInput(Vector2.zero, false, false, false, false, true);
@@ -72,15 +79,37 @@ namespace Rpg.Soundwell
                 Fail("The battle readout or Retreat button is outside the viewport.");
                 yield break;
             }
+            if (!ControlsAreNearTrialImage())
+            {
+                Fail("The battle commands are too far below the windowboxed trial.");
+                yield break;
+            }
+            Capture(screenshot);
+            Debug.Log("RPG_SOUNDWELL_PORTRAIT_HUD_VALIDATED");
+            Application.Quit(0);
+        }
+
+        private static bool ControlsAreNearTrialImage()
+        {
+            var back = GameObject.Find("Soundwell Back button");
+            if (back == null || !FitScreen((RectTransform)back.transform, out Vector2 center))
+                return false;
+            // This exact native test has one 320x180 reference image centered
+            // in an 800px-high window. Leave room for the HUD rows while
+            // requiring the commands in the top half of the lower black bar.
+            float worldBottom = (Height - SoundwellCameraRig.ReferenceHeight) * 0.5f;
+            return center.y > worldBottom * 0.5f && center.y < worldBottom;
+        }
+
+        private static void Capture(string path)
+        {
             // The player runtime is built with a restricted Unity module set.
             // Read back the presented frame without referencing ScreenCapture.
             var image = new Texture2D(Screen.width, Screen.height, TextureFormat.RGB24, false);
             image.ReadPixels(new Rect(0f, 0f, Screen.width, Screen.height), 0, 0);
             image.Apply(false);
-            File.WriteAllBytes(screenshot, image.EncodeToPNG());
+            File.WriteAllBytes(path, image.EncodeToPNG());
             Destroy(image);
-            Debug.Log("RPG_SOUNDWELL_PORTRAIT_HUD_VALIDATED");
-            Application.Quit(0);
         }
 
         private static bool CanHitBackButton()
