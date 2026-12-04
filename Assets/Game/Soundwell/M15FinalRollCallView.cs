@@ -27,6 +27,8 @@ namespace Rpg.Soundwell
         private readonly Font latinFont;
         private readonly Text heading;
         private readonly Text body;
+        private readonly Button previousButton;
+        private readonly Text previousLabel;
         private readonly Button[] choiceButtons = new Button[4];
         private readonly Text[] choiceLabels = new Text[4];
         private readonly M15FinalRollCallSession session;
@@ -56,6 +58,7 @@ namespace Rpg.Soundwell
         public Button AddReturnedAliveSteleButton => choiceButtons[1];
         public Button CarveNamesSteleButton => choiceButtons[2];
         public Button LeaveBlankSteleButton => choiceButtons[3];
+        public Button PreviousStepButton => previousButton;
         public bool IsDisposed => disposed || CanvasDestroyed();
 
         public M15FinalRollCallView(
@@ -101,7 +104,7 @@ namespace Rpg.Soundwell
             Color ink = new Color(0.93f, 0.89f, 0.81f, 1f);
 
             heading = SoundwellUiTheme.CreateLabel(panel, 19,
-                new Vector2(0f, 102f), new Vector2(842f, 28f), ink);
+                new Vector2(-127f, 102f), new Vector2(588f, 28f), ink);
             heading.alignment = TextAnchor.MiddleLeft;
 
             body = SoundwellUiTheme.CreateLabel(panel, 15,
@@ -124,6 +127,10 @@ namespace Rpg.Soundwell
                     new Vector2(414f, 36f), 14, out choiceLabels[i]);
                 choiceButtons[i].onClick.AddListener(() => HandleChoiceClick(index));
             }
+
+            previousButton = SoundwellUiTheme.CreateButton(panel, "M15 previous choice",
+                new Vector2(306f, 102f), new Vector2(230f, 30f), 14, out previousLabel);
+            previousButton.onClick.AddListener(GoBackOneStep);
 
             // The roll call is read a page at a time at the body's own size
             // (no best-fit shrinking); the choices wait for the last page.
@@ -153,7 +160,14 @@ namespace Rpg.Soundwell
 
             bool zh = SoundwellUiLocalization.Language == SoundwellUiLocalization.Chinese;
             Font font = SoundwellUiLocalization.PresentationFont(latinFont);
-            heading.font = body.font = font;
+            heading.font = body.font = previousLabel.font = font;
+            bool canGoBack = !submitting && !session.IsCompleted &&
+                (step == M15RollCallViewStep.SelectIdentityResponse || step == M15RollCallViewStep.SelectSteleInscription);
+            previousLabel.text = step == M15RollCallViewStep.SelectSteleInscription
+                ? (zh ? "返回修改应声方式" : "Review your response")
+                : (zh ? "返回选择念名人" : "Choose the reader again");
+            previousButton.gameObject.SetActive(canGoBack);
+            previousButton.interactable = canGoBack;
             for (int i = 0; i < choiceLabels.Length; i++)
                 choiceLabels[i].font = font;
 
@@ -196,6 +210,11 @@ namespace Rpg.Soundwell
                     body.text = zh
                         ? $"旧碑原文保留。已同意公开且核验的归来者人名：{session.ConsentedVerifiedNamesCount} 人。{stoneNote}请选择石碑刻字方案："
                         : $"The original inscription remains. Consented verified returnee names: {session.ConsentedVerifiedNamesCount}.{stoneNote} Choose the inscription:";
+                    body.text += selectedIdentity == M15FinalIdentityResponse.PublicTrueName
+                        ? (zh ? "\n当前选择：当众以真名应声，尚未写入。"
+                              : "\nCurrent choice: answer publicly with your true name. Not yet recorded.")
+                        : (zh ? "\n当前选择：散场后私下应声，尚未写入。"
+                              : "\nCurrent choice: answer privately afterward. Not yet recorded.");
                     bool canCarve = session.CanChooseSteleInscription(M15SteleInscription.CarveConsentedVerifiedNames);
                     ShowChoice(0, zh ? "保留石碑原文" : "Keep original inscription", !submitting);
                     ShowChoice(1, zh ? "加刻一行「他们活着回来了」" : "Add \"They returned alive\"", !submitting);
@@ -232,6 +251,19 @@ namespace Rpg.Soundwell
             choiceLabels[index].text = text;
             choiceButtons[index].gameObject.SetActive(true);
             choiceButtons[index].interactable = interactable;
+        }
+
+        private void GoBackOneStep()
+        {
+            if (disposed || submitting || session.IsCompleted || IsDestroyedExternally() ||
+                !previousButton.IsActive() || !previousButton.IsInteractable()) return;
+            if (step == M15RollCallViewStep.SelectSteleInscription)
+                step = M15RollCallViewStep.SelectIdentityResponse;
+            else if (step == M15RollCallViewStep.SelectIdentityResponse)
+                step = M15RollCallViewStep.SelectReader;
+            else
+                return;
+            Refresh();
         }
 
         private void HandleChoiceClick(int index)
@@ -290,7 +322,8 @@ namespace Rpg.Soundwell
 
         private bool CanvasDestroyed()
         {
-            if (canvasObject == null || panel == null || heading == null || body == null)
+            if (canvasObject == null || panel == null || heading == null || body == null ||
+                previousButton == null || previousLabel == null)
                 return true;
             for (int i = 0; i < choiceButtons.Length; i++)
             {
@@ -306,6 +339,7 @@ namespace Rpg.Soundwell
             disposed = true;
             onRollCallSubmitted = null;
             SoundwellUiLocalization.Changed -= Refresh;
+            if (previousButton != null) previousButton.onClick.RemoveAllListeners();
             for (int i = 0; i < choiceButtons.Length; i++)
             {
                 if (choiceButtons[i] != null)

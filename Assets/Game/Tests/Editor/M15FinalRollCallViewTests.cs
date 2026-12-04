@@ -77,7 +77,22 @@ namespace Rpg.Tests.Editor
                 });
 
                 view.AuntJiangReaderButton.onClick.Invoke();
-                view.PrivateCustodianButton.onClick.Invoke();
+                view.PublicTrueNameButton.onClick.Invoke();
+                Assert.That(view.Step, Is.EqualTo(M15RollCallViewStep.SelectSteleInscription));
+                Assert.That(read(M15FinalRollCallFacts.ConfirmedKey), Is.Zero);
+                string language = SoundwellUiLocalization.Language;
+                try
+                {
+                    SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                    Assert.That(view.Body.text, Does.Contain("Not yet recorded"));
+                    view.PreviousStepButton.onClick.Invoke();
+                    Assert.That(view.Step, Is.EqualTo(M15RollCallViewStep.SelectIdentityResponse));
+                    view.PrivateCustodianButton.onClick.Invoke();
+                    Assert.That(view.Body.text, Does.Contain("answer privately afterward"));
+                    view.Pager.FinishAll();
+                    SoundwellSmokeHost.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(), "m15-review-identity-before-inscription");
+                }
+                finally { SoundwellUiLocalization.SetLanguage(language); }
                 Assert.That(view.CarveNamesSteleButton.interactable, Is.False);
                 Assert.That(view.AddReturnedAliveSteleButton.interactable, Is.True);
 
