@@ -147,7 +147,7 @@ namespace Rpg.Soundwell
 
             // The shortcut chord and the location are separate lines so
             // a long custom binding cannot push the actual destination off.
-            promptLabel = SoundwellUiTheme.CreateHudPlate(hudCanvas.transform, "Interact prompt",
+            promptLabel = SoundwellUiTheme.CreateHudPlate((RectTransform)hudCanvas.transform, "Interact prompt",
                 new Vector2(0.5f, 0f), new Vector2(0f, 50f), new Vector2(400f, 44f), 14,
                 SoundwellUiTheme.CardAccentColor, out promptBox);
             promptLabel.resizeTextMinSize = 12;
