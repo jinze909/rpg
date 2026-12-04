@@ -507,6 +507,19 @@ namespace Rpg.Tests.Editor
             Assert.That(focusHint.anchorMax, Is.EqualTo(focusHint.anchorMin));
             Assert.That(focusHint.anchoredPosition.x + focusHint.sizeDelta.x, Is.LessThan(280f),
                 "The focus hint must leave the title's center strip unobstructed.");
+            var controls = GameObject.Find("Soundwell exploration control hint")?.GetComponent<Text>();
+            Assert.That(controls, Is.Not.Null);
+            Assert.That(controls.raycastTarget, Is.False);
+            Assert.That(controls.GetComponentInParent<Canvas>().renderMode, Is.EqualTo(RenderMode.ScreenSpaceOverlay));
+            Assert.That(controls.rectTransform.anchorMin, Is.EqualTo(focusHint.anchorMin));
+            Assert.That(controls.rectTransform.anchoredPosition.y,
+                Is.LessThanOrEqualTo(focusHint.anchoredPosition.y - focusHint.sizeDelta.y),
+                "The two top-left instructions must not cover each other.");
+            Assert.That(controls.text, Is.EqualTo(SoundwellUiLocalization.Get("hud.controls")));
+            var worldUi = GameObject.Find("Soundwell trial UI");
+            Assert.That(worldUi.GetComponentsInChildren<Text>().Any(x => x.text == controls.text),
+                Is.False, "The camera must no longer carry a duplicate into the action row.");
+
             string previousLanguage = SoundwellUiLocalization.Language;
             string key = SoundwellUiLocalization.LanguagePreferenceKey;
             bool savedPreference = PlayerPrefs.HasKey(key);
@@ -514,6 +527,8 @@ namespace Rpg.Tests.Editor
             try
             {
                 trial.SetActionMenuOpen(true);
+                Assert.That(controls.gameObject.activeSelf, Is.False,
+                    "Movement instructions should not be advertised while keys navigate buttons.");
                 Assert.That(SoundwellInputAdapter.IsUiContextActive, Is.True);
                 Assert.That(languageButton.navigation.mode,
                     Is.EqualTo(Navigation.Mode.Automatic),
@@ -543,6 +558,9 @@ namespace Rpg.Tests.Editor
                 yield return null;
                 Assert.That(trial.ActionMenuOpen, Is.False,
                     "UGUI Cancel must close the focused menu from Language.");
+                Assert.That(controls.gameObject.activeSelf, Is.True);
+                Assert.That(controls.text, Is.EqualTo(SoundwellUiLocalization.Get("hud.controls")),
+                    "The restored movement hint should match the newly selected language.");
                 Assert.That(SoundwellInputAdapter.IsGameplayContextActive, Is.True,
                     "After Cancel, movement and world controls must be restored.");
             }

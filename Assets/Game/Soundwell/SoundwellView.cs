@@ -112,6 +112,7 @@ namespace Rpg.Soundwell
         private readonly Text carryButtonLabel;
         private readonly Text wrapButtonLabel;
         private readonly Text menuStatus;
+        private readonly Text explorationControls;
         private readonly Dictionary<Text, string> localizedLabels = new Dictionary<Text, string>();
         private readonly Button languageButton;
         private readonly EventSystem actionEventSystem;
@@ -384,8 +385,6 @@ namespace Rpg.Soundwell
             surveyorStatus = AddLabel(rect, "", 15, Cloth,
                 new Vector2(0, -148), new Vector2(760, 32));
             surveyorStatus.gameObject.name = "Soundwell surveyor response";
-            Localize(AddLabel(rect, "", 14, Cloth,
-                new Vector2(0, -222), new Vector2(760, 26)), "hud.controls");
 
             // Pointer input remains available outside focus mode. The single
             // InputSystem UI module owns keyboard/gamepad navigation and Submit.
@@ -508,6 +507,22 @@ namespace Rpg.Soundwell
             menuStatus.resizeTextMinSize = 11;
             menuStatus.resizeTextMaxSize = 14;
 
+            // Screen-space instructions do not move down into the action
+            // row as the trial camera follows the party.
+            explorationControls = AddLabel(actionCanvas.transform, "", 12, Cloth,
+                Vector2.zero, new Vector2(244f, 34f));
+            explorationControls.gameObject.name = "Soundwell exploration control hint";
+            explorationControls.raycastTarget = false;
+            explorationControls.resizeTextForBestFit = true;
+            explorationControls.resizeTextMinSize = 10;
+            explorationControls.resizeTextMaxSize = 12;
+            var controlsRect = explorationControls.rectTransform;
+            controlsRect.anchorMin = controlsRect.anchorMax = new Vector2(0f, 1f);
+            controlsRect.pivot = new Vector2(0f, 1f);
+            controlsRect.anchoredPosition = new Vector2(18f, -46f);
+            explorationControls.alignment = TextAnchor.UpperLeft;
+            Localize(explorationControls, "hud.controls");
+
             // The locale toggle remains a UGUI setting, not a gameplay action.
             // Let focused keyboard/gamepad navigation reach it as well as the pointer.
             languageButton = CreateActionButton(actionCanvas.transform, "Language", "", 7,
@@ -555,6 +570,7 @@ namespace Rpg.Soundwell
                 };
 
             actionEventSystem.sendNavigationEvents = open;
+            explorationControls.gameObject.SetActive(!open && !battleMode);
             menuStatus.text = SoundwellUiLocalization.Get(open ? "hud.focus_active" : "hud.focus");
             if (open)
                 EnsureActionSelection();
@@ -598,6 +614,7 @@ namespace Rpg.Soundwell
                 carryButton, gateButton, languageButton })
                 button.gameObject.SetActive(!active);
             menuStatus.gameObject.SetActive(!active);
+            explorationControls.gameObject.SetActive(!active && !actionMenuOpen);
             actionCanvas.gameObject.SetActive(true);
             backButton.gameObject.SetActive(true);
             backButton.navigation = new Navigation
@@ -1180,6 +1197,7 @@ namespace Rpg.Soundwell
             }
 
             var statusRect = menuStatus.rectTransform;
+            var controlsRect = explorationControls.rectTransform;
             if (compact)
             {
                 statusRect.anchorMin = statusRect.anchorMax = new Vector2(0.5f, 0f);
@@ -1187,6 +1205,13 @@ namespace Rpg.Soundwell
                 statusRect.anchoredPosition = new Vector2(0f, 202f);
                 statusRect.sizeDelta = new Vector2(Mathf.Min(435f, contentWidth), 36f);
                 menuStatus.alignment = TextAnchor.MiddleCenter;
+                // Leave the bottom commands, focus status and context prompt
+                // untouched; put general guidance just above the prompt.
+                controlsRect.anchorMin = controlsRect.anchorMax = new Vector2(0.5f, 0f);
+                controlsRect.pivot = new Vector2(0.5f, 0f);
+                controlsRect.anchoredPosition = new Vector2(0f, 316f);
+                controlsRect.sizeDelta = new Vector2(Mathf.Min(400f, contentWidth), 34f);
+                explorationControls.alignment = TextAnchor.MiddleCenter;
             }
             else
             {
@@ -1195,6 +1220,11 @@ namespace Rpg.Soundwell
                 statusRect.anchoredPosition = new Vector2(18f, -14f);
                 statusRect.sizeDelta = new Vector2(Mathf.Min(244f, contentWidth), 32f);
                 menuStatus.alignment = TextAnchor.MiddleLeft;
+                controlsRect.anchorMin = controlsRect.anchorMax = new Vector2(0f, 1f);
+                controlsRect.pivot = new Vector2(0f, 1f);
+                controlsRect.anchoredPosition = new Vector2(18f, -46f);
+                controlsRect.sizeDelta = new Vector2(Mathf.Min(244f, contentWidth), 34f);
+                explorationControls.alignment = TextAnchor.UpperLeft;
             }
         }
 
