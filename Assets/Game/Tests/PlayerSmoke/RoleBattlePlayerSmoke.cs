@@ -123,6 +123,9 @@ namespace Rpg.Soundwell
                     $"Lunge on slot {threatened}, slot {i} HP {before[i]} -> {wounded[i]}.");
             Debug.Log($"Role battle lunge: slot {threatened} HP {before[threatened]} -> {wounded[threatened]}.");
             yield return Frame("wounded");
+            var sparks = RpgCombatHitSparkDirector.Instance;
+            Require(sparks != null && sparks.IsOverlayActive && sparks.ActiveSparkCount > 0,
+                "An actual lunge hit did not emit a visible spark burst.");
             while (!indicator.IsIndicatorVisible || indicator.CurrentPhase != BattleTurnPhase.EnemyPhase)
                 yield return null;
             AssertPhaseBelowIntent(indicator);

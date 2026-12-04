@@ -377,7 +377,8 @@ namespace Rpg.Soundwell
         private void RefreshPartyHealthPopups()
         {
             var popups = RpgFloatingCombatPopupsDirector.Instance;
-            if (!observedBattle || popups == null || encounterCamera == null)
+            var sparks = RpgCombatHitSparkDirector.Instance;
+            if (!observedBattle || (popups == null && sparks == null) || encounterCamera == null)
                 return;
 
             int count = Math.Min(lastVisualPartyHp.Length, party.Members.Count);
@@ -393,8 +394,11 @@ namespace Rpg.Soundwell
 
                 // Present the committed health result, including a real
                 // bandage recovery; no extra animation for a cancelled hit.
-                popups.TrySpawnHealthDelta(lastVisualPartyHp[i], hp,
-                    encounterCamera, member.GameObject.transform.position + Vector3.up * 0.72f);
+                Vector3 rootPosition = member.GameObject.transform.position;
+                popups?.TrySpawnHealthDelta(lastVisualPartyHp[i], hp,
+                    encounterCamera, rootPosition + Vector3.up * 0.72f);
+                sparks?.TryTriggerHealthLoss(lastVisualPartyHp[i], hp,
+                    encounterCamera, rootPosition + Vector3.up * 0.27f);
                 lastVisualPartyHp[i] = hp;
             }
         }
@@ -412,6 +416,8 @@ namespace Rpg.Soundwell
             {
                 RpgFloatingCombatPopupsDirector.Instance?.TrySpawnHealthDelta(lastVisualBeastHp, hp,
                     encounterCamera, beastRenderer.bounds.center + Vector3.up * beastRenderer.bounds.extents.y);
+                RpgCombatHitSparkDirector.Instance?.TryTriggerHealthLoss(lastVisualBeastHp, hp,
+                    encounterCamera, beastRenderer.bounds.center);
                 if (hp > 0 && hp < lastVisualBeastHp)
                     beastRecoilUntil = now + 0.32f;
                 lastVisualBeastHp = hp;
