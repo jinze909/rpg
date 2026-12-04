@@ -545,7 +545,8 @@ namespace Rpg.Soundwell
         {
             switch ((SoundwellTileKind)tileId)
             {
-                case SoundwellTileKind.FloorPlain: return new Color32(54, 62, 72, 255);
+                case SoundwellTileKind.FloorPlain:
+                case SoundwellTileKind.Footprint: return new Color32(54, 62, 72, 255);
                 case SoundwellTileKind.FloorCracked: return new Color32(48, 55, 64, 255);
                 case SoundwellTileKind.FloorPuddle: return new Color32(40, 58, 76, 255);
                 case SoundwellTileKind.FloorMoss: return new Color32(48, 66, 62, 255);
@@ -570,7 +571,12 @@ namespace Rpg.Soundwell
                 case HarborTileKind.WaterShallow: return new Color32(36, 54, 74, 255);
                 case HarborTileKind.BridgePlank: return new Color32(102, 80, 58, 255);
                 case HarborTileKind.BridgeCable: return new Color32(138, 112, 74, 255);
-                case HarborTileKind.QuayStone: return new Color32(68, 74, 82, 255);
+                case HarborTileKind.QuayStone:
+                case HarborTileKind.Footprint: return new Color32(68, 74, 82, 255);
+                case HarborTileKind.SaltCobble:
+                case HarborTileKind.CobbleFootprint: return new Color32(92, 80, 66, 255);
+                case HarborTileKind.PackedEarth:
+                case HarborTileKind.EarthFootprint: return new Color32(84, 72, 54, 255);
                 case HarborTileKind.Brazier: return new Color32(198, 132, 58, 255);
                 case HarborTileKind.TenderBoat: return new Color32(92, 68, 48, 255);
                 default: return new Color32(58, 62, 70, 255);

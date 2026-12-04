@@ -445,6 +445,9 @@ namespace Rpg.Soundwell
                 case SoundwellTileKind.WallCorner:
                 case SoundwellTileKind.WallMoss:
                     return new Color32(18, 22, 30, 255);
+                case SoundwellTileKind.Footprint:
+                    // Furnishings: a dim block inside the room, not open floor.
+                    return new Color32(38, 44, 54, 255);
                 case SoundwellTileKind.GateClosed:
                     return new Color32(180, 96, 54, 255);
                 case SoundwellTileKind.BellPedestal:
@@ -472,6 +475,10 @@ namespace Rpg.Soundwell
                     return new Color32(146, 112, 76, 255);
                 case HarborTileKind.QuayStone:
                     return new Color32(82, 88, 98, 255);
+                case HarborTileKind.SaltCobble:
+                    return new Color32(118, 100, 84, 255);
+                case HarborTileKind.PackedEarth:
+                    return new Color32(96, 84, 62, 255);
                 case HarborTileKind.Brazier:
                     return new Color32(230, 146, 62, 255);
                 default:

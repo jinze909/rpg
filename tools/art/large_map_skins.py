@@ -38,11 +38,17 @@ SOUNDWELL_KINDS = [
     "FloorPlain", "FloorCracked", "FloorPuddle", "FloorMoss", "WallTop", "WallGrating",
     "WallCorner", "WallMoss", "GateClosed", "GateOpen", "BellPedestal", "WetClothSpot",
     "WallTorch", "ExtractionHatch", "Rubble", "FloorDrain",
+    # Floor under the M06 camp's furnishings (blocked, drawn as plain floor).
+    "Footprint",
 ]
 HARBOR_KINDS = [
     "WaterDeep", "WaterCalm", "WaterFoam", "WaterShallow", "BridgePlank", "BridgeCable",
     "BridgeBrokenEnd", "QuayStone", "MooringPost", "Brazier", "RepairStall", "TenderBoat",
     "SaltStall", "SaltSacks", "Crates", "LanternPost",
+    # Red Salt dressing: the market's salt-dusted cobbles and packed-earth
+    # lanes, and ground under buildings and props (blocked, drawn exactly
+    # like the quay, cobbles or earth around it).
+    "Footprint", "SaltCobble", "PackedEarth", "CobbleFootprint", "EarthFootprint",
 ]
 
 # ------------------------------------------------------------------ palettes
@@ -1067,6 +1073,7 @@ def build_underground():
         ("ExtractionHatch", [extraction_hatch(i) for i in range(2)], None),
         ("Rubble", [rubble(i) for i in range(2)], None),
         ("FloorDrain", [floor_drain(i) for i in range(2)], None),
+        ("Footprint", [floor_plain(i) for i in range(5)], None),
         ("WallTopFace", [rock_face(i) for i in range(4)], None),
         ("WallGratingFace", [grating_face(i) for i in range(7)], 4),
         ("WallCornerFace", [corner_face(i) for i in range(3)], None),
@@ -1628,6 +1635,72 @@ def lantern_post(i: int) -> Canvas:
     return place(cv, obj, 0.4)
 
 
+def salt_cobble(i: int) -> Canvas:
+    """Red Salt market cobbles: rounded setts in staggered 4 px courses, warm
+    grey-brown, a few reddish, each with a lit top edge and a shaded foot,
+    red and white salt caught in the joints. 0-3 common, 4-5 rare (a spill of
+    red salt, a scatter of white crystals)."""
+    rng = noise_rng(7301 + i)
+    cv = tile(H["c0"])
+    tones = ["c1", "c2", "c2", "c2", "c1", "c2"]
+    for row in range(4):
+        y0 = row * 4
+        x = -2 * (row % 2) - rng.randrange(0, 2)
+        while x < T:
+            w = rng.choice([4, 5, 5, 6])
+            tone = H[rng.choice(tones)]
+            for yy in range(y0, y0 + 3):
+                for xx in range(x, x + w - 1):
+                    if not 0 <= xx < T:
+                        continue
+                    end = xx in (x, x + w - 2)
+                    if end and yy != y0 + 1:
+                        continue            # rounded ends
+                    c = tone
+                    if yy == y0:
+                        c = mix(tone, H["c3"], 0.45)
+                    elif yy == y0 + 2:
+                        c = mix(tone, H["c0"], 0.30)
+                    cv.set(xx, yy, c)
+            x += w
+    for _ in range(2 + (8 if i == 4 else 0)):      # salt in the joints
+        x, y = rng.randrange(0, T), rng.randrange(0, T)
+        if cv.get(x, y) == H["c0"]:
+            cv.set(x, y, H[rng.choice(["rs2", "rs3"] if i == 4 else ["rs1", "rs1", "rs2"])])
+    if i == 4:
+        for _ in range(9):
+            x, y = 8 + int(rng.gauss(0, 2.4)), 8 + int(rng.gauss(0, 1.6))
+            if 2 <= x < T - 2 and 2 <= y < T - 2:
+                cv.set(x, y, H[rng.choice(["rs2", "rs3", "rs4"])])
+    elif i == 5:
+        for _ in range(6):
+            x, y = rng.randrange(2, 14), rng.randrange(2, 14)
+            cv.set(x, y, H[rng.choice(["salt1", "salt2"])])
+    return cv
+
+
+def packed_earth(i: int) -> Canvas:
+    """Packed earth lanes between the houses: trodden sandy ground in soft
+    patches and a few pebbles. 0-3 common, 4 rare (a little salt and straw)."""
+    rng = noise_rng(7401 + i)
+    n = smooth_noise(rng, passes=2)
+    cv = tile()
+    ramp = ["c1", "sand0", "sand0", "sand1"]
+    for y in range(T):
+        for x in range(T):
+            v = 1.6 + 1.8 * n[y][x] + (0.12 if checker(x, y) else -0.12)
+            cv.set(x, y, H[ramp[max(0, min(3, int(round(v))))]])
+    for _ in range(rng.randrange(1, 3)):            # pebbles
+        x, y = rng.randrange(1, 15), rng.randrange(1, 14)
+        cv.set(x, y, H["c2"])
+        tint(cv, x, y + 1, H["c0"], 0.4)
+    if i == 4:
+        for _ in range(6):
+            x, y = rng.randrange(2, 14), rng.randrange(2, 14)
+            cv.set(x, y, H[rng.choice(["salt1", "r1", "r2"])])
+    return cv
+
+
 def build_harbor():
     groups = [
         ("WaterDeep", [water("WaterDeep", 4001 + i, glints=1 if i >= 4 else 0) for i in range(6)], 4),
@@ -1646,6 +1719,11 @@ def build_harbor():
         ("SaltSacks", [salt_sacks(0)], None),
         ("Crates", [crates_top(i) for i in range(5)], 3),
         ("LanternPost", [lantern_post(i) for i in range(2)], None),
+        ("Footprint", [quay_stone(i) for i in range(5)], None),
+        ("SaltCobble", [salt_cobble(i) for i in range(6)], 4),
+        ("PackedEarth", [packed_earth(i) for i in range(5)], 4),
+        ("CobbleFootprint", [salt_cobble(i) for i in range(4)], None),
+        ("EarthFootprint", [packed_earth(i) for i in range(4)], None),
         ("CratesFace", [crates_face(i) for i in range(4)], None),
         ("QuayLedge", [quay_ledge(i) for i in range(3)], None),
         ("BridgeUnderside", [bridge_underside(i) for i in range(2)], None),
@@ -1657,7 +1735,8 @@ def build_harbor():
         "faces": [{"wall": "Crates", "face": "CratesFace"}],
         "ledges": [
             {"upper": ["QuayStone", "MooringPost", "Brazier", "RepairStall", "SaltStall",
-                       "SaltSacks", "LanternPost", "Crates"],
+                       "SaltSacks", "LanternPost", "Crates", "Footprint", "SaltCobble",
+                       "PackedEarth", "CobbleFootprint", "EarthFootprint"],
              "lower": waters, "group": "QuayLedge"},
             {"upper": ["BridgePlank", "BridgeCable"], "lower": waters, "group": "BridgeUnderside"},
         ],

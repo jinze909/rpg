@@ -53,7 +53,9 @@ namespace Rpg.Tests.Editor
                 harbor = RpgLargeMapChunkRenderer.BuildForRedSaltHarbor(
                     root.transform, RedSaltHarborMapLayout.Build());
                 Assert.That(harbor.ChunkCount, Is.EqualTo(15));
-                Assert.That(harbor.LightHaloCount, Is.EqualTo(4));
+                // One halo per authored harbor light (the lit route through the town).
+                Assert.That(harbor.LightHaloCount,
+                    Is.EqualTo(RedSaltHarborMapLayout.Build().PointLights.Count));
 
                 // 80x44 => ceil(80/32)=3 x ceil(44/32)=2 => 6 chunks.
                 crossing = RpgLargeMapChunkRenderer.BuildForWhitewaterCrossing(

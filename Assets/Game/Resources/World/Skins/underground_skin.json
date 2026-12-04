@@ -594,8 +594,8 @@
    "pivotY": 0.5
   },
   {
-   "name": "WallTopFace_0",
-   "group": "WallTopFace",
+   "name": "Footprint_0",
+   "group": "Footprint",
    "x": 176,
    "y": 192,
    "w": 16,
@@ -604,8 +604,8 @@
    "pivotY": 0.5
   },
   {
-   "name": "WallTopFace_1",
-   "group": "WallTopFace",
+   "name": "Footprint_1",
+   "group": "Footprint",
    "x": 192,
    "y": 192,
    "w": 16,
@@ -614,8 +614,8 @@
    "pivotY": 0.5
   },
   {
-   "name": "WallTopFace_2",
-   "group": "WallTopFace",
+   "name": "Footprint_2",
+   "group": "Footprint",
    "x": 208,
    "y": 192,
    "w": 16,
@@ -624,8 +624,8 @@
    "pivotY": 0.5
   },
   {
-   "name": "WallTopFace_3",
-   "group": "WallTopFace",
+   "name": "Footprint_3",
+   "group": "Footprint",
    "x": 224,
    "y": 192,
    "w": 16,
@@ -634,8 +634,8 @@
    "pivotY": 0.5
   },
   {
-   "name": "WallGratingFace_0",
-   "group": "WallGratingFace",
+   "name": "Footprint_4",
+   "group": "Footprint",
    "x": 240,
    "y": 192,
    "w": 16,
@@ -644,8 +644,8 @@
    "pivotY": 0.5
   },
   {
-   "name": "WallGratingFace_1",
-   "group": "WallGratingFace",
+   "name": "WallTopFace_0",
+   "group": "WallTopFace",
    "x": 0,
    "y": 176,
    "w": 16,
@@ -654,8 +654,8 @@
    "pivotY": 0.5
   },
   {
-   "name": "WallGratingFace_2",
-   "group": "WallGratingFace",
+   "name": "WallTopFace_1",
+   "group": "WallTopFace",
    "x": 16,
    "y": 176,
    "w": 16,
@@ -664,8 +664,8 @@
    "pivotY": 0.5
   },
   {
-   "name": "WallGratingFace_3",
-   "group": "WallGratingFace",
+   "name": "WallTopFace_2",
+   "group": "WallTopFace",
    "x": 32,
    "y": 176,
    "w": 16,
@@ -674,8 +674,8 @@
    "pivotY": 0.5
   },
   {
-   "name": "WallGratingFace_4",
-   "group": "WallGratingFace",
+   "name": "WallTopFace_3",
+   "group": "WallTopFace",
    "x": 48,
    "y": 176,
    "w": 16,
@@ -684,7 +684,7 @@
    "pivotY": 0.5
   },
   {
-   "name": "WallGratingFace_5",
+   "name": "WallGratingFace_0",
    "group": "WallGratingFace",
    "x": 64,
    "y": 176,
@@ -694,7 +694,7 @@
    "pivotY": 0.5
   },
   {
-   "name": "WallGratingFace_6",
+   "name": "WallGratingFace_1",
    "group": "WallGratingFace",
    "x": 80,
    "y": 176,
@@ -704,9 +704,59 @@
    "pivotY": 0.5
   },
   {
+   "name": "WallGratingFace_2",
+   "group": "WallGratingFace",
+   "x": 96,
+   "y": 176,
+   "w": 16,
+   "h": 16,
+   "pivotX": 0.5,
+   "pivotY": 0.5
+  },
+  {
+   "name": "WallGratingFace_3",
+   "group": "WallGratingFace",
+   "x": 112,
+   "y": 176,
+   "w": 16,
+   "h": 16,
+   "pivotX": 0.5,
+   "pivotY": 0.5
+  },
+  {
+   "name": "WallGratingFace_4",
+   "group": "WallGratingFace",
+   "x": 128,
+   "y": 176,
+   "w": 16,
+   "h": 16,
+   "pivotX": 0.5,
+   "pivotY": 0.5
+  },
+  {
+   "name": "WallGratingFace_5",
+   "group": "WallGratingFace",
+   "x": 144,
+   "y": 176,
+   "w": 16,
+   "h": 16,
+   "pivotX": 0.5,
+   "pivotY": 0.5
+  },
+  {
+   "name": "WallGratingFace_6",
+   "group": "WallGratingFace",
+   "x": 160,
+   "y": 176,
+   "w": 16,
+   "h": 16,
+   "pivotX": 0.5,
+   "pivotY": 0.5
+  },
+  {
    "name": "WallCornerFace_0",
    "group": "WallCornerFace",
-   "x": 96,
+   "x": 176,
    "y": 176,
    "w": 16,
    "h": 16,
@@ -716,7 +766,7 @@
   {
    "name": "WallCornerFace_1",
    "group": "WallCornerFace",
-   "x": 112,
+   "x": 192,
    "y": 176,
    "w": 16,
    "h": 16,
@@ -726,7 +776,7 @@
   {
    "name": "WallCornerFace_2",
    "group": "WallCornerFace",
-   "x": 128,
+   "x": 208,
    "y": 176,
    "w": 16,
    "h": 16,
@@ -736,7 +786,7 @@
   {
    "name": "WallMossFace_0",
    "group": "WallMossFace",
-   "x": 144,
+   "x": 224,
    "y": 176,
    "w": 16,
    "h": 16,
@@ -746,7 +796,7 @@
   {
    "name": "WallMossFace_1",
    "group": "WallMossFace",
-   "x": 160,
+   "x": 240,
    "y": 176,
    "w": 16,
    "h": 16,
@@ -756,8 +806,8 @@
   {
    "name": "WallMossFace_2",
    "group": "WallMossFace",
-   "x": 176,
-   "y": 176,
+   "x": 0,
+   "y": 160,
    "w": 16,
    "h": 16,
    "pivotX": 0.5,
@@ -766,8 +816,8 @@
   {
    "name": "WallMossFace_3",
    "group": "WallMossFace",
-   "x": 192,
-   "y": 176,
+   "x": 16,
+   "y": 160,
    "w": 16,
    "h": 16,
    "pivotX": 0.5,
@@ -776,8 +826,8 @@
   {
    "name": "WallTorchFace_0",
    "group": "WallTorchFace",
-   "x": 208,
-   "y": 176,
+   "x": 32,
+   "y": 160,
    "w": 16,
    "h": 16,
    "pivotX": 0.5,
@@ -786,8 +836,8 @@
   {
    "name": "WallTorchFace_1",
    "group": "WallTorchFace",
-   "x": 224,
-   "y": 176,
+   "x": 48,
+   "y": 160,
    "w": 16,
    "h": 16,
    "pivotX": 0.5,
@@ -810,7 +860,8 @@
   "WallTorch",
   "ExtractionHatch",
   "Rubble",
-  "FloorDrain"
+  "FloorDrain",
+  "Footprint"
  ],
  "walls": [
   "WallTop",

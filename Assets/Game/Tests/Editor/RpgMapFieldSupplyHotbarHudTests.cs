@@ -5,6 +5,7 @@ using Rpg.Soundwell;
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.InputSystem;
+using UnityEngine.EventSystems;
 
 namespace Rpg.Tests.Editor
 {
@@ -168,6 +169,48 @@ namespace Rpg.Tests.Editor
             finally
             {
                 action.ApplyBindingOverride(keyIndex, previous);
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
+        public void SupplySlotHoverShowsTheActualEffectBeforeConsuming()
+        {
+            var root = new GameObject("Supply effect preview");
+            try
+            {
+                using (var boot = new RpgMapSceneBootstrapper(initialMapId: RpgWorldMapId.Soundwell,
+                    overrideTileSlices: new Sprite[] { null }))
+                using (var hud = new RpgMapFieldSupplyHotbarHud(root.transform, boot,
+                    clockSecondsProvider: () => 12f))
+                {
+                    var shop = boot.Driver.Facade.BountyAndSupply;
+                    shop.AddSaltSilver(200);
+                    Assert.AreEqual(RpgCampSupplyPurchaseStatus.Succeeded,
+                        shop.TryPurchaseSupply("lamp_oil", 1));
+                    hud.Refresh(12f);
+                    var slot = root.transform.Find("MapFieldSupplyHotbarHud/SupplyHotbarPanel/SupplySlot_lamp_oil");
+                    var events = slot.GetComponent<EventTrigger>();
+                    string original = hud.FeedbackText;
+                    events.OnPointerEnter(new PointerEventData(null));
+                    StringAssert.Contains("提灯照明范围扩大（90 秒）", hud.FeedbackText);
+                    Assert.That(shop.GetOwnedSupplyCount("lamp_oil"), Is.EqualTo(1));
+                    Assert.That(hud.ActiveBuffCount, Is.Zero);
+                    SoundwellSmokeHost.CaptureStoryCanvas(slot.GetComponentInParent<Canvas>(), "map-supply-effect-preview");
+                    events.OnPointerExit(new PointerEventData(null));
+                    Assert.That(hud.FeedbackText, Is.EqualTo(original));
+
+                    events.OnSelect(new BaseEventData(null));
+                    StringAssert.Contains("90 秒", hud.FeedbackText);
+                    slot.GetComponent<Button>().onClick.Invoke();
+                    Assert.That(shop.GetOwnedSupplyCount("lamp_oil"), Is.Zero);
+                    events.OnDeselect(new BaseEventData(null));
+                    StringAssert.Contains("已使用", hud.FeedbackText,
+                        "Leaving the slot after use cannot replace its actual result with the preview.");
+                }
+            }
+            finally
+            {
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }

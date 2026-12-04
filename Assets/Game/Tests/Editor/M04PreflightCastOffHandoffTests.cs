@@ -285,6 +285,10 @@ namespace Rpg.Tests.Editor
                 redSalt.Tick(0f);
                 Assert.That(continuation.ActiveMineCamp, Is.Null,
                     "The camp waits until every harbor conversation has been heard.");
+                // GameView evidence of the dressed harbor: the salt market
+                // square and the promenade along the wharf.
+                yield return CaptureHarborAt(harbor, owner, new Vector2Int(76, 49), "m05-red-salt-market.png");
+                yield return CaptureHarborAt(harbor, owner, new Vector2Int(60, 25), "m05-red-salt-promenade.png");
                 VisitHarbor(harbor, 76.5f, 56.5f);
                 Assert.That(harbor.ActiveHarborWalkView.Beat, Is.EqualTo(M05HarborBeat.MarketAccusation));
                 ReadThrough(harbor.ActiveHarborWalkView.Pager);
@@ -610,6 +614,23 @@ namespace Rpg.Tests.Editor
             yield return null;
             input.Release(keyboard.eKey);
             yield return null;
+        }
+
+        // Place the player on a harbor tile, let the following camera catch
+        // up, and capture the GameView there.
+        private static IEnumerator CaptureHarborAt(RedSaltHarborExplorationHost harbor, GameObject owner,
+            Vector2Int tile, string filename)
+        {
+            Assert.That(harbor.Explorer.TryPlaceAtWalkableTile(tile), Is.True, filename);
+            harbor.StepExploration(Vector2.zero, 0.1f);
+            Transform hero = harbor.HeroVisual.ActorObject.transform;
+            for (int settle = 0; settle < 120 &&
+                (Mathf.Abs(Camera.main.transform.position.x - hero.position.x) > 1f ||
+                 Mathf.Abs(Camera.main.transform.position.y - hero.position.y) > 1f); settle++)
+                yield return new WaitForSecondsRealtime(0.05f);
+            yield return null;
+            yield return new WaitForEndOfFrame();
+            CaptureStoryGameView(owner.transform, filename, hero.position, "RedSalt", false);
         }
 
         private static void CaptureM06GameView(Transform owner, string filename, Vector3 heroPosition) =>
