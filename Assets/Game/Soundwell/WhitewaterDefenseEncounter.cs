@@ -376,8 +376,8 @@ namespace Rpg.Soundwell
                 now - heroHitAt < 0.12f, now - enemyHitAt < 0.12f,
                 party.Beast.Status.IsDead && now - enemyHitAt >= 0.12f,
                 party.Members[0].Status.IsDead && now - heroHitAt >= 0.12f);
-            UpdateStatusCard(heroCard, party.Members[0], Copy("YOU", "你"), now - heroHitAt < 0.12f);
-            UpdateStatusCard(enemyCard, party.Beast, Copy("SPEARMEN", "持矛小队"), now - enemyHitAt < 0.12f);
+            UpdateStatusCard(heroCard, party.Members[0], SoundwellUiLocalization.Get("s00.bridgehead.card.hero"), now - heroHitAt < 0.12f);
+            UpdateStatusCard(enemyCard, party.Beast, SoundwellUiLocalization.Get("s00.bridgehead.card.enemy"), now - enemyHitAt < 0.12f);
         }
 
         private static float ActionReach(float elapsed)
@@ -433,13 +433,11 @@ namespace Rpg.Soundwell
         {
             bool heroReady = party.ChoosingRescuerIndex == 0;
             bool enemyStriking = Time.unscaledTime - enemyAttackAt < ExchangeSeconds;
-            SetReadout(
-                enemyStriking ? "The spear line thrusts." :
-                    heroReady ? "Hold the crossing. Strike or brace for the next thrust." :
-                    "Shen Li is working the cable.",
-                enemyStriking ? "矛尖刺了过来。" :
-                    heroReady ? "守住渡口。出手攻击，或防住下一次突刺。" :
-                    "沈砾正在处理缆索。");
+            string key = enemyStriking ? "s00.bridgehead.readout.thrust" :
+                heroReady ? "s00.bridgehead.readout.ready" :
+                "s00.bridgehead.readout.cable";
+            SetReadout(SoundwellUiLocalization.Get(key, SoundwellUiLocalization.English),
+                SoundwellUiLocalization.Get(key, SoundwellUiLocalization.Chinese));
 
             attackButton.interactable = CanAttack;
             guardButton.interactable = CanGuard;
@@ -762,15 +760,15 @@ namespace Rpg.Soundwell
             commandHint.alignment = TextAnchor.LowerRight;
             commandHint.horizontalOverflow = HorizontalWrapMode.Wrap;
 
-            attackButton = CreateButton("S00 ORK attack", Copy("Attack", "攻击"),
+            attackButton = CreateButton("S00 ORK attack", SoundwellUiLocalization.Get("s00.bridgehead.command.attack"),
                 Vector2.zero, () => TryAttack());
-            guardButton = CreateButton("S00 ORK guard", Copy("Guard", "防御"),
+            guardButton = CreateButton("S00 ORK guard", SoundwellUiLocalization.Get("s00.bridgehead.command.guard"),
                 Vector2.zero, () => TryGuard());
-            retryButton = CreateButton("S00 ORK retry", Copy("Retry", "重试"),
+            retryButton = CreateButton("S00 ORK retry", SoundwellUiLocalization.Get("s00.bridgehead.command.retry"),
                 Vector2.zero, Retry);
-            continueButton = CreateButton("S00 ORK continue", Copy("Continue", "继续"),
+            continueButton = CreateButton("S00 ORK continue", SoundwellUiLocalization.Get("s00.bridgehead.command.continue"),
                 Vector2.zero, Continue);
-            retreatButton = CreateButton("S00 ORK retreat", Copy("Leave", "离开"),
+            retreatButton = CreateButton("S00 ORK retreat", SoundwellUiLocalization.Get("s00.bridgehead.command.leave"),
                 Vector2.zero, Retreat);
             retryButton.gameObject.SetActive(false);
             continueButton.gameObject.SetActive(false);
@@ -943,11 +941,11 @@ namespace Rpg.Soundwell
                 heroCard.Label.font = font;
             if (enemyCard != null)
                 enemyCard.Label.font = font;
-            RefreshButtonCaption(attackButton, "Attack", "攻击", font);
-            RefreshButtonCaption(guardButton, "Guard", "防御", font);
-            RefreshButtonCaption(retryButton, "Retry", "重试", font);
-            RefreshButtonCaption(continueButton, "Continue", "继续", font);
-            RefreshButtonCaption(retreatButton, "Leave", "离开", font);
+            RefreshButtonCaption(attackButton, "s00.bridgehead.command.attack", font);
+            RefreshButtonCaption(guardButton, "s00.bridgehead.command.guard", font);
+            RefreshButtonCaption(retryButton, "s00.bridgehead.command.retry", font);
+            RefreshButtonCaption(continueButton, "s00.bridgehead.command.continue", font);
+            RefreshButtonCaption(retreatButton, "s00.bridgehead.command.leave", font);
             if (readout != null)
             {
                 readout.font = font;
@@ -958,8 +956,7 @@ namespace Rpg.Soundwell
             }
         }
 
-        private static void RefreshButtonCaption(
-            Button button, string english, string chinese, Font font)
+        private static void RefreshButtonCaption(Button button, string key, Font font)
         {
             if (button == null)
                 return;
@@ -967,7 +964,7 @@ namespace Rpg.Soundwell
             if (label == null)
                 return;
             label.font = font;
-            label.text = Copy(english, chinese);
+            label.text = SoundwellUiLocalization.Get(key);
         }
 
         private void SetReadout(string english, string chinese)

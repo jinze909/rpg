@@ -1,0 +1,6 @@
+{
+  "settings.text_speed.slow": {"en": "Text speed: slow", "zh": "文字速度：慢"},
+  "settings.text_speed.normal": {"en": "Text speed: normal", "zh": "文字速度：中"},
+  "settings.text_speed.fast": {"en": "Text speed: fast", "zh": "文字速度：快"},
+  "settings.text_speed.instant": {"en": "Text speed: instant", "zh": "文字速度：立即"}
+}

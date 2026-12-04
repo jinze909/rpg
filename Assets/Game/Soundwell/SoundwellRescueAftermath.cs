@@ -273,34 +273,30 @@ namespace Rpg.Soundwell
             if ((int)state == previousPrompt && previousLanguage == language) return;
             previousPrompt = (int)state;
             previousLanguage = language;
-            bool zh = language == SoundwellUiLocalization.Chinese;
             prompt.font = SoundwellUiLocalization.PresentationFont(Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf"));
+            // M9: copy from tools/localization/strings/s00_whitewater_prologue.json;
+            // {0} is the live control label.
             switch (state)
             {
                 case Prompt.Seek:
-                    prompt.text = zh ? moveKey + " 移动　东边的排水沟旁，有人在敲石头。"
-                        : moveKey + "  Move · Someone is tapping on stone beside the drain to the east."; break;
+                    prompt.text = string.Format(SoundwellUiLocalization.Get("s00.aftermath.prompt.seek"), moveKey); break;
                 case Prompt.Help:
-                    prompt.text = zh ? interactKey + "　扶起测路人" : interactKey + "  Help the surveyor to his feet"; break;
+                    prompt.text = string.Format(SoundwellUiLocalization.Get("s00.aftermath.prompt.help"), interactKey); break;
                 case Prompt.South:
-                    prompt.text = zh ? "测路人：「腿使不上劲。回到西南缺口，走南边的铁闸暗廊。」"
-                        : "“My leg won’t hold. Go back to the southwest gap, then down to the iron gate.”"; break;
+                    prompt.text = SoundwellUiLocalization.Get("s00.aftermath.prompt.south"); break;
                 case Prompt.East:
-                    prompt.text = zh ? "测路人：「往东。这条牵索能把铁闸吊起来。」"
-                        : "“East from here. That cable will lift the gate.”"; break;
+                    prompt.text = SoundwellUiLocalization.Get("s00.aftermath.prompt.east"); break;
                 case Prompt.Lift:
-                    prompt.text = zh ? interactKey + "　收紧牵索，吊起铁闸" : interactKey + "  Haul the cable to raise the gate"; break;
+                    prompt.text = string.Format(SoundwellUiLocalization.Get("s00.aftermath.prompt.lift"), interactKey); break;
                 case Prompt.Hatch:
-                    prompt.text = zh ? "测路人：「我能看见光了。」沿暗廊向东，带他到井梯旁。"
-                        : "“I can see daylight.” Follow the corridor east and bring him to the ladder."; break;
+                    prompt.text = SoundwellUiLocalization.Get("s00.aftermath.prompt.hatch"); break;
                 case Prompt.LiftPatient:
-                    prompt.text = zh ? interactKey + "　托住伤腿，一起攀上井梯" : interactKey + "  Support his leg and take the ladder together"; break;
+                    prompt.text = string.Format(SoundwellUiLocalization.Get("s00.aftermath.prompt.lift_patient"), interactKey); break;
                 default:
-                    prompt.text = zh ? "测路人已安全出井。　" + interactKey + "　回港"
-                        : "The surveyor is safe above ground.  " + interactKey + "  Return to port"; break;
+                    prompt.text = string.Format(SoundwellUiLocalization.Get("s00.aftermath.prompt.return"), interactKey); break;
             }
             if (!Rescued && !string.IsNullOrEmpty(exitKey))
-                prompt.text += zh ? "\n" + exitKey + "　撤退" : "\n" + exitKey + "  Retreat";
+                prompt.text += "\n" + string.Format(SoundwellUiLocalization.Get("s00.aftermath.prompt.retreat"), exitKey);
         }
 
         public void Dispose()
