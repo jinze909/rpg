@@ -53,13 +53,13 @@ namespace Rpg.Tests.Editor
             Assert.That(_director.RibbonTexture.GetPixel(32, 8).a, Is.GreaterThan(0.9f));
             Assert.That(_director.RibbonTexture.GetPixel(0, 8).a, Is.LessThan(0.05f));
 
-            // Hold phase: full letterbox height and full ribbon opacity
-            _director.StepAnimation(0.45f);
-            Assert.That(_director.CurrentBarHeight, Is.EqualTo(42f).Within(0.1f));
+            // Hold phase: full slim letterbox height and full ribbon opacity
+            _director.StepAnimation(0.32f);
+            Assert.That(_director.CurrentBarHeight, Is.EqualTo(28f).Within(0.1f));
             Assert.That(_director.CurrentRibbonAlpha, Is.EqualTo(1f).Within(0.01f));
 
             // After full duration: retracted to zero and canvas deactivated
-            _director.StepAnimation(1.2f);
+            _director.StepAnimation(0.75f);
             Assert.That(_director.IsPlayingStinger, Is.False);
             Assert.That(_director.CurrentBarHeight, Is.EqualTo(0f).Within(0.001f));
             Assert.That(_director.CurrentRibbonAlpha, Is.EqualTo(0f).Within(0.001f));

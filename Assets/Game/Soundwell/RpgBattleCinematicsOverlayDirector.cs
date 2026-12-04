@@ -12,18 +12,18 @@ namespace Rpg.Soundwell
     }
 
     /// <summary>
-    /// Adds brief, non-blocking HD-2D cinematic battle framing (retracting top/bottom ink letterbox bars
-    /// with 1px antique-brass trim + feathered center stinger ribbon) on battle entry, guard break, or victory.
-    /// Automatically triggers once when an encounter becomes active and cleans up immediately afterward.
+    /// Adds brief, non-blocking HD-2D cinematic battle framing (slim retracting top/bottom ink letterbox bars
+    /// with 1.5px antique-brass trim + upper-third feathered stinger ribbon) on battle entry, guard break, or victory.
+    /// Automatically triggers once when an encounter becomes active and clears cleanly without occluding combatants.
     /// </summary>
     public sealed class RpgBattleCinematicsOverlayDirector : MonoBehaviour
     {
         private const int OverlaySortingOrder = 68;
-        private const float MaxBarHeightPx = 42f;
+        private const float MaxBarHeightPx = 28f;
         private const float PollInterval = 0.25f;
-        private const float StingerInDuration = 0.24f;
-        private const float StingerHoldDuration = 0.72f;
-        private const float StingerOutDuration = 0.39f;
+        private const float StingerInDuration = 0.18f;
+        private const float StingerHoldDuration = 0.48f;
+        private const float StingerOutDuration = 0.26f;
         private const float TotalDuration = StingerInDuration + StingerHoldDuration + StingerOutDuration;
 
         private static RpgBattleCinematicsOverlayDirector _instance;
@@ -165,7 +165,7 @@ namespace Rpg.Soundwell
             scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
             scaler.matchWidthOrHeight = 0.5f;
 
-            Color barColor = new Color(0.03f, 0.04f, 0.08f, 0.94f);
+            Color barColor = new Color(0.03f, 0.04f, 0.08f, 0.92f);
             Color brassTrim = new Color(0.80f, 0.64f, 0.36f, 0.88f);
 
             _topBarRect = CreateLetterboxBar("TopLetterboxBar", _canvasRoot.transform, isTop: true, barColor, brassTrim);
@@ -174,10 +174,10 @@ namespace Rpg.Soundwell
             var ribbonGo = new GameObject("BattleStingerRibbon", typeof(RectTransform), typeof(CanvasGroup));
             ribbonGo.transform.SetParent(_canvasRoot.transform, false);
             _ribbonRect = ribbonGo.GetComponent<RectTransform>();
-            _ribbonRect.anchorMin = new Vector2(0.5f, 0.56f);
-            _ribbonRect.anchorMax = new Vector2(0.5f, 0.56f);
+            _ribbonRect.anchorMin = new Vector2(0.5f, 0.78f);
+            _ribbonRect.anchorMax = new Vector2(0.5f, 0.78f);
             _ribbonRect.pivot = new Vector2(0.5f, 0.5f);
-            _ribbonRect.sizeDelta = new Vector2(760f, 92f);
+            _ribbonRect.sizeDelta = new Vector2(720f, 84f);
             _ribbonRect.anchoredPosition = Vector2.zero;
 
             _ribbonGroup = ribbonGo.GetComponent<CanvasGroup>();
@@ -194,16 +194,16 @@ namespace Rpg.Soundwell
             bgRect.offsetMax = Vector2.zero;
             _ribbonBackdrop = bgGo.GetComponent<RawImage>();
             _ribbonBackdrop.texture = _ribbonTexture;
-            _ribbonBackdrop.color = new Color(0.05f, 0.08f, 0.14f, 0.88f);
+            _ribbonBackdrop.color = new Color(0.05f, 0.08f, 0.14f, 0.86f);
             _ribbonBackdrop.raycastTarget = false;
 
-            _topRuleRect = CreateHorizontalRule("StingerTopRule", _ribbonRect, 36f, brassTrim);
-            _bottomRuleRect = CreateHorizontalRule("StingerBottomRule", _ribbonRect, -36f, brassTrim);
+            _topRuleRect = CreateHorizontalRule("StingerTopRule", _ribbonRect, 34f, brassTrim);
+            _bottomRuleRect = CreateHorizontalRule("StingerBottomRule", _ribbonRect, -34f, brassTrim);
 
             Font font = ResolveFallbackFont();
-            _titleText = CreateLabel("StingerTitle", _ribbonRect, 10f, 36, FontStyle.Bold,
+            _titleText = CreateLabel("StingerTitle", _ribbonRect, 10f, 34, FontStyle.Bold,
                 new Color(0.98f, 0.94f, 0.84f, 1f), font);
-            _subtitleText = CreateLabel("StingerSubtitle", _ribbonRect, -20f, 17, FontStyle.Normal,
+            _subtitleText = CreateLabel("StingerSubtitle", _ribbonRect, -18f, 16, FontStyle.Normal,
                 new Color(0.86f, 0.75f, 0.52f, 0.95f), font);
         }
 
@@ -251,7 +251,7 @@ namespace Rpg.Soundwell
                 float eased = 1f - Mathf.Pow(1f - t, 3f);
                 alpha = eased;
                 barHeight = MaxBarHeightPx * eased;
-                slideX = Mathf.Lerp(-36f, 0f, eased);
+                slideX = Mathf.Lerp(-32f, 0f, eased);
                 ruleScale = Mathf.Lerp(0.18f, 1f, eased);
             }
             else if (_elapsed <= StingerInDuration + StingerHoldDuration)
@@ -267,7 +267,7 @@ namespace Rpg.Soundwell
                 float eased = outT * outT;
                 alpha = 1f - eased;
                 barHeight = MaxBarHeightPx * (1f - eased);
-                slideX = Mathf.Lerp(0f, 28f, eased);
+                slideX = Mathf.Lerp(0f, 24f, eased);
                 ruleScale = 1f;
             }
 
@@ -406,7 +406,7 @@ namespace Rpg.Soundwell
             rect.anchorMin = new Vector2(0.5f, 0.5f);
             rect.anchorMax = new Vector2(0.5f, 0.5f);
             rect.pivot = new Vector2(0.5f, 0.5f);
-            rect.sizeDelta = new Vector2(520f, 2f);
+            rect.sizeDelta = new Vector2(500f, 2f);
             rect.anchoredPosition = new Vector2(0f, yOffset);
 
             var img = go.GetComponent<Image>();
@@ -430,7 +430,7 @@ namespace Rpg.Soundwell
             rect.anchorMin = new Vector2(0.5f, 0.5f);
             rect.anchorMax = new Vector2(0.5f, 0.5f);
             rect.pivot = new Vector2(0.5f, 0.5f);
-            rect.sizeDelta = new Vector2(560f, 46f);
+            rect.sizeDelta = new Vector2(540f, 44f);
             rect.anchoredPosition = new Vector2(0f, yOffset);
 
             var text = go.GetComponent<Text>();
