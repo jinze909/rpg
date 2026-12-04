@@ -41,6 +41,9 @@ namespace Rpg.Soundwell
             rootObject.transform.SetAsFirstSibling();
             var root = (RectTransform)rootObject.transform;
             Stretch(root, Vector2.zero, Vector2.one);
+            // A nested canvas keeps the per-frame drift from rebuilding the
+            // menu's text batches.
+            rootObject.AddComponent<Canvas>();
 
             RawImage sky = Raw(root, "Soundwell entry sky", SkyTexture(), new Vector2(0f, Horizon), Vector2.one);
             RawImage sea = Raw(root, "Soundwell entry sea", SeaTexture(), Vector2.zero, new Vector2(1f, Horizon));
@@ -69,15 +72,15 @@ namespace Rpg.Soundwell
             // posts. Tiled horizontally so any width is covered.
             RawImage shore = Raw(root, "Soundwell entry far shore", ShoreTexture(), Vector2.zero, Vector2.zero);
             RectTransform shoreRect = shore.rectTransform;
-            // Two tiles (2400 units) centred on the screen cover even 32:9,
+            // Three tiles (3600 units) centred on the screen cover even 5:1,
             // at whole texture pixels whatever the canvas width.
             shoreRect.anchorMin = shoreRect.anchorMax = new Vector2(0.5f, Horizon);
             shoreRect.pivot = new Vector2(0.5f, 0f);
-            shoreRect.sizeDelta = new Vector2(ShoreTexture().width * 2f, ShoreTexture().height) * PixelScale;
+            shoreRect.sizeDelta = new Vector2(ShoreTexture().width * 3f, ShoreTexture().height) * PixelScale;
             shoreRect.anchoredPosition = new Vector2(0f, -2f);
-            // Offset half a tile so the screen centre shows texture x=200:
-            // the bridge posts on the left, Linchao and its tower on the right.
-            shore.uvRect = new Rect(-0.5f, 0f, 2f, 1f);
+            // Offset so the screen centre shows texture x=200: the hills on
+            // the left, Linchao and its bell tower on the right.
+            shore.uvRect = new Rect(-1f, 0f, 3f, 1f);
 
             // The last bridge: pontoon posts running out from the left shore
             // into the water, the walkway broken and the far end sunk.
@@ -136,7 +139,7 @@ namespace Rpg.Soundwell
                 boat.color = new Color(0.62f, 0.62f, 0.70f, 1f);
                 if (art.FogSignalLanternOn != null)
                 {
-                    lantern = PixelSprite(root, "Soundwell entry boat lantern", art.FogSignalLanternOn, at, 1.5f);
+                    lantern = PixelSprite(root, "Soundwell entry boat lantern", art.FogSignalLanternOn, at, 2f);
                     lantern.rectTransform.anchoredPosition = new Vector2(30f, 26f);
                 }
             }

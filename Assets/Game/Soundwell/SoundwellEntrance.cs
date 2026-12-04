@@ -659,6 +659,7 @@ namespace Rpg.Soundwell
             Place(loadCheckpointRect, compact ? 160f : 150f, compact ? 230f : 232f * k, compact ? 144f : 156f, compact ? 32f : 28f);
             Place(titleText.rectTransform, 0f, compact ? 165f : 152f * k, compact ? 340f : 560f, compact ? 54f : 72f);
             titleText.fontSize = compact ? 38 : 58;
+            titleText.resizeTextMaxSize = titleText.fontSize;
             Place(subtitleText.rectTransform, 0f, compact ? 130f : 104f * k, compact ? 340f : 560f, 24f);
             Place(titleRule.rectTransform, 0f, compact ? 113f : 88f * k, compact ? 220f : 300f, 2f);
             Place(menuPanel.rectTransform, 0f, compact ? 21f : -6f * k, column + 34f, 146f);
@@ -681,7 +682,9 @@ namespace Rpg.Soundwell
             sfxText.resizeTextForBestFit = true;
             sfxText.resizeTextMinSize = 11;
             sfxText.resizeTextMaxSize = 16;
-            languageText.rectTransform.sizeDelta = new Vector2(compact ? 140f : 158f, 30f);
+            languageText.rectTransform.sizeDelta = compact ? new Vector2(140f, 30f) : new Vector2(120f, 26f);
+            saveCheckpointText.rectTransform.sizeDelta = loadCheckpointText.rectTransform.sizeDelta =
+                compact ? new Vector2(132f, 30f) : new Vector2(144f, 26f);
             menuPanel.gameObject.SetActive(!ultrawide);
             titleRule.gameObject.SetActive(!ultrawide);
 
