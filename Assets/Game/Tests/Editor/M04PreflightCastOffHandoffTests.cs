@@ -523,6 +523,40 @@ namespace Rpg.Tests.Editor
                 Assert.That(SoundwellInputAdapter.IsGameplayContextActive, Is.True);
                 AssertDepartureUnrecorded(read);
 
+                // The wharf uses the same remappable pause shortcut as the
+                // rest of the story. Holding the opener cannot close it, and
+                // holding the closer cannot open it again after context switch.
+                input.Press(keyboard.tabKey);
+                yield return null;
+                yield return null;
+                Assert.That(SoundwellInputAdapter.IsUiContextActive, Is.True,
+                    "Tab opens and holds the wharf pause.");
+                input.Release(keyboard.tabKey);
+                yield return null;
+                input.Press(gamepad.startButton);
+                yield return null;
+                yield return null;
+                Assert.That(SoundwellInputAdapter.IsGameplayContextActive, Is.True,
+                    "Start closes the pause without reopening it while held.");
+                input.Release(gamepad.startButton);
+                yield return null;
+
+                input.Press(gamepad.startButton);
+                yield return null;
+                Assert.That(SoundwellInputAdapter.IsUiContextActive, Is.True,
+                    "Start also opens the wharf pause.");
+                input.Release(gamepad.startButton);
+                yield return null;
+                input.Press(keyboard.tabKey);
+                yield return null;
+                Assert.That(SoundwellInputAdapter.IsGameplayContextActive, Is.True,
+                    "Tab also closes the wharf pause.");
+                input.Release(keyboard.tabKey);
+                yield return null;
+                Assert.That(dock.PlayerPosition, Is.EqualTo(beforePause));
+                Assert.That(continuation.ActiveDockVerification, Is.SameAs(dock));
+                AssertDepartureUnrecorded(read);
+
                 yield return Interact(input, keyboard);
                 Assert.That(dock.Readiness, Is.Null, "The ledger cannot open while on the other side of the wharf.");
 
