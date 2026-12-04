@@ -1,0 +1,148 @@
+using NUnit.Framework;
+using Rpg.Soundwell;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace Rpg.Tests.Editor
+{
+    public sealed class RpgFootstepDustFxTests
+    {
+        private GameObject _host;
+        private RpgFootstepDustFxDirector _director;
+
+        [SetUp]
+        public void SetUp()
+        {
+            _host = new GameObject("FootstepDustFxTestHost");
+            _director = _host.AddComponent<RpgFootstepDustFxDirector>();
+        }
+
+        [TearDown]
+        public void TearDown()
+        {
+            if (_director != null)
+            {
+                _director.CleanupVisuals();
+            }
+
+            if (_host != null)
+            {
+                UnityEngine.Object.DestroyImmediate(_host);
+            }
+        }
+
+        [Test]
+        public void ResolveSurfaceKind_DistinguishesTimberMistNightAndSunlitStone()
+        {
+            Assert.That(
+                RpgFootstepDustFxDirector.ResolveSurfaceKind(isBridge: true, nearWater: true, isNightOrCamp: true),
+                Is.EqualTo(FootstepSurfaceKind.TimberBridge));
+            Assert.That(
+                RpgFootstepDustFxDirector.ResolveSurfaceKind(isBridge: false, nearWater: true, isNightOrCamp: false),
+                Is.EqualTo(FootstepSurfaceKind.ShoreMist));
+            Assert.That(
+                RpgFootstepDustFxDirector.ResolveSurfaceKind(isBridge: false, nearWater: false, isNightOrCamp: true),
+                Is.EqualTo(FootstepSurfaceKind.MoonlitSlate));
+            Assert.That(
+                RpgFootstepDustFxDirector.ResolveSurfaceKind(isBridge: false, nearWater: false, isNightOrCamp: false),
+                Is.EqualTo(FootstepSurfaceKind.SunlitStone));
+        }
+
+        [Test]
+        public void EmitPuffAndStep_RendersNonBlockingPointFilteredPuffsAndExpiresCleanly()
+        {
+            _director.EmitPuffAtScreenPosition(
+                new Vector2(240f, 180f),
+                Vector2.right,
+                FootstepSurfaceKind.SunlitStone);
+
+            Assert.That(_director.OverlayCanvas, Is.Not.Null);
+            Assert.That(_director.OverlayCanvas.sortingOrder, Is.EqualTo(14));
+            Assert.That(_director.OverlayCanvas.GetComponent<GraphicRaycaster>(), Is.Null);
+            Assert.That(_director.IsOverlayVisible, Is.True);
+            Assert.That(_director.PoolSize, Is.EqualTo(16));
+            Assert.That(_director.ActivePuffCount, Is.EqualTo(1));
+
+            var graphics = _director.OverlayCanvas.GetComponentsInChildren<Graphic>(true);
+            Assert.That(graphics.Length, Is.EqualTo(16));
+            for (int i = 0; i < graphics.Length; i++)
+            {
+                Assert.That(graphics[i].raycastTarget, Is.False);
+            }
+
+            // 7x5 point-filtered pixel cloud has solid core and transparent corners.
+            Assert.That(_director.PuffTexture.filterMode, Is.EqualTo(FilterMode.Point));
+            Assert.That(_director.PuffTexture.width, Is.EqualTo(7));
+            Assert.That(_director.PuffTexture.height, Is.EqualTo(5));
+            Assert.That(_director.PuffTexture.GetPixel(3, 2).a, Is.EqualTo(1f));
+            Assert.That(_director.PuffTexture.GetPixel(0, 4).a, Is.EqualTo(0f));
+
+            // Non-finite inputs must be safely ignored.
+            _director.EmitPuffAtScreenPosition(
+                new Vector2(float.NaN, 100f),
+                Vector2.right,
+                FootstepSurfaceKind.TimberBridge);
+            Assert.That(_director.ActivePuffCount, Is.EqualTo(1));
+
+            _director.StepPuffs(float.NaN);
+            Assert.That(_director.ActivePuffCount, Is.EqualTo(1));
+
+            // Mid-life step keeps puff visible; full duration expires and hides overlay.
+            _director.StepPuffs(0.18f);
+            Assert.That(_director.ActivePuffCount, Is.EqualTo(1));
+            Assert.That(_director.IsOverlayVisible, Is.True);
+
+            _director.StepPuffs(0.30f);
+            Assert.That(_director.ActivePuffCount, Is.EqualTo(0));
+            Assert.That(_director.IsOverlayVisible, Is.False);
+
+            _director.CleanupVisuals();
+            Assert.That(_director.OverlayCanvas, Is.Null);
+            Assert.That(_director.PuffTexture, Is.Null);
+        }
+
+        [Test]
+        public void LiveWorldMovement_EmitsDustOnWalkAndHidesWhenWorldDisposed()
+        {
+            var owner = new GameObject("Linchao footstep dust test");
+            LinchaoSquareWorld town = null;
+            try
+            {
+                town = LinchaoSquareWorld.Attach(owner.transform, owner.transform);
+                Assert.That(town, Is.Not.Null);
+                Assert.That(town.CameraFocus, Is.Not.Null);
+
+                town.WorldCamera.rect = new Rect(0f, 0f, 1f, 1f);
+                Vector3 focusPos = town.CameraFocus.position;
+                town.WorldCamera.transform.position = new Vector3(
+                    focusPos.x, focusPos.y, town.WorldCamera.transform.position.z);
+
+                _director.RefreshActiveWorld();
+                _director.StepWorldTracking(0.05f);
+                Assert.That(_director.ActivePuffCount, Is.EqualTo(0));
+
+                // Move focus by more than one stride to trigger a footstep dust puff.
+                town.CameraFocus.position = focusPos + new Vector3(0.8f, 0f, 0f);
+                _director.StepWorldTracking(0.05f);
+                Assert.That(_director.ActivePuffCount, Is.EqualTo(1));
+                Assert.That(_director.IsOverlayVisible, Is.True);
+
+                // Large teleport jump must not spawn spurious dust.
+                town.CameraFocus.position = focusPos + new Vector3(12f, 0f, 0f);
+                _director.StepWorldTracking(0.05f);
+                Assert.That(_director.ActivePuffCount, Is.EqualTo(1));
+
+                // Disposing the stage world clears and hides active puffs.
+                town.Dispose();
+                _director.RefreshActiveWorld();
+                Assert.That(_director.ActivePuffCount, Is.EqualTo(0));
+                Assert.That(_director.IsOverlayVisible, Is.False);
+            }
+            finally
+            {
+                town?.Dispose();
+                UnityEngine.Object.DestroyImmediate(owner);
+            }
+        }
+    }
+}
