@@ -499,6 +499,7 @@ namespace Rpg.Soundwell
         {
             if (!CheckpointReady || checkpointLoading)
                 return;
+            HideCheckpointSeal();
             var saves = Maki.SaveGame;
             try
             {
@@ -514,7 +515,9 @@ namespace Rpg.Soundwell
                 saves.Save(0);
                 confirmCheckpointOverwrite = confirmCheckpointLoad = false;
                 checkpointReadFailed = false;
-                checkpointSaved = saves.FileExists(0);
+                // A file entry alone is not enough to announce a usable
+                // checkpoint. Run the same read-back guard as the Load button.
+                checkpointSaved = saves.FileExists(0) && CanReadCheckpoint(saves.LoadFile(0));
             }
             catch (System.Exception ex)
             {
@@ -522,12 +525,22 @@ namespace Rpg.Soundwell
                 Debug.LogError("ORK checkpoint save failed: " + ex);
             }
             RefreshCheckpointControls();
+            if (checkpointSaved)
+                RpgSaveSealToastDirector.Instance?.ShowToast(SaveSealKind.Saved);
+        }
+
+        private static void HideCheckpointSeal()
+        {
+            var toast = RpgSaveSealToastDirector.Instance;
+            if (toast != null && toast.CurrentKind == SaveSealKind.Saved)
+                toast.HideToast();
         }
 
         private void LoadCheckpoint()
         {
             if (!CheckpointReady || checkpointLoading)
                 return;
+            HideCheckpointSeal();
             var saves = Maki.SaveGame;
             try
             {
@@ -589,6 +602,7 @@ namespace Rpg.Soundwell
 
         private void OnDestroy()
         {
+            HideCheckpointSeal();
             if (checkpointLoading && Maki.Initialized)
                 Maki.SaveGame.GameLoaded -= OnCheckpointLoaded;
         }
@@ -879,6 +893,7 @@ namespace Rpg.Soundwell
                 lastOpeningExitFrame == Time.frameCount)
                 return;
             // Confirmation applies to this visit to the entry screen.
+            HideCheckpointSeal();
             confirmCheckpointOverwrite = confirmCheckpointLoad = checkpointSaved = checkpointReadFailed = false;
             // Disable the whole menu to prevent hidden Selectables from
             // retaining focus or intercepting pointer/gamepad Submit.
