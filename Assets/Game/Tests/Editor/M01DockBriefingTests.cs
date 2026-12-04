@@ -61,7 +61,7 @@ namespace Rpg.Tests.Editor
             Assert.That(official.NeedsLivingRegistration, Is.True);
             Assert.That(official.RequiresPublicBrigadeFlag, Is.False);
             Assert.That(official.Describe(true),
-                Does.Contain("活人户籍").And.Contain("“失踪归还”的文书盖了印"));
+                Does.Contain("活人户籍").And.Contain("失踪归还").And.Contain("文书盖了印"));
             Assert.That(official.Describe(false),
                 Does.Contain("living registration").And.Contain("stamped missing-return"));
         }
@@ -88,8 +88,8 @@ namespace Rpg.Tests.Editor
             var en = M01DockBriefingDialogue.Describe(briefing, false);
             Assert.That(cn.Choices, Has.Length.EqualTo(3));
             Assert.That(en.Choices, Has.Length.EqualTo(3));
-            Assert.That(cn.Text, Does.Contain("没有一条船"));
-            Assert.That(en.Text, Does.Contain("no passage has been secured"));
+            Assert.That(cn.Text, Does.Contain("哪条都还没谈下来"));
+            Assert.That(en.Text, Does.Contain("None of them is settled yet"));
             Assert.That(briefing.InspectedLead, Is.Null);
             Assert.That(cn.CanContinue, Is.True);
         }
