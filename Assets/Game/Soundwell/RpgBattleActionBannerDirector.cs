@@ -58,6 +58,8 @@ namespace Rpg.Soundwell
         private float _totalDuration;
         private float _pollTimer;
         private bool _isShowing;
+        private RectTransform _roleIntent;
+        private readonly Vector3[] _intentCorners = new Vector3[4];
 
         public static RpgBattleActionBannerDirector Instance => _instance;
         public Canvas BannerCanvas => _canvas;
@@ -125,11 +127,13 @@ namespace Rpg.Soundwell
             StepBanner(dt, Screen.width);
         }
 
-        public void ShowAction(BattleActionBannerKind kind, string customLabel = null, float durationSeconds = DefaultDuration)
+        public void ShowAction(BattleActionBannerKind kind, string customLabel = null,
+            float durationSeconds = DefaultDuration, RectTransform roleIntent = null)
         {
             EnsureVisualsBuilt();
 
             _currentKind = kind;
+            _roleIntent = roleIntent;
             _customActionLabel = string.IsNullOrWhiteSpace(customLabel) ? string.Empty : customLabel.Trim();
             _totalDuration = Mathf.Clamp(SanitizeFinite(durationSeconds, DefaultDuration), 0.45f, 4.0f);
             _elapsed = 0f;
@@ -145,8 +149,15 @@ namespace Rpg.Soundwell
             ApplyMotion(0f, Screen.width);
         }
 
+        internal void DismissRoleAction(Canvas owner)
+        {
+            if (owner != null && _roleIntent != null && _roleIntent.IsChildOf(owner.transform))
+                DismissBanner();
+        }
+
         public void DismissBanner()
         {
+            _roleIntent = null;
             _isShowing = false;
             _elapsed = 0f;
             if (_canvasGroup != null)
@@ -243,6 +254,7 @@ namespace Rpg.Soundwell
 
         public void CleanupVisuals()
         {
+            _roleIntent = null;
             _isShowing = false;
             _appliedLanguage = string.Empty;
 
@@ -384,7 +396,17 @@ namespace Rpg.Soundwell
             float exitAlpha = remaining < FadeOutDuration ? Mathf.Clamp01(remaining / FadeOutDuration) : 1f;
 
             _canvasGroup.alpha = Mathf.Min(easedEnter, exitAlpha);
-            float yOffset = -TopOffsetPx + ((1f - easedEnter) * SlideOffsetPx);
+            float top = TopOffsetPx;
+            if (_roleIntent != null)
+            {
+                // Start the slide below both the live enemy panel and the
+                // reserved turn-badge strip, even when the badge is hidden.
+                _roleIntent.GetWorldCorners(_intentCorners);
+                float intentBottom = RectTransformUtility.WorldToScreenPoint(null, _intentCorners[0]).y;
+                top = Mathf.Max(top, Screen.height - intentBottom +
+                    RpgBattleTurnIndicatorDirector.RoleBadgeReservedDepthPx + 6f + SlideOffsetPx);
+            }
+            float yOffset = -top + ((1f - easedEnter) * SlideOffsetPx);
             _bannerRect.anchoredPosition = new Vector2(0f, yOffset);
         }
 

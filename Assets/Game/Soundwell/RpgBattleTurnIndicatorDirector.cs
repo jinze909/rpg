@@ -24,6 +24,7 @@ namespace Rpg.Soundwell
         private const float ContextPollInterval = 0.35f;
         private const float BadgeHeightPx = 30f;
         private const float TopMarginPx = 10f;
+        internal const float RoleBadgeReservedDepthPx = BadgeHeightPx + 4f;
 
         private static RpgBattleTurnIndicatorDirector _instance;
 
