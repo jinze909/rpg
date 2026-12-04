@@ -454,7 +454,8 @@ namespace Rpg.Soundwell
             {
                 LineRenderer line = threatLines[i];
                 line.enabled = IsActive && !IsPresenting && !interrupted &&
-                    (pendingThreat == Threat.Howl || i == targetIndex);
+                    (pendingThreat == Threat.Howl ||
+                        (pendingThreat == Threat.Lunge && i == targetIndex));
                 if (!line.enabled) continue;
                 line.startColor = line.endColor = pendingThreat == Threat.Howl
                     ? new Color(0.95f, 0.65f, 0.20f, 0.7f) : new Color(0.95f, 0.27f, 0.23f, 0.7f);
