@@ -14,8 +14,8 @@ namespace Rpg.Soundwell
 
     /// <summary>
     /// Renders crisp, non-blocking peripheral screen-edge feedback pulses (hit impact, guard parry,
-    /// heal shimmer, guard-break gold) and a subtle low-HP heartbeat rim while keeping the center
-    /// 75% of the viewport completely clear.
+    /// heal shimmer, guard-break gold) and a subtle low-HP heartbeat rim using perimeter-only top/bottom
+    /// gradient strips so the center 84% of the viewport never has any covering Graphic.
     /// </summary>
     public sealed class RpgCombatFeedbackVignetteDirector : MonoBehaviour
     {
@@ -26,9 +26,12 @@ namespace Rpg.Soundwell
 
         private GameObject _canvasRoot;
         private Canvas _canvas;
-        private RawImage _pulseImage;
-        private RawImage _lowHealthImage;
-        private Texture2D _rimTexture;
+        private RawImage _topPulseStrip;
+        private RawImage _bottomPulseStrip;
+        private RawImage _topLowHealthStrip;
+        private RawImage _bottomLowHealthStrip;
+        private Texture2D _topRimTexture;
+        private Texture2D _bottomRimTexture;
 
         private Color _pulseColor = Color.clear;
         private float _pulseElapsed;
@@ -41,10 +44,10 @@ namespace Rpg.Soundwell
 
         public static RpgCombatFeedbackVignetteDirector Instance => _instance;
         public Canvas FeedbackCanvas => _canvas;
-        public Texture2D RimTexture => _rimTexture;
+        public Texture2D RimTexture => _topRimTexture;
         public bool IsPulseActive => _pulseActive;
-        public float CurrentPulseAlpha => _pulseImage != null ? _pulseImage.color.a : 0f;
-        public float CurrentLowHealthAlpha => _lowHealthImage != null ? _lowHealthImage.color.a : 0f;
+        public float CurrentPulseAlpha => _topPulseStrip != null ? _topPulseStrip.color.a : 0f;
+        public float CurrentLowHealthAlpha => _topLowHealthStrip != null ? _topLowHealthStrip.color.a : 0f;
         public float TrackedHealthRatio => _lowHealthRatio;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -106,7 +109,8 @@ namespace Rpg.Soundwell
                 return;
             }
 
-            _rimTexture = BuildPeripheralRimTexture(96, 54);
+            _topRimTexture = BuildEdgeFadeTexture(8, 24, fadeDownward: true);
+            _bottomRimTexture = BuildEdgeFadeTexture(8, 24, fadeDownward: false);
 
             _canvasRoot = new GameObject("CombatFeedbackVignetteCanvas", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler));
             _canvasRoot.transform.SetParent(transform, false);
@@ -122,8 +126,10 @@ namespace Rpg.Soundwell
             scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
             scaler.matchWidthOrHeight = 0.5f;
 
-            _lowHealthImage = CreateFullscreenRimImage("LowHealthHeartbeatRim", _canvasRoot.transform, _rimTexture);
-            _pulseImage = CreateFullscreenRimImage("CombatPulseRim", _canvasRoot.transform, _rimTexture);
+            _topLowHealthStrip = CreateEdgeStrip("LowHealthTopRim", _canvasRoot.transform, _topRimTexture, 0.92f, 1.00f);
+            _bottomLowHealthStrip = CreateEdgeStrip("LowHealthBottomRim", _canvasRoot.transform, _bottomRimTexture, 0.00f, 0.08f);
+            _topPulseStrip = CreateEdgeStrip("CombatPulseTopRim", _canvasRoot.transform, _topRimTexture, 0.92f, 1.00f);
+            _bottomPulseStrip = CreateEdgeStrip("CombatPulseBottomRim", _canvasRoot.transform, _bottomRimTexture, 0.00f, 0.08f);
             _canvasRoot.SetActive(false);
         }
 
@@ -174,13 +180,25 @@ namespace Rpg.Soundwell
                 _canvasRoot.SetActive(true);
                 StepFeedback(0f);
             }
-            else if (_lowHealthImage != null)
+            else if (_topLowHealthStrip != null)
             {
-                _lowHealthImage.color = new Color(0.75f, 0.10f, 0.14f, 0f);
+                ApplyLowHealthColor(0f);
                 if (!_pulseActive && _canvasRoot != null && _canvasRoot.activeSelf)
                 {
                     _canvasRoot.SetActive(false);
                 }
+            }
+        }
+
+        public void CancelAll()
+        {
+            _pulseActive = false;
+            _lowHealthRatio = 1f;
+            ApplyPulseColor(0f);
+            ApplyLowHealthColor(0f);
+            if (_canvasRoot != null)
+            {
+                _canvasRoot.SetActive(false);
             }
         }
 
@@ -200,12 +218,11 @@ namespace Rpg.Soundwell
                 if (norm >= 1f)
                 {
                     _pulseActive = false;
-                    _pulseImage.color = new Color(_pulseColor.r, _pulseColor.g, _pulseColor.b, 0f);
+                    ApplyPulseColor(0f);
                 }
                 else
                 {
-                    float alpha = EvaluatePulseAlpha(norm, _pulsePeakAlpha);
-                    _pulseImage.color = new Color(_pulseColor.r, _pulseColor.g, _pulseColor.b, alpha);
+                    ApplyPulseColor(EvaluatePulseAlpha(norm, _pulsePeakAlpha));
                 }
             }
 
@@ -214,12 +231,11 @@ namespace Rpg.Soundwell
             {
                 _heartbeatClock += dt;
                 float severity = 1f - (_lowHealthRatio / LowHealthThreshold);
-                float heartbeat = EvaluateHeartbeatAlpha(_heartbeatClock, severity);
-                _lowHealthImage.color = new Color(0.78f, 0.10f, 0.14f, heartbeat);
+                ApplyLowHealthColor(EvaluateHeartbeatAlpha(_heartbeatClock, severity));
             }
-            else if (_lowHealthImage != null)
+            else
             {
-                _lowHealthImage.color = new Color(0.78f, 0.10f, 0.14f, 0f);
+                ApplyLowHealthColor(0f);
             }
 
             bool shouldBeVisible = _pulseActive || lowHealthActive;
@@ -240,14 +256,22 @@ namespace Rpg.Soundwell
                 DestroySafe(_canvasRoot);
                 _canvasRoot = null;
                 _canvas = null;
-                _pulseImage = null;
-                _lowHealthImage = null;
+                _topPulseStrip = null;
+                _bottomPulseStrip = null;
+                _topLowHealthStrip = null;
+                _bottomLowHealthStrip = null;
             }
 
-            if (_rimTexture != null)
+            if (_topRimTexture != null)
             {
-                DestroySafe(_rimTexture);
-                _rimTexture = null;
+                DestroySafe(_topRimTexture);
+                _topRimTexture = null;
+            }
+
+            if (_bottomRimTexture != null)
+            {
+                DestroySafe(_bottomRimTexture);
+                _bottomRimTexture = null;
             }
         }
 
@@ -272,13 +296,27 @@ namespace Rpg.Soundwell
             return Mathf.Lerp(0.06f, 0.18f, sev * wave);
         }
 
-        private static RawImage CreateFullscreenRimImage(string name, Transform parent, Texture2D texture)
+        private void ApplyPulseColor(float alpha)
+        {
+            Color c = new Color(_pulseColor.r, _pulseColor.g, _pulseColor.b, alpha);
+            if (_topPulseStrip != null) _topPulseStrip.color = c;
+            if (_bottomPulseStrip != null) _bottomPulseStrip.color = c;
+        }
+
+        private void ApplyLowHealthColor(float alpha)
+        {
+            Color c = new Color(0.78f, 0.10f, 0.14f, alpha);
+            if (_topLowHealthStrip != null) _topLowHealthStrip.color = c;
+            if (_bottomLowHealthStrip != null) _bottomLowHealthStrip.color = c;
+        }
+
+        private static RawImage CreateEdgeStrip(string name, Transform parent, Texture2D texture, float minY, float maxY)
         {
             var go = new GameObject(name, typeof(RectTransform), typeof(RawImage));
             go.transform.SetParent(parent, false);
             var rect = go.GetComponent<RectTransform>();
-            rect.anchorMin = Vector2.zero;
-            rect.anchorMax = Vector2.one;
+            rect.anchorMin = new Vector2(0f, minY);
+            rect.anchorMax = new Vector2(1f, maxY);
             rect.offsetMin = Vector2.zero;
             rect.offsetMax = Vector2.zero;
 
@@ -289,25 +327,24 @@ namespace Rpg.Soundwell
             return img;
         }
 
-        private static Texture2D BuildPeripheralRimTexture(int width, int height)
+        private static Texture2D BuildEdgeFadeTexture(int width, int height, bool fadeDownward)
         {
             var tex = new Texture2D(width, height, TextureFormat.RGBA32, false)
             {
                 filterMode = FilterMode.Bilinear,
                 wrapMode = TextureWrapMode.Clamp,
-                name = "RpgCombatFeedback_PeripheralRim"
+                name = fadeDownward ? "RpgCombatFeedback_TopRim" : "RpgCombatFeedback_BottomRim"
             };
 
             var pixels = new Color[width * height];
             for (int y = 0; y < height; y++)
             {
-                float ny = (y / (float)(height - 1)) * 2f - 1f;
+                float t = y / (float)(height - 1);
+                float alpha = fadeDownward ? (t * t) : ((1f - t) * (1f - t));
+                Color row = new Color(1f, 1f, 1f, alpha);
                 for (int x = 0; x < width; x++)
                 {
-                    float nx = (x / (float)(width - 1)) * 2f - 1f;
-                    float radial = Mathf.Sqrt(nx * nx * 0.90f + ny * ny * 1.05f);
-                    float edge = Mathf.SmoothStep(0.75f, 1.36f, radial);
-                    pixels[y * width + x] = new Color(1f, 1f, 1f, edge * edge);
+                    pixels[y * width + x] = row;
                 }
             }
 

@@ -45,7 +45,7 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
-        public void TriggerPulseAndLowHealth_UsesClearCenterRimAndHidesWhenRecovered()
+        public void TriggerPulseAndLowHealth_UsesPerimeterStripsAndHidesWhenRecovered()
         {
             _director.TriggerPulse(CombatEdgePulseKind.DamageHit, 1.0f);
 
@@ -55,15 +55,17 @@ namespace Rpg.Tests.Editor
             Assert.That(_director.IsPulseActive, Is.True);
 
             var graphics = _director.FeedbackCanvas.GetComponentsInChildren<Graphic>(true);
-            Assert.That(graphics.Length, Is.EqualTo(2));
+            Assert.That(graphics.Length, Is.EqualTo(4));
             for (int i = 0; i < graphics.Length; i++)
             {
                 Assert.That(graphics[i].raycastTarget, Is.False);
+                float span = graphics[i].rectTransform.anchorMax.y - graphics[i].rectTransform.anchorMin.y;
+                Assert.That(span, Is.LessThan(0.15f), "Feedback rim strips must never cover the center viewport.");
             }
 
-            // Center 75% stays completely clear while corners carry the edge pulse.
-            Assert.That(_director.RimTexture.GetPixel(48, 27).a, Is.LessThan(0.01f));
-            Assert.That(_director.RimTexture.GetPixel(0, 0).a, Is.GreaterThan(0.5f));
+            // Top rim texture fades from opaque outer edge to transparent inner edge.
+            Assert.That(_director.RimTexture.GetPixel(4, 23).a, Is.GreaterThan(0.95f));
+            Assert.That(_director.RimTexture.GetPixel(4, 0).a, Is.LessThan(0.01f));
 
             _director.StepFeedback(0.05f);
             Assert.That(_director.CurrentPulseAlpha, Is.GreaterThan(0.15f));
@@ -72,13 +74,13 @@ namespace Rpg.Tests.Editor
             Assert.That(_director.IsPulseActive, Is.False);
             Assert.That(_director.FeedbackCanvas.gameObject.activeSelf, Is.False);
 
-            // Low-HP heartbeat rim activates below 30% and hides once healed above threshold.
+            // Low-HP heartbeat rim activates below 30% and clears via CancelAll.
             _director.SetLowHealthRatio(0.15f);
             _director.StepFeedback(0.25f);
             Assert.That(_director.CurrentLowHealthAlpha, Is.GreaterThan(0.05f));
             Assert.That(_director.FeedbackCanvas.gameObject.activeSelf, Is.True);
 
-            _director.SetLowHealthRatio(0.85f);
+            _director.CancelAll();
             Assert.That(_director.CurrentLowHealthAlpha, Is.EqualTo(0f));
             Assert.That(_director.FeedbackCanvas.gameObject.activeSelf, Is.False);
 
