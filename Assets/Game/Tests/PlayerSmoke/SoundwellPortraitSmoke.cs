@@ -58,8 +58,31 @@ namespace Rpg.Soundwell
                 Fail("The exploration commands are too far below the windowboxed trial.");
                 yield break;
             }
+            var ring = GameObject.Find("Soundwell Ring button");
+            var back = GameObject.Find("Soundwell Back button");
+            var events = EventSystem.current;
+            if (ring == null || back == null || events == null)
+            {
+                Fail("Visible portrait navigation targets are missing.");
+                yield break;
+            }
+            events.SetSelectedGameObject(ring);
             yield return new WaitForEndOfFrame();
+            if (!TryReadVisibleCursor(out Vector2 ringPointer))
+            {
+                Fail("The selected left-side action has no fully visible focus cursor.");
+                yield break;
+            }
+            events.SetSelectedGameObject(back);
+            yield return WaitFor(() => TryReadVisibleCursor(out Vector2 point) && point.x > ringPointer.x + 45f);
+            yield return new WaitForEndOfFrame();
+            if (!TryReadVisibleCursor(out Vector2 backPointer) || backPointer.x <= ringPointer.x + 45f)
+            {
+                Fail("The portrait focus cursor did not follow selection to Back.");
+                yield break;
+            }
             Capture(Path.ChangeExtension(screenshot, "explore.png"));
+            events.SetSelectedGameObject(null);
             trial.PlayerActor.GetComponent<Rigidbody2D>().position = new Vector2(-0.55f, 0f);
             Physics2D.SyncTransforms();
             trial.ApplyInput(Vector2.zero, false, false, false, false, true);
@@ -87,6 +110,13 @@ namespace Rpg.Soundwell
             Capture(screenshot);
             Debug.Log("RPG_SOUNDWELL_PORTRAIT_HUD_VALIDATED");
             Application.Quit(0);
+        }
+
+        private static bool TryReadVisibleCursor(out Vector2 center)
+        {
+            center = Vector2.zero;
+            var pointer = GameObject.Find("PixelSelectionPointer")?.GetComponent<RectTransform>();
+            return pointer != null && FitScreen(pointer, out center);
         }
 
         private static bool ControlsAreNearTrialImage()
