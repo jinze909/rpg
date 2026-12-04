@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Globalization;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -31,7 +33,7 @@ namespace Rpg.Soundwell
         private readonly Text logNewerLabel;
         private readonly Text logCloseLabel;
         private int logPage;
-        private const int LogLinesPerPage = 7;
+        private List<string> logPages = new List<string>();
         private readonly Action onResume;
         private readonly Action onExit;
         private readonly int openedFrame;
@@ -169,6 +171,7 @@ namespace Rpg.Soundwell
             logPage = 0;
             cardObject.SetActive(false);
             logPanel.SetActive(true);
+            BuildLogPages();
             RefreshLog();
             if (EventSystem.current != null)
                 EventSystem.current.SetSelectedGameObject(logClose.gameObject);
@@ -184,8 +187,7 @@ namespace Rpg.Soundwell
                 EventSystem.current.SetSelectedGameObject(logButton.gameObject);
         }
 
-        private int LogPageCount =>
-            Mathf.Max(1, (SoundwellDialogueLog.Entries.Count + LogLinesPerPage - 1) / LogLinesPerPage);
+        private int LogPageCount => Mathf.Max(1, logPages.Count);
 
         private void TurnLog(int step)
         {
@@ -195,30 +197,94 @@ namespace Rpg.Soundwell
             RefreshLog();
         }
 
-        private void RefreshLog()
+        private void BuildLogPages()
         {
-            bool zh = SoundwellUiLocalization.Language == SoundwellUiLocalization.Chinese;
             Font font = SoundwellUiLocalization.PresentationFont(
                 Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf"));
             logTitle.font = logBody.font = logOlderLabel.font = logNewerLabel.font = logCloseLabel.font = font;
-            var entries = SoundwellDialogueLog.Entries;
-            int end = entries.Count - logPage * LogLinesPerPage;
-            int start = Mathf.Max(0, end - LogLinesPerPage);
-            var lines = new System.Text.StringBuilder();
-            for (int i = start; i < end; i++)
+            Rect rect = logBody.rectTransform.rect;
+            var settings = logBody.GetGenerationSettings(rect.size);
+            settings.resizeTextForBestFit = false;
+            settings.verticalOverflow = VerticalWrapMode.Overflow;
+            settings.scaleFactor = 1f;
+            var generator = new TextGenerator();
+            logPages = PaginateDialogueLog(SoundwellDialogueLog.Entries,
+                pageText => generator.GetPreferredHeight(pageText, settings) <= rect.height);
+        }
+
+        internal static List<string> PaginateDialogueLog(
+            IReadOnlyList<SoundwellDialogueLog.Entry> entries, Func<string, bool> fits)
+        {
+            var result = new List<string>();
+            string pageText = string.Empty;
+            void Flush()
             {
-                SoundwellDialogueLog.Entry entry = entries[i];
-                if (lines.Length > 0)
-                    lines.Append("\n\n");
+                if (pageText.Length == 0) return;
+                result.Add(pageText);
+                pageText = string.Empty;
+            }
+
+            foreach (SoundwellDialogueLog.Entry entry in entries)
+            {
+                string prefix = string.Empty;
                 if (entry.Speaker.Length > 0)
                 {
                     Color tint = SoundwellDialoguePager.SpeakerColor(entry.Speaker) ?? SoundwellUiTheme.CardAccentColor;
-                    lines.Append("<color=#").Append(ColorUtility.ToHtmlStringRGB(tint)).Append('>')
-                        .Append(entry.Speaker).Append("</color>  ");
+                    prefix = "<color=#" + ColorUtility.ToHtmlStringRGB(tint) + ">" + entry.Speaker + "</color>  ";
                 }
-                lines.Append(entry.Text.Replace("\n", " "));
+
+                string spoken = entry.Text.Replace("\n", " ");
+                string whole = prefix + spoken;
+                string joined = pageText.Length > 0 ? pageText + "\n\n" + whole : whole;
+                if (fits(joined))
+                {
+                    pageText = joined;
+                    continue;
+                }
+
+                Flush();
+                if (fits(whole))
+                {
+                    pageText = whole;
+                    continue;
+                }
+
+                // Very long lines can span several pages. Split by rendered
+                // height without splitting a Unicode text element or dropping text.
+                int[] elements = StringInfo.ParseCombiningCharacters(spoken);
+                int offset = 0;
+                while (offset < elements.Length)
+                {
+                    int lo = offset + 1;
+                    int hi = elements.Length;
+                    int best = offset + 1;
+                    string Slice(int end) => spoken.Substring(elements[offset],
+                        (end < elements.Length ? elements[end] : spoken.Length) - elements[offset]);
+                    while (lo <= hi)
+                    {
+                        int mid = lo + (hi - lo) / 2;
+                        if (fits(prefix + Slice(mid)))
+                        {
+                            best = mid;
+                            lo = mid + 1;
+                        }
+                        else
+                            hi = mid - 1;
+                    }
+                    pageText = prefix + Slice(best);
+                    offset = best;
+                    if (offset < elements.Length)
+                        Flush();
+                }
             }
-            logBody.text = lines.Length > 0 ? lines.ToString()
+            Flush();
+            return result;
+        }
+
+        private void RefreshLog()
+        {
+            bool zh = SoundwellUiLocalization.Language == SoundwellUiLocalization.Chinese;
+            logBody.text = logPages.Count > 0 ? logPages[logPages.Count - 1 - logPage]
                 : (zh ? "这一路上还没有对话。" : "Nothing has been said yet on this journey.");
             int pages = LogPageCount;
             logTitle.text = (zh ? "对话记录" : "Dialogue log") +
