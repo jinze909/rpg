@@ -8,6 +8,43 @@ namespace Rpg.Tests.Editor
     public sealed class RpgMapQuickMenuDockHudTests
     {
         [Test]
+        public void QuickMenuDockKeepsOnlyTheCurrentModalHighlightedAcrossIdleFrames()
+        {
+            var host = new GameObject("DockActivePalette");
+            var ctrl = host.AddComponent<RpgMapPlayModeController>();
+            try
+            {
+                ctrl.Initialize(overrideMap: RpgWorldMapId.Soundwell,
+                    saveStorage: new RpgMapInMemorySaveSlotStorage(),
+                    overrideTileSlices: new Sprite[] { null });
+                var panel = host.transform.Find("MapPlayModeUiRoot/MapQuickMenuDockHud/QuickMenuDockPanel");
+                var atlas = panel.Find("DockBtn_WorldAtlas").GetComponent<Image>();
+                var bestiary = panel.Find("DockBtn_Bestiary").GetComponent<Image>();
+                Color idle = atlas.color;
+                Assert.That(bestiary.color, Is.EqualTo(idle));
+
+                Assert.That(ctrl.QuickMenuDockHud.TryClickModalButton(RpgMapModalKind.WorldAtlas), Is.True);
+                Color active = atlas.color;
+                Assert.That(active, Is.Not.EqualTo(idle));
+                Assert.That(bestiary.color, Is.EqualTo(idle));
+                for (int i = 0; i < 8; i++)
+                    ctrl.QuickMenuDockHud.RefreshActiveHighlight();
+                Assert.That(atlas.color, Is.EqualTo(active));
+
+                Assert.That(ctrl.QuickMenuDockHud.TryClickModalButton(RpgMapModalKind.Bestiary), Is.True);
+                Assert.That(atlas.color, Is.EqualTo(idle));
+                Assert.That(bestiary.color, Is.EqualTo(active));
+                Assert.That(ctrl.QuickMenuDockHud.TryClickModalButton(RpgMapModalKind.Bestiary), Is.True);
+                Assert.That(bestiary.color, Is.EqualTo(idle));
+            }
+            finally
+            {
+                ctrl.Shutdown();
+                Object.DestroyImmediate(host);
+            }
+        }
+
+        [Test]
         public void AllFourRegions_QuickMenuDockChineseLabelsFitAndRemainClickable()
         {
             var font = Resources.Load<Font>("Soundwell/Fonts/SoundwellChinese");
