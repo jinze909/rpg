@@ -46,6 +46,7 @@ namespace Rpg.Soundwell
         private Color _currentAccent = new Color(0.94f, 0.80f, 0.44f, 1f);
         private float _elapsed;
         private float _pollTimer;
+        private OrkRoleEncounter _observedRoleEncounter;
 
         public static RpgBattleTurnIndicatorDirector Instance => _instance;
         public Canvas IndicatorCanvas => _canvas;
@@ -99,11 +100,22 @@ namespace Rpg.Soundwell
             }
 
             float dt = Mathf.Clamp(Time.unscaledDeltaTime, 0f, 0.05f);
-            _pollTimer -= dt;
-            if (_pollTimer <= 0f)
+            // Once the real role encounter is known, read its authoritative
+            // state each frame without more scene-wide searches. A short enemy
+            // move can start and finish between two discovery polls.
+            if (_observedRoleEncounter != null && _observedRoleEncounter.isActiveAndEnabled &&
+                _observedRoleEncounter.IsActive && _observedRoleEncounter.Party != null)
             {
-                _pollTimer = ContextPollInterval;
-                RefreshLiveBattleState();
+                RefreshRolePhase(_observedRoleEncounter);
+            }
+            else
+            {
+                _pollTimer -= dt;
+                if (_pollTimer <= 0f || _observedRoleEncounter != null)
+                {
+                    _pollTimer = ContextPollInterval;
+                    RefreshLiveBattleState();
+                }
             }
 
             if (IsIndicatorVisible)
@@ -114,7 +126,8 @@ namespace Rpg.Soundwell
 
         public void RefreshLiveBattleState()
         {
-            var cinematic = UnityEngine.Object.FindFirstObjectByType<RpgBattleCinematicsOverlayDirector>();
+            _observedRoleEncounter = null;
+            var cinematic = RpgBattleCinematicsOverlayDirector.Instance;
             if (cinematic != null && cinematic.IsPlayingStinger)
             {
                 HideIndicator();
@@ -126,18 +139,8 @@ namespace Rpg.Soundwell
                 if (!encounter.isActiveAndEnabled || !encounter.IsActive || encounter.Party == null)
                     continue;
 
-                RectTransform intent = encounter.View?.Canvas?.transform.Find("Enemy intent") as RectTransform;
-                BattleTurnPhase phase = ResolveLivePhase(encounter.EnemyChooserActive,
-                    encounter.Party.ChoosingRescuerIndex >= 0 && !encounter.IsPresenting, encounter.IsExposed);
-                if (intent == null || phase == BattleTurnPhase.Hidden)
-                {
-                    HideIndicator();
-                    return;
-                }
-
-                intent.GetWorldCorners(_intentCorners);
-                Vector2 bottom = RectTransformUtility.WorldToScreenPoint(null, _intentCorners[0]);
-                ApplyObservedPhase(phase, Mathf.Max(TopMarginPx, Screen.height - bottom.y + 4f));
+                _observedRoleEncounter = encounter;
+                RefreshRolePhase(encounter);
                 return;
             }
 
@@ -154,6 +157,30 @@ namespace Rpg.Soundwell
             }
 
             HideIndicator();
+        }
+
+        private void RefreshRolePhase(OrkRoleEncounter encounter)
+        {
+            var cinematic = RpgBattleCinematicsOverlayDirector.Instance;
+            if (cinematic != null && cinematic.IsPlayingStinger)
+            {
+                HideIndicator();
+                return;
+            }
+
+            bool enemyActing = encounter.EnemyChooserActive || encounter.ActiveEnemyAction.HasValue;
+            BattleTurnPhase phase = ResolveLivePhase(enemyActing,
+                encounter.Party.ChoosingRescuerIndex >= 0 && !encounter.IsPresenting, encounter.IsExposed);
+            RectTransform intent = encounter.View?.Canvas?.transform.Find("Enemy intent") as RectTransform;
+            if (intent == null || phase == BattleTurnPhase.Hidden)
+            {
+                HideIndicator();
+                return;
+            }
+
+            intent.GetWorldCorners(_intentCorners);
+            Vector2 bottom = RectTransformUtility.WorldToScreenPoint(null, _intentCorners[0]);
+            ApplyObservedPhase(phase, Mathf.Max(TopMarginPx, Screen.height - bottom.y + 4f));
         }
 
         private void ApplyObservedPhase(BattleTurnPhase phase, float topOffset)

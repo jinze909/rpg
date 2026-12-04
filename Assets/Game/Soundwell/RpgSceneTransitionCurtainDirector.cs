@@ -22,7 +22,8 @@ namespace Rpg.Soundwell
     /// Renders a snappy, non-blocking dual-shutter ink-and-brass pixel scene transition curtain
     /// with point-filtered 16x4 dithered pixel fringes and an 11x11 brass compass-diamond crest
     /// whenever the active RpgStageWorld switches or an explicit transition is triggered.
-    /// Completely non-blocking (no GraphicRaycaster, raycastTarget = false) and deactivates when idle.
+    /// Reuses RpgStageWorld.FindVisibleWorld(), stays non-blocking (no GraphicRaycaster,
+    /// raycastTarget = false), and deactivates completely when idle or canceled.
     /// </summary>
     public sealed class RpgSceneTransitionCurtainDirector : MonoBehaviour
     {
@@ -190,7 +191,7 @@ namespace Rpg.Soundwell
 
         public void RefreshWorldTransition()
         {
-            RpgStageWorld visibleWorld = FindFrontVisibleWorld();
+            RpgStageWorld visibleWorld = RpgStageWorld.FindVisibleWorld();
             if (visibleWorld == null)
             {
                 _lastObservedWorld = null;
@@ -206,11 +207,23 @@ namespace Rpg.Soundwell
             if (visibleWorld != _lastObservedWorld)
             {
                 _lastObservedWorld = visibleWorld;
-                TransitionCurtainMood mood = visibleWorld is LinchaoSquareWorld
-                    ? TransitionCurtainMood.TideMist
-                    : TransitionCurtainMood.InkScroll;
-                TriggerTransition(mood);
+                TriggerTransition(ResolveWorldMood(visibleWorld));
             }
+        }
+
+        public static TransitionCurtainMood ResolveWorldMood(RpgStageWorld world)
+        {
+            if (world is LinchaoSquareWorld)
+            {
+                return TransitionCurtainMood.TideMist;
+            }
+
+            if (world is WhitewaterCrossingWorld)
+            {
+                return TransitionCurtainMood.EmberClash;
+            }
+
+            return TransitionCurtainMood.InkScroll;
         }
 
         public void TriggerTransition(
@@ -233,6 +246,22 @@ namespace Rpg.Soundwell
             ApplyPalette(mood);
             _canvasRoot.SetActive(true);
             ApplyShutterGeometry(0f);
+        }
+
+        public void CancelTransition()
+        {
+            _phase = TransitionCurtainPhase.Idle;
+            _phaseElapsed = 0f;
+            _closedProgress = 0f;
+
+            if (_canvasRoot != null)
+            {
+                ApplyShutterGeometry(0f);
+                if (_canvasRoot.activeSelf)
+                {
+                    _canvasRoot.SetActive(false);
+                }
+            }
         }
 
         public void StepTransition(float deltaTime)
@@ -280,11 +309,7 @@ namespace Rpg.Soundwell
 
                 if (_phaseElapsed >= _openDuration)
                 {
-                    _phase = TransitionCurtainPhase.Idle;
-                    _phaseElapsed = 0f;
-                    _closedProgress = 0f;
-                    ApplyShutterGeometry(0f);
-                    _canvasRoot.SetActive(false);
+                    CancelTransition();
                 }
             }
         }
@@ -432,27 +457,6 @@ namespace Rpg.Soundwell
             _crestRect.localScale = new Vector3(crestScale, crestScale, 1f);
         }
 
-        private static RpgStageWorld FindFrontVisibleWorld()
-        {
-            RpgStageWorld visibleWorld = null;
-            foreach (var world in UnityEngine.Object.FindObjectsByType<RpgStageWorld>(FindObjectsSortMode.None))
-            {
-                if (!world.isActiveAndEnabled || world.IsDisposed || world.WorldRoot == null ||
-                    !world.WorldRoot.gameObject.activeInHierarchy || world.WorldCamera == null ||
-                    !world.WorldCamera.isActiveAndEnabled || world.WorldCamera.cullingMask == 0)
-                {
-                    continue;
-                }
-
-                if (visibleWorld == null || world.WorldCamera.depth >= visibleWorld.WorldCamera.depth)
-                {
-                    visibleWorld = world;
-                }
-            }
-
-            return visibleWorld;
-        }
-
         private static Texture2D BuildPixelDitherFringeTexture()
         {
             const int width = 16;
@@ -469,7 +473,6 @@ namespace Rpg.Soundwell
             {
                 for (int x = 0; x < width; x++)
                 {
-                    // Bottom row (y=0) is sparse dither; top row (y=3) is solid ink connecting to the shutter.
                     bool solid;
                     if (y == 3)
                     {

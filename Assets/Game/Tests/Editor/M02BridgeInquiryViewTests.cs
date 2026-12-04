@@ -67,29 +67,34 @@ namespace Rpg.Tests.Editor
             Assert.That(inquiry.Location, Is.EqualTo(M02EvidenceLocation.Finished));
         }
 
-        [TestCase(false)]
-        [TestCase(true)]
-        public void EvidenceLabelsRemainReadableDuringControllerFocusAndPress(bool onLocation)
+        [Test]
+        public void EvidenceLabelsRemainReadableDuringControllerFocusAndPress()
         {
-            var inquiry = new M02BridgeInquiry();
-            inquiry.Begin();
-            view = new M02BridgeInquiryView(root.transform, inquiry, _ => { }, onLocation: onLocation);
-            var buttons = new[] { view.GetEvidenceButton(0), view.GetEvidenceButton(1),
-                view.GetEvidenceButton(2), view.ContinueButton };
-            foreach (var button in buttons)
+            foreach (bool onLocation in new[] { false, true })
             {
-                var palette = button.colors;
-                var label = button.GetComponentInChildren<UnityEngine.UI.Text>().color;
-                float ink = RelativeLuminance(label);
-                foreach (var fill in new[] { palette.normalColor, palette.highlightedColor,
-                    palette.selectedColor, palette.pressedColor })
+                var inquiry = new M02BridgeInquiry();
+                inquiry.Begin();
+                view = new M02BridgeInquiryView(root.transform, inquiry, _ => { }, onLocation: onLocation);
+                var buttons = new[] { view.GetEvidenceButton(0), view.GetEvidenceButton(1),
+                    view.GetEvidenceButton(2), view.ContinueButton };
+                foreach (var button in buttons)
                 {
-                    Assert.That((ink + 0.05f) / (RelativeLuminance(fill) + 0.05f),
-                        Is.GreaterThanOrEqualTo(4.5f), button.name + " should keep the label readable.");
+                    var palette = button.colors;
+                    var label = button.GetComponentInChildren<UnityEngine.UI.Text>().color;
+                    float ink = RelativeLuminance(label);
+                    string description = button.name + " onLocation=" + onLocation;
+                    foreach (var fill in new[] { palette.normalColor, palette.highlightedColor,
+                        palette.selectedColor, palette.pressedColor })
+                    {
+                        Assert.That((ink + 0.05f) / (RelativeLuminance(fill) + 0.05f),
+                            Is.GreaterThanOrEqualTo(4.5f), description + " should keep the label readable.");
+                    }
+                    Assert.That(RelativeLuminance(palette.selectedColor) -
+                        RelativeLuminance(palette.normalColor), Is.GreaterThan(0.045f),
+                        description + " still needs a visible controller-focus cue.");
                 }
-                Assert.That(RelativeLuminance(palette.selectedColor) -
-                    RelativeLuminance(palette.normalColor), Is.GreaterThan(0.045f),
-                    button.name + " still needs a visible controller-focus cue.");
+                view.Dispose();
+                view = null;
             }
         }
 
