@@ -16,9 +16,9 @@ namespace Rpg.Soundwell
 
     /// <summary>
     /// Renders crisp 9x9 point-filtered pixel status-effect badges (GuardUp, Broken, Focus,
-    /// Inspired, Wounded) with remaining-turn counters in a compact non-blocking combat HUD strip.
-    /// Respects SoundwellUiLocalization language and project font, clamps cleanly for 320x800
-    /// portrait screens, and hides automatically when combat ends or when no statuses are active.
+    /// Inspired, Wounded) with remaining-turn counters and last-turn expiry pulse in a compact
+    /// non-blocking combat HUD strip. Respects SoundwellUiLocalization language and project font,
+    /// clamps cleanly for 320x800 portrait screens, and hides automatically when combat ends.
     /// </summary>
     public sealed class RpgCombatStatusIconsDirector : MonoBehaviour
     {
@@ -210,6 +210,24 @@ namespace Rpg.Soundwell
             _canvasRoot.SetActive(false);
         }
 
+        public bool HasStatus(CombatStatusBadgeKind kind)
+        {
+            return GetRemainingTurns(kind) > 0;
+        }
+
+        public int GetRemainingTurns(CombatStatusBadgeKind kind)
+        {
+            for (int i = 0; i < _activeEntries.Count; i++)
+            {
+                if (_activeEntries[i].Kind == kind)
+                {
+                    return _activeEntries[i].RemainingTurns;
+                }
+            }
+
+            return 0;
+        }
+
         public void SetStatus(CombatStatusBadgeKind kind, int remainingTurns)
         {
             if (remainingTurns <= 0)
@@ -236,6 +254,33 @@ namespace Rpg.Soundwell
             else
             {
                 _activeEntries[MaxVisibleBadges - 1] = new ActiveStatusEntry { Kind = kind, RemainingTurns = clampedTurns };
+            }
+
+            RefreshVisuals();
+        }
+
+        public void AdvanceTurn()
+        {
+            if (_activeEntries.Count == 0)
+            {
+                return;
+            }
+
+            for (int i = _activeEntries.Count - 1; i >= 0; i--)
+            {
+                int nextTurns = _activeEntries[i].RemainingTurns - 1;
+                if (nextTurns <= 0)
+                {
+                    _activeEntries.RemoveAt(i);
+                }
+                else
+                {
+                    _activeEntries[i] = new ActiveStatusEntry
+                    {
+                        Kind = _activeEntries[i].Kind,
+                        RemainingTurns = nextTurns
+                    };
+                }
             }
 
             RefreshVisuals();
@@ -280,13 +325,22 @@ namespace Rpg.Soundwell
 
             for (int i = 0; i < _activeEntries.Count && i < _slots.Count; i++)
             {
-                ResolveStatusStyle(_activeEntries[i].Kind, out _, out Color accent);
-                float pulse = 0.85f + 0.15f * Mathf.Sin(_elapsed * 4.5f + i * 0.9f);
+                ActiveStatusEntry entry = _activeEntries[i];
+                ResolveStatusStyle(entry.Kind, out _, out Color accent);
+                bool expiring = entry.RemainingTurns == 1;
+                float speed = expiring ? 9.0f : 4.5f;
+                float amp = expiring ? 0.28f : 0.15f;
+                float pulse = (1f - amp) + amp * Mathf.Sin(_elapsed * speed + i * 0.9f);
+
                 _slots[i].Icon.color = new Color(
                     Mathf.Clamp01(accent.r * pulse + 0.12f),
                     Mathf.Clamp01(accent.g * pulse + 0.12f),
                     Mathf.Clamp01(accent.b * pulse + 0.12f),
                     1f);
+
+                _slots[i].Backdrop.color = expiring
+                    ? new Color(0.18f, 0.12f, 0.08f, 0.88f)
+                    : new Color(0.08f, 0.07f, 0.09f, 0.84f);
             }
         }
 
@@ -410,6 +464,9 @@ namespace Rpg.Soundwell
 
                 slot.Rect.sizeDelta = new Vector2(slotW, BadgeHeightPx);
                 slot.Rect.anchoredPosition = new Vector2(i * (slotW + BadgeGapPx), 0f);
+                slot.Backdrop.color = entry.RemainingTurns == 1
+                    ? new Color(0.18f, 0.12f, 0.08f, 0.88f)
+                    : new Color(0.08f, 0.07f, 0.09f, 0.84f);
                 slot.Icon.texture = GetIconTexture(entry.Kind);
                 slot.Icon.color = accent;
                 slot.Label.font = font;
