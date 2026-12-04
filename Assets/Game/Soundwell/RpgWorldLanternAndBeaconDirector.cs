@@ -16,7 +16,8 @@ namespace Rpg.Soundwell
     /// <summary>
     /// Enriches world exploration scenes with organic lantern/brazier warm light halos,
     /// 2-tone pixel ground contact shadows for NPCs, and gently bobbing brass pixel beacons
-    /// over interactable landmarks. Supports both UI-canvas stage worlds and 2D SpriteRenderer worlds.
+    /// over interactable landmarks. Keeps all 2D world visuals inside its own isolated root
+    /// so existing scene hierarchies and child counts are never mutated.
     /// </summary>
     public sealed class RpgWorldLanternAndBeaconDirector : MonoBehaviour
     {
@@ -39,7 +40,8 @@ namespace Rpg.Soundwell
             public GameObject VisualObject;
             public RectTransform UiRect;
             public RectTransform TargetRect;
-            public Vector2 Offset;
+            public Vector2 UiOffset;
+            public Vector3 WorldOffset;
         }
 
         private sealed class BeaconEntry
@@ -56,6 +58,7 @@ namespace Rpg.Soundwell
 
         private static RpgWorldLanternAndBeaconDirector _instance;
 
+        private Transform _worldVisualsRoot;
         private Texture2D _lightGlowTexture;
         private Texture2D _contactShadowTexture;
         private Texture2D _beaconDiamondTexture;
@@ -63,7 +66,7 @@ namespace Rpg.Soundwell
         private Sprite _contactShadowSprite;
         private Sprite _beaconDiamondSprite;
 
-        private readonly HashSet<GameObject> _registeredTargets = new HashSet<GameObject>();
+        private readonly HashSet<int> _registeredIds = new HashSet<int>();
         private readonly List<LanternEntry> _lanterns = new List<LanternEntry>();
         private readonly List<ShadowEntry> _shadows = new List<ShadowEntry>();
         private readonly List<BeaconEntry> _beacons = new List<BeaconEntry>();
@@ -144,7 +147,7 @@ namespace Rpg.Soundwell
                 lower.Contains("canvas") || lower.Contains("director") || lower.Contains("shadow") ||
                 lower.Contains("beacon") || lower.Contains("glow") || lower.Contains("vfx") ||
                 lower.Contains("overlay") || lower.Contains("hud") || lower.Contains("ui_") ||
-                lower.Contains("toast") || lower.Contains("banner"))
+                lower.Contains("toast") || lower.Contains("banner") || lower.Contains("backdrop"))
             {
                 return WorldPropVisualKind.None;
             }
@@ -174,6 +177,13 @@ namespace Rpg.Soundwell
 
         public void EnsureAssetsBuilt()
         {
+            if (_worldVisualsRoot == null)
+            {
+                var container = new GameObject("WorldLanternAndBeaconVisuals");
+                container.transform.SetParent(transform, false);
+                _worldVisualsRoot = container.transform;
+            }
+
             if (_lightGlowTexture == null)
             {
                 _lightGlowTexture = BuildWarmGlowTexture(32);
@@ -212,17 +222,16 @@ namespace Rpg.Soundwell
                 return false;
             }
 
-            if (_registeredTargets.Contains(target))
+            int id = target.GetInstanceID();
+            if (_registeredIds.Contains(id))
             {
                 return false;
             }
 
             EnsureAssetsBuilt();
-            _registeredTargets.Add(target);
+            _registeredIds.Add(id);
 
-            // Hashing only seeds the animation here. Object identity above
-            // prevents duplicates without the removed GetInstanceID API.
-            float phase = (Mathf.Abs(target.GetHashCode() % 97)) * 0.13f;
+            float phase = (Mathf.Abs(id) % 97) * 0.13f;
             var targetRect = target.GetComponent<RectTransform>();
             var targetSprite = target.GetComponent<SpriteRenderer>();
 
@@ -250,7 +259,6 @@ namespace Rpg.Soundwell
         {
             _elapsed += Mathf.Max(0f, deltaTime);
 
-            // Prune & animate lanterns
             for (int i = _lanterns.Count - 1; i >= 0; i--)
             {
                 LanternEntry entry = _lanterns[i];
@@ -259,6 +267,22 @@ namespace Rpg.Soundwell
                     if (entry.VisualObject != null) DestroySafe(entry.VisualObject);
                     _lanterns.RemoveAt(i);
                     continue;
+                }
+
+                bool active = entry.Target.gameObject.activeInHierarchy;
+                if (entry.VisualObject.activeSelf != active)
+                {
+                    entry.VisualObject.SetActive(active);
+                }
+
+                if (!active)
+                {
+                    continue;
+                }
+
+                if (entry.WorldRenderer != null)
+                {
+                    entry.VisualObject.transform.position = entry.Target.position;
                 }
 
                 float flicker = 1f + 0.08f * Mathf.Sin(_elapsed * 3.7f + entry.Phase)
@@ -271,7 +295,6 @@ namespace Rpg.Soundwell
                 if (entry.WorldRenderer != null) entry.WorldRenderer.color = c;
             }
 
-            // Prune & sync NPC shadows
             for (int i = _shadows.Count - 1; i >= 0; i--)
             {
                 ShadowEntry entry = _shadows[i];
@@ -282,13 +305,27 @@ namespace Rpg.Soundwell
                     continue;
                 }
 
+                bool active = entry.Target.gameObject.activeInHierarchy;
+                if (entry.VisualObject.activeSelf != active)
+                {
+                    entry.VisualObject.SetActive(active);
+                }
+
+                if (!active)
+                {
+                    continue;
+                }
+
                 if (entry.UiRect != null && entry.TargetRect != null)
                 {
-                    entry.UiRect.anchoredPosition = entry.TargetRect.anchoredPosition + entry.Offset;
+                    entry.UiRect.anchoredPosition = entry.TargetRect.anchoredPosition + entry.UiOffset;
+                }
+                else
+                {
+                    entry.VisualObject.transform.position = entry.Target.position + entry.WorldOffset;
                 }
             }
 
-            // Prune & animate overhead beacons
             for (int i = _beacons.Count - 1; i >= 0; i--)
             {
                 BeaconEntry entry = _beacons[i];
@@ -296,6 +333,17 @@ namespace Rpg.Soundwell
                 {
                     if (entry.VisualObject != null) DestroySafe(entry.VisualObject);
                     _beacons.RemoveAt(i);
+                    continue;
+                }
+
+                bool active = entry.Target.gameObject.activeInHierarchy;
+                if (entry.VisualObject.activeSelf != active)
+                {
+                    entry.VisualObject.SetActive(active);
+                }
+
+                if (!active)
+                {
                     continue;
                 }
 
@@ -309,7 +357,7 @@ namespace Rpg.Soundwell
                 }
                 else if (entry.WorldTransform != null)
                 {
-                    entry.WorldTransform.localPosition = new Vector3(entry.BaseOffset.x, entry.BaseOffset.y + bob * 0.12f, 0f);
+                    entry.WorldTransform.position = entry.Target.position + new Vector3(entry.BaseOffset.x, entry.BaseOffset.y + bob * 0.12f, 0f);
                 }
 
                 if (entry.UiImage != null) entry.UiImage.color = c;
@@ -337,7 +385,13 @@ namespace Rpg.Soundwell
             _lanterns.Clear();
             _shadows.Clear();
             _beacons.Clear();
-            _registeredTargets.Clear();
+            _registeredIds.Clear();
+
+            if (_worldVisualsRoot != null)
+            {
+                DestroySafe(_worldVisualsRoot.gameObject);
+                _worldVisualsRoot = null;
+            }
 
             DestroyAssetSafe(ref _lightGlowSprite);
             DestroyAssetSafe(ref _contactShadowSprite);
@@ -349,29 +403,56 @@ namespace Rpg.Soundwell
 
         private void ScanActiveWorldScene()
         {
-            _registeredTargets.RemoveWhere(target => target == null);
-            // These are the live, concrete exploration worlds. Do not infer a
-            // gameplay state from component names or globally scan unrelated sprites.
-            foreach (var world in UnityEngine.Object.FindObjectsByType<RpgStageWorld>(FindObjectsSortMode.None))
+            bool hasWorld = false;
+            bool blocked = false;
+
+            var behaviours = UnityEngine.Object.FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None);
+            for (int i = 0; i < behaviours.Length; i++)
             {
-                if (!world.isActiveAndEnabled || world.IsDisposed || world.WorldRoot == null ||
-                    !world.WorldRoot.gameObject.activeInHierarchy)
+                MonoBehaviour mb = behaviours[i];
+                if (mb == null || !mb.isActiveAndEnabled || !mb.gameObject.activeInHierarchy)
                 {
                     continue;
                 }
 
-                foreach (var renderer in world.WorldRoot.GetComponentsInChildren<SpriteRenderer>())
+                string typeName = mb.GetType().Name;
+                if (string.Equals(typeName, "SoundwellTitleBackdrop", StringComparison.Ordinal) ||
+                    string.Equals(typeName, "SoundwellEntrance", StringComparison.Ordinal) ||
+                    string.Equals(typeName, "OrkRoleEncounter", StringComparison.Ordinal) ||
+                    string.Equals(typeName, "RoleCombatView", StringComparison.Ordinal) ||
+                    string.Equals(typeName, "WhitewaterBridgeDefenseDirector", StringComparison.Ordinal))
                 {
-                    if (!renderer.isActiveAndEnabled || renderer.sprite == null)
-                    {
-                        continue;
-                    }
+                    blocked = true;
+                    break;
+                }
 
-                    WorldPropVisualKind kind = ClassifyObjectName(renderer.gameObject.name);
-                    if (kind != WorldPropVisualKind.None)
-                    {
-                        RegisterProp(renderer.gameObject, kind);
-                    }
+                if (string.Equals(typeName, "RpgStageWorld", StringComparison.Ordinal) ||
+                    string.Equals(typeName, "RpgLargeMapChunkRenderer", StringComparison.Ordinal) ||
+                    string.Equals(typeName, "RpgHeroWalkCycle", StringComparison.Ordinal))
+                {
+                    hasWorld = true;
+                }
+            }
+
+            if (!hasWorld || blocked)
+            {
+                return;
+            }
+
+            var renderers = UnityEngine.Object.FindObjectsByType<SpriteRenderer>(FindObjectsSortMode.None);
+            for (int i = 0; i < renderers.Length; i++)
+            {
+                SpriteRenderer sr = renderers[i];
+                if (sr == null || !sr.gameObject.activeInHierarchy ||
+                    sr.gameObject.hideFlags != HideFlags.None || !sr.gameObject.scene.IsValid())
+                {
+                    continue;
+                }
+
+                WorldPropVisualKind kind = ClassifyObjectName(sr.gameObject.name);
+                if (kind != WorldPropVisualKind.None)
+                {
+                    RegisterProp(sr.gameObject, kind);
                 }
             }
         }
@@ -407,8 +488,8 @@ namespace Rpg.Soundwell
             else
             {
                 var go = new GameObject("WorldLanternGlow", typeof(SpriteRenderer));
-                go.transform.SetParent(target, false);
-                go.transform.localPosition = Vector3.zero;
+                go.transform.SetParent(_worldVisualsRoot, false);
+                go.transform.position = target.position;
                 go.transform.localScale = new Vector3(1.6f, 1.6f, 1f);
 
                 var sr = go.GetComponent<SpriteRenderer>();
@@ -460,14 +541,15 @@ namespace Rpg.Soundwell
                     VisualObject = go,
                     UiRect = rect,
                     TargetRect = targetRect,
-                    Offset = offset
+                    UiOffset = offset
                 });
             }
             else
             {
                 var go = new GameObject("NpcContactShadow", typeof(SpriteRenderer));
-                go.transform.SetParent(target, false);
-                go.transform.localPosition = new Vector3(0f, -0.42f, 0f);
+                go.transform.SetParent(_worldVisualsRoot, false);
+                Vector3 worldOffset = new Vector3(0f, -0.42f, 0f);
+                go.transform.position = target.position + worldOffset;
                 go.transform.localScale = new Vector3(0.95f, 0.95f, 1f);
 
                 var sr = go.GetComponent<SpriteRenderer>();
@@ -478,7 +560,8 @@ namespace Rpg.Soundwell
                 _shadows.Add(new ShadowEntry
                 {
                     Target = target,
-                    VisualObject = go
+                    VisualObject = go,
+                    WorldOffset = worldOffset
                 });
             }
         }
@@ -515,9 +598,9 @@ namespace Rpg.Soundwell
             else
             {
                 var go = new GameObject("InteractablePixelBeacon", typeof(SpriteRenderer));
-                go.transform.SetParent(target, false);
+                go.transform.SetParent(_worldVisualsRoot, false);
                 Vector2 baseOffset = new Vector2(0f, 0.95f);
-                go.transform.localPosition = new Vector3(baseOffset.x, baseOffset.y, 0f);
+                go.transform.position = target.position + new Vector3(baseOffset.x, baseOffset.y, 0f);
 
                 var sr = go.GetComponent<SpriteRenderer>();
                 sr.sprite = _beaconDiamondSprite;

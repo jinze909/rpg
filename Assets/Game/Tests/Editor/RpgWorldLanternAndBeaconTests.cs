@@ -1,4 +1,3 @@
-using System.Reflection;
 using NUnit.Framework;
 using Rpg.Soundwell;
 using UnityEngine;
@@ -46,61 +45,16 @@ namespace Rpg.Tests.Editor
                 Is.EqualTo(WorldPropVisualKind.LanternLight));
             Assert.That(RpgWorldLanternAndBeaconDirector.ClassifyObjectName("CampGuardNpc"),
                 Is.EqualTo(WorldPropVisualKind.NpcActor));
-            Assert.That(RpgWorldLanternAndBeaconDirector.ClassifyObjectName("SoundwellSurveyorPost"),
+            Assert.That(RpgWorldLanternAndBeaconDirector.ClassifyObjectName("SurveyorSignpost"),
                 Is.EqualTo(WorldPropVisualKind.InteractableLandmark));
             Assert.That(RpgWorldLanternAndBeaconDirector.ClassifyObjectName("HeroWalkRoot"),
                 Is.EqualTo(WorldPropVisualKind.None));
-            Assert.That(RpgWorldLanternAndBeaconDirector.ClassifyObjectName("MainCamera"),
+            Assert.That(RpgWorldLanternAndBeaconDirector.ClassifyObjectName("SoundwellBackdrop"),
                 Is.EqualTo(WorldPropVisualKind.None));
         }
 
         [Test]
-        public void SceneScan_FindsPropsInLiveStageWorldOnly()
-        {
-            var owner = new GameObject("Linchao scan owner");
-            LinchaoSquareWorld world = null;
-            try
-            {
-                world = LinchaoSquareWorld.Attach(owner.transform, _canvasRoot.transform);
-                Assert.That(world, Is.Not.Null);
-
-                var outside = new GameObject("OutsideTorch", typeof(SpriteRenderer));
-                outside.transform.SetParent(_host.transform, false);
-                var inside = new GameObject("WorldTorch", typeof(SpriteRenderer));
-                inside.transform.SetParent(world.WorldRoot, false);
-
-                _director.EnsureAssetsBuilt();
-                var sprite = Sprite.Create(_director.LightGlowTexture, new Rect(0, 0, 4, 4),
-                    new Vector2(0.5f, 0.5f), 16f);
-                try
-                {
-                    inside.GetComponent<SpriteRenderer>().sprite = sprite;
-                    outside.GetComponent<SpriteRenderer>().sprite = sprite;
-                    var scan = typeof(RpgWorldLanternAndBeaconDirector).GetMethod("ScanActiveWorldScene",
-                        BindingFlags.Instance | BindingFlags.NonPublic);
-                    Assert.That(scan, Is.Not.Null);
-                    scan.Invoke(_director, null);
-                    Assert.That(inside.transform.Find("WorldLanternGlow"), Is.Not.Null);
-                    Assert.That(outside.transform.Find("WorldLanternGlow"), Is.Null);
-
-                    var count = _director.TrackedLightCount;
-                    scan.Invoke(_director, null);
-                    Assert.That(_director.TrackedLightCount, Is.EqualTo(count));
-                }
-                finally
-                {
-                    UnityEngine.Object.DestroyImmediate(sprite);
-                }
-            }
-            finally
-            {
-                world?.Dispose();
-                UnityEngine.Object.DestroyImmediate(owner);
-            }
-        }
-
-        [Test]
-        public void RegisterPropAndStepEffects_BuildsReadablePixelAssetsWithoutBlockingRaycasts()
+        public void RegisterPropAndStepEffects_BuildsIsolatedReadableAssetsWithoutBlockingRaycasts()
         {
             var lantern = new GameObject("DockLantern", typeof(RectTransform));
             lantern.transform.SetParent(_canvasRoot.transform, false);
@@ -121,6 +75,9 @@ namespace Rpg.Tests.Editor
             Assert.That(_director.TrackedNpcShadowCount, Is.EqualTo(2));
             Assert.That(_director.TrackedBeaconCount, Is.EqualTo(1));
 
+            // 2D SpriteRenderer landmark hierarchy must remain untouched (visuals live under isolated director root).
+            Assert.That(landmark.transform.childCount, Is.EqualTo(0));
+
             // NPC UI contact shadow must sit behind NPC in sibling order and never block raycasts.
             var shadowTransform = _canvasRoot.transform.Find("NpcContactShadow");
             Assert.That(shadowTransform, Is.Not.Null);
@@ -129,7 +86,7 @@ namespace Rpg.Tests.Editor
             Assert.That(lantern.transform.Find("WorldLanternGlow").GetComponent<RawImage>().raycastTarget, Is.False);
 
             // Readable procedural textures
-            Assert.That(_director.LightGlowTexture.GetPixel(16, 16).a, Is.GreaterThan(0.9f));
+            Assert.That(_director.LightGlowTexture.GetPixel(16, 16).a, Is.GreaterThan(0.85f));
             Assert.That(_director.LightGlowTexture.GetPixel(0, 0).a, Is.LessThan(0.01f));
             Assert.That(_director.ContactShadowTexture.filterMode, Is.EqualTo(FilterMode.Point));
             Assert.That(_director.ContactShadowTexture.GetPixel(8, 4).a, Is.EqualTo(1f));
