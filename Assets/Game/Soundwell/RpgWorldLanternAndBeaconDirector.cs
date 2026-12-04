@@ -63,7 +63,7 @@ namespace Rpg.Soundwell
         private Sprite _contactShadowSprite;
         private Sprite _beaconDiamondSprite;
 
-        private readonly HashSet<int> _registeredIds = new HashSet<int>();
+        private readonly HashSet<GameObject> _registeredTargets = new HashSet<GameObject>();
         private readonly List<LanternEntry> _lanterns = new List<LanternEntry>();
         private readonly List<ShadowEntry> _shadows = new List<ShadowEntry>();
         private readonly List<BeaconEntry> _beacons = new List<BeaconEntry>();
@@ -158,7 +158,7 @@ namespace Rpg.Soundwell
 
             if (lower.Contains("interact") || lower.Contains("signpost") || lower.Contains("notice") ||
                 lower.Contains("chest") || lower.Contains("shrine") || lower.Contains("bell") ||
-                lower.Contains("soundwell") || lower.Contains("surveyor"))
+                lower.Contains("surveyor"))
             {
                 return WorldPropVisualKind.InteractableLandmark;
             }
@@ -212,16 +212,17 @@ namespace Rpg.Soundwell
                 return false;
             }
 
-            int id = target.GetInstanceID();
-            if (_registeredIds.Contains(id))
+            if (_registeredTargets.Contains(target))
             {
                 return false;
             }
 
             EnsureAssetsBuilt();
-            _registeredIds.Add(id);
+            _registeredTargets.Add(target);
 
-            float phase = (Mathf.Abs(id) % 97) * 0.13f;
+            // Hashing only seeds the animation here. Object identity above
+            // prevents duplicates without the removed GetInstanceID API.
+            float phase = (Mathf.Abs(target.GetHashCode() % 97)) * 0.13f;
             var targetRect = target.GetComponent<RectTransform>();
             var targetSprite = target.GetComponent<SpriteRenderer>();
 
@@ -336,7 +337,7 @@ namespace Rpg.Soundwell
             _lanterns.Clear();
             _shadows.Clear();
             _beacons.Clear();
-            _registeredIds.Clear();
+            _registeredTargets.Clear();
 
             DestroyAssetSafe(ref _lightGlowSprite);
             DestroyAssetSafe(ref _contactShadowSprite);
@@ -348,55 +349,29 @@ namespace Rpg.Soundwell
 
         private void ScanActiveWorldScene()
         {
-            bool hasWorld = false;
-            bool blocked = false;
-
-            var behaviours = UnityEngine.Object.FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None);
-            for (int i = 0; i < behaviours.Length; i++)
+            _registeredTargets.RemoveWhere(target => target == null);
+            // These are the live, concrete exploration worlds. Do not infer a
+            // gameplay state from component names or globally scan unrelated sprites.
+            foreach (var world in UnityEngine.Object.FindObjectsByType<RpgStageWorld>(FindObjectsSortMode.None))
             {
-                MonoBehaviour mb = behaviours[i];
-                if (mb == null || !mb.isActiveAndEnabled || !mb.gameObject.activeInHierarchy)
+                if (!world.isActiveAndEnabled || world.IsDisposed || world.WorldRoot == null ||
+                    !world.WorldRoot.gameObject.activeInHierarchy)
                 {
                     continue;
                 }
 
-                string typeName = mb.GetType().Name;
-                if (string.Equals(typeName, "SoundwellTitleBackdrop", StringComparison.Ordinal) ||
-                    string.Equals(typeName, "SoundwellEntrance", StringComparison.Ordinal) ||
-                    string.Equals(typeName, "OrkRoleEncounter", StringComparison.Ordinal) ||
-                    string.Equals(typeName, "RoleCombatView", StringComparison.Ordinal) ||
-                    string.Equals(typeName, "WhitewaterBridgeDefenseDirector", StringComparison.Ordinal))
+                foreach (var renderer in world.WorldRoot.GetComponentsInChildren<SpriteRenderer>())
                 {
-                    blocked = true;
-                    break;
-                }
+                    if (!renderer.isActiveAndEnabled || renderer.sprite == null)
+                    {
+                        continue;
+                    }
 
-                if (string.Equals(typeName, "RpgStageWorld", StringComparison.Ordinal) ||
-                    string.Equals(typeName, "RpgLargeMapChunkRenderer", StringComparison.Ordinal) ||
-                    string.Equals(typeName, "RpgHeroWalkCycle", StringComparison.Ordinal))
-                {
-                    hasWorld = true;
-                }
-            }
-
-            if (!hasWorld || blocked)
-            {
-                return;
-            }
-
-            var renderers = UnityEngine.Object.FindObjectsByType<SpriteRenderer>(FindObjectsSortMode.None);
-            for (int i = 0; i < renderers.Length; i++)
-            {
-                SpriteRenderer sr = renderers[i];
-                if (sr == null || !sr.gameObject.activeInHierarchy)
-                {
-                    continue;
-                }
-
-                WorldPropVisualKind kind = ClassifyObjectName(sr.gameObject.name);
-                if (kind != WorldPropVisualKind.None)
-                {
-                    RegisterProp(sr.gameObject, kind);
+                    WorldPropVisualKind kind = ClassifyObjectName(renderer.gameObject.name);
+                    if (kind != WorldPropVisualKind.None)
+                    {
+                        RegisterProp(renderer.gameObject, kind);
+                    }
                 }
             }
         }

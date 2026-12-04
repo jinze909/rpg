@@ -1,3 +1,4 @@
+using System.Reflection;
 using NUnit.Framework;
 using Rpg.Soundwell;
 using UnityEngine;
@@ -51,6 +52,51 @@ namespace Rpg.Tests.Editor
                 Is.EqualTo(WorldPropVisualKind.None));
             Assert.That(RpgWorldLanternAndBeaconDirector.ClassifyObjectName("MainCamera"),
                 Is.EqualTo(WorldPropVisualKind.None));
+        }
+
+        [Test]
+        public void SceneScan_FindsPropsInLiveStageWorldOnly()
+        {
+            var owner = new GameObject("Linchao scan owner");
+            LinchaoSquareWorld world = null;
+            try
+            {
+                world = LinchaoSquareWorld.Attach(owner.transform, _canvasRoot.transform);
+                Assert.That(world, Is.Not.Null);
+
+                var outside = new GameObject("OutsideTorch", typeof(SpriteRenderer));
+                outside.transform.SetParent(_host.transform, false);
+                var inside = new GameObject("WorldTorch", typeof(SpriteRenderer));
+                inside.transform.SetParent(world.WorldRoot, false);
+
+                _director.EnsureAssetsBuilt();
+                var sprite = Sprite.Create(_director.LightGlowTexture, new Rect(0, 0, 4, 4),
+                    new Vector2(0.5f, 0.5f), 16f);
+                try
+                {
+                    inside.GetComponent<SpriteRenderer>().sprite = sprite;
+                    outside.GetComponent<SpriteRenderer>().sprite = sprite;
+                    var scan = typeof(RpgWorldLanternAndBeaconDirector).GetMethod("ScanActiveWorldScene",
+                        BindingFlags.Instance | BindingFlags.NonPublic);
+                    Assert.That(scan, Is.Not.Null);
+                    scan.Invoke(_director, null);
+                    Assert.That(inside.transform.Find("WorldLanternGlow"), Is.Not.Null);
+                    Assert.That(outside.transform.Find("WorldLanternGlow"), Is.Null);
+
+                    var count = _director.TrackedLightCount;
+                    scan.Invoke(_director, null);
+                    Assert.That(_director.TrackedLightCount, Is.EqualTo(count));
+                }
+                finally
+                {
+                    UnityEngine.Object.DestroyImmediate(sprite);
+                }
+            }
+            finally
+            {
+                world?.Dispose();
+                UnityEngine.Object.DestroyImmediate(owner);
+            }
         }
 
         [Test]

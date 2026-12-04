@@ -22,11 +22,12 @@ namespace Rpg.Soundwell
     /// <summary>
     /// Live runtime combat clash VFX director strictly subordinate to ORK 3.
     /// Watches authoritative OrkPartyBridge HP/guard transitions and renders
-    /// diagonal slash arcs, spear-impact flashes, shield ward pulses, drift-free
-    /// status-card recoil, and solo-vs-party S00 story framing without
-    /// intercepting input, altering ORK combat math, or fabricating enemy intents.
-    /// Command button pulsing is strictly gated on an explicit ORK-verified
-    /// intent (null by default -> no guessed recommendation pulse).
+    /// layered pixel-art crescent slash arcs, white-hot impact cores, shockwave
+    /// rings, directional pixel sparks, bevelled shield ward pulses, drift-free
+    /// squash-and-stretch status-card recoil with white hit-flash, and solo-vs-party
+    /// S00 story framing without intercepting input, altering ORK combat math, or
+    /// fabricating enemy intents. Command button pulsing is strictly gated on an
+    /// explicit ORK-verified intent (null by default -> no guessed recommendation pulse).
     /// </summary>
     public sealed class BattleClashVfxDirector : MonoBehaviour
     {
@@ -35,9 +36,16 @@ namespace Rpg.Soundwell
             public GameObject Root;
             public RectTransform Rect;
             public Image Image;
+            public Image CoreImage;
+            public RectTransform RingRect;
+            public Image RingImage;
+            public RectTransform[] SparkRects;
+            public Image[] SparkImages;
             public Color BaseColor;
             public Vector2 StartSize;
             public Vector2 EndSize;
+            public float BaseAngleDeg;
+            public float SparkRadius;
             public float Elapsed;
             public float Duration;
         }
@@ -47,6 +55,7 @@ namespace Rpg.Soundwell
             public RectTransform Rect;
             public Image Image;
             public Vector2 RestPosition;
+            public Vector3 RestScale;
             public Color RestColor;
             public Vector2 Impulse;
             public Color FlashColor;
@@ -283,19 +292,52 @@ namespace Rpg.Soundwell
             rect.anchoredPosition = anchoredPos;
             rect.localRotation = Quaternion.Euler(0f, 0f, angleDeg);
             var img = obj.GetComponent<Image>();
+            img.sprite = CombatImpactVfxKit.SlashArcSprite();
             img.color = color;
             img.raycastTarget = false;
+
+            // White-hot inner blade gleam.
+            Image core = CreateChildSprite(rect, "Battle slash core",
+                CombatImpactVfxKit.SlashArcSprite(),
+                new Vector2(36f, 12f), new Color(1f, 0.98f, 0.92f, 0.95f));
+
+            // Expanding pixel shockwave ring at the strike point.
+            Image ring = CreateChildSprite(rect, "Battle slash ring",
+                CombatImpactVfxKit.ImpactRingSprite(),
+                new Vector2(20f, 20f), new Color(1f, 0.95f, 0.82f, 0.82f));
+
+            // 8 directional pixel sparks spraying out from impact.
+            const int sparkCount = 8;
+            var sparkRects = new RectTransform[sparkCount];
+            var sparkImages = new Image[sparkCount];
+            Color sparkTint = Color.Lerp(color, Color.white, 0.45f);
+            for (int i = 0; i < sparkCount; i++)
+            {
+                float sz = i % 3 == 0 ? 10f : 7f;
+                Image spark = CreateChildSprite(rect, "Battle slash spark " + i,
+                    CombatImpactVfxKit.SparkSprite(),
+                    new Vector2(sz, sz), sparkTint);
+                sparkRects[i] = spark.rectTransform;
+                sparkImages[i] = spark;
+            }
 
             effects.Add(new ClashEffect
             {
                 Root = obj,
                 Rect = rect,
                 Image = img,
+                CoreImage = core,
+                RingRect = ring.rectTransform,
+                RingImage = ring,
+                SparkRects = sparkRects,
+                SparkImages = sparkImages,
                 BaseColor = color,
-                StartSize = new Vector2(36f, 10f),
-                EndSize = new Vector2(210f, 3f),
+                StartSize = new Vector2(54f, 26f),
+                EndSize = new Vector2(228f, 36f),
+                BaseAngleDeg = angleDeg,
+                SparkRadius = 74f,
                 Elapsed = 0f,
-                Duration = 0.22f
+                Duration = 0.26f
             });
         }
 
@@ -309,21 +351,61 @@ namespace Rpg.Soundwell
             rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.5f);
             rect.anchoredPosition = anchoredPos;
             var img = obj.GetComponent<Image>();
-            Color color = new Color(0.52f, 0.80f, 1f, 0.55f);
+            Color color = new Color(0.56f, 0.84f, 1f, 0.88f);
+            img.sprite = CombatImpactVfxKit.GuardWardSprite();
             img.color = color;
             img.raycastTarget = false;
+
+            Image core = CreateChildSprite(rect, "Battle guard core",
+                CombatImpactVfxKit.GuardWardSprite(),
+                new Vector2(224f, 38f), new Color(0.86f, 0.96f, 1f, 0.65f));
+
+            const int sparkCount = 6;
+            var sparkRects = new RectTransform[sparkCount];
+            var sparkImages = new Image[sparkCount];
+            Color sparkTint = new Color(0.76f, 0.94f, 1f, 0.92f);
+            for (int i = 0; i < sparkCount; i++)
+            {
+                Image spark = CreateChildSprite(rect, "Battle guard spark " + i,
+                    CombatImpactVfxKit.SparkSprite(),
+                    new Vector2(8f, 8f), sparkTint);
+                sparkRects[i] = spark.rectTransform;
+                sparkImages[i] = spark;
+            }
 
             effects.Add(new ClashEffect
             {
                 Root = obj,
                 Rect = rect,
                 Image = img,
+                CoreImage = core,
+                SparkRects = sparkRects,
+                SparkImages = sparkImages,
                 BaseColor = color,
-                StartSize = new Vector2(236f, 42f),
-                EndSize = new Vector2(268f, 60f),
+                StartSize = new Vector2(236f, 44f),
+                EndSize = new Vector2(276f, 64f),
+                BaseAngleDeg = 90f,
+                SparkRadius = 64f,
                 Elapsed = 0f,
-                Duration = 0.28f
+                Duration = 0.30f
             });
+        }
+
+        private static Image CreateChildSprite(
+            RectTransform parent, string name, Sprite sprite, Vector2 size, Color color)
+        {
+            var go = new GameObject(name,
+                typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+            go.transform.SetParent(parent, false);
+            var rect = (RectTransform)go.transform;
+            rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.5f);
+            rect.anchoredPosition = Vector2.zero;
+            rect.sizeDelta = size;
+            var image = go.GetComponent<Image>();
+            image.sprite = sprite;
+            image.color = color;
+            image.raycastTarget = false;
+            return image;
         }
 
         private void TriggerNamedCardRecoil(string cardName, Vector2 impulse, Color flashColor)
@@ -338,6 +420,7 @@ namespace Rpg.Soundwell
             if (recoils.TryGetValue(rect, out CardRecoil existing))
             {
                 rect.anchoredPosition = existing.RestPosition;
+                rect.localScale = existing.RestScale;
                 img.color = existing.RestColor;
             }
 
@@ -346,11 +429,12 @@ namespace Rpg.Soundwell
                 Rect = rect,
                 Image = img,
                 RestPosition = rect.anchoredPosition,
+                RestScale = rect.localScale,
                 RestColor = img.color,
                 Impulse = impulse,
                 FlashColor = flashColor,
                 Elapsed = 0f,
-                Duration = 0.24f
+                Duration = 0.26f
             };
         }
 
@@ -367,10 +451,44 @@ namespace Rpg.Soundwell
                 }
                 fx.Elapsed += dt;
                 float t = Mathf.Clamp01(fx.Elapsed / fx.Duration);
-                fx.Rect.sizeDelta = Vector2.Lerp(fx.StartSize, fx.EndSize, t);
+                float easeOut = 1f - (1f - t) * (1f - t);
+                fx.Rect.sizeDelta = Vector2.Lerp(fx.StartSize, fx.EndSize, easeOut);
                 Color c = fx.BaseColor;
                 c.a = fx.BaseColor.a * (1f - t * t);
                 fx.Image.color = c;
+
+                if (fx.CoreImage != null)
+                {
+                    fx.CoreImage.rectTransform.sizeDelta = fx.Rect.sizeDelta * new Vector2(0.76f, 0.45f);
+                    Color coreColor = fx.CoreImage.color;
+                    coreColor.a = Mathf.Clamp01(1f - t * 2.2f);
+                    fx.CoreImage.color = coreColor;
+                }
+
+                if (fx.RingRect != null && fx.RingImage != null)
+                {
+                    float ringSize = Mathf.Lerp(24f, 116f, easeOut);
+                    fx.RingRect.sizeDelta = new Vector2(ringSize, ringSize);
+                    Color ringColor = fx.RingImage.color;
+                    ringColor.a = 0.82f * (1f - t) * (1f - t);
+                    fx.RingImage.color = ringColor;
+                }
+
+                if (fx.SparkRects != null && fx.SparkImages != null)
+                {
+                    int count = fx.SparkRects.Length;
+                    for (int s = 0; s < count; s++)
+                    {
+                        if (fx.SparkRects[s] == null || fx.SparkImages[s] == null)
+                            continue;
+                        fx.SparkRects[s].anchoredPosition = CombatImpactVfxKit.EvaluateSparkOffset(
+                            s, count, fx.BaseAngleDeg, t, fx.SparkRadius);
+                        Color sc = fx.SparkImages[s].color;
+                        sc.a = Mathf.Clamp01((1f - t) * 1.15f);
+                        fx.SparkImages[s].color = sc;
+                    }
+                }
+
                 if (fx.Elapsed >= fx.Duration)
                 {
                     DestroySafe(fx.Root);
@@ -394,11 +512,22 @@ namespace Rpg.Soundwell
                 r.Elapsed += dt;
                 float t = Mathf.Clamp01(r.Elapsed / r.Duration);
                 var (offset, flash) = EvaluateCardRecoil(t, r.Impulse);
+                Vector2 squash = CombatImpactVfxKit.EvaluateSquashStretch(t, r.Impulse);
+                float whiteFlash = CombatImpactVfxKit.EvaluateHitFlashWeight(t);
+
                 r.Rect.anchoredPosition = r.RestPosition + offset;
-                r.Image.color = Color.Lerp(r.RestColor, r.FlashColor, flash * 0.65f);
+                r.Rect.localScale = new Vector3(
+                    r.RestScale.x * squash.x,
+                    r.RestScale.y * squash.y,
+                    r.RestScale.z);
+
+                Color tinted = Color.Lerp(r.RestColor, r.FlashColor, flash * 0.72f);
+                r.Image.color = Color.Lerp(tinted, Color.white, whiteFlash * 0.65f);
+
                 if (r.Elapsed >= r.Duration)
                 {
                     r.Rect.anchoredPosition = r.RestPosition;
+                    r.Rect.localScale = r.RestScale;
                     r.Image.color = r.RestColor;
                     finished.Add(pair.Key);
                 }
@@ -453,7 +582,11 @@ namespace Rpg.Soundwell
             foreach (var pair in recoils)
             {
                 CardRecoil r = pair.Value;
-                if (r.Rect != null) r.Rect.anchoredPosition = r.RestPosition;
+                if (r.Rect != null)
+                {
+                    r.Rect.anchoredPosition = r.RestPosition;
+                    r.Rect.localScale = r.RestScale;
+                }
                 if (r.Image != null) r.Image.color = r.RestColor;
             }
             recoils.Clear();
