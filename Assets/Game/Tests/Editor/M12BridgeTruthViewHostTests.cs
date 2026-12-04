@@ -160,6 +160,19 @@ namespace Rpg.Tests.Editor
                 view.HearHanAndYiLeiButton.onClick.Invoke();
                 Assert.That(host.Session.Phase, Is.EqualTo(M12Phase.TruthDisclosureChoice));
                 Assert.That(view.PublishTruthButton.gameObject.activeSelf, Is.True);
+                string language = SoundwellUiLocalization.Language;
+                try
+                {
+                    SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                    Assert.That(view.Body.text, Does.Contain("families who ask can consult"));
+                    Assert.That(view.Body.text, Does.Contain("existing relief reviews continue"));
+                    Assert.That(view.Body.text, Does.Contain("cannot be revoked"));
+                    SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                    Assert.That(view.Body.text, Does.Contain("只收存未披露的材料"));
+                    view.Pager.FinishAll();
+                    SoundwellSmokeHost.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(), "m12-bridge-disclosure-choice-context");
+                }
+                finally { SoundwellUiLocalization.SetLanguage(language); }
 
                 view.PublishTruthButton.onClick.Invoke();
                 Assert.That(host.IsCompleted, Is.True);
