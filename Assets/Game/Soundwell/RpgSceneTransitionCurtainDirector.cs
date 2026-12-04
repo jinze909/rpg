@@ -153,10 +153,7 @@ namespace Rpg.Soundwell
             _canvas.overrideSorting = true;
 
             var scaler = _canvasRoot.GetComponent<CanvasScaler>();
-            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution = new Vector2(1920f, 1080f);
-            scaler.screenMatchMode = CanvasScaler.ScaleMode.MatchWidthOrHeight;
-            scaler.matchWidthOrHeight = 0.5f;
+            SoundwellUiTheme.FitReferenceArea(scaler, new Vector2(1920f, 1080f));
 
             _topBandRect = CreateShutterBand(
                 "TopInkShutter",

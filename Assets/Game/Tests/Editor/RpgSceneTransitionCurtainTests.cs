@@ -55,6 +55,9 @@ namespace Rpg.Tests.Editor
 
             Assert.That(_director.CurtainCanvas, Is.Not.Null);
             Assert.That(_director.CurtainCanvas.sortingOrder, Is.EqualTo(210));
+            var scaler = _director.CurtainCanvas.GetComponent<CanvasScaler>();
+            Assert.That(scaler.uiScaleMode, Is.EqualTo(CanvasScaler.ScaleMode.ScaleWithScreenSize));
+            Assert.That(scaler.screenMatchMode, Is.EqualTo(CanvasScaler.ScreenMatchMode.Expand));
             Assert.That(_director.CurtainCanvas.GetComponent<GraphicRaycaster>(), Is.Null);
             Assert.That(_director.IsTransitioning, Is.True);
             Assert.That(_director.IsCanvasActive, Is.True);
