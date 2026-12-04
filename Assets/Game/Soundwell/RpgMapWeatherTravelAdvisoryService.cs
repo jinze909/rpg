@@ -110,6 +110,24 @@ namespace Rpg.Soundwell
                 throw new ArgumentNullException(nameof(atmosphere));
             }
 
+            return BuildWorldWeatherDigest(
+                (spec, _) => atmosphere.GetSnapshot(spec.MapId), elapsedSeconds);
+        }
+
+        internal static RpgMapWorldWeatherDigest BuildWorldWeatherDigest(
+            IReadOnlyList<RpgMapAtmosphereSnapshot> snapshots,
+            float elapsedSeconds,
+            RpgMapTravelAdvisoryReport currentReport)
+        {
+            return BuildWorldWeatherDigest(
+                (spec, index) => snapshots[index], elapsedSeconds, currentReport);
+        }
+
+        private static RpgMapWorldWeatherDigest BuildWorldWeatherDigest(
+            Func<RpgExpandedMapSpec, int, RpgMapAtmosphereSnapshot> getSnapshot,
+            float elapsedSeconds,
+            RpgMapTravelAdvisoryReport? currentReport = null)
+        {
             IReadOnlyList<RpgExpandedMapSpec> specs = RpgExpandedWorldScale.AllSpecs;
             var reports = new List<RpgMapTravelAdvisoryReport>(specs.Count);
             int hazardousCount = 0;
@@ -122,8 +140,10 @@ namespace Rpg.Soundwell
             for (int i = 0; i < specs.Count; i++)
             {
                 RpgExpandedMapSpec spec = specs[i];
-                RpgMapTravelAdvisoryReport report = BuildAdvisory(
-                    atmosphere.GetSnapshot(spec.MapId), elapsedSeconds);
+                RpgMapTravelAdvisoryReport report = currentReport.HasValue &&
+                    currentReport.Value.MapId == spec.MapId
+                        ? currentReport.Value
+                        : BuildAdvisory(getSnapshot(spec, i), elapsedSeconds);
                 reports.Add(report);
 
                 if (report.RiskLevel == RpgMapTravelRiskLevel.Hazardous)

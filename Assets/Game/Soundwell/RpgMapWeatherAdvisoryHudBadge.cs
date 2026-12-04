@@ -22,16 +22,32 @@ namespace Rpg.Soundwell
         private readonly Font _font;
         private RpgMapTravelRiskLevel _lastRiskLevel;
         private bool _lastRecommendCampfireRest;
-        private RpgMapWorldWeatherDigest _lastWorldDigest;
+        private readonly RpgMapAtmosphereSnapshot[] _digestSnapshots =
+            new RpgMapAtmosphereSnapshot[RpgExpandedWorldScale.AllSpecs.Count];
+        private RpgMapTravelAdvisoryReport _currentReport;
+        private float _digestElapsedSeconds;
+        private RpgMapWorldWeatherDigest? _lastWorldDigest;
         private bool _disposed;
 
         public bool IsDisposed => _disposed || _rootObject == null;
         public RpgMapTravelRiskLevel LastRiskLevel => _lastRiskLevel;
         public bool LastRecommendCampfireRest => _lastRecommendCampfireRest;
-        public RpgMapWorldWeatherDigest LastWorldDigest => _lastWorldDigest;
-        public int HazardousRegionCount => _lastWorldDigest.HazardousRegionCount;
-        public RpgWorldMapId SafestRegionMapId => _lastWorldDigest.SafestMapId;
-        public string WorldBulletinText => _lastWorldDigest.WorldBulletinZh ?? string.Empty;
+        public RpgMapWorldWeatherDigest LastWorldDigest
+        {
+            get
+            {
+                if (!_lastWorldDigest.HasValue)
+                {
+                    _lastWorldDigest = RpgMapWeatherTravelAdvisoryService.BuildWorldWeatherDigest(
+                        _digestSnapshots, _digestElapsedSeconds, _currentReport);
+                }
+
+                return _lastWorldDigest.Value;
+            }
+        }
+        public int HazardousRegionCount => LastWorldDigest.HazardousRegionCount;
+        public RpgWorldMapId SafestRegionMapId => LastWorldDigest.SafestMapId;
+        public string WorldBulletinText => LastWorldDigest.WorldBulletinZh ?? string.Empty;
         public string RiskLabelText => _riskPillText != null ? _riskPillText.text : string.Empty;
         public string AdvisoryText => _advisoryText != null ? _advisoryText.text : string.Empty;
         public string AmbientForecastText => _ambientForecastText != null ? _ambientForecastText.text : string.Empty;
@@ -107,32 +123,29 @@ namespace Rpg.Soundwell
             }
 
             RpgMapGrandRuntimeFacade facade = _bootstrapper.Driver.Facade;
-            _lastWorldDigest =
-                RpgMapWeatherTravelAdvisoryService.BuildWorldWeatherDigest(facade.Atmosphere, elapsedSeconds);
+            RpgWorldMapId currentMapId = facade.CurrentMapId;
+            RpgMapAtmosphereSnapshot currentSnapshot = null;
 
-            // Refresh runs every input frame. Reuse the current region's report
-            // rather than rebuilding its snapshot, advisory text and ambient windows.
-            RpgMapTravelAdvisoryReport report = default;
-            bool foundCurrentRegion = false;
-            for (int i = 0; i < _lastWorldDigest.RegionReports.Count; i++)
+            // Store the frame's weather and time, not the live service: a bulletin
+            // requested later must still describe the last refresh.
+            var specs = RpgExpandedWorldScale.AllSpecs;
+            for (int i = 0; i < specs.Count; i++)
             {
-                RpgMapTravelAdvisoryReport candidate = _lastWorldDigest.RegionReports[i];
-                if (candidate.MapId != facade.CurrentMapId)
+                RpgMapAtmosphereSnapshot snapshot = facade.Atmosphere.GetSnapshot(specs[i].MapId);
+                _digestSnapshots[i] = snapshot;
+                if (snapshot.MapId == currentMapId)
                 {
-                    continue;
+                    currentSnapshot = snapshot;
                 }
-
-                report = candidate;
-                foundCurrentRegion = true;
-                break;
             }
 
-            // Preserve the original behavior if a future map is outside the digest.
-            if (!foundCurrentRegion)
-            {
-                report = RpgMapWeatherTravelAdvisoryService.BuildAdvisory(
-                    facade.Atmosphere.GetSnapshot(facade.CurrentMapId), elapsedSeconds);
-            }
+            // The visible badge needs only the current region's full forecast.
+            currentSnapshot = currentSnapshot ?? facade.Atmosphere.GetSnapshot(currentMapId);
+            RpgMapTravelAdvisoryReport report =
+                RpgMapWeatherTravelAdvisoryService.BuildAdvisory(currentSnapshot, elapsedSeconds);
+            _currentReport = report;
+            _digestElapsedSeconds = elapsedSeconds;
+            _lastWorldDigest = null;
 
             _lastRiskLevel = report.RiskLevel;
             _lastRecommendCampfireRest = report.RecommendCampfireRest;

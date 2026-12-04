@@ -61,6 +61,56 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void WeatherAdvisoryHudBadge_DeferredBulletinUsesLastRefreshAndCachesReads()
+        {
+            var root = new GameObject("DeferredWeatherBulletin");
+            try
+            {
+                using (var boot = new RpgMapSceneBootstrapper(
+                    initialMapId: RpgWorldMapId.RedSaltHarbor,
+                    overrideTileSlices: new Sprite[] { null }))
+                using (var badge = new RpgMapWeatherAdvisoryHudBadge(root.transform, boot))
+                {
+                    var atmosphere = boot.Driver.Facade.Atmosphere;
+                    atmosphere.SetWeather(RpgWorldMapId.Soundwell, RpgMapWeatherKind.GaleStorm);
+                    atmosphere.SetWeather(RpgWorldMapId.RedSaltHarbor, RpgMapWeatherKind.Clear);
+                    var expected = RpgMapWeatherTravelAdvisoryService.BuildWorldWeatherDigest(atmosphere, 5.5f);
+                    badge.Refresh(5.5f);
+
+                    // Change two remote regions before the first read.
+                    // A lazy read of the live service would incorrectly show the new state.
+                    atmosphere.SetWeather(RpgWorldMapId.Soundwell, RpgMapWeatherKind.Clear);
+                    atmosphere.SetWeather(RpgWorldMapId.MineCamp, RpgMapWeatherKind.GaleStorm);
+                    var actual = badge.LastWorldDigest;
+                    Assert.AreEqual(expected.WorldBulletinZh, actual.WorldBulletinZh);
+                    Assert.AreEqual(expected.HazardousRegionCount, actual.HazardousRegionCount);
+                    Assert.AreEqual(expected.StealthWindowRegionCount, actual.StealthWindowRegionCount);
+                    Assert.AreEqual(expected.SafestMapId, actual.SafestMapId);
+                    Assert.AreEqual(expected.RegionReports.Count, actual.RegionReports.Count);
+                    for (int i = 0; i < actual.RegionReports.Count; i++)
+                    {
+                        var expectedRegion = expected.RegionReports[i];
+                        var region = actual.RegionReports[i];
+                        Assert.AreEqual(expectedRegion.MapId, region.MapId);
+                        Assert.AreEqual(expectedRegion.TacticalAdvisoryZh, region.TacticalAdvisoryZh);
+                        CollectionAssert.AreEqual(expectedRegion.AmbientWindows, region.AmbientWindows);
+                    }
+                    Assert.AreSame(actual.RegionReports, badge.LastWorldDigest.RegionReports);
+
+                    badge.Refresh(float.NaN);
+                    Assert.AreEqual("异象预测暂不可用", badge.AmbientForecastText);
+                    Assert.AreNotEqual(actual.WorldBulletinZh, badge.WorldBulletinText);
+                    foreach (var region in badge.LastWorldDigest.RegionReports)
+                        Assert.IsEmpty(region.AmbientWindows);
+                }
+            }
+            finally
+            {
+                Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
         public void WeatherAdvisoryHudBadge_ReflectsWeatherRiskAmbientForecastAndDisposesWithZeroLeak()
         {
             var root = new GameObject("MapWeatherAdvisoryHudBadgeTestRoot");
