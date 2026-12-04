@@ -114,9 +114,6 @@ namespace Rpg.Soundwell
             BindLog(logOlder, () => TurnLog(1));
             BindLog(logNewer, () => TurnLog(-1));
             BindLog(logClose, CloseLog);
-            LinkRow(logOlder, logClose, logNewer);
-            LinkRow(logNewer, logOlder, logClose);
-            LinkRow(logClose, logNewer, logOlder);
             logPanel.SetActive(false);
             LayoutForViewportAspect(aspect);
             Refresh();
@@ -292,8 +289,27 @@ namespace Rpg.Soundwell
             logOlderLabel.text = zh ? "◀ 更早" : "◀ Earlier";
             logNewerLabel.text = zh ? "更近 ▶" : "Later ▶";
             logCloseLabel.text = zh ? "返回" : "Back";
-            logOlder.interactable = logPage < pages - 1;
-            logNewer.interactable = logPage > 0;
+            bool canGoOlder = logPage < pages - 1;
+            bool canGoNewer = logPage > 0;
+            // UGUI immediately clears selection when the focused button loses
+            // interactability, so remember focus before changing the buttons.
+            EventSystem events = EventSystem.current;
+            GameObject selected = events != null ? events.currentSelectedGameObject : null;
+            logOlder.interactable = canGoOlder;
+            logNewer.interactable = canGoNewer;
+
+            // Explicit UGUI navigation does not skip a disabled neighbor.
+            LinkRow(logOlder, logClose, canGoNewer ? logNewer : logClose);
+            LinkRow(logNewer, canGoOlder ? logOlder : logClose, logClose);
+            LinkRow(logClose, canGoNewer ? logNewer : canGoOlder ? logOlder : null,
+                canGoOlder ? logOlder : canGoNewer ? logNewer : null);
+
+            if (events == null)
+                return;
+            if (selected == logOlder.gameObject && !canGoOlder)
+                events.SetSelectedGameObject((canGoNewer ? logNewer : logClose).gameObject);
+            else if (selected == logNewer.gameObject && !canGoNewer)
+                events.SetSelectedGameObject((canGoOlder ? logOlder : logClose).gameObject);
         }
 
         private void CycleTextSpeed()
