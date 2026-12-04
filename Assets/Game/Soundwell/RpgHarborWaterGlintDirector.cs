@@ -61,6 +61,7 @@ namespace Rpg.Soundwell
 
         private WaterGlintMood _currentMood = WaterGlintMood.Hidden;
         private WaterGlintMood? _moodOverride;
+        private RpgStageWorld _activeWorld;
         private float _elapsed;
         private float _pollTimer;
 
@@ -133,50 +134,75 @@ namespace Rpg.Soundwell
 
         private void RefreshSceneGlints()
         {
-            bool hasWorld = false;
-            bool blocked = false;
-            string worldHint = string.Empty;
-
-            var behaviours = UnityEngine.Object.FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None);
-            for (int i = 0; i < behaviours.Length; i++)
+            RpgStageWorld visibleWorld = null;
+            foreach (var world in UnityEngine.Object.FindObjectsByType<RpgStageWorld>(FindObjectsSortMode.None))
             {
-                MonoBehaviour mb = behaviours[i];
-                if (mb == null || !mb.isActiveAndEnabled || !mb.gameObject.activeInHierarchy)
-                {
+                if (!world.isActiveAndEnabled || world.IsDisposed || world.WorldRoot == null ||
+                    !world.WorldRoot.gameObject.activeInHierarchy || world.WorldCamera == null ||
+                    !world.WorldCamera.isActiveAndEnabled || world.WorldCamera.cullingMask == 0)
                     continue;
-                }
 
-                string typeName = mb.GetType().Name;
-                if (string.Equals(typeName, "SoundwellTitleBackdrop", StringComparison.Ordinal) ||
-                    string.Equals(typeName, "SoundwellEntrance", StringComparison.Ordinal) ||
-                    string.Equals(typeName, "OrkRoleEncounter", StringComparison.Ordinal) ||
-                    string.Equals(typeName, "RoleCombatView", StringComparison.Ordinal) ||
-                    string.Equals(typeName, "WhitewaterBridgeDefenseDirector", StringComparison.Ordinal))
-                {
-                    blocked = true;
-                    break;
-                }
-
-                if (string.Equals(typeName, "RpgStageWorld", StringComparison.Ordinal) ||
-                    string.Equals(typeName, "RpgLargeMapChunkRenderer", StringComparison.Ordinal) ||
-                    string.Equals(typeName, "RpgHeroWalkCycle", StringComparison.Ordinal))
-                {
-                    hasWorld = true;
-                    if (string.IsNullOrEmpty(worldHint))
-                    {
-                        worldHint = mb.gameObject.name;
-                    }
-                }
+                if (visibleWorld == null || world.WorldCamera.depth > visibleWorld.WorldCamera.depth)
+                    visibleWorld = world;
             }
 
-            if (!hasWorld || blocked)
+            _activeWorld = visibleWorld;
+            if (_activeWorld == null || IsBattleActive())
             {
                 SetGlintMood(WaterGlintMood.Hidden);
                 return;
             }
 
-            WaterGlintMood desired = _moodOverride ?? ResolveMoodFromContext(SceneManager.GetActiveScene().name, worldHint);
+            WaterGlintMood desired = _moodOverride ?? (_activeWorld is LinchaoSquareWorld town
+                ? (town.TimeOfDay == LinchaoTimeOfDay.Day ? WaterGlintMood.SunlitHarbor : WaterGlintMood.MoonlitTide)
+                : ResolveMoodFromContext(_activeWorld.WorldRoot.gameObject.scene.name, _activeWorld.WorldRoot.name));
             SetGlintMood(desired);
+        }
+
+        private static bool IsBattleActive()
+        {
+            foreach (var encounter in UnityEngine.Object.FindObjectsByType<OrkRoleEncounter>(FindObjectsSortMode.None))
+            {
+                if (encounter.isActiveAndEnabled && encounter.IsActive)
+                    return true;
+            }
+
+            foreach (var encounter in UnityEngine.Object.FindObjectsByType<WhitewaterDefenseEncounter>(FindObjectsSortMode.None))
+            {
+                if (!encounter.isActiveAndEnabled || !encounter.IsActive)
+                    continue;
+                var party = encounter.GetComponent<OrkPartyBridge>();
+                if (party != null && party.BattleInProgress)
+                    return true;
+            }
+
+            return false;
+        }
+
+        private bool HasWaterUnderGlint(Vector2 anchor)
+        {
+            if (_activeWorld == null)
+                return true; // allow explicit UI previews with no world
+            Camera view = _activeWorld.WorldCamera;
+            Transform root = _activeWorld.WorldRoot;
+            if (view == null || root == null || _activeWorld.IsDisposed)
+                return false;
+
+            Rect viewport = view.rect;
+            if (!viewport.Contains(anchor) || viewport.width <= 0f || viewport.height <= 0f)
+                return false;
+
+            var normalized = new Vector2((anchor.x - viewport.x) / viewport.width,
+                (anchor.y - viewport.y) / viewport.height);
+            Ray ray = view.ViewportPointToRay(new Vector3(normalized.x, normalized.y, 0f));
+            var worldPlane = new Plane(root.forward, root.position);
+            if (!worldPlane.Raycast(ray, out float distance))
+                return false;
+
+            Vector3 local = root.InverseTransformPoint(ray.GetPoint(distance));
+            int x = Mathf.FloorToInt(local.x);
+            int y = Mathf.FloorToInt(local.y);
+            return _activeWorld.Map.IsWater(x, y) && !_activeWorld.Map.IsBridge(x, y);
         }
 
         public static WaterGlintMood ResolveMoodFromContext(string sceneName, string worldHint)
@@ -207,10 +233,7 @@ namespace Rpg.Soundwell
         public void SetMoodOverride(WaterGlintMood? mood)
         {
             _moodOverride = mood;
-            if (mood.HasValue)
-            {
-                SetGlintMood(mood.Value);
-            }
+            RefreshSceneGlints();
         }
 
         public void EnsureVisualsBuilt()
@@ -292,7 +315,7 @@ namespace Rpg.Soundwell
                 g.Rect.anchoredPosition = Vector2.zero;
 
                 Color c = glintTint;
-                c.a = g.BaseAlpha * sparkle;
+                c.a = HasWaterUnderGlint(g.NormalizedPos) ? g.BaseAlpha * sparkle : 0f;
                 g.Image.color = c;
             }
 

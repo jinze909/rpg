@@ -1,3 +1,4 @@
+using System.Reflection;
 using NUnit.Framework;
 using Rpg.Soundwell;
 using UnityEngine;
@@ -28,6 +29,55 @@ namespace Rpg.Tests.Editor
             if (_host != null)
             {
                 UnityEngine.Object.DestroyImmediate(_host);
+            }
+        }
+
+        [Test]
+        public void SceneGlints_TrackOpenWaterInsteadOfDryGround()
+        {
+            var owner = new GameObject("Linchao water glint test");
+            LinchaoSquareWorld town = null;
+            try
+            {
+                town = LinchaoSquareWorld.Attach(owner.transform, owner.transform);
+                Assert.That(town, Is.Not.Null);
+                var refresh = typeof(RpgHarborWaterGlintDirector).GetMethod("RefreshSceneGlints",
+                    BindingFlags.Instance | BindingFlags.NonPublic);
+                var waterUnder = typeof(RpgHarborWaterGlintDirector).GetMethod("HasWaterUnderGlint",
+                    BindingFlags.Instance | BindingFlags.NonPublic);
+                Assert.That(refresh, Is.Not.Null);
+                Assert.That(waterUnder, Is.Not.Null);
+                refresh.Invoke(_director, null);
+                Assert.That(_director.CurrentMood, Is.EqualTo(WaterGlintMood.SunlitHarbor));
+
+                Camera camera = town.WorldCamera;
+                camera.rect = new Rect(0f, 0f, 1f, 1f);
+                bool sawWet = false, sawDry = false;
+                for (int y = 1; y < town.Map.Height - 1 && (!sawWet || !sawDry); y++)
+                for (int x = 1; x < town.Map.Width - 1 && (!sawWet || !sawDry); x++)
+                {
+                    if (town.Map.IsBridge(x, y))
+                        continue;
+                    bool wet = town.Map.IsWater(x, y);
+                    if ((wet && sawWet) || (!wet && sawDry))
+                        continue;
+                    Vector3 cell = town.WorldRoot.TransformPoint(new Vector3(x + 0.5f, y + 0.5f, 0f));
+                    camera.transform.position = new Vector3(cell.x, cell.y, camera.transform.position.z);
+                    bool shown = (bool)waterUnder.Invoke(_director, new object[] { new Vector2(0.5f, 0.5f) });
+                    Assert.That(shown, Is.EqualTo(wet), "The same screen point can move from water to land.");
+                    sawWet |= wet;
+                    sawDry |= !wet;
+                }
+                Assert.That(sawWet && sawDry, Is.True);
+
+                town.Dispose();
+                refresh.Invoke(_director, null);
+                Assert.That(_director.CurrentMood, Is.EqualTo(WaterGlintMood.Hidden));
+            }
+            finally
+            {
+                town?.Dispose();
+                UnityEngine.Object.DestroyImmediate(owner);
             }
         }
 
