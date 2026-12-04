@@ -9,7 +9,8 @@ namespace Rpg.Soundwell
         Talk,
         Inspect,
         Enter,
-        Activate
+        Activate,
+        RingBell
     }
 
     /// <summary>
@@ -42,6 +43,7 @@ namespace Rpg.Soundwell
         private Texture2D _trimTexture;
 
         private Transform _worldTarget;
+        private Camera _sceneWorldCamera;
         private RectTransform _uiTarget;
         private readonly Vector3[] _cornerBuffer = new Vector3[4];
         private InteractPromptKind _currentKind = InteractPromptKind.Inspect;
@@ -176,7 +178,21 @@ namespace Rpg.Soundwell
 
         public void ShowForWorldTarget(Transform target, InteractPromptKind kind, string customLabel = null)
         {
+            SetWorldTarget(target, kind, customLabel, null);
+        }
+
+        // The scene has already gated the prompt with its authoritative
+        // interaction and combat state. Use its camera and avoid global scans.
+        public void ShowForSceneWorldTarget(Transform target, Camera sceneCamera, InteractPromptKind kind)
+        {
+            if (sceneCamera == null) return;
+            SetWorldTarget(target, kind, null, sceneCamera);
+        }
+
+        private void SetWorldTarget(Transform target, InteractPromptKind kind, string customLabel, Camera sceneCamera)
+        {
             _worldTarget = target;
+            _sceneWorldCamera = sceneCamera;
             _uiTarget = null;
             if (target == null)
             {
@@ -192,6 +208,7 @@ namespace Rpg.Soundwell
         {
             _uiTarget = target;
             _worldTarget = null;
+            _sceneWorldCamera = null;
             if (target == null)
             {
                 HidePrompt();
@@ -202,9 +219,16 @@ namespace Rpg.Soundwell
             StepPrompt(0f);
         }
 
+        public void HideWorldTarget(Transform target)
+        {
+            if (ReferenceEquals(_worldTarget, target))
+                HidePrompt();
+        }
+
         public void HidePrompt()
         {
             _worldTarget = null;
+            _sceneWorldCamera = null;
             _uiTarget = null;
             _currentLabel = string.Empty;
             _usingCustomLabel = false;
@@ -217,7 +241,8 @@ namespace Rpg.Soundwell
 
         public void StepPrompt(float deltaTime)
         {
-            if ((_worldTarget == null && _uiTarget == null) || IsBattleActive())
+            if ((_worldTarget == null && _uiTarget == null) ||
+                (_sceneWorldCamera == null && IsBattleActive()))
             {
                 if (_bubbleRect != null && _bubbleRect.gameObject.activeSelf)
                 {
@@ -276,6 +301,11 @@ namespace Rpg.Soundwell
                     accentColor = new Color(0.56f, 0.88f, 0.96f, 1f);
                     break;
 
+                case InteractPromptKind.RingBell:
+                    label = chinese ? "摇铃" : "RING BELL";
+                    accentColor = new Color(0.98f, 0.84f, 0.44f, 1f);
+                    break;
+
                 case InteractPromptKind.Activate:
                     label = chinese ? "启动" : "ACTIVATE";
                     accentColor = new Color(0.54f, 0.92f, 0.66f, 1f);
@@ -313,6 +343,7 @@ namespace Rpg.Soundwell
 
         public void CleanupVisuals()
         {
+            _sceneWorldCamera = null;
             _worldTarget = null;
             _uiTarget = null;
             _currentLabel = string.Empty;
@@ -389,10 +420,14 @@ namespace Rpg.Soundwell
                 return false;
             }
 
-            RpgStageWorld visibleWorld = RpgStageWorld.FindVisibleWorld();
-            Camera cam = visibleWorld != null && visibleWorld.WorldCamera != null
-                ? visibleWorld.WorldCamera
-                : Camera.main;
+            Camera cam = _sceneWorldCamera;
+            if (cam == null)
+            {
+                RpgStageWorld visibleWorld = RpgStageWorld.FindVisibleWorld();
+                cam = visibleWorld != null && visibleWorld.WorldCamera != null
+                    ? visibleWorld.WorldCamera
+                    : Camera.main;
+            }
             if (cam == null)
             {
                 return false;
@@ -405,7 +440,7 @@ namespace Rpg.Soundwell
             }
 
             screenPos = new Vector2(projected.x, projected.y);
-            return true;
+            return _sceneWorldCamera == null || cam.pixelRect.Contains(screenPos);
         }
 
         private RawImage CreateTrimStrip(string name, Transform parent, Vector2 anchorMin, Vector2 anchorMax, Vector2 pivot)
