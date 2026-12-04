@@ -497,7 +497,13 @@ namespace Rpg.Soundwell
                 SoundwellUiLocalization.Get("action.open_gate_focus"), 5, gate);
             gateButtonLabel = gateButton.GetComponentInChildren<Text>();
             menuStatus = AddLabel(actionCanvas.transform, "",
-                14, Cloth, new Vector2(-270f, 220f), new Vector2(360f, 32f));
+                14, Cloth, Vector2.zero, new Vector2(244f, 32f));
+            menuStatus.gameObject.name = "Soundwell action focus hint";
+            var focusHintRect = menuStatus.rectTransform;
+            focusHintRect.anchorMin = focusHintRect.anchorMax = new Vector2(0f, 1f);
+            focusHintRect.pivot = new Vector2(0f, 1f);
+            focusHintRect.anchoredPosition = new Vector2(18f, -14f);
+            menuStatus.alignment = TextAnchor.MiddleLeft;
             menuStatus.resizeTextForBestFit = true;
             menuStatus.resizeTextMinSize = 11;
             menuStatus.resizeTextMaxSize = 14;
@@ -507,9 +513,10 @@ namespace Rpg.Soundwell
             languageButton = CreateActionButton(actionCanvas.transform, "Language", "", 7,
                 SoundwellUiLocalization.Toggle);
             var langRect = (RectTransform)languageButton.transform;
-            langRect.anchorMin = langRect.anchorMax = new Vector2(0.5f, 1f);
-            langRect.pivot = new Vector2(0.5f, 1f);
-            langRect.anchoredPosition = new Vector2(120f, -14f);
+            // Reserve the center strip for the world-space trial heading.
+            langRect.anchorMin = langRect.anchorMax = new Vector2(1f, 1f);
+            langRect.pivot = new Vector2(1f, 1f);
+            langRect.anchoredPosition = new Vector2(-18f, -14f);
             langRect.sizeDelta = new Vector2(138f, 34f);
             Localize(languageButton.GetComponentInChildren<Text>(), "action.language");
             SoundwellUiLocalization.Changed += RefreshLocalizedLabels;
@@ -1179,13 +1186,15 @@ namespace Rpg.Soundwell
                 statusRect.pivot = new Vector2(0.5f, 0f);
                 statusRect.anchoredPosition = new Vector2(0f, 202f);
                 statusRect.sizeDelta = new Vector2(Mathf.Min(435f, contentWidth), 36f);
+                menuStatus.alignment = TextAnchor.MiddleCenter;
             }
             else
             {
                 statusRect.anchorMin = statusRect.anchorMax = new Vector2(0f, 1f);
                 statusRect.pivot = new Vector2(0f, 1f);
-                statusRect.anchoredPosition = new Vector2(20f, -15f);
-                statusRect.sizeDelta = new Vector2(440f, 34f);
+                statusRect.anchoredPosition = new Vector2(18f, -14f);
+                statusRect.sizeDelta = new Vector2(Mathf.Min(244f, contentWidth), 32f);
+                menuStatus.alignment = TextAnchor.MiddleLeft;
             }
         }
 
