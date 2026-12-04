@@ -80,6 +80,42 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void ToastExpiresWithoutClearingRecentHistory()
+        {
+            var root = new GameObject("Map status toast duration");
+            var driver = root.AddComponent<RpgMapRuntimeDriver>();
+            RpgMapStatusOverlayHud hud = null;
+            float age = 0f;
+            try
+            {
+                driver.Initialize(overrideMap: RpgWorldMapId.Soundwell, overrideTileSlices: new Sprite[] { null });
+                hud = new RpgMapStatusOverlayHud(root.transform, () => driver.LastToastTime + age);
+                var record = typeof(RpgMapRuntimeDriver).GetMethod("RecordToast",
+                    System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+                Assert.That(record, Is.Not.Null);
+                record.Invoke(driver, new object[] { "进入片区", "声井入口" });
+                Assert.That(hud.SyncFromDriver(driver), Is.True);
+                Assert.That(hud.ToastReadout, Is.EqualTo("进入片区：声井入口"));
+                Assert.That(hud.IsToastVisible, Is.True);
+                age = 3.99f;
+                hud.SyncFromDriver(driver);
+                Assert.That(hud.IsToastVisible, Is.True);
+                age = 4.1f;
+                hud.SyncFromDriver(driver);
+                Assert.That(hud.IsToastVisible, Is.False);
+                Assert.That(hud.ToastReadout, Is.Empty);
+                Assert.That(driver.RecentToasts.Count, Is.EqualTo(1));
+                Assert.That(driver.RecentToasts[0], Is.EqualTo("进入片区：声井入口"));
+            }
+            finally
+            {
+                hud?.Dispose();
+                driver.Shutdown();
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
         public void StatusOverlayHud_SyncsDistrictClockWaypointEconomyAndDisposesCleanly()
         {
             var root = new GameObject("MapStatusOverlayHudTestRoot");
