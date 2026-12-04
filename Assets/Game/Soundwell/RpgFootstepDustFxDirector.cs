@@ -15,8 +15,10 @@ namespace Rpg.Soundwell
     /// <summary>
     /// Renders crisp, point-filtered 7x5 pixel footstep dust puffs behind the player's feet
     /// during overworld exploration, with surface-aware tints (sunlit stone, timber bridge,
-    /// shore mist, moonlit slate). Completely non-blocking (no GraphicRaycaster, raycastTarget = false),
-    /// fixed-pool zero-GC stepping, and auto-hides in combat or when no stage world is visible.
+    /// shore mist, moonlit slate). Tracks RpgStageWorld.PlayerWorldPosition via the shared
+    /// RpgStageWorld.FindVisibleWorld() registry so camera reframing never emits phantom dust.
+    /// Completely non-blocking (no GraphicRaycaster, raycastTarget = false), fixed-pool zero-GC
+    /// stepping, and auto-hides in combat or when no stage world is visible.
     /// </summary>
     public sealed class RpgFootstepDustFxDirector : MonoBehaviour
     {
@@ -52,9 +54,8 @@ namespace Rpg.Soundwell
         private readonly List<DustPuff> _pool = new List<DustPuff>(PoolCapacity);
 
         private RpgStageWorld _activeWorld;
-        private Transform _trackedFocus;
-        private Vector3 _lastFocusWorldPos;
-        private bool _hasLastFocusPos;
+        private Vector3 _lastHeroWorldPos;
+        private bool _hasLastHeroPos;
         private float _accumulatedStride;
         private float _pollTimer;
         private int _nextPoolIndex;
@@ -187,66 +188,65 @@ namespace Rpg.Soundwell
 
         public void RefreshActiveWorld()
         {
-            RpgStageWorld visibleWorld = null;
-            foreach (var world in UnityEngine.Object.FindObjectsByType<RpgStageWorld>(FindObjectsSortMode.None))
-            {
-                if (!world.isActiveAndEnabled || world.IsDisposed || world.WorldRoot == null ||
-                    !world.WorldRoot.gameObject.activeInHierarchy || world.WorldCamera == null ||
-                    !world.WorldCamera.isActiveAndEnabled || world.WorldCamera.cullingMask == 0)
-                {
-                    continue;
-                }
-
-                if (visibleWorld == null || world.WorldCamera.depth >= visibleWorld.WorldCamera.depth)
-                {
-                    visibleWorld = world;
-                }
-            }
+            RpgStageWorld visibleWorld = RpgStageWorld.FindVisibleWorld();
 
             if (visibleWorld == null || IsBattleActive())
             {
                 _activeWorld = null;
-                _trackedFocus = null;
-                _hasLastFocusPos = false;
+                _hasLastHeroPos = false;
                 _accumulatedStride = 0f;
                 ClearActivePuffs();
                 return;
             }
 
-            if (_activeWorld != visibleWorld || _trackedFocus != visibleWorld.CameraFocus)
+            if (_activeWorld != visibleWorld)
             {
                 _activeWorld = visibleWorld;
-                _trackedFocus = visibleWorld.CameraFocus;
-                _hasLastFocusPos = false;
+                _hasLastHeroPos = false;
                 _accumulatedStride = 0f;
             }
         }
 
         public void StepWorldTracking(float deltaTime)
         {
-            if (_activeWorld == null || _activeWorld.IsDisposed || _trackedFocus == null ||
+            if (_activeWorld == null || _activeWorld.IsDisposed ||
                 _activeWorld.WorldCamera == null || !_activeWorld.WorldCamera.isActiveAndEnabled)
             {
                 return;
             }
 
-            Vector3 currentPos = _trackedFocus.position;
-            if (!IsFinite(currentPos))
+            // CameraFocus moves during scene reframing; track the actual visible hero instead.
+            Vector3 currentPos = _activeWorld.PlayerWorldPosition;
+            if (!IsFinite(currentPos) || currentPos == Vector3.zero)
+            {
+                _hasLastHeroPos = false;
+                _accumulatedStride = 0f;
+                return;
+            }
+
+            StepTrackedWorldPosition(currentPos);
+        }
+
+        public void StepTrackedWorldPosition(Vector3 currentPos)
+        {
+            if (_activeWorld == null || _activeWorld.IsDisposed ||
+                _activeWorld.WorldCamera == null || !_activeWorld.WorldCamera.isActiveAndEnabled ||
+                !IsFinite(currentPos))
             {
                 return;
             }
 
-            if (!_hasLastFocusPos)
+            if (!_hasLastHeroPos)
             {
-                _lastFocusWorldPos = currentPos;
-                _hasLastFocusPos = true;
+                _lastHeroWorldPos = currentPos;
+                _hasLastHeroPos = true;
                 return;
             }
 
-            Vector3 delta = currentPos - _lastFocusWorldPos;
+            Vector3 delta = currentPos - _lastHeroWorldPos;
             delta.z = 0f;
             float dist = delta.magnitude;
-            _lastFocusWorldPos = currentPos;
+            _lastHeroWorldPos = currentPos;
 
             if (dist <= 0.0001f)
             {
@@ -389,8 +389,7 @@ namespace Rpg.Soundwell
         public void CleanupVisuals()
         {
             _activeWorld = null;
-            _trackedFocus = null;
-            _hasLastFocusPos = false;
+            _hasLastHeroPos = false;
             _accumulatedStride = 0f;
             _pool.Clear();
 
@@ -468,7 +467,7 @@ namespace Rpg.Soundwell
 
         private static bool IsBattleActive()
         {
-            foreach (var encounter in UnityEngine.Object.FindObjectsByType<OrkRoleEncounter>(FindObjectsSortMode.None))
+            foreach (var encounter in UnityEngine.Object.FindObjectsByType<OrkRoleEncounter>())
             {
                 if (encounter.isActiveAndEnabled && encounter.IsActive)
                 {
@@ -476,7 +475,7 @@ namespace Rpg.Soundwell
                 }
             }
 
-            foreach (var encounter in UnityEngine.Object.FindObjectsByType<WhitewaterDefenseEncounter>(FindObjectsSortMode.None))
+            foreach (var encounter in UnityEngine.Object.FindObjectsByType<WhitewaterDefenseEncounter>())
             {
                 if (!encounter.isActiveAndEnabled || !encounter.IsActive)
                 {

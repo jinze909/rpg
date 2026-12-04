@@ -102,46 +102,52 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
-        public void LiveWorldMovement_EmitsDustOnWalkAndHidesWhenWorldDisposed()
+        public void WorldTracking_IgnoresCameraReframingEmitsOnHeroStrideAndClearsOnDispose()
         {
-            var owner = new GameObject("Linchao footstep dust test");
-            LinchaoSquareWorld town = null;
+            LinchaoTownWalk walk = null;
             try
             {
-                town = LinchaoSquareWorld.Attach(owner.transform, owner.transform);
+                walk = LinchaoTownWalk.Begin(_host.transform, "Footstep hero tracking test",
+                    M02HarborTown.StartMarker, M02HarborTown.HarborOfficeDoorMarker,
+                    "Reach the harbor office", "前往港务署", () => { }, holdWorldOnArrival: true);
+                Assert.That(walk, Is.Not.Null);
+                var town = walk.World;
                 Assert.That(town, Is.Not.Null);
-                Assert.That(town.CameraFocus, Is.Not.Null);
+                Assert.That(town.PlayerWorldPosition, Is.Not.EqualTo(Vector3.zero));
 
                 town.WorldCamera.rect = new Rect(0f, 0f, 1f, 1f);
-                Vector3 focusPos = town.CameraFocus.position;
+                Vector3 heroPos = town.PlayerWorldPosition;
                 town.WorldCamera.transform.position = new Vector3(
-                    focusPos.x, focusPos.y, town.WorldCamera.transform.position.z);
+                    heroPos.x, heroPos.y, town.WorldCamera.transform.position.z);
 
                 _director.RefreshActiveWorld();
                 _director.StepWorldTracking(0.05f);
                 Assert.That(_director.ActivePuffCount, Is.EqualTo(0));
 
-                // Move focus by more than one stride to trigger a footstep dust puff.
-                town.CameraFocus.position = focusPos + new Vector3(0.8f, 0f, 0f);
+                // Reframing CameraFocus alone must not emit phantom footsteps.
+                town.CameraFocus.position += new Vector3(0.85f, 0f, 0f);
                 _director.StepWorldTracking(0.05f);
+                Assert.That(_director.ActivePuffCount, Is.EqualTo(0));
+
+                // Real hero stride emits a dust puff.
+                _director.StepTrackedWorldPosition(heroPos + new Vector3(0.8f, 0f, 0f));
                 Assert.That(_director.ActivePuffCount, Is.EqualTo(1));
                 Assert.That(_director.IsOverlayVisible, Is.True);
 
                 // Large teleport jump must not spawn spurious dust.
-                town.CameraFocus.position = focusPos + new Vector3(12f, 0f, 0f);
-                _director.StepWorldTracking(0.05f);
+                _director.StepTrackedWorldPosition(heroPos + new Vector3(12f, 0f, 0f));
                 Assert.That(_director.ActivePuffCount, Is.EqualTo(1));
 
                 // Disposing the stage world clears and hides active puffs.
-                town.Dispose();
+                walk.Release();
+                walk = null;
                 _director.RefreshActiveWorld();
                 Assert.That(_director.ActivePuffCount, Is.EqualTo(0));
                 Assert.That(_director.IsOverlayVisible, Is.False);
             }
             finally
             {
-                town?.Dispose();
-                UnityEngine.Object.DestroyImmediate(owner);
+                walk?.Release();
             }
         }
     }
