@@ -313,6 +313,7 @@ namespace Rpg.Soundwell
             // needs room for a defence and a few attacks before it can end.
             SetHealth(hero, BridgeHeroHealth, BridgeHeroHealth);
             SetHealth(enemy, BridgeEnemyHealth, BridgeEnemyHealth);
+            RpgCombatFeedbackVignetteDirector.Instance?.CancelAll();
             previousHeroHp = BridgeHeroHealth;
             previousEnemyHp = BridgeEnemyHealth;
             commandReadyAt = 0f;
@@ -365,6 +366,7 @@ namespace Rpg.Soundwell
             bool braced = now - guardStartedAt < ExchangeSeconds || party.Members[0].Battle.Defending;
             if (heroHp < previousHeroHp || enemyHp < previousEnemyHp)
                 stage?.PlayDefenseContact(now - guardStartedAt < ExchangeSeconds && heroHp < previousHeroHp);
+            RpgCombatFeedbackVignetteDirector.Instance?.PresentHeroHealth(previousHeroHp, heroHp, BridgeHeroHealth);
             if (heroHp < previousHeroHp)
                 ShowHit(heroCard, previousHeroHp - heroHp, braced, true);
             if (enemyHp < previousEnemyHp)
@@ -667,7 +669,10 @@ namespace Rpg.Soundwell
         private void StopWithReason(string reason)
         {
             if (active)
+            {
                 LastStopReason = reason;
+                RpgCombatFeedbackVignetteDirector.Instance?.CancelAll();
+            }
             active = false;
             retryArmed = false;
             commandSubmitFence = false;

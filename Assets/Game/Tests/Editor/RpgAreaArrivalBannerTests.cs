@@ -33,6 +33,32 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void TrialArrival_ClearsWhenRoleCombatClaimsPresentation()
+        {
+            var roleHost = new GameObject("Role encounter presentation");
+            try
+            {
+                var flags = BindingFlags.Instance | BindingFlags.NonPublic;
+                var trigger = typeof(RpgAreaArrivalBannerDirector).GetMethod("TryTriggerForScene", flags);
+                var dismiss = typeof(RpgAreaArrivalBannerDirector).GetMethod("DismissTrialBannerForRoleEncounter", flags);
+                Assert.That(trigger, Is.Not.Null);
+                Assert.That(dismiss, Is.Not.Null);
+                trigger.Invoke(_director, new object[] { SoundwellEntrance.SceneName });
+                _director.StepAnimation(0.5f);
+                Assert.That(_director.IsBannerVisible, Is.True);
+
+                roleHost.AddComponent<OrkRoleEncounter>();
+                dismiss.Invoke(_director, null);
+                Assert.That(_director.IsBannerVisible, Is.False);
+                Assert.That(_director.CurtainAlpha, Is.Zero);
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(roleHost);
+            }
+        }
+
+        [Test]
         public void StoryArea_AnnouncesLinchaoOnceWithoutLoadingAnotherScene()
         {
             var root = new GameObject("Linchao arrival test");
