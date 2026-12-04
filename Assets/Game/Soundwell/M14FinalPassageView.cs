@@ -45,6 +45,8 @@ namespace Rpg.Soundwell
         private bool submitting;
         private bool handlingChoice;
         private bool refreshing;
+        private bool civilianCountsChanged;
+        private M14CivilianCounts? shownCivilianCounts;
         private bool disposed;
         private SoundwellDialoguePager pager;
 
@@ -177,13 +179,15 @@ namespace Rpg.Soundwell
             SoundwellUiTheme.ApplyViewportAspectScale(panel, aspect);
         }
 
-        public void Refresh()
+        public void Refresh() => Refresh(null);
+
+        private void Refresh(M14CivilianCounts? updatedCounts)
         {
             if (disposed || refreshing || IsDestroyedExternally()) return;
             refreshing = true;
             try
             {
-                RefreshCore();
+                RefreshCore(updatedCounts);
             }
             finally
             {
@@ -191,7 +195,7 @@ namespace Rpg.Soundwell
             }
         }
 
-        private void RefreshCore()
+        private void RefreshCore(M14CivilianCounts? updatedCounts)
         {
             bool zh = SoundwellUiLocalization.Language == SoundwellUiLocalization.Chinese;
             Font font = SoundwellUiLocalization.PresentationFont(latinFont);
@@ -245,14 +249,20 @@ namespace Rpg.Soundwell
 
                 case M14Phase.CivilianExitVerification:
                     heading.text = zh ? "M14 · 核实平民自愿进退人数" : "M14 · VERIFY VOLUNTARY CIVILIAN EXIT";
-                    M14CivilianCounts counts = readCivilianCounts();
+                    M14CivilianCounts counts = updatedCounts ?? readCivilianCounts();
                     if (disposed || IsDestroyedExternally()) return;
+                    shownCivilianCounts = counts;
                     body.text = zh
                         ? "开门或挂旗不等于全员解放。当前核点：自愿登船 " + counts.Departing +
                           " 人，自愿留驻 " + counts.Staying + " 人，留票待定 " + counts.Undecided + " 人。"
                         : "Opening a gate does not auto-count liberation. Counts: " + counts.Departing +
                           " departing, " + counts.Staying + " staying, " + counts.Undecided + " holding tickets.";
-                    ShowChoice(0, zh ? "核实登记进退人数并推进" : "Verify counts & continue");
+                    if (civilianCountsChanged)
+                        body.text += zh ? "\n名单刚有变动，请复核新人数。"
+                                        : "\nThe count changed. Review these updated numbers.";
+                    ShowChoice(0, civilianCountsChanged
+                        ? (zh ? "确认更新后的人数" : "Confirm the updated count")
+                        : (zh ? "核实登记进退人数并推进" : "Verify counts & continue"));
                     FocusFirstInteractable();
                     break;
 
@@ -384,9 +394,18 @@ namespace Rpg.Soundwell
                     if (index == 0)
                     {
                         M14CivilianCounts counts = readCivilianCounts();
-                        if (CanApplyChoice(index, M14Phase.CivilianExitVerification) &&
-                            session.TryVerifyCivilianExit(
-                                counts.Departing, counts.Staying, counts.Undecided))
+                        if (!CanApplyChoice(index, M14Phase.CivilianExitVerification)) return;
+                        // Never settle a census the player has not seen.
+                        if (!shownCivilianCounts.HasValue ||
+                            counts.Departing != shownCivilianCounts.Value.Departing ||
+                            counts.Staying != shownCivilianCounts.Value.Staying ||
+                            counts.Undecided != shownCivilianCounts.Value.Undecided)
+                        {
+                            civilianCountsChanged = true;
+                            Refresh(counts);
+                            return;
+                        }
+                        if (session.TryVerifyCivilianExit(counts.Departing, counts.Staying, counts.Undecided))
                             Refresh();
                     }
                     break;

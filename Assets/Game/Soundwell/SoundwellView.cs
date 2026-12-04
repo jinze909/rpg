@@ -1186,13 +1186,15 @@ namespace Rpg.Soundwell
                 statusRect.pivot = new Vector2(0.5f, 0f);
                 statusRect.anchoredPosition = new Vector2(0f, 202f);
                 statusRect.sizeDelta = new Vector2(Mathf.Min(435f, contentWidth), 36f);
+                menuStatus.alignment = TextAnchor.MiddleCenter;
             }
             else
             {
                 statusRect.anchorMin = statusRect.anchorMax = new Vector2(0f, 1f);
                 statusRect.pivot = new Vector2(0f, 1f);
-                statusRect.anchoredPosition = new Vector2(20f, -15f);
-                statusRect.sizeDelta = new Vector2(440f, 34f);
+                statusRect.anchoredPosition = new Vector2(18f, -14f);
+                statusRect.sizeDelta = new Vector2(Mathf.Min(244f, contentWidth), 32f);
+                menuStatus.alignment = TextAnchor.MiddleLeft;
             }
         }
 
