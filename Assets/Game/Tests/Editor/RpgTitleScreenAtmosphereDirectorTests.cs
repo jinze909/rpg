@@ -40,7 +40,7 @@ namespace Rpg.Tests.Editor
             Assert.That(_director.AtmosphereCanvas, Is.Not.Null);
             Assert.That(_director.AtmosphereCanvas.renderMode, Is.EqualTo(RenderMode.ScreenSpaceOverlay));
             Assert.That(_director.AtmosphereCanvas.isRootCanvas, Is.True);
-            Assert.That(_director.AtmosphereCanvas.sortingOrder, Is.EqualTo(5));
+            Assert.That(_director.AtmosphereCanvas.sortingOrder, Is.EqualTo(-5));
             Assert.That(_director.AtmosphereCanvas.GetComponent<GraphicRaycaster>(), Is.Null);
             Assert.That(_director.ActiveMoteCount, Is.EqualTo(RpgTitleScreenAtmosphereDirector.MotePoolSize));
 

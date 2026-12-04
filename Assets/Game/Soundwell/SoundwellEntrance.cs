@@ -602,6 +602,7 @@ namespace Rpg.Soundwell
 
         private void OnDestroy()
         {
+            RpgTitleScreenAtmosphereDirector.Instance?.HideAtmosphere();
             HideCheckpointSeal();
             if (checkpointLoading && Maki.Initialized)
                 Maki.SaveGame.GameLoaded -= OnCheckpointLoaded;
@@ -833,8 +834,27 @@ namespace Rpg.Soundwell
             return image;
         }
 
+        private void RefreshTitleAtmosphere()
+        {
+            var atmosphere = RpgTitleScreenAtmosphereDirector.Instance;
+            if (atmosphere == null)
+                return;
+
+            bool titleVisible = entryCanvas != null && entryCanvas.isActiveAndEnabled &&
+                currentPrelude == null && currentMemorial == null && trialLoad == null && !checkpointLoading;
+            if (titleVisible && !atmosphere.IsAtmosphereActive)
+            {
+                atmosphere.SetAtmosphereMood(TitleAtmosphereMood.HarborDusk, Screen.width, Screen.height);
+            }
+            else if (!titleVisible && atmosphere.IsAtmosphereActive)
+            {
+                atmosphere.HideAtmosphere();
+            }
+        }
+
         private void Update()
         {
+            RefreshTitleAtmosphere();
             // Keep ownership of the story objects without polling the hidden Entry UI.
             if (currentPrelude != null || currentMemorial != null)
                 return;
@@ -898,6 +918,7 @@ namespace Rpg.Soundwell
             // Disable the whole menu to prevent hidden Selectables from
             // retaining focus or intercepting pointer/gamepad Submit.
             entryCanvas.gameObject.SetActive(false);
+            RpgTitleScreenAtmosphereDirector.Instance?.HideAtmosphere();
             var scene = new GameObject("S00 Whitewater Bridge · playable opening");
             scene.transform.SetParent(transform, false);
             currentPrelude = scene.AddComponent<WhitewaterPrelude>();
@@ -1035,6 +1056,7 @@ namespace Rpg.Soundwell
             formationButton.interactable = false;
             languageButton.interactable = false;
             prologueButton.interactable = false;
+            RpgTitleScreenAtmosphereDirector.Instance?.HideAtmosphere();
             trialLoad = SceneManager.LoadSceneAsync(SceneName);
             return trialLoad;
         }

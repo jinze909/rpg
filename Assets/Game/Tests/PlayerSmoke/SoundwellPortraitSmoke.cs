@@ -37,6 +37,20 @@ namespace Rpg.Soundwell
                 Fail($"Expected {Width}x{Height}, got {Screen.width}x{Screen.height}.");
                 yield break;
             }
+            var atmosphere = RpgTitleScreenAtmosphereDirector.Instance;
+            yield return WaitFor(() => atmosphere != null && atmosphere.IsAtmosphereActive);
+            var entryButton = GameObject.Find("Enter Soundwell button");
+            var entryCanvas = entryButton != null ? entryButton.GetComponentInParent<Canvas>() : null;
+            if (atmosphere == null || !atmosphere.IsAtmosphereActive ||
+                atmosphere.ActiveMoteCount <= 0 || entryCanvas == null ||
+                atmosphere.AtmosphereCanvas.sortingOrder >= entryCanvas.sortingOrder ||
+                atmosphere.AtmosphereCanvas.GetComponent<UnityEngine.UI.GraphicRaycaster>() != null)
+            {
+                Fail("The title atmosphere must be visible behind the real menu and not block it.");
+                yield break;
+            }
+            yield return new WaitForEndOfFrame();
+            Capture(Path.ChangeExtension(screenshot, "title.png"));
             yield return FindFirstObjectByType<SoundwellEntrance>().OpenTrial();
             yield return WaitFor(() => FindFirstObjectByType<OrkPartyBridge>()?.IsReady == true &&
                 FindFirstObjectByType<SoundwellTrial>()?.IsReady == true);
@@ -48,6 +62,12 @@ namespace Rpg.Soundwell
                 yield break;
             }
             yield return null;
+            if (atmosphere.IsAtmosphereActive)
+            {
+                Fail("The title atmosphere leaked into the actual trial.");
+                yield break;
+            }
+            Debug.Log("RPG_TITLE_ATMOSPHERE_VALIDATED");
             if (!CanHitBackButton())
             {
                 Fail("The exploration Back button is outside the viewport or blocked.");

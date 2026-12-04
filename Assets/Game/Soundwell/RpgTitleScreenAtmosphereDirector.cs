@@ -21,7 +21,7 @@ namespace Rpg.Soundwell
     public sealed class RpgTitleScreenAtmosphereDirector : MonoBehaviour
     {
         public const int MotePoolSize = 20;
-        private const int AtmosphereSortingOrder = 5;
+        private const int AtmosphereSortingOrder = -5; // Behind the title controls (order 0).
         private const float MaxGlowAlpha = 0.16f;
         private const float MinGlowAlpha = 0.06f;
 
