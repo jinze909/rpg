@@ -1,3 +1,4 @@
+using System.Reflection;
 using NUnit.Framework;
 using Rpg.Soundwell;
 using UnityEngine;
@@ -36,6 +37,30 @@ namespace Rpg.Tests.Editor
             if (_host != null)
             {
                 UnityEngine.Object.DestroyImmediate(_host);
+            }
+        }
+
+        [Test]
+        public void AutoTarget_FindsTheActualQiQueDialogueButton()
+        {
+            var storyRoot = new GameObject("Qi Que dialogue caret test");
+            M02QiQueNightView scene = null;
+            try
+            {
+                scene = new M02QiQueNightView(storyRoot.transform, true, () => { }, onLocation: true);
+                var type = typeof(RpgDialogueAdvanceCaretDirector);
+                var refresh = type.GetMethod("RefreshAutoTarget", BindingFlags.Instance | BindingFlags.NonPublic);
+                var target = type.GetField("_autoTarget", BindingFlags.Instance | BindingFlags.NonPublic);
+                Assert.That(refresh, Is.Not.Null);
+                Assert.That(target, Is.Not.Null);
+                Canvas.ForceUpdateCanvases();
+                refresh.Invoke(_director, null);
+                Assert.That(target.GetValue(_director), Is.SameAs(scene.ProgressButton.transform));
+            }
+            finally
+            {
+                scene?.Dispose();
+                UnityEngine.Object.DestroyImmediate(storyRoot);
             }
         }
 

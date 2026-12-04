@@ -249,6 +249,11 @@ namespace Rpg.Soundwell
                 return false;
             }
 
+            // These two authored M02 views place their continue controls
+            // directly under the shared reference-area transform.
+            if (name == "m02 continue" || name == "m02 qi que continue")
+                return true;
+
             return name.Contains("dialogue") || name.Contains("dialog") ||
                    parent.Contains("dialogue") || parent.Contains("dialog") ||
                    parent.Contains("rollcall") || parent.Contains("briefing");
@@ -314,7 +319,8 @@ namespace Rpg.Soundwell
             }
 
             RectTransform candidate = null;
-            foreach (var button in UnityEngine.Object.FindObjectsByType<Button>(FindObjectsSortMode.None))
+            int frontOrder = int.MinValue;
+            foreach (var button in UnityEngine.Object.FindObjectsByType<Button>())
             {
                 if (button == null || !button.isActiveAndEnabled || !button.IsInteractable())
                 {
@@ -327,8 +333,14 @@ namespace Rpg.Soundwell
                     continue;
                 }
 
-                candidate = button.GetComponent<RectTransform>();
-                break;
+                var canvas = button.GetComponentInParent<Canvas>();
+                var group = button.GetComponentInParent<CanvasGroup>();
+                if (canvas == null || !canvas.isActiveAndEnabled ||
+                    (group != null && group.alpha <= 0.01f) || canvas.sortingOrder < frontOrder)
+                    continue;
+
+                candidate = (RectTransform)button.transform;
+                frontOrder = canvas.sortingOrder;
             }
 
             _autoTarget = candidate;
@@ -336,7 +348,7 @@ namespace Rpg.Soundwell
 
         private static bool IsBattleActive()
         {
-            foreach (var encounter in UnityEngine.Object.FindObjectsByType<OrkRoleEncounter>(FindObjectsSortMode.None))
+            foreach (var encounter in UnityEngine.Object.FindObjectsByType<OrkRoleEncounter>())
             {
                 if (encounter.isActiveAndEnabled && encounter.IsActive)
                 {
@@ -344,7 +356,7 @@ namespace Rpg.Soundwell
                 }
             }
 
-            foreach (var encounter in UnityEngine.Object.FindObjectsByType<WhitewaterDefenseEncounter>(FindObjectsSortMode.None))
+            foreach (var encounter in UnityEngine.Object.FindObjectsByType<WhitewaterDefenseEncounter>())
             {
                 if (!encounter.isActiveAndEnabled || !encounter.IsActive)
                 {
