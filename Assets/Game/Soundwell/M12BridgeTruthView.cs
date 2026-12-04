@@ -216,8 +216,11 @@ namespace Rpg.Soundwell
                         ? (zh ? " 你曾在 M03 答应替陆钧保密。" : " You promised Lu Jun secrecy in M03.")
                         : string.Empty;
                     body.text = (zh
-                        ? "陈述已听完。渡口三更断桥的真相，由你落笔定调："
-                        : "All statements are heard. Decide how to handle the truth of the third-watch bridge cut:") + m10Warning + secrecyNote;
+                        ? "公开：公布已有证词，重审抚恤与碑文。\n愿知者名册：让主动来问的家属查阅已核实的材料。\n封存：只收存未披露的材料，已经开始的抚恤核查照办。"
+                        : "Publish: make the evidence public and reopen relief and memorial questions.\nWilling Knowers: families who ask can consult the evidence.\nSeal: withhold what is still private; existing relief reviews continue.") +
+                        (m10Warning.Length > 0 || secrecyNote.Length > 0
+                            ? "\n" + (m10Warning + secrecyNote).Trim()
+                            : string.Empty);
                     ShowChoice(0, zh ? "公开真相（重估抚恤与碑文）" : "Publish truth publicly", !submitting);
                     ShowChoice(1, zh ? "设「愿知者名册」（交底稿）" : "Willing Knowers Ledger", !submitting);
                     ShowChoice(2, zh ? "封存不公开（护住眼下念想）" : "Seal the truth", !submitting);
