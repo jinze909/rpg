@@ -648,10 +648,14 @@ namespace Rpg.Tests.Editor
         {
             Assert.That(camp.TryPlaceAtWalkableTile(tile), Is.True, filename);
             Transform hero = camp.HeroVisual.ActorObject.transform;
-            for (int frame = 0; frame < 40 &&
+            // Batch mode can run dozens of frames before the damped camera
+            // has advanced enough in seconds. Wait for the real image,
+            // with a bounded deadline; don't bypass the framing assertions.
+            float deadline = Time.realtimeSinceStartup + 4f;
+            while (Time.realtimeSinceStartup < deadline &&
                 (Mathf.Abs(Camera.main.transform.position.x - hero.position.x) > 1f ||
-                 Mathf.Abs(Camera.main.transform.position.y - hero.position.y) > 1f); frame++)
-                yield return null;
+                 Mathf.Abs(Camera.main.transform.position.y - hero.position.y) > 1f))
+                yield return new WaitForSecondsRealtime(0.05f);
             yield return new WaitForEndOfFrame();
             CaptureM06GameView(owner, filename, hero.position);
         }
