@@ -383,9 +383,6 @@ namespace Rpg.Soundwell
             escapeStatus = AddLabel(rect, "ESCAPE LANE  /  CLEAR", 13, Cloth,
                 new Vector2(-260, -104), new Vector2(240, 28));
             escapeStatus.gameObject.name = "Soundwell escape status";
-            surveyorStatus = AddLabel(rect, "", 15, Cloth,
-                new Vector2(0, -148), new Vector2(760, 32));
-            surveyorStatus.gameObject.name = "Soundwell surveyor response";
 
             // Pointer input remains available outside focus mode. The single
             // InputSystem UI module owns keyboard/gamepad navigation and Submit.
@@ -412,6 +409,21 @@ namespace Rpg.Soundwell
             hint.resizeTextForBestFit = true;
             hint.resizeTextMinSize = 12;
             hint.resizeTextMaxSize = 18;
+
+            // The surveyor's reaction and clue readouts are captions, not
+            // part of the room geometry. Camera movement must not put them
+            // behind the actual context-button prompt.
+            var responsePanel = SoundwellUiTheme.CreatePanel(actionCanvas.transform,
+                "Soundwell surveyor caption backing", new Vector2(720f, 40f),
+                SoundwellUiTheme.DialogueBoxColor);
+            responsePanel.raycastTarget = false;
+            surveyorStatus = AddLabel(responsePanel.transform, "", 15, Cloth,
+                Vector2.zero, new Vector2(700f, 32f));
+            surveyorStatus.gameObject.name = "Soundwell surveyor response";
+            surveyorStatus.resizeTextForBestFit = true;
+            surveyorStatus.resizeTextMinSize = 11;
+            surveyorStatus.resizeTextMaxSize = 15;
+            responsePanel.gameObject.SetActive(false);
 
             // Read-only player-facing status, sourced exclusively from ORK combatants.
             // Do not add a raycaster or a second EventSystem: ORK owns combat actions.
@@ -614,6 +626,7 @@ namespace Rpg.Soundwell
                 carryButton, gateButton, languageButton })
                 button.gameObject.SetActive(!active);
             menuStatus.gameObject.SetActive(!active);
+            surveyorStatus.transform.parent.gameObject.SetActive(!active && surveyorStatus.text.Length > 0);
             explorationControls.gameObject.SetActive(!active && !actionMenuOpen);
             actionCanvas.gameObject.SetActive(true);
             backButton.gameObject.SetActive(true);
@@ -1116,6 +1129,13 @@ namespace Rpg.Soundwell
             hintRect.sizeDelta = new Vector2(Mathf.Min(720f, contentWidth), compact ? 66f : 52f);
             hint.rectTransform.sizeDelta = new Vector2(
                 Mathf.Max(1f, hintRect.sizeDelta.x - 20f), hintRect.sizeDelta.y - 8f);
+            var responseRect = (RectTransform)surveyorStatus.transform.parent;
+            responseRect.anchorMin = responseRect.anchorMax = new Vector2(0.5f, 0f);
+            responseRect.pivot = new Vector2(0.5f, 0f);
+            responseRect.anchoredPosition = new Vector2(0f, lift + (compact ? 354f : 122f));
+            responseRect.sizeDelta = new Vector2(Mathf.Min(720f, contentWidth), 40f);
+            surveyorStatus.rectTransform.sizeDelta = new Vector2(
+                Mathf.Max(1f, responseRect.sizeDelta.x - 20f), 32f);
             // Reserve the bottom row for combat so the retreat button does
             // not cover the beast or its target cue in the right-hand room.
             if (battleMode)
@@ -1248,7 +1268,7 @@ namespace Rpg.Soundwell
                 / (2f * pixelsPerUiUnit);
             // The top edge includes either the combat context or exploration
             // controls. Keep both clear of the visible room and its captions.
-            float stackTop = inBattle ? 266f : 350f;
+            float stackTop = inBattle ? 266f : 394f;
             return Mathf.Max(0f, lowerBar - stackTop - 12f);
         }
 
@@ -1667,6 +1687,10 @@ namespace Rpg.Soundwell
                 speech = SoundwellUiLocalization.Get("observed.claws");
             if (surveyorStatus.text != speech)
                 surveyorStatus.text = speech;
+            GameObject responsePanel = surveyorStatus.transform.parent.gameObject;
+            bool showResponse = !battleMode && speech.Length > 0;
+            if (responsePanel.activeSelf != showResponse)
+                responsePanel.SetActive(showResponse);
             gateBlocker.enabled = !gateOpen;
             gateMarker.sprite = Tile(gateOpen ? SoundwellTileKind.GateOpen : SoundwellTileKind.GateClosed);
             string gateCaption = SoundwellUiLocalization.Get(
