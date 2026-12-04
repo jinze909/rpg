@@ -45,6 +45,10 @@ namespace Rpg.Soundwell
         private RpgMapWeatherAdvisoryHudBadge _weatherAdvisoryHud;
         private RpgMapFieldSupplyHotbarHud _supplyHotbarHud;
         private CanvasGroup _supplyHotbarInputGroup;
+        private GameObject _autoSaveNoticeRoot;
+        private Text _autoSaveNoticeLabel;
+        private float _autoSaveNoticeUntil;
+        private bool _autoSaveNoticeSucceeded;
         private float _elapsedPlaySeconds;
         private bool _initialized;
         private bool _allowWorldHudInput;
@@ -184,6 +188,7 @@ namespace Rpg.Soundwell
                 _uiRoot.AddComponent<InputSystemUIInputModule>();
             }
 
+            AttachAutoSaveNotice();
             _lastAutoSaveStatusZh = string.Empty;
             _lastDangerVictoryBannerZh = string.Empty;
             _allowWorldHudInput = true;
@@ -271,6 +276,7 @@ namespace Rpg.Soundwell
                 if (_saveSlotManager.TryAutoSave(_bootstrapper, out RpgMapSaveSlotSummary sum, out string err, "快速自动存档"))
                 {
                     _lastAutoSaveStatusZh = "自动存档成功：" + sum.MapDisplayNameZh + "（盐银 " + sum.SaltSilverBalance + "）";
+                    ShowAutoSaveNotice(true);
 
                     // F5 is available while the save book is open. Refresh its
                     // displayed revision immediately so the new checkpoint can
@@ -283,6 +289,7 @@ namespace Rpg.Soundwell
                 else
                 {
                     _lastAutoSaveStatusZh = "自动存档失败：" + err;
+                    ShowAutoSaveNotice(false);
                 }
             }
 
@@ -327,7 +334,52 @@ namespace Rpg.Soundwell
             _quickMenuDockHud?.RefreshActiveHighlight();
             _weatherAdvisoryHud?.Refresh(_elapsedPlaySeconds);
             _supplyHotbarHud?.Refresh(_elapsedPlaySeconds);
+            RefreshAutoSaveNotice();
             return mods;
+        }
+
+        private void AttachAutoSaveNotice()
+        {
+            _autoSaveNoticeRoot = new GameObject("Map quick save notice", typeof(RectTransform), typeof(Canvas));
+            _autoSaveNoticeRoot.transform.SetParent(_uiRoot.transform, false);
+            var canvas = _autoSaveNoticeRoot.GetComponent<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            canvas.sortingOrder = 250;
+            SoundwellUiTheme.FitReferenceArea(_autoSaveNoticeRoot.AddComponent<CanvasScaler>(), new Vector2(1280f, 720f));
+            var backing = SoundwellUiTheme.CreatePanel(canvas.transform,
+                "Map quick save notice backing", new Vector2(300f, 36f), SoundwellUiTheme.DialogueBoxColor);
+            backing.raycastTarget = false;
+            var rect = backing.rectTransform;
+            rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0f);
+            rect.pivot = new Vector2(0.5f, 0f);
+            // Keep both side cards and the supply hotbar readable during saves.
+            rect.anchoredPosition = new Vector2(0f, 90f);
+            _autoSaveNoticeLabel = SoundwellView.AddLabel(backing.transform, "", 16,
+                SoundwellUiTheme.DefaultPaperColor, Vector2.zero, new Vector2(282f, 32f));
+            _autoSaveNoticeRoot.SetActive(false);
+            _autoSaveNoticeUntil = 0f;
+        }
+
+        private void ShowAutoSaveNotice(bool succeeded)
+        {
+            _autoSaveNoticeSucceeded = succeeded;
+            _autoSaveNoticeUntil = _elapsedPlaySeconds + 3f;
+            RefreshAutoSaveNotice();
+        }
+
+        private void RefreshAutoSaveNotice()
+        {
+            if (_autoSaveNoticeRoot == null || _autoSaveNoticeLabel == null) return;
+            bool visible = _elapsedPlaySeconds < _autoSaveNoticeUntil;
+            if (_autoSaveNoticeRoot.activeSelf != visible)
+                _autoSaveNoticeRoot.SetActive(visible);
+            if (!visible) return;
+            bool zh = SoundwellUiLocalization.Language == SoundwellUiLocalization.Chinese;
+            string message = _autoSaveNoticeSucceeded
+                ? (zh ? "已完成快速存档" : "Quick save complete")
+                : (zh ? "快速存档未成功，请重试" : "Quick save failed. Try again.");
+            if (_autoSaveNoticeLabel.text != message)
+                _autoSaveNoticeLabel.text = message;
         }
 
         public void Shutdown()
@@ -354,6 +406,8 @@ namespace Rpg.Soundwell
             _bootstrapper = null;
             _campHaven = null;
             _saveSlotManager = null;
+            _autoSaveNoticeRoot = null;
+            _autoSaveNoticeLabel = null;
 
             if (_uiRoot != null)
             {
