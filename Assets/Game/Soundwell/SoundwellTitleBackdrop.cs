@@ -4,10 +4,12 @@ using UnityEngine.UI;
 namespace Rpg.Soundwell
 {
     /// <summary>
-    /// The title screen's night: a banded dusk sky with stars and a moon, the
-    /// far shore of Linchao with a few lit windows, the broken posts of the
-    /// last floating bridge running out into the water, fog drifting along
-    /// the horizon, and Han Qiao's boat riding the swell under its lantern.
+    /// The title screen's night: a banded dusk sky with hue-shifted stars,
+    /// pixel sparkles and a luminous moon, the far shore of Linchao with warm
+    /// hearth and bell-tower beacon light spilling onto the sea, the broken
+    /// posts of the last floating bridge running out into the water, fog
+    /// drifting along the horizon, drifting harbor embers, and Han Qiao's boat
+    /// riding the swell under its lantern with warm water reflections.
     /// Pure UGUI presentation built from the shared pixel-art manifest plus a
     /// few generated point-filtered textures; it fills whatever shape the
     /// Expand-fitted canvas has and animates on unscaled time.
@@ -28,6 +30,7 @@ namespace Rpg.Soundwell
         private static Texture2D bridgeTexture;
         private static Texture2D moonTexture;
         private static Texture2D glowTexture;
+        private static Texture2D sparkleTexture;
         private static Texture2D vignetteTexture;
 
         /// <summary>
@@ -48,25 +51,52 @@ namespace Rpg.Soundwell
             RawImage sky = Raw(root, "Soundwell entry sky", SkyTexture(), new Vector2(0f, Horizon), Vector2.one);
             RawImage sea = Raw(root, "Soundwell entry sea", SeaTexture(), Vector2.zero, new Vector2(1f, Horizon));
 
-            // Stars: a fixed scatter (the same every run), a third of them twinkling.
+            // Stars: a fixed scatter with varied color temperatures (warm gold,
+            // crisp blue, silver-white), a third of them twinkling, plus pixel
+            // cross sparkles on the brightest hero stars.
             var stars = new Image[64];
+            var starSparkles = new RawImage[6];
+            int sparkleCount = 0;
             for (int i = 0; i < stars.Length; i++)
             {
                 float u = Hash(i * 3 + 1), v = Hash(i * 7 + 2);
                 float x = u;
                 float y = Mathf.Lerp(Horizon + 0.20f, 0.98f, v * v * 0.35f + v * 0.65f);
                 float size = Hash(i * 11 + 5) > 0.82f ? 3f : 2f;
-                stars[i] = Dot(root, "Soundwell entry star " + i, new Vector2(x, y), size,
-                    new Color(0.86f, 0.90f, 1f, 0.35f + 0.55f * Hash(i * 13 + 3)));
+                float alpha = 0.35f + 0.55f * Hash(i * 13 + 3);
+                Color tint = StarColor(i, alpha);
+                stars[i] = Dot(root, "Soundwell entry star " + i, new Vector2(x, y), size, tint);
+
+                if (size >= 3f && sparkleCount < starSparkles.Length)
+                {
+                    RawImage sparkle = Raw(root, "Soundwell entry star sparkle " + sparkleCount,
+                        SparkleTexture(), Vector2.zero, Vector2.zero);
+                    Anchor(sparkle.rectTransform, new Vector2(x, y), new Vector2(10f, 10f));
+                    sparkle.color = new Color(tint.r, tint.g, tint.b, 0.42f);
+                    starSparkles[sparkleCount] = sparkle;
+                    sparkleCount++;
+                }
             }
 
-            // Moon high on the right, with a faint halo.
+            // Moon high on the right, with a cool outer atmospheric halo and a
+            // warmer silver inner corona.
             RawImage halo = Raw(root, "Soundwell entry moon halo", GlowTexture(), Vector2.zero, Vector2.zero);
-            Anchor(halo.rectTransform, new Vector2(0.80f, 0.80f), new Vector2(200f, 200f));
-            halo.color = new Color(0.62f, 0.70f, 0.86f, 0.16f);
+            Anchor(halo.rectTransform, new Vector2(0.80f, 0.80f), new Vector2(220f, 220f));
+            halo.color = new Color(0.56f, 0.68f, 0.88f, 0.19f);
+            RawImage corona = Raw(root, "Soundwell entry moon corona", GlowTexture(), Vector2.zero, Vector2.zero);
+            Anchor(corona.rectTransform, new Vector2(0.80f, 0.80f), new Vector2(96f, 96f));
+            corona.color = new Color(0.92f, 0.94f, 0.90f, 0.24f);
             RawImage moon = Raw(root, "Soundwell entry moon", MoonTexture(), Vector2.zero, Vector2.zero);
             Anchor(moon.rectTransform, new Vector2(0.80f, 0.80f),
                 new Vector2(MoonTexture().width, MoonTexture().height) * PixelScale);
+
+            // Warm atmospheric light spill behind Linchao's roofs and bell tower
+            // before drawing the crisp shore silhouette in front.
+            RawImage townHearthGlow = Raw(root, "Soundwell entry town hearth glow",
+                GlowTexture(), Vector2.zero, Vector2.zero);
+            Anchor(townHearthGlow.rectTransform, new Vector2(0.5f, Horizon), new Vector2(260f, 52f));
+            townHearthGlow.rectTransform.anchoredPosition = new Vector2(210f, 18f);
+            townHearthGlow.color = new Color(0.98f, 0.62f, 0.28f, 0.14f);
 
             // The far shore: hills, Linchao's roofs and bell tower, the bridge
             // posts. Tiled horizontally so any width is covered.
@@ -81,6 +111,29 @@ namespace Rpg.Soundwell
             // Offset so the screen centre shows texture x=200: the hills on
             // the left, Linchao and its bell tower on the right.
             shore.uvRect = new Rect(-1f, 0f, 3f, 1f);
+
+            // Bell-tower beacon glow aligned to the lit tower window (x=303.5, y=31).
+            RawImage towerBeaconGlow = Raw(root, "Soundwell entry tower beacon glow",
+                GlowTexture(), Vector2.zero, Vector2.zero);
+            Anchor(towerBeaconGlow.rectTransform, new Vector2(0.5f, Horizon), new Vector2(84f, 84f));
+            towerBeaconGlow.rectTransform.anchoredPosition = new Vector2(310f, 91f);
+            towerBeaconGlow.color = new Color(1f, 0.72f, 0.34f, 0.26f);
+
+            // Warm harbor window and bell-tower reflections shimmering on the sea.
+            var townReflections = new Image[5];
+            float[] townReflectX = { 165f, 224f, 268f, 310f, 310f };
+            float[] townReflectY = { -12f, -18f, -14f, -10f, -26f };
+            float[] townReflectW = { 16f, 20f, 14f, 24f, 14f };
+            for (int i = 0; i < townReflections.Length; i++)
+            {
+                Color c = i >= 3
+                    ? new Color(1f, 0.72f, 0.36f, 0.34f - (i - 3) * 0.10f)
+                    : new Color(0.96f, 0.64f, 0.30f, 0.26f);
+                townReflections[i] = Dot(root, "Soundwell entry town reflection " + i,
+                    new Vector2(0.5f, Horizon), 2f, c);
+                townReflections[i].rectTransform.anchoredPosition = new Vector2(townReflectX[i], townReflectY[i]);
+                townReflections[i].rectTransform.sizeDelta = new Vector2(townReflectW[i], 2f);
+            }
 
             // The last bridge: pontoon posts running out from the left shore
             // into the water, the walkway broken and the far end sunk.
@@ -125,31 +178,90 @@ namespace Rpg.Soundwell
                 fog[i].color = new Color(0.60f, 0.68f, 0.76f, 0.13f + 0.05f * (i % 2));
             }
 
-            // Han Qiao's boat with its lantern, low on the left.
+            // Han Qiao's boat with its lantern, inner core halo, and warm
+            // reflection column dancing on the dark water beneath the hull.
             Image boat = null, lantern = null;
-            RawImage lanternGlow = null;
+            RawImage lanternGlow = null, lanternCore = null;
+            Image[] lanternReflections = null;
             if (art != null && art.OfficialVoyageDeck != null)
             {
                 Vector2 at = new Vector2(0.15f, 0.12f);
+                lanternReflections = new Image[5];
+                for (int i = 0; i < lanternReflections.Length; i++)
+                {
+                    float t = i / (float)(lanternReflections.Length - 1);
+                    Color refColor = Color.Lerp(
+                        new Color(1f, 0.78f, 0.40f, 0.54f),
+                        new Color(0.88f, 0.44f, 0.18f, 0.18f),
+                        t);
+                    Image bar = Dot(root, "Soundwell entry lantern reflection " + i, at, 2f, refColor);
+                    bar.rectTransform.anchoredPosition = new Vector2(30f, -22f - i * 7f);
+                    bar.rectTransform.sizeDelta = new Vector2(26f - i * 4f, 2f);
+                    lanternReflections[i] = bar;
+                }
+
                 lanternGlow = Raw(root, "Soundwell entry lantern glow", GlowTexture(), Vector2.zero, Vector2.zero);
                 Anchor(lanternGlow.rectTransform, at, new Vector2(150f, 150f));
                 lanternGlow.rectTransform.anchoredPosition = new Vector2(30f, 18f);
-                lanternGlow.color = new Color(1f, 0.70f, 0.34f, 0.20f);
+                lanternGlow.color = new Color(1f, 0.70f, 0.34f, 0.22f);
+
                 boat = PixelSprite(root, "Soundwell entry boat", art.OfficialVoyageDeck, at, 3f);
-                boat.color = new Color(0.62f, 0.62f, 0.70f, 1f);
+                boat.color = new Color(0.66f, 0.64f, 0.70f, 1f);
                 if (art.FogSignalLanternOn != null)
                 {
                     lantern = PixelSprite(root, "Soundwell entry boat lantern", art.FogSignalLanternOn, at, 2f);
                     lantern.rectTransform.anchoredPosition = new Vector2(30f, 26f);
                 }
+
+                lanternCore = Raw(root, "Soundwell entry lantern core", GlowTexture(), Vector2.zero, Vector2.zero);
+                Anchor(lanternCore.rectTransform, at, new Vector2(56f, 56f));
+                lanternCore.rectTransform.anchoredPosition = new Vector2(30f, 26f);
+                lanternCore.color = new Color(1f, 0.86f, 0.56f, 0.36f);
+            }
+
+            // Warm harbor embers / fireflies drifting gently across the night air.
+            var embers = new Image[12];
+            for (int i = 0; i < embers.Length; i++)
+            {
+                float x = Mathf.Lerp(0.06f, 0.94f, Hash(i * 29 + 13));
+                float y = Mathf.Lerp(0.08f, Horizon + 0.16f, Hash(i * 31 + 17));
+                Color emberColor = i % 3 == 0
+                    ? new Color(1f, 0.84f, 0.48f, 0.65f)
+                    : new Color(0.98f, 0.66f, 0.32f, 0.52f);
+                embers[i] = Dot(root, "Soundwell entry ember " + i, new Vector2(x, y), 2f, emberColor);
             }
 
             RawImage vignette = Raw(root, "Soundwell entry vignette", VignetteTexture(), Vector2.zero, Vector2.one);
             vignette.color = new Color(0f, 0f, 0f, 1f);
 
             var motion = rootObject.AddComponent<SoundwellTitleBackdropMotion>();
-            motion.Bind(stars, glints, swells, fog, boat, lantern, lanternGlow);
+            motion.Bind(
+                stars,
+                starSparkles,
+                halo,
+                towerBeaconGlow,
+                townHearthGlow,
+                townReflections,
+                glints,
+                swells,
+                fog,
+                embers,
+                boat,
+                lantern,
+                lanternGlow,
+                lanternCore,
+                lanternReflections);
             return root;
+        }
+
+        private static Color StarColor(int index, float alpha)
+        {
+            float huePick = Hash(index * 17 + 11);
+            if (huePick < 0.22f)
+                return new Color(1f, 0.91f, 0.72f, alpha);
+            if (huePick < 0.52f)
+                return new Color(0.76f, 0.88f, 1f, alpha);
+            return new Color(0.90f, 0.93f, 0.98f, alpha);
         }
 
         // ---------------------------------------------------------- textures
@@ -328,6 +440,28 @@ namespace Rpg.Soundwell
             tex.Apply(false, true);
             glowTexture = tex;
             return glowTexture;
+        }
+
+        private static Texture2D SparkleTexture()
+        {
+            if (sparkleTexture != null) return sparkleTexture;
+            const int n = 5;
+            var tex = NewTexture("Soundwell title star sparkle", n, n, TextureWrapMode.Clamp);
+            var clear = new Color(1f, 1f, 1f, 0f);
+            var tip = new Color(1f, 1f, 1f, 0.45f);
+            var arm = new Color(1f, 1f, 1f, 0.80f);
+            var core = new Color(1f, 1f, 1f, 1f);
+            for (int y = 0; y < n; y++)
+                for (int x = 0; x < n; x++)
+                    tex.SetPixel(x, y, clear);
+            tex.SetPixel(2, 2, core);
+            tex.SetPixel(1, 2, arm); tex.SetPixel(3, 2, arm);
+            tex.SetPixel(2, 1, arm); tex.SetPixel(2, 3, arm);
+            tex.SetPixel(0, 2, tip); tex.SetPixel(4, 2, tip);
+            tex.SetPixel(2, 0, tip); tex.SetPixel(2, 4, tip);
+            tex.Apply(false, true);
+            sparkleTexture = tex;
+            return sparkleTexture;
         }
 
         private static Texture2D VignetteTexture()
