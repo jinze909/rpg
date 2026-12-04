@@ -536,21 +536,31 @@ namespace Rpg.Soundwell
 
         private static string FormatTriggerPrompt(string triggerId)
         {
+            string textKey;
             switch (triggerId)
             {
                 case "m06.pump-reunion":
-                    return SoundwellUiLocalization.Get("m06.hud.prompt.pump_reunion");
+                    textKey = "m06.hud.prompt.pump_reunion"; break;
                 case "m06.recon.escort-schedule":
-                    return SoundwellUiLocalization.Get("m06.hud.prompt.escort_schedule");
+                    textKey = "m06.hud.prompt.escort_schedule"; break;
                 case "m06.recon.guard-patrol":
-                    return SoundwellUiLocalization.Get("m06.hud.prompt.guard_patrol");
+                    textKey = "m06.hud.prompt.guard_patrol"; break;
                 case "m06.recon.supply-ledger":
-                    return SoundwellUiLocalization.Get("m06.hud.prompt.supply_ledger");
+                    textKey = "m06.hud.prompt.supply_ledger"; break;
                 case "m06.recon.mine-tunnel-pump":
-                    return SoundwellUiLocalization.Get("m06.hud.prompt.mine_tunnel_pump");
+                    textKey = "m06.hud.prompt.mine_tunnel_pump"; break;
                 default:
                     return SoundwellUiLocalization.Get("explore.prompt.inspect");
             }
+
+            // The Mine Camp scene consumes Gameplay/Ring. Print its actual
+            // bindings instead of telling the player to press an unnamed key.
+            string keyboard = SoundwellInputAdapter.GameplayKeyboardInteractionLabel();
+            string pad = SoundwellInputAdapter.GameplayGamepadInteractionLabel();
+            string keys = string.IsNullOrEmpty(keyboard) ? pad
+                : string.IsNullOrEmpty(pad) ? keyboard : keyboard + " / " + pad;
+            string label = SoundwellUiLocalization.Get(textKey);
+            return string.IsNullOrEmpty(keys) ? label : "[" + keys + "] " + label;
         }
 
         private bool IsWalkableWorld(float wx, float wy)

@@ -791,23 +791,23 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267520
-    m_Localized: "[Interact] Meet Shen Li at the Main Pump"
+    m_Localized: "Meet Shen Li at the Main Pump"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267521
-    m_Localized: "[Interact] Inspect Escort Schedule"
+    m_Localized: "Inspect Escort Schedule"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267522
-    m_Localized: "[Interact] Observe Guard Patrol"
+    m_Localized: "Observe Guard Patrol"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267523
-    m_Localized: "[Interact] Inspect Supply Ledger"
+    m_Localized: "Inspect Supply Ledger"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267524
-    m_Localized: "[Interact] Inspect Mine Tunnels & Pump"
+    m_Localized: "Inspect Mine Tunnels & Pump"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267525
