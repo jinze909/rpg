@@ -234,7 +234,7 @@ namespace Rpg.Soundwell
             Vector2 lowerLeft = RectTransformUtility.WorldToScreenPoint(null, corners[0]);
             Vector2 upperRight = RectTransformUtility.WorldToScreenPoint(null, corners[2]);
             Require(lowerLeft.x >= 0f && lowerLeft.y >= 0f && upperRight.x <= Screen.width &&
-                    upperRight.y <= intentBottom - RpgBattleTurnIndicatorDirector.RoleBadgeReservedDepthPx,
+                    upperRight.y <= intentBottom - 34f,
                 "The action callout must remain fully visible below the enemy intent and phase strip.");
             if (indicator.IsIndicatorVisible)
             {
