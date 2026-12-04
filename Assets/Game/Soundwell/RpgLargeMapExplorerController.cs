@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Unity.Profiling;
 using UnityEngine;
 
 namespace Rpg.Soundwell
@@ -13,6 +14,10 @@ namespace Rpg.Soundwell
     /// </summary>
     public sealed class RpgLargeMapExplorerController
     {
+        // M10: Profiler marker for the per-frame movement/collision substeps.
+        internal static readonly ProfilerMarker StepMovementMarker =
+            new ProfilerMarker("Rpg.RpgLargeMapExplorerController.StepMovement");
+
         private readonly int width;
         private readonly int height;
         private readonly Func<int, int, bool> isWalkable;
@@ -121,6 +126,12 @@ namespace Rpg.Soundwell
             StepMovement(rawInput, deltaTime, null);
 
         internal bool StepMovement(Vector2 rawInput, float deltaTime, Action<Vector2> onWalkableStep)
+        {
+            using (StepMovementMarker.Auto())
+                return StepMovementCore(rawInput, deltaTime, onWalkableStep);
+        }
+
+        private bool StepMovementCore(Vector2 rawInput, float deltaTime, Action<Vector2> onWalkableStep)
         {
             if (!IsFinite(deltaTime) || deltaTime <= 0f) return false;
 

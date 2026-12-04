@@ -1879,7 +1879,15 @@ namespace Rpg.Tests.Editor
             // UnityEngine.Input. Drive real devices through the real poll.
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             yield return new EnterPlayMode(expectDomainReload: true);
-            yield return null; // Let the new Play Mode domain and its Resources settle.
+            yield return null;
+            ExerciseWorldMapInputsAfterReload();
+            yield return new ExitPlayMode();
+        }
+
+        // Build the fixture and the binding lambda's closure only after domain
+        // reload. The UnityTest iterator itself crosses that reload boundary.
+        private static void ExerciseWorldMapInputsAfterReload()
+        {
             var input = new InputTestFixture();
             input.Setup();
             var poll = typeof(RpgMapPlayModeController).GetMethod("PollHardwareInput",
@@ -2044,8 +2052,6 @@ namespace Rpg.Tests.Editor
                 Object.Destroy(host);
                 input.TearDown();
             }
-
-            yield return new ExitPlayMode();
         }
     }
 }

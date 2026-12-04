@@ -61,6 +61,47 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void RiskWarningNamesBothConsequencesBeforeConsentInBothLanguages()
+        {
+            var root = new GameObject("M13 explicit risk disclosure");
+            string previousLanguage = SoundwellUiLocalization.Language;
+            M13DepartureRiskView view = null;
+            try
+            {
+                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                var session = new M13DepartureRiskSession();
+                view = new M13DepartureRiskView(root.transform, session, _ => { });
+                Assert.That(view.AcceptRiskConsentButton.gameObject.activeSelf, Is.False);
+
+                session.DeliverQiQueWarning();
+                view.Refresh();
+                Assert.That(view.Summary.text, Does.Contain("badly injured"));
+                Assert.That(view.Summary.text, Does.Contain("never return"));
+                Assert.That(view.RouteCButton.interactable, Is.False);
+                Assert.That(session.ExplicitHighRiskConsent, Is.False);
+
+                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                Assert.That(view.Summary.text, Does.Contain("重伤离船"));
+                Assert.That(view.Summary.text, Does.Contain("再也回不来"));
+                view.AcceptRiskConsentButton.onClick.Invoke();
+                Assert.That(session.ExplicitHighRiskConsent, Is.True);
+                Assert.That(view.RouteCButton.interactable, Is.True);
+                Assert.That(view.Summary.text, Does.Contain("再也回不来"));
+
+                view.CompletePrepButton.onClick.Invoke();
+                Assert.That(session.ExplicitHighRiskConsent, Is.False);
+                Assert.That(view.Summary.text, Does.Not.Contain("再也回不来"));
+                Assert.That(view.AcceptRiskConsentButton.gameObject.activeSelf, Is.False);
+            }
+            finally
+            {
+                view?.Dispose();
+                SoundwellUiLocalization.SetLanguage(previousLanguage);
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
         public void RouteBUnlocksAfterSafetyPrepAndThreeBellAgreementAndSettlesOnce()
         {
             var root = new GameObject("M13 view route B");
