@@ -32,6 +32,29 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void PresentHeroHealth_TracksActualDamageAndStopsAfterRecoveryOrDefeat()
+        {
+            _director.PresentHeroHealth(5, 5, 5);
+            Assert.That(_director.IsPulseActive, Is.False);
+            Assert.That(_director.TrackedHealthRatio, Is.EqualTo(1f));
+
+            _director.PresentHeroHealth(5, 1, 5);
+            Assert.That(_director.IsPulseActive, Is.True);
+            Assert.That(_director.TrackedHealthRatio, Is.EqualTo(0.2f).Within(0.001f));
+
+            _director.CancelAll();
+            _director.PresentHeroHealth(1, 3, 5);
+            Assert.That(_director.IsPulseActive, Is.False);
+            Assert.That(_director.TrackedHealthRatio, Is.EqualTo(0.6f).Within(0.001f));
+
+            _director.PresentHeroHealth(1, 0, 5);
+            Assert.That(_director.IsPulseActive, Is.True);
+            Assert.That(_director.TrackedHealthRatio, Is.EqualTo(1f));
+            _director.StepFeedback(1f);
+            Assert.That(_director.FeedbackCanvas.gameObject.activeSelf, Is.False);
+        }
+
+        [Test]
         public void Curves_RemainBoundedAndSafeForNonFiniteValues()
         {
             Assert.That(RpgCombatFeedbackVignetteDirector.EvaluatePulseAlpha(float.NaN, 0.3f), Is.EqualTo(0f));
