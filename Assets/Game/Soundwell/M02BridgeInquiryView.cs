@@ -212,7 +212,11 @@ namespace Rpg.Soundwell
             // the nameplate following whoever speaks (SoundwellDialoguePager).
             if (OnLocation)
             {
-                pager = SoundwellDialoguePager.AttachScene(narrative, heading, null, Refresh, "Old keeper", "老守桥人");
+                pager = SoundwellDialoguePager.AttachScene(narrative, heading, null, Refresh,
+                    "Old keeper", "老守桥人", "守桥老人");
+                // Each spoken line gets its own page, so the nameplate
+                // turns to the old keeper while he speaks.
+                pager.SpeakerPages = true;
                 pager.HoldChoices(clueButtons);
                 pager.HoldChoices(continueButton);
             }
@@ -278,12 +282,18 @@ namespace Rpg.Soundwell
             heading.text = chinese ? "白水渡 · 断桥旧证" : "WHITEWATER · THE BROKEN BRIDGE";
             M02EvidenceLocation location = inquiry.Location;
             string intro = M02BridgeInquiryCopy.Intro(location, chinese);
-            narrative.text = intro + (inquiry.LastExamined.HasValue
-                ? "\n\n" + M02BridgeInquiryCopy.ClueText(inquiry.LastExamined.Value, chinese)
-                : string.Empty);
+            // On location the box reads the clue just found on its own, so
+            // the reader is not paged back through the arrival each time; the
+            // card keeps the arrival above it.
+            if (OnLocation && inquiry.LastExamined.HasValue)
+                narrative.text = M02BridgeInquiryCopy.ClueText(inquiry.LastExamined.Value, chinese);
+            else
+                narrative.text = intro + (inquiry.LastExamined.HasValue
+                    ? "\n\n" + M02BridgeInquiryCopy.ClueText(inquiry.LastExamined.Value, chinese)
+                    : string.Empty);
 
-            string[] en = { "Examine the severed cable", "Read the keeper's log", "Ask about the three bells" };
-            string[] zh = { "检查断缆", "翻看守桥旧记录", "询问三声钟" };
+            string[] en = { "Examine the severed cable", "Read the keeper's old log", "\"What were the three bells?\"" };
+            string[] zh = { "检查那截断缆", "翻看老人的记录册", "“那夜的三声钟是怎么回事？”" };
             for (int i = 0; i < clueButtons.Length; i++)
             {
                 bool warehouse = location == M02EvidenceLocation.FerryWarehouse;
@@ -302,7 +312,7 @@ namespace Rpg.Soundwell
                     ? (chinese ? "去港务署旧档案室" : "Walk to the harbor archive")
                     : (chinese ? "继续到港务署旧档案室" : "Continue to the harbor archive"))
                 : location == M02EvidenceLocation.HarborArchive
-                ? (chinese ? "结束调查" : "Finish investigating")
+                ? (chinese ? "离开档案室" : "Leave the archive")
                 : (chinese ? "调查结束" : "Inquiry complete");
             continueButton.gameObject.SetActive(!completed && location != M02EvidenceLocation.Finished);
             if (OnLocation)
