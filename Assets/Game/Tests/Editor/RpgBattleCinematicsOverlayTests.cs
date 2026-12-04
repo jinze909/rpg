@@ -40,6 +40,7 @@ namespace Rpg.Tests.Editor
             Assert.That(_director.CinematicsCanvas.sortingOrder, Is.EqualTo(68));
             Assert.That(_director.CinematicsCanvas.GetComponent<GraphicRaycaster>(), Is.Null);
             Assert.That(_director.IsPlayingStinger, Is.True);
+            Assert.That(_director.ActiveKind, Is.EqualTo(BattleStingerKind.GuardBreak));
             Assert.That(_director.CurrentTitle, Is.EqualTo("破绽击破"));
             Assert.That(_director.CurrentSubtitle, Does.Contain("GUARD BROKEN"));
 
@@ -58,11 +59,17 @@ namespace Rpg.Tests.Editor
             Assert.That(_director.CurrentBarHeight, Is.EqualTo(28f).Within(0.1f));
             Assert.That(_director.CurrentRibbonAlpha, Is.EqualTo(1f).Within(0.01f));
 
-            // After full duration: retracted to zero and canvas deactivated
-            _director.StepAnimation(0.75f);
+            // CancelStinger immediately clears active playback
+            _director.CancelStinger();
             Assert.That(_director.IsPlayingStinger, Is.False);
             Assert.That(_director.CurrentBarHeight, Is.EqualTo(0f).Within(0.001f));
             Assert.That(_director.CurrentRibbonAlpha, Is.EqualTo(0f).Within(0.001f));
+            Assert.That(_director.CinematicsCanvas.gameObject.activeSelf, Is.False);
+
+            // Re-trigger victory stinger and verify natural completion
+            _director.TriggerStinger(BattleStingerKind.Victory);
+            _director.StepAnimation(1.0f);
+            Assert.That(_director.IsPlayingStinger, Is.False);
             Assert.That(_director.CinematicsCanvas.gameObject.activeSelf, Is.False);
 
             _director.CleanupVisuals();

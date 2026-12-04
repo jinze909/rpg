@@ -50,6 +50,7 @@ namespace Rpg.Soundwell
         public static RpgBattleCinematicsOverlayDirector Instance => _instance;
         public Canvas CinematicsCanvas => _canvas;
         public bool IsPlayingStinger => _isPlaying;
+        public BattleStingerKind ActiveKind => _activeKind;
         public float CurrentBarHeight => _topBarRect != null ? _topBarRect.sizeDelta.y : 0f;
         public float CurrentRibbonAlpha => _ribbonGroup != null ? _ribbonGroup.alpha : 0f;
         public string CurrentTitle => _titleText != null ? _titleText.text : string.Empty;
@@ -138,6 +139,10 @@ namespace Rpg.Soundwell
             {
                 TriggerStinger(BattleStingerKind.BattleStart);
             }
+            else if (!inBattle && _wasInBattle && _isPlaying)
+            {
+                CancelStinger();
+            }
 
             _wasInBattle = inBattle;
         }
@@ -223,6 +228,17 @@ namespace Rpg.Soundwell
             StepAnimation(0f);
         }
 
+        public void CancelStinger()
+        {
+            _isPlaying = false;
+            _elapsed = 0f;
+            if (_canvasRoot != null)
+            {
+                ApplyPose(0f, 0f, 0f, 1f);
+                _canvasRoot.SetActive(false);
+            }
+        }
+
         public void StepAnimation(float deltaTime)
         {
             if (_canvasRoot == null || !_isPlaying)
@@ -234,9 +250,7 @@ namespace Rpg.Soundwell
 
             if (_elapsed >= TotalDuration)
             {
-                ApplyPose(0f, 0f, 0f, 1f);
-                _isPlaying = false;
-                _canvasRoot.SetActive(false);
+                CancelStinger();
                 return;
             }
 
