@@ -54,7 +54,7 @@ namespace Rpg.Tests.Editor
 
             Assert.That(director.OverlayCanvas, Is.Not.Null);
             Assert.That(director.OverlayCanvas.renderMode, Is.EqualTo(RenderMode.ScreenSpaceOverlay));
-            Assert.That(director.OverlayCanvas.overrideSorting, Is.True);
+            Assert.That(director.OverlayCanvas.isRootCanvas, Is.True);
             Assert.That(director.OverlayCanvas.sortingOrder, Is.EqualTo(155));
             Assert.That(director.OverlayCanvas.GetComponent<GraphicRaycaster>(), Is.Null);
 
