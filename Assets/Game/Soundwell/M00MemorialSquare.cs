@@ -96,6 +96,7 @@ namespace Rpg.Soundwell
         private bool xiaodouPrompted;
         private bool closing;
         private LinchaoSquareWorld townWorld;
+        private Transform xiaodouEmoteTarget;
         private Text titleLabel;
         private Text subtitleLabel;
         private Image titlePlate;
@@ -736,6 +737,21 @@ namespace Rpg.Soundwell
                 "小豆接下去忘词了。台下有人笑，孩子红了脸。");
             ShowStory(Copy("Xiaodou · on the stage", "小豆 · 高台上"), artManifest?.M00Xiaodou);
             SetChoices(XiaodouChoiceEnglish, XiaodouChoiceChinese, 3);
+            var child = townWorld?.XiaodouStageActor;
+            var reactions = RpgCharacterEmotionEmoteDirector.Instance;
+            if (child != null && child.isActiveAndEnabled && townWorld.WorldCamera != null && reactions != null)
+            {
+                xiaodouEmoteTarget = child.transform;
+                float aboveHead = child.bounds.max.y - child.transform.position.y + 0.18f;
+                reactions.ShowEmoteAboveTarget(CharacterEmoteKind.Sweatdrop, xiaodouEmoteTarget,
+                    townWorld.WorldCamera, Vector3.up * aboveHead, durationSeconds: 1.5f);
+            }
+        }
+
+        private void ClearXiaodouEmote()
+        {
+            RpgCharacterEmotionEmoteDirector.Instance?.DismissAboveTarget(xiaodouEmoteTarget);
+            xiaodouEmoteTarget = null;
         }
 
         private void SetChoices(string[] english, string[] chinese, int count)
@@ -829,6 +845,7 @@ namespace Rpg.Soundwell
                 (pauseOverlay != null && pauseOverlay.gameObject.activeSelf))
                 return;
 
+            ClearXiaodouEmote();
             if (pauseOverlay == null)
                 BuildPause();
             focusBeforePause = EventSystem.current != null
@@ -978,6 +995,7 @@ namespace Rpg.Soundwell
 
         private void HideChoices()
         {
+            ClearXiaodouEmote();
             foreach (Button choice in choices)
                 choice.gameObject.SetActive(false);
             if (choicePanel != null)
@@ -1006,6 +1024,7 @@ namespace Rpg.Soundwell
             if (closing)
                 return;
             closing = true;
+            ClearXiaodouEmote();
             gameObject.SetActive(false);
             SoundwellInputAdapter.SetEntryContext();
             Action callback = onExit;

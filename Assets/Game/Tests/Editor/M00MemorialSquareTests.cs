@@ -250,6 +250,10 @@ namespace Rpg.Tests.Editor
                 yield return null;
                 Assert.That(memorial.CanPromptChild, Is.True,
                     "Xiaodou can only be prompted after the child actually forgets the line.");
+                var emote = RpgCharacterEmotionEmoteDirector.Instance;
+                Assert.That(emote, Is.Not.Null);
+                Assert.That(emote.IsEmoteVisible, Is.False,
+                    "Approaching the stage does not show the child's reaction until the interaction.");
                 input.Press(keys.eKey);
                 yield return null;
                 input.Release(keys.eKey);
@@ -257,6 +261,20 @@ namespace Rpg.Tests.Editor
                 Assert.That(memorial.Phase, Is.EqualTo(4));
                 Assert.That(StoryName(memorial), Does.Contain("Xiaodou"),
                     "At the stage the box turns to Xiaodou.");
+                Assert.That(emote.IsEmoteVisible, Is.True);
+                Assert.That(emote.CurrentKind, Is.EqualTo(CharacterEmoteKind.Sweatdrop));
+                var stageActor = memorial.TownWorld.XiaodouStageActor;
+                Assert.That(stageActor, Is.Not.Null);
+                emote.StepEmote(0.25f, Screen.width, Screen.height);
+                Vector3 head = stageActor.transform.position;
+                head.y = stageActor.bounds.max.y + 0.18f;
+                Vector3 headViewport = memorial.TownWorld.WorldCamera.WorldToViewportPoint(head);
+                Vector2 expected = RpgCharacterEmotionEmoteDirector.ClampBubbleScreenPosition(
+                    headViewport, Screen.width, Screen.height);
+                Assert.That(emote.BubbleRect.anchoredPosition.x, Is.EqualTo(expected.x).Within(1f),
+                    "The marker follows the live Xiaodou sprite, not the screen center.");
+                Assert.That(emote.EmoteCanvas.GetComponent<GraphicRaycaster>(), Is.Null);
+                SoundwellSmokeHost.CaptureStoryCanvas(emote.EmoteCanvas, "m00-xiaodou-stage-reaction");
                 AssertStageDialogueDoesNotOverlapNarration(memorial);
                 AssertChoicePanelDoesNotCoverPlayableWorld(memorial, "M00 Xiaodou in oversized uniform");
                 SoundwellSmokeHost.CaptureStoryCanvas(squareCanvas, "m00-memorial-square-choices");
@@ -273,6 +291,7 @@ namespace Rpg.Tests.Editor
                     .onClick.Invoke();
                 yield return null;
                 Assert.That(memorial.XiaodouPrompted, Is.True);
+                Assert.That(emote.IsEmoteVisible, Is.False, "The reaction does not leak into the next beat.");
                 AssertAuthoredImage(memorial, "M00 Xiaodou in oversized uniform", "xiaodou_prompted");
                 Assert.That(memorial.Phase, Is.EqualTo(5));
                 AssertStageDialogueHidden(memorial);
