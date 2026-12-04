@@ -69,6 +69,10 @@ ORK_UI_MARKER = "RPG_ORK_UI_SURFACE_VALIDATED"
 # Require every test actually declared in the clean candidate; never accept
 # partial/skipped results or silently disregard a new UnityTest.
 ADDITIONAL_SOUNDWELL_TESTS = {
+    "Assets/Game/Tests/Editor/FogListeningViewTests.cs": {
+        "GamepadCanListenSteerAndCompleteWithoutReusingOnePress":
+            "Rpg.Tests.Editor.FogListeningViewTests.GamepadCanListenSteerAndCompleteWithoutReusingOnePress",
+    },
     "Assets/Game/Tests/Editor/RpgMapFourRegionDiscoveryBannerLayoutE2ETests.cs": {
         "AllFourRegions_DiscoveryBannerCapturesChineseGameViewEvidence":
             "Rpg.Tests.Editor.RpgMapFourRegionDiscoveryBannerLayoutE2ETests.AllFourRegions_DiscoveryBannerCapturesChineseGameViewEvidence",

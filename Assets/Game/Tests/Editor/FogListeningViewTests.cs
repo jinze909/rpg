@@ -1,8 +1,14 @@
 using System;
+using System.Collections;
 using NUnit.Framework;
 using Rpg.Soundwell;
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEditor.SceneManagement;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.UI;
+using UnityEngine.TestTools;
 
 namespace Rpg.Tests.Editor
 {
@@ -253,6 +259,78 @@ namespace Rpg.Tests.Editor
                 SoundwellUiLocalization.SetLanguage(previousLanguage);
                 UnityEngine.Object.DestroyImmediate(root);
             }
+        }
+
+        [UnityTest]
+        public IEnumerator GamepadCanListenSteerAndCompleteWithoutReusingOnePress()
+        {
+            EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            yield return new EnterPlayMode(expectDomainReload: true);
+            yield return null;
+
+            var input = new InputTestFixture();
+            input.Setup();
+            var owner = new GameObject("M04 fog live gamepad");
+            string oldLanguage = SoundwellUiLocalization.Language;
+            FogListeningView view = null;
+            try
+            {
+                Gamepad pad = InputSystem.AddDevice<Gamepad>();
+                EventSystem events = SoundwellInputAdapter.EnsureEventSystem(owner.transform);
+                SoundwellInputAdapter.SetUiContext();
+                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                int deliveries = 0;
+                var session = new FogListeningSession(new[]
+                {
+                    new FogListeningCue(FogBearing.Ahead, FogCueKind.ReefSurf, 35)
+                }, maxListenFocus: 1, maxHullIntegrity: 2);
+                view = new FogListeningView(owner.transform, session, _ => deliveries++);
+                yield return null;
+                yield return null;
+                Assert.That(events.currentInputModule, Is.TypeOf<InputSystemUIInputModule>());
+                Assert.That(events.currentSelectedGameObject, Is.SameAs(view.FocusButton.gameObject));
+
+                input.Press(pad.buttonSouth);
+                yield return null;
+                yield return null;
+                Assert.That(session.RemainingFocus, Is.Zero);
+                Assert.That(session.IsComplete, Is.False);
+                Assert.That(events.currentSelectedGameObject, Is.SameAs(view.SlowButton.gameObject));
+                SoundwellSmokeHost.CaptureStoryCanvas(owner.GetComponentInChildren<Canvas>(),
+                    "m04-fog-physical-pad-after-listening");
+                input.Release(pad.buttonSouth);
+                yield return null;
+
+                input.Press(pad.buttonSouth);
+                yield return null;
+                yield return null;
+                Assert.That(session.IsComplete, Is.True);
+                Assert.That(deliveries, Is.Zero);
+                Assert.That(events.currentSelectedGameObject, Is.SameAs(view.ContinueButton.gameObject));
+                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                Assert.That(events.currentSelectedGameObject, Is.SameAs(view.ContinueButton.gameObject),
+                    "A language refresh must not move gamepad focus away from Continue.");
+                SoundwellSmokeHost.CaptureStoryCanvas(owner.GetComponentInChildren<Canvas>(),
+                    "m04-fog-physical-pad-ready-to-continue-en");
+                input.Release(pad.buttonSouth);
+                yield return null;
+
+                input.Press(pad.buttonSouth);
+                yield return null;
+                yield return null;
+                Assert.That(deliveries, Is.EqualTo(1));
+                input.Release(pad.buttonSouth);
+                yield return null;
+            }
+            finally
+            {
+                view?.Dispose();
+                UnityEngine.Object.Destroy(owner);
+                SoundwellUiLocalization.SetLanguage(oldLanguage);
+                input.TearDown();
+            }
+
+            yield return new ExitPlayMode();
         }
 
         [Test]
