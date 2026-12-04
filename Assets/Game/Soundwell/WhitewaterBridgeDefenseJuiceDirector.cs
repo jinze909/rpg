@@ -1,0 +1,646 @@
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace Rpg.Soundwell
+{
+    /// <summary>
+    /// Live runtime pixel-art combat VFX and game-feel director for the
+    /// Whitewater Bridgehead prologue duel (WhitewaterDefenseEncounter).
+    /// Pure presentation — observes authoritative ORK HP & Defending transitions
+    /// without intercepting input, altering ORK combat math, or modifying the
+    /// bridge stage/HUD canvas hierarchy.
+    ///
+    /// Adds:
+    /// - Point-filtered pixel crescent slash / spear thrust arcs, shockwave
+    ///   rings, and 8 directional sparks on real HP drops
+    /// - Bevelled pixel shield ward frame + 6 deflect sparks on Guard activation
+    /// - Volume-conserving squash-and-stretch + 3-frame white flash on the hit
+    ///   bridge figure, restoring exact non-unit rest scale & color on settle
+    /// - Drifting night-wind bridge embers across the overlay during the duel.
+    /// </summary>
+    public sealed class WhitewaterBridgeDefenseJuiceDirector : MonoBehaviour
+    {
+        private const int StrikeSparkCount = 8;
+        private const int GuardSparkCount = 6;
+        private const int BridgeEmberCount = 8;
+
+        private sealed class BurstFx
+        {
+            public GameObject Root;
+            public RectTransform Rect;
+            public Image Primary;
+            public RectTransform RingRect;
+            public Image Ring;
+            public RectTransform[] SparkRects;
+            public Image[] SparkImages;
+            public Color BaseColor;
+            public Vector2 StartSize;
+            public Vector2 EndSize;
+            public float BaseAngleDeg;
+            public float SparkRadius;
+            public float Elapsed;
+            public float Duration;
+        }
+
+        private sealed class FigureJuice
+        {
+            public Image Target;
+            public Vector3 RestScale;
+            public Color RestColor;
+            public float Elapsed;
+            public float Duration;
+        }
+
+        private static WhitewaterBridgeDefenseJuiceDirector instance;
+        private static Sprite slashSprite;
+        private static Sprite ringSprite;
+        private static Sprite wardSprite;
+        private static Sprite sparkSprite;
+
+        private GameObject overlayCanvasObj;
+        private RectTransform fxRoot;
+        private Image[] embers;
+        private Vector2[] emberAnchors;
+        private readonly List<BurstFx> bursts = new List<BurstFx>();
+        private readonly Dictionary<Image, FigureJuice> figureJuices = new Dictionary<Image, FigureJuice>();
+
+        private bool wasActive;
+        private int prevHeroHp = -1;
+        private int prevEnemyHp = -1;
+        private bool prevHeroDefending;
+
+        public int ActiveBurstCount => bursts.Count;
+        public int ActiveFigureJuiceCount => figureJuices.Count;
+
+        private static bool IsFinite(float v) => !float.IsNaN(v) && !float.IsInfinity(v);
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        private static void EnsureDirector()
+        {
+            if (!Application.isPlaying || instance != null)
+                return;
+            var go = new GameObject("WhitewaterBridgeDefenseJuiceDirector");
+            DontDestroyOnLoad(go);
+            instance = go.AddComponent<WhitewaterBridgeDefenseJuiceDirector>();
+        }
+
+        public static Vector2 EvaluateSquashStretch(float normalizedTime, float intensity = 0.16f)
+        {
+            if (!IsFinite(normalizedTime) || !IsFinite(intensity))
+                return Vector2.one;
+            float t = Mathf.Clamp01(normalizedTime);
+            float strength = Mathf.Clamp(intensity, 0f, 0.35f);
+            if (t >= 1f || strength < 0.0001f)
+                return Vector2.one;
+
+            float squash = t < 0.22f
+                ? -strength * Mathf.Sin((t / 0.22f) * Mathf.PI * 0.5f)
+                : -strength * (1f - (t - 0.22f) / 0.78f) * (1f - (t - 0.22f) / 0.78f) *
+                  Mathf.Cos(((t - 0.22f) / 0.78f) * Mathf.PI * 2.5f);
+
+            float sx = Mathf.Clamp(1f + squash, 0.68f, 1.42f);
+            return new Vector2(sx, 1f / sx);
+        }
+
+        public static float EvaluateWhiteFlash(float normalizedTime)
+        {
+            if (!IsFinite(normalizedTime))
+                return 0f;
+            float t = Mathf.Clamp01(normalizedTime);
+            if (t <= 0.20f) return 1f;
+            if (t >= 0.55f) return 0f;
+            float u = (t - 0.20f) / 0.35f;
+            return (1f - u) * (1f - u);
+        }
+
+        private void Awake()
+        {
+            if (instance != null && instance != this)
+            {
+                Destroy(gameObject);
+                return;
+            }
+            instance = this;
+        }
+
+        public void EnsureOverlayForTest()
+        {
+            EnsureOverlay();
+        }
+
+        private void EnsureOverlay()
+        {
+            if (overlayCanvasObj != null && fxRoot != null)
+                return;
+
+            overlayCanvasObj = new GameObject("Whitewater bridge juice canvas",
+                typeof(RectTransform), typeof(Canvas));
+            overlayCanvasObj.transform.SetParent(transform, false);
+            var canvas = overlayCanvasObj.GetComponent<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            canvas.sortingOrder = 128;
+            var scaler = overlayCanvasObj.AddComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(
+                SoundwellUiTheme.ReferenceWidth, SoundwellUiTheme.ReferenceHeight);
+            SoundwellUiTheme.FitReferenceArea(scaler);
+
+            var rootObj = new GameObject("Whitewater bridge juice root", typeof(RectTransform));
+            rootObj.transform.SetParent(overlayCanvasObj.transform, false);
+            fxRoot = (RectTransform)rootObj.transform;
+            fxRoot.anchorMin = Vector2.zero;
+            fxRoot.anchorMax = Vector2.one;
+            fxRoot.offsetMin = Vector2.zero;
+            fxRoot.offsetMax = Vector2.zero;
+
+            embers = new Image[BridgeEmberCount];
+            emberAnchors = new Vector2[BridgeEmberCount];
+            for (int i = 0; i < BridgeEmberCount; i++)
+            {
+                float x = Mathf.Lerp(0.12f, 0.88f, Hash(i * 19 + 5));
+                float y = Mathf.Lerp(0.24f, 0.66f, Hash(i * 23 + 11));
+                emberAnchors[i] = new Vector2(x, y);
+                var go = new GameObject("Bridge night ember " + i,
+                    typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+                go.transform.SetParent(fxRoot, false);
+                var rect = (RectTransform)go.transform;
+                rect.anchorMin = rect.anchorMax = emberAnchors[i];
+                rect.pivot = new Vector2(0.5f, 0.5f);
+                rect.sizeDelta = new Vector2(4f, 4f);
+                var img = go.GetComponent<Image>();
+                img.sprite = SparkSprite();
+                img.raycastTarget = false;
+                img.color = new Color(1f, 0.72f, 0.34f, 0.48f);
+                embers[i] = img;
+            }
+        }
+
+        private void LateUpdate()
+        {
+            float dt = Time.unscaledDeltaTime;
+            if (!IsFinite(dt) || dt < 0f)
+                dt = 0f;
+
+            var encounter = FindFirstObjectByType<WhitewaterDefenseEncounter>();
+            var party = encounter != null ? encounter.GetComponent<OrkPartyBridge>() : null;
+            bool active = encounter != null && encounter.IsActive &&
+                          party != null && party.BattleInProgress &&
+                          party.Members != null && party.Members.Count > 0 && party.Beast != null;
+
+            if (!active)
+            {
+                if (wasActive || overlayCanvasObj != null || bursts.Count > 0 || figureJuices.Count > 0)
+                    CleanupVisuals();
+                return;
+            }
+
+            if (!wasActive)
+            {
+                wasActive = true;
+                EnsureOverlay();
+                prevHeroHp = party.Members[0].Status[OrkPartyBridge.HealthStatusIndex].GetValue();
+                prevEnemyHp = party.Beast.Status[OrkPartyBridge.HealthStatusIndex].GetValue();
+                prevHeroDefending = party.Members[0].Battle.Defending;
+            }
+
+            int heroHp = party.Members[0].Status[OrkPartyBridge.HealthStatusIndex].GetValue();
+            int enemyHp = party.Beast.Status[OrkPartyBridge.HealthStatusIndex].GetValue();
+            bool heroDefending = party.Members[0].Battle.Defending;
+
+            if (prevEnemyHp >= 0 && enemyHp < prevEnemyHp)
+            {
+                Image enemyFigure = FindFigureImage("S00 far-bank approaching figure 2");
+                Vector2 pos = ResolveOverlayPosition(enemyFigure, new Vector2(-140f, 12f));
+                TriggerStrikeBurst(pos, -26f, new Color(1f, 0.88f, 0.46f, 0.96f), enemyFigure);
+            }
+            if (prevHeroHp >= 0 && heroHp < prevHeroHp)
+            {
+                Image heroFigure = FindFigureImage("S00 player");
+                Vector2 pos = ResolveOverlayPosition(heroFigure, new Vector2(140f, 12f));
+                TriggerStrikeBurst(pos, 154f, new Color(0.98f, 0.34f, 0.28f, 0.96f), heroFigure);
+            }
+            else if (!prevHeroDefending && heroDefending)
+            {
+                Image heroFigure = FindFigureImage("S00 player");
+                Vector2 pos = ResolveOverlayPosition(heroFigure, new Vector2(140f, 12f));
+                TriggerGuardWard(pos);
+            }
+
+            prevHeroHp = heroHp;
+            prevEnemyHp = enemyHp;
+            prevHeroDefending = heroDefending;
+
+            StepEffects(dt, Time.unscaledTime);
+        }
+
+        public void TriggerStrikeBurst(Vector2 anchoredPos, float angleDeg, Color color, Image hitFigure)
+        {
+            if (!IsFinite(anchoredPos.x) || !IsFinite(anchoredPos.y) || !IsFinite(angleDeg))
+                return;
+            EnsureOverlay();
+
+            var rootObj = new GameObject("Bridge strike VFX",
+                typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+            rootObj.transform.SetParent(fxRoot, false);
+            var rect = (RectTransform)rootObj.transform;
+            rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.5f);
+            rect.anchoredPosition = anchoredPos;
+            rect.localRotation = Quaternion.Euler(0f, 0f, angleDeg);
+            var slashImg = rootObj.GetComponent<Image>();
+            slashImg.sprite = SlashSprite();
+            slashImg.color = color;
+            slashImg.raycastTarget = false;
+
+            Image ringImg = CreateChild(rect, "Bridge impact ring", RingSprite(),
+                new Vector2(22f, 22f), Color.Lerp(color, Color.white, 0.45f));
+
+            var sparkRects = new RectTransform[StrikeSparkCount];
+            var sparkImages = new Image[StrikeSparkCount];
+            Color sparkTint = Color.Lerp(color, Color.white, 0.55f);
+            for (int i = 0; i < StrikeSparkCount; i++)
+            {
+                float sz = i % 3 == 0 ? 9f : 6f;
+                Image sp = CreateChild(rect, "Bridge strike spark " + i, SparkSprite(),
+                    new Vector2(sz, sz), sparkTint);
+                sparkRects[i] = sp.rectTransform;
+                sparkImages[i] = sp;
+            }
+
+            bursts.Add(new BurstFx
+            {
+                Root = rootObj,
+                Rect = rect,
+                Primary = slashImg,
+                RingRect = ringImg.rectTransform,
+                Ring = ringImg,
+                SparkRects = sparkRects,
+                SparkImages = sparkImages,
+                BaseColor = color,
+                StartSize = new Vector2(44f, 22f),
+                EndSize = new Vector2(168f, 30f),
+                BaseAngleDeg = angleDeg,
+                SparkRadius = 64f,
+                Elapsed = 0f,
+                Duration = 0.25f
+            });
+
+            if (hitFigure != null)
+            {
+                if (figureJuices.TryGetValue(hitFigure, out FigureJuice existing))
+                {
+                    hitFigure.rectTransform.localScale = existing.RestScale;
+                    hitFigure.color = existing.RestColor;
+                }
+                figureJuices[hitFigure] = new FigureJuice
+                {
+                    Target = hitFigure,
+                    RestScale = hitFigure.rectTransform.localScale,
+                    RestColor = hitFigure.color,
+                    Elapsed = 0f,
+                    Duration = 0.24f
+                };
+            }
+        }
+
+        public void TriggerGuardWard(Vector2 anchoredPos)
+        {
+            if (!IsFinite(anchoredPos.x) || !IsFinite(anchoredPos.y))
+                return;
+            EnsureOverlay();
+
+            var rootObj = new GameObject("Bridge guard ward VFX",
+                typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+            rootObj.transform.SetParent(fxRoot, false);
+            var rect = (RectTransform)rootObj.transform;
+            rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.5f);
+            rect.anchoredPosition = anchoredPos;
+            var wardImg = rootObj.GetComponent<Image>();
+            Color color = new Color(0.58f, 0.86f, 1f, 0.90f);
+            wardImg.sprite = WardSprite();
+            wardImg.color = color;
+            wardImg.raycastTarget = false;
+
+            var sparkRects = new RectTransform[GuardSparkCount];
+            var sparkImages = new Image[GuardSparkCount];
+            Color sparkTint = new Color(0.80f, 0.96f, 1f, 0.92f);
+            for (int i = 0; i < GuardSparkCount; i++)
+            {
+                Image sp = CreateChild(rect, "Bridge guard spark " + i, SparkSprite(),
+                    new Vector2(7f, 7f), sparkTint);
+                sparkRects[i] = sp.rectTransform;
+                sparkImages[i] = sp;
+            }
+
+            bursts.Add(new BurstFx
+            {
+                Root = rootObj,
+                Rect = rect,
+                Primary = wardImg,
+                SparkRects = sparkRects,
+                SparkImages = sparkImages,
+                BaseColor = color,
+                StartSize = new Vector2(56f, 68f),
+                EndSize = new Vector2(88f, 96f),
+                BaseAngleDeg = 90f,
+                SparkRadius = 48f,
+                Elapsed = 0f,
+                Duration = 0.28f
+            });
+        }
+
+        public void StepEffects(float dt, float unscaledTime)
+        {
+            if (!IsFinite(dt) || dt < 0f)
+                return;
+
+            if (embers != null && emberAnchors != null)
+            {
+                for (int i = 0; i < embers.Length; i++)
+                {
+                    if (embers[i] == null) continue;
+                    float speed = 0.055f + 0.02f * (i % 3);
+                    float cycle = Mathf.Repeat(Hash(i * 31 + 3) + unscaledTime * speed, 1f);
+                    float x = emberAnchors[i].x - cycle * 0.08f + 0.015f * Mathf.Sin(unscaledTime * 1.4f + i);
+                    float y = emberAnchors[i].y + cycle * 0.16f;
+                    embers[i].rectTransform.anchorMin = embers[i].rectTransform.anchorMax = new Vector2(x, y);
+                    Color ec = embers[i].color;
+                    ec.a = 0.48f * Mathf.Sin(cycle * Mathf.PI);
+                    embers[i].color = ec;
+                }
+            }
+
+            for (int i = bursts.Count - 1; i >= 0; i--)
+            {
+                BurstFx fx = bursts[i];
+                if (fx.Root == null)
+                {
+                    bursts.RemoveAt(i);
+                    continue;
+                }
+                fx.Elapsed += dt;
+                float t = Mathf.Clamp01(fx.Elapsed / fx.Duration);
+                float easeOut = 1f - (1f - t) * (1f - t);
+                fx.Rect.sizeDelta = Vector2.Lerp(fx.StartSize, fx.EndSize, easeOut);
+                Color c = fx.BaseColor;
+                c.a = fx.BaseColor.a * (1f - t * t);
+                fx.Primary.color = c;
+
+                if (fx.RingRect != null && fx.Ring != null)
+                {
+                    float r = Mathf.Lerp(22f, 92f, easeOut);
+                    fx.RingRect.sizeDelta = new Vector2(r, r);
+                    Color rc = fx.Ring.color;
+                    rc.a = 0.82f * (1f - t) * (1f - t);
+                    fx.Ring.color = rc;
+                }
+
+                if (fx.SparkRects != null && fx.SparkImages != null)
+                {
+                    int n = fx.SparkRects.Length;
+                    for (int s = 0; s < n; s++)
+                    {
+                        if (fx.SparkRects[s] == null || fx.SparkImages[s] == null) continue;
+                        float spread = n > 1 ? ((s / (float)(n - 1)) - 0.5f) * 145f : 0f;
+                        float rad = (fx.BaseAngleDeg + spread) * Mathf.Deg2Rad;
+                        float dist = fx.SparkRadius * (0.7f + 0.4f * Hash(s * 17 + 7)) * easeOut;
+                        fx.SparkRects[s].anchoredPosition = new Vector2(
+                            Mathf.Round(Mathf.Cos(rad) * dist),
+                            Mathf.Round(Mathf.Sin(rad) * dist - 12f * t * t));
+                        Color sc = fx.SparkImages[s].color;
+                        sc.a = Mathf.Clamp01((1f - t) * 1.15f);
+                        fx.SparkImages[s].color = sc;
+                    }
+                }
+
+                if (fx.Elapsed >= fx.Duration)
+                {
+                    DestroySafe(fx.Root);
+                    bursts.RemoveAt(i);
+                }
+            }
+
+            if (figureJuices.Count > 0)
+            {
+                var finished = new List<Image>();
+                foreach (var pair in figureJuices)
+                {
+                    FigureJuice fj = pair.Value;
+                    if (fj.Target == null)
+                    {
+                        finished.Add(pair.Key);
+                        continue;
+                    }
+                    fj.Elapsed += dt;
+                    float t = Mathf.Clamp01(fj.Elapsed / fj.Duration);
+                    Vector2 sq = EvaluateSquashStretch(t);
+                    float white = EvaluateWhiteFlash(t);
+                    fj.Target.rectTransform.localScale = new Vector3(
+                        fj.RestScale.x * sq.x,
+                        fj.RestScale.y * sq.y,
+                        fj.RestScale.z);
+                    fj.Target.color = Color.Lerp(fj.RestColor, Color.white, white);
+                    if (fj.Elapsed >= fj.Duration)
+                    {
+                        fj.Target.rectTransform.localScale = fj.RestScale;
+                        fj.Target.color = fj.RestColor;
+                        finished.Add(pair.Key);
+                    }
+                }
+                for (int i = 0; i < finished.Count; i++)
+                    figureJuices.Remove(finished[i]);
+            }
+        }
+
+        public void CleanupVisuals()
+        {
+            foreach (var pair in figureJuices)
+            {
+                FigureJuice fj = pair.Value;
+                if (fj.Target != null)
+                {
+                    fj.Target.rectTransform.localScale = fj.RestScale;
+                    fj.Target.color = fj.RestColor;
+                }
+            }
+            figureJuices.Clear();
+
+            for (int i = 0; i < bursts.Count; i++)
+                DestroySafe(bursts[i]?.Root);
+            bursts.Clear();
+
+            embers = null;
+            emberAnchors = null;
+            SoundwellUiTheme.SafeDestroyCanvas(overlayCanvasObj);
+            overlayCanvasObj = null;
+            fxRoot = null;
+            wasActive = false;
+            prevHeroHp = prevEnemyHp = -1;
+            prevHeroDefending = false;
+        }
+
+        private static Image FindFigureImage(string name)
+        {
+            GameObject go = GameObject.Find(name);
+            return go != null ? go.GetComponent<Image>() : null;
+        }
+
+        private Vector2 ResolveOverlayPosition(Image figure, Vector2 fallback)
+        {
+            if (figure == null || fxRoot == null)
+                return fallback;
+            Vector2 screenPos = RectTransformUtility.WorldToScreenPoint(null, figure.rectTransform.position);
+            if (RectTransformUtility.ScreenPointToLocalPointInRectangle(fxRoot, screenPos, null, out Vector2 local))
+                return local;
+            return fallback;
+        }
+
+        private static Image CreateChild(
+            RectTransform parent, string name, Sprite sprite, Vector2 size, Color color)
+        {
+            var go = new GameObject(name,
+                typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+            go.transform.SetParent(parent, false);
+            var rect = (RectTransform)go.transform;
+            rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.5f);
+            rect.anchoredPosition = Vector2.zero;
+            rect.sizeDelta = size;
+            var img = go.GetComponent<Image>();
+            img.sprite = sprite;
+            img.color = color;
+            img.raycastTarget = false;
+            return img;
+        }
+
+        private static float Hash(int i)
+        {
+            uint x = (uint)(i * 747796405 + 2891336453);
+            x = ((x >> (int)((x >> 28) + 4u)) ^ x) * 277803737u;
+            x = (x >> 22) ^ x;
+            return (x & 0xFFFFFF) / (float)0x1000000;
+        }
+
+        // -------------------------------------------------- pixel art sprites
+
+        public static Sprite SlashSprite()
+        {
+            if (slashSprite != null && slashSprite.texture != null)
+                return slashSprite;
+            const int w = 40, h = 20;
+            var tex = NewPointTexture("BridgeVfx_Slash", w, h);
+            for (int y = 0; y < h; y++)
+                for (int x = 0; x < w; x++)
+                {
+                    float nx = (x / (float)(w - 1)) * 2f - 1f;
+                    float ny = (y / (float)(h - 1)) * 2f - 1f;
+                    float arc = 0.42f * (1f - nx * nx) - 0.14f;
+                    float half = 0.34f * Mathf.Pow(Mathf.Clamp01(1f - nx * nx), 0.65f);
+                    float dist = Mathf.Abs(ny - arc);
+                    tex.SetPixel(x, y, half > 0.02f && dist <= half
+                        ? new Color(1f, 1f, 1f, dist < half * 0.5f ? 1f : 0.65f)
+                        : Color.clear);
+                }
+            tex.Apply(false, false);
+            slashSprite = ToSprite(tex, "BridgeVfx_Slash");
+            return slashSprite;
+        }
+
+        public static Sprite RingSprite()
+        {
+            if (ringSprite != null && ringSprite.texture != null)
+                return ringSprite;
+            const int n = 28;
+            var tex = NewPointTexture("BridgeVfx_Ring", n, n);
+            float c = (n - 1) * 0.5f;
+            for (int y = 0; y < n; y++)
+                for (int x = 0; x < n; x++)
+                {
+                    float r = Mathf.Sqrt((x - c) * (x - c) + (y - c) * (y - c));
+                    tex.SetPixel(x, y, r >= 9.6f && r <= 12.6f
+                        ? new Color(1f, 1f, 1f, 0.94f)
+                        : Color.clear);
+                }
+            tex.Apply(false, false);
+            ringSprite = ToSprite(tex, "BridgeVfx_Ring");
+            return ringSprite;
+        }
+
+        public static Sprite WardSprite()
+        {
+            if (wardSprite != null && wardSprite.texture != null)
+                return wardSprite;
+            const int w = 28, h = 32;
+            var tex = NewPointTexture("BridgeVfx_Ward", w, h);
+            for (int y = 0; y < h; y++)
+                for (int x = 0; x < w; x++)
+                {
+                    int dx = Mathf.Min(x, w - 1 - x);
+                    int dy = Mathf.Min(y, h - 1 - y);
+                    if (dx + dy < 3)
+                    {
+                        tex.SetPixel(x, y, Color.clear);
+                        continue;
+                    }
+                    bool border = dx == 0 || dy == 0 || dx + dy == 3;
+                    tex.SetPixel(x, y, border
+                        ? new Color(1f, 1f, 1f, 0.95f)
+                        : new Color(0.74f, 0.92f, 1f, 0.16f));
+                }
+            tex.Apply(false, false);
+            wardSprite = ToSprite(tex, "BridgeVfx_Ward");
+            return wardSprite;
+        }
+
+        public static Sprite SparkSprite()
+        {
+            if (sparkSprite != null && sparkSprite.texture != null)
+                return sparkSprite;
+            const int n = 5;
+            var tex = NewPointTexture("BridgeVfx_Spark", n, n);
+            for (int y = 0; y < n; y++)
+                for (int x = 0; x < n; x++)
+                {
+                    int m = Mathf.Abs(x - 2) + Mathf.Abs(y - 2);
+                    tex.SetPixel(x, y, m == 0 ? Color.white
+                        : m == 1 ? new Color(1f, 1f, 1f, 0.84f)
+                        : Color.clear);
+                }
+            tex.Apply(false, false);
+            sparkSprite = ToSprite(tex, "BridgeVfx_Spark");
+            return sparkSprite;
+        }
+
+        private static Texture2D NewPointTexture(string name, int w, int h)
+        {
+            return new Texture2D(w, h, TextureFormat.RGBA32, false)
+            {
+                name = name,
+                filterMode = FilterMode.Point,
+                wrapMode = TextureWrapMode.Clamp,
+                hideFlags = HideFlags.DontSave
+            };
+        }
+
+        private static Sprite ToSprite(Texture2D tex, string name)
+        {
+            var sprite = Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0.5f), 16f);
+            sprite.name = name;
+            sprite.hideFlags = HideFlags.DontSave;
+            return sprite;
+        }
+
+        private static void DestroySafe(UnityEngine.Object obj)
+        {
+            if (obj == null) return;
+            if (Application.isPlaying) Destroy(obj);
+            else DestroyImmediate(obj);
+        }
+
+        private void OnDestroy()
+        {
+            CleanupVisuals();
+            if (instance == this)
+                instance = null;
+        }
+    }
+}
