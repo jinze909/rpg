@@ -347,14 +347,15 @@ namespace Rpg.Soundwell
             canvas.sortingOrder = 250;
             SoundwellUiTheme.FitReferenceArea(_autoSaveNoticeRoot.AddComponent<CanvasScaler>(), new Vector2(1280f, 720f));
             var backing = SoundwellUiTheme.CreatePanel(canvas.transform,
-                "Map quick save notice backing", new Vector2(360f, 36f), SoundwellUiTheme.DialogueBoxColor);
+                "Map quick save notice backing", new Vector2(300f, 36f), SoundwellUiTheme.DialogueBoxColor);
             backing.raycastTarget = false;
             var rect = backing.rectTransform;
             rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0f);
             rect.pivot = new Vector2(0.5f, 0f);
+            // Keep both side cards and the supply hotbar readable during saves.
             rect.anchoredPosition = new Vector2(0f, 90f);
             _autoSaveNoticeLabel = SoundwellView.AddLabel(backing.transform, "", 16,
-                SoundwellUiTheme.DefaultPaperColor, Vector2.zero, new Vector2(340f, 32f));
+                SoundwellUiTheme.DefaultPaperColor, Vector2.zero, new Vector2(282f, 32f));
             _autoSaveNoticeRoot.SetActive(false);
             _autoSaveNoticeUntil = 0f;
         }
@@ -376,7 +377,7 @@ namespace Rpg.Soundwell
             bool zh = SoundwellUiLocalization.Language == SoundwellUiLocalization.Chinese;
             string message = _autoSaveNoticeSucceeded
                 ? (zh ? "已完成快速存档" : "Quick save complete")
-                : (zh ? "快速存档未成功，请重试" : "Quick save failed. Please retry.");
+                : (zh ? "快速存档未成功，请重试" : "Quick save failed. Try again.");
             if (_autoSaveNoticeLabel.text != message)
                 _autoSaveNoticeLabel.text = message;
         }
