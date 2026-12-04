@@ -13,6 +13,7 @@ namespace Rpg.Soundwell
     {
         private const int CursorSortingOrder = 190;
         private const float CursorPaddingPx = 14f;
+        private const float CompactCursorWidth = 8f;
 
         private static RpgMenuSelectionCursorDirector _instance;
 
@@ -164,9 +165,13 @@ namespace Rpg.Soundwell
                 _smoothedAnchorPos = Vector2.Lerp(_smoothedAnchorPos, desiredPos, blend);
             }
 
-            float bounceX = Mathf.Round(Mathf.Sin(_elapsed * 6.0f) * 3.0f);
+            bool compact = Screen.width <= 360;
+            float size = compact ? CompactCursorWidth : 18f;
+            _cursorRect.sizeDelta = new Vector2(size, size);
+            float bounceX = Mathf.Round(Mathf.Sin(_elapsed * 6.0f) * (compact ? 1f : 3f));
             _cursorRect.anchoredPosition = new Vector2(
-                LayoutPointerPivotX(_smoothedAnchorPos.x, bounceX, _cursorRect.rect.width, Screen.width),
+                compact ? LayoutCompactPointerPivotX(_smoothedAnchorPos.x, bounceX, Screen.width)
+                    : LayoutPointerPivotX(_smoothedAnchorPos.x, bounceX, size, Screen.width),
                 Mathf.Round(_smoothedAnchorPos.y));
 
             float shimmer = 0.88f + 0.12f * Mathf.Sin(_elapsed * 4.5f);
@@ -183,6 +188,14 @@ namespace Rpg.Soundwell
             float screen = Mathf.Max(0f, SanitizeFinite(screenWidth, 0f));
             float width = Mathf.Clamp(SanitizeFinite(pointerWidth, 0f), 0f, screen);
             float desired = SanitizeFinite(targetLeft, width) - CursorPaddingPx + SanitizeFinite(bounce, 0f);
+            return Mathf.Clamp(Mathf.Round(desired), width, screen);
+        }
+
+        public static float LayoutCompactPointerPivotX(float targetLeft, float bounce, float screenWidth)
+        {
+            float screen = Mathf.Max(0f, SanitizeFinite(screenWidth, 0f));
+            float width = Mathf.Min(screen, CompactCursorWidth);
+            float desired = SanitizeFinite(targetLeft, 0f) + width + 2f + Mathf.Clamp(SanitizeFinite(bounce, 0f), -1f, 1f);
             return Mathf.Clamp(Mathf.Round(desired), width, screen);
         }
 

@@ -58,8 +58,45 @@ namespace Rpg.Soundwell
                 Fail("The exploration commands are too far below the windowboxed trial.");
                 yield break;
             }
+            var ring = GameObject.Find("Soundwell Ring button")?.GetComponent<UnityEngine.UI.Button>();
+            var back = GameObject.Find("Soundwell Back button");
+            var events = EventSystem.current;
+            if (ring == null || back == null || events == null)
+            {
+                Fail("Visible portrait navigation targets are missing.");
+                yield break;
+            }
+            // Ring is deliberately disabled until the player reaches the
+            // bell. Exercise the real eligibility rule instead of forcing
+            // focus onto a disabled button or bypassing the control.
+            trial.PlayerActor.GetComponent<Rigidbody2D>().position = trial.BellPosition + Vector2.up * 0.35f;
+            Physics2D.SyncTransforms();
+            trial.ApplyInput(Vector2.zero, false, false, false, false, false);
+            yield return WaitFor(() => ring.IsInteractable());
+            if (!ring.IsInteractable())
+            {
+                Fail("The Ring action did not become available at the bell.");
+                yield break;
+            }
+            events.SetSelectedGameObject(ring.gameObject);
+            yield return WaitFor(() => TryReadVisibleCursor(out _));
             yield return new WaitForEndOfFrame();
+            if (!TryReadVisibleCursor(out Vector2 ringPointer))
+            {
+                Fail("The selected left-side action has no fully visible focus cursor.");
+                yield break;
+            }
+            var backRect = (RectTransform)back.transform;
+            events.SetSelectedGameObject(back);
+            yield return WaitFor(() => CursorHasReachedBack(backRect, ringPointer.x));
+            yield return new WaitForEndOfFrame();
+            if (!CursorHasReachedBack(backRect, ringPointer.x))
+            {
+                Fail("The portrait focus cursor did not settle next to the selected Back button.");
+                yield break;
+            }
             Capture(Path.ChangeExtension(screenshot, "explore.png"));
+            events.SetSelectedGameObject(null);
             trial.PlayerActor.GetComponent<Rigidbody2D>().position = new Vector2(-0.55f, 0f);
             Physics2D.SyncTransforms();
             trial.ApplyInput(Vector2.zero, false, false, false, false, true);
@@ -87,6 +124,27 @@ namespace Rpg.Soundwell
             Capture(screenshot);
             Debug.Log("RPG_SOUNDWELL_PORTRAIT_HUD_VALIDATED");
             Application.Quit(0);
+        }
+
+        private static bool CursorHasReachedBack(RectTransform back, float startX)
+        {
+            if (!TryReadVisibleCursor(out Vector2 pointer) || pointer.x < startX + 45f)
+                return false;
+
+            var corners = new Vector3[4];
+            back.GetWorldCorners(corners);
+            float targetY = (corners[0].y + corners[1].y) * 0.5f;
+            // In a narrow window the small pointer belongs inside the
+            // selected button, not in the adjacent button’s footprint.
+            float inset = pointer.x - corners[0].x;
+            return Mathf.Abs(pointer.y - targetY) < 4f && inset >= 4f && inset <= 9f;
+        }
+
+        private static bool TryReadVisibleCursor(out Vector2 center)
+        {
+            center = Vector2.zero;
+            var pointer = GameObject.Find("PixelSelectionPointer")?.GetComponent<RectTransform>();
+            return pointer != null && FitScreen(pointer, out center);
         }
 
         private static bool ControlsAreNearTrialImage()

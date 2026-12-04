@@ -40,6 +40,14 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void CompactPointer_InsertsInsideTheSelectedControlRatherThanItsNeighbor()
+        {
+            float right = RpgMenuSelectionCursorDirector.LayoutCompactPointerPivotX(164f, -1f, 320f);
+            Assert.That(right - 8f, Is.GreaterThan(164f));
+            Assert.That(right, Is.LessThan(180f));
+        }
+
+        [Test]
         public void PointerPivot_StaysInsidePortraitEdges()
         {
             Assert.That(RpgMenuSelectionCursorDirector.LayoutPointerPivotX(8f, -3f, 18f, 320f), Is.EqualTo(18f));
