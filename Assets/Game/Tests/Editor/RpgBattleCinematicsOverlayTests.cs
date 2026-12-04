@@ -1,0 +1,73 @@
+using NUnit.Framework;
+using Rpg.Soundwell;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace Rpg.Tests.Editor
+{
+    public sealed class RpgBattleCinematicsOverlayTests
+    {
+        private GameObject _host;
+        private RpgBattleCinematicsOverlayDirector _director;
+
+        [SetUp]
+        public void SetUp()
+        {
+            _host = new GameObject("BattleCinematicsOverlayTestHost");
+            _director = _host.AddComponent<RpgBattleCinematicsOverlayDirector>();
+        }
+
+        [TearDown]
+        public void TearDown()
+        {
+            if (_director != null)
+            {
+                _director.CleanupVisuals();
+            }
+
+            if (_host != null)
+            {
+                UnityEngine.Object.DestroyImmediate(_host);
+            }
+        }
+
+        [Test]
+        public void TriggerStingerAndStepAnimation_EnforcesNonBlockingCinematicsAndRetractsCleanly()
+        {
+            _director.TriggerStinger(BattleStingerKind.GuardBreak);
+
+            Assert.That(_director.CinematicsCanvas, Is.Not.Null);
+            Assert.That(_director.CinematicsCanvas.sortingOrder, Is.EqualTo(68));
+            Assert.That(_director.CinematicsCanvas.GetComponent<GraphicRaycaster>(), Is.Null);
+            Assert.That(_director.IsPlayingStinger, Is.True);
+            Assert.That(_director.CurrentTitle, Is.EqualTo("破绽击破"));
+            Assert.That(_director.CurrentSubtitle, Does.Contain("GUARD BROKEN"));
+
+            var graphics = _director.CinematicsCanvas.GetComponentsInChildren<Graphic>(true);
+            Assert.That(graphics.Length, Is.GreaterThanOrEqualTo(9));
+            for (int i = 0; i < graphics.Length; i++)
+            {
+                Assert.That(graphics[i].raycastTarget, Is.False);
+            }
+
+            Assert.That(_director.RibbonTexture.GetPixel(32, 8).a, Is.GreaterThan(0.9f));
+            Assert.That(_director.RibbonTexture.GetPixel(0, 8).a, Is.LessThan(0.05f));
+
+            // Hold phase: full letterbox height and full ribbon opacity
+            _director.StepAnimation(0.45f);
+            Assert.That(_director.CurrentBarHeight, Is.EqualTo(42f).Within(0.1f));
+            Assert.That(_director.CurrentRibbonAlpha, Is.EqualTo(1f).Within(0.01f));
+
+            // After full duration: retracted to zero and canvas deactivated
+            _director.StepAnimation(1.2f);
+            Assert.That(_director.IsPlayingStinger, Is.False);
+            Assert.That(_director.CurrentBarHeight, Is.EqualTo(0f).Within(0.001f));
+            Assert.That(_director.CurrentRibbonAlpha, Is.EqualTo(0f).Within(0.001f));
+            Assert.That(_director.CinematicsCanvas.gameObject.activeSelf, Is.False);
+
+            _director.CleanupVisuals();
+            Assert.That(_director.CinematicsCanvas, Is.Null);
+            Assert.That(_director.RibbonTexture, Is.Null);
+        }
+    }
+}
