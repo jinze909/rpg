@@ -811,6 +811,678 @@ MonoBehaviour:
     m_Key: explore.prompt.inspect
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955267526
+    m_Key: s00.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267527
+    m_Key: s00.subtitle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267528
+    m_Key: s00.speaker_plate
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267529
+    m_Key: s00.speaker.sergeant
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267530
+    m_Key: s00.speaker.shen_li
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267531
+    m_Key: s00.speaker.han_qiao
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267532
+    m_Key: s00.skip_replay
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267533
+    m_Key: s00.button.back_to_entry
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267534
+    m_Key: s00.button.workshop
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267535
+    m_Key: s00.button.last_boat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267536
+    m_Key: s00.button.help_cook
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267537
+    m_Key: s00.button.spare_rope
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267538
+    m_Key: s00.button.watch_bank
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267539
+    m_Key: s00.rollcall.narration
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267540
+    m_Key: s00.rollcall.prompt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267541
+    m_Key: s00.rollcall.choice.here
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267542
+    m_Key: s00.rollcall.choice.nut
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267543
+    m_Key: s00.rollcall.choice.second_call
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267544
+    m_Key: s00.rollcall.reply.here
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267545
+    m_Key: s00.rollcall.reply.nut
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267546
+    m_Key: s00.rollcall.reply.second_call
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267547
+    m_Key: s00.rollcall.ma_xiaoliu
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267548
+    m_Key: s00.wrench.prompt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267549
+    m_Key: s00.wrench.choice.why
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267550
+    m_Key: s00.wrench.choice.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267551
+    m_Key: s00.wrench.knock_twice
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267552
+    m_Key: s00.wrench.walk_prompt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267553
+    m_Key: s00.clamp.first_knock
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267554
+    m_Key: s00.clamp.second_prompt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267555
+    m_Key: s00.clamp.loosened
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267556
+    m_Key: s00.clamp.choose_prompt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267557
+    m_Key: s00.clamp.choice.plate
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267558
+    m_Key: s00.clamp.choice.wedge
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267559
+    m_Key: s00.clamp.choice.demo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267560
+    m_Key: s00.clamp.result.plate
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267561
+    m_Key: s00.clamp.result.wedge
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267562
+    m_Key: s00.clamp.result.demo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267563
+    m_Key: s00.clamp.stretcher_prompt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267564
+    m_Key: s00.workshop.plan
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267565
+    m_Key: s00.workshop.prompt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267566
+    m_Key: s00.workshop.choice.come
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267567
+    m_Key: s00.workshop.choice.later
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267568
+    m_Key: s00.workshop.choice.nut
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267569
+    m_Key: s00.workshop.reply.come
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267570
+    m_Key: s00.workshop.reply.later
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267571
+    m_Key: s00.workshop.reply.nut
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267572
+    m_Key: s00.workshop.river_cry
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267573
+    m_Key: s00.rescue.splash
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267574
+    m_Key: s00.rescue.choose_prompt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267575
+    m_Key: s00.rescue.choice.self
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267576
+    m_Key: s00.rescue.choice.shen_li
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267577
+    m_Key: s00.rescue.choice.soldiers
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267578
+    m_Key: s00.rescue.plan.self
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267579
+    m_Key: s00.rescue.plan.shen_li
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267580
+    m_Key: s00.rescue.plan.soldiers
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267581
+    m_Key: s00.rescue.plan_prompt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267582
+    m_Key: s00.rescue.cue.at_station
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267583
+    m_Key: s00.rescue.cue.not_at_station
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267584
+    m_Key: s00.rescue.done.self
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267585
+    m_Key: s00.rescue.done.shen_li
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267586
+    m_Key: s00.rescue.done.soldiers
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267587
+    m_Key: s00.rescue.medics
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267588
+    m_Key: s00.rescue.boarded
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267589
+    m_Key: s00.evac.cook_collapses
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267590
+    m_Key: s00.evac.intro_prompt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267591
+    m_Key: s00.evac.pickup.beside
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267592
+    m_Key: s00.evac.pickup.return_lane
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267593
+    m_Key: s00.evac.pickup.walk_beside
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267594
+    m_Key: s00.evac.pickup.return_lane_help
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267595
+    m_Key: s00.evac.pickup.too_far
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267596
+    m_Key: s00.evac.lift.cook
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267597
+    m_Key: s00.evac.lift.wounded
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267598
+    m_Key: s00.evac.lift.shield
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267599
+    m_Key: s00.evac.lead_prompt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267600
+    m_Key: s00.evac.follow.stopped
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267601
+    m_Key: s00.evac.follow.fell_behind
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267602
+    m_Key: s00.evac.follow.following
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267603
+    m_Key: s00.evac.status.wait
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267604
+    m_Key: s00.evac.status.follow
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267605
+    m_Key: s00.evac.safe_line.ready
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267606
+    m_Key: s00.evac.safe_line.return_lane
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267607
+    m_Key: s00.evac.deliver.return_lane
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267608
+    m_Key: s00.evac.deliver.not_at_line
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267609
+    m_Key: s00.evac.deliver.wait
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267610
+    m_Key: s00.evac.next.wounded
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267611
+    m_Key: s00.evac.next.shield
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267612
+    m_Key: s00.evac.next_prompt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267613
+    m_Key: s00.evac.all_across
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267614
+    m_Key: s00.rope.prompt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267615
+    m_Key: s00.rope.first_bell
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267616
+    m_Key: s00.rope.post_prompt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267617
+    m_Key: s00.post.taken
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267618
+    m_Key: s00.post.hold_prompt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267619
+    m_Key: s00.station.post.far
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267620
+    m_Key: s00.station.lookout.far
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267621
+    m_Key: s00.station.cable.far
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267622
+    m_Key: s00.station.post.near
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267623
+    m_Key: s00.station.lookout.near
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267624
+    m_Key: s00.station.cable.near
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267625
+    m_Key: s00.bell2.narration
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267626
+    m_Key: s00.bell2.prompt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267627
+    m_Key: s00.warn.narration
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267628
+    m_Key: s00.warn.prompt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267629
+    m_Key: s00.cable.held
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267630
+    m_Key: s00.cable.prompt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267631
+    m_Key: s00.defense.unavailable
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267632
+    m_Key: s00.defense.not_started
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267633
+    m_Key: s00.defense.narration
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267634
+    m_Key: s00.defense.prompt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267635
+    m_Key: s00.bell3.narration
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267636
+    m_Key: s00.bell3.prompt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267637
+    m_Key: s00.bell3.collapse
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267638
+    m_Key: s00.epilogue.card
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267639
+    m_Key: s00.bridgehead.card.hero
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267640
+    m_Key: s00.bridgehead.card.enemy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267641
+    m_Key: s00.bridgehead.readout.thrust
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267642
+    m_Key: s00.bridgehead.readout.ready
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267643
+    m_Key: s00.bridgehead.readout.cable
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267644
+    m_Key: s00.bridgehead.command.attack
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267645
+    m_Key: s00.bridgehead.command.guard
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267646
+    m_Key: s00.bridgehead.command.retry
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267647
+    m_Key: s00.bridgehead.command.continue
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267648
+    m_Key: s00.bridgehead.command.leave
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267649
+    m_Key: s00.crossing.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267650
+    m_Key: s00.crossing.status.hold
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267651
+    m_Key: s00.crossing.status.third_bell
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267652
+    m_Key: s00.crossing.status.parry
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267653
+    m_Key: s00.crossing.status.repel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267654
+    m_Key: s00.crossing.status.stalled
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267655
+    m_Key: s00.crossing.status.braced
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267656
+    m_Key: s00.aftermath.prompt.seek
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267657
+    m_Key: s00.aftermath.prompt.help
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267658
+    m_Key: s00.aftermath.prompt.south
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267659
+    m_Key: s00.aftermath.prompt.east
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267660
+    m_Key: s00.aftermath.prompt.lift
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267661
+    m_Key: s00.aftermath.prompt.hatch
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267662
+    m_Key: s00.aftermath.prompt.lift_patient
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267663
+    m_Key: s00.aftermath.prompt.return
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267664
+    m_Key: s00.aftermath.prompt.retreat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267665
+    m_Key: m00.rollcall.closing.answered_third
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267666
+    m_Key: m00.rollcall.closing.answered
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267667
+    m_Key: m00.rollcall.closing.left_crowd
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267668
+    m_Key: m00.rollcall.closing.silent
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267669
+    m_Key: m00.rollcall.guidance.closing
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267670
+    m_Key: m00.rollcall.call
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267671
+    m_Key: m00.rollcall.guidance.left_crowd
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267672
+    m_Key: m00.rollcall.guidance.unanswered
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267673
+    m_Key: m00.rollcall.guidance.respond
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267674
+    m_Key: m00.rollcall.choice.answer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267675
+    m_Key: m00.rollcall.choice.silent
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267676
+    m_Key: m00.rollcall.choice.leave
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267677
+    m_Key: m00.rollcall.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267678
+    m_Key: m00.rollcall.continue
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267679
+    m_Key: m00.meeting.opening
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267680
+    m_Key: m00.meeting.choice.reported_dead
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267681
+    m_Key: m00.meeting.choice.recognized
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267682
+    m_Key: m00.meeting.choice.where_shen_li
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267683
+    m_Key: m00.meeting.ransom_count
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267684
+    m_Key: m00.meeting.follow_up.among_them
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267685
+    m_Key: m00.meeting.follow_up.where_shen_li
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267686
+    m_Key: m00.meeting.response
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267687
+    m_Key: m00.meeting.choice.bridge_broke
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267688
+    m_Key: m00.meeting.choice.find_ship
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267689
+    m_Key: m00.meeting.closing
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267690
+    m_Key: settings.text_speed.slow
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267691
+    m_Key: settings.text_speed.normal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267692
+    m_Key: settings.text_speed.fast
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267693
+    m_Key: settings.text_speed.instant
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

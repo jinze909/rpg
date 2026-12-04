@@ -33,6 +33,12 @@ namespace Rpg.Soundwell
     {
         private static readonly string[] NoChoices = Array.Empty<string>();
 
+        // M9: copy from tools/localization/strings/m00_rollcall_meeting.json,
+        // read in the requested locale whatever the current UI language.
+        private static string Copy(string key, bool chinese) =>
+            SoundwellUiLocalization.Get(key, chinese
+                ? SoundwellUiLocalization.Chinese : SoundwellUiLocalization.English);
+
         public static M00RollCallBeat Describe(M00RollCallSequence sequence, bool chinese)
         {
             if (sequence == null)
@@ -49,52 +55,47 @@ namespace Rpg.Soundwell
                     case M00RollCallOutcome.AnsweredFirst:
                     case M00RollCallOutcome.AnsweredSecond:
                     case M00RollCallOutcome.AnsweredThird:
-                        closing = chinese
-                            ? (sequence.Outcome == M00RollCallOutcome.AnsweredThird
-                                ? "韩峤立即停下呼名，抬头三秒，手颤着合上名单：“今天的名单念到这里。”"
-                                : "韩峤立即停下呼名，抬头三秒，合上名单：“今天的名单念到这里。”")
-                            : (sequence.Outcome == M00RollCallOutcome.AnsweredThird
-                                ? "Han Qiao stops at your answer, looks up for three seconds, and closes the list with a trembling hand: 'That is all for today.'"
-                                : "Han Qiao stops at your answer, looks up for three seconds, and closes the list: 'That is all for today.'");
+                        closing = Copy(sequence.Outcome == M00RollCallOutcome.AnsweredThird
+                            ? "m00.rollcall.closing.answered_third"
+                            : "m00.rollcall.closing.answered", chinese);
                         break;
                     case M00RollCallOutcome.LeftCrowd:
-                        closing = chinese
-                            ? "三遍无人应声。韩峤合上名单，看向你离开的方向，让人去巷口请你到碑后。"
-                            : "After three unanswered calls, Han Qiao closes the list and looks where you left. He sends someone to invite you behind the memorial.";
+                        closing = Copy("m00.rollcall.closing.left_crowd", chinese);
                         break;
                     case M00RollCallOutcome.Silent:
-                        closing = chinese
-                            ? "三遍无人应声。韩峤合上名单，目光在人群里找到你，让人请你去碑后。"
-                            : "After three unanswered calls, Han Qiao closes the list and finds you in the crowd. He asks someone to invite you behind the memorial.";
+                        closing = Copy("m00.rollcall.closing.silent", chinese);
                         break;
                     default:
                         throw new InvalidOperationException("The completed roll call has no recorded outcome.");
                 }
 
                 return new M00RollCallBeat(call, closing,
-                    chinese ? "仪式散场；去石碑后的小屋。" : "The ceremony ends. Continue to the room behind the memorial.",
+                    Copy("m00.rollcall.guidance.closing", chinese),
                     NoChoices, sequence.IdentityRevealValue, true);
             }
 
-            string spoken = chinese
-                ? "韩峤（第" + ChineseNumber(call) + "遍）：“（你的名字。）”"
-                : "Han Qiao (call " + call + "): '(Your name.)'";
+            // Chinese counts the call in words (第一遍); English uses the digit.
+            string spoken = string.Format(Copy("m00.rollcall.call", chinese),
+                chinese ? ChineseNumber(call) : call.ToString());
 
             if (sequence.HasLeftCrowd)
                 return new M00RollCallBeat(call, spoken,
-                    chinese ? "你已经离开人群。韩峤仍须念完三遍，没有新的应声选项。" : "You have left the crowd. Han Qiao still completes all three calls; there is no response window.",
+                    Copy("m00.rollcall.guidance.left_crowd", chinese),
                     NoChoices, null, false);
 
             if (!sequence.IsAwaitingResponse)
                 return new M00RollCallBeat(call, spoken,
-                    chinese ? "这一遍无人应声；韩峤停一拍，准备下一遍。" : "No answer this time. Han Qiao pauses before the next call.",
+                    Copy("m00.rollcall.guidance.unanswered", chinese),
                     NoChoices, null, false);
 
             return new M00RollCallBeat(call, spoken,
-                chinese ? "你可以现在应声、保持沉默，或离开人群。" : "Answer now, remain silent, or leave the crowd.",
-                chinese
-                    ? new[] { "应声：“在。”", "继续沉默", "离开人群" }
-                    : new[] { "Answer: Here.", "Remain silent", "Leave the crowd" },
+                Copy("m00.rollcall.guidance.respond", chinese),
+                new[]
+                {
+                    Copy("m00.rollcall.choice.answer", chinese),
+                    Copy("m00.rollcall.choice.silent", chinese),
+                    Copy("m00.rollcall.choice.leave", chinese)
+                },
                 null, false);
         }
 

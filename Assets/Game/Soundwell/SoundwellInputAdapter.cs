@@ -21,7 +21,19 @@ namespace Rpg.Soundwell
         private static InputActionAsset actions;
         private static InputActionMap entryMap;
         private static InputActionMap gameplayMap;
+        private static InputActionMap worldMap;
         private static InputAction interact, move, ring, wrap, retry, back, carry, gate, toggleMenu;
+        // Large-map (RpgMapPlayModeController) actions. Move, Ring, Back and
+        // ToggleMenu are shared with Gameplay so one player remap covers both.
+        private static InputAction sprint, interactAlt, quickSave, reconPulse;
+        private const int SupplySlotCount = 6;
+        private const int ModalToggleCount = 16;
+        private static readonly InputAction[] supplySlots = new InputAction[SupplySlotCount];
+        // Index i is RpgMapModalKind (i + 1); enum order is the legacy hotkey priority.
+        private static readonly InputAction[] modalToggles = new InputAction[ModalToggleCount];
+        // Every world button read as a fresh press, in one latch table.
+        private static InputAction[] worldButtons;
+        private static bool[] worldHeldUntilRelease;
         private static bool initialized;
         private enum HeldControl { Toggle, Entry, Back }
         // One context-transfer latch table, not one state machine for each
@@ -36,7 +48,14 @@ namespace Rpg.Soundwell
             actions = null;
             entryMap = null;
             gameplayMap = null;
+            worldMap = null;
             interact = move = ring = wrap = retry = back = carry = gate = toggleMenu = null;
+            sprint = interactAlt = quickSave = reconPulse = null;
+            Array.Clear(supplySlots, 0, supplySlots.Length);
+            Array.Clear(modalToggles, 0, modalToggles.Length);
+            worldButtons = null;
+            worldHeldUntilRelease = null;
+            worldPressed = null;
             initialized = false;
             Array.Clear(heldUntilRelease, 0, heldUntilRelease.Length);
         }
@@ -82,6 +101,115 @@ namespace Rpg.Soundwell
             ArmHeldLatch(HeldControl.Toggle, ToggleControlHeld());
             actions.Disable();
             toggleMenu.Enable();
+        }
+
+        // The explorable large map (RpgMapPlayModeController) reads the shared
+        // Gameplay Move / Ring / Back / ToggleMenu actions plus the World map.
+        // Its UGUI modals stay under the controller's own Back/hotkey routing,
+        // exactly as the former hardware poll did, so World stays enabled there.
+        public static void SetWorldMapContext()
+        {
+            EnsureLoaded();
+            // Re-enabling actions while a key or pad button is still held
+            // (Tab/Start, E/South, a slot or modal key used to reach the map)
+            // must not replay that held press as a new world action.
+            for (int i = 0; i < worldButtons.Length; i++)
+                worldHeldUntilRelease[i] = ActionControlHeld(worldButtons[i]);
+            actions.Disable();
+            move.Enable();
+            ring.Enable();
+            back.Enable();
+            toggleMenu.Enable();
+            worldMap.Enable();
+        }
+
+        // Release only a context the large map still owns. Never disable an
+        // Entry / Gameplay / UI context another screen switched to since; every
+        // other context disables World first, so World enabled means ours.
+        public static void ReleaseWorldMapContext()
+        {
+            if (!initialized || worldMap == null || !worldMap.enabled)
+                return;
+            actions.Disable();
+            Array.Clear(worldHeldUntilRelease, 0, worldHeldUntilRelease.Length);
+        }
+
+        public static bool IsWorldMapContextActive
+        {
+            get { EnsureLoaded(); return worldMap.enabled && move.enabled && !entryMap.enabled; }
+        }
+
+        // One large-map input frame from the project's action asset, honoring
+        // player binding overrides and gamepads. Priority rules match the
+        // legacy poll: the lowest supply slot and the first modal kind (enum
+        // order == former J,M,B,K,T,N,O,L,U,C,H,V,P,X,G,Y order) win a frame.
+        public static RpgMapInputFrame ReadWorldMap()
+        {
+            EnsureLoaded();
+            var frame = new RpgMapInputFrame();
+            if (!worldMap.enabled)
+                return frame;
+
+            // Evaluate every latch each frame (no short-circuit), so a held
+            // button's release frame is always consumed before its next press.
+            for (int i = 0; i < worldButtons.Length; i++)
+                worldPressed[i] = WorldButtonPressed(i);
+
+            frame.Move = move.enabled ? move.ReadValue<Vector2>() : Vector2.zero;
+            frame.Sprint = sprint.enabled && ActionControlHeld(sprint);
+            frame.InteractPressed = worldPressed[WorldRing] || worldPressed[WorldInteractAlt];
+            frame.ToggleOverviewMapPressed = worldPressed[WorldToggleOverview];
+            frame.QuickAutoSavePressed = worldPressed[WorldQuickSave];
+            frame.CloseModalPressed = worldPressed[WorldBack];
+            frame.ReconPulsePressed = worldPressed[WorldReconPulse];
+            for (int i = 0; i < SupplySlotCount; i++)
+            {
+                if (worldPressed[WorldFirstSupplySlot + i])
+                {
+                    frame.RequestedSupplySlotIndex = i + 1;
+                    break;
+                }
+            }
+            for (int i = 0; i < ModalToggleCount; i++)
+            {
+                if (worldPressed[WorldFirstModal + i])
+                {
+                    frame.RequestedModalToggle = (RpgMapModalKind)(i + 1);
+                    break;
+                }
+            }
+            return frame;
+        }
+
+        private const int WorldRing = 0;
+        private const int WorldInteractAlt = 1;
+        private const int WorldToggleOverview = 2;
+        private const int WorldQuickSave = 3;
+        private const int WorldBack = 4;
+        private const int WorldReconPulse = 5;
+        private const int WorldFirstSupplySlot = 6;
+        private const int WorldFirstModal = WorldFirstSupplySlot + SupplySlotCount;
+        private static bool[] worldPressed;
+
+        private static bool WorldButtonPressed(int index)
+        {
+            InputAction action = worldButtons[index];
+            if (worldHeldUntilRelease[index])
+            {
+                // Same rule as ConsumeHeldLatch: the release frame stays consumed.
+                if (!ActionControlHeld(action))
+                    worldHeldUntilRelease[index] = false;
+                return false;
+            }
+            return action.enabled && action.WasPressedThisFrame();
+        }
+
+        private static bool ActionControlHeld(InputAction action)
+        {
+            foreach (InputControl control in action.controls)
+                if (control is ButtonControl button && button.isPressed)
+                    return true;
+            return action.IsPressed();
         }
 
         // Shared context-switch latch: a held button may never be treated
@@ -283,7 +411,7 @@ namespace Rpg.Soundwell
 
         public static bool IsGameplayContextActive
         {
-            get { EnsureLoaded(); return move.enabled && gameplayMap.enabled && !entryMap.enabled; }
+            get { EnsureLoaded(); return move.enabled && gameplayMap.enabled && !entryMap.enabled && !worldMap.enabled; }
         }
 
         public static bool IsUiContextActive
@@ -324,8 +452,8 @@ namespace Rpg.Soundwell
         public static void ValidateActionAsset()
         {
             EnsureLoaded();
-            if (actions.actionMaps.Count != 2)
-                throw new InvalidOperationException("Soundwell must have exactly Entry and Gameplay action maps.");
+            if (actions.actionMaps.Count != 3)
+                throw new InvalidOperationException("Soundwell must have exactly Entry, Gameplay and World action maps.");
             RequireBinding(interact, "<Keyboard>/f2");
             RequireBinding(interact, "<Gamepad>/buttonSouth");
             foreach (string path in new[] { "2DVector", "<Keyboard>/w", "<Keyboard>/a", "<Keyboard>/s",
@@ -339,6 +467,24 @@ namespace Rpg.Soundwell
             RequireBinding(carry, "<Keyboard>/f"); RequireBinding(carry, "<Gamepad>/leftShoulder");
             RequireBinding(gate, "<Keyboard>/g"); RequireBinding(gate, "<Gamepad>/rightShoulder");
             RequireBinding(toggleMenu, "<Keyboard>/tab"); RequireBinding(toggleMenu, "<Gamepad>/start");
+
+            // World (large map). Defaults keep the former keyboard hotkeys.
+            RequireBinding(sprint, "<Keyboard>/leftShift"); RequireBinding(sprint, "<Keyboard>/rightShift");
+            RequireBinding(sprint, "<Gamepad>/leftStickPress");
+            RequireBinding(interactAlt, "<Keyboard>/space");
+            RequireBinding(quickSave, "<Keyboard>/f5"); RequireBinding(quickSave, "<Gamepad>/select");
+            RequireBinding(reconPulse, "<Keyboard>/r"); RequireBinding(reconPulse, "<Gamepad>/buttonNorth");
+            string[] supplyPads = { "<Gamepad>/leftShoulder", "<Gamepad>/rightShoulder",
+                "<Gamepad>/leftTrigger", "<Gamepad>/rightTrigger", "<Gamepad>/buttonWest",
+                "<Gamepad>/rightStickPress" };
+            for (int i = 0; i < SupplySlotCount; i++)
+            {
+                RequireBinding(supplySlots[i], "<Keyboard>/" + (i + 1));
+                RequireBinding(supplySlots[i], supplyPads[i]);
+            }
+            string[] modalKeys = { "j", "m", "b", "k", "t", "n", "o", "l", "u", "c", "h", "v", "p", "x", "g", "y" };
+            for (int i = 0; i < ModalToggleCount; i++)
+                RequireBinding(modalToggles[i], "<Keyboard>/" + modalKeys[i]);
         }
 
         internal static void KeepDialogFocus(Transform dialog, Button firstVisible)
@@ -457,6 +603,25 @@ namespace Rpg.Soundwell
             carry = gameplayMap.FindAction("Carry", true);
             gate = gameplayMap.FindAction("Gate", true);
             toggleMenu = gameplayMap.FindAction("ToggleMenu", true);
+            worldMap = actions.FindActionMap("World", true);
+            sprint = worldMap.FindAction("Sprint", true);
+            interactAlt = worldMap.FindAction("InteractAlt", true);
+            quickSave = worldMap.FindAction("QuickSave", true);
+            reconPulse = worldMap.FindAction("ReconPulse", true);
+            for (int i = 0; i < SupplySlotCount; i++)
+                supplySlots[i] = worldMap.FindAction("SupplySlot" + (i + 1), true);
+            for (int i = 0; i < ModalToggleCount; i++)
+            {
+                var kind = (RpgMapModalKind)(i + 1);
+                if (!Enum.IsDefined(typeof(RpgMapModalKind), kind))
+                    throw new InvalidOperationException("RpgMapModalKind changed; update World modal actions.");
+                modalToggles[i] = worldMap.FindAction("Modal" + kind, true);
+            }
+            // Order must match the World* index constants used by ReadWorldMap.
+            worldButtons = new[] { ring, interactAlt, toggleMenu, quickSave, back, reconPulse }
+                .Concat(supplySlots).Concat(modalToggles).ToArray();
+            worldHeldUntilRelease = new bool[worldButtons.Length];
+            worldPressed = new bool[worldButtons.Length];
             RestoreSavedBindingOverrides(actions);
             initialized = true;
         }

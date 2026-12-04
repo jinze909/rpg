@@ -97,7 +97,7 @@ namespace Rpg.Soundwell
                 "M00 roll call continue", new Vector2(0f, -188f),
                 new Vector2(340f, 48f), 17, out continueLabel,
                 ButtonFill, Ink);
-            continueLabel.text = Copy("Continue", "继续");
+            continueLabel.text = SoundwellUiLocalization.Get("m00.rollcall.continue");
             continueButton.onClick.AddListener(Continue);
             continueButton.gameObject.SetActive(false);
 
@@ -151,8 +151,8 @@ namespace Rpg.Soundwell
                 RpgStoryArtResolver.ApplyPixelSprite(stageIcon, ResolveStageSprite());
             bool chinese = SoundwellUiLocalization.Language == SoundwellUiLocalization.Chinese;
             CurrentBeat = M00RollCallDialogue.Describe(sequence, chinese);
-            title.text = Copy("THE TWELFTH-YEAR ROLL CALL", "第十二年的点名");
-            continueLabel.text = Copy("Continue", "继续");
+            title.text = SoundwellUiLocalization.Get("m00.rollcall.title");
+            continueLabel.text = SoundwellUiLocalization.Get("m00.rollcall.continue");
             // Use the pinned CJK font for Chinese and restore the real Latin
             // font on EN, rather than passing a previously selected CJK font
             // back as the English fallback on the next locale change.
@@ -316,9 +316,5 @@ namespace Rpg.Soundwell
             if (disposed)
                 throw new ObjectDisposedException(nameof(M00RollCallView));
         }
-
-        private static string Copy(string english, string chinese) =>
-            SoundwellUiLocalization.Language == SoundwellUiLocalization.Chinese
-                ? chinese : english;
     }
 }
