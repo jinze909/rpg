@@ -739,7 +739,8 @@ namespace Rpg.Soundwell
             SetChoices(XiaodouChoiceEnglish, XiaodouChoiceChinese, 3);
             var child = townWorld?.XiaodouStageActor;
             var reactions = RpgCharacterEmotionEmoteDirector.Instance;
-            if (child != null && child.isActiveAndEnabled && townWorld.WorldCamera != null && reactions != null)
+            if (child != null && child.enabled && child.gameObject.activeInHierarchy &&
+                townWorld.WorldCamera != null && reactions != null)
             {
                 xiaodouEmoteTarget = child.transform;
                 float aboveHead = child.bounds.max.y - child.transform.position.y + 0.18f;
