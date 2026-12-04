@@ -197,6 +197,24 @@ namespace Rpg.Soundwell
             }
         }
 
+        /// <summary>Show an impact only for an on-camera, observed loss of real health.</summary>
+        public bool TryTriggerHealthLoss(int before, int after, Camera view, Vector3 worldPosition)
+        {
+            if (after >= before || view == null)
+                return false;
+
+            Vector3 point = view.WorldToViewportPoint(worldPosition);
+            if (!(point.z > 0f && point.x >= 0f && point.x <= 1f &&
+                point.y >= 0f && point.y <= 1f))
+                return false;
+
+            Rect viewport = view.rect;
+            var anchor = new Vector2(viewport.x + point.x * viewport.width,
+                viewport.y + point.y * viewport.height);
+            TriggerBurst(CombatHitSparkKind.Hit, anchor, Screen.width, Screen.height);
+            return true;
+        }
+
         public void StepBursts(float deltaTime)
         {
             if (_canvasRoot == null)

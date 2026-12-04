@@ -58,6 +58,29 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void HealthLossTriggersSparksButHealingAndOffscreenHitsDoNot()
+        {
+            var eye = new GameObject("Hit spark test camera", typeof(Camera));
+            try
+            {
+                var view = eye.GetComponent<Camera>();
+                view.orthographic = true;
+                view.transform.position = new Vector3(0f, 0f, -10f);
+                view.rect = new Rect(0.1f, 0.2f, 0.8f, 0.6f);
+                Assert.That(_director.TryTriggerHealthLoss(12, 12, view, Vector3.zero), Is.False);
+                Assert.That(_director.TryTriggerHealthLoss(12, 15, view, Vector3.zero), Is.False);
+                Assert.That(_director.TryTriggerHealthLoss(12, 8, view, new Vector3(100f, 100f, 0f)), Is.False);
+                Assert.That(_director.IsOverlayActive, Is.False);
+                Assert.That(_director.TryTriggerHealthLoss(12, 8, view, Vector3.zero), Is.True);
+                Assert.That(_director.ActiveSparkCount, Is.EqualTo(6));
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(eye);
+            }
+        }
+
+        [Test]
         public void StepBursts_ExpiresFlashAndParticlesAndDeactivatesCanvas()
         {
             _director.TriggerBurst(CombatHitSparkKind.Hit, new Vector2(0.5f, 0.5f));
