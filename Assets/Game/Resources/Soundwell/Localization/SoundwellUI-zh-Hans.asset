@@ -151,11 +151,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267310
-    m_Localized: "音效开启 / 点击静音"
+    m_Localized: "音效：开"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267311
-    m_Localized: "音效已静音 / 点击开启"
+    m_Localized: "音效：已静音"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267312
@@ -511,11 +511,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267451
-    m_Localized: "固定：战中不走位"
+    m_Localized: "战斗：固定站位，不走位"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267452
-    m_Localized: "机动：走位＋行动"
+    m_Localized: "战斗：走位＋行动"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267453
