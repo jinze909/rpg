@@ -185,6 +185,70 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void OpeningRejectsCampDepartureDuringParticipantRead()
+        {
+            AssertOpeningRejectsCampDepartureOrNewTruthFactsDuringParticipantRead(false);
+        }
+
+        [Test]
+        public void OpeningRejectsNewTruthFactsDuringParticipantRead()
+        {
+            AssertOpeningRejectsCampDepartureOrNewTruthFactsDuringParticipantRead(true);
+        }
+
+        private static void AssertOpeningRejectsCampDepartureOrNewTruthFactsDuringParticipantRead(bool persistTruth)
+        {
+            var root = new GameObject("M12 stale opening proof");
+            var values = new Dictionary<string, int>();
+            SeedThroughM11(values);
+            bool atCamp = true;
+            bool invalidate = true;
+            int writes = 0;
+            try
+            {
+                using (var host = new M12BridgeTruthHost(root.transform,
+                    () => atCamp, () => false, () => false, () => false,
+                    () =>
+                    {
+                        if (invalidate)
+                        {
+                            if (persistTruth)
+                                values[M12BridgeTruthFacts.DisclosureKey] = (int)M12TruthDisclosure.SealTruth;
+                            else
+                                atCamp = false;
+                        }
+                        return false;
+                    }, Reader(values), (k, v) =>
+                    {
+                        writes++;
+                        values[k] = v;
+                    }))
+                {
+                    Assert.That(host.TryOpen(), Is.False);
+                    Assert.That(host.ActiveView, Is.Null);
+                    Assert.That(host.Session, Is.Null);
+                    Assert.That(writes, Is.Zero);
+
+                    // Restoring a clean, current encounter permits normal interaction.
+                    invalidate = false;
+                    atCamp = true;
+                    values.Remove(M12BridgeTruthFacts.DisclosureKey);
+                    Assert.That(host.TryOpen(), Is.True);
+                    FinishStatements(host.ActiveView);
+                    host.ActiveView.PublishTruthButton.onClick.Invoke();
+                    Assert.That(host.IsCompleted, Is.True);
+                    Assert.That(host.ActiveView, Is.Null);
+                    Assert.That(values[M12BridgeTruthFacts.DisclosureKey],
+                        Is.EqualTo((int)M12TruthDisclosure.PublishTruth));
+                }
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
         public void RetirementDuringFinalParticipantProofCannotSaveTruthDecision()
         {
             var root = new GameObject("M12 retired during final proof");

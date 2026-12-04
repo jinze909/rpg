@@ -106,8 +106,10 @@ namespace Rpg.Soundwell
                     out M12BridgeTruthSession created))
                 return false;
 
-            // Readers can retire the host or begin another voyage synchronously.
+            // Readers can retire the host, leave the camp, commit a decision,
+            // or begin another voyage synchronously. Do not expose stale choices.
             if (disposed || parent == null ||
+                !atBellTowerCamp() || HasAnyPersistedFacts() ||
                 getInt(M05LandingFacts.ArrivalSequenceKey) != arrivalSequence ||
                 disposed || parent == null)
                 return false;
