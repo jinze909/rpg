@@ -207,7 +207,7 @@ namespace Rpg.Soundwell
             DressTitleScreen(canvas.transform);
             titleText.resizeTextForBestFit = true;
             titleText.resizeTextMinSize = 24;
-            titleText.resizeTextMaxSize = 46;
+            titleText.resizeTextMaxSize = 60;
             actionText.resizeTextForBestFit = true;
             actionText.resizeTextMinSize = 15;
             actionText.resizeTextMaxSize = 22;
@@ -653,13 +653,14 @@ namespace Rpg.Soundwell
             float k = compact ? 1f : Mathf.Min(1f, (halfHeight - 8f) / 262f);
             if (k > 0.99f)
                 k = 1f;
-            Place(languageRect, 0f, compact ? 230f : 228f * k, compact ? 150f : 168f, 32f);
-            Place(saveCheckpointRect, compact ? -160f : -190f, compact ? 230f : 228f * k, compact ? 144f : 168f, 32f);
-            Place(loadCheckpointRect, compact ? 160f : 190f, compact ? 230f : 228f * k, compact ? 144f : 168f, 32f);
-            Place(titleText.rectTransform, 0f, compact ? 165f : 145f * k, compact ? 340f : 560f, 54f);
-            titleText.fontSize = compact ? 38 : 46;
-            Place(subtitleText.rectTransform, 0f, compact ? 130f : 108f * k, compact ? 340f : 560f, 24f);
-            Place(titleRule.rectTransform, 0f, compact ? 113f : 90f * k, compact ? 220f : 320f, 2f);
+            // The utility row stays small and quiet at the top edge.
+            Place(languageRect, 0f, compact ? 230f : 232f * k, compact ? 150f : 128f, compact ? 32f : 28f);
+            Place(saveCheckpointRect, compact ? -160f : -150f, compact ? 230f : 232f * k, compact ? 144f : 156f, compact ? 32f : 28f);
+            Place(loadCheckpointRect, compact ? 160f : 150f, compact ? 230f : 232f * k, compact ? 144f : 156f, compact ? 32f : 28f);
+            Place(titleText.rectTransform, 0f, compact ? 165f : 152f * k, compact ? 340f : 560f, compact ? 54f : 72f);
+            titleText.fontSize = compact ? 38 : 58;
+            Place(subtitleText.rectTransform, 0f, compact ? 130f : 104f * k, compact ? 340f : 560f, 24f);
+            Place(titleRule.rectTransform, 0f, compact ? 113f : 88f * k, compact ? 220f : 300f, 2f);
             Place(menuPanel.rectTransform, 0f, compact ? 21f : -6f * k, column + 34f, 146f);
             Place(prologueRect, 0f, compact ? 52f : -6f * k + 31f, column, 52f);
             Place(entryRect, 0f, compact ? -10f : -6f * k - 32f, column, 52f);
@@ -673,10 +674,10 @@ namespace Rpg.Soundwell
             // The return summary sits BETWEEN the footer and the settings row.
             Place(outcomeText.rectTransform, 0f, compact ? -148f : -168f * k, compact ? 350f : 600f, compact ? 102f : 100f * k);
             outcomeText.fontSize = compact ? 15 : 17;
-            Place(sfxRect, compact ? -94f : -150f, compact ? -230f : -244f * k, compact ? 176f : 280f, 38f);
-            Place(formationRect, compact ? 94f : 150f, compact ? -230f : -244f * k, compact ? 176f : 280f, 38f);
+            Place(sfxRect, compact ? -94f : -130f, compact ? -230f : -240f * k, compact ? 176f : 240f, compact ? 38f : 32f);
+            Place(formationRect, compact ? 94f : 130f, compact ? -230f : -240f * k, compact ? 176f : 240f, compact ? 38f : 32f);
             sfxText.rectTransform.sizeDelta = formationText.rectTransform.sizeDelta =
-                new Vector2(compact ? 166f : 270f, 34f);
+                new Vector2(compact ? 166f : 230f, compact ? 34f : 28f);
             sfxText.resizeTextForBestFit = true;
             sfxText.resizeTextMinSize = 11;
             sfxText.resizeTextMaxSize = 16;
@@ -719,29 +720,26 @@ namespace Rpg.Soundwell
         private Image menuPanel;
         private static readonly Color Brass = new Color(0.94f, 0.78f, 0.48f, 1f);
         private static readonly Color PanelBorder = new Color(0.66f, 0.55f, 0.36f, 0.95f);
+        private static readonly Color QuietBorder = new Color(0.66f, 0.55f, 0.36f, 0.40f);
 
         private void DressTitleScreen(Transform canvas)
         {
-            // Backdrop bands: night sky, a faint horizon glow, dark water.
-            Image sky = Backdrop(canvas, "Soundwell entry backdrop", Vector2.zero, Vector2.one,
-                new Color(0.03f, 0.05f, 0.08f, 1f));
-            // The horizon is a thin glow low on the screen, under the return
-            // summary and above the settings row, so it never reads as a bar
-            // behind the control hint (it sat behind the footer before).
-            Image horizon = Backdrop(canvas, "Soundwell entry horizon", new Vector2(0f, 0.125f),
-                new Vector2(1f, 0.135f), new Color(0.16f, 0.15f, 0.13f, 1f));
-            Image water = Backdrop(canvas, "Soundwell entry water", Vector2.zero, new Vector2(1f, 0.125f),
-                new Color(0.02f, 0.06f, 0.09f, 1f));
-            water.transform.SetAsFirstSibling();
-            horizon.transform.SetAsFirstSibling();
-            sky.transform.SetAsFirstSibling();
+            // A night over Linchao harbor: stars and moon, the far shore with
+            // its bell tower, the broken posts of the last bridge, fog on the
+            // horizon and Han Qiao's boat under its lantern (animated).
+            RectTransform backdrop = SoundwellTitleBackdrop.Build(canvas, RpgPixelArtManifest.LoadDefault());
+            backdrop.SetAsFirstSibling();
 
-            menuPanel = NewPlainImage(canvas, "Soundwell entry menu panel", new Color(0.04f, 0.06f, 0.08f, 0.9f));
+            menuPanel = NewPlainImage(canvas, "Soundwell entry menu panel", new Color(0.03f, 0.045f, 0.065f, 0.86f));
             menuPanel.gameObject.AddComponent<Outline>().effectColor = PanelBorder;
-            menuPanel.transform.SetSiblingIndex(3);
+            menuPanel.transform.SetSiblingIndex(backdrop.GetSiblingIndex() + 1);
             titleRule = NewPlainImage(canvas, "Soundwell entry title rule", PanelBorder);
 
             titleText.color = Brass;
+            // A hard pixel drop shadow keeps the title crisp over the sky.
+            var titleShadow = titleText.gameObject.AddComponent<Shadow>();
+            titleShadow.effectColor = new Color(0.08f, 0.05f, 0.02f, 0.95f);
+            titleShadow.effectDistance = new Vector2(3f, -3f);
             subtitleText = SoundwellView.AddLabel(canvas, "", 15, new Color(0.74f, 0.72f, 0.66f, 1f),
                 Vector2.zero, new Vector2(560f, 24f));
             subtitleText.gameObject.name = "Soundwell entry subtitle";
@@ -749,27 +747,32 @@ namespace Rpg.Soundwell
             footerText.color = new Color(0.62f, 0.66f, 0.66f, 1f);
             outcomeText.color = new Color(0.66f, 0.86f, 0.74f, 1f);
 
+            // The two story buttons are the menu; sound, battle style,
+            // language and the checkpoint pair are quieter utilities: a
+            // translucent fill, a dim border and smaller, dimmer text.
             ColorBlock tint = MenuTint();
+            ColorBlock quiet = QuietTint();
             foreach (Button button in new[]
                      {
                          entryButton, prologueButton, sfxButton, formationButton, languageButton,
                          saveCheckpointButton, loadCheckpointButton,
                      })
             {
+                bool primary = button == entryButton || button == prologueButton;
                 var image = button.GetComponent<Image>();
                 image.color = Color.white;
                 button.targetGraphic = image;
                 button.transition = Selectable.Transition.ColorTint;
-                button.colors = tint;
+                button.colors = primary ? tint : quiet;
                 Outline border = button.GetComponent<Outline>();
                 if (border == null)
                     border = button.gameObject.AddComponent<Outline>();
-                border.effectColor = PanelBorder;
+                border.effectColor = primary ? PanelBorder : QuietBorder;
                 border.effectDistance = new Vector2(1f, -1f);
             }
             foreach (Text label in new[] { sfxText, formationText, languageText, saveCheckpointText, loadCheckpointText })
                 if (label != null)
-                    label.color = new Color(0.88f, 0.86f, 0.80f, 1f);
+                    label.color = new Color(0.80f, 0.78f, 0.72f, 1f);
             Text prologueLabel = prologueButton.GetComponentInChildren<Text>();
             if (prologueLabel != null)
                 prologueLabel.color = Brass;
@@ -791,14 +794,14 @@ namespace Rpg.Soundwell
             return tint;
         }
 
-        private static Image Backdrop(Transform canvas, string name, Vector2 min, Vector2 max, Color color)
+        // Utilities sit over the night sky: see-through until focused, then
+        // the same brass glow as the menu so focus is never ambiguous.
+        private static ColorBlock QuietTint()
         {
-            Image image = NewPlainImage(canvas, name, color);
-            RectTransform rect = image.rectTransform;
-            rect.anchorMin = min;
-            rect.anchorMax = max;
-            rect.offsetMin = rect.offsetMax = Vector2.zero;
-            return image;
+            ColorBlock tint = MenuTint();
+            tint.normalColor = new Color(0.05f, 0.07f, 0.09f, 0.62f);
+            tint.highlightedColor = new Color(0.24f, 0.19f, 0.11f, 0.92f);
+            return tint;
         }
 
         private static Image NewPlainImage(Transform parent, string name, Color color)
