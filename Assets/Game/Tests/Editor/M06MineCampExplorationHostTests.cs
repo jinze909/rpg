@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using NUnit.Framework;
 using Rpg.Soundwell;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 namespace Rpg.Tests.Editor
 {
@@ -60,6 +61,61 @@ namespace Rpg.Tests.Editor
             finally
             {
                 host?.Dispose();
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
+        public void PumpPromptShowsTheGameplayInteractionKeysInBothLanguages()
+        {
+            var values = new Dictionary<string, int>();
+            SeedVerifiedM05Arrival(values);
+            // Complete shared input initialization before applying temporary overrides.
+            SoundwellInputAdapter.GameplayKeyboardInteractionLabel();
+            var asset = Resources.Load<InputActionAsset>("Input/SoundwellControls");
+            var ring = asset.FindActionMap("Gameplay", true).FindAction("Ring", true);
+            int keyboard = -1;
+            int gamepad = -1;
+            for (int i = 0; i < ring.bindings.Count; i++)
+            {
+                if (ring.bindings[i].path.StartsWith("<Keyboard>/", StringComparison.Ordinal))
+                    keyboard = i;
+                else if (ring.bindings[i].path.StartsWith("<Gamepad>/", StringComparison.Ordinal))
+                    gamepad = i;
+            }
+            Assert.GreaterOrEqual(keyboard, 0);
+            Assert.GreaterOrEqual(gamepad, 0);
+            var oldKeyboard = ring.bindings[keyboard];
+            var oldGamepad = ring.bindings[gamepad];
+            string previousLanguage = SoundwellUiLocalization.Language;
+            var root = new GameObject("M06 interaction prompt");
+            try
+            {
+                ring.ApplyBindingOverride(keyboard, "<Keyboard>/k");
+                ring.ApplyBindingOverride(gamepad, "<Gamepad>/buttonNorth");
+                string keyLabel = ring.GetBindingDisplayString(keyboard);
+                string padLabel = ring.GetBindingDisplayString(gamepad);
+                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                using (var host = new M06MineCampExplorationHost(root.transform,
+                    Reader(values), (key, value) => values[key] = value))
+                {
+                    Assert.That(host.TryPlaceAtWalkableTile(new Vector2Int(54, 36)), Is.True);
+                    Assert.That(host.PromptBanner.text,
+                        Is.EqualTo("[" + keyLabel + " / " + padLabel + "] Meet Shen Li at the Main Pump"));
+                    SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                    Assert.That(host.PromptBanner.text,
+                        Is.EqualTo("[" + keyLabel + " / " + padLabel + "] 走近主排水泵与沈砾会合"));
+                    ring.ApplyBindingOverride(keyboard, "");
+                    host.RefreshHud();
+                    Assert.That(host.PromptBanner.text,
+                        Is.EqualTo("[" + padLabel + "] 走近主排水泵与沈砾会合"));
+                }
+            }
+            finally
+            {
+                ring.ApplyBindingOverride(keyboard, oldKeyboard);
+                ring.ApplyBindingOverride(gamepad, oldGamepad);
+                SoundwellUiLocalization.SetLanguage(previousLanguage);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }
