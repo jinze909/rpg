@@ -90,8 +90,8 @@ namespace Rpg.Editor
             ("hint.approach_bell", "Walk to the copper bell. Watch the beast beyond the grate.", "走近铜铃，观察铁栅另一侧的野兽。"),
             // Deliberately absent in Chinese for real EN fallback verification.
             ("diagnostic.fallback", "English table fallback", null),
-            ("entry.sfx_mute", "SFX ON  /  MUTE", "音效开启 / 点击静音"),
-            ("entry.sfx_unmute", "SFX MUTED  /  UNMUTE", "音效已静音 / 点击开启"),
+            ("entry.sfx_mute", "Sound: on", "音效：开"),
+            ("entry.sfx_unmute", "Sound: muted", "音效：已静音"),
             ("entry.whitewater_prologue", "Begin the story · Whitewater", "开始故事 · 白水渡"),
             // M04 fog crossing (FogListeningView / FogListeningCopy) and M06 mine-camp HUD.
             // Source of truth: tools/localization/strings/m04_fog_m06_hud.json.
