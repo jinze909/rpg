@@ -12,6 +12,7 @@ namespace Rpg.Soundwell
     public sealed class RpgAreaArrivalBannerDirector : MonoBehaviour
     {
         private const int BannerSortingOrder = 65;
+        private const float WorldPollInterval = 0.25f;
         private const float CurtainFadeDuration = 0.42f;
         private const float BannerFadeInDuration = 0.38f;
         private const float BannerHoldDuration = 2.20f;
@@ -36,6 +37,8 @@ namespace Rpg.Soundwell
         private bool _curtainEnabled;
         private float _sequenceTime;
         private string _lastSceneShown = string.Empty;
+        private string _activeStoryArea;
+        private float _worldPollTimer;
 
         public Canvas BannerCanvas => _canvas;
         public bool IsBannerVisible => _canvasGroup != null && _canvasGroup.alpha > 0.001f;
@@ -116,18 +119,74 @@ namespace Rpg.Soundwell
             }
 
             _lastSceneShown = sceneName;
+            if (string.Equals(sceneName, SoundwellEntrance.SceneName, StringComparison.Ordinal) &&
+                SoundwellUiLocalization.Language != SoundwellUiLocalization.Chinese)
+            {
+                title = "SOUNDWELL";
+                subtitle = "Signal Trial";
+            }
             ShowBanner(title, subtitle, includeCurtain: true);
         }
 
         private void Update()
         {
-            if (!Application.isPlaying || !_isPlayingSequence)
+            if (!Application.isPlaying)
+                return;
+
+            float dt = Mathf.Clamp(Time.unscaledDeltaTime, 0f, 0.05f);
+            _worldPollTimer -= dt;
+            if (_worldPollTimer <= 0f)
             {
+                _worldPollTimer = WorldPollInterval;
+                RefreshStoryArea();
+            }
+
+            if (_isPlayingSequence)
+                StepAnimation(dt);
+        }
+
+        private void RefreshStoryArea()
+        {
+            // Authored chapters share Bootstrap; entering a town does not
+            // load a Unity scene. Follow the live world camera instead.
+            string area = null;
+            float frontDepth = float.NegativeInfinity;
+            foreach (var world in UnityEngine.Object.FindObjectsByType<RpgStageWorld>(FindObjectsSortMode.None))
+            {
+                if (!world.isActiveAndEnabled || world.IsDisposed || world.WorldRoot == null ||
+                    !world.WorldRoot.gameObject.activeInHierarchy || world.WorldCamera == null ||
+                    !world.WorldCamera.isActiveAndEnabled || world.WorldCamera.cullingMask == 0 ||
+                    world.WorldCamera.depth <= frontDepth)
+                    continue;
+
+                frontDepth = world.WorldCamera.depth;
+                area = world is LinchaoSquareWorld ? "Linchao"
+                    : world is OldGuardCampWorld ? "OldGuardCamp" : null;
+            }
+
+            if (string.Equals(area, _activeStoryArea, StringComparison.Ordinal))
+                return;
+
+            _activeStoryArea = area;
+            if (area == null)
+            {
+                if (_isPlayingSequence && !_curtainEnabled)
+                    StepAnimation(TotalBannerDuration);
                 return;
             }
 
-            float dt = Mathf.Clamp(Time.unscaledDeltaTime, 0f, 0.05f);
-            StepAnimation(dt);
+            if (!TryResolveAreaTitle(area, out string title, out string subtitle))
+                return;
+
+            if (SoundwellUiLocalization.Language != SoundwellUiLocalization.Chinese)
+            {
+                title = area == "Linchao" ? "LINCHAO SQUARE" : "OLD GUARD CAMP";
+                subtitle = area == "Linchao" ? "Tide Harbor" : "Night Patrol";
+            }
+
+            // The chapter already owns its transition; never dim an active
+            // story dialogue or interrupt its existing input.
+            ShowBanner(title, subtitle, includeCurtain: false);
         }
 
         public static bool TryResolveAreaTitle(string sceneName, out string title, out string subtitle)
