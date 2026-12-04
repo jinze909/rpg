@@ -1,8 +1,13 @@
 using System;
+using System.Collections;
 using System.Reflection;
+using GamingIsLove.Makinom;
 using NUnit.Framework;
 using Rpg.Soundwell;
 using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.TestTools;
+using UnityEngine.UI;
 
 namespace Rpg.Tests.Editor
 {
@@ -85,6 +90,54 @@ namespace Rpg.Tests.Editor
             Assert.That(pending.GetValue(visit), Is.Null);
             Assert.DoesNotThrow(() => complete.Invoke(visit, null));
             Assert.That(attempts, Is.EqualTo(2), "A completed visit must not deliver twice.");
+        }
+
+        [UnityTest, Timeout(180000)]
+        public IEnumerator RealHarborClueShowsOnlyAfterStoryFactsRecordIt()
+        {
+            yield return new EnterPlayMode();
+            yield return SceneManager.LoadSceneAsync(SoundwellEntrance.BootstrapSceneName);
+            float deadline = Time.realtimeSinceStartup + 45f;
+            while ((!Maki.Initialized || Maki.Game?.Variables == null ||
+                RpgItemPickupToastDirector.Instance == null) && Time.realtimeSinceStartup < deadline)
+                yield return null;
+            Assert.That(Maki.Game?.Variables, Is.Not.Null);
+            var toast = RpgItemPickupToastDirector.Instance;
+            Assert.That(toast, Is.Not.Null);
+            string language = SoundwellUiLocalization.Language;
+            var liveRoot = new GameObject("Live M02 clue proof");
+            try
+            {
+                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                using var live = new M02HarborVisit(liveRoot.transform,
+                    M01PensionChoice.LeaveWithoutDecision, () => { }, onLocation: true);
+                live.Tick(16f / 9f);
+                Assert.That(M02BridgeEvidenceFacts.TryRead(out var before), Is.True);
+                Assert.That(before, Is.EqualTo(M02BridgeEvidence.None));
+                Assert.That(toast.IsToastVisible, Is.False);
+                GameObject.Find("M02 harbor leave").GetComponent<Button>().onClick.Invoke();
+                live.Tick(16f / 9f);
+                var clue = GameObject.Find("M02 evidence 0").GetComponent<Button>();
+                Assert.That(clue.gameObject.activeInHierarchy, Is.True);
+                clue.onClick.Invoke();
+                Assert.That(M02BridgeEvidenceFacts.TryRead(out var after), Is.True);
+                Assert.That(after, Is.EqualTo(M02BridgeEvidence.CleanCableCut));
+                Assert.That(toast.IsToastVisible, Is.True);
+                Assert.That(toast.ItemNameLabelText, Is.EqualTo("断缆切口"));
+                Assert.That(toast.ToastRect.anchorMin, Is.EqualTo(new Vector2(0f, 1f)),
+                    "The notice belongs above the scene, not above the bottom evidence controls.");
+                toast.StepToast(0.2f, Screen.width);
+                SoundwellSmokeHost.CaptureStoryCanvas(toast.ToastCanvas, "m02-real-recorded-clue-toast");
+                toast.DismissToast();
+                clue.onClick.Invoke();
+                Assert.That(toast.IsToastVisible, Is.False, "Reading the same clue again must stay quiet.");
+            }
+            finally
+            {
+                SoundwellUiLocalization.SetLanguage(language);
+                UnityEngine.Object.Destroy(liveRoot);
+            }
+            yield return new ExitPlayMode();
         }
 
         [Test]
