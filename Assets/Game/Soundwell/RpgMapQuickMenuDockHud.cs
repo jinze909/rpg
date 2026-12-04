@@ -83,8 +83,7 @@ namespace Rpg.Soundwell
             _canvas.sortingOrder = 58;
 
             var scaler = _rootObject.AddComponent<CanvasScaler>();
-            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution = new Vector2(1280f, 720f);
+            SoundwellUiTheme.FitReferenceArea(scaler, new Vector2(1280f, 720f));
 
             GameObject dock = CreateBox(
                 _rootObject.transform,
@@ -162,10 +161,10 @@ namespace Rpg.Soundwell
                 Mathf.Abs(aspect - _lastAspect) < 0.001f)
                 return;
             _lastAspect = aspect;
-            // This dock scales with screen width like the map, while the status
-            // rows use a 50/50 width-height match. Convert their actual lower edge
-            // into dock reference units without changing horizontal map clearance.
-            float statusBottom = RpgMapStatusOverlayHud.BottomInWidthMatchedCanvas(aspect);
+            // The dock, the map and the status rows share the 1280x720 Expand
+            // fit, so the status rows' lower edge is already in dock units.
+            // Keep the horizontal clearance from the expanded map unchanged.
+            float statusBottom = RpgMapStatusOverlayHud.StatusRowsBottom(aspect);
             _panel.anchoredPosition = new Vector2(16f, -Mathf.Max(84f, Mathf.Ceil(statusBottom + 12f)));
         }
 

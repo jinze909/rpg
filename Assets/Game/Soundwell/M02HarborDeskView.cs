@@ -58,7 +58,7 @@ namespace Rpg.Soundwell
                 if (disposed || delivered || CanvasDestroyed())
                     return null;
                 // Read on before choosing: the next page comes first.
-                if (pager != null && pager.HasMorePages && pager.NextButton.gameObject.activeInHierarchy)
+                if (pager != null && pager.IsReading && pager.NextButton.gameObject.activeInHierarchy)
                     return pager.NextButton;
                 for (int i = 0; i < actionButtons.Length; i++)
                     if (actionButtons[i] != null &&

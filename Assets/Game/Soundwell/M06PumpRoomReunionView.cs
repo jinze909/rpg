@@ -25,8 +25,11 @@ namespace Rpg.Soundwell
         private Action<M06RescuePlan> onPlanConfirmed;
         private bool submittingPlan;
         private bool disposed;
+        private SoundwellDialoguePager pager;
 
         public M06PumpRoomReunionSession Session => session;
+        /// <summary>Reads each reunion beat a page at a time.</summary>
+        public SoundwellDialoguePager Pager => pager;
         public RectTransform Panel => panel;
         public bool IsDisposed
         {
@@ -119,6 +122,20 @@ namespace Rpg.Soundwell
                 new Vector2(222f, 36f), 15, out advanceLabel);
             advanceButton.onClick.AddListener(HandleAdvanceClick);
 
+            // Each beat is read a page at a time at the authored size rather
+            // than best-fit shrunk into the box; the replies, plans and the
+            // advance control wait for the reading. The heading is a place
+            // title, not a nameplate, so speakers stay named in the text.
+            body.resizeTextForBestFit = false;
+            pager = SoundwellDialoguePager.Attach(body);
+            pager.PageTurned += () =>
+            {
+                if (!disposed && !CanvasDestroyed())
+                    Refresh();
+            };
+            pager.HoldChoices(choiceButtons);
+            pager.HoldChoices(advanceButton);
+
             LayoutForViewportAspect((float)Mathf.Max(1, Screen.width) /
                 Mathf.Max(1, Screen.height));
             Refresh();
@@ -170,7 +187,7 @@ namespace Rpg.Soundwell
                     ShowChoice(0, zh ? "沈砾，我来接你了。" : "Shen Li, I came to bring you back.");
                     ShowChoice(1, zh ? "三个月没见，你给扳手起的名字还是那么难听。" : "Three months gone and your wrench names are still ugly.");
                     ShowChoice(2, session.FormatWithdrawalOrChannelChoice(zh));
-                    SoundwellInputAdapter.KeepDialogFocus(canvasObject.transform, choiceButtons[0]);
+                    KeepReadingFocus(choiceButtons[0]);
                     break;
 
                 case M06ReunionStage.PumpRoomWitnesses:
@@ -196,11 +213,11 @@ namespace Rpg.Soundwell
                     if (session.LettersHandled)
                         ShowAdvance(zh ? "去换班廊道找欧林" : "Continue to Oulin in the shift corridor");
                     else if (!session.IsLetterHandled(M06FamilyLetterRecipient.TaoJi))
-                        SoundwellInputAdapter.KeepDialogFocus(canvasObject.transform, choiceButtons[0]);
+                        KeepReadingFocus(choiceButtons[0]);
                     else if (!session.IsLetterHandled(M06FamilyLetterRecipient.LedgerMiner))
-                        SoundwellInputAdapter.KeepDialogFocus(canvasObject.transform, choiceButtons[1]);
+                        KeepReadingFocus(choiceButtons[1]);
                     else
-                        SoundwellInputAdapter.KeepDialogFocus(canvasObject.transform, choiceButtons[2]);
+                        KeepReadingFocus(choiceButtons[2]);
                     break;
 
                 case M06ReunionStage.OulinRetaliationTruth:
@@ -219,7 +236,7 @@ namespace Rpg.Soundwell
                     ShowChoice(0, zh ? "直接问她那两位老矿工的事" : "Ask her directly about the two miners");
                     ShowChoice(1, zh ? "先帮她把眼前的阀修完再谈" : "Help finish the valve repair before talking");
                     ShowChoice(2, zh ? "等她自己开口" : "Give her time to speak");
-                    SoundwellInputAdapter.KeepDialogFocus(canvasObject.transform, choiceButtons[0]);
+                    KeepReadingFocus(choiceButtons[0]);
                     break;
 
                 case M06ReunionStage.RescuePlanDecision:
@@ -233,7 +250,7 @@ namespace Rpg.Soundwell
                     ShowChoice(2, M06PumpRoomReunionSession.FormatPlanLabel(M06RescuePlan.MinerShutdown, zh), !submittingPlan);
                     ShowChoice(3, M06PumpRoomReunionSession.FormatPlanLabel(M06RescuePlan.ForceBreakout, zh), !submittingPlan);
                     if (!submittingPlan)
-                        SoundwellInputAdapter.KeepDialogFocus(canvasObject.transform, choiceButtons[0]);
+                        KeepReadingFocus(choiceButtons[0]);
                     break;
 
                 case M06ReunionStage.Completed:
@@ -243,6 +260,23 @@ namespace Rpg.Soundwell
                         : string.Empty;
                     break;
             }
+            if (pager != null)
+                pager.Sync();
+        }
+
+        // The body was just written: page it, then keep focus on the next
+        // control while more of the beat waits (Submit / Pad A turns the
+        // page), otherwise on the scene's own control.
+        private void KeepReadingFocus(Button target)
+        {
+            if (pager != null)
+            {
+                pager.Sync();
+                if (pager.IsReading && pager.NextButton != null &&
+                    pager.NextButton.gameObject.activeInHierarchy)
+                    target = pager.NextButton;
+            }
+            SoundwellInputAdapter.KeepDialogFocus(canvasObject.transform, target);
         }
 
         private string FormatLetterChoice(M06FamilyLetterRecipient recipient, bool zh)
@@ -308,7 +342,7 @@ namespace Rpg.Soundwell
             advanceLabel.text = text;
             advanceButton.gameObject.SetActive(true);
             advanceButton.interactable = true;
-            SoundwellInputAdapter.KeepDialogFocus(canvasObject.transform, advanceButton);
+            KeepReadingFocus(advanceButton);
         }
 
         private void HandleChoiceClick(int index)

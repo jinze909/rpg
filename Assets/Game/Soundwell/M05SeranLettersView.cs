@@ -31,8 +31,11 @@ namespace Rpg.Soundwell
         private bool packetOpened;
         private bool delivered;
         private bool disposed;
+        private SoundwellDialoguePager pager;
 
         public M05LetterDecision? SelectedDecision => selected;
+        /// <summary>Reads the courier scene and the letters a page at a time.</summary>
+        public SoundwellDialoguePager Pager => pager;
         public Text Dialogue => dialogue;
         public Button TakeButton => takeButton;
         public Button LeaveButton => leaveButton;
@@ -80,6 +83,17 @@ namespace Rpg.Soundwell
             leaveButton.onClick.AddListener(() => Choose(M05LetterDecision.LeaveForNextBoat));
             readPacketButton.onClick.AddListener(ReadPacket);
             continueButton.onClick.AddListener(Complete);
+            // The scene and the opened letters are read a page at a time at
+            // the authored size (no best-fit shrinking); the decision,
+            // packet and confirm controls wait for the reading.
+            dialogue.resizeTextForBestFit = false;
+            pager = SoundwellDialoguePager.Attach(dialogue);
+            pager.PageTurned += () =>
+            {
+                if (!disposed && !CanvasDestroyed())
+                    Refresh();
+            };
+            pager.HoldChoices(takeButton, leaveButton, readPacketButton, continueButton);
             LayoutForViewportAspect((float)Mathf.Max(1, Screen.width) /
                 Mathf.Max(1, Screen.height));
             Refresh();
@@ -118,6 +132,8 @@ namespace Rpg.Soundwell
             heading.text = zh ? "赤盐外港 · 八封家书" :
                 "RED SALT OUTER HARBOR · LETTERS FROM HOME";
             dialogue.text = M05SeranLettersCopy.Describe(selected, zh, packetOpened);
+            if (pager != null)
+                pager.Sync();
             takeLabel.text = zh ? "我带进去，按名字交给他们" :
                 "Take the eight letters into the camp";
             leaveLabel.text = zh ? "这趟带不了，留给下一班船" :
@@ -134,7 +150,16 @@ namespace Rpg.Soundwell
             continueButton.interactable = selected.HasValue && !delivered;
             if (!delivered)
                 SoundwellInputAdapter.KeepDialogFocus(
-                    canvasObject.transform, choosing ? takeButton : continueButton);
+                    canvasObject.transform, ReadingFocus(choosing ? takeButton : continueButton));
+        }
+
+        // While more of the scene waits, Submit / Pad A turns the page.
+        private Button ReadingFocus(Button target)
+        {
+            if (pager != null && pager.IsReading && pager.NextButton != null &&
+                pager.NextButton.gameObject.activeInHierarchy)
+                return pager.NextButton;
+            return target;
         }
 
         private Sprite ResolveSpeakerSprite()

@@ -155,6 +155,10 @@ namespace Rpg.Tests.Editor
                 canvas.worldCamera = camera;
                 canvas.planeDistance = 1f;
                 Canvas.ForceUpdateCanvases();
+                // Evidence shows the whole current page, not a frame of the
+                // check still typing out (the details are paged).
+                SoundwellDialoguePager.RevealPages(canvas.transform);
+                Canvas.ForceUpdateCanvases();
                 camera.Render();
 
                 RenderTexture.active = target;

@@ -37,6 +37,7 @@ namespace Rpg.Soundwell
         private M15FinalIdentityResponse selectedIdentity;
         private bool submitting;
         private bool disposed;
+        private SoundwellDialoguePager pager;
 
         public M15FinalRollCallSession Session => session;
         public M15RollCallViewStep Step => step;
@@ -44,6 +45,8 @@ namespace Rpg.Soundwell
         public RectTransform Panel => panel;
         public Text Heading => heading;
         public Text Body => body;
+        /// <summary>Reads the roll call a page at a time at full size.</summary>
+        public SoundwellDialoguePager Pager => pager;
         public Button ProtagonistReaderButton => choiceButtons[0];
         public Button HanQiaoReaderButton => choiceButtons[1];
         public Button AuntJiangReaderButton => choiceButtons[2];
@@ -122,6 +125,15 @@ namespace Rpg.Soundwell
                 choiceButtons[i].onClick.AddListener(() => HandleChoiceClick(index));
             }
 
+            // The roll call is read a page at a time at the body's own size
+            // (no best-fit shrinking); the choices wait for the last page.
+            pager = SoundwellDialoguePager.AttachScene(body, null, null, () =>
+            {
+                if (!disposed && !CanvasDestroyed())
+                    Refresh();
+            });
+            pager.HoldChoices(choiceButtons);
+
             LayoutForViewportAspect((float)Mathf.Max(1, Screen.width) /
                 Mathf.Max(1, Screen.height));
             Refresh();
@@ -161,7 +173,7 @@ namespace Rpg.Soundwell
                     ShowChoice(0, zh ? "你自己念" : "Read the roster yourself");
                     ShowChoice(1, zh ? "请韩峤念" : "Ask Han Qiao to read");
                     ShowChoice(2, zh ? "请姜婶念" : "Ask Aunt Jiang to read");
-                    SoundwellInputAdapter.KeepDialogFocus(canvasObject.transform, choiceButtons[0]);
+                    SoundwellInputAdapter.KeepDialogFocus(canvasObject.transform, ReadingFocus(choiceButtons[0]));
                     break;
 
                 case M15RollCallViewStep.SelectIdentityResponse:
@@ -171,7 +183,7 @@ namespace Rpg.Soundwell
                         : "When your name is called: answering publicly with your true name settles pension closure; or you may answer privately to a trusted custodian afterward.";
                     ShowChoice(0, zh ? "当众以真名应「在」（结算抚恤停发）" : "Answer publicly (settle pension closure)");
                     ShowChoice(1, zh ? "散场后向可信保管人私下应声" : "Answer privately to a trusted custodian");
-                    SoundwellInputAdapter.KeepDialogFocus(canvasObject.transform, choiceButtons[0]);
+                    SoundwellInputAdapter.KeepDialogFocus(canvasObject.transform, ReadingFocus(choiceButtons[0]));
                     break;
 
                 case M15RollCallViewStep.SelectSteleInscription:
@@ -190,7 +202,7 @@ namespace Rpg.Soundwell
                     ShowChoice(2, zh ? "刻上已同意且核验的归来者名字" : "Carve consented verified names", !submitting && canCarve);
                     ShowChoice(3, zh ? "预留新行，不刻字" : "Reserve a blank new line", !submitting);
                     if (!submitting)
-                        SoundwellInputAdapter.KeepDialogFocus(canvasObject.transform, choiceButtons[0]);
+                        SoundwellInputAdapter.KeepDialogFocus(canvasObject.transform, ReadingFocus(choiceButtons[0]));
                     break;
 
                 case M15RollCallViewStep.Completed:
@@ -200,6 +212,19 @@ namespace Rpg.Soundwell
                         : "Final roll call and stele inscription have been recorded.";
                     break;
             }
+            if (pager != null)
+                pager.Sync();
+        }
+
+        // Read on before choosing: while the body has another page, the
+        // pager's next control keeps keyboard/pad focus.
+        private Button ReadingFocus(Button choice)
+        {
+            if (pager == null)
+                return choice;
+            pager.Sync();
+            return pager.IsReading && pager.NextButton != null &&
+                pager.NextButton.gameObject.activeInHierarchy ? pager.NextButton : choice;
         }
 
         private void ShowChoice(int index, string text, bool interactable = true)

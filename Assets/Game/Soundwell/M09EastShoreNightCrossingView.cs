@@ -26,10 +26,13 @@ namespace Rpg.Soundwell
         private Action<M09EastShoreNightCrossingSession> onCompleted;
         private bool delivered;
         private bool disposed;
+        private SoundwellDialoguePager pager;
 
         public M09EastShoreNightCrossingSession Session => session;
         public RectTransform Panel => panel;
         public Text Body => body;
+        /// <summary>Reads the night crossing a page at a time at full size.</summary>
+        public SoundwellDialoguePager Pager => pager;
         public Button ListenOrProceedButton => choices[0];
         public Button RiskOrRefuseButton => choices[1];
         public Button DeferButton => choices[2];
@@ -99,6 +102,16 @@ namespace Rpg.Soundwell
                 new Vector2(0f, -102f), new Vector2(320f, 36f),
                 15, out finishLabel);
             finishButton.onClick.AddListener(Finish);
+
+            // The crossing is read a page at a time at the body's own size
+            // (no best-fit shrinking); the choices wait for the last page.
+            pager = SoundwellDialoguePager.AttachScene(body, null, null, () =>
+            {
+                if (!disposed && !CanvasDestroyed())
+                    Refresh();
+            });
+            pager.HoldChoices(choices);
+            pager.HoldChoices(finishButton);
 
             LayoutForViewportAspect((float)Mathf.Max(1, Screen.width) /
                 Mathf.Max(1, Screen.height));
@@ -202,11 +215,24 @@ namespace Rpg.Soundwell
                     finishButton.interactable = !delivered;
                     break;
             }
+            if (pager != null)
+                pager.Sync();
             if (!delivered)
             {
                 Button preferred = finishButton.interactable ? finishButton : choices[0];
-                SoundwellInputAdapter.KeepDialogFocus(canvasObject.transform, preferred);
+                SoundwellInputAdapter.KeepDialogFocus(canvasObject.transform, ReadingFocus(preferred));
             }
+        }
+
+        // Read on before choosing: while the body has another page, the
+        // pager's next control keeps keyboard/pad focus.
+        private Button ReadingFocus(Button choice)
+        {
+            if (pager == null)
+                return choice;
+            pager.Sync();
+            return pager.IsReading && pager.NextButton != null &&
+                pager.NextButton.gameObject.activeInHierarchy ? pager.NextButton : choice;
         }
 
         private void Show(int i, string label)
