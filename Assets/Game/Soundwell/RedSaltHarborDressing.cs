@@ -118,7 +118,7 @@ namespace Rpg.Soundwell
             Decor(t, decor, "jiang_house", 121, 30, 4, 2);
             Decor(t, decor, "house_b", 127, 30, 3, 2);
             Decor(t, decor, "fish_rack", 106, 21, 2, 1);
-            Decor(t, decor, "fish_rack", 112, 21, 2, 1);
+            Decor(t, decor, "fish_rack", 109, 21, 2, 1);
             Decor(t, decor, "net_rack", 130, 21, 2, 1);
             Decor(t, decor, "laundry_line", 101, 33, 3, 1);
             Decor(t, decor, "net_pile", 120, 21, 1, 1);
@@ -204,8 +204,16 @@ namespace Rpg.Soundwell
             t[99, 43] = HarborTileKind.Brazier;
             t[53, 62] = HarborTileKind.Brazier;
             t[99, 62] = HarborTileKind.Brazier;
-            Fill(t, 56, 68, 64, 78, HarborTileKind.SaltSacks);
-            Fill(t, 78, 69, 86, 78, HarborTileKind.SaltSacks);
+            Fill(t, 56, 68, 60, 72, HarborTileKind.SaltSacks);
+            Fill(t, 56, 75, 59, 78, HarborTileKind.SaltSacks);
+            Fill(t, 62, 70, 64, 74, HarborTileKind.SaltSacks);
+            Fill(t, 80, 69, 86, 72, HarborTileKind.SaltSacks);
+            Fill(t, 78, 75, 82, 78, HarborTileKind.SaltSacks);
+            Fill(t, 84, 74, 86, 78, HarborTileKind.Crates);
+            Decor(t, decor, "crate_stack", 61, 76, 2, 1);
+            Decor(t, decor, "sacks", 62, 68, 1, 1);
+            Decor(t, decor, "barrel", 83, 73, 1, 1);
+            Decor(t, decor, "sacks", 79, 71, 1, 1);
             Decor(t, decor, "crate_stack", 65, 72, 2, 1);
             Decor(t, decor, "crate_stack", 75, 72, 2, 1);
             Decor(t, decor, "lantern_pole", 66, 76, 1, 1);

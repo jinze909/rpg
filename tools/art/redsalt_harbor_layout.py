@@ -65,11 +65,15 @@ def F(x0, y0, x1, y1, k):
             t[x][y] = K[k]
 
 
+ground_before: dict = {}
+
+
 def D(name, x, y, w=0, h=0):
     OPS.append(("D", name, x, y, w, h))
     decor.append((name, x, y, w, h))
     for xx in range(x, x + w):
         for yy in range(y, y + h):
+            ground_before.setdefault((xx, yy), KINDS[t[xx][yy]])
             t[xx][yy] = K[FOOT.get(KINDS[t[xx][yy]], "Footprint")]
 
 
@@ -132,7 +136,7 @@ def design():
     D('warehouse',86,35,5,3); D('rope_coil',92,27,1,1); D('net_pile',90,27,1,1); D('boat',96,18)
     # ---------------- breakwater quarter
     D('house_a',104,30,3,2); D('han_house',109,30,3,2); D('house_d',114,30,3,2); D('jiang_house',121,30,4,2)
-    D('house_b',127,30,3,2); D('fish_rack',106,21,2,1); D('fish_rack',112,21,2,1); D('net_rack',130,21,2,1)
+    D('house_b',127,30,3,2); D('fish_rack',106,21,2,1); D('fish_rack',109,21,2,1); D('net_rack',130,21,2,1)
     D('laundry_line',101,33,3,1); D('net_pile',120,21,1,1); D('crate_stack',133,24,2,1)
     # ---------------- market: buildings around the square
     for (n,x) in (('house_a',53),('house_c',57),('house_d',62),('house_b',66),('house_d',83),('house_c',87),('house_a',92),('house_b',96)):
@@ -155,7 +159,9 @@ def design():
     D('lantern_string',70,44); D('lantern_string',82,44); D('pot_0',72,48,1,1); D('pot_0',83,52,1,1)
     for (x,y) in ((53,43),(99,43),(53,62),(99,62)): S(x,y,'Brazier')
     # ---------------- mine approach
-    F(56,68,64,78,'SaltSacks'); F(78,69,86,78,'SaltSacks')
+    F(56,68,60,72,'SaltSacks'); F(56,75,59,78,'SaltSacks'); F(62,70,64,74,'SaltSacks')
+    F(80,69,86,72,'SaltSacks'); F(78,75,82,78,'SaltSacks'); F(84,74,86,78,'Crates')
+    D('crate_stack',61,76,2,1); D('sacks',62,68,1,1); D('barrel',83,73,1,1); D('sacks',79,71,1,1)
     D('crate_stack',65,72,2,1); D('crate_stack',75,72,2,1); D('lantern_pole',66,76,1,1); D('lantern_pole',75,76,1,1)
     D('barrel',66,69,1,1); D('barrel',76,69,1,1)
     # ---------------- residential quarters
@@ -210,6 +216,10 @@ def validate():
         problems.append(("isolated", sorted(walkable - seen)[:8]))
     owner = {}
     for i, (n, x, y, w, h) in enumerate(decor):
+        for xx in range(x, x + w):
+            for yy in range(y, y + h):
+                if ground_before[(xx, yy)] not in WALK:
+                    problems.append(("decor on a non-ground tile", n, (xx, yy), ground_before[(xx, yy)]))
         for xx in range(x, x + w):
             for yy in range(y, y + h):
                 if (xx, yy) in owner:

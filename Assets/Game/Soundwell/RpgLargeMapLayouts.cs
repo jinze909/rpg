@@ -84,7 +84,8 @@ namespace Rpg.Soundwell
     /// A sprite from the Linchao day atlas standing on a map (a house, a
     /// stall, a lantern pole). It is centred on its footprint, its base on
     /// the footprint's bottom edge; a footprint of zero size blocks nothing
-    /// (a boat on the water) and the sprite is centred on tile (X, Y).
+    /// (a boat on the water): the sprite is centred on column X with its
+    /// base on row Y.
     /// </summary>
     public readonly struct RpgMapDecor
     {

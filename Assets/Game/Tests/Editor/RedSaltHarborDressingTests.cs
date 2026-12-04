@@ -86,8 +86,14 @@ namespace Rpg.Tests.Editor
                 // A house whose base is on row 30: a player south of it (row
                 // 29) draws in front, a player behind it (row 32) behind.
                 int house = RpgMapDecorRenderer.SortingOrderFor(30);
-                Assert.That(6 + Mathf.Clamp(200 - 29, 0, 200), Is.GreaterThan(house));
-                Assert.That(6 + Mathf.Clamp(200 - 32, 0, 200), Is.LessThan(house));
+                var player = new RpgMapActorVisualBinder(root.transform, "Sort probe", null);
+                player.Sync(new Vector2(10.5f, 29.5f), Vector2Int.down, RpgActorVisualState.Idle);
+                Assert.That(player.SpriteRenderer.sortingOrder, Is.GreaterThan(house),
+                    "A player in front of a house draws over it.");
+                player.Sync(new Vector2(10.5f, 32.5f), Vector2Int.up, RpgActorVisualState.Idle);
+                Assert.That(player.SpriteRenderer.sortingOrder, Is.LessThan(house),
+                    "A player behind a house is hidden by it.");
+                player.Dispose();
 
                 // A building stands centred on its footprint with its base on
                 // the footprint's bottom edge.
