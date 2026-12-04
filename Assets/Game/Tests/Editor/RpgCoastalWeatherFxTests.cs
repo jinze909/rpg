@@ -1,3 +1,4 @@
+using System.Reflection;
 using NUnit.Framework;
 using Rpg.Soundwell;
 using UnityEngine;
@@ -28,6 +29,38 @@ namespace Rpg.Tests.Editor
             if (_host != null)
             {
                 UnityEngine.Object.DestroyImmediate(_host);
+            }
+        }
+
+        [Test]
+        public void SceneRefresh_ShowsWeatherOnlyWhileLinchaoIsPresent()
+        {
+            var owner = new GameObject("Linchao weather test");
+            LinchaoSquareWorld world = null;
+            try
+            {
+                var refresh = typeof(RpgCoastalWeatherFxDirector).GetMethod("RefreshSceneWeather",
+                    BindingFlags.Instance | BindingFlags.NonPublic);
+                Assert.That(refresh, Is.Not.Null);
+                _director.SetModeOverride(CoastalWeatherMode.HarborDrizzle);
+                Assert.That(_director.IsWeatherVisible, Is.False,
+                    "An override must not start weather on the title screen.");
+                _director.SetModeOverride(null);
+
+                world = LinchaoSquareWorld.Attach(owner.transform, owner.transform);
+                Assert.That(world, Is.Not.Null);
+                refresh.Invoke(_director, null);
+                Assert.That(_director.CurrentMode, Is.EqualTo(CoastalWeatherMode.CoastalSpray));
+                Assert.That(_director.IsWeatherVisible, Is.True);
+
+                world.Dispose();
+                refresh.Invoke(_director, null);
+                Assert.That(_director.IsWeatherVisible, Is.False);
+            }
+            finally
+            {
+                world?.Dispose();
+                UnityEngine.Object.DestroyImmediate(owner);
             }
         }
 

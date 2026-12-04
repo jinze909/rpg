@@ -128,50 +128,49 @@ namespace Rpg.Soundwell
 
         private void RefreshSceneWeather()
         {
-            bool hasWorld = false;
-            bool blocked = false;
-            string worldHint = string.Empty;
-
-            var behaviours = UnityEngine.Object.FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None);
-            for (int i = 0; i < behaviours.Length; i++)
+            RpgStageWorld visibleWorld = null;
+            foreach (var world in UnityEngine.Object.FindObjectsByType<RpgStageWorld>(FindObjectsSortMode.None))
             {
-                MonoBehaviour mb = behaviours[i];
-                if (mb == null || !mb.isActiveAndEnabled || !mb.gameObject.activeInHierarchy)
-                {
+                if (!world.isActiveAndEnabled || world.IsDisposed || world.WorldRoot == null ||
+                    !world.WorldRoot.gameObject.activeInHierarchy || world.WorldCamera == null ||
+                    !world.WorldCamera.isActiveAndEnabled || world.WorldCamera.cullingMask == 0)
                     continue;
-                }
 
-                string typeName = mb.GetType().Name;
-                if (string.Equals(typeName, "SoundwellTitleBackdrop", StringComparison.Ordinal) ||
-                    string.Equals(typeName, "SoundwellEntrance", StringComparison.Ordinal) ||
-                    string.Equals(typeName, "OrkRoleEncounter", StringComparison.Ordinal) ||
-                    string.Equals(typeName, "RoleCombatView", StringComparison.Ordinal) ||
-                    string.Equals(typeName, "WhitewaterBridgeDefenseDirector", StringComparison.Ordinal))
-                {
-                    blocked = true;
-                    break;
-                }
-
-                if (string.Equals(typeName, "RpgStageWorld", StringComparison.Ordinal) ||
-                    string.Equals(typeName, "RpgLargeMapChunkRenderer", StringComparison.Ordinal) ||
-                    string.Equals(typeName, "RpgHeroWalkCycle", StringComparison.Ordinal))
-                {
-                    hasWorld = true;
-                    if (string.IsNullOrEmpty(worldHint))
-                    {
-                        worldHint = mb.gameObject.name;
-                    }
-                }
+                if (visibleWorld == null || world.WorldCamera.depth > visibleWorld.WorldCamera.depth)
+                    visibleWorld = world;
             }
 
-            if (!hasWorld || blocked)
+            if (visibleWorld == null || IsBattleActive())
             {
                 SetWeatherMode(CoastalWeatherMode.Clear);
                 return;
             }
 
-            CoastalWeatherMode desired = _modeOverride ?? ResolveWeatherFromScene(SceneManager.GetActiveScene().name, worldHint);
+            // Weather applies to the world that is actually presenting, not
+            // the persistent Bootstrap scene shared by the story chapters.
+            CoastalWeatherMode desired = _modeOverride ??
+                ResolveWeatherFromScene(visibleWorld.WorldRoot.gameObject.scene.name, visibleWorld.WorldRoot.name);
             SetWeatherMode(desired);
+        }
+
+        private static bool IsBattleActive()
+        {
+            foreach (var encounter in UnityEngine.Object.FindObjectsByType<OrkRoleEncounter>(FindObjectsSortMode.None))
+            {
+                if (encounter.isActiveAndEnabled && encounter.IsActive)
+                    return true;
+            }
+
+            foreach (var encounter in UnityEngine.Object.FindObjectsByType<WhitewaterDefenseEncounter>(FindObjectsSortMode.None))
+            {
+                if (!encounter.isActiveAndEnabled || !encounter.IsActive)
+                    continue;
+                var party = encounter.GetComponent<OrkPartyBridge>();
+                if (party != null && party.BattleInProgress)
+                    return true;
+            }
+
+            return false;
         }
 
         public static CoastalWeatherMode ResolveWeatherFromScene(string sceneName, string worldHint)
@@ -202,10 +201,7 @@ namespace Rpg.Soundwell
         public void SetModeOverride(CoastalWeatherMode? mode)
         {
             _modeOverride = mode;
-            if (mode.HasValue)
-            {
-                SetWeatherMode(mode.Value);
-            }
+            RefreshSceneWeather();
         }
 
         public void EnsureVisualsBuilt()
