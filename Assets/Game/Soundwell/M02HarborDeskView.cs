@@ -183,8 +183,8 @@ namespace Rpg.Soundwell
             dialogue.text = intro + (desk.LastAction.HasValue
                 ? "\n\n" + M02HarborDeskDialogue.Result(desk.LastAction.Value, chinese)
                 : string.Empty);
-            string[] en = { "Present living-registration papers", "Ask about Qi Que's ship", "Ask about Lu Jun's escort", "Help check the transfer list" };
-            string[] zh = { "递交活人户籍呈文", "打听祁雀的船", "询问陆钧的护卫", "答应协理移交名册" };
+            string[] en = { "Present your real-name petition", "\"Qi Que says she has a ship.\"", "\"Lu Jun's men offer an escort.\"", "Agree to check the transfer list" };
+            string[] zh = { "递上恢复户籍的呈文", "“祁雀说她有条船。”", "“陆钧的人说能出护卫。”", "答应替他核移交名单" };
             for (int i = 0; i < actionButtons.Length; i++)
             {
                 actionLabels[i].font = font;
@@ -257,6 +257,9 @@ namespace Rpg.Soundwell
                 if (!disposed && !CanvasDestroyed())
                     Refresh();
             }, "Han Qiao", "韩峤");
+            // Each spoken line gets its own page, so the nameplate and
+            // portrait turn to Han Qiao while he speaks.
+            pager.SpeakerPages = true;
             pager.HoldChoices(actionButtons);
         }
 
