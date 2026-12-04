@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace Rpg.Soundwell
 {
-    public enum FootstepSurfaceKind
+    public enum FootstepRippleSurfaceKind
     {
         DryDust,
         WoodBoard,
@@ -163,26 +163,26 @@ namespace Rpg.Soundwell
             StepParticles(dt);
         }
 
-        public static FootstepSurfaceKind ResolveSurfaceKind(RpgStageMap map, int cellX, int cellY)
+        public static FootstepRippleSurfaceKind ResolveSurfaceKind(RpgStageMap map, int cellX, int cellY)
         {
             if (map == null)
             {
-                return FootstepSurfaceKind.DryDust;
+                return FootstepRippleSurfaceKind.DryDust;
             }
 
             if (cellX < 0 || cellY < 0 || cellX >= map.Width || cellY >= map.Height)
             {
-                return FootstepSurfaceKind.DryDust;
+                return FootstepRippleSurfaceKind.DryDust;
             }
 
             if (map.IsBridge(cellX, cellY))
             {
-                return FootstepSurfaceKind.WoodBoard;
+                return FootstepRippleSurfaceKind.WoodBoard;
             }
 
             if (map.IsWater(cellX, cellY))
             {
-                return FootstepSurfaceKind.ShoreRipple;
+                return FootstepRippleSurfaceKind.ShoreRipple;
             }
 
             if (IsOpenWaterCell(map, cellX - 1, cellY) ||
@@ -190,10 +190,10 @@ namespace Rpg.Soundwell
                 IsOpenWaterCell(map, cellX, cellY - 1) ||
                 IsOpenWaterCell(map, cellX, cellY + 1))
             {
-                return FootstepSurfaceKind.ShoreRipple;
+                return FootstepRippleSurfaceKind.ShoreRipple;
             }
 
-            return FootstepSurfaceKind.DryDust;
+            return FootstepRippleSurfaceKind.DryDust;
         }
 
         private static bool IsOpenWaterCell(RpgStageMap map, int x, int y)
@@ -283,7 +283,7 @@ namespace Rpg.Soundwell
         public void EmitFootstep(
             Vector3 worldPosition,
             Vector2 moveDirection,
-            FootstepSurfaceKind surface,
+            FootstepRippleSurfaceKind surface,
             int sortingOrder = 2,
             bool isKickBurst = false)
         {
@@ -312,7 +312,7 @@ namespace Rpg.Soundwell
 
             switch (surface)
             {
-                case FootstepSurfaceKind.ShoreRipple:
+                case FootstepRippleSurfaceKind.ShoreRipple:
                     p.Renderer.sprite = _rippleRingSprite;
                     p.BaseColor = new Color(0.76f, 0.91f, 0.98f, 0.68f);
                     p.Velocity = Vector3.zero;
@@ -321,7 +321,7 @@ namespace Rpg.Soundwell
                     p.Lifetime = 0.48f;
                     break;
 
-                case FootstepSurfaceKind.WoodBoard:
+                case FootstepRippleSurfaceKind.WoodBoard:
                     p.Renderer.sprite = _dustPuffSprite;
                     p.BaseColor = new Color(0.84f, 0.74f, 0.56f, isKickBurst ? 0.62f : 0.46f);
                     p.Velocity = new Vector3(-safeDir.x * 0.35f, 0.24f - safeDir.y * 0.14f, 0f);
@@ -496,15 +496,15 @@ namespace Rpg.Soundwell
             walker.StepParity++;
 
             Vector3 footPos = worldPos + new Vector3(perp.x * side, FootOffsetY + perp.y * side * 0.5f, 0f);
-            FootstepSurfaceKind surface = ResolveSurfaceAtWorldPosition(footPos);
+            FootstepRippleSurfaceKind surface = ResolveSurfaceAtWorldPosition(footPos);
             EmitFootstep(footPos, dir, surface, walker.SortingOrder, isKickBurst);
         }
 
-        private FootstepSurfaceKind ResolveSurfaceAtWorldPosition(Vector3 worldPos)
+        private FootstepRippleSurfaceKind ResolveSurfaceAtWorldPosition(Vector3 worldPos)
         {
             if (_activeWorld == null || _activeWorld.IsDisposed || _activeWorld.WorldRoot == null || _activeWorld.Map == null)
             {
-                return FootstepSurfaceKind.DryDust;
+                return FootstepRippleSurfaceKind.DryDust;
             }
 
             Vector3 local = _activeWorld.WorldRoot.InverseTransformPoint(worldPos);
@@ -539,7 +539,11 @@ namespace Rpg.Soundwell
                 return;
             }
 
-            RegisterComponentsOfType<RpgHeroWalkCycle>();
+            if (_activeWorld.CameraFocus != null && _activeWorld.CameraFocus.gameObject.activeInHierarchy)
+            {
+                RegisterWalker(_activeWorld.CameraFocus, 2);
+            }
+
             RegisterComponentsOfType<PartyMovement2D>();
             RegisterComponentsOfType<PartyFormationFollower>();
         }

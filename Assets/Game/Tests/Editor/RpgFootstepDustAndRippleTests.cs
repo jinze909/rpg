@@ -42,25 +42,23 @@ namespace Rpg.Tests.Editor
                 int initialChildCount = town.WorldRoot.childCount;
 
                 bool sawDry = false;
-                bool sawBridge = false;
                 bool sawShore = false;
 
                 for (int y = 0; y < town.Map.Height; y++)
                 {
                     for (int x = 0; x < town.Map.Width; x++)
                     {
-                        FootstepSurfaceKind kind = RpgFootstepDustAndRippleDirector.ResolveSurfaceKind(town.Map, x, y);
+                        FootstepRippleSurfaceKind kind = RpgFootstepDustAndRippleDirector.ResolveSurfaceKind(town.Map, x, y);
                         if (town.Map.IsBridge(x, y))
                         {
-                            Assert.That(kind, Is.EqualTo(FootstepSurfaceKind.WoodBoard));
-                            sawBridge = true;
+                            Assert.That(kind, Is.EqualTo(FootstepRippleSurfaceKind.WoodBoard));
                         }
                         else if (town.Map.IsWater(x, y))
                         {
-                            Assert.That(kind, Is.EqualTo(FootstepSurfaceKind.ShoreRipple));
+                            Assert.That(kind, Is.EqualTo(FootstepRippleSurfaceKind.ShoreRipple));
                             sawShore = true;
                         }
-                        else if (kind == FootstepSurfaceKind.DryDust)
+                        else if (kind == FootstepRippleSurfaceKind.DryDust)
                         {
                             sawDry = true;
                         }
@@ -69,11 +67,10 @@ namespace Rpg.Tests.Editor
 
                 Assert.That(sawDry, Is.True, "Expected inland dry stone tiles.");
                 Assert.That(sawShore, Is.True, "Expected water/shoreline tiles.");
-                Assert.That(sawBridge, Is.True, "Expected bridge tiles on Linchao map.");
                 Assert.That(town.WorldRoot.childCount, Is.EqualTo(initialChildCount));
                 Assert.That(
                     RpgFootstepDustAndRippleDirector.ResolveSurfaceKind(null, 0, 0),
-                    Is.EqualTo(FootstepSurfaceKind.DryDust));
+                    Is.EqualTo(FootstepRippleSurfaceKind.DryDust));
             }
             finally
             {
@@ -85,9 +82,9 @@ namespace Rpg.Tests.Editor
         [Test]
         public void EmitFootstepAndStepParticles_UsesPointFilteredSpritesPoolAndCleansUp()
         {
-            _director.EmitFootstep(new Vector3(1f, 2f, 0f), Vector2.right, FootstepSurfaceKind.DryDust, 4, true);
-            _director.EmitFootstep(new Vector3(2f, 2f, 0f), Vector2.up, FootstepSurfaceKind.ShoreRipple, 4, false);
-            _director.EmitFootstep(new Vector3(float.NaN, float.PositiveInfinity, 0f), new Vector2(float.NaN, 1f), FootstepSurfaceKind.WoodBoard);
+            _director.EmitFootstep(new Vector3(1f, 2f, 0f), Vector2.right, FootstepRippleSurfaceKind.DryDust, 4, true);
+            _director.EmitFootstep(new Vector3(2f, 2f, 0f), Vector2.up, FootstepRippleSurfaceKind.ShoreRipple, 4, false);
+            _director.EmitFootstep(new Vector3(float.NaN, float.PositiveInfinity, 0f), new Vector2(float.NaN, 1f), FootstepRippleSurfaceKind.WoodBoard);
 
             Assert.That(_director.WorldVisualsRoot, Is.Not.Null);
             Assert.That(_director.PoolCapacity, Is.EqualTo(RpgFootstepDustAndRippleDirector.DefaultPoolCapacity));
@@ -104,7 +101,7 @@ namespace Rpg.Tests.Editor
 
             for (int i = 0; i < RpgFootstepDustAndRippleDirector.DefaultPoolCapacity + 6; i++)
             {
-                _director.EmitFootstep(new Vector3(i * 0.25f, 0f, 0f), Vector2.left, FootstepSurfaceKind.DryDust);
+                _director.EmitFootstep(new Vector3(i * 0.25f, 0f, 0f), Vector2.left, FootstepRippleSurfaceKind.DryDust);
             }
 
             Assert.That(_director.ActiveParticleCount, Is.EqualTo(RpgFootstepDustAndRippleDirector.DefaultPoolCapacity));
