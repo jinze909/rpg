@@ -292,7 +292,7 @@ namespace Rpg.Soundwell
                     ? "\n\n" + M02BridgeInquiryCopy.ClueText(inquiry.LastExamined.Value, chinese)
                     : string.Empty);
 
-            string[] en = { "Examine the severed cable", "Read the keeper's old log", "\"What were the three bells?\"" };
+            string[] en = { "Examine the severed cable", "Read the keeper's old log", "\"What did the bells mean?\"" };
             string[] zh = { "检查那截断缆", "翻看老人的记录册", "“那夜的三声钟是怎么回事？”" };
             for (int i = 0; i < clueButtons.Length; i++)
             {

@@ -211,7 +211,7 @@ namespace Rpg.Soundwell
             if (review.Approved)
                 return chinese
                     ? "他在申请上写了一行字，盖了印。印泥是红的，按得很重。\n韩峤：“这笔数先挂在港务署的账上。姜婶这十二年的抚恤，等会盟前后再一并清算。”\n韩峤：“拿给船坞看，他们就给你备船。”"
-                    : "He writes a line on the petition and stamps it. The ink is red, and he presses hard.\nHan Qiao: \"The sum stays on the harbor ledger for now. Aunt Jiang's twelve years of pension, we settle in full around the summit.\"\nHan Qiao: \"Show it at the official dock and they'll fit out a ship for you.\"";
+                    : "He writes a line on the petition and stamps it. The seal paste is red, and he presses down hard.\nHan Qiao: \"The sum stays on the harbor ledger for now. Aunt Jiang's twelve years of pension, we settle in full around the summit.\"\nHan Qiao: \"Show it at the official dock and they'll fit out a ship for you.\"";
             if (review.Requested && !review.HasEligibleSupportingRecord)
                 return chinese
                     ? "你把申请递过去：“把我登记为失踪归还。姜婶那十二年的抚恤，慢慢清算。”\n韩峤把申请压在镇纸底下，没有提笔。\n韩峤：“申请我收着，等条件成熟再说。没有能批注的凭据，名单你也没答应替我核，我拿什么批？”"
