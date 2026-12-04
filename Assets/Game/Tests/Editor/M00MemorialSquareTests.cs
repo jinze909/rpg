@@ -273,10 +273,11 @@ namespace Rpg.Tests.Editor
                     headViewport, Screen.width, Screen.height);
                 Assert.That(emote.BubbleRect.anchoredPosition.x, Is.EqualTo(expected.x).Within(1f),
                     "The marker follows the live Xiaodou sprite, not the screen center.");
+                Assert.That(emote.BubbleRect.anchoredPosition.y, Is.EqualTo(expected.y).Within(3f));
                 Assert.That(emote.EmoteCanvas.GetComponent<GraphicRaycaster>(), Is.Null);
                 Assert.That(emote.CurrentAlpha, Is.GreaterThan(0.5f));
                 // A small icon by itself is not a whole scene evidence frame.
-                CaptureXiaodouStageReaction(memorial, squareCanvas, emote.EmoteCanvas);
+                CaptureXiaodouStageReaction(memorial, squareCanvas, emote, stageActor);
                 AssertStageDialogueDoesNotOverlapNarration(memorial);
                 AssertChoicePanelDoesNotCoverPlayableWorld(memorial, "M00 Xiaodou in oversized uniform");
                 SoundwellSmokeHost.CaptureStoryCanvas(squareCanvas, "m00-memorial-square-choices");
@@ -591,7 +592,8 @@ namespace Rpg.Tests.Editor
 
         // Xiaodou's stage line and the crowd's reaction share an inset strip
         // under the narration inside the story box, each on its own line.
-        private static void CaptureXiaodouStageReaction(M00MemorialSquare memorial, Canvas scene, Canvas emote)
+        private static void CaptureXiaodouStageReaction(M00MemorialSquare memorial, Canvas scene,
+            RpgCharacterEmotionEmoteDirector emote, SpriteRenderer speaker)
         {
             var world = memorial.TownWorld;
             RenderMode previousMode = scene.renderMode;
@@ -602,7 +604,24 @@ namespace Rpg.Tests.Editor
                 scene.renderMode = RenderMode.ScreenSpaceCamera;
                 scene.worldCamera = world.WorldCamera;
                 scene.planeDistance = 1f;
-                SoundwellSmokeHost.CaptureWorldWithCanvas(world, emote, "m00-xiaodou-stage-reaction");
+                SoundwellSmokeHost.CaptureWorldWithCanvas(
+                    world, emote.EmoteCanvas, "m00-xiaodou-stage-reaction", 960, 540,
+                    (width, height) =>
+                    {
+                        // The capture reframes the camera and sets a new target size.
+                        // Reproject the icon without advancing its animation rather
+                        // than reusing the position from the editor Game view.
+                        emote.StepEmote(0f, width, height);
+                        Vector3 speakerHead = speaker.transform.position;
+                        speakerHead.y = speaker.bounds.max.y + 0.18f;
+                        Vector3 target = world.WorldCamera.WorldToViewportPoint(speakerHead);
+                        Assert.That(target.z, Is.Positive, "The speaker is in front of the evidence camera.");
+                        Vector2 expected = new Vector2(target.x * width, target.y * height);
+                        Assert.That(emote.BubbleRect.anchoredPosition.x,
+                            Is.EqualTo(expected.x).Within(1f), "The icon must not clamp to a side edge.");
+                        Assert.That(emote.BubbleRect.anchoredPosition.y,
+                            Is.EqualTo(expected.y).Within(6f), "Only the small idle bob may offset the icon.");
+                    });
             }
             finally
             {

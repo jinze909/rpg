@@ -1832,7 +1832,7 @@ namespace Rpg.Soundwell
         /// that shape first: see ScreenShapes).
         /// </summary>
         public static void CaptureWorldWithCanvas(RpgStageWorld world, Canvas canvas, string stage,
-            int width, int height)
+            int width, int height, Action<int, int> beforeRender = null)
         {
             if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null)
                 return;
@@ -1893,6 +1893,7 @@ namespace Rpg.Soundwell
                     scaler.enabled = false;
                     scaler.enabled = true;
                 }
+                beforeRender?.Invoke(width, height);
                 FinishStoryCaptureLayout(canvas);
                 camera.Render();
 
