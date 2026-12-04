@@ -65,6 +65,33 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void RefreshLiveBattleState_AutoActivatesPlayerPhaseRefreshesLanguageAndHidesWhenBattleEnds()
+        {
+            _director.RefreshLiveBattleState(battleActive: false);
+            Assert.That(_director.IsIndicatorVisible, Is.False);
+            Assert.That(_director.CurrentPhase, Is.EqualTo(BattleTurnPhase.Hidden));
+
+            _director.RefreshLiveBattleState(battleActive: true);
+            Assert.That(_director.IsIndicatorVisible, Is.True);
+            Assert.That(_director.CurrentPhase, Is.EqualTo(BattleTurnPhase.PlayerPhase));
+            Assert.That(_director.CurrentLabel, Is.EqualTo("PLAYER PHASE"));
+
+            SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+            _director.RefreshLiveBattleState(battleActive: true);
+            Assert.That(_director.CurrentPhase, Is.EqualTo(BattleTurnPhase.PlayerPhase));
+            Assert.That(_director.CurrentLabel, Is.EqualTo("我方行动"));
+
+            _director.SetPhase(BattleTurnPhase.EnemyPhase, "敌阵压境");
+            _director.RefreshLiveBattleState(battleActive: true);
+            Assert.That(_director.CurrentPhase, Is.EqualTo(BattleTurnPhase.EnemyPhase));
+            Assert.That(_director.CurrentLabel, Is.EqualTo("敌阵压境"));
+
+            _director.RefreshLiveBattleState(battleActive: false);
+            Assert.That(_director.IsIndicatorVisible, Is.False);
+            Assert.That(_director.CurrentPhase, Is.EqualTo(BattleTurnPhase.Hidden));
+        }
+
+        [Test]
         public void SetPhaseAndStep_BuildsNonBlockingPointFilteredRibbonAndCleansUp()
         {
             _director.SetPhase(BattleTurnPhase.GuardBreakPhase);
