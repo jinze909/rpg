@@ -25,6 +25,7 @@ namespace Rpg.Soundwell
         private Action onCommitRequested;
         private bool submitting;
         private bool disposed;
+        private SoundwellDialoguePager pager;
         private AudioSource bellSource;
         private AudioClip entryBells;
 
@@ -32,6 +33,8 @@ namespace Rpg.Soundwell
         public RectTransform Panel => panel;
         public Text Heading => heading;
         public Text Body => body;
+        /// <summary>Reads the rescue's narration a page at a time at full size.</summary>
+        public SoundwellDialoguePager Pager => pager;
         public Button LandGateButton => choiceButtons[0];
         public Button MerchantCaravanButton => choiceButtons[1];
         public Button ReliefPassButton => choiceButtons[2];
@@ -106,6 +109,15 @@ namespace Rpg.Soundwell
                     new Vector2(272f, 38f), 13, out choiceLabels[i]);
                 choiceButtons[i].onClick.AddListener(() => HandleChoiceClick(index));
             }
+
+            // The rescue is read a page at a time at the body's own size
+            // (no best-fit shrinking); the choices wait for the last page.
+            pager = SoundwellDialoguePager.AttachScene(body, null, null, () =>
+            {
+                if (!disposed && !CanvasDestroyed())
+                    Refresh();
+            });
+            pager.HoldChoices(choiceButtons);
 
             LayoutForViewportAspect((float)Mathf.Max(1, Screen.width) /
                 Mathf.Max(1, Screen.height));
@@ -248,6 +260,8 @@ namespace Rpg.Soundwell
                         : "The M11 reverse-rescue outcome has been saved.";
                     break;
             }
+            if (pager != null)
+                pager.Sync();
         }
 
         private void ShowChoice(int index, string text, bool interactable = true)
@@ -257,13 +271,24 @@ namespace Rpg.Soundwell
             choiceButtons[index].interactable = interactable;
         }
 
+        // Read on before choosing: while the body has another page, the
+        // pager's next control keeps keyboard/pad focus.
+        private Button ReadingFocus(Button choice)
+        {
+            if (pager == null)
+                return choice;
+            pager.Sync();
+            return pager.IsReading && pager.NextButton != null &&
+                pager.NextButton.gameObject.activeInHierarchy ? pager.NextButton : choice;
+        }
+
         private void FocusFirstInteractable()
         {
             for (int i = 0; i < choiceButtons.Length; i++)
             {
                 if (choiceButtons[i].gameObject.activeSelf && choiceButtons[i].interactable)
                 {
-                    SoundwellInputAdapter.KeepDialogFocus(canvasObject.transform, choiceButtons[i]);
+                    SoundwellInputAdapter.KeepDialogFocus(canvasObject.transform, ReadingFocus(choiceButtons[i]));
                     return;
                 }
             }

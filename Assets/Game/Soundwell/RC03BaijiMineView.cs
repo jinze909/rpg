@@ -28,11 +28,14 @@ namespace Rpg.Soundwell
         private Action<RC03Resolution> onResolutionSubmitted;
         private bool submitting;
         private bool disposed;
+        private SoundwellDialoguePager pager;
 
         public RC03BaijiMineSession Session => session;
         public RectTransform Panel => panel;
         public Text Heading => heading;
         public Text Body => body;
+        /// <summary>Reads the case text a page at a time (presentation only).</summary>
+        public SoundwellDialoguePager Pager => pager;
         public Button CanteenVisitButton => topButtons[0];
         public Button PumpRoomVisitButton => topButtons[1];
         public Button CharterTalksButton => topButtons[2];
@@ -114,6 +117,17 @@ namespace Rpg.Soundwell
                 bottomButtons[i].onClick.AddListener(() => HandleBottomClick(index));
             }
 
+            // The case is read a page at a time at the panel's own size (no
+            // best-fit shrinking) and the choices wait for its last page. The
+            // heading names the case, not a speaker, so there is no nameplate.
+            pager = SoundwellDialoguePager.AttachScene(body, null, null, () =>
+            {
+                if (!disposed && !CanvasDestroyed())
+                    Refresh();
+            });
+            pager.HoldChoices(topButtons);
+            pager.HoldChoices(bottomButtons);
+
             LayoutForViewportAspect((float)Mathf.Max(1, Screen.width) /
                 Mathf.Max(1, Screen.height));
             Refresh();
@@ -192,6 +206,8 @@ namespace Rpg.Soundwell
                         : "Baiji Mine resolution and Chairman Luo's register note have been recorded.";
                     break;
             }
+            if (pager != null)
+                pager.Sync();
         }
 
         private static void Show(Button button, Text label, string text, bool interactable)
@@ -203,6 +219,16 @@ namespace Rpg.Soundwell
 
         private void FocusFirstInteractable()
         {
+            // Read on before choosing: the next page comes first.
+            if (pager != null)
+            {
+                pager.Sync();
+                if (pager.IsReading && pager.NextButton.gameObject.activeInHierarchy)
+                {
+                    SoundwellInputAdapter.KeepDialogFocus(canvasObject.transform, pager.NextButton);
+                    return;
+                }
+            }
             for (int i = 0; i < 3; i++)
             {
                 if (topButtons[i].gameObject.activeSelf && topButtons[i].interactable)

@@ -291,9 +291,11 @@ namespace Rpg.Tests.Editor
         [Test]
         public void ATypedPageHidesItsRestWithoutReflowing()
         {
+            float speed = SoundwellDialoguePager.CharactersPerSecond;
             var root = new GameObject("pager typing test", typeof(RectTransform), typeof(Canvas));
             try
             {
+                SoundwellDialoguePager.CharactersPerSecond = 40f;
                 var text = new GameObject("dialogue", typeof(RectTransform), typeof(CanvasRenderer), typeof(Text))
                     .GetComponent<Text>();
                 text.transform.SetParent(root.transform, false);
@@ -313,6 +315,7 @@ namespace Rpg.Tests.Editor
             }
             finally
             {
+                SoundwellDialoguePager.CharactersPerSecond = speed;
                 Object.DestroyImmediate(root);
             }
         }

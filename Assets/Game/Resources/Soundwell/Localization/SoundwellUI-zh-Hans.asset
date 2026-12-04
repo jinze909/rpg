@@ -650,6 +650,838 @@ MonoBehaviour:
     m_Localized: "最后一座浮桥之后的第十二年"
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955267486
+    m_Localized: "航行听雾 · 辨声掌舵"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267487
+    m_Localized: "航段进度：{0}/{1}；听雾专注：{2}/{3}；船体完好：{4}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267488
+    m_Localized: "避开暗礁：{0}；接上信号：{1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267489
+    m_Localized: "上一步结果：{0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267490
+    m_Localized: "本段迷雾已安全通过，可继续航程。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267491
+    m_Localized: "船体受损过重，被迫中止本段雾航。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267492
+    m_Localized: "方位：{0}；清晰度：{1}%"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267493
+    m_Localized: "雾中声响模糊难辨，可凝神听雾或减速测水深。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267494
+    m_Localized: "对方等待约定识别灯回应。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267495
+    m_Localized: "难辨"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267496
+    m_Localized: "左舷"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267497
+    m_Localized: "正前"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267498
+    m_Localized: "右舷"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267499
+    m_Localized: "水声平稳，前方暂无障碍。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267500
+    m_Localized: "低沉礁浪拍击声，需及时避让或减速。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267501
+    m_Localized: "雾钟节律清晰，可回应确认方位。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267502
+    m_Localized: "远处有接应信号回应。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267503
+    m_Localized: "杂乱回声，谨防误判方位。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267504
+    m_Localized: "平稳通过"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267505
+    m_Localized: "避开暗礁"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267506
+    m_Localized: "信号对接成功"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267507
+    m_Localized: "船体擦伤"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267508
+    m_Localized: "方位判断失准；请再听雾或减速测深"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267509
+    m_Localized: "凝神听雾"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267510
+    m_Localized: "向左舷避让"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267511
+    m_Localized: "保持航向"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267512
+    m_Localized: "向右舷避让"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267513
+    m_Localized: "减速测水深"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267514
+    m_Localized: "回应信号"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267515
+    m_Localized: "继续航程"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267516
+    m_Localized: "确认本段雾航失败"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267517
+    m_Localized: "赤盐矿营连廊"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267518
+    m_Localized: "营救方案已定"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267519
+    m_Localized: "侦察 {0}/{1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267520
+    m_Localized: "[交互] 走近主排水泵与沈砾会合"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267521
+    m_Localized: "[交互] 查探押运窗口与登岛核验"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267522
+    m_Localized: "[交互] 观察看守与巡逻艇间隔"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267523
+    m_Localized: "[交互] 核对物资账与盐箱货单"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267524
+    m_Localized: "[交互] 查勘矿道与主排水泵安全底线"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267525
+    m_Localized: "[交互] 查看"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267526
+    m_Localized: "白水渡"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267527
+    m_Localized: "夜点名 · 最后的浮桥"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267528
+    m_Localized: "白水渡 · 序章"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267529
+    m_Localized: "军士"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267530
+    m_Localized: "沈砾"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267531
+    m_Localized: "韩峤"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267532
+    m_Localized: "跳到临潮纪念日"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267533
+    m_Localized: "返回入口"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267534
+    m_Localized: "聊聊战后的工坊"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267535
+    m_Localized: "去最后一条船救人"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267536
+    m_Localized: "扶起走不动的炊事兵"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267537
+    m_Localized: "谁带了多余的绳子？"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267538
+    m_Localized: "观察对岸"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267539
+    m_Localized: "军士：“沈砾。”\n沈砾（头也不抬）：“在，修着呢。”\n军士接着念到了你的名字。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267540
+    m_Localized: "你怎么应声？"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267541
+    m_Localized: "在。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267542
+    m_Localized: "在。——她那个螺母，修好了吗？"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267543
+    m_Localized: "……在。（第二遍应声）"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267544
+    m_Localized: "军士划一笔：“行。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267545
+    m_Localized: "沈砾：“催命呢？自己来看。”军士：“行，俩活人。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267546
+    m_Localized: "军士又念了一遍你的名字。你：“……在。”军士划一笔：“别走神，待会儿过桥紧着点。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267547
+    m_Localized: "{0}军士连念“马小六”三遍，正要划名，草丛里有人提着裤子冲出来。马小六：“在在在！”军士收住笔：“三遍没人答，你就是死人了，知道吗？”马小六一边系腰带一边点头：“知道了知道了！下回拉肚子也先应一声！”周围有人笑。沈砾递给你“税务官”扳手。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267548
+    m_Localized: "问沈砾为什么这样叫，或问她手里的扳手叫什么。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267549
+    m_Localized: "为什么叫这个？"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267550
+    m_Localized: "你手里那把也有名字吗？"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267551
+    m_Localized: "沈砾：“敲两下，它才肯听话。试试。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267552
+    m_Localized: "WASD／左摇杆走近红色缆桩，按 E／手柄 A 敲两下；第一下不会修好桥。Esc／手柄 B 暂停。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267553
+    m_Localized: "“税务官”敲了生锈的螺母第一下，还卡着。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267554
+    m_Localized: "还要在缆桩敲第二下：E／手柄 A。桥还没有修好。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267555
+    m_Localized: "敲过两下，螺母终于松了。沈砾：“看，它懂。我手里这把叫‘监察员’，漏油，但认人。缆索和铁链怎么固定？”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267556
+    m_Localized: "选择怎样固定铁链；尚未记入修缆结果。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267557
+    m_Localized: "扶住夹板"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267558
+    m_Localized: "塞进木楔"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267559
+    m_Localized: "请她先示范"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267560
+    m_Localized: "你扶稳夹板，沈砾收紧缆索。第一辆担架车开始过桥。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267561
+    m_Localized: "你塞进木楔，缆索重新绷紧。第一辆担架车开始过桥。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267562
+    m_Localized: "沈砾先示范一圈。你扶住夹板，一起收紧缆索。第一辆担架车开始过桥。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267563
+    m_Localized: "担架车正过桥。等它过去，再问沈砾战后的打算。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267564
+    m_Localized: "沈砾：“等这仗打完，我要开间铺子。军需官爱批不批，谁都能来问。活儿接不接，我自己挑。你来不来？”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267565
+    m_Localized: "告诉沈砾你的想法。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267566
+    m_Localized: "来。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267567
+    m_Localized: "再说吧。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267568
+    m_Localized: "你先把那个螺母修好。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267569
+    m_Localized: "沈砾：“行。工钱先欠着。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267570
+    m_Localized: "沈砾：“不来也行，我给你留把椅子。椅子也收钱。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267571
+    m_Localized: "沈砾：“嘴贫的人，账上记两笔。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267572
+    m_Localized: "河水里传来呼救声。去最后一条船附近看看是谁需要帮忙。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267573
+    m_Localized: "一声落水。韩峤扒着断木，浸水的军服把他往下拖。他没有喊官衔，只喊：“绳子！”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267574
+    m_Localized: "决定谁来搭手。选完还得亲自完成救援。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267575
+    m_Localized: "我自己拉"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267576
+    m_Localized: "请沈砾抛绳"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267577
+    m_Localized: "喊旁边士兵搭手"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267578
+    m_Localized: "你抓住湿绳，准备亲手拉韩峤上岸。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267579
+    m_Localized: "沈砾抛出绳索。你得帮她一起把韩峤拉出来。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267580
+    m_Localized: "旁边的士兵听见你叫人。到栏杆边一起拉。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267581
+    m_Localized: "WASD／左摇杆到金色救援点，E／手柄 A 拉人，Esc／手柄 B 返回。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267582
+    m_Localized: "已到金色救援点：按 E／手柄 A 拉起韩峤。Esc／手柄 B 更换方案。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267583
+    m_Localized: "尚未到金色救援点：用 WASD／左摇杆走近，再按 E／手柄 A 拉人。Esc／手柄 B 更换方案。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267584
+    m_Localized: "你把韩峤拖上岸。他攥住你袖子：“……桥。桥过了没有？”你：“还没有。”“三更前……得过完……”他昏了过去。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267585
+    m_Localized: "沈砾的绳索绷住，你们拉韩峤上岸。他问：“桥过了没有？”你：“还没有。”“三更前……得过完……”他昏了过去。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267586
+    m_Localized: "士兵帮你把韩峤拖上岸。他问：“桥过了没有？”你：“还没有。”“三更前……得过完……”他昏了过去。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267587
+    m_Localized: "医官把昏过去的韩峤抬上最后一条过河的小船。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267588
+    m_Localized: "韩峤已经上船。桥栏边还有一个背着锅、走不动的炊事兵。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267589
+    m_Localized: "最后一条船离岸，敌军火把正在逼近。一个背锅的炊事兵腿软，跌坐在栏杆旁：“我走不动了——腿不听使唤——”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267590
+    m_Localized: "走到金色伤者旁按 E／手柄 A，再带他向西走到绿色安全线。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267591
+    m_Localized: "已到金色伤者身旁：按 E／手柄 A 搀扶，再向西带路。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267592
+    m_Localized: "请回到金色伤者身旁的桥面通道，再按 E／手柄 A 搀扶。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267593
+    m_Localized: "请走到金色伤者身旁，再按 E／手柄 A 搀扶。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267594
+    m_Localized: "请回到金色伤者身旁的桥面通道，再按 E／手柄 A 搀扶。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267595
+    m_Localized: "距离金色伤者还太远。先走到伤者身旁，再按 E／手柄 A 搀扶。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267596
+    m_Localized: "你架起腿软的炊事兵：“跟紧我，咱们得过桥。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267597
+    m_Localized: "你背起掉队的伤兵。敌军还在朝浮桥逼近。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267598
+    m_Localized: "你顶住年轻士兵的盾，把快滑下桥沿的他拉了回来。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267599
+    m_Localized: "向西带路：绿色表示跟随，橙色表示掉队；到安全线后按 E／手柄 A 确认撤离。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267600
+    m_Localized: "橙色：伤者停下了。回到桥面通道重新接应。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267601
+    m_Localized: "橙色：伤者落在后方。请往回走，重新接应。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267602
+    m_Localized: "绿色：伤者正在跟随。保持靠近，到安全线按 E／手柄 A。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267603
+    m_Localized: "等待"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267604
+    m_Localized: "跟随"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267605
+    m_Localized: "已到绿色安全线：按 E／手柄 A 确认伤者安全撤离。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267606
+    m_Localized: "回到桥面通道，在绿色安全线与伤者会合。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267607
+    m_Localized: "回到桥面通道，在绿色安全线与伤者会合后再确认交接。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267608
+    m_Localized: "尚未到绿色安全线。先带伤者向西撤离，再确认交接。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267609
+    m_Localized: "请等伤者抵达绿色安全线，再确认交接。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267610
+    m_Localized: "沈砾：“把人拉起来！后面还有伤兵掉队！”一名掉队的伤兵踉跄着靠在桥栏旁。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267611
+    m_Localized: "一个年轻士兵在湿滑的桥板上朝桥沿滑去，盾牌卡在栏杆上。快过去拉住他。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267612
+    m_Localized: "用 WASD／左摇杆走到金色人影身边，按 E／手柄 A 救援。下一次救援尚未完成。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267613
+    m_Localized: "三次拉人都完成了：炊事兵、掉队的伤兵和险些滑落桥沿的年轻士兵已安全过桥。敌军越逼越近，沈砾仍在留意桥上的缆索。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267614
+    m_Localized: "呼喊多余的绳索，提醒桥头同伴。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267615
+    m_Localized: "你喊：“谁带了多余的绳子？”一卷绳索送到缆桩边的沈砾手里。第一声号钟响起，她转头望向吃紧的缆索。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267616
+    m_Localized: "用 WASD／左摇杆走到沈砾附近金色桥头守位，按 E／手柄 A 就位。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267617
+    m_Localized: "你在沈砾身旁站定桥头守位。炊事兵、伤兵和年轻士兵都已撤离，你们一起望向逼近的敌军。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267618
+    m_Localized: "守住桥头。准备好后选择“观察对岸”，第三声号钟尚未响起。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267619
+    m_Localized: "用 WASD／左摇杆走到沈砾身边的金色桥头守位，再按 E／手柄 A。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267620
+    m_Localized: "用 WASD／左摇杆走到金色瞭望点，再按 E／手柄 A 查看对岸动静。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267621
+    m_Localized: "用 WASD／左摇杆回到沈砾身边的金色缆桩，再按 E／手柄 A。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267622
+    m_Localized: "已到沈砾身边金色桥头守位：按 E／手柄 A 站定，WASD／左摇杆可调整位置。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267623
+    m_Localized: "已到金色瞭望点：按 E／手柄 A 查看对岸动静，WASD／左摇杆可调整位置。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267624
+    m_Localized: "已到沈砾身边金色缆桩：按 E／手柄 A 扶住缆索，WASD／左摇杆可调整位置。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267625
+    m_Localized: "第二声号钟传过浮桥。对岸的灯火一盏接一盏收起。沈砾攥住缆索，望向桥的另一端。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267626
+    m_Localized: "灯火正一盏盏熄灭。用 WASD／左摇杆走到桥上金色瞭望点，再按 E／手柄 A 辨认动静。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267627
+    m_Localized: "对岸熄灯的地方出现三道人影。你看不清他们穿哪一边的军服，便朝沈砾和桥头同伴示警。缆索仍绷得发紧。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267628
+    m_Localized: "用 WASD／左摇杆返回沈砾身边金色缆桩，按 E／手柄 A 一起扶住缆索。桥头仍无遮拦。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267629
+    m_Localized: "你在沈砾身边扶住缆索，把送来的绳卷拉上缆桩。缆索暂时稳住。河对岸还有动静。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267630
+    m_Localized: "继续扶住缆索。桥头有人举矛逼近，战斗即将开始。轮到你时选择攻击或防御。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267631
+    m_Localized: "桥头战斗暂时无法开始。请返回入口后重试。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267632
+    m_Localized: "桥头战斗未能开始。请返回入口后重试。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267633
+    m_Localized: "持矛的人逼到桥头。对岸已经看不清人影。沈砾攥紧缆索，你转身守桥。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267634
+    m_Localized: "轮到你行动时选择攻击或防御；敌方士兵也会在他们的回合行动。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267635
+    m_Localized: "第三声钟响了。桥头虽守住，对岸的缆索却在火光里崩断。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267636
+    m_Localized: "远端桥身正在下沉。火还没烧到缆索，缆索就断了。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267637
+    m_Localized: "远端桥身沉入水下。沈砾抓住你的手：“别看水，看我。”四面火把亮起，人潮把你们冲开。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267638
+    m_Localized: "十二年后"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267639
+    m_Localized: "你"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267640
+    m_Localized: "持矛小队"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267641
+    m_Localized: "矛尖刺了过来。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267642
+    m_Localized: "守住渡口。出手攻击，或防住下一次突刺。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267643
+    m_Localized: "沈砾正在处理缆索。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267644
+    m_Localized: "攻击"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267645
+    m_Localized: "防御"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267646
+    m_Localized: "重试"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267647
+    m_Localized: "继续"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267648
+    m_Localized: "离开"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267649
+    m_Localized: "S00 白水渡浮桥 · 西桥头独守"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267650
+    m_Localized: "单人独守西桥头 — 掩护沈砾完成三声钟断缆。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267651
+    m_Localized: "第三声钟响！沈砾斩断主缆，浮桥即将倾覆！"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267652
+    m_Localized: "举盾稳接长矛重刺，稳势 +1，沈砾继续砍缆。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267653
+    m_Localized: "挥刀逼退扑缆工兵，稳势 +1，本拍断缆保住！"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267654
+    m_Localized: "未能逼退工兵，沈砾被迫暂避，本拍断缆进度受阻！"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267655
+    m_Localized: "硬扛长矛冲击，沈砾趁隙推进一拍断缆。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267656
+    m_Localized: "{0} 移动　东边的排水沟旁，有人在敲石头。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267657
+    m_Localized: "{0}　扶起测路人"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267658
+    m_Localized: "测路人：「腿使不上劲。回到西南缺口，走南边的铁闸暗廊。」"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267659
+    m_Localized: "测路人：「往东。这条牵索能把铁闸吊起来。」"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267660
+    m_Localized: "{0}　收紧牵索，吊起铁闸"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267661
+    m_Localized: "测路人：「我能看见光了。」沿暗廊向东，带他到井梯旁。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267662
+    m_Localized: "{0}　托住伤腿，一起攀上井梯"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267663
+    m_Localized: "测路人已安全出井。　{0}　回港"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267664
+    m_Localized: "{0}　撤退"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267665
+    m_Localized: "韩峤立即停下呼名，抬头三秒，手颤着合上名单：“今天的名单念到这里。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267666
+    m_Localized: "韩峤立即停下呼名，抬头三秒，合上名单：“今天的名单念到这里。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267667
+    m_Localized: "三遍无人应声。韩峤合上名单，看向你离开的方向，让人去巷口请你到碑后。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267668
+    m_Localized: "三遍无人应声。韩峤合上名单，目光在人群里找到你，让人请你去碑后。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267669
+    m_Localized: "仪式散场；去石碑后的小屋。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267670
+    m_Localized: "韩峤（第{0}遍）：“（你的名字。）”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267671
+    m_Localized: "你已经离开人群。韩峤仍须念完三遍，没有新的应声选项。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267672
+    m_Localized: "这一遍无人应声；韩峤停一拍，准备下一遍。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267673
+    m_Localized: "你可以现在应声、保持沉默，或离开人群。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267674
+    m_Localized: "应声：“在。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267675
+    m_Localized: "继续沉默"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267676
+    m_Localized: "离开人群"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267677
+    m_Localized: "第十二年的点名"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267678
+    m_Localized: "继续"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267679
+    m_Localized: "韩峤（指了指桌对面的座位）：坐下吃口热饭吧。……你没死。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267680
+    m_Localized: "战报上写我死了。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267681
+    m_Localized: "你认出我了。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267682
+    m_Localized: "沈砾呢？"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267683
+    m_Localized: "韩峤：我知道还有人活着。我接回过一些。\n你：多少？\n韩峤：四十一个。从停战到现在。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267684
+    m_Localized: "你：那四十一个人里，有她吗？"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267685
+    m_Localized: "你：沈砾呢？"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267686
+    m_Localized: "韩峤：不在我手里的名单里。（停）前些天赤盐传回消息，矿主鲁斯在镜湾会盟前调动劳力，要把人拆散转运。你想让我去查，还是先想办法弄一条船？"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267687
+    m_Localized: "战报说桥被敌军烧了。可我记得，桥是先断的。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267688
+    m_Localized: "先弄船。我要去赤盐。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267689
+    m_Localized: "韩峤（停了一拍）：船的事，明天来港务署谈。你今晚先去西巷看一眼姜婶——十二年前你留的紧急联系人是她，抚恤一直发在她手里。\n\n（韩峤起身去倒茶。桌上，他的赎俘账册摊开着。最后一页，你的名字被墨涂过，涂了又写，写了又涂。）\n\n镜头停在那一页。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267690
+    m_Localized: "文字速度：慢"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267691
+    m_Localized: "文字速度：中"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267692
+    m_Localized: "文字速度：快"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267693
+    m_Localized: "文字速度：立即"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

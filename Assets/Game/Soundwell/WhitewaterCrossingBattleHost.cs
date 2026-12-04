@@ -34,8 +34,9 @@ namespace Rpg.Soundwell
         private readonly SpriteRenderer combatVfxSpriteRenderer;
         private Sprite[] activeVfxFrames;
         private float vfxElapsed;
-        private string lastStatusZh;
-        private string lastStatusEn;
+        // M9: a StringTable key (tools/localization/strings/s00_whitewater_prologue.json),
+        // resolved in the live language on every refresh.
+        private string lastStatusKey;
         private float shakeRemaining;
         private float shakeIntensity;
         private bool thirdBellRaised;
@@ -108,8 +109,7 @@ namespace Rpg.Soundwell
             MinimapHud.UpdatePlayerPosition(new Vector2(
                 HeroDefenseWorldPosition.x, HeroDefenseWorldPosition.y));
 
-            lastStatusZh = "单人独守西桥头 — 掩护沈砾完成三声钟断缆。";
-            lastStatusEn = "Hold the west bridgehead alone — cover Shen Li across 3 bells.";
+            lastStatusKey = "s00.crossing.status.hold";
 
             latinFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
 
@@ -269,32 +269,27 @@ namespace Rpg.Soundwell
                         MinimapHud.SetBeaconCompleted("s00.cable-anchor", true);
                         MinimapHud.SetBeaconCompleted("s00.bridgehead", true);
                     }
-                    lastStatusZh = "第三声钟响！沈砾斩断主缆，浮桥即将倾覆！";
-                    lastStatusEn = "Third bell tolls! Shen Li severs the main cable — bridge collapse ready!";
+                    lastStatusKey = "s00.crossing.status.third_bell";
                 }
                 else if (threatBefore == S00BridgeThreatKind.SpearThrustAtHero)
                 {
-                    lastStatusZh = "举盾稳接长矛重刺，稳势 +1，沈砾继续砍缆。";
-                    lastStatusEn = "Shield parry absorbed the spear thrust (+1 Momentum) — Shen Li cuts on.";
+                    lastStatusKey = "s00.crossing.status.parry";
                 }
                 else
                 {
-                    lastStatusZh = "挥刀逼退扑缆工兵，稳势 +1，本拍断缆保住！";
-                    lastStatusEn = "Blade repel drove off the cable sapper (+1 Momentum) — cut preserved!";
+                    lastStatusKey = "s00.crossing.status.repel";
                 }
             }
             else if (threatBefore == S00BridgeThreatKind.SapperRushCable &&
                 !CableTracker.ReadyForThirdBellCollapse)
             {
                 TriggerClashShake(0.16f, 0.10f);
-                lastStatusZh = "未能逼退工兵，沈砾被迫暂避，本拍断缆进度受阻！";
-                lastStatusEn = "Sapper was not repelled — Shen Li's cable cut stalled this bell!";
+                lastStatusKey = "s00.crossing.status.stalled";
             }
             else if (!CableTracker.ReadyForThirdBellCollapse)
             {
                 TriggerClashShake(0.14f, 0.08f);
-                lastStatusZh = "硬扛长矛冲击，沈砾趁隙推进一拍断缆。";
-                lastStatusEn = "Braced through the spear lunge — Shen Li pushes the cut forward.";
+                lastStatusKey = "s00.crossing.status.braced";
             }
 
             SyncCastPoses(counterAction, brokeLock, threatBefore);
@@ -397,14 +392,11 @@ namespace Rpg.Soundwell
                 return;
             }
 
-            bool zh = SoundwellUiLocalization.Language == SoundwellUiLocalization.Chinese;
             Font font = SoundwellUiLocalization.PresentationFont(latinFont);
             stageTitleLabel.font = stageStatusLabel.font = font;
 
-            stageTitleLabel.text = zh
-                ? "S00 白水渡浮桥 · 西桥头独守"
-                : "S00 Whitewater Crossing · West Bridgehead Hold";
-            stageStatusLabel.text = zh ? lastStatusZh : lastStatusEn;
+            stageTitleLabel.text = SoundwellUiLocalization.Get("s00.crossing.title");
+            stageStatusLabel.text = SoundwellUiLocalization.Get(lastStatusKey);
             if (!LockBreakHud.IsDisposed)
                 LockBreakHud.Refresh();
             if (!MinimapHud.IsDisposed)

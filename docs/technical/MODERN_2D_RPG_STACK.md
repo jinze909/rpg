@@ -46,6 +46,34 @@ M1–M11 已有工程贡献，部分阶段仍有范围/验收缺口。逐阶段�
 5. **镜头。** 世界用自己的相机，深度高于 Bootstrap 主相机；`SoundwellCameraRig.InitializeForWorldMap` 跟随一个“焦点”物体，焦点在主角下方一点，让主角落在对话框上方。虚拟相机优先级设为 0 并隔离输出通道，不抢其他大脑。
 6. **验收截图。** `SoundwellSmokeHost.CaptureWhitewater` 用世界相机一次渲染世界和对话画布，存到 `artifacts/p0/story/`。每次改画面都要看这些截图：标题不重叠、按钮不压住主角和桥面、字不糊。
 
+### 2.3 Sprite Atlas V2 清单（M7）
+
+所有图集同一套设置：Point 过滤、无 mipmap、不压缩、padding 2、不旋转、不紧密打包、`bindAsDefault: 1`（随构建打包）。一张精灵只能被一个图集收录，否则运行时随机绑定；`RpgWorldSpriteAssetsTests` 检查这一点。需要 CPU 读像素的图集必须 `readable: 1`：精灵一旦打包，`sprite.texture` 在 Play/Player 中指向图集纹理。
+
+| 图集 | 收录 | 可读 | 检查 |
+| --- | --- | --- | --- |
+| `Resources/Soundwell/Tiles/SoundwellWalls.spriteatlasv2` | `soundwell_tileset.png` 的 `wall_top`、`wall_vent`（RuleTile） | 是 | `SoundwellSpriteAtlasSetup.Validate` |
+| `Resources/World/{Whitewater,Linchao,OldGuardCamp,Characters}/*_sprites.spriteatlasv2` | 生成的世界图 `whitewater_night`、`linchao_day`、`oldguard_dusk`、`hero_walk` | 否 | `RpgWorldSpriteAssetsTests` |
+| `Art/RedSalt/m06_mine_camp_sprites.spriteatlasv2` | `return_characters_sheet.png`（大地图主角，各大地图共用）、`whitewater_rescue_cast.png`（M06 泵旁沈砾） | 否 | `RpgWorldSpriteAssetsTests` |
+| `Art/Harbor/redsalt_harbor_sprites.spriteatlasv2` | `whitewater_harbor_tileset.png`（港口图块）、`outer_harbor_story_cast.png`（赤盐港 NPC） | 是：`RpgLargeMapChunkRenderer` 会从港口图块切片读像素 | `RpgWorldSpriteAssetsTests` |
+
+有意不打包的：`soundwell_tileset.png` 其余 14 块（只被大地图分块渲染器读像素，从不直接显示；两块墙已在 SoundwellWalls 中）；`World/Skins/*_skin.png`（普通纹理，由 `RpgTileSkin` 读像素）；`Art/RedSalt/redsalt_*` 泵房图（目前没有代码或资产引用，打包会把它们带进构建，接入 M06 时再加进 `m06_mine_camp_sprites`）。
+
+仍在运行时 `Sprite.Create` 的精灵，图集无法打包：
+
+| 位置 | 内容 | 建议 |
+| --- | --- | --- |
+| `RpgLargeMapChunkRenderer.cs:362` | 每个分块合成一张纹理（皮肤变体 + 墙影） | 保留：每块已是一次绘制；要改应迁到 Tilemap，不是图集问题 |
+| `RpgLargeMapChunkRenderer.cs:432` | 光晕，32×32 一张，所有光晕共用 | 保留：已共用一张纹理 |
+| `RpgLargeMapMinimapAndBeaconHud.cs:206` | 小地图，按布局数据烘焙 | 保留：每张地图一张、数据驱动 |
+| `RpgMapProceduralPropAtlas.cs:254` | 宝箱、捷径、信标等道具，每种（地图 × 类型）一张 16×16 纹理 | 改为导入精灵表：用 `tools/art` 画出、`unity_sprite_meta.py` 导入、打进区域图集；区域色调用 `SpriteRenderer.color`。道具多时这是最大的合批缺口 |
+| `LinchaoSquareWorld.cs:448` | 两种对话气泡 | 下次重生成 `linchao_day` 时并入该图（低优先级） |
+| `RpgStageMap.cs:284` | 世界图缺少导入精灵时的回退切图 | 保留作回退；测试要求正常路径 `UsesImportedSprites` |
+| `FogSeaStage.cs:194` | M04 雾中声环 | 保留（单张，低优先级） |
+| `SoundwellView.cs:172` | 内置白纹理的纯色方块 | 保留 |
+
+还没有受控的前后 Draw Call / 纹理内存对照，M7 性能收益仍不可宣称。
+
 ## 3. 技术路线：按价值与风险实施，官方免费优先
 
 | 顺序 | 方案 / 官方包或内置能力 | 预期收益 | 采用触发条件与边界 |

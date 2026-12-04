@@ -654,6 +654,838 @@ MonoBehaviour:
     m_Localized: "Twelve years after the last bridge"
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955267486
+    m_Localized: "FOG LISTENING · LISTEN AND STEER"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267487
+    m_Localized: "Leg step: {0}/{1}; listen focus: {2}/{3}; hull integrity: {4}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267488
+    m_Localized: "Hazards avoided: {0}; signals matched: {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267489
+    m_Localized: "Last result: {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267490
+    m_Localized: "Cleared this fog leg safely. Continue the voyage."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267491
+    m_Localized: "Hull integrity exhausted. This fog leg failed."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267492
+    m_Localized: "Bearing: {0}; clarity: {1}%"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267493
+    m_Localized: "Sound is faint in the fog; focus listen or slow and sound."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267494
+    m_Localized: "Receiver awaits the pre-arranged signal lamp."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267495
+    m_Localized: "indistinct"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267496
+    m_Localized: "Port"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267497
+    m_Localized: "Ahead"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267498
+    m_Localized: "Starboard"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267499
+    m_Localized: "Steady water; path appears clear."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267500
+    m_Localized: "Low reef surf; check the bearing and evade or slow down."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267501
+    m_Localized: "Distinct fog bell; answer to confirm bearing."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267502
+    m_Localized: "Distant signal response detected."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267503
+    m_Localized: "Scattered false echo; hold steady."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267504
+    m_Localized: "Safe passage"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267505
+    m_Localized: "Hazard avoided"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267506
+    m_Localized: "Signal matched"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267507
+    m_Localized: "Hull scraped"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267508
+    m_Localized: "Lost bearing; listen again or slow and sound"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267509
+    m_Localized: "Focus listen"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267510
+    m_Localized: "Turn port"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267511
+    m_Localized: "Hold course"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267512
+    m_Localized: "Turn starboard"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267513
+    m_Localized: "Slow and sound"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267514
+    m_Localized: "Answer signal"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267515
+    m_Localized: "Continue voyage"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267516
+    m_Localized: "Acknowledge failed leg"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267517
+    m_Localized: "Red Salt Mine Camp Corridor"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267518
+    m_Localized: "Rescue Plan Settled"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267519
+    m_Localized: "Recon {0}/{1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267520
+    m_Localized: "[Interact] Meet Shen Li at the Main Pump"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267521
+    m_Localized: "[Interact] Inspect Escort Schedule"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267522
+    m_Localized: "[Interact] Observe Guard Patrol"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267523
+    m_Localized: "[Interact] Inspect Supply Ledger"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267524
+    m_Localized: "[Interact] Inspect Mine Tunnels & Pump"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267525
+    m_Localized: "[Interact] Inspect"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267526
+    m_Localized: "Whitewater Crossing"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267527
+    m_Localized: "Night roll call · the last bridge"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267528
+    m_Localized: "Whitewater Crossing"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267529
+    m_Localized: "Sergeant"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267530
+    m_Localized: "Shen Li"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267531
+    m_Localized: "Han Qiao"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267532
+    m_Localized: "Skip to Memorial Day"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267533
+    m_Localized: "Back to entry"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267534
+    m_Localized: "Talk about the workshop"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267535
+    m_Localized: "Help at the last boat"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267536
+    m_Localized: "Help the stranded cook"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267537
+    m_Localized: "Who has spare rope?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267538
+    m_Localized: "Watch the opposite bank"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267539
+    m_Localized: "Sergeant: 'Shen Li.'\nShen Li (without looking up): 'Here. Still fixing it.'\nThe sergeant reads out your name next."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267540
+    m_Localized: "How do you answer?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267541
+    m_Localized: "Here."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267542
+    m_Localized: "Here. Has she fixed that nut?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267543
+    m_Localized: "...Here. (Second call)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267544
+    m_Localized: "Sergeant: 'Right.' "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267545
+    m_Localized: "Shen Li: 'In a hurry? Come see.' Sergeant: 'Two alive.' "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267546
+    m_Localized: "The sergeant calls your name a second time. You answer '...Here.' The sergeant marks the list: 'Stay alert. Keep close when we cross the bridge.' "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267547
+    m_Localized: "{0}Ma Xiaoliu is called three times. As the sergeant raises his pen, a soldier rushes out of the brush, pulling up his trousers: 'Here, here, here!' The sergeant stops his pen beside the name: 'Three unanswered calls and you're marked dead, understand?' Ma Xiaoliu nods while tying his belt: 'I know, I know! Next time I have to run to the latrine, I'll answer first!' The others laugh. Shen Li hands you the 'Tax Collector' wrench."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267548
+    m_Localized: "Ask Shen Li why she named it that, or whether her own wrench has a name."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267549
+    m_Localized: "Why call it that?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267550
+    m_Localized: "Does your wrench have a name?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267551
+    m_Localized: "Shen Li: 'Knock twice and it will listen. Try it.'"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267552
+    m_Localized: "WASD / left stick: reach the red clamp. Press E / Pad A twice; the first knock does not repair the bridge. Esc / Pad B: pause."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267553
+    m_Localized: "The 'Tax Collector' strikes the rusted nut once. It is still stuck."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267554
+    m_Localized: "Strike the clamp a second time: E / Pad A. The bridge is not repaired yet."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267555
+    m_Localized: "Two knocks loosen the nut. Shen Li: 'See? It understands. My wrench is called Inspector—leaks oil, but recognizes people. How shall we secure the cable and chain?'"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267556
+    m_Localized: "Choose how to secure the chain; the repair has not been recorded yet."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267557
+    m_Localized: "Hold the plate"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267558
+    m_Localized: "Set the wedge"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267559
+    m_Localized: "Ask her to show you"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267560
+    m_Localized: "You hold the plate while Shen Li tightens the cable. The stretcher rolls across."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267561
+    m_Localized: "You set the wooden wedge. The cable draws tight and the stretcher rolls across."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267562
+    m_Localized: "Shen Li demonstrates one turn. You brace the plate together. The stretcher rolls across."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267563
+    m_Localized: "The stretcher is crossing. Then ask Shen Li about life after the war."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267564
+    m_Localized: "Shen Li: 'After this war I want to open a shop. Let the quartermaster keep his paperwork. Anyone can bring me a job. I'll choose which ones to take. Will you come?'"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267565
+    m_Localized: "Tell Shen Li what you think of her plan."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267566
+    m_Localized: "I'll come."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267567
+    m_Localized: "Maybe later."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267568
+    m_Localized: "Fix that nut first."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267569
+    m_Localized: "Shen Li: 'All right. I'll owe you the wages for now.'"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267570
+    m_Localized: "Shen Li: 'Fine if you don't come. I'll save you a chair. I'll charge for that, too.'"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267571
+    m_Localized: "Shen Li: 'A smart mouth goes on the bill twice.'"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267572
+    m_Localized: "Someone cries out from the river. Go see who needs help near the last boat."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267573
+    m_Localized: "A splash. Han Qiao clings to broken timber; his soaked uniform pulls him down. He shouts only: 'Rope!'"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267574
+    m_Localized: "Choose who takes the line. You still have to pull him out."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267575
+    m_Localized: "Pull him myself"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267576
+    m_Localized: "Ask Shen Li to throw rope"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267577
+    m_Localized: "Call nearby soldiers"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267578
+    m_Localized: "Grab the wet line and haul Han Qiao yourself."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267579
+    m_Localized: "Shen Li throws the rope. Help her draw Han Qiao out."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267580
+    m_Localized: "The soldiers take your call. Join their lift at the rail."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267581
+    m_Localized: "WASD / left stick to the gold station; E / Pad A to rescue. Esc / Pad B to leave."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267582
+    m_Localized: "At the gold rescue station: press E / Pad A to haul Han Qiao. Esc / Pad B: change plan."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267583
+    m_Localized: "Not at the gold rescue station: use WASD / left stick to reach it, then E / Pad A. Esc / Pad B: change plan."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267584
+    m_Localized: "You heave Han Qiao ashore. He clutches your sleeve: 'The bridge?' 'Not yet.' 'Before the third watch...' He faints."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267585
+    m_Localized: "Shen Li's rope holds. You haul Han Qiao ashore. 'The bridge?' 'Not yet.' 'Before the third watch...' He faints."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267586
+    m_Localized: "The soldiers lift Han Qiao free. He grips your sleeve: 'The bridge?' 'Not yet.' 'Before the third watch...' He faints."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267587
+    m_Localized: "The medics carry Han Qiao onto the last boat across."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267588
+    m_Localized: "Han Qiao is aboard. A cook with a pot on his back is stranded by the bridge railing."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267589
+    m_Localized: "The last boat pulls away as enemy torches approach. A cook with a cooking pot on his back collapses by the railing: 'My legs won't move!'"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267590
+    m_Localized: "Reach the amber evacuee, press E / Pad A, then lead them west to the green safe line."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267591
+    m_Localized: "Beside the amber evacuee: press E / Pad A to help, then lead west."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267592
+    m_Localized: "Return to the bridge lane beside the amber evacuee, then press E / Pad A."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267593
+    m_Localized: "Walk beside the amber evacuee, then press E / Pad A to help."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267594
+    m_Localized: "Return to the bridge lane beside the amber evacuee, then press E / Pad A to help."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267595
+    m_Localized: "Too far from the amber evacuee. Walk beside them, then press E / Pad A to help."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267596
+    m_Localized: "You pull the cook to his feet and take his arm. 'Stay close. We have to cross.'"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267597
+    m_Localized: "You lift the straggling wounded soldier onto your back. The bridge is still under fire."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267598
+    m_Localized: "You brace the young soldier's shield and haul him back from the edge."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267599
+    m_Localized: "Lead west. Green: following; amber: stopped. Press E / Pad A at the safe line."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267600
+    m_Localized: "Amber: the evacuee stopped. Return to the bridge lane."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267601
+    m_Localized: "Amber: the evacuee fell behind. Walk back toward them."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267602
+    m_Localized: "Green: following. Stay close; press E / Pad A at the safe line."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267603
+    m_Localized: "WAIT"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267604
+    m_Localized: "FOLLOW"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267605
+    m_Localized: "At the green safe line: press E / Pad A to confirm the evacuee is safe."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267606
+    m_Localized: "Return to the bridge lane to meet the evacuee at the green safe line."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267607
+    m_Localized: "Return to the bridge lane and meet the evacuee at the green safe line before confirming."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267608
+    m_Localized: "Not at the green safe line. Lead the evacuee west before confirming."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267609
+    m_Localized: "Wait for the evacuee to reach the green safe line before confirming."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267610
+    m_Localized: "Shen Li: 'Get him up! More wounded are falling behind!' A wounded soldier staggers beside the railing."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267611
+    m_Localized: "A young soldier slips toward the bridge edge. His shield catches the rail; reach him before he falls."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267612
+    m_Localized: "Reach the amber figure with WASD / left stick and press E / Pad A. The next rescue has not been earned."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267613
+    m_Localized: "All three are across: the cook, the wounded soldier, and the young shield-bearer. Enemy troops close in; Shen Li still watches the bridge cable."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267614
+    m_Localized: "Call for spare rope to help the bridge crew."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267615
+    m_Localized: "You shout, 'Who has spare rope?' A coil reaches Shen Li at the clamp. The first bell sounds; she turns toward the strained cable."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267616
+    m_Localized: "WASD / left stick: reach Shen Li's amber bridge post; press E / Pad A to take position."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267617
+    m_Localized: "You take the bridge post beside Shen Li. The cook, wounded soldier and young shield-bearer are all safe; you face the approaching troops together."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267618
+    m_Localized: "Hold the post. Choose 'Watch the opposite bank' when ready; the third bell is still ahead."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267619
+    m_Localized: "Reach Shen Li's amber bridge post with WASD / left stick, then press E / Pad A."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267620
+    m_Localized: "Reach the amber lookout with WASD / left stick, then press E / Pad A to see what moved."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267621
+    m_Localized: "Return to Shen Li's amber cable post with WASD / left stick, then press E / Pad A."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267622
+    m_Localized: "At Shen Li's amber bridge post: press E / Pad A to take position. WASD / left stick to reposition."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267623
+    m_Localized: "At the amber lookout: press E / Pad A to see what moved. WASD / left stick to reposition."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267624
+    m_Localized: "At Shen Li's amber cable post: press E / Pad A to brace it. WASD / left stick to reposition."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267625
+    m_Localized: "The second bell rolls across the bridge. On the far bank, the lamps withdraw one by one. Shen Li grips the cable and looks across the span."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267626
+    m_Localized: "The lights are going dark. Use WASD / left stick to reach the amber lookout, then E / Pad A to identify the movement."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267627
+    m_Localized: "Three armed silhouettes appear where the far-bank lamps vanished. You cannot make out their uniforms. You warn Shen Li and the bridge crew. The cable is still under strain."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267628
+    m_Localized: "WASD / left stick: return to Shen Li's amber cable post; press E / Pad A to hold the cable. The bridgehead is still exposed."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267629
+    m_Localized: "You brace the strained cable beside Shen Li, hauling the spare coil onto the clamp. For a moment it holds. There is still movement across the river."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267630
+    m_Localized: "Hold the cable. There are spears at the bridgehead. The fight is about to begin. Choose Attack or Guard when your turn appears."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267631
+    m_Localized: "The bridgehead fight is unavailable. Return to the entrance and try again."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267632
+    m_Localized: "The bridgehead fight could not begin. Return to the entrance and try again."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267633
+    m_Localized: "Spear points reach the bridgehead. On the dark far bank, you can no longer make out the figures. Shen Li grips the cable as you turn to hold the crossing."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267634
+    m_Localized: "On your turn, choose Attack or Guard. The enemy soldiers act on their own turns."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267635
+    m_Localized: "A third bell strikes. The bridgehead is held, but the far-side cable breaks in the firelight."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267636
+    m_Localized: "The far span is sinking. The cable gave way before the fire reached it."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267637
+    m_Localized: "The far span disappears under the water. Shen Li catches your hand: 'Don't look at the water. Look at me.' Torches close in; the crowd tears you apart."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267638
+    m_Localized: "TWELVE YEARS LATER"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267639
+    m_Localized: "YOU"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267640
+    m_Localized: "SPEARMEN"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267641
+    m_Localized: "The spear line thrusts."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267642
+    m_Localized: "Hold the crossing. Strike or brace for the next thrust."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267643
+    m_Localized: "Shen Li is working the cable."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267644
+    m_Localized: "Attack"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267645
+    m_Localized: "Guard"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267646
+    m_Localized: "Retry"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267647
+    m_Localized: "Continue"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267648
+    m_Localized: "Leave"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267649
+    m_Localized: "S00 Whitewater Crossing · West Bridgehead Hold"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267650
+    m_Localized: "Hold the west bridgehead alone — cover Shen Li across 3 bells."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267651
+    m_Localized: "Third bell tolls! Shen Li severs the main cable — bridge collapse ready!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267652
+    m_Localized: "Shield parry absorbed the spear thrust (+1 Momentum) — Shen Li cuts on."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267653
+    m_Localized: "Blade repel drove off the cable sapper (+1 Momentum) — cut preserved!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267654
+    m_Localized: "Sapper was not repelled — Shen Li's cable cut stalled this bell!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267655
+    m_Localized: "Braced through the spear lunge — Shen Li pushes the cut forward."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267656
+    m_Localized: "{0}  Move · Someone is tapping on stone beside the drain to the east."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267657
+    m_Localized: "{0}  Help the surveyor to his feet"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267658
+    m_Localized: "“My leg won’t hold. Go back to the southwest gap, then down to the iron gate.”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267659
+    m_Localized: "“East from here. That cable will lift the gate.”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267660
+    m_Localized: "{0}  Haul the cable to raise the gate"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267661
+    m_Localized: "“I can see daylight.” Follow the corridor east and bring him to the ladder."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267662
+    m_Localized: "{0}  Support his leg and take the ladder together"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267663
+    m_Localized: "The surveyor is safe above ground.  {0}  Return to port"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267664
+    m_Localized: "{0}  Retreat"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267665
+    m_Localized: "Han Qiao stops at your answer, looks up for three seconds, and closes the list with a trembling hand: 'That is all for today.'"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267666
+    m_Localized: "Han Qiao stops at your answer, looks up for three seconds, and closes the list: 'That is all for today.'"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267667
+    m_Localized: "After three unanswered calls, Han Qiao closes the list and looks where you left. He sends someone to invite you behind the memorial."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267668
+    m_Localized: "After three unanswered calls, Han Qiao closes the list and finds you in the crowd. He asks someone to invite you behind the memorial."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267669
+    m_Localized: "The ceremony ends. Continue to the room behind the memorial."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267670
+    m_Localized: "Han Qiao (call {0}): '(Your name.)'"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267671
+    m_Localized: "You have left the crowd. Han Qiao still completes all three calls; there is no response window."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267672
+    m_Localized: "No answer this time. Han Qiao pauses before the next call."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267673
+    m_Localized: "Answer now, remain silent, or leave the crowd."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267674
+    m_Localized: "Answer: Here."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267675
+    m_Localized: "Remain silent"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267676
+    m_Localized: "Leave the crowd"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267677
+    m_Localized: "THE TWELFTH-YEAR ROLL CALL"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267678
+    m_Localized: "Continue"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267679
+    m_Localized: "Han Qiao points to the seat across the table: 'Sit down and have something warm. ...You're not dead.'"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267680
+    m_Localized: "The battle report says I died."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267681
+    m_Localized: "You recognized me."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267682
+    m_Localized: "Where is Shen Li?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267683
+    m_Localized: "Han Qiao: 'I knew some people were still alive. I've brought a few back.'\nYou: 'How many?'\nHan Qiao: 'Forty-one, since the ceasefire.'"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267684
+    m_Localized: "You: 'Was she among those forty-one?'"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267685
+    m_Localized: "You: 'Where is Shen Li?'"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267686
+    m_Localized: "Han Qiao: 'She isn't on the list I have.' (A pause.) Word came from Red Salt a few days ago: before the Mirror Bay summit, mine owner Russ is moving laborers to split them up and transport them. Do you want me to investigate, or should we find a ship first?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267687
+    m_Localized: "The report says the enemy burned the bridge. But I remember the bridge broke first."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267688
+    m_Localized: "Find a ship first. I want to go to Red Salt."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267689
+    m_Localized: "Han Qiao pauses. 'We'll discuss the ship at the harbor office tomorrow. Tonight, go see Auntie Jiang in West Lane. You left her as your emergency contact twelve years ago; she's been receiving the death benefits in your name ever since.'\n\n(Han Qiao gets up to pour tea. His ransom ledger lies open on the table. On the last page, your name has been inked out, written back in, and inked out again.)\n\nThe camera holds on that page."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267690
+    m_Localized: "Text speed: slow"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267691
+    m_Localized: "Text speed: normal"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267692
+    m_Localized: "Text speed: fast"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267693
+    m_Localized: "Text speed: instant"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

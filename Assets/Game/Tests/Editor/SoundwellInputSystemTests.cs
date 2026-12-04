@@ -1923,12 +1923,17 @@ namespace Rpg.Tests.Editor
 
                 // Keyboard defaults keep the former hotkeys.
                 input.Press(keyboard.wKey);
+                InputSystem.Update();
+                Assert.That(keyboard.wKey.isPressed, Is.True, "The input fixture must apply W before taking the next keyboard snapshot.");
                 input.Press(keyboard.leftShiftKey);
                 InputSystem.Update();
+                Assert.That(keyboard.wKey.isPressed && keyboard.leftShiftKey.isPressed, Is.True,
+                    "The test must deliver the same held W + Shift chord the player uses.");
                 frame = (RpgMapInputFrame)poll.Invoke(null, null);
                 Assert.That(frame.Move.y, Is.GreaterThan(0.5f), "W must move up through Gameplay/Move.");
                 Assert.That(frame.Sprint, Is.True, "Shift must sprint through World/Sprint.");
                 input.Release(keyboard.wKey);
+                InputSystem.Update();
                 input.Release(keyboard.leftShiftKey);
                 InputSystem.Update();
 

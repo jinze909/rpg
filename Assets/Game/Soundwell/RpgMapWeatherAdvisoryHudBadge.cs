@@ -54,8 +54,7 @@ namespace Rpg.Soundwell
             canvas.sortingOrder = 57;
 
             var scaler = _rootObject.AddComponent<CanvasScaler>();
-            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution = new Vector2(1280f, 720f);
+            SoundwellUiTheme.FitReferenceArea(scaler, new Vector2(1280f, 720f));
 
             GameObject card = CreateBox(
                 _rootObject.transform,

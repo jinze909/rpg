@@ -184,7 +184,7 @@ namespace Rpg.Soundwell
         // 16: the player physically holds the cable beside Shen Li.
         // Phase 17 is the earned, fixed third-bell break after ORK victory;
         // phase 18 is the Twelve Years Later card, not a playable M00.
-        public static string SceneTitle => Copy("Whitewater Crossing", "白水渡");
+        public static string SceneTitle => Copy("s00.title");
         public int Phase => phase;
         public int EvacueesRescued => evacueesRescued;
         public bool ThirdBellStarted => thirdBellStarted;
@@ -251,8 +251,7 @@ namespace Rpg.Soundwell
         private void RefreshCompletedReplayLabel()
         {
             if (skipCompletedReplayLabel != null)
-                skipCompletedReplayLabel.text = Copy(
-                    "Skip to Memorial Day", "跳到临潮纪念日");
+                skipCompletedReplayLabel.text = Copy("s00.skip_replay");
         }
 
         private static bool HasEarnedThirdBell()
@@ -282,9 +281,26 @@ namespace Rpg.Soundwell
         }
 
         private static bool Chinese => SoundwellUiLocalization.Language == SoundwellUiLocalization.Chinese;
-        private static string Copy(string en, string zh)
+
+        // M9: S00 copy lives in the saved Soundwell StringTables
+        // (tools/localization/strings/s00_whitewater_prologue.json); only the
+        // live control labels are substituted here, after the lookup.
+        private static string Copy(string key) =>
+            WithEffectiveBindings(SoundwellUiLocalization.Get(key));
+
+        private static string CopyFormat(string key, params object[] args) =>
+            WithEffectiveBindings(string.Format(SoundwellUiLocalization.Get(key), args));
+
+        // Both authored labels of one key, for choices that must re-render
+        // after a live language switch while the decision is still open.
+        private static string EnglishCopy(string key) =>
+            SoundwellUiLocalization.Get(key, SoundwellUiLocalization.English);
+
+        private static string ChineseCopy(string key) =>
+            SoundwellUiLocalization.Get(key, SoundwellUiLocalization.Chinese);
+
+        private static string WithEffectiveBindings(string message)
         {
-            string message = Chinese ? zh : en;
             // The stage's two movement prompts must follow the effective
             // keyboard composite too. Saved alternate bindings (e.g. IJKL)
             // must not be advertised as WASD; the live stick is unchanged.
@@ -376,8 +392,8 @@ namespace Rpg.Soundwell
             chapterShownAt = Time.unscaledTime;
             title = Label(canvas.transform, SceneTitle, 28,
                 new Vector2(0f, 209f), new Vector2(740f, 48f), Brass);
-            stageSubtitle = Label(canvas.transform, Copy("Night roll call · the last bridge",
-                "夜点名 · 最后的浮桥"), 17, new Vector2(0f, 168f), new Vector2(750f, 34f), Ink);
+            stageSubtitle = Label(canvas.transform, Copy("s00.subtitle"), 17,
+                new Vector2(0f, 168f), new Vector2(750f, 34f), Ink);
             art = RpgPixelArtManifest.LoadDefault();
             AddTiledArt(canvas.transform, "S00 ferry water",
                 new Vector2(0f, 34f), new Vector2(790f, 180f),
@@ -484,7 +500,7 @@ namespace Rpg.Soundwell
             Outline speakerPlateOutline = speakerPlateImage.gameObject.AddComponent<Outline>();
             speakerPlateOutline.effectColor = new Color(0.72f, 0.63f, 0.44f, 0.85f);
             speakerPlateOutline.effectDistance = new Vector2(2f, -2f);
-            Text speakerPlateLabel = Label(speakerPlateImage.transform, Copy("Whitewater Crossing", "白水渡 · 序章"), 15,
+            Text speakerPlateLabel = Label(speakerPlateImage.transform, Copy("s00.speaker_plate"), 15,
                 Vector2.zero, new Vector2(176f, 24f), Brass);
             speakerPlateLabel.alignment = TextAnchor.MiddleCenter;
             speakerPlate = speakerPlateImage.gameObject;
@@ -500,7 +516,9 @@ namespace Rpg.Soundwell
             // One speaker per page: the sergeant, Shen Li and Han Qiao each
             // get their own line with the nameplate turning to them.
             pager = SoundwellDialoguePager.AttachScene(narration, speakerPlateLabel, null, null,
-                "Sergeant", "军士", "Shen Li", "沈砾", "Han Qiao", "韩峤");
+                EnglishCopy("s00.speaker.sergeant"), ChineseCopy("s00.speaker.sergeant"),
+                EnglishCopy("s00.speaker.shen_li"), ChineseCopy("s00.speaker.shen_li"),
+                EnglishCopy("s00.speaker.han_qiao"), ChineseCopy("s00.speaker.han_qiao"));
             pager.SpeakerPages = true;
             // Pad B / Esc on the next-page control leaves S00 like every
             // other S00 control.
@@ -522,7 +540,7 @@ namespace Rpg.Soundwell
                 new Vector2(145f, -245f), new Vector2(228f, 29f), ContinueScene);
             next.gameObject.AddComponent<SoundwellActionMenuCancelHandler>()
                 .Initialize(Close);
-            Label(next.transform, Copy("Talk about the workshop", "聊聊战后的工坊"), 14,
+            Label(next.transform, Copy("s00.button.workshop"), 14,
                 Vector2.zero, new Vector2(222f, 27f), Ink);
             next.gameObject.SetActive(false);
             pager.HoldChoices(next);
@@ -530,7 +548,7 @@ namespace Rpg.Soundwell
                 new Vector2(388f, 232f), new Vector2(144f, 32f), RequestStageExit);
             exit.gameObject.AddComponent<SoundwellActionMenuCancelHandler>()
                 .Initialize(Close);
-            Label(exit.transform, Copy("Back to entry", "返回入口"), 14,
+            Label(exit.transform, Copy("s00.button.back_to_entry"), 14,
                 Vector2.zero, new Vector2(136f, 28f), Ink);
 
             // A completed S00 can be skipped on replay, but never resumed from
@@ -758,13 +776,12 @@ namespace Rpg.Soundwell
 
         private void ShowRollCall()
         {
-            narration.text = Copy("Sergeant: 'Shen Li.'\nShen Li (without looking up): 'Here. Still fixing it.'\nThe sergeant reads out your name next.",
-                "军士：“沈砾。”\n沈砾（头也不抬）：“在，修着呢。”\n军士接着念到了你的名字。");
-            instructions.text = Copy("How do you answer?", "你怎么应声？");
+            narration.text = Copy("s00.rollcall.narration");
+            instructions.text = Copy("s00.rollcall.prompt");
             // v1.2 P0: each reply is audible. The third reply occurs only
             // after the sergeant calls the player's name a second time.
-            ShowChoices(new[] { "Here.", "Here. Has she fixed that nut?", "...Here. (Second call)" },
-                new[] { "在。", "在。——她那个螺母，修好了吗？", "……在。（第二遍应声）" });
+            ShowChoiceKeys("s00.rollcall.choice.here", "s00.rollcall.choice.nut",
+                "s00.rollcall.choice.second_call");
         }
 
         private void Choose(int choice)
@@ -781,31 +798,15 @@ namespace Rpg.Soundwell
                 wrenchQuestionsOpen = true;
                 HideChoices();
                 SoundwellInputAdapter.SetUiContext();
-                string replyEnglish = choice == 0 ? "Sergeant: 'Right.' "
-                    : choice == 1 ? "Shen Li: 'In a hurry? Come see.' Sergeant: 'Two alive.' "
-                    : "The sergeant calls your name a second time. You answer '...Here.' "
-                        + "The sergeant marks the list: 'Stay alert. Keep close when we cross the bridge.' ";
-                string replyChinese = choice == 0 ? "军士划一笔：“行。”"
-                    : choice == 1 ? "沈砾：“催命呢？自己来看。”军士：“行，俩活人。”"
-                    : "军士又念了一遍你的名字。你：“……在。”"
-                        + "军士划一笔：“别走神，待会儿过桥紧着点。”";
+                string replyKey = choice == 0 ? "s00.rollcall.reply.here"
+                    : choice == 1 ? "s00.rollcall.reply.nut"
+                    : "s00.rollcall.reply.second_call";
                 // Keep the complete authored Ma Xiaoliu beat audible before
                 // the wrench questions; the scene script includes his belt,
                 // his latrine excuse and the soldiers' laugh.
-                narration.text = Copy(
-                    replyEnglish + "Ma Xiaoliu is called three times. As the sergeant raises his pen, a soldier rushes out of the brush, pulling up his trousers: 'Here, here, here!' "
-                        + "The sergeant stops his pen beside the name: 'Three unanswered calls and you're marked dead, understand?' "
-                        + "Ma Xiaoliu nods while tying his belt: 'I know, I know! Next time I have to run to the latrine, I'll answer first!' The others laugh. "
-                        + "Shen Li hands you the 'Tax Collector' wrench.",
-                    replyChinese + "军士连念“马小六”三遍，正要划名，草丛里有人提着裤子冲出来。"
-                        + "马小六：“在在在！”军士收住笔：“三遍没人答，你就是死人了，知道吗？”"
-                        + "马小六一边系腰带一边点头：“知道了知道了！下回拉肚子也先应一声！”周围有人笑。"
-                        + "沈砾递给你“税务官”扳手。");
-                instructions.text = Copy(
-                    "Ask Shen Li why she named it that, or whether her own wrench has a name.",
-                    "问沈砾为什么这样叫，或问她手里的扳手叫什么。");
-                ShowChoices(new[] { "Why call it that?", "Does your wrench have a name?" },
-                    new[] { "为什么叫这个？", "你手里那把也有名字吗？" });
+                narration.text = CopyFormat("s00.rollcall.ma_xiaoliu", Copy(replyKey));
+                instructions.text = Copy("s00.wrench.prompt");
+                ShowChoiceKeys("s00.wrench.choice.why", "s00.wrench.choice.name");
             }
             else if (phase == 1 && wrenchQuestionsOpen)
             {
@@ -816,12 +817,8 @@ namespace Rpg.Soundwell
                 wrenchQuestionsOpen = false;
                 HideChoices();
                 SoundwellInputAdapter.SetGameplayContext();
-                narration.text = Copy(
-                    "Shen Li: 'Knock twice and it will listen. Try it.'",
-                    "沈砾：“敲两下，它才肯听话。试试。”");
-                instructions.text = Copy(
-                    "WASD / left stick: reach the red clamp. Press E / Pad A twice; the first knock does not repair the bridge. Esc / Pad B: pause.",
-                    "WASD／左摇杆走近红色缆桩，按 E／手柄 A 敲两下；第一下不会修好桥。Esc／手柄 B 暂停。");
+                narration.text = Copy("s00.wrench.knock_twice");
+                instructions.text = Copy("s00.wrench.walk_prompt");
             }
             else if (phase == 2)
             {
@@ -834,14 +831,10 @@ namespace Rpg.Soundwell
                 RpgStoryArtResolver.ApplyPixelSprite(shenLiFigure, art?.ShenLiTurnClamp);
                 SoundwellInputAdapter.SetUiContext();
                 narration.text = Copy(
-                    choice == 2 ? "Shen Li demonstrates one turn. You brace the plate together. The stretcher rolls across."
-                    : choice == 1 ? "You set the wooden wedge. The cable draws tight and the stretcher rolls across."
-                    : "You hold the plate while Shen Li tightens the cable. The stretcher rolls across.",
-                    choice == 2 ? "沈砾先示范一圈。你扶住夹板，一起收紧缆索。第一辆担架车开始过桥。"
-                    : choice == 1 ? "你塞进木楔，缆索重新绷紧。第一辆担架车开始过桥。"
-                    : "你扶稳夹板，沈砾收紧缆索。第一辆担架车开始过桥。");
-                instructions.text = Copy("The stretcher is crossing. Then ask Shen Li about life after the war.",
-                    "担架车正过桥。等它过去，再问沈砾战后的打算。");
+                    choice == 2 ? "s00.clamp.result.demo"
+                    : choice == 1 ? "s00.clamp.result.wedge"
+                    : "s00.clamp.result.plate");
+                instructions.text = Copy("s00.clamp.stretcher_prompt");
                 StartCoroutine(CrossStretcher());
                 if (EventSystem.current != null)
                     EventSystem.current.SetSelectedGameObject(exit.gameObject);
@@ -856,21 +849,17 @@ namespace Rpg.Soundwell
                 // not a hidden promise that changes rescue or battle outcomes.
                 // These are the three authored reactions in v1.2 P0.
                 narration.text = Copy(
-                    choice == 0 ? "Shen Li: 'All right. I'll owe you the wages for now.'"
-                    : choice == 1 ? "Shen Li: 'Fine if you don't come. I'll save you a chair. I'll charge for that, too.'"
-                    : "Shen Li: 'A smart mouth goes on the bill twice.'",
-                    choice == 0 ? "沈砾：“行。工钱先欠着。”"
-                    : choice == 1 ? "沈砾：“不来也行，我给你留把椅子。椅子也收钱。”"
-                    : "沈砾：“嘴贫的人，账上记两笔。”");
+                    choice == 0 ? "s00.workshop.reply.come"
+                    : choice == 1 ? "s00.workshop.reply.later"
+                    : "s00.workshop.reply.nut");
                 // Do not expose internal S00 prototype numbering in playable prose.
-                instructions.text = Copy("Someone cries out from the river. Go see who needs help near the last boat.",
-                    "河水里传来呼救声。去最后一条船附近看看是谁需要帮忙。");
+                instructions.text = Copy("s00.workshop.river_cry");
                 if (EventSystem.current != null)
                     EventSystem.current.SetSelectedGameObject(exit.gameObject);
                 next.gameObject.name = "S00 continue to last boat";
                 Text nextLabel = next.GetComponentInChildren<Text>(true);
                 if (nextLabel != null)
-                    nextLabel.text = Copy("Help at the last boat", "去最后一条船救人");
+                    nextLabel.text = Copy("s00.button.last_boat");
                 next.gameObject.SetActive(true);
                 if (EventSystem.current != null)
                     EventSystem.current.SetSelectedGameObject(next.gameObject);
@@ -891,14 +880,10 @@ namespace Rpg.Soundwell
                 if (choice == 2)
                     soldierRescueHelper.GetComponent<Image>().sprite = art?.WhitewaterRescuerReady;
                 narration.text = Copy(
-                    choice == 0 ? "Grab the wet line and haul Han Qiao yourself."
-                    : choice == 1 ? "Shen Li throws the rope. Help her draw Han Qiao out."
-                    : "The soldiers take your call. Join their lift at the rail.",
-                    choice == 0 ? "你抓住湿绳，准备亲手拉韩峤上岸。"
-                    : choice == 1 ? "沈砾抛出绳索。你得帮她一起把韩峤拉出来。"
-                    : "旁边的士兵听见你叫人。到栏杆边一起拉。");
-                instructions.text = Copy("WASD / left stick to the gold station; E / Pad A to rescue. Esc / Pad B to leave.",
-                    "WASD／左摇杆到金色救援点，E／手柄 A 拉人，Esc／手柄 B 返回。");
+                    choice == 0 ? "s00.rescue.plan.self"
+                    : choice == 1 ? "s00.rescue.plan.shen_li"
+                    : "s00.rescue.plan.soldiers");
+                instructions.text = Copy("s00.rescue.plan_prompt");
             }
         }
 
@@ -934,13 +919,10 @@ namespace Rpg.Soundwell
         private void ShowRescueChoices()
         {
             SoundwellInputAdapter.SetUiContext();
-            narration.text = Copy(
-                "A splash. Han Qiao clings to broken timber; his soaked uniform pulls him down. He shouts only: 'Rope!'",
-                "一声落水。韩峤扒着断木，浸水的军服把他往下拖。他没有喊官衔，只喊：“绳子！”");
-            instructions.text = Copy("Choose who takes the line. You still have to pull him out.",
-                "决定谁来搭手。选完还得亲自完成救援。");
-            ShowChoices(new[] { "Pull him myself", "Ask Shen Li to throw rope", "Call nearby soldiers" },
-                new[] { "我自己拉", "请沈砾抛绳", "喊旁边士兵搭手" });
+            narration.text = Copy("s00.rescue.splash");
+            instructions.text = Copy("s00.rescue.choose_prompt");
+            ShowChoiceKeys("s00.rescue.choice.self", "s00.rescue.choice.shen_li",
+                "s00.rescue.choice.soldiers");
         }
 
         // A rescuer plan only places a station. Use the live player position
@@ -962,10 +944,8 @@ namespace Rpg.Soundwell
             shownRescueCueLanguage = language;
             shownRescueCueBindings = bindings;
             instructions.text = canHaul
-                ? Copy("At the gold rescue station: press E / Pad A to haul Han Qiao. Esc / Pad B: change plan.",
-                    "已到金色救援点：按 E／手柄 A 拉起韩峤。Esc／手柄 B 更换方案。")
-                : Copy("Not at the gold rescue station: use WASD / left stick to reach it, then E / Pad A. Esc / Pad B: change plan.",
-                    "尚未到金色救援点：用 WASD／左摇杆走近，再按 E／手柄 A 拉人。Esc／手柄 B 更换方案。");
+                ? Copy("s00.rescue.cue.at_station")
+                : Copy("s00.rescue.cue.not_at_station");
         }
 
         private void CancelUncommittedRescue()
@@ -1000,17 +980,11 @@ namespace Rpg.Soundwell
             SoundwellInputAdapter.SetUiContext();
             narration.text = Copy(
                 rescueMethod == 0
-                    ? "You heave Han Qiao ashore. He clutches your sleeve: 'The bridge?' 'Not yet.' 'Before the third watch...' He faints."
+                    ? "s00.rescue.done.self"
                     : rescueMethod == 1
-                        ? "Shen Li's rope holds. You haul Han Qiao ashore. 'The bridge?' 'Not yet.' 'Before the third watch...' He faints."
-                        : "The soldiers lift Han Qiao free. He grips your sleeve: 'The bridge?' 'Not yet.' 'Before the third watch...' He faints.",
-                rescueMethod == 0
-                    ? "你把韩峤拖上岸。他攥住你袖子：“……桥。桥过了没有？”你：“还没有。”“三更前……得过完……”他昏了过去。"
-                    : rescueMethod == 1
-                        ? "沈砾的绳索绷住，你们拉韩峤上岸。他问：“桥过了没有？”你：“还没有。”“三更前……得过完……”他昏了过去。"
-                        : "士兵帮你把韩峤拖上岸。他问：“桥过了没有？”你：“还没有。”“三更前……得过完……”他昏了过去。");
-            instructions.text = Copy("The medics carry Han Qiao onto the last boat across.",
-                "医官把昏过去的韩峤抬上最后一条过河的小船。");
+                        ? "s00.rescue.done.shen_li"
+                        : "s00.rescue.done.soldiers");
+            instructions.text = Copy("s00.rescue.medics");
             StartCoroutine(BoatTakesHanQiao());
             if (EventSystem.current != null)
                 EventSystem.current.SetSelectedGameObject(exit.gameObject);
@@ -1037,13 +1011,11 @@ namespace Rpg.Soundwell
             if (phase == 8 && next != null)
             {
                 RpgStoryArtResolver.ApplyPixelSprite(hanQiao.GetComponent<Image>(), art?.HanQiaoOnShore);
-                instructions.text = Copy(
-                    "Han Qiao is aboard. A cook with a pot on his back is stranded by the bridge railing.",
-                    "韩峤已经上船。桥栏边还有一个背着锅、走不动的炊事兵。");
+                instructions.text = Copy("s00.rescue.boarded");
                 next.gameObject.name = "S00 continue to final retreat";
                 Text label = next.GetComponentInChildren<Text>(true);
                 if (label != null)
-                    label.text = Copy("Help the stranded cook", "扶起走不动的炊事兵");
+                    label.text = Copy("s00.button.help_cook");
                 next.gameObject.SetActive(true);
                 if (EventSystem.current != null)
                     EventSystem.current.SetSelectedGameObject(next.gameObject);
@@ -1071,12 +1043,8 @@ namespace Rpg.Soundwell
             evacuee.gameObject.SetActive(true);
             evacueeSafeLine.gameObject.SetActive(true);
             SoundwellInputAdapter.SetGameplayContext();
-            narration.text = Copy(
-                "The last boat pulls away as enemy torches approach. A cook with a cooking pot on his back collapses by the railing: 'My legs won't move!'",
-                "最后一条船离岸，敌军火把正在逼近。一个背锅的炊事兵腿软，跌坐在栏杆旁：“我走不动了——腿不听使唤——”");
-            instructions.text = Copy(
-                "Reach the amber evacuee, press E / Pad A, then lead them west to the green safe line.",
-                "走到金色伤者旁按 E／手柄 A，再带他向西走到绿色安全线。");
+            narration.text = Copy("s00.evac.cook_collapses");
+            instructions.text = Copy("s00.evac.intro_prompt");
         }
 
         private IEnumerator LastBoatDeparts()
@@ -1135,13 +1103,10 @@ namespace Rpg.Soundwell
             shownEvacueePickupLanguage = locale;
             shownEvacueePickupBindings = bindings;
             instructions.text = reachable
-                ? Copy("Beside the amber evacuee: press E / Pad A to help, then lead west.",
-                    "已到金色伤者身旁：按 E／手柄 A 搀扶，再向西带路。")
+                ? Copy("s00.evac.pickup.beside")
                 : offLane
-                    ? Copy("Return to the bridge lane beside the amber evacuee, then press E / Pad A.",
-                        "请回到金色伤者身旁的桥面通道，再按 E／手柄 A 搀扶。")
-                    : Copy("Walk beside the amber evacuee, then press E / Pad A to help.",
-                        "请走到金色伤者身旁，再按 E／手柄 A 搀扶。");
+                    ? Copy("s00.evac.pickup.return_lane")
+                    : Copy("s00.evac.pickup.walk_beside");
         }
 
         private void HelpEvacuee()
@@ -1154,10 +1119,8 @@ namespace Rpg.Soundwell
                     instructions.text = Mathf.Abs(walker.y) > EvacueeContactReachY ||
                         (evacuee != null &&
                          Mathf.Abs(walker.y - evacuee.anchoredPosition.y) > EvacueeContactReachY)
-                        ? Copy("Return to the bridge lane beside the amber evacuee, then press E / Pad A to help.",
-                            "请回到金色伤者身旁的桥面通道，再按 E／手柄 A 搀扶。")
-                        : Copy("Too far from the amber evacuee. Walk beside them, then press E / Pad A to help.",
-                            "距离金色伤者还太远。先走到伤者身旁，再按 E／手柄 A 搀扶。");
+                        ? Copy("s00.evac.pickup.return_lane_help")
+                        : Copy("s00.evac.pickup.too_far");
                 return;
             }
             phase = 10;
@@ -1173,16 +1136,11 @@ namespace Rpg.Soundwell
             shownEvacueeSafeLineBindings = null;
             SetEvacueeEscortCue(false);
             narration.text = evacueesRescued == 0
-                ? Copy("You pull the cook to his feet and take his arm. 'Stay close. We have to cross.'",
-                    "你架起腿软的炊事兵：“跟紧我，咱们得过桥。”")
+                ? Copy("s00.evac.lift.cook")
                 : evacueesRescued == 1
-                    ? Copy("You lift the straggling wounded soldier onto your back. The bridge is still under fire.",
-                        "你背起掉队的伤兵。敌军还在朝浮桥逼近。")
-                    : Copy("You brace the young soldier's shield and haul him back from the edge.",
-                        "你顶住年轻士兵的盾，把快滑下桥沿的他拉了回来。");
-            instructions.text = Copy(
-                "Lead west. Green: following; amber: stopped. Press E / Pad A at the safe line.",
-                "向西带路：绿色表示跟随，橙色表示掉队；到安全线后按 E／手柄 A 确认撤离。");
+                    ? Copy("s00.evac.lift.wounded")
+                    : Copy("s00.evac.lift.shield");
+            instructions.text = Copy("s00.evac.lead_prompt");
         }
 
         private void UpdateEvacueeFollow()
@@ -1217,12 +1175,9 @@ namespace Rpg.Soundwell
                 SetEvacueeEscortCue(waiting);
                 instructions.text = waiting
                     ? offLane
-                        ? Copy("Amber: the evacuee stopped. Return to the bridge lane.",
-                            "橙色：伤者停下了。回到桥面通道重新接应。")
-                        : Copy("Amber: the evacuee fell behind. Walk back toward them.",
-                            "橙色：伤者落在后方。请往回走，重新接应。")
-                    : Copy("Green: following. Stay close; press E / Pad A at the safe line.",
-                        "绿色：伤者正在跟随。保持靠近，到安全线按 E／手柄 A。");
+                        ? Copy("s00.evac.follow.stopped")
+                        : Copy("s00.evac.follow.fell_behind")
+                    : Copy("s00.evac.follow.following");
             }
             if (evacueeWaiting)
                 return;
@@ -1252,7 +1207,7 @@ namespace Rpg.Soundwell
             if (evacueeEscortStatus != null)
             {
                 evacueeEscortStatus.text = waiting
-                    ? Copy("WAIT", "等待") : Copy("FOLLOW", "跟随");
+                    ? Copy("s00.evac.status.wait") : Copy("s00.evac.status.follow");
                 evacueeEscortStatus.gameObject.SetActive(true);
             }
         }
@@ -1268,13 +1223,10 @@ namespace Rpg.Soundwell
                     bool laneAligned = evacuee != null &&
                         Mathf.Abs(walker.y - evacuee.anchoredPosition.y) <= EvacueeContactReachY;
                     instructions.text = !laneAligned
-                        ? Copy("Return to the bridge lane and meet the evacuee at the green safe line before confirming.",
-                            "回到桥面通道，在绿色安全线与伤者会合后再确认交接。")
+                        ? Copy("s00.evac.deliver.return_lane")
                         : walker.x > EvacueeSafeX
-                            ? Copy("Not at the green safe line. Lead the evacuee west before confirming.",
-                                "尚未到绿色安全线。先带伤者向西撤离，再确认交接。")
-                            : Copy("Wait for the evacuee to reach the green safe line before confirming.",
-                                "请等伤者抵达绿色安全线，再确认交接。");
+                            ? Copy("s00.evac.deliver.not_at_line")
+                            : Copy("s00.evac.deliver.wait");
                 }
                 return;
             }
@@ -1292,16 +1244,12 @@ namespace Rpg.Soundwell
                 Maki.Game.Variables.Set(EvacueeEscortedKey, 1);
             phase = 11;
             SoundwellInputAdapter.SetUiContext();
-            narration.text = Copy(
-                "All three are across: the cook, the wounded soldier, and the young shield-bearer. Enemy troops close in; Shen Li still watches the bridge cable.",
-                "三次拉人都完成了：炊事兵、掉队的伤兵和险些滑落桥沿的年轻士兵已安全过桥。敌军越逼越近，沈砾仍在留意桥上的缆索。");
-            instructions.text = Copy(
-                "Call for spare rope to help the bridge crew.",
-                "呼喊多余的绳索，提醒桥头同伴。");
+            narration.text = Copy("s00.evac.all_across");
+            instructions.text = Copy("s00.rope.prompt");
             next.gameObject.name = "S00 call for spare rope";
             Text label = next.GetComponentInChildren<Text>(true);
             if (label != null)
-                label.text = Copy("Who has spare rope?", "谁带了多余的绳子？");
+                label.text = Copy("s00.button.spare_rope");
             next.gameObject.SetActive(true);
             if (EventSystem.current != null)
                 EventSystem.current.SetSelectedGameObject(next.gameObject);
@@ -1328,13 +1276,9 @@ namespace Rpg.Soundwell
             evacueeEscortStatus.gameObject.SetActive(false);
             SoundwellInputAdapter.SetGameplayContext();
             narration.text = evacueesRescued == 1
-                ? Copy("Shen Li: 'Get him up! More wounded are falling behind!' A wounded soldier staggers beside the railing.",
-                    "沈砾：“把人拉起来！后面还有伤兵掉队！”一名掉队的伤兵踉跄着靠在桥栏旁。")
-                : Copy("A young soldier slips toward the bridge edge. His shield catches the rail; reach him before he falls.",
-                    "一个年轻士兵在湿滑的桥板上朝桥沿滑去，盾牌卡在栏杆上。快过去拉住他。");
-            instructions.text = Copy(
-                "Reach the amber figure with WASD / left stick and press E / Pad A. The next rescue has not been earned.",
-                "用 WASD／左摇杆走到金色人影身边，按 E／手柄 A 救援。下一次救援尚未完成。");
+                ? Copy("s00.evac.next.wounded")
+                : Copy("s00.evac.next.shield");
+            instructions.text = Copy("s00.evac.next_prompt");
             if (evacueesRescued == 2)
                 StartCoroutine(YoungSoldierSlips());
         }
@@ -1375,12 +1319,8 @@ namespace Rpg.Soundwell
             firstBellClip = CreateFirstBellCue();
             bellAudio.clip = firstBellClip;
             bellAudio.Play();
-            narration.text = Copy(
-                "You shout, 'Who has spare rope?' A coil reaches Shen Li at the clamp. The first bell sounds; she turns toward the strained cable.",
-                "你喊：“谁带了多余的绳子？”一卷绳索送到缆桩边的沈砾手里。第一声号钟响起，她转头望向吃紧的缆索。");
-            instructions.text = Copy(
-                "WASD / left stick: reach Shen Li's amber bridge post; press E / Pad A to take position.",
-                "用 WASD／左摇杆走到沈砾附近金色桥头守位，按 E／手柄 A 就位。");
+            narration.text = Copy("s00.rope.first_bell");
+            instructions.text = Copy("s00.rope.post_prompt");
             SoundwellInputAdapter.SetGameplayContext();
         }
 
@@ -1410,18 +1350,14 @@ namespace Rpg.Soundwell
             if (Maki.Initialized && Maki.Game?.Variables != null)
                 Maki.Game.Variables.Set(BridgePostKey, 1);
             SoundwellInputAdapter.SetUiContext();
-            narration.text = Copy(
-                "You take the bridge post beside Shen Li. The cook, wounded soldier and young shield-bearer are all safe; you face the approaching troops together.",
-                "你在沈砾身旁站定桥头守位。炊事兵、伤兵和年轻士兵都已撤离，你们一起望向逼近的敌军。");
-            instructions.text = Copy(
-                "Hold the post. Choose 'Watch the opposite bank' when ready; the third bell is still ahead.",
-                "守住桥头。准备好后选择“观察对岸”，第三声号钟尚未响起。");
+            narration.text = Copy("s00.post.taken");
+            instructions.text = Copy("s00.post.hold_prompt");
             farBankLanternLeft.gameObject.SetActive(true);
             farBankLanternRight.gameObject.SetActive(true);
             next.gameObject.name = "S00 watch opposite bank";
             Text buttonLabel = next.GetComponentInChildren<Text>(true);
             if (buttonLabel != null)
-                buttonLabel.text = Copy("Watch the opposite bank", "观察对岸");
+                buttonLabel.text = Copy("s00.button.watch_bank");
             next.gameObject.SetActive(true);
             if (EventSystem.current != null)
                 EventSystem.current.SetSelectedGameObject(next.gameObject);
@@ -1449,12 +1385,8 @@ namespace Rpg.Soundwell
             bellAudio.Play();
             if (Maki.Initialized && Maki.Game?.Variables != null)
                 Maki.Game.Variables.Set(SecondBellKey, 1);
-            narration.text = Copy(
-                "The second bell rolls across the bridge. On the far bank, the lamps withdraw one by one. Shen Li grips the cable and looks across the span.",
-                "第二声号钟传过浮桥。对岸的灯火一盏接一盏收起。沈砾攥住缆索，望向桥的另一端。");
-            instructions.text = Copy(
-                "The lights are going dark. Use WASD / left stick to reach the amber lookout, then E / Pad A to identify the movement.",
-                "灯火正一盏盏熄灭。用 WASD／左摇杆走到桥上金色瞭望点，再按 E／手柄 A 辨认动静。");
+            narration.text = Copy("s00.bell2.narration");
+            instructions.text = Copy("s00.bell2.prompt");
             if (EventSystem.current != null)
                 EventSystem.current.SetSelectedGameObject(null);
         }
@@ -1476,12 +1408,8 @@ namespace Rpg.Soundwell
             bridgePost.GetComponent<Image>().color =
                 new Color(0.87f, 0.67f, 0.29f);
             SoundwellInputAdapter.SetGameplayContext();
-            narration.text = Copy(
-                "Three armed silhouettes appear where the far-bank lamps vanished. You cannot make out their uniforms. You warn Shen Li and the bridge crew. The cable is still under strain.",
-                "对岸熄灯的地方出现三道人影。你看不清他们穿哪一边的军服，便朝沈砾和桥头同伴示警。缆索仍绷得发紧。");
-            instructions.text = Copy(
-                "WASD / left stick: return to Shen Li's amber cable post; press E / Pad A to hold the cable. The bridgehead is still exposed.",
-                "用 WASD／左摇杆返回沈砾身边金色缆桩，按 E／手柄 A 一起扶住缆索。桥头仍无遮拦。");
+            narration.text = Copy("s00.warn.narration");
+            instructions.text = Copy("s00.warn.prompt");
             if (EventSystem.current != null)
                 EventSystem.current.SetSelectedGameObject(null);
         }
@@ -1552,18 +1480,14 @@ namespace Rpg.Soundwell
                 defenseEncounter = GetComponentInParent<WhitewaterDefenseEncounter>();
             if (defenseEncounter == null)
             {
-                instructions.text = Copy(
-                    "The bridgehead fight is unavailable. Return to the entrance and try again.",
-                    "桥头战斗暂时无法开始。请返回入口后重试。");
+                instructions.text = Copy("s00.defense.unavailable");
                 return;
             }
 
             defenseStarted = defenseEncounter.Begin(OnWhitewaterDefenseCompleted, this);
             if (!defenseStarted)
             {
-                instructions.text = Copy(
-                    "The bridgehead fight could not begin. Return to the entrance and try again.",
-                    "桥头战斗未能开始。请返回入口后重试。");
+                instructions.text = Copy("s00.defense.not_started");
                 return;
             }
 
@@ -1571,12 +1495,8 @@ namespace Rpg.Soundwell
             // Keep the cable and both fighters on-screen in a narrow window.
             FitDefenseStage();
             PresentDefenseExchange(0f, 0f, false, false, false, false, false);
-            narration.text = Copy(
-                "Spear points reach the bridgehead. On the dark far bank, you can no longer make out the figures. Shen Li grips the cable as you turn to hold the crossing.",
-                "持矛的人逼到桥头。对岸已经看不清人影。沈砾攥紧缆索，你转身守桥。");
-            instructions.text = Copy(
-                "On your turn, choose Attack or Guard. The enemy soldiers act on their own turns.",
-                "轮到你行动时选择攻击或防御；敌方士兵也会在他们的回合行动。");
+            narration.text = Copy("s00.defense.narration");
+            instructions.text = Copy("s00.defense.prompt");
         }
 
         private void OnWhitewaterDefenseCompleted(bool victory)
@@ -1716,12 +1636,8 @@ namespace Rpg.Soundwell
             bellAudio.Stop();
             bellAudio.clip = thirdBellClip;
             bellAudio.Play();
-            narration.text = Copy(
-                "A third bell strikes. The bridgehead is held, but the far-side cable breaks in the firelight.",
-                "第三声钟响了。桥头虽守住，对岸的缆索却在火光里崩断。");
-            instructions.text = Copy(
-                "The far span is sinking. The cable gave way before the fire reached it.",
-                "远端桥身正在下沉。火还没烧到缆索，缆索就断了。");
+            narration.text = Copy("s00.bell3.narration");
+            instructions.text = Copy("s00.bell3.prompt");
 
             yield return new WaitForSecondsRealtime(0.4f);
             if (phase != 17)
@@ -1759,9 +1675,7 @@ namespace Rpg.Soundwell
                 yield break;
             sinkingFarSpan.gameObject.SetActive(false);
 
-            narration.text = Copy(
-                "The far span disappears under the water. Shen Li catches your hand: 'Don't look at the water. Look at me.' Torches close in; the crowd tears you apart.",
-                "远端桥身沉入水下。沈砾抓住你的手：“别看水，看我。”四面火把亮起，人潮把你们冲开。");
+            narration.text = Copy("s00.bell3.collapse");
             instructions.text = string.Empty;
             Transform canvasRoot = title.transform.parent;
             var torchPositions = new[]
@@ -1789,7 +1703,7 @@ namespace Rpg.Soundwell
             blackout.color = Color.black;
             phase = 18;
             CreateResponsiveEpilogueCard(canvasRoot,
-                Copy("TWELVE YEARS LATER", "十二年后"));
+                Copy("s00.epilogue.card"));
             // M00 is still a separate playable story task. Reuse the real
             // exit control rather than claiming a scene that does not exist.
             exit.transform.SetAsLastSibling();
@@ -1895,12 +1809,8 @@ namespace Rpg.Soundwell
             // borrow the ORK combat animator or auto-advance the history.
             RpgStoryArtResolver.ApplyPixelSprite(shenLiFigure, art?.ShenLiBraceCable);
             SoundwellInputAdapter.SetUiContext();
-            narration.text = Copy(
-                "You brace the strained cable beside Shen Li, hauling the spare coil onto the clamp. For a moment it holds. There is still movement across the river.",
-                "你在沈砾身边扶住缆索，把送来的绳卷拉上缆桩。缆索暂时稳住。河对岸还有动静。");
-            instructions.text = Copy(
-                "Hold the cable. There are spears at the bridgehead. The fight is about to begin. Choose Attack or Guard when your turn appears.",
-                "继续扶住缆索。桥头有人举矛逼近，战斗即将开始。轮到你时选择攻击或防御。");
+            narration.text = Copy("s00.cable.held");
+            instructions.text = Copy("s00.cable.prompt");
             if (EventSystem.current != null)
                 EventSystem.current.SetSelectedGameObject(exit.gameObject);
         }
@@ -2007,13 +1917,22 @@ namespace Rpg.Soundwell
             phase = 4;
             next.gameObject.SetActive(false);
             SoundwellInputAdapter.SetUiContext();
-            narration.text = Copy(
-                "Shen Li: 'After this war I want to open a shop. Let the quartermaster keep his paperwork. Anyone can bring me a job. I'll choose which ones to take. Will you come?'",
-                "沈砾：“等这仗打完，我要开间铺子。军需官爱批不批，谁都能来问。活儿接不接，我自己挑。你来不来？”");
-            instructions.text = Copy("Tell Shen Li what you think of her plan.",
-                "告诉沈砾你的想法。");
-            ShowChoices(new[] { "I'll come.", "Maybe later.", "Fix that nut first." },
-                new[] { "来。", "再说吧。", "你先把那个螺母修好。" });
+            narration.text = Copy("s00.workshop.plan");
+            instructions.text = Copy("s00.workshop.prompt");
+            ShowChoiceKeys("s00.workshop.choice.come", "s00.workshop.choice.later",
+                "s00.workshop.choice.nut");
+        }
+
+        private void ShowChoiceKeys(params string[] keys)
+        {
+            var english = new string[keys.Length];
+            var chinese = new string[keys.Length];
+            for (int i = 0; i < keys.Length; i++)
+            {
+                english[i] = EnglishCopy(keys[i]);
+                chinese[i] = ChineseCopy(keys[i]);
+            }
+            ShowChoices(english, chinese);
         }
 
         private void ShowChoices(string[] english, string[] chinese)
@@ -2070,19 +1989,13 @@ namespace Rpg.Soundwell
             switch (phase)
             {
                 case 12:
-                    instructions.text = Copy(
-                        "Reach Shen Li's amber bridge post with WASD / left stick, then press E / Pad A.",
-                        "用 WASD／左摇杆走到沈砾身边的金色桥头守位，再按 E／手柄 A。");
+                    instructions.text = Copy("s00.station.post.far");
                     break;
                 case 14:
-                    instructions.text = Copy(
-                        "Reach the amber lookout with WASD / left stick, then press E / Pad A to see what moved.",
-                        "用 WASD／左摇杆走到金色瞭望点，再按 E／手柄 A 查看对岸动静。");
+                    instructions.text = Copy("s00.station.lookout.far");
                     break;
                 case 15:
-                    instructions.text = Copy(
-                        "Return to Shen Li's amber cable post with WASD / left stick, then press E / Pad A.",
-                        "用 WASD／左摇杆回到沈砾身边的金色缆桩，再按 E／手柄 A。");
+                    instructions.text = Copy("s00.station.cable.far");
                     break;
             }
         }
@@ -2115,19 +2028,13 @@ namespace Rpg.Soundwell
             switch (phase)
             {
                 case 12:
-                    instructions.text = Copy(
-                        "At Shen Li's amber bridge post: press E / Pad A to take position. WASD / left stick to reposition.",
-                        "已到沈砾身边金色桥头守位：按 E／手柄 A 站定，WASD／左摇杆可调整位置。");
+                    instructions.text = Copy("s00.station.post.near");
                     break;
                 case 14:
-                    instructions.text = Copy(
-                        "At the amber lookout: press E / Pad A to see what moved. WASD / left stick to reposition.",
-                        "已到金色瞭望点：按 E／手柄 A 查看对岸动静，WASD／左摇杆可调整位置。");
+                    instructions.text = Copy("s00.station.lookout.near");
                     break;
                 case 15:
-                    instructions.text = Copy(
-                        "At Shen Li's amber cable post: press E / Pad A to brace it. WASD / left stick to reposition.",
-                        "已到沈砾身边金色缆桩：按 E／手柄 A 扶住缆索，WASD／左摇杆可调整位置。");
+                    instructions.text = Copy("s00.station.cable.near");
                     break;
             }
         }
@@ -2238,25 +2145,17 @@ namespace Rpg.Soundwell
                 if (ready && (!shownEvacueeSafeLineReachable ||
                     shownEvacueeSafeLineLanguage != locale ||
                     shownEvacueeSafeLineBindings != bindings))
-                    instructions.text = Copy(
-                        "At the green safe line: press E / Pad A to confirm the evacuee is safe.",
-                        "已到绿色安全线：按 E／手柄 A 确认伤者安全撤离。");
+                    instructions.text = Copy("s00.evac.safe_line.ready");
                 else if (!ready && !evacueeWaiting && !laneAligned &&
                     (shownEvacueeSafeLineLaneAligned ||
                      shownEvacueeSafeLineLanguage != locale ||
                      shownEvacueeSafeLineBindings != bindings))
-                    instructions.text = Copy(
-                        "Return to the bridge lane to meet the evacuee at the green safe line.",
-                        "回到桥面通道，在绿色安全线与伤者会合。");
+                    instructions.text = Copy("s00.evac.safe_line.return_lane");
                 else if (!ready && !evacueeWaiting && laneAligned &&
                     !shownEvacueeSafeLineLaneAligned)
-                    instructions.text = Copy(
-                        "Green: following. Stay close; press E / Pad A at the safe line.",
-                        "绿色：伤者正在跟随。保持靠近，到安全线按 E／手柄 A。");
+                    instructions.text = Copy("s00.evac.follow.following");
                 else if (!ready && shownEvacueeSafeLineReachable && !evacueeWaiting)
-                    instructions.text = Copy(
-                        "Green: following. Stay close; press E / Pad A at the safe line.",
-                        "绿色：伤者正在跟随。保持靠近，到安全线按 E／手柄 A。");
+                    instructions.text = Copy("s00.evac.follow.following");
                 shownEvacueeSafeLineReachable = ready;
                 shownEvacueeSafeLineLaneAligned = laneAligned;
                 shownEvacueeSafeLineLanguage = locale;
@@ -2274,24 +2173,16 @@ namespace Rpg.Soundwell
                     clampKnocks == 1 ? art?.ShenLiBridgeWrench : art?.ShenLiTurnClamp);
                 if (clampKnocks == 1)
                 {
-                    narration.text = Copy(
-                        "The 'Tax Collector' strikes the rusted nut once. It is still stuck.",
-                        "“税务官”敲了生锈的螺母第一下，还卡着。");
-                    instructions.text = Copy(
-                        "Strike the clamp a second time: E / Pad A. The bridge is not repaired yet.",
-                        "还要在缆桩敲第二下：E／手柄 A。桥还没有修好。");
+                    narration.text = Copy("s00.clamp.first_knock");
+                    instructions.text = Copy("s00.clamp.second_prompt");
                     return;
                 }
                 phase = 2;
                 SoundwellInputAdapter.SetUiContext();
-                narration.text = Copy(
-                    "Two knocks loosen the nut. Shen Li: 'See? It understands. My wrench is called Inspector—leaks oil, but recognizes people. How shall we secure the cable and chain?'",
-                    "敲过两下，螺母终于松了。沈砾：“看，它懂。我手里这把叫‘监察员’，漏油，但认人。缆索和铁链怎么固定？”");
-                instructions.text = Copy(
-                    "Choose how to secure the chain; the repair has not been recorded yet.",
-                    "选择怎样固定铁链；尚未记入修缆结果。");
-                ShowChoices(new[] { "Hold the plate", "Set the wedge", "Ask her to show you" },
-                    new[] { "扶住夹板", "塞进木楔", "请她先示范" });
+                narration.text = Copy("s00.clamp.loosened");
+                instructions.text = Copy("s00.clamp.choose_prompt");
+                ShowChoiceKeys("s00.clamp.choice.plate", "s00.clamp.choice.wedge",
+                    "s00.clamp.choice.demo");
             }
         }
 

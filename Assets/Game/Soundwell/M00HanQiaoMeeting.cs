@@ -152,6 +152,12 @@ namespace Rpg.Soundwell
     {
         private static readonly string[] NoChoices = Array.Empty<string>();
 
+        // M9: copy from tools/localization/strings/m00_rollcall_meeting.json,
+        // read in the requested locale whatever the current UI language.
+        private static string Copy(string key, bool chinese) =>
+            SoundwellUiLocalization.Get(key, chinese
+                ? SoundwellUiLocalization.Chinese : SoundwellUiLocalization.English);
+
         public static M00HanQiaoMeetingBeat Describe(
             M00HanQiaoMeetingSequence sequence, bool chinese)
         {
@@ -164,42 +170,37 @@ namespace Rpg.Soundwell
             {
                 case M00HanQiaoMeetingStage.AwaitingOpeningChoice:
                     return new M00HanQiaoMeetingBeat(sequence.Stage,
-                        chinese
-                            ? "韩峤（指了指桌对面的座位）：坐下吃口热饭吧。……你没死。"
-                            : "Han Qiao points to the seat across the table: 'Sit down and have something warm. ...You're not dead.'",
-                        chinese
-                            ? new[] { "战报上写我死了。", "你认出我了。", "沈砾呢？" }
-                            : new[] { "The battle report says I died.", "You recognized me.", "Where is Shen Li?" },
+                        Copy("m00.meeting.opening", chinese),
+                        new[]
+                        {
+                            Copy("m00.meeting.choice.reported_dead", chinese),
+                            Copy("m00.meeting.choice.recognized", chinese),
+                            Copy("m00.meeting.choice.where_shen_li", chinese)
+                        },
                         false, false);
 
                 case M00HanQiaoMeetingStage.RansomCount:
                     return new M00HanQiaoMeetingBeat(sequence.Stage,
-                        chinese
-                            ? "韩峤：我知道还有人活着。我接回过一些。\n你：多少？\n韩峤：四十一个。从停战到现在。"
-                            : "Han Qiao: 'I knew some people were still alive. I've brought a few back.'\nYou: 'How many?'\nHan Qiao: 'Forty-one, since the ceasefire.'",
+                        Copy("m00.meeting.ransom_count", chinese),
                         NoChoices, true, false);
 
                 case M00HanQiaoMeetingStage.AwaitingNextStepChoice:
-                    string followUp = sequence.AskedAboutShenLi
-                        ? (chinese ? "你：那四十一个人里，有她吗？"
-                                   : "You: 'Was she among those forty-one?'")
-                        : (chinese ? "你：沈砾呢？"
-                                   : "You: 'Where is Shen Li?'");
-                    string response = chinese
-                        ? "韩峤：不在我手里的名单里。（停）前些天赤盐传回消息，矿主鲁斯在镜湾会盟前调动劳力，要把人拆散转运。你想让我去查，还是先想办法弄一条船？"
-                        : "Han Qiao: 'She isn't on the list I have.' (A pause.) Word came from Red Salt a few days ago: before the Mirror Bay summit, mine owner Russ is moving laborers to split them up and transport them. Do you want me to investigate, or should we find a ship first?";
+                    string followUp = Copy(sequence.AskedAboutShenLi
+                        ? "m00.meeting.follow_up.among_them"
+                        : "m00.meeting.follow_up.where_shen_li", chinese);
+                    string response = Copy("m00.meeting.response", chinese);
                     return new M00HanQiaoMeetingBeat(sequence.Stage,
                         followUp + "\n" + response,
-                        chinese
-                            ? new[] { "战报说桥被敌军烧了。可我记得，桥是先断的。", "先弄船。我要去赤盐。" }
-                            : new[] { "The report says the enemy burned the bridge. But I remember the bridge broke first.", "Find a ship first. I want to go to Red Salt." },
+                        new[]
+                        {
+                            Copy("m00.meeting.choice.bridge_broke", chinese),
+                            Copy("m00.meeting.choice.find_ship", chinese)
+                        },
                         false, false);
 
                 case M00HanQiaoMeetingStage.Closing:
                     return new M00HanQiaoMeetingBeat(sequence.Stage,
-                        chinese
-                            ? "韩峤（停了一拍）：船的事，明天来港务署谈。你今晚先去西巷看一眼姜婶——十二年前你留的紧急联系人是她，抚恤一直发在她手里。\n\n（韩峤起身去倒茶。桌上，他的赎俘账册摊开着。最后一页，你的名字被墨涂过，涂了又写，写了又涂。）\n\n镜头停在那一页。"
-                            : "Han Qiao pauses. 'We'll discuss the ship at the harbor office tomorrow. Tonight, go see Auntie Jiang in West Lane. You left her as your emergency contact twelve years ago; she's been receiving the death benefits in your name ever since.'\n\n(Han Qiao gets up to pour tea. His ransom ledger lies open on the table. On the last page, your name has been inked out, written back in, and inked out again.)\n\nThe camera holds on that page.",
+                        Copy("m00.meeting.closing", chinese),
                         NoChoices, true, false);
 
                 case M00HanQiaoMeetingStage.Complete:

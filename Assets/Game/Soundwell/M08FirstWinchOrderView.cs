@@ -24,10 +24,13 @@ namespace Rpg.Soundwell
         private Action<M08FirstWinchOrderSession> onCompleted;
         private bool delivered;
         private bool disposed;
+        private SoundwellDialoguePager pager;
 
         public M08FirstWinchOrderSession Session => session;
         public RectTransform Panel => panel;
         public Text Body => body;
+        /// <summary>Reads the commission's narration a page at a time at full size.</summary>
+        public SoundwellDialoguePager Pager => pager;
         public Button PrimaryButton => choices[0];
         public Button SecondaryButton => choices[1];
         public Button ThirdButton => choices[2];
@@ -94,6 +97,16 @@ namespace Rpg.Soundwell
                 new Vector2(0f, -110f), new Vector2(360f, 34f),
                 15, out finishLabel);
             finishButton.onClick.AddListener(Finish);
+
+            // The workshop narration is read a page at a time at the body's
+            // own size (no best-fit shrinking); the steps wait for the last page.
+            pager = SoundwellDialoguePager.AttachScene(body, null, null, () =>
+            {
+                if (!disposed && !CanvasDestroyed())
+                    Refresh();
+            });
+            pager.HoldChoices(choices);
+            pager.HoldChoices(finishButton);
 
             LayoutForViewportAspect((float)Mathf.Max(1, Screen.width) /
                 Mathf.Max(1, Screen.height));
@@ -169,6 +182,8 @@ namespace Rpg.Soundwell
                     break;
             }
 
+            if (pager != null)
+                pager.Sync();
             if (!delivered)
             {
                 Button chosen = finishButton.interactable ? finishButton : null;
@@ -176,8 +191,19 @@ namespace Rpg.Soundwell
                     for (int i = 0; i < choices.Length; i++)
                         if (choices[i].interactable) { chosen = choices[i]; break; }
                 if (chosen != null)
-                    SoundwellInputAdapter.KeepDialogFocus(canvasObject.transform, chosen);
+                    SoundwellInputAdapter.KeepDialogFocus(canvasObject.transform, ReadingFocus(chosen));
             }
+        }
+
+        // Read on before choosing: while the body has another page, the
+        // pager's next control keeps keyboard/pad focus.
+        private Button ReadingFocus(Button choice)
+        {
+            if (pager == null)
+                return choice;
+            pager.Sync();
+            return pager.IsReading && pager.NextButton != null &&
+                pager.NextButton.gameObject.activeInHierarchy ? pager.NextButton : choice;
         }
 
         private void Show(int index, string label)
