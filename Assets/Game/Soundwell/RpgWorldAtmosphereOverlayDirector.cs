@@ -142,52 +142,55 @@ namespace Rpg.Soundwell
 
         private void RefreshSceneContext()
         {
-            bool hasWorld = false;
-            bool blockedByTitleOrBattle = false;
-            string worldHint = string.Empty;
-
-            var behaviours = UnityEngine.Object.FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None);
-            for (int i = 0; i < behaviours.Length; i++)
+            // A live stage world is a concrete subclass, not a component named
+            // "RpgStageWorld". Pick the frontmost world camera during transitions.
+            RpgStageWorld visibleWorld = null;
+            foreach (var world in UnityEngine.Object.FindObjectsByType<RpgStageWorld>(FindObjectsSortMode.None))
             {
-                MonoBehaviour mb = behaviours[i];
-                if (mb == null || !mb.isActiveAndEnabled || !mb.gameObject.activeInHierarchy)
-                {
+                if (!world.isActiveAndEnabled || world.IsDisposed || world.WorldRoot == null ||
+                    !world.WorldRoot.gameObject.activeInHierarchy || world.WorldCamera == null ||
+                    !world.WorldCamera.isActiveAndEnabled || world.WorldCamera.cullingMask == 0)
                     continue;
-                }
 
-                string typeName = mb.GetType().Name;
-                if (string.Equals(typeName, "SoundwellTitleBackdrop", StringComparison.Ordinal) ||
-                    string.Equals(typeName, "SoundwellEntrance", StringComparison.Ordinal) ||
-                    string.Equals(typeName, "OrkRoleEncounter", StringComparison.Ordinal) ||
-                    string.Equals(typeName, "RoleCombatView", StringComparison.Ordinal) ||
-                    string.Equals(typeName, "WhitewaterBridgeDefenseDirector", StringComparison.Ordinal))
+                if (visibleWorld == null || world.WorldCamera.depth > visibleWorld.WorldCamera.depth)
+                    visibleWorld = world;
+            }
+
+            bool battleActive = false;
+            foreach (var encounter in UnityEngine.Object.FindObjectsByType<OrkRoleEncounter>(FindObjectsSortMode.None))
+            {
+                if (encounter.isActiveAndEnabled && encounter.IsActive)
                 {
-                    blockedByTitleOrBattle = true;
+                    battleActive = true;
                     break;
                 }
+            }
 
-                if (string.Equals(typeName, "RpgStageWorld", StringComparison.Ordinal) ||
-                    string.Equals(typeName, "RpgLargeMapChunkRenderer", StringComparison.Ordinal) ||
-                    string.Equals(typeName, "RpgHeroWalkCycle", StringComparison.Ordinal))
+            if (!battleActive)
+            {
+                foreach (var encounter in UnityEngine.Object.FindObjectsByType<WhitewaterDefenseEncounter>(FindObjectsSortMode.None))
                 {
-                    hasWorld = true;
-                    if (string.IsNullOrEmpty(worldHint))
+                    if (!encounter.isActiveAndEnabled || !encounter.IsActive)
+                        continue;
+                    var party = encounter.GetComponent<OrkPartyBridge>();
+                    if (party != null && party.BattleInProgress)
                     {
-                        worldHint = mb.gameObject.name;
+                        battleActive = true;
+                        break;
                     }
                 }
             }
 
-            bool shouldShow = hasWorld && !blockedByTitleOrBattle;
-            if (!shouldShow)
+            if (visibleWorld == null || battleActive)
             {
                 SetOverlayActive(false);
                 return;
             }
 
             EnsureVisualsBuilt();
-            string sceneName = SceneManager.GetActiveScene().name;
-            WorldAtmosphereMood desiredMood = _moodOverride ?? ResolveMoodFromContext(sceneName, worldHint);
+            WorldAtmosphereMood desiredMood = _moodOverride ?? (visibleWorld is LinchaoSquareWorld town
+                ? (town.TimeOfDay == LinchaoTimeOfDay.Day ? WorldAtmosphereMood.CoastalDay : WorldAtmosphereMood.HarborNight)
+                : ResolveMoodFromContext(visibleWorld.WorldRoot.gameObject.scene.name, visibleWorld.WorldRoot.name));
             if (desiredMood != _currentMood || !IsActiveOverlay)
             {
                 ApplyMood(desiredMood);
