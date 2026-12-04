@@ -145,19 +145,12 @@ namespace Rpg.Soundwell
                 Vector2.zero, new Vector2(224f, 24f), new Color(0.94f, 0.90f, 0.82f, 1f));
             districtLabel.alignment = TextAnchor.MiddleCenter;
 
-            promptBox = new GameObject("Interact prompt", typeof(RectTransform));
-            promptBox.transform.SetParent(hudCanvas.transform, false);
-            var promptRect = (RectTransform)promptBox.transform;
-            promptRect.anchorMin = promptRect.anchorMax = new Vector2(0.5f, 0f);
-            promptRect.anchoredPosition = new Vector2(0f, 44f);
-            promptRect.sizeDelta = new Vector2(360f, 32f);
-            SoundwellUiTheme.CreatePanel(promptRect, "Prompt border",
-                new Vector2(360f, 32f), new Color(0.76f, 0.64f, 0.42f, 0.92f));
-            SoundwellUiTheme.CreatePanel(promptRect, "Prompt backing",
-                new Vector2(356f, 28f), new Color(0.06f, 0.08f, 0.11f, 0.92f));
-            promptLabel = SoundwellUiTheme.CreateLabel(promptRect, 14,
-                Vector2.zero, new Vector2(344f, 24f), new Color(0.96f, 0.88f, 0.66f, 1f));
-            promptLabel.alignment = TextAnchor.MiddleCenter;
+            // The shortcut chord and the location are separate lines so
+            // a long custom binding cannot push the actual destination off.
+            promptLabel = SoundwellUiTheme.CreateHudPlate(hudCanvas.transform, "Interact prompt",
+                new Vector2(0.5f, 0f), new Vector2(0f, 50f), new Vector2(400f, 44f), 14,
+                SoundwellUiTheme.CardAccentColor, out promptBox);
+            promptLabel.resizeTextMinSize = 12;
 
             SoundwellUiLocalization.Changed += RefreshHud;
             InputSystem.onActionChange += OnPromptBindingsChanged;
@@ -547,7 +540,7 @@ namespace Rpg.Soundwell
                 }
                 string prefix = string.IsNullOrEmpty(keyboardPrompt) ? gamepadPrompt
                     : string.IsNullOrEmpty(gamepadPrompt) ? keyboardPrompt : keyboardPrompt + " / " + gamepadPrompt;
-                promptLabel.text = (string.IsNullOrEmpty(prefix) ? string.Empty : "[" + prefix + "] ")
+                promptLabel.text = (string.IsNullOrEmpty(prefix) ? string.Empty : "[" + prefix + "]\n")
                     + FormatTriggerPrompt(trigger.Id, zh);
             }
         }
