@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.EventSystems;
 
 namespace Rpg.Soundwell
 {
@@ -38,6 +39,7 @@ namespace Rpg.Soundwell
         private RpgMapProvisioningPlan _lastProvisioningPlan;
         private RpgMapProvisioningReceipt _lastProvisioningReceipt;
         private float _lastElapsedSeconds;
+        private GameObject _focusBeforeOpen;
         private bool _visible;
         private bool _disposed;
 
@@ -173,9 +175,15 @@ namespace Rpg.Soundwell
                 _selectedDestination = destination.Value;
             }
 
+            var events = EventSystem.current;
+            bool opening = !_visible;
+            if (opening)
+                _focusBeforeOpen = events != null ? events.currentSelectedGameObject : null;
             _visible = true;
             _rootObject.SetActive(true);
             Refresh(elapsedSeconds);
+            if (opening)
+                FocusDestination(events);
             return true;
         }
 
@@ -186,6 +194,7 @@ namespace Rpg.Soundwell
                 return false;
             }
 
+            RestoreOutsideFocus();
             _visible = false;
             _rootObject.SetActive(false);
             return true;
@@ -291,6 +300,88 @@ namespace Rpg.Soundwell
 
                 SpawnInfoRow("LegRow_" + i + "_" + leg.Route.RouteId, i, rowHeight, spacing, line, rowColor);
             }
+
+            if (IsVisible)
+                RefreshNavigation();
+        }
+
+        private bool IsPanelSelection(GameObject selected) => selected != null &&
+            _rootObject != null && selected.transform.IsChildOf(_rootObject.transform);
+
+        private Button AvailableDestination()
+        {
+            if (_destinationButtons.TryGetValue(_selectedDestination, out Button selected) && CanClick(selected))
+                return selected;
+            foreach (RpgExpandedMapSpec spec in RpgExpandedWorldScale.AllSpecs)
+                if (_destinationButtons.TryGetValue(spec.MapId, out Button button) && CanClick(button))
+                    return button;
+            return CanClick(_closeButton) ? _closeButton : null;
+        }
+
+        private void FocusDestination(EventSystem events)
+        {
+            if (events == null || events.alreadySelecting)
+                return;
+            Button next = AvailableDestination();
+            if (next != null)
+                events.SetSelectedGameObject(next.gameObject);
+            else if (IsPanelSelection(events.currentSelectedGameObject))
+                events.SetSelectedGameObject(null);
+        }
+
+        private void RestoreOutsideFocus()
+        {
+            var events = EventSystem.current;
+            if (events != null && !events.alreadySelecting && IsPanelSelection(events.currentSelectedGameObject))
+            {
+                var previous = _focusBeforeOpen != null ? _focusBeforeOpen.GetComponent<Selectable>() : null;
+                events.SetSelectedGameObject(previous != null && previous.isActiveAndEnabled &&
+                    previous.IsInteractable() && !IsPanelSelection(previous.gameObject)
+                        ? previous.gameObject : null);
+            }
+            _focusBeforeOpen = null;
+        }
+
+        private void RefreshNavigation()
+        {
+            var destinations = new List<Button>(_destinationButtons.Count);
+            foreach (RpgExpandedMapSpec spec in RpgExpandedWorldScale.AllSpecs)
+                if (_destinationButtons.TryGetValue(spec.MapId, out Button button) && CanClick(button))
+                    destinations.Add(button);
+
+            var actions = new List<Button>(3);
+            if (CanClick(_autoProvisionButton)) actions.Add(_autoProvisionButton);
+            if (CanClick(_departFirstLegButton)) actions.Add(_departFirstLegButton);
+            if (CanClick(_closeButton)) actions.Add(_closeButton);
+
+            Button focusDestination = AvailableDestination();
+            for (int i = 0; i < destinations.Count; i++)
+            {
+                // The rows have a different number of buttons. Map across the
+                // rows in visual order and skip actions that cannot run.
+                int actionIndex = destinations.Count > 1
+                    ? Mathf.RoundToInt(i * (actions.Count - 1f) / (destinations.Count - 1)) : 0;
+                SetNavigation(destinations, i, null, actions.Count > 0 ? actions[actionIndex] : null);
+            }
+            for (int i = 0; i < actions.Count; i++)
+                SetNavigation(actions, i, focusDestination == actions[i] ? null : focusDestination, null);
+
+            var events = EventSystem.current;
+            GameObject selection = events != null ? events.currentSelectedGameObject : null;
+            if (IsPanelSelection(selection) && !CanClick(selection.GetComponent<Button>()))
+                FocusDestination(events);
+        }
+
+        private static void SetNavigation(List<Button> row, int index, Button up, Button down)
+        {
+            row[index].navigation = new Navigation
+            {
+                mode = Navigation.Mode.Explicit,
+                selectOnLeft = index > 0 ? row[index - 1] : null,
+                selectOnRight = index + 1 < row.Count ? row[index + 1] : null,
+                selectOnUp = up,
+                selectOnDown = down,
+            };
         }
 
         public void Dispose()
@@ -300,6 +391,7 @@ namespace Rpg.Soundwell
                 return;
             }
 
+            RestoreOutsideFocus();
             _disposed = true;
             _visible = false;
             ClearRows();
