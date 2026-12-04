@@ -47,6 +47,8 @@ namespace Rpg.Tests.Editor
                 RpgAreaArrivalBannerDirector.TryResolveAreaTitle("OldGuardCampWalk", out string campTitle, out _),
                 Is.True);
             Assert.That(campTitle, Is.EqualTo("旧守备营"));
+            Assert.That(RpgAreaArrivalBannerDirector.TryResolveAreaTitle("SoundwellTrial", out string trialTitle, out _), Is.True);
+            Assert.That(trialTitle, Is.EqualTo("鸣水关"));
         }
 
         [Test]

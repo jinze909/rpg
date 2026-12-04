@@ -171,8 +171,8 @@ namespace Rpg.Soundwell
 
             if (lower.Contains("well") || lower.Contains("soundwell"))
             {
-                title = "听潮井";
-                subtitle = "古井回声 · 潮声深处";
+                title = "鸣水关";
+                subtitle = "信号试炼";
                 return true;
             }
 
@@ -257,7 +257,7 @@ namespace Rpg.Soundwell
             CreateDiamondOrnament("LeftDiamondOrnament", _bannerRect, -220f, brassColor);
             CreateDiamondOrnament("RightDiamondOrnament", _bannerRect, 220f, brassColor);
 
-            Font fallbackFont = ResolveFallbackFont();
+            Font fallbackFont = SoundwellUiLocalization.PresentationFont(ResolveFallbackFont());
             _titleText = CreateBannerText("AreaTitleText", _bannerRect, 12f, 34, FontStyle.Bold,
                 new Color(0.96f, 0.94f, 0.88f, 1f), fallbackFont);
             _subtitleText = CreateBannerText("AreaSubtitleText", _bannerRect, -20f, 18, FontStyle.Normal,
@@ -469,7 +469,7 @@ namespace Rpg.Soundwell
                 for (int x = 0; x < width; x++)
                 {
                     float nx = (x / (float)(width - 1)) * 2f - 1f;
-                    float vx = 1f - Mathf.SmoothStep(0.45f, 1.0f, Mathf.Abs(nx));
+                    float vx = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.45f, 1f, Mathf.Abs(nx)));
                     pixels[y * width + x] = new Color(1f, 1f, 1f, vx * vy);
                 }
             }
