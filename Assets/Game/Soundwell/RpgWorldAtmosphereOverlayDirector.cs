@@ -145,52 +145,40 @@ namespace Rpg.Soundwell
 
         private void RefreshSceneContext()
         {
-            bool hasWorld = false;
-            bool blockedByTitleOrBattle = false;
-            string worldHint = string.Empty;
-
-            var behaviours = UnityEngine.Object.FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None);
-            for (int i = 0; i < behaviours.Length; i++)
+            // A live stage world is a concrete subclass, not a component named
+            // "RpgStageWorld". Pick the frontmost world camera during transitions.
+            RpgStageWorld visibleWorld = null;
+            foreach (var world in UnityEngine.Object.FindObjectsByType<RpgStageWorld>(FindObjectsSortMode.None))
             {
-                MonoBehaviour mb = behaviours[i];
-                if (mb == null || !mb.isActiveAndEnabled || !mb.gameObject.activeInHierarchy)
-                {
+                if (!world.isActiveAndEnabled || world.IsDisposed || world.WorldRoot == null ||
+                    !world.WorldRoot.gameObject.activeInHierarchy || world.WorldCamera == null ||
+                    !world.WorldCamera.isActiveAndEnabled || world.WorldCamera.cullingMask == 0)
                     continue;
-                }
 
-                string typeName = mb.GetType().Name;
-                if (string.Equals(typeName, "SoundwellTitleBackdrop", StringComparison.Ordinal) ||
-                    string.Equals(typeName, "SoundwellEntrance", StringComparison.Ordinal) ||
-                    string.Equals(typeName, "OrkRoleEncounter", StringComparison.Ordinal) ||
-                    string.Equals(typeName, "RoleCombatView", StringComparison.Ordinal) ||
-                    string.Equals(typeName, "WhitewaterBridgeDefenseDirector", StringComparison.Ordinal))
+                if (visibleWorld == null || world.WorldCamera.depth > visibleWorld.WorldCamera.depth)
+                    visibleWorld = world;
+            }
+
+            bool battleActive = false;
+            foreach (var encounter in UnityEngine.Object.FindObjectsByType<OrkRoleEncounter>(FindObjectsSortMode.None))
+            {
+                if (encounter.isActiveAndEnabled && encounter.IsActive)
                 {
-                    blockedByTitleOrBattle = true;
+                    battleActive = true;
                     break;
-                }
-
-                if (string.Equals(typeName, "RpgStageWorld", StringComparison.Ordinal) ||
-                    string.Equals(typeName, "RpgLargeMapChunkRenderer", StringComparison.Ordinal) ||
-                    string.Equals(typeName, "RpgHeroWalkCycle", StringComparison.Ordinal))
-                {
-                    hasWorld = true;
-                    if (string.IsNullOrEmpty(worldHint))
-                    {
-                        worldHint = mb.gameObject.name;
-                    }
                 }
             }
 
-            bool shouldShow = hasWorld && !blockedByTitleOrBattle;
-            if (!shouldShow)
+            if (visibleWorld == null || battleActive)
             {
                 SetOverlayActive(false);
                 return;
             }
 
             EnsureVisualsBuilt();
-            string sceneName = SceneManager.GetActiveScene().name;
-            WorldAtmosphereMood desiredMood = ResolveMoodFromContext(sceneName, worldHint);
+            WorldAtmosphereMood desiredMood = visibleWorld is LinchaoSquareWorld town
+                ? (town.TimeOfDay == LinchaoTimeOfDay.Day ? WorldAtmosphereMood.CoastalDay : WorldAtmosphereMood.HarborNight)
+                : ResolveMoodFromContext(visibleWorld.WorldRoot.gameObject.scene.name, visibleWorld.WorldRoot.name);
             if (desiredMood != _currentMood || !IsActiveOverlay)
             {
                 ApplyMood(desiredMood);
@@ -510,7 +498,7 @@ namespace Rpg.Soundwell
                 {
                     float nx = (x / (float)(width - 1)) * 2f - 1f;
                     float radial = Mathf.Sqrt(nx * nx * 0.85f + ny * ny * 1.05f);
-                    float edge = Mathf.SmoothStep(0.62f, 1.32f, radial);
+                    float edge = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.62f, 1.32f, radial));
                     pixels[y * width + x] = new Color(1f, 1f, 1f, edge * edge);
                 }
             }
@@ -533,7 +521,7 @@ namespace Rpg.Soundwell
             for (int y = 0; y < height; y++)
             {
                 float t = y / (float)(height - 1);
-                float alpha = Mathf.SmoothStep(0.45f, 1.0f, t);
+                float alpha = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.45f, 1f, t));
                 Color rowColor = new Color(1f, 1f, 1f, alpha * alpha);
                 for (int x = 0; x < width; x++)
                 {
