@@ -516,9 +516,13 @@ namespace Rpg.Tests.Editor
                 Is.LessThanOrEqualTo(focusHint.anchoredPosition.y - focusHint.sizeDelta.y),
                 "The two top-left instructions must not cover each other.");
             Assert.That(controls.text, Is.EqualTo(SoundwellUiLocalization.Get("hud.controls")));
-            var worldUi = GameObject.Find("Soundwell trial UI");
-            Assert.That(worldUi.GetComponentsInChildren<Text>().Any(x => x.text == controls.text),
-                Is.False, "The camera must no longer carry a duplicate into the action row.");
+            var worldUi = controls.GetComponentInParent<Canvas>().transform.parent.Find("Soundwell trial UI");
+            Assert.That(worldUi, Is.Not.Null);
+            // Do not hoist controls into a lambda closure across the editor's
+            // Play Mode domain reload. Inspect the live view without captures.
+            foreach (var worldLabel in worldUi.GetComponentsInChildren<Text>(true))
+                Assert.That(worldLabel.text, Is.Not.EqualTo(controls.text),
+                    "The camera must no longer carry a duplicate into the action row.");
 
             string previousLanguage = SoundwellUiLocalization.Language;
             string key = SoundwellUiLocalization.LanguagePreferenceKey;
