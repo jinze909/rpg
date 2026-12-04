@@ -296,10 +296,12 @@ namespace Rpg.Tests.Editor
                 Assert.That(session.RemainingFocus, Is.Zero);
                 Assert.That(session.IsComplete, Is.False);
                 Assert.That(events.currentSelectedGameObject, Is.SameAs(view.SlowButton.gameObject));
+                input.Release(pad.buttonSouth);
+                // Capture the steady selected state rather than the outgoing
+                // button's temporary pressed tint.
+                yield return new WaitForSecondsRealtime(0.25f);
                 SoundwellSmokeHost.CaptureStoryCanvas(owner.GetComponentInChildren<Canvas>(),
                     "m04-fog-physical-pad-after-listening");
-                input.Release(pad.buttonSouth);
-                yield return null;
 
                 input.Press(pad.buttonSouth);
                 yield return null;
@@ -310,10 +312,12 @@ namespace Rpg.Tests.Editor
                 SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
                 Assert.That(events.currentSelectedGameObject, Is.SameAs(view.ContinueButton.gameObject),
                     "A language refresh must not move gamepad focus away from Continue.");
+                input.Release(pad.buttonSouth);
+                // Capture the steady selected state rather than the outgoing
+                // button's temporary pressed tint.
+                yield return new WaitForSecondsRealtime(0.25f);
                 SoundwellSmokeHost.CaptureStoryCanvas(owner.GetComponentInChildren<Canvas>(),
                     "m04-fog-physical-pad-ready-to-continue-en");
-                input.Release(pad.buttonSouth);
-                yield return null;
 
                 input.Press(pad.buttonSouth);
                 yield return null;
