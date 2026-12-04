@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Reflection;
+using Unity.Profiling;
 using UnityEngine;
 using UnityEngine.Rendering.Universal;
 using UnityEngine.Tilemaps;
@@ -25,6 +26,16 @@ namespace Rpg.Soundwell
     {
         // Far from the Bootstrap origin so the entry camera never sees it.
         public static readonly Vector3 WorldOrigin = new Vector3(1024f, 0f, 0f);
+
+        // M10: Profiler markers for the per-frame stage mirror and animation.
+        // LateUpdate contains Sync (stage -> world mirror, SyncScene) and
+        // Animate (water/flame frames, then the subclass AnimateScene).
+        internal static readonly ProfilerMarker LateUpdateMarker =
+            new ProfilerMarker("Rpg.RpgStageWorld.LateUpdate");
+        internal static readonly ProfilerMarker SyncMarker =
+            new ProfilerMarker("Rpg.RpgStageWorld.Sync");
+        internal static readonly ProfilerMarker AnimateMarker =
+            new ProfilerMarker("Rpg.RpgStageWorld.Animate");
 
         protected const int GroundOrder = -4000;
         protected const int OverlayOrder = -3990;
@@ -703,12 +714,21 @@ namespace Rpg.Soundwell
         {
             if (disposed)
                 return;
-            Sync();
-            Animate(Time.unscaledTime);
+            using (LateUpdateMarker.Auto())
+            {
+                Sync();
+                Animate(Time.unscaledTime);
+            }
         }
 
         /// <summary>Mirror the scene's stage onto the world. Idempotent.</summary>
         public void Sync()
+        {
+            using (SyncMarker.Auto())
+                SyncCore();
+        }
+
+        private void SyncCore()
         {
             if (disposed || map == null)
                 return;
@@ -819,6 +839,12 @@ namespace Rpg.Soundwell
         }
 
         private void Animate(float time)
+        {
+            using (AnimateMarker.Auto())
+                AnimateCore(time);
+        }
+
+        private void AnimateCore(float time)
         {
             int frame = Mathf.FloorToInt(time * WaterFramesPerSecond) & 3;
             if (frame != waterFrame)

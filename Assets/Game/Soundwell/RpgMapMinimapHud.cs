@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Unity.Profiling;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -15,6 +16,13 @@ namespace Rpg.Soundwell
     {
         public const int DefaultTextureWidth = 192;
         public const int DefaultTextureHeight = 112;
+
+        // M10: Profiler markers for the per-frame player pin / compass text
+        // update and the landmark pin visibility refresh it drives.
+        internal static readonly ProfilerMarker UpdatePlayerAndCompassMarker =
+            new ProfilerMarker("Rpg.RpgMapMinimapHud.UpdatePlayerAndCompass");
+        internal static readonly ProfilerMarker RefreshLandmarkPinsMarker =
+            new ProfilerMarker("Rpg.RpgMapMinimapHud.RefreshLandmarkPins");
 
         private readonly RpgExpandedMapSpec spec;
         private readonly RpgMapExplorationTracker tracker;
@@ -204,7 +212,13 @@ namespace Rpg.Soundwell
         {
             if (IsDisposed || !IsFinite(playerTile))
                 return false;
+            using (UpdatePlayerAndCompassMarker.Auto())
+                UpdatePlayerAndCompassCore(playerTile, currentDistrictZh);
+            return true;
+        }
 
+        private void UpdatePlayerAndCompassCore(Vector2 playerTile, string currentDistrictZh)
+        {
             lastValidPlayerTile = playerTile;
             hasValidPlayerTile = true;
 
@@ -228,7 +242,6 @@ namespace Rpg.Soundwell
             {
                 compassText.text = header;
             }
-            return true;
         }
 
         public bool UpdateThreatMarker(Vector2 threatTile, bool visible)
@@ -255,21 +268,24 @@ namespace Rpg.Soundwell
         {
             if (IsDisposed)
                 return;
-            for (int i = 0; i < markers.Count; i++)
+            using (RefreshLandmarkPinsMarker.Auto())
             {
-                RpgMapLandmarkMarker m = markers[i];
-                if (!landmarkPins.TryGetValue(m.Id, out Image img) || img == null)
-                    continue;
-                bool discovered = tracker.IsMarkerDiscovered(m.Id);
-                bool isTracked = string.Equals(tracker.TrackedMarkerId, m.Id, StringComparison.Ordinal);
-                bool isMain = m.Category == RpgMapMarkerCategory.MainStory;
-                bool show = overviewMode || discovered || isMain || isTracked;
-                img.gameObject.SetActive(show);
-                if (show)
+                for (int i = 0; i < markers.Count; i++)
                 {
-                    Color c = CategoryColor(m.Category);
-                    c.a = (discovered || isMain || isTracked) ? 1f : 0.45f;
-                    img.color = c;
+                    RpgMapLandmarkMarker m = markers[i];
+                    if (!landmarkPins.TryGetValue(m.Id, out Image img) || img == null)
+                        continue;
+                    bool discovered = tracker.IsMarkerDiscovered(m.Id);
+                    bool isTracked = string.Equals(tracker.TrackedMarkerId, m.Id, StringComparison.Ordinal);
+                    bool isMain = m.Category == RpgMapMarkerCategory.MainStory;
+                    bool show = overviewMode || discovered || isMain || isTracked;
+                    img.gameObject.SetActive(show);
+                    if (show)
+                    {
+                        Color c = CategoryColor(m.Category);
+                        c.a = (discovered || isMain || isTracked) ? 1f : 0.45f;
+                        img.color = c;
+                    }
                 }
             }
         }

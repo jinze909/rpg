@@ -13,13 +13,43 @@ namespace Rpg.Editor
 {
     /// <summary>
     /// M11: Unity-authored native Linux profiles for the ONLY two saved scenes.
-    /// No release credentials, platform installations, duplicated scene lists,
-    /// custom build target, or parallel build pipeline.
+    /// Debug is a development build with script debugging; Test is what CI
+    /// builds (with BuildOptions.Development); Release is a non-development
+    /// player build. No release credentials, signing, platform installations,
+    /// duplicated scene lists, custom build target, or parallel build pipeline.
     /// </summary>
     public static class SoundwellBuildProfilesSetup
     {
         private const string DebugPath = "Assets/Settings/Build Profiles/Soundwell Debug Linux.asset";
         private const string TestPath = "Assets/Settings/Build Profiles/Soundwell Test Linux.asset";
+        private const string ReleasePath = "Assets/Settings/Build Profiles/Soundwell Release Linux.asset";
+        private const string DebugDefine = "RPG_DEBUG_PROFILE";
+        private const string TestDefine = "RPG_TEST_PROFILE";
+        private const string ReleaseDefine = "RPG_RELEASE_PROFILE";
+
+        // Serialized fields of the Linux platform settings object that every
+        // native BuildProfile stores under m_PlatformBuildProfile (see the
+        // saved .asset YAML). BuildProfile exposes no public API for them.
+        private const string PlatformSettingsProperty = "m_PlatformBuildProfile";
+        private const string DevelopmentFlag = "m_Development";
+        private const string ScriptDebuggingFlag = "m_AllowDebugging";
+        private const string WaitForDebuggerFlag = "m_WaitForManagedDebugger";
+        private const string AutoconnectProfilerFlag = "m_ConnectProfiler";
+        private const string DeepProfilingFlag = "m_BuildWithDeepProfilingSupport";
+
+        // Debug: development player + script debugging, so the Profiler and a
+        // managed debugger can attach on demand. It does not block startup on
+        // a debugger or autoconnect the Profiler (attach from the Profiler's
+        // target list instead); Deep Profiling stays off (very slow).
+        // Release: none of the development/diagnostic switches.
+        private static readonly (string Flag, bool DebugValue, bool ReleaseValue)[] PlatformFlags =
+        {
+            (DevelopmentFlag, true, false),
+            (ScriptDebuggingFlag, true, false),
+            (WaitForDebuggerFlag, false, false),
+            (AutoconnectProfilerFlag, false, false),
+            (DeepProfilingFlag, false, false),
+        };
         private const string BuildDirectory = "Temp/M11SoundwellTestPlayer";
         private const string ResultPath = "artifacts/p0/builds/soundwell-test-linux.json";
         private static readonly GUID LinuxGuid =
@@ -53,31 +83,68 @@ namespace Rpg.Editor
         {
             var debug = AssetDatabase.LoadAssetAtPath<BuildProfile>(DebugPath);
             var test = AssetDatabase.LoadAssetAtPath<BuildProfile>(TestPath);
+            var release = AssetDatabase.LoadAssetAtPath<BuildProfile>(ReleasePath);
             if (debug != null || test != null)
             {
                 if (debug == null || test == null)
                     throw new InvalidOperationException("Partial M11 Build Profiles; refusing to create duplicates.");
+                // Keep the existing Debug/Test assets and GUIDs. Bring the Debug
+                // platform switches to the documented values and add a missing
+                // Release profile through the same native API.
+                ApplyPlatformFlags(debug, isRelease: false);
+                if (release == null)
+                {
+                    RequireLinuxModule();
+                    BuildProfile.CreateBuildProfile(LinuxGuid, "Soundwell Release Linux", ConfigureRelease);
+                }
+                else
+                {
+                    ApplyPlatformFlags(release, isRelease: true);
+                }
+                AssetDatabase.SaveAssets();
+                AssetDatabase.Refresh(ImportAssetOptions.ForceUpdate);
                 Validate();
                 return;
             }
+            if (release != null)
+                throw new InvalidOperationException("Partial M11 Build Profiles; refusing to create duplicates.");
 
-            if (!BuildProfile.GetInstalledPlatformModules().Any(module => module.platformGuid == LinuxGuid))
-                throw new InvalidOperationException(
-                    "M11 Linux Standalone build module is not installed in the existing GameCI editor.");
+            RequireLinuxModule();
 
             // CreateBuildProfile is the native Unity 6.6 Editor API. It creates
             // real .asset + .meta and may initialize asynchronously; callbacks
             // MUST be static to survive domain reload.
             BuildProfile.CreateBuildProfile(LinuxGuid, "Soundwell Debug Linux", ConfigureDebug);
             BuildProfile.CreateBuildProfile(LinuxGuid, "Soundwell Test Linux", ConfigureTest);
+            BuildProfile.CreateBuildProfile(LinuxGuid, "Soundwell Release Linux", ConfigureRelease);
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh(ImportAssetOptions.ForceUpdate);
             Validate();
             Debug.Log("RPG_SOUNDWELL_BUILD_PROFILES_PREPARED");
         }
 
-        private static void ConfigureDebug(BuildProfile profile) => Configure(profile, "RPG_DEBUG_PROFILE");
-        private static void ConfigureTest(BuildProfile profile) => Configure(profile, "RPG_TEST_PROFILE");
+        private static void RequireLinuxModule()
+        {
+            if (!BuildProfile.GetInstalledPlatformModules().Any(module => module.platformGuid == LinuxGuid))
+                throw new InvalidOperationException(
+                    "M11 Linux Standalone build module is not installed in the existing GameCI editor.");
+        }
+
+        private static void ConfigureDebug(BuildProfile profile)
+        {
+            Configure(profile, DebugDefine);
+            ApplyPlatformFlags(profile, isRelease: false);
+        }
+
+        // Test keeps Unity's platform defaults: CI requests a development
+        // build explicitly through BuildOptions in ValidateAndBuild.
+        private static void ConfigureTest(BuildProfile profile) => Configure(profile, TestDefine);
+
+        private static void ConfigureRelease(BuildProfile profile)
+        {
+            Configure(profile, ReleaseDefine);
+            ApplyPlatformFlags(profile, isRelease: true);
+        }
 
         private static void Configure(BuildProfile profile, string define)
         {
@@ -87,6 +154,80 @@ namespace Rpg.Editor
             profile.scriptingDefines = new[] { define };
             EditorUtility.SetDirty(profile);
             AssetDatabase.SaveAssets();
+        }
+
+        // Write the Debug or Release platform switches. Idempotent: an asset
+        // that already has them is not dirtied or rewritten.
+        private static void ApplyPlatformFlags(BuildProfile profile, bool isRelease)
+        {
+            if (profile == null)
+                throw new InvalidOperationException("Unity did not return an initialized native BuildProfile.");
+            using var serialized = new SerializedObject(profile);
+            bool changed = false;
+            foreach (var (flag, debugValue, releaseValue) in PlatformFlags)
+            {
+                SerializedProperty property = FindPlatformFlag(serialized, flag, AssetDatabase.GetAssetPath(profile));
+                bool want = isRelease ? releaseValue : debugValue;
+                if (ReadFlag(property) == want)
+                    continue;
+                if (property.propertyType == SerializedPropertyType.Boolean)
+                    property.boolValue = want;
+                else
+                    property.intValue = want ? 1 : 0;
+                changed = true;
+            }
+            if (!changed)
+                return;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+            EditorUtility.SetDirty(profile);
+            AssetDatabase.SaveAssets();
+        }
+
+        private static SerializedProperty FindPlatformFlag(SerializedObject serialized, string flag, string path)
+        {
+            SerializedProperty property = serialized.FindProperty(PlatformSettingsProperty + "." + flag);
+            if (property == null)
+            {
+                // Walk the managed-reference children if a dotted path is not
+                // resolved by this Editor version.
+                SerializedProperty platform = serialized.FindProperty(PlatformSettingsProperty);
+                if (platform != null)
+                {
+                    SerializedProperty end = platform.GetEndProperty();
+                    SerializedProperty child = platform.Copy();
+                    while (child.Next(true) && !SerializedProperty.EqualContents(child, end))
+                    {
+                        if (child.name == flag)
+                        {
+                            property = child;
+                            break;
+                        }
+                    }
+                }
+            }
+            if (property == null ||
+                (property.propertyType != SerializedPropertyType.Boolean &&
+                 property.propertyType != SerializedPropertyType.Integer))
+                throw new InvalidOperationException(
+                    "Saved M11 BuildProfile has no Linux platform setting " + flag + ": " + path);
+            return property;
+        }
+
+        private static bool ReadFlag(SerializedProperty property) =>
+            property.propertyType == SerializedPropertyType.Boolean
+                ? property.boolValue
+                : property.intValue != 0;
+
+        private static void RequirePlatformFlags(BuildProfile profile, string path, bool isRelease)
+        {
+            using var serialized = new SerializedObject(profile);
+            foreach (var (flag, debugValue, releaseValue) in PlatformFlags)
+            {
+                bool want = isRelease ? releaseValue : debugValue;
+                if (ReadFlag(FindPlatformFlag(serialized, flag, path)) != want)
+                    throw new InvalidOperationException(
+                        "Saved M11 BuildProfile " + path + " must have " + flag + " = " + want + ".");
+            }
         }
 
         private static BuildProfile Load(string path, string define)
@@ -111,7 +252,7 @@ namespace Rpg.Editor
             if ((!global.SequenceEqual(expected) && !includesPrelude) ||
                 !own.SequenceEqual(global))
                 throw new InvalidOperationException(
-                    "Both saved profiles must use the authoritative Bootstrap/Trial scenes and optional authored Whitewater prologue.");
+                    "All saved profiles must use the authoritative Bootstrap/Trial scenes and optional authored Whitewater prologue.");
             foreach (string scenePath in global)
             {
                 if (AssetDatabase.LoadAssetAtPath<SceneAsset>(scenePath) == null)
@@ -125,8 +266,9 @@ namespace Rpg.Editor
         {
             if (!BuildProfile.GetInstalledPlatformModules().Any(module => module.platformGuid == LinuxGuid))
                 throw new InvalidOperationException("Native Linux Player module is unavailable.");
-            Load(DebugPath, "RPG_DEBUG_PROFILE");
-            Load(TestPath, "RPG_TEST_PROFILE");
+            RequirePlatformFlags(Load(DebugPath, DebugDefine), DebugPath, isRelease: false);
+            Load(TestPath, TestDefine);
+            RequirePlatformFlags(Load(ReleasePath, ReleaseDefine), ReleasePath, isRelease: true);
             if (!BuildPipeline.IsBuildTargetSupported(BuildTargetGroup.Standalone, BuildTarget.StandaloneLinux64))
                 throw new InvalidOperationException("Unity can edit profiles but cannot build Linux Standalone.");
             ScriptingImplementation backend =
@@ -174,7 +316,7 @@ namespace Rpg.Editor
         public static void ValidateAndBuild()
         {
             Validate();
-            BuildProfile profile = Load(TestPath, "RPG_TEST_PROFILE");
+            BuildProfile profile = Load(TestPath, TestDefine);
             if (Directory.Exists(BuildDirectory))
                 Directory.Delete(BuildDirectory, recursive: true);
             Directory.CreateDirectory(BuildDirectory);

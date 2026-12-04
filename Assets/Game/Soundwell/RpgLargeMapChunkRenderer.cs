@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Unity.Profiling;
 using UnityEngine;
 
 namespace Rpg.Soundwell
@@ -15,6 +16,13 @@ namespace Rpg.Soundwell
     {
         public const int ChunkSizeTiles = 32;
         public const int TilePixels = RpgWorldMapScale.PixelsPerUnit;
+
+        // M10: Profiler markers for streaming focus updates (called every
+        // frame by the world-map host) and chunk texture rebuilds.
+        internal static readonly ProfilerMarker UpdateStreamingFocusMarker =
+            new ProfilerMarker("Rpg.RpgLargeMapChunkRenderer.UpdateStreamingFocus");
+        internal static readonly ProfilerMarker LoadChunkMarker =
+            new ProfilerMarker("Rpg.RpgLargeMapChunkRenderer.LoadChunk");
 
         private readonly struct ChunkHandle
         {
@@ -258,6 +266,12 @@ namespace Rpg.Soundwell
 
         public bool UpdateStreamingFocus(Vector2 focusTile, int radiusChunks)
         {
+            using (UpdateStreamingFocusMarker.Auto())
+                return UpdateStreamingFocusCore(focusTile, radiusChunks);
+        }
+
+        private bool UpdateStreamingFocusCore(Vector2 focusTile, int radiusChunks)
+        {
             if (IsDisposed || !isStreaming || radiusChunks < 0 ||
                 radiusChunks > MaxUsefulStreamingRadius(mapWidth, mapHeight) ||
                 !IsFiniteVector(focusTile))
@@ -318,6 +332,12 @@ namespace Rpg.Soundwell
         }
 
         private void LoadChunk(Vector2Int chunkCoord)
+        {
+            using (LoadChunkMarker.Auto())
+                LoadChunkCore(chunkCoord);
+        }
+
+        private void LoadChunkCore(Vector2Int chunkCoord)
         {
             int originX = chunkCoord.x * ChunkSizeTiles;
             int originY = chunkCoord.y * ChunkSizeTiles;

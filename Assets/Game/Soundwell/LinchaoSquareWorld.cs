@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Unity.Profiling;
 using UnityEngine;
 using UnityEngine.Rendering.Universal;
 
@@ -31,6 +32,16 @@ namespace Rpg.Soundwell
     {
         public const string RootName = "M00 Linchao square world";
         public const string WorldCameraName = "M00 Linchao world camera";
+
+        // M10: Profiler markers. AnimateScene runs every frame (inside
+        // Rpg.RpgStageWorld.Animate); the decorative window batch builds queued
+        // Light2D objects; SetTimeOfDay rebuilds lights, environment and ambience.
+        internal static readonly ProfilerMarker AnimateSceneMarker =
+            new ProfilerMarker("Rpg.LinchaoSquareWorld.AnimateScene");
+        internal static readonly ProfilerMarker DecorativeWindowBatchMarker =
+            new ProfilerMarker("Rpg.LinchaoSquareWorld.BuildDecorativeWindowBatch");
+        internal static readonly ProfilerMarker SetTimeOfDayMarker =
+            new ProfilerMarker("Rpg.LinchaoSquareWorld.SetTimeOfDay");
 
         private const string Stone = "M00 memorial stone";
         private const string Statue = "M00 memorial statue";
@@ -166,25 +177,28 @@ namespace Rpg.Soundwell
         {
             if (IsDisposed || !Enum.IsDefined(typeof(LinchaoTimeOfDay), value))
                 return;
-            timeOfDay = value;
-            if (value != LinchaoTimeOfDay.Day && !townLightsBuilt)
-                BuildTownLights();
-            RefreshEnvironment();
-            RefreshAmbience();
-            foreach (TownLight light in townLights)
+            using (SetTimeOfDayMarker.Auto())
             {
-                if (light.Light == null)
-                    continue;
-                bool lit = value != LinchaoTimeOfDay.Day;
-                if (light.Light.gameObject.activeSelf != lit)
-                    light.Light.gameObject.SetActive(lit);
-                light.Light.intensity = BaseIntensity(light);
-                RefreshLight(light.Light);
+                timeOfDay = value;
+                if (value != LinchaoTimeOfDay.Day && !townLightsBuilt)
+                    BuildTownLights();
+                RefreshEnvironment();
+                RefreshAmbience();
+                foreach (TownLight light in townLights)
+                {
+                    if (light.Light == null)
+                        continue;
+                    bool lit = value != LinchaoTimeOfDay.Day;
+                    if (light.Light.gameObject.activeSelf != lit)
+                        light.Light.gameObject.SetActive(lit);
+                    light.Light.intensity = BaseIntensity(light);
+                    RefreshLight(light.Light);
+                }
+                for (int i = 0; i < crowd.Count; i++)
+                    if (crowd[i].Renderer != null)
+                        crowd[i].Renderer.enabled = value == LinchaoTimeOfDay.Day ||
+                            (value == LinchaoTimeOfDay.Dusk && i % 2 == 0);
             }
-            for (int i = 0; i < crowd.Count; i++)
-                if (crowd[i].Renderer != null)
-                    crowd[i].Renderer.enabled = value == LinchaoTimeOfDay.Day ||
-                        (value == LinchaoTimeOfDay.Dusk && i % 2 == 0);
         }
 
         // The festival harbor by day; after dark the quiet night harbor takes
@@ -270,10 +284,11 @@ namespace Rpg.Soundwell
 
         private void BuildDecorativeWindowBatch()
         {
-            if (timeOfDay == LinchaoTimeOfDay.Day)
+            if (timeOfDay == LinchaoTimeOfDay.Day || pendingWindowLights.Count == 0)
                 return;
-            for (int i = 0; i < DecorativeWindowLightsPerFrame && pendingWindowLights.Count > 0; i++)
-                AddWindowLight(pendingWindowLights.Dequeue());
+            using (DecorativeWindowBatchMarker.Auto())
+                for (int i = 0; i < DecorativeWindowLightsPerFrame && pendingWindowLights.Count > 0; i++)
+                    AddWindowLight(pendingWindowLights.Dequeue());
         }
 
         private static bool HasDoor(RpgStageCellData building, List<Vector2Int> doors)
@@ -538,21 +553,24 @@ namespace Rpg.Soundwell
         // Festival-goers glance around now and then; lanterns sway a little.
         protected override void AnimateScene(float time)
         {
-            BuildDecorativeWindowBatch();
-            AnimateBubble(time);
-            if (timeOfDay != LinchaoTimeOfDay.Day)
-                foreach (TownLight light in townLights)
-                    if (light.Lantern && light.Light != null)
-                        light.Light.intensity = BaseIntensity(light) *
-                            (0.9f + 0.16f * Mathf.PerlinNoise(time * 1.7f, light.Phase * 11f));
-            foreach (Townsperson person in crowd)
+            using (AnimateSceneMarker.Auto())
             {
-                if (person.Renderer == null)
-                    continue;
-                bool look = Mathf.Repeat(time * 0.23f + person.Phase, 1f) < 0.18f;
-                bool flip = look ? !person.Facing : person.Facing;
-                if (person.Renderer.flipX != flip)
-                    person.Renderer.flipX = flip;
+                BuildDecorativeWindowBatch();
+                AnimateBubble(time);
+                if (timeOfDay != LinchaoTimeOfDay.Day)
+                    foreach (TownLight light in townLights)
+                        if (light.Lantern && light.Light != null)
+                            light.Light.intensity = BaseIntensity(light) *
+                                (0.9f + 0.16f * Mathf.PerlinNoise(time * 1.7f, light.Phase * 11f));
+                foreach (Townsperson person in crowd)
+                {
+                    if (person.Renderer == null)
+                        continue;
+                    bool look = Mathf.Repeat(time * 0.23f + person.Phase, 1f) < 0.18f;
+                    bool flip = look ? !person.Facing : person.Facing;
+                    if (person.Renderer.flipX != flip)
+                        person.Renderer.flipX = flip;
+                }
             }
         }
     }
