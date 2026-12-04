@@ -1259,6 +1259,15 @@ namespace Rpg.Tests.Editor
             // changing language must not advance the escort or gate.
             var plankResponse = GameObject.Find("Soundwell surveyor response")?.GetComponent<Text>();
             Assert.That(plankResponse, Is.Not.Null);
+            Assert.That(plankResponse.GetComponentInParent<Canvas>(),
+                Is.SameAs(contextualHint.GetComponentInParent<Canvas>()));
+            Assert.That(plankResponse.raycastTarget, Is.False);
+            var speechCorners = new Vector3[4];
+            var hintCorners = new Vector3[4];
+            ((RectTransform)plankResponse.transform.parent).GetWorldCorners(speechCorners);
+            ((RectTransform)contextualHint.transform.parent).GetWorldCorners(hintCorners);
+            Assert.That(speechCorners[0].y, Is.GreaterThan(hintCorners[2].y),
+                "The waiting surveyor's caption must not appear behind the control hint.");
             SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
             yield return null;
             Assert.That(trial.SurveyorEscorting, Is.True);

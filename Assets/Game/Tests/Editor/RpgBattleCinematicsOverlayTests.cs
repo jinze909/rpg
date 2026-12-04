@@ -1,3 +1,4 @@
+using System.Reflection;
 using NUnit.Framework;
 using Rpg.Soundwell;
 using UnityEngine;
@@ -28,6 +29,27 @@ namespace Rpg.Tests.Editor
             if (_host != null)
             {
                 UnityEngine.Object.DestroyImmediate(_host);
+            }
+        }
+
+        [Test]
+        public void BattlePoll_DoesNotShowStingerForAnIdleEncounterComponent()
+        {
+            var placeholder = new GameObject("Idle rescue encounter");
+            try
+            {
+                var encounter = placeholder.AddComponent<OrkRoleEncounter>();
+                Assert.That(encounter.IsActive, Is.False);
+                var poll = typeof(RpgBattleCinematicsOverlayDirector).GetMethod("PollBattleState",
+                    BindingFlags.Instance | BindingFlags.NonPublic);
+                Assert.That(poll, Is.Not.Null);
+                poll.Invoke(_director, null);
+                Assert.That(_director.IsPlayingStinger, Is.False);
+                Assert.That(_director.CinematicsCanvas, Is.Null);
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(placeholder);
             }
         }
 

@@ -1,0 +1,136 @@
+using System.Reflection;
+using NUnit.Framework;
+using Rpg.Soundwell;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace Rpg.Tests.Editor
+{
+    public sealed class RpgAreaArrivalBannerTests
+    {
+        private GameObject _host;
+        private RpgAreaArrivalBannerDirector _director;
+
+        [SetUp]
+        public void SetUp()
+        {
+            _host = new GameObject("AreaArrivalBannerTestHost");
+            _director = _host.AddComponent<RpgAreaArrivalBannerDirector>();
+        }
+
+        [TearDown]
+        public void TearDown()
+        {
+            if (_director != null)
+            {
+                _director.CleanupVisuals();
+            }
+
+            if (_host != null)
+            {
+                UnityEngine.Object.DestroyImmediate(_host);
+            }
+        }
+
+        [Test]
+        public void StoryArea_AnnouncesLinchaoOnceWithoutLoadingAnotherScene()
+        {
+            var root = new GameObject("Linchao arrival test");
+            LinchaoSquareWorld town = null;
+            string previousLanguage = SoundwellUiLocalization.Language;
+            try
+            {
+                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                var refresh = typeof(RpgAreaArrivalBannerDirector).GetMethod("RefreshStoryArea",
+                    BindingFlags.Instance | BindingFlags.NonPublic);
+                Assert.That(refresh, Is.Not.Null);
+                refresh.Invoke(_director, null);
+                Assert.That(_director.BannerCanvas, Is.Null);
+
+                town = LinchaoSquareWorld.Attach(root.transform, root.transform);
+                Assert.That(town, Is.Not.Null);
+                refresh.Invoke(_director, null);
+                Assert.That(_director.CurrentTitle, Is.EqualTo("LINCHAO SQUARE"));
+                Assert.That(_director.CurtainAlpha, Is.Zero);
+
+                _director.StepAnimation(0.4f);
+                float visibleAlpha = _director.BannerAlpha;
+                Assert.That(visibleAlpha, Is.GreaterThan(0.9f));
+                refresh.Invoke(_director, null);
+                Assert.That(_director.BannerAlpha, Is.EqualTo(visibleAlpha));
+
+                town.Dispose();
+                refresh.Invoke(_director, null);
+                Assert.That(_director.IsBannerVisible, Is.False);
+            }
+            finally
+            {
+                town?.Dispose();
+                UnityEngine.Object.DestroyImmediate(root);
+                SoundwellUiLocalization.SetLanguage(previousLanguage);
+            }
+        }
+
+        [Test]
+        public void TryResolveAreaTitle_MapsExplorationScenesAndSkipsTitleOrBattle()
+        {
+            Assert.That(RpgAreaArrivalBannerDirector.TryResolveAreaTitle("SoundwellTitle", out _, out _), Is.False);
+            Assert.That(RpgAreaArrivalBannerDirector.TryResolveAreaTitle("OrkBattleScene", out _, out _), Is.False);
+
+            Assert.That(
+                RpgAreaArrivalBannerDirector.TryResolveAreaTitle("LinchaoSquareWorld", out string title, out string subtitle),
+                Is.True);
+            Assert.That(title, Is.EqualTo("临潮广场"));
+            Assert.That(subtitle, Does.Contain("潮汐镇"));
+
+            Assert.That(
+                RpgAreaArrivalBannerDirector.TryResolveAreaTitle("OldGuardCampWalk", out string campTitle, out _),
+                Is.True);
+            Assert.That(campTitle, Is.EqualTo("旧守备营"));
+            Assert.That(RpgAreaArrivalBannerDirector.TryResolveAreaTitle("SoundwellTrial", out string trialTitle, out _), Is.True);
+            Assert.That(trialTitle, Is.EqualTo("鸣水关"));
+        }
+
+        [Test]
+        public void ShowBannerAndStepAnimation_EnforcesNonBlockingUiAndCompletesLifecycle()
+        {
+            _director.ShowBanner("临潮广场", "潮汐镇 · 中心石阶", includeCurtain: true);
+
+            Assert.That(_director.BannerCanvas, Is.Not.Null);
+            Assert.That(_director.BannerCanvas.sortingOrder, Is.EqualTo(65));
+            Assert.That(_director.BannerCanvas.GetComponent<GraphicRaycaster>(), Is.Null);
+            Assert.That(_director.CurrentTitle, Is.EqualTo("临潮广场"));
+            Assert.That(_director.CurrentSubtitle, Is.EqualTo("潮汐镇 · 中心石阶"));
+            Assert.That(_director.CurtainAlpha, Is.GreaterThan(0.5f));
+
+            var graphics = _director.BannerCanvas.GetComponentsInChildren<Graphic>(true);
+            Assert.That(graphics.Length, Is.GreaterThanOrEqualTo(7));
+            for (int i = 0; i < graphics.Length; i++)
+            {
+                Assert.That(graphics[i].raycastTarget, Is.False);
+            }
+
+            // Procedural textures must remain readable and have expected alpha profiles.
+            Assert.That(_director.BackdropTexture.GetPixel(32, 8).a, Is.GreaterThan(0.9f));
+            Assert.That(_director.BackdropTexture.GetPixel(0, 8).a, Is.LessThan(0.05f));
+            Assert.That(_director.DiamondTexture.filterMode, Is.EqualTo(FilterMode.Point));
+            Assert.That(_director.DiamondTexture.GetPixel(2, 2).a, Is.EqualTo(1f));
+            Assert.That(_director.DiamondTexture.GetPixel(0, 0).a, Is.EqualTo(0f));
+
+            // Mid-hold: banner fully visible, entry curtain faded away.
+            _director.StepAnimation(0.6f);
+            Assert.That(_director.BannerAlpha, Is.EqualTo(1f).Within(0.01f));
+            Assert.That(_director.CurtainAlpha, Is.EqualTo(0f).Within(0.001f));
+
+            // After full duration: banner fades completely and hides canvas.
+            _director.StepAnimation(3.0f);
+            Assert.That(_director.IsBannerVisible, Is.False);
+            Assert.That(_director.BannerCanvas.gameObject.activeSelf, Is.False);
+
+            _director.CleanupVisuals();
+            Assert.That(_director.BannerCanvas, Is.Null);
+            Assert.That(_director.BackdropTexture, Is.Null);
+            Assert.That(_director.DiamondTexture, Is.Null);
+        }
+    }
+}

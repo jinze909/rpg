@@ -117,21 +117,27 @@ namespace Rpg.Soundwell
         private void PollBattleState()
         {
             bool inBattle = false;
-            var behaviours = UnityEngine.Object.FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None);
-            for (int i = 0; i < behaviours.Length; i++)
+            foreach (var encounter in UnityEngine.Object.FindObjectsByType<OrkRoleEncounter>(FindObjectsSortMode.None))
             {
-                MonoBehaviour mb = behaviours[i];
-                if (mb == null || !mb.isActiveAndEnabled || !mb.gameObject.activeInHierarchy)
-                {
-                    continue;
-                }
-
-                string typeName = mb.GetType().Name;
-                if (string.Equals(typeName, "OrkRoleEncounter", StringComparison.Ordinal) ||
-                    string.Equals(typeName, "WhitewaterBridgeDefenseDirector", StringComparison.Ordinal))
+                if (encounter.isActiveAndEnabled && encounter.IsActive)
                 {
                     inBattle = true;
                     break;
+                }
+            }
+
+            if (!inBattle)
+            {
+                foreach (var encounter in UnityEngine.Object.FindObjectsByType<WhitewaterDefenseEncounter>(FindObjectsSortMode.None))
+                {
+                    if (!encounter.isActiveAndEnabled || !encounter.IsActive)
+                        continue;
+                    var party = encounter.GetComponent<OrkPartyBridge>();
+                    if (party != null && party.BattleInProgress)
+                    {
+                        inBattle = true;
+                        break;
+                    }
                 }
             }
 
@@ -205,7 +211,7 @@ namespace Rpg.Soundwell
             _topRuleRect = CreateHorizontalRule("StingerTopRule", _ribbonRect, 34f, brassTrim);
             _bottomRuleRect = CreateHorizontalRule("StingerBottomRule", _ribbonRect, -34f, brassTrim);
 
-            Font font = ResolveFallbackFont();
+            Font font = SoundwellUiLocalization.PresentationFont(ResolveFallbackFont());
             _titleText = CreateLabel("StingerTitle", _ribbonRect, 10f, 34, FontStyle.Bold,
                 new Color(0.98f, 0.94f, 0.84f, 1f), font);
             _subtitleText = CreateLabel("StingerSubtitle", _ribbonRect, -18f, 16, FontStyle.Normal,
@@ -482,7 +488,7 @@ namespace Rpg.Soundwell
                 for (int x = 0; x < width; x++)
                 {
                     float nx = (x / (float)(width - 1)) * 2f - 1f;
-                    float vx = 1f - Mathf.SmoothStep(0.52f, 1.0f, Mathf.Abs(nx));
+                    float vx = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.52f, 1f, Mathf.Abs(nx)));
                     pixels[y * width + x] = new Color(1f, 1f, 1f, vx * vy);
                 }
             }
