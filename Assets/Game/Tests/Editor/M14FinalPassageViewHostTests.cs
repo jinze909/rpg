@@ -74,12 +74,13 @@ namespace Rpg.Tests.Editor
             Func<string, int> read = Reader(values);
             Action<string, int> write = (k, v) => values[k] = v;
             bool hasCredentials = false;
+            bool hasGuarantee = true;
             M14FinalPassageHost host = null;
             M14FinalPassageHost duplicate = null;
             try
             {
                 host = new M14FinalPassageHost(
-                    root.transform, () => true, () => hasCredentials, () => true,
+                    root.transform, () => true, () => hasCredentials, () => hasGuarantee,
                     () => false, () => false, () => false,
                     () => new M14CivilianCounts(16, 4, 2), read, write);
                 Assert.That(host.TryOpen(), Is.True);
@@ -87,8 +88,22 @@ namespace Rpg.Tests.Editor
 
                 view.DetainLuJunButton.onClick.Invoke();
                 Assert.That(host.Session.Phase, Is.EqualTo(M14Phase.RouteExecution));
+                string language = SoundwellUiLocalization.Language;
+                try
+                {
+                    SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                    Assert.That(view.Body.text, Does.Contain("supervision credentials are not verified"));
+                    hasCredentials = true;
+                    hasGuarantee = false;
+                    view.DetainLuJunButton.onClick.Invoke();
+                    Assert.That(host.Session.Phase, Is.EqualTo(M14Phase.RouteExecution));
+                    Assert.That(view.Body.text, Does.Contain("port guarantee is not verified"));
+                    view.Pager.FinishAll();
+                    SoundwellSmokeHost.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(), "m14-missing-port-guarantee");
+                }
+                finally { SoundwellUiLocalization.SetLanguage(language); }
 
-                hasCredentials = true;
+                hasGuarantee = true;
                 view.DetainLuJunButton.onClick.Invoke();
                 Assert.That(host.Session.Phase, Is.EqualTo(M14Phase.CivilianExitVerification));
 

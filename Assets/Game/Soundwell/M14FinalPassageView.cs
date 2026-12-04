@@ -42,6 +42,8 @@ namespace Rpg.Soundwell
         private readonly Func<bool> fogMasteryBonusAvailable;
         private readonly Func<M14CivilianCounts> readCivilianCounts;
         private Action<M14AyuanOutcome> onAyuanSubmitted;
+        private enum RouteBlock { None, Supervision, PortGuarantee, BothAuthorizations, Bells, FogRelay }
+        private RouteBlock routeBlock;
         private bool submitting;
         private bool handlingChoice;
         private bool refreshing;
@@ -226,8 +228,8 @@ namespace Rpg.Soundwell
                     {
                         heading.text = zh ? "M14 · 路线 B 钟楼三声开门" : "M14 · ROUTE B BELL TOWER ASSAULT";
                         body.text = zh
-                            ? "钟楼顶层三声铜钟响起「开门」信号，封港铁栅已开。请决定关门打开后的军事行动边界："
-                            : "Three open-door bells ring from the tower as the gate lifts. Decide the boundary of armed action:";
+                            ? "钟楼发出三声「开门」信号，才能确认封港铁栅放行。请选择放行后的行动边界："
+                            : "Three opening bells from the tower signal that passage is clear. Decide what happens once the signal is verified:";
                         ShowChoice(0, zh ? "止于护送（不扩大战事）" : "Stop at escort");
                         ShowChoice(1, zh ? "追击夺占沿岸仓区" : "Pursue & seize warehouses");
                     }
@@ -244,6 +246,8 @@ namespace Rpg.Soundwell
                             : "Shallow boats slip into the fogged canal, relaying names one by one toward neutral Jingwan.") + bonusNote;
                         ShowChoice(0, zh ? "完成雾中名册接力并靠岸" : "Complete fog relay & land");
                     }
+                    if (routeBlock != RouteBlock.None)
+                        body.text += "\n" + RouteBlockNotice(zh);
                     FocusFirstInteractable();
                     break;
 
@@ -347,6 +351,30 @@ namespace Rpg.Soundwell
             }
         }
 
+        private string RouteBlockNotice(bool zh)
+        {
+            switch (routeBlock)
+            {
+                case RouteBlock.Supervision:
+                    return zh ? "尚未核实监察凭证，不能放行。核实后可回来确认。"
+                              : "The supervision credentials are not verified. Verify them before confirming passage.";
+                case RouteBlock.PortGuarantee:
+                    return zh ? "尚未核实港务担保，不能放行。核实后可回来确认。"
+                              : "The port guarantee is not verified. Verify it before confirming passage.";
+                case RouteBlock.BothAuthorizations:
+                    return zh ? "还缺有效的监察凭证和港务担保。两项都核实后才能放行。"
+                              : "Both the supervision credentials and port guarantee need verification before passage.";
+                case RouteBlock.Bells:
+                    return zh ? "尚未确认三声开门信号。不能把通路记作已打开。"
+                              : "The three opening bells have not been confirmed. The passage is not yet open.";
+                case RouteBlock.FogRelay:
+                    return zh ? "还没有核实名册接力完成。核实后才能记作靠岸。"
+                              : "The fog relay has not been verified. Confirm it before recording the landing.";
+                default:
+                    return string.Empty;
+            }
+        }
+
         private bool CanApplyChoice(int index, M14Phase expectedPhase)
         {
             return !disposed && !IsDestroyedExternally() &&
@@ -365,8 +393,14 @@ namespace Rpg.Soundwell
                         bool credentials = validSupervisionCredentials();
                         if (!CanApplyChoice(index, M14Phase.RouteExecution)) return;
                         bool guarantee = validPortGuarantee();
-                        if (CanApplyChoice(index, M14Phase.RouteExecution) &&
-                            session.TryResolveRouteASupervisedSquare(credentials, guarantee, disp))
+                        if (!CanApplyChoice(index, M14Phase.RouteExecution)) return;
+                        if (!credentials || !guarantee)
+                        {
+                            routeBlock = !credentials && !guarantee ? RouteBlock.BothAuthorizations
+                                : !credentials ? RouteBlock.Supervision : RouteBlock.PortGuarantee;
+                            Refresh();
+                        }
+                        else if (session.TryResolveRouteASupervisedSquare(credentials, guarantee, disp))
                             Refresh();
                     }
                     else if (session.Departure.Route == M13ApproachRoute.RouteBBellTowerAssault)
@@ -375,8 +409,13 @@ namespace Rpg.Soundwell
                             ? M14BorderForceAction.StopAtEscort
                             : M14BorderForceAction.PursueAndSeizeWarehouses;
                         bool bells = threeOpenDoorBellsRung();
-                        if (CanApplyChoice(index, M14Phase.RouteExecution) &&
-                            session.TryResolveRouteBBellTowerAssault(bells, action))
+                        if (!CanApplyChoice(index, M14Phase.RouteExecution)) return;
+                        if (!bells)
+                        {
+                            routeBlock = RouteBlock.Bells;
+                            Refresh();
+                        }
+                        else if (session.TryResolveRouteBBellTowerAssault(bells, action))
                             Refresh();
                     }
                     else if (index == 0)
@@ -384,8 +423,13 @@ namespace Rpg.Soundwell
                         bool relay = fogRelayCompleted();
                         if (!CanApplyChoice(index, M14Phase.RouteExecution)) return;
                         bool bonus = fogMasteryBonusAvailable();
-                        if (CanApplyChoice(index, M14Phase.RouteExecution) &&
-                            session.TryResolveRouteCOldCanalRun(relay, bonus))
+                        if (!CanApplyChoice(index, M14Phase.RouteExecution)) return;
+                        if (!relay)
+                        {
+                            routeBlock = RouteBlock.FogRelay;
+                            Refresh();
+                        }
+                        else if (session.TryResolveRouteCOldCanalRun(relay, bonus))
                             Refresh();
                     }
                     break;
