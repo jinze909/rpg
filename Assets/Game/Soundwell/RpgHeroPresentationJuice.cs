@@ -47,8 +47,8 @@ namespace Rpg.Soundwell
         private int strideIndex;
 
         public int ActiveDustCount => puffs.Count;
-        internal Image ContactShadow => contactShadow;
-        internal RawImage LanternAura => lanternAura;
+        public Image ContactShadow => contactShadow;
+        public RawImage LanternAura => lanternAura;
 
         public static RpgHeroPresentationJuice EnsureAttached(Transform owner)
         {
@@ -302,7 +302,7 @@ namespace Rpg.Soundwell
                     else
                         tex.SetPixel(x, y, Color.clear);
                 }
-            tex.Apply(false, true);
+            tex.Apply(false, false);
             contactShadowSprite = Sprite.Create(tex, new Rect(0, 0, w, h), new Vector2(0.5f, 0.5f), 16f);
             contactShadowSprite.name = "HeroVfx_ContactShadow";
             contactShadowSprite.hideFlags = HideFlags.DontSave;
@@ -321,7 +321,7 @@ namespace Rpg.Soundwell
                     bool corner = (x == 0 || x == n - 1) && (y == 0 || y == n - 1);
                     tex.SetPixel(x, y, corner ? Color.clear : new Color(1f, 1f, 1f, 0.92f));
                 }
-            tex.Apply(false, true);
+            tex.Apply(false, false);
             dustPuffSprite = Sprite.Create(tex, new Rect(0, 0, n, n), new Vector2(0.5f, 0.5f), 16f);
             dustPuffSprite.name = "HeroVfx_DustPuff";
             dustPuffSprite.hideFlags = HideFlags.DontSave;
@@ -347,7 +347,7 @@ namespace Rpg.Soundwell
                     float a = Mathf.Clamp01(1f - d);
                     tex.SetPixel(x, y, new Color(1f, 1f, 1f, a * a));
                 }
-            tex.Apply(false, true);
+            tex.Apply(false, false);
             lanternGlowTexture = tex;
             return lanternGlowTexture;
         }
@@ -363,7 +363,7 @@ namespace Rpg.Soundwell
             };
         }
 
-        private static void DestroySafe(Object obj)
+        private static void DestroySafe(UnityEngine.Object obj)
         {
             if (obj == null) return;
             if (Application.isPlaying) Destroy(obj);
