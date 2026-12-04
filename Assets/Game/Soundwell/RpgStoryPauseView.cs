@@ -125,6 +125,7 @@ namespace Rpg.Soundwell
 
         private void Bind(Button button, Action onSubmit)
         {
+            ApplyReadableFocus(button);
             button.onClick.AddListener(() => onSubmit());
             button.gameObject.AddComponent<SoundwellActionMenuCancelHandler>().Initialize(Continue);
         }
@@ -146,8 +147,21 @@ namespace Rpg.Soundwell
 
         private void BindLog(Button button, Action onSubmit)
         {
+            ApplyReadableFocus(button);
             button.onClick.AddListener(() => onSubmit());
             button.gameObject.AddComponent<SoundwellActionMenuCancelHandler>().Initialize(CloseLog);
+        }
+
+        private static void ApplyReadableFocus(Button button)
+        {
+            // Pause and log labels use light ink; keep the brass cue without
+            // washing out the text on the focused or pressed button.
+            ColorBlock colors = button.colors;
+            Color brass = SoundwellUiTheme.CardAccentColor;
+            colors.highlightedColor = Color.Lerp(colors.normalColor, brass, 0.19f);
+            colors.selectedColor = Color.Lerp(colors.normalColor, brass, 0.29f);
+            colors.pressedColor = Color.Lerp(colors.normalColor, brass, 0.24f);
+            button.colors = colors;
         }
 
         private static void LinkRow(Button button, Button left, Button right)

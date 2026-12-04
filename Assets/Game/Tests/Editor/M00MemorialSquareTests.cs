@@ -366,6 +366,10 @@ namespace Rpg.Tests.Editor
                 Assert.That(opening.IsStoryPaused, Is.True, "Tab pauses the opening's story scenes.");
                 Button pausedContinue = NamedButton(memorial, "Story pause continue");
                 Assert.That(EventSystem.current.currentSelectedGameObject, Is.SameAs(pausedContinue.gameObject));
+                AssertReadablePauseButton(pausedContinue);
+                AssertReadablePauseButton(NamedButton(memorial, "Story pause return"));
+                SoundwellSmokeHost.CaptureStoryCanvas(pausedContinue.GetComponentInParent<Canvas>(),
+                    "m01-opening-pause-focused-continue");
                 Button dialogueLog = NamedButton(memorial, "Story pause dialogue log");
                 EventSystem.current.SetSelectedGameObject(dialogueLog.gameObject);
                 input.Press(gamepad.buttonSouth);
@@ -375,6 +379,7 @@ namespace Rpg.Tests.Editor
                 Button closeLog = NamedButton(memorial, "Story pause log close");
                 Assert.That(opening.IsStoryPaused, Is.True);
                 Assert.That(EventSystem.current.currentSelectedGameObject, Is.SameAs(closeLog.gameObject));
+                AssertReadablePauseButton(closeLog);
                 SoundwellSmokeHost.CaptureStoryCanvas(closeLog.GetComponentInParent<Canvas>(), "m01-opening-pause-dialogue-log");
                 Button older = NamedButton(memorial, "Story pause log older");
                 Button newer = NamedButton(memorial, "Story pause log newer");
@@ -438,6 +443,23 @@ namespace Rpg.Tests.Editor
                 if (inputReady && input != null)
                     input.TearDown();
             }
+        }
+
+        private static void AssertReadablePauseButton(Button button)
+        {
+            float Luminance(Color color)
+            {
+                Color linear = color.linear;
+                return 0.2126f * linear.r + 0.7152f * linear.g + 0.0722f * linear.b;
+            }
+
+            ColorBlock palette = button.colors;
+            float ink = Luminance(button.GetComponentInChildren<Text>().color);
+            foreach (Color fill in new[] { palette.highlightedColor, palette.selectedColor, palette.pressedColor })
+                Assert.That((ink + 0.05f) / (Luminance(fill) + 0.05f), Is.GreaterThanOrEqualTo(4.5f),
+                    button.name + " keeps light text readable when interacted with.");
+            Assert.That(Luminance(palette.selectedColor) - Luminance(palette.normalColor),
+                Is.GreaterThan(0.045f), button.name + " keeps a distinct controller-focus indication.");
         }
 
         private static void AssertAuthoredImage(M00MemorialSquare memorial, string objectName, string spriteName)
