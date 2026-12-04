@@ -498,6 +498,15 @@ namespace Rpg.Tests.Editor
             var languageButton = GameObject.Find("Soundwell Language button")
                 ?.GetComponent<Button>();
             Assert.That(languageButton, Is.Not.Null);
+            var localeRect = (RectTransform)languageButton.transform;
+            Assert.That(localeRect.anchorMin, Is.EqualTo(new Vector2(1f, 1f)));
+            Assert.That(localeRect.anchorMax, Is.EqualTo(localeRect.anchorMin));
+            var focusHint = GameObject.Find("Soundwell action focus hint")?.GetComponent<RectTransform>();
+            Assert.That(focusHint, Is.Not.Null);
+            Assert.That(focusHint.anchorMin, Is.EqualTo(new Vector2(0f, 1f)));
+            Assert.That(focusHint.anchorMax, Is.EqualTo(focusHint.anchorMin));
+            Assert.That(focusHint.anchoredPosition.x + focusHint.sizeDelta.x, Is.LessThan(280f),
+                "The focus hint must leave the title's center strip unobstructed.");
             string previousLanguage = SoundwellUiLocalization.Language;
             string key = SoundwellUiLocalization.LanguagePreferenceKey;
             bool savedPreference = PlayerPrefs.HasKey(key);
