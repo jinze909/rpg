@@ -274,7 +274,9 @@ namespace Rpg.Tests.Editor
                 Assert.That(emote.BubbleRect.anchoredPosition.x, Is.EqualTo(expected.x).Within(1f),
                     "The marker follows the live Xiaodou sprite, not the screen center.");
                 Assert.That(emote.EmoteCanvas.GetComponent<GraphicRaycaster>(), Is.Null);
-                SoundwellSmokeHost.CaptureStoryCanvas(emote.EmoteCanvas, "m00-xiaodou-stage-reaction");
+                Assert.That(emote.CurrentAlpha, Is.GreaterThan(0.5f));
+                // A small icon by itself is not a whole scene evidence frame.
+                CaptureXiaodouStageReaction(memorial, squareCanvas, emote.EmoteCanvas);
                 AssertStageDialogueDoesNotOverlapNarration(memorial);
                 AssertChoicePanelDoesNotCoverPlayableWorld(memorial, "M00 Xiaodou in oversized uniform");
                 SoundwellSmokeHost.CaptureStoryCanvas(squareCanvas, "m00-memorial-square-choices");
@@ -589,6 +591,27 @@ namespace Rpg.Tests.Editor
 
         // Xiaodou's stage line and the crowd's reaction share an inset strip
         // under the narration inside the story box, each on its own line.
+        private static void CaptureXiaodouStageReaction(M00MemorialSquare memorial, Canvas scene, Canvas emote)
+        {
+            var world = memorial.TownWorld;
+            RenderMode previousMode = scene.renderMode;
+            Camera previousCamera = scene.worldCamera;
+            float previousDistance = scene.planeDistance;
+            try
+            {
+                scene.renderMode = RenderMode.ScreenSpaceCamera;
+                scene.worldCamera = world.WorldCamera;
+                scene.planeDistance = 1f;
+                SoundwellSmokeHost.CaptureWorldWithCanvas(world, emote, "m00-xiaodou-stage-reaction");
+            }
+            finally
+            {
+                scene.renderMode = previousMode;
+                scene.worldCamera = previousCamera;
+                scene.planeDistance = previousDistance;
+            }
+        }
+
         private static void AssertStageDialogueDoesNotOverlapNarration(M00MemorialSquare memorial)
         {
             RectTransform authored = MemorialView(memorial);
