@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 namespace Rpg.Soundwell
@@ -29,6 +30,7 @@ namespace Rpg.Soundwell
         private RpgMapWorldAtlasSummary _lastAtlasSummary;
         private RpgWorldMapId _displayedMapId;
         private ulong _displayedRestoreRevision;
+        private GameObject _focusBeforeOpen;
         private bool _visible;
         private bool _disposed;
 
@@ -121,9 +123,14 @@ namespace Rpg.Soundwell
                 return false;
             }
 
+            var system = EventSystem.current;
+            if (!_visible)
+                _focusBeforeOpen = system != null ? system.currentSelectedGameObject : null;
             _visible = true;
             _rootObject.SetActive(true);
             Refresh();
+            if (system != null && !IsPanelSelection(system.currentSelectedGameObject))
+                FocusAvailableAction(system, null, false);
             return true;
         }
 
@@ -134,6 +141,7 @@ namespace Rpg.Soundwell
                 return false;
             }
 
+            RestoreOutsideFocus();
             _visible = false;
             _rootObject.SetActive(false);
             return true;
@@ -188,6 +196,24 @@ namespace Rpg.Soundwell
             if (IsDisposed || _bootstrapper.IsDisposed)
             {
                 return;
+            }
+
+            var system = EventSystem.current;
+            GameObject selection = system != null ? system.currentSelectedGameObject : null;
+            bool keepFocus = IsPanelSelection(selection);
+            bool hadRestFocus = keepFocus && selection == _campRestButton.gameObject;
+            RpgWorldMapId? selectedRegion = null;
+            if (keepFocus && !hadRestFocus)
+            {
+                foreach (var row in _travelButtons)
+                    if (row.Value != null && row.Value.gameObject == selection)
+                    {
+                        selectedRegion = row.Key;
+                        break;
+                    }
+                // Do not leave EventSystem pointing to a row being rebuilt.
+                if (!system.alreadySelecting)
+                    system.SetSelectedGameObject(null);
             }
 
             ClearRows();
@@ -245,6 +271,48 @@ namespace Rpg.Soundwell
 
                 _travelButtons[entry.MapId] = travelBtn;
             }
+            if (keepFocus)
+                FocusAvailableAction(system, selectedRegion, hadRestFocus);
+        }
+
+        private bool IsPanelSelection(GameObject selected) =>
+            selected != null && _rootObject != null && selected.transform.IsChildOf(_rootObject.transform);
+
+        private void FocusAvailableAction(EventSystem system, RpgWorldMapId? preferredRegion, bool preferRest)
+        {
+            if (system == null || system.alreadySelecting || !IsVisible)
+                return;
+            Button next = null;
+            if (preferRest && CanInvoke(_campRestButton))
+                next = _campRestButton;
+            else if (preferredRegion.HasValue && _travelButtons.TryGetValue(preferredRegion.Value, out var preferred) &&
+                CanInvoke(preferred))
+                next = preferred;
+
+            if (next == null)
+                foreach (var entry in _lastAtlasSummary.Entries)
+                    if (_travelButtons.TryGetValue(entry.MapId, out var route) && CanInvoke(route))
+                    {
+                        next = route;
+                        break;
+                    }
+
+            if (next == null && CanInvoke(_campRestButton))
+                next = _campRestButton;
+            system.SetSelectedGameObject(next != null ? next.gameObject : null);
+        }
+
+        private void RestoreOutsideFocus()
+        {
+            var system = EventSystem.current;
+            if (system != null && !system.alreadySelecting && IsPanelSelection(system.currentSelectedGameObject))
+            {
+                GameObject previous = _focusBeforeOpen;
+                var selectable = previous != null ? previous.GetComponent<Selectable>() : null;
+                system.SetSelectedGameObject(selectable != null && selectable.isActiveAndEnabled &&
+                    selectable.IsInteractable() && !IsPanelSelection(previous) ? previous : null);
+            }
+            _focusBeforeOpen = null;
         }
 
         private bool RejectEncounterAction()
@@ -393,6 +461,7 @@ namespace Rpg.Soundwell
                 return;
             }
 
+            RestoreOutsideFocus();
             _disposed = true;
             _visible = false;
             ClearRows();
