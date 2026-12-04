@@ -14,8 +14,9 @@ namespace Rpg.Soundwell
 
     /// <summary>
     /// Displays a slim, non-blocking ink-and-brass pixel turn-phase ribbon with a 9x9 point-filtered
-    /// phase crest near the top edge during active turn-based encounters. Respects the active UI
-    /// language, clamps cleanly for portrait viewports, and hides completely outside battle.
+    /// phase crest near the top edge during active turn-based encounters. Automatically activates on
+    /// live encounters, respects the active UI language, clamps cleanly for portrait viewports, and
+    /// hides completely outside battle.
     /// </summary>
     public sealed class RpgBattleTurnIndicatorDirector : MonoBehaviour
     {
@@ -39,6 +40,8 @@ namespace Rpg.Soundwell
 
         private BattleTurnPhase _currentPhase = BattleTurnPhase.Hidden;
         private string _currentLabel = string.Empty;
+        private bool _usingCustomLabel;
+        private string _appliedLanguage = string.Empty;
         private Color _currentAccent = new Color(0.94f, 0.80f, 0.44f, 1f);
         private float _elapsed;
         private float _pollTimer;
@@ -99,15 +102,42 @@ namespace Rpg.Soundwell
             if (_pollTimer <= 0f)
             {
                 _pollTimer = ContextPollInterval;
-                if (_currentPhase != BattleTurnPhase.Hidden && !IsBattleActive())
-                {
-                    HideIndicator();
-                }
+                RefreshLiveBattleState();
             }
 
             if (IsIndicatorVisible)
             {
                 StepIndicator(dt);
+            }
+        }
+
+        public void RefreshLiveBattleState()
+        {
+            RefreshLiveBattleState(IsBattleActive());
+        }
+
+        public void RefreshLiveBattleState(bool battleActive)
+        {
+            if (!battleActive)
+            {
+                if (_currentPhase != BattleTurnPhase.Hidden)
+                {
+                    HideIndicator();
+                }
+
+                return;
+            }
+
+            if (_currentPhase == BattleTurnPhase.Hidden)
+            {
+                SetPhase(BattleTurnPhase.PlayerPhase);
+                return;
+            }
+
+            if (!_usingCustomLabel &&
+                !string.Equals(_appliedLanguage, SoundwellUiLocalization.Language, StringComparison.Ordinal))
+            {
+                SetPhase(_currentPhase);
             }
         }
 
@@ -190,10 +220,13 @@ namespace Rpg.Soundwell
             EnsureVisualsBuilt();
             _currentPhase = phase;
             ResolvePhaseStyle(phase, out string defaultLabel, out Color accentColor);
-            _currentLabel = string.IsNullOrWhiteSpace(customLabel) ? defaultLabel : customLabel.Trim();
+            _usingCustomLabel = !string.IsNullOrWhiteSpace(customLabel);
+            _currentLabel = _usingCustomLabel ? customLabel.Trim() : defaultLabel;
+            _appliedLanguage = SoundwellUiLocalization.Language;
             _currentAccent = accentColor;
 
             _panelRect.sizeDelta = new Vector2(LayoutBadgeWidth(Screen.width), BadgeHeightPx);
+            _labelText.font = SoundwellUiLocalization.PresentationFont(ResolveFallbackFont());
             _labelText.text = _currentLabel;
             _labelText.color = Color.Lerp(Color.white, accentColor, 0.35f);
             _trimTopImage.color = accentColor;
@@ -212,6 +245,8 @@ namespace Rpg.Soundwell
         {
             _currentPhase = BattleTurnPhase.Hidden;
             _currentLabel = string.Empty;
+            _usingCustomLabel = false;
+            _appliedLanguage = string.Empty;
             if (_canvasRoot != null && _canvasRoot.activeSelf)
             {
                 _canvasRoot.SetActive(false);
@@ -276,6 +311,8 @@ namespace Rpg.Soundwell
         {
             _currentPhase = BattleTurnPhase.Hidden;
             _currentLabel = string.Empty;
+            _usingCustomLabel = false;
+            _appliedLanguage = string.Empty;
 
             if (_canvasRoot != null)
             {
