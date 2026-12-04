@@ -376,6 +376,27 @@ namespace Rpg.Tests.Editor
                 Assert.That(opening.IsStoryPaused, Is.True);
                 Assert.That(EventSystem.current.currentSelectedGameObject, Is.SameAs(closeLog.gameObject));
                 SoundwellSmokeHost.CaptureStoryCanvas(closeLog.GetComponentInParent<Canvas>(), "m01-opening-pause-dialogue-log");
+                Button older = NamedButton(memorial, "Story pause log older");
+                Button newer = NamedButton(memorial, "Story pause log newer");
+                Assert.That(older.IsInteractable(), Is.True);
+                Assert.That(newer.IsInteractable(), Is.False);
+
+                input.Press(gamepad.dpad.left);
+                yield return null;
+                input.Release(gamepad.dpad.left);
+                yield return null;
+                Assert.That(EventSystem.current.currentSelectedGameObject, Is.SameAs(older.gameObject),
+                    "Left from Back must skip the unavailable Later button on the newest page.");
+                for (int page = 0; older.IsInteractable() && page < SoundwellDialogueLog.Capacity; page++)
+                    older.onClick.Invoke();
+                Assert.That(older.IsInteractable(), Is.False);
+                Assert.That(EventSystem.current.currentSelectedGameObject, Is.SameAs(newer.gameObject),
+                    "Reaching the oldest page must leave the opposite paging action focused.");
+                for (int page = 0; newer.IsInteractable() && page < SoundwellDialogueLog.Capacity; page++)
+                    newer.onClick.Invoke();
+                Assert.That(newer.IsInteractable(), Is.False);
+                Assert.That(EventSystem.current.currentSelectedGameObject, Is.SameAs(older.gameObject),
+                    "Reaching the newest page must leave the opposite paging action focused.");
                 input.Press(gamepad.buttonEast);
                 yield return null;
                 input.Release(gamepad.buttonEast);
