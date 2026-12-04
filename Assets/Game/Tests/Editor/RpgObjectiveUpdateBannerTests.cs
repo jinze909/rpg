@@ -1,3 +1,4 @@
+using System.Reflection;
 using NUnit.Framework;
 using Rpg.Soundwell;
 using UnityEngine;
@@ -9,10 +10,13 @@ namespace Rpg.Tests.Editor
     {
         private GameObject _host;
         private RpgObjectiveUpdateBannerDirector _director;
+        private string _priorLanguage;
 
         [SetUp]
         public void SetUp()
         {
+            _priorLanguage = SoundwellUiLocalization.Language;
+            SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
             _host = new GameObject("ObjectiveUpdateBannerTestHost");
             _director = _host.AddComponent<RpgObjectiveUpdateBannerDirector>();
         }
@@ -20,6 +24,7 @@ namespace Rpg.Tests.Editor
         [TearDown]
         public void TearDown()
         {
+            SoundwellUiLocalization.SetLanguage(_priorLanguage);
             if (_director != null)
             {
                 _director.CleanupVisuals();
@@ -28,6 +33,37 @@ namespace Rpg.Tests.Editor
             if (_host != null)
             {
                 UnityEngine.Object.DestroyImmediate(_host);
+            }
+        }
+
+        [Test]
+        public void ConfirmedM02Route_AnnouncesTheNextObjectiveInChinese()
+        {
+            var instance = typeof(RpgObjectiveUpdateBannerDirector).GetField("_instance",
+                BindingFlags.Static | BindingFlags.NonPublic);
+            Assert.That(instance, Is.Not.Null);
+            object before = instance.GetValue(null);
+            LinchaoTownWalk walk = null;
+            try
+            {
+                instance.SetValue(null, _director);
+                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                walk = LinchaoTownWalk.Begin(_host.transform, "M02 objective test",
+                    M02HarborTown.StartMarker, M02HarborTown.HarborOfficeDoorMarker,
+                    "Reach the harbor office", "前往港务署", () => { }, holdWorldOnArrival: true);
+                Assert.That(walk, Is.Not.Null);
+                Assert.That(_director.IsShowingBanner, Is.False, "The initial chapter does not announce twice.");
+                walk.PlaceAtTarget();
+                Assert.That(walk.TryArrive(), Is.True);
+
+                Assert.That(M02HarborTown.ContinueTo(walk, M02HarborPlace.QiQueWarehouse, () => { }), Is.True);
+                Assert.That(_director.CurrentTag, Is.EqualTo("目标更新"));
+                Assert.That(_director.CurrentMessage, Is.EqualTo(M02HarborTown.GoalChinese(M02HarborPlace.QiQueWarehouse)));
+            }
+            finally
+            {
+                walk?.Release();
+                instance.SetValue(null, before);
             }
         }
 
