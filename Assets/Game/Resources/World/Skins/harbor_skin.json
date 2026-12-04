@@ -584,8 +584,8 @@
    "pivotY": 0.5
   },
   {
-   "name": "CratesFace_0",
-   "group": "CratesFace",
+   "name": "Footprint_0",
+   "group": "Footprint",
    "x": 160,
    "y": 192,
    "w": 16,
@@ -594,8 +594,8 @@
    "pivotY": 0.5
   },
   {
-   "name": "CratesFace_1",
-   "group": "CratesFace",
+   "name": "Footprint_1",
+   "group": "Footprint",
    "x": 176,
    "y": 192,
    "w": 16,
@@ -604,8 +604,8 @@
    "pivotY": 0.5
   },
   {
-   "name": "CratesFace_2",
-   "group": "CratesFace",
+   "name": "Footprint_2",
+   "group": "Footprint",
    "x": 192,
    "y": 192,
    "w": 16,
@@ -614,8 +614,8 @@
    "pivotY": 0.5
   },
   {
-   "name": "CratesFace_3",
-   "group": "CratesFace",
+   "name": "Footprint_3",
+   "group": "Footprint",
    "x": 208,
    "y": 192,
    "w": 16,
@@ -624,8 +624,8 @@
    "pivotY": 0.5
   },
   {
-   "name": "QuayLedge_0",
-   "group": "QuayLedge",
+   "name": "Footprint_4",
+   "group": "Footprint",
    "x": 224,
    "y": 192,
    "w": 16,
@@ -634,8 +634,8 @@
    "pivotY": 0.5
   },
   {
-   "name": "QuayLedge_1",
-   "group": "QuayLedge",
+   "name": "SaltCobble_0",
+   "group": "SaltCobble",
    "x": 240,
    "y": 192,
    "w": 16,
@@ -644,8 +644,8 @@
    "pivotY": 0.5
   },
   {
-   "name": "QuayLedge_2",
-   "group": "QuayLedge",
+   "name": "SaltCobble_1",
+   "group": "SaltCobble",
    "x": 0,
    "y": 176,
    "w": 16,
@@ -654,8 +654,8 @@
    "pivotY": 0.5
   },
   {
-   "name": "BridgeUnderside_0",
-   "group": "BridgeUnderside",
+   "name": "SaltCobble_2",
+   "group": "SaltCobble",
    "x": 16,
    "y": 176,
    "w": 16,
@@ -664,10 +664,250 @@
    "pivotY": 0.5
   },
   {
-   "name": "BridgeUnderside_1",
-   "group": "BridgeUnderside",
+   "name": "SaltCobble_3",
+   "group": "SaltCobble",
    "x": 32,
    "y": 176,
+   "w": 16,
+   "h": 16,
+   "pivotX": 0.5,
+   "pivotY": 0.5
+  },
+  {
+   "name": "SaltCobble_4",
+   "group": "SaltCobble",
+   "x": 48,
+   "y": 176,
+   "w": 16,
+   "h": 16,
+   "pivotX": 0.5,
+   "pivotY": 0.5
+  },
+  {
+   "name": "SaltCobble_5",
+   "group": "SaltCobble",
+   "x": 64,
+   "y": 176,
+   "w": 16,
+   "h": 16,
+   "pivotX": 0.5,
+   "pivotY": 0.5
+  },
+  {
+   "name": "PackedEarth_0",
+   "group": "PackedEarth",
+   "x": 80,
+   "y": 176,
+   "w": 16,
+   "h": 16,
+   "pivotX": 0.5,
+   "pivotY": 0.5
+  },
+  {
+   "name": "PackedEarth_1",
+   "group": "PackedEarth",
+   "x": 96,
+   "y": 176,
+   "w": 16,
+   "h": 16,
+   "pivotX": 0.5,
+   "pivotY": 0.5
+  },
+  {
+   "name": "PackedEarth_2",
+   "group": "PackedEarth",
+   "x": 112,
+   "y": 176,
+   "w": 16,
+   "h": 16,
+   "pivotX": 0.5,
+   "pivotY": 0.5
+  },
+  {
+   "name": "PackedEarth_3",
+   "group": "PackedEarth",
+   "x": 128,
+   "y": 176,
+   "w": 16,
+   "h": 16,
+   "pivotX": 0.5,
+   "pivotY": 0.5
+  },
+  {
+   "name": "PackedEarth_4",
+   "group": "PackedEarth",
+   "x": 144,
+   "y": 176,
+   "w": 16,
+   "h": 16,
+   "pivotX": 0.5,
+   "pivotY": 0.5
+  },
+  {
+   "name": "CobbleFootprint_0",
+   "group": "CobbleFootprint",
+   "x": 160,
+   "y": 176,
+   "w": 16,
+   "h": 16,
+   "pivotX": 0.5,
+   "pivotY": 0.5
+  },
+  {
+   "name": "CobbleFootprint_1",
+   "group": "CobbleFootprint",
+   "x": 176,
+   "y": 176,
+   "w": 16,
+   "h": 16,
+   "pivotX": 0.5,
+   "pivotY": 0.5
+  },
+  {
+   "name": "CobbleFootprint_2",
+   "group": "CobbleFootprint",
+   "x": 192,
+   "y": 176,
+   "w": 16,
+   "h": 16,
+   "pivotX": 0.5,
+   "pivotY": 0.5
+  },
+  {
+   "name": "CobbleFootprint_3",
+   "group": "CobbleFootprint",
+   "x": 208,
+   "y": 176,
+   "w": 16,
+   "h": 16,
+   "pivotX": 0.5,
+   "pivotY": 0.5
+  },
+  {
+   "name": "EarthFootprint_0",
+   "group": "EarthFootprint",
+   "x": 224,
+   "y": 176,
+   "w": 16,
+   "h": 16,
+   "pivotX": 0.5,
+   "pivotY": 0.5
+  },
+  {
+   "name": "EarthFootprint_1",
+   "group": "EarthFootprint",
+   "x": 240,
+   "y": 176,
+   "w": 16,
+   "h": 16,
+   "pivotX": 0.5,
+   "pivotY": 0.5
+  },
+  {
+   "name": "EarthFootprint_2",
+   "group": "EarthFootprint",
+   "x": 0,
+   "y": 160,
+   "w": 16,
+   "h": 16,
+   "pivotX": 0.5,
+   "pivotY": 0.5
+  },
+  {
+   "name": "EarthFootprint_3",
+   "group": "EarthFootprint",
+   "x": 16,
+   "y": 160,
+   "w": 16,
+   "h": 16,
+   "pivotX": 0.5,
+   "pivotY": 0.5
+  },
+  {
+   "name": "CratesFace_0",
+   "group": "CratesFace",
+   "x": 32,
+   "y": 160,
+   "w": 16,
+   "h": 16,
+   "pivotX": 0.5,
+   "pivotY": 0.5
+  },
+  {
+   "name": "CratesFace_1",
+   "group": "CratesFace",
+   "x": 48,
+   "y": 160,
+   "w": 16,
+   "h": 16,
+   "pivotX": 0.5,
+   "pivotY": 0.5
+  },
+  {
+   "name": "CratesFace_2",
+   "group": "CratesFace",
+   "x": 64,
+   "y": 160,
+   "w": 16,
+   "h": 16,
+   "pivotX": 0.5,
+   "pivotY": 0.5
+  },
+  {
+   "name": "CratesFace_3",
+   "group": "CratesFace",
+   "x": 80,
+   "y": 160,
+   "w": 16,
+   "h": 16,
+   "pivotX": 0.5,
+   "pivotY": 0.5
+  },
+  {
+   "name": "QuayLedge_0",
+   "group": "QuayLedge",
+   "x": 96,
+   "y": 160,
+   "w": 16,
+   "h": 16,
+   "pivotX": 0.5,
+   "pivotY": 0.5
+  },
+  {
+   "name": "QuayLedge_1",
+   "group": "QuayLedge",
+   "x": 112,
+   "y": 160,
+   "w": 16,
+   "h": 16,
+   "pivotX": 0.5,
+   "pivotY": 0.5
+  },
+  {
+   "name": "QuayLedge_2",
+   "group": "QuayLedge",
+   "x": 128,
+   "y": 160,
+   "w": 16,
+   "h": 16,
+   "pivotX": 0.5,
+   "pivotY": 0.5
+  },
+  {
+   "name": "BridgeUnderside_0",
+   "group": "BridgeUnderside",
+   "x": 144,
+   "y": 160,
+   "w": 16,
+   "h": 16,
+   "pivotX": 0.5,
+   "pivotY": 0.5
+  },
+  {
+   "name": "BridgeUnderside_1",
+   "group": "BridgeUnderside",
+   "x": 160,
+   "y": 160,
    "w": 16,
    "h": 16,
    "pivotX": 0.5,
@@ -690,7 +930,12 @@
   "SaltStall",
   "SaltSacks",
   "Crates",
-  "LanternPost"
+  "LanternPost",
+  "Footprint",
+  "SaltCobble",
+  "PackedEarth",
+  "CobbleFootprint",
+  "EarthFootprint"
  ],
  "walls": [
   "Crates"
@@ -711,7 +956,12 @@
     "SaltStall",
     "SaltSacks",
     "LanternPost",
-    "Crates"
+    "Crates",
+    "Footprint",
+    "SaltCobble",
+    "PackedEarth",
+    "CobbleFootprint",
+    "EarthFootprint"
    ],
    "lower": [
     "WaterDeep",
@@ -759,6 +1009,14 @@
   {
    "group": "Crates",
    "from": 3
+  },
+  {
+   "group": "SaltCobble",
+   "from": 4
+  },
+  {
+   "group": "PackedEarth",
+   "from": 4
   }
  ]
 }

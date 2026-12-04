@@ -69,7 +69,40 @@ namespace Rpg.Soundwell
         SaltStall = 12,
         SaltSacks = 13,
         Crates = 14,
-        LanternPost = 15
+        LanternPost = 15,
+        // Red Salt harbor dressing (RedSaltHarborDressing): the tiles under a
+        // building or prop (blocked, drawn like the quay, cobbles or earth
+        // around them), the market's salt-dusted cobbles and packed-earth lanes.
+        Footprint = 16,
+        SaltCobble = 17,
+        PackedEarth = 18,
+        CobbleFootprint = 19,
+        EarthFootprint = 20
+    }
+
+    /// <summary>
+    /// A sprite from the Linchao day atlas standing on a map (a house, a
+    /// stall, a lantern pole). It is centred on its footprint, its base on
+    /// the footprint's bottom edge; a footprint of zero size blocks nothing
+    /// (a boat on the water): the sprite is centred on column X with its
+    /// base on row Y.
+    /// </summary>
+    public readonly struct RpgMapDecor
+    {
+        public RpgMapDecor(string sprite, int x, int y, int width, int height)
+        {
+            Sprite = sprite;
+            X = x;
+            Y = y;
+            Width = width;
+            Height = height;
+        }
+
+        public string Sprite { get; }
+        public int X { get; }
+        public int Y { get; }
+        public int Width { get; }
+        public int Height { get; }
     }
 
     public readonly struct RpgMapZone
@@ -308,13 +341,17 @@ namespace Rpg.Soundwell
         public IReadOnlyList<RpgMapZone> Districts { get; }
         public IReadOnlyList<RpgMapTriggerAnchor> Triggers { get; }
         public IReadOnlyList<RpgLight2DAnchor> PointLights { get; }
+        /// <summary>Buildings, stalls and props drawn over the tiles.</summary>
+        public IReadOnlyList<RpgMapDecor> Decor { get; }
         public Color GlobalLightColor { get; }
         public float GlobalLightIntensity { get; }
 
         private RedSaltHarborMapLayout(int width, int height, HarborTileKind[,] tiles,
             Vector2Int playerSpawn, IReadOnlyList<RpgMapZone> districts,
-            IReadOnlyList<RpgMapTriggerAnchor> triggers, IReadOnlyList<RpgLight2DAnchor> pointLights)
+            IReadOnlyList<RpgMapTriggerAnchor> triggers, IReadOnlyList<RpgLight2DAnchor> pointLights,
+            IReadOnlyList<RpgMapDecor> decor)
         {
+            Decor = decor;
             Width = width;
             Height = height;
             Tiles = tiles;
@@ -334,9 +371,27 @@ namespace Rpg.Soundwell
                 case HarborTileKind.QuayStone:
                 case HarborTileKind.BridgePlank:
                 case HarborTileKind.BridgeCable:
+                case HarborTileKind.SaltCobble:
+                case HarborTileKind.PackedEarth:
                     return true;
                 default:
                     return false;
+            }
+        }
+
+        /// <summary>The blocked tile under a decor, drawn like its ground.</summary>
+        public static HarborTileKind FootprintFor(HarborTileKind ground)
+        {
+            switch (ground)
+            {
+                case HarborTileKind.SaltCobble:
+                case HarborTileKind.CobbleFootprint:
+                    return HarborTileKind.CobbleFootprint;
+                case HarborTileKind.PackedEarth:
+                case HarborTileKind.EarthFootprint:
+                    return HarborTileKind.EarthFootprint;
+                default:
+                    return HarborTileKind.Footprint;
             }
         }
 
@@ -363,16 +418,11 @@ namespace Rpg.Soundwell
                 }
             }
 
-            // Moored shallow tender in water south of the landing berth.
-            tiles[16, 17] = HarborTileKind.TenderBoat;
-            tiles[18, 19] = HarborTileKind.MooringPost;
-            tiles[28, 19] = HarborTileKind.MooringPost;
-            // Decorative stall props placed adjacent to (not on top of) trigger tiles.
-            tiles[84, 33] = HarborTileKind.RepairStall;
-            tiles[76, 59] = HarborTileKind.SaltStall;
-            tiles[79, 59] = HarborTileKind.SaltSacks;
-            tiles[50, 29] = HarborTileKind.LanternPost;
-            tiles[118, 25] = HarborTileKind.LanternPost;
+            // Wharf, piers, basin and slip, the ground districts, tile props,
+            // and the buildings and props with their footprints (generated
+            // by tools/art/redsalt_harbor_layout.py).
+            var decor = new List<RpgMapDecor>();
+            RedSaltHarborDressing.Apply(tiles, decor);
 
             var districts = new[]
             {
@@ -395,16 +445,33 @@ namespace Rpg.Soundwell
             };
 
             Color harborLantern = new Color(1.0f, 0.80f, 0.48f, 1f);
+            Color brazierFire = new Color(1.0f, 0.62f, 0.30f, 1f);
             var lights = new[]
             {
                 new RpgLight2DAnchor("light.harbor-berth", new Vector2Int(18, 20), 9f, 0.95f, harborLantern),
                 new RpgLight2DAnchor("light.harbor-seran", new Vector2Int(50, 29), 8f, 0.90f, harborLantern),
                 new RpgLight2DAnchor("light.harbor-repair", new Vector2Int(84, 33), 8.5f, 0.95f, harborLantern),
-                new RpgLight2DAnchor("light.harbor-market", new Vector2Int(76, 59), 10f, 1.0f, harborLantern)
+                new RpgLight2DAnchor("light.harbor-market", new Vector2Int(76, 59), 10f, 1.0f, harborLantern),
+                // The lit route a player follows: the wharf lamps, Salt
+                // Avenue, the market braziers, the mine road and the mole.
+                new RpgLight2DAnchor("light.harbor-wharf-west", new Vector2Int(24, 21), 6f, 0.75f, harborLantern),
+                new RpgLight2DAnchor("light.harbor-wharf-east", new Vector2Int(112, 21), 6f, 0.75f, harborLantern),
+                new RpgLight2DAnchor("light.harbor-fisher", new Vector2Int(118, 25), 6.5f, 0.85f, harborLantern),
+                new RpgLight2DAnchor("light.harbor-avenue-south", new Vector2Int(76, 28), 7f, 0.80f, harborLantern),
+                new RpgLight2DAnchor("light.harbor-avenue-north", new Vector2Int(76, 38), 7f, 0.80f, harborLantern),
+                new RpgLight2DAnchor("light.harbor-market-sw", new Vector2Int(53, 43), 6f, 0.85f, brazierFire),
+                new RpgLight2DAnchor("light.harbor-market-se", new Vector2Int(99, 43), 6f, 0.85f, brazierFire),
+                new RpgLight2DAnchor("light.harbor-market-nw", new Vector2Int(53, 62), 6f, 0.85f, brazierFire),
+                new RpgLight2DAnchor("light.harbor-market-ne", new Vector2Int(99, 62), 6f, 0.85f, brazierFire),
+                new RpgLight2DAnchor("light.harbor-stage", new Vector2Int(80, 52), 6f, 0.80f, harborLantern),
+                new RpgLight2DAnchor("light.harbor-mine-road", new Vector2Int(70, 76), 7f, 0.85f, harborLantern),
+                new RpgLight2DAnchor("light.harbor-mole", new Vector2Int(125, 5), 6f, 0.85f, harborLantern),
+                new RpgLight2DAnchor("light.harbor-west-quarter", new Vector2Int(25, 65), 6f, 0.70f, harborLantern),
+                new RpgLight2DAnchor("light.harbor-east-quarter", new Vector2Int(116, 55), 6f, 0.70f, harborLantern)
             };
 
             return new RedSaltHarborMapLayout(width, height, tiles,
-                new Vector2Int(16, 24), districts, triggers, lights);
+                new Vector2Int(16, 24), districts, triggers, lights, decor);
         }
     }
 

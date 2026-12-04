@@ -472,6 +472,10 @@ namespace Rpg.Soundwell
                     return new Color32(146, 112, 76, 255);
                 case HarborTileKind.QuayStone:
                     return new Color32(82, 88, 98, 255);
+                case HarborTileKind.SaltCobble:
+                    return new Color32(118, 100, 84, 255);
+                case HarborTileKind.PackedEarth:
+                    return new Color32(96, 84, 62, 255);
                 case HarborTileKind.Brazier:
                     return new Color32(230, 146, 62, 255);
                 default:
