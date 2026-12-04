@@ -7,11 +7,13 @@ namespace Rpg.Soundwell
     /// <summary>
     /// Non-blocking pixel-art party vitals &amp; resonance HUD ribbon with trailing-damage
     /// ghost bar decay, low-HP heartbeat pulse, heal flash, and portrait-safe layout clamping.
+    /// Stays inactive until real vitals are synced via SetVitals so it never displays placeholder
+    /// stats or overlaps unrelated HUD elements during title or exploration smoke frames.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class RpgPartyVitalsRibbonDirector : MonoBehaviour
     {
-        private const int OverlaySortingOrder = 540;
+        private const int OverlaySortingOrder = 155;
         private const float DefaultPanelWidth = 228f;
         private const float CompactPanelWidth = 176f;
         private const float PanelHeight = 64f;
@@ -22,6 +24,7 @@ namespace Rpg.Soundwell
         private const float TrailDecaySpeed = 0.55f;
         private const float HealFlashDuration = 0.42f;
         private const float FadeSpeed = 7.5f;
+        private const float ContextPollInterval = 0.35f;
 
         private static readonly Color FrameBorderColor = new Color(0.84f, 0.72f, 0.46f, 0.94f);
         private static readonly Color FrameInnerColor = new Color(0.08f, 0.10f, 0.15f, 0.88f);
@@ -92,6 +95,7 @@ namespace Rpg.Soundwell
         private float trailHoldTimer;
         private float healFlashTimer;
         private float pulseClock;
+        private float pollTimer;
         private float currentAlpha;
         private float lastViewportWidth = -1f;
         private float lastViewportHeight = -1f;
@@ -143,11 +147,6 @@ namespace Rpg.Soundwell
             {
                 instance = this;
             }
-
-            EnsureVisuals();
-            RefreshLocalizedLabels(force: true);
-            ApplyLayout(Screen.width, Screen.height);
-            ApplyBarVisuals();
         }
 
         private void OnDestroy()
@@ -162,12 +161,23 @@ namespace Rpg.Soundwell
 
         private void LateUpdate()
         {
-            if (!Application.isPlaying)
+            if (!Application.isPlaying || (!hasExplicitVitals && currentAlpha <= 0.001f))
             {
                 return;
             }
 
-            AdvanceSimulation(Time.unscaledDeltaTime, Screen.width, Screen.height);
+            float dt = Mathf.Clamp(Time.unscaledDeltaTime, 0f, 0.05f);
+            pollTimer -= dt;
+            if (pollTimer <= 0f)
+            {
+                pollTimer = ContextPollInterval;
+                if (hasExplicitVitals && !IsGameplayOrBattleActive())
+                {
+                    ClearOverride();
+                }
+            }
+
+            AdvanceSimulation(dt, Screen.width, Screen.height);
         }
 
         /// <summary>
@@ -211,22 +221,18 @@ namespace Rpg.Soundwell
             displayedResonanceRatio = Mathf.Clamp01((float)safeRes / safeMaxRes);
             customActorName = string.IsNullOrWhiteSpace(actorDisplayName) ? string.Empty : actorDisplayName.Trim();
             hasExplicitVitals = true;
+            pollTimer = ContextPollInterval;
 
             RefreshLocalizedLabels(force: true);
             ApplyBarVisuals();
         }
 
         /// <summary>
-        /// Clears the ribbon as soon as its authoritative vitals source is gone.
+        /// Clears explicit vitals override and hides the ribbon cleanly.
         /// </summary>
         public void ClearOverride()
         {
             hasExplicitVitals = false;
-            currentAlpha = 0f;
-            if (rootGroup != null)
-                rootGroup.alpha = 0f;
-            if (overlayCanvas != null)
-                overlayCanvas.gameObject.SetActive(false);
             customActorName = string.Empty;
             trailHoldTimer = 0f;
             healFlashTimer = 0f;
@@ -238,6 +244,11 @@ namespace Rpg.Soundwell
         /// </summary>
         public void AdvanceSimulation(float deltaTime, float viewportWidth, float viewportHeight)
         {
+            if (!hasExplicitVitals && overlayCanvas == null)
+            {
+                return;
+            }
+
             EnsureVisuals();
 
             float dt = SanitizeFinite(deltaTime, 0f, 0f, 0.25f);
@@ -247,8 +258,6 @@ namespace Rpg.Soundwell
             RefreshLocalizedLabels(force: false);
             ApplyLayout(safeWidth, safeHeight);
 
-            // A visible room or encounter is not a vitals source. Leave
-            // placeholder values hidden until an authoritative caller sets them.
             bool shouldShow = hasExplicitVitals;
             float targetAlpha = shouldShow ? 1f : 0f;
             if (dt > 0f)
@@ -303,6 +312,9 @@ namespace Rpg.Soundwell
 
         public void CleanupVisuals()
         {
+            hasExplicitVitals = false;
+            currentAlpha = 0f;
+
             if (overlayCanvas != null)
             {
                 DestroyImmediateOrRuntime(overlayCanvas.gameObject);
@@ -327,6 +339,38 @@ namespace Rpg.Soundwell
             DestroyAsset(ref bellTexture);
         }
 
+        private static bool IsGameplayOrBattleActive()
+        {
+            if (RpgStageWorld.FindVisibleWorld() != null)
+            {
+                return true;
+            }
+
+            foreach (OrkRoleEncounter roleEncounter in UnityEngine.Object.FindObjectsByType<OrkRoleEncounter>())
+            {
+                if (roleEncounter != null && roleEncounter.isActiveAndEnabled && roleEncounter.IsActive)
+                {
+                    return true;
+                }
+            }
+
+            foreach (WhitewaterDefenseEncounter defenseEncounter in UnityEngine.Object.FindObjectsByType<WhitewaterDefenseEncounter>())
+            {
+                if (defenseEncounter == null || !defenseEncounter.isActiveAndEnabled || !defenseEncounter.IsActive)
+                {
+                    continue;
+                }
+
+                OrkPartyBridge party = defenseEncounter.GetComponent<OrkPartyBridge>();
+                if (party != null && party.BattleInProgress)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
         private void EnsureVisuals()
         {
             if (overlayCanvas != null)
@@ -339,6 +383,7 @@ namespace Rpg.Soundwell
 
             overlayCanvas = canvasGo.AddComponent<Canvas>();
             overlayCanvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            overlayCanvas.overrideSorting = true;
             overlayCanvas.sortingOrder = OverlaySortingOrder;
             overlayCanvas.pixelPerfect = true;
 
