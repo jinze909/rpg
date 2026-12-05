@@ -8,6 +8,21 @@ namespace Rpg.Tests.Editor
     public sealed class RpgLiveSceneTransitionCurtainAndAreaCrestOverhaulTests
     {
         [Test]
+        public void ArrivalPlaqueUsesSavedBilingualSoundwellTitle()
+        {
+            var resolve = typeof(RpgLiveSceneTransitionCurtainAndAreaCrestOverhaul).GetMethod(
+                "ResolveLocalizedAreaDisplayName",
+                System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic);
+            Assert.That(resolve, Is.Not.Null);
+            var en = SoundwellUiLocalization.Get("hud.title", SoundwellUiLocalization.English);
+            var zh = SoundwellUiLocalization.Get("hud.title", SoundwellUiLocalization.Chinese);
+            Assert.That(en, Is.Not.EqualTo(zh));
+            Assert.That(resolve.Invoke(null, new object[] { "SoundwellTrial", SoundwellUiLocalization.English }), Is.EqualTo(en));
+            Assert.That(resolve.Invoke(null, new object[] { "SoundwellTrial", SoundwellUiLocalization.Chinese }), Is.EqualTo(zh));
+            Assert.That(resolve.Invoke(null, new object[] { "Bootstrap", SoundwellUiLocalization.Chinese }), Is.EqualTo(string.Empty));
+        }
+
+        [Test]
         public void TitleAndEntryScenesNeverShowCurtainOrAreaPlaque()
         {
             Assert.That(RpgLiveSceneTransitionCurtainAndAreaCrestOverhaul.IsTitleOrEntryScene("TitleScreen"), Is.True);
