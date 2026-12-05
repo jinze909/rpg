@@ -70,7 +70,17 @@ namespace Rpg.Soundwell
             // Detect live battle exchange updates from the active combat HUD without
             // interfering with ORK turn order or combat calculations.
             string exchange = FindActiveBattleExchangeText();
-            if (string.IsNullOrEmpty(exchange) || exchange == lastObservedExchange)
+            if (string.IsNullOrEmpty(exchange))
+                return;
+
+            // Record the initial opening banner without firing a slash on frame 1.
+            if (lastObservedExchange == null)
+            {
+                lastObservedExchange = exchange;
+                return;
+            }
+
+            if (exchange == lastObservedExchange)
                 return;
 
             lastObservedExchange = exchange;
@@ -372,7 +382,7 @@ namespace Rpg.Soundwell
                 return;
 
             if (deltaTime > 0f)
-                elapsed += Mathf.Min(deltaTime, 0.15f);
+                elapsed += deltaTime;
 
             float t = Mathf.Clamp01(elapsed / duration);
             if (arcRenderer != null)
@@ -411,7 +421,7 @@ namespace Rpg.Soundwell
 
         private void Update()
         {
-            StepEffect(Time.unscaledDeltaTime);
+            StepEffect(Mathf.Min(Time.unscaledDeltaTime, 0.15f));
         }
 
         private static void GetStyleColors(
