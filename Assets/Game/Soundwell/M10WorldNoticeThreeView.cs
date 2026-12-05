@@ -101,14 +101,14 @@ namespace Rpg.Soundwell
             Font font = SoundwellUiLocalization.PresentationFont(latinFont);
             heading.font = notice.font = acknowledgeLabel.font = font;
             heading.text = zh
-                ? "M10 · 第三则预兆／临潮渡口"
-                : "M10 · THIRD OMEN / LINCHAO FERRY";
+                ? "临潮渡口 · 新告示"
+                : "LINCHAO FERRY · A NEW NOTICE";
             notice.text = zh
-                ? "临潮渡口贴出第三则预兆告示。\n纸上只有一句：“桥在我在。”落款：陆钧。\n有人念了一遍，又把纸角压平。\n十二年前，你在这座桥上喊的是借绳子。"
-                : "A third omen is posted at Linchao Ferry.\nThe notice carries one line: “I am the bridge; I am here.” Signed Lu Jun.\nSomeone reads it aloud and presses the paper flat.\nTwelve years ago, what you called across this bridge was a request for rope.";
+                ? "清晨。渡口的告示栏上贴出一张新告示，墨还没干透。\n最上面四个大字：桥在我在。下面是征召的条款，落款是陆钧。\n早起赶船的人停下来。有人把那四个字念了一遍，念得很慢，像在念一块碑。\n十二年前，你在桥上喊的不是这句。你喊的是：谁带了多余的绳子。"
+                : "Dawn. A new notice on the ferry board, the ink still wet.\nA call to arms, headed: While the bridge stands, so do I. Signed, Lu Jun.\nSomeone reads it aloud, slowly, like reading a gravestone.\nTwelve years ago you shouted something else on that bridge: who brought spare rope?";
             acknowledgeLabel.text = zh
-                ? "记下告示 · 前往镜湾"
-                : "Record notice · Continue to Mirror Bay";
+                ? "记下这四个字，去镜湾"
+                : "Remember the words; sail for Jingwan";
             acknowledgeButton.gameObject.SetActive(!delivered);
             acknowledgeButton.interactable = !delivered && !acknowledging;
             if (!delivered && !acknowledging)

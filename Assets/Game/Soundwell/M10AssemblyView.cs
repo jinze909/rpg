@@ -169,11 +169,11 @@ namespace Rpg.Soundwell
             switch (session.Phase)
             {
                 case M10AssemblyPhase.NoticeAndArrival:
-                    heading.text = zh ? "第三张告示 · 临潮渡口" : "THE THIRD NOTICE · LINCHAO FERRY";
+                    heading.text = zh ? "北上镜湾" : "NORTH TO JINGWAN";
                     body.text = zh
-                        ? "清晨。临潮渡口的告示栏上贴出一张新告示，墨还没干透。最上面四个大字：桥在我在。落款是陆钧。\n赶船的人在告示前停下来。有人把那四个字念了一遍，念得很慢，像在念一块碑。\n十二年前，你在桥上喊的不是这句。你喊的是：谁带了多余的绳子。\n船头劈开海面往北走。镜湾的泊位已经看得见了，一排一排的桅杆，比临潮的密得多。"
-                        : "Dawn. A new notice goes up on the Linchao ferry board, the ink still wet. Across the top, in large characters: While the bridge stands, so do I. Signed: Lu Jun.\nPeople on their way to the boats stop in front of it. Someone reads the words aloud, slowly, the way you would read a gravestone.\nTwelve years ago, that is not what you shouted on the bridge. You shouted: who brought spare rope?\nThe ferry cuts north. Jingwan's berths come into view, row after row of masts, packed far tighter than Linchao's.";
-                    ShowChoice(0, zh ? "上船，去镜湾" : "Board the ferry for Jingwan");
+                        ? "清晨。东岸接驳船往北走，船头劈开海面。你站在船舷边，渡口那张告示上的四个字还在眼前：桥在我在。落款，陆钧。\n十二年前，你在桥上喊的不是这句。\n镜湾的泊位已经看得见了，一排一排的桅杆，比临潮的密得多。"
+                        : "Morning. The east-shore ferry heads north, its bow splitting the sea. You stand at the rail, the words from the ferry notice still in front of your eyes: While the bridge stands, so do I. Signed, Lu Jun.\nTwelve years ago, that is not what you shouted on the bridge.\nJingwan's berths come into view, row after row of masts, packed far tighter than Linchao's.";
+                    ShowChoice(0, zh ? "在镜湾靠岸，去会盟" : "Land at Jingwan for the assembly");
                     FocusFirstInteractable();
                     break;
 
