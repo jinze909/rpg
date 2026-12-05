@@ -86,7 +86,7 @@ namespace Rpg.Tests.Editor
 
                 Assert.That(sequence.AskedAboutShenLi, Is.False,
                     "Opening choice: " + choice);
-                Assert.That(beat.Text, Does.Contain("你：沈砾呢？"));
+                Assert.That(beat.Text, Does.Contain("你：“沈砾呢？”"));
                 Assert.That(beat.Text, Does.Not.Contain("那四十一个人里，有她吗？"));
             }
         }
