@@ -64,6 +64,38 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void CloudShadowsHideDuringDirectCombatEvenWhenTheMoverRemains()
+        {
+            var host = new GameObject("CloudShadowsCombatTransitionTest");
+            try
+            {
+                var shadows = host.AddComponent<RpgLiveSkyCloudShadowsAndCoastalDriftOverhaul>();
+                shadows.ApplyExplorationVisibility(hasExplorationMover: true, directBattleActive: false);
+                Assert.That(shadows.IsExplorationActive, Is.True);
+                var sprites = host.GetComponentsInChildren<SpriteRenderer>(true);
+                Assert.That(sprites.Length, Is.EqualTo(RpgLiveSkyCloudShadowsAndCoastalDriftOverhaul.CloudShadowCount));
+
+                shadows.ApplyExplorationVisibility(hasExplorationMover: true, directBattleActive: true);
+                Assert.That(shadows.IsExplorationActive, Is.False);
+                Vector2 offset = shadows.GetCloudOffsetAt(0);
+                shadows.StepCloudDrift(Vector3.zero, 1f);
+                Assert.That(shadows.GetCloudOffsetAt(0), Is.EqualTo(offset));
+                foreach (SpriteRenderer sprite in sprites)
+                    Assert.That(sprite.enabled, Is.False);
+
+                shadows.ApplyExplorationVisibility(hasExplorationMover: true, directBattleActive: false);
+                Assert.That(shadows.IsExplorationActive, Is.True);
+                foreach (SpriteRenderer sprite in sprites)
+                    Assert.That(sprite.enabled, Is.True);
+            }
+            finally
+            {
+                Object.DestroyImmediate(host);
+                RpgLiveSkyCloudShadowsAndCoastalDriftOverhaul.ReleaseCachedSprites();
+            }
+        }
+
+        [Test]
         public void WrapCoordinateWrapsSymmetricallyAcrossPositiveAndNegativeBounds()
         {
             Assert.That(RpgLiveSkyCloudShadowsAndCoastalDriftOverhaul.WrapCoordinate(20f, 18f), Is.EqualTo(-16f).Within(0.001f));

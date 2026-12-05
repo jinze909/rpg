@@ -8,7 +8,7 @@ namespace Rpg.Soundwell
     /// Live 2D pixel-dithered drifting sky cloud shadows over exploration scenes.
     /// Pure URP 2D SpriteRenderer (FilterMode.Point, zero IMGUI), automatically wrapped around
     /// the active exploration camera and completely hidden outside exploration scenes
-    /// (PartyMovement2D == null) so Title/Entry and portrait smoke frames remain untouched.
+    /// so Title/Entry and active Soundwell combat are not covered by the exploration layer.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class RpgLiveSkyCloudShadowsAndCoastalDriftOverhaul : MonoBehaviour
@@ -231,8 +231,17 @@ namespace Rpg.Soundwell
 
         private void RefreshExplorationActive()
         {
-            bool active = FindFirstObjectByType<PartyMovement2D>() != null;
-            SetExplorationActive(active);
+            var mover = FindFirstObjectByType<PartyMovement2D>();
+            var trial = mover != null ? FindFirstObjectByType<TrialFlowController>() : null;
+            bool directBattleActive = trial != null &&
+                trial.gameObject.scene == mover.gameObject.scene &&
+                trial.DirectCombatStarted && !trial.DirectCombatComplete;
+            ApplyExplorationVisibility(mover != null, directBattleActive);
+        }
+
+        public void ApplyExplorationVisibility(bool hasExplorationMover, bool directBattleActive)
+        {
+            SetExplorationActive(hasExplorationMover && !directBattleActive);
         }
 
         private void SetCloudsVisible(bool visible)
