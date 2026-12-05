@@ -83,6 +83,122 @@ namespace Rpg.Tests.Editor
             }
         }
 
+        [Test]
+        public void NarrowStatusHudRendersBothLiveReadoutsAt320By800()
+        {
+            var root = new GameObject("Portrait status render probe");
+            var driver = root.AddComponent<RpgMapRuntimeDriver>();
+            RpgMapStatusOverlayHud hud = null;
+            try
+            {
+                driver.Initialize(overrideMap: RpgWorldMapId.RedSaltHarbor, overrideTileSlices: new Sprite[] { null });
+                hud = new RpgMapStatusOverlayHud(root.transform);
+                Assert.That(hud.SyncFromDriver(driver), Is.True);
+                Assert.That(hud.EnvironmentReadout, Is.Not.Empty);
+                Assert.That(hud.WaypointAndEconomyReadout, Does.Contain("探索度"));
+                hud.LayoutForViewportAspect(320f / 800f);
+                // Geometry and live text are checked even without a graphics device.
+                if (SystemInfo.graphicsDeviceType != UnityEngine.Rendering.GraphicsDeviceType.Null)
+                {
+                    // The real map driver also creates canvases under this test
+                    // root. Capture the status HUD, never the first arbitrary UI.
+                    Transform statusRoot = root.transform.Find("MapStatusOverlayHud");
+                    Assert.That(statusRoot, Is.Not.Null, "The live status HUD root was not found.");
+                    Canvas canvas = statusRoot.GetComponent<Canvas>();
+                    Assert.That(canvas, Is.Not.Null);
+                    CapturePortraitStatusRows(canvas);
+                }
+            }
+            finally
+            {
+                hud?.Dispose();
+                driver.Shutdown();
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        private static void CapturePortraitStatusRows(Canvas canvas)
+        {
+            const int width = 320;
+            const int height = 800;
+            const int layer = 31;
+            var scaler = canvas.GetComponent<CanvasScaler>();
+            var cameraObject = new GameObject("Portrait status evidence camera", typeof(Camera));
+            var camera = cameraObject.GetComponent<Camera>();
+            var target = RenderTexture.GetTemporary(width, height, 24);
+            var oldActive = RenderTexture.active;
+            Texture2D frame = null;
+            try
+            {
+                // Only this disposable test canvas is moved to the evidence layer.
+                foreach (var node in canvas.GetComponentsInChildren<Transform>(true))
+                    node.gameObject.layer = layer;
+                camera.enabled = false;
+                camera.targetTexture = target;
+                camera.clearFlags = CameraClearFlags.SolidColor;
+                camera.backgroundColor = Color.black;
+                camera.cullingMask = 1 << layer;
+                camera.orthographic = true;
+                camera.transform.position = new Vector3(0f, 0f, -10f);
+                canvas.renderMode = RenderMode.ScreenSpaceCamera;
+                canvas.worldCamera = camera;
+                canvas.planeDistance = 1f;
+                float scale = Mathf.Min(width / scaler.referenceResolution.x, height / scaler.referenceResolution.y);
+                scaler.enabled = false;
+                canvas.scaleFactor = scale;
+                Canvas.ForceUpdateCanvases();
+                camera.Render();
+
+                RenderTexture.active = target;
+                frame = new Texture2D(width, height, TextureFormat.RGB24, false);
+                frame.ReadPixels(new Rect(0, 0, width, height), 0, 0);
+                frame.Apply();
+                RequireVisibleText(frame, camera, (RectTransform)canvas.transform.Find("EnvironmentStatusPanel"));
+                RequireVisibleText(frame, camera, (RectTransform)canvas.transform.Find("WaypointEconomyPanel"));
+                const string directory = "artifacts/p0/story";
+                System.IO.Directory.CreateDirectory(directory);
+                System.IO.File.WriteAllBytes(System.IO.Path.Combine(directory,
+                    "map-status-overlay-320x800-red-salt-harbor.png"), frame.EncodeToPNG());
+            }
+            finally
+            {
+                canvas.worldCamera = null;
+                canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+                scaler.enabled = true;
+                camera.targetTexture = null;
+                RenderTexture.active = oldActive;
+                RenderTexture.ReleaseTemporary(target);
+                if (frame != null)
+                    UnityEngine.Object.DestroyImmediate(frame);
+                UnityEngine.Object.DestroyImmediate(cameraObject);
+            }
+        }
+
+        private static void RequireVisibleText(Texture2D frame, Camera camera, RectTransform panel)
+        {
+            Assert.That(panel, Is.Not.Null, "The status canvas does not contain its expected panel.");
+            var corners = new Vector3[4];
+            panel.GetWorldCorners(corners);
+            Vector3 bottomLeft = camera.WorldToViewportPoint(corners[0]);
+            Vector3 topRight = camera.WorldToViewportPoint(corners[2]);
+            Assert.That(bottomLeft.x, Is.GreaterThanOrEqualTo(0f));
+            Assert.That(topRight.y, Is.LessThanOrEqualTo(1f));
+            int x0 = Mathf.Clamp(Mathf.CeilToInt(bottomLeft.x * frame.width) + 3, 0, frame.width);
+            int x1 = Mathf.Clamp(Mathf.FloorToInt(topRight.x * frame.width) - 3, 0, frame.width);
+            int y0 = Mathf.Clamp(Mathf.CeilToInt(bottomLeft.y * frame.height) + 2, 0, frame.height);
+            int y1 = Mathf.Clamp(Mathf.FloorToInt(topRight.y * frame.height) - 2, 0, frame.height);
+            int visibleTextPixels = 0;
+            for (int y = y0; y < y1; y++)
+            for (int x = x0; x < x1; x++)
+            {
+                Color pixel = frame.GetPixel(x, y);
+                if (pixel.r > 0.45f && pixel.g > 0.45f && pixel.b > 0.45f)
+                    visibleTextPixels++;
+            }
+            Assert.That(visibleTextPixels, Is.GreaterThan(12),
+                panel.name + " did not show visible ink in the portrait frame.");
+        }
+
         // Left and right edges of a fixed-size panel on a canvas this wide.
         private static Vector2 HorizontalExtent(RectTransform rect, float canvasWidth)
         {

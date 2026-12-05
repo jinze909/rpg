@@ -122,6 +122,9 @@ namespace Rpg.Soundwell
             if (OnLocation)
             {
                 pager = SoundwellDialoguePager.AttachScene(dialogue, heading, stageIcon, Refresh, "Qi Que", "祁雀");
+                // Each spoken line gets its own page, so the nameplate and
+                // portrait turn to Qi Que while she speaks.
+                pager.SpeakerPages = true;
                 pager.HoldChoices(progressButton);
             }
             Refresh();
@@ -173,16 +176,20 @@ namespace Rpg.Soundwell
             switch (night.Stage)
             {
                 case M02QiQueNightStage.AtWarehouse:
-                    progressLabel.text = chinese ? "走近祁雀" : "Approach Qi Que";
+                    progressLabel.text = night.DebtAlreadyKnown
+                        ? (chinese ? "不接，提起船贷" : "Don't take it; ask about the loan")
+                        : (chinese ? "走到她身边" : "Go over to her");
                     break;
                 case M02QiQueNightStage.ConfrontingDebt:
                     progressLabel.text = chinese ? "听她说完" : "Hear her out";
                     break;
                 case M02QiQueNightStage.OfferingCake:
-                    progressLabel.text = chinese ? "接下桂花糕，看海图" : "Take the cake and see the chart";
+                    progressLabel.text = night.DebtConfronted
+                        ? (chinese ? "看她摊开海图" : "Look at her chart")
+                        : (chinese ? "接下桂花糕，看海图" : "Take the cake and see the chart");
                     break;
                 case M02QiQueNightStage.ReviewingChart:
-                    progressLabel.text = chinese ? "记下提议，去见陆钧" : "Note her offer and visit Lu Jun";
+                    progressLabel.text = chinese ? "道声晚安，去海边见陆钧" : "Say goodnight; go see Lu Jun";
                     break;
                 default:
                     progressLabel.text = string.Empty;
