@@ -1397,6 +1397,19 @@ namespace Rpg.Tests.Editor
                 "The actual ORK battle must end and unlock the route without a test-side EndBattle.");
             Assert.That(party.BattleInProgress, Is.False,
                 "The natural ORK attack must release all battle participants.");
+            var celebration = RpgLiveCombatVictoryAndLevelUpBannerOverhaul.Instance;
+            Assert.That(celebration, Is.Not.Null);
+            Assert.That(celebration.IsCelebrationActive, Is.True,
+                "The real win transition must start the celebration before the controller yields.");
+            float effectDeadline = Time.realtimeSinceStartup + 1.5f;
+            while (celebration.CelebrationElapsed < 0.16f && Time.realtimeSinceStartup < effectDeadline)
+                yield return null;
+            var crown = celebration.transform.Find("VictoryCrownCrest")?.GetComponent<SpriteRenderer>();
+            Assert.That(crown, Is.Not.Null);
+            Assert.That(crown.enabled && crown.color.a > 0.2f, Is.True,
+                "An actual ORK victory must produce a visible crown, without a synthetic trigger.");
+            Assert.That(Mathf.Abs(crown.transform.position.x - trial.PlayerActor.position.x), Is.LessThan(0.1f));
+            SoundwellSmokeHost.Capture(trial, "soundwell-natural-ork-victory-crown");
             yield return null;
             Assert.That(battleHud.activeInHierarchy, Is.False,
                 "The battle-only HUD must disappear after ORK ends the encounter.");
