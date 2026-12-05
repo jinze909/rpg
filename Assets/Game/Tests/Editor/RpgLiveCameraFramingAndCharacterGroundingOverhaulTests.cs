@@ -8,6 +8,39 @@ namespace Rpg.Tests.Editor
     public sealed class RpgLiveCameraFramingAndCharacterGroundingOverhaulTests
     {
         [Test]
+        public void LiveZoomDoesNotConsumeMenuInput()
+        {
+            AssertOwnership(true, false, false, false);
+        }
+
+        [Test]
+        public void LiveZoomDoesNotConsumeTextEditingInput()
+        {
+            AssertOwnership(false, true, false, false);
+        }
+
+        [Test]
+        public void LiveZoomDoesNotConsumeUiScroll()
+        {
+            AssertOwnership(false, false, true, false);
+        }
+
+        [Test]
+        public void LiveZoomConsumesWorldInput()
+        {
+            AssertOwnership(false, false, false, true);
+        }
+
+        private static void AssertOwnership(bool menu, bool editing, bool ui, bool expected)
+        {
+            var method = typeof(RpgLiveCameraFramingAndCharacterGroundingOverhaul).GetMethod(
+                "CanConsumeZoomGesture",
+                System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic);
+            Assert.That(method, Is.Not.Null);
+            Assert.That(method.Invoke(null, new object[] { menu, editing, ui }), Is.EqualTo(expected));
+        }
+
+        [Test]
         public void ComputeComfortableLogicalSize_PullsBackOnDesktopWidescreen_AndSkipsCompactPortrait()
         {
             Vector2Int fhd = RpgLiveCameraFramingAndCharacterGroundingOverhaul.ComputeComfortableLogicalSize(1920, 1080, 1.0f);

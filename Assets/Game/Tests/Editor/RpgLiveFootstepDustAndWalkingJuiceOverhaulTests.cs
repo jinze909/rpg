@@ -30,6 +30,37 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void WorldBindingTargetsConfiguredActorsNotTheSharedTrialRoot()
+        {
+            var trial = new GameObject("Trial movement controller");
+            var leader = new GameObject("Leader on separate child", typeof(SpriteRenderer));
+            leader.transform.SetParent(trial.transform);
+            try
+            {
+                var settings = SoundwellPartyConfig.Load();
+                var mover = trial.AddComponent<PartyMovement2D>();
+                mover.Configure(leader.transform, settings);
+                var formation = trial.AddComponent<PartyFormationFollower>();
+                formation.Configure(leader.transform, trial.transform, settings);
+                var follower = formation.CreateFollower(1, "Walking follower", Vector2.left, Color.white);
+
+                RpgLiveFootstepDustAndWalkingJuiceOverhaul.BindActivePartyActors();
+                Assert.That(trial.GetComponent<RpgLiveActorFootstepDustEmitter>(), Is.Null);
+                Assert.That(leader.GetComponent<RpgLiveActorFootstepDustEmitter>(), Is.Not.Null);
+                Assert.That(follower.GetComponent<RpgLiveActorFootstepDustEmitter>(), Is.Null);
+
+                follower.SetActive(true);
+                RpgLiveFootstepDustAndWalkingJuiceOverhaul.BindActivePartyActors();
+                Assert.That(follower.GetComponent<RpgLiveActorFootstepDustEmitter>(), Is.Not.Null);
+                Assert.That(leader.GetComponents<RpgLiveActorFootstepDustEmitter>().Length, Is.EqualTo(1));
+            }
+            finally
+            {
+                Object.DestroyImmediate(trial);
+            }
+        }
+
+        [Test]
         public void EvaluateMovement_SpawnsPointFilteredDustPuffBehindFeetAfterStride()
         {
             var actorGo = new GameObject("StrideHeroTest", typeof(SpriteRenderer));

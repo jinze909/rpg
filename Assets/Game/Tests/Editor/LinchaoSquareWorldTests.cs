@@ -106,6 +106,14 @@ namespace Rpg.Tests.Editor
                 Assert.That(walk.PlaceAtCell(Marker(walk.World.Map, "player_start")), Is.True);
                 refresh.Invoke(walk, null);
                 Assert.That(badge.gameObject.activeSelf, Is.False, "Do not mislabel the original plaza.");
+
+                Assert.That(walk.PlaceAtCell(new Vector2Int(112, 17)), Is.True);
+                refresh.Invoke(walk, null);
+                Assert.That(badge.gameObject.activeSelf, Is.True);
+                walk.World.Dispose();
+                refresh.Invoke(walk, null);
+                Assert.That(badge.gameObject.activeSelf, Is.False, "A disposed map cannot keep a district badge.");
+                Assert.That(walk.HasArrived, Is.False, "A lost map cannot advance the story objective.");
             }
             finally
             {

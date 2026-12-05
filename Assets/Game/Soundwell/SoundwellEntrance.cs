@@ -98,6 +98,8 @@ namespace Rpg.Soundwell
 
             titleText = SoundwellView.AddLabel(canvas.transform, "SOUNDWELL SIGNAL TRIAL", 32,
                 new Color(0.86f, 0.93f, 0.97f), new Vector2(0f, 70f), new Vector2(520f, 48f));
+            // Only this heading is eligible for the title crest; other labels keep their generic name.
+            titleText.gameObject.name = "Soundwell entry title heading";
 
             var buttonObject = new GameObject("Enter Soundwell button",
                 typeof(RectTransform), typeof(Image), typeof(Button));

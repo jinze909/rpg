@@ -79,20 +79,23 @@ namespace Rpg.Soundwell
 
             PartyMovement2D[] heroes = FindObjectsByType<PartyMovement2D>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
             for (int i = 0; i < heroes.Length; i++)
-            {
-                if (AttachEmitter(heroes[i].gameObject))
+                if (BindVisibleActor(heroes[i].LeaderVisualActor))
                     bound++;
-            }
 
-            PartyFormationFollower[] followers = FindObjectsByType<PartyFormationFollower>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
-            for (int i = 0; i < followers.Length; i++)
+            PartyFormationFollower[] formations = FindObjectsByType<PartyFormationFollower>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
+            for (int i = 0; i < formations.Length; i++)
             {
-                if (AttachEmitter(followers[i].gameObject))
-                    bound++;
+                PartyFormationFollower formation = formations[i];
+                for (int slot = 1; slot < formation.FollowerSlotCount; slot++)
+                    if (BindVisibleActor(formation.FollowerVisualActor(slot)))
+                        bound++;
             }
 
             return bound;
         }
+
+        private static bool BindVisibleActor(GameObject actor) =>
+            actor != null && actor.activeInHierarchy && AttachEmitter(actor);
 
         public static bool AttachEmitter(GameObject actorObject)
         {
