@@ -40,7 +40,7 @@ namespace Rpg.Tests.Editor
                 view.GreetingWrenchButton.onClick.Invoke();
                 view.AdvanceButton.onClick.Invoke();
                 Assert.That(session.Stage, Is.EqualTo(M06ReunionStage.LetterHandoff));
-                Assert.That(view.Body.text, Does.Contain("已处理 0/3"));
+                Assert.That(view.Body.text, Does.Contain("三位收信人"));
 
                 Canvas canvas = root.GetComponentsInChildren<Canvas>(true)
                     .Single(item => item.gameObject.name == "M06 pump room reunion canvas");
@@ -48,12 +48,12 @@ namespace Rpg.Tests.Editor
 
                 view.TaoJiLetterButton.onClick.Invoke();
                 yield return null;
-                Assert.That(view.Body.text, Does.Contain("已处理 1/3"));
+                Assert.That(view.Body.text, Does.Contain("读了两遍"));
                 SoundwellSmokeHost.CaptureStoryCanvas(canvas, "m06-family-letter-handoff-progress-zh");
 
                 SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
                 yield return null;
-                Assert.That(view.Body.text, Does.Contain("1/3"));
+                Assert.That(view.Body.text, Does.Contain("reads it twice"));
                 SoundwellSmokeHost.CaptureStoryCanvas(canvas, "m06-family-letter-handoff-progress-en");
             }
             finally
