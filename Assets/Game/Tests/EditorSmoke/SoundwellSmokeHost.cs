@@ -435,6 +435,19 @@ namespace Rpg.Soundwell
                 Vector2.Distance((Vector2)surveyor.transform.position,
                     SoundwellTrial.SurveyorPosition) < 0.01f,
                 "Both physical plank options and the trapped surveyor must exist in the inner room.");
+            // Prefer the actual wet art on this player route over a synthetic
+            // puddle named only in the effect unit fixture.
+            var floor = trial.GetComponentsInChildren<SpriteRenderer>(true).Where(r =>
+                r.gameObject.name.StartsWith("Soundwell stone floor ", StringComparison.Ordinal) ||
+                r.gameObject.name.StartsWith("Soundwell floor puddle ", StringComparison.Ordinal)).ToArray();
+            var wetFloor = floor.Where(r =>
+                RpgLiveFootstepWaterRippleOverhaul.IsWetSurfaceName(r.gameObject.name)).ToArray();
+            Require(floor.Length == 14 * 7 && wetFloor.Length == 5 &&
+                wetFloor.All(r => r.sprite != null && r.sortingOrder == -4),
+                "The live stone floor must tag exactly its five rendered puddles, not dry ground.");
+            Require(wetFloor.Any(r =>
+                Vector2.Distance((Vector2)r.transform.localPosition, new Vector2(-1.5f, 1f)) < 0.01f),
+                "The real clue-lane puddle must be discoverable for footstep feedback.");
             Color initialBoard = upperBoard.color;
             Color initialLowerBoard = lowerBoard.color;
             var intentMarker = trial.GetComponentsInChildren<SpriteRenderer>(true)

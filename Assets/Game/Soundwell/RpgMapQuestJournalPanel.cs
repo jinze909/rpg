@@ -293,17 +293,24 @@ namespace Rpg.Soundwell
                     {
                         if (tracker.TrySetTrackedQuest(q.QuestId))
                         {
-                            var events = EventSystem.current;
-                            GameObject before = events != null ? events.currentSelectedGameObject : null;
-                            bool restoreFocus = before != null && questTrackButtons.TryGetValue(q.QuestId, out Button old) &&
-                                before == old.gameObject;
+                            BaseEventData focus = null;
+                            GameObject before = null;
+                            if (questTrackButtons.TryGetValue(q.QuestId, out Button old))
+                            {
+                                before = old.gameObject;
+                                focus = old.GetComponent<RpgMapJournalRowFocus>()?.SelectionOwner;
+                                if (focus != null && focus.selectedObject != before)
+                                    focus = null;
+                            }
+
                             onTrackedQuestChanged?.Invoke(q.QuestId);
                             Refresh();
-                            if (restoreFocus && EventSystem.current == events && !events.alreadySelecting &&
-                                (events.currentSelectedGameObject == null || events.currentSelectedGameObject == before) &&
+                            // Reuse the event source that actually selected the old row; the static
+                            // current EventSystem need not be the selected row's owner.
+                            if (focus != null && (focus.selectedObject == null || focus.selectedObject == before) &&
                                 questTrackButtons.TryGetValue(q.QuestId, out Button current) && CanInvoke(current))
                             {
-                                events.SetSelectedGameObject(current.gameObject);
+                                focus.selectedObject = current.gameObject;
                             }
                         }
                     });
@@ -524,7 +531,12 @@ namespace Rpg.Soundwell
     internal sealed class RpgMapJournalRowFocus : MonoBehaviour, ISelectHandler
     {
         internal Action Reveal { get; set; }
+        internal BaseEventData SelectionOwner { get; private set; }
 
-        public void OnSelect(BaseEventData eventData) => Reveal?.Invoke();
+        public void OnSelect(BaseEventData eventData)
+        {
+            SelectionOwner = eventData;
+            Reveal?.Invoke();
+        }
     }
 }
