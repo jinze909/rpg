@@ -606,8 +606,16 @@ namespace Rpg.Soundwell
                 if (injured != null)
                 {
                     StatusValue health = injured.Status[OrkPartyBridge.HealthStatusIndex];
-                    int healed = Mathf.Min(health.GetMaxValue(), health.GetValue() + 5);
+                    int beforeHeal = health.GetValue();
+                    int healed = Mathf.Min(health.GetMaxValue(), beforeHeal + 5);
                     health.SetValueAccess(healed, false, false, false, true, false, null);
+                    if (health.GetValue() > beforeHeal && injured.GameObject != null)
+                    {
+                        // Feedback follows committed ORK recovery, never a
+                        // full-health click or a rejected support action.
+                        RpgLiveCombatHealAndBuffAuraOverhaul.TriggerHealAura(
+                            injured.GameObject.transform.position, sortingOrder: 29);
+                    }
                     if (injuredIndex >= 0 && injuredIndex < roundStartPartyHp.Length)
                         roundStartPartyHp[injuredIndex] = healed;
                     SetExchange("支援队员完成包扎，受伤的伙伴恢复了体力。",

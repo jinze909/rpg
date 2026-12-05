@@ -74,6 +74,39 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void InvalidCoordinatesAndTimersNeverAllocateOrCorruptVisibleRipple()
+        {
+            var host = new GameObject("FootstepRippleInvalidInputHost");
+            try
+            {
+                var overhaul = host.AddComponent<RpgLiveFootstepWaterRippleOverhaul>();
+                Assert.That(overhaul.SpawnRipple(new Vector3(float.NaN, 1f, 0f)), Is.False);
+                Assert.That(overhaul.SpawnRipple(new Vector3(0f, float.PositiveInfinity, 0f)), Is.False);
+                Assert.That(overhaul.SpawnRipple(new Vector3(0f, 1f, float.NegativeInfinity)), Is.False);
+                Assert.That(overhaul.SpawnRipple(new Vector3(float.MaxValue, 1f, 0f)), Is.False);
+                Assert.That(overhaul.SpawnRipple(Vector3.zero, durationSeconds: float.NaN), Is.False);
+                Assert.That(overhaul.SpawnRipple(Vector3.zero, durationSeconds: float.PositiveInfinity), Is.False);
+                Assert.That(overhaul.PooledSlotCount, Is.Zero);
+
+                Assert.That(overhaul.SpawnRipple(Vector3.one, durationSeconds: 0.5f), Is.True);
+                var renderer = host.GetComponentInChildren<SpriteRenderer>(true);
+                float originalScale = renderer.transform.localScale.x;
+                overhaul.StepRipples(float.NaN);
+                overhaul.StepRipples(float.PositiveInfinity);
+                overhaul.StepRipples(-1f);
+                Assert.That(overhaul.ActiveRippleCount, Is.EqualTo(1));
+                Assert.That(renderer.transform.localScale.x, Is.EqualTo(originalScale));
+                overhaul.StepRipples(0.5f);
+                Assert.That(overhaul.ActiveRippleCount, Is.Zero);
+            }
+            finally
+            {
+                Object.DestroyImmediate(host);
+                RpgLiveFootstepWaterRippleOverhaul.ReleaseCachedSprites();
+            }
+        }
+
+        [Test]
         public void EvaluateQuantizedRippleAlphaDecreasesMonotonicallyToZero()
         {
             float start = RpgLiveFootstepWaterRippleOverhaul.EvaluateQuantizedRippleAlpha(0.0f);

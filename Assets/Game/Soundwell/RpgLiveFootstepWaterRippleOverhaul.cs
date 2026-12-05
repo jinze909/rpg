@@ -197,6 +197,11 @@ namespace Rpg.Soundwell
             int sortingOrder = RippleSortingOrder,
             float durationSeconds = DefaultRippleDurationSeconds)
         {
+            // Reject invalid input before reserving a slot or updating a Unity transform.
+            if (!IsFinite(worldPos.x * 16f) || !IsFinite(worldPos.y * 16f) ||
+                !IsFinite(worldPos.z) || !IsFinite(durationSeconds))
+                return false;
+
             RippleSlot slot = AcquireSlot();
             if (slot == null)
                 return false;
@@ -216,16 +221,20 @@ namespace Rpg.Soundwell
             return true;
         }
 
+        private static bool IsFinite(float value) => !float.IsNaN(value) && !float.IsInfinity(value);
+
         public void StepRipples(float deltaTime)
         {
+            if (!IsFinite(deltaTime) || deltaTime <= 0f)
+                return;
+
             for (int i = 0; i < pool.Count; i++)
             {
                 RippleSlot slot = pool[i];
                 if (!slot.Active)
                     continue;
 
-                if (deltaTime > 0f)
-                    slot.Elapsed += deltaTime;
+                slot.Elapsed += deltaTime;
 
                 float t = slot.Elapsed / slot.Duration;
                 if (t >= 1f)
