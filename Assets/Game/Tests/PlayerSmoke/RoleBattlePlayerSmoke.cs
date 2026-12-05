@@ -200,9 +200,24 @@ namespace Rpg.Soundwell
         {
             stage = "critical HP battle entry";
             Button entry = null;
-            while ((entry = GameObject.Find("Enter Soundwell button")?.GetComponent<Button>()) == null ||
-                !entry.IsInteractable())
+            string blocker = "the entry scene has not rendered";
+            float entryDeadline = Time.realtimeSinceStartup + 12f;
+            // Scene load and Button.interactable do not establish that its
+            // center can receive a pointer. Wait for the actual top raycast
+            // before clicking again; do not click through a blocking overlay.
+            while (Time.realtimeSinceStartup < entryDeadline)
+            {
+                entry = GameObject.Find("Enter Soundwell button")?.GetComponent<Button>();
+                if (CanRaycastEntryButton(entry, out blocker))
+                    break;
                 yield return null;
+            }
+            if (!CanRaycastEntryButton(entry, out blocker))
+            {
+                yield return Frame("critical-hp-entry-blocked");
+                Fail("The visible role battle entry never became clickable: " + blocker);
+                yield break;
+            }
             yield return Click(entry);
             while ((encounter = FindAnyObjectByType<OrkRoleEncounter>()) == null ||
                 !encounter.IsActive || encounter.View == null)
@@ -256,6 +271,30 @@ namespace Rpg.Soundwell
                 yield return null;
             Require(!warning.IsWarningActive, "The critical warning must clear on retreat.");
             Debug.Log("RPG_ROLE_CRITICAL_HP_PRESENTATION_VALIDATED 320x800 4/16");
+        }
+
+        private static bool CanRaycastEntryButton(Button button, out string blocker)
+        {
+            blocker = "missing button or live input module";
+            var system = EventSystem.current;
+            if (button == null || !button.IsInteractable() ||
+                !(system?.currentInputModule is InputSystemUIInputModule))
+                return false;
+            Canvas.ForceUpdateCanvases();
+            if (!FitScreen((RectTransform)button.transform, out var rect))
+            {
+                blocker = "the entry control is outside the viewport";
+                return false;
+            }
+            var hits = new List<RaycastResult>();
+            system.RaycastAll(new PointerEventData(system) { position = rect.center }, hits);
+            if (hits.Count == 0)
+            {
+                blocker = "no raycast target at the visible entry center";
+                return false;
+            }
+            blocker = hits[0].gameObject.name;
+            return hits[0].gameObject.GetComponentInParent<Button>() == button;
         }
 
         // Vanguard and breaker attack; support muffles the howl or bandages
