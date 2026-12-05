@@ -1039,8 +1039,13 @@ namespace Rpg.Tests.Editor
                 SoundwellTrial.SideBellStand), Is.LessThan(0.1f));
             trial.ApplyInput(Vector2.zero, true, false, false);
             Assert.That(trial.HasBellTarget, Is.True);
-            Canvas chime = trial.GetComponentsInChildren<Canvas>(true)
-                .Single(canvas => canvas.name == "RpgBellResonanceRippleDirector");
+            // The authored copper bell is a separate scene root, not a
+            // child of the trial's input controller GameObject.
+            Canvas chime = trial.gameObject.scene.GetRootGameObjects()
+                .SelectMany(sceneRoot => sceneRoot.GetComponentsInChildren<Canvas>(true))
+                .SingleOrDefault(canvas => canvas.name == "RpgBellResonanceRippleDirector");
+            Assert.That(chime, Is.Not.Null, "An accepted loud ring creates a chime on the authored bell.");
+            Assert.That(chime.transform.parent.name, Is.EqualTo("Copper bell and wet cloth"));
             Assert.That(chime.renderMode, Is.EqualTo(RenderMode.WorldSpace));
             Assert.That(chime.transform.position, Is.EqualTo((Vector3)trial.BellPosition),
                 "The chime must follow the real moved bell, not the original stand.");
