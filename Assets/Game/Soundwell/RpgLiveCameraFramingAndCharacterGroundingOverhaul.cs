@@ -3,6 +3,8 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.Rendering.Universal;
 using UnityEngine.SceneManagement;
+using UnityEngine.EventSystems;
+using UnityEngine.UI;
 
 namespace Rpg.Soundwell
 {
@@ -91,8 +93,19 @@ namespace Rpg.Soundwell
 
         private void PollLiveZoomInput()
         {
+            bool menuOwnsInput = SoundwellInputAdapter.IsEntryContextActive ||
+                                 SoundwellInputAdapter.IsUiContextActive;
+            if (menuOwnsInput || ComputeComfortableLogicalSize(Screen.width, Screen.height) == Vector2Int.zero)
+                return;
+
+            EventSystem events = EventSystem.current;
+            GameObject selected = events?.currentSelectedGameObject;
+            bool editingText = selected != null && selected.TryGetComponent<InputField>(out var field) &&
+                               field.isActiveAndEnabled && field.IsInteractable() && field.isFocused;
             Mouse mouse = Mouse.current;
-            if (mouse != null)
+            bool uiOwnsWheel = events != null && mouse != null &&
+                               events.IsPointerOverGameObject(mouse.deviceId);
+            if (mouse != null && CanConsumeZoomGesture(menuOwnsInput, editingText, uiOwnsWheel))
             {
                 float scrollY = mouse.scroll.ReadValue().y;
                 if (Mathf.Abs(scrollY) > 0.01f)
@@ -104,7 +117,7 @@ namespace Rpg.Soundwell
             }
 
             Keyboard kb = Keyboard.current;
-            if (kb != null)
+            if (kb != null && CanConsumeZoomGesture(menuOwnsInput, editingText, false))
             {
                 if (kb.leftBracketKey.wasPressedThisFrame)
                     targetZoomMultiplier = Mathf.Clamp(targetZoomMultiplier - 0.10f, MinZoomMultiplier, MaxZoomMultiplier);
@@ -113,6 +126,11 @@ namespace Rpg.Soundwell
                 else if (kb.backslashKey.wasPressedThisFrame)
                     targetZoomMultiplier = 1.0f;
             }
+        }
+
+        internal static bool CanConsumeZoomGesture(bool menuOwnsInput, bool editingText, bool uiOwnsGesture)
+        {
+            return !menuOwnsInput && !editingText && !uiOwnsGesture;
         }
 
         /// <summary>
