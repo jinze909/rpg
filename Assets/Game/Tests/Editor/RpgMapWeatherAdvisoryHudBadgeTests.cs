@@ -7,9 +7,14 @@ namespace Rpg.Tests.Editor
 {
     public sealed class RpgMapWeatherAdvisoryHudBadgeTests
     {
-        [TestCase(true)]
-        [TestCase(false)]
-        public void AllFourRegions_WeatherAdvisoryTextFitsAndDoesNotInterceptInput(bool chinese)
+        [Test]
+        public void AllFourRegions_WeatherAdvisoryTextFitsAndDoesNotInterceptInput()
+        {
+            VerifyWeatherCardLayout(chinese: true);
+            VerifyWeatherCardLayout(chinese: false);
+        }
+
+        private static void VerifyWeatherCardLayout(bool chinese)
         {
             var font = Resources.Load<Font>("Soundwell/Fonts/SoundwellChinese");
             Assert.IsNotNull(font);

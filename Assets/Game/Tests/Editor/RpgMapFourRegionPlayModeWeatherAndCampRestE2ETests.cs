@@ -8,9 +8,14 @@ namespace Rpg.Tests.Editor
 {
     public sealed class RpgMapFourRegionPlayModeWeatherAndCampRestE2ETests
     {
-        [TestCase(true)]
-        [TestCase(false)]
-        public void AllFourRegions_AmbientForecastRejectsInvalidClockAndRecoversInHud(bool chinese)
+        [Test]
+        public void AllFourRegions_AmbientForecastRejectsInvalidClockAndRecoversInHud()
+        {
+            VerifyInvalidClockRecovery(chinese: true);
+            VerifyInvalidClockRecovery(chinese: false);
+        }
+
+        private static void VerifyInvalidClockRecovery(bool chinese)
         {
             Assert.AreEqual(4, RpgExpandedWorldScale.AllSpecs.Count);
             foreach (var spec in RpgExpandedWorldScale.AllSpecs)
