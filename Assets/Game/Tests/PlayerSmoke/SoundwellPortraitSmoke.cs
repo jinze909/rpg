@@ -186,6 +186,15 @@ namespace Rpg.Soundwell
                 Fail("The real bell did not show its localized overhead prompt when in reach.");
                 yield break;
             }
+            var shadows = FindFirstObjectByType<RpgLiveSkyCloudShadowsAndCoastalDriftOverhaul>();
+            yield return WaitFor(() => shadows != null && shadows.IsExplorationActive);
+            if (shadows == null || !shadows.IsExplorationActive || shadows.CloudCount !=
+                RpgLiveSkyCloudShadowsAndCoastalDriftOverhaul.CloudShadowCount)
+            {
+                Fail("Cloud shadows did not activate during actual Soundwell exploration.");
+                yield break;
+            }
+            yield return new WaitForEndOfFrame();
             Capture(Path.ChangeExtension(screenshot, "explore.png"));
             events.SetSelectedGameObject(null);
             trial.PlayerActor.GetComponent<Rigidbody2D>().position = new Vector2(-0.55f, 0f);
@@ -204,6 +213,23 @@ namespace Rpg.Soundwell
                 Fail("The bell prompt leaked into the ORK encounter.");
                 yield break;
             }
+            yield return WaitFor(() => !shadows.IsExplorationActive);
+            var mover = FindFirstObjectByType<PartyMovement2D>();
+            if (mover == null || mover.gameObject.scene != trial.gameObject.scene ||
+                !trial.DirectCombatStarted || trial.DirectCombatComplete || shadows.IsExplorationActive)
+            {
+                Fail("The actual encounter must hide cloud shadows while the scene retains its mover.");
+                yield break;
+            }
+            foreach (var cloud in shadows.GetComponentsInChildren<SpriteRenderer>(true))
+            {
+                if (cloud.enabled)
+                {
+                    Fail("An exploration cloud renderer remained visible in actual Soundwell combat.");
+                    yield break;
+                }
+            }
+            Debug.Log("RPG_SOUNDWELL_CLOUD_SHADOW_COMBAT_HANDOFF_VALIDATED");
             Debug.Log("RPG_SOUNDWELL_BELL_PROMPT_VALIDATED");
             var readout = GameObject.Find("Soundwell ORK battle readout")
                 ?.GetComponent<UnityEngine.UI.Text>();
