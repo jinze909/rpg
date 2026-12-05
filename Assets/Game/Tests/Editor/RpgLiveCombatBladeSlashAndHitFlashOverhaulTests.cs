@@ -7,6 +7,34 @@ namespace Rpg.Tests.Editor
     public sealed class RpgLiveCombatBladeSlashAndHitFlashOverhaulTests
     {
         [Test]
+        public void RoleStrikeMotionStopsCleanlyWhenTheTargetIsRemoved()
+        {
+            var actor = new GameObject("Presenting actor");
+            var target = new GameObject("Disappearing target");
+            try
+            {
+                target.transform.position = new Vector3(3f, 0f, 0f);
+                var motion = typeof(OrkRoleEncounter).GetMethod("TryGetPresentationMotion",
+                    System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic);
+                Assert.That(motion, Is.Not.Null);
+                var args = new object[] { actor, target, false, Vector3.zero, 0f };
+                Assert.That(motion.Invoke(null, args), Is.True);
+                Assert.That(args[3], Is.EqualTo(Vector3.right));
+                Assert.That((float)args[4], Is.EqualTo(2.2f).Within(0.001f));
+
+                Object.DestroyImmediate(target);
+                Assert.That(motion.Invoke(null, args), Is.False);
+                Assert.That(args[3], Is.EqualTo(Vector3.zero));
+                Assert.That(args[4], Is.EqualTo(0f));
+            }
+            finally
+            {
+                if (target != null) Object.DestroyImmediate(target);
+                Object.DestroyImmediate(actor);
+            }
+        }
+
+        [Test]
         public void RoleImpactSkipsHealingInterruptedAttacksAndNonClawThreats()
         {
             Assert.That(RpgLiveCombatBladeSlashAndHitFlashOverhaul.TryResolveRoleImpactStyle(

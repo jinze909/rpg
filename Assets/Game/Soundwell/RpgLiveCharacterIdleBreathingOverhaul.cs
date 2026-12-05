@@ -71,20 +71,25 @@ namespace Rpg.Soundwell
 
         public static int BindActiveCharacters()
         {
-            PartyMovement2D hero = FindFirstObjectByType<PartyMovement2D>();
-            if (hero == null)
-                return 0;
-
             int attached = 0;
-            if (AttachBreather(hero.transform, 0f))
-                attached++;
-
-            PartyFollower2D[] followers = FindObjectsByType<PartyFollower2D>(
-                FindObjectsInactive.Exclude, FindObjectsSortMode.None);
-            for (int i = 0; i < followers.Length; i++)
+            var movers = FindObjectsByType<PartyMovement2D>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
+            foreach (PartyMovement2D mover in movers)
             {
-                if (AttachBreather(followers[i].transform, (i + 1) * 0.65f))
+                var hero = mover.LeaderVisualActor;
+                if (hero != null && AttachBreather(hero.transform, 0f))
                     attached++;
+            }
+
+            var formations = FindObjectsByType<PartyFormationFollower>(
+                FindObjectsInactive.Exclude, FindObjectsSortMode.None);
+            foreach (PartyFormationFollower formation in formations)
+            {
+                for (int slot = 1; slot < formation.FollowerSlotCount; slot++)
+                {
+                    var follower = formation.FollowerVisualActor(slot);
+                    if (follower != null && AttachBreather(follower.transform, slot * 0.65f))
+                        attached++;
+                }
             }
 
             return attached;
@@ -92,20 +97,26 @@ namespace Rpg.Soundwell
 
         public static bool AttachBreather(Transform actorRoot, float phaseOffset)
         {
-            if (actorRoot == null)
+            if (actorRoot == null || !actorRoot.gameObject.activeInHierarchy)
                 return false;
 
-            SpriteRenderer visual = actorRoot.GetComponentInChildren<SpriteRenderer>(false);
-            if (visual == null)
-                return false;
+            foreach (SpriteRenderer visual in actorRoot.GetComponentsInChildren<SpriteRenderer>(false))
+            {
+                Transform visualTf = visual.transform;
+                // Some follower sprites share the actor root. Scaling that
+                // transform would also change collision or ORK movement geometry.
+                if (visualTf == actorRoot || visualTf.GetComponentInChildren<Collider2D>(true) != null ||
+                    visualTf.GetComponentInChildren<Rigidbody2D>(true) != null)
+                    continue;
+                if (visualTf.GetComponent<RpgLiveCharacterIdleBreather>() != null)
+                    return false;
 
-            Transform visualTf = visual.transform;
-            if (visualTf.GetComponent<RpgLiveCharacterIdleBreather>() != null)
-                return false;
+                var breather = visualTf.gameObject.AddComponent<RpgLiveCharacterIdleBreather>();
+                breather.Bind(actorRoot, phaseOffset);
+                return true;
+            }
 
-            var breather = visualTf.gameObject.AddComponent<RpgLiveCharacterIdleBreather>();
-            breather.Bind(actorRoot, phaseOffset);
-            return true;
+            return false;
         }
     }
 

@@ -7,6 +7,31 @@ namespace Rpg.Tests.Editor
     public sealed class RpgLiveCharacterIdleBreathingOverhaulTests
     {
         [Test]
+        public void IdleBindingUsesConfiguredLeaderWithoutScalingTheActorRoot()
+        {
+            var trial = new GameObject("Idle movement controller");
+            var actor = new GameObject("Idle leader actor", typeof(SpriteRenderer));
+            actor.transform.SetParent(trial.transform);
+            try
+            {
+                var movement = trial.AddComponent<PartyMovement2D>();
+                movement.Configure(actor.transform, SoundwellPartyConfig.Load());
+                Assert.That(RpgLiveCharacterIdleBreathingOverhaul.AttachBreather(actor.transform, 0f), Is.False);
+                var child = new GameObject("Separate pose renderer", typeof(SpriteRenderer));
+                child.transform.SetParent(actor.transform);
+                RpgLiveCharacterIdleBreathingOverhaul.BindActiveCharacters();
+                Assert.That(trial.GetComponent<RpgLiveCharacterIdleBreather>(), Is.Null);
+                Assert.That(actor.GetComponent<RpgLiveCharacterIdleBreather>(), Is.Null);
+                Assert.That(child.GetComponent<RpgLiveCharacterIdleBreather>(), Is.Not.Null);
+                Assert.That(actor.transform.localScale, Is.EqualTo(Vector3.one));
+            }
+            finally
+            {
+                Object.DestroyImmediate(trial);
+            }
+        }
+
+        [Test]
         public void AttachBreatherIsIdempotentAndPreservesBaseScale()
         {
             var actor = new GameObject("HeroRoot");
