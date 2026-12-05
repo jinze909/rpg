@@ -49,7 +49,7 @@ namespace Rpg.Soundwell
         }
 
         private readonly List<EmitterSlot> _emitters = new List<EmitterSlot>(MaxEmitters);
-        private readonly HashSet<int> _trackedInstanceIds = new HashSet<int>();
+        private readonly HashSet<Transform> _trackedSources = new HashSet<Transform>();
         private float _elapsed;
         private float _scanTimer;
         private float _combatPollTimer;
@@ -276,19 +276,15 @@ namespace Rpg.Soundwell
                 return false;
             }
 
-            int id = source.GetInstanceID();
-            if (_trackedInstanceIds.Contains(id))
-            {
+            // Track the Transform itself; a hash is only a visual phase seed.
+            if (!_trackedSources.Add(source))
                 return false;
-            }
-
-            _trackedInstanceIds.Add(id);
 
             var slot = new EmitterSlot
             {
                 Source = source,
                 Offset = localOffset,
-                PhaseSeed = Mathf.Abs(id % 97) * 0.13f,
+                PhaseSeed = Mathf.Abs(source.GetHashCode() % 97) * 0.13f,
                 Puffs = new SpriteRenderer[PuffsPerEmitter]
             };
 
@@ -482,7 +478,7 @@ namespace Rpg.Soundwell
             }
 
             _emitters.Clear();
-            _trackedInstanceIds.Clear();
+            _trackedSources.Clear();
         }
 
         private static void DestroySlotPuffs(EmitterSlot slot)
