@@ -37,18 +37,18 @@ namespace Rpg.Tests.Editor
             view.InformantButton.onClick.Invoke();
             Assert.That(view.InformantVisited, Is.True);
             Assert.That(view.InformantButton.gameObject.activeSelf, Is.False);
-            Assert.That(view.Dialogue.text, Does.Contain("alternate landing lead"));
+            Assert.That(view.Dialogue.text, Does.Contain("only shows at low tide"));
             Assert.That(view.Encounter.Stage, Is.EqualTo(M03LuJunStage.VisitingVeterans));
             Assert.That(view.RollCallBeat, Is.Zero);
             Assert.That(view.AdvanceButton.GetComponentInChildren<UnityEngine.UI.Text>().text,
                 Does.Contain("Return to the roll call"));
             SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
-            Assert.That(view.Dialogue.text, Does.Contain("备用登陆情报"));
+            Assert.That(view.Dialogue.text, Does.Contain("退潮才露出的石滩"));
             SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
             view.AdvanceButton.onClick.Invoke();
             Assert.That(view.RollCallBeat, Is.Zero,
                 "Returning from the contact cannot silently skip the first missing name.");
-            Assert.That(view.Dialogue.text, Does.Contain("thirty names"));
+            Assert.That(view.Dialogue.text, Does.Contain("Mind how you go"));
             for (int beat = 1; beat <= 3; beat++)
             {
                 view.AdvanceButton.onClick.Invoke();
@@ -84,7 +84,7 @@ namespace Rpg.Tests.Editor
             view.InformantButton.onClick.Invoke();
             Assert.That(view.InformantVisited, Is.True);
             Assert.That(view.RollCallBeat, Is.Zero);
-            Assert.That(view.Dialogue.text, Does.Contain("备用登陆情报"));
+            Assert.That(view.Dialogue.text, Does.Contain("退潮才露出的石滩"));
             Assert.That(view.AdvanceButton.GetComponentInChildren<UnityEngine.UI.Text>().text,
                 Does.Contain("回到点名"));
             var manifest = RpgPixelArtManifest.LoadDefault();
@@ -94,7 +94,7 @@ namespace Rpg.Tests.Editor
             SoundwellSmokeHost.CaptureStoryCanvas(canvas, "m03-miner-informant-report-zh");
 
             SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
-            Assert.That(view.Dialogue.text, Does.Contain("alternate landing lead"));
+            Assert.That(view.Dialogue.text, Does.Contain("only shows at low tide"));
             Assert.That(view.AdvanceButton.GetComponentInChildren<UnityEngine.UI.Text>().text,
                 Does.Contain("Return to the roll call"));
             Assert.That(System.Array.Exists(canvas.GetComponentsInChildren<UnityEngine.UI.Text>(),
@@ -104,7 +104,7 @@ namespace Rpg.Tests.Editor
             view.AdvanceButton.onClick.Invoke();
             Assert.That(view.RollCallBeat, Is.Zero);
             Assert.That(view.Encounter.Voyage, Is.Null);
-            Assert.That(view.Dialogue.text, Does.Contain("thirty names"));
+            Assert.That(view.Dialogue.text, Does.Contain("Mind how you go"));
             Assert.That(view.StageIcon.sprite, Is.SameAs(manifest.M03CampCoals));
             SoundwellSmokeHost.CaptureStoryCanvas(canvas, "m03-miner-informant-return-en");
             for (int beat = 0; beat < 4; beat++)
@@ -230,7 +230,7 @@ namespace Rpg.Tests.Editor
             // Asking for passage never reveals the unasked bridge confession.
             view.GetChoiceButton(2).onClick.Invoke();
             Assert.That(view.Encounter.Stage, Is.EqualTo(M03LuJunStage.ChoosingVoyage));
-            Assert.That(view.Dialogue.text, Does.Contain("Official passage requires"));
+            Assert.That(view.Dialogue.text, Does.Contain("Official ships go by the harbor seal"));
 
             // The host can persist the accepted route without immediately
             // destroying this UGUI view; finished text must appear at once.
@@ -238,14 +238,14 @@ namespace Rpg.Tests.Editor
             Assert.That(recorded, Is.EqualTo(1));
             Assert.That(view.Encounter.Stage, Is.EqualTo(M03LuJunStage.Complete));
             Assert.That(view.Encounter.Voyage, Is.EqualTo(M03VoyageChoice.MixedWithCivilian));
-            Assert.That(view.Dialogue.text, Does.Contain("actual departure preparations"));
-            Assert.That(view.Dialogue.text, Does.Not.Contain("Official passage requires"));
+            Assert.That(view.Dialogue.text, Does.Contain("still to be settled at the dock"));
+            Assert.That(view.Dialogue.text, Does.Not.Contain("Official ships go by the harbor seal"));
             for (int index = 0; index < 5; index++)
                 Assert.That(view.GetChoiceButton(index).gameObject.activeSelf, Is.False);
             Assert.That(view.AdvanceButton.gameObject.activeSelf, Is.False);
 
             SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
-            Assert.That(view.Dialogue.text, Does.Contain("接下来的准备才真正开始"));
+            Assert.That(view.Dialogue.text, Does.Contain("到码头边上一样样落实"));
             view.GetChoiceButton(4).onClick.Invoke();
             Assert.That(recorded, Is.EqualTo(1), "The completed route cannot be delivered twice.");
         }

@@ -109,7 +109,7 @@ namespace Rpg.Tests.Editor
 
             Assert.That(view.Stage, Is.EqualTo(M01WestLaneStage.Concluded));
             Assert.That(view.Decision.Value, Is.EqualTo(M01PensionChoice.KeepIdentityUnregistered));
-            Assert.That(view.DialogueText.text, Does.Contain("people already witnessed"));
+            Assert.That(view.DialogueText.text, Does.Contain("heads turned in the square"));
             Assert.That(M01HomecomingResponse.PensionPathFor(view.Decision.Value),
                 Is.EqualTo("隐瞒"));
             Assert.That(delivered, Is.Zero);
@@ -128,7 +128,7 @@ namespace Rpg.Tests.Editor
             Assert.That(view.DialogueText.text, Does.Contain("prompted my lines"));
             view.ProgressButton.onClick.Invoke();
             view.GetChoiceButton(2).onClick.Invoke();
-            Assert.That(view.DialogueText.text, Does.Contain("nothing has been approved"));
+            Assert.That(view.DialogueText.text, Does.Contain("something to bargain with"));
             Assert.That(M01HomecomingResponse.PensionPathFor(view.Decision.Value),
                 Is.EqualTo("未处理"));
             view.ProgressButton.onClick.Invoke();
@@ -156,7 +156,7 @@ namespace Rpg.Tests.Editor
             Assert.That(view.DialogueText.text, Does.Contain("广场上应声"));
             view.ProgressButton.onClick.Invoke();
             Assert.That(view.GetChoiceButton(2).GetComponentInChildren<UnityEngine.UI.Text>(true).text,
-                Does.Contain("尚未获准"));
+                Does.Contain("失踪归还"));
             view.GetChoiceButton(0).onClick.Invoke();
             view.LayoutForViewportAspect(9f / 16f);
             view.LayoutForViewportAspect(5f);
@@ -186,7 +186,7 @@ namespace Rpg.Tests.Editor
             view.ProgressButton.onClick.Invoke();
             view.ProgressButton.onClick.Invoke();
             view.GetChoiceButton(1).onClick.Invoke();
-            Assert.That(view.DialogueText.text, Does.Contain("people already witnessed"));
+            Assert.That(view.DialogueText.text, Does.Contain("heads turned in the square"));
 
             Assert.Throws<InvalidOperationException>(() =>
                 view.ProgressButton.onClick.Invoke());
@@ -197,7 +197,7 @@ namespace Rpg.Tests.Editor
             Assert.That(view.ProgressButton.gameObject.activeSelf, Is.True);
 
             SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
-            Assert.That(view.DialogueText.text, Does.Contain("目击者和流言"));
+            Assert.That(view.DialogueText.text, Does.Contain("那么多人回过头"));
             view.ProgressButton.onClick.Invoke();
             Assert.That(calls, Is.EqualTo(2));
             Assert.That(saved, Is.EqualTo(1));
