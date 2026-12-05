@@ -47,6 +47,17 @@ namespace Rpg.Tests.Editor
             Assert.That(right, Is.LessThan(180f));
         }
 
+        [TestCase(163.33f, -1f)]
+        [TestCase(163.33f, 1f)]
+        [TestCase(52.67f, -1f)]
+        [TestCase(52.67f, 1f)]
+        public void CompactPixelPointerStaysInItsButtonOnFractionalCanvasEdges(float left, float bounce)
+        {
+            float pivot = RpgMenuSelectionCursorDirector.LayoutCompactPointerPivotX(left, bounce, 320f);
+            Assert.That(pivot - 4f - left, Is.InRange(5.5f, 8.5f));
+            Assert.That(pivot - 8f, Is.GreaterThanOrEqualTo(left));
+        }
+
         [Test]
         public void PointerPivot_StaysInsidePortraitEdges()
         {
