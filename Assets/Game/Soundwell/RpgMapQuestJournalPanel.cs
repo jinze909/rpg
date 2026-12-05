@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.EventSystems;
 
 namespace Rpg.Soundwell
 {
@@ -292,8 +293,25 @@ namespace Rpg.Soundwell
                     {
                         if (tracker.TrySetTrackedQuest(q.QuestId))
                         {
+                            BaseEventData focus = null;
+                            GameObject before = null;
+                            if (questTrackButtons.TryGetValue(q.QuestId, out Button old))
+                            {
+                                before = old.gameObject;
+                                focus = old.GetComponent<RpgMapJournalRowFocus>()?.SelectionOwner;
+                                if (focus != null && focus.selectedObject != before)
+                                    focus = null;
+                            }
+
                             onTrackedQuestChanged?.Invoke(q.QuestId);
                             Refresh();
+                            // Reuse the event source that actually selected the old row; the static
+                            // current EventSystem need not be the selected row's owner.
+                            if (focus != null && (focus.selectedObject == null || focus.selectedObject == before) &&
+                                questTrackButtons.TryGetValue(q.QuestId, out Button current) && CanInvoke(current))
+                            {
+                                focus.selectedObject = current.gameObject;
+                            }
                         }
                     });
                 questTrackButtons[q.QuestId] = btn;
@@ -411,6 +429,12 @@ namespace Rpg.Soundwell
                 : new Color(0.15f, 0.17f, 0.20f, 1f);
             var btn = btnObj.GetComponent<Button>();
             btn.interactable = interactable;
+            if (interactable)
+                btnObj.AddComponent<RpgMapJournalRowFocus>().Reveal = () =>
+                {
+                    if (CanInvoke(btn))
+                        ScrollFocusedRowIntoView((RectTransform)rowObj.transform);
+                };
             if (onClick != null)
                 btn.onClick.AddListener(() =>
                 {
@@ -437,6 +461,31 @@ namespace Rpg.Soundwell
 
             spawnedRows.Add(rowObj);
             return btn;
+        }
+
+        private void ScrollFocusedRowIntoView(RectTransform row)
+        {
+            if (rowScroll == null || !rowScroll.isActiveAndEnabled)
+                return;
+
+            // A tracked quest rebuilds the rows; ensure a newly selected row
+            // has its real layout before measuring its distance to the viewport.
+            LayoutRebuilder.ForceRebuildLayoutImmediate(rowScroll.content);
+            RectTransform viewport = rowScroll.viewport;
+            Rect view = viewport.rect;
+            Bounds content = RectTransformUtility.CalculateRelativeRectTransformBounds(viewport, rowScroll.content);
+            float overflow = content.size.y - view.height;
+            if (overflow <= 0.01f)
+                return;
+
+            Bounds item = RectTransformUtility.CalculateRelativeRectTransformBounds(viewport, row);
+            float delta = item.max.y > view.yMax ? view.yMax - item.max.y :
+                item.min.y < view.yMin ? view.yMin - item.min.y : 0f;
+            if (Mathf.Abs(delta) > 0.01f)
+            {
+                rowScroll.StopMovement();
+                rowScroll.verticalNormalizedPosition = Mathf.Clamp01(rowScroll.verticalNormalizedPosition - delta / overflow);
+            }
         }
 
         private bool CanInvoke(Button btn)
@@ -474,6 +523,20 @@ namespace Rpg.Soundwell
             visible = false;
             ClearRows();
             DestroySafe(rootObject);
+        }
+    }
+
+    // Handle only selection so pointer drag/wheel events are still allowed
+    // to bubble to the owning ScrollRect.
+    internal sealed class RpgMapJournalRowFocus : MonoBehaviour, ISelectHandler
+    {
+        internal Action Reveal { get; set; }
+        internal BaseEventData SelectionOwner { get; private set; }
+
+        public void OnSelect(BaseEventData eventData)
+        {
+            SelectionOwner = eventData;
+            Reveal?.Invoke();
         }
     }
 }
