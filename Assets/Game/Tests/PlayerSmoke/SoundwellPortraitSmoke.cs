@@ -82,6 +82,11 @@ namespace Rpg.Soundwell
             yield return WaitFor(() => arrival != null && arrival.PlaqueAlpha >= 0.9f);
             var plaque = GameObject.Find("AreaArrivalPlaque");
             var label = plaque == null ? null : plaque.GetComponentInChildren<UnityEngine.UI.Text>();
+            if (GameObject.Find("ArrivalBannerPanel") != null)
+            {
+                Fail("The older area banner must not draw a second Soundwell arrival title.");
+                yield break;
+            }
             if (arrival == null || arrival.PlaqueAlpha < 0.9f ||
                 arrival.CurrentAreaLabel != expectedTitle || label == null ||
                 label.text != expectedTitle || label.font == null ||

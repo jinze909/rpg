@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Unity.Cinemachine;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -35,6 +36,9 @@ namespace Rpg.Soundwell
         private float targetZoomMultiplier = 1.0f;
         private float currentZoomMultiplier = 1.0f;
         private float nextScanTime;
+        private readonly List<RaycastResult> wheelHits = new List<RaycastResult>();
+        private EventSystem wheelEventSystem;
+        private PointerEventData wheelPointer;
 
         public float ZoomMultiplier => currentZoomMultiplier;
 
@@ -103,12 +107,11 @@ namespace Rpg.Soundwell
             bool editingText = selected != null && selected.TryGetComponent<InputField>(out var field) &&
                                field.isActiveAndEnabled && field.IsInteractable() && field.isFocused;
             Mouse mouse = Mouse.current;
-            bool uiOwnsWheel = events != null && mouse != null &&
-                               events.IsPointerOverGameObject(mouse.deviceId);
-            if (mouse != null && CanConsumeZoomGesture(menuOwnsInput, editingText, uiOwnsWheel))
+            if (mouse != null && !editingText)
             {
                 float scrollY = mouse.scroll.ReadValue().y;
-                if (Mathf.Abs(scrollY) > 0.01f)
+                if (Mathf.Abs(scrollY) > 0.01f &&
+                    !HasGraphicUnderWheel(events, mouse.position.ReadValue()))
                 {
                     // Scroll up = zoom closer (smaller logical view), scroll down = pull wider.
                     float step = scrollY > 0f ? -0.08f : 0.08f;
@@ -126,6 +129,33 @@ namespace Rpg.Soundwell
                 else if (kb.backslashKey.wasPressedThisFrame)
                     targetZoomMultiplier = 1.0f;
             }
+        }
+
+        private bool HasGraphicUnderWheel(EventSystem events, Vector2 position)
+        {
+            if (events == null)
+                return false;
+            if (wheelPointer == null || wheelEventSystem != events)
+            {
+                wheelEventSystem = events;
+                wheelPointer = new PointerEventData(events);
+            }
+
+            // Query the current pointer, not the input module's previous hover state.
+            wheelPointer.Reset();
+            wheelPointer.position = position;
+            events.RaycastAll(wheelPointer, wheelHits);
+            bool hitUi = HasUiGraphicHit(wheelHits);
+            wheelHits.Clear();
+            return hitUi;
+        }
+
+        private static bool HasUiGraphicHit(IReadOnlyList<RaycastResult> hits)
+        {
+            for (int i = 0; i < hits.Count; i++)
+                if (hits[i].module is GraphicRaycaster)
+                    return true;
+            return false;
         }
 
         internal static bool CanConsumeZoomGesture(bool menuOwnsInput, bool editingText, bool uiOwnsGesture)

@@ -119,15 +119,12 @@ namespace Rpg.Soundwell
             }
 
             _lastSceneShown = sceneName;
-            if (sceneName == SoundwellEntrance.SceneName && HasRoleEncounterPresentation())
+            // The localized scene-transition plaque owns Soundwell's
+            // arrival. Drawing this older banner as well duplicates both
+            // the name and curtain over the same player's first frame.
+            if (string.Equals(sceneName, SoundwellEntrance.SceneName, StringComparison.Ordinal))
                 return;
 
-            if (string.Equals(sceneName, SoundwellEntrance.SceneName, StringComparison.Ordinal) &&
-                SoundwellUiLocalization.Language != SoundwellUiLocalization.Chinese)
-            {
-                title = "SOUNDWELL";
-                subtitle = "Signal Trial";
-            }
             ShowBanner(title, subtitle, includeCurtain: true);
         }
 

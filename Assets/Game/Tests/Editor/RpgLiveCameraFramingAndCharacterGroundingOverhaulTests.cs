@@ -2,6 +2,8 @@ using NUnit.Framework;
 using Rpg.Soundwell;
 using UnityEngine;
 using UnityEngine.Rendering.Universal;
+using UnityEngine.EventSystems;
+using UnityEngine.UI;
 
 namespace Rpg.Tests.Editor
 {
@@ -29,6 +31,33 @@ namespace Rpg.Tests.Editor
         public void LiveZoomConsumesWorldInput()
         {
             AssertOwnership(false, false, false, true);
+        }
+
+        [Test]
+        public void WheelOwnershipDistinguishesGraphicHitsFromWorldHits()
+        {
+            var world = new GameObject("Wheel world raycaster", typeof(Camera), typeof(Physics2DRaycaster));
+            var ui = new GameObject("Wheel UI raycaster", typeof(Canvas), typeof(GraphicRaycaster));
+            try
+            {
+                var method = typeof(RpgLiveCameraFramingAndCharacterGroundingOverhaul).GetMethod(
+                    "HasUiGraphicHit",
+                    System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic);
+                Assert.That(method, Is.Not.Null);
+                var hits = new System.Collections.Generic.List<RaycastResult>();
+                Assert.That(method.Invoke(null, new object[] { hits }), Is.False);
+                hits.Add(new RaycastResult { module = world.GetComponent<Physics2DRaycaster>() });
+                Assert.That(method.Invoke(null, new object[] { hits }), Is.False);
+                hits.Add(new RaycastResult { module = ui.GetComponent<GraphicRaycaster>() });
+                Assert.That(method.Invoke(null, new object[] { hits }), Is.True);
+                hits.RemoveAt(1);
+                Assert.That(method.Invoke(null, new object[] { hits }), Is.False);
+            }
+            finally
+            {
+                Object.DestroyImmediate(ui);
+                Object.DestroyImmediate(world);
+            }
         }
 
         private static void AssertOwnership(bool menu, bool editing, bool ui, bool expected)
