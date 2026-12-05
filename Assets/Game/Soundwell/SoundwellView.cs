@@ -71,6 +71,7 @@ namespace Rpg.Soundwell
         private readonly Transform retreatMarker;
         private readonly BoxCollider2D gateBlocker;
         private readonly LineRenderer pulse;
+        private RpgBellResonanceRippleDirector bellChime;
         private readonly LineRenderer beastContactRing;
         private readonly LineRenderer escortLine;
         private readonly AudioSource audio;
@@ -1835,6 +1836,7 @@ namespace Rpg.Soundwell
 
             if (hint.text != prompt)
                 hint.text = prompt;
+            bellChime?.Step(Time.unscaledDeltaTime);
             float age = Time.unscaledTime - pulseStarted;
             pulse.enabled = ringing || age < (mutedPulse ? 0.33f : clearBell.length);
             if (!pulse.enabled)
@@ -1859,6 +1861,27 @@ namespace Rpg.Soundwell
             audio.clip = muffled ? mutedBell : clearBell;
             audio.loop = !muffled;
             audio.Play();
+
+            // The persistent pressure ring is the lure indicator. A separate,
+            // brief pixel chime marks only the actual loud interaction.
+            if (muffled)
+            {
+                bellChime?.Stop();
+                return;
+            }
+            if (bellChime == null)
+            {
+                bellChime = new RpgBellResonanceRippleDirector(bellMarker.transform.parent, 7);
+                Canvas chimeCanvas = bellChime.OverlayCanvas;
+                chimeCanvas.renderMode = RenderMode.WorldSpace;
+                chimeCanvas.worldCamera = camera;
+                chimeCanvas.pixelPerfect = false;
+                var chimeRect = (RectTransform)chimeCanvas.transform;
+                chimeRect.sizeDelta = new Vector2(160f, 160f);
+                chimeRect.localScale = Vector3.one * 0.025f;
+            }
+            bellChime.TriggerPulse(RpgBellResonancePreset.SoundwellBronzeChime,
+                new Vector2(0.5f, 0.5f));
         }
 
         // Reuse M4's sole presentation Animator; only the sprite image changes.
@@ -1941,6 +1964,7 @@ namespace Rpg.Soundwell
         {
             pulseStarted = float.NegativeInfinity;
             pulse.enabled = false;
+            bellChime?.Stop();
             // Bell pickup, unwrapping and retry clear the authoritative
             // Makinom signal immediately. Its world-space beast target and
             // search countdown must vanish on the same player action, not
@@ -1966,6 +1990,7 @@ namespace Rpg.Soundwell
                     actionEventSystem.SetSelectedGameObject(null);
             }
             beastVisualBinder?.Dispose();
+            bellChime?.Dispose();
             DestroyAsset(square);
             DestroyAsset(ringMaterial);
             DestroyAsset(clearBell);

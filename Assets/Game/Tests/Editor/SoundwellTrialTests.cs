@@ -1039,6 +1039,38 @@ namespace Rpg.Tests.Editor
                 SoundwellTrial.SideBellStand), Is.LessThan(0.1f));
             trial.ApplyInput(Vector2.zero, true, false, false);
             Assert.That(trial.HasBellTarget, Is.True);
+            Canvas chime = trial.GetComponentsInChildren<Canvas>(true)
+                .Single(canvas => canvas.name == "RpgBellResonanceRippleDirector");
+            Assert.That(chime.renderMode, Is.EqualTo(RenderMode.WorldSpace));
+            Assert.That(chime.transform.position, Is.EqualTo((Vector3)trial.BellPosition),
+                "The chime must follow the real moved bell, not the original stand.");
+            Assert.That(chime.GetComponentsInChildren<Image>(true).All(image => !image.raycastTarget),
+                Is.True, "The chime must never intercept the action HUD.");
+            Image firstRing = chime.transform.Find("BellResonanceRing_0").GetComponent<Image>();
+            float chimeDeadline = Time.realtimeSinceStartup + 1.5f;
+            while (firstRing.color.a < 0.35f && Time.realtimeSinceStartup < chimeDeadline)
+                yield return null;
+            Assert.That(firstRing.color.a, Is.GreaterThanOrEqualTo(0.35f));
+            Canvas worldHud = trial.GetComponentsInChildren<Canvas>(true)
+                .Single(canvas => canvas.name == "Soundwell trial UI");
+            Assert.That(chime.sortingOrder, Is.LessThan(worldHud.sortingOrder));
+            byte[] visibleChime = SoundwellSmokeHost.Capture(trial,
+                "17-side-bell-pixel-chime", 960, 540, chime.transform.position);
+            // Compare the same frame and camera with only the visual hidden.
+            byte[] hiddenChime;
+            chime.enabled = false;
+            try
+            {
+                hiddenChime = SoundwellSmokeHost.Capture(trial,
+                    "17-side-bell-pixel-chime-hidden-control", 960, 540, chime.transform.position);
+            }
+            finally
+            {
+                chime.enabled = true;
+            }
+            Assert.That(visibleChime.SequenceEqual(hiddenChime), Is.False,
+                "The actual camera must render a difference when the chime is visible.");
+
             deadline = Time.realtimeSinceStartup + 8f;
             while (trial.BeastPosition.y >= -0.95f && Time.realtimeSinceStartup < deadline)
                 yield return null;
