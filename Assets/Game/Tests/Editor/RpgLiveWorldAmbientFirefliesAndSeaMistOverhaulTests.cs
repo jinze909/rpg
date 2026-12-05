@@ -1,3 +1,4 @@
+using System.Reflection;
 using NUnit.Framework;
 using Rpg.Soundwell;
 using UnityEngine;
@@ -77,6 +78,37 @@ namespace Rpg.Tests.Editor
             finally
             {
                 Object.DestroyImmediate(hostGo);
+            }
+        }
+
+        [Test]
+        public void ActualLinchaoWorldActivatesEveningMotesUntilItIsDisposed()
+        {
+            var root = new GameObject("Linchao atmospheric integration");
+            var host = new GameObject("Linchao atmosphere host");
+            LinchaoSquareWorld town = null;
+            try
+            {
+                town = LinchaoSquareWorld.Attach(root.transform, root.transform);
+                Assert.That(town, Is.Not.Null);
+                town.WorldCamera.depth = 90f;
+                Assert.That(RpgStageWorld.FindVisibleWorld(), Is.SameAs(town));
+                var ambient = host.AddComponent<RpgLiveWorldAmbientFirefliesAndSeaMistOverhaul>();
+                var refresh = typeof(RpgLiveWorldAmbientFirefliesAndSeaMistOverhaul)
+                    .GetMethod("RefreshActivation", BindingFlags.Instance | BindingFlags.NonPublic);
+                Assert.That(refresh, Is.Not.Null);
+                refresh.Invoke(ambient, null);
+                Assert.That(ambient.IsActive, Is.True);
+                Assert.That(ambient.ActiveBiome, Is.EqualTo(RpgLiveWorldAtmosphereBiome.LinchaoEveningGlow));
+                town.Dispose();
+                refresh.Invoke(ambient, null);
+                Assert.That(ambient.IsActive, Is.False);
+            }
+            finally
+            {
+                Object.DestroyImmediate(host);
+                town?.Dispose();
+                Object.DestroyImmediate(root);
             }
         }
 
