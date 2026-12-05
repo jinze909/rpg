@@ -475,6 +475,11 @@ namespace Rpg.Soundwell
                 sceneBackdrop = null;
                 westLane.RestoreLostWorldBackdrop();
             }
+            if (lostHeldBackdrop && dock != null && dock.OnLocation)
+            {
+                sceneBackdrop = null;
+                dock.RestoreLostWorldBackdrop();
+            }
             if (lostHeldBackdrop && qiQueNight != null && qiQueNight.OnLocation)
             {
                 sceneBackdrop = null;
