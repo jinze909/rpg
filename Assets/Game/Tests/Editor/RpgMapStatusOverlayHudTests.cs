@@ -61,8 +61,12 @@ namespace Rpg.Tests.Editor
                 hud.LayoutForViewportAspect(320f / 800f);
                 Assert.That(left.sizeDelta.x, Is.GreaterThanOrEqualTo(880f));
                 Assert.That(right.anchoredPosition.y, Is.LessThan(left.anchoredPosition.y - left.sizeDelta.y));
-                Assert.That(label.resizeTextMinSize, Is.GreaterThanOrEqualTo(22));
-                Assert.That(label.fontSize, Is.GreaterThan(18));
+                // Verify a physical-pixel legibility floor, not just that
+                // the writer chose a larger logical number than desktop.
+                float dpiScale = 320f / scaler.referenceResolution.x;
+                Assert.That(label.resizeTextMinSize * dpiScale, Is.GreaterThanOrEqualTo(9f));
+                Assert.That(label.fontSize * dpiScale, Is.GreaterThanOrEqualTo(11f));
+                Assert.That(right.sizeDelta.y * dpiScale, Is.GreaterThanOrEqualTo(36f));
                 var statusRowsBottom = typeof(RpgMapStatusOverlayHud).GetMethod("StatusRowsBottom",
                     System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic);
                 Assert.That(statusRowsBottom, Is.Not.Null);

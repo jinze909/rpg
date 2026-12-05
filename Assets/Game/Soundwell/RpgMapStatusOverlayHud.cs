@@ -91,10 +91,13 @@ namespace Rpg.Soundwell
         private const float StatusHeight = 56f;
         private const float NarrowPortraitAspect = 0.60f;
         private const float PortraitStatusWidth = 900f;
-        private const float PortraitStatusHeight = 92f;
-        private const float PortraitRowGap = 8f;
-        private const int PortraitTextSize = 34;
-        private const int PortraitMinTextSize = 22;
+        // At 320 physical pixels wide the shared Expand scale is 0.25.
+        // Allow up to three wrapped lines rather than shrinking the live
+        // district and waypoint text down to unreadably small glyphs.
+        private const float PortraitStatusHeight = 144f;
+        private const float PortraitRowGap = 12f;
+        private const int PortraitTextSize = 44;
+        private const int PortraitMinTextSize = 36;
 
         /// <summary>
         /// The overlay's canvas size for a screen of this shape. Like every
