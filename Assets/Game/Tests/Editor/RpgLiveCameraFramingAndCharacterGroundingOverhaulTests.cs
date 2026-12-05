@@ -7,6 +7,19 @@ namespace Rpg.Tests.Editor
 {
     public sealed class RpgLiveCameraFramingAndCharacterGroundingOverhaulTests
     {
+        [TestCase(true, false, false, false)]
+        [TestCase(false, true, false, false)]
+        [TestCase(false, false, true, false)]
+        [TestCase(false, false, false, true)]
+        public void LiveZoomRespectsInputOwnership(bool menu, bool editing, bool ui, bool expected)
+        {
+            var method = typeof(RpgLiveCameraFramingAndCharacterGroundingOverhaul).GetMethod(
+                "CanConsumeZoomGesture",
+                System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic);
+            Assert.That(method, Is.Not.Null);
+            Assert.That(method.Invoke(null, new object[] { menu, editing, ui }), Is.EqualTo(expected));
+        }
+
         [Test]
         public void ComputeComfortableLogicalSize_PullsBackOnDesktopWidescreen_AndSkipsCompactPortrait()
         {
