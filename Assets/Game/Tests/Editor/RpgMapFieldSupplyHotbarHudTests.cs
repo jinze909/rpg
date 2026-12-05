@@ -76,6 +76,151 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void PortraitSupplyGridKeepsAllSixButtonsReadableAboveReservedBottomRows()
+        {
+            var host = new GameObject("Portrait field supply grid");
+            var ctrl = host.AddComponent<RpgMapPlayModeController>();
+            try
+            {
+                ctrl.Initialize(overrideMap: RpgWorldMapId.Soundwell,
+                    saveStorage: new RpgMapInMemorySaveSlotStorage(), overrideTileSlices: new Sprite[] { null });
+                var panel = (RectTransform)host.transform.Find("MapPlayModeUiRoot/MapFieldSupplyHotbarHud/SupplyHotbarPanel");
+                Assert.That(panel, Is.Not.Null);
+                var buttons = panel.GetComponentsInChildren<Button>(true);
+                Assert.That(buttons, Has.Length.EqualTo(6));
+                ctrl.SupplyHotbarHud.LayoutForViewportAspect(16f / 9f);
+                Vector2 desktop = panel.sizeDelta;
+                Vector2 bottomReservation = panel.anchoredPosition;
+
+                ctrl.SupplyHotbarHud.LayoutForViewportAspect(320f / 800f);
+                Assert.That(panel.anchoredPosition, Is.EqualTo(bottomReservation));
+                Assert.That(panel.sizeDelta.x / 4f, Is.LessThan(320f));
+                for (int i = 0; i < 6; i++)
+                {
+                    var rect = (RectTransform)buttons[i].transform;
+                    Assert.That((rect.anchorMax.x - rect.anchorMin.x) * panel.sizeDelta.x / 4f,
+                        Is.GreaterThan(80f), "Physical target width at 320px.");
+                    Assert.That(rect.anchorMin.y, Is.EqualTo(i < 3 ? 0.33f : 0.055f));
+                    var label = buttons[i].GetComponentInChildren<Text>();
+                    Assert.That(label.fontSize / 4f, Is.GreaterThanOrEqualTo(10f));
+                    Assert.That(label.resizeTextMinSize / 4f, Is.GreaterThanOrEqualTo(8f));
+                }
+                Assert.That(((RectTransform)buttons[2].transform).anchorMin.x,
+                    Is.GreaterThan(((RectTransform)buttons[1].transform).anchorMax.x));
+                Assert.That(((RectTransform)buttons[3].transform).anchorMax.y,
+                    Is.LessThan(((RectTransform)buttons[0].transform).anchorMin.y));
+
+                if (SystemInfo.graphicsDeviceType != UnityEngine.Rendering.GraphicsDeviceType.Null)
+                    CapturePortraitSupplies(panel.GetComponentInParent<Canvas>(), buttons);
+
+                ctrl.SupplyHotbarHud.LayoutForViewportAspect(16f / 9f);
+                Assert.That(panel.sizeDelta, Is.EqualTo(desktop));
+                Assert.That(buttons[0].GetComponentInChildren<Text>().fontSize, Is.EqualTo(16));
+                Assert.That(((RectTransform)buttons[5].transform).anchorMin.y, Is.EqualTo(0.04f));
+            }
+            finally
+            {
+                ctrl.Shutdown();
+                UnityEngine.Object.DestroyImmediate(host);
+            }
+        }
+
+        private static void CapturePortraitSupplies(Canvas canvas, Button[] buttons)
+        {
+            const int width = 320, height = 800, layer = 31;
+            var cameraObject = new GameObject("Field supply evidence camera", typeof(Camera));
+            var camera = cameraObject.GetComponent<Camera>();
+            var scaler = canvas.GetComponent<CanvasScaler>();
+            var originalCamera = canvas.worldCamera;
+            var originalMode = canvas.renderMode;
+            float originalScale = canvas.scaleFactor;
+            float originalPlane = canvas.planeDistance;
+            bool scalerWasEnabled = scaler.enabled;
+            var layers = new Dictionary<GameObject, int>();
+            var target = RenderTexture.GetTemporary(width, height, 24);
+            var oldActive = RenderTexture.active;
+            Texture2D frame = null;
+            try
+            {
+                foreach (var node in canvas.GetComponentsInChildren<Transform>(true))
+                {
+                    layers.Add(node.gameObject, node.gameObject.layer);
+                    node.gameObject.layer = layer;
+                }
+                camera.enabled = false;
+                camera.targetTexture = target;
+                camera.clearFlags = CameraClearFlags.SolidColor;
+                camera.backgroundColor = Color.black;
+                camera.cullingMask = 1 << layer;
+                camera.orthographic = true;
+                camera.transform.position = new Vector3(0f, 0f, -10f);
+                canvas.renderMode = RenderMode.ScreenSpaceCamera;
+                canvas.worldCamera = camera;
+                canvas.planeDistance = 1f;
+                scaler.enabled = false;
+                canvas.scaleFactor = Mathf.Min(width / scaler.referenceResolution.x, height / scaler.referenceResolution.y);
+                Canvas.ForceUpdateCanvases();
+                camera.Render();
+
+                foreach (var button in buttons)
+                {
+                    var label = button.GetComponentInChildren<Text>();
+                    Assert.That(label.text, Is.Not.Empty, button.name);
+                    Vector3[] corners = new Vector3[4];
+                    label.rectTransform.GetWorldCorners(corners);
+                    Vector3 lower = camera.WorldToViewportPoint(corners[0]);
+                    Vector3 upper = camera.WorldToViewportPoint(corners[2]);
+                    Assert.That(lower.x, Is.GreaterThanOrEqualTo(0f), button.name);
+                    Assert.That(upper.x, Is.LessThanOrEqualTo(1f), button.name);
+                    Assert.That(lower.y, Is.GreaterThan(0f), button.name);
+                    Assert.That(upper.y, Is.LessThan(1f), button.name);
+                    var actual = label.cachedTextGenerator;
+                    var settings = label.GetGenerationSettings(label.rectTransform.rect.size);
+                    // The dynamic TextGenerator reports its chosen glyph size
+                    // in render-target pixels, already incorporating pixelsPerUnit.
+                    int renderedFontPx = actual.fontSizeUsedForBestFit;
+                    Assert.That(renderedFontPx, Is.InRange(8, 12), button.name);
+                    settings.resizeTextForBestFit = false;
+                    // New generation settings start from logical size; invert the
+                    // same scale to build an unclipped comparison at the same size.
+                    settings.fontSize = Mathf.RoundToInt(renderedFontPx / settings.scaleFactor);
+                    settings.verticalOverflow = VerticalWrapMode.Overflow;
+                    using (var unclipped = new TextGenerator())
+                    {
+                        Assert.That(unclipped.Populate(label.text, settings), Is.True, button.name);
+                        Assert.That(actual.characterCountVisible, Is.GreaterThan(0), button.name);
+                        Assert.That(actual.characterCountVisible, Is.EqualTo(unclipped.characterCountVisible), button.name);
+                    }
+                }
+
+                RenderTexture.active = target;
+                frame = new Texture2D(width, height, TextureFormat.RGB24, false);
+                frame.ReadPixels(new Rect(0, 0, width, height), 0, 0);
+                frame.Apply();
+                const string directory = "artifacts/p0/story";
+                System.IO.Directory.CreateDirectory(directory);
+                System.IO.File.WriteAllBytes(System.IO.Path.Combine(directory,
+                    "map-field-supply-320x800-soundwell.png"), frame.EncodeToPNG());
+            }
+            finally
+            {
+                foreach (var entry in layers)
+                    entry.Key.layer = entry.Value;
+                canvas.renderMode = originalMode;
+                canvas.worldCamera = originalCamera;
+                canvas.planeDistance = originalPlane;
+                canvas.scaleFactor = originalScale;
+                scaler.enabled = scalerWasEnabled;
+                camera.targetTexture = null;
+                RenderTexture.active = oldActive;
+                RenderTexture.ReleaseTemporary(target);
+                if (frame != null)
+                    UnityEngine.Object.DestroyImmediate(frame);
+                UnityEngine.Object.DestroyImmediate(cameraObject);
+            }
+        }
+
+        [Test]
         public void AllFourRegions_HotbarChineseFontCoversSlotFeedbackAndBuffLabels()
         {
             Font chineseFont = Resources.Load<Font>("Soundwell/Fonts/SoundwellChinese");

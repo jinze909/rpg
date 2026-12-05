@@ -43,6 +43,43 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void AuthoredWhitewaterBraziersOnlyRegisterTheirSolidPropsForSmoke()
+        {
+            var stage = new GameObject("Whitewater smoke source fixture");
+            WhitewaterCrossingWorld world = null;
+            try
+            {
+                world = WhitewaterCrossingWorld.Attach(stage.transform, null);
+                Assert.IsNotNull(world, "The real prologue stage must load.");
+                int bodies = 0;
+                int overlays = 0;
+                foreach (var renderer in world.WorldRoot.GetComponentsInChildren<SpriteRenderer>(true))
+                {
+                    string objectName = renderer.gameObject.name;
+                    if (objectName == "Whitewater prop brazier")
+                    {
+                        bodies++;
+                        Assert.IsTrue(RpgLiveChimneyAndBrazierSmokePlumesOverhaul.MatchesSmokeSourceName(objectName));
+                    }
+                    else if (objectName == "Whitewater brazier flame")
+                    {
+                        overlays++;
+                        Assert.IsFalse(RpgLiveChimneyAndBrazierSmokePlumesOverhaul.MatchesSmokeSourceName(objectName),
+                            "The flame overlay must not consume another emitter for the same brazier.");
+                    }
+                }
+
+                Assert.Greater(bodies, 0, "Use actual authored braziers, not fabricated names.");
+                Assert.Greater(overlays, 0, "The real detachable flame overlays must be inspected.");
+            }
+            finally
+            {
+                world?.Dispose();
+                Object.DestroyImmediate(stage);
+            }
+        }
+
+        [Test]
         public void RegisterEmitter_AnimatesPuffsAndPausesDuringCombat()
         {
             var hostGo = new GameObject("TestSmokePlumesOverhaul");

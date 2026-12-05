@@ -99,7 +99,10 @@ namespace Rpg.Soundwell
 
         public static bool MatchesSmokeSourceName(string objectName)
         {
-            if (string.IsNullOrEmpty(objectName))
+            // Stage props spawn a separate animated flame beside each brazier body.
+            // Only the body owns smoke; accepting the overlay doubles the same plume.
+            if (string.IsNullOrEmpty(objectName) ||
+                objectName.EndsWith(" brazier flame", StringComparison.OrdinalIgnoreCase))
             {
                 return false;
             }
