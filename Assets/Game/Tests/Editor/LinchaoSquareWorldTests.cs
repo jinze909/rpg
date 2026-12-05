@@ -116,6 +116,59 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void LinchaoFishingVillageShowsSeaBreezeOnlyOnFreeOutdoorWalk()
+        {
+            var root = new GameObject("Linchao coastal breeze test");
+            LinchaoTownWalk walk = null;
+            try
+            {
+                walk = LinchaoTownWalk.Begin(root.transform, "Coastal walk", "player_start", "harbor_archive_door",
+                    "Reach the archive", "前往档案室", () => Assert.Fail("Coastal decoration cannot finish the walk."));
+                Assert.That(walk, Is.Not.Null);
+                var world = walk.World;
+                Assert.That(world, Is.Not.Null);
+                world.TickCoastalBreeze(0.2f, 960f, 540f);
+                Assert.That(root.GetComponentsInChildren<Canvas>(true)
+                    .Any(canvas => canvas.name == "RpgCoastalSeaBreezePetalsDirector"), Is.False);
+
+                Assert.That(walk.PlaceAtCell(new Vector2Int(112, 17)), Is.True);
+                world.Sync();
+                for (int i = 0; i < 4; i++)
+                    world.TickCoastalBreeze(0.2f, 960f, 540f);
+                var breeze = root.GetComponentsInChildren<Canvas>()
+                    .Single(canvas => canvas.name == "RpgCoastalSeaBreezePetalsDirector");
+                Assert.That(breeze.sortingOrder, Is.LessThan(95));
+                Assert.That(breeze.GetComponentsInChildren<Image>().Any(image => image.color.a > 0.05f), Is.True);
+                Assert.That(breeze.GetComponentsInChildren<Image>().Any(image => image.raycastTarget), Is.False);
+                world.SnapCameraToFocus();
+                SoundwellSmokeHost.CaptureWorldWithCanvas(world, breeze, "m02-linchao-coast-breeze-player");
+                // Match the camera and world exactly so review can tell whether the
+                // subtle layer was truly rendered, rather than seeing a valid world-only PNG.
+                breeze.gameObject.SetActive(false);
+                SoundwellSmokeHost.CaptureWorldWithCanvas(world, null, "m02-linchao-coast-breeze-control");
+                breeze.gameObject.SetActive(true);
+
+                world.FrameForScene(0f);
+                world.TickCoastalBreeze(0.2f, 960f, 540f);
+                Assert.That(breeze.gameObject.activeSelf, Is.False, "No sea spray over a held story scene.");
+                world.FrameForScene(null);
+                Assert.That(walk.PlaceAtCell(Marker(world.Map, "player_start")), Is.True);
+                world.Sync();
+                world.TickCoastalBreeze(0.2f, 960f, 540f);
+                Assert.That(breeze.gameObject.activeSelf, Is.False, "No sea spray in the inland plaza.");
+                Assert.That(walk.HasArrived, Is.False);
+                walk.Release();
+                walk = null;
+                Assert.That(breeze == null, Is.True);
+            }
+            finally
+            {
+                walk?.Release();
+                Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
         public void EveryAuthoredLanePointAndStationIsWalkable()
         {
             RpgStageMap map = LoadMap();
