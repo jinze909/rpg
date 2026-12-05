@@ -119,23 +119,9 @@ namespace Rpg.Soundwell
             out M06PumpRoomReunionSession session)
         {
             session = null;
-            if (getInt == null || M06RescuePlanFacts.HasOrphanedDownstreamFacts(getInt))
-                return false;
-            if (!M04DepartureFacts.TryRead(getInt, out M04DepartureRecord? departure) ||
-                !departure.HasValue ||
-                !M05LandingFacts.TryRead(getInt, out M05LandingReport? landing) ||
-                !landing.HasValue)
-                return false;
-
-            // A missing Seran answer is playable, but a malformed nonzero
-            // answer is not a refusal. Do not silently skip eight carried
-            // letters because the earlier choice was corrupted.
-            if (!M05LettersFacts.TryRead(getInt, out M05LetterDecision? letters) ||
-                (!letters.HasValue && getInt(M05LettersFacts.DecisionKey) != 0))
-                return false;
-
-            if (!M06FamilyLetterDeliveryFacts.TryRead(
-                getInt, out M06FamilyLetterDeliverySnapshot letterDelivery))
+            if (!TryReadEntryFacts(getInt, out M04DepartureRecord? departure,
+                out M05LandingReport? landing, out M05LetterDecision? letters,
+                out M06FamilyLetterDeliverySnapshot letterDelivery))
                 return false;
 
             session = new M06PumpRoomReunionSession(
@@ -143,6 +129,39 @@ namespace Rpg.Soundwell
                 getInt(M05LandingFacts.ArrivalSequenceKey),
                 getInt, setInt, letterDelivery);
             return true;
+        }
+
+        internal static bool CanOpenFromSavedFacts(Func<string, int> getInt)
+        {
+            return TryReadEntryFacts(getInt, out _, out _, out _, out _);
+        }
+
+        private static bool TryReadEntryFacts(
+            Func<string, int> getInt,
+            out M04DepartureRecord? departure,
+            out M05LandingReport? landing,
+            out M05LetterDecision? letters,
+            out M06FamilyLetterDeliverySnapshot letterDelivery)
+        {
+            departure = null;
+            landing = null;
+            letters = null;
+            letterDelivery = default;
+            if (getInt == null || M06RescuePlanFacts.HasOrphanedDownstreamFacts(getInt))
+                return false;
+            if (!M04DepartureFacts.TryRead(getInt, out departure) ||
+                !departure.HasValue ||
+                !M05LandingFacts.TryRead(getInt, out landing) ||
+                !landing.HasValue)
+                return false;
+
+            // A missing Seran answer is playable, but a malformed nonzero
+            // answer is not a refusal. Do not silently skip the carried letters.
+            if (!M05LettersFacts.TryRead(getInt, out letters) ||
+                (!letters.HasValue && getInt(M05LettersFacts.DecisionKey) != 0))
+                return false;
+
+            return M06FamilyLetterDeliveryFacts.TryRead(getInt, out letterDelivery);
         }
 
         public string FormatVesselBriefing(bool zh)
