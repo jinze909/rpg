@@ -66,7 +66,12 @@ namespace Rpg.Tests.Editor
         private static void AssertBeaconTextFonts(Transform modal, Font expected, int rowCount)
         {
             var labels = modal.GetComponentsInChildren<UnityEngine.UI.Text>(true);
-            Assert.AreEqual(2 + 2 * rowCount, labels.Length);
+            Assert.AreEqual(3 + 2 * rowCount, labels.Length);
+            var closeButton = modal.Find("CloseBeaconPanelButton");
+            Assert.IsNotNull(closeButton, "The modal must include its explicit close control.");
+            var closeLabel = closeButton.GetComponentInChildren<UnityEngine.UI.Text>(true);
+            Assert.IsNotNull(closeLabel);
+            Assert.AreSame(expected, closeLabel.font, "Close control must use the same CJK font.");
             foreach (var label in labels)
             {
                 Assert.AreSame(expected, label.font, label.name);
