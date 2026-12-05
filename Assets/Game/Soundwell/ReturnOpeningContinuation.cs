@@ -1146,9 +1146,9 @@ namespace Rpg.Soundwell
             {
                 float pausedAspect = (float)Mathf.Max(1, Screen.width) / Mathf.Max(1, Screen.height);
                 storyPause.LayoutForViewportAspect(pausedAspect);
-                // Tab / Start closes the pause it opened.
+                // Tab / Start backs out of a confirmation before it can resume play.
                 if (SoundwellInputAdapter.ToggleMenuPressed())
-                    ResumeStoryPause();
+                    storyPause.TogglePause();
                 return;
             }
             if (storyPauseResumedFrame != Time.frameCount && CanPauseStory && StoryPauseRequested())
