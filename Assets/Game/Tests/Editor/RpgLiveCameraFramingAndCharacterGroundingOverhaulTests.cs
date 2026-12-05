@@ -39,61 +39,52 @@ namespace Rpg.Tests.Editor
         [UnityTest]
         public IEnumerator WheelOwnershipUsesARealPlayModeCanvasAndIgnoresDecorativeGraphics()
         {
-            EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            // Use the shipped entry UI; removing the synthetic camera/canvas
+            // also avoids allocating render textures that outlive an editor test.
+            EditorSceneManager.OpenScene("Assets/Game/Scenes/Bootstrap.unity", OpenSceneMode.Single);
             yield return new EnterPlayMode(expectDomainReload: true);
 
-            var input = new GameObject("Wheel Test Events", typeof(EventSystem));
-            var cameraOwner = new GameObject("Wheel Test Camera Owner", typeof(Camera));
-            var camera = cameraOwner.GetComponent<Camera>();
-            var target = new RenderTexture(320, 240, 0);
-            var framingOwner = new GameObject("Wheel Test Framing Owner");
-            var canvasObject = new GameObject("Wheel Test Canvas", typeof(Canvas), typeof(GraphicRaycaster));
-            var graphic = new GameObject("Wheel Destination", typeof(RectTransform), typeof(Image));
+            var field = typeof(SoundwellEntrance).GetField("entryButton",
+                System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+            Assert.That(field, Is.Not.Null);
+            Button button = null;
+            EventSystem events = null;
+            for (int frame = 0; frame < 120 && (button == null || events == null); frame++)
+            {
+                var entry = Object.FindFirstObjectByType<SoundwellEntrance>();
+                button = entry == null ? null : field.GetValue(entry) as Button;
+                events = EventSystem.current;
+                if (button == null || events == null)
+                    yield return null;
+            }
+            Assert.That(events, Is.Not.Null);
+            Assert.That(button, Is.Not.Null);
+            var framing = Object.FindFirstObjectByType<RpgLiveCameraFramingAndCharacterGroundingOverhaul>();
+            Assert.That(framing, Is.Not.Null);
+            var method = typeof(RpgLiveCameraFramingAndCharacterGroundingOverhaul).GetMethod(
+                "HasGraphicUnderWheel",
+                System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+            Assert.That(method, Is.Not.Null);
+
+            Canvas.ForceUpdateCanvases();
+            var graphic = button.GetComponent<Image>();
+            Assert.That(graphic, Is.Not.Null);
+            Vector2 center = RectTransformUtility.WorldToScreenPoint(null, graphic.rectTransform.position);
+            var fixtureHits = new System.Collections.Generic.List<RaycastResult>();
+            events.RaycastAll(new PointerEventData(events) { position = center }, fixtureHits);
+            Assert.That(fixtureHits.Exists(hit => hit.gameObject == graphic.gameObject), Is.True,
+                "The actual entry button must be in the live canvas raycast.");
+            Assert.That(method.Invoke(framing, new object[] { events, center }), Is.True);
+            Assert.That(method.Invoke(framing, new object[] { events, new Vector2(-1000f, -1000f) }), Is.False);
+            bool originalRaycast = graphic.raycastTarget;
             try
             {
-                camera.transform.position = new Vector3(0f, 0f, -10f);
-                camera.orthographic = true;
-                camera.targetTexture = target;
-                target.Create();
-                var canvas = canvasObject.GetComponent<Canvas>();
-                canvas.renderMode = RenderMode.ScreenSpaceCamera;
-                canvas.worldCamera = camera;
-                canvas.planeDistance = 1f;
-                var rect = graphic.GetComponent<RectTransform>();
-                rect.SetParent(canvasObject.transform, false);
-                rect.anchorMin = new Vector2(0.5f, 0.5f);
-                rect.anchorMax = rect.anchorMin;
-                rect.anchoredPosition = Vector2.zero;
-                rect.sizeDelta = Vector2.one * 40f;
-                yield return null;
-                Canvas.ForceUpdateCanvases();
-
-                framingOwner.SetActive(false);
-                var framing = framingOwner.AddComponent<RpgLiveCameraFramingAndCharacterGroundingOverhaul>();
-                var method = typeof(RpgLiveCameraFramingAndCharacterGroundingOverhaul).GetMethod(
-                    "HasGraphicUnderWheel",
-                    System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
-                Assert.That(method, Is.Not.Null);
-                EventSystem events = input.GetComponent<EventSystem>();
-                Vector2 center = RectTransformUtility.WorldToScreenPoint(camera, rect.position);
-                var fixtureHits = new System.Collections.Generic.List<RaycastResult>();
-                events.RaycastAll(new PointerEventData(events) { position = center }, fixtureHits);
-                Assert.That(fixtureHits.Exists(hit => hit.gameObject == graphic), Is.True,
-                    "The live canvas itself must register its target before testing the zoom policy.");
-                Assert.That(method.Invoke(framing, new object[] { events, center }), Is.True);
-                Assert.That(method.Invoke(framing, new object[] { events, new Vector2(8f, 8f) }), Is.False);
-                graphic.GetComponent<Image>().raycastTarget = false;
+                graphic.raycastTarget = false;
                 Assert.That(method.Invoke(framing, new object[] { events, center }), Is.False);
             }
             finally
             {
-                camera.targetTexture = null;
-                target.Release();
-                Object.Destroy(target);
-                Object.Destroy(canvasObject);
-                Object.Destroy(framingOwner);
-                Object.Destroy(cameraOwner);
-                Object.Destroy(input);
+                graphic.raycastTarget = originalRaycast;
             }
 
             yield return new ExitPlayMode();

@@ -17,6 +17,9 @@ namespace Rpg.Soundwell
         private SoundwellPartyConfig config;
         private bool frameworkReady;
 
+        // The movement component can sit on the trial root, not on the leader.
+        internal GameObject LeaderVisualActor => leaderBody != null ? leaderBody.gameObject : null;
+
         public Rigidbody2D Configure(Transform leader, SoundwellPartyConfig settings)
         {
             config = settings;

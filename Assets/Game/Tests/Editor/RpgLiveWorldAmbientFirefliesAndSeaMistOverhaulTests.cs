@@ -83,7 +83,7 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
-        public void ActualLinchaoWorldActivatesEveningMotesAndReleasesItsCameraOnDispose()
+        public void ActualLinchaoWorldShowsMotesOnlyAfterDuskAndReleasesItsCameraOnDispose()
         {
             var root = new GameObject("Linchao atmospheric integration");
             var host = new GameObject("Linchao atmosphere host");
@@ -102,8 +102,19 @@ namespace Rpg.Tests.Editor
                 Assert.That(refresh, Is.Not.Null);
                 Assert.That(owner, Is.Not.Null);
                 refresh.Invoke(ambient, null);
+                Assert.That(town.TimeOfDay, Is.EqualTo(LinchaoTimeOfDay.Day));
+                Assert.That(ambient.IsActive, Is.False);
+
+                town.SetTimeOfDay(LinchaoTimeOfDay.Dusk);
+                refresh.Invoke(ambient, null);
                 Assert.That(ambient.IsActive, Is.True);
                 Assert.That(ambient.ActiveBiome, Is.EqualTo(RpgLiveWorldAtmosphereBiome.LinchaoEveningGlow));
+                town.SetTimeOfDay(LinchaoTimeOfDay.Night);
+                refresh.Invoke(ambient, null);
+                Assert.That(ambient.IsActive, Is.True);
+                town.SetTimeOfDay(LinchaoTimeOfDay.Day);
+                refresh.Invoke(ambient, null);
+                Assert.That(ambient.IsActive, Is.False);
                 Assert.That(owner.GetValue(ambient), Is.SameAs(town));
 
                 town.Dispose();
@@ -112,7 +123,9 @@ namespace Rpg.Tests.Editor
                 bool fallbackParty = Object.FindFirstObjectByType<PartyMovement2D>() != null;
                 refresh.Invoke(ambient, null);
                 Assert.That(owner.GetValue(ambient), Is.EqualTo(nextTown));
-                Assert.That(ambient.IsActive, Is.EqualTo(nextTown != null || fallbackParty));
+                Assert.That(ambient.IsActive, Is.EqualTo(nextTown != null
+                    ? nextTown.TimeOfDay != LinchaoTimeOfDay.Day
+                    : fallbackParty));
                 if (nextTown == null)
                 {
                     var fallbackBiome = RpgLiveWorldAmbientFirefliesAndSeaMistOverhaul.ResolveBiome(

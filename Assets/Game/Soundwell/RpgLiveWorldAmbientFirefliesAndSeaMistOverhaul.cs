@@ -84,7 +84,9 @@ namespace Rpg.Soundwell
 
         private void Update()
         {
-            if (Time.unscaledTime >= nextScanTime)
+            bool changedTownLight = townStage != null &&
+                IsActive != (townStage.TimeOfDay != LinchaoTimeOfDay.Day);
+            if (Time.unscaledTime >= nextScanTime || changedTownLight)
             {
                 nextScanTime = Time.unscaledTime + ScanIntervalSeconds;
                 RefreshActivation();
@@ -110,7 +112,9 @@ namespace Rpg.Soundwell
             // Linchao walks use an authored stage owner rather than PartyMovement2D.
             // Use that owner's camera and biome, not the suppressed Bootstrap camera.
             townStage = RpgStageWorld.FindVisibleWorld() as LinchaoSquareWorld;
-            bool exploring = townStage != null || FindFirstObjectByType<PartyMovement2D>() != null;
+            bool exploring = townStage != null
+                ? townStage.TimeOfDay != LinchaoTimeOfDay.Day
+                : FindFirstObjectByType<PartyMovement2D>() != null;
             RpgLiveWorldAtmosphereBiome biome = townStage != null
                 ? RpgLiveWorldAtmosphereBiome.LinchaoEveningGlow
                 : ResolveBiome(SceneManager.GetActiveScene().name);

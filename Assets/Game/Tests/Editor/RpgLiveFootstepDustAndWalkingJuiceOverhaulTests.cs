@@ -30,6 +30,37 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void WorldBindingTargetsConfiguredActorsNotTheSharedTrialRoot()
+        {
+            var trial = new GameObject("Trial movement controller");
+            var leader = new GameObject("Leader on separate child", typeof(SpriteRenderer));
+            leader.transform.SetParent(trial.transform);
+            try
+            {
+                var settings = SoundwellPartyConfig.Load();
+                var mover = trial.AddComponent<PartyMovement2D>();
+                mover.Configure(leader.transform, settings);
+                var formation = trial.AddComponent<PartyFormationFollower>();
+                formation.Configure(leader.transform, trial.transform, settings);
+                var follower = formation.CreateFollower(1, "Walking follower", Vector2.left, Color.white);
+
+                RpgLiveFootstepDustAndWalkingJuiceOverhaul.BindActivePartyActors();
+                Assert.That(trial.GetComponent<RpgLiveActorFootstepDustEmitter>(), Is.Null);
+                Assert.That(leader.GetComponent<RpgLiveActorFootstepDustEmitter>(), Is.Not.Null);
+                Assert.That(follower.GetComponent<RpgLiveActorFootstepDustEmitter>(), Is.Null);
+
+                follower.SetActive(true);
+                RpgLiveFootstepDustAndWalkingJuiceOverhaul.BindActivePartyActors();
+                Assert.That(follower.GetComponent<RpgLiveActorFootstepDustEmitter>(), Is.Not.Null);
+                Assert.That(leader.GetComponents<RpgLiveActorFootstepDustEmitter>().Length, Is.EqualTo(1));
+            }
+            finally
+            {
+                Object.DestroyImmediate(trial);
+            }
+        }
+
+        [Test]
         public void EvaluateMovement_SpawnsPointFilteredDustPuffBehindFeetAfterStride()
         {
             var actorGo = new GameObject("StrideHeroTest", typeof(SpriteRenderer));
@@ -56,6 +87,57 @@ namespace Rpg.Tests.Editor
             {
                 if (puff != null) Object.DestroyImmediate(puff.gameObject);
                 Object.DestroyImmediate(actorGo);
+            }
+        }
+
+        [Test]
+        public void EvaluateMovement_CarriesStrideRemainderAcrossUnevenFrames()
+        {
+            var actor = new GameObject("UnevenStrideHero", typeof(SpriteRenderer));
+            RpgLiveFootstepDustPuff first = null;
+            RpgLiveFootstepDustPuff second = null;
+            try
+            {
+                RpgLiveFootstepDustAndWalkingJuiceOverhaul.AttachEmitter(actor);
+                var emitter = actor.GetComponent<RpgLiveActorFootstepDustEmitter>();
+                Assert.That(emitter.EvaluateMovement(new Vector3(0.40f, 0f, 0f)), Is.Null);
+                first = emitter.EvaluateMovement(new Vector3(0.80f, 0f, 0f));
+                second = emitter.EvaluateMovement(new Vector3(1.13f, 0f, 0f));
+                Assert.That(first, Is.Not.Null);
+                Assert.That(second, Is.Not.Null);
+                Assert.That(emitter.EmittedCount, Is.EqualTo(2));
+            }
+            finally
+            {
+                if (first != null) Object.DestroyImmediate(first.gameObject);
+                if (second != null) Object.DestroyImmediate(second.gameObject);
+                Object.DestroyImmediate(actor);
+            }
+        }
+
+        [Test]
+        public void EvaluateMovement_ResetsStrideOnTeleportWithoutEmittingDust()
+        {
+            var actor = new GameObject("TeleportStrideHero", typeof(SpriteRenderer));
+            RpgLiveFootstepDustPuff premature = null;
+            RpgLiveFootstepDustPuff valid = null;
+            try
+            {
+                RpgLiveFootstepDustAndWalkingJuiceOverhaul.AttachEmitter(actor);
+                var emitter = actor.GetComponent<RpgLiveActorFootstepDustEmitter>();
+                Assert.That(emitter.EvaluateMovement(new Vector3(0.40f, 0f, 0f)), Is.Null);
+                Assert.That(emitter.EvaluateMovement(new Vector3(7f, 0f, 0f)), Is.Null);
+                premature = emitter.EvaluateMovement(new Vector3(7.20f, 0f, 0f));
+                valid = emitter.EvaluateMovement(new Vector3(7.65f, 0f, 0f));
+                Assert.That(premature, Is.Null);
+                Assert.That(valid, Is.Not.Null);
+                Assert.That(emitter.EmittedCount, Is.EqualTo(1));
+            }
+            finally
+            {
+                if (premature != null) Object.DestroyImmediate(premature.gameObject);
+                if (valid != null) Object.DestroyImmediate(valid.gameObject);
+                Object.DestroyImmediate(actor);
             }
         }
 

@@ -79,20 +79,23 @@ namespace Rpg.Soundwell
 
             PartyMovement2D[] heroes = FindObjectsByType<PartyMovement2D>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
             for (int i = 0; i < heroes.Length; i++)
-            {
-                if (AttachEmitter(heroes[i].gameObject))
+                if (BindVisibleActor(heroes[i].LeaderVisualActor))
                     bound++;
-            }
 
-            PartyFormationFollower[] followers = FindObjectsByType<PartyFormationFollower>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
-            for (int i = 0; i < followers.Length; i++)
+            PartyFormationFollower[] formations = FindObjectsByType<PartyFormationFollower>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
+            for (int i = 0; i < formations.Length; i++)
             {
-                if (AttachEmitter(followers[i].gameObject))
-                    bound++;
+                PartyFormationFollower formation = formations[i];
+                for (int slot = 1; slot < formation.FollowerSlotCount; slot++)
+                    if (BindVisibleActor(formation.FollowerVisualActor(slot)))
+                        bound++;
             }
 
             return bound;
         }
+
+        private static bool BindVisibleActor(GameObject actor) =>
+            actor != null && actor.activeInHierarchy && AttachEmitter(actor);
 
         public static bool AttachEmitter(GameObject actorObject)
         {
@@ -227,15 +230,22 @@ namespace Rpg.Soundwell
             float dist = delta.magnitude;
             lastPosition = currentWorldPosition;
 
-            // Ignore idle jitter or teleport jumps.
-            if (dist < 0.001f || dist > 3.0f)
+            // The first stride after a teleport belongs entirely to the new position.
+            if (dist > 3.0f)
+            {
+                accumulatedDistance = 0f;
+                return null;
+            }
+            if (dist < 0.001f)
                 return null;
 
+            const float stride = RpgLiveFootstepDustAndWalkingJuiceOverhaul.DefaultStrideDistance;
             accumulatedDistance += dist;
-            if (accumulatedDistance < RpgLiveFootstepDustAndWalkingJuiceOverhaul.DefaultStrideDistance)
+            if (accumulatedDistance < stride)
                 return null;
 
-            accumulatedDistance = 0f;
+            // Keep cadence steady across frame sizes without spawning a burst after a hitch.
+            accumulatedDistance %= stride;
             EmittedCount++;
 
             Vector2 moveDir = new Vector2(delta.x, delta.y).normalized;
