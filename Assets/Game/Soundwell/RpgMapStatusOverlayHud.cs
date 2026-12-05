@@ -25,6 +25,11 @@ namespace Rpg.Soundwell
         private readonly RectTransform _environmentPanel;
         private readonly RectTransform _waypointPanel;
         private float _lastAspect = -1f;
+        private string _lastDistrictName;
+        private string _lastEnvironmentCaption;
+        private string _lastWaypointCaption;
+        private int _lastSilver;
+        private int _lastCompletionPercent;
         private bool _disposed;
 
         public bool IsDisposed => _disposed || _rootObject == null;
@@ -154,15 +159,29 @@ namespace Rpg.Soundwell
             // atmosphere while the modal router pauses normal world frames.
             string envCaption = facade.ReadEnvironmentCaptionZh();
 
-            _environmentText.text = string.IsNullOrEmpty(districtName)
-                ? envCaption
-                : districtName + "\n" + envCaption;
+            // Source values still come from the live map on every sync. Avoid
+            // allocating a concatenated Text label while those values are unchanged.
+            if (_lastDistrictName != districtName || _lastEnvironmentCaption != envCaption)
+            {
+                _lastDistrictName = districtName;
+                _lastEnvironmentCaption = envCaption;
+                _environmentText.text = string.IsNullOrEmpty(districtName)
+                    ? envCaption
+                    : districtName + "\n" + envCaption;
+            }
 
             int silver = facade.BountyAndSupply.SaltSilverBalance;
             string wp = string.IsNullOrEmpty(driver.LastNearestWaypointReadoutZh)
                 ? "暂无附近航点"
                 : driver.LastNearestWaypointReadoutZh;
-            _waypointAndEconomyText.text = wp + "\n盐银 " + silver + " · 探索度 " + summary.OverallCompletionPercent + "%";
+            int completionPercent = summary.OverallCompletionPercent;
+            if (_lastWaypointCaption != wp || _lastSilver != silver || _lastCompletionPercent != completionPercent)
+            {
+                _lastWaypointCaption = wp;
+                _lastSilver = silver;
+                _lastCompletionPercent = completionPercent;
+                _waypointAndEconomyText.text = wp + "\n盐银 " + silver + " · 探索度 " + completionPercent + "%";
+            }
 
             // Toast history stays available, but a display message stops
             // occupying the HUD even when no additional world event occurs.
