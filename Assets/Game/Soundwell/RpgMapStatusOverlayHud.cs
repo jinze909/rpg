@@ -1,4 +1,5 @@
 using System;
+using Unity.Profiling;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -11,6 +12,9 @@ namespace Rpg.Soundwell
     /// </summary>
     public sealed class RpgMapStatusOverlayHud : IDisposable
     {
+        internal static readonly ProfilerMarker ReadCompletionSummaryMarker =
+            new ProfilerMarker("Rpg.RpgMapStatusOverlayHud.ReadCompletionSummary");
+
         private const float ToastVisibleSeconds = 4f;
         private readonly Func<float> _unscaledClock;
         private readonly GameObject _rootObject;
@@ -134,7 +138,9 @@ namespace Rpg.Soundwell
 
             LayoutForViewportAspect(CurrentAspect());
             RpgMapGrandRuntimeFacade facade = driver.Facade;
-            RpgMapCompletionSummary summary = facade.GetCompletionSummary();
+            RpgMapCompletionSummary summary;
+            using (ReadCompletionSummaryMarker.Auto())
+                summary = facade.GetCompletionSummary();
 
             string districtName = string.Empty;
             Vector2 pos = facade.Session.Host.PlayerPosition;

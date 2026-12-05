@@ -586,7 +586,7 @@ namespace Rpg.Soundwell
                 return;
             }
 
-            Vector2 position = PlayerWorldPosition;
+            Vector2 position = WorldRoot.InverseTransformPoint(PlayerWorldPosition);
             bool nearWater = (position - FishingBreezeCentre).sqrMagnitude <= CoastalBreezeReachSquared ||
                              (position - HeadlandBreezeCentre).sqrMagnitude <= CoastalBreezeReachSquared;
             if (nearWater)

@@ -137,6 +137,9 @@ namespace Rpg.Tests.Editor
 
                 Assert.That(walk.PlaceAtCell(new Vector2Int(112, 17)), Is.True);
                 world.Sync();
+                Vector2 feetInDistrict = world.WorldRoot.InverseTransformPoint(world.PlayerWorldPosition);
+                Assert.That((feetInDistrict - new Vector2(112.5f, 17.5f)).sqrMagnitude, Is.LessThan(9f),
+                    "The visual world is offset; the coastline uses local map coordinates.");
                 for (int i = 0; i < 4; i++)
                     TickBreeze();
                 var breeze = root.GetComponentsInChildren<Canvas>()
