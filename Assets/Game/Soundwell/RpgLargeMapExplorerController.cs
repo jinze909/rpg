@@ -18,6 +18,9 @@ namespace Rpg.Soundwell
         internal static readonly ProfilerMarker StepMovementMarker =
             new ProfilerMarker("Rpg.RpgLargeMapExplorerController.StepMovement");
 
+        private const float MaxStepDistance = 0.35f;
+        private const int MaxMovementSubsteps = 128;
+
         private readonly int width;
         private readonly int height;
         private readonly Func<int, int, bool> isWalkable;
@@ -144,18 +147,24 @@ namespace Rpg.Soundwell
             if (!IsFinite(rawInput.x) || !IsFinite(rawInput.y))
                 return false;
 
-            if (rawInput.sqrMagnitude < 0.0001f)
+            float strength = rawInput.sqrMagnitude;
+            if (!IsFinite(strength) || strength < 0.0001f)
                 return false;
 
-            Vector2 dir = rawInput.sqrMagnitude > 1f ? rawInput.normalized : rawInput;
+            Vector2 dir = strength > 1f ? rawInput.normalized : rawInput;
+            Vector2 delta = dir * (MoveSpeedTilesPerSecond * deltaTime);
+            float needed = Mathf.Ceil(delta.magnitude / MaxStepDistance);
+            // Do not turn a suspended/oversized frame into a teleport or an
+            // unbounded callback loop. Real slow frames still substep gates.
+            if (!IsFinite(needed) || needed > MaxMovementSubsteps)
+                return false;
+
             if (Mathf.Abs(dir.x) >= Mathf.Abs(dir.y))
                 Facing = dir.x >= 0f ? Vector2Int.right : Vector2Int.left;
             else
                 Facing = dir.y >= 0f ? Vector2Int.up : Vector2Int.down;
 
-            Vector2 delta = dir * (MoveSpeedTilesPerSecond * deltaTime);
-            // Substep large frames so fast movement never tunnels through 1-tile gates.
-            int steps = Mathf.Max(1, Mathf.CeilToInt(delta.magnitude / 0.35f));
+            int steps = Mathf.Max(1, (int)needed);
             Vector2 stepDelta = delta / steps;
             bool moved = false;
 
