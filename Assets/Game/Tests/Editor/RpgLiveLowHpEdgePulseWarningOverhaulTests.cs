@@ -61,6 +61,25 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void EncounterWarningUsesTheMostInjuredValidLivingHealthRatio()
+        {
+            var combine = typeof(OrkRoleEncounter).GetMethod("CombineLivingHpRatio",
+                System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic);
+            Assert.That(combine, Is.Not.Null);
+
+            float Ratio(float previous, int current, int max) =>
+                (float)combine.Invoke(null, new object[] { previous, current, max });
+
+            float lowest = Ratio(1f, 13, 16);
+            lowest = Ratio(lowest, 3, 16);
+            lowest = Ratio(lowest, 0, 16);
+            lowest = Ratio(lowest, 1, 0);
+            lowest = Ratio(lowest, 20, 16);
+            Assert.That(lowest, Is.EqualTo(3f / 16f));
+            Assert.That(Ratio(1f, 0, 16), Is.EqualTo(1f));
+        }
+
+        [Test]
         public void EvaluateWarningAlphaIncreasesWithSeverityAndStaysWithinCap()
         {
             float mild = RpgLiveLowHpEdgePulseWarningOverhaul.EvaluateWarningAlpha(0.25f, 0.34f);

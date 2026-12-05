@@ -68,6 +68,41 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void ScannerNeverNestsGeneratedTrimOrCaretIntoAnotherDialoguePanel()
+        {
+            var panel = new GameObject("SoundwellDialoguePanel", typeof(RectTransform), typeof(Image));
+            try
+            {
+                var panelRect = panel.GetComponent<RectTransform>();
+                Assert.That(RpgLiveDialogueBoxBrassTrimAndCaretOverhaul.IsDialoguePanelCandidate(panel), Is.True);
+                Assert.That(RpgLiveDialogueBoxBrassTrimAndCaretOverhaul.AttachDialogueOrnament(panelRect), Is.True);
+
+                var trim = panelRect.Find(RpgLiveDialogueBoxBrassTrimAndCaretOverhaul.TrimObjectName);
+                Assert.That(trim, Is.Not.Null);
+                var caret = trim.Find(RpgLiveDialogueBoxBrassTrimAndCaretOverhaul.CaretObjectName);
+                Assert.That(caret, Is.Not.Null);
+                var nestedImage = new GameObject("DialogueChildDecoration", typeof(RectTransform), typeof(Image));
+                nestedImage.transform.SetParent(caret, false);
+                int originalImageCount = panel.GetComponentsInChildren<Image>(true).Length;
+
+                foreach (var owned in new[] { trim, caret, nestedImage.transform })
+                {
+                    Assert.That(RpgLiveDialogueBoxBrassTrimAndCaretOverhaul.IsDialoguePanelCandidate(owned.gameObject),
+                        Is.False, owned.name);
+                    Assert.That(RpgLiveDialogueBoxBrassTrimAndCaretOverhaul.AttachDialogueOrnament((RectTransform)owned),
+                        Is.False, owned.name);
+                }
+
+                Assert.That(panel.GetComponentsInChildren<Image>(true).Length, Is.EqualTo(originalImageCount));
+            }
+            finally
+            {
+                Object.DestroyImmediate(panel);
+                RpgLiveDialogueBoxBrassTrimAndCaretOverhaul.ReleaseCachedSprites();
+            }
+        }
+
+        [Test]
         public void EvaluateSteppedBobOffsetYStaysWithinTwoPixelBounds()
         {
             for (float t = 0f; t <= 3f; t += 0.25f)
