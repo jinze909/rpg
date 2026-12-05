@@ -114,8 +114,10 @@ namespace Rpg.Tests.Editor
         public void WeatherAdvisoryHudBadge_ReflectsWeatherRiskAmbientForecastAndDisposesWithZeroLeak()
         {
             var root = new GameObject("MapWeatherAdvisoryHudBadgeTestRoot");
+            string previousLanguage = SoundwellUiLocalization.Language;
             try
             {
+                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
                 // Warm up one-time UGUI/font caches before steady-state leak baseline.
                 using (var warmupBoot = new RpgMapSceneBootstrapper(
                     initialMapId: RpgWorldMapId.Soundwell,
@@ -156,6 +158,19 @@ namespace Rpg.Tests.Editor
                     Assert.IsTrue(badge.RiskLabelText.Contains("高危预警"));
                     Assert.IsTrue(badge.AdvisoryText.Contains("营火休整"));
                     Assert.IsTrue(badge.AmbientForecastText.Contains("下次异象"));
+
+                    // An existing live card re-renders the same forecast in English
+                    // without a second refresh, advancing time, or changing the digest.
+                    var digestBefore = badge.WorldBulletinText;
+                    SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                    Assert.AreEqual("High risk", badge.RiskLabelText);
+                    StringAssert.Contains("Gale: Rest at a campfire", badge.AdvisoryText);
+                    StringAssert.StartsWith("In ", badge.AmbientForecastText);
+                    Assert.AreEqual(digestBefore, badge.WorldBulletinText);
+
+                    SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                    StringAssert.Contains("高危预警", badge.RiskLabelText);
+                    StringAssert.Contains("下次异象", badge.AmbientForecastText);
                 }
 
                 Assert.AreEqual(0, root.transform.childCount);
@@ -164,6 +179,7 @@ namespace Rpg.Tests.Editor
             }
             finally
             {
+                SoundwellUiLocalization.SetLanguage(previousLanguage);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }
