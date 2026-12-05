@@ -1,3 +1,6 @@
+using System.Collections;
+using UnityEditor.SceneManagement;
+using UnityEngine.TestTools;
 using NUnit.Framework;
 using Rpg.Soundwell;
 using UnityEngine;
@@ -33,44 +36,74 @@ namespace Rpg.Tests.Editor
             AssertOwnership(false, false, false, true);
         }
 
-        [Test]
-        public void WheelOwnershipUsesCurrentPositionAndIgnoresDecorativeGraphics()
+        [UnityTest]
+        public IEnumerator WheelOwnershipUsesARealPlayModeCanvasAndIgnoresDecorativeGraphics()
         {
+            EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            yield return new EnterPlayMode(expectDomainReload: true);
+
             var input = new GameObject("Wheel Test Events", typeof(EventSystem));
-            var cameraOwner = new GameObject("Wheel Test Camera Owner");
+            var cameraOwner = new GameObject("Wheel Test Camera Owner", typeof(Camera));
+            var camera = cameraOwner.GetComponent<Camera>();
+            var target = new RenderTexture(320, 240, 0);
+            var framingOwner = new GameObject("Wheel Test Framing Owner");
             var canvasObject = new GameObject("Wheel Test Canvas", typeof(Canvas), typeof(GraphicRaycaster));
             var graphic = new GameObject("Wheel Destination", typeof(RectTransform), typeof(Image));
             try
             {
-                canvasObject.GetComponent<Canvas>().renderMode = RenderMode.ScreenSpaceOverlay;
+                camera.transform.position = new Vector3(0f, 0f, -10f);
+                camera.orthographic = true;
+                camera.targetTexture = target;
+                target.Create();
+                var canvas = canvasObject.GetComponent<Canvas>();
+                canvas.renderMode = RenderMode.ScreenSpaceCamera;
+                canvas.worldCamera = camera;
+                canvas.planeDistance = 1f;
                 var rect = graphic.GetComponent<RectTransform>();
                 rect.SetParent(canvasObject.transform, false);
                 rect.anchorMin = new Vector2(0.5f, 0.5f);
                 rect.anchorMax = rect.anchorMin;
                 rect.anchoredPosition = Vector2.zero;
                 rect.sizeDelta = Vector2.one * 40f;
+                yield return null;
                 Canvas.ForceUpdateCanvases();
 
-                cameraOwner.SetActive(false);
-                var framing = cameraOwner.AddComponent<RpgLiveCameraFramingAndCharacterGroundingOverhaul>();
+                framingOwner.SetActive(false);
+                var framing = framingOwner.AddComponent<RpgLiveCameraFramingAndCharacterGroundingOverhaul>();
                 var method = typeof(RpgLiveCameraFramingAndCharacterGroundingOverhaul).GetMethod(
                     "HasGraphicUnderWheel",
                     System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
                 Assert.That(method, Is.Not.Null);
                 EventSystem events = input.GetComponent<EventSystem>();
-                Vector2 center = RectTransformUtility.WorldToScreenPoint(null, rect.position);
+                Vector2 center = RectTransformUtility.WorldToScreenPoint(camera, rect.position);
+                var fixtureHits = new System.Collections.Generic.List<RaycastResult>();
+                events.RaycastAll(new PointerEventData(events) { position = center }, fixtureHits);
+                Assert.That(fixtureHits.Exists(hit => hit.gameObject == graphic), Is.True,
+                    "The live canvas itself must register its target before testing the zoom policy.");
                 Assert.That(method.Invoke(framing, new object[] { events, center }), Is.True);
-                Assert.That(method.Invoke(framing, new object[] { events, new Vector2(-1000f, -1000f) }), Is.False);
+                Assert.That(method.Invoke(framing, new object[] { events, new Vector2(8f, 8f) }), Is.False);
                 graphic.GetComponent<Image>().raycastTarget = false;
                 Assert.That(method.Invoke(framing, new object[] { events, center }), Is.False);
             }
             finally
             {
-                Object.DestroyImmediate(graphic);
-                Object.DestroyImmediate(canvasObject);
-                Object.DestroyImmediate(cameraOwner);
-                Object.DestroyImmediate(input);
+                camera.targetTexture = null;
+                target.Release();
+                Object.Destroy(target);
+                Object.Destroy(canvasObject);
+                Object.Destroy(framingOwner);
+                Object.Destroy(cameraOwner);
+                Object.Destroy(input);
             }
+
+            yield return new ExitPlayMode();
+        }
+
+        [UnityTearDown]
+        public IEnumerator LeavePlayModeAfterWheelTestFailure()
+        {
+            if (Application.isPlaying)
+                yield return new ExitPlayMode();
         }
 
         private static void AssertOwnership(bool menu, bool editing, bool ui, bool expected)
