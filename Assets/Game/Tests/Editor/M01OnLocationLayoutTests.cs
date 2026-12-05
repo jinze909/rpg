@@ -234,6 +234,74 @@ namespace Rpg.Tests.Editor
             }
         }
 
+        [Test]
+        public void WestLaneKeepsTheCurrentDialogueWhenItsHeldTownUnloads()
+        {
+            var continuation = root.AddComponent<ReturnOpeningContinuation>();
+            const System.Reflection.BindingFlags nonPublicInstance =
+                System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
+            M01WestLaneView view = null;
+            try
+            {
+                System.Action<LinchaoTownWalk> showWestLane = backdrop =>
+                {
+                    Assert.That(backdrop, Is.Not.Null, "Open over the actual arrived town.");
+                    view = new M01WestLaneView(root.transform, M00RollCallOutcome.Silent, false,
+                        _ => Assert.Fail("A presentation loss must not choose a pension outcome."), onLocation: true);
+                    typeof(ReturnOpeningContinuation).GetField("westLane", nonPublicInstance)
+                        .SetValue(continuation, view);
+                };
+
+                typeof(ReturnOpeningContinuation).GetMethod("WalkThroughTown", nonPublicInstance)
+                    .Invoke(continuation, new object[] { "M01 West Lane recovery walk",
+                        "han_qiao_house_door", "jiang_house_door", "Walk to the door.", "走到门口。",
+                        showWestLane, "Knock", "敲门", LinchaoTimeOfDay.Day });
+                LinchaoTownWalk walk = continuation.ActiveTownWalk;
+                Assert.That(walk, Is.Not.Null);
+                walk.PlaceAtTarget();
+                Assert.That(walk.TryArrive(), Is.True);
+                Assert.That(continuation.ActiveSceneBackdrop, Is.SameAs(walk));
+                Assert.That(view, Is.Not.Null);
+
+                const string canvasName = "M01 West Lane canvas";
+                var canvas = root.transform.Find(canvasName).GetComponent<Canvas>();
+                var backdrop = canvas.transform.Find(canvasName + " backdrop").GetComponent<Image>();
+                Assert.That(backdrop.color.a, Is.Zero);
+                view.ProgressButton.onClick.Invoke();
+                view.ProgressButton.onClick.Invoke();
+                Assert.That(view.Stage, Is.EqualTo(M01WestLaneStage.ChoosingPension));
+                Button pendingChoice = view.GetChoiceButton(3);
+                Assert.That(pendingChoice.gameObject.activeInHierarchy && pendingChoice.IsInteractable(), Is.True);
+                int page = view.Pager.PageIndex;
+                string copy = view.DialogueText.text;
+                var stage = view.Stage;
+                bool progress = view.ProgressButton.IsInteractable();
+                walk.World.Dispose();
+                Assert.That(walk != null, Is.True);
+                typeof(ReturnOpeningContinuation).GetMethod("RecoverLostHarborWalk", nonPublicInstance)
+                    .Invoke(continuation, null);
+
+                Assert.That(walk == null, Is.True, "The abandoned town controller is released.");
+                Assert.That(continuation.ActiveSceneBackdrop, Is.Null);
+                Assert.That(backdrop.color, Is.EqualTo(SoundwellUiTheme.DefaultBackdropColor));
+                Assert.That(backdrop.raycastTarget, Is.False);
+                Assert.That(view.Pager.PageIndex, Is.EqualTo(page));
+                Assert.That(view.DialogueText.text, Is.EqualTo(copy));
+                Assert.That(view.Stage, Is.EqualTo(stage));
+                Assert.That(view.ProgressButton.IsInteractable(), Is.EqualTo(progress));
+                Assert.That(view.Decision, Is.Null);
+                Assert.That(pendingChoice.gameObject.activeInHierarchy && pendingChoice.IsInteractable(), Is.True);
+                SoundwellSmokeHost.CaptureStoryCanvas(canvas, "m01-west-lane-after-town-loss");
+                pendingChoice.onClick.Invoke();
+                Assert.That(view.Stage, Is.EqualTo(M01WestLaneStage.Concluded));
+                Assert.That(view.Decision, Is.EqualTo(M01PensionChoice.LeaveWithoutDecision));
+            }
+            finally
+            {
+                view?.Dispose();
+            }
+        }
+
         // ------------------------------------------------------------ helpers
 
         private RectTransform AssertTransparentCanvas(string canvasName)

@@ -338,6 +338,22 @@ namespace Rpg.Tests.Editor
                     Assert.That(chineseFont.HasCharacter('检'), Is.True);
                     foreach (Text label in readinessCanvas.GetComponentsInChildren<Text>(false))
                         Assert.That(label.font, Is.SameAs(chineseFont), label.gameObject.name);
+                    var gradeLabel = readinessCanvas.transform.Find(
+                        "ReadinessModalBox/GradeBannerBox/GradeBannerLabel").GetComponent<Text>();
+                    var gradeBox = (RectTransform)gradeLabel.transform.parent;
+                    var feedbackRect = (RectTransform)readinessCanvas.transform.Find(
+                        "ReadinessModalBox/FeedbackLabel");
+                    var rowsRect = (RectTransform)readinessCanvas.transform.Find(
+                        "ReadinessModalBox/ReadinessRows");
+                    Canvas.ForceUpdateCanvases();
+                    StringAssert.Contains("天时高危，建议营火休整后启程", gradeLabel.text);
+                    Assert.That(gradeLabel.preferredHeight, Is.LessThanOrEqualTo(
+                        gradeLabel.rectTransform.rect.height + 0.1f),
+                        "The full hazardous-weather advice must fit, not just the recommendation prefix.");
+                    Assert.That(gradeBox.anchorMin.y, Is.GreaterThan(feedbackRect.anchorMax.y));
+                    Assert.That(feedbackRect.anchorMin.y, Is.GreaterThan(rowsRect.anchorMax.y));
+                    Assert.That(rowsRect.rect.height, Is.GreaterThanOrEqualTo(192f),
+                        "All four stock checks must still fit above the footer.");
                     SoundwellSmokeHost.CaptureStoryCanvas(readinessCanvas, "map-readiness-remote-before-close-zh");
 
                     Assert.IsTrue(panel.Hide());

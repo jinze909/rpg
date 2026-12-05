@@ -470,6 +470,11 @@ namespace Rpg.Soundwell
                     SoundwellInputAdapter.SetUiContext();
                 harborVisit.LeaveLocation();
             }
+            if (lostHeldBackdrop && westLane != null && westLane.OnLocation)
+            {
+                sceneBackdrop = null;
+                westLane.RestoreLostWorldBackdrop();
+            }
             if (lostHeldBackdrop && qiQueNight != null && qiQueNight.OnLocation)
             {
                 sceneBackdrop = null;
