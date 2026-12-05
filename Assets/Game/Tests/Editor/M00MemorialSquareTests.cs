@@ -144,10 +144,36 @@ namespace Rpg.Tests.Editor
                 Assert.That(EventSystem.current.currentSelectedGameObject, Is.EqualTo(resume.gameObject));
                 returnToTitle.onClick.Invoke();
                 Assert.That(entry.MemorialSquareOpen, Is.True, "Same-frame Submit must not also confirm.");
+                Assert.That(resume.GetComponentInChildren<Text>().text, Is.EqualTo("Cancel"));
+                SoundwellSmokeHost.CaptureStoryCanvas(squareCanvas, "m00-memorial-square-pause-exit-cancel");
+                resume.onClick.Invoke();
+                Assert.That(resume.gameObject.activeInHierarchy, Is.True, "Cancel must retain the pause overlay.");
+                Assert.That(audio.gameObject.activeInHierarchy, Is.True);
+                Assert.That(SoundwellInputAdapter.IsUiContextActive, Is.True);
+                Assert.That(memorial.Phase, Is.Zero);
                 resume.onClick.Invoke();
                 yield return null;
                 Assert.That(SoundwellInputAdapter.IsGameplayContextActive, Is.True);
                 Assert.That(resume.gameObject.activeInHierarchy, Is.False);
+
+                input.Press(keys.tabKey);
+                yield return null;
+                input.Release(keys.tabKey);
+                yield return null;
+                Assert.That(resume.gameObject.activeInHierarchy, Is.True, "Tab pauses the memorial square.");
+                returnToTitle.onClick.Invoke();
+                input.Press(gamepad.startButton);
+                yield return null;
+                input.Release(gamepad.startButton);
+                yield return null;
+                Assert.That(resume.gameObject.activeInHierarchy, Is.True, "Start cancels confirmation before resuming.");
+                Assert.That(audio.gameObject.activeInHierarchy, Is.True);
+                input.Press(keys.tabKey);
+                yield return null;
+                input.Release(keys.tabKey);
+                yield return null;
+                Assert.That(resume.gameObject.activeInHierarchy, Is.False);
+                Assert.That(SoundwellInputAdapter.IsGameplayContextActive, Is.True);
 
                 input.Press(gamepad.buttonEast);
                 yield return null;
@@ -311,6 +337,17 @@ namespace Rpg.Tests.Editor
                 Assert.That(EventSystem.current.currentSelectedGameObject.name,
                     Is.EqualTo("M00 begin roll call"));
                 Assert.That(memorial.CurrentInstructions, Does.Contain("the last page of names"));
+                input.Press(keys.tabKey);
+                yield return null;
+                input.Release(keys.tabKey);
+                yield return null;
+                Assert.That(resume.gameObject.activeInHierarchy, Is.True,
+                    "Tab must also pause before the roll-call handoff.");
+                Assert.That(memorial.Phase, Is.EqualTo(5));
+                resume.onClick.Invoke();
+                yield return null;
+                Assert.That(EventSystem.current.currentSelectedGameObject.name,
+                    Is.EqualTo("M00 begin roll call"));
                 AssertMemorialFitsViewport(memorial);
                 SoundwellSmokeHost.CaptureStoryCanvas(squareCanvas, "m00-memorial-square-roll-call");
                 input.Press(gamepad.buttonSouth);
