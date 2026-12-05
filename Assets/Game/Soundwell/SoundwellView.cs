@@ -1167,8 +1167,9 @@ namespace Rpg.Soundwell
             if (battleMode)
             {
                 int columns = compact ? 3 : 5;
+                bool largerBattleTargets = battleRowGrowth > 0f;
                 float width = Mathf.Clamp((contentWidth - (columns - 1) * 8f) / columns,
-                    1f, compact ? 116f : 146f);
+                    1f, BattleButtonWidthCap(compact ? 116f : 146f, 84f, scale, largerBattleTargets));
                 var commands = new[] { attackButton, guardButton, openGateButton,
                     moveButton, backButton };
                 for (int i = 0; i < commands.Length; i++)
@@ -1184,7 +1185,8 @@ namespace Rpg.Soundwell
                     FitActionCaption(commands[i], width, 38f + battleRowGrowth,
                         battleRowGrowth > 0f ? Mathf.CeilToInt(10f / scale) : 15);
                 }
-                float selectWidth = Mathf.Clamp((contentWidth - 18f) / 4f, 1f, compact ? 88f : 115f);
+                float selectWidth = Mathf.Clamp((contentWidth - 18f) / 4f, 1f,
+                    BattleButtonWidthCap(compact ? 88f : 115f, 56f, scale, largerBattleTargets));
                 float selectY = lift + (compact ? 112f + 2f * battleRowGrowth : 64f);
                 for (int i = 0; i < moveDirectionButtons.Length; i++)
                 {
@@ -1199,7 +1201,7 @@ namespace Rpg.Soundwell
                 }
                 float confirmGap = compact ? 31f : 10f;
                 float confirmWidth = Mathf.Clamp((contentWidth - confirmGap) / 2f,
-                    1f, compact ? 151f : 172f);
+                    1f, BattleButtonWidthCap(compact ? 151f : 172f, 100f, scale, largerBattleTargets));
                 foreach (var button in new[] { confirmMoveButton, cancelMoveButton })
                 {
                     var rect = (RectTransform)button.transform;
@@ -1289,6 +1291,9 @@ namespace Rpg.Soundwell
                 explorationControls.alignment = TextAnchor.UpperLeft;
             }
         }
+
+        private static float BattleButtonWidthCap(float baseWidth, float targetPixels, float scale,
+            bool expand) => expand && scale > 0f ? Mathf.Max(baseWidth, targetPixels / scale) : baseWidth;
 
         internal static float CompactBattleRowGrowth(bool compactBattle, float scale, float lowerBar)
         {
