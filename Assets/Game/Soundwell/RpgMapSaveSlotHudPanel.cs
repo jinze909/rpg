@@ -274,6 +274,10 @@ namespace Rpg.Soundwell
             {
                 _statusText.text = "已保存至【" + saved.SlotDisplayNameZh + "】· " +
                                    saved.MapDisplayNameZh + "（盐银 " + saved.SaltSilverBalance + "）";
+                RpgLiveSaveSealAndJournalToastOverhaul.ShowSaveSealToast(
+                    SoundwellUiLocalization.Language == SoundwellUiLocalization.English
+                        ? "Record sealed"
+                        : "已封存记录");
             }
             else
             {

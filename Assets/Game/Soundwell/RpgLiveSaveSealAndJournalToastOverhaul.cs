@@ -258,7 +258,8 @@ namespace Rpg.Soundwell
             textRect.offsetMax = new Vector2(-10f, -4f);
 
             labelText = textGo.GetComponent<Text>();
-            labelText.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            labelText.font = SoundwellUiLocalization.PresentationFont(
+                Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf"));
             labelText.fontSize = 15;
             labelText.alignment = TextAnchor.MiddleLeft;
             labelText.color = new Color(0.96f, 0.92f, 0.80f, 1f);
