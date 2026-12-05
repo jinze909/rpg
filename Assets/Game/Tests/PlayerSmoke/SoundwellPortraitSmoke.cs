@@ -75,6 +75,25 @@ namespace Rpg.Soundwell
             Debug.Log("RPG_PORTRAIT_TITLE_CONTROLS_VALIDATED");
             Capture(Path.ChangeExtension(screenshot, "title.png"));
             yield return FindFirstObjectByType<SoundwellEntrance>().OpenTrial();
+            // Verify the real scene-load event and rendered banner, not a
+            // manually triggered overlay or the exploration title elsewhere.
+            var arrival = FindFirstObjectByType<RpgLiveSceneTransitionCurtainAndAreaCrestOverhaul>();
+            string expectedTitle = SoundwellUiLocalization.Get("hud.title");
+            yield return WaitFor(() => arrival != null && arrival.PlaqueAlpha >= 0.9f);
+            var plaque = GameObject.Find("AreaArrivalPlaque");
+            var label = plaque == null ? null : plaque.GetComponentInChildren<UnityEngine.UI.Text>();
+            if (arrival == null || arrival.PlaqueAlpha < 0.9f ||
+                arrival.CurrentAreaLabel != expectedTitle || label == null ||
+                label.text != expectedTitle || label.font == null ||
+                !FitScreen(label.rectTransform, out _))
+            {
+                Fail("The actual Soundwell arrival plaque must show the localized title inside the portrait viewport.");
+                yield break;
+            }
+            yield return new WaitForEndOfFrame();
+            Capture(Path.ChangeExtension(screenshot, "arrival.png"));
+            Debug.Log("RPG_PORTRAIT_ARRIVAL_PLAQUE_VALIDATED");
+
             yield return WaitFor(() => FindFirstObjectByType<OrkPartyBridge>()?.IsReady == true &&
                 FindFirstObjectByType<SoundwellTrial>()?.IsReady == true);
             var trial = FindFirstObjectByType<SoundwellTrial>();
