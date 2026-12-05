@@ -80,15 +80,22 @@ namespace Rpg.Soundwell
 
             latinFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             canvasObject = SoundwellUiTheme.CreateOverlayCanvas(
-                parent, "M04 roster reconciliation canvas", 130, out authored);
+                parent, "M04 roster reconciliation canvas", 130, out authored,
+                paperColor: SoundwellUiTheme.DialogueBoxColor);
 
-            heading = SoundwellUiTheme.CreateLabel(authored, 23, new Vector2(0f, 215f), new Vector2(840f, 42f));
+            Image divider = SoundwellUiTheme.CreatePanel(authored, "M04 roster divider",
+                new Vector2(760f, 2f), SoundwellUiTheme.DialogueBorderColor);
+            divider.rectTransform.anchoredPosition = new Vector2(0f, 190f);
+            heading = SoundwellUiTheme.CreateLabel(authored, 23, new Vector2(0f, 215f),
+                new Vector2(840f, 42f), SoundwellUiTheme.NameplateTextColor);
             rosterIcon = RpgStoryArtResolver.CreateOrUpdatePixelIcon(
                 authored, "M04 roster status icon",
                 new Vector2(-382f, 108f), new Vector2(68f, 68f), null);
-            summary = SoundwellUiTheme.CreateLabel(authored, 17, new Vector2(44f, 150f), new Vector2(752f, 72f));
+            summary = SoundwellUiTheme.CreateLabel(authored, 17, new Vector2(44f, 150f), new Vector2(752f, 72f),
+                SoundwellUiTheme.DefaultPaperColor);
             summary.alignment = TextAnchor.UpperLeft;
-            selectedDetails = SoundwellUiTheme.CreateLabel(authored, 18, new Vector2(44f, 52f), new Vector2(752f, 108f));
+            selectedDetails = SoundwellUiTheme.CreateLabel(authored, 18, new Vector2(44f, 52f), new Vector2(752f, 108f),
+                SoundwellUiTheme.DefaultPaperColor);
             selectedDetails.alignment = TextAnchor.UpperLeft;
 
             prevButton = SoundwellUiTheme.CreateButton(authored, "M04 roster prev",
