@@ -114,7 +114,7 @@ namespace Rpg.Tests.Editor
                     yield return null;
                 Assert.That(camp.InformantVisited, Is.True);
                 Assert.That(campWalk.IsHolding, Is.True, "The tent scene plays on location too.");
-                Assert.That(camp.Dialogue.text, Does.Contain("alternate landing lead"));
+                Assert.That(camp.Dialogue.text, Does.Contain("only shows at low tide"));
                 Assert.That(roll.gameObject.activeInHierarchy, Is.True);
                 roll.onClick.Invoke();
                 Assert.That(campWalk.WalkerPosition, Is.EqualTo(tableStop),

@@ -153,6 +153,9 @@ namespace Rpg.Soundwell
             if (OnLocation)
             {
                 pager = SoundwellDialoguePager.AttachScene(dialogue, heading, stageIcon, Refresh, "Qi Que", "祁雀");
+                // Each spoken line gets its own page so the nameplate and
+                // portrait follow whoever is talking.
+                pager.SpeakerPages = true;
                 pager.HoldChoices(choices);
                 pager.HoldChoices(advanceButton);
             }
@@ -207,7 +210,14 @@ namespace Rpg.Soundwell
             M01DockBeat beat = M01DockBriefingDialogue.Describe(briefing, chinese);
             heading.font = dialogue.font = advanceLabel.font = font;
             heading.text = chinese ? "临潮 · 祁雀的货栈" : "HARBOR · QI QUE'S WAREHOUSE";
-            dialogue.text = beat.Text;
+            // On location the pager starts over whenever the text changes, so
+            // after asking about a route the box reads Qi Que's terms on their
+            // own instead of paging back through her spreading the chart.
+            if (OnLocation && briefing.Stage == M01DockStage.ReviewingRoutes &&
+                briefing.InspectedLead.HasValue)
+                dialogue.text = M01DockBriefing.TermsFor(briefing.InspectedLead.Value).Describe(chinese);
+            else
+                dialogue.text = beat.Text;
             bool anyChoice = false;
             for (int i = 0; i < choices.Length; i++)
             {
@@ -220,8 +230,8 @@ namespace Rpg.Soundwell
             if (choicePanel != null)
                 choicePanel.gameObject.SetActive(anyChoice);
             advanceLabel.text = briefing.Stage == M01DockStage.OfferingCake
-                ? (chinese ? "接过桂花糕，看看海图" : "Accept the cake and study the chart")
-                : (chinese ? "记下三条路，告别祁雀" : "Remember the three routes and leave");
+                ? (chinese ? "接过桂花糕" : "Take the osmanthus cake")
+                : (chinese ? "道声谢，走出货栈" : "Thank her and step outside");
             advanceButton.gameObject.SetActive(!delivered && beat.CanContinue);
             if (!delivered)
             {
