@@ -402,11 +402,11 @@ namespace Rpg.Soundwell
             string text;
             shownStation = NearbyStation();
             if (shownStation == lastInspectedStation && shownStation == "gangway")
-                text = zh ? "阿鸢：「我领航，还有两个船工。去东边看看浅驳。」"
-                    : "A Yuan: “I’ll pilot. Two deckhands are aboard. Check the tender to the east.”";
+                text = zh ? "阿鸢：“舵我来掌，船上还有两个船工。浅驳拴在东边，你去看一眼。”"
+                    : "A Yuan: “I’ll take the helm. Two deckhands are aboard. The tender’s tied up east; go have a look.”";
             else if (shownStation == lastInspectedStation && shownStation == "tender")
-                text = zh ? "这条浅驳吃水足够浅。舷边夹着赤盐外港的接应信。"
-                    : "The tender can clear the shallows. A note on the rail confirms a contact at Red Salt.";
+                text = zh ? "浅驳轻轻碰着桩子，吃水浅得能贴着礁过去。舷边夹着一封信：赤盐外港有人接应。"
+                    : "The tender nudges the piles, riding high enough to skim the reefs. A letter tucked in the rail: someone will meet you at Red Salt.";
             else if (shownStation != null)
             {
                 string action = shownStation == "gangway"

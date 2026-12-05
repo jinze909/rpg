@@ -27,10 +27,10 @@ namespace Rpg.Tests.Editor
                 view.AdvanceButton.onClick.Invoke();
                 Assert.That(view.Stage, Is.EqualTo(M04DockPreflightStage.VerifyVoyageRoute));
                 Assert.That(view.Dialogue.text, Does.Contain("Qi Que"));
-                Assert.That(view.Dialogue.text, Does.Contain("does not put Qi Que aboard"));
+                Assert.That(view.Dialogue.text, Does.Contain("does not put me aboard"));
                 view.AdvanceButton.onClick.Invoke();
                 Assert.That(view.Stage, Is.EqualTo(M04DockPreflightStage.VerifyPhysicalReadiness));
-                Assert.That(view.Dialogue.text, Does.Contain("reserve at least one"));
+                Assert.That(view.Dialogue.text, Does.Contain("Reserve at least one berth"));
                 Assert.That(view.Dialogue.text, Does.Contain("not a cast-off"));
                 var label = view.AdvanceButton.GetComponentInChildren<UnityEngine.UI.Text>();
                 Assert.That(label.text, Is.EqualTo("Finish reviewing the checklist"));

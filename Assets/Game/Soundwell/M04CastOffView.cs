@@ -258,8 +258,8 @@ namespace Rpg.Soundwell
         {
             if (!manifest.HasValue)
                 return zh
-                    ? "本航次还没有经过真实的船只与接应核验。航路选择和丑杯赠别都不能代替准备确认；现在不能拔锚。"
-                    : "This voyage has no verified hull and landing plan yet. A route choice or Qi Que's cup is not departure readiness. You cannot cast off.";
+                    ? "船还没点过，船体和接应都没人核实。凭一句答应，缆绳松不得。"
+                    : "There is no verified hull or landing plan yet. Nobody casts off on a promise; the lines stay on the piles.";
 
             M04DepartureRecord m = manifest.Value;
             // Show the already-confirmed route at the irreversible cast-off
@@ -269,17 +269,17 @@ namespace Rpg.Soundwell
                 : "This voyage: " + RouteName(m.Route, false) + ".\n";
             if (sailed)
                 return zh
-                    ? routeLine + "缆绳已经松开，船已离岸。本航次只记一次真实拔锚；下一段听雾仍需亲自完成。"
-                    : routeLine + "The lines are free and the ship has left the dock. This cast-off is recorded only once; the fog passage still has to be navigated.";
+                    ? routeLine + "船工解开最后一根缆，扔上甲板。缆头在木板上弹了一下，你下意识地低头看了一眼它的断口。是解开的，不是断的。\n船帆升起，船已离岸，驶进茫茫雾海。码头和石碑都看不见了。"
+                    : routeLine + "A deckhand slips the last line and tosses it aboard. The end bounces on the planks, and without thinking you look down at it. Untied, not cut.\nThe sail goes up; the ship has left the dock and slides into the fog. The quay and the monument are gone.";
             if (zh)
-                return routeLine + "已核实领航船准备：船员 " + m.AssignedCrew +
+                return routeLine + "领航船都点过了：船员 " + m.AssignedCrew +
                     " 人，可用铺位 " + m.AvailableBerths +
-                    " 个，为营救预留 " + m.ReturneesToBook +
-                    " 个。\n船仍停在码头。由你松开缆绳才会正式出航，不能提前算成抵港。";
-            return routeLine + "Verified departure plan: " + m.AssignedCrew +
+                    " 个，给要接的人留出 " + m.ReturneesToBook +
+                    " 个。\n船还拴在码头上。船工攥着最后一根缆，等你点头。";
+            return routeLine + "Checked and counted: " + m.AssignedCrew +
                 " crew, " + m.AvailableBerths +
                 " berths, " + m.ReturneesToBook +
-                " reserved for the rescue.\nThe ship is still at the dock. Cast off to depart; that does not mean you've arrived.";
+                " kept for the people you're going to fetch.\nThe ship is still at the dock. A deckhand holds the last line, waiting for your nod.";
         }
 
         private static string RouteName(M03VoyageChoice route, bool zh)
