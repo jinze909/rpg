@@ -214,7 +214,7 @@ namespace Rpg.Soundwell
             }
 
             trialArrival = string.Equals(sceneName, SoundwellEntrance.SceneName, StringComparison.Ordinal);
-            if (TrialRoleCombatOwnsPresentation())
+            if (TrialCombatOwnsPresentation())
             {
                 ClearImmediately();
                 return;
@@ -251,7 +251,7 @@ namespace Rpg.Soundwell
         {
             // The role encounter claims the presentation as soon as it is
             // installed; don't wait for its first turn under a dark curtain.
-            if (TrialRoleCombatOwnsPresentation())
+            if (TrialCombatOwnsPresentation())
             {
                 ClearImmediately();
                 return;
@@ -291,8 +291,20 @@ namespace Rpg.Soundwell
             }
         }
 
-        private bool TrialRoleCombatOwnsPresentation() =>
-            trialArrival && FindFirstObjectByType<OrkRoleEncounter>() != null;
+        private bool TrialCombatOwnsPresentation()
+        {
+            if (!trialArrival)
+                return false;
+
+            if (FindFirstObjectByType<OrkRoleEncounter>() != null)
+                return true;
+
+            // The direct ORK gate keeps the same trial controller, and does
+            // not install the separate role-encounter presentation owner.
+            var trial = FindFirstObjectByType<TrialFlowController>();
+            return trial != null && trial.gameObject.scene == SceneManager.GetActiveScene() &&
+                trial.DirectCombatStarted && !trial.DirectCombatComplete;
+        }
 
         public void ClearImmediately()
         {
