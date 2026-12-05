@@ -230,6 +230,14 @@ namespace Rpg.Soundwell
                 }
             }
             Debug.Log("RPG_SOUNDWELL_CLOUD_SHADOW_COMBAT_HANDOFF_VALIDATED");
+            // Capture the real gate handoff before the old arrival hold
+            // duration can expire; no gold area plaque should mask combat.
+            if (arrival == null || arrival.PlaqueAlpha > 0.001f || arrival.CurtainAlpha > 0.001f)
+            {
+                Fail("Arrival plaque or curtain remains visible during actual direct Soundwell combat.");
+                yield break;
+            }
+            Debug.Log("RPG_SOUNDWELL_DIRECT_BATTLE_ARRIVAL_CLEARED");
             Debug.Log("RPG_SOUNDWELL_BELL_PROMPT_VALIDATED");
             var readout = GameObject.Find("Soundwell ORK battle readout")
                 ?.GetComponent<UnityEngine.UI.Text>();

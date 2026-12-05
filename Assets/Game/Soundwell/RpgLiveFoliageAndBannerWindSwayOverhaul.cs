@@ -119,14 +119,7 @@ namespace Rpg.Soundwell
             if (renderer == null || !IsWindSwayName(renderer.gameObject.name, out isBanner))
                 return false;
 
-            if (renderer.GetComponent<RpgLiveWindSwayTarget>() != null ||
-                renderer.GetComponentInParent<RpgLiveWindSwayTarget>(true) != null ||
-                renderer.GetComponentInParent<PartyMovement2D>(true) != null ||
-                renderer.GetComponentInParent<PartyFormationFollower>(true) != null ||
-                renderer.GetComponentInParent<Rigidbody2D>(true) != null)
-                return false;
-
-            return true;
+            return CanOwnSwayTransform(renderer.transform);
         }
 
         public static bool IsWindSwayName(string objectName, out bool isBanner)
@@ -153,10 +146,22 @@ namespace Rpg.Soundwell
             return false;
         }
 
+        private static bool CanOwnSwayTransform(Transform target)
+        {
+            // A static Collider2D may have no Rigidbody2D. Moving the
+            // renderer transform also moves any physics geometry it owns.
+            return target != null &&
+                target.GetComponentInParent<RpgLiveWindSwayTarget>(true) == null &&
+                target.GetComponentInParent<PartyMovement2D>(true) == null &&
+                target.GetComponentInParent<PartyFormationFollower>(true) == null &&
+                target.GetComponentInParent<Rigidbody2D>(true) == null &&
+                target.GetComponentInChildren<Rigidbody2D>(true) == null &&
+                target.GetComponentInChildren<Collider2D>(true) == null;
+        }
+
         public static bool AttachWindSway(Transform target, bool isBanner)
         {
-            if (target == null || target.GetComponent<RpgLiveWindSwayTarget>() != null ||
-                target.GetComponentInParent<RpgLiveWindSwayTarget>(true) != null)
+            if (!CanOwnSwayTransform(target))
                 return false;
 
             var sway = target.gameObject.AddComponent<RpgLiveWindSwayTarget>();
