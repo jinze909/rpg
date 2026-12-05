@@ -99,7 +99,7 @@ namespace Rpg.Soundwell
             heading.alignment = TextAnchor.MiddleLeft;
 
             body = SoundwellUiTheme.CreateLabel(panel, 15,
-                new Vector2(0f, 38f), new Vector2(842f, 88f), ink);
+                new Vector2(0f, 32f), new Vector2(842f, 100f), ink);
             body.alignment = TextAnchor.UpperLeft;
             body.horizontalOverflow = HorizontalWrapMode.Wrap;
 
@@ -196,9 +196,17 @@ namespace Rpg.Soundwell
                 case RC05Stage.ThreePartyDecision:
                     heading.text = zh ? "RC05 · 第三班的出路" : "RC05 · THIRD SQUAD DECISION";
                     body.text = zh
-                        ? "郝烈、韩峤税吏与陆钧招募人各自陈述完毕。请选择第三班的出路："
-                        : "Hao Lie, Han Qiao's tax officer, and Lu Jun's recruiter have spoken. Choose the squad's path:";
-                    ShowChoice(0, zh ? "民用赦免登记（停走私，靠M10供粮）" : "Civilian pardon (stop smuggling)", !submitting);
+                        ? "郝烈：别再让弟兄们当逃犯，也别断了矿营家属的粮。\n" +
+                          "税吏：给民用身份，也可赦免；但须停走私、按章缴税。\n" +
+                          "招募人：原班不拆。入伍，陆将军给粮和军籍。\n" +
+                          "赦免会断旧粮线，须靠供给合同接上。\n" +
+                          "继续走私能保粮，但会损商路，郝烈也仍下不了山。"
+                        : "Hao Lie: We need to stop living as fugitives and keep feeding the miners' families.\n" +
+                          "Tax officer: Civilian papers and pardon if you stop smuggling and pay taxes.\n" +
+                          "Recruiter: Keep the squad together. Enlist for rations and military papers.\n" +
+                          "Pardon cuts the old food route until a supply contract takes over.\n" +
+                          "Smuggling keeps food moving but hurts trade and keeps Hao Lie in hiding.";
+                    ShowChoice(0, zh ? "民用赦免登记（停止走私）" : "Civilian pardon (stop smuggling)", !submitting);
                     ShowChoice(1, zh ? "引荐陆钧（保留班制入伍）" : "Enlist under Lu Jun (keep squad)", !submitting);
                     ShowChoice(2, zh ? "遮掩继续走私（保粮线，损商路）" : "Continue smuggling (keep supply)", !submitting);
                     if (!submitting) FocusFirstInteractable();
