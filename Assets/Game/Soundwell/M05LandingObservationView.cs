@@ -375,8 +375,8 @@ namespace Rpg.Soundwell
         public static string Instructions(bool zh)
         {
             return zh
-                ? "启程时的计划不是抵港事实。请按眼前码头情况核对；驳船或接应人未到位时，可用救援舱位必须为 0。"
-                : "The departure plan is not an arrival record. Check the dock as it stands; usable rescue berths stay at 0 until both tender and receiver are here.";
+                ? "雾在天亮前散了，盐滩白得晃眼。站在跳板上一条一条地核：到了的才算数，没到的先记着。驳船和接应没碰头，舱位就还是 0。"
+                : "The fog lifted before dawn. Count from the gangplank: what's here counts; what isn't gets written down. No tender and receiver together, no rescue berths.";
         }
 
         public static string CrewLabel(int maximum, bool zh)
@@ -397,11 +397,11 @@ namespace Rpg.Soundwell
             bool receiver, bool zh)
         {
             if (crew <= 0)
-                return zh ? "先核对实际到港船员；不会自动沿用出航人数。" :
-                    "Record the crew you actually see; departure numbers are not copied.";
+                return zh ? "先数一数码头上真到了几个船工。出发时的人数不作数。" :
+                    "Count the crew actually standing on the quay; the departure roll doesn't count here.";
             if (!tender || !receiver)
-                return zh ? "驳船与接应尚未同时到位：当前可用救援舱位锁定为 0。" :
-                    "Tender and receiver are not both present: usable rescue berths are locked at 0.";
+                return zh ? "驳船和接应还没一起到：能用来接人的舱位，眼下是 0。" :
+                    "The tender and the receiver aren't both here yet, so the berths you can use for the rescue stand at 0.";
             return zh
                 ? "已核对实到 " + crew + " 人；当前可用救援舱位 " + berths + "。"
                 : crew + " crew observed; " + berths + " rescue berths currently usable.";

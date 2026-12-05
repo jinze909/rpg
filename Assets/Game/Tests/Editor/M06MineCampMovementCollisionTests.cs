@@ -81,6 +81,43 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void CampCorridorPreservesAnalogStrengthWithoutIncreasingMaximumSpeed()
+        {
+            var root = new GameObject("M06 analog corridor");
+            M06MineCampExplorationHost host = null;
+            try
+            {
+                host = BuildHost(root);
+                var tile = new Vector2Int(30, 12);
+                float seconds = 1f / M06MineCampExplorationHost.MoveSpeedTilesPerSecond;
+                Assert.That(host.TryPlaceAtWalkableTile(tile), Is.True);
+                Vector2 start = host.PlayerPosition;
+
+                // This is the same movement frame delivered by the live scene host.
+                var careful = SoundwellControlFrame.FromActions(Vector2.right * 0.25f,
+                    false, false, false, false, false, false);
+                Assert.That(host.StepMovement(careful.Movement, seconds), Is.True);
+                Assert.That(host.PlayerPosition.x - start.x, Is.EqualTo(0.25f).Within(0.01f));
+                Assert.That(host.PlayerPosition.y, Is.EqualTo(start.y));
+
+                Assert.That(host.TryPlaceAtWalkableTile(tile), Is.True);
+                Assert.That(host.StepMovement(Vector2.right * 4f, seconds), Is.True);
+                Assert.That(host.PlayerPosition.x - start.x, Is.EqualTo(1f).Within(0.01f),
+                    "Synthetic or combined inputs must still cap at full stick speed.");
+
+                Assert.That(host.TryPlaceAtWalkableTile(tile), Is.True);
+                Assert.That(host.StepMovement(new Vector2(1f, 1f), seconds), Is.True);
+                Assert.That((host.PlayerPosition - start).magnitude, Is.EqualTo(1f).Within(0.01f),
+                    "A keyboard diagonal must not gain speed in the open connector.");
+            }
+            finally
+            {
+                host?.Dispose();
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
         public void NonFiniteMovementInputAndFrameDeltaCannotPoisonPlayerPosition()
         {
             var root = new GameObject("M06 invalid movement input guard");

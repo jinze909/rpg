@@ -38,6 +38,27 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void OversizedFiniteMovementFramesDoNotWalkOrChangeFacing()
+        {
+            var map = RedSaltHarborMapLayout.Build();
+            var explorer = RpgLargeMapExplorerController.ForRedSaltHarbor(map);
+            Vector2 start = explorer.Position;
+            Vector2Int face = explorer.Facing;
+            int entries = 0;
+            explorer.ZoneEntered += _ => entries++;
+
+            Assert.That(explorer.StepMovement(new Vector2(float.MaxValue, 1f), 0.1f), Is.False);
+            Assert.That(explorer.StepMovement(Vector2.right, 30f), Is.False,
+                "A long suspend must not advance the live map as if the stick was held for 30 seconds.");
+            Assert.That(explorer.StepMovement(Vector2.right, float.MaxValue), Is.False);
+            Assert.That(explorer.Position, Is.EqualTo(start));
+            Assert.That(explorer.Facing, Is.EqualTo(face));
+            Assert.That(entries, Is.Zero);
+            Assert.That(explorer.StepMovement(Vector2.right, 0.1f), Is.True);
+            Assert.That(explorer.Position.x, Is.GreaterThan(start.x));
+        }
+
+        [Test]
         public void NonFiniteCameraArgumentsHoldValidBoundsAndPreserveShakeTimer()
         {
             RedSaltHarborMapLayout map = RedSaltHarborMapLayout.Build();

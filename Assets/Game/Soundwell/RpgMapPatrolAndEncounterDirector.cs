@@ -111,7 +111,14 @@ namespace Rpg.Soundwell
         public string Step(Vector2 playerTile, bool playerSprinting, float deltaSeconds,
             RpgMapMinimapHud optionalHud = null)
         {
-            if (!IsInsideMap(playerTile) || !IsFinite(deltaSeconds) || deltaSeconds <= 0f)
+            if (!IsInsideMap(playerTile))
+            {
+                // A transition can temporarily leave the current world player
+                // unavailable. Don't show a live threat without a valid position.
+                optionalHud?.UpdateThreatMarker(Vector2.zero, visible: false);
+                return string.Empty;
+            }
+            if (!IsFinite(deltaSeconds) || deltaSeconds <= 0f)
                 return string.Empty;
 
             string triggeredMarkerId = string.Empty;

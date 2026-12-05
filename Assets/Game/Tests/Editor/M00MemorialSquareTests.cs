@@ -924,6 +924,24 @@ namespace Rpg.Tests.Editor
             }
         }
 
+        private static void ReadDockDialogue(M00MemorialSquare memorial)
+        {
+            var canvas = NamedCanvas(memorial, "M01 dock briefing canvas");
+            var pager = canvas.GetComponentInChildren<SoundwellDialoguePager>();
+            Assert.That(pager, Is.Not.Null);
+            pager.Sync();
+            int pressBudget = 2 * pager.PageCount + 1;
+            while (pager.IsReading && pressBudget-- > 0)
+            {
+                Assert.That(pager.NextButton.IsActive() && pager.NextButton.IsInteractable(), Is.True,
+                    "Only the reading control should advance Qi Que's pending dialogue.");
+                Assert.That(EventSystem.current.currentSelectedGameObject,
+                    Is.SameAs(pager.NextButton.gameObject), "Focus stays on reading until the choices are available.");
+                pager.NextButton.onClick.Invoke();
+            }
+            Assert.That(pager.IsReading, Is.False, "Every page must finish before the route choice or departure.");
+        }
+
         private static IEnumerator VisitHarborThroughTheWarehouse(M00MemorialSquare memorial,
             InputTestFixture input, Keyboard keys)
         {
@@ -933,15 +951,25 @@ namespace Rpg.Tests.Editor
             variables.Set(M02MissingReturnFacts.ApprovalKey, 1);
             variables.Set(M02BridgeEvidenceFacts.EvidenceKey, (int)M02BridgeEvidence.ThirdBellSignal);
 
+            ReadDockDialogue(memorial);
             NamedButton(memorial, "M01 dock option 2").onClick.Invoke();
+            ReadDockDialogue(memorial);
             NamedButton(memorial, "M01 dock continue").onClick.Invoke();
+            ReadDockDialogue(memorial);
             Assert.That(EventSystem.current.currentSelectedGameObject,
                 Is.EqualTo(NamedButton(memorial, "M01 dock option 0").gameObject));
             for (int route = 0; route < 3; route++)
-                NamedButton(memorial, "M01 dock option " + route).onClick.Invoke();
+            {
+                var lead = NamedButton(memorial, "M01 dock option " + route);
+                Assert.That(lead.IsInteractable(), Is.True);
+                lead.onClick.Invoke();
+                ReadDockDialogue(memorial);
+            }
             Assert.That(variables.GetInt(M01HomecomingResponse.PensionChoiceKey), Is.EqualTo(3));
 
-            NamedButton(memorial, "M01 dock continue").onClick.Invoke();
+            var leave = NamedButton(memorial, "M01 dock continue");
+            Assert.That(leave.IsInteractable(), Is.True);
+            leave.onClick.Invoke();
             yield return null;
             // M02 plays in town: up from the warehouse to the harbor office.
             yield return WalkThroughLinchaoAndKnock(memorial, input, keys, "m02-walk-to-harbor-office");
@@ -1019,7 +1047,7 @@ namespace Rpg.Tests.Editor
             nightContinue.onClick.Invoke();
             nightContinue.onClick.Invoke();
             Assert.That(memorial.GetComponentsInChildren<Text>().Any(text =>
-                text.text.Contains("not booked a ship")), Is.True,
+                text.text.Contains("made up your mind")), Is.True,
                 "Reading Qi Que's chart must not silently select the route.");
             nightContinue.onClick.Invoke();
             yield return null;

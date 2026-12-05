@@ -247,7 +247,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(view.BerthValue.text, Is.EqualTo("16 / 16"));
 
                 SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
-                Assert.That(view.Instructions.text, Does.Contain("启程时的计划不是抵港事实"));
+                Assert.That(view.Instructions.text, Does.Contain("到了的才算数"));
                 Assert.That(view.Status.text, Does.Contain("当前可用救援舱位 16"));
                 foreach (float aspect in new[] { 9f / 16f, 16f / 9f, 32f / 9f })
                     Assert.DoesNotThrow(() => view.LayoutForViewportAspect(aspect));

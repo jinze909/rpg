@@ -179,9 +179,9 @@ namespace Rpg.Tests.Editor
                 encounter.AnswerSecrecy(answers[i]);
                 Assert.That(encounter.Stage, Is.EqualTo(M03LuJunStage.ChoosingVoyage));
                 Assert.That(M03LuJunCopy.Narration(encounter, true),
-                    Does.Contain(zh[i]).And.Contain("官船必须已有正式盖印"));
+                    Does.Contain(zh[i]).And.Contain("官船认港务署的印"));
                 Assert.That(M03LuJunCopy.Narration(encounter, false),
-                    Does.Contain(en[i]).And.Contain("Official passage requires"));
+                    Does.Contain(en[i]).And.Contain("Official ships go by the harbor seal"));
                 Assert.That(encounter.CanChoose(M03VoyageChoice.HanQiaoOfficial), Is.False);
             }
         }

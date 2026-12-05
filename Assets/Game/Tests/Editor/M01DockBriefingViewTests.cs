@@ -56,6 +56,27 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void WarehouseStaysVisibleUntilThePagerCanShowAChoice()
+        {
+            int completed = 0;
+            view = new M01DockBriefingView(root.transform, () => completed++, onLocation: true);
+            var panel = System.Array.Find(root.GetComponentsInChildren<UnityEngine.UI.Image>(true),
+                image => image.gameObject.name == "M01 dock choice panel");
+            Assert.That(panel, Is.Not.Null);
+            Assert.That(view.Pager.HasMorePages, Is.True, "The authored opening has a page before the replies.");
+            Assert.That(panel.gameObject.activeSelf, Is.False, "No blank plate over the warehouse during reading.");
+
+            view.Pager.NextButton.onClick.Invoke();
+            view.Pager.FinishAll();
+            Assert.That(panel.gameObject.activeSelf, Is.True, "Show the plate when the replies are available.");
+            Assert.That(view.GetChoiceButton(0).IsInteractable(), Is.True);
+            view.GetChoiceButton(0).onClick.Invoke();
+            Assert.That(view.Stage, Is.EqualTo(M01DockStage.OfferingCake));
+            Assert.That(panel.gameObject.activeSelf, Is.False, "The continue-only cake beat needs no choice plate.");
+            Assert.That(completed, Is.Zero);
+        }
+
+        [Test]
         public void RouteChartFocusStartsAtFirstLeadWithoutBookingPassage()
         {
             int completed = 0;
