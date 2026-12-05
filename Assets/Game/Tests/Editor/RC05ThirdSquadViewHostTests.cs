@@ -98,6 +98,7 @@ namespace Rpg.Tests.Editor
         public void FullFlowVerifiesBoatTrialStoneCallbackRealZhengYuanAndPardonOnce()
         {
             var root = new GameObject("RC05 host pardon");
+            string previousLanguage = SoundwellUiLocalization.Language;
             var values = new Dictionary<string, int>();
             SeedM08RosterCasesAvailable(values);
             Func<string, int> read = Reader(values);
@@ -134,6 +135,22 @@ namespace Rpg.Tests.Editor
                 Assert.That(host.Session.RealZhengYuanVerified, Is.True);
 
                 view.ProceedTalksButton.onClick.Invoke();
+                var canvas = view.Body.GetComponentInParent<Canvas>();
+                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                Assert.That(view.Body.text, Does.Contain("税吏：").And.Contain("招募人：").And.Contain("供给合同"));
+                Canvas.ForceUpdateCanvases();
+                Assert.That(view.Body.preferredHeight, Is.LessThanOrEqualTo(view.Body.rectTransform.rect.height + 1f));
+                SoundwellSmokeHost.CaptureStoryCanvas(canvas, "rc05-three-party-terms-zh");
+
+                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                Assert.That(view.Body.text, Does.Contain("Hao Lie:").And.Contain("Tax officer:")
+                    .And.Contain("Recruiter:").And.Contain("supply contract").And.Contain("hurts trade"));
+                Canvas.ForceUpdateCanvases();
+                Assert.That(view.Body.preferredHeight, Is.LessThanOrEqualTo(view.Body.rectTransform.rect.height + 1f));
+                SoundwellSmokeHost.CaptureStoryCanvas(canvas, "rc05-three-party-terms-en");
+                Assert.That(RC05ThirdSquadFacts.TryRead(read, out RC05ThirdSquadRecord? notYetChosen), Is.True);
+                Assert.That(notYetChosen.HasValue, Is.False, "A valid empty save is not a resolved case.");
+                Assert.That(read(RC05ThirdSquadFacts.ResolutionKey), Is.Zero);
                 view.CivilianPardonButton.onClick.Invoke();
 
                 Assert.That(host.IsResolved, Is.True);
@@ -152,6 +169,7 @@ namespace Rpg.Tests.Editor
             {
                 duplicate?.Dispose();
                 host?.Dispose();
+                SoundwellUiLocalization.SetLanguage(previousLanguage);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }
