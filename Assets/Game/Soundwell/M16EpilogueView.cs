@@ -261,7 +261,7 @@ namespace Rpg.Soundwell
             }
         }
 
-        private static string FormatDeliveredLetterBody(M16DeliveredLettersFlags letter, bool zh)
+        private string FormatDeliveredLetterBody(M16DeliveredLettersFlags letter, bool zh)
         {
             switch (letter)
             {
@@ -278,9 +278,20 @@ namespace Rpg.Soundwell
                         ? "【RC-05 第三班来信】山口旧班组与盐粮接济均已按约落定，托过路船带信致谢。"
                         : "[RC-05 Third Squad] The mountain-pass settlement and supply terms hold; they send word by passing boat.";
                 case M16DeliveredLettersFlags.ST02RiverLanterns:
-                    return zh
-                        ? "【ST-02 两盏河灯来信】河埠水闸夜灯照旧点着，两船联标契约运转如常，邀你得空再访。"
-                        : "[ST-02 River Lanterns] The lock lanterns still burn at dusk and the joint shipping terms hold steady.";
+                    switch (session.LanternLetterBidMode)
+                    {
+                        case ST02BidMode.IndependentWithSubcontract:
+                            return zh
+                                ? "【ST-02 两盏河灯来信】谢枝与闻笙各自署名，各写了自己接到的订单，也写明了分包和维修的边界。"
+                                : "[ST-02 River Lanterns] Xie Zhi and Wen Sheng sign separately, each writing about their own orders and the limits of subcontracting and repairs.";
+                        case ST02BidMode.JointBidWithWrittenTerms:
+                            return zh
+                                ? "【ST-02 两盏河灯来信】有顾客把联名当成什么都免费修。谢枝与闻笙一起拒绝，仍按写明的联标条款办。"
+                                : "[ST-02 River Lanterns] A customer mistook the joint bid for free repairs on anything. Xie Zhi and Wen Sheng refused together and kept to the written terms.";
+                        default:
+                            return zh ? "【ST-02 两盏河灯来信】河埠水闸夜灯照旧点着，邀你得空再访。"
+                                      : "[ST-02 River Lanterns] The lock lanterns still burn at dusk. Visit again when you can.";
+                    }
                 default:
                     return string.Empty;
             }

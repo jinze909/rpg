@@ -20,6 +20,7 @@ namespace Rpg.Soundwell
     {
         public M16Phase Phase { get; private set; } = M16Phase.AfternoonWalk;
         public M16DeliveredLettersFlags EligibleLetters { get; }
+        public ST02BidMode? LanternLetterBidMode { get; }
         public bool ShenLiWillingToMeet { get; }
         public M16RespectAgencyTone ClosingTone { get; }
         public M16WalkStops StopsVisited { get; private set; } = M16WalkStops.None;
@@ -33,10 +34,12 @@ namespace Rpg.Soundwell
 
         private M16EpilogueSession(
             M16DeliveredLettersFlags eligibleLetters,
+            ST02BidMode? lanternLetterBidMode,
             bool shenLiWillingToMeet,
             M16RespectAgencyTone closingTone)
         {
             EligibleLetters = eligibleLetters;
+            LanternLetterBidMode = lanternLetterBidMode;
             ShenLiWillingToMeet = shenLiWillingToMeet;
             ClosingTone = closingTone;
         }
@@ -60,7 +63,12 @@ namespace Rpg.Soundwell
                 return false;
 
             M16DeliveredLettersFlags eligible = M16EpilogueFacts.EvaluateEligibleLetters(getInt);
-            session = new M16EpilogueSession(eligible, shenLiWillingToMeet, closingTone);
+            ST02BidMode? lanternBidMode = null;
+            if ((eligible & M16DeliveredLettersFlags.ST02RiverLanterns) != 0 &&
+                ST02RiverLanternsFacts.TryRead(getInt, out ST02RiverLanternsRecord? lanterns) &&
+                lanterns.HasValue)
+                lanternBidMode = lanterns.Value.BidMode;
+            session = new M16EpilogueSession(eligible, lanternBidMode, shenLiWillingToMeet, closingTone);
             return true;
         }
 
