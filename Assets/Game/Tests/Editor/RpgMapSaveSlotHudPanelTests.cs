@@ -340,6 +340,7 @@ namespace Rpg.Tests.Editor
                     // cannot delete or restore that new revision.
                     var retiredDelete = currentDelete.onClick;
                     Assert.IsTrue(panel.TryClickSave(slot));
+                    Assert.IsTrue(panel.TryClickConfirmOverwrite());
                     Assert.IsTrue(storage.TryRead(key, out string replacement));
                     Assert.AreNotEqual(original, replacement);
                     retiredDelete.Invoke();
@@ -354,6 +355,68 @@ namespace Rpg.Tests.Editor
                     disposedDelete.Invoke();
                     Assert.IsTrue(storage.TryRead(key, out string afterDispose));
                     Assert.AreEqual(replacement, afterDispose);
+                }
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
+        public void SaveSlotHudPanel_RequiresExplicitOverwriteAndRejectsChangedRevision()
+        {
+            var root = new GameObject("SaveSlotOverwriteConfirmationRoot");
+            try
+            {
+                var storage = new RpgMapInMemorySaveSlotStorage();
+                var manager = new RpgMapSaveSlotManager(storage);
+                const RpgMapSaveSlotId slot = RpgMapSaveSlotId.Slot1;
+                string key = RpgMapSaveSlotManager.GetStorageKey(slot);
+                using (var boot = new RpgMapSceneBootstrapper(initialMapId: RpgWorldMapId.Soundwell,
+                    overrideTileSlices: new Sprite[] { null }))
+                using (var panel = new RpgMapSaveSlotHudPanel(root.transform, boot, manager))
+                {
+                    var economy = boot.Driver.Facade.BountyAndSupply;
+                    Assert.IsTrue(panel.Show());
+                    economy.AddSaltSilver(30);
+                    Assert.IsTrue(panel.TryClickSave(slot));
+                    Assert.IsTrue(storage.TryRead(key, out string original));
+                    Assert.IsFalse(panel.TryClickConfirmOverwrite(), "The empty slot saves immediately.");
+
+                    var modal = root.transform.Find("MapSaveSlotHudPanel/SaveSlotModalBox");
+                    var confirm = modal.Find("ConfirmOverwriteButton").GetComponent<UnityEngine.UI.Button>();
+                    var cancel = modal.Find("CancelOverwriteButton").GetComponent<UnityEngine.UI.Button>();
+                    economy.AddSaltSilver(10);
+                    Assert.IsTrue(panel.TryClickSave(slot));
+                    Assert.That(panel.StatusText, Does.Contain("确定覆盖"));
+                    Assert.IsTrue(confirm.gameObject.activeSelf);
+                    Assert.IsTrue(panel.TryClickSave(slot), "A second press of Save is not confirmation.");
+                    Assert.IsTrue(storage.TryRead(key, out string unchanged));
+                    Assert.AreEqual(original, unchanged);
+                    cancel.onClick.Invoke();
+                    confirm.onClick.Invoke();
+                    Assert.IsFalse(confirm.gameObject.activeSelf);
+                    Assert.IsTrue(storage.TryRead(key, out unchanged));
+                    Assert.AreEqual(original, unchanged);
+
+                    Assert.IsTrue(panel.TryClickSave(slot));
+                    Assert.IsTrue(panel.Hide());
+                    Assert.IsTrue(panel.Show());
+                    Assert.IsFalse(panel.TryClickConfirmOverwrite(), "Reopening does not retain consent.");
+                    Assert.IsTrue(panel.TryClickSave(slot));
+                    Assert.IsTrue(manager.TrySaveSlot(boot, slot, out _, out string error), error);
+                    Assert.IsTrue(storage.TryRead(key, out string newer));
+                    economy.AddSaltSilver(10);
+                    Assert.IsFalse(panel.TryClickConfirmOverwrite());
+                    Assert.That(panel.StatusText, Does.Contain("档位已更新"));
+                    Assert.IsTrue(storage.TryRead(key, out unchanged));
+                    Assert.AreEqual(newer, unchanged);
+
+                    Assert.IsTrue(panel.TryClickSave(slot));
+                    confirm.onClick.Invoke();
+                    Assert.AreEqual(50, manager.InspectSlot(slot).SaltSilverBalance);
+                    Assert.That(panel.StatusText, Does.Contain("已保存"));
                 }
             }
             finally
