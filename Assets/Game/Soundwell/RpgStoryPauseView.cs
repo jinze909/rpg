@@ -345,7 +345,8 @@ namespace Rpg.Soundwell
             detail.text = confirming
                 ? (zh ? "本场景尚未保存的进度将丢失。" : "Unsaved progress in this scene will be lost.")
                 : (zh ? "准备好后可以继续。" : "Continue whenever you’re ready.");
-            resumeLabel.text = zh ? "继续游戏" : "Continue";
+            resumeLabel.text = confirming ? (zh ? "取消" : "Cancel")
+                : (zh ? "继续游戏" : "Continue");
             exitLabel.text = confirming ? (zh ? "确认返回" : "Confirm return")
                 : (zh ? "返回标题界面…" : "Return to title…");
             audioLabel.text = SoundwellAudioBus.IsMuted
@@ -372,10 +373,20 @@ namespace Rpg.Soundwell
                 EventSystem.current.SetSelectedGameObject(ResumeButton.gameObject);
         }
 
+        internal void TogglePause() => Continue();
+
         private void Continue()
         {
-            if (!disposed && Time.frameCount != openedFrame)
-                onResume();
+            if (disposed || Time.frameCount == openedFrame)
+                return;
+            if (confirming)
+            {
+                confirming = false;
+                Refresh();
+                FocusResume();
+                return;
+            }
+            onResume();
         }
 
         private void RequestExit()
