@@ -17,7 +17,8 @@ namespace Rpg.Soundwell
     /// Live runtime URP 2D Light2D + pixel-art lantern halo enhancer that
     /// automatically illuminates streetlamps, harbor lanterns, campfires,
     /// braziers, beacons, and the exploring hero across live scenes.
-    /// Built strictly on modern URP 2D Light2D and SpriteRenderer (zero IMGUI).
+    /// Ensures a soft Global Light2D exists whenever Point Light2Ds are added
+    /// so URP 2D never darkens lit sprites outside point-light radii.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class RpgLiveWorldStreetlampLight2DOverhaul : MonoBehaviour
@@ -25,6 +26,7 @@ namespace Rpg.Soundwell
         public const string LightRigName = "RpgLiveUrpLight2DRig";
         public const string GlowHaloName = "RpgLiveLanternGlowHalo";
         public const string HeroAuraName = "RpgLiveHeroLanternLight";
+        public const string GlobalAmbientName = "RpgLiveAmbientGlobalLight2D";
         private const float ScanIntervalSeconds = 0.25f;
 
         private static RpgLiveWorldStreetlampLight2DOverhaul instance;
@@ -77,11 +79,16 @@ namespace Rpg.Soundwell
         }
 
         /// <summary>
-        /// Scans live world props and the active hero to attach URP 2D Point
-        /// Light2D fixtures and crisp pixel-art warm lantern halos.
+        /// Scans live world props and the active hero during exploration scenes
+        /// (when PartyMovement2D is present) to attach URP 2D Point Light2D
+        /// fixtures and crisp pixel-art warm lantern halos.
         /// </summary>
         public static int IlluminateActiveScene()
         {
+            PartyMovement2D[] heroes = FindObjectsByType<PartyMovement2D>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
+            if (heroes.Length == 0)
+                return 0;
+
             int illuminated = 0;
 
             SpriteRenderer[] renderers = FindObjectsByType<SpriteRenderer>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
@@ -94,14 +101,32 @@ namespace Rpg.Soundwell
                 }
             }
 
-            PartyMovement2D[] heroes = FindObjectsByType<PartyMovement2D>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
             for (int i = 0; i < heroes.Length; i++)
             {
                 if (AttachHeroTravelLight(heroes[i].transform))
                     illuminated++;
             }
 
+            if (illuminated > 0)
+                EnsureGlobalAmbientLight();
+
             return illuminated;
+        }
+
+        public static void EnsureGlobalAmbientLight()
+        {
+            Light2D[] lights = FindObjectsByType<Light2D>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
+            for (int i = 0; i < lights.Length; i++)
+            {
+                if (lights[i] != null && lights[i].lightType == Light2D.LightType.Global)
+                    return;
+            }
+
+            var ambientGo = new GameObject(GlobalAmbientName);
+            var globalLight = ambientGo.AddComponent<Light2D>();
+            globalLight.lightType = Light2D.LightType.Global;
+            globalLight.color = new Color(0.96f, 0.97f, 1.00f, 1f);
+            globalLight.intensity = 0.90f;
         }
 
         public static bool TryClassifyLightProp(SpriteRenderer renderer, out RpgLiveLightSourceKind kind)
