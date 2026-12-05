@@ -478,8 +478,8 @@ namespace Rpg.Soundwell
             if (entry.RequiresRollCorrection)
             {
                 copy.Append(chinese
-                    ? "差异：原列阵亡名册，需先完成名册更正才能预约铺位或结束对账。"
-                    : "Discrepancy: listed on dead roll; correct the record before booking a berth or finishing.");
+                    ? "差异：这个名字还刻在阵亡名册上，人却站在码头。先更正名册，才能预约铺位或合上账本。"
+                    : "Discrepancy: this name is still on the dead roll, yet the person is standing on the dock. Correct the record before booking a berth or closing the ledger.");
             }
             return copy.ToString();
         }
