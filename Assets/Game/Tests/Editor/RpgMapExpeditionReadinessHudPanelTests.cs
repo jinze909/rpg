@@ -78,9 +78,19 @@ namespace Rpg.Tests.Editor
             }
         }
 
-        [TestCase(false)]
-        [TestCase(true)]
-        public void ExpeditionReadinessPurchaseRefreshesBeforeChargingForANewlyMissingSupply(bool useActualButton)
+        [Test]
+        public void ExpeditionReadinessPublicActionRefreshesBeforeChargingForANewlyMissingSupply()
+        {
+            AssertReadinessRefreshesBeforeChargingForANewlyMissingSupply(false);
+        }
+
+        [Test]
+        public void ExpeditionReadinessCanvasButtonRefreshesBeforeChargingForANewlyMissingSupply()
+        {
+            AssertReadinessRefreshesBeforeChargingForANewlyMissingSupply(true);
+        }
+
+        private static void AssertReadinessRefreshesBeforeChargingForANewlyMissingSupply(bool useActualButton)
         {
             var root = new GameObject("ReadinessChangedBasket");
             var controller = root.AddComponent<RpgMapPlayModeController>();
