@@ -251,6 +251,9 @@ namespace Rpg.Soundwell
                 return;
             }
 
+            var eventsBeforeRefresh = EventSystem.current;
+            bool hadPanelFocus = eventsBeforeRefresh != null &&
+                IsPanelSelection(eventsBeforeRefresh.currentSelectedGameObject);
             ClearRows();
             _lastElapsedSeconds = elapsedSeconds;
 
@@ -302,7 +305,7 @@ namespace Rpg.Soundwell
             }
 
             if (IsVisible)
-                RefreshNavigation();
+                RefreshNavigation(eventsBeforeRefresh, hadPanelFocus);
         }
 
         private bool IsPanelSelection(GameObject selected) => selected != null &&
@@ -342,7 +345,7 @@ namespace Rpg.Soundwell
             _focusBeforeOpen = null;
         }
 
-        private void RefreshNavigation()
+        private void RefreshNavigation(EventSystem eventsBeforeRefresh, bool hadPanelFocus)
         {
             var destinations = new List<Button>(_destinationButtons.Count);
             foreach (RpgExpandedMapSpec spec in RpgExpandedWorldScale.AllSpecs)
@@ -368,7 +371,11 @@ namespace Rpg.Soundwell
 
             var events = EventSystem.current;
             GameObject selection = events != null ? events.currentSelectedGameObject : null;
-            if (IsPanelSelection(selection) && !CanClick(selection.GetComponent<Button>()))
+            // UGUI clears selection when a focused Selectable is disabled.
+            // If we owned that focus before the refresh, give it back to a
+            // safe destination; never steal a new focus outside this panel.
+            if ((selection == null && events == eventsBeforeRefresh && hadPanelFocus) ||
+                (IsPanelSelection(selection) && !CanClick(selection.GetComponent<Button>())))
                 FocusDestination(events);
         }
 

@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using NUnit.Framework;
+using UnityEditor.SceneManagement;
 using Rpg.Soundwell;
 using UnityEngine;
 using UnityEngine.UI;
@@ -15,9 +16,7 @@ namespace Rpg.Tests.Editor
         [UnityTest]
         public IEnumerator TravelItineraryHudPanel_DirectionalFocusStaysInPanelAndReturnsOnClose()
         {
-            // EventSystem.Current is populated by enabling a live EventSystem.
-            // A detached Edit Mode instance can accept SetSelectedGameObject
-            // without ever becoming the scene's registered system.
+            EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             yield return new EnterPlayMode(expectDomainReload: true);
             yield return VerifyItineraryDirectionalFocus();
             yield return new ExitPlayMode();
@@ -26,59 +25,54 @@ namespace Rpg.Tests.Editor
         private static IEnumerator VerifyItineraryDirectionalFocus()
         {
             var root = new GameObject("Itinerary directional input");
-            var previousSystem = EventSystem.current;
+            var controller = root.AddComponent<RpgMapPlayModeController>();
             try
             {
-                var events = root.AddComponent<EventSystem>();
-                EventSystem.current = events;
-                var opener = new GameObject("Prior menu selection", typeof(RectTransform), typeof(Button));
-                opener.transform.SetParent(root.transform, false);
-                using (var boot = new RpgMapSceneBootstrapper(
-                    initialMapId: RpgWorldMapId.Soundwell, overrideTileSlices: new Sprite[] { null }))
-                using (var panel = new RpgMapTravelItineraryHudPanel(root.transform, boot))
-                {
-                    yield return null;
-                    EventSystem.current = events;
-                    Assert.AreSame(events, EventSystem.current,
-                        "The menu must use the registered scene EventSystem.");
-                    events.SetSelectedGameObject(opener);
-                    var facade = boot.Driver.Facade;
-                    int silver = facade.BountyAndSupply.SaltSilverBalance;
-                    float clock = facade.Atmosphere.TimeOfDayMinutes;
-                    var specs = RpgExpandedWorldScale.AllSpecs;
-                    var last = specs[specs.Count - 1].MapId;
-                    Assert.IsTrue(panel.Show(last));
-                    Assert.AreEqual("Dest_" + last, events.currentSelectedGameObject.name);
+                controller.Initialize(overrideMap: RpgWorldMapId.Soundwell,
+                    saveStorage: new RpgMapInMemorySaveSlotStorage(), overrideTileSlices: new Sprite[] { null });
+                yield return null;
+                var events = EventSystem.current;
+                Assert.IsNotNull(events, "Use the live map's registered EventSystem, not an isolated test fixture.");
+                var opener = root.transform.Find(
+                    "MapPlayModeUiRoot/MapQuickMenuDockHud/QuickMenuDockPanel/DockBtn_TravelItinerary").gameObject;
+                events.SetSelectedGameObject(opener);
+                var panel = controller.MenuRouter.ItineraryPanel;
+                var facade = controller.Bootstrapper.Driver.Facade;
+                int silver = facade.BountyAndSupply.SaltSilverBalance;
+                float clock = facade.Atmosphere.TimeOfDayMinutes;
+                var specs = RpgExpandedWorldScale.AllSpecs;
+                var last = specs[specs.Count - 1].MapId;
+                Assert.IsTrue(panel.Show(last));
+                Assert.AreEqual("Dest_" + last, events.currentSelectedGameObject.name);
 
-                    var right = new AxisEventData(events) { moveDir = MoveDirection.Right };
-                    ExecuteEvents.Execute(events.currentSelectedGameObject, right, ExecuteEvents.moveHandler);
-                    Assert.AreEqual("Dest_" + last, events.currentSelectedGameObject.name,
-                        "Moving past the rightmost region must not escape into the world HUD.");
-                    var left = new AxisEventData(events) { moveDir = MoveDirection.Left };
-                    ExecuteEvents.Execute(events.currentSelectedGameObject, left, ExecuteEvents.moveHandler);
-                    var neighbor = specs[specs.Count - 2].MapId;
-                    Assert.AreEqual("Dest_" + neighbor, events.currentSelectedGameObject.name);
-                    events.currentSelectedGameObject.GetComponent<Button>().onClick.Invoke();
-                    Assert.AreEqual(neighbor, panel.SelectedDestination);
-                    Assert.AreEqual("Dest_" + neighbor, events.currentSelectedGameObject.name);
-                    var depart = root.transform.Find(
-                        "MapTravelItineraryHudPanel/ItineraryModalBox/DepartFirstLegButton").GetComponent<Button>();
-                    events.SetSelectedGameObject(depart.gameObject);
-                    Assert.IsTrue(panel.TrySelectDestination(RpgWorldMapId.Soundwell));
-                    Assert.IsFalse(depart.IsInteractable(), "The current map needs no departure.");
-                    Assert.AreEqual("Dest_Soundwell", events.currentSelectedGameObject.name,
-                        "A disabled action must hand focus back to a valid planning target.");
-                    Assert.AreEqual(silver, facade.BountyAndSupply.SaltSilverBalance);
-                    Assert.AreEqual(clock, facade.Atmosphere.TimeOfDayMinutes);
-                    Assert.AreEqual(RpgWorldMapId.Soundwell, facade.CurrentMapId);
-                    Assert.IsTrue(panel.TryClickClose());
-                    Assert.AreSame(opener, events.currentSelectedGameObject);
-                }
+                var right = new AxisEventData(events) { moveDir = MoveDirection.Right };
+                ExecuteEvents.Execute(events.currentSelectedGameObject, right, ExecuteEvents.moveHandler);
+                Assert.AreEqual("Dest_" + last, events.currentSelectedGameObject.name,
+                    "Moving past the rightmost region must not escape into the world HUD.");
+                var left = new AxisEventData(events) { moveDir = MoveDirection.Left };
+                ExecuteEvents.Execute(events.currentSelectedGameObject, left, ExecuteEvents.moveHandler);
+                var neighbor = specs[specs.Count - 2].MapId;
+                Assert.AreEqual("Dest_" + neighbor, events.currentSelectedGameObject.name);
+                events.currentSelectedGameObject.GetComponent<Button>().onClick.Invoke();
+                Assert.AreEqual(neighbor, panel.SelectedDestination);
+                Assert.AreEqual("Dest_" + neighbor, events.currentSelectedGameObject.name);
+                var depart = root.transform.Find(
+                    "MapPlayModeUiRoot/MapTravelItineraryHudPanel/ItineraryModalBox/DepartFirstLegButton").GetComponent<Button>();
+                events.SetSelectedGameObject(depart.gameObject);
+                Assert.IsTrue(panel.TrySelectDestination(RpgWorldMapId.Soundwell));
+                Assert.IsFalse(depart.IsInteractable(), "The current map needs no departure.");
+                Assert.AreEqual("Dest_Soundwell", events.currentSelectedGameObject.name,
+                    "A disabled action must hand focus back to a valid planning target.");
+                Assert.AreEqual(silver, facade.BountyAndSupply.SaltSilverBalance);
+                Assert.AreEqual(clock, facade.Atmosphere.TimeOfDayMinutes);
+                Assert.AreEqual(RpgWorldMapId.Soundwell, facade.CurrentMapId);
+                Assert.IsTrue(panel.TryClickClose());
+                Assert.AreSame(opener, events.currentSelectedGameObject);
             }
             finally
             {
-                UnityEngine.Object.DestroyImmediate(root);
-                if (previousSystem != null) EventSystem.current = previousSystem;
+                controller.Shutdown();
+                UnityEngine.Object.Destroy(root);
             }
         }
 
