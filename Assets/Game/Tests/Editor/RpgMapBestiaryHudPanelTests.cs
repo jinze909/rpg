@@ -51,7 +51,12 @@ namespace Rpg.Tests.Editor
                                 Assert.AreEqual(2, lines.Length, rowLabel.text);
                                 StringAssert.StartsWith("推荐补给：", lines[1]);
                                 StringAssert.Contains("（持有 ", lines[1]);
-                                StringAssert.EndsWith("）", lines[1]);
+                                StringAssert.Contains("）", lines[1]);
+                                const string prefix = "DossierRow_";
+                                StringAssert.StartsWith(prefix, child.name);
+                                Assert.IsTrue(RpgWorldLandmarkCatalog.TryGetMarker(
+                                    spec.MapId, child.name.Substring(prefix.Length), out RpgMapLandmarkMarker marker), child.name);
+                                StringAssert.EndsWith("｜坐标 " + marker.Tile.x + "," + marker.Tile.y, lines[1]);
                                 count++;
                             }
                             Assert.AreEqual(panel.DisplayedDossierRowCount, count);

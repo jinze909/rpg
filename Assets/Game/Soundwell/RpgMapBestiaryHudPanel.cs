@@ -286,9 +286,13 @@ namespace Rpg.Soundwell
                     : d.Profile.RecommendedSupplyId;
                 int ownedSupply = facade.BountyAndSupply.GetOwnedSupplyCount(d.Profile.RecommendedSupplyId);
 
+                // Separate identical threat profiles by their actual map site, without changing study keys or rewards.
+                string site = RpgWorldLandmarkCatalog.TryGetMarker(layout.Spec.MapId, d.MarkerId, out RpgMapLandmarkMarker marker)
+                    ? "｜坐标 " + marker.Tile.x + "," + marker.Tile.y
+                    : string.Empty;
                 string label = "[" + GetTierLabelZh(d.Profile.Tier) + "] " + d.Profile.EnemyNameZh +
                                "｜弱点：" + d.Profile.WeaknessHintZh +
-                               "\n推荐补给：" + supplyName + "（持有 " + ownedSupply + "）";
+                               "\n推荐补给：" + supplyName + "（持有 " + ownedSupply + "）" + site;
                 string btnLabel = d.IsStudied ? "已收录" : "研读（+" + d.Profile.CodexStudySilverBonus + "盐银）";
 
                 string capturedMarkerId = d.MarkerId;
