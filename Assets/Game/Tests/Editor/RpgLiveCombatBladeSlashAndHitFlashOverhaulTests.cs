@@ -7,6 +7,33 @@ namespace Rpg.Tests.Editor
     public sealed class RpgLiveCombatBladeSlashAndHitFlashOverhaulTests
     {
         [Test]
+        public void RoleImpactSkipsHealingInterruptedAttacksAndNonClawThreats()
+        {
+            Assert.That(RpgLiveCombatBladeSlashAndHitFlashOverhaul.TryResolveRoleImpactStyle(
+                true, false, null, false, out _), Is.False);
+            Assert.That(RpgLiveCombatBladeSlashAndHitFlashOverhaul.TryResolveRoleImpactStyle(
+                false, true, OrkRoleEncounter.Threat.Lunge, false, out _), Is.False);
+            Assert.That(RpgLiveCombatBladeSlashAndHitFlashOverhaul.TryResolveRoleImpactStyle(
+                false, false, OrkRoleEncounter.Threat.Gather, false, out _), Is.False);
+            Assert.That(RpgLiveCombatBladeSlashAndHitFlashOverhaul.TryResolveRoleImpactStyle(
+                false, false, OrkRoleEncounter.Threat.Howl, false, out _), Is.False);
+        }
+
+        [Test]
+        public void RoleImpactStyleComesFromResolvedStrikeKind()
+        {
+            Assert.That(RpgLiveCombatBladeSlashAndHitFlashOverhaul.TryResolveRoleImpactStyle(
+                false, false, OrkRoleEncounter.Threat.Lunge, false, out var enemy), Is.True);
+            Assert.That(enemy, Is.EqualTo(RpgLiveSlashStyle.BeastClawRend));
+            Assert.That(RpgLiveCombatBladeSlashAndHitFlashOverhaul.TryResolveRoleImpactStyle(
+                false, false, null, true, out var exposed), Is.True);
+            Assert.That(exposed, Is.EqualTo(RpgLiveSlashStyle.HeavyGuardBreak));
+            Assert.That(RpgLiveCombatBladeSlashAndHitFlashOverhaul.TryResolveRoleImpactStyle(
+                false, false, null, false, out var regular), Is.True);
+            Assert.That(regular, Is.EqualTo(RpgLiveSlashStyle.HeroSteelCrescent));
+        }
+
+        [Test]
         public void TriggerBladeSlash_SpawnsPointFilteredArcAndSparksAboveTargetSortingOrder()
         {
             var targetGo = new GameObject("TestEnemyCombatant", typeof(SpriteRenderer));
