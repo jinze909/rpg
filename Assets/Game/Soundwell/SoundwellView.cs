@@ -1879,6 +1879,10 @@ namespace Rpg.Soundwell
                 var chimeRect = (RectTransform)chimeCanvas.transform;
                 chimeRect.sizeDelta = new Vector2(160f, 160f);
                 chimeRect.localScale = Vector3.one * 0.025f;
+                // An Overlay Canvas initializes at the screen centre. Once
+                // world-space, discard that offset and anchor to the actual bell.
+                chimeRect.localRotation = Quaternion.identity;
+                chimeRect.localPosition = Vector3.zero;
             }
             bellChime.TriggerPulse(RpgBellResonancePreset.SoundwellBronzeChime,
                 new Vector2(0.5f, 0.5f));

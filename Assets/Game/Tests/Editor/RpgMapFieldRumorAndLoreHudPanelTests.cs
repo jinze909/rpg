@@ -2,11 +2,61 @@ using System.Collections.Generic;
 using NUnit.Framework;
 using Rpg.Soundwell;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace Rpg.Tests.Editor
 {
     public sealed class RpgMapFieldRumorAndLoreHudPanelTests
     {
+        [Test]
+        public void AllFourRegions_RumorAndLoreUseBundledChineseFontForDiscoveredAndUnknownEntries()
+        {
+            Font font = Resources.Load<Font>("Soundwell/Fonts/SoundwellChinese");
+            Assert.IsNotNull(font);
+            foreach (var spec in RpgExpandedWorldScale.AllSpecs)
+            {
+                var root = new GameObject("RumorLoreChinese_" + spec.MapId);
+                try
+                {
+                    using (var boot = new RpgMapSceneBootstrapper(initialMapId: spec.MapId,
+                        overrideTileSlices: new Sprite[] { null }))
+                    using (var panel = new RpgMapFieldRumorAndLoreHudPanel(root.transform, boot))
+                    {
+                        var world = boot.Driver.Facade.ActivityDirector.LivingWorld;
+                        var npc = RpgMapLivingWorldCatalog.GetFieldNpcs(spec.MapId)[0];
+                        var spot = RpgMapLivingWorldCatalog.GetStorySpots(spec.MapId)[0];
+                        Assert.IsTrue(world.TryTalkToNearbyNpc(new Vector2(npc.Tile.x + 0.5f, npc.Tile.y + 0.5f),
+                            4f, out _, out _, out _));
+                        Assert.IsTrue(world.TryInspectNearbyStorySpot(new Vector2(spot.Tile.x + 0.5f, spot.Tile.y + 0.5f),
+                            4f, out _, out _));
+
+                        var canvas = root.transform.Find("MapFieldRumorAndLoreHudPanel").GetComponent<Canvas>();
+                        foreach (var tab in new[] { RpgMapRumorLoreTab.FieldRumors, RpgMapRumorLoreTab.StorySpots })
+                        {
+                            Assert.IsTrue(panel.Show(tab));
+                            Canvas.ForceUpdateCanvases();
+                            bool hasDiscoveredEntry = false;
+                            bool hasUnknownEntry = false;
+                            foreach (Text label in canvas.GetComponentsInChildren<Text>())
+                            {
+                                if (string.IsNullOrEmpty(label.text))
+                                    continue;
+                                Assert.AreSame(font, label.font, spec.MapId + ":" + label.name);
+                                hasDiscoveredEntry |= label.text.StartsWith("[已打听]") || label.text.StartsWith("[已勘察]");
+                                hasUnknownEntry |= label.text.StartsWith("[未打听]") || label.text.StartsWith("[未勘察]");
+                            }
+                            Assert.IsTrue(hasDiscoveredEntry && hasUnknownEntry, spec.MapId + ":" + tab);
+                            SoundwellSmokeHost.CaptureStoryCanvas(canvas, "map-rumor-lore-" + spec.MapId + "-" + tab + "-zh");
+                        }
+                    }
+                }
+                finally
+                {
+                    Object.DestroyImmediate(root);
+                }
+            }
+        }
+
         [Test]
         public void RumorAndLoreHudPanel_DisabledCanvasRejectsTrackingTabAndFilterUntilRestored()
         {
