@@ -185,7 +185,8 @@ namespace Rpg.Tests.Editor
                 view.AdvanceButton.onClick.Invoke();
 
                 view.ArrestRusButton.onClick.Invoke();
-                Assert.That(view.Body.text, Does.Contain("不生成回信"));
+                Assert.That(view.Body.text, Does.Contain("没有替谁带信"));
+                Assert.That(view.Body.text, Does.Not.Contain("一整页"));
                 view.AdvanceButton.onClick.Invoke();
 
                 view.LiangForceButton.onClick.Invoke();
