@@ -238,17 +238,25 @@ namespace Rpg.Tests.Editor
             }
         }
 
-        [TestCase("RETREAT [Esc / B]", true, "RETREAT\n[Esc / B]")]
-        [TestCase("撤退 [Esc / B]", true, "撤退\n[Esc / B]")]
-        [TestCase("RETREAT [Esc / B]", false, "RETREAT [Esc / B]")]
-        [TestCase("撤退", true, "撤退")]
-        public void CompactRetreatCaptionKeepsItsWholeShortcutOnTheSecondLine(
-            string localizedCaption, bool compact, string expected)
+        [Test]
+        public void CompactRetreatCaptionKeepsItsWholeShortcutOnTheSecondLine()
         {
             var formatter = typeof(SoundwellView).GetMethod("FormatBattleRetreatCaption",
                 System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic);
             Assert.That(formatter, Is.Not.Null);
-            Assert.That(formatter.Invoke(null, new object[] { localizedCaption, compact }), Is.EqualTo(expected));
+
+            var cases = new (string Caption, bool Compact, string Expected)[]
+            {
+                ("RETREAT [Esc / B]", true, "RETREAT\n[Esc / B]"),
+                ("撤退 [Esc / B]", true, "撤退\n[Esc / B]"),
+                ("RETREAT [Esc / B]", false, "RETREAT [Esc / B]"),
+                ("撤退", true, "撤退"),
+            };
+            foreach (var scenario in cases)
+            {
+                Assert.That(formatter.Invoke(null, new object[] { scenario.Caption, scenario.Compact }),
+                    Is.EqualTo(scenario.Expected), scenario.Caption);
+            }
         }
     }
 }
