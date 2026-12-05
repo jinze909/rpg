@@ -21,6 +21,8 @@ namespace Rpg.Soundwell
         private readonly Func<bool> _canReceiveWorldInput;
         private readonly GameObject _rootObject;
         private readonly Canvas _canvas;
+        private readonly RectTransform _panel;
+        private bool? _portraitLayout;
         private readonly Text _feedbackText;
         private readonly Text _activeBuffsText;
         private readonly Font _font;
@@ -92,6 +94,7 @@ namespace Rpg.Soundwell
                 new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f),
                 new Vector2(0f, 16f), new Vector2(680f, 136f),
                 new Color(0.07f, 0.09f, 0.13f, 0.88f));
+            _panel = (RectTransform)bar.transform;
 
             _activeBuffsText = CreateText(
                 bar.transform,
@@ -135,6 +138,7 @@ namespace Rpg.Soundwell
                 return;
             }
 
+            LayoutForViewportAspect((float)Mathf.Max(1, Screen.width) / Mathf.Max(1, Screen.height));
             IReadOnlyList<RpgMapCampSupplyItemDef> supplies =
                 RpgMapBountyAndSupplyCatalog.GetCampSupplies();
             bool snapshotDirty = _lastInventorySnapshot.Slots == null;
@@ -190,6 +194,53 @@ namespace Rpg.Soundwell
                     ? "生效增益：" + _lastInventorySnapshot.ActiveBuffSummaryZh
                     : "生效增益：无";
             }
+        }
+
+        public void LayoutForViewportAspect(float aspect)
+        {
+            if (IsDisposed || aspect <= 0f || float.IsNaN(aspect) || float.IsInfinity(aspect))
+                return;
+            bool portrait = aspect <= 0.60f;
+            if (_portraitLayout == portrait)
+                return;
+            _portraitLayout = portrait;
+
+            // Keep the live world's bottom reservation; grow upwards from it.
+            // The six desktop targets at a 0.25 scale left only 4px glyphs.
+            _panel.sizeDelta = portrait ? new Vector2(1120f, 400f) : new Vector2(680f, 136f);
+            ResizeLabel(_activeBuffsText, portrait, 0.85f, 0.98f, 0.70f, 0.98f, 18);
+            ResizeLabel(_feedbackText, portrait, 0.62f, 0.84f, 0.43f, 0.70f, 18);
+
+            var supplies = RpgMapBountyAndSupplyCatalog.GetCampSupplies();
+            int columns = portrait ? Mathf.Min(3, supplies.Count) : supplies.Count;
+            for (int i = 0; i < supplies.Count; i++)
+            {
+                Button button = _slotButtons[supplies[i].Id];
+                var rect = (RectTransform)button.transform;
+                int column = i % columns;
+                float width = 0.94f / columns;
+                bool secondRow = portrait && i >= columns;
+                rect.anchorMin = new Vector2(0.03f + column * width + 0.004f,
+                    !portrait ? 0.04f : secondRow ? 0.055f : 0.33f);
+                rect.anchorMax = new Vector2(0.03f + (column + 1) * width - 0.004f,
+                    !portrait ? 0.41f : secondRow ? 0.31f : 0.60f);
+                Text label = _slotLabels[supplies[i].Id];
+                label.fontSize = portrait ? 42 : 16;
+                label.resizeTextForBestFit = portrait;
+                label.resizeTextMinSize = 34;
+                label.resizeTextMaxSize = 42;
+            }
+        }
+
+        private static void ResizeLabel(Text label, bool portrait, float pMin, float pMax,
+            float dMin, float dMax, int desktopSize)
+        {
+            label.rectTransform.anchorMin = new Vector2(0.03f, portrait ? pMin : dMin);
+            label.rectTransform.anchorMax = new Vector2(0.97f, portrait ? pMax : dMax);
+            label.fontSize = portrait ? 40 : desktopSize;
+            label.resizeTextForBestFit = portrait;
+            label.resizeTextMinSize = 32;
+            label.resizeTextMaxSize = 40;
         }
 
         public void Dispose()
