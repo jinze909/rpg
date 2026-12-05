@@ -182,7 +182,10 @@ namespace Rpg.Soundwell
 
         private void Update()
         {
-            if (!configured || party == null || leaving) return;
+            if (!configured || party == null) return;
+            if (leaving || aftermath != null)
+                PublishLowHpRatio(1f);
+            if (leaving) return;
             if (aftermath != null)
             {
                 aftermath.Tick(SoundwellInputAdapter.ReadGameplay(), Time.deltaTime);
@@ -223,7 +226,41 @@ namespace Rpg.Soundwell
             }
             RefreshBeastPose();
             RefreshPartyHealthPopups();
+            PublishLowHpRatio(party.BattleInProgress ? LowestLivingHpRatio() : 1f);
             view.Refresh(lastExchange, ending);
+        }
+
+        private float lastLowHpRatio = 1f;
+
+        private float LowestLivingHpRatio()
+        {
+            float lowest = 1f;
+            foreach (Combatant member in party.Members)
+            {
+                if (member == null || member.Status.IsDead)
+                    continue;
+
+                StatusValue health = member.Status[OrkPartyBridge.HealthStatusIndex];
+                if (health != null)
+                    lowest = CombineLivingHpRatio(lowest, health.GetValue(), health.GetMaxValue());
+            }
+
+            return lowest;
+        }
+
+        internal static float CombineLivingHpRatio(float lowest, int current, int maximum)
+        {
+            return maximum > 0 && current > 0
+                ? Mathf.Min(lowest, Mathf.Clamp01((float)current / maximum))
+                : lowest;
+        }
+
+        private void PublishLowHpRatio(float ratio)
+        {
+            if (ratio == lastLowHpRatio)
+                return;
+            lastLowHpRatio = ratio;
+            RpgLiveLowHpEdgePulseWarningOverhaul.ReportPartyHpRatio(ratio);
         }
 
         private void LateUpdate()
@@ -729,6 +766,12 @@ namespace Rpg.Soundwell
             foreach (SpriteRenderer renderer in actor.GameObject.GetComponentsInChildren<SpriteRenderer>())
                 if (renderer.enabled && renderer.color.a > 0f) return renderer.transform;
             return null;
+        }
+
+        private void OnDisable()
+        {
+            if (configured)
+                PublishLowHpRatio(1f);
         }
 
         private void OnDestroy()
