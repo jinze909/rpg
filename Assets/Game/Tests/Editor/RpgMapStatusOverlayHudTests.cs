@@ -63,8 +63,11 @@ namespace Rpg.Tests.Editor
                 Assert.That(right.anchoredPosition.y, Is.LessThan(left.anchoredPosition.y - left.sizeDelta.y));
                 Assert.That(label.resizeTextMinSize, Is.GreaterThanOrEqualTo(22));
                 Assert.That(label.fontSize, Is.GreaterThan(18));
-                Assert.That(RpgMapStatusOverlayHud.StatusRowsBottom(320f / 800f),
-                    Is.EqualTo(-right.anchoredPosition.y + right.sizeDelta.y));
+                var statusRowsBottom = typeof(RpgMapStatusOverlayHud).GetMethod("StatusRowsBottom",
+                    System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic);
+                Assert.That(statusRowsBottom, Is.Not.Null);
+                var reportedBottom = (float)statusRowsBottom.Invoke(null, new object[] { 320f / 800f });
+                Assert.That(reportedBottom, Is.EqualTo(-right.anchoredPosition.y + right.sizeDelta.y));
 
                 hud.LayoutForViewportAspect(16f / 9f);
                 Assert.That(label.fontSize, Is.EqualTo(18));
