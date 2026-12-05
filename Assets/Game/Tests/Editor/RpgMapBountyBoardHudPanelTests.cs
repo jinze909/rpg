@@ -328,7 +328,11 @@ namespace Rpg.Tests.Editor
                     Assert.IsTrue(panel.Show());
                     Assert.AreEqual(1, panel.ClaimableCount);
                     Assert.AreEqual(60, panel.ClaimableSaltSilver);
-                    ulong revision = boot.SaveRestoreRevision;
+                    var revisionProperty = typeof(RpgMapSceneBootstrapper).GetProperty(
+                        "SaveRestoreRevision", System.Reflection.BindingFlags.Instance |
+                        System.Reflection.BindingFlags.NonPublic);
+                    Assert.IsNotNull(revisionProperty);
+                    var revision = (ulong)revisionProperty.GetValue(boot);
                     var facade = boot.Driver.Facade;
                     var host = facade.Session.Host;
                     Assert.GreaterOrEqual(host.Layout.Markers.Count, 6);
@@ -338,7 +342,7 @@ namespace Rpg.Tests.Editor
                         if (!host.Tracker.IsMarkerDiscovered(id))
                             Assert.IsTrue(host.Tracker.TryDiscoverMarker(id));
                     }
-                    Assert.AreEqual(revision, boot.SaveRestoreRevision);
+                    Assert.AreEqual(revision, (ulong)revisionProperty.GetValue(boot));
                     Assert.AreEqual(RpgWorldMapId.Soundwell, facade.CurrentMapId);
                     Assert.AreEqual(60, panel.ClaimableSaltSilver, "The old quote is still displayed.");
 
