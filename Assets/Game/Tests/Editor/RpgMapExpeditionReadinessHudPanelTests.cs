@@ -333,6 +333,11 @@ namespace Rpg.Tests.Editor
                     Assert.IsTrue(panel.HeaderText.Contains("【远征预检】"));
                     Assert.AreEqual(RpgWorldMapId.Soundwell, facade.CurrentMapId);
                     var readinessCanvas = root.GetComponentInChildren<Canvas>();
+                    var chineseFont = Resources.Load<Font>("Soundwell/Fonts/SoundwellChinese");
+                    Assert.That(chineseFont, Is.Not.Null);
+                    Assert.That(chineseFont.HasCharacter('检'), Is.True);
+                    foreach (Text label in readinessCanvas.GetComponentsInChildren<Text>(false))
+                        Assert.That(label.font, Is.SameAs(chineseFont), label.gameObject.name);
                     SoundwellSmokeHost.CaptureStoryCanvas(readinessCanvas, "map-readiness-remote-before-close-zh");
 
                     Assert.IsTrue(panel.Hide());
