@@ -26,6 +26,7 @@ namespace Rpg.Soundwell
         private readonly Text _headerText;
         private readonly Image _gradeBannerImage;
         private readonly Text _gradeBannerText;
+        private const string IntroFeedbackZh = "出发前核对疗伤、照明、战术信号与修桥整备状态。";
         private readonly Text _feedbackText;
         private readonly Button _buyRecommendedButton;
         private readonly Button _refreshButton;
@@ -94,7 +95,9 @@ namespace Rpg.Soundwell
             GameObject gradeBox = CreateBox(
                 modal.transform,
                 "GradeBannerBox",
-                new Vector2(0.04f, 0.78f), new Vector2(0.96f, 0.87f), new Vector2(0.5f, 0.5f),
+                // Leave room for wrapped supply recommendations and the
+                // trailing hazardous-weather rest advice at the same text size.
+                new Vector2(0.04f, 0.69f), new Vector2(0.96f, 0.87f), new Vector2(0.5f, 0.5f),
                 Vector2.zero, Vector2.zero,
                 new Color(0.14f, 0.30f, 0.22f, 0.94f));
             var gradeRect = gradeBox.GetComponent<RectTransform>();
@@ -112,16 +115,16 @@ namespace Rpg.Soundwell
             _feedbackText = CreateText(
                 modal.transform,
                 "FeedbackLabel",
-                new Vector2(0.04f, 0.70f), new Vector2(0.96f, 0.77f),
+                new Vector2(0.04f, 0.61f), new Vector2(0.96f, 0.68f),
                 _font, 12, TextAnchor.MiddleLeft,
                 new Color(0.84f, 0.92f, 0.96f, 1f));
-            _feedbackText.text = "出发前核对疗伤、照明、战术信号与修桥整备状态。";
+            _feedbackText.text = IntroFeedbackZh;
 
             var rowsGo = new GameObject("ReadinessRows", typeof(RectTransform));
             rowsGo.transform.SetParent(modal.transform, false);
             var rowsRect = rowsGo.GetComponent<RectTransform>();
             rowsRect.anchorMin = new Vector2(0.04f, 0.16f);
-            rowsRect.anchorMax = new Vector2(0.96f, 0.69f);
+            rowsRect.anchorMax = new Vector2(0.96f, 0.60f);
             rowsRect.offsetMin = Vector2.zero;
             rowsRect.offsetMax = Vector2.zero;
             _rowContainer = rowsGo.transform;
@@ -172,6 +175,13 @@ namespace Rpg.Soundwell
                 return false;
             }
 
+            if (!_visible)
+            {
+                // A remote preview belongs to the closed panel session. Reopening
+                // through the map shortcut should not offer another region's basket.
+                _previewTargetMapId = null;
+                _feedbackText.text = IntroFeedbackZh;
+            }
             _visible = true;
             _rootObject.SetActive(true);
             Refresh(elapsedSeconds);
@@ -596,7 +606,11 @@ namespace Rpg.Soundwell
 
         private static Font ResolveUiFont()
         {
-            Font font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            // All readiness copy is Chinese; the platform Latin font can drop
+            // the entire label in an English Linux environment.
+            Font font = Resources.Load<Font>("Soundwell/Fonts/SoundwellChinese");
+            if (font == null)
+                font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             if (font == null)
             {
                 font = Resources.GetBuiltinResource<Font>("Arial.ttf");

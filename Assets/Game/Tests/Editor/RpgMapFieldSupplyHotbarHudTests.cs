@@ -228,6 +228,20 @@ namespace Rpg.Tests.Editor
                     var slot = root.transform.Find("MapFieldSupplyHotbarHud/SupplyHotbarPanel/SupplySlot_lamp_oil");
                     var events = slot.GetComponent<EventTrigger>();
                     string original = hud.FeedbackText;
+                    Assert.AreEqual(RpgCampSupplyPurchaseStatus.Succeeded, shop.TryPurchaseSupply("gauze", 1));
+                    hud.Refresh(12f);
+                    var gauze = root.transform.Find("MapFieldSupplyHotbarHud/SupplyHotbarPanel/SupplySlot_gauze")
+                        .GetComponent<EventTrigger>();
+                    gauze.OnSelect(new BaseEventData(null));
+                    StringAssert.Contains("25%", hud.FeedbackText);
+                    events.OnPointerEnter(new PointerEventData(null));
+                    StringAssert.Contains("90 秒", hud.FeedbackText);
+                    events.OnPointerExit(new PointerEventData(null));
+                    StringAssert.Contains("25%", hud.FeedbackText,
+                        "Leaving another item restores the preview for the still-focused supply.");
+                    gauze.OnDeselect(new BaseEventData(null));
+                    Assert.AreEqual(original, hud.FeedbackText);
+                    Assert.AreEqual(1, shop.GetOwnedSupplyCount("gauze"));
                     events.OnPointerEnter(new PointerEventData(null));
                     StringAssert.Contains("提灯照明范围扩大（90 秒）", hud.FeedbackText);
                     Assert.That(shop.GetOwnedSupplyCount("lamp_oil"), Is.EqualTo(1));
@@ -238,6 +252,14 @@ namespace Rpg.Tests.Editor
 
                     events.OnSelect(new BaseEventData(null));
                     StringAssert.Contains("90 秒", hud.FeedbackText);
+                    events.OnPointerEnter(new PointerEventData(null));
+                    events.OnPointerExit(new PointerEventData(null));
+                    StringAssert.Contains("90 秒", hud.FeedbackText,
+                        "A mouse leaving the slot must not erase the gamepad's focused preview.");
+                    events.OnPointerEnter(new PointerEventData(null));
+                    events.OnDeselect(new BaseEventData(null));
+                    StringAssert.Contains("90 秒", hud.FeedbackText,
+                        "Deselecting a slot must not erase its still-hovered preview.");
                     slot.GetComponent<Button>().onClick.Invoke();
                     Assert.That(shop.GetOwnedSupplyCount("lamp_oil"), Is.Zero);
                     events.OnDeselect(new BaseEventData(null));
@@ -353,6 +375,39 @@ namespace Rpg.Tests.Editor
                     button.onClick.Invoke();
                     Assert.AreEqual(0, shop.GetOwnedSupplyCount("lamp_oil"));
                     Assert.AreEqual(170f, hud.SupplyUseService.GetRemainingBuffSeconds("lamp_oil", 20f), 0.01f);
+                }
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
+        public void HotbarClearsFocusedPreviewWhenAnotherPathConsumesTheLastItem()
+        {
+            var root = new GameObject("Supply preview stock change");
+            try
+            {
+                using (var boot = new RpgMapSceneBootstrapper(initialMapId: RpgWorldMapId.Soundwell,
+                    overrideTileSlices: new Sprite[] { null }))
+                using (var hud = new RpgMapFieldSupplyHotbarHud(root.transform, boot,
+                    clockSecondsProvider: () => 12f))
+                {
+                    var shop = boot.Driver.Facade.BountyAndSupply;
+                    shop.AddSaltSilver(200);
+                    Assert.AreEqual(RpgCampSupplyPurchaseStatus.Succeeded,
+                        shop.TryPurchaseSupply("lamp_oil", 1));
+                    hud.Refresh(12f);
+                    string before = hud.FeedbackText;
+                    var slot = root.transform.Find("MapFieldSupplyHotbarHud/SupplyHotbarPanel/SupplySlot_lamp_oil");
+                    slot.GetComponent<EventTrigger>().OnSelect(new BaseEventData(null));
+                    StringAssert.Contains("90 秒", hud.FeedbackText);
+                    Assert.IsTrue(hud.SupplyUseService.TryConsumeSupply("lamp_oil", 12f).Succeeded);
+                    hud.Refresh(12f);
+                    Assert.AreEqual(before, hud.FeedbackText);
+                    Assert.IsFalse(slot.GetComponent<Button>().IsInteractable());
+                    Assert.AreEqual(0, shop.GetOwnedSupplyCount("lamp_oil"));
                 }
             }
             finally

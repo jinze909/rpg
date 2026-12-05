@@ -2064,8 +2064,7 @@ namespace Rpg.Soundwell
             if (repairPause != null || Time.frameCount == repairPauseClosedFrame ||
                 (phase == 1 && wrenchQuestionsOpen))
                 return;
-            if (phase != 1 && phase != 7 && phase != 9 && phase != 10 &&
-                phase != 12 && phase != 14 && phase != 15)
+            if (!CanPauseWalk && phase != 7)
                 return;
             SoundwellControlFrame frame = SoundwellInputAdapter.ReadGameplay();
             // During the repair walk, Back must not throw away the player's progress.
@@ -2220,11 +2219,16 @@ namespace Rpg.Soundwell
             Close();
         }
 
+        // Keep Back safe during every committed on-foot beat, but keep the
+        // uncommitted rescue plan's separate Back-to-choices behavior.
+        private bool CanPauseWalk => (phase == 1 && !wrenchQuestionsOpen) ||
+            phase == 9 || phase == 10 || phase == 12 || phase == 14 || phase == 15;
+
         private void RequestStageExit()
         {
             if (repairPause != null)
                 return;
-            if (phase != 1 || wrenchQuestionsOpen)
+            if (!CanPauseWalk)
             {
                 Close();
                 return;

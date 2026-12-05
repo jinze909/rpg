@@ -726,8 +726,11 @@ namespace Rpg.Tests.Editor
             var canvas = activePager.GetComponentInParent<Canvas>();
             var background = canvas.transform.Find(canvas.name + " backdrop").GetComponent<Image>();
             Assert.That(background.color.a, Is.Zero);
-            held.Release();
+            held.World.Dispose();
+            Assert.That(held != null, Is.True, "The controller outlives the disposed world.");
             Invoke(continuation, "RecoverLostHarborWalk");
+            Assert.That(held == null, Is.True, "Recovery removes the abandoned walk controller.");
+            Assert.That(continuation.ActiveSceneBackdrop, Is.Null);
             Assert.That(continuation.ActiveQiQueNight, Is.SameAs(night));
             Assert.That(activePager.PageIndex, Is.EqualTo(page));
             Assert.That(background.color, Is.EqualTo(SoundwellUiTheme.DefaultBackdropColor));

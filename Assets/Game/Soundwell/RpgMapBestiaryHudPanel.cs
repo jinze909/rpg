@@ -115,11 +115,14 @@ namespace Rpg.Soundwell
             _emptyText.raycastTarget = false;
 
             _filterButton = CreateActionButton(modal.transform, "ToggleUnstudiedFilterButton",
-                new Vector2(0.04f, 0.025f), new Vector2(0.49f, 0.105f),
+                new Vector2(0.04f, 0.025f), new Vector2(0.32f, 0.105f),
                 "显示：全部图鉴", _font, true, () => TrySetUnstudiedOnly(!_unstudiedOnly));
             _tierButton = CreateActionButton(modal.transform, "CycleDossierTierButton",
-                new Vector2(0.51f, 0.025f), new Vector2(0.96f, 0.105f),
+                new Vector2(0.35f, 0.025f), new Vector2(0.64f, 0.105f),
                 "类型：全部", _font, true, () => TrySetTierFilter(NextTier(_tierFilter)));
+            CreateActionButton(modal.transform, "CloseBestiaryButton",
+                new Vector2(0.67f, 0.025f), new Vector2(0.96f, 0.105f),
+                "关闭图鉴", _font, true, () => Hide());
 
             _visible = false;
             _rootObject.SetActive(false);
@@ -283,9 +286,13 @@ namespace Rpg.Soundwell
                     : d.Profile.RecommendedSupplyId;
                 int ownedSupply = facade.BountyAndSupply.GetOwnedSupplyCount(d.Profile.RecommendedSupplyId);
 
+                // Separate identical threat profiles by their actual map site, without changing study keys or rewards.
+                string site = RpgWorldLandmarkCatalog.TryGetMarker(layout.Spec.MapId, d.MarkerId, out RpgMapLandmarkMarker marker)
+                    ? "｜坐标 " + marker.Tile.x + "," + marker.Tile.y
+                    : string.Empty;
                 string label = "[" + GetTierLabelZh(d.Profile.Tier) + "] " + d.Profile.EnemyNameZh +
                                "｜弱点：" + d.Profile.WeaknessHintZh +
-                               "\n推荐补给：" + supplyName + "（持有 " + ownedSupply + "）";
+                               "\n推荐补给：" + supplyName + "（持有 " + ownedSupply + "）" + site;
                 string btnLabel = d.IsStudied ? "已收录" : "研读（+" + d.Profile.CodexStudySilverBonus + "盐银）";
 
                 string capturedMarkerId = d.MarkerId;

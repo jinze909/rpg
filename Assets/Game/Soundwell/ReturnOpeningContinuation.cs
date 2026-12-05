@@ -453,9 +453,14 @@ namespace Rpg.Soundwell
         // Preserve the current conversation instead of reopening it from page one.
         private void RecoverLostHarborWalk()
         {
-            if (sceneBackdrop != null)
+            LinchaoTownWalk walk = sceneBackdrop;
+            if (walk != null && walk.World != null && !walk.World.IsDisposed)
                 return;
-            bool lostHeldBackdrop = !ReferenceEquals(sceneBackdrop, null);
+            bool lostHeldBackdrop = !ReferenceEquals(walk, null);
+            // The stage can disappear before its controller. Stop that walk
+            // as well so it cannot leave a flat canvas active behind the card.
+            if (walk != null)
+                ReleaseSceneBackdrop();
             if (harborVisit != null && (harborVisit.IsWalking || harborVisit.OnLocation))
             {
                 sceneBackdrop = null;
@@ -464,6 +469,16 @@ namespace Rpg.Soundwell
                 if (harborVisit.IsWalking)
                     SoundwellInputAdapter.SetUiContext();
                 harborVisit.LeaveLocation();
+            }
+            if (lostHeldBackdrop && westLane != null && westLane.OnLocation)
+            {
+                sceneBackdrop = null;
+                westLane.RestoreLostWorldBackdrop();
+            }
+            if (lostHeldBackdrop && dock != null && dock.OnLocation)
+            {
+                sceneBackdrop = null;
+                dock.RestoreLostWorldBackdrop();
             }
             if (lostHeldBackdrop && qiQueNight != null && qiQueNight.OnLocation)
             {
@@ -1146,9 +1161,9 @@ namespace Rpg.Soundwell
             {
                 float pausedAspect = (float)Mathf.Max(1, Screen.width) / Mathf.Max(1, Screen.height);
                 storyPause.LayoutForViewportAspect(pausedAspect);
-                // Tab / Start closes the pause it opened.
+                // Tab / Start backs out of a confirmation before it can resume play.
                 if (SoundwellInputAdapter.ToggleMenuPressed())
-                    ResumeStoryPause();
+                    storyPause.TogglePause();
                 return;
             }
             if (storyPauseResumedFrame != Time.frameCount && CanPauseStory && StoryPauseRequested())

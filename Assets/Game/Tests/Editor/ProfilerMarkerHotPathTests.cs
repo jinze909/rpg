@@ -27,6 +27,9 @@ namespace Rpg.Tests.Editor
             (typeof(RpgLargeMapExplorerController), "StepMovementMarker", "Rpg.RpgLargeMapExplorerController.StepMovement"),
             (typeof(SoundwellDialoguePager), "SyncMarker", "Rpg.SoundwellDialoguePager.Sync"),
             (typeof(SoundwellDialoguePager), "PaginateMarker", "Rpg.SoundwellDialoguePager.Paginate"),
+            (typeof(RpgMapPlayModeController), "StepWorldFrameMarker", "Rpg.RpgMapPlayModeController.StepWorldFrame"),
+            (typeof(RpgMapPlayModeController), "RefreshExplorationHudMarker", "Rpg.RpgMapPlayModeController.RefreshExplorationHud"),
+            (typeof(RpgMapStatusOverlayHud), "ReadCompletionSummaryMarker", "Rpg.RpgMapStatusOverlayHud.ReadCompletionSummary"),
             (typeof(RpgMapMinimapHud), "UpdatePlayerAndCompassMarker", "Rpg.RpgMapMinimapHud.UpdatePlayerAndCompass"),
             (typeof(RpgMapMinimapHud), "RefreshLandmarkPinsMarker", "Rpg.RpgMapMinimapHud.RefreshLandmarkPins"),
         };

@@ -244,14 +244,24 @@ namespace Rpg.Soundwell
                       : "You have read all the letters on the desk. Step outside whenever ready.");
         }
 
-        private static string FormatNextLetterButtonLabel(M16DeliveredLettersFlags nextLetter, bool zh)
+        private string FormatNextLetterButtonLabel(M16DeliveredLettersFlags nextLetter, bool zh)
         {
             switch (nextLetter)
             {
                 case M16DeliveredLettersFlags.RC01ChenYan:
                     return zh ? "拆读砚叔来信" : "Read Chen Yan's letter";
                 case M16DeliveredLettersFlags.RC02ZhengYuan:
-                    return zh ? "拆读郑远来信" : "Read Zheng Yuan's letter";
+                    switch (session.BorrowedNameLetterResolution)
+                    {
+                        case RC02Resolution.AdoptAsShiLeng:
+                            return zh ? "拆读石棱来信" : "Read Shi Leng's letter";
+                        case RC02Resolution.ExposeImpostor:
+                            return zh ? "拆读伊蕾来信" : "Read Yi Lei's letter";
+                        case RC02Resolution.AllowByException:
+                            return zh ? "拆读临时通行回执" : "Read the temporary permit";
+                        default:
+                            return zh ? "拆读镜湾来信" : "Read the Mirror Bay letter";
+                    }
                 case M16DeliveredLettersFlags.RC05ThirdSquad:
                     return zh ? "拆读第三班来信" : "Read Third Squad's letter";
                 case M16DeliveredLettersFlags.ST02RiverLanterns:
@@ -261,7 +271,7 @@ namespace Rpg.Soundwell
             }
         }
 
-        private static string FormatDeliveredLetterBody(M16DeliveredLettersFlags letter, bool zh)
+        private string FormatDeliveredLetterBody(M16DeliveredLettersFlags letter, bool zh)
         {
             switch (letter)
             {
@@ -270,17 +280,42 @@ namespace Rpg.Soundwell
                         ? "【RC-01 砚叔来信】白芦渡水浅平稳，名册账目已按当日约定落定，嘱你保重。"
                         : "[RC-01 Chen Yan] White Reed Ferry runs calm; the roster settlement holds as agreed.";
                 case M16DeliveredLettersFlags.RC02ZhengYuan:
-                    return zh
-                        ? "【RC-02 郑远来信】临潮户籍与名姓已各归其位，家里安稳，特寄信报一声平安。"
-                        : "[RC-02 Zheng Yuan] The household and names stand settled in Linchao; all is quiet at home.";
+                    switch (session.BorrowedNameLetterResolution)
+                    {
+                        case RC02Resolution.AdoptAsShiLeng:
+                            return zh
+                                ? "【RC-02 石棱来信】屋顶今年一滴雨也没漏。老妇人如今顺口叫我石棱。"
+                                : "[RC-02 Shi Leng] Not one drop came through the roof this year. The old woman calls me Shi Leng now.";
+                        case RC02Resolution.ExposeImpostor:
+                            return zh
+                                ? "【RC-02 伊蕾来信】石棱已回矿区抵债，真亲属的名额没有被占。老妇人常坐在窗边听海。"
+                                : "[RC-02 Yi Lei] Shi Leng returned to the mines to repay his debt. The family's rightful place remains theirs. The old woman often sits by the window and listens to the sea.";
+                        case RC02Resolution.AllowByException:
+                            return zh
+                                ? "【RC-02 临时通行回执】信里附着伊蕾签的临时通行备查单；这份单子不算正式户籍。"
+                                : "[RC-02 Temporary permit] Yi Lei signed the attached temporary permit. It is not a permanent household registration.";
+                        default:
+                            return zh ? "【RC-02 镜湾来信】信已送达。" : "[RC-02 Mirror Bay] A letter was delivered.";
+                    }
                 case M16DeliveredLettersFlags.RC05ThirdSquad:
                     return zh
                         ? "【RC-05 第三班来信】山口旧班组与盐粮接济均已按约落定，托过路船带信致谢。"
                         : "[RC-05 Third Squad] The mountain-pass settlement and supply terms hold; they send word by passing boat.";
                 case M16DeliveredLettersFlags.ST02RiverLanterns:
-                    return zh
-                        ? "【ST-02 两盏河灯来信】河埠水闸夜灯照旧点着，两船联标契约运转如常，邀你得空再访。"
-                        : "[ST-02 River Lanterns] The lock lanterns still burn at dusk and the joint shipping terms hold steady.";
+                    switch (session.LanternLetterBidMode)
+                    {
+                        case ST02BidMode.IndependentWithSubcontract:
+                            return zh
+                                ? "【ST-02 两盏河灯来信】谢枝与闻笙各自署名，各写了自己接到的订单，也写明了分包和维修的边界。"
+                                : "[ST-02 River Lanterns] Xie Zhi and Wen Sheng sign separately, each writing about their own orders and the limits of subcontracting and repairs.";
+                        case ST02BidMode.JointBidWithWrittenTerms:
+                            return zh
+                                ? "【ST-02 两盏河灯来信】有顾客把联名当成什么都免费修。谢枝与闻笙一起拒绝，仍按写明的联标条款办。"
+                                : "[ST-02 River Lanterns] A customer mistook the joint bid for free repairs on anything. Xie Zhi and Wen Sheng refused together and kept to the written terms.";
+                        default:
+                            return zh ? "【ST-02 两盏河灯来信】河埠水闸夜灯照旧点着，邀你得空再访。"
+                                      : "[ST-02 River Lanterns] The lock lanterns still burn at dusk. Visit again when you can.";
+                    }
                 default:
                     return string.Empty;
             }

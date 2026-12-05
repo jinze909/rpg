@@ -1372,6 +1372,35 @@ namespace Rpg.Tests.Editor
                             Is.EqualTo(boatTravel).Within(0.1f),
                             "The rescued passenger cannot drift away from the moving boat.");
 
+                        // Back after the earned boat departure must pause,
+                        // not take away the rescue or advance the civilian escort.
+                        Vector2 retreatPosition = activePrelude.WalkerPosition;
+                        input.Press(keys.escapeKey);
+                        yield return null;
+                        input.Release(keys.escapeKey);
+                        yield return null;
+                        Assert.That(activePrelude == null, Is.False);
+                        Assert.That(activePrelude.Phase, Is.EqualTo(9));
+                        Assert.That(activePrelude.WalkerPosition, Is.EqualTo(retreatPosition));
+                        Assert.That(SoundwellInputAdapter.IsUiContextActive, Is.True);
+                        var pauseContinue = FindButton(activePrelude, "Story pause continue");
+                        var pauseExit = FindButton(activePrelude, "Story pause return");
+                        pauseExit.onClick.Invoke();
+                        yield return null;
+                        Assert.That(pauseContinue.GetComponentInChildren<Text>().text, Is.EqualTo("Cancel"));
+                        SoundwellSmokeHost.CaptureWorldWithCanvas(activePrelude.CrossingWorld,
+                            pauseContinue.GetComponentInParent<Canvas>(), "s00-final-retreat-pause-confirm");
+                        pauseContinue.onClick.Invoke();
+                        Assert.That(pauseContinue.GetComponentInChildren<Text>().text, Is.EqualTo("Continue"));
+                        Assert.That(SoundwellInputAdapter.IsUiContextActive, Is.True,
+                            "Cancel returns to the pause menu rather than consuming the retreat.");
+                        pauseContinue.onClick.Invoke();
+                        yield return null;
+                        Assert.That(SoundwellInputAdapter.IsGameplayContextActive, Is.True);
+                        Assert.That(activePrelude.Phase, Is.EqualTo(9));
+                        Assert.That(activePrelude.WalkerPosition, Is.EqualTo(retreatPosition));
+                        Assert.That(departingBoat.gameObject.activeInHierarchy, Is.False);
+
                         // The first two rescue stations leave the player far
                         // from the last civilian. A real premature E must
                         // explain proximity instead of silently doing nothing

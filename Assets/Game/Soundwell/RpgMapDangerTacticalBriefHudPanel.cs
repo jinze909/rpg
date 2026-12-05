@@ -364,9 +364,6 @@ namespace Rpg.Soundwell
                                "/破锁 " + _lastFirstClearSummary.RemainingLockBreakReputation + "）";
 
             _summaryRibbonImage.color = ResolveRiskColor(_lastBrief.TravelRiskLevel);
-            _summaryRibbonText.text = _lastBrief.HasNearestUncleared
-                ? "最近未清剿：" + _lastBrief.NearestUnclearedZone.SummaryLineZh
-                : "本境所有危险区均已完成首破清剿。";
 
             UpdateTabHighlight();
 
@@ -376,6 +373,18 @@ namespace Rpg.Soundwell
                     unclearedOnly: _activeFilter == RpgMapDangerBriefFilter.UnclearedOnly,
                     minEffectiveThreatLevel: _minEffectiveThreatLevel,
                     tierFilter: _tierFilter);
+            // The regional risk color remains regional. The target below it must be
+            // one the player can actually see under the current threat filters.
+            _summaryRibbonText.text = _lastBrief.HasNearestUncleared
+                ? "当前筛选下没有未清剿目标（本境仍有 " + _lastBrief.RemainingDangerZones + " 处）。"
+                : "本境所有危险区均已完成首破清剿。";
+            foreach (RpgMapDangerZoneTacticalEntry entry in filtered)
+            {
+                if (entry.IsCleared)
+                    continue;
+                _summaryRibbonText.text = "最近未清剿：" + entry.SummaryLineZh;
+                break;
+            }
 
             _threatLevelButton.GetComponentInChildren<Text>(true).text = "最低威胁：" + _minEffectiveThreatLevel;
             _tierButton.GetComponentInChildren<Text>(true).text = TierLabel(_tierFilter);

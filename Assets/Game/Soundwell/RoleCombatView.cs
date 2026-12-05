@@ -238,43 +238,53 @@ namespace Rpg.Soundwell
             if (float.IsNaN(rawWidth) || float.IsInfinity(rawWidth))
                 rawWidth = 940f;
             float width = Mathf.Max(300f, rawWidth);
-            top.sizeDelta = new Vector2(width, 86f);
-            bottom.sizeDelta = new Vector2(width, 140f);
+            // Use the tall viewport's free space for legible text and taller
+            // targets while retaining the full three-column width.
+            float portrait = Mathf.InverseLerp(0.95f, 0.50f,
+                (float)Mathf.Max(1, Screen.width) / Mathf.Max(1, Screen.height));
+            float rowScale = Mathf.Lerp(1f, 2f, portrait);
+            top.sizeDelta = new Vector2(width, 86f * rowScale);
+            bottom.sizeDelta = new Vector2(width, 140f * rowScale);
             top.anchoredPosition = new Vector2(0, -10);
             bottom.anchoredPosition = new Vector2(0, 10);
             foreach (RectTransform child in top)
                 child.anchorMin = child.anchorMax = new Vector2(0.5f, 1f);
             foreach (RectTransform child in bottom)
                 child.anchorMin = child.anchorMax = new Vector2(0.5f, 0f);
-            threat.rectTransform.anchoredPosition = new Vector2(0, -26);
-            threat.rectTransform.sizeDelta = new Vector2(width - 20, 44);
-            cards[3].rectTransform.anchoredPosition = new Vector2(0, -58);
-            healthTracks[3].rectTransform.anchoredPosition = new Vector2(0, -75);
-            healthTracks[3].rectTransform.sizeDelta = new Vector2(width * 0.55f, 10f);
+            threat.rectTransform.anchoredPosition = new Vector2(0, -26f * rowScale);
+            threat.rectTransform.sizeDelta = new Vector2(width - 20, 44f * rowScale);
+            cards[3].rectTransform.anchoredPosition = new Vector2(0, -58f * rowScale);
+            healthTracks[3].rectTransform.anchoredPosition = new Vector2(0, -75f * rowScale);
+            healthTracks[3].rectTransform.sizeDelta = new Vector2(width * 0.55f, 10f * rowScale);
             for (int i = 0; i < 3; i++)
             {
                 float x = (i - 1) * width / 3f;
                 float slotWidth = width / 3f - 12f;
                 if (cardPlates[i] != null)
                 {
-                    cardPlates[i].rectTransform.anchoredPosition = new Vector2(x, 76f);
-                    cardPlates[i].rectTransform.sizeDelta = new Vector2(slotWidth, 40f);
+                    cardPlates[i].rectTransform.anchoredPosition = new Vector2(x, 76f * rowScale);
+                    cardPlates[i].rectTransform.sizeDelta = new Vector2(slotWidth, 40f * rowScale);
                 }
-                cards[i].rectTransform.anchoredPosition = new Vector2(x, 84f);
-                cards[i].rectTransform.sizeDelta = new Vector2(slotWidth, 25f);
-                healthTracks[i].rectTransform.anchoredPosition = new Vector2(x, 66f);
-                healthTracks[i].rectTransform.sizeDelta = new Vector2(Mathf.Max(40f, width / 3f - 24f), 9f);
+                cards[i].rectTransform.anchoredPosition = new Vector2(x, 84f * rowScale);
+                cards[i].rectTransform.sizeDelta = new Vector2(slotWidth, 25f * rowScale);
+                healthTracks[i].rectTransform.anchoredPosition = new Vector2(x, 66f * rowScale);
+                healthTracks[i].rectTransform.sizeDelta = new Vector2(Mathf.Max(40f, width / 3f - 24f), 9f * rowScale);
                 var buttonRect = commands[i].GetComponent<RectTransform>();
                 if (buttonRect != null)
                 {
-                    buttonRect.anchoredPosition = new Vector2(x, 25);
-                    buttonRect.sizeDelta = new Vector2(slotWidth, 38);
+                    buttonRect.anchoredPosition = new Vector2(x, 25f * rowScale);
+                    buttonRect.sizeDelta = new Vector2(slotWidth, 38f * rowScale);
                 }
             }
-            exchange.rectTransform.anchoredPosition = new Vector2(0, 119);
-            exchange.rectTransform.sizeDelta = new Vector2(width - 18, 33);
-            // CreateButton already stretches the caption within the button's
-            // inset. Changing its sizeDelta here would extend the text past it.
+            exchange.rectTransform.anchoredPosition = new Vector2(0, 119f * rowScale);
+            exchange.rectTransform.sizeDelta = new Vector2(width - 18, 33f * rowScale);
+            ScaleHudFont(threat, 18, rowScale);
+            ScaleHudFont(exchange, 15, rowScale);
+            foreach (var card in cards)
+                ScaleHudFont(card, 15, rowScale);
+            // Existing caption insets stay attached to their taller buttons.
+            foreach (var caption in captions)
+                ScaleHudFont(caption, 17, rowScale, 12);
             lastWidth = Screen.width;
             lastHeight = Screen.height;
             lastScale = canvas.scaleFactor;
@@ -284,6 +294,14 @@ namespace Rpg.Soundwell
                 (bottom.sizeDelta.y + bottom.anchoredPosition.y) * scale,
                 (top.sizeDelta.y - top.anchoredPosition.y) * scale,
                 new Vector2Int(160, 96));
+        }
+
+        private static void ScaleHudFont(UnityEngine.UI.Text label, int baseSize, float scale, int minimum = 10)
+        {
+            label.fontSize = Mathf.RoundToInt(baseSize * scale);
+            // Best Fit uses its separate maximum, not Text.fontSize.
+            label.resizeTextMinSize = Mathf.RoundToInt(minimum * scale);
+            label.resizeTextMaxSize = label.fontSize;
         }
 
         public void Refresh(string lastExchange, bool ending)

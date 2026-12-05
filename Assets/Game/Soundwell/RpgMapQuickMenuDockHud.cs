@@ -19,35 +19,33 @@ namespace Rpg.Soundwell
             public readonly RpgMapModalKind Kind;
             public readonly string ShortLabelZh;
             public readonly string ShortLabelEn;
-            public readonly string HotkeyTag;
 
-            public DockEntry(RpgMapModalKind kind, string shortLabelZh, string shortLabelEn, string hotkeyTag)
+            public DockEntry(RpgMapModalKind kind, string shortLabelZh, string shortLabelEn)
             {
                 Kind = kind;
                 ShortLabelZh = shortLabelZh;
                 ShortLabelEn = shortLabelEn;
-                HotkeyTag = hotkeyTag;
             }
         }
 
         private static readonly DockEntry[] Entries =
         {
-            new DockEntry(RpgMapModalKind.QuestJournal, "日志", "Log", "J"),
-            new DockEntry(RpgMapModalKind.WorldAtlas, "图志", "Atlas", "M"),
-            new DockEntry(RpgMapModalKind.CampMerchant, "营商", "Trade", "B"),
-            new DockEntry(RpgMapModalKind.Bestiary, "图鉴", "Beasts", "K"),
-            new DockEntry(RpgMapModalKind.FastTravelBeacons, "信标", "Warp", "T"),
-            new DockEntry(RpgMapModalKind.CartographyReputation, "堪舆", "Renown", "N"),
-            new DockEntry(RpgMapModalKind.SaveSlots, "存档", "Saves", "O"),
-            new DockEntry(RpgMapModalKind.FieldRumorAndLore, "传闻", "Rumor", "L"),
-            new DockEntry(RpgMapModalKind.ExpeditionMilestones, "远征", "Exped", "U"),
-            new DockEntry(RpgMapModalKind.CacheAndShortcut, "秘藏", "Cache", "C"),
-            new DockEntry(RpgMapModalKind.ExpeditionDigest, "手记", "Notes", "H"),
-            new DockEntry(RpgMapModalKind.BountyBoard, "悬赏", "Bounty", "V"),
-            new DockEntry(RpgMapModalKind.ExpeditionReadiness, "整备", "Gear", "P"),
-            new DockEntry(RpgMapModalKind.DangerTacticalBrief, "战备", "Brief", "X"),
-            new DockEntry(RpgMapModalKind.WorldGazetteer, "总录", "Places", "G"),
-            new DockEntry(RpgMapModalKind.TravelItinerary, "行程", "Route", "Y")
+            new DockEntry(RpgMapModalKind.QuestJournal, "日志", "Log"),
+            new DockEntry(RpgMapModalKind.WorldAtlas, "图志", "Atlas"),
+            new DockEntry(RpgMapModalKind.CampMerchant, "营商", "Trade"),
+            new DockEntry(RpgMapModalKind.Bestiary, "图鉴", "Beasts"),
+            new DockEntry(RpgMapModalKind.FastTravelBeacons, "信标", "Warp"),
+            new DockEntry(RpgMapModalKind.CartographyReputation, "堪舆", "Renown"),
+            new DockEntry(RpgMapModalKind.SaveSlots, "存档", "Saves"),
+            new DockEntry(RpgMapModalKind.FieldRumorAndLore, "传闻", "Rumor"),
+            new DockEntry(RpgMapModalKind.ExpeditionMilestones, "远征", "Exped"),
+            new DockEntry(RpgMapModalKind.CacheAndShortcut, "秘藏", "Cache"),
+            new DockEntry(RpgMapModalKind.ExpeditionDigest, "手记", "Notes"),
+            new DockEntry(RpgMapModalKind.BountyBoard, "悬赏", "Bounty"),
+            new DockEntry(RpgMapModalKind.ExpeditionReadiness, "整备", "Gear"),
+            new DockEntry(RpgMapModalKind.DangerTacticalBrief, "战备", "Brief"),
+            new DockEntry(RpgMapModalKind.WorldGazetteer, "总录", "Places"),
+            new DockEntry(RpgMapModalKind.TravelItinerary, "行程", "Route")
         };
 
         private readonly RpgMapMenuRouter _menuRouter;
@@ -58,6 +56,8 @@ namespace Rpg.Soundwell
         private readonly Dictionary<RpgMapModalKind, Button> _buttons =
             new Dictionary<RpgMapModalKind, Button>();
         private readonly Font _font;
+        private static readonly Color InactiveButtonColor = new Color(0.14f, 0.17f, 0.23f, 0.88f);
+        private static readonly Color ActiveButtonColor = new Color(0.28f, 0.44f, 0.58f, 0.96f);
         private RpgMapModalKind _activeHighlightedModal = RpgMapModalKind.None;
         private bool _disposed;
 
@@ -123,12 +123,15 @@ namespace Rpg.Soundwell
 
             RefreshActiveHighlight();
             SoundwellUiLocalization.Changed += RefreshCaptions;
+            SoundwellInputAdapter.BindingOverridesChanged += RefreshCaptions;
         }
 
         private static string Caption(DockEntry entry)
         {
             bool chinese = SoundwellUiLocalization.Language == SoundwellUiLocalization.Chinese;
-            return (chinese ? entry.ShortLabelZh : entry.ShortLabelEn) + "[" + entry.HotkeyTag + "]";
+            string name = chinese ? entry.ShortLabelZh : entry.ShortLabelEn;
+            string shortcut = SoundwellInputAdapter.WorldModalKeyboardShortcutLabel(entry.Kind);
+            return string.IsNullOrEmpty(shortcut) ? name : name + "[" + shortcut + "]";
         }
 
         private void RefreshCaptions()
@@ -176,23 +179,22 @@ namespace Rpg.Soundwell
             }
 
             LayoutForViewportAspect((float)Mathf.Max(1, Screen.width) / Mathf.Max(1, Screen.height));
-            _activeHighlightedModal = _menuRouter.ActiveModal;
-            foreach (KeyValuePair<RpgMapModalKind, Button> kv in _buttons)
-            {
-                Button btn = kv.Value;
-                if (btn == null)
-                {
-                    continue;
-                }
+            RpgMapModalKind next = _menuRouter.ActiveModal;
+            if (next == _activeHighlightedModal)
+                return;
 
-                var img = btn.GetComponent<Image>();
-                if (img != null)
-                {
-                    img.color = kv.Key == _activeHighlightedModal
-                        ? new Color(0.28f, 0.44f, 0.58f, 0.96f)
-                        : new Color(0.14f, 0.17f, 0.23f, 0.88f);
-                }
-            }
+            // Refresh is called on every exploration tick. Only the old and
+            // new choices can need a different tint after a modal transition.
+            SetHighlight(_activeHighlightedModal, InactiveButtonColor);
+            SetHighlight(next, ActiveButtonColor);
+            _activeHighlightedModal = next;
+        }
+
+        private void SetHighlight(RpgMapModalKind kind, Color color)
+        {
+            if (_buttons.TryGetValue(kind, out var button) && button != null &&
+                button.targetGraphic is Image image)
+                image.color = color;
         }
 
         public void Dispose()
@@ -204,6 +206,7 @@ namespace Rpg.Soundwell
 
             _disposed = true;
             SoundwellUiLocalization.Changed -= RefreshCaptions;
+            SoundwellInputAdapter.BindingOverridesChanged -= RefreshCaptions;
             _buttons.Clear();
             DestroySafe(_rootObject);
         }
@@ -267,9 +270,11 @@ namespace Rpg.Soundwell
             rect.anchorMax = anchorMax;
             rect.offsetMin = Vector2.zero;
             rect.offsetMax = Vector2.zero;
-            go.GetComponent<Image>().color = new Color(0.14f, 0.17f, 0.23f, 0.88f);
+            var image = go.GetComponent<Image>();
+            image.color = InactiveButtonColor;
 
             var btn = go.GetComponent<Button>();
+            btn.targetGraphic = image;
             btn.interactable = true;
             if (onClick != null)
             {

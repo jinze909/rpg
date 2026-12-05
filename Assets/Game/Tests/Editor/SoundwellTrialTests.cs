@@ -1039,6 +1039,43 @@ namespace Rpg.Tests.Editor
                 SoundwellTrial.SideBellStand), Is.LessThan(0.1f));
             trial.ApplyInput(Vector2.zero, true, false, false);
             Assert.That(trial.HasBellTarget, Is.True);
+            // The authored copper bell is a separate scene root, not a
+            // child of the trial's input controller GameObject.
+            Canvas chime = trial.gameObject.scene.GetRootGameObjects()
+                .SelectMany(sceneRoot => sceneRoot.GetComponentsInChildren<Canvas>(true))
+                .SingleOrDefault(canvas => canvas.name == "RpgBellResonanceRippleDirector");
+            Assert.That(chime, Is.Not.Null, "An accepted loud ring creates a chime on the authored bell.");
+            Assert.That(chime.transform.parent.name, Is.EqualTo("Copper bell and wet cloth"));
+            Assert.That(chime.renderMode, Is.EqualTo(RenderMode.WorldSpace));
+            Assert.That(chime.transform.position, Is.EqualTo((Vector3)trial.BellPosition),
+                "The chime must follow the real moved bell, not the original stand.");
+            Assert.That(chime.GetComponentsInChildren<Image>(true).All(image => !image.raycastTarget),
+                Is.True, "The chime must never intercept the action HUD.");
+            Image firstRing = chime.transform.Find("BellResonanceRing_0").GetComponent<Image>();
+            float chimeDeadline = Time.realtimeSinceStartup + 1.5f;
+            while (firstRing.color.a < 0.35f && Time.realtimeSinceStartup < chimeDeadline)
+                yield return null;
+            Assert.That(firstRing.color.a, Is.GreaterThanOrEqualTo(0.35f));
+            Canvas worldHud = trial.GetComponentsInChildren<Canvas>(true)
+                .Single(canvas => canvas.name == "Soundwell trial UI");
+            Assert.That(chime.sortingOrder, Is.LessThan(worldHud.sortingOrder));
+            byte[] visibleChime = SoundwellSmokeHost.Capture(trial,
+                "17-side-bell-pixel-chime", 960, 540, chime.transform.position);
+            // Compare the same frame and camera with only the visual hidden.
+            byte[] hiddenChime;
+            chime.enabled = false;
+            try
+            {
+                hiddenChime = SoundwellSmokeHost.Capture(trial,
+                    "17-side-bell-pixel-chime-hidden-control", 960, 540, chime.transform.position);
+            }
+            finally
+            {
+                chime.enabled = true;
+            }
+            Assert.That(visibleChime.SequenceEqual(hiddenChime), Is.False,
+                "The actual camera must render a difference when the chime is visible.");
+
             deadline = Time.realtimeSinceStartup + 8f;
             while (trial.BeastPosition.y >= -0.95f && Time.realtimeSinceStartup < deadline)
                 yield return null;
@@ -1322,6 +1359,7 @@ namespace Rpg.Tests.Editor
                     Is.LessThanOrEqualTo(1.35f),
                     "Without a rope, the actual surveyor must remain close to the guide.");
             }
+            bool sawWestSideReturnHint = false;
             for (float x = -1.15f; x > safe.x + 0.4f; x -= 0.9f)
             {
                 Vector2 step = new Vector2(x, safe.y);
@@ -1333,7 +1371,19 @@ namespace Rpg.Tests.Editor
                 Assert.That(Vector2.Distance(trial.SurveyorWorldPosition, step),
                     Is.LessThanOrEqualTo(1.35f),
                     "The survivor must physically follow each return waypoint.");
+                if (!sawWestSideReturnHint && trial.SurveyorWorldPosition.x < -0.65f &&
+                    Vector2.Distance(step, safe) > 1.2f && !trial.SurveyorWaitingForLeader)
+                {
+                    yield return null;
+                    Assert.That(trial.SurveyorEscorting, Is.True);
+                    Assert.That(trial.RescueComplete, Is.False);
+                    Assert.That(contextualHint.text, Is.EqualTo(
+                        SoundwellUiLocalization.Get("hint.escort_to_retreat")),
+                        "After both actors cross, keep the live return objective until they reach safety.");
+                    sawWestSideReturnHint = true;
+                }
             }
+            Assert.That(sawWestSideReturnHint, Is.True, "Observe the escort on the west side before reaching RETREAT.");
             // The real escort hysteresis must be readable on the actual
             // 16px surveyor, not only in a HUD message. Keep the NPC's route
             // and state under the scene's own movement/refresh logic.

@@ -67,8 +67,38 @@ namespace Rpg.Soundwell
                 Fail("The visible title sky did not receive the new atmosphere layer.");
                 yield break;
             }
+            if (!HasReadableTitleControls(entryButton))
+            {
+                Fail("Both title actions must stay in bounds, have a tall touch target, and win the UI raycast.");
+                yield break;
+            }
+            Debug.Log("RPG_PORTRAIT_TITLE_CONTROLS_VALIDATED");
             Capture(Path.ChangeExtension(screenshot, "title.png"));
             yield return FindFirstObjectByType<SoundwellEntrance>().OpenTrial();
+            // Verify the real scene-load event and rendered banner, not a
+            // manually triggered overlay or the exploration title elsewhere.
+            var arrival = FindFirstObjectByType<RpgLiveSceneTransitionCurtainAndAreaCrestOverhaul>();
+            string expectedTitle = SoundwellUiLocalization.Get("hud.title");
+            yield return WaitFor(() => arrival != null && arrival.PlaqueAlpha >= 0.9f);
+            var plaque = GameObject.Find("AreaArrivalPlaque");
+            var label = plaque == null ? null : plaque.GetComponentInChildren<UnityEngine.UI.Text>();
+            if (GameObject.Find("ArrivalBannerPanel") != null)
+            {
+                Fail("The older area banner must not draw a second Soundwell arrival title.");
+                yield break;
+            }
+            if (arrival == null || arrival.PlaqueAlpha < 0.9f ||
+                arrival.CurrentAreaLabel != expectedTitle || label == null ||
+                label.text != expectedTitle || label.font == null ||
+                !FitScreen(label.rectTransform, out _))
+            {
+                Fail("The actual Soundwell arrival plaque must show the localized title inside the portrait viewport.");
+                yield break;
+            }
+            yield return new WaitForEndOfFrame();
+            Capture(Path.ChangeExtension(screenshot, "arrival.png"));
+            Debug.Log("RPG_PORTRAIT_ARRIVAL_PLAQUE_VALIDATED");
+
             yield return WaitFor(() => FindFirstObjectByType<OrkPartyBridge>()?.IsReady == true &&
                 FindFirstObjectByType<SoundwellTrial>()?.IsReady == true);
             var trial = FindFirstObjectByType<SoundwellTrial>();
@@ -121,12 +151,22 @@ namespace Rpg.Soundwell
                 Fail("The Ring action did not become available at the bell.");
                 yield break;
             }
-            events.SetSelectedGameObject(ring.gameObject);
-            yield return WaitFor(() => TryReadVisibleCursor(out _));
-            yield return new WaitForEndOfFrame();
-            if (!TryReadVisibleCursor(out Vector2 ringPointer))
+            if (!HasReadableExplorationActions() || !CanHitButton(ring) || !CanHitBackButton())
             {
-                Fail("The selected left-side action has no fully visible focus cursor.");
+                Fail("Portrait exploration commands must fit below the map and have readable, reachable touch targets.");
+                yield break;
+            }
+            Debug.Log("RPG_SOUNDWELL_PORTRAIT_EXPLORATION_TARGETS_VALIDATED");
+            var ringRect = (RectTransform)ring.transform;
+            events.SetSelectedGameObject(ring.gameObject);
+            // The cursor can already be visible at a previously selected button.
+            // Measure the start only after it reaches Ring, not on the first visible frame.
+            yield return WaitFor(() => CursorAtButton(ringRect, out _));
+            yield return new WaitForEndOfFrame();
+            if (!CursorAtButton(ringRect, out Vector2 ringPointer))
+            {
+                Fail("The portrait focus cursor did not reach Ring. " +
+                    DescribeCursor(events, ringRect, ringPointer));
                 yield break;
             }
             var backRect = (RectTransform)back.transform;
@@ -135,7 +175,9 @@ namespace Rpg.Soundwell
             yield return new WaitForEndOfFrame();
             if (!CursorHasReachedBack(backRect, ringPointer.x))
             {
-                Fail("The portrait focus cursor did not settle next to the selected Back button.");
+                TryReadVisibleCursor(out Vector2 backPointer);
+                Fail("The portrait focus cursor did not settle next to the selected Back button. " +
+                    $"Ring pointer: {ringPointer}. " + DescribeCursor(events, backRect, backPointer));
                 yield break;
             }
             if (!prompt.IsPromptVisible || prompt.CurrentKind != InteractPromptKind.RingBell ||
@@ -144,6 +186,15 @@ namespace Rpg.Soundwell
                 Fail("The real bell did not show its localized overhead prompt when in reach.");
                 yield break;
             }
+            var shadows = FindFirstObjectByType<RpgLiveSkyCloudShadowsAndCoastalDriftOverhaul>();
+            yield return WaitFor(() => shadows != null && shadows.IsExplorationActive);
+            if (shadows == null || !shadows.IsExplorationActive || shadows.CloudCount !=
+                RpgLiveSkyCloudShadowsAndCoastalDriftOverhaul.CloudShadowCount)
+            {
+                Fail("Cloud shadows did not activate during actual Soundwell exploration.");
+                yield break;
+            }
+            yield return new WaitForEndOfFrame();
             Capture(Path.ChangeExtension(screenshot, "explore.png"));
             events.SetSelectedGameObject(null);
             trial.PlayerActor.GetComponent<Rigidbody2D>().position = new Vector2(-0.55f, 0f);
@@ -162,6 +213,31 @@ namespace Rpg.Soundwell
                 Fail("The bell prompt leaked into the ORK encounter.");
                 yield break;
             }
+            yield return WaitFor(() => !shadows.IsExplorationActive);
+            var mover = FindFirstObjectByType<PartyMovement2D>();
+            if (mover == null || mover.gameObject.scene != trial.gameObject.scene ||
+                !trial.DirectCombatStarted || trial.DirectCombatComplete || shadows.IsExplorationActive)
+            {
+                Fail("The actual encounter must hide cloud shadows while the scene retains its mover.");
+                yield break;
+            }
+            foreach (var cloud in shadows.GetComponentsInChildren<SpriteRenderer>(true))
+            {
+                if (cloud.enabled)
+                {
+                    Fail("An exploration cloud renderer remained visible in actual Soundwell combat.");
+                    yield break;
+                }
+            }
+            Debug.Log("RPG_SOUNDWELL_CLOUD_SHADOW_COMBAT_HANDOFF_VALIDATED");
+            // Capture the real gate handoff before the old arrival hold
+            // duration can expire; no gold area plaque should mask combat.
+            if (arrival == null || arrival.PlaqueAlpha > 0.001f || arrival.CurtainAlpha > 0.001f)
+            {
+                Fail("Arrival plaque or curtain remains visible during actual direct Soundwell combat.");
+                yield break;
+            }
+            Debug.Log("RPG_SOUNDWELL_DIRECT_BATTLE_ARRIVAL_CLEARED");
             Debug.Log("RPG_SOUNDWELL_BELL_PROMPT_VALIDATED");
             var readout = GameObject.Find("Soundwell ORK battle readout")
                 ?.GetComponent<UnityEngine.UI.Text>();
@@ -181,18 +257,29 @@ namespace Rpg.Soundwell
             Application.Quit(0);
         }
 
-        private static bool CursorHasReachedBack(RectTransform back, float startX)
+        private static bool CursorHasReachedBack(RectTransform back, float startX) =>
+            CursorAtButton(back, out Vector2 pointer) && pointer.x >= startX + 45f;
+
+        private static bool CursorAtButton(RectTransform button, out Vector2 pointer)
         {
-            if (!TryReadVisibleCursor(out Vector2 pointer) || pointer.x < startX + 45f)
+            if (!TryReadVisibleCursor(out pointer))
                 return false;
 
             var corners = new Vector3[4];
-            back.GetWorldCorners(corners);
+            button.GetWorldCorners(corners);
             float targetY = (corners[0].y + corners[1].y) * 0.5f;
             // In a narrow window the small pointer belongs inside the
-            // selected button, not in the adjacent button’s footprint.
+            // selected button, not in the adjacent button's footprint.
             float inset = pointer.x - corners[0].x;
             return Mathf.Abs(pointer.y - targetY) < 4f && inset >= 4f && inset <= 9f;
+        }
+
+        private static string DescribeCursor(EventSystem events, RectTransform button, Vector2 pointer)
+        {
+            var corners = new Vector3[4];
+            button.GetWorldCorners(corners);
+            return $"Selected: {events.currentSelectedGameObject?.name}; pointer: {pointer}; " +
+                $"expected button lower-left: {corners[0]}, upper-right: {corners[2]}.";
         }
 
         private static bool TryReadVisibleCursor(out Vector2 center)
@@ -200,6 +287,35 @@ namespace Rpg.Soundwell
             center = Vector2.zero;
             var pointer = GameObject.Find("PixelSelectionPointer")?.GetComponent<RectTransform>();
             return pointer != null && FitScreen(pointer, out center);
+        }
+
+        private static bool HasReadableExplorationActions()
+        {
+            Canvas.ForceUpdateCanvases();
+            float worldBottom = (Height - SoundwellCameraRig.ReferenceHeight) * 0.5f;
+            var occupied = new List<Rect>(6);
+            foreach (string action in new[] { "Ring", "Wrap", "Retry", "Back", "Carry", "Gate" })
+            {
+                var button = GameObject.Find("Soundwell " + action + " button")
+                    ?.GetComponent<UnityEngine.UI.Button>();
+                if (button == null || !FitScreen((RectTransform)button.transform, out _))
+                    return false;
+
+                var corners = new Vector3[4];
+                ((RectTransform)button.transform).GetWorldCorners(corners);
+                var bounds = Rect.MinMaxRect(corners[0].x, corners[0].y, corners[2].x, corners[2].y);
+                var label = button.GetComponentInChildren<UnityEngine.UI.Text>();
+                var canvas = button.GetComponentInParent<Canvas>();
+                if (bounds.height < 24f || bounds.width < 88f || bounds.yMax >= worldBottom ||
+                    label == null || canvas == null || label.resizeTextMinSize * canvas.scaleFactor < 8f)
+                    return false;
+
+                foreach (Rect previous in occupied)
+                    if (bounds.Overlaps(previous))
+                        return false;
+                occupied.Add(bounds);
+            }
+            return true;
         }
 
         private static bool ControlsAreNearTrialImage()
@@ -239,9 +355,30 @@ namespace Rpg.Soundwell
             Destroy(image);
         }
 
-        private static bool CanHitBackButton()
+        private static bool HasReadableTitleControls(GameObject trial)
         {
-            var button = GameObject.Find("Soundwell Back button")?.GetComponent<UnityEngine.UI.Button>();
+            var story = GameObject.Find("S00 Whitewater prologue button");
+            if (trial == null || story == null)
+                return false;
+            Canvas.ForceUpdateCanvases();
+            foreach (GameObject action in new[] { trial, story })
+            {
+                var rect = (RectTransform)action.transform;
+                var corners = new Vector3[4];
+                rect.GetWorldCorners(corners);
+                // Assert physical pixels, not the unscaled authored rect.
+                if (corners[2].x - corners[0].x < 180f || corners[2].y - corners[0].y < 30f ||
+                    !CanHitButton(action.GetComponent<UnityEngine.UI.Button>()))
+                    return false;
+            }
+            return true;
+        }
+
+        private static bool CanHitBackButton() =>
+            CanHitButton(GameObject.Find("Soundwell Back button")?.GetComponent<UnityEngine.UI.Button>());
+
+        private static bool CanHitButton(UnityEngine.UI.Button button)
+        {
             var input = EventSystem.current;
             if (button == null || !button.interactable || input == null ||
                 !FitScreen((RectTransform)button.transform, out Vector2 center))

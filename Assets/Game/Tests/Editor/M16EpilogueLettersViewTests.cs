@@ -14,7 +14,9 @@ namespace Rpg.Tests.Editor
             return key => values.TryGetValue(key, out int value) ? value : 0;
         }
 
-        internal static void SeedM15WithCompletedRC01AndST02(Dictionary<string, int> values)
+        internal static void SeedM15WithCompletedRC01AndST02(Dictionary<string, int> values,
+            ST02BidMode lanternBidMode = ST02BidMode.JointBidWithWrittenTerms,
+            RC02Resolution? borrowedName = null)
         {
             Func<string, int> read = Reader(values);
             Action<string, int> write = (k, v) => values[k] = v;
@@ -61,10 +63,18 @@ namespace Rpg.Tests.Editor
             Assert.That(RC01ChenYanFacts.TryRecord(new RC01ChenYanRecord(
                 RC01FerryClues.All, RC01TalkOrder.LinSuFirst,
                 RC01ChenYanOutcome.KeepMarkedDead, true), read, write), Is.True);
+            if (borrowedName.HasValue)
+            {
+                bool adoption = borrowedName.Value == RC02Resolution.AdoptAsShiLeng;
+                Assert.That(RC02ZhengYuanFacts.TryRecord(new RC02ZhengYuanRecord(
+                    RC02IntakeChecks.All, true, borrowedName.Value,
+                    motherCalledShiLeng: adoption, shiLengConsented: adoption,
+                    realZhengYuanFound: false), read, write), Is.True);
+            }
             Assert.That(ST02RiverLanternsFacts.TryRecord(new ST02RiverLanternsRecord(
                 ST02InspectionFlags.All, true, true,
                 ST02TrialDisclosure.PublishToBoth,
-                ST02BidMode.JointBidWithWrittenTerms,
+                lanternBidMode,
                 ST02LockRescueMethod.BraceHullStressPoint), read, write), Is.True);
 
             Assert.That(M15FinalRollCallFacts.TryRecord(new M15FinalRollCallRecord(
@@ -74,6 +84,121 @@ namespace Rpg.Tests.Editor
                 M15SteleInscription.KeepOriginal,
                 consentedVerifiedNamesCount: 0,
                 xiaoqiCalledByNumberSeventyTwo: false), read, write), Is.True);
+        }
+
+        [Test]
+        public void DeskBorrowedNameLetterUsesShiLengAfterAdoption()
+        {
+            AssertBorrowedNameLetter(RC02Resolution.AdoptAsShiLeng, "石棱来信", "Shi Leng",
+                "一滴雨也没漏", "Not one drop");
+        }
+
+        [Test]
+        public void DeskBorrowedNameLetterUsesYiLeiAfterExposure()
+        {
+            AssertBorrowedNameLetter(RC02Resolution.ExposeImpostor, "伊蕾来信", "Yi Lei",
+                "回矿区抵债", "returned to the mines");
+        }
+
+        [Test]
+        public void DeskBorrowedNameLetterDistinguishesTemporaryPermissionFromRegistration()
+        {
+            AssertBorrowedNameLetter(RC02Resolution.AllowByException, "临时通行回执", "temporary permit",
+                "不算正式户籍", "not a permanent household registration");
+        }
+
+        private static void AssertBorrowedNameLetter(RC02Resolution resolution, string senderZh,
+            string senderEn, string textZh, string textEn)
+        {
+            var root = new GameObject("M16 borrowed name letter variants");
+            string originalLanguage = SoundwellUiLocalization.Language;
+            try
+            {
+                var values = new Dictionary<string, int>();
+                SeedM15WithCompletedRC01AndST02(values, borrowedName: resolution);
+                using (var host = new M16EpilogueHost(root.transform, () => true, () => true,
+                    () => M16RespectAgencyTone.RespectedOthersChoices, Reader(values),
+                    (key, value) => values[key] = value))
+                {
+                    SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                    Assert.IsTrue(host.TryOpen());
+                    var view = host.ActiveView;
+                    view.ProceedToDeskButton.onClick.Invoke();
+                    view.ReadNextLetterButton.onClick.Invoke();
+                    var caption = view.ReadNextLetterButton.GetComponentInChildren<UnityEngine.UI.Text>();
+                    StringAssert.Contains(senderZh, caption.text);
+                    SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                    StringAssert.Contains(senderEn, caption.text);
+                    view.ReadNextLetterButton.onClick.Invoke();
+                    Assert.AreEqual(M16DeliveredLettersFlags.RC02ZhengYuan, view.LastReadLetter);
+                    StringAssert.Contains(textEn, view.Body.text);
+                    var canvas = view.Body.GetComponentInParent<Canvas>();
+                    SoundwellSmokeHost.CaptureStoryCanvas(canvas, "m16-borrowed-name-" + resolution + "-en");
+                    SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                    StringAssert.Contains(textZh, view.Body.text);
+                    Assert.That(view.Body.text, Does.Not.Contain("郑远来信"));
+                    SoundwellSmokeHost.CaptureStoryCanvas(canvas, "m16-borrowed-name-" + resolution + "-zh");
+                }
+            }
+            finally
+            {
+                SoundwellUiLocalization.SetLanguage(originalLanguage);
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
+        public void DeskRiverLanternsLetterReflectsTheIndependentBid()
+        {
+            AssertDeskRiverLanternsLetterReflectsTheSavedBid(ST02BidMode.IndependentWithSubcontract,
+                "各自署名", "sign separately", "联标", "joint bid");
+        }
+
+        [Test]
+        public void DeskRiverLanternsLetterReflectsTheJointBid()
+        {
+            AssertDeskRiverLanternsLetterReflectsTheSavedBid(ST02BidMode.JointBidWithWrittenTerms,
+                "一起拒绝", "refused together", "各自署名", "sign separately");
+        }
+
+        private static void AssertDeskRiverLanternsLetterReflectsTheSavedBid(
+            ST02BidMode bidMode, string zhText, string enText, string forbiddenZh, string forbiddenEn)
+        {
+            var root = new GameObject("M16 River Lanterns letter variants");
+            string originalLanguage = SoundwellUiLocalization.Language;
+            try
+            {
+                var values = new Dictionary<string, int>();
+                SeedM15WithCompletedRC01AndST02(values, bidMode);
+                Func<string, int> read = Reader(values);
+                using (var host = new M16EpilogueHost(root.transform, () => true, () => true,
+                    () => M16RespectAgencyTone.RespectedOthersChoices, read, (key, value) => values[key] = value))
+                {
+                    SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                    Assert.IsTrue(host.TryOpen());
+                    var view = host.ActiveView;
+                    view.ProceedToDeskButton.onClick.Invoke();
+                    view.ReadNextLetterButton.onClick.Invoke();
+                    view.ReadNextLetterButton.onClick.Invoke();
+                    Assert.AreEqual(M16DeliveredLettersFlags.ST02RiverLanterns, view.LastReadLetter);
+                    StringAssert.Contains(zhText, view.Body.text);
+                    Assert.That(view.Body.text, Does.Not.Contain(forbiddenZh));
+                    var canvas = view.Body.GetComponentInParent<Canvas>();
+                    SoundwellSmokeHost.CaptureStoryCanvas(canvas, "m16-river-lanterns-" + bidMode + "-zh");
+
+                    SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                    StringAssert.Contains(enText, view.Body.text);
+                    Assert.That(view.Body.text, Does.Not.Contain(forbiddenEn));
+                    SoundwellSmokeHost.CaptureStoryCanvas(canvas, "m16-river-lanterns-" + bidMode + "-en");
+                    Assert.AreEqual(M16DeliveredLettersFlags.RC01ChenYan | M16DeliveredLettersFlags.ST02RiverLanterns,
+                        host.Session.LettersRead);
+                }
+            }
+            finally
+            {
+                SoundwellUiLocalization.SetLanguage(originalLanguage);
+                UnityEngine.Object.DestroyImmediate(root);
+            }
         }
 
         [Test]

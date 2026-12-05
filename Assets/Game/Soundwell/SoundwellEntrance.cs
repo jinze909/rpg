@@ -59,6 +59,7 @@ namespace Rpg.Soundwell
         private Text sfxText;
         private Font englishFont;
         private float layoutAspect = -1f;
+        private float titleControlScale = 1f;
         private string shownEntryPrompt;
         private bool entryBindingHintDirty;
         private float nextOutcomeRefreshAt;
@@ -97,6 +98,8 @@ namespace Rpg.Soundwell
 
             titleText = SoundwellView.AddLabel(canvas.transform, "SOUNDWELL SIGNAL TRIAL", 32,
                 new Color(0.86f, 0.93f, 0.97f), new Vector2(0f, 70f), new Vector2(520f, 48f));
+            // Only this heading is eligible for the title crest; other labels keep their generic name.
+            titleText.gameObject.name = "Soundwell entry title heading";
 
             var buttonObject = new GameObject("Enter Soundwell button",
                 typeof(RectTransform), typeof(Image), typeof(Button));
@@ -658,6 +661,10 @@ namespace Rpg.Soundwell
             layoutAspect = Mathf.Max(0.1f, aspect);
             bool compact = layoutAspect <= 1.25f;
             bool ultrawide = layoutAspect >= 2.55f;
+            // The 960-wide reference fits 320 pixels at one-third scale. On
+            // tall screens expand the menu itself into unused space, without
+            // changing the harbor picture or the shared canvas policy.
+            titleControlScale = Mathf.Lerp(1f, 1.8f, Mathf.InverseLerp(1f, 0.5f, layoutAspect));
             // One centred title-screen column: utility row on top, the game
             // title, the menu panel (begin the story, then the trial), the
             // control hint, the return summary and the settings row.
@@ -722,10 +729,11 @@ namespace Rpg.Soundwell
             }
         }
 
-        private static void Place(RectTransform rect, float x, float y, float width, float height)
+        private void Place(RectTransform rect, float x, float y, float width, float height)
         {
-            rect.anchoredPosition = new Vector2(x, y);
+            rect.anchoredPosition = new Vector2(x, y) * titleControlScale;
             rect.sizeDelta = new Vector2(width, height);
+            rect.localScale = new Vector3(titleControlScale, titleControlScale, 1f);
         }
 
         // ------------------------------------------------------ title screen

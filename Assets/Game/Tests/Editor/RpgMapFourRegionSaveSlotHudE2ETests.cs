@@ -99,6 +99,7 @@ namespace Rpg.Tests.Editor
                 {
                     RpgMapSaveSlotId slotId = initialSlots[i].SlotId;
                     Assert.IsTrue(panel.TryClickDelete(slotId));
+                    Assert.IsTrue(panel.TryClickConfirmDelete());
                     Assert.IsFalse(panel.TryClickDelete(slotId));
                     Assert.IsFalse(storage.TryRead(RpgMapSaveSlotManager.GetStorageKey(slotId), out _));
                 }
@@ -177,6 +178,7 @@ namespace Rpg.Tests.Editor
                 panel.Refresh();
                 Assert.IsFalse(panel.TryClickLoad(RpgMapSaveSlotId.Slot3));
                 Assert.IsTrue(panel.TryClickDelete(RpgMapSaveSlotId.Slot3));
+                Assert.IsTrue(panel.TryClickConfirmDelete());
                 Assert.IsFalse(storage.TryRead(slot3Key, out _));
                 StringAssert.Contains("2/4", panel.HeaderText);
             }

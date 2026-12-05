@@ -234,6 +234,134 @@ namespace Rpg.Tests.Editor
             }
         }
 
+        [Test]
+        public void WestLaneKeepsTheCurrentDialogueWhenItsHeldTownUnloads()
+        {
+            var continuation = root.AddComponent<ReturnOpeningContinuation>();
+            const System.Reflection.BindingFlags nonPublicInstance =
+                System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
+            M01WestLaneView view = null;
+            try
+            {
+                System.Action<LinchaoTownWalk> showWestLane = backdrop =>
+                {
+                    Assert.That(backdrop, Is.Not.Null, "Open over the actual arrived town.");
+                    view = new M01WestLaneView(root.transform, M00RollCallOutcome.Silent, false,
+                        _ => Assert.Fail("A presentation loss must not choose a pension outcome."), onLocation: true);
+                    typeof(ReturnOpeningContinuation).GetField("westLane", nonPublicInstance)
+                        .SetValue(continuation, view);
+                };
+
+                typeof(ReturnOpeningContinuation).GetMethod("WalkThroughTown", nonPublicInstance)
+                    .Invoke(continuation, new object[] { "M01 West Lane recovery walk",
+                        "han_qiao_house_door", "jiang_house_door", "Walk to the door.", "走到门口。",
+                        showWestLane, "Knock", "敲门", LinchaoTimeOfDay.Day });
+                LinchaoTownWalk walk = continuation.ActiveTownWalk;
+                Assert.That(walk, Is.Not.Null);
+                walk.PlaceAtTarget();
+                Assert.That(walk.TryArrive(), Is.True);
+                Assert.That(continuation.ActiveSceneBackdrop, Is.SameAs(walk));
+                Assert.That(view, Is.Not.Null);
+
+                const string canvasName = "M01 West Lane canvas";
+                var canvas = root.transform.Find(canvasName).GetComponent<Canvas>();
+                var backdrop = canvas.transform.Find(canvasName + " backdrop").GetComponent<Image>();
+                Assert.That(backdrop.color.a, Is.Zero);
+                view.ProgressButton.onClick.Invoke();
+                view.ProgressButton.onClick.Invoke();
+                Assert.That(view.Stage, Is.EqualTo(M01WestLaneStage.ChoosingPension));
+                Button pendingChoice = view.GetChoiceButton(3);
+                Assert.That(pendingChoice.gameObject.activeInHierarchy && pendingChoice.IsInteractable(), Is.True);
+                int page = view.Pager.PageIndex;
+                string copy = view.DialogueText.text;
+                var stage = view.Stage;
+                bool progress = view.ProgressButton.IsInteractable();
+                walk.World.Dispose();
+                Assert.That(walk != null, Is.True);
+                typeof(ReturnOpeningContinuation).GetMethod("RecoverLostHarborWalk", nonPublicInstance)
+                    .Invoke(continuation, null);
+
+                Assert.That(walk == null, Is.True, "The abandoned town controller is released.");
+                Assert.That(continuation.ActiveSceneBackdrop, Is.Null);
+                Assert.That(backdrop.color, Is.EqualTo(SoundwellUiTheme.DefaultBackdropColor));
+                Assert.That(backdrop.raycastTarget, Is.False);
+                Assert.That(view.Pager.PageIndex, Is.EqualTo(page));
+                Assert.That(view.DialogueText.text, Is.EqualTo(copy));
+                Assert.That(view.Stage, Is.EqualTo(stage));
+                Assert.That(view.ProgressButton.IsInteractable(), Is.EqualTo(progress));
+                Assert.That(view.Decision, Is.Null);
+                Assert.That(pendingChoice.gameObject.activeInHierarchy && pendingChoice.IsInteractable(), Is.True);
+                SoundwellSmokeHost.CaptureStoryCanvas(canvas, "m01-west-lane-after-town-loss");
+                pendingChoice.onClick.Invoke();
+                Assert.That(view.Stage, Is.EqualTo(M01WestLaneStage.Concluded));
+                Assert.That(view.Decision, Is.EqualTo(M01PensionChoice.LeaveWithoutDecision));
+            }
+            finally
+            {
+                view?.Dispose();
+            }
+        }
+
+        [Test]
+        public void DockKeepsTheInspectedRouteWhenItsHeldTownUnloads()
+        {
+            var continuation = root.AddComponent<ReturnOpeningContinuation>();
+            const System.Reflection.BindingFlags privateInstance =
+                System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
+            M01DockBriefingView view = null;
+            try
+            {
+                System.Action<LinchaoTownWalk> openDock = backdrop =>
+                {
+                    Assert.That(backdrop, Is.Not.Null);
+                    view = new M01DockBriefingView(root.transform,
+                        () => Assert.Fail("Backdrop loss must not advance to the harbor."), onLocation: true);
+                    typeof(ReturnOpeningContinuation).GetField("dock", privateInstance).SetValue(continuation, view);
+                };
+                typeof(ReturnOpeningContinuation).GetMethod("WalkThroughTown", privateInstance)
+                    .Invoke(continuation, new object[] { "M01 dock recovery walk",
+                        "jiang_house_door", "warehouse_door", "Walk to the warehouse.", "走到货栈。",
+                        openDock, "Enter", "进入", LinchaoTimeOfDay.Day });
+                LinchaoTownWalk walk = continuation.ActiveTownWalk;
+                Assert.That(walk, Is.Not.Null);
+                walk.PlaceAtTarget();
+                Assert.That(walk.TryArrive(), Is.True);
+                Assert.That(continuation.ActiveSceneBackdrop, Is.SameAs(walk));
+
+                view.GetChoiceButton(2).onClick.Invoke();
+                view.AdvanceButton.onClick.Invoke();
+                Assert.That(view.Stage, Is.EqualTo(M01DockStage.ReviewingRoutes));
+                view.GetChoiceButton(1).onClick.Invoke();
+                M01VoyageLead? lead = view.InspectedLead;
+                Assert.That(lead.HasValue, Is.True);
+                string copy = view.Dialogue.text;
+                int page = view.Pager.PageIndex;
+
+                const string canvasName = "M01 dock briefing canvas";
+                var canvas = root.transform.Find(canvasName).GetComponent<Canvas>();
+                var backdrop = canvas.transform.Find(canvasName + " backdrop").GetComponent<Image>();
+                Assert.That(backdrop.color.a, Is.Zero);
+                walk.World.Dispose();
+                typeof(ReturnOpeningContinuation).GetMethod("RecoverLostHarborWalk", privateInstance)
+                    .Invoke(continuation, null);
+                Assert.That(walk == null, Is.True);
+                Assert.That(continuation.ActiveSceneBackdrop, Is.Null);
+                Assert.That(backdrop.color, Is.EqualTo(SoundwellUiTheme.DefaultBackdropColor));
+                Assert.That(backdrop.raycastTarget, Is.False);
+                Assert.That(view.Stage, Is.EqualTo(M01DockStage.ReviewingRoutes));
+                Assert.That(view.InspectedLead, Is.EqualTo(lead));
+                Assert.That(view.Dialogue.text, Is.EqualTo(copy));
+                Assert.That(view.Pager.PageIndex, Is.EqualTo(page));
+                SoundwellSmokeHost.CaptureStoryCanvas(canvas, "m01-dock-route-after-town-loss");
+                view.GetChoiceButton(0).onClick.Invoke();
+                Assert.That(view.InspectedLead, Is.Not.EqualTo(lead));
+            }
+            finally
+            {
+                view?.Dispose();
+            }
+        }
+
         // ------------------------------------------------------------ helpers
 
         private RectTransform AssertTransparentCanvas(string canvasName)
