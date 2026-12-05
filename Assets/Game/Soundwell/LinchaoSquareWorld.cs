@@ -484,6 +484,18 @@ namespace Rpg.Soundwell
             return null;
         }
 
+        public SpriteRenderer XiaodouStageActor
+        {
+            get
+            {
+                if (IsDisposed) return null;
+                foreach (StageMirror mirror in Mirrors)
+                    if (mirror.Name == Xiaodou)
+                        return mirror.Renderer;
+                return null;
+            }
+        }
+
         protected override Vector2 GroundPoint(StageMirror mirror, Vector2 stage)
         {
             if (mirror.Name == Stone)
