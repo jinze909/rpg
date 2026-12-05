@@ -70,38 +70,39 @@ namespace Rpg.Soundwell
             switch (lead)
             {
                 case M06MineCampLead.EscortSchedule:
-                    return zh ? "押运窗口（监察登岛核验）" : "Escort Schedule (Inspection Window)";
+                    return zh ? "押运处" : "Escort Checkpost";
                 case M06MineCampLead.GuardPatrol:
-                    return zh ? "看守与巡逻艇（二十分钟扫港间隔）" : "Guard & Patrol Craft (20-Min Pier Sweep)";
+                    return zh ? "看守与巡逻艇" : "Guards & Patrol Boat";
                 case M06MineCampLead.SupplyLedger:
-                    return zh ? "物资账与盐箱货单（口粮损耗与装运）" : "Supply Ledger & Salt Crates";
+                    return zh ? "物资账与盐箱" : "Supply Ledger & Salt Crates";
                 case M06MineCampLead.MineTunnelAndPump:
-                    return zh ? "矿道与主排水泵（下层五百人安全底线）" : "Mine Tunnels & Main Drainage Pump";
+                    return zh ? "矿道与主排水泵" : "Mine Tunnels & Main Drainage Pump";
                 default:
                     throw new ArgumentOutOfRangeException(nameof(lead));
             }
         }
 
+        // What the camp shows you, and what the people who know it say.
         public static string FormatLeadFindings(M06MineCampLead lead, bool zh)
         {
             switch (lead)
             {
                 case M06MineCampLead.EscortSchedule:
                     return zh
-                        ? "伊蕾的合法登岛核验可争取分批放行窗口，主泵保持运转，但手续慢且需承担停港与补给账。"
-                        : "Yi Lei's legal inspection copy opens a batch release window while keeping the main pump running, at higher harbor-stay supply cost.";
+                        ? "押运处的木板上钉着下一班的押运时刻，旁边一张公文：监察登岛核验，可分批放行。\n欧林：“伊蕾那份副本要是递得上去，人能一批一批合法地走。就是慢。船在港里多停一天，补给的账就多滚一天。”"
+                        : "The next escort times are nailed to a board at the checkpost. Beside them hangs a notice: inspection landing, release in batches.\nOulin: \"If Yi Lei's copy gets through, people walk out legally, one batch at a time. Slow, though. Every day the boat sits in harbor, the supply bill grows.\"";
                 case M06MineCampLead.GuardPatrol:
                     return zh
-                        ? "巡逻艇每隔二十分钟扫过码头；强行夺取栈桥前必须先将非战斗矿工引入掩体，并承担冲突修复代价。"
-                        : "Patrol craft sweep the pier every 20 minutes; seizing the pier requires sheltering non-combatants first and accepting repair costs.";
+                        ? "你蹲在盐堆后面数。巡逻艇的灯贴着水面扫过石堤，扫过栈桥，又扫回来。\n梁伯（压低嗓子）：“二十分钟一趟，准得很。东头那个看守爱吃我的鱼。”\n梁伯：“真要硬抢栈桥，先把不打仗的人藏好。码头打烂了，可是要人修的。”"
+                        : "You crouch behind a salt heap and count. The patrol boat's lamp skims the water, sweeps the breakwater and the pier, then swings back.\nUncle Liang (low): \"Every 20 minutes, regular as a bell. The guard on the east end likes my fish.\"\nUncle Liang: \"If you mean to take the pier by force, hide the ones who don't fight first. And a wrecked dock needs someone to fix it.\"";
                 case M06MineCampLead.SupplyLedger:
                     return zh
-                        ? "盐箱与夜间货单可掩护愿离岛者分批倒运，不拉主泵总闸，但货物让位给人会损失本次运费与载货量。"
-                        : "Salt crates and night manifests cover batch transfers without stopping the main pump, sacrificing freight revenue and cargo capacity.";
+                        ? "物资账一页一页翻过去：口粮单价，损耗，盐箱的装运单。夜里的货单从来没人细看。\n小七：“盐箱我钻过，能藏一个人，腿得蜷着。”\n欧林：“货给人让了位，这一趟的运费就没了。好处是主泵不用停。”"
+                        : "You leaf through the supply ledger: ration prices, losses, salt-crate shipping slips. Nobody ever checks the night manifests closely.\nXiaoqi: \"I've been inside a salt crate. One person fits, if you keep your knees up.\"\nOulin: \"Give the cargo space to people and this run's freight money is gone. But the main pump keeps running.\"";
                 case M06MineCampLead.MineTunnelAndPump:
                     return zh
-                        ? "主泵若无准备停转，下层五百人三天内就会被水漫；须先引上层集结、教会接手人并接通手摇备用泵，才可安全停机三小时。"
-                        : "An unprepared shutdown floods 500 lower-level miners within three days; move them upstairs, train relief crew, and ready hand pumps before any 3-hour shutdown.";
+                        ? "你们沿着矿道往下走，脚下的水越来越深。小七指着一段石壁说，这儿夜里漏水。\n沈砾：“主泵要是没准备就停，下层五百人，三天水漫。真要停，得先把人引到上层，教会接手的人，接通手摇备用泵。那样才能停三个小时。”"
+                        : "You follow the tunnel down, the water deeper at every step. Xiaoqi points at a stretch of rock: it leaks here at night.\nShen Li: \"Stop the main pump unprepared and five hundred people below flood in three days. If we stop it, everyone goes up first, someone learns to run it, and the hand pumps get hooked up. Then it can stand still for three hours.\"";
                 default:
                     throw new ArgumentOutOfRangeException(nameof(lead));
             }
