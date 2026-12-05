@@ -919,7 +919,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267553
-    m_Localized: "你敲了第一下。生锈的螺母一动不动。"
+    m_Localized: "你用“税务官”敲了第一下。生锈的螺母一动不动。"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267554
@@ -1175,7 +1175,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267617
-    m_Localized: "你和她一起往后拽，绳子勒进掌心。炊事兵、伤兵和年轻士兵都已撤下，桥头只剩你们两个。"
+    m_Localized: "你和她一起往后拽，绳子勒进掌心。炊事兵、伤兵和年轻士兵都已撤下，桥头守位只剩你们两个。"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267618

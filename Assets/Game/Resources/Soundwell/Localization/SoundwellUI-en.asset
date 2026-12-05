@@ -923,11 +923,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267553
-    m_Localized: "You knock once. The rusted nut doesn't budge."
+    m_Localized: "You knock once with the Tax Collector. The rusted nut doesn't budge."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267554
-    m_Localized: "Knock the clamp again: E / Pad A."
+    m_Localized: "Knock the clamp a second time: E / Pad A."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267555
@@ -1163,7 +1163,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267613
-    m_Localized: "All three are across: the cook, the wounded straggler, and the young soldier who nearly went over.\nThe planks are still swaying. Shen Li turns back to the main cable. It's strung tight as a bowstring; she lays a hand on it like she's calming a spooked horse."
+    m_Localized: "All three are across: the cook, the wounded straggler, and the young shield-bearer who nearly went over.\nThe planks are still swaying. Shen Li turns back to the main cable. It's strung tight as a bowstring; she lays a hand on it like she's calming a spooked horse."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267614
@@ -1179,7 +1179,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267617
-    m_Localized: "You haul with her; the rope bites into your palms. The cook, wounded soldier and young shield-bearer are all clear. Only the two of you are left at the bridgehead."
+    m_Localized: "You haul with her; the rope bites into your palms. The cook, wounded soldier and young shield-bearer are all clear. Only the two of you are left at the bridge post."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267618
