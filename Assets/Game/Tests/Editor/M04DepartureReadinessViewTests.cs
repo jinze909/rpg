@@ -158,15 +158,15 @@ namespace Rpg.Tests.Editor
                 Assert.That(ready.DepartureConfirmed, Is.True);
                 Assert.That(view.ConfirmButton.interactable, Is.False);
                 Assert.That(view.Details.text, Does.Contain("Departure readiness has been confirmed"));
-                Assert.That(view.Details.text, Does.Contain("does not mean the vessel has already sailed"));
+                Assert.That(view.Details.text, Does.Contain("the ship has not left the dock"));
                 Assert.That(view.Details.text, Does.Not.Contain("You may confirm this plan"));
                 Assert.That(view.ConfirmButton.GetComponentInChildren<UnityEngine.UI.Text>(true).text,
                     Is.EqualTo("Readiness confirmed"));
 
                 SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
                 Assert.That(view.Details.text, Does.Contain("本航次启航准备已经确认"));
-                Assert.That(view.Details.text, Does.Contain("并不表示船只已经实际启航"));
-                Assert.That(view.Details.text, Does.Not.Contain("可以申请正式确认"));
+                Assert.That(view.Details.text, Does.Contain("船还没有离岸"));
+                Assert.That(view.Details.text, Does.Not.Contain("可以合上账本"));
                 Assert.That(view.ConfirmButton.GetComponentInChildren<UnityEngine.UI.Text>(true).text,
                     Is.EqualTo("准备已确认"));
                 view.ConfirmButton.onClick.Invoke();
@@ -360,7 +360,7 @@ namespace Rpg.Tests.Editor
             Assert.That(officialEnglish, Does.Contain("Draft: checked"));
             Assert.That(officialEnglish, Does.Contain("Official registration: stamped"));
             Assert.That(officialEnglish, Does.Not.Contain("Public escort flag: accepted"));
-            Assert.That(officialEnglish, Does.Not.Contain("has already sailed"));
+            Assert.That(officialEnglish, Does.Not.Contain("has not left the dock"));
 
             string mixedChinese = M04DepartureReadinessCopy.Describe(
                 ReadyOn(M03VoyageChoice.MixedWithOfficial, true, false), true);

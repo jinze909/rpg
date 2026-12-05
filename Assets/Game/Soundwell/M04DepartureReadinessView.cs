@@ -272,12 +272,12 @@ namespace Rpg.Soundwell
             {
                 if (manifest.DepartureConfirmed)
                     copy.AppendLine(chinese
-                        ? "本航次启航准备已经确认；这并不表示船只已经实际启航。"
-                        : "Departure readiness has been confirmed; this does not mean the vessel has already sailed.");
+                        ? "本航次启航准备已经确认，账本合上了。缆还拴在桩上，船还没有离岸。"
+                        : "Departure readiness has been confirmed and the ledger is shut. The lines are still on the piles; the ship has not left the dock yet.");
                 else
                     copy.AppendLine(chinese
-                        ? "船只与登岸接应均已核实，可以申请正式确认。"
-                        : "The ship and landing arrangements are verified. You may confirm this plan.");
+                        ? "船和登岸的接应一格一格都对上了。可以合上账本，确认这份安排。"
+                        : "The ship and the landing arrangements tally, line by line. You may confirm this plan and close the ledger.");
                 // Report only verified supplies from the manifest; never
                 // invent a named ship, pilot or landing contact from a route.
                 copy.Append(chinese ? "船只：" : "Vessel: ").Append(manifest.ActualHull);
@@ -295,8 +295,8 @@ namespace Rpg.Soundwell
                     copy.AppendLine(chinese ? "公开护航旗：已接受" : "Public escort flag: accepted");
                 return copy.ToString();
             }
-            copy.AppendLine(chinese ? "尚不能启航；必须先解决：" :
-                "Departure is blocked. Resolve these items first:");
+            copy.AppendLine(chinese ? "还不能开船。账上还空着这几格：" :
+                "You can't sail yet. These lines in the ledger are still blank:");
             foreach (M04DepartureBlocker issue in blockers)
             {
                 copy.Append("• ");
