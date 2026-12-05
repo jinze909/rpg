@@ -187,7 +187,11 @@ namespace Rpg.Soundwell
             // the nameplate following whoever speaks (SoundwellDialoguePager).
             if (OnLocation)
             {
-                pager = SoundwellDialoguePager.AttachScene(dialogue, heading, stageIcon, Refresh, "Lu Jun", "陆钧", "A voice", "有人");
+                pager = SoundwellDialoguePager.AttachScene(dialogue, heading, stageIcon, Refresh, "Lu Jun", "陆钧", "A voice", "有人",
+                    "Veteran", "老兵", "Informant", "线人", "You", "你");
+                // Each spoken line gets its own page so the nameplate and
+                // portrait follow whoever is talking.
+                pager.SpeakerPages = true;
                 pager.HoldChoices(choices);
                 pager.HoldChoices(advance, informantButton);
             }
