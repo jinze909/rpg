@@ -453,9 +453,14 @@ namespace Rpg.Soundwell
         // Preserve the current conversation instead of reopening it from page one.
         private void RecoverLostHarborWalk()
         {
-            if (sceneBackdrop != null)
+            LinchaoTownWalk walk = sceneBackdrop;
+            if (walk != null && walk.World != null && !walk.World.IsDisposed)
                 return;
-            bool lostHeldBackdrop = !ReferenceEquals(sceneBackdrop, null);
+            bool lostHeldBackdrop = !ReferenceEquals(walk, null);
+            // The stage can disappear before its controller. Stop that walk
+            // as well so it cannot leave a flat canvas active behind the card.
+            if (walk != null)
+                ReleaseSceneBackdrop();
             if (harborVisit != null && (harborVisit.IsWalking || harborVisit.OnLocation))
             {
                 sceneBackdrop = null;

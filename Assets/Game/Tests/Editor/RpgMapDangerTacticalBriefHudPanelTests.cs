@@ -44,13 +44,20 @@ namespace Rpg.Tests.Editor
                             level.onClick.Invoke();
                             Assert.AreEqual(i, panel.MinEffectiveThreatLevel);
                             Assert.AreEqual("最低威胁：" + i, levelLabel.text);
-                            Assert.AreEqual(RpgMapDangerZoneTacticalBriefService.FilterEntries(panel.LastBrief, false, i).Count, panel.DisplayedRowCount);
+                            var matching = RpgMapDangerZoneTacticalBriefService.FilterEntries(panel.LastBrief, false, i);
+                            Assert.AreEqual(matching.Count, panel.DisplayedRowCount);
+                            if (matching.Count > 0)
+                                Assert.That(panel.SummaryRibbonText, Is.EqualTo("最近未清剿：" + matching[0].SummaryLineZh));
+                            else
+                                Assert.That(panel.SummaryRibbonText, Does.Contain("当前筛选下没有未清剿目标"));
                         }
                         tier.onClick.Invoke();
                         Assert.AreEqual(RpgMapThreatTier.Skirmisher, panel.TierFilter);
                         Assert.AreEqual(0, panel.DisplayedRowCount);
                         Assert.IsTrue(empty.gameObject.activeSelf);
                         StringAssert.Contains("没有符合当前筛选", empty.text);
+                        StringAssert.Contains("当前筛选下没有未清剿目标", panel.SummaryRibbonText);
+                        StringAssert.Contains("本境仍有 " + panel.LastBrief.RemainingDangerZones + " 处", panel.SummaryRibbonText);
                         Canvas.ForceUpdateCanvases();
                         Assert.GreaterOrEqual(levelLabel.rectTransform.rect.width + 1f, levelLabel.preferredWidth);
                         Assert.GreaterOrEqual(tierLabel.rectTransform.rect.width + 1f, tierLabel.preferredWidth);

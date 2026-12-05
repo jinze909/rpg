@@ -150,6 +150,18 @@ namespace Rpg.Tests.Editor
                 Assert.IsTrue(hud.WaypointAndEconomyReadout.Contains("盐银 45"));
                 Assert.IsTrue(hud.WaypointAndEconomyReadout.Contains("探索度"));
 
+                string environment = hud.EnvironmentReadout;
+                string economy = hud.WaypointAndEconomyReadout;
+                for (int i = 0; i < 4; i++)
+                    Assert.IsTrue(hud.SyncFromDriver(driver));
+                Assert.AreEqual(environment, hud.EnvironmentReadout);
+                Assert.AreEqual(economy, hud.WaypointAndEconomyReadout);
+
+                driver.Facade.BountyAndSupply.AddSaltSilver(2);
+                Assert.IsTrue(hud.SyncFromDriver(driver), "Wallet changes must not wait for movement or a timer.");
+                Assert.That(hud.WaypointAndEconomyReadout, Does.Contain("盐银 47"));
+                Assert.AreEqual(environment, hud.EnvironmentReadout);
+
                 // Switch to RedSaltHarbor and confirm HUD updates cleanly
                 Assert.IsTrue(driver.SwitchMap(RpgWorldMapId.RedSaltHarbor));
                 driver.TickFrame(Vector2.zero, 0.1f);
