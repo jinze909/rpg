@@ -33,6 +33,10 @@ namespace Rpg.Soundwell
         public BellSignal Current => (BellSignal)variables.GetInt(SignalKey);
         public bool IsCarrying => variables.GetInt(CarryKey) != 0;
         public bool AtBell => Vector2.Distance(player.position, bell.position) <= Reach;
+        // Presentation uses the real bell and the same reach/carry gate as HandleBell.
+        internal Transform BellVisualAnchor => bell;
+        internal bool CanShowBellCrest =>
+            variables != null && player != null && bell != null && !IsCarrying && AtBell;
         public bool CanPlaceBell => IsCarrying && TryFindBellStand(player.position, out _);
         // The drawn bell stands are children of the trial root. Convert
         // the authored side stand and hearing lane to world positions so a
