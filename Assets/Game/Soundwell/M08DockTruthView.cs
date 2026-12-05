@@ -110,11 +110,13 @@ namespace Rpg.Soundwell
 
             // Shen Li's account is read a page at a time at the body's own
             // size (no best-fit shrinking); the replies wait for the last page.
-            pager = SoundwellDialoguePager.AttachScene(body, null, null, () =>
+            // Her lines get their own page with her name on the heading.
+            pager = SoundwellDialoguePager.AttachScene(body, heading, null, () =>
             {
                 if (!disposed && !CanvasDestroyed())
                     Refresh();
-            });
+            }, "Shen Li", "沈砾");
+            pager.SpeakerPages = true;
             pager.HoldChoices(hearButton, finishButton);
             pager.HoldChoices(responseButtons);
 
@@ -148,17 +150,17 @@ namespace Rpg.Soundwell
             }
             finishButton.gameObject.SetActive(false);
             finishButton.interactable = false;
-            heading.text = zh ? "M08 · 夜里码头「我一直知道，没说」"
-                              : "M08 · THE NIGHT DOCK: WHAT I NEVER SAID";
+            heading.text = zh ? "夜里的码头 · 我一直知道，没说"
+                              : "THE NIGHT DOCK · WHAT I NEVER SAID";
 
             Button focus = null;
             switch (session.Stage)
             {
                 case M08DockTruthStage.AwaitingTruth:
                     body.text = zh
-                        ? "没有任务标记的夜晚。你和沈砾坐在码头石阶上，谈起她的矿工朋友与临潮故人。海风吹过，她终于愿意讲那一截断缆。"
-                        : "On a night without a quest marker, you sit beside Shen Li on the dock steps. You trade stories of people lost and found. She is finally ready to speak of the severed cable.";
-                    hearLabel.text = zh ? "听沈砾讲完" : "Listen to Shen Li";
+                        ? "夜里，码头上。你们并排坐在石阶上，石头还留着一点白天的热。\n她讲你不认识的矿工朋友：谁打呼噜像拉风箱，谁把半个馒头藏在鞋里藏了一个月。你讲她不知道的临潮人：姜婶的汤，小豆的台词，祁雀那一柜子难看的杯子。\n后来两个人都不说了。潮水一下一下拍着石阶。\n沈砾看着黑色的海潮，开口了。她说得很平，像在报一个早就量准了的尺寸。\n沈砾：“天亮一看，我们那岸的桥桩上挂着一截断缆。”"
+                        : "Night, on the dock. You sit side by side on the stone steps, still a little warm from the day.\nShe tells you about miner friends you never met: who snored like a bellows, who hid half a bun in his shoe for a month. You tell her about Linchao people she doesn't know: Aunt Jiang's soup, Xiaodou's lines, Qi Que's cupboard of ugly cups.\nThen neither of you talks. The tide slaps the steps, again and again.\nShen Li looks out at the black water and starts to speak, flatly, like reading off a measurement she took long ago.\nShen Li: \"When it got light, there was a length of cut cable hanging off the bridge post on our bank.\"";
+                    hearLabel.text = zh ? "听她说下去" : "Let her go on";
                     hearButton.gameObject.SetActive(true);
                     hearButton.interactable = true;
                     focus = hearButton;
@@ -166,11 +168,11 @@ namespace Rpg.Soundwell
 
                 case M08DockTruthStage.AwaitingResponse:
                     body.text = zh
-                        ? "沈砾：天亮时我看见桥桩上的断缆，那刀口像工兵刀。我怀疑是自己人，没敢说。你那时只剩一口气。你想怎么回应？"
-                        : "Shen Li: At dawn the severed cable hung from our bridge post. The cut looked like a sapper's blade. I suspected our own side, but you were barely alive. What do you say?";
-                    SetResponse(0, zh ? "你替我做了决定" : "You decided for me");
-                    SetResponse(1, zh ? "暂时沉默" : "Stay silent");
-                    SetResponse(2, zh ? "我也曾害怕开口" : "I hid things too");
+                        ? "沈砾：“那口子我认得，工兵刀落下去就是那样。我怀疑是自己人，没敢跟你说。你当时只剩一口气。”\n她说到“那口子我认得”的时候，没有停顿，也没有看你。那不是猜。她修了这么多年的东西，刀口和烧口，一眼就分得清。"
+                        : "Shen Li: \"I know that cut. That's what a sapper's blade leaves. I thought it was our own side, and I didn't dare tell you. You had one breath left in you.\"\nWhen she says \"I know that cut\" she doesn't pause, and she doesn't look at you. It isn't a guess. After all the years she has spent mending things, she can tell a blade cut from a burn at a glance.";
+                    SetResponse(0, zh ? "“那你也替我做了决定。”" : "\"So you decided for me.\"");
+                    SetResponse(1, zh ? "（沉默）" : "(Say nothing)");
+                    SetResponse(2, zh ? "“我也是，我也怕你撑不下去。”" : "\"Me too. I was scared for you.\"");
                     focus = responseButtons[0];
                     break;
 
@@ -179,21 +181,21 @@ namespace Rpg.Soundwell
                     {
                         case M08DockTruthResponse.AngerAtBeingShielded:
                             body.text = zh
-                                ? "沈砾没有躲开：那时你背上全是血。我怕说出来，你连最后一口气都留不住。往后我不替你瞒了。"
-                                : "Shen Li does not look away: Your back was covered in blood. I feared the truth would take your last breath. I will not hide it from you again.";
+                                ? "你说：“那你也替我做了决定。你凭什么觉得我扛不住？”\n沈砾看着水面，没有躲。\n沈砾：“是。那时候你背上全是血，我怕我一说，你就把最后一口气咽下去了。往后我不替你瞒了。”\n你们坐在那里，谁也没有起身。过了很久，她把手边一块小石子丢进海里，听着它落水。"
+                                : "You say: \"So you decided for me. What made you think I couldn't take it?\"\nShen Li looks at the water and doesn't dodge it.\nShen Li: \"Yes. Your back was all blood. I was afraid that if I said it, you'd let go of that last breath. I won't keep things from you any more.\"\nYou sit there, neither of you getting up. After a long while she tosses a pebble into the sea and listens for it to land.";
                             break;
                         case M08DockTruthResponse.StaySilent:
                             body.text = zh
-                                ? "沈砾没有再解释。你们并排在海风里坐了很久。"
-                                : "Shen Li says nothing more. You sit together in the sea wind for a long time.";
+                                ? "你没有说话。\n沈砾也没有再解释，陪你在海风里坐了很久。潮水一下一下拍着石阶。"
+                                : "You say nothing.\nShen Li doesn't explain any further. She sits with you in the sea wind for a long time while the tide slaps the steps.";
                             break;
                         case M08DockTruthResponse.AdmitSharedFear:
                             body.text = zh
-                                ? "沈砾看你一眼，轻轻叹气：那咱们俩算扯平了。"
-                                : "Shen Li glances at you and sighs: Then I suppose we are even.";
+                                ? "你说：“我也是。有些事，我也怕你知道了撑不下去。”\n沈砾偏过头看了你一眼，轻轻叹了口气。\n沈砾：“那咱们俩算扯平了。”"
+                                : "You say: \"Me too. There are things I was afraid would break you if you knew.\"\nShen Li turns her head and looks at you, and lets out a quiet sigh.\nShen Li: \"Then we're even, you and me.\"";
                             break;
                     }
-                    finishLabel.text = zh ? "记下这次回应" : "Record this response";
+                    finishLabel.text = zh ? "起身，往回走" : "Get up and head back";
                     finishButton.gameObject.SetActive(true);
                     finishButton.interactable = !acknowledging;
                     if (!acknowledging)
@@ -201,8 +203,8 @@ namespace Rpg.Soundwell
                     break;
 
                 case M08DockTruthStage.Completed:
-                    body.text = zh ? "这晚没有人赢了谁。真实的关系选择已交给剧情宿主记录。"
-                                   : "Neither of you won tonight. The choice is now recorded by the story host.";
+                    body.text = zh ? "潮水退下去一点。这一晚，没有人赢了谁。"
+                                   : "The tide slips back a little. Neither of you won anything tonight.";
                     break;
             }
 
