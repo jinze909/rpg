@@ -513,17 +513,19 @@ namespace Rpg.Soundwell
             instructions = Label(canvas.transform, "", 14,
                 new Vector2(0f, -149f), new Vector2(824f, 26f), Brass);
             instructions.alignment = TextAnchor.MiddleLeft;
-            // One speaker per page: the sergeant, Shen Li and Han Qiao each
+            // One speaker per page: the sergeant, Shen Li, Han Qiao and the
+            // two bit parts (Ma Xiaoliu at roll call, the stranded cook) each
             // get their own line with the nameplate turning to them.
             pager = SoundwellDialoguePager.AttachScene(narration, speakerPlateLabel, null, null,
                 EnglishCopy("s00.speaker.sergeant"), ChineseCopy("s00.speaker.sergeant"),
                 EnglishCopy("s00.speaker.shen_li"), ChineseCopy("s00.speaker.shen_li"),
-                EnglishCopy("s00.speaker.han_qiao"), ChineseCopy("s00.speaker.han_qiao"));
+                EnglishCopy("s00.speaker.han_qiao"), ChineseCopy("s00.speaker.han_qiao"),
+                "Ma Xiaoliu", "马小六", "Cook", "炊事兵");
             pager.SpeakerPages = true;
-            // Pad B / Esc on the next-page control leaves S00 like every
-            // other S00 control.
+            // Paging now supplies a focused control even during committed
+            // walk beats. Route Cancel through their existing pause guard.
             pager.NextButton.gameObject.AddComponent<SoundwellActionMenuCancelHandler>()
-                .Initialize(Close);
+                .Initialize(RequestStageExit);
             for (int i = 0; i < choices.Length; i++)
             {
                 int choice = i;
@@ -960,6 +962,10 @@ namespace Rpg.Soundwell
             soldierRescueHelper.gameObject.SetActive(false);
             phase = 6;
             ShowRescueChoices();
+            // Returning from an uncommitted plan does not replay the orders the
+            // player already read to reach those choices.
+            pager?.FinishAll();
+            RestoreReadyChoiceFocus();
         }
 
         private void FinishRescue()
@@ -1952,6 +1958,24 @@ namespace Rpg.Soundwell
                 EventSystem.current.SetSelectedGameObject(choices[0].gameObject);
         }
 
+        private void RestoreReadyChoiceFocus()
+        {
+            if (!Application.isPlaying || repairPause != null || pager == null || pager.IsReading ||
+                !SoundwellInputAdapter.IsUiContextActive || openChoicesEnglish == null)
+                return;
+            EventSystem events = EventSystem.current;
+            if (events == null || events.alreadySelecting)
+                return;
+            GameObject selected = events.currentSelectedGameObject;
+            // Never steal a live selection elsewhere. A pager handoff can
+            // leave nothing selected while its newly shown choices re-enable.
+            if (selected != null && selected.activeInHierarchy)
+                return;
+            Button first = choices[0];
+            if (first != null && first.IsActive() && first.IsInteractable())
+                events.SetSelectedGameObject(first.gameObject);
+        }
+
         private void RefreshOpenChoiceLanguage()
         {
             if (openChoicesEnglish == null || openChoicesChinese == null ||
@@ -2051,6 +2075,7 @@ namespace Rpg.Soundwell
             // Dialogue selection uses UI input, not the exploration motor.
             // Refresh visible options even when the player cannot walk.
             RefreshOpenChoiceLanguage();
+            RestoreReadyChoiceFocus();
             if (phase < 17)
                 RefreshStageLayout();
             if (phase == 18)

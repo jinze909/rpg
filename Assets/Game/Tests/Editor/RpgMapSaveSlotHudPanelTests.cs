@@ -73,6 +73,13 @@ namespace Rpg.Tests.Editor
                     var label = canvas.GetComponentInChildren<UnityEngine.UI.Text>(true);
                     Assert.That(label.font, Is.SameAs(Resources.Load<Font>("Soundwell/Fonts/SoundwellChinese")));
                     Assert.That(label.raycastTarget, Is.False);
+                    Assert.That(canvas.pixelPerfect, Is.True);
+                    Assert.That(canvas.GetComponent<UnityEngine.UI.CanvasScaler>().uiScaleMode,
+                        Is.EqualTo(UnityEngine.UI.CanvasScaler.ScaleMode.ConstantPixelSize));
+                    Assert.That(label.fontSize, Is.GreaterThanOrEqualTo(20));
+                    Canvas.ForceUpdateCanvases();
+                    Assert.That(label.preferredHeight, Is.LessThanOrEqualTo(label.rectTransform.rect.height));
+                    Assert.That(label.preferredWidth, Is.LessThanOrEqualTo(label.rectTransform.rect.width));
                     SoundwellSmokeHost.CaptureStoryCanvas(canvas, "map-manual-save-seal-confirmed-zh");
 
                     toast.ClearToast();
