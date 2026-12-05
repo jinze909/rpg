@@ -373,7 +373,17 @@ namespace Rpg.Soundwell
                 EventSystem.current.SetSelectedGameObject(ResumeButton.gameObject);
         }
 
-        internal void TogglePause() => Continue();
+        internal void TogglePause()
+        {
+            // Tab/Start is read by the host, not the UGUI cancel handler.
+            // Close the nested log before the same toggle can resume play.
+            if (IsLogOpen)
+            {
+                CloseLog();
+                return;
+            }
+            Continue();
+        }
 
         private void Continue()
         {

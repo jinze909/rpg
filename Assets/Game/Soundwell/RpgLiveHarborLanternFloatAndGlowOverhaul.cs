@@ -146,7 +146,7 @@ namespace Rpg.Soundwell
                 FindObjectsInactive.Include, FindObjectsSortMode.None);
             foreach (var zone in existing)
             {
-                if (zone == null)
+                if (zone == null || zone.StageOwned)
                     continue;
 
                 bool shouldShow = exploring && zone.gameObject.scene == explorationScene;
@@ -308,6 +308,9 @@ namespace Rpg.Soundwell
         private bool visible = true;
         private float elapsed;
 
+        // A real authored world owns this pool's visibility; its stage can
+        // move or remain in Bootstrap without a PartyMovement2D component.
+        internal bool StageOwned { get; set; }
         public int LanternCount => lanterns.Count;
         public bool AreLanternsVisible => visible && lanterns.Count > 0 &&
             lanterns[0].LanternRenderer != null && lanterns[0].LanternRenderer.enabled;

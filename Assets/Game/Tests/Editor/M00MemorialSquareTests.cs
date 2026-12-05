@@ -467,6 +467,20 @@ namespace Rpg.Tests.Editor
                 yield return null;
                 Assert.That(dialogueLog.gameObject.activeInHierarchy, Is.True);
                 Assert.That(EventSystem.current.currentSelectedGameObject, Is.SameAs(dialogueLog.gameObject));
+
+                // Host-level Tab must dismiss only the nested log first.
+                input.Press(gamepad.buttonSouth);
+                yield return null;
+                input.Release(gamepad.buttonSouth);
+                yield return null;
+                Assert.That(closeLog.gameObject.activeInHierarchy, Is.True);
+                input.Press(keys.tabKey);
+                yield return null;
+                input.Release(keys.tabKey);
+                yield return null;
+                Assert.That(opening.IsStoryPaused, Is.True, "Tab closes the dialogue log, not the story pause.");
+                Assert.That(dialogueLog.gameObject.activeInHierarchy, Is.True);
+                Assert.That(EventSystem.current.currentSelectedGameObject, Is.SameAs(dialogueLog.gameObject));
                 input.Press(keys.tabKey);
                 yield return null;
                 input.Release(keys.tabKey);
