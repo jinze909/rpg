@@ -69,9 +69,9 @@ namespace Rpg.Tests.Editor
                 "An unregistered player should first focus the available Qi Que inquiry.");
             var shipQuestion = view.GetActionButton(1);
             var label = shipQuestion.GetComponentInChildren<UnityEngine.UI.Text>();
-            Assert.That(label.text, Is.EqualTo("Ask about Qi Que's ship"));
+            Assert.That(label.text, Is.EqualTo("\"Qi Que says she has a ship.\""));
             SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
-            Assert.That(label.text, Is.EqualTo("打听祁雀的船"));
+            Assert.That(label.text, Is.EqualTo("“祁雀说她有条船。”"));
             view.GetActionButton(0).onClick.Invoke();
             view.GetActionButton(2).onClick.Invoke();
             Assert.That(view.Desk.LivingRegistryStamped, Is.False);
