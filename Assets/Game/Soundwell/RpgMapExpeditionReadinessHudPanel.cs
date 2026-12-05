@@ -26,6 +26,7 @@ namespace Rpg.Soundwell
         private readonly Text _headerText;
         private readonly Image _gradeBannerImage;
         private readonly Text _gradeBannerText;
+        private const string IntroFeedbackZh = "出发前核对疗伤、照明、战术信号与修桥整备状态。";
         private readonly Text _feedbackText;
         private readonly Button _buyRecommendedButton;
         private readonly Button _refreshButton;
@@ -115,7 +116,7 @@ namespace Rpg.Soundwell
                 new Vector2(0.04f, 0.70f), new Vector2(0.96f, 0.77f),
                 _font, 12, TextAnchor.MiddleLeft,
                 new Color(0.84f, 0.92f, 0.96f, 1f));
-            _feedbackText.text = "出发前核对疗伤、照明、战术信号与修桥整备状态。";
+            _feedbackText.text = IntroFeedbackZh;
 
             var rowsGo = new GameObject("ReadinessRows", typeof(RectTransform));
             rowsGo.transform.SetParent(modal.transform, false);
@@ -172,6 +173,13 @@ namespace Rpg.Soundwell
                 return false;
             }
 
+            if (!_visible)
+            {
+                // A remote preview belongs to the closed panel session. Reopening
+                // through the map shortcut should not offer another region's basket.
+                _previewTargetMapId = null;
+                _feedbackText.text = IntroFeedbackZh;
+            }
             _visible = true;
             _rootObject.SetActive(true);
             Refresh(elapsedSeconds);
