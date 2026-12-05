@@ -180,9 +180,15 @@ namespace Rpg.Soundwell
             dialogue.resizeTextMaxSize = chinese ? 26 : 18;
             title.text = chinese ? "临潮港务署 · 船坞与旧账" : "HARBOR OFFICE · SHIPS AND DEBTS";
             string intro = M02HarborDeskDialogue.Introduction(desk, chinese);
-            dialogue.text = intro + (desk.LastAction.HasValue
-                ? "\n\n" + M02HarborDeskDialogue.Result(desk.LastAction.Value, chinese)
-                : string.Empty);
+            // On location the box reads the clerk's answer on its own, so the
+            // player is not paged back through the opening after each
+            // question; the card layout keeps the whole exchange.
+            if (OnLocation && desk.LastAction.HasValue)
+                dialogue.text = M02HarborDeskDialogue.Result(desk.LastAction.Value, chinese);
+            else
+                dialogue.text = intro + (desk.LastAction.HasValue
+                    ? "\n\n" + M02HarborDeskDialogue.Result(desk.LastAction.Value, chinese)
+                    : string.Empty);
             string[] en = { "Present your real-name petition", "\"Qi Que says she has a ship.\"", "\"Lu Jun's men offer an escort.\"", "Agree to check the transfer list" };
             string[] zh = { "递上恢复户籍的呈文", "“祁雀说她有条船。”", "“陆钧的人说能出护卫。”", "答应替他核移交名单" };
             for (int i = 0; i < actionButtons.Length; i++)
