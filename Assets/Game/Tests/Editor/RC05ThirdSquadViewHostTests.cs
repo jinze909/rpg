@@ -148,7 +148,9 @@ namespace Rpg.Tests.Editor
                 Canvas.ForceUpdateCanvases();
                 Assert.That(view.Body.preferredHeight, Is.LessThanOrEqualTo(view.Body.rectTransform.rect.height + 1f));
                 SoundwellSmokeHost.CaptureStoryCanvas(canvas, "rc05-three-party-terms-en");
-                Assert.That(RC05ThirdSquadFacts.TryRead(read, out _), Is.False);
+                Assert.That(RC05ThirdSquadFacts.TryRead(read, out RC05ThirdSquadRecord? notYetChosen), Is.True);
+                Assert.That(notYetChosen.HasValue, Is.False, "A valid empty save is not a resolved case.");
+                Assert.That(read(RC05ThirdSquadFacts.ResolutionKey), Is.Zero);
                 view.CivilianPardonButton.onClick.Invoke();
 
                 Assert.That(host.IsResolved, Is.True);
