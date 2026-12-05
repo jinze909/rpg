@@ -61,7 +61,8 @@ namespace Rpg.Soundwell
         private void Update()
         {
             OrkPartyBridge bridge = FindFirstObjectByType<OrkPartyBridge>();
-            if (bridge == null || !bridge.BattleInProgress)
+            // Role encounters produce effects from resolved actions, not localized HUD text.
+            if (bridge == null || !bridge.BattleInProgress || FindFirstObjectByType<OrkRoleEncounter>() != null)
             {
                 lastObservedExchange = null;
                 return;
@@ -138,6 +139,19 @@ namespace Rpg.Soundwell
             }
 
             return fx;
+        }
+
+        public static bool TryResolveRoleImpactStyle(bool utility, bool interrupted,
+            OrkRoleEncounter.Threat? enemyThreat, bool exposedStrike, out RpgLiveSlashStyle style)
+        {
+            style = RpgLiveSlashStyle.HeroSteelCrescent;
+            if (utility || interrupted ||
+                (enemyThreat.HasValue && enemyThreat.Value != OrkRoleEncounter.Threat.Lunge))
+                return false;
+
+            style = enemyThreat.HasValue ? RpgLiveSlashStyle.BeastClawRend :
+                exposedStrike ? RpgLiveSlashStyle.HeavyGuardBreak : RpgLiveSlashStyle.HeroSteelCrescent;
+            return true;
         }
 
         private static string FindActiveBattleExchangeText()

@@ -510,7 +510,7 @@ namespace Rpg.Soundwell
                 if (consumeExposed)
                     party.Beast.Variables.Set("rpg.role.exposed", 0);
                 ShowAcceptedAction(BattleActionBannerKind.Strike, caption);
-                StartCoroutine(Present(actor, party.Beast, null, false));
+                StartCoroutine(Present(actor, party.Beast, null, false, consumeExposed));
                 return true;
             }
 
@@ -640,7 +640,7 @@ namespace Rpg.Soundwell
             lastExchange = SoundwellUiLocalization.Language == SoundwellUiLocalization.Chinese ? zh : en;
 
         private IEnumerator Present(Combatant actor, Combatant target,
-            (Threat Kind, int TargetIndex, bool Interrupted)? enemyAction, bool utility)
+            (Threat Kind, int TargetIndex, bool Interrupted)? enemyAction, bool utility, bool exposedStrike = false)
         {
             bool enemy = enemyAction.HasValue;
             bool interruptedAction = enemyAction?.Interrupted ?? false;
@@ -681,6 +681,14 @@ namespace Rpg.Soundwell
                 {
                     if (!utility && !interruptedAction && audioSource != null)
                         audioSource.PlayOneShot(hitSound);
+                    if (RpgLiveCombatBladeSlashAndHitFlashOverhaul.TryResolveRoleImpactStyle(
+                        utility, interruptedAction, enemyAction?.Kind, exposedStrike, out var slashStyle))
+                    {
+                        Transform struck = !enemy && beastRenderer != null ? beastRenderer.transform : FindVisual(target);
+                        if (struck != null && struck.TryGetComponent<SpriteRenderer>(out var struckRenderer))
+                            RpgLiveCombatBladeSlashAndHitFlashOverhaul.TriggerBladeSlash(
+                                struckRenderer.bounds.center, slashStyle, struckRenderer);
+                    }
                     if (!utility)
                         SetExchange(interruptedAction ? "袭击已被打断，小队毫发无伤。" : enemy ? "借声兽的袭击落下了！" : "攻击命中，继续寻找下一次配合。",
                             interruptedAction ? "Interrupted. The party takes no damage." : enemy ? "The beast strikes!" : "Hit! Prepare the next combination.");

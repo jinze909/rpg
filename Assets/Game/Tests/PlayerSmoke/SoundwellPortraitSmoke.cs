@@ -133,12 +133,16 @@ namespace Rpg.Soundwell
                 yield break;
             }
             Debug.Log("RPG_SOUNDWELL_PORTRAIT_EXPLORATION_TARGETS_VALIDATED");
+            var ringRect = (RectTransform)ring.transform;
             events.SetSelectedGameObject(ring.gameObject);
-            yield return WaitFor(() => TryReadVisibleCursor(out _));
+            // The cursor can already be visible at a previously selected button.
+            // Measure the start only after it reaches Ring, not on the first visible frame.
+            yield return WaitFor(() => CursorAtButton(ringRect, out _));
             yield return new WaitForEndOfFrame();
-            if (!TryReadVisibleCursor(out Vector2 ringPointer))
+            if (!CursorAtButton(ringRect, out Vector2 ringPointer))
             {
-                Fail("The selected left-side action has no fully visible focus cursor.");
+                Fail("The portrait focus cursor did not reach Ring. " +
+                    DescribeCursor(events, ringRect, ringPointer));
                 yield break;
             }
             var backRect = (RectTransform)back.transform;
@@ -147,7 +151,9 @@ namespace Rpg.Soundwell
             yield return new WaitForEndOfFrame();
             if (!CursorHasReachedBack(backRect, ringPointer.x))
             {
-                Fail("The portrait focus cursor did not settle next to the selected Back button.");
+                TryReadVisibleCursor(out Vector2 backPointer);
+                Fail("The portrait focus cursor did not settle next to the selected Back button. " +
+                    $"Ring pointer: {ringPointer}. " + DescribeCursor(events, backRect, backPointer));
                 yield break;
             }
             if (!prompt.IsPromptVisible || prompt.CurrentKind != InteractPromptKind.RingBell ||
@@ -193,18 +199,29 @@ namespace Rpg.Soundwell
             Application.Quit(0);
         }
 
-        private static bool CursorHasReachedBack(RectTransform back, float startX)
+        private static bool CursorHasReachedBack(RectTransform back, float startX) =>
+            CursorAtButton(back, out Vector2 pointer) && pointer.x >= startX + 45f;
+
+        private static bool CursorAtButton(RectTransform button, out Vector2 pointer)
         {
-            if (!TryReadVisibleCursor(out Vector2 pointer) || pointer.x < startX + 45f)
+            if (!TryReadVisibleCursor(out pointer))
                 return false;
 
             var corners = new Vector3[4];
-            back.GetWorldCorners(corners);
+            button.GetWorldCorners(corners);
             float targetY = (corners[0].y + corners[1].y) * 0.5f;
             // In a narrow window the small pointer belongs inside the
-            // selected button, not in the adjacent button’s footprint.
+            // selected button, not in the adjacent button's footprint.
             float inset = pointer.x - corners[0].x;
             return Mathf.Abs(pointer.y - targetY) < 4f && inset >= 4f && inset <= 9f;
+        }
+
+        private static string DescribeCursor(EventSystem events, RectTransform button, Vector2 pointer)
+        {
+            var corners = new Vector3[4];
+            button.GetWorldCorners(corners);
+            return $"Selected: {events.currentSelectedGameObject?.name}; pointer: {pointer}; " +
+                $"expected button lower-left: {corners[0]}, upper-right: {corners[2]}.";
         }
 
         private static bool TryReadVisibleCursor(out Vector2 center)
