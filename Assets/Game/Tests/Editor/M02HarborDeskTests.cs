@@ -50,12 +50,12 @@ namespace Rpg.Tests.Editor
                     "The warrant does not expose Qi Que's debt.");
                 if (prior == M01PensionChoice.KeepIdentityUnregistered)
                 {
-                    Assert.That(chinese, Does.Contain("暂不登记").And.Not.Contain("申请可以先递"));
+                    Assert.That(chinese, Does.Contain("暂不登记").And.Not.Contain("申请我可以先收"));
                     Assert.That(english, Does.Contain("stay off the register").And.Not.Contain("file a missing-return"));
                 }
                 else
                 {
-                    Assert.That(chinese, Does.Contain("申请可以先递").And.Contain("盖了印，船坞也认"));
+                    Assert.That(chinese, Does.Contain("申请我可以先收").And.Contain("盖了印，船坞也认"));
                     Assert.That(english, Does.Contain("file a missing-return").And.Contain("the dock will take it"));
                 }
                 Assert.That(desk.CanPresentLivingPapers, Is.False, "prior: " + prior);
@@ -89,9 +89,13 @@ namespace Rpg.Tests.Editor
             Assert.That(result.TransferAssistanceAccepted, Is.True);
             Assert.That(result.LivingRegistryStamped, Is.False);
             Assert.That(result.OfficialShipOffered, Is.False);
+            // Han Qiao makes checking the list a condition, never an approval.
             Assert.That(M02HarborDeskDialogue.Result(
                 M02HarborDeskAction.AssistTransferList, false),
-                Does.Contain("does not approve"));
+                Does.Contain("Check it right").And.Not.Contain("approve").And.Not.Contain("stamp"));
+            Assert.That(M02HarborDeskDialogue.Result(
+                M02HarborDeskAction.AssistTransferList, true),
+                Does.Contain("核得准").And.Not.Contain("批准").And.Not.Contain("盖印"));
         }
 
         [Test]

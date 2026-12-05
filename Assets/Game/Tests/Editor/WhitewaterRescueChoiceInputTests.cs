@@ -1160,6 +1160,8 @@ namespace Rpg.Tests.Editor
                         "Cancelling a plan cannot begin moving Han Qiao to the boat.");
                     Assert.That(FindButton(activePrelude, "S00 choice 0").gameObject.activeInHierarchy,
                         Is.True, "Rescuer choices must be available again.");
+                    Assert.That(activePrelude.Pager.IsReading, Is.False,
+                        "Returning to an uncommitted choice must not replay dialogue that was already read.");
                     Assert.That(UnityEngine.EventSystems.EventSystem.current.currentSelectedGameObject?.name,
                         Is.EqualTo("S00 choice 0"), "The returned UGUI menu needs keyboard/gamepad focus.");
 

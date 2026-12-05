@@ -2084,7 +2084,11 @@ namespace Rpg.Soundwell
                     SoundwellTileKind tile = pattern == 3 ? SoundwellTileKind.FloorCracked
                         : pattern == 8 ? SoundwellTileKind.FloorPuddle
                         : pattern == 13 ? SoundwellTileKind.FloorMoss : SoundwellTileKind.FloorPlain;
-                    ArtSprite(root, "Soundwell stone floor " + x + "," + y,
+                    // Keep the rendered, authored puddle discoverable without
+                    // widening the effect to dry floor or gameplay colliders.
+                    string floorName = tile == SoundwellTileKind.FloorPuddle
+                        ? "Soundwell floor puddle " : "Soundwell stone floor ";
+                    ArtSprite(root, floorName + x + "," + y,
                         new Vector2(x - 6.5f, y - 3f), Tile(tile), -4);
                 }
             }

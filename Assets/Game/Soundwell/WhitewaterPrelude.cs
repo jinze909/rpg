@@ -962,6 +962,10 @@ namespace Rpg.Soundwell
             soldierRescueHelper.gameObject.SetActive(false);
             phase = 6;
             ShowRescueChoices();
+            // Returning from an uncommitted plan does not replay the orders the
+            // player already read to reach those choices.
+            pager?.FinishAll();
+            RestoreReadyChoiceFocus();
         }
 
         private void FinishRescue()
@@ -1954,6 +1958,24 @@ namespace Rpg.Soundwell
                 EventSystem.current.SetSelectedGameObject(choices[0].gameObject);
         }
 
+        private void RestoreReadyChoiceFocus()
+        {
+            if (!Application.isPlaying || repairPause != null || pager == null || pager.IsReading ||
+                !SoundwellInputAdapter.IsUiContextActive || openChoicesEnglish == null)
+                return;
+            EventSystem events = EventSystem.current;
+            if (events == null || events.alreadySelecting)
+                return;
+            GameObject selected = events.currentSelectedGameObject;
+            // Never steal a live selection elsewhere. A pager handoff can
+            // leave nothing selected while its newly shown choices re-enable.
+            if (selected != null && selected.activeInHierarchy)
+                return;
+            Button first = choices[0];
+            if (first != null && first.IsActive() && first.IsInteractable())
+                events.SetSelectedGameObject(first.gameObject);
+        }
+
         private void RefreshOpenChoiceLanguage()
         {
             if (openChoicesEnglish == null || openChoicesChinese == null ||
@@ -2053,6 +2075,7 @@ namespace Rpg.Soundwell
             // Dialogue selection uses UI input, not the exploration motor.
             // Refresh visible options even when the player cannot walk.
             RefreshOpenChoiceLanguage();
+            RestoreReadyChoiceFocus();
             if (phase < 17)
                 RefreshStageLayout();
             if (phase == 18)
