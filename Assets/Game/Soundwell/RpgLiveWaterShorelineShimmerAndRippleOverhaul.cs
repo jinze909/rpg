@@ -20,19 +20,19 @@ namespace Rpg.Soundwell
         private static readonly string[] WaterNameTokens =
         {
             "Water",
-            "Harbor",
-            "Sea",
-            "Tide",
+            "TidePool",
+            "SeaSurface",
             "Pond",
             "Stream",
             "River",
             "Canal",
-            "Bay",
             "Lagoon",
         };
 
         private static RpgLiveWaterShorelineShimmerAndRippleOverhaul activeInstance;
+        private static Texture2D cachedGlintTexture;
         private static Sprite cachedGlintSprite;
+        private static Texture2D cachedFoamTexture;
         private static Sprite cachedFoamSprite;
 
         private float nextScanTime;
@@ -41,19 +41,41 @@ namespace Rpg.Soundwell
         private static void ResetStaticState()
         {
             activeInstance = null;
+            cachedGlintTexture = null;
             cachedGlintSprite = null;
+            cachedFoamTexture = null;
             cachedFoamSprite = null;
         }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void EnsureRuntimeInstance()
         {
-            if (activeInstance != null)
+            if (!Application.isPlaying || activeInstance != null)
                 return;
 
             var host = new GameObject("RpgLiveWaterShorelineShimmerAndRippleOverhaul");
             DontDestroyOnLoad(host);
             activeInstance = host.AddComponent<RpgLiveWaterShorelineShimmerAndRippleOverhaul>();
+        }
+
+        public static void ReleaseCachedSprites()
+        {
+            DestroyUnityObject(ref cachedGlintSprite);
+            DestroyUnityObject(ref cachedGlintTexture);
+            DestroyUnityObject(ref cachedFoamSprite);
+            DestroyUnityObject(ref cachedFoamTexture);
+        }
+
+        private static void DestroyUnityObject<T>(ref T obj) where T : UnityEngine.Object
+        {
+            if (obj == null)
+                return;
+
+            if (Application.isPlaying)
+                Destroy(obj);
+            else
+                DestroyImmediate(obj);
+            obj = null;
         }
 
         private void Awake()
@@ -155,12 +177,12 @@ namespace Rpg.Soundwell
 
         private static Sprite GetOrCreateGlintSprite()
         {
-            if (cachedGlintSprite != null)
+            if (cachedGlintSprite != null && cachedGlintTexture != null)
                 return cachedGlintSprite;
 
             const int w = 16;
             const int h = 3;
-            var tex = new Texture2D(w, h, TextureFormat.RGBA32, false)
+            cachedGlintTexture = new Texture2D(w, h, TextureFormat.RGBA32, false)
             {
                 filterMode = FilterMode.Point,
                 wrapMode = TextureWrapMode.Clamp,
@@ -174,32 +196,32 @@ namespace Rpg.Soundwell
             for (int y = 0; y < h; y++)
             {
                 for (int x = 0; x < w; x++)
-                    tex.SetPixel(x, y, clear);
+                    cachedGlintTexture.SetPixel(x, y, clear);
             }
 
             for (int x = 1; x < w - 1; x++)
             {
                 bool isCenter = x >= 4 && x <= w - 5;
-                tex.SetPixel(x, 1, isCenter ? core : edge);
+                cachedGlintTexture.SetPixel(x, 1, isCenter ? core : edge);
             }
 
-            tex.SetPixel(6, 2, edge);
-            tex.SetPixel(7, 2, core);
-            tex.SetPixel(8, 2, edge);
+            cachedGlintTexture.SetPixel(6, 2, edge);
+            cachedGlintTexture.SetPixel(7, 2, core);
+            cachedGlintTexture.SetPixel(8, 2, edge);
 
-            tex.Apply(false, false);
-            cachedGlintSprite = Sprite.Create(tex, new Rect(0, 0, w, h), new Vector2(0.5f, 0.5f), 16f);
+            cachedGlintTexture.Apply(false, false);
+            cachedGlintSprite = Sprite.Create(cachedGlintTexture, new Rect(0, 0, w, h), new Vector2(0.5f, 0.5f), 16f);
             return cachedGlintSprite;
         }
 
         private static Sprite GetOrCreateFoamSprite()
         {
-            if (cachedFoamSprite != null)
+            if (cachedFoamSprite != null && cachedFoamTexture != null)
                 return cachedFoamSprite;
 
             const int w = 14;
             const int h = 4;
-            var tex = new Texture2D(w, h, TextureFormat.RGBA32, false)
+            cachedFoamTexture = new Texture2D(w, h, TextureFormat.RGBA32, false)
             {
                 filterMode = FilterMode.Point,
                 wrapMode = TextureWrapMode.Clamp,
@@ -213,18 +235,18 @@ namespace Rpg.Soundwell
             for (int y = 0; y < h; y++)
             {
                 for (int x = 0; x < w; x++)
-                    tex.SetPixel(x, y, clear);
+                    cachedFoamTexture.SetPixel(x, y, clear);
             }
 
             for (int x = 2; x < w - 2; x++)
             {
                 int crestY = (x % 4 == 1 || x % 4 == 2) ? 2 : 1;
-                tex.SetPixel(x, crestY, foamBright);
-                tex.SetPixel(x, crestY - 1, foamSoft);
+                cachedFoamTexture.SetPixel(x, crestY, foamBright);
+                cachedFoamTexture.SetPixel(x, crestY - 1, foamSoft);
             }
 
-            tex.Apply(false, false);
-            cachedFoamSprite = Sprite.Create(tex, new Rect(0, 0, w, h), new Vector2(0.5f, 0.5f), 16f);
+            cachedFoamTexture.Apply(false, false);
+            cachedFoamSprite = Sprite.Create(cachedFoamTexture, new Rect(0, 0, w, h), new Vector2(0.5f, 0.5f), 16f);
             return cachedFoamSprite;
         }
     }

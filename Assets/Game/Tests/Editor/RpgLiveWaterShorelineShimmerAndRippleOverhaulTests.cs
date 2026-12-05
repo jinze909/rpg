@@ -7,10 +7,11 @@ namespace Rpg.Tests.Editor
     public sealed class RpgLiveWaterShorelineShimmerAndRippleOverhaulTests
     {
         [Test]
-        public void IsWaterSurfaceNameRecognizesHarborAndWaterTokensAndIgnoresUiNames()
+        public void IsWaterSurfaceNameRecognizesWaterTokensAndIgnoresUiAndBuildingNames()
         {
             Assert.That(RpgLiveWaterShorelineShimmerAndRippleOverhaul.IsWaterSurfaceName("Linchao_HarborWater"), Is.True);
             Assert.That(RpgLiveWaterShorelineShimmerAndRippleOverhaul.IsWaterSurfaceName("Soundwell_TidePool"), Is.True);
+            Assert.That(RpgLiveWaterShorelineShimmerAndRippleOverhaul.IsWaterSurfaceName("HarborGate"), Is.False);
             Assert.That(RpgLiveWaterShorelineShimmerAndRippleOverhaul.IsWaterSurfaceName("TitleScreenCanvas"), Is.False);
             Assert.That(RpgLiveWaterShorelineShimmerAndRippleOverhaul.IsWaterSurfaceName("StoneWall"), Is.False);
         }
@@ -48,6 +49,7 @@ namespace Rpg.Tests.Editor
             finally
             {
                 Object.DestroyImmediate(waterGo);
+                RpgLiveWaterShorelineShimmerAndRippleOverhaul.ReleaseCachedSprites();
             }
         }
 
