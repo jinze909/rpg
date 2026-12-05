@@ -144,7 +144,7 @@ namespace Rpg.Soundwell
             {
                 return zh
                     ? "伊蕾监察副本和矿工们自己抄下的名单"
-                    : "Yi Lei's inspection copy and the names the miners copied out themselves";
+                    : "Yi Lei's inspection copy and the list the miners copied out themselves";
             }
             return zh
                 ? "从账房火里抢出来的转运名册原件"

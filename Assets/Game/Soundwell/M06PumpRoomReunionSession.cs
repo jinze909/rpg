@@ -170,12 +170,12 @@ namespace Rpg.Soundwell
             if (!Landing.HasUsableLandingCapacity)
             {
                 return zh
-                    ? $"你把船一样一样报给她：{routeDraft}船员到了 {Landing.CrewArrived} 个。领航船到了，可用的接应舱位还没落实。"
+                    ? $"你把船一样一样报给她：{routeDraft}船员到了 {Landing.CrewArrived} 人。领航船到了，可用的接应舱位还没落实。"
                     : $"You give her the boats one by one: {routeDraft} {Landing.CrewArrived} crew made it. The lead boat is in, but no pickup berths are secured yet.";
             }
 
             return zh
-                ? $"你把船和舱位一样一样报给她：{routeDraft}船员到了 {Landing.CrewArrived} 个，接驳艇和接应都会合了，核过的空舱 {Landing.ReadyRescueBerths} 个。"
+                ? $"你把船和舱位一样一样报给她：{routeDraft}船员到了 {Landing.CrewArrived} 人，接驳艇和接应都会合了，核过的空舱 {Landing.ReadyRescueBerths} 个。"
                 : $"You give her the boats and berths one by one: {routeDraft} {Landing.CrewArrived} crew made it; the tender and the receiver have met, and {Landing.ReadyRescueBerths} berths are checked and empty.";
         }
 
@@ -190,7 +190,7 @@ namespace Rpg.Soundwell
 
             return zh
                 ? "领航船到了。接人还缺一截，我们先把能走的水道核一下。"
-                : "Pickup is short. Let's check which channels run.";
+                : "Pickup's still short. Let's check which channels are passable first.";
         }
 
         public void AnswerVesselBriefing(M06ReunionGreeting greeting)
@@ -364,7 +364,7 @@ namespace Rpg.Soundwell
                 case M03VoyageChoice.LuJunEscort:
                     return zh ? "两条护航船在礁外，浅水艇进港，吃水四尺半；" : "two escort ships wait off the reef, and a shallow tender came in at four and a half chi;";
                 case M03VoyageChoice.QiQueMerchant:
-                    return zh ? "祁雀的民船在礁外，吃水是她出港前亲手量的那个数；" : "Qi Que's merchant boat is off the reef, drawing exactly what she measured before sailing;";
+                    return zh ? "祁雀的民船在礁外，吃水是祁雀出港前亲手量的那个数；" : "Qi Que's merchant boat is off the reef, drawing exactly what Qi Que measured herself before sailing;";
                 case M03VoyageChoice.MixedWithOfficial:
                     return zh ? "官船打底，配了接驳艇；" : "an official hull with a tender alongside;";
                 case M03VoyageChoice.MixedWithCivilian:

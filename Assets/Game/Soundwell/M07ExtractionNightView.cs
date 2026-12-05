@@ -197,10 +197,10 @@ namespace Rpg.Soundwell
             switch (session.Stage)
             {
                 case M07ExtractionStage.RouteExecution:
-                    heading.text = zh ? "赤盐营救之夜 · 泵房" : "RED SALT EXTRACTION NIGHT · THE PUMP ROOM";
+                    heading.text = zh ? "赤盐营救之夜" : "RED SALT EXTRACTION NIGHT";
                     body.text = FormatNightOpening(zh) + "\n" + (zh
-                        ? $"沈砾：“首批按 {defaultBoardedCount} 人筹备。路要是走不通，就转伊蕾的分批监察移交，已付损耗照算，首批缩为 {fallbackBoardedCount} 人。人照样接。”"
-                        : $"Shen Li: \"We prepare for {defaultBoardedCount} in the first group. If the way is shut, Yi Lei's handover: losses stay paid, and we continue with {fallbackBoardedCount} in the first group.\"");
+                        ? $"沈砾：“首批按 {defaultBoardedCount} 人筹备。路要是走不通，就转伊蕾的分批移交——花掉的不往回算，首批缩为 {fallbackBoardedCount} 人。人照样接。”"
+                        : $"Shen Li: \"We prepare for {defaultBoardedCount} in the first group. If the way is shut, we switch to Yi Lei's handover; what's spent stays spent, and we continue with {fallbackBoardedCount} in the first group.\"");
                     ShowChoice(0, zh ? "照计划走，动手。" : "We go as planned. Now.");
                     ShowChoice(1, zh ? "路堵死了，转伊蕾的移交" : "Blocked. Go with Yi Lei's handover");
                     SoundwellInputAdapter.KeepDialogFocus(canvasObject.transform, ReadingFocus(choiceButtons[0]));
@@ -230,9 +230,9 @@ namespace Rpg.Soundwell
                     heading.text = zh ? "矿务账房" : "THE LEDGER OFFICE";
                     body.text = zh
                         ? "你把鲁斯逼进了账房。他没有去拔武器，坐在桌子后面，先给你倒了一杯热茶。\n鲁斯：“路上晕不晕船？”\n你没有接那杯茶。他把账本翻开，转过来推到你面前。口粮单价一行一行，后面一栏写着“损耗”，每个死去的矿工占一行。你在里面看见了老张。\n鲁斯：“你们要把人带走，明年谁给留下的人付粮？”\n你答不上来。他也没有等你答，把账本推向炭盆，火苗一下子窜了起来。\n这一本烧了也不算什么。矿工有自己记的账，船上有船单，伊蕾手里有监察副本。可撤离的窗口在一点一点缩短，你只来得及做一件事。"
-                        : "You have Rus cornered in the ledger office. He does not reach for a weapon. He sits behind his desk and pours you a cup of hot tea first.\nRus: \"Did the crossing turn your stomach?\"\nYou leave the tea where it is. He opens the ledger, turns it round and slides it across. Ration prices, line after line; then a column headed \"losses\", one line for every miner who died. Old Zhang is in it.\nRus: \"You take these people away. Who pays grain for the ones left behind next year?\"\nYou have no answer. He does not wait for one. He pushes the ledger toward the brazier and the flames leap up.\nOne burned book changes little. The miners kept their own accounts, the boats have manifests, Yi Lei holds the inspection copy. But the window is closing, and you have time for one thing.";
+                        : "You have Rus cornered in the ledger office. He does not reach for a weapon. He sits behind his desk and pours you a cup of hot tea first.\nRus: \"Did the crossing turn your stomach?\"\nYou leave the tea where it is. He opens the ledger, turns it around and slides it across. Ration prices, line after line; then a column headed \"losses\", one line for every miner who died. Old Zhang is in it.\nRus: \"You take these people away. Who pays grain for the ones left behind next year?\"\nYou have no answer. He does not wait for one. He pushes the ledger toward the brazier and the flames leap up.\nOne burned book changes little. The miners kept their own accounts, the boats have manifests, Yi Lei holds the inspection copy. But the window is closing, and you have time for one thing.";
                     ShowChoice(0, zh ? "扣下鲁斯，从火里抢出账本" : "Seize Rus, pull the ledger out");
-                    ShowChoice(1, zh ? "不追了，先护船（账本烧掉一半）" : "Guard the boats (ledger half burns)");
+                    ShowChoice(1, zh ? "放走鲁斯，先护船（账本烧掉一半）" : "Let Rus go; guard the boats (ledger burns)");
                     ShowChoice(2, zh ? "抢出账本，让他丢掉矿务合同" : "Save the ledger; he loses the contract");
                     ShowChoice(3, zh ? "抢出账本，任他躲进庇护所" : "Save the ledger; he runs for shelter");
                     SoundwellInputAdapter.KeepDialogFocus(canvasObject.transform, ReadingFocus(choiceButtons[0]));
@@ -254,11 +254,11 @@ namespace Rpg.Soundwell
                     heading.text = zh ? "黎明前 · 赤盐码头" : "BEFORE DAWN · RED SALT PIER";
                     body.text = (zh
                             ? "黎明前，天边刚有一点灰。沈砾站在跳板前，手里拿着"
-                            : "Before dawn, the sky barely grey. Shen Li stands at the gangway with ") +
+                            : "Before dawn, the sky barely gray. Shen Li stands at the gangway with ") +
                         session.FormatRollCallRosterSource(zh) +
                         (zh
                             ? "，一个一个念名字。\n沈砾：“七十二。”\n小七愣了一下，然后挺直身子，用比谁都大的声音答了一声“在！”码头上有人笑了，他红着脸跑上了跳板。\n沈砾：“陶霁。”\n陶霁：“在。”\n易达站在码头边上，没有人念他的名字。他自己走了过来。\n易达：“我也在名册里。刚才那道闸是我开的。”\n沈砾：“梁伯。”\n梁伯：“在。——我不走。我在营里娶了瑟兰寡妇，有两个孙辈，这儿有人给我留饭。”\n他身后站着一个瑟兰女人，手里牵着两个孩子。"
-                            : ", reading out the names one by one.\nShen Li: \"Seventy-two.\"\nXiaoqi freezes, then straightens and answers louder than anyone: \"Here!\" Someone on the pier laughs, and he runs up the gangway red to the ears.\nShen Li: \"Tao Ji.\"\nTao Ji: \"Here.\"\nYida stands at the edge of the pier. No one has called his name. He walks over anyway.\nYida: \"I'm on that roster too. That gate back there, I opened it.\"\nShen Li: \"Uncle Liang.\"\nUncle Liang: \"Here. —I'm not going. I married a Seran widow in the camp, I've two grandchildren, and somebody here keeps a meal for me.\"\nBehind him stands a Seran woman holding two children by the hand.");
+                            : ", reading out the names one by one.\nShen Li: \"Seventy-two.\"\nXiaoqi freezes, then straightens and answers louder than anyone: \"Here!\" Someone on the pier laughs, and he runs up the gangway red to the ears.\nShen Li: \"Tao Ji.\"\nTao Ji: \"Here.\"\nYida stands at the edge of the pier. No one has called his name. He walks over anyway.\nYida: \"I'm on that roster too. That gate back there, I opened it.\"\nShen Li: \"Uncle Liang.\"\nUncle Liang: \"Here. —I'm not going. I married a Seran widow in the camp, I have two grandchildren, and somebody here keeps a meal for me.\"\nBehind him stands a Seran woman holding two children by the hand.");
                     ShowChoice(0, zh ? "好，留在岛上保重。" : "All right. Stay well here.", !submittingRollCall);
                     ShowChoice(1, zh ? "船上还有空位，跟我们走一趟？" : "There's a berth. Come with us a while?", !submittingRollCall);
                     ShowChoice(2, zh ? "强行带他上船（沈砾会拦）" : "Force him aboard (Shen Li objects)", !submittingRollCall);
@@ -275,7 +275,7 @@ namespace Rpg.Soundwell
                                 : string.Empty)
                         : $"Shen Li is the last up the gangway. She closes the roster, and the boat pulls away from the pier.\nThis run carries {session.BoardedFirstBatchCount} people off the island." +
                             (session.LowerLevelEvacuatedCount > 0
-                                ? $" {session.LowerLevelEvacuatedCount} more wait on the upper level for dawn, and for the pump to turn again."
+                                ? $" Another {session.LowerLevelEvacuatedCount} wait on the upper level for dawn, and for the pump to turn again."
                                 : string.Empty);
                     break;
             }
@@ -314,7 +314,7 @@ namespace Rpg.Soundwell
                 case M06RescuePlan.ForceBreakout:
                     return zh
                         ? "夜。自愿的护卫在栈桥下系紧护臂，不打仗的矿工已经躲进了掩体。"
-                        : "Night. Volunteers strap on guards under the pier; the miners who won't fight take cover.";
+                        : "Night. Volunteers strap on arm guards under the pier; the miners who won't fight take cover.";
                 default:
                     return zh ? "夜。" : "Night.";
             }

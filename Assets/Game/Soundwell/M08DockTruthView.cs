@@ -182,7 +182,7 @@ namespace Rpg.Soundwell
                         case M08DockTruthResponse.AngerAtBeingShielded:
                             body.text = zh
                                 ? "你说：“那你也替我做了决定。你凭什么觉得我扛不住？”\n沈砾看着水面，没有躲。\n沈砾：“是。那时候你背上全是血，我怕我一说，你就把最后一口气咽下去了。往后我不替你瞒了。”\n你们坐在那里，谁也没有起身。过了很久，她把手边一块小石子丢进海里，听着它落水。"
-                                : "You say: \"So you decided for me. What made you think I couldn't take it?\"\nShen Li looks at the water and doesn't dodge it.\nShen Li: \"Yes. Your back was all blood. I was afraid that if I said it, you'd let go of that last breath. I won't keep things from you any more.\"\nYou sit there, neither of you getting up. After a long while she tosses a pebble into the sea and listens for it to land.";
+                                : "You say: \"So you decided for me. What made you think I couldn't take it?\"\nShen Li looks at the water and doesn't dodge it.\nShen Li: \"Yes. Your back was all blood. I was afraid that if I said it, you'd let go of that last breath. I won't keep things from you anymore.\"\nYou sit there, neither of you getting up. After a long while she tosses a pebble into the sea and listens for it to land.";
                             break;
                         case M08DockTruthResponse.StaySilent:
                             body.text = zh
@@ -204,7 +204,7 @@ namespace Rpg.Soundwell
 
                 case M08DockTruthStage.Completed:
                     body.text = zh ? "潮水退下去一点。这一晚，没有人赢了谁。"
-                                   : "The tide slips back a little. Neither of you won anything tonight.";
+                                   : "The tide slips back a little. Neither of you won tonight.";
                     break;
             }
 
