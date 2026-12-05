@@ -24,6 +24,10 @@ namespace Rpg.Soundwell
         private readonly Text _statusText;
         private readonly Button _confirmDeleteButton;
         private readonly Button _cancelDeleteButton;
+        private readonly Button _confirmOverwriteButton;
+        private readonly Button _cancelOverwriteButton;
+        private RpgMapSaveSlotId? _pendingOverwriteSlot;
+        private string _pendingOverwriteRevision;
         private RpgMapSaveSlotId? _pendingDeleteSlot;
         private string _pendingDeleteRevision;
         private readonly Font _font;
@@ -94,9 +98,17 @@ namespace Rpg.Soundwell
                 "确认删除", _font, true, ConfirmDelete);
             _cancelDeleteButton = CreateActionButton(modal.transform, "CancelDeleteButton",
                 new Vector2(0.86f, 0.77f), new Vector2(0.96f, 0.85f),
-                "取消", _font, true, CancelDelete);
+                "取消", _font, true, CancelPendingAction);
             _confirmDeleteButton.gameObject.SetActive(false);
             _cancelDeleteButton.gameObject.SetActive(false);
+            _confirmOverwriteButton = CreateActionButton(modal.transform, "ConfirmOverwriteButton",
+                new Vector2(0.74f, 0.77f), new Vector2(0.85f, 0.85f),
+                "确认覆盖", _font, true, () => TryClickConfirmOverwrite());
+            _cancelOverwriteButton = CreateActionButton(modal.transform, "CancelOverwriteButton",
+                new Vector2(0.86f, 0.77f), new Vector2(0.96f, 0.85f),
+                "取消", _font, true, () => { if (CanInvoke(_cancelOverwriteButton)) CancelPendingAction(); });
+            _confirmOverwriteButton.gameObject.SetActive(false);
+            _cancelOverwriteButton.gameObject.SetActive(false);
 
             var rowsGo = new GameObject("SaveSlotRows", typeof(RectTransform));
             rowsGo.transform.SetParent(modal.transform, false);
@@ -132,7 +144,7 @@ namespace Rpg.Soundwell
                 return false;
             }
 
-            CancelDelete();
+            CancelPendingAction();
             _visible = false;
             _rootObject.SetActive(false);
             return true;
@@ -161,6 +173,17 @@ namespace Rpg.Soundwell
             return ConfirmPendingDeletion();
         }
 
+        public bool TryClickConfirmOverwrite()
+        {
+            if (!CanInvoke(_confirmOverwriteButton) || !_pendingOverwriteSlot.HasValue)
+                return false;
+
+            var slotId = _pendingOverwriteSlot.Value;
+            string revision = _pendingOverwriteRevision;
+            CancelPendingAction();
+            return ValidateSlotRevision(slotId, revision) && HandleSaveClicked(slotId);
+        }
+
         public void Refresh()
         {
             if (IsDisposed || _bootstrapper.IsDisposed)
@@ -168,7 +191,7 @@ namespace Rpg.Soundwell
                 return;
             }
 
-            CancelDelete();
+            CancelPendingAction();
             ClearRows();
 
             var slots = new List<RpgMapSaveSlotSummary>();
@@ -243,10 +266,11 @@ namespace Rpg.Soundwell
             DestroySafe(_rootObject);
         }
 
-        private void HandleSaveClicked(RpgMapSaveSlotId slotId)
+        private bool HandleSaveClicked(RpgMapSaveSlotId slotId)
         {
-            CancelDelete();
-            if (_slotManager.TrySaveSlot(_bootstrapper, slotId, out RpgMapSaveSlotSummary saved, out string err))
+            CancelPendingAction();
+            bool written = _slotManager.TrySaveSlot(_bootstrapper, slotId, out RpgMapSaveSlotSummary saved, out string err);
+            if (written)
             {
                 _statusText.text = "已保存至【" + saved.SlotDisplayNameZh + "】· " +
                                    saved.MapDisplayNameZh + "（盐银 " + saved.SaltSilverBalance + "）";
@@ -257,11 +281,12 @@ namespace Rpg.Soundwell
             }
 
             Refresh();
+            return written;
         }
 
         private void HandleLoadClicked(RpgMapSaveSlotId slotId)
         {
-            CancelDelete();
+            CancelPendingAction();
             if (_slotManager.TryLoadSlot(_bootstrapper, slotId, out RpgMapSaveSlotSummary loaded, out string err))
             {
                 _statusText.text = "已读取【" + loaded.SlotDisplayNameZh + "】· 返回 " +
@@ -275,8 +300,22 @@ namespace Rpg.Soundwell
             Refresh();
         }
 
+        private void RequestOverwrite(RpgMapSaveSlotId slotId, string revision)
+        {
+            CancelPendingAction();
+            _pendingOverwriteSlot = slotId;
+            _pendingOverwriteRevision = revision;
+            var max = _statusText.rectTransform.anchorMax;
+            _statusText.rectTransform.anchorMax = new Vector2(0.72f, max.y);
+            _statusText.text = "确定覆盖【" + RpgMapSaveSlotManager.GetSlotDisplayNameZh(slotId) +
+                               "】？原存档会被当前进度替换。";
+            _confirmOverwriteButton.gameObject.SetActive(true);
+            _cancelOverwriteButton.gameObject.SetActive(true);
+        }
+
         private void RequestDelete(RpgMapSaveSlotId slotId, string revision)
         {
+            CancelPendingAction();
             _pendingDeleteSlot = slotId;
             _pendingDeleteRevision = revision;
             var max = _statusText.rectTransform.anchorMax;
@@ -296,7 +335,7 @@ namespace Rpg.Soundwell
         {
             var slotId = _pendingDeleteSlot.Value;
             string revision = _pendingDeleteRevision;
-            CancelDelete();
+            CancelPendingAction();
             if (!ValidateSlotRevision(slotId, revision))
                 return false;
 
@@ -307,11 +346,15 @@ namespace Rpg.Soundwell
             return deleted;
         }
 
-        private void CancelDelete()
+        private void CancelPendingAction()
         {
-            if (!_pendingDeleteSlot.HasValue)
+            if (!_pendingDeleteSlot.HasValue && !_pendingOverwriteSlot.HasValue)
                 return;
 
+            _pendingOverwriteSlot = null;
+            _pendingOverwriteRevision = null;
+            _confirmOverwriteButton.gameObject.SetActive(false);
+            _cancelOverwriteButton.gameObject.SetActive(false);
             _pendingDeleteSlot = null;
             _pendingDeleteRevision = null;
             var max = _statusText.rectTransform.anchorMax;
@@ -359,7 +402,12 @@ namespace Rpg.Soundwell
                 new Vector2(0.67f, 0.16f), new Vector2(0.77f, 0.84f),
                 "保存", _font, canSave, () =>
                 {
-                    if (ValidateSlotRevision(slotId, revision))
+                    if (!ValidateSlotRevision(slotId, revision))
+                        return;
+                    // Deletion and overwrite target the same occupied slots, including corrupt entries.
+                    if (canDelete)
+                        RequestOverwrite(slotId, revision);
+                    else
                         HandleSaveClicked(slotId);
                 });
 
@@ -405,7 +453,7 @@ namespace Rpg.Soundwell
             if (readable && expected != null && string.Equals(expected, current, StringComparison.Ordinal))
                 return true;
 
-            CancelDelete();
+            CancelPendingAction();
             _statusText.text = readable ? "档位已更新，请确认后重试" : "档位读取失败，未执行操作，请刷新后重试";
             Refresh();
             return false;

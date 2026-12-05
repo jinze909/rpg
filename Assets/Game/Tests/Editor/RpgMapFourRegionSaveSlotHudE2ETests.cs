@@ -166,6 +166,10 @@ namespace Rpg.Tests.Editor
                 boot.Driver.Facade.BountyAndSupply.AddSaltSilver(125);
                 int mineCampSilver = boot.Driver.Facade.BountyAndSupply.SaltSilverBalance;
                 Assert.IsTrue(panel.TryClickSave(RpgMapSaveSlotId.Slot3));
+                Assert.IsTrue(storage.TryRead(slot3Key, out string beforeConfirmation));
+                Assert.AreEqual("{corrupt-payload", beforeConfirmation, "The first tap cannot replace an occupied save.");
+                StringAssert.Contains("2/4", panel.HeaderText);
+                Assert.IsTrue(panel.TryClickConfirmOverwrite());
                 StringAssert.Contains("3/4", panel.HeaderText);
 
                 Assert.IsTrue(boot.SwitchMap(RpgWorldMapId.RedSaltHarbor));
