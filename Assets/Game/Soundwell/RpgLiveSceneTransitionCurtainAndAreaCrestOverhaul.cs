@@ -38,6 +38,7 @@ namespace Rpg.Soundwell
         private bool curtainActive;
         private float curtainElapsed;
         private bool plaqueActive;
+        private bool trialArrival;
         private float plaqueElapsed;
         private string currentAreaLabel = string.Empty;
 
@@ -212,6 +213,13 @@ namespace Rpg.Soundwell
                 return;
             }
 
+            trialArrival = string.Equals(sceneName, SoundwellEntrance.SceneName, StringComparison.Ordinal);
+            if (TrialRoleCombatOwnsPresentation())
+            {
+                ClearImmediately();
+                return;
+            }
+
             curtainActive = true;
             curtainElapsed = 0f;
             ApplyCurtainAlpha(1f);
@@ -241,6 +249,14 @@ namespace Rpg.Soundwell
 
         public void StepAnimation(float deltaTime)
         {
+            // The role encounter claims the presentation as soon as it is
+            // installed; don't wait for its first turn under a dark curtain.
+            if (TrialRoleCombatOwnsPresentation())
+            {
+                ClearImmediately();
+                return;
+            }
+
             if (deltaTime <= 0f)
                 return;
 
@@ -275,8 +291,12 @@ namespace Rpg.Soundwell
             }
         }
 
+        private bool TrialRoleCombatOwnsPresentation() =>
+            trialArrival && FindFirstObjectByType<OrkRoleEncounter>() != null;
+
         public void ClearImmediately()
         {
+            trialArrival = false;
             curtainActive = false;
             curtainElapsed = 0f;
             plaqueActive = false;
