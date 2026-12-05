@@ -249,9 +249,28 @@ namespace Rpg.Tests.Editor
                 Assert.That(world.HarborDayVolume, Is.GreaterThan(0f).And.LessThan(LinchaoSquareWorld.DayAmbienceVolume));
                 Assert.That(world.HarborNightVolume, Is.GreaterThan(0f));
                 world.SetTimeOfDay(LinchaoTimeOfDay.Night);
+                var lanterns = world.WorldRoot.GetComponentsInChildren<RpgLiveHarborLanternZoneAnimator>();
+                Assert.That(lanterns.Length, Is.EqualTo(3), "The authored warehouse approach has three legal night lanterns.");
+                Assert.That(world.Map.TryGetMarker("warehouse_door", out Vector2Int dock), Is.True);
+                foreach (var lantern in lanterns)
+                {
+                    Vector3Int cell = world.GroundTilemap.WorldToCell(lantern.transform.parent.position);
+                    Assert.That(world.Map.IsWater(cell.x, cell.y), Is.True);
+                    Assert.That(world.Map.IsBridge(cell.x, cell.y), Is.False);
+                    Assert.That(lantern.GetComponentsInChildren<SpriteRenderer>().Length, Is.EqualTo(2));
+                    Assert.That(lantern.AreLanternsVisible, Is.True);
+                }
+                Vector2 previousFocus = player.rectTransform.anchoredPosition;
+                player.rectTransform.anchoredPosition = world.Map.WorldToStage(new Vector2(dock.x + 0.5f, dock.y + 0.5f));
+                world.Sync();
+                SoundwellSmokeHost.CaptureWorldWithCanvas(world, null, "m02-night-warehouse-water-lanterns");
+                player.rectTransform.anchoredPosition = previousFocus;
+                world.Sync();
                 Assert.That(world.HarborDayVolume, Is.Zero, "No daytime harbor after dark.");
                 Assert.That(world.HarborNightVolume, Is.EqualTo(LinchaoSquareWorld.NightAmbienceVolume));
                 world.SetTimeOfDay(LinchaoTimeOfDay.Day);
+                Assert.That(world.WorldRoot.GetComponentsInChildren<RpgLiveHarborLanternZoneAnimator>(), Is.Empty,
+                    "The stage hides its night lanterns during daylight.");
                 Assert.That(world.AmbienceLoopCount, Is.EqualTo(2));
                 Assert.That(world.HarborDayVolume, Is.EqualTo(LinchaoSquareWorld.DayAmbienceVolume));
                 Assert.That(world.HarborNightVolume, Is.Zero);
