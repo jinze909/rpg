@@ -61,8 +61,12 @@ namespace Rpg.Tests.Editor
                 hud.LayoutForViewportAspect(320f / 800f);
                 Assert.That(left.sizeDelta.x, Is.GreaterThanOrEqualTo(880f));
                 Assert.That(right.anchoredPosition.y, Is.LessThan(left.anchoredPosition.y - left.sizeDelta.y));
-                Assert.That(label.resizeTextMinSize, Is.GreaterThanOrEqualTo(22));
-                Assert.That(label.fontSize, Is.GreaterThan(18));
+                // Verify a physical-pixel legibility floor, not just that
+                // the writer chose a larger logical number than desktop.
+                float dpiScale = 320f / scaler.referenceResolution.x;
+                Assert.That(label.resizeTextMinSize * dpiScale, Is.GreaterThanOrEqualTo(9f));
+                Assert.That(label.fontSize * dpiScale, Is.GreaterThanOrEqualTo(11f));
+                Assert.That(right.sizeDelta.y * dpiScale, Is.GreaterThanOrEqualTo(36f));
                 var statusRowsBottom = typeof(RpgMapStatusOverlayHud).GetMethod("StatusRowsBottom",
                     System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic);
                 Assert.That(statusRowsBottom, Is.Not.Null);
@@ -96,7 +100,12 @@ namespace Rpg.Tests.Editor
                 Assert.That(hud.SyncFromDriver(driver), Is.True);
                 Assert.That(hud.EnvironmentReadout, Is.Not.Empty);
                 Assert.That(hud.WaypointAndEconomyReadout, Does.Contain("探索度"));
+                hud.LayoutForViewportAspect(16f / 9f);
+                string fullEnvironment = hud.EnvironmentReadout;
+                Assert.That(fullEnvironment, Does.Contain("｜"), "The harbor fixture must exercise a live ambient caption.");
                 hud.LayoutForViewportAspect(320f / 800f);
+                Assert.That(hud.EnvironmentReadout, Is.EqualTo(fullEnvironment.Replace("｜", "\n")),
+                    "Portrait reflows the full live caption rather than dropping the weather or ambient event.");
                 // Geometry and live text are checked even without a graphics device.
                 if (SystemInfo.graphicsDeviceType != UnityEngine.Rendering.GraphicsDeviceType.Null)
                 {
@@ -148,6 +157,19 @@ namespace Rpg.Tests.Editor
                 canvas.scaleFactor = scale;
                 Canvas.ForceUpdateCanvases();
                 camera.Render();
+
+                var environment = canvas.transform.Find("EnvironmentStatusPanel").GetComponentInChildren<Text>();
+                var actual = environment.cachedTextGenerator;
+                var settings = environment.GetGenerationSettings(environment.rectTransform.rect.size);
+                settings.resizeTextForBestFit = false;
+                settings.fontSize = actual.fontSizeUsedForBestFit > 0 ? actual.fontSizeUsedForBestFit : environment.fontSize;
+                settings.verticalOverflow = VerticalWrapMode.Overflow;
+                using (var full = new TextGenerator())
+                {
+                    Assert.That(full.Populate(environment.text, settings), Is.True);
+                    Assert.That(actual.characterCountVisible, Is.EqualTo(full.characterCountVisible),
+                        "All weather/event characters must be rendered, not merely the first line and some ink.");
+                }
 
                 RenderTexture.active = target;
                 frame = new Texture2D(width, height, TextureFormat.RGB24, false);
