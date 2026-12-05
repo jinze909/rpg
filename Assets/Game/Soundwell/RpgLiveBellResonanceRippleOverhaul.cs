@@ -148,6 +148,10 @@ namespace Rpg.Soundwell
             int sortingLayerId = 0,
             int sortingOrder = 15)
         {
+            if (!IsFinite(bellWorldPos.x * 16f) || !IsFinite(bellWorldPos.y * 16f) ||
+                !IsFinite(bellWorldPos.z) || !IsFinite(durationSeconds))
+                return false;
+
             ResonanceBurstSlot slot = AcquireSlot();
             if (slot == null)
                 return false;
@@ -172,16 +176,20 @@ namespace Rpg.Soundwell
             return true;
         }
 
+        private static bool IsFinite(float value) => !float.IsNaN(value) && !float.IsInfinity(value);
+
         public void StepRipples(float deltaTime)
         {
+            if (!IsFinite(deltaTime) || deltaTime <= 0f)
+                return;
+
             for (int i = 0; i < pool.Count; i++)
             {
                 ResonanceBurstSlot slot = pool[i];
                 if (!slot.Active)
                     continue;
 
-                if (deltaTime > 0f)
-                    slot.Elapsed += deltaTime;
+                slot.Elapsed += deltaTime;
 
                 float normalized = slot.Elapsed / slot.Duration;
                 if (normalized >= 1f)

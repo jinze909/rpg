@@ -66,6 +66,31 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void InvalidBurstPositionDurationOrTickDoesNotCorruptThePool()
+        {
+            var host = new GameObject("BellRippleInvalidInput");
+            try
+            {
+                var effect = host.AddComponent<RpgLiveBellResonanceRippleOverhaul>();
+                Assert.That(effect.SpawnBellResonance(new Vector3(float.MaxValue, 0f, 0f)), Is.False);
+                Assert.That(effect.SpawnBellResonance(new Vector3(0f, 0f, float.NaN)), Is.False);
+                Assert.That(effect.SpawnBellResonance(Vector3.zero, durationSeconds: float.PositiveInfinity), Is.False);
+                Assert.That(host.GetComponentsInChildren<SpriteRenderer>(true), Is.Empty);
+                Assert.That(effect.SpawnBellResonance(Vector3.zero, durationSeconds: 0.5f), Is.True);
+                effect.StepRipples(float.PositiveInfinity);
+                effect.StepRipples(float.NaN);
+                Assert.That(effect.ActiveBurstCount, Is.EqualTo(1));
+                effect.StepRipples(0.55f);
+                Assert.That(effect.ActiveBurstCount, Is.Zero);
+            }
+            finally
+            {
+                Object.DestroyImmediate(host);
+                RpgLiveBellResonanceRippleOverhaul.ReleaseCachedSprites();
+            }
+        }
+
+        [Test]
         public void StaggeredRingProgressAndQuantizedAlphaRemainBounded()
         {
             Assert.That(RpgLiveBellResonanceRippleOverhaul.EvaluateRingProgress(0.05f, 0, 3), Is.GreaterThan(0f));
