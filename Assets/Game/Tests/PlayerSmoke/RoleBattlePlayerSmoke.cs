@@ -186,7 +186,114 @@ namespace Rpg.Soundwell
                 yield return null;
             Debug.Log($"RPG_ROLE_BATTLE_VALIDATED {width}x{height} lungeDamage={before[threatened] - wounded[threatened]} " +
                 $"cancelledHowlDamage=0 singleHeavyDamage={damage}");
+            if (width == 320 && height == 800)
+            {
+                // Separate fresh encounter: preserve the full original test
+                // and reach critical HP using only player-visible commands.
+                deadline = Time.realtimeSinceStartup + 60f;
+                yield return VerifyCriticalHpWarning();
+            }
             Application.Quit(0);
+        }
+
+        private IEnumerator VerifyCriticalHpWarning()
+        {
+            stage = "critical HP battle entry";
+            Button entry = null;
+            string blocker = "the entry scene has not rendered";
+            float entryDeadline = Time.realtimeSinceStartup + 12f;
+            // Scene load and Button.interactable do not establish that its
+            // center can receive a pointer. Wait for the actual top raycast
+            // before clicking again; do not click through a blocking overlay.
+            while (Time.realtimeSinceStartup < entryDeadline)
+            {
+                entry = GameObject.Find("Enter Soundwell button")?.GetComponent<Button>();
+                if (CanRaycastEntryButton(entry, out blocker))
+                    break;
+                yield return null;
+            }
+            if (!CanRaycastEntryButton(entry, out blocker))
+            {
+                yield return Frame("critical-hp-entry-blocked");
+                Fail("The visible role battle entry never became clickable: " + blocker);
+                yield break;
+            }
+            yield return Click(entry);
+            while ((encounter = FindAnyObjectByType<OrkRoleEncounter>()) == null ||
+                !encounter.IsActive || encounter.View == null)
+                yield return null;
+
+            var warning = FindAnyObjectByType<RpgLiveLowHpEdgePulseWarningOverhaul>();
+            Require(warning != null && !warning.IsWarningActive && AllyHealth().All(hp => hp == 16),
+                "A fresh role battle must not start with a stale critical-HP warning.");
+
+            stage = "critical HP natural attack sequence";
+            int lungesResolved = 0;
+            while (lungesResolved < 2)
+            {
+                if (!encounter.IsActive)
+                {
+                    Fail("Battle ended before the real critical-HP route.");
+                    yield break;
+                }
+                var previousThreat = encounter.PendingThreat;
+                if (encounter.IsPresenting || encounter.Party.ChoosingRescuerIndex < 0)
+                    yield return null;
+                else
+                {
+                    int slot = encounter.Party.ChoosingRescuerIndex;
+                    // Let the howl land, and leave both lunges uncovered.
+                    // Support uses the real Bandage button (Muffle is not
+                    // selectable during a lunge). It heals the weakest
+                    // member, not the different target of the second lunge.
+                    bool secondary = slot == 2;
+                    Button action = secondary ? encounter.View.SecondaryButton : encounter.View.PrimaryButton;
+                    if (action.IsInteractable())
+                        yield return Click(action);
+                    else
+                        yield return null;
+                }
+                if (previousThreat == OrkRoleEncounter.Threat.Lunge &&
+                    encounter.PendingThreat == OrkRoleEncounter.Threat.Howl)
+                    lungesResolved++;
+            }
+
+            yield return null;
+            Require(AllyHealth().Min() == 4 && warning.IsWarningActive &&
+                    Mathf.Abs(warning.CurrentHpRatio - 0.25f) < 0.001f,
+                $"Two uncovered lunges with an uncancelled howl must reach 4/16; actual allied HP: {string.Join(",", AllyHealth())}.");
+            yield return Frame("critical-hp");
+            while (!encounter.View.RetreatButton.IsInteractable())
+                yield return null;
+            yield return Click(encounter.View.RetreatButton);
+            while (SceneManager.GetActiveScene().name != SoundwellEntrance.BootstrapSceneName)
+                yield return null;
+            Require(!warning.IsWarningActive, "The critical warning must clear on retreat.");
+            Debug.Log("RPG_ROLE_CRITICAL_HP_PRESENTATION_VALIDATED 320x800 4/16");
+        }
+
+        private static bool CanRaycastEntryButton(Button button, out string blocker)
+        {
+            blocker = "missing button or live input module";
+            var system = EventSystem.current;
+            if (button == null || !button.IsInteractable() ||
+                !(system?.currentInputModule is InputSystemUIInputModule))
+                return false;
+            Canvas.ForceUpdateCanvases();
+            if (!FitScreen((RectTransform)button.transform, out var rect))
+            {
+                blocker = "the entry control is outside the viewport";
+                return false;
+            }
+            var hits = new List<RaycastResult>();
+            system.RaycastAll(new PointerEventData(system) { position = rect.center }, hits);
+            if (hits.Count == 0)
+            {
+                blocker = "no raycast target at the visible entry center";
+                return false;
+            }
+            blocker = hits[0].gameObject.name;
+            return hits[0].gameObject.GetComponentInParent<Button>() == button;
         }
 
         // Vanguard and breaker attack; support muffles the howl or bandages

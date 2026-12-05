@@ -1,6 +1,7 @@
 using NUnit.Framework;
 using Rpg.Soundwell;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace Rpg.Tests.Editor
 {
@@ -53,6 +54,40 @@ namespace Rpg.Tests.Editor
             finally
             {
                 Object.DestroyImmediate(waterGo);
+                RpgLiveHarborLanternFloatAndGlowOverhaul.ReleaseCachedSprites();
+            }
+        }
+
+        [Test]
+        public void LeavingExplorationHidesAlreadyAttachedLanternsAndReflections()
+        {
+            var water = new GameObject("HarborWaterVisibilityRegression");
+            try
+            {
+                var bounds = new Bounds(Vector3.zero, new Vector3(8f, 4f, 0f));
+                Assert.That(RpgLiveHarborLanternFloatAndGlowOverhaul.AttachLanternPool(
+                    water.transform, bounds), Is.True);
+                var animator = water.GetComponentInChildren<RpgLiveHarborLanternZoneAnimator>();
+                Assert.That(animator.AreLanternsVisible, Is.True);
+
+                var refresh = typeof(RpgLiveHarborLanternFloatAndGlowOverhaul).GetMethod(
+                    "RefreshLanternVisibility", System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic);
+                Assert.That(refresh, Is.Not.Null);
+                refresh.Invoke(null, new object[] { default(Scene), false });
+                foreach (var renderer in animator.GetComponentsInChildren<SpriteRenderer>())
+                    Assert.That(renderer.enabled, Is.False);
+
+                refresh.Invoke(null, new object[] { default(Scene), true });
+                Assert.That(animator.AreLanternsVisible, Is.False,
+                    "Exploration in a different scene must not enable this scene's lanterns.");
+
+                refresh.Invoke(null, new object[] { water.scene, true });
+                foreach (var renderer in animator.GetComponentsInChildren<SpriteRenderer>())
+                    Assert.That(renderer.enabled, Is.True);
+            }
+            finally
+            {
+                Object.DestroyImmediate(water);
                 RpgLiveHarborLanternFloatAndGlowOverhaul.ReleaseCachedSprites();
             }
         }

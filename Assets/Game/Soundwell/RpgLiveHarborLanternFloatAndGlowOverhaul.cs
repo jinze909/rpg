@@ -116,23 +116,13 @@ namespace Rpg.Soundwell
         public static int BindActiveLanternZones()
         {
             var mover = FindFirstObjectByType<PartyMovement2D>();
-            if (mover == null)
-                return 0;
-
-            var trial = FindFirstObjectByType<TrialFlowController>();
-            bool directBattleActive = trial != null &&
-                trial.gameObject.scene == mover.gameObject.scene &&
+            Scene explorationScene = mover != null ? mover.gameObject.scene : default;
+            var trial = mover != null ? FindFirstObjectByType<TrialFlowController>() : null;
+            bool directBattleActive = trial != null && trial.gameObject.scene == explorationScene &&
                 trial.DirectCombatStarted && !trial.DirectCombatComplete;
+            RefreshLanternVisibility(explorationScene, mover != null && !directBattleActive);
 
-            RpgLiveHarborLanternZoneAnimator[] existing = FindObjectsByType<RpgLiveHarborLanternZoneAnimator>(
-                FindObjectsInactive.Include, FindObjectsSortMode.None);
-            for (int i = 0; i < existing.Length; i++)
-            {
-                if (existing[i] != null)
-                    existing[i].SetLanternsVisible(!directBattleActive);
-            }
-
-            if (directBattleActive)
+            if (mover == null || directBattleActive)
                 return 0;
 
             int attached = 0;
@@ -140,7 +130,7 @@ namespace Rpg.Soundwell
             for (int i = 0; i < renderers.Length; i++)
             {
                 Renderer r = renderers[i];
-                if (!IsLanternWaterRenderer(r))
+                if (r == null || r.gameObject.scene != explorationScene || !IsLanternWaterRenderer(r))
                     continue;
 
                 if (AttachLanternPool(r.transform, r.bounds, r.sortingLayerID, r.sortingOrder + 2))
@@ -148,6 +138,21 @@ namespace Rpg.Soundwell
             }
 
             return attached;
+        }
+
+        internal static void RefreshLanternVisibility(Scene explorationScene, bool exploring)
+        {
+            var existing = FindObjectsByType<RpgLiveHarborLanternZoneAnimator>(
+                FindObjectsInactive.Include, FindObjectsSortMode.None);
+            foreach (var zone in existing)
+            {
+                if (zone == null)
+                    continue;
+
+                bool shouldShow = exploring && zone.gameObject.scene == explorationScene;
+                if (zone.AreLanternsVisible != shouldShow)
+                    zone.SetLanternsVisible(shouldShow);
+            }
         }
 
         public static bool IsLanternWaterRenderer(Renderer renderer)
