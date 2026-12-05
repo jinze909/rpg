@@ -1,14 +1,81 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using NUnit.Framework;
+using UnityEditor.SceneManagement;
 using Rpg.Soundwell;
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.EventSystems;
+using UnityEngine.TestTools;
 
 namespace Rpg.Tests.Editor
 {
     public sealed class RpgMapTravelItineraryHudPanelTests
     {
+        [UnityTest]
+        public IEnumerator TravelItineraryHudPanel_DirectionalFocusStaysInPanelAndReturnsOnClose()
+        {
+            EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            yield return new EnterPlayMode(expectDomainReload: true);
+            yield return VerifyItineraryDirectionalFocus();
+            yield return new ExitPlayMode();
+        }
+
+        private static IEnumerator VerifyItineraryDirectionalFocus()
+        {
+            var root = new GameObject("Itinerary directional input");
+            var controller = root.AddComponent<RpgMapPlayModeController>();
+            try
+            {
+                controller.Initialize(overrideMap: RpgWorldMapId.Soundwell,
+                    saveStorage: new RpgMapInMemorySaveSlotStorage(), overrideTileSlices: new Sprite[] { null });
+                yield return null;
+                var events = EventSystem.current;
+                Assert.IsNotNull(events, "Use the live map's registered EventSystem, not an isolated test fixture.");
+                var opener = root.transform.Find(
+                    "MapPlayModeUiRoot/MapQuickMenuDockHud/QuickMenuDockPanel/DockBtn_TravelItinerary").gameObject;
+                events.SetSelectedGameObject(opener);
+                var panel = controller.MenuRouter.ItineraryPanel;
+                var facade = controller.Bootstrapper.Driver.Facade;
+                int silver = facade.BountyAndSupply.SaltSilverBalance;
+                float clock = facade.Atmosphere.TimeOfDayMinutes;
+                var specs = RpgExpandedWorldScale.AllSpecs;
+                var last = specs[specs.Count - 1].MapId;
+                Assert.IsTrue(panel.Show(last));
+                Assert.AreEqual("Dest_" + last, events.currentSelectedGameObject.name);
+
+                var right = new AxisEventData(events) { moveDir = MoveDirection.Right };
+                ExecuteEvents.Execute(events.currentSelectedGameObject, right, ExecuteEvents.moveHandler);
+                Assert.AreEqual("Dest_" + last, events.currentSelectedGameObject.name,
+                    "Moving past the rightmost region must not escape into the world HUD.");
+                var left = new AxisEventData(events) { moveDir = MoveDirection.Left };
+                ExecuteEvents.Execute(events.currentSelectedGameObject, left, ExecuteEvents.moveHandler);
+                var neighbor = specs[specs.Count - 2].MapId;
+                Assert.AreEqual("Dest_" + neighbor, events.currentSelectedGameObject.name);
+                events.currentSelectedGameObject.GetComponent<Button>().onClick.Invoke();
+                Assert.AreEqual(neighbor, panel.SelectedDestination);
+                Assert.AreEqual("Dest_" + neighbor, events.currentSelectedGameObject.name);
+                var depart = root.transform.Find(
+                    "MapPlayModeUiRoot/MapTravelItineraryHudPanel/ItineraryModalBox/DepartFirstLegButton").GetComponent<Button>();
+                events.SetSelectedGameObject(depart.gameObject);
+                Assert.IsTrue(panel.TrySelectDestination(RpgWorldMapId.Soundwell));
+                Assert.IsFalse(depart.IsInteractable(), "The current map needs no departure.");
+                Assert.AreEqual("Dest_Soundwell", events.currentSelectedGameObject.name,
+                    "A disabled action must hand focus back to a valid planning target.");
+                Assert.AreEqual(silver, facade.BountyAndSupply.SaltSilverBalance);
+                Assert.AreEqual(clock, facade.Atmosphere.TimeOfDayMinutes);
+                Assert.AreEqual(RpgWorldMapId.Soundwell, facade.CurrentMapId);
+                Assert.IsTrue(panel.TryClickClose());
+                Assert.AreSame(opener, events.currentSelectedGameObject);
+            }
+            finally
+            {
+                controller.Shutdown();
+                UnityEngine.Object.Destroy(root);
+            }
+        }
+
         [Test]
         public void TravelItineraryHudPanel_AllFourRegions_RequiresConfirmationOfChangedProvisioningQuote()
         {
