@@ -2,6 +2,8 @@ using NUnit.Framework;
 using Rpg.Soundwell;
 using UnityEngine;
 using UnityEngine.Rendering.Universal;
+using UnityEngine.EventSystems;
+using UnityEngine.UI;
 
 namespace Rpg.Tests.Editor
 {
@@ -29,6 +31,46 @@ namespace Rpg.Tests.Editor
         public void LiveZoomConsumesWorldInput()
         {
             AssertOwnership(false, false, false, true);
+        }
+
+        [Test]
+        public void WheelOwnershipUsesCurrentPositionAndIgnoresDecorativeGraphics()
+        {
+            var input = new GameObject("Wheel Test Events", typeof(EventSystem));
+            var cameraOwner = new GameObject("Wheel Test Camera Owner");
+            var canvasObject = new GameObject("Wheel Test Canvas", typeof(Canvas), typeof(GraphicRaycaster));
+            var graphic = new GameObject("Wheel Destination", typeof(RectTransform), typeof(Image));
+            try
+            {
+                canvasObject.GetComponent<Canvas>().renderMode = RenderMode.ScreenSpaceOverlay;
+                var rect = graphic.GetComponent<RectTransform>();
+                rect.SetParent(canvasObject.transform, false);
+                rect.anchorMin = new Vector2(0.5f, 0.5f);
+                rect.anchorMax = rect.anchorMin;
+                rect.anchoredPosition = Vector2.zero;
+                rect.sizeDelta = Vector2.one * 40f;
+                Canvas.ForceUpdateCanvases();
+
+                cameraOwner.SetActive(false);
+                var framing = cameraOwner.AddComponent<RpgLiveCameraFramingAndCharacterGroundingOverhaul>();
+                var method = typeof(RpgLiveCameraFramingAndCharacterGroundingOverhaul).GetMethod(
+                    "HasGraphicUnderWheel",
+                    System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+                Assert.That(method, Is.Not.Null);
+                EventSystem events = input.GetComponent<EventSystem>();
+                Vector2 center = RectTransformUtility.WorldToScreenPoint(null, rect.position);
+                Assert.That(method.Invoke(framing, new object[] { events, center }), Is.True);
+                Assert.That(method.Invoke(framing, new object[] { events, new Vector2(-1000f, -1000f) }), Is.False);
+                graphic.GetComponent<Image>().raycastTarget = false;
+                Assert.That(method.Invoke(framing, new object[] { events, center }), Is.False);
+            }
+            finally
+            {
+                Object.DestroyImmediate(graphic);
+                Object.DestroyImmediate(canvasObject);
+                Object.DestroyImmediate(cameraOwner);
+                Object.DestroyImmediate(input);
+            }
         }
 
         private static void AssertOwnership(bool menu, bool editing, bool ui, bool expected)
