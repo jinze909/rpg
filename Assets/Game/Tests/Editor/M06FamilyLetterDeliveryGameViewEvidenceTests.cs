@@ -37,7 +37,10 @@ namespace Rpg.Tests.Editor
                 Assert.That(M06PumpRoomReunionSession.TryCreateFromSavedFacts(
                     read, write, out M06PumpRoomReunionSession session), Is.True);
                 view = new M06PumpRoomReunionView(root.transform, session, _ => { });
+                // Each beat is paged; its choices wait for the last page.
+                view.Pager.FinishAll();
                 view.GreetingWrenchButton.onClick.Invoke();
+                view.Pager.FinishAll();
                 view.AdvanceButton.onClick.Invoke();
                 Assert.That(session.Stage, Is.EqualTo(M06ReunionStage.LetterHandoff));
                 Assert.That(view.Body.text, Does.Contain("三位收信人"));
@@ -46,6 +49,7 @@ namespace Rpg.Tests.Editor
                     .Single(item => item.gameObject.name == "M06 pump room reunion canvas");
                 SoundwellSmokeHost.CaptureStoryCanvas(canvas, "m06-family-letter-handoff-zh");
 
+                view.Pager.FinishAll();
                 view.TaoJiLetterButton.onClick.Invoke();
                 yield return null;
                 Assert.That(view.Body.text, Does.Contain("读了两遍"));
