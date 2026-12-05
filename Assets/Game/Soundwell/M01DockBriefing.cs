@@ -52,16 +52,16 @@ namespace Rpg.Soundwell
             {
                 case M01VoyageLead.HanQiaoOfficialDock:
                     return chinese
-                        ? "祁雀：韩峤的船大，有官凭。船坞看港务署的印。你恢复了活人户籍可以借船，“失踪归还”的文书盖了印也能用。"
-                        : "Qi Que: 'Han Qiao has a bigger ship with official papers. His dock needs the harbor seal. They'll take a restored living registration or a stamped missing-return petition.'";
+                        ? "祁雀：“第一条，借韩峤的船坞。船大，有官凭。船坞只认港务署的印：你恢复了活人户籍，自然能借；想按‘失踪归还’办，也得等那份文书盖了印。”"
+                        : "Qi Que: \"One: borrow Han Qiao's dock. Big ship, official papers. The dock only honors the harbor seal. A restored living registration will do, and so will a stamped missing-return petition.\"";
                 case M01VoyageLead.LuJunOldGuard:
                     return chinese
-                        ? "陆钧的旧部：有护卫和矿营线人；条件是船上公开挂第三旅旧军旗，不能当作隐蔽航路。"
-                        : "Lu Jun's old guard: escorts and mine contacts, but the ship must openly fly the old Third Brigade flag. This is not a covert route.";
+                        ? "祁雀：“第二条，去海边滩涂找陆钧的旧部。他有护卫，矿营里还有线人。条件是船上得公开挂第三旅旧军旗，满海峡都看得见。”"
+                        : "Qi Que: \"Two: Lu Jun's old guard, out on the tidal flats. He has escorts, and contacts inside the mine camp. His price: your ship flies the old Third Brigade flag where the whole strait can see it.\"";
                 case M01VoyageLead.QiQueMerchantRoute:
                     return chinese
-                        ? "祁雀的商路：更隐蔽，却只有一条小船，一次只能载十几个人。船工薪水和修船钱不能凭空免掉。"
-                        : "Qi Que's merchant route: more discreet, but her small ship carries only a dozen or so people at a time. Crew wages and repairs still cost money.";
+                        ? "祁雀：“第三条，走我的隐蔽商路，最不惹眼。可我的船小，一次只装得下十几个人。船工的薪水、修船的钱，照样得有人出。”"
+                        : "Qi Que: \"Three: my quiet merchant route. Nobody looks twice at it, but it's a small ship, a dozen or so people a trip. And the crew's wages and the repairs still have to come from somewhere.\"";
                 default:
                     throw new ArgumentOutOfRangeException(nameof(Lead), Lead, null);
             }
@@ -189,31 +189,45 @@ namespace Rpg.Soundwell
                 case M01DockStage.AwaitingOpeningReply:
                     return new M01DockBeat(briefing.Stage,
                         chinese
-                            ? "码头南侧货栈。祁雀端着一只奇丑的粗陶杯：你欠我的钱可没跟着阵亡。"
-                            : "At the warehouse south of the docks, Qi Que raises an ugly clay cup: 'Your debt didn't die with you.'",
+                            ? "夜里，码头南侧货栈。麻袋和木箱堆到梁下，一股桐油和咸鱼的味道。梁上一盏灯晃着，满屋的影子都在动。\n" +
+                              "祁雀坐在木箱上，端着一只歪嘴的粗陶杯喝茶，把手像一只耳朵。她抬头看你一眼，没有站起来。\n" +
+                              "祁雀：“你欠我的钱可没跟着阵亡。”"
+                            : "Night, in the warehouse south of the docks. Sacks and crates are stacked to the beams; the air smells of tung oil and salt fish. A lamp swings overhead and every shadow moves.\n" +
+                              "Qi Que sits on a crate, drinking tea from a crooked clay cup with a handle like an ear. She glances up at you and doesn't get up.\n" +
+                              "Qi Que: \"Your debt didn't die with you.\"",
                         chinese
-                            ? new[] { "十二年了，你还留着那笔烂账？", "这杯子比以前的还难看。", "沈砾还在赤盐。我需要一条船。" }
+                            ? new[] { "十二年了，你还留着那笔烂账？", "你这杯子比以前那个还难看。", "沈砾还在赤盐矿，我需要一条船。" }
                             : new[] { "You still remember that old debt?", "That cup is uglier than the last one.", "Shen Li is at Red Salt. I need a ship." },
                         false, false);
 
                 case M01DockStage.OfferingCake:
                     return new M01DockBeat(briefing.Stage,
                         chinese
-                            ? "祁雀听完沈砾的事，从点心匣里递来一块桂花糕：先尝块糕。——出海的事，我算过了。修船的账还欠着，船工也等着领薪水。我还在攒钱开一家自己的远航商号。"
-                            : "Qi Que hears you out about Shen Li, offers you an osmanthus cake, and says, 'I've done the sums.' She still owes the shipyard for repairs, her crew needs paying, and she's saving to open her own trading house.",
+                            ? "祁雀放下茶杯，没再开玩笑。你把沈砾留在赤盐的事讲完，她一句话也没插，只在你说到“拆散转运”的时候，手指在膝盖上敲了一下。\n" +
+                              "她打开点心匣子，拈起一块桂花糕，先递给你。\n" +
+                              "祁雀：“先尝块糕，刚买的。——出海的事，我算过了。”\n" +
+                              "你认识她太久了：她说到钱，或者要撒谎，总会先递吃的。她越肯定说“我算过了”，越可能根本没算完。\n" +
+                              "祁雀：“我愿意出力。不过丑话说前头：船底还欠着船坞一笔修船钱，船工们等着发薪水，我还在攒钱立一块自己的远航商号招牌。友谊归友谊，我的船不能白跑。”"
+                            : "Qi Que sets down her cup and stops joking. She lets you tell the whole story of Shen Li left behind at Red Salt without a word, except that when you say \"split up and shipped off\", one finger taps her knee.\n" +
+                              "She opens her pastry box, picks out an osmanthus cake and hands it to you first.\n" +
+                              "Qi Que: \"Try the cake, it's fresh. As for the voyage, I've done the sums.\"\n" +
+                              "You've known her too long. When it's about money, or she's about to lie, she feeds you first. The surer she sounds about the sums, the less likely she's finished them.\n" +
+                              "Qi Que: \"I'm in. But fair warning: my hull still owes the shipyard for repairs, my crew want their wages, and I'm saving for a proper trading-house sign of my own. Friendship's friendship. My ship doesn't sail for free.\"",
                         Array.Empty<string>(), true, false);
 
                 case M01DockStage.ReviewingRoutes:
                     string headline = chinese
-                        ? "祁雀摊开海峡图：有三条路。你可以逐条问清条件，但现在没有一条船已经替你订好。"
-                        : "Qi Que unfolds the strait chart: 'Three possible ways out.' You can examine each cost, but no passage has been secured.";
+                        ? "她跳下木箱，在桌上摊开海峡图，用茶杯压住一个角。\n" +
+                          "祁雀：“眼下你想去赤盐，有三条路。哪条都还没谈下来，你挨个问。拒绝哪一条都有别的法子，只是代价要落在容量、隐蔽、钱和人情上。”"
+                        : "She hops off the crate and spreads the strait chart on the table, pinning one corner with her cup.\n" +
+                          "Qi Que: \"There are three ways to Red Salt right now. None of them is settled yet, so ask me about each. Turn any one down and there's another way, but you pay for it in room, secrecy, money or favors.\"";
                     string detail = briefing.InspectedLead.HasValue
                         ? "\n" + M01DockBriefing.TermsFor(briefing.InspectedLead.Value).Describe(chinese)
                         : string.Empty;
                     return new M01DockBeat(briefing.Stage, headline + detail,
                         chinese
-                            ? new[] { "韩峤的官船", "陆钧旧部的船", "祁雀的隐蔽商船" }
-                            : new[] { "Han Qiao's official ship", "Lu Jun's old guard", "Qi Que's merchant vessel" },
+                            ? new[] { "韩峤的船坞怎么说？", "陆钧的旧部呢？", "你自己的商路呢？" }
+                            : new[] { "What about Han Qiao's dock?", "And Lu Jun's old guard?", "What about your own route?" },
                         true, false);
 
                 case M01DockStage.Complete:

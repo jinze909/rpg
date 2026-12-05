@@ -95,6 +95,9 @@ namespace Rpg.Soundwell
         // Allow up to three wrapped lines rather than shrinking the live
         // district and waypoint text down to unreadably small glyphs.
         private const float PortraitStatusHeight = 144f;
+        // The environment contains district, clock/weather, and the optional
+        // ambient event. Give this card an extra wrapped row without expanding the waypoints card.
+        private const float PortraitEnvironmentHeight = 200f;
         private const float PortraitRowGap = 12f;
         private const int PortraitTextSize = 44;
         private const int PortraitMinTextSize = 36;
@@ -117,7 +120,7 @@ namespace Rpg.Soundwell
         /// </summary>
         internal static float StatusRowsBottom(float aspect) =>
             IsNarrowPortrait(aspect)
-                ? SidePadding + 2f * PortraitStatusHeight + PortraitRowGap
+                ? SidePadding + PortraitEnvironmentHeight + PortraitStatusHeight + PortraitRowGap
                 : SidePadding + StatusHeight;
 
         private static bool IsNarrowPortrait(float aspect) => aspect > 0f && aspect <= NarrowPortraitAspect;
@@ -131,22 +134,26 @@ namespace Rpg.Soundwell
                 Mathf.Abs(aspect - _lastAspect) < 0.001f)
                 return;
 
+            bool wasPortrait = IsNarrowPortrait(_lastAspect);
             _lastAspect = aspect;
             // Expand guarantees a wide logical canvas, but a phone still maps
             // those units to few screen pixels. Stack and enlarge text there.
             float available = AvailableWidth(aspect);
             bool portrait = IsNarrowPortrait(aspect);
             float rowHeight = portrait ? PortraitStatusHeight : StatusHeight;
-            _environmentPanel.sizeDelta = new Vector2(Mathf.Min(portrait ? PortraitStatusWidth : 440f, available), rowHeight);
+            float environmentHeight = portrait ? PortraitEnvironmentHeight : StatusHeight;
+            _environmentPanel.sizeDelta = new Vector2(Mathf.Min(portrait ? PortraitStatusWidth : 440f, available), environmentHeight);
             _waypointPanel.sizeDelta = new Vector2(Mathf.Min(portrait ? PortraitStatusWidth : 460f, available), rowHeight);
             _waypointPanel.anchorMin = _waypointPanel.anchorMax =
                 _waypointPanel.pivot = new Vector2(portrait ? 0f : 1f, 1f);
             _waypointPanel.anchoredPosition = portrait
-                ? new Vector2(SidePadding, -(SidePadding + rowHeight + PortraitRowGap))
+                ? new Vector2(SidePadding, -(SidePadding + environmentHeight + PortraitRowGap))
                 : new Vector2(-SidePadding, -SidePadding);
             _waypointAndEconomyText.alignment = portrait ? TextAnchor.MiddleLeft : TextAnchor.MiddleRight;
             SetStatusFontSize(_environmentText, portrait);
             SetStatusFontSize(_waypointAndEconomyText, portrait);
+            if (wasPortrait != portrait)
+                SetEnvironmentReadout(portrait);
             ((RectTransform)_toastPanel.transform).sizeDelta = new Vector2(Mathf.Min(540f, available), 42f);
         }
 
@@ -156,6 +163,17 @@ namespace Rpg.Soundwell
             label.fontSize = size;
             label.resizeTextMinSize = portrait ? PortraitMinTextSize : 12;
             label.resizeTextMaxSize = size;
+        }
+
+        private void SetEnvironmentReadout(bool portrait)
+        {
+            string caption = _lastEnvironmentCaption ?? string.Empty;
+            // The unbroken weather/event segment could get discarded by
+            // UGUI wrapping after the clock's middle dot on a narrow canvas.
+            if (portrait)
+                caption = caption.Replace("｜", "\n");
+            _environmentText.text = string.IsNullOrEmpty(_lastDistrictName)
+                ? caption : _lastDistrictName + "\n" + caption;
         }
 
         public bool SyncFromDriver(RpgMapRuntimeDriver driver)
@@ -189,9 +207,7 @@ namespace Rpg.Soundwell
             {
                 _lastDistrictName = districtName;
                 _lastEnvironmentCaption = envCaption;
-                _environmentText.text = string.IsNullOrEmpty(districtName)
-                    ? envCaption
-                    : districtName + "\n" + envCaption;
+                SetEnvironmentReadout(IsNarrowPortrait(_lastAspect));
             }
 
             int silver = facade.BountyAndSupply.SaltSilverBalance;
