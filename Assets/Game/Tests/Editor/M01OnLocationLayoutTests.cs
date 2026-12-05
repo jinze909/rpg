@@ -117,9 +117,12 @@ namespace Rpg.Tests.Editor
                 RectTransform choicePanel = (RectTransform)authored.Find("M01 dock choice panel");
                 Assert.That(choicePanel, Is.Not.Null);
 
-                // The opening reply: three answers, no continue button.
+                // The opening reads against the unobscured warehouse.
                 Assert.That(view.Stage, Is.EqualTo(M01DockStage.AwaitingOpeningReply));
                 Assert.That(view.AdvanceButton.gameObject.activeSelf, Is.False);
+                Assert.That(view.Pager.HasMorePages, Is.True);
+                Assert.That(choicePanel.gameObject.activeSelf, Is.False);
+                view.Pager.FinishAll();
                 Assert.That(choicePanel.gameObject.activeSelf, Is.True);
                 AssertDialogueContent(authored, box, view.Dialogue, heading, view.StageIcon, null);
                 AssertChoicesInRightColumn(authored, box, choicePanel,
@@ -128,11 +131,13 @@ namespace Rpg.Tests.Editor
                 view.GetChoiceButton(2).onClick.Invoke();
                 Assert.That(view.Stage, Is.EqualTo(M01DockStage.OfferingCake));
                 Assert.That(choicePanel.gameObject.activeSelf, Is.False);
+                view.Pager.FinishAll();
                 AssertDialogueContent(authored, box, view.Dialogue, heading, view.StageIcon,
                     view.AdvanceButton);
 
                 view.AdvanceButton.onClick.Invoke();
                 Assert.That(view.Stage, Is.EqualTo(M01DockStage.ReviewingRoutes));
+                view.Pager.FinishAll();
                 Assert.That(choicePanel.gameObject.activeSelf, Is.True);
                 AssertChoicesInRightColumn(authored, box, choicePanel,
                     Enumerable.Range(0, 3).Select(view.GetChoiceButton).ToArray());

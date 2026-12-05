@@ -176,10 +176,15 @@ namespace Rpg.Tests.Editor
                     Assert.That(upper.y, Is.LessThan(1f), button.name);
                     var actual = label.cachedTextGenerator;
                     var settings = label.GetGenerationSettings(label.rectTransform.rect.size);
+                    // The dynamic TextGenerator reports its chosen glyph size
+                    // in render-target pixels, already incorporating pixelsPerUnit.
+                    int renderedFontPx = actual.fontSizeUsedForBestFit;
+                    Assert.That(renderedFontPx, Is.InRange(8, 12), button.name);
                     settings.resizeTextForBestFit = false;
-                    settings.fontSize = actual.fontSizeUsedForBestFit > 0 ? actual.fontSizeUsedForBestFit : label.fontSize;
+                    // New generation settings start from logical size; invert the
+                    // same scale to build an unclipped comparison at the same size.
+                    settings.fontSize = Mathf.RoundToInt(renderedFontPx / settings.scaleFactor);
                     settings.verticalOverflow = VerticalWrapMode.Overflow;
-                    Assert.That(settings.fontSize * canvas.scaleFactor, Is.GreaterThanOrEqualTo(8f), button.name);
                     using (var unclipped = new TextGenerator())
                     {
                         Assert.That(unclipped.Populate(label.text, settings), Is.True, button.name);
