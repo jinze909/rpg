@@ -175,8 +175,11 @@ namespace Rpg.Soundwell
                 return false;
             }
 
-            Vector2 dir = input.normalized;
-            Vector2 delta = dir * (MoveSpeedTilesPerSecond * deltaSeconds);
+            // Preserve the stick's strength for careful movement near a
+            // trigger. Cap diagonal/full-strength input without normalizing
+            // every non-zero gamepad sample to a full-speed walk.
+            Vector2 moveInput = Vector2.ClampMagnitude(input, 1f);
+            Vector2 delta = moveInput * (MoveSpeedTilesPerSecond * deltaSeconds);
             float distance = delta.magnitude;
             float requiredSteps = Mathf.Ceil(distance / 0.35f);
             // A paused or corrupted frame must not turn into an unbounded
@@ -188,7 +191,7 @@ namespace Rpg.Soundwell
                 return false;
             }
 
-            facing = dir;
+            facing = moveInput.normalized;
             // The final destination alone may be walkable even when a wall
             // separates it from the player. Check short intermediate steps so
             // a slow frame cannot skip the mine-camp walls or sealed rooms.
