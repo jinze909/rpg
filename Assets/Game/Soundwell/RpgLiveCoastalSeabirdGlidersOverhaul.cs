@@ -7,7 +7,7 @@ namespace Rpg.Soundwell
     /// <summary>
     /// Live 2D pixel-art distant coastal seabirds gliding across exploration skies.
     /// Pure URP 2D SpriteRenderer (FilterMode.Point, 2-frame wingbeat, zero IMGUI), scoped strictly
-    /// to live exploration scenes (PartyMovement2D != null) and automatically hidden during combat
+    /// to live exploration scenes (PartyMovement2D != null) and automatically hidden during direct combat
     /// so Title/Entry/Combat smoke captures remain completely untouched.
     /// </summary>
     [DisallowMultipleComponent]
@@ -160,6 +160,11 @@ namespace Rpg.Soundwell
             }
         }
 
+        public void ApplyExplorationVisibility(bool hasExplorationMover, bool directBattleActive)
+        {
+            SetExplorationVisible(hasExplorationMover && !directBattleActive);
+        }
+
         public void SetExplorationVisible(bool visible)
         {
             explorationActive = visible;
@@ -219,9 +224,12 @@ namespace Rpg.Soundwell
 
         private void RefreshExplorationEligibility()
         {
-            bool hasParty = FindFirstObjectByType<PartyMovement2D>() != null;
-            bool inCombat = FindFirstObjectByType<RoleCombatView>() != null;
-            SetExplorationVisible(hasParty && !inCombat);
+            var mover = FindFirstObjectByType<PartyMovement2D>();
+            var trial = mover != null ? FindFirstObjectByType<TrialFlowController>() : null;
+            bool directBattleActive = trial != null &&
+                trial.gameObject.scene == mover.gameObject.scene &&
+                trial.DirectCombatStarted && !trial.DirectCombatComplete;
+            ApplyExplorationVisibility(mover != null, directBattleActive);
         }
 
         private static Sprite GetOrCreateWingUpSprite()

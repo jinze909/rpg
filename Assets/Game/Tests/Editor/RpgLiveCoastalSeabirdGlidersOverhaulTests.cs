@@ -43,6 +43,29 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void SeabirdsHideDuringDirectCombatEvenWhenMoverRemains()
+        {
+            var host = new GameObject("SeabirdCombatHost");
+            try
+            {
+                var overhaul = host.AddComponent<RpgLiveCoastalSeabirdGlidersOverhaul>();
+                overhaul.ApplyExplorationVisibility(hasExplorationMover: true, directBattleActive: false);
+                Assert.That(overhaul.IsFlockVisible, Is.True);
+
+                overhaul.ApplyExplorationVisibility(hasExplorationMover: true, directBattleActive: true);
+                Assert.That(overhaul.IsFlockVisible, Is.False);
+
+                overhaul.ApplyExplorationVisibility(hasExplorationMover: true, directBattleActive: false);
+                Assert.That(overhaul.IsFlockVisible, Is.True);
+            }
+            finally
+            {
+                Object.DestroyImmediate(host);
+                RpgLiveCoastalSeabirdGlidersOverhaul.ReleaseCachedSprites();
+            }
+        }
+
+        [Test]
         public void EvaluateWingUpFrameAlternatesBetweenFlapAndGlidePhases()
         {
             Assert.That(RpgLiveCoastalSeabirdGlidersOverhaul.EvaluateWingUpFrame(0.10f, 0.80f), Is.True);
