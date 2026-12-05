@@ -160,5 +160,52 @@ namespace Rpg.Tests.Editor
                 Object.DestroyImmediate(tex);
             }
         }
+
+        [Test]
+        public void DesktopFramingReusesTopologyBetweenFramesAndRefreshesAfterCameraChanges()
+        {
+            var host = new GameObject("Desktop camera cache");
+            host.SetActive(false);
+            var first = new GameObject("First camera", typeof(Camera));
+            var second = new GameObject("Replacement camera", typeof(Camera));
+            try
+            {
+                var framing = host.AddComponent<RpgLiveCameraFramingAndCharacterGroundingOverhaul>();
+                var firstCamera = first.GetComponent<Camera>();
+                firstCamera.orthographic = true;
+                var replacement = second.GetComponent<Camera>();
+                replacement.orthographic = true;
+                var type = framing.GetType();
+                const System.Reflection.BindingFlags instance = System.Reflection.BindingFlags.Instance |
+                    System.Reflection.BindingFlags.NonPublic;
+                var apply = type.GetMethod("ApplyLiveDesktopFraming", instance);
+                var field = type.GetField("desktopVirtualCameras", instance);
+                Assert.That(apply, Is.Not.Null);
+                Assert.That(field, Is.Not.Null);
+
+                apply.Invoke(framing, new object[] { firstCamera, 1280, 720, 1f });
+                var initial = field.GetValue(framing);
+                Assert.That(initial, Is.Not.Null);
+                // Zoom/lens changes are not blocked by a still-valid topology.
+                firstCamera.orthographicSize = 1f;
+                apply.Invoke(framing, new object[] { firstCamera, 1280, 720, 1.01f });
+                Assert.That(field.GetValue(framing), Is.SameAs(initial));
+                Assert.That(firstCamera.orthographicSize, Is.EqualTo(240f / (2f * SoundwellCameraRig.PixelsPerUnit)));
+
+                apply.Invoke(framing, new object[] { replacement, 1280, 720, 1.02f });
+                Assert.That(field.GetValue(framing), Is.Not.Null);
+                var refreshed = field.GetValue(framing);
+                apply.Invoke(framing, new object[] { replacement, 1280, 720, 1.03f });
+                Assert.That(field.GetValue(framing), Is.SameAs(refreshed));
+                apply.Invoke(framing, new object[] { replacement, 320, 800, 1.04f });
+                Assert.That(field.GetValue(framing), Is.Null);
+            }
+            finally
+            {
+                Object.DestroyImmediate(second);
+                Object.DestroyImmediate(first);
+                Object.DestroyImmediate(host);
+            }
+        }
     }
 }
