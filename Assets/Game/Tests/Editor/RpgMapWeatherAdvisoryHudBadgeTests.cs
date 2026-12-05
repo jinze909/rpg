@@ -7,8 +7,9 @@ namespace Rpg.Tests.Editor
 {
     public sealed class RpgMapWeatherAdvisoryHudBadgeTests
     {
-        [Test]
-        public void AllFourRegions_WeatherAdvisoryTextFitsAndDoesNotInterceptInput()
+        [TestCase(true)]
+        [TestCase(false)]
+        public void AllFourRegions_WeatherAdvisoryTextFitsAndDoesNotInterceptInput(bool chinese)
         {
             var font = Resources.Load<Font>("Soundwell/Fonts/SoundwellChinese");
             Assert.IsNotNull(font);
@@ -16,8 +17,11 @@ namespace Rpg.Tests.Editor
             {
                 var host = new GameObject("ReadableWeather_" + spec.MapId);
                 var ctrl = host.AddComponent<RpgMapPlayModeController>();
+                string previousLanguage = SoundwellUiLocalization.Language;
                 try
                 {
+                    SoundwellUiLocalization.SetLanguage(chinese
+                        ? SoundwellUiLocalization.Chinese : SoundwellUiLocalization.English);
                     ctrl.Initialize(overrideMap: spec.MapId,
                         saveStorage: new RpgMapInMemorySaveSlotStorage(),
                         overrideTileSlices: new Sprite[] { null });
@@ -49,13 +53,14 @@ namespace Rpg.Tests.Editor
                                 label.preferredHeight, spec.MapId + ":" + weather + ":" + label.name + ":" + label.text);
                         }
                         SoundwellSmokeHost.CaptureStoryCanvas(canvas,
-                            "map-weather-advisory-" + spec.MapId + "-" + weather + "-zh");
+                            "map-weather-advisory-" + spec.MapId + "-" + weather + (chinese ? "-zh" : "-en"));
                     }
                 }
                 finally
                 {
                     ctrl.Shutdown();
                     Object.DestroyImmediate(host);
+                    SoundwellUiLocalization.SetLanguage(previousLanguage);
                 }
             }
         }
@@ -64,8 +69,10 @@ namespace Rpg.Tests.Editor
         public void WeatherAdvisoryHudBadge_DeferredBulletinUsesLastRefreshAndCachesReads()
         {
             var root = new GameObject("DeferredWeatherBulletin");
+            string previousLanguage = SoundwellUiLocalization.Language;
             try
             {
+                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
                 using (var boot = new RpgMapSceneBootstrapper(
                     initialMapId: RpgWorldMapId.RedSaltHarbor,
                     overrideTileSlices: new Sprite[] { null }))
@@ -107,6 +114,7 @@ namespace Rpg.Tests.Editor
             finally
             {
                 Object.DestroyImmediate(root);
+                SoundwellUiLocalization.SetLanguage(previousLanguage);
             }
         }
 

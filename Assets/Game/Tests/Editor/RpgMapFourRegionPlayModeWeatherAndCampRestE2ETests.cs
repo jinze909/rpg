@@ -8,16 +8,20 @@ namespace Rpg.Tests.Editor
 {
     public sealed class RpgMapFourRegionPlayModeWeatherAndCampRestE2ETests
     {
-        [Test]
-        public void AllFourRegions_AmbientForecastRejectsInvalidClockAndRecoversInHud()
+        [TestCase(true)]
+        [TestCase(false)]
+        public void AllFourRegions_AmbientForecastRejectsInvalidClockAndRecoversInHud(bool chinese)
         {
             Assert.AreEqual(4, RpgExpandedWorldScale.AllSpecs.Count);
             foreach (var spec in RpgExpandedWorldScale.AllSpecs)
             {
                 var host = new GameObject("AmbientClock_" + spec.MapId);
                 var ctrl = host.AddComponent<RpgMapPlayModeController>();
+                string previousLanguage = SoundwellUiLocalization.Language;
                 try
                 {
+                    SoundwellUiLocalization.SetLanguage(chinese
+                        ? SoundwellUiLocalization.Chinese : SoundwellUiLocalization.English);
                     ctrl.Initialize(overrideMap: spec.MapId,
                         saveStorage: new RpgMapInMemorySaveSlotStorage(),
                         overrideTileSlices: new Sprite[] { null });
@@ -27,7 +31,7 @@ namespace Rpg.Tests.Editor
                     var initial = RpgMapWeatherTravelAdvisoryService.ForecastAmbientWindows(spec.MapId, 0f);
                     Assert.IsNotEmpty(initial);
                     Assert.IsTrue(initial[0].IsCurrentlyActive);
-                    StringAssert.Contains("异象激活中", hud.AmbientForecastText);
+                    StringAssert.Contains(chinese ? "异象激活中" : "Active (", hud.AmbientForecastText);
                     string validText = hud.AmbientForecastText;
                     string validRisk = hud.RiskLabelText;
 
@@ -38,7 +42,7 @@ namespace Rpg.Tests.Editor
                             facade.Atmosphere.GetSnapshot(spec.MapId), invalid);
                         Assert.IsEmpty(report.AmbientWindows);
                         hud.Refresh(invalid);
-                        Assert.AreEqual("异象预测暂不可用", hud.AmbientForecastText);
+                        Assert.AreEqual(chinese ? "异象预测暂不可用" : "Event forecast unavailable", hud.AmbientForecastText);
                         Assert.AreEqual(validRisk, hud.RiskLabelText);
                         Assert.AreEqual(4, hud.LastWorldDigest.RegionReports.Count);
                         foreach (var region in hud.LastWorldDigest.RegionReports)
@@ -53,6 +57,7 @@ namespace Rpg.Tests.Editor
                 {
                     ctrl.Shutdown();
                     Object.DestroyImmediate(host);
+                    SoundwellUiLocalization.SetLanguage(previousLanguage);
                 }
             }
         }
