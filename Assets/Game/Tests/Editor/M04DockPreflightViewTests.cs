@@ -27,7 +27,7 @@ namespace Rpg.Tests.Editor
                 view.AdvanceButton.onClick.Invoke();
                 Assert.That(view.Stage, Is.EqualTo(M04DockPreflightStage.VerifyVoyageRoute));
                 Assert.That(view.Dialogue.text, Does.Contain("Qi Que"));
-                Assert.That(view.Dialogue.text, Does.Contain("does not put Qi Que aboard"));
+                Assert.That(view.Dialogue.text, Does.Contain("does not put me aboard"));
                 view.AdvanceButton.onClick.Invoke();
                 Assert.That(view.Stage, Is.EqualTo(M04DockPreflightStage.VerifyPhysicalReadiness));
                 Assert.That(view.Dialogue.text, Does.Contain("reserve at least one"));

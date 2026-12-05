@@ -284,8 +284,8 @@ namespace Rpg.Soundwell
                         : "Lu Jun promised guards and a public flag. Here on the quay, that promise has to become a ship you can see.\nYou walk the jetty looking: is the escort ship here, who is piloting, how many crew are aboard, and is it an accepted flag or only a promise?";
                 case M03VoyageChoice.QiQueMerchant:
                     return zh
-                        ? "祁雀在跳板上冲你招手。领航船是她的船，船底刚补过；阿鸢蹲在舵边理缆绳，船尾拖着一条浅水接驳艇。\n祁雀：“走我的商路，可不等于祁雀本人也跟着上船。我另算钱。”\n阿鸢头也不抬，只是笑。"
-                        : "Qi Que waves to you from the gangplank. The lead ship is hers, her bottom freshly patched; A Yuan crouches by the helm coiling line, and a shallow tender trails astern.\nQi Que: \"Taking my route does not put Qi Que aboard, mind. I cost extra.\"\nA Yuan doesn't look up. He just grins.";
+                        ? "祁雀在跳板上冲你招手。领航船是她的船，船底刚补过；阿鸢蹲在舵边理缆绳，船尾拖着一条浅水接驳艇。\n祁雀：“走我的商路，可不等于我本人也跟着上船。我另算钱。”\n阿鸢头也不抬，只是笑。"
+                        : "Qi Que waves to you from the gangplank. The lead ship is hers, the hull freshly patched; A Yuan crouches by the helm coiling line, and a shallow tender trails astern.\nQi Que: \"My route, sure. That does not put me aboard, mind. I cost extra.\"\nA Yuan doesn't look up. He just grins.";
                 case M03VoyageChoice.HanQiaoOfficial:
                     return zh
                         ? "韩峤答应过第一条船。官船算不算你的，要看官署的登记盖没盖章，船工到没到。\n那几只补给箱码在栈桥边，红印很新。箱子再多，也拼不成一条船。"
