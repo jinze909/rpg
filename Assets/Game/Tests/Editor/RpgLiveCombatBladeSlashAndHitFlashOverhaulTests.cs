@@ -92,6 +92,59 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void HitFlashEndingDoesNotOverwriteANewerTargetTint()
+        {
+            var actor = new GameObject("Changing tint target", typeof(SpriteRenderer));
+            try
+            {
+                var renderer = actor.GetComponent<SpriteRenderer>();
+                renderer.color = new Color(0.40f, 0.60f, 0.85f, 1f);
+                var flash = actor.AddComponent<RpgLiveHitFlashFeedback>();
+                flash.TriggerFlash(renderer, 0.10f);
+                var newer = new Color(0.85f, 0.30f, 0.45f, 0.70f);
+                renderer.color = newer;
+                flash.StepFlash(0.20f);
+                Assert.That(flash.IsFlashing, Is.False);
+                Assert.That(renderer.color, Is.EqualTo(newer));
+            }
+            finally
+            {
+                Object.DestroyImmediate(actor);
+            }
+        }
+
+        [Test]
+        public void HitFlashRebindRestoresThePreviousRendererAndClearsOnDisable()
+        {
+            var a = new GameObject("First target", typeof(SpriteRenderer));
+            var b = new GameObject("Second target", typeof(SpriteRenderer));
+            try
+            {
+                var first = a.GetComponent<SpriteRenderer>();
+                var second = b.GetComponent<SpriteRenderer>();
+                Color firstTint = new Color(0.40f, 0.60f, 0.85f, 1f);
+                Color secondTint = new Color(0.60f, 0.20f, 0.85f, 0.65f);
+                first.color = firstTint;
+                second.color = secondTint;
+                var flash = a.AddComponent<RpgLiveHitFlashFeedback>();
+                flash.TriggerFlash(first, 0.10f);
+                flash.TriggerFlash(second, 0.10f);
+                Assert.That(first.color, Is.EqualTo(firstTint));
+                var disable = typeof(RpgLiveHitFlashFeedback).GetMethod("OnDisable",
+                    System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+                Assert.That(disable, Is.Not.Null);
+                disable.Invoke(flash, null);
+                Assert.That(flash.IsFlashing, Is.False);
+                Assert.That(second.color, Is.EqualTo(secondTint));
+            }
+            finally
+            {
+                Object.DestroyImmediate(a);
+                Object.DestroyImmediate(b);
+            }
+        }
+
+        [Test]
         public void HitFlashFeedback_FlashesTargetAndRestoresExactOriginalColor()
         {
             var targetGo = new GameObject("FlashTarget", typeof(SpriteRenderer));

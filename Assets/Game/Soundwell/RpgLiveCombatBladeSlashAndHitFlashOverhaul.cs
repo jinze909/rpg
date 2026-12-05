@@ -482,6 +482,7 @@ namespace Rpg.Soundwell
     {
         private SpriteRenderer target;
         private Color originalColor = Color.white;
+        private Color appliedColor;
         private bool hasOriginal;
         private float remaining;
 
@@ -492,28 +493,31 @@ namespace Rpg.Soundwell
             if (renderer == null)
                 return;
 
-            target = renderer;
-            if (!hasOriginal)
-            {
+            if (target != renderer)
+                Restore();
+            if (!hasOriginal || renderer.color != appliedColor)
                 originalColor = renderer.color;
-                hasOriginal = true;
-            }
 
+            target = renderer;
+            hasOriginal = true;
             remaining = Mathf.Clamp(durationSeconds, 0.04f, 0.30f);
-            target.color = new Color(1f, 0.96f, 0.84f, originalColor.a);
+            appliedColor = new Color(1f, 0.96f, 0.84f, originalColor.a);
+            target.color = appliedColor;
         }
 
         public void StepFlash(float deltaTime)
         {
-            if (remaining <= 0f || target == null)
+            if (remaining <= 0f)
                 return;
+            if (target == null)
+            {
+                Restore();
+                return;
+            }
 
             remaining -= Mathf.Max(0f, deltaTime);
             if (remaining <= 0f)
-            {
-                remaining = 0f;
                 Restore();
-            }
         }
 
         private void Update()
@@ -521,18 +525,20 @@ namespace Rpg.Soundwell
             StepFlash(Time.unscaledDeltaTime);
         }
 
-        private void OnDestroy()
-        {
-            Restore();
-        }
+        private void OnDisable() => Restore();
+
+        private void OnDestroy() => Restore();
 
         private void Restore()
         {
-            if (hasOriginal && target != null)
-            {
+            // Another presentation system may already have changed the tint.
+            // Only restore a color this flash still owns.
+            if (hasOriginal && target != null && target.color == appliedColor)
                 target.color = originalColor;
-                hasOriginal = false;
-            }
+
+            hasOriginal = false;
+            remaining = 0f;
+            target = null;
         }
     }
 }
