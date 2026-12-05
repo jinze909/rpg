@@ -210,7 +210,14 @@ namespace Rpg.Soundwell
             M01DockBeat beat = M01DockBriefingDialogue.Describe(briefing, chinese);
             heading.font = dialogue.font = advanceLabel.font = font;
             heading.text = chinese ? "临潮 · 祁雀的货栈" : "HARBOR · QI QUE'S WAREHOUSE";
-            dialogue.text = beat.Text;
+            // On location the pager starts over whenever the text changes, so
+            // after asking about a route the box reads Qi Que's terms on their
+            // own instead of paging back through her spreading the chart.
+            if (OnLocation && briefing.Stage == M01DockStage.ReviewingRoutes &&
+                briefing.InspectedLead.HasValue)
+                dialogue.text = M01DockBriefing.TermsFor(briefing.InspectedLead.Value).Describe(chinese);
+            else
+                dialogue.text = beat.Text;
             bool anyChoice = false;
             for (int i = 0; i < choices.Length; i++)
             {
