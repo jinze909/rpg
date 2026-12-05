@@ -186,7 +186,76 @@ namespace Rpg.Soundwell
                 yield return null;
             Debug.Log($"RPG_ROLE_BATTLE_VALIDATED {width}x{height} lungeDamage={before[threatened] - wounded[threatened]} " +
                 $"cancelledHowlDamage=0 singleHeavyDamage={damage}");
+            if (width == 320 && height == 800)
+            {
+                // Separate fresh encounter: preserve the full original test
+                // and reach critical HP using only player-visible commands.
+                deadline = Time.realtimeSinceStartup + 60f;
+                yield return VerifyCriticalHpWarning();
+            }
             Application.Quit(0);
+        }
+
+        private IEnumerator VerifyCriticalHpWarning()
+        {
+            stage = "critical HP battle entry";
+            Button entry = null;
+            while ((entry = GameObject.Find("Enter Soundwell button")?.GetComponent<Button>()) == null ||
+                !entry.IsInteractable())
+                yield return null;
+            yield return Click(entry);
+            while ((encounter = FindAnyObjectByType<OrkRoleEncounter>()) == null ||
+                !encounter.IsActive || encounter.View == null)
+                yield return null;
+
+            var warning = FindAnyObjectByType<RpgLiveLowHpEdgePulseWarningOverhaul>();
+            Require(warning != null && !warning.IsWarningActive && AllyHealth().All(hp => hp == 16),
+                "A fresh role battle must not start with a stale critical-HP warning.");
+
+            stage = "critical HP natural attack sequence";
+            int lungesResolved = 0;
+            while (lungesResolved < 3)
+            {
+                if (!encounter.IsActive)
+                {
+                    Fail("Battle ended before the real critical-HP route.");
+                    yield break;
+                }
+                var previousThreat = encounter.PendingThreat;
+                if (encounter.IsPresenting || encounter.Party.ChoosingRescuerIndex < 0)
+                    yield return null;
+                else
+                {
+                    int slot = encounter.Party.ChoosingRescuerIndex;
+                    // Breaker only rings the decoy on non-lunges. Support
+                    // muffles howls but never bandages. Vanguard deliberately
+                    // takes the second and third lunges for two HP apiece.
+                    bool secondary = (slot == 0 &&
+                        (previousThreat != OrkRoleEncounter.Threat.Lunge || lungesResolved > 0)) ||
+                        (slot == 1 && previousThreat != OrkRoleEncounter.Threat.Lunge);
+                    Button action = secondary ? encounter.View.SecondaryButton : encounter.View.PrimaryButton;
+                    if (action.IsInteractable())
+                        yield return Click(action);
+                    else
+                        yield return null;
+                }
+                if (previousThreat == OrkRoleEncounter.Threat.Lunge &&
+                    encounter.PendingThreat == OrkRoleEncounter.Threat.Howl)
+                    lungesResolved++;
+            }
+
+            yield return null;
+            Require(AllyHealth().Min() == 4 && warning.IsWarningActive &&
+                    Mathf.Abs(warning.CurrentHpRatio - 0.25f) < 0.001f,
+                "One uncovered and two covered lunges must produce a visible 4/16 critical warning.");
+            yield return Frame("critical-hp");
+            while (!encounter.View.RetreatButton.IsInteractable())
+                yield return null;
+            yield return Click(encounter.View.RetreatButton);
+            while (SceneManager.GetActiveScene().name != SoundwellEntrance.BootstrapSceneName)
+                yield return null;
+            Require(!warning.IsWarningActive, "The critical warning must clear on retreat.");
+            Debug.Log("RPG_ROLE_CRITICAL_HP_PRESENTATION_VALIDATED 320x800 4/16");
         }
 
         // Vanguard and breaker attack; support muffles the howl or bandages
