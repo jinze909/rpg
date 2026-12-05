@@ -359,12 +359,20 @@ namespace Rpg.Tests.Editor
                 view = new M04RosterReconciliationView(
                     root.transform, ledger, 1, _ => { }, () => { });
 
+                var canvas = root.GetComponentInChildren<Canvas>();
+                var paper = canvas.transform.Find("M04 roster reconciliation canvas panel/" +
+                    "M04 roster reconciliation canvas paper").GetComponent<UnityEngine.UI.Image>();
+                Assert.That(paper.color, Is.EqualTo(SoundwellUiTheme.DialogueBoxColor));
+                Assert.That(view.Summary.color, Is.EqualTo(SoundwellUiTheme.DefaultPaperColor));
+                Assert.That(view.SelectedDetails.color, Is.EqualTo(SoundwellUiTheme.DefaultPaperColor));
                 Assert.That(view.Summary.text, Does.Contain("pending dead-roll discrepancies: 1"));
                 Assert.That(view.SelectedDetails.text, Does.Contain("Confirmed at dock"));
+                SoundwellSmokeHost.CaptureStoryCanvas(canvas, "m04-roster-dark-readiness-en");
 
                 SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
                 Assert.That(view.Summary.text, Does.Contain("待更正阵亡差异：1"));
                 Assert.That(view.SelectedDetails.text, Does.Contain("码头已核实"));
+                SoundwellSmokeHost.CaptureStoryCanvas(canvas, "m04-roster-dark-readiness-zh");
                 Assert.That(view.FinishButton.interactable, Is.False);
             }
             finally
