@@ -14,7 +14,8 @@ namespace Rpg.Tests.Editor
             return key => values.TryGetValue(key, out int value) ? value : 0;
         }
 
-        internal static void SeedM15WithCompletedRC01AndST02(Dictionary<string, int> values)
+        internal static void SeedM15WithCompletedRC01AndST02(Dictionary<string, int> values,
+            ST02BidMode lanternBidMode = ST02BidMode.JointBidWithWrittenTerms)
         {
             Func<string, int> read = Reader(values);
             Action<string, int> write = (k, v) => values[k] = v;
@@ -64,7 +65,7 @@ namespace Rpg.Tests.Editor
             Assert.That(ST02RiverLanternsFacts.TryRecord(new ST02RiverLanternsRecord(
                 ST02InspectionFlags.All, true, true,
                 ST02TrialDisclosure.PublishToBoth,
-                ST02BidMode.JointBidWithWrittenTerms,
+                lanternBidMode,
                 ST02LockRescueMethod.BraceHullStressPoint), read, write), Is.True);
 
             Assert.That(M15FinalRollCallFacts.TryRecord(new M15FinalRollCallRecord(
@@ -74,6 +75,48 @@ namespace Rpg.Tests.Editor
                 M15SteleInscription.KeepOriginal,
                 consentedVerifiedNamesCount: 0,
                 xiaoqiCalledByNumberSeventyTwo: false), read, write), Is.True);
+        }
+
+        [TestCase(ST02BidMode.IndependentWithSubcontract, "各自署名", "sign separately", "联标", "joint bid")]
+        [TestCase(ST02BidMode.JointBidWithWrittenTerms, "一起拒绝", "refused together", "各自署名", "sign separately")]
+        public void DeskRiverLanternsLetterReflectsTheSavedBid(
+            ST02BidMode bidMode, string zhText, string enText, string forbiddenZh, string forbiddenEn)
+        {
+            var root = new GameObject("M16 River Lanterns letter variants");
+            string originalLanguage = SoundwellUiLocalization.Language;
+            try
+            {
+                var values = new Dictionary<string, int>();
+                SeedM15WithCompletedRC01AndST02(values, bidMode);
+                Func<string, int> read = Reader(values);
+                using (var host = new M16EpilogueHost(root.transform, () => true, () => true,
+                    () => M16RespectAgencyTone.RespectedOthersChoices, read, (key, value) => values[key] = value))
+                {
+                    SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                    Assert.IsTrue(host.TryOpen());
+                    var view = host.ActiveView;
+                    view.ProceedToDeskButton.onClick.Invoke();
+                    view.ReadNextLetterButton.onClick.Invoke();
+                    view.ReadNextLetterButton.onClick.Invoke();
+                    Assert.AreEqual(M16DeliveredLettersFlags.ST02RiverLanterns, view.LastReadLetter);
+                    StringAssert.Contains(zhText, view.Body.text);
+                    Assert.That(view.Body.text, Does.Not.Contain(forbiddenZh));
+                    var canvas = view.Body.GetComponentInParent<Canvas>();
+                    SoundwellSmokeHost.CaptureStoryCanvas(canvas, "m16-river-lanterns-" + bidMode + "-zh");
+
+                    SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                    StringAssert.Contains(enText, view.Body.text);
+                    Assert.That(view.Body.text, Does.Not.Contain(forbiddenEn));
+                    SoundwellSmokeHost.CaptureStoryCanvas(canvas, "m16-river-lanterns-" + bidMode + "-en");
+                    Assert.AreEqual(M16DeliveredLettersFlags.RC01ChenYan | M16DeliveredLettersFlags.ST02RiverLanterns,
+                        host.Session.LettersRead);
+                }
+            }
+            finally
+            {
+                SoundwellUiLocalization.SetLanguage(originalLanguage);
+                UnityEngine.Object.DestroyImmediate(root);
+            }
         }
 
         [Test]
