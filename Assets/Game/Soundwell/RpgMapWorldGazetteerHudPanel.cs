@@ -40,6 +40,10 @@ namespace Rpg.Soundwell
         private readonly Button _toggleRouteButton;
         private readonly Button _clearSearchButton;
         private readonly Button _closeButton;
+        private readonly GameObject _searchPager;
+        private readonly Button _previousPageButton;
+        private readonly Button _nextPageButton;
+        private readonly Text _pageLabel;
         private readonly Font _font;
         private readonly List<GameObject> _spawnedRows = new List<GameObject>();
         private List<RpgMapRegionGazetteerCard> _lastCards = new List<RpgMapRegionGazetteerCard>();
@@ -48,6 +52,7 @@ namespace Rpg.Soundwell
         private bool _filterActiveMapOnly;
         private bool _preferSafestRoute;
         private int _lastSearchHitCount;
+        private int _searchPage;
         private int _averageCompletionPercent;
         private bool _visible;
         private bool _disposed;
@@ -157,6 +162,23 @@ namespace Rpg.Soundwell
             _rowsRect = rowsRect;
             _rowContainer = rowsGo.transform;
 
+            var pager = new GameObject("GazetteerSearchPager", typeof(RectTransform));
+            pager.transform.SetParent(modal.transform, false);
+            var pagerRect = (RectTransform)pager.transform;
+            pagerRect.anchorMin = new Vector2(0.04f, 0.143f);
+            pagerRect.anchorMax = new Vector2(0.96f, 0.178f);
+            pagerRect.offsetMin = pagerRect.offsetMax = Vector2.zero;
+            _searchPager = pager;
+            _previousPageButton = CreateActionButton(pager.transform, "PreviousSearchPage",
+                new Vector2(0.16f, 0f), new Vector2(0.39f, 1f), "上一页", _font,
+                () => TurnSearchPage(-1, _previousPageButton));
+            _nextPageButton = CreateActionButton(pager.transform, "NextSearchPage",
+                new Vector2(0.61f, 0f), new Vector2(0.84f, 1f), "下一页", _font,
+                () => TurnSearchPage(1, _nextPageButton));
+            _pageLabel = CreateText(pager.transform, "SearchPageLabel",
+                new Vector2(0.39f, 0f), new Vector2(0.61f, 1f), _font, 12,
+                TextAnchor.MiddleCenter, Color.white);
+
             _toggleScopeButton = CreateActionButton(
                 modal.transform, "ToggleSearchScopeButton",
                 new Vector2(0.04f, 0.05f), new Vector2(0.29f, 0.13f),
@@ -169,6 +191,7 @@ namespace Rpg.Soundwell
                     }
 
                     _filterActiveMapOnly = !_filterActiveMapOnly;
+                    _searchPage = 0;
                     Refresh();
                 });
 
@@ -198,6 +221,7 @@ namespace Rpg.Soundwell
                     }
 
                     _searchQuery = string.Empty;
+                    _searchPage = 0;
                     _keywordInput.SetTextWithoutNotify(string.Empty);
                     Refresh();
                 });
@@ -301,6 +325,7 @@ namespace Rpg.Soundwell
             }
 
             _searchQuery = keywordZh ?? string.Empty;
+            _searchPage = 0;
             _keywordInput.SetTextWithoutNotify(_searchQuery);
             if (filterActiveMapOnly.HasValue)
             {
@@ -394,6 +419,7 @@ namespace Rpg.Soundwell
 
             if (_activeTab == RpgMapGazetteerHudTab.RegionOverview)
             {
+                _searchPager.SetActive(false);
                 _statusText.text = "当前所在：" + facade.Session.Host.Layout.Spec.DisplayNameZh +
                                    "｜共收录 4 处 world-map 巨幅区域" +
                                    (_preferSafestRoute ? "｜路径：避险优先" : "｜路径：最短耗时");
@@ -435,10 +461,19 @@ namespace Rpg.Soundwell
 
                 const float rowHeight = 20f;
                 const float spacing = 2f;
-                int shown = Math.Min(hits.Count, MaxDisplayedSearchRows);
+                int pageCount = Math.Max(1, 1 + (hits.Count - 1) / MaxDisplayedSearchRows);
+                _searchPage = Mathf.Clamp(_searchPage, 0, pageCount - 1);
+                _searchPager.SetActive(pageCount > 1);
+                _pageLabel.text = "第 " + (_searchPage + 1) + " / " + pageCount + " 页";
+                _previousPageButton.interactable = _searchPage > 0;
+                _nextPageButton.interactable = _searchPage + 1 < pageCount;
+                SetButtonColor(_previousPageButton, _previousPageButton.interactable);
+                SetButtonColor(_nextPageButton, _nextPageButton.interactable);
+                int first = _searchPage * MaxDisplayedSearchRows;
+                int shown = Math.Min(hits.Count - first, MaxDisplayedSearchRows);
                 for (int i = 0; i < shown; i++)
                 {
-                    RpgMapGazetteerSearchHit h = hits[i];
+                    RpgMapGazetteerSearchHit h = hits[first + i];
                     string state = h.IsCompleted ? "[已完成] " : string.Empty;
                     string line = state + "[" + h.MapDisplayNameZh + "] " + h.TitleZh + "｜" + h.DetailZh;
                     Color rowColor = h.IsCompleted
@@ -461,6 +496,14 @@ namespace Rpg.Soundwell
             _visible = false;
             ClearRows();
             DestroySafe(_rootObject);
+        }
+
+        private void TurnSearchPage(int delta, Button button)
+        {
+            if (_activeTab != RpgMapGazetteerHudTab.SearchResults || !CanClick(button))
+                return;
+            _searchPage += delta;
+            Refresh();
         }
 
         private bool CanClick(Button button)
