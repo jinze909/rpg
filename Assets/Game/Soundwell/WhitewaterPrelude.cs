@@ -522,10 +522,10 @@ namespace Rpg.Soundwell
                 EnglishCopy("s00.speaker.han_qiao"), ChineseCopy("s00.speaker.han_qiao"),
                 "Ma Xiaoliu", "马小六", "Cook", "炊事兵");
             pager.SpeakerPages = true;
-            // Pad B / Esc on the next-page control leaves S00 like every
-            // other S00 control.
+            // Paging now supplies a focused control even during committed
+            // walk beats. Route Cancel through their existing pause guard.
             pager.NextButton.gameObject.AddComponent<SoundwellActionMenuCancelHandler>()
-                .Initialize(Close);
+                .Initialize(RequestStageExit);
             for (int i = 0; i < choices.Length; i++)
             {
                 int choice = i;
