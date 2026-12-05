@@ -1,0 +1,113 @@
+using NUnit.Framework;
+using Rpg.Soundwell;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace Rpg.Tests.Editor
+{
+    public sealed class RpgLiveTitleEmblemAndAtmosphereVignetteOverhaulTests
+    {
+        [Test]
+        public void EnhanceTitleHeading_AddsShadowOutlineAndPointFilteredBrassCrest_AndIsIdempotent()
+        {
+            var root = new GameObject("TitleHeadingTestRoot", typeof(RectTransform), typeof(Canvas));
+            try
+            {
+                var titleGo = new GameObject("Soundwell entry title", typeof(RectTransform), typeof(Text));
+                titleGo.transform.SetParent(root.transform, false);
+                var text = titleGo.GetComponent<Text>();
+                text.fontSize = 36;
+                text.text = "归来";
+
+                Assert.That(RpgLiveTitleEmblemAndAtmosphereVignetteOverhaul.IsTitleLogoHeading(text), Is.True);
+                Assert.That(RpgLiveTitleEmblemAndAtmosphereVignetteOverhaul.EnhanceTitleHeading(text), Is.True);
+
+                Assert.That(titleGo.GetComponent<Shadow>(), Is.Not.Null);
+                Assert.That(titleGo.GetComponent<Outline>(), Is.Not.Null);
+
+                Transform crest = titleGo.transform.Find(RpgLiveTitleEmblemAndAtmosphereVignetteOverhaul.TitleCrestName);
+                Assert.That(crest, Is.Not.Null);
+                var crestImg = crest.GetComponent<Image>();
+                Assert.That(crestImg.raycastTarget, Is.False);
+                Assert.That(crestImg.sprite.texture.filterMode, Is.EqualTo(FilterMode.Point));
+
+                // Second call must be idempotent.
+                Assert.That(RpgLiveTitleEmblemAndAtmosphereVignetteOverhaul.EnhanceTitleHeading(text), Is.False);
+            }
+            finally
+            {
+                Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
+        public void IsTitleLogoHeading_SkipsButtonLabelsAndSmallSubtitles()
+        {
+            var root = new GameObject("TitleFilterTestRoot", typeof(RectTransform), typeof(Canvas));
+            try
+            {
+                var btnGo = new GameObject("TitleButton", typeof(RectTransform), typeof(Image), typeof(Button));
+                btnGo.transform.SetParent(root.transform, false);
+                var btnTextGo = new GameObject("Title", typeof(RectTransform), typeof(Text));
+                btnTextGo.transform.SetParent(btnGo.transform, false);
+                var btnText = btnTextGo.GetComponent<Text>();
+                btnText.fontSize = 32;
+
+                var subGo = new GameObject("Title subtitle", typeof(RectTransform), typeof(Text));
+                subGo.transform.SetParent(root.transform, false);
+                var subText = subGo.GetComponent<Text>();
+                subText.fontSize = 28;
+
+                Assert.That(RpgLiveTitleEmblemAndAtmosphereVignetteOverhaul.IsTitleLogoHeading(btnText), Is.False);
+                Assert.That(RpgLiveTitleEmblemAndAtmosphereVignetteOverhaul.IsTitleLogoHeading(subText), Is.False);
+            }
+            finally
+            {
+                Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
+        public void ExplorationVignette_StartsHidden_UsesNonBlockingCanvas_AndTogglesCleanly()
+        {
+            var hostGo = new GameObject("VignetteHostTest");
+            try
+            {
+                var overhaul = hostGo.AddComponent<RpgLiveTitleEmblemAndAtmosphereVignetteOverhaul>();
+                overhaul.EnsureVignetteOverlay();
+
+                Assert.That(overhaul.VignetteCanvas, Is.Not.Null);
+                Assert.That(overhaul.VignetteCanvas.sortingOrder,
+                    Is.EqualTo(RpgLiveTitleEmblemAndAtmosphereVignetteOverhaul.VignetteSortingOrder));
+                Assert.That(overhaul.VignetteCanvas.GetComponent<RectTransform>(), Is.Not.Null);
+                Assert.That(overhaul.VignetteCanvas.GetComponent<GraphicRaycaster>(), Is.Null);
+                Assert.That(overhaul.IsVignetteVisible, Is.False);
+
+                overhaul.SetExplorationVignetteState(true, RpgLiveAtmosphereMood.MineCampAmber);
+                Assert.That(overhaul.IsVignetteVisible, Is.True);
+
+                RawImage raw = overhaul.VignetteCanvas.GetComponentInChildren<RawImage>(true);
+                Assert.That(raw.raycastTarget, Is.False);
+                Assert.That(raw.texture.filterMode, Is.EqualTo(FilterMode.Point));
+
+                overhaul.SetExplorationVignetteState(false, RpgLiveAtmosphereMood.HarborNightDusk);
+                Assert.That(overhaul.IsVignetteVisible, Is.False);
+            }
+            finally
+            {
+                Object.DestroyImmediate(hostGo);
+            }
+        }
+
+        [Test]
+        public void ResolveMood_MapsRegionSceneNamesDeterministically()
+        {
+            Assert.That(RpgLiveTitleEmblemAndAtmosphereVignetteOverhaul.ResolveMood("M06MineCamp"),
+                Is.EqualTo(RpgLiveAtmosphereMood.MineCampAmber));
+            Assert.That(RpgLiveTitleEmblemAndAtmosphereVignetteOverhaul.ResolveMood("LinchaoSquare"),
+                Is.EqualTo(RpgLiveAtmosphereMood.LinchaoTwilight));
+            Assert.That(RpgLiveTitleEmblemAndAtmosphereVignetteOverhaul.ResolveMood("SoundwellHarbor"),
+                Is.EqualTo(RpgLiveAtmosphereMood.HarborNightDusk));
+        }
+    }
+}
