@@ -137,7 +137,7 @@ namespace Rpg.Soundwell
 
         public static bool IsDialoguePanelCandidate(GameObject candidate)
         {
-            if (candidate == null)
+            if (candidate == null || IsGeneratedOrnament(candidate.transform))
                 return false;
 
             if (candidate.GetComponent<Button>() != null || candidate.GetComponent<Selectable>() != null)
@@ -156,9 +156,20 @@ namespace Rpg.Soundwell
             return false;
         }
 
+        private static bool IsGeneratedOrnament(Transform candidate)
+        {
+            for (Transform current = candidate; current != null; current = current.parent)
+            {
+                if (current.name == TrimObjectName || current.name == CaretObjectName)
+                    return true;
+            }
+
+            return false;
+        }
+
         public static bool AttachDialogueOrnament(RectTransform panelRect)
         {
-            if (panelRect == null || panelRect.Find(TrimObjectName) != null)
+            if (panelRect == null || IsGeneratedOrnament(panelRect) || panelRect.Find(TrimObjectName) != null)
                 return false;
 
             // Ornamental 9-slice brass corner trim matching panel bounds without altering parent RectTransform.
