@@ -326,6 +326,9 @@ namespace Rpg.Tests.Editor
                     var button = canvas.transform.Find("BestiaryModalBox/DossierRows/DossierRow_" +
                         markerId + "/StudyButton").GetComponent<UnityEngine.UI.Button>();
                     var action = button.onClick;
+                    var close = canvas.transform.Find("BestiaryModalBox/CloseBestiaryButton")
+                        .GetComponent<Button>();
+                    SoundwellSmokeHost.CaptureStoryCanvas(canvas, "map-bestiary-close-footer-zh");
                     int initialSilver = facade.BountyAndSupply.SaltSilverBalance;
                     int remaining = panel.RemainingStudySilver;
                     int total = panel.TotalDossierCount;
@@ -334,6 +337,8 @@ namespace Rpg.Tests.Editor
                     Assert.Greater(remaining, 0);
 
                     canvas.enabled = false;
+                    close.onClick.Invoke();
+                    Assert.IsTrue(panel.IsVisible, "A disabled canvas cannot close through its old callback.");
                     Assert.IsTrue(button.IsInteractable());
                     action.Invoke();
                     Assert.IsFalse(panel.TryClickStudyDossier(markerId));
@@ -371,6 +376,10 @@ namespace Rpg.Tests.Editor
                     Assert.IsFalse(panel.TryStudyAllUnstudied(out _, out _));
                     action.Invoke();
                     Assert.AreEqual(initialSilver + remaining, facade.BountyAndSupply.SaltSilverBalance);
+                    close.onClick.Invoke();
+                    Assert.IsFalse(panel.IsVisible);
+                    Assert.AreEqual(initialSilver + remaining, facade.BountyAndSupply.SaltSilverBalance,
+                        "Closing the panel cannot settle an extra study reward.");
                 }
             }
             finally
