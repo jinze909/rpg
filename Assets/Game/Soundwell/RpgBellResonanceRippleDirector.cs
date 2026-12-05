@@ -75,7 +75,7 @@ namespace Rpg.Soundwell
 
         public RpgBellResonanceRippleDirector(Transform parent = null, int sortingOrder = DefaultSortingOrder)
         {
-            _rootObject = new GameObject("RpgBellResonanceRippleDirector");
+            _rootObject = new GameObject("RpgBellResonanceRippleDirector", typeof(RectTransform));
             if (parent != null)
             {
                 _rootObject.transform.SetParent(parent, false);
