@@ -147,27 +147,11 @@ namespace Rpg.Soundwell
             {
                 if (ActiveRippleCount > 0)
                     ClearActiveRipples();
+                hasLastStepPos = false;
                 return;
             }
 
-            if (trackedMover != null)
-            {
-                Vector3 currentPos = trackedMover.transform.position;
-                if (!hasLastStepPos)
-                {
-                    lastStepPos = currentPos;
-                    hasLastStepPos = true;
-                }
-                else if (Vector2.Distance(currentPos, lastStepPos) >= StepDistanceThreshold)
-                {
-                    lastStepPos = currentPos;
-                    if (IsPointOnWetSurface(currentPos))
-                    {
-                        Vector3 footPos = new Vector3(currentPos.x, currentPos.y - 0.18f, currentPos.z);
-                        SpawnRipple(footPos);
-                    }
-                }
-            }
+            TrackFootstep(trackedMover);
 
             if (pool.Count == 0)
                 return;
@@ -175,6 +159,34 @@ namespace Rpg.Soundwell
             float dt = Mathf.Min(Time.unscaledDeltaTime, 0.15f);
             if (dt > 0f)
                 StepRipples(dt);
+        }
+
+        private void TrackFootstep(PartyMovement2D movement)
+        {
+            // PartyMovement2D lives on the fixed trial host in Soundwell.
+            // Its configured Rigidbody2D actor, not the host, takes footsteps.
+            var leader = movement != null ? movement.LeaderVisualActor : null;
+            if (leader == null)
+            {
+                hasLastStepPos = false;
+                return;
+            }
+
+            Vector3 current = leader.transform.position;
+            if (!hasLastStepPos)
+            {
+                lastStepPos = current;
+                hasLastStepPos = true;
+                return;
+            }
+
+            if (Vector2.Distance(current, lastStepPos) < StepDistanceThreshold)
+                return;
+
+            lastStepPos = current;
+            Vector3 foot = new Vector3(current.x, current.y - 0.18f, current.z);
+            if (IsPointOnWetSurface(foot))
+                SpawnRipple(foot);
         }
 
         public static bool IsWetSurfaceName(string objectName)
@@ -280,17 +292,21 @@ namespace Rpg.Soundwell
 
         private void RefreshSceneTracking()
         {
-            trackedMover = FindFirstObjectByType<PartyMovement2D>();
+            var nextMover = FindFirstObjectByType<PartyMovement2D>();
+            if (trackedMover != nextMover)
+                hasLastStepPos = false;
+            trackedMover = nextMover;
             cachedWetBounds.Clear();
-            if (trackedMover == null)
+            var leader = trackedMover != null ? trackedMover.LeaderVisualActor : null;
+            if (leader == null)
                 return;
 
             Renderer[] renderers = FindObjectsByType<Renderer>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
             for (int i = 0; i < renderers.Length; i++)
             {
                 Renderer r = renderers[i];
-                if (r != null && IsWetSurfaceName(r.gameObject.name) &&
-                    r.transform.parent != transform)
+                if (r != null && r.gameObject.scene == leader.scene && IsWetSurfaceName(r.gameObject.name) &&
+                    !r.transform.IsChildOf(transform))
                 {
                     cachedWetBounds.Add(r.bounds);
                 }
