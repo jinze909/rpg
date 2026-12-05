@@ -71,10 +71,20 @@ namespace Rpg.Soundwell
 
         private void RefreshDistrictBadge()
         {
-            if (districtPlate == null || World == null || World.IsDisposed)
+            if (districtPlate == null)
                 return;
 
-            string name = IsHolding ? string.Empty : DistrictAt(World.Map.StageToWorld(
+            // The stage can disappear before the HUD is released. Never keep a
+            // district label visible over an absent world or recovered flat stage.
+            LinchaoSquareWorld world = World;
+            if (world == null || world.IsDisposed || world.Map == null)
+            {
+                if (districtPlate.gameObject.activeSelf)
+                    districtPlate.gameObject.SetActive(false);
+                return;
+            }
+
+            string name = IsHolding ? string.Empty : DistrictAt(world.Map.StageToWorld(
                 new Vector2(WalkerPosition.x, LaneY + WalkerPosition.y)));
             bool visible = !string.IsNullOrEmpty(name);
             if (districtPlate.gameObject.activeSelf != visible)

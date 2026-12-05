@@ -22,16 +22,33 @@ namespace Rpg.Soundwell
         private readonly Font _font;
         private RpgMapTravelRiskLevel _lastRiskLevel;
         private bool _lastRecommendCampfireRest;
-        private RpgMapWorldWeatherDigest _lastWorldDigest;
+        private readonly RpgMapAtmosphereSnapshot[] _digestSnapshots =
+            new RpgMapAtmosphereSnapshot[RpgExpandedWorldScale.AllSpecs.Count];
+        private RpgMapTravelAdvisoryReport _currentReport;
+        private RpgMapAtmosphereSnapshot _currentSnapshot;
+        private float _digestElapsedSeconds;
+        private RpgMapWorldWeatherDigest? _lastWorldDigest;
         private bool _disposed;
 
         public bool IsDisposed => _disposed || _rootObject == null;
         public RpgMapTravelRiskLevel LastRiskLevel => _lastRiskLevel;
         public bool LastRecommendCampfireRest => _lastRecommendCampfireRest;
-        public RpgMapWorldWeatherDigest LastWorldDigest => _lastWorldDigest;
-        public int HazardousRegionCount => _lastWorldDigest.HazardousRegionCount;
-        public RpgWorldMapId SafestRegionMapId => _lastWorldDigest.SafestMapId;
-        public string WorldBulletinText => _lastWorldDigest.WorldBulletinZh ?? string.Empty;
+        public RpgMapWorldWeatherDigest LastWorldDigest
+        {
+            get
+            {
+                if (!_lastWorldDigest.HasValue)
+                {
+                    _lastWorldDigest = RpgMapWeatherTravelAdvisoryService.BuildWorldWeatherDigest(
+                        _digestSnapshots, _digestElapsedSeconds, _currentReport);
+                }
+
+                return _lastWorldDigest.Value;
+            }
+        }
+        public int HazardousRegionCount => LastWorldDigest.HazardousRegionCount;
+        public RpgWorldMapId SafestRegionMapId => LastWorldDigest.SafestMapId;
+        public string WorldBulletinText => LastWorldDigest.WorldBulletinZh ?? string.Empty;
         public string RiskLabelText => _riskPillText != null ? _riskPillText.text : string.Empty;
         public string AdvisoryText => _advisoryText != null ? _advisoryText.text : string.Empty;
         public string AmbientForecastText => _ambientForecastText != null ? _ambientForecastText.text : string.Empty;
@@ -97,6 +114,7 @@ namespace Rpg.Soundwell
                 new Color(0.78f, 0.88f, 0.96f, 1f));
 
             Refresh(0f);
+            SoundwellUiLocalization.Changed += RenderCurrentReport;
         }
 
         public void Refresh(float elapsedSeconds = 0f)
@@ -107,42 +125,50 @@ namespace Rpg.Soundwell
             }
 
             RpgMapGrandRuntimeFacade facade = _bootstrapper.Driver.Facade;
-            _lastWorldDigest =
-                RpgMapWeatherTravelAdvisoryService.BuildWorldWeatherDigest(facade.Atmosphere, elapsedSeconds);
+            RpgWorldMapId currentMapId = facade.CurrentMapId;
+            RpgMapAtmosphereSnapshot currentSnapshot = null;
 
-            // Refresh runs every input frame. Reuse the current region's report
-            // rather than rebuilding its snapshot, advisory text and ambient windows.
-            RpgMapTravelAdvisoryReport report = default;
-            bool foundCurrentRegion = false;
-            for (int i = 0; i < _lastWorldDigest.RegionReports.Count; i++)
+            // Store the frame's weather and time, not the live service: a bulletin
+            // requested later must still describe the last refresh.
+            var specs = RpgExpandedWorldScale.AllSpecs;
+            for (int i = 0; i < specs.Count; i++)
             {
-                RpgMapTravelAdvisoryReport candidate = _lastWorldDigest.RegionReports[i];
-                if (candidate.MapId != facade.CurrentMapId)
+                RpgMapAtmosphereSnapshot snapshot = facade.Atmosphere.GetSnapshot(specs[i].MapId);
+                _digestSnapshots[i] = snapshot;
+                if (snapshot.MapId == currentMapId)
                 {
-                    continue;
+                    currentSnapshot = snapshot;
                 }
-
-                report = candidate;
-                foundCurrentRegion = true;
-                break;
             }
 
-            // Preserve the original behavior if a future map is outside the digest.
-            if (!foundCurrentRegion)
-            {
-                report = RpgMapWeatherTravelAdvisoryService.BuildAdvisory(
-                    facade.Atmosphere.GetSnapshot(facade.CurrentMapId), elapsedSeconds);
-            }
+            // The visible badge needs only the current region's full forecast.
+            currentSnapshot = currentSnapshot ?? facade.Atmosphere.GetSnapshot(currentMapId);
+            RpgMapTravelAdvisoryReport report =
+                RpgMapWeatherTravelAdvisoryService.BuildAdvisory(currentSnapshot, elapsedSeconds);
+            _currentReport = report;
+            _currentSnapshot = currentSnapshot;
+            _digestElapsedSeconds = elapsedSeconds;
+            _lastWorldDigest = null;
 
             _lastRiskLevel = report.RiskLevel;
             _lastRecommendCampfireRest = report.RecommendCampfireRest;
-            _riskPillText.text = report.RiskLabelZh;
-            _riskPillImage.color = ResolveRiskColor(report.RiskLevel);
-            _advisoryText.text = report.TacticalAdvisoryZh;
+            RenderCurrentReport();
+        }
 
-            if (!RpgMapWeatherTravelAdvisoryService.IsValidAmbientClock(elapsedSeconds))
+        private void RenderCurrentReport()
+        {
+            if (IsDisposed || _bootstrapper.IsDisposed || _currentSnapshot == null)
+                return;
+
+            bool chinese = SoundwellUiLocalization.Language == SoundwellUiLocalization.Chinese;
+            RpgMapTravelAdvisoryReport report = _currentReport;
+            _riskPillText.text = chinese ? report.RiskLabelZh : EnglishRisk(report.RiskLevel);
+            _riskPillImage.color = ResolveRiskColor(report.RiskLevel);
+            _advisoryText.text = chinese ? report.TacticalAdvisoryZh : EnglishAdvisory(_currentSnapshot, report);
+
+            if (!RpgMapWeatherTravelAdvisoryService.IsValidAmbientClock(_digestElapsedSeconds))
             {
-                _ambientForecastText.text = "异象预测暂不可用";
+                _ambientForecastText.text = chinese ? "异象预测暂不可用" : "Event forecast unavailable";
             }
             else if (report.AmbientWindows.Count > 0)
             {
@@ -162,11 +188,14 @@ namespace Rpg.Soundwell
                 string stateText = best.IsCurrentlyActive
                     ? "异象激活中（剩余 " + sec + "s）："
                     : "下次异象（" + sec + "s 后）：";
-                _ambientForecastText.text = stateText + best.CaptionZh;
+                _ambientForecastText.text = chinese
+                    ? stateText + best.CaptionZh
+                    : (best.IsCurrentlyActive ? "Active (" + sec + "s left): " : "In " + sec + "s: ") +
+                      EnglishAmbient(best.Kind);
             }
             else
             {
-                _ambientForecastText.text = "当前区域无周期环境异象";
+                _ambientForecastText.text = chinese ? "当前区域无周期环境异象" : "No recurring events in this region";
             }
         }
 
@@ -178,8 +207,47 @@ namespace Rpg.Soundwell
             }
 
             _disposed = true;
+            SoundwellUiLocalization.Changed -= RenderCurrentReport;
             DestroySafe(_rootObject);
         }
+
+        private static string EnglishRisk(RpgMapTravelRiskLevel risk) => risk switch
+        {
+            RpgMapTravelRiskLevel.Hazardous => "High risk",
+            RpgMapTravelRiskLevel.Caution => "Caution",
+            RpgMapTravelRiskLevel.StealthAdvantage => "Stealth window",
+            _ => "Safe"
+        };
+
+        private static string EnglishAdvisory(RpgMapAtmosphereSnapshot snapshot, RpgMapTravelAdvisoryReport report)
+        {
+            string weather = snapshot.Weather switch
+            {
+                RpgMapWeatherKind.MistFog => "Fog",
+                RpgMapWeatherKind.RainDrizzle => "Drizzle",
+                RpgMapWeatherKind.GaleStorm => "Gale",
+                RpgMapWeatherKind.AshHaze => "Ash haze",
+                _ => "Clear"
+            };
+            string advice = report.RecommendCampfireRest ? "Rest at a campfire until dawn." : report.RiskLevel switch
+            {
+                RpgMapTravelRiskLevel.StealthAdvantage => "Poor patrol visibility favors stealth.",
+                RpgMapTravelRiskLevel.Caution => "Pack rations and a lantern.",
+                _ => "Good conditions for travel."
+            };
+            return weather + ": " + advice + " " + report.NextPhase + " in " +
+                report.MinutesUntilNextPhase + " min.";
+        }
+
+        private static string EnglishAmbient(RpgAmbientMicroEventKind kind) => kind switch
+        {
+            RpgAmbientMicroEventKind.EchoTremor => "Echo tremor",
+            RpgAmbientMicroEventKind.TideSurge => "Tide surge",
+            RpgAmbientMicroEventKind.FogGust => "Fog gust",
+            RpgAmbientMicroEventKind.LanternShift => "Lantern shift",
+            RpgAmbientMicroEventKind.KilnPlume => "Kiln plume",
+            _ => "Local event"
+        };
 
         private static Color ResolveRiskColor(RpgMapTravelRiskLevel level)
         {

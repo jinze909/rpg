@@ -9,6 +9,50 @@ namespace Rpg.Tests.Editor
     public sealed class SoundwellUiThemeTests
     {
         [Test]
+        public void CompactBattleTargetsReach26PixelsWithoutEnteringTheWorld()
+        {
+            var growth = typeof(SoundwellView).GetMethod("CompactBattleRowGrowth",
+                System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic);
+            Assert.That(growth, Is.Not.Null);
+            foreach (float scale in new[] { 320f / 960f, 480f / 960f, 640f / 960f })
+            {
+                float available = (800f - 540f * scale) / (2f * scale);
+                float taller = (float)growth.Invoke(null, new object[] { true, scale, available });
+                Assert.That((38f + taller) * scale, Is.EqualTo(26f).Within(0.001f));
+                Assert.That(266f + 4f * taller + 12f, Is.LessThanOrEqualTo(available));
+            }
+        }
+
+        [Test]
+        public void CompactBattleTargetsUseSpareWidthWithoutOverlappingTheirNeighbors()
+        {
+            var widthCap = typeof(SoundwellView).GetMethod("BattleButtonWidthCap",
+                System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic);
+            Assert.That(widthCap, Is.Not.Null);
+            foreach (float scale in new[] { 320f / 960f, 480f / 960f, 640f / 960f })
+            {
+                float commandWidth = (float)widthCap.Invoke(null, new object[] { 116f, 84f, scale, true });
+                float directionWidth = (float)widthCap.Invoke(null, new object[] { 88f, 56f, scale, true });
+                float confirmWidth = (float)widthCap.Invoke(null, new object[] { 151f, 100f, scale, true });
+                Assert.That(commandWidth * scale, Is.GreaterThanOrEqualTo(83.999f));
+                Assert.That(commandWidth * 3f + 16f, Is.LessThan(936f));
+                Assert.That(directionWidth * 4f + 18f, Is.LessThan(936f));
+                Assert.That(confirmWidth * 2f + 31f, Is.LessThan(936f));
+            }
+            Assert.That(widthCap.Invoke(null, new object[] { 146f, 84f, 1f / 3f, false }), Is.EqualTo(146f));
+        }
+
+        [Test]
+        public void CompactBattleTargetsDoNotGrowInTightOrLandscapeViews()
+        {
+            var growth = typeof(SoundwellView).GetMethod("CompactBattleRowGrowth",
+                System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic);
+            Assert.That(growth, Is.Not.Null);
+            Assert.That(growth.Invoke(null, new object[] { true, 1f / 3f, 300f }), Is.EqualTo(0f));
+            Assert.That(growth.Invoke(null, new object[] { false, 1f / 3f, 900f }), Is.EqualTo(0f));
+        }
+
+        [Test]
         public void CreateOverlayCanvasConfiguresStandardResolutionAndSafeTeardown()
         {
             var root = new GameObject("UiTheme canvas test");
@@ -191,6 +235,27 @@ namespace Rpg.Tests.Editor
             {
                 SoundwellUiTheme.SafeDestroyCanvas(canvasObject);
                 UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
+        public void CompactRetreatCaptionKeepsItsWholeShortcutOnTheSecondLine()
+        {
+            var formatter = typeof(SoundwellView).GetMethod("FormatBattleRetreatCaption",
+                System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic);
+            Assert.That(formatter, Is.Not.Null);
+
+            var cases = new (string Caption, bool Compact, string Expected)[]
+            {
+                ("RETREAT [Esc / B]", true, "RETREAT\n[Esc / B]"),
+                ("撤退 [Esc / B]", true, "撤退\n[Esc / B]"),
+                ("RETREAT [Esc / B]", false, "RETREAT [Esc / B]"),
+                ("撤退", true, "撤退"),
+            };
+            foreach (var scenario in cases)
+            {
+                Assert.That(formatter.Invoke(null, new object[] { scenario.Caption, scenario.Compact }),
+                    Is.EqualTo(scenario.Expected), scenario.Caption);
             }
         }
     }

@@ -1,12 +1,108 @@
 using NUnit.Framework;
 using Rpg.Soundwell;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 namespace Rpg.Tests.Editor
 {
     public sealed class RpgMapQuickMenuDockHudTests
     {
+        [Test]
+        public void QuickMenuDockCaptionsFollowSavedWorldKeyboardRemaps()
+        {
+            var host = new GameObject("Dock remapped captions");
+            var ctrl = host.AddComponent<RpgMapPlayModeController>();
+            const string prefs = "rpg.soundwell.input.binding-overrides.v1";
+            bool hadPrefs = PlayerPrefs.HasKey(prefs);
+            string originalPrefs = PlayerPrefs.GetString(prefs, string.Empty);
+            string originalLanguage = SoundwellUiLocalization.Language;
+            InputAction journal = null;
+            int bindingIndex = -1;
+            string originalOverride = null;
+            try
+            {
+                ctrl.Initialize(overrideMap: RpgWorldMapId.Soundwell,
+                    saveStorage: new RpgMapInMemorySaveSlotStorage(),
+                    overrideTileSlices: new Sprite[] { null });
+                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                var label = host.transform.Find(
+                    "MapPlayModeUiRoot/MapQuickMenuDockHud/QuickMenuDockPanel/DockBtn_QuestJournal")
+                    .GetComponentInChildren<Text>();
+                var asset = Resources.Load<InputActionAsset>("Input/SoundwellControls");
+                journal = asset.FindActionMap("World", true).FindAction("ModalQuestJournal", true);
+                for (int i = 0; i < journal.bindings.Count; i++)
+                    if (journal.bindings[i].path == "<Keyboard>/j")
+                    {
+                        bindingIndex = i;
+                        break;
+                    }
+                Assert.GreaterOrEqual(bindingIndex, 0);
+                originalOverride = journal.bindings[bindingIndex].overridePath;
+
+                journal.ApplyBindingOverride(bindingIndex, "<Keyboard>/f7");
+                SoundwellInputAdapter.SaveBindingOverrides();
+                Assert.AreEqual("Log[" + journal.GetBindingDisplayString(bindingIndex) + "]", label.text);
+                Assert.That(label.text, Does.Not.Contain("[J]"));
+
+                journal.ApplyBindingOverride(bindingIndex, string.Empty);
+                SoundwellInputAdapter.SaveBindingOverrides();
+                Assert.AreEqual("Log", label.text, "An unbound keyboard key must not show the obsolete shortcut.");
+                Assert.IsTrue(ctrl.QuickMenuDockHud.TryClickModalButton(RpgMapModalKind.QuestJournal));
+            }
+            finally
+            {
+                if (journal != null && bindingIndex >= 0)
+                {
+                    if (originalOverride == null) journal.RemoveBindingOverride(bindingIndex);
+                    else journal.ApplyBindingOverride(bindingIndex, originalOverride);
+                }
+                if (hadPrefs) PlayerPrefs.SetString(prefs, originalPrefs);
+                else PlayerPrefs.DeleteKey(prefs);
+                PlayerPrefs.Save();
+                SoundwellUiLocalization.SetLanguage(originalLanguage);
+                ctrl.Shutdown();
+                Object.DestroyImmediate(host);
+            }
+        }
+
+        [Test]
+        public void QuickMenuDockKeepsOnlyTheCurrentModalHighlightedAcrossIdleFrames()
+        {
+            var host = new GameObject("DockActivePalette");
+            var ctrl = host.AddComponent<RpgMapPlayModeController>();
+            try
+            {
+                ctrl.Initialize(overrideMap: RpgWorldMapId.Soundwell,
+                    saveStorage: new RpgMapInMemorySaveSlotStorage(),
+                    overrideTileSlices: new Sprite[] { null });
+                var panel = host.transform.Find("MapPlayModeUiRoot/MapQuickMenuDockHud/QuickMenuDockPanel");
+                var atlas = panel.Find("DockBtn_WorldAtlas").GetComponent<Image>();
+                var bestiary = panel.Find("DockBtn_Bestiary").GetComponent<Image>();
+                Color idle = atlas.color;
+                Assert.That(bestiary.color, Is.EqualTo(idle));
+
+                Assert.That(ctrl.QuickMenuDockHud.TryClickModalButton(RpgMapModalKind.WorldAtlas), Is.True);
+                Color active = atlas.color;
+                Assert.That(active, Is.Not.EqualTo(idle));
+                Assert.That(bestiary.color, Is.EqualTo(idle));
+                for (int i = 0; i < 8; i++)
+                    ctrl.QuickMenuDockHud.RefreshActiveHighlight();
+                Assert.That(atlas.color, Is.EqualTo(active));
+
+                Assert.That(ctrl.QuickMenuDockHud.TryClickModalButton(RpgMapModalKind.Bestiary), Is.True);
+                Assert.That(atlas.color, Is.EqualTo(idle));
+                Assert.That(bestiary.color, Is.EqualTo(active));
+                Assert.That(ctrl.QuickMenuDockHud.TryClickModalButton(RpgMapModalKind.Bestiary), Is.True);
+                Assert.That(bestiary.color, Is.EqualTo(idle));
+            }
+            finally
+            {
+                ctrl.Shutdown();
+                Object.DestroyImmediate(host);
+            }
+        }
+
         [Test]
         public void AllFourRegions_QuickMenuDockChineseLabelsFitAndRemainClickable()
         {

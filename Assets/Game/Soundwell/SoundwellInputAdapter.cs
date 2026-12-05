@@ -19,6 +19,7 @@ namespace Rpg.Soundwell
         private const string ResourcePath = "Input/SoundwellControls";
         private const string BindingOverridesKey = "rpg.soundwell.input.binding-overrides.v1";
         private static InputActionAsset actions;
+        internal static event Action BindingOverridesChanged;
         private static InputActionMap entryMap;
         private static InputActionMap gameplayMap;
         private static InputActionMap worldMap;
@@ -154,6 +155,14 @@ namespace Rpg.Soundwell
             // button's release frame is always consumed before its next press.
             for (int i = 0; i < worldButtons.Length; i++)
                 worldPressed[i] = WorldButtonPressed(i);
+
+            // A text field owns its keystrokes until editing ends. Keep
+            // sampling latches above, but don't convert typed keys to a
+            // modal switch, movement, or even a quick save.
+            GameObject selection = EventSystem.current?.currentSelectedGameObject;
+            if (selection != null && selection.TryGetComponent<InputField>(out var field) &&
+                field.isActiveAndEnabled && field.IsInteractable() && field.isFocused)
+                return frame;
 
             frame.Move = move.enabled ? move.ReadValue<Vector2>() : Vector2.zero;
             frame.Sprint = sprint.enabled && ActionControlHeld(sprint);
@@ -295,6 +304,15 @@ namespace Rpg.Soundwell
 
         private static readonly string[] supplyKeyboardPaths = new string[SupplySlotCount];
         private static readonly string[] supplyKeyboardLabels = new string[SupplySlotCount];
+
+        internal static string WorldModalKeyboardShortcutLabel(RpgMapModalKind kind)
+        {
+            int index = (int)kind - 1;
+            if (index < 0 || index >= ModalToggleCount)
+                return string.Empty;
+            EnsureLoaded();
+            return FirstBindingDisplayString(modalToggles[index], "<Keyboard>/");
+        }
 
         public static string WorldSupplyKeyboardShortcutLabel(int slotIndex)
         {
@@ -473,6 +491,7 @@ namespace Rpg.Soundwell
             EnsureLoaded();
             PlayerPrefs.SetString(BindingOverridesKey, actions.SaveBindingOverridesAsJson());
             PlayerPrefs.Save();
+            BindingOverridesChanged?.Invoke();
         }
 
         public static void ResetBindingOverrides()
@@ -481,6 +500,7 @@ namespace Rpg.Soundwell
             actions.RemoveAllBindingOverrides();
             PlayerPrefs.DeleteKey(BindingOverridesKey);
             PlayerPrefs.Save();
+            BindingOverridesChanged?.Invoke();
         }
 
         public static void ValidateActionAsset()

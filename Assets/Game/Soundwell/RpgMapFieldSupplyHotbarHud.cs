@@ -35,6 +35,9 @@ namespace Rpg.Soundwell
         private readonly string[] _shownShortcuts;
         private bool _disposed;
         private string _previewItem;
+        private string _hoveredPreviewItem;
+        private string _focusedPreviewItem;
+        private bool _preferHoverPreview;
         private string _feedbackBeforePreview;
 
         public bool IsDisposed => _disposed || _rootObject == null;
@@ -132,8 +135,6 @@ namespace Rpg.Soundwell
                 return;
             }
 
-            if (_previewItem != null && !CanReceiveInput())
-                EndPreview(_previewItem);
             IReadOnlyList<RpgMapCampSupplyItemDef> supplies =
                 RpgMapBountyAndSupplyCatalog.GetCampSupplies();
             bool snapshotDirty = _lastInventorySnapshot.Slots == null;
@@ -178,6 +179,9 @@ namespace Rpg.Soundwell
                     lbl.color = hasStock ? Color.white : new Color(0.74f, 0.77f, 0.82f, 1f);
                 }
             }
+
+            if (_hoveredPreviewItem != null || _focusedPreviewItem != null || _previewItem != null)
+                RefreshPreview();
 
             if (snapshotDirty)
             {
@@ -227,10 +231,14 @@ namespace Rpg.Soundwell
                 string capturedId = item.Id;
                 btn.onClick.AddListener(() => TryUseSupply(capturedId, _clockSecondsProvider()));
                 var events = go.AddComponent<EventTrigger>();
-                AddPreviewEvent(events, EventTriggerType.PointerEnter, () => StartPreview(capturedId, btn));
-                AddPreviewEvent(events, EventTriggerType.PointerExit, () => EndPreview(capturedId));
-                AddPreviewEvent(events, EventTriggerType.Select, () => StartPreview(capturedId, btn));
-                AddPreviewEvent(events, EventTriggerType.Deselect, () => EndPreview(capturedId));
+                AddPreviewEvent(events, EventTriggerType.PointerEnter,
+                    () => SetPreviewSource(capturedId, hover: true, entering: true));
+                AddPreviewEvent(events, EventTriggerType.PointerExit,
+                    () => SetPreviewSource(capturedId, hover: true, entering: false));
+                AddPreviewEvent(events, EventTriggerType.Select,
+                    () => SetPreviewSource(capturedId, hover: false, entering: true));
+                AddPreviewEvent(events, EventTriggerType.Deselect,
+                    () => SetPreviewSource(capturedId, hover: false, entering: false));
 
                 Text lbl = CreateText(
                     go.transform,
@@ -251,25 +259,72 @@ namespace Rpg.Soundwell
             trigger.triggers.Add(entry);
         }
 
-        private void StartPreview(string itemId, Button button)
+        private void SetPreviewSource(string itemId, bool hover, bool entering)
         {
-            if (!CanReceiveInput() || button == null || !button.IsActive() || !button.IsInteractable())
+            if (IsDisposed)
                 return;
-            string preview = _supplyUseService.PreviewEffectZh(itemId);
+
+            string source = hover ? _hoveredPreviewItem : _focusedPreviewItem;
+            if (entering)
+            {
+                if (!CanReceiveInput() || !CanPreview(itemId))
+                    return;
+                source = itemId;
+                _preferHoverPreview = hover;
+            }
+            else
+            {
+                if (!string.Equals(source, itemId, StringComparison.Ordinal))
+                    return;
+                source = null;
+            }
+
+            if (hover)
+                _hoveredPreviewItem = source;
+            else
+                _focusedPreviewItem = source;
+
+            RefreshPreview();
+        }
+
+        private bool CanPreview(string itemId) => itemId != null &&
+            _slotButtons.TryGetValue(itemId, out Button button) && button != null &&
+            button.IsActive() && button.IsInteractable();
+
+        private void RefreshPreview()
+        {
+            if (!CanReceiveInput())
+            {
+                _hoveredPreviewItem = null;
+                _focusedPreviewItem = null;
+            }
+            else
+            {
+                if (!CanPreview(_hoveredPreviewItem))
+                    _hoveredPreviewItem = null;
+                if (!CanPreview(_focusedPreviewItem))
+                    _focusedPreviewItem = null;
+            }
+
+            string next = _preferHoverPreview ? _hoveredPreviewItem ?? _focusedPreviewItem
+                : _focusedPreviewItem ?? _hoveredPreviewItem;
+            if (string.Equals(next, _previewItem, StringComparison.Ordinal))
+                return;
+
+            if (next == null)
+            {
+                _previewItem = null;
+                _feedbackText.text = _feedbackBeforePreview;
+                return;
+            }
+
+            string preview = _supplyUseService.PreviewEffectZh(next);
             if (string.IsNullOrEmpty(preview))
                 return;
             if (_previewItem == null)
                 _feedbackBeforePreview = _feedbackText.text;
-            _previewItem = itemId;
+            _previewItem = next;
             _feedbackText.text = preview;
-        }
-
-        private void EndPreview(string itemId)
-        {
-            if (IsDisposed || !string.Equals(_previewItem, itemId, StringComparison.Ordinal))
-                return;
-            _previewItem = null;
-            _feedbackText.text = _feedbackBeforePreview;
         }
 
         private bool CanReceiveInput()
@@ -288,6 +343,8 @@ namespace Rpg.Soundwell
             }
 
             RpgMapFieldSupplyUseResult res = _supplyUseService.TryConsumeSupply(itemId, now);
+            _hoveredPreviewItem = null;
+            _focusedPreviewItem = null;
             _previewItem = null;
             _feedbackText.text = res.FeedbackBannerZh;
             if (res.Succeeded)

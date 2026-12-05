@@ -103,6 +103,8 @@ namespace Rpg.Soundwell
             Require(encounter.PendingThreat == OrkRoleEncounter.Threat.Lunge &&
                     encounter.TargetIndex == threatened && !encounter.IsPresenting,
                 "The unanswered lunge changed before the threat frame.");
+            if (width <= 360 && height > width)
+                AssertPortraitCommandsReadable();
             yield return Frame("threat", validateThreat: threatened);
             stage = "visible player phase after the opening stinger";
             var indicator = RpgBattleTurnIndicatorDirector.Instance;
@@ -151,7 +153,17 @@ namespace Rpg.Soundwell
                 yield return UseTurn();
             int previous = EnemyHealth();
             Require(encounter.IsExposed && previous >= 10, "Missing full punish window.");
+            string commandCaption = encounter.View.PrimaryButton.GetComponentInChildren<Text>().text;
             yield return Click(encounter.View.PrimaryButton);
+            var callout = RpgBattleActionBannerDirector.Instance;
+            Require(callout != null && callout.IsBannerVisible && callout.CurrentLabelText == commandCaption,
+                "The accepted heavy strike must show its actual localized button name.");
+            Require(!encounter.Choose(0), "A repeated command during the same exchange must be rejected.");
+            while (callout.IsBannerVisible && callout.CurrentAlpha < 0.85f)
+                yield return null;
+            AssertCalloutBelowCombatHud(callout, indicator);
+            yield return Frame("accepted-heavy-strike");
+            Debug.Log($"RPG_ROLE_ACTION_CALLOUT_VALIDATED {width}x{height} {commandCaption}");
             // In ORK classic turn mode, the role bonus lands immediately while
             // the queued base attack resolves once the remaining non-damaging
             // rescuer (support, slot 2) submits their turn to finish the round.
@@ -169,11 +181,119 @@ namespace Rpg.Soundwell
             stage = "retreat to the visible entry";
             while (!encounter.View.RetreatButton.IsInteractable()) yield return null;
             yield return Click(encounter.View.RetreatButton);
+            Require(!callout.IsBannerVisible, "A retreat must clear the encounter callout.");
             while (SceneManager.GetActiveScene().name != SoundwellEntrance.BootstrapSceneName)
                 yield return null;
             Debug.Log($"RPG_ROLE_BATTLE_VALIDATED {width}x{height} lungeDamage={before[threatened] - wounded[threatened]} " +
                 $"cancelledHowlDamage=0 singleHeavyDamage={damage}");
+            if (width == 320 && height == 800)
+            {
+                // Separate fresh encounter: preserve the full original test
+                // and reach critical HP using only player-visible commands.
+                deadline = Time.realtimeSinceStartup + 60f;
+                yield return VerifyCriticalHpWarning();
+            }
             Application.Quit(0);
+        }
+
+        private IEnumerator VerifyCriticalHpWarning()
+        {
+            stage = "critical HP battle entry";
+            Button entry = null;
+            string blocker = "the entry scene has not rendered";
+            float entryDeadline = Time.realtimeSinceStartup + 12f;
+            // Scene load and Button.interactable do not establish that its
+            // center can receive a pointer. Wait for the actual top raycast
+            // before clicking again; do not click through a blocking overlay.
+            while (Time.realtimeSinceStartup < entryDeadline)
+            {
+                entry = GameObject.Find("Enter Soundwell button")?.GetComponent<Button>();
+                if (CanRaycastEntryButton(entry, out blocker))
+                    break;
+                yield return null;
+            }
+            if (!CanRaycastEntryButton(entry, out blocker))
+            {
+                yield return Frame("critical-hp-entry-blocked");
+                Fail("The visible role battle entry never became clickable: " + blocker);
+                yield break;
+            }
+            yield return Click(entry);
+            while ((encounter = FindAnyObjectByType<OrkRoleEncounter>()) == null ||
+                !encounter.IsActive || encounter.View == null)
+                yield return null;
+
+            var warning = FindAnyObjectByType<RpgLiveLowHpEdgePulseWarningOverhaul>();
+            Require(warning != null && !warning.IsWarningActive && AllyHealth().All(hp => hp == 16),
+                "A fresh role battle must not start with a stale critical-HP warning.");
+
+            stage = "critical HP natural attack sequence";
+            int lungesResolved = 0;
+            while (lungesResolved < 2)
+            {
+                if (!encounter.IsActive)
+                {
+                    Fail("Battle ended before the real critical-HP route.");
+                    yield break;
+                }
+                var previousThreat = encounter.PendingThreat;
+                if (encounter.IsPresenting || encounter.Party.ChoosingRescuerIndex < 0)
+                    yield return null;
+                else
+                {
+                    int slot = encounter.Party.ChoosingRescuerIndex;
+                    // Let the howl land, and leave both lunges uncovered.
+                    // Support uses the real Bandage button (Muffle is not
+                    // selectable during a lunge). It heals the weakest
+                    // member, not the different target of the second lunge.
+                    bool secondary = slot == 2;
+                    Button action = secondary ? encounter.View.SecondaryButton : encounter.View.PrimaryButton;
+                    if (action.IsInteractable())
+                        yield return Click(action);
+                    else
+                        yield return null;
+                }
+                if (previousThreat == OrkRoleEncounter.Threat.Lunge &&
+                    encounter.PendingThreat == OrkRoleEncounter.Threat.Howl)
+                    lungesResolved++;
+            }
+
+            yield return null;
+            Require(AllyHealth().Min() == 4 && warning.IsWarningActive &&
+                    Mathf.Abs(warning.CurrentHpRatio - 0.25f) < 0.001f,
+                $"Two uncovered lunges with an uncancelled howl must reach 4/16; actual allied HP: {string.Join(",", AllyHealth())}.");
+            yield return Frame("critical-hp");
+            while (!encounter.View.RetreatButton.IsInteractable())
+                yield return null;
+            yield return Click(encounter.View.RetreatButton);
+            while (SceneManager.GetActiveScene().name != SoundwellEntrance.BootstrapSceneName)
+                yield return null;
+            Require(!warning.IsWarningActive, "The critical warning must clear on retreat.");
+            Debug.Log("RPG_ROLE_CRITICAL_HP_PRESENTATION_VALIDATED 320x800 4/16");
+        }
+
+        private static bool CanRaycastEntryButton(Button button, out string blocker)
+        {
+            blocker = "missing button or live input module";
+            var system = EventSystem.current;
+            if (button == null || !button.IsInteractable() ||
+                !(system?.currentInputModule is InputSystemUIInputModule))
+                return false;
+            Canvas.ForceUpdateCanvases();
+            if (!FitScreen((RectTransform)button.transform, out var rect))
+            {
+                blocker = "the entry control is outside the viewport";
+                return false;
+            }
+            var hits = new List<RaycastResult>();
+            system.RaycastAll(new PointerEventData(system) { position = rect.center }, hits);
+            if (hits.Count == 0)
+            {
+                blocker = "no raycast target at the visible entry center";
+                return false;
+            }
+            blocker = hits[0].gameObject.name;
+            return hits[0].gameObject.GetComponentInParent<Button>() == button;
         }
 
         // Vanguard and breaker attack; support muffles the howl or bandages
@@ -208,6 +328,61 @@ namespace Rpg.Soundwell
             Require(lowerLeft.x >= 0f && lowerLeft.y >= 0f &&
                     upperRight.x <= Screen.width && upperRight.y < intentBottom,
                 "The phase badge must be fully visible below, not inside, enemy intent.");
+        }
+
+        private void AssertPortraitCommandsReadable()
+        {
+            Canvas.ForceUpdateCanvases();
+            foreach (Button button in new[] { encounter.View.PrimaryButton, encounter.View.SecondaryButton,
+                encounter.View.RetreatButton })
+            {
+                Require(FitScreen((RectTransform)button.transform, out Rect bounds) && bounds.height >= 24f,
+                    "Portrait battle commands need at least 24 visible pixels of pointer target height.");
+                Text label = button.GetComponentInChildren<Text>();
+                Require(label != null && label.fontSize * encounter.View.Canvas.scaleFactor >= 10f,
+                    "Portrait battle commands require a readable physical font size.");
+            }
+            var intent = encounter.View.Canvas.transform.Find("Enemy intent");
+            Require(intent != null, "Missing the actual portrait enemy header.");
+            var enemyReadouts = intent.GetComponentsInChildren<Text>();
+            Require(enemyReadouts.Length >= 2, "The enemy heading and health readout must be present.");
+            foreach (Text label in enemyReadouts)
+                AssertPortraitBestFitUsesScaledSize(label);
+            AssertPortraitBestFitUsesScaledSize(encounter.View.ExchangeLabel);
+            Debug.Log("RPG_ROLE_PORTRAIT_COMMANDS_READABLE");
+            Debug.Log("RPG_ROLE_PORTRAIT_READOUTS_READABLE");
+        }
+
+        private void AssertPortraitBestFitUsesScaledSize(Text label)
+        {
+            Require(label != null && label.resizeTextForBestFit && label.resizeTextMaxSize == label.fontSize &&
+                    label.resizeTextMaxSize * encounter.View.Canvas.scaleFactor >= 9.9f,
+                "The real portrait readout must not remain capped at its landscape font size.");
+        }
+
+        private void AssertCalloutBelowCombatHud(RpgBattleActionBannerDirector callout,
+            RpgBattleTurnIndicatorDirector indicator)
+        {
+            var intent = encounter.View.Canvas.transform.Find("Enemy intent") as RectTransform;
+            Require(intent != null && callout.IsBannerVisible,
+                "The accepted action callout expired before its captured frame.");
+            var corners = new Vector3[4];
+            intent.GetWorldCorners(corners);
+            float intentBottom = RectTransformUtility.WorldToScreenPoint(null, corners[0]).y;
+            callout.BannerRect.GetWorldCorners(corners);
+            Vector2 lowerLeft = RectTransformUtility.WorldToScreenPoint(null, corners[0]);
+            Vector2 upperRight = RectTransformUtility.WorldToScreenPoint(null, corners[2]);
+            Require(lowerLeft.x >= 0f && lowerLeft.y >= 0f && upperRight.x <= Screen.width &&
+                    upperRight.y <= intentBottom - 34f,
+                "The action callout must remain fully visible below the enemy intent and phase strip.");
+            if (indicator.IsIndicatorVisible)
+            {
+                var badge = indicator.IndicatorCanvas.transform.Find("BattleTurnIndicatorPanel") as RectTransform;
+                Require(badge != null, "The visible phase indicator must have a panel.");
+                badge.GetWorldCorners(corners);
+                Require(upperRight.y < RectTransformUtility.WorldToScreenPoint(null, corners[0]).y,
+                    "The action callout must not overlap the visible phase badge.");
+            }
         }
 
         private void AssertThreatInViewport(int threatened)

@@ -67,6 +67,17 @@ namespace Rpg.Tests.Editor
                         Assert.AreEqual(40, boot.Driver.Facade.BountyAndSupply.SaltSilverBalance);
 
                         Assert.IsTrue(panel.TryClickDelete(slot));
+                        Assert.IsTrue(storage.TryRead(key, out string pendingPayload));
+                        Assert.AreEqual(original, pendingPayload, "Requesting deletion must not change storage.");
+                        var confirm = canvas.transform.Find("SaveSlotModalBox/ConfirmDeleteButton").GetComponent<Button>();
+                        canvas.enabled = false;
+                        Assert.IsFalse(panel.TryClickConfirmDelete());
+                        confirm.onClick.Invoke();
+                        Assert.IsTrue(storage.TryRead(key, out unchanged));
+                        Assert.AreEqual(original, unchanged, "An inactive canvas must block even an armed deletion.");
+
+                        canvas.enabled = true;
+                        confirm.onClick.Invoke();
                         Assert.IsFalse(storage.TryRead(key, out _));
                         Assert.IsTrue(panel.TryClickSave(slot));
                         Assert.IsTrue(storage.TryRead(key, out _));

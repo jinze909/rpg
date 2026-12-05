@@ -32,10 +32,18 @@ namespace Rpg.Soundwell
         private readonly Text _statusText;
         private readonly Button _overviewTabButton;
         private readonly Button _searchTabButton;
+        private readonly Button _submitSearchButton;
+        private readonly InputField _keywordInput;
+        private readonly RectTransform _modalRect;
+        private readonly RectTransform _rowsRect;
         private readonly Button _toggleScopeButton;
         private readonly Button _toggleRouteButton;
         private readonly Button _clearSearchButton;
         private readonly Button _closeButton;
+        private readonly GameObject _searchPager;
+        private readonly Button _previousPageButton;
+        private readonly Button _nextPageButton;
+        private readonly Text _pageLabel;
         private readonly Font _font;
         private readonly List<GameObject> _spawnedRows = new List<GameObject>();
         private List<RpgMapRegionGazetteerCard> _lastCards = new List<RpgMapRegionGazetteerCard>();
@@ -44,6 +52,7 @@ namespace Rpg.Soundwell
         private bool _filterActiveMapOnly;
         private bool _preferSafestRoute;
         private int _lastSearchHitCount;
+        private int _searchPage;
         private int _averageCompletionPercent;
         private bool _visible;
         private bool _disposed;
@@ -87,6 +96,7 @@ namespace Rpg.Soundwell
                 new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
                 Vector2.zero, new Vector2(760f, 500f),
                 new Color(0.08f, 0.09f, 0.12f, 0.96f));
+            _modalRect = (RectTransform)modal.transform;
 
             _headerText = CreateText(
                 modal.transform,
@@ -125,6 +135,16 @@ namespace Rpg.Soundwell
                     Refresh();
                 });
 
+            _keywordInput = CreateKeywordInput(modal.transform, _font);
+            _submitSearchButton = CreateActionButton(
+                modal.transform, "SubmitGazetteerSearchButton",
+                new Vector2(0.77f, 0.73f), new Vector2(0.96f, 0.79f),
+                "检索", _font, () =>
+                {
+                    if (CanClick(_submitSearchButton) && _keywordInput.IsInteractable())
+                        TrySearch(_keywordInput.text);
+                });
+
             _statusText = CreateText(
                 modal.transform,
                 "StatusLabel",
@@ -139,7 +159,25 @@ namespace Rpg.Soundwell
             rowsRect.anchorMax = new Vector2(0.96f, 0.71f);
             rowsRect.offsetMin = Vector2.zero;
             rowsRect.offsetMax = Vector2.zero;
+            _rowsRect = rowsRect;
             _rowContainer = rowsGo.transform;
+
+            var pager = new GameObject("GazetteerSearchPager", typeof(RectTransform));
+            pager.transform.SetParent(modal.transform, false);
+            var pagerRect = (RectTransform)pager.transform;
+            pagerRect.anchorMin = new Vector2(0.04f, 0.143f);
+            pagerRect.anchorMax = new Vector2(0.96f, 0.178f);
+            pagerRect.offsetMin = pagerRect.offsetMax = Vector2.zero;
+            _searchPager = pager;
+            _previousPageButton = CreateActionButton(pager.transform, "PreviousSearchPage",
+                new Vector2(0.16f, 0f), new Vector2(0.39f, 1f), "上一页", _font,
+                () => TurnSearchPage(-1, _previousPageButton));
+            _nextPageButton = CreateActionButton(pager.transform, "NextSearchPage",
+                new Vector2(0.61f, 0f), new Vector2(0.84f, 1f), "下一页", _font,
+                () => TurnSearchPage(1, _nextPageButton));
+            _pageLabel = CreateText(pager.transform, "SearchPageLabel",
+                new Vector2(0.39f, 0f), new Vector2(0.61f, 1f), _font, 12,
+                TextAnchor.MiddleCenter, Color.white);
 
             _toggleScopeButton = CreateActionButton(
                 modal.transform, "ToggleSearchScopeButton",
@@ -153,6 +191,7 @@ namespace Rpg.Soundwell
                     }
 
                     _filterActiveMapOnly = !_filterActiveMapOnly;
+                    _searchPage = 0;
                     Refresh();
                 });
 
@@ -182,6 +221,8 @@ namespace Rpg.Soundwell
                     }
 
                     _searchQuery = string.Empty;
+                    _searchPage = 0;
+                    _keywordInput.SetTextWithoutNotify(string.Empty);
                     Refresh();
                 });
 
@@ -284,6 +325,8 @@ namespace Rpg.Soundwell
             }
 
             _searchQuery = keywordZh ?? string.Empty;
+            _searchPage = 0;
+            _keywordInput.SetTextWithoutNotify(_searchQuery);
             if (filterActiveMapOnly.HasValue)
             {
                 _filterActiveMapOnly = filterActiveMapOnly.Value;
@@ -335,6 +378,14 @@ namespace Rpg.Soundwell
             }
 
             ClearRows();
+            bool searching = _activeTab == RpgMapGazetteerHudTab.SearchResults;
+            _keywordInput.gameObject.SetActive(searching);
+            _submitSearchButton.gameObject.SetActive(searching);
+            _modalRect.sizeDelta = new Vector2(760f, searching ? 552f : 500f);
+            RectTransform status = _statusText.rectTransform;
+            status.anchorMin = new Vector2(0.04f, searching ? 0.67f : 0.72f);
+            status.anchorMax = new Vector2(0.96f, searching ? 0.72f : 0.79f);
+            _rowsRect.anchorMax = new Vector2(0.96f, searching ? 0.66f : 0.71f);
 
             RpgMapGrandRuntimeFacade facade = _bootstrapper.Driver.Facade;
             RpgWorldMapId activeMapId = facade.CurrentMapId;
@@ -368,6 +419,7 @@ namespace Rpg.Soundwell
 
             if (_activeTab == RpgMapGazetteerHudTab.RegionOverview)
             {
+                _searchPager.SetActive(false);
                 _statusText.text = "当前所在：" + facade.Session.Host.Layout.Spec.DisplayNameZh +
                                    "｜共收录 4 处 world-map 巨幅区域" +
                                    (_preferSafestRoute ? "｜路径：避险优先" : "｜路径：最短耗时");
@@ -409,10 +461,19 @@ namespace Rpg.Soundwell
 
                 const float rowHeight = 20f;
                 const float spacing = 2f;
-                int shown = Math.Min(hits.Count, MaxDisplayedSearchRows);
+                int pageCount = Math.Max(1, 1 + (hits.Count - 1) / MaxDisplayedSearchRows);
+                _searchPage = Mathf.Clamp(_searchPage, 0, pageCount - 1);
+                _searchPager.SetActive(pageCount > 1);
+                _pageLabel.text = "第 " + (_searchPage + 1) + " / " + pageCount + " 页";
+                _previousPageButton.interactable = _searchPage > 0;
+                _nextPageButton.interactable = _searchPage + 1 < pageCount;
+                SetButtonColor(_previousPageButton, _previousPageButton.interactable);
+                SetButtonColor(_nextPageButton, _nextPageButton.interactable);
+                int first = _searchPage * MaxDisplayedSearchRows;
+                int shown = Math.Min(hits.Count - first, MaxDisplayedSearchRows);
                 for (int i = 0; i < shown; i++)
                 {
-                    RpgMapGazetteerSearchHit h = hits[i];
+                    RpgMapGazetteerSearchHit h = hits[first + i];
                     string state = h.IsCompleted ? "[已完成] " : string.Empty;
                     string line = state + "[" + h.MapDisplayNameZh + "] " + h.TitleZh + "｜" + h.DetailZh;
                     Color rowColor = h.IsCompleted
@@ -435,6 +496,14 @@ namespace Rpg.Soundwell
             _visible = false;
             ClearRows();
             DestroySafe(_rootObject);
+        }
+
+        private void TurnSearchPage(int delta, Button button)
+        {
+            if (_activeTab != RpgMapGazetteerHudTab.SearchResults || !CanClick(button))
+                return;
+            _searchPage += delta;
+            Refresh();
         }
 
         private bool CanClick(Button button)
@@ -544,6 +613,30 @@ namespace Rpg.Soundwell
             rect.sizeDelta = size;
             go.GetComponent<Image>().color = color;
             return go;
+        }
+
+        private static InputField CreateKeywordInput(Transform parent, Font font)
+        {
+            var box = CreateBox(parent, "GazetteerKeywordInput",
+                new Vector2(0.04f, 0.73f), new Vector2(0.75f, 0.79f),
+                new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero,
+                new Color(0.17f, 0.22f, 0.30f, 0.96f));
+            var input = box.AddComponent<InputField>();
+            input.targetGraphic = box.GetComponent<Image>();
+            Text placeholder = CreateText(box.transform, "KeywordPlaceholder",
+                new Vector2(0.025f, 0f), new Vector2(0.975f, 1f),
+                font, 14, TextAnchor.MiddleLeft, new Color(0.72f, 0.79f, 0.86f));
+            placeholder.text = "输入关键词，如补给箱或地名";
+            placeholder.raycastTarget = false;
+            Text value = CreateText(box.transform, "KeywordText",
+                new Vector2(0.025f, 0f), new Vector2(0.975f, 1f),
+                font, 14, TextAnchor.MiddleLeft, Color.white);
+            value.raycastTarget = false;
+            input.textComponent = value;
+            input.placeholder = placeholder;
+            input.characterLimit = 48;
+            input.lineType = InputField.LineType.SingleLine;
+            return input;
         }
 
         private static Text CreateText(

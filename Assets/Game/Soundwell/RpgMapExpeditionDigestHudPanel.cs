@@ -1,6 +1,7 @@
 using System;
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.EventSystems;
 
 namespace Rpg.Soundwell
 {
@@ -29,6 +30,7 @@ namespace Rpg.Soundwell
         private RpgMapExpeditionDigest _lastDigest;
         private float _lastElapsedSeconds;
         private int _refreshCount;
+        private GameObject _focusBeforeOpen;
         private bool _visible;
         private bool _disposed;
 
@@ -159,6 +161,17 @@ namespace Rpg.Soundwell
                     Hide();
                 });
 
+            // Keep controller/keyboard navigation inside the two modal actions.
+            _refreshButton.navigation = new Navigation
+            {
+                mode = Navigation.Mode.Explicit,
+                selectOnRight = _closeButton
+            };
+            _closeButton.navigation = new Navigation
+            {
+                mode = Navigation.Mode.Explicit,
+                selectOnLeft = _refreshButton
+            };
             _visible = false;
             _rootObject.SetActive(false);
             Refresh(0f);
@@ -171,9 +184,15 @@ namespace Rpg.Soundwell
                 return false;
             }
 
+            var events = EventSystem.current;
+            bool opening = !_visible;
+            if (opening)
+                _focusBeforeOpen = events != null ? events.currentSelectedGameObject : null;
             _visible = true;
             _rootObject.SetActive(true);
             Refresh(elapsedSeconds);
+            if (opening && events != null && !events.alreadySelecting && CanClick(_refreshButton))
+                events.SetSelectedGameObject(_refreshButton.gameObject);
             return true;
         }
 
@@ -184,6 +203,7 @@ namespace Rpg.Soundwell
                 return false;
             }
 
+            RestoreOutsideFocus();
             _visible = false;
             _rootObject.SetActive(false);
             return true;
@@ -250,9 +270,28 @@ namespace Rpg.Soundwell
                 return;
             }
 
+            RestoreOutsideFocus();
             _disposed = true;
             _visible = false;
             DestroySafe(_rootObject);
+        }
+
+        private bool IsPanelSelection(GameObject selected) => selected != null &&
+            _rootObject != null && selected.transform.IsChildOf(_rootObject.transform);
+
+        private void RestoreOutsideFocus()
+        {
+            var events = EventSystem.current;
+            if (events != null && !events.alreadySelecting &&
+                IsPanelSelection(events.currentSelectedGameObject))
+            {
+                var previous = _focusBeforeOpen != null
+                    ? _focusBeforeOpen.GetComponent<Selectable>() : null;
+                events.SetSelectedGameObject(previous != null && previous.isActiveAndEnabled &&
+                    previous.IsInteractable() && !IsPanelSelection(previous.gameObject)
+                        ? previous.gameObject : null);
+            }
+            _focusBeforeOpen = null;
         }
 
         private bool CanClick(Button button)
@@ -353,10 +392,19 @@ namespace Rpg.Soundwell
             rect.anchorMax = anchorMax;
             rect.offsetMin = Vector2.zero;
             rect.offsetMax = Vector2.zero;
-            go.GetComponent<Image>().color = new Color(0.20f, 0.28f, 0.38f, 0.95f);
+            go.GetComponent<Image>().color = Color.white;
 
             var btn = go.GetComponent<Button>();
             btn.interactable = true;
+            // Warm, dark focus keeps the white label readable and makes the
+            // keyboard/handheld selection distinct from inactive slate buttons.
+            var colors = btn.colors;
+            colors.normalColor = new Color(0.20f, 0.28f, 0.38f, 0.95f);
+            colors.highlightedColor = new Color(0.28f, 0.37f, 0.46f, 1f);
+            colors.pressedColor = new Color(0.30f, 0.24f, 0.13f, 1f);
+            colors.selectedColor = new Color(0.45f, 0.35f, 0.19f, 1f);
+            colors.disabledColor = new Color(0.14f, 0.17f, 0.21f, 0.95f);
+            btn.colors = colors;
             if (onClick != null)
             {
                 btn.onClick.AddListener(() => onClick());

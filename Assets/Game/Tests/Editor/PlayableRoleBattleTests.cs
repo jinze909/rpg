@@ -100,6 +100,12 @@ namespace Rpg.Tests.Editor
             var beastRenderer = encounter.Party.Beast.GameObject.GetComponentsInChildren<SpriteRenderer>()
                 .Single(renderer => renderer.gameObject.name == "Rescue actor visual 3");
             Assert.That(beastRenderer.sprite, Is.SameAs(art.Actors[3]));
+            yield return null; // Let the live threat renderers finish LateUpdate.
+            var queuedLines = encounter.GetComponentsInChildren<LineRenderer>(true)
+                .Where(line => line.name.StartsWith("Queued beast target ", StringComparison.Ordinal)).ToArray();
+            Assert.That(queuedLines.Length, Is.EqualTo(3));
+            Assert.That(queuedLines.Count(line => line.enabled), Is.Zero,
+                "Gathering strength must not lay a red lock on any rescuer.");
             Capture(encounter, "role-01-queued-threat", beastRenderer);
             int[] hpBeforeGather = encounter.Party.Members
                 .Select(member => member.Status[1].GetValue()).ToArray();
@@ -139,6 +145,10 @@ namespace Rpg.Tests.Editor
             string lungeTarget = ExpectedRoleName(encounter.TargetIndex, zh);
             Assert.That(encounter.View.ThreatLabel.text, Is.EqualTo(
                 (zh ? "蓄力猛扑 → " : "CHARGED LUNGE → ") + lungeTarget));
+            yield return null;
+            Assert.That(queuedLines.Where(line => line.enabled).Select(line => line.name).ToArray(),
+                Is.EqualTo(new[] { "Queued beast target " + encounter.TargetIndex }),
+                "A real queued lunge highlights only its actual target.");
             Capture(encounter, "role-beast-windup", beastRenderer);
 
             bool capturedInterruption = false;

@@ -87,18 +87,25 @@ namespace Rpg.Tests.Editor
             Assert.That(view.Dialogue.text, Does.Contain("退潮才露出的石滩"));
             Assert.That(view.AdvanceButton.GetComponentInChildren<UnityEngine.UI.Text>().text,
                 Does.Contain("回到点名"));
+            var manifest = RpgPixelArtManifest.LoadDefault();
+            Assert.That(view.StageIcon.sprite, Is.SameAs(manifest.M03TidalChartOpen));
+            Assert.That(System.Array.Exists(canvas.GetComponentsInChildren<UnityEngine.UI.Text>(),
+                label => label.text == "破帐篷 · 矿区线人"), Is.True);
             SoundwellSmokeHost.CaptureStoryCanvas(canvas, "m03-miner-informant-report-zh");
 
             SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
             Assert.That(view.Dialogue.text, Does.Contain("only shows at low tide"));
             Assert.That(view.AdvanceButton.GetComponentInChildren<UnityEngine.UI.Text>().text,
                 Does.Contain("Return to the roll call"));
+            Assert.That(System.Array.Exists(canvas.GetComponentsInChildren<UnityEngine.UI.Text>(),
+                label => label.text == "RAGGED TENT · MINE INFORMANT"), Is.True);
             SoundwellSmokeHost.CaptureStoryCanvas(canvas, "m03-miner-informant-report-en");
 
             view.AdvanceButton.onClick.Invoke();
             Assert.That(view.RollCallBeat, Is.Zero);
             Assert.That(view.Encounter.Voyage, Is.Null);
             Assert.That(view.Dialogue.text, Does.Contain("Mind how you go"));
+            Assert.That(view.StageIcon.sprite, Is.SameAs(manifest.M03CampCoals));
             SoundwellSmokeHost.CaptureStoryCanvas(canvas, "m03-miner-informant-return-en");
             for (int beat = 0; beat < 4; beat++)
                 view.AdvanceButton.onClick.Invoke();

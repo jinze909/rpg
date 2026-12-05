@@ -180,8 +180,8 @@ namespace Rpg.Soundwell
                         ? (zh ? "已携带 M07 停机泵图副本。" : "Carrying M07 pump diagram copy.")
                         : (zh ? "需在二号泵房与蓝箬核图。" : "Verify pump diagram at Pump #2.");
                     body.text = copyNote + (zh
-                        ? " 改会章须先核图并落实接班培训；留一年须蓝箬本人明确同意。"
-                        : " Amending charter needs verified diagram & successor training; 1-year stay needs Lan Ruo's consent.");
+                        ? " 改会章须先核图并落实接班培训。通过后蓝箬可候船，实际舱位另核；留一年须她亲口同意。"
+                        : " Amend after verifying the diagram and training successors. Lan Ruo can join the queue; a berth is confirmed separately. Staying a year requires her consent.");
                     bool open = !submitting;
                     Show(topButtons[0], topLabels[0], zh ? "核对二号泵修泵图" : "Verify Pump #2 diagram",
                         open && !session.PumpDiagramVerified);
@@ -190,7 +190,7 @@ namespace Rpg.Soundwell
                     Show(topButtons[2], topLabels[2], zh ? "征询蓝箬留一年意愿" : "Ask Lan Ruo about 1-yr stay",
                         open && !session.LanRuoConsentedToStay);
 
-                    Show(bottomButtons[0], bottomLabels[0], zh ? "劝会议改会章（蓝箬登船）" : "Amend charter (Lan Ruo boards)",
+                    Show(bottomButtons[0], bottomLabels[0], zh ? "改会章（蓝箬可候船）" : "Amend charter (join queue)",
                         open && session.CanSettle(RC03Resolution.AmendCharterWithSuccessors));
                     Show(bottomButtons[1], bottomLabels[1], zh ? "帮蓝箬悄悄离岛（半岛停水）" : "Secretly evacuate (water cut)",
                         open && session.CanSettle(RC03Resolution.SecretlyEvacuateLanRuo));

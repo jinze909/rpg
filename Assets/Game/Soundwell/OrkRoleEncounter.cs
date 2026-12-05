@@ -182,7 +182,10 @@ namespace Rpg.Soundwell
 
         private void Update()
         {
-            if (!configured || party == null || leaving) return;
+            if (!configured || party == null) return;
+            if (leaving || aftermath != null)
+                PublishLowHpRatio(1f);
+            if (leaving) return;
             if (aftermath != null)
             {
                 aftermath.Tick(SoundwellInputAdapter.ReadGameplay(), Time.deltaTime);
@@ -213,6 +216,7 @@ namespace Rpg.Soundwell
             else if (observedBattle && !ending)
             {
                 ending = true;
+                RpgBattleActionBannerDirector.Instance?.DismissRoleAction(view?.Canvas);
                 submittedActions.Clear();
                 turnSubmittedParty.Clear();
                 SetExchange(party.Beast.Status.IsDead
@@ -222,7 +226,41 @@ namespace Rpg.Soundwell
             }
             RefreshBeastPose();
             RefreshPartyHealthPopups();
+            PublishLowHpRatio(party.BattleInProgress ? LowestLivingHpRatio() : 1f);
             view.Refresh(lastExchange, ending);
+        }
+
+        private float lastLowHpRatio = 1f;
+
+        private float LowestLivingHpRatio()
+        {
+            float lowest = 1f;
+            foreach (Combatant member in party.Members)
+            {
+                if (member == null || member.Status.IsDead)
+                    continue;
+
+                StatusValue health = member.Status[OrkPartyBridge.HealthStatusIndex];
+                if (health != null)
+                    lowest = CombineLivingHpRatio(lowest, health.GetValue(), health.GetMaxValue());
+            }
+
+            return lowest;
+        }
+
+        internal static float CombineLivingHpRatio(float lowest, int current, int maximum)
+        {
+            return maximum > 0 && current > 0
+                ? Mathf.Min(lowest, Mathf.Clamp01((float)current / maximum))
+                : lowest;
+        }
+
+        private void PublishLowHpRatio(float ratio)
+        {
+            if (ratio == lastLowHpRatio)
+                return;
+            lastLowHpRatio = ratio;
+            RpgLiveLowHpEdgePulseWarningOverhaul.ReportPartyHpRatio(ratio);
         }
 
         private void LateUpdate()
@@ -453,7 +491,8 @@ namespace Rpg.Soundwell
             {
                 LineRenderer line = threatLines[i];
                 line.enabled = IsActive && !IsPresenting && !interrupted &&
-                    (pendingThreat == Threat.Howl || i == targetIndex);
+                    (pendingThreat == Threat.Howl ||
+                        (pendingThreat == Threat.Lunge && i == targetIndex));
                 if (!line.enabled) continue;
                 line.startColor = line.endColor = pendingThreat == Threat.Howl
                     ? new Color(0.95f, 0.65f, 0.20f, 0.7f) : new Color(0.95f, 0.27f, 0.23f, 0.7f);
@@ -483,6 +522,9 @@ namespace Rpg.Soundwell
             if (!CanChoose(option)) return false;
             int index = party.ChoosingRescuerIndex;
             Combatant actor = party.Members[index];
+            var button = option == 0 ? view?.PrimaryButton : view?.SecondaryButton;
+            string caption = button != null
+                ? button.GetComponentInChildren<UnityEngine.UI.Text>()?.text : null;
 
             // Player attacks use the exact native ORK AbilityShortcut.Use path
             // proven by OrkPartyBridge.TryAttackBeast, plus role scaling.
@@ -504,7 +546,8 @@ namespace Rpg.Soundwell
                         false, false, false, true, false, null);
                 if (consumeExposed)
                     party.Beast.Variables.Set("rpg.role.exposed", 0);
-                StartCoroutine(Present(actor, party.Beast, null, false));
+                ShowAcceptedAction(BattleActionBannerKind.Strike, caption);
+                StartCoroutine(Present(actor, party.Beast, null, false, consumeExposed));
                 return true;
             }
 
@@ -563,8 +606,16 @@ namespace Rpg.Soundwell
                 if (injured != null)
                 {
                     StatusValue health = injured.Status[OrkPartyBridge.HealthStatusIndex];
-                    int healed = Mathf.Min(health.GetMaxValue(), health.GetValue() + 5);
+                    int beforeHeal = health.GetValue();
+                    int healed = Mathf.Min(health.GetMaxValue(), beforeHeal + 5);
                     health.SetValueAccess(healed, false, false, false, true, false, null);
+                    if (health.GetValue() > beforeHeal && injured.GameObject != null)
+                    {
+                        // Feedback follows committed ORK recovery, never a
+                        // full-health click or a rejected support action.
+                        RpgLiveCombatHealAndBuffAuraOverhaul.TriggerHealAura(
+                            injured.GameObject.transform.position, sortingOrder: 29);
+                    }
                     if (injuredIndex >= 0 && injuredIndex < roundStartPartyHp.Length)
                         roundStartPartyHp[injuredIndex] = healed;
                     SetExchange("支援队员完成包扎，受伤的伙伴恢复了体力。",
@@ -572,8 +623,20 @@ namespace Rpg.Soundwell
                 }
             }
 
+            var kind = index == 0 ? BattleActionBannerKind.Guard
+                : index == 2 && option == 1 ? BattleActionBannerKind.Support
+                : BattleActionBannerKind.Resonance;
+            ShowAcceptedAction(kind, caption);
             StartCoroutine(Present(actor, actor, null, true));
             return true;
+        }
+
+        private void ShowAcceptedAction(BattleActionBannerKind kind, string caption)
+        {
+            if (string.IsNullOrWhiteSpace(caption)) return;
+            var intent = view?.Canvas?.transform.Find("Enemy intent") as RectTransform;
+            if (intent != null)
+                RpgBattleActionBannerDirector.Instance?.ShowAction(kind, caption, roleIntent: intent);
         }
 
         private void ShowStartFailure()
@@ -593,6 +656,7 @@ namespace Rpg.Soundwell
             }
 
             aftermath = new SoundwellRescueAftermath(party, layout, art, Leave);
+            RpgBattleActionBannerDirector.Instance?.DismissRoleAction(view.Canvas);
             view.Dispose();
             view = null;
             foreach (LineRenderer line in threatLines)
@@ -612,6 +676,7 @@ namespace Rpg.Soundwell
         {
             if (party == null || IsPresenting || leaving) return;
             leaving = true;
+            RpgBattleActionBannerDirector.Instance?.DismissRoleAction(view?.Canvas);
             party.ResetEncounter();
             GetComponent<TrialFlowController>().ReturnToBootstrap();
         }
@@ -620,7 +685,7 @@ namespace Rpg.Soundwell
             lastExchange = SoundwellUiLocalization.Language == SoundwellUiLocalization.Chinese ? zh : en;
 
         private IEnumerator Present(Combatant actor, Combatant target,
-            (Threat Kind, int TargetIndex, bool Interrupted)? enemyAction, bool utility)
+            (Threat Kind, int TargetIndex, bool Interrupted)? enemyAction, bool utility, bool exposedStrike = false)
         {
             bool enemy = enemyAction.HasValue;
             bool interruptedAction = enemyAction?.Interrupted ?? false;
@@ -644,11 +709,9 @@ namespace Rpg.Soundwell
                     elapsed += Time.unscaledDeltaTime;
                     if (visual != null)
                     {
-                        Vector3 direction = target != null && target.GameObject != null
-                            ? (target.GameObject.transform.position - actor.GameObject.transform.position).normalized : Vector3.right;
-                        float distance = utility || interruptedAction ? 0.12f :
-                            Mathf.Max(0.3f, Vector3.Distance(actor.GameObject.transform.position,
-                                target.GameObject.transform.position) - 0.8f);
+                        if (!TryGetPresentationMotion(actor.GameObject, target?.GameObject,
+                            utility || interruptedAction, out Vector3 direction, out float distance))
+                            break;
                         Vector3 offset = direction * Mathf.Sin(Mathf.Clamp01(elapsed / 0.32f) * Mathf.PI) * distance;
                         if (enemy && visual.parent != null)
                             offset = visual.parent.InverseTransformVector(offset);
@@ -659,8 +722,17 @@ namespace Rpg.Soundwell
                 if (visual != null) visual.localPosition = home;
                 if (this != null && actor != null && actor.GameObject != null && !ending)
                 {
-                    if (!utility && !interruptedAction && audioSource != null)
+                    bool hasTarget = target != null && target.GameObject != null;
+                    if (hasTarget && !utility && !interruptedAction && audioSource != null)
                         audioSource.PlayOneShot(hitSound);
+                    if (hasTarget && RpgLiveCombatBladeSlashAndHitFlashOverhaul.TryResolveRoleImpactStyle(
+                        utility, interruptedAction, enemyAction?.Kind, exposedStrike, out var slashStyle))
+                    {
+                        Transform struck = !enemy && beastRenderer != null ? beastRenderer.transform : FindVisual(target);
+                        if (struck != null && struck.TryGetComponent<SpriteRenderer>(out var struckRenderer))
+                            RpgLiveCombatBladeSlashAndHitFlashOverhaul.TriggerBladeSlash(
+                                struckRenderer.bounds.center, slashStyle, struckRenderer);
+                    }
                     if (!utility)
                         SetExchange(interruptedAction ? "袭击已被打断，小队毫发无伤。" : enemy ? "借声兽的袭击落下了！" : "攻击命中，继续寻找下一次配合。",
                             interruptedAction ? "Interrupted. The party takes no damage." : enemy ? "The beast strikes!" : "Hit! Prepare the next combination.");
@@ -680,6 +752,22 @@ namespace Rpg.Soundwell
             }
         }
 
+        private static bool TryGetPresentationMotion(GameObject actor, GameObject target,
+            bool shortPose, out Vector3 direction, out float distance)
+        {
+            // ORK may remove a defeated target while the coroutine is yielding.
+            // Its visual lifecycle must not interrupt the accepted action's cleanup.
+            direction = Vector3.zero;
+            distance = 0f;
+            if (actor == null || target == null)
+                return false;
+
+            Vector3 delta = target.transform.position - actor.transform.position;
+            direction = delta.normalized;
+            distance = shortPose ? 0.12f : Mathf.Max(0.3f, delta.magnitude - 0.8f);
+            return true;
+        }
+
         private static Transform FindVisual(Combatant actor)
         {
             if (actor == null || actor.GameObject == null) return null;
@@ -688,8 +776,15 @@ namespace Rpg.Soundwell
             return null;
         }
 
+        private void OnDisable()
+        {
+            if (configured)
+                PublishLowHpRatio(1f);
+        }
+
         private void OnDestroy()
         {
+            RpgBattleActionBannerDirector.Instance?.DismissRoleAction(view?.Canvas);
             aftermath?.Dispose();
             // Restore the owning camera before another scene uses its live
             // pixel-perfect framing; do not resurrect destroyed scene objects.
