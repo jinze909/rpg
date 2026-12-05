@@ -194,6 +194,7 @@ namespace Rpg.Soundwell
                     BuildTownLights();
                 RefreshEnvironment();
                 RefreshAmbience();
+                RefreshWarehouseLanterns(value == LinchaoTimeOfDay.Night);
                 foreach (TownLight light in townLights)
                 {
                     if (light.Light == null)
@@ -209,6 +210,53 @@ namespace Rpg.Soundwell
                         crowd[i].Renderer.enabled = value == LinchaoTimeOfDay.Day ||
                             (value == LinchaoTimeOfDay.Dusk && i % 2 == 0);
             }
+        }
+
+        private Transform warehouseLanterns;
+
+        private void RefreshWarehouseLanterns(bool lit)
+        {
+            if (warehouseLanterns == null && lit && WorldRoot != null && GroundTilemap != null &&
+                Map != null && Map.TryGetMarker("warehouse_door", out Vector2Int dock))
+            {
+                var stageGroup = new GameObject("Linchao warehouse floating lanterns");
+                stageGroup.layer = WorldRoot.gameObject.layer;
+                warehouseLanterns = stageGroup.transform;
+                warehouseLanterns.SetParent(WorldRoot, false);
+                var waterRenderer = GroundTilemap.GetComponent<UnityEngine.Tilemaps.TilemapRenderer>();
+                if (waterRenderer != null)
+                {
+                    for (int offset = -3; offset <= 3; offset += 3)
+                    {
+                        var cell = new Vector2Int(dock.x + offset, dock.y - 4);
+                        // Retain a water-only buffer for the complete animated
+                        // footprint and its reflection, not the tilemap's bounds.
+                        bool openWater = true;
+                        for (int dy = -1; dy <= 1; dy++)
+                        for (int dx = -1; dx <= 1; dx++)
+                            openWater &= Map.IsWater(cell.x + dx, cell.y + dy) &&
+                                !Map.IsBridge(cell.x + dx, cell.y + dy);
+                        if (!openWater)
+                            continue;
+
+                        var socket = new GameObject($"Warehouse water lantern {cell.x},{cell.y}");
+                        socket.layer = stageGroup.layer;
+                        socket.transform.SetParent(warehouseLanterns, false);
+                        socket.transform.position = GroundTilemap.GetCellCenterWorld(new Vector3Int(cell.x, cell.y, 0));
+                        var bounds = new Bounds(socket.transform.position, new Vector3(1.3f, 0.9f, 0f));
+                        if (!RpgLiveHarborLanternFloatAndGlowOverhaul.AttachLanternPool(
+                                socket.transform, bounds, waterRenderer.sortingLayerID, waterRenderer.sortingOrder + 2, 1))
+                            continue;
+                        var animator = socket.GetComponentInChildren<RpgLiveHarborLanternZoneAnimator>();
+                        animator.StageOwned = true;
+                        foreach (var child in animator.GetComponentsInChildren<Transform>())
+                            child.gameObject.layer = stageGroup.layer;
+                    }
+                }
+            }
+
+            if (warehouseLanterns != null)
+                warehouseLanterns.gameObject.SetActive(lit);
         }
 
         // The festival harbor by day; after dark the quiet night harbor takes
