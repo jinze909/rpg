@@ -63,7 +63,14 @@ namespace Rpg.Tests.Editor
 
             // Non-finite coordinates fail closed without corrupting HUD.
             Assert.That(hud.UpdatePlayerAndCompass(new Vector2(float.NaN, 100f)), Is.False);
+            GameObject threatPin = hud.RootObject.transform.Find("MapPanel/MinimapImage/ThreatPin").gameObject;
+            Assert.That(hud.UpdateThreatMarker(new Vector2(360f, 540f), true), Is.True);
+            Assert.That(threatPin.activeSelf, Is.True);
             Assert.That(hud.UpdateThreatMarker(new Vector2(float.PositiveInfinity, 100f), true), Is.False);
+            Assert.That(threatPin.activeSelf, Is.False, "An invalid replacement must clear the old marker.");
+            Assert.That(hud.UpdateThreatMarker(new Vector2(360f, 540f), true), Is.True);
+            Assert.That(hud.UpdateThreatMarker(new Vector2(-1f, 540f), true), Is.False);
+            Assert.That(threatPin.activeSelf, Is.False, "Off-map enemies must not appear clamped to the map edge.");
             Assert.That(hud.UpdateThreatMarker(new Vector2(float.NaN, 0f), false), Is.True);
 
             // External parent teardown + Dispose must release native Texture2D cleanly.
