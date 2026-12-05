@@ -268,11 +268,25 @@ namespace Rpg.Soundwell
                                 Require(recoveredActor != null && healEffects.ActiveBurstCount > 0,
                                     "Committed Bandage restored ORK health without an active support aura.");
                                 Vector3 recipient = recoveredActor.transform.position;
-                                Require(healEffects.GetComponentsInChildren<SpriteRenderer>().Any(sr =>
-                                        sr.name == "SanctuaryRing" && sr.enabled && sr.color.a > 0.05f &&
-                                        Mathf.Abs(sr.transform.position.x - recipient.x) < 0.12f &&
-                                        Mathf.Abs(sr.transform.position.y - recipient.y) < 0.8f),
-                                    "The active Bandage aura must be rendered at the recovered recipient.");
+                                var auraRenderers = healEffects.GetComponentsInChildren<SpriteRenderer>(true);
+                                var rings = auraRenderers.Where(sr => sr.gameObject.name == "SanctuaryRing").ToArray();
+                                bool matched = rings.Any(sr => sr.gameObject.activeInHierarchy && sr.enabled &&
+                                    sr.color.a > 0.05f &&
+                                    Mathf.Abs(sr.transform.position.x - recipient.x) < 0.12f &&
+                                    Mathf.Abs(sr.transform.position.y - recipient.y) < 0.8f);
+                                if (!matched)
+                                {
+                                    // Keep the failing frame and actual renderer state; don't bless
+                                    // a green health popup or an aura at a different party member.
+                                    yield return Frame("bandage-aura-recipient-mismatch");
+                                    string state = string.Join("; ", auraRenderers.Select(sr =>
+                                        $"{sr.gameObject.name} world={sr.transform.position:F3} alpha={sr.color.a:F3} " +
+                                        $"enabled={sr.enabled} active={sr.gameObject.activeInHierarchy} " +
+                                        $"sorting={sr.sortingLayerID}/{sr.sortingOrder}"));
+                                    Fail($"The active Bandage aura must be rendered at recovered member {i} " +
+                                        $"world={recipient:F3} HP {beforeRecovery[i]}->{afterRecovery[i]}; renderers: {state}");
+                                    yield break;
+                                }
                                 yield return Frame("bandage-aura");
                                 observedRecoveryAura = true;
                                 Debug.Log($"RPG_ROLE_BANDAGE_AURA_VALIDATED {width}x{height} {beforeRecovery[i]}->{afterRecovery[i]}");
