@@ -36,25 +36,31 @@ namespace Rpg.Tests.Editor
         public void TrialArrival_ClearsWhenRoleCombatClaimsPresentation()
         {
             var roleHost = new GameObject("Role encounter presentation");
+            var plaqueHost = new GameObject("Soundwell transition presentation");
             try
             {
-                var flags = BindingFlags.Instance | BindingFlags.NonPublic;
-                var trigger = typeof(RpgAreaArrivalBannerDirector).GetMethod("TryTriggerForScene", flags);
-                var dismiss = typeof(RpgAreaArrivalBannerDirector).GetMethod("DismissTrialBannerForRoleEncounter", flags);
+                var trigger = typeof(RpgAreaArrivalBannerDirector).GetMethod("TryTriggerForScene",
+                    BindingFlags.Instance | BindingFlags.NonPublic);
                 Assert.That(trigger, Is.Not.Null);
-                Assert.That(dismiss, Is.Not.Null);
                 trigger.Invoke(_director, new object[] { SoundwellEntrance.SceneName });
-                _director.StepAnimation(0.5f);
-                Assert.That(_director.IsBannerVisible, Is.True);
+                Assert.That(_director.IsBannerVisible, Is.False, "Only the scene-transition plaque owns this arrival.");
+
+                var plaque = plaqueHost.AddComponent<RpgLiveSceneTransitionCurtainAndAreaCrestOverhaul>();
+                plaque.TriggerSceneArrival(SoundwellEntrance.SceneName, true);
+                plaque.StepAnimation(0.21f);
+                Assert.That(plaque.PlaqueAlpha, Is.GreaterThan(0f));
+                Assert.That(plaque.CurtainAlpha, Is.GreaterThan(0f));
 
                 roleHost.AddComponent<OrkRoleEncounter>();
-                dismiss.Invoke(_director, null);
-                Assert.That(_director.IsBannerVisible, Is.False);
-                Assert.That(_director.CurtainAlpha, Is.Zero);
+                plaque.StepAnimation(0.01f);
+                Assert.That(plaque.PlaqueAlpha, Is.Zero);
+                Assert.That(plaque.CurtainAlpha, Is.Zero);
+                Assert.That(plaque.IsAnimating, Is.False);
             }
             finally
             {
                 UnityEngine.Object.DestroyImmediate(roleHost);
+                UnityEngine.Object.DestroyImmediate(plaqueHost);
             }
         }
 

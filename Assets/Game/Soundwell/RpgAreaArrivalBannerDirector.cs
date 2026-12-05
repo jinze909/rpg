@@ -119,15 +119,12 @@ namespace Rpg.Soundwell
             }
 
             _lastSceneShown = sceneName;
-            if (sceneName == SoundwellEntrance.SceneName && HasRoleEncounterPresentation())
+            // The localized scene-transition plaque owns Soundwell's
+            // arrival. Drawing this older banner as well duplicates both
+            // the name and curtain over the same player's first frame.
+            if (string.Equals(sceneName, SoundwellEntrance.SceneName, StringComparison.Ordinal))
                 return;
 
-            if (string.Equals(sceneName, SoundwellEntrance.SceneName, StringComparison.Ordinal) &&
-                SoundwellUiLocalization.Language != SoundwellUiLocalization.Chinese)
-            {
-                title = "SOUNDWELL";
-                subtitle = "Signal Trial";
-            }
             ShowBanner(title, subtitle, includeCurtain: true);
         }
 
@@ -141,26 +138,11 @@ namespace Rpg.Soundwell
             if (_worldPollTimer <= 0f)
             {
                 _worldPollTimer = WorldPollInterval;
-                DismissTrialBannerForRoleEncounter();
                 RefreshStoryArea();
             }
 
             if (_isPlayingSequence)
                 StepAnimation(dt);
-        }
-
-        private static bool HasRoleEncounterPresentation()
-        {
-            // The role encounter owns the room as soon as it is installed.
-            // Waiting for a first turn leaves its opening HUD behind the banner.
-            return UnityEngine.Object.FindFirstObjectByType<OrkRoleEncounter>() != null;
-        }
-
-        private void DismissTrialBannerForRoleEncounter()
-        {
-            if (_isPlayingSequence && _curtainEnabled &&
-                _lastSceneShown == SoundwellEntrance.SceneName && HasRoleEncounterPresentation())
-                StepAnimation(TotalBannerDuration);
         }
 
         private void RefreshStoryArea()
