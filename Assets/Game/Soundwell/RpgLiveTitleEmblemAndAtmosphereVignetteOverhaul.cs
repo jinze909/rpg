@@ -191,11 +191,11 @@ namespace Rpg.Soundwell
             crestGo.transform.SetParent(heading.transform, false);
 
             var rect = crestGo.GetComponent<RectTransform>();
-            rect.anchorMin = new Vector2(0.5f, 0f);
-            rect.anchorMax = new Vector2(0.5f, 0f);
+            // The subtitle owns the area under the heading on every entry layout.
+            rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 1f);
             rect.pivot = new Vector2(0.5f, 0.5f);
-            rect.sizeDelta = new Vector2(144f, 14f);
-            rect.anchoredPosition = new Vector2(0f, -4f);
+            rect.sizeDelta = new Vector2(120f, 12f);
+            rect.anchoredPosition = new Vector2(0f, 9f);
 
             var image = crestGo.GetComponent<Image>();
             image.sprite = crestSprite;
