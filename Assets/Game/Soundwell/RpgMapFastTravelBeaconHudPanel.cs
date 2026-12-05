@@ -56,7 +56,8 @@ namespace Rpg.Soundwell
             _bootstrapper = bootstrapper ?? throw new ArgumentNullException(nameof(bootstrapper));
             _font = ResolveUiFont();
 
-            _rootObject = new GameObject("MapFastTravelBeaconHudPanel", typeof(RectTransform), typeof(Canvas));
+            _rootObject = new GameObject("MapFastTravelBeaconHudPanel",
+                typeof(RectTransform), typeof(Canvas), typeof(GraphicRaycaster));
             if (parent != null)
             {
                 _rootObject.transform.SetParent(parent, false);
@@ -93,12 +94,15 @@ namespace Rpg.Soundwell
             var rowsGo = new GameObject("BeaconRows", typeof(RectTransform));
             rowsGo.transform.SetParent(modal.transform, false);
             var rowsRect = rowsGo.GetComponent<RectTransform>();
-            rowsRect.anchorMin = new Vector2(0.04f, 0.05f);
+            rowsRect.anchorMin = new Vector2(0.04f, 0.12f);
             rowsRect.anchorMax = new Vector2(0.96f, 0.74f);
             rowsRect.offsetMin = Vector2.zero;
             rowsRect.offsetMax = Vector2.zero;
             _rowContainer = rowsGo.transform;
 
+            CreateActionButton(modal.transform, "CloseBeaconPanelButton",
+                new Vector2(0.75f, 0.035f), new Vector2(0.96f, 0.102f),
+                "关闭信标", _font, true, () => Hide());
             _visible = false;
             _rootObject.SetActive(false);
             Refresh();

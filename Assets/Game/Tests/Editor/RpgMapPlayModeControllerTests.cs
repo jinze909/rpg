@@ -462,6 +462,31 @@ namespace Rpg.Tests.Editor
                 ctrl.ProcessInputFrame(new RpgMapInputFrame { CloseModalPressed = true }, 0f);
                 Assert.That(atlas.IsVisible, Is.False);
                 Assert.That(events.currentSelectedGameObject, Is.SameAs(openButton.gameObject));
+
+                ctrl.ProcessInputFrame(new RpgMapInputFrame
+                    { RequestedModalToggle = RpgMapModalKind.FastTravelBeacons }, 0f);
+                Assert.That(ctrl.MenuRouter.BeaconWarpPanel.IsVisible, Is.True);
+                yield return null;
+                Canvas.ForceUpdateCanvases();
+                var beaconCanvas = ui.Find("MapFastTravelBeaconHudPanel").GetComponent<Canvas>();
+                var close = (RectTransform)beaconCanvas.transform.Find("BeaconWarpModalBox/CloseBeaconPanelButton");
+                var screenPoint = RectTransformUtility.WorldToScreenPoint(null,
+                    close.TransformPoint(close.rect.center));
+                var pointer = new UnityEngine.EventSystems.PointerEventData(events)
+                {
+                    position = screenPoint,
+                    button = UnityEngine.EventSystems.PointerEventData.InputButton.Left
+                };
+                var hits = new List<UnityEngine.EventSystems.RaycastResult>();
+                events.RaycastAll(pointer, hits);
+                var beaconHit = hits.Find(hit => hit.module.gameObject == beaconCanvas.gameObject);
+                Assert.That(beaconHit.gameObject, Is.Not.Null, "The live beacon canvas must receive the pointer.");
+                Assert.That(beaconHit.gameObject.transform.IsChildOf(close), Is.True,
+                    "The actual pointer hit must fall on the close button or its label.");
+                UnityEngine.EventSystems.ExecuteEvents.ExecuteHierarchy(beaconHit.gameObject, pointer,
+                    UnityEngine.EventSystems.ExecuteEvents.pointerClickHandler);
+                Assert.That(ctrl.MenuRouter.BeaconWarpPanel.IsVisible, Is.False);
+                Assert.That(ctrl.MenuRouter.ActiveModal, Is.EqualTo(RpgMapModalKind.None));
             }
             finally
             {

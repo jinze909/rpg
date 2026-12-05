@@ -1,6 +1,8 @@
 using NUnit.Framework;
 using Rpg.Soundwell;
 using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.UI;
 
 namespace Rpg.Tests.Editor
 {
@@ -90,13 +92,23 @@ namespace Rpg.Tests.Editor
                     Assert.IsTrue(host.Tracker.TryDiscoverMarker(marker));
                     Assert.IsTrue(panel.Show());
                     var canvas = root.transform.Find("MapFastTravelBeaconHudPanel").GetComponent<Canvas>();
+                    Assert.That(canvas.GetComponent<GraphicRaycaster>().isActiveAndEnabled, Is.True);
+                    var close = canvas.transform.Find("BeaconWarpModalBox/CloseBeaconPanelButton").GetComponent<Button>();
+                    var pointer = new PointerEventData(EventSystem.current) { button = PointerEventData.InputButton.Left };
+                    var rows = (RectTransform)canvas.transform.Find("BeaconWarpModalBox/BeaconRows");
+                    Canvas.ForceUpdateCanvases();
+                    Assert.That(rows.rect.height, Is.GreaterThanOrEqualTo(342f));
+                    Assert.That(rows.anchorMin.y, Is.GreaterThan(((RectTransform)close.transform).anchorMax.y));
                     var button = canvas.transform.Find("BeaconWarpModalBox/BeaconRows/BeaconRow_rsh.salt-market/WarpButton")
                         .GetComponent<UnityEngine.UI.Button>();
                     Vector2 start = host.PlayerPosition;
                     string status = panel.StatusText;
                     Assert.IsTrue(button.IsInteractable());
 
+                    SoundwellSmokeHost.CaptureStoryCanvas(canvas, "map-beacon-pointer-close-zh");
                     canvas.enabled = false;
+                    ExecuteEvents.Execute(close.gameObject, pointer, ExecuteEvents.pointerClickHandler);
+                    Assert.IsTrue(panel.IsVisible, "A stale pointer callback on an invisible canvas cannot close.");
                     Assert.IsTrue(button.IsInteractable());
                     button.onClick.Invoke();
                     Assert.IsFalse(panel.TryClickWarp(marker));
@@ -107,6 +119,8 @@ namespace Rpg.Tests.Editor
                     Assert.IsTrue(panel.TryClickWarp(marker));
                     Assert.AreEqual(new Vector2Int(1700, 1260), host.CurrentTile);
                     Assert.That(panel.StatusText, Does.Contain("已传送至"));
+                    ExecuteEvents.Execute(close.gameObject, pointer, ExecuteEvents.pointerClickHandler);
+                    Assert.IsFalse(panel.IsVisible, "The active beacon panel must have a clickable close action.");
                 }
             }
             finally
