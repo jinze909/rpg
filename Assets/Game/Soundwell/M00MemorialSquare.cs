@@ -560,7 +560,17 @@ namespace Rpg.Soundwell
         {
             RefreshViewLayout();
             if (pauseOverlay != null && pauseOverlay.gameObject.activeSelf)
+            {
+                if (SoundwellInputAdapter.ToggleMenuPressed())
+                    ResumeFromPause();
                 return;
+            }
+            // Once handed off, the continuation owns the pause shortcut.
+            if (!closing && phase < 6 && SoundwellInputAdapter.ToggleMenuPressed())
+            {
+                OpenPause();
+                return;
+            }
 
             UpdateChapterCard(phase != 0);
             if (phase != 0 && phase != 2 && phase != 3)
@@ -938,7 +948,7 @@ namespace Rpg.Soundwell
             pauseMessage.text = exitConfirmArmed
                 ? Copy("Unsaved progress in this scene will be lost.", "本场景尚未保存的进度将丢失。")
                 : Copy("Continue whenever you’re ready.", "准备好后可以继续。");
-            pauseResumeLabel.text = Copy("Continue", "继续游戏");
+            pauseResumeLabel.text = exitConfirmArmed ? Copy("Cancel", "取消") : Copy("Continue", "继续游戏");
             pauseExitLabel.text = exitConfirmArmed
                 ? Copy("Confirm return", "确认返回") : Copy("Return to title…", "返回标题界面…");
             pauseAudioLabel.text = SoundwellAudioBus.IsMuted
@@ -979,6 +989,15 @@ namespace Rpg.Soundwell
         {
             if (closing || !pauseOverlay.gameObject.activeSelf || Time.frameCount == pauseOpenedFrame)
                 return;
+
+            if (exitConfirmArmed)
+            {
+                exitConfirmArmed = false;
+                RefreshPauseCopy();
+                if (EventSystem.current != null)
+                    EventSystem.current.SetSelectedGameObject(pauseResume.gameObject);
+                return;
+            }
 
             float duration = Time.unscaledTime - pauseStartedAt;
             stageStartedAt += duration;
