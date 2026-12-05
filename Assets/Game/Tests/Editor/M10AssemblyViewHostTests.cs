@@ -148,11 +148,11 @@ namespace Rpg.Tests.Editor
                 Assert.That(view.RetrieveArchiveCopyButton.gameObject.activeSelf, Is.True);
 
                 view.RetrieveArchiveCopyButton.onClick.Invoke();
-                Assert.That(view.Body.text, Does.Contain("RC-02"));
+                Assert.That(view.Body.text, Does.Contain("borrowed name").Or.Contain("借来的名字"));
                 view.TradeForConcessionsButton.onClick.Invoke();
 
                 Assert.That(host.Session.Phase, Is.EqualTo(M10AssemblyPhase.SupplyContractTable));
-                Assert.That(view.Body.text, Does.Contain("RC-05"));
+                Assert.That(view.Body.text, Does.Contain("Third Squad's families").Or.Contain("第三班的家属"));
                 view.SignFullCoverageButton.onClick.Invoke();
 
                 view.HearBellTowerReportButton.onClick.Invoke();
@@ -310,7 +310,7 @@ namespace Rpg.Tests.Editor
                     root.transform, () => atAssembly, () => true, () => true, read, write);
                 Assert.That(host.TryOpen(), Is.True);
                 var view = host.ActiveView;
-                Assert.That(view.Heading.text, Does.Contain("THIRD WORLD NOTICE"));
+                Assert.That(view.Heading.text, Does.Contain("THE THIRD NOTICE"));
                 Assert.That(view.Panel.anchorMin.y, Is.EqualTo(0f));
                 foreach (float aspect in new[] { 9f / 16f, 16f / 9f, 32f / 9f })
                     Assert.DoesNotThrow(() => view.LayoutForViewportAspect(aspect));
