@@ -227,6 +227,10 @@ namespace Rpg.Soundwell
             Require(warning != null && !warning.IsWarningActive && AllyHealth().All(hp => hp == 16),
                 "A fresh role battle must not start with a stale critical-HP warning.");
 
+            var healEffects = FindAnyObjectByType<RpgLiveCombatHealAndBuffAuraOverhaul>();
+            Require(healEffects != null && healEffects.ActiveBurstCount == 0,
+                "A fresh role battle must not show a leftover support aura.");
+            bool observedRecoveryAura = false;
             stage = "critical HP natural attack sequence";
             int lungesResolved = 0;
             while (lungesResolved < 2)
@@ -249,7 +253,33 @@ namespace Rpg.Soundwell
                     bool secondary = slot == 2;
                     Button action = secondary ? encounter.View.SecondaryButton : encounter.View.PrimaryButton;
                     if (action.IsInteractable())
+                    {
+                        int[] beforeRecovery = secondary ? AllyHealth() : null;
                         yield return Click(action);
+                        if (beforeRecovery != null && !observedRecoveryAura)
+                        {
+                            int[] afterRecovery = AllyHealth();
+                            for (int i = 0; i < beforeRecovery.Length; i++)
+                            {
+                                if (afterRecovery[i] <= beforeRecovery[i])
+                                    continue;
+
+                                var recoveredActor = encounter.Party.Members[i].GameObject;
+                                Require(recoveredActor != null && healEffects.ActiveBurstCount > 0,
+                                    "Committed Bandage restored ORK health without an active support aura.");
+                                Vector3 recipient = recoveredActor.transform.position;
+                                Require(healEffects.GetComponentsInChildren<SpriteRenderer>().Any(sr =>
+                                        sr.name == "SanctuaryRing" && sr.enabled && sr.color.a > 0.05f &&
+                                        Mathf.Abs(sr.transform.position.x - recipient.x) < 0.12f &&
+                                        Mathf.Abs(sr.transform.position.y - recipient.y) < 0.8f),
+                                    "The active Bandage aura must be rendered at the recovered recipient.");
+                                yield return Frame("bandage-aura");
+                                observedRecoveryAura = true;
+                                Debug.Log($"RPG_ROLE_BANDAGE_AURA_VALIDATED {width}x{height} {beforeRecovery[i]}->{afterRecovery[i]}");
+                                break;
+                            }
+                        }
+                    }
                     else
                         yield return null;
                 }
@@ -259,6 +289,7 @@ namespace Rpg.Soundwell
             }
 
             yield return null;
+            Require(observedRecoveryAura, "The player-driven route never verified the aura of a committed Bandage.");
             Require(AllyHealth().Min() == 4 && warning.IsWarningActive &&
                     Mathf.Abs(warning.CurrentHpRatio - 0.25f) < 0.001f,
                 $"Two uncovered lunges with an uncancelled howl must reach 4/16; actual allied HP: {string.Join(",", AllyHealth())}.");
@@ -269,6 +300,7 @@ namespace Rpg.Soundwell
             while (SceneManager.GetActiveScene().name != SoundwellEntrance.BootstrapSceneName)
                 yield return null;
             Require(!warning.IsWarningActive, "The critical warning must clear on retreat.");
+            Require(healEffects.ActiveBurstCount == 0, "A support aura must not survive retreat.");
             Debug.Log("RPG_ROLE_CRITICAL_HP_PRESENTATION_VALIDATED 320x800 4/16");
         }
 
