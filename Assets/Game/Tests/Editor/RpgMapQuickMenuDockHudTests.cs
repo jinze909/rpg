@@ -67,6 +67,157 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void PortraitQuickMenuMakesAllSixteenTargetsLargerAndRestoresDesktop()
+        {
+            var host = new GameObject("Portrait dock layout");
+            var ctrl = host.AddComponent<RpgMapPlayModeController>();
+            string previous = SoundwellUiLocalization.Language;
+            try
+            {
+                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                ctrl.Initialize(overrideMap: RpgWorldMapId.Soundwell,
+                    saveStorage: new RpgMapInMemorySaveSlotStorage(),
+                    overrideTileSlices: new Sprite[] { null });
+                var panel = (RectTransform)host.transform.Find("MapPlayModeUiRoot/MapQuickMenuDockHud/QuickMenuDockPanel");
+                var buttons = panel.GetComponentsInChildren<Button>(true);
+                Assert.That(buttons, Has.Length.EqualTo(16));
+                ctrl.QuickMenuDockHud.LayoutForViewportAspect(16f / 9f);
+                var originalSize = panel.sizeDelta;
+                string original = buttons[0].GetComponentInChildren<Text>().text;
+                Assert.That(original, Does.StartWith("Log"));
+                ctrl.QuickMenuDockHud.LayoutForViewportAspect(320f / 800f);
+                Assert.That(panel.sizeDelta.x, Is.EqualTo(originalSize.x));
+                Assert.That(panel.anchoredPosition.x, Is.EqualTo(16f));
+                var rowStart = 1f;
+                for (int i = 0; i < buttons.Length; i++)
+                {
+                    var rect = (RectTransform)buttons[i].transform;
+                    Assert.That((rect.anchorMax.x - rect.anchorMin.x) * panel.sizeDelta.x / 4f,
+                        Is.GreaterThan(43f), buttons[i].name);
+                    Assert.That((rect.anchorMax.y - rect.anchorMin.y) * panel.sizeDelta.y / 4f,
+                        Is.GreaterThan(27f), buttons[i].name);
+                    if (i % 4 == 0)
+                    {
+                        Assert.That(rect.anchorMax.y, Is.LessThan(rowStart));
+                        rowStart = rect.anchorMin.y;
+                    }
+                    else
+                    {
+                        var prev = (RectTransform)buttons[i - 1].transform;
+                        Assert.That(rect.anchorMin.x, Is.GreaterThan(prev.anchorMax.x));
+                        Assert.That(rect.anchorMin.y, Is.EqualTo(prev.anchorMin.y));
+                    }
+                    var text = buttons[i].GetComponentInChildren<Text>();
+                    Assert.That(text.fontSize / 4f, Is.GreaterThanOrEqualTo(8.5f));
+                    Assert.That(text.raycastTarget, Is.False);
+                }
+                Assert.That(buttons[0].GetComponentInChildren<Text>().text.Replace("\n", ""),
+                    Is.EqualTo(original), "Preserve remapped hardware hints.");
+                if (SystemInfo.graphicsDeviceType != UnityEngine.Rendering.GraphicsDeviceType.Null)
+                    CapturePortraitDock(panel.GetComponentInParent<Canvas>(), buttons);
+                Assert.That(ctrl.QuickMenuDockHud.TryClickModalButton(RpgMapModalKind.QuestJournal), Is.True);
+                Assert.That(ctrl.QuickMenuDockHud.ActiveHighlightedModal, Is.EqualTo(RpgMapModalKind.QuestJournal));
+                ctrl.QuickMenuDockHud.LayoutForViewportAspect(16f / 9f);
+                Assert.That(panel.sizeDelta, Is.EqualTo(originalSize));
+                Assert.That(buttons[0].GetComponentInChildren<Text>().text, Is.EqualTo(original));
+                Assert.That(buttons[0].GetComponentInChildren<Text>().fontSize, Is.EqualTo(16));
+            }
+            finally
+            {
+                SoundwellUiLocalization.SetLanguage(previous);
+                ctrl.Shutdown();
+                Object.DestroyImmediate(host);
+            }
+        }
+
+        private static void CapturePortraitDock(Canvas canvas, Button[] buttons)
+        {
+            const int width = 320, height = 800, layer = 31;
+            var oldRenderMode = canvas.renderMode;
+            var oldCamera = canvas.worldCamera;
+            float oldCanvasScale = canvas.scaleFactor;
+            float oldPlane = canvas.planeDistance;
+            var scaler = canvas.GetComponent<CanvasScaler>();
+            bool oldScaler = scaler.enabled;
+            var cameraObject = new GameObject("Quick dock portrait evidence", typeof(Camera));
+            var camera = cameraObject.GetComponent<Camera>();
+            var target = RenderTexture.GetTemporary(width, height, 24);
+            var oldActive = RenderTexture.active;
+            var oldLayers = new System.Collections.Generic.Dictionary<GameObject, int>();
+            Texture2D frame = null;
+            try
+            {
+                foreach (var node in canvas.GetComponentsInChildren<Transform>(true))
+                {
+                    oldLayers.Add(node.gameObject, node.gameObject.layer);
+                    node.gameObject.layer = layer;
+                }
+                camera.enabled = false;
+                camera.targetTexture = target;
+                camera.clearFlags = CameraClearFlags.SolidColor;
+                camera.backgroundColor = Color.black;
+                camera.cullingMask = 1 << layer;
+                camera.orthographic = true;
+                camera.transform.position = new Vector3(0, 0, -10);
+                canvas.renderMode = RenderMode.ScreenSpaceCamera;
+                canvas.worldCamera = camera;
+                canvas.planeDistance = 1f;
+                scaler.enabled = false;
+                canvas.scaleFactor = Mathf.Min(width / scaler.referenceResolution.x, height / scaler.referenceResolution.y);
+                Canvas.ForceUpdateCanvases();
+                camera.Render();
+
+                foreach (var button in buttons)
+                {
+                    var label = button.GetComponentInChildren<Text>();
+                    var actual = label.cachedTextGenerator;
+                    var settings = label.GetGenerationSettings(label.rectTransform.rect.size);
+                    settings.resizeTextForBestFit = false;
+                    settings.fontSize = actual.fontSizeUsedForBestFit > 0 ? actual.fontSizeUsedForBestFit : label.fontSize;
+                    settings.verticalOverflow = VerticalWrapMode.Overflow;
+                    var corners = new Vector3[4];
+                    label.rectTransform.GetWorldCorners(corners);
+                    Vector3 bottom = camera.WorldToViewportPoint(corners[0]);
+                    Vector3 top = camera.WorldToViewportPoint(corners[2]);
+                    Assert.That(bottom.x, Is.GreaterThanOrEqualTo(0f), button.name);
+                    Assert.That(bottom.y, Is.GreaterThanOrEqualTo(0f), button.name);
+                    Assert.That(top.x, Is.LessThanOrEqualTo(1f), button.name);
+                    Assert.That(top.y, Is.LessThanOrEqualTo(1f), button.name);
+                    using (var unclipped = new TextGenerator())
+                    {
+                        Assert.That(unclipped.Populate(label.text, settings), Is.True, button.name);
+                        Assert.That(actual.characterCountVisible, Is.GreaterThan(0), button.name);
+                        Assert.That(actual.characterCountVisible, Is.EqualTo(unclipped.characterCountVisible), button.name);
+                    }
+                }
+                RenderTexture.active = target;
+                frame = new Texture2D(width, height, TextureFormat.RGB24, false);
+                frame.ReadPixels(new Rect(0, 0, width, height), 0, 0);
+                frame.Apply();
+                const string folder = "artifacts/p0/story";
+                System.IO.Directory.CreateDirectory(folder);
+                System.IO.File.WriteAllBytes(System.IO.Path.Combine(folder,
+                    "map-quick-menu-dock-320x800-soundwell.png"), frame.EncodeToPNG());
+            }
+            finally
+            {
+                foreach (var entry in oldLayers)
+                    entry.Key.layer = entry.Value;
+                canvas.renderMode = oldRenderMode;
+                canvas.worldCamera = oldCamera;
+                canvas.planeDistance = oldPlane;
+                canvas.scaleFactor = oldCanvasScale;
+                scaler.enabled = oldScaler;
+                camera.targetTexture = null;
+                RenderTexture.active = oldActive;
+                RenderTexture.ReleaseTemporary(target);
+                if (frame != null)
+                    Object.DestroyImmediate(frame);
+                Object.DestroyImmediate(cameraObject);
+            }
+        }
+
+        [Test]
         public void QuickMenuDockKeepsOnlyTheCurrentModalHighlightedAcrossIdleFrames()
         {
             var host = new GameObject("DockActivePalette");
@@ -201,7 +352,7 @@ namespace Rpg.Tests.Editor
                     foreach (var label in labels)
                     {
                         Assert.AreSame(font, label.font, label.text);
-                        Assert.AreEqual(16, label.fontSize, label.text);
+                        Assert.AreEqual((float)Mathf.Max(1, Screen.width) / Mathf.Max(1, Screen.height) <= 0.75f ? 34 : 16, label.fontSize, label.text);
                         Assert.IsFalse(label.raycastTarget, label.text);
                         Assert.GreaterOrEqual(label.rectTransform.rect.height + 1f,
                             label.preferredHeight, label.text);
