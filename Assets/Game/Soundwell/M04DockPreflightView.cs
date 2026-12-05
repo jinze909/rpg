@@ -259,14 +259,14 @@ namespace Rpg.Soundwell
             {
                 case M04DockPreflightStage.DawnSupply:
                     return zh
-                        ? "黎明，韩峤派人送来带有真实民用航次印记的补给箱。这份便利不是一艘已经到位的官船。\n陆钧的联络人在岸边提醒：『人带回来，总要有归属。』"
-                        : "At dawn Han Qiao's courier delivers supplies bearing a genuine civilian-voyage stamp. The favor does not mean an official ship is ready.\nLu Jun's contact warns: “People you bring back will still need a place to belong.”";
+                        ? "黎明拔锚前。雾从海上漫过来，码头的灯一盏一盏变成模糊的光团。\n韩峤的随从赶着一辆板车来了，车上几只补给箱，盖着真实的民用航次印记，红印很新。\n随从：“大人交代：当年在白水渡，是你把他从水里拖上来的。”\n箱子就是箱子，码头上并没有多出一条官船。\n陆钧的联络人站在岸边，等你走到跳板口才开口。\n陆钧的联络人：“人带回来，总要有归属。”\n他说完就走了，袖口那条蓝布在雾里一闪。"
+                        : "Dawn, before the anchor comes up. Fog rolls in off the sea, and the dock lamps blur one by one into smudges of light.\nHan Qiao's courier delivers supplies on a handcart: a few crates stamped with a genuine civilian-voyage seal, the red still fresh.\nCourier: \"His Excellency says: at Whitewater Crossing, you were the one who dragged him out of the river.\"\nCrates are crates, not a ship; no official hull has appeared at the quay.\nLu Jun's contact waits on the shore until you reach the gangplank.\nLu Jun's contact: \"Bring people back, and they'll need somewhere to belong.\"\nThen he is gone, the blue cloth at his cuff flashing once in the fog.";
                 case M04DockPreflightStage.VerifyVoyageRoute:
                     return RouteCopy(route, zh);
                 case M04DockPreflightStage.VerifyPhysicalReadiness:
                     return zh
-                        ? "拔锚之前，必须核实实际船体、领航人、已到船员、吃水、浅水接驳艇、靠岸接应和可用舱位；至少为救援预留一个。\n准备齐全也不是已经开船。尚未核实的项目留在岸上清单里，不能自动把它们记成抵港事实。"
-                        : "Before sailing, verify the real hull, pilot, boarded crew, draft, shallow tender, landing receiver and usable berths; reserve at least one for the rescue.\nA ready plan is not a cast-off. Unverified resources stay on the dock checklist, never becoming arrived vessels or passengers.";
+                        ? "雾里，绞盘吱吱地转。你沿着船舷走了一圈：船体、领航的人、已经上船的船工、吃水、船尾拖着的浅水接驳艇、外港约好的接应、能空出来的铺位。\n铺位先给要接的人留着，至少留出一个。\n点清了，缆还拴在桩上，这还不算开船。没亲眼见到的，只能记在岸上的单子里。"
+                        : "In the fog the capstan creaks. You walk the rail end to end: the hull, the pilot, the crew already aboard, the draft, the shallow tender trailing astern, the receivers promised at the outer harbour, the berths you can clear.\nYou reserve at least one berth for the people you are going to fetch.\nA full count is not a cast-off; the lines are still on the piles. Whatever you haven't seen with your own eyes stays on the shore list.";
                 case M04DockPreflightStage.Finished:
                     return string.Empty;
                 default:
@@ -280,24 +280,24 @@ namespace Rpg.Soundwell
             {
                 case M03VoyageChoice.LuJunEscort:
                     return zh
-                        ? "你选了陆钧护航。护卫和公开旗号只是约定；要核实护航船、领航人和实际船员，并确认旗号确实获准。"
-                        : "You chose Lu Jun's escort. Guards and a public flag are promises, not a vessel. Check the actual escort ship, pilot, crew and accepted flag.";
+                        ? "陆钧答应的护卫和公开旗号，到了码头上，得变成一条看得见的船。\n你沿着栈桥找过去：护航船在不在，领航的是谁，船上到了几个人，旗号是不是真批了下来。"
+                        : "Lu Jun promised guards and a public flag. Here on the quay, that promise has to become a ship you can see.\nYou walk the jetty looking: is the escort ship here, who is piloting, how many crew are aboard, and was the flag truly approved?";
                 case M03VoyageChoice.QiQueMerchant:
                     return zh
-                        ? "你选了祁雀商路。要亲眼核实民船、舵手阿鸢是否随船、浅水接驳和舱位。祁雀本人是否同去，不能靠选项假定。"
-                        : "You chose Qi Que's merchant route. Verify the civilian hull, whether A Yuan sails, the tender and free berths. Choosing the route does not put Qi Que aboard.";
+                        ? "祁雀在跳板上冲你招手。领航船是她的船，船底刚补过；阿鸢蹲在舵边理缆绳，船尾拖着一条浅水接驳艇。\n祁雀：“走我的商路，可不等于祁雀本人也跟着上船。我另算钱。”\n阿鸢头也不抬，只是笑。"
+                        : "Qi Que waves to you from the gangplank. The lead ship is hers, her bottom freshly patched; A Yuan crouches by the helm coiling line, and a shallow tender trails astern.\nQi Que: \"Taking my route does not put Qi Que aboard, mind. I cost extra.\"\nA Yuan doesn't look up. He just grins.";
                 case M03VoyageChoice.HanQiaoOfficial:
                     return zh
-                        ? "你选了韩峤船坞。只有官署登记真正生效、官船与船工实到，才能按官船启航。那只补给箱不能替代官船。"
-                        : "You chose Han Qiao's official dock. Check an effective registration and an actual official hull and crew. His supply crate is not a replacement for that ship.";
+                        ? "韩峤答应过第一条船。官船算不算你的，要看官署的登记盖没盖章，船工到没到。\n那几只补给箱码在栈桥边，红印很新。箱子再多，也拼不成一条船。"
+                        : "Han Qiao promised you the first ship. Whether she is truly yours depends on a stamped registration at the harbour office and a crew that actually turns up.\nHis supply crates sit stacked by the jetty, the red seals fresh. No number of crates adds up to a ship.";
                 case M03VoyageChoice.MixedWithOfficial:
                     return zh
-                        ? "你选了含官船的混合航路。必须分清真实底船与护卫，核实生效的官署登记，不得把民船与官船混成同一艘。"
-                        : "Your mixed route includes the official dock. Verify the registered base hull and separate escorts; do not count a civilian and official ship as one.";
+                        ? "这趟走的是含官船的混合航路：哪一条是底船，哪几条是护卫，得一条一条分开记。\n官署的章盖没盖，你要亲眼看。民船是民船，官船是官船，账上不能混成一条。"
+                        : "This is a mixed route with an official ship in it: which hull carries the voyage and which ones escort her has to be written down ship by ship.\nYou need to see the harbour-office stamp yourself. A civilian ship is civilian, an official one is official; the ledger cannot fold them into one.";
                 case M03VoyageChoice.MixedWithCivilian:
                     return zh
-                        ? "你选了民船混合航路。先核实真正承担本航次的民船与领航人，再核对护卫、接驳和舱位；商路选择不等于船已到。"
-                        : "Your mixed civilian route needs one real base hull and pilot, separately verified escorts, tender and berths. A route choice is not an arrived ship.";
+                        ? "这趟走的是民船的混合航路。先找到真正扛这一趟的那条民船和她的领航人，再去点护卫、接驳艇和舱位。\n说好的船，得先看见它拴在码头上。"
+                        : "This is a mixed route on a civilian hull. First find the one ship actually carrying this voyage and her pilot, then count the escorts, the tender and the berths.\nA ship you were promised has to be seen tied up at the quay first.";
                 default:
                     throw new ArgumentOutOfRangeException(nameof(route));
             }
