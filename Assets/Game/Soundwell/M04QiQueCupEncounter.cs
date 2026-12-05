@@ -196,49 +196,49 @@ namespace Rpg.Soundwell
             {
                 case M04QiQueCupStage.OfferingCup:
                     return chinese
-                        ? "出发前夜，祁雀在停靠岸边的甲板上打开一只木箱，摆出各地收来的丑杯子。她挑出缺口的黑泥杯：出海带着。丑到你想活着回来换掉它。"
-                        : "Before departure Qi Que opens a box of hideous cups on the moored deck. She offers a chipped black-clay cup: 'Take it sailing. Ugly enough to make you return alive and replace it.'";
+                        ? "聚餐散了，栈桥上只剩几盏风灯。船身贴着桩子轻轻地磨。\n祁雀搬出一只小木箱，掀开盖子。稻草里躺着她从各个港口收来的杯子：歪嘴的，裂口的，釉色像隔夜粥的。\n她挑来挑去，挑出最丑的一只：缺了个口子的黑泥杯，杯身上还留着指印。她把它推到你面前。\n祁雀：“出海带着。丑到你想活着回来换掉它。”"
+                        : "The dinner has broken up; only a few storm lanterns are left on the jetty. The hull rubs softly against the piles.\nQi Que drags out a small crate and lifts the lid. Nested in straw are the cups she has collected from every port: crooked spouts, cracked rims, glazes the colour of day-old porridge.\nShe picks through them and draws out the ugliest: a chipped black-clay cup with the potter's fingerprints still in it. She pushes it across to you.\nQi Que: \"Take it to sea. Ugly enough that you'll want to come back alive and swap it.\"";
                 case M04QiQueCupStage.ChoosingReply:
                     return chinese
-                        ? "杯子还在她手边。你可以收下，也可以谢绝。"
-                        : "The cup still rests beside her. You can accept it or politely decline.";
+                        ? "你把杯子拿起来，在手里转了一圈。缺口正好在你嘴唇要碰的地方。\n祁雀抱着膝盖，等你开口。"
+                        : "You pick the cup up and turn it once in your hand. The chip sits exactly where your lip would touch.\nQi Que hugs her knees and waits for you to say something.";
                 case M04QiQueCupStage.Responding:
                     string response;
                     switch (cup.Reply)
                     {
                         case M04QiQueCupReply.TeaseUglyCup:
-                            response = chinese ? "你：这杯子确实丑得让人睡不着。" :
-                                "You: 'That cup really is too ugly to sleep beside.'";
+                            response = chinese ? "你说：“这杯子确实丑得让人睡不着。”" :
+                                "You say: \"This cup really is too ugly to sleep next to.\"";
                             break;
                         case M04QiQueCupReply.AskForReplacement:
-                            response = chinese ? "你：等我把沈砾带回来，你得给我换个好看的。" :
-                                "You: 'When I bring Shen Li back, you owe me a prettier one.'";
+                            response = chinese ? "你说：“等我把沈砾带回来，你得给我换个好看的。”" :
+                                "You say: \"When I bring Shen Li back, you owe me a prettier one.\"";
                             break;
                         case M04QiQueCupReply.PromiseToSettleDebt:
-                            response = chinese ? "你：船贷的事，等这趟回来一起平。" :
-                                "You: 'We'll settle that ship loan when I return.'";
+                            response = chinese ? "你说：“船贷的事，等这趟回来一起平。”" :
+                                "You say: \"The ship loan. We'll settle it together when this run is done.\"";
                             break;
                         default:
                             throw new InvalidOperationException("A cup answer must be selected.");
                     }
                     return response + (chinese
-                        ? "\n祁雀晃了晃自己的茶杯：我连商号的招牌名字都想好了。你只管别在半路把命丢了。"
-                        : "\nQi Que raises her own cup: 'I've already named my trading house. Just don't lose your life halfway there.'");
+                        ? "\n祁雀（晃了晃自己手里的茶杯）：“少替我操心。我的商号招牌名字我都想好了，等跑完这一趟，我去刻个印章。你只要别在半道上把命丢了，就算帮我省钱了。”\n你把杯子装进随船的包里，和抄来的潮道图放在一起。她扣上木箱，拍了拍，像拍一只睡着的猫。"
+                        : "\nQi Que swirls the tea in her own cup.\nQi Que: \"Don't fuss over me. I've already picked the name for my trading house. After this run I'm getting a seal carved. You just don't lose your life halfway there, and that's money saved.\"\nYou pack the cup in your sea bag, next to the tide chart you copied. She shuts the crate and pats the lid, like patting a sleeping cat.");
                 case M04QiQueCupStage.WithoutCup:
                     if (cup.CupRefused)
                         return chinese
-                            ? "你谢过祁雀，把黑泥杯留给她。这趟仍用约好的普通遮光识别灯。"
-                            : "You thank Qi Que and leave the cup with her. The voyage will use the agreed ordinary signal lamp.";
+                            ? "你把杯子轻轻推回去，谢过祁雀。\n祁雀（把杯子塞回稻草里）：“行，我替你留着。雾里认船，就用咱们约好的那盏普通信号灯。”"
+                            : "You slide the cup gently back and thank Qi Que.\nQi Que tucks it back into the straw.\nQi Que: \"Fine, I'll keep it for you. In the fog we'll know each other by the ordinary signal lamp we agreed on.\"";
                     return chinese
-                        ? "这趟临行前没能见到祁雀，也没有收到那只黑泥杯。将来需用事先约定的普通遮光识别灯。"
-                        : "You did not meet Qi Que or receive the chipped cup before departure. A conventional pre-arranged signal lamp will be needed instead.";
+                        ? "聚餐散了，祁雀一直没有露面。没有木箱，也没有杯子。\n雾里认船，只能靠事先约好的那盏普通信号灯了。"
+                        : "The dinner breaks up and Qi Que never shows. No crate, no cup.\nIn the fog, the ships will have to know each other by the ordinary signal lamp you agreed on.";
                 case M04QiQueCupStage.Complete:
                     return cup.CupTaken
-                        ? chinese ? "你收起缺口黑泥杯，继续准备启航。" :
-                            "The chipped cup is packed for departure."
+                        ? chinese ? "黑泥杯躺在包里，挨着潮道图。你起身，回去准备启航。" :
+                            "The black-clay cup rides in your bag beside the tide chart. You get up to finish readying the ship."
                         : cup.CupRefused
-                            ? (chinese ? "你谢绝了杯子，继续准备启航。" : "You declined the cup and continue preparations.")
-                            : (chinese ? "你没有收到杯子，继续准备启航。" : "You leave without the cup and continue preparations.");
+                            ? (chinese ? "杯子留在祁雀的木箱里。你起身，回去准备启航。" : "The cup stays in Qi Que's crate. You get up to finish readying the ship.")
+                            : (chinese ? "码头的灯一盏一盏暗下去。你起身，回去准备启航。" : "One by one the dock lamps go dark. You get up to finish readying the ship.");
                 default:
                     throw new InvalidOperationException("Begin M04 before showing the farewell.");
             }
@@ -254,8 +254,8 @@ namespace Rpg.Soundwell
                     ? new[] { "这杯子确实丑得让人睡不着。", "回来你得给我换个好看的。", "船贷的事回来一起平。" }
                     : new[] { "这杯子确实丑得让人睡不着。", "回来你得给我换个好看的。" };
             return cup.DebtKnown
-                ? new[] { "That cup will keep me awake.", "Replace it when I return.", "We'll settle the loan when I return." }
-                : new[] { "That cup will keep me awake.", "Replace it when I return." };
+                ? new[] { "That cup will keep me awake.", "You owe me a nicer one after this.", "We'll settle the loan when I'm back." }
+                : new[] { "That cup will keep me awake.", "You owe me a nicer one after this." };
         }
     }
 }
