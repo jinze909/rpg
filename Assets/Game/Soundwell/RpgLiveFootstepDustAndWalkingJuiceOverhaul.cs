@@ -227,15 +227,22 @@ namespace Rpg.Soundwell
             float dist = delta.magnitude;
             lastPosition = currentWorldPosition;
 
-            // Ignore idle jitter or teleport jumps.
-            if (dist < 0.001f || dist > 3.0f)
+            // The first stride after a teleport belongs entirely to the new position.
+            if (dist > 3.0f)
+            {
+                accumulatedDistance = 0f;
+                return null;
+            }
+            if (dist < 0.001f)
                 return null;
 
+            const float stride = RpgLiveFootstepDustAndWalkingJuiceOverhaul.DefaultStrideDistance;
             accumulatedDistance += dist;
-            if (accumulatedDistance < RpgLiveFootstepDustAndWalkingJuiceOverhaul.DefaultStrideDistance)
+            if (accumulatedDistance < stride)
                 return null;
 
-            accumulatedDistance = 0f;
+            // Keep cadence steady across frame sizes without spawning a burst after a hitch.
+            accumulatedDistance %= stride;
             EmittedCount++;
 
             Vector2 moveDir = new Vector2(delta.x, delta.y).normalized;
