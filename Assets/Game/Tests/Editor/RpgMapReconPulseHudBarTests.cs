@@ -7,6 +7,56 @@ namespace Rpg.Tests.Editor
     public sealed class RpgMapReconPulseHudBarTests
     {
         [Test]
+        public void ReconPulseHudBar_CooldownLabelTicksAndReadyButtonStillTracksModalInput()
+        {
+            var root = new GameObject("ReconCooldownRenderRoot");
+            try
+            {
+                bool worldInput = true;
+                using (var boot = new RpgMapSceneBootstrapper(
+                    initialMapId: RpgWorldMapId.Soundwell,
+                    overrideTileSlices: new Sprite[] { null }))
+                using (var bar = new RpgMapReconPulseHudBar(root.transform, boot,
+                    cooldownSeconds: 4f, canReceiveWorldInput: () => worldInput))
+                {
+                    var button = root.transform.Find("MapReconPulseHudBar/ReconPulsePanel/PulseScanButton")
+                        .GetComponent<UnityEngine.UI.Button>();
+                    bar.UpdateCooldownDisplay(10f);
+                    var background = button.GetComponent<UnityEngine.UI.Image>();
+                    var readyColor = background.color;
+                    Assert.IsTrue(bar.TryClickPulseScan(10f));
+                    Assert.AreEqual("冷却中 (4s)", bar.ButtonLabelText);
+                    var coolingColor = background.color;
+                    Assert.AreNotEqual(readyColor, coolingColor);
+
+                    bar.UpdateCooldownDisplay(10.99f);
+                    Assert.AreEqual("冷却中 (4s)", bar.ButtonLabelText);
+                    bar.UpdateCooldownDisplay(11f);
+                    Assert.AreEqual("冷却中 (3s)", bar.ButtonLabelText);
+                    Assert.AreEqual(coolingColor, background.color);
+                    bar.UpdateCooldownDisplay(float.NaN);
+                    Assert.AreEqual("冷却中 (3s)", bar.ButtonLabelText);
+
+                    worldInput = false;
+                    bar.UpdateCooldownDisplay(14f);
+                    Assert.AreEqual("野外勘测 [就绪]", bar.ButtonLabelText);
+                    Assert.AreEqual(readyColor, background.color);
+                    Assert.IsFalse(button.interactable);
+                    Assert.IsFalse(bar.TryClickPulseScan(14f));
+
+                    worldInput = true;
+                    bar.UpdateCooldownDisplay(14f); // Same display, new modal ownership.
+                    Assert.IsTrue(button.interactable);
+                    Assert.IsTrue(bar.TryClickPulseScan(14f));
+                }
+            }
+            finally
+            {
+                Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
         public void ReconPulseHudBar_ChangingRegionOrFilterClearsOldPingsWithoutResettingCooldown()
         {
             var root = new GameObject("ReconContextChangeRoot");

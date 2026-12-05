@@ -20,6 +20,8 @@ namespace Rpg.Soundwell
     {
         public M16Phase Phase { get; private set; } = M16Phase.AfternoonWalk;
         public M16DeliveredLettersFlags EligibleLetters { get; }
+        public ST02BidMode? LanternLetterBidMode { get; }
+        public RC02Resolution? BorrowedNameLetterResolution { get; }
         public bool ShenLiWillingToMeet { get; }
         public M16RespectAgencyTone ClosingTone { get; }
         public M16WalkStops StopsVisited { get; private set; } = M16WalkStops.None;
@@ -33,10 +35,14 @@ namespace Rpg.Soundwell
 
         private M16EpilogueSession(
             M16DeliveredLettersFlags eligibleLetters,
+            ST02BidMode? lanternLetterBidMode,
+            RC02Resolution? borrowedNameLetterResolution,
             bool shenLiWillingToMeet,
             M16RespectAgencyTone closingTone)
         {
             EligibleLetters = eligibleLetters;
+            LanternLetterBidMode = lanternLetterBidMode;
+            BorrowedNameLetterResolution = borrowedNameLetterResolution;
             ShenLiWillingToMeet = shenLiWillingToMeet;
             ClosingTone = closingTone;
         }
@@ -60,7 +66,18 @@ namespace Rpg.Soundwell
                 return false;
 
             M16DeliveredLettersFlags eligible = M16EpilogueFacts.EvaluateEligibleLetters(getInt);
-            session = new M16EpilogueSession(eligible, shenLiWillingToMeet, closingTone);
+            ST02BidMode? lanternBidMode = null;
+            if ((eligible & M16DeliveredLettersFlags.ST02RiverLanterns) != 0 &&
+                ST02RiverLanternsFacts.TryRead(getInt, out ST02RiverLanternsRecord? lanterns) &&
+                lanterns.HasValue)
+                lanternBidMode = lanterns.Value.BidMode;
+            RC02Resolution? borrowedNameResolution = null;
+            if ((eligible & M16DeliveredLettersFlags.RC02ZhengYuan) != 0 &&
+                RC02ZhengYuanFacts.TryRead(getInt, out RC02ZhengYuanRecord? borrowedName) &&
+                borrowedName.HasValue)
+                borrowedNameResolution = borrowedName.Value.Resolution;
+            session = new M16EpilogueSession(eligible, lanternBidMode, borrowedNameResolution,
+                shenLiWillingToMeet, closingTone);
             return true;
         }
 

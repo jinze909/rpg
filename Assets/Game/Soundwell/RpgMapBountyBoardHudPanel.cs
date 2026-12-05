@@ -34,6 +34,7 @@ namespace Rpg.Soundwell
         private readonly Button _closeButton;
         private readonly Font _font;
         private readonly List<GameObject> _spawnedRows = new List<GameObject>();
+        private readonly HashSet<string> _displayedClaimIds = new HashSet<string>(StringComparer.Ordinal);
         private RpgMapBountyBoardScope _activeScope = RpgMapBountyBoardScope.ActiveMap;
         private RpgMapBountyBoardSummary _activeMapSummary;
         private ulong _displayedRestoreRevision;
@@ -259,6 +260,12 @@ namespace Rpg.Soundwell
             RpgMapFieldBountyAndSupplyService bountySvc = facade.BountyAndSupply;
 
             _activeMapSummary = bountySvc.BuildBountyBoardSummary(activeSummary);
+            _displayedClaimIds.Clear();
+            foreach (RpgMapFieldBountyDef bounty in RpgMapBountyAndSupplyCatalog.GetBounties(activeMapId))
+            {
+                if (IsClaimable(bountySvc, bounty, activeSummary))
+                    _displayedClaimIds.Add(bounty.Id);
+            }
             _displayedRestoreRevision = _bootstrapper.SaveRestoreRevision;
             _claimableCount = _activeMapSummary.ClaimableCount;
 
@@ -410,6 +417,16 @@ namespace Rpg.Soundwell
             }
 
             RpgMapCompletionSummary summary = facade.GetCompletionSummary();
+            foreach (RpgMapFieldBountyDef bounty in RpgMapBountyAndSupplyCatalog.GetBounties(summary.MapId))
+            {
+                if (IsClaimable(facade.BountyAndSupply, bounty, summary) !=
+                    _displayedClaimIds.Contains(bounty.Id))
+                {
+                    _feedbackText.text = "本境悬赏已更新，请确认后重试";
+                    Refresh();
+                    return;
+                }
+            }
             List<RpgMapFieldBountyDef> claimed = facade.BountyAndSupply.ClaimCompletedBounties(summary);
 
             if (claimed.Count > 0)
@@ -430,6 +447,11 @@ namespace Rpg.Soundwell
 
             Refresh();
         }
+
+        private static bool IsClaimable(RpgMapFieldBountyAndSupplyService bountySvc,
+            RpgMapFieldBountyDef bounty, RpgMapCompletionSummary summary) =>
+            !bountySvc.IsBountyClaimed(bounty) &&
+            RpgMapFieldBountyAndSupplyService.EvaluateProgressCount(bounty, summary) >= bounty.TargetCount;
 
         private void UpdateTabHighlight()
         {

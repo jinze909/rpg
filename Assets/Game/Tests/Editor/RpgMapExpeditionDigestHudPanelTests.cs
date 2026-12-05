@@ -6,6 +6,8 @@ using Rpg.Soundwell;
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.TestTools;
+using UnityEngine.EventSystems;
+using UnityEditor.SceneManagement;
 
 namespace Rpg.Tests.Editor
 {
@@ -14,23 +16,47 @@ namespace Rpg.Tests.Editor
         [UnityTest]
         public IEnumerator ExpeditionDigestRiskBannerCapturesSafeAndHazardousGameView()
         {
+            EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             yield return new EnterPlayMode(expectDomainReload: true);
-            yield return null;
             var root = new GameObject("MapExpeditionDigestVisualEvidenceRoot");
+            var controller = root.AddComponent<RpgMapPlayModeController>();
             try
             {
-                using (var boot = new RpgMapSceneBootstrapper(
-                    initialMapId: RpgWorldMapId.Soundwell,
-                    overrideTileSlices: new Sprite[] { null }))
-                using (var panel = new RpgMapExpeditionDigestHudPanel(root.transform, boot))
+                controller.Initialize(overrideMap: RpgWorldMapId.Soundwell,
+                    saveStorage: new RpgMapInMemorySaveSlotStorage(), overrideTileSlices: new Sprite[] { null });
+                yield return null;
                 {
-                    var atmosphere = boot.Driver.Facade.Atmosphere;
+                    var panel = controller.MenuRouter.ExpeditionDigestPanel;
+                    var atmosphere = controller.Bootstrapper.Driver.Facade.Atmosphere;
                     foreach (RpgWorldMapId map in Enum.GetValues(typeof(RpgWorldMapId)))
                         atmosphere.SetWeather(map, RpgMapWeatherKind.Clear);
 
-                    Assert.IsTrue(panel.Show(0f));
+                    var events = EventSystem.current;
+                    Assert.IsNotNull(events, "Use the EventSystem from the actual map bootstrap.");
+                    var opener = root.transform.Find(
+                        "MapPlayModeUiRoot/MapQuickMenuDockHud/QuickMenuDockPanel/DockBtn_ExpeditionDigest").gameObject;
+                    events.SetSelectedGameObject(opener);
+                    ExecuteEvents.Execute(opener, new BaseEventData(events), ExecuteEvents.submitHandler);
+                    Assert.IsTrue(panel.IsVisible);
                     yield return null;
-                    var canvas = root.transform.Find("MapExpeditionDigestHudPanel").GetComponent<Canvas>();
+                    var canvas = root.transform.Find("MapPlayModeUiRoot/MapExpeditionDigestHudPanel").GetComponent<Canvas>();
+                    var refresh = canvas.transform.Find("DigestModalBox/RefreshDigestButton").gameObject;
+                    var close = canvas.transform.Find("DigestModalBox/CloseDigestButton").gameObject;
+                    Assert.AreSame(refresh, events.currentSelectedGameObject);
+                    var focusColors = refresh.GetComponent<Button>().colors;
+                    Assert.That(focusColors.selectedColor.r, Is.GreaterThan(focusColors.selectedColor.b));
+                    Assert.That(focusColors.normalColor.r, Is.LessThan(focusColors.normalColor.b));
+                    // Give the actual selectable tint time to settle before capture.
+                    yield return new WaitForSecondsRealtime(0.12f);
+                    SoundwellSmokeHost.CaptureStoryCanvas(canvas, "map-expedition-digest-focus-refresh");
+                    var right = new AxisEventData(events) { moveDir = MoveDirection.Right };
+                    ExecuteEvents.Execute(refresh, right, ExecuteEvents.moveHandler);
+                    Assert.AreSame(close, events.currentSelectedGameObject);
+                    ExecuteEvents.Execute(close, new AxisEventData(events) { moveDir = MoveDirection.Right },
+                        ExecuteEvents.moveHandler);
+                    Assert.AreSame(close, events.currentSelectedGameObject, "Do not escape the modal.");
+                    Assert.IsTrue(panel.Show(0f), "Refreshing an open modal must not steal selection.");
+                    Assert.AreSame(close, events.currentSelectedGameObject);
                     var banner = canvas.transform.Find("DigestModalBox/RiskBannerBox/RiskBannerLabel").GetComponent<Text>();
                     Font expectedFont = Resources.Load<Font>("Soundwell/Fonts/SoundwellChinese");
                     Assert.IsNotNull(expectedFont);
@@ -52,11 +78,29 @@ namespace Rpg.Tests.Editor
                     StringAssert.Contains("高危区域 " + panel.HazardousRegionCount + " 境", banner.text);
                     AssertReadableLayout(canvas);
                     SoundwellSmokeHost.CaptureStoryCanvas(canvas, "map-expedition-digest-risk-hazardous");
-                    Assert.IsTrue(panel.TryClickClose());
+                    ExecuteEvents.Execute(close, new BaseEventData(events), ExecuteEvents.submitHandler);
+                    Assert.IsFalse(panel.IsVisible);
+                    Assert.AreSame(opener, events.currentSelectedGameObject);
+
+                    // If another map control already owns selection, hiding a
+                    // journal must not send the player back to its old opener.
+                    Assert.IsTrue(panel.Show());
+                    var itinerary = root.transform.Find(
+                        "MapPlayModeUiRoot/MapQuickMenuDockHud/QuickMenuDockPanel/DockBtn_TravelItinerary").gameObject;
+                    events.SetSelectedGameObject(itinerary);
+                    Assert.IsTrue(panel.Hide());
+                    Assert.AreSame(itinerary, events.currentSelectedGameObject);
+
+                    events.SetSelectedGameObject(opener);
+                    Assert.IsTrue(panel.Show());
+                    opener.SetActive(false);
+                    panel.Dispose();
+                    Assert.IsNull(events.currentSelectedGameObject, "Never restore to a hidden button.");
                 }
             }
             finally
             {
+                controller.Shutdown();
                 UnityEngine.Object.Destroy(root);
             }
             yield return null;

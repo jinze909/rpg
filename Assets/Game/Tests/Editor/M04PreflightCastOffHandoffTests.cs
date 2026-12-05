@@ -517,10 +517,72 @@ namespace Rpg.Tests.Editor
                 Assert.That(pauseCanvas.isActiveAndEnabled, Is.True);
                 Assert.That(audio.gameObject.activeSelf, Is.False, "Exit confirmation is separate from audio settings.");
                 Assert.That(resume.navigation.selectOnDown, Is.SameAs(exit));
+                Assert.That(resume.GetComponentInChildren<Text>().text, Is.EqualTo(
+                    SoundwellUiLocalization.Language == SoundwellUiLocalization.Chinese ? "取消" : "Cancel"));
+                SoundwellSmokeHost.CaptureStoryCanvas(pauseCanvas, "m04-live-wharf-pause-exit-cancel");
+                resume.onClick.Invoke();
+                Assert.That(pauseCanvas.isActiveAndEnabled, Is.True, "Cancel returns to the pause menu.");
+                Assert.That(audio.gameObject.activeSelf, Is.True);
+                Assert.That(SoundwellInputAdapter.IsUiContextActive, Is.True);
+                Assert.That(continuation.ActiveDockVerification, Is.SameAs(dock));
+                Assert.That(dock.PlayerPosition, Is.EqualTo(beforePause));
+                AssertDepartureUnrecorded(read);
+
+                exit.onClick.Invoke();
+                yield return null;
+                UnityEngine.EventSystems.ExecuteEvents.Execute(resume.gameObject,
+                    new UnityEngine.EventSystems.BaseEventData(UnityEngine.EventSystems.EventSystem.current),
+                    UnityEngine.EventSystems.ExecuteEvents.cancelHandler);
+                Assert.That(audio.gameObject.activeSelf, Is.True, "Controller Back cancels only the confirmation.");
+                Assert.That(SoundwellInputAdapter.IsUiContextActive, Is.True);
+
+                exit.onClick.Invoke();
+                yield return null;
+                input.Press(gamepad.startButton);
+                yield return null;
+                input.Release(gamepad.startButton);
+                yield return null;
+                Assert.That(audio.gameObject.activeSelf, Is.True, "The pause shortcut must cancel before resuming.");
+                Assert.That(SoundwellInputAdapter.IsUiContextActive, Is.True);
+                AssertDepartureUnrecorded(read);
                 resume.onClick.Invoke();
                 yield return null;
                 Assert.That(pauseCanvas == null || !pauseCanvas.isActiveAndEnabled, Is.True);
                 Assert.That(SoundwellInputAdapter.IsGameplayContextActive, Is.True);
+                AssertDepartureUnrecorded(read);
+
+                // The wharf uses the same remappable pause shortcut as the
+                // rest of the story. Holding the opener cannot close it, and
+                // holding the closer cannot open it again after context switch.
+                input.Press(keyboard.tabKey);
+                yield return null;
+                yield return null;
+                Assert.That(SoundwellInputAdapter.IsUiContextActive, Is.True,
+                    "Tab opens and holds the wharf pause.");
+                input.Release(keyboard.tabKey);
+                yield return null;
+                input.Press(gamepad.startButton);
+                yield return null;
+                yield return null;
+                Assert.That(SoundwellInputAdapter.IsGameplayContextActive, Is.True,
+                    "Start closes the pause without reopening it while held.");
+                input.Release(gamepad.startButton);
+                yield return null;
+
+                input.Press(gamepad.startButton);
+                yield return null;
+                Assert.That(SoundwellInputAdapter.IsUiContextActive, Is.True,
+                    "Start also opens the wharf pause.");
+                input.Release(gamepad.startButton);
+                yield return null;
+                input.Press(keyboard.tabKey);
+                yield return null;
+                Assert.That(SoundwellInputAdapter.IsGameplayContextActive, Is.True,
+                    "Tab also closes the wharf pause.");
+                input.Release(keyboard.tabKey);
+                yield return null;
+                Assert.That(dock.PlayerPosition, Is.EqualTo(beforePause));
+                Assert.That(continuation.ActiveDockVerification, Is.SameAs(dock));
                 AssertDepartureUnrecorded(read);
 
                 yield return Interact(input, keyboard);

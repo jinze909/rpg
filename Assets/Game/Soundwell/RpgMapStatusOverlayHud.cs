@@ -1,4 +1,5 @@
 using System;
+using Unity.Profiling;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -11,6 +12,9 @@ namespace Rpg.Soundwell
     /// </summary>
     public sealed class RpgMapStatusOverlayHud : IDisposable
     {
+        internal static readonly ProfilerMarker ReadCompletionSummaryMarker =
+            new ProfilerMarker("Rpg.RpgMapStatusOverlayHud.ReadCompletionSummary");
+
         private const float ToastVisibleSeconds = 4f;
         private readonly Func<float> _unscaledClock;
         private readonly GameObject _rootObject;
@@ -21,6 +25,11 @@ namespace Rpg.Soundwell
         private readonly RectTransform _environmentPanel;
         private readonly RectTransform _waypointPanel;
         private float _lastAspect = -1f;
+        private string _lastDistrictName;
+        private string _lastEnvironmentCaption;
+        private string _lastWaypointCaption;
+        private int _lastSilver;
+        private int _lastCompletionPercent;
         private bool _disposed;
 
         public bool IsDisposed => _disposed || _rootObject == null;
@@ -80,7 +89,12 @@ namespace Rpg.Soundwell
         private const float ReferenceHeight = 720f;
         private const float SidePadding = 16f;
         private const float StatusHeight = 56f;
-        private const float StackedRowTop = 80f;
+        private const float NarrowPortraitAspect = 0.60f;
+        private const float PortraitStatusWidth = 900f;
+        private const float PortraitStatusHeight = 92f;
+        private const float PortraitRowGap = 8f;
+        private const int PortraitTextSize = 34;
+        private const int PortraitMinTextSize = 22;
 
         /// <summary>
         /// The overlay's canvas size for a screen of this shape. Like every
@@ -99,7 +113,11 @@ namespace Rpg.Soundwell
         /// so the value is already in their units.
         /// </summary>
         internal static float StatusRowsBottom(float aspect) =>
-            (AvailableWidth(aspect) < 916f ? StackedRowTop : SidePadding) + StatusHeight;
+            IsNarrowPortrait(aspect)
+                ? SidePadding + 2f * PortraitStatusHeight + PortraitRowGap
+                : SidePadding + StatusHeight;
+
+        private static bool IsNarrowPortrait(float aspect) => aspect > 0f && aspect <= NarrowPortraitAspect;
 
         private static float CurrentAspect() =>
             (float)Mathf.Max(1, Screen.width) / Mathf.Max(1, Screen.height);
@@ -111,18 +129,30 @@ namespace Rpg.Soundwell
                 return;
 
             _lastAspect = aspect;
-            // Canvas width under the shared Expand fit. Stack the waypoint row
-            // under the district row whenever both no longer fit side by side.
+            // Expand guarantees a wide logical canvas, but a phone still maps
+            // those units to few screen pixels. Stack and enlarge text there.
             float available = AvailableWidth(aspect);
-            bool compact = available < 916f;
-            _environmentPanel.sizeDelta = new Vector2(Mathf.Min(440f, available), StatusHeight);
-            _waypointPanel.sizeDelta = new Vector2(Mathf.Min(460f, available), StatusHeight);
+            bool portrait = IsNarrowPortrait(aspect);
+            float rowHeight = portrait ? PortraitStatusHeight : StatusHeight;
+            _environmentPanel.sizeDelta = new Vector2(Mathf.Min(portrait ? PortraitStatusWidth : 440f, available), rowHeight);
+            _waypointPanel.sizeDelta = new Vector2(Mathf.Min(portrait ? PortraitStatusWidth : 460f, available), rowHeight);
             _waypointPanel.anchorMin = _waypointPanel.anchorMax =
-                _waypointPanel.pivot = new Vector2(compact ? 0f : 1f, 1f);
-            _waypointPanel.anchoredPosition = compact
-                ? new Vector2(SidePadding, -StackedRowTop) : new Vector2(-SidePadding, -SidePadding);
-            _waypointAndEconomyText.alignment = compact ? TextAnchor.MiddleLeft : TextAnchor.MiddleRight;
+                _waypointPanel.pivot = new Vector2(portrait ? 0f : 1f, 1f);
+            _waypointPanel.anchoredPosition = portrait
+                ? new Vector2(SidePadding, -(SidePadding + rowHeight + PortraitRowGap))
+                : new Vector2(-SidePadding, -SidePadding);
+            _waypointAndEconomyText.alignment = portrait ? TextAnchor.MiddleLeft : TextAnchor.MiddleRight;
+            SetStatusFontSize(_environmentText, portrait);
+            SetStatusFontSize(_waypointAndEconomyText, portrait);
             ((RectTransform)_toastPanel.transform).sizeDelta = new Vector2(Mathf.Min(540f, available), 42f);
+        }
+
+        private static void SetStatusFontSize(Text label, bool portrait)
+        {
+            int size = portrait ? PortraitTextSize : 18;
+            label.fontSize = size;
+            label.resizeTextMinSize = portrait ? PortraitMinTextSize : 12;
+            label.resizeTextMaxSize = size;
         }
 
         public bool SyncFromDriver(RpgMapRuntimeDriver driver)
@@ -134,7 +164,9 @@ namespace Rpg.Soundwell
 
             LayoutForViewportAspect(CurrentAspect());
             RpgMapGrandRuntimeFacade facade = driver.Facade;
-            RpgMapCompletionSummary summary = facade.GetCompletionSummary();
+            RpgMapCompletionSummary summary;
+            using (ReadCompletionSummaryMarker.Auto())
+                summary = facade.GetCompletionSummary();
 
             string districtName = string.Empty;
             Vector2 pos = facade.Session.Host.PlayerPosition;
@@ -148,15 +180,29 @@ namespace Rpg.Soundwell
             // atmosphere while the modal router pauses normal world frames.
             string envCaption = facade.ReadEnvironmentCaptionZh();
 
-            _environmentText.text = string.IsNullOrEmpty(districtName)
-                ? envCaption
-                : districtName + "\n" + envCaption;
+            // Source values still come from the live map on every sync. Avoid
+            // allocating a concatenated Text label while those values are unchanged.
+            if (_lastDistrictName != districtName || _lastEnvironmentCaption != envCaption)
+            {
+                _lastDistrictName = districtName;
+                _lastEnvironmentCaption = envCaption;
+                _environmentText.text = string.IsNullOrEmpty(districtName)
+                    ? envCaption
+                    : districtName + "\n" + envCaption;
+            }
 
             int silver = facade.BountyAndSupply.SaltSilverBalance;
             string wp = string.IsNullOrEmpty(driver.LastNearestWaypointReadoutZh)
                 ? "暂无附近航点"
                 : driver.LastNearestWaypointReadoutZh;
-            _waypointAndEconomyText.text = wp + "\n盐银 " + silver + " · 探索度 " + summary.OverallCompletionPercent + "%";
+            int completionPercent = summary.OverallCompletionPercent;
+            if (_lastWaypointCaption != wp || _lastSilver != silver || _lastCompletionPercent != completionPercent)
+            {
+                _lastWaypointCaption = wp;
+                _lastSilver = silver;
+                _lastCompletionPercent = completionPercent;
+                _waypointAndEconomyText.text = wp + "\n盐银 " + silver + " · 探索度 " + completionPercent + "%";
+            }
 
             // Toast history stays available, but a display message stops
             // occupying the HUD even when no additional world event occurs.

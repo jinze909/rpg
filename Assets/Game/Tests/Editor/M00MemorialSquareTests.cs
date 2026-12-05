@@ -144,10 +144,36 @@ namespace Rpg.Tests.Editor
                 Assert.That(EventSystem.current.currentSelectedGameObject, Is.EqualTo(resume.gameObject));
                 returnToTitle.onClick.Invoke();
                 Assert.That(entry.MemorialSquareOpen, Is.True, "Same-frame Submit must not also confirm.");
+                Assert.That(resume.GetComponentInChildren<Text>().text, Is.EqualTo("Cancel"));
+                SoundwellSmokeHost.CaptureStoryCanvas(squareCanvas, "m00-memorial-square-pause-exit-cancel");
+                resume.onClick.Invoke();
+                Assert.That(resume.gameObject.activeInHierarchy, Is.True, "Cancel must retain the pause overlay.");
+                Assert.That(audio.gameObject.activeInHierarchy, Is.True);
+                Assert.That(SoundwellInputAdapter.IsUiContextActive, Is.True);
+                Assert.That(memorial.Phase, Is.Zero);
                 resume.onClick.Invoke();
                 yield return null;
                 Assert.That(SoundwellInputAdapter.IsGameplayContextActive, Is.True);
                 Assert.That(resume.gameObject.activeInHierarchy, Is.False);
+
+                input.Press(keys.tabKey);
+                yield return null;
+                input.Release(keys.tabKey);
+                yield return null;
+                Assert.That(resume.gameObject.activeInHierarchy, Is.True, "Tab pauses the memorial square.");
+                returnToTitle.onClick.Invoke();
+                input.Press(gamepad.startButton);
+                yield return null;
+                input.Release(gamepad.startButton);
+                yield return null;
+                Assert.That(resume.gameObject.activeInHierarchy, Is.True, "Start cancels confirmation before resuming.");
+                Assert.That(audio.gameObject.activeInHierarchy, Is.True);
+                input.Press(keys.tabKey);
+                yield return null;
+                input.Release(keys.tabKey);
+                yield return null;
+                Assert.That(resume.gameObject.activeInHierarchy, Is.False);
+                Assert.That(SoundwellInputAdapter.IsGameplayContextActive, Is.True);
 
                 input.Press(gamepad.buttonEast);
                 yield return null;
@@ -250,6 +276,10 @@ namespace Rpg.Tests.Editor
                 yield return null;
                 Assert.That(memorial.CanPromptChild, Is.True,
                     "Xiaodou can only be prompted after the child actually forgets the line.");
+                var emote = RpgCharacterEmotionEmoteDirector.Instance;
+                Assert.That(emote, Is.Not.Null);
+                Assert.That(emote.IsEmoteVisible, Is.False,
+                    "Approaching the stage does not show the child's reaction until the interaction.");
                 input.Press(keys.eKey);
                 yield return null;
                 input.Release(keys.eKey);
@@ -257,6 +287,23 @@ namespace Rpg.Tests.Editor
                 Assert.That(memorial.Phase, Is.EqualTo(4));
                 Assert.That(StoryName(memorial), Does.Contain("Xiaodou"),
                     "At the stage the box turns to Xiaodou.");
+                Assert.That(emote.IsEmoteVisible, Is.True);
+                Assert.That(emote.CurrentKind, Is.EqualTo(CharacterEmoteKind.Sweatdrop));
+                var stageActor = memorial.TownWorld.XiaodouStageActor;
+                Assert.That(stageActor, Is.Not.Null);
+                emote.StepEmote(0.25f, Screen.width, Screen.height);
+                Vector3 head = stageActor.transform.position;
+                head.y = stageActor.bounds.max.y + 0.18f;
+                Vector3 headViewport = memorial.TownWorld.WorldCamera.WorldToViewportPoint(head);
+                Vector2 expected = RpgCharacterEmotionEmoteDirector.ClampBubbleScreenPosition(
+                    headViewport, Screen.width, Screen.height);
+                Assert.That(emote.BubbleRect.anchoredPosition.x, Is.EqualTo(expected.x).Within(1f),
+                    "The marker follows the live Xiaodou sprite, not the screen center.");
+                Assert.That(emote.BubbleRect.anchoredPosition.y, Is.EqualTo(expected.y).Within(3f));
+                Assert.That(emote.EmoteCanvas.GetComponent<GraphicRaycaster>(), Is.Null);
+                Assert.That(emote.CurrentAlpha, Is.GreaterThan(0.5f));
+                // A small icon by itself is not a whole scene evidence frame.
+                CaptureXiaodouStageReaction(memorial, squareCanvas, emote, stageActor);
                 AssertStageDialogueDoesNotOverlapNarration(memorial);
                 AssertChoicePanelDoesNotCoverPlayableWorld(memorial, "M00 Xiaodou in oversized uniform");
                 SoundwellSmokeHost.CaptureStoryCanvas(squareCanvas, "m00-memorial-square-choices");
@@ -273,6 +320,7 @@ namespace Rpg.Tests.Editor
                     .onClick.Invoke();
                 yield return null;
                 Assert.That(memorial.XiaodouPrompted, Is.True);
+                Assert.That(emote.IsEmoteVisible, Is.False, "The reaction does not leak into the next beat.");
                 AssertAuthoredImage(memorial, "M00 Xiaodou in oversized uniform", "xiaodou_prompted");
                 Assert.That(memorial.Phase, Is.EqualTo(5));
                 AssertStageDialogueHidden(memorial);
@@ -289,6 +337,17 @@ namespace Rpg.Tests.Editor
                 Assert.That(EventSystem.current.currentSelectedGameObject.name,
                     Is.EqualTo("M00 begin roll call"));
                 Assert.That(memorial.CurrentInstructions, Does.Contain("the last page of names"));
+                input.Press(keys.tabKey);
+                yield return null;
+                input.Release(keys.tabKey);
+                yield return null;
+                Assert.That(resume.gameObject.activeInHierarchy, Is.True,
+                    "Tab must also pause before the roll-call handoff.");
+                Assert.That(memorial.Phase, Is.EqualTo(5));
+                resume.onClick.Invoke();
+                yield return null;
+                Assert.That(EventSystem.current.currentSelectedGameObject.name,
+                    Is.EqualTo("M00 begin roll call"));
                 AssertMemorialFitsViewport(memorial);
                 SoundwellSmokeHost.CaptureStoryCanvas(squareCanvas, "m00-memorial-square-roll-call");
                 input.Press(gamepad.buttonSouth);
@@ -570,6 +629,45 @@ namespace Rpg.Tests.Editor
 
         // Xiaodou's stage line and the crowd's reaction share an inset strip
         // under the narration inside the story box, each on its own line.
+        private static void CaptureXiaodouStageReaction(M00MemorialSquare memorial, Canvas scene,
+            RpgCharacterEmotionEmoteDirector emote, SpriteRenderer speaker)
+        {
+            var world = memorial.TownWorld;
+            RenderMode previousMode = scene.renderMode;
+            Camera previousCamera = scene.worldCamera;
+            float previousDistance = scene.planeDistance;
+            try
+            {
+                scene.renderMode = RenderMode.ScreenSpaceCamera;
+                scene.worldCamera = world.WorldCamera;
+                scene.planeDistance = 1f;
+                SoundwellSmokeHost.CaptureWorldWithCanvas(
+                    world, emote.EmoteCanvas, "m00-xiaodou-stage-reaction", 960, 540,
+                    (width, height) =>
+                    {
+                        // The capture reframes the camera and sets a new target size.
+                        // Reproject the icon without advancing its animation rather
+                        // than reusing the position from the editor Game view.
+                        emote.StepEmote(0f, width, height);
+                        Vector3 speakerHead = speaker.transform.position;
+                        speakerHead.y = speaker.bounds.max.y + 0.18f;
+                        Vector3 target = world.WorldCamera.WorldToViewportPoint(speakerHead);
+                        Assert.That(target.z, Is.Positive, "The speaker is in front of the evidence camera.");
+                        Vector2 expected = new Vector2(target.x * width, target.y * height);
+                        Assert.That(emote.BubbleRect.anchoredPosition.x,
+                            Is.EqualTo(expected.x).Within(1f), "The icon must not clamp to a side edge.");
+                        Assert.That(emote.BubbleRect.anchoredPosition.y,
+                            Is.EqualTo(expected.y).Within(6f), "Only the small idle bob may offset the icon.");
+                    });
+            }
+            finally
+            {
+                scene.renderMode = previousMode;
+                scene.worldCamera = previousCamera;
+                scene.planeDistance = previousDistance;
+            }
+        }
+
         private static void AssertStageDialogueDoesNotOverlapNarration(M00MemorialSquare memorial)
         {
             RectTransform authored = MemorialView(memorial);

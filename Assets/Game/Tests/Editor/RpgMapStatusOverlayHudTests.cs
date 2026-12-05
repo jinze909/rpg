@@ -25,7 +25,6 @@ namespace Rpg.Tests.Editor
                 var toast = (RectTransform)canvas.transform.Find("ToastBannerPanel");
                 var label = right.GetComponentInChildren<Text>();
                 Assert.That(label.resizeTextForBestFit, Is.True);
-                Assert.That(label.fontSize, Is.EqualTo(18));
                 Assert.That(root.GetComponentInChildren<GraphicRaycaster>(), Is.Null);
 
                 // Portrait, 4:3, 16:9, 21:9 and 32:9. Under the Expand fit the
@@ -59,7 +58,20 @@ namespace Rpg.Tests.Editor
                     Assert.That(-right.anchoredPosition.y + right.sizeDelta.y, Is.LessThanOrEqualTo(logical.y), shape);
                 }
 
+                hud.LayoutForViewportAspect(320f / 800f);
+                Assert.That(left.sizeDelta.x, Is.GreaterThanOrEqualTo(880f));
+                Assert.That(right.anchoredPosition.y, Is.LessThan(left.anchoredPosition.y - left.sizeDelta.y));
+                Assert.That(label.resizeTextMinSize, Is.GreaterThanOrEqualTo(22));
+                Assert.That(label.fontSize, Is.GreaterThan(18));
+                var statusRowsBottom = typeof(RpgMapStatusOverlayHud).GetMethod("StatusRowsBottom",
+                    System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic);
+                Assert.That(statusRowsBottom, Is.Not.Null);
+                var reportedBottom = (float)statusRowsBottom.Invoke(null, new object[] { 320f / 800f });
+                Assert.That(reportedBottom, Is.EqualTo(-right.anchoredPosition.y + right.sizeDelta.y));
+
                 hud.LayoutForViewportAspect(16f / 9f);
+                Assert.That(label.fontSize, Is.EqualTo(18));
+                Assert.That(label.resizeTextMinSize, Is.EqualTo(12));
                 Assert.That(right.anchorMin, Is.EqualTo(Vector2.one));
                 Assert.That(right.anchoredPosition.y, Is.EqualTo(left.anchoredPosition.y));
                 Assert.That(label.alignment, Is.EqualTo(TextAnchor.MiddleRight));
@@ -149,6 +161,18 @@ namespace Rpg.Tests.Editor
                 Assert.IsFalse(string.IsNullOrEmpty(hud.EnvironmentReadout));
                 Assert.IsTrue(hud.WaypointAndEconomyReadout.Contains("盐银 45"));
                 Assert.IsTrue(hud.WaypointAndEconomyReadout.Contains("探索度"));
+
+                string environment = hud.EnvironmentReadout;
+                string economy = hud.WaypointAndEconomyReadout;
+                for (int i = 0; i < 4; i++)
+                    Assert.IsTrue(hud.SyncFromDriver(driver));
+                Assert.AreEqual(environment, hud.EnvironmentReadout);
+                Assert.AreEqual(economy, hud.WaypointAndEconomyReadout);
+
+                driver.Facade.BountyAndSupply.AddSaltSilver(2);
+                Assert.IsTrue(hud.SyncFromDriver(driver), "Wallet changes must not wait for movement or a timer.");
+                Assert.That(hud.WaypointAndEconomyReadout, Does.Contain("盐银 47"));
+                Assert.AreEqual(environment, hud.EnvironmentReadout);
 
                 // Switch to RedSaltHarbor and confirm HUD updates cleanly
                 Assert.IsTrue(driver.SwitchMap(RpgWorldMapId.RedSaltHarbor));

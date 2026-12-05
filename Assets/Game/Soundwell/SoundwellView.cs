@@ -71,6 +71,7 @@ namespace Rpg.Soundwell
         private readonly Transform retreatMarker;
         private readonly BoxCollider2D gateBlocker;
         private readonly LineRenderer pulse;
+        private RpgBellResonanceRippleDirector bellChime;
         private readonly LineRenderer beastContactRing;
         private readonly LineRenderer escortLine;
         private readonly AudioSource audio;
@@ -143,6 +144,8 @@ namespace Rpg.Soundwell
         private bool waitingForEscortLeader;
         private bool layoutReady;
         private bool compactHud;
+        private float layoutExplorationRowHeight;
+        private float layoutBattleRowGrowth;
         private float layoutCanvasWidth;
         private float layoutHudLift;
         private float pulseStarted = float.NegativeInfinity;
@@ -612,8 +615,7 @@ namespace Rpg.Soundwell
             battleGateTargetMarker.enabled = false;
             // The only battle-specific UGUI action abandons the live ORK
             // encounter. Name it explicitly; exploration still says Back.
-            backButton.GetComponentInChildren<Text>().text =
-                SoundwellUiLocalization.Get(active ? "action.retreat" : "action.back");
+            RefreshBackCaption();
             trialCanvas.gameObject.SetActive(!active);
             battleCanvas.gameObject.SetActive(active);
             foreach (var button in new[] { attackButton, guardButton, openGateButton, moveButton })
@@ -1109,23 +1111,44 @@ namespace Rpg.Soundwell
             // The Pixel Perfect Camera crops the world independently of this overlay.
             bool compact = Mathf.Min(viewportAspect, viewport.width / viewport.height) <= 1.25f ||
                 viewport.height < 330f;
-            float lift = compact
-                ? PortraitActionLift(viewport.size, actionCanvas.scaleFactor, battleMode)
-                : 0f;
+            float scale = actionCanvas.scaleFactor;
+            float lowerBar = compact ? PortraitLowerBar(viewport.size, scale) : 0f;
+            float explorationRowHeight = 46f;
+            if (compact && !battleMode && scale > 0f)
+            {
+                // A 46-unit action was about 15 pixels at 320x800. Use the
+                // otherwise empty lower letterbox to grow the touch targets,
+                // but only if the full stack still fits below the picture.
+                float touchHeight = Mathf.Max(46f, 26f / scale);
+                float extraStack = 3f * (touchHeight - 46f);
+                if (lowerBar >= 394f + extraStack + 12f)
+                    explorationRowHeight = touchHeight;
+            }
+            float tallerRow = explorationRowHeight - 46f;
+            float extraExplorationStack = 3f * tallerRow;
+            float battleRowGrowth = CompactBattleRowGrowth(compact && battleMode, scale, lowerBar);
+            float stackTop = battleMode ? 266f + 4f * battleRowGrowth : 394f + extraExplorationStack;
+            float lift = compact ? Mathf.Max(0f, lowerBar - stackTop - 12f) : 0f;
             if (layoutReady && compactHud == compact &&
                 Mathf.Approximately(layoutCanvasWidth, viewport.width) &&
-                Mathf.Approximately(layoutHudLift, lift))
+                Mathf.Approximately(layoutHudLift, lift) &&
+                Mathf.Approximately(layoutExplorationRowHeight, explorationRowHeight) &&
+                Mathf.Approximately(layoutBattleRowGrowth, battleRowGrowth))
                 return;
             layoutReady = true;
             compactHud = compact;
+            RefreshBackCaption();
             layoutCanvasWidth = viewport.width;
             layoutHudLift = lift;
+            layoutExplorationRowHeight = explorationRowHeight;
+            layoutBattleRowGrowth = battleRowGrowth;
             float contentWidth = Mathf.Max(1f, viewport.width - 24f);
             var hintRect = (RectTransform)hint.transform.parent;
             hintRect.anchorMin = hintRect.anchorMax = new Vector2(0.5f, 0f);
             hintRect.pivot = new Vector2(0.5f, 0f);
             hintRect.anchoredPosition = new Vector2(0f,
-                lift + (battleMode ? (compact ? 200f : 154f) : (compact ? 244f : 62f)));
+                lift + (battleMode ? (compact ? 200f + 4f * battleRowGrowth : 154f) :
+                    (compact ? 244f + extraExplorationStack : 62f)));
             hintRect.sizeDelta = new Vector2(Mathf.Min(720f, contentWidth), compact ? 66f : 52f);
             hint.rectTransform.sizeDelta = new Vector2(
                 Mathf.Max(1f, hintRect.sizeDelta.x - 20f), hintRect.sizeDelta.y - 8f);
@@ -1134,7 +1157,8 @@ namespace Rpg.Soundwell
             responseRect.pivot = new Vector2(0.5f, 0f);
             // The wide caption fits on one slim line just above the
             // context hint. A taller band covers the gate and beast readouts.
-            responseRect.anchoredPosition = new Vector2(0f, lift + (compact ? 354f : 116f));
+            responseRect.anchoredPosition = new Vector2(0f,
+                lift + (compact ? 354f + extraExplorationStack : 116f));
             responseRect.sizeDelta = new Vector2(Mathf.Min(720f, contentWidth), compact ? 40f : 24f);
             surveyorStatus.rectTransform.sizeDelta = new Vector2(
                 Mathf.Max(1f, responseRect.sizeDelta.x - 20f), compact ? 32f : 22f);
@@ -1143,8 +1167,9 @@ namespace Rpg.Soundwell
             if (battleMode)
             {
                 int columns = compact ? 3 : 5;
+                bool largerBattleTargets = battleRowGrowth > 0f;
                 float width = Mathf.Clamp((contentWidth - (columns - 1) * 8f) / columns,
-                    1f, compact ? 116f : 146f);
+                    1f, BattleButtonWidthCap(compact ? 116f : 146f, 84f, scale, largerBattleTargets));
                 var commands = new[] { attackButton, guardButton, openGateButton,
                     moveButton, backButton };
                 for (int i = 0; i < commands.Length; i++)
@@ -1152,38 +1177,42 @@ namespace Rpg.Soundwell
                     var rect = (RectTransform)commands[i].transform;
                     rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0f);
                     rect.pivot = new Vector2(0.5f, 0f);
-                    rect.sizeDelta = new Vector2(width, 44f);
+                    rect.sizeDelta = new Vector2(width, 44f + battleRowGrowth);
                     rect.anchoredPosition = compact
                         ? new Vector2((i < 3 ? i - 1f : i - 3.5f) * (width + 8f),
-                            lift + (i < 3 ? 12f : 60f))
+                            lift + (i < 3 ? 12f : 60f + battleRowGrowth))
                         : new Vector2((i - 2f) * (width + 8f), 12f);
-                    FitActionCaption(commands[i], width, 38f, 15);
+                    FitActionCaption(commands[i], width, 38f + battleRowGrowth,
+                        battleRowGrowth > 0f ? Mathf.CeilToInt(10f / scale) : 15);
                 }
-                float selectWidth = Mathf.Clamp((contentWidth - 18f) / 4f, 1f, compact ? 88f : 115f);
-                float selectY = lift + (compact ? 112f : 64f);
+                float selectWidth = Mathf.Clamp((contentWidth - 18f) / 4f, 1f,
+                    BattleButtonWidthCap(compact ? 88f : 115f, 56f, scale, largerBattleTargets));
+                float selectY = lift + (compact ? 112f + 2f * battleRowGrowth : 64f);
                 for (int i = 0; i < moveDirectionButtons.Length; i++)
                 {
                     var rect = (RectTransform)moveDirectionButtons[i].transform;
                     rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0f);
                     rect.pivot = new Vector2(0.5f, 0f);
-                    rect.sizeDelta = new Vector2(selectWidth, 39f);
+                    rect.sizeDelta = new Vector2(selectWidth, 39f + battleRowGrowth);
                     rect.anchoredPosition = new Vector2(
                         (i - 1.5f) * (selectWidth + 6f), selectY);
-                    FitActionCaption(moveDirectionButtons[i], selectWidth, 35f, 15);
+                    FitActionCaption(moveDirectionButtons[i], selectWidth, 35f + battleRowGrowth,
+                        battleRowGrowth > 0f ? Mathf.CeilToInt(10f / scale) : 15);
                 }
                 float confirmGap = compact ? 31f : 10f;
                 float confirmWidth = Mathf.Clamp((contentWidth - confirmGap) / 2f,
-                    1f, compact ? 151f : 172f);
+                    1f, BattleButtonWidthCap(compact ? 151f : 172f, 100f, scale, largerBattleTargets));
                 foreach (var button in new[] { confirmMoveButton, cancelMoveButton })
                 {
                     var rect = (RectTransform)button.transform;
                     rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0f);
                     rect.pivot = new Vector2(0.5f, 0f);
-                    rect.sizeDelta = new Vector2(confirmWidth, 38f);
+                    rect.sizeDelta = new Vector2(confirmWidth, 38f + battleRowGrowth);
                     rect.anchoredPosition = new Vector2(
                         (button == confirmMoveButton ? -0.5f : 0.5f) * (confirmWidth + confirmGap),
-                        selectY + 43f);
-                    FitActionCaption(button, confirmWidth, 34f, 14);
+                        selectY + 43f + battleRowGrowth);
+                    FitActionCaption(button, confirmWidth, 34f + battleRowGrowth,
+                        battleRowGrowth > 0f ? Mathf.CeilToInt(10f / scale) : 14);
                 }
                 var readout = battleReadout.rectTransform;
                 readout.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal,
@@ -1196,7 +1225,9 @@ namespace Rpg.Soundwell
 
             var buttons = new[] { ringButton, wrapButton, retryButton, backButton,
                 carryButton, gateButton };
-            float compactWidth = Mathf.Clamp((contentWidth - 20f) / 2f, 1f, 190f);
+            bool largerTouchTargets = tallerRow > 0f;
+            float compactWidth = Mathf.Clamp((contentWidth - 20f) / 2f, 1f,
+                largerTouchTargets ? Mathf.Max(190f, 106f / scale) : 190f);
             // Landscape: one command bar along the bottom edge, the same row
             // the battle commands use, so the whole map stays in view (the
             // old right-hand stack covered the east room and its wall).
@@ -1209,9 +1240,10 @@ namespace Rpg.Soundwell
                 {
                     rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0f);
                     rect.pivot = new Vector2(0.5f, 0f);
+                    int rowFromBottom = 2 - i / 2;
                     rect.anchoredPosition = new Vector2((i % 2 == 0 ? -0.5f : 0.5f) * (compactWidth + 20f),
-                        lift + (i < 2 ? 138f : i < 4 ? 80f : 22f));
-                    rect.sizeDelta = new Vector2(compactWidth, 46f);
+                        lift + 22f + rowFromBottom * (explorationRowHeight + 12f));
+                    rect.sizeDelta = new Vector2(compactWidth, explorationRowHeight);
                 }
                 else
                 {
@@ -1221,7 +1253,11 @@ namespace Rpg.Soundwell
                     rect.anchoredPosition = new Vector2((slot - 2.5f) * (barWidth + 8f), 12f);
                     rect.sizeDelta = new Vector2(barWidth, 40f);
                 }
-                FitActionCaption(buttons[i], rect.sizeDelta.x, 38f, 15);
+                if (largerTouchTargets)
+                    FitActionCaption(buttons[i], rect.sizeDelta.x, explorationRowHeight - 8f,
+                        Mathf.CeilToInt(11f / scale), Mathf.CeilToInt(8f / scale));
+                else
+                    FitActionCaption(buttons[i], rect.sizeDelta.x, 38f, 15);
             }
 
             var statusRect = menuStatus.rectTransform;
@@ -1230,14 +1266,14 @@ namespace Rpg.Soundwell
             {
                 statusRect.anchorMin = statusRect.anchorMax = new Vector2(0.5f, 0f);
                 statusRect.pivot = new Vector2(0.5f, 0f);
-                statusRect.anchoredPosition = new Vector2(0f, 202f + lift);
+                statusRect.anchoredPosition = new Vector2(0f, 202f + lift + extraExplorationStack);
                 statusRect.sizeDelta = new Vector2(Mathf.Min(435f, contentWidth), 36f);
                 menuStatus.alignment = TextAnchor.MiddleCenter;
                 // Leave the bottom commands, focus status and context prompt
                 // untouched; put general guidance just above the prompt.
                 controlsRect.anchorMin = controlsRect.anchorMax = new Vector2(0.5f, 0f);
                 controlsRect.pivot = new Vector2(0.5f, 0f);
-                controlsRect.anchoredPosition = new Vector2(0f, 316f + lift);
+                controlsRect.anchoredPosition = new Vector2(0f, 316f + lift + extraExplorationStack);
                 controlsRect.sizeDelta = new Vector2(Mathf.Min(400f, contentWidth), 34f);
                 explorationControls.alignment = TextAnchor.MiddleCenter;
             }
@@ -1256,30 +1292,64 @@ namespace Rpg.Soundwell
             }
         }
 
-        private static float PortraitActionLift(Vector2 viewport, float pixelsPerUiUnit, bool inBattle)
+        private static float BattleButtonWidthCap(float baseWidth, float targetPixels, float scale,
+            bool expand) => expand && scale > 0f ? Mathf.Max(baseWidth, targetPixels / scale) : baseWidth;
+
+        internal static float CompactBattleRowGrowth(bool compactBattle, float scale, float lowerBar)
+        {
+            if (!compactBattle || scale <= 0f)
+                return 0f;
+            // The shortest battle targets used to be about 13 px at 320x800.
+            // Enlarge the four stacked rows only when the lower letterbox has room.
+            float needed = Mathf.Max(0f, 26f / scale - 38f);
+            return lowerBar >= 266f + 4f * needed + 12f ? needed : 0f;
+        }
+
+        private static float PortraitLowerBar(Vector2 viewport, float pixelsPerUiUnit)
         {
             if (pixelsPerUiUnit <= 0f)
                 return 0f;
             // The trial camera uses an integer-scaled, centered Windowbox.
-            // Only lift the stack when it fits entirely beneath the picture.
             int pixelWidth = Mathf.RoundToInt(viewport.x * pixelsPerUiUnit);
             int pixelHeight = Mathf.RoundToInt(viewport.y * pixelsPerUiUnit);
             int zoom = Mathf.Max(1, Mathf.Min(pixelWidth / SoundwellCameraRig.ReferenceWidth,
                 pixelHeight / SoundwellCameraRig.ReferenceHeight));
-            float lowerBar = (pixelHeight - SoundwellCameraRig.ReferenceHeight * zoom)
+            return (pixelHeight - SoundwellCameraRig.ReferenceHeight * zoom)
                 / (2f * pixelsPerUiUnit);
-            // The top edge includes either the combat context or exploration
-            // controls. Keep both clear of the visible room and its captions.
-            float stackTop = inBattle ? 266f : 394f;
-            return Mathf.Max(0f, lowerBar - stackTop - 12f);
         }
 
-        private static void FitActionCaption(UnityEngine.UI.Button button, float width, float height, int maxSize)
+        private void RefreshBackCaption()
+        {
+            if (backButton == null)
+                return;
+
+            string caption = SoundwellUiLocalization.Get(battleMode ? "action.retreat" : "action.back");
+            backButton.GetComponentInChildren<Text>(true).text =
+                FormatBattleRetreatCaption(caption, battleMode && compactHud);
+        }
+
+        internal static string FormatBattleRetreatCaption(string caption, bool compact)
+        {
+            // The narrow battle row has room for two readable lines. Keep
+            // the shortcut together instead of leaving "/ B]" stranded.
+            if (!compact || string.IsNullOrEmpty(caption) || caption[caption.Length - 1] != ']')
+                return caption;
+
+            int shortcut = caption.LastIndexOf('[');
+            if (shortcut <= 0)
+                return caption;
+
+            string action = caption.Substring(0, shortcut).TrimEnd();
+            return action.Length != 0 ? action + "\n" + caption.Substring(shortcut) : caption;
+        }
+
+        private static void FitActionCaption(
+            UnityEngine.UI.Button button, float width, float height, int maxSize, int minSize = 10)
         {
             var label = button.GetComponentInChildren<UnityEngine.UI.Text>();
             label.rectTransform.sizeDelta = new Vector2(Mathf.Max(1f, width - 8f), height);
             label.resizeTextForBestFit = true;
-            label.resizeTextMinSize = 10;
+            label.resizeTextMinSize = minSize;
             label.resizeTextMaxSize = maxSize;
         }
 
@@ -1321,9 +1391,7 @@ namespace Rpg.Soundwell
                 kv.Key.font = displayFont;
                 kv.Key.text = SoundwellUiLocalization.Get(kv.Value);
             }
-            if (backButton != null && battleMode)
-                backButton.GetComponentInChildren<Text>().text =
-                    SoundwellUiLocalization.Get("action.retreat");
+            RefreshBackCaption();
             if (battleReadout != null)
                 battleReadout.font = displayFont;
             // Dynamic exploration state text is also localized. A Chinese
@@ -1766,12 +1834,9 @@ namespace Rpg.Soundwell
                 // NearUpperPlank before crossing; keep the gate instruction
                 // visible there instead of prematurely suggesting RETREAT.
                 prompt = SoundwellUiLocalization.Get("hint.escort_gate_first");
-            else if (surveyorEscorting && gateOpen && npc.x > 0.85f &&
-                     guideGateX <= 0.85f)
-                // Once the guide has REALLY crossed, the NPC begins moving
-                // through the gate. Do not keep advertising the completed
-                // crossing or fall back to unrelated bell/plank instructions
-                // while the survivor is still behind the doorway.
+            else if (surveyorEscorting && gateOpen && guideGateX <= 0.85f)
+                // Keep the return objective through the entire west-side walk:
+                // crossing with the surveyor must not fall back to the bell or an optional clue.
                 prompt = ReturnRouteHint(atSafePoint, true);
             else if (carrying)
                 prompt = SoundwellUiLocalization.Get(canPlaceBell
@@ -1813,6 +1878,7 @@ namespace Rpg.Soundwell
 
             if (hint.text != prompt)
                 hint.text = prompt;
+            bellChime?.Step(Time.unscaledDeltaTime);
             float age = Time.unscaledTime - pulseStarted;
             pulse.enabled = ringing || age < (mutedPulse ? 0.33f : clearBell.length);
             if (!pulse.enabled)
@@ -1837,6 +1903,31 @@ namespace Rpg.Soundwell
             audio.clip = muffled ? mutedBell : clearBell;
             audio.loop = !muffled;
             audio.Play();
+
+            // The persistent pressure ring is the lure indicator. A separate,
+            // brief pixel chime marks only the actual loud interaction.
+            if (muffled)
+            {
+                bellChime?.Stop();
+                return;
+            }
+            if (bellChime == null)
+            {
+                bellChime = new RpgBellResonanceRippleDirector(bellMarker.transform.parent, 7);
+                Canvas chimeCanvas = bellChime.OverlayCanvas;
+                chimeCanvas.renderMode = RenderMode.WorldSpace;
+                chimeCanvas.worldCamera = camera;
+                chimeCanvas.pixelPerfect = false;
+                var chimeRect = (RectTransform)chimeCanvas.transform;
+                chimeRect.sizeDelta = new Vector2(160f, 160f);
+                chimeRect.localScale = Vector3.one * 0.025f;
+                // An Overlay Canvas initializes at the screen centre. Once
+                // world-space, discard that offset and anchor to the actual bell.
+                chimeRect.localRotation = Quaternion.identity;
+                chimeRect.localPosition = Vector3.zero;
+            }
+            bellChime.TriggerPulse(RpgBellResonancePreset.SoundwellBronzeChime,
+                new Vector2(0.5f, 0.5f));
         }
 
         // Reuse M4's sole presentation Animator; only the sprite image changes.
@@ -1919,6 +2010,7 @@ namespace Rpg.Soundwell
         {
             pulseStarted = float.NegativeInfinity;
             pulse.enabled = false;
+            bellChime?.Stop();
             // Bell pickup, unwrapping and retry clear the authoritative
             // Makinom signal immediately. Its world-space beast target and
             // search countdown must vanish on the same player action, not
@@ -1944,6 +2036,7 @@ namespace Rpg.Soundwell
                     actionEventSystem.SetSelectedGameObject(null);
             }
             beastVisualBinder?.Dispose();
+            bellChime?.Dispose();
             DestroyAsset(square);
             DestroyAsset(ringMaterial);
             DestroyAsset(clearBell);

@@ -96,6 +96,7 @@ namespace Rpg.Soundwell
         private bool xiaodouPrompted;
         private bool closing;
         private LinchaoSquareWorld townWorld;
+        private Transform xiaodouEmoteTarget;
         private Text titleLabel;
         private Text subtitleLabel;
         private Image titlePlate;
@@ -559,7 +560,17 @@ namespace Rpg.Soundwell
         {
             RefreshViewLayout();
             if (pauseOverlay != null && pauseOverlay.gameObject.activeSelf)
+            {
+                if (SoundwellInputAdapter.ToggleMenuPressed())
+                    ResumeFromPause();
                 return;
+            }
+            // Once handed off, the continuation owns the pause shortcut.
+            if (!closing && phase < 6 && SoundwellInputAdapter.ToggleMenuPressed())
+            {
+                OpenPause();
+                return;
+            }
 
             UpdateChapterCard(phase != 0);
             if (phase != 0 && phase != 2 && phase != 3)
@@ -736,6 +747,22 @@ namespace Rpg.Soundwell
                 "小豆接下去忘词了。台下有人笑，孩子红了脸。");
             ShowStory(Copy("Xiaodou · on the stage", "小豆 · 高台上"), artManifest?.M00Xiaodou);
             SetChoices(XiaodouChoiceEnglish, XiaodouChoiceChinese, 3);
+            var child = townWorld?.XiaodouStageActor;
+            var reactions = RpgCharacterEmotionEmoteDirector.Instance;
+            if (child != null && child.enabled && child.gameObject.activeInHierarchy &&
+                townWorld.WorldCamera != null && reactions != null)
+            {
+                xiaodouEmoteTarget = child.transform;
+                float aboveHead = child.bounds.max.y - child.transform.position.y + 0.18f;
+                reactions.ShowEmoteAboveTarget(CharacterEmoteKind.Sweatdrop, xiaodouEmoteTarget,
+                    townWorld.WorldCamera, Vector3.up * aboveHead, durationSeconds: 1.5f);
+            }
+        }
+
+        private void ClearXiaodouEmote()
+        {
+            RpgCharacterEmotionEmoteDirector.Instance?.DismissAboveTarget(xiaodouEmoteTarget);
+            xiaodouEmoteTarget = null;
         }
 
         private void SetChoices(string[] english, string[] chinese, int count)
@@ -829,6 +856,7 @@ namespace Rpg.Soundwell
                 (pauseOverlay != null && pauseOverlay.gameObject.activeSelf))
                 return;
 
+            ClearXiaodouEmote();
             if (pauseOverlay == null)
                 BuildPause();
             focusBeforePause = EventSystem.current != null
@@ -920,7 +948,7 @@ namespace Rpg.Soundwell
             pauseMessage.text = exitConfirmArmed
                 ? Copy("Unsaved progress in this scene will be lost.", "本场景尚未保存的进度将丢失。")
                 : Copy("Continue whenever you’re ready.", "准备好后可以继续。");
-            pauseResumeLabel.text = Copy("Continue", "继续游戏");
+            pauseResumeLabel.text = exitConfirmArmed ? Copy("Cancel", "取消") : Copy("Continue", "继续游戏");
             pauseExitLabel.text = exitConfirmArmed
                 ? Copy("Confirm return", "确认返回") : Copy("Return to title…", "返回标题界面…");
             pauseAudioLabel.text = SoundwellAudioBus.IsMuted
@@ -962,6 +990,15 @@ namespace Rpg.Soundwell
             if (closing || !pauseOverlay.gameObject.activeSelf || Time.frameCount == pauseOpenedFrame)
                 return;
 
+            if (exitConfirmArmed)
+            {
+                exitConfirmArmed = false;
+                RefreshPauseCopy();
+                if (EventSystem.current != null)
+                    EventSystem.current.SetSelectedGameObject(pauseResume.gameObject);
+                return;
+            }
+
             float duration = Time.unscaledTime - pauseStartedAt;
             stageStartedAt += duration;
             titleShownAt += duration;
@@ -978,6 +1015,7 @@ namespace Rpg.Soundwell
 
         private void HideChoices()
         {
+            ClearXiaodouEmote();
             foreach (Button choice in choices)
                 choice.gameObject.SetActive(false);
             if (choicePanel != null)
@@ -1006,6 +1044,7 @@ namespace Rpg.Soundwell
             if (closing)
                 return;
             closing = true;
+            ClearXiaodouEmote();
             gameObject.SetActive(false);
             SoundwellInputAdapter.SetEntryContext();
             Action callback = onExit;

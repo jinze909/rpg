@@ -10,8 +10,8 @@ namespace Rpg.Soundwell
     /// <summary>
     /// Interactive UGUI Multi-Slot Save/Load panel bound to RpgMapSceneBootstrapper
     /// and RpgMapSaveSlotManager. Displays AutoSave + 3 manual expedition slots
-    /// with region, clock, Salt-Silver, timestamp, corruption badges, and one-click
-    /// Save / Load / Delete buttons under a zero-leak IDisposable lifecycle.
+    /// with region, clock, Salt-Silver, timestamp, corruption badges, and guarded
+    /// Save / Load / Delete actions under a zero-leak IDisposable lifecycle.
     /// </summary>
     public sealed class RpgMapSaveSlotHudPanel : IDisposable
     {
@@ -22,6 +22,10 @@ namespace Rpg.Soundwell
         private readonly Transform _rowContainer;
         private readonly Text _headerText;
         private readonly Text _statusText;
+        private readonly Button _confirmDeleteButton;
+        private readonly Button _cancelDeleteButton;
+        private RpgMapSaveSlotId? _pendingDeleteSlot;
+        private string _pendingDeleteRevision;
         private readonly Font _font;
         private readonly List<GameObject> _spawnedRows = new List<GameObject>();
         private readonly Dictionary<RpgMapSaveSlotId, Button> _saveButtons =
@@ -85,6 +89,15 @@ namespace Rpg.Soundwell
                 _font, 16, TextAnchor.MiddleLeft,
                 new Color(0.84f, 0.92f, 0.96f, 1f));
 
+            _confirmDeleteButton = CreateActionButton(modal.transform, "ConfirmDeleteButton",
+                new Vector2(0.74f, 0.77f), new Vector2(0.85f, 0.85f),
+                "确认删除", _font, true, ConfirmDelete);
+            _cancelDeleteButton = CreateActionButton(modal.transform, "CancelDeleteButton",
+                new Vector2(0.86f, 0.77f), new Vector2(0.96f, 0.85f),
+                "取消", _font, true, CancelDelete);
+            _confirmDeleteButton.gameObject.SetActive(false);
+            _cancelDeleteButton.gameObject.SetActive(false);
+
             var rowsGo = new GameObject("SaveSlotRows", typeof(RectTransform));
             rowsGo.transform.SetParent(modal.transform, false);
             var rowsRect = rowsGo.GetComponent<RectTransform>();
@@ -119,6 +132,7 @@ namespace Rpg.Soundwell
                 return false;
             }
 
+            CancelDelete();
             _visible = false;
             _rootObject.SetActive(false);
             return true;
@@ -139,6 +153,14 @@ namespace Rpg.Soundwell
             return TryInvokeButton(_deleteButtons, slotId);
         }
 
+        public bool TryClickConfirmDelete()
+        {
+            if (!CanInvoke(_confirmDeleteButton) || !_pendingDeleteSlot.HasValue)
+                return false;
+
+            return ConfirmPendingDeletion();
+        }
+
         public void Refresh()
         {
             if (IsDisposed || _bootstrapper.IsDisposed)
@@ -146,6 +168,7 @@ namespace Rpg.Soundwell
                 return;
             }
 
+            CancelDelete();
             ClearRows();
 
             var slots = new List<RpgMapSaveSlotSummary>();
@@ -222,6 +245,7 @@ namespace Rpg.Soundwell
 
         private void HandleSaveClicked(RpgMapSaveSlotId slotId)
         {
+            CancelDelete();
             if (_slotManager.TrySaveSlot(_bootstrapper, slotId, out RpgMapSaveSlotSummary saved, out string err))
             {
                 _statusText.text = "已保存至【" + saved.SlotDisplayNameZh + "】· " +
@@ -237,6 +261,7 @@ namespace Rpg.Soundwell
 
         private void HandleLoadClicked(RpgMapSaveSlotId slotId)
         {
+            CancelDelete();
             if (_slotManager.TryLoadSlot(_bootstrapper, slotId, out RpgMapSaveSlotSummary loaded, out string err))
             {
                 _statusText.text = "已读取【" + loaded.SlotDisplayNameZh + "】· 返回 " +
@@ -250,12 +275,50 @@ namespace Rpg.Soundwell
             Refresh();
         }
 
-        private void HandleDeleteClicked(RpgMapSaveSlotId slotId)
+        private void RequestDelete(RpgMapSaveSlotId slotId, string revision)
         {
+            _pendingDeleteSlot = slotId;
+            _pendingDeleteRevision = revision;
+            var max = _statusText.rectTransform.anchorMax;
+            _statusText.rectTransform.anchorMax = new Vector2(0.72f, max.y);
+            _statusText.text = "确定清空【" + RpgMapSaveSlotManager.GetSlotDisplayNameZh(slotId) +
+                               "】？当前远征不会退出。";
+            _confirmDeleteButton.gameObject.SetActive(true);
+            _cancelDeleteButton.gameObject.SetActive(true);
+        }
+
+        private void ConfirmDelete()
+        {
+            TryClickConfirmDelete();
+        }
+
+        private bool ConfirmPendingDeletion()
+        {
+            var slotId = _pendingDeleteSlot.Value;
+            string revision = _pendingDeleteRevision;
+            CancelDelete();
+            if (!ValidateSlotRevision(slotId, revision))
+                return false;
+
             string nameZh = RpgMapSaveSlotManager.GetSlotDisplayNameZh(slotId);
             bool deleted = _slotManager.DeleteSlot(slotId);
             _statusText.text = deleted ? "已清空【" + nameZh + "】" : "【" + nameZh + "】清空未确认，请检查档位";
             Refresh();
+            return deleted;
+        }
+
+        private void CancelDelete()
+        {
+            if (!_pendingDeleteSlot.HasValue)
+                return;
+
+            _pendingDeleteSlot = null;
+            _pendingDeleteRevision = null;
+            var max = _statusText.rectTransform.anchorMax;
+            _statusText.rectTransform.anchorMax = new Vector2(0.96f, max.y);
+            _statusText.text = string.Empty;
+            _confirmDeleteButton.gameObject.SetActive(false);
+            _cancelDeleteButton.gameObject.SetActive(false);
         }
 
         private void SpawnSlotRow(
@@ -315,7 +378,7 @@ namespace Rpg.Soundwell
                 "删除", _font, canDelete, () =>
                 {
                     if (ValidateSlotRevision(slotId, revision))
-                        HandleDeleteClicked(slotId);
+                        RequestDelete(slotId, revision);
                 });
 
             _spawnedRows.Add(rowGo);
@@ -342,6 +405,7 @@ namespace Rpg.Soundwell
             if (readable && expected != null && string.Equals(expected, current, StringComparison.Ordinal))
                 return true;
 
+            CancelDelete();
             _statusText.text = readable ? "档位已更新，请确认后重试" : "档位读取失败，未执行操作，请刷新后重试";
             Refresh();
             return false;

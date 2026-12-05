@@ -43,6 +43,16 @@ namespace Rpg.Soundwell
         internal static readonly ProfilerMarker SetTimeOfDayMarker =
             new ProfilerMarker("Rpg.LinchaoSquareWorld.SetTimeOfDay");
 
+        // The two walkable coastal districts on the authored Linchao map.
+        private static readonly Vector2 FishingBreezeCentre = new Vector2(112.5f, 17.5f);
+        private static readonly Vector2 HeadlandBreezeCentre = new Vector2(177.5f, 24.5f);
+        private const float CoastalBreezeReachSquared = 49f;
+        // Draw over the world, but below the walking UI (95) and story canvases.
+        private const int CoastalBreezeOrder = 94;
+        private RpgCoastalSeaBreezePetalsDirector coastalBreeze;
+        private bool breezeRequested;
+        private float breezeWidth, breezeHeight;
+
         private const string Stone = "M00 memorial stone";
         private const string Statue = "M00 memorial statue";
         private const string Xiaodou = "M00 Xiaodou in oversized uniform";
@@ -484,6 +494,18 @@ namespace Rpg.Soundwell
             return null;
         }
 
+        public SpriteRenderer XiaodouStageActor
+        {
+            get
+            {
+                if (IsDisposed) return null;
+                foreach (StageMirror mirror in Mirrors)
+                    if (mirror.Name == Xiaodou)
+                        return mirror.Renderer;
+                return null;
+            }
+        }
+
         protected override Vector2 GroundPoint(StageMirror mirror, Vector2 stage)
         {
             if (mirror.Name == Stone)
@@ -550,6 +572,51 @@ namespace Rpg.Soundwell
             crowd.Add(new Townsperson { Renderer = renderer, Phase = index * 1.37f, Facing = renderer.flipX });
         }
 
+        internal void TickCoastalBreeze(float deltaTime, float width, float height)
+        {
+            if (IsDisposed)
+                return;
+
+            // Story scenes retain the town backdrop, but not this foreground effect.
+            if (HostsScene)
+            {
+                if (breezeRequested || (coastalBreeze != null && coastalBreeze.IsVisible))
+                    coastalBreeze.Hide(immediate: true);
+                breezeRequested = false;
+                return;
+            }
+
+            Vector2 position = WorldRoot.InverseTransformPoint(PlayerWorldPosition);
+            bool nearWater = (position - FishingBreezeCentre).sqrMagnitude <= CoastalBreezeReachSquared ||
+                             (position - HeadlandBreezeCentre).sqrMagnitude <= CoastalBreezeReachSquared;
+            if (nearWater)
+            {
+                if (coastalBreeze == null)
+                    coastalBreeze = new RpgCoastalSeaBreezePetalsDirector(transform, CoastalBreezeOrder);
+                if (breezeWidth != width || breezeHeight != height)
+                {
+                    breezeWidth = width;
+                    breezeHeight = height;
+                    coastalBreeze.ApplyViewportAspect(width, height);
+                }
+                if (!breezeRequested)
+                    coastalBreeze.Show(RpgSeaBreezePreset.HarborSaltSpray, 0.55f);
+            }
+            else if (breezeRequested)
+                coastalBreeze.Hide();
+
+            breezeRequested = nearWater;
+            if (coastalBreeze != null && coastalBreeze.RootObject.activeSelf)
+                coastalBreeze.Step(deltaTime);
+        }
+
+        protected override void DisposeScene()
+        {
+            coastalBreeze?.Dispose();
+            coastalBreeze = null;
+            breezeRequested = false;
+        }
+
         // Festival-goers glance around now and then; lanterns sway a little.
         protected override void AnimateScene(float time)
         {
@@ -557,6 +624,7 @@ namespace Rpg.Soundwell
             {
                 BuildDecorativeWindowBatch();
                 AnimateBubble(time);
+                TickCoastalBreeze(Time.unscaledDeltaTime, Screen.width, Screen.height);
                 if (timeOfDay != LinchaoTimeOfDay.Day)
                     foreach (TownLight light in townLights)
                         if (light.Lantern && light.Light != null)

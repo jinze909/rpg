@@ -428,6 +428,65 @@ namespace Rpg.Tests.Editor
                 Canvas.ForceUpdateCanvases();
                 SoundwellSmokeHost.CaptureStoryCanvas(supply.GetComponentInParent<Canvas>(),
                     "map-live-supply-hotbar-active");
+
+                // The real Atlas hotkey and actual Runtime EventSystem must
+                // move away from the outside dock without selecting an action.
+                var events = UnityEngine.EventSystems.EventSystem.current;
+                Assert.That(events, Is.Not.Null);
+                var openButton = Array.Find(ui.GetComponentsInChildren<UnityEngine.UI.Button>(true),
+                    action => action.name == "DockBtn_WorldAtlas");
+                Assert.That(openButton, Is.Not.Null);
+                events.SetSelectedGameObject(openButton.gameObject);
+                Assert.That(events.currentSelectedGameObject, Is.SameAs(openButton.gameObject));
+                var facade = ctrl.Bootstrapper.Driver.Facade;
+                float minutes = facade.Atmosphere.TimeOfDayMinutes;
+                ctrl.ProcessInputFrame(new RpgMapInputFrame { RequestedModalToggle = RpgMapModalKind.WorldAtlas }, 0f);
+                var atlas = ctrl.MenuRouter.AtlasPanel;
+                Assert.That(atlas.IsVisible, Is.True);
+                GameObject first = events.currentSelectedGameObject;
+                Assert.That(first, Is.Not.Null);
+                Assert.That(first.name, Is.EqualTo("TravelButton"));
+                Assert.That(first.GetComponent<UnityEngine.UI.Button>().IsInteractable(), Is.True);
+                string route = first.transform.parent.name;
+
+                atlas.Refresh();
+                GameObject rebuilt = events.currentSelectedGameObject;
+                Assert.That(rebuilt, Is.Not.Null);
+                Assert.That(rebuilt, Is.Not.SameAs(first));
+                Assert.That(rebuilt.transform.parent.name, Is.EqualTo(route));
+                Assert.That(rebuilt.GetComponent<UnityEngine.UI.Button>().IsInteractable(), Is.True);
+                Assert.That(facade.CurrentMapId, Is.EqualTo(RpgWorldMapId.Soundwell));
+                Assert.That(facade.Atmosphere.TimeOfDayMinutes, Is.EqualTo(minutes));
+                Assert.That(atlas.LastCampSaveJson, Is.Empty);
+
+                ctrl.ProcessInputFrame(new RpgMapInputFrame { CloseModalPressed = true }, 0f);
+                Assert.That(atlas.IsVisible, Is.False);
+                Assert.That(events.currentSelectedGameObject, Is.SameAs(openButton.gameObject));
+
+                ctrl.ProcessInputFrame(new RpgMapInputFrame
+                    { RequestedModalToggle = RpgMapModalKind.FastTravelBeacons }, 0f);
+                Assert.That(ctrl.MenuRouter.BeaconWarpPanel.IsVisible, Is.True);
+                yield return null;
+                Canvas.ForceUpdateCanvases();
+                var beaconCanvas = ui.Find("MapFastTravelBeaconHudPanel").GetComponent<Canvas>();
+                var close = (RectTransform)beaconCanvas.transform.Find("BeaconWarpModalBox/CloseBeaconPanelButton");
+                var screenPoint = RectTransformUtility.WorldToScreenPoint(null,
+                    close.TransformPoint(close.rect.center));
+                var pointer = new UnityEngine.EventSystems.PointerEventData(events)
+                {
+                    position = screenPoint,
+                    button = UnityEngine.EventSystems.PointerEventData.InputButton.Left
+                };
+                var hits = new List<UnityEngine.EventSystems.RaycastResult>();
+                events.RaycastAll(pointer, hits);
+                var beaconHit = hits.Find(hit => hit.module.gameObject == beaconCanvas.gameObject);
+                Assert.That(beaconHit.gameObject, Is.Not.Null, "The live beacon canvas must receive the pointer.");
+                Assert.That(beaconHit.gameObject.transform.IsChildOf(close), Is.True,
+                    "The actual pointer hit must fall on the close button or its label.");
+                UnityEngine.EventSystems.ExecuteEvents.ExecuteHierarchy(beaconHit.gameObject, pointer,
+                    UnityEngine.EventSystems.ExecuteEvents.pointerClickHandler);
+                Assert.That(ctrl.MenuRouter.BeaconWarpPanel.IsVisible, Is.False);
+                Assert.That(ctrl.MenuRouter.ActiveModal, Is.EqualTo(RpgMapModalKind.None));
             }
             finally
             {

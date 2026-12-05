@@ -8,6 +8,87 @@ namespace Rpg.Tests.Editor
     public sealed class RpgMapWorldGazetteerHudPanelTests
     {
         [Test]
+        public void GazetteerSearchLetsPlayersReachResultsBeyondTheFirstTwelve()
+        {
+            var root = new GameObject("GazetteerSearchPages");
+            try
+            {
+                using (var boot = new RpgMapSceneBootstrapper(initialMapId: RpgWorldMapId.Soundwell,
+                    overrideTileSlices: new Sprite[] { null }))
+                using (var panel = new RpgMapWorldGazetteerHudPanel(root.transform, boot))
+                {
+                    const string keyword = "_c"; // Authored cache-ID prefix in all four maps.
+                    var expected = RpgMapWorldGazetteerService.SearchGazetteer(keyword);
+                    Assert.That(expected.Count, Is.GreaterThan(12));
+                    Assert.IsTrue(panel.Show());
+                    Assert.IsTrue(panel.TrySearch(keyword, false));
+                    var canvas = root.transform.Find("MapWorldGazetteerHudPanel").GetComponent<Canvas>();
+                    var modal = canvas.transform.Find("GazetteerModalBox");
+                    var pager = modal.Find("GazetteerSearchPager");
+                    var previous = pager.Find("PreviousSearchPage").GetComponent<Button>();
+                    var next = pager.Find("NextSearchPage").GetComponent<Button>();
+                    var rows = modal.Find("GazetteerRows");
+                    Assert.That(previous.IsInteractable(), Is.False);
+                    Assert.That(next.IsInteractable(), Is.True);
+                    Assert.That(panel.DisplayedRowCount, Is.EqualTo(12));
+                    Assert.That(rows.Find("GazetteerHit_0_" + expected[0].Id), Is.Not.Null);
+                    SoundwellSmokeHost.CaptureStoryCanvas(canvas, "map-gazetteer-search-page-one");
+
+                    next.onClick.Invoke();
+                    Assert.That(previous.IsInteractable(), Is.True);
+                    Assert.That(rows.Find("GazetteerHit_0_" + expected[12].Id), Is.Not.Null);
+                    Assert.That(panel.LastSearchHitCount, Is.EqualTo(expected.Count));
+                    SoundwellSmokeHost.CaptureStoryCanvas(canvas, "map-gazetteer-search-page-two");
+                    previous.onClick.Invoke();
+                    Assert.That(rows.Find("GazetteerHit_0_" + expected[0].Id), Is.Not.Null);
+                    Assert.IsTrue(panel.TrySearch("声井测绘初录", false));
+                    Assert.That(panel.LastSearchHitCount, Is.EqualTo(1));
+                    Assert.That(pager.gameObject.activeSelf, Is.False);
+                }
+            }
+            finally
+            {
+                Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
+        public void GazetteerSearchTab_AcceptsPlayerEnteredKeywordsAndClearResetsItsField()
+        {
+            var root = new GameObject("Gazetteer typed search");
+            try
+            {
+                using (var boot = new RpgMapSceneBootstrapper(initialMapId: RpgWorldMapId.Soundwell,
+                    overrideTileSlices: new Sprite[] { null }))
+                using (var panel = new RpgMapWorldGazetteerHudPanel(root.transform, boot))
+                {
+                    Assert.IsTrue(panel.Show());
+                    var canvas = root.transform.Find("MapWorldGazetteerHudPanel").GetComponent<Canvas>();
+                    var modal = canvas.transform.Find("GazetteerModalBox");
+                    var input = modal.Find("GazetteerKeywordInput").GetComponent<UnityEngine.UI.InputField>();
+                    var search = modal.Find("SubmitGazetteerSearchButton").GetComponent<UnityEngine.UI.Button>();
+                    Assert.IsFalse(input.gameObject.activeInHierarchy);
+                    Assert.IsTrue(panel.TrySelectTab(RpgMapGazetteerHudTab.SearchResults));
+                    Assert.IsTrue(input.gameObject.activeInHierarchy);
+                    input.text = "港区航标巡查";
+                    search.onClick.Invoke();
+                    Assert.AreEqual("港区航标巡查", panel.SearchQuery);
+                    Assert.GreaterOrEqual(panel.LastSearchHitCount, 1);
+                    Assert.AreEqual(RpgWorldMapId.Soundwell, boot.Driver.Facade.CurrentMapId);
+                    SoundwellSmokeHost.CaptureStoryCanvas(canvas, "map-gazetteer-typed-search-zh");
+                    Assert.IsTrue(panel.TryClickClearSearch());
+                    Assert.IsEmpty(input.text);
+                    Assert.IsEmpty(panel.SearchQuery);
+                    Assert.AreEqual(0, panel.LastSearchHitCount);
+                }
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
         public void WorldGazetteerHudPanel_AllFourRegions_RoutePreferenceButtonUsesLiveCardsAndRespectsInputGuards()
         {
             var font = Resources.Load<Font>("Soundwell/Fonts/SoundwellChinese");

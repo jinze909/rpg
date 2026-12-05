@@ -248,7 +248,7 @@ namespace Rpg.Soundwell
             bool chinese = SoundwellUiLocalization.Language == SoundwellUiLocalization.Chinese;
             Font font = SoundwellUiLocalization.PresentationFont(latinFont);
             heading.font = dialogue.font = advanceLabel.font = informantLabel.font = font;
-            heading.text = OnLocation && showingInformant
+            heading.text = showingInformant
                 ? (chinese ? "破帐篷 · 矿区线人" : "RAGGED TENT · MINE INFORMANT")
                 : chinese ? "海边旧营 · 陆钧的名册" : "OLD GUARD CAMP · LU JUN'S ROLL";
             dialogue.text = encounter.Stage == M03LuJunStage.VisitingVeterans
@@ -341,7 +341,7 @@ namespace Rpg.Soundwell
         {
             if (delivered || encounter.Stage == M03LuJunStage.Complete)
                 return null;
-            if (OnLocation && showingInformant &&
+            if (showingInformant &&
                 encounter.Stage == M03LuJunStage.VisitingVeterans)
                 return RpgStoryArtResolver.ResolveM03TidalChartSprite(true, artManifest);
             switch (encounter.Stage)

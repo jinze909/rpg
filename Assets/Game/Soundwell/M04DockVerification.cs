@@ -253,9 +253,19 @@ namespace Rpg.Soundwell
 
         internal void Tick(SoundwellControlFrame frame, float deltaTime)
         {
-            if (disposed || readiness != null || pause != null || resumedPauseFrame == Time.frameCount)
+            if (disposed || resumedPauseFrame == Time.frameCount)
                 return;
-            if (frame.Back)
+            if (pause != null)
+            {
+                // The same remappable control opens and closes the pause.
+                // UI context leaves only this gameplay action enabled.
+                if (SoundwellInputAdapter.ToggleMenuPressed())
+                    pause.TogglePause();
+                return;
+            }
+            if (readiness != null)
+                return;
+            if (frame.Back || SoundwellInputAdapter.ToggleMenuPressed())
             {
                 SoundwellInputAdapter.SetUiContext();
                 pause = new RpgStoryPauseView(parent, viewportAspect, ResumeFromPause, leave);

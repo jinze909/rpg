@@ -314,6 +314,63 @@ namespace Rpg.Tests.Editor
             }
         }
 
+        [Test]
+        public void BountyBoardRequiresTheVisibleQuoteAfterSameRegionLiveProgressChanges()
+        {
+            var root = new GameObject("MapBountyBoardChangedLiveQuote");
+            try
+            {
+                using (var boot = new RpgMapSceneBootstrapper(initialMapId: RpgWorldMapId.Soundwell,
+                    overrideTileSlices: new Sprite[] { null }))
+                using (var panel = new RpgMapBountyBoardHudPanel(root.transform, boot))
+                {
+                    UnlockRegionShortcuts(boot, RpgWorldMapId.Soundwell);
+                    Assert.IsTrue(panel.Show());
+                    Assert.AreEqual(1, panel.ClaimableCount);
+                    Assert.AreEqual(60, panel.ClaimableSaltSilver);
+                    var revisionProperty = typeof(RpgMapSceneBootstrapper).GetProperty(
+                        "SaveRestoreRevision", System.Reflection.BindingFlags.Instance |
+                        System.Reflection.BindingFlags.NonPublic);
+                    Assert.IsNotNull(revisionProperty);
+                    var revision = (ulong)revisionProperty.GetValue(boot);
+                    var facade = boot.Driver.Facade;
+                    var host = facade.Session.Host;
+                    Assert.GreaterOrEqual(host.Layout.Markers.Count, 6);
+                    for (int i = 0; i < 6; i++)
+                    {
+                        string id = host.Layout.Markers[i].Id;
+                        if (!host.Tracker.IsMarkerDiscovered(id))
+                            Assert.IsTrue(host.Tracker.TryDiscoverMarker(id));
+                    }
+                    Assert.AreEqual(revision, (ulong)revisionProperty.GetValue(boot));
+                    Assert.AreEqual(RpgWorldMapId.Soundwell, facade.CurrentMapId);
+                    Assert.AreEqual(60, panel.ClaimableSaltSilver, "The old quote is still displayed.");
+
+                    var canvas = root.transform.Find("MapBountyBoardHudPanel").GetComponent<Canvas>();
+                    var claim = canvas.transform.Find("BountyBoardModalBox/ClaimEligibleBountiesButton")
+                        .GetComponent<Button>();
+                    int before = facade.BountyAndSupply.SaltSilverBalance;
+                    claim.onClick.Invoke();
+                    Assert.AreEqual(before, facade.BountyAndSupply.SaltSilverBalance);
+                    Assert.AreEqual(0, panel.ClaimedCount);
+                    Assert.AreEqual(2, panel.ClaimableCount);
+                    Assert.AreEqual(100, panel.ClaimableSaltSilver);
+                    StringAssert.Contains("本境悬赏已更新", panel.FeedbackText);
+                    SoundwellSmokeHost.CaptureStoryCanvas(canvas, "map-bounty-live-quote-updated-zh");
+
+                    Assert.IsTrue(panel.TryClickClaimEligible());
+                    Assert.AreEqual(before + 100, facade.BountyAndSupply.SaltSilverBalance);
+                    Assert.AreEqual(2, panel.ClaimedCount);
+                    Assert.IsFalse(panel.TryClickClaimEligible());
+                    Assert.AreEqual(before + 100, facade.BountyAndSupply.SaltSilverBalance);
+                }
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
         private static void UnlockRegionShortcuts(RpgMapSceneBootstrapper boot, RpgWorldMapId map)
         {
             var shortcuts = RpgMapContentCatalog.GetShortcuts(map);
