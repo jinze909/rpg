@@ -26,6 +26,7 @@ namespace Rpg.Soundwell
         private readonly Dictionary<string, Button> _warpButtons =
             new Dictionary<string, Button>(StringComparer.Ordinal);
         private RpgMapBeaconNetworkSummary _lastNetworkSummary;
+        private RpgWorldMapId? _statusMapId;
         private string _nearestDiscoveredBeaconId = string.Empty;
         private float _nearestDiscoveredBeaconDistanceTiles;
         private string _nearestUndiscoveredBeaconId = string.Empty;
@@ -162,6 +163,12 @@ namespace Rpg.Soundwell
             RpgMapGrandRuntimeFacade facade = _bootstrapper.Driver.Facade;
             RpgMapExplorationHost host = facade.Session.Host;
             RpgWorldMapId mapId = facade.CurrentMapId;
+            // A previous region's warp receipt is not evidence of a warp here.
+            if (_statusMapId != mapId)
+            {
+                _statusText.text = string.Empty;
+                _statusMapId = mapId;
+            }
             Vector2 playerPos = host.PlayerPosition;
             RpgMapExplorationTracker tracker = host.Tracker;
             bool encounterActive = host.Bridge.IsInDangerEncounter;
@@ -294,12 +301,15 @@ namespace Rpg.Soundwell
                     }
                 }
 
+                _statusMapId = facade.CurrentMapId;
                 _statusText.text = "已传送至【" + markerTitleZh + "】（坐标 " +
                                    host.CurrentTile.x + "," + host.CurrentTile.y + "）";
                 Refresh();
                 return true;
             }
 
+            // A stale row tap is an error in the currently open region.
+            _statusMapId = facade.CurrentMapId;
             _statusText.text = "信标当前不可用，请重新确认";
             Refresh();
             return false;

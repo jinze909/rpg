@@ -357,6 +357,19 @@ namespace Rpg.Tests.Editor
                     Assert.IsTrue(panel.TryClickWarp(marker));
                     Assert.AreEqual(new Vector2Int(1700, 1260), facade.Session.Host.CurrentTile);
                     Assert.That(panel.StatusText, Does.Contain("已传送至"));
+                    string receipt = panel.StatusText;
+                    panel.Refresh();
+                    Assert.AreEqual(receipt, panel.StatusText, "The receipt remains useful in the same region.");
+                    var canvas = root.transform.Find("MapFastTravelBeaconHudPanel").GetComponent<Canvas>();
+                    SoundwellSmokeHost.CaptureStoryCanvas(canvas, "map-beacon-receipt-red-salt-zh");
+
+                    Assert.IsTrue(boot.SwitchMap(RpgWorldMapId.WhitewaterCrossing));
+                    panel.Refresh();
+                    Assert.That(panel.StatusText, Is.Empty, "A different region must not show the previous warp.");
+                    SoundwellSmokeHost.CaptureStoryCanvas(canvas, "map-beacon-receipt-whitewater-cleared-zh");
+                    Assert.IsTrue(boot.SwitchMap(RpgWorldMapId.RedSaltHarbor));
+                    panel.Refresh();
+                    Assert.That(panel.StatusText, Is.Empty, "Returning must not revive the old receipt.");
                 }
             }
             finally
