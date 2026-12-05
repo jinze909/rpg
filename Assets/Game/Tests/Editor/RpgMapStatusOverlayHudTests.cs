@@ -99,7 +99,15 @@ namespace Rpg.Tests.Editor
                 hud.LayoutForViewportAspect(320f / 800f);
                 // Geometry and live text are checked even without a graphics device.
                 if (SystemInfo.graphicsDeviceType != UnityEngine.Rendering.GraphicsDeviceType.Null)
-                    CapturePortraitStatusRows(root.GetComponentInChildren<Canvas>());
+                {
+                    // The real map driver also creates canvases under this test
+                    // root. Capture the status HUD, never the first arbitrary UI.
+                    Transform statusRoot = root.transform.Find("MapStatusOverlayHud");
+                    Assert.That(statusRoot, Is.Not.Null, "The live status HUD root was not found.");
+                    Canvas canvas = statusRoot.GetComponent<Canvas>();
+                    Assert.That(canvas, Is.Not.Null);
+                    CapturePortraitStatusRows(canvas);
+                }
             }
             finally
             {
@@ -168,6 +176,7 @@ namespace Rpg.Tests.Editor
 
         private static void RequireVisibleText(Texture2D frame, Camera camera, RectTransform panel)
         {
+            Assert.That(panel, Is.Not.Null, "The status canvas does not contain its expected panel.");
             var corners = new Vector3[4];
             panel.GetWorldCorners(corners);
             Vector3 bottomLeft = camera.WorldToViewportPoint(corners[0]);
