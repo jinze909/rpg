@@ -288,6 +288,16 @@ namespace Rpg.Tests.Editor
                 Assert.IsTrue(panel.TryClickBuySupply("flare"));
                 Assert.AreEqual(49, boot.Driver.Facade.BountyAndSupply.SaltSilverBalance);
                 Assert.AreEqual(2, boot.Driver.Facade.BountyAndSupply.GetOwnedSupplyCount("flare"));
+                Assert.That(panel.FeedbackText, Does.Contain("消耗盐银 30"));
+                var merchantCanvas = root.transform.Find("MapPlayModeUiRoot/MapCampMerchantHudPanel")
+                    .GetComponent<Canvas>();
+                SoundwellSmokeHost.CaptureStoryCanvas(merchantCanvas, "map-merchant-receipt-red-salt-zh");
+
+                Assert.IsTrue(boot.SwitchMap(RpgWorldMapId.Soundwell));
+                panel.Refresh();
+                Assert.That(panel.FeedbackText, Is.Empty, "Do not show Red Salt Harbor's receipt in Soundwell.");
+                Assert.AreEqual(49, boot.Driver.Facade.BountyAndSupply.SaltSilverBalance);
+                SoundwellSmokeHost.CaptureStoryCanvas(merchantCanvas, "map-merchant-receipt-soundwell-cleared-zh");
             }
             finally
             {
@@ -481,6 +491,7 @@ namespace Rpg.Tests.Editor
 
                     // Switch to Bounties tab (3 bounties + 1 claim row = 4 rows)
                     Assert.IsTrue(panel.SetTab(RpgCampMerchantTab.Bounties));
+                    Assert.That(panel.FeedbackText, Is.Empty, "A supply receipt is not a bounty claim.");
                     Assert.AreEqual(4, panel.DisplayedRowCount);
                     Assert.IsFalse(panel.TryClickClaimBounties());
                     var claimButton = root.transform.Find(
