@@ -204,7 +204,8 @@ namespace Rpg.Soundwell
             var ripple = FindFirstObjectByType<RpgLiveFootstepWaterRippleOverhaul>();
             var stepMover = FindFirstObjectByType<PartyMovement2D>();
             var puddle = new Vector2(-1.5f, 1f);
-            if (body == null || ripple == null || stepMover == null || stepMover.LeaderVisualActor != trial.PlayerActor)
+            if (body == null || ripple == null || stepMover == null ||
+                stepMover.gameObject.scene != trial.gameObject.scene || party.Leader != body.transform)
             {
                 Fail("The actual player body is not bound to the native water-ripple probe.");
                 yield break;

@@ -287,7 +287,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(view.WalkingToInformant, Is.False);
                 Assert.That(view.InformantVisited, Is.True);
                 Assert.That(canvasTransform.gameObject.activeSelf, Is.True);
-                Assert.That(view.Dialogue.text, Does.Contain("alternate landing lead"));
+                Assert.That(view.Dialogue.text, Does.Contain("only shows at low tide"));
                 Assert.That(view.Encounter.Stage, Is.EqualTo(M03LuJunStage.VisitingVeterans));
                 Assert.That(view.RollCallBeat, Is.Zero);
                 Assert.That(walk.IsHolding, Is.True);
