@@ -53,6 +53,7 @@ namespace Rpg.Soundwell
         private readonly Canvas _canvas;
         private readonly RectTransform _panel;
         private float _lastAspect = -1f;
+        private bool _portraitLayout;
         private readonly Dictionary<RpgMapModalKind, Button> _buttons =
             new Dictionary<RpgMapModalKind, Button>();
         private readonly Font _font;
@@ -94,44 +95,26 @@ namespace Rpg.Soundwell
                 new Color(0.07f, 0.09f, 0.13f, 0.88f));
 
             _panel = (RectTransform)dock.transform;
-            const int cols = 8;
-            const int rows = 2;
-            float cellW = 0.98f / cols;
-            float cellH = 0.88f / rows;
-
-            for (int i = 0; i < Entries.Length; i++)
+            foreach (DockEntry entry in Entries)
             {
-                DockEntry entry = Entries[i];
-                int row = i / cols;
-                int col = i % cols;
-
-                float xMin = 0.01f + (col * cellW) + 0.003f;
-                float xMax = 0.01f + ((col + 1) * cellW) - 0.003f;
-                float yMax = 0.94f - (row * cellH) - 0.02f;
-                float yMin = 0.94f - ((row + 1) * cellH) + 0.02f;
-
                 RpgMapModalKind captured = entry.Kind;
-                Button btn = CreateActionButton(
-                    dock.transform,
-                    "DockBtn_" + entry.Kind,
-                    new Vector2(xMin, yMin), new Vector2(xMax, yMax),
-                    Caption(entry),
-                    _font,
-                    () => HandleDockButtonClicked(captured));
-                _buttons[entry.Kind] = btn;
+                Button button = CreateActionButton(dock.transform, "DockBtn_" + entry.Kind,
+                    _font, () => HandleDockButtonClicked(captured));
+                _buttons.Add(entry.Kind, button);
             }
 
+            LayoutDockButtons(false);
             RefreshActiveHighlight();
             SoundwellUiLocalization.Changed += RefreshCaptions;
             SoundwellInputAdapter.BindingOverridesChanged += RefreshCaptions;
         }
 
-        private static string Caption(DockEntry entry)
+        private static string Caption(DockEntry entry, bool portrait)
         {
             bool chinese = SoundwellUiLocalization.Language == SoundwellUiLocalization.Chinese;
             string name = chinese ? entry.ShortLabelZh : entry.ShortLabelEn;
             string shortcut = SoundwellInputAdapter.WorldModalKeyboardShortcutLabel(entry.Kind);
-            return string.IsNullOrEmpty(shortcut) ? name : name + "[" + shortcut + "]";
+            return string.IsNullOrEmpty(shortcut) ? name : name + (portrait ? "\n[" : "[") + shortcut + "]";
         }
 
         private void RefreshCaptions()
@@ -140,7 +123,7 @@ namespace Rpg.Soundwell
             foreach (DockEntry entry in Entries)
             {
                 if (_buttons.TryGetValue(entry.Kind, out var button) && button != null)
-                    button.GetComponentInChildren<Text>().text = Caption(entry);
+                    button.GetComponentInChildren<Text>().text = Caption(entry, _portraitLayout);
             }
         }
 
@@ -164,11 +147,48 @@ namespace Rpg.Soundwell
                 Mathf.Abs(aspect - _lastAspect) < 0.001f)
                 return;
             _lastAspect = aspect;
+            bool portrait = aspect <= 0.75f;
+            if (_portraitLayout != portrait)
+            {
+                _portraitLayout = portrait;
+                LayoutDockButtons(portrait);
+            }
             // The dock, the map and the status rows share the 1280x720 Expand
             // fit, so the status rows' lower edge is already in dock units.
             // Keep the horizontal clearance from the expanded map unchanged.
             float statusBottom = RpgMapStatusOverlayHud.StatusRowsBottom(aspect);
             _panel.anchoredPosition = new Vector2(16f, -Mathf.Max(84f, Mathf.Ceil(statusBottom + 12f)));
+        }
+
+        private void LayoutDockButtons(bool portrait)
+        {
+            // Keep the exact desktop x extent so an expanded right-hand map
+            // still fits. Portrait spends vertical space on larger controls.
+            _panel.sizeDelta = new Vector2(760f, portrait ? 552f : 68f);
+            int cols = portrait ? 4 : 8;
+            int rows = portrait ? 4 : 2;
+            float cellW = 0.98f / cols;
+            float cellH = 0.88f / rows;
+            float yGap = portrait ? 0.008f : 0.02f;
+            for (int i = 0; i < Entries.Length; i++)
+            {
+                DockEntry entry = Entries[i];
+                var button = _buttons[entry.Kind];
+                var rect = (RectTransform)button.transform;
+                int row = i / cols;
+                int col = i % cols;
+                rect.anchorMin = new Vector2(0.01f + col * cellW + 0.003f,
+                    0.94f - (row + 1) * cellH + yGap);
+                rect.anchorMax = new Vector2(0.01f + (col + 1) * cellW - 0.003f,
+                    0.94f - row * cellH - yGap);
+                rect.offsetMin = rect.offsetMax = Vector2.zero;
+                var label = button.GetComponentInChildren<Text>();
+                label.fontSize = portrait ? 34 : 16;
+                label.resizeTextMinSize = 28;
+                label.resizeTextMaxSize = 34;
+                label.resizeTextForBestFit = portrait;
+                label.text = Caption(entry, portrait);
+            }
         }
 
         public void RefreshActiveHighlight()
@@ -257,19 +277,11 @@ namespace Rpg.Soundwell
         private static Button CreateActionButton(
             Transform parent,
             string name,
-            Vector2 anchorMin,
-            Vector2 anchorMax,
-            string label,
             Font font,
             Action onClick)
         {
             var go = new GameObject(name, typeof(RectTransform), typeof(Image), typeof(Button));
             go.transform.SetParent(parent, false);
-            var rect = go.GetComponent<RectTransform>();
-            rect.anchorMin = anchorMin;
-            rect.anchorMax = anchorMax;
-            rect.offsetMin = Vector2.zero;
-            rect.offsetMax = Vector2.zero;
             var image = go.GetComponent<Image>();
             image.color = InactiveButtonColor;
 
@@ -295,7 +307,6 @@ namespace Rpg.Soundwell
             txt.raycastTarget = false;
             txt.alignment = TextAnchor.MiddleCenter;
             txt.color = Color.white;
-            txt.text = label;
             return btn;
         }
 

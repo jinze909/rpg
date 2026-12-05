@@ -967,9 +967,23 @@ namespace Rpg.Tests.Editor
                         ? "监察员" : "Inspector"),
                     "The earned second knock must introduce Shen Li's other tool nickname before M05.");
                 Assert.That(SoundwellInputAdapter.IsUiContextActive, Is.True);
+                // The revised voiced exchange can have more than one page.
+                // Advance only the actual focused page button, with fresh
+                // presses; never submit the repair choice to make this pass.
+                for (int pages = 0; pages < 12 &&
+                    EventSystem.current?.currentSelectedGameObject == prelude.Pager.NextButton.gameObject; pages++)
+                {
+                    Assert.That(prelude.Pager.NextButton.IsInteractable(), Is.True);
+                    input.Press(pad.buttonSouth);
+                    yield return null;
+                    input.Release(pad.buttonSouth);
+                    yield return null;
+                    Assert.That(prelude.Phase, Is.EqualTo(2),
+                        "Reading the exchange must not choose or complete cable repair.");
+                }
                 Assert.That(EventSystem.current?.currentSelectedGameObject?.name,
                     Is.EqualTo("S00 choice 0"),
-                    "After using the gamepad in-world, the repair choices must regain UGUI focus.");
+                    "After reading the repair dialogue, UGUI must focus the first repair choice.");
 
                 // B must cancel from a focused choice and return to the saved
                 // entry input context, without granting any repair choice.
