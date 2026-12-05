@@ -154,9 +154,9 @@ namespace Rpg.Tests.Editor
                 Assert.That(host.TryOpen(), Is.True);
                 var view = host.ActiveView;
                 Assert.That(view.Notice.text, Does.Contain("回澜关加收通行税"));
-                Assert.That(view.CaseList.text, Does.Contain("RC-01"));
-                Assert.That(view.CaseList.text, Does.Contain("RC-05"));
-                Assert.That(view.CaseList.text, Does.Contain("开放≠获救"));
+                Assert.That(view.CaseList.text, Does.Contain("陈砚"));
+                Assert.That(view.CaseList.text, Does.Contain("郝烈"));
+                Assert.That(view.CaseList.text, Does.Contain("后面什么也没有"));
                 Assert.That(view.Panel.anchorMin.y, Is.EqualTo(0f));
                 Assert.That(view.AcknowledgeButton.interactable, Is.True);
                 view.AcknowledgeButton.onClick.Invoke();
@@ -314,7 +314,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(host.TryOpen(), Is.True);
                 var view = host.ActiveView;
                 Assert.That(view.Notice.text, Does.Contain("Huilan Pass"));
-                Assert.That(view.CaseList.text, Does.Contain("RC-04"));
+                Assert.That(view.CaseList.text, Does.Contain("Ding Yue"));
                 foreach (float aspect in new[] { 9f / 16f, 16f / 9f, 32f / 9f })
                     Assert.DoesNotThrow(() => view.LayoutForViewportAspect(aspect));
                 SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
