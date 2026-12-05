@@ -7,6 +7,36 @@ namespace Rpg.Tests.Editor
     public sealed class RpgLiveCharacterEmotionBubbleOverhaulTests
     {
         [Test]
+        public void DespawnedCharactersNeverLeaveGhostBubblesButStaticEmotesRemain()
+        {
+            var host = new GameObject("EmoteLifecycleHost");
+            var character = new GameObject("DepartingNpc");
+            try
+            {
+                var director = host.AddComponent<RpgLiveCharacterEmotionBubbleOverhaul>();
+                Assert.That(director.SpawnEmote(character.transform, Vector3.zero, RpgEmoteKind.Alert), Is.True);
+                Assert.That(director.SpawnEmote(null, new Vector3(8f, 0f, 0f), RpgEmoteKind.Alert), Is.True);
+                character.transform.position = new Vector3(5f, 0f, 0f);
+                director.StepEmotes(0.02f);
+                Object.DestroyImmediate(character);
+                director.StepEmotes(0.02f);
+
+                Assert.That(director.ActiveEmoteCount, Is.EqualTo(1));
+                var bubbles = host.GetComponentsInChildren<SpriteRenderer>();
+                Assert.That(bubbles[0].enabled, Is.False);
+                Assert.That(bubbles[1].enabled, Is.True);
+                Assert.That(bubbles[1].transform.position.x, Is.EqualTo(8f));
+            }
+            finally
+            {
+                if (character != null)
+                    Object.DestroyImmediate(character);
+                Object.DestroyImmediate(host);
+                RpgLiveCharacterEmotionBubbleOverhaul.ReleaseCachedSprites();
+            }
+        }
+
+        [Test]
         public void SpawnEmoteCreatesPointFilteredBubbleFollowsTargetAndExpiresCleanly()
         {
             var host = new GameObject("EmoteHost");

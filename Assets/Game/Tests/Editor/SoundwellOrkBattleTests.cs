@@ -426,14 +426,26 @@ namespace Rpg.Tests.Editor
             Assert.That(soundwellMixer.FindMatchingGroups("").Select(g => g.name),
                 Is.EquivalentTo(new[] { "Master", "Music", "Ambient", "SFX" }));
             Assert.That(soundwellMixer.FindSnapshot("Snapshot"), Is.Not.Null);
-            Assert.That(SoundwellAudioBus.TryGetVolume(soundwellMixer, out float normalDb), Is.True);
-            Assert.That(normalDb, Is.EqualTo(0f).Within(0.1f));
-            Assert.That(SoundwellAudioBus.SetMuted(soundwellMixer, true), Is.True);
-            Assert.That(SoundwellAudioBus.TryGetVolume(soundwellMixer, out float mutedDb), Is.True);
-            Assert.That(mutedDb, Is.LessThanOrEqualTo(-79f));
-            Assert.That(SoundwellAudioBus.SetMuted(soundwellMixer, false), Is.True);
-            Assert.That(SoundwellAudioBus.TryGetVolume(soundwellMixer, out float restoredDb), Is.True);
-            Assert.That(restoredDb, Is.EqualTo(0f).Within(0.1f));
+            bool startedMuted = SoundwellAudioBus.IsMuted;
+            Assert.That(SoundwellAudioBus.TryGetVolume(soundwellMixer, out float initialDb), Is.True);
+            Assert.That(initialDb, Is.EqualTo(startedMuted ? -80f : 0f).Within(0.1f),
+                "Scene entry must apply the persisted mute preference, not assume an empty PlayerPrefs store.");
+            try
+            {
+                Assert.That(SoundwellAudioBus.SetMuted(soundwellMixer, false), Is.True);
+                Assert.That(SoundwellAudioBus.TryGetVolume(soundwellMixer, out float normalDb), Is.True);
+                Assert.That(normalDb, Is.EqualTo(0f).Within(0.1f));
+                Assert.That(SoundwellAudioBus.SetMuted(soundwellMixer, true), Is.True);
+                Assert.That(SoundwellAudioBus.TryGetVolume(soundwellMixer, out float mutedDb), Is.True);
+                Assert.That(mutedDb, Is.LessThanOrEqualTo(-79f));
+                Assert.That(SoundwellAudioBus.SetMuted(soundwellMixer, false), Is.True);
+                Assert.That(SoundwellAudioBus.TryGetVolume(soundwellMixer, out float restoredDb), Is.True);
+                Assert.That(restoredDb, Is.EqualTo(0f).Within(0.1f));
+            }
+            finally
+            {
+                SoundwellAudioBus.SetMuted(soundwellMixer, startedMuted);
+            }
             // Saved StringTables drive a live UGUI button, not duplicate data.
             var title = root.GetComponentsInChildren<Text>(true)
                 .SingleOrDefault(label => label.text == "SOUNDWELL  /  SIGNAL TRIAL");
