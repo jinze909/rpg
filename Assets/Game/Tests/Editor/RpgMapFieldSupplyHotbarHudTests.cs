@@ -76,6 +76,53 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void PortraitSupplyGridKeepsAllSixButtonsReadableAboveReservedBottomRows()
+        {
+            var host = new GameObject("Portrait field supply grid");
+            var ctrl = host.AddComponent<RpgMapPlayModeController>();
+            try
+            {
+                ctrl.Initialize(overrideMap: RpgWorldMapId.Soundwell,
+                    saveStorage: new RpgMapInMemorySaveSlotStorage(), overrideTileSlices: new Sprite[] { null });
+                var panel = (RectTransform)host.transform.Find("MapPlayModeUiRoot/MapFieldSupplyHotbarHud/SupplyHotbarPanel");
+                Assert.That(panel, Is.Not.Null);
+                var buttons = panel.GetComponentsInChildren<Button>(true);
+                Assert.That(buttons, Has.Length.EqualTo(6));
+                ctrl.SupplyHotbarHud.LayoutForViewportAspect(16f / 9f);
+                Vector2 desktop = panel.sizeDelta;
+                Vector2 bottomReservation = panel.anchoredPosition;
+
+                ctrl.SupplyHotbarHud.LayoutForViewportAspect(320f / 800f);
+                Assert.That(panel.anchoredPosition, Is.EqualTo(bottomReservation));
+                Assert.That(panel.sizeDelta.x / 4f, Is.LessThan(320f));
+                for (int i = 0; i < 6; i++)
+                {
+                    var rect = (RectTransform)buttons[i].transform;
+                    Assert.That((rect.anchorMax.x - rect.anchorMin.x) * panel.sizeDelta.x / 4f,
+                        Is.GreaterThan(80f), "Physical target width at 320px.");
+                    Assert.That(rect.anchorMin.y, Is.EqualTo(i < 3 ? 0.33f : 0.055f));
+                    var label = buttons[i].GetComponentInChildren<Text>();
+                    Assert.That(label.fontSize / 4f, Is.GreaterThanOrEqualTo(10f));
+                    Assert.That(label.resizeTextMinSize / 4f, Is.GreaterThanOrEqualTo(8f));
+                }
+                Assert.That(((RectTransform)buttons[2].transform).anchorMin.x,
+                    Is.GreaterThan(((RectTransform)buttons[1].transform).anchorMax.x));
+                Assert.That(((RectTransform)buttons[3].transform).anchorMax.y,
+                    Is.LessThan(((RectTransform)buttons[0].transform).anchorMin.y));
+
+                ctrl.SupplyHotbarHud.LayoutForViewportAspect(16f / 9f);
+                Assert.That(panel.sizeDelta, Is.EqualTo(desktop));
+                Assert.That(buttons[0].GetComponentInChildren<Text>().fontSize, Is.EqualTo(16));
+                Assert.That(((RectTransform)buttons[5].transform).anchorMin.y, Is.EqualTo(0.04f));
+            }
+            finally
+            {
+                ctrl.Shutdown();
+                UnityEngine.Object.DestroyImmediate(host);
+            }
+        }
+
+        [Test]
         public void AllFourRegions_HotbarChineseFontCoversSlotFeedbackAndBuffLabels()
         {
             Font chineseFont = Resources.Load<Font>("Soundwell/Fonts/SoundwellChinese");
