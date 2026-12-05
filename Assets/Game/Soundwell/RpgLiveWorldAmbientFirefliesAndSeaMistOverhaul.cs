@@ -39,6 +39,7 @@ namespace Rpg.Soundwell
         private float elapsed;
         private float nextScanTime;
         private RpgLiveWorldAtmosphereBiome activeBiome;
+        private LinchaoSquareWorld townStage;
 
         public bool IsActive => poolRoot != null && poolRoot.activeSelf;
         public RpgLiveWorldAtmosphereBiome ActiveBiome => activeBiome;
@@ -92,15 +93,27 @@ namespace Rpg.Soundwell
             if (!IsActive)
                 return;
 
-            Camera cam = Camera.main;
+            if (townStage != null && (townStage.IsDisposed || townStage.WorldCamera == null ||
+                !townStage.WorldCamera.isActiveAndEnabled || townStage.WorldCamera.cullingMask == 0))
+            {
+                RefreshActivation();
+                if (!IsActive)
+                    return;
+            }
+            Camera cam = townStage != null ? townStage.WorldCamera : Camera.main;
             Vector3 anchor = cam != null ? cam.transform.position : Vector3.zero;
             StepSimulation(Mathf.Min(Time.unscaledDeltaTime, 0.15f), new Vector2(anchor.x, anchor.y));
         }
 
         private void RefreshActivation()
         {
-            bool exploring = FindFirstObjectByType<PartyMovement2D>() != null;
-            RpgLiveWorldAtmosphereBiome biome = ResolveBiome(SceneManager.GetActiveScene().name);
+            // Linchao walks use an authored stage owner rather than PartyMovement2D.
+            // Use that owner's camera and biome, not the suppressed Bootstrap camera.
+            townStage = RpgStageWorld.FindVisibleWorld() as LinchaoSquareWorld;
+            bool exploring = townStage != null || FindFirstObjectByType<PartyMovement2D>() != null;
+            RpgLiveWorldAtmosphereBiome biome = townStage != null
+                ? RpgLiveWorldAtmosphereBiome.LinchaoEveningGlow
+                : ResolveBiome(SceneManager.GetActiveScene().name);
             SetActiveState(exploring, biome);
         }
 
