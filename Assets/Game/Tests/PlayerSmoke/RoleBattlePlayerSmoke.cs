@@ -229,7 +229,7 @@ namespace Rpg.Soundwell
 
             stage = "critical HP natural attack sequence";
             int lungesResolved = 0;
-            while (lungesResolved < 3)
+            while (lungesResolved < 2)
             {
                 if (!encounter.IsActive)
                 {
@@ -242,12 +242,11 @@ namespace Rpg.Soundwell
                 else
                 {
                     int slot = encounter.Party.ChoosingRescuerIndex;
-                    // Breaker only rings the decoy on non-lunges. Support
-                    // muffles howls but never bandages. Vanguard deliberately
-                    // takes the second and third lunges for two HP apiece.
-                    bool secondary = (slot == 0 &&
-                        (previousThreat != OrkRoleEncounter.Threat.Lunge || lungesResolved > 0)) ||
-                        (slot == 1 && previousThreat != OrkRoleEncounter.Threat.Lunge);
+                    // Let the howl land, and leave both lunges uncovered.
+                    // Support uses the real Bandage button (Muffle is not
+                    // selectable during a lunge). It heals the weakest
+                    // member, not the different target of the second lunge.
+                    bool secondary = slot == 2;
                     Button action = secondary ? encounter.View.SecondaryButton : encounter.View.PrimaryButton;
                     if (action.IsInteractable())
                         yield return Click(action);
@@ -262,7 +261,7 @@ namespace Rpg.Soundwell
             yield return null;
             Require(AllyHealth().Min() == 4 && warning.IsWarningActive &&
                     Mathf.Abs(warning.CurrentHpRatio - 0.25f) < 0.001f,
-                "One uncovered and two covered lunges must produce a visible 4/16 critical warning.");
+                $"Two uncovered lunges with an uncancelled howl must reach 4/16; actual allied HP: {string.Join(",", AllyHealth())}.");
             yield return Frame("critical-hp");
             while (!encounter.View.RetreatButton.IsInteractable())
                 yield return null;
