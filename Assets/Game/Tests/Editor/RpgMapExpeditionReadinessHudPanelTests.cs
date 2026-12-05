@@ -332,7 +332,19 @@ namespace Rpg.Tests.Editor
                     Assert.AreEqual(RpgMapReadinessGrade.Critical, panel.LastReport.Grade);
                     Assert.IsTrue(panel.HeaderText.Contains("【远征预检】"));
                     Assert.AreEqual(RpgWorldMapId.Soundwell, facade.CurrentMapId);
+                    var readinessCanvas = root.GetComponentInChildren<Canvas>();
+                    SoundwellSmokeHost.CaptureStoryCanvas(readinessCanvas, "map-readiness-remote-before-close-zh");
 
+                    Assert.IsTrue(panel.Hide());
+                    Assert.IsTrue(panel.Show(5f));
+                    Assert.IsFalse(panel.IsPreviewingRemoteMap, "An earlier remote report is not the next local basket.");
+                    Assert.AreEqual(RpgWorldMapId.Soundwell, panel.EvaluatedMapId);
+                    StringAssert.Contains("【启程整备核验】", panel.HeaderText);
+                    SoundwellSmokeHost.CaptureStoryCanvas(readinessCanvas, "map-readiness-local-after-reopen-zh");
+                    Assert.AreEqual(300, facade.BountyAndSupply.SaltSilverBalance);
+                    Assert.AreEqual(RpgWorldMapId.Soundwell, facade.CurrentMapId);
+
+                    Assert.IsTrue(panel.TryPreviewTargetMap(RpgWorldMapId.MineCamp));
                     Assert.IsTrue(panel.TryPreviewTargetMap(null));
                     Assert.IsFalse(panel.IsPreviewingRemoteMap);
                     Assert.AreEqual(RpgWorldMapId.Soundwell, panel.EvaluatedMapId);
