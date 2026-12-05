@@ -89,6 +89,16 @@ namespace Rpg.Tests.Editor
                     Assert.IsTrue(director.TryGetNearestActiveThreat(anchor, out RpgWorldPatrolSnapshot chased));
                     Assert.AreEqual(firstDanger.Id, chased.MarkerId);
                     Assert.AreEqual(RpgWorldPatrolState.AlertChasing, chased.State);
+                    var threatPin = hud.RootObject.transform.Find("MapPanel/MinimapImage/ThreatPin").gameObject;
+                    Assert.IsTrue(threatPin.activeSelf);
+                    Assert.IsEmpty(director.Step(sprintProbe, true, 0f, hud));
+                    Assert.IsTrue(threatPin.activeSelf, "A paused tick keeps a valid threat visible.");
+                    Assert.IsEmpty(director.Step(new Vector2(-1f, anchor.y), true, 0.1f, hud));
+                    Assert.IsFalse(threatPin.activeSelf, "The prior threat must hide when the region position is invalid.");
+                    Assert.IsFalse(bridge.IsInDangerEncounter);
+                    Assert.IsEmpty(director.Step(sprintProbe, true, 0.001f, hud));
+                    Assert.IsTrue(threatPin.activeSelf, "Returning to a valid position refreshes the map.");
+                    Assert.IsTrue(director.TryGetNearestActiveThreat(anchor, out chased));
 
                     // Contact triggers the ORK danger encounter, and victory clears the patrol unit.
                     string triggered = director.Step(chased.Position, playerSprinting: false, deltaSeconds: 0.1f, optionalHud: hud);
