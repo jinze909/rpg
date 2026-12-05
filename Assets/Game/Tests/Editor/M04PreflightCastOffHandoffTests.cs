@@ -517,6 +517,34 @@ namespace Rpg.Tests.Editor
                 Assert.That(pauseCanvas.isActiveAndEnabled, Is.True);
                 Assert.That(audio.gameObject.activeSelf, Is.False, "Exit confirmation is separate from audio settings.");
                 Assert.That(resume.navigation.selectOnDown, Is.SameAs(exit));
+                Assert.That(resume.GetComponentInChildren<Text>().text, Is.EqualTo(
+                    SoundwellUiLocalization.Language == SoundwellUiLocalization.Chinese ? "取消" : "Cancel"));
+                SoundwellSmokeHost.CaptureStoryCanvas(pauseCanvas, "m04-live-wharf-pause-exit-cancel");
+                resume.onClick.Invoke();
+                Assert.That(pauseCanvas.isActiveAndEnabled, Is.True, "Cancel returns to the pause menu.");
+                Assert.That(audio.gameObject.activeSelf, Is.True);
+                Assert.That(SoundwellInputAdapter.IsUiContextActive, Is.True);
+                Assert.That(continuation.ActiveDockVerification, Is.SameAs(dock));
+                Assert.That(dock.PlayerPosition, Is.EqualTo(beforePause));
+                AssertDepartureUnrecorded(read);
+
+                exit.onClick.Invoke();
+                yield return null;
+                UnityEngine.EventSystems.ExecuteEvents.Execute(resume.gameObject,
+                    new UnityEngine.EventSystems.BaseEventData(UnityEngine.EventSystems.EventSystem.current),
+                    UnityEngine.EventSystems.ExecuteEvents.cancelHandler);
+                Assert.That(audio.gameObject.activeSelf, Is.True, "Controller Back cancels only the confirmation.");
+                Assert.That(SoundwellInputAdapter.IsUiContextActive, Is.True);
+
+                exit.onClick.Invoke();
+                yield return null;
+                input.Press(gamepad.startButton);
+                yield return null;
+                input.Release(gamepad.startButton);
+                yield return null;
+                Assert.That(audio.gameObject.activeSelf, Is.True, "The pause shortcut must cancel before resuming.");
+                Assert.That(SoundwellInputAdapter.IsUiContextActive, Is.True);
+                AssertDepartureUnrecorded(read);
                 resume.onClick.Invoke();
                 yield return null;
                 Assert.That(pauseCanvas == null || !pauseCanvas.isActiveAndEnabled, Is.True);

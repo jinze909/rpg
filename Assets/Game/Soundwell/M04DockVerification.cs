@@ -260,7 +260,7 @@ namespace Rpg.Soundwell
                 // The same remappable control opens and closes the pause.
                 // UI context leaves only this gameplay action enabled.
                 if (SoundwellInputAdapter.ToggleMenuPressed())
-                    ResumeFromPause();
+                    pause.TogglePause();
                 return;
             }
             if (readiness != null)
