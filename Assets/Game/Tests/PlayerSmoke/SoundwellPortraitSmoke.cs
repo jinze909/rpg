@@ -197,7 +197,47 @@ namespace Rpg.Soundwell
             yield return new WaitForEndOfFrame();
             Capture(Path.ChangeExtension(screenshot, "explore.png"));
             events.SetSelectedGameObject(null);
-            trial.PlayerActor.GetComponent<Rigidbody2D>().position = new Vector2(-0.55f, 0f);
+
+            // Exercise automatic detection with the actual trial leader and
+            // authored floor. Do not call SpawnRipple or add a fake puddle.
+            var body = trial.PlayerActor.GetComponent<Rigidbody2D>();
+            var ripple = FindFirstObjectByType<RpgLiveFootstepWaterRippleOverhaul>();
+            var stepMover = FindFirstObjectByType<PartyMovement2D>();
+            var puddle = new Vector2(-1.5f, 1f);
+            if (body == null || ripple == null || stepMover == null ||
+                stepMover.gameObject.scene != trial.gameObject.scene || party.Leader != body.transform)
+            {
+                Fail("The actual player body is not bound to the native water-ripple probe.");
+                yield break;
+            }
+            body.position = puddle + new Vector2(-0.9f, 0.18f);
+            Physics2D.SyncTransforms();
+            trial.ApplyInput(Vector2.zero, false, false, false, false, false);
+            // Wait for actor and wet bounds discovery, independently of the
+            // order in which the live components were initialized.
+            yield return new WaitForSecondsRealtime(0.55f);
+            ripple.ClearActiveRipples();
+            body.position = puddle + new Vector2(0f, 0.18f);
+            Physics2D.SyncTransforms();
+            trial.ApplyInput(Vector2.zero, false, false, false, false, false);
+            float rippleDeadline = Time.realtimeSinceStartup + 1.25f;
+            SpriteRenderer wetPrint = null;
+            while (wetPrint == null && Time.realtimeSinceStartup < rippleDeadline)
+            {
+                wetPrint = FindRenderedFootstep(ripple, puddle);
+                if (wetPrint == null)
+                    yield return null;
+            }
+            yield return new WaitForEndOfFrame();
+            if (wetPrint == null || !wetPrint.enabled || !wetPrint.isVisible || wetPrint.color.a < 0.15f)
+            {
+                Fail("The actual wet footstep did not produce a visible ripple at the authored puddle.");
+                yield break;
+            }
+            Capture(Path.ChangeExtension(screenshot, "wet-footstep.png"));
+            Debug.Log("RPG_SOUNDWELL_PORTRAIT_WET_FOOTSTEP_VALIDATED");
+
+            body.position = new Vector2(-0.55f, 0f);
             Physics2D.SyncTransforms();
             trial.ApplyInput(Vector2.zero, false, false, false, false, true);
             yield return WaitFor(() => party.BattleInProgress);
@@ -255,6 +295,19 @@ namespace Rpg.Soundwell
             Capture(screenshot);
             Debug.Log("RPG_SOUNDWELL_PORTRAIT_HUD_VALIDATED");
             Application.Quit(0);
+        }
+
+        private static SpriteRenderer FindRenderedFootstep(RpgLiveFootstepWaterRippleOverhaul ripple, Vector2 tile)
+        {
+            foreach (var renderer in ripple.GetComponentsInChildren<SpriteRenderer>())
+            {
+                if (renderer.enabled && renderer.isVisible && renderer.color.a >= 0.18f &&
+                    renderer.sortingOrder == RpgLiveFootstepWaterRippleOverhaul.RippleSortingOrder &&
+                    renderer.sprite != null && renderer.sprite.texture.filterMode == FilterMode.Point &&
+                    Vector2.Distance(renderer.transform.position, tile) < 0.15f)
+                    return renderer;
+            }
+            return null;
         }
 
         private static bool CursorHasReachedBack(RectTransform back, float startX) =>
