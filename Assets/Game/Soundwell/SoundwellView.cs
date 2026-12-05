@@ -615,8 +615,7 @@ namespace Rpg.Soundwell
             battleGateTargetMarker.enabled = false;
             // The only battle-specific UGUI action abandons the live ORK
             // encounter. Name it explicitly; exploration still says Back.
-            backButton.GetComponentInChildren<Text>().text =
-                SoundwellUiLocalization.Get(active ? "action.retreat" : "action.back");
+            RefreshBackCaption();
             trialCanvas.gameObject.SetActive(!active);
             battleCanvas.gameObject.SetActive(active);
             foreach (var button in new[] { attackButton, guardButton, openGateButton, moveButton })
@@ -1138,6 +1137,7 @@ namespace Rpg.Soundwell
                 return;
             layoutReady = true;
             compactHud = compact;
+            RefreshBackCaption();
             layoutCanvasWidth = viewport.width;
             layoutHudLift = lift;
             layoutExplorationRowHeight = explorationRowHeight;
@@ -1318,6 +1318,31 @@ namespace Rpg.Soundwell
                 / (2f * pixelsPerUiUnit);
         }
 
+        private void RefreshBackCaption()
+        {
+            if (backButton == null)
+                return;
+
+            string caption = SoundwellUiLocalization.Get(battleMode ? "action.retreat" : "action.back");
+            backButton.GetComponentInChildren<Text>(true).text =
+                FormatBattleRetreatCaption(caption, battleMode && compactHud);
+        }
+
+        internal static string FormatBattleRetreatCaption(string caption, bool compact)
+        {
+            // The narrow battle row has room for two readable lines. Keep
+            // the shortcut together instead of leaving "/ B]" stranded.
+            if (!compact || string.IsNullOrEmpty(caption) || caption[caption.Length - 1] != ']')
+                return caption;
+
+            int shortcut = caption.LastIndexOf('[');
+            if (shortcut <= 0)
+                return caption;
+
+            string action = caption.Substring(0, shortcut).TrimEnd();
+            return action.Length != 0 ? action + "\n" + caption.Substring(shortcut) : caption;
+        }
+
         private static void FitActionCaption(
             UnityEngine.UI.Button button, float width, float height, int maxSize, int minSize = 10)
         {
@@ -1366,9 +1391,7 @@ namespace Rpg.Soundwell
                 kv.Key.font = displayFont;
                 kv.Key.text = SoundwellUiLocalization.Get(kv.Value);
             }
-            if (backButton != null && battleMode)
-                backButton.GetComponentInChildren<Text>().text =
-                    SoundwellUiLocalization.Get("action.retreat");
+            RefreshBackCaption();
             if (battleReadout != null)
                 battleReadout.font = displayFont;
             // Dynamic exploration state text is also localized. A Chinese
