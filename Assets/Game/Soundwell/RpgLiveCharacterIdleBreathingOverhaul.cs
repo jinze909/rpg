@@ -76,7 +76,8 @@ namespace Rpg.Soundwell
             foreach (PartyMovement2D mover in movers)
             {
                 var hero = mover.LeaderVisualActor;
-                if (hero != null && AttachBreather(hero.transform, 0f))
+                if (hero != null && AttachBreather(hero.transform, 0f,
+                    mover.GetComponentInParent<TrialFlowController>()))
                     attached++;
             }
 
@@ -87,7 +88,8 @@ namespace Rpg.Soundwell
                 for (int slot = 1; slot < formation.FollowerSlotCount; slot++)
                 {
                     var follower = formation.FollowerVisualActor(slot);
-                    if (follower != null && AttachBreather(follower.transform, slot * 0.65f))
+                    if (follower != null && AttachBreather(follower.transform, slot * 0.65f,
+                        formation.GetComponentInParent<TrialFlowController>()))
                         attached++;
                 }
             }
@@ -95,7 +97,11 @@ namespace Rpg.Soundwell
             return attached;
         }
 
-        public static bool AttachBreather(Transform actorRoot, float phaseOffset)
+        public static bool AttachBreather(Transform actorRoot, float phaseOffset) =>
+            AttachBreather(actorRoot, phaseOffset,
+                actorRoot != null ? actorRoot.GetComponentInParent<TrialFlowController>() : null);
+
+        private static bool AttachBreather(Transform actorRoot, float phaseOffset, TrialFlowController trial)
         {
             if (actorRoot == null || !actorRoot.gameObject.activeInHierarchy)
                 return false;
@@ -112,7 +118,7 @@ namespace Rpg.Soundwell
                     return false;
 
                 var breather = visualTf.gameObject.AddComponent<RpgLiveCharacterIdleBreather>();
-                breather.Bind(actorRoot, phaseOffset);
+                breather.Bind(actorRoot, phaseOffset, trial);
                 return true;
             }
 
@@ -133,6 +139,7 @@ namespace Rpg.Soundwell
         public const float MovementThresholdUnits = 0.004f;
 
         private Transform actorRoot;
+        private TrialFlowController trial;
         private Vector3 baseLocalScale = Vector3.one;
         private Vector3 lastActorPosition;
         private bool initialized;
@@ -143,9 +150,10 @@ namespace Rpg.Soundwell
         public bool IsIdleBreathing => isIdleBreathing;
         public Vector3 BaseLocalScale => baseLocalScale;
 
-        internal void Bind(Transform ownerRoot, float phase)
+        internal void Bind(Transform ownerRoot, float phase, TrialFlowController explorationTrial = null)
         {
             actorRoot = ownerRoot != null ? ownerRoot : transform;
+            trial = explorationTrial;
             baseLocalScale = transform.localScale;
             lastActorPosition = actorRoot.position;
             phaseOffset = phase;
@@ -162,7 +170,7 @@ namespace Rpg.Soundwell
 
         private void OnDisable()
         {
-            RestoreBaselineScale();
+            StopBreathing();
         }
 
         private void LateUpdate()
@@ -179,6 +187,15 @@ namespace Rpg.Soundwell
             if (!initialized)
                 Bind(transform, 0f);
 
+            // TrialFlowController owns the exploration/combat transition. A
+            // stationary ORK guard or attack is still an authored combat pose.
+            if (trial != null && trial.DirectCombatStarted)
+            {
+                lastActorPosition = currentActorWorldPosition;
+                StopBreathing();
+                return;
+            }
+
             float moved = Vector2.Distance(
                 new Vector2(currentActorWorldPosition.x, currentActorWorldPosition.y),
                 new Vector2(lastActorPosition.x, lastActorPosition.y));
@@ -186,8 +203,7 @@ namespace Rpg.Soundwell
 
             if (moved > MovementThresholdUnits)
             {
-                isIdleBreathing = false;
-                RestoreBaselineScale();
+                StopBreathing();
                 return;
             }
 
@@ -200,6 +216,14 @@ namespace Rpg.Soundwell
                 baseLocalScale.x * multiplier.x,
                 baseLocalScale.y * multiplier.y,
                 baseLocalScale.z);
+        }
+
+        private void StopBreathing()
+        {
+            // Restore once, then leave the transform to combat presentation.
+            if (isIdleBreathing)
+                RestoreBaselineScale();
+            isIdleBreathing = false;
         }
 
         public void RestoreBaselineScale()
