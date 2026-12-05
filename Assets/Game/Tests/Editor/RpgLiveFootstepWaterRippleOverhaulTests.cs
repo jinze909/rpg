@@ -74,6 +74,43 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void WetFootstepsFollowTheConfiguredActorInsteadOfTheFixedTrialHost()
+        {
+            var root = new GameObject("FixedTrialHost");
+            var actor = new GameObject("MovingPartyLeader");
+            var vfx = new GameObject("FootstepVfx");
+            try
+            {
+                var movement = root.AddComponent<PartyMovement2D>();
+                movement.Configure(actor.transform, SoundwellPartyConfig.Load());
+                var effect = vfx.AddComponent<RpgLiveFootstepWaterRippleOverhaul>();
+                const System.Reflection.BindingFlags local =
+                    System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
+                var sample = effect.GetType().GetMethod("TrackFootstep", local);
+                var wet = (System.Collections.Generic.List<Bounds>)effect.GetType()
+                    .GetField("cachedWetBounds", local).GetValue(effect);
+                wet.Add(new Bounds(new Vector3(1f, -0.18f, 0f), new Vector3(1.2f, 1f, 1f)));
+                sample.Invoke(effect, new object[] { movement });
+                root.transform.position = new Vector3(1f, 0f, 0f);
+                sample.Invoke(effect, new object[] { movement });
+                Assert.That(effect.ActiveRippleCount, Is.Zero, "A moved host is not a footstep.");
+                actor.transform.position = new Vector3(1f, 0f, 0f);
+                sample.Invoke(effect, new object[] { movement });
+                Assert.That(effect.ActiveRippleCount, Is.EqualTo(1));
+                var ring = vfx.GetComponentInChildren<SpriteRenderer>();
+                Assert.That(ring.transform.position.x, Is.EqualTo(1f));
+                Assert.That(ring.transform.position.y, Is.EqualTo(-0.1875f));
+            }
+            finally
+            {
+                Object.DestroyImmediate(vfx);
+                Object.DestroyImmediate(actor);
+                Object.DestroyImmediate(root);
+                RpgLiveFootstepWaterRippleOverhaul.ReleaseCachedSprites();
+            }
+        }
+
+        [Test]
         public void InvalidCoordinatesAndTimersNeverAllocateOrCorruptVisibleRipple()
         {
             var host = new GameObject("FootstepRippleInvalidInputHost");
