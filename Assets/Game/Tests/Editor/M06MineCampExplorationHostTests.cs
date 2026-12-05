@@ -102,6 +102,44 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void PumpPromptMatchesTheActualEntryGateWhenLetterFactsAreMalformed()
+        {
+            var root = new GameObject("M06 pump entry gate");
+            var values = new Dictionary<string, int>();
+            SeedVerifiedM05Arrival(values);
+            Func<string, int> read = Reader(values);
+            try
+            {
+                using (var host = new M06MineCampExplorationHost(root.transform,
+                    read, (key, value) => values[key] = value))
+                {
+                    Assert.That(host.TryPlaceAtWalkableTile(new Vector2Int(54, 36)), Is.True);
+                    Assert.That(host.FindNearbyInteractableTriggerId(), Is.EqualTo("m06.pump-reunion"));
+                    Assert.That(host.PromptBanner.text, Is.Not.Empty);
+
+                    int savedAnswer = read(M05LettersFacts.DecisionKey);
+                    values[M05LettersFacts.DecisionKey] = 999;
+                    host.RefreshHud();
+                    Assert.That(host.FindNearbyInteractableTriggerId(), Is.Null);
+                    Assert.That(host.PromptBanner.text, Is.Empty);
+                    Assert.That(host.TryInteractAtCurrentPosition(), Is.False);
+                    Assert.That(host.IsDialogueOpen, Is.False);
+                    Assert.That(read(M05LettersFacts.DecisionKey), Is.EqualTo(999));
+
+                    values[M05LettersFacts.DecisionKey] = savedAnswer;
+                    host.RefreshHud();
+                    Assert.That(host.FindNearbyInteractableTriggerId(), Is.EqualTo("m06.pump-reunion"));
+                    Assert.That(host.TryInteractAtCurrentPosition(), Is.True);
+                    Assert.That(host.IsDialogueOpen, Is.True);
+                }
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
         public void PumpPromptShowsTheGameplayInteractionKeysInBothLanguages()
         {
             var values = new Dictionary<string, int>();

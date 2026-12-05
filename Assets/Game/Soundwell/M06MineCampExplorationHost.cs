@@ -423,9 +423,11 @@ namespace Rpg.Soundwell
             }
 
             if (triggerId == "m06.pump-reunion")
+                // Keep the HUD prompt and the actual entry gate in agreement without
+                // allocating a reunion session for each nearby HUD refresh.
                 return !RescuePlanSettled &&
                     !HasAnyPersistedRescuePlanFacts() &&
-                    !M06RescuePlanFacts.HasOrphanedDownstreamFacts(getInt);
+                    M06PumpRoomReunionSession.CanOpenFromSavedFacts(getInt);
 
             return false;
         }
