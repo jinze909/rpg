@@ -195,7 +195,7 @@ namespace Rpg.Soundwell
                 string receiver = report.ReceiverMet ? "已接头" : "尚未接头";
                 string berths = report.HasUsableLandingCapacity
                     ? "当前可用接应舱位：" + report.ReadyRescueBerths
-                    : "当前可用接应舱位：0（驳船或接头人未到位前不计为可转移运力）";
+                    : "当前可用接应舱位：0（驳船和接头人都到了才算）";
                 return "实到船员：" + report.CrewArrived +
                     "  ｜  浅水驳船：" + tender +
                     "  ｜  外港接头人：" + receiver +
@@ -206,7 +206,7 @@ namespace Rpg.Soundwell
             string receiverEn = report.ReceiverMet ? "Met" : "Not yet met";
             string berthsEn = report.HasUsableLandingCapacity
                 ? "Usable rescue berths now: " + report.ReadyRescueBerths
-                : "Usable rescue berths now: 0 (manifest berths do not count without tender and receiver)";
+                : "Usable rescue berths now: 0 (they count once the tender and receiver are both here)";
             return "Crew arrived: " + report.CrewArrived +
                 "  |  Shallow tender: " + tenderEn +
                 "  |  Receiver: " + receiverEn +

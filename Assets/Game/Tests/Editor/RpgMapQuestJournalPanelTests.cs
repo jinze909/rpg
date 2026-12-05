@@ -3,6 +3,7 @@ using NUnit.Framework;
 using Rpg.Soundwell;
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.EventSystems;
 
 namespace Rpg.Tests.Editor
 {
@@ -68,6 +69,55 @@ namespace Rpg.Tests.Editor
             activeTab.GetComponent<Button>().onClick.Invoke();
             Assert.That(panel.CurrentTab, Is.EqualTo(RpgQuestJournalTab.ActiveQuests));
             Assert.That(panel.DisplayedRowCount, Is.EqualTo(tracker.TotalQuestCount));
+        }
+
+        [Test]
+        public void JournalFocusRevealsOffscreenQuestAndSurvivesTrackingRefresh()
+        {
+            var tracker = new RpgMapExplorationTracker(RpgWorldMapId.MineCamp);
+            var events = EventSystem.current != null ? EventSystem.current : root.AddComponent<EventSystem>();
+            var previous = events.currentSelectedGameObject;
+            try
+            {
+                panel = new RpgMapQuestJournalPanel(root.transform, tracker);
+                Assert.That(panel.Show(), Is.True);
+                var scroll = panel.RootObject.GetComponentInChildren<ScrollRect>();
+                Canvas.ForceUpdateCanvases();
+                LayoutRebuilder.ForceRebuildLayoutImmediate(scroll.content);
+                scroll.verticalNormalizedPosition = 1f;
+                var oldRow = (RectTransform)scroll.content.GetChild(scroll.content.childCount - 1);
+                string rowName = oldRow.name;
+                string quest = rowName.Substring("QuestRow_".Length);
+                var oldButton = oldRow.Find("ActionButton").GetComponent<Button>();
+                Assert.That(RectTransformUtility.CalculateRelativeRectTransformBounds(scroll.viewport, oldRow).min.y,
+                    Is.LessThan(scroll.viewport.rect.yMin - 1f), "The final quest begins below the viewport.");
+
+                events.SetSelectedGameObject(oldButton.gameObject);
+                AssertRowVisible(scroll, oldRow);
+                Assert.That(tracker.TrackedQuestId, Is.Not.EqualTo(quest), "Focusing a row is not submitting it.");
+                oldButton.onClick.Invoke();
+                Assert.That(tracker.TrackedQuestId, Is.EqualTo(quest));
+                var newRow = (RectTransform)scroll.content.Find(rowName);
+                Assert.That(newRow, Is.Not.Null);
+                Assert.That(events.currentSelectedGameObject, Is.SameAs(newRow.Find("ActionButton").gameObject));
+                AssertRowVisible(scroll, newRow);
+
+                var first = (RectTransform)scroll.content.GetChild(0);
+                events.SetSelectedGameObject(first.Find("ActionButton").gameObject);
+                AssertRowVisible(scroll, first);
+            }
+            finally
+            {
+                if (events != null)
+                    events.SetSelectedGameObject(previous);
+            }
+        }
+
+        private static void AssertRowVisible(ScrollRect scroll, RectTransform row)
+        {
+            Bounds b = RectTransformUtility.CalculateRelativeRectTransformBounds(scroll.viewport, row);
+            Assert.That(b.min.y, Is.GreaterThanOrEqualTo(scroll.viewport.rect.yMin - 0.5f));
+            Assert.That(b.max.y, Is.LessThanOrEqualTo(scroll.viewport.rect.yMax + 0.5f));
         }
 
         [Test]
