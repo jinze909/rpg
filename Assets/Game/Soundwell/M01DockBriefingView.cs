@@ -228,7 +228,12 @@ namespace Rpg.Soundwell
                 choiceLabels[i].text = active ? beat.Choices[i] : string.Empty;
             }
             if (choicePanel != null)
-                choicePanel.gameObject.SetActive(anyChoice);
+            {
+                // Choices are separate siblings. Hiding their controls alone
+                // used to leave a blank opaque plate over the warehouse.
+                pager?.Sync();
+                choicePanel.gameObject.SetActive(anyChoice && (pager == null || !pager.HasMorePages));
+            }
             advanceLabel.text = briefing.Stage == M01DockStage.OfferingCake
                 ? (chinese ? "接过桂花糕" : "Take the osmanthus cake")
                 : (chinese ? "道声谢，走出货栈" : "Thank her and step outside");
