@@ -122,18 +122,24 @@ namespace Rpg.Soundwell
             for (int i = 0; i < renderers.Length; i++)
             {
                 Renderer r = renderers[i];
-                if (r == null || !IsWaterSurfaceName(r.gameObject.name))
+                if (!IsWaterSurfaceRenderer(r))
                     continue;
 
-                Bounds b = r.bounds;
-                if (b.size.x < 1.5f || b.size.y < 1.0f)
-                    continue;
-
-                if (AttachShimmerPool(r.transform, b, r.sortingLayerID, r.sortingOrder + 1))
+                if (AttachShimmerPool(r.transform, r.bounds, r.sortingLayerID, r.sortingOrder + 1))
                     attached++;
             }
 
             return attached;
+        }
+
+        public static bool IsWaterSurfaceRenderer(Renderer renderer)
+        {
+            if (renderer == null || !IsWaterSurfaceName(renderer.gameObject.name) ||
+                renderer.GetComponentInParent<RpgLiveWaterShimmerZoneAnimator>(true) != null)
+                return false;
+
+            Vector3 size = renderer.bounds.size;
+            return size.x >= 1.5f && size.y >= 1.0f;
         }
 
         public static bool IsWaterSurfaceName(string objectName)
@@ -157,7 +163,8 @@ namespace Rpg.Soundwell
             int sortingOrder = 2,
             int glintCount = DefaultGlintsPerZone)
         {
-            if (waterRoot == null || waterRoot.Find(ShimmerContainerName) != null)
+            if (waterRoot == null || waterRoot.Find(ShimmerContainerName) != null ||
+                waterRoot.GetComponentInParent<RpgLiveWaterShimmerZoneAnimator>(true) != null)
                 return false;
 
             int safeCount = Mathf.Clamp(glintCount, 1, 16);

@@ -168,6 +168,12 @@ namespace Rpg.Soundwell
             bool compact = Screen.width <= 360;
             float size = compact ? CompactCursorWidth : 18f;
             _cursorRect.sizeDelta = new Vector2(size, size);
+            // A fractional Canvas scale can leave the smoothed center just
+            // short of a pixel even after the focus move is visually over.
+            // Settle the compact anchor before quantizing the known target edge.
+            if (compact && (_smoothedAnchorPos - desiredPos).sqrMagnitude <= 4f)
+                _smoothedAnchorPos = desiredPos;
+
             float bounceX = Mathf.Round(Mathf.Sin(_elapsed * 6.0f) * (compact ? 1f : 3f));
             _cursorRect.anchoredPosition = new Vector2(
                 compact ? LayoutCompactPointerPivotX(_smoothedAnchorPos.x, bounceX, Screen.width)
@@ -195,7 +201,11 @@ namespace Rpg.Soundwell
         {
             float screen = Mathf.Max(0f, SanitizeFinite(screenWidth, 0f));
             float width = Mathf.Min(screen, CompactCursorWidth);
-            float desired = SanitizeFinite(targetLeft, 0f) + width + 2f + Mathf.Clamp(SanitizeFinite(bounce, 0f), -1f, 1f);
+            // Pivot is on the right edge. Center the visible compact
+            // pointer seven pixels inside the button, leaving room for its
+            // one-pixel bob and fractional Canvas edges.
+            float desired = SanitizeFinite(targetLeft, 0f) + width * 0.5f + 7f +
+                Mathf.Clamp(SanitizeFinite(bounce, 0f), -1f, 1f);
             return Mathf.Clamp(Mathf.Round(desired), width, screen);
         }
 

@@ -38,6 +38,7 @@ namespace Rpg.Soundwell
         private bool curtainActive;
         private float curtainElapsed;
         private bool plaqueActive;
+        private bool trialArrival;
         private float plaqueElapsed;
         private string currentAreaLabel = string.Empty;
 
@@ -173,8 +174,11 @@ namespace Rpg.Soundwell
             areaTitleText.fontStyle = FontStyle.Bold;
             areaTitleText.color = PlaqueIvoryInk;
             areaTitleText.raycastTarget = false;
-            areaTitleText.horizontalOverflow = HorizontalWrapMode.Overflow;
-            areaTitleText.verticalOverflow = VerticalWrapMode.Overflow;
+            areaTitleText.horizontalOverflow = HorizontalWrapMode.Wrap;
+            areaTitleText.verticalOverflow = VerticalWrapMode.Truncate;
+            areaTitleText.resizeTextForBestFit = true;
+            areaTitleText.resizeTextMinSize = 14;
+            areaTitleText.resizeTextMaxSize = 22;
             Font builtinFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             if (builtinFont != null)
                 areaTitleText.font = builtinFont;
@@ -209,18 +213,28 @@ namespace Rpg.Soundwell
                 return;
             }
 
+            trialArrival = string.Equals(sceneName, SoundwellEntrance.SceneName, StringComparison.Ordinal);
+            if (TrialRoleCombatOwnsPresentation())
+            {
+                ClearImmediately();
+                return;
+            }
+
             curtainActive = true;
             curtainElapsed = 0f;
             ApplyCurtainAlpha(1f);
 
-            string displayName = ResolveAreaDisplayName(sceneName);
+            string displayName = ResolveLocalizedAreaDisplayName(sceneName, SoundwellUiLocalization.Language);
             currentAreaLabel = displayName;
             if (!string.IsNullOrEmpty(displayName))
             {
                 plaqueActive = true;
                 plaqueElapsed = 0f;
                 if (areaTitleText != null)
+                {
+                    areaTitleText.font = SoundwellUiLocalization.PresentationFont(areaTitleText.font);
                     areaTitleText.text = displayName;
+                }
                 if (plaqueGroup != null)
                     plaqueGroup.alpha = 0f;
             }
@@ -235,6 +249,14 @@ namespace Rpg.Soundwell
 
         public void StepAnimation(float deltaTime)
         {
+            // The role encounter claims the presentation as soon as it is
+            // installed; don't wait for its first turn under a dark curtain.
+            if (TrialRoleCombatOwnsPresentation())
+            {
+                ClearImmediately();
+                return;
+            }
+
             if (deltaTime <= 0f)
                 return;
 
@@ -269,8 +291,12 @@ namespace Rpg.Soundwell
             }
         }
 
+        private bool TrialRoleCombatOwnsPresentation() =>
+            trialArrival && FindFirstObjectByType<OrkRoleEncounter>() != null;
+
         public void ClearImmediately()
         {
+            trialArrival = false;
             curtainActive = false;
             curtainElapsed = 0f;
             plaqueActive = false;
@@ -324,6 +350,14 @@ namespace Rpg.Soundwell
 
             float fadeOutProgress = (elapsedSeconds - fadeOutStart) / PlaqueFadeOutSeconds;
             return Mathf.Clamp01(1f - fadeOutProgress);
+        }
+
+        private static string ResolveLocalizedAreaDisplayName(string sceneName, string locale)
+        {
+            if (string.Equals(sceneName?.Trim(), "SoundwellTrial", StringComparison.OrdinalIgnoreCase))
+                return SoundwellUiLocalization.Get("hud.title", locale);
+
+            return ResolveAreaDisplayName(sceneName);
         }
 
         public static string ResolveAreaDisplayName(string sceneName)

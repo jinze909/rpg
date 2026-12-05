@@ -17,6 +17,34 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void ScaledGeneratedGlintCannotBecomeAnotherWaterSurface()
+        {
+            var water = new GameObject("ScaledWaterSurface");
+            try
+            {
+                water.transform.localScale = new Vector3(12f, 12f, 1f);
+                var bounds = new Bounds(Vector3.zero, new Vector3(16f, 12f, 1f));
+                Assert.That(RpgLiveWaterShorelineShimmerAndRippleOverhaul.AttachShimmerPool(
+                    water.transform, bounds, glintCount: 2), Is.True);
+                Transform pool = water.transform.Find(RpgLiveWaterShorelineShimmerAndRippleOverhaul.ShimmerContainerName);
+                var glint = pool.Find("WaterGlint_1").GetComponent<SpriteRenderer>();
+                Assert.That(glint.bounds.size.x, Is.GreaterThanOrEqualTo(1.5f));
+                Assert.That(glint.bounds.size.y, Is.GreaterThanOrEqualTo(1f));
+                Assert.That(RpgLiveWaterShorelineShimmerAndRippleOverhaul.IsWaterSurfaceName(glint.name), Is.True);
+
+                Assert.That(RpgLiveWaterShorelineShimmerAndRippleOverhaul.IsWaterSurfaceRenderer(glint), Is.False);
+                Assert.That(RpgLiveWaterShorelineShimmerAndRippleOverhaul.AttachShimmerPool(
+                    glint.transform, glint.bounds), Is.False);
+                Assert.That(pool.childCount, Is.EqualTo(2));
+            }
+            finally
+            {
+                Object.DestroyImmediate(water);
+                RpgLiveWaterShorelineShimmerAndRippleOverhaul.ReleaseCachedSprites();
+            }
+        }
+
+        [Test]
         public void AttachShimmerPoolCreatesPointFilteredGlintsAndIsIdempotent()
         {
             var waterGo = new GameObject("HarborWaterSurface");
