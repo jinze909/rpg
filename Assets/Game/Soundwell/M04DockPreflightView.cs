@@ -281,7 +281,7 @@ namespace Rpg.Soundwell
                 case M03VoyageChoice.LuJunEscort:
                     return zh
                         ? "陆钧答应的护卫和公开旗号，到了码头上，得变成一条看得见的船。\n你沿着栈桥找过去：护航船在不在，领航的是谁，船上到了几个人，旗号是不是真批了下来。"
-                        : "Lu Jun promised guards and a public flag. Here on the quay, that promise has to become a ship you can see.\nYou walk the jetty looking: is the escort ship here, who is piloting, how many crew are aboard, and was the flag truly approved?";
+                        : "Lu Jun promised guards and a public flag. Here on the quay, that promise has to become a ship you can see.\nYou walk the jetty looking: is the escort ship here, who is piloting, how many crew are aboard, and is it an accepted flag or only a promise?";
                 case M03VoyageChoice.QiQueMerchant:
                     return zh
                         ? "祁雀在跳板上冲你招手。领航船是她的船，船底刚补过；阿鸢蹲在舵边理缆绳，船尾拖着一条浅水接驳艇。\n祁雀：“走我的商路，可不等于祁雀本人也跟着上船。我另算钱。”\n阿鸢头也不抬，只是笑。"
@@ -289,7 +289,7 @@ namespace Rpg.Soundwell
                 case M03VoyageChoice.HanQiaoOfficial:
                     return zh
                         ? "韩峤答应过第一条船。官船算不算你的，要看官署的登记盖没盖章，船工到没到。\n那几只补给箱码在栈桥边，红印很新。箱子再多，也拼不成一条船。"
-                        : "Han Qiao promised you the first ship. Whether she is truly yours depends on a stamped registration at the harbour office and a crew that actually turns up.\nHis supply crates sit stacked by the jetty, the red seals fresh. No number of crates adds up to a ship.";
+                        : "Han Qiao promised you the first ship. Whether she is truly yours depends on an effective registration, stamped at the harbour office, and a crew that actually turns up.\nHis supply crates sit stacked by the jetty, the red seals fresh. No number of crates adds up to a ship.";
                 case M03VoyageChoice.MixedWithOfficial:
                     return zh
                         ? "这趟走的是含官船的混合航路：哪一条是底船，哪几条是护卫，得一条一条分开记。\n官署的章盖没盖，你要亲眼看。民船是民船，官船是官船，账上不能混成一条。"
