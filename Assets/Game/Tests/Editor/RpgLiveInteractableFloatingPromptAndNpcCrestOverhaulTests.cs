@@ -72,6 +72,46 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void TrialCrestFollowsTheBellInsteadOfTheTrialRoot()
+        {
+            var root = new GameObject("TrialControllerOrigin");
+            var bell = new GameObject("PhysicalBell", typeof(SpriteRenderer));
+            try
+            {
+                bell.transform.SetParent(root.transform);
+                bell.transform.localPosition = new Vector3(5f, 2f, 0f);
+                var mechanism = root.AddComponent<TrialMechanismInteractable>();
+                const System.Reflection.BindingFlags instanceFlags =
+                    System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
+                var anchor = typeof(TrialMechanismInteractable).GetField("bell", instanceFlags);
+                Assert.That(anchor, Is.Not.Null);
+                var bind = typeof(RpgLiveInteractableFloatingPromptAndNpcCrestOverhaul).GetMethod(
+                    "AttachBellCrest", System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic);
+                Assert.That(bind, Is.Not.Null);
+                Assert.That(bind.Invoke(null, new object[] { mechanism }), Is.False,
+                    "A trial without its bell configured must not show a root prompt.");
+                anchor.SetValue(mechanism, bell.transform);
+                Assert.That(bind.Invoke(null, new object[] { mechanism }), Is.True);
+                Assert.That(bind.Invoke(null, new object[] { mechanism }), Is.False);
+                string crestName = RpgLiveInteractableFloatingPromptAndNpcCrestOverhaul.CrestObjectName;
+                Assert.That(root.transform.Find(crestName), Is.Null);
+                var crest = bell.transform.Find(crestName);
+                Assert.That(crest, Is.Not.Null);
+                Assert.That(crest.position.x, Is.EqualTo(5f));
+                bell.transform.localPosition = new Vector3(-4f, 2f, 0f);
+                Assert.That(crest.position.x, Is.EqualTo(-4f));
+                var bobber = crest.GetComponent<RpgLiveInteractCrestBobber>();
+                bobber.EvaluateProximity(bell.transform.position, 0f);
+                Assert.That(bobber.IsVisible, Is.False,
+                    "Without a configured player and interaction state, proximity alone is not enough.");
+            }
+            finally
+            {
+                Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
         public void AttachCrest_SupportsAllThreeCrestStyles()
         {
             foreach (RpgLiveInteractCrestStyle style in new[]

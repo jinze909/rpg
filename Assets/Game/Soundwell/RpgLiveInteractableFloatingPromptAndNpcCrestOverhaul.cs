@@ -75,20 +75,27 @@ namespace Rpg.Soundwell
 
         public static int BindActiveInteractables()
         {
-            if (FindFirstObjectByType<PartyMovement2D>() == null)
-                return 0;
-
             int attached = 0;
             TrialMechanismInteractable[] mechanisms = FindObjectsByType<TrialMechanismInteractable>(
                 FindObjectsInactive.Exclude, FindObjectsSortMode.None);
 
             for (int i = 0; i < mechanisms.Length; i++)
             {
-                if (AttachCrest(mechanisms[i].transform, RpgLiveInteractCrestStyle.MechanismGold))
+                if (AttachBellCrest(mechanisms[i]))
                     attached++;
             }
 
             return attached;
+        }
+
+        private static bool AttachBellCrest(TrialMechanismInteractable mechanism)
+        {
+            Transform bell = mechanism.BellVisualAnchor;
+            if (!AttachCrest(bell, RpgLiveInteractCrestStyle.MechanismGold))
+                return false;
+
+            bell.Find(CrestObjectName).GetComponent<RpgLiveInteractCrestBobber>().BindBellPrompt(mechanism);
+            return true;
         }
 
         public static bool AttachCrest(Transform targetRoot, RpgLiveInteractCrestStyle style)
@@ -189,6 +196,8 @@ namespace Rpg.Soundwell
         private Color baseColor;
         private float proximityRadius;
         private float elapsed;
+        private bool usesBellPrompt;
+        private TrialMechanismInteractable bellPrompt;
 
         public bool IsVisible => crestRenderer != null && crestRenderer.enabled;
 
@@ -201,13 +210,21 @@ namespace Rpg.Soundwell
             proximityRadius = Mathf.Max(0.5f, radius);
         }
 
+        internal void BindBellPrompt(TrialMechanismInteractable mechanism)
+        {
+            usesBellPrompt = true;
+            bellPrompt = mechanism;
+        }
+
         public void EvaluateProximity(Vector3 heroWorldPosition, float deltaTime)
         {
             if (owner == null || crestRenderer == null)
                 return;
 
             Vector2 diff = new Vector2(heroWorldPosition.x - owner.position.x, heroWorldPosition.y - owner.position.y);
-            bool inRange = diff.magnitude <= proximityRadius;
+            bool inRange = usesBellPrompt
+                ? bellPrompt != null && bellPrompt.CanShowBellCrest
+                : diff.sqrMagnitude <= proximityRadius * proximityRadius;
             if (crestRenderer.enabled != inRange)
                 crestRenderer.enabled = inRange;
 
@@ -228,6 +245,12 @@ namespace Rpg.Soundwell
 
         private void LateUpdate()
         {
+            if (usesBellPrompt)
+            {
+                EvaluateProximity(Vector3.zero, Mathf.Min(Time.unscaledDeltaTime, 0.15f));
+                return;
+            }
+
             PartyMovement2D hero = FindFirstObjectByType<PartyMovement2D>();
             if (hero == null)
             {
