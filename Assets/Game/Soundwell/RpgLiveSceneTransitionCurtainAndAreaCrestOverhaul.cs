@@ -173,8 +173,11 @@ namespace Rpg.Soundwell
             areaTitleText.fontStyle = FontStyle.Bold;
             areaTitleText.color = PlaqueIvoryInk;
             areaTitleText.raycastTarget = false;
-            areaTitleText.horizontalOverflow = HorizontalWrapMode.Overflow;
-            areaTitleText.verticalOverflow = VerticalWrapMode.Overflow;
+            areaTitleText.horizontalOverflow = HorizontalWrapMode.Wrap;
+            areaTitleText.verticalOverflow = VerticalWrapMode.Truncate;
+            areaTitleText.resizeTextForBestFit = true;
+            areaTitleText.resizeTextMinSize = 14;
+            areaTitleText.resizeTextMaxSize = 22;
             Font builtinFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             if (builtinFont != null)
                 areaTitleText.font = builtinFont;
@@ -213,14 +216,17 @@ namespace Rpg.Soundwell
             curtainElapsed = 0f;
             ApplyCurtainAlpha(1f);
 
-            string displayName = ResolveAreaDisplayName(sceneName);
+            string displayName = ResolveLocalizedAreaDisplayName(sceneName, SoundwellUiLocalization.Language);
             currentAreaLabel = displayName;
             if (!string.IsNullOrEmpty(displayName))
             {
                 plaqueActive = true;
                 plaqueElapsed = 0f;
                 if (areaTitleText != null)
+                {
+                    areaTitleText.font = SoundwellUiLocalization.PresentationFont(areaTitleText.font);
                     areaTitleText.text = displayName;
+                }
                 if (plaqueGroup != null)
                     plaqueGroup.alpha = 0f;
             }
@@ -324,6 +330,14 @@ namespace Rpg.Soundwell
 
             float fadeOutProgress = (elapsedSeconds - fadeOutStart) / PlaqueFadeOutSeconds;
             return Mathf.Clamp01(1f - fadeOutProgress);
+        }
+
+        private static string ResolveLocalizedAreaDisplayName(string sceneName, string locale)
+        {
+            if (string.Equals(sceneName?.Trim(), "SoundwellTrial", StringComparison.OrdinalIgnoreCase))
+                return SoundwellUiLocalization.Get("hud.title", locale);
+
+            return ResolveAreaDisplayName(sceneName);
         }
 
         public static string ResolveAreaDisplayName(string sceneName)
