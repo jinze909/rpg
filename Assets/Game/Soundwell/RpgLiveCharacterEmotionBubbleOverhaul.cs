@@ -29,6 +29,7 @@ namespace Rpg.Soundwell
         {
             public SpriteRenderer Renderer;
             public Transform FollowTarget;
+            public bool FollowsCharacter;
             public Vector3 StaticWorldPos;
             public float OverheadY;
             public float Elapsed;
@@ -169,6 +170,7 @@ namespace Rpg.Soundwell
                 return false;
 
             slot.FollowTarget = followTarget;
+            slot.FollowsCharacter = followTarget != null;
             slot.StaticWorldPos = fallbackWorldPos;
             slot.OverheadY = overheadY;
             slot.Elapsed = 0f;
@@ -196,10 +198,13 @@ namespace Rpg.Soundwell
                     slot.Elapsed += deltaTime;
 
                 float t = slot.Elapsed / slot.Duration;
-                if (t >= 1f)
+                // A recycled/despawned NPC is not a static bubble source.
+                if (t >= 1f || (slot.FollowsCharacter &&
+                    (slot.FollowTarget == null || !slot.FollowTarget.gameObject.activeInHierarchy)))
                 {
                     slot.Active = false;
                     slot.FollowTarget = null;
+                    slot.FollowsCharacter = false;
                     if (slot.Renderer != null)
                         slot.Renderer.enabled = false;
                     continue;
@@ -215,6 +220,7 @@ namespace Rpg.Soundwell
             {
                 pool[i].Active = false;
                 pool[i].FollowTarget = null;
+                pool[i].FollowsCharacter = false;
                 if (pool[i].Renderer != null)
                     pool[i].Renderer.enabled = false;
             }
