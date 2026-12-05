@@ -10,8 +10,10 @@ namespace Rpg.Tests.Editor
         public void WeatherAdvisoryHudBadge_TracksFourRegionHazardsRejectsInvalidOverridesAndCalmsAfterCampfireWithZeroLeak()
         {
             var root = new GameObject("MapFourRegionWeatherBadgeE2ERoot");
+            string previousLanguage = SoundwellUiLocalization.Language;
             try
             {
+                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
                 // Warm up one-time UGUI/font caches before steady-state leak baseline.
                 using (var warmupBoot = new RpgMapSceneBootstrapper(
                     initialMapId: RpgWorldMapId.Soundwell,
@@ -82,6 +84,7 @@ namespace Rpg.Tests.Editor
             finally
             {
                 UnityEngine.Object.DestroyImmediate(root);
+                SoundwellUiLocalization.SetLanguage(previousLanguage);
             }
         }
     }

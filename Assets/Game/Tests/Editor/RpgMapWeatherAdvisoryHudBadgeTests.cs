@@ -10,14 +10,23 @@ namespace Rpg.Tests.Editor
         [Test]
         public void AllFourRegions_WeatherAdvisoryTextFitsAndDoesNotInterceptInput()
         {
+            VerifyWeatherCardLayout(chinese: true);
+            VerifyWeatherCardLayout(chinese: false);
+        }
+
+        private static void VerifyWeatherCardLayout(bool chinese)
+        {
             var font = Resources.Load<Font>("Soundwell/Fonts/SoundwellChinese");
             Assert.IsNotNull(font);
             foreach (var spec in RpgExpandedWorldScale.AllSpecs)
             {
                 var host = new GameObject("ReadableWeather_" + spec.MapId);
                 var ctrl = host.AddComponent<RpgMapPlayModeController>();
+                string previousLanguage = SoundwellUiLocalization.Language;
                 try
                 {
+                    SoundwellUiLocalization.SetLanguage(chinese
+                        ? SoundwellUiLocalization.Chinese : SoundwellUiLocalization.English);
                     ctrl.Initialize(overrideMap: spec.MapId,
                         saveStorage: new RpgMapInMemorySaveSlotStorage(),
                         overrideTileSlices: new Sprite[] { null });
@@ -49,13 +58,14 @@ namespace Rpg.Tests.Editor
                                 label.preferredHeight, spec.MapId + ":" + weather + ":" + label.name + ":" + label.text);
                         }
                         SoundwellSmokeHost.CaptureStoryCanvas(canvas,
-                            "map-weather-advisory-" + spec.MapId + "-" + weather + "-zh");
+                            "map-weather-advisory-" + spec.MapId + "-" + weather + (chinese ? "-zh" : "-en"));
                     }
                 }
                 finally
                 {
                     ctrl.Shutdown();
                     Object.DestroyImmediate(host);
+                    SoundwellUiLocalization.SetLanguage(previousLanguage);
                 }
             }
         }
@@ -64,8 +74,10 @@ namespace Rpg.Tests.Editor
         public void WeatherAdvisoryHudBadge_DeferredBulletinUsesLastRefreshAndCachesReads()
         {
             var root = new GameObject("DeferredWeatherBulletin");
+            string previousLanguage = SoundwellUiLocalization.Language;
             try
             {
+                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
                 using (var boot = new RpgMapSceneBootstrapper(
                     initialMapId: RpgWorldMapId.RedSaltHarbor,
                     overrideTileSlices: new Sprite[] { null }))
@@ -107,6 +119,7 @@ namespace Rpg.Tests.Editor
             finally
             {
                 Object.DestroyImmediate(root);
+                SoundwellUiLocalization.SetLanguage(previousLanguage);
             }
         }
 
@@ -114,8 +127,10 @@ namespace Rpg.Tests.Editor
         public void WeatherAdvisoryHudBadge_ReflectsWeatherRiskAmbientForecastAndDisposesWithZeroLeak()
         {
             var root = new GameObject("MapWeatherAdvisoryHudBadgeTestRoot");
+            string previousLanguage = SoundwellUiLocalization.Language;
             try
             {
+                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
                 // Warm up one-time UGUI/font caches before steady-state leak baseline.
                 using (var warmupBoot = new RpgMapSceneBootstrapper(
                     initialMapId: RpgWorldMapId.Soundwell,
@@ -156,6 +171,19 @@ namespace Rpg.Tests.Editor
                     Assert.IsTrue(badge.RiskLabelText.Contains("高危预警"));
                     Assert.IsTrue(badge.AdvisoryText.Contains("营火休整"));
                     Assert.IsTrue(badge.AmbientForecastText.Contains("下次异象"));
+
+                    // An existing live card re-renders the same forecast in English
+                    // without a second refresh, advancing time, or changing the digest.
+                    var digestBefore = badge.WorldBulletinText;
+                    SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                    Assert.AreEqual("High risk", badge.RiskLabelText);
+                    StringAssert.Contains("Gale: Rest at a campfire", badge.AdvisoryText);
+                    StringAssert.StartsWith("In ", badge.AmbientForecastText);
+                    Assert.AreEqual(digestBefore, badge.WorldBulletinText);
+
+                    SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                    StringAssert.Contains("高危预警", badge.RiskLabelText);
+                    StringAssert.Contains("下次异象", badge.AmbientForecastText);
                 }
 
                 Assert.AreEqual(0, root.transform.childCount);
@@ -164,6 +192,7 @@ namespace Rpg.Tests.Editor
             }
             finally
             {
+                SoundwellUiLocalization.SetLanguage(previousLanguage);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }
