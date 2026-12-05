@@ -25,7 +25,6 @@ namespace Rpg.Tests.Editor
                 var toast = (RectTransform)canvas.transform.Find("ToastBannerPanel");
                 var label = right.GetComponentInChildren<Text>();
                 Assert.That(label.resizeTextForBestFit, Is.True);
-                Assert.That(label.fontSize, Is.EqualTo(18));
                 Assert.That(root.GetComponentInChildren<GraphicRaycaster>(), Is.Null);
 
                 // Portrait, 4:3, 16:9, 21:9 and 32:9. Under the Expand fit the
@@ -59,7 +58,17 @@ namespace Rpg.Tests.Editor
                     Assert.That(-right.anchoredPosition.y + right.sizeDelta.y, Is.LessThanOrEqualTo(logical.y), shape);
                 }
 
+                hud.LayoutForViewportAspect(320f / 800f);
+                Assert.That(left.sizeDelta.x, Is.GreaterThanOrEqualTo(880f));
+                Assert.That(right.anchoredPosition.y, Is.LessThan(left.anchoredPosition.y - left.sizeDelta.y));
+                Assert.That(label.resizeTextMinSize, Is.GreaterThanOrEqualTo(22));
+                Assert.That(label.fontSize, Is.GreaterThan(18));
+                Assert.That(RpgMapStatusOverlayHud.StatusRowsBottom(320f / 800f),
+                    Is.EqualTo(-right.anchoredPosition.y + right.sizeDelta.y));
+
                 hud.LayoutForViewportAspect(16f / 9f);
+                Assert.That(label.fontSize, Is.EqualTo(18));
+                Assert.That(label.resizeTextMinSize, Is.EqualTo(12));
                 Assert.That(right.anchorMin, Is.EqualTo(Vector2.one));
                 Assert.That(right.anchoredPosition.y, Is.EqualTo(left.anchoredPosition.y));
                 Assert.That(label.alignment, Is.EqualTo(TextAnchor.MiddleRight));

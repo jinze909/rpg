@@ -89,7 +89,12 @@ namespace Rpg.Soundwell
         private const float ReferenceHeight = 720f;
         private const float SidePadding = 16f;
         private const float StatusHeight = 56f;
-        private const float StackedRowTop = 80f;
+        private const float NarrowPortraitAspect = 0.60f;
+        private const float PortraitStatusWidth = 900f;
+        private const float PortraitStatusHeight = 92f;
+        private const float PortraitRowGap = 8f;
+        private const int PortraitTextSize = 34;
+        private const int PortraitMinTextSize = 22;
 
         /// <summary>
         /// The overlay's canvas size for a screen of this shape. Like every
@@ -108,7 +113,11 @@ namespace Rpg.Soundwell
         /// so the value is already in their units.
         /// </summary>
         internal static float StatusRowsBottom(float aspect) =>
-            (AvailableWidth(aspect) < 916f ? StackedRowTop : SidePadding) + StatusHeight;
+            IsNarrowPortrait(aspect)
+                ? SidePadding + 2f * PortraitStatusHeight + PortraitRowGap
+                : SidePadding + StatusHeight;
+
+        private static bool IsNarrowPortrait(float aspect) => aspect > 0f && aspect <= NarrowPortraitAspect;
 
         private static float CurrentAspect() =>
             (float)Mathf.Max(1, Screen.width) / Mathf.Max(1, Screen.height);
@@ -120,18 +129,30 @@ namespace Rpg.Soundwell
                 return;
 
             _lastAspect = aspect;
-            // Canvas width under the shared Expand fit. Stack the waypoint row
-            // under the district row whenever both no longer fit side by side.
+            // Expand guarantees a wide logical canvas, but a phone still maps
+            // those units to few screen pixels. Stack and enlarge text there.
             float available = AvailableWidth(aspect);
-            bool compact = available < 916f;
-            _environmentPanel.sizeDelta = new Vector2(Mathf.Min(440f, available), StatusHeight);
-            _waypointPanel.sizeDelta = new Vector2(Mathf.Min(460f, available), StatusHeight);
+            bool portrait = IsNarrowPortrait(aspect);
+            float rowHeight = portrait ? PortraitStatusHeight : StatusHeight;
+            _environmentPanel.sizeDelta = new Vector2(Mathf.Min(portrait ? PortraitStatusWidth : 440f, available), rowHeight);
+            _waypointPanel.sizeDelta = new Vector2(Mathf.Min(portrait ? PortraitStatusWidth : 460f, available), rowHeight);
             _waypointPanel.anchorMin = _waypointPanel.anchorMax =
-                _waypointPanel.pivot = new Vector2(compact ? 0f : 1f, 1f);
-            _waypointPanel.anchoredPosition = compact
-                ? new Vector2(SidePadding, -StackedRowTop) : new Vector2(-SidePadding, -SidePadding);
-            _waypointAndEconomyText.alignment = compact ? TextAnchor.MiddleLeft : TextAnchor.MiddleRight;
+                _waypointPanel.pivot = new Vector2(portrait ? 0f : 1f, 1f);
+            _waypointPanel.anchoredPosition = portrait
+                ? new Vector2(SidePadding, -(SidePadding + rowHeight + PortraitRowGap))
+                : new Vector2(-SidePadding, -SidePadding);
+            _waypointAndEconomyText.alignment = portrait ? TextAnchor.MiddleLeft : TextAnchor.MiddleRight;
+            SetStatusFontSize(_environmentText, portrait);
+            SetStatusFontSize(_waypointAndEconomyText, portrait);
             ((RectTransform)_toastPanel.transform).sizeDelta = new Vector2(Mathf.Min(540f, available), 42f);
+        }
+
+        private static void SetStatusFontSize(Text label, bool portrait)
+        {
+            int size = portrait ? PortraitTextSize : 18;
+            label.fontSize = size;
+            label.resizeTextMinSize = portrait ? PortraitMinTextSize : 12;
+            label.resizeTextMaxSize = size;
         }
 
         public bool SyncFromDriver(RpgMapRuntimeDriver driver)
