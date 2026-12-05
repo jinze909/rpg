@@ -1799,8 +1799,19 @@ namespace Rpg.Tests.Editor
                     .Single(button => button.gameObject.name == "S00 return to Bootstrap");
                 backToEntry.onClick.Invoke();
                 yield return null;
+                Assert.That(entry.GetComponentInChildren<WhitewaterPrelude>(true), Is.SameAs(prelude),
+                    "Back must first pause without losing the second bell.");
+                Assert.That(prelude.Phase, Is.EqualTo(14));
+                var confirmReturn = prelude.GetComponentsInChildren<Button>(true)
+                    .Single(button => button.gameObject.name == "Story pause return");
+                confirmReturn.onClick.Invoke();
+                yield return null;
+                Assert.That(entry.GetComponentInChildren<WhitewaterPrelude>(true), Is.SameAs(prelude),
+                    "The first Return only opens the confirmation.");
+                confirmReturn.onClick.Invoke();
+                yield return null;
                 Assert.That(entry.GetComponentInChildren<WhitewaterPrelude>(true), Is.Null,
-                    "Returning from the opening must clean up the temporary S00 stage.");
+                    "Confirming the return must clean up the temporary S00 stage.");
                 Assert.That(SoundwellInputAdapter.IsEntryContextActive, Is.True);
                 Assert.That(events.currentSelectedGameObject, Is.SameAs(prologueButton.gameObject));
                 // Only a real Makinom-owned S00 milestone may alter Entry's
