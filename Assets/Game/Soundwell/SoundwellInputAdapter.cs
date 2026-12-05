@@ -19,6 +19,7 @@ namespace Rpg.Soundwell
         private const string ResourcePath = "Input/SoundwellControls";
         private const string BindingOverridesKey = "rpg.soundwell.input.binding-overrides.v1";
         private static InputActionAsset actions;
+        internal static event Action BindingOverridesChanged;
         private static InputActionMap entryMap;
         private static InputActionMap gameplayMap;
         private static InputActionMap worldMap;
@@ -304,6 +305,15 @@ namespace Rpg.Soundwell
         private static readonly string[] supplyKeyboardPaths = new string[SupplySlotCount];
         private static readonly string[] supplyKeyboardLabels = new string[SupplySlotCount];
 
+        internal static string WorldModalKeyboardShortcutLabel(RpgMapModalKind kind)
+        {
+            int index = (int)kind - 1;
+            if (index < 0 || index >= ModalToggleCount)
+                return string.Empty;
+            EnsureLoaded();
+            return FirstBindingDisplayString(modalToggles[index], "<Keyboard>/");
+        }
+
         public static string WorldSupplyKeyboardShortcutLabel(int slotIndex)
         {
             if (slotIndex < 0 || slotIndex >= SupplySlotCount)
@@ -481,6 +491,7 @@ namespace Rpg.Soundwell
             EnsureLoaded();
             PlayerPrefs.SetString(BindingOverridesKey, actions.SaveBindingOverridesAsJson());
             PlayerPrefs.Save();
+            BindingOverridesChanged?.Invoke();
         }
 
         public static void ResetBindingOverrides()
@@ -489,6 +500,7 @@ namespace Rpg.Soundwell
             actions.RemoveAllBindingOverrides();
             PlayerPrefs.DeleteKey(BindingOverridesKey);
             PlayerPrefs.Save();
+            BindingOverridesChanged?.Invoke();
         }
 
         public static void ValidateActionAsset()
