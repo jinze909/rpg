@@ -41,7 +41,7 @@ namespace Rpg.Tests.Editor
             Assert.That(review.Approved, Is.True);
             Assert.That(review.CanStamp, Is.False);
             Assert.That(M02MissingReturnCopy.Description(review, true),
-                Does.Contain("给你备船").And.Contain("旧账仍挂在港务署"));
+                Does.Contain("给你备船").And.Contain("挂在港务署的账上"));
             Assert.That(M02MissingReturnCopy.Description(review, false),
                 Does.Contain("official dock").And.Contain("stays on the harbor ledger"));
             var result = review.Leave();

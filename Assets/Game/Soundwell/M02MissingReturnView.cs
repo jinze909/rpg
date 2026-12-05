@@ -151,6 +151,9 @@ namespace Rpg.Soundwell
             if (OnLocation)
             {
                 pager = SoundwellDialoguePager.AttachScene(narrative, heading, null, Refresh, "Han Qiao", "韩峤");
+                // Each spoken line gets its own page, so the nameplate turns
+                // to Han Qiao while he speaks.
+                pager.SpeakerPages = true;
                 pager.HoldChoices(requestButton, stampButton);
             }
             Refresh();
@@ -194,12 +197,12 @@ namespace Rpg.Soundwell
             Font font = SoundwellUiLocalization.PresentationFont(latinFont);
             heading.font = narrative.font = requestText.font =
                 stampText.font = leaveText.font = font;
-            heading.text = chinese ? "港务署 · 失踪归还审定" :
-                "HARBOR OFFICE · MISSING-RETURN REVIEW";
+            heading.text = chinese ? "港务署前厅 · 亮着的灯" :
+                "HARBOR OFFICE · THE LIT WINDOW";
             narrative.text = M02MissingReturnCopy.Description(review, chinese);
-            requestText.text = chinese ? "正式提出申请" : "Request official review";
-            stampText.text = chinese ? "请韩峤批注并盖印" : "Have Han Qiao sign and stamp";
-            leaveText.text = chinese ? "离开审核窗口" : "Leave the review desk";
+            requestText.text = chinese ? "“把我登记为失踪归还。”" : "\"Register me as missing-return.\"";
+            stampText.text = chinese ? "看他批注、盖印" : "Watch him sign and stamp";
+            leaveText.text = chinese ? "离开港务署" : "Leave the harbor office";
             requestButton.gameObject.SetActive(!delivered &&
                 review.CanRequest && !review.Requested);
             stampButton.gameObject.SetActive(!delivered && review.CanStamp);

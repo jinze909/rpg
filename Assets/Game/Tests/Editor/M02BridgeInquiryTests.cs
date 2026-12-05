@@ -48,15 +48,24 @@ namespace Rpg.Tests.Editor
         public void CluesDoNotPrematurelyIdentifyWhoOrderedTheBridgeCut()
         {
             Assert.That(M02BridgeInquiryCopy.ClueText(M02BridgeEvidence.CleanCableCut, false),
-                Does.Contain("not who ordered it"));
+                Does.Contain("engineer's blade"));
             Assert.That(M02BridgeInquiryCopy.ClueText(M02BridgeEvidence.FerrymanLog, true),
                 Does.Contain("三更，工兵队，持总帅令"));
             Assert.That(M02BridgeInquiryCopy.ClueText(M02BridgeEvidence.ThirdBellSignal, true),
                 Does.Contain("第三声"));
             Assert.That(M02BridgeInquiryCopy.ClueText(M02BridgeEvidence.WarReportDraft, false),
                 Does.Contain("Han Qiao's signature"));
-            Assert.That(M02BridgeInquiryCopy.ClueText(M02BridgeEvidence.WarReportDraft, false),
-                Does.Contain("not the person who ordered"));
+            // Each clue shows only what it shows: none of them names the man
+            // who received the order to cut the bridge.
+            foreach (M02BridgeEvidence clue in new[]
+            {
+                M02BridgeEvidence.CleanCableCut, M02BridgeEvidence.FerrymanLog,
+                M02BridgeEvidence.ThirdBellSignal, M02BridgeEvidence.WarReportDraft
+            })
+            {
+                Assert.That(M02BridgeInquiryCopy.ClueText(clue, false), Does.Not.Contain("Lu Jun"), clue.ToString());
+                Assert.That(M02BridgeInquiryCopy.ClueText(clue, true), Does.Not.Contain("陆钧"), clue.ToString());
+            }
         }
 
         [Test]

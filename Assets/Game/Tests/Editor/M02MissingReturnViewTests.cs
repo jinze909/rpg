@@ -97,7 +97,8 @@ namespace Rpg.Tests.Editor
                 M02BridgeEvidence.ThirdBellSignal, false, result => received = result);
             view.RequestButton.onClick.Invoke();
             SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
-            Assert.That(view.Narrative.text, Does.Contain("仍未获准"));
+            // Han Qiao keeps the petition but will not sign it yet.
+            Assert.That(view.Narrative.text, Does.Contain("等条件成熟").And.Contain("没有提笔"));
             Assert.That(view.StampButton.gameObject.activeSelf, Is.False);
             view.LayoutForViewportAspect(9f / 16f);
             view.LayoutForViewportAspect(32f / 9f);
