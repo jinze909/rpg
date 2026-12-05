@@ -1359,6 +1359,7 @@ namespace Rpg.Tests.Editor
                     Is.LessThanOrEqualTo(1.35f),
                     "Without a rope, the actual surveyor must remain close to the guide.");
             }
+            bool sawWestSideReturnHint = false;
             for (float x = -1.15f; x > safe.x + 0.4f; x -= 0.9f)
             {
                 Vector2 step = new Vector2(x, safe.y);
@@ -1370,7 +1371,19 @@ namespace Rpg.Tests.Editor
                 Assert.That(Vector2.Distance(trial.SurveyorWorldPosition, step),
                     Is.LessThanOrEqualTo(1.35f),
                     "The survivor must physically follow each return waypoint.");
+                if (!sawWestSideReturnHint && trial.SurveyorWorldPosition.x < -0.65f &&
+                    Vector2.Distance(step, safe) > 1.2f && !trial.SurveyorWaitingForLeader)
+                {
+                    yield return null;
+                    Assert.That(trial.SurveyorEscorting, Is.True);
+                    Assert.That(trial.RescueComplete, Is.False);
+                    Assert.That(contextualHint.text, Is.EqualTo(
+                        SoundwellUiLocalization.Get("hint.escort_to_retreat")),
+                        "After both actors cross, keep the live return objective until they reach safety.");
+                    sawWestSideReturnHint = true;
+                }
             }
+            Assert.That(sawWestSideReturnHint, Is.True, "Observe the escort on the west side before reaching RETREAT.");
             // The real escort hysteresis must be readable on the actual
             // 16px surveyor, not only in a HUD message. Keep the NPC's route
             // and state under the scene's own movement/refresh logic.

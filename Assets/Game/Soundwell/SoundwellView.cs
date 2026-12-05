@@ -1789,12 +1789,9 @@ namespace Rpg.Soundwell
                 // NearUpperPlank before crossing; keep the gate instruction
                 // visible there instead of prematurely suggesting RETREAT.
                 prompt = SoundwellUiLocalization.Get("hint.escort_gate_first");
-            else if (surveyorEscorting && gateOpen && npc.x > 0.85f &&
-                     guideGateX <= 0.85f)
-                // Once the guide has REALLY crossed, the NPC begins moving
-                // through the gate. Do not keep advertising the completed
-                // crossing or fall back to unrelated bell/plank instructions
-                // while the survivor is still behind the doorway.
+            else if (surveyorEscorting && gateOpen && guideGateX <= 0.85f)
+                // Keep the return objective through the entire west-side walk:
+                // crossing with the surveyor must not fall back to the bell or an optional clue.
                 prompt = ReturnRouteHint(atSafePoint, true);
             else if (carrying)
                 prompt = SoundwellUiLocalization.Get(canPlaceBell
