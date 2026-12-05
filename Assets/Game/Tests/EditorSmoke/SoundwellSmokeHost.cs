@@ -459,6 +459,7 @@ namespace Rpg.Soundwell
                 followerRenderer.sprite.texture.filterMode == FilterMode.Point,
                 "The first rescuer must render with a point-filtered pixel sprite.");
             var idleFollowerSprite = followerRenderer.sprite;
+            Vector3 followerPixelScale = followerRenderer.transform.localScale;
             bool sawWalkingFrame = false;
             // Explore two optional details without being told the bell solution.
             Press(trial, Vector2.up);
@@ -467,14 +468,24 @@ namespace Rpg.Soundwell
             {
                 if (followerRenderer.sprite != idleFollowerSprite)
                     sawWalkingFrame = true;
+                Require(followerRenderer.transform.localScale == followerPixelScale,
+                    "The follower pixel scale must not change while walking.");
                 yield return null;
             }
-            Require(sawWalkingFrame,
-                "Moving across the real clue lane must visibly animate a follower without scaling its pixels.");
+            // Observe the entire player-driven clue approach. The first short
+            // leg alone can finish in one animation phase after formation lag.
             Press(trial, Vector2.right);
             for (var wait = Until(() => trial.PlayerPosition.x >= -4.60f,
                 "approach the torn rope"); wait.MoveNext();)
+            {
+                if (followerRenderer.sprite != idleFollowerSprite)
+                    sawWalkingFrame = true;
+                Require(followerRenderer.transform.localScale == followerPixelScale,
+                    "Turning on the clue route must not stretch follower pixels.");
                 yield return null;
+            }
+            Require(sawWalkingFrame,
+                "The real two-leg clue approach must show a distinct walking sprite.");
             Press(trial);
             yield return null;
             Require(trial.CanInspectRope && !trial.CanInspectClaws &&
