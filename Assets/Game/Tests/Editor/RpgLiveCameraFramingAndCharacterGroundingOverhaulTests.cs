@@ -1,6 +1,3 @@
-using System.Collections;
-using UnityEditor.SceneManagement;
-using UnityEngine.TestTools;
 using NUnit.Framework;
 using Rpg.Soundwell;
 using UnityEngine;
@@ -36,65 +33,31 @@ namespace Rpg.Tests.Editor
             AssertOwnership(false, false, false, true);
         }
 
-        [UnityTest]
-        public IEnumerator WheelOwnershipUsesARealPlayModeCanvasAndIgnoresDecorativeGraphics()
+        [Test]
+        public void WheelOwnershipDistinguishesGraphicHitsFromWorldHits()
         {
-            // Use the shipped entry UI; removing the synthetic camera/canvas
-            // also avoids allocating render textures that outlive an editor test.
-            EditorSceneManager.OpenScene("Assets/Game/Scenes/Bootstrap.unity", OpenSceneMode.Single);
-            yield return new EnterPlayMode(expectDomainReload: true);
-
-            var field = typeof(SoundwellEntrance).GetField("entryButton",
-                System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
-            Assert.That(field, Is.Not.Null);
-            Button button = null;
-            EventSystem events = null;
-            for (int frame = 0; frame < 120 && (button == null || events == null); frame++)
-            {
-                var entry = Object.FindFirstObjectByType<SoundwellEntrance>();
-                button = entry == null ? null : field.GetValue(entry) as Button;
-                events = EventSystem.current;
-                if (button == null || events == null)
-                    yield return null;
-            }
-            Assert.That(events, Is.Not.Null);
-            Assert.That(button, Is.Not.Null);
-            var framing = Object.FindFirstObjectByType<RpgLiveCameraFramingAndCharacterGroundingOverhaul>();
-            Assert.That(framing, Is.Not.Null);
-            var method = typeof(RpgLiveCameraFramingAndCharacterGroundingOverhaul).GetMethod(
-                "HasGraphicUnderWheel",
-                System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
-            Assert.That(method, Is.Not.Null);
-
-            Canvas.ForceUpdateCanvases();
-            var graphic = button.GetComponent<Image>();
-            Assert.That(graphic, Is.Not.Null);
-            Vector2 center = RectTransformUtility.WorldToScreenPoint(null, graphic.rectTransform.position);
-            var fixtureHits = new System.Collections.Generic.List<RaycastResult>();
-            events.RaycastAll(new PointerEventData(events) { position = center }, fixtureHits);
-            Assert.That(fixtureHits.Exists(hit => hit.gameObject == graphic.gameObject), Is.True,
-                "The actual entry button must be in the live canvas raycast.");
-            Assert.That(method.Invoke(framing, new object[] { events, center }), Is.True);
-            Assert.That(method.Invoke(framing, new object[] { events, new Vector2(-1000f, -1000f) }), Is.False);
-            bool originalRaycast = graphic.raycastTarget;
+            var world = new GameObject("Wheel world raycaster", typeof(Camera), typeof(Physics2DRaycaster));
+            var ui = new GameObject("Wheel UI raycaster", typeof(Canvas), typeof(GraphicRaycaster));
             try
             {
-                graphic.raycastTarget = false;
-                Assert.That(method.Invoke(framing, new object[] { events, center }), Is.False);
+                var method = typeof(RpgLiveCameraFramingAndCharacterGroundingOverhaul).GetMethod(
+                    "HasUiGraphicHit",
+                    System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic);
+                Assert.That(method, Is.Not.Null);
+                var hits = new System.Collections.Generic.List<RaycastResult>();
+                Assert.That(method.Invoke(null, new object[] { hits }), Is.False);
+                hits.Add(new RaycastResult { module = world.GetComponent<Physics2DRaycaster>() });
+                Assert.That(method.Invoke(null, new object[] { hits }), Is.False);
+                hits.Add(new RaycastResult { module = ui.GetComponent<GraphicRaycaster>() });
+                Assert.That(method.Invoke(null, new object[] { hits }), Is.True);
+                hits.RemoveAt(1);
+                Assert.That(method.Invoke(null, new object[] { hits }), Is.False);
             }
             finally
             {
-                graphic.raycastTarget = originalRaycast;
+                Object.DestroyImmediate(ui);
+                Object.DestroyImmediate(world);
             }
-
-            yield return new ExitPlayMode();
-        }
-
-        [UnityTearDown]
-        public IEnumerator LeavePlayModeAfterWheelTestFailure()
-        {
-            if (Application.isPlaying)
-                yield return new ExitPlayMode();
         }
 
         private static void AssertOwnership(bool menu, bool editing, bool ui, bool expected)

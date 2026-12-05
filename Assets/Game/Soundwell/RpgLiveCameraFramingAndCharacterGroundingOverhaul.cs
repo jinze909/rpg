@@ -145,17 +145,17 @@ namespace Rpg.Soundwell
             wheelPointer.Reset();
             wheelPointer.position = position;
             events.RaycastAll(wheelPointer, wheelHits);
-            bool hitUi = false;
-            foreach (RaycastResult hit in wheelHits)
-            {
-                if (hit.module is GraphicRaycaster)
-                {
-                    hitUi = true;
-                    break;
-                }
-            }
+            bool hitUi = HasUiGraphicHit(wheelHits);
             wheelHits.Clear();
             return hitUi;
+        }
+
+        private static bool HasUiGraphicHit(IReadOnlyList<RaycastResult> hits)
+        {
+            for (int i = 0; i < hits.Count; i++)
+                if (hits[i].module is GraphicRaycaster)
+                    return true;
+            return false;
         }
 
         internal static bool CanConsumeZoomGesture(bool menuOwnsInput, bool editingText, bool uiOwnsGesture)

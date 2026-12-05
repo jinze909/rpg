@@ -145,6 +145,7 @@ namespace Rpg.Soundwell
         private bool layoutReady;
         private bool compactHud;
         private float layoutExplorationRowHeight;
+        private float layoutBattleRowGrowth;
         private float layoutCanvasWidth;
         private float layoutHudLift;
         private float pulseStarted = float.NegativeInfinity;
@@ -1126,24 +1127,27 @@ namespace Rpg.Soundwell
             }
             float tallerRow = explorationRowHeight - 46f;
             float extraExplorationStack = 3f * tallerRow;
-            float stackTop = battleMode ? 266f : 394f + extraExplorationStack;
+            float battleRowGrowth = CompactBattleRowGrowth(compact && battleMode, scale, lowerBar);
+            float stackTop = battleMode ? 266f + 4f * battleRowGrowth : 394f + extraExplorationStack;
             float lift = compact ? Mathf.Max(0f, lowerBar - stackTop - 12f) : 0f;
             if (layoutReady && compactHud == compact &&
                 Mathf.Approximately(layoutCanvasWidth, viewport.width) &&
                 Mathf.Approximately(layoutHudLift, lift) &&
-                Mathf.Approximately(layoutExplorationRowHeight, explorationRowHeight))
+                Mathf.Approximately(layoutExplorationRowHeight, explorationRowHeight) &&
+                Mathf.Approximately(layoutBattleRowGrowth, battleRowGrowth))
                 return;
             layoutReady = true;
             compactHud = compact;
             layoutCanvasWidth = viewport.width;
             layoutHudLift = lift;
             layoutExplorationRowHeight = explorationRowHeight;
+            layoutBattleRowGrowth = battleRowGrowth;
             float contentWidth = Mathf.Max(1f, viewport.width - 24f);
             var hintRect = (RectTransform)hint.transform.parent;
             hintRect.anchorMin = hintRect.anchorMax = new Vector2(0.5f, 0f);
             hintRect.pivot = new Vector2(0.5f, 0f);
             hintRect.anchoredPosition = new Vector2(0f,
-                lift + (battleMode ? (compact ? 200f : 154f) :
+                lift + (battleMode ? (compact ? 200f + 4f * battleRowGrowth : 154f) :
                     (compact ? 244f + extraExplorationStack : 62f)));
             hintRect.sizeDelta = new Vector2(Mathf.Min(720f, contentWidth), compact ? 66f : 52f);
             hint.rectTransform.sizeDelta = new Vector2(
@@ -1172,24 +1176,26 @@ namespace Rpg.Soundwell
                     var rect = (RectTransform)commands[i].transform;
                     rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0f);
                     rect.pivot = new Vector2(0.5f, 0f);
-                    rect.sizeDelta = new Vector2(width, 44f);
+                    rect.sizeDelta = new Vector2(width, 44f + battleRowGrowth);
                     rect.anchoredPosition = compact
                         ? new Vector2((i < 3 ? i - 1f : i - 3.5f) * (width + 8f),
-                            lift + (i < 3 ? 12f : 60f))
+                            lift + (i < 3 ? 12f : 60f + battleRowGrowth))
                         : new Vector2((i - 2f) * (width + 8f), 12f);
-                    FitActionCaption(commands[i], width, 38f, 15);
+                    FitActionCaption(commands[i], width, 38f + battleRowGrowth,
+                        battleRowGrowth > 0f ? Mathf.CeilToInt(10f / scale) : 15);
                 }
                 float selectWidth = Mathf.Clamp((contentWidth - 18f) / 4f, 1f, compact ? 88f : 115f);
-                float selectY = lift + (compact ? 112f : 64f);
+                float selectY = lift + (compact ? 112f + 2f * battleRowGrowth : 64f);
                 for (int i = 0; i < moveDirectionButtons.Length; i++)
                 {
                     var rect = (RectTransform)moveDirectionButtons[i].transform;
                     rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0f);
                     rect.pivot = new Vector2(0.5f, 0f);
-                    rect.sizeDelta = new Vector2(selectWidth, 39f);
+                    rect.sizeDelta = new Vector2(selectWidth, 39f + battleRowGrowth);
                     rect.anchoredPosition = new Vector2(
                         (i - 1.5f) * (selectWidth + 6f), selectY);
-                    FitActionCaption(moveDirectionButtons[i], selectWidth, 35f, 15);
+                    FitActionCaption(moveDirectionButtons[i], selectWidth, 35f + battleRowGrowth,
+                        battleRowGrowth > 0f ? Mathf.CeilToInt(10f / scale) : 15);
                 }
                 float confirmGap = compact ? 31f : 10f;
                 float confirmWidth = Mathf.Clamp((contentWidth - confirmGap) / 2f,
@@ -1199,11 +1205,12 @@ namespace Rpg.Soundwell
                     var rect = (RectTransform)button.transform;
                     rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0f);
                     rect.pivot = new Vector2(0.5f, 0f);
-                    rect.sizeDelta = new Vector2(confirmWidth, 38f);
+                    rect.sizeDelta = new Vector2(confirmWidth, 38f + battleRowGrowth);
                     rect.anchoredPosition = new Vector2(
                         (button == confirmMoveButton ? -0.5f : 0.5f) * (confirmWidth + confirmGap),
-                        selectY + 43f);
-                    FitActionCaption(button, confirmWidth, 34f, 14);
+                        selectY + 43f + battleRowGrowth);
+                    FitActionCaption(button, confirmWidth, 34f + battleRowGrowth,
+                        battleRowGrowth > 0f ? Mathf.CeilToInt(10f / scale) : 14);
                 }
                 var readout = battleReadout.rectTransform;
                 readout.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal,
@@ -1281,6 +1288,16 @@ namespace Rpg.Soundwell
                 controlsRect.sizeDelta = new Vector2(Mathf.Min(244f, contentWidth), 34f);
                 explorationControls.alignment = TextAnchor.UpperLeft;
             }
+        }
+
+        internal static float CompactBattleRowGrowth(bool compactBattle, float scale, float lowerBar)
+        {
+            if (!compactBattle || scale <= 0f)
+                return 0f;
+            // The shortest battle targets used to be about 13 px at 320x800.
+            // Enlarge the four stacked rows only when the lower letterbox has room.
+            float needed = Mathf.Max(0f, 26f / scale - 38f);
+            return lowerBar >= 266f + 4f * needed + 12f ? needed : 0f;
         }
 
         private static float PortraitLowerBar(Vector2 viewport, float pixelsPerUiUnit)

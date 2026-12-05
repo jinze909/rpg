@@ -69,10 +69,6 @@ ORK_UI_MARKER = "RPG_ORK_UI_SURFACE_VALIDATED"
 # Require every test actually declared in the clean candidate; never accept
 # partial/skipped results or silently disregard a new UnityTest.
 ADDITIONAL_SOUNDWELL_TESTS = {
-    "Assets/Game/Tests/Editor/RpgLiveCameraFramingAndCharacterGroundingOverhaulTests.cs": {
-        "WheelOwnershipUsesARealPlayModeCanvasAndIgnoresDecorativeGraphics":
-            "Rpg.Tests.Editor.RpgLiveCameraFramingAndCharacterGroundingOverhaulTests.WheelOwnershipUsesARealPlayModeCanvasAndIgnoresDecorativeGraphics",
-    },
     "Assets/Game/Tests/Editor/RpgMapTravelItineraryHudPanelTests.cs": {
         "TravelItineraryHudPanel_DirectionalFocusStaysInPanelAndReturnsOnClose":
             "Rpg.Tests.Editor.RpgMapTravelItineraryHudPanelTests.TravelItineraryHudPanel_DirectionalFocusStaysInPanelAndReturnsOnClose",

@@ -664,11 +664,9 @@ namespace Rpg.Soundwell
                     elapsed += Time.unscaledDeltaTime;
                     if (visual != null)
                     {
-                        Vector3 direction = target != null && target.GameObject != null
-                            ? (target.GameObject.transform.position - actor.GameObject.transform.position).normalized : Vector3.right;
-                        float distance = utility || interruptedAction ? 0.12f :
-                            Mathf.Max(0.3f, Vector3.Distance(actor.GameObject.transform.position,
-                                target.GameObject.transform.position) - 0.8f);
+                        if (!TryGetPresentationMotion(actor.GameObject, target?.GameObject,
+                            utility || interruptedAction, out Vector3 direction, out float distance))
+                            break;
                         Vector3 offset = direction * Mathf.Sin(Mathf.Clamp01(elapsed / 0.32f) * Mathf.PI) * distance;
                         if (enemy && visual.parent != null)
                             offset = visual.parent.InverseTransformVector(offset);
@@ -679,9 +677,10 @@ namespace Rpg.Soundwell
                 if (visual != null) visual.localPosition = home;
                 if (this != null && actor != null && actor.GameObject != null && !ending)
                 {
-                    if (!utility && !interruptedAction && audioSource != null)
+                    bool hasTarget = target != null && target.GameObject != null;
+                    if (hasTarget && !utility && !interruptedAction && audioSource != null)
                         audioSource.PlayOneShot(hitSound);
-                    if (RpgLiveCombatBladeSlashAndHitFlashOverhaul.TryResolveRoleImpactStyle(
+                    if (hasTarget && RpgLiveCombatBladeSlashAndHitFlashOverhaul.TryResolveRoleImpactStyle(
                         utility, interruptedAction, enemyAction?.Kind, exposedStrike, out var slashStyle))
                     {
                         Transform struck = !enemy && beastRenderer != null ? beastRenderer.transform : FindVisual(target);
@@ -706,6 +705,22 @@ namespace Rpg.Soundwell
                     submittedActions.Remove(actor);
                 presentationCount = Mathf.Max(0, presentationCount - 1);
             }
+        }
+
+        private static bool TryGetPresentationMotion(GameObject actor, GameObject target,
+            bool shortPose, out Vector3 direction, out float distance)
+        {
+            // ORK may remove a defeated target while the coroutine is yielding.
+            // Its visual lifecycle must not interrupt the accepted action's cleanup.
+            direction = Vector3.zero;
+            distance = 0f;
+            if (actor == null || target == null)
+                return false;
+
+            Vector3 delta = target.transform.position - actor.transform.position;
+            direction = delta.normalized;
+            distance = shortPose ? 0.12f : Mathf.Max(0.3f, delta.magnitude - 0.8f);
+            return true;
         }
 
         private static Transform FindVisual(Combatant actor)
