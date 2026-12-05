@@ -48,6 +48,18 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void AnchorPhaseDoesNotRequireSessionSpecificObjectIds()
+        {
+            var anchor = new Vector2(-4f, 2f);
+            float phase = RpgLiveTreasureAndRelicGleamOverhaul.ComputeAnchorPhase(anchor);
+            Assert.That(phase, Is.GreaterThanOrEqualTo(0f).And.LessThanOrEqualTo(2.4f));
+            Assert.That(RpgLiveTreasureAndRelicGleamOverhaul.ComputeAnchorPhase(anchor + Vector2.right * 0.01f),
+                Is.EqualTo(phase));
+            Assert.That(RpgLiveTreasureAndRelicGleamOverhaul.ComputeAnchorPhase(anchor + Vector2.right / 16f),
+                Is.Not.EqualTo(phase));
+        }
+
+        [Test]
         public void EvaluateFlashIntensityPeaksAtMidWindowAndStaysZeroOutsideWindow()
         {
             float peak = RpgLiveTreasureGleamAnimator.EvaluateFlashIntensity(RpgLiveTreasureGleamAnimator.FlashWindowSeconds * 0.5f);

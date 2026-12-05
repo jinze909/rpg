@@ -172,8 +172,18 @@ namespace Rpg.Soundwell
                 worldBounds.center.z);
 
             var animator = node.AddComponent<RpgLiveTreasureGleamAnimator>();
-            animator.Initialize(sr, anchor, Mathf.Abs(relicRoot.GetInstanceID() % 10) * 0.27f);
+            animator.Initialize(sr, anchor, ComputeAnchorPhase(anchor));
             return true;
+        }
+
+        public static float ComputeAnchorPhase(Vector2 position)
+        {
+            // Seed from the same 16 PPU grid as the rendered anchor, not
+            // Unity's obsolete session-local instance identifiers.
+            int x = Mathf.RoundToInt(position.x * 16f);
+            int y = Mathf.RoundToInt(position.y * 16f);
+            int index = unchecked((x * 31) ^ y) & 15;
+            return index * 0.16f;
         }
 
         private static Sprite GetOrCreateStarSprite()
