@@ -26,6 +26,8 @@ namespace Rpg.Soundwell
         private readonly Transform _rowContainer;
         private readonly Text _headerText;
         private readonly Text _feedbackText;
+        private RpgWorldMapId? _feedbackMap;
+        private RpgCampMerchantTab _feedbackTab;
         private readonly Button _suppliesTabButton;
         private readonly Button _bountiesTabButton;
         private readonly Font _font;
@@ -203,6 +205,11 @@ namespace Rpg.Soundwell
 
             RpgMapGrandRuntimeFacade facade = _bootstrapper.Driver.Facade;
             RpgWorldMapId mapId = facade.CurrentMapId;
+            if (_feedbackMap.HasValue && (_feedbackMap.Value != mapId || _feedbackTab != _currentTab))
+            {
+                _feedbackMap = null;
+                _feedbackText.text = string.Empty;
+            }
             RpgRegionalReputationSnapshot rep = _campHaven.Reputation.GetSnapshot(mapId);
             int balance = facade.BountyAndSupply.SaltSilverBalance;
 
@@ -300,6 +307,13 @@ namespace Rpg.Soundwell
                 HandleClaimBountiesClicked);
         }
 
+        private void SetFeedback(string message)
+        {
+            _feedbackMap = _bootstrapper.Driver.Facade.CurrentMapId;
+            _feedbackTab = _currentTab;
+            _feedbackText.text = message;
+        }
+
         private void HandleBuySupplyClicked(string itemId, string itemNameZh,
             RpgWorldMapId quotedMapId, int quotedUnitCost)
         {
@@ -308,7 +322,7 @@ namespace Rpg.Soundwell
             // silently charge a different regional or reputation-based price.
             if (mapId != quotedMapId || _campHaven.GetDiscountedUnitCost(mapId, itemId) != quotedUnitCost)
             {
-                _feedbackText.text = "营地报价已更新，请确认后重试";
+                SetFeedback("营地报价已更新，请确认后重试");
                 Refresh();
                 return;
             }
@@ -317,32 +331,32 @@ namespace Rpg.Soundwell
                 _campHaven.TryPurchaseDiscountedSupply(mapId, itemId, 1, out int charged);
             if (status == RpgCampSupplyPurchaseStatus.Succeeded)
             {
-                _feedbackText.text = "已兑换【" + itemNameZh + "】×1（消耗盐银 " + charged + "）";
+                SetFeedback("已兑换【" + itemNameZh + "】×1（消耗盐银 " + charged + "）");
             }
             else if (status == RpgCampSupplyPurchaseStatus.PurchaseInProgress)
             {
-                _feedbackText.text = "补给兑换结算中，请稍后重试";
+                SetFeedback("补给兑换结算中，请稍后重试");
                 return;
             }
             else if (status == RpgCampSupplyPurchaseStatus.QuoteChanged)
             {
-                _feedbackText.text = "营地余额或库存已更新，请确认后重试";
+                SetFeedback("营地余额或库存已更新，请确认后重试");
             }
             else if (status == RpgCampSupplyPurchaseStatus.RollbackFailed)
             {
-                _feedbackText.text = "兑换失败：回退未完成，实际扣除盐银 " + charged + "，请核对余额与库存";
+                SetFeedback("兑换失败：回退未完成，实际扣除盐银 " + charged + "，请核对余额与库存");
             }
             else if (status == RpgCampSupplyPurchaseStatus.InventoryWriteFailed)
             {
-                _feedbackText.text = "兑换失败：库存写入未完成，已退回扣款";
+                SetFeedback("兑换失败：库存写入未完成，已退回扣款");
             }
             else if (status == RpgCampSupplyPurchaseStatus.WalletWriteFailed)
             {
-                _feedbackText.text = "兑换失败：盐银扣款未完成";
+                SetFeedback("兑换失败：盐银扣款未完成");
             }
             else
             {
-                _feedbackText.text = "兑换失败：" + status;
+                SetFeedback("兑换失败：" + status);
             }
 
             // A rejected transaction can still change the authoritative balance
@@ -365,7 +379,7 @@ namespace Rpg.Soundwell
                     totalSilver += claimed[i].SaltSilverReward;
                 }
 
-                _feedbackText.text = "已结算 " + claimed.Count + " 项悬赏，获得盐银 +" + totalSilver;
+                SetFeedback("已结算 " + claimed.Count + " 项悬赏，获得盐银 +" + totalSilver);
                 _bootstrapper.StatusHud.SyncFromDriver(_bootstrapper.Driver);
                 Refresh();
             }
