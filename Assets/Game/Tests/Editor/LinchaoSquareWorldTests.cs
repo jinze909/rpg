@@ -127,14 +127,18 @@ namespace Rpg.Tests.Editor
                 Assert.That(walk, Is.Not.Null);
                 var world = walk.World;
                 Assert.That(world, Is.Not.Null);
-                world.TickCoastalBreeze(0.2f, 960f, 540f);
+                var tickBreeze = typeof(LinchaoSquareWorld).GetMethod("TickCoastalBreeze",
+                    BindingFlags.Instance | BindingFlags.NonPublic);
+                Assert.That(tickBreeze, Is.Not.Null, "Drive the same update hook as the live world.");
+                void TickBreeze() => tickBreeze.Invoke(world, new object[] { 0.2f, 960f, 540f });
+                TickBreeze();
                 Assert.That(root.GetComponentsInChildren<Canvas>(true)
                     .Any(canvas => canvas.name == "RpgCoastalSeaBreezePetalsDirector"), Is.False);
 
                 Assert.That(walk.PlaceAtCell(new Vector2Int(112, 17)), Is.True);
                 world.Sync();
                 for (int i = 0; i < 4; i++)
-                    world.TickCoastalBreeze(0.2f, 960f, 540f);
+                    TickBreeze();
                 var breeze = root.GetComponentsInChildren<Canvas>()
                     .Single(canvas => canvas.name == "RpgCoastalSeaBreezePetalsDirector");
                 Assert.That(breeze.sortingOrder, Is.LessThan(95));
@@ -149,12 +153,12 @@ namespace Rpg.Tests.Editor
                 breeze.gameObject.SetActive(true);
 
                 world.FrameForScene(0f);
-                world.TickCoastalBreeze(0.2f, 960f, 540f);
+                TickBreeze();
                 Assert.That(breeze.gameObject.activeSelf, Is.False, "No sea spray over a held story scene.");
                 world.FrameForScene(null);
                 Assert.That(walk.PlaceAtCell(Marker(world.Map, "player_start")), Is.True);
                 world.Sync();
-                world.TickCoastalBreeze(0.2f, 960f, 540f);
+                TickBreeze();
                 Assert.That(breeze.gameObject.activeSelf, Is.False, "No sea spray in the inland plaza.");
                 Assert.That(walk.HasArrived, Is.False);
                 walk.Release();
