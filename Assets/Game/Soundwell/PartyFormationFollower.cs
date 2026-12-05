@@ -102,6 +102,9 @@ namespace Rpg.Soundwell
             hoodGuardSprite = art.S00PlayerHold;
         }
 
+        internal int FollowerSlotCount => actors.Length;
+        internal GameObject FollowerVisualActor(int slot) => actors[slot];
+
         public GameObject CreateFollower(int index, string name, Vector2 offset, Color tint)
         {
             GameObject actor = new GameObject(name);
