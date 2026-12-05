@@ -8,6 +8,42 @@ namespace Rpg.Tests.Editor
     public sealed class RpgMapWorldGazetteerHudPanelTests
     {
         [Test]
+        public void GazetteerSearchTab_AcceptsPlayerEnteredKeywordsAndClearResetsItsField()
+        {
+            var root = new GameObject("Gazetteer typed search");
+            try
+            {
+                using (var boot = new RpgMapSceneBootstrapper(initialMapId: RpgWorldMapId.Soundwell,
+                    overrideTileSlices: new Sprite[] { null }))
+                using (var panel = new RpgMapWorldGazetteerHudPanel(root.transform, boot))
+                {
+                    Assert.IsTrue(panel.Show());
+                    var canvas = root.transform.Find("MapWorldGazetteerHudPanel").GetComponent<Canvas>();
+                    var modal = canvas.transform.Find("GazetteerModalBox");
+                    var input = modal.Find("GazetteerKeywordInput").GetComponent<UnityEngine.UI.InputField>();
+                    var search = modal.Find("SubmitGazetteerSearchButton").GetComponent<UnityEngine.UI.Button>();
+                    Assert.IsFalse(input.gameObject.activeInHierarchy);
+                    Assert.IsTrue(panel.TrySelectTab(RpgMapGazetteerHudTab.SearchResults));
+                    Assert.IsTrue(input.gameObject.activeInHierarchy);
+                    input.text = "港区航标巡查";
+                    search.onClick.Invoke();
+                    Assert.AreEqual("港区航标巡查", panel.SearchQuery);
+                    Assert.GreaterOrEqual(panel.LastSearchHitCount, 1);
+                    Assert.AreEqual(RpgWorldMapId.Soundwell, boot.Driver.Facade.CurrentMapId);
+                    SoundwellSmokeHost.CaptureStoryCanvas(canvas, "map-gazetteer-typed-search-zh");
+                    Assert.IsTrue(panel.TryClickClearSearch());
+                    Assert.IsEmpty(input.text);
+                    Assert.IsEmpty(panel.SearchQuery);
+                    Assert.AreEqual(0, panel.LastSearchHitCount);
+                }
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
         public void WorldGazetteerHudPanel_AllFourRegions_RoutePreferenceButtonUsesLiveCardsAndRespectsInputGuards()
         {
             var font = Resources.Load<Font>("Soundwell/Fonts/SoundwellChinese");

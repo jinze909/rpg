@@ -77,9 +77,21 @@ namespace Rpg.Tests.Editor
                 xiaoqiCalledByNumberSeventyTwo: false), read, write), Is.True);
         }
 
-        [TestCase(ST02BidMode.IndependentWithSubcontract, "各自署名", "sign separately", "联标", "joint bid")]
-        [TestCase(ST02BidMode.JointBidWithWrittenTerms, "一起拒绝", "refused together", "各自署名", "sign separately")]
-        public void DeskRiverLanternsLetterReflectsTheSavedBid(
+        [Test]
+        public void DeskRiverLanternsLetterReflectsTheIndependentBid()
+        {
+            AssertDeskRiverLanternsLetterReflectsTheSavedBid(ST02BidMode.IndependentWithSubcontract,
+                "各自署名", "sign separately", "联标", "joint bid");
+        }
+
+        [Test]
+        public void DeskRiverLanternsLetterReflectsTheJointBid()
+        {
+            AssertDeskRiverLanternsLetterReflectsTheSavedBid(ST02BidMode.JointBidWithWrittenTerms,
+                "一起拒绝", "refused together", "各自署名", "sign separately");
+        }
+
+        private static void AssertDeskRiverLanternsLetterReflectsTheSavedBid(
             ST02BidMode bidMode, string zhText, string enText, string forbiddenZh, string forbiddenEn)
         {
             var root = new GameObject("M16 River Lanterns letter variants");
