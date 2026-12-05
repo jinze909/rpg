@@ -270,10 +270,18 @@ namespace Rpg.Soundwell
                                 Vector3 recipient = recoveredActor.transform.position;
                                 var auraRenderers = healEffects.GetComponentsInChildren<SpriteRenderer>(true);
                                 var rings = auraRenderers.Where(sr => sr.gameObject.name == "SanctuaryRing").ToArray();
-                                bool matched = rings.Any(sr => sr.gameObject.activeInHierarchy && sr.enabled &&
-                                    sr.color.a > 0.05f &&
+                                bool RingAtRecipientIsVisible() => rings.Any(sr =>
+                                    sr != null && sr.gameObject.activeInHierarchy && sr.enabled &&
+                                    sr.color.a >= 0.20f &&
                                     Mathf.Abs(sr.transform.position.x - recipient.x) < 0.12f &&
                                     Mathf.Abs(sr.transform.position.y - recipient.y) < 0.8f);
+                                // A real burst starts with zero opacity and fades in.
+                                // Require a visible frame before half its lifetime.
+                                float fadeDeadline = Time.realtimeSinceStartup + 0.35f;
+                                while (!RingAtRecipientIsVisible() && Time.realtimeSinceStartup < fadeDeadline &&
+                                    encounter.IsActive && healEffects.ActiveBurstCount > 0)
+                                    yield return null;
+                                bool matched = RingAtRecipientIsVisible();
                                 if (!matched)
                                 {
                                     // Keep the failing frame and actual renderer state; don't bless
