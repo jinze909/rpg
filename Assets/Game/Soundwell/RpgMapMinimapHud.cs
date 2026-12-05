@@ -252,11 +252,17 @@ namespace Rpg.Soundwell
                 threatPin.gameObject.SetActive(false);
                 return true;
             }
-            if (!IsFinite(threatTile))
+            if (!IsFinite(threatTile) || threatTile.x < 0f || threatTile.y < 0f ||
+                threatTile.x >= spec.ExpandedWidth || threatTile.y >= spec.ExpandedHeight)
+            {
+                // Stale data must not leave a red pin at its previous position
+                // or invent an enemy on the edge of the current region.
+                threatPin.gameObject.SetActive(false);
                 return false;
+            }
 
-            float nx = Mathf.Clamp01(threatTile.x / spec.ExpandedWidth);
-            float ny = Mathf.Clamp01(threatTile.y / spec.ExpandedHeight);
+            float nx = threatTile.x / spec.ExpandedWidth;
+            float ny = threatTile.y / spec.ExpandedHeight;
             threatPin.anchorMin = new Vector2(nx, ny);
             threatPin.anchorMax = new Vector2(nx, ny);
             threatPin.gameObject.SetActive(true);

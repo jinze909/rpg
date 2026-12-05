@@ -156,7 +156,10 @@ namespace Rpg.Soundwell
             // the nameplate following whoever speaks (SoundwellDialoguePager).
             if (OnLocation)
             {
-                pager = SoundwellDialoguePager.AttachScene(dialogue, heading, stageIcon, Refresh, "Xiaodou", "小豆", "Aunt Jiang", "姜婶", "蒋婶");
+                pager = SoundwellDialoguePager.AttachScene(dialogue, heading, stageIcon, Refresh, "Xiaodou", "小豆", "Aunt Jiang", "姜婶", "蒋婶", "You", "你");
+                // Each spoken line gets its own page so the nameplate and
+                // portrait follow whoever is talking.
+                pager.SpeakerPages = true;
                 pager.HoldChoices(choices);
                 pager.HoldChoices(progressButton);
             }
@@ -230,33 +233,56 @@ namespace Rpg.Soundwell
             {
                 case M01WestLaneStage.AtDoor:
                     dialogue.text = chinese
-                        ? "傍晚，姜婶家的门还关着。院里晒着粗布衣裳，屋里传来热面汤的香味。"
-                        : "At dusk, Aunt Jiang's door is closed. Clean laundry hangs in the yard; hot noodle soup scents the air.";
+                        ? "傍晚，西巷。两边的屋檐几乎碰在一起，头顶只剩一条发红的天。\n" +
+                          "巷子最里头是姜婶家。院里晒着洗净的粗布衣裳，屋里飘出面汤的味道，有葱，有一点猪油。\n" +
+                          "你站在门前。手抬起来，又放下。"
+                        : "Dusk in West Lane. The eaves almost touch overhead, leaving a thin strip of red sky.\n" +
+                          "Aunt Jiang's house is at the far end. Coarse laundry turns slowly on the line; noodle soup with scallion and a little lard drifts from inside.\n" +
+                          "You stand at the door. You raise your hand, then lower it.";
                     progressLabel.text = chinese ? "上前敲门" : "Knock on the door";
                     break;
                 case M01WestLaneStage.AtIronBox:
                     dialogue.text = (chinese
-                        ? "姜婶认出了你，放下擀面杖，抱出一只铁盒。小豆从门后探头。\n小豆："
-                        : "Aunt Jiang recognizes you, puts down her rolling pin, and brings out an iron box. Xiaodou peers around the door.\nXiaodou: ")
-                        + M01HomecomingResponse.XiaodouGreeting(identity, xiaodouPrompted, chinese);
+                        ? "你敲了三下。屋里的擀面声停了。\n" +
+                          "门开了。姜婶手里还拿着擀面杖，看着你的脸，愣了很久。\n" +
+                          "她慢慢弯下腰，把擀面杖轻轻放在地上，转身进屋，抱出一只铁盒，搁在院里的石桌上。\n" +
+                          "小豆从门后探出头，身上还是那件太长的军服，袖子挽了三道。\n" +
+                          "小豆（小声）：“"
+                        : "You knock three times. The rolling pin inside goes quiet.\n" +
+                          "The door opens. Aunt Jiang stands there, rolling pin still in hand, staring at your face for a long time.\n" +
+                          "Slowly she bends and lays the rolling pin on the ground, gently, then goes inside and comes back with an iron box. She sets it on the stone table in the yard.\n" +
+                          "Xiaodou peeks out from behind the door, still in that too-long uniform, sleeves rolled three times.\n" +
+                          "Xiaodou: \"")
+                        + M01HomecomingResponse.XiaodouGreeting(identity, xiaodouPrompted, chinese)
+                        + (chinese
+                            ? "”\n姜婶没答她。她用围裙擦了擦铁盒的盖子，往你面前推了推。"
+                            : "\"\nAunt Jiang doesn't answer her. She wipes the lid with her apron and pushes the box toward you.");
                     progressLabel.text = chinese ? "打开铁盒" : "Open the iron box";
                     break;
                 case M01WestLaneStage.ChoosingPension:
                     dialogue.text = chinese
-                        ? "盒里叠着十二年的抚恤单据，旁边的布包压着字条：“万一人回来要还”。姜婶用大部分钱养大了小豆，供她上学；若恢复活人户籍，抚恤将停发，旧账还得追缴。你怎么处理？"
-                        : "The box holds twelve years of receipts for your death benefits and a note: 'If they return, repay it.' Aunt Jiang used most of the money to raise Xiaodou and pay for school. Restoring your living identity would stop the benefits and require repayment. What will you do?";
+                        ? "盒盖有点锈，掀起来吱了一声。里面是十二年的抚恤单据，一年一沓，用麻绳捆着。旁边一个小布包，压着一张字条，字写得歪：“万一人回来要还。”\n" +
+                          "你数了数。盒子里的数，远远不够十二年发下来的总数。\n" +
+                          "姜婶：“十二年，抚恤一直发到我手里。我用这笔钱养大了小豆，让她上了学堂。每个月留出一点搁在盒子里……只是还差得远。”\n" +
+                          "姜婶：“这钱你不来要，官府的账房也得算。你要是公开了活人身份，抚恤当月停发，前十二年的还得按律追缴。小豆下个月的学堂费，就断了。”\n" +
+                          "姜婶：“你要是急着出海救人，盒子里这点现钱拿去买船票；要是想留在临潮做个没有名字的活人，婶子给你留碗饭。你定。”"
+                        : "The lid is rusty and squeaks as it opens. Inside are twelve years of pension slips, one bundle per year, tied with hemp string. Beside them, a small cloth purse pinned under a note in crooked, careful handwriting: \"To pay back if the person comes home.\"\n" +
+                          "You count it. What's in the box is nowhere near twelve years of payments.\n" +
+                          "Aunt Jiang: \"Twelve years the pension came to me. I raised Xiaodou on it and sent her to school. I put a little aside every month... it's still far short.\"\n" +
+                          "Aunt Jiang: \"Even if you don't ask for it, the office clerks will. Come back to life on paper and the pension stops that month, and they'll want the twelve years back by law. Xiaodou's school fees stop next month.\"\n" +
+                          "Aunt Jiang: \"If you're in a hurry to sail and save someone, take the cash for passage. If you'd rather stay in Linchao with no name, I'll keep a bowl of noodles for you. Your call.\"";
                     choiceLabels[0].text = chinese
-                        ? "决定以真名登记，承担追缴"
-                        : "Decide to register and face repayment";
+                        ? "用真名登记，追缴的账我扛"
+                        : "I'll register. The debt is mine.";
                     choiceLabels[1].text = chinese
-                        ? "暂时隐瞒身份，让抚恤继续"
-                        : "Wait to register and keep the benefits for now";
+                        ? "暂不登记，钱留给小豆交学费"
+                        : "Stay off the books; keep her fees";
                     choiceLabels[2].text = chinese
-                        ? "明天询问“失踪归还”申请（尚未获准）"
-                        : "Ask tomorrow about missing-return review (not approved)";
+                        ? "铁盒先别动，去问“失踪归还”"
+                        : "Leave the box; ask Han Qiao first";
                     choiceLabels[3].text = chinese
-                        ? "先离开西巷，不作决定"
-                        : "Leave West Lane without deciding";
+                        ? "今晚定不了，改天再来"
+                        : "I can't decide tonight.";
                     break;
                 case M01WestLaneStage.Concluded:
                     dialogue.text = DecisionSummary(chinese);
@@ -308,24 +334,50 @@ namespace Rpg.Soundwell
             {
                 case M01PensionChoice.RegisterLivingIdentity:
                     return chinese
-                        ? "你决定以真名去官署登记，并承担追缴的账。姜婶把铁盒递给你：“人活着回来，比刻在石头上强。”"
-                        : "You will register under your real name and shoulder the debt. Aunt Jiang pushes the iron box to you: 'Coming home alive matters more than a name on stone.'";
+                        ? "你：“我用自己的真名去登记。追缴的账我来扛，不能让你们祖孙俩替我担欺瞒官府的罪名。”\n" +
+                          "姜婶叹了口气，把铁盒塞进你怀里。\n" +
+                          "姜婶：“拿去吧。人活着回来，比刻在石头上强。”"
+                        : "You: \"I'll register under my real name. The repayment is mine to carry. You two shouldn't answer for hiding me.\"\n" +
+                          "Aunt Jiang sighs and presses the iron box into your arms.\n" +
+                          "Aunt Jiang: \"Take it. Coming home alive beats a name carved in stone.\"";
                 case M01PensionChoice.KeepIdentityUnregistered:
                     string warning = M01HomecomingResponse.ConcealmentHasPublicWitnesses(identity, Decision.Value)
-                        ? (chinese ? "但广场上已经有人听见你应声，目击者和流言不会消失。" : "But people already witnessed your public roll-call answer; hiding now cannot erase it.")
+                        ? (chinese
+                            ? "姜婶（往巷口看了一眼）：“今天那么多人回过头，你当心点。”"
+                            : "Aunt Jiang glances toward the mouth of the lane.\nAunt Jiang: \"So many heads turned in the square today. Be careful.\"")
                         : string.Empty;
                     return (chinese
-                        ? "你把铁盒推回去，暂不登记。姜婶让你往后在街上把帽檐压低些。官府一旦核实，账仍须追缴。"
-                        : "You push the box back and remain unregistered. Aunt Jiang warns you to keep a low profile; official discovery would still bring repayment.")
+                        ? "你把铁盒合上，推了回去。\n" +
+                          "你：“碑上那个人已经死了。这盒子你收好，留给小豆交学堂费。”\n" +
+                          "姜婶愣了愣，眼圈发红。\n" +
+                          "姜婶：“那你往后在街上走，把帽檐压低些。官府要是查实，这笔账还得算。你一直不去官署登记，韩大人那边的船也借不成。”"
+                        : "You close the box and push it back.\n" +
+                          "You: \"The one on the memorial is dead. Keep this for Xiaodou's school fees.\"\n" +
+                          "Aunt Jiang stares at you, eyes reddening.\n" +
+                          "Aunt Jiang: \"Then keep your hat brim low in the street. If the office ever proves it, the debt comes due all the same. And if you never register, Lord Han won't lend you a ship.\"")
                         + (warning.Length == 0 ? string.Empty : "\n" + warning);
                 case M01PensionChoice.RequestMissingReturnReview:
                     return chinese
-                        ? "你打算明天向韩峤问“失踪归还”的可能。姜婶提醒你：官署尚未批准，铁盒与抚恤都不能当作已经结清。"
-                        : "You will ask Han Qiao tomorrow about missing-return review. Aunt Jiang warns that nothing has been approved; the benefits remain unsettled.";
+                        ? "你把手按在铁盒的盖子上，没有打开，也没有推回去。\n" +
+                          "你：“先别动铁盒。明天我去找韩峤谈，看能不能改登记成‘失踪归还’，这笔抚恤当成迟到的补偿，慢慢清算。”\n" +
+                          "姜婶：“官面上的字哪那么容易改？你要走这条路，怕是得先拿到能跟韩大人讲条件的把柄。”\n" +
+                          "她嘴上这么说，手却把盒盖轻轻合上，又把那张字条往里塞了塞，免得被风吹走。\n" +
+                          "姜婶：“面要坨了。吃了再走。”\n" +
+                          "你在院里吃了一碗面。小豆坐在门槛上，一直看你吃，看你左手护着碗沿。她没问，你也没解释。"
+                        : "You rest your hand on the lid. You don't open it, and you don't push it back.\n" +
+                          "You: \"Leave the box for now. Tomorrow I'll talk to Han Qiao about changing my record to 'missing, returned', and settle the pension slowly as back pay.\"\n" +
+                          "Aunt Jiang: \"Words on official paper don't change that easily. Go that way and you'll need something to bargain with Lord Han first.\"\n" +
+                          "Even as she says it, she closes the lid gently and tucks the note further in so the wind won't take it.\n" +
+                          "Aunt Jiang: \"The noodles are going soggy. Eat before you go.\"\n" +
+                          "You eat a bowl in the yard. Xiaodou sits on the doorstep watching you eat, watching your left hand guard the rim of the bowl. She doesn't ask, and you don't explain.";
                 case M01PensionChoice.LeaveWithoutDecision:
                     return chinese
-                        ? "你暂时离开西巷，没有向官署登记，也没有提出申请。姜婶的抚恤问题仍未处理。"
-                        : "You leave West Lane without registration or application. Aunt Jiang's benefits remain unsettled.";
+                        ? "你站起身，没有碰那只铁盒。\n" +
+                          "姜婶：“想不好，就先回去睡一觉。盒子在这儿，跑不了。”\n" +
+                          "你走出院门的时候，小豆还扒着门框看你。"
+                        : "You stand up without touching the iron box.\n" +
+                          "Aunt Jiang: \"If you can't decide, go and sleep on it. The box isn't going anywhere.\"\n" +
+                          "When you step out of the yard, Xiaodou is still holding the door frame, watching you.";
                 default:
                     throw new ArgumentOutOfRangeException();
             }
