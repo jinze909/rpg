@@ -275,7 +275,7 @@ namespace Rpg.Soundwell
                 return routeLine + "领航船都点过了：船员 " + m.AssignedCrew +
                     " 人，可用铺位 " + m.AvailableBerths +
                     " 个，给要接的人留出 " + m.ReturneesToBook +
-                    " 个。\n船还拴在码头上。船工把最后一根缆递到你手边，等你点头。";
+                    " 个。\n船还拴在码头上。船工攥着最后一根缆，等你点头。";
             return routeLine + "Checked and counted: " + m.AssignedCrew +
                 " crew, " + m.AvailableBerths +
                 " berths, " + m.ReturneesToBook +

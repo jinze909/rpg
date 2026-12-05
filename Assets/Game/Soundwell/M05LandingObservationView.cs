@@ -375,8 +375,8 @@ namespace Rpg.Soundwell
         public static string Instructions(bool zh)
         {
             return zh
-                ? "雾在天亮前散了，盐滩白得晃眼。站在跳板上一条一条地核：到了的才算数，没到的先记着。驳船和接应没碰头，舱位就还是零。"
-                : "The fog lifted before dawn; the salt flats glare white. Count from the gangplank: what's here counts, what isn't gets written down. Until tender and receiver are both here, the rescue berths stay at 0.";
+                ? "雾在天亮前散了，盐滩白得晃眼。站在跳板上一条一条地核：到了的才算数，没到的先记着。驳船和接应没碰头，舱位就还是 0。"
+                : "The fog lifted before dawn. Count from the gangplank: what's here counts; what isn't gets written down. No tender and receiver together, no rescue berths.";
         }
 
         public static string CrewLabel(int maximum, bool zh)

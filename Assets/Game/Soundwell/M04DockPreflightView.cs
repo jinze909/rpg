@@ -259,14 +259,14 @@ namespace Rpg.Soundwell
             {
                 case M04DockPreflightStage.DawnSupply:
                     return zh
-                        ? "黎明拔锚前。雾从海上漫过来，码头的灯一盏一盏变成模糊的光团。\n韩峤的随从赶着一辆板车来了，车上几只补给箱，盖着真实的民用航次印记，红印很新。\n随从：“大人交代：当年在白水渡，是你把他从水里拖上来的。”\n箱子就是箱子，码头上并没有多出一条官船。\n陆钧的联络人站在岸边，等你走到跳板口才开口。\n陆钧的联络人：“人带回来，总要有归属。”\n他说完就走了，袖口那条蓝布在雾里一闪。"
-                        : "Dawn, before the anchor comes up. Fog rolls in off the sea, and the dock lamps blur one by one into smudges of light.\nHan Qiao's courier delivers supplies on a handcart: a few crates stamped with a genuine civilian-voyage seal, the red still fresh.\nCourier: \"His Excellency says: at Whitewater Crossing, you were the one who dragged him out of the river.\"\nCrates are crates, not a ship; no official hull has appeared at the quay.\nLu Jun's contact waits on the shore until you reach the gangplank.\nLu Jun's contact: \"Bring people back, and they'll need somewhere to belong.\"\nThen he is gone, the blue cloth at his cuff flashing once in the fog.";
+                        ? "黎明拔锚前。雾从海上漫过来，码头的灯一盏一盏变成模糊的光团。\n韩峤的随从赶着一辆板车来了，车上几只补给箱，盖着真实的民用航次印记，红印很新。\n随从：“大人交代：当年在白水渡，是你把他从水里拖上来的。”\n箱子就是箱子，不是船。\n陆钧的联络人站在岸边，等你走到跳板口才开口。\n陆钧的联络人：“人带回来，总要有归属。”\n他说完就走了，袖口那条蓝布在雾里一闪。"
+                        : "Dawn, before the anchor comes up. Fog rolls in off the sea, and the dock lamps blur one by one into smudges of light.\nHan Qiao's courier delivers supplies on a handcart: a few crates stamped with a genuine civilian-voyage seal, the red still fresh.\nCourier: \"The master says: at Whitewater Crossing, you were the one who dragged him out of the river.\"\nCrates are only crates, not a ship.\nLu Jun's contact waits on the shore until you reach the gangplank.\nLu Jun's contact: \"Bring people back, and they'll need somewhere to belong.\"\nThen he is gone, the blue cloth at his cuff flashing once in the fog.";
                 case M04DockPreflightStage.VerifyVoyageRoute:
                     return RouteCopy(route, zh);
                 case M04DockPreflightStage.VerifyPhysicalReadiness:
                     return zh
-                        ? "雾里，绞盘吱吱地转。你沿着船舷走了一圈：船体、领航的人、已经上船的船工、吃水、船尾拖着的浅水接驳艇、外港约好的接应、能空出来的铺位。\n铺位先给要接的人留着，至少留出一个。\n点清了，缆还拴在桩上，这还不算开船。没亲眼见到的，只能记在岸上的单子里。"
-                        : "In the fog the capstan creaks. You walk the rail end to end: the hull, the pilot, the crew already aboard, the draft, the shallow tender trailing astern, the receivers promised at the outer harbour, the berths you can clear.\nYou reserve at least one berth for the people you are going to fetch.\nA full count is not a cast-off; the lines are still on the piles. Whatever you haven't seen with your own eyes stays on the shore list.";
+                        ? "雾里，绞盘吱吱地转。拔锚前，还得沿着码头走一圈，亲眼看过：船体、领航的人、已经上船的船工、吃水、浅水接驳艇、外港约好的接应、能空出来的铺位。\n铺位先给要接的人留着，至少留出一个。\n没点清之前，缆就还拴在桩上。没亲眼见到的，只能记在岸上的单子里。"
+                        : "In the fog the capstan creaks. Before the anchor comes up you still have to walk the quay and see it all for yourself: the hull, the pilot, the crew already aboard, the draft, the shallow tender, the receivers promised at the outer harbor, the berths you can clear.\nReserve at least one berth for the people you are going to fetch.\nA full count is not a cast-off; until it's done, the lines stay on the piles. Whatever you haven't seen with your own eyes stays on the shore list.";
                 case M04DockPreflightStage.Finished:
                     return string.Empty;
                 default:
@@ -285,15 +285,15 @@ namespace Rpg.Soundwell
                 case M03VoyageChoice.QiQueMerchant:
                     return zh
                         ? "祁雀在跳板上冲你招手。领航船是她的船，船底刚补过；阿鸢蹲在舵边理缆绳，船尾拖着一条浅水接驳艇。\n祁雀：“走我的商路，可不等于我本人也跟着上船。我另算钱。”\n阿鸢头也不抬，只是笑。"
-                        : "Qi Que waves to you from the gangplank. The lead ship is hers, the hull freshly patched; A Yuan crouches by the helm coiling line, and a shallow tender trails astern.\nQi Que: \"My route, sure. That does not put me aboard, mind. I cost extra.\"\nA Yuan doesn't look up. He just grins.";
+                        : "Qi Que waves to you from the gangplank. The lead ship is hers, the hull freshly patched; A Yuan crouches by the helm coiling line, and a shallow tender trails astern.\nQi Que: \"My route, sure. But that does not put me aboard. I cost extra.\"\nA Yuan doesn't look up. He just grins.";
                 case M03VoyageChoice.HanQiaoOfficial:
                     return zh
                         ? "韩峤答应过第一条船。官船算不算你的，要看官署的登记盖没盖章，船工到没到。\n那几只补给箱码在栈桥边，红印很新。箱子再多，也拼不成一条船。"
-                        : "Han Qiao promised you the first ship. Whether she is truly yours depends on an effective registration, stamped at the harbour office, and a crew that actually turns up.\nHis supply crates sit stacked by the jetty, the red seals fresh. No number of crates adds up to a ship.";
+                        : "Han Qiao promised you the first ship. Whether she is truly yours depends on an effective registration, stamped at the harbor office, and a crew that actually turns up.\nHis supply crates sit stacked by the jetty, the red seals fresh. No number of crates adds up to a ship.";
                 case M03VoyageChoice.MixedWithOfficial:
                     return zh
                         ? "这趟走的是含官船的混合航路：哪一条是底船，哪几条是护卫，得一条一条分开记。\n官署的章盖没盖，你要亲眼看。民船是民船，官船是官船，账上不能混成一条。"
-                        : "This is a mixed route with an official ship in it: which hull carries the voyage and which ones escort her has to be written down ship by ship.\nYou need to see the harbour-office stamp yourself. A civilian ship is civilian, an official one is official; the ledger cannot fold them into one.";
+                        : "This is a mixed route with an official ship in it: which hull carries the voyage and which ones escort her has to be written down ship by ship.\nYou need to see the harbor-office stamp yourself. A civilian ship is civilian, an official one is official; the ledger cannot fold them into one.";
                 case M03VoyageChoice.MixedWithCivilian:
                     return zh
                         ? "这趟走的是民船的混合航路。先找到真正扛这一趟的那条民船和她的领航人，再去点护卫、接驳艇和舱位。\n说好的船，得先看见它拴在码头上。"

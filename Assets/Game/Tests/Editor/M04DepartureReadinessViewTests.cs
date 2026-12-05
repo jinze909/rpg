@@ -360,7 +360,7 @@ namespace Rpg.Tests.Editor
             Assert.That(officialEnglish, Does.Contain("Draft: checked"));
             Assert.That(officialEnglish, Does.Contain("Official registration: stamped"));
             Assert.That(officialEnglish, Does.Not.Contain("Public escort flag: accepted"));
-            Assert.That(officialEnglish, Does.Not.Contain("has not left the dock"));
+            Assert.That(officialEnglish, Does.Not.Contain("has already sailed").And.Not.Contain("ledger is shut"));
 
             string mixedChinese = M04DepartureReadinessCopy.Describe(
                 ReadyOn(M03VoyageChoice.MixedWithOfficial, true, false), true);

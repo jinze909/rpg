@@ -295,8 +295,8 @@ namespace Rpg.Soundwell
                     copy.AppendLine(chinese ? "公开护航旗：已接受" : "Public escort flag: accepted");
                 return copy.ToString();
             }
-            copy.AppendLine(chinese ? "还不能开船。账上还空着这几格：" :
-                "You can't sail yet. These lines in the ledger are still blank:");
+            copy.AppendLine(chinese ? "还不能开船。账上还有这几件没落实：" :
+                "You can't sail yet. These lines in the ledger aren't settled:");
             foreach (M04DepartureBlocker issue in blockers)
             {
                 copy.Append("• ");

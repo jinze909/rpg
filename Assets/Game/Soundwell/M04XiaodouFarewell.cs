@@ -193,7 +193,7 @@ namespace Rpg.Soundwell
                     }
                     return chinese
                         ? "你说：“背得好。替我谢谢姜婶，回去早点睡。”\n小豆用力点头，祝你一路顺风，抱着糖人蹦蹦跳跳地跑回了西巷。"
-                        : "You say: \"Well recited. Thank Aunt Jiang for me, and get to bed early.\"\nXiaodou nods hard, wishes you a safe voyage, and skips back toward West Lane with the sugar figure.";
+                        : "You say: \"Well recited. Thank your grandma, Aunt Jiang, for me, and get to bed early.\"\nXiaodou nods hard, wishes you a safe voyage, and skips back toward West Lane with the sugar figure.";
                 case M04FarewellStage.Complete:
                     return chinese ? "她跑到街口，又回头冲你挥了挥手。你把糖人收进怀里。" :
                         "At the corner she turns and waves. You tuck the sugar figure inside your coat.";
@@ -209,7 +209,7 @@ namespace Rpg.Soundwell
                 return Array.Empty<string>();
             return chinese
                 ? new[] { "其实那天我喊的是“谁带了多余的绳子”。", "背得好。替我谢谢姜婶。" }
-                : new[] { "I actually shouted, 'Who has spare rope?'", "Nicely done. Thank Aunt Jiang." };
+                : new[] { "I actually shouted, 'Who has spare rope?'", "Nicely done. Thank your grandma." };
         }
     }
 }

@@ -402,7 +402,7 @@ namespace Rpg.Soundwell
             string text;
             shownStation = NearbyStation();
             if (shownStation == lastInspectedStation && shownStation == "gangway")
-                text = zh ? "阿鸢：「舵我来掌，船上还有两个船工。浅驳拴在东边，你去看一眼。」"
+                text = zh ? "阿鸢：“舵我来掌，船上还有两个船工。浅驳拴在东边，你去看一眼。”"
                     : "A Yuan: “I’ll take the helm. Two deckhands are aboard. The tender’s tied up east; go have a look.”";
             else if (shownStation == lastInspectedStation && shownStation == "tender")
                 text = zh ? "浅驳轻轻碰着桩子，吃水浅得能贴着礁过去。舷边夹着一封信：赤盐外港有人接应。"

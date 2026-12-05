@@ -196,8 +196,8 @@ namespace Rpg.Soundwell
             {
                 case M04QiQueCupStage.OfferingCup:
                     return chinese
-                        ? "聚餐散了，栈桥上只剩几盏风灯。船身贴着桩子轻轻地磨。\n祁雀搬出一只小木箱，掀开盖子。稻草里躺着她从各个港口收来的杯子：歪嘴的，裂口的，釉色像隔夜粥的。\n她挑来挑去，挑出最丑的一只：缺了个口子的黑泥杯，杯身上还留着指印。她把它推到你面前。\n祁雀：“出海带着。丑到你想活着回来换掉它。”"
-                        : "The dinner has broken up; only a few storm lanterns are left on the jetty. The hull rubs softly against the piles.\nQi Que drags out a small crate and lifts the lid. Nested in straw are the cups she has collected from every port: crooked spouts, cracked rims, glazes the colour of day-old porridge.\nShe picks through them and draws out the ugliest: a chipped black-clay cup with the potter's fingerprints still in it. She pushes it across to you.\nQi Que: \"Take it to sea. Ugly enough that you'll want to come back alive and swap it.\"";
+                        ? "聚餐散了，栈桥上只剩几盏风灯。你和祁雀并排坐在靠岸的甲板边，脚悬在水面上。船身贴着桩子轻轻地磨。\n祁雀搬出一只小木箱，掀开盖子。稻草里躺着她从各个港口收来的杯子：歪嘴的，裂口的，釉色像隔夜粥的。\n她挑来挑去，挑出最丑的一只：缺了个口子的黑泥杯，杯身上还留着指印。她把它推到你面前。\n祁雀：“出海带着。丑到你想活着回来换掉它。”"
+                        : "The dinner has broken up; only a few storm lanterns are left on the jetty. You and Qi Que sit side by side at the edge of the moored deck, feet over the water. The hull rubs softly against the piles.\nQi Que drags out a small crate and lifts the lid. Nested in straw are the cups she has collected from every port: crooked spouts, cracked rims, glazes the color of day-old porridge.\nShe picks through them and draws out the ugliest: a chipped black-clay cup with the potter's fingerprints still in it. She pushes it across to you.\nQi Que: \"Take it to sea. Ugly enough that you'll want to come back alive and swap it.\"";
                 case M04QiQueCupStage.ChoosingReply:
                     return chinese
                         ? "你把杯子拿起来，在手里转了一圈。缺口正好在你嘴唇要碰的地方。\n祁雀抱着膝盖，等你开口。"
