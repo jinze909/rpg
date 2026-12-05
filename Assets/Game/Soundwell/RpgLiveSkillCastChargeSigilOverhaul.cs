@@ -171,7 +171,9 @@ namespace Rpg.Soundwell
             EnsureVisualHierarchy();
             boundCaster = casterTransform;
             activeColor = GetElementColor(element);
-            duration = Mathf.Max(0.10f, castDuration);
+            duration = float.IsNaN(castDuration) || float.IsInfinity(castDuration)
+                ? DefaultCastDurationSeconds
+                : Mathf.Max(0.10f, castDuration);
             elapsed = 0f;
             charging = true;
             StepCharge(0f);
@@ -191,7 +193,7 @@ namespace Rpg.Soundwell
                 return;
             }
 
-            if (deltaTime > 0f)
+            if (deltaTime > 0f && !float.IsInfinity(deltaTime))
                 elapsed += deltaTime;
 
             float t = Mathf.Clamp01(elapsed / duration);

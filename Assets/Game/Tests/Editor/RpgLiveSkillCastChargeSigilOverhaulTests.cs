@@ -62,6 +62,33 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void NonFiniteCastTimingCannotLeaveAnEndlessTelegraph()
+        {
+            var host = new GameObject("CastSigilTimingTest");
+            var caster = new GameObject("Caster");
+            try
+            {
+                var effect = host.AddComponent<RpgLiveSkillCastChargeSigilOverhaul>();
+                foreach (float duration in new[] { float.NaN, float.PositiveInfinity, float.NegativeInfinity })
+                {
+                    Assert.That(effect.StartCastCharge(caster.transform, castDuration: duration), Is.True);
+                    Assert.That(effect.IsCharging, Is.True);
+                    effect.StepCharge(float.NaN);
+                    effect.StepCharge(float.PositiveInfinity);
+                    Assert.That(effect.NormalizedProgress, Is.EqualTo(0f));
+                    effect.StepCharge(RpgLiveSkillCastChargeSigilOverhaul.DefaultCastDurationSeconds + 0.01f);
+                    Assert.That(effect.IsCharging, Is.False);
+                }
+            }
+            finally
+            {
+                Object.DestroyImmediate(caster);
+                Object.DestroyImmediate(host);
+                RpgLiveSkillCastChargeSigilOverhaul.ReleaseCachedSprites();
+            }
+        }
+
+        [Test]
         public void DestroyedCasterStopsCastChargeSafelyWithoutNullReference()
         {
             var host = new GameObject("CastSigilDespawnTest");

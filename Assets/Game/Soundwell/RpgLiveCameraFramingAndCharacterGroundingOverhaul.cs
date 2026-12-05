@@ -39,6 +39,9 @@ namespace Rpg.Soundwell
         private readonly List<RaycastResult> wheelHits = new List<RaycastResult>();
         private EventSystem wheelEventSystem;
         private PointerEventData wheelPointer;
+        private Camera desktopCamera;
+        private CinemachineCamera[] desktopVirtualCameras;
+        private float nextDesktopTopologyScan;
 
         public float ZoomMultiplier => currentZoomMultiplier;
 
@@ -70,10 +73,12 @@ namespace Rpg.Soundwell
         private void OnDisable()
         {
             SceneManager.sceneLoaded -= HandleSceneLoaded;
+            ResetDesktopTopology();
         }
 
         private void HandleSceneLoaded(Scene scene, LoadSceneMode mode)
         {
+            ResetDesktopTopology();
             AttachContactShadowsInActiveScene();
         }
 
@@ -92,7 +97,35 @@ namespace Rpg.Soundwell
 
         private void LateUpdate()
         {
-            ApplyDesktopFraming(Camera.main, Screen.width, Screen.height, currentZoomMultiplier);
+            ApplyLiveDesktopFraming(Camera.main, Screen.width, Screen.height, Time.unscaledTime);
+        }
+
+        private void ApplyLiveDesktopFraming(Camera camera, int width, int height, float now)
+        {
+            Vector2Int logical = ComputeComfortableLogicalSize(width, height, currentZoomMultiplier);
+            if (camera == null || !camera.orthographic || logical == Vector2Int.zero)
+            {
+                ResetDesktopTopology();
+                return;
+            }
+
+            // Zoom interpolation still applies every frame. As cameras are
+            // discovered separately, steady desktop frames allocate no
+            // scene-wide Cinemachine search array.
+            if (desktopVirtualCameras == null || desktopCamera != camera || now >= nextDesktopTopologyScan)
+            {
+                desktopCamera = camera;
+                desktopVirtualCameras = FindObjectsByType<CinemachineCamera>(
+                    FindObjectsInactive.Exclude, FindObjectsSortMode.None);
+                nextDesktopTopologyScan = now + ScanIntervalSeconds;
+            }
+            ApplyDesktopFraming(camera, logical, desktopVirtualCameras);
+        }
+
+        private void ResetDesktopTopology()
+        {
+            desktopCamera = null;
+            desktopVirtualCameras = null;
         }
 
         private void PollLiveZoomInput()
@@ -196,29 +229,39 @@ namespace Rpg.Soundwell
             if (logical.x <= 0 || logical.y <= 0)
                 return false;
 
+            var vcams = FindObjectsByType<CinemachineCamera>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
+            ApplyDesktopFraming(camera, logical, vcams);
+            return true;
+        }
+
+        private static void ApplyDesktopFraming(Camera camera, Vector2Int logical, CinemachineCamera[] vcams)
+        {
             int ppu = SoundwellCameraRig.PixelsPerUnit;
             var pixelCamera = camera.GetComponent<PixelPerfectCamera>();
             if (pixelCamera != null)
             {
                 ppu = Mathf.Max(1, pixelCamera.assetsPPU);
-                pixelCamera.refResolutionX = logical.x;
-                pixelCamera.refResolutionY = logical.y;
+                if (pixelCamera.refResolutionX != logical.x)
+                    pixelCamera.refResolutionX = logical.x;
+                if (pixelCamera.refResolutionY != logical.y)
+                    pixelCamera.refResolutionY = logical.y;
             }
 
             float targetOrtho = logical.y / (2f * ppu);
-            camera.orthographicSize = targetOrtho;
+            if (!Mathf.Approximately(camera.orthographicSize, targetOrtho))
+                camera.orthographicSize = targetOrtho;
 
-            CinemachineCamera[] vcams = FindObjectsByType<CinemachineCamera>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
             for (int i = 0; i < vcams.Length; i++)
             {
-                if (vcams[i] == null)
+                CinemachineCamera cameraRig = vcams[i];
+                if (cameraRig == null || !cameraRig.isActiveAndEnabled)
                     continue;
-                LensSettings lens = vcams[i].Lens;
+                LensSettings lens = cameraRig.Lens;
+                if (Mathf.Approximately(lens.OrthographicSize, targetOrtho))
+                    continue;
                 lens.OrthographicSize = targetOrtho;
-                vcams[i].Lens = lens;
+                cameraRig.Lens = lens;
             }
-
-            return true;
         }
 
         /// <summary>
