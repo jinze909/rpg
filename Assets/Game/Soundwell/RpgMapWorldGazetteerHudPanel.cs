@@ -32,6 +32,10 @@ namespace Rpg.Soundwell
         private readonly Text _statusText;
         private readonly Button _overviewTabButton;
         private readonly Button _searchTabButton;
+        private readonly Button _submitSearchButton;
+        private readonly InputField _keywordInput;
+        private readonly RectTransform _modalRect;
+        private readonly RectTransform _rowsRect;
         private readonly Button _toggleScopeButton;
         private readonly Button _toggleRouteButton;
         private readonly Button _clearSearchButton;
@@ -87,6 +91,7 @@ namespace Rpg.Soundwell
                 new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
                 Vector2.zero, new Vector2(760f, 500f),
                 new Color(0.08f, 0.09f, 0.12f, 0.96f));
+            _modalRect = (RectTransform)modal.transform;
 
             _headerText = CreateText(
                 modal.transform,
@@ -125,6 +130,16 @@ namespace Rpg.Soundwell
                     Refresh();
                 });
 
+            _keywordInput = CreateKeywordInput(modal.transform, _font);
+            _submitSearchButton = CreateActionButton(
+                modal.transform, "SubmitGazetteerSearchButton",
+                new Vector2(0.77f, 0.73f), new Vector2(0.96f, 0.79f),
+                "检索", _font, () =>
+                {
+                    if (CanClick(_submitSearchButton) && _keywordInput.IsInteractable())
+                        TrySearch(_keywordInput.text);
+                });
+
             _statusText = CreateText(
                 modal.transform,
                 "StatusLabel",
@@ -139,6 +154,7 @@ namespace Rpg.Soundwell
             rowsRect.anchorMax = new Vector2(0.96f, 0.71f);
             rowsRect.offsetMin = Vector2.zero;
             rowsRect.offsetMax = Vector2.zero;
+            _rowsRect = rowsRect;
             _rowContainer = rowsGo.transform;
 
             _toggleScopeButton = CreateActionButton(
@@ -182,6 +198,7 @@ namespace Rpg.Soundwell
                     }
 
                     _searchQuery = string.Empty;
+                    _keywordInput.SetTextWithoutNotify(string.Empty);
                     Refresh();
                 });
 
@@ -284,6 +301,7 @@ namespace Rpg.Soundwell
             }
 
             _searchQuery = keywordZh ?? string.Empty;
+            _keywordInput.SetTextWithoutNotify(_searchQuery);
             if (filterActiveMapOnly.HasValue)
             {
                 _filterActiveMapOnly = filterActiveMapOnly.Value;
@@ -335,6 +353,14 @@ namespace Rpg.Soundwell
             }
 
             ClearRows();
+            bool searching = _activeTab == RpgMapGazetteerHudTab.SearchResults;
+            _keywordInput.gameObject.SetActive(searching);
+            _submitSearchButton.gameObject.SetActive(searching);
+            _modalRect.sizeDelta = new Vector2(760f, searching ? 552f : 500f);
+            RectTransform status = _statusText.rectTransform;
+            status.anchorMin = new Vector2(0.04f, searching ? 0.67f : 0.72f);
+            status.anchorMax = new Vector2(0.96f, searching ? 0.72f : 0.79f);
+            _rowsRect.anchorMax = new Vector2(0.96f, searching ? 0.66f : 0.71f);
 
             RpgMapGrandRuntimeFacade facade = _bootstrapper.Driver.Facade;
             RpgWorldMapId activeMapId = facade.CurrentMapId;
@@ -544,6 +570,30 @@ namespace Rpg.Soundwell
             rect.sizeDelta = size;
             go.GetComponent<Image>().color = color;
             return go;
+        }
+
+        private static InputField CreateKeywordInput(Transform parent, Font font)
+        {
+            var box = CreateBox(parent, "GazetteerKeywordInput",
+                new Vector2(0.04f, 0.73f), new Vector2(0.75f, 0.79f),
+                new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero,
+                new Color(0.17f, 0.22f, 0.30f, 0.96f));
+            var input = box.AddComponent<InputField>();
+            input.targetGraphic = box.GetComponent<Image>();
+            Text placeholder = CreateText(box.transform, "KeywordPlaceholder",
+                new Vector2(0.025f, 0f), new Vector2(0.975f, 1f),
+                font, 14, TextAnchor.MiddleLeft, new Color(0.72f, 0.79f, 0.86f));
+            placeholder.text = "输入关键词，如补给箱或地名";
+            placeholder.raycastTarget = false;
+            Text value = CreateText(box.transform, "KeywordText",
+                new Vector2(0.025f, 0f), new Vector2(0.975f, 1f),
+                font, 14, TextAnchor.MiddleLeft, Color.white);
+            value.raycastTarget = false;
+            input.textComponent = value;
+            input.placeholder = placeholder;
+            input.characterLimit = 48;
+            input.lineType = InputField.LineType.SingleLine;
+            return input;
         }
 
         private static Text CreateText(
