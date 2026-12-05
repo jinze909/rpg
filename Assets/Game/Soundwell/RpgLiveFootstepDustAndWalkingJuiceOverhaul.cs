@@ -288,9 +288,8 @@ namespace Rpg.Soundwell
 
             if (deltaTime > 0f)
             {
-                float dt = Mathf.Min(deltaTime, 0.15f);
-                elapsed += dt;
-                transform.position += velocity * dt;
+                elapsed += deltaTime;
+                transform.position += velocity * deltaTime;
             }
 
             float t = Mathf.Clamp01(elapsed / RpgLiveFootstepDustAndWalkingJuiceOverhaul.DefaultPuffDuration);
@@ -314,7 +313,7 @@ namespace Rpg.Soundwell
 
         private void Update()
         {
-            StepPuff(Time.unscaledDeltaTime);
+            StepPuff(Mathf.Min(Time.unscaledDeltaTime, 0.15f));
         }
     }
 }
