@@ -150,6 +150,7 @@ namespace Rpg.Tests.Editor
                             Assert.AreEqual(60, boot.Driver.Facade.BountyAndSupply.SaltSilverBalance);
                             Assert.AreEqual(60, manager.InspectSlot(other).SaltSilverBalance);
                             Assert.IsTrue(panel.TryClickDelete(slot));
+                            Assert.IsTrue(panel.TryClickConfirmDelete());
                             Assert.IsFalse(manager.InspectSlot(slot).IsOccupied);
                         }
                     }
@@ -270,6 +271,7 @@ namespace Rpg.Tests.Editor
                     Assert.AreEqual(RpgWorldMapId.Soundwell, boot.Driver.Facade.CurrentMapId);
                     Assert.AreEqual(40, boot.Driver.Facade.BountyAndSupply.SaltSilverBalance);
                     Assert.IsTrue(panel.TryClickDelete(slot));
+                    Assert.IsTrue(panel.TryClickConfirmDelete());
                     Assert.IsFalse(storage.TryRead(key, out _));
                     Assert.IsTrue(panel.TryClickSave(slot));
                     Assert.IsTrue(storage.TryRead(key, out _));
@@ -412,8 +414,34 @@ namespace Rpg.Tests.Editor
                     Assert.AreEqual(replacement, unchanged);
                     Assert.That(panel.StatusText, Does.Contain("档位已更新"));
 
-                    // The refreshed row can still perform an intentional action.
+                    // First click is only a prompt. An external replacement
+                    // between the two buttons still cannot be removed.
                     Assert.IsTrue(panel.TryClickDelete(slot));
+                    Assert.That(panel.StatusText, Does.Contain("确定清空"));
+                    Assert.IsTrue(storage.TryRead(key, out unchanged));
+                    Assert.AreEqual(replacement, unchanged);
+                    var confirmCanvas = root.transform.Find("MapSaveSlotHudPanel").GetComponent<UnityEngine.Canvas>();
+                    SoundwellSmokeHost.CaptureStoryCanvas(confirmCanvas, "map-save-delete-confirmation-zh");
+                    replacement = ExternalReplace();
+                    Assert.IsFalse(panel.TryClickConfirmDelete());
+                    Assert.IsTrue(storage.TryRead(key, out unchanged));
+                    Assert.AreEqual(replacement, unchanged);
+                    Assert.IsTrue(panel.TryClickDelete(slot));
+                    var cancel = confirmCanvas.transform.Find("SaveSlotModalBox/CancelDeleteButton")
+                        .GetComponent<UnityEngine.UI.Button>();
+                    cancel.onClick.Invoke();
+                    Assert.IsFalse(panel.TryClickConfirmDelete());
+                    Assert.IsTrue(storage.TryRead(key, out unchanged));
+                    Assert.AreEqual(replacement, unchanged);
+                    Assert.IsTrue(panel.TryClickDelete(slot));
+                    Assert.IsTrue(panel.Hide());
+                    Assert.IsTrue(panel.Show());
+                    Assert.IsFalse(panel.TryClickConfirmDelete());
+                    Assert.IsTrue(panel.TryClickDelete(slot));
+                    var confirm = confirmCanvas.transform.Find("SaveSlotModalBox/ConfirmDeleteButton")
+                        .GetComponent<UnityEngine.UI.Button>();
+                    Assert.IsTrue(confirm.isActiveAndEnabled);
+                    confirm.onClick.Invoke();
                     Assert.IsFalse(storage.TryRead(key, out _));
                 }
             }
@@ -506,6 +534,7 @@ namespace Rpg.Tests.Editor
 
                     // Delete corrupted Slot3 cleanly via UI.
                     Assert.IsTrue(panel.TryClickDelete(RpgMapSaveSlotId.Slot3));
+                    Assert.IsTrue(panel.TryClickConfirmDelete());
                     Assert.IsFalse(panel.TryClickDelete(RpgMapSaveSlotId.Slot3));
 
                     Assert.IsTrue(panel.Hide());

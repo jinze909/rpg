@@ -80,6 +80,7 @@ namespace Rpg.Tests.Editor
 
                 // Delete Slot1 and confirm storage cleanup.
                 Assert.IsTrue(ctrl.MenuRouter.SaveSlotPanel.TryClickDelete(slot));
+                Assert.IsTrue(ctrl.MenuRouter.SaveSlotPanel.TryClickConfirmDelete());
                 Assert.IsFalse(storage.TryRead(slotKey, out _));
 
                 ctrl.MenuRouter.CloseAll();
