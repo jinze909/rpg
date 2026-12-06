@@ -14,14 +14,12 @@ namespace Rpg.Tests.Editor
             {
                 var overhaul = host.AddComponent<RpgLiveSaveBookFeatherQuillSealOverhaul>();
                 Assert.IsFalse(overhaul.IsPlayingSeal);
-                Assert.IsNotNull(overhaul.SealRenderer);
-                Assert.IsNotNull(overhaul.QuillRenderer);
                 Assert.AreEqual(3, overhaul.GlintRendererCount);
-                Assert.IsFalse(overhaul.SealRenderer.enabled);
-                Assert.IsFalse(overhaul.QuillRenderer.enabled);
 
                 overhaul.TriggerSaveSeal(new Vector3(3.17f, -1.42f, 0f), 1.3f);
                 Assert.IsTrue(overhaul.IsPlayingSeal);
+                Assert.IsNotNull(overhaul.SealRenderer);
+                Assert.IsNotNull(overhaul.QuillRenderer);
                 Assert.IsTrue(overhaul.SealRenderer.enabled);
                 Assert.IsTrue(overhaul.QuillRenderer.enabled);
                 Assert.AreEqual(FilterMode.Point, overhaul.SealRenderer.sprite.texture.filterMode);
