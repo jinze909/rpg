@@ -183,6 +183,67 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void ConfirmedAtlasRestShowsRecoveryInTheLiveWorldAndClearsOnTravel()
+        {
+            var host = new GameObject("live atlas rest");
+            var cameraRoot = new GameObject("camp rest world camera");
+            var camera = cameraRoot.AddComponent<Camera>();
+            var ctrl = host.AddComponent<RpgMapPlayModeController>();
+            camera.orthographic = true;
+            camera.orthographicSize = 4f;
+            camera.clearFlags = CameraClearFlags.SolidColor;
+            camera.backgroundColor = new Color(0.03f, 0.05f, 0.08f);
+            camera.transform.position = new Vector3(0f, 0f, -10f);
+            try
+            {
+                ctrl.Initialize(overrideMap: RpgWorldMapId.Soundwell, followCamera: camera,
+                    saveStorage: new RpgMapInMemorySaveSlotStorage());
+                Assert.That(ctrl.MenuRouter.OpenModal(RpgMapModalKind.WorldAtlas), Is.True);
+                ctrl.MenuRouter.CloseAll();
+                Assert.That(ctrl.Bootstrapper.Driver.GetComponentInChildren<RpgLiveInnRestRecoveryZzzOverhaul>(), Is.Null,
+                    "Opening and closing the atlas without a rest cannot start feedback.");
+
+                Assert.That(ctrl.MenuRouter.OpenModal(RpgMapModalKind.WorldAtlas), Is.True);
+                var rest = host.transform
+                    .Find("MapPlayModeUiRoot/MapAtlasHudPanel/AtlasModalBox/CampRestButton").GetComponent<Button>();
+                Assert.That(rest.IsInteractable(), Is.True);
+                rest.onClick.Invoke();
+                Assert.That(ctrl.SaveSlotManager.InspectSlot(RpgMapSaveSlotId.AutoSave).IsOccupied, Is.True);
+                Assert.That(ctrl.Bootstrapper.Driver.GetComponentInChildren<RpgLiveInnRestRecoveryZzzOverhaul>(), Is.Null,
+                    "Defer recovery until the player can see the world again.");
+                var clear = CaptureCoastCamera(camera, "map-camp-rest-world-before-feedback");
+                ctrl.MenuRouter.CloseAll();
+                var effect = ctrl.Bootstrapper.Driver.GetComponentInChildren<RpgLiveInnRestRecoveryZzzOverhaul>();
+                Assert.That(effect, Is.Not.Null);
+                Assert.That(effect.IsRestEffectActive, Is.True);
+                effect.AdvanceRestRecovery(0.43f);
+                var highlighted = CaptureCoastCamera(camera, "map-camp-rest-world-recovered");
+                if (clear != null && highlighted != null)
+                {
+                    int changed = 0;
+                    for (int i = 0; i < clear.Length; i++)
+                    {
+                        Color32 before = clear[i], after = highlighted[i];
+                        if (Mathf.Abs(after.r - before.r) + Mathf.Abs(after.g - before.g) + Mathf.Abs(after.b - before.b) > 12)
+                            changed++;
+                    }
+                    Assert.That(changed, Is.GreaterThan(15), "The actual world camera must show the recovery glyphs.");
+                    Assert.That(changed, Is.LessThan(clear.Length / 10), "The effect cannot obscure the world.");
+                }
+
+                Assert.That(ctrl.Bootstrapper.Driver.SwitchMap(RpgWorldMapId.MineCamp), Is.True);
+                effect.AdvanceRestRecovery(0.01f);
+                Assert.That(effect.IsRestEffectActive, Is.False);
+            }
+            finally
+            {
+                ctrl.Shutdown();
+                Object.DestroyImmediate(cameraRoot);
+                Object.DestroyImmediate(host);
+            }
+        }
+
+        [Test]
         public void AllFourRegions_PlayModeControllerWeatherOverrideAndCampRestAutosavePersist()
         {
             IReadOnlyList<RpgExpandedMapSpec> specs = RpgExpandedWorldScale.AllSpecs;
