@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using NUnit.Framework;
 using Rpg.Soundwell;
 using UnityEngine;
@@ -11,7 +12,7 @@ namespace Rpg.Tests.Editor
     public sealed class RpgMapSaveSlotHudPanelTests
     {
         [UnityTest]
-        public System.Collections.IEnumerator SaveBookFocusStartsInThePanelAndDeleteOrOverwriteDefaultsToCancel()
+        public IEnumerator SaveBookFocusStartsInThePanelAndDeleteOrOverwriteDefaultsToCancel()
         {
             // EventSystem only registers enabled instances in the live player
             // lifecycle. Creating one during an EditMode [Test] does not do that.
@@ -57,6 +58,10 @@ namespace Rpg.Tests.Editor
                     Assert.That(panel.TryClickDelete(slot), Is.True);
                     var cancelDelete = events.currentSelectedGameObject.GetComponent<Button>();
                     Assert.That(cancelDelete.name, Is.EqualTo("CancelDeleteButton"));
+                    Assert.That(cancelDelete.targetGraphic.canvasRenderer.GetColor(),
+                        Is.EqualTo(cancelDelete.colors.selectedColor));
+                    Assert.That(cancelDelete.colors.selectedColor,
+                        Is.Not.EqualTo(cancelDelete.colors.normalColor));
                     Assert.That(cancelDelete.FindSelectableOnLeft().name, Is.EqualTo("ConfirmDeleteButton"));
                     Assert.That(cancelDelete.FindSelectableOnDown(), Is.Null);
                     var canvas = root.transform.Find("MapSaveSlotHudPanel").GetComponent<Canvas>();
@@ -69,6 +74,8 @@ namespace Rpg.Tests.Editor
                     Assert.That(panel.TryClickSave(slot), Is.True);
                     var cancelOverwrite = events.currentSelectedGameObject.GetComponent<Button>();
                     Assert.That(cancelOverwrite.name, Is.EqualTo("CancelOverwriteButton"));
+                    Assert.That(cancelOverwrite.targetGraphic.canvasRenderer.GetColor(),
+                        Is.EqualTo(cancelOverwrite.colors.selectedColor));
                     Assert.That(cancelOverwrite.FindSelectableOnLeft().name, Is.EqualTo("ConfirmOverwriteButton"));
                     SoundwellSmokeHost.CaptureStoryCanvas(canvas, "map-save-book-overwrite-cancel-focus");
                     Assert.That(ExecuteEvents.Execute(cancelOverwrite.gameObject, new BaseEventData(events),

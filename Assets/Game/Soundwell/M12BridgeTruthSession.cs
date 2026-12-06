@@ -24,6 +24,7 @@ namespace Rpg.Soundwell
         public bool M03SecrecyPromised { get; }
         public bool ShenLiParticipating { get; }
         public bool LinSuEligible { get; }
+        public M02BridgeEvidence PreviouslyObservedEvidence { get; }
         public M12LuConfrontationReply? LuReply { get; private set; }
         public M12StatementFlags StatementsHeard { get; private set; } = M12StatementFlags.None;
         public bool LinSuEchoHeard { get; private set; }
@@ -35,12 +36,14 @@ namespace Rpg.Soundwell
             bool m03PriorConfession,
             bool m03SecrecyPromised,
             bool shenLiParticipating,
-            bool linSuEligible)
+            bool linSuEligible,
+            M02BridgeEvidence previouslyObservedEvidence)
         {
             M03PriorConfession = m03PriorConfession;
             M03SecrecyPromised = m03PriorConfession && m03SecrecyPromised;
             ShenLiParticipating = shenLiParticipating;
             LinSuEligible = linSuEligible;
+            PreviouslyObservedEvidence = previouslyObservedEvidence;
         }
 
         public static bool TryCreateFromSavedFacts(
@@ -64,11 +67,13 @@ namespace Rpg.Soundwell
                     getInt, out bool rc01Completed))
                 return false;
 
+            M02BridgeEvidenceFacts.TryRead(getInt, out M02BridgeEvidence observed);
             session = new M12BridgeTruthSession(
                 m03PriorConfession,
                 m03SecrecyPromised,
                 shenLiParticipating,
-                rc01Completed && linSuPresent);
+                rc01Completed && linSuPresent,
+                observed);
             return true;
         }
 

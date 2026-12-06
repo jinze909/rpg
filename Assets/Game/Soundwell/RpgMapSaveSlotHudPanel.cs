@@ -634,12 +634,18 @@ namespace Rpg.Soundwell
             rect.anchorMax = anchorMax;
             rect.offsetMin = Vector2.zero;
             rect.offsetMax = Vector2.zero;
-            go.GetComponent<Image>().color = interactable
-                ? new Color(0.22f, 0.30f, 0.40f, 0.95f)
-                : new Color(0.16f, 0.17f, 0.20f, 0.68f);
-
+            var image = go.GetComponent<Image>();
+            image.color = Color.white;
             var btn = go.GetComponent<Button>();
             btn.interactable = interactable;
+            btn.targetGraphic = image;
+            ColorBlock tint = SoundwellUiTheme.ButtonTint(new Color(0.22f, 0.30f, 0.40f, 0.95f));
+            tint.disabledColor = new Color(0.16f, 0.17f, 0.20f, 0.68f);
+            // Modal focus must be visible immediately, even on the first
+            // frame that Cancel becomes the safe default.
+            tint.fadeDuration = 0f;
+            btn.colors = tint;
+            image.canvasRenderer.SetColor(interactable ? tint.normalColor : tint.disabledColor);
             if (onClick != null)
             {
                 btn.onClick.AddListener(() =>

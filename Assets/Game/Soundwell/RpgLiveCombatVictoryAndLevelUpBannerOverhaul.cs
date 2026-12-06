@@ -38,8 +38,6 @@ namespace Rpg.Soundwell
         private float _elapsed;
         private float _duration = DefaultDurationSeconds;
         private Vector3 _anchorPosition;
-        private bool _wasDirectCombatActive;
-        private float _pollTimer;
 
         public static RpgLiveCombatVictoryAndLevelUpBannerOverhaul Instance => s_instance;
         public bool IsCelebrationActive => _active;
@@ -319,8 +317,6 @@ namespace Rpg.Soundwell
 
         private void HandleSceneLoaded(Scene scene, LoadSceneMode mode)
         {
-            _wasDirectCombatActive = false;
-            _pollTimer = 0f;
             StopCelebration();
         }
 
@@ -393,11 +389,6 @@ namespace Rpg.Soundwell
 
         private void Update()
         {
-            if (Application.isPlaying)
-            {
-                PollDirectCombatCompletion(Time.unscaledDeltaTime);
-            }
-
             if (_active)
             {
                 AdvanceCelebration(Time.unscaledDeltaTime);
@@ -420,37 +411,6 @@ namespace Rpg.Soundwell
             }
 
             ApplyFrame(normalized);
-        }
-
-        private void PollDirectCombatCompletion(float deltaTime)
-        {
-            _pollTimer -= deltaTime;
-            if (_pollTimer > 0f)
-            {
-                return;
-            }
-
-            _pollTimer = 0.12f;
-
-            var mover = FindFirstObjectByType<PartyMovement2D>();
-            var trial = mover != null ? FindFirstObjectByType<TrialFlowController>() : null;
-            bool validPair = mover != null && trial != null && trial.gameObject.scene == mover.gameObject.scene;
-
-            if (!validPair)
-            {
-                _wasDirectCombatActive = false;
-                return;
-            }
-
-            bool directBattleActive = trial.DirectCombatStarted && !trial.DirectCombatComplete;
-            if (_wasDirectCombatActive && trial.DirectCombatComplete)
-            {
-                _wasDirectCombatActive = false;
-                TriggerVictoryCelebration(mover.transform.position);
-                return;
-            }
-
-            _wasDirectCombatActive = directBattleActive;
         }
 
         private void ApplyFrame(float t)
