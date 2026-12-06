@@ -224,8 +224,18 @@ namespace Rpg.Tests.Editor
                     Assert.That(view.Body.text, Does.Contain("families who ask can consult"));
                     Assert.That(view.Body.text, Does.Contain("existing relief reviews continue"));
                     Assert.That(view.Body.text, Does.Contain("cannot be revoked"));
+                    Assert.That(view.PublishTruthButton.GetComponentInChildren<UnityEngine.UI.Text>().text,
+                        Is.EqualTo("Publish verified evidence"));
+                    Assert.That(view.SealTruthButton.GetComponentInChildren<UnityEngine.UI.Text>().text,
+                        Is.EqualTo("Seal undisclosed material"));
+                    view.Pager.FinishAll();
+                    SoundwellSmokeHost.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(), "m12-bridge-disclosure-choice-context-en");
                     SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
                     Assert.That(view.Body.text, Does.Contain("只收存未披露的材料"));
+                    Assert.That(view.PublishTruthButton.GetComponentInChildren<UnityEngine.UI.Text>().text,
+                        Is.EqualTo("公开已核实的材料"));
+                    Assert.That(view.SealTruthButton.GetComponentInChildren<UnityEngine.UI.Text>().text,
+                        Is.EqualTo("封存未公开的材料"));
                     view.Pager.FinishAll();
                     SoundwellSmokeHost.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(), "m12-bridge-disclosure-choice-context");
                 }
