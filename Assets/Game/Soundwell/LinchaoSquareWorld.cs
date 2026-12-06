@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Unity.Profiling;
 using UnityEngine;
 using UnityEngine.Rendering.Universal;
+using UnityEngine.Tilemaps;
 
 namespace Rpg.Soundwell
 {
@@ -577,7 +578,33 @@ namespace Rpg.Soundwell
             SoundwellDialoguePager.LineShown += OnLineShown;
             // Waves on the quay and a sea breeze over the festival.
             harborDay = AddAmbience(RpgAmbience.HarborDay(2401), DayAmbienceVolume);
+            BuildSouthernWaterBackdrop();
             BuildCrowd();
+        }
+
+        // The authored map ends in deep water. A portrait shot at Qi Que's
+        // warehouse sees below that edge, so continue the same animated sea on
+        // a separate, noncolliding renderer. Do not expand the gameplay map.
+        private void BuildSouthernWaterBackdrop()
+        {
+            const int depth = 16;
+            const string water = "water_deep";
+            if (Map.Width <= 0 || RpgStageMap.GroundGroup(Map.GroundCode(0, 0)) != water)
+                return;
+            for (int x = 1; x < Map.Width; x++)
+                if (RpgStageMap.GroundGroup(Map.GroundCode(x, 0)) != water)
+                    return;
+
+            Tilemap backdrop = NewTilemap(GroundTilemap.transform.parent,
+                ObjectPrefix + " south sea backdrop", GroundOrder - 1);
+            Tile tile = AnimatedGroupTile(water, backdrop);
+            if (tile == null)
+                return;
+
+            var tiles = new TileBase[Map.Width * depth];
+            for (int i = 0; i < tiles.Length; i++)
+                tiles[i] = tile;
+            backdrop.SetTilesBlock(new BoundsInt(0, -depth, 0, Map.Width, depth, 1), tiles);
         }
 
         // Festival-goers and vendors at the map's crowd and vendor markers,
