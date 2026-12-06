@@ -159,7 +159,7 @@ namespace Rpg.Tests.Editor
                 ReachTwoHomesTalk(view);
 
                 view.TalkLinSuButton.onClick.Invoke();
-                Assert.That(view.Body.text, Does.Contain("紧绷防备"));
+                Assert.That(view.Body.text, Does.Contain("林素：").And.Contain("鞋底"));
                 view.TalkQiuniangButton.onClick.Invoke();
                 view.RestoreLivingButton.onClick.Invoke();
 
@@ -200,7 +200,7 @@ namespace Rpg.Tests.Editor
                 ReachTwoHomesTalk(view);
 
                 view.TalkQiuniangButton.onClick.Invoke();
-                Assert.That(view.Body.text, Does.Contain("平静释然"));
+                Assert.That(view.Body.text, Does.Contain("秋娘：").And.Contain("油纸包"));
                 view.TalkLinSuButton.onClick.Invoke();
                 view.NewReturneeNameButton.onClick.Invoke();
 
