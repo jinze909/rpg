@@ -397,6 +397,9 @@ namespace Rpg.Soundwell
                 new Vector2(0.02f, 0.50f), new Vector2(0.76f, 0.97f),
                 _font, 20, TextAnchor.MiddleLeft,
                 Color.white);
+            // Unity's CJK line metrics can exceed a half-row even when the glyph ink fits.
+            // Keep each line visible; the row anchors still separate their centers.
+            text.verticalOverflow = VerticalWrapMode.Overflow;
             text.text = label;
             Text detailText = CreateText(
                 rowGo.transform,
@@ -404,6 +407,7 @@ namespace Rpg.Soundwell
                 new Vector2(0.02f, 0.05f), new Vector2(0.76f, 0.47f),
                 _font, 16, TextAnchor.MiddleLeft,
                 new Color(0.78f, 0.85f, 0.91f, 1f));
+            detailText.verticalOverflow = VerticalWrapMode.Overflow;
             detailText.text = details;
 
             Button btn = CreateActionButton(
