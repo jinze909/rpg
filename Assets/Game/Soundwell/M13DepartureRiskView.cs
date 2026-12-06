@@ -151,38 +151,40 @@ namespace Rpg.Soundwell
                 routeCLabel.font = font;
 
             heading.text = zh
-                ? "回澜关前 · 进场路线与风险确认"
-                : "BEFORE HUILAN PASS · APPROACH ROUTE & RISK GATE";
+                ? "出发以前 · 祁雀的海图桌"
+                : "BEFORE WE SAIL · QI QUE'S CHART TABLE";
 
-            string prepState = session.SafetyPreparationComplete
-                ? (zh ? "接应已齐备（阿鸢安全）" : "Prep complete (A Yuan safe)")
-                : (zh ? "接应不足" : "Prep incomplete");
-            string bellState = session.ThreeBellReverseSignalAgreed
-                ? (zh ? "三声钟反号已约定" : "3-bell reverse signal agreed")
-                : (zh ? "三声钟未约定" : "3-bell signal not set");
-            string consentState = session.ExplicitHighRiskConsent
-                ? (zh ? "已独立确认高风险" : "High-risk consent recorded")
-                : (session.QiQueWarningGiven
-                    ? (zh ? "祁雀已发出风险警告" : "Qi Que warned of risk")
-                    : (zh ? "未确认高风险" : "No risk consent"));
+            // What the chart table shows tonight, told by the people at it.
+            string riskLine;
+            if (session.SafetyPreparationComplete)
+                riskLine = zh
+                    ? "六项准备都核完了。钟楼的信号绳、运渠口的闸，谁去守，背后都有人手和接应船，阿鸢能平安回来。"
+                    : "All six preparations are checked. Whoever holds the bell-tower rope or the canal gate has crews and relief boats behind them, and A Yuan will come back safe.";
+            else if (!session.QiQueWarningGiven)
+                riskLine = zh
+                    ? "海图上，钟楼的信号绳和运渠口的那道闸，还没有人能接应。白天进广场的路走得通；另外两条，得先把人手和接应补齐。"
+                    : "On the chart, nobody can yet back up the bell-tower signal rope or the canal gate. The daytime road through the square is open; the other two need crews and relief boats first.";
+            else if (!session.ExplicitHighRiskConsent)
+                riskLine = zh
+                    ? "祁雀：“这两处，我的人里会有人回不来。”阿鸢靠在门框上：“这趟回来我要把第三段唱完。”\n接应不齐就让他去守，他可能重伤离船，也可能再也回不来。"
+                    : "Qi Que: \"At those two places, some of my people won't come back.\" A Yuan: \"I'll finish the third verse.\"\nWithout full backup, A Yuan may leave the ship badly injured, or never return.";
+            else
+                riskLine = zh
+                    ? "你对祁雀说你听明白了：接应不齐，阿鸢去守，他可能重伤离船，也可能再也回不来。祁雀没有再说什么，在名册上做了个记号。"
+                    : "You have told Qi Que you understand: without full backup, A Yuan may leave the ship badly injured, or never return. She makes a mark in her roster.";
+            string bellLine = session.ThreeBellReverseSignalAgreed
+                ? (zh ? "三声钟改作“开门”的暗号，已经告诉了船队和关里接应的人。"
+                      : "Three bells now mean \"open the gate,\" and the convoy and your people inside the pass know it.")
+                : (zh ? "三声钟的新暗号还没告诉船队和关里的人；夜里去夺钟楼之前，得先约好。"
+                      : "No one in the convoy or the pass knows a three-bell \"open\" signal yet; agree on one before any night move.");
+            summary.text = riskLine + "\n" + bellLine;
 
-            string riskGuidance = !session.SafetyPreparationComplete && session.QiQueWarningGiven
-                ? (zh
-                    ? "接应不足：阿鸢可能重伤离船，或再也回不来。先补齐接应，或明确接受后果再走 B/C。"
-                    : "With incomplete prep, A Yuan may leave badly injured or never return. Complete prep or accept that risk before B/C.")
-                : (zh
-                    ? "路线 B/C 须先补齐接应，或在祁雀警告后独立确认阿鸢高风险哨位方可启程。"
-                    : "Route B/C require complete prep or explicit high-risk consent after Qi Que's warning.");
-            summary.text = zh
-                ? $"状态：{prepState}  ｜  {bellState}  ｜  {consentState}\n{riskGuidance}"
-                : $"Status: {prepState}  |  {bellState}  |  {consentState}\n{riskGuidance}";
-
-            completePrepLabel.text = zh ? "补齐人手与接应" : "Complete safety prep";
-            agreeThreeBellsLabel.text = zh ? "约定三声钟反号" : "Agree 3-bell signal";
-            acceptRiskConsentLabel.text = zh ? "独立确认阿鸢高风险" : "Accept A Yuan risk";
-            routeALabel.text = zh ? "启程：路线 A（监督移交）" : "Depart: Route A (Civilian)";
-            routeBLabel.text = zh ? "启程：路线 B（夜夺钟楼）" : "Depart: Route B (Bell Tower)";
-            routeCLabel.text = zh ? "启程：路线 C（旧运渠夜航）" : "Depart: Route C (Old Canal)";
+            completePrepLabel.text = zh ? "先回港补齐人手和接应" : "Shore up crews and relief boats";
+            agreeThreeBellsLabel.text = zh ? "把三声钟约成“开门”暗号" : "Make three bells mean 'open'";
+            acceptRiskConsentLabel.text = zh ? "“我明白，让阿鸢去守。”" : "\"I understand. Let A Yuan hold it.\"";
+            routeALabel.text = zh ? "白天进广场（监督移交）" : "By day, through the square";
+            routeBLabel.text = zh ? "夜里夺钟楼" : "By night, take the bell tower";
+            routeCLabel.text = zh ? "旧运渠夜航，绕去镜湾" : "Night run up the old canal";
 
             bool open = !session.IsDeparted && !submitting;
             completePrepButton.gameObject.SetActive(!session.IsDeparted);
