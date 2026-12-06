@@ -16,7 +16,8 @@ namespace Rpg.Tests.Editor
 
         internal static void SeedM15WithCompletedRC01AndST02(Dictionary<string, int> values,
             ST02BidMode lanternBidMode = ST02BidMode.JointBidWithWrittenTerms,
-            RC02Resolution? borrowedName = null)
+            RC02Resolution? borrowedName = null,
+            M15SteleInscription inscription = M15SteleInscription.KeepOriginal)
         {
             Func<string, int> read = Reader(values);
             Action<string, int> write = (k, v) => values[k] = v;
@@ -81,7 +82,7 @@ namespace Rpg.Tests.Editor
                 M15RollCallReader.Protagonist,
                 M15FinalIdentityResponse.PublicTrueName,
                 M15PensionClosure.StoppedAndReconciled,
-                M15SteleInscription.KeepOriginal,
+                inscription,
                 consentedVerifiedNamesCount: 0,
                 xiaoqiCalledByNumberSeventyTwo: false), read, write), Is.True);
         }
