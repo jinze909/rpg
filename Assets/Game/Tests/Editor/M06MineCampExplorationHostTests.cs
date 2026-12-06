@@ -118,7 +118,11 @@ namespace Rpg.Tests.Editor
                     Assert.That(host.PromptBanner.text, Is.Not.Empty);
                     Assert.That(host.MinimapHud.ActiveBeaconCount, Is.EqualTo(5));
                     var minimapCanvas = host.MinimapHud.Panel.GetComponentInParent<Canvas>();
+                    // Move the player dot away from the pump dot for the two images.
+                    // The actual interaction checks below still take place at the pump.
+                    Assert.That(host.TryPlaceAtWalkableTile(new Vector2Int(42, 12)), Is.True);
                     SoundwellSmokeHost.CaptureStoryCanvas(minimapCanvas, "m06-pump-minimap-available");
+                    Assert.That(host.TryPlaceAtWalkableTile(new Vector2Int(54, 36)), Is.True);
 
                     int savedAnswer = read(M05LettersFacts.DecisionKey);
                     values[M05LettersFacts.DecisionKey] = 999;
@@ -126,7 +130,9 @@ namespace Rpg.Tests.Editor
                     Assert.That(host.FindNearbyInteractableTriggerId(), Is.Null);
                     Assert.That(host.PromptBanner.text, Is.Empty);
                     Assert.That(host.MinimapHud.ActiveBeaconCount, Is.EqualTo(4));
+                    Assert.That(host.TryPlaceAtWalkableTile(new Vector2Int(42, 12)), Is.True);
                     SoundwellSmokeHost.CaptureStoryCanvas(minimapCanvas, "m06-pump-minimap-unavailable");
+                    Assert.That(host.TryPlaceAtWalkableTile(new Vector2Int(54, 36)), Is.True);
                     Assert.That(host.TryInteractAtCurrentPosition(), Is.False);
                     Assert.That(host.IsDialogueOpen, Is.False);
                     Assert.That(read(M05LettersFacts.DecisionKey), Is.EqualTo(999));
