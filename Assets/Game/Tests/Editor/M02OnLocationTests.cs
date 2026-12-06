@@ -19,9 +19,9 @@ namespace Rpg.Tests.Editor
     // down to the ferry warehouse on the west quay (the old bridge keeper,
     // in the afternoon), to the archive behind the office at dusk, round to
     // the lit front hall, and at night back to the dock warehouse (Qi Que).
-    // Every conversation plays in the dark dialogue box over the town, and
-    // the player and the person they talk to stay clear of the box, the
-    // nameplate and the choice column.
+    // Every conversation plays in the dark dialogue box over the town. The
+    // player, conversation partner, speaking door and its building stay in
+    // frame and clear of the box, nameplate and choice column.
     public sealed class M02OnLocationTests
     {
         private static readonly string[] M02Markers =
@@ -360,6 +360,8 @@ namespace Rpg.Tests.Editor
                     new[] { desk.LeaveButton }, 5);
                 AssertInBox(authored, box, desk.Dialogue.transform, desk.StageIcon.transform);
                 AssertCastInFreeBand(world, new[] { player, hanQiao }, box, nameplate, column, "harbor office");
+                AssertDoorAndBuildingInFreeBand(world, M02HarborTown.HarborOfficeDoorMarker,
+                    MapProp(world, "han_house", 50, 29), box, nameplate, column, "harbor office");
                 // The opening carries Han Qiao's abacus and the Mirror Bay warrant.
                 Assert.That(desk.Dialogue.text, Does.Contain("abacus"));
                 Assert.That(desk.Dialogue.text, Does.Contain("ransom warrant from Mirror Bay"));
@@ -382,11 +384,17 @@ namespace Rpg.Tests.Editor
                 desk.LayoutForViewportAspect(4f / 3f);
                 AssertCastInFreeBand(world, new[] { player, hanQiao }, box, nameplate, column,
                     "harbor office 4:3", width: 960, height: 720);
+                AssertDoorAndBuildingInFreeBand(world, M02HarborTown.HarborOfficeDoorMarker,
+                    MapProp(world, "han_house", 50, 29), box, nameplate, column,
+                    "harbor office 4:3", width: 960, height: 720);
                 SoundwellSmokeHost.CaptureWorldWithCanvas(world, deskCanvas,
                     "m02-harbor-office-on-location-4x3-zh", 960, 720);
                 // 960x2134 is a phone-shaped 9:20 logical canvas at reference width.
                 desk.LayoutForViewportAspect(960f / 2134f);
                 AssertCastInFreeBand(world, new[] { player, hanQiao }, box, nameplate, column,
+                    "harbor office portrait", width: 960, height: 2134);
+                AssertDoorAndBuildingInFreeBand(world, M02HarborTown.HarborOfficeDoorMarker,
+                    MapProp(world, "han_house", 50, 29), box, nameplate, column,
                     "harbor office portrait", width: 960, height: 2134);
                 Assert.That(deskPager.HasMorePages, Is.True, "The Chinese opening still has unread pages.");
                 AssertAnswersInColumn(authored, box, ChoiceColumn(1), "M02 harbor desk choice panel",
@@ -404,6 +412,9 @@ namespace Rpg.Tests.Editor
                 SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
                 desk.LayoutForViewportAspect(21f / 9f);
                 AssertCastInFreeBand(world, new[] { player, hanQiao }, box, nameplate, column,
+                    "harbor office 21:9", width: 1260, height: 540);
+                AssertDoorAndBuildingInFreeBand(world, M02HarborTown.HarborOfficeDoorMarker,
+                    MapProp(world, "han_house", 50, 29), box, nameplate, column,
                     "harbor office 21:9", width: 1260, height: 540);
                 SoundwellSmokeHost.CaptureWorldWithCanvas(world, deskCanvas,
                     "m02-harbor-office-on-location-21x9-en", 1260, 540);
@@ -475,6 +486,8 @@ namespace Rpg.Tests.Editor
                 SpriteRenderer keeper = world.ResidentAt(M02HarborTown.BridgeKeeperMarker);
                 Assert.That(keeper, Is.Not.Null);
                 AssertCastInFreeBand(world, new[] { player, keeper }, box, nameplate, column, "ferry warehouse");
+                AssertDoorAndBuildingInFreeBand(world, M02HarborTown.FerryWarehouseDoorMarker,
+                    MapProp(world, "house_d", 22, 14), box, nameplate, column, "ferry warehouse");
                 Assert.That(inquiry.ContinueButton.GetComponentInChildren<Text>().text,
                     Is.EqualTo("Walk to the harbor archive"));
                 Canvas inquiryCanvas = root.transform.Find("M02 bridge evidence canvas").GetComponent<Canvas>();
@@ -515,6 +528,8 @@ namespace Rpg.Tests.Editor
                 SpriteRenderer clerk = world.ResidentAt(M02HarborTown.ArchiveClerkMarker);
                 Assert.That(clerk, Is.Not.Null);
                 AssertCastInFreeBand(world, new[] { player, clerk }, box, nameplate, column, "archive");
+                AssertDoorAndBuildingInFreeBand(world, M02HarborTown.ArchiveDoorMarker,
+                    MapProp(world, "house_a", 56, 40), box, nameplate, column, "archive");
                 AssertInBox(authored, box, inquiry.Narrative.transform, inquiry.ContinueButton.transform);
                 SoundwellSmokeHost.CaptureStoryCanvas(inquiryCanvas, "m02-archive-dusk-on-location");
 
@@ -549,6 +564,8 @@ namespace Rpg.Tests.Editor
                 AssertAnswersInColumn(authored, box, column, "M02 missing-return choice panel",
                     new[] { review.RequestButton }, 2);
                 AssertCastInFreeBand(world, new[] { player, hanQiao }, box, nameplate, column, "front hall");
+                AssertDoorAndBuildingInFreeBand(world, M02HarborTown.HarborOfficeDoorMarker,
+                    MapProp(world, "han_house", 50, 29), box, nameplate, column, "front hall");
                 AssertInBox(authored, box, review.Narrative.transform, review.LeaveButton.transform,
                     review.DocumentIcon.transform);
                 review.RequestButton.onClick.Invoke();
@@ -580,6 +597,8 @@ namespace Rpg.Tests.Editor
                 box = AssertDarkPanel(authored, "M02 Qi Que dialogue box");
                 nameplate = Relative(authored, authored.Find("M02 Qi Que nameplate"));
                 AssertCastInFreeBand(world, new[] { player, qiQue }, box, nameplate, null, "Qi Que's warehouse");
+                AssertDoorAndBuildingInFreeBand(world, M02HarborTown.QiQueWarehouseDoorMarker,
+                    MapProp(world, "warehouse", 78, 14), box, nameplate, null, "Qi Que's warehouse");
                 AssertInBox(authored, box, night.Dialogue.transform, night.ProgressButton.transform);
                 Assert.That(night.Dialogue.text, Does.Contain("osmanthus cake"));
                 Canvas warehouseCanvas = root.transform.Find("M02 Qi Que warehouse canvas").GetComponent<Canvas>();
@@ -590,6 +609,9 @@ namespace Rpg.Tests.Editor
                 box = AssertDarkPanel(authored, "M02 Qi Que dialogue box");
                 nameplate = Relative(authored, authored.Find("M02 Qi Que nameplate"));
                 AssertCastInFreeBand(world, new[] { player, qiQue }, box, nameplate, null,
+                    "Qi Que's warehouse 4:3", width: 960, height: 720);
+                AssertDoorAndBuildingInFreeBand(world, M02HarborTown.QiQueWarehouseDoorMarker,
+                    MapProp(world, "warehouse", 78, 14), box, nameplate, null,
                     "Qi Que's warehouse 4:3", width: 960, height: 720);
                 AssertInBox(authored, box, night.Dialogue.transform, night.ProgressButton.transform);
                 Assert.That(night.Dialogue.text, Does.Not.Contain("osmanthus cake"));
@@ -602,12 +624,18 @@ namespace Rpg.Tests.Editor
                 nameplate = Relative(authored, authored.Find("M02 Qi Que nameplate"));
                 AssertCastInFreeBand(world, new[] { player, qiQue }, box, nameplate, null,
                     "Qi Que's warehouse 21:9", width: 1260, height: 540);
+                AssertDoorAndBuildingInFreeBand(world, M02HarborTown.QiQueWarehouseDoorMarker,
+                    MapProp(world, "warehouse", 78, 14), box, nameplate, null,
+                    "Qi Que's warehouse 21:9", width: 1260, height: 540);
                 AssertInBox(authored, box, night.Dialogue.transform, night.ProgressButton.transform);
                 SoundwellSmokeHost.CaptureWorldWithCanvas(world, warehouseCanvas,
                     "m02-qi-que-night-on-location-21x9-en", 1260, 540);
 
                 night.LayoutForViewportAspect(960f / 2134f);
                 AssertCastInFreeBand(world, new[] { player, qiQue }, box, nameplate, null,
+                    "Qi Que's warehouse portrait", width: 960, height: 2134);
+                AssertDoorAndBuildingInFreeBand(world, M02HarborTown.QiQueWarehouseDoorMarker,
+                    MapProp(world, "warehouse", 78, 14), box, nameplate, null,
                     "Qi Que's warehouse portrait", width: 960, height: 2134);
                 AssertInBox(authored, box, night.Dialogue.transform, night.ProgressButton.transform);
                 SoundwellSmokeHost.CaptureWorldWithCanvas(world, warehouseCanvas,
@@ -1082,6 +1110,53 @@ namespace Rpg.Tests.Editor
                 2f * SoundwellUiTheme.DialogueBorderWidth * Vector2.one;
             Vector2 centre = SoundwellUiTheme.ChoiceColumnPosition(count);
             return new Rect(centre - size * 0.5f, size);
+        }
+
+        // Find an authored map prop by its stable sprite name and cell pivot.
+        private static SpriteRenderer MapProp(LinchaoSquareWorld world, string propName, int x, int y)
+        {
+            Vector2 pivot = new Vector2(x + 0.5f, y);
+            return world.WorldRoot.GetComponentsInChildren<SpriteRenderer>(true)
+                .Single(renderer => renderer.gameObject.name == "Linchao prop " + propName &&
+                    Vector2.Distance((Vector2)renderer.transform.localPosition, pivot) < 0.001f);
+        }
+
+        // The player and speaker are not enough: the door they meet at and
+        // the actual building must remain visible outside the dialogue UI.
+        private static void AssertDoorAndBuildingInFreeBand(LinchaoSquareWorld world, string doorMarker,
+            SpriteRenderer building, Rect box, Rect nameplate, Rect? column, string beat,
+            int width = 960, int height = 540)
+        {
+            Assert.That(building, Is.Not.Null, beat + " building");
+            Assert.That(building.sprite, Is.Not.Null, beat + " building sprite");
+            AssertCastInFreeBand(world, new[] { building }, box, nameplate, column,
+                beat + " building", width, height);
+
+            Assert.That(world.Map.TryGetMarker(doorMarker, out Vector2Int door), Is.True, doorMarker);
+            Camera camera = world.WorldCamera;
+            camera.aspect = (float)width / height;
+            try
+            {
+                world.Sync();
+                world.SnapCameraToFocus();
+                Vector3 doorWorld = world.GroundTilemap.GetCellCenterWorld(new Vector3Int(door.x, door.y, 0));
+                Vector3 viewport = camera.WorldToViewportPoint(doorWorld);
+                Rect doorCell = new Rect((viewport.x - 0.5f) * width - 24f,
+                    (viewport.y - 0.5f) * height - 24f, 48f, 48f);
+                Rect screen = new Rect(-width * 0.5f, -height * 0.5f, width, height);
+                string where = doorMarker + " at " + beat + " " + doorCell;
+                Assert.That(viewport.z, Is.GreaterThan(0f), where + " must be in front of the camera.");
+                Assert.That(ContainsRect(screen, doorCell), Is.True, where + " must be fully on screen.");
+                Assert.That(doorCell.Overlaps(box), Is.False, where + " is hidden by the dialogue box " + box);
+                Assert.That(doorCell.Overlaps(nameplate), Is.False, where + " is hidden by the nameplate " + nameplate);
+                if (column.HasValue)
+                    Assert.That(doorCell.Overlaps(column.Value), Is.False,
+                        where + " is hidden by the choice column " + column.Value);
+            }
+            finally
+            {
+                camera.ResetAspect();
+            }
         }
 
         // Project each sprite's bounds through the world camera exactly as
