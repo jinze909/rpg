@@ -25,6 +25,10 @@ namespace Rpg.Soundwell
         private bool submitting;
         private bool disposed;
         private SoundwellDialoguePager pager;
+        // What the player last asked at the window, and how the last naming
+        // attempt went (presentation only: the session owns the case state).
+        private RC02IntakeChecks lastCheck = RC02IntakeChecks.None;
+        private RC02AdoptionCompanionship? lastAttempt;
 
         public RC02ZhengYuanSession Session => session;
         public RectTransform Panel => panel;
@@ -109,13 +113,17 @@ namespace Rpg.Soundwell
             }
 
             // The case is read a page at a time at the panel's own size (no
-            // best-fit shrinking) and the choices wait for its last page. The
-            // heading names the case, not a speaker, so there is no nameplate.
-            pager = SoundwellDialoguePager.AttachScene(body, null, null, () =>
+            // best-fit shrinking) and the choices wait for its last page.
+            // The heading names the place and turns to whoever speaks.
+            pager = SoundwellDialoguePager.AttachScene(body, heading, null, () =>
             {
                 if (!disposed && !CanvasDestroyed())
                     Refresh();
-            });
+            }, "Yi Lei", "伊蕾", "Shi Leng", "石棱", "The man", "男人",
+                "The old woman", "老妇人");
+            // Each spoken line gets its own page, so the nameplate turns
+            // to the speaker while they talk.
+            pager.SpeakerPages = true;
             pager.HoldChoices(choiceButtons);
 
             LayoutForViewportAspect((float)Mathf.Max(1, Screen.width) /
@@ -150,68 +158,130 @@ namespace Rpg.Soundwell
             switch (session.Stage)
             {
                 case RC02Stage.IntakeVerification:
-                    heading.text = zh ? "RC02 · 镜湾接纳处核验" : "RC02 · JINGWAN INTAKE CHECK";
-                    body.text = zh
-                        ? "伊蕾放下笔低声说：「牙对不上，口音也偏。我不能盖，也不想拒。你陪我核清三处。」"
-                        : "Yi Lei sets down her pen: \"The tooth and accent do not match. Help me verify three details.\"";
-                    ShowChoice(0, zh ? "核验左上第二颗牙" : "Check upper-left tooth",
+                    heading.text = zh ? "镜湾接纳处" : "THE JINGWAN INTAKE DESK";
+                    body.text = lastCheck != RC02IntakeChecks.None
+                        ? CheckScene(lastCheck, zh)
+                        : (zh
+                            ? "镜湾，接纳处。木窗口，三张长桌，一股潮湿的纸味。墙上的告示边角被海风吹得卷起来。伊蕾手边一杯没动过的茶，茶面已经结了一层薄皮。\n窗口外，一个中年男人扶着一位拄拐的老妇人。他的手一直托在她的胳膊肘底下，她往哪边歪一点，他就往哪边让一点。\n伊蕾：“郑沅。第三旅斥候。母亲在世。”\n她没有盖章，也没有拒绝。印章就在手边，她把它往里推了推，侧过身，低声对你说话。\n伊蕾：“口音偏。我不能盖，也不想拒。你陪我问几句。”"
+                            : "Jingwan, the intake desk. A wooden window, three long tables, the smell of damp paper. The notices on the wall curl at the corners in the sea wind. At Yi Lei's elbow is a cup of tea she hasn't touched; a thin skin has formed on top.\nOutside the window, a middle-aged man supports an old woman on a cane. His hand stays under her elbow the whole time; whenever she sways a little, he gives a little.\nYi Lei: \"Zheng Yuan. Third Brigade scout. Mother living.\"\nShe doesn't stamp it, and she doesn't refuse. The seal is right at her hand; she nudges it further away, turns aside, and speaks to you quietly.\nYi Lei: \"The accent is off. I can't stamp this, and I don't want to turn them away. Ask a few things with me.\"");
+                    ShowChoice(0, zh ? "请他张口看牙" : "Ask him to open his mouth",
                         (session.ChecksCompleted & RC02IntakeChecks.UpperLeftToothCheck) == 0);
-                    ShowChoice(1, zh ? "问斥候那一仗进路" : "Ask scout battle flank",
+                    ShowChoice(1, zh ? "问他那一仗从哪边进" : "Ask which flank they went in on",
                         (session.ChecksCompleted & RC02IntakeChecks.BattleFlankQuestion) == 0);
-                    ShowChoice(2, zh ? "问老妇人儿子惯用手" : "Ask mother dominant hand",
+                    ShowChoice(2, zh ? "问老妇人儿子用哪只手" : "Ask her which hand her son used",
                         (session.ChecksCompleted & RC02IntakeChecks.DominantHandQuestion) == 0);
                     FocusFirstInteractable();
                     break;
 
                 case RC02Stage.RoofConfession:
-                    heading.text = zh ? "RC02 · 修了三次的屋顶" : "RC02 · REPAIRED ROOF";
-                    body.text = zh
-                        ? "晚上棚屋屋檐下。瓦片颜色不一，补过三次。男人没有看你：「您是来拆我的吧。」"
-                        : "Evening under the patched eaves. The man does not look at you: \"You came to expose me.\"";
-                    ShowChoice(0, zh ? "听石棱说清来由与老妇人的话" : "Hear Shi Leng's confession");
+                    heading.text = zh ? "坡上的棚屋" : "THE SHACK ON THE SLOPE";
+                    body.text = (lastCheck != RC02IntakeChecks.None ? CheckScene(lastCheck, zh) + "\n" : string.Empty) + (zh
+                        ? "伊蕾把记录合上，压在那杯冷茶底下。\n伊蕾：“明天再来。”\n晚上，你去了他住的棚屋。棚屋在坡上，挨着一排晾网的竹架。屋顶的瓦颜色不一样，深一块浅一块，补了不止一次。屋里亮着一盏小灯，老妇人已经睡下了。\n男人站在屋檐下，没有看你。\n男人：“您是来拆我的吧。”"
+                        : "Yi Lei closes the record and weighs it down with the cold tea.\nYi Lei: \"Come back tomorrow.\"\nThat night you go to the shack where he lives. It sits on the slope beside a row of bamboo racks hung with drying nets. The roof tiles don't match, dark here, light there, patched more than once. A small lamp burns inside; the old woman is already asleep.\nThe man stands under the eaves and doesn't look at you.\nThe man: \"You've come to take me apart, haven't you.\"");
+                    ShowChoice(0, zh ? "“你是谁？”" : "\"Who are you?\"");
                     FocusFirstInteractable();
                     break;
 
                 case RC02Stage.DeskDecision:
-                    heading.text = zh ? "RC02 · 接纳处落笔" : "RC02 · INTAKE DESK DECISION";
-                    body.text = zh
-                        ? "石棱说她第一眼就知道，只说「我儿子没有这么温柔」。伊蕾：「你的选择，我只负责做。」"
-                        : "Shi Leng says she knew at first sight. Yi Lei: \"Your choice; I will execute it.\"";
-                    ShowChoice(0, zh ? "揭穿（退回债籍，守住制度）" : "Expose (return to debt)", !submitting);
-                    ShowChoice(1, zh ? "默认放行（伊蕾签例外条款）" : "Allow by exception (Yi Lei signs)", !submitting);
-                    ShowChoice(2, zh ? "商谈养子收养（须叫「石棱」）" : "Negotiate adoption as Shi Leng", !submitting);
-                    if (!submitting) FocusFirstInteractable();
-                    break;
-
-                case RC02Stage.AdoptionNameMoment:
-                    heading.text = zh ? "RC02 · 当面叫他的名字" : "RC02 · CALLING HIS NAME";
-                    if (session.MotherCalledShiLeng && session.ShiLengConsented)
+                    heading.text = zh ? "镜湾接纳处" : "THE JINGWAN INTAKE DESK";
+                    if (lastAttempt == RC02AdoptionCompanionship.SpeakForHer)
                     {
                         body.text = zh
-                            ? "老妇人：「……石棱。」石棱把脸转向一边，点了头：「娘。」伊蕾提笔准备分开登记两个名字。"
-                            : "The mother speaks: \"...Shi Leng.\" Shi Leng turns aside and nods: \"Mother.\" Yi Lei lifts her pen.";
-                        ShowChoice(0, zh ? "落笔登记养子「石棱」" : "Record adoption as Shi Leng", !submitting);
+                            ? "你替她说：“慢慢来。”\n老妇人：“我只会叫沅。”\n伊蕾收回了笔，把第三张表压回茶杯底下。\n伊蕾：“改日还可以再来。”"
+                            : "You answer for her: \"Take your time.\"\nThe old woman: \"Yuan is the only name I know how to call.\"\nYi Lei takes back her pen and slides the third form under the teacup.\nYi Lei: \"You can always come back another day.\"";
+                    }
+                    else if (lastAttempt == RC02AdoptionCompanionship.WaitQuietly)
+                    {
+                        body.text = zh
+                            ? "你没有开口，在她旁边坐下，等。过了很久，她又张了口。\n老妇人：“……石棱。”\n石棱把那张纸推了回去。\n石棱：“能让我再想一夜吗？”\n伊蕾收回了笔。\n伊蕾：“改日再办。”"
+                            : "You say nothing. You sit down beside her and wait. After a long while she opens her mouth again.\nThe old woman: \"...Shi Leng.\"\nShi Leng pushes the paper back across the desk.\nShi Leng: \"Can I have one more night to think?\"\nYi Lei takes back her pen.\nYi Lei: \"Another day, then.\"";
                     }
                     else
                     {
                         body.text = zh
-                            ? "老妇人看着石棱，张了张口：「沅……」她停住，嘴唇抿紧了。窗外的海风吹动了纸。"
-                            : "The mother looks at Shi Leng: \"Yuan...\" She stops, lips pressed tight. Sea wind rustles the papers.";
-                        ShowChoice(0, zh ? "安静等她" : "Wait quietly");
-                        ShowChoice(1, zh ? "替她答：「慢慢来。」" : "Speak for her: \"Take your time.\"");
+                            ? "你问他是谁。\n男人：“石棱。我叫石棱。瑟兰人和晏国人生的，欠着一笔永远还不完的债。我在矿营听说名册上有人名字还在、人却不在，就借了郑沅的名字，想换一条出路。我没想到老妇人还在。”\n他抬头看了一眼屋顶。\n石棱：“屋顶我修了三次。她说瓦是他小时候最爱爬的。她一说，我就去修。”\n石棱：“她第一眼就知道我不是。”\n你问他，她为什么不说。\n石棱：“我也问过她。她说，‘我儿子没有这么温柔。’”\n屋里的灯晃了一下，老妇人在里头翻了个身。\n石棱：“十二年没有人叫过她一声娘。”\n他就那么站着，不求你，也不赶你走。你下坡时回头看了一眼，他还站在屋檐底下，手背在身后，像在守着那片补过三次的瓦。\n第二天，接纳处。伊蕾坐着，老妇人坐着，石棱站着。伊蕾面前摆着三张空白的表，一张一张排开。\n伊蕾：“先说清楚，这张通行文书得我签。是查债籍，还是给临时通行，条件我都写在这里。两个人愿不愿作一家，也得他们自己开口。”\n伊蕾：“例外条款我签的是自己的名字。矿主们会拿它做文章。”"
+                            : "You ask him who he is.\nThe man: \"Shi Leng. My name is Shi Leng. Half Seran, half Yan, and owing a debt I'll never finish paying. In the mine camp I heard some names on the roster were still there while the men were gone, so I borrowed Zheng Yuan's to buy a way out. I never thought his mother would still be alive.\"\nHe glances up at the roof.\nShi Leng: \"I've fixed that roof three times. She said he loved climbing on those tiles as a boy. Every time she mentions it, I go up and fix it.\"\nShi Leng: \"She knew I wasn't him the moment she saw me.\"\nYou ask why she never said so.\nShi Leng: \"I asked her too. She said, 'My son was never this gentle.'\"\nThe lamp inside flickers; the old woman turns over in her sleep.\nShi Leng: \"Twelve years, and nobody had called her Mother.\"\nHe just stands there. He doesn't plead, and he doesn't send you off. Halfway down the slope you look back. He is still under the eaves, hands behind his back, as if guarding those thrice-patched tiles.\nThe next day, at the intake desk. Yi Lei sits, the old woman sits, Shi Leng stands. Three blank forms lie in a row in front of Yi Lei.\nYi Lei: \"Let's be clear: I sign this pass. Whether it's a debt-registry check or a temporary pass, the terms are written here. Whether the two of them want to be a family, they say so themselves.\"\nYi Lei: \"An exception goes out under my own name. The mine owners will make something of it.\"";
+                    }
+                    ShowChoice(0, zh ? "揭穿（石棱退回债籍）" : "Expose him; he goes back to debt", !submitting);
+                    ShowChoice(1, zh ? "例外放行（伊蕾签字担责）" : "Pass by exception; Yi Lei signs", !submitting);
+                    ShowChoice(2, zh ? "商谈收养（须叫他石棱）" : "Adopt, if she says \"Shi Leng\"", !submitting);
+                    if (!submitting) FocusFirstInteractable();
+                    break;
+
+                case RC02Stage.AdoptionNameMoment:
+                    heading.text = zh ? "当面叫他的名字" : "SAYING HIS NAME";
+                    if (session.MotherCalledShiLeng && session.ShiLengConsented)
+                    {
+                        body.text = zh
+                            ? "你没有开口。你在她旁边坐下，等。\n伊蕾也在等，笔悬在纸上，墨快干了，她就再蘸一次。石棱一直站着，没有挪脚。\n过了很久，老妇人又张了口。\n老妇人：“……石棱。”\n石棱把脸转向一边，点了头。\n石棱：“娘。”"
+                            : "You say nothing. You sit down beside her and wait.\nYi Lei waits too, pen above the paper; when the ink is nearly dry she dips it again. Shi Leng stays standing and doesn't shift his feet.\nAfter a long while, the old woman opens her mouth again.\nThe old woman: \"...Shi Leng.\"\nShi Leng turns his face away and nods.\nShi Leng: \"Mother.\"";
+                        ShowChoice(0, zh ? "请伊蕾落笔登记" : "Let Yi Lei write it down", !submitting);
+                    }
+                    else
+                    {
+                        body.text = zh
+                            ? "伊蕾点点头，抽出第三张表。\n" +
+                              (session.RealZhengYuanFound
+                                  ? "伊蕾：“养子登记。郑沅的真名仍留在名册里，留给他本人。”\n"
+                                  : "伊蕾：“养子登记。郑沅的真名仍留在名册里，等人找。”\n") +
+                              "她看向老妇人。\n伊蕾：“条件是，您当面叫他‘石棱’。”\n老妇人看着石棱，张了张口。\n老妇人：“沅……”\n她停住，嘴唇抿紧了。窗外的海风吹动了窗口的纸，压纸的茶杯轻轻磕了一下桌面。"
+                            : "Yi Lei nods and draws out the third form.\n" +
+                              (session.RealZhengYuanFound
+                                  ? "Yi Lei: \"Adoption. Zheng Yuan's real name stays on the roster, kept for the man himself.\"\n"
+                                  : "Yi Lei: \"Adoption. Zheng Yuan's real name stays on the roster, waiting for someone to find him.\"\n") +
+                              "She looks at the old woman.\nYi Lei: \"The condition is that you call him 'Shi Leng', to his face.\"\nThe old woman looks at Shi Leng and opens her mouth.\nThe old woman: \"Yuan...\"\nShe stops, lips pressed tight. The sea wind stirs the papers at the window, and the teacup holding them down knocks softly on the desk.";
+                        ShowChoice(0, zh ? "等她" : "Wait for her");
+                        ShowChoice(1, zh ? "替她答：“慢慢来。”" : "Answer for her: \"Take your time.\"");
                     }
                     if (!submitting) FocusFirstInteractable();
                     break;
 
                 case RC02Stage.Completed:
-                    heading.text = zh ? "RC02 · 郑沅案已落笔" : "RC02 · CASE RECORDED";
-                    body.text = zh
-                        ? "接纳处登记结果已落盘保存。"
-                        : "The intake desk registration outcome has been recorded.";
+                    heading.text = zh ? "镜湾接纳处" : "THE JINGWAN INTAKE DESK";
+                    RC02Resolution? settled = session.CompletedRecord.HasValue
+                        ? session.CompletedRecord.Value.Resolution
+                        : (RC02Resolution?)null;
+                    if (settled == RC02Resolution.ExposeImpostor)
+                    {
+                        body.text = zh
+                            ? "伊蕾：“核验制度守住了。真正的亲属不会被冒名挤掉名额。”\n她看了老妇人一眼，没有再说。\n石棱被带去登记债务，一路没有回头。老妇人坐在窗口外面，一直坐到天黑。"
+                            : "Yi Lei: \"The verification held. No real relative gets pushed out of a place by a borrowed name.\"\nShe glances at the old woman and says nothing more.\nShi Leng is taken away to have his debt registered, and he never looks back. The old woman sits outside the window until dark.";
+                    }
+                    else if (settled == RC02Resolution.AllowByException)
+                    {
+                        body.text = zh
+                            ? "伊蕾：“我能给你签临时通行。亲属那一栏先空着，郑沅的名额也留着。”\n她提起笔。\n伊蕾：“这一笔我签自己的名字。”\n伊蕾：“你要知道，矿主们会拿这件事攻击整个制度。你以后上谈判桌，会少一张牌。”"
+                            : "Yi Lei: \"I can sign you a temporary pass. The next-of-kin box stays empty, and Zheng Yuan's place stays open.\"\nShe picks up her pen.\nYi Lei: \"This one goes under my own name.\"\nYi Lei: \"Know this: the mine owners will use it to attack the whole system. When you sit down at the negotiating table, you'll hold one card fewer.\"";
+                    }
+                    else
+                    {
+                        body.text = zh
+                            ? "伊蕾这才落笔，把两个名字分开登记。一个写在养子那一栏，一个留在原处。\n老妇人没有说话，拿拐杖在地上轻轻敲了一下。"
+                            : "Only then does Yi Lei write, registering the two names apart: one in the adoption column, one left where it was.\nThe old woman says nothing, and taps her cane once on the floor.";
+                    }
                     break;
             }
             if (pager != null)
                 pager.Sync();
+        }
+
+        private static string CheckScene(RC02IntakeChecks check, bool zh)
+        {
+            switch (check)
+            {
+                case RC02IntakeChecks.UpperLeftToothCheck:
+                    return zh
+                        ? "伊蕾：“请张口。”\n男人：“张口？”\n伊蕾：“名册上写，他左上第二颗牙缺了。”\n男人张开口。那颗牙在。伊蕾看了一眼，没有说话。"
+                        : "Yi Lei: \"Open your mouth, please.\"\nThe man: \"My mouth?\"\nYi Lei: \"The roster says his second tooth on the upper left is missing.\"\nThe man opens his mouth. The tooth is there. Yi Lei looks, and says nothing.";
+                case RC02IntakeChecks.BattleFlankQuestion:
+                    return zh
+                        ? "你站到窗口边。男人看着你，喉结动了一下。\n你问他：“斥候的时候，你们那一仗从哪边进的？”\n男人：“从……左边。”\n伊蕾翻开记录，手指在一行字上停住，抬头看你。记录上写的是右边。"
+                        : "You step up to the window. The man looks at you; his throat moves.\nYou ask him, \"When you scouted that battle, which side did you go in on?\"\nThe man: \"From... the left.\"\nYi Lei opens the record, her finger stops on a line, and she looks up at you. The record says the right.";
+                default:
+                    return zh
+                        ? "你问老妇人：“您儿子吃饭，用哪只手？”\n老妇人：“左手。”\n男人手里拿着登记用的笔，是右手。他好像这时候才意识到，低头看了看自己的手，没有换。\n老妇人没有看男人，也没有看你。她看着窗口外面的海。海上有船，很远，看不清是进港还是出港。"
+                        : "You ask the old woman, \"Which hand did your son eat with?\"\nThe old woman: \"His left.\"\nThe man is holding the registration pen in his right. He seems to notice only now; he looks down at his hand and doesn't switch.\nThe old woman looks at neither of you. She looks out at the sea past the window. There's a ship out there, too far to tell whether it's coming in or going out.";
+            }
         }
 
         private void ShowChoice(int index, string text, bool interactable = true)
@@ -258,7 +328,11 @@ namespace Rpg.Soundwell
                         : index == 1
                             ? RC02IntakeChecks.BattleFlankQuestion
                             : RC02IntakeChecks.DominantHandQuestion;
-                    if (session.TryCompleteIntakeCheck(check)) Refresh();
+                    if (session.TryCompleteIntakeCheck(check))
+                    {
+                        lastCheck = check;
+                        Refresh();
+                    }
                     break;
 
                 case RC02Stage.RoofConfession:
@@ -269,7 +343,11 @@ namespace Rpg.Soundwell
                     if (submitting) return;
                     if (index == 2)
                     {
-                        if (session.TryBeginAdoptionNegotiation()) Refresh();
+                        if (session.TryBeginAdoptionNegotiation())
+                        {
+                            lastAttempt = null;
+                            Refresh();
+                        }
                         return;
                     }
                     SubmitResolution(index == 0
@@ -288,7 +366,9 @@ namespace Rpg.Soundwell
                     var companionship = index == 0
                         ? RC02AdoptionCompanionship.WaitQuietly
                         : RC02AdoptionCompanionship.SpeakForHer;
-                    session.TryResolveAdoptionMoment(companionship, shiLengWillingForAdoption());
+                    if (!session.TryResolveAdoptionMoment(companionship, shiLengWillingForAdoption()) &&
+                        session.Stage == RC02Stage.DeskDecision)
+                        lastAttempt = companionship;
                     Refresh();
                     break;
             }
