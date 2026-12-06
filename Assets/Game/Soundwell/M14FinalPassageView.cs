@@ -232,8 +232,8 @@ namespace Rpg.Soundwell
                     {
                         heading.text = zh ? "回澜关钟楼 · 夜里" : "HUILAN BELL TOWER · BY NIGHT";
                         body.text = zh
-                            ? "夜里。你带人突入钟楼，解除了封锁的军械，一层一层冲上顶层。\n铜钟挂在梁上。你一把握住钟绳，在心里数到三。\n一、二、三。\n当——当——当——\n这一次，三声钟的意思是“开门”。关门的铁栅慢慢升起，你掩护愿意退出的人往船上走。\n底下的守军在往沿岸的仓区退。追下去，仓区就是你们的；可那要流血，要花钱修，往后的生意也要受损。"
-                            : "Night. You lead your people into the bell tower, disarm the men holding it, and fight your way up, floor by floor, to the top.\nThe bronze bell hangs from the beam. You grip the bell rope and count to three in your head.\nOne. Two. Three.\nDong. Dong. Dong.\nThis time, three bells mean \"open the gate\". The iron grate rises slowly, and you cover the people who want out as they make for the boats.\nBelow, the garrison is falling back toward the shore warehouses. Chase them and the warehouses are yours; but it will cost blood, repairs, and trade for years to come.";
+                            ? "夜里。你带人突入钟楼，解除了封锁的军械，一层一层冲上顶层。\n铜钟挂在梁上。你一把握住钟绳，在心里数到三。\n一、二、三。\n当——当——当——\n这一次，三声钟的意思是“开门”。你等着水面上的回应。\n底下的守军在往沿岸的仓区退。追下去，仓区就是你们的；可那要流血，要花钱修，往后的生意也要受损。"
+                            : "Night. You lead your people into the bell tower, disarm the men holding it, and fight your way up, floor by floor, to the top.\nThe bronze bell hangs from the beam. You grip the bell rope and count to three in your head.\nOne. Two. Three.\nDong. Dong. Dong.\nThis time, three bells mean \"open the gate.\" You wait for the answer from the water.\nBelow, the garrison is falling back toward the shore warehouses. Chase them and the warehouses are yours; but it will cost blood, repairs, and trade for years to come.";
                         ShowChoice(0, zh ? "护送上船，到此为止" : "Escort them out, then stop");
                         ShowChoice(1, zh ? "追下去，夺下沿岸仓区" : "Pursue and take the warehouses");
                     }
@@ -244,14 +244,14 @@ namespace Rpg.Soundwell
                         if (disposed || IsDestroyedExternally()) return;
                         string bonusNote = bonusAvailable
                             ? (zh ? "你在礁区学会了听雾：真人的应声慢，借声兽抢答。雾再浓，你也分得清哪一声是人。\n"
-                                  : "Out on the reef you learned to listen to the fog: a real voice answers slow, the mimic answers fast. However thick it gets, you can tell which voice is a person.\n")
+                                  : "Out on the reef you learned to listen to the fog: a real voice answers slow, the echo beast answers fast. However thick it gets, you can tell which voice is a person.\n")
                             : string.Empty;
                         body.text = (zh
                             ? "大雾。浅底船队一条接一条滑进旧运渠。领航船头的灯遮去了大半，只朝接应的一侧露出一线光。\n"
                             : "Fog. The shallow boats slip one after another into the old canal. The lead boat's lamp is shaded almost all the way round, showing a sliver of light only toward the side where help is waiting.\n") +
                             bonusNote + (zh
-                            ? "领航船靠近第一条接应船，你朝雾里叫出对面船长的名字。\n雾里传来应声：“在，账上记着。”\n后面的船一条接一条，向近邻应“在”。一个名字接一个名字，这就是你们在雾海里的航标。"
-                            : "Close to the first relief boat, you call the other captain's name into the fog.\nAn answer comes back: \"Here. It's in the ledger.\"\nBoat after boat, each one answers its neighbor: \"Here.\" Name after name, that is your beacon through the fog.");
+                            ? "领航船靠近第一条接应船，你朝雾里叫出对面船长的名字。\n雾里传来应声：“在，账上记着。”\n后面的船一条接一条，都得向近邻应“在”。一个名字接一个名字，这就是你们在雾海里的航标。"
+                            : "Close to the first relief boat, you call the other captain's name into the fog.\nAn answer comes back: \"Here. It's in the ledger.\"\nBoat after boat, each one must answer its neighbor: \"Here.\" Name after name, that is your beacon through the fog.");
                         ShowChoice(0, zh ? "一船接一船应“在”，靠岸" : "Pass the names along and land");
                     }
                     // After a refused attempt, show only what just happened
@@ -272,8 +272,8 @@ namespace Rpg.Soundwell
                         : "The book reads: " + counts.Departing + " departing, " + counts.Staying +
                           " staying, and " + counts.Undecided + " holding their tickets until dawn.";
                     body.text = civilianCountsChanged
-                        ? (zh ? "几个人又回到了桌前，改了主意。签字以前，再核一遍新的人数。\n"
-                              : "A few people have come back to the table and changed their minds. Review these updated numbers before you sign.\n") + tally
+                        ? (zh ? "人数在你上次看过之后变了。签字以前，再核一遍新的人数。\n"
+                              : "The numbers have changed since you last looked. Review these updated numbers before you sign.\n") + tally
                         : ExitScene(zh) + "\n" + tally;
                     ShowChoice(0, civilianCountsChanged
                         ? (zh ? "按新的人数签字" : "Sign for the new count")
@@ -287,11 +287,11 @@ namespace Rpg.Soundwell
                         heading.text = zh ? "阿鸢的岗位" : "A YUAN'S POST";
                         bool bellTower = session.Departure.Route == M13ApproachRoute.RouteBBellTowerAssault;
                         string post = bellTower
-                            ? (zh ? "钟楼下层那根连着关门机构的信号绳边" : "the signal rope on the bell tower's lower floor, the one tied to the gate works")
+                            ? (zh ? "钟楼下层那根连着关门机构的信号绳边" : "the signal rope on the tower's lower floor, the one that works the gate")
                             : (zh ? "运渠口的那道闸边" : "the gate at the canal mouth");
                         body.text = zh
-                            ? "撤出的时机已经错过了。阿鸢还守在" + post + "，没有走。\n你想起祁雀在海图桌前说的话：这两处，我的人里会有人回不来。\n还剩最后一点时间。拼力去拉他，他能活着回来，可要重伤离船；守住通路，船能走，他回不来。"
-                            : "The moment to pull out has passed. A Yuan is still at " + post + ", and he hasn't left.\nYou remember what Qi Que said at the chart table: at those two places, some of my people won't come back.\nThere is a little time left. Go all out to drag him back, and he lives, but badly hurt, and his voyage is over. Hold the passage, and the boats get through; he doesn't come back.";
+                            ? RouteCost(zh) + "原定撤出的时机已经错过了。阿鸢还守在" + post + "，没有走。\n你想起祁雀在海图桌前说的话：这两处，我的人里会有人回不来。\n还剩最后一点时间。现在喊他撤，他也许还赶得上船；拼力去拉他，他能活着回来，可要重伤离船；守住通路，船能走，他回不来。"
+                            : RouteCost(zh) + "The planned moment to pull out has passed. A Yuan is still at " + post + ", and he hasn't left.\nYou remember what Qi Que said at the chart table: at those two places, some of my people won't come back.\nThere is a little time left. Call him back now and he may yet make the boat. Go all out to drag him back, and he lives, but badly hurt, and his voyage is over. Hold the passage, and the boats get through; he doesn't come back.";
                         ShowChoice(0, zh ? "喊他撤回船上" : "Shout for him to fall back", !submitting);
                         ShowChoice(1, zh ? "拼力拉他回来（重伤）" : "Drag him back (badly hurt)", !submitting);
                         ShowChoice(2, zh ? "守住通路（他回不来）" : "Hold the passage (he's lost)", !submitting);
@@ -370,20 +370,20 @@ namespace Rpg.Soundwell
             switch (routeBlock)
             {
                 case RouteBlock.Supervision:
-                    return zh ? "副手翻了翻你递过去的监察副本，又推了回来。\n副手：“监察凭证没核过。没核过的，谁也不放。”\n你把副本收回怀里。核清楚了，再回到这里。"
-                              : "The deputy leafs through the supervision copy you hand him, then pushes it back.\nDeputy: \"Your supervision credentials are not verified. Nobody goes through on those.\"\nYou put the copy back inside your coat. Get it verified, then come back here.";
+                    return zh ? "副手穿过广场走回来，翻了翻你递过去的监察副本，又推了回来。\n副手：“监察凭证没核过。没核过的，谁也不放。”\n你把副本收回怀里。核清楚了，再回到这里。"
+                              : "The deputy comes back across the square and leafs through the supervision copy you hand him, then pushes it back.\nDeputy: \"Your supervision credentials are not verified. Nobody goes through on those.\"\nYou put the copy back inside your coat. Get it verified, then come back here.";
                 case RouteBlock.PortGuarantee:
-                    return zh ? "副手看了一眼木匣上的印，没有伸手。\n副手：“港务担保没核过。没核过的，谁也不放。”\n你把木匣合上。核清楚了，再回到这里。"
-                              : "The deputy looks at the seal on the box and doesn't reach for it.\nDeputy: \"The port guarantee is not verified. Nobody goes through on that.\"\nYou close the box. Get it verified, then come back here.";
+                    return zh ? "副手穿过广场走回来，看了一眼木匣上的印，没有伸手。\n副手：“港务担保没核过。没核过的，谁也不放。”\n你把木匣合上。核清楚了，再回到这里。"
+                              : "The deputy comes back across the square, looks at the seal on the box, and doesn't reach for it.\nDeputy: \"The port guarantee is not verified. Nobody goes through on that.\"\nYou close the box. Get it verified, then come back here.";
                 case RouteBlock.BothAuthorizations:
-                    return zh ? "副手看了看你手里的东西，摇了摇头。\n副手：“监察凭证没核过，港务担保也没核过。谁也不放。”\n两样都核清楚了，再回到这里。"
-                              : "The deputy looks over what you are holding and shakes his head.\nDeputy: \"No verified supervision papers, no verified port guarantee. Nobody goes through.\"\nGet both verified, then come back here.";
+                    return zh ? "副手穿过广场走回来，看了看你手里的东西，摇了摇头。\n副手：“监察凭证没核过，港务担保也没核过。谁也不放。”\n两样都核清楚了，再回到这里。"
+                              : "The deputy comes back across the square, looks over what you are holding, and shakes his head.\nDeputy: \"No verified supervision papers, no verified port guarantee. Nobody goes through.\"\nGet both verified, then come back here.";
                 case RouteBlock.Bells:
-                    return zh ? "钟楼上还没有敲响三声。关门的铁栅一动不动。\n没有那三声“开门”，船队不会靠过来，关里的人也不会动。"
-                              : "The bell has not rung three times yet. The iron grate across the gate hasn't moved.\nWithout the three bells for \"open\", the convoy won't come in and nobody inside will move.";
+                    return zh ? "三声钟落下去，水面上没有回应。关门的铁栅一动不动。\n船队和关里的人没有回应“开门”，谁也不会动。"
+                              : "The three strokes fade, and no answer comes back from the water. The iron grate hasn't moved.\nUntil the convoy and your people inside answer \"open,\" nobody will move.";
                 case RouteBlock.FogRelay:
                     return zh ? "名字还没有一路传到最后一条船。\n雾里没人应“在”的那一段，谁也不敢往前靠。"
-                              : "The names haven't carried through the fog to the last boat yet.\nWhere nobody has answered \"here\", nobody dares steer any closer.";
+                              : "The names haven't carried through the fog to the last boat yet.\nWhere nobody has answered \"here,\" nobody dares steer any closer.";
                 default:
                     return string.Empty;
             }
@@ -403,7 +403,7 @@ namespace Rpg.Soundwell
                         break;
                     case M14LuJunDisposition.Detained:
                         luJun = zh ? "下午，监察的人上了钟楼。陆钧没有反抗，跟着他们走下台阶，没有看你，也没有看那摞蓝布。"
-                                   : "In the afternoon the supervisors go up the tower. Lu Jun doesn't resist. He follows them down the steps without looking at you, or at the pile of blue cloth.";
+                                   : "In the afternoon the supervision officers go up the tower. Lu Jun doesn't resist. He follows them down the steps without looking at you, or at the pile of blue cloth.";
                         break;
                     default:
                         luJun = zh ? "下午，陆钧从钟楼上下来。他朝墙根底下那些自己愿意留下的人点了点头，带着他们，从关城的另一道门走了出去。"
@@ -412,58 +412,52 @@ namespace Rpg.Soundwell
                 }
                 return (zh
                     ? "被扣的人从关城的各个角落出来，排成一队。第一个走到桌前的，是个穿旧衣的人，袖口上没有蓝布。他认出自己的那张票，翻过来，又翻过去，然后站在两张桌子中间，不知道该往哪边走。\n你走过去，站在他旁边。\n你说：“票是你的。想上船，想留在岸上，跟这位监察人说。没想好，也可以先把票揣好。”\n他往码头那边望了一眼。跳板上站着一个女人，抱着一个孩子。他拿着船票走了过去，船工在跳板底下伸手把他扶了上去。\n也有人把票收进了袖子里，说想等天亮再决定。伊蕾在册子上为他留了一行空。\n伊蕾：“天亮了再来。这一行给你留着。”\n桌角上，拆下来的蓝布越叠越高。\n"
-                    : "The people who were held come out from every corner of the pass and form a line. The first to reach the tables is a man in old clothes, no blue cloth on his sleeve. He finds his own ticket and turns it over, and over again, then stands between the two tables, not knowing which way to go.\nYou walk over and stand beside him.\nYou say: \"The ticket's yours. If you want a ship, or want to stay ashore, tell the supervisor here. If you haven't decided, just keep the ticket somewhere safe.\"\nHe looks toward the dock. On the gangplank a woman stands with a child in her arms. He walks over with his ticket, and a sailor at the foot of the gangplank reaches out and helps him up.\nOne man tucks his ticket into his sleeve and says he would rather decide in the morning. Yi Lei leaves a line blank in the book for him.\nYi Lei: \"Come back at first light. This line is yours.\"\nOn the corner of the table, the strips of blue cloth people have torn off their sleeves pile higher and higher.\n") + luJun;
+                    : "The people who were held come out from every corner of the pass and form a line. The first to reach the tables is a man in old clothes, no blue cloth on his sleeve. He finds his own ticket and turns it over, and over again, then stands between the two tables, not knowing which way to go.\nYou walk over and stand beside him.\nYou say: \"The ticket's yours. If you want a ship, or want to stay ashore, tell the supervisor here. If you haven't decided, just keep the ticket somewhere safe.\"\nHe looks toward the dock. On the gangplank a woman stands with a child in her arms. He walks over with his ticket, and a sailor at the foot of the gangplank reaches out and helps him up.\nOne man tucks his ticket into his sleeve and says he would rather decide in the morning. Yi Lei leaves a line blank in the book for him.\nYi Lei: \"Come back at first light. This line is yours.\"\nOn the corner of the table, the strips of blue cloth people have unpicked from their sleeves pile higher and higher.\n") + luJun;
             }
             if (session.Departure.Route == M13ApproachRoute.RouteBBellTowerAssault)
             {
                 return session.BorderForceAction == M14BorderForceAction.PursueAndSeizeWarehouses
-                    ? (zh ? "沿岸的仓区夺下来了，伤的人正被抬回码头。你让每个被扣的人自己说：走，留下，还是继续从军。"
-                          : "The shore warehouses are taken, and the wounded are being carried back to the dock. You let every one of the held men say for himself: leave, stay, or keep serving.")
-                    : (zh ? "铁栅升着。你们没有追，只守着码头。你让每个被扣的人自己说：走，留下，还是继续从军。"
-                          : "The grate stays up. You don't give chase; you hold the dock. You let every one of the held men say for himself: leave, stay, or keep serving.");
+                    ? (zh ? "回应传来，铁栅升起，你掩护愿意退出的人上了船。沿岸的仓区夺下来了，伤的人正被抬回码头。你让每个被扣的人自己说：走，留下，还是继续从军。"
+                          : "The grate rose at the answer, and you covered the people who wanted out as they made for the boats. The shore warehouses are taken, and the wounded are being carried back to the dock. You let everyone who was held say for themselves: leave, stay, or keep serving.")
+                    : (zh ? "回应传来，铁栅升起，你掩护愿意退出的人上了船。你们没有追，只守着码头。你让每个被扣的人自己说：走，留下，还是继续从军。"
+                          : "The grate rose at the answer, and you covered the people who wanted out as they made for the boats. You don't give chase; you hold the dock. You let everyone who was held say for themselves: leave, stay, or keep serving.");
             }
             return zh
                 ? "船队出了运渠。镜湾的接纳点亮着灯，人一批一批下船，在登记桌前报出自己的名字。"
                 : "The boats clear the canal. The lamps are lit at Jingwan's shelter, and people come ashore in batches and give their names at the registry table.";
         }
 
-        // What getting through cost, and A Yuan at the helm.
-        private string CastOffScene(bool zh)
+        // What getting through cost on this route.
+        private string RouteCost(bool zh)
         {
-            string cost;
-            string helm;
             if (session.Departure.Route == M13ApproachRoute.RouteASupervisedCivilian)
-            {
-                cost = zh
+                return zh
                     ? "傍晚。最后一条船装满了人。铁栅升了起来，绞盘转动的声音从关城深处一直传到海面上。\n这一路走通了，账也记下了：你签了公开承担责任的文书，答应了军械的限制，镜湾的供给要接着还，有几处商业泊位得让出去。墙根底下的旧兵里，有人看你的眼神不一样了。\n"
-                    : "Evening. The last boat is full. The iron grate rises, and the grinding of the winch carries from deep inside the pass all the way out over the water.\nThe road held, and the bill is written down: you signed for public responsibility, agreed to the arms limits, Jingwan's supplies still have to be repaid, and a few commercial berths have to be given up. Among the old soldiers by the wall, some look at you differently now.\n";
-                helm = zh
-                    ? "阿鸢一直坐在船尾，手扶着舵，没有下船。他把船从码头边撑开，回头朝你喊了一声。\n"
-                    : "A Yuan has stayed at the stern the whole time, a hand on the tiller. He pushes the boat off the dock and turns to shout back at you.\n";
-            }
-            else if (session.Departure.Route == M13ApproachRoute.RouteBBellTowerAssault)
-            {
-                cost = zh
+                    : "Evening. The last boat is full. The iron grate rises, and the grinding of the winch carries from deep inside the pass all the way out over the water.\nThe road held, and the bill is written down: you signed to take responsibility in public, accepted the arms limits, still owe Jingwan for its supplies, and must give up a few commercial berths. Among the old soldiers by the wall, some look at you differently now.\n";
+            if (session.Departure.Route == M13ApproachRoute.RouteBBellTowerAssault)
+                return zh
                     ? "天亮了。关门还开着，最后一条船装满了人。\n这一夜的账都记下了：受伤的人，打坏的门，被三声钟惊醒的关城。" +
                       (session.BorderForceAction == M14BorderForceAction.PursueAndSeizeWarehouses
                           ? "夺下来的仓区要修，往后的生意也要为它付钱。\n" : "\n")
                     : "Dawn. The gate is still open, and the last boat is full.\nThe night's bill is written down: the wounded, the broken doors, a fortress woken by three bells." +
                       (session.BorderForceAction == M14BorderForceAction.PursueAndSeizeWarehouses
                           ? " The seized warehouses need repairs, and trade will pay for them for years.\n" : "\n");
-                helm = zh
+            return zh
+                ? "雾散了一些。船队把愿意离开的人分批送往镜湾。\n这条路也有它的账：借来的钱，长约的工，一家人要分几批才能团聚，晏国的官府暂时不认这些名字。可那是真的新日子。\n"
+                : "The fog thins a little. The boats carry the people who chose to leave to Jingwan, batch by batch.\nThis road has its bill too: borrowed money, long labor contracts, families reunited a few at a time, and names the Yan authorities won't recognize for now. But it is a real new life.\n";
+        }
+
+        // What getting through cost, and A Yuan at the helm.
+        private string CastOffScene(bool zh)
+        {
+            string helm = session.Departure.Route == M13ApproachRoute.RouteASupervisedCivilian
+                ? (zh
+                    ? "阿鸢一直坐在船尾，手扶着舵，没有下船。他把船从码头边撑开，回头朝你喊了一声。\n"
+                    : "A Yuan has stayed at the stern the whole time, a hand on the tiller. He pushes the boat off the dock and turns to shout back at you.\n")
+                : (zh
                     ? "接应的人都撤回了船上。阿鸢回到舵边，把手放在舵把上，回头朝你喊了一声。\n"
-                    : "Everyone on the relief posts is back aboard. A Yuan returns to the helm, sets his hand on the tiller, and turns to shout back at you.\n";
-            }
-            else
-            {
-                cost = zh
-                    ? "雾散了一些。船队把愿意离开的人分批送往镜湾。\n这条路也有它的账：借来的钱，长约的工，一家人要分几批才能团聚，晏国的官府暂时不认这些名字。可那是真的新日子。\n"
-                    : "The fog thins a little. The boats carry the people who chose to leave to Jingwan, batch by batch.\nThis road has its bill too: borrowed money, long labor contracts, families reunited a few at a time, and names the Yan authorities won't recognize for now. But it is a real new life.\n";
-                helm = zh
-                    ? "接应的人都撤回了船上。阿鸢回到舵边，把手放在舵把上，回头朝你喊了一声。\n"
-                    : "Everyone on the relief posts is back aboard. A Yuan returns to the helm, sets his hand on the tiller, and turns to shout back at you.\n";
-            }
-            return cost + helm + (zh
+                    : "Everyone on the relief posts is back aboard. A Yuan returns to the helm, sets his hand on the tiller, and turns to shout back at you.\n");
+            return RouteCost(zh) + helm + (zh
                 ? "阿鸢：“开船了！”\n他把舵往左打了半格，船慢慢转向外海。"
                 : "A Yuan: \"Casting off!\"\nHe puts the helm half a notch to port, and the boat turns slowly toward open sea.");
         }

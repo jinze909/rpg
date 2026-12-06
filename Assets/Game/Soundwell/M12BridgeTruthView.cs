@@ -178,7 +178,7 @@ namespace Rpg.Soundwell
                           "他看了一眼头顶的铜钟。钟绳垂下来，末端磨得发亮。\n陆钧：“这钟，三下。你听见的时候，是不是也会数？”\n你说：“会。”\n陆钧：“我也会。十二年，我每次听见钟声都数。”\n他从怀里取出三样东西，一样一样摆在台阶上：一册名单，一叠船票，一张借据。名单的边角磨起了毛，船票用麻绳捆着，借据折过很多次。\n陆钧：“这是我救回来的四百一十二个人。这是我借的船，每一条。这是还欠着的钱。”\n你没有去碰他的名单。你从怀里抽出另一页纸，放在旁边：被他的副手收走船票的人，被征用的几条私人渔船。\n陆钧：“那是我下的命令。不是副手失控，是我的命令。”\n陆钧：“停战八年，赤盐还有人，白矶还有人。我没有一条船是干净的，没有一条路是干净的。我选了最快的那一条。”"
                         : "Huilan Pass. The note you sent in has bought you a meeting: the guards on Lu Jun's side walk you through the post, take your pass, and promise only to let you out the same way afterward.\nThe bell tower door stands open. Lu Jun is alone on the steps, the blue cloth at his cuff pressed flat against his arm by the wind. There are no guards at the foot of the steps.\nLu Jun: \"You came alone.\"\n" +
                           (session.ShenLiParticipating
-                              ? "You say: \"Shen Li is outside.\"\nLu Jun: \"The sentries told me she's guarding the boat. Good. Hear me read out the accounts.\"\n"
+                              ? "You say: \"Shen Li is outside.\"\nLu Jun: \"The sentries told me she's guarding the boat. Good. Then hear me out; I'll read you the whole account.\"\n"
                               : string.Empty) +
                           "He glances up at the bronze bell. The rope hangs down, its end worn shiny.\nLu Jun: \"This bell. Three strokes. When you hear it, do you count too?\"\nYou say: \"I do.\"\nLu Jun: \"So do I. Twelve years, and I count every time.\"\nHe takes three things from inside his coat and sets them on the step one by one: a roster, a bundle of tickets, an IOU. The roster's corners are frayed, the tickets tied with twine, the IOU folded many times over.\nLu Jun: \"These are the four hundred and twelve people I brought back. These are the ships I borrowed, every one. This is the money I still owe.\"\nYou don't touch his roster. You take out a page of your own and lay it beside his things: the people whose tickets his deputy confiscated, and the private fishing boats that were requisitioned.\nLu Jun: \"That was my order. Not my deputy running wild. My order.\"\nLu Jun: \"Eight years of ceasefire, and there are still people at Red Salt, still people at Baiji. I don't have one clean ship, or one clean road. I chose the fastest.\"";
                     ShowChoice(0, zh ? "「有人不想再打。」" : "'Some want no more war.'");
@@ -189,7 +189,9 @@ namespace Rpg.Soundwell
                     break;
 
                 case M12Phase.StakeholderStatements:
-                    heading.text = zh ? "关外 · 借来的渔棚" : "OUTSIDE THE PASS · A BORROWED SHED";
+                    heading.text = lastStatement == M12StatementFlags.None && !lastWasLinSu
+                        ? (zh ? "回澜关 · 钟声之后" : "HUILAN PASS · AFTER THE BELL")
+                        : (zh ? "关外 · 借来的渔棚" : "OUTSIDE THE PASS · A BORROWED SHED");
                     // After a question, show only that person's answer (a
                     // changed text would page the whole evening again).
                     body.text = lastWasLinSu
@@ -246,7 +248,7 @@ namespace Rpg.Soundwell
                           "Yi Lei: \"Publish, and the testimony we have goes up for everyone to see. The families face the old memorial and the pension accounts again, and Lu Jun's old soldiers have to weigh his orders all over again.\"\n" +
                           (hanExposed
                               ? string.Empty
-                              : "Han Qiao says nothing, only draws his ledger a little closer. He knows that once it goes public, the chair won't be his anymore.\n") +
+                              : "Han Qiao says nothing, only draws his ledger a little closer. He knows that once it goes public, his post goes with it.\n") +
                           "Yi Lei: \"A ledger, then: no one forced, nothing hidden; families who ask can consult the verified copies. Most won't come. The ones who do will carry it alone. And the copies you hold, and what you heard with your own ears, come to me for safekeeping.\"\n" +
                           "Yi Lei: \"If you seal it, I keep only what has not been disclosed, and existing relief reviews continue.\"");
                     ShowChoice(0, zh ? "公开（碑与抚恤重算）" : "Publish it (pensions reopen)", !submitting);
@@ -281,10 +283,10 @@ namespace Rpg.Soundwell
             else
                 answer = zh
                     ? "陆钧没有辩解，声音压得很低。\n陆钧：“我知道。这笔账记在我名下。”\n"
-                    : "Lu Jun doesn't defend himself. His voice is low.\nLu Jun: \"I know. Put it on my account.\"\n";
+                    : "Lu Jun doesn't defend himself. His voice is low.\nLu Jun: \"I know. That debt is in my name.\"\n";
             return answer + (zh
                 ? "陆钧：“桥这头一万四千，桥那头一千一百。我现在睡不着，还是会再数一遍。得数还是对的。”\n头顶的钟响了。不是三声，是报时。他抬头看着钟楼，嘴唇跟着在动。你发现自己也在数，跟他一样，一下，两下。\n钟停了。你们谁也没有再说话。守军把通行签还给你，领你原路出去。\n"
-                : "Lu Jun: \"Fourteen thousand on this side of the bridge, eleven hundred on the other. I still can't sleep, and I still count it again. The sum still comes out right.\"\nOverhead, the bell starts to ring. Not three strokes: it is telling the hour. He looks up at the tower, his lips moving. You find you are counting too, just like him. One. Two.\nThe bell stops. Neither of you says anything more. A guard hands back your pass and walks you out the way you came.\n");
+                : "Lu Jun: \"Fourteen thousand on this side of the bridge, eleven hundred on the other. When I can't sleep, I count it again. It still comes out right.\"\nOverhead, the bell starts to ring. Not three strokes: it is telling the hour. He looks up at the tower, his lips moving. You find you are counting too, just like him. One. Two.\nThe bell stops. Neither of you says anything more. A guard hands back your pass and walks you out the way you came.\n");
         }
 
         // The borrowed shed outside the pass: the three sides' troubles and your cards.
@@ -294,7 +296,7 @@ namespace Rpg.Soundwell
                 ? "关外的据点是一间借来的渔棚，桌上点着一盏灯。三方的难处一样一样摆上了桌面：港务署扩大军械检查，会误伤返乡的普通人，粮路也可能被切断；陆钧动武，能很快清掉押运的威胁，东岸却有了再动员的借口；伊蕾能监督移交，可她管不住所有的部队。\n你把手上的材料一张一张摆成一排。有的地方空着，空着的就是没查到的。陆钧在钟楼下说的话，你也记下了。\n" +
                   (session.LinSuEligible ? "角落里，一个女人一直没有说话。她是林素。\n" : string.Empty) +
                   "渡口那一夜的真相，说，还是不说？桌边的人等着一个一个说出自己的主张。你先听谁都行。"
-                : "The camp outside the pass is a borrowed fishing shed with a single lamp on the table. One by one, the three sides' troubles go on the table: if the harbor office widens its weapons searches, ordinary people heading home get caught in them, and the grain road may be cut; if Lu Jun uses force, the escort threat is cleared fast, but the east shore gets its excuse to mobilize again; Yi Lei can supervise the handover, but she can't control every unit.\nYou lay out what you have, paper by paper, in a row. Some places in the row are empty: those are what you never found. You have written down what Lu Jun said at the bell tower, too.\n" +
+                : "The camp outside the pass is a borrowed fishing shed with a single lamp on the table. One by one, the three sides' troubles go on the table: if the harbor office widens its weapons searches, ordinary people heading home get caught in them, and the grain road may be cut; if Lu Jun uses force, the escort threat is cleared fast, but the east shore gets its excuse to mobilize again; Yi Lei can supervise the handover, but she can't control every unit.\nYou lay out what you have, paper by paper, in a row. There are gaps in the row: the things you never found. You have written down what Lu Jun said at the bell tower, too.\n" +
                   (session.LinSuEligible ? "In the corner, a woman hasn't said a word. It's Lin Su.\n" : string.Empty) +
                   "The truth of that night at the crossing: tell it, or not? The people around the table are waiting to say where they stand. Hear them in any order you like.";
         }
@@ -318,7 +320,7 @@ namespace Rpg.Soundwell
                 case M12StatementFlags.ShenLiHeard:
                     return zh
                         ? "沈砾从外面守船回来，衣服上还带着海水的潮气。她没有坐下，站在桌边。\n沈砾：“我看过缆口。我不想让一千一百个人替一个谎言站岗。”\n沈砾：“姜婶攒了十二年的单子。你把这件事说出来，人家一定要她再翻一遍。我知道她怕什么。我只是想你选的时候，什么都知道。”"
-                        : "Shen Li comes in from guarding the boat, sea damp still on her clothes. She doesn't sit; she stands at the edge of the table.\nShen Li: \"I've seen the cut on that cable. I don't want eleven hundred men standing guard over a lie.\"\nShen Li: \"Aunt Jiang has kept twelve years of receipts. Tell this, and they'll make her go through every one again. I know what she's afraid of. I just want you to know everything when you choose.\"";
+                        : "Shen Li comes in from guarding the boat, sea-damp still on her clothes. She doesn't sit; she stands at the edge of the table.\nShen Li: \"I've seen the cut on that cable. I don't want eleven hundred men standing guard over a lie.\"\nShen Li: \"Aunt Jiang has kept twelve years of receipts. Tell this, and they'll make her go through every one again. I know what she's afraid of. I just want you to know everything when you choose.\"";
                 default:
                     return string.Empty;
             }

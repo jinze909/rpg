@@ -159,29 +159,29 @@ namespace Rpg.Soundwell
             if (session.SafetyPreparationComplete)
                 riskLine = zh
                     ? "六项准备都核完了。钟楼的信号绳、运渠口的闸，谁去守，背后都有人手和接应船，阿鸢能平安回来。"
-                    : "All six preparations are checked. Whoever holds the bell-tower signal rope or the canal gate has crews and relief boats behind them, and A Yuan will come back safe.";
+                    : "All six preparations are checked. Whoever holds the bell-tower rope or the canal gate has crews and relief boats behind them, and A Yuan will come back safe.";
             else if (!session.QiQueWarningGiven)
                 riskLine = zh
                     ? "海图上，钟楼的信号绳和运渠口的那道闸，还没有人能接应。白天进广场的路走得通；另外两条，得先把人手和接应补齐。"
-                    : "On the chart, nobody can yet back up the bell-tower signal rope or the gate at the canal mouth. The daytime road through the square is open; for the other two, shore up crews and relief boats first.";
+                    : "On the chart, nobody can yet back up the bell-tower signal rope or the canal gate. The daytime road through the square is open; the other two need crews and relief boats first.";
             else if (!session.ExplicitHighRiskConsent)
                 riskLine = zh
                     ? "祁雀：“这两处，我的人里会有人回不来。”阿鸢靠在门框上：“这趟回来我要把第三段唱完。”\n接应不齐就让他去守，他可能重伤离船，也可能再也回不来。"
-                    : "Qi Que: \"At those two places, some of my people won't come back.\" A Yuan, leaning in the doorway: \"When we get back, I'm finishing the third verse.\"\nSend him to hold a post without full backup, and he may leave the ship badly injured, or never return.";
+                    : "Qi Que: \"At those two places, some of my people won't come back.\" A Yuan: \"I'll finish the third verse.\"\nWithout full backup, A Yuan may leave the ship badly injured, or never return.";
             else
                 riskLine = zh
                     ? "你对祁雀说你听明白了：接应不齐，阿鸢去守，他可能重伤离船，也可能再也回不来。祁雀没有再说什么，在名册上做了个记号。"
-                    : "You have told Qi Que you understand: if A Yuan holds the post without full backup, he may leave the ship badly injured, or never return. She says nothing more, and makes a mark in her roster.";
+                    : "You have told Qi Que you understand: without full backup, A Yuan may leave the ship badly injured, or never return. She makes a mark in her roster.";
             string bellLine = session.ThreeBellReverseSignalAgreed
                 ? (zh ? "三声钟改作“开门”的暗号，已经告诉了船队和关里接应的人。"
-                      : "Three bells now mean \"open the gate\", and the convoy and your people inside the pass know it.")
+                      : "Three bells now mean \"open the gate,\" and the convoy and your people inside the pass know it.")
                 : (zh ? "三声钟的新暗号还没告诉船队和关里的人；夜里去夺钟楼之前，得先约好。"
-                      : "The convoy and your people inside don't know a new three-bell signal yet; agree on one before any night move on the bell tower.");
+                      : "No one in the convoy or the pass knows a three-bell \"open\" signal yet; agree on one before any night move.");
             summary.text = riskLine + "\n" + bellLine;
 
             completePrepLabel.text = zh ? "先回港补齐人手和接应" : "Shore up crews and relief boats";
             agreeThreeBellsLabel.text = zh ? "把三声钟约成“开门”暗号" : "Make three bells mean 'open'";
-            acceptRiskConsentLabel.text = zh ? "“我明白，让阿鸢去守。”" : "\"I understand. A Yuan holds.\"";
+            acceptRiskConsentLabel.text = zh ? "“我明白，让阿鸢去守。”" : "\"I understand. Let A Yuan hold it.\"";
             routeALabel.text = zh ? "白天进广场（监督移交）" : "By day, through the square";
             routeBLabel.text = zh ? "夜里夺钟楼" : "By night, take the bell tower";
             routeCLabel.text = zh ? "旧运渠夜航，绕去镜湾" : "Night run up the old canal";
