@@ -747,6 +747,10 @@ MonoBehaviour:
     m_Key: m04.fog.helm.focus
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955267694
+    m_Key: m04.fog.helm.replay
+    m_Metadata:
+      m_Items: []
   - m_Id: 94572955267510
     m_Key: m04.fog.helm.port
     m_Metadata:
@@ -1487,10 +1491,6 @@ MonoBehaviour:
     m_Items: []
   m_KeyGenerator:
     rid: 2094860159434096643
-  - m_Id: 94572955267694
-    m_Key: m04.fog.helm.replay
-    m_Metadata:
-      m_Items: []
   references:
     version: 2
     RefIds:

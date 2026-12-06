@@ -746,6 +746,10 @@ MonoBehaviour:
     m_Localized: "叫一声，听回声"
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955267694
+    m_Localized: "重听声音"
+    m_Metadata:
+      m_Items: []
   - m_Id: 94572955267510
     m_Localized: "向左舷避让"
     m_Metadata:
@@ -1480,10 +1484,6 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 94572955267693
     m_Localized: "文字速度：立即"
-    m_Metadata:
-      m_Items: []
-  - m_Id: 94572955267694
-    m_Localized: "重听声音"
     m_Metadata:
       m_Items: []
   references:
