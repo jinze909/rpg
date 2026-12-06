@@ -1544,6 +1544,12 @@ namespace Rpg.Soundwell
                 : atSafePoint ? "hint.reset_here" : "hint.return_to_reset");
         }
 
+        private static string UnescortedRescueHint(bool hasSurveyorClue, bool plankSecured)
+        {
+            return SoundwellUiLocalization.Get(plankSecured ? "hint.plank_braced"
+                : hasSurveyorClue ? "hint.surveyor_marked" : "hint.gate_open");
+        }
+
         public void Refresh(bool ringing, bool searching, bool returning, bool wrapped,
             bool atBell, bool atSafePoint, bool carrying, bool canPlaceBell,
             bool gateOpen, bool atGatePanel, bool canOpenGate, bool canEngageBeast,
@@ -1864,11 +1870,14 @@ namespace Rpg.Soundwell
                     : SoundwellUiLocalization.Get("hint.surveyor_ask");
             else if (atGatePanel)
                 prompt = surveyorEscorting ? SoundwellUiLocalization.Get("hint.gate_escort")
-                    : gateOpen ? SoundwellUiLocalization.Get("hint.gate_open")
+                    : gateOpen ? UnescortedRescueHint(hasSurveyorClue, plankSecured)
                     : canOpenGate ? SoundwellUiLocalization.Get("hint.gate_lure_open")
                     : clawsObserved
                         ? SoundwellUiLocalization.Get("hint.gate_claw_route")
                         : SoundwellUiLocalization.Get("hint.gate_search");
+            else if (gateOpen && !surveyorEscorting)
+                // Keep the current rescue objective while walking between interactions.
+                prompt = UnescortedRescueHint(hasSurveyorClue, plankSecured);
             else if (atBell)
                 prompt = RingInteractionHint(wrapped);
             else if (ringing || wrapped)
