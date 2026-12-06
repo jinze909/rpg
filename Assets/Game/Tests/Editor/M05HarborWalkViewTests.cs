@@ -354,7 +354,7 @@ namespace Rpg.Tests.Editor
             button.onClick.Invoke();
         }
 
-        [TestCase("en", "Miner A", "Miner B", "Young woman", "REPAIR STALL")]
+        [TestCase("en", "Miner A", "Miner B", "Miner's daughter", "REPAIR STALL")]
         [TestCase("zh", "矿工甲", "矿工乙", "矿工家属", "修船摊")]
         public void OverheardSpeakersTakeTheNameplateAndNarrationRestoresThePlace(string language,
             string minerA, string minerB, string accuser, string place)

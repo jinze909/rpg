@@ -110,7 +110,7 @@ namespace Rpg.Soundwell
             {
                 if (!disposed && !CanvasDestroyed())
                     Refresh();
-            }, "Courier", "随从", "Contact", "陆钧的联络人", "Qi Que", "祁雀");
+            }, "Courier", "随从", "Lu Jun's contact", "陆钧的联络人", "Qi Que", "祁雀");
             // Each spoken line gets its own page, so the nameplate follows it.
             pager.SpeakerPages = true;
             pager.HoldChoices(advance);
@@ -263,7 +263,7 @@ namespace Rpg.Soundwell
                 case M04DockPreflightStage.DawnSupply:
                     return zh
                         ? "黎明拔锚前。雾从海上漫过来，码头的灯一盏一盏变成模糊的光团。\n韩峤的随从赶着一辆板车来了，车上几只补给箱，盖着真实的民用航次印记，红印很新。\n随从：“大人交代：当年在白水渡，是你把他从水里拖上来的。”\n箱子就是箱子，不是船。\n陆钧的联络人站在岸边，等你走到跳板口才开口。\n陆钧的联络人：“人带回来，总要有归属。”\n他说完就走了，袖口那条蓝布在雾里一闪。"
-                        : "Dawn, before the anchor comes up. Fog rolls in off the sea, and the dock lamps blur one by one into smudges of light.\nHan Qiao's courier delivers supplies on a handcart: a few crates stamped with a genuine civilian-voyage seal, the red still fresh.\nCourier: \"The master says: at Whitewater Crossing, you were the one who dragged him out of the river.\"\nCrates are only crates, not a ship.\nLu Jun's contact waits on the shore until you reach the gangplank.\nContact: \"Bring people back, and they'll need somewhere to belong.\"\nThen he is gone, the blue cloth at his cuff flashing once in the fog.";
+                        : "Dawn, before the anchor comes up. Fog rolls in off the sea, and the dock lamps blur one by one into smudges of light.\nHan Qiao's courier delivers supplies on a handcart: a few crates stamped with a genuine civilian-voyage seal, the red still fresh.\nCourier: \"The master says: at Whitewater Crossing, you were the one who dragged him out of the river.\"\nCrates are only crates, not a ship.\nLu Jun's contact waits on the shore until you reach the gangplank.\nLu Jun's contact: \"Bring people back, and they'll need somewhere to belong.\"\nThen he is gone, the blue cloth at his cuff flashing once in the fog.";
                 case M04DockPreflightStage.VerifyVoyageRoute:
                     return RouteCopy(route, zh);
                 case M04DockPreflightStage.VerifyPhysicalReadiness:

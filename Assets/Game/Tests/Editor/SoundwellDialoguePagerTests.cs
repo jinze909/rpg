@@ -383,6 +383,13 @@ namespace Rpg.Tests.Editor
             Assert.That(SoundwellDialoguePager.SpeakerOf("Lu Jun: 'Fly the flag.'", cast), Is.Null,
                 "Only the scene's cast is named.");
             Assert.That(SoundwellDialoguePager.SpeakerOf("Han Qiao: 'x'", null), Is.Null);
+            var possessive = new[] { "Lu Jun's contact", "Miner's daughter" };
+            Assert.That(SoundwellDialoguePager.SpeakerOf("Lu Jun's contact: \"Bring people back.\"", possessive),
+                Is.EqualTo("Lu Jun's contact"), "A possessive in the cast list is a name.");
+            Assert.That(SoundwellDialoguePager.SpeakerOf("Miner's daughter: \"You're the one?\"", possessive),
+                Is.EqualTo("Miner's daughter"));
+            Assert.That(SoundwellDialoguePager.SpeakerOf("Han Qiao's: \"x\"", cast), Is.Null,
+                "Only the scene's cast is named, apostrophe or not.");
         }
 
         [Test]
@@ -421,25 +428,41 @@ namespace Rpg.Tests.Editor
                 Assert.That(SoundwellDialoguePager.SpeakerColor(names[1]), Is.EqualTo(english),
                     names[0] + " keeps one colour in both languages.");
                 float contrast = (Luminance(english.Value) + 0.05f) / (panel + 0.05f);
-                Assert.That(contrast, Is.GreaterThanOrEqualTo(4.5f), names[0] + " reads on the dark panel.");
+                Assert.That(contrast, Is.GreaterThanOrEqualTo(5f), names[0] + " reads on the dark panel.");
             }
             for (int a = 0; a < cast.Length; a++)
                 for (int b = a + 1; b < cast.Length; b++)
                 {
                     Color x = SoundwellDialoguePager.SpeakerColor(cast[a][0]).Value;
                     Color y = SoundwellDialoguePager.SpeakerColor(cast[b][0]).Value;
-                    float distance = Mathf.Abs(x.r - y.r) + Mathf.Abs(x.g - y.g) + Mathf.Abs(x.b - y.b);
-                    Assert.That(distance, Is.GreaterThan(0.12f),
+                    Assert.That(DeltaE76(x, y), Is.GreaterThanOrEqualTo(15f),
                         cast[a][0] + " and " + cast[b][0] + " need different nameplate colours.");
                 }
             Assert.That(SoundwellDialoguePager.SpeakerColor("Miner"), Is.Null,
                 "Unnamed townsfolk keep the scene's own nameplate colour.");
         }
 
-        private static float Luminance(Color c)
+        private static float Linear(float v) =>
+            v <= 0.04045f ? v / 12.92f : Mathf.Pow((v + 0.055f) / 1.055f, 2.4f);
+
+        private static float Luminance(Color c) =>
+            0.2126f * Linear(c.r) + 0.7152f * Linear(c.g) + 0.0722f * Linear(c.b);
+
+        // CIE76 colour difference between two sRGB colours (D65 white).
+        private static float DeltaE76(Color a, Color b)
         {
-            float Linear(float v) => v <= 0.04045f ? v / 12.92f : Mathf.Pow((v + 0.055f) / 1.055f, 2.4f);
-            return 0.2126f * Linear(c.r) + 0.7152f * Linear(c.g) + 0.0722f * Linear(c.b);
+            Vector3 x = Lab(a), y = Lab(b);
+            return (x - y).magnitude;
+        }
+
+        private static Vector3 Lab(Color c)
+        {
+            float r = Linear(c.r), g = Linear(c.g), b = Linear(c.b);
+            float X = (0.4124f * r + 0.3576f * g + 0.1805f * b) / 0.95047f;
+            float Y = 0.2126f * r + 0.7152f * g + 0.0722f * b;
+            float Z = (0.0193f * r + 0.1192f * g + 0.9505f * b) / 1.08883f;
+            float F(float t) => t > 0.008856f ? Mathf.Pow(t, 1f / 3f) : 7.787f * t + 16f / 116f;
+            return new Vector3(116f * F(Y) - 16f, 500f * (F(X) - F(Y)), 200f * (F(Y) - F(Z)));
         }
 
         [Test]

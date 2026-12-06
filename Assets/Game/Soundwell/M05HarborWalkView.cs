@@ -126,7 +126,7 @@ namespace Rpg.Soundwell
                 if (!disposed && !CanvasDestroyed())
                     Refresh();
             }, "Miner A", "矿工甲", "Miner B", "矿工乙", "Fisherman", "渔民",
-                "Young woman", "矿工家属");
+                "Miner's daughter", "矿工家属");
             // Each spoken line gets its own page, so the nameplate follows it.
             pager.SpeakerPages = true;
             pager.HoldChoices(advance);
@@ -296,7 +296,7 @@ namespace Rpg.Soundwell
                 case M05HarborBeat.MarketAccusation:
                     return zh
                         ? "盐市里有人开始收摊。你在一个摊子前买干粮，顺口问摊主往内营的水路怎么走。\n她抬头看清了你的脸。手里的秤杆停住了，秤砣荡了两下，碰在秤杆上。\n矿工家属（声音发颤）：“你就是那个逃出去的？我爹那个月只吃半碗。”\n你说：“哪个月？那个月营里——”\n她已经低下头，把称好的干粮推到你面前，没要你的钱，转身去照看摊子另一头的客人，再也没看你一眼。"
-                        : "The salt market is packing up. Buying dry rations at a stall, you ask the young woman behind it the way to the inner camp.\nShe looks up and sees your face. The steelyard stops; the weight swings twice and knocks against the beam.\nYoung woman: \"You're the one who got out? My father ate half a bowl that month.\"\nYou say: \"Which month? What happened in the camp that—\"\nShe has already bowed her head. She pushes the rations across, takes no money, and turns to the customers at the other end of the stall. She never looks at you again.";
+                        : "The salt market is packing up. Buying dry rations at a stall, you ask the young woman behind it the way to the inner camp.\nShe looks up and sees your face. The steelyard stops; the weight swings twice and knocks against the beam.\nMiner's daughter: \"You're the one who got out? My father ate half a bowl that month.\"\nYou say: \"Which month? What happened in the camp that—\"\nShe has already bowed her head. She pushes the rations across, takes no money, and turns to the customers at the other end of the stall. She never looks at you again.";
                 case M05HarborBeat.Finished:
                     return string.Empty;
                 default:

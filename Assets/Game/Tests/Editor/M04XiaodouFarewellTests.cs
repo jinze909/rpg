@@ -255,5 +255,51 @@ namespace Rpg.Tests.Editor
                 SoundwellUiLocalization.SetLanguage(prior);
             }
         }
+
+        [TestCase("en", "Xiaodou", "XIAODOU")]
+        [TestCase("zh", "小豆", "小豆的糖人")]
+        public void XiaodouTakesTheNameplateAndNarrationRestoresThePlace(string language,
+            string speaker, string place)
+        {
+            var root = new GameObject("M04 Xiaodou nameplate " + language);
+            M04XiaodouFarewellView view = null;
+            string previousLanguage = SoundwellUiLocalization.Language;
+            try
+            {
+                SoundwellUiLocalization.SetLanguage(language == "zh"
+                    ? SoundwellUiLocalization.Chinese : SoundwellUiLocalization.English);
+                view = new M04XiaodouFarewellView(root.transform, false, _ => { });
+                SoundwellDialoguePager pager = view.Pager;
+                Color speakerColor = SoundwellDialoguePager.SpeakerColor(speaker).Value;
+                Assert.That(pager.SpeakerPages, Is.True);
+                Assert.That(pager.CurrentSpeaker, Is.Null, "The jetty opens on narration.");
+                Assert.That(view.Heading.text, Does.Contain(place));
+
+                // The sweet: Xiaodou's line has its own page, under her name.
+                M04QiQueCupTests.TurnToSpeaker(pager, speaker);
+                Assert.That(view.Heading.text, Is.EqualTo(speaker));
+                Assert.That(view.Heading.color, Is.EqualTo(speakerColor));
+
+                // The sugar figure: she recites under her name, then waits for
+                // praise in narration, under the place title again.
+                pager.FinishAll();
+                view.AdvanceButton.onClick.Invoke();
+                Assert.That(view.Encounter.Stage, Is.EqualTo(M04FarewellStage.ChoosingTrueLine));
+                Assert.That(pager.CurrentSpeaker, Is.Null);
+                Assert.That(view.Heading.text, Does.Contain(place));
+                M04QiQueCupTests.TurnToSpeaker(pager, speaker);
+                Assert.That(view.Heading.text, Is.EqualTo(speaker));
+                M04QiQueCupTests.TurnPastSpeech(pager);
+                Assert.That(pager.CurrentSpeaker, Is.Null);
+                Assert.That(view.Heading.text, Does.Contain(place), "Narration restores the place title.");
+                Assert.That(view.Heading.color, Is.Not.EqualTo(speakerColor));
+            }
+            finally
+            {
+                view?.Dispose();
+                SoundwellUiLocalization.SetLanguage(previousLanguage);
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
     }
 }

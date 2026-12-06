@@ -51,7 +51,7 @@ namespace Rpg.Tests.Editor
             }
         }
 
-        [TestCase("en", "Courier", "Contact", "LINCHAO · TWO OFFERS AT DAWN")]
+        [TestCase("en", "Courier", "Lu Jun's contact", "LINCHAO · TWO OFFERS AT DAWN")]
         [TestCase("zh", "随从", "陆钧的联络人", "临潮港 · 黎明的两份善意")]
         public void DawnNameplateNamesCourierAndContactThenRestoresTheCheck(string language,
             string courier, string contact, string title)

@@ -172,7 +172,7 @@ namespace Rpg.Tests.Editor
             }
         }
 
-        [TestCase("en", "The old man", "A skinny boy", "The old guard", "RED SALT MINE CAMP")]
+        [TestCase("en", "Old man", "Skinny boy", "Old guard", "RED SALT MINE CAMP")]
         [TestCase("zh", "煎鱼的老头", "一个瘦小的少年", "押运处的老兵", "赤盐矿营侦察")]
         public void ReconLeadsNameWhoSpeaksAndOpenOnTheLeadTitle(string language,
             string fishFryer, string boy, string guard, string camp)

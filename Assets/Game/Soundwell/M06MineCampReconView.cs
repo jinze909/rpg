@@ -96,8 +96,8 @@ namespace Rpg.Soundwell
             {
                 if (!disposed && !CanvasDestroyed())
                     Refresh();
-            }, "The old guard", "押运处的老兵", "The old man", "煎鱼的老头", "老头",
-                "A skinny boy", "一个瘦小的少年", "A pump hand", "一个泵工");
+            }, "Old guard", "押运处的老兵", "Old man", "煎鱼的老头",
+                "Skinny boy", "一个瘦小的少年", "Pump hand", "一个泵工");
             // Each spoken line gets its own page, so the nameplate follows it.
             pager.SpeakerPages = true;
             pager.HoldChoices(confirmButton);

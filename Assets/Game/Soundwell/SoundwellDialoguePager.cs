@@ -85,7 +85,9 @@ namespace Rpg.Soundwell
             if (colon <= 0 || colon > 16 || colon + 1 >= first.Length)
                 return null;
             string name = StageDirectionStart(first.Substring(0, colon).Trim(), out _);
-            if (name.Length == 0 || name.IndexOfAny(new[] { '.', '。', ',', '，', '\n', '“', '\'', '"' }) >= 0)
+            // A possessive ("Lu Jun's contact") is a name; only the cast list
+            // can make it a speaker, so quoted narration is not mistaken for one.
+            if (name.Length == 0 || name.IndexOfAny(new[] { '.', '。', ',', '，', '\n', '“', '"' }) >= 0)
                 return null;
             string rest = first.Substring(colon + 1).TrimStart();
             return rest.Length > 0 && (rest[0] == '“' || rest[0] == '\'' || rest[0] == '"' || rest[0] == '‘') &&
@@ -138,9 +140,24 @@ namespace Rpg.Soundwell
         /// <summary>
         /// One speaker per page: every spoken line gets its own page (the
         /// nameplate and portrait change with it) and narration never
-        /// shares a page with speech. Off by default.
+        /// shares a page with speech. Off by default. Changing it re-pages
+        /// the text on screen, keeping the reader's place.
         /// </summary>
-        public bool SpeakerPages { get; set; }
+        public bool SpeakerPages
+        {
+            get => speakerPages;
+            set
+            {
+                if (speakerPages == value)
+                    return;
+                speakerPages = value;
+                // Invalidate the last pagination (text kept, so the reading
+                // anchor holds) and page again with the new rule.
+                pagedFontSize = -1;
+                Sync();
+            }
+        }
+        private bool speakerPages;
 
         /// <summary>What the page shows: a spoken line without its "Name:" (the nameplate says who).</summary>
         public static string Spoken(string page, ICollection<string> speakers)
@@ -637,9 +654,10 @@ namespace Rpg.Soundwell
                 case "Xiaodou": case "小豆": return new Color(0.98f, 0.70f, 0.78f);
                 case "Aunt Jiang": case "姜婶": case "蒋婶": return new Color(0.86f, 0.74f, 0.95f);
                 case "Sergeant": case "军士": return new Color(0.80f, 0.82f, 0.86f);
-                // Recurring cast. Everyone who shares a scene (the mine camp
-                // crew of M06-M08, the M12 bridge, M14, M15) differs clearly in
-                // hue; all read at 5:1 or better on the dark dialogue panel.
+                // Recurring cast. Every pair differs by CIE76 delta E 15 or more
+                // (those who share a scene, such as the M06-M08 mine camp crew,
+                // the M12 bridge, M14 and M15, by 23 or more), and all read at
+                // 5:1 or better on the dark dialogue panel.
                 case "Oulin": case "欧林": return new Color(0.50f, 0.66f, 1.00f);
                 case "Rus": case "鲁斯": return new Color(0.95f, 0.38f, 0.38f);
                 case "Yida": case "易达": return new Color(0.80f, 0.80f, 0.50f);
