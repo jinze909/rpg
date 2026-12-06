@@ -399,6 +399,62 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void DisclosureUsesReadableTextAndKeepsChoicesAwayFromTheParagraph()
+        {
+            var root = new GameObject("M12 readable disclosure");
+            string original = SoundwellUiLocalization.Language;
+            try
+            {
+                var values = new Dictionary<string, int>();
+                SeedThroughM11(values);
+                using (var host = new M12BridgeTruthHost(root.transform, () => true,
+                    () => false, () => false, () => false, () => false, Reader(values), (k, v) => values[k] = v))
+                {
+                    Assert.That(host.TryOpen(), Is.True);
+                    var view = host.ActiveView;
+                    view.SomeWantNoMoreWarButton.onClick.Invoke();
+                    view.HearJiangShenButton.onClick.Invoke();
+                    view.HearHanAndYiLeiButton.onClick.Invoke();
+                    Assert.That(host.Session.Phase, Is.EqualTo(M12Phase.TruthDisclosureChoice));
+                    foreach (string language in new[] { SoundwellUiLocalization.Chinese, SoundwellUiLocalization.English })
+                    {
+                        SoundwellUiLocalization.SetLanguage(language);
+                        foreach (float aspect in new[] { 9f / 16f, 16f / 9f, 21f / 9f })
+                        {
+                            view.LayoutForViewportAspect(aspect);
+                            view.Pager.RevealPage();
+                            Canvas.ForceUpdateCanvases();
+                            var page = view.Pager.PageText;
+                            Assert.That(page.fontSize, Is.GreaterThanOrEqualTo(18));
+                            Assert.That(page.text, Is.Not.Empty);
+                            Assert.That(page.preferredHeight, Is.LessThanOrEqualTo(page.rectTransform.rect.height + 1f));
+                            view.Pager.FinishAll();
+                            Canvas.ForceUpdateCanvases();
+                            foreach (var option in new[] { view.PublishTruthButton, view.WillingKnowersButton, view.SealTruthButton })
+                            {
+                                var text = option.GetComponentInChildren<UnityEngine.UI.Text>();
+                                Assert.That(text.fontSize, Is.GreaterThanOrEqualTo(15));
+                                Assert.That(text.preferredHeight, Is.LessThanOrEqualTo(text.rectTransform.rect.height + 1f),
+                                    text.text);
+                                var choice = (RectTransform)option.transform;
+                                Assert.That(choice.anchoredPosition.y + choice.rect.yMax,
+                                    Is.LessThan(view.Body.rectTransform.anchoredPosition.y + view.Body.rectTransform.rect.yMin));
+                            }
+                        }
+                        SoundwellSmokeHost.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(),
+                            language == SoundwellUiLocalization.Chinese
+                                ? "m12-disclosure-readable-zh" : "m12-disclosure-readable-en");
+                    }
+                }
+            }
+            finally
+            {
+                SoundwellUiLocalization.SetLanguage(original);
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
         public void LocaleAspectPresenceWithdrawalAndDisposalGuardsWorkCleanly()
         {
             var root = new GameObject("M12 host guards");
