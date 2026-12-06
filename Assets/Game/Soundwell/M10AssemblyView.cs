@@ -171,8 +171,8 @@ namespace Rpg.Soundwell
                 case M10AssemblyPhase.NoticeAndArrival:
                     heading.text = zh ? "北上镜湾" : "NORTH TO JINGWAN";
                     body.text = zh
-                        ? "清晨。东岸接驳船往北走，船头劈开海面。你站在船舷边，渡口那张告示上的四个字还在眼前：桥在我在。落款，陆钧。\n十二年前，你在桥上喊的不是这句。\n镜湾的泊位已经看得见了，一排一排的桅杆，比临潮的密得多。"
-                        : "Morning. The east-shore ferry heads north, its bow splitting the sea. You stand at the rail, the words from the ferry notice still in front of your eyes: While the bridge stands, so do I. Signed, Lu Jun.\nTwelve years ago, that is not what you shouted on the bridge.\nJingwan's berths come into view, row after row of masts, packed far tighter than Linchao's.";
+                        ? "清晨。东岸接驳船往北走，船头劈开海面。你站在船舷边，渡口那张告示上的四个字还在眼前：桥在我在。落款，陆钧。\n镜湾的泊位已经看得见了，一排一排的桅杆，比临潮的密得多。"
+                        : "Morning. The east-shore ferry heads north, its bow splitting the sea. You stand at the rail, the words from the ferry notice still before your eyes: While the bridge stands, so do I. Signed, Lu Jun.\nJingwan's berths come into view, row after row of masts, packed far tighter than Linchao's.";
                     ShowChoice(0, zh ? "在镜湾靠岸，去会盟" : "Land at Jingwan for the assembly");
                     FocusFirstInteractable();
                     break;

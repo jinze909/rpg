@@ -167,7 +167,7 @@ namespace Rpg.Soundwell
                 case M09NightCrossingStage.PatrolAlerted:
                     body.text = zh
                         ? "桨一下水，雾里那盏灯就停住了，慢慢转了过来。巡逻船上有人喊了一句什么。\n你们只能缩进芦苇的影子里，等它再走远。"
-                        : "The moment your oars touch the water, the lamp in the fog stops and slowly swings round. Someone on the patrol boat shouts something.\nAll you can do is shrink into the shadow of the reeds and wait for it to move off.";
+                        : "The moment your oars touch the water, the lamp in the fog stops and slowly swings around. Someone on the patrol boat shouts something.\nAll you can do is shrink into the shadow of the reeds and wait for it to move off.";
                     Show(0, zh ? "躲进芦苇，重新听" : "Hide in the reeds; listen again");
                     break;
                 case M09NightCrossingStage.ClearApproach:
@@ -179,8 +179,8 @@ namespace Rpg.Soundwell
                 case M09NightCrossingStage.JettyRollCall:
                     bool enoughBerths = observedHouseholdSize <= session.AvailableBerths;
                     body.text = (zh
-                        ? "码头上站着一群人，提着包袱，抱着孩子。你拿着名单一个一个对名字，找到了蕊亚一家。\n你问她：这班船，走不走？"
-                        : "A crowd waits on the jetty with bundles and children in their arms. You go down the list name by name and find Ruiya's household.\nYou ask her: will they come on this boat?") +
+                        ? "码头上站着一群人，提着包袱，抱着孩子。你拿着名单一个一个对名字，找到了蕊亚一家。\n这句话只问她本人：这班船，走不走？"
+                        : "A crowd waits on the jetty with bundles and children in their arms. You go down the list name by name and find Ruiya's household.\nThe question is hers alone to answer: will they come on this boat?") +
                         "\n" + (zh
                             ? $"名单上写着：一家 {observedHouseholdSize} 口人；船上还剩 {session.AvailableBerths} 个空铺。"
                             : $"Your list reads: Household: {observedHouseholdSize}. Free berths: {session.AvailableBerths}.") +
@@ -199,7 +199,7 @@ namespace Rpg.Soundwell
                         : "She nods. But a nod isn't boarding.\nA boatman stands at the gangplank checking names one by one; only when someone's feet are on the deck does he tick them off.") +
                         "\n" + berths + session.AvailableBerths;
                     Show(0, zh ? "看着全家踩上甲板" : "Watch them all step aboard");
-                    Show(1, zh ? "上不来，留在名单上" : "They can't board; keep listed");
+                    Show(1, zh ? "上不来，留在名单上" : "They can't board; keep them listed");
                     break;
                 case M09NightCrossingStage.Completed:
                     string recruiter = zh
@@ -208,11 +208,11 @@ namespace Rpg.Soundwell
                     body.text = (session.Outcome == M09RuiyaOutcome.Rescued
                         ? (zh
                             ? "跳板收了起来。蕊亚一家 " + session.ActuallyBoardedCount + " 口人，都在甲板上。\n蕊亚抱着一摞账本上了船，借着灯看了一眼贴在舱壁上的航次费用表，手指在上面一点。\n蕊亚：“这笔停靠费算重了两次。”\n她转过身来，看着你。\n蕊亚：“我对你们晏国人没成见，也没感情。我只想知道，这趟船费到底谁来付？”"
-                            : "The gangplank comes up with Ruiya's household aboard, " + session.ActuallyBoardedCount + " in all.\nRuiya came aboard hugging a stack of ledgers. By the lamp she glances at the voyage fee sheet pinned to the bulkhead and taps one line.\nRuiya: \"This mooring fee is counted twice.\"\nShe turns round and looks at you.\nRuiya: \"I've nothing against you Yan people, and nothing for you either. I just want to know who's actually paying for this trip.\"")
+                            : "The gangplank comes up with Ruiya's household aboard, " + session.ActuallyBoardedCount + " in all.\nRuiya had come aboard hugging a stack of ledgers. By the lamp she glances at the voyage fee sheet pinned to the bulkhead and taps one line.\nRuiya: \"This mooring fee is counted twice.\"\nShe turns around and looks at you.\nRuiya: \"I've got nothing against you Yan people, and nothing for you either. I just want to know who's actually paying for this trip.\"")
                         : session.Outcome == M09RuiyaOutcome.Deferred
                             ? (session.RuiyaConsented && session.ConfirmedHouseholdSize > session.AvailableBerths
                                 ? (zh ? "蕊亚一家愿意走，可这班铺位不足。她把包袱放回脚边，站回码头上等下一班。名单上那一行留着，没有勾。"
-                                      : "Ruiya's household want to come, but there aren't enough berths on this ferry. She sets her bundle back down and steps back onto the jetty to wait for the next one. Her line on the list stays open, unticked.")
+                                      : "Ruiya's household wants to come, but there aren't enough berths on this ferry. She sets her bundle back down and steps back onto the jetty to wait for the next one. Her line on the list stays open, unticked.")
                                 : (zh ? "今晚接不走。蕊亚一家留在码头上，名单上那一行留着，等下一班。"
                                       : "Not tonight. Ruiya's household stays on the jetty; their line on the list stays open for the next ferry."))
                             : (zh ? "蕊亚摇了摇头，抱紧了怀里的账本。她不走。你在名单上照实记下。"

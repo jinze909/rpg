@@ -197,13 +197,13 @@ namespace Rpg.Soundwell
                 : session.QiDebtDisclosedHere
                     ? (zh
                         ? "\n祁雀：“船还押在临潮港务署，债主是韩峤管的账。让一个载货航次，就是晚还一期。”"
-                        : "\nQi Que: \"My ship's still mortgaged to the Linchao harbor office, and Han Qiao keeps the books on the loan. Giving up a cargo run means paying late.\"")
+                        : "\nQi Que: \"The ship's mortgaged to the harbor office, and Han Qiao keeps that ledger. Giving up a cargo run means paying late.\"")
                     : string.Empty;
 
             summary.text = (zh
                 ? $"铺位 {session.TotalBerths}  ｜  等着上船的名字 {session.PendingNames}  ｜  尚缺铺位：{session.CurrentShortfall}{debtNote}{shenNote}\n"
                 : $"Berths: {session.TotalBerths}  |  Names waiting: {session.PendingNames}  |  Short: {session.CurrentShortfall}{debtNote}{shenNote}\n") +
-                tableLine + momentLine;
+                (momentLine.Length > 0 ? momentLine.TrimStart('\n') : tableLine);
 
             hanQiaoLabel.text = zh
                 ? $"找韩峤批民用航次（+{hanQiaoGain}，需盖印户籍）"
