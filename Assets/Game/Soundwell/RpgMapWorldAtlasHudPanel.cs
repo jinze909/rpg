@@ -30,6 +30,10 @@ namespace Rpg.Soundwell
         private RpgMapWorldAtlasSummary _lastAtlasSummary;
         private RpgWorldMapId _displayedMapId;
         private ulong _displayedRestoreRevision;
+        private bool _campRestFeedbackPending;
+        private RpgWorldMapId _restedMap;
+        private ulong _restedRestoreRevision;
+        private RpgLiveInnRestRecoveryZzzOverhaul _restEffect;
         private GameObject _focusBeforeOpen;
         private bool _visible;
         private bool _disposed;
@@ -144,6 +148,7 @@ namespace Rpg.Soundwell
             RestoreOutsideFocus();
             _visible = false;
             _rootObject.SetActive(false);
+            PresentCampRestFeedback();
             return true;
         }
 
@@ -377,6 +382,15 @@ namespace Rpg.Soundwell
 
             RpgMapCampHavenSummary summary = _campHaven.RestAndSyncCampHaven(_bootstrapper);
             LastCampSaveJson = summary.SaveSnapshotJson;
+            // Empty means the authoritative service rejected the rest. Do
+            // not play recovery on a blocked/stale tap or infer rest from a
+            // successful storage write (rest and autosave are independent).
+            if (!string.IsNullOrWhiteSpace(summary.SaveSnapshotJson))
+            {
+                _campRestFeedbackPending = true;
+                _restedMap = summary.MapId;
+                _restedRestoreRevision = _bootstrapper.SaveRestoreRevision;
+            }
             // Commit the rested world through the same slot manager as the save menu.
             // An exported JSON snapshot alone is not a loadable checkpoint.
             if (_saveSlotManager.TryAutoSave(_bootstrapper, out _, out string error))
@@ -384,6 +398,27 @@ namespace Rpg.Soundwell
             else
                 _statusBannerText.text = "休整完成，自动存档失败：" + error;
             Refresh();
+        }
+
+        private void PresentCampRestFeedback()
+        {
+            if (!_campRestFeedbackPending)
+                return;
+            _campRestFeedbackPending = false;
+            RpgWorldMapId map = _restedMap;
+            ulong revision = _restedRestoreRevision;
+            bool SameWorld() => !IsDisposed && !_bootstrapper.IsDisposed &&
+                _bootstrapper.SaveRestoreRevision == revision &&
+                _bootstrapper.Driver.Facade.CurrentMapId == map;
+            if (!SameWorld())
+                return;
+
+            // The atlas covers the player. Present the collected feedback
+            // in exploration only when the atlas is dismissed.
+            var driver = _bootstrapper.Driver;
+            if (_restEffect == null)
+                _restEffect = RpgLiveInnRestRecoveryZzzOverhaul.CreateForWorld(driver.transform);
+            _restEffect.TriggerRestRecovery(driver.Facade.Session.Host.PlayerPosition, stillInOrigin: SameWorld);
         }
 
         private Button SpawnRegionRow(
@@ -465,6 +500,9 @@ namespace Rpg.Soundwell
             _disposed = true;
             _visible = false;
             ClearRows();
+            _campRestFeedbackPending = false;
+            if (_restEffect != null)
+                _restEffect.DestroyWorldOwned();
             DestroySafe(_rootObject);
         }
 

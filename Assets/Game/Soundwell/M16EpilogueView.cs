@@ -203,7 +203,10 @@ namespace Rpg.Soundwell
                         nextLetter != M16DeliveredLettersFlags.None);
                     ShowChoice(1, zh ? "翻看名册上的笔迹" : "Read the register notes",
                         !session.DeskRegisterReviewed);
-                    ShowAdvance(zh ? "走出屋门" : "Step outside");
+                    int unreadLetters = CountUnreadDeliveredLetters();
+                    ShowAdvance(unreadLetters > 0
+                        ? (zh ? $"出门（{unreadLetters} 封未读）" : $"Step outside ({unreadLetters} unread)")
+                        : (zh ? "走出屋门" : "Step outside"));
                     FocusFirstInteractable();
                     break;
 
@@ -517,6 +520,18 @@ namespace Rpg.Soundwell
                         : "The sun sinks a little at a time. The sea wind crosses the harbor; out on the water, the ferry is coming home. Lamps come on along the lanes one by one, from the far end of the dock all the way to the street behind you.\n" +
                           "You're not ready to go in yet.");
             }
+        }
+
+        private int CountUnreadDeliveredLetters()
+        {
+            int count = 0;
+            M16DeliveredLettersFlags unread = session.EligibleLetters & ~session.LettersRead;
+            // Count only the actual messages this desk can open, never infer
+            // any from an unfinished story or unknown save capability bit.
+            foreach (M16DeliveredLettersFlags letter in LetterOrder)
+                if ((unread & letter) != 0)
+                    count++;
+            return count;
         }
 
         private M16DeliveredLettersFlags FindNextUnreadLetter()

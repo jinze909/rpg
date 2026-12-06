@@ -45,7 +45,7 @@ namespace Rpg.Tests.Editor
             var firstRow = scroll.content.GetChild(0).GetComponent<RectTransform>();
             Assert.That(firstRow.GetComponent<LayoutElement>().preferredHeight, Is.GreaterThanOrEqualTo(40f));
             var actionRect = firstRow.Find("ActionButton").GetComponent<RectTransform>();
-            Assert.That(actionRect.anchorMax.x - actionRect.anchorMin.x, Is.GreaterThan(0.1f));
+            Assert.That(actionRect.offsetMax.x - actionRect.offsetMin.x, Is.GreaterThanOrEqualTo(64f));
             Assert.That(actionRect.anchorMax.y - actionRect.anchorMin.y, Is.GreaterThan(0.5f));
 
             // The tabs must be actual UGUI buttons available to players, not
@@ -69,6 +69,97 @@ namespace Rpg.Tests.Editor
             activeTab.GetComponent<Button>().onClick.Invoke();
             Assert.That(panel.CurrentTab, Is.EqualTo(RpgQuestJournalTab.ActiveQuests));
             Assert.That(panel.DisplayedRowCount, Is.EqualTo(tracker.TotalQuestCount));
+        }
+
+        [Test]
+        public void JournalFitsPortraitWithoutShrinkingTextOrRebuildingTheOpenTab()
+        {
+            panel = new RpgMapQuestJournalPanel(root.transform, new RpgMapExplorationTracker(RpgWorldMapId.MineCamp));
+            Assert.That(panel.Show(RpgQuestJournalTab.FastTravelBeacons), Is.True);
+
+            Canvas canvas = panel.RootObject.GetComponent<Canvas>();
+            var panelRect = (RectTransform)canvas.transform.Find("JournalPanel");
+            var summary = panelRect.Find("SummaryText").GetComponent<Text>();
+            var tabs = (RectTransform)panelRect.Find("TabBar");
+            var scroll = panelRect.Find("Rows").GetComponent<ScrollRect>();
+            Transform firstRow = scroll.content.GetChild(0);
+            var cameraObject = new GameObject("Journal portrait evidence", typeof(Camera));
+            var portrait = RenderTexture.GetTemporary(320, 800, 24);
+            var desktop = RenderTexture.GetTemporary(960, 540, 24);
+            Camera camera = cameraObject.GetComponent<Camera>();
+            camera.enabled = false;
+            try
+            {
+                // Set the camera target before presenting the Canvas, as a
+                // camera switch may initially retain the Editor display rect.
+                camera.targetTexture = portrait;
+                canvas.renderMode = RenderMode.ScreenSpaceCamera;
+                canvas.worldCamera = camera;
+                canvas.planeDistance = 1f;
+                Canvas.ForceUpdateCanvases();
+                LayoutRebuilder.ForceRebuildLayoutImmediate(scroll.content);
+                Assert.That(panelRect.rect.width, Is.EqualTo(296f).Within(0.1f));
+                Assert.That(panelRect.rect.height, Is.EqualTo(440f).Within(0.1f));
+                Assert.That(summary.fontSize, Is.EqualTo(16));
+                Assert.That(tabs.anchorMax.y, Is.LessThan(summary.rectTransform.anchorMin.y));
+                Assert.That(scroll.viewport.anchorMax.y, Is.LessThan(tabs.anchorMin.y));
+                Assert.That(((RectTransform)firstRow.Find("ActionButton")).rect.width, Is.EqualTo(64f).Within(0.1f));
+
+                SaveJournalPortrait(camera, portrait, panelRect);
+                camera.targetTexture = desktop;
+                Canvas.ForceUpdateCanvases();
+                Assert.That(panelRect.rect.width, Is.EqualTo(640f).Within(0.1f));
+                Assert.That(panel.CurrentTab, Is.EqualTo(RpgQuestJournalTab.FastTravelBeacons));
+                Assert.That(scroll.content.GetChild(0), Is.SameAs(firstRow));
+            }
+            finally
+            {
+                canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+                canvas.worldCamera = null;
+                camera.targetTexture = null;
+                RenderTexture.ReleaseTemporary(portrait);
+                RenderTexture.ReleaseTemporary(desktop);
+                UnityEngine.Object.DestroyImmediate(cameraObject);
+            }
+        }
+
+        private static void SaveJournalPortrait(Camera camera, RenderTexture portrait, RectTransform panel)
+        {
+            if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null)
+                return;
+            camera.clearFlags = CameraClearFlags.SolidColor;
+            camera.backgroundColor = Color.black;
+            camera.orthographic = true;
+            camera.transform.position = new Vector3(0f, 0f, -10f);
+            var active = RenderTexture.active;
+            var pixels = new Texture2D(portrait.width, portrait.height, TextureFormat.RGB24, false);
+            try
+            {
+                camera.Render();
+                var bounds = new Vector3[4];
+                panel.GetWorldCorners(bounds);
+                var lower = camera.WorldToViewportPoint(bounds[0]);
+                var upper = camera.WorldToViewportPoint(bounds[2]);
+                Assert.That(lower.x, Is.GreaterThanOrEqualTo(0f));
+                Assert.That(upper.x, Is.LessThanOrEqualTo(1f));
+                Assert.That(lower.y, Is.GreaterThanOrEqualTo(0f));
+                Assert.That(upper.y, Is.LessThanOrEqualTo(1f));
+                RenderTexture.active = portrait;
+                pixels.ReadPixels(new Rect(0f, 0f, portrait.width, portrait.height), 0, 0);
+                pixels.Apply();
+                var center = pixels.GetPixel(160, 400);
+                Assert.That(center.r + center.g + center.b, Is.GreaterThan(0.05f),
+                    "The portrait evidence must contain the live journal, not a black render target.");
+                const string folder = "artifacts/p0/story";
+                System.IO.Directory.CreateDirectory(folder);
+                System.IO.File.WriteAllBytes(System.IO.Path.Combine(folder, "world-journal-portrait-320x800.png"),
+                    pixels.EncodeToPNG());
+            }
+            finally
+            {
+                RenderTexture.active = active;
+                UnityEngine.Object.DestroyImmediate(pixels);
+            }
         }
 
         [Test]

@@ -225,6 +225,12 @@ namespace Rpg.Tests.Editor
                     var readLabel = view.ReadNextLetterButton.GetComponentInChildren<Text>();
                     Assert.That(view.LastReadLetter, Is.EqualTo(M16DeliveredLettersFlags.None));
                     Assert.That(readLabel.text, Does.Contain("砚叔"));
+                    Text outside = view.StepOutsideButton.GetComponentInChildren<Text>();
+                    Assert.That(outside.text, Is.EqualTo("出门（2 封未读）"));
+                    view.Pager.FinishAll();
+                    Assert.That(view.StepOutsideButton.interactable, Is.True,
+                        "A count informs leaving; it must not make optional mail mandatory.");
+                    SoundwellSmokeHost.CaptureStoryCanvas(outside.GetComponentInParent<Canvas>(), "m16-desk-two-unread-zh");
 
                     // Read RC-01 Chen Yan's letter and verify ZH/EN content + next button advances to ST-02.
                     view.ReadNextLetterButton.onClick.Invoke();
@@ -235,12 +241,16 @@ namespace Rpg.Tests.Editor
                     SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
                     Assert.That(view.Body.text, Does.Contain("letter from Chen Yan"));
                     Assert.That(readLabel.text, Does.Contain("River Lanterns"));
+                    Assert.That(outside.text, Is.EqualTo("Step outside (1 unread)"));
+                    view.Pager.FinishAll();
+                    SoundwellSmokeHost.CaptureStoryCanvas(outside.GetComponentInParent<Canvas>(), "m16-desk-one-unread-en");
 
                     // Read ST-02 River Lanterns letter; RC-02 and RC-05 must remain unfabricated.
                     view.ReadNextLetterButton.onClick.Invoke();
                     Assert.That(view.LastReadLetter, Is.EqualTo(M16DeliveredLettersFlags.ST02RiverLanterns));
                     Assert.That(view.Body.text, Does.Contain("from the River Lanterns"));
                     Assert.That(view.ReadNextLetterButton.interactable, Is.False);
+                    Assert.That(outside.text, Is.EqualTo("Step outside"));
                     Assert.That(host.Session.LettersRead,
                         Is.EqualTo(M16DeliveredLettersFlags.RC01ChenYan | M16DeliveredLettersFlags.ST02RiverLanterns));
                 }
