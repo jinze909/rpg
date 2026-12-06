@@ -18,14 +18,12 @@ namespace Rpg.Tests.Editor
             yield return new EnterPlayMode(expectDomainReload: true);
             yield return null;
             yield return CaptureDeskLetterViews();
+            yield return CaptureSavedSteleViews();
             yield return new ExitPlayMode();
         }
 
-        [UnityTest]
-        public IEnumerator SavedSteleLineAppearsInBothLanguagesAtTheEveningVisit()
+        private static IEnumerator CaptureSavedSteleViews()
         {
-            yield return new EnterPlayMode(expectDomainReload: true);
-            yield return null;
             string previousLanguage = SoundwellUiLocalization.Language;
             var values = new Dictionary<string, int>();
             var root = new GameObject("M16 evening stele evidence");
@@ -65,7 +63,6 @@ namespace Rpg.Tests.Editor
             }
 
             yield return null;
-            yield return new ExitPlayMode();
         }
 
         private static void CaptureStelePage(SoundwellDialoguePager pager, Canvas canvas, string line, string file)
