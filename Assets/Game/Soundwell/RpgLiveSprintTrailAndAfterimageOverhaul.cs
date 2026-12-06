@@ -40,6 +40,7 @@ namespace Rpg.Soundwell
         private float _accumulatedDistance;
         private float _pollTimer;
         private PartyMovement2D _cachedLeader;
+        private Transform _sampledVisualActor;
         private bool _combatPaused;
 
         public static RpgLiveSprintTrailAndAfterimageOverhaul Instance => s_instance;
@@ -235,6 +236,7 @@ namespace Rpg.Soundwell
         private void HandleSceneLoaded(Scene scene, LoadSceneMode mode)
         {
             _cachedLeader = null;
+            _sampledVisualActor = null;
             _hasLastLeaderPos = false;
             _accumulatedDistance = 0f;
             _pollTimer = 0f;
@@ -317,7 +319,7 @@ namespace Rpg.Soundwell
             if (Application.isPlaying)
             {
                 PollLeaderAndCombatState(dt);
-                SampleLeaderStep();
+                SampleLeaderStep(_cachedLeader);
             }
 
             AdvanceParticles(dt);
@@ -345,9 +347,8 @@ namespace Rpg.Soundwell
                 return;
             }
 
-            var trial = FindFirstObjectByType<TrialFlowController>();
+            var trial = _cachedLeader.GetComponent<TrialFlowController>();
             bool directBattleActive = trial != null
-                && trial.gameObject.scene == _cachedLeader.gameObject.scene
                 && trial.DirectCombatStarted
                 && !trial.DirectCombatComplete;
 
@@ -359,15 +360,27 @@ namespace Rpg.Soundwell
             _combatPaused = directBattleActive;
         }
 
-        private void SampleLeaderStep()
+        private void SampleLeaderStep(PartyMovement2D mover)
         {
-            if (_combatPaused || _cachedLeader == null || !_cachedLeader.gameObject.activeInHierarchy)
+            // The movement component lives on the fixed trial root. Only its
+            // configured body belongs to the on-screen hero.
+            GameObject actor = mover != null && mover.isActiveAndEnabled ? mover.LeaderVisualActor : null;
+            Transform visual = actor != null && actor.activeInHierarchy ? actor.transform : null;
+            if (visual != _sampledVisualActor)
+            {
+                _sampledVisualActor = visual;
+                _hasLastLeaderPos = false;
+                _accumulatedDistance = 0f;
+                ClearAllParticles();
+            }
+            if (_combatPaused || visual == null)
             {
                 _hasLastLeaderPos = false;
+                _accumulatedDistance = 0f;
                 return;
             }
 
-            Vector3 current = _cachedLeader.transform.position;
+            Vector3 current = visual.position;
             if (!_hasLastLeaderPos)
             {
                 _lastLeaderPos = current;
@@ -378,12 +391,14 @@ namespace Rpg.Soundwell
             Vector3 delta = current - _lastLeaderPos;
             float dist = delta.magnitude;
             _lastLeaderPos = current;
-
-            // Ignore teleports/scene warps
-            if (dist <= 0.001f || dist > 2.5f)
+            if (dist > 2.5f)
             {
+                _accumulatedDistance = 0f;
+                ClearAllParticles();
                 return;
             }
+            if (dist <= 0.001f || float.IsNaN(dist))
+                return;
 
             _accumulatedDistance += dist;
             if (_accumulatedDistance >= MinStepDistance)
