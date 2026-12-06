@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using NUnit.Framework;
 using Rpg.Soundwell;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace Rpg.Tests.Editor
 {
@@ -99,7 +100,24 @@ namespace Rpg.Tests.Editor
                     Assert.That(host.Session.Phase, Is.EqualTo(M14Phase.RouteExecution));
                     Assert.That(view.Body.text, Does.Contain("port guarantee is not verified"));
                     view.Pager.FinishAll();
+                    foreach (float aspect in new[] { 0.4f, 16f / 9f, 21f / 9f })
+                    {
+                        view.LayoutForViewportAspect(aspect);
+                        var button = (RectTransform)view.DetainLuJunButton.transform;
+                        float bodyBottom = view.Body.rectTransform.anchoredPosition.y - view.Body.rectTransform.rect.height / 2f;
+                        float buttonTop = button.anchoredPosition.y + button.rect.height / 2f;
+                        float headingBottom = view.Heading.rectTransform.anchoredPosition.y - view.Heading.rectTransform.rect.height / 2f;
+                        Assert.That(headingBottom, Is.GreaterThan(view.Body.rectTransform.anchoredPosition.y + view.Body.rectTransform.rect.height / 2f));
+                        Assert.That(bodyBottom - buttonTop, Is.GreaterThanOrEqualTo(40f));
+                        Assert.That(view.Pager.PageText.fontSize, Is.EqualTo(18));
+                        Assert.That(view.DetainLuJunButton.GetComponentInChildren<Text>().fontSize, Is.EqualTo(16));
+                        Assert.That(view.Panel.anchoredPosition.y - view.Panel.rect.height / 2f, Is.EqualTo(10f));
+                    }
+                    view.LayoutForViewportAspect(16f / 9f);
                     SoundwellSmokeHost.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(), "m14-missing-port-guarantee");
+                    SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                    view.Pager.FinishAll();
+                    SoundwellSmokeHost.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(), "m14-missing-port-guarantee-zh");
                 }
                 finally { SoundwellUiLocalization.SetLanguage(language); }
 
@@ -210,8 +228,8 @@ namespace Rpg.Tests.Editor
                     () => new M14CivilianCounts(20, 0, 1), read, write);
                 Assert.That(host.TryOpen(), Is.True);
                 var view = host.ActiveView;
-                Assert.That(view.Heading.text, Does.Contain("ROUTE C OLD CANAL NIGHT RUN"));
-                Assert.That(view.Body.text, Does.Contain("RC-04"));
+                Assert.That(view.Heading.text, Does.Contain("OLD CANAL NIGHT RUN"));
+                Assert.That(view.Body.text, Does.Contain("listen to the fog"));
                 Assert.That(view.Panel.anchorMin.y, Is.EqualTo(0f));
                 foreach (float aspect in new[] { 9f / 16f, 16f / 9f, 32f / 9f })
                     Assert.DoesNotThrow(() => view.LayoutForViewportAspect(aspect));

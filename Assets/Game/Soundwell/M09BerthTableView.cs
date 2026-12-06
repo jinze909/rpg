@@ -172,39 +172,56 @@ namespace Rpg.Soundwell
                 qiQueLabel.font = reconcileLabel.font = settleLabel.font = font;
 
             heading.text = zh
-                ? "第二批接驳 · 船舱床位表"
-                : "SECOND BATCH · CABIN BERTH TABLE";
+                ? "第二班接驳 · 船舱床位表"
+                : "SECOND FERRY · CABIN BERTH TABLE";
 
             string debtNote = session.QiDebtDisclosedHere
-                ? (zh ? "  ｜  祁雀已摊开船贷" : "  |  Qi Que disclosed ship debt")
+                ? (zh ? "  ｜  祁雀已摊开船贷" : "  |  Qi Que told you about the ship loan")
                 : string.Empty;
             string shenNote = session.ShenReconciled
-                ? (zh ? "  ｜  已与沈砾谈妥各自打算" : "  |  Reconciled with Shen Li")
+                ? (zh ? "  ｜  已与沈砾谈妥各自打算" : "  |  You and Shen Li compared lists")
                 : (!session.ShenLiPresent
-                    ? (zh ? "  ｜  沈砾未同行" : "  |  Shen Li absent")
+                    ? (zh ? "  ｜  沈砾未同行" : "  |  Shen Li isn't with you")
                     : string.Empty);
+            string tableLine = session.CurrentShortfall > 0
+                ? (zh
+                    ? $"床位表四个角压着祁雀的杯子。排到最后还差 {session.CurrentShortfall} 张床；排不上的名字不划掉，留给下一班。"
+                    : $"Qi Que's cups pin the corners of the berth table. You're still {session.CurrentShortfall} beds short; names that don't fit stay on the list for the next run.")
+                : (zh
+                    ? "床位表又改了一遍。这一回，没有一个名字被挤出去。"
+                    : "The berth table gets redrawn once more. This time, no name is squeezed out.");
+            string momentLine = session.ShenReconciled
+                ? (zh
+                    ? "\n沈砾把铅笔还给你：“靠上东岸码头，我再亲口问蕊亚走不走。”"
+                    : "\nShen Li hands the pencil back: \"When we dock on the east shore, I'll ask Ruiya myself whether she's coming.\"")
+                : session.QiDebtDisclosedHere
+                    ? (zh
+                        ? "\n祁雀：“船还押在临潮港务署，债主是韩峤管的账。让一个载货航次，就是晚还一期。”"
+                        : "\nQi Que: \"The ship's mortgaged to the harbor office, and Han Qiao keeps that ledger. Giving up a cargo run means paying late.\"")
+                    : string.Empty;
 
-            summary.text = zh
-                ? $"当前铺位：{session.TotalBerths}  ｜  第二批待安排：{session.PendingNames}  ｜  尚缺铺位：{session.CurrentShortfall}{debtNote}{shenNote}\n未安排的名字仍待后续接应，不计为已登船。"
-                : $"Total berths: {session.TotalBerths}  |  Second-batch pending: {session.PendingNames}  |  Shortfall: {session.CurrentShortfall}{debtNote}{shenNote}\nUnassigned names remain pending for later pickup and are never counted as boarded.";
+            summary.text = (zh
+                ? $"铺位 {session.TotalBerths}  ｜  等着上船的名字 {session.PendingNames}  ｜  尚缺铺位：{session.CurrentShortfall}{debtNote}{shenNote}\n"
+                : $"Berths: {session.TotalBerths}  |  Names waiting: {session.PendingNames}  |  Short: {session.CurrentShortfall}{debtNote}{shenNote}\n") +
+                (momentLine.Length > 0 ? momentLine.TrimStart('\n') : tableLine);
 
             hanQiaoLabel.text = zh
-                ? $"韩峤民用航次（+{hanQiaoGain}铺，需正式登记在世）"
-                : $"Han Qiao civilian voyage (+{hanQiaoGain}, living registry)";
+                ? $"找韩峤批民用航次（+{hanQiaoGain}，需盖印户籍）"
+                : $"Ask Han Qiao for a run (+{hanQiaoGain}, stamped papers)";
             shipwrightLabel.text = session.ShenLiPresent
-                ? (zh ? $"修船匠加铺（+{shipwrightGain}铺，沈砾留教两天）"
-                      : $"Shipwright extra berths (+{shipwrightGain}, Shen Li teaches 2d)")
-                : (zh ? $"修船匠加铺（+{shipwrightGain}铺，已付修船费）"
-                      : $"Shipwright extra berths (+{shipwrightGain}, verified fee paid)");
+                ? (zh ? $"找修船匠加铺（+{shipwrightGain}，沈砾教徒弟两天）"
+                      : $"Shipwright's bunks (+{shipwrightGain}, Shen Li teaches 2 days)")
+                : (zh ? $"找修船匠加铺（+{shipwrightGain}，已付修船费）"
+                      : $"Shipwright's bunks (+{shipwrightGain}, fee already paid)");
             qiQueLabel.text = zh
-                ? $"祁雀让出载货航次（+{qiQueGain}铺，谈船工分成）"
-                : $"Qi Que cargo voyage (+{qiQueGain}, crew profit-share)";
+                ? $"请祁雀让出载货航次（+{qiQueGain}，谈船工分成）"
+                : $"Ask Qi Que for her cargo run (+{qiQueGain}, crew's cut)";
             reconcileLabel.text = zh
-                ? "与沈砾摊开谈妥各自打算"
-                : "Talk openly with Shen Li";
+                ? "“把我们的名单摆到一张桌上。”"
+                : "\"Let's put both our lists on one table.\"";
             settleLabel.text = zh
-                ? "敲定第二批床位表"
-                : "Settle berth table";
+                ? "就按这张床位表走"
+                : "Go with this berth table";
 
             bool active = !session.IsSettled && !settling;
             bool hanUsed = (session.NegotiatedExchanges & M09BerthExchangeFlags.HanQiaoCivilianVoyage) != 0;

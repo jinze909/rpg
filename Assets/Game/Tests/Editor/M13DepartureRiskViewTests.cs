@@ -305,11 +305,11 @@ namespace Rpg.Tests.Editor
                 SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
                 var session = new M13DepartureRiskSession(safetyPreparationComplete: false);
                 view = new M13DepartureRiskView(root.transform, session, _ => { });
-                Assert.That(view.Heading.text, Does.Contain("APPROACH ROUTE"));
+                Assert.That(view.Heading.text, Does.Contain("CHART TABLE"));
                 Assert.That(view.Panel.anchorMin.y, Is.EqualTo(0f));
 
                 SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
-                Assert.That(view.Heading.text, Does.Contain("进场路线与风险确认"));
+                Assert.That(view.Heading.text, Does.Contain("海图桌"));
                 foreach (float aspect in new[] { 9f / 16f, 16f / 9f, 32f / 9f })
                     Assert.DoesNotThrow(() => view.LayoutForViewportAspect(aspect));
 

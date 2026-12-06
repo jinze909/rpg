@@ -24,6 +24,8 @@ namespace Rpg.Soundwell
         private Action<M08FirstWinchOrderSession> onCompleted;
         private bool delivered;
         private bool disposed;
+        // The part fetched last, so its errand plays once (presentation only).
+        private M08WinchPart? lastPart;
         private SoundwellDialoguePager pager;
 
         public M08FirstWinchOrderSession Session => session;
@@ -100,11 +102,13 @@ namespace Rpg.Soundwell
 
             // The workshop narration is read a page at a time at the body's
             // own size (no best-fit shrinking); the steps wait for the last page.
-            pager = SoundwellDialoguePager.AttachScene(body, null, null, () =>
+            // Each spoken line gets its own page with the speaker on the heading.
+            pager = SoundwellDialoguePager.AttachScene(body, heading, null, () =>
             {
                 if (!disposed && !CanvasDestroyed())
                     Refresh();
-            });
+            }, "Shen Li", "沈砾", "Oulin", "欧林", "Xiaoqi", "小七", "Qi Que", "祁雀");
+            pager.SpeakerPages = true;
             pager.HoldChoices(choices);
             pager.HoldChoices(finishButton);
 
@@ -136,47 +140,47 @@ namespace Rpg.Soundwell
             }
             finishButton.interactable = false;
             finishButton.gameObject.SetActive(false);
-            heading.text = zh ? "M08 · 第一张订单「债主」" : "M08 · FIRST COMMISSION: THE COLLECTOR";
+            heading.text = zh ? "临潮旧维修铺 · 第一张订单" : "LINCHAO WORKSHOP · FIRST COMMISSION";
 
             switch (session.Stage)
             {
                 case M08WinchOrderStage.SourceParts:
-                    body.text = zh
-                        ? "旧维修铺要靠一台小绞盘赚第一笔工坊押金。先在旧货摊找齿轮，再去船坞找钢索；两样都要到手。"
-                        : "The old workshop needs a small winch to earn its first deposit. Source a gear at the scrap stall and cable at the dock.";
+                    body.text = FormatSourcingScene(zh);
                     if (!session.HasScrapGear)
-                        Show(0, zh ? "旧货摊找齿轮" : "Find scrap-stall gear");
+                        Show(0, zh ? "去旧货摊翻齿轮" : "Dig for a gear at the stalls");
                     if (!session.HasDockCable)
-                        Show(1, zh ? "船坞找钢索" : "Find dock cable");
+                        Show(1, zh ? "去船坞要钢索" : "Ask the dock for cable");
                     break;
                 case M08WinchOrderStage.Assemble:
-                    body.text = zh
-                        ? "齿轮和钢索都已找到，能装起来了。旧件的张力仍需试机检验。"
-                        : "The gear and cable are ready. Assemble the winch, then inspect the cable tension.";
-                    Show(0, zh ? "组装小绞盘" : "Assemble small winch");
+                    body.text = (lastPart == M08WinchPart.ScrapGear ? GearFound(zh) + "\n"
+                            : lastPart == M08WinchPart.DockCable ? CableFound(zh) + "\n"
+                            : string.Empty) + (zh
+                        ? "齿轮、轴、一捆旧钢索，在铺子的工作台上一样一样摆开。\n沈砾：“装起来。装好了先别高兴，旧钢索得试过才算数。”"
+                        : "Gear, axle and a coil of old cable are laid out one by one on the workbench.\nShen Li: \"Put it together. And don't celebrate yet. Old cable only counts once it's been tested.\"");
+                    Show(0, zh ? "动手组装绞盘" : "Put the winch together");
                     break;
                 case M08WinchOrderStage.TestLift:
                     bool cableLoose = session.CableTension < M08FirstWinchOrderSession.MinimumSafeTension;
                     body.text = cableLoose
-                        ? (zh ? "钢索现在偏松。可以先收紧，也可以直接试吊；直接试吊会失败，但修好后能重试。"
-                              : "The cable is loose. Tighten it first, or try a lift now: it will fail, but you can repair it and retry.")
-                        : (zh ? "钢索已经收紧，可以试吊。"
-                              : "The cable is tight. The winch is ready for a test lift.");
-                    Show(0, zh ? "吊重物试机" : "Test lifting the load");
+                        ? (zh ? "绞盘立起来了。沈砾拨了拨钢索，皱起眉头。\n沈砾：“钢索现在偏松。你可以先收紧，也可以直接吊吊看。吊不起来也没事，拆开再修。”"
+                              : "The winch is standing. Shen Li plucks the cable and frowns.\nShen Li: \"The cable is loose. Tighten it first, or just try a lift. If it slips, we take it apart and fix it.\"")
+                        : (zh ? "钢索已经收紧，拨一下嗡嗡地响。\n沈砾：“行了。吊吧。”"
+                              : "The cable is tight now; it hums when she plucks it.\nShen Li: \"Good. Lift.\"");
+                    Show(0, zh ? "吊起重物试一试" : "Try lifting the load");
                     if (cableLoose)
-                        Show(1, zh ? "先检查并收紧钢索" : "Inspect and tighten cable");
+                        Show(1, zh ? "先把钢索收紧" : "Tighten the cable first");
                     break;
                 case M08WinchOrderStage.RepairLooseCable:
                     body.text = zh
-                        ? "试机发现钢索松动，重物没有稳稳抬起。是能修的小毛病，不扣订单，不会卡关。"
-                        : "The test exposed a loose cable. The load did not lift safely, but this minor fault can be fixed without losing the job.";
-                    Show(0, zh ? "重新固定钢索" : "Repair loose cable");
+                        ? "绞盘吭哧一声，钢索一滑，重物晃了晃，又落回地上。\n沈砾不急。她蹲下去拆开，指给你看哪里松了，哪里咬得太死。\n沈砾：“小毛病。紧一紧，再来。”"
+                        : "The winch grunts, the cable slips, and the load sways and drops back to the floor.\nShen Li isn't worried. She crouches, takes it apart and shows you where it ran slack and where it bit too hard.\nShen Li: \"Small thing. Tighten it and go again.\"";
+                    Show(0, zh ? "把钢索重新固定" : "Re-seat the cable");
                     break;
                 case M08WinchOrderStage.Completed:
                     body.text = zh
-                        ? "重物稳稳吊起，第一张民间订单做成了。工坊押金由真实完工确认；别把试机失败当成卡关。"
-                        : "The load rises securely. The first civilian commission is finished; the host now confirms the workshop deposit.";
-                    finishLabel.text = zh ? "确认完工并提交给剧情宿主" : "Confirm completion with story host";
+                        ? "重物被稳稳地吊了起来，钢索一寸一寸绷紧，没有一点晃。\n欧林靠在门框上看你们折腾，伸手拨了拨铺子的门闩。\n欧林：“这个闸三分。”\n沈砾：“我给它五分。”\n欧林：“你给什么都五分。”\n沈砾：“因为我修过。”\n她拍了拍铁架，给这台小绞盘起了名字。\n沈砾：“就叫它‘债主’。因为它专门把东西拉过来。”\n第一张订单完工了，工钱正好够付铺子的押金。她心情好，顺手想把隔壁船铺的一把旧锁塞给欧林。欧林把工具袋一收，往后退了一步。\n欧林：“今天不接这单。”"
+                        : "The load rises steady, the cable drawing taut inch by inch without a tremor.\nOulin, leaning in the doorway to watch, reaches over and flicks the shop's door bolt.\nOulin: \"This latch gets a three.\"\nShen Li: \"I give it a five.\"\nOulin: \"You give everything a five.\"\nShen Li: \"Because I fixed it.\"\nShe slaps the iron frame and names the little winch.\nShen Li: \"We'll call it the Creditor. It hauls things in.\"\nThe first job is done, and the pay covers the shop's deposit. In a good mood, she tries to hand Oulin an old lock from the boat shop next door. He packs up his tool bag and takes a step back.\nOulin: \"Not taking that job today.\"";
+                    finishLabel.text = zh ? "收下工钱，交上押金" : "Take the pay for the deposit";
                     finishButton.gameObject.SetActive(!delivered);
                     finishButton.interactable = !delivered;
                     break;
@@ -206,6 +210,36 @@ namespace Rpg.Soundwell
                 pager.NextButton.gameObject.activeInHierarchy ? pager.NextButton : choice;
         }
 
+        // The morning's errands: only the step just taken plays once one is done.
+        private string FormatSourcingScene(bool zh)
+        {
+            if (session.HasScrapGear && !session.HasDockCable)
+                return GearFound(zh) + (zh
+                    ? "\n沈砾：“还差一捆钢索。去船坞问问。”"
+                    : "\nShen Li: \"Still need cable. Let's ask at the dock.\"");
+            if (session.HasDockCable && !session.HasScrapGear)
+                return CableFound(zh) + (zh
+                    ? "\n沈砾：“还差个齿轮。旧货摊上肯定有。”"
+                    : "\nShen Li: \"Still need a gear. The junk stalls will have one.\"");
+            return zh
+                ? "白天，临潮街巷。路过纪念碑的时候，小七在碑前停下，伸手摸了摸碑面上的一块。\n小七：“这一块怎么这么亮？”\n祁雀：“有人天天摸。”\n小七把手缩了回去，看了你一眼。\n沈砾借下了一间旧维修铺，墙上还挂着前一任主人留下的钩子。她接下第一张民间订单：一台小绞盘，工钱正好付铺子的押金。\n沈砾：“齿轮去旧货摊翻，钢索去船坞要。两样都得有。”"
+                : "Daytime in the Linchao lanes. Passing the memorial, Xiaoqi stops and touches one patch of the stone.\nXiaoqi: \"Why is this bit so shiny?\"\nQi Que: \"Somebody touches it every day.\"\nXiaoqi pulls his hand back and glances at you.\nShen Li has rented an old repair shop; the last owner's hooks still hang on the wall. She takes her first civilian order: a small winch, and the pay will cover the shop's deposit.\nShen Li: \"Gear from the junk stalls, cable from the dock. We need both.\"";
+        }
+
+        private static string GearFound(bool zh)
+        {
+            return zh
+                ? "你们在旧货摊上翻了一上午，翻出一个齿轮、一根轴。摊主要价太高，沈砾拿起齿轮对着光看了看。\n沈砾：“这齿崩了两颗。”\n价钱就下来了一半。"
+                : "You spend the morning turning over the junk stalls and come up with a gear and an axle. The stallholder asks too much. Shen Li holds the gear up to the light.\nShen Li: \"Two teeth chipped.\"\nThe price drops by half.";
+        }
+
+        private static string CableFound(bool zh)
+        {
+            return zh
+                ? "船坞的老师傅从库房角落拖出一捆旧钢索，还能用。"
+                : "An old hand at the dock drags a coil of used cable out of a storeroom corner. It will do.";
+        }
+
         private void Show(int index, string label)
         {
             labels[index].text = label;
@@ -222,8 +256,10 @@ namespace Rpg.Soundwell
             switch (session.Stage)
             {
                 case M08WinchOrderStage.SourceParts:
-                    if (index == 0) session.TryAcquirePart(M08WinchPart.ScrapGear);
-                    if (index == 1) session.TryAcquirePart(M08WinchPart.DockCable);
+                    if (index == 0 && session.TryAcquirePart(M08WinchPart.ScrapGear))
+                        lastPart = M08WinchPart.ScrapGear;
+                    if (index == 1 && session.TryAcquirePart(M08WinchPart.DockCable))
+                        lastPart = M08WinchPart.DockCable;
                     break;
                 case M08WinchOrderStage.Assemble:
                     if (index == 0) session.TryAssemble();

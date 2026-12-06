@@ -39,6 +39,13 @@ namespace Rpg.Soundwell
                     variables.Set(DirectCombatCompleteKey, 1);
                     variables.Set(RescueApproachKey, 2);
                     SoundwellInputAdapter.SetGameplayContext();
+                    // This is the single authoritative ORK win transition.
+                    // Present it at this trial's player, not at a scene-wide polling match.
+                    if (player != null)
+                    {
+                        RpgLiveCombatVictoryAndLevelUpBannerOverhaul.EnsureRuntimeInstance()
+                            ?.TriggerVictoryCelebration(player.position);
+                    }
                 }
                 else if (orkParty.EncounterFailed || orkParty.EncounterStartFailed)
                 {

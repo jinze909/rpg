@@ -170,13 +170,13 @@ namespace Rpg.Soundwell
             if (!Landing.HasUsableLandingCapacity)
             {
                 return zh
-                    ? $"{routeDraft}实到船员 {Landing.CrewArrived} 人；领航船到了，可用的接应舱位还没落实（当前可用舱位 0）。"
-                    : $"{routeDraft} {Landing.CrewArrived} crew arrived; the lead boat is in, but usable rescue berths are not yet secured (0 ready berths).";
+                    ? $"你把船一样一样报给她：{routeDraft}船员到了 {Landing.CrewArrived} 人。领航船到了，可用的接应舱位还没落实。"
+                    : $"You give her the boats one by one: {routeDraft} {Landing.CrewArrived} crew made it. The lead boat is in, but no pickup berths are secured yet.";
             }
 
             return zh
-                ? $"{routeDraft}实到船员 {Landing.CrewArrived} 人，接驳艇与接应已会合，已核实可用舱位 {Landing.ReadyRescueBerths} 个。"
-                : $"{routeDraft} {Landing.CrewArrived} crew arrived; tender and receiver met with {Landing.ReadyRescueBerths} verified rescue berths.";
+                ? $"你把船和舱位一样一样报给她：{routeDraft}船员到了 {Landing.CrewArrived} 人，接驳艇和接应都会合了，核过的空舱 {Landing.ReadyRescueBerths} 个。"
+                : $"You give her the boats and berths one by one: {routeDraft} {Landing.CrewArrived} crew made it; the tender and the receiver have met, and {Landing.ReadyRescueBerths} berths are checked and empty.";
         }
 
         public string FormatWithdrawalOrChannelChoice(bool zh)
@@ -185,12 +185,12 @@ namespace Rpg.Soundwell
             {
                 return zh
                     ? "船在外港，舱位也核过。今晚能不能先送一批？"
-                    : "The vessel is in the outer harbor with verified berths. Can we move a first batch tonight?";
+                    : "Berths are checked. Can a first group go tonight?";
             }
 
             return zh
                 ? "领航船到了。接人还缺一截，我们先把能走的水道核一下。"
-                : "The lead boat arrived, but pickup capacity is still short. Let us verify the navigable channels first.";
+                : "Pickup's still short. Let's check which channels are passable first.";
         }
 
         public void AnswerVesselBriefing(M06ReunionGreeting greeting)
@@ -335,41 +335,42 @@ namespace Rpg.Soundwell
             {
                 case M06RescuePlan.OfficialHandover:
                     return zh
-                        ? "监察移交（借伊蕾合法登岛窗口分批领人）"
-                        : "Official Handover (batch release under Yi Lei's inspection window)";
+                        ? "凭伊蕾的副本走移交（慢，补给账涨）"
+                        : "Legal release via Yi Lei (slow, costly)";
                 case M06RescuePlan.CargoCover:
                     return zh
-                        ? "货运掩护（借祁雀货船与盐箱分批倒运）"
-                        : "Cargo Cover (move returnees in batches under Qi Que's salt crates)";
+                        ? "人藏盐箱走货船（让出运费）"
+                        : "Hide them in salt crates (freight lost)";
                 case M06RescuePlan.MinerShutdown:
                     return zh
-                        ? "矿工停机配合（先撤下层五百人并留手摇备用泵，主泵停机三小时）"
-                        : "Miner Shutdown (evacuate 500 to upper level with hand-pump backup, 3-hour shutdown)";
+                        ? "先撤五百人，停泵三小时（检修费）"
+                        : "Shut the pump 3 hours (500 move up)";
                 case M06RescuePlan.ForceBreakout:
                     return zh
-                        ? "强行突围（先护非战斗矿工入掩体，再夺栈桥与巡逻艇）"
-                        : "Force Breakout (shelter non-combatants first, then seize pier and patrol craft)";
+                        ? "武装夺栈桥（码头毁，有人伤）"
+                        : "Seize the pier (wreckage, wounded)";
                 default:
                     throw new ArgumentOutOfRangeException(nameof(plan));
             }
         }
 
+        // What you tell Shen Li about the hull that came for her.
         private static string FormatRouteDraft(M03VoyageChoice route, bool zh)
         {
             switch (route)
             {
                 case M03VoyageChoice.HanQiaoOfficial:
-                    return zh ? "官船配置、吃水六尺，" : "Official vessel (6-chi draft),";
+                    return zh ? "韩峤的官船停在外港，吃水六尺；" : "Han Qiao's official ship is in the outer harbor, six-chi draft;";
                 case M03VoyageChoice.LuJunEscort:
-                    return zh ? "两条护航船在礁外，浅水艇进港、吃水四尺半，" : "Two escort ships off the reef with a shallow tender (4.5-chi draft),";
+                    return zh ? "两条护航船在礁外，浅水艇进港，吃水四尺半；" : "two escort ships wait off the reef, and a shallow tender came in at four and a half chi;";
                 case M03VoyageChoice.QiQueMerchant:
-                    return zh ? "民用先遣商船进港，" : "Civilian merchant lead boat in harbor,";
+                    return zh ? "祁雀的民船在礁外，吃水是祁雀出港前亲手量的那个数；" : "Qi Que's merchant boat is off the reef, drawing exactly what Qi Que measured herself before sailing;";
                 case M03VoyageChoice.MixedWithOfficial:
-                    return zh ? "混合航路（官船底船配接驳），" : "Mixed route (official hull with tender support),";
+                    return zh ? "官船打底，配了接驳艇；" : "an official hull with a tender alongside;";
                 case M03VoyageChoice.MixedWithCivilian:
-                    return zh ? "混合航路（民船底船配护卫接驳），" : "Mixed route (civilian hull with escort/tender support),";
+                    return zh ? "民船打底，护卫和接驳艇跟着；" : "a civilian hull with an escort and a tender;";
                 default:
-                    return zh ? "已核实抵港船只，" : "Verified arriving vessel,";
+                    return zh ? "船已经进港；" : "the ship is in;";
             }
         }
 

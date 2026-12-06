@@ -134,12 +134,25 @@ namespace Rpg.Soundwell
                 return false;
             }
 
-            Vector2 playerPos = _session.Host.PlayerPosition;
+            var interactionHost = _session.Host;
+            Vector2 playerPos = interactionHost.PlayerPosition;
             if (_activityDirector.TryInteractPriority(playerPos, interactRadius, out activityResult))
             {
                 if (activityResult.SaltSilverGranted > 0)
                 {
+                    int before = _bountyAndSupply.SaltSilverBalance;
                     _bountyAndSupply.AddSaltSilver(activityResult.SaltSilverGranted);
+                    // A confirmed, newly credited cache is the only place to
+                    // display this pickup. Never infer a reward from input or a toast.
+                    if (activityResult.Kind == RpgMapInteractionKind.CacheLooted &&
+                        activityResult.FirstTimeDiscovery && _bountyAndSupply.SaltSilverBalance > before &&
+                        !IsDisposed && ReferenceEquals(_session.Host, interactionHost))
+                    {
+                        var mapRoot = interactionHost.ChunkRenderer.RootObject.transform;
+                        var fx = RpgLiveLootPickupCoinSparkleOverhaul.Instance;
+                        if (fx != null)
+                            fx.TriggerMapSilverPickup(mapRoot, mapRoot.TransformPoint(playerPos));
+                    }
                 }
 
                 _propSpawner.RefreshActiveSprites();
@@ -178,11 +191,15 @@ namespace Rpg.Soundwell
                 return true;
             }
 
+            Transform departedRoot = _session.Host.ChunkRenderer.RootObject.transform;
             if (!_session.SwitchMap(targetMapId))
             {
                 return false;
             }
 
+            var effect = RpgLiveLootPickupCoinSparkleOverhaul.Instance;
+            if (effect != null)
+                effect.ClearMapPickup(departedRoot);
             TearDownPerMapSubsystems();
             MountPerMapSubsystems();
             return true;
@@ -230,6 +247,9 @@ namespace Rpg.Soundwell
                 return;
             }
 
+            var effect = RpgLiveLootPickupCoinSparkleOverhaul.Instance;
+            if (effect != null && !_session.IsDisposed)
+                effect.ClearMapPickup(_session.Host.ChunkRenderer.RootObject.transform);
             _disposed = true;
             TearDownPerMapSubsystems();
             _session.Dispose();
