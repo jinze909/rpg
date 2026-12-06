@@ -590,6 +590,8 @@ namespace Rpg.Soundwell
 
         // ---------------------------------------------------------------- camera
 
+        protected virtual bool FillPortraitWorldCamera => false;
+
         private void BuildCamera()
         {
             cameraFocus = new GameObject(ObjectPrefix + " camera focus").transform;
@@ -622,7 +624,7 @@ namespace Rpg.Soundwell
 
             cameraRig = cameraObject.AddComponent<SoundwellCameraRig>();
             cameraRig.InitializeForWorldMap(worldCamera, cameraFocus, cameraFrame,
-                new Vector2(map.Width * 0.5f, map.Height * 0.5f));
+                new Vector2(map.Width * 0.5f, map.Height * 0.5f), FillPortraitWorldCamera);
             // A second brain may exist on the Bootstrap camera. Keep this
             // camera's vcam out of its way and out of its choice.
             if (cameraRig.VirtualCamera != null)
