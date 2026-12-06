@@ -1972,6 +1972,65 @@ namespace Rpg.Soundwell
             }
         }
 
+        /// <summary>Capture the authored world camera without disabling its live URP crop.</summary>
+        public static void CaptureWorldWithNativePixelCrop(RpgStageWorld world, string stage, int width, int height)
+        {
+            if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null)
+                return;
+            Require(world != null && world.WorldCamera != null && width > 0 && height > 0,
+                $"Native crop evidence needs the live world camera and a positive target: {stage}");
+            Camera camera = world.WorldCamera;
+            var pixelPerfect = camera.GetComponent("PixelPerfectCamera") as Behaviour;
+            Require(pixelPerfect != null && pixelPerfect.enabled,
+                $"Native crop evidence must leave the real Pixel Perfect controller active: {stage}");
+
+            var target = RenderTexture.GetTemporary(width, height, 24);
+            var previousActive = RenderTexture.active;
+            var previousTarget = camera.targetTexture;
+            Vector3 previousPosition = camera.transform.position;
+            Rect previousRect = camera.rect;
+            float previousSize = camera.orthographicSize;
+            var frame = new Texture2D(width, height, TextureFormat.RGB24, false);
+            try
+            {
+                world.Sync();
+                world.RefreshLights();
+                camera.targetTexture = target;
+                camera.ResetAspect();
+                world.SnapCameraToFocus();
+                // The crop may leave some pixels outside its viewport. Clear the
+                // temporary target first so those pixels never contain old frames.
+                RenderTexture.active = target;
+                GL.Clear(true, true, Color.black);
+                RenderTexture.active = previousActive;
+                // Do not prescribe a viewport or replace the orthographic lens.
+                // Unlike the logical-layout frame, this probe leaves URP crop on.
+                camera.Render();
+                RenderTexture.active = target;
+                frame.ReadPixels(new Rect(0, 0, width, height), 0, 0);
+                frame.Apply();
+                Require(frame.GetPixels32().Where((_, i) => i % 59 == 0).Distinct().Take(7).Count() == 7,
+                    $"Native crop evidence was blank or incomplete: {stage}");
+                const string directory = "artifacts/p0/story";
+                Directory.CreateDirectory(directory);
+                File.WriteAllBytes(Path.Combine(directory, stage + ".png"), frame.EncodeToPNG());
+            }
+            finally
+            {
+                camera.targetTexture = previousTarget;
+                camera.rect = previousRect;
+                camera.transform.position = previousPosition;
+                camera.orthographicSize = previousSize;
+                camera.ResetAspect();
+                RenderTexture.active = previousActive;
+                RenderTexture.ReleaseTemporary(target);
+                if (Application.isPlaying)
+                    Destroy(frame);
+                else
+                    DestroyImmediate(frame);
+            }
+        }
+
         private static void RequireBeastPose(
             SoundwellTrial trial, RpgActorVisualState expectedState, string stage)
         {
