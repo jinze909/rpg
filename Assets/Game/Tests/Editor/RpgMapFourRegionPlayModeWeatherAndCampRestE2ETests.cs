@@ -200,7 +200,7 @@ namespace Rpg.Tests.Editor
                     saveStorage: new RpgMapInMemorySaveSlotStorage());
                 Assert.That(ctrl.MenuRouter.OpenModal(RpgMapModalKind.WorldAtlas), Is.True);
                 ctrl.MenuRouter.CloseAll();
-                Assert.That(host.GetComponentInChildren<RpgLiveInnRestRecoveryZzzOverhaul>(), Is.Null,
+                Assert.That(ctrl.Bootstrapper.Driver.GetComponentInChildren<RpgLiveInnRestRecoveryZzzOverhaul>(), Is.Null,
                     "Opening and closing the atlas without a rest cannot start feedback.");
 
                 Assert.That(ctrl.MenuRouter.OpenModal(RpgMapModalKind.WorldAtlas), Is.True);
@@ -209,11 +209,11 @@ namespace Rpg.Tests.Editor
                 Assert.That(rest.IsInteractable(), Is.True);
                 rest.onClick.Invoke();
                 Assert.That(ctrl.SaveSlotManager.InspectSlot(RpgMapSaveSlotId.AutoSave).IsOccupied, Is.True);
-                Assert.That(host.GetComponentInChildren<RpgLiveInnRestRecoveryZzzOverhaul>(), Is.Null,
+                Assert.That(ctrl.Bootstrapper.Driver.GetComponentInChildren<RpgLiveInnRestRecoveryZzzOverhaul>(), Is.Null,
                     "Defer recovery until the player can see the world again.");
                 var clear = CaptureCoastCamera(camera, "map-camp-rest-world-before-feedback");
                 ctrl.MenuRouter.CloseAll();
-                var effect = host.GetComponentInChildren<RpgLiveInnRestRecoveryZzzOverhaul>();
+                var effect = ctrl.Bootstrapper.Driver.GetComponentInChildren<RpgLiveInnRestRecoveryZzzOverhaul>();
                 Assert.That(effect, Is.Not.Null);
                 Assert.That(effect.IsRestEffectActive, Is.True);
                 effect.AdvanceRestRecovery(0.43f);

@@ -21,6 +21,9 @@ namespace Rpg.Soundwell
         private const int SortingOrderGlyphs = 159;
 
         private static RpgLiveInnRestRecoveryZzzOverhaul s_instance;
+        private static int s_resourceOwners;
+        private bool _worldOwned;
+        private bool _registeredOwner;
         private static Texture2D s_zGlyphTexture;
         private static Sprite s_zGlyphSprite;
         private static Texture2D s_moteTexture;
@@ -43,6 +46,7 @@ namespace Rpg.Soundwell
         private static void ResetStaticState()
         {
             s_instance = null;
+            s_resourceOwners = 0;
             ReleaseCachedSprites();
         }
 
@@ -64,17 +68,53 @@ namespace Rpg.Soundwell
                 return s_instance;
             }
 
-            var existing = FindFirstObjectByType<RpgLiveInnRestRecoveryZzzOverhaul>();
-            if (existing != null)
-            {
-                s_instance = existing;
-                return s_instance;
-            }
-
             var go = new GameObject("RpgLiveInnRestRecoveryZzzOverhaul");
             DontDestroyOnLoad(go);
             s_instance = go.AddComponent<RpgLiveInnRestRecoveryZzzOverhaul>();
             return s_instance;
+        }
+
+        internal static RpgLiveInnRestRecoveryZzzOverhaul CreateForWorld(Transform parent)
+        {
+            var root = new GameObject("Atlas Camp Rest Recovery");
+            root.SetActive(false);
+            root.transform.SetParent(parent, false);
+            var effect = root.AddComponent<RpgLiveInnRestRecoveryZzzOverhaul>();
+            effect._worldOwned = true;
+            root.SetActive(true);
+            // Dynamic objects in EditMode may not receive Awake; real world
+            // owners still get balanced lifetime for their render assets.
+            effect.RegisterResourceOwner();
+            effect.EnsurePoolInitialized();
+            effect.HideAllVisuals();
+            return effect;
+        }
+
+        internal void DestroyWorldOwned()
+        {
+            if (!_worldOwned) return;
+            StopRestRecovery();
+            ReleaseResourceOwner();
+            if (Application.isPlaying) Destroy(gameObject);
+            else DestroyImmediate(gameObject);
+        }
+
+        private void RegisterResourceOwner()
+        {
+            if (_registeredOwner) return;
+            _registeredOwner = true;
+            s_resourceOwners++;
+        }
+
+        private void ReleaseResourceOwner()
+        {
+            if (!_registeredOwner) return;
+            _registeredOwner = false;
+            if (--s_resourceOwners <= 0)
+            {
+                s_resourceOwners = 0;
+                ReleaseCachedSprites();
+            }
         }
 
         public static Sprite GetOrCreateZGlyphSprite()
@@ -202,14 +242,17 @@ namespace Rpg.Soundwell
 
         private void Awake()
         {
-            if (s_instance != null && s_instance != this)
+            if (!_worldOwned)
             {
-                Destroy(gameObject);
-                return;
+                if (s_instance != null && s_instance != this)
+                {
+                    Destroy(gameObject);
+                    return;
+                }
+                s_instance = this;
+                SceneManager.sceneLoaded += HandleSceneLoaded;
             }
-
-            s_instance = this;
-            SceneManager.sceneLoaded += HandleSceneLoaded;
+            RegisterResourceOwner();
             EnsurePoolInitialized();
             HideAllVisuals();
         }
@@ -218,10 +261,8 @@ namespace Rpg.Soundwell
         {
             SceneManager.sceneLoaded -= HandleSceneLoaded;
             if (s_instance == this)
-            {
                 s_instance = null;
-                ReleaseCachedSprites();
-            }
+            ReleaseResourceOwner();
         }
 
         private void HandleSceneLoaded(Scene scene, LoadSceneMode mode)

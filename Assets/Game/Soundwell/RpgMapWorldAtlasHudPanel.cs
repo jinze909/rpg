@@ -417,11 +417,7 @@ namespace Rpg.Soundwell
             // in exploration only when the atlas is dismissed.
             var driver = _bootstrapper.Driver;
             if (_restEffect == null)
-            {
-                var effectObject = new GameObject("Atlas Camp Rest Recovery");
-                effectObject.transform.SetParent(driver.transform, false);
-                _restEffect = effectObject.AddComponent<RpgLiveInnRestRecoveryZzzOverhaul>();
-            }
+                _restEffect = RpgLiveInnRestRecoveryZzzOverhaul.CreateForWorld(driver.transform);
             _restEffect.TriggerRestRecovery(driver.Facade.Session.Host.PlayerPosition, stillInOrigin: SameWorld);
         }
 
@@ -506,10 +502,7 @@ namespace Rpg.Soundwell
             ClearRows();
             _campRestFeedbackPending = false;
             if (_restEffect != null)
-            {
-                _restEffect.StopRestRecovery();
-                DestroySafe(_restEffect.gameObject);
-            }
+                _restEffect.DestroyWorldOwned();
             DestroySafe(_rootObject);
         }
 
