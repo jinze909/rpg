@@ -27,6 +27,8 @@ namespace Rpg.Soundwell
         private readonly Func<bool> transportBudgetReady;
         private Action onCommitRequested;
         private int clickedClueMask;
+        // Presentation only: the clue just looked at, shown as the next page.
+        private ST03BathhouseClue? lastClue;
         private ST03BathhouseChoice? pendingChoice;
         private bool submitting;
         private bool disposed;
@@ -123,14 +125,16 @@ namespace Rpg.Soundwell
                 choiceButtons[i].onClick.AddListener(() => HandleChoiceClick(index));
             }
 
-            // The case is read a page at a time at the panel's own size (no
+            // The scene is read a page at a time at the panel's own size (no
             // best-fit shrinking) and the choices wait for its last page. The
-            // heading names the case, not a speaker, so there is no nameplate.
-            pager = SoundwellDialoguePager.AttachScene(body, null, null, () =>
+            // heading names the place and doubles as the nameplate: while
+            // someone speaks it shows who, and each spoken line is its own page.
+            pager = SoundwellDialoguePager.AttachScene(body, heading, null, () =>
             {
                 if (!disposed && !CanvasDestroyed())
                     Refresh();
-            });
+            }, "He Di", "贺荻", "Wu Su", "伍肃", "Stoker", "炉工");
+            pager.SpeakerPages = true;
             pager.HoldChoices(choiceButtons);
 
             LayoutForViewportAspect((float)Mathf.Max(1, Screen.width) /
@@ -165,84 +169,173 @@ namespace Rpg.Soundwell
             switch (session.Phase)
             {
                 case ST03BathhousePhase.InspectClosedBathhouse:
-                    heading.text = zh ? "ST03 · 查验停业旧浴堂" : "ST03 · INSPECT CLOSED BATHHOUSE";
-                    body.text = zh
-                        ? "钟岭老浴堂停业后仍有人寄来三封落款不同的信。先逐一查验锅炉欠薪、旧柜修补与三封信笔迹（已查 " +
-                          session.InspectedClueCount + "/3）。"
-                        : "Inspect the leaking boiler, old lockers, and Wu Su's handwriting on the three letters (" +
-                          session.InspectedClueCount + "/3 checked).";
-                    ShowChoice(0, zh ? "查漏水锅炉与欠薪账" : "Inspect boiler & unpaid ledger",
+                    heading.text = zh ? "钟岭 · 关了半年的澡堂" : "ZHONGLING — THE CLOSED BATHHOUSE";
+                    body.text = lastClue.HasValue
+                        ? ClueFinding(lastClue.Value, zh)
+                        : zh
+                            ? "门板上落了一层灰，门环锈得发红。年轻的澡堂老板贺荻站在门口，手里捏着一张发黄的字条，纸边印着一道淡淡的红线。那是已故师傅何湛用的纸。\n" +
+                              "字条上写着：第三声钟，再开一次门。这样的字条，她已经收了三封，一封都没回。\n" +
+                              "你问她知不知道是谁写的。\n" +
+                              "贺荻（低声）：“我看得出是谁写的，只是不想认。”\n" +
+                              "她把字条折起来，又打开，又折起来。你陪她推开了旧浴堂的门。"
+                            : "Dust lies on the door boards and the knocker has rusted red. He Di, the young owner, stands at the door holding a yellowed note. A faint red line runs along its edge: the paper her late master He Zhan always used.\n" +
+                              "It reads: At the third bell, open the door once more. She has had three of these notes now and answered none.\n" +
+                              "You ask whether she knows who wrote it.\n" +
+                              "He Di (quietly): \"I can tell who wrote it. I just don't want to admit it.\"\n" +
+                              "She folds the note, unfolds it, folds it again. You help her push the old bathhouse door open.";
+                    ShowChoice(0, zh ? "看看漏水的锅炉" : "Check the leaking boiler",
                         (clickedClueMask & 1) == 0);
-                    ShowChoice(1, zh ? "查旧更衣柜与修补痕" : "Inspect old lockers & repairs",
+                    ShowChoice(1, zh ? "拉开旧衣柜" : "Open the old lockers",
                         (clickedClueMask & 2) == 0);
-                    ShowChoice(2, zh ? "核对三封信与伍肃笔迹" : "Compare letters & Wu Su's hand",
+                    ShowChoice(2, zh ? "把三封字条摊在柜台上" : "Lay the three notes side by side",
                         (clickedClueMask & 4) == 0);
                     FocusFirstInteractable();
                     break;
 
                 case ST03BathhousePhase.MeetResidentsAtCareHome:
-                    heading.text = zh ? "ST03 · 疗养院访伍肃与住户" : "ST03 · CARE HOME INTERVIEW";
-                    body.text = zh
-                        ? "上山拜访伍肃与疗养院老人们，核实寄信人身份，并同时听取愿下山洗浴者与愿留在院内者的意见。"
-                        : "Visit Wu Su and care-home residents to confirm letter authorship and hear both willing visitors and those preferring to stay.";
-                    ShowChoice(0, zh ? "完成伍肃与两派住户访谈" : "Complete Wu Su & resident talks");
+                    heading.text = zh ? "钟岭 · 旧账上的名字" : "ZHONGLING — A NAME IN THE OLD LEDGER";
+                    body.text = (lastClue.HasValue ? ClueFinding(lastClue.Value, zh) + "\n" : string.Empty) + (zh
+                        ? "伍肃住在钟岭半山的疗养院。贺荻合上旧账，看了你一眼。她没说要去，也没说不去。"
+                        : "Wu Su lives at the care home halfway up Zhongling. He Di closes the old ledger and looks at you. She doesn't say she'll go. She doesn't say she won't.");
+                    ShowChoice(0, zh ? "陪贺荻上山找伍肃" : "Walk up the hill with He Di");
                     FocusFirstInteractable();
                     break;
 
                 case ST03BathhousePhase.RepairRouteAndTransport:
-                    heading.text = zh ? "ST03 · 清路、避风歇脚与改车次" : "ST03 · SAFE ROUTE & TIMETABLE";
+                    heading.text = zh ? "钟岭半山 · 疗养院" : "ZHONGLING — THE CARE HOME";
                     body.text = zh
-                        ? "清理倒塌货架、落实避风歇脚点并调整返程车次时刻，确保下山洗浴往返安全。"
-                        : "Clear the fallen shelf, secure a sheltered rest stop, and retime the return vehicle schedule.";
-                    ShowChoice(0, zh ? "确认安全通道与返程时刻" : "Confirm safe route & timetable");
+                        ? "疗养院的院子里晒着被子，几个老人坐在廊下晒太阳。伍肃坐在靠窗的桌前，面前一把算盘，桌角堆着一摞包装漂亮的点心盒子，没有拆。\n" +
+                          "原来何湛活着的时候，让住客在镇上收工的第三声钟以后下山洗澡，老人们就帮他补衣服、做账。贺荻接手以后怕亏本，又不好意思跟老人们收钱，干脆关了店，改成每月送礼物上山。\n" +
+                          "伍肃把算盘搁在桌上，看着贺荻。\n" +
+                          "伍肃：“我拿老何的旧纸写字条，不是装死人骗你。”\n" +
+                          "伍肃：“我是想出门，想继续替别人算账。我讨厌被安排在床边领礼物。”\n" +
+                          "他把那摞点心盒子往旁边推了推。也有老人摇头，说年纪大了，下山太累，宁愿就在院里洗。贺荻站在那里，脸红一阵白一阵。"
+                        : "Quilts are airing in the care-home yard and a few old people sit sunning themselves under the eaves. Wu Su sits at a table by the window with an abacus in front of him and a stack of prettily wrapped pastry boxes at the corner, unopened.\n" +
+                          "While He Zhan was alive, the residents came down after the town's third bell to bathe, and in return they mended his linen and kept his books. When He Di took over she was afraid of losing money and too embarrassed to charge the old folk, so she closed the doors and started sending gifts up the hill each month instead.\n" +
+                          "Wu Su sets the abacus down and looks at He Di.\n" +
+                          "Wu Su: \"I wrote on old He's paper, but I wasn't playing a dead man to fool you.\"\n" +
+                          "Wu Su: \"I want to get out. I want to keep doing other people's accounts. I hate being parked by a bed to collect presents.\"\n" +
+                          "He pushes the pastry boxes aside. A few others shake their heads: at their age the walk down is too much, and they would rather bathe up here. He Di stands there, flushing red, then pale.";
+                    ShowChoice(0, zh ? "陪愿意下山的人探路" : "Walk the path down with them");
                     FocusFirstInteractable();
                     break;
 
                 case ST03BathhousePhase.TrialReopening:
-                    heading.text = zh ? "ST03 · 试营业与车费对账" : "ST03 · TRIAL NIGHT & BUDGET";
                     if (!session.TrialCompleted)
                     {
+                        heading.text = zh ? "下山路 · 第三声钟" : "THE PATH DOWN — THE THIRD BELL";
                         body.text = zh
-                            ? "疏通排水口、理清毛巾并核销旧浴票，完成第三声钟下的试营业。"
-                            : "Clear the drain, sort towels, and honor old bath tickets to complete the trial reopening.";
-                        ShowChoice(0, zh ? "完成试营业全部工序" : "Complete trial reopening");
+                            ? "半道上，一副塌下来的木架横在路上，你和炉工一起把它抬开，又在拐弯处找了一块背风的石壁，让走累的人歇脚。\n" +
+                              "走到半山，镇上的钟响了。一声，两声，三声。\n" +
+                              "你们站住了。工人早就换了班次，还按旧时辰下山，洗完澡就赶不上回山的车。伍肃拄着拐看着山下，叹了一口气。\n" +
+                              "老规矩照抄是不行的。你们把回山的车改到了晚一班。"
+                            : "On the way down, a collapsed wooden rack lies across the path. You and the stoker heave it aside, and at a bend you find a sheltered rock face where tired walkers can rest.\n" +
+                              "Halfway down the hill the town bell rings. Once, twice, three times.\n" +
+                              "You all stop. The workers changed shifts long ago; come down at the old hour and the last cart back up leaves before you're out of the bath. Wu Su leans on his stick, looks down at the town and sighs.\n" +
+                              "The old promise can't simply be copied. You get the return cart moved to a later run.";
+                        ShowChoice(0, zh ? "第三声钟后，试开一晚" : "Open for one trial night");
                     }
                     else
                     {
+                        heading.text = zh ? "旧浴堂 · 试开一晚" : "THE BATHHOUSE — TRIAL NIGHT";
                         body.text = zh
-                            ? "试营业顺利结束，但新改车次带来了额外车费缺口。先核平交通账目再定长期方案。"
-                            : "Trial reopening succeeded, leaving an overlooked carriage fare to reconcile before choosing a permanent plan.";
-                        ShowChoice(0, zh ? "核平新增车费账目" : "Reconcile carriage fare budget");
+                            ? "试开那一晚，浴堂里乱成一团：排水沟堵了，水漫到门口；毛巾送错了；有个客人拿着一张旧澡票，非说是茶券，要换一壶茶。你挽起袖子掏排水沟，一趟一趟换毛巾，最后给那位客人倒了一壶茶。\n" +
+                              "炉工守着锅炉，隔一会儿就去摸一摸那根漏水的管子。下山来的老人泡在池子里，谁也不说话，热气把脸蒸得通红。伍肃泡得最久，出来的时候手指头都起了皱。\n" +
+                              "送走最后一拨客人，灯下摊开了账本。"
+                            : "The trial night is chaos: the drain clogs and water runs out to the door, towels go to the wrong people, and one guest insists his old bath ticket is a tea voucher. You roll up your sleeves, dig out the drain, swap towels trip after trip, and in the end pour that guest a pot of tea.\n" +
+                              "The stoker keeps watch on the boiler, reaching over every so often to feel the leaking pipe. The old folk who came down soak in the pool without a word, faces flushed in the steam. Wu Su soaks longest; his fingertips come out wrinkled.\n" +
+                              "When the last guests are gone, the account book comes out under the lamp.";
+                        ShowChoice(0, zh ? "坐下来一起对账" : "Sit down to the accounts");
                     }
                     FocusFirstInteractable();
                     break;
 
                 case ST03BathhousePhase.CompareOperatingPlans:
-                    heading.text = zh ? "ST03 · 选定浴堂长期方案" : "ST03 · PERMANENT BATHHOUSE PLAN";
+                    heading.text = zh ? "旧浴堂 · 灯下对账" : "THE BATHHOUSE — ACCOUNTS BY LAMPLIGHT";
                     body.text = zh
-                        ? "前期试运营与车费账目已核清。请选择老浴堂与伍肃的永久安排并落盘保存："
-                        : "Trial reopening and transport costs are balanced. Choose the permanent arrangement and save:";
-                    ShowChoice(0, zh ? "重开旧浴堂并设补贴时段" : "Reopen with subsidized hours",
+                        ? "伍肃拨着算盘，拨着拨着，手停住了。他漏算了改点以后接送老人的车马钱。他没说什么，拿起笔，亲自把那一笔改了。\n" +
+                          "贺荻（看着账本，轻声）：“伍叔，其实我一直不敢开门，是把跟你们‘收钱’当成了对师傅的背叛。”\n" +
+                          "伍肃：“傻丫头，开门做生意不收钱，难道喝西北风去？把账算清楚，比关着门送点心强。”\n" +
+                          "贺荻低下头，笑了，眼睛有点红。往后这间浴堂怎么开，得定下来了。"
+                        : "Wu Su works the abacus, and partway through his hand stops. He forgot the cart fare for bringing the old folk down at the new hour. He says nothing, picks up the brush and corrects the entry himself.\n" +
+                          "He Di (quietly): \"Uncle Wu, the truth is I didn't dare open. Taking your money felt like betraying my master.\"\n" +
+                          "Wu Su: \"Silly girl. A business that won't charge lives on air? Keep the books straight. It beats shutting the doors and sending pastries.\"\n" +
+                          "He Di lowers her head and smiles, eyes a little red. Now the bathhouse needs a way to stay open.";
+                    ShowChoice(0, zh ? "照常营业，设补贴浴时" : "Reopen, with subsidized hours",
                         !submitting && (!pendingChoice.HasValue ||
                             pendingChoice.Value == ST03BathhouseChoice.ReopenWithSubsidizedHours));
-                    ShowChoice(1, zh ? "改由老人合办后间洗衣浴舍" : "Elder-run laundry backroom",
+                    ShowChoice(1, zh ? "让老人自管洗衣铺后间" : "Let the elders run a back room",
                         !submitting && (!pendingChoice.HasValue ||
                             pendingChoice.Value == ST03BathhouseChoice.ElderRunLaundryBackroom));
-                    ShowChoice(2, zh ? "售出旧址并改建疗养院洗浴" : "Sell old site & relocate to care home",
+                    ShowChoice(2, zh ? "卖掉旧浴堂，浴具搬上山" : "Sell up; move the baths uphill",
                         !submitting && (!pendingChoice.HasValue ||
                             pendingChoice.Value == ST03BathhouseChoice.SellAndRelocateToCareHome));
                     if (!submitting) FocusFirstInteractable();
                     break;
 
                 case ST03BathhousePhase.Completed:
-                    heading.text = zh ? "ST03 · 第三声钟已落盘" : "ST03 · THIRD BELL SAVED";
-                    body.text = zh
-                        ? "钟岭老浴堂永久方案已写入记录。"
-                        : "The Third Bell bathhouse outcome has been saved.";
+                    heading.text = zh ? "钟岭 · 第三声钟" : "ZHONGLING — THE THIRD BELL";
+                    ST03BathhouseChoice? settled = session.CompletedRecord.HasValue
+                        ? session.CompletedRecord.Value.Choice : pendingChoice;
+                    switch (settled)
+                    {
+                        case ST03BathhouseChoice.ElderRunLaundryBackroom:
+                            body.text = zh
+                                ? "老人们租下隔壁洗衣铺的后间，自己管起一间小浴舍，伍肃在那里帮着记账。贺荻收起旧浴堂，打算转做一门更合适自己的生意。\n" +
+                                  "第三声钟照样响。来不来，由每个人自己决定。"
+                                : "The old folk rent the back room of the laundry next door and run a small bathhouse of their own, with Wu Su keeping the books. He Di closes the old place and sets out to find a trade that suits her better.\n" +
+                                  "The third bell still rings. Whether to come is up to each of them.";
+                            break;
+                        case ST03BathhouseChoice.SellAndRelocateToCareHome:
+                            body.text = zh
+                                ? "旧浴堂卖了。浴具和接送的安排都搬进了疗养院，旧浴堂真的没了。\n" +
+                                  "第三声钟还会响，只是不再有人为它开那扇门。"
+                                : "The bathhouse is sold. The tubs and the cart rounds move up to the care home; the old place is truly gone.\n" +
+                                  "The third bell will still ring. No one will open that door for it now.";
+                            break;
+                        case ST03BathhouseChoice.ReopenWithSubsidizedHours:
+                            body.text = zh
+                                ? "补贴浴时的排期贴在门口，每周几、几点、几个名额，写得清清楚楚。伍肃坐上了柜台。\n" +
+                                  "第三声钟照样响。来不来，由每个人自己决定。"
+                                : "The subsidized hours go up on the door: which days, what time, how many places, all written plainly. Wu Su takes the seat behind the counter.\n" +
+                                  "The third bell still rings. Whether to come is up to each of them.";
+                            break;
+                        default:
+                            body.text = zh
+                                ? "第三声钟照样响。来不来，由每个人自己决定。"
+                                : "The third bell still rings. Whether to come is up to each of them.";
+                            break;
+                    }
                     break;
             }
             if (pager != null)
                 pager.Sync();
+        }
+
+        // What the player finds at the clue they have just looked at.
+        private static string ClueFinding(ST03BathhouseClue clue, bool zh)
+        {
+            switch (clue)
+            {
+                case ST03BathhouseClue.LeakingBoilerAndUnpaidWorkers:
+                    return zh
+                        ? "里面很暗，一股潮气扑上来。炉工跟进来，指着墙角一根往下滴水的锅炉管子叹气。管子底下的地砖已经泡得发黑。\n" +
+                          "炉工：“漏了半年了。工钱也欠着。”"
+                        : "Inside it is dark, and damp air rolls over you. The stoker follows you in and sighs at a boiler pipe dripping in the corner. The floor tiles under it have soaked black.\n" +
+                          "Stoker: \"Been leaking half a year. Wages are owed too.\"";
+                case ST03BathhouseClue.OldLockersAndRepairs:
+                    return zh
+                        ? "旧衣柜还在。你拉开一扇柜门，里面放着一套修鞋的工具：锥子、麻线、一块磨得发亮的木楦。那是老熟客当年留下的，一直没人来取。"
+                        : "The old lockers are still here. Behind one door you find a cobbler's kit: an awl, hemp thread, a wooden last worn to a shine. An old regular left it years ago, and no one has come for it.";
+                default:
+                    return zh
+                        ? "你把三封字条并排摊在柜台上。前一封问的是：“柒个人下来，还坐得下吗？”那个“柒”字写得很怪，最后一笔拐了个弯。\n" +
+                          "你翻开浴堂的旧账。当年记浴客人数的人，也是这样写“柒”的。账尾签着一个名字：伍肃，疗养院的退休账房。\n" +
+                          "贺荻看着那个签名，没有说话。"
+                        : "You lay the three notes side by side on the counter. The newest only repeats the line about the third bell; the one before it asks: \"If seven of us come down, is there still room?\" The character for seven is written oddly, its last stroke hooked.\n" +
+                          "You open the bathhouse's old ledger. Whoever counted the bathers back then wrote that character the same way. The ledger is signed at the foot: Wu Su, the care home's retired bookkeeper.\n" +
+                          "He Di looks at the signature and says nothing.";
+            }
         }
 
         private void ShowChoice(int index, string text, bool interactable = true)
@@ -288,6 +381,7 @@ namespace Rpg.Soundwell
                     if (session.TryInspectClue(clue))
                     {
                         clickedClueMask |= (1 << index);
+                        lastClue = clue;
                         Refresh();
                     }
                     break;
