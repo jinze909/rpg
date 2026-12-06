@@ -353,5 +353,42 @@ namespace Rpg.Tests.Editor
             view.Dispose();
             button.onClick.Invoke();
         }
+
+        [TestCase("en", "Miner A", "Miner B", "Young woman", "REPAIR STALL")]
+        [TestCase("zh", "矿工甲", "矿工乙", "矿工家属", "修船摊")]
+        public void OverheardSpeakersTakeTheNameplateAndNarrationRestoresThePlace(string language,
+            string minerA, string minerB, string accuser, string place)
+        {
+            var root = new GameObject("M05 harbor nameplate " + language);
+            M05HarborWalkView view = null;
+            M05HarborWalkView market = null;
+            string previousLanguage = SoundwellUiLocalization.Language;
+            try
+            {
+                SoundwellUiLocalization.SetLanguage(language == "zh"
+                    ? SoundwellUiLocalization.Chinese : SoundwellUiLocalization.English);
+                view = new M05HarborWalkView(root.transform, () => { });
+                Assert.That(view.Pager.SpeakerPages, Is.True);
+                Assert.That(view.Heading.text, Does.Contain(place), "The stall opens on narration.");
+                M04QiQueCupTests.TurnToSpeaker(view.Pager, minerA);
+                Assert.That(view.Heading.text, Is.EqualTo(minerA));
+                M04QiQueCupTests.TurnToSpeaker(view.Pager, minerB);
+                Assert.That(view.Heading.text, Is.EqualTo(minerB));
+                M04QiQueCupTests.TurnPastSpeech(view.Pager);
+                Assert.That(view.Heading.text, Does.Contain(place), "Narration restores the place title.");
+
+                market = new M05HarborWalkView(root.transform, () => { }, M05HarborBeat.MarketAccusation);
+                Assert.That(market.Pager.CurrentSpeaker, Is.Null);
+                M04QiQueCupTests.TurnToSpeaker(market.Pager, accuser);
+                Assert.That(market.Heading.text, Is.EqualTo(accuser));
+            }
+            finally
+            {
+                view?.Dispose();
+                market?.Dispose();
+                SoundwellUiLocalization.SetLanguage(previousLanguage);
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
     }
 }
