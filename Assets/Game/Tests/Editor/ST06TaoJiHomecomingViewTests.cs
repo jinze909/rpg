@@ -105,6 +105,54 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void ChineseChairSceneGivesXiaomanHerOwnPageAndWaitsForTheDecision() =>
+            AssertXiaomanChairScene(SoundwellUiLocalization.Chinese, "小满", "座高");
+
+        [Test]
+        public void EnglishChairSceneGivesXiaomanHerOwnPageAndWaitsForTheDecision() =>
+            AssertXiaomanChairScene(SoundwellUiLocalization.English, "Xiaoman", "seat height");
+
+        private static void AssertXiaomanChairScene(string language, string speaker, string copy)
+        {
+            var root = new GameObject("ST06 spoken chair evidence");
+            var values = new Dictionary<string, int>();
+            SeedM07TaoJiRescued(values);
+            string previousLanguage = SoundwellUiLocalization.Language;
+            ST06TaoJiHomecomingView view = null;
+            try
+            {
+                SoundwellUiLocalization.SetLanguage(language);
+                Assert.That(ST06TaoJiHomecomingSession.TryCreateFromSavedFacts(Reader(values), out var session), Is.True);
+                view = new ST06TaoJiHomecomingView(root.transform, session,
+                    _ => Assert.Fail("Reading dialogue must not settle the case."));
+                for (int i = 0; i < view.Pager.PageCount * 2 && view.Pager.CurrentSpeaker != speaker; i++)
+                    view.Pager.Continue();
+
+                Assert.That(view.Pager.CurrentSpeaker, Is.EqualTo(speaker));
+                Assert.That(view.Heading.text, Is.EqualTo(speaker));
+                Assert.That(view.Pager.PageText.text, Does.Contain(copy));
+                Assert.That(view.Pager.PageText.text, Does.Not.StartWith(speaker));
+                Assert.That(view.Pager.HasMorePages, Is.True);
+                Assert.That(view.Pager.ChoiceAlpha, Is.Zero);
+                var canvas = view.Panel.GetComponentInParent<Canvas>();
+                SoundwellSmokeHost.CaptureStoryCanvas(canvas, "st06-chair-xiaoman-speaks-" + language);
+
+                view.Pager.FinishAll();
+                Assert.That(view.Pager.ChoiceAlpha, Is.EqualTo(1f));
+                Assert.That(view.CoverUpButton.interactable, Is.True);
+                Assert.That(view.Step, Is.EqualTo(ST06HomecomingViewStep.ResolveChair));
+                Assert.That(session.ChairResolution.HasValue, Is.False);
+                SoundwellSmokeHost.CaptureStoryCanvas(canvas, "st06-chair-decision-after-dialogue-" + language);
+            }
+            finally
+            {
+                view?.Dispose();
+                SoundwellUiLocalization.SetLanguage(previousLanguage);
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
         public void NonCoverUpResolutionHidesRemediateButtonAndSettlesCleanly()
         {
             var root = new GameObject("ST06 view teach");
