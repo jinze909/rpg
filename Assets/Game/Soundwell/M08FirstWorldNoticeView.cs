@@ -100,16 +100,16 @@ namespace Rpg.Soundwell
             heading.font = notice.font = caseList.font =
                 acknowledgeLabel.font = font;
 
-            heading.text = zh ? "M08 · 第一则预兆／归途名册"
-                              : "M08 · FIRST NOTICE / THE RETURN ROSTER";
+            heading.text = zh ? "临潮码头 · 清晨"
+                              : "LINCHAO PIER · MORNING";
             notice.text = zh
-                ? "第二天早晨，港口贴出告示：回澜关加收通行税。祁雀的货价随之上涨。这是已见到的第一张告示；后续借船与征召均尚未发生。"
-                : "At dawn a new notice appears: Huilan Pass raises its transit toll, increasing Qi Que's cargo prices. This is only the first notice; no requisition or conscription has yet occurred.";
+                ? "第二天一早，码头告示栏上贴出新告示，几个船工围着念：回澜关加收通行税。\n祁雀站在人群后面看完，一句话没说，回到船上就把货价牌改了。"
+                : "Next morning the pier board has a new notice: Huilan Pass raises its transit toll.\nQi Que reads it from the back of the crowd, says nothing, and goes to change her price board.";
             caseList.text = zh
-                ? "已核实营救名册中，五行仍待查：\nRC-01 陈砚（炊事兵）   RC-02 郑沅（斥候）\nRC-03 白矶矿（二十七人）   RC-04 丁岳（渡引）\nRC-05 第三班（郝烈等十二人）\n可自由选择调查顺序；开放≠获救、上船、和解或完成。"
-                : "Five unresolved roster lines are now available:\nRC-01 Chen Yan (cook)   RC-02 Zheng Yuan (scout)\nRC-03 Baiji Mine (27 people)   RC-04 Ding Yue (pilot)\nRC-05 Third Squad (Hao Lie and eleven others)\nChoose any investigation order; available does not mean rescued, boarded or resolved.";
-            acknowledgeLabel.text = zh ? "读完告示 · 开放调查"
-                                       : "Read notice · Allow investigation";
+                ? "你翻开从赤盐带回来的名册。大部分名字后面都写上了结果：离岛，在途，留居，待接。\n只有五行，后面什么也没有：\n炊事兵陈砚　　斥候郑沅　　白矶矿的二十七人\n渡引丁岳　　第三班郝烈等十二人\n先做哪一行，做几行，由你自己定。"
+                : "Most names in the Red Salt roster now have an outcome: off-island, at sea, staying, waiting.\nFive lines are still blank:\nChen Yan, cook · Zheng Yuan, scout · the twenty-seven of Baiji Mine\nDing Yue, ferry pilot · Hao Lie and eleven others, Third Squad\nWhich line first, and how many, is up to you.";
+            acknowledgeLabel.text = zh ? "合上名册，去查那五行"
+                                       : "Go after the five blank lines";
             bool canAcknowledge = !delivered && !acknowledging;
             acknowledgeButton.gameObject.SetActive(!delivered);
             acknowledgeButton.interactable = canAcknowledge;

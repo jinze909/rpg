@@ -125,11 +125,15 @@ namespace Rpg.Soundwell
 
             // The assembly is read a page at a time at the body's own size
             // (no best-fit shrinking); the choices wait for the last page.
-            pager = SoundwellDialoguePager.AttachScene(body, null, null, () =>
+            // The heading names the place and turns to whoever speaks.
+            pager = SoundwellDialoguePager.AttachScene(body, heading, null, () =>
             {
                 if (!disposed && !CanvasDestroyed())
                     Refresh();
-            });
+            }, "Yi Lei", "伊蕾", "Han Qiao", "韩峤", "Sailor", "跑船的人");
+            // Each spoken line gets its own page, so the nameplate turns
+            // to the speaker while they talk.
+            pager.SpeakerPages = true;
             pager.HoldChoices(choiceButtons);
 
             LayoutForViewportAspect((float)Mathf.Max(1, Screen.width) /
@@ -165,98 +169,111 @@ namespace Rpg.Soundwell
             switch (session.Phase)
             {
                 case M10AssemblyPhase.NoticeAndArrival:
-                    heading.text = zh ? "M10 · 晨间告示与二批靠岸" : "M10 · THIRD WORLD NOTICE & ARRIVAL";
+                    heading.text = zh ? "北上镜湾" : "NORTH TO JINGWAN";
                     body.text = zh
-                        ? "临潮码头贴出陆钧征兵告示「桥在我在」，第二批渡船正靠向镜湾。先读清告示再赴会盟桌。"
-                        : "Lu Jun's conscription notice ('The Bridge Stands While I Stand') is posted at dawn as the second-batch ferry nears Jingwan.";
-                    ShowChoice(0, zh ? "读清告示并入镜湾会盟" : "Read notice & enter assembly");
+                        ? "清晨。东岸接驳船往北走，船头劈开海面。你站在船舷边，渡口那张告示上的四个字还在眼前：桥在我在。落款，陆钧。\n镜湾的泊位已经看得见了，一排一排的桅杆，比临潮的密得多。"
+                        : "Morning. The east-shore ferry heads north, its bow splitting the sea. You stand at the rail, the words from the ferry notice still before your eyes: While the bridge stands, so do I. Signed, Lu Jun.\nJingwan's berths come into view, row after row of masts, packed far tighter than Linchao's.";
+                    ShowChoice(0, zh ? "在镜湾靠岸，去会盟" : "Land at Jingwan for the assembly");
                     FocusFirstInteractable();
                     break;
 
                 case M10AssemblyPhase.ThreeRecordReconciliation:
-                    heading.text = zh ? "M10 · 三表核名放行" : "M10 · THREE-RECORD RECONCILIATION";
+                    heading.text = zh ? "镜湾商会 · 一个人的名字" : "JINGWAN HALL · ONE NAME";
                     body.text = session.HadReconciliationDelay
                         ? (zh
-                            ? "刚才核名有出入，已退回重排复核（无软锁）。请再次核对东岸名单、M09 登船账与本人口供，由伊蕾盖章放行。"
-                            : "The prior check had a mismatch and was re-queued without soft-lock. Re-verify the three records so Yi Lei can stamp clearance.")
+                            ? "对到一半，一位矿工指着一个字摇了摇头：音译走了样，你们对错了人。\n伊蕾没有划掉那一行，只把它挪回队尾。\n伊蕾：“补上证据，再排一次。不急，人还在这儿。”\n你们把东岸的接应名单、那一夜的登船簿和本人的口供，重新摊开。"
+                            : "Halfway down, one of the miners taps a character and shakes his head: the transliteration drifted, and you matched the wrong person.\nYi Lei doesn't strike the line. She moves it to the back of the queue.\nYi Lei: \"Bring the evidence and we'll go again. No hurry. The person is still here.\"\nYou spread out the east-shore list, that night's boarding log and the person's own testimony once more.")
                         : (zh
-                            ? "镜湾会盟三张桌前，需逐项核对东岸名单、M09 登船账与本人口供，核准后由伊蕾盖章放行。"
-                            : "Reconcile the east-shore list, M09 boarding log, and personal testimony at the table so Yi Lei can stamp clearance.");
-                    ShowChoice(0, zh ? "三表核名并请伊蕾盖章" : "Reconcile 3 records & stamp");
+                            ? "白天。镜湾商会大厅摆着三张长桌，同一批人有三种叫法：矿主的人递来债工名单，伊蕾摊开核验簿，陆钧的人举着一面旧军旗，说这些人是第三旅的。\n伊蕾翻到一份公文的最后一页，停住了。\n伊蕾：“这份文件要求我证明他活着，附件是他的死亡证明。”\n登记台前，有人被拦了下来：晏文的音译和瑟兰的拼写对不上，同一批人被当成了两批。\n伊蕾没有马上盖印。她找来三位识字的矿工，搬来几张凳子。\n伊蕾：“我不能把没写下来的事当成发生过。但我可以替你把它写下来。”"
+                            : "Day. Three long tables stand in the Jingwan merchants' hall, and the same people go by three names: the mine owner's man hands over a list of bonded debtors, Yi Lei opens her verification book, and Lu Jun's men raise an old army banner and call them the Third Brigade.\nYi Lei turns to the last page of a petition and stops.\nYi Lei: \"This document asks me to prove he is alive. The attachment is his death certificate.\"\nAt the registry desk, someone is turned back: the Yan transliteration and the Seran spelling don't match, and one group of people has become two.\nYi Lei doesn't stamp anything yet. She fetches three miners who can read and pulls up a few stools.\nYi Lei: \"I can't treat what was never written down as if it happened. But I can write it down for you.\"");
+                    ShowChoice(0, zh ? "一个字一个字对，请伊蕾落印" : "Match the names for Yi Lei's seal");
                     FocusFirstInteractable();
                     break;
 
                 case M10AssemblyPhase.HanQiaoConfrontation:
-                    heading.text = zh ? "M10 · 韩峤战报底稿对质" : "M10 · HAN QIAO LEDGER CONFRONTATION";
+                    heading.text = zh ? "会盟厅后廊" : "THE BACK CORRIDOR";
                     if (!session.BattleReportSource.HasValue)
                     {
-                        body.text = zh
-                            ? "质询白水渡涂改战报必须拿出实件底稿：出示 M02 随身抄本，或凭白水渡断缆与界碑线索令韩峤亲取档案底稿。"
-                            : "Confronting Han Qiao requires an actual battle-report copy: present your M02 copy or press him with Whitewater clues to fetch the signed archive copy.";
-                        if (carriesM02BattleReport())
-                            ShowChoice(0, zh ? "出示 M02 战报底稿抄本" : "Present M02 battle-report copy");
-                        ShowChoice(1, zh ? "凭断缆线索令韩峤取回底稿" : "Have Han fetch archive copy");
+                        bool carriesCopy = carriesM02BattleReport();
+                        body.text = (zh
+                            ? "傍晚。会盟厅后廊没有别人。韩峤站在柱子旁边，像是在等你，又像只是在那儿站着。\n"
+                            : "Evening. Nobody else is in the back corridor of the assembly hall. Han Qiao stands by a pillar, as if waiting for you, or as if he simply happens to be there.\n") +
+                            (carriesCopy
+                                ? (zh
+                                    ? "你怀里揣着在临潮库房里找到的那份战报底稿副本：署名的，涂改过的。"
+                                    : "Inside your coat is the copy of the battle report you found in the Linchao archive: signed, and altered.")
+                                : (zh
+                                    ? "你手里没有那份底稿，只有白水渡桥桩上的断缆，和碑上那句“敌军火攻”。"
+                                    : "You don't have the report itself. You have the cut cable on the Whitewater pilings, and the words \"enemy fire attack\" carved on the memorial."));
+                        if (carriesCopy)
+                            ShowChoice(0, zh ? "把底稿摆到他面前" : "Lay the copy in front of him");
+                        ShowChoice(1, zh ? "拿断缆问他，让他取出底稿" : "Press him with the cut cable");
                     }
                     else
                     {
                         string leverageNote = rc02LeverageWeakened()
-                            ? (zh ? "（RC-02 默认放行被矿主抓住把柄，谈桌筹码受削。）"
-                                  : " (RC-02 exception weakened your table leverage.)")
+                            ? (zh ? "大厅里，矿主的人还在拿那个借来的名字做文章：伊蕾给它签过临时通行，他们就说整套核验都靠不住。你手里的牌少了一张。\n"
+                                  : "Back in the hall, the mine owner's men are still making noise about the borrowed name: Yi Lei signed it a temporary pass, so now they say the whole verification can't be trusted. You hold one card fewer.\n")
                             : string.Empty;
-                        body.text = (zh
-                            ? "战报底稿已摆上桌面。请决定如何处置韩峤这份涂改底稿："
-                            : "The battle-report draft is on the table. Decide how to use Han Qiao's altered ledger:") + leverageNote;
-                        ShowChoice(0, zh ? "公开底稿（牵动抚恤与碑文）" : "Publish draft publicly");
-                        ShowChoice(1, zh ? "私下换取泊位与公开认活人" : "Trade for early concessions");
-                        ShowChoice(2, zh ? "替他保密（欠姜婶一个说法）" : "Keep confidential");
+                        string copyLine = session.BattleReportSource == M10BattleReportSource.RetrievedFromHanArchive
+                            ? (zh ? "你说起白水渡的断缆，说起碑上的火攻。韩峤听完，叫随从去会盟备档里取来签署副本，亲手交到你手上。\n"
+                                  : "You tell him about the cut cable at Whitewater, and the fire attack carved on the memorial. Han Qiao hears you out, sends an aide to the assembly archive, and puts the signed copy into your hands himself.\n")
+                            : (zh ? "你把底稿副本摆在他面前。他看了一眼，没有伸手去拿。\n"
+                                  : "You set the copy of the report in front of him. He glances at it and doesn't reach for it.\n");
+                        body.text = leverageNote + copyLine + (zh
+                            ? "然后你问起另一件事：他那本赎俘账册的最后一页，你的名字被墨涂掉过三次。\n韩峤：“你要骂我，我坐着听。你要我把字改回来，那是另一笔账，我得先知道谁来付。”\n他没有否认。署名的时候，他知道桥那头还有人；可那时的规矩是，被俘的人家里拿不到抚恤，战死的人家里才能拿钱活下去。他也知道，一旦更正，抚恤要追缴，碑要重刻。\n停战以后的八年，他借商船私下赎回了四十一个人。\n韩峤：“账册的最后一页，是还在谈的名字。你那一行，我划过三次。每一回都是矿营把赎价抬高了，我先拿钱去换了重伤的人。”\n廊外的天暗下来了。他站在那里，等你决定。"
+                            : "Then you ask about something else: on the last page of his ransom ledger, your name has been inked out three times.\nHan Qiao: \"If you want to curse me, I'll sit and listen. If you want me to change the words back, that's a different account, and I need to know who pays it.\"\nHe doesn't deny it. When he signed, he knew there were still men on the far side of the bridge; but back then a prisoner's family got no pension, and only the families of the dead got money to live on. He knows, too, that a correction means clawing back pensions and recarving the memorial.\nIn the eight years since the ceasefire, he has quietly bought back forty-one people on merchant ships.\nHan Qiao: \"The last page holds the names still under negotiation. I struck your line three times. Each time the camp raised the price, and I spent the money on the badly wounded first.\"\nOutside the corridor the sky goes dark. He stands there, waiting for your decision.");
+                        ShowChoice(0, zh ? "公开底稿（他丢官，碑要重刻）" : "Publish it (he loses his post)");
+                        ShowChoice(1, zh ? "不公开，换他认活人、划泊位" : "Trade it for berths and his word");
+                        ShowChoice(2, zh ? "替他保密（欠姜婶一个说法）" : "Keep it secret (owe Aunt Jiang)");
                     }
                     FocusFirstInteractable();
                     break;
 
                 case M10AssemblyPhase.SupplyContractTable:
-                    heading.text = zh ? "M10 · 补给合同签字" : "M10 · SUPPLY CONTRACT TABLE";
+                    heading.text = zh ? "商会大厅 · 供给合同" : "THE SUPPLY CONTRACT";
                     string rc05Note = rc05NeedsSupplyContract()
-                        ? (zh ? " 需兼顾 RC-05 第三班民用赦免后的山上家属供粮份额。"
-                              : " Must account for RC-05 Third Squad pardoned mountain families.")
+                        ? (zh ? "\n山上第三班的家属，原先靠私粮过日子。第三班赦免了，他们那一份粮也得写进这份合同。"
+                              : "\nThe Third Squad's families in the hills used to live on private grain. Now that the squad is pardoned, their share has to be written into this contract too.")
                         : string.Empty;
                     body.text = (zh
-                        ? "落实东岸与留岛补给的出粮方、航次与接收人；若运力不足，只记已能覆盖份额，缺口带回 M13 筹备桌。"
-                        : "Confirm grain suppliers, sailings, and receivers; if capacity falls short, record covered share and carry the gap to M13.") + rc05Note;
-                    ShowChoice(0, zh ? "签下全额覆盖补给合同" : "Sign full-coverage contract");
-                    ShowChoice(1, zh ? "记已覆盖份额，缺口带回 M13" : "Record partial gap to M13");
+                        ? "夜。鲁斯在赤盐账房里问过的那个问题，又被摆上了桌：明年谁给留下的人付粮？\n你把转运名册摊开，一行一行分开算：已经到岸的家庭，在岛上等船的人，自己愿意留下的居民。粮要送到他们各自真正住的地方去。\n赤盐那一夜欠下的账，也一笔一笔摆了出来。\n出粮的商行，跑粮的航次，每个接收点由谁签收，都得写在纸上。"
+                        : "Night. The question Rus asked in his counting house at Red Salt is back on the table: next year, who pays for the grain of the people left behind?\nYou spread out the transfer roster and work it line by line: families already ashore, people on the island still waiting for a ship, residents who chose to stay. The grain has to reach wherever each of them actually lives.\nThe debts from that night at Red Salt are laid out too, one by one.\nWhich house supplies the grain, which sailings carry it, who signs for it at every stop: all of it has to be on paper.") + rc05Note;
+                    ShowChoice(0, zh ? "签下合同：粮、船、收粮人" : "Sign it: grain, ships, receivers");
+                    ShowChoice(1, zh ? "只签够得着的，缺口带回去筹" : "Sign what's covered; carry the gap");
                     FocusFirstInteractable();
                     break;
 
                 case M10AssemblyPhase.BellTowerTurn:
-                    heading.text = zh ? "M10 · 回澜关传讯钟楼来报" : "M10 · HUILAN PASS BELL TOWER TURN";
+                    heading.text = zh ? "回澜关来的消息" : "WORD FROM HUILAN PASS";
                     if (!session.BellTowerSeizureHeard)
                     {
                         body.text = zh
-                            ? "会盟刚落笔，急信传来：陆钧借护送已核名红盐转运队名义接管回澜关传讯钟楼，并按旧三旅花名册开始征兵。"
-                            : "Urgent word arrives: Lu Jun seized Huilan Pass's signal bell tower under escort pretext and began conscripting by old Third Brigade rosters.";
-                        ShowChoice(0, zh ? "听清回澜关来报" : "Receive bell-tower report");
+                            ? "就在合同墨迹未干的时候，一个跑船的人冲进了大厅。\n他满头是汗，扶着门框，话还没出口，先喘了半天。"
+                            : "The ink on the contract is still wet when a sailor bursts into the hall.\nHe is drenched in sweat, clutching the door frame, gasping for breath before he can get a word out.";
+                        ShowChoice(0, zh ? "“慢慢说，出什么事了？”" : "\"Slow down. What happened?\"");
                         FocusFirstInteractable();
                     }
                     else
                     {
                         body.text = commitNotConfirmed
-                            ? (zh ? "会盟暂未确认入册。请核对当前靠岸记录与三表，再重试确认；方才的选择仍在。"
-                                  : "The assembly is not yet confirmed. Check the current arrival and all three records, then try again. Your choices are still here.")
-                            : (zh ? "镜湾会盟各项账目与回澜关急报均已核清，请确认落盘保存。"
-                                  : "All Jingwan assembly outcomes and the Huilan Pass report are verified. Confirm to save.");
+                            ? (zh ? "伊蕾把印章放回盒子里：靠岸记录刚刚变了，三份记录又对不上。会盟暂未确认入册；你方才的选择都还在。"
+                                  : "Yi Lei puts the seal back in its box: the arrival records have just changed, and the three lists no longer agree. The assembly is not yet confirmed; your choices are all still here.")
+                            : (zh ? "跑船的人：“另一队核过名的赤盐移交船，沿着东岸往北走，在回澜关补给、换船的时候……陆钧借‘护送’的名义，接管了钟楼！”\n船，船上的人，连同在码头上接人的家属，全被扣下了。后面又来了消息：关里已经在照着旧军名册编队。\n大厅里没有人说话。\n你们这一班的人已经在镜湾登了记，船靠在这边，没有被扣。回澜关的那些人，没有这么走运。"
+                                  : "Sailor: \"Another convoy of verified Red Salt transfer ships went north up the east shore. While they were taking on supplies and changing ships at Huilan Pass... Lu Jun took the bell tower. Called it an 'escort'!\"\nThe ships, the people aboard, even the families waiting on the dock to meet them: all held. Then more word comes: inside the pass, they are already forming units from the old army rosters.\nNobody in the hall speaks.\nYour own people are registered in Jingwan; their ship is moored here, untouched. The people at Huilan Pass were not so lucky.");
                         string confirmLabel = commitNotConfirmed
                             ? (zh ? "重试确认会盟" : "Retry assembly confirmation")
-                            : (zh ? "确认落盘结束 M10 会盟" : "Confirm & save M10 assembly");
+                            : (zh ? "动身，去回澜关" : "Set out for Huilan Pass");
                         ShowChoice(0, confirmLabel, !submitting);
                         if (!submitting) FocusFirstInteractable();
                     }
                     break;
 
                 case M10AssemblyPhase.Completed:
-                    heading.text = zh ? "M10 · 镜湾会盟已落盘" : "M10 · JINGWAN ASSEMBLY SAVED";
+                    heading.text = zh ? "镜湾会盟" : "THE JINGWAN ASSEMBLY";
                     body.text = zh
-                        ? "镜湾会盟结果已写入记录。"
-                        : "The Jingwan assembly outcome has been saved.";
+                        ? "会盟的桌子还没撤，你已经往码头走了。"
+                        : "The assembly tables are still standing, and you are already on your way to the docks.";
                     break;
             }
             if (pager != null)

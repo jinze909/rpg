@@ -143,12 +143,12 @@ namespace Rpg.Soundwell
             if (burned)
             {
                 return zh
-                    ? "伊蕾监察副本与矿工抄录的核验名单"
-                    : "Yi Lei's inspection copy and the miners' transcribed verification roster";
+                    ? "伊蕾监察副本和矿工们自己抄下的名单"
+                    : "Yi Lei's inspection copy and the list the miners copied out themselves";
             }
             return zh
-                ? "从账房保下的转运名册原件"
-                : "the preserved transfer roster from Rus's ledger office";
+                ? "从账房火里抢出来的转运名册原件"
+                : "the original transfer roster you pulled out of Rus's fire";
         }
 
         public bool TryCompleteDockRollCall(

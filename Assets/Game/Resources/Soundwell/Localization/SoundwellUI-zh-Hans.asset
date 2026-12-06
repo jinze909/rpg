@@ -651,7 +651,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267486
-    m_Localized: "航行听雾 · 辨声掌舵"
+    m_Localized: "海峡听雾"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267487
@@ -663,15 +663,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267489
-    m_Localized: "上一步结果：{0}"
+    m_Localized: "刚才：{0}"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267490
-    m_Localized: "本段迷雾已安全通过，可继续航程。"
+    m_Localized: "回声重新变得又远又散。前面是开阔水面，船上的人长出了一口气。"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267491
-    m_Localized: "船体受损过重，被迫中止本段雾航。"
+    m_Localized: "船底又一次重重擦过礁石，船体受损过重。再往前就要进水，只能先退出这片雾。"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267492
@@ -679,11 +679,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267493
-    m_Localized: "雾中声响模糊难辨，可凝神听雾或减速测水深。"
+    m_Localized: "雾把声音吞了。再叫一声，数着心跳听，或者减速测水深。"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267494
-    m_Localized: "对方等待约定识别灯回应。"
+    m_Localized: "雾里的声音他们不信，他们在等约好的识别灯。"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267495
@@ -703,47 +703,47 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267499
-    m_Localized: "水声平稳，前方暂无障碍。"
+    m_Localized: "回声来得很晚，又轻又散，像落在开阔水面上。"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267500
-    m_Localized: "低沉礁浪拍击声，需及时避让或减速。"
+    m_Localized: "低沉礁浪拍击声，回声撞回来得很快。避开它，或者减速。"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267501
-    m_Localized: "雾钟节律清晰，可回应确认方位。"
+    m_Localized: "雾钟节律清晰，像心跳一样稳。回应它，就能定住方位。"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267502
-    m_Localized: "远处有接应信号回应。"
+    m_Localized: "远处有人回应了你的号子。"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267503
-    m_Localized: "杂乱回声，谨防误判方位。"
+    m_Localized: "回声回来了两次，前后对不上。别信它，稳住。"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267504
-    m_Localized: "平稳通过"
+    m_Localized: "平稳穿过"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267505
-    m_Localized: "避开暗礁"
+    m_Localized: "让开了礁石"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267506
-    m_Localized: "信号对接成功"
+    m_Localized: "对上了暗号"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267507
-    m_Localized: "船体擦伤"
+    m_Localized: "船底擦过礁石"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267508
-    m_Localized: "方位判断失准；请再听雾或减速测深"
+    m_Localized: "方向听错了；再听一次，或者减速测深"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267509
-    m_Localized: "凝神听雾"
+    m_Localized: "叫一声，听回声"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267510
@@ -771,7 +771,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267516
-    m_Localized: "确认本段雾航失败"
+    m_Localized: "退出这片雾"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267517

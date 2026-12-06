@@ -703,10 +703,10 @@ namespace Rpg.Tests.Editor
                 Assert.That(view.CueText.text, Does.Contain("船体受损过重"));
                 Assert.That(view.ContinueButton.interactable, Is.True);
                 Assert.That(view.ContinueButton.GetComponentInChildren<UnityEngine.UI.Text>().text,
-                    Is.EqualTo("确认本段雾航失败"));
+                    Is.EqualTo("退出这片雾"));
                 SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
                 Assert.That(view.ContinueButton.GetComponentInChildren<UnityEngine.UI.Text>().text,
-                    Is.EqualTo("Acknowledge failed leg"));
+                    Is.EqualTo("Back out of the fog"));
                 Assert.That(session.Succeeded, Is.False,
                     "Changing the acknowledgement text cannot turn damage into success.");
             }

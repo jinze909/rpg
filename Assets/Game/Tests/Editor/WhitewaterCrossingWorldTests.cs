@@ -131,6 +131,65 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void AuthoredWhitewaterBrazierRendersLiveSmokeAboveTheProp()
+        {
+            var root = new GameObject("Whitewater smoke render test");
+            // The runtime smoke director is a separate root. Parenting the world
+            // under the test director makes the recursion guard reject every prop.
+            var smokeRoot = new GameObject("Whitewater smoke director test");
+            WhitewaterCrossingWorld world = null;
+            try
+            {
+                world = WhitewaterCrossingWorld.Attach(root.transform, null);
+                Assert.That(world, Is.Not.Null);
+                var props = world.WorldRoot.GetComponentsInChildren<SpriteRenderer>(true)
+                    .Where(r => r.gameObject.name == "Whitewater prop brazier").ToArray();
+                Assert.That(props, Is.Not.Empty, "Exercise the authored prologue scene.");
+                var emitter = smokeRoot.AddComponent<RpgLiveChimneyAndBrazierSmokePlumesOverhaul>();
+                var scan = typeof(RpgLiveChimneyAndBrazierSmokePlumesOverhaul).GetMethod(
+                    "ScanSceneForSmokeSources", System.Reflection.BindingFlags.Instance |
+                    System.Reflection.BindingFlags.NonPublic);
+                Assert.That(scan, Is.Not.Null);
+                scan.Invoke(emitter, null);
+                Assert.That(emitter.ActiveEmitterCount, Is.GreaterThan(0),
+                    "The real scanner, not a hand-planted emitter, must find an authored source.");
+                emitter.AdvancePlumes(0.75f);
+                var puffs = emitter.GetComponentsInChildren<SpriteRenderer>(true)
+                    .Where(r => r.enabled && r.color.a > 0.15f).ToArray();
+                var source = props.FirstOrDefault(prop => puffs.Any(puff =>
+                    Mathf.Abs(puff.transform.position.x - prop.transform.position.x) < 0.6f &&
+                    puff.transform.position.y > prop.transform.position.y &&
+                    puff.transform.position.y < prop.transform.position.y + 2.8f));
+                Assert.That(source, Is.Not.Null, "A visible puff must rise from a real brazier.");
+                Assert.That(puffs.Any(puff =>
+                    (world.WorldCamera.cullingMask & (1 << puff.gameObject.layer)) != 0), Is.True);
+
+                // Keep the real scene camera and geometry identical for the
+                // active and control frames, framing the same fire prop.
+                void FrameBrazier(int width, int height)
+                {
+                    Vector3 p = source.transform.position;
+                    var camera = world.WorldCamera;
+                    camera.transform.position = new Vector3(p.x, p.y + 0.8f, camera.transform.position.z);
+                }
+
+                SoundwellSmokeHost.CaptureWorldWithCanvas(world, null,
+                    "s00-whitewater-authored-brazier-smoke", 960, 540, FrameBrazier);
+                emitter.SetCombatPaused(true);
+                Assert.That(puffs.All(puff => !puff.enabled), Is.True);
+                SoundwellSmokeHost.CaptureWorldWithCanvas(world, null,
+                    "s00-whitewater-authored-brazier-smoke-control", 960, 540, FrameBrazier);
+            }
+            finally
+            {
+                world?.Dispose();
+                Object.DestroyImmediate(smokeRoot);
+                Object.DestroyImmediate(root);
+                RpgLiveChimneyAndBrazierSmokePlumesOverhaul.ReleaseCachedSprites();
+            }
+        }
+
+        [Test]
         public void WorldMirrorsStageActorsAndHidesTheFlatStage()
         {
             var root = new GameObject("World mirror probe");

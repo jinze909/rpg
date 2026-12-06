@@ -199,6 +199,9 @@ namespace Rpg.Soundwell
 
             float slideProgress = t < 0.14f ? 1f - (t / 0.14f) : 0f;
             float offsetX = -16f + Mathf.Round(slideProgress * 20f);
+            float availableWidth = Mathf.Min(246f, Mathf.Max(1f, Screen.width - 32f));
+            if (toastPanelRect.sizeDelta.x != availableWidth)
+                toastPanelRect.sizeDelta = new Vector2(availableWidth, 54f);
             toastPanelRect.anchoredPosition = new Vector2(offsetX, -18f);
         }
 
@@ -211,13 +214,15 @@ namespace Rpg.Soundwell
             canvasGo.transform.SetParent(transform, false);
             toastCanvas = canvasGo.GetComponent<Canvas>();
             toastCanvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            toastCanvas.pixelPerfect = true;
             toastCanvas.sortingOrder = ToastCanvasSortingOrder;
             toastCanvas.enabled = false;
 
             var scaler = canvasGo.GetComponent<CanvasScaler>();
-            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution = new Vector2(1280f, 720f);
-            scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
+            // This short acknowledgement keeps a readable physical size on
+            // a narrow window rather than shrinking with the whole HUD.
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ConstantPixelSize;
+            scaler.scaleFactor = 1f;
 
             var panelGo = new GameObject("ToastBadgePanel", typeof(RectTransform), typeof(CanvasGroup), typeof(Image));
             panelGo.transform.SetParent(canvasGo.transform, false);
@@ -225,7 +230,7 @@ namespace Rpg.Soundwell
             toastPanelRect.anchorMin = new Vector2(1f, 1f);
             toastPanelRect.anchorMax = new Vector2(1f, 1f);
             toastPanelRect.pivot = new Vector2(1f, 1f);
-            toastPanelRect.sizeDelta = new Vector2(204f, 40f);
+            toastPanelRect.sizeDelta = new Vector2(246f, 54f);
             toastPanelRect.anchoredPosition = new Vector2(-16f, -18f);
 
             toastGroup = panelGo.GetComponent<CanvasGroup>();
@@ -236,6 +241,7 @@ namespace Rpg.Soundwell
             var bg = panelGo.GetComponent<Image>();
             bg.sprite = GetOrCreatePlateSprite();
             bg.type = Image.Type.Sliced;
+            bg.pixelsPerUnitMultiplier = 1.5f;
             bg.raycastTarget = false;
 
             var crestGo = new GameObject("ToastCrest", typeof(RectTransform), typeof(Image));
@@ -254,12 +260,13 @@ namespace Rpg.Soundwell
             var textRect = textGo.GetComponent<RectTransform>();
             textRect.anchorMin = new Vector2(0f, 0f);
             textRect.anchorMax = new Vector2(1f, 1f);
-            textRect.offsetMin = new Vector2(40f, 4f);
-            textRect.offsetMax = new Vector2(-10f, -4f);
+            textRect.offsetMin = new Vector2(46f, 8f);
+            textRect.offsetMax = new Vector2(-14f, -8f);
 
             labelText = textGo.GetComponent<Text>();
-            labelText.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            labelText.fontSize = 15;
+            labelText.font = SoundwellUiLocalization.PresentationFont(
+                Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf"));
+            labelText.fontSize = 20;
             labelText.alignment = TextAnchor.MiddleLeft;
             labelText.color = new Color(0.96f, 0.92f, 0.80f, 1f);
             labelText.raycastTarget = false;

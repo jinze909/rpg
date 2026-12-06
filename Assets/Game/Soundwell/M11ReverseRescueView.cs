@@ -112,11 +112,15 @@ namespace Rpg.Soundwell
 
             // The rescue is read a page at a time at the body's own size
             // (no best-fit shrinking); the choices wait for the last page.
-            pager = SoundwellDialoguePager.AttachScene(body, null, null, () =>
+            // The heading names the place and turns to whoever speaks.
+            pager = SoundwellDialoguePager.AttachScene(body, heading, null, () =>
             {
                 if (!disposed && !CanvasDestroyed())
                     Refresh();
-            });
+            }, "Shen Li", "沈砾", "Oulin", "欧林", "Young man", "年轻人", "Guard", "守军");
+            // Each spoken line gets its own page, so the nameplate turns
+            // to the speaker while they talk.
+            pager.SpeakerPages = true;
             pager.HoldChoices(choiceButtons);
 
             LayoutForViewportAspect((float)Mathf.Max(1, Screen.width) /
@@ -164,100 +168,153 @@ namespace Rpg.Soundwell
             switch (session.Phase)
             {
                 case M11Phase.ThreeBellsAndEntry:
-                    heading.text = zh ? "M11 · 回澜关的三声钟" : "M11 · THREE BELLS AT HUILAN PASS";
-                    body.text = zh
-                        ? "高处钟楼连敲三声信号钟，主航道落栅，陆侧仍在逐人查验。与关外接应人约好退路后，选择进关方式："
-                        : "Three signal bells ring from the tower as the sea gate drops. After setting a fallback point outside, choose how to enter:";
-                    ShowChoice(0, zh ? "陆侧岗口交涉进关" : "Negotiate at land gate");
-                    ShowChoice(1, zh ? "随获准商队进关调查" : "Enter with merchant caravan");
-                    ShowChoice(2, zh ? "领急用物资通行许可进关" : "Use relief supply pass");
+                    heading.text = zh ? "回澜关的三声钟" : "THREE BELLS AT HUILAN PASS";
+                    body.text = (zh
+                        ? "傍晚。船在回澜关外一处背风的岸边靠了岸，你跳下跳板，靴子陷进湿沙里。" +
+                          (session.OulinParticipating ? "欧林跟在后面，把开锁的工具包往背上紧了紧，一句话也没说。" : string.Empty) +
+                          "\n关城压在窄航道两岸，旧炮台黑着。高处的钟楼上，一个人影走到了钟边。\n当——当——当——\n你数到了三，手指在抖。那不是报时。十二年前，白水渡，也是这三声。\n"
+                        : "Evening. The boat noses onto a sheltered beach outside Huilan Pass. You jump down and your boots sink into wet sand." +
+                          (session.OulinParticipating ? " Oulin follows, tightens the lockpick roll on his back, and says nothing." : string.Empty) +
+                          "\nThe fortress squats on both banks of the narrow channel, its old gun batteries dark. High in the bell tower, a figure steps up to the bell.\nDong. Dong. Dong.\nYou count to three. Your fingers are shaking. That is no hour bell. Twelve years ago at Whitewater, it was the same three strokes.\n") +
+                        (session.OulinParticipating
+                            ? (zh ? "欧林：“这钟今天敲得不对。”\n" : "Oulin: \"That bell's wrong today.\"\n")
+                            : string.Empty) +
+                        (zh
+                            ? "港口的灯一盏一盏灭下去。铁链绞动，水道的铁栅砸进水里。只剩陆侧的岗口还开着，守军举着灯，一个人一个人地查。\n你们在乱石后面把话说定：集合点在哪里，谁在外面等，走散了往哪边退。"
+                            : "The harbor lamps go out one by one. Chains grind, and the channel's iron gate crashes into the water. Only the landward checkpoint stays open, guards holding up lamps and checking people one at a time.\nBehind the rocks you settle it: where to meet, who waits outside, which way to fall back if you're separated.") +
+                        (session.OulinParticipating
+                            ? (zh ? "\n欧林：“天亮前你不出来，我就去找人。”" : "\nOulin: \"If you're not out by dawn, I'm coming with help.\"")
+                            : string.Empty);
+                    ShowChoice(0, zh ? "“我去岗口谈，就说来认人。”" : "\"I'll talk my way in at the gate.\"");
+                    ShowChoice(1, zh ? "“跟商队混进去，先看看。”" : "\"I'll slip in with a caravan.\"");
+                    ShowChoice(2, zh ? "“领张许可，给被扣的人送东西。”" : "\"I'll take relief in on a pass.\"");
                     FocusFirstInteractable();
                     break;
 
                 case M11Phase.ConscriptionAndTrap:
-                    heading.text = zh ? "M11 · 关内船票与受困" : "M11 · TICKETS & WAREHOUSE TRAP";
+                    heading.text = zh ? "关内的船票" : "TICKETS INSIDE THE PASS";
+                    string entryLine;
+                    switch (session.EntryMethod)
+                    {
+                        case M11PassEntryMethod.MerchantCaravanSurvey:
+                            entryLine = zh
+                                ? "你跟着一队还能进关的商队，低着头推一辆盐车过了岗口。"
+                                : "You fall in with a caravan still allowed through and push a salt cart past the checkpoint, head down.";
+                            break;
+                        case M11PassEntryMethod.ReliefSupplyPass:
+                            entryLine = zh
+                                ? "你拿着通行许可，背着一袋药和干粮，给被扣的人送进关去。"
+                                : "You carry the pass and a sack of medicine and dry rations in for the people being held.";
+                            break;
+                        default:
+                            entryLine = zh
+                                ? "守军把灯举到你脸上，照了很久，问你来认谁。你报了几个移交名单上的名字，他挥手让你进去，嘱咐你天亮前出来。"
+                                : "A guard holds his lamp to your face for a long time and asks who you've come to find. You give a few names from the transfer list. He waves you in: be out before dawn.";
+                            break;
+                    }
+                    string dock = zh
+                        ? "\n关内的码头比外面看着更挤。被扣的移交船一条挨一条泊着，甲板上坐满了人，没有人说话。码头边一张长桌，陆钧的副手坐在桌后，面前一只木箱。排队的人走到桌前，船票就落进箱子里。\n一个年轻人攥着票不放。\n年轻人：“我不回去当兵。我家里还有地，我想回去种。”\n副手抬起眼睛，把陆钧的话原样搬了出来：想留下种田，那是被恐惧腐蚀了。年轻人的手被掰开了。\n码头另一边，一个上了年纪的旧兵坐在缆桩上，借着桅灯的光，把一条蓝布往袖口上缝。缝完了，他抬起胳膊看了看。没有人逼他。"
+                        : "\nThe docks inside are more crowded than they looked from outside. The held transfer ships are moored side by side, decks full of people, nobody talking. At a long table on the quay sits Lu Jun's deputy, a wooden box in front of him. One by one, people step up, and their tickets drop into the box.\nA young man won't let go of his.\nYoung man: \"I'm not going back to soldiering. My family still has land. I want to go home and farm it.\"\nThe deputy looks up and repeats Lu Jun's words exactly: wanting to stay and farm means fear has rotted you. They pry the young man's fingers open.\nAcross the quay, an old soldier sits on a bollard, stitching a strip of blue cloth back onto his cuff by the mast lamp. When he's done, he holds up his arm and looks at it. Nobody made him.";
                     if (session.RC05EnlistedInPass)
                     {
-                        body.text = zh
-                            ? "陆钧副手正没收不愿入伍者的船票，亦有旧兵自愿缝回蓝布。你撞见已入陆钧麾下的郝烈第三班，交涉将决定他们是否参与强征。"
-                            : "Lu Jun's deputy confiscates tickets while some veterans volunteer. You meet Hao Lie's Third Squad inside the pass.";
-                        ShowChoice(0, zh ? "劝阻郝烈，拒绝强征并掩护居民" : "Persuade Hao Lie to refuse");
-                        ShowChoice(1, zh ? "交涉未果，第三班参与强征" : "Talks fail; squad enforces");
+                        body.text = entryLine + dock + (zh
+                            ? "\n长桌后面站着一班人，等着副手发话。领头的是郝烈。副手朝他抬了抬下巴，示意他去帮着收票。郝烈看了你一眼，没有动。"
+                            : "\nBehind the table stands a squad, waiting for the deputy's word. Hao Lie leads them. The deputy jerks his chin: go help collect. Hao Lie looks at you and doesn't move.");
+                        ShowChoice(0, zh ? "“郝烈，这些票别收。”" : "\"Hao Lie, leave those tickets.\"");
+                        ShowChoice(1, zh ? "“我不插手。”（他们去收票）" : "Stay out of it (they collect)");
                     }
                     else
                     {
-                        body.text = zh
-                            ? "陆钧副手正没收返乡者船票，同时也有旧兵自愿留下。你掩护被扣居民撤离，被守军困在旧仓区临水码头。"
-                            : "Lu Jun's deputy confiscates returnee tickets while some veterans stay voluntarily. Covering civilians leaves you trapped at the old dock.";
-                        ShowChoice(0, zh ? "记下强征实据并掩护居民退入旧仓" : "Record evidence & cover returnees");
+                        body.text = entryLine + dock + (zh
+                            ? "\n后半夜，几个被收走船票的返乡居民被守军赶进旧仓区。一个妇人回头找孩子，脚下绊了一下。你冲过去扶住她，挡在她和追过来的灯之间。\n守军：“那边的，站住！”"
+                            : "\nPast midnight, guards herd a few returnees whose tickets were taken toward the old warehouses. A woman turns to look for her child and stumbles. You catch her and put yourself between her and the lamp coming after you.\nGuard: \"You there! Stop!\"");
+                        ShowChoice(0, zh ? "“跟我走，往旧仓跑！”" : "\"With me! Into the warehouses!\"");
                     }
                     FocusFirstInteractable();
                     break;
 
                 case M11Phase.FogExtraction:
-                    heading.text = zh ? "M11 · 浓雾旧运渠接应" : "M11 · FOG CANAL EXTRACTION";
+                    heading.text = zh ? "雾里叫你的名字三遍" : "THREE CALLS IN THE FOG";
+                    string trapped = zh
+                        ? "后半夜。你护着几个被收走船票的返乡居民，一路钻进旧仓区，跑到临水的那座破码头。前面是黑水，后面是越来越近的灯。你们被困住了。\n雾一层一层压下来，连蹲在身边的人也只剩一团影子。有个妇人把孩子搂得很紧，孩子没有哭。"
+                        : "Past midnight. You've led the returnees through the old warehouses to a broken jetty on the water. Black water ahead, lamps closing in behind. You're trapped.\nFog presses down layer by layer until even the people crouched beside you are only shadows. A woman holds her child tight. The child doesn't cry.";
                     if (session.ShenLiAccompanying)
                     {
-                        if (session.EchoCallsHeard < 3)
+                        switch (session.EchoCallsHeard)
                         {
-                            int nextCall = session.EchoCallsHeard + 1;
-                            body.text = zh
-                                ? "后半夜浓雾涌进旧运渠。沈砾站在浅底船头把你的名字叫进雾里（已闻 " +
-                                  session.EchoCallsHeard + "/3 遍）。"
-                                : "Dense fog fills the old canal. Shen Li calls your name from the shallow boat (" +
-                                  session.EchoCallsHeard + "/3 calls heard).";
-                            ShowChoice(0, zh ? "听雾中第 " + nextCall + " 遍呼名" : "Hear fog call " + nextCall + "/3");
-                        }
-                        else
-                        {
-                            string helmNote = session.OulinParticipating
-                                ? (zh ? "欧林随船认出岸边缺口。" : "Oulin spots the bank gap alongside her.")
-                                : (zh ? "欧林未同行，由关外接应船工掌舵。" : "With Oulin absent, the shore boatman takes the helm.");
-                            body.text = (zh
-                                ? "三遍呼名已至，浅底船摸到码头外一里以内。"
-                                : "Three calls heard; the shallow boat is within a li of the dock.") + helmNote;
-                            ShowChoice(0, zh ? "高声应答：「在！」登船脱困" : "Answer 'Present!' & board");
+                            case 0:
+                                body.text = trapped + (zh
+                                    ? "\n突然，浓雾深处传来一个声音。"
+                                    : "\nThen, from deep in the fog, a voice.");
+                                ShowChoice(0, zh ? "屏住呼吸，听" : "Hold your breath and listen");
+                                break;
+                            case 1:
+                                body.text = zh
+                                    ? "是沈砾。她站在一条船的船头，把你的名字叫进了雾里。\n第一遍。雾把声音送过来，闷闷的，分不清是从哪边来的。\n你张了张嘴，没有出声。"
+                                    : "It's Shen Li. She's standing in the bow of a boat, calling your name into the fog.\nOnce. The fog carries it to you muffled, from no direction you can tell.\nYou open your mouth. Nothing comes out.";
+                                ShowChoice(0, zh ? "再听" : "Keep listening");
+                                break;
+                            case 2:
+                                body.text = zh
+                                    ? "第二遍。近了一点。\n你听见她声音里那一点哑，是喊了很久的人才会有的。"
+                                    : "Twice. A little closer.\nYou hear the rasp in her voice, the kind that only comes from calling for a long time.";
+                                ShowChoice(0, zh ? "再听" : "Keep listening");
+                                break;
+                            default:
+                                body.text = zh
+                                    ? "第三遍。\n三遍没人答，名字是要划掉的。"
+                                    : "Three times.\nThree calls with no answer, and a name gets struck from the roll.";
+                                ShowChoice(0, zh ? "“在！”" : "\"Here!\"");
+                                break;
                         }
                     }
                     else
                     {
-                        body.text = zh
-                            ? "沈砾未随行。按预先留下的关外接应方案，付费工匠以更高代价从旧运渠暗口接应脱困。"
-                            : "Shen Li is not accompanying you. Pre-arranged paid artisans extract you through the canal at higher cost.";
-                        ShowChoice(0, zh ? "启用付费工匠替代接应脱困" : "Extract via fallback artisans");
+                        body.text = trapped + (zh
+                            ? "\n雾里传来桨声。是你们先前在关外约好的那条船：雇来的修船匠多要了工钱，摸着旧运渠的暗口靠过来。船小，划得慢，可它来了。"
+                            : "\nOars in the fog. It's the boat you arranged outside the pass: hired shipwrights who wanted extra pay, feeling their way in through a hidden mouth of the old canal. The boat is small and slow, but it came.");
+                        ShowChoice(0, zh ? "上雇来的船（多付工钱）" : "Board the hired boat (pay more)");
                     }
                     FocusFirstInteractable();
                     break;
 
                 case M11Phase.PostRescuePact:
-                    heading.text = zh ? "M11 · 关外分工与落盘" : "M11 · POST-RESCUE PACT";
+                    heading.text = zh ? "关外的避风湾" : "THE SHELTERED COVE";
                     if (session.RescueProvider == M11RescueProvider.ShenLiShallowBoat &&
                         session.DivisionPact == M11ShenDivisionPact.NoneShenAbsent)
                     {
-                        body.text = zh
-                            ? "沈砾：「我叫了三遍。下次直接答『在』，就一个字。」你们坐下商量下一次进回澜关的分工，以及谁有权替别人答应危险："
-                            : "Shen Li: 'I called three times. Next time just answer Present.' Settle how to divide the next return to Huilan Pass:";
-                        ShowChoice(0, zh ? "我找陆钧，外侧水路交你并问欧林" : "Consult & divide water/tower roles");
-                        ShowChoice(1, zh ? "这次你先来救我，下回扯平" : "Call it even next time");
+                        body.text = (zh
+                            ? "你应了一声：“在。”\n声音撞进雾里，又从水面上弹回去。那条浅底船早就摸到了码头外一里以内，就等这一声。船桨拨开浓雾：先是一盏压得很低的灯，然后是船头，然后是她。她身后坐着几个矿工，船帮上还看得见新补的木板。"
+                            : "You answer: \"Here.\"\nThe word hits the fog and bounces back off the water. The shallow boat has been within a li of the jetty all along, waiting for exactly that. Oars part the fog: first a lamp held low, then the bow, then her. Behind her sit a few miners, and the gunwale still shows fresh planks.") +
+                            (session.OulinParticipating
+                                ? (zh ? "欧林蹲在船头另一侧，眯着眼睛认岸边的缺口。" : " Oulin crouches on the other side of the bow, squinting for the gap in the bank.")
+                                : (zh ? "关外接应的船工掌着舵。" : " The boatman from outside the pass has the helm.")) +
+                            (zh
+                                ? "\n沈砾：“一个一个来。孩子先上。”\n她抓住你的手腕，一把把你拽上船，力气大得你差点撞到船帮。然后她转身去看船底有没有进水。\n黎明前，关外的避风湾。沈砾坐在礁石上，擦着扳手上的水，擦了很久，才抬头看你。\n沈砾：“我叫了三遍。三遍没人答，是要划名字的。你应得太慢了。”\n你说：“我在想答什么。”\n沈砾：“答‘在’。就一个字。”\n天色一点一点亮起来。你们把下一次进回澜关的事一件一件摆开：外侧的水路谁熟，关里的锁谁开，钟楼底下谁去。说到最后，绕到了一件更难的事上：谁有权替别人答应危险。"
+                                : "\nShen Li: \"One at a time. Children first.\"\nShe grabs your wrist and hauls you aboard so hard you nearly hit the gunwale. Then she turns to check the hull for leaks.\nBefore dawn, in a sheltered cove outside the pass. Shen Li sits on a rock, wiping water off her wrench for a long time before she looks up at you.\nShen Li: \"I called three times. Three calls and no answer, and the name gets struck. You were too slow.\"\nYou say: \"I was thinking about what to answer.\"\nShen Li: \"Say 'here.' One word.\"\nThe sky lightens bit by bit. You lay out the next run at Huilan Pass piece by piece: who knows the outer water, who opens the locks inside, who goes under the bell tower. In the end it comes around to the harder question: who has the right to agree to danger on someone else's behalf.");
+                        ShowChoice(0, zh ? "“我去找陆钧，水路你愿意接吗？”" : "\"I'll take Lu Jun. Will you take the water?\"");
+                        ShowChoice(1, zh ? "“这次你先救我，下回扯平。”" : "\"You saved me first. Next time, we're even.\"");
                         FocusFirstInteractable();
                     }
                     else
                     {
                         body.text = session.RescueProvider == M11RescueProvider.ShenLiShallowBoat
-                            ? (zh ? "沈砾点了点头：「记住你今天说的话。」确认落盘保存 M11 记录。"
-                                  : "Shen Li nods: 'Remember what you said today.' Confirm to save M11.")
-                            : (zh ? "替代接应已完成脱困，未触发沈砾呼名与和解。确认落盘保存 M11 记录。"
-                                  : "Fallback extraction complete without Shen Li's echo or reconciliation. Confirm to save M11.");
-                        ShowChoice(0, zh ? "确认落盘结束 M11" : "Confirm & save M11", !submitting);
+                            ? (zh
+                                ? "沈砾没有马上回答。她看了一眼" + (session.OulinParticipating ? "正在数人头的欧林，又看了一眼" : string.Empty) + "那几个蹲在船边的矿工。然后她点了点头。\n沈砾：“记住你今天说的话。”\n远处的关城里，钟楼还立着，铁栅还落着。海面上的雾开始散了。"
+                                : "Shen Li doesn't answer right away. She glances at " + (session.OulinParticipating ? "Oulin counting heads, then at " : string.Empty) + "the miners crouched by the boat. Then she nods.\nShen Li: \"Remember what you said today.\"\nOff in the fortress, the bell tower still stands and the iron gate is still down. The fog on the sea begins to lift.")
+                            : (zh
+                                ? "船靠进关外的避风湾。获救的人裹上毯子，那个孩子终于哭出声来，哭得很响。修船匠数着你付的工钱，数了两遍。\n远处的关城里，钟楼还立着，铁栅还落着。"
+                                : "The boat slides into a sheltered cove outside the pass. The rescued are wrapped in blankets, and the child finally cries, loudly. The shipwrights count the money you paid them, twice.\nOff in the fortress, the bell tower still stands and the iron gate is still down.");
+                        ShowChoice(0, zh ? "天亮了，动身" : "Daybreak. Move on.", !submitting);
                         if (!submitting) FocusFirstInteractable();
                     }
                     break;
 
                 case M11Phase.Completed:
-                    heading.text = zh ? "M11 · 回澜关脱困已落盘" : "M11 · HUILAN EXTRACTION SAVED";
+                    heading.text = zh ? "回澜关外" : "OUTSIDE HUILAN PASS";
                     body.text = zh
-                        ? "M11 反向救援结果已写入记录。"
-                        : "The M11 reverse-rescue outcome has been saved.";
+                        ? "雾散了。回澜关的钟楼还立着，下一次进关的事，已经摆在了桌上。"
+                        : "The fog has lifted. Huilan Pass's bell tower still stands, and the next way in is already laid out on the table.";
                     break;
             }
             if (pager != null)

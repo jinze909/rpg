@@ -60,7 +60,7 @@ namespace Rpg.Tests.Editor
 
                 SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
                 yield return null;
-                Assert.That(notice.Notice.text, Does.Contain("I am the bridge; I am here."));
+                Assert.That(notice.Notice.text, Does.Contain("While the bridge stands, so do I."));
                 Assert.That(notice.Notice.text.Split('\n').Length, Is.GreaterThanOrEqualTo(4),
                     "The English notice should preserve deliberate line breaks.");
                 SoundwellSmokeHost.CaptureStoryCanvas(canvas, "m10-linchao-third-omen-en");
