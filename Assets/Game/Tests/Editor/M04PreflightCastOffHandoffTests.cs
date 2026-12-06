@@ -353,15 +353,26 @@ namespace Rpg.Tests.Editor
                 CaptureM06GameView(owner.transform, "m06-pump-room-reunion.png",
                     mineCamp.HeroVisual.ActorObject.transform.position);
 
+                // The reunion is read a page at a time; each choice waits
+                // for the last page of its beat.
+                ReadThrough(mineCamp.ActiveReunionView.Pager);
                 mineCamp.ActiveReunionView.GreetingBringBackButton.onClick.Invoke();
+                ReadThrough(mineCamp.ActiveReunionView.Pager);
                 mineCamp.ActiveReunionView.AdvanceButton.onClick.Invoke();
+                ReadThrough(mineCamp.ActiveReunionView.Pager);
                 mineCamp.ActiveReunionView.TaoJiLetterButton.onClick.Invoke();
+                ReadThrough(mineCamp.ActiveReunionView.Pager);
                 mineCamp.ActiveReunionView.LedgerLetterButton.onClick.Invoke();
+                ReadThrough(mineCamp.ActiveReunionView.Pager);
                 mineCamp.ActiveReunionView.ReturnedLetterButton.onClick.Invoke();
+                ReadThrough(mineCamp.ActiveReunionView.Pager);
                 mineCamp.ActiveReunionView.AdvanceButton.onClick.Invoke();
+                ReadThrough(mineCamp.ActiveReunionView.Pager);
                 mineCamp.ActiveReunionView.AdvanceButton.onClick.Invoke();
                 Assert.That(mineCamp.ActiveReunionView.Session.Stage, Is.EqualTo(M06ReunionStage.ShenResponse));
+                ReadThrough(mineCamp.ActiveReunionView.Pager);
                 mineCamp.ActiveReunionView.ShenWaitButton.onClick.Invoke();
+                ReadThrough(mineCamp.ActiveReunionView.Pager);
                 mineCamp.ActiveReunionView.OfficialHandoverButton.onClick.Invoke();
 
                 Assert.That(mineCamp.RescuePlanSettled, Is.True);

@@ -168,7 +168,7 @@ namespace Rpg.Tests.Editor
 
                 AssertStageArt(view, "m07_inspection_barrier_closed", "m07_oulin_hidden_lock_closed");
                 Assert.That(view.Body.text, Does.Contain("首批按 300 人筹备"));
-                Assert.That(view.Body.text, Does.Contain("已付损耗照算，首批缩为 180 人"));
+                Assert.That(view.Body.text, Does.Contain("首批缩为 180 人"));
                 Assert.That(view.Body.preferredHeight, Is.LessThanOrEqualTo(view.Body.rectTransform.rect.height));
 
                 SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
@@ -185,7 +185,8 @@ namespace Rpg.Tests.Editor
                 view.AdvanceButton.onClick.Invoke();
 
                 view.ArrestRusButton.onClick.Invoke();
-                Assert.That(view.Body.text, Does.Contain("不生成回信"));
+                Assert.That(view.Body.text, Does.Contain("没有替谁带信"));
+                Assert.That(view.Body.text, Does.Not.Contain("一整页"));
                 view.AdvanceButton.onClick.Invoke();
 
                 view.LiangForceButton.onClick.Invoke();

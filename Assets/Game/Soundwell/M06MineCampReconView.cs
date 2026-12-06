@@ -136,7 +136,7 @@ namespace Rpg.Soundwell
             summary.text = M06MineCampReconSession.FormatLeadFindings(lead, zh);
             if (pager != null)
                 pager.Sync();
-            confirmLabel.text = zh ? "记下这条线索" : "Record recon lead";
+            confirmLabel.text = zh ? "记下这条线索" : "Note it down";
 
             confirmButton.gameObject.SetActive(!recorded);
             confirmButton.interactable = !recorded;
