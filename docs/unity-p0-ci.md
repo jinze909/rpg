@@ -2,6 +2,12 @@
 
 本页描述现有流水线；实时运行以具体候选 SHA/Run 为准，不沿用早期网络或初始化阻塞。
 
+## 队列隔离与恢复（2026-12-06）
+
+旧的 `codex/dev` v2 并发组被 [Run 47477942562](https://github.com/jinze909/rpg/actions/runs/47477942562) 长时间占用：该运行从 2026-12-04 20:18 PST 起保持 `in_progress`，Unity 导入/编译/两次 Play 步骤仍在运行；当前无法读取该 job 日志（GitHub 返回 404），连接也没有取消运行的操作。检查时 dev 另有 17 个 P0 排队、33 个在创建 job 前瞬时失败。
+
+工作流只将 `refs/heads/codex/dev` 切换到独立的 v3 并发组，保留 Windows 分组；`codex/pending/*` 候选仍使用原有 v2 分支队列，避免改变它们的串行语义。此改动仅隔离新运行，不取消、删除或宣称旧 v2 运行通过。合入后必须确认新的 dev v3 Run 实际创建 evidence/bootstrap jobs，并在同一 SHA 上完成 verify；旧 v2 排队或零 job 失败均不能作为验收证据。
+
 ## 准备与验证
 
 [主工作流](../.github/workflows/unity-p0.yml)对 dev 和 pending 的实现/配置/CI相关路径运行；按分支分组，不把无关候选挤进全仓唯一 pending 槽。保留 workflow_dispatch 显式检查。
