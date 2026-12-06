@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using NUnit.Framework;
 using Rpg.Soundwell;
 using UnityEngine;
@@ -95,6 +96,16 @@ namespace Rpg.Tests.Editor
                 ctrl.SupplyHotbarHud.LayoutForViewportAspect(320f / 800f);
                 Assert.That(panel.anchoredPosition, Is.EqualTo(bottomReservation));
                 Assert.That(panel.sizeDelta.x / 4f, Is.LessThan(320f));
+                // Exercise one stocked slot and five empty ones in the actual
+                // render, rather than assuming a fully gray empty grid is readable.
+                var shop = ctrl.Bootstrapper.Driver.Facade.BountyAndSupply;
+                shop.AddSaltSilver(200);
+                Assert.That(shop.TryPurchaseSupply("lamp_oil", 1), Is.EqualTo(RpgCampSupplyPurchaseStatus.Succeeded));
+                ctrl.SupplyHotbarHud.Refresh(10f);
+                var stockedButton = panel.Find("SupplySlot_lamp_oil").GetComponent<Button>();
+                Assert.That(stockedButton.IsInteractable(), Is.True);
+                Assert.That(stockedButton.GetComponentInChildren<Text>().text, Does.EndWith("×1"));
+                Assert.That(buttons.Count(button => button.IsInteractable()), Is.EqualTo(1));
                 for (int i = 0; i < 6; i++)
                 {
                     var rect = (RectTransform)buttons[i].transform;
@@ -102,8 +113,10 @@ namespace Rpg.Tests.Editor
                         Is.GreaterThan(80f), "Physical target width at 320px.");
                     Assert.That(rect.anchorMin.y, Is.EqualTo(i < 3 ? 0.33f : 0.055f));
                     var label = buttons[i].GetComponentInChildren<Text>();
-                    Assert.That(label.fontSize / 4f, Is.GreaterThanOrEqualTo(10f));
-                    Assert.That(label.resizeTextMinSize / 4f, Is.GreaterThanOrEqualTo(8f));
+                    Assert.That(label.fontSize / 4f, Is.EqualTo(12f));
+                    Assert.That(label.resizeTextMinSize / 4f, Is.EqualTo(11f));
+                    Assert.That((rect.anchorMax.y - rect.anchorMin.y) * panel.sizeDelta.y / 4f,
+                        Is.GreaterThan(28f), "Keep two lines at full size with a visible gap.");
                 }
                 Assert.That(((RectTransform)buttons[2].transform).anchorMin.x,
                     Is.GreaterThan(((RectTransform)buttons[1].transform).anchorMax.x));
@@ -179,7 +192,7 @@ namespace Rpg.Tests.Editor
                     // The dynamic TextGenerator reports its chosen glyph size
                     // in render-target pixels, already incorporating pixelsPerUnit.
                     int renderedFontPx = actual.fontSizeUsedForBestFit;
-                    Assert.That(renderedFontPx, Is.InRange(8, 12), button.name);
+                    Assert.That(renderedFontPx, Is.InRange(11, 12), button.name);
                     settings.resizeTextForBestFit = false;
                     // New generation settings start from logical size; invert the
                     // same scale to build an unclipped comparison at the same size.

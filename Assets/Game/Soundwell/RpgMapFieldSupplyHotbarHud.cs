@@ -207,7 +207,7 @@ namespace Rpg.Soundwell
 
             // Keep the live world's bottom reservation; grow upwards from it.
             // The six desktop targets at a 0.25 scale left only 4px glyphs.
-            _panel.sizeDelta = portrait ? new Vector2(1120f, 400f) : new Vector2(680f, 136f);
+            _panel.sizeDelta = portrait ? new Vector2(1120f, 440f) : new Vector2(680f, 136f);
             ResizeLabel(_activeBuffsText, portrait, 0.85f, 0.98f, 0.70f, 0.98f, 18);
             ResizeLabel(_feedbackText, portrait, 0.62f, 0.84f, 0.43f, 0.70f, 18);
 
@@ -225,10 +225,10 @@ namespace Rpg.Soundwell
                 rect.anchorMax = new Vector2(0.03f + (column + 1) * width - 0.004f,
                     !portrait ? 0.41f : secondRow ? 0.31f : 0.60f);
                 Text label = _slotLabels[supplies[i].Id];
-                label.fontSize = portrait ? 42 : 16;
+                label.fontSize = portrait ? 48 : 16;
                 label.resizeTextForBestFit = portrait;
-                label.resizeTextMinSize = 34;
-                label.resizeTextMaxSize = 42;
+                label.resizeTextMinSize = 44;
+                label.resizeTextMaxSize = 48;
             }
         }
 
