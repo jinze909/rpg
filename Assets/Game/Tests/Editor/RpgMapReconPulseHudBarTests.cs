@@ -233,8 +233,10 @@ namespace Rpg.Tests.Editor
                 {
                     var button = root.transform.Find("MapReconPulseHudBar/ReconPulsePanel/PulseScanButton")
                         .GetComponent<UnityEngine.UI.Button>();
-                    // Deliberately separate the supplied session clock from Unity's global clock.
-                    float now = Time.unscaledTime + 1000f;
+                    // Use a separate, exactly representable session clock. Adding a live
+                    // fractional time near a float boundary can round now + 9f to less
+                    // than one second after now + 8f, so the label correctly rounds up.
+                    const float now = 4096f;
                     bar.UpdateCooldownDisplay(now);
                     button.onClick.Invoke();
                     Assert.Greater(bar.LastPingCount, 0);
