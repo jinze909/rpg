@@ -31,13 +31,14 @@ namespace Rpg.Soundwell
         private PixelPerfectCamera createdPixelCamera;
         private CinemachineBrain createdBrain;
         private bool worldMapFraming;
+        private bool fillPortraitWorld;
         private bool disposed;
 
         public CinemachineCamera VirtualCamera => virtualCamera;
         public Transform FramingTarget => framingTarget;
 
         public void InitializeForWorldMap(Camera camera, Transform leader,
-            Transform mapFrame, Vector2 halfExtents)
+            Transform mapFrame, Vector2 halfExtents, bool fillPortrait = false)
         {
             if (halfExtents.x <= 0f || halfExtents.y <= 0f ||
                 float.IsNaN(halfExtents.x) || float.IsNaN(halfExtents.y) ||
@@ -48,6 +49,7 @@ namespace Rpg.Soundwell
             followFactors = Vector2.one;
             maxFollowOffsets = halfExtents;
             worldMapFraming = true;
+            fillPortraitWorld = fillPortrait;
             Initialize(camera, leader, mapFrame);
         }
 
@@ -114,6 +116,33 @@ namespace Rpg.Soundwell
             float aspect = FiniteOrDefault(sceneCamera.aspect, 16f / 9f);
             if (aspect <= 0f)
                 aspect = 16f / 9f;
+            float portraitClampSize = 0f;
+            if (fillPortraitWorld && createdPixelCamera != null && createdPixelCamera.enabled)
+            {
+                // Camera.pixelWidth can describe the previously cropped viewport.
+                // Use the actual target's dimensions when resizing or rendering offscreen.
+                var target = sceneCamera.targetTexture;
+                int width = target != null ? target.width : Screen.width;
+                int height = target != null ? target.height : Screen.height;
+                bool portrait = width > 0 && height > width;
+                if (portrait)
+                    aspect = (float)width / height;
+                int nativeWidth = portrait
+                    ? Mathf.Clamp(Mathf.FloorToInt(ReferenceHeight * aspect), 1, ReferenceWidth)
+                    : ReferenceWidth;
+                var crop = portrait ? PixelPerfectCamera.CropFrame.None : PixelPerfectCamera.CropFrame.Windowbox;
+                if (createdPixelCamera.refResolutionX != nativeWidth)
+                    createdPixelCamera.refResolutionX = nativeWidth;
+                if (createdPixelCamera.cropFrame != crop)
+                    createdPixelCamera.cropFrame = crop;
+                if (portrait)
+                {
+                    // Budget pan against the larger of the authored lens and the
+                    // no-crop integer zoom's actual vertical extent.
+                    int zoom = Mathf.Max(1, Mathf.Min(width / nativeWidth, height / ReferenceHeight));
+                    portraitClampSize = height / (2f * PixelsPerUnit * zoom);
+                }
+            }
             float trialHalfWidth = Mathf.Max(0.01f,
                 FiniteOrDefault(trialHalfExtents.x, 8.1f));
             float trialHalfHeight = Mathf.Max(0.01f,
@@ -134,11 +163,12 @@ namespace Rpg.Soundwell
                 : Mathf.Max(ReferenceHeight / (2f * PixelsPerUnit),
                     worldHalfHeight + edgeMargin + 0.5f,
                     (worldHalfWidth + edgeMargin + 0.28f) / aspect);
+            float visibleHalfHeight = Mathf.Max(desiredSize, portraitClampSize);
             float availablePanX = worldMapFraming
-                ? Mathf.Max(0f, worldHalfWidth - desiredSize * aspect - edgeMargin)
+                ? Mathf.Max(0f, worldHalfWidth - visibleHalfHeight * aspect - edgeMargin)
                 : Mathf.Max(0f, desiredSize * aspect - worldHalfWidth - edgeMargin);
             float availablePanY = worldMapFraming
-                ? Mathf.Max(0f, worldHalfHeight - desiredSize - edgeMargin)
+                ? Mathf.Max(0f, worldHalfHeight - visibleHalfHeight - edgeMargin)
                 : Mathf.Max(0f, desiredSize - worldHalfHeight - edgeMargin);
             Vector2 sourceWorld = playerBody != null ? playerBody.position :
                 (Vector2)player.position;
