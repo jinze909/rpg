@@ -531,8 +531,10 @@ namespace Rpg.Soundwell
 
     // Resize against the actual canvas (including a resized standalone window),
     // without refreshing rows or resetting their current focus and scroll.
+    [ExecuteAlways]
     internal sealed class RpgMapJournalViewport : MonoBehaviour
     {
+        private Canvas journalCanvas;
         private RectTransform panel;
         private RectTransform summary;
         private RectTransform tabs;
@@ -541,6 +543,7 @@ namespace Rpg.Soundwell
         internal void Bind(RectTransform target)
         {
             panel = target;
+            journalCanvas = GetComponent<Canvas>();
             Fit();
         }
 
@@ -568,13 +571,12 @@ namespace Rpg.Soundwell
             Vector2 viewport = ((RectTransform)transform).rect.size;
             // Camera-presented canvases can keep their old display rect until
             // the camera renders. Use the output target itself for that case.
-            var canvas = GetComponent<Canvas>();
-            if (canvas != null && canvas.renderMode == RenderMode.ScreenSpaceCamera &&
-                canvas.worldCamera != null && canvas.worldCamera.targetTexture != null)
+            if (journalCanvas != null && journalCanvas.renderMode == RenderMode.ScreenSpaceCamera &&
+                journalCanvas.worldCamera != null && journalCanvas.worldCamera.targetTexture != null)
             {
-                RenderTexture output = canvas.worldCamera.targetTexture;
-                Rect view = canvas.worldCamera.rect;
-                float scale = Mathf.Max(0.0001f, canvas.scaleFactor);
+                RenderTexture output = journalCanvas.worldCamera.targetTexture;
+                Rect view = journalCanvas.worldCamera.rect;
+                float scale = Mathf.Max(0.0001f, journalCanvas.scaleFactor);
                 viewport = new Vector2(output.width * view.width, output.height * view.height) / scale;
             }
             if (viewport.x <= 0f || viewport.y <= 0f)
