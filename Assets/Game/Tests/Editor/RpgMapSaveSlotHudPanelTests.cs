@@ -3,14 +3,29 @@ using NUnit.Framework;
 using Rpg.Soundwell;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.TestTools;
 using UnityEngine.UI;
 
 namespace Rpg.Tests.Editor
 {
     public sealed class RpgMapSaveSlotHudPanelTests
     {
-        [Test]
-        public void SaveBookFocusStartsInThePanelAndDeleteOrOverwriteDefaultsToCancel()
+        [UnityTest]
+        public System.Collections.IEnumerator SaveBookFocusStartsInThePanelAndDeleteOrOverwriteDefaultsToCancel()
+        {
+            // EventSystem only registers enabled instances in the live player
+            // lifecycle. Creating one during an EditMode [Test] does not do that.
+            UnityEditor.SceneManagement.EditorSceneManager.NewScene(
+                UnityEditor.SceneManagement.NewSceneSetup.EmptyScene,
+                UnityEditor.SceneManagement.NewSceneMode.Single);
+            yield return new EnterPlayMode(expectDomainReload: true);
+            yield return null;
+            ExerciseSaveBookFocusInPlayMode();
+            yield return null;
+            yield return new ExitPlayMode();
+        }
+
+        private static void ExerciseSaveBookFocusInPlayMode()
         {
             var previous = EventSystem.current;
             var root = new GameObject("Save book focus path");
@@ -18,6 +33,8 @@ namespace Rpg.Tests.Editor
             EventSystem.current = events;
             try
             {
+                Assert.That(EventSystem.current, Is.SameAs(events),
+                    "The play-mode EventSystem must be active before opening the save book.");
                 var storage = new RpgMapInMemorySaveSlotStorage();
                 var manager = new RpgMapSaveSlotManager(storage);
                 var slot = RpgMapSaveSlotId.Slot1;
@@ -27,6 +44,7 @@ namespace Rpg.Tests.Editor
                 {
                     Assert.That(manager.TrySaveSlot(boot, slot, out _, out string error), Is.True, error);
                     Assert.That(panel.Show(), Is.True);
+                    Assert.That(events.currentSelectedGameObject, Is.Not.Null, "Opening must establish usable focus.");
                     Assert.That(events.currentSelectedGameObject.name, Is.EqualTo("LoadButton"));
                     Assert.That(events.currentSelectedGameObject.transform.parent.name, Is.EqualTo("SaveSlotRow_Slot1"));
                     var key = RpgMapSaveSlotManager.GetStorageKey(slot);
@@ -43,7 +61,8 @@ namespace Rpg.Tests.Editor
                     Assert.That(cancelDelete.FindSelectableOnDown(), Is.Null);
                     var canvas = root.transform.Find("MapSaveSlotHudPanel").GetComponent<Canvas>();
                     SoundwellSmokeHost.CaptureStoryCanvas(canvas, "map-save-book-delete-cancel-focus");
-                    cancelDelete.onClick.Invoke();
+                    Assert.That(ExecuteEvents.Execute(cancelDelete.gameObject, new BaseEventData(events),
+                        ExecuteEvents.submitHandler), Is.True);
                     Assert.That(events.currentSelectedGameObject.name, Is.EqualTo("DeleteButton"));
                     Assert.That(manager.InspectSlot(slot).IsOccupied, Is.True);
 
@@ -52,7 +71,8 @@ namespace Rpg.Tests.Editor
                     Assert.That(cancelOverwrite.name, Is.EqualTo("CancelOverwriteButton"));
                     Assert.That(cancelOverwrite.FindSelectableOnLeft().name, Is.EqualTo("ConfirmOverwriteButton"));
                     SoundwellSmokeHost.CaptureStoryCanvas(canvas, "map-save-book-overwrite-cancel-focus");
-                    cancelOverwrite.onClick.Invoke();
+                    Assert.That(ExecuteEvents.Execute(cancelOverwrite.gameObject, new BaseEventData(events),
+                        ExecuteEvents.submitHandler), Is.True);
                     Assert.That(storage.TryRead(key, out string unchanged), Is.True);
                     Assert.That(unchanged, Is.EqualTo(original));
                     Assert.That(events.currentSelectedGameObject.name, Is.EqualTo("SaveButton"));
@@ -62,9 +82,10 @@ namespace Rpg.Tests.Editor
             }
             finally
             {
-                UnityEngine.Object.DestroyImmediate(root);
+                events.enabled = false;
                 if (previous != null)
                     EventSystem.current = previous;
+                UnityEngine.Object.Destroy(root);
             }
         }
 
