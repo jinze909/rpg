@@ -119,6 +119,70 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void PauseLanguageControlFitsPortrait() => AssertPauseLanguageControlFits(0.4f);
+
+        [Test]
+        public void PauseLanguageControlFitsStandardScreen() => AssertPauseLanguageControlFits(1.777778f);
+
+        [Test]
+        public void PauseLanguageControlFitsUltrawide() => AssertPauseLanguageControlFits(2.333333f);
+
+        private static void AssertPauseLanguageControlFits(float aspect)
+        {
+            var pauseType = typeof(SoundwellDialogueLog).Assembly.GetType(
+                "Rpg.Soundwell.RpgStoryPauseView", throwOnError: true);
+            var root = new GameObject("story pause language test");
+            string previous = SoundwellUiLocalization.Language;
+            System.IDisposable view = null;
+            int resumed = 0;
+            int exited = 0;
+            try
+            {
+                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                view = (System.IDisposable)System.Activator.CreateInstance(pauseType,
+                    BindingFlags.Instance | BindingFlags.NonPublic, null,
+                    new object[] { root.transform, aspect, (System.Action)(() => resumed++),
+                        (System.Action)(() => exited++) }, null);
+                Button Find(string name) => root.GetComponentsInChildren<Button>(true)
+                    .Single(button => button.name == name);
+                Button resume = Find("Story pause continue");
+                Button language = Find("Story pause language");
+                Button audio = Find("Story pause audio");
+                var label = language.GetComponentInChildren<Text>();
+                Assert.That(label.text, Is.EqualTo("Language: English"));
+                Button dialogueLog = Find("Story pause dialogue log");
+                Button exit = Find("Story pause return");
+                Assert.That(resume.FindSelectableOnDown(), Is.SameAs(audio));
+                Assert.That(dialogueLog.FindSelectableOnDown(), Is.SameAs(language));
+                Assert.That(language.FindSelectableOnDown(), Is.SameAs(exit));
+                Assert.That(exit.FindSelectableOnUp(), Is.SameAs(language));
+                foreach (Button button in new[] { resume, language, audio,
+                             Find("Story pause text speed"), Find("Story pause dialogue log"),
+                             Find("Story pause return") })
+                {
+                    var rect = (RectTransform)button.transform;
+                    Assert.That(Mathf.Abs(rect.anchoredPosition.y) + rect.sizeDelta.y / 2f,
+                        Is.LessThanOrEqualTo(((RectTransform)rect.parent).sizeDelta.y / 2f));
+                }
+                language.onClick.Invoke();
+                Assert.That(SoundwellUiLocalization.Language, Is.EqualTo(SoundwellUiLocalization.English),
+                    "The opening input must not activate a newly opened modal.");
+                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                pauseType.GetMethod("Refresh", BindingFlags.Instance | BindingFlags.NonPublic)
+                    .Invoke(view, null);
+                Assert.That(label.text, Is.EqualTo("语言：简体中文"));
+                Assert.That(resumed, Is.Zero);
+                Assert.That(exited, Is.Zero);
+            }
+            finally
+            {
+                view?.Dispose();
+                SoundwellUiLocalization.SetLanguage(previous);
+                Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
         public void DialogueLogNeverDropsTextWhenARecordDoesNotFitThePage()
         {
             // This assembly accesses the runtime's internal pause view without

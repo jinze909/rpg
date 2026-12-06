@@ -98,6 +98,63 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void CampUsesOnlyTheBridgeCluesThePlayerActuallyInspected()
+        {
+            var root = new GameObject("M12 recovered clue evidence");
+            string language = SoundwellUiLocalization.Language;
+            try
+            {
+                var values = new Dictionary<string, int>();
+                SeedThroughM11(values);
+                Func<string, int> read = Reader(values);
+                Action<string, int> write = (k, v) => values[k] = v;
+                string key = M02BridgeEvidenceFacts.EvidenceKey;
+                var witnessed = M02BridgeEvidence.CleanCableCut | M02BridgeEvidence.FerrymanLog;
+                // Set the exact serialized fixtures for missing, corrupt and observed clues.
+                foreach (int raw in new[] { 0, -1, M02BridgeEvidenceFacts.Encode(witnessed) })
+                {
+                    values[key] = raw;
+                    SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                    using (var host = new M12BridgeTruthHost(root.transform, () => true,
+                        () => false, () => false, () => false, () => false, read, write))
+                    {
+                        Assert.That(host.TryOpen(), Is.True);
+                        var view = host.ActiveView;
+                        view.SomeWantNoMoreWarButton.onClick.Invoke();
+                        Assert.That(host.Session.Phase, Is.EqualTo(M12Phase.StakeholderStatements));
+                        bool hasClues = raw == M02BridgeEvidenceFacts.Encode(witnessed);
+                        StringAssert.Contains("You have written down what Lu Jun said", view.Pager.FullText);
+                        Assert.That(view.Pager.FullText.Contains("clean cut in the cable"), Is.EqualTo(hasClues));
+                        Assert.That(view.Pager.FullText.Contains("ferryman's old log"), Is.EqualTo(hasClues));
+                        StringAssert.DoesNotContain("draft report goes on the table", view.Pager.FullText);
+                        StringAssert.DoesNotContain("You remember the third bell", view.Pager.FullText);
+                        SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                        Assert.That(view.Pager.FullText.Contains("缆口切得齐整"), Is.EqualTo(hasClues));
+                        Assert.That(view.Pager.FullText.Contains("桥夫的旧记录也在"), Is.EqualTo(hasClues));
+                        Assert.That(values[key], Is.EqualTo(raw), "Presenting evidence must not change saved facts.");
+                        if (hasClues)
+                        {
+                            for (int i = 0; i < view.Pager.PageCount && !view.Pager.CurrentPage.Contains("缆口"); i++)
+                            {
+                                view.Pager.RevealPage();
+                                view.Pager.Continue();
+                            }
+                            StringAssert.Contains("缆口", view.Pager.CurrentPage);
+                            view.Pager.RevealPage();
+                            SoundwellSmokeHost.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(),
+                                "m12-shed-observed-bridge-clues-zh");
+                        }
+                    }
+                }
+            }
+            finally
+            {
+                SoundwellUiLocalization.SetLanguage(language);
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
         public void HostCannotOpenWithoutM11RescuePresenceOrCleanConfirmedKey()
         {
             var root = new GameObject("M12 host prerequisites");

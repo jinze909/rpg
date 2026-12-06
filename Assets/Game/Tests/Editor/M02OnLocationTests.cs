@@ -583,6 +583,10 @@ namespace Rpg.Tests.Editor
                 AssertInBox(authored, box, night.Dialogue.transform, night.ProgressButton.transform);
                 SoundwellSmokeHost.CaptureWorldWithCanvas(world, warehouseCanvas,
                     "m02-qi-que-night-on-location-portrait-en", 960, 2134);
+                // Isolate the real stage camera with its normal URP crop,
+                // rather than inferring native bars from the logical crop.
+                SoundwellSmokeHost.CaptureWorldWithNativePixelCrop(world,
+                    "m02-qi-que-night-native-urpcrop-320x800", 320, 800);
 
                 night.LayoutForViewportAspect(16f / 9f);
                 box = AssertDarkPanel(authored, "M02 Qi Que dialogue box");

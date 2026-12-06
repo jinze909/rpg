@@ -17,6 +17,10 @@ namespace Rpg.Tests.Editor
             var ctrl = host.AddComponent<RpgMapPlayModeController>();
             var camera = cameraHost.AddComponent<Camera>();
             camera.orthographic = true;
+            camera.orthographicSize = 5f;
+            camera.clearFlags = CameraClearFlags.SolidColor;
+            camera.backgroundColor = new Color(0.03f, 0.05f, 0.08f);
+            camera.transform.position = new Vector3(0f, 0f, -10f);
             var fx = fxHost.AddComponent<RpgLiveCoastalRainAndPuddleSplashOverhaul>();
             var sync = typeof(RpgMapPlayModeController).GetMethod("SyncCoastalDrizzle",
                 System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
@@ -25,14 +29,34 @@ namespace Rpg.Tests.Editor
             {
                 const RpgWorldMapId coast = RpgWorldMapId.RedSaltHarbor;
                 ctrl.Initialize(overrideMap: coast, followCamera: camera,
-                    saveStorage: new RpgMapInMemorySaveSlotStorage(),
-                    overrideTileSlices: new Sprite[] { null });
+                    saveStorage: new RpgMapInMemorySaveSlotStorage());
                 var driver = ctrl.Bootstrapper.Driver;
                 var weather = driver.Facade.Atmosphere;
+                weather.SetWeather(coast, RpgMapWeatherKind.Clear);
+                sync.Invoke(ctrl, new object[] { fx });
+                var clearFrame = CaptureCoastCamera(camera, "map-redsalt-world-clear-960x540");
                 weather.SetWeather(coast, RpgMapWeatherKind.RainDrizzle);
                 sync.Invoke(ctrl, new object[] { fx });
                 Assert.That(fx.RainIntensity, Is.GreaterThan(0f));
-                fx.AdvanceRain(0.1f, camera.transform.position, 8f, 5f);
+                fx.AdvanceRain(0.1f, camera.transform.position, 5f * (960f / 540f), 5f);
+                var rainFrame = CaptureCoastCamera(camera, "map-redsalt-world-drizzle-960x540");
+                if (clearFrame != null && rainFrame != null)
+                {
+                    var colors = new HashSet<Color32>();
+                    int changed = 0;
+                    for (int i = 0; i < clearFrame.Length; i++)
+                    {
+                        if (i % 59 == 0)
+                            colors.Add(clearFrame[i]);
+                        var a = clearFrame[i];
+                        var b = rainFrame[i];
+                        if (Mathf.Abs(b.r - a.r) + Mathf.Abs(b.g - a.g) + Mathf.Abs(b.b - a.b) > 12)
+                            changed++;
+                    }
+                    Assert.That(colors.Count, Is.GreaterThan(6), "Capture must contain the actual world, not a flat camera clear.");
+                    Assert.That(changed, Is.GreaterThan(20), "The world camera must see the rain streaks.");
+                    Assert.That(changed, Is.LessThan(clearFrame.Length / 8), "Changing drizzle must not replace the map composition.");
+                }
                 bool sawStreak = false;
                 foreach (var renderer in fxHost.GetComponentsInChildren<SpriteRenderer>())
                 {
@@ -63,6 +87,39 @@ namespace Rpg.Tests.Editor
                 Object.DestroyImmediate(fxHost);
                 Object.DestroyImmediate(cameraHost);
                 Object.DestroyImmediate(host);
+            }
+        }
+
+        private static Color32[] CaptureCoastCamera(Camera camera, string name)
+        {
+            if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null)
+                return null;
+            const int width = 960;
+            const int height = 540;
+            var previousTarget = camera.targetTexture;
+            var previousActive = RenderTexture.active;
+            var target = RenderTexture.GetTemporary(width, height, 24);
+            var frame = new Texture2D(width, height, TextureFormat.RGB24, false);
+            try
+            {
+                camera.targetTexture = target;
+                camera.ResetAspect();
+                camera.Render();
+                RenderTexture.active = target;
+                frame.ReadPixels(new Rect(0, 0, width, height), 0, 0);
+                frame.Apply();
+                const string directory = "artifacts/p0/story";
+                System.IO.Directory.CreateDirectory(directory);
+                System.IO.File.WriteAllBytes(System.IO.Path.Combine(directory, name + ".png"), frame.EncodeToPNG());
+                return frame.GetPixels32();
+            }
+            finally
+            {
+                camera.targetTexture = previousTarget;
+                camera.ResetAspect();
+                RenderTexture.active = previousActive;
+                RenderTexture.ReleaseTemporary(target);
+                Object.DestroyImmediate(frame);
             }
         }
 
