@@ -21,25 +21,25 @@ namespace Rpg.Tests.Editor
                 int approaches = 0;
                 view = new RC04ReefListeningView(root.transform,
                     session, _ => { approaches++; return true; });
-                Assert.That(view.Body.text, Does.Contain("第一轮"));
+                Assert.That(view.Body.text, Does.Contain("第一声"));
                 Assert.That(view.Panel.anchorMin.y, Is.EqualTo(0f));
                 Assert.That(view.ApproachButton.gameObject.activeSelf, Is.False);
                 view.FastEchoButton.onClick.Invoke();
                 Assert.That(session.FalseMimicPicks, Is.EqualTo(1));
                 Assert.That(session.CompletedListeningRounds, Is.Zero);
-                Assert.That(view.Body.text, Does.Contain("不能增加识别轮次"));
+                Assert.That(view.Body.text, Does.Contain("兽在抢答"));
 
                 view.SlowEchoButton.onClick.Invoke();
                 Assert.That(session.CompletedListeningRounds, Is.EqualTo(1));
-                Assert.That(view.Body.text, Does.Contain("第二轮"));
+                Assert.That(view.Body.text, Does.Contain("第二声"));
                 view.SlowEchoButton.onClick.Invoke();
                 Assert.That(session.CompletedListeningRounds, Is.EqualTo(2));
-                Assert.That(view.Body.text, Does.Contain("第三轮"));
+                Assert.That(view.Body.text, Does.Contain("第三次"));
                 Assert.That(view.ApproachButton.interactable, Is.False);
                 view.SlowEchoButton.onClick.Invoke();
                 Assert.That(session.TidalWindowLocated, Is.True);
                 Assert.That(view.ApproachButton.interactable, Is.True);
-                Assert.That(view.Body.text, Does.Contain("不能凭此认定丁岳已获救"));
+                Assert.That(view.Body.text, Does.Contain("还在雾里"));
                 Assert.That(approaches, Is.Zero);
                 view.ApproachButton.onClick.Invoke();
                 Assert.That(approaches, Is.EqualTo(1));
@@ -104,11 +104,11 @@ namespace Rpg.Tests.Editor
                 SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
                 view = new RC04ReefListeningView(root.transform, session, _ => true);
                 Assert.That(view.Heading.text, Does.Contain("REPLIES IN THE SALT FOG"));
-                Assert.That(view.Body.text, Does.Contain("Round 1"));
+                Assert.That(view.Body.text, Does.Contain("first shout"));
                 foreach (float aspect in new[] { 9f / 16f, 16f / 9f, 32f / 9f })
                     Assert.DoesNotThrow(() => view.LayoutForViewportAspect(aspect));
                 SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
-                Assert.That(view.Body.text, Does.Contain("第一轮"));
+                Assert.That(view.Body.text, Does.Contain("第一声"));
                 var echo = view.SlowEchoButton;
                 view.Dispose();
                 echo.onClick.Invoke();
@@ -144,8 +144,8 @@ namespace Rpg.Tests.Editor
                 Assert.That(view.SlowEchoButton.gameObject.activeSelf, Is.False);
                 Assert.That(view.FastEchoButton.gameObject.activeSelf, Is.False);
                 string expected = SoundwellUiLocalization.Language == SoundwellUiLocalization.Chinese
-                    ? "已有经核验的处置结果"
-                    : "already has a verified resolution";
+                    ? "丁岳那一页已经落了笔"
+                    : "Ding Yue's page is already written";
                 Assert.That(view.Body.text, Does.Contain(expected));
                 view.ApproachButton.onClick.Invoke();
                 Assert.That(calls, Is.Zero);

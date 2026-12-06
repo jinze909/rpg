@@ -26,6 +26,9 @@ namespace Rpg.Soundwell
         private SpriteRenderer _pinRenderer;
         private SpriteRenderer _pulseRenderer;
 
+        private static int s_liveOwners;
+        private bool _isWorldOwned;
+        private bool _registered;
         private bool _hasWaypoint;
         private Vector3 _waypointPosition;
         private float _elapsed;
@@ -38,6 +41,7 @@ namespace Rpg.Soundwell
         private static void ResetStaticState()
         {
             s_instance = null;
+            s_liveOwners = 0;
             ReleaseCachedSprites();
         }
 
@@ -59,17 +63,21 @@ namespace Rpg.Soundwell
                 return s_instance;
             }
 
-            var existing = FindFirstObjectByType<RpgLiveQuestWaypointBeaconOverhaul>();
-            if (existing != null)
-            {
-                s_instance = existing;
-                return s_instance;
-            }
-
             var go = new GameObject("RpgLiveQuestWaypointBeaconOverhaul");
             DontDestroyOnLoad(go);
             s_instance = go.AddComponent<RpgLiveQuestWaypointBeaconOverhaul>();
             return s_instance;
+        }
+
+        internal static RpgLiveQuestWaypointBeaconOverhaul CreateForWorld(Transform parent)
+        {
+            var root = new GameObject("Tracked Quest World Beacon");
+            root.SetActive(false);
+            root.transform.SetParent(parent, false);
+            var effect = root.AddComponent<RpgLiveQuestWaypointBeaconOverhaul>();
+            effect._isWorldOwned = true;
+            root.SetActive(true);
+            return effect;
         }
 
         public static Sprite GetOrCreatePinSprite()
@@ -220,14 +228,18 @@ namespace Rpg.Soundwell
 
         private void Awake()
         {
-            if (s_instance != null && s_instance != this)
+            if (!_isWorldOwned)
             {
-                Destroy(gameObject);
-                return;
+                if (s_instance != null && s_instance != this)
+                {
+                    Destroy(gameObject);
+                    return;
+                }
+                s_instance = this;
+                SceneManager.sceneLoaded += HandleSceneLoaded;
             }
-
-            s_instance = this;
-            SceneManager.sceneLoaded += HandleSceneLoaded;
+            s_liveOwners++;
+            _registered = true;
             EnsurePoolInitialized();
             HideAll();
         }
@@ -236,8 +248,10 @@ namespace Rpg.Soundwell
         {
             SceneManager.sceneLoaded -= HandleSceneLoaded;
             if (s_instance == this)
-            {
                 s_instance = null;
+            if (_registered && --s_liveOwners <= 0)
+            {
+                s_liveOwners = 0;
                 ReleaseCachedSprites();
             }
         }
