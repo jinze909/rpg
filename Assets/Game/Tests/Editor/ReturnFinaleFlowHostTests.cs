@@ -186,6 +186,87 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void M15EndingStaysOpenUntilContinueThenFlowOpensM16()
+        {
+            var root = new GameObject("FinaleFlowM15EndingRoot");
+            var values = new Dictionary<string, int>();
+            SeedThroughM09(values);
+            Func<string, int> read = Reader(values);
+            Action<string, int> write = (k, v) => values[k] = v;
+            string previousLanguage = SoundwellUiLocalization.Language;
+
+            try
+            {
+                Assert.That(M10AssemblyFacts.TryRecord(new M10AssemblyRecord(
+                    true, M10RosterAccuracy.VerifiedFirstPass, M10BattleReportSource.CarriedFromM02,
+                    M10HanLedgerUse.KeepConfidential, M10SupplyContractStatus.SignedFullCoverage,
+                    false, false, true), read, write), Is.True);
+                Assert.That(M11ReverseRescueFacts.TryRecord(new M11ReverseRescueRecord(
+                    true, M11PassEntryMethod.LandGateNegotiation, true,
+                    M11ThirdSquadConscriptionStance.NotInPass,
+                    M11RescueProvider.FallbackPaidArtisans, 0, false,
+                    M11ShenDivisionPact.NoneShenAbsent), read, write), Is.True);
+                Assert.That(M12BridgeTruthFacts.TryRecord(new M12BridgeTruthRecord(
+                    true, true, M12LuConfrontationReply.YouSaidThatLastTime,
+                    false, M12StatementFlags.RequiredBase, false, false,
+                    M12TruthDisclosure.SealTruth), read, write), Is.True);
+                Assert.That(M13DepartureRiskFacts.TryRecordDeparture(new M13DepartureRecord(
+                    M13ApproachRoute.RouteASupervisedCivilian, true, false, false, false),
+                    read, write), Is.True);
+                Assert.That(M14FinalPassageFacts.TryRecord(new M14FinalPassageRecord(
+                    M13ApproachRoute.RouteASupervisedCivilian,
+                    M14PassageOutcome.RouteASupervisedCivilianEstablished,
+                    true, 12, 2, 1, M14BorderForceAction.NotRouteB,
+                    M14LuJunDisposition.RelievedOfCommand, M14AyuanOutcome.Safe, false),
+                    read, write), Is.True);
+
+                using (var flow = new ReturnFinaleFlowHost(
+                    root.transform, ObservedFinaleScenes(), read, write))
+                {
+                    SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                    Assert.That(flow.TryOpenNextStage(), Is.True);
+                    Assert.That(flow.CurrentStage, Is.EqualTo(ReturnFinaleStage.M15FinalRollCall));
+                    var m15Host = flow.ActiveM15Host;
+                    var m15View = m15Host.ActiveView;
+                    m15View.HanQiaoReaderButton.onClick.Invoke();
+                    m15View.PrivateCustodianButton.onClick.Invoke();
+                    m15View.LeaveBlankSteleButton.onClick.Invoke();
+
+                    // Saved at the choice; the stele result stays on screen.
+                    Assert.That(m15Host.IsCompleted, Is.True);
+                    Assert.That(flow.EvaluateNextStage(), Is.EqualTo(ReturnFinaleStage.M16Epilogue));
+                    Assert.That(m15Host.ActiveView, Is.SameAs(m15View));
+                    Assert.That(m15View.Step, Is.EqualTo(M15RollCallViewStep.Completed));
+                    m15View.Pager.FinishAll();
+                    Assert.That(m15View.Body.text, Does.Contain("one line is left empty"));
+                    Assert.That(m15View.CloseEndingButton.interactable, Is.True);
+
+                    // Polling the flow neither retires the ending nor opens M16.
+                    Assert.That(flow.TryOpenNextStage(), Is.False);
+                    Assert.That(flow.CurrentStage, Is.EqualTo(ReturnFinaleStage.M15FinalRollCall));
+                    Assert.That(flow.ActiveM15Host, Is.SameAs(m15Host));
+                    Assert.That(flow.HasActiveHost, Is.True);
+                    Assert.That(flow.ActiveM16Host, Is.Null);
+
+                    m15View.CloseEndingButton.onClick.Invoke();
+                    Assert.That(m15View.IsDisposed, Is.True);
+                    Assert.That(m15Host.ActiveView, Is.Null);
+                    Assert.That(flow.HasActiveHost, Is.False);
+
+                    Assert.That(flow.TryOpenNextStage(), Is.True);
+                    Assert.That(flow.CurrentStage, Is.EqualTo(ReturnFinaleStage.M16Epilogue));
+                    Assert.That(flow.ActiveM16Host.ActiveView, Is.Not.Null);
+                    Assert.That(m15Host.IsDisposed, Is.True);
+                }
+            }
+            finally
+            {
+                SoundwellUiLocalization.SetLanguage(previousLanguage);
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
         public void FailsClosedBeforeM09AndResumesAtExactNextUncompletedStage()
         {
             var root = new GameObject("FinaleFlowResumeRoot");
@@ -324,11 +405,18 @@ namespace Rpg.Tests.Editor
                     Assert.That(flow.TryOpenNextStage(), Is.True);
                     Assert.That(flow.CurrentStage, Is.EqualTo(ReturnFinaleStage.M15FinalRollCall));
                     Assert.That(flow.ActiveM15Host.Session.BridgeTruthSealed, Is.False);
-                    Assert.That(flow.ActiveM15Host.Session.TryCompleteRollCall(
-                        M15RollCallReader.Protagonist,
-                        M15FinalIdentityResponse.PublicTrueName,
-                        M15SteleInscription.CarveConsentedVerifiedNames,
-                        read, write), Is.True);
+                    var m15View = flow.ActiveM15Host.ActiveView;
+                    m15View.ProtagonistReaderButton.onClick.Invoke();
+                    m15View.PublicTrueNameButton.onClick.Invoke();
+                    m15View.CarveNamesSteleButton.onClick.Invoke();
+                    Assert.That(flow.ActiveM15Host.IsCompleted, Is.True);
+
+                    // Polling the saved roll call must not close the stele result.
+                    Assert.That(flow.TryOpenNextStage(), Is.False);
+                    Assert.That(flow.CurrentStage, Is.EqualTo(ReturnFinaleStage.M15FinalRollCall));
+                    Assert.That(flow.ActiveM15Host.ActiveView, Is.SameAs(m15View));
+                    m15View.Pager.FinishAll();
+                    m15View.CloseEndingButton.onClick.Invoke();
 
                     // M16
                     Assert.That(flow.TryOpenNextStage(), Is.True);

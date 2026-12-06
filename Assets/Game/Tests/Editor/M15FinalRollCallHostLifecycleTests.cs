@@ -42,6 +42,9 @@ namespace Rpg.Tests.Editor
                 reopenedView.PublicTrueNameButton.onClick.Invoke();
                 reopenedView.CarveNamesSteleButton.onClick.Invoke();
                 Assert.That(host.IsCompleted, Is.True);
+                Assert.That(host.ActiveView, Is.SameAs(reopenedView));
+                reopenedView.Pager.FinishAll();
+                reopenedView.CloseEndingButton.onClick.Invoke();
                 Assert.That(host.ActiveView, Is.Null);
             }
             finally
@@ -79,6 +82,9 @@ namespace Rpg.Tests.Editor
                 reopenedView.PrivateCustodianButton.onClick.Invoke();
                 reopenedView.KeepOriginalSteleButton.onClick.Invoke();
                 Assert.That(host.IsCompleted, Is.True);
+                Assert.That(host.ActiveView, Is.SameAs(reopenedView));
+                reopenedView.Pager.FinishAll();
+                reopenedView.CloseEndingButton.onClick.Invoke();
                 Assert.That(host.ActiveView, Is.Null);
             }
             finally
@@ -276,6 +282,9 @@ namespace Rpg.Tests.Editor
                 replacement.PrivateCustodianButton.onClick.Invoke();
                 replacement.KeepOriginalSteleButton.onClick.Invoke();
                 Assert.That(host.IsCompleted, Is.True);
+                Assert.That(host.ActiveView, Is.SameAs(replacement));
+                replacement.Pager.FinishAll();
+                replacement.CloseEndingButton.onClick.Invoke();
                 Assert.That(host.ActiveView, Is.Null);
             }
             finally

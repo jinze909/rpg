@@ -34,6 +34,7 @@ namespace Rpg.Soundwell
         private readonly M15FinalRollCallSession session;
         private readonly bool showZhonglingStone;
         private Action<M15RollCallReader, M15FinalIdentityResponse, M15SteleInscription> onRollCallSubmitted;
+        private Action<M15FinalRollCallView> onEndingDismissed;
         private M15RollCallViewStep step;
         private M15RollCallReader selectedReader;
         private M15FinalIdentityResponse selectedIdentity;
@@ -59,19 +60,23 @@ namespace Rpg.Soundwell
         public Button CarveNamesSteleButton => choiceButtons[2];
         public Button LeaveBlankSteleButton => choiceButtons[3];
         public Button PreviousStepButton => previousButton;
+        /// <summary>Closes the roll call once its ending has been read.</summary>
+        public Button CloseEndingButton => choiceButtons[0];
         public bool IsDisposed => disposed || CanvasDestroyed();
 
         public M15FinalRollCallView(
             Transform parent,
             M15FinalRollCallSession session,
             Action<M15RollCallReader, M15FinalIdentityResponse, M15SteleInscription> onRollCallSubmitted,
-            bool showZhonglingStone = false)
+            bool showZhonglingStone = false,
+            Action<M15FinalRollCallView> onEndingDismissed = null)
         {
             if (parent == null) throw new ArgumentNullException(nameof(parent));
             this.session = session ?? throw new ArgumentNullException(nameof(session));
             this.onRollCallSubmitted = onRollCallSubmitted ??
                 throw new ArgumentNullException(nameof(onRollCallSubmitted));
             this.showZhonglingStone = showZhonglingStone;
+            this.onEndingDismissed = onEndingDismissed;
             step = session.IsCompleted
                 ? M15RollCallViewStep.Completed
                 : M15RollCallViewStep.SelectReader;
@@ -217,6 +222,9 @@ namespace Rpg.Soundwell
                 case M15RollCallViewStep.Completed:
                     heading.text = zh ? "石碑前 · 点名礼成" : "AT THE STELE · THE ROLL CALL IS DONE";
                     body.text = FormatCompletedBody(zh);
+                    // The stele result stays up until the player moves on.
+                    ShowChoice(0, zh ? "继续" : "Continue");
+                    SoundwellInputAdapter.KeepDialogFocus(canvasObject.transform, ReadingFocus(CloseEndingButton));
                     break;
             }
             if (pager != null)
@@ -523,6 +531,17 @@ namespace Rpg.Soundwell
             if (submitting || index < 0 || index >= choiceButtons.Length ||
                 !choiceButtons[index].IsActive() || !choiceButtons[index].IsInteractable()) return;
 
+            if (step == M15RollCallViewStep.Completed)
+            {
+                if (index != 0 || !session.IsCompleted)
+                    return;
+                if (onEndingDismissed != null)
+                    onEndingDismissed(this);
+                else
+                    Dispose();
+                return;
+            }
+
             if (step == M15RollCallViewStep.SelectReader && index >= 0 && index <= 2)
             {
                 selectedReader = (M15RollCallReader)(index + 1);
@@ -589,6 +608,7 @@ namespace Rpg.Soundwell
             if (disposed) return;
             disposed = true;
             onRollCallSubmitted = null;
+            onEndingDismissed = null;
             SoundwellUiLocalization.Changed -= Refresh;
             if (previousButton != null) previousButton.onClick.RemoveAllListeners();
             for (int i = 0; i < choiceButtons.Length; i++)

@@ -144,6 +144,18 @@ namespace Rpg.Tests.Editor
 
                     view.CarveNamesSteleButton.onClick.Invoke();
                     Assert.That(finale.EvaluateNextStage(), Is.EqualTo(ReturnFinaleStage.M16Epilogue));
+
+                    // The stele result stays up until Continue; then M16 opens.
+                    Assert.That(finale.TryOpenNextStage(), Is.False);
+                    Assert.That(finale.CurrentStage, Is.EqualTo(ReturnFinaleStage.M15FinalRollCall));
+                    Assert.That(finale.ActiveM15Host.ActiveView, Is.SameAs(view));
+                    view.Pager.FinishAll();
+                    view.CloseEndingButton.onClick.Invoke();
+                    Assert.That(finale.ActiveM15Host.ActiveView, Is.Null);
+                    context.AtLinchaoAfternoon = () => true;
+                    context.ShenLiWillingToMeet = () => true;
+                    Assert.That(finale.TryOpenNextStage(), Is.True);
+                    Assert.That(finale.CurrentStage, Is.EqualTo(ReturnFinaleStage.M16Epilogue));
                 }
             }
             finally

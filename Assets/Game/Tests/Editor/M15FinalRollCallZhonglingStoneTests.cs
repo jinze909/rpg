@@ -120,6 +120,9 @@ namespace Rpg.Tests.Editor
 
                     view.AddReturnedAliveSteleButton.onClick.Invoke();
                     Assert.That(host.IsCompleted, Is.True);
+                    Assert.That(host.ActiveView, Is.SameAs(view));
+                    view.Pager.FinishAll();
+                    view.CloseEndingButton.onClick.Invoke();
                     Assert.That(host.ActiveView, Is.Null);
                 }
             }

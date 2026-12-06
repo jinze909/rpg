@@ -212,11 +212,17 @@ namespace Rpg.Tests.Editor
                     Assert.That(m14.TrySettleAyuanAndCommit(M14AyuanOutcome.Safe, read, write), Is.True);
 
                     Assert.That(finale.TryOpenNextStage(), Is.True);
-                    Assert.That(finale.ActiveM15Host.Session.TryCompleteRollCall(
-                        M15RollCallReader.Protagonist,
-                        M15FinalIdentityResponse.PublicTrueName,
-                        M15SteleInscription.CarveConsentedVerifiedNames,
-                        read, write), Is.True);
+                    var m15View = finale.ActiveM15Host.ActiveView;
+                    m15View.ProtagonistReaderButton.onClick.Invoke();
+                    m15View.PublicTrueNameButton.onClick.Invoke();
+                    m15View.CarveNamesSteleButton.onClick.Invoke();
+                    Assert.That(finale.ActiveM15Host.IsCompleted, Is.True);
+                    Assert.That(finale.TryOpenNextStage(), Is.False);
+                    Assert.That(finale.CurrentStage, Is.EqualTo(ReturnFinaleStage.M15FinalRollCall));
+                    Assert.That(finale.ActiveM15Host.ActiveView, Is.SameAs(m15View));
+                    m15View.Pager.FinishAll();
+                    Assert.That(m15View.CloseEndingButton.interactable, Is.True);
+                    m15View.CloseEndingButton.onClick.Invoke();
 
                     Assert.That(finale.TryOpenNextStage(), Is.True);
                     var m16View = finale.ActiveM16Host.ActiveView;

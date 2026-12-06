@@ -135,8 +135,12 @@ namespace Rpg.Tests.Editor
                 Assert.That(saved.Value.IdentityResponse, Is.EqualTo(M15FinalIdentityResponse.PrivateCustodianResponse));
                 Assert.That(saved.Value.PensionClosure, Is.EqualTo(M15PensionClosure.UnchangedOrPrivate));
                 Assert.That(saved.Value.SteleInscription, Is.EqualTo(M15SteleInscription.LeaveBlank));
+                // On the ending page the first slot is Continue: it closes the
+                // view (no host here) and never submits the stele again.
+                Assert.That(view.CloseEndingButton, Is.SameAs(view.KeepOriginalSteleButton));
                 view.KeepOriginalSteleButton.onClick.Invoke();
                 Assert.That(saves, Is.EqualTo(1));
+                Assert.That(view.IsDisposed, Is.True);
             }
             finally
             {

@@ -261,6 +261,13 @@ namespace Rpg.Soundwell
                 return false;
             }
 
+            // M15 is saved, but don't retire its canvas (or open M16) while
+            // the player is still reading the stele result; Continue closes it.
+            if (activeHost is M15FinalRollCallHost rollCall &&
+                rollCall.IsCompleted && rollCall.ActiveView != null &&
+                rollCall.ActiveView.Step == M15RollCallViewStep.Completed)
+                return false;
+
             if (IsActiveHostOpen() && currentStage == next)
                 return false;
             if (!HasRequiredDelegates(next))
