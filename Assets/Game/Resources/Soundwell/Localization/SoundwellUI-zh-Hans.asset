@@ -467,7 +467,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267389
-    m_Localized: "闸门已开：进入声井内室。"
+    m_Localized: "闸门已开。到内室寻找测路人。"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267390
