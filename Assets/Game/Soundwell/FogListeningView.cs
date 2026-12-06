@@ -43,6 +43,8 @@ namespace Rpg.Soundwell
         private readonly Text starboardLabel;
         private readonly Button signalButton;
         private readonly Text signalLabel;
+        private readonly Button replayButton;
+        private readonly Text replayLabel;
         private readonly Button continueButton;
         private readonly Text continueLabel;
         private readonly FogSeaStage sea;
@@ -64,6 +66,7 @@ namespace Rpg.Soundwell
         public Button PortButton => portButton;
         public Button StarboardButton => starboardButton;
         public Button SignalButton => signalButton;
+        public Button ReplayButton => replayButton;
         public Button ContinueButton => continueButton;
         /// <summary>The sea the crossing is shown on (presentation only).</summary>
         public FogSeaStage Sea => sea;
@@ -124,6 +127,8 @@ namespace Rpg.Soundwell
             signalButton = SoundwellUiTheme.CreateButton(authored, "Fog helm signal",
                 new Vector2(290f, -212f), new Vector2(270f, 40f), 16, out signalLabel, FogButtonColor, FogInkColor);
 
+            replayButton = SoundwellUiTheme.CreateButton(authored, "Fog replay heard cue",
+                new Vector2(330f, -102f), new Vector2(200f, 44f), 16, out replayLabel, FogButtonColor, FogInkColor);
             continueButton = SoundwellUiTheme.CreateButton(authored, "Fog continue",
                 new Vector2(330f, -102f), new Vector2(200f, 44f), 16, out continueLabel, FogButtonColor, FogInkColor);
 
@@ -133,6 +138,7 @@ namespace Rpg.Soundwell
             starboardButton.onClick.AddListener(() => Steer(FogHelmAction.TurnStarboard));
             slowButton.onClick.AddListener(() => Steer(FogHelmAction.SlowAndSound));
             signalButton.onClick.AddListener(() => Steer(FogHelmAction.AnswerSignal));
+            replayButton.onClick.AddListener(ReplayCue);
             continueButton.onClick.AddListener(Complete);
 
             LayoutForViewportAspect((float)Mathf.Max(1, Screen.width) /
@@ -156,7 +162,7 @@ namespace Rpg.Soundwell
             Font font = SoundwellUiLocalization.PresentationFont(latinFont);
             heading.font = statusText.font = cueText.font = font;
             focusLabel.font = holdLabel.font = slowLabel.font = font;
-            portLabel.font = starboardLabel.font = signalLabel.font = continueLabel.font = font;
+            portLabel.font = starboardLabel.font = signalLabel.font = continueLabel.font = replayLabel.font = font;
 
             heading.text = SoundwellUiLocalization.Get("m04.fog.heading");
             statusText.text = FogListeningCopy.DescribeStatus(session, zh);
@@ -174,6 +180,7 @@ namespace Rpg.Soundwell
             starboardLabel.text = SoundwellUiLocalization.Get("m04.fog.helm.starboard");
             slowLabel.text = SoundwellUiLocalization.Get("m04.fog.helm.slow");
             signalLabel.text = SoundwellUiLocalization.Get("m04.fog.helm.signal");
+            replayLabel.text = SoundwellUiLocalization.Get("m04.fog.helm.replay");
             // A failed leg is reported to the host, not represented as
             // another successful voyage step. Do not promise safe passage
             // after the hull has been exhausted.
@@ -190,6 +197,11 @@ namespace Rpg.Soundwell
             starboardButton.interactable = activeLeg;
             slowButton.interactable = activeLeg;
             signalButton.interactable = activeLeg;
+            replayButton.gameObject.SetActive(!session.IsComplete);
+            replayButton.interactable = activeLeg;
+            // Both controls occupy the same slot, but they are never visible
+            // together. Completion cannot replay a prior heard cue.
+            continueButton.gameObject.SetActive(session.IsComplete);
             continueButton.interactable = !delivered && session.IsComplete;
 
             if (!delivered)
@@ -256,7 +268,7 @@ namespace Rpg.Soundwell
                 holdLabel == null || slowButton == null || slowLabel == null ||
                 portButton == null || portLabel == null || starboardButton == null ||
                 starboardLabel == null || signalButton == null || signalLabel == null ||
-                continueButton == null || continueLabel == null;
+                replayButton == null || replayLabel == null || continueButton == null || continueLabel == null;
         }
 
         private void FocusListen()
@@ -264,6 +276,14 @@ namespace Rpg.Soundwell
             if (disposed || delivered || IsDestroyedExternally() || !session.TryFocusListen())
                 return;
             Refresh();
+        }
+
+        private void ReplayCue()
+        {
+            if (disposed || delivered || IsDestroyedExternally() || session.IsComplete ||
+                !replayButton.IsActive() || !replayButton.IsInteractable())
+                return;
+            cueAudio.PlayCurrentCue();
         }
 
         private void Steer(FogHelmAction action)
@@ -310,6 +330,7 @@ namespace Rpg.Soundwell
             if (portButton != null) portButton.onClick.RemoveAllListeners();
             if (starboardButton != null) starboardButton.onClick.RemoveAllListeners();
             if (signalButton != null) signalButton.onClick.RemoveAllListeners();
+            if (replayButton != null) replayButton.onClick.RemoveAllListeners();
             if (continueButton != null) continueButton.onClick.RemoveAllListeners();
             cueAudio.Dispose();
             SoundwellUiTheme.SafeDestroyCanvas(canvasObject);

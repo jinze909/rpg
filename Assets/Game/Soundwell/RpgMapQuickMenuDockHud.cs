@@ -48,6 +48,9 @@ namespace Rpg.Soundwell
             new DockEntry(RpgMapModalKind.TravelItinerary, "行程", "Route")
         };
 
+        public const int PortraitLabelSize = 46;
+        public const int PortraitLabelMinimum = 40;
+
         private readonly RpgMapMenuRouter _menuRouter;
         private readonly GameObject _rootObject;
         private readonly Canvas _canvas;
@@ -164,7 +167,7 @@ namespace Rpg.Soundwell
         {
             // Keep the exact desktop x extent so an expanded right-hand map
             // still fits. Portrait spends vertical space on larger controls.
-            _panel.sizeDelta = new Vector2(760f, portrait ? 552f : 68f);
+            _panel.sizeDelta = new Vector2(760f, portrait ? 680f : 68f);
             int cols = portrait ? 4 : 8;
             int rows = portrait ? 4 : 2;
             float cellW = 0.98f / cols;
@@ -183,9 +186,11 @@ namespace Rpg.Soundwell
                     0.94f - row * cellH - yGap);
                 rect.offsetMin = rect.offsetMax = Vector2.zero;
                 var label = button.GetComponentInChildren<Text>();
-                label.fontSize = portrait ? 34 : 16;
-                label.resizeTextMinSize = 28;
-                label.resizeTextMaxSize = 34;
+                // The HUD uses a shared 1280-wide reference: at 320 pixels this
+                // keeps letters above the old 7–8.5 px even when labels best-fit.
+                label.fontSize = portrait ? PortraitLabelSize : 16;
+                label.resizeTextMinSize = PortraitLabelMinimum;
+                label.resizeTextMaxSize = PortraitLabelSize;
                 label.resizeTextForBestFit = portrait;
                 label.text = Caption(entry, portrait);
             }
