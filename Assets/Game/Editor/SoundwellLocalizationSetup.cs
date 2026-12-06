@@ -55,6 +55,7 @@ namespace Rpg.Editor
             ("action.brace_plank", "BRACE PLANK [G / RB]", "加固木板 [G / RB]"),
             ("action.ask_surveyor", "ASK SURVEYOR [G / RB]", "询问测路人 [G / RB]"),
             ("action.open_gate_focus", "OPEN GATE [G / RB]", "开启闸门 [G / RB]"),
+            ("action.gate_already_open", "GATE OPEN", "闸门已开"),
             // Surveyor feedback and earned post-rescue clues share the same saved UI tables.
             ("surveyor.route_posted", "SURVEYOR: My map kit is safe. The verified route is posted where the false sign stood.", "测路人：地图工具已找回。我在旧路标处竖起了核实过的返程指示。"),
             ("surveyor.kit_reclaimed", "SURVEYOR: My map kit is safe. I'll mark the correct route by my old sign.", "测路人：地图工具找回来了。我会回旧路标处标明正确路线。"),

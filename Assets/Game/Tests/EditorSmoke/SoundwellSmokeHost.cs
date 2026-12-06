@@ -990,6 +990,10 @@ namespace Rpg.Soundwell
             Require(!trial.AtSurveyor && !trial.HasSurveyorClue && trial.GateOpen &&
                 ShowsPrompt(trial, "Find the surveyor inside the soundwell."),
                 "Between inner-room interactions, the live rescue prompt must not point back to the bell or reset.");
+            var openGateAction = TrialActionButton(trial, "Gate");
+            Require(!openGateAction.interactable &&
+                openGateAction.GetComponentInChildren<Text>().text == "GATE OPEN",
+                "A finished gate interaction must show its disabled open state, not advertise OPEN GATE again.");
             Capture(trial, "06-inner-room-physics-bounds");
             Press(trial, Vector2.down);
             for (var wait = Until(() => trial.PlayerPosition.y <= 0.0f,

@@ -1633,6 +1633,7 @@ namespace Rpg.Soundwell
                 : canEscortSurveyor ? "action.lead_surveyor"
                 : canSecurePlank ? "action.brace_plank"
                 : atSurveyor && !hasSurveyorClue ? "action.ask_surveyor"
+                : gateOpen && !gateButton.interactable ? "action.gate_already_open"
                 : "action.open_gate_focus";
             string interactCaption = SoundwellUiLocalization.Get(interactKey);
             if (gateButtonLabel.text != interactCaption)

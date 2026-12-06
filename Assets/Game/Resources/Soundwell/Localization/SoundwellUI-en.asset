@@ -1490,6 +1490,10 @@ MonoBehaviour:
     m_Localized: "Text speed: instant"
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955267695
+    m_Localized: "GATE OPEN"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

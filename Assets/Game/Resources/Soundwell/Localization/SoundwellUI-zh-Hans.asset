@@ -1486,6 +1486,10 @@ MonoBehaviour:
     m_Localized: "文字速度：立即"
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955267695
+    m_Localized: "闸门已开"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
