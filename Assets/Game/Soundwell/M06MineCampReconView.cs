@@ -90,14 +90,16 @@ namespace Rpg.Soundwell
             confirmButton.onClick.AddListener(Confirm);
             // The finding is read at its authored size (no best-fit
             // shrinking), paged if it ever outgrows the box; recording the
-            // lead waits for the reading.
-            summary.resizeTextForBestFit = false;
-            pager = SoundwellDialoguePager.Attach(summary);
-            pager.PageTurned += () =>
+            // lead waits for the reading. The heading names the lead and
+            // turns to whoever in the camp is speaking.
+            pager = SoundwellDialoguePager.AttachScene(summary, heading, null, () =>
             {
                 if (!disposed && !CanvasDestroyed())
                     Refresh();
-            };
+            }, "The old guard", "押运处的老兵", "The old man", "煎鱼的老头", "老头",
+                "A skinny boy", "一个瘦小的少年", "A pump hand", "一个泵工");
+            // Each spoken line gets its own page, so the nameplate follows it.
+            pager.SpeakerPages = true;
             pager.HoldChoices(confirmButton);
 
             LayoutForViewportAspect((float)Mathf.Max(1, Screen.width) /

@@ -126,16 +126,19 @@ namespace Rpg.Soundwell
 
             // Each beat is read a page at a time at the authored size rather
             // than best-fit shrunk into the box; the replies, plans and the
-            // advance control wait for the reading. The heading is a place
-            // title, not a nameplate, so speakers stay named in the text
-            // ("沈砾：“……”" / "Shen Li: \"...\"").
-            body.resizeTextForBestFit = false;
-            pager = SoundwellDialoguePager.Attach(body);
-            pager.PageTurned += () =>
+            // advance control wait for the reading. The heading is the beat's
+            // place title on narration and turns into a nameplate while
+            // someone speaks ("沈砾：“……”" / "Shen Li: \"...\"" shows
+            // 沈砾 / Shen Li over the line alone); Refresh rewrites the title
+            // before every page sync, so narration pages always restore it.
+            pager = SoundwellDialoguePager.AttachScene(body, heading, null, () =>
             {
                 if (!disposed && !CanvasDestroyed())
                     Refresh();
-            };
+            }, "Shen Li", "沈砾", "Xiaoqi", "小七", "Oulin", "欧林", "Uncle Liang", "梁伯",
+                "Yida", "易达", "Miner", "矿工");
+            // Each spoken line gets its own page, so the nameplate follows it.
+            pager.SpeakerPages = true;
             pager.HoldChoices(choiceButtons);
             pager.HoldChoices(advanceButton);
 
@@ -202,7 +205,7 @@ namespace Rpg.Soundwell
                     heading.text = zh ? "地下主泵房 · 泵房里的人" : "UNDERGROUND PUMP HALL · THE PUMP CREW";
                     body.text = zh
                         ? "沈砾（擦了把汗，没有笑）：“迟到三个月。你知道三个月我能修多少台泵吗？”\n她没给你留出感动的工夫，把一把扳手塞进你手里，朝拆开的阀努了努嘴。\n沈砾：“别站着。扶住那边，我拧这边。”\n你扶住了。铁很凉，全是油。她拧螺母时，你看见她虎口裂了一道口子，结着黑痂，她大概自己都不记得了。\n泵台底下，一个十五岁上下的少年往上递工具，递得比她拧得还快。她叫他小七，他叫她“师傅”。\n沈砾：“把扳手递给我。”\n小七：“哪把？”\n沈砾：“税务官。”\n小七：“它为什么叫税务官？”\n沈砾：“因为你不敲它，它不理你。”\n小七又去问门边修锁的欧林，手指着最外层通道口那把暗锁。\n小七：“那把几分？”\n欧林（擦锁的手停了一下）：“那把不评。”\n角落里，梁伯蹲在铁炉前偷偷煎盐鱼，火开得很大，油星子噼啪往外跳。\n沈砾：“火太大了！”\n梁伯：“这是梁伯的规矩，鱼要大火！”\n管事易达提着灯进来巡查，看了一眼多出来的你，在本子上划了一道，把一包茶放在铁台上。\n易达：“鲁斯先生问沈工好。”\n他转身走了。那包茶沈砾没碰，也没扔。每个人经过铁台，都绕开一点。"
-                        : "Shen Li (wiping sweat, not smiling): \"Three months late. Do you know how many pumps I can fix in three months?\"\nShe gives you no time to be moved. She shoves a wrench into your hand and jerks her chin at the stripped valve.\nShen Li: \"Don't just stand there. Hold that side, I'll turn this one.\"\nYou hold it. The iron is cold and slick with oil. As she turns the nut you see a split across the web of her hand, crusted black. She has probably forgotten it.\nUnder the pump platform a boy of about fifteen passes tools up faster than she can use them. She calls him Xiaoqi; he calls her \"Master.\"\nShen Li: \"Pass me the wrench.\"\nXiaoqi: \"Which one?\"\nShen Li: \"The Tax Collector.\"\nXiaoqi: \"Why is it called the Tax Collector?\"\nShen Li: \"Because it won't listen till you hit it.\"\nXiaoqi turns to Oulin, mending a lock by the door, and points at the hidden lock on the outermost passage.\nXiaoqi: \"What score is that one?\"\nOulin (his hands stop on the lock for a moment): \"That one I don't score.\"\nIn the corner Uncle Liang crouches at the stove, frying salt fish on the sly over a roaring flame, fat spitting.\nShen Li: \"Your fire's too high!\"\nUncle Liang: \"Uncle Liang's rule: fish wants a big fire!\"\nSteward Yida comes through on his rounds with a lamp. He looks at you, the one extra face in the room, makes a mark in his book and sets a packet of tea on the iron bench.\nYida: \"Mr. Rus sends his regards to Engineer Shen.\"\nHe leaves. Shen Li neither touches the tea nor throws it out. Everyone who passes the bench steps a little wide of it.";
+                        : "Shen Li wipes the sweat off her face. She does not smile.\nShen Li: \"Three months late. Do you know how many pumps I can fix in three months?\"\nShe gives you no time to be moved. She shoves a wrench into your hand and jerks her chin at the stripped valve.\nShen Li: \"Don't just stand there. Hold that side, I'll turn this one.\"\nYou hold it. The iron is cold and slick with oil. As she turns the nut you see a split across the web of her hand, crusted black. She has probably forgotten it.\nUnder the pump platform a boy of about fifteen passes tools up faster than she can use them. She calls him Xiaoqi; he calls her \"Master.\"\nShen Li: \"Pass me the wrench.\"\nXiaoqi: \"Which one?\"\nShen Li: \"The Tax Collector.\"\nXiaoqi: \"Why is it called the Tax Collector?\"\nShen Li: \"Because it won't listen till you hit it.\"\nXiaoqi turns to Oulin, mending a lock by the door, and points at the hidden lock on the outermost passage.\nXiaoqi: \"What score is that one?\"\nOulin's hands stop on the lock for a moment.\nOulin: \"That one I don't score.\"\nIn the corner Uncle Liang crouches at the stove, frying salt fish on the sly over a roaring flame, fat spitting.\nShen Li: \"Your fire's too high!\"\nUncle Liang: \"Uncle Liang's rule: fish wants a big fire!\"\nSteward Yida comes through on his rounds with a lamp. He looks at you, the one extra face in the room, makes a mark in his book and sets a packet of tea on the iron bench.\nYida: \"Mr. Rus sends his regards to Engineer Shen.\"\nHe leaves. Shen Li neither touches the tea nor throws it out. Everyone who passes the bench steps a little wide of it.";
                     ShowAdvance(session.HasCarriedLetters && !session.LettersHandled
                         ? (zh ? "把带来的信拿出来" : "Take out the letters")
                         : (zh ? "等换班的钟响" : "Wait for the shift bell"));

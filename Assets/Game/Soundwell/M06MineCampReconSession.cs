@@ -90,11 +90,11 @@ namespace Rpg.Soundwell
                 case M06MineCampLead.EscortSchedule:
                     return zh
                         ? "押运处的木板上钉着下一班的押运时刻，旁边一张公文：监察登岛核验，可分批放行。\n押运处的老兵：“伊蕾那份副本要是递得上去，人能一批一批合法地走。就是慢。船在港里多停一天，补给的账就多滚一天。”"
-                        : "The next escort times are nailed to a board at the checkpost. Beside them hangs a notice: inspection landing, release in batches.\nAn old guard at the checkpost: \"If Yi Lei's copy gets through, people walk out legally, one batch at a time. Slow, though. Every day the boat sits in harbor, the supply bill grows.\"";
+                        : "The next escort times are nailed to a board at the checkpost. Beside them hangs a notice: inspection landing, release in batches. An old guard keeps the checkpost.\nThe old guard: \"If Yi Lei's copy gets through, people walk out legally, one batch at a time. Slow, though. Every day the boat sits in harbor, the supply bill grows.\"";
                 case M06MineCampLead.GuardPatrol:
                     return zh
                         ? "你蹲在盐堆后面数。巡逻艇的灯贴着水面扫过石堤，扫过栈桥，又扫回来。\n煎鱼的老头（压低嗓子）：“二十分钟一趟，准得很。东头那个看守爱吃我的鱼。”\n老头：“真要硬抢栈桥，先把不打仗的人藏好。码头打烂了，可是要人修的。”"
-                        : "You crouch behind a salt heap and count. The patrol boat's lamp skims the water, sweeps the breakwater and the pier, then swings back.\nAn old man frying fish (low): \"Every 20 minutes, regular as a bell. The guard on the east end likes my fish.\"\nThe old man: \"If you mean to take the pier by force, hide the ones who don't fight first. And a wrecked dock needs someone to fix it.\"";
+                        : "You crouch behind a salt heap and count. The patrol boat's lamp skims the water, sweeps the breakwater and the pier, then swings back. An old man frying fish beside you keeps his voice low.\nThe old man: \"Every 20 minutes, regular as a bell. The guard on the east end likes my fish.\"\nThe old man: \"If you mean to take the pier by force, hide the ones who don't fight first. And a wrecked dock needs someone to fix it.\"";
                 case M06MineCampLead.SupplyLedger:
                     return zh
                         ? "物资账一页一页翻过去：口粮单价，损耗，盐箱的装运单。夜里的货单从来没人细看。\n一个瘦小的少年：“盐箱我钻过，能藏一个人，腿得蜷着。”\n押运处的老兵：“货给人让了位，这一趟的运费就没了。好处是主泵不用停。”"

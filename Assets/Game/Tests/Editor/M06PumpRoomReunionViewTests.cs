@@ -320,5 +320,62 @@ namespace Rpg.Tests.Editor
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }
+
+        [TestCase("en", "Shen Li", "Xiaoqi", "Oulin", "UNDERGROUND PUMP HALL", "THE PUMP CREW")]
+        [TestCase("zh", "沈砾", "小七", "欧林", "地下主泵房", "泵房里的人")]
+        public void PumpRoomNameplateFollowsTheCrewAndNarrationRestoresTheHall(string language,
+            string shenLi, string xiaoqi, string oulin, string hall, string crew)
+        {
+            var root = new GameObject("M06 reunion nameplate " + language);
+            var values = new Dictionary<string, int>();
+            SeedVerifiedM05Arrival(values);
+            Func<string, int> read = Reader(values);
+            string previousLanguage = SoundwellUiLocalization.Language;
+            M06PumpRoomReunionView view = null;
+            try
+            {
+                SoundwellUiLocalization.SetLanguage(language == "zh"
+                    ? SoundwellUiLocalization.Chinese : SoundwellUiLocalization.English);
+                Assert.That(M06PumpRoomReunionSession.TryCreateFromSavedFacts(read, out var session), Is.True);
+                view = new M06PumpRoomReunionView(root.transform, session, _ => { });
+                SoundwellDialoguePager pager = view.Pager;
+                Assert.That(pager.SpeakerPages, Is.True);
+                Assert.That(pager.CurrentSpeaker, Is.Null, "The reunion opens on narration.");
+                Assert.That(view.Heading.text, Does.Contain(hall));
+
+                // Shen Li's first question is hers alone; your report of the
+                // boats after it is narration under the hall's title again.
+                M04QiQueCupTests.TurnToSpeaker(pager, shenLi);
+                Assert.That(view.Heading.text, Is.EqualTo(shenLi));
+                Assert.That(view.Heading.color, Is.EqualTo(SoundwellDialoguePager.SpeakerColor(shenLi).Value));
+                M04QiQueCupTests.TurnPastSpeech(pager);
+                Assert.That(view.Heading.text, Does.Contain(hall), "Narration restores the place title.");
+
+                // The pump crew: Xiaoqi and Oulin each speak under their own
+                // nameplate colour; Uncle Liang's corner is narration again.
+                pager.FinishAll();
+                view.GreetingWrenchButton.onClick.Invoke();
+                Assert.That(session.Stage, Is.EqualTo(M06ReunionStage.PumpRoomWitnesses));
+                M04QiQueCupTests.TurnToSpeaker(pager, xiaoqi);
+                pager.RevealPage();
+                Assert.That(view.Heading.text, Is.EqualTo(xiaoqi));
+                Assert.That(view.Heading.color, Is.EqualTo(SoundwellDialoguePager.SpeakerColor(xiaoqi).Value));
+                Assert.That(pager.PageText.text, Does.Not.StartWith(xiaoqi));
+                Canvas canvas = view.Panel.GetComponentInParent<Canvas>();
+                SoundwellSmokeHost.CaptureStoryCanvas(canvas, "m06-pump-room-nameplate-" + language);
+                M04QiQueCupTests.TurnToSpeaker(pager, oulin);
+                Assert.That(view.Heading.text, Is.EqualTo(oulin));
+                M04QiQueCupTests.TurnPastSpeech(pager);
+                Assert.That(view.Heading.text, Does.Contain(crew), "Narration restores the beat's title.");
+                pager.FinishAll();
+                Assert.That(view.AdvanceButton.gameObject.activeSelf, Is.True);
+            }
+            finally
+            {
+                view?.Dispose();
+                SoundwellUiLocalization.SetLanguage(previousLanguage);
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
     }
 }

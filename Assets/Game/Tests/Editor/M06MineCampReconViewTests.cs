@@ -171,5 +171,40 @@ namespace Rpg.Tests.Editor
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }
+
+        [TestCase("en", "The old man", "A skinny boy", "The old guard", "RED SALT MINE CAMP")]
+        [TestCase("zh", "煎鱼的老头", "一个瘦小的少年", "押运处的老兵", "赤盐矿营侦察")]
+        public void ReconLeadsNameWhoSpeaksAndOpenOnTheLeadTitle(string language,
+            string fishFryer, string boy, string guard, string camp)
+        {
+            var root = new GameObject("M06 recon nameplate " + language);
+            string previousLanguage = SoundwellUiLocalization.Language;
+            M06MineCampReconView patrol = null;
+            M06MineCampReconView ledger = null;
+            try
+            {
+                SoundwellUiLocalization.SetLanguage(language == "zh"
+                    ? SoundwellUiLocalization.Chinese : SoundwellUiLocalization.English);
+                patrol = new M06MineCampReconView(root.transform, M06MineCampLead.GuardPatrol, _ => { });
+                Assert.That(patrol.Pager.SpeakerPages, Is.True);
+                Assert.That(patrol.Heading.text, Does.Contain(camp), "A lead opens on what you see.");
+                M04QiQueCupTests.TurnToSpeaker(patrol.Pager, fishFryer);
+                Assert.That(patrol.Heading.text, Is.EqualTo(fishFryer));
+
+                ledger = new M06MineCampReconView(root.transform, M06MineCampLead.SupplyLedger, _ => { });
+                Assert.That(ledger.Heading.text, Does.Contain(camp));
+                M04QiQueCupTests.TurnToSpeaker(ledger.Pager, boy);
+                Assert.That(ledger.Heading.text, Is.EqualTo(boy));
+                M04QiQueCupTests.TurnToSpeaker(ledger.Pager, guard);
+                Assert.That(ledger.Heading.text, Is.EqualTo(guard));
+            }
+            finally
+            {
+                patrol?.Dispose();
+                ledger?.Dispose();
+                SoundwellUiLocalization.SetLanguage(previousLanguage);
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
     }
 }
