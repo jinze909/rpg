@@ -475,15 +475,35 @@ namespace Rpg.Soundwell
             }
         }
 
+        private string FormatSteleReadback(bool zh)
+        {
+            switch (session.SteleInscription)
+            {
+                case M15SteleInscription.CarveConsentedVerifiedNames:
+                    return zh ? "下面刻着同意留下的名字，每个名字旁边一个“在”。\n"
+                              : "Below it are the names their bearers agreed to leave, each beside a small Here.\n";
+                case M15SteleInscription.AddReturnedAliveLine:
+                    return zh ? "下面多了一行：他们活着回来了。\n"
+                              : "Below it is one more line: They came back alive.\n";
+                case M15SteleInscription.LeaveBlank:
+                    return zh ? "下面空出一行，什么也没刻。\n"
+                              : "Below it, a space was left for a line, but nothing was carved.\n";
+                default:
+                    return string.Empty;
+            }
+        }
+
         // The last evening. Shen Li speaks only if she is willing to meet;
         // what she says follows how the player treated other people's choices.
         private string FormatClosingBody(bool zh)
         {
             string opening = zh
                 ? "傍晚。你走出屋门，太阳已经很低了，海面上一片金。\n" +
-                  "你走到石碑前。上面那一行旧字还在：“敌军火攻浮桥，第三旅死守桥头，全员殉国。”你站在那儿，看了很久。\n"
+                  "你走到石碑前。上面那一行旧字还在：“敌军火攻浮桥，第三旅死守桥头，全员殉国。”\n"
                 : "Evening. You step outside. The sun is low, and the sea has gone gold.\n" +
-                  "You walk to the stele. The old line is still there: \"The enemy burned the pontoon bridge. The Third Brigade held the bridgehead; all perished.\" You stand there a long time.\n";
+                  "You walk to the stele. The old line is still there: \"The enemy burned the pontoon bridge. The Third Brigade held the bridgehead; all perished.\"\n";
+            opening += FormatSteleReadback(zh);
+            opening += zh ? "你站在那儿，看了很久。\n" : "You stand there a long time.\n";
             string arrives = zh
                 ? "身后有脚步声。是沈砾。她把扳手插在腰间，手上还有油。\n" +
                   "太阳一点一点沉下去。街巷里的灯一盏一盏亮起来，从码头那头，一直亮到你们身后。\n"

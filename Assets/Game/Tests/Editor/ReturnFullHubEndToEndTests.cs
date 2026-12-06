@@ -228,6 +228,10 @@ namespace Rpg.Tests.Editor
                     var m16View = finale.ActiveM16Host.ActiveView;
                     m16View.ProceedToDeskButton.onClick.Invoke();
                     m16View.StepOutsideButton.onClick.Invoke();
+                    Assert.That(m16View.Session.SteleInscription,
+                        Is.EqualTo(M15SteleInscription.CarveConsentedVerifiedNames));
+                    Assert.That(m16View.Body.text, Does.Contain("每个名字旁边一个“在”")
+                        .Or.Contain("each beside a small Here"));
                     m16View.PierButton.onClick.Invoke();
                     Assert.That(finale.TryOpenNextStage(), Is.False);
                     Assert.That(finale.CurrentStage, Is.EqualTo(ReturnFinaleStage.M16Epilogue));
