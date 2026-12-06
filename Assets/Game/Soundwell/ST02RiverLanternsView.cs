@@ -25,6 +25,9 @@ namespace Rpg.Soundwell
         private bool submitting;
         private bool disposed;
         private SoundwellDialoguePager pager;
+        // Presentation only: which boat the player just looked over, so the
+        // next page can show what they found there.
+        private ST02InspectionFlags lastInspected = ST02InspectionFlags.None;
 
         public ST02RiverLanternsSession Session => session;
         public RectTransform Panel => panel;
@@ -105,14 +108,16 @@ namespace Rpg.Soundwell
                 choiceButtons[i].onClick.AddListener(() => HandleChoiceClick(index));
             }
 
-            // The case is read a page at a time at the panel's own size (no
+            // The scene is read a page at a time at the panel's own size (no
             // best-fit shrinking) and the choices wait for its last page. The
-            // heading names the case, not a speaker, so there is no nameplate.
-            pager = SoundwellDialoguePager.AttachScene(body, null, null, () =>
+            // heading names the place and doubles as the nameplate: while
+            // someone speaks it shows who, and each spoken line is its own page.
+            pager = SoundwellDialoguePager.AttachScene(body, heading, null, () =>
             {
                 if (!disposed && !CanvasDestroyed())
                     Refresh();
-            });
+            }, "Xie Zhi", "谢枝", "Wen Sheng", "闻笙", "Town clerk", "承办人");
+            pager.SpeakerPages = true;
             pager.HoldChoices(choiceButtons);
 
             LayoutForViewportAspect((float)Mathf.Max(1, Screen.width) /
@@ -147,70 +152,139 @@ namespace Rpg.Soundwell
             switch (session.Stage)
             {
                 case ST02Stage.WorkshopInspection:
-                    heading.text = zh ? "ST02 · 同一批灯骨与两只船" : "ST02 · TWO WORKSHOPS & ONE BATCH";
-                    body.text = zh
-                        ? "河灯节前夜，谢枝与闻笙同时雇你买断同一批灯骨。先分别查看谢枝的旧样舟（留着画歪的第一只鹭鸟）与闻笙的新舟（船底暗榫）。"
-                        : "On river-lantern eve, Xie Zhi and Wen Sheng both bid for the same frames. Inspect both boats before the dock trial.";
-                    ShowChoice(0, zh ? "查看谢枝的旧样舟" : "Inspect Xie Zhi's old boat",
+                    heading.text = zh ? "芦汀镇 · 两家作坊，一批灯骨" : "LUTING — TWO WORKSHOPS, ONE BATCH OF FRAMES";
+                    if (lastInspected != ST02InspectionFlags.None)
+                        body.text = BoatFinding(lastInspected, zh) + "\n" + (zh
+                            ? "还有一条船没看。"
+                            : "There is still one boat to look over.");
+                    else
+                        body.text = zh
+                            ? "河灯节前夜，芦汀镇两岸的竹架还空着，空气里是新竹和桐油的味道。两家作坊同时雇你去买同一批灯骨；卖家一会儿说两家都能供，一会儿又说货只有这一批。\n" +
+                              "船坊里，谢枝在刨木头，刨花一卷一卷落在脚边，她头也不抬。\n" +
+                              "谢枝：“我今年一定要赢下三年渡灯订单。闻笙当年走的时候，把我们俩一起画的图纸带走了，连声招呼都没打。”\n" +
+                              "谢枝：“我要让他亲口承认，第一条灯舟是我们两个人一起做的。”\n" +
+                              "漆铺里，闻笙用竹片挑起一团发黑的生漆，对着光看。\n" +
+                              "闻笙：“我在外头学艺回来投标，想要一次不被叫作‘谢枝的帮手’的胜利。”\n" +
+                              "两个人谁也不肯承认自己想念对方。也许他们的船会说。"
+                            : "On the eve of the lantern festival the bamboo racks along Luting's banks stand empty, and the air smells of fresh bamboo and tung oil. Two workshops have each hired you to buy up the same batch of lantern frames; the seller says both can have it, then that there is only the one lot.\n" +
+                              "In the boatyard Xie Zhi is planing a plank, shavings curling round her feet. She does not look up.\n" +
+                              "Xie Zhi: \"This year I win the three-year ferry-lantern contract. When Wen Sheng left, he took the plans we drew together. Not a word of goodbye.\"\n" +
+                              "Xie Zhi: \"I want to hear him say it himself: the first lantern boat was ours, both of ours.\"\n" +
+                              "In the lacquer shop Wen Sheng lifts a dark blob of raw lacquer on a bamboo slip and holds it to the light.\n" +
+                              "Wen Sheng: \"I trained away from here and came back to bid. I want one win where nobody calls me Xie Zhi's helper.\"\n" +
+                              "Neither will admit to missing the other. Maybe their boats will.";
+                    ShowChoice(0, zh ? "看看谢枝的旧样舟" : "Look over Xie Zhi's old boat",
                         (session.Inspections & ST02InspectionFlags.XieZhiOldBoat) == 0);
-                    ShowChoice(1, zh ? "查看闻笙的新灯舟" : "Inspect Wen Sheng's new boat",
+                    ShowChoice(1, zh ? "看看闻笙的新灯舟" : "Look over Wen Sheng's new boat",
                         (session.Inspections & ST02InspectionFlags.WenShengNewBoat) == 0);
                     FocusFirstInteractable();
                     break;
 
                 case ST02Stage.DockTrialAndFeedback:
-                    heading.text = zh ? "ST02 · 芦汀渡口试航与征询" : "ST02 · DOCK TRIAL & FEEDBACK";
-                    string relayNote = session.OriginalWordsRelayed
-                        ? (zh ? " 你已把两人的原话各自带到对方耳边。" : " You relayed each artisan's original words.")
-                        : string.Empty;
-                    body.text = (zh
-                        ? "两条舟下水试航：谢枝的舟稳但船帮高，闻笙的舟灵巧却载重易倾。陪他们去问掌灯人、老人和装卸工的意见。"
-                        : "Both boats take the water: Xie Zhi's sits steady with high gunwales; Wen Sheng's turns sharply but lists under full lamps.") + relayNote;
-                    ShowChoice(0, zh ? "把各自原话带回给对方" : "Relay original words to each",
+                    heading.text = zh ? "芦汀渡口 · 试航" : "LUTING FERRY — THE TRIAL RUN";
+                    if (session.OriginalWordsRelayed)
+                        body.text = zh
+                            ? "你没有替谁评理，只把谢枝那句“第一条灯舟是我们两个人一起做的”带给了闻笙，又把闻笙那句“不被叫作谢枝的帮手”带给了谢枝。\n" +
+                              "闻笙听完，竹片在漆碗里搅了好几圈，没有说话。谢枝听完，把刨子放下，坐了一会儿。"
+                            : "You don't play judge. You carry Xie Zhi's words to Wen Sheng (\"the first lantern boat was ours, both of ours\") and his to her (\"one win where nobody calls me Xie Zhi's helper\").\n" +
+                              "Wen Sheng stirs his lacquer bowl round and round with the slip and says nothing. Xie Zhi sets down her plane and sits for a while.";
+                    else
+                        body.text = (lastInspected != ST02InspectionFlags.None
+                                ? BoatFinding(lastInspected, zh) + "\n"
+                                : string.Empty) + (zh
+                            ? "两边的船上，都有他们没说出口的事。\n" +
+                              "傍晚，两条舟在芦汀渡口下水试航。谢枝的舟很稳，水波推过来纹丝不动，可船帮太高，岸边的孩子踮着脚也看不见灯。\n" +
+                              "闻笙的舟转弯好看，一摆一摆像鱼尾巴，可载上真灯架就往一边歪，水差点漫过船舷。"
+                            : "Both boats carry something their makers never said out loud.\n" +
+                              "At dusk the two boats take the water at Luting Ferry. Xie Zhi's sits steady, unmoved by the swell, but her gunwales are so high the children on the bank can't see the lamps even on tiptoe.\n" +
+                              "Wen Sheng's turns beautifully, swaying like a fish's tail, but with a real lamp frame aboard it lists to one side and water nearly slops over the rail.");
+                    ShowChoice(0, zh ? "把两人的原话带给对方" : "Pass on what each one said",
                         !session.OriginalWordsRelayed);
-                    ShowChoice(1, zh ? "向掌灯人、老人与装卸工征询" : "Gather dock voices & feedback");
+                    ShowChoice(1, zh ? "陪他们去渡口问问人" : "Ask around the ferry with them");
                     FocusFirstInteractable();
                     break;
 
                 case ST02Stage.TrialDisclosureChoice:
-                    heading.text = zh ? "ST02 · 试航结果怎么处理" : "ST02 · TRIAL RESULT DISCLOSURE";
+                    heading.text = zh ? "芦汀渡口 · 试航之后" : "LUTING FERRY — AFTER THE TRIAL";
                     body.text = zh
-                        ? "试航短板已经摸清。决定如何向两位雇主交代这次试航结果："
-                        : "The trial trade-offs are clear. Decide how to share the trial results:";
-                    ShowChoice(0, zh ? "公开结果，让两人对照改进" : "Publish to both to improve");
-                    ShowChoice(1, zh ? "各交各家，由雇主自行决定公开" : "Return privately to each");
+                        ? "掌灯人说要稳，老人说要看得见，装卸工说灯架太沉不好搬。每个人说的都对一半。\n" +
+                          "两条舟的长短，你都记在纸上了。这张纸怎么交出去，由你。"
+                        : "The lamp keeper wants steady, the old folk want to see the lamps, the porters say the frames are too heavy to haul. Each of them is half right.\n" +
+                          "You have both boats' strengths and flaws on paper. How you hand it over is up to you.";
+                    ShowChoice(0, zh ? "公开结果，两家对照着改" : "Post both results side by side");
+                    ShowChoice(1, zh ? "各交各家，公开与否由他们" : "Give each their own result");
                     FocusFirstInteractable();
                     break;
 
                 case ST02Stage.BiddingDecision:
-                    heading.text = zh ? "ST02 · 独立分包或联名投标" : "ST02 · BIDDING ARRANGEMENT";
-                    body.text = zh
-                        ? "镇公所只给一份主合同，允许列明分包。协助确认两人本次的投标方式："
-                        : "The town office grants one main contract with named subcontracts. Confirm their bidding path:";
-                    ShowChoice(0, zh ? "一人独立争冠、另一人拿分包" : "Independent bid + subcontract");
-                    ShowChoice(1, zh ? "联合投标，写清收益与维修责任" : "Joint bid with written terms");
+                    heading.text = zh ? "镇公所 · 一份主合同" : "TOWN OFFICE — ONE MAIN CONTRACT";
+                    body.text = (session.TrialDisclosure == ST02TrialDisclosure.PublishToBoth
+                        ? (zh
+                            ? "两张结果并排贴在渡口的木板上。谢枝和闻笙一前一后走过来，各看了对方那一张，谁也没吭声。第二天，谢枝的船帮矮了一截，闻笙的灯架底下多了一根压舱的横木。\n"
+                            : "The two results go up side by side on the ferry noticeboard. Xie Zhi and Wen Sheng come by one after the other, each reads the other's sheet, and neither says a word. Next day Xie Zhi's gunwales are a hand lower, and a ballast beam sits under Wen Sheng's lamp frame.\n")
+                        : (zh
+                            ? "你把结果分别交还两家。各自的短处，各自收着。\n"
+                            : "You hand each workshop its own result. Each keeps its weak points to itself.\n")) + (zh
+                        ? "镇公所的承办人把两个人叫到一起。\n" +
+                          "承办人：“主合同只给一份。分包可以列明。”"
+                        : "The clerk at the town office calls the two of them in together.\n" +
+                          "Town clerk: \"There's one main contract. Subcontracts can be named on it.\"");
+                    ShowChoice(0, zh ? "一人争冠，一人拿分包" : "One leads, one subcontracts");
+                    ShowChoice(1, zh ? "联合投标，白纸黑字写清" : "Bid together, terms in writing");
                     FocusFirstInteractable();
                     break;
 
                 case ST02Stage.OldLockRescue:
-                    heading.text = zh ? "ST02 · 旧闸解围与落盘" : "ST02 · OLD LOCK RESCUE";
-                    body.text = zh
-                        ? "河灯节当夜旧水闸卡船，谢枝抛缆拉船、闻笙爬架拆机。选择你的旧闸解围方式并落盘保存："
-                        : "At the narrow old lock, both artisans leap to help each other. Choose how to free the boats and save:";
-                    ShowChoice(0, zh ? "按试航受力点精准撑开（保舟完好）" : "Brace hull stress point (intact)", !submitting);
-                    ShowChoice(1, zh ? "直接卸掉灯架拖舟靠岸（损伤较大）" : "Dismantle lantern frame (damaged)", !submitting);
+                    heading.text = zh ? "河灯节之夜 · 旧水闸" : "LANTERN NIGHT — THE OLD LOCK";
+                    body.text = (session.BidMode == ST02BidMode.JointBidWithWrittenTerms
+                        ? (zh
+                            ? "谈的时候吵了三回。收益怎么分，坏了谁修，修到什么程度，一条一条写进去。最后两个人在同一张纸上签了名，谢枝在上，闻笙在下，中间隔了一行空白。\n"
+                            : "They argue three times over it: how to split the takings, who mends what breaks, how far the mending goes, each written in line by line. At last both sign the same sheet, Xie Zhi above, Wen Sheng below, one blank line between.\n")
+                        : (zh
+                            ? "一个独立争冠，一个拿下专项分包，两家各守各的署名。\n"
+                            : "One bids for the prize alone, the other takes a named subcontract, and each keeps their own name on their work.\n")) + (zh
+                        ? "河灯节当夜，两岸挤满了人，河面上漂着一片一片的灯。闸口很窄，闻笙船上最漂亮的那架灯卡在了闸口，进不去，也退不出来。后面一艘游船正在逼近，船夫在喊，可船停不下来。\n" +
+                          "根本没等你开口，谢枝先抛出缆绳，一把拉住了闻笙的船。闻笙没去护那层昂贵的漆面，直接爬上灯架，去拆他自己最得意的那个机关。\n" +
+                          "两个人谁也没看谁，手上的活一下也没停。"
+                        : "On festival night both banks are packed and the river is strewn with floating lamps. The old lock is narrow, and Wen Sheng's finest lamp frame jams in it, unable to go on or back. A pleasure boat bears down behind; its boatman shouts, but it cannot stop.\n" +
+                          "Before you can say a word, Xie Zhi throws a line and hauls Wen Sheng's boat in. Wen Sheng spares no thought for his costly lacquer; he climbs the frame and starts taking apart the mechanism he is proudest of.\n" +
+                          "Neither looks at the other. Neither's hands stop for a moment.");
+                    ShowChoice(0, zh ? "照试航时的受力点撑开" : "Brace at the trial's stress point", !submitting);
+                    ShowChoice(1, zh ? "卸掉灯架拖舟，伤得重" : "Strip the frame; heavy damage", !submitting);
                     if (!submitting) FocusFirstInteractable();
                     break;
 
                 case ST02Stage.Completed:
-                    heading.text = zh ? "ST02 · 两盏头灯已落盘" : "ST02 · TWO RIVER LANTERNS SAVED";
-                    body.text = zh
-                        ? "芦汀河灯节结果已写入记录。"
-                        : "The Two River Lanterns outcome has been saved.";
+                    heading.text = zh ? "河灯节之夜 · 两盏头灯" : "LANTERN NIGHT — TWO LEAD LANTERNS";
+                    body.text = (session.LockRescue == ST02LockRescueMethod.DismantleLanternFrame
+                        ? (zh
+                            ? "灯架被卸了下来，舟拖上了岸。人都没事，可灯舟伤得重，评奖时要吃亏。\n"
+                            : "The lamp frame comes off and the boat is towed ashore. Nobody is hurt, but the boat is badly damaged, and the judges will see it.\n")
+                        : (zh
+                            ? "你记得试航那天船身受力的地方。你抄起一根长篙，抵住闸壁和船帮之间那一处，用力一撑。船身轻轻一晃，灯架从闸口滑了出来，游船擦着船尾过去了。\n"
+                            : "You remember where the hull took the strain on trial day. You grab a long pole, wedge it between the lock wall and the gunwale at that spot, and shove. The boat rocks once, the frame slides free, and the pleasure boat scrapes past its stern.\n")) + (zh
+                        ? "散开的灯片顺水漂走，岸边的孩子追着灯跑，一边跑一边喊灯上写的名字。靠岸以后，两个人站在观众面前，指着刚才受力的灯架和船底。人群安静下来。\n" +
+                          "谢枝：“这部分我修不了，得让他来。”\n" +
+                          "闻笙：“船底那道暗榫我也动不了，得让她来。”"
+                        : "Loose lamps drift off downstream, children running along the bank after them, shouting the names written on them. Ashore, the two of them stand before the crowd and point to the frame and the hull that took the strain. The crowd goes quiet.\n" +
+                          "Xie Zhi: \"This part I can't mend. It has to be him.\"\n" +
+                          "Wen Sheng: \"And the hidden joint in the keel, I can't touch that. It has to be her.\"");
                     break;
             }
             if (pager != null)
                 pager.Sync();
+        }
+
+        // What the player finds on a boat they have just looked over.
+        private static string BoatFinding(ST02InspectionFlags boat, bool zh)
+        {
+            return boat == ST02InspectionFlags.XieZhiOldBoat
+                ? (zh
+                    ? "旧样舟的船头上画着一只鹭鸟，画歪了，脖子拧得很别扭。那是闻笙当年画的第一只。谢枝这些年修过这条船好几回，那只歪鹭鸟一直留着，漆都没补过。"
+                    : "A heron is painted on the old boat's prow, crooked, its neck twisted at an awkward angle: the first one Wen Sheng ever painted. Xie Zhi has mended this boat many times, and the crooked heron is still there, its paint never touched up.")
+                : (zh
+                    ? "你蹲到闻笙的新舟底下，伸手摸了摸接缝。用的是谢枝的榫法。"
+                    : "You crouch under Wen Sheng's new boat and run a hand along the seams. The joints are cut Xie Zhi's way.");
         }
 
         private void ShowChoice(int index, string text, bool interactable = true)
@@ -255,7 +329,11 @@ namespace Rpg.Soundwell
                     var boat = index == 0
                         ? ST02InspectionFlags.XieZhiOldBoat
                         : ST02InspectionFlags.WenShengNewBoat;
-                    if (session.TryInspectBoat(boat)) Refresh();
+                    if (session.TryInspectBoat(boat))
+                    {
+                        lastInspected = boat;
+                        Refresh();
+                    }
                     break;
 
                 case ST02Stage.DockTrialAndFeedback:
