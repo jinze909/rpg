@@ -165,7 +165,9 @@ namespace Rpg.Soundwell
 
         private void HandleEndingDismissed(M16EpilogueView endingView)
         {
-            if (!IsOpenView(endingView, session) || !session.IsCompleted)
+            if (endingView == null ||
+                !IsOpenView(endingView, endingView.Session) ||
+                !endingView.Session.IsCompleted)
                 return;
 
             activeView = null;

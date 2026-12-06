@@ -70,6 +70,10 @@ namespace Rpg.Tests.Editor
                 view.CarveNamesSteleButton.onClick.Invoke();
 
                 Assert.That(host.IsCompleted, Is.True);
+                Assert.That(host.ActiveView, Is.SameAs(view));
+                Assert.That(view.Step, Is.EqualTo(M15RollCallViewStep.Completed));
+                view.Pager.FinishAll();
+                view.CloseEndingButton.onClick.Invoke();
                 Assert.That(host.ActiveView, Is.Null);
                 Assert.That(M15FinalRollCallFacts.TryRead(
                     read, out M15FinalRollCallRecord? saved), Is.True);
@@ -87,6 +91,71 @@ namespace Rpg.Tests.Editor
             {
                 duplicate?.Dispose();
                 host?.Dispose();
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
+        public void FinalSteleChoiceKeepsEndingOpenUntilContinue()
+        {
+            var root = new GameObject("M15 host ending page");
+            var values = new Dictionary<string, int>();
+            Func<string, int> read = Reader(values);
+            Action<string, int> write = (k, v) => values[k] = v;
+            string previousLanguage = SoundwellUiLocalization.Language;
+            M15FinalRollCallHost host = null;
+            try
+            {
+                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                host = new M15FinalRollCallHost(
+                    root.transform, () => true, () => false, () => 3, () => null, read, write);
+                Assert.That(host.TryOpen(), Is.True);
+                var view = host.ActiveView;
+                view.ProtagonistReaderButton.onClick.Invoke();
+                view.PrivateCustodianButton.onClick.Invoke();
+                view.AddReturnedAliveSteleButton.onClick.Invoke();
+
+                // Saved at the moment of choice, but the view stays on the result.
+                Assert.That(host.IsCompleted, Is.True);
+                Assert.That(read(M15FinalRollCallFacts.ConfirmedKey), Is.Not.Zero);
+                Assert.That(host.ActiveView, Is.SameAs(view));
+                Assert.That(view.Step, Is.EqualTo(M15RollCallViewStep.Completed));
+                Assert.That(view.AddReturnedAliveSteleButton.gameObject.activeSelf, Is.False);
+                Assert.That(view.LeaveBlankSteleButton.gameObject.activeSelf, Is.False);
+                Assert.That(view.PreviousStepButton.gameObject.activeSelf, Is.False);
+
+                view.Pager.FinishAll();
+                Assert.That(view.Body.text, Does.Contain("They came back alive"));
+                Assert.That(view.Body.text, Does.Contain("not one is crossed off"));
+                Assert.That(view.CloseEndingButton.gameObject.activeSelf, Is.True);
+                Assert.That(view.CloseEndingButton.interactable, Is.True);
+                Assert.That(view.CloseEndingButton.GetComponentInChildren<UnityEngine.UI.Text>().text,
+                    Is.EqualTo("Continue"));
+                SoundwellSmokeHost.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(), "m15-ending-returned-alive-en");
+
+                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                view.Pager.FinishAll();
+                Assert.That(view.Body.text, Does.Contain("他们活着回来了"));
+                Assert.That(view.CloseEndingButton.GetComponentInChildren<UnityEngine.UI.Text>().text,
+                    Is.EqualTo("继续"));
+                SoundwellSmokeHost.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(), "m15-ending-returned-alive-zh");
+
+                // A completed ceremony cannot reopen over the ending page.
+                Assert.That(host.TryOpen(), Is.False);
+                Assert.That(host.ActiveView, Is.SameAs(view));
+
+                view.CloseEndingButton.onClick.Invoke();
+                Assert.That(view.IsDisposed, Is.True);
+                Assert.That(host.ActiveView, Is.Null);
+                Assert.That(host.TryOpen(), Is.False);
+                Assert.That(M15FinalRollCallFacts.TryRead(
+                    read, out M15FinalRollCallRecord? saved), Is.True);
+                Assert.That(saved.Value.SteleInscription, Is.EqualTo(M15SteleInscription.AddReturnedAliveLine));
+            }
+            finally
+            {
+                host?.Dispose();
+                SoundwellUiLocalization.SetLanguage(previousLanguage);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }
@@ -136,6 +205,9 @@ namespace Rpg.Tests.Editor
                 name = "小七";
                 view.CarveNamesSteleButton.onClick.Invoke();
                 Assert.That(host.IsCompleted, Is.True);
+                Assert.That(host.ActiveView, Is.SameAs(view));
+                view.Pager.FinishAll();
+                view.CloseEndingButton.onClick.Invoke();
                 Assert.That(host.ActiveView, Is.Null);
                 Assert.That(M15FinalRollCallFacts.TryRead(
                     read, out M15FinalRollCallRecord? saved), Is.True);
@@ -240,7 +312,15 @@ namespace Rpg.Tests.Editor
                 Assert.That(host.IsCompleted, Is.True);
                 Assert.That(confirmCommits, Is.EqualTo(1));
 
+                // The retry acknowledges the saved record without writing and
+                // still brings the player to the ending page.
                 view.AddReturnedAliveSteleButton.onClick.Invoke();
+                Assert.That(confirmCommits, Is.EqualTo(1));
+                Assert.That(host.Session.IsCompleted, Is.True);
+                Assert.That(host.ActiveView, Is.SameAs(view));
+                Assert.That(view.Step, Is.EqualTo(M15RollCallViewStep.Completed));
+                view.Pager.FinishAll();
+                view.CloseEndingButton.onClick.Invoke();
                 Assert.That(confirmCommits, Is.EqualTo(1));
                 Assert.That(host.ActiveView, Is.Null);
             }
@@ -277,6 +357,9 @@ namespace Rpg.Tests.Editor
                 ready = true;
                 view.KeepOriginalSteleButton.onClick.Invoke();
                 Assert.That(host.IsCompleted, Is.True);
+                Assert.That(host.ActiveView, Is.SameAs(view));
+                view.Pager.FinishAll();
+                view.CloseEndingButton.onClick.Invoke();
                 Assert.That(host.ActiveView, Is.Null);
             }
             finally

@@ -104,7 +104,7 @@ namespace Rpg.Soundwell
             session = new M15FinalRollCallSession(sealedTruth, consentedCount, customName);
             openedArrivalSequence = arrivalSequence;
             activeView = new M15FinalRollCallView(
-                parent, session, HandleRollCallSubmitted, showStone);
+                parent, session, HandleRollCallSubmitted, showStone, HandleEndingDismissed);
             return true;
         }
 
@@ -199,28 +199,29 @@ namespace Rpg.Soundwell
                     throw new SettlementRetiredException();
             }
 
-            // Handle a write that succeeded before a lost acknowledgement
-            // without issuing duplicate writes.
-            if (existing.HasValue)
+            // A write can succeed before its acknowledgement is lost. Such a
+            // commit-then-throw retry must acknowledge the *entire* previously
+            // saved outcome, not just the three UI buttons, and must never
+            // write again: the session only reads the matching record back,
+            // so the view still reaches Completed and shows the ending.
+            if (existing.HasValue &&
+                !MatchesPersistedRollCall(
+                    existing.Value, submittingSession, reader, identityResponse, steleInscription))
+                return;
+
+            Action<string, int> writer = existing.HasValue
+                ? (Action<string, int>)((_, __) => throw new SettlementRetiredException())
+                : WriteWhileCurrent;
+            try
             {
-                // A commit-then-throw retry must acknowledge the *entire*
-                // previously saved outcome, not just the three UI buttons.
-                if (!MatchesPersistedRollCall(
-                        existing.Value, submittingSession, reader, identityResponse, steleInscription))
+                if (!submittingSession.IsCompleted &&
+                    !submittingSession.TryCompleteRollCall(
+                        reader, identityResponse, steleInscription, getInt, writer))
                     return;
             }
-            else
+            catch (SettlementRetiredException)
             {
-                try
-                {
-                    if (!submittingSession.TryCompleteRollCall(
-                            reader, identityResponse, steleInscription, getInt, WriteWhileCurrent))
-                        return;
-                }
-                catch (SettlementRetiredException)
-                {
-                    return;
-                }
+                return;
             }
 
             if (!M15FinalRollCallFacts.TryRead(
@@ -231,12 +232,20 @@ namespace Rpg.Soundwell
                 !StillOwnsSettlement())
                 return;
 
-            submittingView.Dispose();
-            if (ReferenceEquals(activeView, submittingView))
-            {
-                activeView = null;
-                openedArrivalSequence = null;
-            }
+            // The roll call is saved and the session is Completed. Keep this
+            // view so the player can read what was carved before closing it.
+        }
+
+        private void HandleEndingDismissed(M15FinalRollCallView endingView)
+        {
+            if (endingView == null ||
+                !IsCurrentOwner(endingView, endingView.Session) ||
+                !endingView.Session.IsCompleted)
+                return;
+
+            activeView = null;
+            openedArrivalSequence = null;
+            endingView.Dispose();
         }
 
         private sealed class SettlementRetiredException : Exception { }

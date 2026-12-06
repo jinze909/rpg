@@ -253,13 +253,21 @@ namespace Rpg.Soundwell
                 // Persistence is complete, but don't retire the M16 canvas
                 // before the player has read and dismissed its closing page.
                 if (activeHost is M16EpilogueHost epilogue &&
-                    epilogue.IsCompleted && epilogue.ActiveView != null)
+                    epilogue.IsCompleted && epilogue.ActiveView != null &&
+                    epilogue.ActiveView.Session.Phase == M16Phase.Completed)
                     return false;
                 CloseActiveHostCore();
                 if (CanContinueOpen())
                     currentStage = ReturnFinaleStage.Completed;
                 return false;
             }
+
+            // M15 is saved, but don't retire its canvas (or open M16) while
+            // the player is still reading the stele result; Continue closes it.
+            if (activeHost is M15FinalRollCallHost rollCall &&
+                rollCall.IsCompleted && rollCall.ActiveView != null &&
+                rollCall.ActiveView.Step == M15RollCallViewStep.Completed)
+                return false;
 
             if (IsActiveHostOpen() && currentStage == next)
                 return false;
