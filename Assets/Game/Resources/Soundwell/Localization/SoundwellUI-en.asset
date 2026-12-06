@@ -1486,6 +1486,10 @@ MonoBehaviour:
     m_Localized: "Text speed: instant"
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955267694
+    m_Localized: "Replay sound"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

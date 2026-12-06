@@ -97,8 +97,22 @@ namespace Rpg.Soundwell
             ClearClip();
             currentClip = GenerateCue(cue.Kind);
             source.clip = currentClip;
-            if (Application.isPlaying && source.enabled && source.gameObject.activeInHierarchy)
+            PlayCurrentCue();
+        }
+
+        // Reuse the rendered cue, not the underlying session. A replay can
+        // never upgrade a muffled cue, consume focus, or advance the helm.
+        internal bool PlayCurrentCue()
+        {
+            if (IsDisposed || currentClip == null || source.clip != currentClip ||
+                !source.enabled || !source.gameObject.activeInHierarchy)
+                return false;
+            if (Application.isPlaying)
+            {
+                source.Stop();
                 source.Play();
+            }
+            return true;
         }
 
         private static AudioClip GenerateCue(FogCueKind kind)
