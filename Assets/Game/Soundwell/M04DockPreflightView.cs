@@ -40,6 +40,8 @@ namespace Rpg.Soundwell
         public M04DockPreflightStage Stage { get; private set; }
         public Button AdvanceButton => advance;
         public Text Dialogue => dialogue;
+        /// <summary>The check's title, or whoever speaks on the page.</summary>
+        public Text Heading => heading;
         public RectTransform Panel => panel;
         public Image StageIcon => stageIcon;
         public bool IsDisposed => disposed || CanvasDestroyed();
@@ -103,13 +105,14 @@ namespace Rpg.Soundwell
             advance.onClick.AddListener(Advance);
             // Each beat is read a page at a time at its authored size (no
             // best-fit shrinking); the advance control waits for the reading.
-            dialogue.resizeTextForBestFit = false;
-            pager = SoundwellDialoguePager.Attach(dialogue);
-            pager.PageTurned += () =>
+            // The heading names the check and turns to whoever speaks.
+            pager = SoundwellDialoguePager.AttachScene(dialogue, heading, null, () =>
             {
                 if (!disposed && !CanvasDestroyed())
                     Refresh();
-            };
+            }, "Courier", "随从", "Lu Jun's contact", "陆钧的联络人", "Qi Que", "祁雀");
+            // Each spoken line gets its own page, so the nameplate follows it.
+            pager.SpeakerPages = true;
             pager.HoldChoices(advance);
             LayoutForViewportAspect((float)Mathf.Max(1, Screen.width) /
                 Mathf.Max(1, Screen.height));

@@ -383,6 +383,13 @@ namespace Rpg.Tests.Editor
             Assert.That(SoundwellDialoguePager.SpeakerOf("Lu Jun: 'Fly the flag.'", cast), Is.Null,
                 "Only the scene's cast is named.");
             Assert.That(SoundwellDialoguePager.SpeakerOf("Han Qiao: 'x'", null), Is.Null);
+            var possessive = new[] { "Lu Jun's contact", "Miner's daughter" };
+            Assert.That(SoundwellDialoguePager.SpeakerOf("Lu Jun's contact: \"Bring people back.\"", possessive),
+                Is.EqualTo("Lu Jun's contact"), "A possessive in the cast list is a name.");
+            Assert.That(SoundwellDialoguePager.SpeakerOf("Miner's daughter: \"You're the one?\"", possessive),
+                Is.EqualTo("Miner's daughter"));
+            Assert.That(SoundwellDialoguePager.SpeakerOf("Han Qiao's: \"x\"", cast), Is.Null,
+                "Only the scene's cast is named, apostrophe or not.");
         }
 
         [Test]
@@ -396,6 +403,66 @@ namespace Rpg.Tests.Editor
             Assert.That(SoundwellDialoguePager.TypedCount("在，修着呢。", 100f), Is.EqualTo(6));
             Assert.That(SoundwellDialoguePager.SpeakerColor("韩峤"), Is.EqualTo(SoundwellDialoguePager.SpeakerColor("Han Qiao")),
                 "A speaker keeps one nameplate colour in both languages.");
+        }
+
+        [Test]
+        public void RecurringCastHaveDistinctReadableNameplateColours()
+        {
+            string[][] cast =
+            {
+                new[] { "Han Qiao", "韩峤" }, new[] { "Qi Que", "祁雀" }, new[] { "Lu Jun", "陆钧" },
+                new[] { "Shen Li", "沈砾" }, new[] { "Xiaodou", "小豆" }, new[] { "Aunt Jiang", "姜婶" },
+                new[] { "Sergeant", "军士" }, new[] { "Oulin", "欧林" }, new[] { "Rus", "鲁斯" },
+                new[] { "Yida", "易达" }, new[] { "Uncle Liang", "梁伯" }, new[] { "Tao Ji", "陶霁" },
+                new[] { "Xiaoqi", "小七" }, new[] { "Yi Lei", "伊蕾" }, new[] { "A Yuan", "阿鸢" },
+                new[] { "Lin Su", "林素" }, new[] { "Ruiya", "蕊亚" }, new[] { "Hao Lie", "郝烈" },
+                new[] { "Chen Yan", "陈砚" }, new[] { "Zheng Yuan", "郑沅" }, new[] { "Ding Yue", "丁岳" },
+                new[] { "Ma Xiaoliu", "马小六" },
+            };
+            // The dialogue panels' dark backing (#0f171c-#1a1f24).
+            float panel = Luminance(new Color(0.10f, 0.12f, 0.14f));
+            foreach (string[] names in cast)
+            {
+                Color? english = SoundwellDialoguePager.SpeakerColor(names[0]);
+                Assert.That(english.HasValue, Is.True, names[0] + " has a nameplate colour.");
+                Assert.That(SoundwellDialoguePager.SpeakerColor(names[1]), Is.EqualTo(english),
+                    names[0] + " keeps one colour in both languages.");
+                float contrast = (Luminance(english.Value) + 0.05f) / (panel + 0.05f);
+                Assert.That(contrast, Is.GreaterThanOrEqualTo(5f), names[0] + " reads on the dark panel.");
+            }
+            for (int a = 0; a < cast.Length; a++)
+                for (int b = a + 1; b < cast.Length; b++)
+                {
+                    Color x = SoundwellDialoguePager.SpeakerColor(cast[a][0]).Value;
+                    Color y = SoundwellDialoguePager.SpeakerColor(cast[b][0]).Value;
+                    Assert.That(DeltaE76(x, y), Is.GreaterThanOrEqualTo(15f),
+                        cast[a][0] + " and " + cast[b][0] + " need different nameplate colours.");
+                }
+            Assert.That(SoundwellDialoguePager.SpeakerColor("Miner"), Is.Null,
+                "Unnamed townsfolk keep the scene's own nameplate colour.");
+        }
+
+        private static float Linear(float v) =>
+            v <= 0.04045f ? v / 12.92f : Mathf.Pow((v + 0.055f) / 1.055f, 2.4f);
+
+        private static float Luminance(Color c) =>
+            0.2126f * Linear(c.r) + 0.7152f * Linear(c.g) + 0.0722f * Linear(c.b);
+
+        // CIE76 colour difference between two sRGB colours (D65 white).
+        private static float DeltaE76(Color a, Color b)
+        {
+            Vector3 x = Lab(a), y = Lab(b);
+            return (x - y).magnitude;
+        }
+
+        private static Vector3 Lab(Color c)
+        {
+            float r = Linear(c.r), g = Linear(c.g), b = Linear(c.b);
+            float X = (0.4124f * r + 0.3576f * g + 0.1805f * b) / 0.95047f;
+            float Y = 0.2126f * r + 0.7152f * g + 0.0722f * b;
+            float Z = (0.0193f * r + 0.1192f * g + 0.9505f * b) / 1.08883f;
+            float F(float t) => t > 0.008856f ? Mathf.Pow(t, 1f / 3f) : 7.787f * t + 16f / 116f;
+            return new Vector3(116f * F(Y) - 16f, 500f * (F(X) - F(Y)), 200f * (F(Y) - F(Z)));
         }
 
         [Test]

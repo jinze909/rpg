@@ -32,6 +32,8 @@ namespace Rpg.Soundwell
         /// <summary>Reads the farewell a page at a time.</summary>
         public SoundwellDialoguePager Pager => pager;
         public Text Dialogue => dialogue;
+        /// <summary>The place title, or whoever speaks on the page.</summary>
+        public Text Heading => heading;
         public Image GiftIcon => giftIcon;
         public Button AdvanceButton => advance;
         public bool IsDisposed => disposed || CanvasDestroyed();
@@ -74,15 +76,15 @@ namespace Rpg.Soundwell
             advance.onClick.AddListener(Advance);
             // The farewell is read a page at a time at its authored size (no
             // best-fit shrinking); replies and the advance control wait for it.
-            // The heading is a title, not a nameplate, so the "You:" lines
-            // keep their speaker in the text.
-            dialogue.resizeTextForBestFit = false;
-            pager = SoundwellDialoguePager.Attach(dialogue);
-            pager.PageTurned += () =>
+            // The heading names the place and turns to Qi Que while she
+            // speaks; "You say:" lines stay narration under the title.
+            pager = SoundwellDialoguePager.AttachScene(dialogue, heading, null, () =>
             {
                 if (!disposed && !CanvasDestroyed())
                     Refresh();
-            };
+            }, "Qi Que", "祁雀");
+            // Each spoken line gets its own page, so the nameplate follows it.
+            pager.SpeakerPages = true;
             pager.HoldChoices(choices);
             pager.HoldChoices(advance);
             LayoutForViewportAspect((float)Mathf.Max(1, Screen.width) /

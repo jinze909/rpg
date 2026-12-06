@@ -284,6 +284,85 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void EnglishCupNameplateTurnsToQiQueAndBackToThePlace() =>
+            AssertCupNameplate(SoundwellUiLocalization.English, "Qi Que", "QI QUE'S CUP", "seal carved", "en");
+
+        [Test]
+        public void ChineseCupNameplateTurnsToQiQueAndBackToThePlace() =>
+            AssertCupNameplate(SoundwellUiLocalization.Chinese, "祁雀", "祁雀的丑杯子", "刻个印章", "zh");
+
+        private static void AssertCupNameplate(string language, string speaker, string place,
+            string reply, string suffix)
+        {
+            var root = new GameObject("M04 cup nameplate " + suffix);
+            M04QiQueCupView view = null;
+            string previousLanguage = SoundwellUiLocalization.Language;
+            try
+            {
+                SoundwellUiLocalization.SetLanguage(language);
+                view = new M04QiQueCupView(root.transform, true, false, _ => { });
+                SoundwellDialoguePager pager = view.Pager;
+                Color speakerColor = SoundwellDialoguePager.SpeakerColor(speaker).Value;
+                Assert.That(pager.SpeakerPages, Is.True);
+                Assert.That(pager.CurrentSpeaker, Is.Null, "The cup scene opens on narration.");
+                Assert.That(view.Heading.text, Does.Contain(place));
+
+                // The offer: Qi Que's line has its own page, under her name.
+                TurnToSpeaker(pager, speaker);
+                pager.RevealPage();
+                Assert.That(view.Heading.text, Is.EqualTo(speaker));
+                Assert.That(view.Heading.color, Is.EqualTo(speakerColor));
+                Assert.That(pager.PageText.text, Does.Not.StartWith(speaker),
+                    "The nameplate says who speaks; the page shows only the line.");
+                SoundwellSmokeHost.CaptureStoryCanvas(view.Dialogue.GetComponentInParent<Canvas>(),
+                    "m04-qi-que-cup-nameplate-" + suffix);
+
+                // The reply: "You say" is narration under the title, Qi Que
+                // answers under her name, and packing the cup away is
+                // narration again, so the place title comes back.
+                pager.FinishAll();
+                view.AdvanceButton.onClick.Invoke();
+                pager.FinishAll();
+                view.GetChoiceButton(0).onClick.Invoke();
+                Assert.That(view.Encounter.Stage, Is.EqualTo(M04QiQueCupStage.Responding));
+                Assert.That(pager.CurrentSpeaker, Is.Null);
+                Assert.That(view.Heading.text, Does.Contain(place));
+                TurnToSpeaker(pager, speaker);
+                pager.RevealPage();
+                Assert.That(view.Heading.text, Is.EqualTo(speaker));
+                Assert.That(pager.PageText.text, Does.Contain(reply));
+                TurnPastSpeech(pager);
+                Assert.That(pager.CurrentSpeaker, Is.Null);
+                Assert.That(view.Heading.text, Does.Contain(place), "Narration restores the place title.");
+                Assert.That(view.Heading.color, Is.Not.EqualTo(speakerColor));
+            }
+            finally
+            {
+                view?.Dispose();
+                UnityEngine.Object.DestroyImmediate(root);
+                SoundwellUiLocalization.SetLanguage(previousLanguage);
+            }
+        }
+
+        // Read on (as ▼ would) until this speaker's page is on screen.
+        internal static void TurnToSpeaker(SoundwellDialoguePager pager, string speaker)
+        {
+            for (int i = 0; i < pager.PageCount * 2 + 2 && pager.CurrentSpeaker != speaker; i++)
+                pager.Continue();
+            Assert.That(pager.CurrentSpeaker, Is.EqualTo(speaker), "No page has " + speaker + " speaking.");
+        }
+
+        // Read on from a spoken page to the next narration page.
+        internal static void TurnPastSpeech(SoundwellDialoguePager pager)
+        {
+            int spoken = pager.PageIndex;
+            for (int i = 0; i < pager.PageCount * 2 + 2 &&
+                (pager.PageIndex == spoken || pager.CurrentSpeaker != null); i++)
+                pager.Continue();
+            Assert.That(pager.PageIndex, Is.GreaterThan(spoken), "Narration follows the spoken line.");
+        }
+
+        [Test]
         public void DestroyedViewCannotReceiveStaleLocaleChangesOrFailOnDispose()
         {
             var root = new GameObject("M04 cup destroyed");

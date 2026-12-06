@@ -52,6 +52,49 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void DawnNameplateNamesCourierAndContactThenRestoresTheCheckInEnglish() =>
+            DawnNameplateNamesCourierAndContactThenRestoresTheCheck("en", "Courier", "Lu Jun's contact", "LINCHAO · TWO OFFERS AT DAWN");
+        [Test]
+        public void DawnNameplateNamesCourierAndContactThenRestoresTheCheckInChinese() =>
+            DawnNameplateNamesCourierAndContactThenRestoresTheCheck("zh", "随从", "陆钧的联络人", "临潮港 · 黎明的两份善意");
+
+        private void DawnNameplateNamesCourierAndContactThenRestoresTheCheck(string language,
+            string courier, string contact, string title)
+        {
+            var root = new GameObject("M04 dock preflight nameplate " + language);
+            M04DockPreflightView view = null;
+            string previous = SoundwellUiLocalization.Language;
+            try
+            {
+                SoundwellUiLocalization.SetLanguage(language == "zh"
+                    ? SoundwellUiLocalization.Chinese : SoundwellUiLocalization.English);
+                view = new M04DockPreflightView(root.transform,
+                    M03VoyageChoice.QiQueMerchant, () => { });
+                Assert.That(view.Pager.SpeakerPages, Is.True);
+                Assert.That(view.Heading.text, Is.EqualTo(title), "The dawn opens on narration.");
+
+                M04QiQueCupTests.TurnToSpeaker(view.Pager, courier);
+                Assert.That(view.Heading.text, Is.EqualTo(courier));
+                M04QiQueCupTests.TurnPastSpeech(view.Pager);
+                Assert.That(view.Heading.text, Is.EqualTo(title), "Narration restores the check's title.");
+                M04QiQueCupTests.TurnToSpeaker(view.Pager, contact);
+                Assert.That(view.Heading.text, Is.EqualTo(contact));
+
+                view.Pager.FinishAll();
+                view.AdvanceButton.onClick.Invoke();
+                Assert.That(view.Stage, Is.EqualTo(M04DockPreflightStage.VerifyVoyageRoute));
+                Assert.That(view.Pager.CurrentSpeaker, Is.Null);
+                M04QiQueCupTests.TurnToSpeaker(view.Pager, language == "zh" ? "祁雀" : "Qi Que");
+            }
+            finally
+            {
+                view?.Dispose();
+                SoundwellUiLocalization.SetLanguage(previous);
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
         public void StageIconTracksEachPreflightBeatWithPointFilteredPixelArtAndHidesOnFinish()
         {
             var root = new GameObject("M04 preflight stage icon");
