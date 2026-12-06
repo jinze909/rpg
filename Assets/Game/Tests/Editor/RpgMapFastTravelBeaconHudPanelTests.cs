@@ -77,6 +77,56 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void FastTravelBeaconHudPanel_RebuiltRowsKeepSelectionAndCloseRestoresOutsideFocus()
+        {
+            var root = new GameObject("BeaconSelectionRoot");
+            var previousSystem = EventSystem.current;
+            var eventObject = new GameObject("BeaconSelectionEvents", typeof(EventSystem));
+            var outside = new GameObject("BeaconOutsideAction", typeof(RectTransform), typeof(Button));
+            try
+            {
+                var system = eventObject.GetComponent<EventSystem>();
+                using (var boot = new RpgMapSceneBootstrapper(
+                    initialMapId: RpgWorldMapId.RedSaltHarbor, overrideTileSlices: new Sprite[] { null }))
+                using (var panel = new RpgMapFastTravelBeaconHudPanel(root.transform, boot))
+                {
+                    EventSystem.current = system;
+                    system.SetSelectedGameObject(outside);
+                    const string marker = "rsh.salt-market";
+                    var host = boot.Driver.Facade.Session.Host;
+                    if (!host.Tracker.IsMarkerDiscovered(marker))
+                        Assert.That(host.Tracker.TryDiscoverMarker(marker), Is.True);
+                    Assert.That(panel.Show(), Is.True);
+                    var modal = root.transform.Find("MapFastTravelBeaconHudPanel/BeaconWarpModalBox");
+                    var close = modal.Find("CloseBeaconPanelButton").gameObject;
+                    Assert.That(system.currentSelectedGameObject, Is.SameAs(close));
+                    const string warpPath = "BeaconRows/BeaconRow_rsh.salt-market/WarpButton";
+                    GameObject before = modal.Find(warpPath).gameObject;
+                    system.SetSelectedGameObject(before);
+                    panel.Refresh();
+                    var after = modal.Find(warpPath).gameObject;
+                    Assert.That(after, Is.Not.SameAs(before));
+                    Assert.That(system.currentSelectedGameObject, Is.SameAs(after));
+                    Assert.That(panel.Show(), Is.True, "Reopening an open panel must not steal its focus.");
+                    Assert.That(system.currentSelectedGameObject, Is.SameAs(modal.Find(warpPath).gameObject));
+                    var start = host.PlayerPosition;
+                    system.SetSelectedGameObject(close);
+                    ExecuteEvents.Execute(close, new BaseEventData(system), ExecuteEvents.submitHandler);
+                    Assert.That(panel.IsVisible, Is.False);
+                    Assert.That(system.currentSelectedGameObject, Is.SameAs(outside));
+                    Assert.That(host.PlayerPosition, Is.EqualTo(start), "Opening and closing must not warp.");
+                }
+            }
+            finally
+            {
+                EventSystem.current = previousSystem;
+                UnityEngine.Object.DestroyImmediate(outside);
+                UnityEngine.Object.DestroyImmediate(eventObject);
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
         public void FastTravelBeaconHudPanel_DisabledCanvasRejectsWarpUntilRestored()
         {
             var root = new GameObject("BeaconDisabledCanvasRoot");
