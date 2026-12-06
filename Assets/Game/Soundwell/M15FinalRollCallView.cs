@@ -41,6 +41,11 @@ namespace Rpg.Soundwell
         private bool submitting;
         private bool disposed;
         private SoundwellDialoguePager pager;
+        // In play, the ending page ignores Continue for a moment after it
+        // (or its last page) appears, so a double click or mashed Submit
+        // cannot close the stele result before it is read.
+        private const float EndingDismissGraceSeconds = 0.5f;
+        private float endingShownAt = float.NegativeInfinity;
 
         public M15FinalRollCallSession Session => session;
         public M15RollCallViewStep Step => step;
@@ -149,6 +154,9 @@ namespace Rpg.Soundwell
             // whoever answers the roll.
             pager.SpeakerPages = true;
             pager.HoldChoices(choiceButtons);
+            pager.PageTurned += HandlePageTurned;
+            if (step == M15RollCallViewStep.Completed)
+                endingShownAt = Time.unscaledTime;
 
             LayoutForViewportAspect((float)Mathf.Max(1, Screen.width) /
                 Mathf.Max(1, Screen.height));
@@ -535,9 +543,20 @@ namespace Rpg.Soundwell
             {
                 if (index != 0 || !session.IsCompleted)
                     return;
+                if (Application.isPlaying)
+                {
+                    if (pager != null && pager.IsReading)
+                    {
+                        pager.Continue();
+                        endingShownAt = Time.unscaledTime;
+                        return;
+                    }
+                    if (Time.unscaledTime - endingShownAt < EndingDismissGraceSeconds)
+                        return;
+                }
                 if (onEndingDismissed != null)
                     onEndingDismissed(this);
-                else
+                if (!disposed)
                     Dispose();
                 return;
             }
@@ -573,6 +592,7 @@ namespace Rpg.Soundwell
                     {
                         step = M15RollCallViewStep.Completed;
                         onRollCallSubmitted = null;
+                        endingShownAt = Time.unscaledTime;
                     }
                 }
                 finally
@@ -581,6 +601,12 @@ namespace Rpg.Soundwell
                     if (!disposed) Refresh();
                 }
             }
+        }
+
+        private void HandlePageTurned()
+        {
+            if (!disposed && step == M15RollCallViewStep.Completed)
+                endingShownAt = Time.unscaledTime;
         }
 
         private bool IsDestroyedExternally()
@@ -609,6 +635,8 @@ namespace Rpg.Soundwell
             disposed = true;
             onRollCallSubmitted = null;
             onEndingDismissed = null;
+            if (pager != null)
+                pager.PageTurned -= HandlePageTurned;
             SoundwellUiLocalization.Changed -= Refresh;
             if (previousButton != null) previousButton.onClick.RemoveAllListeners();
             for (int i = 0; i < choiceButtons.Length; i++)

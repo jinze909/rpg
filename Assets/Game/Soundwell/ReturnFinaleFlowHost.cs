@@ -253,7 +253,8 @@ namespace Rpg.Soundwell
                 // Persistence is complete, but don't retire the M16 canvas
                 // before the player has read and dismissed its closing page.
                 if (activeHost is M16EpilogueHost epilogue &&
-                    epilogue.IsCompleted && epilogue.ActiveView != null)
+                    epilogue.IsCompleted && epilogue.ActiveView != null &&
+                    epilogue.ActiveView.Session.Phase == M16Phase.Completed)
                     return false;
                 CloseActiveHostCore();
                 if (CanContinueOpen())

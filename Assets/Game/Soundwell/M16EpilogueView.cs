@@ -42,6 +42,11 @@ namespace Rpg.Soundwell
         private bool submitting;
         private bool disposed;
         private SoundwellDialoguePager pager;
+        // In play, the closing page ignores its close control for a moment
+        // after it (or its last page) appears, so mashed Submit / Pad A at
+        // Instant text speed cannot skip the final line unread.
+        private const float EndingDismissGraceSeconds = 0.5f;
+        private float endingShownAt = float.NegativeInfinity;
 
         public M16EpilogueSession Session => session;
         public M16DeliveredLettersFlags LastReadLetter => lastReadLetter;
@@ -144,6 +149,9 @@ namespace Rpg.Soundwell
             pager.SpeakerPages = true;
             pager.HoldChoices(choiceButtons);
             pager.HoldChoices(advanceButton);
+            pager.PageTurned += HandlePageTurned;
+            if (session.Phase == M16Phase.Completed)
+                endingShownAt = Time.unscaledTime;
 
             LayoutForViewportAspect((float)Mathf.Max(1, Screen.width) /
                 Mathf.Max(1, Screen.height));
@@ -603,6 +611,17 @@ namespace Rpg.Soundwell
                 Refresh();
             else if (session.Phase == M16Phase.Completed)
             {
+                if (Application.isPlaying)
+                {
+                    if (pager != null && pager.IsReading)
+                    {
+                        pager.Continue();
+                        endingShownAt = Time.unscaledTime;
+                        return;
+                    }
+                    if (Time.unscaledTime - endingShownAt < EndingDismissGraceSeconds)
+                        return;
+                }
                 if (onEndingDismissed != null)
                     onEndingDismissed(this);
                 else
@@ -671,7 +690,10 @@ namespace Rpg.Soundwell
                     {
                         onStandingSpotSubmitted?.Invoke(spot);
                         if (session.IsCompleted)
+                        {
                             onStandingSpotSubmitted = null;
+                            endingShownAt = Time.unscaledTime;
+                        }
                     }
                     finally
                     {
@@ -680,6 +702,12 @@ namespace Rpg.Soundwell
                     }
                     break;
             }
+        }
+
+        private void HandlePageTurned()
+        {
+            if (!disposed && session.Phase == M16Phase.Completed)
+                endingShownAt = Time.unscaledTime;
         }
 
         private bool IsDestroyedExternally()
@@ -708,6 +736,8 @@ namespace Rpg.Soundwell
             disposed = true;
             onStandingSpotSubmitted = null;
             onEndingDismissed = null;
+            if (pager != null)
+                pager.PageTurned -= HandlePageTurned;
             SoundwellUiLocalization.Changed -= Refresh;
             if (advanceButton != null)
                 advanceButton.onClick.RemoveAllListeners();

@@ -199,23 +199,24 @@ namespace Rpg.Soundwell
                     throw new SettlementRetiredException();
             }
 
-            // Handle a write that succeeded before a lost acknowledgement
-            // without issuing duplicate writes.
-            // A commit-then-throw retry must acknowledge the *entire*
-            // previously saved outcome, not just the three UI buttons.
+            // A write can succeed before its acknowledgement is lost. Such a
+            // commit-then-throw retry must acknowledge the *entire* previously
+            // saved outcome, not just the three UI buttons, and must never
+            // write again: the session only reads the matching record back,
+            // so the view still reaches Completed and shows the ending.
             if (existing.HasValue &&
                 !MatchesPersistedRollCall(
                     existing.Value, submittingSession, reader, identityResponse, steleInscription))
                 return;
 
-            // With a matching saved record the session only reads it back (no
-            // writes), so the view still reaches Completed and shows the
-            // ending after a lost acknowledgement.
+            Action<string, int> writer = existing.HasValue
+                ? (Action<string, int>)((_, __) => throw new SettlementRetiredException())
+                : WriteWhileCurrent;
             try
             {
                 if (!submittingSession.IsCompleted &&
                     !submittingSession.TryCompleteRollCall(
-                        reader, identityResponse, steleInscription, getInt, WriteWhileCurrent))
+                        reader, identityResponse, steleInscription, getInt, writer))
                     return;
             }
             catch (SettlementRetiredException)
@@ -237,7 +238,9 @@ namespace Rpg.Soundwell
 
         private void HandleEndingDismissed(M15FinalRollCallView endingView)
         {
-            if (!IsCurrentOwner(endingView, session) || !session.IsCompleted)
+            if (endingView == null ||
+                !IsCurrentOwner(endingView, endingView.Session) ||
+                !endingView.Session.IsCompleted)
                 return;
 
             activeView = null;
