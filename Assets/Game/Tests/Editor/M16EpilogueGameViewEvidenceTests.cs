@@ -21,6 +21,65 @@ namespace Rpg.Tests.Editor
             yield return new ExitPlayMode();
         }
 
+        [UnityTest]
+        public IEnumerator SavedSteleLineAppearsInBothLanguagesAtTheEveningVisit()
+        {
+            yield return new EnterPlayMode(expectDomainReload: true);
+            yield return null;
+            string previousLanguage = SoundwellUiLocalization.Language;
+            var values = new Dictionary<string, int>();
+            var root = new GameObject("M16 evening stele evidence");
+            M16EpilogueHost host = null;
+            try
+            {
+                M16EpilogueLettersViewTests.SeedM15WithCompletedRC01AndST02(values,
+                    inscription: M15SteleInscription.AddReturnedAliveLine);
+                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                host = new M16EpilogueHost(root.transform, () => true, () => true,
+                    () => M16RespectAgencyTone.RespectedOthersChoices,
+                    key => values.TryGetValue(key, out int value) ? value : 0,
+                    (key, value) => values[key] = value);
+                Assert.That(host.TryOpen(), Is.True);
+                M16EpilogueView view = host.ActiveView;
+                view.Pager.FinishAll();
+                view.ProceedToDeskButton.onClick.Invoke();
+                yield return null;
+                view.Pager.FinishAll();
+                view.StepOutsideButton.onClick.Invoke();
+                yield return null;
+
+                Assert.That(view.Session.Phase, Is.EqualTo(M16Phase.FinalStandingAndFadeOut));
+                Canvas canvas = root.GetComponentsInChildren<Canvas>(true)
+                    .Single(item => item.gameObject.name == "M16 epilogue canvas");
+                CaptureStelePage(view.Pager, canvas, "他们活着回来了", "m16-evening-saved-stele-zh");
+
+                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                yield return null;
+                CaptureStelePage(view.Pager, canvas, "They came back alive", "m16-evening-saved-stele-en");
+            }
+            finally
+            {
+                host?.Dispose();
+                SoundwellUiLocalization.SetLanguage(previousLanguage);
+                UnityEngine.Object.Destroy(root);
+            }
+
+            yield return null;
+            yield return new ExitPlayMode();
+        }
+
+        private static void CaptureStelePage(SoundwellDialoguePager pager, Canvas canvas, string line, string file)
+        {
+            pager.RevealPage();
+            while (!pager.CurrentPage.Contains(line) && pager.HasMorePages)
+            {
+                pager.Continue();
+                pager.RevealPage();
+            }
+            Assert.That(pager.PageText.text, Does.Contain(line));
+            SoundwellSmokeHost.CaptureStoryCanvas(canvas, file);
+        }
+
         private static IEnumerator CaptureDeskLetterViews()
         {
             string previousLanguage = SoundwellUiLocalization.Language;
