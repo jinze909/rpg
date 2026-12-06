@@ -79,6 +79,7 @@ namespace Rpg.Tests.Editor
 
             Canvas canvas = panel.RootObject.GetComponent<Canvas>();
             var panelRect = (RectTransform)canvas.transform.Find("JournalPanel");
+            var header = panelRect.Find("HeaderText").GetComponent<Text>();
             var summary = panelRect.Find("SummaryText").GetComponent<Text>();
             var tabs = (RectTransform)panelRect.Find("TabBar");
             var scroll = panelRect.Find("Rows").GetComponent<ScrollRect>();
@@ -100,6 +101,10 @@ namespace Rpg.Tests.Editor
                 LayoutRebuilder.ForceRebuildLayoutImmediate(scroll.content);
                 Assert.That(panelRect.rect.width, Is.EqualTo(296f).Within(0.1f));
                 Assert.That(panelRect.rect.height, Is.EqualTo(440f).Within(0.1f));
+                Assert.That(header.text, Does.EndWith("\n地标日志与传送灯标"));
+                Assert.That(header.preferredHeight, Is.LessThanOrEqualTo(header.rectTransform.rect.height),
+                    "Both the region and screen title must fit inside the portrait header.");
+                Assert.That(header.rectTransform.anchorMin.y, Is.GreaterThan(summary.rectTransform.anchorMax.y));
                 Assert.That(summary.fontSize, Is.EqualTo(16));
                 Assert.That(tabs.anchorMax.y, Is.LessThan(summary.rectTransform.anchorMin.y));
                 Assert.That(scroll.viewport.anchorMax.y, Is.LessThan(tabs.anchorMin.y));

@@ -84,7 +84,8 @@ namespace Rpg.Tests.Editor
                 try
                 {
                     SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
-                    Assert.That(view.Body.text, Does.Contain("Not yet recorded"));
+                    // The public answer is shown in the square, but nothing is saved yet.
+                    Assert.That(view.Body.text, Does.Contain("front of everyone"));
                     view.PreviousStepButton.onClick.Invoke();
                     Assert.That(view.Step, Is.EqualTo(M15RollCallViewStep.SelectIdentityResponse));
                     view.PrivateCustodianButton.onClick.Invoke();

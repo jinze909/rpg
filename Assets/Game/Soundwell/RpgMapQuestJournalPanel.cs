@@ -98,13 +98,14 @@ namespace Rpg.Soundwell
                 var headerObj = new GameObject("HeaderText", typeof(RectTransform), typeof(Text));
                 headerObj.transform.SetParent(panelObj.transform, false);
                 var headerRect = headerObj.GetComponent<RectTransform>();
-                headerRect.anchorMin = new Vector2(0.04f, 0.86f);
-                headerRect.anchorMax = new Vector2(0.96f, 0.97f);
+                headerRect.anchorMin = new Vector2(0.04f, 0.855f);
+                headerRect.anchorMax = new Vector2(0.96f, 0.99f);
                 headerRect.offsetMin = Vector2.zero;
                 headerRect.offsetMax = Vector2.zero;
                 headerText = headerObj.GetComponent<Text>();
                 headerText.font = defaultFont;
                 headerText.fontSize = 20;
+                headerText.lineSpacing = 0.9f;
                 headerText.color = new Color(0.98f, 0.90f, 0.68f, 1f);
 
                 var summaryObj = new GameObject("SummaryText", typeof(RectTransform), typeof(Text));
@@ -266,7 +267,9 @@ namespace Rpg.Soundwell
             int unlockedBeacons = lastBeaconNetworkSummary.DiscoveredBeaconCount;
             IReadOnlyList<RpgMapLandmarkMarker> markers = RpgWorldLandmarkCatalog.GetMarkers(tracker.MapId);
 
-            headerText.text = spec.DisplayNameZh + " · 地标日志与传送灯标";
+            // Keep the region on its own line so the screen title cannot
+            // wrap off the portrait panel before the full label is drawn.
+            headerText.text = spec.DisplayNameZh + "\n地标日志与传送灯标";
             bodySummaryText.text = "已发现地标 " + tracker.DiscoveredMarkerCount + "/" + tracker.TotalMarkerCount +
                 " | 地标任务 " + tracker.CompletedQuestCount + "/" + tracker.TotalQuestCount +
                 " | 快速传送灯标 " + unlockedBeacons + "/" + totalBeacons;

@@ -104,10 +104,15 @@ namespace Rpg.Tests.Editor
             }
         }
 
-        [TestCase(SoundwellUiLocalization.Chinese, "小满", "座高")]
-        [TestCase(SoundwellUiLocalization.English, "Xiaoman", "seat height")]
-        public void ChairSceneGivesXiaomanHerOwnPageAndWaitsForTheDecision(string language,
-            string speaker, string copy)
+        [Test]
+        public void ChineseChairSceneGivesXiaomanHerOwnPageAndWaitsForTheDecision() =>
+            AssertXiaomanChairScene(SoundwellUiLocalization.Chinese, "小满", "座高");
+
+        [Test]
+        public void EnglishChairSceneGivesXiaomanHerOwnPageAndWaitsForTheDecision() =>
+            AssertXiaomanChairScene(SoundwellUiLocalization.English, "Xiaoman", "seat height");
+
+        private static void AssertXiaomanChairScene(string language, string speaker, string copy)
         {
             var root = new GameObject("ST06 spoken chair evidence");
             var values = new Dictionary<string, int>();

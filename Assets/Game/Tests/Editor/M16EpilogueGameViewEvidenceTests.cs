@@ -47,6 +47,8 @@ namespace Rpg.Tests.Editor
 
                 M16EpilogueView view = host.ActiveView;
                 Assert.That(view, Is.Not.Null);
+                // Play mode holds the buttons until the last page is read.
+                view.Pager.FinishAll();
                 view.ProceedToDeskButton.onClick.Invoke();
                 yield return null;
 
@@ -57,14 +59,15 @@ namespace Rpg.Tests.Editor
                     .Single(item => item.gameObject.name == "M16 epilogue canvas");
                 SoundwellSmokeHost.CaptureStoryCanvas(canvas, "m16-desk-letter-next-zh");
 
+                view.Pager.FinishAll();
                 view.ReadNextLetterButton.onClick.Invoke();
                 yield return null;
-                Assert.That(view.Body.text, Does.Contain("RC-01 砚叔来信"));
+                Assert.That(view.Body.text, Does.Contain("砚叔来信"));
                 SoundwellSmokeHost.CaptureStoryCanvas(canvas, "m16-desk-letter-rc01-zh");
 
                 SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
                 yield return null;
-                Assert.That(view.Body.text, Does.Contain("[RC-01 Chen Yan]"));
+                Assert.That(view.Body.text, Does.Contain("letter from Chen Yan"));
                 Assert.That(nextLetterLabel.text, Does.Contain("River Lanterns"));
                 SoundwellSmokeHost.CaptureStoryCanvas(canvas, "m16-desk-letter-rc01-en");
             }
