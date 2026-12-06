@@ -66,7 +66,19 @@ namespace Rpg.Tests.Editor
         private static void AssertBeaconTextFonts(Transform modal, Font expected, int rowCount)
         {
             var labels = modal.GetComponentsInChildren<UnityEngine.UI.Text>(true);
-            Assert.AreEqual(3 + 2 * rowCount, labels.Length);
+            Assert.AreEqual(3 + 3 * rowCount, labels.Length);
+            var rows = modal.Find("BeaconRows");
+            Assert.IsNotNull(rows);
+            Assert.AreEqual(rowCount, rows.childCount);
+            foreach (Transform row in rows)
+            {
+                var name = row.Find("Label").GetComponent<UnityEngine.UI.Text>();
+                var details = row.Find("RouteDetails").GetComponent<UnityEngine.UI.Text>();
+                Assert.Greater(name.fontSize, details.fontSize, row.name);
+                StringAssert.Contains("坐标", details.text, row.name);
+                StringAssert.Contains("直线", details.text, row.name);
+                Assert.Greater(name.rectTransform.anchorMin.y, details.rectTransform.anchorMax.y, row.name);
+            }
             var closeButton = modal.Find("CloseBeaconPanelButton");
             Assert.IsNotNull(closeButton, "The modal must include its explicit close control.");
             var closeLabel = closeButton.GetComponentInChildren<UnityEngine.UI.Text>(true);
