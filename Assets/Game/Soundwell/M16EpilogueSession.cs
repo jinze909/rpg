@@ -22,6 +22,7 @@ namespace Rpg.Soundwell
         public M16DeliveredLettersFlags EligibleLetters { get; }
         public ST02BidMode? LanternLetterBidMode { get; }
         public RC02Resolution? BorrowedNameLetterResolution { get; }
+        public M15SteleInscription SteleInscription { get; }
         public bool ShenLiWillingToMeet { get; }
         public M16RespectAgencyTone ClosingTone { get; }
         public M16WalkStops StopsVisited { get; private set; } = M16WalkStops.None;
@@ -37,12 +38,14 @@ namespace Rpg.Soundwell
             M16DeliveredLettersFlags eligibleLetters,
             ST02BidMode? lanternLetterBidMode,
             RC02Resolution? borrowedNameLetterResolution,
+            M15SteleInscription steleInscription,
             bool shenLiWillingToMeet,
             M16RespectAgencyTone closingTone)
         {
             EligibleLetters = eligibleLetters;
             LanternLetterBidMode = lanternLetterBidMode;
             BorrowedNameLetterResolution = borrowedNameLetterResolution;
+            SteleInscription = steleInscription;
             ShenLiWillingToMeet = shenLiWillingToMeet;
             ClosingTone = closingTone;
         }
@@ -77,7 +80,7 @@ namespace Rpg.Soundwell
                 borrowedName.HasValue)
                 borrowedNameResolution = borrowedName.Value.Resolution;
             session = new M16EpilogueSession(eligible, lanternBidMode, borrowedNameResolution,
-                shenLiWillingToMeet, closingTone);
+                m15.Value.SteleInscription, shenLiWillingToMeet, closingTone);
             return true;
         }
 
