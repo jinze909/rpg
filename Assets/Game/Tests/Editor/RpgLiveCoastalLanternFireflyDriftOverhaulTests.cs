@@ -14,11 +14,16 @@ namespace Rpg.Tests.Editor
             {
                 var overhaul = host.AddComponent<RpgLiveCoastalLanternFireflyDriftOverhaul>();
                 Assert.IsFalse(overhaul.IsFirefliesActive);
-                Assert.AreEqual(6, overhaul.FireflyRendererCount);
-                Assert.IsFalse(overhaul.GetFireflyRenderer(0).enabled);
+                // Edit Mode may not invoke Awake. Dormant visuals must not draw.
+                for (int i = 0; i < overhaul.FireflyRendererCount; i++)
+                {
+                    var sprite = overhaul.GetFireflyRenderer(i);
+                    Assert.That(sprite == null || !sprite.enabled, Is.True);
+                }
 
                 overhaul.SetFirefliesActive(true, new Vector3(2.13f, -0.77f, 0f));
                 Assert.IsTrue(overhaul.IsFirefliesActive);
+                Assert.AreEqual(6, overhaul.FireflyRendererCount);
                 for (int i = 0; i < overhaul.FireflyRendererCount; i++)
                 {
                     var sr = overhaul.GetFireflyRenderer(i);
