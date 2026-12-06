@@ -262,10 +262,14 @@ namespace Rpg.Soundwell
             }
         }
 
-        public void TriggerRestRecovery(Vector3 worldPosition, float durationSeconds = DefaultDurationSeconds)
+        private System.Func<bool> _stillInOrigin;
+
+        public void TriggerRestRecovery(Vector3 worldPosition, float durationSeconds = DefaultDurationSeconds,
+            System.Func<bool> stillInOrigin = null)
         {
             EnsurePoolInitialized();
             _origin = worldPosition;
+            _stillInOrigin = stillInOrigin;
             _duration = Mathf.Max(0.4f, durationSeconds);
             _elapsed = 0f;
             _active = true;
@@ -276,6 +280,7 @@ namespace Rpg.Soundwell
         {
             _active = false;
             _elapsed = 0f;
+            _stillInOrigin = null;
             HideAllVisuals();
         }
 
@@ -291,6 +296,12 @@ namespace Rpg.Soundwell
         {
             if (!_active)
             {
+                return;
+            }
+
+            if (_stillInOrigin != null && !_stillInOrigin())
+            {
+                StopRestRecovery();
                 return;
             }
 
