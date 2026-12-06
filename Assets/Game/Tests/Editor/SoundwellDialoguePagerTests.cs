@@ -71,6 +71,52 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void ReflowKeepsTheReadersPassageAcrossBothWindowSizes()
+        {
+            float speed = SoundwellDialoguePager.CharactersPerSecond;
+            var root = new GameObject("pager resize test", typeof(RectTransform), typeof(Canvas));
+            try
+            {
+                SoundwellDialoguePager.CharactersPerSecond = 0f;
+                var text = new GameObject("dialogue", typeof(RectTransform), typeof(CanvasRenderer), typeof(Text))
+                    .GetComponent<Text>();
+                text.transform.SetParent(root.transform, false);
+                text.rectTransform.sizeDelta = new Vector2(420f, 90f);
+                text.font = SoundwellUiLocalization.UiFontOr(Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf"));
+                text.fontSize = 17;
+                text.text = LongScene;
+                var pager = SoundwellDialoguePager.Attach(text);
+                Assert.That(pager.HasMorePages, Is.True);
+                pager.NextButton.onClick.Invoke();
+                int wideIndex = pager.PageIndex;
+                string widePage = pager.CurrentPage;
+                string Fold(string s) => new string(s.Where(c => !char.IsWhiteSpace(c)).ToArray());
+                string full = Fold(LongScene);
+                int anchor = full.IndexOf(Fold(widePage), System.StringComparison.Ordinal);
+                Assert.That(anchor, Is.GreaterThan(0));
+
+                text.rectTransform.sizeDelta = new Vector2(188f, 52f);
+                pager.Sync();
+                Assert.That(pager.PageIndex, Is.GreaterThan(wideIndex));
+                string narrowPage = Fold(pager.CurrentPage);
+                int narrowStart = full.IndexOf(narrowPage, System.StringComparison.Ordinal);
+                Assert.That(narrowStart, Is.GreaterThanOrEqualTo(0));
+                Assert.That(anchor, Is.InRange(narrowStart, narrowStart + narrowPage.Length - 1));
+
+                text.rectTransform.sizeDelta = new Vector2(420f, 90f);
+                pager.Sync();
+                Assert.That(pager.PageIndex, Is.EqualTo(wideIndex));
+                Assert.That(pager.CurrentPage, Is.EqualTo(widePage));
+            }
+            finally
+            {
+                SoundwellDialoguePager.CharactersPerSecond = speed;
+                SoundwellDialogueLog.Clear();
+                Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
         public void EveryPageReadIsKeptForThePauseMenuDialogueLog()
         {
             float speed = SoundwellDialoguePager.CharactersPerSecond;
