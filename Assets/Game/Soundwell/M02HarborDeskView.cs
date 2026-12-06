@@ -206,6 +206,8 @@ namespace Rpg.Soundwell
                 RefreshOnLocation(chinese);
             if (pager != null)
                 pager.Sync();
+            if (OnLocation)
+                RefreshVisibleChoiceColumn();
             if (!delivered)
                 SoundwellInputAdapter.KeepDialogFocus(canvasObject.transform,
                     PreferredFocusTarget);
@@ -298,10 +300,19 @@ namespace Rpg.Soundwell
             dialogue.resizeTextMaxSize = OnLocationTextSize;
             if (desk.LastAction.HasValue)
                 dialogue.text = M02HarborDeskDialogue.Result(desk.LastAction.Value, chinese);
+        }
+
+        private void RefreshVisibleChoiceColumn()
+        {
             var rowsShown = new System.Collections.Generic.List<Button>(actionButtons.Length + 1);
-            foreach (Button button in actionButtons)
-                if (button.gameObject.activeSelf)
-                    rowsShown.Add(button);
+            // The pager hides answer controls on earlier pages, but Leave stays
+            // available. Size the backing to what is actually rendered.
+            if (pager == null || !pager.HasMorePages)
+            {
+                foreach (Button button in actionButtons)
+                    if (button.gameObject.activeSelf)
+                        rowsShown.Add(button);
+            }
             if (leaveButton.gameObject.activeSelf)
                 rowsShown.Add(leaveButton);
             int rows = rowsShown.Count;
