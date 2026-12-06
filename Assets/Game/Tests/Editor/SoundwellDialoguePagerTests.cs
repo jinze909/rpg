@@ -118,10 +118,16 @@ namespace Rpg.Tests.Editor
             }
         }
 
-        [TestCase(0.4f)]
-        [TestCase(1.777778f)]
-        [TestCase(2.333333f)]
-        public void PauseLanguageControlIsBilingualReachableAndInsideTheSafeArea(float aspect)
+        [Test]
+        public void PauseLanguageControlFitsPortrait() => AssertPauseLanguageControlFits(0.4f);
+
+        [Test]
+        public void PauseLanguageControlFitsStandardScreen() => AssertPauseLanguageControlFits(1.777778f);
+
+        [Test]
+        public void PauseLanguageControlFitsUltrawide() => AssertPauseLanguageControlFits(2.333333f);
+
+        private static void AssertPauseLanguageControlFits(float aspect)
         {
             var pauseType = typeof(SoundwellDialogueLog).Assembly.GetType(
                 "Rpg.Soundwell.RpgStoryPauseView", throwOnError: true);
