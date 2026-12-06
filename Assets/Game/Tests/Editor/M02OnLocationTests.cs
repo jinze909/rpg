@@ -8,6 +8,7 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.Rendering.Universal;
+using UnityEngine.Tilemaps;
 using UnityEngine.UI;
 using Object = UnityEngine.Object;
 
@@ -140,6 +141,34 @@ namespace Rpg.Tests.Editor
             }
             Assert.That(M02HarborTown.GoalEnglish(M02HarborPlace.FrontHall), Does.Contain("Han Qiao's window"));
             Assert.That(M02HarborTown.GoalChinese(M02HarborPlace.FrontHall), Does.Contain("韩峤那扇窗还亮着"));
+        }
+
+        [Test]
+        public void SouthernWaterBackdropContinuesTheSeaWithoutExtendingThePlayableMap()
+        {
+            RectTransform view = NewStage(out _);
+            LinchaoSquareWorld world = LinchaoSquareWorld.Attach(root.transform, view, LinchaoTimeOfDay.Night);
+            try
+            {
+                Assert.That(world, Is.Not.Null);
+                Tilemap backdrop = world.WorldRoot.GetComponentsInChildren<Tilemap>()
+                    .Single(t => t.name.EndsWith(" south sea backdrop", StringComparison.Ordinal));
+                int x = world.Map.Width / 2;
+                var edge = new Vector3Int(x, -1, 0);
+                Assert.That(backdrop.GetTile(edge), Is.SameAs(world.GroundTilemap.GetTile(new Vector3Int(x, 0, 0))));
+                Assert.That(backdrop.GetTile(new Vector3Int(x, -16, 0)), Is.Not.Null);
+                Assert.That(backdrop.GetTile(new Vector3Int(x, -17, 0)), Is.Null);
+                Assert.That(backdrop.GetTile(new Vector3Int(x, 0, 0)), Is.Null);
+                Assert.That(world.GroundTilemap.GetTile(edge), Is.Null);
+                Assert.That(world.Map.IsWalkableSurface(new Vector2(x + 0.5f, -0.5f)), Is.False);
+                Assert.That(backdrop.GetComponent<TilemapCollider2D>(), Is.Null);
+                Assert.That(backdrop.GetComponent<TilemapRenderer>().sortingOrder,
+                    Is.LessThan(world.GroundTilemap.GetComponent<TilemapRenderer>().sortingOrder));
+            }
+            finally
+            {
+                world?.Dispose();
+            }
         }
 
         [Test]

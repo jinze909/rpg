@@ -279,7 +279,7 @@ namespace Rpg.Soundwell
 
         // ---------------------------------------------------------------- tiles
 
-        private static Tilemap NewTilemap(Transform parent, string name, int order)
+        protected static Tilemap NewTilemap(Transform parent, string name, int order)
         {
             var go = new GameObject(name, typeof(Tilemap), typeof(TilemapRenderer));
             go.transform.SetParent(parent, false);
@@ -305,7 +305,7 @@ namespace Rpg.Soundwell
         }
 
         // Animated groups start on frame 0; Animate swaps every instance.
-        private Tile AnimatedGroupTile(string group, Tilemap target)
+        protected Tile AnimatedGroupTile(string group, Tilemap target)
         {
             IReadOnlyList<Sprite> frames = atlas.Group(group);
             if (frames == null || frames.Count == 0)
