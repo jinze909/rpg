@@ -156,8 +156,17 @@ namespace Rpg.Soundwell
         {
             if (disposed || confirming || IsLogOpen || Time.frameCount == openedFrame)
                 return;
+            EventSystem events = EventSystem.current;
+            bool wasFocused = events != null && events.currentSelectedGameObject == languageButton.gameObject;
             SoundwellUiLocalization.Toggle();
+            if (disposed)
+                return;
             Refresh();
+            // Underlying dialogue refreshes synchronously on a language
+            // change. Restore this modal control if that refresh took focus.
+            if (wasFocused && EventSystem.current == events && !events.alreadySelecting &&
+                !confirming && !IsLogOpen && languageButton.IsActive() && languageButton.IsInteractable())
+                events.SetSelectedGameObject(languageButton.gameObject);
         }
 
         private void BindLog(Button button, Action onSubmit)

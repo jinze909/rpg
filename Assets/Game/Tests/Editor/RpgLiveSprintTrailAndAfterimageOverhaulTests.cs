@@ -30,6 +30,52 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void MovementTrailSamplesTheConfiguredActorRatherThanTheTrialRoot()
+        {
+            var owner = new GameObject("Fixed Soundwell trial root");
+            var hero = new GameObject("Actual leader body");
+            var replacement = new GameObject("Replacement leader");
+            var pool = new GameObject("Trail visuals");
+            var config = ScriptableObject.CreateInstance<SoundwellPartyConfig>();
+            try
+            {
+                var mover = owner.AddComponent<PartyMovement2D>();
+                mover.Configure(hero.transform, config);
+                var fx = pool.AddComponent<RpgLiveSprintTrailAndAfterimageOverhaul>();
+                var step = fx.GetType().GetMethod("SampleLeaderStep",
+                    System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+                Assert.That(step, Is.Not.Null);
+                void Step() => step.Invoke(fx, new object[] { mover });
+
+                Step();
+                owner.transform.position = Vector3.right * 0.65f;
+                Step();
+                Assert.That(fx.ActiveParticleCount, Is.Zero, "Moving only the host cannot emit dust.");
+                hero.transform.position = Vector3.right * 0.65f;
+                Step();
+                Assert.That(fx.ActiveParticleCount, Is.EqualTo(1), "Moving the actual hero emits the visual trail.");
+                hero.transform.position = Vector3.right * 10f;
+                Step();
+                Assert.That(fx.ActiveParticleCount, Is.Zero, "A warp clears the old trail and does not emit dust.");
+                replacement.transform.position = Vector3.right * 10.8f;
+                mover.Configure(replacement.transform, config);
+                Step();
+                Assert.That(fx.ActiveParticleCount, Is.Zero, "Changing leaders cannot emit a cross-character trail.");
+                replacement.transform.position += Vector3.right * 0.65f;
+                Step();
+                Assert.That(fx.ActiveParticleCount, Is.EqualTo(1));
+            }
+            finally
+            {
+                Object.DestroyImmediate(pool);
+                Object.DestroyImmediate(replacement);
+                Object.DestroyImmediate(hero);
+                Object.DestroyImmediate(owner);
+                Object.DestroyImmediate(config);
+            }
+        }
+
+        [Test]
         public void SpawnTrailWisp_AnimatesAndExpiresCleanly()
         {
             var go = new GameObject("TestSprintTrailOverhaul");

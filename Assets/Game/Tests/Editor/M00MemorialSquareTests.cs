@@ -453,6 +453,8 @@ namespace Rpg.Tests.Editor
                 AssertReadablePauseButton(pauseLanguage);
                 Assert.That(opening.IsStoryPaused, Is.True);
                 Assert.That(NamedCanvas(memorial, "M01 dock briefing canvas"), Is.SameAs(dockBeforeLanguage));
+                Assert.That(EventSystem.current.currentSelectedGameObject, Is.SameAs(pauseLanguage.gameObject),
+                    "Refreshing the underlying dialogue must not steal modal keyboard/gamepad focus.");
                 SoundwellSmokeHost.CaptureStoryCanvas(pauseLanguage.GetComponentInParent<Canvas>(),
                     "m01-opening-pause-language-zh");
                 input.Press(gamepad.buttonSouth);
