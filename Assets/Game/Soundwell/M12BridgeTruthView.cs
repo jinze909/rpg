@@ -96,11 +96,13 @@ namespace Rpg.Soundwell
 
             linSuEchoButton = SoundwellUiTheme.CreateButton(
                 panel, "M12 lin su echo button", new Vector2(312f, 102f),
-                new Vector2(218f, 28f), 12, out linSuEchoLabel);
+                new Vector2(218f, 28f), 14, out linSuEchoLabel);
             linSuEchoButton.onClick.AddListener(HandleLinSuEchoClick);
 
-            body = SoundwellUiTheme.CreateLabel(panel, 15,
-                new Vector2(0f, 38f), new Vector2(842f, 88f), ink);
+            // Match the larger story text size and use the space above the
+            // choices rather than making the player read a tiny paragraph.
+            body = SoundwellUiTheme.CreateLabel(panel, 18,
+                new Vector2(0f, 29f), new Vector2(842f, 110f), ink);
             body.alignment = TextAnchor.UpperLeft;
             body.horizontalOverflow = HorizontalWrapMode.Wrap;
 
@@ -115,7 +117,7 @@ namespace Rpg.Soundwell
                 int index = i;
                 choiceButtons[i] = SoundwellUiTheme.CreateButton(
                     panel, "M12 bridge truth choice " + i, positions[i],
-                    new Vector2(272f, 38f), 13, out choiceLabels[i]);
+                    new Vector2(272f, 38f), 15, out choiceLabels[i]);
                 choiceButtons[i].onClick.AddListener(() => HandleChoiceClick(index));
             }
 
