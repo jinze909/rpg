@@ -8,6 +8,105 @@ namespace Rpg.Tests.Editor
     public sealed class RpgMapFourRegionPlayModeCacheLootPersistenceE2ETests
     {
         [Test]
+        public void ConfirmedWorldCacheCreditShowsOneVisibleCoinAndMapSwitchClearsIt()
+        {
+            var host = new GameObject("Confirmed cache effect");
+            var effectHost = new GameObject("Cache coin effect");
+            var cameraObject = new GameObject("Cache world camera");
+            var camera = cameraObject.AddComponent<Camera>();
+            camera.orthographic = true;
+            camera.orthographicSize = 4f;
+            camera.clearFlags = CameraClearFlags.SolidColor;
+            camera.backgroundColor = new Color(0.04f, 0.06f, 0.08f);
+            var field = typeof(RpgLiveLootPickupCoinSparkleOverhaul).GetField("s_instance",
+                System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static);
+            object previous = field.GetValue(null);
+            var fx = effectHost.AddComponent<RpgLiveLootPickupCoinSparkleOverhaul>();
+            var ctrl = host.AddComponent<RpgMapPlayModeController>();
+            try
+            {
+                // EditMode does not run the behaviour's runtime scene bootstrap.
+                // Bind its real component while leaving gameplay and credit paths intact.
+                field.SetValue(null, fx);
+                ctrl.Initialize(overrideMap: RpgWorldMapId.Soundwell,
+                    saveStorage: new RpgMapInMemorySaveSlotStorage());
+                var facade = ctrl.Bootstrapper.Driver.Facade;
+                var session = facade.Session.Host;
+                bool onCache = false;
+                foreach (var cache in RpgMapContentCatalog.GetCaches(facade.CurrentMapId))
+                {
+                    if (cache.SaltSilverReward > 0 && session.TryPlaceAtWalkableTile(cache.Tile))
+                    {
+                        onCache = true;
+                        break;
+                    }
+                }
+                Assert.That(onCache, Is.True);
+                Vector2 where = session.PlayerPosition;
+                camera.transform.position = session.ChunkRenderer.RootObject.transform.TransformPoint(where)
+                    + new Vector3(0f, 0f, -10f);
+                Assert.That(fx.IsPickupActive, Is.False);
+                int before = facade.BountyAndSupply.SaltSilverBalance;
+                Assert.That(facade.TryInteractUnified(0.5f, out var earned, out _), Is.True);
+                Assert.That(earned.Kind, Is.EqualTo(RpgMapInteractionKind.CacheLooted));
+                Assert.That(facade.BountyAndSupply.SaltSilverBalance, Is.GreaterThan(before));
+                Assert.That(fx.IsPickupActive, Is.True);
+                Assert.That(fx.ActiveKind, Is.EqualTo(RpgLiveLootPickupCoinSparkleOverhaul.LootVisualKind.SilverCoin));
+                fx.AdvancePickup(0.22f);
+                Assert.That(fx.PickupElapsed, Is.GreaterThan(0.2f));
+                float firstPhase = fx.PickupElapsed;
+                CaptureSettledCacheCoin(camera);
+                int after = facade.BountyAndSupply.SaltSilverBalance;
+                facade.TryInteractUnified(0.5f, out var repeated, out _);
+                Assert.That(repeated.Kind, Is.Not.EqualTo(RpgMapInteractionKind.CacheLooted));
+                Assert.That(facade.BountyAndSupply.SaltSilverBalance, Is.EqualTo(after));
+                Assert.That(fx.PickupElapsed, Is.EqualTo(firstPhase), "A repeated interaction must not replay the coin.");
+                Assert.That(facade.SwitchMap(RpgWorldMapId.RedSaltHarbor), Is.True);
+                Assert.That(fx.IsPickupActive, Is.False);
+            }
+            finally
+            {
+                ctrl.Shutdown();
+                Object.DestroyImmediate(effectHost);
+                field.SetValue(null, previous);
+                Object.DestroyImmediate(cameraObject);
+                Object.DestroyImmediate(host);
+            }
+        }
+
+        private static void CaptureSettledCacheCoin(Camera camera)
+        {
+            if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null)
+                return;
+            const int width = 960, height = 540;
+            var oldTarget = camera.targetTexture;
+            var oldActive = RenderTexture.active;
+            var target = RenderTexture.GetTemporary(width, height, 24);
+            var frame = new Texture2D(width, height, TextureFormat.RGB24, false);
+            try
+            {
+                camera.targetTexture = target;
+                camera.ResetAspect();
+                camera.Render();
+                RenderTexture.active = target;
+                frame.ReadPixels(new Rect(0, 0, width, height), 0, 0);
+                frame.Apply();
+                const string directory = "artifacts/p0/story";
+                System.IO.Directory.CreateDirectory(directory);
+                System.IO.File.WriteAllBytes(System.IO.Path.Combine(directory,
+                    "map-soundwell-first-cache-coin.png"), frame.EncodeToPNG());
+            }
+            finally
+            {
+                camera.targetTexture = oldTarget;
+                camera.ResetAspect();
+                RenderTexture.active = oldActive;
+                RenderTexture.ReleaseTemporary(target);
+                Object.DestroyImmediate(frame);
+            }
+        }
+
+        [Test]
         public void AllFourRegions_PlayModeControllerCacheLootIsIdempotentAndPersistsAcrossSaveReload()
         {
             IReadOnlyList<RpgExpandedMapSpec> specs = RpgExpandedWorldScale.AllSpecs;

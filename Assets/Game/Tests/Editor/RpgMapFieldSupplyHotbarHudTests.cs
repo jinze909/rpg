@@ -93,9 +93,6 @@ namespace Rpg.Tests.Editor
                 Vector2 desktop = panel.sizeDelta;
                 Vector2 bottomReservation = panel.anchoredPosition;
 
-                ctrl.SupplyHotbarHud.LayoutForViewportAspect(320f / 800f);
-                Assert.That(panel.anchoredPosition, Is.EqualTo(bottomReservation));
-                Assert.That(panel.sizeDelta.x / 4f, Is.LessThan(320f));
                 // Exercise one stocked slot and five empty ones in the actual
                 // render, rather than assuming a fully gray empty grid is readable.
                 var shop = ctrl.Bootstrapper.Driver.Facade.BountyAndSupply;
@@ -106,6 +103,12 @@ namespace Rpg.Tests.Editor
                 Assert.That(stockedButton.IsInteractable(), Is.True);
                 Assert.That(stockedButton.GetComponentInChildren<Text>().text, Does.EndWith("×1"));
                 Assert.That(buttons.Count(button => button.IsInteractable()), Is.EqualTo(1));
+
+                // Refresh uses the current Editor window. Adopt the portrait
+                // evidence dimensions only after the real inventory is sampled.
+                ctrl.SupplyHotbarHud.LayoutForViewportAspect(320f / 800f);
+                Assert.That(panel.anchoredPosition, Is.EqualTo(bottomReservation));
+                Assert.That(panel.sizeDelta.x / 4f, Is.LessThan(320f));
                 for (int i = 0; i < 6; i++)
                 {
                     var rect = (RectTransform)buttons[i].transform;
