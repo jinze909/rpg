@@ -120,6 +120,11 @@ namespace Rpg.Tests.Editor
 
                     view.AddReturnedAliveSteleButton.onClick.Invoke();
                     Assert.That(host.IsCompleted, Is.True);
+                    var completedOutcome = host.ActiveView;
+                    Assert.That(completedOutcome, Is.Not.Null);
+                    Assert.That(completedOutcome.Step, Is.EqualTo(M15RollCallViewStep.Completed));
+                    completedOutcome.Pager.FinishAll();
+                    completedOutcome.CloseOutcomeButton.onClick.Invoke();
                     Assert.That(host.ActiveView, Is.Null);
                 }
             }

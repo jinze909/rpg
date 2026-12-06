@@ -104,7 +104,7 @@ namespace Rpg.Soundwell
             session = new M15FinalRollCallSession(sealedTruth, consentedCount, customName);
             openedArrivalSequence = arrivalSequence;
             activeView = new M15FinalRollCallView(
-                parent, session, HandleRollCallSubmitted, showStone);
+                parent, session, HandleRollCallSubmitted, showStone, HandleOutcomeDismissed);
             return true;
         }
 
@@ -231,12 +231,21 @@ namespace Rpg.Soundwell
                 !StillOwnsSettlement())
                 return;
 
-            submittingView.Dispose();
-            if (ReferenceEquals(activeView, submittingView))
-            {
-                activeView = null;
-                openedArrivalSequence = null;
-            }
+            // A lost acknowledgement can leave the persisted result valid while the
+            // live session is still on its choice page. Acknowledge that exact record
+            // without writing again and keep the result until the player dismisses it.
+            submittingSession.AcknowledgeVerifiedRollCall(persisted.Value);
+        }
+
+        private void HandleOutcomeDismissed(M15FinalRollCallView completedView)
+        {
+            if (!IsCurrentOwner(completedView, session) || !session.IsCompleted ||
+                completedView.Step != M15RollCallViewStep.Completed)
+                return;
+
+            activeView = null;
+            openedArrivalSequence = null;
+            completedView.Dispose();
         }
 
         private sealed class SettlementRetiredException : Exception { }
