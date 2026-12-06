@@ -100,14 +100,16 @@ namespace Rpg.Soundwell
                 buttons[i].onClick.AddListener(() => OnClick(slot));
             }
 
-            // The case is read a page at a time at the panel's own size (no
+            // The scene is read a page at a time at the panel's own size (no
             // best-fit shrinking) and the choices wait for its last page. The
-            // heading names the case, not a speaker, so there is no nameplate.
-            pager = SoundwellDialoguePager.AttachScene(body, null, null, () =>
+            // heading names the place and doubles as the nameplate: while
+            // someone speaks it shows who, and each spoken line is its own page.
+            pager = SoundwellDialoguePager.AttachScene(body, heading, null, () =>
             {
                 if (!disposed && !CanvasDestroyed())
                     Refresh();
-            });
+            }, "Liu Ling", "柳翎", "Old boatman", "老船工");
+            pager.SpeakerPages = true;
             pager.HoldChoices(buttons);
 
             LayoutForViewportAspect((float)Mathf.Max(1, Screen.width) /
@@ -132,25 +134,32 @@ namespace Rpg.Soundwell
             for (int i = 0; i < labels.Length; i++)
                 labels[i].font = font;
 
-            heading.text = zh ? "ST-01 · 镜湾《潮路》首演抉择"
-                : "ST-01 · JINGWAN THEATER — THE TIDE ROAD";
+            heading.text = zh ? "镜湾 · 《潮路》首演前夜"
+                : "JINGWAN — THE TIDE ROAD, PREMIERE EVE";
             string past = !departure.HasValue
-                ? (zh ? "这是你与柳翎第一次相遇。"
-                    : "You first meet Liu Ling here.")
+                ? (zh ? "在这之前，你只在戏单上见过柳翎的名字。这是你们第一次相遇。"
+                    : "Until tonight you knew Liu Ling only from playbills. This is your first meeting.")
                 : departure.Value == ST01DepartureChoice.TalkTogether
-                    ? (zh ? "白苇离团时，她曾与母亲和阿芍摊开谈。"
-                        : "At White Reed she spoke openly with her mother and A Shao.")
-                    : (zh ? "白苇假绑架留下的订金与误工仍未抹平。"
-                        : "The staged abduction left real deposit and crew costs.");
+                    ? (zh ? "你想起白苇后台那一晚：她当着母亲和阿芍，把船票、订金和替角的事一件一件摆上了桌。"
+                        : "You remember that night backstage at White Reed, when she laid the ticket, the deposit and the understudy out in front of her mother and A Shao.")
+                    : (zh ? "白苇那场假绑架留下的订金和误工，到现在还没抹平。"
+                        : "The staged abduction at White Reed is still unpaid: a forfeited deposit, a crew's lost wages.");
 
-            body.text = (zh
-                ? "旧船工抱着拆下的门牌站在台阶下。你读过原稿和删改稿，也看过彩排；改戏有撤资风险，保合同无法抹去美化，抵制不自动换来和解。"
-                : "Displaced dockworkers carry their old doorplates. You have read both scripts and witnessed rehearsal. Rewriting risks the sponsor; keeping the contract does not undo its false account; boycott does not guarantee reconciliation.")
-                + "  " + past;
+            body.text = zh
+                ? "剧院门口挂着柳翎的大幅画像，颜色鲜得刺眼。台阶下站着几个老船工，怀里抱着从旧屋上拆下来的门牌，漆剥了，号码还看得清。" + past + "\n" +
+                  "老船工：“戏里把我们被赶出南岸船坞，写成家家户户敲锣打鼓欢送新港落成！我们就想问问台上的角儿，敢不敢念一句真词！”\n" +
+                  "你把原稿和删改稿并排对过，也看了彩排。删掉的那几段，写的正是南岸船坞拆屋那天。\n" +
+                  "柳翎：“我知道删掉了什么。可这出戏是商会出钱捧我的第一部主角戏。”\n" +
+                  "柳翎：“改了，商会当场撤资，小剧场和票都得从头找。照演，那些门牌就在台下看着我。”"
+                : "Liu Ling's portrait hangs over the theater doors, its colors loud enough to sting. At the foot of the steps stand a few old boatmen, hugging the doorplates they pried off their old houses; the paint is flaking, the numbers still legible. " + past + "\n" +
+                  "Old boatman: \"Your play has us beating drums and gongs to see the new harbor open, when we were thrown out of the South Bank yards! We want to know if the star up there dares say one true line!\"\n" +
+                  "You have laid the original script beside the cut one and watched the rehearsal. The cut pages are the day the South Bank yards came down.\n" +
+                  "Liu Ling: \"I know what was cut. But this is the first lead the merchant guild has ever paid to put me in.\"\n" +
+                  "Liu Ling: \"If I rewrite it, the guild pulls its money tonight and we start again in some back room. If I don't, those doorplates watch me from the stalls.\"";
 
-            labels[0].text = zh ? "改戏并承担撤资风险" : "Rewrite and face funding risk";
-            labels[1].text = zh ? "保合同、安排住户发声" : "Keep contract; hear residents";
-            labels[2].text = zh ? "公开抵制此版演出" : "Publicly boycott this version";
+            labels[0].text = zh ? "帮她改戏，商会会撤资" : "Help her rewrite; lose sponsor";
+            labels[1].text = zh ? "保合同，演后请住户上台" : "Keep contract; residents speak";
+            labels[2].text = zh ? "公开抵制，可能就此决裂" : "Boycott it; risk the friendship";
 
             for (int i = 0; i < buttons.Length; i++)
             {
