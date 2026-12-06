@@ -474,6 +474,7 @@ namespace Rpg.Soundwell
             var idleFollowerSprite = followerRenderer.sprite;
             Vector3 followerPixelScale = followerRenderer.transform.localScale;
             bool sawWalkingFrame = false;
+            bool capturedMovementTrail = false;
             // Explore two optional details without being told the bell solution.
             Press(trial, Vector2.up);
             for (var wait = Until(() => trial.PlayerPosition.y >= 1.45f,
@@ -483,8 +484,17 @@ namespace Rpg.Soundwell
                     sawWalkingFrame = true;
                 Require(followerRenderer.transform.localScale == followerPixelScale,
                     "The follower pixel scale must not change while walking.");
+                var trail = RpgLiveSprintTrailAndAfterimageOverhaul.Instance;
+                if (!capturedMovementTrail && trail != null && trail.ActiveParticleCount > 0 &&
+                    trail.GetComponentsInChildren<SpriteRenderer>().Any(sprite =>
+                        sprite.enabled && Vector2.Distance((Vector2)sprite.transform.position, trial.PlayerPosition) < 1.25f))
+                {
+                    Capture(trial, "soundwell-movement-trail-on-live-hero");
+                    capturedMovementTrail = true;
+                }
                 yield return null;
             }
+            Require(capturedMovementTrail, "The live exploration leg must show the trail near the moving player.");
             // Observe the entire player-driven clue approach. The first short
             // leg alone can finish in one animation phase after formation lag.
             Press(trial, Vector2.right);
