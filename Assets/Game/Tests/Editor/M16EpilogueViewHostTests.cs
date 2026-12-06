@@ -113,6 +113,29 @@ namespace Rpg.Tests.Editor
 
                 view.PierButton.onClick.Invoke();
                 Assert.That(host.IsCompleted, Is.True);
+                Assert.That(host.ActiveView, Is.SameAs(view));
+                Assert.That(view.PierButton.gameObject.activeSelf, Is.False);
+
+                string endingLanguage = SoundwellUiLocalization.Language;
+                try
+                {
+                    SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                    view.Pager.FinishAll();
+                    Assert.That(view.Body.text, Does.Contain("the pier until the wind turns cool"));
+                    Assert.That(view.Body.text, Does.Contain("The end."));
+                    Assert.That(view.CloseEndingButton.interactable, Is.True);
+                    SoundwellSmokeHost.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(), "m16-ending-pier-en");
+                    SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                    view.Pager.FinishAll();
+                    Assert.That(view.Body.text, Does.Contain("等风凉下来"));
+                    Assert.That(view.Body.text, Does.Contain("全剧终"));
+                    SoundwellSmokeHost.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(), "m16-ending-pier-zh");
+                }
+                finally { SoundwellUiLocalization.SetLanguage(endingLanguage); }
+
+                Assert.That(host.TryOpen(), Is.False);
+                view.Pager.FinishAll();
+                view.CloseEndingButton.onClick.Invoke();
                 Assert.That(host.ActiveView, Is.Null);
                 Assert.That(M16EpilogueFacts.TryRead(read, out M16EpilogueRecord? saved), Is.True);
                 Assert.That(saved.Value.StopsVisited, Is.EqualTo(M16WalkStops.All));
@@ -184,6 +207,10 @@ namespace Rpg.Tests.Editor
                 Assert.That(confirmCommits, Is.EqualTo(1));
 
                 view.SteleButton.onClick.Invoke();
+                Assert.That(confirmCommits, Is.EqualTo(1));
+                Assert.That(host.ActiveView, Is.SameAs(view));
+                view.Pager.FinishAll();
+                view.CloseEndingButton.onClick.Invoke();
                 Assert.That(confirmCommits, Is.EqualTo(1));
                 Assert.That(host.ActiveView, Is.Null);
                 Assert.That(M16EpilogueFacts.TryRead(read, out M16EpilogueRecord? saved), Is.True);

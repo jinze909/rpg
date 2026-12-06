@@ -33,6 +33,7 @@ namespace Rpg.Soundwell
         private readonly Text advanceLabel;
         private readonly M16EpilogueSession session;
         private Action<M16StandingSpot> onStandingSpotSubmitted;
+        private Action<M16EpilogueView> onEndingDismissed;
         private M16DeliveredLettersFlags lastReadLetter;
         // Presentation only: the place the player last walked to, and
         // whether the register is what lies open on the desk now.
@@ -59,17 +60,20 @@ namespace Rpg.Soundwell
         public Button PierButton => choiceButtons[0];
         public Button SteleButton => choiceButtons[1];
         public Button WorkshopDoorButton => choiceButtons[2];
+        public Button CloseEndingButton => advanceButton;
         public bool IsDisposed => disposed || CanvasDestroyed();
 
         public M16EpilogueView(
             Transform parent,
             M16EpilogueSession session,
-            Action<M16StandingSpot> onStandingSpotSubmitted)
+            Action<M16StandingSpot> onStandingSpotSubmitted,
+            Action<M16EpilogueView> onEndingDismissed = null)
         {
             if (parent == null) throw new ArgumentNullException(nameof(parent));
             this.session = session ?? throw new ArgumentNullException(nameof(session));
             this.onStandingSpotSubmitted = onStandingSpotSubmitted ??
                 throw new ArgumentNullException(nameof(onStandingSpotSubmitted));
+            this.onEndingDismissed = onEndingDismissed;
 
             latinFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             canvasObject = new GameObject("M16 epilogue canvas",
@@ -222,6 +226,8 @@ namespace Rpg.Soundwell
                 case M16Phase.Completed:
                     heading.text = zh ? "临潮 · 傍晚" : "LINCHAO · EVENING";
                     body.text = FormatCompletedBody(zh) + (zh ? "\n全剧终。" : "\nThe end.");
+                    ShowAdvance(zh ? "结束尾声" : "Close the epilogue");
+                    FocusFirstInteractable();
                     break;
             }
             if (pager != null)
@@ -595,6 +601,13 @@ namespace Rpg.Soundwell
                 Refresh();
             else if (session.Phase == M16Phase.DeskLettersAndRegister && session.TryStepOutsideForEvening())
                 Refresh();
+            else if (session.Phase == M16Phase.Completed)
+            {
+                if (onEndingDismissed != null)
+                    onEndingDismissed(this);
+                else
+                    Dispose();
+            }
         }
 
         private void HandleChoiceClick(int index)
@@ -694,6 +707,7 @@ namespace Rpg.Soundwell
             if (disposed) return;
             disposed = true;
             onStandingSpotSubmitted = null;
+            onEndingDismissed = null;
             SoundwellUiLocalization.Changed -= Refresh;
             if (advanceButton != null)
                 advanceButton.onClick.RemoveAllListeners();
