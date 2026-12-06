@@ -294,11 +294,32 @@ namespace Rpg.Soundwell
         {
             return zh
                 ? "关外的据点是一间借来的渔棚，桌上点着一盏灯。三方的难处一样一样摆上了桌面：港务署扩大军械检查，会误伤返乡的普通人，粮路也可能被切断；陆钧动武，能很快清掉押运的威胁，东岸却有了再动员的借口；伊蕾能监督移交，可她管不住所有的部队。\n你把手上的材料一张一张摆成一排。有的地方空着，空着的就是没查到的。陆钧在钟楼下说的话，你也记下了。\n" +
+                  SeenBridgeClues(true) +
                   (session.LinSuEligible ? "角落里，一个女人一直没有说话。她是林素。\n" : string.Empty) +
                   "渡口那一夜的真相，说，还是不说？桌边的人等着一个一个说出自己的主张。你先听谁都行。"
                 : "The camp outside the pass is a borrowed fishing shed with a single lamp on the table. One by one, the three sides' troubles go on the table: if the harbor office widens its weapons searches, ordinary people heading home get caught in them, and the grain road may be cut; if Lu Jun uses force, the escort threat is cleared fast, but the east shore gets its excuse to mobilize again; Yi Lei can supervise the handover, but she can't control every unit.\nYou lay out what you have, paper by paper, in a row. There are gaps in the row: the things you never found. You have written down what Lu Jun said at the bell tower, too.\n" +
+                  SeenBridgeClues(false) +
                   (session.LinSuEligible ? "In the corner, a woman hasn't said a word. It's Lin Su.\n" : string.Empty) +
                   "The truth of that night at the crossing: tell it, or not? The people around the table are waiting to say where they stand. Hear them in any order you like.";
+        }
+
+        private string SeenBridgeClues(bool zh)
+        {
+            M02BridgeEvidence evidence = session.PreviouslyObservedEvidence;
+            string lines = string.Empty;
+            if ((evidence & M02BridgeEvidence.WarReportDraft) != 0)
+                lines += zh ? "战报底稿放在桌上。它写的是官府怎样记下断桥，不是谁下的令。\n"
+                            : "The draft report goes on the table. It shows what the authorities put on paper, not who gave the order.\n";
+            if ((evidence & M02BridgeEvidence.CleanCableCut) != 0)
+                lines += zh ? "缆口切得齐整。它能说明桥是怎样断的，不能说明是谁割的。\n"
+                            : "The clean cut in the cable shows how the bridge came down, not who cut it.\n";
+            if ((evidence & M02BridgeEvidence.FerrymanLog) != 0)
+                lines += zh ? "桥夫的旧记录也在。那是桥边的人当时记下的事。\n"
+                            : "The ferryman's old log is there too: what someone at the bridge wrote down at the time.\n";
+            if ((evidence & M02BridgeEvidence.ThirdBellSignal) != 0)
+                lines += zh ? "你还记得第三声钟。那是那一夜的记号，不是落令人的名字。\n"
+                            : "You remember the third bell: a moment in that night, not the name of the person who gave the order.\n";
+            return lines;
         }
 
         private string Statement(M12StatementFlags statement, bool zh)
