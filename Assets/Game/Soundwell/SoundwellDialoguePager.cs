@@ -637,6 +637,24 @@ namespace Rpg.Soundwell
                 case "Xiaodou": case "小豆": return new Color(0.98f, 0.70f, 0.78f);
                 case "Aunt Jiang": case "姜婶": case "蒋婶": return new Color(0.86f, 0.74f, 0.95f);
                 case "Sergeant": case "军士": return new Color(0.80f, 0.82f, 0.86f);
+                // Recurring cast. Everyone who shares a scene (the mine camp
+                // crew of M06-M08, the M12 bridge, M14, M15) differs clearly in
+                // hue; all read at 5:1 or better on the dark dialogue panel.
+                case "Oulin": case "欧林": return new Color(0.50f, 0.66f, 1.00f);
+                case "Rus": case "鲁斯": return new Color(0.95f, 0.38f, 0.38f);
+                case "Yida": case "易达": return new Color(0.80f, 0.80f, 0.50f);
+                case "Uncle Liang": case "梁伯": return new Color(1.00f, 0.64f, 0.28f);
+                case "Tao Ji": case "陶霁": return new Color(0.38f, 0.90f, 0.74f);
+                case "Xiaoqi": case "小七": return new Color(1.00f, 0.55f, 0.80f);
+                case "Yi Lei": case "伊蕾": return new Color(0.58f, 0.84f, 1.00f);
+                case "A Yuan": case "阿鸢": return new Color(0.74f, 0.62f, 1.00f);
+                case "Lin Su": case "林素": return new Color(0.78f, 0.94f, 0.42f);
+                case "Ruiya": case "蕊亚": return new Color(0.95f, 0.50f, 0.95f);
+                case "Hao Lie": case "郝烈": return new Color(0.96f, 0.50f, 0.32f);
+                case "Chen Yan": case "陈砚": return new Color(0.90f, 0.58f, 0.94f);
+                case "Zheng Yuan": case "郑沅": case "郑远": return new Color(0.50f, 0.95f, 0.52f);
+                case "Ding Yue": case "丁岳": return new Color(0.84f, 0.66f, 0.50f);
+                case "Ma Xiaoliu": case "马小六": return new Color(0.98f, 0.88f, 0.32f);
                 default: return null;
             }
         }

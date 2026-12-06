@@ -399,6 +399,50 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void RecurringCastHaveDistinctReadableNameplateColours()
+        {
+            string[][] cast =
+            {
+                new[] { "Han Qiao", "韩峤" }, new[] { "Qi Que", "祁雀" }, new[] { "Lu Jun", "陆钧" },
+                new[] { "Shen Li", "沈砾" }, new[] { "Xiaodou", "小豆" }, new[] { "Aunt Jiang", "姜婶" },
+                new[] { "Sergeant", "军士" }, new[] { "Oulin", "欧林" }, new[] { "Rus", "鲁斯" },
+                new[] { "Yida", "易达" }, new[] { "Uncle Liang", "梁伯" }, new[] { "Tao Ji", "陶霁" },
+                new[] { "Xiaoqi", "小七" }, new[] { "Yi Lei", "伊蕾" }, new[] { "A Yuan", "阿鸢" },
+                new[] { "Lin Su", "林素" }, new[] { "Ruiya", "蕊亚" }, new[] { "Hao Lie", "郝烈" },
+                new[] { "Chen Yan", "陈砚" }, new[] { "Zheng Yuan", "郑沅" }, new[] { "Ding Yue", "丁岳" },
+                new[] { "Ma Xiaoliu", "马小六" },
+            };
+            // The dialogue panels' dark backing (#0f171c-#1a1f24).
+            float panel = Luminance(new Color(0.10f, 0.12f, 0.14f));
+            foreach (string[] names in cast)
+            {
+                Color? english = SoundwellDialoguePager.SpeakerColor(names[0]);
+                Assert.That(english.HasValue, Is.True, names[0] + " has a nameplate colour.");
+                Assert.That(SoundwellDialoguePager.SpeakerColor(names[1]), Is.EqualTo(english),
+                    names[0] + " keeps one colour in both languages.");
+                float contrast = (Luminance(english.Value) + 0.05f) / (panel + 0.05f);
+                Assert.That(contrast, Is.GreaterThanOrEqualTo(4.5f), names[0] + " reads on the dark panel.");
+            }
+            for (int a = 0; a < cast.Length; a++)
+                for (int b = a + 1; b < cast.Length; b++)
+                {
+                    Color x = SoundwellDialoguePager.SpeakerColor(cast[a][0]).Value;
+                    Color y = SoundwellDialoguePager.SpeakerColor(cast[b][0]).Value;
+                    float distance = Mathf.Abs(x.r - y.r) + Mathf.Abs(x.g - y.g) + Mathf.Abs(x.b - y.b);
+                    Assert.That(distance, Is.GreaterThan(0.12f),
+                        cast[a][0] + " and " + cast[b][0] + " need different nameplate colours.");
+                }
+            Assert.That(SoundwellDialoguePager.SpeakerColor("Miner"), Is.Null,
+                "Unnamed townsfolk keep the scene's own nameplate colour.");
+        }
+
+        private static float Luminance(Color c)
+        {
+            float Linear(float v) => v <= 0.04045f ? v / 12.92f : Mathf.Pow((v + 0.055f) / 1.055f, 2.4f);
+            return 0.2126f * Linear(c.r) + 0.7152f * Linear(c.g) + 0.0722f * Linear(c.b);
+        }
+
+        [Test]
         public void ATypedPageHidesItsRestWithoutReflowing()
         {
             float speed = SoundwellDialoguePager.CharactersPerSecond;
