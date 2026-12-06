@@ -360,8 +360,9 @@ namespace Rpg.Tests.Editor
                     new[] { desk.LeaveButton }, 5);
                 AssertInBox(authored, box, desk.Dialogue.transform, desk.StageIcon.transform);
                 AssertCastInFreeBand(world, new[] { player, hanQiao }, box, nameplate, column, "harbor office");
+                // The office facade is directly north of harbor_office_door; han_house belongs to M01.
                 AssertDoorAndBuildingInFreeBand(world, M02HarborTown.HarborOfficeDoorMarker,
-                    MapProp(world, "han_house", 50, 29), box, nameplate, column, "harbor office");
+                    MapProp(world, "house_c", 57, 34), box, nameplate, column, "harbor office");
                 // The opening carries Han Qiao's abacus and the Mirror Bay warrant.
                 Assert.That(desk.Dialogue.text, Does.Contain("abacus"));
                 Assert.That(desk.Dialogue.text, Does.Contain("ransom warrant from Mirror Bay"));
@@ -385,7 +386,7 @@ namespace Rpg.Tests.Editor
                 AssertCastInFreeBand(world, new[] { player, hanQiao }, box, nameplate, column,
                     "harbor office 4:3", width: 960, height: 720);
                 AssertDoorAndBuildingInFreeBand(world, M02HarborTown.HarborOfficeDoorMarker,
-                    MapProp(world, "han_house", 50, 29), box, nameplate, column,
+                    MapProp(world, "house_c", 57, 34), box, nameplate, column,
                     "harbor office 4:3", width: 960, height: 720);
                 SoundwellSmokeHost.CaptureWorldWithCanvas(world, deskCanvas,
                     "m02-harbor-office-on-location-4x3-zh", 960, 720);
@@ -394,7 +395,7 @@ namespace Rpg.Tests.Editor
                 AssertCastInFreeBand(world, new[] { player, hanQiao }, box, nameplate, column,
                     "harbor office portrait", width: 960, height: 2134);
                 AssertDoorAndBuildingInFreeBand(world, M02HarborTown.HarborOfficeDoorMarker,
-                    MapProp(world, "han_house", 50, 29), box, nameplate, column,
+                    MapProp(world, "house_c", 57, 34), box, nameplate, column,
                     "harbor office portrait", width: 960, height: 2134);
                 Assert.That(deskPager.HasMorePages, Is.True, "The Chinese opening still has unread pages.");
                 AssertAnswersInColumn(authored, box, ChoiceColumn(1), "M02 harbor desk choice panel",
@@ -414,7 +415,7 @@ namespace Rpg.Tests.Editor
                 AssertCastInFreeBand(world, new[] { player, hanQiao }, box, nameplate, column,
                     "harbor office 21:9", width: 1260, height: 540);
                 AssertDoorAndBuildingInFreeBand(world, M02HarborTown.HarborOfficeDoorMarker,
-                    MapProp(world, "han_house", 50, 29), box, nameplate, column,
+                    MapProp(world, "house_c", 57, 34), box, nameplate, column,
                     "harbor office 21:9", width: 1260, height: 540);
                 SoundwellSmokeHost.CaptureWorldWithCanvas(world, deskCanvas,
                     "m02-harbor-office-on-location-21x9-en", 1260, 540);
@@ -565,7 +566,7 @@ namespace Rpg.Tests.Editor
                     new[] { review.RequestButton }, 2);
                 AssertCastInFreeBand(world, new[] { player, hanQiao }, box, nameplate, column, "front hall");
                 AssertDoorAndBuildingInFreeBand(world, M02HarborTown.HarborOfficeDoorMarker,
-                    MapProp(world, "han_house", 50, 29), box, nameplate, column, "front hall");
+                    MapProp(world, "house_c", 57, 34), box, nameplate, column, "front hall");
                 AssertInBox(authored, box, review.Narrative.transform, review.LeaveButton.transform,
                     review.DocumentIcon.transform);
                 review.RequestButton.onClick.Invoke();
