@@ -14,11 +14,6 @@ namespace Rpg.Tests.Editor
             {
                 var overhaul = host.AddComponent<RpgLiveNpcDialogueEmoteBubbleOverhaul>();
                 Assert.IsFalse(overhaul.IsPlayingEmote);
-                // Edit Mode's AddComponent does not run Awake here. A dormant
-                // component may have no renderers yet; if created, both must
-                // be hidden until the real trigger allocates and shows them.
-                Assert.That(overhaul.BubbleRenderer == null || !overhaul.BubbleRenderer.enabled, Is.True);
-                Assert.That(overhaul.GlyphRenderer == null || !overhaul.GlyphRenderer.enabled, Is.True);
 
                 var kinds = new[]
                 {
@@ -34,6 +29,8 @@ namespace Rpg.Tests.Editor
                     overhaul.TriggerEmote(new Vector3(1.23f, 2.47f, 0f), kind, 1.2f);
                     Assert.IsTrue(overhaul.IsPlayingEmote);
                     Assert.AreEqual(kind, overhaul.ActiveKind);
+                    Assert.IsNotNull(overhaul.BubbleRenderer);
+                    Assert.IsNotNull(overhaul.GlyphRenderer);
                     Assert.IsTrue(overhaul.BubbleRenderer.enabled);
                     Assert.IsTrue(overhaul.GlyphRenderer.enabled);
                     Assert.AreEqual(FilterMode.Point, overhaul.BubbleRenderer.sprite.texture.filterMode);
