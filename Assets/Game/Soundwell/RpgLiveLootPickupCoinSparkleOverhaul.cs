@@ -40,6 +40,8 @@ namespace Rpg.Soundwell
         private float _elapsed;
         private float _duration = DefaultDurationSeconds;
         private Vector3 _origin;
+        private Transform _pickupScope;
+        private bool _scopedPickup;
 
         public static RpgLiveLootPickupCoinSparkleOverhaul Instance => s_instance;
         public bool IsPickupActive => _active;
@@ -286,6 +288,8 @@ namespace Rpg.Soundwell
         public void TriggerLootPickup(Vector3 worldPosition, LootVisualKind kind = LootVisualKind.SilverCoin, float durationSeconds = DefaultDurationSeconds)
         {
             EnsurePoolInitialized();
+            _pickupScope = null;
+            _scopedPickup = false;
             _origin = worldPosition;
             _kind = kind;
             _duration = Mathf.Max(0.25f, durationSeconds);
@@ -294,9 +298,28 @@ namespace Rpg.Soundwell
             ApplyFrame(0f);
         }
 
+        public void TriggerMapSilverPickup(Transform scope, Vector3 worldPosition)
+        {
+            if (scope == null)
+                return;
+            TriggerLootPickup(worldPosition, LootVisualKind.SilverCoin);
+            _pickupScope = scope;
+            _scopedPickup = true;
+        }
+
+        public void ClearMapPickup(Transform scope)
+        {
+            // A torn-down Unity transform compares null, but it still
+            // identifies the exact owner of the already visible effect.
+            if (_scopedPickup && ReferenceEquals(_pickupScope, scope))
+                StopPickup();
+        }
+
         public void StopPickup()
         {
             _active = false;
+            _pickupScope = null;
+            _scopedPickup = false;
             _elapsed = 0f;
             HideAllVisuals();
         }
@@ -312,7 +335,10 @@ namespace Rpg.Soundwell
         public void AdvancePickup(float deltaTime)
         {
             if (!_active)
+                return;
+            if (_scopedPickup && _pickupScope == null)
             {
+                StopPickup();
                 return;
             }
 
