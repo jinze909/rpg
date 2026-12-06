@@ -167,11 +167,11 @@ namespace Rpg.Soundwell
                               "闻笙：“我在外头学艺回来投标，想要一次不被叫作‘谢枝的帮手’的胜利。”\n" +
                               "两个人谁也不肯承认自己想念对方。也许他们的船会说。"
                             : "On the eve of the lantern festival the bamboo racks along Luting's banks stand empty, and the air smells of fresh bamboo and tung oil. Two workshops have each hired you to buy up the same batch of lantern frames; the seller says both can have it, then that there is only the one lot.\n" +
-                              "In the boatyard Xie Zhi is planing a plank, shavings curling round her feet. She does not look up.\n" +
+                              "In the boatyard Xie Zhi is planing a plank, shavings curling around her feet. She does not look up.\n" +
                               "Xie Zhi: \"This year I win the three-year ferry-lantern contract. When Wen Sheng left, he took the plans we drew together. Not a word of goodbye.\"\n" +
                               "Xie Zhi: \"I want to hear him say it himself: the first lantern boat was ours, both of ours.\"\n" +
                               "In the lacquer shop Wen Sheng lifts a dark blob of raw lacquer on a bamboo slip and holds it to the light.\n" +
-                              "Wen Sheng: \"I trained away from here and came back to bid. I want one win where nobody calls me Xie Zhi's helper.\"\n" +
+                              "Wen Sheng: \"I learned my trade elsewhere and came back to bid. I want one win where nobody calls me Xie Zhi's helper.\"\n" +
                               "Neither will admit to missing the other. Maybe their boats will.";
                     ShowChoice(0, zh ? "看看谢枝的旧样舟" : "Look over Xie Zhi's old boat",
                         (session.Inspections & ST02InspectionFlags.XieZhiOldBoat) == 0);
@@ -239,7 +239,7 @@ namespace Rpg.Soundwell
                     body.text = (session.BidMode == ST02BidMode.JointBidWithWrittenTerms
                         ? (zh
                             ? "谈的时候吵了三回。收益怎么分，坏了谁修，修到什么程度，一条一条写进去。最后两个人在同一张纸上签了名，谢枝在上，闻笙在下，中间隔了一行空白。\n"
-                            : "They argue three times over it: how to split the takings, who mends what breaks, how far the mending goes, each written in line by line. At last both sign the same sheet, Xie Zhi above, Wen Sheng below, one blank line between.\n")
+                            : "They argue three times over it: how to split the takings, who mends what breaks, how far the mending goes, writing each one in, line by line. At last both sign the same sheet, Xie Zhi above, Wen Sheng below, one blank line between.\n")
                         : (zh
                             ? "一个独立争冠，一个拿下专项分包，两家各守各的署名。\n"
                             : "One bids for the prize alone, the other takes a named subcontract, and each keeps their own name on their work.\n")) + (zh

@@ -143,7 +143,7 @@ namespace Rpg.Soundwell
                     ? (zh ? "你想起白苇后台那一晚：她当着母亲和阿芍，把船票、订金和替角的事一件一件摆上了桌。"
                         : "You remember that night backstage at White Reed, when she laid the ticket, the deposit and the understudy out in front of her mother and A Shao.")
                     : (zh ? "白苇那场假绑架留下的订金和误工，到现在还没抹平。"
-                        : "The staged abduction at White Reed is still unpaid: a forfeited deposit, a crew's lost wages.");
+                        : "The staged abduction at White Reed still hasn't been paid for: a forfeited deposit, a crew's lost wages.");
 
             body.text = zh
                 ? "剧院门口挂着柳翎的大幅画像，颜色鲜得刺眼。台阶下站着几个老船工，怀里抱着从旧屋上拆下来的门牌，漆剥了，号码还看得清。" + past + "\n" +
@@ -153,11 +153,11 @@ namespace Rpg.Soundwell
                   "柳翎：“改了，商会当场撤资，小剧场和票都得从头找。照演，那些门牌就在台下看着我。”"
                 : "Liu Ling's portrait hangs over the theater doors, its colors loud enough to sting. At the foot of the steps stand a few old boatmen, hugging the doorplates they pried off their old houses; the paint is flaking, the numbers still legible. " + past + "\n" +
                   "Old boatman: \"Your play has us beating drums and gongs to see the new harbor open, when we were thrown out of the South Bank yards! We want to know if the star up there dares say one true line!\"\n" +
-                  "You have laid the original script beside the cut one and watched the rehearsal. The cut pages are the day the South Bank yards came down.\n" +
-                  "Liu Ling: \"I know what was cut. But this is the first lead the merchant guild has ever paid to put me in.\"\n" +
-                  "Liu Ling: \"If I rewrite it, the guild pulls its money tonight and we start again in some back room. If I don't, those doorplates watch me from the stalls.\"";
+                  "You have laid the original script beside the cut one and watched the rehearsal. The cut pages tell of the day the South Bank yards came down.\n" +
+                  "Liu Ling: \"I know what was cut. But this is my first lead, and the merchant guild is paying for it.\"\n" +
+                  "Liu Ling: \"If I rewrite it, the guild pulls its money tonight and we start again in some back room. If I don't, those doorplates watch me from the seats.\"";
 
-            labels[0].text = zh ? "帮她改戏，商会会撤资" : "Help her rewrite; lose sponsor";
+            labels[0].text = zh ? "帮她改戏，商会会撤资" : "Help her rewrite; lose the guild";
             labels[1].text = zh ? "保合同，演后请住户上台" : "Keep contract; residents speak";
             labels[2].text = zh ? "公开抵制，可能就此决裂" : "Boycott it; risk the friendship";
 

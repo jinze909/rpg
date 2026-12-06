@@ -229,8 +229,8 @@ namespace Rpg.Soundwell
                               "走到半山，镇上的钟响了。一声，两声，三声。\n" +
                               "你们站住了。工人早就换了班次，还按旧时辰下山，洗完澡就赶不上回山的车。伍肃拄着拐看着山下，叹了一口气。\n" +
                               "老规矩照抄是不行的。你们把回山的车改到了晚一班。"
-                            : "Halfway down, a collapsed wooden rack lies across the path. You and the stoker heave it aside, and at a bend you find a sheltered rock face where tired walkers can rest.\n" +
-                              "Partway down the hill the town bell rings. Once, twice, three times.\n" +
+                            : "On the way down, a collapsed wooden rack lies across the path. You and the stoker heave it aside, and at a bend you find a sheltered rock face where tired walkers can rest.\n" +
+                              "Halfway down the hill the town bell rings. Once, twice, three times.\n" +
                               "You all stop. The workers changed shifts long ago; come down at the old hour and the last cart back up leaves before you're out of the bath. Wu Su leans on his stick, looks down at the town and sighs.\n" +
                               "The old promise can't simply be copied. You get the return cart moved to a later run.";
                         ShowChoice(0, zh ? "第三声钟后，试开一晚" : "Open for one trial night");
@@ -290,7 +290,7 @@ namespace Rpg.Soundwell
                             body.text = zh
                                 ? "旧浴堂卖了。浴具和接送的安排都搬进了疗养院，旧浴堂真的没了。\n" +
                                   "第三声钟还会响，只是不再有人为它开那扇门。"
-                                : "The old bathhouse is sold. The tubs and the cart rounds move up to the care home; the old bathhouse is truly gone.\n" +
+                                : "The bathhouse is sold. The tubs and the cart rounds move up to the care home; the old place is truly gone.\n" +
                                   "The third bell will still ring. No one will open that door for it now.";
                             break;
                         case ST03BathhouseChoice.ReopenWithSubsidizedHours:
@@ -332,8 +332,8 @@ namespace Rpg.Soundwell
                         ? "你把三封字条并排摊在柜台上。前一封问的是：“柒个人下来，还坐得下吗？”那个“柒”字写得很怪，最后一笔拐了个弯。\n" +
                           "你翻开浴堂的旧账。当年记浴客人数的人，也是这样写“柒”的。账尾签着一个名字：伍肃，疗养院的退休账房。\n" +
                           "贺荻看着那个签名，没有说话。"
-                        : "You lay the three notes side by side on the counter. The one before last asks: \"If seven of us come down, is there still room?\" The seven is written oddly, its last stroke hooked.\n" +
-                          "You open the bathhouse's old ledger. Whoever counted the bathers back then wrote seven the same way. The ledger is signed at the foot: Wu Su, the care home's retired bookkeeper.\n" +
+                        : "You lay the three notes side by side on the counter. The newest only repeats the line about the third bell; the one before it asks: \"If seven of us come down, is there still room?\" The character for seven is written oddly, its last stroke hooked.\n" +
+                          "You open the bathhouse's old ledger. Whoever counted the bathers back then wrote that character the same way. The ledger is signed at the foot: Wu Su, the care home's retired bookkeeper.\n" +
                           "He Di looks at the signature and says nothing.";
             }
         }

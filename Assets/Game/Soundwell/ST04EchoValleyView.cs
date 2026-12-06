@@ -178,7 +178,7 @@ namespace Rpg.Soundwell
                     body.text = (lastClue.HasValue ? ClueFinding(lastClue.Value, zh) + "\n" : string.Empty) + (zh
                         ? "桑荆从腰上解下一只引路铜铃，准备摇着铃进谷。孟茴看看那只铃，又看看你。"
                         : "Sang Jing unhooks a brass guide bell from his belt, ready to ring his way into the valley. Meng Hui looks at the bell, then at you.");
-                    Choice(0, zh ? "拦住桑荆，不摇铃摸进去" : "Stop Sang Jing; go in silent",
+                    Choice(0, zh ? "拦住桑荆，不摇铃摸进去" : "Stop Sang Jing; go in silently",
                         present && world.HasEnteredVia(ST04ValleyEntry.EnterQuietly));
                     Choice(1, zh ? "先上高地，看回声往哪走" : "Watch the echo from the ridge",
                         present && world.HasEnteredVia(ST04ValleyEntry.SurveyEchoesFromRidge));
@@ -216,7 +216,7 @@ namespace Rpg.Soundwell
                           "孟茴：“是听雨用的。古人蓄了水，用来放大山里的雨声。”\n" +
                           "是近来采石改了水道，才把这座遗迹露了出来，和战争没有关系。守路的那只借声兽，还在通往内室的通道里转。"
                         : "Ring the bell clear and bright, and at once something lunges outside, straight for where the echo is loudest. Speak low, and nothing stirs. Throw a stone; it thuds off the wall, the thing hesitates, and does not follow.\n" +
-                          "With the wet cloth round the clapper the bell gives only a dull clunk. Outside, the creature circles, loses its mark and wanders off.\n" +
+                          "With the wet cloth around the clapper the bell gives only a dull clunk. Outside, the creature circles, loses its mark and wanders off.\n" +
                           "Meng Hui crouches at the cave mouth and studies a stone plate set into the wall by torchlight for a long time.\n" +
                           "Meng Hui: \"It's for listening to rain. The ancients pooled water here to make the mountain rain louder.\"\n" +
                           "The quarry's new water channels laid the ruin bare. It has nothing to do with the war. And the beast guarding the way in still paces the passage to the inner chamber.";
@@ -243,9 +243,9 @@ namespace Rpg.Soundwell
                 case ST04EchoValleyPhase.HandleBeasts:
                     heading.text = zh ? "钟岭 · 变了调的回声" : "ECHO VALLEY — THE ECHO TURNS";
                     body.text = zh
-                        ? "水哗地泄出去，回声变了，通路也变了。追进来的那只兽在变了调的回声里乱转。\n" +
+                        ? "水哗地泄出去，回声变了，通路也变了。暗处有什么东西在变了调的回声里乱转。\n" +
                           "两只成兽还在谷里。铃、石头、湿布，你已经知道它们怕什么、追什么。"
-                        : "The water rushes out; the echoes change, and the passages with them. The beast that followed you in turns in circles inside the altered echo.\n" +
+                        : "The water rushes out; the echoes change, and the passages with them. Somewhere in the dark something turns in circles, chasing a sound that is no longer there.\n" +
                           "Both adults are still in the valley. Bell, stone, wet cloth: you know now what they chase and what loses them.";
                     Choice(0, zh ? "两只成兽都倒下了" : "Both adults are dead",
                         present && world.HasResolvedBeastsAs(ST04BeastHandling.Slain));
@@ -263,17 +263,17 @@ namespace Rpg.Soundwell
                           "两个人都看着你。"
                         : "The danger is past. Sang Jing and Meng Hui stand by the sluice, and nothing in front of them is clean.\n" +
                           "Sang Jing: \"Shut the sound well for good and the short road takes carts in three days. A dozen stonecutters' families eat off it.\"\n" +
-                          "Meng Hui: \"Drain it and shut the well, and half the old rain wall comes down. Seal the crack on the short road, go round the back of the hill, and it survives.\"\n" +
+                          "Meng Hui: \"Drain it and shut the well, and half the old rain wall comes down. Seal the crack on the short road, go around the back of the hill, and it survives.\"\n" +
                           "They are both looking at you.";
-                    Choice(0, zh ? "关井通近路，听雨壁塌半" : "Close well; half the wall falls",
+                    Choice(0, zh ? "关井通近路，听雨壁会塌一半" : "Close well; half the wall falls",
                         present && canChooseRoad(ST04RoadResolution.KillAdultsAndCloseWell));
-                    Choice(1, zh ? "引兽归岭，出钱走长路" : "Ridge home; pay for long road",
+                    Choice(1, zh ? "引兽归岭，出钱走长路" : "Beasts to the ridge; long road",
                         present && canChooseRoad(ST04RoadResolution.ReturnBeastsAndUseCostlyLongRoad));
                     Choice(2, zh ? "保住听雨壁，石匠另找石场" : "Save the wall; quarry moves",
                         present && canChooseRoad(ST04RoadResolution.PreserveRainWallAndCloseRoad));
                     break;
                 default:
-                    heading.text = zh ? "钟岭 · 回声谷" : "ECHO VALLEY — ZHONGLING";
+                    heading.text = zh ? "钟岭 · 安静的钟" : "ECHO VALLEY — THE QUIET BELL";
                     body.text = zh
                         ? "山风从谷口吹出来。废钟没有再响。"
                         : "Wind blows out of the valley mouth. The old bell does not ring again.";
@@ -337,7 +337,7 @@ namespace Rpg.Soundwell
                         ? "站在高处，山谷像一只摊开的手掌。桑荆轻轻摇了一下铃，铃声在谷底撞了几回，钻进东边一道岩缝。过了一会儿，岩缝里传出一声一模一样的铃响。孟茴的脸白了。\n" +
                           "你们顺着岩缝摸下去。借声兽扑出来的时候，你们已经占好了位置。你和桑荆把它缠在狭道口，孟茴贴着岩壁绕到后面去找人。\n"
                         : "From the high ground the valley lies open like a palm. Sang Jing gives the bell one light shake. The sound drops, knocks about the valley floor and slips into a crack on the east side. A moment later the crack rings back, the very same note. Meng Hui goes pale.\n" +
-                          "You work your way down along the crack. When the echo beast lunges, you are already in position. You and Sang Jing pin it at the narrows while Meng Hui edges along the rock to find the missing men.\n";
+                          "You work your way down along the crack. When the echo beast lunges, you are already in position. You and Sang Jing pin it at the narrows while Meng Hui edges along the rock to find the missing surveyors.\n";
                 case ST04ValleyEntry.EnterQuietly:
                     return zh
                         ? "你按住桑荆的铃。三个人放轻脚步摸进谷里，只听得见水声和自己的呼吸。借声兽扑出来的时候，离你们只有几步。\n"

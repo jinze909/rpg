@@ -189,7 +189,7 @@ namespace Rpg.Soundwell
                           "程午：“我朋友还笑我是‘有退路才分房’。我得当面跟他们把话说清楚。”\n" +
                           "床在楼梯上又往下滑了一寸，底下的人一阵惊叫。"
                         : "A double bed wider than the door is wedged fast on the stairs. The bearers push from above and heave from below, and nothing moves. Guests with gifts crowd the foot of the stairs; their invitations differ by one number, Door 17 on one, Door 18 on the other.\n" +
-                          "Yu He the baker and Cheng Wu the draftsman have loved each other for years. They have just rented two small rooms off the same yard, one each. Their families took the housewarming for a moving-in-together party and sent this bed unasked.\n" +
+                          "Yu He the baker and Cheng Wu the draftsman have loved each other for years. They have just rented two small rooms off the same yard, one each. Their relatives and friends took the housewarming for a moving-in-together party and sent this bed unasked.\n" +
                           "Yu He sighs beside her oven.\n" +
                           "Yu He: \"My aunt insists two people sharing a life must share a room. But my flour sacks and his sea charts will never fit in one.\"\n" +
                           "Cheng Wu: \"My friends joke I only want my own room to keep a way out. I need to tell them to their faces.\"\n" +
@@ -224,8 +224,8 @@ namespace Rpg.Soundwell
                           "程午：“晒图架不能离烤炉这么近！火星子一飘，半个月的测绘图就废了！”\n" +
                           "郁禾：“那你的访客每次从我烤炉前面穿过去，我的发酵箱就不用看火候了吗？”\n" +
                           "客人们端着碗，面面相觑。"
-                        : "You try the lamps one by one for even light and glare, then crouch at the stone stall and run your fingers over each slab inch by inch. The dearest has a hidden crack underneath that even the stallholder missed. You trade him a bit of neighborhood news, and he lets you have a plain slab beside it for less.\n" +
-                          "Choosing the gifts, you notice something: Yu He knows exactly what light Cheng Wu draws by, and he knows how long her loaves must cool. But who minds the shop when he travels, or whether visitors may walk through the other's room, they have never once discussed.\n" +
+                        : "You try the lamps one by one for even light and glare, then crouch at the stone stall and run your fingers over each slab inch by inch. The priciest has a hidden crack underneath that even the stallholder missed. You trade him a bit of neighborhood news, and he lets you have a plain slab beside it for less.\n" +
+                          "Choosing the gifts, you notice something: Yu He knows exactly what light Cheng Wu draws by, and he knows how long her loaves must cool. But they have never once discussed who minds the shop when he travels, or whether visitors may walk through the other's room.\n" +
                           "At dusk the housewarming supper is laid out in the yard. A gust off the sea scatters the maps Cheng Wu has pegged out to dry; sheets spin through the air and land by the oven.\n" +
                           "Cheng Wu: \"The drying rack can't sit this close to the oven! One spark and half a month of survey work is ash!\"\n" +
                           "Yu He: \"And every time your visitors cut past my oven, am I supposed to stop minding my proofing box?\"\n" +
@@ -238,13 +238,9 @@ namespace Rpg.Soundwell
                     heading.text = zh ? "镜湾 · 小院晚宴" : "JINGWAN — SUPPER IN THE YARD";
                     body.text = zh
                         ? "你从炉边捡回一张图页，边角已经烤焦了一点。晾图架搬到了院子另一头，挡在中间的客人也让开了路。\n" +
-                          "郁禾把热心的姨妈拉到一边，自己跟她解释：两间屋，两扇门，不是不好，是各有各的活计。姨妈嘴上还在念叨，脸色却松了。\n" +
-                          "程午把那几个朋友叫到院子里，也当面把话说清楚了。朋友们笑了一阵，没再提“退路”两个字。\n" +
-                          "有人要你评理。你只问他们：钥匙怎么分？炉子谁看？"
+                          "有人要你评理。你没有接这个话：这是他们俩的家，话得他们自己去说。"
                         : "You rescue a sheet from beside the oven, its corner already singed. The drying rack goes to the far end of the yard, and the guests in the way step aside.\n" +
-                          "Yu He draws her well-meaning aunt aside and explains it herself: two rooms, two doors, nothing wrong with that; each has her own work. Her aunt keeps grumbling, but her face softens.\n" +
-                          "Cheng Wu calls his friends into the yard and says his piece to their faces. They laugh a while, and nobody mentions a way out again.\n" +
-                          "Someone asks you to judge between them. You only ask: how will the keys be shared? Who watches the oven?";
+                          "Someone asks you to judge between them. You don't take it up: it's their home, and the talking is theirs to do.";
                     ShowChoice(0, zh ? "请两人各写一条底线" : "Ask each for one hard line");
                     FocusFirstInteractable();
                     break;
@@ -252,11 +248,17 @@ namespace Rpg.Soundwell
                 case ST05TwoDoorsPhase.AgreeHomeAndKeys:
                     heading.text = zh ? "镜湾 · 院中长桌" : "JINGWAN — THE LONG TABLE";
                     body.text = zh
-                        ? "你把两个人请到长桌边，请他们各写一件自己不能迁就的事。\n" +
+                        ? "郁禾把热心的姨妈拉到一边，自己跟她解释：两间屋，两扇门，不是不好，是各有各的活计。姨妈嘴上还在念叨，脸色却松了。\n" +
+                          "程午把那几个朋友叫到院子里，也当面把话说清楚了。朋友们笑了一阵，没再提“退路”两个字。\n" +
+                          "你只问了他们俩一句：钥匙怎么分？炉子谁看？\n" +
+                          "你把两个人请到长桌边，请他们各写一件自己不能迁就的事。\n" +
                           "郁禾写的是：烤炉前面不过人。程午写的是：晒图架边上不生火。\n" +
                           "两张纸并排放在桌上。两个人看着，谁也没先说话，后来不知道谁先笑了一声。\n" +
                           "钱、钥匙、时间怎么分，他们一样一样定了下来。剩下的，是这两扇门往后怎么开。"
-                        : "You bring the two of them to the long table and ask each to write down one thing they cannot give way on.\n" +
+                        : "Yu He draws her well-meaning aunt aside and explains it herself: two rooms, two doors, nothing wrong with that; each of them has their own work. Her aunt keeps grumbling, but her face softens.\n" +
+                          "Cheng Wu calls his friends into the yard and says his piece to their faces. They laugh a while, and nobody mentions a way out again.\n" +
+                          "You ask the two of them only this: how will the keys be shared? Who watches the oven?\n" +
+                          "You bring the two of them to the long table and ask each to write down one thing they cannot give way on.\n" +
                           "Yu He writes: nobody walks past the front of the oven. Cheng Wu writes: no fire near the drying rack.\n" +
                           "The two slips lie side by side on the table. Neither speaks first; then one of them, nobody can say who, laughs.\n" +
                           "Money, keys, time: they settle each in turn. What remains is how these two doors will open from now on.";
@@ -325,7 +327,7 @@ namespace Rpg.Soundwell
                 case ST05BedResolution.ConvertBedToCourtyardBenches:
                     return zh
                         ? "你去街口请来了木匠。他绕着床走了两圈，敲了敲床板，点点头。锯子一响，看热闹的人都围了过来。到傍晚，一张床变成了两张长椅，一张放在郁禾门口，一张放在程午窗下。\n"
-                        : "You fetch a carpenter from the corner. He walks round the bed twice, raps the boards and nods. The saw starts and the onlookers crowd in. By evening the bed is two benches, one at Yu He's door, one under Cheng Wu's window.\n";
+                        : "You fetch a carpenter from the corner. He walks around the bed twice, raps the boards and nods. The saw starts and the onlookers crowd in. By evening the bed is two benches, one at Yu He's door, one under Cheng Wu's window.\n";
                 case ST05BedResolution.RemoveDoorFrame:
                     return zh
                         ? "门框拆了下来，床总算挪出了楼梯。门框还得找人重新装上。\n"

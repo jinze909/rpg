@@ -253,7 +253,7 @@ namespace Rpg.Soundwell
                               "三天后，小满交货时被另一位顾客问起：换下的那张旧椅子，怎么再也调不了座高了？\n" +
                               "小满回来的时候，脸色很难看。两位顾客都等着一个说法，和一笔赔钱。"
                             : "The old customer leaves with a new chair, and nobody mentions what went wrong with the old one.\n" +
-                              "Three days later, delivering an order, Xiaoman is asked by another customer why the old chair that was swapped out won't adjust its seat height any more.\n" +
+                              "Three days later, delivering an order, Xiaoman is asked by another customer why the old chair that was swapped out won't adjust its seat height anymore.\n" +
                               "She comes back with a face like thunder. Two customers are waiting for an explanation, and for their money.";
                     return zh
                         ? "被换下的那张椅子，她们后来自己去跟两位顾客讲清楚了，该退的钱也退了。"
@@ -285,14 +285,14 @@ namespace Rpg.Soundwell
                   "陶霁（愣了一下）：“……在。”\n" +
                   "桌上安静了一会儿。小满先笑出声，然后父亲也笑了，笑着笑着，没了声音。\n" +
                   "父亲：“这么多年，我一直想这么叫你一次。”"
-                : "In the evening the Tao family lays a full table. Her father comes in from outside the village, where he keeps bees these days, carrying a jar of honey he cut himself. He remembers every dish Tao Ji liked and heaps them into her bowl one by one, then pours her a cup of sweet wine the way she used to take it.\n" +
-                  "Tao Ji pushes the cup a little away.\n" +
-                  "Tao Ji: \"I don't drink sweet things any more.\"\n" +
-                  "Xiaoman gets up and swaps it for tea. Her father clears his throat, sits up straight, and calls her name the way you would read a roll.\n" +
+                : "In the evening the Tao family lays a full table. Tao Ji's father comes in from outside the village, where he keeps bees these days, carrying a jar of honey he cut himself. He remembers every dish Tao Ji liked and heaps them into her bowl one by one, then pours her a cup of sweet wine the way she used to take it.\n" +
+                  "Tao Ji pushes the cup away a little.\n" +
+                  "Tao Ji: \"I don't drink sweet things anymore.\"\n" +
+                  "Xiaoman gets up and swaps it for tea. The old man clears his throat, sits up straight, and calls her name as if reading the roll.\n" +
                   "Father: \"Tao Ji.\"\n" +
                   "Tao Ji: \"...Here.\"\n" +
-                  "The table goes quiet for a moment. Xiaoman laughs first, then her father, and the laughing trails off into nothing.\n" +
-                  "Father: \"All these years, I've wanted to call you like that just once.\"";
+                  "The table goes quiet for a moment. Xiaoman laughs first, then the old man, and the laughing trails off into nothing.\n" +
+                  "Father: \"All these years, I've wanted to call your name like that. Just once.\"";
         }
 
         private void ShowChoice(int index, string text, bool interactable = true)
