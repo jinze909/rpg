@@ -32,6 +32,9 @@ namespace Rpg.Tests.Editor
             InputTestFixture input = null;
             bool inputReady = false;
             string originalLanguage = null;
+            string languageKey = SoundwellUiLocalization.LanguagePreferenceKey;
+            bool hadSavedLanguage = PlayerPrefs.HasKey(languageKey);
+            string savedLanguage = PlayerPrefs.GetString(languageKey);
             bool originalSoundMuted = SoundwellAudioBus.IsMuted;
             M00MemorialSquare memorial = null;
             SoundwellEntrance entry = null;
@@ -429,6 +432,38 @@ namespace Rpg.Tests.Editor
                 AssertReadablePauseButton(NamedButton(memorial, "Story pause return"));
                 SoundwellSmokeHost.CaptureStoryCanvas(pausedContinue.GetComponentInParent<Canvas>(),
                     "m01-opening-pause-focused-continue");
+
+                Canvas dockBeforeLanguage = NamedCanvas(memorial, "M01 dock briefing canvas");
+                Button pauseLanguage = NamedButton(memorial, "Story pause language");
+                for (int step = 0; step < 2; step++)
+                {
+                    input.Press(gamepad.dpad.up);
+                    yield return null;
+                    input.Release(gamepad.dpad.up);
+                    yield return null;
+                }
+                Assert.That(EventSystem.current.currentSelectedGameObject, Is.SameAs(pauseLanguage.gameObject));
+                input.Press(gamepad.buttonSouth);
+                yield return null;
+                input.Release(gamepad.buttonSouth);
+                yield return null;
+                Assert.That(SoundwellUiLocalization.Language, Is.EqualTo(SoundwellUiLocalization.Chinese));
+                Assert.That(PlayerPrefs.GetString(languageKey), Is.EqualTo(SoundwellUiLocalization.Chinese));
+                Assert.That(pauseLanguage.GetComponentInChildren<Text>().text, Is.EqualTo("语言：简体中文"));
+                AssertReadablePauseButton(pauseLanguage);
+                Assert.That(opening.IsStoryPaused, Is.True);
+                Assert.That(NamedCanvas(memorial, "M01 dock briefing canvas"), Is.SameAs(dockBeforeLanguage));
+                SoundwellSmokeHost.CaptureStoryCanvas(pauseLanguage.GetComponentInParent<Canvas>(),
+                    "m01-opening-pause-language-zh");
+                input.Press(gamepad.buttonSouth);
+                yield return null;
+                input.Release(gamepad.buttonSouth);
+                yield return null;
+                Assert.That(SoundwellUiLocalization.Language, Is.EqualTo(SoundwellUiLocalization.English));
+                Assert.That(pauseLanguage.GetComponentInChildren<Text>().text, Is.EqualTo("Language: English"));
+                SoundwellSmokeHost.CaptureStoryCanvas(pauseLanguage.GetComponentInParent<Canvas>(),
+                    "m01-opening-pause-language-en");
+
                 Button dialogueLog = NamedButton(memorial, "Story pause dialogue log");
                 EventSystem.current.SetSelectedGameObject(dialogueLog.gameObject);
                 input.Press(gamepad.buttonSouth);
@@ -513,6 +548,11 @@ namespace Rpg.Tests.Editor
                     SoundwellAudioBus.ToggleMuted();
                 if (!string.IsNullOrEmpty(originalLanguage))
                     SoundwellUiLocalization.SetLanguage(originalLanguage);
+                if (hadSavedLanguage)
+                    PlayerPrefs.SetString(languageKey, savedLanguage);
+                else
+                    PlayerPrefs.DeleteKey(languageKey);
+                PlayerPrefs.Save();
                 if (inputReady && input != null)
                     input.TearDown();
             }

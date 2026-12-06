@@ -78,14 +78,14 @@ namespace Rpg.Soundwell
             var buttonSize = new Vector2(320f, 38f);
             ResumeButton = SoundwellUiTheme.CreateButton(card, "Story pause continue", new Vector2(0f, 42f),
                 buttonSize, 20, out resumeLabel);
-            languageButton = SoundwellUiTheme.CreateButton(card, "Story pause language", new Vector2(0f, -2f),
-                buttonSize, 20, out languageLabel);
-            audioButton = SoundwellUiTheme.CreateButton(card, "Story pause audio", new Vector2(0f, -46f),
+            audioButton = SoundwellUiTheme.CreateButton(card, "Story pause audio", new Vector2(0f, -2f),
                 buttonSize, 20, out audioLabel);
-            textSpeedButton = SoundwellUiTheme.CreateButton(card, "Story pause text speed", new Vector2(0f, -90f),
+            textSpeedButton = SoundwellUiTheme.CreateButton(card, "Story pause text speed", new Vector2(0f, -46f),
                 buttonSize, 20, out textSpeedLabel);
-            logButton = SoundwellUiTheme.CreateButton(card, "Story pause dialogue log", new Vector2(0f, -134f),
+            logButton = SoundwellUiTheme.CreateButton(card, "Story pause dialogue log", new Vector2(0f, -90f),
                 buttonSize, 20, out logLabel);
+            languageButton = SoundwellUiTheme.CreateButton(card, "Story pause language", new Vector2(0f, -134f),
+                buttonSize, 20, out languageLabel);
             ExitButton = SoundwellUiTheme.CreateButton(card, "Story pause return", new Vector2(0f, -178f),
                 buttonSize, 20, out exitLabel);
             heading.alignment = detail.alignment = resumeLabel.alignment = languageLabel.alignment =
@@ -377,12 +377,12 @@ namespace Rpg.Soundwell
             logButton.gameObject.SetActive(!confirming);
             ((RectTransform)ExitButton.transform).anchoredPosition =
                 new Vector2(0f, confirming ? -27f : -178f);
-            Link(ResumeButton, ExitButton, confirming ? ExitButton : languageButton);
-            Link(languageButton, ResumeButton, audioButton);
-            Link(audioButton, languageButton, textSpeedButton);
+            Link(ResumeButton, ExitButton, confirming ? ExitButton : audioButton);
+            Link(audioButton, ResumeButton, textSpeedButton);
             Link(textSpeedButton, audioButton, logButton);
-            Link(logButton, textSpeedButton, ExitButton);
-            Link(ExitButton, confirming ? ResumeButton : logButton, ResumeButton);
+            Link(logButton, textSpeedButton, languageButton);
+            Link(languageButton, logButton, ExitButton);
+            Link(ExitButton, confirming ? ResumeButton : languageButton, ResumeButton);
         }
 
         private void FocusResume()

@@ -144,9 +144,12 @@ namespace Rpg.Tests.Editor
                 Button audio = Find("Story pause audio");
                 var label = language.GetComponentInChildren<Text>();
                 Assert.That(label.text, Is.EqualTo("Language: English"));
-                Assert.That(resume.FindSelectableOnDown(), Is.SameAs(language));
-                Assert.That(language.FindSelectableOnDown(), Is.SameAs(audio));
-                Assert.That(audio.FindSelectableOnUp(), Is.SameAs(language));
+                Button dialogueLog = Find("Story pause dialogue log");
+                Button exit = Find("Story pause return");
+                Assert.That(resume.FindSelectableOnDown(), Is.SameAs(audio));
+                Assert.That(dialogueLog.FindSelectableOnDown(), Is.SameAs(language));
+                Assert.That(language.FindSelectableOnDown(), Is.SameAs(exit));
+                Assert.That(exit.FindSelectableOnUp(), Is.SameAs(language));
                 foreach (Button button in new[] { resume, language, audio,
                              Find("Story pause text speed"), Find("Story pause dialogue log"),
                              Find("Story pause return") })
