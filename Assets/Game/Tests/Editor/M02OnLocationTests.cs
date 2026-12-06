@@ -324,9 +324,11 @@ namespace Rpg.Tests.Editor
                 Rect column = ChoiceColumn(M02HarborTown.MaxChoicesAt(M02HarborPlace.HarborOffice));
                 Button[] topics = Enumerable.Range(0, 4).Select(desk.GetActionButton).ToArray();
                 Button[] rows = topics.Concat(new[] { desk.LeaveButton }).ToArray();
-                AssertAnswersInColumn(authored, box, column, "M02 harbor desk choice panel", rows, 5);
-                Assert.That(Relative(authored, desk.LeaveButton.transform).yMax,
-                    Is.LessThan(Relative(authored, topics[3].transform).yMin), "The way out is the last row.");
+                var deskPager = desk.Dialogue.GetComponent<SoundwellDialoguePager>();
+                Assert.That(deskPager, Is.Not.Null);
+                Assert.That(deskPager.HasMorePages, Is.True, "The full English opening must paginate.");
+                AssertAnswersInColumn(authored, box, ChoiceColumn(1), "M02 harbor desk choice panel",
+                    new[] { desk.LeaveButton }, 5);
                 AssertInBox(authored, box, desk.Dialogue.transform, desk.StageIcon.transform);
                 AssertCastInFreeBand(world, new[] { player, hanQiao }, box, nameplate, column, "harbor office");
                 // The opening carries Han Qiao's abacus and the Mirror Bay warrant.
@@ -357,10 +359,19 @@ namespace Rpg.Tests.Editor
                 desk.LayoutForViewportAspect(960f / 2134f);
                 AssertCastInFreeBand(world, new[] { player, hanQiao }, box, nameplate, column,
                     "harbor office portrait", width: 960, height: 2134);
-                AssertAnswersInColumn(authored, box, column, "M02 harbor desk choice panel", rows, 5);
+                Assert.That(deskPager.HasMorePages, Is.True, "The Chinese opening still has unread pages.");
+                AssertAnswersInColumn(authored, box, ChoiceColumn(1), "M02 harbor desk choice panel",
+                    new[] { desk.LeaveButton }, 5);
                 AssertInBox(authored, box, desk.Dialogue.transform, desk.StageIcon.transform);
                 SoundwellSmokeHost.CaptureWorldWithCanvas(world, deskCanvas,
                     "m02-harbor-office-on-location-portrait-zh", 960, 2134);
+                deskPager.FinishAll();
+                Assert.That(deskPager.HasMorePages, Is.False);
+                AssertAnswersInColumn(authored, box, column, "M02 harbor desk choice panel", rows, 5);
+                Assert.That(Relative(authored, desk.LeaveButton.transform).yMax,
+                    Is.LessThan(Relative(authored, topics[3].transform).yMin), "The way out is the last row.");
+                SoundwellSmokeHost.CaptureWorldWithCanvas(world, deskCanvas,
+                    "m02-harbor-office-on-location-portrait-choices-zh", 960, 2134);
                 SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
                 desk.LayoutForViewportAspect(21f / 9f);
                 AssertCastInFreeBand(world, new[] { player, hanQiao }, box, nameplate, column,
@@ -376,6 +387,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(desk.Dialogue.text, Does.Contain("mortgaged"),
                     "The box shows Han Qiao's answer to the topic just raised.");
                 Assert.That(desk.Dialogue.text, Does.Not.Contain("abacus"));
+                deskPager.FinishAll();
                 AssertAnswersInColumn(authored, box, column, "M02 harbor desk choice panel",
                     rows.Where(t => t.gameObject.activeSelf).ToArray(), 5);
                 Assert.That(rows.Count(t => t.gameObject.activeSelf), Is.EqualTo(4));
