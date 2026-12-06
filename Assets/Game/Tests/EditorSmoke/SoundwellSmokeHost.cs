@@ -987,6 +987,9 @@ namespace Rpg.Soundwell
             Press(trial);
             Require(trial.PlayerPosition.y < 3.0f && trial.PlayerPosition.y > 2.3f,
                 "The north inner wall must physically block leaving through the top.");
+            Require(!trial.AtSurveyor && !trial.HasSurveyorClue && trial.GateOpen &&
+                ShowsPrompt(trial, "Find the surveyor inside the soundwell."),
+                "Between inner-room interactions, the live rescue prompt must not point back to the bell or reset.");
             Capture(trial, "06-inner-room-physics-bounds");
             Press(trial, Vector2.down);
             for (var wait = Until(() => trial.PlayerPosition.y <= 0.0f,

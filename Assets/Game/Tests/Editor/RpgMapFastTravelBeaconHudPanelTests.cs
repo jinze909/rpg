@@ -80,17 +80,34 @@ namespace Rpg.Tests.Editor
         public void FastTravelBeaconHudPanel_RebuiltRowsKeepSelectionAndCloseRestoresOutsideFocus()
         {
             var root = new GameObject("BeaconSelectionRoot");
-            var previousSystem = EventSystem.current;
-            var eventObject = new GameObject("BeaconSelectionEvents", typeof(EventSystem));
+            var system = EventSystem.current;
+            GameObject eventObject = null;
+            GameObject previousSelection = system != null ? system.currentSelectedGameObject : null;
+            bool manuallyRegistered = false;
             var outside = new GameObject("BeaconOutsideAction", typeof(RectTransform), typeof(Button));
             try
             {
-                var system = eventObject.GetComponent<EventSystem>();
+                if (system == null)
+                {
+                    eventObject = new GameObject("BeaconSelectionEvents", typeof(EventSystem));
+                    system = eventObject.GetComponent<EventSystem>();
+                    // EditMode can construct this component without dispatching OnEnable.
+                    // Register through its normal lifecycle rather than assigning current
+                    // to an instance the EventSystem does not know about.
+                    if (EventSystem.current == null)
+                    {
+                        typeof(EventSystem).GetMethod("OnEnable",
+                            System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)
+                            .Invoke(system, null);
+                        manuallyRegistered = true;
+                    }
+                }
+                Assert.That(EventSystem.current, Is.SameAs(system));
                 using (var boot = new RpgMapSceneBootstrapper(
                     initialMapId: RpgWorldMapId.RedSaltHarbor, overrideTileSlices: new Sprite[] { null }))
                 using (var panel = new RpgMapFastTravelBeaconHudPanel(root.transform, boot))
                 {
-                    EventSystem.current = system;
+                    Assert.That(EventSystem.current, Is.SameAs(system));
                     system.SetSelectedGameObject(outside);
                     const string marker = "rsh.salt-market";
                     var host = boot.Driver.Facade.Session.Host;
@@ -119,9 +136,15 @@ namespace Rpg.Tests.Editor
             }
             finally
             {
-                EventSystem.current = previousSystem;
+                if (system != null && EventSystem.current == system)
+                    system.SetSelectedGameObject(previousSelection);
+                if (manuallyRegistered && system != null)
+                    typeof(EventSystem).GetMethod("OnDisable",
+                        System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)
+                        .Invoke(system, null);
                 UnityEngine.Object.DestroyImmediate(outside);
-                UnityEngine.Object.DestroyImmediate(eventObject);
+                if (eventObject != null)
+                    UnityEngine.Object.DestroyImmediate(eventObject);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }

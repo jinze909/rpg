@@ -78,7 +78,7 @@ namespace Rpg.Editor
             ("hint.surveyor_marked", "Upper plank marked. The surveyor is still trapped; brace it before he can cross.", "上层踏板已经标明，但测路人仍被困住；先加固才能通过。"),
             ("hint.surveyor_ask", "[G / RB] Ask the surveyor which plank can carry someone.", "[G / RB] 问测路人哪块踏板能够承重。"),
             ("hint.gate_escort", "Escort the surveyor through the open gate to RETREAT.", "带测路人穿过已开启的闸门，前往撤退点。"),
-            ("hint.gate_open", "Gate open: cross into the soundwell inner room.", "闸门已开：进入声井内室。"),
+            ("hint.gate_open", "Gate open. Find the surveyor inside the soundwell.", "闸门已开。到内室寻找测路人。"),
             ("hint.gate_lure_open", "[G / RB] Open the gate while the beast follows the side bell.", "野兽追着侧铃时，[G / RB] 开启闸门。"),
             ("hint.gate_claw_route", "Move the bell to the SIDE STAND and draw the beast away to open this gate.", "将铜铃搬到侧边铃架，引开野兽后再开启闸门。"),
             ("hint.gate_search", "The beast guards this gate. Look for evidence of what draws its attention.", "野兽守着这道闸门。找找能引起它注意的线索。"),

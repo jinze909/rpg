@@ -44,6 +44,7 @@ namespace Rpg.Soundwell
         private int pagedFontSize;
         private Font pagedFont;
         private int page;
+        private int readingAnchor;
         private float pageShownAt;
         private bool revealedAll;
 
@@ -275,6 +276,7 @@ namespace Rpg.Soundwell
             else if (HasMorePages)
             {
                 page++;
+                readingAnchor = OffsetAtPage(page);
                 pageShownAt = Time.unscaledTime;
                 revealedAll = TypingSpeed <= 0f;
             }
@@ -308,6 +310,7 @@ namespace Rpg.Soundwell
         {
             Sync();
             page = Mathf.Max(0, pages.Count - 1);
+            readingAnchor = OffsetAtPage(pages.Count);
             revealedAll = true;
             Render();
             PageTurned?.Invoke();
@@ -355,18 +358,20 @@ namespace Rpg.Soundwell
                 pagedFont != pageText.font)
             {
                 bool sameText = paged == source.text;
+                string oldPage = CurrentPage;
                 paged = source.text;
                 pagedSize = size;
                 pagedFontSize = pageText.fontSize;
                 pagedFont = pageText.font;
                 Paginate();
                 if (!sameText)
+                    readingAnchor = 0;
+                page = sameText ? PageContaining(readingAnchor) : 0;
+                if (!sameText || oldPage != CurrentPage)
                 {
-                    page = 0;
                     pageShownAt = Time.unscaledTime;
                     revealedAll = TypingSpeed <= 0f || string.IsNullOrEmpty(paged);
                 }
-                page = Mathf.Clamp(page, 0, Mathf.Max(0, pages.Count - 1));
                 if (!sameText)
                 {
                     Render();
@@ -709,6 +714,37 @@ namespace Rpg.Soundwell
             // A page never starts with blank lines.
             for (int i = 0; i < pages.Count; i++)
                 pages[i] = pages[i].TrimStart('\n');
+        }
+
+        // Splitting can drop whitespace at page boundaries, but never other
+        // characters. Anchor to the last page the reader deliberately entered,
+        // not to the temporary page index or a second resize could drift.
+        private static int PrintCharacterCount(string text)
+        {
+            int count = 0;
+            foreach (char c in text)
+                if (!char.IsWhiteSpace(c))
+                    count++;
+            return count;
+        }
+
+        private int OffsetAtPage(int index)
+        {
+            int offset = 0;
+            for (int i = 0; i < index && i < pages.Count; i++)
+                offset += PrintCharacterCount(pages[i]);
+            return offset;
+        }
+
+        private int PageContaining(int offset)
+        {
+            for (int i = 0; i < pages.Count; i++)
+            {
+                offset -= PrintCharacterCount(pages[i]);
+                if (offset < 0)
+                    return i;
+            }
+            return Mathf.Max(0, pages.Count - 1);
         }
 
         // Words keep their leading space; text without spaces (CJK) breaks
