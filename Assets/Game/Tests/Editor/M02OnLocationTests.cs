@@ -586,7 +586,11 @@ namespace Rpg.Tests.Editor
                 // Isolate the real stage camera with its normal URP crop,
                 // rather than inferring native bars from the logical crop.
                 SoundwellSmokeHost.CaptureWorldWithNativePixelCrop(world,
-                    "m02-qi-que-night-native-urpcrop-320x800", 320, 800);
+                    "m02-qi-que-night-native-fill-320x800", 320, 800, requirePictureAtVerticalEdges: true);
+                // Return to landscape in the same session to catch a stuck
+                // portrait profile after a display rotation or target change.
+                SoundwellSmokeHost.CaptureWorldWithNativePixelCrop(world,
+                    "m02-qi-que-night-native-landscape-640x360", 640, 360, requirePictureAtVerticalEdges: true);
 
                 night.LayoutForViewportAspect(16f / 9f);
                 box = AssertDarkPanel(authored, "M02 Qi Que dialogue box");
