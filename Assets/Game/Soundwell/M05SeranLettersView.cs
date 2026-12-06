@@ -37,6 +37,8 @@ namespace Rpg.Soundwell
         /// <summary>Reads the courier scene and the letters a page at a time.</summary>
         public SoundwellDialoguePager Pager => pager;
         public Text Dialogue => dialogue;
+        /// <summary>The place title, or whoever speaks on the page.</summary>
+        public Text Heading => heading;
         public Button TakeButton => takeButton;
         public Button LeaveButton => leaveButton;
         public Button ReadPacketButton => readPacketButton;

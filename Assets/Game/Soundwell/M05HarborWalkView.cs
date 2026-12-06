@@ -40,6 +40,8 @@ namespace Rpg.Soundwell
         /// <summary>Reads each overheard conversation a page at a time.</summary>
         public SoundwellDialoguePager Pager => pager;
         public Text Dialogue => dialogue;
+        /// <summary>The place title, or whoever speaks on the page.</summary>
+        public Text Heading => heading;
         public Button AdvanceButton => advance;
         public RectTransform Panel => panel;
         public Image SpeakerPortrait => speakerPortrait;
