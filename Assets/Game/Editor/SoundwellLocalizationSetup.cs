@@ -119,6 +119,7 @@ namespace Rpg.Editor
             ("m04.fog.result.hull_scraped", "The hull scraped rock", "船底擦过礁石"),
             ("m04.fog.result.lost_bearing", "Lost bearing; listen again or slow and sound", "方向听错了；再听一次，或者减速测深"),
             ("m04.fog.helm.focus", "Call and listen", "叫一声，听回声"),
+            ("m04.fog.helm.replay", "Replay sound", "重听声音"),
             ("m04.fog.helm.port", "Turn port", "向左舷避让"),
             ("m04.fog.helm.hold", "Hold course", "保持航向"),
             ("m04.fog.helm.starboard", "Turn starboard", "向右舷避让"),

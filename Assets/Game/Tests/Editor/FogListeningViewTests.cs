@@ -41,6 +41,18 @@ namespace Rpg.Tests.Editor
                     "Faint sound cannot leak the hidden port bearing via stereo pan.");
                 Assert.That(view.CueAudioLowPass.cutoffFrequency, Is.LessThan(1000f));
                 Assert.That(leg.RemainingFocus, Is.EqualTo(1));
+                Assert.That(view.ReplayButton.gameObject.activeInHierarchy, Is.True);
+                Assert.That(view.ContinueButton.gameObject.activeSelf, Is.False);
+                Assert.That(view.ReplayButton.GetComponentInChildren<Text>().text, Is.EqualTo("Replay sound"));
+                AudioClip faint = source.clip;
+                view.ReplayButton.onClick.Invoke();
+                Assert.That(source.clip, Is.SameAs(faint));
+                Assert.That(source.panStereo, Is.Zero);
+                Assert.That(view.CueAudioLowPass.cutoffFrequency, Is.LessThan(1000f));
+                Assert.That(leg.CurrentStep, Is.Zero);
+                Assert.That(leg.RemainingFocus, Is.EqualTo(1));
+                Assert.That(leg.HullIntegrity, Is.EqualTo(2));
+                SoundwellSmokeHost.CaptureStoryCanvas(root.GetComponentInChildren<Canvas>(), "m04-fog-replay-faint-en");
 
                 view.FocusButton.onClick.Invoke();
                 Assert.That(leg.RemainingFocus, Is.Zero);
@@ -51,6 +63,13 @@ namespace Rpg.Tests.Editor
                 SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
                 Assert.That(source.clip, Is.SameAs(identified),
                     "Switching language must not replay/regenerate the same sound.");
+                Assert.That(view.ReplayButton.GetComponentInChildren<Text>().text, Is.EqualTo("重听声音"));
+                view.ReplayButton.onClick.Invoke();
+                Assert.That(source.clip, Is.SameAs(identified));
+                Assert.That(source.panStereo, Is.LessThan(-0.5f));
+                Assert.That(leg.CurrentStep, Is.Zero);
+                Assert.That(leg.RemainingFocus, Is.Zero);
+                SoundwellSmokeHost.CaptureStoryCanvas(root.GetComponentInChildren<Canvas>(), "m04-fog-replay-identified-zh");
 
                 view.SlowButton.onClick.Invoke();
                 Assert.That(leg.CurrentStep, Is.EqualTo(1));
@@ -66,6 +85,9 @@ namespace Rpg.Tests.Editor
 
                 view.HoldButton.onClick.Invoke();
                 Assert.That(leg.Succeeded, Is.True);
+                Assert.That(view.ReplayButton.gameObject.activeSelf, Is.False);
+                Assert.That(view.ContinueButton.gameObject.activeInHierarchy, Is.True);
+                view.ReplayButton.onClick.Invoke();
                 Assert.That(source.clip, Is.Null,
                     "Completed voyages cannot keep playing the previous fog clue.");
                 Assert.That(leg.HullIntegrity, Is.EqualTo(2),
