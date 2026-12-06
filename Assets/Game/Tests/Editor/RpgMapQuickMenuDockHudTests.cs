@@ -179,8 +179,13 @@ namespace Rpg.Tests.Editor
                     var label = button.GetComponentInChildren<Text>();
                     var actual = label.cachedTextGenerator;
                     var settings = label.GetGenerationSettings(label.rectTransform.rect.size);
+                    // Unity's dynamic text generator reports the selected
+                    // size in real output pixels. Compare unclipped text at
+                    // the equivalent logical size, not at one quarter of it.
+                    int physicalFont = actual.fontSizeUsedForBestFit;
+                    Assert.That(physicalFont, Is.GreaterThanOrEqualTo(10), button.name);
                     settings.resizeTextForBestFit = false;
-                    settings.fontSize = actual.fontSizeUsedForBestFit > 0 ? actual.fontSizeUsedForBestFit : label.fontSize;
+                    settings.fontSize = Mathf.RoundToInt(physicalFont / settings.scaleFactor);
                     settings.verticalOverflow = VerticalWrapMode.Overflow;
                     var corners = new Vector3[4];
                     label.rectTransform.GetWorldCorners(corners);
