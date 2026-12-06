@@ -134,6 +134,9 @@ namespace Rpg.Tests.Editor
         public void AuthoredWhitewaterBrazierRendersLiveSmokeAboveTheProp()
         {
             var root = new GameObject("Whitewater smoke render test");
+            // The runtime smoke director is a separate root. Parenting the world
+            // under the test director makes the recursion guard reject every prop.
+            var smokeRoot = new GameObject("Whitewater smoke director test");
             WhitewaterCrossingWorld world = null;
             try
             {
@@ -142,7 +145,7 @@ namespace Rpg.Tests.Editor
                 var props = world.WorldRoot.GetComponentsInChildren<SpriteRenderer>(true)
                     .Where(r => r.gameObject.name == "Whitewater prop brazier").ToArray();
                 Assert.That(props, Is.Not.Empty, "Exercise the authored prologue scene.");
-                var emitter = root.AddComponent<RpgLiveChimneyAndBrazierSmokePlumesOverhaul>();
+                var emitter = smokeRoot.AddComponent<RpgLiveChimneyAndBrazierSmokePlumesOverhaul>();
                 var scan = typeof(RpgLiveChimneyAndBrazierSmokePlumesOverhaul).GetMethod(
                     "ScanSceneForSmokeSources", System.Reflection.BindingFlags.Instance |
                     System.Reflection.BindingFlags.NonPublic);
@@ -180,6 +183,7 @@ namespace Rpg.Tests.Editor
             finally
             {
                 world?.Dispose();
+                Object.DestroyImmediate(smokeRoot);
                 Object.DestroyImmediate(root);
                 RpgLiveChimneyAndBrazierSmokePlumesOverhaul.ReleaseCachedSprites();
             }
