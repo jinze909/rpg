@@ -9,6 +9,86 @@ namespace Rpg.Tests.Editor
     public sealed class RpgMapFourRegionWaypointGuidanceE2ETests
     {
         [Test]
+        public void ATrackedQuestShowsOneWorldBeaconAndSwitchingMapsClearsIt()
+        {
+            var root = new GameObject("world quest beacon");
+            var cameraObject = new GameObject("waypoint evidence camera");
+            var camera = cameraObject.AddComponent<Camera>();
+            camera.orthographic = true;
+            camera.orthographicSize = 4f;
+            camera.clearFlags = CameraClearFlags.SolidColor;
+            camera.backgroundColor = Color.black;
+            camera.transform.position = new Vector3(0f, 0f, -10f);
+            var driver = root.AddComponent<RpgMapRuntimeDriver>();
+            driver.FollowCamera = camera;
+            try
+            {
+                driver.Initialize(RpgWorldMapId.Soundwell);
+                var host = driver.Facade.Session.Host;
+                bool closeEnough = host.TryPlaceAtWalkablePosition(new Vector2(224.5f, 672.5f));
+                for (int y = -2; y <= 2 && !closeEnough; y++)
+                    for (int x = -2; x <= 2 && !closeEnough; x++)
+                        closeEnough = host.TryPlaceAtWalkablePosition(new Vector2(224.5f + x, 672.5f + y));
+                Assert.That(closeEnough, Is.True, "Use an actual nearby walkable tile.");
+                driver.TickFrame(Vector2.zero, 0.02f);
+                Assert.That(root.GetComponentInChildren<RpgLiveQuestWaypointBeaconOverhaul>(), Is.Null);
+                var before = CaptureWorld(camera, "map-tracked-quest-nearby-before");
+                Assert.That(host.Tracker.TrySetTrackedQuest("q.sw.check-rope-rig"), Is.True);
+                driver.TickFrame(Vector2.zero, 0.02f);
+                var effect = root.GetComponentInChildren<RpgLiveQuestWaypointBeaconOverhaul>();
+                Assert.That(effect, Is.Not.Null);
+                Assert.That(effect.WaypointPosition, Is.EqualTo(new Vector3(224.5f, 672.5f, 0f)));
+                effect.AdvanceBeacon(0.18f);
+                var after = CaptureWorld(camera, "map-tracked-quest-nearby-beacon");
+                if (before != null && after != null)
+                {
+                    Assert.That(before, Is.Not.EqualTo(after),
+                        "The pin must be visible in the real world camera.");
+                }
+                driver.TickFrame(Vector2.zero, 0.02f);
+                Assert.That(root.GetComponentsInChildren<RpgLiveQuestWaypointBeaconOverhaul>(), Has.Length.EqualTo(1));
+                Assert.That(driver.SwitchMap(RpgWorldMapId.MineCamp), Is.True);
+                Assert.That(effect.HasActiveWaypoint, Is.False);
+            }
+            finally
+            {
+                driver.Shutdown();
+                UnityEngine.Object.DestroyImmediate(cameraObject);
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        private static byte[] CaptureWorld(Camera camera, string name)
+        {
+            if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null)
+                return null;
+            var active = RenderTexture.active;
+            var target = RenderTexture.GetTemporary(960, 540, 24);
+            var image = new Texture2D(960, 540, TextureFormat.RGB24, false);
+            var prior = camera.targetTexture;
+            try
+            {
+                camera.targetTexture = target;
+                camera.Render();
+                RenderTexture.active = target;
+                image.ReadPixels(new Rect(0, 0, 960, 540), 0, 0);
+                image.Apply();
+                byte[] png = image.EncodeToPNG();
+                const string folder = "artifacts/p0/story";
+                System.IO.Directory.CreateDirectory(folder);
+                System.IO.File.WriteAllBytes(System.IO.Path.Combine(folder, name + ".png"), png);
+                return png;
+            }
+            finally
+            {
+                camera.targetTexture = prior;
+                RenderTexture.active = active;
+                RenderTexture.ReleaseTemporary(target);
+                UnityEngine.Object.DestroyImmediate(image);
+            }
+        }
+
+        [Test]
         public void AllFourRegions_WaypointGuidancePrefersLiveCacheAndShortcutStateAndTracksLandmarks()
         {
             int verifiedRegions = 0;
