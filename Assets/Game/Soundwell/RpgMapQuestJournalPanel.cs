@@ -552,7 +552,13 @@ namespace Rpg.Soundwell
             Fit();
         }
 
-        private void OnEnable() => Fit();
+        private void OnEnable()
+        {
+            Canvas.preWillRenderCanvases += Fit;
+            Fit();
+        }
+
+        private void OnDisable() => Canvas.preWillRenderCanvases -= Fit;
         private void OnRectTransformDimensionsChange() => Fit();
 
         private void Fit()
@@ -560,6 +566,17 @@ namespace Rpg.Soundwell
             if (panel == null)
                 return;
             Vector2 viewport = ((RectTransform)transform).rect.size;
+            // Camera-presented canvases can keep their old display rect until
+            // the camera renders. Use the output target itself for that case.
+            var canvas = GetComponent<Canvas>();
+            if (canvas != null && canvas.renderMode == RenderMode.ScreenSpaceCamera &&
+                canvas.worldCamera != null && canvas.worldCamera.targetTexture != null)
+            {
+                RenderTexture output = canvas.worldCamera.targetTexture;
+                Rect view = canvas.worldCamera.rect;
+                float scale = Mathf.Max(0.0001f, canvas.scaleFactor);
+                viewport = new Vector2(output.width * view.width, output.height * view.height) / scale;
+            }
             if (viewport.x <= 0f || viewport.y <= 0f)
                 return;
             Vector2 size = new Vector2(

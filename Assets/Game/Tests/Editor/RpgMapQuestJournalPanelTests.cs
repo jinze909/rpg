@@ -90,10 +90,12 @@ namespace Rpg.Tests.Editor
             camera.enabled = false;
             try
             {
+                // Set the camera target before presenting the Canvas, as a
+                // camera switch may initially retain the Editor display rect.
+                camera.targetTexture = portrait;
                 canvas.renderMode = RenderMode.ScreenSpaceCamera;
                 canvas.worldCamera = camera;
                 canvas.planeDistance = 1f;
-                camera.targetTexture = portrait;
                 Canvas.ForceUpdateCanvases();
                 LayoutRebuilder.ForceRebuildLayoutImmediate(scroll.content);
                 Assert.That(panelRect.rect.width, Is.EqualTo(296f).Within(0.1f));
@@ -103,7 +105,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(scroll.viewport.anchorMax.y, Is.LessThan(tabs.anchorMin.y));
                 Assert.That(((RectTransform)firstRow.Find("ActionButton")).rect.width, Is.EqualTo(64f).Within(0.1f));
 
-                SaveJournalPortrait(camera, portrait);
+                SaveJournalPortrait(camera, portrait, panelRect);
                 camera.targetTexture = desktop;
                 Canvas.ForceUpdateCanvases();
                 Assert.That(panelRect.rect.width, Is.EqualTo(640f).Within(0.1f));
@@ -121,7 +123,7 @@ namespace Rpg.Tests.Editor
             }
         }
 
-        private static void SaveJournalPortrait(Camera camera, RenderTexture portrait)
+        private static void SaveJournalPortrait(Camera camera, RenderTexture portrait, RectTransform panel)
         {
             if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null)
                 return;
@@ -134,6 +136,14 @@ namespace Rpg.Tests.Editor
             try
             {
                 camera.Render();
+                var bounds = new Vector3[4];
+                panel.GetWorldCorners(bounds);
+                var lower = camera.WorldToViewportPoint(bounds[0]);
+                var upper = camera.WorldToViewportPoint(bounds[2]);
+                Assert.That(lower.x, Is.GreaterThanOrEqualTo(0f));
+                Assert.That(upper.x, Is.LessThanOrEqualTo(1f));
+                Assert.That(lower.y, Is.GreaterThanOrEqualTo(0f));
+                Assert.That(upper.y, Is.LessThanOrEqualTo(1f));
                 RenderTexture.active = portrait;
                 pixels.ReadPixels(new Rect(0f, 0f, portrait.width, portrait.height), 0, 0);
                 pixels.Apply();
