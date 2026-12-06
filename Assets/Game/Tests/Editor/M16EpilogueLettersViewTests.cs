@@ -229,17 +229,17 @@ namespace Rpg.Tests.Editor
                     // Read RC-01 Chen Yan's letter and verify ZH/EN content + next button advances to ST-02.
                     view.ReadNextLetterButton.onClick.Invoke();
                     Assert.That(view.LastReadLetter, Is.EqualTo(M16DeliveredLettersFlags.RC01ChenYan));
-                    Assert.That(view.Body.text, Does.Contain("RC-01 砚叔来信"));
+                    Assert.That(view.Body.text, Does.Contain("砚叔来信"));
                     Assert.That(readLabel.text, Does.Contain("两盏河灯"));
 
                     SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
-                    Assert.That(view.Body.text, Does.Contain("[RC-01 Chen Yan]"));
+                    Assert.That(view.Body.text, Does.Contain("letter from Chen Yan"));
                     Assert.That(readLabel.text, Does.Contain("River Lanterns"));
 
                     // Read ST-02 River Lanterns letter; RC-02 and RC-05 must remain unfabricated.
                     view.ReadNextLetterButton.onClick.Invoke();
                     Assert.That(view.LastReadLetter, Is.EqualTo(M16DeliveredLettersFlags.ST02RiverLanterns));
-                    Assert.That(view.Body.text, Does.Contain("[ST-02 River Lanterns]"));
+                    Assert.That(view.Body.text, Does.Contain("from the River Lanterns"));
                     Assert.That(view.ReadNextLetterButton.interactable, Is.False);
                     Assert.That(host.Session.LettersRead,
                         Is.EqualTo(M16DeliveredLettersFlags.RC01ChenYan | M16DeliveredLettersFlags.ST02RiverLanterns));

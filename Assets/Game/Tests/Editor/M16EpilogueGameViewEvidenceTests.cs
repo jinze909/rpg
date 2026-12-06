@@ -59,12 +59,12 @@ namespace Rpg.Tests.Editor
 
                 view.ReadNextLetterButton.onClick.Invoke();
                 yield return null;
-                Assert.That(view.Body.text, Does.Contain("RC-01 砚叔来信"));
+                Assert.That(view.Body.text, Does.Contain("砚叔来信"));
                 SoundwellSmokeHost.CaptureStoryCanvas(canvas, "m16-desk-letter-rc01-zh");
 
                 SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
                 yield return null;
-                Assert.That(view.Body.text, Does.Contain("[RC-01 Chen Yan]"));
+                Assert.That(view.Body.text, Does.Contain("letter from Chen Yan"));
                 Assert.That(nextLetterLabel.text, Does.Contain("River Lanterns"));
                 SoundwellSmokeHost.CaptureStoryCanvas(canvas, "m16-desk-letter-rc01-en");
             }

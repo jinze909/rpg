@@ -34,6 +34,10 @@ namespace Rpg.Soundwell
         private readonly M16EpilogueSession session;
         private Action<M16StandingSpot> onStandingSpotSubmitted;
         private M16DeliveredLettersFlags lastReadLetter;
+        // Presentation only: the place the player last walked to, and
+        // whether the register is what lies open on the desk now.
+        private M16WalkStops lastVisitedStop;
+        private bool registerJustReviewed;
         private bool submitting;
         private bool disposed;
         private SoundwellDialoguePager pager;
@@ -125,12 +129,15 @@ namespace Rpg.Soundwell
 
             // The afternoon and its letters are read a page at a time at the
             // body's own size (no best-fit shrinking); the choices wait for
-            // the last page.
-            pager = SoundwellDialoguePager.AttachScene(body, null, null, () =>
+            // the last page. The heading doubles as Shen Li's nameplate.
+            pager = SoundwellDialoguePager.AttachScene(body, heading, null, () =>
             {
                 if (!disposed && !CanvasDestroyed())
                     Refresh();
-            });
+            }, "Shen Li", "沈砾");
+            // Each spoken line gets its own page, so the nameplate turns to
+            // Shen Li while she speaks.
+            pager.SpeakerPages = true;
             pager.HoldChoices(choiceButtons);
             pager.HoldChoices(advanceButton);
 
@@ -168,80 +175,161 @@ namespace Rpg.Soundwell
             switch (session.Phase)
             {
                 case M16Phase.AfternoonWalk:
-                    heading.text = zh ? "M16 · 临潮的一个普通下午" : "M16 · AN ORDINARY AFTERNOON";
-                    body.text = zh
-                        ? "没有任务标记，也没有倒计时。你可以随心走走工坊、祁雀货栈、欧林饭桌与西巷，或随时回屋看桌上的来信。"
-                        : "No quest markers and no timer. Stroll past the workshop, Qi Que's warehouse, Oulin's table, and West Lane, or head to your desk.";
-                    ShowChoice(0, zh ? "去沈砾工坊看「债主」与小七" : "Visit workshop & Xiaoqi",
+                    heading.text = zh ? "临潮 · 一个普通的下午" : "LINCHAO · AN ORDINARY AFTERNOON";
+                    body.text = FormatAfternoonBody(zh);
+                    ShowChoice(0, zh ? "去沈砾的工坊" : "Go to Shen Li's workshop",
                         (session.StopsVisited & M16WalkStops.WorkshopStop) == 0);
-                    ShowChoice(1, zh ? "去货栈看祁雀的紫红印章" : "Visit Qi Que's warehouse",
+                    ShowChoice(1, zh ? "去祁雀的货栈" : "Go to Qi Que's warehouse",
                         (session.StopsVisited & M16WalkStops.QiQueWarehouseStop) == 0);
                     bool oulinDone = (session.StopsVisited & M16WalkStops.OulinDinnerTableStop) != 0;
                     bool westDone = (session.StopsVisited & M16WalkStops.WestLaneAndHarborOfficeStop) != 0;
                     ShowChoice(2,
                         !oulinDone
-                            ? (zh ? "去欧林与蕊亚的小院饭桌" : "Visit Oulin & Ruiya's table")
-                            : (zh ? "去西巷姜婶院与港务署" : "Visit West Lane & harbor office"),
+                            ? (zh ? "去东巷欧林家" : "Go to Oulin's house")
+                            : (zh ? "去西巷和港务署" : "Go to West Lane and the office"),
                         !oulinDone || !westDone);
-                    ShowAdvance(zh ? "回屋看桌上名册与来信" : "Head inside to desk");
+                    ShowAdvance(zh ? "回屋看桌上的信" : "Go home to the desk");
                     FocusFirstInteractable();
                     break;
 
                 case M16Phase.DeskLettersAndRegister:
-                    heading.text = zh ? "M16 · 桌上的来信与名册笔迹" : "M16 · DESK LETTERS & REGISTER";
+                    heading.text = zh ? "桌上的来信" : "LETTERS ON THE DESK";
                     M16DeliveredLettersFlags nextLetter = FindNextUnreadLetter();
                     body.text = FormatDeskBody(nextLetter, zh);
                     bool receivedAnyLetters = session.EligibleLetters != M16DeliveredLettersFlags.None;
                     ShowChoice(0, receivedAnyLetters
                         ? FormatNextLetterButtonLabel(nextLetter, zh)
-                        : (zh ? "尚无来信送到" : "No letters have arrived"),
+                        : (zh ? "还没有信来" : "No letters yet"),
                         nextLetter != M16DeliveredLettersFlags.None);
-                    ShowChoice(1, zh ? "翻看名册页边笔迹" : "Review register notes",
+                    ShowChoice(1, zh ? "翻看名册上的笔迹" : "Read the register notes",
                         !session.DeskRegisterReviewed);
-                    ShowAdvance(zh ? "走出屋门迎傍晚海风" : "Step outside for evening");
+                    ShowAdvance(zh ? "走出屋门" : "Step outside");
                     FocusFirstInteractable();
                     break;
 
                 case M16Phase.FinalStandingAndFadeOut:
-                    heading.text = zh ? "M16 · 最后一个下午" : "M16 · ONE LAST AFTERNOON";
+                    heading.text = zh ? "傍晚的港口" : "EVENING AT THE HARBOR";
                     body.text = FormatClosingBody(zh);
-                    ShowChoice(0, zh ? "在码头边吹吹海风" : "Stand by the pier", !submitting);
-                    ShowChoice(1, zh ? "在石碑前看一会儿夕阳" : "Watch sunset by the stele", !submitting);
-                    ShowChoice(2, zh ? "在工坊门口靠一会儿" : "Lean by the workshop door", !submitting);
+                    ShowChoice(0, zh ? "在码头边吹吹海风" : "Stand by the pier a while", !submitting);
+                    ShowChoice(1, zh ? "就在石碑这儿，看会儿夕阳" : "Watch the sunset by the stele", !submitting);
+                    ShowChoice(2, zh ? "回工坊门口靠一会儿" : "Lean by the workshop door", !submitting);
                     if (!submitting) FocusFirstInteractable();
                     break;
 
                 case M16Phase.Completed:
-                    heading.text = zh ? "M16 · 归来终场已落盘" : "M16 · EPILOGUE COMPLETED";
-                    body.text = zh
-                        ? "海风吹过港口，远处渡船归港。全剧终。"
-                        : "Sea breeze crosses the harbor as the distant ferry returns. Fin.";
+                    heading.text = zh ? "全剧终" : "THE END";
+                    bool shenLiStayed = session.ShenLiWillingToMeet &&
+                        session.ClosingTone != M16RespectAgencyTone.PartedWaysWithClosure &&
+                        session.ClosingTone != M16RespectAgencyTone.ShenLiDeclinedMeeting;
+                    body.text = !shenLiStayed
+                        ? (zh ? "海风吹过港口，远处的渡船归港。\n全剧终。"
+                              : "The sea wind crosses the harbor, and the distant ferry comes home.\nThe end.")
+                        : session.ClosingTone == M16RespectAgencyTone.NeutralMixedExperience
+                            ? (zh ? "你们又站了一会儿。\n全剧终。" : "The two of you stand there a while longer.\nThe end.")
+                            : (zh ? "你跟上去。\n全剧终。" : "You go after her.\nThe end.");
                     break;
             }
             if (pager != null)
                 pager.Sync();
         }
 
+        // The walk itself: the harbor at first, then whichever place the
+        // player last walked to (only that place, so the pager does not
+        // replay the opening after every stop).
+        private string FormatAfternoonBody(bool zh)
+        {
+            switch (lastVisitedStop)
+            {
+                case M16WalkStops.WorkshopStop:
+                    if (session.ShenLiWillingToMeet)
+                    {
+                        return zh
+                            ? "工坊在西街的拐角。门口挂着她的招牌，字是她自己写的，写得很硬。门里那台小绞盘还在吊货。它叫“债主”，转起来吱呀一声，像在催账。\n" +
+                              "墙根底下有人用粉笔写了一个名字，写歪了。是名字的主人自己写上去的。\n" +
+                              "沈砾擦着手出来，看见你，没有停下手里的事。你问她，今天工坊接了什么活。\n" +
+                              "沈砾：“上午的活儿交了。这会儿就缺个人搬凳子。”\n" +
+                              "你去搬了凳子。她看了一眼，没说什么，把一把扳手递给你。你认得它，那是“税务官”。"
+                            : "The workshop sits on the corner of West Street. Her sign hangs over the door, lettered in her own hard, square hand. Inside, the little winch is still hauling cargo. It's called the Collector, and it creaks on every turn like it's calling in a debt.\n" +
+                              "Low on the wall, someone has chalked a name, crooked. Whoever it belongs to wrote it there themselves.\n" +
+                              "Shen Li comes out wiping her hands, sees you, and doesn't stop working. You ask what came in today.\n" +
+                              "Shen Li: \"Morning's job is delivered. Right now I'm short someone to carry stools.\"\n" +
+                              "You carry the stools. She looks, says nothing, and hands you a wrench. You know this one. It's the Tax Collector.";
+                    }
+                    return zh
+                        ? "工坊在西街的拐角。门口挂着她的招牌，字写得很硬。门里的小绞盘吱呀一声，还在吊货。\n" +
+                          "你在街对面站了一会儿。她没有出来，你也没有过去。"
+                        : "The workshop sits on the corner of West Street, her sign over the door in that hard, square hand. Inside, the little winch creaks and keeps hauling.\n" +
+                          "You stand across the street a while. She doesn't come out, and you don't go over.";
+
+                case M16WalkStops.QiQueWarehouseStop:
+                    return zh
+                        ? "货栈的门开着，里面堆着麻袋和木箱。旧桌子上摊着一本账簿，一页一页盖满了商号的印。印泥调错了色，红得发紫。\n" +
+                          "帮工说，刻章那天，掌柜盯着这个颜色看了半夜，最后决定就用它：全港独一份，谁也仿不出来。\n" +
+                          "桌子底下露出半截小木箱，里面装的全是各地最难看的杯子。"
+                        : "The warehouse door stands open on sacks and crates. On an old table lies a ledger, every page stamped with the company seal. The ink was mixed wrong; it comes out a purplish red.\n" +
+                          "The hired hand says that the day the seal was cut, the boss stared at that color half the night, then decided to keep it: the only one like it in the harbor, and nobody can forge it.\n" +
+                          "Under the table sits a small wooden crate full of the ugliest cups from every port.";
+
+                case M16WalkStops.OulinDinnerTableStop:
+                    return zh
+                        ? "欧林家在东边的巷子里，门口晒着鱼干。门上换了一把新锁，门框上有人用粉笔写了个“三分”，又划掉了。\n" +
+                          "饭桌上多摆了一副碗筷。这扇门，不用再从外头反锁了。"
+                        : "Oulin's house is in the east lane, dried fish hanging by the door. There's a new lock on it; someone has chalked \"three points\" on the frame, then crossed it out.\n" +
+                          "The table inside is set with one extra bowl. Nobody has to lock this door from the outside anymore.";
+
+                case M16WalkStops.WestLaneAndHarborOfficeStop:
+                    return zh
+                        ? "西巷里，竹竿上搭了一排被子，太阳晒得被面发烫。窗台上放着那只铁盒。\n" +
+                          "小豆站在石凳上，对着一群更小的孩子，一句一句地教台词。孩子们喊得乱七八糟，小豆跺了一下脚，又教了一遍。\n" +
+                          "港务署那边，窗口前还排着队。账簿上每一笔旁边，都留着让人复核的空格。"
+                        : "In West Lane, a row of quilts hangs over bamboo poles, the covers hot from the sun. The iron box sits on the windowsill.\n" +
+                          "Standing on a stone bench, Xiaodou teaches a crowd of smaller children their lines, one at a time. They shout it all wrong. Xiaodou stamps her foot and teaches it again.\n" +
+                          "Over at the harbor office there's still a line at the window, and beside every entry in the books is a space left for someone to check it.";
+
+                default:
+                    return zh
+                        ? "晴朗的下午。纪念日过去之后的某一天。\n" +
+                          "没有要去的地方，也没有人等着跟你打。你从住处出来，站在巷口，想了一会儿往哪边走。\n" +
+                          "码头上有人在卸货，有人在补网。港务署门口排着领工钱的队，一个一个报自己的名字。轮到其中一个，他报完名字，回头看了一眼身后的人，笑了一下，像是第一次听见自己的名字被这样念出来。"
+                        : "A clear afternoon, some day after the memorial.\n" +
+                          "Nowhere you have to be, and no one waiting to fight you. You step out of your lodging and stand at the mouth of the lane a while, deciding which way to go.\n" +
+                          "On the dock, people unload cargo and mend nets. Outside the harbor office a line waits for wages, each person giving their name in turn. One man says his, glances back at the people behind him, and smiles, as if hearing his name spoken like that for the first time.";
+            }
+        }
+
         private string FormatDeskBody(M16DeliveredLettersFlags nextLetter, bool zh)
         {
-            if (session.EligibleLetters == M16DeliveredLettersFlags.None)
-                return zh ? "桌上暂时没有来信。你仍可翻看名册，或出去吹吹傍晚的海风。"
-                          : "No letters have arrived. You can still review the register or step outside for the evening breeze.";
-            if (lastReadLetter != M16DeliveredLettersFlags.None)
+            bool anyLetters = session.EligibleLetters != M16DeliveredLettersFlags.None;
+            string tail = !anyLetters
+                ? (zh ? "桌上暂时没有来信。" : "No letters have arrived yet.")
+                : nextLetter != M16DeliveredLettersFlags.None
+                    ? (zh ? "桌上还有信没拆。" : "There are still unopened letters on the desk.")
+                    : (zh ? "你把信一封一封叠好，放回桌上。" : "You fold the letters one by one and set them back on the desk.");
+
+            if (registerJustReviewed)
             {
-                string letterText = FormatDeliveredLetterBody(lastReadLetter, zh);
-                string tail = nextLetter != M16DeliveredLettersFlags.None
-                    ? (zh ? "桌上还有未拆的来信。" : "Another delivered letter waits on the desk.")
-                    : (zh ? "桌上已送达的来信均已看清，随时可走出屋门看傍晚海风。"
-                          : "All delivered letters have been read. Step outside whenever ready.");
-                return letterText + "\n" + tail;
+                bool knowsLinSu = (session.EligibleLetters & M16DeliveredLettersFlags.RC01ChenYan) != 0;
+                string register = zh
+                    ? "你翻开那本名册。重要的那几页上，多了一行一行不同人的笔迹。" +
+                      (knowsLinSu ? "砚叔那一页，是林素的字。" : string.Empty) +
+                      "还有些名字旁边写着“下次”，墨迹比别处新。"
+                    : "You open the register. On the pages that matter, there are new lines in different hands." +
+                      (knowsLinSu ? " On Chen Yan's page, the writing is Lin Su's." : string.Empty) +
+                      " Beside some names it still says \"next time,\" the ink fresher than the rest.";
+                return register + "\n" + tail;
             }
 
+            if (!anyLetters)
+                return zh ? "回到屋里，桌上暂时没有来信。你翻开那本名册，有些名字旁边还写着“下次”。"
+                          : "Back inside. No letters have arrived yet. You open the register; beside some names it still says \"next time.\"";
+
+            if (lastReadLetter != M16DeliveredLettersFlags.None)
+                return FormatDeliveredLetterBody(lastReadLetter, zh) + "\n" + tail;
+
             return nextLetter != M16DeliveredLettersFlags.None
-                ? (zh ? "桌上只放着确实寄出并送达的朋友来信，可逐封拆读或翻看名册上的各方笔迹。"
-                      : "Only actually delivered letters from completed tales rest on the desk. Read them or review the register notes.")
-                : (zh ? "桌上送达的信都已读完。随时可出门吹吹傍晚的海风。"
-                      : "You have read all the letters on the desk. Step outside whenever ready.");
+                ? (zh ? "回到屋里，桌上放着寄来的信。你坐下来，一封一封地读。"
+                      : "Back inside, the mail waits on the desk. You sit down and read it, one letter at a time.")
+                : tail;
         }
 
         private string FormatNextLetterButtonLabel(M16DeliveredLettersFlags nextLetter, bool zh)
@@ -260,14 +348,14 @@ namespace Rpg.Soundwell
                         case RC02Resolution.AllowByException:
                             return zh ? "拆读临时通行回执" : "Read the temporary permit";
                         default:
-                            return zh ? "拆读镜湾来信" : "Read the Mirror Bay letter";
+                            return zh ? "拆读镜湾来信" : "Read the letter from Jingwan";
                     }
                 case M16DeliveredLettersFlags.RC05ThirdSquad:
-                    return zh ? "拆读第三班来信" : "Read Third Squad's letter";
+                    return zh ? "拆读第三班来信" : "Read the Third Squad's letter";
                 case M16DeliveredLettersFlags.ST02RiverLanterns:
-                    return zh ? "拆读两盏河灯来信" : "Read River Lanterns letter";
+                    return zh ? "拆读两盏河灯来信" : "Read the River Lanterns letter";
                 default:
-                    return zh ? "已读完全部送达来信" : "All delivered letters read";
+                    return zh ? "信都读完了" : "All the letters are read";
             }
         }
 
@@ -277,74 +365,116 @@ namespace Rpg.Soundwell
             {
                 case M16DeliveredLettersFlags.RC01ChenYan:
                     return zh
-                        ? "【RC-01 砚叔来信】白芦渡水浅平稳，名册账目已按当日约定落定，嘱你保重。"
-                        : "[RC-01 Chen Yan] White Reed Ferry runs calm; the roster settlement holds as agreed.";
+                        ? "白苇渡口，砚叔来信。\n" +
+                          "字不多。渡口今年水浅，船走得稳。两边的家隔着一段路，各过各的日子，谁也没有逼谁。\n" +
+                          "最后一行写着：你也保重。"
+                        : "From White Reed Ferry, a letter from Chen Yan.\n" +
+                          "It's short. The water is low this year and the boat runs steady. The two families live a stretch of road apart, each in their own way; nobody forced anybody.\n" +
+                          "The last line: Take care of yourself, too.";
                 case M16DeliveredLettersFlags.RC02ZhengYuan:
                     switch (session.BorrowedNameLetterResolution)
                     {
                         case RC02Resolution.AdoptAsShiLeng:
                             return zh
-                                ? "【RC-02 石棱来信】屋顶今年一滴雨也没漏。老妇人如今顺口叫我石棱。"
-                                : "[RC-02 Shi Leng] Not one drop came through the roof this year. The old woman calls me Shi Leng now.";
+                                ? "镜湾的棚屋，石棱来信。\n“屋顶的瓦片今年一滴雨也没漏。老人家现在顺口就叫我‘石棱’了。”"
+                                : "From the shacks at Jingwan, a letter from Shi Leng.\n\"Not one drop of rain came through the roof this year. The old woman calls me Shi Leng now without even thinking about it.\"";
                         case RC02Resolution.ExposeImpostor:
                             return zh
-                                ? "【RC-02 伊蕾来信】石棱已回矿区抵债，真亲属的名额没有被占。老妇人常坐在窗边听海。"
-                                : "[RC-02 Yi Lei] Shi Leng returned to the mines to repay his debt. The family's rightful place remains theirs. The old woman often sits by the window and listens to the sea.";
+                                ? "伊蕾来信。\n“石棱已经回矿区抵债。那家人的亲属名额没有被占，还是他们的。老人家常坐在窗边，听海。”"
+                                : "A letter from Yi Lei.\n\"Shi Leng has returned to the mines to work off his debt. The family's place was never taken; it is still theirs. The old woman often sits by the window, listening to the sea.\"";
                         case RC02Resolution.AllowByException:
                             return zh
-                                ? "【RC-02 临时通行回执】信里附着伊蕾签的临时通行备查单；这份单子不算正式户籍。"
-                                : "[RC-02 Temporary permit] Yi Lei signed the attached temporary permit. It is not a permanent household registration.";
+                                ? "镜湾寄来一个信封，里面夹着一张伊蕾签发的临时通行备查单。\n背面是伊蕾的字：“这张能让他们先住下。可这张单子不算正式户籍，要等另行核验。”"
+                                : "An envelope from Jingwan, holding a temporary permit signed by Yi Lei.\nOn the back, in her hand: \"This lets them stay for now. But it is not a permanent household registration; that waits on a separate check.\"";
                         default:
-                            return zh ? "【RC-02 镜湾来信】信已送达。" : "[RC-02 Mirror Bay] A letter was delivered.";
+                            return zh ? "镜湾寄来一封信。" : "A letter from Jingwan.";
                     }
                 case M16DeliveredLettersFlags.RC05ThirdSquad:
                     return zh
-                        ? "【RC-05 第三班来信】山口旧班组与盐粮接济均已按约落定，托过路船带信致谢。"
-                        : "[RC-05 Third Squad] The mountain-pass settlement and supply terms hold; they send word by passing boat.";
+                        ? "钟岭山道，第三班来信，是托过路的船捎来的。\n" +
+                          "一页纸上挤着好几个名字，有的写得端正，有的只按了一个手印。\n" +
+                          "“都按说好的办了。盐和粮，也照约定走着。谢谢。”"
+                        : "From the Zhongling mountain road, a letter from the Third Squad, sent on with a passing boat.\n" +
+                          "Several names crowd one page: some written neatly, some just a thumbprint.\n" +
+                          "\"It all went as agreed. Salt and grain are moving the way we said. Thank you.\"";
                 case M16DeliveredLettersFlags.ST02RiverLanterns:
                     switch (session.LanternLetterBidMode)
                     {
                         case ST02BidMode.IndependentWithSubcontract:
                             return zh
-                                ? "【ST-02 两盏河灯来信】谢枝与闻笙各自署名，各写了自己接到的订单，也写明了分包和维修的边界。"
-                                : "[ST-02 River Lanterns] Xie Zhi and Wen Sheng sign separately, each writing about their own orders and the limits of subcontracting and repairs.";
+                                ? "两盏河灯那边来了两封信，谢枝和闻笙各自署名。\n各写各接到的订单。分包到哪儿，修到哪儿为止，都写得清清楚楚。"
+                                : "Two letters from the River Lanterns; Xie Zhi and Wen Sheng sign separately.\nEach writes about their own orders, and spells out exactly where subcontracting and repairs stop.";
                         case ST02BidMode.JointBidWithWrittenTerms:
                             return zh
-                                ? "【ST-02 两盏河灯来信】有顾客把联名当成什么都免费修。谢枝与闻笙一起拒绝，仍按写明的联标条款办。"
-                                : "[ST-02 River Lanterns] A customer mistook the joint bid for free repairs on anything. Xie Zhi and Wen Sheng refused together and kept to the written terms.";
+                                ? "两盏河灯来信，谢枝和闻笙联名。\n有位顾客把联名当成了“修什么都免费”。两个人一起拒绝了，还是照写明的联标条款办。"
+                                : "A letter from the River Lanterns, signed by Xie Zhi and Wen Sheng together.\nA customer took the joint bid to mean free repairs on anything. They refused together and kept to the written terms.";
                         default:
-                            return zh ? "【ST-02 两盏河灯来信】河埠水闸夜灯照旧点着，邀你得空再访。"
-                                      : "[ST-02 River Lanterns] The lock lanterns still burn at dusk. Visit again when you can.";
+                            return zh ? "两盏河灯来信。\n河埠水闸边的夜灯照旧点着。“得空再来。”"
+                                      : "A letter from the River Lanterns.\nThe lock lanterns still burn at dusk. \"Come again when you can.\"";
                     }
                 default:
                     return string.Empty;
             }
         }
 
+        // The last evening. Shen Li speaks only if she is willing to meet;
+        // what she says follows how the player treated other people's choices.
         private string FormatClosingBody(bool zh)
         {
+            string opening = zh
+                ? "傍晚。你走出屋门，太阳已经很低了，海面上一片金。\n" +
+                  "你走到石碑前。上面那一行旧字还在：“敌军火攻浮桥，第三旅死守桥头，全员殉国。”你站在那儿，看了很久。\n"
+                : "Evening. You step outside. The sun is low, and the sea has gone gold.\n" +
+                  "You walk to the stele. The old line is still there: \"The enemy burned the pontoon bridge. The Third Brigade held the bridgehead; all perished.\" You stand there a long time.\n";
+            string arrives = zh
+                ? "身后有脚步声。是沈砾。她把扳手插在腰间，手上还有油。\n" +
+                  "太阳一点一点沉下去。街巷里的灯一盏一盏亮起来，从码头那头，一直亮到你们身后。\n"
+                : "Footsteps behind you. Shen Li, wrench tucked in her belt, oil still on her hands.\n" +
+                  "The sun sinks a little at a time. Lamps come on along the lanes one by one, from the far end of the dock all the way to the street behind you.\n";
             switch (session.ClosingTone)
             {
                 case M16RespectAgencyTone.RespectedOthersChoices:
-                    return zh
-                        ? "沈砾：「这一路，你没替他们把日子过完。每个人都自己选了路，挺好。天黑了，回去吃饭吧。」选一处站一会儿："
-                        : "Shen Li: 'You let everyone choose their own road. Good. Come eat when dark falls.' Choose where to stand:";
+                    return opening + arrives + (zh
+                        ? "沈砾：“这一路，你没替他们把日子过完。每个人都自己选了路，挺好。”\n" +
+                          "沈砾：“……天黑了，回去吃饭吧。椅子给你留着。”\n" +
+                          "她转身往工坊走。走了两步，停下来，等你。"
+                        : "Shen Li: \"All this way, you didn't live their lives for them. Everyone picked their own road. That's good.\"\n" +
+                          "Shen Li: \"...It's getting dark. Come home and eat. I saved you a chair.\"\n" +
+                          "She starts back toward the workshop, stops after two steps, and waits for you.");
                 case M16RespectAgencyTone.DecidedForOthersOften:
-                    return zh
-                        ? "沈砾：「你这人啊，连别人上哪条船都要替人挑。下回替人拿主意之前，先问一句人家自己想不想。」选一处站一会儿："
-                        : "Shen Li: 'Next time before deciding for someone else, ask what they want first.' Choose where to stand:";
+                    return opening + arrives + (zh
+                        ? "她把扳手插回腰间，偏头看了你一眼。\n" +
+                          "沈砾：“你这人啊，连别人上哪条船都要替人挑。”\n" +
+                          "沈砾：“下回替人拿主意之前，先问一句人家自己想不想。……走吧，进屋吃饭。”\n" +
+                          "她往回走了两步，停下来，等你。"
+                        : "She slides the wrench back into her belt and gives you a sideways look.\n" +
+                          "Shen Li: \"You. You'd even pick which boat other people get on.\"\n" +
+                          "Shen Li: \"Next time, before you decide for someone, ask them what they want. ...Come on. Let's eat.\"\n" +
+                          "She walks two steps, stops, and waits for you.");
                 case M16RespectAgencyTone.PartedWaysWithClosure:
-                    return zh
-                        ? "沈砾把修好的旧物件递还给你：「这件东西修好了，账也清了。往后各走各的路，自己保重。」选一处站一会儿："
-                        : "Shen Li hands back the mended keepsake: 'Fixed, and the ledger is clear. Take care out there.' Choose where to stand:";
+                    return opening + (zh
+                        ? "身后有脚步声。是沈砾。她不是来陪你看海的，是来作最后的交代。\n" +
+                          "她平静地把一件修好的旧物件递还给你。\n" +
+                          "沈砾：“这件东西修好了，账也清了。往后各走各的路。海上风大，自己保重。”\n" +
+                          "她转身走了。太阳一点一点沉下去，街巷里的灯一盏一盏亮起来。"
+                        : "Footsteps behind you. Shen Li. She hasn't come to watch the sea with you; she's come to settle things.\n" +
+                          "She calmly hands back something old of yours, mended.\n" +
+                          "Shen Li: \"It's fixed, and the account is clear. We go our own ways from here. The wind's strong at sea. Take care of yourself.\"\n" +
+                          "She turns and goes. The sun sinks a little at a time, and lamps come on along the lanes one by one.");
                 case M16RespectAgencyTone.NeutralMixedExperience:
-                    return zh
-                        ? "傍晚海风渐起，沈砾站在身旁看着归港的渡船，谁也没再多说旧账。选一处站一会儿："
-                        : "Evening wind rises over the returning ferries beside Shen Li, with no need to tally old scores. Choose where to stand:";
+                    return opening + arrives + (zh
+                        ? "她把扳手往腰间塞了塞。\n" +
+                          "沈砾：“我还想在这儿站一会儿。你呢？”\n" +
+                          "她等你开口。"
+                        : "She pushes the wrench further into her belt.\n" +
+                          "Shen Li: \"I want to stand here a while longer. You?\"\n" +
+                          "She waits for you to answer.");
                 default:
-                    return zh
-                        ? "傍晚海风吹过你所在的港口，远处的渡船缓缓归港。选一处独自站一会儿，为这一程收尾："
-                        : "Evening wind crosses the harbor as distant ferries return. Choose a quiet spot to close the voyage:";
+                    return opening + (zh
+                        ? "太阳一点一点沉下去。海风吹过港口，远处的渡船归港。街巷里的灯一盏一盏亮起来，从码头那头，一直亮到你身后。\n" +
+                          "你还不想回去。"
+                        : "The sun sinks a little at a time. The sea wind crosses the harbor; out on the water, the ferry is coming home. Lamps come on along the lanes one by one, from the far end of the dock all the way to the street behind you.\n" +
+                          "You're not ready to go in yet.");
             }
         }
 
@@ -423,15 +553,25 @@ namespace Rpg.Soundwell
             {
                 case M16Phase.AfternoonWalk:
                     if (index == 0 && session.TryVisitStop(M16WalkStops.WorkshopStop))
+                    {
+                        lastVisitedStop = M16WalkStops.WorkshopStop;
                         Refresh();
+                    }
                     else if (index == 1 && session.TryVisitStop(M16WalkStops.QiQueWarehouseStop))
+                    {
+                        lastVisitedStop = M16WalkStops.QiQueWarehouseStop;
                         Refresh();
+                    }
                     else if (index == 2)
                     {
                         M16WalkStops stop = (session.StopsVisited & M16WalkStops.OulinDinnerTableStop) == 0
                             ? M16WalkStops.OulinDinnerTableStop
                             : M16WalkStops.WestLaneAndHarborOfficeStop;
-                        if (session.TryVisitStop(stop)) Refresh();
+                        if (session.TryVisitStop(stop))
+                        {
+                            lastVisitedStop = stop;
+                            Refresh();
+                        }
                     }
                     break;
 
@@ -442,11 +582,13 @@ namespace Rpg.Soundwell
                         if (next != M16DeliveredLettersFlags.None && session.TryReadLetter(next))
                         {
                             lastReadLetter = next;
+                            registerJustReviewed = false;
                             Refresh();
                         }
                     }
                     else if (index == 1 && session.TryReviewRegisterNotes())
                     {
+                        registerJustReviewed = true;
                         Refresh();
                     }
                     break;
