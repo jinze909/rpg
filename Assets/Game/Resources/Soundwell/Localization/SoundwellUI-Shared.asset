@@ -1487,6 +1487,10 @@ MonoBehaviour:
     m_Key: settings.text_speed.instant
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955267695
+    m_Key: action.gate_already_open
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
