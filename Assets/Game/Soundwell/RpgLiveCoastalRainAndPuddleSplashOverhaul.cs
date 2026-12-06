@@ -31,6 +31,9 @@ namespace Rpg.Soundwell
         private Vector2[] _splashSeeds;
         private float[] _splashPhases;
 
+        private Component _worldRainOwner;
+        private Camera _worldRainCamera;
+        private bool _streaksOnly;
         private float _intensity;
         private float _elapsed;
 
@@ -229,6 +232,8 @@ namespace Rpg.Soundwell
 
         private void HandleSceneLoaded(Scene scene, LoadSceneMode mode)
         {
+            _worldRainOwner = null;
+            _worldRainCamera = null;
             SetRainIntensity(0f);
         }
 
@@ -280,6 +285,45 @@ namespace Rpg.Soundwell
 
         public void SetRainIntensity(float intensity01)
         {
+            _streaksOnly = false;
+            UpdateIntensity(intensity01);
+        }
+
+        // Ground splash placement still requires actual collision/tile ownership.
+        // World weather uses only the screen-space streaks until that is available.
+        public void ApplyCoastalDrizzle(Component owner, Camera camera)
+        {
+            if (owner == null || camera == null || !camera.isActiveAndEnabled)
+            {
+                ReleaseCoastalDrizzle(owner);
+                return;
+            }
+            if (_worldRainOwner == owner && _worldRainCamera == camera && _streaksOnly && _intensity > 0f)
+                return;
+
+            _worldRainOwner = owner;
+            _worldRainCamera = camera;
+            _streaksOnly = true;
+            if (_splashRenderers != null)
+            {
+                foreach (var splash in _splashRenderers)
+                    if (splash != null)
+                        splash.enabled = false;
+            }
+            UpdateIntensity(0.72f);
+        }
+
+        public void ReleaseCoastalDrizzle(Component owner)
+        {
+            if (owner == null || _worldRainOwner != owner)
+                return;
+            _worldRainOwner = null;
+            _worldRainCamera = null;
+            SetRainIntensity(0f);
+        }
+
+        private void UpdateIntensity(float intensity01)
+        {
             _intensity = Mathf.Clamp01(intensity01);
             if (_intensity <= 0.01f)
             {
@@ -294,7 +338,15 @@ namespace Rpg.Soundwell
                 return;
             }
 
-            var cam = Camera.main;
+            if (_streaksOnly &&
+                (_worldRainOwner == null || _worldRainCamera == null || !_worldRainCamera.isActiveAndEnabled))
+            {
+                _worldRainOwner = null;
+                _worldRainCamera = null;
+                SetRainIntensity(0f);
+                return;
+            }
+            var cam = _streaksOnly ? _worldRainCamera : Camera.main;
             Vector3 center = cam != null ? cam.transform.position : Vector3.zero;
             float halfHeight = (cam != null && cam.orthographic) ? Mathf.Max(4f, cam.orthographicSize) : 6f;
             float halfWidth = halfHeight * (cam != null ? Mathf.Max(0.5f, cam.aspect) : 1.77f);
@@ -335,6 +387,9 @@ namespace Rpg.Soundwell
                 float edgeFade = Mathf.Clamp01(Mathf.Min(v, 1f - v) / 0.12f);
                 sr.color = new Color(1f, 1f, 1f, 0.58f * _intensity * edgeFade);
             }
+
+            if (_streaksOnly)
+                return;
 
             for (int i = 0; i < SplashCount; i++)
             {

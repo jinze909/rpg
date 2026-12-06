@@ -117,6 +117,32 @@ namespace Rpg.Soundwell
 
             RpgMapInputFrame frame = PollHardwareInput();
             ProcessInputFrame(frame, Time.deltaTime);
+            SyncCoastalDrizzle(RpgLiveCoastalRainAndPuddleSplashOverhaul.Instance);
+        }
+
+        private void SyncCoastalDrizzle(RpgLiveCoastalRainAndPuddleSplashOverhaul effect)
+        {
+            if (effect == null)
+                return;
+            if (!IsInitialized)
+            {
+                effect.ReleaseCoastalDrizzle(this);
+                return;
+            }
+
+            var driver = _bootstrapper.Driver;
+            var facade = driver.Facade;
+            RpgWorldMapId map = facade.CurrentMapId;
+            bool coast = map == RpgWorldMapId.RedSaltHarbor || map == RpgWorldMapId.WhitewaterCrossing;
+            if (coast && facade.Atmosphere.GetWeather(map) == RpgMapWeatherKind.RainDrizzle)
+                effect.ApplyCoastalDrizzle(this, driver.FollowCamera != null ? driver.FollowCamera : Camera.main);
+            else
+                effect.ReleaseCoastalDrizzle(this);
+        }
+
+        private void OnDisable()
+        {
+            RpgLiveCoastalRainAndPuddleSplashOverhaul.Instance?.ReleaseCoastalDrizzle(this);
         }
 
         private void OnDestroy()
@@ -397,6 +423,7 @@ namespace Rpg.Soundwell
 
         public void Shutdown()
         {
+            RpgLiveCoastalRainAndPuddleSplashOverhaul.Instance?.ReleaseCoastalDrizzle(this);
             _initialized = false;
             _allowWorldHudInput = false;
             if (_ownsWorldInputContext)

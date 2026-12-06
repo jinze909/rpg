@@ -9,6 +9,64 @@ namespace Rpg.Tests.Editor
     public sealed class RpgMapFourRegionPlayModeWeatherAndCampRestE2ETests
     {
         [Test]
+        public void CoastalDrizzleUsesLiveMapWeatherAndDoesNotLeaveSplashOrRainOnDryMaps()
+        {
+            var host = new GameObject("live coastal weather");
+            var cameraHost = new GameObject("map camera");
+            var fxHost = new GameObject("rain effect");
+            var ctrl = host.AddComponent<RpgMapPlayModeController>();
+            var camera = cameraHost.AddComponent<Camera>();
+            camera.orthographic = true;
+            var fx = fxHost.AddComponent<RpgLiveCoastalRainAndPuddleSplashOverhaul>();
+            var sync = typeof(RpgMapPlayModeController).GetMethod("SyncCoastalDrizzle",
+                System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+            Assert.That(sync, Is.Not.Null);
+            try
+            {
+                const RpgWorldMapId coast = RpgWorldMapId.RedSaltHarbor;
+                ctrl.Initialize(overrideMap: coast, followCamera: camera,
+                    saveStorage: new RpgMapInMemorySaveSlotStorage(),
+                    overrideTileSlices: new Sprite[] { null });
+                var driver = ctrl.Bootstrapper.Driver;
+                var weather = driver.Facade.Atmosphere;
+                weather.SetWeather(coast, RpgMapWeatherKind.RainDrizzle);
+                sync.Invoke(ctrl, new object[] { fx });
+                Assert.That(fx.RainIntensity, Is.GreaterThan(0f));
+                fx.AdvanceRain(0.1f, camera.transform.position, 8f, 5f);
+                bool sawStreak = false;
+                foreach (var renderer in fxHost.GetComponentsInChildren<SpriteRenderer>())
+                {
+                    if (renderer.name.Contains("Streak") && renderer.enabled)
+                        sawStreak = true;
+                    if (renderer.name.Contains("Splash"))
+                        Assert.That(renderer.enabled, Is.False);
+                }
+                Assert.That(sawStreak, Is.True);
+
+                weather.SetWeather(coast, RpgMapWeatherKind.Clear);
+                sync.Invoke(ctrl, new object[] { fx });
+                Assert.That(fx.RainIntensity, Is.Zero);
+                foreach (var renderer in fxHost.GetComponentsInChildren<SpriteRenderer>())
+                    Assert.That(renderer.enabled, Is.False);
+
+                weather.SetWeather(coast, RpgMapWeatherKind.RainDrizzle);
+                sync.Invoke(ctrl, new object[] { fx });
+                Assert.That(fx.RainIntensity, Is.GreaterThan(0f));
+                Assert.That(driver.SwitchMap(RpgWorldMapId.MineCamp), Is.True);
+                weather.SetWeather(RpgWorldMapId.MineCamp, RpgMapWeatherKind.GaleStorm);
+                sync.Invoke(ctrl, new object[] { fx });
+                Assert.That(fx.RainIntensity, Is.Zero, "A mine gale is not coastal drizzle.");
+            }
+            finally
+            {
+                ctrl.Shutdown();
+                Object.DestroyImmediate(fxHost);
+                Object.DestroyImmediate(cameraHost);
+                Object.DestroyImmediate(host);
+            }
+        }
+
+        [Test]
         public void AllFourRegions_AmbientForecastRejectsInvalidClockAndRecoversInHud()
         {
             VerifyInvalidClockRecovery(chinese: true);
