@@ -353,6 +353,14 @@ namespace Rpg.Tests.Editor
                     "harbor office 4:3", width: 960, height: 720);
                 SoundwellSmokeHost.CaptureWorldWithCanvas(world, deskCanvas,
                     "m02-harbor-office-on-location-4x3-zh", 960, 720);
+                // 960x2134 is a phone-shaped 9:20 logical canvas at reference width.
+                desk.LayoutForViewportAspect(960f / 2134f);
+                AssertCastInFreeBand(world, new[] { player, hanQiao }, box, nameplate, column,
+                    "harbor office portrait", width: 960, height: 2134);
+                AssertAnswersInColumn(authored, box, column, "M02 harbor desk choice panel", rows, 5);
+                AssertInBox(authored, box, desk.Dialogue.transform, desk.StageIcon.transform);
+                SoundwellSmokeHost.CaptureWorldWithCanvas(world, deskCanvas,
+                    "m02-harbor-office-on-location-portrait-zh", 960, 2134);
                 SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
                 desk.LayoutForViewportAspect(21f / 9f);
                 AssertCastInFreeBand(world, new[] { player, hanQiao }, box, nameplate, column,
@@ -556,6 +564,13 @@ namespace Rpg.Tests.Editor
                 AssertInBox(authored, box, night.Dialogue.transform, night.ProgressButton.transform);
                 SoundwellSmokeHost.CaptureWorldWithCanvas(world, warehouseCanvas,
                     "m02-qi-que-night-on-location-21x9-en", 1260, 540);
+
+                night.LayoutForViewportAspect(960f / 2134f);
+                AssertCastInFreeBand(world, new[] { player, qiQue }, box, nameplate, null,
+                    "Qi Que's warehouse portrait", width: 960, height: 2134);
+                AssertInBox(authored, box, night.Dialogue.transform, night.ProgressButton.transform);
+                SoundwellSmokeHost.CaptureWorldWithCanvas(world, warehouseCanvas,
+                    "m02-qi-que-night-on-location-portrait-en", 960, 2134);
 
                 night.LayoutForViewportAspect(16f / 9f);
                 box = AssertDarkPanel(authored, "M02 Qi Que dialogue box");
