@@ -85,6 +85,21 @@ namespace Rpg.Tests.Editor
                     Assert.That(events.currentSelectedGameObject.name, Is.EqualTo("SaveButton"));
                     Assert.That(panel.Hide(), Is.True);
                     Assert.That(events.currentSelectedGameObject, Is.Null);
+
+                    var opener = new GameObject("OpenSaveBook", typeof(RectTransform), typeof(Button));
+                    opener.transform.SetParent(root.transform, false);
+                    events.SetSelectedGameObject(opener);
+                    Assert.That(panel.Show(), Is.True);
+                    Assert.That(events.currentSelectedGameObject, Is.Not.SameAs(opener));
+                    // A duplicate show call must not record the panel as its own opener.
+                    Assert.That(panel.Show(), Is.True);
+                    Assert.That(panel.Hide(), Is.True);
+                    Assert.That(events.currentSelectedGameObject, Is.SameAs(opener));
+
+                    Assert.That(panel.Show(), Is.True);
+                    opener.GetComponent<Button>().interactable = false;
+                    Assert.That(panel.Hide(), Is.True);
+                    Assert.That(events.currentSelectedGameObject, Is.Null);
                 }
             }
             finally

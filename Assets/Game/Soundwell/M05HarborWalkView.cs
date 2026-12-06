@@ -40,6 +40,8 @@ namespace Rpg.Soundwell
         /// <summary>Reads each overheard conversation a page at a time.</summary>
         public SoundwellDialoguePager Pager => pager;
         public Text Dialogue => dialogue;
+        /// <summary>The place title, or whoever speaks on the page.</summary>
+        public Text Heading => heading;
         public Button AdvanceButton => advance;
         public RectTransform Panel => panel;
         public Image SpeakerPortrait => speakerPortrait;
@@ -118,15 +120,15 @@ namespace Rpg.Soundwell
             advance.onClick.AddListener(Advance);
             // Each conversation is read a page at a time at its authored size
             // (no best-fit shrinking); the advance control waits for it. The
-            // heading is a place title, not a nameplate, so the overheard
-            // speakers stay named in the text.
-            dialogue.resizeTextForBestFit = false;
-            pager = SoundwellDialoguePager.Attach(dialogue);
-            pager.PageTurned += () =>
+            // heading names the place and turns to whoever is overheard.
+            pager = SoundwellDialoguePager.AttachScene(dialogue, heading, null, () =>
             {
                 if (!disposed && !CanvasDestroyed())
                     Refresh();
-            };
+            }, "Miner A", "矿工甲", "Miner B", "矿工乙", "Fisherman", "渔民",
+                "Miner's daughter", "矿工家属");
+            // Each spoken line gets its own page, so the nameplate follows it.
+            pager.SpeakerPages = true;
             pager.HoldChoices(advance);
             LayoutForViewportAspect((float)Mathf.Max(1, Screen.width) /
                 Mathf.Max(1, Screen.height));

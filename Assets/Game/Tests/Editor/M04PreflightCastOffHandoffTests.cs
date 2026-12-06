@@ -876,11 +876,15 @@ namespace Rpg.Tests.Editor
         }
 
         // A held answer waits until the whole conversation has been read:
-        // turn every page first, as a player pressing ▼ would.
+        // turn every page first, as a player pressing ▼ would. In play a
+        // page that is still typing takes one press to finish and one to
+        // turn, and spoken lines each have their own page (nameplate).
         private static void ReadThrough(SoundwellDialoguePager pager)
         {
             if (pager == null) return;
-            for (int turns = 0; turns < 32 && pager.HasMorePages; turns++)
+            pager.Sync();
+            int budget = 2 * pager.PageCount + 2;
+            for (int turns = 0; turns < budget && pager.HasMorePages; turns++)
                 pager.NextButton.onClick.Invoke();
             Assert.That(pager.HasMorePages, Is.False, "The conversation must be readable to its end.");
         }

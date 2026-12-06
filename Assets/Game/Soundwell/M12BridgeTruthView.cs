@@ -253,9 +253,9 @@ namespace Rpg.Soundwell
                               : "Han Qiao says nothing, only draws his ledger a little closer. He knows that once it goes public, his post goes with it.\n") +
                           "Yi Lei: \"A ledger, then: no one forced, nothing hidden; families who ask can consult the verified copies. Most won't come. The ones who do will carry it alone. And the copies you hold, and what you heard with your own ears, come to me for safekeeping.\"\n" +
                           "Yi Lei: \"If you seal it, I keep only what has not been disclosed, and existing relief reviews continue.\"");
-                    ShowChoice(0, zh ? "公开（碑与抚恤重算）" : "Publish it (pensions reopen)", !submitting);
+                    ShowChoice(0, zh ? "公开已核实的材料" : "Publish verified evidence", !submitting);
                     ShowChoice(1, zh ? "设愿知者名册（交出副本）" : "Keep a ledger for those who ask", !submitting);
-                    ShowChoice(2, zh ? "封存（家属照旧过日子）" : "Seal it (the old story stands)", !submitting);
+                    ShowChoice(2, zh ? "封存未公开的材料" : "Seal undisclosed material", !submitting);
                     if (!submitting) FocusFirstInteractable();
                     break;
 

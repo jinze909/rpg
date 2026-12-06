@@ -37,6 +37,8 @@ namespace Rpg.Soundwell
         /// <summary>Reads the courier scene and the letters a page at a time.</summary>
         public SoundwellDialoguePager Pager => pager;
         public Text Dialogue => dialogue;
+        /// <summary>The place title, or whoever speaks on the page.</summary>
+        public Text Heading => heading;
         public Button TakeButton => takeButton;
         public Button LeaveButton => leaveButton;
         public Button ReadPacketButton => readPacketButton;
@@ -85,14 +87,15 @@ namespace Rpg.Soundwell
             continueButton.onClick.AddListener(Complete);
             // The scene and the opened letters are read a page at a time at
             // the authored size (no best-fit shrinking); the decision,
-            // packet and confirm controls wait for the reading.
-            dialogue.resizeTextForBestFit = false;
-            pager = SoundwellDialoguePager.Attach(dialogue);
-            pager.PageTurned += () =>
+            // packet and confirm controls wait for the reading. The heading
+            // names the harbor and turns to the old courier while he speaks.
+            pager = SoundwellDialoguePager.AttachScene(dialogue, heading, null, () =>
             {
                 if (!disposed && !CanvasDestroyed())
                     Refresh();
-            };
+            }, "Old Seran man", "瑟兰老头");
+            // Each spoken line gets its own page, so the nameplate follows it.
+            pager.SpeakerPages = true;
             pager.HoldChoices(takeButton, leaveButton, readPacketButton, continueButton);
             LayoutForViewportAspect((float)Mathf.Max(1, Screen.width) /
                 Mathf.Max(1, Screen.height));

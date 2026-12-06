@@ -298,5 +298,54 @@ namespace Rpg.Tests.Editor
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }
+
+        [Test]
+        public void CourierNameplateNamesTheOldManAndRestoresTheHarborTitleInEnglish() =>
+            CourierNameplateNamesTheOldManAndRestoresTheHarborTitle("en", "Old Seran man", "LETTERS FROM HOME", "Eight.");
+        [Test]
+        public void CourierNameplateNamesTheOldManAndRestoresTheHarborTitleInChinese() =>
+            CourierNameplateNamesTheOldManAndRestoresTheHarborTitle("zh", "瑟兰老头", "八封家书", "八封。");
+
+        private void CourierNameplateNamesTheOldManAndRestoresTheHarborTitle(string language,
+            string speaker, string place, string line)
+        {
+            var root = new GameObject("M05 letters nameplate " + language);
+            M05SeranLettersView view = null;
+            string previousLanguage = SoundwellUiLocalization.Language;
+            try
+            {
+                SoundwellUiLocalization.SetLanguage(language == "zh"
+                    ? SoundwellUiLocalization.Chinese : SoundwellUiLocalization.English);
+                view = new M05SeranLettersView(root.transform, _ => { });
+                SoundwellDialoguePager pager = view.Pager;
+                Assert.That(pager.SpeakerPages, Is.True);
+                Assert.That(pager.CurrentSpeaker, Is.Null, "The quay opens on narration.");
+                Assert.That(view.Heading.text, Does.Contain(place));
+
+                M04QiQueCupTests.TurnToSpeaker(pager, speaker);
+                pager.RevealPage();
+                Assert.That(view.Heading.text, Is.EqualTo(speaker));
+                Assert.That(pager.PageText.text, Does.StartWith("\u201c").Or.StartWith("\""));
+                Assert.That(pager.PageText.text, Does.Contain(line));
+                SoundwellSmokeHost.CaptureStoryCanvas(view.Dialogue.GetComponentInParent<Canvas>(),
+                    "m05-seran-letters-nameplate-" + language);
+
+                // Turning him down opens on your own words (narration), so the
+                // harbor title is back; his answer is under his name again.
+                pager.FinishAll();
+                view.LeaveButton.onClick.Invoke();
+                Assert.That(view.SelectedDecision, Is.EqualTo(M05LetterDecision.LeaveForNextBoat));
+                Assert.That(pager.CurrentSpeaker, Is.Null);
+                Assert.That(view.Heading.text, Does.Contain(place), "Narration restores the harbor title.");
+                M04QiQueCupTests.TurnToSpeaker(pager, speaker);
+                Assert.That(view.Heading.text, Is.EqualTo(speaker));
+            }
+            finally
+            {
+                view?.Dispose();
+                SoundwellUiLocalization.SetLanguage(previousLanguage);
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
     }
 }
