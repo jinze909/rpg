@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
@@ -26,6 +27,8 @@ namespace Rpg.Soundwell
         private readonly RedSaltHarborMapLayout layout;
         private readonly RpgLargeMapChunkRenderer chunkRenderer;
         private readonly RpgMapDecorRenderer decorRenderer;
+        private readonly List<RpgLiveHarborFishermanNetSparkleOverhaul> netSparkleEffects =
+            new List<RpgLiveHarborFishermanNetSparkleOverhaul>();
         private readonly RpgLargeMapExplorerController explorer;
         private readonly RpgLargeMapMinimapAndBeaconHud minimapHud;
         private readonly RpgMapActorVisualBinder heroVisual;
@@ -49,6 +52,8 @@ namespace Rpg.Soundwell
         public RpgLargeMapChunkRenderer ChunkRenderer => chunkRenderer;
         /// <summary>The harbor's houses, stalls and props (Linchao day atlas).</summary>
         public RpgMapDecorRenderer DecorRenderer => decorRenderer;
+        public IReadOnlyList<RpgLiveHarborFishermanNetSparkleOverhaul> NetSparkleEffects =>
+            netSparkleEffects;
         public RpgLargeMapExplorerController Explorer => explorer;
         public RpgLargeMapMinimapAndBeaconHud MinimapHud => minimapHud;
         public RpgMapActorVisualBinder HeroVisual => heroVisual;
@@ -91,6 +96,7 @@ namespace Rpg.Soundwell
             // with the actors and lit like the chunks.
             decorRenderer = RpgMapDecorRenderer.Build(chunkRenderer.RootObject.transform,
                 layout.Decor, RpgStageAtlas.LinchaoTexturePath, RpgStageAtlas.LinchaoDataPath);
+            MountNetSparkleEffects();
             explorer = RpgLargeMapExplorerController.ForRedSaltHarbor(layout);
             // Never trust an old save location without a real, verified M05
             // arrival and a walkable tile from this exact map layout.
@@ -558,6 +564,29 @@ namespace Rpg.Soundwell
                 promptBindingsDirty = true;
         }
 
+        private void MountNetSparkleEffects()
+        {
+            // The authored net_pile is the prop used by the M05 fishermen
+            // mending nets; keep the effect attached to that real map object.
+            foreach (RpgMapDecor item in layout.Decor)
+            {
+                if (!string.Equals(item.Sprite, "net_pile", StringComparison.Ordinal) ||
+                    !decorRenderer.TryGetRenderer(item, out SpriteRenderer netPileRenderer) ||
+                    netPileRenderer == null)
+                    continue;
+
+                RpgLiveHarborFishermanNetSparkleOverhaul effect =
+                    netPileRenderer.GetComponent<RpgLiveHarborFishermanNetSparkleOverhaul>();
+                if (effect == null)
+                    effect = netPileRenderer.gameObject.AddComponent<RpgLiveHarborFishermanNetSparkleOverhaul>();
+
+                effect.SetNetSparkleActive(true, netPileRenderer.transform.position);
+                effect.SetSortingOrders(netPileRenderer.sortingOrder - 1,
+                    netPileRenderer.sortingOrder + 1);
+                netSparkleEffects.Add(effect);
+            }
+        }
+
         private static string FormatTriggerPrompt(string triggerId, bool zh)
         {
             switch (triggerId)
@@ -594,6 +623,9 @@ namespace Rpg.Soundwell
             repairerVisual?.Dispose();
             fisherVisual?.Dispose();
             saltVendorVisual?.Dispose();
+            for (int i = 0; i < netSparkleEffects.Count; i++)
+                netSparkleEffects[i]?.SetDormant();
+            netSparkleEffects.Clear();
             minimapHud?.Dispose();
             decorRenderer?.Dispose();
             chunkRenderer?.Dispose();

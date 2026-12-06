@@ -37,6 +37,82 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void FishingNetDewdropsAttachToAuthoredNetPileAndDisposeWithHarborMap()
+        {
+            var root = new GameObject("M05 fishing net dew map integration");
+            var values = new Dictionary<string, int>();
+            SeedCompletedCrossing(values);
+            Func<string, int> read = Reader(values);
+            Action<string, int> write = (key, value) => values[key] = value;
+            RedSaltHarborExplorationHost host = null;
+            try
+            {
+                host = new RedSaltHarborExplorationHost(root.transform, read, write);
+                RpgMapDecor[] netPiles = host.Layout.Decor
+                    .Where(item => item.Sprite == "net_pile")
+                    .ToArray();
+                RpgMapDecor[] fishRacks = host.Layout.Decor
+                    .Where(item => item.Sprite == "fish_rack")
+                    .ToArray();
+
+                Assert.That(netPiles.Length, Is.EqualTo(1),
+                    "The harbor's single authored net pile is the fishing-net VFX anchor.");
+                Assert.That(fishRacks.Length, Is.GreaterThan(0));
+                Assert.That(host.NetSparkleEffects.Count, Is.EqualTo(netPiles.Length));
+
+                Assert.That(host.DecorRenderer.TryGetRenderer(netPiles[0],
+                    out SpriteRenderer netPileRenderer), Is.True);
+                Assert.That(netPileRenderer, Is.Not.Null);
+
+                RpgLiveHarborFishermanNetSparkleOverhaul effect =
+                    netPileRenderer.GetComponent<RpgLiveHarborFishermanNetSparkleOverhaul>();
+                Assert.That(effect, Is.Not.Null);
+                Assert.That(host.NetSparkleEffects[0], Is.SameAs(effect));
+                Assert.That(effect.transform, Is.SameAs(netPileRenderer.transform));
+                Assert.That(effect.IsNetSparkleActive, Is.True);
+                Assert.That(effect.ActiveDewdropCount,
+                    Is.EqualTo(RpgLiveHarborFishermanNetSparkleOverhaul.DewdropCount));
+                Assert.That(effect.MistHaloRenderer.enabled, Is.True);
+                Assert.That(effect.MistHaloRenderer.transform.parent,
+                    Is.EqualTo(netPileRenderer.transform));
+                Assert.That(effect.MistHaloRenderer.transform.position,
+                    Is.EqualTo(RpgLiveHarborFishermanNetSparkleOverhaul
+                        .QuantizeToPixelGrid(netPileRenderer.transform.position)));
+                Assert.That(effect.MistHaloRenderer.sortingOrder,
+                    Is.EqualTo(netPileRenderer.sortingOrder - 1));
+
+                for (int i = 0; i < effect.DewdropRenderers.Length; i++)
+                {
+                    SpriteRenderer dewdrop = effect.DewdropRenderers[i];
+                    Assert.That(dewdrop, Is.Not.Null);
+                    Assert.That(dewdrop.enabled, Is.True);
+                    Assert.That(dewdrop.sortingOrder,
+                        Is.EqualTo(netPileRenderer.sortingOrder + 1 + i));
+                    Assert.That(dewdrop.transform.position,
+                        Is.EqualTo(RpgLiveHarborFishermanNetSparkleOverhaul
+                            .QuantizeToPixelGrid(dewdrop.transform.position)));
+                }
+
+                Assert.That(host.DecorRenderer.TryGetRenderer(fishRacks[0],
+                    out SpriteRenderer fishRackRenderer), Is.True);
+                Assert.That(fishRackRenderer.GetComponent<RpgLiveHarborFishermanNetSparkleOverhaul>(),
+                    Is.Null, "The effect belongs to the net pile, not the separate fish-drying racks.");
+
+                host.Dispose();
+                Assert.That(host.NetSparkleEffects.Count, Is.Zero);
+                Assert.That(host.DecorRenderer.TryGetRenderer(netPiles[0], out _), Is.False);
+                Assert.That(root.transform.childCount, Is.Zero,
+                    "Disposing the M05 map removes the net VFX with its owning decor.");
+            }
+            finally
+            {
+                host?.Dispose();
+                RpgLiveHarborFishermanNetSparkleOverhaul.ReleaseCachedSprites();
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
         public void M05ResumeRestoresOnlyActuallyWalkedWalkableTileAfterVerifiedLanding()
         {
             var root = new GameObject("M05 position continuity");

@@ -25,7 +25,6 @@ namespace Rpg.Soundwell
             new Vector2( 0.5625f, -0.1250f)
         };
 
-        private static RpgLiveHarborFishermanNetSparkleOverhaul s_instance;
         private static Sprite s_mistHaloSprite;
         private static Sprite s_dewdropGlintSprite;
 
@@ -35,7 +34,6 @@ namespace Rpg.Soundwell
         private float _elapsedSeconds;
         private bool _isActive;
 
-        public static RpgLiveHarborFishermanNetSparkleOverhaul Instance => s_instance;
         public bool IsNetSparkleActive => _isActive;
         public int DewdropRendererCount => DewdropCount;
         public SpriteRenderer MistHaloRenderer => _mistHaloRenderer;
@@ -66,51 +64,13 @@ namespace Rpg.Soundwell
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStaticState()
         {
-            s_instance = null;
             ReleaseCachedSprites();
         }
 
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-        private static void EnsureLiveBootstrap()
+private void Awake()
         {
-            if (!Application.isPlaying)
-            {
-                return;
-            }
-
-            if (s_instance != null)
-            {
-                return;
-            }
-
-            GameObject host = new GameObject(nameof(RpgLiveHarborFishermanNetSparkleOverhaul));
-            DontDestroyOnLoad(host);
-            s_instance = host.AddComponent<RpgLiveHarborFishermanNetSparkleOverhaul>();
-        }
-
-        private void Awake()
-        {
-            if (Application.isPlaying)
-            {
-                if (s_instance != null && s_instance != this)
-                {
-                    Destroy(gameObject);
-                    return;
-                }
-
-                s_instance = this;
-            }
-
             EnsureRenderers();
             SetDormant();
-        }
-
-        private void OnDestroy()
-        {
-            if (s_instance == this)
-            {
-                s_instance = null;
-            }
         }
 
         private void Update()
@@ -169,6 +129,21 @@ namespace Rpg.Soundwell
                         _dewdropRenderers[i].enabled = false;
                     }
                 }
+            }
+        }
+
+        public void SetSortingOrders(int haloSortingOrder, int firstDewdropSortingOrder)
+        {
+            if (_mistHaloRenderer != null)
+                _mistHaloRenderer.sortingOrder = haloSortingOrder;
+
+            if (_dewdropRenderers == null)
+                return;
+
+            for (int i = 0; i < _dewdropRenderers.Length; i++)
+            {
+                if (_dewdropRenderers[i] != null)
+                    _dewdropRenderers[i].sortingOrder = firstDewdropSortingOrder + i;
             }
         }
 
