@@ -119,7 +119,7 @@ namespace Rpg.Tests.Editor
                     Assert.That(label.fontSize / 4f, Is.EqualTo(12f));
                     Assert.That(label.resizeTextMinSize / 4f, Is.EqualTo(11f));
                     Assert.That((rect.anchorMax.y - rect.anchorMin.y) * panel.sizeDelta.y / 4f,
-                        Is.GreaterThan(28f), "Keep two lines at full size with a visible gap.");
+                        Is.GreaterThan(38f), "Keep room for both 11–12px lines and the font's vertical metrics.");
                 }
                 Assert.That(((RectTransform)buttons[2].transform).anchorMin.x,
                     Is.GreaterThan(((RectTransform)buttons[1].transform).anchorMax.x));

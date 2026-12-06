@@ -207,7 +207,9 @@ namespace Rpg.Soundwell
 
             // Keep the live world's bottom reservation; grow upwards from it.
             // The six desktop targets at a 0.25 scale left only 4px glyphs.
-            _panel.sizeDelta = portrait ? new Vector2(1120f, 440f) : new Vector2(680f, 136f);
+            // Two lines at 11–12 output pixels need room for the font's
+            // ascenders, descenders and line spacing, not just its point size.
+            _panel.sizeDelta = portrait ? new Vector2(1120f, 600f) : new Vector2(680f, 136f);
             ResizeLabel(_activeBuffsText, portrait, 0.85f, 0.98f, 0.70f, 0.98f, 18);
             ResizeLabel(_feedbackText, portrait, 0.62f, 0.84f, 0.43f, 0.70f, 18);
 
