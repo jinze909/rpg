@@ -7,7 +7,7 @@ namespace Rpg.Soundwell
     /// Live on-screen exploration lighting atmosphere: 3 soft diagonal pixel-stepped
     /// coastal sunlight shafts and 6 sunlit golden dust motes drifting across the
     /// exploration camera viewport via pooled URP 2D SpriteRenderers.
-    /// Automatically hides on non-exploration scenes and during direct Soundwell combat.
+    /// Uses the visible Linchao town camera during daylight only.
     /// </summary>
     public sealed class RpgLiveCoastalSunlightShaftsAndDustMotesOverhaul : MonoBehaviour
     {
@@ -30,7 +30,6 @@ namespace Rpg.Soundwell
         private float[] _motePhases;
 
         private float _elapsed;
-        private float _statePollTimer;
         private bool _explorationVisible;
 
         public static RpgLiveCoastalSunlightShaftsAndDustMotesOverhaul Instance => s_instance;
@@ -217,7 +216,6 @@ namespace Rpg.Soundwell
 
         private void HandleSceneLoaded(Scene scene, LoadSceneMode mode)
         {
-            _statePollTimer = 0f;
             SetExplorationVisible(false);
         }
 
@@ -269,50 +267,30 @@ namespace Rpg.Soundwell
             }
         }
 
-        private void Update()
+        private void LateUpdate()
         {
-            float dt = Time.deltaTime;
             if (Application.isPlaying)
+                RefreshFromVisibleTown(Time.deltaTime);
+        }
+
+        private void RefreshFromVisibleTown(float deltaTime)
+        {
+            // A trial mover also exists under the Soundwell dungeon host,
+            // while the outdoor town uses its own stage and camera.
+            var town = RpgStageWorld.FindVisibleWorld() as LinchaoSquareWorld;
+            Camera camera = town != null && town.TimeOfDay == LinchaoTimeOfDay.Day
+                ? town.WorldCamera : null;
+            if (camera == null || !camera.orthographic)
             {
-                PollExplorationVisibility(dt);
+                if (_explorationVisible)
+                    SetExplorationVisible(false);
+                return;
             }
 
             if (!_explorationVisible)
-            {
-                return;
-            }
-
-            var cam = Camera.main;
-            Vector3 center = cam != null ? cam.transform.position : Vector3.zero;
-            float halfHeight = (cam != null && cam.orthographic) ? Mathf.Max(4f, cam.orthographicSize) : 6f;
-            float halfWidth = halfHeight * (cam != null ? Mathf.Max(0.5f, cam.aspect) : 1.77f);
-
-            AdvanceAtmosphere(dt, center, halfWidth, halfHeight);
-        }
-
-        private void PollExplorationVisibility(float dt)
-        {
-            _statePollTimer -= dt;
-            if (_statePollTimer > 0f)
-            {
-                return;
-            }
-
-            _statePollTimer = 0.25f;
-            var mover = FindFirstObjectByType<PartyMovement2D>();
-            if (mover == null || !mover.gameObject.activeInHierarchy)
-            {
-                SetExplorationVisible(false);
-                return;
-            }
-
-            var trial = FindFirstObjectByType<TrialFlowController>();
-            bool directBattleActive = trial != null
-                && trial.gameObject.scene == mover.gameObject.scene
-                && trial.DirectCombatStarted
-                && !trial.DirectCombatComplete;
-
-            SetExplorationVisible(!directBattleActive);
+                SetExplorationVisible(true);
+            float halfHeight = camera.orthographicSize;
+            AdvanceAtmosphere(deltaTime, camera.transform.position, halfHeight * camera.aspect, halfHeight);
         }
 
         public void AdvanceAtmosphere(float deltaTime, Vector3 viewportCenter, float halfWidth, float halfHeight)
