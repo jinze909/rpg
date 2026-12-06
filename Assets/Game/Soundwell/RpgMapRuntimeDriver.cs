@@ -23,6 +23,7 @@ namespace Rpg.Soundwell
         private readonly List<string> _recentToasts = new List<string>();
         private RpgMapGrandRuntimeFacade _facade;
         private bool _ownsWorldInputContext;
+        private RpgLiveQuestWaypointBeaconOverhaul _trackedQuestBeacon;
 
         public RpgMapGrandRuntimeFacade Facade => _facade;
         public bool IsInitialized => _facade != null && !_facade.IsDisposed;
@@ -190,6 +191,14 @@ namespace Rpg.Soundwell
                 SoundwellInputAdapter.ReleaseWorldMapContext();
             }
 
+            if (_trackedQuestBeacon != null)
+            {
+                _trackedQuestBeacon.ClearWaypoint();
+                if (Application.isPlaying) Destroy(_trackedQuestBeacon.gameObject);
+                else DestroyImmediate(_trackedQuestBeacon.gameObject);
+                _trackedQuestBeacon = null;
+            }
+
             if (_facade != null)
             {
                 _facade.Dispose();
@@ -249,6 +258,30 @@ namespace Rpg.Soundwell
 
             List<RpgMapWaypointGuidance> top = _facade.GetTopNearbyWaypoints(1);
             LastNearestWaypointReadoutZh = top.Count > 0 ? top[0].HudReadoutZh : string.Empty;
+            SyncTrackedQuestBeacon();
+        }
+
+        private void SyncTrackedQuestBeacon()
+        {
+            var host = _facade.Session.Host;
+            string tracked = host.Tracker.TrackedQuestId;
+            // The HUD can still display nearby suggestions. In-world light
+            // is reserved for an explicitly tracked live quest, never a
+            // suggested nearest landmark, completed task or distant spoiler.
+            if (string.IsNullOrEmpty(tracked) ||
+                !host.Tracker.TryGetWayfindingReading(host.PlayerPosition, out var reading) ||
+                reading.TargetId != tracked || reading.DistanceTiles > 12f)
+            {
+                if (_trackedQuestBeacon != null)
+                    _trackedQuestBeacon.ClearWaypoint();
+                return;
+            }
+
+            Vector3 origin = new Vector3(reading.TargetTile.x + 0.5f, reading.TargetTile.y + 0.5f, 0f);
+            if (_trackedQuestBeacon == null)
+                _trackedQuestBeacon = RpgLiveQuestWaypointBeaconOverhaul.CreateForWorld(transform);
+            if (!_trackedQuestBeacon.HasActiveWaypoint || _trackedQuestBeacon.WaypointPosition != origin)
+                _trackedQuestBeacon.SetWaypointTarget(origin);
         }
     }
 }

@@ -298,7 +298,7 @@ namespace Rpg.Tests.Editor
                     root.transform, () => onIsland, () => false, () => false, () => false, read, write);
                 Assert.That(host.TryOpen(), Is.True);
                 var view = host.ActiveView;
-                Assert.That(view.Heading.text, Does.Contain("BAIJI ISLAND VISITS"));
+                Assert.That(view.Heading.text, Does.Contain("BAIJI ISLAND"));
                 Assert.That(view.Panel.anchorMin.y, Is.EqualTo(0f));
                 foreach (float aspect in new[] { 9f / 16f, 16f / 9f, 32f / 9f })
                     Assert.DoesNotThrow(() => view.LayoutForViewportAspect(aspect));

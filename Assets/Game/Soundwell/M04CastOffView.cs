@@ -213,6 +213,16 @@ namespace Rpg.Soundwell
             if (!TryReadStatus(out M04DepartureRecord? manifest, out bool sailed))
                 return;
 
+            // The final briefing page leaves the button dimmed but still
+            // clickable. A click during typing may reveal the rest of that
+            // briefing, but must never both reveal it and sail the ship.
+            pager.Sync();
+            if (!pager.HasMorePages && pager.IsReading)
+            {
+                pager.Continue();
+                return;
+            }
+
             transitioning = true;
             Refresh();
             try
