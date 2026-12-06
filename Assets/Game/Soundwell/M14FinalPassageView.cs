@@ -116,36 +116,37 @@ namespace Rpg.Soundwell
             holder.transform.SetParent(canvasObject.transform, false);
             panel = (RectTransform)holder.transform;
             panel.anchorMin = panel.anchorMax = new Vector2(0.5f, 0f);
-            panel.sizeDelta = new Vector2(904f, 256f);
-            panel.anchoredPosition = new Vector2(0f, 138f);
+            panel.sizeDelta = new Vector2(904f, 268f);
+            panel.anchoredPosition = new Vector2(0f, 144f);
 
             SoundwellUiTheme.CreatePanel(panel, "M14 final passage border",
-                new Vector2(904f, 256f), new Color(0.56f, 0.62f, 0.50f, 1f));
+                new Vector2(904f, 268f), new Color(0.56f, 0.62f, 0.50f, 1f));
             SoundwellUiTheme.CreatePanel(panel, "M14 final passage backing",
-                new Vector2(900f, 252f), new Color(0.06f, 0.09f, 0.11f, 0.97f));
+                new Vector2(900f, 264f), new Color(0.06f, 0.09f, 0.11f, 0.97f));
             Color ink = new Color(0.93f, 0.89f, 0.81f, 1f);
 
-            heading = SoundwellUiTheme.CreateLabel(panel, 19,
-                new Vector2(0f, 102f), new Vector2(842f, 28f), ink);
+            heading = SoundwellUiTheme.CreateLabel(panel, 21,
+                new Vector2(0f, 108f), new Vector2(842f, 30f), ink);
             heading.alignment = TextAnchor.MiddleLeft;
 
-            body = SoundwellUiTheme.CreateLabel(panel, 15,
-                new Vector2(0f, 38f), new Vector2(842f, 88f), ink);
+            body = SoundwellUiTheme.CreateLabel(panel, 18,
+                new Vector2(0f, 38f), new Vector2(842f, 104f), ink);
             body.alignment = TextAnchor.UpperLeft;
             body.horizontalOverflow = HorizontalWrapMode.Wrap;
 
             var positions = new[]
             {
-                new Vector2(-282f, -72f),
-                new Vector2(0f, -72f),
-                new Vector2(282f, -72f)
+                new Vector2(-282f, -86f),
+                new Vector2(0f, -86f),
+                new Vector2(282f, -86f)
             };
             for (int i = 0; i < 3; i++)
             {
                 int index = i;
                 choiceButtons[i] = SoundwellUiTheme.CreateButton(
                     panel, "M14 final passage choice " + i, positions[i],
-                    new Vector2(272f, 38f), 13, out choiceLabels[i]);
+                    new Vector2(272f, 46f), 16, out choiceLabels[i]);
+                choiceLabels[i].resizeTextMinSize = 14;
                 choiceButtons[i].onClick.AddListener(() => HandleChoiceClick(index));
             }
 
