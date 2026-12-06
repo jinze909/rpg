@@ -332,6 +332,138 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void WalkableHarborSceneOpensOnlyAfterPlayerLandingIsSaved()
+        {
+            var root = new GameObject("M04 to M05 walkable harbor handoff");
+            var values = new Dictionary<string, int>();
+            SeedVerifiedReadyManifest(values);
+            Func<string, int> read = Reader(values);
+            Action<string, int> write = Writer(values);
+            M04ToM05SeaCrossingHost host = null;
+            int sceneOpenCalls = 0, completions = 0, fogFailures = 0;
+            M05LandingReport? sceneLanding = null;
+            Func<bool> openWalkableHarbor = () =>
+            {
+                sceneOpenCalls++;
+                Assert.That(M05LandingFacts.TryRead(read, out M05LandingReport? saved), Is.True);
+                Assert.That(saved.HasValue, Is.True,
+                    "The walkable scene must open only after the observed landing is saved.");
+                sceneLanding = saved;
+                return true;
+            };
+
+            try
+            {
+                Assert.That(M04ToM05SeaCrossingHost.TryOpenWithInteractiveLandingObservation(
+                    root.transform, ClearFogLeg, read, write,
+                    _ => completions++, _ => fogFailures++, openWalkableHarbor, out host), Is.True);
+                Assert.That(host.Stage, Is.EqualTo(M04ToM05SeaCrossingStage.CastOff));
+                Assert.That(sceneOpenCalls, Is.Zero);
+
+                host.CastOffView.CastOffButton.onClick.Invoke();
+                Assert.That(host.Stage, Is.EqualTo(M04ToM05SeaCrossingStage.FogPassage));
+                Assert.That(sceneOpenCalls, Is.Zero);
+
+                host.FogHost.View.HoldButton.onClick.Invoke();
+                host.FogHost.View.ContinueButton.onClick.Invoke();
+                Assert.That(host.Stage, Is.EqualTo(M04ToM05SeaCrossingStage.LandingObservation));
+                Assert.That(sceneOpenCalls, Is.Zero);
+
+                M05LandingObservationView observation = host.LandingObservationView;
+                Assert.That(observation, Is.Not.Null);
+                observation.CrewPlusButton.onClick.Invoke();
+                observation.CrewPlusButton.onClick.Invoke();
+                observation.TenderButton.onClick.Invoke();
+                observation.ReceiverButton.onClick.Invoke();
+                observation.BerthPlusButton.onClick.Invoke();
+                observation.BerthPlusButton.onClick.Invoke();
+                observation.BerthPlusButton.onClick.Invoke();
+                Assert.That(observation.CanConfirm, Is.True);
+
+                observation.ConfirmButton.onClick.Invoke();
+
+                Assert.That(host.Stage, Is.EqualTo(M04ToM05SeaCrossingStage.OuterHarbor));
+                Assert.That(host.LandingObservationView, Is.Null);
+                Assert.That(host.OuterHarborHost, Is.Null,
+                    "The walkable scene owns the harbor; do not also open the card flow.");
+                Assert.That(sceneOpenCalls, Is.EqualTo(1));
+                Assert.That(sceneLanding.HasValue, Is.True);
+                Assert.That(sceneLanding.Value.CrewArrived, Is.EqualTo(2));
+                Assert.That(sceneLanding.Value.ReadyRescueBerths, Is.EqualTo(3));
+                Assert.That(sceneLanding.Value.TenderArrived, Is.True);
+                Assert.That(sceneLanding.Value.ReceiverMet, Is.True);
+                Assert.That(completions, Is.Zero);
+                Assert.That(fogFailures, Is.Zero);
+            }
+            finally
+            {
+                host?.Dispose();
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
+        public void SavedLandingResumesDirectlyIntoWalkableHarborWithoutRepeatingFogOrObservation()
+        {
+            var root = new GameObject("M04 to M05 saved walkable harbor resume");
+            var values = new Dictionary<string, int>();
+            SeedVerifiedReadyManifest(values);
+            Func<string, int> read = Reader(values);
+            Action<string, int> write = Writer(values);
+            var expectedLanding = new M05LandingReport(2, 3, true, true);
+            M04ToM05SeaCrossingHost host = null;
+            int fogFactoryCalls = 0, sceneOpenCalls = 0, completions = 0, fogFailures = 0;
+            M05LandingReport? sceneLanding = null;
+            Func<FogListeningSession> createFogLeg = () =>
+            {
+                fogFactoryCalls++;
+                return ClearFogLeg();
+            };
+            Func<bool> openWalkableHarbor = () =>
+            {
+                sceneOpenCalls++;
+                Assert.That(M05LandingFacts.TryRead(read, out M05LandingReport? saved), Is.True);
+                Assert.That(saved.HasValue, Is.True);
+                sceneLanding = saved;
+                return true;
+            };
+
+            try
+            {
+                Assert.That(M04DepartureFacts.TryMarkSailed(read, write), Is.True);
+                FogListeningSession completedFog = ClearFogLeg();
+                completedFog.ApplyHelmAction(FogHelmAction.HoldCourse);
+                Assert.That(FogListeningFacts.TryRecord(completedFog, write), Is.True);
+                Assert.That(M05LandingFacts.TryRecord(expectedLanding, read, write), Is.True);
+
+                Assert.That(M04ToM05SeaCrossingHost.TryOpenWithInteractiveLandingObservation(
+                    root.transform, createFogLeg, read, write,
+                    _ => completions++, _ => fogFailures++, openWalkableHarbor, out host), Is.True);
+
+                Assert.That(host.Stage, Is.EqualTo(M04ToM05SeaCrossingStage.OuterHarbor));
+                Assert.That(host.CastOffView, Is.Null);
+                Assert.That(host.FogHost, Is.Null);
+                Assert.That(host.LandingObservationView, Is.Null);
+                Assert.That(host.OuterHarborHost, Is.Null);
+                Assert.That(fogFactoryCalls, Is.Zero,
+                    "A saved successful fog passage must not be replayed on resume.");
+                Assert.That(sceneOpenCalls, Is.EqualTo(1));
+                Assert.That(sceneLanding.HasValue, Is.True);
+                Assert.That(sceneLanding.Value.CrewArrived, Is.EqualTo(2));
+                Assert.That(sceneLanding.Value.ReadyRescueBerths, Is.EqualTo(3));
+                Assert.That(sceneLanding.Value.TenderArrived, Is.True);
+                Assert.That(sceneLanding.Value.ReceiverMet, Is.True);
+                Assert.That(completions, Is.Zero);
+                Assert.That(fogFailures, Is.Zero);
+            }
+            finally
+            {
+                host?.Dispose();
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
         public void DelayedTenderAndLeftLettersPassThroughVerbatimWithoutInflatingCapacity()
         {
             var root = new GameObject("M04 to M05 delayed tender");
