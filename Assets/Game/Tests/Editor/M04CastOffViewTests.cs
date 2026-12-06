@@ -30,6 +30,52 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void PointerClickWhileFinalBriefingTypesRevealsItWithoutCastingOff()
+        {
+            var root = new GameObject("M04 cast off while briefing types");
+            var saved = new Dictionary<string, int>();
+            float oldRate = SoundwellDialoguePager.CharactersPerSecond;
+            SoundwellTextSpeedLevel oldSpeed = SoundwellTextSpeed.Current;
+            M04CastOffView view = null;
+            try
+            {
+                ConfirmReady(saved);
+                SoundwellDialoguePager.CharactersPerSecond = 0.01f;
+                SoundwellTextSpeed.Set(SoundwellTextSpeedLevel.Normal);
+                int handoffs = 0;
+                var read = Reader(saved);
+                view = new M04CastOffView(root.transform, read,
+                    (key, value) => saved[key] = value, () => handoffs++);
+                for (int press = 0; press < view.Pager.PageCount * 2 && view.Pager.HasMorePages; press++)
+                    view.Pager.Continue();
+                Assert.That(view.Pager.HasMorePages, Is.False);
+                Assert.That(view.Pager.IsReading, Is.True);
+                Assert.That(view.CastOffButton.IsInteractable(), Is.True);
+
+                var pointer = new UnityEngine.EventSystems.PointerEventData(null)
+                {
+                    button = UnityEngine.EventSystems.PointerEventData.InputButton.Left
+                };
+                view.CastOffButton.OnPointerClick(pointer);
+                Assert.That(view.Pager.IsReading, Is.False,
+                    "The early click finishes the visible briefing.");
+                Assert.That(read(M04DepartureFacts.SailedKey), Is.Zero);
+                Assert.That(handoffs, Is.Zero);
+
+                view.CastOffButton.OnPointerClick(pointer);
+                Assert.That(read(M04DepartureFacts.SailedKey), Is.EqualTo(1));
+                Assert.That(handoffs, Is.EqualTo(1));
+            }
+            finally
+            {
+                view?.Dispose();
+                UnityEngine.Object.DestroyImmediate(root);
+                SoundwellDialoguePager.CharactersPerSecond = oldRate;
+                SoundwellTextSpeed.Set(oldSpeed);
+            }
+        }
+
+        [Test]
         public void CastOffSummaryShowsActualVerifiedRouteBeforeAndAfterDeparture()
         {
             var routes = new[]
