@@ -299,9 +299,14 @@ namespace Rpg.Tests.Editor
             }
         }
 
-        [TestCase("en", "Old Seran man", "LETTERS FROM HOME", "Eight.")]
-        [TestCase("zh", "瑟兰老头", "八封家书", "八封。")]
-        public void CourierNameplateNamesTheOldManAndRestoresTheHarborTitle(string language,
+        [Test]
+        public void CourierNameplateNamesTheOldManAndRestoresTheHarborTitleInEnglish() =>
+            CourierNameplateNamesTheOldManAndRestoresTheHarborTitle("en", "Old Seran man", "LETTERS FROM HOME", "Eight.");
+        [Test]
+        public void CourierNameplateNamesTheOldManAndRestoresTheHarborTitleInChinese() =>
+            CourierNameplateNamesTheOldManAndRestoresTheHarborTitle("zh", "瑟兰老头", "八封家书", "八封。");
+
+        private void CourierNameplateNamesTheOldManAndRestoresTheHarborTitle(string language,
             string speaker, string place, string line)
         {
             var root = new GameObject("M05 letters nameplate " + language);

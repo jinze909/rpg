@@ -51,9 +51,14 @@ namespace Rpg.Tests.Editor
             }
         }
 
-        [TestCase("en", "Courier", "Lu Jun's contact", "LINCHAO · TWO OFFERS AT DAWN")]
-        [TestCase("zh", "随从", "陆钧的联络人", "临潮港 · 黎明的两份善意")]
-        public void DawnNameplateNamesCourierAndContactThenRestoresTheCheck(string language,
+        [Test]
+        public void DawnNameplateNamesCourierAndContactThenRestoresTheCheckInEnglish() =>
+            DawnNameplateNamesCourierAndContactThenRestoresTheCheck("en", "Courier", "Lu Jun's contact", "LINCHAO · TWO OFFERS AT DAWN");
+        [Test]
+        public void DawnNameplateNamesCourierAndContactThenRestoresTheCheckInChinese() =>
+            DawnNameplateNamesCourierAndContactThenRestoresTheCheck("zh", "随从", "陆钧的联络人", "临潮港 · 黎明的两份善意");
+
+        private void DawnNameplateNamesCourierAndContactThenRestoresTheCheck(string language,
             string courier, string contact, string title)
         {
             var root = new GameObject("M04 dock preflight nameplate " + language);

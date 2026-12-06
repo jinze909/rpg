@@ -354,9 +354,14 @@ namespace Rpg.Tests.Editor
             button.onClick.Invoke();
         }
 
-        [TestCase("en", "Miner A", "Miner B", "Miner's daughter", "REPAIR STALL")]
-        [TestCase("zh", "矿工甲", "矿工乙", "矿工家属", "修船摊")]
-        public void OverheardSpeakersTakeTheNameplateAndNarrationRestoresThePlace(string language,
+        [Test]
+        public void OverheardSpeakersTakeTheNameplateAndNarrationRestoresThePlaceInEnglish() =>
+            OverheardSpeakersTakeTheNameplateAndNarrationRestoresThePlace("en", "Miner A", "Miner B", "Miner's daughter", "REPAIR STALL");
+        [Test]
+        public void OverheardSpeakersTakeTheNameplateAndNarrationRestoresThePlaceInChinese() =>
+            OverheardSpeakersTakeTheNameplateAndNarrationRestoresThePlace("zh", "矿工甲", "矿工乙", "矿工家属", "修船摊");
+
+        private void OverheardSpeakersTakeTheNameplateAndNarrationRestoresThePlace(string language,
             string minerA, string minerB, string accuser, string place)
         {
             var root = new GameObject("M05 harbor nameplate " + language);

@@ -256,9 +256,14 @@ namespace Rpg.Tests.Editor
             }
         }
 
-        [TestCase("en", "Xiaodou", "XIAODOU")]
-        [TestCase("zh", "小豆", "小豆的糖人")]
-        public void XiaodouTakesTheNameplateAndNarrationRestoresThePlace(string language,
+        [Test]
+        public void XiaodouTakesTheNameplateAndNarrationRestoresThePlaceInEnglish() =>
+            XiaodouTakesTheNameplateAndNarrationRestoresThePlace("en", "Xiaodou", "XIAODOU");
+        [Test]
+        public void XiaodouTakesTheNameplateAndNarrationRestoresThePlaceInChinese() =>
+            XiaodouTakesTheNameplateAndNarrationRestoresThePlace("zh", "小豆", "小豆的糖人");
+
+        private void XiaodouTakesTheNameplateAndNarrationRestoresThePlace(string language,
             string speaker, string place)
         {
             var root = new GameObject("M04 Xiaodou nameplate " + language);

@@ -321,9 +321,14 @@ namespace Rpg.Tests.Editor
             }
         }
 
-        [TestCase("en", "Shen Li", "Xiaoqi", "Oulin", "UNDERGROUND PUMP HALL", "THE PUMP CREW")]
-        [TestCase("zh", "沈砾", "小七", "欧林", "地下主泵房", "泵房里的人")]
-        public void PumpRoomNameplateFollowsTheCrewAndNarrationRestoresTheHall(string language,
+        [Test]
+        public void PumpRoomNameplateFollowsTheCrewAndNarrationRestoresTheHallInEnglish() =>
+            PumpRoomNameplateFollowsTheCrewAndNarrationRestoresTheHall("en", "Shen Li", "Xiaoqi", "Oulin", "UNDERGROUND PUMP HALL", "THE PUMP CREW");
+        [Test]
+        public void PumpRoomNameplateFollowsTheCrewAndNarrationRestoresTheHallInChinese() =>
+            PumpRoomNameplateFollowsTheCrewAndNarrationRestoresTheHall("zh", "沈砾", "小七", "欧林", "地下主泵房", "泵房里的人");
+
+        private void PumpRoomNameplateFollowsTheCrewAndNarrationRestoresTheHall(string language,
             string shenLi, string xiaoqi, string oulin, string hall, string crew)
         {
             var root = new GameObject("M06 reunion nameplate " + language);
