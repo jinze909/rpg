@@ -2,11 +2,72 @@ using System;
 using NUnit.Framework;
 using Rpg.Soundwell;
 using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.UI;
 
 namespace Rpg.Tests.Editor
 {
     public sealed class RpgMapSaveSlotHudPanelTests
     {
+        [Test]
+        public void SaveBookFocusStartsInThePanelAndDeleteOrOverwriteDefaultsToCancel()
+        {
+            var previous = EventSystem.current;
+            var root = new GameObject("Save book focus path");
+            var events = root.AddComponent<EventSystem>();
+            EventSystem.current = events;
+            try
+            {
+                var storage = new RpgMapInMemorySaveSlotStorage();
+                var manager = new RpgMapSaveSlotManager(storage);
+                var slot = RpgMapSaveSlotId.Slot1;
+                using (var boot = new RpgMapSceneBootstrapper(
+                    initialMapId: RpgWorldMapId.Soundwell, overrideTileSlices: new Sprite[] { null }))
+                using (var panel = new RpgMapSaveSlotHudPanel(root.transform, boot, manager))
+                {
+                    Assert.That(manager.TrySaveSlot(boot, slot, out _, out string error), Is.True, error);
+                    Assert.That(panel.Show(), Is.True);
+                    Assert.That(events.currentSelectedGameObject.name, Is.EqualTo("LoadButton"));
+                    Assert.That(events.currentSelectedGameObject.transform.parent.name, Is.EqualTo("SaveSlotRow_Slot1"));
+                    var key = RpgMapSaveSlotManager.GetStorageKey(slot);
+                    Assert.That(storage.TryRead(key, out string original), Is.True);
+                    var beforeRefresh = events.currentSelectedGameObject;
+                    panel.Refresh();
+                    Assert.That(events.currentSelectedGameObject, Is.Not.SameAs(beforeRefresh));
+                    Assert.That(events.currentSelectedGameObject.name, Is.EqualTo("LoadButton"));
+
+                    Assert.That(panel.TryClickDelete(slot), Is.True);
+                    var cancelDelete = events.currentSelectedGameObject.GetComponent<Button>();
+                    Assert.That(cancelDelete.name, Is.EqualTo("CancelDeleteButton"));
+                    Assert.That(cancelDelete.FindSelectableOnLeft().name, Is.EqualTo("ConfirmDeleteButton"));
+                    Assert.That(cancelDelete.FindSelectableOnDown(), Is.Null);
+                    var canvas = root.transform.Find("MapSaveSlotHudPanel").GetComponent<Canvas>();
+                    SoundwellSmokeHost.CaptureStoryCanvas(canvas, "map-save-book-delete-cancel-focus");
+                    cancelDelete.onClick.Invoke();
+                    Assert.That(events.currentSelectedGameObject.name, Is.EqualTo("DeleteButton"));
+                    Assert.That(manager.InspectSlot(slot).IsOccupied, Is.True);
+
+                    Assert.That(panel.TryClickSave(slot), Is.True);
+                    var cancelOverwrite = events.currentSelectedGameObject.GetComponent<Button>();
+                    Assert.That(cancelOverwrite.name, Is.EqualTo("CancelOverwriteButton"));
+                    Assert.That(cancelOverwrite.FindSelectableOnLeft().name, Is.EqualTo("ConfirmOverwriteButton"));
+                    SoundwellSmokeHost.CaptureStoryCanvas(canvas, "map-save-book-overwrite-cancel-focus");
+                    cancelOverwrite.onClick.Invoke();
+                    Assert.That(storage.TryRead(key, out string unchanged), Is.True);
+                    Assert.That(unchanged, Is.EqualTo(original));
+                    Assert.That(events.currentSelectedGameObject.name, Is.EqualTo("SaveButton"));
+                    Assert.That(panel.Hide(), Is.True);
+                    Assert.That(events.currentSelectedGameObject, Is.Null);
+                }
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(root);
+                if (previous != null)
+                    EventSystem.current = previous;
+            }
+        }
+
         private sealed class ChangingSlotStorage : IRpgMapSaveSlotStorage
         {
             private readonly RpgMapInMemorySaveSlotStorage _inner = new RpgMapInMemorySaveSlotStorage();
