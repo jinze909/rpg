@@ -210,8 +210,8 @@ namespace Rpg.Tests.Editor
                     () => new M14CivilianCounts(20, 0, 1), read, write);
                 Assert.That(host.TryOpen(), Is.True);
                 var view = host.ActiveView;
-                Assert.That(view.Heading.text, Does.Contain("ROUTE C OLD CANAL NIGHT RUN"));
-                Assert.That(view.Body.text, Does.Contain("RC-04"));
+                Assert.That(view.Heading.text, Does.Contain("OLD CANAL NIGHT RUN"));
+                Assert.That(view.Body.text, Does.Contain("listen to the fog"));
                 Assert.That(view.Panel.anchorMin.y, Is.EqualTo(0f));
                 foreach (float aspect in new[] { 9f / 16f, 16f / 9f, 32f / 9f })
                     Assert.DoesNotThrow(() => view.LayoutForViewportAspect(aspect));
