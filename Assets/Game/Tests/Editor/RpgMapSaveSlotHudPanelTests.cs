@@ -13,6 +13,7 @@ namespace Rpg.Tests.Editor
             public string TargetKey;
             public string ReplaceAfterRead;
             public bool ThrowOnRead;
+            public bool ThrowOnWrite;
             public int MutationCount;
             public bool TryRead(string key, out string payload)
             {
@@ -26,8 +27,96 @@ namespace Rpg.Tests.Editor
                 }
                 return found;
             }
-            public void Write(string key, string payload) { MutationCount++; _inner.Write(key, payload); }
+            public void Write(string key, string payload)
+            {
+                if (key == TargetKey && ThrowOnWrite)
+                    throw new InvalidOperationException("slot write unavailable");
+                MutationCount++;
+                _inner.Write(key, payload);
+            }
             public void Delete(string key) { MutationCount++; _inner.Delete(key); }
+        }
+
+        [Test]
+        public void RepeatSaveShowsSealOnlyAfterThePlayerConfirmsAndStorageVerifies()
+        {
+            var root = new GameObject("Live save feedback path");
+            var toastHost = new GameObject("Manual seal harness");
+            string previousLanguage = SoundwellUiLocalization.Language;
+            var instance = typeof(RpgLiveSaveSealAndJournalToastOverhaul).GetField("activeInstance",
+                System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static);
+            Assert.That(instance, Is.Not.Null);
+            object previous = instance.GetValue(null);
+            try
+            {
+                var toast = toastHost.AddComponent<RpgLiveSaveSealAndJournalToastOverhaul>();
+                // EditMode does not run RuntimeInitializeOnLoadMethod. Route the
+                // exact production static call to a real toast component here.
+                instance.SetValue(null, toast);
+                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                var storage = new ChangingSlotStorage();
+                var manager = new RpgMapSaveSlotManager(storage);
+                const RpgMapSaveSlotId slot = RpgMapSaveSlotId.Slot1;
+                using (var boot = new RpgMapSceneBootstrapper(
+                    initialMapId: RpgWorldMapId.Soundwell, overrideTileSlices: new Sprite[] { null }))
+                using (var panel = new RpgMapSaveSlotHudPanel(root.transform, boot, manager))
+                {
+                    Assert.That(panel.Show(), Is.True);
+                    Assert.That(toast.CurrentLabel, Is.Empty);
+                    Assert.That(panel.TryClickSave(slot), Is.True);
+                    toast.StepToast(0.55f);
+                    Assert.That(toast.CurrentLabel, Is.EqualTo("已封存记录"));
+                    Assert.That(toast.IsToastVisible, Is.True);
+                    string key = RpgMapSaveSlotManager.GetStorageKey(slot);
+                    Assert.That(storage.TryRead(key, out string original), Is.True);
+                    var canvas = toastHost.GetComponentInChildren<Canvas>(true);
+                    var label = canvas.GetComponentInChildren<UnityEngine.UI.Text>(true);
+                    Assert.That(label.font, Is.SameAs(Resources.Load<Font>("Soundwell/Fonts/SoundwellChinese")));
+                    Assert.That(label.raycastTarget, Is.False);
+                    Assert.That(canvas.pixelPerfect, Is.True);
+                    Assert.That(canvas.GetComponent<UnityEngine.UI.CanvasScaler>().uiScaleMode,
+                        Is.EqualTo(UnityEngine.UI.CanvasScaler.ScaleMode.ConstantPixelSize));
+                    Assert.That(label.fontSize, Is.GreaterThanOrEqualTo(20));
+                    Canvas.ForceUpdateCanvases();
+                    Assert.That(label.preferredHeight, Is.LessThanOrEqualTo(label.rectTransform.rect.height));
+                    Assert.That(label.preferredWidth, Is.LessThanOrEqualTo(label.rectTransform.rect.width));
+                    SoundwellSmokeHost.CaptureStoryCanvas(canvas, "map-manual-save-seal-confirmed-zh");
+
+                    toast.ClearToast();
+                    Assert.That(panel.TryClickSave(slot), Is.True);
+                    toast.StepToast(0.55f);
+                    Assert.That(toast.IsToastVisible, Is.False, "An unconfirmed overwrite must not show success.");
+                    Assert.That(storage.TryRead(key, out string afterPrompt), Is.True);
+                    Assert.That(afterPrompt, Is.EqualTo(original));
+
+                    storage.TargetKey = key;
+                    storage.ThrowOnWrite = true;
+                    Assert.That(panel.TryClickConfirmOverwrite(), Is.False);
+                    toast.StepToast(0.55f);
+                    Assert.That(toast.IsToastVisible, Is.False, "A failed write must not show success.");
+                    Assert.That(storage.TryRead(key, out string failedWrite), Is.True);
+                    Assert.That(failedWrite, Is.EqualTo(original));
+                    StringAssert.Contains("保存失败", panel.StatusText);
+
+                    storage.ThrowOnWrite = false;
+                    SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                    boot.Driver.Facade.BountyAndSupply.AddSaltSilver(12);
+                    Assert.That(panel.TryClickSave(slot), Is.True);
+                    Assert.That(panel.TryClickConfirmOverwrite(), Is.True);
+                    toast.StepToast(0.55f);
+                    Assert.That(toast.CurrentLabel, Is.EqualTo("Record sealed"));
+                    Assert.That(toast.IsToastVisible, Is.True);
+                    Assert.That(storage.TryRead(key, out string overwritten), Is.True);
+                    Assert.That(overwritten, Is.Not.EqualTo(original));
+                }
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(toastHost);
+                instance.SetValue(null, previous);
+                UnityEngine.Object.DestroyImmediate(root);
+                SoundwellUiLocalization.SetLanguage(previousLanguage);
+            }
         }
 
         [Test]
