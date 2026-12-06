@@ -142,6 +142,8 @@ namespace Rpg.Soundwell
                 return count;
             }
         }
+        protected override bool FillPortraitWorldCamera => true;
+
         public LinchaoTimeOfDay TimeOfDay => timeOfDay;
         /// <summary>Lit lantern lights (poles and strings) at this time of day.</summary>
         public int LanternLightCount => CountLit(true);

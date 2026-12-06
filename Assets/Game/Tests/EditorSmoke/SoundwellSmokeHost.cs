@@ -1973,7 +1973,8 @@ namespace Rpg.Soundwell
         }
 
         /// <summary>Capture the authored world camera without disabling its live URP crop.</summary>
-        public static void CaptureWorldWithNativePixelCrop(RpgStageWorld world, string stage, int width, int height)
+        public static void CaptureWorldWithNativePixelCrop(RpgStageWorld world, string stage, int width, int height,
+            bool requirePictureAtVerticalEdges = false)
         {
             if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null)
                 return;
@@ -2009,8 +2010,28 @@ namespace Rpg.Soundwell
                 RenderTexture.active = target;
                 frame.ReadPixels(new Rect(0, 0, width, height), 0, 0);
                 frame.Apply();
-                Require(frame.GetPixels32().Where((_, i) => i % 59 == 0).Distinct().Take(7).Count() == 7,
+                Color32[] pixels = frame.GetPixels32();
+                Require(pixels.Where((_, i) => i % 59 == 0).Distinct().Take(7).Count() == 7,
                     $"Native crop evidence was blank or incomplete: {stage}");
+                if (requirePictureAtVerticalEdges)
+                {
+                    // Cropping produces entirely black outer rows; the authored
+                    // dusk/night sky clear colour is not (0,0,0). Detect bars,
+                    // not expected dark pixels or paper-thin edge rounding.
+                    bool HasPicture(int row)
+                    {
+                        for (int x = 0; x < width; x++)
+                        {
+                            Color32 pixel = pixels[row * width + x];
+                            if (pixel.r != 0 || pixel.g != 0 || pixel.b != 0)
+                                return true;
+                        }
+                        return false;
+                    }
+                    int inset = Mathf.Min(4, (height - 1) / 2);
+                    Require(HasPicture(inset) && HasPicture(height - 1 - inset),
+                        $"Unexpected black top/bottom bars in the authored viewport: {stage}");
+                }
                 const string directory = "artifacts/p0/story";
                 Directory.CreateDirectory(directory);
                 File.WriteAllBytes(Path.Combine(directory, stage + ".png"), frame.EncodeToPNG());
@@ -2019,9 +2040,10 @@ namespace Rpg.Soundwell
             {
                 camera.targetTexture = previousTarget;
                 camera.rect = previousRect;
+                camera.ResetAspect();
+                world.SnapCameraToFocus();
                 camera.transform.position = previousPosition;
                 camera.orthographicSize = previousSize;
-                camera.ResetAspect();
                 RenderTexture.active = previousActive;
                 RenderTexture.ReleaseTemporary(target);
                 if (Application.isPlaying)

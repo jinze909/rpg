@@ -82,6 +82,7 @@ namespace Rpg.Soundwell
             try
             {
                 canvas = rootObject.GetComponent<Canvas>();
+                // Deliberately use native pixels: a narrow window must not shrink all journal text.
                 canvas.renderMode = RenderMode.ScreenSpaceOverlay;
                 canvas.sortingOrder = 55;
 
@@ -90,7 +91,8 @@ namespace Rpg.Soundwell
                 var panelRect = panelObj.GetComponent<RectTransform>();
                 panelRect.anchorMin = new Vector2(0.5f, 0.5f);
                 panelRect.anchorMax = new Vector2(0.5f, 0.5f);
-                panelRect.sizeDelta = new Vector2(640f, 440f);
+                var responsive = rootObject.AddComponent<RpgMapJournalViewport>();
+                responsive.Bind(panelRect);
                 panelObj.GetComponent<Image>().color = new Color(0.07f, 0.09f, 0.13f, 0.94f);
 
                 var headerObj = new GameObject("HeaderText", typeof(RectTransform), typeof(Text));
@@ -170,6 +172,7 @@ namespace Rpg.Soundwell
                 rowScroll.movementType = ScrollRect.MovementType.Clamped;
                 rowScroll.scrollSensitivity = 24f;
                 rowContainer = contentRect;
+                responsive.BindContent(summaryRect, tabBarRect, rowsRect);
 
                 // This explanatory label is outside the scroll content, so it
                 // never counts as a quest row or intercepts wheel/drag input.
@@ -404,10 +407,10 @@ namespace Rpg.Soundwell
             var labelObj = new GameObject("Label", typeof(RectTransform), typeof(Text));
             labelObj.transform.SetParent(rowObj.transform, false);
             var labelRect = labelObj.GetComponent<RectTransform>();
-            labelRect.anchorMin = new Vector2(0.02f, 0.10f);
-            labelRect.anchorMax = new Vector2(0.77f, 0.90f);
-            labelRect.offsetMin = Vector2.zero;
-            labelRect.offsetMax = Vector2.zero;
+            labelRect.anchorMin = new Vector2(0f, 0.08f);
+            labelRect.anchorMax = new Vector2(1f, 0.92f);
+            labelRect.offsetMin = new Vector2(6f, 0f);
+            labelRect.offsetMax = new Vector2(-78f, 0f);
             var labelText = labelObj.GetComponent<Text>();
             labelText.font = defaultFont;
             labelText.fontSize = 16;
@@ -420,10 +423,10 @@ namespace Rpg.Soundwell
             var btnObj = new GameObject("ActionButton", typeof(RectTransform), typeof(Image), typeof(Button));
             btnObj.transform.SetParent(rowObj.transform, false);
             var btnRect = btnObj.GetComponent<RectTransform>();
-            btnRect.anchorMin = new Vector2(0.79f, 0.10f);
-            btnRect.anchorMax = new Vector2(0.98f, 0.90f);
-            btnRect.offsetMin = Vector2.zero;
-            btnRect.offsetMax = Vector2.zero;
+            btnRect.anchorMin = new Vector2(1f, 0.10f);
+            btnRect.anchorMax = new Vector2(1f, 0.90f);
+            btnRect.offsetMin = new Vector2(-70f, 0f);
+            btnRect.offsetMax = new Vector2(-6f, 0f);
             btnObj.GetComponent<Image>().color = interactable
                 ? new Color(0.24f, 0.30f, 0.38f, 1f)
                 : new Color(0.15f, 0.17f, 0.20f, 1f);
@@ -523,6 +526,81 @@ namespace Rpg.Soundwell
             visible = false;
             ClearRows();
             DestroySafe(rootObject);
+        }
+    }
+
+    // Resize against the actual canvas (including a resized standalone window),
+    // without refreshing rows or resetting their current focus and scroll.
+    [ExecuteAlways]
+    internal sealed class RpgMapJournalViewport : MonoBehaviour
+    {
+        private Canvas journalCanvas;
+        private RectTransform panel;
+        private RectTransform summary;
+        private RectTransform tabs;
+        private RectTransform rows;
+
+        internal void Bind(RectTransform target)
+        {
+            panel = target;
+            journalCanvas = GetComponent<Canvas>();
+            Fit();
+        }
+
+        internal void BindContent(RectTransform summaryText, RectTransform tabBar, RectTransform viewport)
+        {
+            summary = summaryText;
+            tabs = tabBar;
+            rows = viewport;
+            Fit();
+        }
+
+        private void OnEnable()
+        {
+            Canvas.preWillRenderCanvases += Fit;
+            Fit();
+        }
+
+        private void OnDisable() => Canvas.preWillRenderCanvases -= Fit;
+        private void OnRectTransformDimensionsChange() => Fit();
+
+        private void Fit()
+        {
+            if (panel == null)
+                return;
+            Vector2 viewport = ((RectTransform)transform).rect.size;
+            // Camera-presented canvases can keep their old display rect until
+            // the camera renders. Use the output target itself for that case.
+            if (journalCanvas != null && journalCanvas.renderMode == RenderMode.ScreenSpaceCamera &&
+                journalCanvas.worldCamera != null && journalCanvas.worldCamera.targetTexture != null)
+            {
+                RenderTexture output = journalCanvas.worldCamera.targetTexture;
+                Rect view = journalCanvas.worldCamera.rect;
+                float scale = Mathf.Max(0.0001f, journalCanvas.scaleFactor);
+                viewport = new Vector2(output.width * view.width, output.height * view.height) / scale;
+            }
+            if (viewport.x <= 0f || viewport.y <= 0f)
+                return;
+            Vector2 size = new Vector2(
+                Mathf.Clamp(viewport.x - 24f, 1f, 640f),
+                Mathf.Clamp(viewport.y - 24f, 1f, 440f));
+            if (panel.sizeDelta != size)
+                panel.sizeDelta = size;
+
+            // Keep the headline and wrapped summary separate from all three tabs.
+            if (rows != null)
+            {
+                bool narrow = size.x < 480f;
+                SetY(summary, narrow ? 0.71f : 0.76f, 0.85f);
+                SetY(tabs, narrow ? 0.60f : 0.67f, narrow ? 0.70f : 0.75f);
+                SetY(rows, 0.06f, narrow ? 0.58f : 0.65f);
+            }
+        }
+
+        private static void SetY(RectTransform rect, float min, float max)
+        {
+            if (rect.anchorMin.y != min) rect.anchorMin = new Vector2(rect.anchorMin.x, min);
+            if (rect.anchorMax.y != max) rect.anchorMax = new Vector2(rect.anchorMax.x, max);
         }
     }
 

@@ -80,7 +80,7 @@ namespace Rpg.Tests.Editor
                 view.CoverUpButton.onClick.Invoke();
                 Assert.That(view.Step, Is.EqualTo(ST06HomecomingViewStep.PostResolution));
                 Assert.That(view.RemediateCoverUpButton.gameObject.activeSelf, Is.True);
-                Assert.That(view.Body.text, Does.Contain("信誉损失尚未弥补"));
+                Assert.That(view.Body.text, Does.Contain("调不了座高"));
 
                 view.RemediateCoverUpButton.onClick.Invoke();
                 Assert.That(view.RemediateCoverUpButton.gameObject.activeSelf, Is.False);
