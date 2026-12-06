@@ -224,6 +224,12 @@ namespace Rpg.Tests.Editor
                     m16View.StepOutsideButton.onClick.Invoke();
                     m16View.PierButton.onClick.Invoke();
                     Assert.That(finale.TryOpenNextStage(), Is.False);
+                    Assert.That(finale.CurrentStage, Is.EqualTo(ReturnFinaleStage.M16Epilogue));
+                    Assert.That(finale.ActiveM16Host.ActiveView, Is.SameAs(m16View));
+                    m16View.Pager.FinishAll();
+                    Assert.That(m16View.CloseEndingButton.interactable, Is.True);
+                    m16View.CloseEndingButton.onClick.Invoke();
+                    Assert.That(finale.TryOpenNextStage(), Is.False);
                     Assert.That(finale.CurrentStage, Is.EqualTo(ReturnFinaleStage.Completed));
 
                     Assert.That(ReturnStoryLedger.TryBuildSnapshot(read, out var completed), Is.True);

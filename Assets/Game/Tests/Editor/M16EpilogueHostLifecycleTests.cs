@@ -58,6 +58,9 @@ namespace Rpg.Tests.Editor
                 reopenedView.StepOutsideButton.onClick.Invoke();
                 reopenedView.PierButton.onClick.Invoke();
                 Assert.That(host.IsCompleted, Is.True);
+                Assert.That(host.ActiveView, Is.SameAs(reopenedView));
+                reopenedView.Pager.FinishAll();
+                reopenedView.CloseEndingButton.onClick.Invoke();
                 Assert.That(host.ActiveView, Is.Null);
             }
             finally
@@ -97,6 +100,9 @@ namespace Rpg.Tests.Editor
                 reopenedView.StepOutsideButton.onClick.Invoke();
                 reopenedView.SteleButton.onClick.Invoke();
                 Assert.That(host.IsCompleted, Is.True);
+                Assert.That(host.ActiveView, Is.SameAs(reopenedView));
+                reopenedView.Pager.FinishAll();
+                reopenedView.CloseEndingButton.onClick.Invoke();
                 Assert.That(host.ActiveView, Is.Null);
             }
             finally

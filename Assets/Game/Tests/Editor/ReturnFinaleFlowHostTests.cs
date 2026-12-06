@@ -339,7 +339,13 @@ namespace Rpg.Tests.Editor
                     m16View.PierButton.onClick.Invoke();
                     Assert.That(flow.ActiveM16Host.IsCompleted, Is.True);
 
-                    // Completed
+                    // Polling the persisted stage must not close the ending.
+                    Assert.That(flow.TryOpenNextStage(), Is.False);
+                    Assert.That(flow.CurrentStage, Is.EqualTo(ReturnFinaleStage.M16Epilogue));
+                    Assert.That(flow.ActiveM16Host.ActiveView, Is.SameAs(m16View));
+                    m16View.Pager.FinishAll();
+                    m16View.CloseEndingButton.onClick.Invoke();
+
                     Assert.That(flow.TryOpenNextStage(), Is.False);
                     Assert.That(flow.CurrentStage, Is.EqualTo(ReturnFinaleStage.Completed));
                     Assert.That(flow.HasActiveHost, Is.False);

@@ -111,7 +111,8 @@ namespace Rpg.Soundwell
             activeView = new M16EpilogueView(
                 parent,
                 session,
-                HandleStandingSpotSubmitted);
+                HandleStandingSpotSubmitted,
+                HandleEndingDismissed);
             return true;
         }
 
@@ -158,12 +159,18 @@ namespace Rpg.Soundwell
                 abandoned || !IsCurrentView(submittingView, submittingSession))
                 return;
 
-            if (activeView == submittingView)
-            {
-                submittingView.Dispose();
-                activeView = null;
-                openedArrivalSequence = null;
-            }
+            // The committed result is already the session's Completed phase.
+            // Keep this view so the player can read the ending before closing it.
+        }
+
+        private void HandleEndingDismissed(M16EpilogueView endingView)
+        {
+            if (!IsOpenView(endingView, session) || !session.IsCompleted)
+                return;
+
+            activeView = null;
+            openedArrivalSequence = null;
+            endingView.Dispose();
         }
 
         private bool CanOpenView() =>
