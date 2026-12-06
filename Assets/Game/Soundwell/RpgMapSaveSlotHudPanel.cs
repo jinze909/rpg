@@ -41,6 +41,8 @@ namespace Rpg.Soundwell
             new Dictionary<RpgMapSaveSlotId, Button>();
         private readonly Dictionary<RpgMapSaveSlotId, string> _slotRevisions =
             new Dictionary<RpgMapSaveSlotId, string>();
+        private EventSystem _eventSystemBeforeOpen;
+        private GameObject _focusBeforeOpen;
         private bool _visible;
         private bool _disposed;
 
@@ -134,6 +136,13 @@ namespace Rpg.Soundwell
                 return false;
             }
 
+            if (!_visible)
+            {
+                _eventSystemBeforeOpen = EventSystem.current;
+                _focusBeforeOpen = _eventSystemBeforeOpen != null && !OwnsSelection(_eventSystemBeforeOpen)
+                    ? _eventSystemBeforeOpen.currentSelectedGameObject
+                    : null;
+            }
             _visible = true;
             _rootObject.SetActive(true);
             Refresh();
@@ -150,9 +159,9 @@ namespace Rpg.Soundwell
             }
 
             CancelPendingAction();
-            ClearOwnedSelection();
             _visible = false;
             _rootObject.SetActive(false);
+            RestoreOutsideFocus();
             return true;
         }
 
@@ -272,9 +281,9 @@ namespace Rpg.Soundwell
                 return;
             }
 
-            ClearOwnedSelection();
             _disposed = true;
             _visible = false;
+            RestoreOutsideFocus();
             ClearRows();
             DestroySafe(_rootObject);
         }
@@ -380,6 +389,29 @@ namespace Rpg.Soundwell
         {
             GameObject selected = events != null ? events.currentSelectedGameObject : null;
             return selected != null && _rootObject != null && selected.transform.IsChildOf(_rootObject.transform);
+        }
+
+        private void RestoreOutsideFocus()
+        {
+            var system = EventSystem.current;
+            GameObject previous = _focusBeforeOpen;
+            bool sameSystem = system != null && system == _eventSystemBeforeOpen;
+            _focusBeforeOpen = null;
+            _eventSystemBeforeOpen = null;
+            if (system == null || system.alreadySelecting)
+                return;
+
+            // Never override focus already moved by opening a different panel.
+            if (OwnsSelection(system))
+                system.SetSelectedGameObject(null);
+            else if (system.currentSelectedGameObject != null)
+                return;
+
+            if (!sameSystem || previous == null || !previous.activeInHierarchy)
+                return;
+            var selectable = previous.GetComponent<Selectable>();
+            if (selectable == null || (selectable.IsActive() && selectable.IsInteractable()))
+                system.SetSelectedGameObject(previous);
         }
 
         private void ClearOwnedSelection()
