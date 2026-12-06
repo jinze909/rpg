@@ -95,7 +95,7 @@ namespace Rpg.Tests.Editor
                     Assert.That((rect.anchorMax.x - rect.anchorMin.x) * panel.sizeDelta.x / 4f,
                         Is.GreaterThan(43f), buttons[i].name);
                     Assert.That((rect.anchorMax.y - rect.anchorMin.y) * panel.sizeDelta.y / 4f,
-                        Is.GreaterThan(27f), buttons[i].name);
+                        Is.GreaterThan(34f), buttons[i].name);
                     if (i % 4 == 0)
                     {
                         Assert.That(rect.anchorMax.y, Is.LessThan(rowStart));
@@ -108,13 +108,20 @@ namespace Rpg.Tests.Editor
                         Assert.That(rect.anchorMin.y, Is.EqualTo(prev.anchorMin.y));
                     }
                     var text = buttons[i].GetComponentInChildren<Text>();
-                    Assert.That(text.fontSize / 4f, Is.GreaterThanOrEqualTo(8.5f));
+                    Assert.That(text.fontSize / 4f, Is.GreaterThanOrEqualTo(11f));
+                    Assert.That(text.resizeTextMinSize / 4f, Is.GreaterThanOrEqualTo(10f));
                     Assert.That(text.raycastTarget, Is.False);
                 }
                 Assert.That(buttons[0].GetComponentInChildren<Text>().text.Replace("\n", ""),
                     Is.EqualTo(original), "Preserve remapped hardware hints.");
                 if (SystemInfo.graphicsDeviceType != UnityEngine.Rendering.GraphicsDeviceType.Null)
-                    CapturePortraitDock(panel.GetComponentInParent<Canvas>(), buttons);
+                {
+                    var canvas = panel.GetComponentInParent<Canvas>();
+                    CapturePortraitDock(canvas, buttons, "en");
+                    SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                    CapturePortraitDock(canvas, buttons, "zh");
+                    SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                }
                 Assert.That(ctrl.QuickMenuDockHud.TryClickModalButton(RpgMapModalKind.QuestJournal), Is.True);
                 Assert.That(ctrl.QuickMenuDockHud.ActiveHighlightedModal, Is.EqualTo(RpgMapModalKind.QuestJournal));
                 ctrl.QuickMenuDockHud.LayoutForViewportAspect(16f / 9f);
@@ -130,7 +137,7 @@ namespace Rpg.Tests.Editor
             }
         }
 
-        private static void CapturePortraitDock(Canvas canvas, Button[] buttons)
+        private static void CapturePortraitDock(Canvas canvas, Button[] buttons, string locale)
         {
             const int width = 320, height = 800, layer = 31;
             var oldRenderMode = canvas.renderMode;
@@ -197,7 +204,8 @@ namespace Rpg.Tests.Editor
                 const string folder = "artifacts/p0/story";
                 System.IO.Directory.CreateDirectory(folder);
                 System.IO.File.WriteAllBytes(System.IO.Path.Combine(folder,
-                    "map-quick-menu-dock-320x800-soundwell.png"), frame.EncodeToPNG());
+                    locale == "en" ? "map-quick-menu-dock-320x800-soundwell.png" :
+                        "map-quick-menu-dock-320x800-soundwell-zh.png"), frame.EncodeToPNG());
             }
             finally
             {
@@ -352,7 +360,7 @@ namespace Rpg.Tests.Editor
                     foreach (var label in labels)
                     {
                         Assert.AreSame(font, label.font, label.text);
-                        Assert.AreEqual((float)Mathf.Max(1, Screen.width) / Mathf.Max(1, Screen.height) <= 0.75f ? 34 : 16, label.fontSize, label.text);
+                        Assert.AreEqual((float)Mathf.Max(1, Screen.width) / Mathf.Max(1, Screen.height) <= 0.75f ? RpgMapQuickMenuDockHud.PortraitLabelSize : 16, label.fontSize, label.text);
                         Assert.IsFalse(label.raycastTarget, label.text);
                         Assert.GreaterOrEqual(label.rectTransform.rect.height + 1f,
                             label.preferredHeight, label.text);
