@@ -4,6 +4,7 @@ using System.Globalization;
 using System.Text;
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.EventSystems;
 
 namespace Rpg.Soundwell
 {
@@ -98,7 +99,7 @@ namespace Rpg.Soundwell
                 "确认删除", _font, true, ConfirmDelete);
             _cancelDeleteButton = CreateActionButton(modal.transform, "CancelDeleteButton",
                 new Vector2(0.86f, 0.77f), new Vector2(0.96f, 0.85f),
-                "取消", _font, true, CancelPendingAction);
+                "取消", _font, true, CancelFromButton);
             _confirmDeleteButton.gameObject.SetActive(false);
             _cancelDeleteButton.gameObject.SetActive(false);
             _confirmOverwriteButton = CreateActionButton(modal.transform, "ConfirmOverwriteButton",
@@ -106,9 +107,11 @@ namespace Rpg.Soundwell
                 "确认覆盖", _font, true, () => TryClickConfirmOverwrite());
             _cancelOverwriteButton = CreateActionButton(modal.transform, "CancelOverwriteButton",
                 new Vector2(0.86f, 0.77f), new Vector2(0.96f, 0.85f),
-                "取消", _font, true, () => { if (CanInvoke(_cancelOverwriteButton)) CancelPendingAction(); });
+                "取消", _font, true, CancelFromButton);
             _confirmOverwriteButton.gameObject.SetActive(false);
             _cancelOverwriteButton.gameObject.SetActive(false);
+            LinkConfirmationButtons(_confirmDeleteButton, _cancelDeleteButton);
+            LinkConfirmationButtons(_confirmOverwriteButton, _cancelOverwriteButton);
 
             var rowsGo = new GameObject("SaveSlotRows", typeof(RectTransform));
             rowsGo.transform.SetParent(modal.transform, false);
@@ -134,6 +137,8 @@ namespace Rpg.Soundwell
             _visible = true;
             _rootObject.SetActive(true);
             Refresh();
+            if (!OwnsSelection(EventSystem.current))
+                SelectFirstSlotAction();
             return true;
         }
 
@@ -145,6 +150,7 @@ namespace Rpg.Soundwell
             }
 
             CancelPendingAction();
+            ClearOwnedSelection();
             _visible = false;
             _rootObject.SetActive(false);
             return true;
@@ -191,6 +197,9 @@ namespace Rpg.Soundwell
                 return;
             }
 
+            bool restoreFocus = OwnsSelection(EventSystem.current);
+            if (restoreFocus)
+                ClearOwnedSelection();
             CancelPendingAction();
             ClearRows();
 
@@ -251,6 +260,9 @@ namespace Rpg.Soundwell
                     isCorrupted: s.IsCorrupted,
                     capturedId);
             }
+
+            if (restoreFocus)
+                SelectFirstSlotAction();
         }
 
         public void Dispose()
@@ -260,6 +272,7 @@ namespace Rpg.Soundwell
                 return;
             }
 
+            ClearOwnedSelection();
             _disposed = true;
             _visible = false;
             ClearRows();
@@ -315,6 +328,7 @@ namespace Rpg.Soundwell
                                "】？原存档会被当前进度替换。";
             _confirmOverwriteButton.gameObject.SetActive(true);
             _cancelOverwriteButton.gameObject.SetActive(true);
+            SelectButton(_cancelOverwriteButton);
         }
 
         private void RequestDelete(RpgMapSaveSlotId slotId, string revision)
@@ -328,6 +342,7 @@ namespace Rpg.Soundwell
                                "】？当前远征不会退出。";
             _confirmDeleteButton.gameObject.SetActive(true);
             _cancelDeleteButton.gameObject.SetActive(true);
+            SelectButton(_cancelDeleteButton);
         }
 
         private void ConfirmDelete()
@@ -348,6 +363,69 @@ namespace Rpg.Soundwell
             _statusText.text = deleted ? "已清空【" + nameZh + "】" : "【" + nameZh + "】清空未确认，请检查档位";
             Refresh();
             return deleted;
+        }
+
+        private void CancelFromButton()
+        {
+            var id = _pendingOverwriteSlot ?? _pendingDeleteSlot;
+            var actions = _pendingOverwriteSlot.HasValue ? _saveButtons : _deleteButtons;
+            CancelPendingAction();
+            if (id.HasValue && actions.TryGetValue(id.Value, out Button original) && CanInvoke(original))
+                SelectButton(original);
+            else
+                SelectFirstSlotAction();
+        }
+
+        private bool OwnsSelection(EventSystem events)
+        {
+            GameObject selected = events != null ? events.currentSelectedGameObject : null;
+            return selected != null && _rootObject != null && selected.transform.IsChildOf(_rootObject.transform);
+        }
+
+        private void ClearOwnedSelection()
+        {
+            var events = EventSystem.current;
+            if (OwnsSelection(events))
+                events.SetSelectedGameObject(null);
+        }
+
+        private void SelectFirstSlotAction()
+        {
+            foreach (RpgMapSaveSlotId id in RpgMapSaveSlotManager.AllSlots)
+            {
+                if (_loadButtons.TryGetValue(id, out Button load) && CanInvoke(load))
+                {
+                    SelectButton(load);
+                    return;
+                }
+            }
+            foreach (RpgMapSaveSlotId id in RpgMapSaveSlotManager.AllSlots)
+            {
+                if (_saveButtons.TryGetValue(id, out Button save) && CanInvoke(save))
+                {
+                    SelectButton(save);
+                    return;
+                }
+            }
+        }
+
+        private void SelectButton(Button target)
+        {
+            var events = EventSystem.current;
+            if (events != null && CanInvoke(target))
+                events.SetSelectedGameObject(target.gameObject);
+        }
+
+        private static void LinkConfirmationButtons(Button confirm, Button cancel)
+        {
+            var confirmNav = confirm.navigation;
+            confirmNav.mode = Navigation.Mode.Explicit;
+            confirmNav.selectOnRight = cancel;
+            confirm.navigation = confirmNav;
+            var cancelNav = cancel.navigation;
+            cancelNav.mode = Navigation.Mode.Explicit;
+            cancelNav.selectOnLeft = confirm;
+            cancel.navigation = cancelNav;
         }
 
         private void CancelPendingAction()
@@ -556,12 +634,18 @@ namespace Rpg.Soundwell
             rect.anchorMax = anchorMax;
             rect.offsetMin = Vector2.zero;
             rect.offsetMax = Vector2.zero;
-            go.GetComponent<Image>().color = interactable
-                ? new Color(0.22f, 0.30f, 0.40f, 0.95f)
-                : new Color(0.16f, 0.17f, 0.20f, 0.68f);
-
+            var image = go.GetComponent<Image>();
+            image.color = Color.white;
             var btn = go.GetComponent<Button>();
             btn.interactable = interactable;
+            btn.targetGraphic = image;
+            ColorBlock tint = SoundwellUiTheme.ButtonTint(new Color(0.22f, 0.30f, 0.40f, 0.95f));
+            tint.disabledColor = new Color(0.16f, 0.17f, 0.20f, 0.68f);
+            // Modal focus must be visible immediately, even on the first
+            // frame that Cancel becomes the safe default.
+            tint.fadeDuration = 0f;
+            btn.colors = tint;
+            image.canvasRenderer.SetColor(interactable ? tint.normalColor : tint.disabledColor);
             if (onClick != null)
             {
                 btn.onClick.AddListener(() =>
