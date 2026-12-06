@@ -205,7 +205,7 @@ namespace Rpg.Soundwell
                             : string.Empty;
                     body.text = secondTalk + (zh
                         ? "你回到渡口。陈砚坐在船头，等你把两家的话都带回来。\n秋娘的话他听着，点头。林素那句“他走得很稳”，他听完，把脸转向了河。\n她们愿不愿见他、孩子愿不愿来往，是她们自己的事。你能定的，只有名册上这一笔怎么写。\n陈砚：“你把哪条路要还谁的账告诉我。写我的名字，等我自己点头。”\n你把三条路一条一条讲给他听。\n恢复在世：林素的再婚作废，抚恤追缴，婉儿的婚事受牵连；他和秋娘的婚事也不作数，阿河成了没户籍的孩子。\n保持战死：两个家各自完整，他再也用不回本名，点名那天不能答。\n办一个归还者的新名字：两边都不推翻，可“陈砚”在法律上永远死了，婉儿没法在官册上认他做父亲。"
-                        : "You go back to the ferry. Chen Yan sits in the bow, waiting for what both homes said.\nHe listens to Qiuniang's words and nods. When you get to Lin Su's \"he walked so steadily,\" he turns his face to the river.\nWhether they want to see him, whether the children keep in touch, is theirs to decide. All you decide is how this line is written.\nChen Yan: \"Tell me what each road costs, and who pays. Write my name, then wait for me to nod.\"\nYou lay out the three roads for him, one by one.\nRestore him as living: Lin Su's remarriage is void, the pension is clawed back, Wan's betrothal suffers; his marriage to Qiuniang is void too, and A-He is left with no registry.\nKeep him dead: both homes stay whole. He never uses his own name again, and at the roll call he cannot answer.\nA new returnee name: nothing is overturned, but Chen Yan is dead in law for good, and Wan can never list him as her father.");
+                        : "You go back to the ferry. Chen Yan sits in the bow, waiting for what both homes said.\nHe listens to Qiuniang's words and nods. When you get to Lin Su's \"he walked so steadily,\" he turns his face to the river.\nWhether they want to see him, whether the children keep in touch, is theirs to decide. All you decide is how this line is written.\nChen Yan: \"Tell me what each road costs, and who pays. Write my name, then wait for me to nod.\"\nYou lay out the three roads for him, one by one.\nRestore him as living: Lin Su's remarriage is void, the pension is clawed back, Wan's betrothal suffers; his marriage to Qiuniang is void too, and A-He is left with no household registration.\nKeep him dead: both homes stay whole. He never uses his own name again, and at the roll call he cannot answer.\nA new returnee name: nothing is overturned, but Chen Yan is dead in law for good, and Wan can never list him as her father.");
                     ShowChoice(0, zh ? "恢复在世（林素再婚作废）" : "Restore him; void her remarriage", !submitting);
                     ShowChoice(1, zh ? "保持战死（两家各自完整）" : "Keep him dead; both homes whole", !submitting);
                     ShowChoice(2, zh ? "办归还者新名字" : "Give him a new returnee name", !submitting);
@@ -286,18 +286,18 @@ namespace Rpg.Soundwell
         {
             string arrival = afterLinSu
                 ? (zh
-                    ? "你带着那只鞋底回到渡口。\n秋娘一眼看见它，脸色就变了，把阿河紧紧护在身后。那一场谈话从头到尾都绷着。\n"
-                    : "You carry the shoe sole back to the ferry.\nThe moment Qiuniang sees it her face changes, and she pulls A-He tight behind her. The whole talk stays taut from start to finish.\n")
+                    ? "你带着那只鞋底回到渡口。\n秋娘一眼看见它，脸色就变了，把阿河紧紧护在身后。\n"
+                    : "You carry the shoe sole back to the ferry.\nThe moment Qiuniang sees it her face changes, and she pulls A-He tight behind her.\n")
                 : (zh
                     ? "秋娘把阿河拉到身后，看着渡口的船。船绳在木桩上勒出一道很深的印子。\n"
                     : "Qiuniang draws A-He behind her and watches the ferry boat. The mooring rope has worn a deep groove into the post.\n");
             string talk = zh
                 ? "秋娘：“我不管他以前在石碑上叫什么。这八年渡口发大水、阿河生病，是他一篙一篙撑过来的。”\n秋娘：“如果官府恢复他的旧名、恢复他前头的婚事，那我和阿河算什么？阿河一辈子都要当个没户籍的孩子吗？”\n"
-                : "Qiuniang: \"I don't care what he was called on some stone. These eight years, the floods, A-He's fever, he poled us through every one of them.\"\nQiuniang: \"If the office gives him back his old name and his old marriage, what are A-He and I? Is A-He to be a child with no registry his whole life?\"\n";
+                : "Qiuniang: \"I don't care what he was called on some stone. These eight years, the floods, A-He's fever, he poled us through every one of them.\"\nQiuniang: \"If the office gives him back his old name and his old marriage, what are A-He and I? Is A-He to be a child with no household registration his whole life?\"\n";
             string close = afterLinSu
                 ? (zh
-                    ? "阿河从她身后探出脑袋看你，又被她按了回去。"
-                    : "A-He peeks out at you from behind her, and she pushes his head back down.")
+                    ? "阿河从她身后探出脑袋看你，又被她按了回去。这一场谈话，从头到尾都绷着。"
+                    : "A-He peeks out at you from behind her, and she pushes his head back down. The whole talk stays taut from start to finish.")
                 : (zh
                     ? "阿河从她身后探出脑袋看你，又被她按了回去。\n你要走的时候，她追到门口，把一个还热着的油纸包塞进你手里：两张刚出锅的葱油饼。\n秋娘：“路上吃。”"
                     : "A-He peeks out at you from behind her, and she pushes his head back down.\nAs you leave she follows you to the door and presses a warm oilpaper parcel into your hands: two flatbreads, fresh off the pan.\nQiuniang: \"For the road.\"");

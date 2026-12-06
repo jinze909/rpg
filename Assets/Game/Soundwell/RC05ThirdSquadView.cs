@@ -198,7 +198,7 @@ namespace Rpg.Soundwell
                         : MillMeetingScene(zh);
 
                     if (session.OldWomanStoneTriggered)
-                        ShowChoice(0, zh ? "“我看见一位老妇人在擦碑。”" : "\"I saw a woman wipe the stone.\"", !session.OldWomanStoneMentioned);
+                        ShowChoice(0, zh ? "“我看见一位老妇人擦你的名字。”" : "\"I saw an old woman wipe your name.\"", !session.OldWomanStoneMentioned);
                     ShowChoice(1, zh ? "问那个左手削木头的斥候" : "Ask the left-handed scout", !session.RealZhengYuanVerified);
                     ShowChoice(2, zh ? "在磨坊过一夜" : "Stay the night at the mill");
                     FocusFirstInteractable();
@@ -220,7 +220,7 @@ namespace Rpg.Soundwell
                           "Hao Lie: \"No more running for my men, and the miners' families keep their grain.\"\n" +
                           "Tax officer: \"Papers and a pardon. Stop smuggling and pay your taxes.\"\n" +
                           "Recruiter: \"Re-enlist as one squad. General Lu gives rations and papers.\"\n" +
-                          "Pardon cuts the grain line until a supply contract; smuggling hurts trade.";
+                          "A pardon cuts the grain line until a supply contract takes over; smuggling hurts trade.";
                     ShowChoice(0, zh ? "赦免登记（走私要停）" : "Take the pardon; stop smuggling", !submitting);
                     ShowChoice(1, zh ? "引荐陆钧（原班入伍）" : "Enlist under Lu Jun as one squad", !submitting);
                     ShowChoice(2, zh ? "替他们遮掩（商路受损）" : "Cover for them; trade suffers", !submitting);
@@ -235,14 +235,14 @@ namespace Rpg.Soundwell
                     if (settled == RC05Resolution.EnlistUnderLuJun)
                     {
                         body.text = zh
-                            ? "招募人把军籍册摊在磨盘上。郝烈按了手印，十一个人跟着按，原班一个没拆。\n当天下午，粮车就上了山。他们背上包，跟着招募人往回澜关的方向走了。"
-                            : "The recruiter spreads the muster book on the millstone. Hao Lie presses his thumbprint, and the other eleven follow; not one man is split off.\nThat afternoon the grain carts come up the mountain. They shoulder their packs and follow the recruiter toward Huilan Pass.";
+                            ? "招募人把军籍册摊在磨盘上。郝烈按了手印，十一个人跟着按，原班一个没拆。\n当天下午，粮车就上了山。他们背上包，跟着招募人下山去了营地。"
+                            : "The recruiter spreads the muster book on the millstone. Hao Lie presses his thumbprint, and the other eleven follow; not one man is split off.\nThat afternoon the grain carts come up the mountain. They shoulder their packs and follow the recruiter down to the camp.";
                     }
                     else if (settled == RC05Resolution.ContinueSmuggling)
                     {
                         body.text = zh
-                            ? "税吏和招募人都走了，谁也没拿到想要的。\n那天夜里，山道关口又响起了低低的报数，从一到十二。你把巡船引去了另一条沟。\n郝烈还是没有下山。"
-                            : "The tax officer and the recruiter both leave with nothing they came for.\nThat night the low count-off sounds at the pass again, one to twelve. You lead the patrol boats off down another gully.\nHao Lie still doesn't come down the mountain.";
+                            ? "税吏和招募人都走了，谁也没拿到想要的。\n那天夜里，山道关口又响起了低低的报数，从一到十二。你把巡查的人引去了另一条沟。\n郝烈还是没有下山。"
+                            : "The tax officer and the recruiter both leave with nothing they came for.\nThat night the low count-off sounds at the pass again, one to twelve. You lead the patrols off down another gully.\nHao Lie still doesn't come down the mountain.";
                     }
                     else
                     {
@@ -287,7 +287,7 @@ namespace Rpg.Soundwell
             if (!answered)
                 return zh
                     ? "你问那个左手削木头的斥候叫什么。他看了郝烈一眼，没有答。\n郝烈：“班册不在手边，同袍也得问过。等对清楚了再说。”"
-                    : "You ask the left-handed scout his name. He glances at Hao Lie and doesn't answer.\nHao Lie: \"The squad book isn't to hand, and the others need asking too. We'll talk once it's all checked.\"";
+                    : "You ask the left-handed scout his name. He glances at Hao Lie and doesn't answer.\nHao Lie: \"The squad book isn't on hand, and the others need asking too. We'll talk once it's all checked.\"";
             return zh
                 ? "你问那个斥候的名字，问他从前在哪个班，问他那一仗从哪边进的。他一样一样答了。\n郝烈翻出旧班册，手指顺着一行一行往下找，停在一个名字上，抬头冲你点了点头。几个老弟兄也跟着点头。\n他是郑沅。\n郑沅：“我不敢下山……我不知道下山以后，该怎么面对我娘。”\n他手里的木头削了一半，削成了一只碗的样子。\n你说：“等你自己愿意了，再下山。”\n他把那只没削完的碗攥在左手里，没有说好，也没有说不好。"
                 : "You ask the scout his name, which squad he served in, which side he went in on in that battle. He answers each in turn.\nHao Lie pulls out the old squad book and runs his finger down the lines, stops on a name, and looks up at you with a nod. A few of the old hands nod too.\nHe is Zheng Yuan.\nZheng Yuan: \"I don't dare go down... I don't know how I'd face my mother once I did.\"\nThe wood in his hands is half carved, into the shape of a bowl.\nYou tell him, \"Go down when you're ready. Not before.\"\nHe closes his left hand around the unfinished bowl. He doesn't say yes, and he doesn't say no.";

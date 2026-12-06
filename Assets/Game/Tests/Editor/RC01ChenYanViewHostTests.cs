@@ -161,6 +161,7 @@ namespace Rpg.Tests.Editor
                 view.TalkLinSuButton.onClick.Invoke();
                 Assert.That(view.Body.text, Does.Contain("林素：").And.Contain("鞋底"));
                 view.TalkQiuniangButton.onClick.Invoke();
+                Assert.That(view.Body.text, Does.Contain("绷着"));
                 view.RestoreLivingButton.onClick.Invoke();
 
                 Assert.That(host.IsResolved, Is.True);
@@ -202,6 +203,7 @@ namespace Rpg.Tests.Editor
                 view.TalkQiuniangButton.onClick.Invoke();
                 Assert.That(view.Body.text, Does.Contain("秋娘：").And.Contain("油纸包"));
                 view.TalkLinSuButton.onClick.Invoke();
+                Assert.That(view.Body.text, Does.Contain("很平静"));
                 view.NewReturneeNameButton.onClick.Invoke();
 
                 Assert.That(host.IsResolved, Is.True);

@@ -29,6 +29,7 @@ namespace Rpg.Soundwell
         // attempt went (presentation only: the session owns the case state).
         private RC02IntakeChecks lastCheck = RC02IntakeChecks.None;
         private RC02AdoptionCompanionship? lastAttempt;
+        private bool adoptionRetry;
 
         public RC02ZhengYuanSession Session => session;
         public RectTransform Panel => panel;
@@ -163,7 +164,7 @@ namespace Rpg.Soundwell
                         ? CheckScene(lastCheck, zh)
                         : (zh
                             ? "镜湾，接纳处。木窗口，三张长桌，一股潮湿的纸味。墙上的告示边角被海风吹得卷起来。伊蕾手边一杯没动过的茶，茶面已经结了一层薄皮。\n窗口外，一个中年男人扶着一位拄拐的老妇人。他的手一直托在她的胳膊肘底下，她往哪边歪一点，他就往哪边让一点。\n伊蕾：“郑沅。第三旅斥候。母亲在世。”\n她没有盖章，也没有拒绝。印章就在手边，她把它往里推了推，侧过身，低声对你说话。\n伊蕾：“口音偏。我不能盖，也不想拒。你陪我问几句。”"
-                            : "Jingwan, the intake desk. A wooden window, three long tables, the smell of damp paper. The notices on the wall curl at the corners in the sea wind. At Yi Lei's elbow is a cup of tea she hasn't touched; a thin skin has formed on top.\nOutside the window, a middle-aged man supports an old woman on a cane. His hand stays under her elbow the whole time; whenever she sways a little, he gives a little.\nYi Lei: \"Zheng Yuan. Third Brigade scout. Mother living.\"\nShe doesn't stamp it, and she doesn't refuse. The seal is right at her hand; she nudges it further away, turns aside, and speaks to you quietly.\nYi Lei: \"The accent is off. I can't stamp this, and I don't want to turn them away. Ask a few things with me.\"");
+                            : "Jingwan, the intake desk. A wooden window, three long tables, the smell of damp paper. The notices on the wall curl at the corners in the sea wind. At Yi Lei's elbow is a cup of tea she hasn't touched; a thin skin has formed on top.\nOutside the window, a middle-aged man supports an old woman on a cane. His hand stays under her elbow the whole time; whenever she sways a little, he gives a little.\nYi Lei: \"Zheng Yuan. Third Brigade scout. Mother living.\"\nShe doesn't stamp it, and she doesn't refuse. The seal is right at her hand; she nudges it further away, turns aside, and speaks to you quietly.\nYi Lei: \"The accent is off. I can't stamp this, and I don't want to turn them away. Help me ask a few questions.\"");
                     ShowChoice(0, zh ? "请他张口看牙" : "Ask him to open his mouth",
                         (session.ChecksCompleted & RC02IntakeChecks.UpperLeftToothCheck) == 0);
                     ShowChoice(1, zh ? "问他那一仗从哪边进" : "Ask which flank they went in on",
@@ -177,7 +178,7 @@ namespace Rpg.Soundwell
                     heading.text = zh ? "坡上的棚屋" : "THE SHACK ON THE SLOPE";
                     body.text = (lastCheck != RC02IntakeChecks.None ? CheckScene(lastCheck, zh) + "\n" : string.Empty) + (zh
                         ? "伊蕾把记录合上，压在那杯冷茶底下。\n伊蕾：“明天再来。”\n晚上，你去了他住的棚屋。棚屋在坡上，挨着一排晾网的竹架。屋顶的瓦颜色不一样，深一块浅一块，补了不止一次。屋里亮着一盏小灯，老妇人已经睡下了。\n男人站在屋檐下，没有看你。\n男人：“您是来拆我的吧。”"
-                        : "Yi Lei closes the record and weighs it down with the cold tea.\nYi Lei: \"Come back tomorrow.\"\nThat night you go to the shack where he lives. It sits on the slope beside a row of bamboo racks hung with drying nets. The roof tiles don't match, dark here, light there, patched more than once. A small lamp burns inside; the old woman is already asleep.\nThe man stands under the eaves and doesn't look at you.\nThe man: \"You've come to take me apart, haven't you.\"");
+                        : "Yi Lei closes the record and weighs it down with the cold tea.\nYi Lei: \"Come back tomorrow.\"\nThat night you go to the shack where he lives. It sits on the slope beside a row of bamboo racks hung with drying nets. The roof tiles don't match, dark here, light there, patched more than once. A small lamp burns inside; the old woman is already asleep.\nThe man stands under the eaves and doesn't look at you.\nThe man: \"You've come to expose me, haven't you.\"");
                     ShowChoice(0, zh ? "“你是谁？”" : "\"Who are you?\"");
                     FocusFirstInteractable();
                     break;
@@ -188,7 +189,7 @@ namespace Rpg.Soundwell
                     {
                         body.text = zh
                             ? "你替她说：“慢慢来。”\n老妇人：“我只会叫沅。”\n伊蕾收回了笔，把第三张表压回茶杯底下。\n伊蕾：“改日还可以再来。”"
-                            : "You answer for her: \"Take your time.\"\nThe old woman: \"Yuan is the only name I know how to call.\"\nYi Lei takes back her pen and slides the third form under the teacup.\nYi Lei: \"You can always come back another day.\"";
+                            : "You answer for her: \"Take your time.\"\nThe old woman: \"Yuan. That's the only name I know to call him.\"\nYi Lei takes back her pen and slides the third form under the teacup.\nYi Lei: \"You can always come back another day.\"";
                     }
                     else if (lastAttempt == RC02AdoptionCompanionship.WaitQuietly)
                     {
@@ -199,8 +200,8 @@ namespace Rpg.Soundwell
                     else
                     {
                         body.text = zh
-                            ? "你问他是谁。\n男人：“石棱。我叫石棱。瑟兰人和晏国人生的，欠着一笔永远还不完的债。我在矿营听说名册上有人名字还在、人却不在，就借了郑沅的名字，想换一条出路。我没想到老妇人还在。”\n他抬头看了一眼屋顶。\n石棱：“屋顶我修了三次。她说瓦是他小时候最爱爬的。她一说，我就去修。”\n石棱：“她第一眼就知道我不是。”\n你问他，她为什么不说。\n石棱：“我也问过她。她说，‘我儿子没有这么温柔。’”\n屋里的灯晃了一下，老妇人在里头翻了个身。\n石棱：“十二年没有人叫过她一声娘。”\n他就那么站着，不求你，也不赶你走。你下坡时回头看了一眼，他还站在屋檐底下，手背在身后，像在守着那片补过三次的瓦。\n第二天，接纳处。伊蕾坐着，老妇人坐着，石棱站着。伊蕾面前摆着三张空白的表，一张一张排开。\n伊蕾：“先说清楚，这张通行文书得我签。是查债籍，还是给临时通行，条件我都写在这里。两个人愿不愿作一家，也得他们自己开口。”\n伊蕾：“例外条款我签的是自己的名字。矿主们会拿它做文章。”"
-                            : "You ask him who he is.\nThe man: \"Shi Leng. My name is Shi Leng. Half Seran, half Yan, and owing a debt I'll never finish paying. In the mine camp I heard some names on the roster were still there while the men were gone, so I borrowed Zheng Yuan's to buy a way out. I never thought his mother would still be alive.\"\nHe glances up at the roof.\nShi Leng: \"I've fixed that roof three times. She said he loved climbing on those tiles as a boy. Every time she mentions it, I go up and fix it.\"\nShi Leng: \"She knew I wasn't him the moment she saw me.\"\nYou ask why she never said so.\nShi Leng: \"I asked her too. She said, 'My son was never this gentle.'\"\nThe lamp inside flickers; the old woman turns over in her sleep.\nShi Leng: \"Twelve years, and nobody had called her Mother.\"\nHe just stands there. He doesn't plead, and he doesn't send you off. Halfway down the slope you look back. He is still under the eaves, hands behind his back, as if guarding those thrice-patched tiles.\nThe next day, at the intake desk. Yi Lei sits, the old woman sits, Shi Leng stands. Three blank forms lie in a row in front of Yi Lei.\nYi Lei: \"Let's be clear: I sign this pass. Whether it's a debt-registry check or a temporary pass, the terms are written here. Whether the two of them want to be a family, they say so themselves.\"\nYi Lei: \"An exception goes out under my own name. The mine owners will make something of it.\"";
+                            ? "你问他是谁。\n男人：“石棱。我叫石棱。瑟兰人和晏国人生的，欠着一笔永远还不完的债。我在矿营听说名册上有人名字还在、人却不在，就借了郑沅的名字，想换一条出路。我没想到老妇人还在。”\n他抬头看了一眼屋顶。\n石棱：“屋顶我修了三次。她说瓦是他小时候最爱爬的。她一说，我就去修。”\n石棱：“她第一眼就知道我不是。”\n你问他，她为什么不说。\n石棱：“我也问过她。她说，‘我儿子没有这么温柔。’”\n屋里的灯晃了一下，老妇人在里头翻了个身。\n石棱：“十二年没有人叫过她一声娘。”\n他就那么站着，不求你，也不赶你走。你下坡时回头看了一眼，他还站在屋檐底下，手背在身后，像在守着那片补过三次的瓦。\n第二天，接纳处。伊蕾坐着，老妇人坐着，石棱站着。伊蕾面前摆着三张空白的表，一张一张排开。\n伊蕾：“先说清楚，这张通行文书得我签。是查债籍，还是给临时通行，条件我都写在这里。两个人愿不愿作一家，也得他们自己开口。”\n伊蕾：“例外放行，总得有人担责。”"
+                            : "You ask him who he is.\nThe man: \"Shi Leng. My name is Shi Leng. Half Seran, half Yan, and owing a debt I'll never finish paying. In the mine camp I heard some names on the roster were still there while the men were gone, so I borrowed Zheng Yuan's to buy a way out. I never thought his mother would still be alive.\"\nHe glances up at the roof.\nShi Leng: \"I've fixed that roof three times. She said he loved climbing on those tiles as a boy. Every time she mentions it, I go up and fix it.\"\nShi Leng: \"She knew I wasn't him the moment she saw me.\"\nYou ask why she never said so.\nShi Leng: \"I asked her too. She said, 'My son was never this gentle.'\"\nThe lamp inside flickers; the old woman turns over in her sleep.\nShi Leng: \"Twelve years, and nobody had called her Mother.\"\nHe just stands there. He doesn't plead, and he doesn't send you off. Halfway down the slope you look back. He is still under the eaves, hands behind his back, as if guarding those thrice-patched tiles.\nThe next day, at the intake desk. Yi Lei sits, the old woman sits, Shi Leng stands. Three blank forms lie in a row in front of Yi Lei.\nYi Lei: \"Let's be clear: I sign this pass. Whether it's a debt-registry check or a temporary pass, the terms are written here. Whether the two of them want to be a family, they say so themselves.\"\nYi Lei: \"An exception needs someone to answer for it.\"";
                     }
                     ShowChoice(0, zh ? "揭穿（石棱退回债籍）" : "Expose him; he goes back to debt", !submitting);
                     ShowChoice(1, zh ? "例外放行（伊蕾签字担责）" : "Pass by exception; Yi Lei signs", !submitting);
@@ -220,12 +221,12 @@ namespace Rpg.Soundwell
                     else
                     {
                         body.text = zh
-                            ? "伊蕾点点头，抽出第三张表。\n" +
+                            ? (adoptionRetry ? "改日，接纳处。伊蕾又把第三张表抽了出来。\n" : "伊蕾点点头，抽出第三张表。\n") +
                               (session.RealZhengYuanFound
                                   ? "伊蕾：“养子登记。郑沅的真名仍留在名册里，留给他本人。”\n"
                                   : "伊蕾：“养子登记。郑沅的真名仍留在名册里，等人找。”\n") +
                               "她看向老妇人。\n伊蕾：“条件是，您当面叫他‘石棱’。”\n老妇人看着石棱，张了张口。\n老妇人：“沅……”\n她停住，嘴唇抿紧了。窗外的海风吹动了窗口的纸，压纸的茶杯轻轻磕了一下桌面。"
-                            : "Yi Lei nods and draws out the third form.\n" +
+                            : (adoptionRetry ? "Another day, at the intake desk. Yi Lei draws out the third form again.\n" : "Yi Lei nods and draws out the third form.\n") +
                               (session.RealZhengYuanFound
                                   ? "Yi Lei: \"Adoption. Zheng Yuan's real name stays on the roster, kept for the man himself.\"\n"
                                   : "Yi Lei: \"Adoption. Zheng Yuan's real name stays on the roster, waiting for someone to find him.\"\n") +
@@ -345,6 +346,7 @@ namespace Rpg.Soundwell
                     {
                         if (session.TryBeginAdoptionNegotiation())
                         {
+                            adoptionRetry = lastAttempt.HasValue;
                             lastAttempt = null;
                             Refresh();
                         }

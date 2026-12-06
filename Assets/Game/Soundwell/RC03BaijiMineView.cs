@@ -174,7 +174,7 @@ namespace Rpg.Soundwell
                         ? VisitScene(lastVisit, zh)
                         : (zh
                             ? "赤盐群岛，白矶矿。船还没靠稳，你就看见码头边站着几个矿工，胳膊抱在胸前，脚边放着撬棍，像在看又一批来抢人手的。\n轮班表钉在码头边的木板上，一格一格，名字写得工工整整。你的名册上，这一页写着二十七个已核验的晏国人。\n一个瑟兰老矿工拿着轮班册走过来。他头发全白了，手上的老茧厚得像一层壳。\n罗会长：“查册的？名册上那二十七个人都在，没人拦着他们。不过其中二十三个已经按了手印，愿意留在岛上过日子。”\n你说想在岛上住几天，跟他们本人聊聊。\n罗会长：“住几天行，跟着轮班、吃食堂、听夜校都随你。这儿没锁，账都在明面上。”\n他朝码头边那几个人挥挥手。他们把撬棍拎起来，散了。"
-                            : "The Red Salt Islands, Baiji Mine. Before the boat is even tied up you see a few miners on the dock, arms folded, crowbars at their feet, watching you come ashore like one more crew here to poach their hands.\nThe shift roster is nailed to a board by the dock, square by square, every name neatly written. On your roster this page lists twenty-seven verified Yan.\nAn old Seran miner walks over with the shift book. His hair is white through, and the calluses on his hands are thick as shells.\nChairman Luo: \"Checking the register? All twenty-seven are here, and nobody's stopping them. But twenty-three have already put their thumbprints down to stay and make a life on the island.\"\nYou tell him you'd like to stay a few days and talk to them yourself.\nChairman Luo: \"Stay as long as you like. Work the shifts, eat in the canteen, sit in on night school. There are no locks here, and the accounts are out in the open.\"\nHe waves at the men on the dock. They pick up their crowbars and drift off.");
+                            : "The Red Salt Islands, Baiji Mine. Before the boat is even tied up you see a few miners on the dock, arms folded, crowbars at their feet, watching you come ashore like one more crew here to poach their hands.\nThe shift roster is nailed to a board by the dock, square by square, every name neatly written. On your roster this page lists twenty-seven verified Yan workers.\nAn old Seran miner walks over with the shift book. His hair is white through, and the calluses on his hands are thick as shells.\nChairman Luo: \"Checking the register? All twenty-seven are here, and nobody's stopping them. But twenty-three have already put their thumbprints down to stay and make a life on the island.\"\nYou tell him you'd like to stay a few days and talk to them yourself.\nChairman Luo: \"Stay as long as you like. Work the shifts, eat in the canteen, sit in on night school. There are no locks here, and the accounts are out in the open.\"\nHe waves at the men on the dock. They pick up their crowbars and drift off.");
                     Show(topButtons[0], topLabels[0], zh ? "去食堂和夜校" : "Go to the canteen and night school",
                         (session.VisitsCompleted & RC03IslandVisits.CanteenAndNightSchool) == 0);
                     Show(topButtons[1], topLabels[1], zh ? "去二号泵房" : "Go down to Pump Two",
@@ -199,7 +199,7 @@ namespace Rpg.Soundwell
                                   : "You have no pump diagram. Lan Ruo says there may be an old one somewhere in the pump room.");
                         body.text = (lastVisit != RC03IslandVisits.None ? VisitScene(lastVisit, zh) + "\n" : string.Empty) + (zh
                             ? "能走的路有三条。\n改会章：得证明岛离了她也能转，要有修泵图，要有愿意学的人。\n悄悄走：当夜搭短程船离岛。二号泵没人管，半个岛要停水，罗会长不会再信你。\n留一年：你替她寄信、查父亲的下落，她要再等一年。\n"
-                            : "There are three ways this can go.\nChange the charter: prove the island runs without her. That takes a pump diagram, and people willing to learn.\nSlip her out: a short boat off the island tonight. Nobody minds Pump Two, half the island goes dry, and Luo will never trust you again.\nStay a year: you send her letters and search for her father; she waits one more year.\n") + copyNote;
+                            : "There are three ways this can go.\nChange the charter: prove the island runs without her. That takes a pump diagram, and people willing to learn.\nSlip her out: a short boat off the island tonight. Nobody minds Pump Two, half the island goes dry, and Chairman Luo will never trust you again.\nStay a year: you send her letters and search for her father; she waits one more year.\n") + copyNote;
                     }
                     bool open = !submitting;
                     Show(topButtons[0], topLabels[0], zh ? "拿修泵图和二号泵核对" : "Check the diagram on Pump Two",
@@ -213,7 +213,7 @@ namespace Rpg.Soundwell
                         open && session.CanSettle(RC03Resolution.AmendCharterWithSuccessors));
                     Show(bottomButtons[1], bottomLabels[1], zh ? "帮她悄悄走（半岛停水）" : "Slip her out; the water stops",
                         open && session.CanSettle(RC03Resolution.SecretlyEvacuateLanRuo));
-                    Show(bottomButtons[2], bottomLabels[2], zh ? "留一年，你替她找父亲" : "Stay a year; you find her father",
+                    Show(bottomButtons[2], bottomLabels[2], zh ? "留一年，你替她查父亲" : "Stay a year; you look for her father",
                         open && session.CanSettle(RC03Resolution.StayOneYearByConsent));
                     if (open) FocusFirstInteractable();
                     break;
@@ -226,17 +226,17 @@ namespace Rpg.Soundwell
                     string ending = settled == RC03Resolution.SecretlyEvacuateLanRuo
                         ? (zh
                             ? "当夜，蓝箬搭短程船离开白矶岛，只到外港的中转点。\n两天后，二号泵坏了。半个岛停水两天，连通水箱告急，全岛百十口人都得限水。你回岛帮着抢修，罗会长没有再正眼看你。\n"
-                            : "That night Lan Ruo takes a short boat off Baiji, only as far as the transfer point at the outer harbor.\nTwo days later Pump Two breaks down. Half the island is without water for two days, the linked tanks run low, and every household is rationed. You go back to help with the repair. Luo never quite looks at you again.\n")
+                            : "That night Lan Ruo takes a short boat off Baiji, only as far as the transfer point at the outer harbor.\nTwo days later Pump Two breaks down. Half the island is without water for two days, the linked tanks run low, and every household is rationed. You go back to help with the repair. Chairman Luo never quite looks at you again.\n")
                         : settled == RC03Resolution.StayOneYearByConsent
                             ? (zh
                                 ? "蓝箬留了下来。泵有人管，找她父亲的线索在你手里。\n她蹲在泵台边，拧那颗总也拧不紧的螺母，没有回头。\n"
                                 : "Lan Ruo stays. The pump is in good hands, and the search for her father is in yours.\nShe crouches by the pump, working at the nut that never quite tightens, and doesn't look up.\n")
                             : (zh
                                 ? "互助会开会。罗会长站在最前面，把轮班册翻到最后一页。举手的人比你想的多。\n会章改了：愿走者，教会了接班人，就可以走。\n蓝箬在修订本上按了手印。罗会长看着她按完，把轮班册上她的名字划到了另一栏，什么也没说，转身去给二号泵加油。\n"
-                                : "The mutual-aid meeting. Luo stands at the front and turns the shift book to its last page. More hands go up than you expected.\nThe charter changes: anyone who wants to leave may go, once they have taught someone to take their place.\nLan Ruo presses her thumbprint onto the amended copy. Luo watches her do it, moves her name to another column of the shift book without a word, and goes off to oil Pump Two.\n");
+                                : "The mutual-aid meeting. Chairman Luo stands at the front and turns the shift book to its last page. More hands go up than you expected.\nThe charter changes: anyone who wants to leave may go, once they have taught someone to take their place.\nLan Ruo presses her thumbprint onto the amended copy. Luo watches her do it, moves her name to another column of the shift book without a word, and goes off to oil Pump Two.\n");
                     body.text = ending + (zh
                         ? "你的名册上，白矶矿那一页多了一行字，是罗会长的笔迹。"
-                        : "On your roster, the Baiji Mine page has one more line, in Luo's hand.");
+                        : "On your roster, the Baiji Mine page has one more line, in Chairman Luo's hand.");
                     break;
             }
             if (pager != null)
@@ -258,7 +258,7 @@ namespace Rpg.Soundwell
                 default:
                     return zh
                         ? "晚上，你借来互助会的章程，就着夜校窗口漏出来的灯光翻。最后一页按满了红手印。\n会章写着：愿走者，须留一年工，并把手艺教给接班人。没有人强迫她。可她是岛上唯一会修二号泵的人，二号泵直接供给半个岛。\n蓝箬从夜校里出来，看见你，在台阶上坐下。你问她，想去找父亲，为什么不跟罗会长直说。\n蓝箬：“如果他们拿锁锁着我，我早就跑了。可他们把最好的饭留给我，会章也是当初大家一起举手定的。”\n她把扳手在手心里转了一圈。\n蓝箬：“大家说得都对，所以我一句话也说不出口。”\n台阶底下，罗会长不知道什么时候站在那儿，手里还拿着那本轮班册。\n罗会长：“我知道这闺女想找她爹。可二号泵脾气怪，岛上没人接得上手。她今天上船，后天病房里的老人就没淡水喝。你要我怎么松这个口？”\n他们两个，一个坐在台阶上，一个站在台阶下，谁也没看谁。"
-                        : "That night you borrow the mutual-aid charter and read it by the light from the night-school window. The last page is covered in red thumbprints.\nThe charter says: whoever wishes to leave must work one more year and teach their trade to a successor. Nobody is forcing her. But she is the only one on the island who can fix Pump Two, and Pump Two feeds half the island.\nLan Ruo comes out of night school, sees you, and sits on the steps. You ask why, if she wants to go find her father, she doesn't just tell Luo.\nLan Ruo: \"If they'd locked me up, I'd have run long ago. But they save me the best food, and everyone raised their hand for that charter together.\"\nShe turns the wrench over in her palm.\nLan Ruo: \"Everyone is right. That's why I can't say a word.\"\nAt the foot of the steps, Chairman Luo is standing there, who knows how long, the shift book still in his hand.\nChairman Luo: \"I know the girl wants to find her father. But Pump Two has a temper, and nobody else here can handle it. If she boards a ship today, the old folks in the sickroom have no water the day after. How am I supposed to give way on that?\"\nOne sits on the step, one stands below it, and neither looks at the other.";
+                        : "That night you borrow the mutual-aid charter and read it by the light from the night-school window. The last page is covered in red thumbprints.\nThe charter says: whoever wishes to leave must work one more year and teach their trade to a successor. Nobody is forcing her. But she is the only one on the island who can fix Pump Two, and Pump Two feeds half the island.\nLan Ruo comes out of night school, sees you, and sits on the steps. You ask why, if she wants to go find her father, she doesn't just tell Luo.\nLan Ruo: \"If they'd locked me up, I'd have run long ago. But they save me the best food, and everyone raised their hand for that charter together.\"\nShe turns the wrench over in her palm.\nLan Ruo: \"Everyone is right. That's why I can't say a word.\"\nChairman Luo is standing at the foot of the steps; who knows how long he has been there. The shift book is still in his hand.\nChairman Luo: \"I know the girl wants to find her father. But Pump Two has a temper, and nobody else here can handle it. If she boards a ship today, the old folks in the sickroom have no water the day after. How am I supposed to give way on that?\"\nOne sits on the step, one stands below it, and neither looks at the other.";
             }
         }
 
@@ -282,7 +282,7 @@ namespace Rpg.Soundwell
                     return worked
                         ? (zh
                             ? "那一周，泵房里天天挤着人。周末，三个学徒各自把二号泵拆开又装上，水照样往外流。\n罗会长：“改了会章，她就能排下一班船候着。舱位另核，有空舱才走。”"
-                            : "All week the pump room is packed. By Sunday three apprentices have each stripped and rebuilt Pump Two.\nChairman Luo: \"Change the charter and she can join the queue. A berth is confirmed separately.\"")
+                            : "By the end of the week, three apprentices can each strip and rebuild Pump Two.\nChairman Luo: \"Change the charter and she can join the queue for the next boat; a berth is confirmed separately.\"")
                         : (zh
                             ? "泵房里来了两个人，看了半天，都摇着头走了。\n罗会长：“没人接得上手，会章就改不了。”"
                             : "Two people come to the pump room, watch for a long while, and leave shaking their heads.\nChairman Luo: \"If nobody can take over, the charter can't change.\"");
