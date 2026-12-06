@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
@@ -26,6 +27,8 @@ namespace Rpg.Soundwell
         private readonly RedSaltHarborMapLayout layout;
         private readonly RpgLargeMapChunkRenderer chunkRenderer;
         private readonly RpgMapDecorRenderer decorRenderer;
+        private readonly List<RpgLiveHarborFishermanNetSparkleOverhaul> netSparkleEffects =
+            new List<RpgLiveHarborFishermanNetSparkleOverhaul>();
         private readonly RpgLargeMapExplorerController explorer;
         private readonly RpgLargeMapMinimapAndBeaconHud minimapHud;
         private readonly RpgMapActorVisualBinder heroVisual;
@@ -49,6 +52,8 @@ namespace Rpg.Soundwell
         public RpgLargeMapChunkRenderer ChunkRenderer => chunkRenderer;
         /// <summary>The harbor's houses, stalls and props (Linchao day atlas).</summary>
         public RpgMapDecorRenderer DecorRenderer => decorRenderer;
+        public IReadOnlyList<RpgLiveHarborFishermanNetSparkleOverhaul> NetSparkleEffects =>
+            netSparkleEffects;
         public RpgLargeMapExplorerController Explorer => explorer;
         public RpgLargeMapMinimapAndBeaconHud MinimapHud => minimapHud;
         public RpgMapActorVisualBinder HeroVisual => heroVisual;
@@ -91,6 +96,7 @@ namespace Rpg.Soundwell
             // with the actors and lit like the chunks.
             decorRenderer = RpgMapDecorRenderer.Build(chunkRenderer.RootObject.transform,
                 layout.Decor, RpgStageAtlas.LinchaoTexturePath, RpgStageAtlas.LinchaoDataPath);
+            MountNetSparkleEffects();
             explorer = RpgLargeMapExplorerController.ForRedSaltHarbor(layout);
             // Never trust an old save location without a real, verified M05
             // arrival and a walkable tile from this exact map layout.
@@ -558,6 +564,68 @@ namespace Rpg.Soundwell
                 promptBindingsDirty = true;
         }
 
+        private void MountNetSparkleEffects()
+        {
+            // The M05 fisher interaction identifies the one net pile used by
+            // the fishermen; other authored net piles remain ordinary scenery.
+            RpgMapTriggerAnchor fisherTrigger = default(RpgMapTriggerAnchor);
+            bool hasFisherTrigger = false;
+            for (int i = 0; i < layout.Triggers.Count; i++)
+            {
+                if (!string.Equals(layout.Triggers[i].Id, "m05.fisher-rumor", StringComparison.Ordinal))
+                    continue;
+
+                fisherTrigger = layout.Triggers[i];
+                hasFisherTrigger = true;
+                break;
+            }
+
+            if (!hasFisherTrigger)
+                return;
+
+            Vector2 fisherCenter = new Vector2(
+                fisherTrigger.Tile.x + 0.5f,
+                fisherTrigger.Tile.y + 0.5f);
+            RpgMapDecor selectedNetPile = default(RpgMapDecor);
+            float nearestDistanceSquared = float.PositiveInfinity;
+            bool foundNetPile = false;
+
+            foreach (RpgMapDecor item in layout.Decor)
+            {
+                if (!string.Equals(item.Sprite, "net_pile", StringComparison.Ordinal))
+                    continue;
+
+                Vector2 netPileCenter = new Vector2(
+                    item.X + Mathf.Max(1, item.Width) * 0.5f,
+                    item.Y + Mathf.Max(1, item.Height) * 0.5f);
+                float distanceSquared = (netPileCenter - fisherCenter).sqrMagnitude;
+                if (distanceSquared < nearestDistanceSquared)
+                {
+                    selectedNetPile = item;
+                    nearestDistanceSquared = distanceSquared;
+                    foundNetPile = true;
+                }
+            }
+
+            // Do not attach the effect to a distant pile if the authored
+            // fisherman anchor is missing or has moved out of its interaction area.
+            if (!foundNetPile ||
+                nearestDistanceSquared > fisherTrigger.RadiusTiles * fisherTrigger.RadiusTiles ||
+                !decorRenderer.TryGetRenderer(selectedNetPile, out SpriteRenderer netPileRenderer) ||
+                netPileRenderer == null)
+                return;
+
+            RpgLiveHarborFishermanNetSparkleOverhaul effect =
+                netPileRenderer.GetComponent<RpgLiveHarborFishermanNetSparkleOverhaul>();
+            if (effect == null)
+                effect = netPileRenderer.gameObject.AddComponent<RpgLiveHarborFishermanNetSparkleOverhaul>();
+
+            effect.SetNetSparkleActive(true, netPileRenderer.transform.position);
+            effect.SetSortingOrders(netPileRenderer.sortingOrder - 1,
+                netPileRenderer.sortingOrder + 1);
+            netSparkleEffects.Add(effect);
+        }
+
         private static string FormatTriggerPrompt(string triggerId, bool zh)
         {
             switch (triggerId)
@@ -594,6 +662,9 @@ namespace Rpg.Soundwell
             repairerVisual?.Dispose();
             fisherVisual?.Dispose();
             saltVendorVisual?.Dispose();
+            for (int i = 0; i < netSparkleEffects.Count; i++)
+                netSparkleEffects[i]?.SetDormant();
+            netSparkleEffects.Clear();
             minimapHud?.Dispose();
             decorRenderer?.Dispose();
             chunkRenderer?.Dispose();

@@ -20,11 +20,20 @@ namespace Rpg.Soundwell
         private readonly GameObject root;
         private readonly RpgStageAtlas atlas;
         private readonly List<SpriteRenderer> renderers = new List<SpriteRenderer>();
+        private readonly Dictionary<RpgMapDecor, SpriteRenderer> renderersByDecor =
+            new Dictionary<RpgMapDecor, SpriteRenderer>();
         private bool disposed;
 
         public GameObject Root => root;
         public int Count => renderers.Count;
         public IReadOnlyList<SpriteRenderer> Renderers => renderers;
+
+        public bool TryGetRenderer(RpgMapDecor decor, out SpriteRenderer renderer)
+        {
+            renderer = null;
+            return !disposed && renderersByDecor.TryGetValue(decor, out renderer) &&
+                renderer != null;
+        }
 
         private RpgMapDecorRenderer(GameObject root, RpgStageAtlas atlas)
         {
@@ -60,6 +69,7 @@ namespace Rpg.Soundwell
                 renderer.sprite = sprite;
                 renderer.sortingOrder = SortingOrderFor(item.Y);
                 result.renderers.Add(renderer);
+                result.renderersByDecor[item] = renderer;
             }
             return result;
         }
@@ -86,6 +96,7 @@ namespace Rpg.Soundwell
             if (disposed) return;
             disposed = true;
             renderers.Clear();
+            renderersByDecor.Clear();
             if (root != null)
             {
                 if (Application.isPlaying) UnityEngine.Object.Destroy(root);
