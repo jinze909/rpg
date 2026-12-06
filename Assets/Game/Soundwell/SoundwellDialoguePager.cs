@@ -168,7 +168,11 @@ namespace Rpg.Soundwell
             int colon = first.IndexOfAny(new[] { ':', '：' });
             StageDirectionStart(first.Substring(0, colon).Trim(), out string direction);
             string line = first.Substring(colon + 1).TrimStart();
-            return direction.Length > 0 ? direction + line : line;
+            if (direction.Length == 0)
+                return line;
+            // English stage directions read "(pausing) "That one…"": keep a
+            // space after an ASCII parenthesis; full-width （）stays tight.
+            return direction.EndsWith(")") ? direction + " " + line : direction + line;
         }
 
         /// <summary>Raised when the reader turns a page (the view may refocus or relayout).</summary>
