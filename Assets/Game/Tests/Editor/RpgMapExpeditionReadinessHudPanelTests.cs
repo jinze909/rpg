@@ -79,6 +79,70 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void ExpeditionReadinessPublicActionRefreshesBeforeChargingForANewlyMissingSupply()
+        {
+            AssertReadinessRefreshesBeforeChargingForANewlyMissingSupply(false);
+        }
+
+        [Test]
+        public void ExpeditionReadinessCanvasButtonRefreshesBeforeChargingForANewlyMissingSupply()
+        {
+            AssertReadinessRefreshesBeforeChargingForANewlyMissingSupply(true);
+        }
+
+        private static void AssertReadinessRefreshesBeforeChargingForANewlyMissingSupply(bool useActualButton)
+        {
+            var root = new GameObject("ReadinessChangedBasket");
+            var controller = root.AddComponent<RpgMapPlayModeController>();
+            try
+            {
+                controller.Initialize(overrideMap: RpgWorldMapId.Soundwell,
+                    saveStorage: new RpgMapInMemorySaveSlotStorage(),
+                    overrideTileSlices: new Sprite[] { null });
+                var boot = controller.Bootstrapper;
+                var shop = boot.Driver.Facade.BountyAndSupply;
+                var field = controller.SupplyHotbarHud.SupplyUseService;
+                shop.AddSaltSilver(300);
+                Assert.That(shop.TryPurchaseSupply("gauze", 1), Is.EqualTo(RpgCampSupplyPurchaseStatus.Succeeded));
+
+                using (var panel = new RpgMapExpeditionReadinessHudPanel(root.transform, boot, field))
+                {
+                    Assert.That(panel.Show(5f), Is.True);
+                    CollectionAssert.DoesNotContain(panel.LastReport.RecommendedSupplyIds, "gauze");
+                    CollectionAssert.Contains(panel.LastReport.RecommendedSupplyIds, "rations");
+                    var button = root.transform.Find(
+                        "MapExpeditionReadinessHudPanel/ReadinessModalBox/BuyRecommendedSuppliesButton")
+                        .GetComponent<Button>();
+
+                    // The hotbar's real field-use service changes the player's
+                    // inventory while the open readiness report still shows the old basket.
+                    Assert.That(field.TryConsumeSupply("gauze", 5f).Succeeded, Is.True);
+                    int balance = shop.SaltSilverBalance;
+                    if (useActualButton)
+                        button.onClick.Invoke();
+                    else
+                        Assert.That(panel.TryClickBuyRecommended(), Is.False);
+
+                    Assert.That(shop.SaltSilverBalance, Is.EqualTo(balance));
+                    Assert.That(shop.GetOwnedSupplyCount("gauze"), Is.Zero);
+                    Assert.That(shop.GetOwnedSupplyCount("rations"), Is.Zero);
+                    CollectionAssert.Contains(panel.LastReport.RecommendedSupplyIds, "gauze");
+                    StringAssert.Contains("推荐补给已变化", panel.FeedbackText);
+
+                    Assert.That(panel.TryClickBuyRecommended(), Is.True);
+                    Assert.That(shop.SaltSilverBalance, Is.LessThan(balance));
+                    Assert.That(shop.GetOwnedSupplyCount("gauze"), Is.EqualTo(1));
+                    Assert.That(shop.GetOwnedSupplyCount("rations"), Is.EqualTo(1));
+                }
+            }
+            finally
+            {
+                controller.Shutdown();
+                Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
         public void ExpeditionReadinessHudPanel_AllFourRegions_RejectsReopenAfterOwnerDisposal()
         {
             foreach (var spec in RpgExpandedWorldScale.AllSpecs)

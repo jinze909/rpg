@@ -133,7 +133,7 @@ namespace Rpg.Soundwell
                 modal.transform, "BuyRecommendedSuppliesButton",
                 new Vector2(0.04f, 0.05f), new Vector2(0.46f, 0.13f),
                 "一键补购欠缺补给", _font,
-                HandleBuyRecommendedClicked);
+                () => { HandleBuyRecommendedClicked(); });
 
             _refreshButton = CreateActionButton(
                 modal.transform, "RefreshReadinessButton",
@@ -269,13 +269,7 @@ namespace Rpg.Soundwell
 
         public bool TryClickBuyRecommended()
         {
-            if (!CanClick(_buyRecommendedButton) || RejectStalePurchaseView())
-            {
-                return false;
-            }
-
-            _buyRecommendedButton.onClick.Invoke();
-            return true;
+            return HandleBuyRecommendedClicked();
         }
 
         public string FormatProvisioningBreakdownForDestination(
@@ -385,11 +379,11 @@ namespace Rpg.Soundwell
             return true;
         }
 
-        private void HandleBuyRecommendedClicked()
+        private bool HandleBuyRecommendedClicked()
         {
             if (!CanClick(_buyRecommendedButton) || RejectStalePurchaseView())
             {
-                return;
+                return false;
             }
 
             // A different HUD can buy supplies while this panel is open.
@@ -403,16 +397,29 @@ namespace Rpg.Soundwell
             {
                 _feedbackText.text = "所在地区已变化，请核对新的整备单后再补购。";
                 Refresh(_lastElapsedSeconds);
-                return;
+                return false;
+            }
+
+            IReadOnlyList<string> rec = current.RecommendedSupplyIds;
+            var displayed = new HashSet<string>(_lastReport.RecommendedSupplyIds, StringComparer.Ordinal);
+            for (int i = 0; i < rec.Count; i++)
+            {
+                // Items no longer needed can be skipped, but a purchase must
+                // never silently add supplies absent from the visible list.
+                if (!displayed.Contains(rec[i]))
+                {
+                    Refresh(_lastElapsedSeconds);
+                    _feedbackText.text = "推荐补给已变化，请核对新的整备单后再补购。";
+                    return false;
+                }
             }
 
             RpgMapFieldBountyAndSupplyService shop = _bootstrapper.Driver.Facade.BountyAndSupply;
-            IReadOnlyList<string> rec = current.RecommendedSupplyIds;
             if (rec.Count == 0)
             {
                 _feedbackText.text = "推荐补给已齐备，无需重复购买。";
                 Refresh(_lastElapsedSeconds);
-                return;
+                return true;
             }
             int bought = 0;
             int skipped = 0;
@@ -442,6 +449,7 @@ namespace Rpg.Soundwell
             }
 
             Refresh(_lastElapsedSeconds);
+            return true;
         }
 
         private void SpawnCheckRow(
