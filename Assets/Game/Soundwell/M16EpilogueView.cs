@@ -217,20 +217,52 @@ namespace Rpg.Soundwell
                     break;
 
                 case M16Phase.Completed:
-                    heading.text = zh ? "全剧终" : "THE END";
-                    bool shenLiStayed = session.ShenLiWillingToMeet &&
-                        session.ClosingTone != M16RespectAgencyTone.PartedWaysWithClosure &&
-                        session.ClosingTone != M16RespectAgencyTone.ShenLiDeclinedMeeting;
-                    body.text = !shenLiStayed
-                        ? (zh ? "海风吹过港口，远处的渡船归港。\n全剧终。"
-                              : "The sea wind crosses the harbor, and the distant ferry comes home.\nThe end.")
-                        : session.ClosingTone == M16RespectAgencyTone.NeutralMixedExperience
-                            ? (zh ? "你们又站了一会儿。\n全剧终。" : "The two of you stand there a while longer.\nThe end.")
-                            : (zh ? "你跟上去。\n全剧终。" : "You go after her.\nThe end.");
+                    heading.text = zh ? "临潮 · 傍晚" : "LINCHAO · EVENING";
+                    body.text = FormatCompletedBody(zh) + (zh ? "\n全剧终。" : "\nThe end.");
                     break;
             }
             if (pager != null)
                 pager.Sync();
+        }
+
+        // The last line follows where the player chose to stand, and whether
+        // Shen Li is still walking home with them.
+        private string FormatCompletedBody(bool zh)
+        {
+            bool shenLiStayed = session.ShenLiWillingToMeet &&
+                session.ClosingTone != M16RespectAgencyTone.PartedWaysWithClosure &&
+                session.ClosingTone != M16RespectAgencyTone.ShenLiDeclinedMeeting;
+            if (!shenLiStayed)
+                return zh ? "海风吹过港口，远处的渡船归港。"
+                          : "The sea wind crosses the harbor, and the distant ferry comes home.";
+            if (session.ClosingTone == M16RespectAgencyTone.NeutralMixedExperience)
+            {
+                switch (session.StandingSpot)
+                {
+                    case M16StandingSpot.PierSeaBreeze:
+                        return zh ? "你们在码头边又站了一会儿。" : "The two of you stand by the pier a while longer.";
+                    case M16StandingSpot.MemorialSteleSunset:
+                        return zh ? "你们在石碑前又站了一会儿。" : "The two of you stand by the stele a while longer.";
+                    case M16StandingSpot.WorkshopDoorway:
+                        return zh ? "你们在工坊门口又站了一会儿。" : "The two of you stand at the workshop door a while longer.";
+                    default:
+                        return zh ? "你们又站了一会儿。" : "The two of you stand there a while longer.";
+                }
+            }
+            switch (session.StandingSpot)
+            {
+                case M16StandingSpot.PierSeaBreeze:
+                    return zh ? "你在码头边又站了一会儿，等风凉下来，才跟上去。"
+                              : "You stay by the pier until the wind turns cool. Then you go after her.";
+                case M16StandingSpot.MemorialSteleSunset:
+                    return zh ? "你又看了一眼石碑，太阳落下去了。你跟上去。"
+                              : "You look at the stele once more as the sun goes down. Then you go after her.";
+                case M16StandingSpot.WorkshopDoorway:
+                    return zh ? "你在工坊门口追上她，靠着门框，看她点灯。"
+                              : "You catch up with her at the workshop door and lean there while she lights the lamp.";
+                default:
+                    return zh ? "你跟上去。" : "You go after her.";
+            }
         }
 
         // The walk itself: the harbor at first, then whichever place the
@@ -241,7 +273,8 @@ namespace Rpg.Soundwell
             switch (lastVisitedStop)
             {
                 case M16WalkStops.WorkshopStop:
-                    if (session.ShenLiWillingToMeet)
+                    if (session.ShenLiWillingToMeet &&
+                        session.ClosingTone != M16RespectAgencyTone.PartedWaysWithClosure)
                     {
                         return zh
                             ? "工坊在西街的拐角。门口挂着她的招牌，字是她自己写的，写得很硬。门里那台小绞盘还在吊货。它叫“债主”，转起来吱呀一声，像在催账。\n" +
@@ -249,11 +282,19 @@ namespace Rpg.Soundwell
                               "沈砾擦着手出来，看见你，没有停下手里的事。你问她，今天工坊接了什么活。\n" +
                               "沈砾：“上午的活儿交了。这会儿就缺个人搬凳子。”\n" +
                               "你去搬了凳子。她看了一眼，没说什么，把一把扳手递给你。你认得它，那是“税务官”。"
-                            : "The workshop sits on the corner of West Street. Her sign hangs over the door, lettered in her own hard, square hand. Inside, the little winch is still hauling cargo. It's called the Collector, and it creaks on every turn like it's calling in a debt.\n" +
+                            : "The workshop sits on the corner of West Street. Her sign hangs over the door, lettered in her own hard, square hand. Inside, the little winch is still hauling cargo. It's called the Creditor, and it creaks on every turn like it's calling in a debt.\n" +
                               "Low on the wall, someone has chalked a name, crooked. Whoever it belongs to wrote it there themselves.\n" +
                               "Shen Li comes out wiping her hands, sees you, and doesn't stop working. You ask what came in today.\n" +
                               "Shen Li: \"Morning's job is delivered. Right now I'm short someone to carry stools.\"\n" +
                               "You carry the stools. She looks, says nothing, and hands you a wrench. You know this one. It's the Tax Collector.";
+                    }
+                    if (session.ShenLiWillingToMeet)
+                    {
+                        return zh
+                            ? "工坊在西街的拐角。门口挂着她的招牌，字写得很硬。门里的小绞盘吱呀一声，还在吊货。\n" +
+                              "沈砾从工作台后抬头看了你一眼，点点头，又低下头干活。你没有进去。"
+                            : "The workshop sits on the corner of West Street, her sign over the door in that hard, square hand. Inside, the little winch creaks and keeps hauling.\n" +
+                              "Shen Li looks up from the bench, nods once, and goes back to work. You don't go in.";
                     }
                     return zh
                         ? "工坊在西街的拐角。门口挂着她的招牌，字写得很硬。门里的小绞盘吱呀一声，还在吊货。\n" +
@@ -264,17 +305,17 @@ namespace Rpg.Soundwell
                 case M16WalkStops.QiQueWarehouseStop:
                     return zh
                         ? "货栈的门开着，里面堆着麻袋和木箱。旧桌子上摊着一本账簿，一页一页盖满了商号的印。印泥调错了色，红得发紫。\n" +
-                          "帮工说，刻章那天，掌柜盯着这个颜色看了半夜，最后决定就用它：全港独一份，谁也仿不出来。\n" +
+                          "祁雀到码头上去了。帮工说，刻章那天，掌柜盯着这个颜色看了半夜，最后决定就用它：全港独一份，谁也仿不出来。\n" +
                           "桌子底下露出半截小木箱，里面装的全是各地最难看的杯子。"
                         : "The warehouse door stands open on sacks and crates. On an old table lies a ledger, every page stamped with the company seal. The ink was mixed wrong; it comes out a purplish red.\n" +
-                          "The hired hand says that the day the seal was cut, the boss stared at that color half the night, then decided to keep it: the only one like it in the harbor, and nobody can forge it.\n" +
+                          "Qi Que is out on the dock; the hired hand says that the day the seal was cut, the boss stared at that color half the night, then decided to keep it: the only one like it in the harbor, and nobody can forge it.\n" +
                           "Under the table sits a small wooden crate full of the ugliest cups from every port.";
 
                 case M16WalkStops.OulinDinnerTableStop:
                     return zh
-                        ? "欧林家在东边的巷子里，门口晒着鱼干。门上换了一把新锁，门框上有人用粉笔写了个“三分”，又划掉了。\n" +
+                        ? "欧林家在东边的巷子里，门口晒着鱼干。门上换了一把新锁，门框上有人用粉笔写了个“3”，又划掉了。\n" +
                           "饭桌上多摆了一副碗筷。这扇门，不用再从外头反锁了。"
-                        : "Oulin's house is in the east lane, dried fish hanging by the door. There's a new lock on it; someone has chalked \"three points\" on the frame, then crossed it out.\n" +
+                        : "Oulin's house is in the east lane, dried fish hanging by the door. There's a new lock on it; someone has chalked a \"3\" on the frame, then crossed it out.\n" +
                           "The table inside is set with one extra bowl. Nobody has to lock this door from the outside anymore.";
 
                 case M16WalkStops.WestLaneAndHarborOfficeStop:
@@ -320,8 +361,8 @@ namespace Rpg.Soundwell
             }
 
             if (!anyLetters)
-                return zh ? "回到屋里，桌上暂时没有来信。你翻开那本名册，有些名字旁边还写着“下次”。"
-                          : "Back inside. No letters have arrived yet. You open the register; beside some names it still says \"next time.\"";
+                return zh ? "回到屋里，桌上暂时没有来信。名册摊在桌上。"
+                          : "Back inside. No letters have arrived yet. The register lies on the desk.";
 
             if (lastReadLetter != M16DeliveredLettersFlags.None)
                 return FormatDeliveredLetterBody(lastReadLetter, zh) + "\n" + tail;
@@ -443,11 +484,11 @@ namespace Rpg.Soundwell
                           "She starts back toward the workshop, stops after two steps, and waits for you.");
                 case M16RespectAgencyTone.DecidedForOthersOften:
                     return opening + arrives + (zh
-                        ? "她把扳手插回腰间，偏头看了你一眼。\n" +
+                        ? "她拍了拍腰间的扳手，偏头看了你一眼。\n" +
                           "沈砾：“你这人啊，连别人上哪条船都要替人挑。”\n" +
                           "沈砾：“下回替人拿主意之前，先问一句人家自己想不想。……走吧，进屋吃饭。”\n" +
                           "她往回走了两步，停下来，等你。"
-                        : "She slides the wrench back into her belt and gives you a sideways look.\n" +
+                        : "She taps the wrench at her belt and gives you a sideways look.\n" +
                           "Shen Li: \"You. You'd even pick which boat other people get on.\"\n" +
                           "Shen Li: \"Next time, before you decide for someone, ask them what they want. ...Come on. Let's eat.\"\n" +
                           "She walks two steps, stops, and waits for you.");

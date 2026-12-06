@@ -78,3 +78,10 @@
 - 修复。① `SoundwellUiTheme.FitReferenceArea` 统一改为 Expand：960×540 参考区永远完整显示、不缩小，多出的空间只加在一侧（宽屏加在左右，16:10、4:3 加在上下）；`LogicalCanvasSize` 取代各处几何平均公式；`ApplyViewportAspectScale` 在任何比例下都保持原大小。② 点光源先关着建好、就位后再打开，并立即刷新形状与包围盒；切换时间与截图前也刷新。
 - 证据计划。`SoundwellUiThemeTests.EveryScreenShapeGetsTheWholeReferenceArea` 覆盖 1920×1080、2560×1440、3840×2160、1366×768、1280×800、1920×1200、2560×1600、1024×768、2560×1080、3440×1440、5120×1440；新增截图 `s00-world-roll-call-{21x9,16x10,4x3}`、`m00-memorial-square-choices-{21x9,16x10,4x3}`；`m02-linchao-night-overview` 应看到灯笼光晕。
 - 未做。HUD 还没有贴到真实屏幕边缘（仍在 960×540 安全区内居中排布）；没有界面缩放 / 字号设置；像素字体在 1440p（2.67 倍）等非整数倍下笔画粗细不完全均匀。
+
+## STORY-VOICE-002 · 终章结算画面玩家看不到
+
+- 类型与状态。表现缺口，待修。
+- 证据。读代码（未运行 Unity）：`M15FinalRollCallHost.cs:234` 与 `M16EpilogueHost.cs:161-163` 在存档写入并读回成功后立刻销毁视图，所以 `M15FinalRollCallView.FormatCompletedBody`（石碑刻字结果）和 M16 Completed 阶段的收尾文字（按站立位置与沈砾去留）在游戏里永远不会显示。
+- 影响。最后一次点名之后的刻碑结果、全剧最后一句话都被跳过，玩家点完选项后画面直接关闭。
+- 下一行动。实现：Completed 时保留视图，加一个被 pager 托住的“继续”按钮，由它关闭视图（同时改写 `M16EpilogueViewHostTests` 中 `ActiveView` 为空的断言）；可选在 `M16EpilogueSession` 上暴露 M15 的 `SteleInscription`，让 M16 石碑前写出实际刻了什么。验证：同 SHA CI 加两张 Completed 截图检查。

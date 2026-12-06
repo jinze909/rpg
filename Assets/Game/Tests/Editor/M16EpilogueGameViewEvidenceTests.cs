@@ -47,6 +47,8 @@ namespace Rpg.Tests.Editor
 
                 M16EpilogueView view = host.ActiveView;
                 Assert.That(view, Is.Not.Null);
+                // Play mode holds the buttons until the last page is read.
+                view.Pager.FinishAll();
                 view.ProceedToDeskButton.onClick.Invoke();
                 yield return null;
 
@@ -57,6 +59,7 @@ namespace Rpg.Tests.Editor
                     .Single(item => item.gameObject.name == "M16 epilogue canvas");
                 SoundwellSmokeHost.CaptureStoryCanvas(canvas, "m16-desk-letter-next-zh");
 
+                view.Pager.FinishAll();
                 view.ReadNextLetterButton.onClick.Invoke();
                 yield return null;
                 Assert.That(view.Body.text, Does.Contain("砚叔来信"));

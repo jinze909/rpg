@@ -195,7 +195,9 @@ namespace Rpg.Soundwell
                 case M15RollCallViewStep.SelectIdentityResponse:
                     heading.text = zh ? "石碑前 · 点名" : "AT THE STELE · ROLL CALL";
                     body.text = FormatRollCallBody(zh);
-                    ShowChoice(0, zh ? "念出我的真名，我当众答“在”" : "Say my true name; I'll answer");
+                    ShowChoice(0, selectedReader == M15RollCallReader.Protagonist
+                        ? (zh ? "念出自己的真名，当众答“在”" : "Read my own name and answer")
+                        : (zh ? "念出我的真名，我当众答“在”" : "Say my true name; I'll answer"));
                     ShowChoice(1, zh ? "合上这一页，散场后再应声" : "Close the page; answer later");
                     SoundwellInputAdapter.KeepDialogFocus(canvasObject.transform, ReadingFocus(choiceButtons[0]));
                     break;
@@ -243,9 +245,9 @@ namespace Rpg.Soundwell
                     "这一次念的是你的名册。" + xiaoqiLine + "\n" +
                     "谁来念，你想了很久。";
             }
-            return "Daytime at Linchao harbor. Ships unload, families find each other, stretchers go by, and bedrolls are laid out on the open ground.\n" +
-                "A woman stands at the foot of a gangplank, studying each face that comes down. In her basket is one boiled egg, long gone cold. The man who stops in front of her, thin as a bamboo pole, crouches, holds the cold egg in both hands, and cries before he eats it. His cuff still shows the needle holes where a blue patch was cut away.\n" +
-                "At the registration table, verified people give their names one by one and collect their wages and a new house number. One man shakes his head: he isn't going home. The clerk writes \"stays by choice\" on his line.\n" +
+            return "Daytime at Linchao Harbor. Ships unload, families find each other, stretchers go by, and bedrolls are laid out on the open ground.\n" +
+                "A woman stands at the foot of a gangplank, studying each face that comes down. In her basket is one boiled egg, long gone cold. The man who stops in front of her, thin as a bamboo pole, crouches, holds the cold egg in both hands, and starts to cry before he can eat it. His cuff still shows the needle holes where the blue cloth was cut away.\n" +
+                "At the registration table, the people whose names have been checked come up one by one to give their names and collect their wages and a new house number. One man shakes his head: he isn't going home. The clerk writes \"stays by choice\" on his line.\n" +
                 "No one on the dock announces who won. You just walk through what you made happen, one face at a time.\n" +
                 "That night someone lights a fire on the dock and cooks a pot of terrible soup. Everyone gets a bowl; nobody comments, and everyone finishes it. Some raise their bowls. Some turn away to wipe their eyes. You don't look at them.\n" +
                 "Another year, another memorial day. The square before the stele is fuller than last year. The candy-figure stall is in its old spot; the hero the old man pulls from sugar still has that face, and that very straight nose.\n" +
@@ -272,8 +274,7 @@ namespace Rpg.Soundwell
                               "台下有人笑出了声，不是笑他。\n"
                             : "念到小七那一行，你念的是编号：“七十二。”\n" +
                               "小七：“在。”\n" +
-                              "他答完，又小声补了一句：\n" +
-                              "小七：“……我还是想有个自己的名字。”\n") +
+                              "小七（小声）：“……我还是想有个自己的名字。”\n") +
                         "有几个名字，你念满了三遍，没有人答。你抬起头，对着人群说：“下次。”名字留在册子上，没有划。\n" +
                         "你翻到最后一页。页上只有一个名字：你自己的。\n" +
                         "你知道这一页念出来意味着什么：官署要来核，抚恤要停，这些年的账要一笔一笔重新对。合上它，旧账也还在，谁想查，都查得到。";
@@ -287,11 +288,10 @@ namespace Rpg.Soundwell
                           "Someone in the crowd laughs out loud. Not at him.\n"
                         : "At Xiaoqi's line you read his number: \"Seventy-two.\"\n" +
                           "Xiaoqi: \"Here.\"\n" +
-                          "Then, quieter:\n" +
-                          "Xiaoqi: \"...I still want a name of my own.\"\n") +
+                          "Xiaoqi (quieter): \"...I still want a name of my own.\"\n") +
                     "A few names you read three times, and no one answers. You look up at the crowd and say, \"Next time.\" The names stay on the roster, uncrossed.\n" +
                     "You turn to the last page. There is only one name on it: yours.\n" +
-                    "You know what reading it out means. The harbor office will come to check; the pension stops, and twelve years of accounts get gone over again. Close the page, and the old debts are still there for anyone who looks.";
+                    "You know what reading it out means. The harbor office will come to check; the pension stops, and twelve years of accounts get opened up again. Close the page, and the old debts are still there for anyone who looks.";
             }
 
             bool han = selectedReader == M15RollCallReader.HanQiao;
@@ -302,7 +302,7 @@ namespace Rpg.Soundwell
                 string opening = han
                     ? "韩峤站在碑的另一侧，手里抱着那本账册。他翻开名册，像核一笔账那样，先把规矩念清楚。\n" +
                       "韩峤：“每个名字，至多念三遍。有人答，就停。没人答的，名字也不划去。”\n"
-                    : "姜婶把纸捏在手里，手背上那些细小的裂口在太阳底下很明显。你去问她的时候，她说她不识字。是小豆一个字一个字教她认的这些名字，教了一个冬天。\n" +
+                    : "姜婶把纸捏在手里，手背上那些细小的裂口在太阳底下很明显。你去问她的时候，她说她不识字。过了几天，她来找你，说她愿意。是小豆一个字一个字教她认的这些名字，教了一个冬天。\n" +
                       "姜婶：“每个名字，念三遍。听见本人答，就停。没有人答的，念满三遍，名字也不划去。”\n";
                 string warning = han
                     ? "韩峤：“这一页念出来，官署就要来核。抚恤停发，这些年的账一笔一笔重新算。”\n" +
@@ -320,8 +320,7 @@ namespace Rpg.Soundwell
                         : "念到小七那一行，" + pr + "念的是编号。\n" +
                           reader + "：“七十二。”\n" +
                           "小七：“在。”\n" +
-                          "他答完，又小声补了一句：\n" +
-                          "小七：“……我还是想有个自己的名字。”\n") +
+                          "小七（小声）：“……我还是想有个自己的名字。”\n") +
                     "又有几个名字，念满了三遍，没有人答。" + pr + "抬起头，对着人群说：\n" +
                     reader + "：“下次。”\n" +
                     "名字留在册子上，没有划。" + pr + "翻到最后一页，没有马上念。页上只有一个名字。\n" +
@@ -335,12 +334,12 @@ namespace Rpg.Soundwell
             string openingEn = han
                 ? "Han Qiao stands on the far side of the stele, his ledger under his arm. He opens the roster the way he would check an account: the rules first.\n" +
                   "Han Qiao: \"Each name, three times at most. Someone answers, I stop. No answer, the name stays. Nobody gets crossed off.\"\n"
-                : "Aunt Jiang holds the page tight; the small cracks on the backs of her hands show in the sun. When you asked her, she said she couldn't read. Xiaodou taught her these names one character at a time, all winter.\n" +
+                : "Aunt Jiang holds the page tight; the small cracks on the backs of her hands show in the sun. When you asked her, she said she couldn't read. A few days later she came back and said she would. Xiaodou taught her these names one character at a time, all winter.\n" +
                   "Aunt Jiang: \"Each name, three times. If they answer, I stop. If no one answers, I read all three, and the name stays on the list.\"\n";
             string warningEn = han
                 ? "Han Qiao: \"Read this page aloud and the office audits it. The pension stops, and every year of it gets reckoned again.\"\n" +
                   "Han Qiao: \"Or I close it. The account doesn't vanish because the book is shut.\""
-                : "Aunt Jiang: \"Once I read this out, the harbor office will come to check. The pension stops, and all these years of accounts get gone over again.\"\n" +
+                : "Aunt Jiang: \"Once I read this out, the harbor office will come to check. The pension stops, and all these years of accounts get opened up again.\"\n" +
                   "Aunt Jiang: \"Or I close it. But closing it won't make the old debts go away. Anyone who wants to look can still find them.\"";
             return openingEn +
                 He + " clears " + his + " throat and begins. Some answer softly, some loudly; one pushes all the way from the back of the crowd before shouting \"Here.\"\n" +
@@ -353,8 +352,7 @@ namespace Rpg.Soundwell
                     : "At Xiaoqi's line " + he + " reads the number.\n" +
                       reader + ": \"Seventy-two.\"\n" +
                       "Xiaoqi: \"Here.\"\n" +
-                      "Then, quieter:\n" +
-                      "Xiaoqi: \"...I still want a name of my own.\"\n") +
+                      "Xiaoqi (quieter): \"...I still want a name of my own.\"\n") +
                 "A few names are read three times, and no one answers. " + He + " looks up at the crowd.\n" +
                 reader + ": \"Next time.\"\n" +
                 "The names stay on the roster, uncrossed. " + He + " turns to the last page and doesn't read it right away. There is only one name on it.\n" +
