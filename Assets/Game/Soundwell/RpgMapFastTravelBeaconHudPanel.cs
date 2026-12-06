@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 namespace Rpg.Soundwell
@@ -18,6 +19,8 @@ namespace Rpg.Soundwell
         private readonly RpgMapSceneBootstrapper _bootstrapper;
         private readonly GameObject _rootObject;
         private readonly Canvas _canvas;
+        private readonly Button _closeButton;
+        private GameObject _focusBeforeOpen;
         private readonly Transform _rowContainer;
         private readonly Text _headerText;
         private readonly Text _statusText;
@@ -100,7 +103,7 @@ namespace Rpg.Soundwell
             rowsRect.offsetMax = Vector2.zero;
             _rowContainer = rowsGo.transform;
 
-            CreateActionButton(modal.transform, "CloseBeaconPanelButton",
+            _closeButton = CreateActionButton(modal.transform, "CloseBeaconPanelButton",
                 new Vector2(0.75f, 0.035f), new Vector2(0.96f, 0.102f),
                 "关闭信标", _font, true, () => Hide());
             _visible = false;
@@ -115,9 +118,16 @@ namespace Rpg.Soundwell
                 return false;
             }
 
+            bool opening = !_visible;
+            var system = EventSystem.current;
+            if (opening)
+                _focusBeforeOpen = system != null ? system.currentSelectedGameObject : null;
             _visible = true;
             _rootObject.SetActive(true);
             Refresh();
+            // Opening the modal never puts Submit directly on a warp action.
+            if (opening && system != null && !system.alreadySelecting && CanInvoke(_closeButton))
+                system.SetSelectedGameObject(_closeButton.gameObject);
             return true;
         }
 
@@ -128,6 +138,7 @@ namespace Rpg.Soundwell
                 return false;
             }
 
+            RestoreOutsideFocus();
             _visible = false;
             _rootObject.SetActive(false);
             return true;
@@ -162,6 +173,22 @@ namespace Rpg.Soundwell
                 return;
             }
 
+            var system = EventSystem.current;
+            var selection = system != null ? system.currentSelectedGameObject : null;
+            string selectedBeacon = null;
+            if (IsPanelSelection(selection) && selection != _closeButton.gameObject && !system.alreadySelecting)
+            {
+                foreach (var pair in _warpButtons)
+                {
+                    if (pair.Value != null && pair.Value.gameObject == selection)
+                    {
+                        selectedBeacon = pair.Key;
+                        break;
+                    }
+                }
+                if (selectedBeacon != null)
+                    system.SetSelectedGameObject(null);
+            }
             ClearRows();
 
             RpgMapGrandRuntimeFacade facade = _bootstrapper.Driver.Facade;
@@ -258,6 +285,26 @@ namespace Rpg.Soundwell
 
                 _warpButtons[beacon.Id] = btn;
             }
+            if (selectedBeacon != null && CanReceiveInput())
+            {
+                bool canRestoreWarp = _warpButtons.TryGetValue(selectedBeacon, out Button replacement) &&
+                    CanInvoke(replacement);
+                if (canRestoreWarp || CanInvoke(_closeButton))
+                    system.SetSelectedGameObject(canRestoreWarp ? replacement.gameObject : _closeButton.gameObject);
+            }
+        }
+
+        private bool IsPanelSelection(GameObject selected) =>
+            selected != null && _rootObject != null && selected.transform.IsChildOf(_rootObject.transform);
+
+        private void RestoreOutsideFocus()
+        {
+            var system = EventSystem.current;
+            var previous = _focusBeforeOpen;
+            _focusBeforeOpen = null;
+            if (system != null && !system.alreadySelecting && IsPanelSelection(system.currentSelectedGameObject))
+                system.SetSelectedGameObject(previous != null && previous.activeInHierarchy &&
+                    !IsPanelSelection(previous) ? previous : null);
         }
 
         private bool CanReceiveInput()
@@ -385,6 +432,7 @@ namespace Rpg.Soundwell
                 return;
             }
 
+            RestoreOutsideFocus();
             _disposed = true;
             _visible = false;
             ClearRows();
