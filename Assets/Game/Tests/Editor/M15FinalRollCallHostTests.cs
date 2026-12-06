@@ -70,6 +70,11 @@ namespace Rpg.Tests.Editor
                 view.CarveNamesSteleButton.onClick.Invoke();
 
                 Assert.That(host.IsCompleted, Is.True);
+                var completedOutcome = host.ActiveView;
+                Assert.That(completedOutcome, Is.Not.Null);
+                Assert.That(completedOutcome.Step, Is.EqualTo(M15RollCallViewStep.Completed));
+                completedOutcome.Pager.FinishAll();
+                completedOutcome.CloseOutcomeButton.onClick.Invoke();
                 Assert.That(host.ActiveView, Is.Null);
                 Assert.That(M15FinalRollCallFacts.TryRead(
                     read, out M15FinalRollCallRecord? saved), Is.True);
@@ -136,6 +141,11 @@ namespace Rpg.Tests.Editor
                 name = "小七";
                 view.CarveNamesSteleButton.onClick.Invoke();
                 Assert.That(host.IsCompleted, Is.True);
+                var completedOutcome = host.ActiveView;
+                Assert.That(completedOutcome, Is.Not.Null);
+                Assert.That(completedOutcome.Step, Is.EqualTo(M15RollCallViewStep.Completed));
+                completedOutcome.Pager.FinishAll();
+                completedOutcome.CloseOutcomeButton.onClick.Invoke();
                 Assert.That(host.ActiveView, Is.Null);
                 Assert.That(M15FinalRollCallFacts.TryRead(
                     read, out M15FinalRollCallRecord? saved), Is.True);
@@ -242,7 +252,12 @@ namespace Rpg.Tests.Editor
 
                 view.AddReturnedAliveSteleButton.onClick.Invoke();
                 Assert.That(confirmCommits, Is.EqualTo(1));
+                Assert.That(host.ActiveView, Is.SameAs(view));
+                Assert.That(view.Step, Is.EqualTo(M15RollCallViewStep.Completed));
+                view.Pager.FinishAll();
+                view.CloseOutcomeButton.onClick.Invoke();
                 Assert.That(host.ActiveView, Is.Null);
+                Assert.That(confirmCommits, Is.EqualTo(1));
             }
             finally
             {
@@ -277,6 +292,11 @@ namespace Rpg.Tests.Editor
                 ready = true;
                 view.KeepOriginalSteleButton.onClick.Invoke();
                 Assert.That(host.IsCompleted, Is.True);
+                var completedOutcome = host.ActiveView;
+                Assert.That(completedOutcome, Is.Not.Null);
+                Assert.That(completedOutcome.Step, Is.EqualTo(M15RollCallViewStep.Completed));
+                completedOutcome.Pager.FinishAll();
+                completedOutcome.CloseOutcomeButton.onClick.Invoke();
                 Assert.That(host.ActiveView, Is.Null);
             }
             finally

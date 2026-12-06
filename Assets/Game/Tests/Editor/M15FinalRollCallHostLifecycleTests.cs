@@ -42,6 +42,11 @@ namespace Rpg.Tests.Editor
                 reopenedView.PublicTrueNameButton.onClick.Invoke();
                 reopenedView.CarveNamesSteleButton.onClick.Invoke();
                 Assert.That(host.IsCompleted, Is.True);
+                var completedOutcome = host.ActiveView;
+                Assert.That(completedOutcome, Is.Not.Null);
+                Assert.That(completedOutcome.Step, Is.EqualTo(M15RollCallViewStep.Completed));
+                completedOutcome.Pager.FinishAll();
+                completedOutcome.CloseOutcomeButton.onClick.Invoke();
                 Assert.That(host.ActiveView, Is.Null);
             }
             finally
@@ -79,6 +84,11 @@ namespace Rpg.Tests.Editor
                 reopenedView.PrivateCustodianButton.onClick.Invoke();
                 reopenedView.KeepOriginalSteleButton.onClick.Invoke();
                 Assert.That(host.IsCompleted, Is.True);
+                var completedOutcome = host.ActiveView;
+                Assert.That(completedOutcome, Is.Not.Null);
+                Assert.That(completedOutcome.Step, Is.EqualTo(M15RollCallViewStep.Completed));
+                completedOutcome.Pager.FinishAll();
+                completedOutcome.CloseOutcomeButton.onClick.Invoke();
                 Assert.That(host.ActiveView, Is.Null);
             }
             finally
@@ -276,6 +286,11 @@ namespace Rpg.Tests.Editor
                 replacement.PrivateCustodianButton.onClick.Invoke();
                 replacement.KeepOriginalSteleButton.onClick.Invoke();
                 Assert.That(host.IsCompleted, Is.True);
+                var completedOutcome = host.ActiveView;
+                Assert.That(completedOutcome, Is.Not.Null);
+                Assert.That(completedOutcome.Step, Is.EqualTo(M15RollCallViewStep.Completed));
+                completedOutcome.Pager.FinishAll();
+                completedOutcome.CloseOutcomeButton.onClick.Invoke();
                 Assert.That(host.ActiveView, Is.Null);
             }
             finally

@@ -34,6 +34,9 @@ namespace Rpg.Soundwell
         private readonly M15FinalRollCallSession session;
         private readonly bool showZhonglingStone;
         private Action<M15RollCallReader, M15FinalIdentityResponse, M15SteleInscription> onRollCallSubmitted;
+        private Action<M15FinalRollCallView> onOutcomeDismissed;
+        private readonly Button closeOutcomeButton;
+        private readonly Text closeOutcomeLabel;
         private M15RollCallViewStep step;
         private M15RollCallReader selectedReader;
         private M15FinalIdentityResponse selectedIdentity;
@@ -59,19 +62,22 @@ namespace Rpg.Soundwell
         public Button CarveNamesSteleButton => choiceButtons[2];
         public Button LeaveBlankSteleButton => choiceButtons[3];
         public Button PreviousStepButton => previousButton;
+        public Button CloseOutcomeButton => closeOutcomeButton;
         public bool IsDisposed => disposed || CanvasDestroyed();
 
         public M15FinalRollCallView(
             Transform parent,
             M15FinalRollCallSession session,
             Action<M15RollCallReader, M15FinalIdentityResponse, M15SteleInscription> onRollCallSubmitted,
-            bool showZhonglingStone = false)
+            bool showZhonglingStone = false,
+            Action<M15FinalRollCallView> onOutcomeDismissed = null)
         {
             if (parent == null) throw new ArgumentNullException(nameof(parent));
             this.session = session ?? throw new ArgumentNullException(nameof(session));
             this.onRollCallSubmitted = onRollCallSubmitted ??
                 throw new ArgumentNullException(nameof(onRollCallSubmitted));
             this.showZhonglingStone = showZhonglingStone;
+            this.onOutcomeDismissed = onOutcomeDismissed;
             step = session.IsCompleted
                 ? M15RollCallViewStep.Completed
                 : M15RollCallViewStep.SelectReader;
@@ -131,6 +137,9 @@ namespace Rpg.Soundwell
             previousButton = SoundwellUiTheme.CreateButton(panel, "M15 previous choice",
                 new Vector2(306f, 102f), new Vector2(230f, 30f), 14, out previousLabel);
             previousButton.onClick.AddListener(GoBackOneStep);
+            closeOutcomeButton = SoundwellUiTheme.CreateButton(panel, "M15 close roll call outcome",
+                new Vector2(306f, 102f), new Vector2(230f, 30f), 14, out closeOutcomeLabel);
+            closeOutcomeButton.onClick.AddListener(DismissOutcome);
 
             // The roll call is read a page at a time at the body's own size
             // (no best-fit shrinking); the choices wait for the last page. The
@@ -143,7 +152,7 @@ namespace Rpg.Soundwell
             // Each spoken line gets its own page, so the nameplate turns to
             // whoever answers the roll.
             pager.SpeakerPages = true;
-            pager.HoldChoices(choiceButtons);
+            pager.HoldChoices(choiceButtons[0], choiceButtons[1], choiceButtons[2], choiceButtons[3], closeOutcomeButton);
 
             LayoutForViewportAspect((float)Mathf.Max(1, Screen.width) /
                 Mathf.Max(1, Screen.height));
@@ -164,7 +173,9 @@ namespace Rpg.Soundwell
 
             bool zh = SoundwellUiLocalization.Language == SoundwellUiLocalization.Chinese;
             Font font = SoundwellUiLocalization.PresentationFont(latinFont);
-            heading.font = body.font = previousLabel.font = font;
+            heading.font = body.font = previousLabel.font = closeOutcomeLabel.font = font;
+            closeOutcomeButton.gameObject.SetActive(step == M15RollCallViewStep.Completed);
+            closeOutcomeButton.interactable = step == M15RollCallViewStep.Completed;
             bool canGoBack = !submitting && !session.IsCompleted &&
                 (step == M15RollCallViewStep.SelectIdentityResponse || step == M15RollCallViewStep.SelectSteleInscription);
             previousLabel.text = step == M15RollCallViewStep.SelectSteleInscription
@@ -217,6 +228,8 @@ namespace Rpg.Soundwell
                 case M15RollCallViewStep.Completed:
                     heading.text = zh ? "石碑前 · 点名礼成" : "AT THE STELE · THE ROLL CALL IS DONE";
                     body.text = FormatCompletedBody(zh);
+                    closeOutcomeLabel.text = zh ? "结束点名" : "Close the roll call";
+                    SoundwellInputAdapter.KeepDialogFocus(canvasObject.transform, ReadingFocus(closeOutcomeButton));
                     break;
             }
             if (pager != null)
@@ -564,6 +577,21 @@ namespace Rpg.Soundwell
             }
         }
 
+        private void DismissOutcome()
+        {
+            if (disposed || IsDestroyedExternally() || step != M15RollCallViewStep.Completed ||
+                !closeOutcomeButton.IsActive() || !closeOutcomeButton.IsInteractable() ||
+                (pager != null && pager.IsReading))
+                return;
+            Canvas canvas = canvasObject.GetComponent<Canvas>();
+            if (canvas == null || !canvas.isActiveAndEnabled)
+                return;
+            if (onOutcomeDismissed != null)
+                onOutcomeDismissed(this);
+            else
+                Dispose();
+        }
+
         private bool IsDestroyedExternally()
         {
             if (!CanvasDestroyed()) return false;
@@ -574,7 +602,8 @@ namespace Rpg.Soundwell
         private bool CanvasDestroyed()
         {
             if (canvasObject == null || panel == null || heading == null || body == null ||
-                previousButton == null || previousLabel == null)
+                previousButton == null || previousLabel == null ||
+                closeOutcomeButton == null || closeOutcomeLabel == null)
                 return true;
             for (int i = 0; i < choiceButtons.Length; i++)
             {
@@ -589,6 +618,8 @@ namespace Rpg.Soundwell
             if (disposed) return;
             disposed = true;
             onRollCallSubmitted = null;
+            onOutcomeDismissed = null;
+            if (closeOutcomeButton != null) closeOutcomeButton.onClick.RemoveAllListeners();
             SoundwellUiLocalization.Changed -= Refresh;
             if (previousButton != null) previousButton.onClick.RemoveAllListeners();
             for (int i = 0; i < choiceButtons.Length; i++)

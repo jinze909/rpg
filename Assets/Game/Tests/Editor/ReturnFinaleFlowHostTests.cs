@@ -324,11 +324,39 @@ namespace Rpg.Tests.Editor
                     Assert.That(flow.TryOpenNextStage(), Is.True);
                     Assert.That(flow.CurrentStage, Is.EqualTo(ReturnFinaleStage.M15FinalRollCall));
                     Assert.That(flow.ActiveM15Host.Session.BridgeTruthSealed, Is.False);
-                    Assert.That(flow.ActiveM15Host.Session.TryCompleteRollCall(
-                        M15RollCallReader.Protagonist,
-                        M15FinalIdentityResponse.PublicTrueName,
-                        M15SteleInscription.CarveConsentedVerifiedNames,
-                        read, write), Is.True);
+                    var m15View = flow.ActiveM15Host.ActiveView;
+                    m15View.Pager.FinishAll();
+                    m15View.ProtagonistReaderButton.onClick.Invoke();
+                    m15View.Pager.FinishAll();
+                    m15View.PublicTrueNameButton.onClick.Invoke();
+                    m15View.Pager.FinishAll();
+                    m15View.CarveNamesSteleButton.onClick.Invoke();
+                    Assert.That(flow.ActiveM15Host.IsCompleted, Is.True);
+                    Assert.That(m15View.Step, Is.EqualTo(M15RollCallViewStep.Completed));
+                    Assert.That(flow.TryOpenNextStage(), Is.False);
+                    Assert.That(flow.ActiveM15Host.ActiveView, Is.SameAs(m15View));
+
+                    string previousLanguage = SoundwellUiLocalization.Language;
+                    try
+                    {
+                        SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                        m15View.Pager.FinishAll();
+                        Assert.That(m15View.Body.text, Does.Contain("stonemason"));
+                        SoundwellSmokeHost.CaptureStoryCanvas(m15View.Panel.GetComponentInParent<Canvas>(),
+                            "m15-stele-outcome-en");
+                        SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                        m15View.Pager.FinishAll();
+                        Assert.That(m15View.Body.text, Does.Contain("石匠"));
+                        SoundwellSmokeHost.CaptureStoryCanvas(m15View.Panel.GetComponentInParent<Canvas>(),
+                            "m15-stele-outcome-zh");
+                    }
+                    finally
+                    {
+                        SoundwellUiLocalization.SetLanguage(previousLanguage);
+                    }
+                    m15View.Pager.FinishAll();
+                    m15View.CloseOutcomeButton.onClick.Invoke();
+                    Assert.That(flow.ActiveM15Host.ActiveView, Is.Null);
 
                     // M16
                     Assert.That(flow.TryOpenNextStage(), Is.True);

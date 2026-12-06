@@ -107,9 +107,14 @@ namespace Rpg.Soundwell
                 !persisted.HasValue || !Matches(record, persisted.Value))
                 return false;
 
-            CompletedRecord = persisted.Value;
-            IsCompleted = true;
+            AcknowledgeVerifiedRollCall(persisted.Value);
             return true;
+        }
+
+        internal void AcknowledgeVerifiedRollCall(M15FinalRollCallRecord record)
+        {
+            CompletedRecord = record;
+            IsCompleted = true;
         }
 
         private static bool Matches(M15FinalRollCallRecord expected, M15FinalRollCallRecord actual)

@@ -261,6 +261,12 @@ namespace Rpg.Soundwell
                 return false;
             }
 
+            // Advancing from a live M15 must not discard the stele inscription.
+            // Reload has no retained M15 view and still resumes from saved facts.
+            if (next == ReturnFinaleStage.M16Epilogue &&
+                activeHost is M15FinalRollCallHost rollCall && rollCall.ActiveView != null)
+                return false;
+
             if (IsActiveHostOpen() && currentStage == next)
                 return false;
             if (!HasRequiredDelegates(next))
