@@ -298,7 +298,7 @@ namespace Rpg.Tests.Editor
                     root.transform, () => atDesk, () => false, () => true, read, write);
                 Assert.That(host.TryOpen(), Is.True);
                 var view = host.ActiveView;
-                Assert.That(view.Heading.text, Does.Contain("JINGWAN INTAKE CHECK"));
+                Assert.That(view.Heading.text, Does.Contain("JINGWAN INTAKE"));
                 Assert.That(view.Panel.anchorMin.y, Is.EqualTo(0f));
                 foreach (float aspect in new[] { 9f / 16f, 16f / 9f, 32f / 9f })
                     Assert.DoesNotThrow(() => view.LayoutForViewportAspect(aspect));

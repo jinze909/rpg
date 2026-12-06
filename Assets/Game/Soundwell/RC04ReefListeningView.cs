@@ -101,13 +101,16 @@ namespace Rpg.Soundwell
             approachButton.onClick.AddListener(RequestApproach);
 
             // The case is read a page at a time at the panel's own size (no
-            // best-fit shrinking) and the choices wait for its last page. The
-            // heading names the case, not a speaker, so there is no nameplate.
-            pager = SoundwellDialoguePager.AttachScene(body, null, null, () =>
+            // best-fit shrinking) and the choices wait for its last page.
+            // The heading names the scene and turns to whoever speaks.
+            pager = SoundwellDialoguePager.AttachScene(body, heading, null, () =>
             {
                 if (!disposed && !CanvasDestroyed())
                     Refresh();
-            });
+            }, "The fisherwoman", "渔婆");
+            // Each spoken line gets its own page, so the nameplate turns
+            // to the speaker while they talk.
+            pager.SpeakerPages = true;
             pager.HoldChoices(slowEchoButton);
             pager.HoldChoices(fastEchoButton);
             pager.HoldChoices(approachButton);
@@ -145,27 +148,27 @@ namespace Rpg.Soundwell
             slowEchoButton.interactable = false;
             fastEchoButton.interactable = false;
             approachButton.interactable = false;
-            heading.text = zh ? "RC04 · 盐雾里的应声" : "RC04 · REPLIES IN THE SALT FOG";
+            heading.text = zh ? "盐雾里的应声" : "REPLIES IN THE SALT FOG";
 
             if (session.IsResolved)
             {
-                body.text = zh ? "本案已有经核验的处置结果，不能重新靠岸或重写选择。"
-                               : "This case already has a verified resolution. No second landing or choice is available.";
+                body.text = zh ? "丁岳那一页已经落了笔。雾还压在东南方的海上，那座礁不用再去了。"
+                               : "Ding Yue's page is already written. The fog still sits on the sea to the southeast; there is no need to go back to that reef.";
                 return;
             }
             if (delivered)
             {
-                body.text = zh ? "三次听雾完成，真实潮窗已交给实际航行场景处理。"
-                               : "All three echoes verified. The actual scene now handles the tidal-window approach.";
+                body.text = zh ? "船头转向东边，对准那道潮窗。"
+                               : "The bow swings east, lined up on the tide window.";
                 return;
             }
             if (session.TidalWindowLocated)
             {
                 body.text = zh
-                    ? "三轮声音已分清：过快的同声是借声兽，慢半拍的咳嗽来自活人。你已识别可接近的短潮窗，但仍须真船与安全返航安排，不能凭此认定丁岳已获救。"
-                    : "Three rounds reveal the rushed voice-copying beast and the delayed human cough. You found a short approach window; real passage and safe return still need confirmation. Ding Yue is not yet rescued.";
-                approachLabel.text = zh ? "申请实际靠礁（核验船与返航潮窗）"
-                                        : "Request real approach (check boat and safe return)";
+                    ? "喊声落下去很久，东边才有一声咳嗽，慢半拍。\n试了三次，你终于分清了真人和兽声。那声慢半拍的咳嗽，在东边。\n东边的礁石之间有一道短短的潮窗。船、人手和潮转前的退路，都得先定下来才靠得上去。\n礁上那个人，还在雾里。"
+                    : "Long after the calls die away, a cough comes from the east, half a beat late.\nThree tries, and at last you can tell the living from the beast. That slow cough is to the east.\nAmong the eastern rocks there is a short tide window. The boat, the hands and a way out before the tide turns all have to be settled before you can go in.\nWhoever is on that reef is still out in the fog.";
+                approachLabel.text = zh ? "定下船和回程潮窗，靠礁"
+                                        : "Fix the boat and the tide, then go in";
                 approachButton.gameObject.SetActive(true);
                 approachButton.interactable = !requesting;
                 if (!requesting)
@@ -179,29 +182,29 @@ namespace Rpg.Soundwell
             {
                 case 1:
                     prompt = zh
-                        ? "第一轮：雾里立刻回喊了与你一模一样的声音。这样的抢答会骗船转舵。要锁定真人方向，该相信哪道回声？"
-                        : "Round 1: The fog immediately copies your shout. Such an eager reply can lure boats onto rocks. Which echo should guide you toward a human?";
+                        ? "海上，礁区外围。雾从船头漫上来，湿冷，带着盐味，吸一口嗓子发涩。四周什么也看不见，只有水拍船帮的声音，和远处礁石上隐约的浪响。\n上回在外港，你练过一回听雾。这一次是真的要用它了。\n你冲着雾喊了第一声。\n雾里立刻传回一模一样的呼喊，一个字都不差，连你喊破了的那个尾音都学去了。\n过了很久，礁石那边好像又有一点别的声音，很轻，很慢。"
+                        : "At sea, on the edge of the reef. Fog pours over the bow, cold and wet and salty; one breath of it scrapes your throat. You can see nothing. There is only water slapping the hull and the faint surf on distant rocks.\nYou practiced listening to fog once before, in the outer harbor. This time it counts.\nYou give your first shout into the fog.\nAt once the fog shouts back, word for word, down to the crack in your voice at the end.\nMuch later, from the rocks, there seems to be something else: faint, and slow.";
                     break;
                 case 2:
                     prompt = zh
-                        ? "第二轮：相隔两拍半，礁石深处才传来苍老的咳嗽与慢回音。真人的方向是哪边？"
-                        : "Round 2: After two and a half beats, an old cough comes from the reef. Which delayed echo belongs to the living voice?";
+                        ? "你等了一会儿，喊第二声。\n雾里又是一声抢答，和你的嗓子一模一样。\n这一次，隔了两拍半，礁石深处才传来一阵苍老沙哑的咳嗽，然后是一声含混的回音。"
+                        : "You wait a while, then give a second shout.\nAgain the fog snatches it back in your own voice.\nThis time, two and a half beats later, an old, rasping cough comes from deep in the rocks, then a blurred echo.";
                     break;
                 default:
                     prompt = zh
-                        ? "第三轮：船上两人互叫家中小名，雾中借声兽连口气都照搬。找出不跟着抢答的真人声，别把模仿当应声。"
-                        : "Round 3: Two sailors call each other by family names. The mimic repeats every breath. Find the slow human reply, not the stolen imitation.";
+                        ? "第三次，你们让船上两个人用家里叫惯的小名互相招呼。\n雾里照样喊回刚才那一声，连口气都一样，亲热得叫人后背发凉。\n船尾的渔婆忽然抓紧了船帮。出事的那条船上，她儿子也是听见有人学着家里人的口气叫他，才朝礁石转了舵。\n雾里还有一道声音，落在后头，慢得多。"
+                        : "The third time, two of the crew call each other by the pet names they use at home.\nThe fog calls them straight back, in the very same tone, so fond it makes your skin crawl.\nAt the stern, the fisherwoman grips the gunwale. On the boat that was lost, her son heard someone call him in a voice from home, and turned the helm toward the rocks.\nThere is one more sound in the fog, trailing behind, much slower.";
                     break;
             }
             string correction = lastPickedMimic
-                ? (zh ? "那道过快的复制声是兽声；它不能增加识别轮次。\n"
-                      : "The instant imitation is the beast; it does not count toward the three real listening rounds.\n")
+                ? (zh ? "船头刚往那边偏，就被人一把扳了回来。那声太快了，是兽在抢答。\n"
+                      : "The bow has barely swung that way when someone hauls it back. Too fast: that was the beast, answering before anyone could.\n")
                 : "";
             body.text = correction + prompt;
-            slowEchoLabel.text = zh ? "辨认真声：迟到的咳嗽 / 回音"
-                                    : "Choose delayed human cough / echo";
-            fastEchoLabel.text = zh ? "跟随立刻复制的呼喊（危险）"
-                                    : "Follow immediate copied shout (danger)";
+            slowEchoLabel.text = zh ? "听那道慢半拍的声音"
+                                    : "Follow the slower voice";
+            fastEchoLabel.text = zh ? "朝立刻回喊的声音转舵"
+                                    : "Steer for the instant reply";
             slowEchoButton.gameObject.SetActive(true);
             fastEchoButton.gameObject.SetActive(true);
             slowEchoButton.interactable = true;
