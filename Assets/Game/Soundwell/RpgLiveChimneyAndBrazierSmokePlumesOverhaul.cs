@@ -43,6 +43,8 @@ namespace Rpg.Soundwell
         private sealed class EmitterSlot
         {
             public Transform Source;
+            public Renderer ScannedRenderer;
+            public bool IsScanned;
             public Vector3 Offset;
             public float PhaseSeed;
             public SpriteRenderer[] Puffs;
@@ -274,6 +276,11 @@ namespace Rpg.Soundwell
 
         public bool RegisterEmitter(Transform source, Vector3 localOffset)
         {
+            return RegisterEmitter(source, localOffset, null);
+        }
+
+        private bool RegisterEmitter(Transform source, Vector3 localOffset, Renderer scannedRenderer)
+        {
             if (source == null || _emitters.Count >= MaxEmitters)
             {
                 return false;
@@ -286,6 +293,8 @@ namespace Rpg.Soundwell
             var slot = new EmitterSlot
             {
                 Source = source,
+                ScannedRenderer = scannedRenderer,
+                IsScanned = scannedRenderer != null,
                 Offset = localOffset,
                 PhaseSeed = Mathf.Abs(source.GetHashCode() % 97) * 0.13f,
                 Puffs = new SpriteRenderer[PuffsPerEmitter]
@@ -383,8 +392,21 @@ namespace Rpg.Soundwell
                 renderer.GetComponentInParent<RpgLiveTavernHearthFireflyMoteOverhaul>(true) == null;
         }
 
+        public bool RegisterSmokeSource(Renderer renderer)
+        {
+            if (!IsSmokeSourceRenderer(renderer))
+            {
+                return false;
+            }
+
+            Bounds bounds = renderer.bounds;
+            Vector3 topOffset = new Vector3(0f, Mathf.Max(0.25f, bounds.extents.y * 0.9f), 0f);
+            return RegisterEmitter(renderer.transform, topOffset, renderer);
+        }
+
         private void ScanSceneForSmokeSources()
         {
+            PruneInvalidEmitters();
             if (_emitters.Count >= MaxEmitters)
             {
                 return;
@@ -393,21 +415,14 @@ namespace Rpg.Soundwell
             var renderers = FindObjectsByType<Renderer>(FindObjectsSortMode.None);
             for (int i = 0; i < renderers.Length && _emitters.Count < MaxEmitters; i++)
             {
-                var rend = renderers[i];
-                if (!IsSmokeSourceRenderer(rend))
-                {
-                    continue;
-                }
-
-                Bounds bounds = rend.bounds;
-                Vector3 topOffset = new Vector3(0f, Mathf.Max(0.25f, bounds.extents.y * 0.9f), 0f);
-                RegisterEmitter(rend.transform, topOffset);
+                RegisterSmokeSource(renderers[i]);
             }
         }
 
         public void AdvancePlumes(float deltaTime)
         {
             _elapsed += Mathf.Max(0f, deltaTime);
+            PruneInvalidEmitters();
 
             if (_combatPaused)
             {
@@ -418,13 +433,6 @@ namespace Rpg.Soundwell
             for (int e = _emitters.Count - 1; e >= 0; e--)
             {
                 var slot = _emitters[e];
-                if (slot.Source == null)
-                {
-                    DestroySlotPuffs(slot);
-                    _emitters.RemoveAt(e);
-                    continue;
-                }
-
                 bool sourceActive = slot.Source.gameObject.activeInHierarchy;
                 Vector3 basePos = slot.Source.position + slot.Offset;
 
@@ -457,6 +465,27 @@ namespace Rpg.Soundwell
                     float alpha = fadeIn * fadeOut * 0.56f;
                     sr.color = new Color(0.94f, 0.92f, 0.88f, alpha);
                 }
+            }
+        }
+
+        private void PruneInvalidEmitters()
+        {
+            for (int e = _emitters.Count - 1; e >= 0; e--)
+            {
+                var slot = _emitters[e];
+                // Explicit transform emitters may be temporarily inactive. Scanned
+                // props must still have a visible renderer to own a smoke slot.
+                bool invalid = slot.Source == null || (slot.IsScanned &&
+                    (slot.ScannedRenderer == null || !slot.ScannedRenderer.enabled ||
+                     !slot.Source.gameObject.activeInHierarchy));
+                if (!invalid)
+                {
+                    continue;
+                }
+
+                _trackedSources.Remove(slot.Source);
+                DestroySlotPuffs(slot);
+                _emitters.RemoveAt(e);
             }
         }
 
@@ -502,6 +531,7 @@ namespace Rpg.Soundwell
             {
                 if (slot.Puffs[i] != null)
                 {
+                    slot.Puffs[i].enabled = false;
                     var go = slot.Puffs[i].gameObject;
                     if (Application.isPlaying)
                     {
