@@ -9,7 +9,7 @@
 
 规则：
     正文 = 文件中第一个以“## 实现注记”开头的标题之前的全部内容。
-    没有“## 实现注记”的文件，整个文件都按正文检查。
+    缺少“## 实现注记”的文件仍检查全部正文，但判定为违规。
     正文里不许出现：设计元话（只有……才、仅在……时、不凭空、不自动……）、
     反引号事实名、“[条件”、“M数字”式的设计术语（标题与链接除外）。
     规则句占比不得超过 12%。正文汉字数不得低于下限（默认 2000，可调）。
@@ -92,6 +92,8 @@ def check(path, fact_ids, min_han):
     has_notes = bool(notes)
     probs = []
     n_han = han(body)
+    if not has_notes:
+        probs.append(('缺少实现注记', 1, ['## 实现注记']))
 
     meta_hits = [m.group(0) for m in META.finditer(narration)]
     if meta_hits:

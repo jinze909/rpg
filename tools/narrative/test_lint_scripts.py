@@ -85,7 +85,7 @@ class FactRegistryCliTests(unittest.TestCase):
             base = [sys.executable, str(SCRIPT), str(scene), '--min-han', '0']
 
             def run(line):
-                scene.write_text('# 场景\n\n' + line + '\n', encoding='utf-8')
+                scene.write_text('# 场景\n\n' + line + '\n\n## 实现注记\n无新增事实。\n', encoding='utf-8')
                 return subprocess.run(
                     base, capture_output=True, encoding='utf-8', check=False,
                 )
@@ -109,6 +109,34 @@ class FactRegistryCliTests(unittest.TestCase):
                     result = run(line)
                     self.assertEqual(result.returncode, 1, result.stdout)
                     self.assertIn('设计元话', result.stdout)
+
+
+
+    def test_scene_requires_implementation_notes_even_without_fact_registry(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            scene = root / 'SCENE_SCRIPT_M01.md'
+            facts = root / 'facts.md'
+            facts.write_text('| departed_harbor | 离港 |\n', encoding='utf-8')
+            base = [sys.executable, str(SCRIPT), str(scene), '--min-han', '0']
+            body = '# 场景\n\n船离开港口。\n'
+
+            def run(*args):
+                return subprocess.run(
+                    [*base, *map(str, args)], capture_output=True,
+                    encoding='utf-8', check=False,
+                )
+
+            for args in ((), ('--facts', facts)):
+                with self.subTest(args=args):
+                    for suffix in ('', '\n### 实现注记\n无新增事实。\n'):
+                        scene.write_text(body + suffix, encoding='utf-8')
+                        result = run(*args)
+                        self.assertEqual(result.returncode, 1, result.stdout)
+                        self.assertIn('缺少实现注记', result.stdout)
+                    scene.write_text(body + '\n## 实现注记\n无新增事实。\n',
+                                     encoding='utf-8')
+                    self.assertEqual(run(*args).returncode, 0)
 
 
 if __name__ == '__main__':
