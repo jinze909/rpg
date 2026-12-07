@@ -350,11 +350,19 @@ namespace Rpg.Tests.Editor
             }
         }
 
-        [TestCase(M13ApproachRoute.RouteASupervisedCivilian)]
-        [TestCase(M13ApproachRoute.RouteBBellTowerAssault)]
-        [TestCase(M13ApproachRoute.RouteCOldCanalNightRun)]
-        public void InvalidCivilianCensusShowsRemedyInsteadOfPassageAndAllowsReview(
-            M13ApproachRoute route)
+        [Test]
+        public void RouteAInvalidCivilianCensusRequiresRecheckBeforeSigning() =>
+            AssertInvalidCivilianCensusRequiresRecheck(M13ApproachRoute.RouteASupervisedCivilian);
+
+        [Test]
+        public void RouteBInvalidCivilianCensusRequiresRecheckBeforeSigning() =>
+            AssertInvalidCivilianCensusRequiresRecheck(M13ApproachRoute.RouteBBellTowerAssault);
+
+        [Test]
+        public void RouteCInvalidCivilianCensusRequiresRecheckBeforeSigning() =>
+            AssertInvalidCivilianCensusRequiresRecheck(M13ApproachRoute.RouteCOldCanalNightRun);
+
+        private static void AssertInvalidCivilianCensusRequiresRecheck(M13ApproachRoute route)
         {
             var root = new GameObject("M14 invalid census recovery");
             var values = new Dictionary<string, int>();
@@ -408,7 +416,10 @@ namespace Rpg.Tests.Editor
                     Assert.That(writes, Is.Zero);
 
                     counts = new M14CivilianCounts(1, 7, 2);
+                    view.Refresh();
                     view.Pager.FinishAll();
+                    Assert.That(view.VerifyCivilianExitButton.GetComponentInChildren<Text>().text,
+                        Is.EqualTo("重新核对名册"));
                     view.VerifyCivilianExitButton.onClick.Invoke();
                     Assert.That(host.Session.Phase, Is.EqualTo(M14Phase.CivilianExitVerification));
                     view.Pager.FinishAll();

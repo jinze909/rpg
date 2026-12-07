@@ -48,6 +48,7 @@ namespace Rpg.Runtime
         private bool handlingChoice;
         private bool refreshing;
         private bool civilianCountsChanged;
+        private bool invalidCensusRecheckPending;
         private bool civilianCountRetryBlocked;
         private M14CivilianCounts? shownCivilianCounts;
         private bool disposed;
@@ -287,6 +288,7 @@ namespace Rpg.Runtime
                     if (!M14FinalPassageFacts.HasValidCivilianCounts(session.Departure.Route,
                         counts.Departing, counts.Staying, counts.Undecided))
                     {
+                        invalidCensusRecheckPending = true;
                         // Do not narrate an established exit or offer a signature for
                         // a census the authoritative settlement rules will reject.
                         string reason = counts.Departing == 0 && counts.Staying >= 0 &&
@@ -297,6 +299,12 @@ namespace Rpg.Runtime
                             : (zh ? "名册人数尚未核实有效，不能签字。"
                                   : "The census is not valid yet; it cannot be signed.");
                         body.text = reason + "\n" + tally;
+                        ShowChoice(0, zh ? "重新核对名册" : "Recheck the census");
+                    }
+                    else if (invalidCensusRecheckPending)
+                    {
+                        body.text = (zh ? "名册人数已更新。先重新核对，再签字。\n"
+                                       : "The census has been updated. Recheck it before signing.\n") + tally;
                         ShowChoice(0, zh ? "重新核对名册" : "Recheck the census");
                     }
                     else
@@ -584,6 +592,19 @@ namespace Rpg.Runtime
                     {
                         M14CivilianCounts counts = readCivilianCounts();
                         if (!CanApplyChoice(index, M14Phase.CivilianExitVerification)) return;
+                        // Paging and locale changes can refresh the displayed numbers, but
+                        // they cannot count as a player's recheck after an invalid census.
+                        if (invalidCensusRecheckPending)
+                        {
+                            if (M14FinalPassageFacts.HasValidCivilianCounts(session.Departure.Route,
+                                counts.Departing, counts.Staying, counts.Undecided))
+                            {
+                                invalidCensusRecheckPending = false;
+                                civilianCountsChanged = true;
+                            }
+                            Refresh(counts);
+                            return;
+                        }
                         // Never settle a census the player has not seen.
                         if (!shownCivilianCounts.HasValue ||
                             counts.Departing != shownCivilianCounts.Value.Departing ||

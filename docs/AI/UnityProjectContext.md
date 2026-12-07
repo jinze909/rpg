@@ -1,6 +1,6 @@
 # Unity project context
 
-> 本文是带 SHA 的历史检查记录，不是当前状态。当前状态读 [AI2-STATUS](../../AI2-STATUS.md)，技术事实读[实施核查](../technical/MODERNIZATION_VERIFIED_STATUS.md)。2026-11-11起框架/配置可经充分验证修改；验收由智能体完成，不要求用户试玩或反馈；主观体验未知单独记录。下文历史“未实现/受阻”不指代实时仓库。
+> 本文是带 SHA 的历史检查记录（2026-11-07 与 2026-11-09），不是当前状态。当前状态读 [AI2-STATUS](../../AI2-STATUS.md)，实际在用的技术读[技术基线 2.1 节](../technical/MODERN_2D_RPG_STACK.md#21-实际在用什么2026-12-01-按代码盘点)，阶段证据读[实施核查](../technical/MODERNIZATION_VERIFIED_STATUS.md)。下文所写的 Built-in 管线、无 Input System、无测试/CI、故事 001 Pending 等都已过时：现在用 URP 2D、Input System（Both）、Cinemachine，CI 为 Unity ORK P0，故事 001 已验收。2026-11-11起框架/配置可经充分验证修改；验收由智能体完成，不要求用户试玩或反馈；主观体验未知单独记录。下文历史“未实现/受阻”不指代实时仓库。
 
 Analyzed development baseline: `03c6b954ef9a2bec347564edcdd29485d806d90e` (`codex/dev`).
 Inspection date: 2026-11-07 (America/Los_Angeles).
@@ -98,11 +98,11 @@ reviewer. Keep unverified acceptance items Pending and do not treat historical
 validation or narrative document checks as current gameplay evidence.
 
 
-## 2026-11-09 技术基线补充（以上历史快照不再代表实时仓库）
+## 2026-11-09 技术基线补充（同为历史快照，不代表实时仓库）
 
 原审查段落严格属于 2026-11-07 的旧 SHA，诸如“没有已保存 ORK 项目数据/测试/CI”“私有仓库”都是当时的记录，**不能当作现状**。当前抽查 `codex/dev` SHA `790d9486dd8e163c278adefb9c25ae1be5821aa9` 已有两份 Unity 场景、Soundwell 游戏代码、CI 测试/证据以及已保存 ORK 项目；目前用户决定仓库保持 Public，许可约束继续有效。
 
 - `Packages/manifest.json` 尚无 URP、Input System、Cinemachine、2D Animation、Tilemap Extras、Pixel Perfect、Localization、Addressables、Memory Profiler；并不证明这些包在所有本地未提交缓存中不存在。
 - `ProjectSettings/GraphicsSettings.asset` 的 `m_CustomRenderPipeline` 是 `{fileID: 0}`，Quality 的渲染管线也均为 `{fileID: 0}`：目前使用 Built-in。自有 Soundwell 仍有旧 `Input.GetAxisRaw`/`GetKeyDown` 和手写相机逻辑，未见动画/图集/混音器的独立已提交资产。
 - **该段冻结规则已于2026-11-11撤销：当前允许经充分验证修改 ORK/Makinom 框架及配置；零新增费用和UGUI继续保留。** 现代化规范见 [现代工作室技术基线](../technical/MODERN_2D_RPG_STACK.md)；这只是规划，任何实际迁移须分支独立验收。
-- 当前 003 的独立候选 `codex/pending/p2-soundwell-party-runtime` 有失败的 [同 SHA CI](https://github.com/jinze909/rpg/actions/runs/42732604423)：Soundwell 现有重载测试报 `Reload must have exactly one player`。此为未解决的玩法/运行回归，不能通过迁移 URP/Input 或写文档掩盖。主线已有 [通过的验收](https://github.com/jinze909/rpg/actions/runs/42728344621)。
+- 当前 003 的独立候选 `codex/pending/p2-soundwell-party-runtime` 有失败的 [同 SHA CI](https://github.com/jinze909/rpg/actions/runs/42732604423)：Soundwell 现有重载测试报 `Reload must have exactly one player`。当时此为未解决的玩法/运行回归；后已修复并整合进 dev（`0fb1389c9df1e50d41eef73551e25d0c391c1a43`，[Run 42740645793](https://github.com/jinze909/rpg/actions/runs/42740645793)）。主线已有 [通过的验收](https://github.com/jinze909/rpg/actions/runs/42728344621)。

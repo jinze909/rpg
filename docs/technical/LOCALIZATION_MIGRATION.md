@@ -1,7 +1,7 @@
 # M9 localization migration: single-sourcing Rpg UI copy
 
 Status (2026-12-03, base `f5c25af2` plus the batches below): the game's UGUI copy is
-**partly** single-sourced. The saved Unity Localization StringTables hold 367 keys; about
+**partly** single-sourced. The saved Unity Localization StringTables hold 367 keys (369 at `codex/dev` `7dde55cf`, 2026-12-07; the inventory below was not re-counted); about
 2,310 lines of runtime C# in 142 files still carry inline Chinese literals (most of them
 paired with an inline English twin). The player's first hour (S00 Whitewater prologue,
 M00 roll call and Han Qiao meeting) is migrated, apart from the M00 memorial square. This page is the recipe for moving one group of strings
