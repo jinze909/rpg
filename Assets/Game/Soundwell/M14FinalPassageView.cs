@@ -48,6 +48,7 @@ namespace Rpg.Soundwell
         private bool handlingChoice;
         private bool refreshing;
         private bool civilianCountsChanged;
+        private bool civilianCountRetryBlocked;
         private M14CivilianCounts? shownCivilianCounts;
         private bool disposed;
         private SoundwellDialoguePager pager;
@@ -186,6 +187,17 @@ namespace Rpg.Soundwell
             SoundwellUiTheme.ApplyViewportAspectScale(panel, aspect);
         }
 
+        internal void RequireCivilianCountReview()
+        {
+            civilianCountsChanged = true;
+            civilianCountRetryBlocked = false;
+        }
+
+        internal void NotifyCivilianCountRetryBlocked()
+        {
+            civilianCountRetryBlocked = true;
+        }
+
         public void Refresh() => Refresh(null);
 
         private void Refresh(M14CivilianCounts? updatedCounts)
@@ -303,6 +315,10 @@ namespace Rpg.Soundwell
                         body.text = CastOffScene(zh);
                         ShowChoice(0, zh ? "上船，走" : "All aboard. Let's go.", !submitting);
                     }
+                    if (civilianCountRetryBlocked)
+                        body.text = (zh
+                            ? "名册人数与已开始保存的结算不一致。须恢复原核验人数才能重试，不能把两份名册混在一起。\n"
+                            : "The census no longer matches the settlement already begun. Restore the previously verified counts before retrying; the two censuses cannot be mixed.\n") + body.text;
                     if (!submitting) FocusFirstInteractable();
                     break;
 
@@ -538,7 +554,11 @@ namespace Rpg.Soundwell
                             return;
                         }
                         if (session.TryVerifyCivilianExit(counts.Departing, counts.Staying, counts.Undecided))
+                        {
+                            civilianCountsChanged = false;
+                            civilianCountRetryBlocked = false;
                             Refresh();
+                        }
                     }
                     break;
 

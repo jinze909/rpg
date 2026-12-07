@@ -153,6 +153,101 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void ChangedCensusBeforeFinalSettlementRequiresFreshReview()
+        {
+            ChangedCensusBeforeFinalSettlementRequiresReviewOrPreservesTornRecord(false);
+        }
+
+        [Test]
+        public void ChangedCensusAfterInterruptedSettlementPreservesTornRecord()
+        {
+            ChangedCensusBeforeFinalSettlementRequiresReviewOrPreservesTornRecord(true);
+        }
+
+        private void ChangedCensusBeforeFinalSettlementRequiresReviewOrPreservesTornRecord(bool interruptFirst)
+        {
+            var root = new GameObject("M14 census settlement recheck");
+            var values = new Dictionary<string, int>();
+            SeedM13Departure(values, M13ApproachRoute.RouteASupervisedCivilian, true);
+            Func<string, int> read = Reader(values);
+            var counts = new M14CivilianCounts(16, 4, 2);
+            int writes = 0;
+            int confirmations = 0;
+            bool interrupt = interruptFirst;
+            Action<string, int> write = (key, value) =>
+            {
+                writes++;
+                values[key] = value;
+                if (interrupt)
+                {
+                    interrupt = false;
+                    throw new InvalidOperationException("Interrupted after the first settlement field");
+                }
+                if (key == M14FinalPassageFacts.ConfirmedKey && value == 1)
+                    confirmations++;
+            };
+            string language = SoundwellUiLocalization.Language;
+            try
+            {
+                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                using (var host = new M14FinalPassageHost(
+                    root.transform, () => true, () => true, () => true,
+                    () => false, () => false, () => false, () => counts, read, write))
+                {
+                    Assert.That(host.TryOpen(), Is.True);
+                    var view = host.ActiveView;
+                    view.DetainLuJunButton.onClick.Invoke();
+                    view.VerifyCivilianExitButton.onClick.Invoke();
+                    Assert.That(host.Session.Phase, Is.EqualTo(M14Phase.AyuanPositionResolution));
+                    if (interruptFirst)
+                    {
+                        Assert.Throws<InvalidOperationException>(() => view.SettleAyuanSafeButton.onClick.Invoke());
+                        Assert.That(writes, Is.EqualTo(1));
+                    }
+
+                    int writesBeforeChange = writes;
+                    counts = new M14CivilianCounts(15, 5, 2);
+                    view.SettleAyuanSafeButton.onClick.Invoke();
+                    Assert.That(writes, Is.EqualTo(writesBeforeChange));
+                    Assert.That(host.IsCompleted, Is.False);
+                    Assert.That(confirmations, Is.Zero);
+
+                    if (interruptFirst)
+                    {
+                        Assert.That(host.Session.Phase, Is.EqualTo(M14Phase.AyuanPositionResolution));
+                        StringAssert.Contains("Restore the previously verified counts", view.Pager.FullText);
+                        counts = new M14CivilianCounts(16, 4, 2);
+                    }
+                    else
+                    {
+                        Assert.That(host.Session.Phase, Is.EqualTo(M14Phase.CivilianExitVerification));
+                        Assert.That(host.Session.CivilianExitVerified, Is.False);
+                        StringAssert.Contains("15 departing", view.Pager.FullText);
+                        StringAssert.Contains("Review these updated numbers", view.Pager.FullText);
+                        SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                        StringAssert.Contains("再核一遍新的人数", view.Pager.FullText);
+                        view.VerifyCivilianExitButton.onClick.Invoke();
+                        Assert.That(host.Session.Phase, Is.EqualTo(M14Phase.AyuanPositionResolution));
+                    }
+
+                    view.SettleAyuanSafeButton.onClick.Invoke();
+                    Assert.That(host.IsCompleted, Is.True);
+                    Assert.That(confirmations, Is.EqualTo(1));
+                    Assert.That(M14FinalPassageFacts.TryRead(read, out M14FinalPassageRecord? saved), Is.True);
+                    Assert.That(saved.Value.VerifiedDepartingCount, Is.EqualTo(counts.Departing));
+                    Assert.That(saved.Value.VerifiedStayingCount, Is.EqualTo(counts.Staying));
+                    Assert.That(saved.Value.UndecidedHoldingTicketCount, Is.EqualTo(counts.Undecided));
+                    Assert.That(saved.Value.LuJunDisposition, Is.EqualTo(M14LuJunDisposition.Detained));
+                }
+            }
+            finally
+            {
+                SoundwellUiLocalization.SetLanguage(language);
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
         public void RouteBHighRiskFlowAndInterruptedSaveRecoverWithoutDuplicateWrites()
         {
             var root = new GameObject("M14 host route B retry");

@@ -28,6 +28,13 @@ namespace Rpg.Soundwell
         public M12LuConfrontationReply? LuReply { get; private set; }
         public M12StatementFlags StatementsHeard { get; private set; } = M12StatementFlags.None;
         public bool LinSuEchoHeard { get; private set; }
+        private bool disclosureAttempted;
+
+        // Optional testimony remains available until the first settlement
+        // attempt. After that, retries must keep the same testimony facts.
+        public bool CanHearLinSuEcho => LinSuEligible && !LinSuEchoHeard &&
+            !disclosureAttempted &&
+            (Phase == M12Phase.StakeholderStatements || Phase == M12Phase.TruthDisclosureChoice);
         public M12TruthDisclosure? Disclosure { get; private set; }
         public M12BridgeTruthRecord? CompletedRecord { get; private set; }
         public bool IsCompleted => Phase == M12Phase.Completed;
@@ -92,7 +99,7 @@ namespace Rpg.Soundwell
 
         public bool TryHearLinSuEcho()
         {
-            if (Phase != M12Phase.StakeholderStatements || !LinSuEligible || LinSuEchoHeard)
+            if (!CanHearLinSuEcho)
                 return false;
 
             LinSuEchoHeard = true;
@@ -132,6 +139,7 @@ namespace Rpg.Soundwell
                 getInt == null || setInt == null)
                 return false;
 
+            disclosureAttempted = true;
             bool m10HanExposed = M12BridgeTruthFacts.EvaluateM10HanExposedPublicly(getInt);
             var record = new M12BridgeTruthRecord(
                 M03PriorConfession,

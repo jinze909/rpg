@@ -409,6 +409,88 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void OptionalLinSuEchoCanBeSkippedAndLocksOnSaveAttempt()
+        {
+            AssertOptionalLinSuEchoRemainsAvailableAfterRequiredStatementsButLocksOnSaveAttempt(false);
+        }
+
+        [Test]
+        public void OptionalLinSuEchoCanBeHeardLateAndLocksOnSaveAttempt()
+        {
+            AssertOptionalLinSuEchoRemainsAvailableAfterRequiredStatementsButLocksOnSaveAttempt(true);
+        }
+
+        private void AssertOptionalLinSuEchoRemainsAvailableAfterRequiredStatementsButLocksOnSaveAttempt(bool hearEcho)
+        {
+            var root = new GameObject("M12 late optional testimony");
+            var values = new Dictionary<string, int>();
+            SeedThroughM11(values, M10HanLedgerUse.TradeForConcessions, seedRC01Completed: true);
+            Func<string, int> read = Reader(values);
+            bool interrupt = true;
+            int confirmations = 0;
+            Action<string, int> write = (key, value) =>
+            {
+                values[key] = value;
+                if (key == M12BridgeTruthFacts.LuReplyKey && interrupt)
+                {
+                    interrupt = false;
+                    throw new InvalidOperationException("Interrupted after writing the reply");
+                }
+                if (key == M12BridgeTruthFacts.ConfirmedKey && value == 1)
+                    confirmations++;
+            };
+            M12BridgeTruthHost host = null;
+            string originalLanguage = SoundwellUiLocalization.Language;
+            try
+            {
+                host = new M12BridgeTruthHost(root.transform, () => true,
+                    () => false, () => false, () => false, () => true, read, write);
+                Assert.That(host.TryOpen(), Is.True);
+                var view = host.ActiveView;
+                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                view.SomeWantNoMoreWarButton.onClick.Invoke();
+                view.HearJiangShenButton.onClick.Invoke();
+                view.HearHanAndYiLeiButton.onClick.Invoke();
+                Assert.That(host.Session.Phase, Is.EqualTo(M12Phase.TruthDisclosureChoice));
+                Assert.That(view.LinSuEchoButton.gameObject.activeSelf, Is.True);
+                Assert.That(host.Session.CanHearLinSuEcho, Is.True);
+
+                if (hearEcho)
+                {
+                    view.LinSuEchoButton.onClick.Invoke();
+                    Assert.That(host.Session.LinSuEchoHeard, Is.True);
+                    Assert.That(view.LinSuEchoButton.gameObject.activeSelf, Is.False);
+                    StringAssert.Contains("Whether you let them know", view.Pager.FullText);
+                    StringAssert.Contains("families who ask can consult", view.Pager.FullText);
+                    SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                    StringAssert.Contains("我是过来人", view.Pager.FullText);
+                    StringAssert.Contains("只收存未披露的材料", view.Pager.FullText);
+                }
+
+                Assert.Throws<InvalidOperationException>(() => view.SealTruthButton.onClick.Invoke());
+                Assert.That(confirmations, Is.Zero);
+                Assert.That(host.IsCompleted, Is.False);
+                Assert.That(host.Session.CanHearLinSuEcho, Is.False);
+                Assert.That(view.LinSuEchoButton.gameObject.activeSelf, Is.False);
+                Assert.That(host.Session.TryHearLinSuEcho(), Is.False);
+                Assert.That(host.Session.LinSuEchoHeard, Is.EqualTo(hearEcho));
+
+                view.SealTruthButton.onClick.Invoke();
+                Assert.That(confirmations, Is.EqualTo(1));
+                Assert.That(host.IsCompleted, Is.True);
+                Assert.That(M12BridgeTruthFacts.TryRead(read, out M12BridgeTruthRecord? saved), Is.True);
+                Assert.That(saved.Value.LinSuEchoHeard, Is.EqualTo(hearEcho));
+                Assert.That(saved.Value.Disclosure, Is.EqualTo(M12TruthDisclosure.SealTruth));
+            }
+            finally
+            {
+                host?.Dispose();
+                SoundwellUiLocalization.SetLanguage(originalLanguage);
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
         public void DisclosureUsesReadableTextAndKeepsChoicesAwayFromTheParagraph()
         {
             var root = new GameObject("M12 readable disclosure");
