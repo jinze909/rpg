@@ -60,5 +60,75 @@ namespace Rpg.Tests.Editor
                 RpgLiveHarborWindvaneBreezeStreamerOverhaul.ReleaseCachedSprites();
             }
         }
+
+        [Test]
+        public void ActiveStreamer_RebuildsDestroyedChildrenWithoutDuplicatingSurvivors()
+        {
+            GameObject host = new GameObject("WindvaneRendererRecovery");
+            try
+            {
+                var overhaul = host.AddComponent<RpgLiveHarborWindvaneBreezeStreamerOverhaul>();
+                Vector3 origin = new Vector3(1.13f, -2.37f, 0f);
+                overhaul.SetWindStreamerActive(true, origin);
+                SpriteRenderer survivor = overhaul.RibbonRenderers[1];
+
+                Object.DestroyImmediate(overhaul.PennantRenderer.gameObject);
+                Object.DestroyImmediate(overhaul.RibbonRenderers[0].gameObject);
+                Assert.DoesNotThrow(() => overhaul.StepWindStreamer(0.25f));
+
+                Assert.IsTrue(overhaul.IsWindStreamerActive);
+                Assert.IsTrue(overhaul.PennantRenderer.enabled);
+                Assert.AreEqual(RpgLiveHarborWindvaneBreezeStreamerOverhaul.QuantizeToPixelGrid(origin),
+                    overhaul.PennantRenderer.transform.position);
+                Assert.AreEqual(RpgLiveHarborWindvaneBreezeStreamerOverhaul.RibbonCount, overhaul.ActiveRibbonCount);
+                Assert.AreSame(survivor, overhaul.RibbonRenderers[1]);
+                Assert.AreEqual(1 + RpgLiveHarborWindvaneBreezeStreamerOverhaul.RibbonCount, host.transform.childCount);
+
+                overhaul.StepWindStreamer(0.25f);
+                Assert.AreEqual(1 + RpgLiveHarborWindvaneBreezeStreamerOverhaul.RibbonCount, host.transform.childCount);
+                overhaul.SetDormant();
+                Assert.IsFalse(overhaul.PennantRenderer.enabled);
+                Assert.AreEqual(0, overhaul.ActiveRibbonCount);
+            }
+            finally
+            {
+                Object.DestroyImmediate(host);
+                RpgLiveHarborWindvaneBreezeStreamerOverhaul.ReleaseCachedSprites();
+            }
+        }
+
+        [Test]
+        public void ActiveStreamer_RebindsReleasedSpritesToExistingRenderers()
+        {
+            GameObject host = new GameObject("WindvaneSpriteRecovery");
+            try
+            {
+                var overhaul = host.AddComponent<RpgLiveHarborWindvaneBreezeStreamerOverhaul>();
+                overhaul.SetWindStreamerActive(true, Vector3.zero);
+                SpriteRenderer pennant = overhaul.PennantRenderer;
+                SpriteRenderer ribbon = overhaul.RibbonRenderers[0];
+
+                RpgLiveHarborWindvaneBreezeStreamerOverhaul.ReleaseCachedSprites();
+                overhaul.StepWindStreamer(0.1f);
+
+                Assert.AreSame(pennant, overhaul.PennantRenderer);
+                Assert.AreSame(ribbon, overhaul.RibbonRenderers[0]);
+                Assert.IsTrue(pennant.sprite != null);
+                Assert.AreEqual(FilterMode.Point, pennant.sprite.texture.filterMode);
+                foreach (SpriteRenderer renderer in overhaul.RibbonRenderers)
+                {
+                    Assert.IsTrue(renderer.sprite != null);
+                    Assert.AreEqual(FilterMode.Point, renderer.sprite.texture.filterMode);
+                }
+
+                Assert.AreEqual(RpgLiveHarborWindvaneBreezeStreamerOverhaul.RibbonCount, overhaul.ActiveRibbonCount);
+                Assert.AreEqual(1 + RpgLiveHarborWindvaneBreezeStreamerOverhaul.RibbonCount, host.transform.childCount);
+            }
+            finally
+            {
+                Object.DestroyImmediate(host);
+                RpgLiveHarborWindvaneBreezeStreamerOverhaul.ReleaseCachedSprites();
+            }
+        }
     }
 }
