@@ -210,12 +210,7 @@ namespace Rpg.Soundwell
                         ShowChoice(2, zh ? "“沈砾，你说。”" : "\"Shen Li, your turn.\"",
                             (session.StatementsHeard & M12StatementFlags.ShenLiHeard) == 0);
 
-                    if (session.LinSuEligible && !session.LinSuEchoHeard)
-                    {
-                        linSuEchoLabel.text = zh ? "问角落里的林素" : "Ask Lin Su in the corner";
-                        linSuEchoButton.gameObject.SetActive(true);
-                        linSuEchoButton.interactable = true;
-                    }
+                    ShowLinSuChoice(zh);
                     FocusFirstInteractable();
                     break;
 
@@ -223,9 +218,11 @@ namespace Rpg.Soundwell
                     heading.text = zh ? "渡口的真相" : "THE TRUTH OF THE CROSSING";
                     bool hanExposed = m10HanExposedPublicly();
                     // The last stakeholder's words come first; then the room turns to you.
-                    string lastWords = lastStatement != M12StatementFlags.None
-                        ? Statement(lastStatement, zh) + "\n"
-                        : string.Empty;
+                    string lastWords = lastWasLinSu
+                        ? LinSuEcho(zh) + "\n"
+                        : lastStatement != M12StatementFlags.None
+                            ? Statement(lastStatement, zh) + "\n"
+                            : string.Empty;
                     body.text = lastWords + (zh
                         ? "灯芯爆了一下。所有人都看着你。\n" +
                           (hanExposed
@@ -256,6 +253,7 @@ namespace Rpg.Soundwell
                     ShowChoice(0, zh ? "公开已核实的材料" : "Publish verified evidence", !submitting);
                     ShowChoice(1, zh ? "设愿知者名册（交出副本）" : "Keep a ledger for those who ask", !submitting);
                     ShowChoice(2, zh ? "封存未公开的材料" : "Seal undisclosed material", !submitting);
+                    ShowLinSuChoice(zh);
                     if (!submitting) FocusFirstInteractable();
                     break;
 
@@ -354,6 +352,16 @@ namespace Rpg.Soundwell
             return zh
                 ? "角落里，林素看着你把那些纸摆好，才开口。\n林素：“你让他们知道，还是让他们安心，我是过来人。”\n她说完，就又不说话了。"
                 : "In the corner, Lin Su waits until you have laid out the papers before she speaks.\nLin Su: \"Whether you let them know, or let them rest easy... I've been where they are.\"\nThen she falls silent again.";
+        }
+
+        private void ShowLinSuChoice(bool zh)
+        {
+            if (submitting || !session.CanHearLinSuEcho)
+                return;
+
+            linSuEchoLabel.text = zh ? "问角落里的林素" : "Ask Lin Su in the corner";
+            linSuEchoButton.gameObject.SetActive(true);
+            linSuEchoButton.interactable = true;
         }
 
         private void ShowChoice(int index, string text, bool interactable = true)
