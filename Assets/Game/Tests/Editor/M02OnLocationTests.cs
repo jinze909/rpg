@@ -336,7 +336,8 @@ namespace Rpg.Tests.Editor
                 Assert.That(M02HarborTown.TakePlace(walk, M02HarborPlace.HarborOffice), Is.True);
                 Assert.That(walk.PlayerFacing, Is.EqualTo(RpgHeroFacing.Side), "The player turns to Han Qiao.");
                 SpriteRenderer player = PlayerSprite(world);
-                AssertFraming(world, player, M02HarborTown.HarborOfficeSceneFocusDrop, 0f);
+                AssertFraming(world, player, M02HarborTown.HarborOfficeSceneFocusDrop,
+                    M02HarborTown.HarborOfficeSceneFocusShift);
                 Image objective = root.GetComponentsInChildren<Image>(true)
                     .Single(image => image.gameObject.name == walkName + " objective");
                 Assert.That(objective.gameObject.activeSelf, Is.False);
@@ -552,6 +553,8 @@ namespace Rpg.Tests.Editor
                 Assert.That(walk.TryArrive(), Is.True);
                 Assert.That(hallArrivals, Is.EqualTo(1));
                 Assert.That(M02HarborTown.TakePlace(walk, M02HarborPlace.FrontHall), Is.True);
+                AssertFraming(world, player, M02HarborTown.HarborOfficeSceneFocusDrop,
+                    M02HarborTown.HarborOfficeSceneFocusShift);
                 M02MissingReturnOutcome reviewOutcome = null;
                 review = new M02MissingReturnView(root.transform, M01PensionChoice.RequestMissingReturnReview,
                     M02BridgeEvidence.CleanCableCut | M02BridgeEvidence.WarReportDraft, false,

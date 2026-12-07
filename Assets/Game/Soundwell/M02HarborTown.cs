@@ -47,6 +47,7 @@ namespace Rpg.Soundwell
         public const float SceneFocusDrop = RpgStageWalk.SceneFocusDrop;
         public const float FerrySceneFocusShift = 1.5f;
         public const float HarborOfficeSceneFocusDrop = SceneFocusDrop - 0.5f;
+        public const float HarborOfficeSceneFocusShift = 0.875f;
 
         // Walk copy lives in the Soundwell StringTables (M9).
         public static string HarborOfficeGoalEnglish => GoalEnglish(M02HarborPlace.HarborOffice);
@@ -100,16 +101,20 @@ namespace Rpg.Soundwell
             }
         }
 
-        // These two scenes share the taller office facade. Raise the camera
-        // half a tile to retain the roof while the speakers remain above the UI.
+        private static bool UsesOfficeFacade(M02HarborPlace place) =>
+            place == M02HarborPlace.HarborOffice || place == M02HarborPlace.FrontHall;
+
+        // Keep both the roof and the facade clear of the choice column.
         private static float SceneDropAt(M02HarborPlace place) =>
-            place == M02HarborPlace.HarborOffice || place == M02HarborPlace.FrontHall
-                ? HarborOfficeSceneFocusDrop
-                : SceneFocusDrop;
+            UsesOfficeFacade(place) ? HarborOfficeSceneFocusDrop : SceneFocusDrop;
 
         /// <summary>Camera shift right of the player while the scene at this place plays.</summary>
-        public static float SceneShiftAt(M02HarborPlace place) =>
-            place == M02HarborPlace.FerryWarehouse ? FerrySceneFocusShift : 0f;
+        public static float SceneShiftAt(M02HarborPlace place)
+        {
+            if (UsesOfficeFacade(place))
+                return HarborOfficeSceneFocusShift;
+            return place == M02HarborPlace.FerryWarehouse ? FerrySceneFocusShift : 0f;
+        }
 
         /// <summary>The most rows the scene at this place ever shows in its choice column.</summary>
         public static int MaxChoicesAt(M02HarborPlace place)
