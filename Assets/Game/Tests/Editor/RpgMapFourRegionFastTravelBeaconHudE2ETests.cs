@@ -65,8 +65,23 @@ namespace Rpg.Tests.Editor
 
         private static void AssertBeaconTextFonts(Transform modal, Font expected, int rowCount)
         {
+            Canvas.ForceUpdateCanvases();
             var labels = modal.GetComponentsInChildren<UnityEngine.UI.Text>(true);
-            Assert.AreEqual(3 + 2 * rowCount, labels.Length);
+            Assert.AreEqual(3 + 3 * rowCount, labels.Length);
+            var rows = modal.Find("BeaconRows");
+            Assert.IsNotNull(rows);
+            Assert.AreEqual(rowCount, rows.childCount);
+            foreach (Transform row in rows)
+            {
+                var name = row.Find("Label").GetComponent<UnityEngine.UI.Text>();
+                var details = row.Find("RouteDetails").GetComponent<UnityEngine.UI.Text>();
+                Assert.Greater(name.fontSize, details.fontSize, row.name);
+                StringAssert.Contains("坐标", details.text, row.name);
+                StringAssert.Contains("直线", details.text, row.name);
+                Assert.Greater(name.rectTransform.anchorMin.y, details.rectTransform.anchorMax.y, row.name);
+                AssertRendersGlyphs(name);
+                AssertRendersGlyphs(details);
+            }
             var closeButton = modal.Find("CloseBeaconPanelButton");
             Assert.IsNotNull(closeButton, "The modal must include its explicit close control.");
             var closeLabel = closeButton.GetComponentInChildren<UnityEngine.UI.Text>(true);
@@ -76,6 +91,17 @@ namespace Rpg.Tests.Editor
             {
                 Assert.AreSame(expected, label.font, label.name);
                 Assert.GreaterOrEqual(label.fontSize, 16, label.name);
+            }
+        }
+
+        private static void AssertRendersGlyphs(UnityEngine.UI.Text label)
+        {
+            Assert.AreEqual(VerticalWrapMode.Overflow, label.verticalOverflow, label.name);
+            var settings = label.GetGenerationSettings(label.rectTransform.rect.size);
+            using (var generator = new TextGenerator())
+            {
+                Assert.IsTrue(generator.Populate(label.text, settings), label.name);
+                Assert.Greater(generator.verts.Count, 4, label.name + " was truncated out of the row.");
             }
         }
 

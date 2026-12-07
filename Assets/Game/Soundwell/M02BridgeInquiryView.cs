@@ -143,6 +143,10 @@ namespace Rpg.Soundwell
                     "M02 bridge inquiry choice panel",
                     SoundwellUiTheme.ChoiceColumnPosition(clueButtons.Length),
                     SoundwellUiTheme.ChoiceColumnSize(clueButtons.Length));
+                // The backing is separate from the held choice buttons.
+                var choiceBacking = choicePanel.gameObject.AddComponent<CanvasGroup>();
+                choiceBacking.blocksRaycasts = false;
+                choiceBacking.interactable = false;
                 Transform fill = choicePanel.transform.Find("M02 bridge inquiry choice panel fill");
                 choicePanelFill = fill != null ? fill.GetComponent<Image>() : null;
                 stageIcon = RpgStoryArtResolver.CreateOrUpdatePixelIcon(
@@ -316,7 +320,10 @@ namespace Rpg.Soundwell
                 : (chinese ? "调查结束" : "Inquiry complete");
             continueButton.gameObject.SetActive(!completed && location != M02EvidenceLocation.Finished);
             if (OnLocation)
+            {
+                pager?.Sync();
                 LayoutClueColumn();
+            }
             // While the player walks to the archive the canvas is hidden;
             // a language change then must not select inside it.
             if (!completed && !WalkingToArchive)
@@ -334,6 +341,8 @@ namespace Rpg.Soundwell
             if (choicePanel != null)
             {
                 choicePanel.gameObject.SetActive(rows > 0);
+                // Earlier pages hide the held buttons; do not leave an empty opaque column.
+                choicePanel.GetComponent<CanvasGroup>().alpha = pager != null && pager.HasMorePages ? 0f : 1f;
                 if (rows > 0)
                 {
                     Vector2 size = SoundwellUiTheme.ChoiceColumnSize(rows);

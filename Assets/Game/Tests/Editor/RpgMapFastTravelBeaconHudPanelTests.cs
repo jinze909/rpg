@@ -535,6 +535,17 @@ namespace Rpg.Tests.Editor
                     Assert.IsTrue(panel.Show());
                     Assert.Greater(panel.DisplayedBeaconRowCount, 0);
 
+                    var saltMarketRow = root.transform.Find(
+                        "MapFastTravelBeaconHudPanel/BeaconWarpModalBox/BeaconRows/BeaconRow_rsh.salt-market");
+                    var name = saltMarketRow.Find("Label").GetComponent<UnityEngine.UI.Text>();
+                    var details = saltMarketRow.Find("RouteDetails").GetComponent<UnityEngine.UI.Text>();
+                    Assert.That(name.text, Does.StartWith("[未探索]").And.Not.Contain("坐标"));
+                    Assert.That(details.text, Does.Contain("1700,1260").And.Contain("直线"));
+                    Assert.That(name.fontSize, Is.GreaterThan(details.fontSize));
+                    Assert.That(name.rectTransform.anchorMin.y, Is.GreaterThan(details.rectTransform.anchorMax.y));
+                    Assert.That(details.rectTransform.anchorMax.x,
+                        Is.LessThan(((RectTransform)saltMarketRow.Find("WarpButton")).anchorMin.x));
+
                     // Locked beacon cannot be warped to.
                     Assert.IsFalse(panel.TryClickWarp("rsh.salt-market"));
 

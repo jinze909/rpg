@@ -268,8 +268,9 @@ namespace Rpg.Soundwell
                 int distTiles = Mathf.CeilToInt(plan.DirectWalkTiles);
                 string dangerNote = plan.CrossesDangerZone ? " · 直行途经危险区" : string.Empty;
                 string stateTag = unlocked ? "[已点亮] " : "[未探索] ";
-                string label = stateTag + beacon.TitleZh + "（坐标 " + beacon.Tile.x + "," + beacon.Tile.y +
-                               "｜直线 " + distTiles + " 格" + dangerNote + "）";
+                string label = stateTag + beacon.TitleZh;
+                string details = "坐标 " + beacon.Tile.x + "," + beacon.Tile.y +
+                                 " ｜ 直线 " + distTiles + " 格" + dangerNote;
                 string btnLabel = !unlocked ? "未解锁" : (encounterActive ? "战斗中" : "立即传送");
 
                 string capturedId = beacon.Id;
@@ -279,6 +280,7 @@ namespace Rpg.Soundwell
                     rowHeight,
                     spacing,
                     label,
+                    details,
                     btnLabel,
                     unlocked && !encounterActive,
                     () => HandleWarpClicked(capturedId));
@@ -372,6 +374,7 @@ namespace Rpg.Soundwell
             float height,
             float spacing,
             string label,
+            string details,
             string buttonLabel,
             bool interactable,
             Action onClick)
@@ -391,10 +394,21 @@ namespace Rpg.Soundwell
             Text text = CreateText(
                 rowGo.transform,
                 "Label",
-                new Vector2(0.02f, 0.08f), new Vector2(0.76f, 0.92f),
-                _font, 16, TextAnchor.MiddleLeft,
+                new Vector2(0.02f, 0.50f), new Vector2(0.76f, 0.97f),
+                _font, 20, TextAnchor.MiddleLeft,
                 Color.white);
+            // Unity's CJK line metrics can exceed a half-row even when the glyph ink fits.
+            // Keep each line visible; the row anchors still separate their centers.
+            text.verticalOverflow = VerticalWrapMode.Overflow;
             text.text = label;
+            Text detailText = CreateText(
+                rowGo.transform,
+                "RouteDetails",
+                new Vector2(0.02f, 0.05f), new Vector2(0.76f, 0.47f),
+                _font, 16, TextAnchor.MiddleLeft,
+                new Color(0.78f, 0.85f, 0.91f, 1f));
+            detailText.verticalOverflow = VerticalWrapMode.Overflow;
+            detailText.text = details;
 
             Button btn = CreateActionButton(
                 rowGo.transform,
@@ -525,7 +539,7 @@ namespace Rpg.Soundwell
                 go.transform,
                 "Text",
                 Vector2.zero, Vector2.one,
-                font, 16, TextAnchor.MiddleCenter,
+                font, 18, TextAnchor.MiddleCenter,
                 interactable ? new Color(0.88f, 0.96f, 1f, 1f) : new Color(0.56f, 0.58f, 0.62f, 1f));
             txt.text = label;
             return btn;
