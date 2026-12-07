@@ -171,9 +171,19 @@ namespace Rpg.Tests.Editor
             }
         }
 
-        [TestCase(false)]
-        [TestCase(true)]
-        public void RetirementDuringFirstDepartureWriteCannotContinueWriting(bool replaceVoyage)
+        [Test]
+        public void RetirementDuringFirstDepartureWriteStopsAfterOwnerDisposal()
+        {
+            RetirementDuringFirstDepartureWriteCannotContinueWriting(false);
+        }
+
+        [Test]
+        public void RetirementDuringFirstDepartureWriteStopsAfterVoyageReplacement()
+        {
+            RetirementDuringFirstDepartureWriteCannotContinueWriting(true);
+        }
+
+        private void RetirementDuringFirstDepartureWriteCannotContinueWriting(bool replaceVoyage)
         {
             var root = new GameObject("M13 interrupted departure owner");
             var values = new Dictionary<string, int>();
