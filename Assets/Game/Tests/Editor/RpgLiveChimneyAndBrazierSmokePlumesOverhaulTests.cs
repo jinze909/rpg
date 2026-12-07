@@ -134,14 +134,28 @@ namespace Rpg.Tests.Editor
         {
             var host = new GameObject("Smoke lifecycle fixture");
             var prop = new GameObject("Town_Chimney_Lifecycle", typeof(SpriteRenderer));
+            Sprite bottomPivotSprite = null;
             try
             {
                 var overhaul = host.AddComponent<RpgLiveChimneyAndBrazierSmokePlumesOverhaul>();
                 var renderer = prop.GetComponent<SpriteRenderer>();
+                var texture = RpgLiveChimneyAndBrazierSmokePlumesOverhaul.GetOrCreateLargePuffSprite().texture;
+                bottomPivotSprite = Sprite.Create(texture, new Rect(0, 0, texture.width, texture.height),
+                    Vector2.zero, 16f);
+                renderer.sprite = bottomPivotSprite;
+                prop.transform.localScale = new Vector3(4f, 4f, 1f);
                 Assert.IsTrue(overhaul.RegisterSmokeSource(renderer));
                 overhaul.AdvancePlumes(0.25f);
                 Assert.AreEqual(1, overhaul.ActiveEmitterCount);
                 Assert.AreEqual(3, host.GetComponentsInChildren<SpriteRenderer>(true).Length);
+                AssertPuffsAboveVisibleProp(host, renderer);
+
+                // A scanned emitter follows its current geometry, not the bounds
+                // or transform offset captured at registration.
+                prop.transform.position = new Vector3(3f, 5f, 0f);
+                prop.transform.localScale = new Vector3(6f, 8f, 1f);
+                overhaul.AdvancePlumes(0f);
+                AssertPuffsAboveVisibleProp(host, renderer);
 
                 renderer.enabled = false;
                 overhaul.AdvancePlumes(0f);
@@ -174,7 +188,21 @@ namespace Rpg.Tests.Editor
             {
                 if (prop != null) Object.DestroyImmediate(prop);
                 Object.DestroyImmediate(host);
+                if (bottomPivotSprite != null) Object.DestroyImmediate(bottomPivotSprite);
                 RpgLiveChimneyAndBrazierSmokePlumesOverhaul.ReleaseCachedSprites();
+            }
+        }
+
+        private static void AssertPuffsAboveVisibleProp(GameObject host, SpriteRenderer source)
+        {
+            Bounds bounds = source.bounds;
+            foreach (var puff in host.GetComponentsInChildren<SpriteRenderer>(true))
+            {
+                Assert.IsTrue(puff.enabled);
+                Assert.GreaterOrEqual(puff.transform.position.y, bounds.max.y - 0.032f,
+                    "Smoke must start above the visible prop, allowing half a pixel of rounding.");
+                Assert.GreaterOrEqual(puff.transform.position.x, bounds.center.x - 0.125f,
+                    "The plume must originate at the visible center, not the sprite pivot.");
             }
         }
 
