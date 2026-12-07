@@ -2,7 +2,7 @@
 
 > **优先级（2026-12-07 用户决定）**：Claude Code 会话（提交带 `Claude-Session:` 尾注）与其他 AI 冲突时以 Claude Code 为准；运行时重构 PR 开出后到合入或关闭前，非优先方不得在冻结目录增删移动文件。冻结目录与全文见 [AGENTS.md](AGENTS.md#claude-code-precedence-user-decision-2026-12-07-binding-on-every-agent)。
 
-> 核对基线：`codex/dev` `21af1db30f634beb534105ececd93accd71cf631`（#2107，2026-12-07）。实时分支、PR 和 CI 以 GitHub 为准；下方 SHA 只说明核对时的事实。2026-12-02 之前的逐条交付记录已压缩为摘要，细节见 git 历史、故事卡和[问题记录](production/KNOWN_ISSUES.md)。
+> 核对基线：`codex/dev` `3547a7c9ed11f3ff3726306e712fb023ebcc60c8`（2026-12-07）。实时分支、PR 和 CI 以 GitHub 为准；下方 SHA 只说明核对时的事实。2026-12-02 之前的逐条交付记录已压缩为摘要，细节见 git 历史、故事卡和[问题记录](production/KNOWN_ISSUES.md)。
 
 ## 现在游戏里有什么
 
@@ -15,6 +15,10 @@
 
 ## 最近合入（2026-12-06 至 12-07）
 
+- **#2109** 标题清理（`3b422330`，同 SHA [Run 47762024681](https://github.com/jinze909/rpg/actions/runs/47762024681) 通过）：玩家标题只留「开始故事」与设置；试验场只能经开发入口进入（编辑器内，或独立构建带精确参数 `-rpg-dev-trial`）；标题上被误挂的火星和烟团已修复。其截图仍有探索特效压在按钮上，由 #2142 继续修。
+- **#2128** 32:9 标题改为两列导航（TITLE-001 第一项）；**#2118**、**#2127** 生成的火星不再被登记为烟源、道具消失时回收烟源（TITLE-001 第三项）。
+- **#2108** 已退场的 M13 出发会话不再写入（`692fba6a`）；**#2110** M16 结尾确认在航程退场后不再写入（`7764e207`）。
+- 2026-12-07 另有一批特效合入：Phase 140–142 新特效（#2112–#2114），以及约二十项特效锚点生命周期加固（#2117–#2134 等）。
 - **#2107** M14 最终结算前重新核对平民人数（`21af1db3`）。
 - **#2103** 战斗紫电链特效（Phase 138，`00794c9e`）。
 - **#2080** 终章结果页验收记录（`995d73cd`）：STORY-VOICE-002 已修复并验收。M15 刻碑结果页停到玩家点“继续”（#2053），M16 尾声可读完再关闭（#1994），M16 石碑读回 M15 实际刻字（#2062）。
@@ -29,18 +33,19 @@
 
 | PR | 分支 | 内容 | CI |
 | --- | --- | --- | --- |
-| [#2109](https://github.com/jinze909/rpg/pull/2109) | `codex/pending/title-hide-dev-trial` | 标题清理：玩家标题只留「开始故事」与设置；试验场只能经开发入口进入（编辑器内，或独立构建带精确参数 `-rpg-dev-trial`）；修复标题上被误挂的火星和烟团。随 PR 新增 TITLE-001，记录三项后续 | `72770763` 同 SHA Unity ORK P0 运行中 |
-| [#2108](https://github.com/jinze909/rpg/pull/2108) | `codex/pending/m13-retired-departure-write-guard` | 已退场的 M13 出发会话不再写入 | 运行中 |
-| [#2110](https://github.com/jinze909/rpg/pull/2110) | `codex/pending/m16-ending-voyage-ack-guard` | M16 结尾确认防止在航程已退场时写入 | 运行中 |
+| [#2115](https://github.com/jinze909/rpg/pull/2115) | `codex/pending/rename-runtime-namespace` | 运行时全量重构（见下节）。PR 开着期间冻结规则生效，见 AGENTS | 同 SHA CI 运行中；dev 前移时按脚本重新生成 |
+| [#2142](https://github.com/jinze909/rpg/pull/2142) | `codex/pending/title-world-fx-dormant` | 标题可见时探索特效（叶子、花瓣、萤火虫、海鸟、主角灯、暗角等）不再绑定或绘制；新增断言：三种比例下世界渲染器不得与标题按钮相交 | 同 SHA CI 运行中 |
+| [#2111](https://github.com/jinze909/rpg/pull/2111) | `codex/pending/docs-refresh` | 本次文档更新与 Claude Code 优先级 | 同 SHA CI 运行中 |
+| [#2140](https://github.com/jinze909/rpg/pull/2140)、[#2141](https://github.com/jinze909/rpg/pull/2141) | 其他 AI | M12 保密承诺后果说明、M14 平民通行旁白 | 见各 PR |
 
 只认同一最终 SHA 的 “Unity ORK P0”；分支名、PR 状态或旧 SHA 的绿色都不算。
 
 ## 计划中、未合入
 
-1. **运行时全量重构**（计划中，未合入；分支 `codex/pending/rename-runtime-namespace` 尚未推送，脚本 `tools/refactor/rename_runtime.py` 与说明 `tools/refactor/README.md` 随该 PR 提供）：
+1. **运行时全量重构**（[#2115](https://github.com/jinze909/rpg/pull/2115)，未合入；脚本 `tools/refactor/rename_runtime.py` 与说明 `tools/refactor/README.md` 随该 PR 提供）：
    - 代码从平铺的 `Assets/Game/Soundwell/` 改为 `Assets/Game/Runtime/{Core, UI, World, Combat, Presentation/Live|Directors, Story/S00|Main/Mxx|Regional|Campaign|Shared/FogSea, Sandbox/EchoWellTrial}`。
    - 命名空间改为 `Rpg.Runtime`；通用类加 `Rpg` 前缀；Soundwell 改名为 EchoWell（中文“声井”不变）。
-   - 存档键改为 `rpg.settings.*` / `rpg.story.*` / `rpg.world.*` / `rpg.trial.echo-well.*`；CI 标记改为 `RPG_*`。
+   - 存档键改为 `rpg.settings.*` / `rpg.story.*` / `rpg.world.*` / `rpg.trial.*` / `rpg.combat.*`；CI 标记改为 `RPG_*`。
    - 一个原子 PR，用同 SHA Unity ORK P0 验收。重构合入前，文档里的 `Soundwell` 路径和类名保持原样，由该 PR 的脚本统一处理。
 2. **重构之后**：白水渡开场做成单人教学战斗（待验证假设：3 个 ORK 敌人；攻击、盾、拉缆绳按回合逐个解锁。这是与[战斗目标化设计](docs/gameplay/COMBAT_LOCKBREAK_AND_OBJECTIVES.md)第 2 节不同的新方案，第 2 节里缆绳由沈砾负责；需实测后再定）；随后做战斗 UI 现代化（状态卡、血条、命令栏，遵守 AGENTS 的视觉与 UI 验收要求）。
 3. **其他待办**：
@@ -49,12 +54,12 @@
    - 中文避头尾（剧情分页换行）。
    - M02 页码遮挡对话最后一行。
    - STORY-VOICE-001（见[问题记录](production/KNOWN_ISSUES.md)）：M12/M14 台词假设按标准路径在场的人物；M14 阿鸢高风险时刻有三个按钮，而剧本只有两种结果，第三个（“喊他撤回”）去留**需用户决定**。
-   - TITLE-001 后续三项（随 #2109 登记）：32:9 下补左右导航；清理 `ShouldRefreshBindingPrompt` 等遗留代码与名不副实的测试名；修正烟源重复登记。
+   - TITLE-001 剩余一项：清理 `ShouldRefreshBindingPrompt` 等遗留代码与名不副实的测试名（32:9 导航已由 #2128、烟源重复登记已由 #2118/#2127 完成）。
 
 ## 下一步
 
-- **实现下一步**：先让 #2109 和上表候选按各自同 SHA CI 结果交付或修复；然后开运行时重构的原子 PR；之后做白水渡单人教学战斗。
-- **智能体验证下一步**：#2109 合入前逐张检查 `entry-title-16x9` / `entry-title-portrait` / `entry-title-32x9`；#2077 的 `m02-*-on-location*` 截图尚无逐张检查记录，需补查门、建筑、角色与文字是否被遮挡；重构 PR 需核对存档键迁移与旧存档兼容。
+- **实现下一步**：#2142 与 #2111 按同 SHA CI 交付；随后 #2115 在最新 dev 上重新生成并验收合入，合入后删除 AGENTS 中的临时冻结小节；之后做白水渡单人教学战斗。
+- **智能体验证下一步**：#2142 逐张检查 `entry-title-screen` / `entry-title-16x9` / `entry-title-portrait` / `entry-title-32x9`，按钮上不得再有世界特效；#2115 与改名前逐张对比截图；#2077 的 `m02-*-on-location*` 截图尚无逐张检查记录，需补查门、建筑、角色与文字是否被遮挡；重构 PR 需核对存档键迁移与旧存档兼容。
 
 ## 长期基线
 

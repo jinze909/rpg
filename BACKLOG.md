@@ -4,21 +4,21 @@
 
 **候选与 CI（2026-11-30 修订）：** 一个修复 = 一个 `codex/pending/*` 分支 = 一个 PR；dev 前移就更新原 PR，交付进 dev 后本轮关闭源 PR。排队或运行中的 Unity Run 只锁定其被测最终 SHA 的验收与合入，不冻结 `codex/dev`；可以推进真正独立的增量，但不要求每轮新开候选。只认同一最终 SHA 的 “Unity ORK P0”。不需要用户人工审核或试玩。完整规则见 [CHATGPT.md](CHATGPT.md) 和[候选分支清理](production/workflow.md#候选分支清理)。实时进度见 [AI2-STATUS](AI2-STATUS.md)。
 
-| 阶段 | 本项目交付 | 当前状态（核对基线 dev `21af1db3`，2026-12-07） |
+| 阶段 | 本项目交付 | 当前状态（核对基线 dev `3547a7c9`，2026-12-07） |
 | --- | --- | --- |
 | N0 | 建立“归来”[详细主线](docs/narrative/STORY_OUTLINE.md)、[人物关系](docs/narrative/CHARACTERS.md)与[地区故事](docs/narrative/REGIONAL_STORIES.md) v1.2，含点名、渡口谜线、五张归途中的脸及开场场景稿，供编剧与任务分解。 | 写作基线已入库（29 份场景稿，双层格式，lint 通过）；写作不等于实现或验收 |
 | D0 | 深度讨论并写成[一页玩法基线](docs/gameplay/BASELINE.md)，区分已定、暂定与待验证，供后续任务读取。 | 文档审查通过；待验证项仍未试玩 |
 | P0 | 验证 Unity 工程和 ORK 启动。[001 · ORK 启动验证](production/stories/001-ork-bootstrap.md) | Unity 6000.6.8f1 干净提交验收通过。[CI](https://github.com/jinze909/rpg/actions/runs/42551491951/job/128948965800) |
 | P0-b | 建立脚本化冒烟、同 SHA 验证和基础帧时间、P95、GC 趋势采样。 | 已有冒烟、同 SHA 验证、Editor 趋势采样与 `Rpg.*` Profiler 标记；不等同玩家设备性能验收 |
-| G1 | 标题、菜单和 HUD 使用 UGUI，验证键鼠与手柄焦点及分辨率适配。世界渲染走 SpriteRenderer / Tilemap，并检查排序层。 | 标题、共享暂停菜单、存档册、HUD、竖屏/超宽屏适配与手柄焦点已有实现和回归；标题清理 #2109 进行中；完整设备覆盖按实际缺口补验 |
+| G1 | 标题、菜单和 HUD 使用 UGUI，验证键鼠与手柄焦点及分辨率适配。世界渲染走 SpriteRenderer / Tilemap，并检查排序层。 | 标题、共享暂停菜单、存档册、HUD、竖屏/超宽屏适配与手柄焦点已有实现和回归；标题清理 #2109 已合入，探索特效残留由 #2142 修复中；完整设备覆盖按实际缺口补验 |
 | N1 | 按 v1.2 场景稿推进 Unity 实作与连续性。 | S00、M00–M16、ST01–ST06、RC01–RC05 均有 Unity 实现，跨章事实按存档结算；M04→M05 步行外港 handoff 与存档恢复已有回归（#2068）；终章结果页已修复（STORY-VOICE-002）。整章节奏、STORY-VOICE-001 的缺席分支与真人体验仍未验收 |
-| P2 | 按[首样本设计](docs/gameplay/FIRST_PLAYABLE.md)制作声井救援代表环，公平比较移动／固定阵位。 | [002](production/stories/002-soundwell-signal.md) 与 [003](production/stories/003-soundwell-turn-rescue.md) 均有同 SHA 工程回归（dev `80174a55`，[Run 44141955284](https://github.com/jinze909/rpg/actions/runs/44141955284)）。公平策略体验评估、后续成长/持久化及主观乐趣未验收。#2109 合入后试验场只作开发入口 |
+| P2 | 按[首样本设计](docs/gameplay/FIRST_PLAYABLE.md)制作声井救援代表环，公平比较移动／固定阵位。 | [002](production/stories/002-soundwell-signal.md) 与 [003](production/stories/003-soundwell-turn-rescue.md) 均有同 SHA 工程回归（dev `80174a55`，[Run 44141955284](https://github.com/jinze909/rpg/actions/runs/44141955284)）。公平策略体验评估、后续成长/持久化及主观乐趣未验收。自 #2109（已合入 `3b422330`）起试验场只作开发入口 |
 
 ## 计划中、未合入
 
 当前计划顺序（2026-12-07 用户与 Claude Code 会话商定的推进计划，不是 AGENTS 意义上的强制优先级）：
 
-1. **运行时全量重构**（分支 `codex/pending/rename-runtime-namespace` 尚未推送，脚本 `tools/refactor/rename_runtime.py` 随该 PR 提供）：`Assets/Game/Soundwell/` 平铺代码改为 `Assets/Game/Runtime/{Core, UI, World, Combat, Presentation/Live|Directors, Story/S00|Main/Mxx|Regional|Campaign|Shared/FogSea, Sandbox/EchoWellTrial}`；命名空间 `Rpg.Runtime`，通用类加 `Rpg` 前缀，Soundwell 改为 EchoWell（中文“声井”不变）；存档键 `rpg.settings.*` / `rpg.story.*` / `rpg.world.*` / `rpg.trial.echo-well.*`；CI 标记 `RPG_*`。一个原子 PR，同 SHA CI 验收。合入前文档保留现有 `Soundwell` 路径。
+1. **运行时全量重构**（[#2115](https://github.com/jinze909/rpg/pull/2115)，脚本 `tools/refactor/rename_runtime.py` 随该 PR 提供）：`Assets/Game/Soundwell/` 平铺代码改为 `Assets/Game/Runtime/{Core, UI, World, Combat, Presentation/Live|Directors, Story/S00|Main/Mxx|Regional|Campaign|Shared/FogSea, Sandbox/EchoWellTrial}`；命名空间 `Rpg.Runtime`，通用类加 `Rpg` 前缀，Soundwell 改为 EchoWell（中文“声井”不变）；存档键 `rpg.settings.*` / `rpg.story.*` / `rpg.world.*` / `rpg.trial.*` / `rpg.combat.*`；CI 标记 `RPG_*`。一个原子 PR，同 SHA CI 验收。合入前文档保留现有 `Soundwell` 路径。
 2. **白水渡单人教学战斗**：开场守桥战（现已是主角单人，`WhitewaterSolo`）改为教学战：主角对 3 个 ORK 敌人，攻击、盾、拉缆绳按回合逐个解锁。敌人数与解锁节奏都是待验证假设，与[战斗目标化设计](docs/gameplay/COMBAT_LOCKBREAK_AND_OBJECTIVES.md)第 2 节（缆绳由沈砾负责）不同，需实测后再定。
 3. **战斗 UI 现代化**：状态卡、血条、命令栏放在不遮挡地图的保留区。
 
