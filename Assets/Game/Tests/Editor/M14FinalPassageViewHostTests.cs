@@ -170,7 +170,7 @@ namespace Rpg.Tests.Editor
             var values = new Dictionary<string, int>();
             SeedM13Departure(values, M13ApproachRoute.RouteASupervisedCivilian, true);
             Func<string, int> read = Reader(values);
-            var counts = new M14CivilianCounts(16, 4, 2);
+            var counts = interruptFirst ? new M14CivilianCounts(16, 4, 2) : new M14CivilianCounts(0, 22, 0);
             int writes = 0;
             int confirmations = 0;
             bool interrupt = interruptFirst;
@@ -197,8 +197,25 @@ namespace Rpg.Tests.Editor
                     Assert.That(host.TryOpen(), Is.True);
                     var view = host.ActiveView;
                     view.DetainLuJunButton.onClick.Invoke();
+                    if (!interruptFirst)
+                    {
+                        StringAssert.Contains("0 departing", view.Pager.FullText);
+                        StringAssert.DoesNotContain("a sailor at the foot of the gangplank", view.Pager.FullText);
+                        StringAssert.DoesNotContain("Come back at first light", view.Pager.FullText);
+                        SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                        StringAssert.DoesNotContain("船工在跳板底下", view.Pager.FullText);
+                        StringAssert.DoesNotContain("天亮了再来", view.Pager.FullText);
+                        SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                    }
                     view.VerifyCivilianExitButton.onClick.Invoke();
                     Assert.That(host.Session.Phase, Is.EqualTo(M14Phase.AyuanPositionResolution));
+                    if (!interruptFirst)
+                    {
+                        StringAssert.Contains("Nobody chose to board", view.Pager.FullText);
+                        SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                        StringAssert.Contains("没有人选择登船", view.Pager.FullText);
+                        SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                    }
                     if (interruptFirst)
                     {
                         Assert.Throws<InvalidOperationException>(() => view.SettleAyuanSafeButton.onClick.Invoke());

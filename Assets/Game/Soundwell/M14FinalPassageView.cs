@@ -287,7 +287,7 @@ namespace Rpg.Soundwell
                     body.text = civilianCountsChanged
                         ? (zh ? "人数在你上次看过之后变了。签字以前，再核一遍新的人数。\n"
                               : "The numbers have changed since you last looked. Review these updated numbers before you sign.\n") + tally
-                        : ExitScene(zh) + "\n" + tally;
+                        : ExitScene(zh, counts) + "\n" + tally;
                     ShowChoice(0, civilianCountsChanged
                         ? (zh ? "按新的人数签字" : "Sign for the new count")
                         : (zh ? "核对名册，签字" : "Check the book and sign"));
@@ -324,9 +324,10 @@ namespace Rpg.Soundwell
 
                 case M14Phase.Completed:
                     heading.text = zh ? "离岸" : "PULLING AWAY";
-                    body.text = zh
-                        ? "船一条一条离了岸。甲板上挤满了人，有人把船票攥在手里，好像一松手就会被谁收走。"
-                        : "The boats pull away one by one. The decks are crowded; some people clutch their tickets as if someone might take them again the moment they let go.";
+                    body.text = session.VerifiedDepartingCount == 0
+                        ? (zh ? "船离了岸。留在关城的人仍握着自己的船票。" : "The boats pull away. Those who stayed at the pass still have their own tickets.")
+                        : (zh ? "船一条一条离了岸。有人把船票攥在手里，好像一松手就会被谁收走。"
+                              : "The boats pull away one by one. Some passengers clutch their tickets as if someone might take them again the moment they let go.");
                     break;
             }
             if (pager != null)
@@ -407,7 +408,7 @@ namespace Rpg.Soundwell
         }
 
         // Who comes to the tables, and how each route reaches them.
-        private string ExitScene(bool zh)
+        private string ExitScene(bool zh, M14CivilianCounts counts)
         {
             if (session.Departure.Route == M13ApproachRoute.RouteASupervisedCivilian)
             {
@@ -423,9 +424,27 @@ namespace Rpg.Soundwell
                                    : "In the afternoon the supervision officers go up the tower. Lu Jun doesn't resist. He follows them down the steps without looking at you, or at the pile of blue cloth.";
                         break;
                     default:
-                        luJun = zh ? "下午，陆钧从钟楼上下来。他朝墙根底下那些自己愿意留下的人点了点头，带着他们，从关城的另一道门走了出去。"
-                                   : "In the afternoon Lu Jun comes down from the tower. He nods to the men by the wall who chose to stay with him, and leads them out through the pass's other gate.";
+                        luJun = counts.Staying > 0
+                            ? (zh ? "下午，陆钧从钟楼上下来。他朝墙根底下那些自己愿意留下的人点了点头，带着他们，从关城的另一道门走了出去。"
+                                  : "In the afternoon Lu Jun comes down from the tower. He nods to the men by the wall who chose to stay with him, and leads them out through the pass's other gate.")
+                            : (zh ? "下午，陆钧从钟楼上下来，从关城的另一道门走了出去。"
+                                  : "In the afternoon Lu Jun comes down from the tower and leaves through the pass's other gate.");
                         break;
+                }
+                // The census may legally contain no departing or undecided civilians.
+                // Do not stage the standard-path boarding/deferral on those paths.
+                if (counts.Departing <= 0 || counts.Undecided <= 0)
+                {
+                    string account = zh
+                        ? "被扣的人来到登记桌前，领回自己的船票。想走、想留，还是等一等，由各人自己决定。\n"
+                        : "The people who were held come to the registration tables and receive their tickets. Each decides whether to leave, stay, or wait.\n";
+                    if (counts.Departing > 0)
+                        account += zh ? "愿意离开的人拿着船票走向码头。\n" : "Those who choose to leave take their tickets toward the dock.\n";
+                    if (counts.Undecided > 0)
+                        account += zh ? "伊蕾：“天亮了再来。这一行给你留着。”\n" : "Yi Lei: \"Come back at first light. This line is yours.\"\n";
+                    if (counts.Staying > 0)
+                        account += zh ? "愿意留下的人也按自己的回答登记。\n" : "Those who choose to stay are recorded according to their own answers.\n";
+                    return account + luJun;
                 }
                 return (zh
                     ? "被扣的人从关城的各个角落出来，排成一队。第一个走到桌前的，是个穿旧衣的人，袖口上没有蓝布。他认出自己的那张票，翻过来，又翻过去，然后站在两张桌子中间，不知道该往哪边走。\n你走过去，站在他旁边。\n你说：“票是你的。想上船，想留在岸上，跟这位监察人说。没想好，也可以先把票揣好。”\n他往码头那边望了一眼。跳板上站着一个女人，抱着一个孩子。他拿着船票走了过去，船工在跳板底下伸手把他扶了上去。\n也有人把票收进了袖子里，说想等天亮再决定。伊蕾在册子上为他留了一行空。\n伊蕾：“天亮了再来。这一行给你留着。”\n桌角上，拆下来的蓝布越叠越高。\n"
@@ -449,8 +468,8 @@ namespace Rpg.Soundwell
         {
             if (session.Departure.Route == M13ApproachRoute.RouteASupervisedCivilian)
                 return zh
-                    ? "傍晚。最后一条船装满了人。铁栅升了起来，绞盘转动的声音从关城深处一直传到海面上。\n这一路走通了，账也记下了：你签了公开承担责任的文书，答应了军械的限制，镜湾的供给要接着还，有几处商业泊位得让出去。墙根底下的旧兵里，有人看你的眼神不一样了。\n"
-                    : "Evening. The last boat is full. The iron grate rises, and the grinding of the winch carries from deep inside the pass all the way out over the water.\nThe road held, and the bill is written down: you signed to take responsibility in public, accepted the arms limits, still owe Jingwan for its supplies, and must give up a few commercial berths. Among the old soldiers by the wall, some look at you differently now.\n";
+                    ? (session.VerifiedDepartingCount > 0 ? "傍晚。愿意离开的人已经上船。" : "傍晚。没有人选择登船，船票仍归各人所有。") + "铁栅升了起来，绞盘转动的声音从关城深处一直传到海面上。\n这一路走通了，账也记下了：你签了公开承担责任的文书，答应了军械的限制，镜湾的供给要接着还，有几处商业泊位得让出去。墙根底下的旧兵里，有人看你的眼神不一样了。\n"
+                    : (session.VerifiedDepartingCount > 0 ? "Evening. Those who chose to leave are aboard. " : "Evening. Nobody chose to board; their tickets remain their own. ") + "The iron grate rises, and the grinding of the winch carries from deep inside the pass all the way out over the water.\nThe road held, and the bill is written down: you signed to take responsibility in public, accepted the arms limits, still owe Jingwan for its supplies, and must give up a few commercial berths. Among the old soldiers by the wall, some look at you differently now.\n";
             if (session.Departure.Route == M13ApproachRoute.RouteBBellTowerAssault)
                 return zh
                     ? "天亮了。关门还开着，最后一条船装满了人。\n这一夜的账都记下了：受伤的人，打坏的门，被三声钟惊醒的关城。" +
