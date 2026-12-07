@@ -78,5 +78,38 @@ class FactRegistryCliTests(unittest.TestCase):
             self.assertEqual(run('--facts', facts).returncode, 0)
 
 
+
+    def test_dialogue_stage_directions_do_not_hide_or_flag_narration(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            scene = Path(tmp) / 'SCENE_SCRIPT_M01.md'
+            base = [sys.executable, str(SCRIPT), str(scene), '--min-han', '0']
+
+            def run(line):
+                scene.write_text('# 场景\n\n' + line + '\n', encoding='utf-8')
+                return subprocess.run(
+                    base, capture_output=True, encoding='utf-8', check=False,
+                )
+
+            for line in (
+                '沈砾：我不能把船交给他。',
+                '沈砾（低头：看着缆绳又回头望向码头边正在等船的伙伴们）：我不能把船交给他。',
+                '沈砾(低头:看着缆绳) : 我不能把船交给他。',
+            ):
+                with self.subTest(dialogue=line):
+                    result = run(line)
+                    self.assertEqual(result.returncode, 0, result.stdout)
+
+            for line in (
+                '沈砾（低头：不自动播放画面）',
+                '〔分岔〕不自动播放画面：走向码头。',
+                '他停下，转身：不自动播放画面。',
+                '[操作：不自动播放画面]',
+            ):
+                with self.subTest(narration=line):
+                    result = run(line)
+                    self.assertEqual(result.returncode, 1, result.stdout)
+                    self.assertIn('设计元话', result.stdout)
+
+
 if __name__ == '__main__':
     unittest.main()

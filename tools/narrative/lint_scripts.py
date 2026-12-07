@@ -38,7 +38,12 @@ COND_TAG = re.compile(r'\[条件|\[以下|\[仅')
 BACKTICK = re.compile(r'`[^`\n]+`')
 M_TERM = re.compile(r'M\d{2}|RC-\d{2}|ST-\d{2}')
 NOTES_HEAD = re.compile(r'^##\s*实现注记', re.M)
-DIALOGUE = re.compile(r'^\s*[^\s：:（(\[]{1,10}(（[^）]{0,20}）)?[：:]')
+# Stage directions may contain colons and exceed twenty characters.
+# Only a colon after the closing parenthesis starts speech.
+DIALOGUE = re.compile(
+    r'^\s*[^\s：:（(\[〔【，。！？；、…“”‘’]{1,10}'
+    r'(?:（[^）\n]*）|\([^)\n]*\))?[ \t]*[：:]'
+)
 
 
 def han(s):
