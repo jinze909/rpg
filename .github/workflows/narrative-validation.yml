@@ -1,0 +1,27 @@
+name: Narrative validation
+
+on:
+  push:
+    branches: [codex/dev, 'codex/pending/**']
+    paths:
+      - 'tools/narrative/**'
+      - 'docs/narrative/**'
+      - '.github/workflows/narrative-validation.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  narrative:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Run narrative CLI regression tests
+        run: python3 -m unittest discover -s tools/narrative -p 'test_*.py' -v
+      - name: Validate scene scripts against the registered facts
+        run: python3 tools/narrative/lint_scripts.py docs/narrative --facts docs/narrative/NARRATIVE_FACTS.md

@@ -229,7 +229,7 @@ namespace Rpg.Soundwell
                               ? "韩峤：“我签的那份战报，在镜湾已经公开了，撤不回来。今晚不管你选什么，都从那里算起。”\n"
                               : string.Empty) +
                           (session.M03SecrecyPromised
-                              ? "你还记得海边的滩涂上，陆钧请你别告诉家属。你答应过他。\n"
+                              ? "你还记得海边的滩涂上，陆钧请你别告诉家属。你答应过他。公开或设愿知者名册，都是改变当初的承诺；封存暂时守住承诺，却不会解决家属的旧账。\n"
                               : string.Empty) +
                           "伊蕾：“公开，就把已有的证词贴出去。家属要重新面对旧碑和抚恤账，陆钧的旧部要重新掂量他的命令。”\n" +
                           (hanExposed
@@ -242,7 +242,7 @@ namespace Rpg.Soundwell
                               ? "Han Qiao: \"The report I signed was made public at Jingwan. That cannot be revoked. Whatever you choose tonight starts from there.\"\n"
                               : string.Empty) +
                           (session.M03SecrecyPromised
-                              ? "You remember the mudflats by the sea, where Lu Jun asked you not to tell the families. You gave him your word.\n"
+                              ? "You remember the mudflats by the sea, where Lu Jun asked you not to tell the families. You gave him your word. Publishing or opening a ledger for those who ask would break that promise. Sealing keeps it for now, but leaves the families' old accounts unresolved.\n"
                               : string.Empty) +
                           "Yi Lei: \"Publish, and the testimony we have goes up for everyone to see. The families face the old memorial and the pension accounts again, and Lu Jun's old soldiers have to weigh his orders all over again.\"\n" +
                           (hanExposed

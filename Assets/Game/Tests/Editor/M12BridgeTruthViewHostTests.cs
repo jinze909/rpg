@@ -224,6 +224,8 @@ namespace Rpg.Tests.Editor
                     Assert.That(view.Body.text, Does.Contain("families who ask can consult"));
                     Assert.That(view.Body.text, Does.Contain("existing relief reviews continue"));
                     Assert.That(view.Body.text, Does.Contain("cannot be revoked"));
+                    StringAssert.DoesNotContain("would break that promise", view.Pager.FullText,
+                        "Do not invent a secrecy promise on the unasked M03 path.");
                     Assert.That(view.PublishTruthButton.GetComponentInChildren<UnityEngine.UI.Text>().text,
                         Is.EqualTo("Publish verified evidence"));
                     Assert.That(view.SealTruthButton.GetComponentInChildren<UnityEngine.UI.Text>().text,
@@ -232,6 +234,7 @@ namespace Rpg.Tests.Editor
                     SoundwellSmokeHost.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(), "m12-bridge-disclosure-choice-context-en");
                     SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
                     Assert.That(view.Body.text, Does.Contain("只收存未披露的材料"));
+                    StringAssert.DoesNotContain("改变当初的承诺", view.Pager.FullText);
                     Assert.That(view.PublishTruthButton.GetComponentInChildren<UnityEngine.UI.Text>().text,
                         Is.EqualTo("公开已核实的材料"));
                     Assert.That(view.SealTruthButton.GetComponentInChildren<UnityEngine.UI.Text>().text,
@@ -298,6 +301,18 @@ namespace Rpg.Tests.Editor
                 view.HearJiangShenButton.onClick.Invoke();
                 view.HearShenLiButton.onClick.Invoke();
                 Assert.That(host.Session.Phase, Is.EqualTo(M12Phase.TruthDisclosureChoice));
+
+                string language = SoundwellUiLocalization.Language;
+                try
+                {
+                    SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                    StringAssert.Contains("Publishing or opening a ledger for those who ask would break that promise", view.Pager.FullText);
+                    StringAssert.Contains("Sealing keeps it for now", view.Pager.FullText);
+                    SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                    StringAssert.Contains("公开或设愿知者名册，都是改变当初的承诺", view.Pager.FullText);
+                    StringAssert.Contains("封存暂时守住承诺", view.Pager.FullText);
+                }
+                finally { SoundwellUiLocalization.SetLanguage(language); }
 
                 Assert.Throws<InvalidOperationException>(() =>
                     view.WillingKnowersButton.onClick.Invoke());
