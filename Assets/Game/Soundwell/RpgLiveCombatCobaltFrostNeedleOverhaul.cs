@@ -7,7 +7,8 @@ namespace Rpg.Soundwell
     /// Phase 136: Live on-screen combat cobalt frost-needle burst visual overhaul.
     /// Renders a pixel-snapped 8-point glacial ice-star impact core, 6 radially darting
     /// cobalt frost needles, and 4 drifting snow-crystal dust motes on frost skill impacts.
-    /// Remains completely dormant until explicitly triggered (zero scene-wide renderer scans).
+    /// Remains completely dormant until explicitly triggered (zero scene-wide renderer scans)
+    /// and automatically deactivates if a followed target anchor is disabled or destroyed.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class RpgLiveCombatCobaltFrostNeedleOverhaul : MonoBehaviour
@@ -29,6 +30,8 @@ namespace Rpg.Soundwell
         private readonly List<SpriteRenderer> _snowMoteRenderers = new List<SpriteRenderer>(SnowMoteCount);
 
         private SpriteRenderer _coreCrystalRenderer;
+        private Transform _targetTransform;
+        private bool _hasTargetTransform;
         private Vector3 _originWorld;
         private bool _initialized;
         private bool _active;
@@ -102,21 +105,22 @@ namespace Rpg.Soundwell
 
         public void TriggerAtTransform(Transform target, float duration = DefaultDuration, int sortingOrder = BaseSortingOrder)
         {
-            Vector3 worldPos = target != null ? target.position : transform.position;
-            TriggerFrostBurst(worldPos, duration, sortingOrder);
+            if (target == null || !target.gameObject.activeInHierarchy)
+            {
+                Deactivate();
+                return;
+            }
+
+            _targetTransform = target;
+            _hasTargetTransform = true;
+            TriggerInternal(target.position, duration, sortingOrder);
         }
 
         public void TriggerFrostBurst(Vector3 impactWorldPosition, float duration = DefaultDuration, int sortingOrder = BaseSortingOrder)
         {
-            EnsureRenderers();
-
-            _originWorld = QuantizePosition(impactWorldPosition);
-            _duration = Mathf.Max(0.10f, duration);
-            _sortingOrder = sortingOrder;
-            _elapsed = 0f;
-            _active = true;
-
-            ApplyVisualState(0f);
+            _targetTransform = null;
+            _hasTargetTransform = false;
+            TriggerInternal(impactWorldPosition, duration, sortingOrder);
         }
 
         public void StepEffect(float deltaTime)
@@ -124,6 +128,17 @@ namespace Rpg.Soundwell
             if (!_active)
             {
                 return;
+            }
+
+            if (_hasTargetTransform)
+            {
+                if (_targetTransform == null || !_targetTransform.gameObject.activeInHierarchy)
+                {
+                    Deactivate();
+                    return;
+                }
+
+                _originWorld = QuantizePosition(_targetTransform.position);
             }
 
             _elapsed += Mathf.Max(0f, deltaTime);
@@ -140,6 +155,8 @@ namespace Rpg.Soundwell
         {
             _active = false;
             _elapsed = 0f;
+            _targetTransform = null;
+            _hasTargetTransform = false;
             SetRenderersEnabled(false);
         }
 
@@ -156,6 +173,19 @@ namespace Rpg.Soundwell
             DestroySpriteAndTexture(ref s_coreStarSprite);
             DestroySpriteAndTexture(ref s_frostNeedleSprite);
             DestroySpriteAndTexture(ref s_snowMoteSprite);
+        }
+
+        private void TriggerInternal(Vector3 impactWorldPosition, float duration, int sortingOrder)
+        {
+            EnsureRenderers();
+
+            _originWorld = QuantizePosition(impactWorldPosition);
+            _duration = Mathf.Max(0.10f, duration);
+            _sortingOrder = sortingOrder;
+            _elapsed = 0f;
+            _active = true;
+
+            ApplyVisualState(0f);
         }
 
         private void EnsureRenderers()
