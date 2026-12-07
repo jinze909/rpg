@@ -4,7 +4,7 @@
 
 **候选与 CI（2026-11-30 修订）：** 一个修复 = 一个 `codex/pending/*` 分支 = 一个 PR；dev 前移就更新原 PR，交付进 dev 后本轮关闭源 PR。排队或运行中的 Unity Run 只锁定其被测最终 SHA 的验收与合入，不冻结 `codex/dev`；可以推进真正独立的增量，但不要求每轮新开候选。只认同一最终 SHA 的 “Unity ORK P0”。不需要用户人工审核或试玩。完整规则见 [CHATGPT.md](CHATGPT.md) 和[候选分支清理](production/workflow.md#候选分支清理)。实时进度见 [AI2-STATUS](AI2-STATUS.md)。
 
-| 阶段 | 本项目交付 | 当前状态（核对基线 dev `00794c9e`，2026-12-07） |
+| 阶段 | 本项目交付 | 当前状态（核对基线 dev `21af1db3`，2026-12-07） |
 | --- | --- | --- |
 | N0 | 建立“归来”[详细主线](docs/narrative/STORY_OUTLINE.md)、[人物关系](docs/narrative/CHARACTERS.md)与[地区故事](docs/narrative/REGIONAL_STORIES.md) v1.2，含点名、渡口谜线、五张归途中的脸及开场场景稿，供编剧与任务分解。 | 写作基线已入库（29 份场景稿，双层格式，lint 通过）；写作不等于实现或验收 |
 | D0 | 深度讨论并写成[一页玩法基线](docs/gameplay/BASELINE.md)，区分已定、暂定与待验证，供后续任务读取。 | 文档审查通过；待验证项仍未试玩 |

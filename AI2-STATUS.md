@@ -2,7 +2,7 @@
 
 > **优先级（2026-12-07 用户决定）**：Claude Code 会话（提交带 `Claude-Session:` 尾注）与其他 AI 冲突时以 Claude Code 为准；运行时重构 PR 开出后到合入或关闭前，非优先方不得在冻结目录增删移动文件。冻结目录与全文见 [AGENTS.md](AGENTS.md#claude-code-precedence-user-decision-2026-12-07-binding-on-every-agent)。
 
-> 核对基线：`codex/dev` `00794c9e9c83e80bc8bb5a958e9335e4a1b805dd`（#2103，2026-12-07）。实时分支、PR 和 CI 以 GitHub 为准；下方 SHA 只说明核对时的事实。2026-12-02 之前的逐条交付记录已压缩为摘要，细节见 git 历史、故事卡和[问题记录](production/KNOWN_ISSUES.md)。
+> 核对基线：`codex/dev` `21af1db30f634beb534105ececd93accd71cf631`（#2107，2026-12-07）。实时分支、PR 和 CI 以 GitHub 为准；下方 SHA 只说明核对时的事实。2026-12-02 之前的逐条交付记录已压缩为摘要，细节见 git 历史、故事卡和[问题记录](production/KNOWN_ISSUES.md)。
 
 ## 现在游戏里有什么
 
@@ -15,6 +15,7 @@
 
 ## 最近合入（2026-12-06 至 12-07）
 
+- **#2107** M14 最终结算前重新核对平民人数（`21af1db3`）。
 - **#2103** 战斗紫电链特效（Phase 138，`00794c9e`）。
 - **#2080** 终章结果页验收记录（`995d73cd`）：STORY-VOICE-002 已修复并验收。M15 刻碑结果页停到玩家点“继续”（#2053），M16 尾声可读完再关闭（#1994），M16 石碑读回 M15 实际刻字（#2062）。
 - **#2083** 同一说话人的连续台词留在同一页（`f5ff80bc`，dev [Run 47728476021](https://github.com/jinze909/rpg/actions/runs/47728476021) 通过）。
@@ -29,7 +30,6 @@
 | PR | 分支 | 内容 | CI |
 | --- | --- | --- | --- |
 | [#2109](https://github.com/jinze909/rpg/pull/2109) | `codex/pending/title-hide-dev-trial` | 标题清理：玩家标题只留「开始故事」与设置；试验场只能经开发入口进入（编辑器内，或独立构建带精确参数 `-rpg-dev-trial`）；修复标题上被误挂的火星和烟团。随 PR 新增 TITLE-001，记录三项后续 | `72770763` 同 SHA Unity ORK P0 运行中 |
-| [#2107](https://github.com/jinze909/rpg/pull/2107) | `codex/pending/m14-final-census-recheck` | M14 最终结算前重新核对平民人数 | 运行中 |
 | [#2108](https://github.com/jinze909/rpg/pull/2108) | `codex/pending/m13-retired-departure-write-guard` | 已退场的 M13 出发会话不再写入 | 运行中 |
 | [#2110](https://github.com/jinze909/rpg/pull/2110) | `codex/pending/m16-ending-voyage-ack-guard` | M16 结尾确认防止在航程已退场时写入 | 运行中 |
 
