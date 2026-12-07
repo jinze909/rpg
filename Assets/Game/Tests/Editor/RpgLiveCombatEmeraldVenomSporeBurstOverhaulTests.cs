@@ -124,6 +124,81 @@ namespace Rpg.Tests.Editor
             }
         }
 
+        [Test]
+        public void TriggerOnTransform_TracksActiveTargetHandlesDisableDestroyAndFixedOverride()
+        {
+            GameObject host = null;
+            GameObject target = null;
+            try
+            {
+                host = new GameObject("VenomSporeLifecycleHost");
+                target = new GameObject("VenomSporeTargetAnchor");
+                target.transform.position = new Vector3(1.25f, -0.75f, 0f);
+
+                var overhaul = host.AddComponent<RpgLiveCombatEmeraldVenomSporeBurstOverhaul>();
+
+                overhaul.TriggerOnTransform(null);
+                Assert.IsFalse(overhaul.IsEffectActive);
+
+                target.SetActive(false);
+                overhaul.TriggerOnTransform(target.transform);
+                Assert.IsFalse(overhaul.IsEffectActive);
+
+                target.SetActive(true);
+                overhaul.TriggerOnTransform(target.transform, 0.66f);
+                Assert.IsTrue(overhaul.IsEffectActive);
+
+                target.transform.position = new Vector3(2.5f, 0.25f, 0f);
+                overhaul.AdvanceEffect(0.10f);
+                Assert.IsTrue(overhaul.IsEffectActive);
+                Assert.AreEqual(2.5f, overhaul.MistRenderer.transform.position.x, 1e-3f);
+                Assert.AreEqual(0.25f, overhaul.MistRenderer.transform.position.y, 1e-3f);
+
+                target.SetActive(false);
+                overhaul.AdvanceEffect(0.10f);
+                Assert.IsFalse(overhaul.IsEffectActive);
+                Assert.IsFalse(overhaul.MistRenderer.enabled);
+                Assert.IsFalse(overhaul.CoreRenderer.enabled);
+                for (int i = 0; i < overhaul.SporeDropletRendererCount; i++)
+                {
+                    Assert.IsFalse(overhaul.GetSporeDropletRenderer(i).enabled);
+                }
+
+                target.SetActive(true);
+                overhaul.TriggerOnTransform(target.transform, 0.66f);
+                overhaul.TriggerSporeBurst(new Vector3(0.5f, 1.0f, 0f), 0.66f);
+                target.SetActive(false);
+                overhaul.AdvanceEffect(0.10f);
+                Assert.IsTrue(overhaul.IsEffectActive);
+                Assert.AreEqual(0.5f, overhaul.MistRenderer.transform.position.x, 1e-3f);
+                Assert.AreEqual(1.0f, overhaul.MistRenderer.transform.position.y, 1e-3f);
+
+                target.SetActive(true);
+                overhaul.TriggerOnTransform(target.transform, 0.66f);
+                Assert.IsTrue(overhaul.IsEffectActive);
+                Object.DestroyImmediate(target);
+                target = null;
+                overhaul.AdvanceEffect(0.10f);
+                Assert.IsFalse(overhaul.IsEffectActive);
+                Assert.IsFalse(overhaul.MistRenderer.enabled);
+                Assert.IsFalse(overhaul.CoreRenderer.enabled);
+            }
+            finally
+            {
+                if (target != null)
+                {
+                    Object.DestroyImmediate(target);
+                }
+
+                if (host != null)
+                {
+                    Object.DestroyImmediate(host);
+                }
+
+                RpgLiveCombatEmeraldVenomSporeBurstOverhaul.ReleaseCachedSprites();
+            }
+        }
+
         private static void AssertSnappedToPixelGrid(Vector3 pos)
         {
             float scaledX = pos.x * RpgLiveCombatEmeraldVenomSporeBurstOverhaul.PixelsPerUnit;
