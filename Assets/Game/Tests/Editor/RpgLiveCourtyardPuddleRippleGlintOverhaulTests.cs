@@ -117,6 +117,83 @@ namespace Rpg.Tests.Editor
             }
         }
 
+        [Test]
+        public void ActivateOnTransform_TracksActivePuddleHandlesDisableDestroyAndFixedOverride()
+        {
+            GameObject host = null;
+            GameObject puddle = null;
+            try
+            {
+                host = new GameObject("CourtyardPuddleLifecycleHost");
+                puddle = new GameObject("CourtyardPuddleAnchor");
+                puddle.transform.position = new Vector3(1.5f, -0.5f, 0f);
+
+                var overhaul = host.AddComponent<RpgLiveCourtyardPuddleRippleGlintOverhaul>();
+
+                overhaul.ActivateOnTransform(null);
+                Assert.IsFalse(overhaul.IsPuddleActive);
+
+                puddle.SetActive(false);
+                overhaul.ActivateOnTransform(puddle.transform);
+                Assert.IsFalse(overhaul.IsPuddleActive);
+
+                puddle.SetActive(true);
+                overhaul.ActivateOnTransform(puddle.transform);
+                Assert.IsTrue(overhaul.IsPuddleActive);
+
+                puddle.transform.position = new Vector3(2.75f, -1.0f, 0f);
+                overhaul.AdvanceRipples(0.15f);
+                Assert.IsTrue(overhaul.IsPuddleActive);
+                Assert.AreEqual(2.75f, overhaul.ReflectionRenderer.transform.position.x, 1e-3f);
+                Assert.AreEqual(-1.0f, overhaul.ReflectionRenderer.transform.position.y, 1e-3f);
+
+                puddle.SetActive(false);
+                overhaul.AdvanceRipples(0.15f);
+                Assert.IsFalse(overhaul.IsPuddleActive);
+                Assert.IsFalse(overhaul.ReflectionRenderer.enabled);
+                for (int i = 0; i < overhaul.RippleRingRendererCount; i++)
+                {
+                    Assert.IsFalse(overhaul.GetRippleRingRenderer(i).enabled);
+                }
+
+                puddle.SetActive(true);
+                overhaul.ActivateOnTransform(puddle.transform);
+                overhaul.ActivatePuddleRipples(new Vector3(0.5f, 1.0f, 0f));
+                puddle.SetActive(false);
+                overhaul.AdvanceRipples(0.15f);
+                Assert.IsTrue(overhaul.IsPuddleActive);
+                Assert.AreEqual(0.5f, overhaul.ReflectionRenderer.transform.position.x, 1e-3f);
+                Assert.AreEqual(1.0f, overhaul.ReflectionRenderer.transform.position.y, 1e-3f);
+
+                puddle.SetActive(true);
+                overhaul.ActivateOnTransform(puddle.transform);
+                Assert.IsTrue(overhaul.IsPuddleActive);
+                Object.DestroyImmediate(puddle);
+                puddle = null;
+                overhaul.AdvanceRipples(0.15f);
+                Assert.IsFalse(overhaul.IsPuddleActive);
+                Assert.IsFalse(overhaul.ReflectionRenderer.enabled);
+                for (int i = 0; i < overhaul.RippleRingRendererCount; i++)
+                {
+                    Assert.IsFalse(overhaul.GetRippleRingRenderer(i).enabled);
+                }
+            }
+            finally
+            {
+                if (puddle != null)
+                {
+                    Object.DestroyImmediate(puddle);
+                }
+
+                if (host != null)
+                {
+                    Object.DestroyImmediate(host);
+                }
+
+                RpgLiveCourtyardPuddleRippleGlintOverhaul.ReleaseCachedSprites();
+            }
+        }
+
         private static void AssertSnappedToPixelGrid(Vector3 pos)
         {
             float scaledX = pos.x * RpgLiveCourtyardPuddleRippleGlintOverhaul.PixelsPerUnit;

@@ -130,6 +130,55 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void ScannedSmokeSourceReleasesSlotWhenHiddenOrDestroyedEvenDuringCombat()
+        {
+            var host = new GameObject("Smoke lifecycle fixture");
+            var prop = new GameObject("Town_Chimney_Lifecycle", typeof(SpriteRenderer));
+            try
+            {
+                var overhaul = host.AddComponent<RpgLiveChimneyAndBrazierSmokePlumesOverhaul>();
+                var renderer = prop.GetComponent<SpriteRenderer>();
+                Assert.IsTrue(overhaul.RegisterSmokeSource(renderer));
+                overhaul.AdvancePlumes(0.25f);
+                Assert.AreEqual(1, overhaul.ActiveEmitterCount);
+                Assert.AreEqual(3, host.GetComponentsInChildren<SpriteRenderer>(true).Length);
+
+                renderer.enabled = false;
+                overhaul.AdvancePlumes(0f);
+                Assert.AreEqual(0, overhaul.ActiveEmitterCount);
+                Assert.AreEqual(0, host.GetComponentsInChildren<SpriteRenderer>(true).Length);
+                Assert.IsFalse(overhaul.RegisterSmokeSource(renderer));
+
+                renderer.enabled = true;
+                Assert.IsTrue(overhaul.RegisterSmokeSource(renderer), "A restored prop must be eligible again.");
+                Assert.IsFalse(overhaul.RegisterSmokeSource(renderer), "Do not duplicate the restored source.");
+                prop.SetActive(false);
+                overhaul.AdvancePlumes(0f);
+                Assert.AreEqual(0, overhaul.ActiveEmitterCount);
+                prop.SetActive(true);
+                Assert.IsTrue(overhaul.RegisterSmokeSource(renderer));
+
+                overhaul.SetCombatPaused(true);
+                Object.DestroyImmediate(renderer);
+                overhaul.AdvancePlumes(0f);
+                Assert.AreEqual(0, overhaul.ActiveEmitterCount, "A destroyed renderer must release its slot even during combat.");
+                Assert.AreEqual(0, host.GetComponentsInChildren<SpriteRenderer>(true).Length);
+                renderer = prop.AddComponent<SpriteRenderer>();
+                Assert.IsTrue(overhaul.RegisterSmokeSource(renderer), "The original transform must not remain in the deduplication set.");
+                Object.DestroyImmediate(prop);
+                overhaul.AdvancePlumes(0f);
+                Assert.AreEqual(0, overhaul.ActiveEmitterCount);
+                Assert.AreEqual(0, host.GetComponentsInChildren<SpriteRenderer>(true).Length);
+            }
+            finally
+            {
+                if (prop != null) Object.DestroyImmediate(prop);
+                Object.DestroyImmediate(host);
+                RpgLiveChimneyAndBrazierSmokePlumesOverhaul.ReleaseCachedSprites();
+            }
+        }
+
+        [Test]
         public void RegisterEmitter_AnimatesPuffsAndPausesDuringCombat()
         {
             var hostGo = new GameObject("TestSmokePlumesOverhaul");
