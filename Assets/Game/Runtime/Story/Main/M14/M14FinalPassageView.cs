@@ -284,13 +284,31 @@ namespace Rpg.Runtime
                           " 人，还有 " + counts.Undecided + " 人把票揣在怀里，等天亮再定。"
                         : "The book reads: " + counts.Departing + " departing, " + counts.Staying +
                           " staying, and " + counts.Undecided + " holding their tickets until dawn.";
-                    body.text = civilianCountsChanged
-                        ? (zh ? "人数在你上次看过之后变了。签字以前，再核一遍新的人数。\n"
-                              : "The numbers have changed since you last looked. Review these updated numbers before you sign.\n") + tally
-                        : ExitScene(zh, counts) + "\n" + tally;
-                    ShowChoice(0, civilianCountsChanged
-                        ? (zh ? "按新的人数签字" : "Sign for the new count")
-                        : (zh ? "核对名册，签字" : "Check the book and sign"));
+                    if (!M14FinalPassageFacts.HasValidCivilianCounts(session.Departure.Route,
+                        counts.Departing, counts.Staying, counts.Undecided))
+                    {
+                        // Do not narrate an established exit or offer a signature for
+                        // a census the authoritative settlement rules will reject.
+                        string reason = counts.Departing == 0 && counts.Staying >= 0 &&
+                            counts.Undecided >= 0 &&
+                            session.Departure.Route != M13ApproachRoute.RouteASupervisedCivilian
+                            ? (zh ? "尚未核实有自愿离开的人安全抵达，通路还未成立。"
+                                  : "No voluntary departures have been verified safe yet; the passage is not established.")
+                            : (zh ? "名册人数尚未核实有效，不能签字。"
+                                  : "The census is not valid yet; it cannot be signed.");
+                        body.text = reason + "\n" + tally;
+                        ShowChoice(0, zh ? "重新核对名册" : "Recheck the census");
+                    }
+                    else
+                    {
+                        body.text = civilianCountsChanged
+                            ? (zh ? "人数在你上次看过之后变了。签字以前，再核一遍新的人数。\n"
+                                  : "The numbers have changed since you last looked. Review these updated numbers before you sign.\n") + tally
+                            : ExitScene(zh, counts) + "\n" + tally;
+                        ShowChoice(0, civilianCountsChanged
+                            ? (zh ? "按新的人数签字" : "Sign for the new count")
+                            : (zh ? "核对名册，签字" : "Check the book and sign"));
+                    }
                     FocusFirstInteractable();
                     break;
 
