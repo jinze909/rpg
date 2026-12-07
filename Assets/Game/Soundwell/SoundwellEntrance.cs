@@ -1,3 +1,5 @@
+using System;
+using System.Collections.Generic;
 using GamingIsLove.Makinom;
 using GamingIsLove.ORKFramework;
 using UnityEngine;
@@ -26,17 +28,75 @@ namespace Rpg.Soundwell
             return true;
         }
 
+        // ------------------------------------------------ developer trial entry
+        // The Soundwell signal trial is a development play sample, not part of
+        // the story. The title never shows it and F2 / Pad A never open it.
+        // Editor sessions (tests, smoke, CI) and players started with this
+        // explicit argument may still enter it through OpenDevTrial/OpenTrial.
+        public const string DevTrialArgument = "-rpg-dev-trial";
+        private static bool? devTrialArgumentPresent;
+
+        public static bool DevTrialEntryEnabled
+        {
+            get
+            {
+                if (Application.isEditor)
+                    return true;
+                devTrialArgumentPresent ??= HasDevTrialArgument(Environment.GetCommandLineArgs());
+                return devTrialArgumentPresent.Value;
+            }
+        }
+
+        // Exact, case-sensitive match only: a prefix, a value or a similar
+        // switch never unlocks the developer entry in a player build.
+        public static bool HasDevTrialArgument(string[] args)
+        {
+            if (args == null)
+                return false;
+            foreach (string arg in args)
+                if (string.Equals(arg, DevTrialArgument, StringComparison.Ordinal))
+                    return true;
+            return false;
+        }
+
+        // World effects that scan the scene (embers, smoke) ask this before
+        // spawning, so nothing is drawn over the title, subtitle or menu.
+        private static readonly List<SoundwellEntrance> liveEntrances = new List<SoundwellEntrance>();
+
+        public static bool AnyTitleMenuVisible
+        {
+            get
+            {
+                for (int i = liveEntrances.Count - 1; i >= 0; i--)
+                {
+                    if (liveEntrances[i] == null)
+                        liveEntrances.RemoveAt(i);
+                    else if (liveEntrances[i].IsTitleMenuVisible)
+                        return true;
+                }
+                return false;
+            }
+        }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStaticState()
+        {
+            liveEntrances.Clear();
+            devTrialArgumentPresent = null;
+            RoleEncounterRequested = false;
+        }
+
+        public bool IsTitleMenuVisible =>
+            entryCanvas != null && entryCanvas.isActiveAndEnabled && currentPrelude == null &&
+            currentMemorial == null && trialLoad == null && !checkpointLoading;
+
+        public bool TrialLoadRequested => trialLoad != null;
+
         private AsyncOperation trialLoad;
-        private Button entryButton;
-        private RectTransform entryRect;
         private Text titleText;
-        private Text actionText;
         private Text footerText;
         private Text outcomeText;
         private Button sfxButton;
-        private Button formationButton;
-        private RectTransform formationRect;
-        private Text formationText;
         private Button prologueButton;
         private RectTransform prologueRect;
         private Button saveCheckpointButton, loadCheckpointButton;
@@ -50,7 +110,7 @@ namespace Rpg.Soundwell
         private M00MemorialSquare currentMemorial;
         // A UGUI Submit that closes S00 can be the same gamepad-A event
         // read by the entry menu on that frame. Do not treat it as a second
-        // request to load the combat trial or reopen the prologue.
+        // request to reopen the prologue or start a developer trial load.
         private int lastOpeningExitFrame = -1;
         private Button languageButton;
         private RectTransform languageRect;
@@ -60,8 +120,6 @@ namespace Rpg.Soundwell
         private Font englishFont;
         private float layoutAspect = -1f;
         private float titleControlScale = 1f;
-        private string shownEntryPrompt;
-        private bool entryBindingHintDirty;
         private float nextOutcomeRefreshAt;
         private const float OutcomeRefreshInterval = 0.20f;
         private string shownPreludeProgressKey;
@@ -101,30 +159,8 @@ namespace Rpg.Soundwell
             // Only this heading is eligible for the title crest; other labels keep their generic name.
             titleText.gameObject.name = "Soundwell entry title heading";
 
-            var buttonObject = new GameObject("Enter Soundwell button",
-                typeof(RectTransform), typeof(Image), typeof(Button));
-            buttonObject.transform.SetParent(canvas.transform, false);
-            var rect = (RectTransform)buttonObject.transform;
-            rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.5f);
-            rect.anchoredPosition = new Vector2(0f, -8f);
-            rect.sizeDelta = new Vector2(460f, 62f);
-            entryRect = rect;
-
-            var background = buttonObject.GetComponent<Image>();
-            background.color = new Color(0.15f, 0.24f, 0.30f);
-            entryButton = buttonObject.GetComponent<Button>();
-            var colors = entryButton.colors;
-            colors.normalColor = Color.white;
-            colors.highlightedColor = new Color(1f, 0.92f, 0.70f);
-            colors.selectedColor = new Color(1f, 0.86f, 0.60f);
-            colors.pressedColor = new Color(0.95f, 0.72f, 0.36f);
-            colors.disabledColor = new Color(0.40f, 0.44f, 0.47f);
-            entryButton.colors = colors;
-            entryButton.navigation = new Navigation { mode = Navigation.Mode.Automatic };
-            actionText = SoundwellView.AddLabel(rect, "[F2 / Pad A] Enter the trial", 22,
-                new Color(1f, 0.72f, 0.33f), Vector2.zero, new Vector2(440f, 50f));
-            entryButton.onClick.AddListener(() => OpenPlayableTrial());
-
+            // The title offers only the story and ordinary settings. The
+            // developer Soundwell trial has no button, prompt or shortcut here.
             footerText = SoundwellView.AddLabel(canvas.transform, "CLICK / ENTER / PAD A TO BEGIN", 15,
                 new Color(0.65f, 0.78f, 0.83f), new Vector2(0f, -65f), new Vector2(440f, 28f));
             outcomeText = SoundwellView.AddLabel(canvas.transform, "", 17,
@@ -146,26 +182,8 @@ namespace Rpg.Soundwell
             sfxText = SoundwellView.AddLabel(sfxRect, "", 16,
                 new Color(0.80f, 0.91f, 0.93f), Vector2.zero, new Vector2(314f, 36f));
 
-            // Choose the SAME rescue encounter with or without optional
-            // positional steps. Changing this preference never spends an ORK turn.
-            var formationObject = new GameObject("Soundwell formation toggle",
-                typeof(RectTransform), typeof(Image), typeof(Button));
-            formationObject.transform.SetParent(canvas.transform, false);
-            formationRect = (RectTransform)formationObject.transform;
-            formationRect.anchorMin = formationRect.anchorMax = new Vector2(0.5f, 0.5f);
-            formationRect.anchoredPosition = new Vector2(150f, -230f);
-            formationRect.sizeDelta = new Vector2(280f, 40f);
-            formationObject.GetComponent<Image>().color = new Color(0.15f, 0.24f, 0.30f);
-            formationButton = formationObject.GetComponent<Button>();
-            formationButton.onClick.AddListener(ToggleFormationPreference);
-            formationText = SoundwellView.AddLabel(formationRect, "", 16,
-                new Color(0.80f, 0.91f, 0.93f), Vector2.zero, new Vector2(270f, 36f));
-            formationText.resizeTextForBestFit = true;
-            formationText.resizeTextMinSize = 11;
-            formationText.resizeTextMaxSize = 16;
-
             // Let keyboard and gamepad users select their language BEFORE
-            // entering the trial. This uses the same saved StringTables and
+            // starting the story. This uses the same saved StringTables and
             // PlayerPrefs-backed toggle as the trial's existing UGUI button.
             var languageObject = new GameObject("Soundwell entry Language button",
                 typeof(RectTransform), typeof(Image), typeof(Button));
@@ -180,8 +198,7 @@ namespace Rpg.Soundwell
             languageButton.onClick.AddListener(SoundwellUiLocalization.Toggle);
             languageText = SoundwellView.AddLabel(languageRect, "", 16,
                 new Color(0.80f, 0.91f, 0.93f), Vector2.zero, new Vector2(198f, 36f));
-            // The next story slice is an optional real playable scene, not
-            // a replacement for the existing Soundwell regression entry.
+            // The story entry: the title's primary (and default-focused) action.
             var prologueObject = new GameObject("S00 Whitewater prologue button",
                 typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(Button));
             prologueObject.transform.SetParent(canvas.transform, false);
@@ -190,7 +207,6 @@ namespace Rpg.Soundwell
             prologueRect.sizeDelta = new Vector2(254f, 36f);
             prologueObject.GetComponent<Image>().color = new Color(0.15f, 0.24f, 0.30f);
             prologueButton = prologueObject.GetComponent<Button>();
-            prologueButton.colors = entryButton.colors;
             prologueButton.onClick.AddListener(OpenPrelude);
             var prologueLabel = SoundwellView.AddLabel(prologueRect,
                 SoundwellUiLocalization.Get("entry.whitewater_prologue"), 17,
@@ -211,9 +227,6 @@ namespace Rpg.Soundwell
             titleText.resizeTextForBestFit = true;
             titleText.resizeTextMinSize = 24;
             titleText.resizeTextMaxSize = 60;
-            actionText.resizeTextForBestFit = true;
-            actionText.resizeTextMinSize = 15;
-            actionText.resizeTextMaxSize = 22;
             footerText.resizeTextForBestFit = true;
             footerText.resizeTextMinSize = 11;
             footerText.resizeTextMaxSize = 15;
@@ -228,28 +241,23 @@ namespace Rpg.Soundwell
         private void OnEnable()
         {
             SoundwellUiLocalization.Changed += RefreshLocalizedPresentation;
-            InputSystem.onActionChange += OnInputActionChanged;
+            if (!liveEntrances.Contains(this))
+                liveEntrances.Add(this);
             // Refresh immediately when this screen is shown again.
-            entryBindingHintDirty = true;
             nextOutcomeRefreshAt = 0f;
         }
 
         private void OnDisable()
         {
             SoundwellUiLocalization.Changed -= RefreshLocalizedPresentation;
-            InputSystem.onActionChange -= OnInputActionChanged;
+            liveEntrances.Remove(this);
         }
 
+        // Binding-label refresh filter for EntryActionPromptForCurrentBindings:
+        // only an effective control change, never a single action press,
+        // warrants a new lookup. The title itself no longer shows that prompt.
         private static bool ShouldRefreshBindingPrompt(InputActionChange change) =>
             change == InputActionChange.BoundControlsChanged;
-
-        private void OnInputActionChanged(object source, InputActionChange change)
-        {
-            // Input System owns effective control changes; individual action
-            // presses must never trigger a new binding-label lookup.
-            if (ShouldRefreshBindingPrompt(change))
-                entryBindingHintDirty = true;
-        }
 
         private void RefreshLocalizedPresentation()
         {
@@ -258,21 +266,17 @@ namespace Rpg.Soundwell
             // Keep the return screen in the same authored StringTables as
             // Soundwell's UGUI controls. ORK and Makinom remain authoritative.
             Font font = SoundwellUiLocalization.PresentationFont(englishFont);
-            titleText.font = actionText.font = footerText.font = outcomeText.font = font;
+            titleText.font = footerText.font = outcomeText.font = font;
             titleText.text = SoundwellUiLocalization.Get("entry.title");
             if (subtitleText != null)
             {
                 subtitleText.font = font;
                 subtitleText.text = SoundwellUiLocalization.Get("entry.subtitle");
             }
-            // Re-render both effective shortcut labels on a locale switch.
-            shownEntryPrompt = null;
-            RefreshEntryShortcutHint();
             footerText.text = SoundwellUiLocalization.Get("entry.footer");
             RefreshReturnOutcome(true);
             RefreshSfxText();
-            languageText.font = font;            RefreshFormationText();
-
+            languageText.font = font;
             languageText.text = SoundwellUiLocalization.Get("action.language");
             RefreshPreludeProgress(true);
             RefreshCheckpointControls();
@@ -317,19 +321,9 @@ namespace Rpg.Soundwell
             label.text = SoundwellUiLocalization.Get(key);
         }
 
-        private void RefreshEntryShortcutHint()
-        {
-            if (actionText == null)
-                return;
-            string prompt = EntryActionPromptForCurrentBindings();
-            if (prompt == shownEntryPrompt)
-                return;
-            shownEntryPrompt = prompt;
-            actionText.text = prompt;
-        }
-
-        // Display only: the input adapter still owns Entry actions. Focused
-        // UGUI Submit remains separate from this rebindable entry shortcut.
+        // Developer-facing label for the Entry/Interact binding (entry.action
+        // with the effective remapped keys). Never shown on the title, which
+        // has no trial shortcut; retained for tooling and binding regressions.
         public static string EntryActionPromptForCurrentBindings()
         {
             string authored = SoundwellUiLocalization.Get("entry.action");
@@ -373,18 +367,24 @@ namespace Rpg.Soundwell
         }
 
         // Use the actual UGUI navigation graph for D-pad and keyboard arrows:
-        // Language (top) -> Enter (middle) -> SFX (bottom), wrapping at the ends.
-        // Automatic spatial navigation can skip the small settings controls on
-        // narrow layouts. Reuse the Entry button's selected/highlight palette so
-        // all three focus targets have the same visible feedback.
+        // Language row (top) -> Begin the story (menu) -> Sound (bottom),
+        // wrapping at the ends; Left/Right walk the top utility row. Every
+        // target is a visible title button: no hidden or developer-only
+        // Selectable is ever reachable. Automatic spatial navigation could
+        // skip the small settings controls on narrow layouts.
         private void ConfigureEntrySettingsNavigation()
         {
-            entryButton.navigation = new Navigation
+            prologueButton.navigation = new Navigation
+            {
+                mode = Navigation.Mode.Explicit,
+                selectOnUp = languageButton,
+                selectOnDown = sfxButton
+            };
+            sfxButton.navigation = new Navigation
             {
                 mode = Navigation.Mode.Explicit,
                 selectOnUp = prologueButton,
-                selectOnDown = sfxButton,
-                selectOnRight = formationButton
+                selectOnDown = languageButton
             };
             languageButton.navigation = new Navigation
             {
@@ -400,45 +400,18 @@ namespace Rpg.Soundwell
                 selectOnLeft = loadCheckpointButton,
                 selectOnRight = languageButton,
                 selectOnUp = sfxButton,
-                selectOnDown = languageButton
+                selectOnDown = prologueButton
             };
             loadCheckpointButton.navigation = new Navigation
             {
                 mode = Navigation.Mode.Explicit,
                 selectOnLeft = languageButton,
                 selectOnRight = saveCheckpointButton,
-                selectOnUp = formationButton,
-                selectOnDown = languageButton
+                selectOnUp = sfxButton,
+                selectOnDown = prologueButton
             };
-            prologueButton.navigation = new Navigation
-            {
-                mode = Navigation.Mode.Explicit,
-                selectOnUp = languageButton,
-                selectOnDown = entryButton
-            };
-            sfxButton.navigation = new Navigation
-            {
-                mode = Navigation.Mode.Explicit,
-                selectOnUp = entryButton,
-                selectOnDown = languageButton,
-                selectOnRight = formationButton
-            };
-            formationButton.navigation = new Navigation
-            {
-                mode = Navigation.Mode.Explicit,
-                selectOnLeft = sfxButton,
-                selectOnUp = entryButton,
-                selectOnDown = languageButton
-            };
-            sfxButton.transition = Selectable.Transition.ColorTint;
-            formationButton.transition = Selectable.Transition.ColorTint;
-            languageButton.transition = Selectable.Transition.ColorTint;
-            sfxButton.colors = entryButton.colors;
-            formationButton.colors = entryButton.colors;
-            languageButton.colors = entryButton.colors;
-            prologueButton.colors = entryButton.colors;
-            saveCheckpointButton.colors = entryButton.colors;
-            loadCheckpointButton.colors = entryButton.colors;
+            // DressTitleScreen gives every title button the same brass
+            // ColorTint selection, so focus is visible on each target.
         }
 
 
@@ -611,22 +584,6 @@ namespace Rpg.Soundwell
                 Maki.SaveGame.GameLoaded -= OnCheckpointLoaded;
         }
 
-        private void ToggleFormationPreference()
-        {
-            OrkPartyBridge.SetPreferredFixedFormation(!OrkPartyBridge.PreferredFixedFormation);
-            RefreshFormationText();
-        }
-
-        private void RefreshFormationText()
-        {
-            if (formationText == null)
-                return;
-            formationText.font = SoundwellUiLocalization.PresentationFont(englishFont);
-            formationText.text = SoundwellUiLocalization.Get(
-                OrkPartyBridge.PreferredFixedFormation
-                    ? "entry.formation_fixed" : "entry.formation_mobile");
-        }
-
         private void ToggleSfx()
         {
             // Missing or malformed audio configuration is visible in the
@@ -649,8 +606,9 @@ namespace Rpg.Soundwell
         {
             // A real selection allows the standard UI Submit mapping (Enter / pad A)
             // without inventing a parallel focus/navigation implementation.
+            // "Begin the story" is the title's default focus.
             if (EventSystem.current != null)
-                EventSystem.current.SetSelectedGameObject(entryButton.gameObject);
+                EventSystem.current.SetSelectedGameObject(prologueButton.gameObject);
             RefreshReturnOutcome();
         }
 
@@ -666,8 +624,8 @@ namespace Rpg.Soundwell
             // changing the harbor picture or the shared canvas policy.
             titleControlScale = Mathf.Lerp(1f, 1.8f, Mathf.InverseLerp(1f, 0.5f, layoutAspect));
             // One centred title-screen column: utility row on top, the game
-            // title, the menu panel (begin the story, then the trial), the
-            // control hint, the return summary and the settings row.
+            // title, the menu panel (begin the story), the control hint, the
+            // return summary and the sound setting.
             float column = compact ? 310f : 460f;
             // Squeeze the column vertically only if the logical height ever
             // drops below the reference (the shared Expand fit keeps 540).
@@ -684,11 +642,8 @@ namespace Rpg.Soundwell
             titleText.resizeTextMaxSize = titleText.fontSize;
             Place(subtitleText.rectTransform, 0f, compact ? 130f : 104f * k, compact ? 340f : 560f, 24f);
             Place(titleRule.rectTransform, 0f, compact ? 113f : 88f * k, compact ? 220f : 300f, 2f);
-            Place(menuPanel.rectTransform, 0f, compact ? 21f : -6f * k, column + 34f, 146f);
-            Place(prologueRect, 0f, compact ? 52f : -6f * k + 31f, column, 52f);
-            Place(entryRect, 0f, compact ? -10f : -6f * k - 32f, column, 52f);
-            actionText.rectTransform.sizeDelta = new Vector2(column - 20f, 46f);
-            actionText.fontSize = compact ? 19 : 22;
+            Place(menuPanel.rectTransform, 0f, compact ? 21f : 16f * k, column + 34f, 84f);
+            Place(prologueRect, 0f, compact ? 21f : 16f * k, column, 52f);
             var prologueLabel = prologueButton.GetComponentInChildren<Text>();
             if (prologueLabel != null)
                 prologueLabel.rectTransform.sizeDelta = new Vector2(column - 20f, 46f);
@@ -697,10 +652,9 @@ namespace Rpg.Soundwell
             // The return summary sits BETWEEN the footer and the settings row.
             Place(outcomeText.rectTransform, 0f, compact ? -148f : -168f * k, compact ? 350f : 600f, compact ? 102f : 100f * k);
             outcomeText.fontSize = compact ? 15 : 17;
-            Place(sfxRect, compact ? -94f : -130f, compact ? -230f : -240f * k, compact ? 176f : 240f, compact ? 38f : 32f);
-            Place(formationRect, compact ? 94f : 130f, compact ? -230f : -240f * k, compact ? 176f : 240f, compact ? 38f : 32f);
-            sfxText.rectTransform.sizeDelta = formationText.rectTransform.sizeDelta =
-                new Vector2(compact ? 166f : 230f, compact ? 34f : 28f);
+            Place(sfxRect, 0f, compact ? -230f : -240f * k, compact ? 220f : 240f, compact ? 38f : 32f);
+            sfxText.rectTransform.sizeDelta =
+                new Vector2(compact ? 210f : 230f, compact ? 34f : 28f);
             sfxText.resizeTextForBestFit = true;
             sfxText.resizeTextMinSize = 11;
             sfxText.resizeTextMaxSize = 16;
@@ -711,21 +665,19 @@ namespace Rpg.Soundwell
             titleRule.gameObject.SetActive(!ultrawide);
 
             // Very wide screens (32:9 and up) get two clear columns: the
-            // title and trial left, the story and settings right.
+            // title and the story left, the settings right.
             if (ultrawide)
             {
                 Place(titleText.rectTransform, -270f, 115f, 520f, 50f);
                 Place(subtitleText.rectTransform, -270f, 66f, 520f, 24f);
-                Place(entryRect, -270f, 20f, 460f, 52f);
+                Place(prologueRect, -270f, 20f, 460f, 52f);
                 Place(footerText.rectTransform, -270f, -30f, 440f, 30f);
                 Place(outcomeText.rectTransform, -270f, -100f, 500f, 64f);
 
-                Place(languageRect, 300f, 105f, 168f, 32f);
-                Place(prologueRect, 300f, 52f, 460f, 52f);
-                Place(formationRect, 300f, -13f, 280f, 38f);
-                Place(sfxRect, 300f, -77f, 280f, 38f);
-                Place(saveCheckpointRect, 205f, -129f, 168f, 32f);
-                Place(loadCheckpointRect, 405f, -129f, 168f, 32f);
+                Place(languageRect, 300f, 66f, 168f, 32f);
+                Place(sfxRect, 300f, 12f, 280f, 38f);
+                Place(saveCheckpointRect, 205f, -42f, 168f, 32f);
+                Place(loadCheckpointRect, 405f, -42f, 168f, 32f);
             }
         }
 
@@ -773,18 +725,18 @@ namespace Rpg.Soundwell
             footerText.color = new Color(0.62f, 0.66f, 0.66f, 1f);
             outcomeText.color = new Color(0.66f, 0.86f, 0.74f, 1f);
 
-            // The two story buttons are the menu; sound, battle style,
-            // language and the checkpoint pair are quieter utilities: a
-            // translucent fill, a dim border and smaller, dimmer text.
+            // The story button is the menu; sound, language and the
+            // checkpoint pair are quieter utilities: a translucent fill,
+            // a dim border and smaller, dimmer text.
             ColorBlock tint = MenuTint();
             ColorBlock quiet = QuietTint();
             foreach (Button button in new[]
                      {
-                         entryButton, prologueButton, sfxButton, formationButton, languageButton,
+                         prologueButton, sfxButton, languageButton,
                          saveCheckpointButton, loadCheckpointButton,
                      })
             {
-                bool primary = button == entryButton || button == prologueButton;
+                bool primary = button == prologueButton;
                 var image = button.GetComponent<Image>();
                 image.color = Color.white;
                 button.targetGraphic = image;
@@ -796,7 +748,7 @@ namespace Rpg.Soundwell
                 border.effectColor = primary ? PanelBorder : QuietBorder;
                 border.effectDistance = new Vector2(1f, -1f);
             }
-            foreach (Text label in new[] { sfxText, formationText, languageText, saveCheckpointText, loadCheckpointText })
+            foreach (Text label in new[] { sfxText, languageText, saveCheckpointText, loadCheckpointText })
                 if (label != null)
                     label.color = new Color(0.80f, 0.78f, 0.72f, 1f);
             Text prologueLabel = prologueButton.GetComponentInChildren<Text>();
@@ -848,8 +800,7 @@ namespace Rpg.Soundwell
             if (atmosphere == null)
                 return;
 
-            bool titleVisible = entryCanvas != null && entryCanvas.isActiveAndEnabled &&
-                currentPrelude == null && currentMemorial == null && trialLoad == null && !checkpointLoading;
+            bool titleVisible = IsTitleMenuVisible;
             if (titleVisible && !atmosphere.IsAtmosphereActive)
             {
                 atmosphere.SetAtmosphereMood(TitleAtmosphereMood.HarborDusk, Screen.width, Screen.height);
@@ -888,31 +839,12 @@ namespace Rpg.Soundwell
                 RefreshCheckpointControls();
                 nextOutcomeRefreshAt = Time.unscaledTime + OutcomeRefreshInterval;
             }
-            // Effective remaps notify us through the Input System, so avoid
-            // per-frame binding-string lookups while the screen is idle.
-            if (entryBindingHintDirty)
-            {
-                entryBindingHintDirty = false;
-                RefreshEntryShortcutHint();
-            }
             float aspect = (float)Screen.width / Mathf.Max(Screen.height, 1);
             if (!Mathf.Approximately(aspect, layoutAspect))
                 LayoutForViewportAspect(aspect);
 
-            bool entryRequested = SoundwellControlFrame.EnterRequested(
-                SoundwellInputAdapter.InteractPressed(), false);
-            // Pad A is both Entry/Interact and the UGUI Submit button.
-            // When an entry setting has UGUI focus, Pad A is Submit and
-            // must NEVER also load the trial. The dedicated F2 shortcut may
-            // still enter directly regardless of the current selection.
-            GameObject selected = EventSystem.current != null
-                ? EventSystem.current.currentSelectedGameObject : null;
-            bool settingFocused = selected == sfxButton.gameObject ||
-                selected == formationButton.gameObject ||
-                selected == languageButton.gameObject || selected == prologueButton.gameObject ||
-                selected == saveCheckpointButton.gameObject || selected == loadCheckpointButton.gameObject;
-            if (entryRequested && (!settingFocused || SoundwellInputAdapter.EntryKeyboardShortcutPressed()))
-                OpenPlayableTrial();
+            // The title has no trial shortcut: F2 and Pad A (Entry/Interact)
+            // are not read here. Pad A only reaches the focused UGUI button.
         }
 
         public void OpenPrelude()
@@ -1039,31 +971,38 @@ namespace Rpg.Soundwell
                 " 1-3: " + string.Join(" / ", amount);
         }
 
-        public AsyncOperation OpenPlayableTrial()
+        // Developer / CI entry into the Soundwell role encounter (the former
+        // title "Enter the trial" button). Not reachable from any title
+        // control or shortcut; see DevTrialEntryEnabled.
+        public AsyncOperation OpenDevTrial()
         {
-            if (checkpointLoading || trialLoad != null || currentPrelude != null || currentMemorial != null ||
+            if (!DevTrialEntryEnabled || checkpointLoading || trialLoad != null ||
+                currentPrelude != null || currentMemorial != null ||
                 lastOpeningExitFrame == Time.frameCount)
                 return trialLoad;
             RoleEncounterRequested = true;
-            return OpenTrial();
+            AsyncOperation load = OpenTrial();
+            if (load == null)
+                RoleEncounterRequested = false;
+            return load;
         }
 
-        // Explicit prototype entry retained for callers comparing the original
-        // movement/formation experiment. The visible player entry uses roles.
+        // Developer / CI entry into the original movement/formation prototype
+        // (fixed formation is chosen in code: OrkPartyBridge.SetPreferredFixedFormation).
         public AsyncOperation OpenTrial()
         {
-            if (checkpointLoading || trialLoad != null || currentPrelude != null || currentMemorial != null ||
+            if (!DevTrialEntryEnabled || checkpointLoading || trialLoad != null ||
+                currentPrelude != null || currentMemorial != null ||
                 lastOpeningExitFrame == Time.frameCount)
                 return trialLoad;
-            // Enter commits the scene transition. Disable the other focused
-            // UGUI settings on the same frame, before the async scene unload,
-            // so extra Submit/clicks cannot silently change preferences while
-            // the player is already headed into the trial.
-            entryButton.interactable = false;
+            // The scene transition is committed. Disable the title buttons on
+            // the same frame, before the async scene unload, so extra
+            // Submit/clicks cannot change preferences or open the story.
             sfxButton.interactable = false;
-            formationButton.interactable = false;
             languageButton.interactable = false;
             prologueButton.interactable = false;
+            saveCheckpointButton.interactable = false;
+            loadCheckpointButton.interactable = false;
             RpgTitleScreenAtmosphereDirector.Instance?.HideAtmosphere();
             trialLoad = SceneManager.LoadSceneAsync(SceneName);
             return trialLoad;

@@ -387,6 +387,13 @@ namespace Rpg.Soundwell
             var entrance = FindFirstObjectByType<SoundwellEntrance>();
             if (entrance != null)
             {
+                // The trial has no title control; this Player regression uses
+                // the explicit developer entry (launcher passes -rpg-dev-trial).
+                if (!SoundwellEntrance.DevTrialEntryEnabled)
+                {
+                    Fail("The Player regression must enable the explicit dev trial entry.");
+                    yield break;
+                }
                 yield return entrance.OpenTrial();
                 // Scene activation and trial UI readiness are not sufficient:
                 // ORK creates and registers the three real combatants in a

@@ -268,6 +268,75 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void ArrivalChangedAtConfirmationCannotCompleteOldEnding()
+        {
+            AssertArrivalChangedCannotCompleteOldEnding(false);
+        }
+
+        [Test]
+        public void ArrivalChangedAtReadbackCannotCompleteOldEnding()
+        {
+            AssertArrivalChangedCannotCompleteOldEnding(true);
+        }
+
+        private static void AssertArrivalChangedCannotCompleteOldEnding(bool duringReadback)
+        {
+            var root = new GameObject("M16 stale ending acknowledgement");
+            var values = new Dictionary<string, int>();
+            SeedM15(values);
+            Func<string, int> read = Reader(values);
+            bool confirmed = false;
+            int confirmations = 0;
+            M16EpilogueHost host = null;
+            try
+            {
+                host = new M16EpilogueHost(root.transform, () => true, () => true,
+                    () => M16RespectAgencyTone.RespectedOthersChoices,
+                    key =>
+                    {
+                        int value = read(key);
+                        if (duringReadback && confirmed && key == M16EpilogueFacts.ConfirmedKey)
+                            values[M05LandingFacts.ArrivalSequenceKey] = 1;
+                        return value;
+                    },
+                    (key, value) =>
+                    {
+                        values[key] = value;
+                        if (key == M16EpilogueFacts.ConfirmedKey && value == 1)
+                        {
+                            confirmed = true;
+                            confirmations++;
+                            if (!duringReadback)
+                                values[M05LandingFacts.ArrivalSequenceKey] = 1;
+                        }
+                    });
+
+                Assert.That(host.TryOpen(), Is.True);
+                var view = host.ActiveView;
+                var oldSession = host.Session;
+                view.ProceedToDeskButton.onClick.Invoke();
+                view.StepOutsideButton.onClick.Invoke();
+                Assert.DoesNotThrow(() => view.PierButton.onClick.Invoke());
+                Assert.That(confirmations, Is.EqualTo(1));
+                Assert.That(read(M05LandingFacts.ArrivalSequenceKey), Is.EqualTo(1));
+                Assert.That(oldSession.Phase, Is.EqualTo(M16Phase.FinalStandingAndFadeOut));
+                Assert.That(oldSession.CompletedRecord.HasValue, Is.False);
+                Assert.That(oldSession.StandingSpot.HasValue, Is.False);
+
+                // A confirmed record can remain readable during the transition.
+                // The old panel must neither acknowledge it nor write it again.
+                view.PierButton.onClick.Invoke();
+                Assert.That(confirmations, Is.EqualTo(1));
+                Assert.That(oldSession.IsCompleted, Is.False);
+            }
+            finally
+            {
+                host?.Dispose();
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
         public void DestroyedParentFailsClosedOnTryOpenWithoutThrowing()
         {
             var root = new GameObject("M16 host parent destroy");

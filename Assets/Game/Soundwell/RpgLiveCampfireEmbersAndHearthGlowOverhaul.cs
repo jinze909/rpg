@@ -115,7 +115,9 @@ namespace Rpg.Soundwell
 
         public static int BindActiveHearths()
         {
-            if (FindFirstObjectByType<PartyMovement2D>() == null)
+            // Bootstrap also holds a PartyMovement2D, so "a mover exists" is
+            // not enough: never kindle embers while the title menu is shown.
+            if (SoundwellEntrance.AnyTitleMenuVisible || FindFirstObjectByType<PartyMovement2D>() == null)
                 return 0;
 
             int attached = 0;
@@ -135,7 +137,10 @@ namespace Rpg.Soundwell
 
         public static bool IsHearthLightSourceRenderer(Renderer renderer)
         {
-            if (renderer == null || !IsHearthLightSourceName(renderer.gameObject.name) ||
+            // A disabled renderer is not a lit fire: dormant pooled VFX (for
+            // example the DontDestroyOnLoad tavern hearth glow at the world
+            // origin) must not grow a permanent ember pool and glow.
+            if (renderer == null || !renderer.enabled || !IsHearthLightSourceName(renderer.gameObject.name) ||
                 renderer.GetComponentInParent<RpgLiveCampfireEmberZoneAnimator>(true) != null)
                 return false;
 

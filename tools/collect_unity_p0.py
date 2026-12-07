@@ -204,6 +204,12 @@ ADDITIONAL_SOUNDWELL_TESTS = {
             "Rpg.Tests.Editor.SoundwellInputSystemTests.WhitewaterCableRepairRequiresRealGamepadStickAndFreshSouthPress",
         "LargeMapControllerPollsWorldActionsFromTheProjectAsset":
             "Rpg.Tests.Editor.SoundwellInputSystemTests.LargeMapControllerPollsWorldActionsFromTheProjectAsset",
+        "TitleMenuOffersOnlyStoryAndSettingsInEnglish":
+            "Rpg.Tests.Editor.SoundwellInputSystemTests.TitleMenuOffersOnlyStoryAndSettingsInEnglish",
+        "TitleMenuOffersOnlyStoryAndSettingsInChinese":
+            "Rpg.Tests.Editor.SoundwellInputSystemTests.TitleMenuOffersOnlyStoryAndSettingsInChinese",
+        "BootstrapTitleKeepsFireAndSmokeDormantAndDevEntryStartsRoleEncounter":
+            "Rpg.Tests.Editor.SoundwellInputSystemTests.BootstrapTitleKeepsFireAndSmokeDormantAndDevEntryStartsRoleEncounter",
     },
     "Assets/Game/Tests/Editor/WhitewaterRescueChoiceInputTests.cs": {
         "PlayerAndSoldierRescuesBothRequireAnEarnedStationInteraction":

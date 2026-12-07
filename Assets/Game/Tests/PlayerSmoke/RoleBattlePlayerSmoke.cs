@@ -79,8 +79,12 @@ namespace Rpg.Soundwell
             mouse = InputSystem.AddDevice<Mouse>();
             while (EventSystem.current?.currentInputModule == null)
                 yield return null;
-            Button entry = GameObject.Find("Enter Soundwell button")?.GetComponent<Button>();
-            yield return Click(entry);
+            // The title offers no trial button; this developer run uses the
+            // explicit dev entry (the launcher passes -rpg-dev-trial).
+            Require(GameObject.Find("Enter Soundwell button") == null &&
+                    GameObject.Find("Soundwell formation toggle") == null,
+                "The title must not show the developer trial or formation controls.");
+            RequireDevTrialEntry();
 
             stage = "visible battle entry";
             while ((encounter = FindAnyObjectByType<OrkRoleEncounter>()) == null ||
@@ -202,12 +206,13 @@ namespace Rpg.Soundwell
             Button entry = null;
             string blocker = "the entry scene has not rendered";
             float entryDeadline = Time.realtimeSinceStartup + 12f;
-            // Scene load and Button.interactable do not establish that its
-            // center can receive a pointer. Wait for the actual top raycast
-            // before clicking again; do not click through a blocking overlay.
+            // Scene load and Button.interactable do not establish that the
+            // title can receive a pointer. Wait for the story button's actual
+            // top raycast before using the dev entry again; do not enter
+            // through a blocking overlay.
             while (Time.realtimeSinceStartup < entryDeadline)
             {
-                entry = GameObject.Find("Enter Soundwell button")?.GetComponent<Button>();
+                entry = GameObject.Find("S00 Whitewater prologue button")?.GetComponent<Button>();
                 if (CanRaycastEntryButton(entry, out blocker))
                     break;
                 yield return null;
@@ -215,10 +220,10 @@ namespace Rpg.Soundwell
             if (!CanRaycastEntryButton(entry, out blocker))
             {
                 yield return Frame("critical-hp-entry-blocked");
-                Fail("The visible role battle entry never became clickable: " + blocker);
+                Fail("The returned title never became clickable: " + blocker);
                 yield break;
             }
-            yield return Click(entry);
+            RequireDevTrialEntry();
             while ((encounter = FindAnyObjectByType<OrkRoleEncounter>()) == null ||
                 !encounter.IsActive || encounter.View == null)
                 yield return null;
@@ -324,6 +329,15 @@ namespace Rpg.Soundwell
             Require(!warning.IsWarningActive, "The critical warning must clear on retreat.");
             Require(healEffects.ActiveBurstCount == 0, "A support aura must not survive retreat.");
             Debug.Log("RPG_ROLE_CRITICAL_HP_PRESENTATION_VALIDATED 320x800 4/16");
+        }
+
+        private void RequireDevTrialEntry()
+        {
+            var entrance = FindAnyObjectByType<SoundwellEntrance>();
+            Require(entrance != null && SoundwellEntrance.DevTrialEntryEnabled,
+                "The Player regression must enable the explicit dev trial entry.");
+            Require(entrance.OpenDevTrial() != null && SoundwellEntrance.RoleEncounterRequested,
+                "The dev entry must request the role encounter at " + stage);
         }
 
         private static bool CanRaycastEntryButton(Button button, out string blocker)

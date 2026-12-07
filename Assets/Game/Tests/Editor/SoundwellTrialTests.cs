@@ -956,14 +956,21 @@ namespace Rpg.Tests.Editor
             var entry = Object.FindFirstObjectByType<SoundwellEntrance>();
             Assert.That(entry, Is.Not.Null);
             var entryButtons = entry.GetComponentsInChildren<Button>(true);
+            // The developer trial has no title button; the story button is
+            // the title's primary action and must lock with the settings.
+            Assert.That(entryButtons.Any(button =>
+                button.gameObject.name == "Enter Soundwell button"), Is.False,
+                "The title must not offer the developer Soundwell trial.");
             var startButton = entryButtons.Single(button =>
-                button.gameObject.name == "Enter Soundwell button");
+                button.gameObject.name == "S00 Whitewater prologue button");
             var sfxButton = entryButtons.Single(button =>
                 button.gameObject.name == "Soundwell SFX toggle");
             var languageButton = entryButtons.Single(button =>
                 button.gameObject.name == "Soundwell entry Language button");
             Assert.That(startButton.interactable && sfxButton.interactable &&
                 languageButton.interactable, Is.True);
+            Assert.That(SoundwellEntrance.DevTrialEntryEnabled, Is.True,
+                "Editor sessions keep the developer trial entry.");
             var load = entry.OpenTrial();
             Assert.That(load, Is.Not.Null);
             Assert.That(startButton.interactable || sfxButton.interactable ||
@@ -1782,10 +1789,12 @@ namespace Rpg.Tests.Editor
             Assert.That(entry.ReturnSummaryText, Does.Contain("测路人获救"));
             Assert.That(entry.ReturnSummaryText, Does.Contain("地图工具已取回"));
             Assert.That(entry.ReturnSummaryText, Does.Contain("安全返程路线已标记"));
-            Assert.That(entry.GetComponentsInChildren<Text>(true).Any(label =>
-                label.text.Contains("进入试炼") &&
-                label.font.HasCharacter('中')), Is.True,
-                "The entry prompt must use the authored Chinese font and translation.");
+            var storyLabel = entry.GetComponentsInChildren<Button>(true)
+                .Single(button => button.gameObject.name == "S00 Whitewater prologue button")
+                .GetComponentInChildren<Text>();
+            Assert.That(storyLabel.text, Is.EqualTo(SoundwellUiLocalization.Get("entry.whitewater_prologue")));
+            Assert.That(storyLabel.font.HasCharacter('中'), Is.True,
+                "The story entry must use the authored Chinese font and translation.");
 
             variables.Set(SoundwellTrial.EntryBeastContactsKey, 2);
             entry.RefreshReturnOutcome();
@@ -1905,9 +1914,12 @@ namespace Rpg.Tests.Editor
                     "The language must restore before a new Bootstrap scene is presented.");
                 var entry = Object.FindFirstObjectByType<SoundwellEntrance>();
                 Assert.That(entry, Is.Not.Null);
-                Assert.That(entry.GetComponentsInChildren<Text>(true).Any(label =>
-                    label.text.Contains("进入试炼") && label.font.HasCharacter('中')), Is.True,
-                    "The freshly constructed entry UI must use the saved Chinese table and glyphs.");
+                var storyLabel = entry.GetComponentsInChildren<Button>(true)
+                    .Single(button => button.gameObject.name == "S00 Whitewater prologue button")
+                    .GetComponentInChildren<Text>();
+                Assert.That(storyLabel.text, Is.EqualTo(SoundwellUiLocalization.Get("entry.whitewater_prologue")));
+                Assert.That(storyLabel.font.HasCharacter('中'), Is.True,
+                    "The freshly constructed story entry must use the saved Chinese table and glyphs.");
                 yield return new ExitPlayMode();
             }
             finally
