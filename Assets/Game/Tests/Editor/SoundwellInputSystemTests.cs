@@ -1186,6 +1186,16 @@ namespace Rpg.Tests.Editor
                 foreach (float aspect in new[] { 32f / 9f, 5f })
                 {
                     entry.LayoutForViewportAspect(aspect);
+                    Assert.That(prologueForLayout.FindSelectableOnRight(), Is.SameAs(sfxButton));
+                    Assert.That(prologueForLayout.FindSelectableOnDown(), Is.Null);
+                    Assert.That(sfxButton.FindSelectableOnLeft(), Is.SameAs(prologueForLayout));
+                    Assert.That(sfxButton.FindSelectableOnUp(), Is.SameAs(localeForLayout));
+                    Assert.That(localeForLayout.FindSelectableOnLeft(), Is.SameAs(prologueForLayout));
+                    Assert.That(localeForLayout.FindSelectableOnDown(), Is.SameAs(sfxButton));
+                    Assert.That(sfxButton.FindSelectableOnDown(), Is.SameAs(saveCheckpoint));
+                    Assert.That(saveCheckpoint.FindSelectableOnRight(), Is.SameAs(loadCheckpoint));
+                    Assert.That(loadCheckpoint.FindSelectableOnLeft(), Is.SameAs(saveCheckpoint));
+                    Assert.That(loadCheckpoint.FindSelectableOnUp(), Is.SameAs(sfxButton));
                     float halfWidth = 0.5f * SoundwellUiTheme.LogicalCanvasSize(aspect).x;
                     float halfHeight = 0.5f * SoundwellUiTheme.LogicalCanvasSize(aspect).y;
                     for (int i = 0; i < allEntryRects.Length; i++)
@@ -1246,6 +1256,11 @@ namespace Rpg.Tests.Editor
                 // developer-only Selectable, and show the same selection tint.
                 var prologueButton = entry.GetComponentsInChildren<Button>(true)
                     .Single(button => button.gameObject.name == "S00 Whitewater prologue button");
+                // Simulate returning from ultrawide to the single column.
+                // Do not assume the CI runner's actual resolution is 16:9.
+                entry.LayoutForViewportAspect(16f / 9f);
+                Assert.That(prologueButton.FindSelectableOnRight(), Is.Null);
+                Assert.That(sfxButton.FindSelectableOnLeft(), Is.Null);
                 Assert.That(prologueButton.navigation.mode, Is.EqualTo(Navigation.Mode.Explicit));
                 Assert.That(languageButton.navigation.mode, Is.EqualTo(Navigation.Mode.Explicit));
                 Assert.That(saveCheckpoint.navigation.mode, Is.EqualTo(Navigation.Mode.Explicit));
@@ -1259,6 +1274,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(sfxButton.navigation.selectOnUp, Is.SameAs(prologueButton));
                 Assert.That(languageButton.navigation.selectOnUp, Is.SameAs(sfxButton));
                 Assert.That(sfxButton.navigation.selectOnDown, Is.SameAs(languageButton));
+                entry.LayoutForViewportAspect((float)Screen.width / Mathf.Max(Screen.height, 1));
                 var titleButtons = entry.GetComponentsInChildren<Button>(false);
                 foreach (Button titleButton in titleButtons)
                 {
@@ -2200,7 +2216,7 @@ namespace Rpg.Tests.Editor
                         "Load ORK checkpoint button", "S00 Whitewater prologue button",
                         "Save ORK checkpoint button", "Soundwell SFX toggle",
                         "Soundwell entry Language button",
-                    }), "The title offers no trial button and no formation A/B toggle.");
+                    }.OrderBy(name => name, System.StringComparer.Ordinal)), "The title offers no trial button and no formation A/B toggle.");
                 Assert.That(buttons.All(button => button.gameObject.activeInHierarchy), Is.True,
                     "The title must not keep hidden buttons that navigation could reach.");
                 Button story = buttons.Single(b => b.gameObject.name == "S00 Whitewater prologue button");
@@ -2237,12 +2253,21 @@ namespace Rpg.Tests.Editor
                             button.name + " must only navigate to visible title buttons.");
                 }
 
-                // Real D-pad: Down and Up walk the ring story -> sound -> language.
-                foreach (var (control, expected) in new[]
-                {
-                    (gamepad.dpad.down, sound), (gamepad.dpad.down, locale), (gamepad.dpad.down, story),
-                    (gamepad.dpad.up, locale), (gamepad.dpad.up, sound), (gamepad.dpad.up, story),
-                })
+                // Real D-pad follows the currently displayed layout. The
+                // explicit graph for both aspect classes is also exercised above.
+                bool ultrawide = (float)Screen.width / Mathf.Max(Screen.height, 1) >= 2.55f;
+                var moves = ultrawide
+                    ? new[]
+                    {
+                        (gamepad.dpad.right, sound), (gamepad.dpad.up, locale),
+                        (gamepad.dpad.down, sound), (gamepad.dpad.left, story),
+                    }
+                    : new[]
+                    {
+                        (gamepad.dpad.down, sound), (gamepad.dpad.down, locale), (gamepad.dpad.down, story),
+                        (gamepad.dpad.up, locale), (gamepad.dpad.up, sound), (gamepad.dpad.up, story),
+                    };
+                foreach (var (control, expected) in moves)
                 {
                     input.Press(control);
                     yield return null;
