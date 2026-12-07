@@ -122,8 +122,11 @@ namespace Rpg.Tests.Editor
             foreach (Combatant enemy in enemies)
             {
                 Assert.That(party.EnemyGroup.IsMember(enemy), Is.True, "Every enemy must belong to the ORK enemy group.");
-                Assert.That(ORK.Game.Combatants.GetAll().Contains(enemy), Is.True,
-                    "Every enemy must be a registered ORK combatant.");
+                // ORK registers combatants only while Maki.Game.Running; the
+                // extras must match the saved Beast either way.
+                Assert.That(ORK.Game.Combatants.GetAll().Contains(enemy),
+                    Is.EqualTo(ORK.Game.Combatants.GetAll().Contains(party.Beast)),
+                    "Every enemy must share the saved Beast's ORK registration state.");
             }
             Assert.That(party.EnemyGroup.BattleSystem, Is.SameAs(party.TurnBasedAsset.Settings));
 

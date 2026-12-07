@@ -920,9 +920,11 @@ namespace Rpg.Runtime
                 actor.SetActive(true);
                 ConfigureCombatant(enemyOrk, enemyFaction);
 
-                // Wait until ORK created the combatant for this actor AND its
-                // CombatantComponent registered it, like the saved actors.
+                // Wait until ORK created the combatant for this actor, like the
+                // saved actors. ORK adds it to ORK.Game.Combatants only while
+                // Maki.Game.Running, so that registry is not a readiness signal.
                 Combatant enemy = null;
+                Combatant lastLookup = null;
                 bool registered = false;
                 float registrationDeadline = Time.realtimeSinceStartup + RegistrationTimeout;
                 while (actor != null && !registered &&
@@ -930,20 +932,23 @@ namespace Rpg.Runtime
                 {
                     yield return null;
                     enemy = actor != null ? ORKComponentHelper.GetCombatant(actor) : null;
+                    lastLookup = enemy;
                     // The ORK lookup also searches parents; adopt only the
                     // combatant attached to this actor, never a known one.
                     if (enemy != null && (enemy.GameObject != actor ||
                             enemies.Contains(enemy) || members.Contains(enemy)))
                         enemy = null;
-                    registered = enemy != null && ORK.Initialized &&
-                        ORK.Game.Combatants.GetAll().Contains(enemy);
+                    registered = enemy != null;
                 }
 
                 // A failed or interrupted spawn stays in extraEnemyActors so
                 // ReleaseExtraEnemies can still destroy its actor.
                 if (!registered)
                 {
-                    Debug.LogError("ORK Add Combatant did not register extra enemy " + index + ".", this);
+                    Debug.LogError("ORK Add Combatant did not register extra enemy " + index +
+                        " (actor " + (actor == null ? "destroyed" : actor.activeInHierarchy ? "active" : "inactive") +
+                        ", lookup " + (lastLookup == null ? "none" : lastLookup.GameObject == actor ? "own" : "foreign") +
+                        ", Maki running " + Maki.Game.Running + ").", this);
                     yield break;
                 }
                 if (battleStarted || EnemyGroup == null)
