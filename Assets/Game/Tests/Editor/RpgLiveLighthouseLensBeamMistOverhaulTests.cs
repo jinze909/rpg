@@ -79,6 +79,76 @@ namespace Rpg.Tests.Editor
             }
         }
 
+        [Test]
+        public void LighthouseBeacon_InvalidatesStaleAnchorsAndClearsOwnershipOnFixedOverride()
+        {
+            GameObject host = null;
+            GameObject anchor = null;
+            try
+            {
+                host = new GameObject("LighthouseAnchorLifecycleHost");
+                anchor = new GameObject("LighthouseLanternAnchor");
+                anchor.transform.position = new Vector3(2.0f, 3.0f, 0f);
+
+                var overhaul = host.AddComponent<RpgLiveLighthouseLensBeamMistOverhaul>();
+
+                overhaul.ActivateOnTransform(null);
+                Assert.IsFalse(overhaul.IsActive);
+
+                anchor.SetActive(false);
+                overhaul.ActivateOnTransform(anchor.transform);
+                Assert.IsFalse(overhaul.IsActive);
+
+                anchor.SetActive(true);
+                overhaul.ActivateOnTransform(anchor.transform, 4.0f);
+                Assert.IsTrue(overhaul.IsActive);
+
+                anchor.transform.position = new Vector3(5.0f, 6.0f, 0f);
+                overhaul.StepEffect(0.25f);
+                Assert.AreEqual(5.0f, overhaul.LensCoreRenderer.transform.position.x, 1e-3f);
+
+                overhaul.ActivateAt(new Vector3(1.0f, 1.0f, 0f), 4.0f);
+                anchor.transform.position = new Vector3(9.0f, 9.0f, 0f);
+                anchor.SetActive(false);
+                overhaul.StepEffect(0.25f);
+                Assert.IsTrue(overhaul.IsActive);
+                Assert.AreEqual(1.0f, overhaul.LensCoreRenderer.transform.position.x, 1e-3f);
+
+                anchor.SetActive(true);
+                overhaul.ActivateOnTransform(anchor.transform, 4.0f);
+                Assert.IsTrue(overhaul.IsActive);
+
+                anchor.SetActive(false);
+                overhaul.StepEffect(0.10f);
+                Assert.IsFalse(overhaul.IsActive);
+                Assert.IsFalse(overhaul.LensCoreRenderer.enabled);
+
+                anchor.SetActive(true);
+                overhaul.ActivateOnTransform(anchor.transform, 4.0f);
+                Assert.IsTrue(overhaul.IsActive);
+
+                Object.DestroyImmediate(anchor);
+                anchor = null;
+                overhaul.StepEffect(0.10f);
+                Assert.IsFalse(overhaul.IsActive);
+                Assert.IsFalse(overhaul.LensCoreRenderer.enabled);
+            }
+            finally
+            {
+                if (anchor != null)
+                {
+                    Object.DestroyImmediate(anchor);
+                }
+
+                if (host != null)
+                {
+                    Object.DestroyImmediate(host);
+                }
+
+                RpgLiveLighthouseLensBeamMistOverhaul.ReleaseCachedSprites();
+            }
+        }
+
         private static void AssertQuantized(Vector3 position)
         {
             float scaledX = position.x * RpgLiveLighthouseLensBeamMistOverhaul.PixelsPerUnit;
