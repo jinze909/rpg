@@ -89,7 +89,10 @@ namespace Rpg.Soundwell
         {
             EnhanceActiveTitleHeadings();
 
-            bool exploringWorld = FindFirstObjectByType<PartyMovement2D>() != null;
+            // Bootstrap's title entrance carries a PartyMovement2D; the title is
+            // not exploration, so keep the vignette off while a title menu shows.
+            bool exploringWorld = !SoundwellEntrance.AnyTitleMenuVisible &&
+                FindFirstObjectByType<PartyMovement2D>() != null;
             RpgLiveAtmosphereMood mood = ResolveMood(SceneManager.GetActiveScene().name);
             SetExplorationVignetteState(exploringWorld, mood);
         }

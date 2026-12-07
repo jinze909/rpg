@@ -229,7 +229,9 @@ namespace Rpg.Soundwell
             bool directBattleActive = trial != null &&
                 trial.gameObject.scene == mover.gameObject.scene &&
                 trial.DirectCombatStarted && !trial.DirectCombatComplete;
-            ApplyExplorationVisibility(mover != null, directBattleActive);
+            // The Bootstrap title host also carries a PartyMovement2D; the
+            // title menu is not an exploration scene, so no flock over it.
+            ApplyExplorationVisibility(mover != null && !SoundwellEntrance.AnyTitleMenuVisible, directBattleActive);
         }
 
         private static Sprite GetOrCreateWingUpSprite()

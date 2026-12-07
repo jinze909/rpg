@@ -236,7 +236,9 @@ namespace Rpg.Soundwell
             bool directBattleActive = trial != null &&
                 trial.gameObject.scene == mover.gameObject.scene &&
                 trial.DirectCombatStarted && !trial.DirectCombatComplete;
-            ApplyExplorationVisibility(mover != null, directBattleActive);
+            // The Bootstrap title host also carries a PartyMovement2D; keep
+            // the exploration cloud layer off while the title menu is shown.
+            ApplyExplorationVisibility(mover != null && !SoundwellEntrance.AnyTitleMenuVisible, directBattleActive);
         }
 
         public void ApplyExplorationVisibility(bool hasExplorationMover, bool directBattleActive)

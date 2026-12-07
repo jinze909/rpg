@@ -107,7 +107,9 @@ namespace Rpg.Soundwell
 
         public static int BindActiveRelics()
         {
-            if (FindFirstObjectByType<PartyMovement2D>() == null)
+            // The Bootstrap title host also carries a PartyMovement2D; the
+            // title menu is not exploration, so attach no gleams there.
+            if (SoundwellEntrance.AnyTitleMenuVisible || FindFirstObjectByType<PartyMovement2D>() == null)
                 return 0;
 
             int attached = 0;
@@ -127,7 +129,9 @@ namespace Rpg.Soundwell
 
         public static bool IsRelicGleamRenderer(Renderer renderer)
         {
-            if (renderer == null || !IsRelicGleamName(renderer.gameObject.name) ||
+            // A disabled renderer (such as a dormant effect pool sprite named
+            // "...Shrine...") is not a visible relic and must not gleam.
+            if (renderer == null || !renderer.enabled || !IsRelicGleamName(renderer.gameObject.name) ||
                 renderer.GetComponentInParent<RpgLiveTreasureGleamAnimator>(true) != null)
                 return false;
 
