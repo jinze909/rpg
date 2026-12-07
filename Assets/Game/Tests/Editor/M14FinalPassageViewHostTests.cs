@@ -264,9 +264,19 @@ namespace Rpg.Tests.Editor
             }
         }
 
-        [TestCase(22, 0)]
-        [TestCase(0, 22)]
-        public void RouteAZeroDeparturesPreserveVoluntaryCensusThroughSettlement(int staying, int undecided)
+        [Test]
+        public void RouteAZeroDeparturesAllStayPreserveVoluntaryCensusThroughSettlement()
+        {
+            AssertRouteAZeroDeparturesPreserveVoluntaryCensusThroughSettlement(22, 0);
+        }
+
+        [Test]
+        public void RouteAZeroDeparturesAllUndecidedPreserveVoluntaryCensusThroughSettlement()
+        {
+            AssertRouteAZeroDeparturesPreserveVoluntaryCensusThroughSettlement(0, 22);
+        }
+
+        private void AssertRouteAZeroDeparturesPreserveVoluntaryCensusThroughSettlement(int staying, int undecided)
         {
             var root = new GameObject("M14 zero departures");
             var values = new Dictionary<string, int>();
