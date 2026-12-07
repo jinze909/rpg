@@ -365,10 +365,10 @@ namespace Rpg.Soundwell
                     minimapHud.SetBeaconCompleted(id,
                         landed && M06MineCampReconFacts.Contains(mask, lead));
                 }
+                // Highlight the pump only when its interaction can actually open.
+                // Reuse the same saved-fact gate as the nearby prompt.
                 minimapHud.SetBeaconCompleted("m06.pump-reunion",
-                    landed && (RescuePlanSettled ||
-                        HasAnyPersistedRescuePlanFacts() ||
-                        M06RescuePlanFacts.HasOrphanedDownstreamFacts(getInt)));
+                    landed && !CanOfferTrigger("m06.pump-reunion"));
             }
 
             bool zh = SoundwellUiLocalization.Language == SoundwellUiLocalization.Chinese;
