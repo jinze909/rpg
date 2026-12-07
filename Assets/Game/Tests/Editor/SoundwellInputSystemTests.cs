@@ -2194,8 +2194,8 @@ namespace Rpg.Tests.Editor
 
                 // Exactly the story entry and ordinary settings, all visible.
                 var buttons = entry.GetComponentsInChildren<Button>(true);
-                Assert.That(buttons.Select(button => button.gameObject.name).OrderBy(name => name, System.StringComparer.Ordinal),
-                    Is.EqualTo(new[]
+                Assert.That(buttons.Select(button => button.gameObject.name),
+                    Is.EquivalentTo(new[]
                     {
                         "Load ORK checkpoint button", "S00 Whitewater prologue button",
                         "Save ORK checkpoint button", "Soundwell SFX toggle",
