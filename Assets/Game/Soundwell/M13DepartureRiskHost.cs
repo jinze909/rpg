@@ -4,6 +4,68 @@ using UnityEngine;
 namespace Rpg.Soundwell
 {
     /// <summary>
+    /// Who sits around the upturned crate before the final voyage (the M13
+    /// companion scene), read once from facts earlier chapters confirmed.
+    /// Read-only: nothing here writes. A fact counts only when its chapter's
+    /// record is confirmed (each Facts class writes its confirmed key last,
+    /// so an interrupted save leaves it at 0) and the value is in range;
+    /// anything missing, torn or unknown counts as absent, so this scene
+    /// never calls back someone the player's choices did not keep.
+    /// Qi Que is always at the table. Xiaoqi and Tao Ji have no fact that
+    /// they are willing and actually here (a rescue earlier is not
+    /// presence, per the M13 script notes), so neither is written in.
+    /// </summary>
+    public readonly struct M13CompanionPresence
+    {
+        public M13CompanionPresence(bool shenLiPresent, bool oulinPresent,
+            M09RuiyaOutcome? ruiyaOutcome)
+        {
+            ShenLiPresent = shenLiPresent;
+            OulinPresent = oulinPresent;
+            RuiyaOutcome = ruiyaOutcome;
+        }
+
+        /// <summary>Shen Li still sails with you (confirmed M12 record).</summary>
+        public bool ShenLiPresent { get; }
+        /// <summary>Oulin joined the extraction (confirmed M11 record).</summary>
+        public bool OulinPresent { get; }
+        /// <summary>Ruiya's outcome from the confirmed M09 table; null when unknown.</summary>
+        public M09RuiyaOutcome? RuiyaOutcome { get; }
+        public bool RuiyaRescued => RuiyaOutcome == M09RuiyaOutcome.Rescued;
+
+        /// <summary>Only Qi Que at the table.</summary>
+        public static M13CompanionPresence QiQueOnly => default;
+
+        public static M13CompanionPresence Read(Func<string, int> getInt)
+        {
+            if (getInt == null)
+                return QiQueOnly;
+            return new M13CompanionPresence(
+                ConfirmedFlag(getInt, M12BridgeTruthFacts.ConfirmedKey,
+                    M12BridgeTruthFacts.ShenLiParticipatingKey),
+                ConfirmedFlag(getInt, M11ReverseRescueFacts.ConfirmedKey,
+                    M11ReverseRescueFacts.OulinJoinedKey),
+                ConfirmedRuiya(getInt));
+        }
+
+        private static bool ConfirmedFlag(Func<string, int> getInt,
+            string confirmedKey, string flagKey)
+        {
+            return getInt(confirmedKey) == 1 && getInt(flagKey) == 1;
+        }
+
+        private static M09RuiyaOutcome? ConfirmedRuiya(Func<string, int> getInt)
+        {
+            if (getInt(M09BerthTableFacts.ConfirmedKey) != 1)
+                return null;
+            int raw = getInt(M09BerthTableFacts.RuiyaOutcomeKey);
+            return Enum.IsDefined(typeof(M09RuiyaOutcome), raw)
+                ? (M09RuiyaOutcome?)(M09RuiyaOutcome)raw
+                : null;
+        }
+    }
+
+    /// <summary>
     /// Scene-callable M13 approach route and A Yuan risk-consent host.
     /// Enforces live fleet-briefing readiness, live safety-prep revalidation
     /// at commit time, monotonic M05 arrival identity, and clean
@@ -86,6 +148,8 @@ namespace Rpg.Soundwell
                 return false;
 
             bool safetyPrep = initialSafetyPrepComplete();
+            // Read-only: who the player's earlier choices kept at the table.
+            M13CompanionPresence companions = M13CompanionPresence.Read(getInt);
             if (disposed || parent == null ||
                 getInt(M05LandingFacts.ArrivalSequenceKey) != arrivalSequence ||
                 disposed || parent == null)
@@ -95,7 +159,7 @@ namespace Rpg.Soundwell
             openedArrivalSequence = arrivalSequence;
             openedSafetyPrepComplete = safetyPrep;
             activeView = new M13DepartureRiskView(
-                parent, session, HandleDepartureRequested);
+                parent, session, HandleDepartureRequested, companions);
             return true;
         }
 
