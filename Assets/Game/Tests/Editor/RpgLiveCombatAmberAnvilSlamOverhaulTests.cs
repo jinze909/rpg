@@ -124,6 +124,81 @@ namespace Rpg.Tests.Editor
             }
         }
 
+        [Test]
+        public void TriggerOnTransform_TracksActiveTargetHandlesDisableDestroyAndFixedOverride()
+        {
+            GameObject host = null;
+            GameObject target = null;
+            try
+            {
+                host = new GameObject("AmberAnvilLifecycleHost");
+                target = new GameObject("AmberAnvilTargetAnchor");
+                target.transform.position = new Vector3(1.0f, 1.5f, 0f);
+
+                var overhaul = host.AddComponent<RpgLiveCombatAmberAnvilSlamOverhaul>();
+
+                overhaul.TriggerOnTransform(null);
+                Assert.IsFalse(overhaul.IsEffectActive);
+
+                target.SetActive(false);
+                overhaul.TriggerOnTransform(target.transform);
+                Assert.IsFalse(overhaul.IsEffectActive);
+
+                target.SetActive(true);
+                overhaul.TriggerOnTransform(target.transform, 0.58f);
+                Assert.IsTrue(overhaul.IsEffectActive);
+
+                target.transform.position = new Vector3(2.5f, 2.0f, 0f);
+                overhaul.AdvanceEffect(0.10f);
+                Assert.IsTrue(overhaul.IsEffectActive);
+                Assert.AreEqual(2.5f, overhaul.ShockwaveRenderer.transform.position.x, 1e-3f);
+                Assert.AreEqual(2.0f, overhaul.ShockwaveRenderer.transform.position.y, 1e-3f);
+
+                target.SetActive(false);
+                overhaul.AdvanceEffect(0.10f);
+                Assert.IsFalse(overhaul.IsEffectActive);
+                Assert.IsFalse(overhaul.ShockwaveRenderer.enabled);
+                Assert.IsFalse(overhaul.StrikeFlashRenderer.enabled);
+                for (int i = 0; i < overhaul.ForgeSparkRendererCount; i++)
+                {
+                    Assert.IsFalse(overhaul.GetForgeSparkRenderer(i).enabled);
+                }
+
+                target.SetActive(true);
+                overhaul.TriggerOnTransform(target.transform, 0.58f);
+                overhaul.TriggerAnvilSlam(new Vector3(0.5f, 0.75f, 0f), 0.58f);
+                target.SetActive(false);
+                overhaul.AdvanceEffect(0.10f);
+                Assert.IsTrue(overhaul.IsEffectActive);
+                Assert.AreEqual(0.5f, overhaul.ShockwaveRenderer.transform.position.x, 1e-3f);
+                Assert.AreEqual(0.75f, overhaul.ShockwaveRenderer.transform.position.y, 1e-3f);
+
+                target.SetActive(true);
+                overhaul.TriggerOnTransform(target.transform, 0.58f);
+                Assert.IsTrue(overhaul.IsEffectActive);
+                Object.DestroyImmediate(target);
+                target = null;
+                overhaul.AdvanceEffect(0.10f);
+                Assert.IsFalse(overhaul.IsEffectActive);
+                Assert.IsFalse(overhaul.ShockwaveRenderer.enabled);
+                Assert.IsFalse(overhaul.StrikeFlashRenderer.enabled);
+            }
+            finally
+            {
+                if (target != null)
+                {
+                    Object.DestroyImmediate(target);
+                }
+
+                if (host != null)
+                {
+                    Object.DestroyImmediate(host);
+                }
+
+                RpgLiveCombatAmberAnvilSlamOverhaul.ReleaseCachedSprites();
+            }
+        }
+
         private static void AssertSnappedToPixelGrid(Vector3 pos)
         {
             float scaledX = pos.x * RpgLiveCombatAmberAnvilSlamOverhaul.PixelsPerUnit;
