@@ -408,9 +408,19 @@ namespace Rpg.Tests.Editor
             }
         }
 
-        [TestCase(false)]
-        [TestCase(true)]
-        public void OptionalLinSuEchoRemainsAvailableAfterRequiredStatementsButLocksOnSaveAttempt(bool hearEcho)
+        [Test]
+        public void OptionalLinSuEchoCanBeSkippedAndLocksOnSaveAttempt()
+        {
+            AssertOptionalLinSuEchoRemainsAvailableAfterRequiredStatementsButLocksOnSaveAttempt(false);
+        }
+
+        [Test]
+        public void OptionalLinSuEchoCanBeHeardLateAndLocksOnSaveAttempt()
+        {
+            AssertOptionalLinSuEchoRemainsAvailableAfterRequiredStatementsButLocksOnSaveAttempt(true);
+        }
+
+        private void AssertOptionalLinSuEchoRemainsAvailableAfterRequiredStatementsButLocksOnSaveAttempt(bool hearEcho)
         {
             var root = new GameObject("M12 late optional testimony");
             var values = new Dictionary<string, int>();
