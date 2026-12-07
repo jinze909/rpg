@@ -124,6 +124,81 @@ namespace Rpg.Tests.Editor
             }
         }
 
+        [Test]
+        public void TriggerOnTransform_TracksActiveTargetHandlesDisableDestroyAndFixedOverride()
+        {
+            GameObject host = null;
+            GameObject target = null;
+            try
+            {
+                host = new GameObject("AzureTidalVortexLifecycleHost");
+                target = new GameObject("AzureTidalVortexTargetAnchor");
+                target.transform.position = new Vector3(1.5f, -1.0f, 0f);
+
+                var overhaul = host.AddComponent<RpgLiveCombatAzureTidalVortexOverhaul>();
+
+                overhaul.TriggerOnTransform(null);
+                Assert.IsFalse(overhaul.IsEffectActive);
+
+                target.SetActive(false);
+                overhaul.TriggerOnTransform(target.transform);
+                Assert.IsFalse(overhaul.IsEffectActive);
+
+                target.SetActive(true);
+                overhaul.TriggerOnTransform(target.transform, 0.62f);
+                Assert.IsTrue(overhaul.IsEffectActive);
+
+                target.transform.position = new Vector3(3.0f, -0.5f, 0f);
+                overhaul.AdvanceEffect(0.10f);
+                Assert.IsTrue(overhaul.IsEffectActive);
+                Assert.AreEqual(3.0f, overhaul.VortexRenderer.transform.position.x, 1e-3f);
+                Assert.AreEqual(-0.5f, overhaul.VortexRenderer.transform.position.y, 1e-3f);
+
+                target.SetActive(false);
+                overhaul.AdvanceEffect(0.10f);
+                Assert.IsFalse(overhaul.IsEffectActive);
+                Assert.IsFalse(overhaul.VortexRenderer.enabled);
+                Assert.IsFalse(overhaul.CoreRenderer.enabled);
+                for (int i = 0; i < overhaul.VortexDropletRendererCount; i++)
+                {
+                    Assert.IsFalse(overhaul.GetVortexDropletRenderer(i).enabled);
+                }
+
+                target.SetActive(true);
+                overhaul.TriggerOnTransform(target.transform, 0.62f);
+                overhaul.TriggerTidalVortex(new Vector3(0.5f, 1.0f, 0f), 0.62f);
+                target.SetActive(false);
+                overhaul.AdvanceEffect(0.10f);
+                Assert.IsTrue(overhaul.IsEffectActive);
+                Assert.AreEqual(0.5f, overhaul.VortexRenderer.transform.position.x, 1e-3f);
+                Assert.AreEqual(1.0f, overhaul.VortexRenderer.transform.position.y, 1e-3f);
+
+                target.SetActive(true);
+                overhaul.TriggerOnTransform(target.transform, 0.62f);
+                Assert.IsTrue(overhaul.IsEffectActive);
+                Object.DestroyImmediate(target);
+                target = null;
+                overhaul.AdvanceEffect(0.10f);
+                Assert.IsFalse(overhaul.IsEffectActive);
+                Assert.IsFalse(overhaul.VortexRenderer.enabled);
+                Assert.IsFalse(overhaul.CoreRenderer.enabled);
+            }
+            finally
+            {
+                if (target != null)
+                {
+                    Object.DestroyImmediate(target);
+                }
+
+                if (host != null)
+                {
+                    Object.DestroyImmediate(host);
+                }
+
+                RpgLiveCombatAzureTidalVortexOverhaul.ReleaseCachedSprites();
+            }
+        }
+
         private static void AssertSnappedToPixelGrid(Vector3 pos)
         {
             float scaledX = pos.x * RpgLiveCombatAzureTidalVortexOverhaul.PixelsPerUnit;
