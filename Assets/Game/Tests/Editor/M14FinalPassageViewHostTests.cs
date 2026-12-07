@@ -152,9 +152,19 @@ namespace Rpg.Tests.Editor
             }
         }
 
-        [TestCase(false)]
-        [TestCase(true)]
-        public void ChangedCensusBeforeFinalSettlementRequiresReviewOrPreservesTornRecord(bool interruptFirst)
+        [Test]
+        public void ChangedCensusBeforeFinalSettlementRequiresFreshReview()
+        {
+            ChangedCensusBeforeFinalSettlementRequiresReviewOrPreservesTornRecord(false);
+        }
+
+        [Test]
+        public void ChangedCensusAfterInterruptedSettlementPreservesTornRecord()
+        {
+            ChangedCensusBeforeFinalSettlementRequiresReviewOrPreservesTornRecord(true);
+        }
+
+        private void ChangedCensusBeforeFinalSettlementRequiresReviewOrPreservesTornRecord(bool interruptFirst)
         {
             var root = new GameObject("M14 census settlement recheck");
             var values = new Dictionary<string, int>();
