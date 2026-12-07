@@ -1,4 +1,6 @@
+using System;
 using System.IO;
+using Rpg.Editor;
 using System.Linq;
 using NUnit.Framework;
 using UnityEditor;
@@ -10,6 +12,38 @@ namespace Rpg.Tests.Windows
 {
     public class WindowsPlayerBuildTests
     {
+        [Test]
+        public void StandaloneNoticesAreCopiedVerbatimAndMissingSourcesFailClosed()
+        {
+            string sandbox = Path.Combine(Path.GetTempPath(), "rpg-notices-" + Guid.NewGuid().ToString("N"));
+            try
+            {
+                string source = Path.Combine(sandbox, "source");
+                Directory.CreateDirectory(source);
+                const string notice = "THIRD_PARTY_NOTICES.md";
+                const string license = "fusion-pixel-font-OFL.txt";
+                File.WriteAllText(Path.Combine(source, notice), "Notice fixture");
+                string executable = Path.Combine(sandbox, "output", "Soundwell.exe");
+                string output = Path.Combine(sandbox, "output", "ThirdPartyNotices");
+                Assert.Throws<BuildFailedException>(() => SoundwellPlayerNotices.CopyNotices(source, executable));
+                Assert.That(Directory.Exists(output), Is.False);
+
+                File.WriteAllText(Path.Combine(source, license), "Licence fixture");
+                SoundwellPlayerNotices.CopyNotices(source, executable);
+                Assert.That(File.ReadAllBytes(Path.Combine(output, notice)), Is.EqualTo(File.ReadAllBytes(Path.Combine(source, notice))));
+                Assert.That(File.ReadAllBytes(Path.Combine(output, license)), Is.EqualTo(File.ReadAllBytes(Path.Combine(source, license))));
+                SoundwellPlayerNotices.ValidateCopiedNotices(source, executable);
+                File.WriteAllText(Path.Combine(output, license), "Altered");
+                Assert.Throws<BuildFailedException>(() => SoundwellPlayerNotices.ValidateCopiedNotices(source, executable));
+                SoundwellPlayerNotices.CopyNotices(source, executable);
+                SoundwellPlayerNotices.ValidateCopiedNotices(source, executable);
+            }
+            finally
+            {
+                if (Directory.Exists(sandbox)) Directory.Delete(sandbox, true);
+            }
+        }
+
         [Test, Category("WindowsBuild"), Timeout(900000)]
         public void BuildsWindows64PlayerWithBothGameScenes()
         {
@@ -50,6 +84,7 @@ namespace Rpg.Tests.Windows
                 }
                 Assert.That(File.Exists(Path.Combine(buildDirectory, "UnityPlayer.dll")), Is.True);
                 Assert.That(Directory.Exists(Path.Combine(buildDirectory, "Soundwell_Data")), Is.True);
+                SoundwellPlayerNotices.ValidateCopiedNotices(SoundwellPlayerNotices.SourceDirectory, path);
                 Debug.Log("RPG_WINDOWS_PLAYER_BUILT");
             }
             finally
