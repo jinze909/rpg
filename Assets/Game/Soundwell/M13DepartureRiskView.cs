@@ -288,6 +288,9 @@ namespace Rpg.Soundwell
                     else
                     {
                         lines.Add("他把最后一根工具收进皮套里。");
+                        if (companions.RuiyaOutcome == M09RuiyaOutcome.Deferred ||
+                            companions.RuiyaOutcome == M09RuiyaOutcome.NotRescued)
+                            lines.Add("欧林：“接应的事还没办完。等这趟结束，我再去落实。”");
                     }
                 }
                 lines.Add("阿鸢坐在船舷上，晃着两条腿，拨了一下弦，没有唱。");
@@ -320,6 +323,9 @@ namespace Rpg.Soundwell
                     else
                     {
                         lines.Add("He slides the last pick into its leather case.");
+                        if (companions.RuiyaOutcome == M09RuiyaOutcome.Deferred ||
+                            companions.RuiyaOutcome == M09RuiyaOutcome.NotRescued)
+                            lines.Add("Oulin: \"The rescue still needs arranging. After this run, I’ll see to it.\"");
                     }
                 }
                 lines.Add("A Yuan sits on the gunwale, swinging his legs. He plucks a string once and doesn't sing.");
