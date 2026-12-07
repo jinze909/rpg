@@ -139,5 +139,66 @@ class FactRegistryCliTests(unittest.TestCase):
                     self.assertEqual(run(*args).returncode, 0)
 
 
+
+    def test_complete_inventory_rejects_missing_duplicate_and_unknown_scenes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            chapters = (
+                ['P0'] + ['M%02d' % i for i in range(17)]
+                + ['RC%02d' % i for i in range(1, 6)]
+                + ['ST%02d' % i for i in range(1, 7)]
+            )
+            body = '# 场景\n\n船离开港口。\n\n## 实现注记\n无新增事实。\n'
+            base = [sys.executable, str(SCRIPT), str(root),
+                    '--min-han', '0', '--min-han-side', '0']
+
+            def run(*args):
+                return subprocess.run(
+                    [*base, *args], capture_output=True, encoding='utf-8',
+                    check=False,
+                )
+
+            for chapter in chapters:
+                (root / ('SCENE_SCRIPT_%s.md' % chapter)).write_text(
+                    body, encoding='utf-8')
+            self.assertEqual(run('--require-complete').returncode, 0)
+
+            missing = root / 'SCENE_SCRIPT_M16.md'
+            missing.unlink()
+            self.assertEqual(run().returncode, 0, 'Partial lint remains supported')
+            result = run('--require-complete')
+            self.assertEqual(result.returncode, 2, result.stdout)
+            self.assertIn('缺少场景', result.stderr)
+            self.assertIn(missing.name, result.stderr)
+            missing.write_text(body, encoding='utf-8')
+
+            nested = root / 'duplicate'
+            nested.mkdir()
+            duplicate = nested / 'SCENE_SCRIPT_M00.md'
+            duplicate.write_text(body, encoding='utf-8')
+            result = run('--require-complete')
+            self.assertEqual(result.returncode, 2, result.stdout)
+            self.assertIn('重复场景', result.stderr)
+            self.assertIn(duplicate.name, result.stderr)
+            duplicate.unlink()
+
+            unknown = root / 'SCENE_SCRIPT_M99.md'
+            unknown.write_text(body, encoding='utf-8')
+            result = run('--require-complete')
+            self.assertEqual(result.returncode, 2, result.stdout)
+            self.assertIn('未知场景', result.stderr)
+            self.assertIn(unknown.name, result.stderr)
+            unknown.unlink()
+            self.assertEqual(run('--require-complete').returncode, 0)
+
+            single = subprocess.run(
+                [sys.executable, str(SCRIPT), str(missing), '--require-complete',
+                 '--min-han', '0'], capture_output=True, encoding='utf-8',
+                check=False,
+            )
+            self.assertEqual(single.returncode, 2, single.stdout)
+            self.assertIn('--require-complete', single.stderr)
+
+
 if __name__ == '__main__':
     unittest.main()

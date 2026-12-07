@@ -24,4 +24,4 @@ jobs:
       - name: Run narrative CLI regression tests
         run: python3 -m unittest discover -s tools/narrative -p 'test_*.py' -v
       - name: Validate scene scripts against the registered facts
-        run: python3 tools/narrative/lint_scripts.py docs/narrative --facts docs/narrative/NARRATIVE_FACTS.md
+        run: python3 tools/narrative/lint_scripts.py docs/narrative --facts docs/narrative/NARRATIVE_FACTS.md --require-complete
