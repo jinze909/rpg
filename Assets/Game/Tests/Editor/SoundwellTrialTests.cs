@@ -1789,10 +1789,12 @@ namespace Rpg.Tests.Editor
             Assert.That(entry.ReturnSummaryText, Does.Contain("测路人获救"));
             Assert.That(entry.ReturnSummaryText, Does.Contain("地图工具已取回"));
             Assert.That(entry.ReturnSummaryText, Does.Contain("安全返程路线已标记"));
-            Assert.That(entry.GetComponentsInChildren<Text>(true).Any(label =>
-                label.text.Contains("进入试炼") &&
-                label.font.HasCharacter('中')), Is.True,
-                "The entry prompt must use the authored Chinese font and translation.");
+            var storyLabel = entry.GetComponentsInChildren<Button>(true)
+                .Single(button => button.gameObject.name == "S00 Whitewater prologue button")
+                .GetComponentInChildren<Text>();
+            Assert.That(storyLabel.text, Is.EqualTo(SoundwellUiLocalization.Get("entry.whitewater_prologue")));
+            Assert.That(storyLabel.font.HasCharacter('中'), Is.True,
+                "The story entry must use the authored Chinese font and translation.");
 
             variables.Set(SoundwellTrial.EntryBeastContactsKey, 2);
             entry.RefreshReturnOutcome();
@@ -1912,9 +1914,12 @@ namespace Rpg.Tests.Editor
                     "The language must restore before a new Bootstrap scene is presented.");
                 var entry = Object.FindFirstObjectByType<SoundwellEntrance>();
                 Assert.That(entry, Is.Not.Null);
-                Assert.That(entry.GetComponentsInChildren<Text>(true).Any(label =>
-                    label.text.Contains("进入试炼") && label.font.HasCharacter('中')), Is.True,
-                    "The freshly constructed entry UI must use the saved Chinese table and glyphs.");
+                var storyLabel = entry.GetComponentsInChildren<Button>(true)
+                    .Single(button => button.gameObject.name == "S00 Whitewater prologue button")
+                    .GetComponentInChildren<Text>();
+                Assert.That(storyLabel.text, Is.EqualTo(SoundwellUiLocalization.Get("entry.whitewater_prologue")));
+                Assert.That(storyLabel.font.HasCharacter('中'), Is.True,
+                    "The freshly constructed story entry must use the saved Chinese table and glyphs.");
                 yield return new ExitPlayMode();
             }
             finally
