@@ -46,6 +46,11 @@ namespace Rpg.Soundwell
         // (see M02OnLocationTests).
         public const float SceneFocusDrop = RpgStageWalk.SceneFocusDrop;
         public const float FerrySceneFocusShift = 1.5f;
+        public const float FerrySceneFocusDrop = SceneFocusDrop - 0.5f;
+        public const float ArchiveSceneFocusDrop = SceneFocusDrop - 0.5f;
+        public const float QiQueWarehouseSceneFocusDrop = SceneFocusDrop - 1f;
+        public const float HarborOfficeSceneFocusDrop = SceneFocusDrop - 0.5f;
+        public const float HarborOfficeSceneFocusShift = 0.875f;
 
         // Walk copy lives in the Soundwell StringTables (M9).
         public static string HarborOfficeGoalEnglish => GoalEnglish(M02HarborPlace.HarborOffice);
@@ -99,9 +104,32 @@ namespace Rpg.Soundwell
             }
         }
 
+        private static bool UsesOfficeFacade(M02HarborPlace place) =>
+            place == M02HarborPlace.HarborOffice || place == M02HarborPlace.FrontHall;
+
+        // Keep both the roof and the facade clear of the choice column.
+        private static float SceneDropAt(M02HarborPlace place)
+        {
+            if (UsesOfficeFacade(place))
+                return HarborOfficeSceneFocusDrop;
+            // The archive uses the same 56-pixel roof height as the ferry.
+            // Qi Que's 64-pixel warehouse needs another half tile at the same setback.
+            switch (place)
+            {
+                case M02HarborPlace.FerryWarehouse: return FerrySceneFocusDrop;
+                case M02HarborPlace.HarborArchive: return ArchiveSceneFocusDrop;
+                case M02HarborPlace.QiQueWarehouse: return QiQueWarehouseSceneFocusDrop;
+                default: return SceneFocusDrop;
+            }
+        }
+
         /// <summary>Camera shift right of the player while the scene at this place plays.</summary>
-        public static float SceneShiftAt(M02HarborPlace place) =>
-            place == M02HarborPlace.FerryWarehouse ? FerrySceneFocusShift : 0f;
+        public static float SceneShiftAt(M02HarborPlace place)
+        {
+            if (UsesOfficeFacade(place))
+                return HarborOfficeSceneFocusShift;
+            return place == M02HarborPlace.FerryWarehouse ? FerrySceneFocusShift : 0f;
+        }
 
         /// <summary>The most rows the scene at this place ever shows in its choice column.</summary>
         public static int MaxChoicesAt(M02HarborPlace place)
@@ -202,7 +230,7 @@ namespace Rpg.Soundwell
             RpgObjectiveUpdateBannerDirector.Instance?.EnqueueBanner(ObjectiveBannerKind.ObjectiveUpdated,
                 SoundwellUiLocalization.Language == SoundwellUiLocalization.Chinese ? GoalChinese(place) : GoalEnglish(place));
             // Applies when the walk holds again at the place.
-            walk.SetSceneFraming(SceneFocusDrop, SceneShiftAt(place));
+            walk.SetSceneFraming(SceneDropAt(place), SceneShiftAt(place));
             return true;
         }
 
@@ -219,7 +247,7 @@ namespace Rpg.Soundwell
                 !world.Map.TryGetMarker(DoorMarker(place), out Vector2Int door))
                 return false;
             world.SetTimeOfDay(TimeAt(place));
-            walk.SetSceneFraming(SceneFocusDrop, SceneShiftAt(place));
+            walk.SetSceneFraming(SceneDropAt(place), SceneShiftAt(place));
             if (!walk.PlaceAtCell(door))
                 return false;
             string companion = CompanionMarker(place);
