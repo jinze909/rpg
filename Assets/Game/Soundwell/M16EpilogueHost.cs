@@ -140,24 +140,40 @@ namespace Rpg.Soundwell
                 !IsCurrentView(submittingView, submittingSession))
                 return;
 
-            // Fact validation and each persisted field can synchronously retire
-            // this scene or advance the voyage. Never let a stale submission
-            // continue writing, particularly the final confirmation marker.
-            bool abandoned = false;
-            void WriteWhileCurrent(string key, int value)
+            // Guard both sides of every storage callback, including final
+            // readback. A callback can change voyages after the confirmed
+            // marker lands; the old session must not display that ending.
+            void RequireCurrent()
             {
-                if (abandoned || !IsCurrentView(submittingView, submittingSession))
-                {
-                    abandoned = true;
-                    return;
-                }
-                setInt(key, value);
+                if (!IsCurrentView(submittingView, submittingSession))
+                    throw new EpilogueRetiredException();
             }
 
-            if (!submittingSession.TryChooseStandingSpotAndCommit(
-                    spot, getInt, WriteWhileCurrent) ||
-                abandoned || !IsCurrentView(submittingView, submittingSession))
+            int ReadWhileCurrent(string key)
+            {
+                RequireCurrent();
+                int value = getInt(key);
+                RequireCurrent();
+                return value;
+            }
+
+            void WriteWhileCurrent(string key, int value)
+            {
+                RequireCurrent();
+                setInt(key, value);
+                RequireCurrent();
+            }
+
+            try
+            {
+                if (!submittingSession.TryChooseStandingSpotAndCommit(
+                        spot, ReadWhileCurrent, WriteWhileCurrent))
+                    return;
+            }
+            catch (EpilogueRetiredException)
+            {
                 return;
+            }
 
             // The committed result is already the session's Completed phase.
             // Keep this view so the player can read the ending before closing it.
@@ -174,6 +190,8 @@ namespace Rpg.Soundwell
             openedArrivalSequence = null;
             endingView.Dispose();
         }
+
+        private sealed class EpilogueRetiredException : Exception { }
 
         private bool CanOpenView() =>
             !disposed && parent != null && activeView == null;
