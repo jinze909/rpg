@@ -375,14 +375,14 @@ namespace Rpg.Tests.Editor
                 Assert.That(authored.Find("M02 harbor desk choice panel").GetSiblingIndex(),
                     Is.LessThan(desk.GetActionButton(0).transform.GetSiblingIndex()));
                 Canvas deskCanvas = root.transform.Find("M02 harbor desk canvas").GetComponent<Canvas>();
-                SoundwellSmokeHost.CaptureStoryCanvas(deskCanvas, "m02-harbor-office-on-location");
+                SoundwellSmokeHost.CaptureWorldWithCanvas(world, deskCanvas, "m02-harbor-office-on-location");
                 SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
                 Assert.That(desk.Dialogue.text, Does.Contain("算盘"));
                 Assert.That(desk.Dialogue.text, Does.Contain("镜湾赎人文书"));
                 Assert.That(desk.Dialogue.resizeTextMaxSize, Is.EqualTo(M02HarborDeskView.OnLocationTextSize),
                     "The dialogue box keeps one body size in both languages.");
                 AssertInBox(authored, box, desk.Dialogue.transform);
-                SoundwellSmokeHost.CaptureStoryCanvas(deskCanvas, "m02-harbor-office-on-location-zh");
+                SoundwellSmokeHost.CaptureWorldWithCanvas(world, deskCanvas, "m02-harbor-office-on-location-zh");
                 desk.LayoutForViewportAspect(4f / 3f);
                 AssertCastInFreeBand(world, new[] { player, hanQiao }, box, nameplate, column,
                     "harbor office 4:3", width: 960, height: 720);
@@ -493,7 +493,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(inquiry.ContinueButton.GetComponentInChildren<Text>().text,
                     Is.EqualTo("Walk to the harbor archive"));
                 Canvas inquiryCanvas = root.transform.Find("M02 bridge evidence canvas").GetComponent<Canvas>();
-                SoundwellSmokeHost.CaptureStoryCanvas(inquiryCanvas, "m02-bridge-keeper-on-location");
+                SoundwellSmokeHost.CaptureWorldWithCanvas(world, inquiryCanvas, "m02-bridge-keeper-on-location");
 
                 inquiry.GetEvidenceButton(0).onClick.Invoke();
                 Assert.That(investigation.Has(M02BridgeEvidence.CleanCableCut), Is.True);
@@ -533,7 +533,7 @@ namespace Rpg.Tests.Editor
                 AssertDoorAndBuildingInFreeBand(world, M02HarborTown.ArchiveDoorMarker,
                     MapProp(world, "house_a", 56, 40), box, nameplate, column, "archive");
                 AssertInBox(authored, box, inquiry.Narrative.transform, inquiry.ContinueButton.transform);
-                SoundwellSmokeHost.CaptureStoryCanvas(inquiryCanvas, "m02-archive-dusk-on-location");
+                SoundwellSmokeHost.CaptureWorldWithCanvas(world, inquiryCanvas, "m02-archive-dusk-on-location");
 
                 inquiry.GetEvidenceButton(0).onClick.Invoke();
                 Assert.That(inquiry.Narrative.text, Does.Contain("Han Qiao's signature"));
@@ -572,6 +572,8 @@ namespace Rpg.Tests.Editor
                     MapProp(world, "house_c", 57, 34), box, nameplate, column, "front hall");
                 AssertInBox(authored, box, review.Narrative.transform, review.LeaveButton.transform,
                     review.DocumentIcon.transform);
+                Canvas reviewCanvas = root.transform.Find("M02 missing-return canvas").GetComponent<Canvas>();
+                SoundwellSmokeHost.CaptureWorldWithCanvas(world, reviewCanvas, "m02-front-hall-on-location");
                 review.RequestButton.onClick.Invoke();
                 AssertAnswersInColumn(authored, box, column, "M02 missing-return choice panel",
                     new[] { review.StampButton }, 2);
@@ -607,7 +609,7 @@ namespace Rpg.Tests.Editor
                 AssertInBox(authored, box, night.Dialogue.transform, night.ProgressButton.transform);
                 Assert.That(night.Dialogue.text, Does.Contain("osmanthus cake"));
                 Canvas warehouseCanvas = root.transform.Find("M02 Qi Que warehouse canvas").GetComponent<Canvas>();
-                SoundwellSmokeHost.CaptureStoryCanvas(warehouseCanvas, "m02-qi-que-night-on-location");
+                SoundwellSmokeHost.CaptureWorldWithCanvas(world, warehouseCanvas, "m02-qi-que-night-on-location");
 
                 SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
                 night.LayoutForViewportAspect(4f / 3f);
