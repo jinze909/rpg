@@ -341,6 +341,7 @@ namespace Rpg.Tests.Editor
             public string ShenLine;
             public string[] ShenTokens;
             public string OulinRepresents;
+            public string OulinFollowup;
             public string[] RuiyaHomeTokens;
             public string[] TaoJiTokens;
             public string[] OpeningTokens;
@@ -357,6 +358,7 @@ namespace Rpg.Tests.Editor
             ShenLine = "不接受拿工匠和伤员去填路的命令",
             ShenTokens = new[] { "沈砾", "水闸", "机械", "填路", "工坊" },
             OulinRepresents = "我代表自愿跟来的工匠与家属出力，不替全体东岸人发言。",
+            OulinFollowup = "接应的事还没办完。",
             RuiyaHomeTokens = new[] { "回家吃饭", "蕊亚" },
             TaoJiTokens = new[] { "陶霁", "舵榫", "木楔" },
             OpeningTokens = new[] { "倒扣的木箱", "船坞", "所有人都说完了" },
@@ -373,6 +375,7 @@ namespace Rpg.Tests.Editor
             ShenLine = "spends craftsmen or the wounded to clear the way",
             ShenTokens = new[] { "Shen Li", "sluice", "machinery", "clear the way", "workshop" },
             OulinRepresents = "I don't speak for the whole east shore.",
+            OulinFollowup = "The rescue still needs arranging.",
             RuiyaHomeTokens = new[] { "take Ruiya home", "Ruiya" },
             TaoJiTokens = new[] { "Tao Ji", "rudder", "wedges" },
             OpeningTokens = new[] { "upturned crate", "boatyard", "Everyone has had their say" },
@@ -389,7 +392,8 @@ namespace Rpg.Tests.Editor
         // collapsed) go to speakerOrder. With a capture name, captures the
         // first page spoken by captureSpeaker (any speaker when null).
         private static string ReadCompanionScene(M13DepartureRiskView view, CompanionLines lines,
-            List<string> speakerOrder, string captureName = null, string captureSpeaker = null)
+            List<string> speakerOrder, string captureName = null, string captureSpeaker = null,
+            string captureText = null)
         {
             SoundwellDialoguePager pager = view.Pager;
             Assert.That(pager, Is.Not.Null);
@@ -409,7 +413,8 @@ namespace Rpg.Tests.Editor
                     Assert.That(view.Heading.text, Is.EqualTo(speaker), pager.CurrentPage);
                     if (speakerOrder.Count == 0 || speakerOrder[speakerOrder.Count - 1] != speaker)
                         speakerOrder.Add(speaker);
-                    if (!captured && (captureSpeaker == null || captureSpeaker == speaker))
+                    if (!captured && (captureSpeaker == null || captureSpeaker == speaker) &&
+                        (captureText == null || pager.CurrentPage.Contains(captureText)))
                     {
                         pager.RevealPage();
                         SoundwellSmokeHost.CaptureStoryCanvas(
@@ -462,6 +467,7 @@ namespace Rpg.Tests.Editor
                 StringAssert.Contains(lines.QiDraft, read);
                 StringAssert.Contains(lines.OulinRepresents, read);
                 StringAssert.Contains(lines.RuiyaHomeTokens[0], read);
+                StringAssert.DoesNotContain(lines.OulinFollowup, read);
                 foreach (string token in lines.OpeningTokens)
                     StringAssert.Contains(token, read);
                 AssertNone(read, lines.XiaoqiTokens, "Xiaoqi has no presence fact");
@@ -511,13 +517,24 @@ namespace Rpg.Tests.Editor
                         new M13DepartureRiskSession(), _ => { }, Everyone(outcome));
                     views.Add(view);
                     var speakers = new List<string>();
-                    string capture = lines == En && outcome == M09RuiyaOutcome.Deferred
-                        ? "m13-ruiya-deferred-en" : null;
-                    string read = ReadCompanionScene(view, lines, speakers, capture, lines.Oulin);
+                    string capture = outcome == M09RuiyaOutcome.Deferred
+                        ? (lines == Zh ? "m13-ruiya-followup-zh" : "m13-ruiya-deferred-en") : null;
+                    string read = ReadCompanionScene(view, lines, speakers, capture, lines.Oulin,
+                        lines.OulinFollowup);
                     StringAssert.Contains(lines.OulinRepresents, read, outcome.ToString());
                     StringAssert.Contains(lines.OulinRepresents, view.Summary.text);
                     AssertNone(read, lines.RuiyaHomeTokens, "No reunion unless Ruiya was brought out");
                     AssertNone(view.Summary.text, lines.RuiyaHomeTokens, "No reunion unless Ruiya was brought out");
+                    if (outcome.HasValue)
+                    {
+                        StringAssert.Contains(lines.OulinFollowup, read);
+                        StringAssert.Contains(lines.OulinFollowup, view.Summary.text);
+                    }
+                    else
+                    {
+                        StringAssert.DoesNotContain(lines.OulinFollowup, read);
+                        StringAssert.DoesNotContain(lines.OulinFollowup, view.Summary.text);
+                    }
                     StringAssert.Contains(lines.ShenLine, read);
                     StringAssert.Contains(lines.QiDraft, read);
                     AssertNone(read, lines.XiaoqiTokens, "Xiaoqi has no presence fact");
@@ -565,6 +582,16 @@ namespace Rpg.Tests.Editor
                 AssertNone(noOulin.Summary.text, new[] { lines.Oulin, lines.OulinRepresents }, "Oulin absent");
                 AssertNone(noOulin.Summary.text, lines.RuiyaHomeTokens, "Oulin absent");
                 StringAssert.Contains(lines.ShenLine, read);
+                Assert.That(speakers, Is.EqualTo(new[] { lines.ShenLi, lines.QiQue }));
+
+                var noOulinDeferred = new M13DepartureRiskView(root.transform,
+                    new M13DepartureRiskSession(), _ => { },
+                    new M13CompanionPresence(true, false, M09RuiyaOutcome.Deferred));
+                views.Add(noOulinDeferred);
+                speakers = new List<string>();
+                read = ReadCompanionScene(noOulinDeferred, lines, speakers);
+                StringAssert.DoesNotContain(lines.OulinFollowup, read);
+                StringAssert.DoesNotContain(lines.OulinFollowup, noOulinDeferred.Summary.text);
                 Assert.That(speakers, Is.EqualTo(new[] { lines.ShenLi, lines.QiQue }));
 
                 // Shen Li not with us: no line, and no one takes the
