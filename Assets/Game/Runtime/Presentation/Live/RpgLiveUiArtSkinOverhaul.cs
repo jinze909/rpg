@@ -99,16 +99,25 @@ namespace Rpg.Runtime
         public static int SkinActiveSceneUi()
         {
             EnsureSprites();
-            int skinned = 0;
+            return SkinUi(
+                FindObjectsByType<Button>(FindObjectsInactive.Include, FindObjectsSortMode.None),
+                FindObjectsByType<Image>(FindObjectsInactive.Include, FindObjectsSortMode.None));
+        }
 
-            Button[] buttons = FindObjectsByType<Button>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+        internal static void SkinHierarchy(Transform root)
+        {
+            SkinUi(root.GetComponentsInChildren<Button>(true), root.GetComponentsInChildren<Image>(true));
+        }
+
+        private static int SkinUi(Button[] buttons, Image[] images)
+        {
+            int skinned = 0;
             for (int i = 0; i < buttons.Length; i++)
             {
                 if (SkinButton(buttons[i]))
                     skinned++;
             }
 
-            Image[] images = FindObjectsByType<Image>(FindObjectsInactive.Include, FindObjectsSortMode.None);
             for (int i = 0; i < images.Length; i++)
             {
                 if (SkinPanelImage(images[i]))
@@ -216,11 +225,7 @@ namespace Rpg.Runtime
             while (current != null)
             {
                 string n = current.name;
-                // EchoWell owns the action HUD's authored flat styling.
-                // Keep the persistent scanner from restyling it after Start
-                // or when the sandbox scene reloads.
-                if (n == EchoWellView.ActionHudName ||
-                    ContainsIgnoreCase(n, "backdrop") ||
+                if (ContainsIgnoreCase(n, "backdrop") ||
                     ContainsIgnoreCase(n, "Director") ||
                     ContainsIgnoreCase(n, "RpgUi"))
                     return true;

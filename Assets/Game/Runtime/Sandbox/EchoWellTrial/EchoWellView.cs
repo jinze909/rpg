@@ -571,6 +571,10 @@ namespace Rpg.Runtime
                 throw new System.InvalidOperationException("EchoWell action HUD has no EventSystem.");
             previousNavigationEvents = actionEventSystem.sendNavigationEvents;
             actionEventSystem.sendNavigationEvents = false;
+
+            // This HUD is built from Start, after the scene-load scan. Skin
+            // it synchronously before it can render or report trial readiness.
+            RpgLiveUiArtSkinOverhaul.SkinHierarchy(actionCanvas.transform);
         }
 
         // Explicit focus mode: the same stick/keys either control the player OR UGUI,
