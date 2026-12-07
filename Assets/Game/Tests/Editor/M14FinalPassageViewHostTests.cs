@@ -264,6 +264,82 @@ namespace Rpg.Tests.Editor
             }
         }
 
+        [TestCase(22, 0)]
+        [TestCase(0, 22)]
+        public void RouteAZeroDeparturesPreserveVoluntaryCensusThroughSettlement(int staying, int undecided)
+        {
+            var root = new GameObject("M14 zero departures");
+            var values = new Dictionary<string, int>();
+            SeedM13Departure(values, M13ApproachRoute.RouteASupervisedCivilian, true);
+            Func<string, int> read = Reader(values);
+            var counts = new M14CivilianCounts(0, staying, undecided);
+            int confirmations = 0;
+            string language = SoundwellUiLocalization.Language;
+            try
+            {
+                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                using (var host = new M14FinalPassageHost(
+                    root.transform, () => true, () => true, () => true,
+                    () => false, () => false, () => false, () => counts, read,
+                    (key, value) =>
+                    {
+                        values[key] = value;
+                        if (key == M14FinalPassageFacts.ConfirmedKey && value == 1)
+                            confirmations++;
+                    }))
+                {
+                    Assert.That(host.TryOpen(), Is.True);
+                    var view = host.ActiveView;
+                    view.Pager.FinishAll();
+                    view.WithdrawLuJunButton.onClick.Invoke();
+                    Assert.That(host.Session.Phase, Is.EqualTo(M14Phase.CivilianExitVerification));
+                    StringAssert.Contains("0 departing", view.Pager.FullText);
+                    Assert.That(view.Pager.FullText.Contains("Come back at first light"), Is.EqualTo(undecided > 0));
+                    Assert.That(view.Pager.FullText.Contains("leads them out"), Is.EqualTo(staying > 0));
+                    StringAssert.DoesNotContain("a sailor at the foot of the gangplank", view.Pager.FullText);
+                    view.Pager.FinishAll();
+                    view.VerifyCivilianExitButton.onClick.Invoke();
+                    Assert.That(host.Session.Phase, Is.EqualTo(M14Phase.AyuanPositionResolution));
+                    StringAssert.Contains("Nobody chose to board", view.Pager.FullText);
+                    view.Pager.FinishAll();
+                    string frame = staying > 0 ? "m14-zero-departures-staying" : "m14-zero-departures-undecided";
+                    SoundwellSmokeHost.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(), frame);
+                    SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                    StringAssert.Contains("没有人选择登船", view.Pager.FullText);
+                    view.Pager.FinishAll();
+                    SoundwellSmokeHost.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(), frame + "-zh");
+                    view.SettleAyuanSafeButton.onClick.Invoke();
+                    Assert.That(host.IsCompleted, Is.True);
+                    Assert.That(host.ActiveView, Is.Null);
+                    Assert.That(confirmations, Is.EqualTo(1));
+                    Assert.That(M14FinalPassageFacts.TryRead(read, out M14FinalPassageRecord? saved), Is.True);
+                    Assert.That(saved.Value.VerifiedDepartingCount, Is.Zero);
+                    Assert.That(saved.Value.VerifiedStayingCount, Is.EqualTo(staying));
+                    Assert.That(saved.Value.UndecidedHoldingTicketCount, Is.EqualTo(undecided));
+                    Assert.That(saved.Value.LuJunDisposition, Is.EqualTo(M14LuJunDisposition.WithdrewWithVolunteers));
+
+                    // The host normally closes on commit. Exercise the completed
+                    // view's rendering separately without changing that lifecycle.
+                    using (var completed = new M14FinalPassageView(root.transform, host.Session,
+                        () => true, () => true, () => false, () => false, () => false,
+                        () => counts, _ => Assert.Fail("Completed view must not submit")))
+                    {
+                        Assert.That(completed.Pager.FullText.Contains("自愿留下的人"), Is.EqualTo(staying > 0));
+                        Assert.That(completed.Pager.FullText.Contains("还没决定的人"), Is.EqualTo(undecided > 0));
+                        SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                        Assert.That(completed.Pager.FullText.Contains("Those who chose to stay"), Is.EqualTo(staying > 0));
+                        Assert.That(completed.Pager.FullText.Contains("Those still undecided"), Is.EqualTo(undecided > 0));
+                        Assert.That(completed.SettleAyuanSafeButton.gameObject.activeSelf, Is.False);
+                    }
+                }
+            }
+            finally
+            {
+                SoundwellUiLocalization.SetLanguage(language);
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
         [Test]
         public void RouteBHighRiskFlowAndInterruptedSaveRecoverWithoutDuplicateWrites()
         {

@@ -325,9 +325,13 @@ namespace Rpg.Soundwell
                 case M14Phase.Completed:
                     heading.text = zh ? "离岸" : "PULLING AWAY";
                     body.text = session.VerifiedDepartingCount == 0
-                        ? (zh ? "船离了岸。留在关城的人仍握着自己的船票。" : "The boats pull away. Those who stayed at the pass still have their own tickets.")
+                        ? (zh ? "船离了岸。" : "The boats pull away.")
                         : (zh ? "船一条一条离了岸。有人把船票攥在手里，好像一松手就会被谁收走。"
                               : "The boats pull away one by one. Some passengers clutch their tickets as if someone might take them again the moment they let go.");
+                    if (session.VerifiedStayingCount > 0)
+                        body.text += zh ? "自愿留下的人仍握着自己的船票。" : " Those who chose to stay still have their own tickets.";
+                    if (session.UndecidedHoldingTicketCount > 0)
+                        body.text += zh ? "还没决定的人也保留船票，等天亮再定。" : " Those still undecided keep their tickets until dawn.";
                     break;
             }
             if (pager != null)
