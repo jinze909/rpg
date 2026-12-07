@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using GamingIsLove.Makinom;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 
 namespace Rpg.Tests.Editor
 {

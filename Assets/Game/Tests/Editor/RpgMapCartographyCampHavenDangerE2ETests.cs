@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 
 namespace Rpg.Tests.Editor
@@ -16,7 +16,7 @@ namespace Rpg.Tests.Editor
             {
                 // Warm up one-time UGUI/font caches before steady-state leak baseline.
                 using (var warmupBoot = new RpgMapSceneBootstrapper(
-                    initialMapId: RpgWorldMapId.Soundwell,
+                    initialMapId: RpgWorldMapId.EchoWell,
                     overrideTileSlices: new Sprite[] { null }))
                 using (var warmupPanel = new RpgMapCartographyReputationHudPanel(root.transform, warmupBoot))
                 {
@@ -32,7 +32,7 @@ namespace Rpg.Tests.Editor
                 Action<string, int> write = (k, v) => metaStore[k] = v;
 
                 using (var boot = new RpgMapSceneBootstrapper(
-                    initialMapId: RpgWorldMapId.Soundwell,
+                    initialMapId: RpgWorldMapId.EchoWell,
                     overrideTileSlices: new Sprite[] { null }))
                 using (var cartographyPanel = new RpgMapCartographyReputationHudPanel(root.transform, boot))
                 {
@@ -40,7 +40,7 @@ namespace Rpg.Tests.Editor
                     Assert.IsTrue(cartographyPanel.Show());
                     Assert.IsTrue(cartographyPanel.HasCurrentMapCartographyPreview);
                     StringAssert.Contains("【堪舆里程碑】", cartographyPanel.CartographyPreviewSummaryZh);
-                    Assert.AreEqual(RpgWorldMapId.Soundwell, cartographyPanel.LastCartographyPreview.MapId);
+                    Assert.AreEqual(RpgWorldMapId.EchoWell, cartographyPanel.LastCartographyPreview.MapId);
                     Assert.Greater(cartographyPanel.LastCartographyPreview.RemainingSaltSilver, 0);
 
                     boot.Driver.Facade.DistrictTracker.RecordPlayerTile(new Vector2(200.5f, 300.5f), 1, out _);
@@ -78,14 +78,14 @@ namespace Rpg.Tests.Editor
                     Assert.IsNotEmpty(firstDangerId);
                     RpgMapDangerVictoryReward previewBefore =
                         RpgMapDangerVictoryRewardService.PreviewVictoryReward(
-                            RpgWorldMapId.Soundwell, firstDangerId, lockBreakAchieved: true, read);
+                            RpgWorldMapId.EchoWell, firstDangerId, lockBreakAchieved: true, read);
                     Assert.IsTrue(previewBefore.IsFirstClear);
                     Assert.AreEqual(0, metaStore.Count);
 
                     var campHaven = new RpgMapCampHavenService(read, write);
                     RpgMapDangerVictoryReward granted =
                         RpgMapDangerVictoryRewardService.GrantVictoryReward(
-                            boot, campHaven, RpgWorldMapId.Soundwell, firstDangerId, lockBreakAchieved: true, read, write);
+                            boot, campHaven, RpgWorldMapId.EchoWell, firstDangerId, lockBreakAchieved: true, read, write);
                     Assert.AreEqual(previewBefore.SaltSilverReward, granted.SaltSilverReward);
                     Assert.AreEqual(previewBefore.ReputationGain, granted.ReputationGain);
                     Assert.IsTrue(RpgMapDangerVictoryRewardService.IsFirstClearCompleted(firstDangerId, read));
@@ -98,28 +98,28 @@ namespace Rpg.Tests.Editor
 
                     RpgMapDangerVictoryReward previewAfter =
                         RpgMapDangerVictoryRewardService.PreviewVictoryReward(
-                            RpgWorldMapId.Soundwell, firstDangerId, lockBreakAchieved: true, read);
+                            RpgWorldMapId.EchoWell, firstDangerId, lockBreakAchieved: true, read);
                     Assert.IsFalse(previewAfter.IsFirstClear);
 
                     // 3. CampHaven restock quote & discounted supply purchase consume earned Salt-Silver cleanly.
-                    campHaven.Reputation.AddPoints(RpgWorldMapId.Soundwell, 800);
+                    campHaven.Reputation.AddPoints(RpgWorldMapId.EchoWell, 800);
                     int earnedSilver = boot.Driver.Facade.BountyAndSupply.SaltSilverBalance;
                     metaStore[RpgMapFieldBountyAndSupplyService.WalletSaltSilverKey] = earnedSilver;
 
                     RpgMapCampSupplyQuote quote =
-                        campHaven.BuildSupplyRestockQuote(RpgWorldMapId.Soundwell, "flare", 1);
+                        campHaven.BuildSupplyRestockQuote(RpgWorldMapId.EchoWell, "flare", 1);
                     Assert.IsTrue(quote.IsValidItem);
                     Assert.AreEqual(30, quote.DiscountPercent);
                     Assert.AreEqual(21, quote.DiscountedUnitCost);
                     Assert.AreEqual(9, quote.UnitSavings);
                     Assert.IsTrue(quote.CanFulfillRequested);
-                    Assert.GreaterOrEqual(campHaven.GetMaxAffordableDiscountedQuantity(RpgWorldMapId.Soundwell, "flare"), 1);
+                    Assert.GreaterOrEqual(campHaven.GetMaxAffordableDiscountedQuantity(RpgWorldMapId.EchoWell, "flare"), 1);
                     StringAssert.Contains("【营地补给报价】", quote.SummaryZh);
                     // Read-only quote does not debit wallet.
                     Assert.AreEqual(earnedSilver, metaStore[RpgMapFieldBountyAndSupplyService.WalletSaltSilverKey]);
 
                     Assert.AreEqual(RpgCampSupplyPurchaseStatus.Succeeded,
-                        campHaven.TryPurchaseDiscountedSupply(RpgWorldMapId.Soundwell, "flare", 1, out int charged));
+                        campHaven.TryPurchaseDiscountedSupply(RpgWorldMapId.EchoWell, "flare", 1, out int charged));
                     Assert.AreEqual(21, charged);
                     Assert.AreEqual(earnedSilver - 21, metaStore[RpgMapFieldBountyAndSupplyService.WalletSaltSilverKey]);
 

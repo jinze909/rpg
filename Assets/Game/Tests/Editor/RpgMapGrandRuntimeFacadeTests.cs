@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 
 namespace Rpg.Tests.Editor
@@ -29,7 +29,7 @@ namespace Rpg.Tests.Editor
                 var toasts = new List<string>();
                 facade = new RpgMapGrandRuntimeFacade(
                     root.transform,
-                    RpgWorldMapId.Soundwell,
+                    RpgWorldMapId.EchoWell,
                     getInt: k => store.TryGetValue(k, out int v) ? v : 0,
                     setInt: (k, v) => store[k] = v,
                     onToast: (t, b) => toasts.Add(t + ":" + b),
@@ -50,7 +50,7 @@ namespace Rpg.Tests.Editor
                 List<RpgMapDangerZoneDossier> dossiers = facade.ThreatCodex.BuildMapDossiers(facade.Session.Host.Layout);
                 Assert.Greater(dossiers.Count, 0);
                 Assert.IsTrue(facade.ThreatCodex.TryRecordDangerZoneStudied(
-                    RpgWorldMapId.Soundwell, dossiers[0].MarkerId, out RpgMapDangerZoneDossier studied));
+                    RpgWorldMapId.EchoWell, dossiers[0].MarkerId, out RpgMapDangerZoneDossier studied));
                 Assert.GreaterOrEqual(facade.BountyAndSupply.SaltSilverBalance, studied.Profile.CodexStudySilverBonus);
 
                 // Camp supply purchase spends Salt-Silver from shared balance.
@@ -92,7 +92,7 @@ namespace Rpg.Tests.Editor
                 var toasts = new List<string>();
                 facade = new RpgMapGrandRuntimeFacade(
                     root.transform,
-                    RpgWorldMapId.Soundwell,
+                    RpgWorldMapId.EchoWell,
                     getInt: key => store.TryGetValue(key, out int value) ? value : 0,
                     setInt: (key, value) => store[key] = value,
                     onToast: (title, body) => toasts.Add(title + ":" + body),
@@ -144,7 +144,7 @@ namespace Rpg.Tests.Editor
                 var store = new Dictionary<string, int>(StringComparer.Ordinal);
                 var toasts = new List<string>();
                 facade = new RpgMapGrandRuntimeFacade(
-                    root.transform, RpgWorldMapId.Soundwell,
+                    root.transform, RpgWorldMapId.EchoWell,
                     getInt: k => store.TryGetValue(k, out int v) ? v : 0,
                     setInt: (k, v) => store[k] = v,
                     onToast: (title, body) => toasts.Add(title + ":" + body),
@@ -188,7 +188,7 @@ namespace Rpg.Tests.Editor
             {
                 facade = new RpgMapGrandRuntimeFacade(
                     root.transform,
-                    RpgWorldMapId.Soundwell,
+                    RpgWorldMapId.EchoWell,
                     streamingRadiusChunks: 1,
                     overrideTileSlices: new Sprite[] { null });
 
@@ -200,7 +200,7 @@ namespace Rpg.Tests.Editor
 
                 Assert.IsFalse(facade.SwitchMap((RpgWorldMapId)9999),
                     "An invalid serialized map ID must be rejected without unmounting the world.");
-                Assert.IsTrue(facade.SwitchMap(RpgWorldMapId.Soundwell),
+                Assert.IsTrue(facade.SwitchMap(RpgWorldMapId.EchoWell),
                     "Re-selecting the active map is a successful no-op.");
                 Assert.AreSame(originalHost, facade.Session.Host);
                 Assert.AreSame(originalActivity, facade.ActivityDirector);

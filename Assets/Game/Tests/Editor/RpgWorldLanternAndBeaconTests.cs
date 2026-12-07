@@ -1,6 +1,6 @@
 using System.Reflection;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -94,7 +94,7 @@ namespace Rpg.Tests.Editor
                 Is.EqualTo(WorldPropVisualKind.InteractableLandmark));
             Assert.That(RpgWorldLanternAndBeaconDirector.ClassifyObjectName("HeroWalkRoot"),
                 Is.EqualTo(WorldPropVisualKind.None));
-            Assert.That(RpgWorldLanternAndBeaconDirector.ClassifyObjectName("SoundwellBackdrop"),
+            Assert.That(RpgWorldLanternAndBeaconDirector.ClassifyObjectName("EchoWellBackdrop"),
                 Is.EqualTo(WorldPropVisualKind.None));
         }
 

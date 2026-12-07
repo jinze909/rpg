@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 
 namespace Rpg.Tests.Editor
@@ -49,9 +49,9 @@ namespace Rpg.Tests.Editor
                 getInt: k => store.TryGetValue(k, out int v) ? v : 0,
                 cooldownSeconds: 4f);
 
-            // Near Soundwell entry (260, 720): multiple caches, NPCs, story spots, shortcuts within 420 tiles.
+            // Near EchoWell entry (260, 720): multiple caches, NPCs, story spots, shortcuts within 420 tiles.
             Assert.IsTrue(scanner.TryPulseScan(
-                RpgWorldMapId.Soundwell,
+                RpgWorldMapId.EchoWell,
                 new Vector2(260f, 720f),
                 nowSeconds: 10f,
                 out List<RpgMapReconPing> pings,
@@ -73,7 +73,7 @@ namespace Rpg.Tests.Editor
 
             // Immediate re-scan within cooldown is rejected.
             Assert.IsFalse(scanner.TryPulseScan(
-                RpgWorldMapId.Soundwell,
+                RpgWorldMapId.EchoWell,
                 new Vector2(260f, 720f),
                 nowSeconds: 12f,
                 out _,
@@ -82,12 +82,12 @@ namespace Rpg.Tests.Editor
             Assert.AreEqual(2f, scanner.GetRemainingCooldown(12f), 0.01f);
 
             // Mark the closest non-ambient entity completed, scan again after cooldown -> excluded.
-            IReadOnlyList<RpgFieldNpcDef> npcs = RpgMapLivingWorldCatalog.GetFieldNpcs(RpgWorldMapId.Soundwell);
+            IReadOnlyList<RpgFieldNpcDef> npcs = RpgMapLivingWorldCatalog.GetFieldNpcs(RpgWorldMapId.EchoWell);
             RpgFieldNpcDef npc0 = npcs[0]; // (250, 690)
             store[npc0.RumorMakinomKey] = 1;
 
             Assert.IsTrue(scanner.TryPulseScan(
-                RpgWorldMapId.Soundwell,
+                RpgWorldMapId.EchoWell,
                 new Vector2(npc0.Tile.x + 0.5f, npc0.Tile.y + 0.5f),
                 nowSeconds: 15f,
                 out List<RpgMapReconPing> afterDone,
@@ -102,7 +102,7 @@ namespace Rpg.Tests.Editor
 
             // Non-finite coordinates are rejected safely.
             Assert.IsFalse(scanner.TryPulseScan(
-                RpgWorldMapId.Soundwell,
+                RpgWorldMapId.EchoWell,
                 new Vector2(float.NaN, 0f),
                 nowSeconds: 30f,
                 out _,
@@ -119,7 +119,7 @@ namespace Rpg.Tests.Editor
 
             // Cooldown-free nearest lookup finds an unlooted HiddenCache and leaves pulse cooldown at 0.
             Assert.IsTrue(scanner.TryFindNearestByKind(
-                RpgWorldMapId.Soundwell,
+                RpgWorldMapId.EchoWell,
                 new Vector2(260f, 720f),
                 RpgMapReconPingKind.HiddenCache,
                 out RpgMapReconPing nearestCache));
@@ -128,7 +128,7 @@ namespace Rpg.Tests.Editor
 
             // Filtered pulse scan returns only LockedShortcut pings.
             Assert.IsTrue(scanner.TryPulseScan(
-                RpgWorldMapId.Soundwell,
+                RpgWorldMapId.EchoWell,
                 new Vector2(260f, 720f),
                 nowSeconds: 10f,
                 out List<RpgMapReconPing> shortcutsOnly,
@@ -157,17 +157,17 @@ namespace Rpg.Tests.Editor
                 RpgMapReconPingKind.HiddenCache, out _));
             Assert.AreEqual(0f, scanner.GetRemainingCooldown(10f));
 
-            Assert.IsFalse(scanner.TryPulseScan(RpgWorldMapId.Soundwell, player, -1f, out var negativePings, out _));
+            Assert.IsFalse(scanner.TryPulseScan(RpgWorldMapId.EchoWell, player, -1f, out var negativePings, out _));
             Assert.IsEmpty(negativePings);
             Assert.AreEqual(0f, scanner.GetRemainingCooldown(10f));
 
-            Assert.IsTrue(scanner.TryPulseScan(RpgWorldMapId.Soundwell, player, 10f, out _, out _));
-            Assert.IsFalse(scanner.TryPulseScan(RpgWorldMapId.Soundwell, player, -1f, out _, out _));
+            Assert.IsTrue(scanner.TryPulseScan(RpgWorldMapId.EchoWell, player, 10f, out _, out _));
+            Assert.IsFalse(scanner.TryPulseScan(RpgWorldMapId.EchoWell, player, -1f, out _, out _));
             Assert.IsFalse(scanner.TryPulseScan(invalidMap, player, 11f, out _, out _));
             Assert.AreEqual(4f, scanner.GetRemainingCooldown(-1f));
             Assert.AreEqual(2f, scanner.GetRemainingCooldown(12f), 0.001f);
-            Assert.IsFalse(scanner.TryPulseScan(RpgWorldMapId.Soundwell, player, 12f, out _, out _));
-            Assert.IsTrue(scanner.TryPulseScan(RpgWorldMapId.Soundwell, player, 14f, out _, out _));
+            Assert.IsFalse(scanner.TryPulseScan(RpgWorldMapId.EchoWell, player, 12f, out _, out _));
+            Assert.IsTrue(scanner.TryPulseScan(RpgWorldMapId.EchoWell, player, 14f, out _, out _));
         }
 
 

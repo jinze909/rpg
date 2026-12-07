@@ -1,5 +1,5 @@
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 
 namespace Rpg.Tests.Editor
@@ -11,10 +11,10 @@ namespace Rpg.Tests.Editor
         {
             var root = new GameObject("M04 roster icon states");
             M04RosterReconciliationView view = null;
-            string savedLanguage = SoundwellUiLocalization.Language;
+            string savedLanguage = RpgUiLocalization.Language;
             try
             {
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                 var ledger = new M04RosterLedger();
                 ledger.AddEntry("roll-01", "Memorial listed survivor", M04RosterStatus.ListedDead);
 
@@ -53,14 +53,14 @@ namespace Rpg.Tests.Editor
                 Assert.That(view.RosterIcon.sprite.name,
                     Is.EqualTo(RpgStoryArtResolver.ResolveM07PassSprite(stamped: false).name));
 
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 Assert.That(view.RosterIcon.sprite.name,
                     Is.EqualTo(RpgStoryArtResolver.ResolveM07PassSprite(stamped: false).name));
             }
             finally
             {
                 view?.Dispose();
-                SoundwellUiLocalization.SetLanguage(savedLanguage);
+                RpgUiLocalization.SetLanguage(savedLanguage);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }

@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 
 namespace Rpg.Tests.Editor
@@ -17,7 +17,7 @@ namespace Rpg.Tests.Editor
             {
                 // Warm up one-time UGUI/font caches before steady-state leak baseline.
                 ctrl.Initialize(
-                    overrideMap: RpgWorldMapId.Soundwell,
+                    overrideMap: RpgWorldMapId.EchoWell,
                     saveStorage: new RpgMapInMemorySaveSlotStorage(),
                     overrideTileSlices: new Sprite[] { null });
                 ctrl.ProcessInputFrame(new RpgMapInputFrame { ReconPulsePressed = true }, 0.1f);
@@ -28,13 +28,13 @@ namespace Rpg.Tests.Editor
 
                 DateTime clock = new DateTime(2026, 11, 26, 5, 0, 0, DateTimeKind.Utc);
                 ctrl.Initialize(
-                    overrideMap: RpgWorldMapId.Soundwell,
+                    overrideMap: RpgWorldMapId.EchoWell,
                     saveStorage: new RpgMapInMemorySaveSlotStorage(),
                     utcNowProvider: () => clock,
                     overrideTileSlices: new Sprite[] { null });
 
                 RpgMapGrandRuntimeFacade facade = ctrl.Bootstrapper.Driver.Facade;
-                facade.Atmosphere.SetWeather(RpgWorldMapId.Soundwell, RpgMapWeatherKind.Clear);
+                facade.Atmosphere.SetWeather(RpgWorldMapId.EchoWell, RpgMapWeatherKind.Clear);
 
                 // 1. Live ReconPulseHudBar category filter + cooldown-free nearest preview.
                 ctrl.ProcessInputFrame(new RpgMapInputFrame { ReconPulsePressed = true }, 0.1f);
@@ -58,9 +58,9 @@ namespace Rpg.Tests.Editor
                     Assert.AreEqual(inRangeKind, ctrl.ReconPulseHud.LastPings[i].Kind);
                 }
 
-                // 2. Unlock 2 Soundwell shortcuts -> read-only BuildBountyBoardSummary -> claim -> GetMaxAffordableQuantity.
+                // 2. Unlock 2 EchoWell shortcuts -> read-only BuildBountyBoardSummary -> claim -> GetMaxAffordableQuantity.
                 IReadOnlyList<RpgWorldShortcutDef> shortcuts =
-                    RpgMapContentCatalog.GetShortcuts(RpgWorldMapId.Soundwell);
+                    RpgMapContentCatalog.GetShortcuts(RpgWorldMapId.EchoWell);
                 Assert.GreaterOrEqual(shortcuts.Count, 2);
                 for (int i = 0; i < 2; i++)
                 {

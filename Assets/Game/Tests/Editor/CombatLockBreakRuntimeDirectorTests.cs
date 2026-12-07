@@ -1,5 +1,5 @@
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -8,7 +8,7 @@ namespace Rpg.Tests.Editor
     public sealed class CombatLockBreakRuntimeDirectorTests
     {
         [Test]
-        public void InferBattleModeDistinguishesS00WhitewaterFromSoundwellBeast()
+        public void InferBattleModeDistinguishesS00WhitewaterFromEchoWellBeast()
         {
             var s00Solo = new[]
             {
@@ -19,7 +19,7 @@ namespace Rpg.Tests.Editor
                 CombatLockBreakRuntimeDirector.InferBattleModeFromSnapshots(s00Solo),
                 Is.EqualTo(BattleContextMode.WhitewaterSolo));
 
-            var soundwellParty = new[]
+            var echoWellParty = new[]
             {
                 new OrkPartyBridge.BattleUnitSnapshot("Rescuer 1", 20, 20, false, true, false),
                 new OrkPartyBridge.BattleUnitSnapshot("Rescuer 2", 20, 20, false, false, false),
@@ -27,8 +27,8 @@ namespace Rpg.Tests.Editor
                 new OrkPartyBridge.BattleUnitSnapshot("Sound-borrowing Beast", 40, 40, false, false, true)
             };
             Assert.That(
-                CombatLockBreakRuntimeDirector.InferBattleModeFromSnapshots(soundwellParty),
-                Is.EqualTo(BattleContextMode.SoundwellParty));
+                CombatLockBreakRuntimeDirector.InferBattleModeFromSnapshots(echoWellParty),
+                Is.EqualTo(BattleContextMode.EchoWellParty));
 
             var whitewaterByScene = new[]
             {
@@ -70,12 +70,12 @@ namespace Rpg.Tests.Editor
                 Assert.That(director.Adapter.S00Tracker.BellsCompleted, Is.EqualTo(1));
                 Assert.That(director.HudView.ObjectiveLabel.text, Does.Contain("1/3"));
 
-                // Switch to Soundwell mode cleanly and verify acoustic action forwarding.
-                director.AttachForBattle(BattleContextMode.SoundwellParty, startingMomentum: 1);
-                Assert.That(director.ActiveMode, Is.EqualTo(BattleContextMode.SoundwellParty));
-                Assert.That(director.ObserveSoundwellAcousticAction(CombatLockKind.WetClothMuffle), Is.True);
-                Assert.That(director.ObserveSoundwellAcousticAction(CombatLockKind.DecoyBellRing, 1), Is.True);
-                Assert.That(director.Adapter.SoundwellTracker.IsBeastBroken, Is.True);
+                // Switch to EchoWell mode cleanly and verify acoustic action forwarding.
+                director.AttachForBattle(BattleContextMode.EchoWellParty, startingMomentum: 1);
+                Assert.That(director.ActiveMode, Is.EqualTo(BattleContextMode.EchoWellParty));
+                Assert.That(director.ObserveEchoWellAcousticAction(CombatLockKind.WetClothMuffle), Is.True);
+                Assert.That(director.ObserveEchoWellAcousticAction(CombatLockKind.DecoyBellRing, 1), Is.True);
+                Assert.That(director.Adapter.EchoWellTracker.IsBeastBroken, Is.True);
                 Assert.That(director.HudView.ObjectiveLabel.text, Does.Contain("BEAST BROKEN"));
 
                 director.DetachBattle();

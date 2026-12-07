@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 
 namespace Rpg.Tests.Editor
@@ -12,11 +12,11 @@ namespace Rpg.Tests.Editor
         public void EvaluateReadiness_ScoresWeatherRiskSupplyPrepAndActiveBuffsDeterministically()
         {
             using (var boot = new RpgMapSceneBootstrapper(
-                initialMapId: RpgWorldMapId.Soundwell,
+                initialMapId: RpgWorldMapId.EchoWell,
                 overrideTileSlices: new Sprite[] { null }))
             {
                 // GaleStorm with zero supplies -> Critical readiness and recommends lamp_oil, flare, gauze, rations, iron_clamps.
-                boot.Driver.Facade.Atmosphere.SetWeather(RpgWorldMapId.Soundwell, RpgMapWeatherKind.GaleStorm);
+                boot.Driver.Facade.Atmosphere.SetWeather(RpgWorldMapId.EchoWell, RpgMapWeatherKind.GaleStorm);
                 RpgMapExpeditionReadinessReport stormEmpty =
                     RpgMapExpeditionReadinessService.EvaluateReadiness(boot, elapsedSeconds: 5f);
 
@@ -42,7 +42,7 @@ namespace Rpg.Tests.Editor
                 Assert.AreEqual(RpgCampSupplyPurchaseStatus.Succeeded, shop.TryPurchaseSupply("flare", 1));
                 Assert.AreEqual(RpgCampSupplyPurchaseStatus.Succeeded, shop.TryPurchaseSupply("iron_clamps", 1));
 
-                boot.Driver.Facade.Atmosphere.SetWeather(RpgWorldMapId.Soundwell, RpgMapWeatherKind.Clear);
+                boot.Driver.Facade.Atmosphere.SetWeather(RpgWorldMapId.EchoWell, RpgMapWeatherKind.Clear);
                 RpgMapExpeditionReadinessReport wellPrepped =
                     RpgMapExpeditionReadinessService.EvaluateReadiness(boot, elapsedSeconds: 5f);
 
@@ -58,7 +58,7 @@ namespace Rpg.Tests.Editor
                 // Active lamp_oil buff satisfies visibility prep even when owned stock drops to 0.
                 var buffStore = new Dictionary<string, int>(StringComparer.Ordinal)
                 {
-                    ["rpg.return.world.supply.item.lamp_oil"] = 1
+                    ["rpg.world.supply.item.lamp_oil"] = 1
                 };
                 var useSvc = new RpgMapFieldSupplyUseService(
                     k => buffStore.TryGetValue(k, out int v) ? v : 0,
@@ -83,7 +83,7 @@ namespace Rpg.Tests.Editor
         public void FullyStockedExpedition_StillRecommendsRestInHazardousWeather()
         {
             using (var boot = new RpgMapSceneBootstrapper(
-                initialMapId: RpgWorldMapId.Soundwell,
+                initialMapId: RpgWorldMapId.EchoWell,
                 overrideTileSlices: new Sprite[] { null }))
             {
                 var facade = boot.Driver.Facade;
@@ -95,7 +95,7 @@ namespace Rpg.Tests.Editor
                 }
 
                 int balance = shop.SaltSilverBalance;
-                facade.Atmosphere.SetWeather(RpgWorldMapId.Soundwell, RpgMapWeatherKind.GaleStorm);
+                facade.Atmosphere.SetWeather(RpgWorldMapId.EchoWell, RpgMapWeatherKind.GaleStorm);
                 var storm = RpgMapExpeditionReadinessService.EvaluateReadiness(boot);
                 Assert.AreEqual(RpgMapTravelRiskLevel.Hazardous, storm.TravelRiskLevel);
                 Assert.AreEqual(0, storm.RecommendedSupplyIds.Count);
@@ -103,7 +103,7 @@ namespace Rpg.Tests.Editor
                 StringAssert.Contains("建议营火休整", storm.ChecklistSummaryZh);
                 StringAssert.DoesNotContain("可直接启程", storm.ChecklistSummaryZh);
 
-                facade.Atmosphere.SetWeather(RpgWorldMapId.Soundwell, RpgMapWeatherKind.Clear);
+                facade.Atmosphere.SetWeather(RpgWorldMapId.EchoWell, RpgMapWeatherKind.Clear);
                 var clear = RpgMapExpeditionReadinessService.EvaluateReadiness(boot);
                 Assert.AreEqual(RpgMapTravelRiskLevel.Safe, clear.TravelRiskLevel);
                 Assert.AreEqual(0, clear.RecommendedSupplyIds.Count);
@@ -117,15 +117,15 @@ namespace Rpg.Tests.Editor
         public void EvaluateReadinessForMap_PreEvaluatesRemoteHazardousDestinationBeforeTravel()
         {
             using (var boot = new RpgMapSceneBootstrapper(
-                initialMapId: RpgWorldMapId.Soundwell,
+                initialMapId: RpgWorldMapId.EchoWell,
                 overrideTileSlices: new Sprite[] { null }))
             {
-                boot.Driver.Facade.Atmosphere.SetWeather(RpgWorldMapId.Soundwell, RpgMapWeatherKind.Clear);
+                boot.Driver.Facade.Atmosphere.SetWeather(RpgWorldMapId.EchoWell, RpgMapWeatherKind.Clear);
                 boot.Driver.Facade.Atmosphere.SetWeather(RpgWorldMapId.MineCamp, RpgMapWeatherKind.GaleStorm);
 
                 RpgMapExpeditionReadinessReport localClear =
                     RpgMapExpeditionReadinessService.EvaluateReadiness(boot, elapsedSeconds: 5f);
-                Assert.AreEqual(RpgWorldMapId.Soundwell, localClear.MapId);
+                Assert.AreEqual(RpgWorldMapId.EchoWell, localClear.MapId);
                 Assert.AreEqual(RpgMapTravelRiskLevel.Safe, localClear.TravelRiskLevel);
 
                 RpgMapExpeditionReadinessReport remoteStorm =
@@ -136,7 +136,7 @@ namespace Rpg.Tests.Editor
                 Assert.AreEqual(5, remoteStorm.Score);
                 CollectionAssert.Contains(remoteStorm.RecommendedSupplyIds, "lamp_oil");
                 CollectionAssert.Contains(remoteStorm.RecommendedSupplyIds, "flare");
-                Assert.AreEqual(RpgWorldMapId.Soundwell, boot.Driver.Facade.CurrentMapId);
+                Assert.AreEqual(RpgWorldMapId.EchoWell, boot.Driver.Facade.CurrentMapId);
             }
         }
     }

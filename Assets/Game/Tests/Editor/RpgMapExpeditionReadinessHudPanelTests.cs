@@ -1,5 +1,5 @@
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -16,11 +16,11 @@ namespace Rpg.Tests.Editor
                 try
                 {
                     using (var boot = new RpgMapSceneBootstrapper(
-                        initialMapId: RpgWorldMapId.Soundwell, overrideTileSlices: new Sprite[] { null }))
+                        initialMapId: RpgWorldMapId.EchoWell, overrideTileSlices: new Sprite[] { null }))
                     using (var panel = new RpgMapExpeditionReadinessHudPanel(root.transform, boot))
                     {
                         var facade = boot.Driver.Facade;
-                        facade.Atmosphere.SetWeather(RpgWorldMapId.Soundwell, RpgMapWeatherKind.Clear);
+                        facade.Atmosphere.SetWeather(RpgWorldMapId.EchoWell, RpgMapWeatherKind.Clear);
                         facade.Atmosphere.SetWeather(RpgWorldMapId.MineCamp, RpgMapWeatherKind.GaleStorm);
                         facade.BountyAndSupply.AddSaltSilver(300);
                         string snapshot = boot.ExportSaveJson();
@@ -96,7 +96,7 @@ namespace Rpg.Tests.Editor
             var controller = root.AddComponent<RpgMapPlayModeController>();
             try
             {
-                controller.Initialize(overrideMap: RpgWorldMapId.Soundwell,
+                controller.Initialize(overrideMap: RpgWorldMapId.EchoWell,
                     saveStorage: new RpgMapInMemorySaveSlotStorage(),
                     overrideTileSlices: new Sprite[] { null });
                 var boot = controller.Bootstrapper;
@@ -205,13 +205,13 @@ namespace Rpg.Tests.Editor
             try
             {
                 using (var boot = new RpgMapSceneBootstrapper(
-                    initialMapId: RpgWorldMapId.Soundwell,
+                    initialMapId: RpgWorldMapId.EchoWell,
                     overrideTileSlices: new Sprite[] { null }))
                 using (var panel = new RpgMapExpeditionReadinessHudPanel(root.transform, boot))
                 {
                     var facade = boot.Driver.Facade;
                     var shop = facade.BountyAndSupply;
-                    facade.Atmosphere.SetWeather(RpgWorldMapId.Soundwell, RpgMapWeatherKind.Clear);
+                    facade.Atmosphere.SetWeather(RpgWorldMapId.EchoWell, RpgMapWeatherKind.Clear);
                     facade.Atmosphere.SetWeather(RpgWorldMapId.RedSaltHarbor, RpgMapWeatherKind.Clear);
                     facade.Atmosphere.SetWeather(RpgWorldMapId.MineCamp, RpgMapWeatherKind.GaleStorm);
                     shop.AddSaltSilver(300);
@@ -241,8 +241,8 @@ namespace Rpg.Tests.Editor
                     Assert.IsFalse(panel.TryClickClose());
                     Assert.IsTrue(panel.IsVisible);
                     Assert.IsFalse(panel.IsPreviewingRemoteMap);
-                    Assert.AreEqual(RpgWorldMapId.Soundwell, panel.EvaluatedMapId);
-                    Assert.AreEqual(RpgWorldMapId.Soundwell, facade.CurrentMapId);
+                    Assert.AreEqual(RpgWorldMapId.EchoWell, panel.EvaluatedMapId);
+                    Assert.AreEqual(RpgWorldMapId.EchoWell, facade.CurrentMapId);
                     Assert.AreEqual(300, shop.SaltSilverBalance);
                     foreach (string id in panel.LastReport.RecommendedSupplyIds)
                         Assert.AreEqual(0, shop.GetOwnedSupplyCount(id));
@@ -288,7 +288,7 @@ namespace Rpg.Tests.Editor
             {
                 // Warm up one-time UGUI/font caches before steady-state leak baseline.
                 using (var warmupBoot = new RpgMapSceneBootstrapper(
-                    initialMapId: RpgWorldMapId.Soundwell,
+                    initialMapId: RpgWorldMapId.EchoWell,
                     overrideTileSlices: new Sprite[] { null }))
                 using (var warmupPanel = new RpgMapExpeditionReadinessHudPanel(root.transform, warmupBoot))
                 {
@@ -301,11 +301,11 @@ namespace Rpg.Tests.Editor
                 int spriteBefore = Resources.FindObjectsOfTypeAll<Sprite>().Length;
 
                 using (var boot = new RpgMapSceneBootstrapper(
-                    initialMapId: RpgWorldMapId.Soundwell,
+                    initialMapId: RpgWorldMapId.EchoWell,
                     overrideTileSlices: new Sprite[] { null }))
                 using (var panel = new RpgMapExpeditionReadinessHudPanel(root.transform, boot))
                 {
-                    boot.Driver.Facade.Atmosphere.SetWeather(RpgWorldMapId.Soundwell, RpgMapWeatherKind.GaleStorm);
+                    boot.Driver.Facade.Atmosphere.SetWeather(RpgWorldMapId.EchoWell, RpgMapWeatherKind.GaleStorm);
                     boot.Driver.Facade.BountyAndSupply.AddSaltSilver(300);
 
                     // An invisible modal must not spend currency, even via a stale click.
@@ -370,12 +370,12 @@ namespace Rpg.Tests.Editor
             try
             {
                 using (var boot = new RpgMapSceneBootstrapper(
-                    initialMapId: RpgWorldMapId.Soundwell,
+                    initialMapId: RpgWorldMapId.EchoWell,
                     overrideTileSlices: new Sprite[] { null }))
                 using (var panel = new RpgMapExpeditionReadinessHudPanel(root.transform, boot))
                 {
                     RpgMapGrandRuntimeFacade facade = boot.Driver.Facade;
-                    facade.Atmosphere.SetWeather(RpgWorldMapId.Soundwell, RpgMapWeatherKind.Clear);
+                    facade.Atmosphere.SetWeather(RpgWorldMapId.EchoWell, RpgMapWeatherKind.Clear);
                     facade.Atmosphere.SetWeather(RpgWorldMapId.RedSaltHarbor, RpgMapWeatherKind.Clear);
                     facade.Atmosphere.SetWeather(RpgWorldMapId.MineCamp, RpgMapWeatherKind.GaleStorm);
                     facade.BountyAndSupply.AddSaltSilver(300);
@@ -387,7 +387,7 @@ namespace Rpg.Tests.Editor
 
                     Assert.IsTrue(panel.Show(5f));
                     Assert.IsFalse(panel.IsPreviewingRemoteMap);
-                    Assert.AreEqual(RpgWorldMapId.Soundwell, panel.EvaluatedMapId);
+                    Assert.AreEqual(RpgWorldMapId.EchoWell, panel.EvaluatedMapId);
 
                     // Remote preview switches evaluation to stormy MineCamp without changing CurrentMapId.
                     Assert.IsTrue(panel.TryPreviewTargetMap(RpgWorldMapId.MineCamp));
@@ -395,9 +395,9 @@ namespace Rpg.Tests.Editor
                     Assert.AreEqual(RpgWorldMapId.MineCamp, panel.EvaluatedMapId);
                     Assert.AreEqual(RpgMapReadinessGrade.Critical, panel.LastReport.Grade);
                     Assert.IsTrue(panel.HeaderText.Contains("【远征预检】"));
-                    Assert.AreEqual(RpgWorldMapId.Soundwell, facade.CurrentMapId);
+                    Assert.AreEqual(RpgWorldMapId.EchoWell, facade.CurrentMapId);
                     var readinessCanvas = root.GetComponentInChildren<Canvas>();
-                    var chineseFont = Resources.Load<Font>("Soundwell/Fonts/SoundwellChinese");
+                    var chineseFont = Resources.Load<Font>("Fonts/RpgCjk");
                     Assert.That(chineseFont, Is.Not.Null);
                     Assert.That(chineseFont.HasCharacter('检'), Is.True);
                     foreach (Text label in readinessCanvas.GetComponentsInChildren<Text>(false))
@@ -418,21 +418,21 @@ namespace Rpg.Tests.Editor
                     Assert.That(feedbackRect.anchorMin.y, Is.GreaterThan(rowsRect.anchorMax.y));
                     Assert.That(rowsRect.rect.height, Is.GreaterThanOrEqualTo(192f),
                         "All four stock checks must still fit above the footer.");
-                    SoundwellSmokeHost.CaptureStoryCanvas(readinessCanvas, "map-readiness-remote-before-close-zh");
+                    EchoWellSmokeHost.CaptureStoryCanvas(readinessCanvas, "map-readiness-remote-before-close-zh");
 
                     Assert.IsTrue(panel.Hide());
                     Assert.IsTrue(panel.Show(5f));
                     Assert.IsFalse(panel.IsPreviewingRemoteMap, "An earlier remote report is not the next local basket.");
-                    Assert.AreEqual(RpgWorldMapId.Soundwell, panel.EvaluatedMapId);
+                    Assert.AreEqual(RpgWorldMapId.EchoWell, panel.EvaluatedMapId);
                     StringAssert.Contains("【启程整备核验】", panel.HeaderText);
-                    SoundwellSmokeHost.CaptureStoryCanvas(readinessCanvas, "map-readiness-local-after-reopen-zh");
+                    EchoWellSmokeHost.CaptureStoryCanvas(readinessCanvas, "map-readiness-local-after-reopen-zh");
                     Assert.AreEqual(300, facade.BountyAndSupply.SaltSilverBalance);
-                    Assert.AreEqual(RpgWorldMapId.Soundwell, facade.CurrentMapId);
+                    Assert.AreEqual(RpgWorldMapId.EchoWell, facade.CurrentMapId);
 
                     Assert.IsTrue(panel.TryPreviewTargetMap(RpgWorldMapId.MineCamp));
                     Assert.IsTrue(panel.TryPreviewTargetMap(null));
                     Assert.IsFalse(panel.IsPreviewingRemoteMap);
-                    Assert.AreEqual(RpgWorldMapId.Soundwell, panel.EvaluatedMapId);
+                    Assert.AreEqual(RpgWorldMapId.EchoWell, panel.EvaluatedMapId);
 
                     string breakdownBefore = panel.FormatProvisioningBreakdownForDestination(RpgWorldMapId.MineCamp);
                     Assert.IsTrue(breakdownBefore.Contains("合计"));

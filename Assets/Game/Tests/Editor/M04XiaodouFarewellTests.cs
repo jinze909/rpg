@@ -1,6 +1,6 @@
 using System;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 
 namespace Rpg.Tests.Editor
@@ -175,7 +175,7 @@ namespace Rpg.Tests.Editor
         [Test]
         public void DestroyedFarewellCanvasIgnoresLanguageAndLayoutWithoutRecordingAChoice()
         {
-            string originalLanguage = SoundwellUiLocalization.Language;
+            string originalLanguage = RpgUiLocalization.Language;
             try
             {
                 // Exercise both owner layout and localization callback as the
@@ -186,7 +186,7 @@ namespace Rpg.Tests.Editor
                     M04XiaodouFarewellView view = null;
                     try
                     {
-                        SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                        RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                         int recorded = 0;
                         view = new M04XiaodouFarewellView(
                             root.transform, false, _ => recorded++);
@@ -197,13 +197,13 @@ namespace Rpg.Tests.Editor
                         if (layoutFirst)
                             Assert.DoesNotThrow(() => view.LayoutForViewportAspect(9f / 16f));
                         Assert.DoesNotThrow(() =>
-                            SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese));
+                            RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese));
                         Assert.DoesNotThrow(() => view.LayoutForViewportAspect(32f / 9f));
                         Assert.DoesNotThrow(() => view.Refresh());
                         Assert.DoesNotThrow(() => view.Dispose());
                         Assert.DoesNotThrow(() => view.Dispose());
                         Assert.DoesNotThrow(() =>
-                            SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English));
+                            RpgUiLocalization.SetLanguage(RpgUiLocalization.English));
                         Assert.That(recorded, Is.Zero,
                             "Destroying the scene must not record a farewell answer.");
                         Assert.That(view.Encounter.Stage, Is.EqualTo(M04FarewellStage.Greeting));
@@ -218,7 +218,7 @@ namespace Rpg.Tests.Editor
             }
             finally
             {
-                SoundwellUiLocalization.SetLanguage(originalLanguage);
+                RpgUiLocalization.SetLanguage(originalLanguage);
             }
         }
 
@@ -227,10 +227,10 @@ namespace Rpg.Tests.Editor
         {
             var root = new GameObject("M04 farewell test root");
             M04XiaodouFarewellView view = null;
-            string prior = SoundwellUiLocalization.Language;
+            string prior = RpgUiLocalization.Language;
             try
             {
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 int count = 0;
                 M04XiaodouFarewell result = null;
                 view = new M04XiaodouFarewellView(root.transform, true,
@@ -252,7 +252,7 @@ namespace Rpg.Tests.Editor
             {
                 view?.Dispose();
                 UnityEngine.Object.DestroyImmediate(root);
-                SoundwellUiLocalization.SetLanguage(prior);
+                RpgUiLocalization.SetLanguage(prior);
             }
         }
 
@@ -268,14 +268,14 @@ namespace Rpg.Tests.Editor
         {
             var root = new GameObject("M04 Xiaodou nameplate " + language);
             M04XiaodouFarewellView view = null;
-            string previousLanguage = SoundwellUiLocalization.Language;
+            string previousLanguage = RpgUiLocalization.Language;
             try
             {
-                SoundwellUiLocalization.SetLanguage(language == "zh"
-                    ? SoundwellUiLocalization.Chinese : SoundwellUiLocalization.English);
+                RpgUiLocalization.SetLanguage(language == "zh"
+                    ? RpgUiLocalization.Chinese : RpgUiLocalization.English);
                 view = new M04XiaodouFarewellView(root.transform, false, _ => { });
-                SoundwellDialoguePager pager = view.Pager;
-                Color speakerColor = SoundwellDialoguePager.SpeakerColor(speaker).Value;
+                RpgDialoguePager pager = view.Pager;
+                Color speakerColor = RpgDialoguePager.SpeakerColor(speaker).Value;
                 Assert.That(pager.SpeakerPages, Is.True);
                 Assert.That(pager.CurrentSpeaker, Is.Null, "The jetty opens on narration.");
                 Assert.That(view.Heading.text, Does.Contain(place));
@@ -302,7 +302,7 @@ namespace Rpg.Tests.Editor
             finally
             {
                 view?.Dispose();
-                SoundwellUiLocalization.SetLanguage(previousLanguage);
+                RpgUiLocalization.SetLanguage(previousLanguage);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }

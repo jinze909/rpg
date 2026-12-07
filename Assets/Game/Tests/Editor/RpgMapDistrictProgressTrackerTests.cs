@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 
 namespace Rpg.Tests.Editor
@@ -54,13 +54,13 @@ namespace Rpg.Tests.Editor
             Func<string, int> read = k => store.TryGetValue(k, out int v) ? v : 0;
             Action<string, int> write = (k, v) => store[k] = v;
 
-            RpgMapLayout soundwell = RpgMapLayout.Build(RpgWorldMapId.Soundwell);
-            var exploration = new RpgMapExplorationTracker(RpgWorldMapId.Soundwell);
-            var cachesCtrl = new RpgMapCachesAndShortcutsController(soundwell, read, write);
+            RpgMapLayout echoWell = RpgMapLayout.Build(RpgWorldMapId.EchoWell);
+            var exploration = new RpgMapExplorationTracker(RpgWorldMapId.EchoWell);
+            var cachesCtrl = new RpgMapCachesAndShortcutsController(echoWell, read, write);
 
             int rewardTotal = 0;
             var tracker = new RpgMapDistrictProgressTracker(
-                soundwell.Spec, read, write, m => rewardTotal += m.SaltSilverReward);
+                echoWell.Spec, read, write, m => rewardTotal += m.SaltSilverReward);
 
             // Entering SW district reveals chunks and fires district entry once
             Assert.IsTrue(tracker.RecordPlayerTile(new Vector2(200.5f, 300.5f), 1, out RpgMapDistrictDef first));
@@ -81,7 +81,7 @@ namespace Rpg.Tests.Editor
             Assert.AreEqual(135, rewardTotal);
             for (int i = 0; i < firstClaim.Count; i++)
             {
-                Assert.IsTrue(firstClaim[i].MakinomKey.StartsWith("rpg.return.world.cartography.", StringComparison.Ordinal));
+                Assert.IsTrue(firstClaim[i].MakinomKey.StartsWith("rpg.world.cartography.", StringComparison.Ordinal));
             }
 
             List<RpgMapCartographyMilestone> secondClaim = tracker.ClaimEligibleMilestones(55);
@@ -89,8 +89,8 @@ namespace Rpg.Tests.Editor
             Assert.AreEqual(135, rewardTotal);
 
             // Summary computation returns valid bounded ratios
-            RpgMapCompletionSummary summary = tracker.ComputeCompletionSummary(soundwell, exploration, cachesCtrl);
-            Assert.AreEqual(soundwell.Markers.Count, summary.TotalMarkers);
+            RpgMapCompletionSummary summary = tracker.ComputeCompletionSummary(echoWell, exploration, cachesCtrl);
+            Assert.AreEqual(echoWell.Markers.Count, summary.TotalMarkers);
             Assert.AreEqual(12, summary.TotalCaches);
             Assert.AreEqual(4, summary.TotalShortcuts);
             Assert.AreEqual(4, summary.TotalStorySpots);
@@ -104,8 +104,8 @@ namespace Rpg.Tests.Editor
             Assert.AreEqual(4, RpgExpandedWorldScale.AllSpecs.Count);
             foreach (var spec in RpgExpandedWorldScale.AllSpecs)
             {
-                var foreignMap = spec.MapId == RpgWorldMapId.Soundwell
-                    ? RpgWorldMapId.RedSaltHarbor : RpgWorldMapId.Soundwell;
+                var foreignMap = spec.MapId == RpgWorldMapId.EchoWell
+                    ? RpgWorldMapId.RedSaltHarbor : RpgWorldMapId.EchoWell;
                 var localLayout = RpgMapLayout.Build(spec.MapId);
                 var foreignLayout = RpgMapLayout.Build(foreignMap);
                 var localTracker = new RpgMapExplorationTracker(spec.MapId);
@@ -447,7 +447,7 @@ namespace Rpg.Tests.Editor
             }
             foreach (var entry in store)
             {
-                StringAssert.StartsWith("rpg.return.world.cartography.fog.", entry.Key);
+                StringAssert.StartsWith("rpg.world.cartography.fog.", entry.Key);
                 Assert.Greater(entry.Value, 0);
             }
             Assert.Less(store.Count, 4 * 9);
@@ -456,7 +456,7 @@ namespace Rpg.Tests.Editor
         [Test]
         public void RecordPlayerTile_RejectsOutOfBoundsAndBoundsOversizedRevealWork()
         {
-            RpgExpandedMapSpec spec = RpgExpandedWorldScale.GetSpec(RpgWorldMapId.Soundwell);
+            RpgExpandedMapSpec spec = RpgExpandedWorldScale.GetSpec(RpgWorldMapId.EchoWell);
             var tracker = new RpgMapDistrictProgressTracker(spec);
             var invalid = new[]
             {
@@ -492,10 +492,10 @@ namespace Rpg.Tests.Editor
             Func<string, int> read = k => store.TryGetValue(k, out int v) ? v : 0;
             Action<string, int> write = (k, v) => store[k] = v;
 
-            RpgMapLayout soundwell = RpgMapLayout.Build(RpgWorldMapId.Soundwell);
+            RpgMapLayout echoWell = RpgMapLayout.Build(RpgWorldMapId.EchoWell);
             int rewardTotal = 0;
             var tracker = new RpgMapDistrictProgressTracker(
-                soundwell.Spec, read, write, m => rewardTotal += m.SaltSilverReward);
+                echoWell.Spec, read, write, m => rewardTotal += m.SaltSilverReward);
 
             // District coverage starts at 0, handles unknown/empty ids safely, and increases on visit.
             Assert.AreEqual(0f, tracker.ComputeDistrictChunkCoverageRatio(null), 0.0001f);
@@ -510,7 +510,7 @@ namespace Rpg.Tests.Editor
 
             // Below 25%: next threshold is 25%, remaining silver is 45 + 90 + 180 = 315.
             RpgMapCartographyProgressPreview early = tracker.BuildCartographyPreview(10);
-            Assert.AreEqual(RpgWorldMapId.Soundwell, early.MapId);
+            Assert.AreEqual(RpgWorldMapId.EchoWell, early.MapId);
             Assert.AreEqual(0, early.ClaimedCount);
             Assert.AreEqual(3, early.TotalMilestones);
             Assert.AreEqual(0, early.ClaimableCount);

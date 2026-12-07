@@ -1,5 +1,5 @@
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 
 namespace Rpg.Tests.Editor
@@ -51,7 +51,7 @@ namespace Rpg.Tests.Editor
         {
             // Warm up one-time runtime caches before steady-state leak baseline.
             using (var warmupBoot = new RpgMapSceneBootstrapper(
-                initialMapId: RpgWorldMapId.Soundwell,
+                initialMapId: RpgWorldMapId.EchoWell,
                 overrideTileSlices: new Sprite[] { null }))
             {
                 RpgMapExpeditionReadinessService.EvaluateReadiness(warmupBoot);
@@ -62,7 +62,7 @@ namespace Rpg.Tests.Editor
 
             RpgWorldMapId[] regions =
             {
-                RpgWorldMapId.Soundwell,
+                RpgWorldMapId.EchoWell,
                 RpgWorldMapId.RedSaltHarbor,
                 RpgWorldMapId.WhitewaterCrossing,
                 RpgWorldMapId.MineCamp

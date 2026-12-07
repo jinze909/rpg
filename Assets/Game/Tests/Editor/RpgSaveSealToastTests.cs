@@ -1,5 +1,5 @@
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -14,8 +14,8 @@ namespace Rpg.Tests.Editor
         [SetUp]
         public void SetUp()
         {
-            _previousLanguage = SoundwellUiLocalization.Language;
-            SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+            _previousLanguage = RpgUiLocalization.Language;
+            RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
             _host = new GameObject("SaveSealToastTestHost");
             _director = _host.AddComponent<RpgSaveSealToastDirector>();
         }
@@ -23,7 +23,7 @@ namespace Rpg.Tests.Editor
         [TearDown]
         public void TearDown()
         {
-            SoundwellUiLocalization.SetLanguage(_previousLanguage);
+            RpgUiLocalization.SetLanguage(_previousLanguage);
             if (_director != null)
             {
                 _director.CleanupVisuals();
@@ -45,7 +45,7 @@ namespace Rpg.Tests.Editor
             Assert.That(enSaved, Is.EqualTo("SAVED"));
             Assert.That(enCheck, Is.EqualTo("CHECKPOINT"));
 
-            SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+            RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
             RpgSaveSealToastDirector.ResolveSealStyle(SaveSealKind.Saving, out string zhSaving, out _);
             RpgSaveSealToastDirector.ResolveSealStyle(SaveSealKind.Saved, out string zhSaved, out _);
             RpgSaveSealToastDirector.ResolveSealStyle(SaveSealKind.Checkpoint, out string zhCheck, out _);

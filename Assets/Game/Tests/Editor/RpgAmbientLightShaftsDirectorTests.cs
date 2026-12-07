@@ -1,5 +1,5 @@
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -72,7 +72,7 @@ namespace Rpg.Tests.Editor
             Assert.That(_director.CurrentAlpha, Is.EqualTo(1f).Within(0.01f));
             Assert.That(_director.GetMoteAnchoredPosition(0), Is.Not.EqualTo(startMote));
 
-            _director.ShowLightShafts(LightShaftPreset.SoundwellSkylightShafts, intensity: 0.9f);
+            _director.ShowLightShafts(LightShaftPreset.EchoWellSkylightShafts, intensity: 0.9f);
             Assert.That(_director.CurrentBeamColor, Is.Not.EqualTo(dawnBeam));
 
             _director.HideLightShafts(immediate: false);

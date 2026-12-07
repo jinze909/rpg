@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 
 namespace Rpg.Tests.Editor
@@ -12,17 +12,17 @@ namespace Rpg.Tests.Editor
         public void BuildRegionBrief_RanksNearestUnclearedScalesWithWeatherAndTracksFirstClears()
         {
             using (var boot = new RpgMapSceneBootstrapper(
-                initialMapId: RpgWorldMapId.Soundwell,
+                initialMapId: RpgWorldMapId.EchoWell,
                 overrideTileSlices: new Sprite[] { null }))
             {
                 var clearFlags = new Dictionary<string, int>(StringComparer.Ordinal);
                 Func<string, int> read = k => clearFlags.TryGetValue(k, out int v) ? v : 0;
 
-                boot.Driver.Facade.Atmosphere.SetWeather(RpgWorldMapId.Soundwell, RpgMapWeatherKind.Clear);
+                boot.Driver.Facade.Atmosphere.SetWeather(RpgWorldMapId.EchoWell, RpgMapWeatherKind.Clear);
                 RpgMapRegionThreatBrief clearBrief =
                     RpgMapDangerZoneTacticalBriefService.BuildRegionBrief(boot, elapsedSeconds: 5f, overrideGetInt: read);
 
-                Assert.AreEqual(RpgWorldMapId.Soundwell, clearBrief.MapId);
+                Assert.AreEqual(RpgWorldMapId.EchoWell, clearBrief.MapId);
                 Assert.Greater(clearBrief.TotalDangerZones, 0);
                 Assert.AreEqual(0, clearBrief.ClearedDangerZones);
                 Assert.AreEqual(clearBrief.TotalDangerZones, clearBrief.RemainingDangerZones);
@@ -35,12 +35,12 @@ namespace Rpg.Tests.Editor
                 int clearLevel = clearBrief.NearestUnclearedZone.EffectiveThreatLevel;
 
                 // GaleStorm elevates effective threat level; MistFog lowers it for stealth advantage.
-                boot.Driver.Facade.Atmosphere.SetWeather(RpgWorldMapId.Soundwell, RpgMapWeatherKind.GaleStorm);
+                boot.Driver.Facade.Atmosphere.SetWeather(RpgWorldMapId.EchoWell, RpgMapWeatherKind.GaleStorm);
                 RpgMapRegionThreatBrief stormBrief =
                     RpgMapDangerZoneTacticalBriefService.BuildRegionBrief(boot, elapsedSeconds: 5f, overrideGetInt: read);
                 Assert.GreaterOrEqual(stormBrief.NearestUnclearedZone.EffectiveThreatLevel, clearLevel);
 
-                boot.Driver.Facade.Atmosphere.SetWeather(RpgWorldMapId.Soundwell, RpgMapWeatherKind.MistFog);
+                boot.Driver.Facade.Atmosphere.SetWeather(RpgWorldMapId.EchoWell, RpgMapWeatherKind.MistFog);
                 RpgMapRegionThreatBrief fogBrief =
                     RpgMapDangerZoneTacticalBriefService.BuildRegionBrief(boot, elapsedSeconds: 5f, overrideGetInt: read);
                 Assert.LessOrEqual(fogBrief.NearestUnclearedZone.EffectiveThreatLevel, clearLevel);
@@ -65,7 +65,7 @@ namespace Rpg.Tests.Editor
         public void RegionBriefAndFirstClearPreview_UseSamePersistedCompletionRule()
         {
             using (var boot = new RpgMapSceneBootstrapper(
-                initialMapId: RpgWorldMapId.Soundwell,
+                initialMapId: RpgWorldMapId.EchoWell,
                 overrideTileSlices: new Sprite[] { null }))
             {
                 var flags = new Dictionary<string, int>(StringComparer.Ordinal);
@@ -80,7 +80,7 @@ namespace Rpg.Tests.Editor
                     flags[key] = persistedValue;
                     var brief = RpgMapDangerZoneTacticalBriefService.BuildRegionBrief(boot, overrideGetInt: read);
                     var preview = RpgMapDangerVictoryRewardService.PreviewVictoryReward(
-                        RpgWorldMapId.Soundwell, markerId, false, read);
+                        RpgWorldMapId.EchoWell, markerId, false, read);
                     var remaining = RpgMapDangerVictoryRewardService.SummarizeRemainingFirstClearRewards(
                         boot.Driver.Facade.Session.Host.Layout, read);
                     var payouts = RpgMapDangerZoneTacticalBriefService.SummarizeRemainingPayouts(brief);
@@ -105,19 +105,19 @@ namespace Rpg.Tests.Editor
         public void SummarizeRemainingPayoutsAndFilterEntries_TrackClearanceTotalsThreatThresholdAndTier()
         {
             using (var boot = new RpgMapSceneBootstrapper(
-                initialMapId: RpgWorldMapId.Soundwell,
+                initialMapId: RpgWorldMapId.EchoWell,
                 overrideTileSlices: new Sprite[] { null }))
             {
                 var clearFlags = new Dictionary<string, int>(StringComparer.Ordinal);
                 Func<string, int> read = k => clearFlags.TryGetValue(k, out int v) ? v : 0;
 
-                boot.Driver.Facade.Atmosphere.SetWeather(RpgWorldMapId.Soundwell, RpgMapWeatherKind.Clear);
+                boot.Driver.Facade.Atmosphere.SetWeather(RpgWorldMapId.EchoWell, RpgMapWeatherKind.Clear);
                 RpgMapRegionThreatBrief brief =
                     RpgMapDangerZoneTacticalBriefService.BuildRegionBrief(boot, elapsedSeconds: 5f, overrideGetInt: read);
 
                 RpgMapDangerClearancePayoutSummary initialPayout =
                     RpgMapDangerZoneTacticalBriefService.SummarizeRemainingPayouts(brief);
-                Assert.AreEqual(RpgWorldMapId.Soundwell, initialPayout.MapId);
+                Assert.AreEqual(RpgWorldMapId.EchoWell, initialPayout.MapId);
                 Assert.AreEqual(brief.TotalDangerZones, initialPayout.RemainingZones);
                 Assert.Greater(initialPayout.RemainingStandardSilver, 0);
                 Assert.Greater(initialPayout.RemainingLockBreakSilver, initialPayout.RemainingStandardSilver);

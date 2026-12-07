@@ -1,6 +1,6 @@
 using System;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -15,8 +15,8 @@ namespace Rpg.Tests.Editor
         [SetUp]
         public void SetUp()
         {
-            previousLanguage = SoundwellUiLocalization.Language;
-            SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+            previousLanguage = RpgUiLocalization.Language;
+            RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
             root = new GameObject("M01 West Lane view tests");
         }
 
@@ -26,7 +26,7 @@ namespace Rpg.Tests.Editor
             view?.Dispose();
             if (root != null)
                 UnityEngine.Object.DestroyImmediate(root);
-            SoundwellUiLocalization.SetLanguage(previousLanguage);
+            RpgUiLocalization.SetLanguage(previousLanguage);
         }
 
         [Test]
@@ -152,7 +152,7 @@ namespace Rpg.Tests.Editor
         {
             view = NewView(M00RollCallOutcome.AnsweredFirst, true, _ => { });
             view.ProgressButton.onClick.Invoke();
-            SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+            RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
             Assert.That(view.DialogueText.text, Does.Contain("广场上应声"));
             view.ProgressButton.onClick.Invoke();
             Assert.That(view.GetChoiceButton(2).GetComponentInChildren<UnityEngine.UI.Text>(true).text,
@@ -161,7 +161,7 @@ namespace Rpg.Tests.Editor
             view.LayoutForViewportAspect(9f / 16f);
             view.LayoutForViewportAspect(5f);
             Assert.That(view.Stage, Is.EqualTo(M01WestLaneStage.Concluded));
-            SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+            RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
             Assert.That(view.Decision.Value, Is.EqualTo(M01PensionChoice.RegisterLivingIdentity));
             Assert.That(view.DialogueText.text, Does.Contain("real name"));
         }
@@ -196,7 +196,7 @@ namespace Rpg.Tests.Editor
             Assert.That(view.Stage, Is.EqualTo(M01WestLaneStage.Concluded));
             Assert.That(view.ProgressButton.gameObject.activeSelf, Is.True);
 
-            SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+            RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
             Assert.That(view.DialogueText.text, Does.Contain("那么多人回过头"));
             view.ProgressButton.onClick.Invoke();
             Assert.That(calls, Is.EqualTo(2));
@@ -216,7 +216,7 @@ namespace Rpg.Tests.Editor
                 var scene = new GameObject("Destroyed M01 West Lane");
                 try
                 {
-                    SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                     int saved = 0;
                     view = new M01WestLaneView(scene.transform,
                         M00RollCallOutcome.AnsweredThird, true, _ => saved++);
@@ -226,14 +226,14 @@ namespace Rpg.Tests.Editor
                     scene = null;
                     if (layoutFirst)
                         Assert.DoesNotThrow(() => view.LayoutForViewportAspect(9f / 16f));
-                    Assert.DoesNotThrow(() => SoundwellUiLocalization.SetLanguage(
-                        SoundwellUiLocalization.Chinese));
+                    Assert.DoesNotThrow(() => RpgUiLocalization.SetLanguage(
+                        RpgUiLocalization.Chinese));
                     Assert.DoesNotThrow(() => view.LayoutForViewportAspect(32f / 9f));
                     Assert.DoesNotThrow(() => view.Refresh());
                     Assert.DoesNotThrow(() => view.Dispose());
                     Assert.DoesNotThrow(() => view.Dispose());
-                    Assert.DoesNotThrow(() => SoundwellUiLocalization.SetLanguage(
-                        SoundwellUiLocalization.English));
+                    Assert.DoesNotThrow(() => RpgUiLocalization.SetLanguage(
+                        RpgUiLocalization.English));
                     Assert.That(view.Stage, Is.EqualTo(M01WestLaneStage.AtDoor));
                     Assert.That(view.Decision, Is.Null,
                         "Unloading West Lane must not choose a pension path.");
@@ -259,7 +259,7 @@ namespace Rpg.Tests.Editor
             UnityEngine.Object.DestroyImmediate(root);
             root = null;
             Assert.DoesNotThrow(() =>
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese));
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese));
             Assert.DoesNotThrow(() => view.Dispose());
         }
 

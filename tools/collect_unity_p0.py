@@ -21,9 +21,9 @@ EXPECTED_TESTS = {
     "Rpg.Tests.Editor.P0BootstrapTests.Urp2DRendererIsTheOnlyActivePipeline",
 }
 URP2D_MARKER = "RPG_URP2D_VALIDATED"
-SOUNDWELL_TESTS = {
-    "Rpg.Tests.Editor.SoundwellTrialTests.PlayerCanRingWrapRetreatAndRetry",
-    "Rpg.Tests.Editor.SoundwellOrkBattleTests.ThreePlayerCombatantsEnterOneOrkTurnBasedBattle",
+TRIAL_TESTS = {
+    "Rpg.Tests.Editor.EchoWellTrialTests.PlayerCanRingWrapRetreatAndRetry",
+    "Rpg.Tests.Editor.EchoWellOrkBattleTests.ThreePlayerCombatantsEnterOneOrkTurnBasedBattle",
 }
 M06_STORY_FRAMES = (
     "m06-mine-camp-map.png",
@@ -58,8 +58,8 @@ def validate_m06_story_frames(evidence: Path) -> list[str]:
     return errors
 
 INPUT_SYSTEM_TESTS = {
-    "Rpg.Tests.Editor.SoundwellInputSystemTests.InputActionsHaveSeparateContextsAndKeepBothBackendsEnabled",
-    "Rpg.Tests.Editor.SoundwellInputSystemTests.EntryAndGameplayContextsRouteLiveKeyboardAndGamepadEvents",
+    "Rpg.Tests.Editor.RpgInputSystemTests.InputActionsHaveSeparateContextsAndKeepBothBackendsEnabled",
+    "Rpg.Tests.Editor.RpgInputSystemTests.EntryAndGameplayContextsRouteLiveKeyboardAndGamepadEvents",
 }
 ORK_UI_TESTS = {
     "Rpg.Tests.Editor.MakinomUiIntegrationSurfaceTests.UnityUiModuleExposesItsSystemSettingsAndCreationCommands",
@@ -68,7 +68,7 @@ ORK_UI_MARKER = "RPG_ORK_UI_SURFACE_VALIDATED"
 # Additional end-to-end tests are introduced in separate Story 003 candidates.
 # Require every test actually declared in the clean candidate; never accept
 # partial/skipped results or silently disregard a new UnityTest.
-ADDITIONAL_SOUNDWELL_TESTS = {
+ADDITIONAL_UNITY_TESTS = {
     "Assets/Game/Tests/Editor/RpgMapSaveSlotHudPanelTests.cs": {
         "SaveBookFocusStartsInThePanelAndDeleteOrOverwriteDefaultsToCancel":
             "Rpg.Tests.Editor.RpgMapSaveSlotHudPanelTests.SaveBookFocusStartsInThePanelAndDeleteOrOverwriteDefaultsToCancel",
@@ -149,67 +149,67 @@ ADDITIONAL_SOUNDWELL_TESTS = {
         "WritesAndReadsAllFiveSettledOutcomesThroughMakinomVariables":
             "Rpg.Tests.Editor.M00RollCallFactsTests.WritesAndReadsAllFiveSettledOutcomesThroughMakinomVariables",
     },
-    "Assets/Game/Tests/Editor/SoundwellCompanionActionTests.cs": {
+    "Assets/Game/Tests/Editor/EchoWellCompanionActionTests.cs": {
         "RotatedTrialFollowersKeepLocalOffsetsAtSpawnAndCheckpoint":
-            "Rpg.Tests.Editor.SoundwellCompanionActionTests.RotatedTrialFollowersKeepLocalOffsetsAtSpawnAndCheckpoint",
+            "Rpg.Tests.Editor.EchoWellCompanionActionTests.RotatedTrialFollowersKeepLocalOffsetsAtSpawnAndCheckpoint",
         "MostRecentAcceptedCompanionPoseCannotReplayEarlierAction":
-            "Rpg.Tests.Editor.SoundwellCompanionActionTests.MostRecentAcceptedCompanionPoseCannotReplayEarlierAction",
+            "Rpg.Tests.Editor.EchoWellCompanionActionTests.MostRecentAcceptedCompanionPoseCannotReplayEarlierAction",
         "LeaderActionAndHitFeedbackExpireDuringPausedOrkClock":
-            "Rpg.Tests.Editor.SoundwellCompanionActionTests.LeaderActionAndHitFeedbackExpireDuringPausedOrkClock",
+            "Rpg.Tests.Editor.EchoWellCompanionActionTests.LeaderActionAndHitFeedbackExpireDuringPausedOrkClock",
         "FollowerExplorationFreezesButBattleCueExpiresDuringPausedOrkClock":
-            "Rpg.Tests.Editor.SoundwellCompanionActionTests.FollowerExplorationFreezesButBattleCueExpiresDuringPausedOrkClock",
+            "Rpg.Tests.Editor.EchoWellCompanionActionTests.FollowerExplorationFreezesButBattleCueExpiresDuringPausedOrkClock",
         "OrkAcceptedCompanionAttackChangesOnlyItsPixelPose":
-            "Rpg.Tests.Editor.SoundwellCompanionActionTests.OrkAcceptedCompanionAttackChangesOnlyItsPixelPose",
+            "Rpg.Tests.Editor.EchoWellCompanionActionTests.OrkAcceptedCompanionAttackChangesOnlyItsPixelPose",
     },
-    "Assets/Game/Tests/Editor/SoundwellOrkBattleTests.cs": {
+    "Assets/Game/Tests/Editor/EchoWellOrkBattleTests.cs": {
         "FixedFormationCanFinishRescueAfterThreeOrkActions":
-            "Rpg.Tests.Editor.SoundwellOrkBattleTests.FixedFormationCanFinishRescueAfterThreeOrkActions",
+            "Rpg.Tests.Editor.EchoWellOrkBattleTests.FixedFormationCanFinishRescueAfterThreeOrkActions",
         "FormationPreferenceGamepadSubmitTogglesModeWithoutEnteringTrial":
-            "Rpg.Tests.Editor.SoundwellOrkBattleTests.FormationPreferenceGamepadSubmitTogglesModeWithoutEnteringTrial",
+            "Rpg.Tests.Editor.EchoWellOrkBattleTests.FormationPreferenceGamepadSubmitTogglesModeWithoutEnteringTrial",
         "BattleStepChangesGateAssignmentFromSameOpening":
-            "Rpg.Tests.Editor.SoundwellOrkBattleTests.BattleStepChangesGateAssignmentFromSameOpening",
+            "Rpg.Tests.Editor.EchoWellOrkBattleTests.BattleStepChangesGateAssignmentFromSameOpening",
         "BattleBackCancelEventRetreatsAndReleasesOrkParticipants":
-            "Rpg.Tests.Editor.SoundwellOrkBattleTests.BattleBackCancelEventRetreatsAndReleasesOrkParticipants",
+            "Rpg.Tests.Editor.EchoWellOrkBattleTests.BattleBackCancelEventRetreatsAndReleasesOrkParticipants",
     },
-    "Assets/Game/Tests/Editor/SoundwellDirectVictoryEscortTests.cs": {
+    "Assets/Game/Tests/Editor/EchoWellDirectVictoryEscortTests.cs": {
         "OrkVictoryDoesNotBypassSurvivorEscortOrSafeArrival":
-            "Rpg.Tests.Editor.SoundwellDirectVictoryEscortTests.OrkVictoryDoesNotBypassSurvivorEscortOrSafeArrival",
+            "Rpg.Tests.Editor.EchoWellDirectVictoryEscortTests.OrkVictoryDoesNotBypassSurvivorEscortOrSafeArrival",
     },
-    "Assets/Game/Tests/Editor/SoundwellTrialTests.cs": {
+    "Assets/Game/Tests/Editor/EchoWellTrialTests.cs": {
         "FocusedTrialLanguageButtonKeepsSubmitAndCancelRouting":
-            "Rpg.Tests.Editor.SoundwellTrialTests.FocusedTrialLanguageButtonKeepsSubmitAndCancelRouting",
+            "Rpg.Tests.Editor.EchoWellTrialTests.FocusedTrialLanguageButtonKeepsSubmitAndCancelRouting",
         "BeastKnockbackKeepsCarriedBellWithRescuerOnContactFrame":
-            "Rpg.Tests.Editor.SoundwellTrialTests.BeastKnockbackKeepsCarriedBellWithRescuerOnContactFrame",
+            "Rpg.Tests.Editor.EchoWellTrialTests.BeastKnockbackKeepsCarriedBellWithRescuerOnContactFrame",
         "BellOnlyRescueWorksWithoutOptionalCluesOrEscortRope":
-            "Rpg.Tests.Editor.SoundwellTrialTests.BellOnlyRescueWorksWithoutOptionalCluesOrEscortRope",
+            "Rpg.Tests.Editor.EchoWellTrialTests.BellOnlyRescueWorksWithoutOptionalCluesOrEscortRope",
         "PausedEscortRetryClearsWaitingVisualBeforeNextFrame":
-            "Rpg.Tests.Editor.SoundwellTrialTests.PausedEscortRetryClearsWaitingVisualBeforeNextFrame",
+            "Rpg.Tests.Editor.EchoWellTrialTests.PausedEscortRetryClearsWaitingVisualBeforeNextFrame",
         "ReturnScreenKeepsRescueOutcomeLocalizedAcrossLanguageChanges":
-            "Rpg.Tests.Editor.SoundwellTrialTests.ReturnScreenKeepsRescueOutcomeLocalizedAcrossLanguageChanges",
+            "Rpg.Tests.Editor.EchoWellTrialTests.ReturnScreenKeepsRescueOutcomeLocalizedAcrossLanguageChanges",
         "PlayerLanguageChoiceSurvivesFreshPlayAndUpdatesEntryUi":
-            "Rpg.Tests.Editor.SoundwellTrialTests.PlayerLanguageChoiceSurvivesFreshPlayAndUpdatesEntryUi",
+            "Rpg.Tests.Editor.EchoWellTrialTests.PlayerLanguageChoiceSurvivesFreshPlayAndUpdatesEntryUi",
         "AcceptedOrkLeaderAttackShowsActualPlayerActionClip":
-            "Rpg.Tests.Editor.SoundwellTrialTests.AcceptedOrkLeaderAttackShowsActualPlayerActionClip",
+            "Rpg.Tests.Editor.EchoWellTrialTests.AcceptedOrkLeaderAttackShowsActualPlayerActionClip",
     },
     "Assets/Game/Tests/Editor/P0BootstrapTests.cs": {
-        "SoundwellAudioMuteSurvivesSceneRerouting":
-            "Rpg.Tests.Editor.P0BootstrapTests.SoundwellAudioMuteSurvivesSceneRerouting",
+        "EchoWellAudioMuteSurvivesSceneRerouting":
+            "Rpg.Tests.Editor.P0BootstrapTests.EchoWellAudioMuteSurvivesSceneRerouting",
     },
-    "Assets/Game/Tests/Editor/SoundwellInputSystemTests.cs": {
+    "Assets/Game/Tests/Editor/RpgInputSystemTests.cs": {
         "S00DirectAudioFallbackTracksMuteAndRejoinsRealMixer":
-            "Rpg.Tests.Editor.SoundwellInputSystemTests.S00DirectAudioFallbackTracksMuteAndRejoinsRealMixer",
+            "Rpg.Tests.Editor.RpgInputSystemTests.S00DirectAudioFallbackTracksMuteAndRejoinsRealMixer",
         "GamepadSubmitOnFocusedEntrySfxButtonDoesNotStartTheTrial":
-            "Rpg.Tests.Editor.SoundwellInputSystemTests.GamepadSubmitOnFocusedEntrySfxButtonDoesNotStartTheTrial",
+            "Rpg.Tests.Editor.RpgInputSystemTests.GamepadSubmitOnFocusedEntrySfxButtonDoesNotStartTheTrial",
         "WhitewaterCableRepairRequiresRealGamepadStickAndFreshSouthPress":
-            "Rpg.Tests.Editor.SoundwellInputSystemTests.WhitewaterCableRepairRequiresRealGamepadStickAndFreshSouthPress",
+            "Rpg.Tests.Editor.RpgInputSystemTests.WhitewaterCableRepairRequiresRealGamepadStickAndFreshSouthPress",
         "LargeMapControllerPollsWorldActionsFromTheProjectAsset":
-            "Rpg.Tests.Editor.SoundwellInputSystemTests.LargeMapControllerPollsWorldActionsFromTheProjectAsset",
+            "Rpg.Tests.Editor.RpgInputSystemTests.LargeMapControllerPollsWorldActionsFromTheProjectAsset",
         "TitleMenuOffersOnlyStoryAndSettingsInEnglish":
-            "Rpg.Tests.Editor.SoundwellInputSystemTests.TitleMenuOffersOnlyStoryAndSettingsInEnglish",
+            "Rpg.Tests.Editor.RpgInputSystemTests.TitleMenuOffersOnlyStoryAndSettingsInEnglish",
         "TitleMenuOffersOnlyStoryAndSettingsInChinese":
-            "Rpg.Tests.Editor.SoundwellInputSystemTests.TitleMenuOffersOnlyStoryAndSettingsInChinese",
+            "Rpg.Tests.Editor.RpgInputSystemTests.TitleMenuOffersOnlyStoryAndSettingsInChinese",
         "BootstrapTitleKeepsFireAndSmokeDormantAndDevEntryStartsRoleEncounter":
-            "Rpg.Tests.Editor.SoundwellInputSystemTests.BootstrapTitleKeepsFireAndSmokeDormantAndDevEntryStartsRoleEncounter",
+            "Rpg.Tests.Editor.RpgInputSystemTests.BootstrapTitleKeepsFireAndSmokeDormantAndDevEntryStartsRoleEncounter",
     },
     "Assets/Game/Tests/Editor/WhitewaterRescueChoiceInputTests.cs": {
         "PlayerAndSoldierRescuesBothRequireAnEarnedStationInteraction":
@@ -235,9 +235,9 @@ ADDITIONAL_SOUNDWELL_TESTS = {
         "LivePrologueRendersTheWorldBehindItsDialogue":
             "Rpg.Tests.Editor.WhitewaterCrossingWorldTests.LivePrologueRendersTheWorldBehindItsDialogue",
     },
-    "Assets/Game/Tests/Editor/SoundwellThreatPreviewTests.cs": {
+    "Assets/Game/Tests/Editor/EchoWellThreatPreviewTests.cs": {
         "SideBellLureDisplaysRealPursuitAndExpiresAfterWrapping":
-            "Rpg.Tests.Editor.SoundwellThreatPreviewTests.SideBellLureDisplaysRealPursuitAndExpiresAfterWrapping",
+            "Rpg.Tests.Editor.EchoWellThreatPreviewTests.SideBellLureDisplaysRealPursuitAndExpiresAfterWrapping",
     },
 }
 # Standalone editor [Test] methods must be included in the exact test
@@ -252,41 +252,41 @@ ADDITIONAL_EDITOR_TESTS = {
         "RetiredBeastDoesNotCaptureOrWarnUntilItReturnsToTheScene":
             "Rpg.Tests.Editor.BeastPatrolCorridorTests.RetiredBeastDoesNotCaptureOrWarnUntilItReturnsToTheScene",
     },
-    "Assets/Game/Tests/Editor/SoundwellOrkBattleTests.cs": {
+    "Assets/Game/Tests/Editor/EchoWellOrkBattleTests.cs": {
         "TriggerOnlyBoxActorBlocksTheFullBattleStepFootprint":
-            "Rpg.Tests.Editor.SoundwellOrkBattleTests.TriggerOnlyBoxActorBlocksTheFullBattleStepFootprint",
+            "Rpg.Tests.Editor.EchoWellOrkBattleTests.TriggerOnlyBoxActorBlocksTheFullBattleStepFootprint",
     },
-    "Assets/Game/Tests/Editor/SoundwellTrialTests.cs": {
+    "Assets/Game/Tests/Editor/EchoWellTrialTests.cs": {
         "RescuedSurveyorCartTargetUsesTransformedVisibleMarker":
-            "Rpg.Tests.Editor.SoundwellTrialTests.RescuedSurveyorCartTargetUsesTransformedVisibleMarker",
+            "Rpg.Tests.Editor.EchoWellTrialTests.RescuedSurveyorCartTargetUsesTransformedVisibleMarker",
         "BattleChooserActorLookupIgnoresDestroyedOrMissingActors":
-            "Rpg.Tests.Editor.SoundwellTrialTests.BattleChooserActorLookupIgnoresDestroyedOrMissingActors",
+            "Rpg.Tests.Editor.EchoWellTrialTests.BattleChooserActorLookupIgnoresDestroyedOrMissingActors",
         "RetiredOrkGateActorCannotOpenPhysicalGate":
-            "Rpg.Tests.Editor.SoundwellTrialTests.RetiredOrkGateActorCannotOpenPhysicalGate",
+            "Rpg.Tests.Editor.EchoWellTrialTests.RetiredOrkGateActorCannotOpenPhysicalGate",
         "StaleGameplayInputBeforeTrialInitializationCannotMutateOrExitTheScene":
-            "Rpg.Tests.Editor.SoundwellTrialTests.StaleGameplayInputBeforeTrialInitializationCannotMutateOrExitTheScene",
+            "Rpg.Tests.Editor.EchoWellTrialTests.StaleGameplayInputBeforeTrialInitializationCannotMutateOrExitTheScene",
     },
-    "Assets/Game/Tests/Editor/SoundwellLocalizedRescueCopyTests.cs": {
+    "Assets/Game/Tests/Editor/EchoWellLocalizedRescueCopyTests.cs": {
         "RetryHintShowsEffectiveControlsAfterSavedBindingRemap":
-            "Rpg.Tests.Editor.SoundwellLocalizedRescueCopyTests.RetryHintShowsEffectiveControlsAfterSavedBindingRemap",
-        "EveryPlayableSoundwellLabelAndRewardHasMatchingEnAndChineseCopy":
-            "Rpg.Tests.Editor.SoundwellLocalizedRescueCopyTests.EveryPlayableSoundwellLabelAndRewardHasMatchingEnAndChineseCopy",
+            "Rpg.Tests.Editor.EchoWellLocalizedRescueCopyTests.RetryHintShowsEffectiveControlsAfterSavedBindingRemap",
+        "EveryPlayableEchoWellLabelAndRewardHasMatchingEnAndChineseCopy":
+            "Rpg.Tests.Editor.EchoWellLocalizedRescueCopyTests.EveryPlayableEchoWellLabelAndRewardHasMatchingEnAndChineseCopy",
         "WhitewaterPreludeTitleMatchesSelectedSceneLanguage":
-            "Rpg.Tests.Editor.SoundwellLocalizedRescueCopyTests.WhitewaterPreludeTitleMatchesSelectedSceneLanguage",
+            "Rpg.Tests.Editor.EchoWellLocalizedRescueCopyTests.WhitewaterPreludeTitleMatchesSelectedSceneLanguage",
         "FormationToggleExplainsSteppingInBothLanguages":
-            "Rpg.Tests.Editor.SoundwellLocalizedRescueCopyTests.FormationToggleExplainsSteppingInBothLanguages",
+            "Rpg.Tests.Editor.EchoWellLocalizedRescueCopyTests.FormationToggleExplainsSteppingInBothLanguages",
         "WhitewaterReplayLabelUsesOnlyEarnedProgressAndBothSavedLanguages":
-            "Rpg.Tests.Editor.SoundwellLocalizedRescueCopyTests.WhitewaterReplayLabelUsesOnlyEarnedProgressAndBothSavedLanguages",
+            "Rpg.Tests.Editor.EchoWellLocalizedRescueCopyTests.WhitewaterReplayLabelUsesOnlyEarnedProgressAndBothSavedLanguages",
         "SavedLocalizationTablesAreCachedWhileLiveLocaleChanges":
-            "Rpg.Tests.Editor.SoundwellLocalizedRescueCopyTests.SavedLocalizationTablesAreCachedWhileLiveLocaleChanges",
+            "Rpg.Tests.Editor.EchoWellLocalizedRescueCopyTests.SavedLocalizationTablesAreCachedWhileLiveLocaleChanges",
     },
-    "Assets/Game/Tests/Editor/SoundwellCompanionActionTests.cs": {
+    "Assets/Game/Tests/Editor/EchoWellCompanionActionTests.cs": {
         "OrkStepMustKeepWholeCombatantInsideSavedBattleBounds":
-            "Rpg.Tests.Editor.SoundwellCompanionActionTests.OrkStepMustKeepWholeCombatantInsideSavedBattleBounds",
+            "Rpg.Tests.Editor.EchoWellCompanionActionTests.OrkStepMustKeepWholeCombatantInsideSavedBattleBounds",
         "OrkBattleReadoutMustNotMislabelAnActiveNonAttackChooserAsPending":
-            "Rpg.Tests.Editor.SoundwellCompanionActionTests.OrkBattleReadoutMustNotMislabelAnActiveNonAttackChooserAsPending",
+            "Rpg.Tests.Editor.EchoWellCompanionActionTests.OrkBattleReadoutMustNotMislabelAnActiveNonAttackChooserAsPending",
         "LowerPlankExplorationKnockbackMustNotOverrideAnOrkStep":
-            "Rpg.Tests.Editor.SoundwellCompanionActionTests.LowerPlankExplorationKnockbackMustNotOverrideAnOrkStep",
+            "Rpg.Tests.Editor.EchoWellCompanionActionTests.LowerPlankExplorationKnockbackMustNotOverrideAnOrkStep",
     },
     "Assets/Game/Tests/Editor/P0BootstrapTests.cs": {
         "InvalidSavedBindingOverridesRecoverDefaultInputWithoutLosingValidRemaps":
@@ -298,18 +298,18 @@ ADDITIONAL_EDITOR_TESTS = {
     },
 }
 
-SOUNDWELL_MARKERS = (
-    "RPG_SOUNDWELL_SIGNAL_VALIDATED",
-    "RPG_SOUNDWELL_LOCALIZATION_PLAY_VALIDATED",
-    "RPG_SOUNDWELL_ORK_BATTLE_VALIDATED",
-    "RPG_SOUNDWELL_DIRECT_RESCUE_VALIDATED",
-    "RPG_SOUNDWELL_SPRITE_ATLAS_VALIDATED",
-    "RPG_SOUNDWELL_PIXEL_PERFECT_VALIDATED",
+TRIAL_MARKERS = (
+    "RPG_SIGNAL_VALIDATED",
+    "RPG_LOCALIZATION_PLAY_VALIDATED",
+    "RPG_ORK_BATTLE_VALIDATED",
+    "RPG_DIRECT_RESCUE_VALIDATED",
+    "RPG_SPRITE_ATLAS_VALIDATED",
+    "RPG_PIXEL_PERFECT_VALIDATED",
 )
 SOURCE_PATHS = ("Assets", "Packages", "ProjectSettings")
 
 
-def discover_editor_nunit_tests(source_root, mode, has_soundwell_scene):
+def discover_editor_nunit_tests(source_root, mode, has_trial_scene):
     """Derive new standalone NUnit cases from the exact checked-out game test sources.
 
     A genuine namespace, file-matching test fixture and [Test] method are
@@ -328,8 +328,8 @@ def discover_editor_nunit_tests(source_root, mode, has_soundwell_scene):
     declared = set()
     for path in sorted(root.glob("*Tests.cs")):
         # Prepare runs only P0BootstrapTests in Unity. Do not infer new
-        # Soundwell checks in a mode that does not execute that suite.
-        if (mode != "verify" or not has_soundwell_scene) and path.stem != "P0BootstrapTests":
+        # EchoWell checks in a mode that does not execute that suite.
+        if (mode != "verify" or not has_trial_scene) and path.stem != "P0BootstrapTests":
             continue
         source = path.read_text(encoding="utf-8")
         if not re.search(r"^\s*namespace\s+Rpg\.Tests\.Editor\b", source, re.MULTILINE):
@@ -344,11 +344,11 @@ def discover_editor_nunit_tests(source_root, mode, has_soundwell_scene):
     return declared
 
 
-def expected_tests_for(mode, has_soundwell_scene, source_root=Path(".")):
+def expected_tests_for(mode, has_trial_scene, source_root=Path(".")):
     """Match the candidate's declared tests and retain strict XML equality."""
-    full_suite = mode == "verify" and has_soundwell_scene
+    full_suite = mode == "verify" and has_trial_scene
     expected = set(EXPECTED_TESTS)
-    expected.update(discover_editor_nunit_tests(source_root, mode, has_soundwell_scene))
+    expected.update(discover_editor_nunit_tests(source_root, mode, has_trial_scene))
     for relative_path, declared_tests in ADDITIONAL_EDITOR_TESTS.items():
         path = source_root / relative_path
         if (not full_suite and path.stem != "P0BootstrapTests") or not path.is_file():
@@ -363,10 +363,10 @@ def expected_tests_for(mode, has_soundwell_scene, source_root=Path(".")):
             if re.search(signature, content):
                 expected.add(test_name)
     if full_suite:
-        expected.update(SOUNDWELL_TESTS)
+        expected.update(TRIAL_TESTS)
         expected.update(INPUT_SYSTEM_TESTS)
         expected.update(ORK_UI_TESTS)
-    for relative_path, declared_tests in ADDITIONAL_SOUNDWELL_TESTS.items():
+    for relative_path, declared_tests in ADDITIONAL_UNITY_TESTS.items():
         path = source_root / relative_path
         if (not full_suite and path.stem != "P0BootstrapTests") or not path.is_file():
             continue
@@ -382,7 +382,7 @@ def expected_tests_for(mode, has_soundwell_scene, source_root=Path(".")):
     return expected
 
 
-def unregistered_unitytest_methods(source_root, mode, has_soundwell_scene):
+def unregistered_unitytest_methods(source_root, mode, has_trial_scene):
     """Fail early for new UnityTest methods omitted from the strict manifest.
 
     Unlike NUnit [Test] discovery, UnityTest cases are explicitly admitted:
@@ -399,10 +399,10 @@ def unregistered_unitytest_methods(source_root, mode, has_soundwell_scene):
         r"public\s+IEnumerator\s+([A-Za-z_]\w*)\s*\(",
         re.MULTILINE,
     )
-    expected = expected_tests_for(mode, has_soundwell_scene, source_root)
+    expected = expected_tests_for(mode, has_trial_scene, source_root)
     omitted = set()
     for path in sorted(root.glob("*Tests.cs")):
-        if (mode != "verify" or not has_soundwell_scene) and path.stem != "P0BootstrapTests":
+        if (mode != "verify" or not has_trial_scene) and path.stem != "P0BootstrapTests":
             continue
         source = path.read_text(encoding="utf-8")
         if not re.search(r"^\s*namespace\s+Rpg\.Tests\.Editor\b", source, re.MULTILINE):
@@ -475,7 +475,7 @@ def format_performance_summary(performance):
         return heap[key] / (1024.0 * 1024.0)
 
     return (
-        "\n### Soundwell Play Mode performance sample (trend only)\n"
+        "\n### EchoWell Play Mode performance sample (trend only)\n"
         f"- Environment: {environment}\n"
         f"- Frames sampled: {samples}\n"
         f"- Frame time: P50 {timings['frame_time_ms_p50']:.2f} ms; "
@@ -493,8 +493,8 @@ def format_performance_summary(performance):
 
 
 MEMORY_PHASES = (
-    "bootstrap_before_entry", "soundwell_entered", "rescue_completed",
-    "soundwell_reloaded", "bootstrap_after_return",
+    "bootstrap_before_entry", "echo_well_entered", "rescue_completed",
+    "echo_well_reloaded", "bootstrap_after_return",
 )
 MEMORY_COUNTER_KEYS = (
     "managed_gc_heap_bytes", "unity_managed_used_bytes",
@@ -513,7 +513,7 @@ def validate_memory_phases(report):
         errors.append("M10 memory schema version must be 1.")
     if report.get("unity_version") != "6000.6.8f1":
         errors.append("M10 memory evidence must come from pinned Unity.")
-    if report.get("scenario") != "soundwell-enter-rescue-reload-return" or (
+    if report.get("scenario") != "echo-well-enter-rescue-reload-return" or (
         report.get("sample_source") != "UnityEngine.Profiling.Profiler + System.GC"
     ):
         errors.append("M10 memory evidence must use the real tested scenario and Profiler counters.")
@@ -522,8 +522,8 @@ def validate_memory_phases(report):
     samples = report.get("snapshots")
     if not isinstance(samples, list) or len(samples) != len(MEMORY_PHASES):
         return errors + ["M10 requires five real story-phase memory measurements."]
-    expected_scenes = ("Bootstrap", "SoundwellTrial", "SoundwellTrial",
-                       "SoundwellTrial", "Bootstrap")
+    expected_scenes = ("Bootstrap", "EchoWellTrial", "EchoWellTrial",
+                       "EchoWellTrial", "Bootstrap")
     previous_frame = -1
     for index, (sample, phase, scene) in enumerate(zip(samples, MEMORY_PHASES, expected_scenes)):
         if not isinstance(sample, dict) or sample.get("phase") != phase or sample.get("scene") != scene:
@@ -558,7 +558,7 @@ def validate_memory_phases(report):
 
 
 BUILD_SCENES = (
-    "Assets/Game/Scenes/Bootstrap.unity", "Assets/Game/Scenes/SoundwellTrial.unity",
+    "Assets/Game/Scenes/Bootstrap.unity", "Assets/Game/Scenes/Sandbox/EchoWellTrial.unity",
 )
 ROLE_BATTLE_PLAYER_SIZES = ((960, 540), (320, 800))
 ROLE_BATTLE_PLAYER_STAGES = ("threat", "wounded", "interrupted", "punish")
@@ -573,7 +573,7 @@ def validate_build_profile_player(report):
         "schema_version": 1, "unity_version": "6000.6.8f1",
         "platform_guid": "cb423bfea44b4d658edb8bc5d91a3024",
         "target": "StandaloneLinux64",
-        "test_profile": "Assets/Settings/Build Profiles/Soundwell Test Linux.asset",
+        "test_profile": "Assets/Settings/Build Profiles/Rpg Test Linux.asset",
         "result": "Succeeded", "development_build": True,
         "total_errors": 0, "data_directory_present": True, "save_restart_passed": True,
         "portrait_hud_passed": True, "role_battle_passed": True,
@@ -614,15 +614,15 @@ def validate_role_battle_player_frames(builds: Path) -> list[str]:
     return errors
 
 
-def validate_soundwell_route_starts(log):
+def validate_trial_route_starts(log):
     snapshots = {}
     for route in ("BELL", "COMBAT"):
-        matches = re.findall(rf"^RPG_SOUNDWELL_ROUTE_START:{route}:(.+)$", log, re.MULTILINE)
+        matches = re.findall(rf"^RPG_ROUTE_START:{route}:(.+)$", log, re.MULTILINE)
         if len(matches) != 1:
-            return ["Expected one fresh Soundwell route snapshot for " + route]
+            return ["Expected one fresh EchoWell route snapshot for " + route]
         snapshots[route] = matches[0].strip()
     if snapshots["BELL"] != snapshots["COMBAT"]:
-        return ["Soundwell routes must start from the same positions, HP, and rescue flags."]
+        return ["EchoWell routes must start from the same positions, HP, and rescue flags."]
     return []
 
 
@@ -669,15 +669,15 @@ def collect(mode):
             print(patch[:24000])
             print("P0_PROJECT_SETTINGS_DIFF_END")
 
-    has_soundwell_scene = (root / "Assets/Game/Scenes/SoundwellTrial.unity").is_file()
-    soundwell = mode == "verify" and has_soundwell_scene
-    expected_tests = expected_tests_for(mode, has_soundwell_scene)
+    has_trial_scene = (root / "Assets/Game/Scenes/Sandbox/EchoWellTrial.unity").is_file()
+    trial_suite = mode == "verify" and has_trial_scene
+    expected_tests = expected_tests_for(mode, has_trial_scene)
     performance = None
     memory_phases = None
     test_player = None
-    if soundwell:
+    if trial_suite:
         try:
-            report_path = evidence / "builds" / "soundwell-test-linux.json"
+            report_path = evidence / "builds" / "echo-well-test-linux.json"
             test_player = json.loads(report_path.read_text())
             errors.extend(validate_build_profile_player(test_player))
         except (OSError, ValueError, TypeError, AttributeError) as error:
@@ -685,56 +685,56 @@ def collect(mode):
         errors.extend(validate_role_battle_player_frames(evidence / "builds"))
         for filename in ("01-ringing.png", "02-wrapped-searching.png",
                          "03-retreat-reset.png", "14-localized-zh-Hans.png"):
-            frame = evidence / "soundwell" / filename
+            frame = evidence / "trial" / filename
             if not frame.is_file() or frame.stat().st_size < 1024:
-                errors.append(f"Missing Soundwell frame: {filename}")
+                errors.append(f"Missing EchoWell frame: {filename}")
 
         errors.extend(validate_m06_story_frames(evidence))
 
         # Independently validate the end-to-end Play Mode performance artifact.
         # Reject absent, zero, non-finite, or internally inconsistent measurements.
-        path = evidence / "performance" / "soundwell-playmode.json"
+        path = evidence / "performance" / "echo-well-playmode.json"
         try:
             performance = json.loads(path.read_text())
             if performance.get("schema_version") != 1:
-                errors.append("Soundwell performance schema is not version 1.")
+                errors.append("EchoWell performance schema is not version 1.")
             if performance.get("unity_version") != "6000.6.8f1":
-                errors.append("Soundwell performance Unity version does not match the pinned editor.")
+                errors.append("EchoWell performance Unity version does not match the pinned editor.")
             if performance.get("sample_source") != "UnityEngine.Time.unscaledDeltaTime":
-                errors.append("Soundwell performance source is not a Play Mode frame interval.")
-            if performance.get("scenario") != "soundwell-ring-wrap-retreat-reload-reenter":
-                errors.append("Soundwell performance scenario does not match the tested path.")
+                errors.append("EchoWell performance source is not a Play Mode frame interval.")
+            if performance.get("scenario") != "echo-well-ring-wrap-retreat-reload-reenter":
+                errors.append("EchoWell performance scenario does not match the tested path.")
 
             samples = performance.get("frame_samples")
             if type(samples) is not int or samples < 30:
-                errors.append("Soundwell performance must contain at least 30 real frame samples.")
+                errors.append("EchoWell performance must contain at least 30 real frame samples.")
 
             timings = []
             for key in ("frame_time_ms_p50", "frame_time_ms_p95", "frame_time_ms_max"):
                 value = performance.get(key)
                 if type(value) not in (int, float) or not math.isfinite(value) or value <= 0:
-                    errors.append(f"Soundwell {key} must be positive and finite.")
+                    errors.append(f"EchoWell {key} must be positive and finite.")
                 else:
                     timings.append(value)
             if len(timings) == 3 and not (timings[0] <= timings[1] <= timings[2]):
-                errors.append("Soundwell frame time percentiles are inconsistent.")
+                errors.append("EchoWell frame time percentiles are inconsistent.")
 
             for key in ("gc_gen0_collections_delta", "gc_gen1_collections_delta", "gc_gen2_collections_delta",
                         "managed_heap_start_bytes", "managed_heap_end_bytes", "managed_heap_peak_bytes"):
                 value = performance.get(key)
                 if type(value) is not int or value < 0:
-                    errors.append(f"Soundwell {key} is missing or negative.")
+                    errors.append(f"EchoWell {key} is missing or negative.")
             heap = [performance.get(k) for k in
                     ("managed_heap_start_bytes", "managed_heap_end_bytes", "managed_heap_peak_bytes")]
             if all(type(v) is int and v >= 0 for v in heap) and heap[2] < max(heap[0], heap[1]):
-                errors.append("Soundwell peak heap is below its starting or ending sample.")
+                errors.append("EchoWell peak heap is below its starting or ending sample.")
         except (OSError, ValueError, TypeError, AttributeError) as error:
-            errors.append(f"Missing or invalid Soundwell performance artifact: {error}")
+            errors.append(f"Missing or invalid EchoWell performance artifact: {error}")
 
         # M10 always derives actual before/after samples from the same CI
-        # Soundwell story, with Unity native/managed metrics and asset counts.
+        # EchoWell story, with Unity native/managed metrics and asset counts.
         try:
-            memory_path = evidence / "performance" / "soundwell-memory-phases.json"
+            memory_path = evidence / "performance" / "echo-well-memory-phases.json"
             memory_phases = json.loads(memory_path.read_text())
             errors.extend(validate_memory_phases(memory_phases))
         except (OSError, ValueError, TypeError, AttributeError) as error:
@@ -764,13 +764,13 @@ def collect(mode):
         except OSError:
             errors.append(f"Missing {filename}.")
     editmode_markers = ("RPG_BOOTSTRAP_PLAY_VALIDATED:first", "RPG_BOOTSTRAP_PLAY_VALIDATED:second",
-                        URP2D_MARKER, "RPG_SOUNDWELL_TILEMAP_VALIDATED",
-                        "RPG_SOUNDWELL_AUDIO_MIXER_VALIDATED",
-                        "RPG_SOUNDWELL_LOCALIZATION_VALIDATED")
-    if soundwell:
-        editmode_markers += SOUNDWELL_MARKERS + (ORK_UI_MARKER,)
-    if "Rpg.Tests.Editor.SoundwellTrialTests.BellOnlyRescueWorksWithoutOptionalCluesOrEscortRope" in expected_tests:
-        editmode_markers += ("RPG_SOUNDWELL_BELL_ONLY_RESCUE_VALIDATED",)
+                        URP2D_MARKER, "RPG_TILEMAP_VALIDATED",
+                        "RPG_AUDIO_MIXER_VALIDATED",
+                        "RPG_LOCALIZATION_VALIDATED")
+    if trial_suite:
+        editmode_markers += TRIAL_MARKERS + (ORK_UI_MARKER,)
+    if "Rpg.Tests.Editor.EchoWellTrialTests.BellOnlyRescueWorksWithoutOptionalCluesOrEscortRope" in expected_tests:
+        editmode_markers += ("RPG_BELL_ONLY_RESCUE_VALIDATED",)
     for filename, markers in {
         "editmode.log": editmode_markers,
         "batch.log": ("RPG_BOOTSTRAP_VALIDATED",),
@@ -778,11 +778,11 @@ def collect(mode):
         try:
             log = (evidence / filename).read_text(errors="replace")
             errors.extend(f"Missing {marker} in {filename}." for marker in markers if marker not in log)
-            if filename == "editmode.log" and soundwell:
-                errors.extend(validate_soundwell_route_starts(log))
+            if filename == "editmode.log" and trial_suite:
+                errors.extend(validate_trial_route_starts(log))
                 for cost in ("BELL:world=4:turn=0:escort=3", "COMBAT:world=1:turn=3:escort=3"):
-                    if "RPG_SOUNDWELL_ROUTE_COST:" + cost not in log:
-                        errors.append("Missing verified Soundwell route cost: " + cost)
+                    if "RPG_ROUTE_COST:" + cost not in log:
+                        errors.append("Missing verified EchoWell route cost: " + cost)
             import_error = UNITY_COMPILER_ERROR.search(log)
             if import_error:
                 errors.append(f"Unity import or compile error in {filename}: {import_error.group(0)}")
@@ -819,9 +819,9 @@ def collect(mode):
         "unity_action_outcome": action_outcome,
         "run_url": f"{os.environ.get('GITHUB_SERVER_URL', 'https://github.com')}/{os.environ.get('GITHUB_REPOSITORY', '')}/actions/runs/{os.environ.get('GITHUB_RUN_ID', '')}",
         "changed_files_sha256": hashes,
-        "performance": performance if soundwell else None,
-        "memory_phases": memory_phases if soundwell else None,
-        "test_player": test_player if soundwell else None,
+        "performance": performance if trial_suite else None,
+        "memory_phases": memory_phases if trial_suite else None,
+        "test_player": test_player if trial_suite else None,
         "errors": errors,
         "note": "Preparation verifies SHA plus generated files; commit reviewed files and rerun verify for clean-SHA evidence.",
     }

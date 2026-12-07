@@ -1,5 +1,5 @@
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 
 namespace Rpg.Tests.Editor
@@ -107,7 +107,7 @@ namespace Rpg.Tests.Editor
                 Assert.IsTrue(minimapHud.SetOverviewMode(true));
                 Assert.AreEqual(minimapHud.PinCount, minimapHud.VisiblePinCount);
 
-                Assert.IsTrue(driver.SwitchMap(RpgWorldMapId.Soundwell));
+                Assert.IsTrue(driver.SwitchMap(RpgWorldMapId.EchoWell));
                 driver.TickFrame(Vector2.zero, 0.1f);
                 Assert.IsTrue(statusHud.SyncFromDriver(driver));
                 Assert.IsFalse(string.IsNullOrEmpty(statusHud.EnvironmentReadout));

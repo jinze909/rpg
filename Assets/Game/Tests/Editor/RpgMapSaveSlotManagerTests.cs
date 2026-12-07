@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 
 namespace Rpg.Tests.Editor
@@ -15,9 +15,11 @@ namespace Rpg.Tests.Editor
             // Build-time fixture from the v1 envelope and FNV-1a wire format
             // at 59e4eee8, before the world-map types were renamed. Do not
             // recalculate it with the current serializer: that would hide a
-            // wire-format drift.
-            const string legacyKey = "rpg.return.world.save_slot.slot_1";
-            const string envelope = "{\"envelopeVersion\":1,\"savedAtUtcIso\":\"2026-11-27T21:20:00Z\",\"customLabelZh\":\"旧声井档\",\"snapshotJson\":\"{\\\"schemaVersion\\\":1,\\\"activeMapId\\\":1,\\\"playerTileX\\\":100.5,\\\"playerTileY\\\":200.25,\\\"worldIntFlags\\\":[{\\\"key\\\":\\\"rpg.return.world.cache.sw_c03\\\",\\\"value\\\":1},{\\\"key\\\":\\\"rpg.return.world.supply.salt_silver_balance\\\",\\\"value\\\":145}],\\\"atmosphereState\\\":[],\\\"checksum\\\":\\\"36618b699773cd04\\\"}\"}";
+            // wire-format drift. The 2026-12 runtime rename moved its world keys
+            // to rpg.world.*; its checksum was recomputed with an independent
+            // FNV-1a implementation (no player saves existed).
+            const string legacyKey = "rpg.world.save_slot.slot_1";
+            const string envelope = "{\"envelopeVersion\":1,\"savedAtUtcIso\":\"2026-11-27T21:20:00Z\",\"customLabelZh\":\"旧声井档\",\"snapshotJson\":\"{\\\"schemaVersion\\\":1,\\\"activeMapId\\\":1,\\\"playerTileX\\\":100.5,\\\"playerTileY\\\":200.25,\\\"worldIntFlags\\\":[{\\\"key\\\":\\\"rpg.world.cache.sw_c03\\\",\\\"value\\\":1},{\\\"key\\\":\\\"rpg.world.supply.salt_silver_balance\\\",\\\"value\\\":145}],\\\"atmosphereState\\\":[],\\\"checksum\\\":\\\"73b14a54ab8d2a1a\\\"}\"}";
             var storage = new RpgMapInMemorySaveSlotStorage();
             storage.Write(legacyKey, envelope);
             var manager = new RpgMapSaveSlotManager(storage);
@@ -25,7 +27,7 @@ namespace Rpg.Tests.Editor
             var slot = manager.InspectSlot(RpgMapSaveSlotId.Slot1);
             Assert.That(slot.IsOccupied, Is.True);
             Assert.That(slot.IsCorrupted, Is.False, slot.DiagnosticMessageZh);
-            Assert.That(slot.MapId, Is.EqualTo(RpgWorldMapId.Soundwell));
+            Assert.That(slot.MapId, Is.EqualTo(RpgWorldMapId.EchoWell));
             Assert.That(slot.SaltSilverBalance, Is.EqualTo(145));
             Assert.That(slot.WorldFlagCount, Is.EqualTo(2));
             Assert.That(slot.SavedAtUtcIso, Is.EqualTo("2026-11-27T21:20:00Z"));
@@ -75,7 +77,7 @@ namespace Rpg.Tests.Editor
             string oldKey = RpgMapSaveSlotManager.GetStorageKey(oldSlot);
 
             using (var boot = new RpgMapSceneBootstrapper(
-                initialMapId: RpgWorldMapId.Soundwell,
+                initialMapId: RpgWorldMapId.EchoWell,
                 overrideTileSlices: new Sprite[] { null }))
             {
                 boot.Driver.Facade.BountyAndSupply.AddSaltSilver(40);
@@ -126,7 +128,7 @@ namespace Rpg.Tests.Editor
                 var storage = new RejectableStorage();
                 var manager = new RpgMapSaveSlotManager(storage);
                 using (var boot = new RpgMapSceneBootstrapper(
-                    initialMapId: RpgWorldMapId.Soundwell,
+                    initialMapId: RpgWorldMapId.EchoWell,
                     overrideTileSlices: new Sprite[] { null }))
                 {
                     boot.Driver.Facade.BountyAndSupply.AddSaltSilver(40);
@@ -169,7 +171,7 @@ namespace Rpg.Tests.Editor
             var storage = new RpgMapInMemorySaveSlotStorage();
             var manager = new RpgMapSaveSlotManager(storage);
             using (var boot = new RpgMapSceneBootstrapper(
-                initialMapId: RpgWorldMapId.Soundwell,
+                initialMapId: RpgWorldMapId.EchoWell,
                 overrideTileSlices: new Sprite[] { null }))
             {
                 const RpgMapSaveSlotId manual = RpgMapSaveSlotId.Slot1;
@@ -253,14 +255,14 @@ namespace Rpg.Tests.Editor
             Assert.IsFalse(manager.TryFindMostRecentValidSlot(out _));
 
             using (var boot = new RpgMapSceneBootstrapper(
-                initialMapId: RpgWorldMapId.Soundwell,
+                initialMapId: RpgWorldMapId.EchoWell,
                 overrideTileSlices: new Sprite[] { null }))
             {
                 boot.Driver.Facade.BountyAndSupply.AddSaltSilver(95);
                 Assert.IsTrue(manager.TryAutoSave(boot, out RpgMapSaveSlotSummary autoSum, out string err), err);
                 Assert.IsTrue(autoSum.IsOccupied);
                 Assert.IsFalse(autoSum.IsCorrupted);
-                Assert.AreEqual(RpgWorldMapId.Soundwell, autoSum.MapId);
+                Assert.AreEqual(RpgWorldMapId.EchoWell, autoSum.MapId);
                 Assert.AreEqual(95, autoSum.SaltSilverBalance);
                 Assert.AreEqual("2026-11-23T08:00:00Z", autoSum.SavedAtUtcIso);
 
@@ -289,15 +291,15 @@ namespace Rpg.Tests.Editor
                 Assert.IsFalse(manager.TryCopySlot(RpgMapSaveSlotId.Slot1, RpgMapSaveSlotId.Slot1, out _));
             }
 
-            // Restore AutoSave into a fresh bootstrapper -> returns to Soundwell with 95 Salt-Silver.
+            // Restore AutoSave into a fresh bootstrapper -> returns to EchoWell with 95 Salt-Silver.
             using (var restored = new RpgMapSceneBootstrapper(
                 initialMapId: RpgWorldMapId.MineCamp,
                 overrideTileSlices: new Sprite[] { null }))
             {
                 Assert.IsTrue(manager.TryLoadSlot(
                     restored, RpgMapSaveSlotId.AutoSave, out RpgMapSaveSlotSummary loaded, out string err), err);
-                Assert.AreEqual(RpgWorldMapId.Soundwell, loaded.MapId);
-                Assert.AreEqual(RpgWorldMapId.Soundwell, restored.Driver.Facade.CurrentMapId);
+                Assert.AreEqual(RpgWorldMapId.EchoWell, loaded.MapId);
+                Assert.AreEqual(RpgWorldMapId.EchoWell, restored.Driver.Facade.CurrentMapId);
                 Assert.AreEqual(95, restored.Driver.Facade.BountyAndSupply.SaltSilverBalance);
             }
 
@@ -315,7 +317,7 @@ namespace Rpg.Tests.Editor
             var manager = new RpgMapSaveSlotManager(storage, () => clock);
 
             using (var boot = new RpgMapSceneBootstrapper(
-                initialMapId: RpgWorldMapId.Soundwell,
+                initialMapId: RpgWorldMapId.EchoWell,
                 overrideTileSlices: new Sprite[] { null }))
             {
                 boot.Driver.Facade.BountyAndSupply.AddSaltSilver(10);
@@ -355,7 +357,7 @@ namespace Rpg.Tests.Editor
             string autoKey = RpgMapSaveSlotManager.GetStorageKey(RpgMapSaveSlotId.AutoSave);
 
             using (var boot = new RpgMapSceneBootstrapper(
-                initialMapId: RpgWorldMapId.Soundwell,
+                initialMapId: RpgWorldMapId.EchoWell,
                 overrideTileSlices: new Sprite[] { null }))
             {
                 boot.Driver.Facade.BountyAndSupply.AddSaltSilver(95);
@@ -390,7 +392,7 @@ namespace Rpg.Tests.Editor
             string key = RpgMapSaveSlotManager.GetStorageKey(damaged);
 
             using (var boot = new RpgMapSceneBootstrapper(
-                initialMapId: RpgWorldMapId.Soundwell,
+                initialMapId: RpgWorldMapId.EchoWell,
                 overrideTileSlices: new Sprite[] { null }))
             {
                 boot.Driver.Facade.BountyAndSupply.AddSaltSilver(42);

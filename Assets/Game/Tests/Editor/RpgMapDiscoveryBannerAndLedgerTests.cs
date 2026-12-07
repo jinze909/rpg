@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -63,10 +63,10 @@ namespace Rpg.Tests.Editor
             Assert.That(empty.DiscoveredMarkers, Is.Zero);
             Assert.That(empty.CompletionPercent, Is.Zero);
 
-            var soundwellBridge = new RpgWorldOrkExplorationBridge(RpgWorldMapId.Soundwell, read, write);
-            Assert.That(soundwellBridge.UpdatePlayerPosition(new Vector2(224f, 672f)), Is.EqualTo(1));
-            Assert.That(soundwellBridge.TryTriggerDangerZoneEncounter("sw.sunken-drain", new Vector2(680f, 640f)), Is.True);
-            Assert.That(soundwellBridge.TryResolveDangerZoneVictory("sw.sunken-drain", true, out _), Is.True);
+            var echoWellBridge = new RpgWorldOrkExplorationBridge(RpgWorldMapId.EchoWell, read, write);
+            Assert.That(echoWellBridge.UpdatePlayerPosition(new Vector2(224f, 672f)), Is.EqualTo(1));
+            Assert.That(echoWellBridge.TryTriggerDangerZoneEncounter("sw.sunken-drain", new Vector2(680f, 640f)), Is.True);
+            Assert.That(echoWellBridge.TryResolveDangerZoneVictory("sw.sunken-drain", true, out _), Is.True);
 
             RpgMapGlobalProgress after = RpgMapLedgerSummary.Capture(read);
             Assert.That(after.DiscoveredMarkers, Is.EqualTo(2));
@@ -87,7 +87,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(banner.Enqueue("bad", "", float.NaN), Is.False);
 
                 Assert.That(RpgWorldLandmarkCatalog.TryGetMarker(
-                    RpgWorldMapId.Soundwell, "sw.entry-shaft", out RpgMapLandmarkMarker entry), Is.True);
+                    RpgWorldMapId.EchoWell, "sw.entry-shaft", out RpgMapLandmarkMarker entry), Is.True);
                 Assert.That(banner.EnqueueLandmarkDiscovered(entry), Is.True);
                 Assert.That(banner.EnqueueQuestCompleted(new RpgLandmarkQuestRewardResult(
                     "q.sw.clear-drain-grate", "清理沉降排水栅", RpgLandmarkQuestState.Completed,

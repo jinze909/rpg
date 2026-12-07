@@ -1,6 +1,6 @@
 using System;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 
 namespace Rpg.Tests.Editor
@@ -12,10 +12,10 @@ namespace Rpg.Tests.Editor
         {
             var root = new GameObject("Roster discrepancy view");
             M04RosterReconciliationView view = null;
-            string savedLanguage = SoundwellUiLocalization.Language;
+            string savedLanguage = RpgUiLocalization.Language;
             try
             {
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                 var ledger = new M04RosterLedger();
                 ledger.AddEntry("roll-01", "Memorial listed person", M04RosterStatus.ListedDead);
 
@@ -49,7 +49,7 @@ namespace Rpg.Tests.Editor
             finally
             {
                 view?.Dispose();
-                SoundwellUiLocalization.SetLanguage(savedLanguage);
+                RpgUiLocalization.SetLanguage(savedLanguage);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }
@@ -59,10 +59,10 @@ namespace Rpg.Tests.Editor
         {
             var root = new GameObject("Roster correction booking view");
             M04RosterReconciliationView view = null;
-            string savedLanguage = SoundwellUiLocalization.Language;
+            string savedLanguage = RpgUiLocalization.Language;
             try
             {
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                 var ledger = new M04RosterLedger();
                 ledger.AddEntry("roll-01", "Survivor on dead roll", M04RosterStatus.ListedDead);
                 view = new M04RosterReconciliationView(
@@ -81,7 +81,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(ledger.GetEntry("roll-01").Status,
                     Is.EqualTo(M04RosterStatus.ConfirmedAtDock));
 
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 Assert.That(view.BookButton.interactable, Is.False);
                 Assert.That(view.SelectedDetails.text, Does.Contain("预约铺位"));
                 view.ResolveRollButton.onClick.Invoke();
@@ -94,7 +94,7 @@ namespace Rpg.Tests.Editor
             finally
             {
                 view?.Dispose();
-                SoundwellUiLocalization.SetLanguage(savedLanguage);
+                RpgUiLocalization.SetLanguage(savedLanguage);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }
@@ -104,10 +104,10 @@ namespace Rpg.Tests.Editor
         {
             var root = new GameObject("M04 confirmed dock summary");
             M04RosterReconciliationView view = null;
-            string savedLanguage = SoundwellUiLocalization.Language;
+            string savedLanguage = RpgUiLocalization.Language;
             try
             {
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                 var ledger = new M04RosterLedger();
                 ledger.AddEntry("dock-1", "First confirmed returnee",
                     M04RosterStatus.ConfirmedAtDock);
@@ -134,7 +134,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(view.Summary.text, Does.Contain("booked berths: 0/1"));
                 Assert.That(view.Summary.text, Does.Contain("Declined: 1"));
 
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 Assert.That(view.Summary.text, Does.Contain("码头已核：2"));
                 Assert.That(view.Summary.text, Does.Contain("尚未占铺位：1"));
                 Assert.That(view.Summary.text, Does.Contain("放弃本趟：1"));
@@ -155,7 +155,7 @@ namespace Rpg.Tests.Editor
             finally
             {
                 view?.Dispose();
-                SoundwellUiLocalization.SetLanguage(savedLanguage);
+                RpgUiLocalization.SetLanguage(savedLanguage);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }
@@ -206,10 +206,10 @@ namespace Rpg.Tests.Editor
         {
             var root = new GameObject("Roster capacity reduction view");
             M04RosterReconciliationView view = null;
-            string previousLanguage = SoundwellUiLocalization.Language;
+            string previousLanguage = RpgUiLocalization.Language;
             try
             {
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                 var ledger = new M04RosterLedger();
                 ledger.AddEntry("dock-01", "Confirmed 1", M04RosterStatus.ConfirmedAtDock);
                 ledger.AddEntry("dock-02", "Confirmed 2", M04RosterStatus.ConfirmedAtDock);
@@ -228,9 +228,9 @@ namespace Rpg.Tests.Editor
                 view.SetVerifiedBerths(1);
                 Assert.That(view.Summary.text, Does.Contain("2/1"));
                 Assert.That(view.Summary.text, Does.Contain("Overbooked: unbook 1 berth before finishing."));
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 Assert.That(view.Summary.text, Does.Contain("铺位不足：请先取消 1 个占位"));
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                 Assert.That(view.FinishButton.interactable, Is.False);
                 view.FinishButton.onClick.Invoke();
                 Assert.That(completed, Is.Zero,
@@ -252,7 +252,7 @@ namespace Rpg.Tests.Editor
             finally
             {
                 view?.Dispose();
-                SoundwellUiLocalization.SetLanguage(previousLanguage);
+                RpgUiLocalization.SetLanguage(previousLanguage);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }
@@ -301,10 +301,10 @@ namespace Rpg.Tests.Editor
         {
             var root = new GameObject("Roster undo decline view");
             M04RosterReconciliationView view = null;
-            string savedLanguage = SoundwellUiLocalization.Language;
+            string savedLanguage = RpgUiLocalization.Language;
             try
             {
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                 var ledger = new M04RosterLedger();
                 ledger.AddEntry("dock-a", "First returnee", M04RosterStatus.ConfirmedAtDock);
                 ledger.AddEntry("dock-b", "Second returnee", M04RosterStatus.ConfirmedAtDock);
@@ -323,7 +323,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(ledger.BookedCount, Is.EqualTo(1));
                 view.PrevButton.onClick.Invoke();
 
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 Assert.That(view.UnbookButton.GetComponentInChildren<UnityEngine.UI.Text>().text,
                     Is.EqualTo("撤销放弃"));
                 view.UnbookButton.onClick.Invoke();
@@ -338,7 +338,7 @@ namespace Rpg.Tests.Editor
             finally
             {
                 view?.Dispose();
-                SoundwellUiLocalization.SetLanguage(savedLanguage);
+                RpgUiLocalization.SetLanguage(savedLanguage);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }
@@ -348,10 +348,10 @@ namespace Rpg.Tests.Editor
         {
             var root = new GameObject("Roster locale view");
             M04RosterReconciliationView view = null;
-            string savedLanguage = SoundwellUiLocalization.Language;
+            string savedLanguage = RpgUiLocalization.Language;
             try
             {
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                 var ledger = new M04RosterLedger();
                 ledger.AddEntry("roll-01", "Listed person", M04RosterStatus.ListedDead);
                 ledger.MarkConfirmedAtDock("roll-01");
@@ -362,23 +362,23 @@ namespace Rpg.Tests.Editor
                 var canvas = root.GetComponentInChildren<Canvas>();
                 var paper = canvas.transform.Find("M04 roster reconciliation canvas panel/" +
                     "M04 roster reconciliation canvas paper").GetComponent<UnityEngine.UI.Image>();
-                Assert.That(paper.color, Is.EqualTo(SoundwellUiTheme.DialogueBoxColor));
-                Assert.That(view.Summary.color, Is.EqualTo(SoundwellUiTheme.DefaultPaperColor));
-                Assert.That(view.SelectedDetails.color, Is.EqualTo(SoundwellUiTheme.DefaultPaperColor));
+                Assert.That(paper.color, Is.EqualTo(RpgUiTheme.DialogueBoxColor));
+                Assert.That(view.Summary.color, Is.EqualTo(RpgUiTheme.DefaultPaperColor));
+                Assert.That(view.SelectedDetails.color, Is.EqualTo(RpgUiTheme.DefaultPaperColor));
                 Assert.That(view.Summary.text, Does.Contain("pending dead-roll discrepancies: 1"));
                 Assert.That(view.SelectedDetails.text, Does.Contain("Confirmed at dock"));
-                SoundwellSmokeHost.CaptureStoryCanvas(canvas, "m04-roster-dark-readiness-en");
+                EchoWellSmokeHost.CaptureStoryCanvas(canvas, "m04-roster-dark-readiness-en");
 
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 Assert.That(view.Summary.text, Does.Contain("待更正阵亡差异：1"));
                 Assert.That(view.SelectedDetails.text, Does.Contain("码头已核实"));
-                SoundwellSmokeHost.CaptureStoryCanvas(canvas, "m04-roster-dark-readiness-zh");
+                EchoWellSmokeHost.CaptureStoryCanvas(canvas, "m04-roster-dark-readiness-zh");
                 Assert.That(view.FinishButton.interactable, Is.False);
             }
             finally
             {
                 view?.Dispose();
-                SoundwellUiLocalization.SetLanguage(savedLanguage);
+                RpgUiLocalization.SetLanguage(savedLanguage);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }
@@ -499,10 +499,10 @@ namespace Rpg.Tests.Editor
         {
             var root = new GameObject("Roster empty view");
             M04RosterReconciliationView view = null;
-            string savedLanguage = SoundwellUiLocalization.Language;
+            string savedLanguage = RpgUiLocalization.Language;
             try
             {
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                 var ledger = new M04RosterLedger();
                 int finished = 0;
 
@@ -525,7 +525,7 @@ namespace Rpg.Tests.Editor
             finally
             {
                 view?.Dispose();
-                SoundwellUiLocalization.SetLanguage(savedLanguage);
+                RpgUiLocalization.SetLanguage(savedLanguage);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }
@@ -535,10 +535,10 @@ namespace Rpg.Tests.Editor
         {
             var root = new GameObject("M04 roster destroyed canvas");
             M04RosterReconciliationView view = null;
-            string savedLanguage = SoundwellUiLocalization.Language;
+            string savedLanguage = RpgUiLocalization.Language;
             try
             {
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                 var ledger = new M04RosterLedger();
                 ledger.AddEntry("dock-1", "Verified dockside returnee",
                     M04RosterStatus.ConfirmedAtDock);
@@ -550,19 +550,19 @@ namespace Rpg.Tests.Editor
                 root = null;
 
                 Assert.DoesNotThrow(() =>
-                    SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese));
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese));
                 Assert.DoesNotThrow(() => view.LayoutForViewportAspect(9f / 16f));
                 Assert.DoesNotThrow(() => view.Refresh());
                 Assert.DoesNotThrow(() => view.Dispose());
                 Assert.DoesNotThrow(() =>
-                    SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English));
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.English));
                 Assert.That(ledger.TotalConfirmedAtDockCount, Is.EqualTo(1),
                     "Scene teardown must never change the factual roster.");
             }
             finally
             {
                 view?.Dispose();
-                SoundwellUiLocalization.SetLanguage(savedLanguage);
+                RpgUiLocalization.SetLanguage(savedLanguage);
                 if (root != null)
                     UnityEngine.Object.DestroyImmediate(root);
             }

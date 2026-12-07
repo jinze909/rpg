@@ -1,6 +1,6 @@
 using System;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 
 namespace Rpg.Tests.Editor
 {
@@ -37,9 +37,9 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
-        public void SoundwellAcousticBreakTracker_RejectsNegativeMomentumCostAndUndefinedAction()
+        public void EchoWellAcousticBreakTracker_RejectsNegativeMomentumCostAndUndefinedAction()
         {
-            var tracker = new SoundwellAcousticBreakTracker(startingMomentum: 1);
+            var tracker = new EchoWellAcousticBreakTracker(startingMomentum: 1);
             Assert.That(tracker.ApplyAcousticCounter(CombatLockKind.WetClothMuffle, momentumCost: -1), Is.False);
             Assert.That(tracker.ApplyAcousticCounter((CombatLockKind)999, momentumCost: 0), Is.False);
             Assert.That(tracker.AcousticLocks.RemainingLocks, Is.EqualTo(2));

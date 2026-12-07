@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 
 namespace Rpg.Tests.Editor
@@ -23,7 +23,7 @@ namespace Rpg.Tests.Editor
             driver.FollowCamera = camera;
             try
             {
-                driver.Initialize(RpgWorldMapId.Soundwell);
+                driver.Initialize(RpgWorldMapId.EchoWell);
                 var host = driver.Facade.Session.Host;
                 bool closeEnough = host.TryPlaceAtWalkablePosition(new Vector2(224.5f, 672.5f));
                 for (int y = -2; y <= 2 && !closeEnough; y++)

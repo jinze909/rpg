@@ -1,5 +1,5 @@
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 
 namespace Rpg.Tests.Editor
@@ -13,8 +13,8 @@ namespace Rpg.Tests.Editor
         public void SetUp()
         {
             root = new GameObject("MinimapLifecycleRoot");
-            hud = RpgLargeMapMinimapAndBeaconHud.BuildForSoundwell(
-                root.transform, SoundwellLargeMapLayout.Build());
+            hud = RpgLargeMapMinimapAndBeaconHud.BuildForEchoWell(
+                root.transform, EchoWellLargeMapLayout.Build());
         }
 
         [TearDown]
@@ -54,7 +54,7 @@ namespace Rpg.Tests.Editor
             UnityEngine.Object.DestroyImmediate(hud.TitleLabel.gameObject);
 
             Assert.That(hud.IsDisposed, Is.True);
-            Assert.That(hud.SetBeaconCompleted("soundwell.bell", true), Is.False);
+            Assert.That(hud.SetBeaconCompleted("echo-well.bell", true), Is.False);
             Assert.DoesNotThrow(() => hud.UpdateThreatMarker(new Vector2(12f, 12f), visible: true));
             Assert.That(tex == null, Is.True);
         }

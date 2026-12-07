@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 
 namespace Rpg.Tests.Editor
@@ -43,11 +43,11 @@ namespace Rpg.Tests.Editor
             SeedVerifiedM05Arrival(values);
             Func<string, int> read = Reader(values);
             Action<string, int> write = (key, value) => values[key] = value;
-            string previousLanguage = SoundwellUiLocalization.Language;
+            string previousLanguage = RpgUiLocalization.Language;
             M06MineCampReconView view = null;
             try
             {
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 Assert.That(M06MineCampReconSession.TryLoad(read, out var session), Is.True);
                 int callbacks = 0;
                 view = new M06MineCampReconView(root.transform, M06MineCampLead.MineTunnelAndPump, lead =>
@@ -69,7 +69,7 @@ namespace Rpg.Tests.Editor
             finally
             {
                 view?.Dispose();
-                SoundwellUiLocalization.SetLanguage(previousLanguage);
+                RpgUiLocalization.SetLanguage(previousLanguage);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }
@@ -78,20 +78,20 @@ namespace Rpg.Tests.Editor
         public void BottomPanelStaysInSafeRegionAndSupportsLocaleAndAspectSwitches()
         {
             var root = new GameObject("M06 recon view layout");
-            string previousLanguage = SoundwellUiLocalization.Language;
+            string previousLanguage = RpgUiLocalization.Language;
             M06MineCampReconView view = null;
             try
             {
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                 view = new M06MineCampReconView(root.transform, M06MineCampLead.GuardPatrol, _ => { });
                 Assert.That(view.Panel.anchorMin.y, Is.EqualTo(0f));
                 Assert.That(view.Panel.anchorMax.y, Is.EqualTo(0f));
                 Assert.That(view.Panel.sizeDelta.y, Is.LessThan(220f));
-                Assert.That(view.Panel.sizeDelta.x, Is.LessThan(SoundwellUiTheme.ReferenceWidth));
+                Assert.That(view.Panel.sizeDelta.x, Is.LessThan(RpgUiTheme.ReferenceWidth));
                 Assert.That(view.Heading.text, Does.Contain("RED SALT MINE CAMP"));
                 Assert.That(view.Summary.text, Does.Contain("20 minutes"));
 
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 Assert.That(view.Heading.text, Does.Contain("赤盐矿营侦察"));
                 Assert.That(view.Summary.text, Does.Contain("二十分钟"));
 
@@ -102,7 +102,7 @@ namespace Rpg.Tests.Editor
             finally
             {
                 view?.Dispose();
-                SoundwellUiLocalization.SetLanguage(previousLanguage);
+                RpgUiLocalization.SetLanguage(previousLanguage);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }
@@ -183,13 +183,13 @@ namespace Rpg.Tests.Editor
             string fishFryer, string boy, string guard, string camp)
         {
             var root = new GameObject("M06 recon nameplate " + language);
-            string previousLanguage = SoundwellUiLocalization.Language;
+            string previousLanguage = RpgUiLocalization.Language;
             M06MineCampReconView patrol = null;
             M06MineCampReconView ledger = null;
             try
             {
-                SoundwellUiLocalization.SetLanguage(language == "zh"
-                    ? SoundwellUiLocalization.Chinese : SoundwellUiLocalization.English);
+                RpgUiLocalization.SetLanguage(language == "zh"
+                    ? RpgUiLocalization.Chinese : RpgUiLocalization.English);
                 patrol = new M06MineCampReconView(root.transform, M06MineCampLead.GuardPatrol, _ => { });
                 Assert.That(patrol.Pager.SpeakerPages, Is.True);
                 Assert.That(patrol.Heading.text, Does.Contain(camp), "A lead opens on what you see.");
@@ -207,7 +207,7 @@ namespace Rpg.Tests.Editor
             {
                 patrol?.Dispose();
                 ledger?.Dispose();
-                SoundwellUiLocalization.SetLanguage(previousLanguage);
+                RpgUiLocalization.SetLanguage(previousLanguage);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }

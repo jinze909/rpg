@@ -5,7 +5,7 @@ using System.Linq;
 using GamingIsLove.Makinom;
 using GamingIsLove.ORKFramework;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -38,16 +38,16 @@ namespace Rpg.Tests.Editor
         private static IEnumerator OpenVisibleRoleEncounter(Action<OrkRoleEncounter> receive)
         {
             yield return Wait(() => Maki.Initialized && ORK.Initialized, "framework startup");
-            var entry = UnityEngine.Object.FindFirstObjectByType<SoundwellEntrance>();
+            var entry = UnityEngine.Object.FindFirstObjectByType<RpgTitleEntrance>();
             Assert.That(entry, Is.Not.Null);
             // The title offers no trial button; enter through the developer
             // entry that replaced it, which still requests the role encounter.
             Assert.That(entry.GetComponentsInChildren<UnityEngine.UI.Button>(true)
-                .Any(value => value.name == "Enter Soundwell button"), Is.False,
-                "The title must not offer the developer Soundwell trial.");
+                .Any(value => value.name == "Enter EchoWell button"), Is.False,
+                "The title must not offer the developer EchoWell trial.");
             Assert.That(entry.OpenDevTrial(), Is.Not.Null,
-                "The developer entry must start loading the Soundwell role encounter.");
-            Assert.That(SoundwellEntrance.RoleEncounterRequested, Is.True,
+                "The developer entry must start loading the EchoWell role encounter.");
+            Assert.That(RpgTitleEntrance.RoleEncounterRequested, Is.True,
                 "The developer entry must request the role encounter, not the prototype.");
             OrkRoleEncounter encounter = null;
             yield return Wait(() =>
@@ -58,7 +58,7 @@ namespace Rpg.Tests.Editor
                     encounter.Party.Members.Count == 3 && encounter.View != null;
             }, "the visible entry must start a fully initialized ORK role encounter");
             Assert.That(encounter, Is.Not.Null, "The visible entry must retain the live encounter.");
-            Assert.That(SoundwellEntrance.RoleEncounterRequested, Is.False,
+            Assert.That(RpgTitleEntrance.RoleEncounterRequested, Is.False,
                 "The selected encounter mode must be consumed at scene load.");
             Assert.That(encounter.Party.Members.Count, Is.EqualTo(3));
             Assert.That(encounter.Party.Beast.Status[1].GetValue(), Is.EqualTo(36));
@@ -79,7 +79,7 @@ namespace Rpg.Tests.Editor
                 InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
                 InputSystem.settings.updateMode = InputSettings.UpdateMode.ProcessEventsManually;
                 var keyboard = InputSystem.AddDevice<Keyboard>();
-                yield return SceneManager.LoadSceneAsync(SoundwellEntrance.BootstrapSceneName);
+                yield return SceneManager.LoadSceneAsync(RpgTitleEntrance.BootstrapSceneName);
                 yield return RunVisibleEntryExchange(input, keyboard);
             }
             finally
@@ -92,7 +92,7 @@ namespace Rpg.Tests.Editor
         {
             OrkRoleEncounter encounter = null;
             yield return OpenVisibleRoleEncounter(value => encounter = value);
-            bool zh = SoundwellUiLocalization.Language == SoundwellUiLocalization.Chinese;
+            bool zh = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
             yield return Wait(() => !string.IsNullOrEmpty(encounter.View.ThreatLabel.text),
                 "initialize the role HUD before capturing the live arena");
             Assert.That(encounter.PendingThreat, Is.EqualTo(OrkRoleEncounter.Threat.Gather));
@@ -224,7 +224,7 @@ namespace Rpg.Tests.Editor
             encounter.enabled = false;
             yield return WalkTheRescue(encounter, input, keyboard);
             Assert.That(OrkPartyBridge.RescueSettled, Is.True);
-            Assert.That(Maki.Game.Variables.GetInt(SoundwellSignalKeys.RescueKey), Is.EqualTo(1));
+            Assert.That(Maki.Game.Variables.GetInt(EchoWellSignalKeys.RescueKey), Is.EqualTo(1));
             LogAssert.NoUnexpectedReceived();
         }
 
@@ -232,7 +232,7 @@ namespace Rpg.Tests.Editor
             InputTestFixture input, Keyboard keyboard)
         {
             var rescue = encounter.Aftermath;
-            Assert.That(SceneManager.GetActiveScene().name, Is.EqualTo(SoundwellEntrance.SceneName));
+            Assert.That(SceneManager.GetActiveScene().name, Is.EqualTo(RpgTitleEntrance.SceneName));
             var members = encounter.Party.Members;
             int[] before = members.Select(member => member.Status[OrkPartyBridge.ExperienceStatus].GetValue()).ToArray();
             yield return PressInteraction(rescue, input, keyboard);
@@ -257,13 +257,13 @@ namespace Rpg.Tests.Editor
             int[] after = members.Select(member => member.Status[OrkPartyBridge.ExperienceStatus].GetValue()).ToArray();
             Assert.That(after, Is.EqualTo(before.Select(x => x + OrkPartyBridge.RescueExperience).ToArray()));
             yield return PressInteraction(rescue, input, keyboard);
-            yield return Wait(() => SceneManager.GetActiveScene().name == SoundwellEntrance.BootstrapSceneName,
+            yield return Wait(() => SceneManager.GetActiveScene().name == RpgTitleEntrance.BootstrapSceneName,
                 "return from the completed evacuation");
             Assert.That(members.Select(member => member.Status[OrkPartyBridge.ExperienceStatus].GetValue()).ToArray(),
                 Is.EqualTo(after), "Leaving after the reward must never award it again.");
         }
 
-        private static IEnumerator WalkAxis(SoundwellRescueAftermath rescue, InputTestFixture input, Keyboard keyboard,
+        private static IEnumerator WalkAxis(EchoWellRescueAftermath rescue, InputTestFixture input, Keyboard keyboard,
             float target, bool horizontal)
         {
             float Coordinate() => horizontal ? rescue.Position.x : rescue.Position.y;
@@ -272,9 +272,9 @@ namespace Rpg.Tests.Editor
             input.Press(keyboard[direction]);
             InputSystem.Update();
             Assert.That(keyboard[direction].isPressed, Is.True, "The test keyboard must receive the move press.");
-            Assert.That(SoundwellInputAdapter.IsGameplayContextActive, Is.True,
+            Assert.That(RpgInputAdapter.IsGameplayContextActive, Is.True,
                 "Evacuation must enable the production gameplay action map.");
-            var movement = SoundwellInputAdapter.ReadGameplay();
+            var movement = RpgInputAdapter.ReadGameplay();
             Assert.That(movement.Movement.sqrMagnitude, Is.GreaterThan(0.8f),
                 "Movement must be read from the real gameplay action.");
             bool StillWalking() => (positive ? target - Coordinate() : Coordinate() - target) > 0.12f;
@@ -292,12 +292,12 @@ namespace Rpg.Tests.Editor
             yield return null;
         }
 
-        private static IEnumerator PressInteraction(SoundwellRescueAftermath rescue,
+        private static IEnumerator PressInteraction(EchoWellRescueAftermath rescue,
             InputTestFixture input, Keyboard keyboard)
         {
             input.Press(keyboard.eKey);
             InputSystem.Update();
-            SoundwellControlFrame controls = SoundwellInputAdapter.ReadGameplay();
+            RpgControlFrame controls = RpgInputAdapter.ReadGameplay();
             Assert.That(controls.Ring, Is.True, "The real Gameplay interaction must read the E press.");
             rescue.Tick(controls, 0f);
             input.Release(keyboard.eKey);
@@ -322,7 +322,7 @@ namespace Rpg.Tests.Editor
             Assert.That(beastRenderer.sprite, Is.SameAs(art.BeastWindup));
 
             int target = encounter.TargetIndex;
-            bool zh = SoundwellUiLocalization.Language == SoundwellUiLocalization.Chinese;
+            bool zh = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
             string lungeTarget = ExpectedRoleName(target, zh);
             var members = encounter.Party.Members;
             int[] before = members.Select(member =>
@@ -369,7 +369,7 @@ namespace Rpg.Tests.Editor
                 encounter.View.RetreatButton.interactable, "restore the queued pose and allow retreat");
             Assert.That(encounter.View.ThreatLabel.text, Is.EqualTo(ExpectedQueuedHowl(zh)));
             encounter.View.RetreatButton.onClick.Invoke();
-            yield return Wait(() => SceneManager.GetActiveScene().name == SoundwellEntrance.BootstrapSceneName,
+            yield return Wait(() => SceneManager.GetActiveScene().name == RpgTitleEntrance.BootstrapSceneName,
                 "return to Bootstrap after the real lunge");
             LogAssert.NoUnexpectedReceived();
         }
@@ -441,7 +441,7 @@ namespace Rpg.Tests.Editor
             Assert.That(sprite.pixelsPerUnit, Is.EqualTo(16));
             Assert.That(sprite.texture.filterMode, Is.EqualTo(FilterMode.Point));
             Assert.That(AssetDatabase.GetAssetPath(sprite),
-                Is.EqualTo("Assets/Game/Art/Soundwell/soundwell_rescue_action_frames.png"));
+                Is.EqualTo("Assets/Game/Art/EchoWell/echo_well_rescue_action_frames.png"));
         }
 
         private static void Capture(OrkRoleEncounter encounter, string name,
@@ -524,7 +524,7 @@ namespace Rpg.Tests.Editor
                     Array.Copy(world, y * arenaWidth, composed, (y + bottom) * width + left, arenaWidth);
                 frame.SetPixels32(composed);
                 frame.Apply();
-                const string folder = "artifacts/p0/soundwell";
+                const string folder = "artifacts/p0/trial";
                 Directory.CreateDirectory(folder);
                 File.WriteAllBytes(Path.Combine(folder, name + ".png"), frame.EncodeToPNG());
             }

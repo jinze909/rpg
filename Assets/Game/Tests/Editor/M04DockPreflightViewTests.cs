@@ -1,6 +1,6 @@
 using System;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -13,10 +13,10 @@ namespace Rpg.Tests.Editor
         {
             var root = new GameObject("M04 dock preflight");
             M04DockPreflightView view = null;
-            string previous = SoundwellUiLocalization.Language;
+            string previous = RpgUiLocalization.Language;
             try
             {
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                 int completions = 0;
                 view = new M04DockPreflightView(root.transform,
                     M03VoyageChoice.QiQueMerchant, () => completions++);
@@ -34,7 +34,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(view.Dialogue.text, Does.Contain("not a cast-off"));
                 var label = view.AdvanceButton.GetComponentInChildren<UnityEngine.UI.Text>();
                 Assert.That(label.text, Is.EqualTo("Finish reviewing the checklist"));
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 Assert.That(label.text, Is.EqualTo("读完清单"));
                 Assert.That(completions, Is.Zero);
                 view.AdvanceButton.onClick.Invoke();
@@ -46,7 +46,7 @@ namespace Rpg.Tests.Editor
             finally
             {
                 view?.Dispose();
-                SoundwellUiLocalization.SetLanguage(previous);
+                RpgUiLocalization.SetLanguage(previous);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }
@@ -63,11 +63,11 @@ namespace Rpg.Tests.Editor
         {
             var root = new GameObject("M04 dock preflight nameplate " + language);
             M04DockPreflightView view = null;
-            string previous = SoundwellUiLocalization.Language;
+            string previous = RpgUiLocalization.Language;
             try
             {
-                SoundwellUiLocalization.SetLanguage(language == "zh"
-                    ? SoundwellUiLocalization.Chinese : SoundwellUiLocalization.English);
+                RpgUiLocalization.SetLanguage(language == "zh"
+                    ? RpgUiLocalization.Chinese : RpgUiLocalization.English);
                 view = new M04DockPreflightView(root.transform,
                     M03VoyageChoice.QiQueMerchant, () => { });
                 Assert.That(view.Pager.SpeakerPages, Is.True);
@@ -89,7 +89,7 @@ namespace Rpg.Tests.Editor
             finally
             {
                 view?.Dispose();
-                SoundwellUiLocalization.SetLanguage(previous);
+                RpgUiLocalization.SetLanguage(previous);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }
@@ -172,14 +172,14 @@ namespace Rpg.Tests.Editor
         {
             var root = new GameObject("M04 dock locale test");
             M04DockPreflightView view = null;
-            string previous = SoundwellUiLocalization.Language;
+            string previous = RpgUiLocalization.Language;
             try
             {
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                 view = new M04DockPreflightView(root.transform,
                     M03VoyageChoice.MixedWithOfficial, () => { });
                 view.AdvanceButton.onClick.Invoke();
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 Assert.That(view.Stage, Is.EqualTo(M04DockPreflightStage.VerifyVoyageRoute));
                 Assert.That(view.Route, Is.EqualTo(M03VoyageChoice.MixedWithOfficial));
                 Assert.That(view.Dialogue.text, Does.Contain("混合航路"));
@@ -194,7 +194,7 @@ namespace Rpg.Tests.Editor
             finally
             {
                 view?.Dispose();
-                SoundwellUiLocalization.SetLanguage(previous);
+                RpgUiLocalization.SetLanguage(previous);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }

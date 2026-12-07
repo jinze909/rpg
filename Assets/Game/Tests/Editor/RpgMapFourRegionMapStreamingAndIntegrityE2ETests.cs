@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 
 namespace Rpg.Tests.Editor
@@ -114,12 +114,12 @@ namespace Rpg.Tests.Editor
             var issues = new List<RpgMapValidationIssue>();
 
             RpgMapIntegrityValidator.ValidateMakinomKeyHygiene(
-                "Soundwell", "rpg.return.world.e2e.sample01", seen, issues);
+                "EchoWell", "rpg.world.e2e.sample01", seen, issues);
             Assert.IsEmpty(issues);
 
             // Duplicate key
             RpgMapIntegrityValidator.ValidateMakinomKeyHygiene(
-                "RedSaltHarbor", "rpg.return.world.e2e.sample01", seen, issues);
+                "RedSaltHarbor", "rpg.world.e2e.sample01", seen, issues);
             Assert.AreEqual(1, issues.Count);
             Assert.AreEqual("KEY-DUP", issues[0].RuleId);
 
@@ -134,10 +134,10 @@ namespace Rpg.Tests.Editor
             string[] badKeys =
             {
                 "rpg.other.world.key",
-                "rpg.return.m00.rollcall",
-                "rpg.return.m16.epilogue",
-                "rpg.return.st01.theater",
-                "rpg.return.rc05.squad"
+                "rpg.story.m00.rollcall",
+                "rpg.story.m16.epilogue",
+                "rpg.story.st01.theater",
+                "rpg.story.rc05.squad"
             };
             for (int i = 0; i < badKeys.Length; i++)
             {

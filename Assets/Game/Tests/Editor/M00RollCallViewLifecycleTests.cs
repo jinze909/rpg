@@ -1,6 +1,6 @@
 using System;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 
 namespace Rpg.Tests.Editor
@@ -14,8 +14,8 @@ namespace Rpg.Tests.Editor
         [SetUp]
         public void SetUp()
         {
-            previousLanguage = SoundwellUiLocalization.Language;
-            SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+            previousLanguage = RpgUiLocalization.Language;
+            RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
             root = new GameObject("M00 roll call lifecycle root");
         }
 
@@ -25,7 +25,7 @@ namespace Rpg.Tests.Editor
             view?.Dispose();
             if (root != null)
                 UnityEngine.Object.DestroyImmediate(root);
-            SoundwellUiLocalization.SetLanguage(previousLanguage);
+            RpgUiLocalization.SetLanguage(previousLanguage);
         }
 
         [Test]

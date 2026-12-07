@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 
 namespace Rpg.Tests.Editor
@@ -16,7 +16,7 @@ namespace Rpg.Tests.Editor
             try
             {
                 warmupCtrl.Initialize(
-                    overrideMap: RpgWorldMapId.Soundwell,
+                    overrideMap: RpgWorldMapId.EchoWell,
                     saveStorage: new RpgMapInMemorySaveSlotStorage(),
                     overrideTileSlices: new Sprite[] { null });
                 warmupCtrl.MenuRouter.OpenModal(RpgMapModalKind.ExpeditionMilestones);
@@ -37,7 +37,7 @@ namespace Rpg.Tests.Editor
             try
             {
                 ctrl.Initialize(
-                    overrideMap: RpgWorldMapId.Soundwell,
+                    overrideMap: RpgWorldMapId.EchoWell,
                     saveStorage: new RpgMapInMemorySaveSlotStorage(),
                     overrideTileSlices: new Sprite[] { null });
 
@@ -75,7 +75,7 @@ namespace Rpg.Tests.Editor
                 var cartography = ctrl.MenuRouter.CartographyPanel;
                 Assert.IsFalse(milestones.IsVisible);
                 Assert.IsTrue(cartography.IsVisible);
-                Assert.AreEqual(RpgWorldMapId.Soundwell, cartography.SelectedMapId);
+                Assert.AreEqual(RpgWorldMapId.EchoWell, cartography.SelectedMapId);
                 Assert.IsTrue(cartography.HasCurrentMapCartographyPreview);
                 StringAssert.Contains("【堪舆里程碑】", cartography.CartographyPreviewSummaryZh);
                 StringAssert.Contains("【四境声望总览】", cartography.WorldReputationSummaryZh);

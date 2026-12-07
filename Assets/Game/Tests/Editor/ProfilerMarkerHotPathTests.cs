@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Reflection;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using Unity.Profiling;
 
 namespace Rpg.Tests.Editor
@@ -25,8 +25,8 @@ namespace Rpg.Tests.Editor
             (typeof(LinchaoSquareWorld), "DecorativeWindowBatchMarker", "Rpg.LinchaoSquareWorld.BuildDecorativeWindowBatch"),
             (typeof(LinchaoSquareWorld), "SetTimeOfDayMarker", "Rpg.LinchaoSquareWorld.SetTimeOfDay"),
             (typeof(RpgLargeMapExplorerController), "StepMovementMarker", "Rpg.RpgLargeMapExplorerController.StepMovement"),
-            (typeof(SoundwellDialoguePager), "SyncMarker", "Rpg.SoundwellDialoguePager.Sync"),
-            (typeof(SoundwellDialoguePager), "PaginateMarker", "Rpg.SoundwellDialoguePager.Paginate"),
+            (typeof(RpgDialoguePager), "SyncMarker", "Rpg.RpgDialoguePager.Sync"),
+            (typeof(RpgDialoguePager), "PaginateMarker", "Rpg.RpgDialoguePager.Paginate"),
             (typeof(RpgMapPlayModeController), "StepWorldFrameMarker", "Rpg.RpgMapPlayModeController.StepWorldFrame"),
             (typeof(RpgMapPlayModeController), "RefreshExplorationHudMarker", "Rpg.RpgMapPlayModeController.RefreshExplorationHud"),
             (typeof(RpgMapStatusOverlayHud), "ReadCompletionSummaryMarker", "Rpg.RpgMapStatusOverlayHud.ReadCompletionSummary"),
@@ -52,7 +52,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(names.Add(name), Is.True, "Duplicate marker name " + name);
 
                 // The marker string itself is the contract the Profiler shows.
-                string source = File.ReadAllText("Assets/Game/Soundwell/" + owner.Name + ".cs");
+                string source = File.ReadAllText(Directory.GetFiles("Assets/Game/Runtime", owner.Name + ".cs", SearchOption.AllDirectories)[0]);
                 Assert.That(source, Does.Contain("new ProfilerMarker(\"" + name + "\")"),
                     owner.Name + " must declare the marker " + name);
                 Assert.That(source, Does.Contain(fieldName + ".Auto()"),

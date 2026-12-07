@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 
 namespace Rpg.Tests.Editor
 {
@@ -40,7 +40,7 @@ namespace Rpg.Tests.Editor
                 for (int i = 0; i < dossiers.Count; i++)
                 {
                     RpgMapDangerZoneDossier d = dossiers[i];
-                    Assert.IsTrue(d.CodexMakinomKey.StartsWith("rpg.return.world.codex.threat.", StringComparison.Ordinal));
+                    Assert.IsTrue(d.CodexMakinomKey.StartsWith("rpg.world.codex.threat.", StringComparison.Ordinal));
                     Assert.AreEqual(spec.MapId, d.Profile.MapId);
                 }
             }
@@ -59,18 +59,18 @@ namespace Rpg.Tests.Editor
                 (k, v) => store[k] = v,
                 d => totalBonus += d.Profile.CodexStudySilverBonus);
 
-            RpgMapLayout soundwell = RpgMapLayout.Build(RpgWorldMapId.Soundwell);
-            List<RpgMapDangerZoneDossier> dossiers = codex.BuildMapDossiers(soundwell);
+            RpgMapLayout echoWell = RpgMapLayout.Build(RpgWorldMapId.EchoWell);
+            List<RpgMapDangerZoneDossier> dossiers = codex.BuildMapDossiers(echoWell);
             string markerId = dossiers[0].MarkerId;
 
             Assert.IsFalse(codex.IsStudied(markerId));
-            Assert.IsTrue(codex.TryRecordDangerZoneStudied(RpgWorldMapId.Soundwell, markerId, out RpgMapDangerZoneDossier first));
+            Assert.IsTrue(codex.TryRecordDangerZoneStudied(RpgWorldMapId.EchoWell, markerId, out RpgMapDangerZoneDossier first));
             Assert.IsTrue(first.IsStudied);
             Assert.IsTrue(codex.IsStudied(markerId));
             Assert.AreEqual(first.Profile.CodexStudySilverBonus, totalBonus);
 
             // Second call is idempotent
-            Assert.IsFalse(codex.TryRecordDangerZoneStudied(RpgWorldMapId.Soundwell, markerId, out _));
+            Assert.IsFalse(codex.TryRecordDangerZoneStudied(RpgWorldMapId.EchoWell, markerId, out _));
             Assert.AreEqual(first.Profile.CodexStudySilverBonus, totalBonus);
             Assert.AreEqual(1, store[RpgMapThreatCodexService.CodexKey(markerId)]);
         }
@@ -83,7 +83,7 @@ namespace Rpg.Tests.Editor
             int rewards = 0;
             var codex = new RpgMapThreatCodexService(read,
                 (k, v) => store[k] = v, _ => rewards++);
-            var map = RpgMapLayout.Build(RpgWorldMapId.Soundwell);
+            var map = RpgMapLayout.Build(RpgWorldMapId.EchoWell);
             var danger = codex.BuildMapDossiers(map)[0];
             string ordinaryMarker = null;
             foreach (var marker in map.Markers)
@@ -123,8 +123,8 @@ namespace Rpg.Tests.Editor
                 Func<string, int> read = k => store.TryGetValue(k, out int v) ? v : 0;
                 var catalog = new RpgMapThreatCodexService();
                 var first = catalog.BuildMapDossiers(RpgMapLayout.Build(spec.MapId))[0];
-                var otherMap = spec.MapId == RpgWorldMapId.Soundwell
-                    ? RpgWorldMapId.RedSaltHarbor : RpgWorldMapId.Soundwell;
+                var otherMap = spec.MapId == RpgWorldMapId.EchoWell
+                    ? RpgWorldMapId.RedSaltHarbor : RpgWorldMapId.EchoWell;
                 var next = catalog.BuildMapDossiers(RpgMapLayout.Build(otherMap))[0];
                 int writes = 0, rewards = 0, silver = 0;
                 bool failWrite = true, readAttempted = false;
@@ -194,10 +194,10 @@ namespace Rpg.Tests.Editor
             Assert.AreEqual(0, nullSummary.TotalDossiers);
             Assert.AreEqual(0, codex.FilterDossiers(null).Count);
 
-            RpgMapLayout soundwell = RpgMapLayout.Build(RpgWorldMapId.Soundwell);
-            List<RpgMapDangerZoneDossier> all = codex.BuildMapDossiers(soundwell);
-            RpgMapCodexSummary before = codex.BuildMapCodexSummary(soundwell);
-            Assert.AreEqual(RpgWorldMapId.Soundwell, before.MapId);
+            RpgMapLayout echoWell = RpgMapLayout.Build(RpgWorldMapId.EchoWell);
+            List<RpgMapDangerZoneDossier> all = codex.BuildMapDossiers(echoWell);
+            RpgMapCodexSummary before = codex.BuildMapCodexSummary(echoWell);
+            Assert.AreEqual(RpgWorldMapId.EchoWell, before.MapId);
             Assert.AreEqual(all.Count, before.TotalDossiers);
             Assert.AreEqual(0, before.StudiedCount);
             Assert.AreEqual(all.Count, before.UnstudiedCount);
@@ -209,7 +209,7 @@ namespace Rpg.Tests.Editor
 
             // Filter by tier matching first dossier.
             RpgMapThreatTier targetTier = all[0].Profile.Tier;
-            List<RpgMapDangerZoneDossier> tierMatches = codex.FilterDossiers(soundwell, unstudiedOnly: true, tierFilter: targetTier);
+            List<RpgMapDangerZoneDossier> tierMatches = codex.FilterDossiers(echoWell, unstudiedOnly: true, tierFilter: targetTier);
             Assert.Greater(tierMatches.Count, 0);
             for (int i = 0; i < tierMatches.Count; i++)
             {
@@ -218,20 +218,20 @@ namespace Rpg.Tests.Editor
             }
 
             // Study first dossier -> unstudied count and remaining silver drop accurately.
-            Assert.IsTrue(codex.TryRecordDangerZoneStudied(RpgWorldMapId.Soundwell, all[0].MarkerId, out RpgMapDangerZoneDossier studiedFirst));
-            RpgMapCodexSummary afterOne = codex.BuildMapCodexSummary(soundwell);
+            Assert.IsTrue(codex.TryRecordDangerZoneStudied(RpgWorldMapId.EchoWell, all[0].MarkerId, out RpgMapDangerZoneDossier studiedFirst));
+            RpgMapCodexSummary afterOne = codex.BuildMapCodexSummary(echoWell);
             Assert.AreEqual(1, afterOne.StudiedCount);
             Assert.AreEqual(all.Count - 1, afterOne.UnstudiedCount);
             Assert.AreEqual(before.RemainingStudySilverBonus - studiedFirst.Profile.CodexStudySilverBonus, afterOne.RemainingStudySilverBonus);
-            Assert.AreEqual(all.Count - 1, codex.FilterDossiers(soundwell, unstudiedOnly: true).Count);
+            Assert.AreEqual(all.Count - 1, codex.FilterDossiers(echoWell, unstudiedOnly: true).Count);
 
             // Study remaining dossiers -> complete summary banner, 0 remaining silver.
             for (int i = 1; i < all.Count; i++)
             {
-                codex.TryRecordDangerZoneStudied(RpgWorldMapId.Soundwell, all[i].MarkerId, out _);
+                codex.TryRecordDangerZoneStudied(RpgWorldMapId.EchoWell, all[i].MarkerId, out _);
             }
 
-            RpgMapCodexSummary completed = codex.BuildMapCodexSummary(soundwell);
+            RpgMapCodexSummary completed = codex.BuildMapCodexSummary(echoWell);
             Assert.AreEqual(all.Count, completed.StudiedCount);
             Assert.AreEqual(0, completed.UnstudiedCount);
             Assert.AreEqual(0, completed.RemainingStudySilverBonus);

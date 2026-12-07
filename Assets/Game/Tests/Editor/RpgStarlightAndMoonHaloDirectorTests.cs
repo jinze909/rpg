@@ -1,5 +1,5 @@
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -66,7 +66,7 @@ namespace Rpg.Tests.Editor
 
                 Color clearNightHalo = director.GetMoonHaloColor(0);
 
-                director.Show(RpgNightSkyPreset.SoundwellAmberMoon, 0.9f);
+                director.Show(RpgNightSkyPreset.EchoWellAmberMoon, 0.9f);
                 director.Step(0.2f);
                 Color amberHalo = director.GetMoonHaloColor(0);
                 Assert.AreNotEqual(clearNightHalo.r, amberHalo.r);
@@ -84,7 +84,7 @@ namespace Rpg.Tests.Editor
         {
             using (var director = new RpgStarlightAndMoonHaloDirector())
             {
-                director.Show(RpgNightSkyPreset.SoundwellAmberMoon, 1f);
+                director.Show(RpgNightSkyPreset.EchoWellAmberMoon, 1f);
                 for (int i = 0; i < 4; i++)
                 {
                     director.Step(0.2f);

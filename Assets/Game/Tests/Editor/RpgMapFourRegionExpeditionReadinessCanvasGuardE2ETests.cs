@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -17,7 +17,7 @@ namespace Rpg.Tests.Editor
             foreach (RpgExpandedMapSpec spec in specs)
             {
                 RpgWorldMapId targetMap = spec.MapId == RpgWorldMapId.MineCamp
-                    ? RpgWorldMapId.Soundwell
+                    ? RpgWorldMapId.EchoWell
                     : RpgWorldMapId.MineCamp;
 
                 var root = new GameObject("ReadinessCanvasGuard_" + spec.MapId);

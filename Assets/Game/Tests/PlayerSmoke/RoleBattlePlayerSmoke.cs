@@ -15,7 +15,7 @@ using UnityEngine.InputSystem.UI;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
-namespace Rpg.Soundwell
+namespace Rpg.Runtime
 {
     internal sealed class RoleBattlePlayerSmoke : MonoBehaviour
     {
@@ -81,8 +81,8 @@ namespace Rpg.Soundwell
                 yield return null;
             // The title offers no trial button; this developer run uses the
             // explicit dev entry (the launcher passes -rpg-dev-trial).
-            Require(GameObject.Find("Enter Soundwell button") == null &&
-                    GameObject.Find("Soundwell formation toggle") == null,
+            Require(GameObject.Find("Enter EchoWell button") == null &&
+                    GameObject.Find("EchoWell formation toggle") == null,
                 "The title must not show the developer trial or formation controls.");
             RequireDevTrialEntry();
 
@@ -186,7 +186,7 @@ namespace Rpg.Soundwell
             while (!encounter.View.RetreatButton.IsInteractable()) yield return null;
             yield return Click(encounter.View.RetreatButton);
             Require(!callout.IsBannerVisible, "A retreat must clear the encounter callout.");
-            while (SceneManager.GetActiveScene().name != SoundwellEntrance.BootstrapSceneName)
+            while (SceneManager.GetActiveScene().name != RpgTitleEntrance.BootstrapSceneName)
                 yield return null;
             Debug.Log($"RPG_ROLE_BATTLE_VALIDATED {width}x{height} lungeDamage={before[threatened] - wounded[threatened]} " +
                 $"cancelledHowlDamage=0 singleHeavyDamage={damage}");
@@ -324,7 +324,7 @@ namespace Rpg.Soundwell
             while (!encounter.View.RetreatButton.IsInteractable())
                 yield return null;
             yield return Click(encounter.View.RetreatButton);
-            while (SceneManager.GetActiveScene().name != SoundwellEntrance.BootstrapSceneName)
+            while (SceneManager.GetActiveScene().name != RpgTitleEntrance.BootstrapSceneName)
                 yield return null;
             Require(!warning.IsWarningActive, "The critical warning must clear on retreat.");
             Require(healEffects.ActiveBurstCount == 0, "A support aura must not survive retreat.");
@@ -333,10 +333,10 @@ namespace Rpg.Soundwell
 
         private void RequireDevTrialEntry()
         {
-            var entrance = FindAnyObjectByType<SoundwellEntrance>();
-            Require(entrance != null && SoundwellEntrance.DevTrialEntryEnabled,
+            var entrance = FindAnyObjectByType<RpgTitleEntrance>();
+            Require(entrance != null && RpgTitleEntrance.DevTrialEntryEnabled,
                 "The Player regression must enable the explicit dev trial entry.");
-            Require(entrance.OpenDevTrial() != null && SoundwellEntrance.RoleEncounterRequested,
+            Require(entrance.OpenDevTrial() != null && RpgTitleEntrance.RoleEncounterRequested,
                 "The dev entry must request the role encounter at " + stage);
         }
 

@@ -1,6 +1,6 @@
 using System;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 
 namespace Rpg.Tests.Editor
@@ -47,7 +47,7 @@ namespace Rpg.Tests.Editor
             Assert.Throws<ArgumentNullException>(() =>
                 RpgMapExpeditionReadinessService.EvaluateReadiness(null));
             Assert.Throws<ArgumentNullException>(() =>
-                RpgMapExpeditionReadinessService.EvaluateReadinessForMap(null, RpgWorldMapId.Soundwell));
+                RpgMapExpeditionReadinessService.EvaluateReadinessForMap(null, RpgWorldMapId.EchoWell));
 
             var specs = RpgExpandedWorldScale.AllSpecs;
             Assert.That(specs.Count, Is.EqualTo(4));

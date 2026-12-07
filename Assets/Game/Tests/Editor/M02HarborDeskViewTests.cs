@@ -1,6 +1,6 @@
 using System;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 
 namespace Rpg.Tests.Editor
@@ -14,8 +14,8 @@ namespace Rpg.Tests.Editor
         [SetUp]
         public void SetUp()
         {
-            previousLanguage = SoundwellUiLocalization.Language;
-            SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+            previousLanguage = RpgUiLocalization.Language;
+            RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
             root = new GameObject("M02 harbor desk test root");
         }
 
@@ -25,7 +25,7 @@ namespace Rpg.Tests.Editor
             view?.Dispose();
             if (root != null)
                 UnityEngine.Object.DestroyImmediate(root);
-            SoundwellUiLocalization.SetLanguage(previousLanguage);
+            RpgUiLocalization.SetLanguage(previousLanguage);
         }
 
         [Test]
@@ -70,7 +70,7 @@ namespace Rpg.Tests.Editor
             var shipQuestion = view.GetActionButton(1);
             var label = shipQuestion.GetComponentInChildren<UnityEngine.UI.Text>();
             Assert.That(label.text, Is.EqualTo("\"Qi Que says she has a ship.\""));
-            SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+            RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
             Assert.That(label.text, Is.EqualTo("“祁雀说她有条船。”"));
             view.GetActionButton(0).onClick.Invoke();
             view.GetActionButton(2).onClick.Invoke();
@@ -79,7 +79,7 @@ namespace Rpg.Tests.Editor
             Assert.That(view.Dialogue.text, Does.Not.Contain("船贷"));
             shipQuestion.onClick.Invoke();
             Assert.That(view.Dialogue.text, Does.Contain("祁雀的船贷").And.Contain("下个月初五"));
-            SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+            RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
             Assert.That(view.Dialogue.text, Does.Contain("ship loan").And.Contain("fifth of next month"));
             view.LayoutForViewportAspect(9f / 16f);
             view.LayoutForViewportAspect(32f / 9f);
@@ -111,7 +111,7 @@ namespace Rpg.Tests.Editor
             Assert.That(view.PreferredFocusTarget, Is.SameAs(view.GetActionButton(3)));
             view.GetActionButton(3).onClick.Invoke();
             Assert.That(view.PreferredFocusTarget, Is.SameAs(view.LeaveButton));
-            SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+            RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
             Assert.That(view.GetActionButton(2)
                 .GetComponentInChildren<UnityEngine.UI.Text>().text,
                 Does.Contain("（已谈）"));
@@ -167,7 +167,7 @@ namespace Rpg.Tests.Editor
             view = new M02HarborDeskView(root.transform,
                 M01PensionChoice.RequestMissingReturnReview, _ => calls++);
             view.Dispose();
-            SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+            RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
             Assert.That(calls, Is.Zero);
         }
 
@@ -183,7 +183,7 @@ namespace Rpg.Tests.Editor
             Assert.That(view.PreferredFocusTarget, Is.Null);
             Assert.DoesNotThrow(() => view.LayoutForViewportAspect(9f / 16f));
             Assert.DoesNotThrow(() =>
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese));
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese));
             Assert.DoesNotThrow(() => view.Dispose());
         }
 

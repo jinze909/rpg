@@ -1,6 +1,6 @@
 using System;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 
 namespace Rpg.Tests.Editor
@@ -11,7 +11,7 @@ namespace Rpg.Tests.Editor
         public void NullTrackerConstructorsThrowBeforeCreatingCanvasOrSubscribingLocalization()
         {
             var root = new GameObject("LockBreakHudCtorLeakRoot");
-            string prevLang = SoundwellUiLocalization.Language;
+            string prevLang = RpgUiLocalization.Language;
             try
             {
                 Assert.Throws<ArgumentNullException>(() =>
@@ -20,18 +20,18 @@ namespace Rpg.Tests.Editor
                     "Failed S00 constructor must not leak an orphaned HUD canvas.");
 
                 Assert.Throws<ArgumentNullException>(() =>
-                    new CombatLockBreakHudView(root.transform, (SoundwellAcousticBreakTracker)null));
+                    new CombatLockBreakHudView(root.transform, (EchoWellAcousticBreakTracker)null));
                 Assert.That(root.transform.childCount, Is.Zero,
-                    "Failed Soundwell constructor must not leak an orphaned HUD canvas.");
+                    "Failed EchoWell constructor must not leak an orphaned HUD canvas.");
 
                 // Switching localization after failed constructions must stay clean.
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 Assert.That(root.transform.childCount, Is.Zero);
             }
             finally
             {
-                SoundwellUiLocalization.SetLanguage(prevLang);
+                RpgUiLocalization.SetLanguage(prevLang);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }

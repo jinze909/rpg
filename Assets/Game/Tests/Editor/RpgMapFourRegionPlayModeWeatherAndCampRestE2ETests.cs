@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -137,11 +137,11 @@ namespace Rpg.Tests.Editor
             {
                 var host = new GameObject("AmbientClock_" + spec.MapId);
                 var ctrl = host.AddComponent<RpgMapPlayModeController>();
-                string previousLanguage = SoundwellUiLocalization.Language;
+                string previousLanguage = RpgUiLocalization.Language;
                 try
                 {
-                    SoundwellUiLocalization.SetLanguage(chinese
-                        ? SoundwellUiLocalization.Chinese : SoundwellUiLocalization.English);
+                    RpgUiLocalization.SetLanguage(chinese
+                        ? RpgUiLocalization.Chinese : RpgUiLocalization.English);
                     ctrl.Initialize(overrideMap: spec.MapId,
                         saveStorage: new RpgMapInMemorySaveSlotStorage(),
                         overrideTileSlices: new Sprite[] { null });
@@ -177,7 +177,7 @@ namespace Rpg.Tests.Editor
                 {
                     ctrl.Shutdown();
                     Object.DestroyImmediate(host);
-                    SoundwellUiLocalization.SetLanguage(previousLanguage);
+                    RpgUiLocalization.SetLanguage(previousLanguage);
                 }
             }
         }
@@ -196,7 +196,7 @@ namespace Rpg.Tests.Editor
             camera.transform.position = new Vector3(0f, 0f, -10f);
             try
             {
-                ctrl.Initialize(overrideMap: RpgWorldMapId.Soundwell, followCamera: camera,
+                ctrl.Initialize(overrideMap: RpgWorldMapId.EchoWell, followCamera: camera,
                     saveStorage: new RpgMapInMemorySaveSlotStorage());
                 Assert.That(ctrl.MenuRouter.OpenModal(RpgMapModalKind.WorldAtlas), Is.True);
                 ctrl.MenuRouter.CloseAll();

@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 
 namespace Rpg.Tests.Editor
@@ -9,7 +9,7 @@ namespace Rpg.Tests.Editor
     /// Four-region E2E regression tests for RpgMapExplorationHost covering
     /// oversized finite movement input normalization, non-finite input rejection,
     /// walkable vs. out-of-bounds placement guards, and leak-free disposal across
-    /// Soundwell, RedSaltHarbor, WhitewaterCrossing, and MineCamp.
+    /// EchoWell, RedSaltHarbor, WhitewaterCrossing, and MineCamp.
     /// </summary>
     public sealed class RpgMapFourRegionExplorationHostMovementAndPlacementE2ETests
     {

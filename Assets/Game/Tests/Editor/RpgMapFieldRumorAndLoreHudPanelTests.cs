@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -11,7 +11,7 @@ namespace Rpg.Tests.Editor
         [Test]
         public void AllFourRegions_RumorAndLoreUseBundledChineseFontForDiscoveredAndUnknownEntries()
         {
-            Font font = Resources.Load<Font>("Soundwell/Fonts/SoundwellChinese");
+            Font font = Resources.Load<Font>("Fonts/RpgCjk");
             Assert.IsNotNull(font);
             foreach (var spec in RpgExpandedWorldScale.AllSpecs)
             {
@@ -46,7 +46,7 @@ namespace Rpg.Tests.Editor
                                 hasUnknownEntry |= label.text.StartsWith("[未打听]") || label.text.StartsWith("[未勘察]");
                             }
                             Assert.IsTrue(hasDiscoveredEntry && hasUnknownEntry, spec.MapId + ":" + tab);
-                            SoundwellSmokeHost.CaptureStoryCanvas(canvas, "map-rumor-lore-" + spec.MapId + "-" + tab + "-zh");
+                            EchoWellSmokeHost.CaptureStoryCanvas(canvas, "map-rumor-lore-" + spec.MapId + "-" + tab + "-zh");
                         }
                     }
                 }
@@ -64,13 +64,13 @@ namespace Rpg.Tests.Editor
             try
             {
                 using (var boot = new RpgMapSceneBootstrapper(
-                    initialMapId: RpgWorldMapId.Soundwell,
+                    initialMapId: RpgWorldMapId.EchoWell,
                     overrideTileSlices: new Sprite[] { null }))
                 using (var panel = new RpgMapFieldRumorAndLoreHudPanel(root.transform, boot))
                 {
                     var facade = boot.Driver.Facade;
                     var tracker = facade.Session.Host.Tracker;
-                    var npc = RpgMapLivingWorldCatalog.GetFieldNpcs(RpgWorldMapId.Soundwell)[0];
+                    var npc = RpgMapLivingWorldCatalog.GetFieldNpcs(RpgWorldMapId.EchoWell)[0];
                     Assert.IsTrue(facade.ActivityDirector.LivingWorld.TryTalkToNearbyNpc(
                         new Vector2(npc.Tile.x + 0.5f, npc.Tile.y + 0.5f), 4f,
                         out _, out _, out _));
@@ -130,13 +130,13 @@ namespace Rpg.Tests.Editor
             try
             {
                 using (var boot = new RpgMapSceneBootstrapper(
-                    initialMapId: RpgWorldMapId.Soundwell,
+                    initialMapId: RpgWorldMapId.EchoWell,
                     overrideTileSlices: new Sprite[] { null }))
                 using (var panel = new RpgMapFieldRumorAndLoreHudPanel(root.transform, boot))
                 {
                     var facade = boot.Driver.Facade;
                     var tracker = facade.Session.Host.Tracker;
-                    var npc = RpgMapLivingWorldCatalog.GetFieldNpcs(RpgWorldMapId.Soundwell)[0];
+                    var npc = RpgMapLivingWorldCatalog.GetFieldNpcs(RpgWorldMapId.EchoWell)[0];
                     UnityEngine.UI.Button FindButton(string path) => root.transform
                         .Find("MapFieldRumorAndLoreHudPanel/RumorLoreModalBox/" + path)
                         .GetComponent<UnityEngine.UI.Button>();
@@ -224,7 +224,7 @@ namespace Rpg.Tests.Editor
             {
                 // Warm up one-time UGUI/font caches before steady-state leak baseline.
                 using (var warmupBoot = new RpgMapSceneBootstrapper(
-                    initialMapId: RpgWorldMapId.Soundwell,
+                    initialMapId: RpgWorldMapId.EchoWell,
                     overrideTileSlices: new Sprite[] { null }))
                 using (var warmupPanel = new RpgMapFieldRumorAndLoreHudPanel(root.transform, warmupBoot))
                 {
@@ -237,7 +237,7 @@ namespace Rpg.Tests.Editor
                 int spriteBefore = Resources.FindObjectsOfTypeAll<Sprite>().Length;
 
                 using (var boot = new RpgMapSceneBootstrapper(
-                    initialMapId: RpgWorldMapId.Soundwell,
+                    initialMapId: RpgWorldMapId.EchoWell,
                     overrideTileSlices: new Sprite[] { null }))
                 using (var panel = new RpgMapFieldRumorAndLoreHudPanel(root.transform, boot))
                 {
@@ -257,7 +257,7 @@ namespace Rpg.Tests.Editor
                     Assert.IsFalse(string.IsNullOrEmpty(panel.NearestUndiscoveredLabelZh));
 
                     IReadOnlyList<RpgFieldNpcDef> npcs =
-                        RpgMapLivingWorldCatalog.GetFieldNpcs(RpgWorldMapId.Soundwell);
+                        RpgMapLivingWorldCatalog.GetFieldNpcs(RpgWorldMapId.EchoWell);
                     RpgFieldNpcDef firstNpc = npcs[0];
 
                     // Unheard rumor cannot be tracked yet.
@@ -303,7 +303,7 @@ namespace Rpg.Tests.Editor
                     Assert.IsFalse(string.IsNullOrEmpty(panel.NearestUndiscoveredLabelZh));
 
                     IReadOnlyList<RpgStorySpotDef> spots =
-                        RpgMapLivingWorldCatalog.GetStorySpots(RpgWorldMapId.Soundwell);
+                        RpgMapLivingWorldCatalog.GetStorySpots(RpgWorldMapId.EchoWell);
                     RpgStorySpotDef targetSpot = spots[0];
                     for (int i = 0; i < spots.Count; i++)
                     {

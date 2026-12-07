@@ -1,5 +1,5 @@
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -14,8 +14,8 @@ namespace Rpg.Tests.Editor
         [SetUp]
         public void SetUp()
         {
-            _previousLanguage = SoundwellUiLocalization.Language;
-            SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+            _previousLanguage = RpgUiLocalization.Language;
+            RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
             _host = new GameObject("BossBreakMeterTestHost");
             _director = _host.AddComponent<RpgBossBreakMeterDirector>();
         }
@@ -33,8 +33,8 @@ namespace Rpg.Tests.Editor
                 UnityEngine.Object.DestroyImmediate(_host);
             }
 
-            SoundwellUiLocalization.SetLanguage(
-                string.IsNullOrEmpty(_previousLanguage) ? SoundwellUiLocalization.Chinese : _previousLanguage);
+            RpgUiLocalization.SetLanguage(
+                string.IsNullOrEmpty(_previousLanguage) ? RpgUiLocalization.Chinese : _previousLanguage);
         }
 
         [Test]
@@ -67,7 +67,7 @@ namespace Rpg.Tests.Editor
         [Test]
         public void ShieldBreakAndLocalization_SwitchCleanlyWithoutMixingLanguages()
         {
-            SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+            RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
             _director.SetShields(2, 3);
             Assert.That(_director.StatusLabelText, Is.EqualTo("架势"));
 
@@ -76,7 +76,7 @@ namespace Rpg.Tests.Editor
             Assert.That(_director.BreakFlashRemaining, Is.GreaterThan(0f));
             Assert.That(_director.StatusLabelText, Is.EqualTo("破防"));
 
-            SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+            RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
             _director.StepMeter(0.10f, 1280f);
             Assert.That(_director.StatusLabelText, Is.EqualTo("BROKEN"));
 

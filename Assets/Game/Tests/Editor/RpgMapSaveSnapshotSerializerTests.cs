@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 
 namespace Rpg.Tests.Editor
@@ -13,11 +13,11 @@ namespace Rpg.Tests.Editor
         {
             var sourceStore = new Dictionary<string, int>(StringComparer.Ordinal)
             {
-                ["rpg.return.world.cache.sw_c03"] = 1,
-                ["rpg.return.world.supply.salt_silver_balance"] = 145,
-                ["rpg.return.world.codex.threat.sw.echo-pit"] = 1,
-                ["rpg.return.m04.fog_focus"] = 1,
-                ["rpg.return.st03.bathhouse"] = 1
+                ["rpg.world.cache.sw_c03"] = 1,
+                ["rpg.world.supply.salt_silver_balance"] = 145,
+                ["rpg.world.codex.threat.sw.echo-pit"] = 1,
+                ["rpg.story.m04.fog_focus"] = 1,
+                ["rpg.story.st03.bathhouse"] = 1
             };
 
             var sourceAtmo = new RpgMapWeatherAndTimeOfDayService(initialMinutes: 1140f, initialDay: 4);
@@ -33,7 +33,7 @@ namespace Rpg.Tests.Editor
             Assert.AreEqual(3, captured.worldIntFlags.Count);
             for (int i = 0; i < captured.worldIntFlags.Count; i++)
             {
-                Assert.IsTrue(captured.worldIntFlags[i].key.StartsWith("rpg.return.world.", StringComparison.Ordinal));
+                Assert.IsTrue(captured.worldIntFlags[i].key.StartsWith("rpg.world.", StringComparison.Ordinal));
             }
 
             string json = RpgMapSaveSnapshotSerializer.Serialize(captured);
@@ -47,9 +47,9 @@ namespace Rpg.Tests.Editor
             Assert.AreEqual((int)RpgWorldMapId.RedSaltHarbor, restored.activeMapId);
             Assert.AreEqual(1700.5f, restored.playerTileX, 0.01f);
             Assert.AreEqual(1260.25f, restored.playerTileY, 0.01f);
-            Assert.AreEqual(1, targetStore["rpg.return.world.cache.sw_c03"]);
-            Assert.AreEqual(145, targetStore["rpg.return.world.supply.salt_silver_balance"]);
-            Assert.IsFalse(targetStore.ContainsKey("rpg.return.m04.fog_focus"));
+            Assert.AreEqual(1, targetStore["rpg.world.cache.sw_c03"]);
+            Assert.AreEqual(145, targetStore["rpg.world.supply.salt_silver_balance"]);
+            Assert.IsFalse(targetStore.ContainsKey("rpg.story.m04.fog_focus"));
             Assert.AreEqual(4, targetAtmo.DayCount);
             Assert.AreEqual(1140f, targetAtmo.TimeOfDayMinutes, 0.05f);
             Assert.AreEqual(RpgMapWeatherKind.GaleStorm, targetAtmo.GetWeather(RpgWorldMapId.RedSaltHarbor));
@@ -60,11 +60,11 @@ namespace Rpg.Tests.Editor
         {
             var store = new Dictionary<string, int>
             {
-                ["rpg.return.world.supply.salt_silver_balance"] = 50
+                ["rpg.world.supply.salt_silver_balance"] = 50
             };
             var atmosphere = new RpgMapWeatherAndTimeOfDayService();
             var snap = RpgMapSaveSnapshotSerializer.Capture(
-                RpgWorldMapId.Soundwell, new Vector2(100f, 200f), store, atmosphere);
+                RpgWorldMapId.EchoWell, new Vector2(100f, 200f), store, atmosphere);
             string canonical = RpgMapSaveSnapshotSerializer.Serialize(snap);
             Assert.IsTrue(RpgMapSaveSnapshotSerializer.TryDeserialize(canonical, out _, out string error), error);
 
@@ -96,11 +96,11 @@ namespace Rpg.Tests.Editor
         {
             var store = new Dictionary<string, int>(StringComparer.Ordinal)
             {
-                ["rpg.return.world.supply.salt_silver_balance"] = 50
+                ["rpg.world.supply.salt_silver_balance"] = 50
             };
 
             RpgMapSaveSnapshot snap = RpgMapSaveSnapshotSerializer.Capture(
-                RpgWorldMapId.Soundwell, new Vector2(100f, 200f), store);
+                RpgWorldMapId.EchoWell, new Vector2(100f, 200f), store);
             string json = RpgMapSaveSnapshotSerializer.Serialize(snap);
 
             // Tamper with salt silver balance without updating checksum

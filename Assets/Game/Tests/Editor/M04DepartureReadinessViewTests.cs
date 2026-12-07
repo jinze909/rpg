@@ -1,6 +1,6 @@
 using System;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -33,8 +33,8 @@ namespace Rpg.Tests.Editor
                 Assert.That(view.BackButton.interactable, Is.True);
                 var page = view.Details.transform.parent.Find("M04 departure readiness canvas paper");
                 Assert.That(page, Is.Not.Null);
-                Assert.That(page.GetComponent<Image>().color, Is.EqualTo(SoundwellUiTheme.DialogueBoxColor));
-                Assert.That(view.Details.color, Is.EqualTo(SoundwellUiTheme.DefaultPaperColor));
+                Assert.That(page.GetComponent<Image>().color, Is.EqualTo(RpgUiTheme.DialogueBoxColor));
+                Assert.That(view.Details.color, Is.EqualTo(RpgUiTheme.DefaultPaperColor));
                 Assert.That(view.ConfirmButton.image.color.grayscale, Is.LessThan(0.35f),
                     "Before any focus transition, the button itself must not be white.");
                 Assert.That(view.BackButton.colors.selectedColor, Is.Not.EqualTo(view.BackButton.colors.normalColor));
@@ -60,10 +60,10 @@ namespace Rpg.Tests.Editor
         {
             var root = new GameObject("Partially ready departure");
             M04DepartureReadinessView view = null;
-            string previousLanguage = SoundwellUiLocalization.Language;
+            string previousLanguage = RpgUiLocalization.Language;
             try
             {
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                 var noStamp = Plan(true, stamped: false);
                 view = new M04DepartureReadinessView(root.transform, noStamp,
                     _ => Assert.Fail("Incomplete official passage cannot depart."), () => { });
@@ -77,7 +77,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(view.Details.text, Does.Contain("Tender: Inspected tender"));
                 Assert.That(view.Details.text, Does.Contain("Landing receiver: Named landing receiver"));
 
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 Assert.That(view.Details.text, Does.Contain("官方航路缺少有效的登记批准"));
                 Assert.That(view.Details.text, Does.Contain("已经核实的准备："));
                 Assert.That(view.Details.text, Does.Contain("船只：Inspected hull"));
@@ -91,7 +91,7 @@ namespace Rpg.Tests.Editor
             finally
             {
                 view?.Dispose();
-                SoundwellUiLocalization.SetLanguage(previousLanguage);
+                RpgUiLocalization.SetLanguage(previousLanguage);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }
@@ -140,10 +140,10 @@ namespace Rpg.Tests.Editor
         {
             var root = new GameObject("M04 readiness confirmed copy");
             M04DepartureReadinessView view = null;
-            string savedLanguage = SoundwellUiLocalization.Language;
+            string savedLanguage = RpgUiLocalization.Language;
             try
             {
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                 var ready = Plan(true);
                 int writes = 0;
                 view = new M04DepartureReadinessView(root.transform, ready,
@@ -163,7 +163,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(view.ConfirmButton.GetComponentInChildren<UnityEngine.UI.Text>(true).text,
                     Is.EqualTo("Readiness confirmed"));
 
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 Assert.That(view.Details.text, Does.Contain("本航次启航准备已经确认"));
                 Assert.That(view.Details.text, Does.Contain("船还没有离岸"));
                 Assert.That(view.Details.text, Does.Not.Contain("可以合上账本"));
@@ -175,7 +175,7 @@ namespace Rpg.Tests.Editor
             finally
             {
                 view?.Dispose();
-                SoundwellUiLocalization.SetLanguage(savedLanguage);
+                RpgUiLocalization.SetLanguage(savedLanguage);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }
@@ -291,28 +291,28 @@ namespace Rpg.Tests.Editor
         {
             var root = new GameObject("Readiness language");
             M04DepartureReadinessView view = null;
-            string savedLanguage = SoundwellUiLocalization.Language;
+            string savedLanguage = RpgUiLocalization.Language;
             try
             {
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                 var blocked = Plan(false, stamped: false);
                 int accepted = 0;
                 view = new M04DepartureReadinessView(root.transform, blocked,
                     _ => accepted++, () => { });
                 Assert.That(view.Details.text, Does.Contain("No confirmed vessel"));
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 Assert.That(view.Details.text, Does.Contain("尚无核实的船只"));
                 Assert.That(view.ConfirmButton.interactable, Is.False);
                 view.ConfirmButton.onClick.Invoke();
                 Assert.That(accepted, Is.Zero);
                 Assert.That(blocked.DepartureConfirmed, Is.False);
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                 Assert.That(view.Details.text, Does.Contain("No confirmed vessel"));
             }
             finally
             {
                 view?.Dispose();
-                SoundwellUiLocalization.SetLanguage(savedLanguage);
+                RpgUiLocalization.SetLanguage(savedLanguage);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }
@@ -322,15 +322,15 @@ namespace Rpg.Tests.Editor
         {
             var root = new GameObject("Readiness translated resources");
             M04DepartureReadinessView view = null;
-            string savedLanguage = SoundwellUiLocalization.Language;
+            string savedLanguage = RpgUiLocalization.Language;
             try
             {
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                 var manifest = Plan(true);
                 view = new M04DepartureReadinessView(root.transform, manifest,
                     _ => { }, () => { });
                 Assert.That(view.Details.text, Does.Contain("Vessel: Inspected hull"));
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 Assert.That(view.Details.text, Does.Contain("船只：Inspected hull"));
                 Assert.That(view.Details.text, Does.Contain("领航：Confirmed pilot"));
                 Assert.That(view.Details.text, Does.Contain("登岸接应：Named landing receiver"));
@@ -340,7 +340,7 @@ namespace Rpg.Tests.Editor
             finally
             {
                 view?.Dispose();
-                SoundwellUiLocalization.SetLanguage(savedLanguage);
+                RpgUiLocalization.SetLanguage(savedLanguage);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }
@@ -452,7 +452,7 @@ namespace Rpg.Tests.Editor
         {
             var root = new GameObject("Readiness partial child unload");
             M04DepartureReadinessView view = null;
-            string savedLanguage = SoundwellUiLocalization.Language;
+            string savedLanguage = RpgUiLocalization.Language;
             try
             {
                 var ready = Plan(true);
@@ -464,10 +464,10 @@ namespace Rpg.Tests.Editor
                 var oldBack = view.BackButton.onClick;
                 UnityEngine.Object.DestroyImmediate(view.Details.gameObject);
 
-                SoundwellUiLocalization.SetLanguage(
-                    savedLanguage == SoundwellUiLocalization.Chinese
-                        ? SoundwellUiLocalization.English
-                        : SoundwellUiLocalization.Chinese);
+                RpgUiLocalization.SetLanguage(
+                    savedLanguage == RpgUiLocalization.Chinese
+                        ? RpgUiLocalization.English
+                        : RpgUiLocalization.Chinese);
                 Assert.DoesNotThrow(() => view.Refresh());
                 Assert.DoesNotThrow(() => view.LayoutForViewportAspect(32f / 9f));
                 oldConfirm.Invoke();
@@ -479,7 +479,7 @@ namespace Rpg.Tests.Editor
             finally
             {
                 view?.Dispose();
-                SoundwellUiLocalization.SetLanguage(savedLanguage);
+                RpgUiLocalization.SetLanguage(savedLanguage);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }
@@ -489,10 +489,10 @@ namespace Rpg.Tests.Editor
         {
             var root = new GameObject("Readiness destroyed");
             M04DepartureReadinessView view = null;
-            string savedLanguage = SoundwellUiLocalization.Language;
+            string savedLanguage = RpgUiLocalization.Language;
             try
             {
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                 view = new M04DepartureReadinessView(root.transform, Plan(true),
                     _ => { }, () => { });
 
@@ -500,16 +500,16 @@ namespace Rpg.Tests.Editor
                 root = null;
 
                 Assert.DoesNotThrow(() =>
-                    SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese));
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese));
                 Assert.DoesNotThrow(() => view.LayoutForViewportAspect(9f / 16f));
                 Assert.DoesNotThrow(() => view.Dispose());
                 Assert.DoesNotThrow(() =>
-                    SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English));
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.English));
             }
             finally
             {
                 view?.Dispose();
-                SoundwellUiLocalization.SetLanguage(savedLanguage);
+                RpgUiLocalization.SetLanguage(savedLanguage);
                 if (root != null)
                     UnityEngine.Object.DestroyImmediate(root);
             }

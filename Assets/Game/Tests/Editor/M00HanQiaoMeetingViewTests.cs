@@ -1,6 +1,6 @@
 using System;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -15,8 +15,8 @@ namespace Rpg.Tests.Editor
         [SetUp]
         public void SetUp()
         {
-            priorLanguage = SoundwellUiLocalization.Language;
-            SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+            priorLanguage = RpgUiLocalization.Language;
+            RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
             root = new GameObject("M00 Han Qiao meeting view test");
         }
 
@@ -26,7 +26,7 @@ namespace Rpg.Tests.Editor
             view?.Dispose();
             if (root != null)
                 UnityEngine.Object.DestroyImmediate(root);
-            SoundwellUiLocalization.SetLanguage(priorLanguage);
+            RpgUiLocalization.SetLanguage(priorLanguage);
         }
 
         [Test]
@@ -107,7 +107,7 @@ namespace Rpg.Tests.Editor
             M00HanQiaoMeetingSequence sequence = Begun();
             view = new M00HanQiaoMeetingView(root.transform, sequence, null);
 
-            SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+            RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
             Assert.That(view.HeadingText.text, Is.EqualTo("石碑后的小屋"));
             Assert.That(view.GetChoiceButton(2).GetComponentInChildren<Text>(true).text,
                 Is.EqualTo("沈砾呢？"));
@@ -115,7 +115,7 @@ namespace Rpg.Tests.Editor
 
             view.GetChoiceButton(0).onClick.Invoke();
             Assert.That(view.DialogueText.text, Does.Contain("四十一个"));
-            SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+            RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
             Assert.That(view.DialogueText.text, Does.Contain("Forty-one"));
             Assert.That(sequence.OpeningChoice,
                 Is.EqualTo(M00HanQiaoOpeningChoice.QuestionTheReport));
@@ -128,10 +128,10 @@ namespace Rpg.Tests.Editor
             UnityEngine.Object.DestroyImmediate(root);
             root = null;
             Assert.DoesNotThrow(() =>
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese));
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese));
             view.Dispose();
             Assert.DoesNotThrow(() =>
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English));
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English));
         }
 
         [Test]
@@ -144,7 +144,7 @@ namespace Rpg.Tests.Editor
                 var scene = new GameObject("Destroyed Han Qiao meeting scene");
                 try
                 {
-                    SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                     var sequence = Begun();
                     int saved = 0;
                     int ransomCue = 0;
@@ -158,14 +158,14 @@ namespace Rpg.Tests.Editor
 
                     if (layoutFirst)
                         Assert.DoesNotThrow(() => view.LayoutForViewportAspect(9f / 16f));
-                    Assert.DoesNotThrow(() => SoundwellUiLocalization.SetLanguage(
-                        SoundwellUiLocalization.Chinese));
+                    Assert.DoesNotThrow(() => RpgUiLocalization.SetLanguage(
+                        RpgUiLocalization.Chinese));
                     Assert.DoesNotThrow(() => view.LayoutForViewportAspect(32f / 9f));
                     Assert.DoesNotThrow(() => view.Refresh());
                     Assert.DoesNotThrow(() => view.Dispose());
                     Assert.DoesNotThrow(() => view.Dispose());
-                    Assert.DoesNotThrow(() => SoundwellUiLocalization.SetLanguage(
-                        SoundwellUiLocalization.English));
+                    Assert.DoesNotThrow(() => RpgUiLocalization.SetLanguage(
+                        RpgUiLocalization.English));
                     Assert.That(sequence.Stage,
                         Is.EqualTo(M00HanQiaoMeetingStage.AwaitingOpeningChoice));
                     Assert.That(sequence.OpeningChoice, Is.Null);

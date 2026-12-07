@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 
 namespace Rpg.Tests.Editor
@@ -17,7 +17,7 @@ namespace Rpg.Tests.Editor
             try
             {
                 warmupCtrl.Initialize(
-                    overrideMap: RpgWorldMapId.Soundwell,
+                    overrideMap: RpgWorldMapId.EchoWell,
                     saveStorage: new RpgMapInMemorySaveSlotStorage(),
                     overrideTileSlices: new Sprite[] { null });
                 using (var warmupBounty = new RpgMapBountyBoardHudPanel(uiRoot.transform, warmupCtrl.Bootstrapper))
@@ -43,7 +43,7 @@ namespace Rpg.Tests.Editor
             try
             {
                 ctrl.Initialize(
-                    overrideMap: RpgWorldMapId.Soundwell,
+                    overrideMap: RpgWorldMapId.EchoWell,
                     saveStorage: new RpgMapInMemorySaveSlotStorage(),
                     overrideTileSlices: new Sprite[] { null });
 
@@ -52,8 +52,8 @@ namespace Rpg.Tests.Editor
                 var tracker = boot.Driver.Facade.Session.Host.Tracker;
                 int silverBefore = economy.SaltSilverBalance;
 
-                // Discover all Soundwell landmarks to satisfy landmark-discovery bounty.
-                IReadOnlyList<RpgMapLandmarkMarker> markers = RpgWorldLandmarkCatalog.GetMarkers(RpgWorldMapId.Soundwell);
+                // Discover all EchoWell landmarks to satisfy landmark-discovery bounty.
+                IReadOnlyList<RpgMapLandmarkMarker> markers = RpgWorldLandmarkCatalog.GetMarkers(RpgWorldMapId.EchoWell);
                 for (int i = 0; i < markers.Count; i++)
                 {
                     tracker.TryDiscoverMarker(markers[i].Id);
@@ -85,7 +85,7 @@ namespace Rpg.Tests.Editor
                 }
 
                 // Spend newly earned bounty silver at CampMerchant to purchase a flare.
-                int unitCost = ctrl.CampHaven.GetDiscountedUnitCost(RpgWorldMapId.Soundwell, "flare");
+                int unitCost = ctrl.CampHaven.GetDiscountedUnitCost(RpgWorldMapId.EchoWell, "flare");
                 int balanceBeforeBuy = economy.SaltSilverBalance;
                 Assert.GreaterOrEqual(balanceBeforeBuy, unitCost);
                 Assert.IsTrue(ctrl.MenuRouter.OpenModal(RpgMapModalKind.CampMerchant));

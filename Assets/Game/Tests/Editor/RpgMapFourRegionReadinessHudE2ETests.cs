@@ -1,5 +1,5 @@
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 
 namespace Rpg.Tests.Editor
@@ -98,7 +98,7 @@ namespace Rpg.Tests.Editor
                     var facade = boot.Driver.Facade;
                     facade.Atmosphere.SetWeather(RpgWorldMapId.WhitewaterCrossing, RpgMapWeatherKind.Clear);
                     facade.Atmosphere.SetWeather(RpgWorldMapId.MineCamp, RpgMapWeatherKind.Clear);
-                    facade.Atmosphere.SetWeather(RpgWorldMapId.Soundwell, RpgMapWeatherKind.Clear);
+                    facade.Atmosphere.SetWeather(RpgWorldMapId.EchoWell, RpgMapWeatherKind.Clear);
                     facade.Atmosphere.SetWeather(RpgWorldMapId.RedSaltHarbor, RpgMapWeatherKind.GaleStorm);
                     facade.BountyAndSupply.AddSaltSilver(300);
 
@@ -120,7 +120,7 @@ namespace Rpg.Tests.Editor
                     RpgWorldMapId[] nextStops =
                     {
                         RpgWorldMapId.MineCamp,
-                        RpgWorldMapId.Soundwell,
+                        RpgWorldMapId.EchoWell,
                         RpgWorldMapId.RedSaltHarbor
                     };
                     for (int i = 0; i < nextStops.Length; i++)

@@ -1,6 +1,6 @@
 using System.Collections;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -27,8 +27,8 @@ namespace Rpg.Tests.Editor
             try
             {
                 Gamepad gamepad = InputSystem.AddDevice<Gamepad>();
-                EventSystem events = SoundwellInputAdapter.EnsureEventSystem(owner.transform);
-                SoundwellInputAdapter.SetUiContext();
+                EventSystem events = RpgInputAdapter.EnsureEventSystem(owner.transform);
+                RpgInputAdapter.SetUiContext();
                 int delivered = 0;
                 view = new M03LuJunView(owner.transform, M02BridgeEvidence.None,
                     true, _ => delivered++);
@@ -99,8 +99,8 @@ namespace Rpg.Tests.Editor
             try
             {
                 Gamepad gamepad = InputSystem.AddDevice<Gamepad>();
-                EventSystem events = SoundwellInputAdapter.EnsureEventSystem(owner.transform);
-                SoundwellInputAdapter.SetUiContext();
+                EventSystem events = RpgInputAdapter.EnsureEventSystem(owner.transform);
+                RpgInputAdapter.SetUiContext();
                 int delivered = 0;
                 view = new M03LuJunView(owner.transform, M02BridgeEvidence.FerrymanLog,
                     true, _ => delivered++);

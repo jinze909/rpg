@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 
 namespace Rpg.Tests.Editor
@@ -222,7 +222,7 @@ namespace Rpg.Tests.Editor
         public void StoryLedgerHostAndViewSwitchTabsRefreshLocaleAndDisposeCleanly()
         {
             var root = new GameObject("LedgerTestRoot");
-            string previousLanguage = SoundwellUiLocalization.Language;
+            string previousLanguage = RpgUiLocalization.Language;
             try
             {
                 var values = new Dictionary<string, int>();
@@ -236,7 +236,7 @@ namespace Rpg.Tests.Editor
                     Assert.That(host.IsOpen, Is.True);
 
                     var view = host.ActiveView;
-                    SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                     Assert.That(view.Heading.text, Does.Contain("主线名册"));
                     Assert.That(view.Body.text, Does.Contain("M09"));
 
@@ -244,7 +244,7 @@ namespace Rpg.Tests.Editor
                     Assert.That(view.ActiveTab, Is.EqualTo(ReturnStoryLedgerTab.RosterCases));
                     Assert.That(view.Body.text, Does.Contain("可调查"));
 
-                    SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                     Assert.That(view.Heading.text, Does.Contain("ROSTER CASES"));
                     Assert.That(view.Body.text, Does.Contain("Available"));
 
@@ -259,7 +259,7 @@ namespace Rpg.Tests.Editor
             }
             finally
             {
-                SoundwellUiLocalization.SetLanguage(previousLanguage);
+                RpgUiLocalization.SetLanguage(previousLanguage);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }

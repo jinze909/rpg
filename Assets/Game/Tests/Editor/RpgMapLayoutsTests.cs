@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 
 namespace Rpg.Tests.Editor
@@ -86,7 +86,7 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
-        public void AllFourMapsReachEveryLandmarkMarkerAndRespectSoundwellIronGate()
+        public void AllFourMapsReachEveryLandmarkMarkerAndRespectEchoWellIronGate()
         {
             foreach (RpgExpandedMapSpec spec in RpgExpandedWorldScale.AllSpecs)
             {
@@ -97,7 +97,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(map.IsWalkable(map.PlayerSpawn.x, map.PlayerSpawn.y, gateOpen: false), Is.True,
                     spec.DisplayNameEn + " spawn must be walkable.");
 
-                if (spec.MapId == RpgWorldMapId.Soundwell)
+                if (spec.MapId == RpgWorldMapId.EchoWell)
                 {
                     HashSet<Vector2Int> closed = CoarseReachable(map, map.PlayerSpawn, gateOpen: false);
                     HashSet<Vector2Int> open = CoarseReachable(map, map.PlayerSpawn, gateOpen: true);
@@ -107,11 +107,11 @@ namespace Rpg.Tests.Editor
                         Assert.That(map.IsWalkable(marker.Tile.x, marker.Tile.y, gateOpen: true), Is.True, marker.Id);
                         var cell = new Vector2Int(marker.Tile.x / 8, marker.Tile.y / 8);
                         Assert.That(open.Contains(cell), Is.True,
-                            "Soundwell marker must be reachable after opening gate: " + marker.Id);
+                            "EchoWell marker must be reachable after opening gate: " + marker.Id);
 
-                        bool postGate = string.Equals(marker.DistrictId, "soundwell.extraction", StringComparison.Ordinal);
+                        bool postGate = string.Equals(marker.DistrictId, "echo-well.extraction", StringComparison.Ordinal);
                         Assert.That(closed.Contains(cell), Is.EqualTo(!postGate),
-                            "Soundwell iron gate must block only south extraction markers: " + marker.Id);
+                            "EchoWell iron gate must block only south extraction markers: " + marker.Id);
                     }
                 }
                 else

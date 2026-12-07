@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 
 namespace Rpg.Tests.Editor
@@ -15,7 +15,7 @@ namespace Rpg.Tests.Editor
             {
                 // Warm up one-time UGUI/font caches before steady-state leak baseline.
                 using (var warmupBoot = new RpgMapSceneBootstrapper(
-                    initialMapId: RpgWorldMapId.Soundwell,
+                    initialMapId: RpgWorldMapId.EchoWell,
                     overrideTileSlices: new Sprite[] { null }))
                 using (var warmupPanel = new RpgMapWorldAtlasHudPanel(root.transform, warmupBoot))
                 {
@@ -27,7 +27,7 @@ namespace Rpg.Tests.Editor
                 int spriteBefore = Resources.FindObjectsOfTypeAll<Sprite>().Length;
 
                 using (var boot = new RpgMapSceneBootstrapper(
-                    initialMapId: RpgWorldMapId.Soundwell,
+                    initialMapId: RpgWorldMapId.EchoWell,
                     overrideTileSlices: new Sprite[] { null }))
                 using (var panel = new RpgMapWorldAtlasHudPanel(root.transform, boot))
                 {
@@ -39,9 +39,9 @@ namespace Rpg.Tests.Editor
                     Assert.AreEqual(0, panel.TotalReputationPoints);
                     StringAssert.Contains("【四境总览】", panel.AtlasSummaryText);
 
-                    // Unlock 2 Soundwell shortcuts and claim the completed bounty -> LastAtlasSummary reflects it live.
+                    // Unlock 2 EchoWell shortcuts and claim the completed bounty -> LastAtlasSummary reflects it live.
                     IReadOnlyList<RpgWorldShortcutDef> shortcuts =
-                        RpgMapContentCatalog.GetShortcuts(RpgWorldMapId.Soundwell);
+                        RpgMapContentCatalog.GetShortcuts(RpgWorldMapId.EchoWell);
                     Assert.GreaterOrEqual(shortcuts.Count, 2);
                     for (int i = 0; i < 2; i++)
                     {
@@ -59,7 +59,7 @@ namespace Rpg.Tests.Editor
                     Assert.AreEqual(claimed.Count, panel.TotalClaimedBounties);
                     Assert.AreEqual(panel.TotalBounties - claimed.Count, panel.LastAtlasSummary.RemainingBounties);
 
-                    // Multi-hop preview from Soundwell -> MineCamp (2 hops, 270 min).
+                    // Multi-hop preview from EchoWell -> MineCamp (2 hops, 270 min).
                     Assert.IsFalse(panel.TryPreviewShortestRouteTo((RpgWorldMapId)255, out _));
                     Assert.IsTrue(panel.TryPreviewShortestRouteTo(
                         RpgWorldMapId.MineCamp, out RpgMapRegionPathPlan multiHop));

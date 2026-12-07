@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 
 namespace Rpg.Tests.Editor
@@ -11,15 +11,15 @@ namespace Rpg.Tests.Editor
         public void ExecuteAutoProvisioning_StocksMultiHopHazardousTripAndRaisesReadinessScore()
         {
             using (var boot = new RpgMapSceneBootstrapper(
-                initialMapId: RpgWorldMapId.Soundwell,
+                initialMapId: RpgWorldMapId.EchoWell,
                 overrideTileSlices: new Sprite[] { null }))
             {
                 RpgMapGrandRuntimeFacade facade = boot.Driver.Facade;
-                facade.Atmosphere.SetWeather(RpgWorldMapId.Soundwell, RpgMapWeatherKind.Clear);
+                facade.Atmosphere.SetWeather(RpgWorldMapId.EchoWell, RpgMapWeatherKind.Clear);
                 facade.Atmosphere.SetWeather(RpgWorldMapId.RedSaltHarbor, RpgMapWeatherKind.Clear);
                 facade.Atmosphere.SetWeather(RpgWorldMapId.MineCamp, RpgMapWeatherKind.GaleStorm);
 
-                // Soundwell -> MineCamp is a 2-hop hazardous route: requires 2 rations plus lamp_oil, flare, gauze, iron_clamps.
+                // EchoWell -> MineCamp is a 2-hop hazardous route: requires 2 rations plus lamp_oil, flare, gauze, iron_clamps.
                 RpgMapProvisioningPlan emptyPlan = RpgMapCampProvisioningService.BuildProvisioningPlan(
                     boot, RpgWorldMapId.MineCamp, elapsedSeconds: 5f);
                 Assert.AreEqual(2, emptyPlan.Itinerary.HopCount);
@@ -64,15 +64,15 @@ namespace Rpg.Tests.Editor
         public void ExecuteAutoProvisioning_PartialBudgetBuysPrioritizedItemsWithoutOverspending()
         {
             using (var boot = new RpgMapSceneBootstrapper(
-                initialMapId: RpgWorldMapId.Soundwell,
+                initialMapId: RpgWorldMapId.EchoWell,
                 overrideTileSlices: new Sprite[] { null }))
             {
-                boot.Driver.Facade.Atmosphere.SetWeather(RpgWorldMapId.Soundwell, RpgMapWeatherKind.GaleStorm);
+                boot.Driver.Facade.Atmosphere.SetWeather(RpgWorldMapId.EchoWell, RpgMapWeatherKind.GaleStorm);
                 // 35 SaltSilver covers gauze (18) + rations (15) = 33, leaving 2 SaltSilver and skipping remaining items.
                 boot.Driver.Facade.BountyAndSupply.AddSaltSilver(35);
 
                 RpgMapProvisioningReceipt partial = RpgMapCampProvisioningService.ExecuteAutoProvisioning(
-                    boot, RpgWorldMapId.Soundwell, allowPartialIfUnderBudget: true, elapsedSeconds: 5f);
+                    boot, RpgWorldMapId.EchoWell, allowPartialIfUnderBudget: true, elapsedSeconds: 5f);
                 Assert.IsFalse(partial.AlreadyPrepared);
                 Assert.IsFalse(partial.FullyProvisioned);
                 Assert.AreEqual(33, partial.TotalSpentSaltSilver);
@@ -88,21 +88,21 @@ namespace Rpg.Tests.Editor
         public void ExecuteAutoProvisioning_RespectsMaxBudgetCapAndFormatsItemizedBreakdown()
         {
             using (var boot = new RpgMapSceneBootstrapper(
-                initialMapId: RpgWorldMapId.Soundwell,
+                initialMapId: RpgWorldMapId.EchoWell,
                 overrideTileSlices: new Sprite[] { null }))
             {
-                boot.Driver.Facade.Atmosphere.SetWeather(RpgWorldMapId.Soundwell, RpgMapWeatherKind.GaleStorm);
+                boot.Driver.Facade.Atmosphere.SetWeather(RpgWorldMapId.EchoWell, RpgMapWeatherKind.GaleStorm);
                 boot.Driver.Facade.BountyAndSupply.AddSaltSilver(300);
 
                 RpgMapProvisioningPlan plan = RpgMapCampProvisioningService.BuildProvisioningPlan(
-                    boot, RpgWorldMapId.Soundwell, elapsedSeconds: 5f);
+                    boot, RpgWorldMapId.EchoWell, elapsedSeconds: 5f);
                 string breakdown = RpgMapCampProvisioningService.FormatPlanBreakdownZh(plan);
                 Assert.IsTrue(breakdown.Contains("×"));
                 Assert.IsTrue(breakdown.Contains("合计 " + plan.TotalRequiredSaltSilver + " 盐银"));
 
                 // Strict mode rejects spending when cap is below full plan cost even though wallet can afford it.
                 RpgMapProvisioningReceipt cappedDenied = RpgMapCampProvisioningService.ExecuteAutoProvisioning(
-                    boot, RpgWorldMapId.Soundwell, allowPartialIfUnderBudget: false, elapsedSeconds: 5f, maxBudgetSaltSilver: 35);
+                    boot, RpgWorldMapId.EchoWell, allowPartialIfUnderBudget: false, elapsedSeconds: 5f, maxBudgetSaltSilver: 35);
                 Assert.IsFalse(cappedDenied.FullyProvisioned);
                 Assert.AreEqual(0, cappedDenied.TotalSpentSaltSilver);
                 Assert.AreEqual(300, cappedDenied.RemainingSaltSilver);
@@ -110,7 +110,7 @@ namespace Rpg.Tests.Editor
 
                 // Partial mode spends at most the 35 Salt-Silver cap (gauze 18 + rations 15 = 33), preserving 267 Salt-Silver.
                 RpgMapProvisioningReceipt cappedPartial = RpgMapCampProvisioningService.ExecuteAutoProvisioning(
-                    boot, RpgWorldMapId.Soundwell, allowPartialIfUnderBudget: true, elapsedSeconds: 5f, maxBudgetSaltSilver: 35);
+                    boot, RpgWorldMapId.EchoWell, allowPartialIfUnderBudget: true, elapsedSeconds: 5f, maxBudgetSaltSilver: 35);
                 Assert.IsFalse(cappedPartial.FullyProvisioned);
                 Assert.AreEqual(33, cappedPartial.TotalSpentSaltSilver);
                 Assert.AreEqual(267, cappedPartial.RemainingSaltSilver);
@@ -119,10 +119,10 @@ namespace Rpg.Tests.Editor
 
                 // Completing the remaining restock makes the formatted breakdown report fully stocked.
                 RpgMapProvisioningReceipt finish = RpgMapCampProvisioningService.ExecuteAutoProvisioning(
-                    boot, RpgWorldMapId.Soundwell, allowPartialIfUnderBudget: false, elapsedSeconds: 5f);
+                    boot, RpgWorldMapId.EchoWell, allowPartialIfUnderBudget: false, elapsedSeconds: 5f);
                 Assert.IsTrue(finish.FullyProvisioned);
                 RpgMapProvisioningPlan stockedPlan = RpgMapCampProvisioningService.BuildProvisioningPlan(
-                    boot, RpgWorldMapId.Soundwell, elapsedSeconds: 5f);
+                    boot, RpgWorldMapId.EchoWell, elapsedSeconds: 5f);
                 Assert.AreEqual("行囊已齐备（无需补购）", RpgMapCampProvisioningService.FormatPlanBreakdownZh(stockedPlan));
             }
         }
@@ -131,28 +131,28 @@ namespace Rpg.Tests.Editor
         public void ExecuteAutoProvisioning_RejectsUnconfirmedPurchasesAndCanRetry()
         {
             using (var boot = new RpgMapSceneBootstrapper(
-                initialMapId: RpgWorldMapId.Soundwell,
+                initialMapId: RpgWorldMapId.EchoWell,
                 overrideTileSlices: new Sprite[] { null }))
             {
                 var store = new Dictionary<string, int>();
                 bool acceptWrites = true;
                 boot.Driver.Initialize(
-                    overrideMap: RpgWorldMapId.Soundwell,
+                    overrideMap: RpgWorldMapId.EchoWell,
                     getInt: k => store.TryGetValue(k, out int value) ? value : 0,
                     setInt: (k, v) => { if (acceptWrites) store[k] = v; },
                     overrideTileSlices: new Sprite[] { null });
 
                 var facade = boot.Driver.Facade;
-                facade.Atmosphere.SetWeather(RpgWorldMapId.Soundwell, RpgMapWeatherKind.GaleStorm);
+                facade.Atmosphere.SetWeather(RpgWorldMapId.EchoWell, RpgMapWeatherKind.GaleStorm);
                 facade.BountyAndSupply.AddSaltSilver(300);
                 var plan = RpgMapCampProvisioningService.BuildProvisioningPlan(
-                    boot, RpgWorldMapId.Soundwell, elapsedSeconds: 5f);
+                    boot, RpgWorldMapId.EchoWell, elapsedSeconds: 5f);
                 Assert.IsTrue(plan.CanAffordFullPlan);
                 Assert.Greater(plan.Lines.Count, 0);
 
                 acceptWrites = false;
                 var rejected = RpgMapCampProvisioningService.ExecuteAutoProvisioning(
-                    boot, RpgWorldMapId.Soundwell, allowPartialIfUnderBudget: false, elapsedSeconds: 5f);
+                    boot, RpgWorldMapId.EchoWell, allowPartialIfUnderBudget: false, elapsedSeconds: 5f);
                 Assert.IsFalse(rejected.AlreadyPrepared);
                 Assert.IsFalse(rejected.FullyProvisioned);
                 Assert.AreEqual(0, rejected.TotalSpentSaltSilver);
@@ -166,7 +166,7 @@ namespace Rpg.Tests.Editor
 
                 acceptWrites = true;
                 var retry = RpgMapCampProvisioningService.ExecuteAutoProvisioning(
-                    boot, RpgWorldMapId.Soundwell, allowPartialIfUnderBudget: false, elapsedSeconds: 5f);
+                    boot, RpgWorldMapId.EchoWell, allowPartialIfUnderBudget: false, elapsedSeconds: 5f);
                 Assert.IsTrue(retry.FullyProvisioned);
                 Assert.AreEqual(plan.TotalRequiredSaltSilver, retry.TotalSpentSaltSilver);
                 Assert.AreEqual(300 - retry.TotalSpentSaltSilver, retry.RemainingSaltSilver);
@@ -265,11 +265,11 @@ namespace Rpg.Tests.Editor
         public void UnreachableDestination_DoesNotQuoteOrSpendSupplies()
         {
             using (var boot = new RpgMapSceneBootstrapper(
-                initialMapId: RpgWorldMapId.Soundwell,
+                initialMapId: RpgWorldMapId.EchoWell,
                 overrideTileSlices: new Sprite[] { null }))
             {
                 var facade = boot.Driver.Facade;
-                facade.Atmosphere.SetWeather(RpgWorldMapId.Soundwell, RpgMapWeatherKind.GaleStorm);
+                facade.Atmosphere.SetWeather(RpgWorldMapId.EchoWell, RpgMapWeatherKind.GaleStorm);
                 var shop = facade.BountyAndSupply;
                 shop.AddSaltSilver(300);
                 int stock = shop.GetRemainingStock("gauze");
@@ -306,7 +306,7 @@ namespace Rpg.Tests.Editor
                 Assert.AreEqual(stock, shop.GetRemainingStock("gauze"));
                 Assert.AreEqual(owned, shop.GetOwnedSupplyCount("gauze"));
                 var valid = RpgMapCampProvisioningService.BuildProvisioningPlan(
-                    boot, RpgWorldMapId.Soundwell, elapsedSeconds: 5f);
+                    boot, RpgWorldMapId.EchoWell, elapsedSeconds: 5f);
                 Assert.IsTrue(valid.Itinerary.IsReachable);
                 Assert.Greater(valid.TotalRequiredSaltSilver, 0);
             }

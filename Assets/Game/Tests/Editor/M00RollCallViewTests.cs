@@ -1,6 +1,6 @@
 using System;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -58,7 +58,7 @@ namespace Rpg.Tests.Editor
             Assert.That(view.AdvanceAfterUnansweredCall(), Is.True);
             Assert.That(view.CallsMade, Is.EqualTo(2));
             Assert.That(view.CurrentBeat.SpeakerLine,
-                Does.Contain(SoundwellUiLocalization.Language == SoundwellUiLocalization.Chinese
+                Does.Contain(RpgUiLocalization.Language == RpgUiLocalization.Chinese
                     ? "第二遍" : "call 2"));
             Assert.That(ActiveChoices(), Is.EqualTo(3));
 
@@ -85,7 +85,7 @@ namespace Rpg.Tests.Editor
             Assert.That(view.CurrentBeat.Finished, Is.True);
             Assert.That(view.CurrentBeat.IdentityRevealValue, Is.EqualTo("离开人群"));
             Assert.That(view.CurrentBeat.SpeakerLine,
-                Does.Contain(SoundwellUiLocalization.Language == SoundwellUiLocalization.Chinese
+                Does.Contain(RpgUiLocalization.Language == RpgUiLocalization.Chinese
                     ? "离开的方向" : "where you left"));
             Assert.That(view.ContinueButton.gameObject.activeSelf, Is.True);
         }
@@ -105,7 +105,7 @@ namespace Rpg.Tests.Editor
             Assert.That(sequence.Outcome, Is.EqualTo(M00RollCallOutcome.Silent));
             Assert.That(view.CurrentBeat.IdentityRevealValue, Is.EqualTo("沉默"));
             Assert.That(view.CurrentBeat.SpeakerLine,
-                Does.Contain(SoundwellUiLocalization.Language == SoundwellUiLocalization.Chinese
+                Does.Contain(RpgUiLocalization.Language == RpgUiLocalization.Chinese
                     ? "人群里找到你" : "finds you in the crowd"));
             Assert.That(ActiveChoices(), Is.Zero);
         }
@@ -113,10 +113,10 @@ namespace Rpg.Tests.Editor
         [Test]
         public void LiveLocaleChangeUpdatesEveryRollCallLabelWithoutResettingTheResponse()
         {
-            string originalLanguage = SoundwellUiLocalization.Language;
+            string originalLanguage = RpgUiLocalization.Language;
             try
             {
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                 M00RollCallSequence sequence = Begin();
                 view = new M00RollCallView(root.transform, sequence, null);
                 Text heading = Array.Find(root.GetComponentsInChildren<Text>(true),
@@ -127,7 +127,7 @@ namespace Rpg.Tests.Editor
 
                 view.GetChoiceButton(1).onClick.Invoke();
                 Assert.That(view.IsWaitingForNextCall, Is.True);
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
 
                 // No explicit Refresh call: the real locale-change event must
                 // update labels even while the name is between attempts.
@@ -147,7 +147,7 @@ namespace Rpg.Tests.Editor
                 view.GetChoiceButton(0).onClick.Invoke();
                 Assert.That(view.ContinueButton.gameObject.activeSelf, Is.True);
 
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                 Assert.That(heading.text, Is.EqualTo("THE TWELFTH-YEAR ROLL CALL"));
                 Assert.That(Label(view.ContinueButton), Is.EqualTo("Continue"));
                 Assert.That(heading.font, Is.SameAs(englishFont),
@@ -157,7 +157,7 @@ namespace Rpg.Tests.Editor
             }
             finally
             {
-                SoundwellUiLocalization.SetLanguage(originalLanguage);
+                RpgUiLocalization.SetLanguage(originalLanguage);
             }
         }
 
@@ -181,10 +181,10 @@ namespace Rpg.Tests.Editor
         [Test]
         public void DestroyedViewSafelyHandlesLayoutBeforeLocaleChange()
         {
-            string originalLanguage = SoundwellUiLocalization.Language;
+            string originalLanguage = RpgUiLocalization.Language;
             try
             {
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                 M00RollCallSequence sequence = Begin();
                 view = new M00RollCallView(root.transform, sequence, null);
 
@@ -193,22 +193,22 @@ namespace Rpg.Tests.Editor
 
                 Assert.DoesNotThrow(() => view.LayoutForViewportAspect(9f / 16f));
                 Assert.DoesNotThrow(() =>
-                    SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese));
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese));
                 Assert.DoesNotThrow(() => view.Dispose());
             }
             finally
             {
-                SoundwellUiLocalization.SetLanguage(originalLanguage);
+                RpgUiLocalization.SetLanguage(originalLanguage);
             }
         }
 
         [Test]
         public void HostFailureOnContinueRestoresButtonAndBlocksReentrantSubmit()
         {
-            string originalLanguage = SoundwellUiLocalization.Language;
+            string originalLanguage = RpgUiLocalization.Language;
             try
             {
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                 M00RollCallSequence sequence = Begin();
                 int attempts = 0;
                 int completed = 0;
@@ -243,7 +243,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(completed, Is.EqualTo(0));
                 Assert.That(view.ContinueButton.gameObject.activeSelf, Is.True);
 
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 Assert.That(Label(view.ContinueButton), Is.EqualTo("继续"));
                 Assert.That(view.ContinueButton.gameObject.activeSelf, Is.True);
                 Assert.That(sequence.Outcome, Is.EqualTo(M00RollCallOutcome.AnsweredFirst));
@@ -260,7 +260,7 @@ namespace Rpg.Tests.Editor
             }
             finally
             {
-                SoundwellUiLocalization.SetLanguage(originalLanguage);
+                RpgUiLocalization.SetLanguage(originalLanguage);
             }
         }
 

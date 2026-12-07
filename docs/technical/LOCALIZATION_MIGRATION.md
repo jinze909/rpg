@@ -1,6 +1,6 @@
-# M9 localization migration: single-sourcing Soundwell UI copy
+# M9 localization migration: single-sourcing Rpg UI copy
 
-Status (2026-12-03, base `f5c25af2` plus the batches below): the Soundwell UGUI copy is
+Status (2026-12-03, base `f5c25af2` plus the batches below): the game's UGUI copy is
 **partly** single-sourced. The saved Unity Localization StringTables hold 367 keys; about
 2,310 lines of runtime C# in 142 files still carry inline Chinese literals (most of them
 paired with an inline English twin). The player's first hour (S00 Whitewater prologue,
@@ -9,7 +9,7 @@ into the tables and the per-file inventory of what is left. It is a technical
 reference, not a priority queue; pick the next file by player value as
 [AGENTS.md](../../AGENTS.md) describes.
 
-Scope: this covers **Soundwell UGUI copy only**. ORK and Makinom texts keep their own
+Scope: this covers **game UGUI copy only**. ORK and Makinom texts keep their own
 authority. Map/zone data records that carry `DisplayNameEn` / `DisplayNameZh` fields
 are data, not UI copy (see "Not UI copy" below).
 
@@ -17,14 +17,14 @@ are data, not UI copy (see "Not UI copy" below).
 
 | Piece | Path | Role |
 | --- | --- | --- |
-| Shared key registry | `Assets/Game/Resources/Soundwell/Localization/SoundwellUI-Shared.asset` | `SharedTableData`, collection "Soundwell UI". One `m_Entries` item per key: `m_Id` (numeric) + `m_Key` (string). |
-| English table | `.../SoundwellUI-en.asset` | `StringTable`, `m_LocaleId: en`. `m_TableData` items: `m_Id` + `m_Localized`. |
-| Chinese table | `.../SoundwellUI-zh-Hans.asset` | Same, `m_LocaleId: zh-Hans`. A key missing here falls back to English (only `diagnostic.fallback` is intentionally missing). |
-| Runtime lookup | `Assets/Game/Soundwell/SoundwellUiLocalization.cs` | `Get(key)` reads the current language; `Get(key, languageCode)` reads one locale whatever the current language. Both load the tables from `Resources` and fall back to English, then to the key itself. `Changed` fires when the player switches language. |
-| Setup / validator | `Assets/Game/Editor/SoundwellLocalizationSetup.cs` | `Entries` pins `(key, en, zh)` triples. `Prepare()` (only under `-rpgPrepareDefaults`) appends missing keys; `Validate()` (every CI run, from `P0BootstrapTests.SavedConfigurationAndWiringAreValid`) throws `Incorrect saved Soundwell UI key: <key>` if any pinned triple differs from the saved assets. |
-| Authoring tool | `tools/localization/add_soundwell_strings.py` | Appends keys to the Shared table with the next sequential `m_Id` and writes/updates the en and zh values. Existing ids are never changed. |
+| Shared key registry | `Assets/Game/Resources/Localization/RpgUI-Shared.asset` | `SharedTableData`, collection "Rpg UI". One `m_Entries` item per key: `m_Id` (numeric) + `m_Key` (string). |
+| English table | `.../RpgUI-en.asset` | `StringTable`, `m_LocaleId: en`. `m_TableData` items: `m_Id` + `m_Localized`. |
+| Chinese table | `.../RpgUI-zh-Hans.asset` | Same, `m_LocaleId: zh-Hans`. A key missing here falls back to English (only `diagnostic.fallback` is intentionally missing). |
+| Runtime lookup | `Assets/Game/Runtime/Core/Localization/RpgUiLocalization.cs` | `Get(key)` reads the current language; `Get(key, languageCode)` reads one locale whatever the current language. Both load the tables from `Resources` and fall back to English, then to the key itself. `Changed` fires when the player switches language. |
+| Setup / validator | `Assets/Game/Editor/RpgLocalizationSetup.cs` | `Entries` pins `(key, en, zh)` triples. `Prepare()` (only under `-rpgPrepareDefaults`) appends missing keys; `Validate()` (every CI run, from `P0BootstrapTests.SavedConfigurationAndWiringAreValid`) throws `Incorrect saved Rpg UI key: <key>` if any pinned triple differs from the saved assets. |
+| Authoring tool | `tools/localization/add_ui_strings.py` | Appends keys to the Shared table with the next sequential `m_Id` and writes/updates the en and zh values. Existing ids are never changed. |
 | String batches | `tools/localization/strings/*.json` | One JSON file per migrated group: `{"key": {"en": "...", "zh": "..."}}`. The reviewable source for that batch. |
-| Coverage tests | `Assets/Game/Tests/Editor/SoundwellWorldStringsTests.cs`, `SoundwellLocalizedRescueCopyTests.cs` | Every key in the Shared table must have non-empty en and zh, with the same `{n}` placeholders in both. `SoundwellWorldStringsTests.Keys` pins migrated keys and checks `Get(key, locale)` returns them. |
+| Coverage tests | `Assets/Game/Tests/Editor/RpgWorldStringsTests.cs`, `EchoWellLocalizedRescueCopyTests.cs` | Every key in the Shared table must have non-empty en and zh, with the same `{n}` placeholders in both. `RpgWorldStringsTests.Keys` pins migrated keys and checks `Get(key, locale)` returns them. |
 
 Placeholders: the project uses plain `string.Format` with `{0}`, `{1}`, ... (see
 `entry.contacts`, `walk.*.arrive`). Entries are **not** Smart Strings; do not add
@@ -47,19 +47,19 @@ Smart Format syntax. Both languages must use exactly the same placeholder set.
    output is unchanged on every platform.
 4. **Write the batch file** `tools/localization/strings/<group>.json`.
 5. **Write the tables:**
-   `python3 tools/localization/add_soundwell_strings.py tools/localization/strings/<group>.json`.
+   `python3 tools/localization/add_ui_strings.py tools/localization/strings/<group>.json`.
    This adds one Shared entry per new key (next `m_Id` after the current maximum,
    sequential, unique) and an en and zh entry with the same id. Check the diff: three
    `.asset` files, the same number of new entries in each, no changed existing ids.
 6. **Pin the keys in the validator.** Append the same `(key, en, zh)` triples to
-   `SoundwellLocalizationSetup.Entries`, with a comment naming the batch file. The
+   `RpgLocalizationSetup.Entries`, with a comment naming the batch file. The
    strings must match the JSON exactly, or CI fails with
-   `Incorrect saved Soundwell UI key`.
+   `Incorrect saved Rpg UI key`.
 7. **Pin them in the coverage test.** Add the keys to
-   `SoundwellWorldStringsTests.Keys`.
+   `RpgWorldStringsTests.Keys`.
 8. **Replace the inline choice in code** with
-   `SoundwellUiLocalization.Get("key")` (current language), or
-   `SoundwellUiLocalization.Get("key", chinese ? Chinese : English)` where a public
+   `RpgUiLocalization.Get("key")` (current language), or
+   `RpgUiLocalization.Get("key", chinese ? Chinese : English)` where a public
    API already takes a language flag. Keep public method signatures, `Text`/`Button`
    GameObject names and refresh-on-`Changed` behaviour as they were, so existing
    tests that assert on exact copy still pass.
@@ -73,14 +73,14 @@ keys in the validator, which earlier batches did not.
 
 ### Batch `m04_fog_m06_hud.json` (40 keys, ids 94572955267486 to 94572955267525)
 
-- `Assets/Game/Soundwell/FogListeningView.cs`: heading, the six helm/focus button
+- `Assets/Game/Runtime/Story/Shared/FogSea/FogListeningView.cs`: heading, the six helm/focus button
   labels, the two continue labels, and all of `FogListeningCopy` (status lines, last
   result, bearing/clarity line, faint-sound hint, receiver lamp, leg cleared/failed,
   bearings, cue kinds, resolutions): `m04.fog.*`. `FogListeningCopy` keeps its
   `bool chinese` API.
-- `Assets/Game/Soundwell/FogSeaStage.cs`: no player-visible copy (only GameObject and
+- `Assets/Game/Runtime/Story/Shared/FogSea/FogSeaStage.cs`: no player-visible copy (only GameObject and
   texture names); nothing to migrate.
-- `Assets/Game/Soundwell/M06MineCampExplorationHost.cs`: corridor fallback name,
+- `Assets/Game/Runtime/Story/Main/M06/M06MineCampExplorationHost.cs`: corridor fallback name,
   plan-settled status, recon progress (`Recon {0}/{1}`) and the six interact prompts:
   `m06.hud.*` and `explore.prompt.inspect`. District names stay with the map zone data
   (`RpgMapZone.DisplayNameEn/Zh`).
@@ -106,20 +106,20 @@ newline stays in code.
     captions: `s00.bridgehead.*`. `SetReadout(string, string)` keeps its signature.
   - `WhitewaterCrossingBattleHost.cs`: stage title and six status lines:
     `s00.crossing.*` (the host now stores the status key).
-  - `SoundwellRescueAftermath.cs`: the eight surveyor prompts and the retreat hint:
+  - `EchoWellRescueAftermath.cs`: the eight surveyor prompts and the retreat hint:
     `s00.aftermath.prompt.*`, `{0}` = the live control label.
 - `m00_rollcall_meeting.json` (25 keys): `M00RollCallDialogue.cs` and
   `M00RollCallView.cs` (`m00.rollcall.*`; `m00.rollcall.call` takes the call number,
   written in words in Chinese by `ChineseNumber`), `M00HanQiaoMeeting.cs`
   (`m00.meeting.*`). Both `Describe(sequence, bool chinese)` APIs are unchanged.
-- `settings_text_speed.json` (4 keys): `SoundwellTextSpeed.Caption`:
+- `settings_text_speed.json` (4 keys): `RpgTextSpeed.Caption`:
   `settings.text_speed.*`.
 
 Deliberately left inline: the eight `PlayerCopy*` constants in
 `WhitewaterDefenseEncounter.cs` (a test reads them as compile-time constants); the
 control-label words in `WhitewaterPrelude`'s binding rewrite (`手柄`, `／`, `返回`,
 `互动`, the `WASD／左摇杆` match patterns; same treatment as
-`SoundwellUiLocalization.WithRetryControls`); `ChineseNumber` (一/二/三);
+`RpgUiLocalization.WithRetryControls`); `ChineseNumber` (一/二/三);
 the M00 identity-reveal fact values (`应声第1遍` ...) in `M00RollCallSequence.cs` and
 `M00RollCallFacts.cs`, which are narrative fact data, not display copy.
 
@@ -128,9 +128,9 @@ the M00 identity-reveal fact values (`应声第1遍` ...) in `M00RollCallSequenc
 Counts from base `f5c25af2` plus the batches above. **CJK lines**: non-comment lines in the
 file containing a string literal with Chinese characters or full-width punctuation
 (an upper bound: it includes a few exception messages and data records).
-**Selectors**: lines that read `SoundwellUiLocalization.Language` or call `Copy(`
+**Selectors**: lines that read `RpgUiLocalization.Language` or call `Copy(`
 (in migrated files `Copy(key)` is a table lookup, not an inline choice).
-**Get**: lines already calling `SoundwellUiLocalization.Get(`. Excludes `Tests/` and
+**Get**: lines already calling `RpgUiLocalization.Get(`. Excludes `Tests/` and
 `Editor/`. Files marked *in progress* are being edited elsewhere; do not migrate them
 in parallel.
 
@@ -154,12 +154,12 @@ EOF
 
 | File | CJK lines | Selectors | Get | Notes |
 | --- | ---: | ---: | ---: | --- |
-| `SoundwellEntrance.cs` | 11 | 2 | 18 | Title screen; mostly migrated. |
-| `SoundwellView.cs` | 2 | 1 | 71 | Trial HUD; mostly migrated. |
-| `SoundwellUiLocalization.cs` | 3 | 0 | 0 | Retry control label words ("Pad", "Retry"). |
-| `SoundwellTextSpeed.cs` | 0 | 5 | 1 | **Done** (`settings_text_speed.json`). |
+| `RpgTitleEntrance.cs` | 11 | 2 | 18 | Title screen; mostly migrated. |
+| `EchoWellView.cs` | 2 | 1 | 71 | Trial HUD; mostly migrated. |
+| `RpgUiLocalization.cs` | 3 | 0 | 0 | Retry control label words ("Pad", "Retry"). |
+| `RpgTextSpeed.cs` | 0 | 5 | 1 | **Done** (`settings_text_speed.json`). |
 | `RpgStoryPauseView.cs` | 8 | 1 | 0 | *In progress elsewhere.* |
-| `SoundwellDialoguePager.cs` | 13 | 0 | 0 | *In progress elsewhere.* |
+| `RpgDialoguePager.cs` | 13 | 0 | 0 | *In progress elsewhere.* |
 
 ### 2. S00 Whitewater prologue and the signal trial
 
@@ -168,7 +168,7 @@ EOF
 | `WhitewaterPrelude.cs` | 13 | 95 | 4 | **Done** (`s00_whitewater_prologue.json`); the 13 lines left are control-label words of the live binding rewrite. |
 | `WhitewaterDefenseEncounter.cs` | 8 | 7 | 16 | **Done**; the 8 lines left are the `PlayerCopy*` consts a test pins as constants. |
 | `WhitewaterCrossingBattleHost.cs` | 0 | 0 | 2 | **Done**. |
-| `SoundwellRescueAftermath.cs` | 0 | 1 | 9 | **Done**; the selector left is the prompt refresh cache. |
+| `EchoWellRescueAftermath.cs` | 0 | 1 | 9 | **Done**; the selector left is the prompt refresh cache. |
 
 ### 3. M00 to M06 (main story, in order)
 
@@ -280,7 +280,7 @@ elsewhere* (no inline Chinese found by the count, but do not touch them in paral
 
 These mostly build bilingual records (`DisplayNameEn` / `DisplayNameZh`, `TitleZh`,
 ...) rather than choosing at display time. Migrating them means moving those records
-into a table (likely a second StringTable collection, "Soundwell World"), not one key
+into a table (likely a second StringTable collection, "Rpg World"), not one key
 per HUD label; plan that as its own increment.
 
 | File | CJK lines |
@@ -307,7 +307,7 @@ per HUD label; plan that as its own increment.
 | `RpgMapExpeditionReadinessService.cs` | 19 |
 | `RpgMapSaveSlotHudPanel.cs` | 19 |
 | `RpgMapExpeditionReadinessHudPanel.cs` | 18 |
-| `SoundwellLargeMapExplorationHost.cs` | 18 |
+| `EchoWellLargeMapExplorationHost.cs` | 18 |
 | `RpgMapBestiaryHudPanel.cs` | 18 |
 | `RpgMapFieldRumorAndLoreHudPanel.cs` | 18 |
 | `RpgMapQuickMenuDockHud.cs` | 16 |
@@ -346,21 +346,21 @@ per HUD label; plan that as its own increment.
 
 - ORK/Makinom texts (combatant names, items, quests) stay in their databases.
 - Long-form story dialogue (`*Dialogue.cs`, story `*Session.cs` lines) is UI copy
-  for this purpose. The S00/M00 story lines went into the "Soundwell UI" collection
-  with `s00.*` / `m00.*` keys; if a separate "Soundwell Story" collection is wanted
+  for this purpose. The S00/M00 story lines went into the "Rpg UI" collection
+  with `s00.*` / `m00.*` keys; if a separate "Rpg Story" collection is wanted
   later, move whole key namespaces, keeping the key names.
 - GameObject names, exception messages, save keys and log lines are not translated.
 
 ## Risks to check on every batch
 
-- `SoundwellLocalizationSetup.Validate()` compares the pinned triples with the saved
+- `RpgLocalizationSetup.Validate()` compares the pinned triples with the saved
   assets **exactly**; a stray space, a different full-width punctuation mark or a
-  different middle dot fails CI with `Incorrect saved Soundwell UI key`.
-- `SoundwellLocalizedRescueCopyTests` requires every Shared key to have non-empty en
+  different middle dot fails CI with `Incorrect saved Rpg UI key`.
+- `EchoWellLocalizedRescueCopyTests` requires every Shared key to have non-empty en
   and zh values with identical `{n}` placeholder sets.
 - `Get(key)` returns the key itself when a key is missing from both tables; a typo in
   code shows the key on screen instead of failing. Pin each new key in
-  `SoundwellWorldStringsTests.Keys`.
+  `RpgWorldStringsTests.Keys`.
 - The tool picks ids by `max(existing) + 1`; two branches adding keys in parallel will
   collide on ids. Rebase the later branch, delete its added entries and re-run the
   tool, rather than hand-merging ids.

@@ -6,7 +6,7 @@ using System.Linq;
 using System.Reflection;
 using GamingIsLove.Makinom;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -483,7 +483,7 @@ namespace Rpg.Tests.Editor
                     next.onClick.Invoke();
                 var dock = continuation.ActiveDockVerification;
                 Assert.That(dock, Is.Not.Null);
-                Assert.That(SoundwellInputAdapter.IsGameplayContextActive, Is.True);
+                Assert.That(RpgInputAdapter.IsGameplayContextActive, Is.True);
                 AssertDepartureUnrecorded(read);
 
                 Vector2 beforePause = dock.PlayerPosition;
@@ -499,24 +499,24 @@ namespace Rpg.Tests.Editor
                 Button resume = pauseButtons.Single(button => button.name == "Story pause continue");
                 Button exit = pauseButtons.Single(button => button.name == "Story pause return");
                 Button audio = pauseButtons.Single(button => button.name == "Story pause audio");
-                Assert.That(SoundwellInputAdapter.IsUiContextActive, Is.True);
+                Assert.That(RpgInputAdapter.IsUiContextActive, Is.True);
                 Assert.That(resume.navigation.selectOnDown, Is.SameAs(audio));
-                bool mutedBeforePause = SoundwellAudioBus.IsMuted;
+                bool mutedBeforePause = RpgAudioBus.IsMuted;
                 Text audioCaption = audio.GetComponentInChildren<Text>();
                 string captionBeforeMute = audioCaption.text;
                 try
                 {
                     audio.onClick.Invoke();
-                    Assert.That(SoundwellAudioBus.IsMuted, Is.Not.EqualTo(mutedBeforePause));
+                    Assert.That(RpgAudioBus.IsMuted, Is.Not.EqualTo(mutedBeforePause));
                     Assert.That(audioCaption.text, Is.Not.EqualTo(captionBeforeMute));
                     Assert.That(continuation.ActiveDockVerification, Is.SameAs(dock));
                 }
                 finally
                 {
-                    if (SoundwellAudioBus.IsMuted != mutedBeforePause)
+                    if (RpgAudioBus.IsMuted != mutedBeforePause)
                         audio.onClick.Invoke();
                 }
-                SoundwellSmokeHost.CaptureStoryCanvas(pauseCanvas, "m04-live-wharf-pause");
+                EchoWellSmokeHost.CaptureStoryCanvas(pauseCanvas, "m04-live-wharf-pause");
                 input.Press(keyboard.dKey);
                 yield return null;
                 input.Release(keyboard.dKey);
@@ -529,12 +529,12 @@ namespace Rpg.Tests.Editor
                 Assert.That(audio.gameObject.activeSelf, Is.False, "Exit confirmation is separate from audio settings.");
                 Assert.That(resume.navigation.selectOnDown, Is.SameAs(exit));
                 Assert.That(resume.GetComponentInChildren<Text>().text, Is.EqualTo(
-                    SoundwellUiLocalization.Language == SoundwellUiLocalization.Chinese ? "取消" : "Cancel"));
-                SoundwellSmokeHost.CaptureStoryCanvas(pauseCanvas, "m04-live-wharf-pause-exit-cancel");
+                    RpgUiLocalization.Language == RpgUiLocalization.Chinese ? "取消" : "Cancel"));
+                EchoWellSmokeHost.CaptureStoryCanvas(pauseCanvas, "m04-live-wharf-pause-exit-cancel");
                 resume.onClick.Invoke();
                 Assert.That(pauseCanvas.isActiveAndEnabled, Is.True, "Cancel returns to the pause menu.");
                 Assert.That(audio.gameObject.activeSelf, Is.True);
-                Assert.That(SoundwellInputAdapter.IsUiContextActive, Is.True);
+                Assert.That(RpgInputAdapter.IsUiContextActive, Is.True);
                 Assert.That(continuation.ActiveDockVerification, Is.SameAs(dock));
                 Assert.That(dock.PlayerPosition, Is.EqualTo(beforePause));
                 AssertDepartureUnrecorded(read);
@@ -545,7 +545,7 @@ namespace Rpg.Tests.Editor
                     new UnityEngine.EventSystems.BaseEventData(UnityEngine.EventSystems.EventSystem.current),
                     UnityEngine.EventSystems.ExecuteEvents.cancelHandler);
                 Assert.That(audio.gameObject.activeSelf, Is.True, "Controller Back cancels only the confirmation.");
-                Assert.That(SoundwellInputAdapter.IsUiContextActive, Is.True);
+                Assert.That(RpgInputAdapter.IsUiContextActive, Is.True);
 
                 exit.onClick.Invoke();
                 yield return null;
@@ -554,12 +554,12 @@ namespace Rpg.Tests.Editor
                 input.Release(gamepad.startButton);
                 yield return null;
                 Assert.That(audio.gameObject.activeSelf, Is.True, "The pause shortcut must cancel before resuming.");
-                Assert.That(SoundwellInputAdapter.IsUiContextActive, Is.True);
+                Assert.That(RpgInputAdapter.IsUiContextActive, Is.True);
                 AssertDepartureUnrecorded(read);
                 resume.onClick.Invoke();
                 yield return null;
                 Assert.That(pauseCanvas == null || !pauseCanvas.isActiveAndEnabled, Is.True);
-                Assert.That(SoundwellInputAdapter.IsGameplayContextActive, Is.True);
+                Assert.That(RpgInputAdapter.IsGameplayContextActive, Is.True);
                 AssertDepartureUnrecorded(read);
 
                 // The wharf uses the same remappable pause shortcut as the
@@ -568,27 +568,27 @@ namespace Rpg.Tests.Editor
                 input.Press(keyboard.tabKey);
                 yield return null;
                 yield return null;
-                Assert.That(SoundwellInputAdapter.IsUiContextActive, Is.True,
+                Assert.That(RpgInputAdapter.IsUiContextActive, Is.True,
                     "Tab opens and holds the wharf pause.");
                 input.Release(keyboard.tabKey);
                 yield return null;
                 input.Press(gamepad.startButton);
                 yield return null;
                 yield return null;
-                Assert.That(SoundwellInputAdapter.IsGameplayContextActive, Is.True,
+                Assert.That(RpgInputAdapter.IsGameplayContextActive, Is.True,
                     "Start closes the pause without reopening it while held.");
                 input.Release(gamepad.startButton);
                 yield return null;
 
                 input.Press(gamepad.startButton);
                 yield return null;
-                Assert.That(SoundwellInputAdapter.IsUiContextActive, Is.True,
+                Assert.That(RpgInputAdapter.IsUiContextActive, Is.True,
                     "Start also opens the wharf pause.");
                 input.Release(gamepad.startButton);
                 yield return null;
                 input.Press(keyboard.tabKey);
                 yield return null;
-                Assert.That(SoundwellInputAdapter.IsGameplayContextActive, Is.True,
+                Assert.That(RpgInputAdapter.IsGameplayContextActive, Is.True,
                     "Tab also closes the wharf pause.");
                 input.Release(keyboard.tabKey);
                 yield return null;
@@ -605,7 +605,7 @@ namespace Rpg.Tests.Editor
                 yield return Interact(input, keyboard);
                 Assert.That(dock.Readiness, Is.Not.Null);
                 Assert.That(dock.Readiness.ConfirmButton.interactable, Is.False);
-                SoundwellSmokeHost.CaptureStoryCanvas(dock.Readiness.Details.GetComponentInParent<Canvas>(),
+                EchoWellSmokeHost.CaptureStoryCanvas(dock.Readiness.Details.GetComponentInParent<Canvas>(),
                     "m04-voyage-readiness-blocked");
                 AssertDepartureUnrecorded(read);
                 dock.Readiness.BackButton.onClick.Invoke();
@@ -627,7 +627,7 @@ namespace Rpg.Tests.Editor
                 yield return null;
                 Assert.That(dock.Readiness, Is.Not.Null);
                 Assert.That(dock.Readiness.ConfirmButton.interactable, Is.True);
-                SoundwellSmokeHost.CaptureStoryCanvas(dock.Readiness.Details.GetComponentInParent<Canvas>(),
+                EchoWellSmokeHost.CaptureStoryCanvas(dock.Readiness.Details.GetComponentInParent<Canvas>(),
                     "m04-voyage-readiness-ready");
                 AssertDepartureUnrecorded(read,
                     "The button that opens the ledger must not confirm it in the same press.");
@@ -761,7 +761,7 @@ namespace Rpg.Tests.Editor
                         canvas.gameObject.name == "M06 pump room reunion canvas"), Is.True);
             }
 
-            var rig = camera.GetComponent<SoundwellCameraRig>();
+            var rig = camera.GetComponent<RpgCameraRig>();
             if (requireCameraRig)
                 Assert.That(rig?.VirtualCamera, Is.Not.Null);
 
@@ -879,7 +879,7 @@ namespace Rpg.Tests.Editor
         // turn every page first, as a player pressing ▼ would. In play a
         // page that is still typing takes one press to finish and one to
         // turn, and spoken lines each have their own page (nameplate).
-        private static void ReadThrough(SoundwellDialoguePager pager)
+        private static void ReadThrough(RpgDialoguePager pager)
         {
             if (pager == null) return;
             pager.Sync();

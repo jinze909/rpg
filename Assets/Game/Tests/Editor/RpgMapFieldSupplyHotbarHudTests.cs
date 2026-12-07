@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.InputSystem;
@@ -83,7 +83,7 @@ namespace Rpg.Tests.Editor
             var ctrl = host.AddComponent<RpgMapPlayModeController>();
             try
             {
-                ctrl.Initialize(overrideMap: RpgWorldMapId.Soundwell,
+                ctrl.Initialize(overrideMap: RpgWorldMapId.EchoWell,
                     saveStorage: new RpgMapInMemorySaveSlotStorage(), overrideTileSlices: new Sprite[] { null });
                 var panel = (RectTransform)host.transform.Find("MapPlayModeUiRoot/MapFieldSupplyHotbarHud/SupplyHotbarPanel");
                 Assert.That(panel, Is.Not.Null);
@@ -216,7 +216,7 @@ namespace Rpg.Tests.Editor
                 const string directory = "artifacts/p0/story";
                 System.IO.Directory.CreateDirectory(directory);
                 System.IO.File.WriteAllBytes(System.IO.Path.Combine(directory,
-                    "map-field-supply-320x800-soundwell.png"), frame.EncodeToPNG());
+                    "map-field-supply-320x800-echo-well.png"), frame.EncodeToPNG());
             }
             finally
             {
@@ -239,7 +239,7 @@ namespace Rpg.Tests.Editor
         [Test]
         public void AllFourRegions_HotbarChineseFontCoversSlotFeedbackAndBuffLabels()
         {
-            Font chineseFont = Resources.Load<Font>("Soundwell/Fonts/SoundwellChinese");
+            Font chineseFont = Resources.Load<Font>("Fonts/RpgCjk");
             Assert.IsNotNull(chineseFont, "The pinned Chinese HUD font must be available.");
             Assert.AreEqual(4, RpgExpandedWorldScale.AllSpecs.Count);
             foreach (var spec in RpgExpandedWorldScale.AllSpecs)
@@ -276,12 +276,12 @@ namespace Rpg.Tests.Editor
                         Assert.IsTrue(button.IsInteractable());
                         var canvas = panel.GetComponentInParent<Canvas>();
                         Assert.IsNotNull(canvas);
-                        SoundwellSmokeHost.CaptureStoryCanvas(canvas, "map-hotbar-" + spec.MapId + "-stocked-zh");
+                        EchoWellSmokeHost.CaptureStoryCanvas(canvas, "map-hotbar-" + spec.MapId + "-stocked-zh");
                         button.onClick.Invoke();
                         Assert.AreEqual(0, shop.GetOwnedSupplyCount("lamp_oil"));
                         StringAssert.Contains("矿灯灯油", hud.FeedbackText);
                         StringAssert.Contains("灯油照明", hud.ActiveBuffsText);
-                        SoundwellSmokeHost.CaptureStoryCanvas(canvas, "map-hotbar-" + spec.MapId + "-active-buff-zh");
+                        EchoWellSmokeHost.CaptureStoryCanvas(canvas, "map-hotbar-" + spec.MapId + "-active-buff-zh");
                         hud.Refresh(120f);
                         StringAssert.Contains("无", hud.ActiveBuffsText);
                         foreach (var label in texts)
@@ -300,7 +300,7 @@ namespace Rpg.Tests.Editor
         public void FieldSupplyHotbarHud_ShowsEffectiveKeyAndHidesClearedKeyboardShortcut()
         {
             var root = new GameObject("SupplyShortcutHints");
-            var asset = Resources.Load<InputActionAsset>("Input/SoundwellControls");
+            var asset = Resources.Load<InputActionAsset>("Input/RpgControls");
             Assert.IsNotNull(asset);
             var action = asset.FindActionMap("World", true).FindAction("SupplySlot3", true);
             int keyIndex = -1;
@@ -312,7 +312,7 @@ namespace Rpg.Tests.Editor
             try
             {
                 using (var boot = new RpgMapSceneBootstrapper(
-                    initialMapId: RpgWorldMapId.Soundwell, overrideTileSlices: new Sprite[] { null }))
+                    initialMapId: RpgWorldMapId.EchoWell, overrideTileSlices: new Sprite[] { null }))
                 using (var hud = new RpgMapFieldSupplyHotbarHud(root.transform, boot))
                 {
                     var slot = root.transform.Find("MapFieldSupplyHotbarHud/SupplyHotbarPanel/SupplySlot_lamp_oil");
@@ -320,7 +320,7 @@ namespace Rpg.Tests.Editor
                     action.ApplyBindingOverride(keyIndex, "<Keyboard>/k");
                     hud.Refresh(1f);
                     Assert.AreEqual(action.GetBindingDisplayString(keyIndex) + ":灯油\n×0", label.text);
-                    SoundwellSmokeHost.CaptureStoryCanvas(slot.GetComponentInParent<Canvas>(),
+                    EchoWellSmokeHost.CaptureStoryCanvas(slot.GetComponentInParent<Canvas>(),
                         "map-hotbar-effective-keyboard-shortcut");
                     action.ApplyBindingOverride(keyIndex, "");
                     hud.Refresh(2f);
@@ -340,7 +340,7 @@ namespace Rpg.Tests.Editor
             var root = new GameObject("Supply display cache");
             try
             {
-                using (var boot = new RpgMapSceneBootstrapper(initialMapId: RpgWorldMapId.Soundwell,
+                using (var boot = new RpgMapSceneBootstrapper(initialMapId: RpgWorldMapId.EchoWell,
                     overrideTileSlices: new Sprite[] { null }))
                 using (var hud = new RpgMapFieldSupplyHotbarHud(root.transform, boot))
                 {
@@ -376,7 +376,7 @@ namespace Rpg.Tests.Editor
             var root = new GameObject("Supply effect preview");
             try
             {
-                using (var boot = new RpgMapSceneBootstrapper(initialMapId: RpgWorldMapId.Soundwell,
+                using (var boot = new RpgMapSceneBootstrapper(initialMapId: RpgWorldMapId.EchoWell,
                     overrideTileSlices: new Sprite[] { null }))
                 using (var hud = new RpgMapFieldSupplyHotbarHud(root.transform, boot,
                     clockSecondsProvider: () => 12f))
@@ -407,7 +407,7 @@ namespace Rpg.Tests.Editor
                     StringAssert.Contains("提灯照明范围扩大（90 秒）", hud.FeedbackText);
                     Assert.That(shop.GetOwnedSupplyCount("lamp_oil"), Is.EqualTo(1));
                     Assert.That(hud.ActiveBuffCount, Is.Zero);
-                    SoundwellSmokeHost.CaptureStoryCanvas(slot.GetComponentInParent<Canvas>(), "map-supply-effect-preview");
+                    EchoWellSmokeHost.CaptureStoryCanvas(slot.GetComponentInParent<Canvas>(), "map-supply-effect-preview");
                     events.OnPointerExit(new PointerEventData(null));
                     Assert.That(hud.FeedbackText, Is.EqualTo(original));
 
@@ -448,7 +448,7 @@ namespace Rpg.Tests.Editor
                 Assert.AreEqual(RpgCampSupplyPurchaseStatus.Succeeded, shop.TryPurchaseSupply("lamp_oil", 2));
                 var use = new RpgMapFieldSupplyUseService(read, write);
                 using (var boot = new RpgMapSceneBootstrapper(
-                    initialMapId: RpgWorldMapId.Soundwell,
+                    initialMapId: RpgWorldMapId.EchoWell,
                     overrideTileSlices: new Sprite[] { null }))
                 using (var hud = new RpgMapFieldSupplyHotbarHud(root.transform, boot, use, () => 20f))
                 {
@@ -503,7 +503,7 @@ namespace Rpg.Tests.Editor
             try
             {
                 using (var boot = new RpgMapSceneBootstrapper(
-                    initialMapId: RpgWorldMapId.Soundwell,
+                    initialMapId: RpgWorldMapId.EchoWell,
                     overrideTileSlices: new Sprite[] { null }))
                 using (var hud = new RpgMapFieldSupplyHotbarHud(root.transform, boot, clockSecondsProvider: () => 20f))
                 {
@@ -550,7 +550,7 @@ namespace Rpg.Tests.Editor
             var root = new GameObject("Supply preview stock change");
             try
             {
-                using (var boot = new RpgMapSceneBootstrapper(initialMapId: RpgWorldMapId.Soundwell,
+                using (var boot = new RpgMapSceneBootstrapper(initialMapId: RpgWorldMapId.EchoWell,
                     overrideTileSlices: new Sprite[] { null }))
                 using (var hud = new RpgMapFieldSupplyHotbarHud(root.transform, boot,
                     clockSecondsProvider: () => 12f))
@@ -584,7 +584,7 @@ namespace Rpg.Tests.Editor
             try
             {
                 using (var boot = new RpgMapSceneBootstrapper(
-                    initialMapId: RpgWorldMapId.Soundwell,
+                    initialMapId: RpgWorldMapId.EchoWell,
                     overrideTileSlices: new Sprite[] { null }))
                 using (var hud = new RpgMapFieldSupplyHotbarHud(root.transform, boot))
                 {
@@ -600,7 +600,7 @@ namespace Rpg.Tests.Editor
                     Assert.AreEqual(90f, hud.SupplyUseService.GetRemainingBuffSeconds("lamp_oil", 10f), 0.01f);
                     string saved = boot.ExportSaveJson();
                     using (var restored = new RpgMapSceneBootstrapper(
-                        initialMapId: RpgWorldMapId.Soundwell,
+                        initialMapId: RpgWorldMapId.EchoWell,
                         overrideTileSlices: new Sprite[] { null }))
                     {
                         Assert.IsTrue(restored.TryImportSaveJson(saved, out string error), error);
@@ -622,7 +622,7 @@ namespace Rpg.Tests.Editor
             {
                 // Warm up one-time UGUI/font caches before steady-state leak baseline.
                 using (var warmupBoot = new RpgMapSceneBootstrapper(
-                    initialMapId: RpgWorldMapId.Soundwell,
+                    initialMapId: RpgWorldMapId.EchoWell,
                     overrideTileSlices: new Sprite[] { null }))
                 using (var warmupHud = new RpgMapFieldSupplyHotbarHud(root.transform, warmupBoot))
                 {
@@ -643,7 +643,7 @@ namespace Rpg.Tests.Editor
                 var useSvc = new RpgMapFieldSupplyUseService(read, write);
 
                 using (var boot = new RpgMapSceneBootstrapper(
-                    initialMapId: RpgWorldMapId.Soundwell,
+                    initialMapId: RpgWorldMapId.EchoWell,
                     overrideTileSlices: new Sprite[] { null }))
                 using (var hud = new RpgMapFieldSupplyHotbarHud(root.transform, boot, useSvc))
                 {

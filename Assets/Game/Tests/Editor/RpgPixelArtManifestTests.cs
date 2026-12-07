@@ -1,5 +1,5 @@
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 
 namespace Rpg.Tests.Editor
@@ -11,15 +11,15 @@ namespace Rpg.Tests.Editor
         {
             RpgPixelArtManifest manifest = RpgPixelArtManifest.LoadDefault();
             Assert.That(manifest, Is.Not.Null,
-                "RpgPixelArtManifest must load from Resources/Soundwell/RpgPixelArtManifest.");
+                "RpgPixelArtManifest must load from Resources/World/RpgPixelArtManifest.");
 
-            Assert.That(manifest.SoundwellTiles, Is.Not.Null);
-            Assert.That(manifest.SoundwellTiles.Length, Is.EqualTo(16));
-            for (int i = 0; i < manifest.SoundwellTiles.Length; i++)
+            Assert.That(manifest.EchoWellTiles, Is.Not.Null);
+            Assert.That(manifest.EchoWellTiles.Length, Is.EqualTo(16));
+            for (int i = 0; i < manifest.EchoWellTiles.Length; i++)
             {
-                Sprite s = manifest.SoundwellTiles[i];
-                Assert.That(s, Is.Not.Null, "Soundwell tile slice " + i);
-                Assert.That(s.texture.isReadable, Is.True, "Soundwell tileset must be readable for chunk blitting.");
+                Sprite s = manifest.EchoWellTiles[i];
+                Assert.That(s, Is.Not.Null, "EchoWell tile slice " + i);
+                Assert.That(s.texture.isReadable, Is.True, "EchoWell tileset must be readable for chunk blitting.");
                 Assert.That(Mathf.RoundToInt(s.textureRect.width), Is.EqualTo(RpgWorldMapScale.PixelsPerUnit));
                 Assert.That(Mathf.RoundToInt(s.textureRect.height), Is.EqualTo(RpgWorldMapScale.PixelsPerUnit));
             }
@@ -200,7 +200,7 @@ namespace Rpg.Tests.Editor
         public void AllThreeLargeMapChunkRenderersDrawRealPixelArtSlicesWithoutTheSkin()
         {
             var root = new GameObject("Real art chunk renderer test");
-            RpgLargeMapChunkRenderer soundwell = null;
+            RpgLargeMapChunkRenderer echoWell = null;
             RpgLargeMapChunkRenderer harbor = null;
             RpgLargeMapChunkRenderer crossing = null;
             try
@@ -208,24 +208,24 @@ namespace Rpg.Tests.Editor
                 // The default manifest slices still resolve and draw when the
                 // generated skin is switched off (the skin path is covered in
                 // RpgTileSkinTests).
-                soundwell = RpgLargeMapChunkRenderer.BuildForSoundwell(
-                    root.transform, SoundwellLargeMapLayout.Build(), useSkin: false);
+                echoWell = RpgLargeMapChunkRenderer.BuildForEchoWell(
+                    root.transform, EchoWellLargeMapLayout.Build(), useSkin: false);
                 harbor = RpgLargeMapChunkRenderer.BuildForRedSaltHarbor(
                     root.transform, RedSaltHarborMapLayout.Build(), useSkin: false);
                 crossing = RpgLargeMapChunkRenderer.BuildForWhitewaterCrossing(
                     root.transform, WhitewaterCrossingMapLayout.Build(), useSkin: false);
 
-                Assert.That(soundwell.UsedSkin, Is.False);
+                Assert.That(echoWell.UsedSkin, Is.False);
                 Assert.That(harbor.UsedSkin, Is.False);
                 Assert.That(crossing.UsedSkin, Is.False);
 
-                Assert.That(soundwell.UsedRealArtSlices, Is.True);
+                Assert.That(echoWell.UsedRealArtSlices, Is.True);
                 Assert.That(harbor.UsedRealArtSlices, Is.True);
                 Assert.That(crossing.UsedRealArtSlices, Is.True);
             }
             finally
             {
-                soundwell?.Dispose();
+                echoWell?.Dispose();
                 harbor?.Dispose();
                 crossing?.Dispose();
                 UnityEngine.Object.DestroyImmediate(root);

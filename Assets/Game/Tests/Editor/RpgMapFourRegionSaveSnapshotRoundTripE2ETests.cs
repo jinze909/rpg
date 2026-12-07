@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 
 namespace Rpg.Tests.Editor
@@ -9,17 +9,17 @@ namespace Rpg.Tests.Editor
     /// <summary>
     /// Four-region E2E regression tests for RpgMapSaveSnapshotSerializer covering
     /// deterministic checksum round-trips, narrative-key stripping, regional atmosphere
-    /// persistence, and tamper/schema/map/duplicate-key rejection across Soundwell,
+    /// persistence, and tamper/schema/map/duplicate-key rejection across EchoWell,
     /// RedSaltHarbor, WhitewaterCrossing, and MineCamp.
     /// </summary>
     public sealed class RpgMapFourRegionSaveSnapshotRoundTripE2ETests
     {
         private static readonly string[] ReservedNarrativeKeys =
         {
-            "rpg.return.m04.fog_focus",
-            "rpg.return.m16.epilogue_settled",
-            "rpg.return.st05.home_confirmed",
-            "rpg.return.rc03.mine_resolved"
+            "rpg.story.m04.fog_focus",
+            "rpg.story.m16.epilogue_settled",
+            "rpg.story.st05.home_confirmed",
+            "rpg.story.rc03.mine_resolved"
         };
 
         [Test]
@@ -42,7 +42,7 @@ namespace Rpg.Tests.Editor
                 {
                     [firstCache.MakinomKey] = 1,
                     [firstShortcut.MakinomKey] = 1,
-                    ["rpg.return.world.supply.salt_silver_balance"] = expectedSilver
+                    ["rpg.world.supply.salt_silver_balance"] = expectedSilver
                 };
                 for (int n = 0; n < ReservedNarrativeKeys.Length; n++)
                 {
@@ -84,7 +84,7 @@ namespace Rpg.Tests.Editor
                 Assert.AreEqual(playerPos.y, restored.playerTileY, 0.01f);
                 Assert.AreEqual(1, targetStore[firstCache.MakinomKey]);
                 Assert.AreEqual(1, targetStore[firstShortcut.MakinomKey]);
-                Assert.AreEqual(expectedSilver, targetStore["rpg.return.world.supply.salt_silver_balance"]);
+                Assert.AreEqual(expectedSilver, targetStore["rpg.world.supply.salt_silver_balance"]);
 
                 for (int n = 0; n < ReservedNarrativeKeys.Length; n++)
                 {
@@ -109,7 +109,7 @@ namespace Rpg.Tests.Editor
                 RpgExpandedMapSpec spec = specs[r];
                 var store = new Dictionary<string, int>(StringComparer.Ordinal)
                 {
-                    ["rpg.return.world.supply.salt_silver_balance"] = 75 + r
+                    ["rpg.world.supply.salt_silver_balance"] = 75 + r
                 };
                 var atmo = new RpgMapWeatherAndTimeOfDayService(initialMinutes: 540f, initialDay: 1);
                 var pos = new Vector2(spec.ExpandedWidth * 0.25f, spec.ExpandedHeight * 0.25f);

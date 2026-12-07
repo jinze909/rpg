@@ -4,7 +4,7 @@ using GamingIsLove.ORKFramework;
 using GamingIsLove.Makinom;
 using System.Linq;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -176,8 +176,8 @@ namespace Rpg.Tests.Editor
             {
                 var slots = (Vector2[])layout.Invoke(null, new object[] { aspect });
                 Assert.That(slots.Length, Is.EqualTo(2));
-                float halfWidth = 0.5f * SoundwellUiTheme.LogicalCanvasSize(aspect).x;
-                float halfHeight = 0.5f * SoundwellUiTheme.LogicalCanvasSize(aspect).y;
+                float halfWidth = 0.5f * RpgUiTheme.LogicalCanvasSize(aspect).x;
+                float halfHeight = 0.5f * RpgUiTheme.LogicalCanvasSize(aspect).y;
                 foreach (Vector2 position in slots)
                 {
                     Assert.That(Mathf.Abs(position.x) + 116f,
@@ -244,7 +244,7 @@ namespace Rpg.Tests.Editor
             var civilianObject = new GameObject("S00 civilian", typeof(RectTransform));
             var promptObject = new GameObject("S00 instructions", typeof(RectTransform),
                 typeof(Text));
-            string originalLanguage = SoundwellUiLocalization.Language;
+            string originalLanguage = RpgUiLocalization.Language;
             try
             {
                 civilianObject.transform.SetParent(root.transform, false);
@@ -269,7 +269,7 @@ namespace Rpg.Tests.Editor
                 phase.SetValue(stage, 9);
                 evacuee.SetValue(stage, civilian);
                 instructions.SetValue(stage, prompt);
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
 
                 walker.SetValue(stage, new Vector2(40f, 0f));
                 refresh.Invoke(stage, null);
@@ -299,7 +299,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(prompt.text, Is.EqualTo("unchanged cached cue"),
                     "An unchanged physical/locale state must not rewrite UI each frame.");
 
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 refresh.Invoke(stage, null);
                 Assert.That(prompt.text, Does.Contain("已到金色伤者身旁"));
                 walker.SetValue(stage, new Vector2(-45f, -32f));
@@ -310,7 +310,7 @@ namespace Rpg.Tests.Editor
 
                 // Language also changes the unreachable warning, not just
                 // the nearby action. Never leak a phase-9 prompt into escort.
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                 refresh.Invoke(stage, null);
                 Assert.That(prompt.text, Does.Contain("Return to the bridge lane"));
                 phase.SetValue(stage, 10);
@@ -321,7 +321,7 @@ namespace Rpg.Tests.Editor
             }
             finally
             {
-                SoundwellUiLocalization.SetLanguage(originalLanguage);
+                RpgUiLocalization.SetLanguage(originalLanguage);
                 Object.DestroyImmediate(root);
             }
         }
@@ -542,15 +542,15 @@ namespace Rpg.Tests.Editor
             var input = new InputTestFixture();
             input.Setup();
             WhitewaterPrelude stage = null;
-            string originalLanguage = SoundwellUiLocalization.Language;
+            string originalLanguage = RpgUiLocalization.Language;
             try
             {
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                 InputSystem.AddDevice<Keyboard>();
                 InputSystem.AddDevice<Gamepad>();
                 stage = new GameObject("S00 third bell regression")
                     .AddComponent<WhitewaterPrelude>();
-                stage.Begin(() => SoundwellInputAdapter.SetEntryContext());
+                stage.Begin(() => RpgInputAdapter.SetEntryContext());
                 yield return null;
 
                 var flags = System.Reflection.BindingFlags.Instance |
@@ -663,8 +663,8 @@ namespace Rpg.Tests.Editor
             {
                 if (stage != null)
                     stage.Close();
-                SoundwellUiLocalization.SetLanguage(originalLanguage);
-                SoundwellInputAdapter.SetUiContext();
+                RpgUiLocalization.SetLanguage(originalLanguage);
+                RpgInputAdapter.SetUiContext();
                 input.TearDown();
             }
             yield return new ExitPlayMode();
@@ -678,14 +678,14 @@ namespace Rpg.Tests.Editor
 
             var input = new InputTestFixture();
             input.Setup();
-            SoundwellEntrance entry = null;
+            RpgTitleEntrance entry = null;
             WhitewaterPrelude stage = null;
-            string originalLanguage = SoundwellUiLocalization.Language;
+            string originalLanguage = RpgUiLocalization.Language;
             int originalThirdBell = 0;
             bool savedThirdBell = false;
             try
             {
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                 InputSystem.AddDevice<Keyboard>();
                 InputSystem.AddDevice<Gamepad>();
                 EditorSceneManager.LoadSceneInPlayMode(
@@ -696,7 +696,7 @@ namespace Rpg.Tests.Editor
                     (entry == null || !Maki.Initialized || Maki.Game?.Variables == null))
                 {
                     yield return null;
-                    entry = UnityEngine.Object.FindAnyObjectByType<SoundwellEntrance>();
+                    entry = UnityEngine.Object.FindAnyObjectByType<RpgTitleEntrance>();
                 }
                 Assert.That(entry, Is.Not.Null);
                 Assert.That(Maki.Initialized && Maki.Game?.Variables != null, Is.True,
@@ -726,7 +726,7 @@ namespace Rpg.Tests.Editor
                     "Only a saved third-bell completion may expose the replay skip.");
                 Text label = skip.GetComponentInChildren<Text>(true);
                 Assert.That(label.text, Is.EqualTo("Skip to Memorial Day"));
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 Assert.That(label.text, Is.EqualTo("跳到临潮纪念日"),
                     "The skip control must follow the live saved language.");
                 Assert.That(stage.Phase, Is.Zero,
@@ -748,8 +748,8 @@ namespace Rpg.Tests.Editor
                     stage.Close();
                 if (savedThirdBell && Maki.Initialized && Maki.Game?.Variables != null)
                     Maki.Game.Variables.Set(WhitewaterPrelude.ThirdBellKey, originalThirdBell);
-                SoundwellUiLocalization.SetLanguage(originalLanguage);
-                SoundwellInputAdapter.SetUiContext();
+                RpgUiLocalization.SetLanguage(originalLanguage);
+                RpgInputAdapter.SetUiContext();
                 input.TearDown();
             }
             yield return new ExitPlayMode();
@@ -764,15 +764,15 @@ namespace Rpg.Tests.Editor
             var input = new InputTestFixture();
             input.Setup();
             WhitewaterPrelude stage = null;
-            string originalLanguage = SoundwellUiLocalization.Language;
+            string originalLanguage = RpgUiLocalization.Language;
             try
             {
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                 InputSystem.AddDevice<Keyboard>();
                 InputSystem.AddDevice<Gamepad>();
                 stage = new GameObject("S00 choice translation regression")
                     .AddComponent<WhitewaterPrelude>();
-                stage.Begin(() => SoundwellInputAdapter.SetEntryContext());
+                stage.Begin(() => RpgInputAdapter.SetEntryContext());
                 yield return null;
 
                 Button first = FindButton(stage, "S00 choice 0");
@@ -785,7 +785,7 @@ namespace Rpg.Tests.Editor
                     Is.EqualTo("(Stay quiet) ...Here."));
                 Assert.That(stage.Phase, Is.Zero);
 
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 yield return null;
                 Assert.That(first.GetComponentInChildren<Text>(true).text, Is.EqualTo("在。"));
                 Assert.That(second.GetComponentInChildren<Text>(true).text,
@@ -795,7 +795,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(stage.Phase, Is.Zero,
                     "Changing language cannot answer the roll call for the player.");
 
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                 yield return null;
                 Assert.That(first.GetComponentInChildren<Text>(true).text, Is.EqualTo("Here."));
                 Assert.That(stage.Phase, Is.Zero);
@@ -809,8 +809,8 @@ namespace Rpg.Tests.Editor
             {
                 if (stage != null)
                     stage.Close();
-                SoundwellUiLocalization.SetLanguage(originalLanguage);
-                SoundwellInputAdapter.SetUiContext();
+                RpgUiLocalization.SetLanguage(originalLanguage);
+                RpgInputAdapter.SetUiContext();
                 input.TearDown();
             }
             yield return new ExitPlayMode();
@@ -825,10 +825,10 @@ namespace Rpg.Tests.Editor
             var input = new InputTestFixture();
             input.Setup();
             WhitewaterPrelude stage = null;
-            string originalLanguage = SoundwellUiLocalization.Language;
+            string originalLanguage = RpgUiLocalization.Language;
             try
             {
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                 var keyboard = InputSystem.AddDevice<Keyboard>();
                 var pad = InputSystem.AddDevice<Gamepad>();
                 int exits = 0;
@@ -854,7 +854,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(stage.WalkerPosition, Is.EqualTo(pausedAt), "Held movement must not leak through the pause.");
                 input.Release(keyboard.dKey);
                 Assert.That(exits, Is.Zero);
-                Assert.That(SoundwellInputAdapter.IsUiContextActive, Is.True);
+                Assert.That(RpgInputAdapter.IsUiContextActive, Is.True);
                 var resume = FindButton(stage, "Story pause continue");
                 Assert.That(resume.gameObject.activeInHierarchy, Is.True);
                 Canvas pauseCanvas = resume.GetComponentInParent<Canvas>();
@@ -866,14 +866,14 @@ namespace Rpg.Tests.Editor
                 Assert.That(scrim.rectTransform.offsetMax, Is.EqualTo(Vector2.zero));
                 Assert.That(scrim.transform.GetSiblingIndex(),
                     Is.LessThan(pauseCanvas.transform.Find("Story pause canvas panel").GetSiblingIndex()));
-                SoundwellSmokeHost.CaptureStoryCanvas(pauseCanvas, "s00-cable-repair-paused");
-                SoundwellSmokeHost.CaptureWorldWithCanvas(stage.CrossingWorld, pauseCanvas,
+                EchoWellSmokeHost.CaptureStoryCanvas(pauseCanvas, "s00-cable-repair-paused");
+                EchoWellSmokeHost.CaptureWorldWithCanvas(stage.CrossingWorld, pauseCanvas,
                     "s00-cable-repair-paused-21x9", 1260, 540);
                 resume.onClick.Invoke();
                 yield return null;
                 Assert.That(stage.WalkerPosition, Is.EqualTo(pausedAt));
                 Assert.That(stage.Phase, Is.EqualTo(1));
-                Assert.That(SoundwellInputAdapter.IsUiContextActive, Is.False);
+                Assert.That(RpgInputAdapter.IsUiContextActive, Is.False);
 
                 input.Press(pad.buttonEast);
                 yield return null;
@@ -892,8 +892,8 @@ namespace Rpg.Tests.Editor
             {
                 if (stage != null)
                     stage.Close();
-                SoundwellUiLocalization.SetLanguage(originalLanguage);
-                SoundwellInputAdapter.SetUiContext();
+                RpgUiLocalization.SetLanguage(originalLanguage);
+                RpgInputAdapter.SetUiContext();
                 input.TearDown();
             }
             yield return new ExitPlayMode();
@@ -908,28 +908,28 @@ namespace Rpg.Tests.Editor
             var input = new InputTestFixture();
             input.Setup();
             WhitewaterPrelude stage = null;
-            string originalLanguage = SoundwellUiLocalization.Language;
+            string originalLanguage = RpgUiLocalization.Language;
             try
             {
                 InputSystem.AddDevice<Keyboard>();
                 InputSystem.AddDevice<Gamepad>();
                 foreach (string language in new[]
                 {
-                    SoundwellUiLocalization.Chinese,
-                    SoundwellUiLocalization.English
+                    RpgUiLocalization.Chinese,
+                    RpgUiLocalization.English
                 })
                 {
-                    bool chinese = language == SoundwellUiLocalization.Chinese;
-                    SoundwellUiLocalization.SetLanguage(language);
+                    bool chinese = language == RpgUiLocalization.Chinese;
+                    RpgUiLocalization.SetLanguage(language);
                     stage = new GameObject("v1.2 P0 rollcall and Tax Collector dialogue")
                         .AddComponent<WhitewaterPrelude>();
-                    stage.Begin(() => SoundwellInputAdapter.SetEntryContext());
+                    stage.Begin(() => RpgInputAdapter.SetEntryContext());
                     yield return null;
                     Assert.That(stage.Phase, Is.Zero);
                     ClickChoice(stage, 2);
                     Assert.That(stage.Phase, Is.EqualTo(1),
                         "The delayed answer records the roll call before the wrench questions.");
-                    Assert.That(SoundwellInputAdapter.IsUiContextActive, Is.True,
+                    Assert.That(RpgInputAdapter.IsUiContextActive, Is.True,
                         "The player must answer the authored wrench questions before walking.");
 
                     if (chinese)
@@ -966,7 +966,7 @@ namespace Rpg.Tests.Editor
                         "The two authored questions must not invent a third response.");
                     ClickChoice(stage, chinese ? 0 : 1);
                     Assert.That(stage.Phase, Is.EqualTo(1));
-                    Assert.That(SoundwellInputAdapter.IsGameplayContextActive, Is.True,
+                    Assert.That(RpgInputAdapter.IsGameplayContextActive, Is.True,
                         "Movement begins only after the player has chosen a wrench question.");
                     Assert.That(stage.CurrentNarration, Does.Contain(
                         chinese ? "敲两下才肯听话。试试。" : "Knock twice and it will listen. Try it."));
@@ -979,8 +979,8 @@ namespace Rpg.Tests.Editor
             {
                 if (stage != null)
                     stage.Close();
-                SoundwellUiLocalization.SetLanguage(originalLanguage);
-                SoundwellInputAdapter.SetUiContext();
+                RpgUiLocalization.SetLanguage(originalLanguage);
+                RpgInputAdapter.SetUiContext();
                 input.TearDown();
             }
             yield return new ExitPlayMode();
@@ -995,28 +995,28 @@ namespace Rpg.Tests.Editor
             var input = new InputTestFixture();
             input.Setup();
             WhitewaterPrelude activePrelude = null;
-            string originalLanguage = SoundwellUiLocalization.Language;
+            string originalLanguage = RpgUiLocalization.Language;
             try
             {
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                 Keyboard keys = InputSystem.AddDevice<Keyboard>();
                 Gamepad pad = InputSystem.AddDevice<Gamepad>();
                 EditorSceneManager.LoadSceneInPlayMode(
                     "Assets/Game/Scenes/Bootstrap.unity",
                     new LoadSceneParameters(LoadSceneMode.Single));
                 float entranceDeadline = Time.realtimeSinceStartup + 5f;
-                var entrance = UnityEngine.Object.FindFirstObjectByType<SoundwellEntrance>();
+                var entrance = UnityEngine.Object.FindFirstObjectByType<RpgTitleEntrance>();
                 while (entrance == null && Time.realtimeSinceStartup < entranceDeadline)
                 {
                     yield return null;
-                    entrance = UnityEngine.Object.FindFirstObjectByType<SoundwellEntrance>();
+                    entrance = UnityEngine.Object.FindFirstObjectByType<RpgTitleEntrance>();
                 }
                 Assert.That(entrance, Is.Not.Null,
                     "The Bootstrap scene must expose the S00 entry after the input fixture is ready.");
                 var defense = entrance.GetComponent<WhitewaterDefenseEncounter>();
                 Assert.That(defense, Is.Not.Null,
                     "The Bootstrap entrance must own the S00 ORK defence.");
-                Assert.That(SoundwellInputAdapter.IsEntryContextActive, Is.True,
+                Assert.That(RpgInputAdapter.IsEntryContextActive, Is.True,
                     "The Bootstrap entry must initialise the shared input adapter after fixture setup.");
                 foreach (int rescueChoice in new[] { 0, 1, 2 })
                 {
@@ -1029,14 +1029,14 @@ namespace Rpg.Tests.Editor
 
                     ClickChoice(activePrelude, 0); // Earn the roll-call answer.
                     Assert.That(activePrelude.Phase, Is.EqualTo(1));
-                    Assert.That(SoundwellInputAdapter.IsUiContextActive, Is.True,
+                    Assert.That(RpgInputAdapter.IsUiContextActive, Is.True,
                         "The v1.2 wrench questions still require an authored answer.");
                     Assert.That(FindButton(activePrelude, "S00 choice 0")
                         .GetComponentInChildren<Text>(true).text,
                         Is.EqualTo("Why call it that?"));
                     ClickChoice(activePrelude, 0); // Ask Shen Li about Tax Collector.
                     Assert.That(activePrelude.Phase, Is.EqualTo(1));
-                    Assert.That(SoundwellInputAdapter.IsGameplayContextActive, Is.True,
+                    Assert.That(RpgInputAdapter.IsGameplayContextActive, Is.True,
                         "Only the answered wrench question returns movement to Gameplay.");
                     input.Press(keys.dKey);
                     float repairDeadline = Time.realtimeSinceStartup + 6f;
@@ -1045,7 +1045,7 @@ namespace Rpg.Tests.Editor
                     input.Release(keys.dKey);
                     yield return null;
                     Assert.That(activePrelude.CanRepair, Is.True,
-                        $"The player must physically reach the clamp before repairing (walker={activePrelude.WalkerPosition}, gameplay={SoundwellInputAdapter.IsGameplayContextActive}).");
+                        $"The player must physically reach the clamp before repairing (walker={activePrelude.WalkerPosition}, gameplay={RpgInputAdapter.IsGameplayContextActive}).");
                     input.Press(keys.eKey);
                     yield return null;
                     input.Release(keys.eKey);
@@ -1090,7 +1090,7 @@ namespace Rpg.Tests.Editor
                         "S00 Whitewater playable canvas/S00 bridge walkway").GetComponent<Image>(),
                         art.HarborTiles[(int)HarborTileKind.BridgePlank], 16, 16);
                     if (rescueChoice == 0)
-                        SoundwellSmokeHost.CaptureWhitewater(activePrelude, "s00-whitewater-rescue");
+                        EchoWellSmokeHost.CaptureWhitewater(activePrelude, "s00-whitewater-rescue");
                     float riverStartX = inWater.anchoredPosition.x;
                     var station = activePrelude.transform.Find(
                         "S00 Whitewater playable canvas/S00 rescue station") as RectTransform;
@@ -1148,7 +1148,7 @@ namespace Rpg.Tests.Editor
                     Assert.That(activePrelude, Is.Not.Null,
                         "Cancelling a rescue plan must not destroy the whole S00 stage.");
                     Assert.That(activePrelude.Phase, Is.EqualTo(6));
-                    Assert.That(SoundwellInputAdapter.IsUiContextActive, Is.True);
+                    Assert.That(RpgInputAdapter.IsUiContextActive, Is.True);
                     Assert.That(station.gameObject.activeInHierarchy, Is.False,
                         "The abandoned rescue station must disappear.");
                     Assert.That(shenLiLine.gameObject.activeInHierarchy, Is.False,
@@ -1246,12 +1246,12 @@ namespace Rpg.Tests.Editor
                         Assert.That(activePrelude.CurrentInstructions,
                             Does.Contain("Not at the gold rescue station"),
                             "An out-of-range Pad A press must explain the actual station, not fail silently.");
-                        SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                        RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                         yield return null;
                         Assert.That(activePrelude.CurrentInstructions, Does.Contain("尚未到金色救援点"),
                             "The saved Chinese S00 locale needs the same recovery cue.");
                         Assert.That(activePrelude.CurrentInstructions, Does.Contain("手柄 A"));
-                        SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                        RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                         yield return null;
                         yield return AssertStationCueTracksLiveRebind(activePrelude);
                         input.Set(pad.leftStick, Vector2.left);
@@ -1296,7 +1296,7 @@ namespace Rpg.Tests.Editor
                     if (rescueChoice == 2)
                         Assert.That(soldierGraphic.sprite, Is.SameAs(art.WhitewaterRescuerHauling),
                             "The helper's raised-arm sprite is earned only when the real rescue succeeds.");
-                    Assert.That(SoundwellInputAdapter.IsUiContextActive, Is.True);
+                    Assert.That(RpgInputAdapter.IsUiContextActive, Is.True);
                     Assert.That(activePrelude.CurrentNarration, Does.Contain(
                         rescueChoice == 0 ? "You heave Han Qiao" :
                         rescueChoice == 1 ? "Shen Li's rope holds" : "The soldiers lift"));
@@ -1384,21 +1384,21 @@ namespace Rpg.Tests.Editor
                         Assert.That(activePrelude == null, Is.False);
                         Assert.That(activePrelude.Phase, Is.EqualTo(9));
                         Assert.That(activePrelude.WalkerPosition, Is.EqualTo(retreatPosition));
-                        Assert.That(SoundwellInputAdapter.IsUiContextActive, Is.True);
+                        Assert.That(RpgInputAdapter.IsUiContextActive, Is.True);
                         var pauseContinue = FindButton(activePrelude, "Story pause continue");
                         var pauseExit = FindButton(activePrelude, "Story pause return");
                         pauseExit.onClick.Invoke();
                         yield return null;
                         Assert.That(pauseContinue.GetComponentInChildren<Text>().text, Is.EqualTo("Cancel"));
-                        SoundwellSmokeHost.CaptureWorldWithCanvas(activePrelude.CrossingWorld,
+                        EchoWellSmokeHost.CaptureWorldWithCanvas(activePrelude.CrossingWorld,
                             pauseContinue.GetComponentInParent<Canvas>(), "s00-final-retreat-pause-confirm");
                         pauseContinue.onClick.Invoke();
                         Assert.That(pauseContinue.GetComponentInChildren<Text>().text, Is.EqualTo("Continue"));
-                        Assert.That(SoundwellInputAdapter.IsUiContextActive, Is.True,
+                        Assert.That(RpgInputAdapter.IsUiContextActive, Is.True,
                             "Cancel returns to the pause menu rather than consuming the retreat.");
                         pauseContinue.onClick.Invoke();
                         yield return null;
-                        Assert.That(SoundwellInputAdapter.IsGameplayContextActive, Is.True);
+                        Assert.That(RpgInputAdapter.IsGameplayContextActive, Is.True);
                         Assert.That(activePrelude.Phase, Is.EqualTo(9));
                         Assert.That(activePrelude.WalkerPosition, Is.EqualTo(retreatPosition));
                         Assert.That(departingBoat.gameObject.activeInHierarchy, Is.False);
@@ -1504,13 +1504,13 @@ namespace Rpg.Tests.Editor
 
                         // Switching locale without moving must refresh the
                         // recovery instruction and readable follower status.
-                        SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                        RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                         yield return null;
                         Assert.That(activePrelude.CurrentInstructions, Does.Contain("桥面通道"),
                             "A stranded player must see the lane recovery in the selected language.");
                         Assert.That(escortStatus.text, Is.EqualTo("等待"));
                         Assert.That(activePrelude.Phase, Is.EqualTo(10));
-                        SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                        RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                         yield return null;
                         Assert.That(activePrelude.CurrentInstructions, Does.Contain("bridge lane"));
                         Assert.That(escortStatus.text, Is.EqualTo("WAIT"));
@@ -1532,12 +1532,12 @@ namespace Rpg.Tests.Editor
                         Assert.That(escortStatus.text, Is.EqualTo("FOLLOW"),
                             "Returning to the lane must restore readable follower state.");
 
-                        SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                        RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                         yield return null;
                         Assert.That(activePrelude.CurrentInstructions, Does.Contain("绿色"),
                             "The connected-escort guidance must update in place with the locale.");
                         Assert.That(escortStatus.text, Is.EqualTo("跟随"));
-                        SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                        RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                         yield return null;
                         Assert.That(activePrelude.CurrentInstructions, Does.Contain("Green: following"));
                         Assert.That(escortStatus.text, Is.EqualTo("FOLLOW"));
@@ -1651,7 +1651,7 @@ namespace Rpg.Tests.Editor
                         var watch = FindButton(activePrelude, "S00 watch opposite bank");
                         watch.onClick.Invoke();
                         Assert.That(activePrelude.Phase, Is.EqualTo(14));
-                        Assert.That(SoundwellInputAdapter.IsGameplayContextActive, Is.True);
+                        Assert.That(RpgInputAdapter.IsGameplayContextActive, Is.True);
                         Assert.That(activePrelude.CanWarnFarBank, Is.False,
                             "The second bell must not automatically reveal the enemy approach.");
                         var lookout = activePrelude.transform.Find(
@@ -1701,7 +1701,7 @@ namespace Rpg.Tests.Editor
                         input.Release(keys.eKey);
                         yield return null;
                         Assert.That(activePrelude.Phase, Is.EqualTo(15));
-                        Assert.That(SoundwellInputAdapter.IsGameplayContextActive, Is.True,
+                        Assert.That(RpgInputAdapter.IsGameplayContextActive, Is.True,
                             "Warning the crew returns control for the physical cable hold.");
                         Assert.That(activePrelude.CanHoldCable, Is.False,
                             "Spotting troops does not magically return the player to Shen Li.");
@@ -1789,8 +1789,8 @@ namespace Rpg.Tests.Editor
                         Assert.That(shenLiSprite.rectTransform.sizeDelta,
                             Is.EqualTo(new Vector2(32f, 48f)),
                             "The bracing pose must retain exact 2x pixel scaling.");
-                        SoundwellSmokeHost.CaptureWhitewater(activePrelude, "s00-whitewater-braced-cable");
-                        Assert.That(SoundwellInputAdapter.IsUiContextActive, Is.True);
+                        EchoWellSmokeHost.CaptureWhitewater(activePrelude, "s00-whitewater-braced-cable");
+                        Assert.That(RpgInputAdapter.IsUiContextActive, Is.True);
                         Assert.That(post.GetComponent<Image>().color.g, Is.GreaterThan(0.8f),
                             "The actual held post must change visibly after E / Pad A.");
                         var cable = activePrelude.transform.Find(
@@ -1857,7 +1857,7 @@ namespace Rpg.Tests.Editor
                             "The 16px rope must land on whole canvas pixels.");
                         Assert.That(activePrelude.Phase, Is.EqualTo(16),
                             "Visual pressure must not skip into an unimplemented third-bell break.");
-                        Assert.That(SoundwellInputAdapter.IsUiContextActive, Is.True);
+                        Assert.That(RpgInputAdapter.IsUiContextActive, Is.True);
                         Assert.That(bell.clip.name, Does.Contain("second warning bell"));
 
                         float battleDeadline = Time.realtimeSinceStartup + 35f;
@@ -1888,7 +1888,7 @@ namespace Rpg.Tests.Editor
                         memorial.Close();
                         yield return null;
                         Assert.That(entrance.MemorialSquareOpen, Is.False);
-                        Assert.That(SoundwellInputAdapter.IsEntryContextActive, Is.True);
+                        Assert.That(RpgInputAdapter.IsEntryContextActive, Is.True);
                     }
                 }
             }
@@ -1896,15 +1896,15 @@ namespace Rpg.Tests.Editor
             {
                 if (activePrelude != null)
                     activePrelude.Close();
-                SoundwellUiLocalization.SetLanguage(originalLanguage);
-                SoundwellInputAdapter.SetUiContext();
+                RpgUiLocalization.SetLanguage(originalLanguage);
+                RpgInputAdapter.SetUiContext();
                 input.TearDown();
             }
             yield return new ExitPlayMode();
         }
 
 
-        private static IEnumerator AssertSoloBridgeBattle(SoundwellEntrance entrance,
+        private static IEnumerator AssertSoloBridgeBattle(RpgTitleEntrance entrance,
             WhitewaterPrelude stage, InputTestFixture input, Gamepad pad)
         {
             var defence = entrance.GetComponent<WhitewaterDefenseEncounter>();
@@ -1928,11 +1928,11 @@ namespace Rpg.Tests.Editor
                 Does.Contain("YOU"));
             Assert.That(hud.transform.Find("S00 enemy health").GetComponentInChildren<Text>().text,
                 Does.Contain("SPEARMEN"));
-            SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+            RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
             yield return null;
             Assert.That(hud.transform.Find("S00 enemy health").GetComponentInChildren<Text>().text,
                 Does.Contain("持矛小队"));
-            SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+            RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
 
             float deadline = Time.realtimeSinceStartup + 8f;
             while (!defence.CanGuard && Time.realtimeSinceStartup < deadline)
@@ -2055,7 +2055,7 @@ namespace Rpg.Tests.Editor
                 typeof(WhitewaterDefenseEncounter).GetMethod("LayoutForViewportAspect",
                         System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)
                     ?.Invoke(defence, new object[] { 16f / 9f });
-                SoundwellSmokeHost.CaptureWorldWithCanvas(stage.CrossingWorld, hud, name);
+                EchoWellSmokeHost.CaptureWorldWithCanvas(stage.CrossingWorld, hud, name);
                 return;
             }
 
@@ -2111,7 +2111,7 @@ namespace Rpg.Tests.Editor
         // within the existing S00 gameplay test; no fake rescue or ORK turn.
         private static IEnumerator AssertStationCueTracksLiveRebind(WhitewaterPrelude stage)
         {
-            var actionAsset = Resources.Load<InputActionAsset>("Input/SoundwellControls");
+            var actionAsset = Resources.Load<InputActionAsset>("Input/RpgControls");
             Assert.That(actionAsset, Is.Not.Null);
             InputAction ring = actionAsset.FindActionMap("Gameplay", true)
                 .FindAction("Ring", true);
@@ -2129,7 +2129,7 @@ namespace Rpg.Tests.Editor
             try
             {
                 ring.ApplyBindingOverride(keyIndex, "<Keyboard>/h");
-                string activeKey = SoundwellInputAdapter.GameplayKeyboardInteractionLabel();
+                string activeKey = RpgInputAdapter.GameplayKeyboardInteractionLabel();
                 Assert.That(activeKey, Is.Not.Empty);
                 yield return null;
                 Assert.That(stage.CurrentInstructions,
@@ -2188,7 +2188,7 @@ namespace Rpg.Tests.Editor
                 "The rejected action must still explain the playable movement control.");
             // Both languages must offer a reachable action instead of a
             // silent miss; localization cannot advance the phase on its own.
-            SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+            RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
             input.Press(keys.eKey);
             yield return null;
             input.Release(keys.eKey);
@@ -2197,7 +2197,7 @@ namespace Rpg.Tests.Editor
             Assert.That(stage.CurrentInstructions, Does.Contain(
                 phase == 14 ? "瞭望点" : phase == 15 ? "缆桩" : "桥头守位"));
             Assert.That(stage.CurrentInstructions, Does.Contain("左摇杆"));
-            SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+            RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
             input.Press(keys.sKey);
             deadline = Time.realtimeSinceStartup + 3f;
             while (stage.WalkerPosition.y > 9f && Time.realtimeSinceStartup < deadline)

@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -11,7 +11,7 @@ namespace Rpg.Tests.Editor
         [Test]
         public void AllFourRegions_ComposedHotbarPreservesChineseFontAndSizeThroughConsumptionAndReload()
         {
-            var font = Resources.Load<Font>("Soundwell/Fonts/SoundwellChinese");
+            var font = Resources.Load<Font>("Fonts/RpgCjk");
             Assert.IsNotNull(font);
             Assert.AreEqual(4, RpgExpandedWorldScale.AllSpecs.Count);
             foreach (var spec in RpgExpandedWorldScale.AllSpecs)
@@ -41,7 +41,7 @@ namespace Rpg.Tests.Editor
                     AssertComposedHotbarTypography(panel, font);
                     Assert.IsTrue(ctrl.SaveSlotManager.TrySaveSlot(boot,
                         RpgMapSaveSlotId.Slot1, out _, out string saveError), saveError);
-                    SoundwellSmokeHost.CaptureStoryCanvas(canvas,
+                    EchoWellSmokeHost.CaptureStoryCanvas(canvas,
                         "map-composed-hotbar-" + spec.MapId + "-stocked-zh");
                     var button = panel.Find("SupplySlot_lamp_oil").GetComponent<Button>();
                     Assert.IsTrue(button.IsInteractable());
@@ -49,7 +49,7 @@ namespace Rpg.Tests.Editor
                     Assert.AreEqual(0, shop.GetOwnedSupplyCount("lamp_oil"));
                     StringAssert.Contains("灯油照明", ctrl.SupplyHotbarHud.ActiveBuffsText);
                     AssertComposedHotbarTypography(panel, font);
-                    SoundwellSmokeHost.CaptureStoryCanvas(canvas,
+                    EchoWellSmokeHost.CaptureStoryCanvas(canvas,
                         "map-composed-hotbar-" + spec.MapId + "-active-buff-zh");
                     Assert.IsTrue(ctrl.SaveSlotManager.TryLoadSlot(boot,
                         RpgMapSaveSlotId.Slot1, out _, out string loadError), loadError);

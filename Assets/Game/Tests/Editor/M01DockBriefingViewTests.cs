@@ -1,6 +1,6 @@
 using System;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 
 namespace Rpg.Tests.Editor
@@ -14,8 +14,8 @@ namespace Rpg.Tests.Editor
         [SetUp]
         public void SetUp()
         {
-            previousLanguage = SoundwellUiLocalization.Language;
-            SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+            previousLanguage = RpgUiLocalization.Language;
+            RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
             root = new GameObject("M01 dock view test root");
         }
 
@@ -25,7 +25,7 @@ namespace Rpg.Tests.Editor
             view?.Dispose();
             if (root != null)
                 UnityEngine.Object.DestroyImmediate(root);
-            SoundwellUiLocalization.SetLanguage(previousLanguage);
+            RpgUiLocalization.SetLanguage(previousLanguage);
         }
 
         [Test]
@@ -105,7 +105,7 @@ namespace Rpg.Tests.Editor
         public void ChineseCopyAndScreenAspectChangesDoNotChoosePassage()
         {
             view = new M01DockBriefingView(root.transform, () => { });
-            SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+            RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
             Assert.That(view.Dialogue.text, Does.Contain("祁雀"));
             view.GetChoiceButton(0).onClick.Invoke();
             Assert.That(view.Dialogue.text, Does.Contain("桂花糕"));
@@ -157,7 +157,7 @@ namespace Rpg.Tests.Editor
                 var scene = new GameObject("Destroyed M01 dock briefing");
                 try
                 {
-                    SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                     int completed = 0;
                     view = new M01DockBriefingView(scene.transform, () => completed++);
                     Assert.That(view.Stage, Is.EqualTo(M01DockStage.AwaitingOpeningReply));
@@ -169,14 +169,14 @@ namespace Rpg.Tests.Editor
                     Assert.That(view.PreferredFocusTarget, Is.Null);
                     if (layoutFirst)
                         Assert.DoesNotThrow(() => view.LayoutForViewportAspect(9f / 16f));
-                    Assert.DoesNotThrow(() => SoundwellUiLocalization.SetLanguage(
-                        SoundwellUiLocalization.Chinese));
+                    Assert.DoesNotThrow(() => RpgUiLocalization.SetLanguage(
+                        RpgUiLocalization.Chinese));
                     Assert.DoesNotThrow(() => view.LayoutForViewportAspect(32f / 9f));
                     Assert.DoesNotThrow(() => view.Refresh());
                     Assert.DoesNotThrow(() => view.Dispose());
                     Assert.DoesNotThrow(() => view.Dispose());
-                    Assert.DoesNotThrow(() => SoundwellUiLocalization.SetLanguage(
-                        SoundwellUiLocalization.English));
+                    Assert.DoesNotThrow(() => RpgUiLocalization.SetLanguage(
+                        RpgUiLocalization.English));
 
                     Assert.That(view.PreferredFocusTarget, Is.Null);
                     Assert.That(view.Stage, Is.EqualTo(M01DockStage.AwaitingOpeningReply));
@@ -201,7 +201,7 @@ namespace Rpg.Tests.Editor
             view.GetChoiceButton(1).onClick.Invoke();
             view.Dispose();
             view.AdvanceButton.onClick.Invoke();
-            SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+            RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
             Assert.That(calls, Is.Zero);
         }
 
@@ -215,7 +215,7 @@ namespace Rpg.Tests.Editor
 
             Assert.That(view.PreferredFocusTarget, Is.Null);
             Assert.DoesNotThrow(() => view.LayoutForViewportAspect(9f / 16f));
-            Assert.DoesNotThrow(() => SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese));
+            Assert.DoesNotThrow(() => RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese));
             Assert.DoesNotThrow(() => view.Dispose());
             Assert.That(completed, Is.Zero);
         }

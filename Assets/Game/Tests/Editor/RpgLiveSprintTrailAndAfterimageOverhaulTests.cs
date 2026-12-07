@@ -1,5 +1,5 @@
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 
 namespace Rpg.Tests.Editor
@@ -32,11 +32,11 @@ namespace Rpg.Tests.Editor
         [Test]
         public void MovementTrailSamplesTheConfiguredActorRatherThanTheTrialRoot()
         {
-            var owner = new GameObject("Fixed Soundwell trial root");
+            var owner = new GameObject("Fixed EchoWell trial root");
             var hero = new GameObject("Actual leader body");
             var replacement = new GameObject("Replacement leader");
             var pool = new GameObject("Trail visuals");
-            var config = ScriptableObject.CreateInstance<SoundwellPartyConfig>();
+            var config = ScriptableObject.CreateInstance<EchoWellPartyConfig>();
             try
             {
                 var mover = owner.AddComponent<PartyMovement2D>();

@@ -1,5 +1,5 @@
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 
 namespace Rpg.Tests.Editor
@@ -31,7 +31,7 @@ namespace Rpg.Tests.Editor
                         Assert.AreEqual(new Vector2(960f, 540f),
                             canvas.GetComponent<UnityEngine.UI.CanvasScaler>().referenceResolution);
                         Assert.AreEqual(4, panel.DisplayedRegionRowCount);
-                        var expectedFont = Resources.Load<Font>("Soundwell/Fonts/SoundwellChinese");
+                        var expectedFont = Resources.Load<Font>("Fonts/RpgCjk");
                         Assert.IsNotNull(expectedFont);
                         foreach (var label in canvas.GetComponentsInChildren<UnityEngine.UI.Text>())
                         {
@@ -125,7 +125,7 @@ namespace Rpg.Tests.Editor
             try
             {
                 using (var boot = new RpgMapSceneBootstrapper(
-                    initialMapId: RpgWorldMapId.Soundwell,
+                    initialMapId: RpgWorldMapId.EchoWell,
                     overrideTileSlices: new Sprite[] { null }))
                 using (var panel = new RpgMapWorldAtlasHudPanel(root.transform, boot))
                 {
@@ -167,7 +167,7 @@ namespace Rpg.Tests.Editor
         {
             // Nonblank panels alone are insufficient: the old Latin font drew
             // the backgrounds and digits but omitted all Chinese labels.
-            Font expectedFont = Resources.Load<Font>("Soundwell/Fonts/SoundwellChinese");
+            Font expectedFont = Resources.Load<Font>("Fonts/RpgCjk");
             Assert.IsNotNull(expectedFont);
             foreach (UnityEngine.UI.Text label in canvas.GetComponentsInChildren<UnityEngine.UI.Text>())
             {
@@ -253,7 +253,7 @@ namespace Rpg.Tests.Editor
                 {
                     var manager = new RpgMapSaveSlotManager(new RpgMapInMemorySaveSlotStorage());
                     using (var boot = new RpgMapSceneBootstrapper(
-                        initialMapId: RpgWorldMapId.Soundwell,
+                        initialMapId: RpgWorldMapId.EchoWell,
                         overrideTileSlices: new Sprite[] { null }))
                     using (var panel = new RpgMapWorldAtlasHudPanel(root.transform, boot, saveSlotManager: manager))
                     {
@@ -282,7 +282,7 @@ namespace Rpg.Tests.Editor
                             case 3: rest.onClick.Invoke(); break;
                         }
 
-                        Assert.AreEqual(RpgWorldMapId.Soundwell, facade.CurrentMapId);
+                        Assert.AreEqual(RpgWorldMapId.EchoWell, facade.CurrentMapId);
                         Assert.AreEqual(minutes, facade.Atmosphere.TimeOfDayMinutes);
                         Assert.AreEqual(day, facade.Atmosphere.DayCount);
                         Assert.AreEqual(position, facade.Session.Host.PlayerPosition);
@@ -409,7 +409,7 @@ namespace Rpg.Tests.Editor
             try
             {
                 using (var boot = new RpgMapSceneBootstrapper(
-                    initialMapId: RpgWorldMapId.Soundwell,
+                    initialMapId: RpgWorldMapId.EchoWell,
                     overrideTileSlices: new Sprite[] { null }))
                 using (var panel = new RpgMapWorldAtlasHudPanel(root.transform, boot))
                 {
@@ -450,7 +450,7 @@ namespace Rpg.Tests.Editor
                     Assert.IsFalse(root.transform.Find(travelPath).GetComponent<UnityEngine.UI.Button>().interactable);
                     Assert.IsFalse(rest.interactable);
                     Assert.IsTrue(panel.StatusBannerText.Contains("遭遇战进行中"));
-                    Assert.AreEqual(RpgWorldMapId.Soundwell, facade.CurrentMapId);
+                    Assert.AreEqual(RpgWorldMapId.EchoWell, facade.CurrentMapId);
                     Assert.AreEqual(pos, host.PlayerPosition);
                     Assert.AreEqual(danger.Id, host.Bridge.ActiveEncounterMarkerId);
                     Assert.AreEqual(minutes, facade.Atmosphere.TimeOfDayMinutes);
@@ -481,7 +481,7 @@ namespace Rpg.Tests.Editor
             {
                 var manager = new RpgMapSaveSlotManager(new RpgMapInMemorySaveSlotStorage());
                 using (var boot = new RpgMapSceneBootstrapper(
-                    initialMapId: RpgWorldMapId.Soundwell,
+                    initialMapId: RpgWorldMapId.EchoWell,
                     overrideTileSlices: new Sprite[] { null }))
                 using (var panel = new RpgMapWorldAtlasHudPanel(root.transform, boot, saveSlotManager: manager))
                 {
@@ -507,7 +507,7 @@ namespace Rpg.Tests.Editor
                     rest.onClick.Invoke();
                     Assert.IsFalse(panel.TryClickTravelTo(RpgWorldMapId.RedSaltHarbor));
                     Assert.IsFalse(panel.TryClickCampRest());
-                    Assert.AreEqual(RpgWorldMapId.Soundwell, facade.CurrentMapId);
+                    Assert.AreEqual(RpgWorldMapId.EchoWell, facade.CurrentMapId);
                     Assert.AreEqual(position, facade.Session.Host.PlayerPosition);
                     Assert.AreEqual(minutes, facade.Atmosphere.TimeOfDayMinutes);
                     Assert.AreEqual(day, facade.Atmosphere.DayCount);
@@ -543,7 +543,7 @@ namespace Rpg.Tests.Editor
             {
                 var manager = new RpgMapSaveSlotManager(new RpgMapInMemorySaveSlotStorage());
                 using (var boot = new RpgMapSceneBootstrapper(
-                    initialMapId: RpgWorldMapId.Soundwell,
+                    initialMapId: RpgWorldMapId.EchoWell,
                     overrideTileSlices: new Sprite[] { null }))
                 using (var panel = new RpgMapWorldAtlasHudPanel(root.transform, boot, saveSlotManager: manager))
                 {
@@ -564,7 +564,7 @@ namespace Rpg.Tests.Editor
                     rest.onClick.Invoke();
                     Assert.IsFalse(panel.TryClickCampRest());
                     Assert.IsFalse(panel.TryClickTravelTo(RpgWorldMapId.RedSaltHarbor));
-                    Assert.AreEqual(RpgWorldMapId.Soundwell, facade.CurrentMapId);
+                    Assert.AreEqual(RpgWorldMapId.EchoWell, facade.CurrentMapId);
                     Assert.AreEqual(day, facade.Atmosphere.DayCount);
                     Assert.AreEqual(time, facade.Atmosphere.TimeOfDayMinutes);
                     Assert.IsFalse(manager.InspectSlot(RpgMapSaveSlotId.AutoSave).IsOccupied);
@@ -576,7 +576,7 @@ namespace Rpg.Tests.Editor
                     travel.onClick.Invoke();
                     rest.interactable = false;
                     rest.onClick.Invoke();
-                    Assert.AreEqual(RpgWorldMapId.Soundwell, facade.CurrentMapId);
+                    Assert.AreEqual(RpgWorldMapId.EchoWell, facade.CurrentMapId);
                     Assert.IsFalse(manager.InspectSlot(RpgMapSaveSlotId.AutoSave).IsOccupied);
 
                     panel.Refresh();
@@ -605,7 +605,7 @@ namespace Rpg.Tests.Editor
             {
                 // Warm up one-time UGUI/font caches before steady-state leak baseline.
                 using (var warmupBoot = new RpgMapSceneBootstrapper(
-                    initialMapId: RpgWorldMapId.Soundwell,
+                    initialMapId: RpgWorldMapId.EchoWell,
                     overrideTileSlices: new Sprite[] { null }))
                 using (var warmupPanel = new RpgMapWorldAtlasHudPanel(root.transform, warmupBoot))
                 {
@@ -617,7 +617,7 @@ namespace Rpg.Tests.Editor
                 int spriteBefore = Resources.FindObjectsOfTypeAll<Sprite>().Length;
 
                 using (var boot = new RpgMapSceneBootstrapper(
-                    initialMapId: RpgWorldMapId.Soundwell,
+                    initialMapId: RpgWorldMapId.EchoWell,
                     overrideTileSlices: new Sprite[] { null }))
                 using (var panel = new RpgMapWorldAtlasHudPanel(root.transform, boot))
                 {
@@ -626,7 +626,7 @@ namespace Rpg.Tests.Editor
                     Assert.IsTrue(panel.IsVisible);
                     Assert.AreEqual(4, panel.DisplayedRegionRowCount);
 
-                    // Non-adjacent MineCamp travel button is disabled from Soundwell.
+                    // Non-adjacent MineCamp travel button is disabled from EchoWell.
                     Assert.IsFalse(panel.TryClickTravelTo(RpgWorldMapId.MineCamp));
 
                     // Adjacent RedSaltHarbor travel button succeeds and switches map.

@@ -1,6 +1,6 @@
 using System;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 
 namespace Rpg.Tests.Editor
@@ -11,7 +11,7 @@ namespace Rpg.Tests.Editor
         public void DestroyedCanvasReportsDisposedImmediatelyAndBlocksBeatAdvanceAndLocaleRefresh()
         {
             var root = new GameObject("M05HarborWalkCanvasDestroyRoot");
-            string previousLanguage = SoundwellUiLocalization.Language;
+            string previousLanguage = RpgUiLocalization.Language;
             M05HarborWalkView view = null;
 
             try
@@ -34,15 +34,15 @@ namespace Rpg.Tests.Editor
                 Assert.That(observed, Is.Zero);
                 Assert.That(finished, Is.Zero);
 
-                string alternate = previousLanguage == SoundwellUiLocalization.Chinese
-                    ? SoundwellUiLocalization.English
-                    : SoundwellUiLocalization.Chinese;
-                Assert.DoesNotThrow(() => SoundwellUiLocalization.SetLanguage(alternate));
+                string alternate = previousLanguage == RpgUiLocalization.Chinese
+                    ? RpgUiLocalization.English
+                    : RpgUiLocalization.Chinese;
+                Assert.DoesNotThrow(() => RpgUiLocalization.SetLanguage(alternate));
             }
             finally
             {
                 view?.Dispose();
-                SoundwellUiLocalization.SetLanguage(previousLanguage);
+                RpgUiLocalization.SetLanguage(previousLanguage);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }

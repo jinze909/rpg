@@ -1,6 +1,6 @@
 using System;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 
 namespace Rpg.Tests.Editor
@@ -87,7 +87,7 @@ namespace Rpg.Tests.Editor
         [Test]
         public void DestroyedOwnerDoesNotLeaveDeadTextSubscribedToLocaleChanges()
         {
-            string previousLanguage = SoundwellUiLocalization.Language;
+            string previousLanguage = RpgUiLocalization.Language;
             session.Begin(_ => { });
             // Simulate a scene unload without calling the view's Dispose.
             // A stale locale delegate previously tried to mutate destroyed Text.
@@ -95,14 +95,14 @@ namespace Rpg.Tests.Editor
             root = null;
             try
             {
-                string nextLanguage = previousLanguage == SoundwellUiLocalization.Chinese
-                    ? SoundwellUiLocalization.English
-                    : SoundwellUiLocalization.Chinese;
-                Assert.DoesNotThrow(() => SoundwellUiLocalization.SetLanguage(nextLanguage));
+                string nextLanguage = previousLanguage == RpgUiLocalization.Chinese
+                    ? RpgUiLocalization.English
+                    : RpgUiLocalization.Chinese;
+                Assert.DoesNotThrow(() => RpgUiLocalization.SetLanguage(nextLanguage));
             }
             finally
             {
-                SoundwellUiLocalization.SetLanguage(previousLanguage);
+                RpgUiLocalization.SetLanguage(previousLanguage);
             }
         }
 

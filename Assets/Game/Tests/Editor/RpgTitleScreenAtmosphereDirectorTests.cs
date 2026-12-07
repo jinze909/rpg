@@ -1,5 +1,5 @@
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -60,13 +60,13 @@ namespace Rpg.Tests.Editor
         [Test]
         public void StepAtmosphere_KeepsSubtleHorizonAlphaAndClampsPortraitMotes()
         {
-            _director.SetAtmosphereMood(TitleAtmosphereMood.SoundwellDawn, 320f, 800f);
+            _director.SetAtmosphereMood(TitleAtmosphereMood.EchoWellDawn, 320f, 800f);
             for (int i = 0; i < 12; i++)
             {
                 _director.StepAtmosphere(0.15f, 320f, 800f);
             }
 
-            Assert.That(_director.CurrentMood, Is.EqualTo(TitleAtmosphereMood.SoundwellDawn));
+            Assert.That(_director.CurrentMood, Is.EqualTo(TitleAtmosphereMood.EchoWellDawn));
             Assert.That(_director.CurrentHorizonAlpha, Is.InRange(0.05f, 0.17f));
 
             RectTransform[] rects = _director.AtmosphereCanvas.GetComponentsInChildren<RectTransform>(includeInactive: false);

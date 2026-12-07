@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 
 namespace Rpg.Tests.Editor
@@ -33,7 +33,7 @@ namespace Rpg.Tests.Editor
             var root = new GameObject("M04CastOffCanvasDestroyRoot");
             var saved = new Dictionary<string, int>();
             ConfirmReady(saved);
-            string previousLanguage = SoundwellUiLocalization.Language;
+            string previousLanguage = RpgUiLocalization.Language;
             M04CastOffView view = null;
 
             try
@@ -55,15 +55,15 @@ namespace Rpg.Tests.Editor
                 Assert.That(sailedCallbacks, Is.Zero);
                 Assert.That(saved[M04DepartureFacts.SailedKey], Is.Zero);
 
-                string alternate = previousLanguage == SoundwellUiLocalization.Chinese
-                    ? SoundwellUiLocalization.English
-                    : SoundwellUiLocalization.Chinese;
-                Assert.DoesNotThrow(() => SoundwellUiLocalization.SetLanguage(alternate));
+                string alternate = previousLanguage == RpgUiLocalization.Chinese
+                    ? RpgUiLocalization.English
+                    : RpgUiLocalization.Chinese;
+                Assert.DoesNotThrow(() => RpgUiLocalization.SetLanguage(alternate));
             }
             finally
             {
                 view?.Dispose();
-                SoundwellUiLocalization.SetLanguage(previousLanguage);
+                RpgUiLocalization.SetLanguage(previousLanguage);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }

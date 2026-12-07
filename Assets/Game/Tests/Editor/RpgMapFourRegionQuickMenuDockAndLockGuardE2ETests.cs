@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 
 namespace Rpg.Tests.Editor
@@ -10,7 +10,7 @@ namespace Rpg.Tests.Editor
     /// Four-region E2E regression tests for RpgMapQuickMenuDockHud wired inside
     /// RpgMapPlayModeController covering all 16 modal launch buttons, active
     /// highlight synchronization, ancestor CanvasGroup lock/unlock recovery, and zero
-    /// native Texture2D/Sprite leaks across Soundwell, RedSaltHarbor,
+    /// native Texture2D/Sprite leaks across EchoWell, RedSaltHarbor,
     /// WhitewaterCrossing, and MineCamp.
     /// </summary>
     public sealed class RpgMapFourRegionQuickMenuDockAndLockGuardE2ETests
@@ -36,7 +36,7 @@ namespace Rpg.Tests.Editor
             try
             {
                 warmupCtrl.Initialize(
-                    overrideMap: RpgWorldMapId.Soundwell,
+                    overrideMap: RpgWorldMapId.EchoWell,
                     saveStorage: new RpgMapInMemorySaveSlotStorage(),
                     overrideTileSlices: new Sprite[] { null });
             }

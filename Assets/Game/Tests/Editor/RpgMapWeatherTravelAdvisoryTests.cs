@@ -1,5 +1,5 @@
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 
 namespace Rpg.Tests.Editor
 {
@@ -11,9 +11,9 @@ namespace Rpg.Tests.Editor
             var svc = new RpgMapWeatherAndTimeOfDayService(initialMinutes: 600f, initialDay: 1);
 
             // Clear Day (10:00 -> 420 minutes until Dusk at 17:00)
-            svc.SetWeather(RpgWorldMapId.Soundwell, RpgMapWeatherKind.Clear);
+            svc.SetWeather(RpgWorldMapId.EchoWell, RpgMapWeatherKind.Clear);
             RpgMapTravelAdvisoryReport safe =
-                RpgMapWeatherTravelAdvisoryService.BuildAdvisory(svc.GetSnapshot(RpgWorldMapId.Soundwell), elapsedSeconds: 5f);
+                RpgMapWeatherTravelAdvisoryService.BuildAdvisory(svc.GetSnapshot(RpgWorldMapId.EchoWell), elapsedSeconds: 5f);
             Assert.AreEqual(RpgMapTravelRiskLevel.Safe, safe.RiskLevel);
             Assert.IsFalse(safe.RecommendCampfireRest);
             Assert.AreEqual(RpgMapTimePhase.Dusk, safe.NextPhase);
@@ -54,7 +54,7 @@ namespace Rpg.Tests.Editor
             {
                 var clock = new RpgMapWeatherAndTimeOfDayService(initialMinutes: before[i]);
                 var report = RpgMapWeatherTravelAdvisoryService.BuildAdvisory(
-                    clock.GetSnapshot(RpgWorldMapId.Soundwell));
+                    clock.GetSnapshot(RpgWorldMapId.EchoWell));
                 Assert.AreNotEqual(next[i], clock.CurrentPhase);
                 Assert.AreEqual(next[i], report.NextPhase);
                 Assert.AreEqual(1, report.MinutesUntilNextPhase);
@@ -89,7 +89,7 @@ namespace Rpg.Tests.Editor
         public void BuildWorldWeatherDigest_SummarizesAllFourRegionsCountsHazardsAndIdentifiesSafestMap()
         {
             var svc = new RpgMapWeatherAndTimeOfDayService(initialMinutes: 600f, initialDay: 1);
-            svc.SetWeather(RpgWorldMapId.Soundwell, RpgMapWeatherKind.GaleStorm);
+            svc.SetWeather(RpgWorldMapId.EchoWell, RpgMapWeatherKind.GaleStorm);
             svc.SetWeather(RpgWorldMapId.RedSaltHarbor, RpgMapWeatherKind.AshHaze);
             svc.SetWeather(RpgWorldMapId.WhitewaterCrossing, RpgMapWeatherKind.MistFog);
             svc.SetWeather(RpgWorldMapId.MineCamp, RpgMapWeatherKind.Clear);

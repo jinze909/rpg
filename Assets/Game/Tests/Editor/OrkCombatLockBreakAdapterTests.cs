@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 
 namespace Rpg.Tests.Editor
@@ -72,9 +72,9 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
-        public void SoundwellAdapterBuildsMomentumOnOrkGuardAndResetsBrokenCycleAfterEnemyStrike()
+        public void EchoWellAdapterBuildsMomentumOnOrkGuardAndResetsBrokenCycleAfterEnemyStrike()
         {
-            var tracker = new SoundwellAcousticBreakTracker(startingMomentum: 1);
+            var tracker = new EchoWellAcousticBreakTracker(startingMomentum: 1);
             var adapter = new OrkCombatLockBreakAdapter(tracker);
             bool resetFired = false;
             adapter.AcousticCycleReset += () => resetFired = true;
@@ -96,8 +96,8 @@ namespace Rpg.Tests.Editor
             Assert.That(tracker.Momentum.Current, Is.EqualTo(2));
 
             // Break both acoustic locks -> beast broken.
-            Assert.That(adapter.ObserveSoundwellAcousticAction(CombatLockKind.WetClothMuffle), Is.True);
-            Assert.That(adapter.ObserveSoundwellAcousticAction(CombatLockKind.DecoyBellRing, momentumCost: 1), Is.True);
+            Assert.That(adapter.ObserveEchoWellAcousticAction(CombatLockKind.WetClothMuffle), Is.True);
+            Assert.That(adapter.ObserveEchoWellAcousticAction(CombatLockKind.DecoyBellRing, momentumCost: 1), Is.True);
             Assert.That(tracker.IsBeastBroken, Is.True);
             Assert.That(tracker.Momentum.Current, Is.EqualTo(1));
 
@@ -118,12 +118,12 @@ namespace Rpg.Tests.Editor
             Assert.Throws<ArgumentNullException>(() =>
                 new OrkCombatLockBreakAdapter((S00BridgeheadCableTracker)null));
             Assert.Throws<ArgumentNullException>(() =>
-                new OrkCombatLockBreakAdapter((SoundwellAcousticBreakTracker)null));
+                new OrkCombatLockBreakAdapter((EchoWellAcousticBreakTracker)null));
 
             var adapter = new OrkCombatLockBreakAdapter(new S00BridgeheadCableTracker());
             Assert.That(adapter.ObserveOrkSnapshots(null), Is.False);
             Assert.That(adapter.ObserveOrkSnapshots(Array.Empty<OrkPartyBridge.BattleUnitSnapshot>()), Is.False);
-            Assert.That(adapter.ObserveSoundwellAcousticAction(CombatLockKind.WetClothMuffle), Is.False);
+            Assert.That(adapter.ObserveEchoWellAcousticAction(CombatLockKind.WetClothMuffle), Is.False);
         }
     }
 }

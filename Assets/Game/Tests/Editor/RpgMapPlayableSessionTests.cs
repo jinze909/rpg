@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 
 namespace Rpg.Tests.Editor
@@ -81,8 +81,8 @@ namespace Rpg.Tests.Editor
             Assert.That(root.transform.childCount, Is.EqualTo(retainedChildren));
 
             // Seamless switch across all remaining world-map maps with zero child leaks.
-            Assert.That(session.SwitchMap(RpgWorldMapId.Soundwell), Is.True);
-            Assert.That(session.CurrentMapId, Is.EqualTo(RpgWorldMapId.Soundwell));
+            Assert.That(session.SwitchMap(RpgWorldMapId.EchoWell), Is.True);
+            Assert.That(session.CurrentMapId, Is.EqualTo(RpgWorldMapId.EchoWell));
             Assert.That(session.SwitchMap(RpgWorldMapId.WhitewaterCrossing), Is.True);
             Assert.That(session.CurrentMapId, Is.EqualTo(RpgWorldMapId.WhitewaterCrossing));
             Assert.That(session.SwitchMap(RpgWorldMapId.MineCamp), Is.True);

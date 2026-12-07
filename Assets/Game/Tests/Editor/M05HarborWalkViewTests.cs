@@ -1,6 +1,6 @@
 using System;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -13,18 +13,18 @@ namespace Rpg.Tests.Editor
         {
             var root = new GameObject("M05 harbor script test");
             M05HarborWalkView view = null;
-            string language = SoundwellUiLocalization.Language;
+            string language = RpgUiLocalization.Language;
             try
             {
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                 int completed = 0;
                 view = new M05HarborWalkView(root.transform, () => completed++);
                 Assert.That(view.Beat, Is.EqualTo(M05HarborBeat.RepairStall));
                 Assert.That(view.Dialogue.text, Does.Contain("Tax Collector"));
                 Assert.That(view.Dialogue.text, Does.Contain("Shen Li checked our tools this morning"));
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 Assert.That(view.Dialogue.text, Does.Contain("沈工今早点过这一班的工具"));
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                 view.AdvanceButton.onClick.Invoke();
                 Assert.That(view.Beat, Is.EqualTo(M05HarborBeat.FisherRumor));
                 Assert.That(view.Dialogue.text, Does.Contain("Three boats"));
@@ -42,7 +42,7 @@ namespace Rpg.Tests.Editor
             finally
             {
                 view?.Dispose();
-                SoundwellUiLocalization.SetLanguage(language);
+                RpgUiLocalization.SetLanguage(language);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }
@@ -173,13 +173,13 @@ namespace Rpg.Tests.Editor
         {
             var root = new GameObject("M05 language and viewport");
             M05HarborWalkView view = null;
-            string language = SoundwellUiLocalization.Language;
+            string language = RpgUiLocalization.Language;
             try
             {
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                 view = new M05HarborWalkView(root.transform, () => { });
                 view.AdvanceButton.onClick.Invoke();
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 Assert.That(view.Beat, Is.EqualTo(M05HarborBeat.FisherRumor));
                 Assert.That(view.Dialogue.text, Does.Contain("三条船撞礁"));
                 foreach (float aspect in new[] { 9f / 16f, 16f / 9f, 32f / 9f })
@@ -191,7 +191,7 @@ namespace Rpg.Tests.Editor
             finally
             {
                 view?.Dispose();
-                SoundwellUiLocalization.SetLanguage(language);
+                RpgUiLocalization.SetLanguage(language);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }
@@ -208,7 +208,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(view.Panel.anchorMax.y, Is.EqualTo(0f));
                 Assert.That(view.Panel.sizeDelta.y, Is.LessThan(220f));
                 Assert.That(view.Panel.sizeDelta.x,
-                    Is.LessThan(SoundwellUiTheme.ReferenceWidth));
+                    Is.LessThan(RpgUiTheme.ReferenceWidth));
                 Assert.That(view.AdvanceButton.name, Is.EqualTo("M05 harbor advance"));
             }
             finally
@@ -367,11 +367,11 @@ namespace Rpg.Tests.Editor
             var root = new GameObject("M05 harbor nameplate " + language);
             M05HarborWalkView view = null;
             M05HarborWalkView market = null;
-            string previousLanguage = SoundwellUiLocalization.Language;
+            string previousLanguage = RpgUiLocalization.Language;
             try
             {
-                SoundwellUiLocalization.SetLanguage(language == "zh"
-                    ? SoundwellUiLocalization.Chinese : SoundwellUiLocalization.English);
+                RpgUiLocalization.SetLanguage(language == "zh"
+                    ? RpgUiLocalization.Chinese : RpgUiLocalization.English);
                 view = new M05HarborWalkView(root.transform, () => { });
                 Assert.That(view.Pager.SpeakerPages, Is.True);
                 Assert.That(view.Heading.text, Does.Contain(place), "The stall opens on narration.");
@@ -391,7 +391,7 @@ namespace Rpg.Tests.Editor
             {
                 view?.Dispose();
                 market?.Dispose();
-                SoundwellUiLocalization.SetLanguage(previousLanguage);
+                RpgUiLocalization.SetLanguage(previousLanguage);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }

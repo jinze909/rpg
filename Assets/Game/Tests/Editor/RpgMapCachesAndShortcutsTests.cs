@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 
 namespace Rpg.Tests.Editor
@@ -33,7 +33,7 @@ namespace Rpg.Tests.Editor
                 {
                     Assert.That(globalIds.Add(c.Id), Is.True, c.Id);
                     Assert.That(globalKeys.Add(c.MakinomKey), Is.True, c.MakinomKey);
-                    Assert.That(c.MakinomKey.StartsWith("rpg.return.world.cache.", StringComparison.Ordinal), Is.True);
+                    Assert.That(c.MakinomKey.StartsWith("rpg.world.cache.", StringComparison.Ordinal), Is.True);
                     Assert.That(map.IsWalkable(c.Tile.x, c.Tile.y, gateOpen: true), Is.True,
                         spec.DisplayNameEn + " cache must sit on walkable tile: " + c.Id);
                     Assert.That(markerTiles.Contains(c.Tile), Is.False,
@@ -45,7 +45,7 @@ namespace Rpg.Tests.Editor
                 {
                     Assert.That(globalIds.Add(sc.Id), Is.True, sc.Id);
                     Assert.That(globalKeys.Add(sc.MakinomKey), Is.True, sc.MakinomKey);
-                    Assert.That(sc.MakinomKey.StartsWith("rpg.return.world.shortcut.", StringComparison.Ordinal), Is.True);
+                    Assert.That(sc.MakinomKey.StartsWith("rpg.world.shortcut.", StringComparison.Ordinal), Is.True);
                     Assert.That(map.IsWalkable(sc.TriggerTile.x, sc.TriggerTile.y, gateOpen: true), Is.True,
                         spec.DisplayNameEn + " shortcut trigger must be walkable: " + sc.Id);
                     Assert.That(sc.UnlockSpan.width, Is.GreaterThan(0), sc.Id);
@@ -67,16 +67,16 @@ namespace Rpg.Tests.Editor
             Func<string, int> read = k => store.TryGetValue(k, out int v) ? v : 0;
             Action<string, int> write = (k, v) => store[k] = v;
 
-            RpgMapLayout soundwell = RpgMapLayout.Build(RpgWorldMapId.Soundwell);
+            RpgMapLayout echoWell = RpgMapLayout.Build(RpgWorldMapId.EchoWell);
             int rewardCalls = 0;
             var ctrl = new RpgMapCachesAndShortcutsController(
-                soundwell, read, write, _ => rewardCalls++);
+                echoWell, read, write, _ => rewardCalls++);
 
             // Verify shortcut wall is initially blocked, then opens permanently on unlock.
-            Assert.That(soundwell.IsWalkable(368, 860, gateOpen: false), Is.False);
+            Assert.That(echoWell.IsWalkable(368, 860, gateOpen: false), Is.False);
             Assert.That(ctrl.TryUnlockNearbyShortcut(new Vector2(380.5f, 920.5f), 8f, out RpgWorldShortcutDef sc), Is.True);
             Assert.That(sc.Id, Is.EqualTo("sw_sc_entry_north"));
-            Assert.That(soundwell.IsWalkable(368, 860, gateOpen: false), Is.True);
+            Assert.That(echoWell.IsWalkable(368, 860, gateOpen: false), Is.True);
             Assert.That(ctrl.TryUnlockNearbyShortcut(new Vector2(380.5f, 920.5f), 8f, out _), Is.False);
 
             // Loot cache once, reject duplicate loot.
@@ -87,8 +87,8 @@ namespace Rpg.Tests.Editor
             Assert.That(ctrl.TryLootNearbyCache(new Vector2(290.5f, 780.5f), 6f, out _), Is.False);
             Assert.That(rewardCalls, Is.EqualTo(1));
 
-            // Reload on a fresh world-map Soundwell map restores both looted cache and unlocked shortcut tiles.
-            RpgMapLayout reloadedMap = RpgMapLayout.Build(RpgWorldMapId.Soundwell);
+            // Reload on a fresh world-map EchoWell map restores both looted cache and unlocked shortcut tiles.
+            RpgMapLayout reloadedMap = RpgMapLayout.Build(RpgWorldMapId.EchoWell);
             var reloadedCtrl = new RpgMapCachesAndShortcutsController(
                 reloadedMap, read, write, _ => rewardCalls++);
             Assert.That(reloadedCtrl.IsCacheLooted("sw_c03"), Is.True);
@@ -313,7 +313,7 @@ namespace Rpg.Tests.Editor
         public void InteractionUsesSameNearestTargetAsGuidanceAcrossChunkBoundaries()
         {
             var store = new Dictionary<string, int>(StringComparer.Ordinal);
-            var map = RpgMapLayout.Build(RpgWorldMapId.Soundwell);
+            var map = RpgMapLayout.Build(RpgWorldMapId.EchoWell);
             int rewards = 0;
             var ctrl = new RpgMapCachesAndShortcutsController(
                 map, k => store.TryGetValue(k, out int v) ? v : 0,
@@ -351,11 +351,11 @@ namespace Rpg.Tests.Editor
             Func<string, int> read = k => store.TryGetValue(k, out int v) ? v : 0;
             Action<string, int> write = (k, v) => store[k] = v;
 
-            RpgMapLayout soundwell = RpgMapLayout.Build(RpgWorldMapId.Soundwell);
-            var ctrl = new RpgMapCachesAndShortcutsController(soundwell, read, write);
+            RpgMapLayout echoWell = RpgMapLayout.Build(RpgWorldMapId.EchoWell);
+            var ctrl = new RpgMapCachesAndShortcutsController(echoWell, read, write);
 
             RpgMapCacheShortcutProgressSummary before = ctrl.BuildProgressSummary();
-            Assert.AreEqual(RpgWorldMapId.Soundwell, before.MapId);
+            Assert.AreEqual(RpgWorldMapId.EchoWell, before.MapId);
             Assert.AreEqual(0, before.LootedCacheCount);
             Assert.AreEqual(12, before.TotalCacheCount);
             Assert.AreEqual(12, before.RemainingCacheCount);
