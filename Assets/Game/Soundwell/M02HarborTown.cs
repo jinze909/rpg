@@ -46,6 +46,7 @@ namespace Rpg.Soundwell
         // (see M02OnLocationTests).
         public const float SceneFocusDrop = RpgStageWalk.SceneFocusDrop;
         public const float FerrySceneFocusShift = 1.5f;
+        public const float HarborOfficeSceneFocusDrop = SceneFocusDrop - 0.5f;
 
         // Walk copy lives in the Soundwell StringTables (M9).
         public static string HarborOfficeGoalEnglish => GoalEnglish(M02HarborPlace.HarborOffice);
@@ -98,6 +99,13 @@ namespace Rpg.Soundwell
                     return LinchaoTimeOfDay.Day;
             }
         }
+
+        // These two scenes share the taller office facade. Raise the camera
+        // half a tile to retain the roof while the speakers remain above the UI.
+        private static float SceneDropAt(M02HarborPlace place) =>
+            place == M02HarborPlace.HarborOffice || place == M02HarborPlace.FrontHall
+                ? HarborOfficeSceneFocusDrop
+                : SceneFocusDrop;
 
         /// <summary>Camera shift right of the player while the scene at this place plays.</summary>
         public static float SceneShiftAt(M02HarborPlace place) =>
@@ -202,7 +210,7 @@ namespace Rpg.Soundwell
             RpgObjectiveUpdateBannerDirector.Instance?.EnqueueBanner(ObjectiveBannerKind.ObjectiveUpdated,
                 SoundwellUiLocalization.Language == SoundwellUiLocalization.Chinese ? GoalChinese(place) : GoalEnglish(place));
             // Applies when the walk holds again at the place.
-            walk.SetSceneFraming(SceneFocusDrop, SceneShiftAt(place));
+            walk.SetSceneFraming(SceneDropAt(place), SceneShiftAt(place));
             return true;
         }
 
@@ -219,7 +227,7 @@ namespace Rpg.Soundwell
                 !world.Map.TryGetMarker(DoorMarker(place), out Vector2Int door))
                 return false;
             world.SetTimeOfDay(TimeAt(place));
-            walk.SetSceneFraming(SceneFocusDrop, SceneShiftAt(place));
+            walk.SetSceneFraming(SceneDropAt(place), SceneShiftAt(place));
             if (!walk.PlaceAtCell(door))
                 return false;
             string companion = CompanionMarker(place);
