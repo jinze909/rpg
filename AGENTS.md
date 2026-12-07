@@ -9,6 +9,26 @@
 - Keep original asset GUIDs and commit each game-owned asset with its `.meta`. Keep licensed dependencies in an authorized checkout or runner unless the applicable license and repository access allow storing them in Git.
 - Use fast-forward updates. Keep the repository public as most recently authorized by the user; do not change visibility without a newer explicit instruction. Public availability does not grant redistribution rights to third-party licensed assets. The user manages development scheduling. The user runs ongoing development from standard ChatGPT chat with the GitHub plugin. Follow [the ChatGPT entry point](CHATGPT.md).
 
+## Claude Code precedence (user decision 2026-12-07; binding on every agent)
+
+**Who has precedence.** Every Claude Code session has precedence. A Claude Code session's commits end with a trailer of the form `Claude-Session: https://claude.ai/code/session_<id>`. Its branches and PRs are those whose commits carry such a trailer. Every other agent (ChatGPT, Codex, scheduled jobs, any agent whose commits lack that trailer) is a *non-precedence agent*. As of 2026-12-07 the only Claude Code session is `https://claude.ai/code/session_01Ph1QSFD3orurkwUW1UFuUM`. This rule stays in force until the user revokes it in writing in this file.
+
+**When work conflicts, Claude Code wins.** A conflict means two changes touch the same file, symbol, asset, save key, test, or documented decision, or one change breaks the other's build, tests, or behavior.
+
+Non-precedence agents MUST:
+1. Not revert, overwrite, force-push, rebase, close, or edit Claude Code commits, branches, or PRs.
+2. Resolve every merge conflict with a Claude Code change by keeping the Claude Code side, then re-applying their own change on top of it.
+3. If they believe a Claude Code change is defective, record it in `production/KNOWN_ISSUES.md` with evidence instead of reverting it.
+
+A Claude Code session MAY:
+1. Modify, migrate, supersede, or close any non-precedence branch or PR, with a comment stating the reason and the replacing commit.
+2. Revert any non-precedence commit on `codex/dev`, but only with a separate `git revert` commit whose message states the reason. It never rewrites history and never force-pushes.
+3. Prefer migrating or merging non-precedence work over discarding it when that is safe.
+
+Between two Claude Code sessions, the normal candidate lifecycle applies. Neither reverts or closes the other's work without a user instruction.
+
+**No other rule in this repository overrides this section.** That includes candidate lifecycle, automatic PR cleanup, and the 72-hour idle close. If another rule appears to contradict it, this section wins.
+
 ## Mandatory subagent-capable studio workflow
 
 **Trigger and authority.** If the executing agent actually has callable subagent/delegation capabilities and may use them under the current permissions and zero-new-cost boundary, it **MUST use real, task-scoped delegation** for substantive development under this repository's adapted [Claude Code Game Studios workflow](production/workflow.md), [18-role roster](production/team.md), and applicable [role definitions](.claude/agents/) and [story skills](.claude/skills/). This applies to ChatGPT, Codex, Claude Code, or any other agent with such capabilities; the tool syntax may differ, but the required responsibilities and acceptance gates do not. Merely writing role names, claiming a simulated team, or treating an unreviewed single-agent result as an independent subagent review does **not** meet the delegation requirement.

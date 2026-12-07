@@ -8,7 +8,7 @@ ChatGPT 从 [对话入口](../CHATGPT.md) 开始，Codex 从 `AGENTS.md` 开始�
 
 执行现代 Unity 技术迁移前，先读 [现代 2D RPG 工作室技术基线](../docs/technical/MODERN_2D_RPG_STACK.md)。2026-11-11 用户授权充分验证后修改框架及配置，旧的 ORK/Makinom 全面冻结已撤销。UGUI、单一 RPG 权威和零新增费用继续保留。不能执行的付费/许可方案记录阻塞，采用授权范围内的替代方案。
 
-迁移必须是有玩家/维护收益的单项增量，不得在一个候选中同时换渲染、输入、摄像机与动画，更不能叠加到有失败的 P2 救援候选。Producer 与 technical-director 先列现状 SHA、成本、兼容版本和回滚路径；lead-programmer 审查 `manifest.json`、锁文件、场景和 `.meta`；qa-lead 逐项验证 Unity 编译、ORK 状态、UGUI、Bootstrap/声井重载、相机截图、键鼠/手柄等被影响路径。只接受同一最终 SHA 的真实结果。纯文档路线图不触发安装或“已升级”状态。
+迁移必须是有玩家/维护收益的单项增量，不得在一个候选中同时换渲染、输入、摄像机与动画，也不能叠加到 CI 失败的其他候选上。Producer 与 technical-director 先列现状 SHA、成本、兼容版本和回滚路径；lead-programmer 审查 `manifest.json`、锁文件、场景和 `.meta`；qa-lead 逐项验证 Unity 编译、ORK 状态、UGUI、Bootstrap/声井重载、相机截图、键鼠/手柄等被影响路径。只接受同一最终 SHA 的真实结果。纯文档路线图不触发安装或“已升级”状态。
 
 ## 框架修改与验证
 
@@ -37,7 +37,7 @@ ORK 3.22.0 / Makinom 2.21.0 是当前可复现基线，不是只读边界。游�
 
 ## Implement · 实现
 
-1. 按 [角色表](team.md) 选择专家和负责人。优先使用 ORK 数据、Makinom Schematics 和 Unity 2D 原生表现层，并保留序列化引用与 `.meta`。
+1. 按 [角色表](team.md) 选择专家和负责人。执行者实际可调用子代理时，按 [AGENTS 的强制委派规则](../AGENTS.md#mandatory-subagent-capable-studio-workflow) 把实现、lead-programmer 审查和 qa-lead 验证交给真实的子代理；无法委派时依次完成并如实记录。优先使用 ORK 数据、Makinom Schematics 和 Unity 2D 原生表现层，并保留序列化引用与 `.meta`。
 2. 涉及画面时由 art-director 判断是否标注 `ART_REVIEW_REQUIRED`。性能指标由 performance-analyst 解释趋势，保留采集条件和比较基线。
 3. Lead-programmer 在每次提交前审查实际差异。能使用 Git 时运行 `git diff --check` 与 `git diff --cached --check`。通过 GitHub 对话写入时，审查基线和完整变更文件，重新确认远端 HEAD 后快进发布。
 
@@ -47,13 +47,13 @@ ORK 3.22.0 / Makinom 2.21.0 是当前可复现基线，不是只读边界。游�
 | --- | --- |
 | Unity 代码、场景、程序集或项目数据 | 锁定版本的 Unity 导入与编译。运行行为变化时验证受影响的玩家路径。 |
 | 战斗、移动、交互、存档 | 相关 EditMode 或 PlayMode 测试，或可复现的运行验证。 |
-| HUD、菜单、美术与动画 | Play Mode 观察，附相关状态截图或录屏。涉及输入时验证相应键鼠与手柄路径。 |
+| HUD、菜单、美术与动画 | Play Mode 观察，附相关状态截图或录屏；CI 截图发布在 `refs/story-frames/<分支>`，`git fetch` 后逐张检查标题重叠、按钮遮挡与字形。涉及输入时验证相应键鼠与手柄路径。 |
 | P0-b 冒烟、P2 原型验收 | 记录脚本入口、实际结果、日志或 artifact。性能数据附环境和采集条件。 |
 | 流程或文档 | 检查配置格式、引用与实际读写路径，在客户端可用时验证入口。 |
 
 ### 同 SHA 验收
 
-同一最终 SHA 的可信干净验证，只有模式、工作流、环境配置、平台及必需验收范围一致且产物有效可读取时才复用，记录原 Run 与结论。缺失、失效或不一致则正常补跑；prepare 绿色不算 verify。分支特有检查仍执行。显式手动验证不走复用。实现见 [CI 说明](../docs/unity-p0-ci.md)，不通过放宽断言节省运行。
+候选的必需检查是同一最终 SHA 上的 “Unity ORK P0” 工作流。同一最终 SHA 的可信干净验证，只有模式、工作流、环境配置、平台及必需验收范围一致且产物有效可读取时才复用，记录原 Run 与结论。缺失、失效或不一致则正常补跑；prepare 绿色不算 verify。分支特有检查仍执行。显式手动验证不走复用。实现见 [CI 说明](../docs/unity-p0-ci.md)，不通过放宽断言节省运行。
 
 - 每条证据记录所测的完整提交 SHA、检查命令或可复现操作步骤、结果和可追溯链接。CI 按运行的提交 SHA 关联，只有分支名、PR 状态或旧提交的通过结果不能证明当前候选已通过。
 - QA lead 分别标记通过、失败、运行中、受阻或未运行。全部必需证据针对同一个候选 SHA 且通过后，才将该候选的故事标为完成。未验收的实现可保留待验证状态。
@@ -96,4 +96,6 @@ Producer 更新 `AI2-STATUS.md` 和 `BACKLOG.md` 中发生变化的状态，注�
 4. **没有 PR 的分支**：最后提交超过 48 小时 → 先打 `archive/<分支名>` 标签保存，再删除分支。
 5. 每一项都写进 Actions 运行摘要。
 
-**四、限制。** ChatGPT 的 GitHub 连接不能直接删除分支，所以删除交给上面的工作流；关闭 PR 是 ChatGPT 的责任。`GITHUB_TOKEN` 的推送不会触发工作流，但 PR 关闭事件和手动运行可以。不改动任何调度，不申请新的凭据。
+注：按 [AGENTS 的 Claude Code 优先级](../AGENTS.md#claude-code-precedence-user-decision-2026-12-07-binding-on-every-agent)，本工作流目前仍不区分 Claude Code 的 PR，闲置 72 小时同样会被关闭；Claude Code 会话需自行保持其 PR 活跃，或在被关闭后重新打开。非优先方把 Claude Code PR 的内容合进 dev 时，不关闭该 PR，由 Claude Code 会话自己关闭。
+
+**四、限制。** ChatGPT 的 GitHub 连接不能直接删除分支，所以删除交给上面的工作流；关闭 PR 是本轮执行者（ChatGPT、Claude Code 或 Codex）的责任。`GITHUB_TOKEN` 的推送不会触发工作流，但 PR 关闭事件和手动运行可以。不改动任何调度，不申请新的凭据。
