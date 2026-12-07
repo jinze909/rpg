@@ -1,7 +1,7 @@
 using System.Reflection;
 using NUnit.Framework;
 using UnityEngine.UI;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 
 namespace Rpg.Tests.Editor
@@ -9,14 +9,14 @@ namespace Rpg.Tests.Editor
     public sealed class BattleClashVfxDirectorTests
     {
         [Test]
-        public void DetectContextDistinguishesSoloWhitewaterFromPartySoundwell()
+        public void DetectContextDistinguishesSoloWhitewaterFromPartyEchoWell()
         {
             Assert.That(BattleClashVfxDirector.DetectContext(whitewaterActive: true, allyCount: 1),
                 Is.EqualTo(BattleContextMode.WhitewaterSolo));
             Assert.That(BattleClashVfxDirector.DetectContext(whitewaterActive: true, allyCount: 3),
                 Is.EqualTo(BattleContextMode.WhitewaterBridgehead));
             Assert.That(BattleClashVfxDirector.DetectContext(whitewaterActive: false, allyCount: 3),
-                Is.EqualTo(BattleContextMode.SoundwellParty));
+                Is.EqualTo(BattleContextMode.EchoWellParty));
 
             Assert.That(BattleClashVfxDirector.FormatContextSubtitle(
                 BattleContextMode.WhitewaterSolo, zh: true), Does.Contain("独守渡口"));

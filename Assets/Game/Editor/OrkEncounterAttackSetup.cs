@@ -2,7 +2,7 @@ using System;
 using System.Linq;
 using GamingIsLove.Makinom;
 using GamingIsLove.ORKFramework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -73,7 +73,7 @@ namespace Rpg.Editor
             SaveAndRegister(combatant, CombatantPath, combatants);
             AssetDatabase.SaveAssets();
             WireParty("Assets/Game/Scenes/Bootstrap.unity", combatant);
-            WireParty("Assets/Game/Scenes/SoundwellTrial.unity", combatant);
+            WireParty("Assets/Game/Scenes/Sandbox/EchoWellTrial.unity", combatant);
         }
 
         private static void SaveAndRegister<T>(T asset, string path, MakinomSettingsAsset registry)

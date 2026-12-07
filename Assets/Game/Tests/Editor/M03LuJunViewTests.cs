@@ -1,6 +1,6 @@
 using System;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 
 namespace Rpg.Tests.Editor
@@ -14,8 +14,8 @@ namespace Rpg.Tests.Editor
         [SetUp]
         public void SetUp()
         {
-            priorLanguage = SoundwellUiLocalization.Language;
-            SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+            priorLanguage = RpgUiLocalization.Language;
+            RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
             root = new GameObject("M03 Lu Jun test root");
         }
 
@@ -24,7 +24,7 @@ namespace Rpg.Tests.Editor
         {
             view?.Dispose();
             if (root != null) UnityEngine.Object.DestroyImmediate(root);
-            SoundwellUiLocalization.SetLanguage(priorLanguage);
+            RpgUiLocalization.SetLanguage(priorLanguage);
         }
 
         [Test]
@@ -42,9 +42,9 @@ namespace Rpg.Tests.Editor
             Assert.That(view.RollCallBeat, Is.Zero);
             Assert.That(view.AdvanceButton.GetComponentInChildren<UnityEngine.UI.Text>().text,
                 Does.Contain("Return to the roll call"));
-            SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+            RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
             Assert.That(view.Dialogue.text, Does.Contain("退潮才露出的石滩"));
-            SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+            RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
             view.AdvanceButton.onClick.Invoke();
             Assert.That(view.RollCallBeat, Is.Zero,
                 "Returning from the contact cannot silently skip the first missing name.");
@@ -64,7 +64,7 @@ namespace Rpg.Tests.Editor
         [Test]
         public void MinerInformantLiveCanvasCapturesBilingualReportAndReturnsToRollCall()
         {
-            SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+            RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
             view = new M03LuJunView(root.transform, M02BridgeEvidence.None,
                 false, _ => Assert.Fail("The optional informant cannot book passage."));
             Canvas canvas = root.GetComponentInChildren<Canvas>(true);
@@ -79,7 +79,7 @@ namespace Rpg.Tests.Editor
             Assert.That(view.Dialogue.text.Split('\n').Length, Is.EqualTo(4));
             // Capture the real 960x540 runtime UGUI canvas, not a synthetic
             // text-only mock. The report and action row must remain legible.
-            SoundwellSmokeHost.CaptureStoryCanvas(canvas, "m03-miner-informant-rollcall-zh");
+            EchoWellSmokeHost.CaptureStoryCanvas(canvas, "m03-miner-informant-rollcall-zh");
 
             view.InformantButton.onClick.Invoke();
             Assert.That(view.InformantVisited, Is.True);
@@ -91,22 +91,22 @@ namespace Rpg.Tests.Editor
             Assert.That(view.StageIcon.sprite, Is.SameAs(manifest.M03TidalChartOpen));
             Assert.That(System.Array.Exists(canvas.GetComponentsInChildren<UnityEngine.UI.Text>(),
                 label => label.text == "破帐篷 · 矿区线人"), Is.True);
-            SoundwellSmokeHost.CaptureStoryCanvas(canvas, "m03-miner-informant-report-zh");
+            EchoWellSmokeHost.CaptureStoryCanvas(canvas, "m03-miner-informant-report-zh");
 
-            SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+            RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
             Assert.That(view.Dialogue.text, Does.Contain("only shows at low tide"));
             Assert.That(view.AdvanceButton.GetComponentInChildren<UnityEngine.UI.Text>().text,
                 Does.Contain("Return to the roll call"));
             Assert.That(System.Array.Exists(canvas.GetComponentsInChildren<UnityEngine.UI.Text>(),
                 label => label.text == "RAGGED TENT · MINE INFORMANT"), Is.True);
-            SoundwellSmokeHost.CaptureStoryCanvas(canvas, "m03-miner-informant-report-en");
+            EchoWellSmokeHost.CaptureStoryCanvas(canvas, "m03-miner-informant-report-en");
 
             view.AdvanceButton.onClick.Invoke();
             Assert.That(view.RollCallBeat, Is.Zero);
             Assert.That(view.Encounter.Voyage, Is.Null);
             Assert.That(view.Dialogue.text, Does.Contain("Mind how you go"));
             Assert.That(view.StageIcon.sprite, Is.SameAs(manifest.M03CampCoals));
-            SoundwellSmokeHost.CaptureStoryCanvas(canvas, "m03-miner-informant-return-en");
+            EchoWellSmokeHost.CaptureStoryCanvas(canvas, "m03-miner-informant-return-en");
             for (int beat = 0; beat < 4; beat++)
                 view.AdvanceButton.onClick.Invoke();
             Assert.That(view.Encounter.Stage, Is.EqualTo(M03LuJunStage.ChoosingOpening));
@@ -179,7 +179,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(unstamped.GetChoiceButton(3).gameObject.activeSelf, Is.True);
                 Assert.That(unstamped.GetChoiceButton(2).interactable, Is.False);
                 Assert.That(unstamped.GetChoiceButton(3).interactable, Is.False);
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 Assert.That(unstamped.GetChoiceButton(2).GetComponentInChildren<UnityEngine.UI.Text>().text,
                     Does.Contain("须已盖印"));
                 Assert.That(unstamped.GetChoiceButton(3).GetComponentInChildren<UnityEngine.UI.Text>().text,
@@ -201,7 +201,7 @@ namespace Rpg.Tests.Editor
             int callbacks = 0;
             view = new M03LuJunView(root.transform, M02BridgeEvidence.FerrymanLog,
                 true, _ => callbacks++);
-            SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+            RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
             for (int beat = 0; beat < 4; beat++)
                 view.AdvanceButton.onClick.Invoke();
             view.GetChoiceButton(0).onClick.Invoke();
@@ -244,7 +244,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(view.GetChoiceButton(index).gameObject.activeSelf, Is.False);
             Assert.That(view.AdvanceButton.gameObject.activeSelf, Is.False);
 
-            SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+            RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
             Assert.That(view.Dialogue.text, Does.Contain("到码头边上一样样落实"));
             view.GetChoiceButton(4).onClick.Invoke();
             Assert.That(recorded, Is.EqualTo(1), "The completed route cannot be delivered twice.");
@@ -308,7 +308,7 @@ namespace Rpg.Tests.Editor
                 var camp = new GameObject("Destroyed Lu Jun camp");
                 try
                 {
-                    SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                     int accepted = 0;
                     view = new M03LuJunView(camp.transform,
                         M02BridgeEvidence.WarReportDraft, false, _ => accepted++);
@@ -321,13 +321,13 @@ namespace Rpg.Tests.Editor
                     if (layoutFirst)
                         Assert.DoesNotThrow(() => view.LayoutForViewportAspect(9f / 16f));
                     Assert.DoesNotThrow(() =>
-                        SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese));
+                        RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese));
                     Assert.DoesNotThrow(() => view.LayoutForViewportAspect(32f / 9f));
                     Assert.DoesNotThrow(() => view.Refresh());
                     Assert.DoesNotThrow(() => view.Dispose());
                     Assert.DoesNotThrow(() => view.Dispose());
                     Assert.DoesNotThrow(() =>
-                        SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English));
+                        RpgUiLocalization.SetLanguage(RpgUiLocalization.English));
                     Assert.That(accepted, Is.Zero);
                     Assert.That(view.RollCallBeat, Is.Zero);
                     Assert.That(view.Encounter.Voyage, Is.Null,
@@ -350,7 +350,7 @@ namespace Rpg.Tests.Editor
             view.LayoutForViewportAspect(9f/16f);
             view.LayoutForViewportAspect(32f/9f);
             view.Dispose();
-            SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+            RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
             view.AdvanceButton.onClick.Invoke();
             Assert.That(callbacks, Is.Zero);
         }

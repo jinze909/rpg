@@ -1,6 +1,6 @@
 using System;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 
 namespace Rpg.Tests.Editor
@@ -11,11 +11,11 @@ namespace Rpg.Tests.Editor
         public void DestroyingCoreChildControlDetachesLocaleAndBlocksAcknowledge()
         {
             var root = new GameObject("M08 notice partial teardown");
-            string savedLanguage = SoundwellUiLocalization.Language;
+            string savedLanguage = RpgUiLocalization.Language;
             M08FirstWorldNoticeView view = null;
             try
             {
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                 int calls = 0;
                 view = new M08FirstWorldNoticeView(root.transform, () =>
                 {
@@ -32,7 +32,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(calls, Is.Zero);
                 Assert.That(view.IsDelivered, Is.False);
                 Assert.DoesNotThrow(() =>
-                    SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese));
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese));
                 Assert.DoesNotThrow(() => view.Refresh());
                 Assert.DoesNotThrow(() => view.LayoutForViewportAspect(16f / 9f));
                 Assert.DoesNotThrow(() => view.Dispose());
@@ -40,7 +40,7 @@ namespace Rpg.Tests.Editor
             finally
             {
                 view?.Dispose();
-                SoundwellUiLocalization.SetLanguage(savedLanguage);
+                RpgUiLocalization.SetLanguage(savedLanguage);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }
@@ -107,12 +107,12 @@ namespace Rpg.Tests.Editor
         public void ThrowingAcknowledgeAllowsRetryWhenLiveAndDoesNotResurrectWhenDisposed()
         {
             var root = new GameObject("M08 notice throw handling");
-            string savedLanguage = SoundwellUiLocalization.Language;
+            string savedLanguage = RpgUiLocalization.Language;
             M08FirstWorldNoticeView retryView = null;
             M08FirstWorldNoticeView disposedView = null;
             try
             {
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
 
                 int attempts = 0;
                 retryView = new M08FirstWorldNoticeView(root.transform, () =>
@@ -141,13 +141,13 @@ namespace Rpg.Tests.Editor
                 Assert.That(disposedView.IsDisposed, Is.True);
                 Assert.DoesNotThrow(() => disposedView.Refresh());
                 Assert.DoesNotThrow(() =>
-                    SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese));
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese));
             }
             finally
             {
                 retryView?.Dispose();
                 disposedView?.Dispose();
-                SoundwellUiLocalization.SetLanguage(savedLanguage);
+                RpgUiLocalization.SetLanguage(savedLanguage);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }

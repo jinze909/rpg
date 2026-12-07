@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -100,11 +100,11 @@ namespace Rpg.Tests.Editor
             SeedVerifiedM06(values, M06RescuePlan.MinerShutdown, M05LetterDecision.TakePacket);
             Func<string, int> read = Reader(values);
             Action<string, int> write = (k, v) => values[k] = v;
-            string previousLanguage = SoundwellUiLocalization.Language;
+            string previousLanguage = RpgUiLocalization.Language;
             M07ExtractionNightView view = null;
             try
             {
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 Assert.That(M07ExtractionNightSession.TryCreateFromSavedFacts(read, out var session), Is.True);
                 int saves = 0;
                 view = new M07ExtractionNightView(root.transform, session, (liang, yida) =>
@@ -142,7 +142,7 @@ namespace Rpg.Tests.Editor
             finally
             {
                 view?.Dispose();
-                SoundwellUiLocalization.SetLanguage(previousLanguage);
+                RpgUiLocalization.SetLanguage(previousLanguage);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }
@@ -155,11 +155,11 @@ namespace Rpg.Tests.Editor
             SeedVerifiedM06(values, M06RescuePlan.ForceBreakout, letterDecision: null);
             Func<string, int> read = Reader(values);
             Action<string, int> write = (k, v) => values[k] = v;
-            string previousLanguage = SoundwellUiLocalization.Language;
+            string previousLanguage = RpgUiLocalization.Language;
             M07ExtractionNightView view = null;
             try
             {
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 Assert.That(M07ExtractionNightSession.TryCreateFromSavedFacts(read, out var session), Is.True);
                 view = new M07ExtractionNightView(root.transform, session, (liang, yida) =>
                 {
@@ -171,12 +171,12 @@ namespace Rpg.Tests.Editor
                 Assert.That(view.Body.text, Does.Contain("首批缩为 180 人"));
                 Assert.That(view.Body.preferredHeight, Is.LessThanOrEqualTo(view.Body.rectTransform.rect.height));
 
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                 Assert.That(view.Body.text, Does.Contain("prepare for 300 in the first group"));
                 Assert.That(view.Body.text, Does.Contain("continue with 180 in the first group"));
                 Assert.That(view.Body.preferredHeight, Is.LessThanOrEqualTo(view.Body.rectTransform.rect.height));
                 Assert.That(session.Stage, Is.EqualTo(M07ExtractionStage.RouteExecution));
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
 
                 view.PivotFallbackButton.onClick.Invoke();
                 AssertStageArt(view, "m07_sluice_released_open", "m07_oulin_hidden_lock_open");
@@ -197,7 +197,7 @@ namespace Rpg.Tests.Editor
             finally
             {
                 view?.Dispose();
-                SoundwellUiLocalization.SetLanguage(previousLanguage);
+                RpgUiLocalization.SetLanguage(previousLanguage);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }
@@ -316,17 +316,17 @@ namespace Rpg.Tests.Editor
             var values = new Dictionary<string, int>();
             SeedVerifiedM06(values, M06RescuePlan.CargoCover);
             Func<string, int> read = Reader(values);
-            string previousLanguage = SoundwellUiLocalization.Language;
+            string previousLanguage = RpgUiLocalization.Language;
             M07ExtractionNightView view = null;
             try
             {
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                 Assert.That(M07ExtractionNightSession.TryCreateFromSavedFacts(read, out var session), Is.True);
                 view = new M07ExtractionNightView(root.transform, session, (_, __) => { });
                 Assert.That(view.Heading.text, Does.Contain("RED SALT EXTRACTION NIGHT"));
                 Assert.That(view.Panel.anchorMin.y, Is.EqualTo(0f));
 
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 Assert.That(view.Heading.text, Does.Contain("赤盐营救之夜"));
                 foreach (float aspect in new[] { 9f / 16f, 16f / 9f, 32f / 9f })
                     Assert.DoesNotThrow(() => view.LayoutForViewportAspect(aspect));
@@ -339,7 +339,7 @@ namespace Rpg.Tests.Editor
             finally
             {
                 view?.Dispose();
-                SoundwellUiLocalization.SetLanguage(previousLanguage);
+                RpgUiLocalization.SetLanguage(previousLanguage);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }

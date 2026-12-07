@@ -1,5 +1,5 @@
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -16,17 +16,17 @@ namespace Rpg.Tests.Editor
 
         private static void VerifyWeatherCardLayout(bool chinese)
         {
-            var font = Resources.Load<Font>("Soundwell/Fonts/SoundwellChinese");
+            var font = Resources.Load<Font>("Fonts/RpgCjk");
             Assert.IsNotNull(font);
             foreach (var spec in RpgExpandedWorldScale.AllSpecs)
             {
                 var host = new GameObject("ReadableWeather_" + spec.MapId);
                 var ctrl = host.AddComponent<RpgMapPlayModeController>();
-                string previousLanguage = SoundwellUiLocalization.Language;
+                string previousLanguage = RpgUiLocalization.Language;
                 try
                 {
-                    SoundwellUiLocalization.SetLanguage(chinese
-                        ? SoundwellUiLocalization.Chinese : SoundwellUiLocalization.English);
+                    RpgUiLocalization.SetLanguage(chinese
+                        ? RpgUiLocalization.Chinese : RpgUiLocalization.English);
                     ctrl.Initialize(overrideMap: spec.MapId,
                         saveStorage: new RpgMapInMemorySaveSlotStorage(),
                         overrideTileSlices: new Sprite[] { null });
@@ -57,7 +57,7 @@ namespace Rpg.Tests.Editor
                             Assert.GreaterOrEqual(label.rectTransform.rect.height + 1f,
                                 label.preferredHeight, spec.MapId + ":" + weather + ":" + label.name + ":" + label.text);
                         }
-                        SoundwellSmokeHost.CaptureStoryCanvas(canvas,
+                        EchoWellSmokeHost.CaptureStoryCanvas(canvas,
                             "map-weather-advisory-" + spec.MapId + "-" + weather + (chinese ? "-zh" : "-en"));
                     }
                 }
@@ -65,7 +65,7 @@ namespace Rpg.Tests.Editor
                 {
                     ctrl.Shutdown();
                     Object.DestroyImmediate(host);
-                    SoundwellUiLocalization.SetLanguage(previousLanguage);
+                    RpgUiLocalization.SetLanguage(previousLanguage);
                 }
             }
         }
@@ -74,24 +74,24 @@ namespace Rpg.Tests.Editor
         public void WeatherAdvisoryHudBadge_DeferredBulletinUsesLastRefreshAndCachesReads()
         {
             var root = new GameObject("DeferredWeatherBulletin");
-            string previousLanguage = SoundwellUiLocalization.Language;
+            string previousLanguage = RpgUiLocalization.Language;
             try
             {
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 using (var boot = new RpgMapSceneBootstrapper(
                     initialMapId: RpgWorldMapId.RedSaltHarbor,
                     overrideTileSlices: new Sprite[] { null }))
                 using (var badge = new RpgMapWeatherAdvisoryHudBadge(root.transform, boot))
                 {
                     var atmosphere = boot.Driver.Facade.Atmosphere;
-                    atmosphere.SetWeather(RpgWorldMapId.Soundwell, RpgMapWeatherKind.GaleStorm);
+                    atmosphere.SetWeather(RpgWorldMapId.EchoWell, RpgMapWeatherKind.GaleStorm);
                     atmosphere.SetWeather(RpgWorldMapId.RedSaltHarbor, RpgMapWeatherKind.Clear);
                     var expected = RpgMapWeatherTravelAdvisoryService.BuildWorldWeatherDigest(atmosphere, 5.5f);
                     badge.Refresh(5.5f);
 
                     // Change two remote regions before the first read.
                     // A lazy read of the live service would incorrectly show the new state.
-                    atmosphere.SetWeather(RpgWorldMapId.Soundwell, RpgMapWeatherKind.Clear);
+                    atmosphere.SetWeather(RpgWorldMapId.EchoWell, RpgMapWeatherKind.Clear);
                     atmosphere.SetWeather(RpgWorldMapId.MineCamp, RpgMapWeatherKind.GaleStorm);
                     var actual = badge.LastWorldDigest;
                     Assert.AreEqual(expected.WorldBulletinZh, actual.WorldBulletinZh);
@@ -119,7 +119,7 @@ namespace Rpg.Tests.Editor
             finally
             {
                 Object.DestroyImmediate(root);
-                SoundwellUiLocalization.SetLanguage(previousLanguage);
+                RpgUiLocalization.SetLanguage(previousLanguage);
             }
         }
 
@@ -127,13 +127,13 @@ namespace Rpg.Tests.Editor
         public void WeatherAdvisoryHudBadge_ReflectsWeatherRiskAmbientForecastAndDisposesWithZeroLeak()
         {
             var root = new GameObject("MapWeatherAdvisoryHudBadgeTestRoot");
-            string previousLanguage = SoundwellUiLocalization.Language;
+            string previousLanguage = RpgUiLocalization.Language;
             try
             {
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 // Warm up one-time UGUI/font caches before steady-state leak baseline.
                 using (var warmupBoot = new RpgMapSceneBootstrapper(
-                    initialMapId: RpgWorldMapId.Soundwell,
+                    initialMapId: RpgWorldMapId.EchoWell,
                     overrideTileSlices: new Sprite[] { null }))
                 using (var warmupBadge = new RpgMapWeatherAdvisoryHudBadge(root.transform, warmupBoot))
                 {
@@ -148,7 +148,7 @@ namespace Rpg.Tests.Editor
                     overrideTileSlices: new Sprite[] { null }))
                 using (var badge = new RpgMapWeatherAdvisoryHudBadge(root.transform, boot))
                 {
-                    boot.Driver.Facade.Atmosphere.SetWeather(RpgWorldMapId.Soundwell, RpgMapWeatherKind.Clear);
+                    boot.Driver.Facade.Atmosphere.SetWeather(RpgWorldMapId.EchoWell, RpgMapWeatherKind.Clear);
                     boot.Driver.Facade.Atmosphere.SetWeather(RpgWorldMapId.RedSaltHarbor, RpgMapWeatherKind.Clear);
                     boot.Driver.Facade.Atmosphere.SetWeather(RpgWorldMapId.WhitewaterCrossing, RpgMapWeatherKind.Clear);
                     boot.Driver.Facade.Atmosphere.SetWeather(RpgWorldMapId.MineCamp, RpgMapWeatherKind.Clear);
@@ -175,13 +175,13 @@ namespace Rpg.Tests.Editor
                     // An existing live card re-renders the same forecast in English
                     // without a second refresh, advancing time, or changing the digest.
                     var digestBefore = badge.WorldBulletinText;
-                    SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                     Assert.AreEqual("High risk", badge.RiskLabelText);
                     StringAssert.Contains("Gale: Rest at a campfire", badge.AdvisoryText);
                     StringAssert.StartsWith("In ", badge.AmbientForecastText);
                     Assert.AreEqual(digestBefore, badge.WorldBulletinText);
 
-                    SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                     StringAssert.Contains("高危预警", badge.RiskLabelText);
                     StringAssert.Contains("下次异象", badge.AmbientForecastText);
                 }
@@ -192,7 +192,7 @@ namespace Rpg.Tests.Editor
             }
             finally
             {
-                SoundwellUiLocalization.SetLanguage(previousLanguage);
+                RpgUiLocalization.SetLanguage(previousLanguage);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }

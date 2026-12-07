@@ -1,5 +1,5 @@
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 
 namespace Rpg.Tests.Editor
@@ -10,7 +10,7 @@ namespace Rpg.Tests.Editor
         public void IsWaterSurfaceNameRecognizesWaterTokensAndIgnoresUiAndBuildingNames()
         {
             Assert.That(RpgLiveWaterShorelineShimmerAndRippleOverhaul.IsWaterSurfaceName("Linchao_HarborWater"), Is.True);
-            Assert.That(RpgLiveWaterShorelineShimmerAndRippleOverhaul.IsWaterSurfaceName("Soundwell_TidePool"), Is.True);
+            Assert.That(RpgLiveWaterShorelineShimmerAndRippleOverhaul.IsWaterSurfaceName("EchoWell_TidePool"), Is.True);
             Assert.That(RpgLiveWaterShorelineShimmerAndRippleOverhaul.IsWaterSurfaceName("HarborGate"), Is.False);
             Assert.That(RpgLiveWaterShorelineShimmerAndRippleOverhaul.IsWaterSurfaceName("TitleScreenCanvas"), Is.False);
             Assert.That(RpgLiveWaterShorelineShimmerAndRippleOverhaul.IsWaterSurfaceName("StoneWall"), Is.False);

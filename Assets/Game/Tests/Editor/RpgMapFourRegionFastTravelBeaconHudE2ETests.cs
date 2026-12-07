@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 
 namespace Rpg.Tests.Editor
@@ -9,7 +9,7 @@ namespace Rpg.Tests.Editor
     /// Four-region E2E regression tests for RpgMapFastTravelBeaconHudPanel
     /// covering beacon network coverage summaries, nearest discovered/undiscovered
     /// beacon readouts, ancestor CanvasGroup warp lock/unlock recovery, and zero
-    /// native Texture2D/Sprite leaks across Soundwell, RedSaltHarbor,
+    /// native Texture2D/Sprite leaks across EchoWell, RedSaltHarbor,
     /// WhitewaterCrossing, and MineCamp.
     /// </summary>
     public sealed class RpgMapFourRegionFastTravelBeaconHudE2ETests
@@ -17,7 +17,7 @@ namespace Rpg.Tests.Editor
         [Test]
         public void AllFourRegions_BeaconChineseFontPersistsAcrossDiscoveryAndWarpRefresh()
         {
-            Font chineseFont = Resources.Load<Font>("Soundwell/Fonts/SoundwellChinese");
+            Font chineseFont = Resources.Load<Font>("Fonts/RpgCjk");
             Assert.IsNotNull(chineseFont, "The pinned Chinese HUD font must be available.");
             Assert.AreEqual(4, RpgExpandedWorldScale.AllSpecs.Count);
             foreach (var spec in RpgExpandedWorldScale.AllSpecs)
@@ -36,7 +36,7 @@ namespace Rpg.Tests.Editor
                         AssertBeaconTextFonts(modal, chineseFont, panel.DisplayedBeaconRowCount);
                         var canvas = modal.GetComponentInParent<Canvas>();
                         Assert.IsNotNull(canvas);
-                        SoundwellSmokeHost.CaptureStoryCanvas(canvas, "map-beacon-" + spec.MapId + "-before-discovery-zh");
+                        EchoWellSmokeHost.CaptureStoryCanvas(canvas, "map-beacon-" + spec.MapId + "-before-discovery-zh");
 
                         string target = panel.NearestUndiscoveredBeaconId;
                         Assert.IsFalse(string.IsNullOrEmpty(target));
@@ -52,7 +52,7 @@ namespace Rpg.Tests.Editor
                         StringAssert.Contains("已传送至", panel.StatusText);
                         Assert.AreEqual(target, panel.NearestDiscoveredBeaconId);
                         AssertBeaconTextFonts(modal, chineseFont, panel.DisplayedBeaconRowCount);
-                        SoundwellSmokeHost.CaptureStoryCanvas(canvas, "map-beacon-" + spec.MapId + "-after-warp-zh");
+                        EchoWellSmokeHost.CaptureStoryCanvas(canvas, "map-beacon-" + spec.MapId + "-after-warp-zh");
                     }
                     Assert.AreEqual(0, root.transform.childCount);
                 }
@@ -113,7 +113,7 @@ namespace Rpg.Tests.Editor
             {
                 // Warm up one-time UGUI/font caches before steady-state leak baseline.
                 using (var warmupBoot = new RpgMapSceneBootstrapper(
-                    initialMapId: RpgWorldMapId.Soundwell,
+                    initialMapId: RpgWorldMapId.EchoWell,
                     overrideTileSlices: new Sprite[] { null }))
                 using (var warmupPanel = new RpgMapFastTravelBeaconHudPanel(root.transform, warmupBoot))
                 {

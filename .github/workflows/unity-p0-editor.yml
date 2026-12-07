@@ -74,7 +74,7 @@ jobs:
         run: python3 -m unittest discover -s tools -p 'test_collect_unity_p0.py' -v
 
       - name: Verify pinned OFL Chinese font or prepare it once
-        run: python3 tools/prepare_soundwell_cjk_font.py
+        run: python3 tools/prepare_cjk_font.py
 
       - name: Import, compile, play twice, and run the independent batch check
         id: unity
@@ -111,7 +111,7 @@ jobs:
           if [[ "$P0_MODE" == prepare ]]; then
             test_parameters+=' -rpgPrepareDefaults'
           fi
-          if [[ "$P0_MODE" == verify && -f Assets/Game/Scenes/SoundwellTrial.unity ]]; then
+          if [[ "$P0_MODE" == verify && -f Assets/Game/Scenes/Sandbox/EchoWellTrial.unity ]]; then
             test_parameters=${test_parameters/Rpg.Tests.Editor.P0BootstrapTests/Rpg.Tests.Editor}
           fi
           if [[ "$P0_MODE" == windows ]]; then

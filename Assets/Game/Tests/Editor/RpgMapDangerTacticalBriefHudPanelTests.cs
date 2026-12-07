@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -38,7 +38,7 @@ namespace Rpg.Tests.Editor
                         int wallet = boot.Driver.Facade.BountyAndSupply.SaltSilverBalance;
                         Assert.AreEqual(total, panel.DisplayedRowCount);
                         Assert.IsFalse(empty.gameObject.activeSelf);
-                        Assert.AreSame(Resources.Load<Font>("Soundwell/Fonts/SoundwellChinese"), levelLabel.font);
+                        Assert.AreSame(Resources.Load<Font>("Fonts/RpgCjk"), levelLabel.font);
                         for (int i = 2; i <= 5; i++)
                         {
                             level.onClick.Invoke();
@@ -61,7 +61,7 @@ namespace Rpg.Tests.Editor
                         Canvas.ForceUpdateCanvases();
                         Assert.GreaterOrEqual(levelLabel.rectTransform.rect.width + 1f, levelLabel.preferredWidth);
                         Assert.GreaterOrEqual(tierLabel.rectTransform.rect.width + 1f, tierLabel.preferredWidth);
-                        SoundwellSmokeHost.CaptureStoryCanvas(canvas, "map-danger-criteria-" + spec.MapId + "-empty-zh");
+                        EchoWellSmokeHost.CaptureStoryCanvas(canvas, "map-danger-criteria-" + spec.MapId + "-empty-zh");
                         canvas.enabled = false;
                         level.onClick.Invoke();
                         tier.onClick.Invoke();
@@ -86,7 +86,7 @@ namespace Rpg.Tests.Editor
                         Assert.IsFalse(empty.gameObject.activeSelf);
                         Assert.AreEqual(silver, panel.LastPayoutSummary.RemainingStandardSilver);
                         Assert.AreEqual(wallet, boot.Driver.Facade.BountyAndSupply.SaltSilverBalance);
-                        SoundwellSmokeHost.CaptureStoryCanvas(canvas, "map-danger-criteria-" + spec.MapId + "-all-zh");
+                        EchoWellSmokeHost.CaptureStoryCanvas(canvas, "map-danger-criteria-" + spec.MapId + "-all-zh");
                         boot.Dispose();
                         level.onClick.Invoke();
                         tier.onClick.Invoke();
@@ -227,7 +227,7 @@ namespace Rpg.Tests.Editor
                 var clearFlags = new Dictionary<string, int>(StringComparer.Ordinal);
                 Func<string, int> read = k => clearFlags.TryGetValue(k, out int v) ? v : 0;
                 using (var boot = new RpgMapSceneBootstrapper(
-                    initialMapId: RpgWorldMapId.Soundwell,
+                    initialMapId: RpgWorldMapId.EchoWell,
                     overrideTileSlices: new Sprite[] { null }))
                 using (var panel = new RpgMapDangerTacticalBriefHudPanel(root.transform, boot, read))
                 {
@@ -296,7 +296,7 @@ namespace Rpg.Tests.Editor
             {
                 // Warm up one-time UGUI/font caches before steady-state leak baseline.
                 using (var warmupBoot = new RpgMapSceneBootstrapper(
-                    initialMapId: RpgWorldMapId.Soundwell,
+                    initialMapId: RpgWorldMapId.EchoWell,
                     overrideTileSlices: new Sprite[] { null }))
                 using (var warmupPanel = new RpgMapDangerTacticalBriefHudPanel(root.transform, warmupBoot))
                 {
@@ -312,7 +312,7 @@ namespace Rpg.Tests.Editor
                 Func<string, int> read = k => clearFlags.TryGetValue(k, out int v) ? v : 0;
 
                 using (var boot = new RpgMapSceneBootstrapper(
-                    initialMapId: RpgWorldMapId.Soundwell,
+                    initialMapId: RpgWorldMapId.EchoWell,
                     overrideTileSlices: new Sprite[] { null }))
                 using (var panel = new RpgMapDangerTacticalBriefHudPanel(root.transform, boot, read))
                 {

@@ -8,7 +8,7 @@ using GamingIsLove.ORKFramework;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-namespace Rpg.Soundwell
+namespace Rpg.Runtime
 {
     // The Linux Test Player runs this only when launched by the save regression.
     internal sealed class OrkSaveRestartSmoke : MonoBehaviour
@@ -84,9 +84,9 @@ namespace Rpg.Soundwell
                     Fail("The live Makinom chapter variables did not accept the debt discovery fact.");
                     yield break;
                 }
-                var trial = FindFirstObjectByType<SoundwellTrial>();
+                var trial = FindFirstObjectByType<EchoWellTrial>();
                 yield return trial.ReturnToBootstrap();
-                if (SceneManager.GetActiveScene().name != SoundwellEntrance.BootstrapSceneName)
+                if (SceneManager.GetActiveScene().name != RpgTitleEntrance.BootstrapSceneName)
                 {
                     Fail("Could not save from the Bootstrap checkpoint.");
                     yield break;
@@ -126,7 +126,7 @@ namespace Rpg.Soundwell
                     Fail("The overwrite prompt must not show a successful save before confirmation.");
                     yield break;
                 }
-                FindFirstObjectByType<SoundwellEntrance>().OpenPrelude();
+                FindFirstObjectByType<RpgTitleEntrance>().OpenPrelude();
                 var prelude = FindFirstObjectByType<WhitewaterPrelude>();
                 if (prelude == null)
                 {
@@ -166,7 +166,7 @@ namespace Rpg.Soundwell
                     Fail("Loading an incomplete checkpoint changed the live session or left no error message.");
                     yield break;
                 }
-                var entrance = FindFirstObjectByType<SoundwellEntrance>();
+                var entrance = FindFirstObjectByType<RpgTitleEntrance>();
                 saves.GameLoaded += OnGameLoaded;
                 loadButton.onClick.Invoke();
                 loadButton.onClick.Invoke();
@@ -177,7 +177,7 @@ namespace Rpg.Soundwell
                 }
                 yield return WaitFor(() => loaded);
                 saves.GameLoaded -= OnGameLoaded;
-                if (!loaded || SceneManager.GetActiveScene().name != SoundwellEntrance.BootstrapSceneName ||
+                if (!loaded || SceneManager.GetActiveScene().name != RpgTitleEntrance.BootstrapSceneName ||
                     !OrkPartyBridge.RescueSettled || !HasRescueExperience(ORK.Game.ActiveGroup.GetGroup()) ||
                     !M02QiQueDebtFacts.TryRead(out bool debtKnown) || !debtKnown ||
                     !VerifyVoyageFacts("after checkpoint load"))
@@ -384,12 +384,12 @@ namespace Rpg.Soundwell
 
         private static IEnumerator EnterTrial()
         {
-            var entrance = FindFirstObjectByType<SoundwellEntrance>();
+            var entrance = FindFirstObjectByType<RpgTitleEntrance>();
             if (entrance != null)
             {
                 // The trial has no title control; this Player regression uses
                 // the explicit developer entry (launcher passes -rpg-dev-trial).
-                if (!SoundwellEntrance.DevTrialEntryEnabled)
+                if (!RpgTitleEntrance.DevTrialEntryEnabled)
                 {
                     Fail("The Player regression must enable the explicit dev trial entry.");
                     yield break;
@@ -400,7 +400,7 @@ namespace Rpg.Soundwell
                 // separate coroutine. Do not settle the quest on that race.
                 yield return WaitFor(() =>
                 {
-                    var trial = FindFirstObjectByType<SoundwellTrial>();
+                    var trial = FindFirstObjectByType<EchoWellTrial>();
                     var party = FindFirstObjectByType<OrkPartyBridge>();
                     return trial != null && trial.IsReady &&
                         party != null && party.IsReady &&

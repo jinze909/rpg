@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -89,10 +89,10 @@ namespace Rpg.Tests.Editor
 
                 view.DetainLuJunButton.onClick.Invoke();
                 Assert.That(host.Session.Phase, Is.EqualTo(M14Phase.RouteExecution));
-                string language = SoundwellUiLocalization.Language;
+                string language = RpgUiLocalization.Language;
                 try
                 {
-                    SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                     Assert.That(view.Body.text, Does.Contain("supervision credentials are not verified"));
                     hasCredentials = true;
                     hasGuarantee = false;
@@ -114,12 +114,12 @@ namespace Rpg.Tests.Editor
                         Assert.That(view.Panel.anchoredPosition.y - view.Panel.rect.height / 2f, Is.EqualTo(10f));
                     }
                     view.LayoutForViewportAspect(16f / 9f);
-                    SoundwellSmokeHost.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(), "m14-missing-port-guarantee");
-                    SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                    EchoWellSmokeHost.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(), "m14-missing-port-guarantee");
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                     view.Pager.FinishAll();
-                    SoundwellSmokeHost.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(), "m14-missing-port-guarantee-zh");
+                    EchoWellSmokeHost.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(), "m14-missing-port-guarantee-zh");
                 }
-                finally { SoundwellUiLocalization.SetLanguage(language); }
+                finally { RpgUiLocalization.SetLanguage(language); }
 
                 hasGuarantee = true;
                 view.DetainLuJunButton.onClick.Invoke();
@@ -170,7 +170,7 @@ namespace Rpg.Tests.Editor
             var values = new Dictionary<string, int>();
             SeedM13Departure(values, M13ApproachRoute.RouteASupervisedCivilian, true);
             Func<string, int> read = Reader(values);
-            var counts = new M14CivilianCounts(16, 4, 2);
+            var counts = interruptFirst ? new M14CivilianCounts(16, 4, 2) : new M14CivilianCounts(0, 22, 0);
             int writes = 0;
             int confirmations = 0;
             bool interrupt = interruptFirst;
@@ -186,10 +186,10 @@ namespace Rpg.Tests.Editor
                 if (key == M14FinalPassageFacts.ConfirmedKey && value == 1)
                     confirmations++;
             };
-            string language = SoundwellUiLocalization.Language;
+            string language = RpgUiLocalization.Language;
             try
             {
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                 using (var host = new M14FinalPassageHost(
                     root.transform, () => true, () => true, () => true,
                     () => false, () => false, () => false, () => counts, read, write))
@@ -197,8 +197,25 @@ namespace Rpg.Tests.Editor
                     Assert.That(host.TryOpen(), Is.True);
                     var view = host.ActiveView;
                     view.DetainLuJunButton.onClick.Invoke();
+                    if (!interruptFirst)
+                    {
+                        StringAssert.Contains("0 departing", view.Pager.FullText);
+                        StringAssert.DoesNotContain("a sailor at the foot of the gangplank", view.Pager.FullText);
+                        StringAssert.DoesNotContain("Come back at first light", view.Pager.FullText);
+                        RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                        StringAssert.DoesNotContain("船工在跳板底下", view.Pager.FullText);
+                        StringAssert.DoesNotContain("天亮了再来", view.Pager.FullText);
+                        RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                    }
                     view.VerifyCivilianExitButton.onClick.Invoke();
                     Assert.That(host.Session.Phase, Is.EqualTo(M14Phase.AyuanPositionResolution));
+                    if (!interruptFirst)
+                    {
+                        StringAssert.Contains("Nobody chose to board", view.Pager.FullText);
+                        RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                        StringAssert.Contains("没有人选择登船", view.Pager.FullText);
+                        RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                    }
                     if (interruptFirst)
                     {
                         Assert.Throws<InvalidOperationException>(() => view.SettleAyuanSafeButton.onClick.Invoke());
@@ -224,7 +241,7 @@ namespace Rpg.Tests.Editor
                         Assert.That(host.Session.CivilianExitVerified, Is.False);
                         StringAssert.Contains("15 departing", view.Pager.FullText);
                         StringAssert.Contains("Review these updated numbers", view.Pager.FullText);
-                        SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                        RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                         StringAssert.Contains("再核一遍新的人数", view.Pager.FullText);
                         view.VerifyCivilianExitButton.onClick.Invoke();
                         Assert.That(host.Session.Phase, Is.EqualTo(M14Phase.AyuanPositionResolution));
@@ -242,7 +259,93 @@ namespace Rpg.Tests.Editor
             }
             finally
             {
-                SoundwellUiLocalization.SetLanguage(language);
+                RpgUiLocalization.SetLanguage(language);
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
+        public void RouteAZeroDeparturesAllStayPreserveVoluntaryCensusThroughSettlement()
+        {
+            AssertRouteAZeroDeparturesPreserveVoluntaryCensusThroughSettlement(22, 0);
+        }
+
+        [Test]
+        public void RouteAZeroDeparturesAllUndecidedPreserveVoluntaryCensusThroughSettlement()
+        {
+            AssertRouteAZeroDeparturesPreserveVoluntaryCensusThroughSettlement(0, 22);
+        }
+
+        private void AssertRouteAZeroDeparturesPreserveVoluntaryCensusThroughSettlement(int staying, int undecided)
+        {
+            var root = new GameObject("M14 zero departures");
+            var values = new Dictionary<string, int>();
+            SeedM13Departure(values, M13ApproachRoute.RouteASupervisedCivilian, true);
+            Func<string, int> read = Reader(values);
+            var counts = new M14CivilianCounts(0, staying, undecided);
+            int confirmations = 0;
+            string language = RpgUiLocalization.Language;
+            try
+            {
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                using (var host = new M14FinalPassageHost(
+                    root.transform, () => true, () => true, () => true,
+                    () => false, () => false, () => false, () => counts, read,
+                    (key, value) =>
+                    {
+                        values[key] = value;
+                        if (key == M14FinalPassageFacts.ConfirmedKey && value == 1)
+                            confirmations++;
+                    }))
+                {
+                    Assert.That(host.TryOpen(), Is.True);
+                    var view = host.ActiveView;
+                    view.Pager.FinishAll();
+                    view.WithdrawLuJunButton.onClick.Invoke();
+                    Assert.That(host.Session.Phase, Is.EqualTo(M14Phase.CivilianExitVerification));
+                    StringAssert.Contains("0 departing", view.Pager.FullText);
+                    Assert.That(view.Pager.FullText.Contains("Come back at first light"), Is.EqualTo(undecided > 0));
+                    Assert.That(view.Pager.FullText.Contains("leads them out"), Is.EqualTo(staying > 0));
+                    StringAssert.DoesNotContain("a sailor at the foot of the gangplank", view.Pager.FullText);
+                    view.Pager.FinishAll();
+                    view.VerifyCivilianExitButton.onClick.Invoke();
+                    Assert.That(host.Session.Phase, Is.EqualTo(M14Phase.AyuanPositionResolution));
+                    StringAssert.Contains("Nobody chose to board", view.Pager.FullText);
+                    view.Pager.FinishAll();
+                    string frame = staying > 0 ? "m14-zero-departures-staying" : "m14-zero-departures-undecided";
+                    EchoWellSmokeHost.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(), frame);
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                    StringAssert.Contains("没有人选择登船", view.Pager.FullText);
+                    view.Pager.FinishAll();
+                    EchoWellSmokeHost.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(), frame + "-zh");
+                    view.SettleAyuanSafeButton.onClick.Invoke();
+                    Assert.That(host.IsCompleted, Is.True);
+                    Assert.That(host.ActiveView, Is.Null);
+                    Assert.That(confirmations, Is.EqualTo(1));
+                    Assert.That(M14FinalPassageFacts.TryRead(read, out M14FinalPassageRecord? saved), Is.True);
+                    Assert.That(saved.Value.VerifiedDepartingCount, Is.Zero);
+                    Assert.That(saved.Value.VerifiedStayingCount, Is.EqualTo(staying));
+                    Assert.That(saved.Value.UndecidedHoldingTicketCount, Is.EqualTo(undecided));
+                    Assert.That(saved.Value.LuJunDisposition, Is.EqualTo(M14LuJunDisposition.WithdrewWithVolunteers));
+
+                    // The host normally closes on commit. Exercise the completed
+                    // view's rendering separately without changing that lifecycle.
+                    using (var completed = new M14FinalPassageView(root.transform, host.Session,
+                        () => true, () => true, () => false, () => false, () => false,
+                        () => counts, _ => Assert.Fail("Completed view must not submit")))
+                    {
+                        Assert.That(completed.Pager.FullText.Contains("自愿留下的人"), Is.EqualTo(staying > 0));
+                        Assert.That(completed.Pager.FullText.Contains("还没决定的人"), Is.EqualTo(undecided > 0));
+                        RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                        Assert.That(completed.Pager.FullText.Contains("Those who chose to stay"), Is.EqualTo(staying > 0));
+                        Assert.That(completed.Pager.FullText.Contains("Those still undecided"), Is.EqualTo(undecided > 0));
+                        Assert.That(completed.SettleAyuanSafeButton.gameObject.activeSelf, Is.False);
+                    }
+                }
+            }
+            finally
+            {
+                RpgUiLocalization.SetLanguage(language);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }
@@ -311,12 +414,12 @@ namespace Rpg.Tests.Editor
             SeedM13Departure(values, M13ApproachRoute.RouteCOldCanalNightRun, true);
             Func<string, int> read = Reader(values);
             Action<string, int> write = (k, v) => values[k] = v;
-            string prevLang = SoundwellUiLocalization.Language;
+            string prevLang = RpgUiLocalization.Language;
             bool atStrait = true;
             M14FinalPassageHost host = null;
             try
             {
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                 host = new M14FinalPassageHost(
                     root.transform, () => atStrait, () => false, () => false,
                     () => false, () => true, () => true,
@@ -346,7 +449,7 @@ namespace Rpg.Tests.Editor
             finally
             {
                 host?.Dispose();
-                SoundwellUiLocalization.SetLanguage(prevLang);
+                RpgUiLocalization.SetLanguage(prevLang);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }

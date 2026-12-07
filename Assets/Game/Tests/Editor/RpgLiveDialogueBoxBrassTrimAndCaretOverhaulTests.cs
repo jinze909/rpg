@@ -1,5 +1,5 @@
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -10,7 +10,7 @@ namespace Rpg.Tests.Editor
         [Test]
         public void IsDialoguePanelCandidateMatchesDialoguePanelsAndSkipsButtons()
         {
-            var panel = new GameObject("SoundwellDialoguePanel", typeof(RectTransform), typeof(Image));
+            var panel = new GameObject("EchoWellDialoguePanel", typeof(RectTransform), typeof(Image));
             var btn = new GameObject("DialogueNextButton", typeof(RectTransform), typeof(Image), typeof(Button));
             var hud = new GameObject("CompassHudPanel", typeof(RectTransform), typeof(Image));
             try
@@ -70,7 +70,7 @@ namespace Rpg.Tests.Editor
         [Test]
         public void ScannerNeverNestsGeneratedTrimOrCaretIntoAnotherDialoguePanel()
         {
-            var panel = new GameObject("SoundwellDialoguePanel", typeof(RectTransform), typeof(Image));
+            var panel = new GameObject("EchoWellDialoguePanel", typeof(RectTransform), typeof(Image));
             try
             {
                 var panelRect = panel.GetComponent<RectTransform>();

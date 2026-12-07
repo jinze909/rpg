@@ -1,5 +1,5 @@
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -14,8 +14,8 @@ namespace Rpg.Tests.Editor
         [SetUp]
         public void SetUp()
         {
-            _previousLanguage = SoundwellUiLocalization.Language;
-            SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+            _previousLanguage = RpgUiLocalization.Language;
+            RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
             _host = new GameObject("CombatStatusIconsTestHost");
             _director = _host.AddComponent<RpgCombatStatusIconsDirector>();
         }
@@ -23,7 +23,7 @@ namespace Rpg.Tests.Editor
         [TearDown]
         public void TearDown()
         {
-            SoundwellUiLocalization.SetLanguage(_previousLanguage);
+            RpgUiLocalization.SetLanguage(_previousLanguage);
             if (_director != null)
             {
                 _director.CleanupVisuals();
@@ -45,7 +45,7 @@ namespace Rpg.Tests.Editor
             Assert.That(enBroken, Is.EqualTo("BRK"));
             Assert.That(enFocus, Is.EqualTo("FOC"));
 
-            SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+            RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
             RpgCombatStatusIconsDirector.ResolveStatusStyle(CombatStatusBadgeKind.GuardUp, out string zhGuard, out _);
             RpgCombatStatusIconsDirector.ResolveStatusStyle(CombatStatusBadgeKind.Broken, out string zhBroken, out _);
             RpgCombatStatusIconsDirector.ResolveStatusStyle(CombatStatusBadgeKind.Focus, out string zhFocus, out _);
@@ -112,7 +112,7 @@ namespace Rpg.Tests.Editor
             Assert.That(guardTex.GetPixel(4, 4).a, Is.EqualTo(1f));
             Assert.That(guardTex.GetPixel(0, 0).a, Is.EqualTo(0f));
 
-            SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+            RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
             _director.StepBadges(0.08f);
 
             _director.SetStatus(CombatStatusBadgeKind.GuardUp, 0);

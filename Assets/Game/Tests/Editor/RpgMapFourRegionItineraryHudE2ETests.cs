@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 
 namespace Rpg.Tests.Editor
@@ -11,7 +11,7 @@ namespace Rpg.Tests.Editor
         [Test]
         public void AllFourRegions_ItineraryProvisionButtonDistinguishesOptionalGearFromCompletePreparation()
         {
-            Font chineseFont = Resources.Load<Font>("Soundwell/Fonts/SoundwellChinese");
+            Font chineseFont = Resources.Load<Font>("Fonts/RpgCjk");
             Assert.IsNotNull(chineseFont);
             var root = new GameObject("MapItineraryOptionalGearRoot");
             try
@@ -36,7 +36,7 @@ namespace Rpg.Tests.Editor
 
                         // Capture an actual cross-region route rather than the empty same-region itinerary.
                         var visualDestination = origin.MapId == RpgWorldMapId.MineCamp
-                            ? RpgWorldMapId.Soundwell : RpgWorldMapId.MineCamp;
+                            ? RpgWorldMapId.EchoWell : RpgWorldMapId.MineCamp;
                         Assert.IsTrue(panel.Show(visualDestination));
                         AssertCrossRegionRows(panel, origin.MapId, visualDestination);
                         Assert.IsTrue(button.interactable);
@@ -46,7 +46,7 @@ namespace Rpg.Tests.Editor
                         var canvas = modal.GetComponentInParent<Canvas>();
                         Assert.IsNotNull(canvas);
                         AssertItineraryFonts(modal, chineseFont);
-                        SoundwellSmokeHost.CaptureStoryCanvas(canvas,
+                        EchoWellSmokeHost.CaptureStoryCanvas(canvas,
                             "map-itinerary-" + origin.MapId + "-purchase-zh");
 
                         foreach (string id in new[] { "gauze", "rations", "rations", "iron_clamps" })
@@ -64,7 +64,7 @@ namespace Rpg.Tests.Editor
                             if (destination.MapId == visualDestination)
                             {
                                 AssertCrossRegionRows(panel, origin.MapId, visualDestination);
-                                SoundwellSmokeHost.CaptureStoryCanvas(canvas,
+                                EchoWellSmokeHost.CaptureStoryCanvas(canvas,
                                     "map-itinerary-" + origin.MapId + "-optional-zh");
                             }
                             Assert.IsFalse(panel.TryClickAutoProvision());
@@ -85,7 +85,7 @@ namespace Rpg.Tests.Editor
                             if (destination.MapId == visualDestination)
                             {
                                 AssertCrossRegionRows(panel, origin.MapId, visualDestination);
-                                SoundwellSmokeHost.CaptureStoryCanvas(canvas,
+                                EchoWellSmokeHost.CaptureStoryCanvas(canvas,
                                     "map-itinerary-" + origin.MapId + "-complete-zh");
                             }
                             Assert.IsFalse(panel.TryClickAutoProvision());
@@ -242,7 +242,7 @@ namespace Rpg.Tests.Editor
             {
                 // Warm up one-time UGUI/font caches before steady-state leak baseline.
                 using (var warmupBoot = new RpgMapSceneBootstrapper(
-                    initialMapId: RpgWorldMapId.Soundwell,
+                    initialMapId: RpgWorldMapId.EchoWell,
                     overrideTileSlices: new Sprite[] { null }))
                 using (var warmupPanel = new RpgMapTravelItineraryHudPanel(root.transform, warmupBoot))
                 {
@@ -255,7 +255,7 @@ namespace Rpg.Tests.Editor
 
                 var buffStore = new Dictionary<string, int>(StringComparer.Ordinal)
                 {
-                    ["rpg.return.world.supply.item.lamp_oil"] = 1
+                    ["rpg.world.supply.item.lamp_oil"] = 1
                 };
                 var supplyUse = new RpgMapFieldSupplyUseService(
                     k => buffStore.TryGetValue(k, out int v) ? v : 0,
@@ -263,18 +263,18 @@ namespace Rpg.Tests.Editor
                 Assert.IsTrue(supplyUse.TryConsumeSupply("lamp_oil", 2f).Succeeded);
 
                 using (var boot = new RpgMapSceneBootstrapper(
-                    initialMapId: RpgWorldMapId.Soundwell,
+                    initialMapId: RpgWorldMapId.EchoWell,
                     overrideTileSlices: new Sprite[] { null }))
                 using (var panel = new RpgMapTravelItineraryHudPanel(root.transform, boot, supplyUse))
                 {
                     var facade = boot.Driver.Facade;
-                    facade.Atmosphere.SetWeather(RpgWorldMapId.Soundwell, RpgMapWeatherKind.Clear);
+                    facade.Atmosphere.SetWeather(RpgWorldMapId.EchoWell, RpgMapWeatherKind.Clear);
                     facade.Atmosphere.SetWeather(RpgWorldMapId.RedSaltHarbor, RpgMapWeatherKind.Clear);
                     facade.Atmosphere.SetWeather(RpgWorldMapId.WhitewaterCrossing, RpgMapWeatherKind.Clear);
                     facade.Atmosphere.SetWeather(RpgWorldMapId.MineCamp, RpgMapWeatherKind.GaleStorm);
                     facade.BountyAndSupply.AddSaltSilver(300);
 
-                    // Plan Soundwell -> MineCamp (2 hops) with active lamp_oil buff.
+                    // Plan EchoWell -> MineCamp (2 hops) with active lamp_oil buff.
                     Assert.IsTrue(panel.Show(RpgWorldMapId.MineCamp, elapsedSeconds: 10f));
                     Assert.IsTrue(panel.IsVisible);
                     Assert.IsTrue(panel.TryClickAutoProvision());

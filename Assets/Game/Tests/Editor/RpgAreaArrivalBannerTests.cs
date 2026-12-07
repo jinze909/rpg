@@ -1,6 +1,6 @@
 using System.Reflection;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -36,17 +36,17 @@ namespace Rpg.Tests.Editor
         public void TrialArrival_ClearsWhenRoleCombatClaimsPresentation()
         {
             var roleHost = new GameObject("Role encounter presentation");
-            var plaqueHost = new GameObject("Soundwell transition presentation");
+            var plaqueHost = new GameObject("EchoWell transition presentation");
             try
             {
                 var trigger = typeof(RpgAreaArrivalBannerDirector).GetMethod("TryTriggerForScene",
                     BindingFlags.Instance | BindingFlags.NonPublic);
                 Assert.That(trigger, Is.Not.Null);
-                trigger.Invoke(_director, new object[] { SoundwellEntrance.SceneName });
+                trigger.Invoke(_director, new object[] { RpgTitleEntrance.SceneName });
                 Assert.That(_director.IsBannerVisible, Is.False, "Only the scene-transition plaque owns this arrival.");
 
                 var plaque = plaqueHost.AddComponent<RpgLiveSceneTransitionCurtainAndAreaCrestOverhaul>();
-                plaque.TriggerSceneArrival(SoundwellEntrance.SceneName, true);
+                plaque.TriggerSceneArrival(RpgTitleEntrance.SceneName, true);
                 plaque.StepAnimation(0.21f);
                 Assert.That(plaque.PlaqueAlpha, Is.GreaterThan(0f));
                 Assert.That(plaque.CurtainAlpha, Is.GreaterThan(0f));
@@ -69,10 +69,10 @@ namespace Rpg.Tests.Editor
         {
             var root = new GameObject("Linchao arrival test");
             LinchaoSquareWorld town = null;
-            string previousLanguage = SoundwellUiLocalization.Language;
+            string previousLanguage = RpgUiLocalization.Language;
             try
             {
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                 var refresh = typeof(RpgAreaArrivalBannerDirector).GetMethod("RefreshStoryArea",
                     BindingFlags.Instance | BindingFlags.NonPublic);
                 Assert.That(refresh, Is.Not.Null);
@@ -99,14 +99,14 @@ namespace Rpg.Tests.Editor
             {
                 town?.Dispose();
                 UnityEngine.Object.DestroyImmediate(root);
-                SoundwellUiLocalization.SetLanguage(previousLanguage);
+                RpgUiLocalization.SetLanguage(previousLanguage);
             }
         }
 
         [Test]
         public void TryResolveAreaTitle_MapsExplorationScenesAndSkipsTitleOrBattle()
         {
-            Assert.That(RpgAreaArrivalBannerDirector.TryResolveAreaTitle("SoundwellTitle", out _, out _), Is.False);
+            Assert.That(RpgAreaArrivalBannerDirector.TryResolveAreaTitle("EchoWellTitle", out _, out _), Is.False);
             Assert.That(RpgAreaArrivalBannerDirector.TryResolveAreaTitle("OrkBattleScene", out _, out _), Is.False);
 
             Assert.That(
@@ -119,7 +119,7 @@ namespace Rpg.Tests.Editor
                 RpgAreaArrivalBannerDirector.TryResolveAreaTitle("OldGuardCampWalk", out string campTitle, out _),
                 Is.True);
             Assert.That(campTitle, Is.EqualTo("旧守备营"));
-            Assert.That(RpgAreaArrivalBannerDirector.TryResolveAreaTitle("SoundwellTrial", out string trialTitle, out _), Is.True);
+            Assert.That(RpgAreaArrivalBannerDirector.TryResolveAreaTitle("EchoWellTrial", out string trialTitle, out _), Is.True);
             Assert.That(trialTitle, Is.EqualTo("鸣水关"));
         }
 

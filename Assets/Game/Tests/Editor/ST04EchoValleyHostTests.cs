@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 
 namespace Rpg.Tests.Editor
@@ -221,17 +221,17 @@ namespace Rpg.Tests.Editor
             var root = new GameObject("ST04 locale");
             var values = new Dictionary<string, int>();
             var world = new FakeEvidence();
-            string original = SoundwellUiLocalization.Language;
+            string original = RpgUiLocalization.Language;
             ST04EchoValleyHost host = null;
             try
             {
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                 host = new ST04EchoValleyHost(
                     root.transform, world, Read(values), Write(values));
                 Assert.That(host.TryOpen(), Is.True);
                 Assert.That(host.ActiveView.Heading.text, Does.Contain("ECHO VALLEY"));
                 Assert.That(host.ActiveView.Panel.anchorMin.y, Is.EqualTo(0f));
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 Assert.That(host.ActiveView.Heading.text, Does.Contain("钟岭"));
                 foreach (float aspect in new[] { 9f / 16f, 16f / 9f, 32f / 9f })
                     Assert.DoesNotThrow(() =>
@@ -245,7 +245,7 @@ namespace Rpg.Tests.Editor
             finally
             {
                 host?.Dispose();
-                SoundwellUiLocalization.SetLanguage(original);
+                RpgUiLocalization.SetLanguage(original);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }

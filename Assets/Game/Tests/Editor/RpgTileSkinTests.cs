@@ -2,12 +2,12 @@ using System;
 using System.Collections.Generic;
 using System.Reflection;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 
 namespace Rpg.Tests.Editor
 {
-    // The large tile-kind maps (Soundwell underground, M06 mine camp, Red
+    // The large tile-kind maps (EchoWell underground, M06 mine camp, Red
     // Salt Harbor, Whitewater battle, M04 wharf, the world-map world) draw through
     // generated skins: every kind covered, varied per cell, walls with faces.
     public sealed class RpgTileSkinTests
@@ -20,13 +20,13 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
-        public void UndergroundSkinCoversEverySoundwellTileKind()
+        public void UndergroundSkinCoversEveryEchoWellTileKind()
         {
             RpgTileSkin skin = Load(RpgTileSkin.UndergroundPath);
-            foreach (SoundwellTileKind kind in Enum.GetValues(typeof(SoundwellTileKind)))
+            foreach (RpgTileKind kind in Enum.GetValues(typeof(RpgTileKind)))
                 Assert.That(skin.HasKind((int)kind), Is.True, kind.ToString());
-            Assert.That(skin.IsWall((int)SoundwellTileKind.WallTop), Is.True);
-            Assert.That(skin.IsWall((int)SoundwellTileKind.FloorPlain), Is.False);
+            Assert.That(skin.IsWall((int)RpgTileKind.WallTop), Is.True);
+            Assert.That(skin.IsWall((int)RpgTileKind.FloorPlain), Is.False);
         }
 
         [Test]
@@ -41,7 +41,7 @@ namespace Rpg.Tests.Editor
         public void FloorsVaryPerCellAndRepeatDeterministically()
         {
             RpgTileSkin skin = Load(RpgTileSkin.UndergroundPath);
-            int floor = (int)SoundwellTileKind.FloorPlain;
+            int floor = (int)RpgTileKind.FloorPlain;
             Func<int, int, int> open = (x, y) => floor;
             var distinct = new HashSet<Color32[]>();
             for (int x = 0; x < 24; x++)
@@ -60,8 +60,8 @@ namespace Rpg.Tests.Editor
         public void WallsShowAFaceAboveOpenGroundAndShadeTheFloorBelow()
         {
             RpgTileSkin skin = Load(RpgTileSkin.UndergroundPath);
-            int wall = (int)SoundwellTileKind.WallTop;
-            int floor = (int)SoundwellTileKind.FloorPlain;
+            int wall = (int)RpgTileKind.WallTop;
+            int floor = (int)RpgTileKind.FloorPlain;
             // Column: floor at y = 0, wall at y >= 1.
             Func<int, int, int> column = (x, y) => y < 0 ? -1 : y == 0 ? floor : wall;
             var interior = new HashSet<Color32[]>();
@@ -143,18 +143,18 @@ namespace Rpg.Tests.Editor
         public void RareFromAppliesToWallFaceGroups()
         {
             RpgTileSkin skin = Load(RpgTileSkin.UndergroundPath);
-            int floor = (int)SoundwellTileKind.FloorPlain;
+            int floor = (int)RpgTileKind.FloorPlain;
 
             // WallGratingFace: 7 variants, rare from 4 -> the 3 rare ones are
             // picked for about 8% of face cells, not 3/7 of them.
-            List<int> grating = FaceVariantCounts(skin, (int)SoundwellTileKind.WallGrating, floor, out int total);
+            List<int> grating = FaceVariantCounts(skin, (int)RpgTileKind.WallGrating, floor, out int total);
             Assert.That(grating.Count, Is.EqualTo(7), "All grating faces, common and rare, still appear.");
             int rareGrating = grating[0] + grating[1] + grating[2];
             Assert.That(rareGrating, Is.LessThan(total * 0.2f),
                 "WallGratingFace's rare variants must stay rare (rare.from = 4).");
 
             // WallMossFace: 4 variants, rare from 3 -> one rare face.
-            List<int> moss = FaceVariantCounts(skin, (int)SoundwellTileKind.WallMoss, floor, out total);
+            List<int> moss = FaceVariantCounts(skin, (int)RpgTileKind.WallMoss, floor, out total);
             Assert.That(moss.Count, Is.EqualTo(4));
             Assert.That(moss[0], Is.LessThan(total * 0.15f),
                 "WallMossFace's rare variant must stay rare (rare.from = 3).");

@@ -4,7 +4,7 @@ using System.Linq;
 using System.Reflection;
 using GamingIsLove.Makinom;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -104,7 +104,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(camp.WalkingToInformant, Is.True);
                 Assert.That(camp.InformantVisited, Is.False);
                 Assert.That(campWalk.IsHolding, Is.False, "The player walks again.");
-                Assert.That(SoundwellInputAdapter.IsGameplayContextActive, Is.True);
+                Assert.That(RpgInputAdapter.IsGameplayContextActive, Is.True);
                 Assert.That(roll.gameObject.activeInHierarchy, Is.False,
                     "The conversation steps aside while the player walks.");
                 campWalk.PlaceAtTarget();
@@ -195,7 +195,7 @@ namespace Rpg.Tests.Editor
                 preflight.onClick.Invoke();
                 Assert.That(opening.ActiveDockVerification, Is.Not.Null,
                     "The chosen merchant route opens the working wharf for physical checks.");
-                Assert.That(SoundwellInputAdapter.IsGameplayContextActive, Is.True);
+                Assert.That(RpgInputAdapter.IsGameplayContextActive, Is.True);
                 Assert.That(deliveries, Is.Zero,
                     "The opening stays active until the player leaves the wharf.");
                 Assert.That(variables.GetInt(M04DepartureFacts.ConfirmedKey), Is.Zero);
@@ -282,22 +282,22 @@ namespace Rpg.Tests.Editor
             Text caption = decline.GetComponentInChildren<Text>();
             Assert.That(decline.gameObject.activeInHierarchy && decline.IsInteractable(), Is.True,
                 "Players must be able to decline after inspecting the offered cup.");
-            string previousLanguage = SoundwellUiLocalization.Language;
+            string previousLanguage = RpgUiLocalization.Language;
             try
             {
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                 Canvas.ForceUpdateCanvases();
                 Assert.That(caption.text, Does.Contain("leave it with you"));
-                SoundwellSmokeHost.CaptureStoryCanvas(canvas, "m04-qi-cup-refusal-choice-en");
+                EchoWellSmokeHost.CaptureStoryCanvas(canvas, "m04-qi-cup-refusal-choice-en");
 
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 Canvas.ForceUpdateCanvases();
                 Assert.That(caption.text, Does.Contain("我还是不收了"));
-                SoundwellSmokeHost.CaptureStoryCanvas(canvas, "m04-qi-cup-refusal-choice-zh");
+                EchoWellSmokeHost.CaptureStoryCanvas(canvas, "m04-qi-cup-refusal-choice-zh");
             }
             finally
             {
-                SoundwellUiLocalization.SetLanguage(previousLanguage);
+                RpgUiLocalization.SetLanguage(previousLanguage);
             }
         }
 

@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 
 namespace Rpg.Tests.Editor
@@ -9,7 +9,7 @@ namespace Rpg.Tests.Editor
     /// Four-region E2E regression tests for RpgMapQuestJournalPanel verifying
     /// live beacon-network summaries, Active/Completed tab row synchronization,
     /// beacon unlock counter updates, and zero native Texture2D/Sprite leaks across
-    /// Soundwell, RedSaltHarbor, WhitewaterCrossing, and MineCamp.
+    /// EchoWell, RedSaltHarbor, WhitewaterCrossing, and MineCamp.
     /// </summary>
     public sealed class RpgMapFourRegionQuestJournalSummaryE2ETests
     {
@@ -21,7 +21,7 @@ namespace Rpg.Tests.Editor
             {
                 // Warm up one-time UGUI/font caches before steady-state leak baseline.
                 using (var warmupPanel = new RpgMapQuestJournalPanel(
-                    root.transform, new RpgMapExplorationTracker(RpgWorldMapId.Soundwell)))
+                    root.transform, new RpgMapExplorationTracker(RpgWorldMapId.EchoWell)))
                 {
                     warmupPanel.Show();
                     warmupPanel.Hide();

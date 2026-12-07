@@ -1,6 +1,6 @@
 using System;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -45,28 +45,28 @@ namespace Rpg.Tests.Editor
             // M6: ambience loops belong on the mixer's Ambient group, not on
             // SFX, and still obey the player's saved sound preference.
             var host = new GameObject("Ambient bus probe");
-            bool hadPreference = PlayerPrefs.HasKey(SoundwellAudioBus.MutePreferenceKey);
-            int previous = PlayerPrefs.GetInt(SoundwellAudioBus.MutePreferenceKey, 0);
+            bool hadPreference = PlayerPrefs.HasKey(RpgAudioBus.MutePreferenceKey);
+            int previous = PlayerPrefs.GetInt(RpgAudioBus.MutePreferenceKey, 0);
             try
             {
                 var source = host.AddComponent<AudioSource>();
-                PlayerPrefs.SetInt(SoundwellAudioBus.MutePreferenceKey, 1);
-                Assert.That(SoundwellAudioBus.RouteAmbient(source), Is.True,
+                PlayerPrefs.SetInt(RpgAudioBus.MutePreferenceKey, 1);
+                Assert.That(RpgAudioBus.RouteAmbient(source), Is.True,
                     "The M6 mixer must offer exactly one Ambient group.");
                 Assert.That(source.outputAudioMixerGroup, Is.Not.Null);
                 Assert.That(source.outputAudioMixerGroup.name, Is.EqualTo("Ambient"));
                 Assert.That(source.mute, Is.True, "A muted player hears no ambience either.");
 
-                PlayerPrefs.SetInt(SoundwellAudioBus.MutePreferenceKey, 0);
-                SoundwellAudioBus.RouteAmbient(source);
+                PlayerPrefs.SetInt(RpgAudioBus.MutePreferenceKey, 0);
+                RpgAudioBus.RouteAmbient(source);
                 Assert.That(source.mute, Is.False);
             }
             finally
             {
                 if (hadPreference)
-                    PlayerPrefs.SetInt(SoundwellAudioBus.MutePreferenceKey, previous);
+                    PlayerPrefs.SetInt(RpgAudioBus.MutePreferenceKey, previous);
                 else
-                    PlayerPrefs.DeleteKey(SoundwellAudioBus.MutePreferenceKey);
+                    PlayerPrefs.DeleteKey(RpgAudioBus.MutePreferenceKey);
                 UnityEngine.Object.DestroyImmediate(host);
             }
         }
@@ -155,7 +155,7 @@ namespace Rpg.Tests.Editor
                 clip = RpgAmbience.HarborDay(5, 0.5f);
 
                 // Prior to play-mode-only mixer routing, AudioMixer.SetFloat rejects
-                // EditMode calls and SoundwellAudioBus logs a fallback Error.
+                // EditMode calls and RpgAudioBus logs a fallback Error.
                 // Scope tolerance strictly to RpgAmbience.Play so the test passes
                 // both before and after play-mode-only routing lands without touching
                 // RpgAmbience.cs.

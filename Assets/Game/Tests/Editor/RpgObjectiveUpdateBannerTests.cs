@@ -1,6 +1,6 @@
 using System.Reflection;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -15,8 +15,8 @@ namespace Rpg.Tests.Editor
         [SetUp]
         public void SetUp()
         {
-            _priorLanguage = SoundwellUiLocalization.Language;
-            SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+            _priorLanguage = RpgUiLocalization.Language;
+            RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
             _host = new GameObject("ObjectiveUpdateBannerTestHost");
             _director = _host.AddComponent<RpgObjectiveUpdateBannerDirector>();
         }
@@ -24,7 +24,7 @@ namespace Rpg.Tests.Editor
         [TearDown]
         public void TearDown()
         {
-            SoundwellUiLocalization.SetLanguage(_priorLanguage);
+            RpgUiLocalization.SetLanguage(_priorLanguage);
             if (_director != null)
             {
                 _director.CleanupVisuals();
@@ -47,7 +47,7 @@ namespace Rpg.Tests.Editor
             try
             {
                 instance.SetValue(null, _director);
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 walk = LinchaoTownWalk.Begin(_host.transform, "M02 objective test",
                     M02HarborTown.StartMarker, M02HarborTown.HarborOfficeDoorMarker,
                     "Reach the harbor office", "前往港务署", () => { }, holdWorldOnArrival: true);

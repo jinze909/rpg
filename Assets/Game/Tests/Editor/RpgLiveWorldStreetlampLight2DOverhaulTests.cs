@@ -1,5 +1,5 @@
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 using UnityEngine.Rendering.Universal;
 
@@ -12,7 +12,7 @@ namespace Rpg.Tests.Editor
         {
             var lampGo = new GameObject("HarborStreetLantern_01", typeof(SpriteRenderer));
             var campGo = new GameObject("DockCampfireBrazier", typeof(SpriteRenderer));
-            var beaconGo = new GameObject("SoundwellSignalBeacon", typeof(SpriteRenderer));
+            var beaconGo = new GameObject("EchoWellSignalBeacon", typeof(SpriteRenderer));
             var crateGo = new GameObject("WoodenSupplyCrate", typeof(SpriteRenderer));
             try
             {

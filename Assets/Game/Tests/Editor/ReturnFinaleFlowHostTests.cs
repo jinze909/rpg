@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 
 namespace Rpg.Tests.Editor
@@ -193,7 +193,7 @@ namespace Rpg.Tests.Editor
             SeedThroughM09(values);
             Func<string, int> read = Reader(values);
             Action<string, int> write = (k, v) => values[k] = v;
-            string previousLanguage = SoundwellUiLocalization.Language;
+            string previousLanguage = RpgUiLocalization.Language;
 
             try
             {
@@ -223,7 +223,7 @@ namespace Rpg.Tests.Editor
                 using (var flow = new ReturnFinaleFlowHost(
                     root.transform, ObservedFinaleScenes(), read, write))
                 {
-                    SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                     Assert.That(flow.TryOpenNextStage(), Is.True);
                     Assert.That(flow.CurrentStage, Is.EqualTo(ReturnFinaleStage.M15FinalRollCall));
                     var m15Host = flow.ActiveM15Host;
@@ -261,7 +261,7 @@ namespace Rpg.Tests.Editor
             }
             finally
             {
-                SoundwellUiLocalization.SetLanguage(previousLanguage);
+                RpgUiLocalization.SetLanguage(previousLanguage);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }

@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -114,20 +114,20 @@ namespace Rpg.Tests.Editor
         {
             switch (origin)
             {
-                case RpgWorldMapId.Soundwell:
+                case RpgWorldMapId.EchoWell:
                     targetMap = RpgWorldMapId.MineCamp;
                     altMap = RpgWorldMapId.RedSaltHarbor;
                     return;
                 case RpgWorldMapId.RedSaltHarbor:
                     targetMap = RpgWorldMapId.WhitewaterCrossing;
-                    altMap = RpgWorldMapId.Soundwell;
+                    altMap = RpgWorldMapId.EchoWell;
                     return;
                 case RpgWorldMapId.WhitewaterCrossing:
                     targetMap = RpgWorldMapId.MineCamp;
                     altMap = RpgWorldMapId.RedSaltHarbor;
                     return;
                 default:
-                    targetMap = RpgWorldMapId.Soundwell;
+                    targetMap = RpgWorldMapId.EchoWell;
                     altMap = RpgWorldMapId.WhitewaterCrossing;
                     return;
             }

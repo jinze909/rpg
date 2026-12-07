@@ -1,5 +1,5 @@
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 using UnityEngine.Rendering.Universal;
 using UnityEngine.EventSystems;
@@ -190,7 +190,7 @@ namespace Rpg.Tests.Editor
                 firstCamera.orthographicSize = 1f;
                 apply.Invoke(framing, new object[] { firstCamera, 1280, 720, 1.01f });
                 Assert.That(field.GetValue(framing), Is.SameAs(initial));
-                Assert.That(firstCamera.orthographicSize, Is.EqualTo(240f / (2f * SoundwellCameraRig.PixelsPerUnit)));
+                Assert.That(firstCamera.orthographicSize, Is.EqualTo(240f / (2f * RpgCameraRig.PixelsPerUnit)));
 
                 apply.Invoke(framing, new object[] { replacement, 1280, 720, 1.02f });
                 Assert.That(field.GetValue(framing), Is.Not.Null);

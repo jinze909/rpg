@@ -1,7 +1,7 @@
 using System.Collections;
 using System.IO;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.TestTools;
@@ -27,7 +27,7 @@ namespace Rpg.Tests.Editor
                     var panel = banner.RootObject.transform.Find("BannerPanel");
                     Text headline = panel.Find("Headline").GetComponent<Text>();
                     Text subtitle = panel.Find("Subtitle").GetComponent<Text>();
-                    Font font = Resources.Load<Font>("Soundwell/Fonts/SoundwellChinese");
+                    Font font = Resources.Load<Font>("Fonts/RpgCjk");
                     Assert.IsNotNull(font);
                     foreach (var spec in specs)
                     {
@@ -53,7 +53,7 @@ namespace Rpg.Tests.Editor
                         Assert.IsFalse(headline.raycastTarget);
                         Assert.IsFalse(subtitle.raycastTarget);
                         string stage = "map-discovery-banner-zh-" + spec.MapId.ToString().ToLowerInvariant();
-                        SoundwellSmokeHost.CaptureStoryCanvas(canvas, stage);
+                        EchoWellSmokeHost.CaptureStoryCanvas(canvas, stage);
                         if (SystemInfo.graphicsDeviceType != UnityEngine.Rendering.GraphicsDeviceType.Null)
                         {
                             string file = Path.Combine("artifacts/p0/story", stage + ".png");
@@ -78,7 +78,7 @@ namespace Rpg.Tests.Editor
         [Test]
         public void AllFourRegions_DiscoveryBannerUsesBundledChineseFontForQueuedMessages()
         {
-            Font expected = Resources.Load<Font>("Soundwell/Fonts/SoundwellChinese");
+            Font expected = Resources.Load<Font>("Fonts/RpgCjk");
             Assert.IsNotNull(expected, "The bundled story font must be available.");
             var specs = RpgExpandedWorldScale.AllSpecs;
             Assert.AreEqual(4, specs.Count);

@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 
 namespace Rpg.Tests.Editor
@@ -14,10 +14,10 @@ namespace Rpg.Tests.Editor
             var root = new GameObject("RC04 UGUI three rounds");
             var session = new RC04DingYueReefSession();
             RC04ReefListeningView view = null;
-            string language = SoundwellUiLocalization.Language;
+            string language = RpgUiLocalization.Language;
             try
             {
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 int approaches = 0;
                 view = new RC04ReefListeningView(root.transform,
                     session, _ => { approaches++; return true; });
@@ -50,7 +50,7 @@ namespace Rpg.Tests.Editor
             finally
             {
                 view?.Dispose();
-                SoundwellUiLocalization.SetLanguage(language);
+                RpgUiLocalization.SetLanguage(language);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }
@@ -98,16 +98,16 @@ namespace Rpg.Tests.Editor
             var root = new GameObject("RC04 UGUI accessibility");
             var session = new RC04DingYueReefSession();
             RC04ReefListeningView view = null;
-            string language = SoundwellUiLocalization.Language;
+            string language = RpgUiLocalization.Language;
             try
             {
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                 view = new RC04ReefListeningView(root.transform, session, _ => true);
                 Assert.That(view.Heading.text, Does.Contain("REPLIES IN THE SALT FOG"));
                 Assert.That(view.Body.text, Does.Contain("first shout"));
                 foreach (float aspect in new[] { 9f / 16f, 16f / 9f, 32f / 9f })
                     Assert.DoesNotThrow(() => view.LayoutForViewportAspect(aspect));
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 Assert.That(view.Body.text, Does.Contain("第一声"));
                 var echo = view.SlowEchoButton;
                 view.Dispose();
@@ -117,7 +117,7 @@ namespace Rpg.Tests.Editor
             finally
             {
                 view?.Dispose();
-                SoundwellUiLocalization.SetLanguage(language);
+                RpgUiLocalization.SetLanguage(language);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }
@@ -143,7 +143,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(view.ApproachButton.gameObject.activeSelf, Is.False);
                 Assert.That(view.SlowEchoButton.gameObject.activeSelf, Is.False);
                 Assert.That(view.FastEchoButton.gameObject.activeSelf, Is.False);
-                string expected = SoundwellUiLocalization.Language == SoundwellUiLocalization.Chinese
+                string expected = RpgUiLocalization.Language == RpgUiLocalization.Chinese
                     ? "丁岳那一页已经落了笔"
                     : "Ding Yue's page is already written";
                 Assert.That(view.Body.text, Does.Contain(expected));

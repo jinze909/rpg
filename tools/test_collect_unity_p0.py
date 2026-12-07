@@ -28,15 +28,15 @@ from collect_unity_p0 import (
     ORK_UI_MARKER,
     URP2D_MARKER,
     UNITY_COMPILER_ERROR,
-    SOUNDWELL_MARKERS,
-    SOUNDWELL_TESTS,
+    TRIAL_MARKERS,
+    TRIAL_TESTS,
     M06_STORY_FRAMES,
     validate_m06_story_frames,
     expected_tests_for,
     unregistered_unitytest_methods,
     format_performance_summary,
     validate_memory_phases,
-    validate_soundwell_route_starts,
+    validate_trial_route_starts,
     validate_build_profile_player,
     validate_role_battle_player_frames,
     MEMORY_PHASES,
@@ -264,7 +264,7 @@ class CandidateRestorePreflightTests(unittest.TestCase):
 
     def test_missing_new_asset_meta_is_rejected_before_restore(self):
         package = io.BytesIO()
-        name = "Assets/Game/Resources/Soundwell/Tiles/NewUntrackedTile.asset"
+        name = "Assets/Game/Resources/World/EchoWell/Tiles/NewUntrackedTile.asset"
         with ZipFile(package, "w") as z:
             z.writestr(name, b"test")
         package.seek(0)
@@ -311,14 +311,14 @@ class VendorAssetStreamingTests(unittest.TestCase):
 
 
 
-class SoundwellRouteComparisonTests(unittest.TestCase):
+class EchoWellRouteComparisonTests(unittest.TestCase):
     def test_both_routes_must_have_exactly_one_equal_fresh_start(self):
-        bell = "RPG_SOUNDWELL_ROUTE_START:BELL:shared"
-        combat = "RPG_SOUNDWELL_ROUTE_START:COMBAT:shared"
-        self.assertEqual(validate_soundwell_route_starts(bell + "\n" + combat), [])
+        bell = "RPG_ROUTE_START:BELL:shared"
+        combat = "RPG_ROUTE_START:COMBAT:shared"
+        self.assertEqual(validate_trial_route_starts(bell + "\n" + combat), [])
         for invalid in (bell, bell + "\n" + combat + "\n" + combat,
                         bell + "\n" + combat.replace("shared", "different")):
-            self.assertTrue(validate_soundwell_route_starts(invalid))
+            self.assertTrue(validate_trial_route_starts(invalid))
 
 
 class PerformanceSummaryTests(unittest.TestCase):
@@ -381,10 +381,10 @@ class BuildProfilePlayerEvidenceTests(unittest.TestCase):
             "schema_version": 1, "unity_version": "6000.6.8f1",
             "platform_guid": "cb423bfea44b4d658edb8bc5d91a3024",
             "target": "StandaloneLinux64",
-            "test_profile": "Assets/Settings/Build Profiles/Soundwell Test Linux.asset",
+            "test_profile": "Assets/Settings/Build Profiles/Rpg Test Linux.asset",
             "scripting_backend": "Mono2x",
             "scenes": ["Assets/Game/Scenes/Bootstrap.unity",
-                       "Assets/Game/Scenes/SoundwellTrial.unity"],
+                       "Assets/Game/Scenes/Sandbox/EchoWellTrial.unity"],
             "result": "Succeeded", "development_build": True,
             "total_errors": 0, "executable_bytes": 40000,
             "build_report_bytes": 90000, "data_directory_present": True, "save_restart_passed": True,
@@ -442,12 +442,12 @@ class MemoryPhasesEvidenceTests(unittest.TestCase):
         }
 
     def evidence(self):
-        scenes = ("Bootstrap", "SoundwellTrial", "SoundwellTrial",
-                  "SoundwellTrial", "Bootstrap")
+        scenes = ("Bootstrap", "EchoWellTrial", "EchoWellTrial",
+                  "EchoWellTrial", "Bootstrap")
         return {
             "schema_version": 1,
             "unity_version": "6000.6.8f1",
-            "scenario": "soundwell-enter-rescue-reload-return",
+            "scenario": "echo-well-enter-rescue-reload-return",
             "environment": "Unity Editor Play Mode (GameCI Linux container; not player hardware)",
             "sample_source": "UnityEngine.Profiling.Profiler + System.GC",
             "snapshots": [dict(self.sample(phase, scene), unity_frame=100 + 100 * index)
@@ -484,7 +484,7 @@ class MemoryPhasesEvidenceTests(unittest.TestCase):
                 self.assertTrue(validate_memory_phases(data), mutation)
 
 
-class SoundwellAcceptanceContractTests(unittest.TestCase):
+class EchoWellAcceptanceContractTests(unittest.TestCase):
     def test_new_nunit_case_is_discovered_from_real_fixture_without_weakening_manifest(self):
         with tempfile.TemporaryDirectory() as root:
             source_root = Path(root)
@@ -534,10 +534,10 @@ class SoundwellAcceptanceContractTests(unittest.TestCase):
     def test_formation_stepping_translation_requires_real_nunit_case(self):
         with tempfile.TemporaryDirectory() as root:
             source_root = Path(root)
-            case_file = source_root / "Assets/Game/Tests/Editor/SoundwellLocalizedRescueCopyTests.cs"
+            case_file = source_root / "Assets/Game/Tests/Editor/EchoWellLocalizedRescueCopyTests.cs"
             case_file.parent.mkdir(parents=True)
             method = "FormationToggleExplainsSteppingInBothLanguages"
-            full_name = "Rpg.Tests.Editor.SoundwellLocalizedRescueCopyTests." + method
+            full_name = "Rpg.Tests.Editor.EchoWellLocalizedRescueCopyTests." + method
             case_file.write_text("[Test] public void " + method + "() { }",
                                  encoding="utf-8")
             self.assertIn(full_name, expected_tests_for("verify", True, source_root))
@@ -549,10 +549,10 @@ class SoundwellAcceptanceContractTests(unittest.TestCase):
     def test_destroyed_ork_actor_lookup_is_required_only_with_real_nunit_case(self):
         with tempfile.TemporaryDirectory() as root:
             source_root = Path(root)
-            case_file = source_root / "Assets/Game/Tests/Editor/SoundwellTrialTests.cs"
+            case_file = source_root / "Assets/Game/Tests/Editor/EchoWellTrialTests.cs"
             case_file.parent.mkdir(parents=True)
             method = "BattleChooserActorLookupIgnoresDestroyedOrMissingActors"
-            full_name = "Rpg.Tests.Editor.SoundwellTrialTests." + method
+            full_name = "Rpg.Tests.Editor.EchoWellTrialTests." + method
             case_file.write_text("[Test] public void " + method + "() { }",
                                  encoding="utf-8")
             self.assertIn(full_name, expected_tests_for("verify", True, source_root))
@@ -566,10 +566,10 @@ class SoundwellAcceptanceContractTests(unittest.TestCase):
     def test_nunit_step_boundary_test_must_be_exactly_declared(self):
         with tempfile.TemporaryDirectory() as root:
             source_root = Path(root)
-            test_file = source_root / "Assets/Game/Tests/Editor/SoundwellCompanionActionTests.cs"
+            test_file = source_root / "Assets/Game/Tests/Editor/EchoWellCompanionActionTests.cs"
             test_file.parent.mkdir(parents=True)
             method = "OrkStepMustKeepWholeCombatantInsideSavedBattleBounds"
-            full_name = "Rpg.Tests.Editor.SoundwellCompanionActionTests." + method
+            full_name = "Rpg.Tests.Editor.EchoWellCompanionActionTests." + method
             test_file.write_text(
                 "[Test] public void " + method + "() { }", encoding="utf-8"
             )
@@ -582,31 +582,31 @@ class SoundwellAcceptanceContractTests(unittest.TestCase):
             )
             self.assertNotIn(full_name, expected_tests_for("verify", True, source_root))
 
-    def test_paused_leader_animation_test_is_required_in_soundwell_verify(self):
+    def test_paused_leader_animation_test_is_required_in_echo_well_verify(self):
         with tempfile.TemporaryDirectory() as root:
             source_root = Path(root)
-            companion_file = source_root / "Assets/Game/Tests/Editor/SoundwellCompanionActionTests.cs"
+            companion_file = source_root / "Assets/Game/Tests/Editor/EchoWellCompanionActionTests.cs"
             companion_file.parent.mkdir(parents=True)
             method_name = "LeaderActionAndHitFeedbackExpireDuringPausedOrkClock"
             companion_file.write_text(
                 f"[UnityTest] public IEnumerator {method_name}() {{ yield break; }}",
                 encoding="utf-8",
             )
-            full_name = f"Rpg.Tests.Editor.SoundwellCompanionActionTests.{method_name}"
+            full_name = f"Rpg.Tests.Editor.EchoWellCompanionActionTests.{method_name}"
             self.assertIn(full_name, expected_tests_for("verify", True, source_root))
             self.assertNotIn(full_name, expected_tests_for("prepare", True, source_root))
 
     def test_real_carried_bell_knockback_is_an_exact_candidate_unitytest(self):
         with tempfile.TemporaryDirectory() as root:
             source_root = Path(root)
-            case_file = source_root / "Assets/Game/Tests/Editor/SoundwellTrialTests.cs"
+            case_file = source_root / "Assets/Game/Tests/Editor/EchoWellTrialTests.cs"
             case_file.parent.mkdir(parents=True)
             method = "BeastKnockbackKeepsCarriedBellWithRescuerOnContactFrame"
             case_file.write_text(
                 "[UnityTest] public IEnumerator " + method +
                 "() { yield break; }", encoding="utf-8",
             )
-            full_name = "Rpg.Tests.Editor.SoundwellTrialTests." + method
+            full_name = "Rpg.Tests.Editor.EchoWellTrialTests." + method
             self.assertIn(full_name, expected_tests_for("verify", True, source_root))
             self.assertNotIn(full_name, expected_tests_for("prepare", True, source_root))
             # Removing the real UnityTest attribute cannot satisfy the
@@ -620,10 +620,10 @@ class SoundwellAcceptanceContractTests(unittest.TestCase):
     def test_paused_escort_retry_is_required_without_loosening_p0_manifest(self):
         with tempfile.TemporaryDirectory() as root:
             source_root = Path(root)
-            case_file = source_root / "Assets/Game/Tests/Editor/SoundwellTrialTests.cs"
+            case_file = source_root / "Assets/Game/Tests/Editor/EchoWellTrialTests.cs"
             case_file.parent.mkdir(parents=True)
             method = "PausedEscortRetryClearsWaitingVisualBeforeNextFrame"
-            name = "Rpg.Tests.Editor.SoundwellTrialTests." + method
+            name = "Rpg.Tests.Editor.EchoWellTrialTests." + method
             case_file.write_text(
                 "[UnityTest] public IEnumerator " + method +
                 "() { yield break; }", encoding="utf-8",
@@ -638,16 +638,16 @@ class SoundwellAcceptanceContractTests(unittest.TestCase):
 
     def test_ork_battle_test_and_runtime_marker_are_required(self):
         self.assertIn(
-            "Rpg.Tests.Editor.SoundwellOrkBattleTests.ThreePlayerCombatantsEnterOneOrkTurnBasedBattle",
-            SOUNDWELL_TESTS,
+            "Rpg.Tests.Editor.EchoWellOrkBattleTests.ThreePlayerCombatantsEnterOneOrkTurnBasedBattle",
+            TRIAL_TESTS,
         )
-        self.assertIn("RPG_SOUNDWELL_ORK_BATTLE_VALIDATED", SOUNDWELL_MARKERS)
-        self.assertIn("RPG_SOUNDWELL_DIRECT_RESCUE_VALIDATED", SOUNDWELL_MARKERS)
+        self.assertIn("RPG_ORK_BATTLE_VALIDATED", TRIAL_MARKERS)
+        self.assertIn("RPG_DIRECT_RESCUE_VALIDATED", TRIAL_MARKERS)
         self.assertIn(
-            "Rpg.Tests.Editor.SoundwellTrialTests.PlayerCanRingWrapRetreatAndRetry",
-            SOUNDWELL_TESTS,
+            "Rpg.Tests.Editor.EchoWellTrialTests.PlayerCanRingWrapRetreatAndRetry",
+            TRIAL_TESTS,
         )
-        self.assertIn("RPG_SOUNDWELL_SIGNAL_VALIDATED", SOUNDWELL_MARKERS)
+        self.assertIn("RPG_SIGNAL_VALIDATED", TRIAL_MARKERS)
 
 
 class OrkUiAcceptanceContractTests(unittest.TestCase):
@@ -667,11 +667,11 @@ class Urp2DAcceptanceContractTests(unittest.TestCase):
         )
         self.assertEqual(URP2D_MARKER, "RPG_URP2D_VALIDATED")
         self.assertIn(
-            "Rpg.Tests.Editor.SoundwellInputSystemTests.InputActionsHaveSeparateContextsAndKeepBothBackendsEnabled",
+            "Rpg.Tests.Editor.RpgInputSystemTests.InputActionsHaveSeparateContextsAndKeepBothBackendsEnabled",
             INPUT_SYSTEM_TESTS,
         )
         self.assertIn(
-            "Rpg.Tests.Editor.SoundwellInputSystemTests.EntryAndGameplayContextsRouteLiveKeyboardAndGamepadEvents",
+            "Rpg.Tests.Editor.RpgInputSystemTests.EntryAndGameplayContextsRouteLiveKeyboardAndGamepadEvents",
             INPUT_SYSTEM_TESTS,
         )
 
@@ -685,12 +685,12 @@ class Urp2DAcceptanceContractTests(unittest.TestCase):
                 expected_tests_for("prepare", True, source_root=source_root),
                 EXPECTED_TESTS,
             )
-            baseline = EXPECTED_TESTS | SOUNDWELL_TESTS | INPUT_SYSTEM_TESTS | ORK_UI_TESTS
+            baseline = EXPECTED_TESTS | TRIAL_TESTS | INPUT_SYSTEM_TESTS | ORK_UI_TESTS
             verify_tests = expected_tests_for("verify", True, source_root=source_root)
             self.assertEqual(verify_tests, baseline)
             self.assertEqual(len(verify_tests), 9)
 
-            battle_file = source_root / "Assets/Game/Tests/Editor/SoundwellOrkBattleTests.cs"
+            battle_file = source_root / "Assets/Game/Tests/Editor/EchoWellOrkBattleTests.cs"
             battle_file.parent.mkdir(parents=True)
             battle_file.write_text(
                 "[UnityTest] public IEnumerator "
@@ -701,12 +701,12 @@ class Urp2DAcceptanceContractTests(unittest.TestCase):
             self.assertEqual(
                 added,
                 baseline | {
-                    "Rpg.Tests.Editor.SoundwellOrkBattleTests.BattleBackCancelEventRetreatsAndReleasesOrkParticipants",
+                    "Rpg.Tests.Editor.EchoWellOrkBattleTests.BattleBackCancelEventRetreatsAndReleasesOrkParticipants",
                 },
             )
             self.assertEqual(len(added), 10)
 
-            direct_file = source_root / "Assets/Game/Tests/Editor/SoundwellDirectVictoryEscortTests.cs"
+            direct_file = source_root / "Assets/Game/Tests/Editor/EchoWellDirectVictoryEscortTests.cs"
             direct_file.write_text(
                 "[UnityTest] public IEnumerator "
                 "OrkVictoryDoesNotBypassSurvivorEscortOrSafeArrival() { yield break; }",
@@ -723,7 +723,7 @@ class Urp2DAcceptanceContractTests(unittest.TestCase):
             )
             self.assertEqual(len(expected_tests_for("verify", True, source_root=source_root)), 10)
 
-            localized_file = source_root / "Assets/Game/Tests/Editor/SoundwellTrialTests.cs"
+            localized_file = source_root / "Assets/Game/Tests/Editor/EchoWellTrialTests.cs"
             localized_file.write_text(
                 "[UnityTest] public IEnumerator "
                 "ReturnScreenKeepsRescueOutcomeLocalizedAcrossLanguageChanges()"
@@ -734,16 +734,16 @@ class Urp2DAcceptanceContractTests(unittest.TestCase):
             audio_file = source_root / "Assets/Game/Tests/Editor/P0BootstrapTests.cs"
             audio_file.write_text(
                 "[UnityTest, Order(30)] public IEnumerator "
-                "SoundwellAudioMuteSurvivesSceneRerouting() { yield break; }",
+                "EchoWellAudioMuteSurvivesSceneRerouting() { yield break; }",
                 encoding="utf-8"
             )
             self.assertEqual(len(expected_tests_for("verify", True, source_root=source_root)), 12)
             prepare_tests = EXPECTED_TESTS | {
-                "Rpg.Tests.Editor.P0BootstrapTests.SoundwellAudioMuteSurvivesSceneRerouting",
+                "Rpg.Tests.Editor.P0BootstrapTests.EchoWellAudioMuteSurvivesSceneRerouting",
             }
             self.assertEqual(expected_tests_for("prepare", True, source_root=source_root), prepare_tests)
 
-            input_file = source_root / "Assets/Game/Tests/Editor/SoundwellInputSystemTests.cs"
+            input_file = source_root / "Assets/Game/Tests/Editor/RpgInputSystemTests.cs"
             input_file.write_text(
                 "[UnityTest] public IEnumerator "
                 "GamepadSubmitOnFocusedEntrySfxButtonDoesNotStartTheTrial()"
@@ -752,12 +752,12 @@ class Urp2DAcceptanceContractTests(unittest.TestCase):
             expected = expected_tests_for("verify", True, source_root=source_root)
             self.assertEqual(len(expected), 13)
             self.assertIn(
-                "Rpg.Tests.Editor.SoundwellInputSystemTests.GamepadSubmitOnFocusedEntrySfxButtonDoesNotStartTheTrial",
+                "Rpg.Tests.Editor.RpgInputSystemTests.GamepadSubmitOnFocusedEntrySfxButtonDoesNotStartTheTrial",
                 expected,
             )
             # An independent Story 003 test also becomes a required real
             # UnityTest when its source file exists in the final candidate.
-            threat_file = source_root / "Assets/Game/Tests/Editor/SoundwellThreatPreviewTests.cs"
+            threat_file = source_root / "Assets/Game/Tests/Editor/EchoWellThreatPreviewTests.cs"
             threat_file.write_text(
                 "[UnityTest] public IEnumerator "
                 "SideBellLureDisplaysRealPursuitAndExpiresAfterWrapping()"
@@ -766,7 +766,7 @@ class Urp2DAcceptanceContractTests(unittest.TestCase):
             expected = expected_tests_for("verify", True, source_root=source_root)
             self.assertEqual(len(expected), 14)
             self.assertIn(
-                "Rpg.Tests.Editor.SoundwellThreatPreviewTests.SideBellLureDisplaysRealPursuitAndExpiresAfterWrapping",
+                "Rpg.Tests.Editor.EchoWellThreatPreviewTests.SideBellLureDisplaysRealPursuitAndExpiresAfterWrapping",
                 expected,
             )
             # Newly declared M9 Play Mode tests must be required by the
@@ -781,7 +781,7 @@ class Urp2DAcceptanceContractTests(unittest.TestCase):
             expected = expected_tests_for("verify", True, source_root=source_root)
             self.assertEqual(len(expected), 15)
             self.assertIn(
-                "Rpg.Tests.Editor.SoundwellTrialTests.PlayerLanguageChoiceSurvivesFreshPlayAndUpdatesEntryUi",
+                "Rpg.Tests.Editor.EchoWellTrialTests.PlayerLanguageChoiceSurvivesFreshPlayAndUpdatesEntryUi",
                 expected,
             )
             self.assertEqual(expected_tests_for("prepare", True, source_root=source_root), prepare_tests)
@@ -796,7 +796,7 @@ class Urp2DAcceptanceContractTests(unittest.TestCase):
             with_bell = expected_tests_for("verify", True, source_root=source_root)
             self.assertEqual(len(with_bell), 16)
             self.assertIn(
-                "Rpg.Tests.Editor.SoundwellTrialTests.BellOnlyRescueWorksWithoutOptionalCluesOrEscortRope",
+                "Rpg.Tests.Editor.EchoWellTrialTests.BellOnlyRescueWorksWithoutOptionalCluesOrEscortRope",
                 with_bell,
             )
             self.assertEqual(expected_tests_for("prepare", True, source_root=source_root), prepare_tests)
@@ -811,13 +811,13 @@ class Urp2DAcceptanceContractTests(unittest.TestCase):
             expected_attack = expected_tests_for("verify", True, source_root=source_root)
             self.assertEqual(len(expected_attack), 17)
             self.assertIn(
-                "Rpg.Tests.Editor.SoundwellTrialTests.AcceptedOrkLeaderAttackShowsActualPlayerActionClip",
+                "Rpg.Tests.Editor.EchoWellTrialTests.AcceptedOrkLeaderAttackShowsActualPlayerActionClip",
                 expected_attack,
             )
 
             # Both actor animation regressions must be independently present
             # in the exact manifest for the combined attack-visual build.
-            companion_file = source_root / "Assets/Game/Tests/Editor/SoundwellCompanionActionTests.cs"
+            companion_file = source_root / "Assets/Game/Tests/Editor/EchoWellCompanionActionTests.cs"
             companion_file.write_text(
                 "[UnityTest] public IEnumerator "
                 "OrkAcceptedCompanionAttackChangesOnlyItsPixelPose()"
@@ -826,11 +826,11 @@ class Urp2DAcceptanceContractTests(unittest.TestCase):
             combined = expected_tests_for("verify", True, source_root=source_root)
             self.assertEqual(len(combined), 18)
             self.assertIn(
-                "Rpg.Tests.Editor.SoundwellCompanionActionTests.OrkAcceptedCompanionAttackChangesOnlyItsPixelPose",
+                "Rpg.Tests.Editor.EchoWellCompanionActionTests.OrkAcceptedCompanionAttackChangesOnlyItsPixelPose",
                 combined,
             )
             self.assertIn(
-                "Rpg.Tests.Editor.SoundwellTrialTests.AcceptedOrkLeaderAttackShowsActualPlayerActionClip",
+                "Rpg.Tests.Editor.EchoWellTrialTests.AcceptedOrkLeaderAttackShowsActualPlayerActionClip",
                 combined,
             )
 
@@ -843,7 +843,7 @@ class Urp2DAcceptanceContractTests(unittest.TestCase):
                 " { yield break; }", encoding="utf-8",
             )
             s00_pad = (
-                "Rpg.Tests.Editor.SoundwellInputSystemTests."
+                "Rpg.Tests.Editor.RpgInputSystemTests."
                 "WhitewaterCableRepairRequiresRealGamepadStickAndFreshSouthPress"
             )
             self.assertIn(s00_pad, expected_tests_for("verify", True, source_root))
@@ -1059,15 +1059,15 @@ class UnityTestManifestPreflightTests(unittest.TestCase):
             root = Path(tmp)
             editor = root / "Assets/Game/Tests/Editor"
             editor.mkdir(parents=True)
-            fixture = editor / "SoundwellTrialTests.cs"
+            fixture = editor / "EchoWellTrialTests.cs"
             fixture.write_text(
-                "namespace Rpg.Tests.Editor { class SoundwellTrialTests {\n"
+                "namespace Rpg.Tests.Editor { class EchoWellTrialTests {\n"
                 "[UnityTest] public IEnumerator PlayerCanRingWrapRetreatAndRetry() { yield break; }\n"
                 "[UnityTest, Order(77)] public IEnumerator ForgottenBridgeDefence() { yield break; }\n"
                 "public IEnumerator NotAUnityTest() { yield break; }\n"
                 "}}", encoding="utf-8",
             )
-            missing = "Rpg.Tests.Editor.SoundwellTrialTests.ForgottenBridgeDefence"
+            missing = "Rpg.Tests.Editor.EchoWellTrialTests.ForgottenBridgeDefence"
             self.assertEqual(unregistered_unitytest_methods(root, "verify", True),
                              {missing})
             self.assertNotIn(missing, expected_tests_for("verify", True, root))
@@ -1096,14 +1096,14 @@ class CompilerLogTests(unittest.TestCase):
         # editor exit codes 0. It is not a compiler diagnostic by itself.
         log = (
             "Unable to update following assemblies: Makinom2.UnityUI.dll\n"
-            "RPG_SOUNDWELL_SIGNAL_VALIDATED\n"
+            "RPG_SIGNAL_VALIDATED\n"
             "<test-run testcasecount=\"4\" result=\"Passed\"/>\n"
         )
         self.assertIsNone(UNITY_COMPILER_ERROR.search(log))
 
     def test_true_csharp_and_assembly_failures_remain_blocked(self):
         for diagnostic in (
-            "Assets/Game/Soundwell/SoundwellView.cs(129,100): error CS0103: carry not found",
+            "Assets/Game/Runtime/Sandbox/EchoWellTrial/EchoWellView.cs(129,100): error CS0103: carry not found",
             "Scripts have compiler errors.",
             "Failed to resolve assembly 'Game.Tests'",
             "Assembly Game.Tests will not be loaded",
@@ -1115,7 +1115,7 @@ class CompilerLogTests(unittest.TestCase):
     def test_real_error_overrides_benign_updater_notice(self):
         log = (
             "Unable to update following assemblies\n"
-            "Assets/Game/Soundwell/SoundwellSmokeHost.cs(429,26): error CS1739\n"
+            "Assets/Game/Runtime/EchoWellSmokeHost.cs(429,26): error CS1739\n"
         )
         result = UNITY_COMPILER_ERROR.search(log)
         self.assertIsNotNone(result)

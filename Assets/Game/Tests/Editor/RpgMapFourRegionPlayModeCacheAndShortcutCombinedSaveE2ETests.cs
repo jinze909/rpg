@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 
 namespace Rpg.Tests.Editor
@@ -63,9 +63,9 @@ namespace Rpg.Tests.Editor
                     Assert.IsNotEmpty(saved, spec.MapId.ToString());
 
                     // 3. Hydrate into a fresh bootstrapper started on another map and verify both persist idempotently.
-                    RpgWorldMapId otherMap = spec.MapId == RpgWorldMapId.Soundwell
+                    RpgWorldMapId otherMap = spec.MapId == RpgWorldMapId.EchoWell
                         ? RpgWorldMapId.RedSaltHarbor
-                        : RpgWorldMapId.Soundwell;
+                        : RpgWorldMapId.EchoWell;
                     using (var restored = new RpgMapSceneBootstrapper(
                         initialMapId: otherMap,
                         overrideTileSlices: new Sprite[] { null }))

@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 
 namespace Rpg.Tests.Editor
@@ -21,11 +21,11 @@ namespace Rpg.Tests.Editor
             var values = new Dictionary<string, int>();
             Func<string, int> read = Reader(values);
             Action<string, int> write = (k, v) => values[k] = v;
-            string previousLanguage = SoundwellUiLocalization.Language;
+            string previousLanguage = RpgUiLocalization.Language;
             M13DepartureRiskView view = null;
             try
             {
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 var session = new M13DepartureRiskSession(safetyPreparationComplete: false);
                 view = new M13DepartureRiskView(root.transform, session, route =>
                 {
@@ -56,7 +56,7 @@ namespace Rpg.Tests.Editor
             finally
             {
                 view?.Dispose();
-                SoundwellUiLocalization.SetLanguage(previousLanguage);
+                RpgUiLocalization.SetLanguage(previousLanguage);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }
@@ -65,11 +65,11 @@ namespace Rpg.Tests.Editor
         public void RiskWarningNamesBothConsequencesBeforeConsentInBothLanguages()
         {
             var root = new GameObject("M13 explicit risk disclosure");
-            string previousLanguage = SoundwellUiLocalization.Language;
+            string previousLanguage = RpgUiLocalization.Language;
             M13DepartureRiskView view = null;
             try
             {
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                 var session = new M13DepartureRiskSession();
                 view = new M13DepartureRiskView(root.transform, session, _ => { });
                 Assert.That(view.AcceptRiskConsentButton.gameObject.activeSelf, Is.False);
@@ -81,7 +81,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(view.RouteCButton.interactable, Is.False);
                 Assert.That(session.ExplicitHighRiskConsent, Is.False);
 
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 Assert.That(view.Summary.text, Does.Contain("重伤离船"));
                 Assert.That(view.Summary.text, Does.Contain("再也回不来"));
                 view.AcceptRiskConsentButton.onClick.Invoke();
@@ -97,7 +97,7 @@ namespace Rpg.Tests.Editor
             finally
             {
                 view?.Dispose();
-                SoundwellUiLocalization.SetLanguage(previousLanguage);
+                RpgUiLocalization.SetLanguage(previousLanguage);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }
@@ -299,17 +299,17 @@ namespace Rpg.Tests.Editor
         public void LocaleSwitchAspectScalingAndDisposalGuardsWorkCleanly()
         {
             var root = new GameObject("M13 view locale");
-            string previousLanguage = SoundwellUiLocalization.Language;
+            string previousLanguage = RpgUiLocalization.Language;
             M13DepartureRiskView view = null;
             try
             {
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                 var session = new M13DepartureRiskSession(safetyPreparationComplete: false);
                 view = new M13DepartureRiskView(root.transform, session, _ => { });
                 Assert.That(view.Heading.text, Does.Contain("CHART TABLE"));
                 Assert.That(view.Panel.anchorMin.y, Is.EqualTo(0f));
 
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 Assert.That(view.Heading.text, Does.Contain("海图桌"));
                 foreach (float aspect in new[] { 9f / 16f, 16f / 9f, 32f / 9f })
                     Assert.DoesNotThrow(() => view.LayoutForViewportAspect(aspect));
@@ -322,7 +322,7 @@ namespace Rpg.Tests.Editor
             finally
             {
                 view?.Dispose();
-                SoundwellUiLocalization.SetLanguage(previousLanguage);
+                RpgUiLocalization.SetLanguage(previousLanguage);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }
@@ -350,7 +350,7 @@ namespace Rpg.Tests.Editor
 
         private static readonly CompanionLines Zh = new CompanionLines
         {
-            Language = SoundwellUiLocalization.Chinese,
+            Language = RpgUiLocalization.Chinese,
             ChartTable = "海图桌",
             QiQue = "祁雀", ShenLi = "沈砾", Oulin = "欧林",
             XiaoqiTokens = new[] { "小七", "手摇泵", "递扳手" },
@@ -367,7 +367,7 @@ namespace Rpg.Tests.Editor
 
         private static readonly CompanionLines En = new CompanionLines
         {
-            Language = SoundwellUiLocalization.English,
+            Language = RpgUiLocalization.English,
             ChartTable = "CHART TABLE",
             QiQue = "Qi Que", ShenLi = "Shen Li", Oulin = "Oulin",
             XiaoqiTokens = new[] { "Xiaoqi", "hand pump", "pass him a wrench" },
@@ -395,7 +395,7 @@ namespace Rpg.Tests.Editor
             List<string> speakerOrder, string captureName = null, string captureSpeaker = null,
             string captureText = null)
         {
-            SoundwellDialoguePager pager = view.Pager;
+            RpgDialoguePager pager = view.Pager;
             Assert.That(pager, Is.Not.Null);
             pager.Sync();
             Assert.That(pager.PageIndex, Is.Zero);
@@ -417,7 +417,7 @@ namespace Rpg.Tests.Editor
                         (captureText == null || pager.CurrentPage.Contains(captureText)))
                     {
                         pager.RevealPage();
-                        SoundwellSmokeHost.CaptureStoryCanvas(
+                        EchoWellSmokeHost.CaptureStoryCanvas(
                             view.Panel.GetComponentInParent<Canvas>(), captureName);
                         captured = true;
                         Assert.That(pager.CurrentSpeaker, Is.EqualTo(speaker));
@@ -449,11 +449,11 @@ namespace Rpg.Tests.Editor
         private static void AssertEveryoneKeptPlaysEachLine(CompanionLines lines)
         {
             var root = new GameObject("M13 companions everyone " + lines.Language);
-            string previousLanguage = SoundwellUiLocalization.Language;
+            string previousLanguage = RpgUiLocalization.Language;
             M13DepartureRiskView view = null;
             try
             {
-                SoundwellUiLocalization.SetLanguage(lines.Language);
+                RpgUiLocalization.SetLanguage(lines.Language);
                 var session = new M13DepartureRiskSession();
                 view = new M13DepartureRiskView(root.transform, session, _ => { },
                     Everyone(M09RuiyaOutcome.Rescued));
@@ -485,7 +485,7 @@ namespace Rpg.Tests.Editor
             finally
             {
                 view?.Dispose();
-                SoundwellUiLocalization.SetLanguage(previousLanguage);
+                RpgUiLocalization.SetLanguage(previousLanguage);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }
@@ -505,11 +505,11 @@ namespace Rpg.Tests.Editor
         private static void AssertRuiyaNotHomeKeepsOulinWithoutReunion(CompanionLines lines)
         {
             var root = new GameObject("M13 companions ruiya not home " + lines.Language);
-            string previousLanguage = SoundwellUiLocalization.Language;
+            string previousLanguage = RpgUiLocalization.Language;
             var views = new List<M13DepartureRiskView>();
             try
             {
-                SoundwellUiLocalization.SetLanguage(lines.Language);
+                RpgUiLocalization.SetLanguage(lines.Language);
                 foreach (M09RuiyaOutcome? outcome in new M09RuiyaOutcome?[]
                     { M09RuiyaOutcome.Deferred, M09RuiyaOutcome.NotRescued, null })
                 {
@@ -547,7 +547,7 @@ namespace Rpg.Tests.Editor
             {
                 foreach (var view in views)
                     view.Dispose();
-                SoundwellUiLocalization.SetLanguage(previousLanguage);
+                RpgUiLocalization.SetLanguage(previousLanguage);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }
@@ -567,11 +567,11 @@ namespace Rpg.Tests.Editor
         private static void AssertAbsentCompanionsStaySilent(CompanionLines lines)
         {
             var root = new GameObject("M13 companions absent " + lines.Language);
-            string previousLanguage = SoundwellUiLocalization.Language;
+            string previousLanguage = RpgUiLocalization.Language;
             var views = new List<M13DepartureRiskView>();
             try
             {
-                SoundwellUiLocalization.SetLanguage(lines.Language);
+                RpgUiLocalization.SetLanguage(lines.Language);
 
                 // Oulin did not join: not a word from him, nor of Ruiya.
                 var noOulin = new M13DepartureRiskView(root.transform, new M13DepartureRiskSession(),
@@ -636,7 +636,7 @@ namespace Rpg.Tests.Editor
             {
                 foreach (var view in views)
                     view.Dispose();
-                SoundwellUiLocalization.SetLanguage(previousLanguage);
+                RpgUiLocalization.SetLanguage(previousLanguage);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }
@@ -656,11 +656,11 @@ namespace Rpg.Tests.Editor
         private static void AssertAnswerReplacesCompanionScene(CompanionLines lines)
         {
             var root = new GameObject("M13 companions answered " + lines.Language);
-            string previousLanguage = SoundwellUiLocalization.Language;
+            string previousLanguage = RpgUiLocalization.Language;
             var views = new List<M13DepartureRiskView>();
             try
             {
-                SoundwellUiLocalization.SetLanguage(lines.Language);
+                RpgUiLocalization.SetLanguage(lines.Language);
                 CompanionLines other = lines == Zh ? En : Zh;
 
                 // Any choice: the summary shows only this answer, in either language.
@@ -677,12 +677,12 @@ namespace Rpg.Tests.Editor
                 if (lines == Zh)
                 {
                     view.Pager.RevealPage();
-                    SoundwellSmokeHost.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(),
+                    EchoWellSmokeHost.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(),
                         "m13-response-only-zh");
                 }
-                SoundwellUiLocalization.SetLanguage(other.Language);
+                RpgUiLocalization.SetLanguage(other.Language);
                 AssertNone(view.Summary.text, other.OpeningTokens, "Answered, language switched");
-                SoundwellUiLocalization.SetLanguage(lines.Language);
+                RpgUiLocalization.SetLanguage(lines.Language);
                 AssertNone(view.Summary.text, lines.OpeningTokens, "Answered, language switched back");
                 view.AgreeThreeBellsButton.onClick.Invoke();
                 AssertNone(view.Summary.text, lines.OpeningTokens, "Second answer");
@@ -703,9 +703,9 @@ namespace Rpg.Tests.Editor
                 AssertNone(warned.Summary.text, lines.OpeningTokens, "Warning delivered");
                 warned.AcceptRiskConsentButton.onClick.Invoke();
                 AssertNone(warned.Summary.text, lines.OpeningTokens, "Consent answered");
-                SoundwellUiLocalization.SetLanguage(other.Language);
+                RpgUiLocalization.SetLanguage(other.Language);
                 AssertNone(warned.Summary.text, other.OpeningTokens, "Consent answered, language switched");
-                SoundwellUiLocalization.SetLanguage(lines.Language);
+                RpgUiLocalization.SetLanguage(lines.Language);
 
                 var routeSession = new M13DepartureRiskSession(safetyPreparationComplete: true);
                 M13DepartureRiskView route = null;
@@ -722,7 +722,7 @@ namespace Rpg.Tests.Editor
             {
                 foreach (var view in views)
                     view.Dispose();
-                SoundwellUiLocalization.SetLanguage(previousLanguage);
+                RpgUiLocalization.SetLanguage(previousLanguage);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }

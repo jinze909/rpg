@@ -1,7 +1,7 @@
 using System.Collections;
 using System.Linq;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.Rendering.Universal;
@@ -173,11 +173,11 @@ namespace Rpg.Tests.Editor
                     camera.transform.position = new Vector3(p.x, p.y + 0.8f, camera.transform.position.z);
                 }
 
-                SoundwellSmokeHost.CaptureWorldWithCanvas(world, null,
+                EchoWellSmokeHost.CaptureWorldWithCanvas(world, null,
                     "s00-whitewater-authored-brazier-smoke", 960, 540, FrameBrazier);
                 emitter.SetCombatPaused(true);
                 Assert.That(puffs.All(puff => !puff.enabled), Is.True);
-                SoundwellSmokeHost.CaptureWorldWithCanvas(world, null,
+                EchoWellSmokeHost.CaptureWorldWithCanvas(world, null,
                     "s00-whitewater-authored-brazier-smoke-control", 960, 540, FrameBrazier);
             }
             finally
@@ -240,7 +240,7 @@ namespace Rpg.Tests.Editor
 
                 player.gameObject.SetActive(true);
                 player.rectTransform.anchoredPosition = new Vector2(40f, 12f);
-                SoundwellSmokeHost.CaptureWorldWithCanvas(world, null, "s00-world-bridge-overview");
+                EchoWellSmokeHost.CaptureWorldWithCanvas(world, null, "s00-world-bridge-overview");
 
                 // Disposing restores the flat stage it had hidden.
                 world.Dispose();
@@ -260,18 +260,18 @@ namespace Rpg.Tests.Editor
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             yield return new EnterPlayMode(expectDomainReload: true);
             WhitewaterPrelude prelude = null;
-            string originalLanguage = SoundwellUiLocalization.Language;
+            string originalLanguage = RpgUiLocalization.Language;
             try
             {
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 EditorSceneManager.LoadSceneInPlayMode("Assets/Game/Scenes/Bootstrap.unity",
                     new LoadSceneParameters(LoadSceneMode.Single));
                 float deadline = Time.realtimeSinceStartup + 5f;
-                var entrance = Object.FindAnyObjectByType<SoundwellEntrance>();
+                var entrance = Object.FindAnyObjectByType<RpgTitleEntrance>();
                 while (entrance == null && Time.realtimeSinceStartup < deadline)
                 {
                     yield return null;
-                    entrance = Object.FindAnyObjectByType<SoundwellEntrance>();
+                    entrance = Object.FindAnyObjectByType<RpgTitleEntrance>();
                 }
                 Assert.That(entrance, Is.Not.Null);
                 entrance.OpenPrelude();
@@ -284,18 +284,18 @@ namespace Rpg.Tests.Editor
                     Camera.main != null ? Camera.main.depth : float.MinValue));
                 for (int i = 0; i < 3; i++)
                     yield return null;
-                SoundwellSmokeHost.CaptureWhitewater(prelude, "s00-world-roll-call");
+                EchoWellSmokeHost.CaptureWhitewater(prelude, "s00-world-roll-call");
                 // The same moment on other screen shapes: the whole stage
                 // stays on screen at full size, the extra room goes to the
                 // sides (21:9) or above and below (16:10, 4:3).
-                foreach (var shape in SoundwellSmokeHost.ScreenShapes)
+                foreach (var shape in EchoWellSmokeHost.ScreenShapes)
                 {
                     prelude.LayoutForAspect((float)shape.Width / shape.Height);
-                    SoundwellSmokeHost.CaptureWhitewaterAt(prelude, "s00-world-roll-call-" + shape.Name,
+                    EchoWellSmokeHost.CaptureWhitewaterAt(prelude, "s00-world-roll-call-" + shape.Name,
                         shape.Width, shape.Height);
                     if (SystemInfo.graphicsDeviceType != UnityEngine.Rendering.GraphicsDeviceType.Null)
                     {
-                        var pager = prelude.GetComponentsInChildren<SoundwellDialoguePager>(false)
+                        var pager = prelude.GetComponentsInChildren<RpgDialoguePager>(false)
                             .FirstOrDefault(p => p.PageCount > 0 && p.PageText != null);
                         Assert.That(pager, Is.Not.Null, "The resized roll call keeps a live dialogue page.");
                         string rendered = pager.PageText.text;
@@ -333,14 +333,14 @@ namespace Rpg.Tests.Editor
                     Vector3 local = world.PlayerWorldPosition - world.WorldRoot.position;
                     Assert.That(local.x, Is.EqualTo(feet.x).Within(0.6f),
                         "The world player must stand where the prologue's walker is.");
-                    SoundwellSmokeHost.CaptureWhitewater(prelude, stop.Item2);
+                    EchoWellSmokeHost.CaptureWhitewater(prelude, stop.Item2);
                 }
             }
             finally
             {
                 if (prelude != null)
                     prelude.Close();
-                SoundwellUiLocalization.SetLanguage(originalLanguage);
+                RpgUiLocalization.SetLanguage(originalLanguage);
             }
             yield return new ExitPlayMode();
         }

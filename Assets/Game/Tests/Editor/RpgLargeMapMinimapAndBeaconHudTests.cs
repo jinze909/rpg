@@ -1,6 +1,6 @@
 using System;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -12,52 +12,52 @@ namespace Rpg.Tests.Editor
         public void MinimapBakesPointFilteredTexturesTracksPlayerAndTogglesBeaconsAcrossAllThreeMaps()
         {
             var root = new GameObject("Large map minimap test");
-            string prevLang = SoundwellUiLocalization.Language;
-            RpgLargeMapMinimapAndBeaconHud soundwell = null;
+            string prevLang = RpgUiLocalization.Language;
+            RpgLargeMapMinimapAndBeaconHud echoWell = null;
             RpgLargeMapMinimapAndBeaconHud harbor = null;
             RpgLargeMapMinimapAndBeaconHud whitewater = null;
             try
             {
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
 
-                soundwell = RpgLargeMapMinimapAndBeaconHud.BuildForSoundwell(
-                    root.transform, SoundwellLargeMapLayout.Build());
-                Assert.That(soundwell.MinimapTexture.width, Is.EqualTo(RpgWorldMapScale.SoundwellMinWidth));
-                Assert.That(soundwell.MinimapTexture.height, Is.EqualTo(RpgWorldMapScale.SoundwellMinHeight));
-                Assert.That(soundwell.MinimapTexture.filterMode, Is.EqualTo(FilterMode.Point));
-                Assert.That(soundwell.BeaconCount, Is.EqualTo(4));
-                Assert.That(soundwell.ActiveBeaconCount, Is.EqualTo(4));
-                Assert.That(soundwell.TitleLabel.text, Does.Contain("钟岭声井"));
+                echoWell = RpgLargeMapMinimapAndBeaconHud.BuildForEchoWell(
+                    root.transform, EchoWellLargeMapLayout.Build());
+                Assert.That(echoWell.MinimapTexture.width, Is.EqualTo(RpgWorldMapScale.EchoWellMinWidth));
+                Assert.That(echoWell.MinimapTexture.height, Is.EqualTo(RpgWorldMapScale.EchoWellMinHeight));
+                Assert.That(echoWell.MinimapTexture.filterMode, Is.EqualTo(FilterMode.Point));
+                Assert.That(echoWell.BeaconCount, Is.EqualTo(4));
+                Assert.That(echoWell.ActiveBeaconCount, Is.EqualTo(4));
+                Assert.That(echoWell.TitleLabel.text, Does.Contain("钟岭声井"));
                 Assert.That(root.GetComponentInChildren<GraphicRaycaster>(), Is.Null,
                     "Minimap HUD must remain visual-only and never intercept clicks.");
 
-                Vector2 initialMarker = soundwell.PlayerMarkerRect.anchoredPosition;
-                soundwell.UpdatePlayerPosition(new Vector2(80.5f, 34.5f));
-                Assert.That(soundwell.PlayerMarkerRect.anchoredPosition.x,
+                Vector2 initialMarker = echoWell.PlayerMarkerRect.anchoredPosition;
+                echoWell.UpdatePlayerPosition(new Vector2(80.5f, 34.5f));
+                Assert.That(echoWell.PlayerMarkerRect.anchoredPosition.x,
                     Is.GreaterThan(initialMarker.x + 80f));
-                var tip = (RectTransform)soundwell.PlayerMarkerRect.Find("Player facing tip");
+                var tip = (RectTransform)echoWell.PlayerMarkerRect.Find("Player facing tip");
                 Assert.That(tip, Is.Not.Null);
                 Assert.That(tip.gameObject.activeSelf, Is.False, "Position-only callers do not guess a heading.");
-                Vector2 markerAfterMove = soundwell.PlayerMarkerRect.anchoredPosition;
+                Vector2 markerAfterMove = echoWell.PlayerMarkerRect.anchoredPosition;
                 foreach (Vector2Int direction in new[] {
                     Vector2Int.right, Vector2Int.up, Vector2Int.left, Vector2Int.down })
                 {
-                    soundwell.UpdatePlayerPose(new Vector2(80.5f, 34.5f), direction);
+                    echoWell.UpdatePlayerPose(new Vector2(80.5f, 34.5f), direction);
                     Assert.That(tip.gameObject.activeSelf, Is.True);
                     Assert.That(tip.anchoredPosition, Is.EqualTo((Vector2)direction * 4f));
-                    Assert.That(soundwell.PlayerMarkerRect.anchoredPosition, Is.EqualTo(markerAfterMove),
+                    Assert.That(echoWell.PlayerMarkerRect.anchoredPosition, Is.EqualTo(markerAfterMove),
                         "Changing heading moves the facing tip, not the player position.");
                 }
-                soundwell.UpdatePlayerPose(new Vector2(float.NaN, 0f), Vector2Int.right);
+                echoWell.UpdatePlayerPose(new Vector2(float.NaN, 0f), Vector2Int.right);
                 Assert.That(tip.anchoredPosition, Is.EqualTo(Vector2.down * 4f),
                     "Invalid position must not overwrite a previously valid heading.");
 
-                Assert.That(soundwell.SetBeaconCompleted("soundwell.bell", true), Is.True);
-                Assert.That(soundwell.ActiveBeaconCount, Is.EqualTo(3));
-                Assert.That(soundwell.SetBeaconCompleted("unknown.beacon", true), Is.False);
+                Assert.That(echoWell.SetBeaconCompleted("echo-well.bell", true), Is.True);
+                Assert.That(echoWell.ActiveBeaconCount, Is.EqualTo(3));
+                Assert.That(echoWell.SetBeaconCompleted("unknown.beacon", true), Is.False);
 
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
-                Assert.That(soundwell.TitleLabel.text, Does.Contain("Soundwell"));
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                Assert.That(echoWell.TitleLabel.text, Does.Contain("Echo Well"));
 
                 harbor = RpgLargeMapMinimapAndBeaconHud.BuildForRedSaltHarbor(
                     root.transform, RedSaltHarborMapLayout.Build());
@@ -75,10 +75,10 @@ namespace Rpg.Tests.Editor
             }
             finally
             {
-                soundwell?.Dispose();
+                echoWell?.Dispose();
                 harbor?.Dispose();
                 whitewater?.Dispose();
-                SoundwellUiLocalization.SetLanguage(prevLang);
+                RpgUiLocalization.SetLanguage(prevLang);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }
@@ -91,14 +91,14 @@ namespace Rpg.Tests.Editor
             try
             {
                 Assert.Throws<ArgumentNullException>(() =>
-                    RpgLargeMapMinimapAndBeaconHud.BuildForSoundwell(null, SoundwellLargeMapLayout.Build()));
+                    RpgLargeMapMinimapAndBeaconHud.BuildForEchoWell(null, EchoWellLargeMapLayout.Build()));
                 Assert.Throws<ArgumentNullException>(() =>
                     RpgLargeMapMinimapAndBeaconHud.BuildForRedSaltHarbor(root.transform, null));
                 Assert.Throws<ArgumentNullException>(() =>
                     RpgLargeMapMinimapAndBeaconHud.BuildForWhitewaterCrossing(root.transform, null));
 
-                hud = RpgLargeMapMinimapAndBeaconHud.BuildForSoundwell(
-                    root.transform, SoundwellLargeMapLayout.Build());
+                hud = RpgLargeMapMinimapAndBeaconHud.BuildForEchoWell(
+                    root.transform, EchoWellLargeMapLayout.Build());
                 foreach (float aspect in new[] { 9f / 16f, 16f / 9f, 32f / 9f })
                     Assert.DoesNotThrow(() => hud.LayoutForViewportAspect(aspect));
 

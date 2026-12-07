@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 
 namespace Rpg.Tests.Editor
 {
@@ -59,7 +59,7 @@ namespace Rpg.Tests.Editor
         {
             var fourMaps = new[]
             {
-                RpgWorldMapId.Soundwell,
+                RpgWorldMapId.EchoWell,
                 RpgWorldMapId.RedSaltHarbor,
                 RpgWorldMapId.WhitewaterCrossing,
                 RpgWorldMapId.MineCamp
@@ -70,11 +70,11 @@ namespace Rpg.Tests.Editor
             Assert.IsFalse(RpgMapMaintenanceReport.AreRegionRoutesStronglyConnected(fourMaps, null));
             Assert.IsFalse(RpgMapMaintenanceReport.AreRegionRoutesStronglyConnected(new RpgWorldMapId[0], emptyRoutes));
             Assert.IsFalse(RpgMapMaintenanceReport.AreRegionRoutesStronglyConnected(
-                new[] { RpgWorldMapId.Soundwell, RpgWorldMapId.Soundwell }, emptyRoutes));
+                new[] { RpgWorldMapId.EchoWell, RpgWorldMapId.EchoWell }, emptyRoutes));
 
             var chainRoutes = new List<RpgMapRegionRouteDef>
             {
-                new RpgMapRegionRouteDef("r1", RpgWorldMapId.Soundwell, RpgWorldMapId.RedSaltHarbor, "声井至赤盐港", 30, ""),
+                new RpgMapRegionRouteDef("r1", RpgWorldMapId.EchoWell, RpgWorldMapId.RedSaltHarbor, "声井至赤盐港", 30, ""),
                 new RpgMapRegionRouteDef("r2", RpgWorldMapId.RedSaltHarbor, RpgWorldMapId.WhitewaterCrossing, "赤盐港至白水渡", 30, ""),
                 new RpgMapRegionRouteDef("r3", RpgWorldMapId.WhitewaterCrossing, RpgWorldMapId.MineCamp, "白水渡至矿营", 30, "")
             };
@@ -83,7 +83,7 @@ namespace Rpg.Tests.Editor
                 RpgMapMaintenanceReport.AreRegionRoutesStronglyConnected(fourMaps, chainRoutes),
                 "Open 4-region chain without return edge must fail strong connectivity.");
 
-            chainRoutes.Add(new RpgMapRegionRouteDef("r4", RpgWorldMapId.MineCamp, RpgWorldMapId.Soundwell, "矿营回声井", 30, ""));
+            chainRoutes.Add(new RpgMapRegionRouteDef("r4", RpgWorldMapId.MineCamp, RpgWorldMapId.EchoWell, "矿营回声井", 30, ""));
             Assert.IsTrue(
                 RpgMapMaintenanceReport.AreRegionRoutesStronglyConnected(fourMaps, chainRoutes),
                 "Closed 4-region directed cycle must pass strong connectivity.");

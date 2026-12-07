@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 
 namespace Rpg.Tests.Editor
@@ -64,11 +64,11 @@ namespace Rpg.Tests.Editor
             SeedVerifiedM07(values);
             Func<string, int> read = Reader(values);
             Action<string, int> write = (k, v) => values[k] = v;
-            string previousLanguage = SoundwellUiLocalization.Language;
+            string previousLanguage = RpgUiLocalization.Language;
             M09BerthTableView view = null;
             try
             {
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 var session = new M09BerthTableSession(
                     baseBerths: 18, pendingNames: 23,
                     shenLiPresent: true, qiDebtPreviouslyKnown: false);
@@ -103,7 +103,7 @@ namespace Rpg.Tests.Editor
             finally
             {
                 view?.Dispose();
-                SoundwellUiLocalization.SetLanguage(previousLanguage);
+                RpgUiLocalization.SetLanguage(previousLanguage);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }
@@ -184,11 +184,11 @@ namespace Rpg.Tests.Editor
             SeedVerifiedM07(values);
             Func<string, int> read = Reader(values);
             Action<string, int> write = (k, v) => values[k] = v;
-            string previousLanguage = SoundwellUiLocalization.Language;
+            string previousLanguage = RpgUiLocalization.Language;
             M09BerthTableView view = null;
             try
             {
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 var session = new M09BerthTableSession(
                     baseBerths: 18, pendingNames: 23,
                     shenLiPresent: false, qiDebtPreviouslyKnown: true);
@@ -210,7 +210,7 @@ namespace Rpg.Tests.Editor
             finally
             {
                 view?.Dispose();
-                SoundwellUiLocalization.SetLanguage(previousLanguage);
+                RpgUiLocalization.SetLanguage(previousLanguage);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }
@@ -224,11 +224,11 @@ namespace Rpg.Tests.Editor
             Func<string, int> read = Reader(values);
             Action<string, int> write = (key, value) => values[key] = value;
             bool feeVerified = false;
-            string language = SoundwellUiLocalization.Language;
+            string language = RpgUiLocalization.Language;
             M09BerthTableView view = null;
             try
             {
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 var session = new M09BerthTableSession(shenLiPresent: false);
                 view = new M09BerthTableView(root.transform, session,
                     s => Assert.That(s.TrySettleBerthTable(
@@ -264,7 +264,7 @@ namespace Rpg.Tests.Editor
             finally
             {
                 view?.Dispose();
-                SoundwellUiLocalization.SetLanguage(language);
+                RpgUiLocalization.SetLanguage(language);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }
@@ -309,17 +309,17 @@ namespace Rpg.Tests.Editor
         public void LocaleSwitchAspectScalingAndDisposalGuardsWorkCleanly()
         {
             var root = new GameObject("M09 view locale");
-            string previousLanguage = SoundwellUiLocalization.Language;
+            string previousLanguage = RpgUiLocalization.Language;
             M09BerthTableView view = null;
             try
             {
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                 var session = new M09BerthTableSession();
                 view = new M09BerthTableView(root.transform, session, _ => { });
                 Assert.That(view.Heading.text, Does.Contain("CABIN BERTH TABLE"));
                 Assert.That(view.Panel.anchorMin.y, Is.EqualTo(0f));
 
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 Assert.That(view.Heading.text, Does.Contain("船舱床位表"));
                 foreach (float aspect in new[] { 9f / 16f, 16f / 9f, 32f / 9f })
                     Assert.DoesNotThrow(() => view.LayoutForViewportAspect(aspect));
@@ -332,7 +332,7 @@ namespace Rpg.Tests.Editor
             finally
             {
                 view?.Dispose();
-                SoundwellUiLocalization.SetLanguage(previousLanguage);
+                RpgUiLocalization.SetLanguage(previousLanguage);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }

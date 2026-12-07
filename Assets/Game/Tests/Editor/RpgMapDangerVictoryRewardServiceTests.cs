@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 
 namespace Rpg.Tests.Editor
@@ -11,9 +11,9 @@ namespace Rpg.Tests.Editor
         [Test]
         public void ComputeReward_ScalesByFirstClearAndLockBreakMasteryWithSafeKeys()
         {
-            RpgMapLayout soundwell = RpgMapLayout.Build(RpgWorldMapId.Soundwell);
+            RpgMapLayout echoWell = RpgMapLayout.Build(RpgWorldMapId.EchoWell);
             var codex = new RpgMapThreatCodexService();
-            List<RpgMapDangerZoneDossier> dossiers = codex.BuildMapDossiers(soundwell);
+            List<RpgMapDangerZoneDossier> dossiers = codex.BuildMapDossiers(echoWell);
             Assert.Greater(dossiers.Count, 0);
 
             string markerId = dossiers[0].MarkerId;
@@ -21,11 +21,11 @@ namespace Rpg.Tests.Editor
             Assert.IsTrue(RpgMapEnrichedContentAuditor.IsSafeWorldKey(clearKey), clearKey);
 
             RpgMapDangerVictoryReward firstNormal =
-                RpgMapDangerVictoryRewardService.ComputeReward(RpgWorldMapId.Soundwell, markerId, lockBreakAchieved: false, isFirstClear: true);
+                RpgMapDangerVictoryRewardService.ComputeReward(RpgWorldMapId.EchoWell, markerId, lockBreakAchieved: false, isFirstClear: true);
             RpgMapDangerVictoryReward firstLockBreak =
-                RpgMapDangerVictoryRewardService.ComputeReward(RpgWorldMapId.Soundwell, markerId, lockBreakAchieved: true, isFirstClear: true);
+                RpgMapDangerVictoryRewardService.ComputeReward(RpgWorldMapId.EchoWell, markerId, lockBreakAchieved: true, isFirstClear: true);
             RpgMapDangerVictoryReward repeatNormal =
-                RpgMapDangerVictoryRewardService.ComputeReward(RpgWorldMapId.Soundwell, markerId, lockBreakAchieved: false, isFirstClear: false);
+                RpgMapDangerVictoryRewardService.ComputeReward(RpgWorldMapId.EchoWell, markerId, lockBreakAchieved: false, isFirstClear: false);
 
             Assert.Greater(firstLockBreak.SaltSilverReward, firstNormal.SaltSilverReward);
             Assert.Greater(firstLockBreak.ReputationGain, firstNormal.ReputationGain);
@@ -38,13 +38,13 @@ namespace Rpg.Tests.Editor
         [Test]
         public void PreviewVictoryRewardAndRemainingFirstClearSummary_AreReadOnlyAndTrackClears()
         {
-            RpgMapLayout soundwell = RpgMapLayout.Build(RpgWorldMapId.Soundwell);
+            RpgMapLayout echoWell = RpgMapLayout.Build(RpgWorldMapId.EchoWell);
             var store = new Dictionary<string, int>(StringComparer.Ordinal);
             Func<string, int> read = k => store.TryGetValue(k, out int v) ? v : 0;
 
             RpgMapFirstClearSummary initial =
-                RpgMapDangerVictoryRewardService.SummarizeRemainingFirstClearRewards(soundwell, read);
-            Assert.AreEqual(RpgWorldMapId.Soundwell, initial.MapId);
+                RpgMapDangerVictoryRewardService.SummarizeRemainingFirstClearRewards(echoWell, read);
+            Assert.AreEqual(RpgWorldMapId.EchoWell, initial.MapId);
             Assert.Greater(initial.TotalDangerZones, 0);
             Assert.AreEqual(0, initial.ClearedDangerZones);
             Assert.AreEqual(initial.TotalDangerZones, initial.RemainingDangerZones);
@@ -53,18 +53,18 @@ namespace Rpg.Tests.Editor
             Assert.That(initial.SummaryZh, Does.Contain("【首破悬赏余量】"));
 
             var dangerIds = new List<string>();
-            for (int i = 0; i < soundwell.Markers.Count; i++)
+            for (int i = 0; i < echoWell.Markers.Count; i++)
             {
-                if (soundwell.Markers[i].Category == RpgMapMarkerCategory.DangerZone)
+                if (echoWell.Markers[i].Category == RpgMapMarkerCategory.DangerZone)
                 {
-                    dangerIds.Add(soundwell.Markers[i].Id);
+                    dangerIds.Add(echoWell.Markers[i].Id);
                 }
             }
 
             string firstId = dangerIds[0];
             Assert.IsFalse(RpgMapDangerVictoryRewardService.IsFirstClearCompleted(firstId, read));
             RpgMapDangerVictoryReward beforePreview =
-                RpgMapDangerVictoryRewardService.PreviewVictoryReward(RpgWorldMapId.Soundwell, firstId, lockBreakAchieved: false, read);
+                RpgMapDangerVictoryRewardService.PreviewVictoryReward(RpgWorldMapId.EchoWell, firstId, lockBreakAchieved: false, read);
             Assert.IsTrue(beforePreview.IsFirstClear);
             Assert.AreEqual(0, store.Count);
 
@@ -72,12 +72,12 @@ namespace Rpg.Tests.Editor
             store[RpgMapDangerVictoryRewardService.FirstClearKey(firstId)] = 1;
             Assert.IsTrue(RpgMapDangerVictoryRewardService.IsFirstClearCompleted(firstId, read));
             RpgMapDangerVictoryReward afterPreview =
-                RpgMapDangerVictoryRewardService.PreviewVictoryReward(RpgWorldMapId.Soundwell, firstId, lockBreakAchieved: false, read);
+                RpgMapDangerVictoryRewardService.PreviewVictoryReward(RpgWorldMapId.EchoWell, firstId, lockBreakAchieved: false, read);
             Assert.IsFalse(afterPreview.IsFirstClear);
             Assert.Less(afterPreview.SaltSilverReward, beforePreview.SaltSilverReward);
 
             RpgMapFirstClearSummary afterOne =
-                RpgMapDangerVictoryRewardService.SummarizeRemainingFirstClearRewards(soundwell, read);
+                RpgMapDangerVictoryRewardService.SummarizeRemainingFirstClearRewards(echoWell, read);
             Assert.AreEqual(1, afterOne.ClearedDangerZones);
             Assert.AreEqual(initial.TotalDangerZones - 1, afterOne.RemainingDangerZones);
             Assert.AreEqual(initial.RemainingStandardSaltSilver - beforePreview.SaltSilverReward, afterOne.RemainingStandardSaltSilver);
@@ -89,7 +89,7 @@ namespace Rpg.Tests.Editor
             }
 
             RpgMapFirstClearSummary allCleared =
-                RpgMapDangerVictoryRewardService.SummarizeRemainingFirstClearRewards(soundwell, read);
+                RpgMapDangerVictoryRewardService.SummarizeRemainingFirstClearRewards(echoWell, read);
             Assert.AreEqual(0, allCleared.RemainingDangerZones);
             Assert.AreEqual(0, allCleared.RemainingStandardSaltSilver);
             Assert.AreEqual(0, allCleared.RemainingLockBreakSaltSilver);

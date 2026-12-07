@@ -1,6 +1,6 @@
 using System.Linq;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -34,11 +34,11 @@ namespace Rpg.Tests.Editor
             using var director = new RpgCastSigilAndRunePulseDirector();
             var viewport = new Vector2(1280f, 720f);
 
-            director.StartChannel(RpgCastSigilPreset.SoundwellResonanceGold, new Vector2(0.5f, 0.5f), 0.25f);
+            director.StartChannel(RpgCastSigilPreset.EchoWellResonanceGold, new Vector2(0.5f, 0.5f), 0.25f);
             director.Step(0f, viewport);
 
             Assert.That(director.IsActive, Is.True);
-            Assert.That(director.ActivePreset, Is.EqualTo(RpgCastSigilPreset.SoundwellResonanceGold));
+            Assert.That(director.ActivePreset, Is.EqualTo(RpgCastSigilPreset.EchoWellResonanceGold));
             Assert.That(director.OverlayCanvas.gameObject.activeSelf, Is.True);
 
             Image sigil = director.OverlayCanvas.transform.Find("CastSigilRing").GetComponent<Image>();
@@ -80,7 +80,7 @@ namespace Rpg.Tests.Editor
             var director = new RpgCastSigilAndRunePulseDirector();
             GameObject root = director.OverlayCanvas.gameObject;
 
-            director.StartChannel(RpgCastSigilPreset.SoundwellResonanceGold, new Vector2(0.5f, 0.5f), 0.5f);
+            director.StartChannel(RpgCastSigilPreset.EchoWellResonanceGold, new Vector2(0.5f, 0.5f), 0.5f);
             Assert.That(root.activeSelf, Is.True);
 
             director.Stop();

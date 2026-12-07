@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 
 namespace Rpg.Tests.Editor
@@ -11,10 +11,10 @@ namespace Rpg.Tests.Editor
         [Test]
         public void RegionGraph_IsStronglyConnectedAndAtlasCoversAllFourMaps()
         {
-            // BFS from Soundwell must reach all 4 maps via direct routes.
-            var visited = new HashSet<RpgWorldMapId> { RpgWorldMapId.Soundwell };
+            // BFS from EchoWell must reach all 4 maps via direct routes.
+            var visited = new HashSet<RpgWorldMapId> { RpgWorldMapId.EchoWell };
             var queue = new Queue<RpgWorldMapId>();
-            queue.Enqueue(RpgWorldMapId.Soundwell);
+            queue.Enqueue(RpgWorldMapId.EchoWell);
 
             while (queue.Count > 0)
             {
@@ -47,31 +47,31 @@ namespace Rpg.Tests.Editor
         {
             // Invalid enum values are rejected safely.
             Assert.IsFalse(RpgMapWorldAtlasPortalService.TryFindShortestRegionPath(
-                (RpgWorldMapId)255, RpgWorldMapId.Soundwell, out _));
+                (RpgWorldMapId)255, RpgWorldMapId.EchoWell, out _));
             Assert.IsFalse(RpgMapWorldAtlasPortalService.TryFindShortestRegionPath(
-                RpgWorldMapId.Soundwell, (RpgWorldMapId)255, out _));
+                RpgWorldMapId.EchoWell, (RpgWorldMapId)255, out _));
 
             // Same-region path requires zero travel minutes and zero hops.
             Assert.IsTrue(RpgMapWorldAtlasPortalService.TryFindShortestRegionPath(
-                RpgWorldMapId.Soundwell, RpgWorldMapId.Soundwell, out RpgMapRegionPathPlan samePlan));
+                RpgWorldMapId.EchoWell, RpgWorldMapId.EchoWell, out RpgMapRegionPathPlan samePlan));
             Assert.IsTrue(samePlan.IsSameRegion);
             Assert.IsFalse(samePlan.IsDirect);
             Assert.AreEqual(0, samePlan.TotalTravelMinutesInGame);
             Assert.AreEqual(0, samePlan.Hops.Count);
             StringAssert.Contains("【跨境路线】", samePlan.SummaryZh);
 
-            // Direct hop Soundwell -> RedSaltHarbor is 1 hop / 120 minutes.
+            // Direct hop EchoWell -> RedSaltHarbor is 1 hop / 120 minutes.
             Assert.IsTrue(RpgMapWorldAtlasPortalService.TryFindShortestRegionPath(
-                RpgWorldMapId.Soundwell, RpgWorldMapId.RedSaltHarbor, out RpgMapRegionPathPlan directPlan));
+                RpgWorldMapId.EchoWell, RpgWorldMapId.RedSaltHarbor, out RpgMapRegionPathPlan directPlan));
             Assert.IsFalse(directPlan.IsSameRegion);
             Assert.IsTrue(directPlan.IsDirect);
             Assert.AreEqual(1, directPlan.Hops.Count);
             Assert.AreEqual(120, directPlan.TotalTravelMinutesInGame);
             Assert.AreEqual("route_sw_rsh", directPlan.Hops[0].RouteId);
 
-            // Multi-hop Soundwell -> MineCamp picks Soundwell -> RedSaltHarbor -> MineCamp (270m < 390m).
+            // Multi-hop EchoWell -> MineCamp picks EchoWell -> RedSaltHarbor -> MineCamp (270m < 390m).
             Assert.IsTrue(RpgMapWorldAtlasPortalService.TryFindShortestRegionPath(
-                RpgWorldMapId.Soundwell, RpgWorldMapId.MineCamp, out RpgMapRegionPathPlan multiHop));
+                RpgWorldMapId.EchoWell, RpgWorldMapId.MineCamp, out RpgMapRegionPathPlan multiHop));
             Assert.IsFalse(multiHop.IsSameRegion);
             Assert.IsFalse(multiHop.IsDirect);
             Assert.AreEqual(2, multiHop.Hops.Count);
@@ -106,7 +106,7 @@ namespace Rpg.Tests.Editor
         public void TryTravelToConnectedRegion_RejectsActiveDangerWithoutChangingMapOrClock()
         {
             using (var boot = new RpgMapSceneBootstrapper(
-                initialMapId: RpgWorldMapId.Soundwell,
+                initialMapId: RpgWorldMapId.EchoWell,
                 overrideTileSlices: new Sprite[] { null }))
             {
                 var facade = boot.Driver.Facade;
@@ -133,7 +133,7 @@ namespace Rpg.Tests.Editor
                 Assert.IsFalse(RpgMapWorldAtlasPortalService.TryTravelToConnectedRegion(
                     boot, RpgWorldMapId.RedSaltHarbor, out RpgMapRegionTravelResult blocked));
                 Assert.IsFalse(blocked.Succeeded);
-                Assert.AreEqual(RpgWorldMapId.Soundwell, facade.CurrentMapId);
+                Assert.AreEqual(RpgWorldMapId.EchoWell, facade.CurrentMapId);
                 Assert.AreSame(host, facade.Session.Host);
                 Assert.AreEqual(position, host.PlayerPosition);
                 Assert.AreEqual(danger.Id, host.Bridge.ActiveEncounterMarkerId);
@@ -146,20 +146,20 @@ namespace Rpg.Tests.Editor
         public void TryTravelToConnectedRegion_AdvancesClockSwitchesMapAndRejectsNonAdjacentHop()
         {
             using (var boot = new RpgMapSceneBootstrapper(
-                initialMapId: RpgWorldMapId.Soundwell,
+                initialMapId: RpgWorldMapId.EchoWell,
                 overrideTileSlices: new Sprite[] { null }))
             {
-                // Soundwell -> MineCamp is not directly adjacent; must be rejected safely.
+                // EchoWell -> MineCamp is not directly adjacent; must be rejected safely.
                 Assert.IsFalse(RpgMapWorldAtlasPortalService.TryTravelToConnectedRegion(
                     boot, RpgWorldMapId.MineCamp, out _));
-                Assert.AreEqual(RpgWorldMapId.Soundwell, boot.Driver.Facade.CurrentMapId);
+                Assert.AreEqual(RpgWorldMapId.EchoWell, boot.Driver.Facade.CurrentMapId);
 
                 float minutesBefore = boot.Driver.Facade.Atmosphere.TimeOfDayMinutes;
                 Assert.IsTrue(RpgMapWorldAtlasPortalService.TryTravelToConnectedRegion(
                     boot, RpgWorldMapId.RedSaltHarbor, out RpgMapRegionTravelResult travel));
 
                 Assert.IsTrue(travel.Succeeded);
-                Assert.AreEqual(RpgWorldMapId.Soundwell, travel.FromMap);
+                Assert.AreEqual(RpgWorldMapId.EchoWell, travel.FromMap);
                 Assert.AreEqual(RpgWorldMapId.RedSaltHarbor, travel.ToMap);
                 Assert.AreEqual(120, travel.TravelMinutesElapsed);
                 Assert.AreEqual(RpgWorldMapId.RedSaltHarbor, boot.Driver.Facade.CurrentMapId);

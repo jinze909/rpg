@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 
 namespace Rpg.Tests.Editor
@@ -19,13 +19,13 @@ namespace Rpg.Tests.Editor
                 int spriteBefore = Resources.FindObjectsOfTypeAll<Sprite>().Length;
 
                 var store = new Dictionary<string, int>(StringComparer.Ordinal);
-                RpgMapLayout soundwell = RpgMapLayout.Build(RpgWorldMapId.Soundwell);
+                RpgMapLayout echoWell = RpgMapLayout.Build(RpgWorldMapId.EchoWell);
                 var ctrl = new RpgMapCachesAndShortcutsController(
-                    soundwell,
+                    echoWell,
                     k => store.TryGetValue(k, out int v) ? v : 0,
                     (k, v) => store[k] = v);
 
-                spawner = new RpgMapPropVisualSpawner(soundwell, root.transform, ctrl);
+                spawner = new RpgMapPropVisualSpawner(echoWell, root.transform, ctrl);
                 Assert.GreaterOrEqual(spawner.TotalIndexedPropCount, 29);
 
                 // Focus near sw_c03 (290, 780)
@@ -62,8 +62,8 @@ namespace Rpg.Tests.Editor
                 Assert.AreSame(retained, stillRetained);
 
                 // A valid map-sized window enumerates only catalogued props.
-                int mapRadius = Math.Max(soundwell.Spec.ExpandedWidth,
-                    soundwell.Spec.ExpandedHeight) / RpgLargeMapChunkRenderer.ChunkSizeTiles;
+                int mapRadius = Math.Max(echoWell.Spec.ExpandedWidth,
+                    echoWell.Spec.ExpandedHeight) / RpgLargeMapChunkRenderer.ChunkSizeTiles;
                 Assert.IsTrue(spawner.UpdateFocus(new Vector2(1940.5f, 620.5f), mapRadius));
                 Assert.AreEqual(spawner.TotalIndexedPropCount, spawner.ActiveVisualCount);
                 Assert.IsTrue(spawner.UpdateFocus(new Vector2(1940.5f, 620.5f), 1));

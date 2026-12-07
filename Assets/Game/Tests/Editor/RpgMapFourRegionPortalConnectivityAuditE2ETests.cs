@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 
 namespace Rpg.Tests.Editor
 {
@@ -28,7 +28,7 @@ namespace Rpg.Tests.Editor
             Assert.IsFalse(RpgMapMaintenanceReport.AreRegionRoutesStronglyConnected(
                 Array.Empty<RpgWorldMapId>(), allRoutes));
             Assert.IsFalse(RpgMapMaintenanceReport.AreRegionRoutesStronglyConnected(
-                new[] { RpgWorldMapId.Soundwell, RpgWorldMapId.Soundwell }, allRoutes));
+                new[] { RpgWorldMapId.EchoWell, RpgWorldMapId.EchoWell }, allRoutes));
 
             // Removing all outgoing or all incoming routes for any of the 4 regions breaks strong connectivity.
             for (int i = 0; i < mapIds.Count; i++)

@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 
 namespace Rpg.Tests.Editor
@@ -35,16 +35,16 @@ namespace Rpg.Tests.Editor
                 Assert.AreEqual(21, baseline.TotalBeacons);
                 Assert.AreEqual(0, baseline.DiscoveredMarkers);
 
-                RpgExpandedMapSpec spec = RpgExpandedWorldScale.GetSpec(RpgWorldMapId.Soundwell);
-                var layout = RpgMapLayout.Build(RpgWorldMapId.Soundwell);
-                var tracker = new RpgMapExplorationTracker(RpgWorldMapId.Soundwell);
+                RpgExpandedMapSpec spec = RpgExpandedWorldScale.GetSpec(RpgWorldMapId.EchoWell);
+                var layout = RpgMapLayout.Build(RpgWorldMapId.EchoWell);
+                var tracker = new RpgMapExplorationTracker(RpgWorldMapId.EchoWell);
                 var districtTracker = new RpgMapDistrictProgressTracker(spec, read, write);
-                var bridge = new RpgWorldOrkExplorationBridge(RpgWorldMapId.Soundwell, read, write);
+                var bridge = new RpgWorldOrkExplorationBridge(RpgWorldMapId.EchoWell, read, write);
                 var director = new RpgMapWorldActivityDirector(layout, tracker, read, write);
 
                 using (var banner = new RpgMapDiscoveryBannerHud(root.transform))
                 {
-                    // Enter Soundwell entry shaft: district fog reveals and landmark discovery updates ledger.
+                    // Enter EchoWell entry shaft: district fog reveals and landmark discovery updates ledger.
                     Vector2 entryPos = new Vector2(224f, 672f);
                     Assert.IsTrue(districtTracker.RecordPlayerTile(entryPos, 1, out var enteredDistrict));
                     Assert.Greater(districtTracker.VisitedChunkCount, 0);
@@ -52,7 +52,7 @@ namespace Rpg.Tests.Editor
 
                     Assert.AreEqual(1, bridge.UpdatePlayerPosition(entryPos));
                     Assert.IsTrue(RpgWorldLandmarkCatalog.TryGetMarker(
-                        RpgWorldMapId.Soundwell, "sw.entry-shaft", out RpgMapLandmarkMarker entryMarker));
+                        RpgWorldMapId.EchoWell, "sw.entry-shaft", out RpgMapLandmarkMarker entryMarker));
                     Assert.IsTrue(banner.EnqueueLandmarkDiscovered(entryMarker));
                     Assert.IsTrue(banner.IsShowing);
                     StringAssert.Contains("下井主入口", banner.CurrentHeadline);
@@ -61,7 +61,7 @@ namespace Rpg.Tests.Editor
                     Assert.IsTrue(bridge.TryTriggerDangerZoneEncounter("sw.sunken-drain", new Vector2(680f, 640f)));
                     Assert.IsTrue(bridge.TryResolveDangerZoneVictory("sw.sunken-drain", true, out _));
 
-                    var npc = RpgMapLivingWorldCatalog.GetFieldNpcs(RpgWorldMapId.Soundwell)[0];
+                    var npc = RpgMapLivingWorldCatalog.GetFieldNpcs(RpgWorldMapId.EchoWell)[0];
                     Vector2 npcPos = new Vector2(npc.Tile.x + 0.5f, npc.Tile.y + 0.5f);
                     Assert.IsTrue(director.TryInteractPriority(npcPos, 6f, out var interaction));
                     Assert.AreEqual(RpgMapInteractionKind.NpcDialogue, interaction.Kind);

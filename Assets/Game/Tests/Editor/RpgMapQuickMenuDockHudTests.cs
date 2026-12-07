@@ -1,5 +1,5 @@
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
@@ -13,23 +13,23 @@ namespace Rpg.Tests.Editor
         {
             var host = new GameObject("Dock remapped captions");
             var ctrl = host.AddComponent<RpgMapPlayModeController>();
-            const string prefs = "rpg.soundwell.input.binding-overrides.v1";
+            const string prefs = "rpg.settings.input-bindings.v1";
             bool hadPrefs = PlayerPrefs.HasKey(prefs);
             string originalPrefs = PlayerPrefs.GetString(prefs, string.Empty);
-            string originalLanguage = SoundwellUiLocalization.Language;
+            string originalLanguage = RpgUiLocalization.Language;
             InputAction journal = null;
             int bindingIndex = -1;
             string originalOverride = null;
             try
             {
-                ctrl.Initialize(overrideMap: RpgWorldMapId.Soundwell,
+                ctrl.Initialize(overrideMap: RpgWorldMapId.EchoWell,
                     saveStorage: new RpgMapInMemorySaveSlotStorage(),
                     overrideTileSlices: new Sprite[] { null });
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                 var label = host.transform.Find(
                     "MapPlayModeUiRoot/MapQuickMenuDockHud/QuickMenuDockPanel/DockBtn_QuestJournal")
                     .GetComponentInChildren<Text>();
-                var asset = Resources.Load<InputActionAsset>("Input/SoundwellControls");
+                var asset = Resources.Load<InputActionAsset>("Input/RpgControls");
                 journal = asset.FindActionMap("World", true).FindAction("ModalQuestJournal", true);
                 for (int i = 0; i < journal.bindings.Count; i++)
                     if (journal.bindings[i].path == "<Keyboard>/j")
@@ -41,12 +41,12 @@ namespace Rpg.Tests.Editor
                 originalOverride = journal.bindings[bindingIndex].overridePath;
 
                 journal.ApplyBindingOverride(bindingIndex, "<Keyboard>/f7");
-                SoundwellInputAdapter.SaveBindingOverrides();
+                RpgInputAdapter.SaveBindingOverrides();
                 Assert.AreEqual("Log[" + journal.GetBindingDisplayString(bindingIndex) + "]", label.text);
                 Assert.That(label.text, Does.Not.Contain("[J]"));
 
                 journal.ApplyBindingOverride(bindingIndex, string.Empty);
-                SoundwellInputAdapter.SaveBindingOverrides();
+                RpgInputAdapter.SaveBindingOverrides();
                 Assert.AreEqual("Log", label.text, "An unbound keyboard key must not show the obsolete shortcut.");
                 Assert.IsTrue(ctrl.QuickMenuDockHud.TryClickModalButton(RpgMapModalKind.QuestJournal));
             }
@@ -60,7 +60,7 @@ namespace Rpg.Tests.Editor
                 if (hadPrefs) PlayerPrefs.SetString(prefs, originalPrefs);
                 else PlayerPrefs.DeleteKey(prefs);
                 PlayerPrefs.Save();
-                SoundwellUiLocalization.SetLanguage(originalLanguage);
+                RpgUiLocalization.SetLanguage(originalLanguage);
                 ctrl.Shutdown();
                 Object.DestroyImmediate(host);
             }
@@ -71,11 +71,11 @@ namespace Rpg.Tests.Editor
         {
             var host = new GameObject("Portrait dock layout");
             var ctrl = host.AddComponent<RpgMapPlayModeController>();
-            string previous = SoundwellUiLocalization.Language;
+            string previous = RpgUiLocalization.Language;
             try
             {
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
-                ctrl.Initialize(overrideMap: RpgWorldMapId.Soundwell,
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                ctrl.Initialize(overrideMap: RpgWorldMapId.EchoWell,
                     saveStorage: new RpgMapInMemorySaveSlotStorage(),
                     overrideTileSlices: new Sprite[] { null });
                 var panel = (RectTransform)host.transform.Find("MapPlayModeUiRoot/MapQuickMenuDockHud/QuickMenuDockPanel");
@@ -118,9 +118,9 @@ namespace Rpg.Tests.Editor
                 {
                     var canvas = panel.GetComponentInParent<Canvas>();
                     CapturePortraitDock(canvas, buttons, "en");
-                    SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                     CapturePortraitDock(canvas, buttons, "zh");
-                    SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                 }
                 Assert.That(ctrl.QuickMenuDockHud.TryClickModalButton(RpgMapModalKind.QuestJournal), Is.True);
                 Assert.That(ctrl.QuickMenuDockHud.ActiveHighlightedModal, Is.EqualTo(RpgMapModalKind.QuestJournal));
@@ -131,7 +131,7 @@ namespace Rpg.Tests.Editor
             }
             finally
             {
-                SoundwellUiLocalization.SetLanguage(previous);
+                RpgUiLocalization.SetLanguage(previous);
                 ctrl.Shutdown();
                 Object.DestroyImmediate(host);
             }
@@ -209,8 +209,8 @@ namespace Rpg.Tests.Editor
                 const string folder = "artifacts/p0/story";
                 System.IO.Directory.CreateDirectory(folder);
                 System.IO.File.WriteAllBytes(System.IO.Path.Combine(folder,
-                    locale == "en" ? "map-quick-menu-dock-320x800-soundwell.png" :
-                        "map-quick-menu-dock-320x800-soundwell-zh.png"), frame.EncodeToPNG());
+                    locale == "en" ? "map-quick-menu-dock-320x800-echo-well.png" :
+                        "map-quick-menu-dock-320x800-echo-well-zh.png"), frame.EncodeToPNG());
             }
             finally
             {
@@ -237,7 +237,7 @@ namespace Rpg.Tests.Editor
             var ctrl = host.AddComponent<RpgMapPlayModeController>();
             try
             {
-                ctrl.Initialize(overrideMap: RpgWorldMapId.Soundwell,
+                ctrl.Initialize(overrideMap: RpgWorldMapId.EchoWell,
                     saveStorage: new RpgMapInMemorySaveSlotStorage(),
                     overrideTileSlices: new Sprite[] { null });
                 var panel = host.transform.Find("MapPlayModeUiRoot/MapQuickMenuDockHud/QuickMenuDockPanel");
@@ -270,16 +270,16 @@ namespace Rpg.Tests.Editor
         [Test]
         public void AllFourRegions_QuickMenuDockChineseLabelsFitAndRemainClickable()
         {
-            var font = Resources.Load<Font>("Soundwell/Fonts/SoundwellChinese");
+            var font = Resources.Load<Font>("Fonts/RpgCjk");
             Assert.IsNotNull(font);
             foreach (var spec in RpgExpandedWorldScale.AllSpecs)
             {
-                string previousLanguage = SoundwellUiLocalization.Language;
+                string previousLanguage = RpgUiLocalization.Language;
                 var host = new GameObject("DockReadable_" + spec.MapId);
                 var ctrl = host.AddComponent<RpgMapPlayModeController>();
                 try
                 {
-                    SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                     ctrl.Initialize(overrideMap: spec.MapId,
                         saveStorage: new RpgMapInMemorySaveSlotStorage(),
                         overrideTileSlices: new Sprite[] { null });
@@ -374,19 +374,19 @@ namespace Rpg.Tests.Editor
                         Assert.IsTrue(label.GetComponentInParent<Button>().GetComponent<Image>().raycastTarget);
                     }
 
-                    SoundwellSmokeHost.CaptureStoryCanvas(canvas,
+                    EchoWellSmokeHost.CaptureStoryCanvas(canvas,
                         "map-quick-dock-" + spec.MapId + "-ready-zh");
                     var journal = panel.Find("DockBtn_QuestJournal").GetComponent<Button>();
                     journal.onClick.Invoke();
                     Assert.AreEqual(RpgMapModalKind.QuestJournal, ctrl.MenuRouter.ActiveModal);
-                    SoundwellSmokeHost.CaptureStoryCanvas(canvas,
+                    EchoWellSmokeHost.CaptureStoryCanvas(canvas,
                         "map-quick-dock-" + spec.MapId + "-active-zh");
                     journal.onClick.Invoke();
                     Assert.AreEqual(RpgMapModalKind.None, ctrl.MenuRouter.ActiveModal);
 
                     Assert.AreEqual("日志[J]", journal.GetComponentInChildren<Text>().text);
                     journal.onClick.Invoke();
-                    SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                     Assert.AreEqual("Log[J]", journal.GetComponentInChildren<Text>().text);
                     Assert.AreEqual(RpgMapModalKind.QuestJournal, ctrl.MenuRouter.ActiveModal);
                     foreach (var label in labels)
@@ -397,13 +397,13 @@ namespace Rpg.Tests.Editor
                     }
                     journal.onClick.Invoke();
                     Assert.AreEqual(RpgMapModalKind.None, ctrl.MenuRouter.ActiveModal);
-                    SoundwellSmokeHost.CaptureStoryCanvas(canvas,
+                    EchoWellSmokeHost.CaptureStoryCanvas(canvas,
                         "map-quick-dock-" + spec.MapId + "-ready-en");
                 }
                 finally
                 {
                     ctrl.Shutdown();
-                    SoundwellUiLocalization.SetLanguage(previousLanguage);
+                    RpgUiLocalization.SetLanguage(previousLanguage);
                     Object.DestroyImmediate(host);
                 }
             }
@@ -426,7 +426,7 @@ namespace Rpg.Tests.Editor
             {
                 // Warm up one-time UGUI/font caches before steady-state leak baseline.
                 using (var warmupBoot = new RpgMapSceneBootstrapper(
-                    initialMapId: RpgWorldMapId.Soundwell,
+                    initialMapId: RpgWorldMapId.EchoWell,
                     overrideTileSlices: new Sprite[] { null }))
                 using (var warmupRouter = new RpgMapMenuRouter(root.transform, warmupBoot, new RpgMapCampHavenService()))
                 using (var warmupDock = new RpgMapQuickMenuDockHud(root.transform, warmupRouter))
@@ -439,7 +439,7 @@ namespace Rpg.Tests.Editor
                 int spriteBefore = Resources.FindObjectsOfTypeAll<Sprite>().Length;
 
                 using (var boot = new RpgMapSceneBootstrapper(
-                    initialMapId: RpgWorldMapId.Soundwell,
+                    initialMapId: RpgWorldMapId.EchoWell,
                     overrideTileSlices: new Sprite[] { null }))
                 using (var router = new RpgMapMenuRouter(root.transform, boot, new RpgMapCampHavenService()))
                 using (var dock = new RpgMapQuickMenuDockHud(root.transform, router))

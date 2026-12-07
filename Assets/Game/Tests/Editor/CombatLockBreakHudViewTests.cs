@@ -1,6 +1,6 @@
 using System;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -13,11 +13,11 @@ namespace Rpg.Tests.Editor
         {
             var root = new GameObject("S00 lock-break HUD test");
             var tracker = new S00BridgeheadCableTracker(startingMomentum: 1);
-            string prevLang = SoundwellUiLocalization.Language;
+            string prevLang = RpgUiLocalization.Language;
             CombatLockBreakHudView view = null;
             try
             {
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 view = new CombatLockBreakHudView(root.transform, tracker);
 
                 Assert.That(view.Panel.anchorMin.y, Is.EqualTo(1f));
@@ -34,28 +34,28 @@ namespace Rpg.Tests.Editor
                 Assert.That(view.LocksLabel.text, Does.Contain("挥刀逼退"));
                 Assert.That(view.MomentumLabel.text, Does.Contain("2/3"));
 
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                 Assert.That(view.ObjectiveLabel.text, Does.Contain("Cable Cut"));
                 Assert.That(view.LocksLabel.text, Does.Contain("Blade Repel"));
             }
             finally
             {
                 view?.Dispose();
-                SoundwellUiLocalization.SetLanguage(prevLang);
+                RpgUiLocalization.SetLanguage(prevLang);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }
 
         [Test]
-        public void SoundwellHudShowsPartialMitigationAndBrokenEscapeWindow()
+        public void EchoWellHudShowsPartialMitigationAndBrokenEscapeWindow()
         {
-            var root = new GameObject("Soundwell lock-break HUD test");
-            var tracker = new SoundwellAcousticBreakTracker(startingMomentum: 1);
-            string prevLang = SoundwellUiLocalization.Language;
+            var root = new GameObject("EchoWell lock-break HUD test");
+            var tracker = new EchoWellAcousticBreakTracker(startingMomentum: 1);
+            string prevLang = RpgUiLocalization.Language;
             CombatLockBreakHudView view = null;
             try
             {
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 view = new CombatLockBreakHudView(root.transform, tracker);
                 Assert.That(view.ObjectiveLabel.text, Does.Contain("2/2"));
                 Assert.That(view.LocksLabel.text, Does.Contain("湿布消音"));
@@ -75,7 +75,7 @@ namespace Rpg.Tests.Editor
             finally
             {
                 view?.Dispose();
-                SoundwellUiLocalization.SetLanguage(prevLang);
+                RpgUiLocalization.SetLanguage(prevLang);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }
@@ -93,7 +93,7 @@ namespace Rpg.Tests.Editor
                 Assert.Throws<ArgumentNullException>(() =>
                     new CombatLockBreakHudView(root.transform, (S00BridgeheadCableTracker)null));
                 Assert.Throws<ArgumentNullException>(() =>
-                    new CombatLockBreakHudView(root.transform, (SoundwellAcousticBreakTracker)null));
+                    new CombatLockBreakHudView(root.transform, (EchoWellAcousticBreakTracker)null));
 
                 view = new CombatLockBreakHudView(root.transform, tracker);
                 foreach (float aspect in new[] { 9f / 16f, 16f / 9f, 32f / 9f })

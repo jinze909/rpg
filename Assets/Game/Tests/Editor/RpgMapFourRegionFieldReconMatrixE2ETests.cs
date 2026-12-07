@@ -1,14 +1,14 @@
 using System;
 using System.Collections.Generic;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 
 namespace Rpg.Tests.Editor
 {
     /// <summary>
     /// Four-region E2E regression tests for RpgMapFieldReconScannerService covering
-    /// all five ping categories across Soundwell, RedSaltHarbor, WhitewaterCrossing, and
+    /// all five ping categories across EchoWell, RedSaltHarbor, WhitewaterCrossing, and
     /// MineCamp, completion progression exclusion, ambient-zone persistence, visibility
     /// modulation, and ascending distance/ID sort invariants.
     /// </summary>

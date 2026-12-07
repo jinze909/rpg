@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 
 namespace Rpg.Tests.Editor
 {
@@ -18,7 +18,7 @@ namespace Rpg.Tests.Editor
             Assert.AreEqual("06:00", RpgMapWeatherAndTimeOfDayService.FormatClock(360f));
 
             var service = new RpgMapWeatherAndTimeOfDayService(initialMinutes: 1400f, initialDay: 1, gameMinutesPerRealSecond: 10f);
-            RpgMapAtmosphereSnapshot snapshot = service.AdvanceRealSeconds(6f, RpgWorldMapId.Soundwell);
+            RpgMapAtmosphereSnapshot snapshot = service.AdvanceRealSeconds(6f, RpgWorldMapId.EchoWell);
             Assert.AreEqual(2, snapshot.DayCount);
             Assert.AreEqual("00:20", snapshot.FormattedClock);
             Assert.AreEqual(RpgMapTimePhase.Night, snapshot.Phase);
@@ -29,21 +29,21 @@ namespace Rpg.Tests.Editor
         {
             var service = new RpgMapWeatherAndTimeOfDayService(
                 initialMinutes: 1400f, initialDay: 3, gameMinutesPerRealSecond: 10f);
-            var multiDay = service.AdvanceRealSeconds(300f, RpgWorldMapId.Soundwell);
+            var multiDay = service.AdvanceRealSeconds(300f, RpgWorldMapId.EchoWell);
             Assert.AreEqual(6, multiDay.DayCount);
             Assert.AreEqual(80f, multiDay.TimeOfDayMinutes, 0.001f);
 
-            var extreme = service.AdvanceRealSeconds(float.MaxValue, RpgWorldMapId.Soundwell);
+            var extreme = service.AdvanceRealSeconds(float.MaxValue, RpgWorldMapId.EchoWell);
             Assert.AreEqual(int.MaxValue, extreme.DayCount);
             Assert.GreaterOrEqual(extreme.TimeOfDayMinutes, 0f);
             Assert.Less(extreme.TimeOfDayMinutes, 1440f);
             Assert.IsTrue(Enum.IsDefined(typeof(RpgMapWeatherKind), extreme.Weather));
-            Assert.AreEqual(int.MaxValue, service.RestAtCampfire(RpgWorldMapId.Soundwell).DayCount);
-            Assert.AreEqual(int.MaxValue, service.AdvanceRealSeconds(1440f, RpgWorldMapId.Soundwell).DayCount);
+            Assert.AreEqual(int.MaxValue, service.RestAtCampfire(RpgWorldMapId.EchoWell).DayCount);
+            Assert.AreEqual(int.MaxValue, service.AdvanceRealSeconds(1440f, RpgWorldMapId.EchoWell).DayCount);
 
             var invalidRate = new RpgMapWeatherAndTimeOfDayService(
                 initialMinutes: 480f, gameMinutesPerRealSecond: float.PositiveInfinity);
-            Assert.AreEqual(482f, invalidRate.AdvanceRealSeconds(1f, RpgWorldMapId.Soundwell).TimeOfDayMinutes);
+            Assert.AreEqual(482f, invalidRate.AdvanceRealSeconds(1f, RpgWorldMapId.EchoWell).TimeOfDayMinutes);
         }
 
         [Test]
@@ -52,22 +52,22 @@ namespace Rpg.Tests.Editor
             var service = new RpgMapWeatherAndTimeOfDayService(
                 initialMinutes: 600f, initialDay: 1, gameMinutesPerRealSecond: 1f);
             service.SetWeather(RpgWorldMapId.RedSaltHarbor, RpgMapWeatherKind.AshHaze);
-            service.AdvanceRealSeconds(1f, RpgWorldMapId.Soundwell);
+            service.AdvanceRealSeconds(1f, RpgWorldMapId.EchoWell);
             Assert.AreEqual(RpgMapWeatherKind.AshHaze, service.GetWeather(RpgWorldMapId.RedSaltHarbor));
 
-            service.AdvanceRealSeconds(180f, RpgWorldMapId.Soundwell);
+            service.AdvanceRealSeconds(180f, RpgWorldMapId.EchoWell);
             var expected = new RpgMapWeatherAndTimeOfDayService(initialMinutes: 781f, initialDay: 1);
             Assert.AreEqual(expected.GetWeather(RpgWorldMapId.RedSaltHarbor),
                 service.GetWeather(RpgWorldMapId.RedSaltHarbor));
 
             service.SetWeather(RpgWorldMapId.RedSaltHarbor, RpgMapWeatherKind.AshHaze);
-            service.SetWeather(RpgWorldMapId.Soundwell, RpgMapWeatherKind.GaleStorm);
-            service.RestAtCampfire(RpgWorldMapId.Soundwell);
+            service.SetWeather(RpgWorldMapId.EchoWell, RpgMapWeatherKind.GaleStorm);
+            service.RestAtCampfire(RpgWorldMapId.EchoWell);
             expected = new RpgMapWeatherAndTimeOfDayService(
                 initialMinutes: RpgMapWeatherAndTimeOfDayService.DefaultDawnMinutes, initialDay: 2);
             Assert.AreEqual(expected.GetWeather(RpgWorldMapId.RedSaltHarbor),
                 service.GetWeather(RpgWorldMapId.RedSaltHarbor));
-            Assert.AreEqual(RpgMapWeatherKind.MistFog, service.GetWeather(RpgWorldMapId.Soundwell));
+            Assert.AreEqual(RpgMapWeatherKind.MistFog, service.GetWeather(RpgWorldMapId.EchoWell));
         }
 
         [Test]
@@ -146,12 +146,12 @@ namespace Rpg.Tests.Editor
         public void Modifiers_FogAndNightReducePatrolDetectionAndExpandLanternHalo()
         {
             var dayService = new RpgMapWeatherAndTimeOfDayService(initialMinutes: 720f, initialDay: 1);
-            dayService.SetWeather(RpgWorldMapId.Soundwell, RpgMapWeatherKind.Clear);
-            RpgMapAtmosphereSnapshot clearDay = dayService.GetSnapshot(RpgWorldMapId.Soundwell);
+            dayService.SetWeather(RpgWorldMapId.EchoWell, RpgMapWeatherKind.Clear);
+            RpgMapAtmosphereSnapshot clearDay = dayService.GetSnapshot(RpgWorldMapId.EchoWell);
 
             var nightService = new RpgMapWeatherAndTimeOfDayService(initialMinutes: 1320f, initialDay: 1);
-            nightService.SetWeather(RpgWorldMapId.Soundwell, RpgMapWeatherKind.MistFog);
-            RpgMapAtmosphereSnapshot foggyNight = nightService.GetSnapshot(RpgWorldMapId.Soundwell);
+            nightService.SetWeather(RpgWorldMapId.EchoWell, RpgMapWeatherKind.MistFog);
+            RpgMapAtmosphereSnapshot foggyNight = nightService.GetSnapshot(RpgWorldMapId.EchoWell);
 
             Assert.Less(foggyNight.PatrolDetectionMultiplier, clearDay.PatrolDetectionMultiplier);
             Assert.Greater(foggyNight.LanternHaloScale, clearDay.LanternHaloScale);
@@ -192,11 +192,11 @@ namespace Rpg.Tests.Editor
             Assert.AreEqual(source.TimeOfDayMinutes, restored.TimeOfDayMinutes);
             Assert.AreEqual(source.CurrentPhase, restored.CurrentPhase);
             Assert.AreEqual(RpgMapWeatherAndTimeOfDayService.FormatClock(minutes),
-                restored.GetSnapshot(RpgWorldMapId.Soundwell).FormattedClock);
+                restored.GetSnapshot(RpgWorldMapId.EchoWell).FormattedClock);
 
             // Reloading must not change the next midnight/phase transition.
-            var expected = source.AdvanceRealSeconds(0.01f, RpgWorldMapId.Soundwell);
-            var actual = restored.AdvanceRealSeconds(0.01f, RpgWorldMapId.Soundwell);
+            var expected = source.AdvanceRealSeconds(0.01f, RpgWorldMapId.EchoWell);
+            var actual = restored.AdvanceRealSeconds(0.01f, RpgWorldMapId.EchoWell);
             Assert.AreEqual(expected.DayCount, actual.DayCount);
             Assert.AreEqual(expected.TimeOfDayMinutes, actual.TimeOfDayMinutes);
             Assert.AreEqual(expected.Phase, actual.Phase);
@@ -207,7 +207,7 @@ namespace Rpg.Tests.Editor
         public void PartialPersistence_ReconcilesMissingAndInvalidRegionalWeatherBeforeFirstTick()
         {
             var restored = new RpgMapWeatherAndTimeOfDayService(initialMinutes: 480f, initialDay: 1);
-            restored.SetWeather(RpgWorldMapId.Soundwell, RpgMapWeatherKind.AshHaze);
+            restored.SetWeather(RpgWorldMapId.EchoWell, RpgMapWeatherKind.AshHaze);
             restored.SetWeather(RpgWorldMapId.MineCamp, RpgMapWeatherKind.RainDrizzle);
             var state = new Dictionary<string, string>
             {
@@ -220,7 +220,7 @@ namespace Rpg.Tests.Editor
 
             restored.ImportPersistenceState(state);
             var expected = new RpgMapWeatherAndTimeOfDayService(initialMinutes: 1125f, initialDay: 5);
-            foreach (var map in new[] { RpgWorldMapId.Soundwell, RpgWorldMapId.RedSaltHarbor, RpgWorldMapId.WhitewaterCrossing })
+            foreach (var map in new[] { RpgWorldMapId.EchoWell, RpgWorldMapId.RedSaltHarbor, RpgWorldMapId.WhitewaterCrossing })
             {
                 var snapshot = restored.GetSnapshot(map);
                 Assert.AreEqual(5, snapshot.DayCount);
@@ -231,7 +231,7 @@ namespace Rpg.Tests.Editor
             // An explicitly saved, valid weather value is authoritative, even
             // when it is not part of the region's automatic weather cycle.
             Assert.AreEqual(RpgMapWeatherKind.RainDrizzle, restored.GetWeather(RpgWorldMapId.MineCamp));
-            restored.AdvanceRealSeconds(1f, RpgWorldMapId.Soundwell);
+            restored.AdvanceRealSeconds(1f, RpgWorldMapId.EchoWell);
             Assert.AreEqual(RpgMapWeatherKind.RainDrizzle, restored.GetWeather(RpgWorldMapId.MineCamp));
         }
 
@@ -239,13 +239,13 @@ namespace Rpg.Tests.Editor
         public void PartialPersistence_SameSlotRetainsUnspecifiedWeatherOverride()
         {
             var restored = new RpgMapWeatherAndTimeOfDayService(initialMinutes: 600f, initialDay: 2);
-            restored.SetWeather(RpgWorldMapId.Soundwell, RpgMapWeatherKind.GaleStorm);
+            restored.SetWeather(RpgWorldMapId.EchoWell, RpgMapWeatherKind.GaleStorm);
             restored.ImportPersistenceState(new Dictionary<string, string>
             {
                 [RpgMapWeatherAndTimeOfDayService.TimeMinutesKey] = "610"
             });
 
-            Assert.AreEqual(RpgMapWeatherKind.GaleStorm, restored.GetSnapshot(RpgWorldMapId.Soundwell).Weather);
+            Assert.AreEqual(RpgMapWeatherKind.GaleStorm, restored.GetSnapshot(RpgWorldMapId.EchoWell).Weather);
         }
 
         [Test]
@@ -258,7 +258,7 @@ namespace Rpg.Tests.Editor
             Dictionary<string, string> exported = source.ExportPersistenceState();
             foreach (string key in exported.Keys)
             {
-                Assert.IsTrue(key.StartsWith("rpg.return.world.atmosphere.", StringComparison.Ordinal),
+                Assert.IsTrue(key.StartsWith("rpg.world.atmosphere.", StringComparison.Ordinal),
                     $"Unexpected persistence key namespace: {key}");
             }
 

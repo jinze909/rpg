@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 
 namespace Rpg.Tests.Editor
@@ -12,8 +12,8 @@ namespace Rpg.Tests.Editor
         public void PursuitNeverOvershootsLeashAndReturnsToPatrolAtBoundary()
         {
             var store = new Dictionary<string, int>(StringComparer.Ordinal);
-            var map = RpgMapLayout.Build(RpgWorldMapId.Soundwell);
-            var bridge = new RpgWorldOrkExplorationBridge(RpgWorldMapId.Soundwell,
+            var map = RpgMapLayout.Build(RpgWorldMapId.EchoWell);
+            var bridge = new RpgWorldOrkExplorationBridge(RpgWorldMapId.EchoWell,
                 k => store.TryGetValue(k, out int v) ? v : 0, (k, v) => store[k] = v);
             var director = new RpgMapPatrolAndEncounterDirector(map, bridge);
             var anchor = new Vector2(680.5f, 640.5f);
@@ -79,9 +79,9 @@ namespace Rpg.Tests.Editor
             try
             {
                 var store = new Dictionary<string, int>(StringComparer.Ordinal);
-                RpgMapLayout map = RpgMapLayout.Build(RpgWorldMapId.Soundwell);
+                RpgMapLayout map = RpgMapLayout.Build(RpgWorldMapId.EchoWell);
                 var bridge = new RpgWorldOrkExplorationBridge(
-                    RpgWorldMapId.Soundwell,
+                    RpgWorldMapId.EchoWell,
                     k => store.TryGetValue(k, out int v) ? v : 0,
                     (k, v) => store[k] = v);
                 hud = new RpgMapMinimapHud(

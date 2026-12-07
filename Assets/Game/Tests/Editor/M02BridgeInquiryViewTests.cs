@@ -1,7 +1,7 @@
 using System.Collections;
 using GamingIsLove.Makinom;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -22,8 +22,8 @@ namespace Rpg.Tests.Editor
         [SetUp]
         public void SetUp()
         {
-            priorLanguage = SoundwellUiLocalization.Language;
-            SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+            priorLanguage = RpgUiLocalization.Language;
+            RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
             root = new GameObject("M02 bridge investigation test");
         }
 
@@ -33,7 +33,7 @@ namespace Rpg.Tests.Editor
             view?.Dispose();
             if (root != null)
                 Object.DestroyImmediate(root);
-            SoundwellUiLocalization.SetLanguage(priorLanguage);
+            RpgUiLocalization.SetLanguage(priorLanguage);
         }
 
         [Test]
@@ -166,8 +166,8 @@ namespace Rpg.Tests.Editor
             try
             {
                 Gamepad pad = InputSystem.AddDevice<Gamepad>();
-                EventSystem events = SoundwellInputAdapter.EnsureEventSystem(owner.transform);
-                SoundwellInputAdapter.SetUiContext();
+                EventSystem events = RpgInputAdapter.EnsureEventSystem(owner.transform);
+                RpgInputAdapter.SetUiContext();
                 var inquiry = new M02BridgeInquiry();
                 inquiry.Begin();
                 int completions = 0;
@@ -215,7 +215,7 @@ namespace Rpg.Tests.Editor
 
         private static IEnumerator LiveHarborClueConfirmsItsRecordedFactOnce()
         {
-            yield return SceneManager.LoadSceneAsync(SoundwellEntrance.BootstrapSceneName);
+            yield return SceneManager.LoadSceneAsync(RpgTitleEntrance.BootstrapSceneName);
             float deadline = Time.realtimeSinceStartup + 45f;
             while ((!Maki.Initialized || Maki.Game?.Variables == null ||
                 RpgItemPickupToastDirector.Instance == null) && Time.realtimeSinceStartup < deadline)
@@ -223,11 +223,11 @@ namespace Rpg.Tests.Editor
             Assert.That(Maki.Game?.Variables, Is.Not.Null);
             var toast = RpgItemPickupToastDirector.Instance;
             Assert.That(toast, Is.Not.Null);
-            string language = SoundwellUiLocalization.Language;
+            string language = RpgUiLocalization.Language;
             var liveRoot = new GameObject("Live M02 clue proof");
             try
             {
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 using var live = new M02HarborVisit(liveRoot.transform,
                     M01PensionChoice.LeaveWithoutDecision, () => { }, onLocation: true);
                 live.Tick(16f / 9f);
@@ -256,14 +256,14 @@ namespace Rpg.Tests.Editor
                     Assert.That(noticeBounds.Overlaps(ScreenBounds(panel)), Is.False,
                         "The live notice must not cover " + panelName);
                 }
-                SoundwellSmokeHost.CaptureStoryCanvas(toast.ToastCanvas, "m02-real-recorded-clue-toast");
+                EchoWellSmokeHost.CaptureStoryCanvas(toast.ToastCanvas, "m02-real-recorded-clue-toast");
                 toast.DismissToast();
                 clue.onClick.Invoke();
                 Assert.That(toast.IsToastVisible, Is.False, "Reading the same clue again must stay quiet.");
             }
             finally
             {
-                SoundwellUiLocalization.SetLanguage(language);
+                RpgUiLocalization.SetLanguage(language);
                 UnityEngine.Object.Destroy(liveRoot);
             }
         }
@@ -284,7 +284,7 @@ namespace Rpg.Tests.Editor
             inquiry.Begin();
             M02BridgeEvidence received = (M02BridgeEvidence)(-1);
             view = new M02BridgeInquiryView(root.transform, inquiry, clues => received = clues);
-            SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+            RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
             Assert.That(view.Narrative.text, Does.Contain("守桥老人"));
             view.LayoutForViewportAspect(9f / 16f);
             view.LayoutForViewportAspect(32f / 9f);
@@ -387,7 +387,7 @@ namespace Rpg.Tests.Editor
             inquiry.Begin();
             view = new M02BridgeInquiryView(root.transform, inquiry, _ => { });
             view.Dispose();
-            SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+            RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
             Assert.That(inquiry.Found, Is.EqualTo(M02BridgeEvidence.None));
         }
 
@@ -404,7 +404,7 @@ namespace Rpg.Tests.Editor
             Assert.That(view.PreferredFocusTarget, Is.Null);
             Assert.DoesNotThrow(() => view.LayoutForViewportAspect(9f / 16f));
             Assert.DoesNotThrow(() =>
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese));
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese));
             Assert.DoesNotThrow(() => view.Dispose());
         }
     }

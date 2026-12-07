@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 
 namespace Rpg.Tests.Editor
@@ -89,7 +89,7 @@ namespace Rpg.Tests.Editor
                 Assert.IsTrue(session.IsDisposed);
                 Assert.AreEqual(0, root.transform.childCount);
 
-                Assert.IsFalse(session.SwitchMap(RpgWorldMapId.Soundwell));
+                Assert.IsFalse(session.SwitchMap(RpgWorldMapId.EchoWell));
                 Assert.IsFalse(session.StepMovement(Vector2.right, 0.2f));
                 Assert.IsFalse(session.ToggleOverviewMap());
                 Assert.IsFalse(session.ToggleJournal());

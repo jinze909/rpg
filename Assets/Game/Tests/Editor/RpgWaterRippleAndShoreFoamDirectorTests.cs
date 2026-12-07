@@ -1,5 +1,5 @@
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -90,7 +90,7 @@ namespace Rpg.Tests.Editor
         [Test]
         public void PortraitViewportAndNonFiniteInputs_RemainSafe()
         {
-            _director.ShowWaterSurface(WaterSurfaceMood.SoundwellPool, intensity: float.NaN);
+            _director.ShowWaterSurface(WaterSurfaceMood.EchoWellPool, intensity: float.NaN);
             _director.StepWater(float.PositiveInfinity, float.NaN, float.NegativeInfinity);
             Assert.That(float.IsNaN(_director.CurrentAlpha), Is.False);
 

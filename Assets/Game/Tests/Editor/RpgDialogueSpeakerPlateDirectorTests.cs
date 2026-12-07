@@ -1,5 +1,5 @@
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -14,8 +14,8 @@ namespace Rpg.Tests.Editor
         [SetUp]
         public void SetUp()
         {
-            _previousLanguage = SoundwellUiLocalization.Language;
-            SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+            _previousLanguage = RpgUiLocalization.Language;
+            RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
             _host = new GameObject("DialogueSpeakerPlateTestHost");
             _director = _host.AddComponent<RpgDialogueSpeakerPlateDirector>();
         }
@@ -33,8 +33,8 @@ namespace Rpg.Tests.Editor
                 UnityEngine.Object.DestroyImmediate(_host);
             }
 
-            SoundwellUiLocalization.SetLanguage(
-                string.IsNullOrEmpty(_previousLanguage) ? SoundwellUiLocalization.Chinese : _previousLanguage);
+            RpgUiLocalization.SetLanguage(
+                string.IsNullOrEmpty(_previousLanguage) ? RpgUiLocalization.Chinese : _previousLanguage);
         }
 
         [Test]
@@ -66,13 +66,13 @@ namespace Rpg.Tests.Editor
         [Test]
         public void DefaultLabels_MatchSingleInterfaceLanguageAndSwitchLive()
         {
-            SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+            RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
             _director.ShowSpeaker(SpeakerCrestKind.HarborWatch);
             _director.StepPlate(0.20f, 1280f);
             Assert.That(_director.SpeakerLabelText, Is.EqualTo("韩峤"));
             Assert.That(_director.RoleLabelText, Is.EqualTo("渡口守望"));
 
-            SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+            RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
             _director.StepPlate(0.05f, 1280f);
             Assert.That(_director.SpeakerLabelText, Is.EqualTo("Han Qiao"));
             Assert.That(_director.RoleLabelText, Is.EqualTo("Harbor Watch"));

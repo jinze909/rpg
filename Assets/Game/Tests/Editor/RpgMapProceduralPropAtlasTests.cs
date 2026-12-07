@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 
 namespace Rpg.Tests.Editor
@@ -56,8 +56,8 @@ namespace Rpg.Tests.Editor
         {
             using (var atlas = new RpgMapProceduralPropAtlas())
             {
-                Sprite first = atlas.GetSprite(RpgMapPropKind.FieldNpc, RpgWorldMapId.Soundwell);
-                Sprite second = atlas.GetSprite(RpgMapPropKind.FieldNpc, RpgWorldMapId.Soundwell);
+                Sprite first = atlas.GetSprite(RpgMapPropKind.FieldNpc, RpgWorldMapId.EchoWell);
+                Sprite second = atlas.GetSprite(RpgMapPropKind.FieldNpc, RpgWorldMapId.EchoWell);
                 Assert.IsTrue(ReferenceEquals(first, second));
                 Assert.AreEqual(1, atlas.CachedTextureCount);
 
@@ -74,8 +74,8 @@ namespace Rpg.Tests.Editor
             using (var atlas = new RpgMapProceduralPropAtlas())
             {
                 Assert.IsTrue(HasDifferentPixels(
-                    atlas.GetSprite(RpgMapPropKind.SupplyCrateClosed, RpgWorldMapId.Soundwell).texture,
-                    atlas.GetSprite(RpgMapPropKind.SupplyCrateLooted, RpgWorldMapId.Soundwell).texture));
+                    atlas.GetSprite(RpgMapPropKind.SupplyCrateClosed, RpgWorldMapId.EchoWell).texture,
+                    atlas.GetSprite(RpgMapPropKind.SupplyCrateLooted, RpgWorldMapId.EchoWell).texture));
 
                 Assert.IsTrue(HasDifferentPixels(
                     atlas.GetSprite(RpgMapPropKind.ShortcutGateClosed, RpgWorldMapId.MineCamp).texture,
@@ -93,7 +93,7 @@ namespace Rpg.Tests.Editor
             var atlas = new RpgMapProceduralPropAtlas();
             var trackedObjects = new List<UnityEngine.Object>();
 
-            Sprite[] prewarmed = atlas.PrewarmAll(RpgWorldMapId.Soundwell);
+            Sprite[] prewarmed = atlas.PrewarmAll(RpgWorldMapId.EchoWell);
             for (int i = 0; i < prewarmed.Length; i++)
             {
                 trackedObjects.Add(prewarmed[i]);
@@ -114,7 +114,7 @@ namespace Rpg.Tests.Editor
             }
 
             Assert.Throws<ObjectDisposedException>(() =>
-                atlas.GetSprite(RpgMapPropKind.StorySpot, RpgWorldMapId.Soundwell));
+                atlas.GetSprite(RpgMapPropKind.StorySpot, RpgWorldMapId.EchoWell));
         }
 
         private static bool HasDifferentPixels(Texture2D a, Texture2D b)

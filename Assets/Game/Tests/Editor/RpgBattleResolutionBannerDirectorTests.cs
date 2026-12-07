@@ -1,5 +1,5 @@
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -14,8 +14,8 @@ namespace Rpg.Tests.Editor
         [SetUp]
         public void SetUp()
         {
-            _previousLanguage = SoundwellUiLocalization.Language;
-            SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+            _previousLanguage = RpgUiLocalization.Language;
+            RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
             _host = new GameObject("BattleResolutionBannerTestHost");
             _director = _host.AddComponent<RpgBattleResolutionBannerDirector>();
         }
@@ -33,8 +33,8 @@ namespace Rpg.Tests.Editor
                 UnityEngine.Object.DestroyImmediate(_host);
             }
 
-            SoundwellUiLocalization.SetLanguage(
-                string.IsNullOrEmpty(_previousLanguage) ? SoundwellUiLocalization.Chinese : _previousLanguage);
+            RpgUiLocalization.SetLanguage(
+                string.IsNullOrEmpty(_previousLanguage) ? RpgUiLocalization.Chinese : _previousLanguage);
         }
 
         [Test]
@@ -75,13 +75,13 @@ namespace Rpg.Tests.Editor
         [Test]
         public void ResolutionCopy_FollowsSingleInterfaceLanguageWithoutMixing()
         {
-            SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+            RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
             _director.ShowResolution(BattleResolutionKind.ObjectiveResolved);
             _director.StepBanner(0.10f, 1280f);
             Assert.That(_director.TitleLabelText, Is.EqualTo("局势平息"));
             Assert.That(_director.SubtitleLabelText, Is.EqualTo("以理止戈"));
 
-            SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+            RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
             _director.StepBanner(0.05f, 1280f);
             Assert.That(_director.TitleLabelText, Is.EqualTo("TRUCE SECURED"));
             Assert.That(_director.SubtitleLabelText, Is.EqualTo("Resolved Without Bloodshed"));

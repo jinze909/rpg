@@ -1,7 +1,7 @@
 using System;
 using System.Collections;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.TestTools;
@@ -40,7 +40,7 @@ namespace Rpg.Tests.Editor
                 var manager = new RpgMapSaveSlotManager(storage);
                 var slot = RpgMapSaveSlotId.Slot1;
                 using (var boot = new RpgMapSceneBootstrapper(
-                    initialMapId: RpgWorldMapId.Soundwell, overrideTileSlices: new Sprite[] { null }))
+                    initialMapId: RpgWorldMapId.EchoWell, overrideTileSlices: new Sprite[] { null }))
                 using (var panel = new RpgMapSaveSlotHudPanel(root.transform, boot, manager))
                 {
                     Assert.That(manager.TrySaveSlot(boot, slot, out _, out string error), Is.True, error);
@@ -65,7 +65,7 @@ namespace Rpg.Tests.Editor
                     Assert.That(cancelDelete.FindSelectableOnLeft().name, Is.EqualTo("ConfirmDeleteButton"));
                     Assert.That(cancelDelete.FindSelectableOnDown(), Is.Null);
                     var canvas = root.transform.Find("MapSaveSlotHudPanel").GetComponent<Canvas>();
-                    SoundwellSmokeHost.CaptureStoryCanvas(canvas, "map-save-book-delete-cancel-focus");
+                    EchoWellSmokeHost.CaptureStoryCanvas(canvas, "map-save-book-delete-cancel-focus");
                     Assert.That(ExecuteEvents.Execute(cancelDelete.gameObject, new BaseEventData(events),
                         ExecuteEvents.submitHandler), Is.True);
                     Assert.That(events.currentSelectedGameObject.name, Is.EqualTo("DeleteButton"));
@@ -77,7 +77,7 @@ namespace Rpg.Tests.Editor
                     Assert.That(cancelOverwrite.targetGraphic.canvasRenderer.GetColor(),
                         Is.EqualTo(cancelOverwrite.colors.selectedColor));
                     Assert.That(cancelOverwrite.FindSelectableOnLeft().name, Is.EqualTo("ConfirmOverwriteButton"));
-                    SoundwellSmokeHost.CaptureStoryCanvas(canvas, "map-save-book-overwrite-cancel-focus");
+                    EchoWellSmokeHost.CaptureStoryCanvas(canvas, "map-save-book-overwrite-cancel-focus");
                     Assert.That(ExecuteEvents.Execute(cancelOverwrite.gameObject, new BaseEventData(events),
                         ExecuteEvents.submitHandler), Is.True);
                     Assert.That(storage.TryRead(key, out string unchanged), Is.True);
@@ -146,7 +146,7 @@ namespace Rpg.Tests.Editor
         {
             var root = new GameObject("Live save feedback path");
             var toastHost = new GameObject("Manual seal harness");
-            string previousLanguage = SoundwellUiLocalization.Language;
+            string previousLanguage = RpgUiLocalization.Language;
             var instance = typeof(RpgLiveSaveSealAndJournalToastOverhaul).GetField("activeInstance",
                 System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static);
             Assert.That(instance, Is.Not.Null);
@@ -157,12 +157,12 @@ namespace Rpg.Tests.Editor
                 // EditMode does not run RuntimeInitializeOnLoadMethod. Route the
                 // exact production static call to a real toast component here.
                 instance.SetValue(null, toast);
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 var storage = new ChangingSlotStorage();
                 var manager = new RpgMapSaveSlotManager(storage);
                 const RpgMapSaveSlotId slot = RpgMapSaveSlotId.Slot1;
                 using (var boot = new RpgMapSceneBootstrapper(
-                    initialMapId: RpgWorldMapId.Soundwell, overrideTileSlices: new Sprite[] { null }))
+                    initialMapId: RpgWorldMapId.EchoWell, overrideTileSlices: new Sprite[] { null }))
                 using (var panel = new RpgMapSaveSlotHudPanel(root.transform, boot, manager))
                 {
                     Assert.That(panel.Show(), Is.True);
@@ -175,7 +175,7 @@ namespace Rpg.Tests.Editor
                     Assert.That(storage.TryRead(key, out string original), Is.True);
                     var canvas = toastHost.GetComponentInChildren<Canvas>(true);
                     var label = canvas.GetComponentInChildren<UnityEngine.UI.Text>(true);
-                    Assert.That(label.font, Is.SameAs(Resources.Load<Font>("Soundwell/Fonts/SoundwellChinese")));
+                    Assert.That(label.font, Is.SameAs(Resources.Load<Font>("Fonts/RpgCjk")));
                     Assert.That(label.raycastTarget, Is.False);
                     Assert.That(canvas.pixelPerfect, Is.True);
                     Assert.That(canvas.GetComponent<UnityEngine.UI.CanvasScaler>().uiScaleMode,
@@ -184,7 +184,7 @@ namespace Rpg.Tests.Editor
                     Canvas.ForceUpdateCanvases();
                     Assert.That(label.preferredHeight, Is.LessThanOrEqualTo(label.rectTransform.rect.height));
                     Assert.That(label.preferredWidth, Is.LessThanOrEqualTo(label.rectTransform.rect.width));
-                    SoundwellSmokeHost.CaptureStoryCanvas(canvas, "map-manual-save-seal-confirmed-zh");
+                    EchoWellSmokeHost.CaptureStoryCanvas(canvas, "map-manual-save-seal-confirmed-zh");
 
                     toast.ClearToast();
                     Assert.That(panel.TryClickSave(slot), Is.True);
@@ -203,7 +203,7 @@ namespace Rpg.Tests.Editor
                     StringAssert.Contains("保存失败", panel.StatusText);
 
                     storage.ThrowOnWrite = false;
-                    SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                     boot.Driver.Facade.BountyAndSupply.AddSaltSilver(12);
                     Assert.That(panel.TryClickSave(slot), Is.True);
                     Assert.That(panel.TryClickConfirmOverwrite(), Is.True);
@@ -219,7 +219,7 @@ namespace Rpg.Tests.Editor
                 UnityEngine.Object.DestroyImmediate(toastHost);
                 instance.SetValue(null, previous);
                 UnityEngine.Object.DestroyImmediate(root);
-                SoundwellUiLocalization.SetLanguage(previousLanguage);
+                RpgUiLocalization.SetLanguage(previousLanguage);
             }
         }
 
@@ -257,7 +257,7 @@ namespace Rpg.Tests.Editor
                             Assert.AreEqual(4, panel.DisplayedSlotRowCount);
                             Canvas.ForceUpdateCanvases();
                             Assert.IsTrue(canvas.pixelPerfect);
-                            var font = Resources.Load<Font>("Soundwell/Fonts/SoundwellChinese");
+                            var font = Resources.Load<Font>("Fonts/RpgCjk");
                             Assert.IsNotNull(font);
                             foreach (var text in canvas.GetComponentsInChildren<UnityEngine.UI.Text>())
                             {
@@ -278,7 +278,7 @@ namespace Rpg.Tests.Editor
                             Assert.IsTrue(storage.TryRead(key, out string unchanged));
                             Assert.AreEqual(originalPayload, unchanged);
                             Assert.AreEqual(originalLabel, manager.InspectSlot(slot).CustomLabelZh);
-                            SoundwellSmokeHost.CaptureStoryCanvas(canvas, "map-save-slot-long-label-" + spec.MapId);
+                            EchoWellSmokeHost.CaptureStoryCanvas(canvas, "map-save-slot-long-label-" + spec.MapId);
                         }
                     }
                 }
@@ -427,7 +427,7 @@ namespace Rpg.Tests.Editor
                 const RpgMapSaveSlotId slot = RpgMapSaveSlotId.Slot1;
                 string key = RpgMapSaveSlotManager.GetStorageKey(slot);
                 using (var boot = new RpgMapSceneBootstrapper(
-                    initialMapId: RpgWorldMapId.Soundwell,
+                    initialMapId: RpgWorldMapId.EchoWell,
                     overrideTileSlices: new Sprite[] { null }))
                 using (var panel = new RpgMapSaveSlotHudPanel(root.transform, boot, manager))
                 {
@@ -461,7 +461,7 @@ namespace Rpg.Tests.Editor
 
                     canvas.enabled = true;
                     Assert.IsTrue(panel.TryClickLoad(slot));
-                    Assert.AreEqual(RpgWorldMapId.Soundwell, boot.Driver.Facade.CurrentMapId);
+                    Assert.AreEqual(RpgWorldMapId.EchoWell, boot.Driver.Facade.CurrentMapId);
                     Assert.AreEqual(40, boot.Driver.Facade.BountyAndSupply.SaltSilverBalance);
                     Assert.IsTrue(panel.TryClickDelete(slot));
                     Assert.IsTrue(panel.TryClickConfirmDelete());
@@ -487,7 +487,7 @@ namespace Rpg.Tests.Editor
                 const RpgMapSaveSlotId slot = RpgMapSaveSlotId.Slot1;
                 string key = RpgMapSaveSlotManager.GetStorageKey(slot);
                 using (var boot = new RpgMapSceneBootstrapper(
-                    initialMapId: RpgWorldMapId.Soundwell,
+                    initialMapId: RpgWorldMapId.EchoWell,
                     overrideTileSlices: new Sprite[] { null }))
                 using (var panel = new RpgMapSaveSlotHudPanel(root.transform, boot, manager))
                 {
@@ -566,7 +566,7 @@ namespace Rpg.Tests.Editor
                 var manager = new RpgMapSaveSlotManager(storage);
                 const RpgMapSaveSlotId slot = RpgMapSaveSlotId.Slot1;
                 string key = RpgMapSaveSlotManager.GetStorageKey(slot);
-                using (var boot = new RpgMapSceneBootstrapper(initialMapId: RpgWorldMapId.Soundwell,
+                using (var boot = new RpgMapSceneBootstrapper(initialMapId: RpgWorldMapId.EchoWell,
                     overrideTileSlices: new Sprite[] { null }))
                 using (var panel = new RpgMapSaveSlotHudPanel(root.transform, boot, manager))
                 {
@@ -631,7 +631,7 @@ namespace Rpg.Tests.Editor
                 const RpgMapSaveSlotId slot = RpgMapSaveSlotId.Slot1;
                 string key = RpgMapSaveSlotManager.GetStorageKey(slot);
                 using (var boot = new RpgMapSceneBootstrapper(
-                    initialMapId: RpgWorldMapId.Soundwell,
+                    initialMapId: RpgWorldMapId.EchoWell,
                     overrideTileSlices: new Sprite[] { null }))
                 using (var panel = new RpgMapSaveSlotHudPanel(root.transform, boot, manager))
                 {
@@ -677,7 +677,7 @@ namespace Rpg.Tests.Editor
                     Assert.IsTrue(storage.TryRead(key, out unchanged));
                     Assert.AreEqual(replacement, unchanged);
                     var confirmCanvas = root.transform.Find("MapSaveSlotHudPanel").GetComponent<UnityEngine.Canvas>();
-                    SoundwellSmokeHost.CaptureStoryCanvas(confirmCanvas, "map-save-delete-confirmation-zh");
+                    EchoWellSmokeHost.CaptureStoryCanvas(confirmCanvas, "map-save-delete-confirmation-zh");
                     replacement = ExternalReplace();
                     Assert.IsFalse(panel.TryClickConfirmDelete());
                     Assert.IsTrue(storage.TryRead(key, out unchanged));
@@ -716,7 +716,7 @@ namespace Rpg.Tests.Editor
                 DateTime clock = new DateTime(2026, 11, 24, 8, 0, 0, DateTimeKind.Utc).AddMilliseconds(100);
                 var manager = new RpgMapSaveSlotManager(new RpgMapInMemorySaveSlotStorage(), () => clock);
                 using (var boot = new RpgMapSceneBootstrapper(
-                    initialMapId: RpgWorldMapId.Soundwell,
+                    initialMapId: RpgWorldMapId.EchoWell,
                     overrideTileSlices: new Sprite[] { null }))
                 using (var panel = new RpgMapSaveSlotHudPanel(root.transform, boot, manager))
                 {
@@ -744,7 +744,7 @@ namespace Rpg.Tests.Editor
             {
                 // Warm up one-time UGUI/font caches before steady-state leak baseline.
                 using (var warmupBoot = new RpgMapSceneBootstrapper(
-                    initialMapId: RpgWorldMapId.Soundwell,
+                    initialMapId: RpgWorldMapId.EchoWell,
                     overrideTileSlices: new Sprite[] { null }))
                 using (var warmupPanel = new RpgMapSaveSlotHudPanel(root.transform, warmupBoot))
                 {
@@ -763,7 +763,7 @@ namespace Rpg.Tests.Editor
                 storage.Write(RpgMapSaveSlotManager.GetStorageKey(RpgMapSaveSlotId.Slot3), "{corrupt");
 
                 using (var boot = new RpgMapSceneBootstrapper(
-                    initialMapId: RpgWorldMapId.Soundwell,
+                    initialMapId: RpgWorldMapId.EchoWell,
                     overrideTileSlices: new Sprite[] { null }))
                 using (var panel = new RpgMapSaveSlotHudPanel(root.transform, boot, manager))
                 {
@@ -772,7 +772,7 @@ namespace Rpg.Tests.Editor
                     Assert.IsFalse(panel.TryClickLoad(RpgMapSaveSlotId.Slot1));
                     Assert.IsFalse(panel.TryClickLoad(RpgMapSaveSlotId.Slot3));
 
-                    // Save Soundwell state with 110 Salt-Silver to Slot1.
+                    // Save EchoWell state with 110 Salt-Silver to Slot1.
                     boot.Driver.Facade.BountyAndSupply.AddSaltSilver(110);
                     Assert.IsTrue(panel.TryClickSave(RpgMapSaveSlotId.Slot1));
                     Assert.IsTrue(panel.StatusText.Contains("已保存至"));
@@ -782,9 +782,9 @@ namespace Rpg.Tests.Editor
                     boot.Driver.Facade.BountyAndSupply.AddSaltSilver(50);
                     Assert.AreEqual(160, boot.Driver.Facade.BountyAndSupply.SaltSilverBalance);
 
-                    // Load Slot1 via UI -> returns to Soundwell with 110 Salt-Silver.
+                    // Load Slot1 via UI -> returns to EchoWell with 110 Salt-Silver.
                     Assert.IsTrue(panel.TryClickLoad(RpgMapSaveSlotId.Slot1));
-                    Assert.AreEqual(RpgWorldMapId.Soundwell, boot.Driver.Facade.CurrentMapId);
+                    Assert.AreEqual(RpgWorldMapId.EchoWell, boot.Driver.Facade.CurrentMapId);
                     Assert.AreEqual(110, boot.Driver.Facade.BountyAndSupply.SaltSilverBalance);
                     Assert.IsTrue(panel.StatusText.Contains("已读取"));
 

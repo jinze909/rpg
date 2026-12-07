@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 
 namespace Rpg.Tests.Editor
@@ -80,8 +80,8 @@ namespace Rpg.Tests.Editor
                     foreach (var item in RpgMapBountyAndSupplyCatalog.GetCampSupplies())
                         flags[item.OwnedCountKey] = 0;
 
-                    const string gauzeKey = "rpg.return.world.supply.item.gauze";
-                    const string rationsKey = "rpg.return.world.supply.item.rations";
+                    const string gauzeKey = "rpg.world.supply.item.gauze";
+                    const string rationsKey = "rpg.world.supply.item.rations";
                     flags[gauzeKey] = int.MaxValue;
                     flags[rationsKey] = 2;
                     var snapshot = RpgMapSaveSnapshotSerializer.Capture(
@@ -114,10 +114,10 @@ namespace Rpg.Tests.Editor
         public void BuildDigest_IgnoresRepeatableAmbientZonesAndAdvancesToAdjacentRegionWhenDone()
         {
             using (var boot = new RpgMapSceneBootstrapper(
-                initialMapId: RpgWorldMapId.Soundwell,
+                initialMapId: RpgWorldMapId.EchoWell,
                 overrideTileSlices: new Sprite[] { null }))
             {
-                const RpgWorldMapId map = RpgWorldMapId.Soundwell;
+                const RpgWorldMapId map = RpgWorldMapId.EchoWell;
                 var facade = boot.Driver.Facade;
                 facade.Atmosphere.SetWeather(map, RpgMapWeatherKind.Clear);
                 Vector2 player = facade.Session.Host.PlayerPosition;
@@ -171,11 +171,11 @@ namespace Rpg.Tests.Editor
         public void BuildDigest_GuidesToUnfinishedRegionThroughCompletedTransitAndStopsWhenDone()
         {
             using (var boot = new RpgMapSceneBootstrapper(
-                initialMapId: RpgWorldMapId.Soundwell,
+                initialMapId: RpgWorldMapId.EchoWell,
                 overrideTileSlices: new Sprite[] { null }))
             {
                 var facade = boot.Driver.Facade;
-                facade.Atmosphere.SetWeather(RpgWorldMapId.Soundwell, RpgMapWeatherKind.Clear);
+                facade.Atmosphere.SetWeather(RpgWorldMapId.EchoWell, RpgMapWeatherKind.Clear);
                 var flags = new Dictionary<string, int>(StringComparer.Ordinal);
                 foreach (var entry in boot.Store)
                     flags[entry.Key] = entry.Value;
@@ -197,19 +197,19 @@ namespace Rpg.Tests.Editor
                 flags[remoteKey] = 0;
                 Vector2 player = facade.Session.Host.PlayerPosition;
                 var snapshot = RpgMapSaveSnapshotSerializer.Capture(
-                    RpgWorldMapId.Soundwell, player, flags, facade.Atmosphere);
+                    RpgWorldMapId.EchoWell, player, flags, facade.Atmosphere);
                 Assert.IsTrue(boot.TryImportSaveJson(RpgMapSaveSnapshotSerializer.Serialize(snapshot), out string error), error);
                 var remote = RpgMapCampfireJournalDigestService.BuildDigest(boot);
                 StringAssert.Contains("中转", remote.NextObjectiveHintZh);
                 StringAssert.Contains(RpgExpandedWorldScale.GetSpec(RpgWorldMapId.WhitewaterCrossing).DisplayNameZh,
                     remote.NextObjectiveHintZh);
-                StringAssert.Contains(RpgMapWorldAtlasPortalService.GetConnectedRegions(RpgWorldMapId.Soundwell)[0].RouteNameZh,
+                StringAssert.Contains(RpgMapWorldAtlasPortalService.GetConnectedRegions(RpgWorldMapId.EchoWell)[0].RouteNameZh,
                     remote.NextObjectiveHintZh);
                 Assert.AreEqual(0, boot.Store[remoteKey]);
 
                 flags[remoteKey] = 1;
                 snapshot = RpgMapSaveSnapshotSerializer.Capture(
-                    RpgWorldMapId.Soundwell, player, flags, facade.Atmosphere);
+                    RpgWorldMapId.EchoWell, player, flags, facade.Atmosphere);
                 Assert.IsTrue(boot.TryImportSaveJson(RpgMapSaveSnapshotSerializer.Serialize(snapshot), out error), error);
                 var done = RpgMapCampfireJournalDigestService.BuildDigest(boot);
                 StringAssert.Contains("四境暂无未探索野外目标", done.NextObjectiveHintZh);
@@ -221,7 +221,7 @@ namespace Rpg.Tests.Editor
         public void BuildDigest_SynthesizesLiveWorldStatePrioritizesHazardAndIncludesActiveSupplyBuffs()
         {
             using (var boot = new RpgMapSceneBootstrapper(
-                initialMapId: RpgWorldMapId.Soundwell,
+                initialMapId: RpgWorldMapId.EchoWell,
                 overrideTileSlices: new Sprite[] { null }))
             {
                 boot.Driver.Facade.BountyAndSupply.AddSaltSilver(120);
@@ -230,7 +230,7 @@ namespace Rpg.Tests.Editor
 
                 var supplyStore = new Dictionary<string, int>(StringComparer.Ordinal)
                 {
-                    ["rpg.return.world.supply.item.lamp_oil"] = 1
+                    ["rpg.world.supply.item.lamp_oil"] = 1
                 };
                 var useSvc = new RpgMapFieldSupplyUseService(
                     k => supplyStore.TryGetValue(k, out int v) ? v : 0,
@@ -238,11 +238,11 @@ namespace Rpg.Tests.Editor
                 Assert.IsTrue(useSvc.TryConsumeSupply("lamp_oil", 5f).Succeeded);
 
                 // Clear day -> suggests nearest undiscovered POI via Recon Scanner and reports readiness & pending camp provisioning.
-                boot.Driver.Facade.Atmosphere.SetWeather(RpgWorldMapId.Soundwell, RpgMapWeatherKind.Clear);
+                boot.Driver.Facade.Atmosphere.SetWeather(RpgWorldMapId.EchoWell, RpgMapWeatherKind.Clear);
                 RpgMapExpeditionDigest clearDigest =
                     RpgMapCampfireJournalDigestService.BuildDigest(boot, elapsedSeconds: 10f, supplyUseService: useSvc);
 
-                Assert.AreEqual(RpgWorldMapId.Soundwell, clearDigest.MapId);
+                Assert.AreEqual(RpgWorldMapId.EchoWell, clearDigest.MapId);
                 Assert.AreEqual(98, clearDigest.SaltSilverBalance); // 120 - 22 (lamp_oil)
                 Assert.AreEqual(1, clearDigest.TotalOwnedSupplyItems);
                 Assert.AreEqual(RpgMapTravelRiskLevel.Safe, clearDigest.TravelRiskLevel);
@@ -261,7 +261,7 @@ namespace Rpg.Tests.Editor
                 Assert.IsTrue(clearDigest.NextObjectiveHintZh.Contains("未探索目标"));
 
                 // GaleStorm -> prioritizes campfire rest advisory over field POI hint and flags hazardous region count.
-                boot.Driver.Facade.Atmosphere.SetWeather(RpgWorldMapId.Soundwell, RpgMapWeatherKind.GaleStorm);
+                boot.Driver.Facade.Atmosphere.SetWeather(RpgWorldMapId.EchoWell, RpgMapWeatherKind.GaleStorm);
                 RpgMapExpeditionDigest stormDigest =
                     RpgMapCampfireJournalDigestService.BuildDigest(boot, elapsedSeconds: 10f);
 
@@ -273,7 +273,7 @@ namespace Rpg.Tests.Editor
                 // Full auto-provisioning updates digest readiness summary to stocked.
                 boot.Driver.Facade.BountyAndSupply.AddSaltSilver(200);
                 RpgMapProvisioningReceipt receipt = RpgMapCampProvisioningService.ExecuteAutoProvisioning(
-                    boot, RpgWorldMapId.Soundwell, allowPartialIfUnderBudget: false, elapsedSeconds: 10f);
+                    boot, RpgWorldMapId.EchoWell, allowPartialIfUnderBudget: false, elapsedSeconds: 10f);
                 Assert.IsTrue(receipt.FullyProvisioned);
 
                 RpgMapExpeditionDigest stockedDigest =

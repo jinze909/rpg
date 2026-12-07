@@ -1,6 +1,6 @@
 using System.Reflection;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -148,7 +148,7 @@ namespace Rpg.Tests.Editor
                 Is.EqualTo(RpgLiveWorldAtmosphereBiome.MineAmberMotes));
             Assert.That(RpgLiveWorldAmbientFirefliesAndSeaMistOverhaul.ResolveBiome("LinchaoMemorialSquare"),
                 Is.EqualTo(RpgLiveWorldAtmosphereBiome.LinchaoEveningGlow));
-            Assert.That(RpgLiveWorldAmbientFirefliesAndSeaMistOverhaul.ResolveBiome("SoundwellHarbor"),
+            Assert.That(RpgLiveWorldAmbientFirefliesAndSeaMistOverhaul.ResolveBiome("EchoWellHarbor"),
                 Is.EqualTo(RpgLiveWorldAtmosphereBiome.HarborFireflyMist));
         }
     }

@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 
 namespace Rpg.Tests.Editor
@@ -10,7 +10,7 @@ namespace Rpg.Tests.Editor
     /// Four-region E2E regression tests for RpgMapLivingWorldService verifying
     /// read-only progress summaries, nearest unheard-rumor and uninspected-story-spot
     /// queries, first-hearing vs repeat-dialogue semantics, and full progressive drain
-    /// to zero across Soundwell, RedSaltHarbor, WhitewaterCrossing, and MineCamp.
+    /// to zero across EchoWell, RedSaltHarbor, WhitewaterCrossing, and MineCamp.
     /// </summary>
     public sealed class RpgMapFourRegionLivingWorldProgressE2ETests
     {

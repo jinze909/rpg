@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 
 namespace Rpg.Tests.Editor
@@ -98,7 +98,7 @@ namespace Rpg.Tests.Editor
         public void FullFlowVerifiesBoatTrialStoneCallbackRealZhengYuanAndPardonOnce()
         {
             var root = new GameObject("RC05 host pardon");
-            string previousLanguage = SoundwellUiLocalization.Language;
+            string previousLanguage = RpgUiLocalization.Language;
             var values = new Dictionary<string, int>();
             SeedM08RosterCasesAvailable(values);
             Func<string, int> read = Reader(values);
@@ -136,18 +136,18 @@ namespace Rpg.Tests.Editor
 
                 view.ProceedTalksButton.onClick.Invoke();
                 var canvas = view.Body.GetComponentInParent<Canvas>();
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 Assert.That(view.Body.text, Does.Contain("税吏：").And.Contain("招募人：").And.Contain("供给合同"));
                 Canvas.ForceUpdateCanvases();
                 Assert.That(view.Body.preferredHeight, Is.LessThanOrEqualTo(view.Body.rectTransform.rect.height + 1f));
-                SoundwellSmokeHost.CaptureStoryCanvas(canvas, "rc05-three-party-terms-zh");
+                EchoWellSmokeHost.CaptureStoryCanvas(canvas, "rc05-three-party-terms-zh");
 
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                 Assert.That(view.Body.text, Does.Contain("Hao Lie:").And.Contain("Tax officer:")
                     .And.Contain("Recruiter:").And.Contain("supply contract").And.Contain("hurts trade"));
                 Canvas.ForceUpdateCanvases();
                 Assert.That(view.Body.preferredHeight, Is.LessThanOrEqualTo(view.Body.rectTransform.rect.height + 1f));
-                SoundwellSmokeHost.CaptureStoryCanvas(canvas, "rc05-three-party-terms-en");
+                EchoWellSmokeHost.CaptureStoryCanvas(canvas, "rc05-three-party-terms-en");
                 Assert.That(RC05ThirdSquadFacts.TryRead(read, out RC05ThirdSquadRecord? notYetChosen), Is.True);
                 Assert.That(notYetChosen.HasValue, Is.False, "A valid empty save is not a resolved case.");
                 Assert.That(read(RC05ThirdSquadFacts.ResolutionKey), Is.Zero);
@@ -169,7 +169,7 @@ namespace Rpg.Tests.Editor
             {
                 duplicate?.Dispose();
                 host?.Dispose();
-                SoundwellUiLocalization.SetLanguage(previousLanguage);
+                RpgUiLocalization.SetLanguage(previousLanguage);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }
@@ -294,12 +294,12 @@ namespace Rpg.Tests.Editor
             SeedM08RosterCasesAvailable(values);
             Func<string, int> read = Reader(values);
             Action<string, int> write = (k, v) => values[k] = v;
-            string prevLang = SoundwellUiLocalization.Language;
+            string prevLang = RpgUiLocalization.Language;
             bool atMill = true;
             RC05ThirdSquadHost host = null;
             try
             {
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                 host = new RC05ThirdSquadHost(
                     root.transform, () => atMill, () => false, () => true,
                     () => false, () => false, () => false, read, write);
@@ -328,7 +328,7 @@ namespace Rpg.Tests.Editor
             finally
             {
                 host?.Dispose();
-                SoundwellUiLocalization.SetLanguage(prevLang);
+                RpgUiLocalization.SetLanguage(prevLang);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }

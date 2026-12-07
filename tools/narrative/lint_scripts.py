@@ -9,7 +9,7 @@
 
 规则：
     正文 = 文件中第一个以“## 实现注记”开头的标题之前的全部内容。
-    没有“## 实现注记”的文件，整个文件都按正文检查。
+    缺少“## 实现注记”的文件仍检查全部正文，但判定为违规。
     正文里不许出现：设计元话（只有……才、仅在……时、不凭空、不自动……）、
     反引号事实名、“[条件”、“M数字”式的设计术语（标题与链接除外）。
     规则句占比不得超过 12%。正文汉字数不得低于下限（默认 2000，可调）。
@@ -17,6 +17,7 @@
 退出码：有违规为 1，全部通过为 0，参数或输入错误为 2。
 """
 import argparse
+from collections import Counter
 import glob
 import os
 import re
@@ -38,7 +39,12 @@ COND_TAG = re.compile(r'\[条件|\[以下|\[仅')
 BACKTICK = re.compile(r'`[^`\n]+`')
 M_TERM = re.compile(r'M\d{2}|RC-\d{2}|ST-\d{2}')
 NOTES_HEAD = re.compile(r'^##\s*实现注记', re.M)
-DIALOGUE = re.compile(r'^\s*[^\s：:（(\[]{1,10}(（[^）]{0,20}）)?[：:]')
+# Stage directions may contain colons and exceed twenty characters.
+# Only a colon after the closing parenthesis starts speech.
+DIALOGUE = re.compile(
+    r'^\s*[^\s：:（(\[〔【，。！？；、…“”‘’]{1,10}'
+    r'(?:（[^）\n]*）|\([^)\n]*\))?[ \t]*[：:]'
+)
 
 
 def han(s):
@@ -87,6 +93,8 @@ def check(path, fact_ids, min_han):
     has_notes = bool(notes)
     probs = []
     n_han = han(body)
+    if not has_notes:
+        probs.append(('缺少实现注记', 1, ['## 实现注记']))
 
     meta_hits = [m.group(0) for m in META.finditer(narration)]
     if meta_hits:
@@ -120,12 +128,35 @@ def check(path, fact_ids, min_han):
     return n_han, has_notes, ratio, probs
 
 
+def require_complete_inventory(files, ap):
+    """The current Return v1.2 baseline has 29 named scenes."""
+    chapters = (
+        ['P0'] + ['M%02d' % i for i in range(17)]
+        + ['RC%02d' % i for i in range(1, 6)]
+        + ['ST%02d' % i for i in range(1, 7)]
+    )
+    expected = {'SCENE_SCRIPT_%s.md' % chapter for chapter in chapters}
+    counts = Counter(os.path.basename(path) for path in files)
+    missing = sorted(expected - counts.keys())
+    unexpected = sorted(counts.keys() - expected)
+    duplicates = sorted(name for name, count in counts.items() if count > 1)
+    problems = []
+    for label, names in (('缺少场景', missing), ('未知场景', unexpected),
+                         ('重复场景', duplicates)):
+        if names:
+            problems.append(label + '：' + ', '.join(names))
+    if problems:
+        ap.error('--require-complete：' + '；'.join(problems))
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('target')
     ap.add_argument('--facts', help='用于核验注记中事实名的登记表')
     ap.add_argument('--min-han', type=int, default=2000, help='主线正文下限')
     ap.add_argument('--min-han-side', type=int, default=1500, help='RC/ST 正文下限')
+    ap.add_argument('--require-complete', action='store_true',
+                    help='要求归来 v1.2 的全部 29 份场景稿各出现一次')
     a = ap.parse_args()
 
     if os.path.isdir(a.target):
@@ -133,7 +164,11 @@ def main():
         if not files:
             ap.error('目录中未找到 SCENE_SCRIPT_*.md：%s' % a.target)
     else:
+        if a.require_complete:
+            ap.error('--require-complete 需要场景稿目录')
         files = [a.target]
+    if a.require_complete:
+        require_complete_inventory(files, ap)
     try:
         ids = load_fact_ids(a.facts)
     except (OSError, ValueError) as err:

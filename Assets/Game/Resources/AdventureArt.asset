@@ -21,7 +21,7 @@ MonoBehaviour:
   BeastLunge: {fileID: 7332190319805709278, guid: cc82f6fcdc0d453ba78f0eae41129069, type: 3}
   BeastRecoil: {fileID: 7564629798761164416, guid: cc82f6fcdc0d453ba78f0eae41129069, type: 3}
   BeastStagger: {fileID: 1129763295014223119, guid: cc82f6fcdc0d453ba78f0eae41129069, type: 3}
-  SoundwellTiles:
+  EchoWellTiles:
   - {fileID: 2738850713735124592, guid: 1bf50391aab249bfb79fc647ee3a20a5, type: 3}
   - {fileID: -565195756877080199, guid: 1bf50391aab249bfb79fc647ee3a20a5, type: 3}
   - {fileID: 3507087137390465352, guid: 1bf50391aab249bfb79fc647ee3a20a5, type: 3}

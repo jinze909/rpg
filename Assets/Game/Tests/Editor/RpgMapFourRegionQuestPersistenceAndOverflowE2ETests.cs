@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 
 namespace Rpg.Tests.Editor
 {
@@ -9,7 +9,7 @@ namespace Rpg.Tests.Editor
     /// Four-region E2E regression tests for RpgMapExplorationTracker verifying
     /// overflow-safe quest step saturation, non-positive delta rejection, save/load
     /// round-trip persistence across all landmark quests, and selective release of
-    /// completed quest tracking on load across Soundwell, RedSaltHarbor,
+    /// completed quest tracking on load across EchoWell, RedSaltHarbor,
     /// WhitewaterCrossing, and MineCamp.
     /// </summary>
     public sealed class RpgMapFourRegionQuestPersistenceAndOverflowE2ETests

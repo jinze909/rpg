@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 
 namespace Rpg.Tests.Editor
@@ -10,7 +10,7 @@ namespace Rpg.Tests.Editor
     /// Four-region E2E regression tests for RpgMapPlayModeController verifying
     /// that invalid re-initialization rejects undefined map IDs before tearing down
     /// the live session, menus, save slots, or save snapshot, and releases all native
-    /// Texture2D/Sprite assets cleanly across Soundwell, RedSaltHarbor,
+    /// Texture2D/Sprite assets cleanly across EchoWell, RedSaltHarbor,
     /// WhitewaterCrossing, and MineCamp.
     /// </summary>
     public sealed class RpgMapFourRegionPlayModeControllerInitGuardE2ETests

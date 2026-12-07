@@ -1,5 +1,5 @@
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 
 namespace Rpg.Tests.Editor
@@ -22,7 +22,7 @@ namespace Rpg.Tests.Editor
 
                 // Warm up one-time Unity UGUI/font/static sprite caches before taking the leak baseline.
                 driver.Initialize(
-                    overrideMap: RpgWorldMapId.Soundwell,
+                    overrideMap: RpgWorldMapId.EchoWell,
                     overrideTileSlices: new Sprite[] { null });
                 driver.SwitchMap(RpgWorldMapId.RedSaltHarbor);
                 driver.Shutdown();
@@ -31,7 +31,7 @@ namespace Rpg.Tests.Editor
                 int spriteBefore = Resources.FindObjectsOfTypeAll<Sprite>().Length;
 
                 driver.Initialize(
-                    overrideMap: RpgWorldMapId.Soundwell,
+                    overrideMap: RpgWorldMapId.EchoWell,
                     overrideTileSlices: new Sprite[] { null });
 
                 Assert.IsTrue(driver.IsInitialized);

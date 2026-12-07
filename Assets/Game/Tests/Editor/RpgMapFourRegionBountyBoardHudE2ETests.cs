@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 
 namespace Rpg.Tests.Editor
@@ -9,7 +9,7 @@ namespace Rpg.Tests.Editor
     /// Four-region E2E regression tests for RpgMapBountyBoardHudPanel covering
     /// ActiveMap/AllRegions scope switching, claimable Salt-Silver summary readouts,
     /// ancestor CanvasGroup input lockout/recovery, idempotent bounty settlement, and
-    /// zero native Sprite leaks across Soundwell, RedSaltHarbor, WhitewaterCrossing,
+    /// zero native Sprite leaks across EchoWell, RedSaltHarbor, WhitewaterCrossing,
     /// and MineCamp.
     /// </summary>
     public sealed class RpgMapFourRegionBountyBoardHudE2ETests

@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -12,7 +12,7 @@ namespace Rpg.Tests.Editor
         [Test]
         public void ExpeditionMilestonesHudPanel_AllFourRegions_UnclaimedFilterButtonChangesRowsWithoutPayingRewards()
         {
-            var font = Resources.Load<Font>("Soundwell/Fonts/SoundwellChinese");
+            var font = Resources.Load<Font>("Fonts/RpgCjk");
             Assert.IsNotNull(font);
             foreach (var spec in RpgExpandedWorldScale.AllSpecs)
             {
@@ -70,14 +70,14 @@ namespace Rpg.Tests.Editor
                         Canvas.ForceUpdateCanvases();
                         Assert.GreaterOrEqual(label.rectTransform.rect.width + 1f, label.preferredWidth);
                         Assert.GreaterOrEqual(label.rectTransform.rect.height + 1f, label.preferredHeight);
-                        SoundwellSmokeHost.CaptureStoryCanvas(canvas, "map-milestones-filter-" + spec.MapId + "-unclaimed-zh");
+                        EchoWellSmokeHost.CaptureStoryCanvas(canvas, "map-milestones-filter-" + spec.MapId + "-unclaimed-zh");
                         filter.onClick.Invoke();
                         Assert.IsFalse(panel.UnclaimedOnly);
                         Assert.AreEqual(8, panel.DisplayedMilestoneRowCount);
                         Assert.AreEqual("显示：全部", label.text);
                         Assert.AreEqual(paidWrites, writes);
                         Assert.AreEqual(initialSilver + 300, supply.SaltSilverBalance);
-                        SoundwellSmokeHost.CaptureStoryCanvas(canvas, "map-milestones-filter-" + spec.MapId + "-all-zh");
+                        EchoWellSmokeHost.CaptureStoryCanvas(canvas, "map-milestones-filter-" + spec.MapId + "-all-zh");
                         boot.Dispose();
                         filter.onClick.Invoke();
                         Assert.IsFalse(panel.UnclaimedOnly);
@@ -156,7 +156,7 @@ namespace Rpg.Tests.Editor
         {
             var root = new GameObject("ExpeditionDisabledCanvasRoot");
             var store = new Dictionary<string, int>(StringComparer.Ordinal);
-            const string claimKey = "rpg.return.world.milestone.four_regions_sworn";
+            const string claimKey = "rpg.world.milestone.four_regions_sworn";
             try
             {
                 foreach (RpgExpandedMapSpec spec in RpgExpandedWorldScale.AllSpecs)
@@ -174,7 +174,7 @@ namespace Rpg.Tests.Editor
                 }
 
                 using (var boot = new RpgMapSceneBootstrapper(
-                    initialMapId: RpgWorldMapId.Soundwell,
+                    initialMapId: RpgWorldMapId.EchoWell,
                     overrideTileSlices: new Sprite[] { null }))
                 using (var panel = new RpgMapExpeditionMilestonesHudPanel(root.transform, boot, Read, Write))
                 {
@@ -232,11 +232,11 @@ namespace Rpg.Tests.Editor
         {
             var root = new GameObject("ExpeditionClaimSaveRoot");
             var ctrl = root.AddComponent<RpgMapPlayModeController>();
-            const string claimKey = "rpg.return.world.milestone.four_regions_sworn";
+            const string claimKey = "rpg.world.milestone.four_regions_sworn";
             try
             {
                 ctrl.Initialize(
-                    overrideMap: RpgWorldMapId.Soundwell,
+                    overrideMap: RpgWorldMapId.EchoWell,
                     saveStorage: new RpgMapInMemorySaveSlotStorage(),
                     overrideTileSlices: new Sprite[] { null });
                 var boot = ctrl.Bootstrapper;
@@ -268,7 +268,7 @@ namespace Rpg.Tests.Editor
                 // A new controller/panel reading the claimed save must not pay it again.
                 ctrl.Shutdown();
                 ctrl.Initialize(
-                    overrideMap: RpgWorldMapId.Soundwell,
+                    overrideMap: RpgWorldMapId.EchoWell,
                     saveStorage: new RpgMapInMemorySaveSlotStorage(),
                     overrideTileSlices: new Sprite[] { null });
                 boot = ctrl.Bootstrapper;
@@ -305,7 +305,7 @@ namespace Rpg.Tests.Editor
 
                 int writes = 0;
                 using (var boot = new RpgMapSceneBootstrapper(
-                    initialMapId: RpgWorldMapId.Soundwell,
+                    initialMapId: RpgWorldMapId.EchoWell,
                     overrideTileSlices: new Sprite[] { null }))
                 {
                     int initialSilver = boot.Driver.Facade.BountyAndSupply.SaltSilverBalance;
@@ -396,7 +396,7 @@ namespace Rpg.Tests.Editor
             {
                 // Warm up one-time UGUI/font caches before steady-state leak baseline.
                 using (var warmupBoot = new RpgMapSceneBootstrapper(
-                    initialMapId: RpgWorldMapId.Soundwell,
+                    initialMapId: RpgWorldMapId.EchoWell,
                     overrideTileSlices: new Sprite[] { null }))
                 using (var warmupPanel = new RpgMapExpeditionMilestonesHudPanel(root.transform, warmupBoot))
                 {
@@ -410,7 +410,7 @@ namespace Rpg.Tests.Editor
                 var externalStore = new Dictionary<string, int>(StringComparer.Ordinal);
 
                 using (var boot = new RpgMapSceneBootstrapper(
-                    initialMapId: RpgWorldMapId.Soundwell,
+                    initialMapId: RpgWorldMapId.EchoWell,
                     overrideTileSlices: new Sprite[] { null }))
                 using (var panel = new RpgMapExpeditionMilestonesHudPanel(
                     root.transform,

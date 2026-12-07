@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -82,11 +82,11 @@ namespace Rpg.Tests.Editor
             SeedCompletedCrossing(values);
             Func<string, int> read = Reader(values);
             Action<string, int> write = (key, value) => values[key] = value;
-            string previousLanguage = SoundwellUiLocalization.Language;
+            string previousLanguage = RpgUiLocalization.Language;
             M05LandingCheckView view = null;
             try
             {
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                 int confirmations = 0;
                 var report = new M05LandingReport(3, 10, true, true);
                 view = new M05LandingCheckView(root.transform, report, confirmed =>
@@ -111,7 +111,7 @@ namespace Rpg.Tests.Editor
             finally
             {
                 view?.Dispose();
-                SoundwellUiLocalization.SetLanguage(previousLanguage);
+                RpgUiLocalization.SetLanguage(previousLanguage);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }
@@ -120,7 +120,7 @@ namespace Rpg.Tests.Editor
         public void DelayedTenderDisplaysZeroUsableBerthsAndRefusesInflatedReports()
         {
             var root = new GameObject("M05 landing check zero capacity");
-            string previousLanguage = SoundwellUiLocalization.Language;
+            string previousLanguage = RpgUiLocalization.Language;
             M05LandingCheckView view = null;
             try
             {
@@ -134,7 +134,7 @@ namespace Rpg.Tests.Editor
                     new M05LandingCheckView(root.transform,
                         new M05LandingReport(0, 0, false, false), _ => { }));
 
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 view = new M05LandingCheckView(root.transform,
                     new M05LandingReport(2, 0, false, false), _ => { });
                 Assert.That(view.Summary.text, Does.Contain("实到船员：2"));
@@ -144,7 +144,7 @@ namespace Rpg.Tests.Editor
             finally
             {
                 view?.Dispose();
-                SoundwellUiLocalization.SetLanguage(previousLanguage);
+                RpgUiLocalization.SetLanguage(previousLanguage);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }
@@ -153,21 +153,21 @@ namespace Rpg.Tests.Editor
         public void BottomPanelStaysInSafeRegionAndSupportsLocaleAndAspectSwitches()
         {
             var root = new GameObject("M05 landing check layout");
-            string previousLanguage = SoundwellUiLocalization.Language;
+            string previousLanguage = RpgUiLocalization.Language;
             M05LandingCheckView view = null;
             try
             {
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                 view = new M05LandingCheckView(root.transform,
                     new M05LandingReport(4, 8, true, true), _ => { });
                 Assert.That(view.Panel.anchorMin.y, Is.EqualTo(0f));
                 Assert.That(view.Panel.anchorMax.y, Is.EqualTo(0f));
                 Assert.That(view.Panel.sizeDelta.y, Is.LessThan(220f));
                 Assert.That(view.Panel.sizeDelta.x,
-                    Is.LessThan(SoundwellUiTheme.ReferenceWidth));
+                    Is.LessThan(RpgUiTheme.ReferenceWidth));
                 Assert.That(view.ConfirmButton.name, Is.EqualTo("M05 landing confirm"));
 
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 Assert.That(view.Summary.text, Does.Contain("当前可用接应舱位：8"));
                 foreach (float aspect in new[] { 9f / 16f, 16f / 9f, 32f / 9f })
                     Assert.DoesNotThrow(() => view.LayoutForViewportAspect(aspect));
@@ -176,7 +176,7 @@ namespace Rpg.Tests.Editor
             finally
             {
                 view?.Dispose();
-                SoundwellUiLocalization.SetLanguage(previousLanguage);
+                RpgUiLocalization.SetLanguage(previousLanguage);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }

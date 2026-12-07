@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 
 namespace Rpg.Tests.Editor
@@ -55,14 +55,14 @@ namespace Rpg.Tests.Editor
             var seen = new HashSet<string>(StringComparer.Ordinal);
             var issues = new List<RpgMapValidationIssue>();
 
-            RpgMapIntegrityValidator.ValidateMakinomKeyHygiene("Soundwell", "   ", seen, issues);
+            RpgMapIntegrityValidator.ValidateMakinomKeyHygiene("EchoWell", "   ", seen, issues);
             Assert.IsTrue(issues.Exists(i => i.RuleId == "KEY-EMPTY"));
 
             issues.Clear();
             RpgMapIntegrityValidator.ValidateMakinomKeyHygiene("RedSaltHarbor", "custom.other.key", seen, issues);
             Assert.IsTrue(issues.Exists(i => i.RuleId == "KEY-PREFIX"));
 
-            foreach (string reserved in new[] { "rpg.return.m00.flag", "rpg.return.st01.flag", "rpg.return.rc05.flag" })
+            foreach (string reserved in new[] { "rpg.story.m00.flag", "rpg.story.st01.flag", "rpg.story.rc05.flag" })
             {
                 issues.Clear();
                 RpgMapIntegrityValidator.ValidateMakinomKeyHygiene("MineCamp", reserved, seen, issues);
@@ -70,17 +70,17 @@ namespace Rpg.Tests.Editor
             }
 
             issues.Clear();
-            const string validKey = "rpg.return.world.integrity.e2e.sample";
+            const string validKey = "rpg.world.integrity.e2e.sample";
             RpgMapIntegrityValidator.ValidateMakinomKeyHygiene("WhitewaterCrossing", validKey, seen, issues);
             Assert.IsEmpty(issues);
 
             RpgMapIntegrityValidator.ValidateMakinomKeyHygiene("WhitewaterCrossing", validKey, seen, issues);
             Assert.IsTrue(issues.Exists(i => i.RuleId == "KEY-DUP"));
 
-            var withTile = new RpgMapValidationIssue("Soundwell", "TEST-RULE", "msg", new Vector2Int(12, 34));
-            var withoutTile = new RpgMapValidationIssue("Soundwell", "TEST-RULE", "msg");
+            var withTile = new RpgMapValidationIssue("EchoWell", "TEST-RULE", "msg", new Vector2Int(12, 34));
+            var withoutTile = new RpgMapValidationIssue("EchoWell", "TEST-RULE", "msg");
             StringAssert.Contains("(12,34)", withTile.ToString());
-            Assert.AreEqual("[Soundwell][TEST-RULE] msg", withoutTile.ToString());
+            Assert.AreEqual("[EchoWell][TEST-RULE] msg", withoutTile.ToString());
         }
     }
 }

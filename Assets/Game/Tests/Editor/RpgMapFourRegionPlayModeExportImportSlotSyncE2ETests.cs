@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 
 namespace Rpg.Tests.Editor
@@ -62,9 +62,9 @@ namespace Rpg.Tests.Editor
                 }
 
                 // 2. Second session booted on another map: verify both raw TryImportSaveJson and Slot2 restore identically.
-                RpgWorldMapId otherMap = spec.MapId == RpgWorldMapId.Soundwell
+                RpgWorldMapId otherMap = spec.MapId == RpgWorldMapId.EchoWell
                     ? RpgWorldMapId.RedSaltHarbor
-                    : RpgWorldMapId.Soundwell;
+                    : RpgWorldMapId.EchoWell;
                 var secondHost = new GameObject("FourRegionExportImportSecond_" + spec.MapId);
                 var secondCtrl = secondHost.AddComponent<RpgMapPlayModeController>();
                 try

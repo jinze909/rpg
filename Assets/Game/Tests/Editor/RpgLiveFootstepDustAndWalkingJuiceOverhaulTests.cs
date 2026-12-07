@@ -1,5 +1,5 @@
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 
 namespace Rpg.Tests.Editor
@@ -37,7 +37,7 @@ namespace Rpg.Tests.Editor
             leader.transform.SetParent(trial.transform);
             try
             {
-                var settings = SoundwellPartyConfig.Load();
+                var settings = EchoWellPartyConfig.Load();
                 var mover = trial.AddComponent<PartyMovement2D>();
                 mover.Configure(leader.transform, settings);
                 var formation = trial.AddComponent<PartyFormationFollower>();
@@ -72,9 +72,9 @@ namespace Rpg.Tests.Editor
                 RpgLiveFootstepDustAndWalkingJuiceOverhaul.AttachEmitter(actorGo);
 
                 var emitter = actorGo.GetComponent<RpgLiveActorFootstepDustEmitter>();
-                Assert.That(emitter.EvaluateMovement(new Vector3(0.30f, 0f, 0f), "SoundwellHarbor"), Is.Null);
+                Assert.That(emitter.EvaluateMovement(new Vector3(0.30f, 0f, 0f), "EchoWellHarbor"), Is.Null);
 
-                puff = emitter.EvaluateMovement(new Vector3(0.65f, 0f, 0f), "SoundwellHarbor");
+                puff = emitter.EvaluateMovement(new Vector3(0.65f, 0f, 0f), "EchoWellHarbor");
                 Assert.That(puff, Is.Not.Null);
                 Assert.That(emitter.EmittedCount, Is.EqualTo(1));
 
@@ -175,7 +175,7 @@ namespace Rpg.Tests.Editor
                 Is.EqualTo(RpgLiveDustSurfaceTint.MineLimestoneDust));
             Assert.That(RpgLiveFootstepDustAndWalkingJuiceOverhaul.ResolveSurfaceTint("LinchaoMemorialSquare"),
                 Is.EqualTo(RpgLiveDustSurfaceTint.LinchaoCobble));
-            Assert.That(RpgLiveFootstepDustAndWalkingJuiceOverhaul.ResolveSurfaceTint("SoundwellHarbor"),
+            Assert.That(RpgLiveFootstepDustAndWalkingJuiceOverhaul.ResolveSurfaceTint("EchoWellHarbor"),
                 Is.EqualTo(RpgLiveDustSurfaceTint.HarborMistStone));
         }
     }

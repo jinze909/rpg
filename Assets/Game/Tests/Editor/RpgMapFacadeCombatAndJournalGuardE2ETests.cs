@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 
 namespace Rpg.Tests.Editor
@@ -16,7 +16,7 @@ namespace Rpg.Tests.Editor
             {
                 // Warm up one-time UGUI/font caches before steady-state leak baseline.
                 using (var warmup = new RpgMapGrandRuntimeFacade(
-                    root.transform, RpgWorldMapId.Soundwell,
+                    root.transform, RpgWorldMapId.EchoWell,
                     streamingRadiusChunks: 1,
                     overrideTileSlices: new Sprite[] { null }))
                 {
@@ -33,7 +33,7 @@ namespace Rpg.Tests.Editor
                 Action<string, int> write = (k, v) => store[k] = v;
 
                 using (var facade = new RpgMapGrandRuntimeFacade(
-                    root.transform, RpgWorldMapId.Soundwell,
+                    root.transform, RpgWorldMapId.EchoWell,
                     getInt: read,
                     setInt: write,
                     onToast: (title, body) => toasts.Add(title + ":" + body),

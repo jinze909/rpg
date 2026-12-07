@@ -1,6 +1,6 @@
 using System;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 
 namespace Rpg.Tests.Editor
@@ -15,7 +15,7 @@ namespace Rpg.Tests.Editor
             {
                 // Warm up one-time UGUI/font caches before steady-state leak baseline.
                 using (var warmupBoot = new RpgMapSceneBootstrapper(
-                    initialMapId: RpgWorldMapId.Soundwell,
+                    initialMapId: RpgWorldMapId.EchoWell,
                     overrideTileSlices: new Sprite[] { null }))
                 using (var warmupWeather = new RpgMapWeatherAdvisoryHudBadge(root.transform, warmupBoot))
                 using (var warmupGazetteer = new RpgMapWorldGazetteerHudPanel(root.transform, warmupBoot))
@@ -32,7 +32,7 @@ namespace Rpg.Tests.Editor
                 int spriteBefore = Resources.FindObjectsOfTypeAll<Sprite>().Length;
 
                 using (var boot = new RpgMapSceneBootstrapper(
-                    initialMapId: RpgWorldMapId.Soundwell,
+                    initialMapId: RpgWorldMapId.EchoWell,
                     overrideTileSlices: new Sprite[] { null }))
                 using (var weatherBadge = new RpgMapWeatherAdvisoryHudBadge(root.transform, boot))
                 using (var gazetteer = new RpgMapWorldGazetteerHudPanel(root.transform, boot))
@@ -42,7 +42,7 @@ namespace Rpg.Tests.Editor
                     // Start at 09:00. The 120-minute first leg then arrives at
                     // 11:00 in the same 180-minute weather slot. Otherwise the
                     // automatic regional forecast legitimately changes at 09:00.
-                    facade.Atmosphere.AdvanceRealSeconds(30f, RpgWorldMapId.Soundwell);
+                    facade.Atmosphere.AdvanceRealSeconds(30f, RpgWorldMapId.EchoWell);
                     Assert.AreEqual(540f, facade.Atmosphere.TimeOfDayMinutes, 0.01f);
                     foreach (RpgWorldMapId map in Enum.GetValues(typeof(RpgWorldMapId)))
                     {

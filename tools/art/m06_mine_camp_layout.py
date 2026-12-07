@@ -2,7 +2,7 @@
 
 Run:  python3 tools/art/m06_mine_camp_layout.py [--preview out.png]
 
-Writes Assets/Game/Soundwell/M06MineCampDressing.cs, which
+Writes Assets/Game/Runtime/Story/Main/M06/M06MineCampDressing.cs, which
 M06MineCampMapLayout.Build() applies after carving its rooms, corridors,
 pillars, drains and torches. The dressing furnishes the camp with the
 Old Guard dusk atlas (Resources/World/OldGuardCamp): lean-to shelters for
@@ -10,7 +10,7 @@ the shift bunks, crate stacks and chart crates for the supply stacks, the
 escort schedule table and a guard tent at the checkpost, cookfires,
 braziers, lantern posts, banner poles, laundry lines, sacks and barrels,
 and evacuation tents in the upper gallery. A decor footprint blocks its
-tiles (SoundwellTileKind.Footprint, drawn like plain floor).
+tiles (RpgTileKind.Footprint, drawn like plain floor).
 
 This script ports M06MineCampMapLayout.Build() (keep the two in step) and
 checks what the M06 scene and its tests rely on: every trigger, light,
@@ -28,7 +28,7 @@ from collections import deque
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-OUT_CS = ROOT / "Assets/Game/Soundwell/M06MineCampDressing.cs"
+OUT_CS = ROOT / "Assets/Game/Runtime/Story/Main/M06/M06MineCampDressing.cs"
 SKIN = ROOT / "Assets/Game/Resources/World/Skins/underground_skin"
 ATLAS = ROOT / "Assets/Game/Resources/World/OldGuardCamp/oldguard_dusk"
 
@@ -278,7 +278,7 @@ def emit_csharp():
 // </auto-generated>
 using System.Collections.Generic;
 
-namespace Rpg.Soundwell
+namespace Rpg.Runtime
 {{
     /// <summary>
     /// The M06 mine camp's furnishings (Old Guard dusk atlas): shelters on
@@ -289,18 +289,18 @@ namespace Rpg.Soundwell
     /// </summary>
     internal static class M06MineCampDressing
     {{
-        internal static void Apply(SoundwellTileKind[,] t, List<RpgMapDecor> decor)
+        internal static void Apply(RpgTileKind[,] t, List<RpgMapDecor> decor)
         {{
 {body}
         }}
 
-        private static void Decor(SoundwellTileKind[,] t, List<RpgMapDecor> decor,
+        private static void Decor(RpgTileKind[,] t, List<RpgMapDecor> decor,
             string sprite, int x, int y, int width, int height)
         {{
             decor.Add(new RpgMapDecor(sprite, x, y, width, height));
             for (int fx = x; fx < x + width; fx++)
                 for (int fy = y; fy < y + height; fy++)
-                    t[fx, fy] = SoundwellTileKind.Footprint;
+                    t[fx, fy] = RpgTileKind.Footprint;
         }}
     }}
 }}

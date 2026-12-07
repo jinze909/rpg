@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 
 namespace Rpg.Tests.Editor
@@ -18,7 +18,7 @@ namespace Rpg.Tests.Editor
             {
                 // Warm up one-time UGUI/font caches across all tested tabs before steady-state leak baseline.
                 ctrl.Initialize(
-                    overrideMap: RpgWorldMapId.Soundwell,
+                    overrideMap: RpgWorldMapId.EchoWell,
                     saveStorage: new RpgMapInMemorySaveSlotStorage(),
                     overrideTileSlices: new Sprite[] { null });
                 using (var warmupDanger = new RpgMapDangerTacticalBriefHudPanel(panelRoot.transform, ctrl.Bootstrapper))
@@ -45,7 +45,7 @@ namespace Rpg.Tests.Editor
 
                 DateTime clock = new DateTime(2026, 11, 26, 6, 30, 0, DateTimeKind.Utc);
                 ctrl.Initialize(
-                    overrideMap: RpgWorldMapId.Soundwell,
+                    overrideMap: RpgWorldMapId.EchoWell,
                     saveStorage: new RpgMapInMemorySaveSlotStorage(),
                     utcNowProvider: () => clock,
                     overrideTileSlices: new Sprite[] { null });
@@ -80,7 +80,7 @@ namespace Rpg.Tests.Editor
                 using (var cartoPanel = new RpgMapCartographyReputationHudPanel(panelRoot.transform, ctrl.Bootstrapper))
                 {
                     Assert.IsTrue(cartoPanel.Show(), "CartographyReputationHudPanel.Show failed.");
-                    Assert.AreEqual(RpgWorldMapId.Soundwell, cartoPanel.SelectedMapId);
+                    Assert.AreEqual(RpgWorldMapId.EchoWell, cartoPanel.SelectedMapId);
                     Assert.AreEqual(RpgWorldMapId.RedSaltHarbor, cartoPanel.LastWorldReputationOverview.HighestStandingMapId);
                     StringAssert.Contains("【四境声望总览】", cartoPanel.WorldReputationSummaryZh);
                     StringAssert.Contains("【四境声望总览】", cartoPanel.SummaryText);
@@ -102,7 +102,7 @@ namespace Rpg.Tests.Editor
                     Assert.IsFalse(string.IsNullOrEmpty(rumorPanel.NearestUndiscoveredLabelZh));
 
                     IReadOnlyList<RpgFieldNpcDef> npcs =
-                        RpgMapLivingWorldCatalog.GetFieldNpcs(RpgWorldMapId.Soundwell);
+                        RpgMapLivingWorldCatalog.GetFieldNpcs(RpgWorldMapId.EchoWell);
                     RpgFieldNpcDef firstNpc = npcs[0];
                     Assert.IsTrue(facade.ActivityDirector.LivingWorld.TryTalkToNearbyNpc(
                         new Vector2(firstNpc.Tile.x + 0.5f, firstNpc.Tile.y + 0.5f),

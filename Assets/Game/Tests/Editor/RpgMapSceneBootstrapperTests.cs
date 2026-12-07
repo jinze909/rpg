@@ -1,5 +1,5 @@
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 
 namespace Rpg.Tests.Editor
@@ -10,7 +10,7 @@ namespace Rpg.Tests.Editor
         public void SameMapLoadRollsBackDiscoveryAndEncounterState()
         {
             using (var boot = new RpgMapSceneBootstrapper(
-                initialMapId: RpgWorldMapId.Soundwell,
+                initialMapId: RpgWorldMapId.EchoWell,
                 overrideTileSlices: new Sprite[] { null }))
             {
                 var host = boot.Driver.Facade.Session.Host;
@@ -55,7 +55,7 @@ namespace Rpg.Tests.Editor
         public void FogCoverageSurvivesRegionTravelAndSaveLoadRollsBackLaterExploration()
         {
             using (var boot = new RpgMapSceneBootstrapper(
-                initialMapId: RpgWorldMapId.Soundwell,
+                initialMapId: RpgWorldMapId.EchoWell,
                 overrideTileSlices: new Sprite[] { null }))
             {
                 var facade = boot.Driver.Facade;
@@ -76,7 +76,7 @@ namespace Rpg.Tests.Editor
                 Assert.IsTrue(facade.DistrictTracker.IsChunkVisited(21, 20));
 
                 Assert.IsTrue(boot.SwitchMap(RpgWorldMapId.RedSaltHarbor));
-                Assert.IsTrue(boot.SwitchMap(RpgWorldMapId.Soundwell));
+                Assert.IsTrue(boot.SwitchMap(RpgWorldMapId.EchoWell));
                 Assert.AreEqual(visited, facade.DistrictTracker.VisitedChunkCount);
                 Assert.IsTrue(facade.DistrictTracker.IsChunkVisited(21, 20));
 
@@ -106,7 +106,7 @@ namespace Rpg.Tests.Editor
                 Assert.IsTrue(boot.TryImportSaveJson(saved, out string err), err);
                 Assert.AreEqual(savedPosition, boot.Driver.Facade.Session.Host.PlayerPosition);
 
-                Assert.IsTrue(boot.SwitchMap(RpgWorldMapId.Soundwell));
+                Assert.IsTrue(boot.SwitchMap(RpgWorldMapId.EchoWell));
                 Assert.IsTrue(boot.TryImportSaveJson(saved, out err), err);
                 Assert.AreEqual(RpgWorldMapId.RedSaltHarbor, boot.Driver.Facade.CurrentMapId);
                 Assert.AreEqual(savedPosition, boot.Driver.Facade.Session.Host.PlayerPosition);
@@ -128,7 +128,7 @@ namespace Rpg.Tests.Editor
         {
             // Warm up one-time Unity UGUI/font caches before steady-state leak baseline.
             using (var warmup = new RpgMapSceneBootstrapper(
-                initialMapId: RpgWorldMapId.Soundwell,
+                initialMapId: RpgWorldMapId.EchoWell,
                 overrideTileSlices: new Sprite[] { null }))
             {
                 warmup.StepFrame(Vector2.right, 0.1f);
@@ -140,7 +140,7 @@ namespace Rpg.Tests.Editor
 
             string savedJson;
             using (var boot = new RpgMapSceneBootstrapper(
-                initialMapId: RpgWorldMapId.Soundwell,
+                initialMapId: RpgWorldMapId.EchoWell,
                 overrideTileSlices: new Sprite[] { null }))
             {
                 boot.StepFrame(Vector2.right, 0.25f);
@@ -153,9 +153,9 @@ namespace Rpg.Tests.Editor
                 Assert.IsFalse(string.IsNullOrEmpty(savedJson));
             }
 
-            // Restore into a fresh bootstrapper starting on Soundwell -> switches to RedSaltHarbor & restores wallet.
+            // Restore into a fresh bootstrapper starting on EchoWell -> switches to RedSaltHarbor & restores wallet.
             using (var restored = new RpgMapSceneBootstrapper(
-                initialMapId: RpgWorldMapId.Soundwell,
+                initialMapId: RpgWorldMapId.EchoWell,
                 overrideTileSlices: new Sprite[] { null }))
             {
                 Assert.IsTrue(restored.TryImportSaveJson(savedJson, out string err), err);

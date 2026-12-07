@@ -1,5 +1,5 @@
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -14,8 +14,8 @@ namespace Rpg.Tests.Editor
         [SetUp]
         public void SetUp()
         {
-            _previousLanguage = SoundwellUiLocalization.Language;
-            SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+            _previousLanguage = RpgUiLocalization.Language;
+            RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
             _host = new GameObject("TimeOfDayDialTestHost");
             _director = _host.AddComponent<RpgTimeOfDayDialDirector>();
         }
@@ -33,8 +33,8 @@ namespace Rpg.Tests.Editor
                 UnityEngine.Object.DestroyImmediate(_host);
             }
 
-            SoundwellUiLocalization.SetLanguage(
-                string.IsNullOrEmpty(_previousLanguage) ? SoundwellUiLocalization.Chinese : _previousLanguage);
+            RpgUiLocalization.SetLanguage(
+                string.IsNullOrEmpty(_previousLanguage) ? RpgUiLocalization.Chinese : _previousLanguage);
         }
 
         [Test]
@@ -69,7 +69,7 @@ namespace Rpg.Tests.Editor
         [Test]
         public void PhaseResolutionAndClockFormatting_WrapAndLocalizeCleanly()
         {
-            SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+            RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
             _director.ShowTime(330f, 1280f);
             Assert.That(_director.CurrentPhase, Is.EqualTo(TimeOfDayPhase.Dawn));
             Assert.That(_director.PhaseLabelText, Is.EqualTo("拂晓"));
@@ -80,7 +80,7 @@ namespace Rpg.Tests.Editor
             Assert.That(_director.PhaseLabelText, Is.EqualTo("三更"));
             Assert.That(_director.ClockLabelText, Is.EqualTo("23:45"));
 
-            SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+            RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
             _director.StepDial(0.05f, 1280f);
             Assert.That(_director.PhaseLabelText, Is.EqualTo("NIGHT"));
 

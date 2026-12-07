@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 
 namespace Rpg.Tests.Editor
@@ -144,12 +144,12 @@ namespace Rpg.Tests.Editor
             SeedVerifiedM08Winch(values);
             Func<string, int> read = Reader(values);
             Action<string, int> write = (k, v) => values[k] = v;
-            string language = SoundwellUiLocalization.Language;
+            string language = RpgUiLocalization.Language;
             M08FirstWorldNoticeHost host = null;
             M08FirstWorldNoticeHost duplicate = null;
             try
             {
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 host = new M08FirstWorldNoticeHost(root.transform, () => true, read, write);
                 Assert.That(host.TryOpen(), Is.True);
                 var view = host.ActiveView;
@@ -184,7 +184,7 @@ namespace Rpg.Tests.Editor
             {
                 duplicate?.Dispose();
                 host?.Dispose();
-                SoundwellUiLocalization.SetLanguage(language);
+                RpgUiLocalization.SetLanguage(language);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }
@@ -304,11 +304,11 @@ namespace Rpg.Tests.Editor
             SeedVerifiedM08Winch(values);
             Func<string, int> read = Reader(values);
             Action<string, int> write = (k, v) => values[k] = v;
-            string language = SoundwellUiLocalization.Language;
+            string language = RpgUiLocalization.Language;
             M08FirstWorldNoticeHost host = null;
             try
             {
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                 host = new M08FirstWorldNoticeHost(
                     root.transform, () => true, read, write);
                 Assert.That(host.TryOpen(), Is.True);
@@ -317,7 +317,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(view.CaseList.text, Does.Contain("Ding Yue"));
                 foreach (float aspect in new[] { 9f / 16f, 16f / 9f, 32f / 9f })
                     Assert.DoesNotThrow(() => view.LayoutForViewportAspect(aspect));
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 Assert.That(view.Notice.text, Does.Contain("祁雀"));
                 var button = view.AcknowledgeButton;
                 host.Dispose();
@@ -328,7 +328,7 @@ namespace Rpg.Tests.Editor
             finally
             {
                 host?.Dispose();
-                SoundwellUiLocalization.SetLanguage(language);
+                RpgUiLocalization.SetLanguage(language);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }

@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 
 namespace Rpg.Tests.Editor
@@ -34,11 +34,11 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
-        public void SoundwellExplorerRespectsWallsAndIronGateAndClampsCameraWithinBounds()
+        public void EchoWellExplorerRespectsWallsAndIronGateAndClampsCameraWithinBounds()
         {
-            SoundwellLargeMapLayout map = SoundwellLargeMapLayout.Build();
+            EchoWellLargeMapLayout map = EchoWellLargeMapLayout.Build();
             bool gateOpen = false;
-            var explorer = RpgLargeMapExplorerController.ForSoundwell(map, () => gateOpen);
+            var explorer = RpgLargeMapExplorerController.ForEchoWell(map, () => gateOpen);
 
             // Try walking straight north into the wall of EntryShaft; must stop inside room.
             for (int i = 0; i < 30; i++)
@@ -57,18 +57,18 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
-        public void SoundwellConnectorClearsPreviousZoneAndRestoresNextRoomOnEntry()
+        public void EchoWellConnectorClearsPreviousZoneAndRestoresNextRoomOnEntry()
         {
-            SoundwellLargeMapLayout map = SoundwellLargeMapLayout.Build();
-            var explorer = RpgLargeMapExplorerController.ForSoundwell(map, () => false);
+            EchoWellLargeMapLayout map = EchoWellLargeMapLayout.Build();
+            var explorer = RpgLargeMapExplorerController.ForEchoWell(map, () => false);
             var entered = new List<string>();
             explorer.ZoneEntered += zone => entered.Add(zone.Id);
 
             Assert.That(explorer.CurrentZone.HasValue, Is.True);
-            Assert.That(explorer.CurrentZone.Value.Id, Is.EqualTo("soundwell.entry"));
+            Assert.That(explorer.CurrentZone.Value.Id, Is.EqualTo("echo-well.entry"));
 
             // The carved link at (22,29) is walkable but belongs to no room.
-            // It should show the Soundwell fallback, not the previous room.
+            // It should show the EchoWell fallback, not the previous room.
             Assert.That(explorer.TryPlaceAtWalkableTile(new Vector2Int(22, 29)), Is.True);
             Assert.That(explorer.CurrentZone.HasValue, Is.False);
             Assert.That(entered, Is.Empty, "Restoring a position is not a live zone-entry event.");
@@ -77,8 +77,8 @@ namespace Rpg.Tests.Editor
             // real entry, rather than preserving the old room through the link.
             Assert.That(explorer.StepMovement(Vector2.right, 1f), Is.True);
             Assert.That(explorer.CurrentZone.HasValue, Is.True);
-            Assert.That(explorer.CurrentZone.Value.Id, Is.EqualTo("soundwell.central-hall"));
-            Assert.That(entered, Is.EqualTo(new[] { "soundwell.central-hall" }));
+            Assert.That(explorer.CurrentZone.Value.Id, Is.EqualTo("echo-well.central-hall"));
+            Assert.That(entered, Is.EqualTo(new[] { "echo-well.central-hall" }));
 
             // Returning to the connector also clears the chamber label.
             Assert.That(explorer.TryPlaceAtWalkableTile(new Vector2Int(22, 29)), Is.True);
@@ -88,8 +88,8 @@ namespace Rpg.Tests.Editor
         [Test]
         public void BlockedWallInputIsIdleButDiagonalInputStillSlidesAlongTheWall()
         {
-            SoundwellLargeMapLayout map = SoundwellLargeMapLayout.Build();
-            var explorer = RpgLargeMapExplorerController.ForSoundwell(map, () => false);
+            EchoWellLargeMapLayout map = EchoWellLargeMapLayout.Build();
+            var explorer = RpgLargeMapExplorerController.ForEchoWell(map, () => false);
 
             // The entry-shaft floor begins at x=4. The actor's 0.28-tile
             // footprint cannot cross the wall to the west from this tile.

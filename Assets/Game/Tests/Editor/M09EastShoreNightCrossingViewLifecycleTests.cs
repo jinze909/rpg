@@ -1,6 +1,6 @@
 using System;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 
 namespace Rpg.Tests.Editor
@@ -23,11 +23,11 @@ namespace Rpg.Tests.Editor
         public void InsufficientBerthsAreExplainedBeforeAndAfterConsentWithoutBoarding()
         {
             var root = new GameObject("M09 ferry full household");
-            string savedLanguage = SoundwellUiLocalization.Language;
+            string savedLanguage = RpgUiLocalization.Language;
             M09EastShoreNightCrossingView view = null;
             try
             {
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                 var session = new M09EastShoreNightCrossingSession(1);
                 int checks = 0;
                 view = new M09EastShoreNightCrossingView(
@@ -38,8 +38,8 @@ namespace Rpg.Tests.Editor
                 Assert.That(session.Stage, Is.EqualTo(M09NightCrossingStage.JettyRollCall));
                 Assert.That(view.Body.text, Does.Contain("Household: 3. Free berths: 1."));
                 Assert.That(view.Body.text, Does.Contain("Not enough berths"));
-                SoundwellSmokeHost.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(), "m09-ferry-berth-shortfall");
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                EchoWellSmokeHost.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(), "m09-ferry-berth-shortfall");
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 Assert.That(view.Body.text, Does.Contain("这班也只能记作待接"));
                 view.ListenOrProceedButton.onClick.Invoke();
                 Assert.That(session.Outcome, Is.EqualTo(M09RuiyaOutcome.Deferred));
@@ -51,7 +51,7 @@ namespace Rpg.Tests.Editor
             finally
             {
                 view?.Dispose();
-                SoundwellUiLocalization.SetLanguage(savedLanguage);
+                RpgUiLocalization.SetLanguage(savedLanguage);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }
@@ -60,11 +60,11 @@ namespace Rpg.Tests.Editor
         public void DestroyingCoreChildControlDetachesLocaleAndBlocksClicks()
         {
             var root = new GameObject("M09 night ferry partial teardown");
-            string savedLanguage = SoundwellUiLocalization.Language;
+            string savedLanguage = RpgUiLocalization.Language;
             M09EastShoreNightCrossingView view = null;
             try
             {
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                 var session = new M09EastShoreNightCrossingSession(3);
                 int deliveries = 0;
 
@@ -79,7 +79,7 @@ namespace Rpg.Tests.Editor
                 Assert.DoesNotThrow(() => view.ListenOrProceedButton.onClick.Invoke());
                 Assert.That(session.Stage, Is.EqualTo(M09NightCrossingStage.FogApproach));
                 Assert.DoesNotThrow(() =>
-                    SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese));
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese));
                 Assert.DoesNotThrow(() => view.Refresh());
                 Assert.DoesNotThrow(() => view.LayoutForViewportAspect(16f / 9f));
                 Assert.DoesNotThrow(() => view.Dispose());
@@ -88,7 +88,7 @@ namespace Rpg.Tests.Editor
             finally
             {
                 view?.Dispose();
-                SoundwellUiLocalization.SetLanguage(savedLanguage);
+                RpgUiLocalization.SetLanguage(savedLanguage);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }
@@ -236,11 +236,11 @@ namespace Rpg.Tests.Editor
         public void ThrowingOnCompletedAfterDisposingViewDoesNotResurrectView()
         {
             var root = new GameObject("M09 night ferry dispose-then-throw");
-            string savedLanguage = SoundwellUiLocalization.Language;
+            string savedLanguage = RpgUiLocalization.Language;
             M09EastShoreNightCrossingView view = null;
             try
             {
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                 var session = CompletedRescuedSession();
 
                 view = new M09EastShoreNightCrossingView(
@@ -255,12 +255,12 @@ namespace Rpg.Tests.Editor
                 Assert.That(view.IsDisposed, Is.True);
                 Assert.DoesNotThrow(() => view.Refresh());
                 Assert.DoesNotThrow(() =>
-                    SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese));
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese));
             }
             finally
             {
                 view?.Dispose();
-                SoundwellUiLocalization.SetLanguage(savedLanguage);
+                RpgUiLocalization.SetLanguage(savedLanguage);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }

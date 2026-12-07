@@ -3,7 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 using UnityEngine.TestTools;
 
@@ -22,7 +22,7 @@ namespace Rpg.Tests.Editor
 
         private static IEnumerator CaptureLetterHandoff()
         {
-            string previousLanguage = SoundwellUiLocalization.Language;
+            string previousLanguage = RpgUiLocalization.Language;
             var values = new Dictionary<string, int>();
             var root = new GameObject("M06 family letter handoff visual evidence root");
             M06PumpRoomReunionView view = null;
@@ -33,7 +33,7 @@ namespace Rpg.Tests.Editor
                     values.TryGetValue(key, out int value) ? value : 0;
                 Action<string, int> write = (key, value) => values[key] = value;
 
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 Assert.That(M06PumpRoomReunionSession.TryCreateFromSavedFacts(
                     read, write, out M06PumpRoomReunionSession session), Is.True);
                 view = new M06PumpRoomReunionView(root.transform, session, _ => { });
@@ -47,23 +47,23 @@ namespace Rpg.Tests.Editor
 
                 Canvas canvas = root.GetComponentsInChildren<Canvas>(true)
                     .Single(item => item.gameObject.name == "M06 pump room reunion canvas");
-                SoundwellSmokeHost.CaptureStoryCanvas(canvas, "m06-family-letter-handoff-zh");
+                EchoWellSmokeHost.CaptureStoryCanvas(canvas, "m06-family-letter-handoff-zh");
 
                 view.Pager.FinishAll();
                 view.TaoJiLetterButton.onClick.Invoke();
                 yield return null;
                 Assert.That(view.Body.text, Does.Contain("读了两遍"));
-                SoundwellSmokeHost.CaptureStoryCanvas(canvas, "m06-family-letter-handoff-progress-zh");
+                EchoWellSmokeHost.CaptureStoryCanvas(canvas, "m06-family-letter-handoff-progress-zh");
 
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                 yield return null;
                 Assert.That(view.Body.text, Does.Contain("reads it twice"));
-                SoundwellSmokeHost.CaptureStoryCanvas(canvas, "m06-family-letter-handoff-progress-en");
+                EchoWellSmokeHost.CaptureStoryCanvas(canvas, "m06-family-letter-handoff-progress-en");
             }
             finally
             {
                 view?.Dispose();
-                SoundwellUiLocalization.SetLanguage(previousLanguage);
+                RpgUiLocalization.SetLanguage(previousLanguage);
                 if (root != null)
                     UnityEngine.Object.Destroy(root);
             }
