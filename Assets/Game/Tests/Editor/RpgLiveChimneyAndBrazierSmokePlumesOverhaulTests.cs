@@ -80,6 +80,56 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void GeneratedFireEffectRenderersCannotConsumeSmokeEmitterSlots()
+        {
+            var hearth = new GameObject("OldGuard_Campfire", typeof(SpriteRenderer));
+            var campfireFx = new GameObject("Campfire effect host");
+            var tavernFx = new GameObject("Tavern effect host");
+            try
+            {
+                var source = hearth.GetComponent<SpriteRenderer>();
+                Assert.IsTrue(RpgLiveChimneyAndBrazierSmokePlumesOverhaul.IsSmokeSourceRenderer(source));
+                Assert.IsTrue(RpgLiveCampfireEmbersAndHearthGlowOverhaul.AttachEmberPool(
+                    hearth.transform, new Bounds(Vector3.zero, Vector3.one), emberCount: 3));
+
+                var campfire = campfireFx.AddComponent<RpgLiveCampfireEmberSmokeOverhaul>();
+                campfire.SetCampfireActive(true, Vector3.zero);
+                var tavern = tavernFx.AddComponent<RpgLiveTavernHearthFireflyMoteOverhaul>();
+                tavern.SetHearthGlowActive(true, Vector3.zero);
+
+                var pool = hearth.transform.Find(RpgLiveCampfireEmbersAndHearthGlowOverhaul.EmberContainerName);
+                foreach (var root in new[] { pool, campfireFx.transform, tavernFx.transform })
+                {
+                    var generated = root.GetComponentsInChildren<SpriteRenderer>(true);
+                    Assert.Greater(generated.Length, 0);
+                    foreach (var renderer in generated)
+                    {
+                        Assert.IsTrue(RpgLiveChimneyAndBrazierSmokePlumesOverhaul.MatchesSmokeSourceName(renderer.name),
+                            "Exercise the real generated names which would otherwise match the scanner.");
+                        // The source filter must reject even currently visible particles.
+                        renderer.enabled = true;
+                        Assert.IsFalse(RpgLiveChimneyAndBrazierSmokePlumesOverhaul.IsSmokeSourceRenderer(renderer),
+                            renderer.name + " is presentation, not a second smoke source.");
+                    }
+                }
+
+                Assert.IsTrue(RpgLiveChimneyAndBrazierSmokePlumesOverhaul.IsSmokeSourceRenderer(source),
+                    "Do not suppress the authored hearth itself.");
+                source.enabled = false;
+                Assert.IsFalse(RpgLiveChimneyAndBrazierSmokePlumesOverhaul.IsSmokeSourceRenderer(source));
+            }
+            finally
+            {
+                Object.DestroyImmediate(hearth);
+                Object.DestroyImmediate(campfireFx);
+                Object.DestroyImmediate(tavernFx);
+                RpgLiveCampfireEmbersAndHearthGlowOverhaul.ReleaseCachedSprites();
+                RpgLiveCampfireEmberSmokeOverhaul.ReleaseCachedSprites();
+                RpgLiveTavernHearthFireflyMoteOverhaul.ReleaseCachedSprites();
+            }
+        }
+
+        [Test]
         public void RegisterEmitter_AnimatesPuffsAndPausesDuringCombat()
         {
             var hostGo = new GameObject("TestSmokePlumesOverhaul");

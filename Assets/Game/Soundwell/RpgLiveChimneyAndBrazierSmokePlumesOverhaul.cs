@@ -367,6 +367,22 @@ namespace Rpg.Soundwell
             SetCombatPaused(directBattleActive);
         }
 
+        public static bool IsSmokeSourceRenderer(Renderer renderer)
+        {
+            if (renderer == null || !renderer.enabled || !renderer.gameObject.activeInHierarchy ||
+                renderer.transform is RectTransform || !MatchesSmokeSourceName(renderer.gameObject.name))
+            {
+                return false;
+            }
+
+            // Generated fire and smoke renderers are presentation, not authored
+            // sources. Their names also match the hearth/campfire keywords.
+            return renderer.GetComponentInParent<RpgLiveChimneyAndBrazierSmokePlumesOverhaul>(true) == null &&
+                renderer.GetComponentInParent<RpgLiveCampfireEmberZoneAnimator>(true) == null &&
+                renderer.GetComponentInParent<RpgLiveCampfireEmberSmokeOverhaul>(true) == null &&
+                renderer.GetComponentInParent<RpgLiveTavernHearthFireflyMoteOverhaul>(true) == null;
+        }
+
         private void ScanSceneForSmokeSources()
         {
             if (_emitters.Count >= MaxEmitters)
@@ -378,23 +394,7 @@ namespace Rpg.Soundwell
             for (int i = 0; i < renderers.Length && _emitters.Count < MaxEmitters; i++)
             {
                 var rend = renderers[i];
-                if (rend == null || !rend.enabled || !rend.gameObject.activeInHierarchy)
-                {
-                    continue;
-                }
-
-                // Recursion guard: never attach to our own pooled smoke sprites
-                if (rend.GetComponentInParent<RpgLiveChimneyAndBrazierSmokePlumesOverhaul>(true) != null)
-                {
-                    continue;
-                }
-
-                if (rend.transform is RectTransform)
-                {
-                    continue;
-                }
-
-                if (!MatchesSmokeSourceName(rend.gameObject.name))
+                if (!IsSmokeSourceRenderer(rend))
                 {
                     continue;
                 }
