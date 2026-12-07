@@ -6,8 +6,10 @@ namespace Rpg.Soundwell
     /// Live on-screen Unity 6 URP 2D ferry pier & bell-tower roofline atmosphere overhaul:
     /// renders a sunlit brass weathercock glint sparkle that flashes rhythmically at the spire
     /// peak, accompanied by 4 slow-drifting ivory sea-breeze cloud wisps quantized to the 1/16
-    /// pixel grid (FilterMode.Point). Dormant until activated; zero scene-wide Renderer scans; zero IMGUI.
+    /// pixel grid (FilterMode.Point). Dormant until activated; zero scene-wide Renderer scans; zero IMGUI;
+    /// automatically deactivates if a followed spire anchor Transform is disabled or destroyed.
     /// </summary>
+    [DisallowMultipleComponent]
     public sealed class RpgLiveFerryWeathercockGlintOverhaul : MonoBehaviour
     {
         public const float PixelsPerUnit = 16f;
@@ -23,6 +25,8 @@ namespace Rpg.Soundwell
         private SpriteRenderer _glintRenderer;
         private SpriteRenderer[] _wispRenderers;
 
+        private Transform _spireAnchor;
+        private bool _hasSpireAnchor;
         private Vector3 _spireTopWorld;
         private float _skyTimeSeconds;
         private bool _isSkyActive;
@@ -81,6 +85,12 @@ namespace Rpg.Soundwell
 
         private void Awake()
         {
+            if (Application.isPlaying && s_instance != null && s_instance != this)
+            {
+                Destroy(gameObject);
+                return;
+            }
+
             if (s_instance == null)
             {
                 s_instance = this;
@@ -105,16 +115,24 @@ namespace Rpg.Soundwell
             AdvanceSkyDrift(Time.deltaTime);
         }
 
+        public void ActivateOnTransform(Transform spireAnchor)
+        {
+            if (spireAnchor == null || !spireAnchor.gameObject.activeInHierarchy)
+            {
+                DeactivateWeathercockGlint();
+                return;
+            }
+
+            _spireAnchor = spireAnchor;
+            _hasSpireAnchor = true;
+            ActivateInternal(spireAnchor.position);
+        }
+
         public void ActivateWeathercockGlint(Vector3 spireTopWorld)
         {
-            EnsureVisuals();
-
-            _spireTopWorld = SnapToPixelGrid(spireTopWorld);
-            _skyTimeSeconds = 0f;
-            _isSkyActive = true;
-
-            SetRenderersEnabled(true);
-            ApplyFrameState(_skyTimeSeconds);
+            _spireAnchor = null;
+            _hasSpireAnchor = false;
+            ActivateInternal(spireTopWorld);
         }
 
         public void AdvanceSkyDrift(float deltaTime)
@@ -122,6 +140,17 @@ namespace Rpg.Soundwell
             if (!_isSkyActive)
             {
                 return;
+            }
+
+            if (_hasSpireAnchor)
+            {
+                if (_spireAnchor == null || !_spireAnchor.gameObject.activeInHierarchy)
+                {
+                    DeactivateWeathercockGlint();
+                    return;
+                }
+
+                _spireTopWorld = SnapToPixelGrid(_spireAnchor.position);
             }
 
             if (deltaTime > 0f)
@@ -136,6 +165,8 @@ namespace Rpg.Soundwell
         {
             _isSkyActive = false;
             _skyTimeSeconds = 0f;
+            _spireAnchor = null;
+            _hasSpireAnchor = false;
             SetRenderersEnabled(false);
         }
 
@@ -158,6 +189,18 @@ namespace Rpg.Soundwell
             DestroyObjectSafe(ref s_glintTexture);
             DestroyObjectSafe(ref s_wispSprite);
             DestroyObjectSafe(ref s_wispTexture);
+        }
+
+        private void ActivateInternal(Vector3 spireTopWorld)
+        {
+            EnsureVisuals();
+
+            _spireTopWorld = SnapToPixelGrid(spireTopWorld);
+            _skyTimeSeconds = 0f;
+            _isSkyActive = true;
+
+            SetRenderersEnabled(true);
+            ApplyFrameState(_skyTimeSeconds);
         }
 
         private void EnsureVisuals()
