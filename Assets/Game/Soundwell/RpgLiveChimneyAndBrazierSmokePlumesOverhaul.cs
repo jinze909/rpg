@@ -399,9 +399,7 @@ namespace Rpg.Soundwell
                 return false;
             }
 
-            Bounds bounds = renderer.bounds;
-            Vector3 topOffset = new Vector3(0f, Mathf.Max(0.25f, bounds.extents.y * 0.9f), 0f);
-            return RegisterEmitter(renderer.transform, topOffset, renderer);
+            return RegisterEmitter(renderer.transform, Vector3.zero, renderer);
         }
 
         private void ScanSceneForSmokeSources()
@@ -434,7 +432,16 @@ namespace Rpg.Soundwell
             {
                 var slot = _emitters[e];
                 bool sourceActive = slot.Source.gameObject.activeInHierarchy;
+                // Authored stage sprites use a feet/bottom pivot, not their bounds center.
+                // Re-read world bounds so a moved, scaled or animated prop keeps its plume
+                // above the visible roof. Explicit transform emitters retain their offset.
                 Vector3 basePos = slot.Source.position + slot.Offset;
+                if (slot.IsScanned)
+                {
+                    Bounds bounds = slot.ScannedRenderer.bounds;
+                    basePos.x = bounds.center.x;
+                    basePos.y = bounds.max.y;
+                }
 
                 for (int i = 0; i < slot.Puffs.Length; i++)
                 {
