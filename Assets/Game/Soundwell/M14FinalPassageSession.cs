@@ -124,6 +124,29 @@ namespace Rpg.Soundwell
             return true;
         }
 
+        internal bool MatchesVerifiedCivilianCounts(M14CivilianCounts counts)
+        {
+            return CivilianExitVerified &&
+                VerifiedDepartingCount == counts.Departing &&
+                VerifiedStayingCount == counts.Staying &&
+                UndecidedHoldingTicketCount == counts.Undecided;
+        }
+
+        // Only the host may reopen a census, and only before any settlement
+        // facts have been written. The route choice and proof remain intact.
+        internal bool TryReopenCivilianExitVerification()
+        {
+            if (Phase != M14Phase.AyuanPositionResolution || !CivilianExitVerified)
+                return false;
+
+            CivilianExitVerified = false;
+            VerifiedDepartingCount = 0;
+            VerifiedStayingCount = 0;
+            UndecidedHoldingTicketCount = 0;
+            Phase = M14Phase.CivilianExitVerification;
+            return true;
+        }
+
         public bool TrySettleAyuanAndCommit(
             M14AyuanOutcome outcome,
             Func<string, int> getInt,
