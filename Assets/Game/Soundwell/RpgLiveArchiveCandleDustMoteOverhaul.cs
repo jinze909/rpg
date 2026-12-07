@@ -7,8 +7,10 @@ namespace Rpg.Soundwell
     /// renders a warm flickering tallow-candle flame and amber wax-pool glow paired with 5
     /// slow-drifting candlelit parchment-dust motes floating gently in the warm updraft,
     /// quantized to the 1/16 pixel grid (FilterMode.Point).
-    /// Dormant until activated; zero scene-wide Renderer scans; zero legacy IMGUI.
+    /// Dormant until activated; zero scene-wide Renderer scans; zero legacy IMGUI; automatically
+    /// deactivates if a followed candle anchor Transform is disabled or destroyed.
     /// </summary>
+    [DisallowMultipleComponent]
     public sealed class RpgLiveArchiveCandleDustMoteOverhaul : MonoBehaviour
     {
         public const float PixelsPerUnit = 16f;
@@ -27,6 +29,8 @@ namespace Rpg.Soundwell
         private SpriteRenderer _glowRenderer;
         private SpriteRenderer[] _moteRenderers;
 
+        private Transform _candleAnchor;
+        private bool _hasCandleAnchor;
         private Vector3 _candleTipWorld;
         private float _candleTimeSeconds;
         private bool _isCandleActive;
@@ -86,6 +90,12 @@ namespace Rpg.Soundwell
 
         private void Awake()
         {
+            if (Application.isPlaying && s_instance != null && s_instance != this)
+            {
+                Destroy(gameObject);
+                return;
+            }
+
             if (s_instance == null)
             {
                 s_instance = this;
@@ -110,16 +120,24 @@ namespace Rpg.Soundwell
             AdvanceCandlelight(Time.deltaTime);
         }
 
+        public void ActivateOnTransform(Transform candleAnchor)
+        {
+            if (candleAnchor == null || !candleAnchor.gameObject.activeInHierarchy)
+            {
+                DeactivateArchiveCandle();
+                return;
+            }
+
+            _candleAnchor = candleAnchor;
+            _hasCandleAnchor = true;
+            ActivateInternal(candleAnchor.position);
+        }
+
         public void ActivateArchiveCandle(Vector3 candleTipWorld)
         {
-            EnsureVisuals();
-
-            _candleTipWorld = SnapToPixelGrid(candleTipWorld);
-            _candleTimeSeconds = 0f;
-            _isCandleActive = true;
-
-            SetRenderersEnabled(true);
-            ApplyFrameState(_candleTimeSeconds);
+            _candleAnchor = null;
+            _hasCandleAnchor = false;
+            ActivateInternal(candleTipWorld);
         }
 
         public void AdvanceCandlelight(float deltaTime)
@@ -127,6 +145,17 @@ namespace Rpg.Soundwell
             if (!_isCandleActive)
             {
                 return;
+            }
+
+            if (_hasCandleAnchor)
+            {
+                if (_candleAnchor == null || !_candleAnchor.gameObject.activeInHierarchy)
+                {
+                    DeactivateArchiveCandle();
+                    return;
+                }
+
+                _candleTipWorld = SnapToPixelGrid(_candleAnchor.position);
             }
 
             if (deltaTime > 0f)
@@ -141,6 +170,8 @@ namespace Rpg.Soundwell
         {
             _isCandleActive = false;
             _candleTimeSeconds = 0f;
+            _candleAnchor = null;
+            _hasCandleAnchor = false;
             SetRenderersEnabled(false);
         }
 
@@ -165,6 +196,18 @@ namespace Rpg.Soundwell
             DestroyObjectSafe(ref s_glowTexture);
             DestroyObjectSafe(ref s_moteSprite);
             DestroyObjectSafe(ref s_moteTexture);
+        }
+
+        private void ActivateInternal(Vector3 candleTipWorld)
+        {
+            EnsureVisuals();
+
+            _candleTipWorld = SnapToPixelGrid(candleTipWorld);
+            _candleTimeSeconds = 0f;
+            _isCandleActive = true;
+
+            SetRenderersEnabled(true);
+            ApplyFrameState(_candleTimeSeconds);
         }
 
         private void EnsureVisuals()
