@@ -1,6 +1,6 @@
 # 现代 2D RPG 工作室技术基线（零付费新增依赖）
 
-**真实进度更正（2026-11-10，`dev` `790266185...`）：** M1–M11 的工程贡献**全部 11/11 已实际进入 dev 提交历史**；不等于全部完成验收。**关闭 Issue：M1/M10/M11（3/11）；仍 open：M2–M9（8/11）**。旧文档的「M3–M11 未实施」「M8 尚未合入/Run 仍在运行」「当前必须先迁移再开发故事」等叙述已失效。各阶段最终 SHA、Unity CI、实际功能与剩余门槛以[逐项事实核查](MODERNIZATION_VERIFIED_STATUS.md)为准；后续须读取实时 HEAD 和最新 CI。
+M1–M11 的工程贡献均已进入 dev，Issue 状态（2026-12-07 核对：M1/M10/M11 closed，M2–M9 open）与逐阶段证据见[事实核查](MODERNIZATION_VERIFIED_STATUS.md)和 [BACKLOG](../../BACKLOG.md#m1m11-现代化工程已落地部分阶段仍有验收缺口)。计划中的运行时重构（`Assets/Game/Soundwell/` → `Assets/Game/Runtime/`，命名空间 `Rpg.Runtime`）尚未合入，本文的路径与类名在其合入前保持有效。
 
 
 > **用户明确决定，2026-11-09。** 这是今后技术选型和升级的约束与实施路线，不是“已安装清单”或本次迁移完成声明。以 `codex/dev` 的实时 HEAD、Unity 实际导入结果和证据为准；首次仓库审查基线为 `790d9486dd8e163c278adefb9c25ae1be5821aa9`。
@@ -22,16 +22,18 @@ M1–M11 已有工程贡献，部分阶段仍有范围/验收缺口。逐阶段�
 
 ### 2.1 实际在用什么（2026-12-01 按代码盘点）
 
+2026-12-07 按 dev `7dde55cf` 局部更新（光照、动画、音频、美术脚本与行号）。
+
 | 层 | 在用的技术 | 在哪里 | 现状与下一步 |
 | --- | --- | --- | --- |
-| 渲染 | URP 17.6 + 2D Renderer（`Assets/Game/Rendering/URP2D`） | GraphicsSettings 指向该资产 | 已启用。**2D 光照**此前只有大地图的光源锚点和假光晕；S00 白水渡起用真正的 `Light2D`（全局月光 + 火盆/路灯点光）。新区域照此做，不再画假光晕 |
+| 渲染 | URP 17.6 + 2D Renderer（`Assets/Game/Rendering/URP2D`） | GraphicsSettings 指向该资产 | 已启用。S00 白水渡、临潮（含昼夜窗灯与灯笼）、陆钧营地用真正的 `Light2D`；探索场景的路灯、营火、灯标与主角随身光也改成实时 `Light2D`（#1864，`RpgLiveWorldStreetlampLight2DOverhaul`）。新区域照此做，不再画假光晕 |
 | 地图 | Tilemap（内置模块）、Tilemap Extras 9.0.1 | S00 白水渡世界、大地图分块 | S00 用运行时生成的 `Tile` 铺 104×64 格。Rule Tile 尚未使用：等有手工编辑地图的需求再引入 |
 | 镜头 | Cinemachine 6.6（Unity 6.6 内置版本，命名空间 `Unity.Cinemachine`）+ URP Pixel Perfect | `SoundwellCameraRig` 是唯一镜头控制者 | 320×180、16 PPU、Windowbox。S00 世界、M06 矿营都走 `InitializeForWorldMap` |
 | 输入 | Input System（Both 模式）+ `SoundwellInputAdapter` | 所有可玩场景 | 已统一；新场景只从适配器读 Gameplay/UI 上下文 |
 | UI | UGUI Screen Space Overlay + Fusion Pixel 字体 | 对话、选项、HUD | 世界内的小标签用 World Space Canvas（S00 伤员“跟随”标签） |
-| 角色与动画 | 16×24 逐帧精灵 + 代码切帧 | `RpgPixelArtManifest` | Animator 只在少数地方用；角色动作仍是两帧走路。下一步：给主角和沈砾做 4 向 × 4 帧行走，用 Animator 或同一个切帧组件，二选一 |
-| 音频 | AudioSource + 现有 SFX 混音路由（`SoundwellAudioBus`） | 钟声、战斗 | 尚无环境声层（河水、风、营火）；白水渡最值得先加 |
-| 美术生产 | **代码生成像素图**：`tools/art/pixelkit.py`（画布、打包图集）、`whitewater_night.py`（图块和道具）、`whitewater_map.py`（地图 + 预览） | `Assets/Game/Resources/World/Whitewater/` | 同一套调色板，16 px 网格，Point 过滤，无 mipmap。改图先跑脚本出预览 PNG，再看 Unity 截图 |
+| 角色与动画 | 16×24 逐帧精灵 + 代码切帧 | `RpgPixelArtManifest`、`RpgHeroWalkCycle` | Animator 只在少数地方用。主角已有四向四帧行走（`RpgHeroWalkCycle`，#1613），静止角色有待机呼吸；沈砾等其他角色的多向行走、战斗攻击/受击逐帧仍待做 |
+| 音频 | AudioSource + 现有 SFX 混音路由（`SoundwellAudioBus`）+ 程序化环境声 `RpgAmbience` | 钟声、战斗、白水渡与临潮环境 | 环境声已加（#1606；临潮夜港声黄昏交叉混入，#1637）。真实听感未验 |
+| 美术生产 | **代码生成像素图**：`tools/art/pixelkit.py`（画布、打包图集）、`whitewater_night.py` / `linchao_day.py` / `oldguard_dusk.py`（图块和道具）、`*_map.py`（地图 + 预览）、`hero_walk*.py`、`large_map_skins.py` | `Assets/Game/Resources/World/Whitewater/` | 同一套调色板，16 px 网格，Point 过滤，无 mipmap。改图先跑脚本出预览 PNG，再看 Unity 截图 |
 | 叙事 | 场景稿双层格式 + `tools/narrative/lint_scripts.py` | `docs/narrative/` | 29/29 通过 |
 | 逻辑权威 | ORK 3.22（战斗、物品、任务、存档）、Makinom 2.21（交互、剧情事实） | 不变 | 世界表现层只读剧情状态，不写 |
 
@@ -63,14 +65,14 @@ M1–M11 已有工程贡献，部分阶段仍有范围/验收缺口。逐阶段�
 
 | 位置 | 内容 | 建议 |
 | --- | --- | --- |
-| `RpgLargeMapChunkRenderer.cs:362` | 每个分块合成一张纹理（皮肤变体 + 墙影） | 保留：每块已是一次绘制；要改应迁到 Tilemap，不是图集问题 |
-| `RpgLargeMapChunkRenderer.cs:432` | 光晕，32×32 一张，所有光晕共用 | 保留：已共用一张纹理 |
+| `RpgLargeMapChunkRenderer.cs:382` | 每个分块合成一张纹理（皮肤变体 + 墙影） | 保留：每块已是一次绘制；要改应迁到 Tilemap，不是图集问题 |
+| `RpgLargeMapChunkRenderer.cs:452` | 光晕，32×32 一张，所有光晕共用 | 保留：已共用一张纹理 |
 | `RpgLargeMapMinimapAndBeaconHud.cs:206` | 小地图，按布局数据烘焙 | 保留：每张地图一张、数据驱动 |
 | `RpgMapProceduralPropAtlas.cs:254` | 宝箱、捷径、信标等道具，每种（地图 × 类型）一张 16×16 纹理 | 改为导入精灵表：用 `tools/art` 画出、`unity_sprite_meta.py` 导入、打进区域图集；区域色调用 `SpriteRenderer.color`。道具多时这是最大的合批缺口 |
-| `LinchaoSquareWorld.cs:448` | 两种对话气泡 | 下次重生成 `linchao_day` 时并入该图（低优先级） |
+| `LinchaoSquareWorld.cs:524` | 两种对话气泡 | 下次重生成 `linchao_day` 时并入该图（低优先级） |
 | `RpgStageMap.cs:284` | 世界图缺少导入精灵时的回退切图 | 保留作回退；测试要求正常路径 `UsesImportedSprites` |
 | `FogSeaStage.cs:194` | M04 雾中声环 | 保留（单张，低优先级） |
-| `SoundwellView.cs:172` | 内置白纹理的纯色方块 | 保留 |
+| `SoundwellView.cs:177` | 内置白纹理的纯色方块 | 保留 |
 
 还没有受控的前后 Draw Call / 纹理内存对照，M7 性能收益仍不可宣称。
 

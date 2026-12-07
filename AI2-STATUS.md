@@ -1,45 +1,64 @@
 # AI2 当前状态
 
-> 开场历史记录截至 2026-11-19；下方地区故事交付核对更新至 2026-11-26。实时分支、PR 和 CI 以 GitHub 为准，旧候选 SHA 不代表当前活动工作。
+> **优先级（2026-12-07 用户决定）**：Claude Code 会话（提交带 `Claude-Session:` 尾注）与其他 AI 冲突时以 Claude Code 为准；运行时重构期间冻结 `Soundwell` 目录的文件增删移动。全文见 [AGENTS.md](AGENTS.md#claude-code-precedence-user-decision-2026-12-07-binding-on-every-agent)。
 
-- **场景就地演出与陆钧营地（2026-12-02，Claude 主导）**：M01 西巷与码头简报、M03 陆钧旧营不再整屏换成纸卡，而是在世界里就地演。
-  - M01：走到姜婶家门口或仓库门口后，城镇留在画面里，对话进底部深色对话框（立绘框、名牌、继续按钮），选项放在右侧一列，不挡玩家（#1614）。
-  - M03：96×64 格黄昏滩涂营地（帐篷与炊火、竹网桩、潮水坑、溪口、东边破帐篷），三排二十四名老兵面向陆钧的点名桌；玩家从营地路走下滩涂，在前排队尾入列后对话就地开始；“问矿区线人”改为走到东边破帐篷（#1618）。整段对话里，画面检测确认对话框、名牌和最多五项的选项列都不挡任何角色。
-  - 主角四向行走（下、上、侧各四帧，`RpgHeroWalkCycle`），用于广场、城镇与营地走路（#1613、#1618）。
-  - 大地图瓦片皮肤：M04 码头、M06 矿营、声井、赤盐港、白水渡战斗与 世界地图组件改用生成的地面/墙面/水面变体，墙下有阴影（#1615、#1616）；复查补回无皮肤回退测试，罕见变体按组生效（#1619）。
-  - 通用行走基类 `RpgStageWalk`（`LinchaoTownWalk`、`OldGuardCampWalk`），`RpgStageWorld.FrameForScene` 支持横向取景偏移与镜头硬切。
-  - 证据：#1618 同 SHA `cc080f4792ccd3270300e44983fe975f88eab03a` Unity ORK P0 通过（run 46955650994）；`refs/story-frames/codex/pending/m03-camp-world` 中的入营、点名（中/英）、五项航路选择、线人帐篷截图已逐张检查。
-  - **实现下一步**：M02 港务署、渡口仓库、档案室与夜里货栈改为在临潮就地演，并加入白天/黄昏/夜晚光照；M06 矿营大片空洞地面需要重新布局。
-  - **智能体验证下一步**：继续每个画面改动取回截图检查遮挡与文字；营地老兵队列较密，留意是否读作人群而非重叠。
+> 核对基线：`codex/dev` `7dde55cfc405ab19552641d94cb3b8f1e19faa48`（#2106，2026-12-07）。实时分支、PR 和 CI 以 GitHub 为准；下方 SHA 只说明核对时的事实。2026-12-02 之前的逐条交付记录已压缩为摘要，细节见 git 历史、故事卡和[问题记录](production/KNOWN_ISSUES.md)。
 
-- **画面与地图重构（2026-12-01，Claude 主导）**：序章白水渡与 M00 临潮从平面 UGUI 布景换成真正的 2D 世界，并接入后续走路。
-  - 白水渡：104×64 格夜间渡口（Tilemap、URP 2D 月光与火光、Cinemachine + Pixel Perfect 跟随、会沉的远端桥身、桥面分节与撤退遗落物），剧情逻辑与舞台坐标不变（#1600、#1605）。
-  - M00 临潮：96×64 格白天海港小镇，广场可自由行走（行走遮罩），石碑、戏台、摊位、民居、人群；标题与旁白有深色底板（#1604）。
-  - 城镇走路：韩峤会谈后走到西巷姜婶家门口、西巷后走到仓库码头，到门口按互动键才进入下一场（#1607）。
-  - 共用基类 `RpgStageWorld`（`WhitewaterCrossingWorld`、`LinchaoSquareWorld`）；地图与图集由 `tools/art/` 脚本生成；程序化环境声 `RpgAmbience`（#1606）。
-  - CI 截图改为发布到 `refs/story-frames/<分支>`，智能体会话可以 `git fetch` 后逐张检查（下载 artifact 在会话里不可达）。
-  - 证据：dev `5c229dc039369109675e4dd36f353d9bd0df58ff` 的 Unity ORK P0 通过；各候选同 SHA CI 通过，S00/M00/M01 走路截图已逐张检查。
-  - 剧情：29 份场景稿改为“正文 + 实现注记”两层格式并全部通过 `tools/narrative/lint_scripts.py`；35 条疑问已裁决，见 [裁决记录](docs/narrative/OPEN_QUESTIONS.md)。
-  - **实现下一步**：大地图（M04 码头、M06 矿营、声井、赤盐港、世界地图组件）换生成的瓦片皮肤（变体、墙面、阴影）；主角四向行走动画；之后把 M01–M02 的卡片场景放进临潮世界里演。
-  - **智能体验证下一步**：每个画面改动都取回 `refs/story-frames` 截图检查标题、按钮与角色遮挡；不以截图或通过的测试证明真人乐趣。
+## 现在游戏里有什么
 
-- **地区故事已交付的生命周期与结算增量（2026-11-26）**：ST03 澡堂失效抉择不得写入或关闭替代界面（#1005）；ST05 居住协议与程午工作决定的退场保护（#1014）；ST06 陶霁返乡防重入与失效打开（#1003）。`cb711e3b4f3517bdf8e5de1d802603f5ecd8e6d6`，[候选 CI 45937757774](https://github.com/jinze909/rpg/actions/runs/45937757774) 1816/1816、零失败、零跳过、`passed-clean-candidate`；[dev CI 45939703770](https://github.com/jinze909/rpg/actions/runs/45939703770) 通过，[清理 45939703758](https://github.com/jinze909/rpg/actions/runs/45939703758) 确认三个支线候选分支已删除。 仅证明上述实现与工程回归，不代表三条支线全流程或主观体验已验收。
+- **主线全章有实现**：S00 白水渡序章、M00 临潮纪念日至 M16 尾声均有 Unity 实现；六条地区支线 ST01–ST06 与五个归来者案件 RC01–RC05 由各自的 Hub 进入。剧情事实由 ORK/Makinom 存档拥有，章节之间按实际行动结算（点名、抚恤、航路、出航准备、营救舱位、M15 刻碑、M16 读回刻字等）。
+- **就地演出与 2D 世界**：S00 白水渡（104×64 格夜间渡口）、M00/M01/M02 临潮（96×64 格海港小镇，含白天/黄昏/夜晚）、M03 陆钧旧营（96×64 格滩涂营地）是 Tilemap + URP 2D 光照的真实世界，对话就地进行（底部对话框、右侧选项列）。M05 赤盐外港可步行；M06 矿营与四张大地图（声井、赤盐外港、白水渡、矿营）有流式分块、小地图、传送灯标、营地与地标任务。其余章节主要是 UGUI 剧情界面，统一使用剧情分页器。
+- **通用系统**：共享暂停菜单（继续、语言、音效、文字速度、对话记录、返回标题并确认）、存档册与读档、竖屏与超宽屏适配（CanvasScaler Expand，960×540 参考区完整显示）、中英文切换（部分文本已迁入 StringTable，见[本地化迁移](docs/technical/LOCALIZATION_MIGRATION.md)）、Fusion Pixel 像素字体。
+- **台词**：S00–M16、ST01–ST06、RC01–RC05 的游戏内台词已改为人物开口，去掉系统说明腔（#1920–#1984）。同一说话人的连续台词合并在一页（#2083）。
+- **视觉表现**：2026-12-04 至 12-06 合入了大量 `RpgLive*Overhaul` / `*Director` 像素特效（本基线约有 138 个 `RpgLive*Overhaul.cs`，涵盖战斗命中与技能、港口水面、灯光、天气、标题与菜单框等）。单项特效是否改善体验，只以逐张检查过的截图为准，不以合入数量计为验收。
+- **证据边界**：自动化回归与截图检查只证明工程路径与画面布局；真人乐趣、理解与疲劳仍未知（见 [EXP-001](production/KNOWN_ISSUES.md#exp-001)）。
 
-- **第二批地区故事保护已交付（2026-11-26）**：ST01 剧院永久选择、ST02 河灯节救援、ST04 回声谷道路结算与失效会话保护（#1012、#994、#1009）。`6fc08cf12ded021a8a932276e88d31daa9fd3e4e`，[候选 CI 45940520614](https://github.com/jinze909/rpg/actions/runs/45940520614) 1827/1827、零失败、零跳过、`passed-clean-candidate`；[dev CI 45942547257](https://github.com/jinze909/rpg/actions/runs/45942547257) 通过，[清理 45942547108](https://github.com/jinze909/rpg/actions/runs/45942547108) 确认三个支线候选分支已删除。 这不等于完整支线或主观体验验收。
-- **唯一剧情写作基线**：《归来》v1.2，39 份 Markdown（含 29 份单章场景稿）已由 [PR #66](https://github.com/jinze909/rpg/pull/66) 入库，交付 SHA `b2f6f7dc560d366bd7801c43a560db9aae84fe1c`。v1.1 不再是并行剧情权威；v1.2 内标为待确认的创作提案仍须与已确定事实区分。**这是写作交付，不是新版剧情的 Unity 实现或验收。**
-- **已实现的独立玩法**：故事 003 的移动版声井救援代表环与固定阵位救援闭环均有同 SHA 工程回归；固定阵位下三名 ORK 队员通过真实 New Input System Gamepad Submit 分别开闸／防御／攻击，随后完成物理护送与 ORK 救援奖励。dev SHA `80174a557cd27b0ba2570db0bfdab1e7a8037e13` 的 [Run 44141955284](https://github.com/jinze909/rpg/actions/runs/44141955284) 通过 111/111、零跳过、独立 Batch 与 `passed-clean-candidate`。测试中的护送移动由脚本控制，不代表端到端输入或真人体验验收；公平策略体验、后续成长／持久化及主观乐趣尚未验收。见[故事卡](production/stories/003-soundwell-turn-rescue.md)。
-- **现有 Unity 开场**：S00 覆盖白水渡夜点名、修缆、工坊邀约、救起韩峤、三名掉队者过桥、守桥与第三声断缆。M00 广场包含读碑、观察郝烈母亲擦碑、小豆忘词三种回应，散场后进入正式点名和碑后韩峤会谈。会谈后到 M01 西巷敲门、开铁盒并作出抚恤决定，小豆会按先前是否应声或提词认人。点名结果、四十一人实录与抚恤决定写入 Makinom；西巷的决定不代替 M02 官署核定。
-- **本轮剧情与游戏文字校对**： 白水渡桥头战斗中英文界面显示守桥队员和持矛小队。已完成序章的跳过选项直达临潮纪念日。M04 的借绳回忆对应主缆，并明确 M11 由实际参加接应的人掌舵。游戏提交 `54805883827fdaa1075fa1745324863436e2814f` 的 [Unity ORK P0](https://github.com/jinze909/rpg/actions/runs/44257572570) 通过 148/148 项，零失败、零跳过。
-- **已交付的旧 S00 增量**：原 [PR #64](https://github.com/jinze909/rpg/pull/64) 的桥头重试去重及 [PR #65](https://github.com/jinze909/rpg/pull/65) 的超宽屏入口均已通过后续整合进入 dev，不再按“待整合”重复执行。历史 Run 只证明其原 SHA；当前按更新后的实际代码和同 SHA CI 验证。
-- **现有剧情校对**：白水渡工坊邀约和临潮广场散场使用符合当前场景的中英文提示；韩峤会谈文案把战报署名留到查档，抚恤选择、官署核定和实际后果已在场景稿中对齐。最终游戏提交 `74fb8c6311a5452c08d9978f9cfc152c374ba56d` 的 [Unity ORK P0](https://github.com/jinze909/rpg/actions/runs/44267366431) 两次测试各通过 154/154，零失败、零跳过，独立 Batch 通过。
-- **开场流程验收**：游戏提交 `867db78329f21691c7f783e1cc4446e3dbfe18c6` 的 [Unity ORK P0](https://github.com/jinze909/rpg/actions/runs/44271989923) 覆盖 Input System 虚拟手柄 Submit、第二遍应声、韩峤会谈、西巷认人和抚恤申请事实。两轮各通过 172/172 项，零失败、零跳过，独立 Batch 通过。
-- **货栈与官署已接通**：西巷后可在祁雀货栈比较三条航路，再到港务署会谈、检查渡口和档案以及申请“失踪归还”。重玩进入新一次官署会谈时，桥证、船贷与盖印按这次实际行动结算；M01 决定保留原意，M02 实际盖印后才生效。游戏提交 `cf9caf1e2a51db1fa6fa4e2ca93171f86c69f9e3` 的 [Unity ORK P0](https://github.com/jinze909/rpg/actions/runs/44356049795) 覆盖从纪念广场、西巷、货栈到盖印和返回入口的回归。两轮各通过 235/235 项，零失败、零跳过。
-- **纪念广场布局与标题**：M00 纪念广场在竖屏及超宽屏下保持角色、说明与选项可见，S00 和 M00 玩家标题使用剧情名。游戏提交 `b3a917b48617f541c83edb6a75d1b4fe205c75c5` 的 [Unity ORK P0](https://github.com/jinze909/rpg/actions/runs/44370360856) 通过 237/237，零失败、零跳过，独立 Batch 通过，覆盖真实进场及当前港务流程。
-- **连续开场已接到 M04→M05**。祁雀送杯后，玩家按本次选定的航路查看码头清单；只有已核验的出航准备与本趟航路一致，才会进入拔锚。`ReturnOpeningContinuation` 已串接真实拔锚、听雾、玩家实测靠岸保存与可步行的 M05 外港场景；本候选补齐步行场景回调及存档恢复回归。
-- **剧情连续性回归**。重进营地只保留这次问桥、保密与选船的结果。M04 启程前按实有运力预留营救舱位，到了赤盐才核对本人意愿。已合入的 `9778112ae9ebd0d09dd9c78e3ea95bceb9cc2e50` 通过 267/267 项、零跳过。[Unity 记录](https://github.com/jinze909/rpg/actions/runs/44461431639)。
-- **赤盐外港的家书与线索**。家书可带进矿营，也可主动打开查看。矿工亲见沈砾的消息移到修船摊。剧本按实际接应和空舱调整 M06 重逢的对白。外港界面由 PR #234 合入。候选 `4c11b78f6519cf2260ae320ba41e971ecd84c66d` 两轮各通过 427 项，零失败、零跳过。[Unity 记录](https://github.com/jinze909/rpg/actions/runs/44642896985)。
-- **实现下一步**。验收 M04→M05 步行外港 handoff 的首次靠岸与已存靠岸恢复回归；通过后，继续核对 M05 完成时向 M06 交接同一趟的靠岸结果与家书选择。
-- **智能体验证下一步**：逐条核对出海时使用的船、船员与接应，验证游戏界面的存读档入口可以还原此前剧情事实。声井救援已有独立的跨进程存档回归，见 [问题记录](production/KNOWN_ISSUES.md)。
-- **智能体验证边界**：有真实输入、画面、音频或操作证据时报告适用范围；AI 自动通关和技术绿色不能证明真人乐趣，见[问题记录](production/KNOWN_ISSUES.md)。
+## 最近合入（2026-12-06 至 12-07）
 
-历史工程细节与证据保留在故事卡和 Actions，不从旧接力记录恢复废弃剧情。
+- **#2080** 终章结果页验收记录（`995d73cd`）：STORY-VOICE-002 已修复并验收。M15 刻碑结果页停到玩家点“继续”（#2053），M16 尾声可读完再关闭（#1994），M16 石碑读回 M15 实际刻字（#2062）。
+- **#2083** 同一说话人的连续台词留在同一页（`f5ff80bc`，dev [Run 47728476021](https://github.com/jinze909/rpg/actions/runs/47728476021) 通过）。
+- **#2084** M13 出航前同伴在海图桌各自说话（`6195323c`，dev [Run 47730682693](https://github.com/jinze909/rpg/actions/runs/47730682693) 通过）；#2088 欧林承认营救安排尚未完成（`66a0aa3b`，dev [Run 47737872730](https://github.com/jinze909/rpg/actions/runs/47737872730) 通过）。
+- **#2077** M02 取景断言覆盖会谈的门与建筑本身（`79843041`，候选同 SHA [Run 47740743447](https://github.com/jinze909/rpg/actions/runs/47740743447) 通过）。
+- **#2068** M04→M05 步行外港的首次靠岸与存档恢复回归（`fc07d16b`）。
+- **#2078** dev 的 Unity ORK P0 改走独立 v3 并发组（`099f16bd`）。此后 dev Run 已实际创建 evidence/bootstrap 作业并通过，见 [CI 说明](docs/unity-p0-ci.md)。
+- **#2100** 独立构建随附第三方字体声明（`f435870b`）；#2098 M02 前几页不再显示空的选项底板；#2106 M12 林素证词在披露前保持可选（`7dde55cf`，dev Run 排队中）。
+
+## 进行中的候选（核对时）
+
+| PR | 分支 | 内容 | CI |
+| --- | --- | --- | --- |
+| [#2109](https://github.com/jinze909/rpg/pull/2109) | `codex/pending/title-hide-dev-trial` | 标题清理：玩家标题只留「开始故事」与设置；试验场只能经开发入口进入（编辑器内，或独立构建带精确参数 `-rpg-dev-trial`）；修复标题上被误挂的火星和烟团。随 PR 新增 TITLE-001，记录三项后续 | `72770763` 同 SHA Unity ORK P0 运行中 |
+| [#2107](https://github.com/jinze909/rpg/pull/2107) | `codex/pending/m14-final-census-recheck` | M14 最终结算前重新核对平民人数 | 运行中 |
+| [#2108](https://github.com/jinze909/rpg/pull/2108) | `codex/pending/m13-retired-departure-write-guard` | 已退场的 M13 出发会话不再写入 | 运行中 |
+| [#2110](https://github.com/jinze909/rpg/pull/2110) | `codex/pending/m16-ending-voyage-ack-guard` | M16 结尾确认防止在航程已退场时写入 | 运行中 |
+| [#2103](https://github.com/jinze909/rpg/pull/2103) | `codex/pending/live-combat-violet-lightning-arc-overhaul` | 战斗紫电链特效（Phase 138） | 同 SHA 通过，待合入 |
+
+只认同一最终 SHA 的 “Unity ORK P0”；分支名、PR 状态或旧 SHA 的绿色都不算。
+
+## 计划中、未合入
+
+1. **运行时全量重构**（计划中，未合入；分支 `codex/pending/rename-runtime-namespace`，脚本 `tools/refactor/rename_runtime.py`）：
+   - 代码从平铺的 `Assets/Game/Soundwell/` 改为 `Assets/Game/Runtime/{Core, UI, World, Combat, Presentation/Live|Directors, Story/S00|Main/Mxx|Regional|Campaign|Shared/FogSea, Sandbox/EchoWellTrial}`。
+   - 命名空间改为 `Rpg.Runtime`；通用类加 `Rpg` 前缀；Soundwell 改名为 EchoWell（中文“声井”不变）。
+   - 存档键改为 `rpg.settings.*` / `rpg.story.*` / `rpg.world.*` / `rpg.trial.echo-well.*`；CI 标记改为 `RPG_*`。
+   - 一个原子 PR，用同 SHA Unity ORK P0 验收。重构合入前，文档里的 `Soundwell` 路径和类名保持原样，由该 PR 的脚本统一处理。
+2. **重构之后**：白水渡开场做成单人教学战斗（3 个 ORK 敌人；攻击、盾、拉缆绳按回合逐个解锁；设计依据见[战斗目标化设计](docs/gameplay/COMBAT_LOCKBREAK_AND_OBJECTIVES.md)第 2 节）；随后做战斗 UI 现代化（状态卡、血条、命令栏，遵守 AGENTS 的视觉与 UI 验收要求）。
+3. **其他待办**：
+   - 镜湾的英文统一为 Jingwan（目前仍有少量 “Mirror Bay”，如 `M02HarborDesk.cs` 与 `tools/localization/strings/m00_rollcall_meeting.json`）。
+   - 放宽场景稿舞台说明的冒号位置（`tools/narrative/lint_scripts.py`）。
+   - 中文避头尾（剧情分页换行）。
+   - M02 页码遮挡对话最后一行。
+   - STORY-VOICE-001（见[问题记录](production/KNOWN_ISSUES.md)）：M12/M14 台词假设按标准路径在场的人物；M14 阿鸢高风险时刻有三个按钮，而剧本只有两种结果，第三个（“喊他撤回”）去留**需用户决定**。
+   - TITLE-001 后续三项（随 #2109 登记）：32:9 下补左右导航；清理 `ShouldRefreshBindingPrompt` 等遗留代码与名不副实的测试名；修正烟源重复登记。
+
+## 下一步
+
+- **实现下一步**：先让 #2109 和上表候选按各自同 SHA CI 结果交付或修复；然后开运行时重构的原子 PR；之后做白水渡单人教学战斗。
+- **智能体验证下一步**：#2109 合入前逐张检查 `entry-title-16x9` / `entry-title-portrait` / `entry-title-32x9`；#2077 的 `m02-*-on-location*` 截图尚无逐张检查记录，需补查门、建筑、角色与文字是否被遮挡；重构 PR 需核对存档键迁移与旧存档兼容。
+
+## 长期基线
+
+- **剧情写作基线**：《归来》v1.2，39 份 Markdown（含 29 份单章场景稿），由 [PR #66](https://github.com/jinze909/rpg/pull/66) 入库，交付 SHA `b2f6f7dc560d366bd7801c43a560db9aae84fe1c`。场景稿为“正文 + 实现注记”两层格式，由 `tools/narrative/lint_scripts.py` 校验，裁决见 [OPEN_QUESTIONS](docs/narrative/OPEN_QUESTIONS.md)。写作交付不等于 Unity 实现或体验验收。
+- **声井救援（故事 003）**：移动版与固定阵位救援闭环均有同 SHA 工程回归（dev `80174a557cd27b0ba2570db0bfdab1e7a8037e13`，[Run 44141955284](https://github.com/jinze909/rpg/actions/runs/44141955284)）。两种模式的公平策略体验与主观乐趣未验收，见[故事卡](production/stories/003-soundwell-turn-rescue.md)。#2109 合入后，声井试验场只作开发入口。
+- **截图证据**：CI 把剧情截图发布到 `refs/story-frames/<分支>`，智能体会话 `git fetch` 后逐张检查（会话内无法下载 artifact）。
+- **候选规则**：一个修复 = 一个 `codex/pending/*` 分支 = 一个 PR；不需要用户人工审核或试玩。详见[工作室流程](production/workflow.md#候选分支清理)。

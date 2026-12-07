@@ -4,6 +4,8 @@
 
 **2026-11-18 补充说明：** 此页保留 `2026-11-10` 核查快照；M2 后续已将 Soundwell New Input System adapter 合入 `codex/dev`（见 [长期基线](../../production/session-state/active.md)，提交 `2eee996adaec6563fd379416e7ec6fad8e1b9a62`），最新交付进度以 `AI2-STATUS.md` 与实时 `codex/dev` 为准。
 
+**2026-12-07 补充（dev `7dde55cf`）：** Issue 状态不变（M1/M10/M11 closed，M2–M9 open）。此快照之后的工程增量：M2 大地图改走 World 动作表、`Assets/Game` 不再读旧 `Input.*`（#1696）；M7 新增 M06 矿营与赤盐外港图集（#1699，共 7 个）；M9 剧情分页器覆盖全部剧情界面、StringTable 迁移两批（#1694、#1700，现 369 个键）；M10 `Rpg.*` Profiler 热点标记、M11 Debug 改为开发构建并新增 Release Linux 配置（#1695，Release 未在 CI 构建）；全部画布改用 Expand 适配（#1655）。当前状态表见 [BACKLOG](../../BACKLOG.md#m1m11-现代化工程已落地部分阶段仍有验收缺口)；下表仍是 2026-11-10 快照。
+
 ## 严格口径
 
 - **11/11：所有 M1–M11 至少有一个实际工程提交成为 `codex/dev` 祖先。** 仓库具备各域对应源码/资产和 Unity 测试，不能再把 M3–M11 概括为「仅计划」。
