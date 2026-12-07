@@ -222,7 +222,6 @@ namespace Rpg.Soundwell
                 "Load ORK checkpoint button", out loadCheckpointRect, out loadCheckpointText);
             saveCheckpointButton.onClick.AddListener(SaveCheckpoint);
             loadCheckpointButton.onClick.AddListener(LoadCheckpoint);
-            ConfigureEntrySettingsNavigation();
             DressTitleScreen(canvas.transform);
             titleText.resizeTextForBestFit = true;
             titleText.resizeTextMinSize = 24;
@@ -372,8 +371,47 @@ namespace Rpg.Soundwell
         // target is a visible title button: no hidden or developer-only
         // Selectable is ever reachable. Automatic spatial navigation could
         // skip the small settings controls on narrow layouts.
-        private void ConfigureEntrySettingsNavigation()
+        private void ConfigureEntrySettingsNavigation(bool ultrawide)
         {
+            if (ultrawide)
+            {
+                // Match the two-column layout: story on the left, language,
+                // sound and checkpoint pair on the right. Keep an immediate
+                // return to the story even when checkpoint buttons are disabled.
+                prologueButton.navigation = new Navigation
+                {
+                    mode = Navigation.Mode.Explicit,
+                    selectOnRight = sfxButton
+                };
+                languageButton.navigation = new Navigation
+                {
+                    mode = Navigation.Mode.Explicit,
+                    selectOnLeft = prologueButton,
+                    selectOnDown = sfxButton
+                };
+                sfxButton.navigation = new Navigation
+                {
+                    mode = Navigation.Mode.Explicit,
+                    selectOnLeft = prologueButton,
+                    selectOnUp = languageButton,
+                    selectOnDown = saveCheckpointButton
+                };
+                saveCheckpointButton.navigation = new Navigation
+                {
+                    mode = Navigation.Mode.Explicit,
+                    selectOnLeft = prologueButton,
+                    selectOnRight = loadCheckpointButton,
+                    selectOnUp = sfxButton
+                };
+                loadCheckpointButton.navigation = new Navigation
+                {
+                    mode = Navigation.Mode.Explicit,
+                    selectOnLeft = saveCheckpointButton,
+                    selectOnUp = sfxButton
+                };
+                return;
+            }
+
             prologueButton.navigation = new Navigation
             {
                 mode = Navigation.Mode.Explicit,
@@ -679,6 +717,8 @@ namespace Rpg.Soundwell
                 Place(saveCheckpointRect, 205f, -42f, 168f, 32f);
                 Place(loadCheckpointRect, 405f, -42f, 168f, 32f);
             }
+
+            ConfigureEntrySettingsNavigation(ultrawide);
         }
 
         private void Place(RectTransform rect, float x, float y, float width, float height)
