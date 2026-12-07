@@ -455,7 +455,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(ferryArrivals, Is.EqualTo(1));
                 Assert.That(M02HarborTown.TakePlace(walk, M02HarborPlace.FerryWarehouse), Is.True);
                 Assert.That(walk.PlayerFacing, Is.EqualTo(RpgHeroFacing.Side), "The player turns to the old keeper.");
-                AssertFraming(world, player, M02HarborTown.SceneFocusDrop, M02HarborTown.FerrySceneFocusShift);
+                AssertFraming(world, player, M02HarborTown.FerrySceneFocusDrop, M02HarborTown.FerrySceneFocusShift);
 
                 var observed = new List<M02BridgeEvidence>();
                 M02BridgeEvidence? completed = null;

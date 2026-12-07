@@ -46,6 +46,7 @@ namespace Rpg.Soundwell
         // (see M02OnLocationTests).
         public const float SceneFocusDrop = RpgStageWalk.SceneFocusDrop;
         public const float FerrySceneFocusShift = 1.5f;
+        public const float FerrySceneFocusDrop = SceneFocusDrop - 0.5f;
         public const float HarborOfficeSceneFocusDrop = SceneFocusDrop - 0.5f;
         public const float HarborOfficeSceneFocusShift = 0.875f;
 
@@ -105,8 +106,13 @@ namespace Rpg.Soundwell
             place == M02HarborPlace.HarborOffice || place == M02HarborPlace.FrontHall;
 
         // Keep both the roof and the facade clear of the choice column.
-        private static float SceneDropAt(M02HarborPlace place) =>
-            UsesOfficeFacade(place) ? HarborOfficeSceneFocusDrop : SceneFocusDrop;
+        private static float SceneDropAt(M02HarborPlace place)
+        {
+            if (UsesOfficeFacade(place))
+                return HarborOfficeSceneFocusDrop;
+            // The larger ferry roof clipped the top of the reference viewport.
+            return place == M02HarborPlace.FerryWarehouse ? FerrySceneFocusDrop : SceneFocusDrop;
+        }
 
         /// <summary>Camera shift right of the player while the scene at this place plays.</summary>
         public static float SceneShiftAt(M02HarborPlace place)
