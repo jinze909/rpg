@@ -1,5 +1,7 @@
 # ORK 3.22.0 包整合记录
 
+> 历史记录（基线 `03c6b954`）。文末“故事 001 保持 Pending”已过时：[故事 001](../production/stories/001-ork-bootstrap.md) 已在 `6ea56a9746106559d32dbcd0456cfec17fce29d2` 通过 Unity 验收。仓库现为 Public，原记录的“私有项目”用途与公开分发之间的许可缺口见 [ENG-003](../production/KNOWN_ISSUES.md#eng-003--第三方依赖发布记录)。
+
 ## 输入与范围
 
 - 开发基线：`03c6b954ef9a2bec347564edcdd29485d806d90e`（`codex/dev`）。已读取全部 43 个原有跟踪文件。

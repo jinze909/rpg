@@ -37,4 +37,5 @@
 ## 4. 工程落地与权威边界
 
 - `CombatLockBreakRules.cs` 仅负责**稳势点、敌方明牌锁条、S00 三声钟护缆进度与声井听觉破锁/脱身窗口**的纯规则状态机，**不持有任何独立 HP、伤害数值或败北判定**；所有战斗血量、回合推进与最终胜负仍严格委托给 ORK 3（`OrkPartyBridge`）。
-- 后续场景接线任务将把 `WhitewaterDefenseEncounter.cs` 收束为单人独守并接入 `S00BridgeheadCableTracker`，同时把声井战斗接入 `EchoWellAcousticBreakTracker`。
+- 已接线（2026-12-07 核对）：`CombatLockBreakRuntimeDirector` 在 ORK 战斗期间挂上 `CombatLockBreakHudView` 与 `OrkCombatLockBreakAdapter`，白水渡守桥战走 `S00BridgeheadCableTracker`（`WhitewaterCrossingBattleHost`，主角单人守桥三声钟），声井战斗走 `EchoWellAcousticBreakTracker`。
+- 计划中、未合入（运行时重构已由 #2115 合入）：把白水渡开场做成单人教学战斗（3 个 ORK 敌人；攻击、盾、稳缆按回合逐个解锁），随后做战斗 UI 现代化。见 [AI2-STATUS](../../AI2-STATUS.md)。
