@@ -85,6 +85,11 @@ namespace Rpg.Soundwell
         /// </summary>
         public static int IlluminateActiveScene()
         {
+            // The Bootstrap title host also carries a PartyMovement2D; do not
+            // light it (or add a global light) while the title menu is shown.
+            if (SoundwellEntrance.AnyTitleMenuVisible)
+                return 0;
+
             PartyMovement2D[] heroes = FindObjectsByType<PartyMovement2D>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
             if (heroes.Length == 0)
                 return 0;

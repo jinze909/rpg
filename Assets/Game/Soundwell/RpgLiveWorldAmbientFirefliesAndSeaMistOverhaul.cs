@@ -112,9 +112,11 @@ namespace Rpg.Soundwell
             // Linchao walks use an authored stage owner rather than PartyMovement2D.
             // Use that owner's camera and biome, not the suppressed Bootstrap camera.
             townStage = RpgStageWorld.FindVisibleWorld() as LinchaoSquareWorld;
-            bool exploring = townStage != null
+            // The Bootstrap title host also carries a PartyMovement2D; never
+            // drift fireflies or sea mist over the visible title menu.
+            bool exploring = !SoundwellEntrance.AnyTitleMenuVisible && (townStage != null
                 ? townStage.TimeOfDay != LinchaoTimeOfDay.Day
-                : FindFirstObjectByType<PartyMovement2D>() != null;
+                : FindFirstObjectByType<PartyMovement2D>() != null);
             RpgLiveWorldAtmosphereBiome biome = townStage != null
                 ? RpgLiveWorldAtmosphereBiome.LinchaoEveningGlow
                 : ResolveBiome(SceneManager.GetActiveScene().name);

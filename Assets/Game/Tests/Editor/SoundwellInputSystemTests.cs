@@ -2302,6 +2302,10 @@ namespace Rpg.Tests.Editor
             // the hearth-ember scanner's "exploration scene" guard passed on
             // the title, and the dormant tavern hearth VFX sits at the origin.
             Assert.That(Object.FindFirstObjectByType<PartyMovement2D>(), Is.Not.Null);
+            // It sits on the title entrance itself, so every "a PartyMovement2D
+            // exists" exploration effect (petals/leaves, seabirds, fireflies,
+            // hero lantern light, ...) also treated the title as exploration.
+            Assert.That(entry.GetComponent<PartyMovement2D>(), Is.Not.Null);
             var tavern = RpgLiveTavernHearthFireflyMoteOverhaul.Instance;
             if (tavern != null)
             {
@@ -2336,6 +2340,24 @@ namespace Rpg.Tests.Editor
                      sprite.name.StartsWith("SmokePlumePuff_", System.StringComparison.Ordinal)))
                 .Select(sprite => sprite.name).ToArray();
             Assert.That(lit, Is.Empty, "Fire or smoke sprites are drawn over the title.");
+
+            // Exploration-scoped scanners attach nothing while the title shows,
+            // and the drifting exploration layers stay hidden.
+            Assert.That(RpgLiveTreasureAndRelicGleamOverhaul.BindActiveRelics(), Is.Zero,
+                "No relic gleam may be attached on the title.");
+            Assert.That(RpgLiveWaterShorelineShimmerAndRippleOverhaul.BindActiveWaterZones(), Is.Zero,
+                "No water shimmer may be attached on the title.");
+            Assert.That(RpgLiveHarborLanternFloatAndGlowOverhaul.BindActiveLanternZones(), Is.Zero,
+                "No floating lantern may be attached on the title.");
+            Assert.That(RpgLiveWorldStreetlampLight2DOverhaul.IlluminateActiveScene(), Is.Zero,
+                "No lantern light may be attached to the title host.");
+            SoundwellSmokeHost.RequireTitleExplorationEffectsDormant();
+            // What the overlay evidence camera would actually draw: no enabled
+            // world sprite or live particle system may cover a title button at
+            // 16:9, portrait (0.6) or 32:9. No allow-list.
+            Assert.That(SoundwellSmokeHost.WorldRenderersOverTitleButtons(entry), Is.Empty,
+                "World sprites or particles are drawn over title buttons.");
+            Assert.That(entry.IsTitleMenuVisible, Is.True, "Probing the title layouts must keep the title shown.");
 
             // The developer entry still requests and starts the role encounter.
             Assert.That(SoundwellEntrance.DevTrialEntryEnabled, Is.True);

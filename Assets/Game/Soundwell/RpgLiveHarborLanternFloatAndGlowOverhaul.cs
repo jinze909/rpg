@@ -120,9 +120,12 @@ namespace Rpg.Soundwell
             var trial = mover != null ? FindFirstObjectByType<TrialFlowController>() : null;
             bool directBattleActive = trial != null && trial.gameObject.scene == explorationScene &&
                 trial.DirectCombatStarted && !trial.DirectCombatComplete;
-            RefreshLanternVisibility(explorationScene, mover != null && !directBattleActive);
+            // The Bootstrap title host also carries a PartyMovement2D; the
+            // title menu is not exploration, so hide and attach no lanterns.
+            bool titleMenuVisible = SoundwellEntrance.AnyTitleMenuVisible;
+            RefreshLanternVisibility(explorationScene, mover != null && !directBattleActive && !titleMenuVisible);
 
-            if (mover == null || directBattleActive)
+            if (mover == null || directBattleActive || titleMenuVisible)
                 return 0;
 
             int attached = 0;

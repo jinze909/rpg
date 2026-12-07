@@ -307,7 +307,9 @@ namespace Rpg.Soundwell
 
             _statePollTimer = 0.25f;
             var mover = FindFirstObjectByType<PartyMovement2D>();
-            if (mover == null || !mover.gameObject.activeInHierarchy)
+            // The Bootstrap title host also carries a PartyMovement2D; the
+            // title menu is not exploration, so no petals or leaves over it.
+            if (mover == null || !mover.gameObject.activeInHierarchy || SoundwellEntrance.AnyTitleMenuVisible)
             {
                 SetExplorationVisible(false);
                 return;

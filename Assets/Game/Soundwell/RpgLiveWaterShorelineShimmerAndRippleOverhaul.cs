@@ -114,7 +114,9 @@ namespace Rpg.Soundwell
 
         public static int BindActiveWaterZones()
         {
-            if (FindFirstObjectByType<PartyMovement2D>() == null)
+            // The Bootstrap title host also carries a PartyMovement2D; the
+            // title menu is not exploration, so attach no water glints there.
+            if (SoundwellEntrance.AnyTitleMenuVisible || FindFirstObjectByType<PartyMovement2D>() == null)
                 return 0;
 
             int attached = 0;
