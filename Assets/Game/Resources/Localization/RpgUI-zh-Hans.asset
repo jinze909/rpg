@@ -1490,6 +1490,18 @@ MonoBehaviour:
     m_Localized: "闸门已开"
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955267696
+    m_Localized: "临潮渡口 · 新告示"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267697
+    m_Localized: "清晨。渡口的告示栏上贴出一张新告示，墨还没干透。\n最上面四个大字：桥在我在。下面是征召的条款，落款是陆钧。\n早起赶船的人停下来。有人把那四个字念了一遍，念得很慢，像在念一块碑。\n十二年前，你在桥上喊的不是这句。你喊的是：谁带了多余的绳子。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267698
+    m_Localized: "记下这四个字，去镜湾"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

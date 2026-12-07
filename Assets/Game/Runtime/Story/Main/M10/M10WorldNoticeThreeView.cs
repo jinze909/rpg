@@ -97,18 +97,11 @@ namespace Rpg.Runtime
             if (disposed || IsDestroyedExternally())
                 return;
 
-            bool zh = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
             Font font = RpgUiLocalization.PresentationFont(latinFont);
             heading.font = notice.font = acknowledgeLabel.font = font;
-            heading.text = zh
-                ? "临潮渡口 · 新告示"
-                : "LINCHAO FERRY · A NEW NOTICE";
-            notice.text = zh
-                ? "清晨。渡口的告示栏上贴出一张新告示，墨还没干透。\n最上面四个大字：桥在我在。下面是征召的条款，落款是陆钧。\n早起赶船的人停下来。有人把那四个字念了一遍，念得很慢，像在念一块碑。\n十二年前，你在桥上喊的不是这句。你喊的是：谁带了多余的绳子。"
-                : "Dawn. A new notice on the ferry board, the ink still wet.\nA call to arms. Across the top: While the bridge stands, so do I. Signed, Lu Jun.\nSomeone reads it aloud, slowly, the way people read names off the memorial.\nTwelve years ago you shouted something else on that bridge: \"Who has spare rope?\"";
-            acknowledgeLabel.text = zh
-                ? "记下这四个字，去镜湾"
-                : "Remember the words; sail for Jingwan";
+            heading.text = RpgUiLocalization.Get("m10.notice.heading");
+            notice.text = RpgUiLocalization.Get("m10.notice.body");
+            acknowledgeLabel.text = RpgUiLocalization.Get("m10.notice.acknowledge");
             acknowledgeButton.gameObject.SetActive(!delivered);
             acknowledgeButton.interactable = !delivered && !acknowledging;
             if (!delivered && !acknowledging)

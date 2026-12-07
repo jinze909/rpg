@@ -1491,6 +1491,18 @@ MonoBehaviour:
     m_Key: action.gate_already_open
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955267696
+    m_Key: m10.notice.heading
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267697
+    m_Key: m10.notice.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267698
+    m_Key: m10.notice.acknowledge
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

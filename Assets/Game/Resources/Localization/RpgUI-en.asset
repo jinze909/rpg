@@ -1494,6 +1494,18 @@ MonoBehaviour:
     m_Localized: "GATE OPEN"
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955267696
+    m_Localized: "LINCHAO FERRY · A NEW NOTICE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267697
+    m_Localized: "Dawn. A new notice on the ferry board, the ink still wet.\nA call to arms. Across the top: While the bridge stands, so do I. Signed, Lu Jun.\nSomeone reads it aloud, slowly, the way people read names off the memorial.\nTwelve years ago you shouted something else on that bridge: \"Who has spare rope?\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267698
+    m_Localized: "Remember the words; sail for Jingwan"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
