@@ -496,5 +496,279 @@ namespace Rpg.Tests.Editor
                 Object.DestroyImmediate(root);
             }
         }
+
+        [Test]
+        public void ASpeakersConsecutiveLinesShareOnePageInEnglish() =>
+            AssertConsecutiveLinesShareOnePage("Han Qiao", "Qi Que",
+                new[]
+                {
+                    "The lamp swings over the desk.",
+                    "Han Qiao: \"One ship.\"",
+                    "Han Qiao (low): \"Only one.\"",
+                    "Qi Que: \"Mine.\"",
+                    "She sets down her cup.",
+                    "Qi Que: \"Then sail.\"",
+                },
+                new[]
+                {
+                    "The lamp swings over the desk.",
+                    "\"One ship.\"",
+                    "(low) \"Only one.\"",
+                    "\"Mine.\"",
+                    "She sets down her cup.",
+                    "\"Then sail.\"",
+                },
+                "Han Qiao: \"Thirty people, four days of flour, one ship fit to sail, and a dock that only takes papers this office has stamped.",
+                "\"Thirty people, four days of flour, one ship fit to sail, and a dock that only takes papers this office has stamped.",
+                " Choose who boards.\"");
+
+        [Test]
+        public void ASpeakersConsecutiveLinesShareOnePageInChinese() =>
+            AssertConsecutiveLinesShareOnePage("韩峤", "祁雀",
+                new[]
+                {
+                    "灯在桌上晃。",
+                    "韩峤：“一条船。”",
+                    "韩峤（压低声音）：“只有一条。”",
+                    "祁雀：“我的。”",
+                    "她放下杯子。",
+                    "祁雀：“那就开。”",
+                },
+                new[]
+                {
+                    "灯在桌上晃。",
+                    "“一条船。”",
+                    "（压低声音）“只有一条。”",
+                    "“我的。”",
+                    "她放下杯子。",
+                    "“那就开。”",
+                },
+                "韩峤：“一船三十个人，四天的面，一条能用的船，还有一个只认港务署盖过印的文书的船坞。",
+                "“一船三十个人，四天的面，一条能用的船，还有一个只认港务署盖过印的文书的船坞。",
+                "你来选谁上船。”");
+
+        // lines: narration, speaker, speaker (with a stage direction), other,
+        // narration, other. shown: each line as the page draws it. The
+        // speaker's long line is longFirst + longTail (two sentences).
+        private static void AssertConsecutiveLinesShareOnePage(string speaker, string other,
+            string[] lines, string[] shown, string longFirst, string longFirstShown, string longTail)
+        {
+            float speed = SoundwellDialoguePager.CharactersPerSecond;
+            var root = new GameObject("pager same speaker test", typeof(RectTransform), typeof(Canvas));
+            try
+            {
+                SoundwellDialoguePager.CharactersPerSecond = 0f;
+                SoundwellDialogueLog.Clear();
+                const float width = 420f, tall = 260f;
+                string scene = string.Join("\n", lines);
+                var text = new GameObject("dialogue", typeof(RectTransform), typeof(CanvasRenderer), typeof(Text))
+                    .GetComponent<Text>();
+                text.transform.SetParent(root.transform, false);
+                text.rectTransform.sizeDelta = new Vector2(width, tall);
+                text.font = SoundwellUiLocalization.UiFontOr(Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf"));
+                text.fontSize = 17;
+                text.text = scene;
+                var nameplate = new GameObject("nameplate", typeof(RectTransform), typeof(CanvasRenderer), typeof(Text))
+                    .GetComponent<Text>();
+                nameplate.transform.SetParent(root.transform, false);
+                nameplate.font = text.font;
+                nameplate.text = "DESK";
+                Button choice = SoundwellUiTheme.CreateButton(root.transform, "choice", Vector2.zero,
+                    new Vector2(200f, 40f), 15, out _);
+
+                SoundwellDialoguePager pager = SoundwellDialoguePager.AttachScene(text, nameplate, null, null,
+                    speaker, other);
+                pager.HoldChoices(choice);
+                var group = choice.GetComponent<CanvasGroup>();
+
+                // Off: one page as written, only a first-line name would go.
+                Assert.That(pager.SpeakerPages, Is.False);
+                Assert.That(pager.PageCount, Is.EqualTo(1));
+                Assert.That(pager.CurrentPage, Is.EqualTo(scene));
+                Assert.That(pager.PageText.text, Is.EqualTo(scene), "A page opening on narration is drawn as written.");
+                Assert.That(pager.CurrentSpeaker, Is.Null);
+
+                var settings = pager.PageText.GetGenerationSettings(new Vector2(width, tall));
+                settings.resizeTextForBestFit = false;
+                settings.scaleFactor = 1f;
+                var generator = new TextGenerator();
+                float Height(string s) => generator.GetPreferredHeight(s, settings);
+                string Squash(string s) => new string(s.Where(c => !char.IsWhiteSpace(c)).ToArray());
+                float oneLine = lines.Max(candidate => Height(candidate));
+                float bothLines = Height(lines[1] + "\n" + lines[2]);
+                Assert.That(bothLines, Is.GreaterThan(oneLine + 1f), "Two lines are taller than one.");
+                // A box that holds any one line but not the speaker's two together.
+                float shortBox = (oneLine + bothLines) / 2f;
+
+                // On: the speaker's two lines share a page; narration and the
+                // other speaker each turn it (other, narration, other is 3 pages).
+                pager.SpeakerPages = true;
+                string[] pages = { lines[0], lines[1] + "\n" + lines[2], lines[3], lines[4], lines[5] };
+                string[] drawn = { shown[0], shown[1] + "\n" + shown[2], shown[3], shown[4], shown[5] };
+                string[] speakers = { null, speaker, other, null, other };
+                Assert.That(pager.PageCount, Is.EqualTo(5));
+                var read = new System.Text.StringBuilder();
+                for (int i = 0; i < pages.Length; i++)
+                {
+                    Assert.That(pager.PageIndex, Is.EqualTo(i));
+                    Assert.That(pager.CurrentPage, Is.EqualTo(pages[i]), "Pages keep the names as written.");
+                    Assert.That(pager.PageText.text, Is.EqualTo(drawn[i]));
+                    Assert.That(pager.CurrentSpeaker, Is.EqualTo(speakers[i]));
+                    Assert.That(nameplate.text, Is.EqualTo(speakers[i] ?? "DESK"));
+                    Assert.That(Height(pager.CurrentPage), Is.LessThanOrEqualTo(tall + 0.5f), "Page " + i + " fits.");
+                    Assert.That(Height(pager.PageText.text), Is.LessThanOrEqualTo(tall + 0.5f));
+                    var log = SoundwellDialogueLog.Entries;
+                    SoundwellDialogueLog.Entry logged = log[log.Count - 1];
+                    Assert.That(logged.Speaker, Is.EqualTo(speakers[i] ?? string.Empty));
+                    Assert.That(logged.Text, Is.EqualTo(drawn[i]), "The log keeps the page as drawn.");
+                    if (speakers[i] != null)
+                        foreach (string line in pager.PageText.text.Split('\n'))
+                            Assert.That(line, Does.Not.StartWith(speakers[i]), "No line repeats the nameplate.");
+                    bool last = i == pages.Length - 1;
+                    Assert.That(pager.HasMorePages, Is.EqualTo(!last));
+                    Assert.That(pager.ChoiceAlpha, Is.EqualTo(last ? 1f : 0f));
+                    Assert.That(group.alpha, Is.EqualTo(last ? 1f : 0f), "Choices wait for the last page.");
+
+                    if (i == 1 || i == 3)
+                    {
+                        // Short box and back: the speaker's lines part, and the
+                        // reader returns to the same page.
+                        text.rectTransform.sizeDelta = new Vector2(width, shortBox);
+                        pager.Sync();
+                        Assert.That(pager.PageCount, Is.EqualTo(6));
+                        Assert.That(pager.PageIndex, Is.EqualTo(i == 1 ? 1 : 4));
+                        Assert.That(pager.CurrentPage, Is.EqualTo(i == 1 ? lines[1] : lines[4]));
+                        Assert.That(pager.ChoiceAlpha, Is.Zero);
+                        text.rectTransform.sizeDelta = new Vector2(width, tall);
+                        pager.Sync();
+                        Assert.That(pager.PageCount, Is.EqualTo(5));
+                        Assert.That(pager.PageIndex, Is.EqualTo(i));
+                        Assert.That(pager.CurrentPage, Is.EqualTo(pages[i]));
+                    }
+                    read.Append(pager.CurrentPage);
+                    if (!last)
+                        pager.NextButton.onClick.Invoke();
+                }
+                Assert.That(pager.IsReading, Is.False);
+                Assert.That(Squash(read.ToString()), Is.EqualTo(Squash(scene)), "Every word is read once, in order.");
+
+                // Lines that do not fit together still turn the page.
+                text.text = string.Empty;
+                pager.Sync();
+                text.rectTransform.sizeDelta = new Vector2(width, shortBox);
+                text.text = scene;
+                pager.Sync();
+                string[] narrowSpeakers = { null, speaker, speaker, other, null, other };
+                Assert.That(pager.PageCount, Is.EqualTo(6));
+                read.Clear();
+                for (int i = 0; i < lines.Length; i++)
+                {
+                    Assert.That(pager.PageIndex, Is.EqualTo(i));
+                    Assert.That(pager.CurrentPage, Is.EqualTo(lines[i]));
+                    Assert.That(pager.PageText.text, Is.EqualTo(shown[i]));
+                    Assert.That(pager.CurrentSpeaker, Is.EqualTo(narrowSpeakers[i]));
+                    Assert.That(Height(pager.CurrentPage), Is.LessThanOrEqualTo(shortBox + 0.5f),
+                        "Page " + i + " fits.");
+                    Assert.That(Height(pager.PageText.text), Is.LessThanOrEqualTo(shortBox + 0.5f));
+                    Assert.That(pager.ChoiceAlpha, Is.EqualTo(i == lines.Length - 1 ? 1f : 0f));
+                    read.Append(pager.CurrentPage);
+                    if (pager.HasMorePages)
+                        pager.NextButton.onClick.Invoke();
+                }
+                Assert.That(Squash(read.ToString()), Is.EqualTo(Squash(scene)));
+
+                // With speaker pages off a later line keeps its name, as before.
+                text.rectTransform.sizeDelta = new Vector2(width, tall);
+                text.text = lines[1] + "\n" + lines[2];
+                pager.SpeakerPages = false;
+                pager.Sync();
+                Assert.That(pager.PageCount, Is.EqualTo(1));
+                Assert.That(pager.PageText.text, Is.EqualTo(shown[1] + "\n" + lines[2]));
+                pager.SpeakerPages = true;
+                Assert.That(pager.PageCount, Is.EqualTo(1));
+                Assert.That(pager.PageText.text, Is.EqualTo(shown[1] + "\n" + shown[2]));
+                Assert.That(pager.CurrentSpeaker, Is.EqualTo(speaker));
+
+                AssertSplitLineTailKeepsItsOwnPage(pager, text, speaker, longFirst, longFirstShown, longTail,
+                    lines[1], shown[1]);
+
+                // Only the page's speaker loses the name; other lines stay as written.
+                var cast = new[] { speaker, other };
+                Assert.That(SoundwellDialoguePager.Spoken(lines[1] + "\n" + lines[3] + "\n" + lines[4], cast),
+                    Is.EqualTo(shown[1] + "\n" + lines[3] + "\n" + lines[4]));
+                Assert.That(SoundwellDialoguePager.Spoken(lines[0] + "\n" + lines[1], cast),
+                    Is.EqualTo(lines[0] + "\n" + lines[1]), "Narration first: drawn as written.");
+            }
+            finally
+            {
+                SoundwellDialoguePager.CharactersPerSecond = speed;
+                SoundwellDialogueLog.Clear();
+                Object.DestroyImmediate(root);
+            }
+        }
+
+        // A line too tall for the box is split at its sentence end; the tail
+        // page does not open with the speaker's name, so the speaker's next
+        // short line gets its own page even though both would fit together.
+        private static void AssertSplitLineTailKeepsItsOwnPage(SoundwellDialoguePager pager, Text text,
+            string speaker, string longFirst, string longFirstShown, string longTail,
+            string shortLine, string shortShown)
+        {
+            var generator = new TextGenerator();
+            float Height(float boxWidth, string s)
+            {
+                var settings = pager.PageText.GetGenerationSettings(new Vector2(boxWidth, 100f));
+                settings.resizeTextForBestFit = false;
+                settings.scaleFactor = 1f;
+                return generator.GetPreferredHeight(s, settings);
+            }
+            string Squash(string s) => new string(s.Where(c => !char.IsWhiteSpace(c)).ToArray());
+
+            string longLine = longFirst + longTail;
+            string tail = longTail.TrimStart();
+            // Measure for a box as tall as the tail and the short line together
+            // that holds the first sentence but not the whole long line.
+            float width = 0f, box = 0f;
+            for (float candidate = 80f; candidate <= 1000f && width == 0f; candidate += 1f)
+            {
+                float together = Height(candidate, tail + "\n" + shortLine);
+                if (Height(candidate, longFirst) <= together + 0.5f && Height(candidate, longLine) > together + 0.5f)
+                {
+                    width = candidate;
+                    box = together;
+                }
+            }
+            Assert.That(width, Is.GreaterThan(0f), "Some box splits the long line after its first sentence.");
+            Assert.That(Height(width, longLine), Is.GreaterThan(box + 0.5f), "The long line alone is taller than the box.");
+            Assert.That(Height(width, longFirst), Is.LessThanOrEqualTo(box + 0.5f), "Its first sentence fits.");
+            Assert.That(Height(width, tail + "\n" + shortLine), Is.LessThanOrEqualTo(box + 0.5f),
+                "The tail and the short line would fit together; only the speaker rule parts them.");
+
+            text.rectTransform.sizeDelta = new Vector2(width, box);
+            string scene = longLine + "\n" + shortLine;
+            text.text = scene;
+            pager.Sync();
+            Assert.That(pager.SpeakerPages, Is.True);
+            Assert.That(pager.PageCount, Is.EqualTo(3));
+            string[] pages = { longFirst, tail, shortLine };
+            string[] drawn = { longFirstShown, tail, shortShown };
+            string[] speakers = { speaker, null, speaker };
+            var read = new System.Text.StringBuilder();
+            for (int i = 0; i < pages.Length; i++)
+            {
+                Assert.That(pager.PageIndex, Is.EqualTo(i));
+                Assert.That(pager.CurrentPage, Is.EqualTo(pages[i]));
+                Assert.That(pager.PageText.text, Is.EqualTo(drawn[i]));
+                Assert.That(pager.CurrentSpeaker, Is.EqualTo(speakers[i]));
+                Assert.That(Height(width, pager.CurrentPage), Is.LessThanOrEqualTo(box + 0.5f), "Page " + i + " fits.");
+                Assert.That(Height(width, pager.PageText.text), Is.LessThanOrEqualTo(box + 0.5f));
+                read.Append(pager.CurrentPage);
+                if (pager.HasMorePages)
+                    pager.NextButton.onClick.Invoke();
+            }
+            Assert.That(pager.PageText.text, Does.Not.Contain(speaker), "The short line is drawn without the name.");
+            Assert.That(pager.IsReading, Is.False);
+            Assert.That(Squash(read.ToString()), Is.EqualTo(Squash(scene)), "Every word is read once, in order.");
+        }
     }
 }

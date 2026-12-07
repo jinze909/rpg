@@ -47,6 +47,8 @@ namespace Rpg.Soundwell
         public const float SceneFocusDrop = RpgStageWalk.SceneFocusDrop;
         public const float FerrySceneFocusShift = 1.5f;
         public const float FerrySceneFocusDrop = SceneFocusDrop - 0.5f;
+        public const float ArchiveSceneFocusDrop = SceneFocusDrop - 0.5f;
+        public const float QiQueWarehouseSceneFocusDrop = SceneFocusDrop - 1f;
         public const float HarborOfficeSceneFocusDrop = SceneFocusDrop - 0.5f;
         public const float HarborOfficeSceneFocusShift = 0.875f;
 
@@ -110,8 +112,15 @@ namespace Rpg.Soundwell
         {
             if (UsesOfficeFacade(place))
                 return HarborOfficeSceneFocusDrop;
-            // The larger ferry roof clipped the top of the reference viewport.
-            return place == M02HarborPlace.FerryWarehouse ? FerrySceneFocusDrop : SceneFocusDrop;
+            // The archive uses the same 56-pixel roof height as the ferry.
+            // Qi Que's 64-pixel warehouse needs another half tile at the same setback.
+            switch (place)
+            {
+                case M02HarborPlace.FerryWarehouse: return FerrySceneFocusDrop;
+                case M02HarborPlace.HarborArchive: return ArchiveSceneFocusDrop;
+                case M02HarborPlace.QiQueWarehouse: return QiQueWarehouseSceneFocusDrop;
+                default: return SceneFocusDrop;
+            }
         }
 
         /// <summary>Camera shift right of the player while the scene at this place plays.</summary>

@@ -523,7 +523,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(inquiryCanvas.gameObject.activeSelf, Is.True);
                 Assert.That(walk.IsHolding, Is.True);
                 Assert.That(walk.PlayerFacing, Is.EqualTo(RpgHeroFacing.Up));
-                AssertFraming(world, player, M02HarborTown.SceneFocusDrop, 0f);
+                AssertFraming(world, player, M02HarborTown.ArchiveSceneFocusDrop, 0f);
                 column = ChoiceColumn(M02HarborTown.MaxChoicesAt(M02HarborPlace.HarborArchive));
                 AssertAnswersInColumn(authored, box, column, "M02 bridge inquiry choice panel",
                     new[] { inquiry.GetEvidenceButton(0) }, 3);
@@ -592,6 +592,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(walk.TryArrive(), Is.True);
                 Assert.That(nightArrivals, Is.EqualTo(1));
                 Assert.That(M02HarborTown.TakePlace(walk, M02HarborPlace.QiQueWarehouse), Is.True);
+                AssertFraming(world, player, M02HarborTown.QiQueWarehouseSceneFocusDrop, 0f);
                 Assert.That(world.WindowLightCount, Is.GreaterThan(0), "Qi Que's lamp is still burning.");
                 int finished = 0;
                 night = new M02QiQueNightView(root.transform, true, () => finished++, onLocation: true);

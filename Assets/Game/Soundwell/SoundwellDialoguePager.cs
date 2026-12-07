@@ -138,10 +138,11 @@ namespace Rpg.Soundwell
         }
 
         /// <summary>
-        /// One speaker per page: every spoken line gets its own page (the
-        /// nameplate and portrait change with it) and narration never
-        /// shares a page with speech. Off by default. Changing it re-pages
-        /// the text on screen, keeping the reader's place.
+        /// One speaker per page: speech and narration never share a page and
+        /// each change of speaker turns the page (the nameplate and portrait
+        /// change with it); a speaker's consecutive lines share a page while
+        /// they fit. Off by default. Changing it re-pages the text on
+        /// screen, keeping the reader's place.
         /// </summary>
         public bool SpeakerPages
         {
@@ -159,12 +160,36 @@ namespace Rpg.Soundwell
         }
         private bool speakerPages;
 
-        /// <summary>What the page shows: a spoken line without its "Name:" (the nameplate says who).</summary>
-        public static string Spoken(string page, ICollection<string> speakers)
+        /// <summary>
+        /// What the page shows: the speaker's lines without their "Name:"
+        /// (the nameplate says who). Lines that do not open with the page's
+        /// speaker are kept as written.
+        /// </summary>
+        public static string Spoken(string page, ICollection<string> speakers) =>
+            Spoken(page, speakers, everyLine: true);
+
+        // everyLine false strips only the first line's name (the rule before
+        // a speaker's lines could share a page; kept for SpeakerPages off).
+        private static string Spoken(string page, ICollection<string> speakers, bool everyLine)
         {
-            if (SpeakerOf(page, speakers) == null)
+            string speaker = SpeakerOf(page, speakers);
+            if (speaker == null)
                 return page;
             string first = page.TrimStart();
+            if (!everyLine)
+                return WithoutName(first);
+            string[] lines = first.Split('\n');
+            for (int i = 0; i < lines.Length; i++)
+                if (i == 0 || SpeakerOf(lines[i], speakers) == speaker)
+                    lines[i] = WithoutName(lines[i]);
+            return string.Join("\n", lines);
+        }
+
+        // "Name (direction): 'line'" -> "(direction) 'line'"; the caller has
+        // checked SpeakerOf, so the colon is there.
+        private static string WithoutName(string spokenLine)
+        {
+            string first = spokenLine.TrimStart();
             int colon = first.IndexOfAny(new[] { ':', '：' });
             StageDirectionStart(first.Substring(0, colon).Trim(), out string direction);
             string line = first.Substring(colon + 1).TrimStart();
@@ -174,6 +199,9 @@ namespace Rpg.Soundwell
             // space after an ASCII parenthesis; full-width （）stays tight.
             return direction.EndsWith(")") ? direction + " " + line : direction + line;
         }
+
+        // The page as drawn, typed, logged and read for mood.
+        private string ShownPage => Spoken(CurrentPage, Speakers, speakerPages);
 
         /// <summary>Raised when the reader turns a page (the view may refocus or relayout).</summary>
         public event Action PageTurned;
@@ -400,8 +428,7 @@ namespace Rpg.Soundwell
                 }
             }
             if (!revealedAll && TypingSpeed > 0f &&
-                TypedCount(Spoken(CurrentPage, Speakers), (Time.unscaledTime - pageShownAt) * TypingSpeed) >=
-                Spoken(CurrentPage, Speakers).Length)
+                TypedCount(ShownPage, (Time.unscaledTime - pageShownAt) * TypingSpeed) >= ShownPage.Length)
                 revealedAll = true;
             Render();
             RefreshNameplate();
@@ -453,7 +480,7 @@ namespace Rpg.Soundwell
 
         private void Announce(string speaker)
         {
-            char mood = speaker != null ? MoodOf(Spoken(CurrentPage, Speakers)) : SpeechMood.Talking;
+            char mood = speaker != null ? MoodOf(ShownPage) : SpeechMood.Talking;
             if (speaker != announcedSpeaker)
             {
                 announcedSpeaker = speaker;
@@ -530,7 +557,7 @@ namespace Rpg.Soundwell
             Announce(source != null && source.gameObject.activeInHierarchy ? CurrentSpeaker : null);
             // The pause menu's dialogue log keeps every page the reader saw.
             if (source != null && source.gameObject.activeInHierarchy && pages.Count > 0)
-                SoundwellDialogueLog.Record(CurrentSpeaker ?? string.Empty, Spoken(CurrentPage, Speakers));
+                SoundwellDialogueLog.Record(CurrentSpeaker ?? string.Empty, ShownPage);
             if (Nameplate == null)
                 return;
             // Whatever the scene wrote (not our speaker override) is its name.
@@ -582,7 +609,7 @@ namespace Rpg.Soundwell
 
         private void Render()
         {
-            string current = Spoken(CurrentPage, Speakers);
+            string current = ShownPage;
             int shown = revealedAll
                 ? current.Length
                 : TypedCount(current, (Time.unscaledTime - pageShownAt) * TypingSpeed);
@@ -710,9 +737,23 @@ namespace Rpg.Soundwell
             bool currentSpoken = false;
             foreach (string paragraph in text.Split('\n'))
             {
-                bool spoken = SpeakerPages && SpeakerOf(paragraph, Speakers) != null;
+                string speaker = SpeakerPages ? SpeakerOf(paragraph, Speakers) : null;
+                bool spoken = speaker != null;
                 if (SpeakerPages && current.Length > 0 && (spoken || currentSpoken))
                 {
+                    // The same speaker's next line stays on their page while
+                    // it fits (one nameplate, fewer presses). A page that does
+                    // not open with their name (the tail of a split line) or
+                    // another voice still turns.
+                    if (spoken && currentSpoken && SpeakerOf(current.ToString(), Speakers) == speaker)
+                    {
+                        string sameSpeaker = current + "\n" + paragraph;
+                        if (Fits(sameSpeaker))
+                        {
+                            current.Clear().Append(sameSpeaker);
+                            continue;
+                        }
+                    }
                     pages.Add(current.ToString().TrimEnd('\n'));
                     current.Clear();
                 }

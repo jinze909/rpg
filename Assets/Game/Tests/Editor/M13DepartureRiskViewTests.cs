@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Text;
 using NUnit.Framework;
 using Rpg.Soundwell;
 using UnityEngine;
@@ -324,6 +325,391 @@ namespace Rpg.Tests.Editor
                 SoundwellUiLocalization.SetLanguage(previousLanguage);
                 UnityEngine.Object.DestroyImmediate(root);
             }
+        }
+
+        // --- M13 companion scene (SCENE_SCRIPT_M13.md section 1) ---
+
+        // What each language must (or must not) show; shared by the
+        // Chinese and English tests below.
+        private sealed class CompanionLines
+        {
+            public string Language;
+            public string ChartTable;
+            public string QiQue, ShenLi, Oulin;
+            public string[] XiaoqiTokens;
+            public string QiDraft;
+            public string ShenLine;
+            public string[] ShenTokens;
+            public string OulinRepresents;
+            public string[] RuiyaHomeTokens;
+            public string[] TaoJiTokens;
+            public string[] OpeningTokens;
+            public string ChartStatus;
+        }
+
+        private static readonly CompanionLines Zh = new CompanionLines
+        {
+            Language = SoundwellUiLocalization.Chinese,
+            ChartTable = "海图桌",
+            QiQue = "祁雀", ShenLi = "沈砾", Oulin = "欧林",
+            XiaoqiTokens = new[] { "小七", "手摇泵", "递扳手" },
+            QiDraft = "得按我的吃水线来",
+            ShenLine = "不接受拿工匠和伤员去填路的命令",
+            ShenTokens = new[] { "沈砾", "水闸", "机械", "填路", "工坊" },
+            OulinRepresents = "我代表自愿跟来的工匠与家属出力，不替全体东岸人发言。",
+            RuiyaHomeTokens = new[] { "回家吃饭", "蕊亚" },
+            TaoJiTokens = new[] { "陶霁", "舵榫", "木楔" },
+            OpeningTokens = new[] { "倒扣的木箱", "船坞", "所有人都说完了" },
+            ChartStatus = "海图上，钟楼的信号绳"
+        };
+
+        private static readonly CompanionLines En = new CompanionLines
+        {
+            Language = SoundwellUiLocalization.English,
+            ChartTable = "CHART TABLE",
+            QiQue = "Qi Que", ShenLi = "Shen Li", Oulin = "Oulin",
+            XiaoqiTokens = new[] { "Xiaoqi", "hand pump", "pass him a wrench" },
+            QiDraft = "we go by my draft",
+            ShenLine = "spends craftsmen or the wounded to clear the way",
+            ShenTokens = new[] { "Shen Li", "sluice", "machinery", "clear the way", "workshop" },
+            OulinRepresents = "I don't speak for the whole east shore.",
+            RuiyaHomeTokens = new[] { "take Ruiya home", "Ruiya" },
+            TaoJiTokens = new[] { "Tao Ji", "rudder", "wedges" },
+            OpeningTokens = new[] { "upturned crate", "boatyard", "Everyone has had their say" },
+            ChartStatus = "On the chart, nobody can yet back up"
+        };
+
+        private static M13CompanionPresence Everyone(M09RuiyaOutcome? ruiya) =>
+            new M13CompanionPresence(true, true, ruiya);
+
+        // Reads the summary page by page as a player would (reveal, then
+        // next), checking the heading on each page: the speaker's name on a
+        // spoken line, the chart-table title on narration. Returns every
+        // page read; speakers in reading order (consecutive repeats
+        // collapsed) go to speakerOrder. With a capture name, captures the
+        // first page spoken by captureSpeaker (any speaker when null).
+        private static string ReadCompanionScene(M13DepartureRiskView view, CompanionLines lines,
+            List<string> speakerOrder, string captureName = null, string captureSpeaker = null)
+        {
+            SoundwellDialoguePager pager = view.Pager;
+            Assert.That(pager, Is.Not.Null);
+            pager.Sync();
+            Assert.That(pager.PageIndex, Is.Zero);
+            Assert.That(pager.CurrentSpeaker, Is.Null, "The scene opens on narration.");
+            StringAssert.Contains(lines.ChartTable, view.Heading.text);
+
+            var read = new StringBuilder();
+            bool captured = captureName == null;
+            for (int guard = 0; guard < 200; guard++)
+            {
+                string speaker = pager.CurrentSpeaker;
+                read.Append(pager.CurrentPage).Append('\n');
+                if (speaker != null)
+                {
+                    Assert.That(view.Heading.text, Is.EqualTo(speaker), pager.CurrentPage);
+                    if (speakerOrder.Count == 0 || speakerOrder[speakerOrder.Count - 1] != speaker)
+                        speakerOrder.Add(speaker);
+                    if (!captured && (captureSpeaker == null || captureSpeaker == speaker))
+                    {
+                        pager.RevealPage();
+                        SoundwellSmokeHost.CaptureStoryCanvas(
+                            view.Panel.GetComponentInParent<Canvas>(), captureName);
+                        captured = true;
+                        Assert.That(pager.CurrentSpeaker, Is.EqualTo(speaker));
+                        Assert.That(view.Heading.text, Is.EqualTo(speaker));
+                    }
+                }
+                else
+                {
+                    StringAssert.Contains(lines.ChartTable, view.Heading.text, pager.CurrentPage);
+                }
+                if (!pager.HasMorePages)
+                {
+                    Assert.That(captured, Is.True, "No page to capture for " + captureName);
+                    return read.ToString();
+                }
+                pager.RevealPage();
+                pager.Continue();
+            }
+            Assert.Fail("The companion scene never reached its last page.");
+            return null;
+        }
+
+        private static void AssertNone(string text, IEnumerable<string> tokens, string because)
+        {
+            foreach (string token in tokens)
+                StringAssert.DoesNotContain(token, text, because + ": " + token);
+        }
+
+        private static void AssertEveryoneKeptPlaysEachLine(CompanionLines lines)
+        {
+            var root = new GameObject("M13 companions everyone " + lines.Language);
+            string previousLanguage = SoundwellUiLocalization.Language;
+            M13DepartureRiskView view = null;
+            try
+            {
+                SoundwellUiLocalization.SetLanguage(lines.Language);
+                var session = new M13DepartureRiskSession();
+                view = new M13DepartureRiskView(root.transform, session, _ => { },
+                    Everyone(M09RuiyaOutcome.Rescued));
+                Assert.That(view.ShowsCompanionScene, Is.True);
+
+                var speakers = new List<string>();
+                string read = ReadCompanionScene(view, lines, speakers,
+                    lines == Zh ? "m13-companions-full-zh" : null);
+
+                StringAssert.Contains(lines.ShenLine, read);
+                StringAssert.Contains(lines.QiDraft, read);
+                StringAssert.Contains(lines.OulinRepresents, read);
+                StringAssert.Contains(lines.RuiyaHomeTokens[0], read);
+                foreach (string token in lines.OpeningTokens)
+                    StringAssert.Contains(token, read);
+                AssertNone(read, lines.XiaoqiTokens, "Xiaoqi has no presence fact");
+                AssertNone(read, lines.TaoJiTokens, "Tao Ji has no presence fact");
+                Assert.That(speakers, Is.EqualTo(new[] { lines.ShenLi, lines.QiQue, lines.Oulin }),
+                    "The heading turns to each speaker in turn.");
+                // Before any choice, the chart table's current state still
+                // follows the scene, after everyone has spoken.
+                int closing = read.IndexOf(lines.OpeningTokens[2], StringComparison.Ordinal);
+                int chart = read.IndexOf(lines.ChartStatus, StringComparison.Ordinal);
+                Assert.That(closing, Is.GreaterThanOrEqualTo(0));
+                Assert.That(chart, Is.GreaterThan(closing));
+                Assert.That(view.RouteAButton.interactable, Is.True);
+            }
+            finally
+            {
+                view?.Dispose();
+                SoundwellUiLocalization.SetLanguage(previousLanguage);
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
+        public void CompanionSceneWithEveryoneKeptPlaysEachLineInChinese()
+        {
+            AssertEveryoneKeptPlaysEachLine(Zh);
+        }
+
+        [Test]
+        public void CompanionSceneWithEveryoneKeptPlaysEachLineInEnglish()
+        {
+            AssertEveryoneKeptPlaysEachLine(En);
+        }
+
+        private static void AssertRuiyaNotHomeKeepsOulinWithoutReunion(CompanionLines lines)
+        {
+            var root = new GameObject("M13 companions ruiya not home " + lines.Language);
+            string previousLanguage = SoundwellUiLocalization.Language;
+            var views = new List<M13DepartureRiskView>();
+            try
+            {
+                SoundwellUiLocalization.SetLanguage(lines.Language);
+                foreach (M09RuiyaOutcome? outcome in new M09RuiyaOutcome?[]
+                    { M09RuiyaOutcome.Deferred, M09RuiyaOutcome.NotRescued, null })
+                {
+                    var view = new M13DepartureRiskView(root.transform,
+                        new M13DepartureRiskSession(), _ => { }, Everyone(outcome));
+                    views.Add(view);
+                    var speakers = new List<string>();
+                    string capture = lines == En && outcome == M09RuiyaOutcome.Deferred
+                        ? "m13-ruiya-deferred-en" : null;
+                    string read = ReadCompanionScene(view, lines, speakers, capture, lines.Oulin);
+                    StringAssert.Contains(lines.OulinRepresents, read, outcome.ToString());
+                    StringAssert.Contains(lines.OulinRepresents, view.Summary.text);
+                    AssertNone(read, lines.RuiyaHomeTokens, "No reunion unless Ruiya was brought out");
+                    AssertNone(view.Summary.text, lines.RuiyaHomeTokens, "No reunion unless Ruiya was brought out");
+                    StringAssert.Contains(lines.ShenLine, read);
+                    StringAssert.Contains(lines.QiDraft, read);
+                    AssertNone(read, lines.XiaoqiTokens, "Xiaoqi has no presence fact");
+                    AssertNone(read, lines.TaoJiTokens, "Tao Ji has no presence fact");
+                    Assert.That(speakers, Is.EqualTo(new[] { lines.ShenLi, lines.QiQue, lines.Oulin }));
+                    view.Dispose();
+                }
+            }
+            finally
+            {
+                foreach (var view in views)
+                    view.Dispose();
+                SoundwellUiLocalization.SetLanguage(previousLanguage);
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
+        public void RuiyaNotBroughtOutKeepsOulinWithoutReunionInChinese()
+        {
+            AssertRuiyaNotHomeKeepsOulinWithoutReunion(Zh);
+        }
+
+        [Test]
+        public void RuiyaNotBroughtOutKeepsOulinWithoutReunionInEnglish()
+        {
+            AssertRuiyaNotHomeKeepsOulinWithoutReunion(En);
+        }
+
+        private static void AssertAbsentCompanionsStaySilent(CompanionLines lines)
+        {
+            var root = new GameObject("M13 companions absent " + lines.Language);
+            string previousLanguage = SoundwellUiLocalization.Language;
+            var views = new List<M13DepartureRiskView>();
+            try
+            {
+                SoundwellUiLocalization.SetLanguage(lines.Language);
+
+                // Oulin did not join: not a word from him, nor of Ruiya.
+                var noOulin = new M13DepartureRiskView(root.transform, new M13DepartureRiskSession(),
+                    _ => { }, new M13CompanionPresence(true, false, M09RuiyaOutcome.Rescued));
+                views.Add(noOulin);
+                var speakers = new List<string>();
+                string read = ReadCompanionScene(noOulin, lines, speakers);
+                AssertNone(noOulin.Summary.text, new[] { lines.Oulin, lines.OulinRepresents }, "Oulin absent");
+                AssertNone(noOulin.Summary.text, lines.RuiyaHomeTokens, "Oulin absent");
+                StringAssert.Contains(lines.ShenLine, read);
+                Assert.That(speakers, Is.EqualTo(new[] { lines.ShenLi, lines.QiQue }));
+
+                // Shen Li not with us: no line, and no one takes the
+                // sluices and machinery in her name.
+                var noShen = new M13DepartureRiskView(root.transform, new M13DepartureRiskSession(),
+                    _ => { }, new M13CompanionPresence(false, true, M09RuiyaOutcome.Rescued));
+                views.Add(noShen);
+                speakers = new List<string>();
+                read = ReadCompanionScene(noShen, lines, speakers);
+                AssertNone(noShen.Summary.text, lines.ShenTokens, "Shen Li absent");
+                StringAssert.Contains(lines.OulinRepresents, read);
+                StringAssert.Contains(lines.RuiyaHomeTokens[0], read);
+                Assert.That(speakers, Is.EqualTo(new[] { lines.QiQue, lines.Oulin }));
+
+                // Default construction: Qi Que alone, opening on narration
+                // under the chart-table heading.
+                var qiQueOnly = new M13DepartureRiskView(root.transform, new M13DepartureRiskSession(), _ => { });
+                views.Add(qiQueOnly);
+                Assert.That(qiQueOnly.Companions.ShenLiPresent, Is.False);
+                Assert.That(qiQueOnly.Companions.OulinPresent, Is.False);
+                Assert.That(qiQueOnly.Companions.RuiyaOutcome, Is.Null);
+                speakers = new List<string>();
+                read = ReadCompanionScene(qiQueOnly, lines,
+                    speakers, lines == Zh ? "m13-companions-none-zh" : null);
+                Assert.That(speakers, Is.EqualTo(new[] { lines.QiQue }));
+                StringAssert.Contains(lines.QiDraft, read);
+                foreach (string token in lines.OpeningTokens)
+                    StringAssert.Contains(token, read);
+                AssertNone(qiQueOnly.Summary.text, lines.ShenTokens, "Qi Que only");
+                AssertNone(qiQueOnly.Summary.text, new[] { lines.Oulin, lines.OulinRepresents }, "Qi Que only");
+                AssertNone(qiQueOnly.Summary.text, lines.RuiyaHomeTokens, "Qi Que only");
+
+                // Xiaoqi and Tao Ji are never written in, and Qi Que is always there.
+                foreach (var view in views)
+                {
+                    AssertNone(view.Summary.text, lines.XiaoqiTokens, "Xiaoqi has no presence fact");
+                    AssertNone(view.Summary.text, lines.TaoJiTokens, "Tao Ji has no presence fact");
+                    StringAssert.Contains(lines.QiDraft, view.Summary.text);
+                }
+            }
+            finally
+            {
+                foreach (var view in views)
+                    view.Dispose();
+                SoundwellUiLocalization.SetLanguage(previousLanguage);
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
+        public void AbsentCompanionsStaySilentAndQiQueAlwaysSpeaksInChinese()
+        {
+            AssertAbsentCompanionsStaySilent(Zh);
+        }
+
+        [Test]
+        public void AbsentCompanionsStaySilentAndQiQueAlwaysSpeaksInEnglish()
+        {
+            AssertAbsentCompanionsStaySilent(En);
+        }
+
+        private static void AssertAnswerReplacesCompanionScene(CompanionLines lines)
+        {
+            var root = new GameObject("M13 companions answered " + lines.Language);
+            string previousLanguage = SoundwellUiLocalization.Language;
+            var views = new List<M13DepartureRiskView>();
+            try
+            {
+                SoundwellUiLocalization.SetLanguage(lines.Language);
+                CompanionLines other = lines == Zh ? En : Zh;
+
+                // Any choice: the summary shows only this answer, in either language.
+                var view = new M13DepartureRiskView(root.transform, new M13DepartureRiskSession(),
+                    _ => { }, Everyone(M09RuiyaOutcome.Rescued));
+                views.Add(view);
+                foreach (string token in lines.OpeningTokens)
+                    StringAssert.Contains(token, view.Summary.text);
+                view.CompletePrepButton.onClick.Invoke();
+                Assert.That(view.ShowsCompanionScene, Is.False);
+                AssertNone(view.Summary.text, lines.OpeningTokens, "Answered");
+                AssertNone(view.Summary.text, new[] { lines.ShenLine, lines.OulinRepresents }, "Answered");
+                Assert.That(view.Pager.PageIndex, Is.Zero);
+                if (lines == Zh)
+                {
+                    view.Pager.RevealPage();
+                    SoundwellSmokeHost.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(),
+                        "m13-response-only-zh");
+                }
+                SoundwellUiLocalization.SetLanguage(other.Language);
+                AssertNone(view.Summary.text, other.OpeningTokens, "Answered, language switched");
+                SoundwellUiLocalization.SetLanguage(lines.Language);
+                AssertNone(view.Summary.text, lines.OpeningTokens, "Answered, language switched back");
+                view.AgreeThreeBellsButton.onClick.Invoke();
+                AssertNone(view.Summary.text, lines.OpeningTokens, "Second answer");
+
+                // The other choices and Qi Que's warning do the same.
+                var bells = new M13DepartureRiskView(root.transform, new M13DepartureRiskSession(),
+                    _ => { }, Everyone(M09RuiyaOutcome.Rescued));
+                views.Add(bells);
+                bells.AgreeThreeBellsButton.onClick.Invoke();
+                AssertNone(bells.Summary.text, lines.OpeningTokens, "Three bells answered");
+
+                var warnedSession = new M13DepartureRiskSession();
+                var warned = new M13DepartureRiskView(root.transform, warnedSession,
+                    _ => { }, Everyone(M09RuiyaOutcome.Rescued));
+                views.Add(warned);
+                warnedSession.DeliverQiQueWarning();
+                warned.Refresh();
+                AssertNone(warned.Summary.text, lines.OpeningTokens, "Warning delivered");
+                warned.AcceptRiskConsentButton.onClick.Invoke();
+                AssertNone(warned.Summary.text, lines.OpeningTokens, "Consent answered");
+                SoundwellUiLocalization.SetLanguage(other.Language);
+                AssertNone(warned.Summary.text, other.OpeningTokens, "Consent answered, language switched");
+                SoundwellUiLocalization.SetLanguage(lines.Language);
+
+                var routeSession = new M13DepartureRiskSession(safetyPreparationComplete: true);
+                M13DepartureRiskView route = null;
+                route = new M13DepartureRiskView(root.transform, routeSession, _ =>
+                    AssertNone(route.Summary.text, lines.OpeningTokens, "Route chosen"),
+                    Everyone(M09RuiyaOutcome.Rescued));
+                views.Add(route);
+                foreach (string token in lines.OpeningTokens)
+                    StringAssert.Contains(token, route.Summary.text);
+                route.RouteAButton.onClick.Invoke();
+                AssertNone(route.Summary.text, lines.OpeningTokens, "Route chosen");
+            }
+            finally
+            {
+                foreach (var view in views)
+                    view.Dispose();
+                SoundwellUiLocalization.SetLanguage(previousLanguage);
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
+        public void AnswerReplacesCompanionSceneAcrossLanguageSwitchInChinese()
+        {
+            AssertAnswerReplacesCompanionScene(Zh);
+        }
+
+        [Test]
+        public void AnswerReplacesCompanionSceneAcrossLanguageSwitchInEnglish()
+        {
+            AssertAnswerReplacesCompanionScene(En);
         }
     }
 }
