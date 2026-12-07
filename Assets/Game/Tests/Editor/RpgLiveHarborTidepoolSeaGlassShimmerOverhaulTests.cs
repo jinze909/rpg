@@ -117,6 +117,144 @@ namespace Rpg.Tests.Editor
             }
         }
 
+        [Test]
+        public void ActivateOnTransform_RejectsNullAndInactiveTidepoolAnchors()
+        {
+            var go = new GameObject("TidepoolSeaGlassTest_RejectInvalidAnchor");
+            var inactiveAnchor = new GameObject("InactiveTidepoolAnchor");
+            inactiveAnchor.SetActive(false);
+            try
+            {
+                var overhaul = go.AddComponent<RpgLiveHarborTidepoolSeaGlassShimmerOverhaul>();
+
+                overhaul.ActivateOnTransform(null);
+                Assert.IsFalse(overhaul.IsShimmerActive);
+                Assert.IsNull(overhaul.TidepoolAnchor);
+
+                overhaul.ActivateOnTransform(inactiveAnchor.transform);
+                Assert.IsFalse(overhaul.IsShimmerActive);
+                Assert.IsNull(overhaul.TidepoolAnchor);
+            }
+            finally
+            {
+                Object.DestroyImmediate(inactiveAnchor);
+                Object.DestroyImmediate(go);
+                RpgLiveHarborTidepoolSeaGlassShimmerOverhaul.ReleaseCachedSprites();
+            }
+        }
+
+        [Test]
+        public void ActivateOnTransform_FollowsMovingTidepoolAndDeactivatesWhenDisabled()
+        {
+            var go = new GameObject("TidepoolSeaGlassTest_FollowDisable");
+            var anchor = new GameObject("LiveTidepoolAnchor");
+            anchor.transform.position = new Vector3(1.11f, -0.73f, 0f);
+            try
+            {
+                var overhaul = go.AddComponent<RpgLiveHarborTidepoolSeaGlassShimmerOverhaul>();
+                overhaul.ActivateOnTransform(anchor.transform);
+
+                Assert.IsTrue(overhaul.IsShimmerActive);
+                Assert.AreSame(anchor.transform, overhaul.TidepoolAnchor);
+                Vector3 initialCausticPos = overhaul.CausticRenderer.transform.position;
+                AssertSnappedToPixelGrid(initialCausticPos);
+
+                anchor.transform.position = new Vector3(3.41f, 1.29f, 0f);
+                overhaul.AdvanceShimmer(0.25f);
+
+                Assert.IsTrue(overhaul.IsShimmerActive);
+                Assert.AreNotEqual(initialCausticPos, overhaul.CausticRenderer.transform.position);
+                AssertSnappedToPixelGrid(overhaul.CausticRenderer.transform.position);
+                AssertSnappedToPixelGrid(overhaul.GetSeaGlassGlintRenderer(0).transform.position);
+
+                anchor.SetActive(false);
+                overhaul.AdvanceShimmer(0.10f);
+
+                Assert.IsFalse(overhaul.IsShimmerActive);
+                Assert.IsNull(overhaul.TidepoolAnchor);
+                Assert.IsFalse(overhaul.CausticRenderer.enabled);
+                for (int i = 0; i < overhaul.SeaGlassGlintRendererCount; i++)
+                {
+                    Assert.IsFalse(overhaul.GetSeaGlassGlintRenderer(i).enabled);
+                }
+            }
+            finally
+            {
+                Object.DestroyImmediate(anchor);
+                Object.DestroyImmediate(go);
+                RpgLiveHarborTidepoolSeaGlassShimmerOverhaul.ReleaseCachedSprites();
+            }
+        }
+
+        [Test]
+        public void ActivateOnTransform_DeactivatesWhenTidepoolAnchorDestroyedMidShimmer()
+        {
+            var go = new GameObject("TidepoolSeaGlassTest_DestroyAnchor");
+            var anchor = new GameObject("EphemeralTidepoolAnchor");
+            anchor.transform.position = new Vector3(-2.09f, 0.53f, 0f);
+            try
+            {
+                var overhaul = go.AddComponent<RpgLiveHarborTidepoolSeaGlassShimmerOverhaul>();
+                overhaul.ActivateOnTransform(anchor.transform);
+
+                Assert.IsTrue(overhaul.IsShimmerActive);
+
+                Object.DestroyImmediate(anchor);
+                anchor = null;
+
+                overhaul.AdvanceShimmer(0.15f);
+
+                Assert.IsFalse(overhaul.IsShimmerActive);
+                Assert.IsNull(overhaul.TidepoolAnchor);
+                Assert.IsFalse(overhaul.CausticRenderer.enabled);
+                for (int i = 0; i < overhaul.SeaGlassGlintRendererCount; i++)
+                {
+                    Assert.IsFalse(overhaul.GetSeaGlassGlintRenderer(i).enabled);
+                }
+            }
+            finally
+            {
+                if (anchor != null)
+                {
+                    Object.DestroyImmediate(anchor);
+                }
+
+                Object.DestroyImmediate(go);
+                RpgLiveHarborTidepoolSeaGlassShimmerOverhaul.ReleaseCachedSprites();
+            }
+        }
+
+        [Test]
+        public void ActivateTidepoolShimmer_FixedPositionClearsTidepoolAnchorOwnership()
+        {
+            var go = new GameObject("TidepoolSeaGlassTest_FixedOverride");
+            var anchor = new GameObject("PriorTidepoolAnchor");
+            anchor.transform.position = new Vector3(0.5f, 1.5f, 0f);
+            try
+            {
+                var overhaul = go.AddComponent<RpgLiveHarborTidepoolSeaGlassShimmerOverhaul>();
+                overhaul.ActivateOnTransform(anchor.transform);
+                Assert.AreSame(anchor.transform, overhaul.TidepoolAnchor);
+
+                overhaul.ActivateTidepoolShimmer(new Vector3(2.0f, -1.0f, 0f));
+                Assert.IsTrue(overhaul.IsShimmerActive);
+                Assert.IsNull(overhaul.TidepoolAnchor);
+
+                anchor.SetActive(false);
+                overhaul.AdvanceShimmer(0.20f);
+
+                Assert.IsTrue(overhaul.IsShimmerActive);
+                Assert.IsTrue(overhaul.CausticRenderer.enabled);
+                AssertSnappedToPixelGrid(overhaul.CausticRenderer.transform.position);
+            }
+            finally
+            {
+                Object.DestroyImmediate(anchor);
+                Object.DestroyImmediate(go);
+                RpgLiveHarborTidepoolSeaGlassShimmerOverhaul.ReleaseCachedSprites();
+            }
+        }
+
         private static void AssertSnappedToPixelGrid(Vector3 pos)
         {
             float scaledX = pos.x * RpgLiveHarborTidepoolSeaGlassShimmerOverhaul.PixelsPerUnit;
