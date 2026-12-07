@@ -14,7 +14,7 @@
     反引号事实名、“[条件”、“M数字”式的设计术语（标题与链接除外）。
     规则句占比不得超过 12%。正文汉字数不得低于下限（默认 2000，可调）。
     注记里引用的事实名必须已在事实表登记（给了 --facts 才检查）。
-退出码：有违规为 1，全部通过为 0。
+退出码：有违规为 1，全部通过为 0，参数或输入错误为 2。
 """
 import argparse
 import glob
@@ -130,6 +130,8 @@ def main():
 
     if os.path.isdir(a.target):
         files = sorted(glob.glob(os.path.join(a.target, '**', 'SCENE_SCRIPT_*.md'), recursive=True))
+        if not files:
+            ap.error('目录中未找到 SCENE_SCRIPT_*.md：%s' % a.target)
     else:
         files = [a.target]
     try:
