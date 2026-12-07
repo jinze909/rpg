@@ -326,6 +326,13 @@ namespace Rpg.Soundwell
         private void Update()
         {
             float dt = Time.deltaTime;
+            // No plumes over the title menu, subtitle or buttons.
+            if (Application.isPlaying && SoundwellEntrance.AnyTitleMenuVisible)
+            {
+                HideAllPuffs();
+                return;
+            }
+
             if (Application.isPlaying)
             {
                 PollCombatState(dt);
