@@ -124,6 +124,71 @@ namespace Rpg.Tests.Editor
             }
         }
 
+        [Test]
+        public void TriggerOnTransform_TracksActiveTargetRejectsInactiveAndClearsOwnershipOnFixedOverride()
+        {
+            GameObject host = null;
+            GameObject target = null;
+            try
+            {
+                host = new GameObject("DawnbreakLotusLifecycleHost");
+                target = new GameObject("DawnbreakLotusTargetAnchor");
+                target.transform.position = new Vector3(1.5f, 2.0f, 0f);
+
+                var overhaul = host.AddComponent<RpgLiveCombatDawnbreakLotusPulseOverhaul>();
+
+                overhaul.TriggerOnTransform(null);
+                Assert.IsFalse(overhaul.IsEffectActive);
+
+                target.SetActive(false);
+                overhaul.TriggerOnTransform(target.transform);
+                Assert.IsFalse(overhaul.IsEffectActive);
+
+                target.SetActive(true);
+                overhaul.TriggerOnTransform(target.transform, 0.60f);
+                Assert.IsTrue(overhaul.IsEffectActive);
+
+                target.transform.position = new Vector3(3.25f, 2.5f, 0f);
+                overhaul.AdvanceEffect(0.10f);
+                Assert.IsTrue(overhaul.IsEffectActive);
+                Assert.AreEqual(3.25f, overhaul.LotusRenderer.transform.position.x, 1e-3f);
+                Assert.AreEqual(2.5f, overhaul.LotusRenderer.transform.position.y, 1e-3f);
+
+                target.SetActive(false);
+                overhaul.AdvanceEffect(0.10f);
+                Assert.IsFalse(overhaul.IsEffectActive);
+                Assert.IsFalse(overhaul.LotusRenderer.enabled);
+                Assert.IsFalse(overhaul.RingRenderer.enabled);
+                for (int i = 0; i < overhaul.PollenMoteRendererCount; i++)
+                {
+                    Assert.IsFalse(overhaul.GetPollenMoteRenderer(i).enabled);
+                }
+
+                target.SetActive(true);
+                overhaul.TriggerOnTransform(target.transform, 0.60f);
+                overhaul.TriggerDawnbreakPulse(new Vector3(0.5f, 1.0f, 0f), 0.60f);
+                target.SetActive(false);
+                overhaul.AdvanceEffect(0.10f);
+                Assert.IsTrue(overhaul.IsEffectActive);
+                Assert.AreEqual(0.5f, overhaul.LotusRenderer.transform.position.x, 1e-3f);
+                Assert.AreEqual(1.0f, overhaul.LotusRenderer.transform.position.y, 1e-3f);
+            }
+            finally
+            {
+                if (target != null)
+                {
+                    Object.DestroyImmediate(target);
+                }
+
+                if (host != null)
+                {
+                    Object.DestroyImmediate(host);
+                }
+
+                RpgLiveCombatDawnbreakLotusPulseOverhaul.ReleaseCachedSprites();
+            }
+        }
+
         private static void AssertSnappedToPixelGrid(Vector3 pos)
         {
             float scaledX = pos.x * RpgLiveCombatDawnbreakLotusPulseOverhaul.PixelsPerUnit;
