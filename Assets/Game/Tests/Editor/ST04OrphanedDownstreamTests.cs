@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 
 namespace Rpg.Tests.Editor
 {
@@ -20,7 +20,7 @@ namespace Rpg.Tests.Editor
             int st04Writes = 0;
             Action<string, int> write = (key, value) =>
             {
-                if (key.StartsWith("rpg.return.st04.", StringComparison.Ordinal))
+                if (key.StartsWith("rpg.story.st04.", StringComparison.Ordinal))
                     st04Writes++;
                 values[key] = value;
             };

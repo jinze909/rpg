@@ -1,5 +1,5 @@
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 
 namespace Rpg.Tests.Editor
@@ -73,14 +73,14 @@ namespace Rpg.Tests.Editor
                     StringAssert.Contains("已传送至", beaconPanel.StatusText);
                     Assert.IsTrue(beaconPanel.Hide());
 
-                    // 3. Cross-map switch invalidates stale recon pings and refreshes beacon network for Soundwell.
-                    Assert.IsTrue(boot.SwitchMap(RpgWorldMapId.Soundwell));
+                    // 3. Cross-map switch invalidates stale recon pings and refreshes beacon network for EchoWell.
+                    Assert.IsTrue(boot.SwitchMap(RpgWorldMapId.EchoWell));
                     reconBar.UpdateCooldownDisplay(16f);
                     Assert.AreEqual(0, reconBar.LastPingCount);
                     StringAssert.Contains("重新勘测", reconBar.BannerText);
 
                     Assert.IsTrue(beaconPanel.Show());
-                    Assert.AreEqual(RpgWorldMapId.Soundwell, beaconPanel.LastNetworkSummary.MapId);
+                    Assert.AreEqual(RpgWorldMapId.EchoWell, beaconPanel.LastNetworkSummary.MapId);
                     Assert.Greater(beaconPanel.TotalBeaconCount, 0);
                     Assert.IsTrue(beaconPanel.Hide());
                 }

@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 
 namespace Rpg.Tests.Editor
@@ -17,11 +17,11 @@ namespace Rpg.Tests.Editor
         public void PartialChildTeardownDisposesViewAndBlocksClickLayoutAndLocaleRefresh()
         {
             var root = new GameObject("M15 view partial teardown");
-            string previousLanguage = SoundwellUiLocalization.Language;
+            string previousLanguage = RpgUiLocalization.Language;
             M15FinalRollCallView view = null;
             try
             {
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 var session = new M15FinalRollCallSession(false, 3);
                 int calls = 0;
                 view = new M15FinalRollCallView(root.transform, session, (_, __, ___) => calls++);
@@ -36,12 +36,12 @@ namespace Rpg.Tests.Editor
                 Assert.That(view.Panel == null, Is.True);
 
                 Assert.DoesNotThrow(() => view.LayoutForViewportAspect(16f / 9f));
-                Assert.DoesNotThrow(() => SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English));
+                Assert.DoesNotThrow(() => RpgUiLocalization.SetLanguage(RpgUiLocalization.English));
             }
             finally
             {
                 view?.Dispose();
-                SoundwellUiLocalization.SetLanguage(previousLanguage);
+                RpgUiLocalization.SetLanguage(previousLanguage);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }
@@ -215,13 +215,13 @@ namespace Rpg.Tests.Editor
         public void BlankNewLineChoicePreservesOriginalInscriptionInBothLanguages()
         {
             var root = new GameObject("M15 blank new inscription line");
-            string previousLanguage = SoundwellUiLocalization.Language;
+            string previousLanguage = RpgUiLocalization.Language;
             M15FinalRollCallView view = null;
             try
             {
                 var values = new Dictionary<string, int>();
                 var session = new M15FinalRollCallSession(true, 2);
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                 view = new M15FinalRollCallView(root.transform, session, (reader, identity, stele) =>
                 {
                     Assert.That(session.TryCompleteRollCall(reader, identity, stele,
@@ -233,7 +233,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(view.LeaveBlankSteleButton.GetComponentInChildren<UnityEngine.UI.Text>().text,
                     Is.EqualTo("Reserve a blank new line"));
 
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 Assert.That(view.Body.text, Does.Contain("旧碑原文保留"));
                 Assert.That(view.LeaveBlankSteleButton.GetComponentInChildren<UnityEngine.UI.Text>().text,
                     Is.EqualTo("预留新行，不刻字"));
@@ -244,7 +244,7 @@ namespace Rpg.Tests.Editor
             finally
             {
                 view?.Dispose();
-                SoundwellUiLocalization.SetLanguage(previousLanguage);
+                RpgUiLocalization.SetLanguage(previousLanguage);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }

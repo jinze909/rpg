@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -9,14 +9,14 @@ namespace Rpg.Tests.Editor
     /// <summary>
     /// Four-region E2E regression tests for RpgMapCampMerchantHudPanel verifying
     /// that stale reputation-discount quotes and stale cross-region quotes reject charges
-    /// and force quote refresh before allowing renewed purchase across Soundwell,
+    /// and force quote refresh before allowing renewed purchase across EchoWell,
     /// RedSaltHarbor, WhitewaterCrossing, and MineCamp with clean UI disposal.
     /// </summary>
     public sealed class RpgMapFourRegionCampMerchantQuoteGuardE2ETests
     {
         private const string FlareButtonPath =
             "MapCampMerchantHudPanel/MerchantModalBox/MerchantRows/SupplyRow_flare/ActionButton";
-        private const string FlareOwnedKey = "rpg.return.world.supply.item.flare";
+        private const string FlareOwnedKey = "rpg.world.supply.item.flare";
 
         [Test]
         public void AllFourRegions_CampMerchantPanel_RejectsStaleReputationAndRegionQuotes()
@@ -131,7 +131,7 @@ namespace Rpg.Tests.Editor
                 try
                 {
                     warmupCtrl.Initialize(
-                        overrideMap: RpgWorldMapId.Soundwell,
+                        overrideMap: RpgWorldMapId.EchoWell,
                         saveStorage: new RpgMapInMemorySaveSlotStorage(),
                         overrideTileSlices: new Sprite[] { null });
                     Assert.IsTrue(warmupCtrl.MenuRouter.OpenModal(RpgMapModalKind.CampMerchant));

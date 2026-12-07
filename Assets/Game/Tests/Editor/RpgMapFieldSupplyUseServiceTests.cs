@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 
 namespace Rpg.Tests.Editor
 {
@@ -102,7 +102,7 @@ namespace Rpg.Tests.Editor
             foreach (int changedStock in new[] { 0, 3 })
             {
                 var store = new Dictionary<string, int>(StringComparer.Ordinal);
-                string stockKey = "rpg.return.world.supply.item." + itemId;
+                string stockKey = "rpg.world.supply.item." + itemId;
                 store[stockKey] = 2;
                 int reads = 0, writes = 0, healed = 0;
                 bool inject = true;

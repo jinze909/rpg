@@ -3,7 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 using UnityEngine.TestTools;
 using UnityEngine.UI;
@@ -23,7 +23,7 @@ namespace Rpg.Tests.Editor
 
         private static IEnumerator CaptureNotice()
         {
-            string previousLanguage = SoundwellUiLocalization.Language;
+            string previousLanguage = RpgUiLocalization.Language;
             var values = new Dictionary<string, int>();
             var root = new GameObject("M10 third omen visual evidence root");
             M10AssemblyHost host = null;
@@ -34,7 +34,7 @@ namespace Rpg.Tests.Editor
                     values.TryGetValue(key, out int value) ? value : 0;
                 Action<string, int> write = (key, value) => values[key] = value;
 
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 host = new M10AssemblyHost(
                     root.transform,
                     () => false,
@@ -56,14 +56,14 @@ namespace Rpg.Tests.Editor
                 Assert.That(notice.Notice.rectTransform.sizeDelta.y, Is.GreaterThanOrEqualTo(110f));
                 Canvas canvas = root.GetComponentsInChildren<Canvas>(true)
                     .Single(item => item.gameObject.name == "M10 third world notice canvas");
-                SoundwellSmokeHost.CaptureStoryCanvas(canvas, "m10-linchao-third-omen-zh");
+                EchoWellSmokeHost.CaptureStoryCanvas(canvas, "m10-linchao-third-omen-zh");
 
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                 yield return null;
                 Assert.That(notice.Notice.text, Does.Contain("While the bridge stands, so do I."));
                 Assert.That(notice.Notice.text.Split('\n').Length, Is.GreaterThanOrEqualTo(4),
                     "The English notice should preserve deliberate line breaks.");
-                SoundwellSmokeHost.CaptureStoryCanvas(canvas, "m10-linchao-third-omen-en");
+                EchoWellSmokeHost.CaptureStoryCanvas(canvas, "m10-linchao-third-omen-en");
 
                 notice.AcknowledgeButton.onClick.Invoke();
                 Assert.That(M10WorldNoticeThreeFacts.TryReadForCurrentArrival(
@@ -74,7 +74,7 @@ namespace Rpg.Tests.Editor
             finally
             {
                 host?.Dispose();
-                SoundwellUiLocalization.SetLanguage(previousLanguage);
+                RpgUiLocalization.SetLanguage(previousLanguage);
                 if (root != null)
                     UnityEngine.Object.Destroy(root);
             }

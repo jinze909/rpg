@@ -1,6 +1,6 @@
 using System.Reflection;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -93,8 +93,8 @@ namespace Rpg.Tests.Editor
         {
             Assert.That(RpgDialogueAdvanceCaretDirector.IsDialogueContinueButtonName("DialogueContinueButton", "Canvas"), Is.True);
             Assert.That(RpgDialogueAdvanceCaretDirector.IsDialogueContinueButtonName("NextButton", "M00RollCallDialoguePanel"), Is.True);
-            Assert.That(RpgDialogueAdvanceCaretDirector.IsDialogueContinueButtonName("Soundwell Ring button", "SoundwellHud"), Is.False);
-            Assert.That(RpgDialogueAdvanceCaretDirector.IsDialogueContinueButtonName("Soundwell Back button", "SoundwellHud"), Is.False);
+            Assert.That(RpgDialogueAdvanceCaretDirector.IsDialogueContinueButtonName("EchoWell Ring button", "EchoWellHud"), Is.False);
+            Assert.That(RpgDialogueAdvanceCaretDirector.IsDialogueContinueButtonName("EchoWell Back button", "EchoWellHud"), Is.False);
             Assert.That(RpgDialogueAdvanceCaretDirector.IsDialogueContinueButtonName("ContinueButton", "TitleScreen"), Is.False);
         }
 

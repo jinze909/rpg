@@ -1,5 +1,5 @@
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 
 namespace Rpg.Tests.Editor
@@ -15,7 +15,7 @@ namespace Rpg.Tests.Editor
             try
             {
                 ctrl.Initialize(
-                    overrideMap: RpgWorldMapId.Soundwell,
+                    overrideMap: RpgWorldMapId.EchoWell,
                     saveStorage: storage,
                     overrideTileSlices: new Sprite[] { null });
 
@@ -23,7 +23,7 @@ namespace Rpg.Tests.Editor
                 var manager = ctrl.SaveSlotManager;
                 Assert.IsNotNull(manager);
 
-                // AutoSave: Soundwell (100 silver)
+                // AutoSave: EchoWell (100 silver)
                 boot.Driver.Facade.BountyAndSupply.AddSaltSilver(100);
                 Assert.IsTrue(manager.TrySaveSlot(boot, RpgMapSaveSlotId.AutoSave, out _, out string err0), err0);
 
@@ -58,10 +58,10 @@ namespace Rpg.Tests.Editor
                 Assert.AreEqual(200, boot.Driver.Facade.BountyAndSupply.SaltSilverBalance);
                 Assert.IsTrue(ctrl.ReconPulseHud.IsScanButtonInteractable);
 
-                // Load AutoSave -> Soundwell (100 silver)
+                // Load AutoSave -> EchoWell (100 silver)
                 Assert.IsTrue(manager.TryLoadSlot(boot, RpgMapSaveSlotId.AutoSave, out _, out string load0Err), load0Err);
                 ctrl.ProcessInputFrame(new RpgMapInputFrame(), 0.1f);
-                Assert.AreEqual(RpgWorldMapId.Soundwell, boot.Driver.Facade.CurrentMapId);
+                Assert.AreEqual(RpgWorldMapId.EchoWell, boot.Driver.Facade.CurrentMapId);
                 Assert.AreEqual(100, boot.Driver.Facade.BountyAndSupply.SaltSilverBalance);
 
                 // Load Slot3 -> MineCamp (400 silver)

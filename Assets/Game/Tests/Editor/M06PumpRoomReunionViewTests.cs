@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 
 namespace Rpg.Tests.Editor
@@ -50,11 +50,11 @@ namespace Rpg.Tests.Editor
             SeedVerifiedM05Arrival(values, letterDecision: M05LetterDecision.TakePacket);
             Func<string, int> read = Reader(values);
             Action<string, int> write = (key, value) => values[key] = value;
-            string previousLanguage = SoundwellUiLocalization.Language;
+            string previousLanguage = RpgUiLocalization.Language;
             M06PumpRoomReunionView view = null;
             try
             {
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 Assert.That(M06PumpRoomReunionSession.TryCreateFromSavedFacts(
                     read, write, out var session), Is.True);
                 int saves = 0;
@@ -109,7 +109,7 @@ namespace Rpg.Tests.Editor
             finally
             {
                 view?.Dispose();
-                SoundwellUiLocalization.SetLanguage(previousLanguage);
+                RpgUiLocalization.SetLanguage(previousLanguage);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }
@@ -192,11 +192,11 @@ namespace Rpg.Tests.Editor
             var values = new Dictionary<string, int>();
             SeedVerifiedM05Arrival(values, readyBerths: 0, tenderArrived: false, receiverMet: false, letterDecision: null);
             Func<string, int> read = Reader(values);
-            string previousLanguage = SoundwellUiLocalization.Language;
+            string previousLanguage = RpgUiLocalization.Language;
             M06PumpRoomReunionView view = null;
             try
             {
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 Assert.That(M06PumpRoomReunionSession.TryCreateFromSavedFacts(read, out var session), Is.True);
                 view = new M06PumpRoomReunionView(root.transform, session, _ => { });
 
@@ -211,7 +211,7 @@ namespace Rpg.Tests.Editor
             finally
             {
                 view?.Dispose();
-                SoundwellUiLocalization.SetLanguage(previousLanguage);
+                RpgUiLocalization.SetLanguage(previousLanguage);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }
@@ -266,19 +266,19 @@ namespace Rpg.Tests.Editor
             var values = new Dictionary<string, int>();
             SeedVerifiedM05Arrival(values);
             Func<string, int> read = Reader(values);
-            string previousLanguage = SoundwellUiLocalization.Language;
+            string previousLanguage = RpgUiLocalization.Language;
             M06PumpRoomReunionView view = null;
             try
             {
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                 Assert.That(M06PumpRoomReunionSession.TryCreateFromSavedFacts(read, out var session), Is.True);
                 view = new M06PumpRoomReunionView(root.transform, session, _ => { });
                 Assert.That(view.Panel.anchorMin.y, Is.EqualTo(0f));
                 Assert.That(view.Panel.anchorMax.y, Is.EqualTo(0f));
-                Assert.That(view.Panel.sizeDelta.x, Is.LessThan(SoundwellUiTheme.ReferenceWidth));
+                Assert.That(view.Panel.sizeDelta.x, Is.LessThan(RpgUiTheme.ReferenceWidth));
                 Assert.That(view.Heading.text, Does.Contain("UNDERGROUND PUMP HALL"));
 
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 Assert.That(view.Heading.text, Does.Contain("地下主泵房"));
                 foreach (float aspect in new[] { 9f / 16f, 16f / 9f, 32f / 9f })
                     Assert.DoesNotThrow(() => view.LayoutForViewportAspect(aspect));
@@ -286,7 +286,7 @@ namespace Rpg.Tests.Editor
             finally
             {
                 view?.Dispose();
-                SoundwellUiLocalization.SetLanguage(previousLanguage);
+                RpgUiLocalization.SetLanguage(previousLanguage);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }
@@ -335,15 +335,15 @@ namespace Rpg.Tests.Editor
             var values = new Dictionary<string, int>();
             SeedVerifiedM05Arrival(values);
             Func<string, int> read = Reader(values);
-            string previousLanguage = SoundwellUiLocalization.Language;
+            string previousLanguage = RpgUiLocalization.Language;
             M06PumpRoomReunionView view = null;
             try
             {
-                SoundwellUiLocalization.SetLanguage(language == "zh"
-                    ? SoundwellUiLocalization.Chinese : SoundwellUiLocalization.English);
+                RpgUiLocalization.SetLanguage(language == "zh"
+                    ? RpgUiLocalization.Chinese : RpgUiLocalization.English);
                 Assert.That(M06PumpRoomReunionSession.TryCreateFromSavedFacts(read, out var session), Is.True);
                 view = new M06PumpRoomReunionView(root.transform, session, _ => { });
-                SoundwellDialoguePager pager = view.Pager;
+                RpgDialoguePager pager = view.Pager;
                 Assert.That(pager.SpeakerPages, Is.True);
                 Assert.That(pager.CurrentSpeaker, Is.Null, "The reunion opens on narration.");
                 Assert.That(view.Heading.text, Does.Contain(hall));
@@ -352,7 +352,7 @@ namespace Rpg.Tests.Editor
                 // boats after it is narration under the hall's title again.
                 M04QiQueCupTests.TurnToSpeaker(pager, shenLi);
                 Assert.That(view.Heading.text, Is.EqualTo(shenLi));
-                Assert.That(view.Heading.color, Is.EqualTo(SoundwellDialoguePager.SpeakerColor(shenLi).Value));
+                Assert.That(view.Heading.color, Is.EqualTo(RpgDialoguePager.SpeakerColor(shenLi).Value));
                 M04QiQueCupTests.TurnPastSpeech(pager);
                 Assert.That(view.Heading.text, Does.Contain(hall), "Narration restores the place title.");
 
@@ -364,10 +364,10 @@ namespace Rpg.Tests.Editor
                 M04QiQueCupTests.TurnToSpeaker(pager, xiaoqi);
                 pager.RevealPage();
                 Assert.That(view.Heading.text, Is.EqualTo(xiaoqi));
-                Assert.That(view.Heading.color, Is.EqualTo(SoundwellDialoguePager.SpeakerColor(xiaoqi).Value));
+                Assert.That(view.Heading.color, Is.EqualTo(RpgDialoguePager.SpeakerColor(xiaoqi).Value));
                 Assert.That(pager.PageText.text, Does.Not.StartWith(xiaoqi));
                 Canvas canvas = view.Panel.GetComponentInParent<Canvas>();
-                SoundwellSmokeHost.CaptureStoryCanvas(canvas, "m06-pump-room-nameplate-" + language);
+                EchoWellSmokeHost.CaptureStoryCanvas(canvas, "m06-pump-room-nameplate-" + language);
                 M04QiQueCupTests.TurnToSpeaker(pager, oulin);
                 Assert.That(view.Heading.text, Is.EqualTo(oulin));
                 M04QiQueCupTests.TurnPastSpeech(pager);
@@ -378,7 +378,7 @@ namespace Rpg.Tests.Editor
             finally
             {
                 view?.Dispose();
-                SoundwellUiLocalization.SetLanguage(previousLanguage);
+                RpgUiLocalization.SetLanguage(previousLanguage);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }

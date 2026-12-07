@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 
 namespace Rpg.Tests.Editor
 {
@@ -103,7 +103,7 @@ namespace Rpg.Tests.Editor
             Assert.That(readOnlyCallbacks, Is.EqualTo(0));
 
             bool blockSwornWrite = true;
-            string swornKey = "rpg.return.world.milestone.four_regions_sworn";
+            string swornKey = "rpg.world.milestone.four_regions_sworn";
             int partialCallbacks = 0;
             var partialService = new RpgMapExpeditionMilestoneService(
                 getInt: k => store.TryGetValue(k, out int v) ? v : 0,

@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 
 namespace Rpg.Tests.Editor
@@ -212,18 +212,18 @@ namespace Rpg.Tests.Editor
                 Assert.That(host.ActiveView, Is.SameAs(view));
                 Assert.That(read(M10AssemblyFacts.ConfirmedKey), Is.Zero,
                     "A stale name reconciliation must never be persisted.");
-                string language = SoundwellUiLocalization.Language;
+                string language = RpgUiLocalization.Language;
                 try
                 {
-                    SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                     Assert.That(view.Body.text, Does.Contain("assembly is not yet confirmed"));
                     Assert.That(view.ConfirmAssemblyButton.GetComponentInChildren<UnityEngine.UI.Text>().text,
                         Is.EqualTo("Retry assembly confirmation"));
-                    SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                     Assert.That(view.Body.text, Does.Contain("会盟暂未确认入册"));
-                    SoundwellSmokeHost.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(), "m10-assembly-retry-confirmation");
+                    EchoWellSmokeHost.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(), "m10-assembly-retry-confirmation");
                 }
-                finally { SoundwellUiLocalization.SetLanguage(language); }
+                finally { RpgUiLocalization.SetLanguage(language); }
 
                 // After the records are genuinely consistent again the
                 // same dialogue may finish, without a duplicate write.
@@ -300,12 +300,12 @@ namespace Rpg.Tests.Editor
             SeedThroughM09(values);
             Func<string, int> read = Reader(values);
             Action<string, int> write = (k, v) => values[k] = v;
-            string prevLang = SoundwellUiLocalization.Language;
+            string prevLang = RpgUiLocalization.Language;
             bool atAssembly = true;
             M10AssemblyHost host = null;
             try
             {
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                 host = new M10AssemblyHost(
                     root.transform, () => atAssembly, () => true, () => true, read, write);
                 Assert.That(host.TryOpen(), Is.True);
@@ -336,7 +336,7 @@ namespace Rpg.Tests.Editor
             finally
             {
                 host?.Dispose();
-                SoundwellUiLocalization.SetLanguage(prevLang);
+                RpgUiLocalization.SetLanguage(prevLang);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }

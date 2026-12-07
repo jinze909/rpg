@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 
 namespace Rpg.Tests.Editor
 {
@@ -17,7 +17,7 @@ namespace Rpg.Tests.Editor
             foreach (bool changeWallet in new[] { false, true })
             {
                 var store = new Dictionary<string, int>(StringComparer.Ordinal);
-                string stockKey = "rpg.return.world.supply.item.flare";
+                string stockKey = "rpg.world.supply.item.flare";
                 store[walletKey] = 100;
                 store[stockKey] = 0;
                 store[RpgMapRegionalReputationService.ReputationKey(spec.MapId)] = 800;
@@ -60,7 +60,7 @@ namespace Rpg.Tests.Editor
         {
             Assert.AreEqual(4, RpgExpandedWorldScale.AllSpecs.Count);
             const string walletKey = RpgMapFieldBountyAndSupplyService.WalletSaltSilverKey;
-            const string stockKey = "rpg.return.world.supply.item.flare";
+            const string stockKey = "rpg.world.supply.item.flare";
             foreach (var spec in RpgExpandedWorldScale.AllSpecs)
             foreach (bool outerDiscounted in new[] { false, true })
             foreach (bool enterOnRead in new[] { false, true })
@@ -149,7 +149,7 @@ namespace Rpg.Tests.Editor
                     RpgMapFieldBountyDef b = bounties[i];
                     Assert.IsTrue(ids.Add(b.Id), b.Id);
                     Assert.IsTrue(keys.Add(b.MakinomKey), b.MakinomKey);
-                    Assert.IsTrue(b.MakinomKey.StartsWith("rpg.return.world.bounty.", StringComparison.Ordinal));
+                    Assert.IsTrue(b.MakinomKey.StartsWith("rpg.world.bounty.", StringComparison.Ordinal));
                     Assert.IsFalse(string.IsNullOrWhiteSpace(b.TitleZh));
                     Assert.IsFalse(string.IsNullOrWhiteSpace(b.DescriptionZh));
                     Assert.Greater(b.TargetCount, 0);
@@ -167,7 +167,7 @@ namespace Rpg.Tests.Editor
                 RpgMapCampSupplyItemDef item = supplies[i];
                 Assert.IsTrue(ids.Add(item.Id), item.Id);
                 Assert.IsTrue(keys.Add(item.OwnedCountKey), item.OwnedCountKey);
-                Assert.IsTrue(item.OwnedCountKey.StartsWith("rpg.return.world.supply.item.", StringComparison.Ordinal));
+                Assert.IsTrue(item.OwnedCountKey.StartsWith("rpg.world.supply.item.", StringComparison.Ordinal));
                 Assert.Greater(item.SaltSilverCost, 0);
                 Assert.Greater(item.MaxStock, 0);
             }
@@ -209,7 +209,7 @@ namespace Rpg.Tests.Editor
                 (k, v) => store[k] = v);
 
             var summary = new RpgMapCompletionSummary(
-                RpgWorldMapId.Soundwell,
+                RpgWorldMapId.EchoWell,
                 visitedChunks: 120, totalChunks: 2814,
                 discoveredMarkers: 6, totalMarkers: 18,
                 lootedCaches: 4, totalCaches: 12,
@@ -366,7 +366,7 @@ namespace Rpg.Tests.Editor
         {
             var store = new Dictionary<string, int>(StringComparer.Ordinal);
             var completed = new RpgMapCompletionSummary(
-                RpgWorldMapId.Soundwell,
+                RpgWorldMapId.EchoWell,
                 visitedChunks: 120, totalChunks: 2814,
                 discoveredMarkers: 6, totalMarkers: 18,
                 lootedCaches: 0, totalCaches: 12,
@@ -411,8 +411,8 @@ namespace Rpg.Tests.Editor
                     lootedCaches: 8, totalCaches: 12,
                     unlockedShortcuts: 4, totalShortcuts: 4,
                     inspectedStorySpots: 4, totalStorySpots: 4);
-                var otherRegion = spec.MapId == RpgWorldMapId.Soundwell
-                    ? RpgWorldMapId.RedSaltHarbor : RpgWorldMapId.Soundwell;
+                var otherRegion = spec.MapId == RpgWorldMapId.EchoWell
+                    ? RpgWorldMapId.RedSaltHarbor : RpgWorldMapId.EchoWell;
                 var later = new RpgMapCompletionSummary(
                     otherRegion, visitedChunks: 200, totalChunks: 2814,
                     discoveredMarkers: 12, totalMarkers: 18,
@@ -506,7 +506,7 @@ namespace Rpg.Tests.Editor
                 (k, v) => store[k] = v);
 
             var initialProgress = new RpgMapCompletionSummary(
-                RpgWorldMapId.Soundwell,
+                RpgWorldMapId.EchoWell,
                 visitedChunks: 10, totalChunks: 2814,
                 discoveredMarkers: 2, totalMarkers: 18,
                 lootedCaches: 1, totalCaches: 12,
@@ -514,7 +514,7 @@ namespace Rpg.Tests.Editor
                 inspectedStorySpots: 0, totalStorySpots: 4);
 
             RpgMapBountyBoardSummary before = service.BuildBountyBoardSummary(initialProgress);
-            Assert.AreEqual(RpgWorldMapId.Soundwell, before.MapId);
+            Assert.AreEqual(RpgWorldMapId.EchoWell, before.MapId);
             Assert.AreEqual(3, before.TotalBounties);
             Assert.AreEqual(0, before.ClaimedCount);
             Assert.AreEqual(0, before.ClaimableCount);
@@ -523,7 +523,7 @@ namespace Rpg.Tests.Editor
             StringAssert.Contains("待完成 3 项", before.SummaryZh);
 
             var readyProgress = new RpgMapCompletionSummary(
-                RpgWorldMapId.Soundwell,
+                RpgWorldMapId.EchoWell,
                 visitedChunks: 120, totalChunks: 2814,
                 discoveredMarkers: 6, totalMarkers: 18,
                 lootedCaches: 4, totalCaches: 12,
@@ -550,7 +550,7 @@ namespace Rpg.Tests.Editor
             StringAssert.Contains("待完成 1 项", afterPartialClaim.SummaryZh);
 
             var completedProgress = new RpgMapCompletionSummary(
-                RpgWorldMapId.Soundwell,
+                RpgWorldMapId.EchoWell,
                 visitedChunks: 200, totalChunks: 2814,
                 discoveredMarkers: 6, totalMarkers: 18,
                 lootedCaches: 4, totalCaches: 12,

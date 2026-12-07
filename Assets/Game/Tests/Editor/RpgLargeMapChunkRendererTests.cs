@@ -1,6 +1,6 @@
 using System;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 
 namespace Rpg.Tests.Editor
@@ -8,14 +8,14 @@ namespace Rpg.Tests.Editor
     public sealed class RpgLargeMapChunkRendererTests
     {
         [Test]
-        public void Soundwell96x60BuildsSixPointFilteredChunksAndFourLightHalos()
+        public void EchoWell96x60BuildsSixPointFilteredChunksAndFourLightHalos()
         {
-            var root = new GameObject("Soundwell chunk renderer test");
+            var root = new GameObject("EchoWell chunk renderer test");
             RpgLargeMapChunkRenderer renderer = null;
             try
             {
-                SoundwellLargeMapLayout layout = SoundwellLargeMapLayout.Build();
-                renderer = RpgLargeMapChunkRenderer.BuildForSoundwell(root.transform, layout);
+                EchoWellLargeMapLayout layout = EchoWellLargeMapLayout.Build();
+                renderer = RpgLargeMapChunkRenderer.BuildForEchoWell(root.transform, layout);
 
                 // 96/32 = 3 columns, ceil(60/32) = 2 rows => 6 chunks.
                 Assert.That(renderer.ChunkCount, Is.EqualTo(6));
@@ -64,7 +64,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(crossing.LightHaloCount, Is.EqualTo(4));
 
                 Assert.Throws<ArgumentNullException>(() =>
-                    RpgLargeMapChunkRenderer.BuildForSoundwell(null, SoundwellLargeMapLayout.Build()));
+                    RpgLargeMapChunkRenderer.BuildForEchoWell(null, EchoWellLargeMapLayout.Build()));
                 Assert.Throws<ArgumentNullException>(() =>
                     RpgLargeMapChunkRenderer.BuildForRedSaltHarbor(root.transform, null));
             }

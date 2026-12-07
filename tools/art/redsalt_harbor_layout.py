@@ -2,7 +2,7 @@
 
 Run:  python3 tools/art/redsalt_harbor_layout.py [--preview out.png]
 
-Writes Assets/Game/Soundwell/RedSaltHarborDressing.cs, which
+Writes Assets/Game/Runtime/World/Locations/RedSaltHarborDressing.cs, which
 RedSaltHarborMapLayout.Build() applies on top of its base (sea to the
 south, quay above, a cargo wall round the edge). The dressing gives the
 140x84 harbor its districts: a plank wharf along the water with two piers,
@@ -30,7 +30,7 @@ from collections import deque
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-OUT_CS = ROOT / "Assets/Game/Soundwell/RedSaltHarborDressing.cs"
+OUT_CS = ROOT / "Assets/Game/Runtime/World/Locations/RedSaltHarborDressing.cs"
 SKIN = ROOT / "Assets/Game/Resources/World/Skins/harbor_skin"
 ATLAS = ROOT / "Assets/Game/Resources/World/Linchao/linchao_day"
 
@@ -252,7 +252,7 @@ def emit_csharp():
 // </auto-generated>
 using System.Collections.Generic;
 
-namespace Rpg.Soundwell
+namespace Rpg.Runtime
 {{
     /// <summary>
     /// The Red Salt outer harbor's dressing: ground districts, the wharf,

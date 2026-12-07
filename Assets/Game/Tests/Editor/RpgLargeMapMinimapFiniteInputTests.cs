@@ -1,5 +1,5 @@
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 
 namespace Rpg.Tests.Editor
@@ -13,8 +13,8 @@ namespace Rpg.Tests.Editor
             RpgLargeMapMinimapAndBeaconHud hud = null;
             try
             {
-                hud = RpgLargeMapMinimapAndBeaconHud.BuildForSoundwell(
-                    root.transform, SoundwellLargeMapLayout.Build());
+                hud = RpgLargeMapMinimapAndBeaconHud.BuildForEchoWell(
+                    root.transform, EchoWellLargeMapLayout.Build());
 
                 Vector2 initialPlayer = hud.PlayerMarkerRect.anchoredPosition;
                 hud.UpdatePlayerPosition(new Vector2(float.NaN, 20f));

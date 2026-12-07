@@ -1,5 +1,5 @@
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 
 namespace Rpg.Tests.Editor
@@ -9,7 +9,7 @@ namespace Rpg.Tests.Editor
         [Test]
         public void AttachCrest_StartsHidden_UsesPointFilteredSpriteAboveOwner_AndIsIdempotent()
         {
-            var mechGo = new GameObject("SoundwellSideBell", typeof(SpriteRenderer));
+            var mechGo = new GameObject("EchoWellSideBell", typeof(SpriteRenderer));
             try
             {
                 var sr = mechGo.GetComponent<SpriteRenderer>();

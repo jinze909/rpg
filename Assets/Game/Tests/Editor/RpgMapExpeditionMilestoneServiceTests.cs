@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 
 namespace Rpg.Tests.Editor
 {
@@ -52,8 +52,8 @@ namespace Rpg.Tests.Editor
             Assert.AreEqual(4, empty.TotalFactions);
             Assert.AreEqual(0, empty.OverallWorldCompletionPercent);
 
-            // Seed 10 caches across Soundwell + RedSaltHarbor and Sworn reputation on all 4 maps.
-            IReadOnlyList<RpgSupplyCacheDef> swCaches = RpgMapContentCatalog.GetCaches(RpgWorldMapId.Soundwell);
+            // Seed 10 caches across EchoWell + RedSaltHarbor and Sworn reputation on all 4 maps.
+            IReadOnlyList<RpgSupplyCacheDef> swCaches = RpgMapContentCatalog.GetCaches(RpgWorldMapId.EchoWell);
             for (int i = 0; i < 10 && i < swCaches.Count; i++)
             {
                 store[swCaches[i].MakinomKey] = 1;
@@ -97,7 +97,7 @@ namespace Rpg.Tests.Editor
         public void ReadOnlyMilestoneServiceCannotEmitUnpersistedRewards()
         {
             var store = new Dictionary<string, int>(StringComparer.Ordinal);
-            var caches = RpgMapContentCatalog.GetCaches(RpgWorldMapId.Soundwell);
+            var caches = RpgMapContentCatalog.GetCaches(RpgWorldMapId.EchoWell);
             for (int i = 0; i < 10; i++)
                 store[caches[i].MakinomKey] = 1;
 
@@ -127,7 +127,7 @@ namespace Rpg.Tests.Editor
         public void RejectedMilestoneClaimRemainsPendingWithoutPayingRepeatableRewards()
         {
             var store = new Dictionary<string, int>(StringComparer.Ordinal);
-            var caches = RpgMapContentCatalog.GetCaches(RpgWorldMapId.Soundwell);
+            var caches = RpgMapContentCatalog.GetCaches(RpgWorldMapId.EchoWell);
             for (int i = 0; i < 10; i++)
                 store[caches[i].MakinomKey] = 1;
             foreach (var spec in RpgExpandedWorldScale.AllSpecs)
@@ -135,7 +135,7 @@ namespace Rpg.Tests.Editor
                     RpgMapRegionalReputationService.SwornThreshold;
 
             bool rejectCacheClaim = true;
-            string cacheClaimKey = "rpg.return.world.milestone.first_cache_sweep";
+            string cacheClaimKey = "rpg.world.milestone.first_cache_sweep";
             int silver = 0;
             int rewardCalls = 0;
             var service = new RpgMapExpeditionMilestoneService(
@@ -174,7 +174,7 @@ namespace Rpg.Tests.Editor
         public void ReentrantMilestoneClaimDuringStorageAndRewardCallbacksSettlesOnlyOnce()
         {
             var store = new Dictionary<string, int>(StringComparer.Ordinal);
-            var caches = RpgMapContentCatalog.GetCaches(RpgWorldMapId.Soundwell);
+            var caches = RpgMapContentCatalog.GetCaches(RpgWorldMapId.EchoWell);
             for (int i = 0; i < 10; i++)
                 store[caches[i].MakinomKey] = 1;
 
@@ -230,7 +230,7 @@ namespace Rpg.Tests.Editor
         public void MilestoneClaimRejectsNestedInstancesSharingStoreAndAllowsRetry()
         {
             var store = new Dictionary<string, int>(StringComparer.Ordinal);
-            var caches = RpgMapContentCatalog.GetCaches(RpgWorldMapId.Soundwell);
+            var caches = RpgMapContentCatalog.GetCaches(RpgWorldMapId.EchoWell);
             for (int i = 0; i < 10; i++)
                 store[caches[i].MakinomKey] = 1;
 
@@ -298,7 +298,7 @@ namespace Rpg.Tests.Editor
         public void MilestoneClaimReservationReleasesAfterStorageException()
         {
             var store = new Dictionary<string, int>(StringComparer.Ordinal);
-            var caches = RpgMapContentCatalog.GetCaches(RpgWorldMapId.Soundwell);
+            var caches = RpgMapContentCatalog.GetCaches(RpgWorldMapId.EchoWell);
             for (int i = 0; i < 10; i++)
                 store[caches[i].MakinomKey] = 1;
             bool failWrite = true;
@@ -330,7 +330,7 @@ namespace Rpg.Tests.Editor
                 setInt: (k, v) => store[k] = v);
 
             // Partial progress: 3 shortcuts (3/8 = 37.5%) -> closest next target is pathfinder_shortcuts.
-            IReadOnlyList<RpgWorldShortcutDef> swShortcuts = RpgMapContentCatalog.GetShortcuts(RpgWorldMapId.Soundwell);
+            IReadOnlyList<RpgWorldShortcutDef> swShortcuts = RpgMapContentCatalog.GetShortcuts(RpgWorldMapId.EchoWell);
             for (int i = 0; i < 3 && i < swShortcuts.Count; i++)
             {
                 store[swShortcuts[i].MakinomKey] = 1;
@@ -346,7 +346,7 @@ namespace Rpg.Tests.Editor
             Assert.IsTrue(inProgress.SummaryLineZh.Contains("最近目标「逢山开路」3/8"));
 
             // Satisfy first_cache_sweep (10 caches, +60 Salt-Silver) -> read-only summary previews claimable reward without claiming.
-            IReadOnlyList<RpgSupplyCacheDef> swCaches = RpgMapContentCatalog.GetCaches(RpgWorldMapId.Soundwell);
+            IReadOnlyList<RpgSupplyCacheDef> swCaches = RpgMapContentCatalog.GetCaches(RpgWorldMapId.EchoWell);
             for (int i = 0; i < 10 && i < swCaches.Count; i++)
             {
                 store[swCaches[i].MakinomKey] = 1;

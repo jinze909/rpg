@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 
 namespace Rpg.Tests.Editor
@@ -16,7 +16,7 @@ namespace Rpg.Tests.Editor
             {
                 // Warm up one-time UGUI/font caches before steady-state leak baseline.
                 using (var warmupBoot = new RpgMapSceneBootstrapper(
-                    initialMapId: RpgWorldMapId.Soundwell,
+                    initialMapId: RpgWorldMapId.EchoWell,
                     overrideTileSlices: new Sprite[] { null }))
                 using (var warmupBounty = new RpgMapBountyBoardHudPanel(root.transform, warmupBoot))
                 using (var warmupDigest = new RpgMapExpeditionDigestHudPanel(root.transform, warmupBoot))
@@ -31,7 +31,7 @@ namespace Rpg.Tests.Editor
                 int spriteBefore = Resources.FindObjectsOfTypeAll<Sprite>().Length;
 
                 using (var boot = new RpgMapSceneBootstrapper(
-                    initialMapId: RpgWorldMapId.Soundwell,
+                    initialMapId: RpgWorldMapId.EchoWell,
                     overrideTileSlices: new Sprite[] { null }))
                 using (var bountyPanel = new RpgMapBountyBoardHudPanel(root.transform, boot))
                 using (var digestPanel = new RpgMapExpeditionDigestHudPanel(root.transform, boot))
@@ -39,9 +39,9 @@ namespace Rpg.Tests.Editor
                     RpgMapGrandRuntimeFacade facade = boot.Driver.Facade;
                     RpgMapExplorationTracker tracker = facade.Session.Host.Tracker;
 
-                    // 1. Discover landmarks in Soundwell to satisfy at least one regional bounty.
+                    // 1. Discover landmarks in EchoWell to satisfy at least one regional bounty.
                     IReadOnlyList<RpgMapLandmarkMarker> markers =
-                        RpgWorldLandmarkCatalog.GetMarkers(RpgWorldMapId.Soundwell);
+                        RpgWorldLandmarkCatalog.GetMarkers(RpgWorldMapId.EchoWell);
                     int discovered = 0;
                     for (int i = 0; i < markers.Count && discovered < 8; i++)
                     {
@@ -94,7 +94,7 @@ namespace Rpg.Tests.Editor
                     StringAssert.Contains("高危区域", digestPanel.RiskBannerText);
                     Assert.AreEqual(RpgMapTravelRiskLevel.Safe, digestPanel.LastDigest.TravelRiskLevel);
 
-                    facade.Atmosphere.SetWeather(RpgWorldMapId.Soundwell, RpgMapWeatherKind.GaleStorm);
+                    facade.Atmosphere.SetWeather(RpgWorldMapId.EchoWell, RpgMapWeatherKind.GaleStorm);
                     Assert.IsTrue(digestPanel.TryClickRefresh(15f));
                     Assert.AreEqual(RpgMapTravelRiskLevel.Hazardous, digestPanel.LastDigest.TravelRiskLevel);
                     Assert.GreaterOrEqual(digestPanel.HazardousRegionCount, 1);

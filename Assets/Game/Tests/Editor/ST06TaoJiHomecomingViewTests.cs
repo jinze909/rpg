@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 
 namespace Rpg.Tests.Editor
@@ -64,11 +64,11 @@ namespace Rpg.Tests.Editor
             SeedM07TaoJiRescued(values);
             Func<string, int> read = Reader(values);
             Action<string, int> write = (k, v) => values[k] = v;
-            string previousLanguage = SoundwellUiLocalization.Language;
+            string previousLanguage = RpgUiLocalization.Language;
             ST06TaoJiHomecomingView view = null;
             try
             {
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 Assert.That(ST06TaoJiHomecomingSession.TryCreateFromSavedFacts(read, out var session), Is.True);
                 int saves = 0;
                 view = new ST06TaoJiHomecomingView(root.transform, session, s =>
@@ -99,29 +99,29 @@ namespace Rpg.Tests.Editor
             finally
             {
                 view?.Dispose();
-                SoundwellUiLocalization.SetLanguage(previousLanguage);
+                RpgUiLocalization.SetLanguage(previousLanguage);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }
 
         [Test]
         public void ChineseChairSceneGivesXiaomanHerOwnPageAndWaitsForTheDecision() =>
-            AssertXiaomanChairScene(SoundwellUiLocalization.Chinese, "小满", "座高");
+            AssertXiaomanChairScene(RpgUiLocalization.Chinese, "小满", "座高");
 
         [Test]
         public void EnglishChairSceneGivesXiaomanHerOwnPageAndWaitsForTheDecision() =>
-            AssertXiaomanChairScene(SoundwellUiLocalization.English, "Xiaoman", "seat height");
+            AssertXiaomanChairScene(RpgUiLocalization.English, "Xiaoman", "seat height");
 
         private static void AssertXiaomanChairScene(string language, string speaker, string copy)
         {
             var root = new GameObject("ST06 spoken chair evidence");
             var values = new Dictionary<string, int>();
             SeedM07TaoJiRescued(values);
-            string previousLanguage = SoundwellUiLocalization.Language;
+            string previousLanguage = RpgUiLocalization.Language;
             ST06TaoJiHomecomingView view = null;
             try
             {
-                SoundwellUiLocalization.SetLanguage(language);
+                RpgUiLocalization.SetLanguage(language);
                 Assert.That(ST06TaoJiHomecomingSession.TryCreateFromSavedFacts(Reader(values), out var session), Is.True);
                 view = new ST06TaoJiHomecomingView(root.transform, session,
                     _ => Assert.Fail("Reading dialogue must not settle the case."));
@@ -135,19 +135,19 @@ namespace Rpg.Tests.Editor
                 Assert.That(view.Pager.HasMorePages, Is.True);
                 Assert.That(view.Pager.ChoiceAlpha, Is.Zero);
                 var canvas = view.Panel.GetComponentInParent<Canvas>();
-                SoundwellSmokeHost.CaptureStoryCanvas(canvas, "st06-chair-xiaoman-speaks-" + language);
+                EchoWellSmokeHost.CaptureStoryCanvas(canvas, "st06-chair-xiaoman-speaks-" + language);
 
                 view.Pager.FinishAll();
                 Assert.That(view.Pager.ChoiceAlpha, Is.EqualTo(1f));
                 Assert.That(view.CoverUpButton.interactable, Is.True);
                 Assert.That(view.Step, Is.EqualTo(ST06HomecomingViewStep.ResolveChair));
                 Assert.That(session.ChairResolution.HasValue, Is.False);
-                SoundwellSmokeHost.CaptureStoryCanvas(canvas, "st06-chair-decision-after-dialogue-" + language);
+                EchoWellSmokeHost.CaptureStoryCanvas(canvas, "st06-chair-decision-after-dialogue-" + language);
             }
             finally
             {
                 view?.Dispose();
-                SoundwellUiLocalization.SetLanguage(previousLanguage);
+                RpgUiLocalization.SetLanguage(previousLanguage);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }
@@ -227,17 +227,17 @@ namespace Rpg.Tests.Editor
             var values = new Dictionary<string, int>();
             SeedM07TaoJiRescued(values);
             Func<string, int> read = Reader(values);
-            string previousLanguage = SoundwellUiLocalization.Language;
+            string previousLanguage = RpgUiLocalization.Language;
             ST06TaoJiHomecomingView view = null;
             try
             {
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                 Assert.That(ST06TaoJiHomecomingSession.TryCreateFromSavedFacts(read, out var session), Is.True);
                 view = new ST06TaoJiHomecomingView(root.transform, session, _ => { });
                 Assert.That(view.Heading.text, Does.Contain("BROKEN CHAIR JOINT"));
                 Assert.That(view.Panel.anchorMin.y, Is.EqualTo(0f));
 
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 Assert.That(view.Heading.text, Does.Contain("修错的椅子"));
                 foreach (float aspect in new[] { 9f / 16f, 16f / 9f, 32f / 9f })
                     Assert.DoesNotThrow(() => view.LayoutForViewportAspect(aspect));
@@ -250,7 +250,7 @@ namespace Rpg.Tests.Editor
             finally
             {
                 view?.Dispose();
-                SoundwellUiLocalization.SetLanguage(previousLanguage);
+                RpgUiLocalization.SetLanguage(previousLanguage);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }

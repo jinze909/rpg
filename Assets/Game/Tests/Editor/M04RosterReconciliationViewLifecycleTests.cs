@@ -1,6 +1,6 @@
 using System;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 
 namespace Rpg.Tests.Editor
@@ -12,10 +12,10 @@ namespace Rpg.Tests.Editor
         {
             var root = new GameObject("M04 roster partial teardown");
             M04RosterReconciliationView view = null;
-            string savedLanguage = SoundwellUiLocalization.Language;
+            string savedLanguage = RpgUiLocalization.Language;
             try
             {
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                 var ledger = new M04RosterLedger();
                 ledger.AddEntry("dock-1", "Confirmed returnee", M04RosterStatus.ConfirmedAtDock);
                 int finished = 0;
@@ -30,7 +30,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(view.IsDisposed, Is.True);
 
                 Assert.DoesNotThrow(() =>
-                    SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese));
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese));
                 Assert.DoesNotThrow(() => view.Refresh());
                 Assert.DoesNotThrow(() => view.LayoutForViewportAspect(16f / 9f));
                 Assert.DoesNotThrow(() => view.BookButton.onClick.Invoke());
@@ -46,7 +46,7 @@ namespace Rpg.Tests.Editor
             finally
             {
                 view?.Dispose();
-                SoundwellUiLocalization.SetLanguage(savedLanguage);
+                RpgUiLocalization.SetLanguage(savedLanguage);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }
@@ -88,10 +88,10 @@ namespace Rpg.Tests.Editor
         {
             var root = new GameObject("M04 roster dispose-then-throw finish");
             M04RosterReconciliationView view = null;
-            string savedLanguage = SoundwellUiLocalization.Language;
+            string savedLanguage = RpgUiLocalization.Language;
             try
             {
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                 var ledger = new M04RosterLedger();
                 ledger.AddEntry("dock-1", "Confirmed returnee", M04RosterStatus.ConfirmedAtDock);
 
@@ -107,12 +107,12 @@ namespace Rpg.Tests.Editor
                 Assert.That(view.IsDisposed, Is.True);
                 Assert.DoesNotThrow(() => view.Refresh());
                 Assert.DoesNotThrow(() =>
-                    SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese));
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese));
             }
             finally
             {
                 view?.Dispose();
-                SoundwellUiLocalization.SetLanguage(savedLanguage);
+                RpgUiLocalization.SetLanguage(savedLanguage);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }
@@ -122,10 +122,10 @@ namespace Rpg.Tests.Editor
         {
             var root = new GameObject("M04 roster dispose-then-throw back");
             M04RosterReconciliationView view = null;
-            string savedLanguage = SoundwellUiLocalization.Language;
+            string savedLanguage = RpgUiLocalization.Language;
             try
             {
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                 var ledger = new M04RosterLedger();
                 ledger.AddEntry("dock-1", "Confirmed returnee", M04RosterStatus.ConfirmedAtDock);
 
@@ -141,12 +141,12 @@ namespace Rpg.Tests.Editor
                 Assert.That(view.IsDisposed, Is.True);
                 Assert.DoesNotThrow(() => view.Refresh());
                 Assert.DoesNotThrow(() =>
-                    SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese));
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese));
             }
             finally
             {
                 view?.Dispose();
-                SoundwellUiLocalization.SetLanguage(savedLanguage);
+                RpgUiLocalization.SetLanguage(savedLanguage);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }

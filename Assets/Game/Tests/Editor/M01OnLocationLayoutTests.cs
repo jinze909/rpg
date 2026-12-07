@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
@@ -22,22 +22,22 @@ namespace Rpg.Tests.Editor
 
         private GameObject root;
         private string previousLanguage;
-        // LinchaoTownWalk.Begin switches the shared Soundwell action maps
+        // LinchaoTownWalk.Begin switches the shared EchoWell action maps
         // (gameplay, then UI on arrival) and may create an EventSystem; the
         // tests put both back so later edit-mode suites see what they left.
-        private InputActionAsset soundwellControls;
+        private InputActionAsset echoWellControls;
         private readonly List<InputAction> previouslyEnabledActions = new List<InputAction>();
         private readonly HashSet<EventSystem> previousEventSystems = new HashSet<EventSystem>();
 
         [SetUp]
         public void SetUp()
         {
-            previousLanguage = SoundwellUiLocalization.Language;
-            SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
-            soundwellControls = Resources.Load<InputActionAsset>("Input/SoundwellControls");
+            previousLanguage = RpgUiLocalization.Language;
+            RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+            echoWellControls = Resources.Load<InputActionAsset>("Input/RpgControls");
             previouslyEnabledActions.Clear();
-            if (soundwellControls != null)
-                previouslyEnabledActions.AddRange(soundwellControls.Where(action => action.enabled));
+            if (echoWellControls != null)
+                previouslyEnabledActions.AddRange(echoWellControls.Where(action => action.enabled));
             previousEventSystems.Clear();
             previousEventSystems.UnionWith(
                 Object.FindObjectsByType<EventSystem>(FindObjectsInactive.Include));
@@ -53,14 +53,14 @@ namespace Rpg.Tests.Editor
                 if (system != null && !previousEventSystems.Contains(system))
                     Object.DestroyImmediate(system.gameObject);
             previousEventSystems.Clear();
-            if (soundwellControls != null)
+            if (echoWellControls != null)
             {
-                soundwellControls.Disable();
+                echoWellControls.Disable();
                 foreach (InputAction action in previouslyEnabledActions)
                     action.Enable();
             }
             previouslyEnabledActions.Clear();
-            SoundwellUiLocalization.SetLanguage(previousLanguage);
+            RpgUiLocalization.SetLanguage(previousLanguage);
         }
 
         [Test]
@@ -288,7 +288,7 @@ namespace Rpg.Tests.Editor
 
                 Assert.That(walk == null, Is.True, "The abandoned town controller is released.");
                 Assert.That(continuation.ActiveSceneBackdrop, Is.Null);
-                Assert.That(backdrop.color, Is.EqualTo(SoundwellUiTheme.DefaultBackdropColor));
+                Assert.That(backdrop.color, Is.EqualTo(RpgUiTheme.DefaultBackdropColor));
                 Assert.That(backdrop.raycastTarget, Is.False);
                 Assert.That(view.Pager.PageIndex, Is.EqualTo(page));
                 Assert.That(view.DialogueText.text, Is.EqualTo(copy));
@@ -296,7 +296,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(view.ProgressButton.IsInteractable(), Is.EqualTo(progress));
                 Assert.That(view.Decision, Is.Null);
                 Assert.That(pendingChoice.gameObject.activeInHierarchy && pendingChoice.IsInteractable(), Is.True);
-                SoundwellSmokeHost.CaptureStoryCanvas(canvas, "m01-west-lane-after-town-loss");
+                EchoWellSmokeHost.CaptureStoryCanvas(canvas, "m01-west-lane-after-town-loss");
                 pendingChoice.onClick.Invoke();
                 Assert.That(view.Stage, Is.EqualTo(M01WestLaneStage.Concluded));
                 Assert.That(view.Decision, Is.EqualTo(M01PensionChoice.LeaveWithoutDecision));
@@ -351,13 +351,13 @@ namespace Rpg.Tests.Editor
                     .Invoke(continuation, null);
                 Assert.That(walk == null, Is.True);
                 Assert.That(continuation.ActiveSceneBackdrop, Is.Null);
-                Assert.That(backdrop.color, Is.EqualTo(SoundwellUiTheme.DefaultBackdropColor));
+                Assert.That(backdrop.color, Is.EqualTo(RpgUiTheme.DefaultBackdropColor));
                 Assert.That(backdrop.raycastTarget, Is.False);
                 Assert.That(view.Stage, Is.EqualTo(M01DockStage.ReviewingRoutes));
                 Assert.That(view.InspectedLead, Is.EqualTo(lead));
                 Assert.That(view.Dialogue.text, Is.EqualTo(copy));
                 Assert.That(view.Pager.PageIndex, Is.EqualTo(page));
-                SoundwellSmokeHost.CaptureStoryCanvas(canvas, "m01-dock-route-after-town-loss");
+                EchoWellSmokeHost.CaptureStoryCanvas(canvas, "m01-dock-route-after-town-loss");
                 view.GetChoiceButton(0).onClick.Invoke();
                 Assert.That(view.InspectedLead, Is.Not.EqualTo(lead));
             }

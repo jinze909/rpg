@@ -1,5 +1,5 @@
 Fusion Pixel Font (Fusion Pixel 12px Proportional zh_hans)
-Shipped as Assets/Game/Resources/Soundwell/Fonts/SoundwellChinese.ttf
+Shipped as Assets/Game/Resources/Fonts/RpgCjk.ttf
 Upstream: https://github.com/TakWolf/fusion-pixel-font
 Font name table: version 2026.11.10
 

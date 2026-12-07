@@ -1,5 +1,5 @@
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 
 namespace Rpg.Tests.Editor
@@ -27,7 +27,7 @@ namespace Rpg.Tests.Editor
                         Assert.AreEqual(spec.MapId, panel.SelectedMapId);
                         Assert.IsTrue(panel.Show());
                         var highest = panel.LastWorldReputationOverview.HighestStandingMapId;
-                        var other = highest == RpgWorldMapId.Soundwell ? RpgWorldMapId.RedSaltHarbor : RpgWorldMapId.Soundwell;
+                        var other = highest == RpgWorldMapId.EchoWell ? RpgWorldMapId.RedSaltHarbor : RpgWorldMapId.EchoWell;
                         Assert.IsTrue(panel.TrySelectRegion(other));
                         string summary = panel.SummaryText;
                         canvas.enabled = false;
@@ -63,7 +63,7 @@ namespace Rpg.Tests.Editor
                         Assert.AreEqual(wallet, boot.Driver.Facade.BountyAndSupply.SaltSilverBalance);
                         other = highest;
 
-                        Assert.AreSame(Resources.Load<Font>("Soundwell/Fonts/SoundwellChinese"), label.font);
+                        Assert.AreSame(Resources.Load<Font>("Fonts/RpgCjk"), label.font);
                         Assert.AreEqual("最高声望", label.text);
                         Assert.IsFalse(label.raycastTarget);
                         Canvas.ForceUpdateCanvases();
@@ -89,7 +89,7 @@ namespace Rpg.Tests.Editor
                         }
                         Assert.LessOrEqual(label.preferredWidth, label.rectTransform.rect.width + 1f);
                         Assert.LessOrEqual(label.preferredHeight, label.rectTransform.rect.height + 1f);
-                        SoundwellSmokeHost.CaptureStoryCanvas(canvas, "map-cartography-highest-standing-" + spec.MapId);
+                        EchoWellSmokeHost.CaptureStoryCanvas(canvas, "map-cartography-highest-standing-" + spec.MapId);
                         Assert.IsTrue(panel.TrySelectRegion(other));
                         panel.Hide();
                         action.Invoke();
@@ -115,7 +115,7 @@ namespace Rpg.Tests.Editor
             try
             {
                 using (var boot = new RpgMapSceneBootstrapper(
-                    initialMapId: RpgWorldMapId.Soundwell,
+                    initialMapId: RpgWorldMapId.EchoWell,
                     overrideTileSlices: new Sprite[] { null }))
                 using (var panel = new RpgMapCartographyReputationHudPanel(root.transform, boot))
                 {
@@ -135,13 +135,13 @@ namespace Rpg.Tests.Editor
                     action.Invoke();
                     Assert.IsFalse(panel.TrySelectRegion(RpgWorldMapId.WhitewaterCrossing));
                     Assert.IsFalse(panel.TrySelectHighestStandingRegion());
-                    Assert.AreEqual(RpgWorldMapId.Soundwell, panel.SelectedMapId);
+                    Assert.AreEqual(RpgWorldMapId.EchoWell, panel.SelectedMapId);
                     Assert.AreEqual(header, panel.HeaderText);
                     Assert.AreEqual(summary, panel.SummaryText);
                     Assert.AreEqual(rows, panel.DisplayedRowCount);
                     Assert.AreEqual(coverage, panel.ActiveDistrictCoverageRatio);
                     Assert.IsTrue(panel.HasCurrentMapCartographyPreview);
-                    Assert.AreEqual(RpgWorldMapId.Soundwell, panel.LastCartographyPreview.MapId);
+                    Assert.AreEqual(RpgWorldMapId.EchoWell, panel.LastCartographyPreview.MapId);
 
                     canvas.enabled = true;
                     action.Invoke();
@@ -167,7 +167,7 @@ namespace Rpg.Tests.Editor
             try
             {
                 using (var boot = new RpgMapSceneBootstrapper(
-                    initialMapId: RpgWorldMapId.Soundwell,
+                    initialMapId: RpgWorldMapId.EchoWell,
                     overrideTileSlices: new Sprite[] { null }))
                 using (var panel = new RpgMapCartographyReputationHudPanel(root.transform, boot))
                 {
@@ -180,7 +180,7 @@ namespace Rpg.Tests.Editor
                     int rows = panel.DisplayedRowCount;
                     void AssertUnchanged()
                     {
-                        Assert.AreEqual(RpgWorldMapId.Soundwell, panel.SelectedMapId);
+                        Assert.AreEqual(RpgWorldMapId.EchoWell, panel.SelectedMapId);
                         Assert.AreEqual(header, panel.HeaderText);
                         Assert.AreEqual(summary, panel.SummaryText);
                         Assert.AreEqual(rows, panel.DisplayedRowCount);
@@ -245,7 +245,7 @@ namespace Rpg.Tests.Editor
             {
                 // Warm up one-time UGUI/font caches before steady-state leak baseline.
                 using (var warmupBoot = new RpgMapSceneBootstrapper(
-                    initialMapId: RpgWorldMapId.Soundwell,
+                    initialMapId: RpgWorldMapId.EchoWell,
                     overrideTileSlices: new Sprite[] { null }))
                 using (var warmupPanel = new RpgMapCartographyReputationHudPanel(root.transform, warmupBoot))
                 {
@@ -258,7 +258,7 @@ namespace Rpg.Tests.Editor
                 int spriteBefore = Resources.FindObjectsOfTypeAll<Sprite>().Length;
 
                 using (var boot = new RpgMapSceneBootstrapper(
-                    initialMapId: RpgWorldMapId.Soundwell,
+                    initialMapId: RpgWorldMapId.EchoWell,
                     overrideTileSlices: new Sprite[] { null }))
                 using (var panel = new RpgMapCartographyReputationHudPanel(root.transform, boot))
                 {
@@ -266,14 +266,14 @@ namespace Rpg.Tests.Editor
                     Assert.IsFalse(panel.TrySelectHighestStandingRegion());
                     Assert.IsTrue(panel.Show());
                     Assert.IsTrue(panel.IsVisible);
-                    Assert.AreEqual(RpgWorldMapId.Soundwell, panel.SelectedMapId);
+                    Assert.AreEqual(RpgWorldMapId.EchoWell, panel.SelectedMapId);
                     Assert.IsTrue(panel.HeaderText.Contains("当前所在"));
                     Assert.IsTrue(panel.SummaryText.Contains("综合堪舆度"));
                     Assert.IsTrue(panel.SummaryText.Contains("【堪舆里程碑】"));
                     Assert.IsTrue(panel.SummaryText.Contains("【四境声望总览】"));
                     Assert.IsTrue(panel.WorldReputationSummaryZh.Contains("【四境声望总览】"));
                     Assert.IsTrue(panel.HasCurrentMapCartographyPreview);
-                    Assert.AreEqual(RpgWorldMapId.Soundwell, panel.LastCartographyPreview.MapId);
+                    Assert.AreEqual(RpgWorldMapId.EchoWell, panel.LastCartographyPreview.MapId);
                     Assert.IsTrue(panel.CartographyPreviewSummaryZh.Contains("【堪舆里程碑】"));
                     Assert.AreEqual(panel.RemainingMilestoneSaltSilver, panel.LastCartographyPreview.RemainingSaltSilver);
                     Assert.GreaterOrEqual(panel.ActiveDistrictCoverageRatio, 0f);
@@ -281,7 +281,7 @@ namespace Rpg.Tests.Editor
                     Assert.AreEqual(0, panel.ClaimedMilestoneCount);
                     Assert.AreEqual(3, panel.TotalMilestoneCount);
                     Assert.Greater(panel.RemainingMilestoneSaltSilver, 0);
-                    // Soundwell has 4 districts + 3 cartography milestones = 7 rows.
+                    // EchoWell has 4 districts + 3 cartography milestones = 7 rows.
                     Assert.AreEqual(7, panel.DisplayedRowCount);
 
                     // Switch tab to WhitewaterCrossing (3 districts + 3 milestones = 6 rows).
@@ -303,7 +303,7 @@ namespace Rpg.Tests.Editor
                     Assert.IsTrue(panel.HeaderText.Contains("赤盐矿营互助会"));
                     Assert.AreEqual(7, panel.DisplayedRowCount);
 
-                    // Jump directly to highest-standing region (defaults to Soundwell when tied at 0).
+                    // Jump directly to highest-standing region (defaults to EchoWell when tied at 0).
                     Assert.IsTrue(panel.TrySelectHighestStandingRegion());
                     Assert.AreEqual(panel.LastWorldReputationOverview.HighestStandingMapId, panel.SelectedMapId);
                     Assert.IsTrue(panel.HasCurrentMapCartographyPreview);

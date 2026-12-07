@@ -1,6 +1,6 @@
 using NUnit.Framework;
 using System.Reflection;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 
 namespace Rpg.Tests.Editor

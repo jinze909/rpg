@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 
 namespace Rpg.Tests.Editor
@@ -9,7 +9,7 @@ namespace Rpg.Tests.Editor
     /// <summary>
     /// Four-region E2E regression tests verifying streaming chunk window budgets,
     /// minimap texture dimensions, zero native Texture2D/Sprite leaks, spatial chunk
-    /// alignment, grid memory budget, and global Makinom key hygiene across Soundwell,
+    /// alignment, grid memory budget, and global Makinom key hygiene across EchoWell,
     /// RedSaltHarbor, WhitewaterCrossing, and MineCamp.
     /// </summary>
     public sealed class RpgMapFourRegionStreamingBudgetAndKeyHygieneE2ETests

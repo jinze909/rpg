@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 
 namespace Rpg.Tests.Editor
@@ -10,7 +10,7 @@ namespace Rpg.Tests.Editor
     {
         private static readonly RpgWorldMapId[] FourRegions =
         {
-            RpgWorldMapId.Soundwell,
+            RpgWorldMapId.EchoWell,
             RpgWorldMapId.RedSaltHarbor,
             RpgWorldMapId.WhitewaterCrossing,
             RpgWorldMapId.MineCamp
@@ -25,7 +25,7 @@ namespace Rpg.Tests.Editor
             try
             {
                 warmupCtrl.Initialize(
-                    overrideMap: RpgWorldMapId.Soundwell,
+                    overrideMap: RpgWorldMapId.EchoWell,
                     saveStorage: new RpgMapInMemorySaveSlotStorage(),
                     overrideTileSlices: new Sprite[] { null });
                 for (int i = 1; i < FourRegions.Length; i++)
@@ -54,7 +54,7 @@ namespace Rpg.Tests.Editor
                 Assert.AreEqual(FourRegions.Length, initialSlots.Count);
 
                 ctrl.Initialize(
-                    overrideMap: RpgWorldMapId.Soundwell,
+                    overrideMap: RpgWorldMapId.EchoWell,
                     saveStorage: storage,
                     overrideTileSlices: new Sprite[] { null });
 
@@ -129,7 +129,7 @@ namespace Rpg.Tests.Editor
                 storage.Write(slot3Key, "{corrupt-payload");
 
                 ctrl.Initialize(
-                    overrideMap: RpgWorldMapId.Soundwell,
+                    overrideMap: RpgWorldMapId.EchoWell,
                     saveStorage: storage,
                     overrideTileSlices: new Sprite[] { null });
 
@@ -140,7 +140,7 @@ namespace Rpg.Tests.Editor
                 Assert.IsFalse(panel.TryClickLoad(RpgMapSaveSlotId.Slot3));
 
                 boot.Driver.Facade.BountyAndSupply.AddSaltSilver(125);
-                int soundwellSilver = boot.Driver.Facade.BountyAndSupply.SaltSilverBalance;
+                int echoWellSilver = boot.Driver.Facade.BountyAndSupply.SaltSilverBalance;
                 Assert.IsTrue(panel.TryClickSave(RpgMapSaveSlotId.Slot1));
 
                 Assert.IsTrue(boot.SwitchMap(RpgWorldMapId.WhitewaterCrossing));
@@ -154,8 +154,8 @@ namespace Rpg.Tests.Editor
 
                 // Valid slots still load cleanly across regions.
                 Assert.IsTrue(panel.TryClickLoad(RpgMapSaveSlotId.Slot1));
-                Assert.AreEqual(RpgWorldMapId.Soundwell, boot.Driver.Facade.CurrentMapId);
-                Assert.AreEqual(soundwellSilver, boot.Driver.Facade.BountyAndSupply.SaltSilverBalance);
+                Assert.AreEqual(RpgWorldMapId.EchoWell, boot.Driver.Facade.CurrentMapId);
+                Assert.AreEqual(echoWellSilver, boot.Driver.Facade.BountyAndSupply.SaltSilverBalance);
 
                 Assert.IsTrue(panel.TryClickLoad(RpgMapSaveSlotId.Slot2));
                 Assert.AreEqual(RpgWorldMapId.WhitewaterCrossing, boot.Driver.Facade.CurrentMapId);
@@ -207,7 +207,7 @@ namespace Rpg.Tests.Editor
                 string slotKey = RpgMapSaveSlotManager.GetStorageKey(slot);
 
                 ctrl.Initialize(
-                    overrideMap: RpgWorldMapId.Soundwell,
+                    overrideMap: RpgWorldMapId.EchoWell,
                     saveStorage: storage,
                     overrideTileSlices: new Sprite[] { null });
 
@@ -247,10 +247,10 @@ namespace Rpg.Tests.Editor
                     Assert.IsTrue(externalManager.TrySaveSlot(extBoot, slot, out _, out string err), err);
                 }
 
-                // Stale Load must be rejected without altering live Soundwell state.
+                // Stale Load must be rejected without altering live EchoWell state.
                 Assert.IsFalse(panel.TryClickLoad(slot));
                 StringAssert.Contains("档位已更新", panel.StatusText);
-                Assert.AreEqual(RpgWorldMapId.Soundwell, boot.Driver.Facade.CurrentMapId);
+                Assert.AreEqual(RpgWorldMapId.EchoWell, boot.Driver.Facade.CurrentMapId);
                 Assert.AreEqual(liveSilver, boot.Driver.Facade.BountyAndSupply.SaltSilverBalance);
 
                 // After auto-refresh from rejected action, intentional Load succeeds and restores WhitewaterCrossing.

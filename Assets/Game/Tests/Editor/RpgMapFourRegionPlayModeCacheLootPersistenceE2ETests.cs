@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 
 namespace Rpg.Tests.Editor
@@ -28,7 +28,7 @@ namespace Rpg.Tests.Editor
                 // EditMode does not run the behaviour's runtime scene bootstrap.
                 // Bind its real component while leaving gameplay and credit paths intact.
                 field.SetValue(null, fx);
-                ctrl.Initialize(overrideMap: RpgWorldMapId.Soundwell,
+                ctrl.Initialize(overrideMap: RpgWorldMapId.EchoWell,
                     saveStorage: new RpgMapInMemorySaveSlotStorage());
                 var facade = ctrl.Bootstrapper.Driver.Facade;
                 var session = facade.Session.Host;
@@ -94,7 +94,7 @@ namespace Rpg.Tests.Editor
                 const string directory = "artifacts/p0/story";
                 System.IO.Directory.CreateDirectory(directory);
                 System.IO.File.WriteAllBytes(System.IO.Path.Combine(directory,
-                    "map-soundwell-first-cache-coin.png"), frame.EncodeToPNG());
+                    "map-echo-well-first-cache-coin.png"), frame.EncodeToPNG());
             }
             finally
             {
@@ -167,9 +167,9 @@ namespace Rpg.Tests.Editor
                     // 3. Export save snapshot and reload into a fresh bootstrapper initialized on another map
                     // so TryImportSaveJson rebuilds the target region facade from the imported save store.
                     string saved = ctrl.Bootstrapper.ExportSaveJson();
-                    RpgWorldMapId otherMap = spec.MapId == RpgWorldMapId.Soundwell
+                    RpgWorldMapId otherMap = spec.MapId == RpgWorldMapId.EchoWell
                         ? RpgWorldMapId.RedSaltHarbor
-                        : RpgWorldMapId.Soundwell;
+                        : RpgWorldMapId.EchoWell;
                     using (var restored = new RpgMapSceneBootstrapper(
                         initialMapId: otherMap,
                         overrideTileSlices: new Sprite[] { null }))

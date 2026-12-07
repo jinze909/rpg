@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 
 namespace Rpg.Tests.Editor
@@ -15,7 +15,7 @@ namespace Rpg.Tests.Editor
             {
                 // Warm up one-time UGUI/font caches before steady-state leak baseline.
                 using (var warmupBoot = new RpgMapSceneBootstrapper(
-                    initialMapId: RpgWorldMapId.Soundwell,
+                    initialMapId: RpgWorldMapId.EchoWell,
                     overrideTileSlices: new Sprite[] { null }))
                 using (var warmupBestiary = new RpgMapBestiaryHudPanel(root.transform, warmupBoot))
                 using (var warmupCache = new RpgMapCacheAndShortcutHudPanel(root.transform, warmupBoot))
@@ -30,7 +30,7 @@ namespace Rpg.Tests.Editor
                 int spriteBefore = Resources.FindObjectsOfTypeAll<Sprite>().Length;
 
                 using (var boot = new RpgMapSceneBootstrapper(
-                    initialMapId: RpgWorldMapId.Soundwell,
+                    initialMapId: RpgWorldMapId.EchoWell,
                     overrideTileSlices: new Sprite[] { null }))
                 using (var bestiary = new RpgMapBestiaryHudPanel(root.transform, boot))
                 using (var cachePanel = new RpgMapCacheAndShortcutHudPanel(root.transform, boot))

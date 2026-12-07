@@ -1,5 +1,5 @@
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 
 namespace Rpg.Tests.Editor
@@ -11,7 +11,7 @@ namespace Rpg.Tests.Editor
         {
             Assert.That(RpgLiveTreasureAndRelicGleamOverhaul.IsRelicGleamName("Harbor_SupplyCache_01"), Is.True);
             Assert.That(RpgLiveTreasureAndRelicGleamOverhaul.IsRelicGleamName("OldGuard_Chest"), Is.True);
-            Assert.That(RpgLiveTreasureAndRelicGleamOverhaul.IsRelicGleamName("Soundwell_Shrine"), Is.True);
+            Assert.That(RpgLiveTreasureAndRelicGleamOverhaul.IsRelicGleamName("EchoWell_Shrine"), Is.True);
             Assert.That(RpgLiveTreasureAndRelicGleamOverhaul.IsRelicGleamName("TitleScreenCanvas"), Is.False);
             Assert.That(RpgLiveTreasureAndRelicGleamOverhaul.IsRelicGleamName("CobblestoneFloor"), Is.False);
         }

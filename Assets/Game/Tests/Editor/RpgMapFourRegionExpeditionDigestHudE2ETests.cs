@@ -1,5 +1,5 @@
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 
 namespace Rpg.Tests.Editor
@@ -8,7 +8,7 @@ namespace Rpg.Tests.Editor
     {
         private static readonly RpgWorldMapId[] FourRegions =
         {
-            RpgWorldMapId.Soundwell,
+            RpgWorldMapId.EchoWell,
             RpgWorldMapId.RedSaltHarbor,
             RpgWorldMapId.WhitewaterCrossing,
             RpgWorldMapId.MineCamp

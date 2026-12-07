@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 
 namespace Rpg.Tests.Editor
@@ -133,7 +133,7 @@ namespace Rpg.Tests.Editor
         public void AmendCharterUnlocksOnlyAfterDiagramAndTrainingAndPersistsOnce()
         {
             var root = new GameObject("RC03 host amend");
-            string previousLanguage = SoundwellUiLocalization.Language;
+            string previousLanguage = RpgUiLocalization.Language;
             var values = new Dictionary<string, int>();
             SeedM08RosterCasesAvailable(values, M06RescuePlan.MinerShutdown);
             Func<string, int> read = Reader(values);
@@ -161,20 +161,20 @@ namespace Rpg.Tests.Editor
 
                 var amendLabel = view.AmendCharterButton.GetComponentInChildren<UnityEngine.UI.Text>();
                 var canvas = view.Body.GetComponentInParent<Canvas>();
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 Assert.That(amendLabel.text, Does.Contain("候船").And.Not.Contain("登船"));
                 Assert.That(view.Body.text, Does.Contain("舱位另核"));
                 Canvas.ForceUpdateCanvases();
                 Assert.That(amendLabel.preferredHeight, Is.LessThanOrEqualTo(amendLabel.rectTransform.rect.height + 1f));
                 Assert.That(view.Body.preferredHeight, Is.LessThanOrEqualTo(view.Body.rectTransform.rect.height + 1f));
-                SoundwellSmokeHost.CaptureStoryCanvas(canvas, "rc03-amend-charter-berth-zh");
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                EchoWellSmokeHost.CaptureStoryCanvas(canvas, "rc03-amend-charter-berth-zh");
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                 Assert.That(amendLabel.text, Does.Contain("join queue").And.Not.Contain("boards"));
                 Assert.That(view.Body.text, Does.Contain("a berth is confirmed separately"));
                 Canvas.ForceUpdateCanvases();
                 Assert.That(amendLabel.preferredHeight, Is.LessThanOrEqualTo(amendLabel.rectTransform.rect.height + 1f));
                 Assert.That(view.Body.preferredHeight, Is.LessThanOrEqualTo(view.Body.rectTransform.rect.height + 1f));
-                SoundwellSmokeHost.CaptureStoryCanvas(canvas, "rc03-amend-charter-berth-en");
+                EchoWellSmokeHost.CaptureStoryCanvas(canvas, "rc03-amend-charter-berth-en");
 
                 view.AmendCharterButton.onClick.Invoke();
                 Assert.That(host.IsResolved, Is.True);
@@ -191,7 +191,7 @@ namespace Rpg.Tests.Editor
             {
                 duplicate?.Dispose();
                 host?.Dispose();
-                SoundwellUiLocalization.SetLanguage(previousLanguage);
+                RpgUiLocalization.SetLanguage(previousLanguage);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }
@@ -288,12 +288,12 @@ namespace Rpg.Tests.Editor
             SeedM08RosterCasesAvailable(values);
             Func<string, int> read = Reader(values);
             Action<string, int> write = (k, v) => values[k] = v;
-            string prevLang = SoundwellUiLocalization.Language;
+            string prevLang = RpgUiLocalization.Language;
             bool onIsland = true;
             RC03BaijiMineHost host = null;
             try
             {
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                 host = new RC03BaijiMineHost(
                     root.transform, () => onIsland, () => false, () => false, () => false, read, write);
                 Assert.That(host.TryOpen(), Is.True);
@@ -319,7 +319,7 @@ namespace Rpg.Tests.Editor
             finally
             {
                 host?.Dispose();
-                SoundwellUiLocalization.SetLanguage(prevLang);
+                RpgUiLocalization.SetLanguage(prevLang);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }

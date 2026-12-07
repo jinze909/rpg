@@ -2,7 +2,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.TestTools;
@@ -22,7 +22,7 @@ namespace Rpg.Tests.Editor
             var controller = root.AddComponent<RpgMapPlayModeController>();
             try
             {
-                controller.Initialize(overrideMap: RpgWorldMapId.Soundwell,
+                controller.Initialize(overrideMap: RpgWorldMapId.EchoWell,
                     saveStorage: new RpgMapInMemorySaveSlotStorage(), overrideTileSlices: new Sprite[] { null });
                 yield return null;
                 {
@@ -48,7 +48,7 @@ namespace Rpg.Tests.Editor
                     Assert.That(focusColors.normalColor.r, Is.LessThan(focusColors.normalColor.b));
                     // Give the actual selectable tint time to settle before capture.
                     yield return new WaitForSecondsRealtime(0.12f);
-                    SoundwellSmokeHost.CaptureStoryCanvas(canvas, "map-expedition-digest-focus-refresh");
+                    EchoWellSmokeHost.CaptureStoryCanvas(canvas, "map-expedition-digest-focus-refresh");
                     var right = new AxisEventData(events) { moveDir = MoveDirection.Right };
                     ExecuteEvents.Execute(refresh, right, ExecuteEvents.moveHandler);
                     Assert.AreSame(close, events.currentSelectedGameObject);
@@ -58,7 +58,7 @@ namespace Rpg.Tests.Editor
                     Assert.IsTrue(panel.Show(0f), "Refreshing an open modal must not steal selection.");
                     Assert.AreSame(close, events.currentSelectedGameObject);
                     var banner = canvas.transform.Find("DigestModalBox/RiskBannerBox/RiskBannerLabel").GetComponent<Text>();
-                    Font expectedFont = Resources.Load<Font>("Soundwell/Fonts/SoundwellChinese");
+                    Font expectedFont = Resources.Load<Font>("Fonts/RpgCjk");
                     Assert.IsNotNull(expectedFont);
                     foreach (Text label in canvas.GetComponentsInChildren<Text>(true))
                         Assert.AreSame(expectedFont, label.font, label.name + " must render Chinese glyphs.");
@@ -67,9 +67,9 @@ namespace Rpg.Tests.Editor
                     Assert.AreEqual(RpgMapTravelRiskLevel.Safe, panel.LastDigest.TravelRiskLevel);
                     StringAssert.Contains("高危区域 " + panel.HazardousRegionCount + " 境", banner.text);
                     AssertReadableLayout(canvas);
-                    SoundwellSmokeHost.CaptureStoryCanvas(canvas, "map-expedition-digest-risk-safe");
+                    EchoWellSmokeHost.CaptureStoryCanvas(canvas, "map-expedition-digest-risk-safe");
 
-                    atmosphere.SetWeather(RpgWorldMapId.Soundwell, RpgMapWeatherKind.GaleStorm);
+                    atmosphere.SetWeather(RpgWorldMapId.EchoWell, RpgMapWeatherKind.GaleStorm);
                     atmosphere.SetWeather(RpgWorldMapId.RedSaltHarbor, RpgMapWeatherKind.GaleStorm);
                     Assert.IsTrue(panel.TryClickRefresh(1f));
                     yield return null;
@@ -77,7 +77,7 @@ namespace Rpg.Tests.Editor
                     Assert.GreaterOrEqual(panel.HazardousRegionCount, 2);
                     StringAssert.Contains("高危区域 " + panel.HazardousRegionCount + " 境", banner.text);
                     AssertReadableLayout(canvas);
-                    SoundwellSmokeHost.CaptureStoryCanvas(canvas, "map-expedition-digest-risk-hazardous");
+                    EchoWellSmokeHost.CaptureStoryCanvas(canvas, "map-expedition-digest-risk-hazardous");
                     ExecuteEvents.Execute(close, new BaseEventData(events), ExecuteEvents.submitHandler);
                     Assert.IsFalse(panel.IsVisible);
                     Assert.AreSame(opener, events.currentSelectedGameObject);
@@ -139,8 +139,8 @@ namespace Rpg.Tests.Editor
                         foreach (var item in RpgMapBountyAndSupplyCatalog.GetCampSupplies())
                             flags[item.OwnedCountKey] = 0;
 
-                        const string gauzeKey = "rpg.return.world.supply.item.gauze";
-                        const string rationsKey = "rpg.return.world.supply.item.rations";
+                        const string gauzeKey = "rpg.world.supply.item.gauze";
+                        const string rationsKey = "rpg.world.supply.item.rations";
                         Assert.IsTrue(panel.Show());
                         var canvas = root.transform.Find("MapExpeditionDigestHudPanel").GetComponent<Canvas>();
                         var ribbon = canvas.transform.Find("DigestModalBox/StatusRibbonLabel").GetComponent<Text>();
@@ -174,7 +174,7 @@ namespace Rpg.Tests.Editor
                         CheckTotal(3, 2, 5, false);
                         CheckTotal(int.MaxValue - 2, 2, int.MaxValue, false);
                         CheckTotal(int.MaxValue, 2, int.MaxValue, true);
-                        SoundwellSmokeHost.CaptureStoryCanvas(canvas, "map-digest-supply-overflow-" + spec.MapId);
+                        EchoWellSmokeHost.CaptureStoryCanvas(canvas, "map-digest-supply-overflow-" + spec.MapId);
                         CheckTotal(3, 2, 5, false);
                     }
                 }
@@ -242,12 +242,12 @@ namespace Rpg.Tests.Editor
             try
             {
                 using (var boot = new RpgMapSceneBootstrapper(
-                    initialMapId: RpgWorldMapId.Soundwell,
+                    initialMapId: RpgWorldMapId.EchoWell,
                     overrideTileSlices: new Sprite[] { null }))
                 using (var panel = new RpgMapExpeditionDigestHudPanel(root.transform, boot))
                 {
                     boot.Driver.Facade.Atmosphere.SetWeather(
-                        RpgWorldMapId.Soundwell, RpgMapWeatherKind.Clear);
+                        RpgWorldMapId.EchoWell, RpgMapWeatherKind.Clear);
                     Assert.IsTrue(panel.Show(2f));
                     var canvas = root.transform.Find("MapExpeditionDigestHudPanel").GetComponent<Canvas>();
                     var refresh = canvas.transform.Find("DigestModalBox/RefreshDigestButton").GetComponent<Button>();
@@ -259,7 +259,7 @@ namespace Rpg.Tests.Editor
 
                     canvas.enabled = false;
                     boot.Driver.Facade.Atmosphere.SetWeather(
-                        RpgWorldMapId.Soundwell, RpgMapWeatherKind.GaleStorm);
+                        RpgWorldMapId.EchoWell, RpgMapWeatherKind.GaleStorm);
                     refresh.onClick.Invoke();
                     close.onClick.Invoke();
                     Assert.IsFalse(panel.TryClickRefresh(9f));
@@ -292,7 +292,7 @@ namespace Rpg.Tests.Editor
             {
                 // Warm up one-time UGUI/font caches before steady-state leak baseline.
                 using (var warmupBoot = new RpgMapSceneBootstrapper(
-                    initialMapId: RpgWorldMapId.Soundwell,
+                    initialMapId: RpgWorldMapId.EchoWell,
                     overrideTileSlices: new Sprite[] { null }))
                 using (var warmupPanel = new RpgMapExpeditionDigestHudPanel(root.transform, warmupBoot))
                 {
@@ -306,19 +306,19 @@ namespace Rpg.Tests.Editor
 
                 var supplyStore = new Dictionary<string, int>(StringComparer.Ordinal)
                 {
-                    ["rpg.return.world.supply.item.lamp_oil"] = 1
+                    ["rpg.world.supply.item.lamp_oil"] = 1
                 };
                 var supplyUse = new RpgMapFieldSupplyUseService(
                     k => supplyStore.TryGetValue(k, out int v) ? v : 0,
                     (k, v) => supplyStore[k] = v);
 
                 using (var boot = new RpgMapSceneBootstrapper(
-                    initialMapId: RpgWorldMapId.Soundwell,
+                    initialMapId: RpgWorldMapId.EchoWell,
                     overrideTileSlices: new Sprite[] { null }))
                 using (var panel = new RpgMapExpeditionDigestHudPanel(root.transform, boot, supplyUse))
                 {
                     boot.Driver.Facade.BountyAndSupply.AddSaltSilver(88);
-                    boot.Driver.Facade.Atmosphere.SetWeather(RpgWorldMapId.Soundwell, RpgMapWeatherKind.Clear);
+                    boot.Driver.Facade.Atmosphere.SetWeather(RpgWorldMapId.EchoWell, RpgMapWeatherKind.Clear);
 
                     // Hidden panel rejects Try* calls AND direct stale button callbacks cleanly.
                     int refreshesWhileHidden = panel.RefreshCount;
@@ -332,7 +332,7 @@ namespace Rpg.Tests.Editor
 
                     Assert.IsTrue(panel.Show(2f));
                     Assert.IsTrue(panel.IsVisible);
-                    Assert.AreEqual(RpgWorldMapId.Soundwell, panel.LastDigest.MapId);
+                    Assert.AreEqual(RpgWorldMapId.EchoWell, panel.LastDigest.MapId);
                     Assert.AreEqual(RpgMapTravelRiskLevel.Safe, panel.LastDigest.TravelRiskLevel);
                     Assert.Greater(panel.LastDigest.ReadinessScore, 0);
                     Assert.IsTrue(panel.HeaderText.Contains("远征营火手记"));
@@ -360,7 +360,7 @@ namespace Rpg.Tests.Editor
 
                     // Activate lamp_oil buff and trigger GaleStorm -> Refresh updates risk & buff caption.
                     Assert.IsTrue(supplyUse.TryConsumeSupply("lamp_oil", 5f).Succeeded);
-                    boot.Driver.Facade.Atmosphere.SetWeather(RpgWorldMapId.Soundwell, RpgMapWeatherKind.GaleStorm);
+                    boot.Driver.Facade.Atmosphere.SetWeather(RpgWorldMapId.EchoWell, RpgMapWeatherKind.GaleStorm);
 
                     Assert.IsTrue(panel.TryClickRefresh(12f));
                     Assert.AreEqual(refreshesBeforeLock + 1, panel.RefreshCount);

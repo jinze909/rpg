@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 
 namespace Rpg.Tests.Editor
@@ -73,7 +73,7 @@ namespace Rpg.Tests.Editor
         public void StoryLedgerViewDisplaysST04StatusAndSixStoryCounterInChineseAndEnglish()
         {
             var root = new GameObject("LedgerST04ViewRoot");
-            string previousLanguage = SoundwellUiLocalization.Language;
+            string previousLanguage = RpgUiLocalization.Language;
             try
             {
                 var values = new Dictionary<string, int>();
@@ -84,7 +84,7 @@ namespace Rpg.Tests.Editor
 
                 using (var host = new ReturnStoryLedgerHost(root.transform, read))
                 {
-                    SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                     Assert.That(host.TryOpenOrRefresh(), Is.True);
                     var view = host.ActiveView;
                     Assert.That(view.Body.text, Does.Contain("1/6"));
@@ -92,7 +92,7 @@ namespace Rpg.Tests.Editor
                     view.RegionalTabButton.onClick.Invoke();
                     Assert.That(view.Body.text, Does.Contain("ST-04 钟岭回声谷：已落盘"));
 
-                    SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                     Assert.That(view.Body.text, Does.Contain("ST-04 Echo Valley: Settled"));
 
                     view.MainTabButton.onClick.Invoke();
@@ -101,7 +101,7 @@ namespace Rpg.Tests.Editor
             }
             finally
             {
-                SoundwellUiLocalization.SetLanguage(previousLanguage);
+                RpgUiLocalization.SetLanguage(previousLanguage);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }

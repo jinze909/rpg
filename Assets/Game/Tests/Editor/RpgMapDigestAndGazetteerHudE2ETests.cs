@@ -1,5 +1,5 @@
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 
 namespace Rpg.Tests.Editor
@@ -14,7 +14,7 @@ namespace Rpg.Tests.Editor
             {
                 // Warm up one-time UGUI/font caches before steady-state leak baseline.
                 using (var warmupBoot = new RpgMapSceneBootstrapper(
-                    initialMapId: RpgWorldMapId.Soundwell,
+                    initialMapId: RpgWorldMapId.EchoWell,
                     overrideTileSlices: new Sprite[] { null }))
                 using (var warmupDigest = new RpgMapExpeditionDigestHudPanel(root.transform, warmupBoot))
                 using (var warmupGazetteer = new RpgMapWorldGazetteerHudPanel(root.transform, warmupBoot))
@@ -29,13 +29,13 @@ namespace Rpg.Tests.Editor
                 int spriteBefore = Resources.FindObjectsOfTypeAll<Sprite>().Length;
 
                 using (var boot = new RpgMapSceneBootstrapper(
-                    initialMapId: RpgWorldMapId.Soundwell,
+                    initialMapId: RpgWorldMapId.EchoWell,
                     overrideTileSlices: new Sprite[] { null }))
                 using (var digest = new RpgMapExpeditionDigestHudPanel(root.transform, boot))
                 using (var gazetteer = new RpgMapWorldGazetteerHudPanel(root.transform, boot))
                 {
                     var atmosphere = boot.Driver.Facade.Atmosphere;
-                    atmosphere.SetWeather(RpgWorldMapId.Soundwell, RpgMapWeatherKind.Clear);
+                    atmosphere.SetWeather(RpgWorldMapId.EchoWell, RpgMapWeatherKind.Clear);
                     atmosphere.SetWeather(RpgWorldMapId.RedSaltHarbor, RpgMapWeatherKind.Clear);
                     atmosphere.SetWeather(RpgWorldMapId.WhitewaterCrossing, RpgMapWeatherKind.Clear);
                     atmosphere.SetWeather(RpgWorldMapId.MineCamp, RpgMapWeatherKind.Clear);
@@ -47,7 +47,7 @@ namespace Rpg.Tests.Editor
                     Assert.AreEqual(0, digest.HazardousRegionCount);
 
                     // Escalate weather in two regions -> digest reflects Hazardous risk and hazard count.
-                    atmosphere.SetWeather(RpgWorldMapId.Soundwell, RpgMapWeatherKind.GaleStorm);
+                    atmosphere.SetWeather(RpgWorldMapId.EchoWell, RpgMapWeatherKind.GaleStorm);
                     atmosphere.SetWeather(RpgWorldMapId.RedSaltHarbor, RpgMapWeatherKind.GaleStorm);
                     digest.Refresh();
                     Assert.AreEqual(RpgMapTravelRiskLevel.Hazardous, digest.LastDigest.TravelRiskLevel);

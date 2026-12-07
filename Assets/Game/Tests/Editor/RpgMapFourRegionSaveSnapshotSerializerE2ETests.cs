@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 
 namespace Rpg.Tests.Editor
@@ -24,7 +24,7 @@ namespace Rpg.Tests.Editor
 
                 var store = new Dictionary<string, int>(StringComparer.Ordinal)
                 {
-                    ["rpg.return.world.supply.salt_silver_balance"] = expectedSilver,
+                    ["rpg.world.supply.salt_silver_balance"] = expectedSilver,
                     [cacheKey] = 1,
                     [repKey] = 200 + i * 50
                 };
@@ -76,7 +76,7 @@ namespace Rpg.Tests.Editor
                 var mapId = specs[i].MapId;
                 var store = new Dictionary<string, int>(StringComparer.Ordinal)
                 {
-                    ["rpg.return.world.supply.salt_silver_balance"] = 120
+                    ["rpg.world.supply.salt_silver_balance"] = 120
                 };
                 var atmosphere = new RpgMapWeatherAndTimeOfDayService(initialMinutes: 600f, initialDay: 1);
                 var snap = RpgMapSaveSnapshotSerializer.Capture(

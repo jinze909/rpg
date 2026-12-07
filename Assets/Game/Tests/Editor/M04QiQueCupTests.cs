@@ -1,6 +1,6 @@
 using System;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -105,10 +105,10 @@ namespace Rpg.Tests.Editor
         {
             var root = new GameObject("M04 cup regression");
             M04QiQueCupView view = null;
-            string previousLanguage = SoundwellUiLocalization.Language;
+            string previousLanguage = RpgUiLocalization.Language;
             try
             {
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 int called = 0;
                 M04QiQueCupEncounter result = null;
                 view = new M04QiQueCupView(root.transform, true, false,
@@ -132,7 +132,7 @@ namespace Rpg.Tests.Editor
             {
                 view?.Dispose();
                 UnityEngine.Object.DestroyImmediate(root);
-                SoundwellUiLocalization.SetLanguage(previousLanguage);
+                RpgUiLocalization.SetLanguage(previousLanguage);
             }
         }
 
@@ -285,24 +285,24 @@ namespace Rpg.Tests.Editor
 
         [Test]
         public void EnglishCupNameplateTurnsToQiQueAndBackToThePlace() =>
-            AssertCupNameplate(SoundwellUiLocalization.English, "Qi Que", "QI QUE'S CUP", "seal carved", "en");
+            AssertCupNameplate(RpgUiLocalization.English, "Qi Que", "QI QUE'S CUP", "seal carved", "en");
 
         [Test]
         public void ChineseCupNameplateTurnsToQiQueAndBackToThePlace() =>
-            AssertCupNameplate(SoundwellUiLocalization.Chinese, "祁雀", "祁雀的丑杯子", "刻个印章", "zh");
+            AssertCupNameplate(RpgUiLocalization.Chinese, "祁雀", "祁雀的丑杯子", "刻个印章", "zh");
 
         private static void AssertCupNameplate(string language, string speaker, string place,
             string reply, string suffix)
         {
             var root = new GameObject("M04 cup nameplate " + suffix);
             M04QiQueCupView view = null;
-            string previousLanguage = SoundwellUiLocalization.Language;
+            string previousLanguage = RpgUiLocalization.Language;
             try
             {
-                SoundwellUiLocalization.SetLanguage(language);
+                RpgUiLocalization.SetLanguage(language);
                 view = new M04QiQueCupView(root.transform, true, false, _ => { });
-                SoundwellDialoguePager pager = view.Pager;
-                Color speakerColor = SoundwellDialoguePager.SpeakerColor(speaker).Value;
+                RpgDialoguePager pager = view.Pager;
+                Color speakerColor = RpgDialoguePager.SpeakerColor(speaker).Value;
                 Assert.That(pager.SpeakerPages, Is.True);
                 Assert.That(pager.CurrentSpeaker, Is.Null, "The cup scene opens on narration.");
                 Assert.That(view.Heading.text, Does.Contain(place));
@@ -314,7 +314,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(view.Heading.color, Is.EqualTo(speakerColor));
                 Assert.That(pager.PageText.text, Does.Not.StartWith(speaker),
                     "The nameplate says who speaks; the page shows only the line.");
-                SoundwellSmokeHost.CaptureStoryCanvas(view.Dialogue.GetComponentInParent<Canvas>(),
+                EchoWellSmokeHost.CaptureStoryCanvas(view.Dialogue.GetComponentInParent<Canvas>(),
                     "m04-qi-que-cup-nameplate-" + suffix);
 
                 // The reply: "You say" is narration under the title, Qi Que
@@ -340,12 +340,12 @@ namespace Rpg.Tests.Editor
             {
                 view?.Dispose();
                 UnityEngine.Object.DestroyImmediate(root);
-                SoundwellUiLocalization.SetLanguage(previousLanguage);
+                RpgUiLocalization.SetLanguage(previousLanguage);
             }
         }
 
         // Read on (as ▼ would) until this speaker's page is on screen.
-        internal static void TurnToSpeaker(SoundwellDialoguePager pager, string speaker)
+        internal static void TurnToSpeaker(RpgDialoguePager pager, string speaker)
         {
             for (int i = 0; i < pager.PageCount * 2 + 2 && pager.CurrentSpeaker != speaker; i++)
                 pager.Continue();
@@ -353,7 +353,7 @@ namespace Rpg.Tests.Editor
         }
 
         // Read on from a spoken page to the next narration page.
-        internal static void TurnPastSpeech(SoundwellDialoguePager pager)
+        internal static void TurnPastSpeech(RpgDialoguePager pager)
         {
             int spoken = pager.PageIndex;
             for (int i = 0; i < pager.PageCount * 2 + 2 &&
@@ -367,26 +367,26 @@ namespace Rpg.Tests.Editor
         {
             var root = new GameObject("M04 cup destroyed");
             M04QiQueCupView view = null;
-            string previousLanguage = SoundwellUiLocalization.Language;
+            string previousLanguage = RpgUiLocalization.Language;
             try
             {
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                 view = new M04QiQueCupView(root.transform, true, false, _ => { });
 
                 UnityEngine.Object.DestroyImmediate(root);
                 root = null;
 
                 Assert.DoesNotThrow(() =>
-                    SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese));
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese));
                 Assert.DoesNotThrow(() => view.LayoutForViewportAspect(9f / 16f));
                 Assert.DoesNotThrow(() => view.Dispose());
                 Assert.DoesNotThrow(() =>
-                    SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English));
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.English));
             }
             finally
             {
                 view?.Dispose();
-                SoundwellUiLocalization.SetLanguage(previousLanguage);
+                RpgUiLocalization.SetLanguage(previousLanguage);
                 if (root != null)
                     UnityEngine.Object.DestroyImmediate(root);
             }

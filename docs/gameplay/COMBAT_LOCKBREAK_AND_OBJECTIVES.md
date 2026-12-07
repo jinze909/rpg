@@ -37,4 +37,4 @@
 ## 4. 工程落地与权威边界
 
 - `CombatLockBreakRules.cs` 仅负责**稳势点、敌方明牌锁条、S00 三声钟护缆进度与声井听觉破锁/脱身窗口**的纯规则状态机，**不持有任何独立 HP、伤害数值或败北判定**；所有战斗血量、回合推进与最终胜负仍严格委托给 ORK 3（`OrkPartyBridge`）。
-- 后续场景接线任务将把 `WhitewaterDefenseEncounter.cs` 收束为单人独守并接入 `S00BridgeheadCableTracker`，同时把声井战斗接入 `SoundwellAcousticBreakTracker`。
+- 后续场景接线任务将把 `WhitewaterDefenseEncounter.cs` 收束为单人独守并接入 `S00BridgeheadCableTracker`，同时把声井战斗接入 `EchoWellAcousticBreakTracker`。

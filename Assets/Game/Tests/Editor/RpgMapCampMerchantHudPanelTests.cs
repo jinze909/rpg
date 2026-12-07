@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 
 namespace Rpg.Tests.Editor
@@ -31,7 +31,7 @@ namespace Rpg.Tests.Editor
                             var rows = modal.Find("MerchantRows").GetComponent<RectTransform>();
                             var supply = boot.Driver.Facade.BountyAndSupply;
                             int before = supply.SaltSilverBalance;
-                            Font font = Resources.Load<Font>("Soundwell/Fonts/SoundwellChinese");
+                            Font font = Resources.Load<Font>("Fonts/RpgCjk");
                             Assert.IsNotNull(font);
                             void AssertReadableRows(int expected)
                             {
@@ -59,7 +59,7 @@ namespace Rpg.Tests.Editor
                                 }
                             }
                             AssertReadableRows(RpgMapBountyAndSupplyCatalog.GetCampSupplies().Count);
-                            SoundwellSmokeHost.CaptureStoryCanvas(canvas, "map-merchant-supply-readable-" + spec.MapId);
+                            EchoWellSmokeHost.CaptureStoryCanvas(canvas, "map-merchant-supply-readable-" + spec.MapId);
                             modal.Find("BountiesTabButton").GetComponent<UnityEngine.UI.Button>().onClick.Invoke();
                             Assert.AreEqual(RpgCampMerchantTab.Bounties, panel.CurrentTab);
                             Canvas.ForceUpdateCanvases();
@@ -84,7 +84,7 @@ namespace Rpg.Tests.Editor
                             AssertReadableRows(contractCount + 1);
                             Assert.IsNotNull(rows.Find("ClaimAllBountiesRow/ActionButton"));
                             Assert.AreEqual(before, supply.SaltSilverBalance);
-                            SoundwellSmokeHost.CaptureStoryCanvas(canvas, "map-merchant-bounty-row-clearance-" + spec.MapId);
+                            EchoWellSmokeHost.CaptureStoryCanvas(canvas, "map-merchant-bounty-row-clearance-" + spec.MapId);
                         }
                     }
                 }
@@ -100,7 +100,7 @@ namespace Rpg.Tests.Editor
         {
             Assert.AreEqual(4, RpgExpandedWorldScale.AllSpecs.Count);
             const string wallet = RpgMapFieldBountyAndSupplyService.WalletSaltSilverKey;
-            const string stock = "rpg.return.world.supply.item.flare";
+            const string stock = "rpg.world.supply.item.flare";
             const string path = "MapCampMerchantHudPanel/MerchantModalBox/MerchantRows/SupplyRow_flare/ActionButton";
             foreach (var spec in RpgExpandedWorldScale.AllSpecs)
             {
@@ -237,7 +237,7 @@ namespace Rpg.Tests.Editor
                         Assert.AreEqual(header, panel.HeaderText);
                         Assert.AreEqual(feedback, panel.FeedbackText);
                         Assert.AreEqual(100, store[wallet]);
-                        Assert.IsFalse(store.ContainsKey("rpg.return.world.supply.item.flare"));
+                        Assert.IsFalse(store.ContainsKey("rpg.world.supply.item.flare"));
                     }
 
                     Assert.AreEqual(0, root.transform.childCount);
@@ -257,7 +257,7 @@ namespace Rpg.Tests.Editor
             try
             {
                 ctrl.Initialize(
-                    overrideMap: RpgWorldMapId.Soundwell,
+                    overrideMap: RpgWorldMapId.EchoWell,
                     saveStorage: new RpgMapInMemorySaveSlotStorage(),
                     overrideTileSlices: new Sprite[] { null });
                 var boot = ctrl.Bootstrapper;
@@ -266,9 +266,9 @@ namespace Rpg.Tests.Editor
                 Assert.IsTrue(ctrl.MenuRouter.OpenModal(RpgMapModalKind.CampMerchant));
                 var panel = ctrl.MenuRouter.MerchantPanel;
                 const string path = "MapPlayModeUiRoot/MapCampMerchantHudPanel/MerchantModalBox/MerchantRows/SupplyRow_flare/ActionButton";
-                Assert.AreEqual(30, haven.GetDiscountedUnitCost(RpgWorldMapId.Soundwell, "flare"));
+                Assert.AreEqual(30, haven.GetDiscountedUnitCost(RpgWorldMapId.EchoWell, "flare"));
                 var staleReputationEvent = root.transform.Find(path).GetComponent<UnityEngine.UI.Button>().onClick;
-                haven.Reputation.AddPoints(RpgWorldMapId.Soundwell, 800);
+                haven.Reputation.AddPoints(RpgWorldMapId.EchoWell, 800);
                 staleReputationEvent.Invoke();
                 Assert.AreEqual(100, boot.Driver.Facade.BountyAndSupply.SaltSilverBalance);
                 Assert.AreEqual(0, boot.Driver.Facade.BountyAndSupply.GetOwnedSupplyCount("flare"));
@@ -291,13 +291,13 @@ namespace Rpg.Tests.Editor
                 Assert.That(panel.FeedbackText, Does.Contain("消耗盐银 30"));
                 var merchantCanvas = root.transform.Find("MapPlayModeUiRoot/MapCampMerchantHudPanel")
                     .GetComponent<Canvas>();
-                SoundwellSmokeHost.CaptureStoryCanvas(merchantCanvas, "map-merchant-receipt-red-salt-zh");
+                EchoWellSmokeHost.CaptureStoryCanvas(merchantCanvas, "map-merchant-receipt-red-salt-zh");
 
-                Assert.IsTrue(boot.SwitchMap(RpgWorldMapId.Soundwell));
+                Assert.IsTrue(boot.SwitchMap(RpgWorldMapId.EchoWell));
                 panel.Refresh();
-                Assert.That(panel.FeedbackText, Is.Empty, "Do not show Red Salt Harbor's receipt in Soundwell.");
+                Assert.That(panel.FeedbackText, Is.Empty, "Do not show Red Salt Harbor's receipt in EchoWell.");
                 Assert.AreEqual(49, boot.Driver.Facade.BountyAndSupply.SaltSilverBalance);
-                SoundwellSmokeHost.CaptureStoryCanvas(merchantCanvas, "map-merchant-receipt-soundwell-cleared-zh");
+                EchoWellSmokeHost.CaptureStoryCanvas(merchantCanvas, "map-merchant-receipt-echo-well-cleared-zh");
             }
             finally
             {
@@ -317,10 +317,10 @@ namespace Rpg.Tests.Editor
                     k => store.TryGetValue(k, out int v) ? v : 0,
                     (k, v) => store[k] = v);
                 string wallet = RpgMapFieldBountyAndSupplyService.WalletSaltSilverKey;
-                const string owned = "rpg.return.world.supply.item.flare";
+                const string owned = "rpg.world.supply.item.flare";
                 store[wallet] = 100;
                 using (var boot = new RpgMapSceneBootstrapper(
-                    initialMapId: RpgWorldMapId.Soundwell,
+                    initialMapId: RpgWorldMapId.EchoWell,
                     overrideTileSlices: new Sprite[] { null }))
                 using (var panel = new RpgMapCampMerchantHudPanel(root.transform, boot, haven))
                 {
@@ -396,7 +396,7 @@ namespace Rpg.Tests.Editor
             try
             {
                 ctrl.Initialize(
-                    overrideMap: RpgWorldMapId.Soundwell,
+                    overrideMap: RpgWorldMapId.EchoWell,
                     saveStorage: new RpgMapInMemorySaveSlotStorage(),
                     overrideTileSlices: new Sprite[] { null });
                 var supply = ctrl.Bootstrapper.Driver.Facade.BountyAndSupply;
@@ -449,7 +449,7 @@ namespace Rpg.Tests.Editor
             {
                 // Warm up one-time UGUI/font caches before steady-state leak baseline.
                 using (var warmupBoot = new RpgMapSceneBootstrapper(
-                    initialMapId: RpgWorldMapId.Soundwell,
+                    initialMapId: RpgWorldMapId.EchoWell,
                     overrideTileSlices: new Sprite[] { null }))
                 {
                     var warmupStore = new Dictionary<string, int>(StringComparer.Ordinal);
@@ -470,11 +470,11 @@ namespace Rpg.Tests.Editor
                 var haven = new RpgMapCampHavenService(
                     k => sharedStore.TryGetValue(k, out int v) ? v : 0,
                     (k, v) => sharedStore[k] = v);
-                haven.Reputation.AddPoints(RpgWorldMapId.Soundwell, 800); // Sworn: 30% discount
+                haven.Reputation.AddPoints(RpgWorldMapId.EchoWell, 800); // Sworn: 30% discount
                 sharedStore[RpgMapFieldBountyAndSupplyService.WalletSaltSilverKey] = 40;
 
                 using (var boot = new RpgMapSceneBootstrapper(
-                    initialMapId: RpgWorldMapId.Soundwell,
+                    initialMapId: RpgWorldMapId.EchoWell,
                     overrideTileSlices: new Sprite[] { null }))
                 using (var panel = new RpgMapCampMerchantHudPanel(root.transform, boot, haven))
                 {

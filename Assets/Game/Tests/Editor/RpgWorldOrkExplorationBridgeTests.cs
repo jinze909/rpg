@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 
 namespace Rpg.Tests.Editor
@@ -18,7 +18,7 @@ namespace Rpg.Tests.Editor
             int partyRecoverCalls = 0;
             int rewardCalls = 0;
             var bridge = new RpgWorldOrkExplorationBridge(
-                RpgWorldMapId.Soundwell,
+                RpgWorldMapId.EchoWell,
                 read,
                 write,
                 onPartyRecover: _ => partyRecoverCalls++,
@@ -79,7 +79,7 @@ namespace Rpg.Tests.Editor
             // Re-triggering cleared danger zone or reloading must not duplicate rewards.
             Assert.That(bridge.TryTriggerDangerZoneEncounter("sw.sunken-drain", new Vector2(680f, 640f)), Is.False);
             var reloaded = new RpgWorldOrkExplorationBridge(
-                RpgWorldMapId.Soundwell, read, write,
+                RpgWorldMapId.EchoWell, read, write,
                 onRewardGranted: (_, __) => rewardCalls++);
             Assert.That(reloaded.IsDangerZoneCleared("sw.sunken-drain"), Is.True);
             Assert.That(reloaded.IsQuestRewarded("q.sw.clear-drain-grate"), Is.True);

@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 
 namespace Rpg.Tests.Editor
@@ -17,9 +17,9 @@ namespace Rpg.Tests.Editor
             try
             {
                 var warmupStore = new Dictionary<string, int>(StringComparer.Ordinal);
-                RpgMapLayout warmupLayout = RpgMapLayout.Build(RpgWorldMapId.Soundwell);
+                RpgMapLayout warmupLayout = RpgMapLayout.Build(RpgWorldMapId.EchoWell);
                 var warmupBridge = new RpgWorldOrkExplorationBridge(
-                    RpgWorldMapId.Soundwell,
+                    RpgWorldMapId.EchoWell,
                     k => warmupStore.TryGetValue(k, out int v) ? v : 0,
                     (k, v) => warmupStore[k] = v);
                 warmupHud = new RpgMapMinimapHud(

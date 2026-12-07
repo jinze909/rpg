@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 
 namespace Rpg.Tests.Editor
@@ -10,7 +10,7 @@ namespace Rpg.Tests.Editor
     /// Four-region E2E regression tests for regional fog-of-war persistence verifying
     /// that visited chunk bitmasks survive cross-region travel, roll back later
     /// exploration on same-map and cross-map save import, and dispose cleanly without
-    /// Texture2D/Sprite leaks across Soundwell, RedSaltHarbor, WhitewaterCrossing,
+    /// Texture2D/Sprite leaks across EchoWell, RedSaltHarbor, WhitewaterCrossing,
     /// and MineCamp.
     /// </summary>
     public sealed class RpgMapFourRegionFogPersistenceAndRollbackE2ETests

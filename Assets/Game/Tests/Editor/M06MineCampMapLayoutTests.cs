@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 
 namespace Rpg.Tests.Editor
@@ -220,13 +220,13 @@ namespace Rpg.Tests.Editor
 
             // A continuous line of floor grates leads from the west entrance to the pump.
             for (int x = 40; x <= 54; x++)
-                Assert.That(map.Tiles[x, 37], Is.EqualTo(SoundwellTileKind.FloorDrain), "Drain line at x=" + x);
-            Assert.That(map.Tiles[54, 38], Is.EqualTo(SoundwellTileKind.FloorDrain));
-            Assert.That(map.Tiles[62, 36], Is.EqualTo(SoundwellTileKind.FloorDrain));
+                Assert.That(map.Tiles[x, 37], Is.EqualTo(RpgTileKind.FloorDrain), "Drain line at x=" + x);
+            Assert.That(map.Tiles[54, 38], Is.EqualTo(RpgTileKind.FloorDrain));
+            Assert.That(map.Tiles[62, 36], Is.EqualTo(RpgTileKind.FloorDrain));
 
-            int hallWet = CountKinds(map, hall, SoundwellTileKind.FloorPuddle, SoundwellTileKind.FloorMoss);
+            int hallWet = CountKinds(map, hall, RpgTileKind.FloorPuddle, RpgTileKind.FloorMoss);
             int barracksWet = CountKinds(map, map.Districts[3].Bounds,
-                SoundwellTileKind.FloorPuddle, SoundwellTileKind.FloorMoss);
+                RpgTileKind.FloorPuddle, RpgTileKind.FloorMoss);
             Assert.That(hallWet, Is.GreaterThan(hall.width * hall.height / 8),
                 "The pump hall reads as wet ground.");
             Assert.That(barracksWet, Is.Zero, "The barracks stay dry.");
@@ -240,13 +240,13 @@ namespace Rpg.Tests.Editor
                     {
                         int tx = light.Tile.x + dx, ty = light.Tile.y + dy;
                         torch = tx >= 0 && ty >= 0 && tx < map.Width && ty < map.Height &&
-                            map.Tiles[tx, ty] == SoundwellTileKind.WallTorch;
+                            map.Tiles[tx, ty] == RpgTileKind.WallTorch;
                     }
                 Assert.That(torch, Is.True, "Wall torch near " + light.Id);
             }
         }
 
-        private static int CountKinds(M06MineCampMapLayout map, RectInt rect, params SoundwellTileKind[] kinds)
+        private static int CountKinds(M06MineCampMapLayout map, RectInt rect, params RpgTileKind[] kinds)
         {
             int count = 0;
             for (int x = rect.xMin; x < rect.xMax; x++)

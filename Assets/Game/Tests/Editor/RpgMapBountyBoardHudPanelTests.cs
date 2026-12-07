@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -11,7 +11,7 @@ namespace Rpg.Tests.Editor
         [Test]
         public void BountyBoardHudPanel_AllFourRegions_ReadableRowsFitBothScopesWithoutRewardWrites()
         {
-            Font font = Resources.Load<Font>("Soundwell/Fonts/SoundwellChinese");
+            Font font = Resources.Load<Font>("Fonts/RpgCjk");
             Assert.IsNotNull(font);
             foreach (var spec in RpgExpandedWorldScale.AllSpecs)
             {
@@ -59,11 +59,11 @@ namespace Rpg.Tests.Editor
                         }
 
                         AssertReadable(3);
-                        SoundwellSmokeHost.CaptureStoryCanvas(canvas, "map-bounty-readable-active-" + spec.MapId);
+                        EchoWellSmokeHost.CaptureStoryCanvas(canvas, "map-bounty-readable-active-" + spec.MapId);
                         all.onClick.Invoke();
                         Assert.AreEqual(RpgMapBountyBoardScope.AllRegions, panel.ActiveScope);
                         AssertReadable(12);
-                        SoundwellSmokeHost.CaptureStoryCanvas(canvas, "map-bounty-readable-all-" + spec.MapId);
+                        EchoWellSmokeHost.CaptureStoryCanvas(canvas, "map-bounty-readable-all-" + spec.MapId);
                         active.onClick.Invoke();
                         Assert.AreEqual(RpgMapBountyBoardScope.ActiveMap, panel.ActiveScope);
                         AssertReadable(3);
@@ -154,11 +154,11 @@ namespace Rpg.Tests.Editor
             try
             {
                 using (var boot = new RpgMapSceneBootstrapper(
-                    initialMapId: RpgWorldMapId.Soundwell,
+                    initialMapId: RpgWorldMapId.EchoWell,
                     overrideTileSlices: new Sprite[] { null }))
                 using (var panel = new RpgMapBountyBoardHudPanel(root.transform, boot))
                 {
-                    UnlockRegionShortcuts(boot, RpgWorldMapId.Soundwell);
+                    UnlockRegionShortcuts(boot, RpgWorldMapId.EchoWell);
                     Assert.IsTrue(panel.Show());
                     var supply = boot.Driver.Facade.BountyAndSupply;
                     int before = supply.SaltSilverBalance;
@@ -213,11 +213,11 @@ namespace Rpg.Tests.Editor
             try
             {
                 using (var boot = new RpgMapSceneBootstrapper(
-                    initialMapId: RpgWorldMapId.Soundwell,
+                    initialMapId: RpgWorldMapId.EchoWell,
                     overrideTileSlices: new Sprite[] { null }))
                 using (var panel = new RpgMapBountyBoardHudPanel(root.transform, boot))
                 {
-                    UnlockRegionShortcuts(boot, RpgWorldMapId.Soundwell);
+                    UnlockRegionShortcuts(boot, RpgWorldMapId.EchoWell);
                     string snapshot = boot.ExportSaveJson();
                     Assert.IsNotEmpty(snapshot);
                     boot.Driver.Facade.BountyAndSupply.AddSaltSilver(37);
@@ -231,7 +231,7 @@ namespace Rpg.Tests.Editor
                     Assert.IsTrue(boot.TryImportSaveJson(snapshot, out string error), error);
                     Assert.AreNotEqual(balanceBeforeRestore, boot.Driver.Facade.BountyAndSupply.SaltSilverBalance);
                     var facade = boot.Driver.Facade;
-                    Assert.AreEqual(RpgWorldMapId.Soundwell, facade.CurrentMapId);
+                    Assert.AreEqual(RpgWorldMapId.EchoWell, facade.CurrentMapId);
                     var supply = facade.BountyAndSupply;
                     int before = supply.SaltSilverBalance;
                     var current = supply.BuildBountyBoardSummary(facade.GetCompletionSummary());
@@ -264,11 +264,11 @@ namespace Rpg.Tests.Editor
             try
             {
                 using (var boot = new RpgMapSceneBootstrapper(
-                    initialMapId: RpgWorldMapId.Soundwell,
+                    initialMapId: RpgWorldMapId.EchoWell,
                     overrideTileSlices: new Sprite[] { null }))
                 using (var panel = new RpgMapBountyBoardHudPanel(root.transform, boot))
                 {
-                    UnlockRegionShortcuts(boot, RpgWorldMapId.Soundwell);
+                    UnlockRegionShortcuts(boot, RpgWorldMapId.EchoWell);
                     Assert.IsTrue(panel.Show());
                     Assert.Greater(panel.ClaimableCount, 0);
                     var claim = root.transform.Find(
@@ -320,11 +320,11 @@ namespace Rpg.Tests.Editor
             var root = new GameObject("MapBountyBoardChangedLiveQuote");
             try
             {
-                using (var boot = new RpgMapSceneBootstrapper(initialMapId: RpgWorldMapId.Soundwell,
+                using (var boot = new RpgMapSceneBootstrapper(initialMapId: RpgWorldMapId.EchoWell,
                     overrideTileSlices: new Sprite[] { null }))
                 using (var panel = new RpgMapBountyBoardHudPanel(root.transform, boot))
                 {
-                    UnlockRegionShortcuts(boot, RpgWorldMapId.Soundwell);
+                    UnlockRegionShortcuts(boot, RpgWorldMapId.EchoWell);
                     Assert.IsTrue(panel.Show());
                     Assert.AreEqual(1, panel.ClaimableCount);
                     Assert.AreEqual(60, panel.ClaimableSaltSilver);
@@ -343,7 +343,7 @@ namespace Rpg.Tests.Editor
                             Assert.IsTrue(host.Tracker.TryDiscoverMarker(id));
                     }
                     Assert.AreEqual(revision, (ulong)revisionProperty.GetValue(boot));
-                    Assert.AreEqual(RpgWorldMapId.Soundwell, facade.CurrentMapId);
+                    Assert.AreEqual(RpgWorldMapId.EchoWell, facade.CurrentMapId);
                     Assert.AreEqual(60, panel.ClaimableSaltSilver, "The old quote is still displayed.");
 
                     var canvas = root.transform.Find("MapBountyBoardHudPanel").GetComponent<Canvas>();
@@ -356,7 +356,7 @@ namespace Rpg.Tests.Editor
                     Assert.AreEqual(2, panel.ClaimableCount);
                     Assert.AreEqual(100, panel.ClaimableSaltSilver);
                     StringAssert.Contains("本境悬赏已更新", panel.FeedbackText);
-                    SoundwellSmokeHost.CaptureStoryCanvas(canvas, "map-bounty-live-quote-updated-zh");
+                    EchoWellSmokeHost.CaptureStoryCanvas(canvas, "map-bounty-live-quote-updated-zh");
 
                     Assert.IsTrue(panel.TryClickClaimEligible());
                     Assert.AreEqual(before + 100, facade.BountyAndSupply.SaltSilverBalance);
@@ -392,7 +392,7 @@ namespace Rpg.Tests.Editor
             {
                 // Warm up one-time UGUI/font caches before steady-state leak baseline.
                 using (var warmupBoot = new RpgMapSceneBootstrapper(
-                    initialMapId: RpgWorldMapId.Soundwell,
+                    initialMapId: RpgWorldMapId.EchoWell,
                     overrideTileSlices: new Sprite[] { null }))
                 using (var warmupPanel = new RpgMapBountyBoardHudPanel(root.transform, warmupBoot))
                 {
@@ -405,13 +405,13 @@ namespace Rpg.Tests.Editor
                 int spriteBefore = Resources.FindObjectsOfTypeAll<Sprite>().Length;
 
                 using (var boot = new RpgMapSceneBootstrapper(
-                    initialMapId: RpgWorldMapId.Soundwell,
+                    initialMapId: RpgWorldMapId.EchoWell,
                     overrideTileSlices: new Sprite[] { null }))
                 using (var panel = new RpgMapBountyBoardHudPanel(root.transform, boot))
                 {
-                    // Unlock 2 Soundwell shortcuts first while panel is still hidden.
+                    // Unlock 2 EchoWell shortcuts first while panel is still hidden.
                     IReadOnlyList<RpgWorldShortcutDef> shortcuts =
-                        RpgMapContentCatalog.GetShortcuts(RpgWorldMapId.Soundwell);
+                        RpgMapContentCatalog.GetShortcuts(RpgWorldMapId.EchoWell);
                     Assert.GreaterOrEqual(shortcuts.Count, 2);
                     for (int i = 0; i < 2; i++)
                     {

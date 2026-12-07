@@ -1,12 +1,12 @@
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 
 // No namespace: applies to every test in this assembly.
 /// <summary>
 /// Automated tests read every dialogue page at once (instant typing), so a
 /// scripted Submit lands on the scene's control rather than finishing a line
 /// that is still typing. The typing itself, and the next control that stands
-/// while a line types in play, are covered by SoundwellDialoguePagerTests,
+/// while a line types in play, are covered by RpgDialoguePagerTests,
 /// which set the speed they need.
 /// </summary>
 [SetUpFixture]
@@ -17,13 +17,13 @@ public sealed class DialogueTypingTestSetup
     [OneTimeSetUp]
     public void ReadEveryPageAtOnce()
     {
-        savedCharactersPerSecond = SoundwellDialoguePager.CharactersPerSecond;
-        SoundwellDialoguePager.CharactersPerSecond = 0f;
+        savedCharactersPerSecond = RpgDialoguePager.CharactersPerSecond;
+        RpgDialoguePager.CharactersPerSecond = 0f;
     }
 
     [OneTimeTearDown]
     public void RestoreTypingSpeed()
     {
-        SoundwellDialoguePager.CharactersPerSecond = savedCharactersPerSecond;
+        RpgDialoguePager.CharactersPerSecond = savedCharactersPerSecond;
     }
 }

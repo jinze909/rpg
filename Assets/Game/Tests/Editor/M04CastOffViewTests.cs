@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -34,14 +34,14 @@ namespace Rpg.Tests.Editor
         {
             var root = new GameObject("M04 cast off while briefing types");
             var saved = new Dictionary<string, int>();
-            float oldRate = SoundwellDialoguePager.CharactersPerSecond;
-            SoundwellTextSpeedLevel oldSpeed = SoundwellTextSpeed.Current;
+            float oldRate = RpgDialoguePager.CharactersPerSecond;
+            RpgTextSpeedLevel oldSpeed = RpgTextSpeed.Current;
             M04CastOffView view = null;
             try
             {
                 ConfirmReady(saved);
-                SoundwellDialoguePager.CharactersPerSecond = 0.01f;
-                SoundwellTextSpeed.Set(SoundwellTextSpeedLevel.Normal);
+                RpgDialoguePager.CharactersPerSecond = 0.01f;
+                RpgTextSpeed.Set(RpgTextSpeedLevel.Normal);
                 int handoffs = 0;
                 var read = Reader(saved);
                 view = new M04CastOffView(root.transform, read,
@@ -70,8 +70,8 @@ namespace Rpg.Tests.Editor
             {
                 view?.Dispose();
                 UnityEngine.Object.DestroyImmediate(root);
-                SoundwellDialoguePager.CharactersPerSecond = oldRate;
-                SoundwellTextSpeed.Set(oldSpeed);
+                RpgDialoguePager.CharactersPerSecond = oldRate;
+                RpgTextSpeed.Set(oldSpeed);
             }
         }
 
@@ -408,14 +408,14 @@ namespace Rpg.Tests.Editor
             var root = new GameObject("M04 cast off locale");
             var saved = new Dictionary<string, int>();
             M04CastOffView view = null;
-            string language = SoundwellUiLocalization.Language;
+            string language = RpgUiLocalization.Language;
             try
             {
                 ConfirmReady(saved);
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                 view = new M04CastOffView(root.transform, Reader(saved),
                     (key, value) => saved[key] = value, () => { });
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 Assert.That(view.Details.text, Does.Contain("可用铺位 15"));
                 foreach (float aspect in new[] { 9f / 16f, 16f / 9f, 32f / 9f })
                     Assert.DoesNotThrow(() => view.LayoutForViewportAspect(aspect));
@@ -426,7 +426,7 @@ namespace Rpg.Tests.Editor
             finally
             {
                 view?.Dispose();
-                SoundwellUiLocalization.SetLanguage(language);
+                RpgUiLocalization.SetLanguage(language);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }

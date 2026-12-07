@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 
 namespace Rpg.Tests.Editor
@@ -10,7 +10,7 @@ namespace Rpg.Tests.Editor
     /// Four-region E2E regression tests for RpgWorldOrkExplorationBridge covering
     /// camp rest recovery, discovered fast-travel gating, danger-linked quest
     /// pre-victory guard, active-encounter lockouts, victory resolution, and
-    /// idempotent reload persistence across Soundwell, RedSaltHarbor,
+    /// idempotent reload persistence across EchoWell, RedSaltHarbor,
     /// WhitewaterCrossing, and MineCamp.
     /// </summary>
     public sealed class RpgMapFourRegionOrkBridgeLifecycleE2ETests

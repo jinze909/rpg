@@ -1,5 +1,5 @@
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 
 namespace Rpg.Tests.Editor
@@ -15,7 +15,7 @@ namespace Rpg.Tests.Editor
             try
             {
                 var movement = trial.AddComponent<PartyMovement2D>();
-                movement.Configure(actor.transform, SoundwellPartyConfig.Load());
+                movement.Configure(actor.transform, EchoWellPartyConfig.Load());
                 Assert.That(RpgLiveCharacterIdleBreathingOverhaul.AttachBreather(actor.transform, 0f), Is.False);
                 var child = new GameObject("Separate pose renderer", typeof(SpriteRenderer));
                 child.transform.SetParent(actor.transform);

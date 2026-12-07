@@ -1,6 +1,6 @@
 using System.Reflection;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -15,8 +15,8 @@ namespace Rpg.Tests.Editor
         [SetUp]
         public void SetUp()
         {
-            _previousLanguage = SoundwellUiLocalization.Language;
-            SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+            _previousLanguage = RpgUiLocalization.Language;
+            RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
             _host = new GameObject("BattleCinematicsOverlayTestHost");
             _director = _host.AddComponent<RpgBattleCinematicsOverlayDirector>();
         }
@@ -24,7 +24,7 @@ namespace Rpg.Tests.Editor
         [TearDown]
         public void TearDown()
         {
-            SoundwellUiLocalization.SetLanguage(_previousLanguage);
+            RpgUiLocalization.SetLanguage(_previousLanguage);
             if (_director != null)
             {
                 _director.CleanupVisuals();
@@ -43,7 +43,7 @@ namespace Rpg.Tests.Editor
             Assert.That(_director.CurrentTitle, Is.EqualTo("BATTLE ENGAGED"));
             Assert.That(_director.CurrentSubtitle, Is.EqualTo("Ready your party"));
 
-            SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+            RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
             _director.TriggerStinger(BattleStingerKind.BattleStart);
             Assert.That(_director.CurrentTitle, Is.EqualTo("遭遇战"));
             Assert.That(_director.CurrentSubtitle, Is.EqualTo("迎敌戒备"));

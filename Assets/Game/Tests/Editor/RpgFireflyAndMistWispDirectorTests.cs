@@ -1,5 +1,5 @@
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -42,7 +42,7 @@ namespace Rpg.Tests.Editor
         {
             using (var director = new RpgFireflyAndMistWispDirector())
             {
-                director.Show(RpgFireflyMistPreset.SoundwellDusk, 1f);
+                director.Show(RpgFireflyMistPreset.EchoWellDusk, 1f);
                 Assert.IsTrue(director.IsVisible);
                 Assert.IsTrue(director.RootObject.activeSelf);
 
@@ -109,7 +109,7 @@ namespace Rpg.Tests.Editor
         public void FireflyAndMistWispDirector_ClampsLayoutForNarrowPortraitAndDisposesCleanly()
         {
             var director = new RpgFireflyAndMistWispDirector();
-            director.Show(RpgFireflyMistPreset.SoundwellDusk, 1f);
+            director.Show(RpgFireflyMistPreset.EchoWellDusk, 1f);
             director.ApplyViewportAspect(320f, 800f);
 
             for (int i = 0; i < 5; i++)

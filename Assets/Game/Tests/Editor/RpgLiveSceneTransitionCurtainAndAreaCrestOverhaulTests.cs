@@ -1,5 +1,5 @@
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -8,18 +8,18 @@ namespace Rpg.Tests.Editor
     public sealed class RpgLiveSceneTransitionCurtainAndAreaCrestOverhaulTests
     {
         [Test]
-        public void ArrivalPlaqueUsesSavedBilingualSoundwellTitle()
+        public void ArrivalPlaqueUsesSavedBilingualEchoWellTitle()
         {
             var resolve = typeof(RpgLiveSceneTransitionCurtainAndAreaCrestOverhaul).GetMethod(
                 "ResolveLocalizedAreaDisplayName",
                 System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic);
             Assert.That(resolve, Is.Not.Null);
-            var en = SoundwellUiLocalization.Get("hud.title", SoundwellUiLocalization.English);
-            var zh = SoundwellUiLocalization.Get("hud.title", SoundwellUiLocalization.Chinese);
+            var en = RpgUiLocalization.Get("hud.title", RpgUiLocalization.English);
+            var zh = RpgUiLocalization.Get("hud.title", RpgUiLocalization.Chinese);
             Assert.That(en, Is.Not.EqualTo(zh));
-            Assert.That(resolve.Invoke(null, new object[] { "SoundwellTrial", SoundwellUiLocalization.English }), Is.EqualTo(en));
-            Assert.That(resolve.Invoke(null, new object[] { "SoundwellTrial", SoundwellUiLocalization.Chinese }), Is.EqualTo(zh));
-            Assert.That(resolve.Invoke(null, new object[] { "Bootstrap", SoundwellUiLocalization.Chinese }), Is.EqualTo(string.Empty));
+            Assert.That(resolve.Invoke(null, new object[] { "EchoWellTrial", RpgUiLocalization.English }), Is.EqualTo(en));
+            Assert.That(resolve.Invoke(null, new object[] { "EchoWellTrial", RpgUiLocalization.Chinese }), Is.EqualTo(zh));
+            Assert.That(resolve.Invoke(null, new object[] { "Bootstrap", RpgUiLocalization.Chinese }), Is.EqualTo(string.Empty));
         }
 
         [Test]
@@ -28,7 +28,7 @@ namespace Rpg.Tests.Editor
             Assert.That(RpgLiveSceneTransitionCurtainAndAreaCrestOverhaul.IsTitleOrEntryScene("TitleScreen"), Is.True);
             Assert.That(RpgLiveSceneTransitionCurtainAndAreaCrestOverhaul.IsTitleOrEntryScene("Bootstrap"), Is.True);
             Assert.That(RpgLiveSceneTransitionCurtainAndAreaCrestOverhaul.IsTitleOrEntryScene("MainMenu"), Is.True);
-            Assert.That(RpgLiveSceneTransitionCurtainAndAreaCrestOverhaul.IsTitleOrEntryScene("SoundwellKeep"), Is.False);
+            Assert.That(RpgLiveSceneTransitionCurtainAndAreaCrestOverhaul.IsTitleOrEntryScene("EchoWellKeep"), Is.False);
 
             var host = new GameObject("TransitionTitleSafetyTest");
             try
@@ -53,10 +53,10 @@ namespace Rpg.Tests.Editor
             try
             {
                 var overhaul = host.AddComponent<RpgLiveSceneTransitionCurtainAndAreaCrestOverhaul>();
-                overhaul.TriggerSceneArrival("SoundwellKeep", true);
+                overhaul.TriggerSceneArrival("EchoWellKeep", true);
 
                 Assert.That(overhaul.CurtainAlpha, Is.EqualTo(1f));
-                Assert.That(overhaul.CurrentAreaLabel, Is.EqualTo("Soundwell Keep"));
+                Assert.That(overhaul.CurrentAreaLabel, Is.EqualTo("Echo Well Keep"));
                 Assert.That(overhaul.IsAnimating, Is.True);
 
                 // Mid-curtain step: stepped opacity between 0 and 1, plaque fading in.
@@ -83,7 +83,7 @@ namespace Rpg.Tests.Editor
         [Test]
         public void ResolveAreaDisplayNameAndQuantizeCurtainAlphaWorkDeterministically()
         {
-            Assert.That(RpgLiveSceneTransitionCurtainAndAreaCrestOverhaul.ResolveAreaDisplayName("SoundwellKeep"), Is.EqualTo("Soundwell Keep"));
+            Assert.That(RpgLiveSceneTransitionCurtainAndAreaCrestOverhaul.ResolveAreaDisplayName("EchoWellKeep"), Is.EqualTo("Echo Well Keep"));
             Assert.That(RpgLiveSceneTransitionCurtainAndAreaCrestOverhaul.ResolveAreaDisplayName("Linchao_Harbor"), Is.EqualTo("Linchao Harbor"));
             Assert.That(RpgLiveSceneTransitionCurtainAndAreaCrestOverhaul.ResolveAreaDisplayName("TitleScreen"), Is.EqualTo(string.Empty));
 

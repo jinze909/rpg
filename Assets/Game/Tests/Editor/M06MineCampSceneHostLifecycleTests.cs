@@ -3,7 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.LowLevel;
@@ -113,15 +113,15 @@ namespace Rpg.Tests.Editor
                 {
                     yield return null;
                     host.Tick(0.016f);
-                } while (!SoundwellInputAdapter.IsUiContextActive &&
+                } while (!RpgInputAdapter.IsUiContextActive &&
                          Time.realtimeSinceStartup < firstPauseDeadline);
-                Assert.That(SoundwellInputAdapter.IsUiContextActive, Is.True,
+                Assert.That(RpgInputAdapter.IsUiContextActive, Is.True,
                     "A new Back input must open the pause menu.");
                 InputSystem.QueueStateEvent(gamepad, new GamepadState());
                 yield return null;
                 Button resume = root.GetComponentsInChildren<Button>()
                     .Single(button => button.name == "Story pause continue");
-                Assert.That(SoundwellInputAdapter.IsUiContextActive, Is.True);
+                Assert.That(RpgInputAdapter.IsUiContextActive, Is.True);
                 Assert.That(exits, Is.Zero);
                 input.Set(gamepad.leftStick, Vector2.right);
                 host.Tick(0.15f);
@@ -129,7 +129,7 @@ namespace Rpg.Tests.Editor
                 input.Set(gamepad.leftStick, Vector2.zero);
                 resume.onClick.Invoke();
                 yield return null;
-                Assert.That(SoundwellInputAdapter.IsGameplayContextActive, Is.True);
+                Assert.That(RpgInputAdapter.IsGameplayContextActive, Is.True);
                 Assert.That(host.Exploration.PlayerPosition, Is.EqualTo(initial));
 
                 // Give the new action map one live input frame and consume
@@ -142,9 +142,9 @@ namespace Rpg.Tests.Editor
                 {
                     yield return null;
                     host.Tick(0.016f);
-                } while (!SoundwellInputAdapter.IsUiContextActive &&
+                } while (!RpgInputAdapter.IsUiContextActive &&
                          Time.realtimeSinceStartup < secondPauseDeadline);
-                Assert.That(SoundwellInputAdapter.IsUiContextActive, Is.True,
+                Assert.That(RpgInputAdapter.IsUiContextActive, Is.True,
                     "A new Back input must open the pause menu.");
                 InputSystem.QueueStateEvent(gamepad, new GamepadState());
                 yield return null;

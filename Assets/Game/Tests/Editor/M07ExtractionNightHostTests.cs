@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 
 namespace Rpg.Tests.Editor
@@ -243,9 +243,9 @@ namespace Rpg.Tests.Editor
                 Assert.That(host.TryOpen(), Is.True);
                 var view = host.ActiveView;
                 var routeCanvas = view.Panel.GetComponentInParent<Canvas>();
-                SoundwellSmokeHost.CaptureStoryCanvas(routeCanvas, "m07-extraction-night-route");
+                EchoWellSmokeHost.CaptureStoryCanvas(routeCanvas, "m07-extraction-night-route");
                 AdvanceToDockRollCall(view);
-                SoundwellSmokeHost.CaptureStoryCanvas(routeCanvas, "m07-extraction-night-roll-call");
+                EchoWellSmokeHost.CaptureStoryCanvas(routeCanvas, "m07-extraction-night-roll-call");
                 view.LiangStayButton.onClick.Invoke();
 
                 Assert.That(host.IsCompleted, Is.True);

@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -89,10 +89,10 @@ namespace Rpg.Tests.Editor
 
                 view.DetainLuJunButton.onClick.Invoke();
                 Assert.That(host.Session.Phase, Is.EqualTo(M14Phase.RouteExecution));
-                string language = SoundwellUiLocalization.Language;
+                string language = RpgUiLocalization.Language;
                 try
                 {
-                    SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                     Assert.That(view.Body.text, Does.Contain("supervision credentials are not verified"));
                     hasCredentials = true;
                     hasGuarantee = false;
@@ -114,12 +114,12 @@ namespace Rpg.Tests.Editor
                         Assert.That(view.Panel.anchoredPosition.y - view.Panel.rect.height / 2f, Is.EqualTo(10f));
                     }
                     view.LayoutForViewportAspect(16f / 9f);
-                    SoundwellSmokeHost.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(), "m14-missing-port-guarantee");
-                    SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                    EchoWellSmokeHost.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(), "m14-missing-port-guarantee");
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                     view.Pager.FinishAll();
-                    SoundwellSmokeHost.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(), "m14-missing-port-guarantee-zh");
+                    EchoWellSmokeHost.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(), "m14-missing-port-guarantee-zh");
                 }
-                finally { SoundwellUiLocalization.SetLanguage(language); }
+                finally { RpgUiLocalization.SetLanguage(language); }
 
                 hasGuarantee = true;
                 view.DetainLuJunButton.onClick.Invoke();
@@ -186,10 +186,10 @@ namespace Rpg.Tests.Editor
                 if (key == M14FinalPassageFacts.ConfirmedKey && value == 1)
                     confirmations++;
             };
-            string language = SoundwellUiLocalization.Language;
+            string language = RpgUiLocalization.Language;
             try
             {
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                 using (var host = new M14FinalPassageHost(
                     root.transform, () => true, () => true, () => true,
                     () => false, () => false, () => false, () => counts, read, write))
@@ -202,19 +202,19 @@ namespace Rpg.Tests.Editor
                         StringAssert.Contains("0 departing", view.Pager.FullText);
                         StringAssert.DoesNotContain("a sailor at the foot of the gangplank", view.Pager.FullText);
                         StringAssert.DoesNotContain("Come back at first light", view.Pager.FullText);
-                        SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                        RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                         StringAssert.DoesNotContain("船工在跳板底下", view.Pager.FullText);
                         StringAssert.DoesNotContain("天亮了再来", view.Pager.FullText);
-                        SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                        RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                     }
                     view.VerifyCivilianExitButton.onClick.Invoke();
                     Assert.That(host.Session.Phase, Is.EqualTo(M14Phase.AyuanPositionResolution));
                     if (!interruptFirst)
                     {
                         StringAssert.Contains("Nobody chose to board", view.Pager.FullText);
-                        SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                        RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                         StringAssert.Contains("没有人选择登船", view.Pager.FullText);
-                        SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                        RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                     }
                     if (interruptFirst)
                     {
@@ -241,7 +241,7 @@ namespace Rpg.Tests.Editor
                         Assert.That(host.Session.CivilianExitVerified, Is.False);
                         StringAssert.Contains("15 departing", view.Pager.FullText);
                         StringAssert.Contains("Review these updated numbers", view.Pager.FullText);
-                        SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                        RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                         StringAssert.Contains("再核一遍新的人数", view.Pager.FullText);
                         view.VerifyCivilianExitButton.onClick.Invoke();
                         Assert.That(host.Session.Phase, Is.EqualTo(M14Phase.AyuanPositionResolution));
@@ -259,7 +259,7 @@ namespace Rpg.Tests.Editor
             }
             finally
             {
-                SoundwellUiLocalization.SetLanguage(language);
+                RpgUiLocalization.SetLanguage(language);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }
@@ -284,10 +284,10 @@ namespace Rpg.Tests.Editor
             Func<string, int> read = Reader(values);
             var counts = new M14CivilianCounts(0, staying, undecided);
             int confirmations = 0;
-            string language = SoundwellUiLocalization.Language;
+            string language = RpgUiLocalization.Language;
             try
             {
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                 using (var host = new M14FinalPassageHost(
                     root.transform, () => true, () => true, () => true,
                     () => false, () => false, () => false, () => counts, read,
@@ -313,11 +313,11 @@ namespace Rpg.Tests.Editor
                     StringAssert.Contains("Nobody chose to board", view.Pager.FullText);
                     view.Pager.FinishAll();
                     string frame = staying > 0 ? "m14-zero-departures-staying" : "m14-zero-departures-undecided";
-                    SoundwellSmokeHost.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(), frame);
-                    SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                    EchoWellSmokeHost.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(), frame);
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                     StringAssert.Contains("没有人选择登船", view.Pager.FullText);
                     view.Pager.FinishAll();
-                    SoundwellSmokeHost.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(), frame + "-zh");
+                    EchoWellSmokeHost.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(), frame + "-zh");
                     view.SettleAyuanSafeButton.onClick.Invoke();
                     Assert.That(host.IsCompleted, Is.True);
                     Assert.That(host.ActiveView, Is.Null);
@@ -336,7 +336,7 @@ namespace Rpg.Tests.Editor
                     {
                         Assert.That(completed.Pager.FullText.Contains("自愿留下的人"), Is.EqualTo(staying > 0));
                         Assert.That(completed.Pager.FullText.Contains("还没决定的人"), Is.EqualTo(undecided > 0));
-                        SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                        RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                         Assert.That(completed.Pager.FullText.Contains("Those who chose to stay"), Is.EqualTo(staying > 0));
                         Assert.That(completed.Pager.FullText.Contains("Those still undecided"), Is.EqualTo(undecided > 0));
                         Assert.That(completed.SettleAyuanSafeButton.gameObject.activeSelf, Is.False);
@@ -345,7 +345,7 @@ namespace Rpg.Tests.Editor
             }
             finally
             {
-                SoundwellUiLocalization.SetLanguage(language);
+                RpgUiLocalization.SetLanguage(language);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }
@@ -414,12 +414,12 @@ namespace Rpg.Tests.Editor
             SeedM13Departure(values, M13ApproachRoute.RouteCOldCanalNightRun, true);
             Func<string, int> read = Reader(values);
             Action<string, int> write = (k, v) => values[k] = v;
-            string prevLang = SoundwellUiLocalization.Language;
+            string prevLang = RpgUiLocalization.Language;
             bool atStrait = true;
             M14FinalPassageHost host = null;
             try
             {
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                 host = new M14FinalPassageHost(
                     root.transform, () => atStrait, () => false, () => false,
                     () => false, () => true, () => true,
@@ -449,7 +449,7 @@ namespace Rpg.Tests.Editor
             finally
             {
                 host?.Dispose();
-                SoundwellUiLocalization.SetLanguage(prevLang);
+                RpgUiLocalization.SetLanguage(prevLang);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }

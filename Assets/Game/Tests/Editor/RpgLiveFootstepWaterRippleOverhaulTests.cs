@@ -1,5 +1,5 @@
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 
 namespace Rpg.Tests.Editor
@@ -10,7 +10,7 @@ namespace Rpg.Tests.Editor
         public void IsWetSurfaceNameMatchesWetTokensAndIgnoresDryStoneAndUi()
         {
             Assert.That(RpgLiveFootstepWaterRippleOverhaul.IsWetSurfaceName("Harbor_RainPuddle_01"), Is.True);
-            Assert.That(RpgLiveFootstepWaterRippleOverhaul.IsWetSurfaceName("Soundwell_TideShore"), Is.True);
+            Assert.That(RpgLiveFootstepWaterRippleOverhaul.IsWetSurfaceName("EchoWell_TideShore"), Is.True);
             Assert.That(RpgLiveFootstepWaterRippleOverhaul.IsWetSurfaceName("DockPier_Planks"), Is.True);
             Assert.That(RpgLiveFootstepWaterRippleOverhaul.IsWetSurfaceName("DryCobblePath"), Is.False);
             Assert.That(RpgLiveFootstepWaterRippleOverhaul.IsWetSurfaceName("TitleScreenCanvas"), Is.False);
@@ -82,7 +82,7 @@ namespace Rpg.Tests.Editor
             try
             {
                 var movement = root.AddComponent<PartyMovement2D>();
-                movement.Configure(actor.transform, SoundwellPartyConfig.Load());
+                movement.Configure(actor.transform, EchoWellPartyConfig.Load());
                 var effect = vfx.AddComponent<RpgLiveFootstepWaterRippleOverhaul>();
                 const System.Reflection.BindingFlags local =
                     System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;

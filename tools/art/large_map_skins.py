@@ -4,7 +4,7 @@ Run:  python3 tools/art/large_map_skins.py [--preview DIR]
 Writes Assets/Game/Resources/World/Skins/underground_skin.png + .json and
 harbor_skin.png + .json.
 
-A skin gives every tile kind of SoundwellTileKind / HarborTileKind several
+A skin gives every tile kind of RpgTileKind / HarborTileKind several
 16x16 variants (group = enum name). The renderer picks a variant per cell by
 hash; variants at index >= "rare[].from" are picked about 8% of the time.
 Walls whose tile BELOW (y - 1) is not a wall draw their "<Wall>Face" group
@@ -34,7 +34,7 @@ OUT = ROOT / "Assets/Game/Resources/World/Skins"
 T = 16
 CLEAR = (0, 0, 0, 0)
 
-SOUNDWELL_KINDS = [
+ECHO_WELL_KINDS = [
     "FloorPlain", "FloorCracked", "FloorPuddle", "FloorMoss", "WallTop", "WallGrating",
     "WallCorner", "WallMoss", "GateClosed", "GateOpen", "BellPedestal", "WetClothSpot",
     "WallTorch", "ExtractionHatch", "Rubble", "FloorDrain",
@@ -1081,7 +1081,7 @@ def build_underground():
         ("WallTorchFace", [torch_face(i) for i in range(2)], None),
     ]
     extra = {
-        "kinds": SOUNDWELL_KINDS,
+        "kinds": ECHO_WELL_KINDS,
         "walls": ["WallTop", "WallGrating", "WallCorner", "WallMoss", "WallTorch"],
         "faces": [{"wall": w, "face": w + "Face"}
                   for w in ("WallTop", "WallGrating", "WallCorner", "WallMoss", "WallTorch")],

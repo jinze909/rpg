@@ -1,21 +1,21 @@
 using System;
 using System.Collections.Generic;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 
 namespace Rpg.Tests.Editor
 {
     /// <summary>
     /// Four-region E2E regression tests verifying enriched content audit summaries,
     /// direct catalog parity, global Makinom key namespace isolation, rumor target
-    /// integrity, and reward/ambient cycle invariants across Soundwell, RedSaltHarbor,
+    /// integrity, and reward/ambient cycle invariants across EchoWell, RedSaltHarbor,
     /// WhitewaterCrossing, and MineCamp.
     /// </summary>
     public sealed class RpgMapFourRegionEnrichedContentParityE2ETests
     {
         private static readonly RpgWorldMapId[] AllRegions =
         {
-            RpgWorldMapId.Soundwell,
+            RpgWorldMapId.EchoWell,
             RpgWorldMapId.RedSaltHarbor,
             RpgWorldMapId.WhitewaterCrossing,
             RpgWorldMapId.MineCamp

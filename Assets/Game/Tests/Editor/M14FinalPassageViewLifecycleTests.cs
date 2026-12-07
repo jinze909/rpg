@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 
 namespace Rpg.Tests.Editor
@@ -57,11 +57,11 @@ namespace Rpg.Tests.Editor
         public void DestroyingCoreChildControlDetachesLocaleAndBlocksClicks()
         {
             var root = new GameObject("M14 view partial teardown");
-            string savedLanguage = SoundwellUiLocalization.Language;
+            string savedLanguage = RpgUiLocalization.Language;
             M14FinalPassageView view = null;
             try
             {
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                 var session = CreateVerifiedSession();
                 int submissions = 0;
 
@@ -75,7 +75,7 @@ namespace Rpg.Tests.Editor
                 Assert.DoesNotThrow(() => view.DetainLuJunButton.onClick.Invoke());
                 Assert.That(session.Phase, Is.EqualTo(M14Phase.RouteExecution));
                 Assert.DoesNotThrow(() =>
-                    SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese));
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese));
                 Assert.DoesNotThrow(() => view.Refresh());
                 Assert.DoesNotThrow(() => view.LayoutForViewportAspect(16f / 9f));
                 Assert.DoesNotThrow(() => view.Dispose());
@@ -84,7 +84,7 @@ namespace Rpg.Tests.Editor
             finally
             {
                 view?.Dispose();
-                SoundwellUiLocalization.SetLanguage(savedLanguage);
+                RpgUiLocalization.SetLanguage(savedLanguage);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }
@@ -211,11 +211,11 @@ namespace Rpg.Tests.Editor
         public void ThrowingOnAyuanSubmitAfterDisposingViewDoesNotResurrectView()
         {
             var root = new GameObject("M14 view dispose-then-throw");
-            string savedLanguage = SoundwellUiLocalization.Language;
+            string savedLanguage = RpgUiLocalization.Language;
             M14FinalPassageView view = null;
             try
             {
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                 var session = CreateVerifiedSession();
 
                 view = CreateView(root.transform, session, _ =>
@@ -230,12 +230,12 @@ namespace Rpg.Tests.Editor
                 Assert.That(view.IsDisposed, Is.True);
                 Assert.DoesNotThrow(() => view.Refresh());
                 Assert.DoesNotThrow(() =>
-                    SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese));
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese));
             }
             finally
             {
                 view?.Dispose();
-                SoundwellUiLocalization.SetLanguage(savedLanguage);
+                RpgUiLocalization.SetLanguage(savedLanguage);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }
@@ -345,11 +345,11 @@ namespace Rpg.Tests.Editor
         public void ChangedCensusMustBeDisplayedBeforeItCanBeAccepted()
         {
             var root = new GameObject("M14 updated census confirmation");
-            string language = SoundwellUiLocalization.Language;
+            string language = RpgUiLocalization.Language;
             M14FinalPassageView view = null;
             try
             {
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                 var session = CreateVerifiedSession();
                 var counts = new M14CivilianCounts(16, 4, 2);
                 view = new M14FinalPassageView(root.transform, session, () => true,
@@ -364,7 +364,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(view.Body.text, Does.Contain("14 departing, 6 staying"));
                 Assert.That(view.Body.text, Does.Contain("Review these updated numbers"));
                 view.Pager.FinishAll();
-                SoundwellSmokeHost.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(), "m14-updated-civilian-count");
+                EchoWellSmokeHost.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(), "m14-updated-civilian-count");
                 view.VerifyCivilianExitButton.onClick.Invoke();
                 Assert.That(session.CivilianExitVerified, Is.True);
                 Assert.That(session.VerifiedDepartingCount, Is.EqualTo(14));
@@ -373,7 +373,7 @@ namespace Rpg.Tests.Editor
             finally
             {
                 view?.Dispose();
-                SoundwellUiLocalization.SetLanguage(language);
+                RpgUiLocalization.SetLanguage(language);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }

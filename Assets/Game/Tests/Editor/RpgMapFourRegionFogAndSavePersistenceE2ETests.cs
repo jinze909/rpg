@@ -1,5 +1,5 @@
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 
 namespace Rpg.Tests.Editor
@@ -11,7 +11,7 @@ namespace Rpg.Tests.Editor
         {
             // Warm up one-time runtime caches before steady-state leak baseline.
             using (var warmup = new RpgMapSceneBootstrapper(
-                initialMapId: RpgWorldMapId.Soundwell,
+                initialMapId: RpgWorldMapId.EchoWell,
                 overrideTileSlices: new Sprite[] { null }))
             {
                 warmup.Driver.TickFrame(Vector2.right, 0.1f);
@@ -21,22 +21,22 @@ namespace Rpg.Tests.Editor
             int spriteBefore = Resources.FindObjectsOfTypeAll<Sprite>().Length;
 
             string savedJson;
-            int soundwellChunksBefore;
+            int echoWellChunksBefore;
             int mineCampChunksBefore;
 
             using (var boot = new RpgMapSceneBootstrapper(
-                initialMapId: RpgWorldMapId.Soundwell,
+                initialMapId: RpgWorldMapId.EchoWell,
                 overrideTileSlices: new Sprite[] { null }))
             {
                 var facade = boot.Driver.Facade;
-                facade.Atmosphere.SetWeather(RpgWorldMapId.Soundwell, RpgMapWeatherKind.Clear);
+                facade.Atmosphere.SetWeather(RpgWorldMapId.EchoWell, RpgMapWeatherKind.Clear);
                 facade.Atmosphere.SetWeather(RpgWorldMapId.RedSaltHarbor, RpgMapWeatherKind.GaleStorm);
                 facade.Atmosphere.SetWeather(RpgWorldMapId.WhitewaterCrossing, RpgMapWeatherKind.Clear);
                 facade.Atmosphere.SetWeather(RpgWorldMapId.MineCamp, RpgMapWeatherKind.AshHaze);
 
                 boot.Driver.TickFrame(Vector2.right, 0.25f);
-                soundwellChunksBefore = facade.DistrictTracker.VisitedChunkCount;
-                Assert.Greater(soundwellChunksBefore, 0);
+                echoWellChunksBefore = facade.DistrictTracker.VisitedChunkCount;
+                Assert.Greater(echoWellChunksBefore, 0);
 
                 Assert.IsTrue(boot.SwitchMap(RpgWorldMapId.RedSaltHarbor));
                 boot.Driver.TickFrame(Vector2.right, 0.25f);
@@ -59,7 +59,7 @@ namespace Rpg.Tests.Editor
             }
 
             using (var restored = new RpgMapSceneBootstrapper(
-                initialMapId: RpgWorldMapId.Soundwell,
+                initialMapId: RpgWorldMapId.EchoWell,
                 overrideTileSlices: new Sprite[] { null }))
             {
                 Assert.IsTrue(restored.TryImportSaveJson(savedJson, out string importErr), importErr);
@@ -70,8 +70,8 @@ namespace Rpg.Tests.Editor
                 Assert.AreEqual(RpgMapWeatherKind.AshHaze, facade.Atmosphere.GetWeather(RpgWorldMapId.MineCamp));
                 Assert.GreaterOrEqual(facade.DistrictTracker.VisitedChunkCount, mineCampChunksBefore);
 
-                Assert.IsTrue(restored.SwitchMap(RpgWorldMapId.Soundwell));
-                Assert.GreaterOrEqual(restored.Driver.Facade.DistrictTracker.VisitedChunkCount, soundwellChunksBefore);
+                Assert.IsTrue(restored.SwitchMap(RpgWorldMapId.EchoWell));
+                Assert.GreaterOrEqual(restored.Driver.Facade.DistrictTracker.VisitedChunkCount, echoWellChunksBefore);
             }
 
             Assert.LessOrEqual(Resources.FindObjectsOfTypeAll<Texture2D>().Length, texBefore);

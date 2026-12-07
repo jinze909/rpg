@@ -1,5 +1,5 @@
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -34,7 +34,7 @@ namespace Rpg.Tests.Editor
                 foreach (float aspect in aspects)
                 {
                     string shape = "aspect " + aspect.ToString("0.000");
-                    Vector2 logical = SoundwellUiTheme.LogicalCanvasSize(aspect, new Vector2(1280f, 720f));
+                    Vector2 logical = RpgUiTheme.LogicalCanvasSize(aspect, new Vector2(1280f, 720f));
                     Assert.That(logical.x, Is.GreaterThanOrEqualTo(1280f - 0.01f), shape);
                     Assert.That(logical.y, Is.GreaterThanOrEqualTo(720f - 0.01f), shape);
                     hud.LayoutForViewportAspect(aspect);
@@ -238,7 +238,7 @@ namespace Rpg.Tests.Editor
             float age = 0f;
             try
             {
-                driver.Initialize(overrideMap: RpgWorldMapId.Soundwell, overrideTileSlices: new Sprite[] { null });
+                driver.Initialize(overrideMap: RpgWorldMapId.EchoWell, overrideTileSlices: new Sprite[] { null });
                 hud = new RpgMapStatusOverlayHud(root.transform, () => driver.LastToastTime + age);
                 var record = typeof(RpgMapRuntimeDriver).GetMethod("RecordToast",
                     System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
@@ -248,7 +248,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(hud.ToastReadout, Is.EqualTo("进入片区：声井入口"));
                 Assert.That(hud.IsToastVisible, Is.True);
                 var canvas = root.transform.Find("MapStatusOverlayHud").GetComponent<Canvas>();
-                SoundwellSmokeHost.CaptureStoryCanvas(canvas, "map-district-toast-visible");
+                EchoWellSmokeHost.CaptureStoryCanvas(canvas, "map-district-toast-visible");
                 age = 3.99f;
                 hud.SyncFromDriver(driver);
                 Assert.That(hud.IsToastVisible, Is.True);
@@ -256,7 +256,7 @@ namespace Rpg.Tests.Editor
                 hud.SyncFromDriver(driver);
                 Assert.That(hud.IsToastVisible, Is.False);
                 Assert.That(hud.ToastReadout, Is.Empty);
-                SoundwellSmokeHost.CaptureStoryCanvas(canvas, "map-district-toast-expired");
+                EchoWellSmokeHost.CaptureStoryCanvas(canvas, "map-district-toast-expired");
                 Assert.That(driver.RecentToasts.Count, Is.EqualTo(1));
                 Assert.That(driver.RecentToasts[0], Is.EqualTo("进入片区：声井入口"));
             }
@@ -279,7 +279,7 @@ namespace Rpg.Tests.Editor
                 driver = root.AddComponent<RpgMapRuntimeDriver>();
 
                 // Warm up one-time UGUI/font caches before steady-state leak baseline.
-                driver.Initialize(overrideMap: RpgWorldMapId.Soundwell, overrideTileSlices: new Sprite[] { null });
+                driver.Initialize(overrideMap: RpgWorldMapId.EchoWell, overrideTileSlices: new Sprite[] { null });
                 hud = new RpgMapStatusOverlayHud(root.transform);
                 hud.SyncFromDriver(driver);
                 hud.Dispose();
@@ -289,7 +289,7 @@ namespace Rpg.Tests.Editor
                 int texBefore = Resources.FindObjectsOfTypeAll<Texture2D>().Length;
                 int spriteBefore = Resources.FindObjectsOfTypeAll<Sprite>().Length;
 
-                driver.Initialize(overrideMap: RpgWorldMapId.Soundwell, overrideTileSlices: new Sprite[] { null });
+                driver.Initialize(overrideMap: RpgWorldMapId.EchoWell, overrideTileSlices: new Sprite[] { null });
                 hud = new RpgMapStatusOverlayHud(root.transform);
 
                 driver.TickFrame(Vector2.right, 0.2f);

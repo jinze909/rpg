@@ -1,0 +1,236 @@
+using System;
+using UnityEngine;
+
+namespace Rpg.Runtime
+{
+    /// <summary>
+    /// Scene-callable M09 second-batch berth table host. The owning scene
+    /// supplies live location, party, berth count and Ruiya outcome facts;
+    /// Makinom remains the only persistence authority.
+    /// </summary>
+    public sealed class M09BerthTableHost : IDisposable
+    {
+        private readonly Transform parent;
+        private readonly Func<bool> atSecondBatchTable;
+        private readonly Func<bool> shenLiPresent;
+        private readonly Func<bool> qiDebtAlreadyKnown;
+        private readonly Func<int> baseBerths;
+        private readonly Func<int> pendingNames;
+        private readonly Func<M09RuiyaOutcome?> ruiyaOutcome;
+        private readonly Func<bool> shipwrightFeePaidInWorld;
+        private readonly Func<string, int> getInt;
+        private readonly Action<string, int> setInt;
+        // M05's monotonic arrival identity distinguishes otherwise identical
+        // replayed voyages; an old berth negotiation must not settle the next one.
+        private int? openedArrivalSequence;
+        private M09BerthTableSession session;
+        private M09BerthTableView view;
+        private bool disposed;
+        private bool opening;
+
+        public M09BerthTableSession Session => session;
+        public M09BerthTableView ActiveView =>
+            view != null && !view.IsDisposed ? view : null;
+        public bool IsDisposed => disposed;
+        public bool HasRecordedTable =>
+            M09BerthTableFacts.TryRead(getInt, out M09BerthTableRecord? record) &&
+            record.HasValue;
+
+        public M09BerthTableHost(
+            Transform parent,
+            Func<bool> atSecondBatchTable,
+            Func<bool> shenLiPresent,
+            Func<bool> qiDebtAlreadyKnown,
+            Func<int> baseBerths,
+            Func<int> pendingNames,
+            Func<M09RuiyaOutcome?> ruiyaOutcome,
+            Func<string, int> getInt,
+            Action<string, int> setInt,
+            Func<bool> shipwrightFeePaidInWorld = null)
+        {
+            this.parent = parent ?? throw new ArgumentNullException(nameof(parent));
+            this.atSecondBatchTable = atSecondBatchTable ??
+                throw new ArgumentNullException(nameof(atSecondBatchTable));
+            this.shenLiPresent = shenLiPresent ??
+                throw new ArgumentNullException(nameof(shenLiPresent));
+            this.qiDebtAlreadyKnown = qiDebtAlreadyKnown ??
+                throw new ArgumentNullException(nameof(qiDebtAlreadyKnown));
+            this.baseBerths = baseBerths ?? throw new ArgumentNullException(nameof(baseBerths));
+            this.pendingNames = pendingNames ?? throw new ArgumentNullException(nameof(pendingNames));
+            this.ruiyaOutcome = ruiyaOutcome ??
+                throw new ArgumentNullException(nameof(ruiyaOutcome));
+            this.getInt = getInt ?? throw new ArgumentNullException(nameof(getInt));
+            this.setInt = setInt ?? throw new ArgumentNullException(nameof(setInt));
+            this.shipwrightFeePaidInWorld = shipwrightFeePaidInWorld ?? (() => false);
+        }
+
+        public bool TryOpen()
+        {
+            if (disposed || parent == null || opening)
+                return false;
+
+            // Scene/fact readers may synchronously dispatch another open.
+            // Reserve the slot until the original caller publishes its view.
+            opening = true;
+            try
+            {
+                return TryOpenCore();
+            }
+            finally
+            {
+                opening = false;
+            }
+        }
+
+        private bool TryOpenCore()
+        {
+            if (view != null && view.IsDisposed)
+            {
+                view.Dispose();
+                view = null;
+                openedArrivalSequence = null;
+            }
+
+            if (disposed || parent == null || view != null)
+                return false;
+
+            int arrivalSequence = getInt(M05LandingFacts.ArrivalSequenceKey);
+            if (arrivalSequence < 0 || !atSecondBatchTable() ||
+                // A corrupt or already-confirmed M09 record must not be rewritten.
+                getInt(M09BerthTableFacts.ConfirmedKey) != 0 ||
+                HasUnconfirmedBerthPayload() ||
+                M09BerthTableFacts.HasOrphanedDownstreamFacts(getInt) ||
+                !M07ExtractionFacts.TryRead(getInt, out M07ExtractionRecord? m07) ||
+                !m07.HasValue)
+                return false;
+
+            int available = baseBerths();
+            int waiting = pendingNames();
+            if (available <= 0 || waiting <= 0)
+                return false;
+
+            bool shenPresent = shenLiPresent();
+            bool debtKnown = qiDebtAlreadyKnown();
+            // A live reader can retire the host or replace the voyage before
+            // the view exists. Never publish that stale negotiation.
+            if (disposed || parent == null ||
+                getInt(M05LandingFacts.ArrivalSequenceKey) != arrivalSequence ||
+                disposed || parent == null)
+                return false;
+
+            openedArrivalSequence = arrivalSequence;
+            session = new M09BerthTableSession(
+                available, waiting, shenPresent, debtKnown);
+            view = new M09BerthTableView(parent, session, ConfirmTable,
+                shipwrightFeePaidInWorld: shipwrightFeePaidInWorld);
+            return true;
+        }
+
+        // A previous Makinom write can stop before ConfirmedKey is set.
+        // A reopened table must not replace that unfinished manifest with
+        // a newly negotiated capacity or a different Ruiya outcome.
+        // The original live panel can still retry its own interrupted write.
+        private bool HasUnconfirmedBerthPayload()
+        {
+            return getInt(M09BerthTableFacts.PendingSignatureKey) != 0 ||
+                getInt(M09BerthTableFacts.TotalBerthsKey) != 0 ||
+                getInt(M09BerthTableFacts.PendingNamesKey) != 0 ||
+                getInt(M09BerthTableFacts.ExchangesKey) != 0 ||
+                getInt(M09BerthTableFacts.RuiyaOutcomeKey) != 0 ||
+                getInt(M09BerthTableFacts.QiDebtDisclosedKey) != 0 ||
+                getInt(M09BerthTableFacts.ShenReconciledKey) != 0 ||
+                getInt(M09BerthTableFacts.ShipwrightFeePaidKey) != 0;
+        }
+
+        private bool LiveSceneStillMatches()
+        {
+            return !disposed && atSecondBatchTable() && session != null &&
+                openedArrivalSequence.HasValue &&
+                getInt(M05LandingFacts.ArrivalSequenceKey) == openedArrivalSequence.Value &&
+                shenLiPresent() == session.ShenLiPresent &&
+                qiDebtAlreadyKnown() == session.QiDebtPreviouslyKnown &&
+                baseBerths() == session.BaseBerths &&
+                pendingNames() == session.PendingNames &&
+                M07ExtractionFacts.TryRead(getInt, out M07ExtractionRecord? m07) &&
+                m07.HasValue;
+        }
+
+        private void ConfirmTable(M09BerthTableSession proposed)
+        {
+            M09BerthTableView submittingView = view;
+            if (!IsCurrentTable(submittingView, proposed) || !LiveSceneStillMatches() ||
+                !IsCurrentTable(submittingView, proposed))
+                return;
+
+            M09RuiyaOutcome? outcome = ruiyaOutcome();
+            if (!IsCurrentTable(submittingView, proposed) ||
+                !outcome.HasValue ||
+                !Enum.IsDefined(typeof(M09RuiyaOutcome), outcome.Value))
+                return;
+
+            // Live callbacks can close the table or change its scene while
+            // returning evidence. Recheck the original table before saving.
+            if ((proposed.ShipwrightFeePaid && !shipwrightFeePaidInWorld()) ||
+                !IsCurrentTable(submittingView, proposed) || !LiveSceneStillMatches() ||
+                !IsCurrentTable(submittingView, proposed) ||
+                !M09BerthTableFacts.TryRead(getInt, out M09BerthTableRecord? existing) ||
+                !IsCurrentTable(submittingView, proposed))
+                return;
+
+            // The confirmed flag is a commit marker. If a prior write
+            // committed but its acknowledgement was lost, recognize the
+            // identical snapshot and never write it a second time.
+            if (existing.HasValue)
+            {
+                if (!Matches(existing.Value, proposed, outcome.Value))
+                    return;
+            }
+            else if (getInt(M09BerthTableFacts.ConfirmedKey) != 0 ||
+                     !proposed.TrySettleBerthTable(outcome.Value, getInt, setInt))
+            {
+                return;
+            }
+
+            if (!M09BerthTableFacts.TryRead(getInt, out M09BerthTableRecord? saved) ||
+                !saved.HasValue || !Matches(saved.Value, proposed, outcome.Value))
+                return;
+
+            // A save callback can retire the original panel. Never close a
+            // replacement view or dereference a host that has been disposed.
+            if (view == submittingView)
+            {
+                submittingView.Dispose();
+                view = null;
+            }
+        }
+
+        private bool IsCurrentTable(M09BerthTableView expected, M09BerthTableSession proposed)
+        {
+            return !disposed && expected != null && view == expected &&
+                !expected.IsDisposed && session == proposed;
+        }
+
+        private static bool Matches(
+            M09BerthTableRecord record,
+            M09BerthTableSession active,
+            M09RuiyaOutcome outcome)
+        {
+            return record.TotalBerths == active.TotalBerths &&
+                record.PendingNames == active.PendingNames &&
+                record.Exchanges == active.NegotiatedExchanges &&
+                record.RuiyaOutcome == outcome &&
+                record.QiDebtDisclosedHere == active.QiDebtDisclosedHere &&
+                record.ShenReconciled == active.ShenReconciled &&
+                record.ShipwrightFeePaid == active.ShipwrightFeePaid;
+        }
+
+        public void Dispose()
+        {
+            if (disposed) return;
+            disposed = true;
+            view?.Dispose();
+            view = null;
+            openedArrivalSequence = null;
+        }
+    }
+}

@@ -1,7 +1,7 @@
 using System.Collections;
 using GamingIsLove.Makinom;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -16,7 +16,7 @@ namespace Rpg.Tests.Editor
         {
             Assert.That(M00HanRansomFacts.ConfirmedCount, Is.EqualTo(41));
             Assert.That(M00HanRansomFacts.CountKey,
-                Is.EqualTo("rpg.return.m00.han-ransom-count"));
+                Is.EqualTo("rpg.story.m00.han-ransom-count"));
         }
 
         [UnityTest]

@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 
 namespace Rpg.Tests.Editor
@@ -21,17 +21,17 @@ namespace Rpg.Tests.Editor
             var issues = new List<RpgMapValidationIssue>();
 
             RpgMapIntegrityValidator.ValidateMakinomKeyHygiene(
-                "Soundwell", "rpg.return.world.cache.test01", seen, issues);
+                "EchoWell", "rpg.world.cache.test01", seen, issues);
             Assert.That(issues, Is.Empty);
 
             RpgMapIntegrityValidator.ValidateMakinomKeyHygiene(
-                "Soundwell", "rpg.return.world.cache.test01", seen, issues);
+                "EchoWell", "rpg.world.cache.test01", seen, issues);
             Assert.That(issues.Count, Is.EqualTo(1));
             Assert.That(issues[0].RuleId, Is.EqualTo("KEY-DUP"));
 
             issues.Clear();
             RpgMapIntegrityValidator.ValidateMakinomKeyHygiene(
-                "Soundwell", "rpg.return.m10.assembly-confirmed", seen, issues);
+                "EchoWell", "rpg.story.m10.assembly-confirmed", seen, issues);
             Assert.That(issues.Count, Is.GreaterThanOrEqualTo(1));
         }
 

@@ -14,7 +14,7 @@
 
 | 地图 ID | 地图名称 | 原尺寸（格） | 500 倍目标尺寸（格） | 总格数 | 面积倍率 | Chunk 网格（32×32） | 规划地标数 | 规划地标任务数 | 快速传送灯标数 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `Soundwell` | 声井地下群 | 96 × 60 | **2,144 × 1,344** | 2,881,536 | 500.3× | 67 × 42（2,814） | 18 | 15 | 5 |
+| `EchoWell` | 声井地下群 | 96 × 60 | **2,144 × 1,344** | 2,881,536 | 500.3× | 67 × 42（2,814） | 18 | 15 | 5 |
 | `RedSaltHarbor` | 赤盐外港大港区 | 140 × 84 | **3,136 × 1,888** | 5,920,768 | 503.5× | 98 × 59（5,782） | 20 | 16 | 6 |
 | `WhitewaterCrossing` | 白水渡跨江战区 | 80 × 44 | **1,792 × 992** | 1,777,664 | 505.0× | 56 × 31（1,736） | 16 | 13 | 5 |
 | `MineCamp` | 赤盐矿营与地下泵房 | 96 × 64 | **2,144 × 1,440** | 3,087,360 | 502.5× | 67 × 45（3,015） | 18 | 16 | 5 |
@@ -42,7 +42,7 @@
 - `WitnessEcho`（声井回声对比、防波堤听风声、矿营换班钟声计时）
 
 ### 3.3 四张地图的分区与地标骨架
-- **声井地下群（`Soundwell`，2,144×1,344）**：围绕下井主入口、北侧回声长廊、中央钟岭主井厅、东侧铜铃与湿布室、西侧铁闸暗廊、南侧撤退井口 6 大宏区扩展多条 6–8 格宽主巷道与 4 格宽支线密道，布局 18 处标记与 15 项任务；保留铁闸未开前物理阻断撤退井口的核心谜题约束。
+- **声井地下群（`EchoWell`，2,144×1,344）**：围绕下井主入口、北侧回声长廊、中央钟岭主井厅、东侧铜铃与湿布室、西侧铁闸暗廊、南侧撤退井口 6 大宏区扩展多条 6–8 格宽主巷道与 4 格宽支线密道，布局 18 处标记与 15 项任务；保留铁闸未开前物理阻断撤退井口的核心谜题约束。
 - **赤盐外港大港区（`RedSaltHarbor`，3,136×1,888）**：南临深水/浅滩海面与防波堤，中段展开浅水泊位、石码头长堤、修船摊与干船坞滑道、赤盐盐市与晒盐灶台、西货场栈棚，北接石门坊与矿营入山口，布局 20 处标记与 16 项任务，串联全部 M05 触发点与 M06 入口。
 - **白水渡跨江战区（`WhitewaterCrossing`，1,792×992）**：西岸前线营地与辎重车阵、旧摆渡石埠、北沙洲浅滩，中段跨越超长浮桥（西桥头防线、江心浮筏中段、东桥段拒马阵），东岸延伸至残断旧桥墩、观江哨塔、补给棚与撤离山口，布局 16 处标记与 13 项任务。
 - **赤盐矿营与地下泵房（`MineCamp`，2,144×1,440）**：南门与检疫岗、护矿队营房与巡逻哨楼、物资账房/盐煤堆场/铁匠棚、换班通道/矿工宿舍/蒸汽伙房/矿车转盘、上层疏散道与提升机控制室、地下主泵房与水压表读数室/下层避难洞，布局 18 处标记与 16 项任务。
@@ -64,16 +64,16 @@
 - **CI 友好校验**：对 500 倍图采用**宏区划图连通性校验 + 走廊断面校验 + 局部地标可达性采样**，既严格证明全图无死锁/断路，又将单测耗时控制在毫秒级。
 
 ### 4.3 ORK Framework 3 深度整合（战斗、队伍、营地与奖励）
-依托仓库已集成的 ORK 桥接层（`OrkPartyBridge`、`SoundwellOrkParty`、`OrkRoleEncounter`、`OrkCombatLockBreakAdapter`、`CombatLockBreakRules`、`BattleFeelAndTelegraphDirector`、`PartyFormationFollower`）：
+依托仓库已集成的 ORK 桥接层（`OrkPartyBridge`、`EchoWellOrkParty`、`OrkRoleEncounter`、`OrkCombatLockBreakAdapter`、`CombatLockBreakRules`、`BattleFeelAndTelegraphDirector`、`PartyFormationFollower`）：
 - **大世界探索编队**：玩家在大地图移动时通过 `PartyFormationFollower` 维持完整小队编队与碰撞安全跟随，支持常规步行与疾跑（Sprint）两档速度。
-- **营地休整（`CampAndSupply`）**：玩家抵达已发现营地地标并交互时，通过 `OrkPartyBridge` / `SoundwellOrkParty` 执行队伍状态恢复（生命/专注/异常清理），并记录营地补给状态。
-- **高危区巡逻与 ORK 破锁遭遇战（`DangerZone`）**：将大地图高危区及 `BeastPatrolAndChase` / `SoundwellBeastPatrolTracker` 巡逻群接入 `OrkRoleEncounter` 与 `OrkCombatLockBreakAdapter`，支持警戒侦测、切入破锁战术战斗、胜利后推进对应 `ClearHazard` 地标任务并解除局部警戒。
+- **营地休整（`CampAndSupply`）**：玩家抵达已发现营地地标并交互时，通过 `OrkPartyBridge` / `EchoWellOrkParty` 执行队伍状态恢复（生命/专注/异常清理），并记录营地补给状态。
+- **高危区巡逻与 ORK 破锁遭遇战（`DangerZone`）**：将大地图高危区及 `BeastPatrolAndChase` / `EchoWellBeastPatrolTracker` 巡逻群接入 `OrkRoleEncounter` 与 `OrkCombatLockBreakAdapter`，支持警戒侦测、切入破锁战术战斗、胜利后推进对应 `ClearHazard` 地标任务并解除局部警戒。
 - **地标任务奖励闭环**：完成 `RpgMapExplorationTracker` 中的地标任务后，通过桥接回调发放 ORK 物品/补给/经验/线索标记，并同步更新 `ReturnStoryLedger`。
 
 ### 4.4 Makinom 变量持久化与状态隔离
 - 所有地标发现状态与地标任务进度统一通过 `Maki.Game.Variables`（经由可测试的 `Func<string, int>` / `Action<string, int>` 委托）持久化：
-  - 地标发现键：`rpg.return.world.marker.<markerId>`（`0` 未发现 / `1` 已发现）
-  - 任务进度键：`rpg.return.world.quest.<questId>`（`0..RequiredSteps`）
+  - 地标发现键：`rpg.world.marker.<markerId>`（`0` 未发现 / `1` 已发现）
+  - 任务进度键：`rpg.world.quest.<questId>`（`0..RequiredSteps`）
 - 严格遵守仓库防撕裂与单向推进约定：绝不污染或覆盖现有 `M00..M16`、`ST01..ST06`、`RC01..RC05` 的主线/支线键值，并在显式新周目重置时统一清零。
 
 ### 4.5 降采样小地图、世界总览与罗盘 HUD（`RpgLargeMapMinimapAndBeaconHud`）
@@ -92,7 +92,7 @@
 | **M3** | 四张主地图（声井、赤盐外港、白水渡、矿营）500 倍紧凑布局与全地标连通性 | `RpgLargeMapLayouts.cs`、`M06MineCampMapLayout.cs` 及对应布局测试 | 四张图全部实装 500 倍面积与 16–20 分区道路网，全部 72 地标与原有触发点可达 | 待实施 |
 | **M4** | 控制器疾跑/快速传送 + ORK 营地恢复、高危区遭遇战与任务奖励桥接 | `RpgLargeMapExplorerController.cs`、`RpgWorldOrkIntegrationBridge.cs` 及单测 | 仅已发现灯标可传送、NaN/Infinity 防护完整、营地恢复与危险区战斗/清障闭环验证 | 待实施 |
 | **M5** | 降采样小地图、6 类地标图钉、任务罗盘与世界总览 HUD | `RpgLargeMapMinimapAndBeaconHud.cs` 及 HUD 测试 | 固定分辨率小地图渲染、分类图钉准确映射、追踪任务距离/方位实时刷新 | 待实施 |
-| **M6** | 四大探索 Host 端到端接线、全量 EditMode + 双轮 PlayMode 回归与性能锁死 | `SoundwellLargeMapExplorationHost.cs`、`RedSaltHarborExplorationHost.cs`、`WhitewaterCrossingBattleHost.cs`、`M06MineCampExplorationHost.cs` | 全部现有测试 + 新增大世界测试双绿通过，无 OOM/超时/撕裂回归 | 待实施 |
+| **M6** | 四大探索 Host 端到端接线、全量 EditMode + 双轮 PlayMode 回归与性能锁死 | `EchoWellLargeMapExplorationHost.cs`、`RedSaltHarborExplorationHost.cs`、`WhitewaterCrossingBattleHost.cs`、`M06MineCampExplorationHost.cs` | 全部现有测试 + 新增大世界测试双绿通过，无 OOM/超时/撕裂回归 | 待实施 |
 
 ---
 

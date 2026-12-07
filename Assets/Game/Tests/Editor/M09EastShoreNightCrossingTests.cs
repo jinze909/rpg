@@ -1,6 +1,6 @@
 using System;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 
 namespace Rpg.Tests.Editor
@@ -84,7 +84,7 @@ namespace Rpg.Tests.Editor
             bool boardingObserved = false, failOnce = true;
             try
             {
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                 view = new M09EastShoreNightCrossingView(root.transform, session, 2,
                     count => { checks++; Assert.That(count, Is.EqualTo(2)); return boardingObserved; },
                     final =>
@@ -119,7 +119,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(view.FinishButton.interactable, Is.False);
                 view.FinishButton.onClick.Invoke();
                 Assert.That(delivered, Is.EqualTo(2));
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 view.Refresh();
                 Assert.That(session.ActuallyBoardedCount, Is.EqualTo(2));
             }
@@ -127,7 +127,7 @@ namespace Rpg.Tests.Editor
             {
                 view?.Dispose();
                 UnityEngine.Object.DestroyImmediate(root);
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
             }
         }
 

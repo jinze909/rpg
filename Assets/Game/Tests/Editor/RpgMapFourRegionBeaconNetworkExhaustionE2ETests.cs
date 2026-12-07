@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 
 namespace Rpg.Tests.Editor
@@ -72,16 +72,16 @@ namespace Rpg.Tests.Editor
         [Test]
         public void FourRegion_FastTravelRoutePlanner_RejectsInvalidMapNullTrackerAndNonFiniteCoordinates()
         {
-            var soundwellTracker = new RpgMapExplorationTracker(RpgWorldMapId.Soundwell);
+            var echoWellTracker = new RpgMapExplorationTracker(RpgWorldMapId.EchoWell);
             RpgMapBeaconNetworkSummary invalidSummary =
-                RpgMapFastTravelRoutePlanner.BuildBeaconNetworkSummary((RpgWorldMapId)255, soundwellTracker);
+                RpgMapFastTravelRoutePlanner.BuildBeaconNetworkSummary((RpgWorldMapId)255, echoWellTracker);
             Assert.AreEqual(0, invalidSummary.TotalBeaconCount);
             StringAssert.Contains("未知大区", invalidSummary.SummaryZh);
 
             Assert.IsFalse(RpgMapFastTravelRoutePlanner.TryFindNearestDiscoveredBeacon(
-                (RpgWorldMapId)255, Vector2.zero, soundwellTracker, out _, out _));
+                (RpgWorldMapId)255, Vector2.zero, echoWellTracker, out _, out _));
             Assert.IsFalse(RpgMapFastTravelRoutePlanner.TryFindNearestUndiscoveredBeacon(
-                (RpgWorldMapId)255, Vector2.zero, soundwellTracker, out _, out _));
+                (RpgWorldMapId)255, Vector2.zero, echoWellTracker, out _, out _));
 
             IReadOnlyList<RpgExpandedMapSpec> specs = RpgExpandedWorldScale.AllSpecs;
             for (int r = 0; r < specs.Count; r++)

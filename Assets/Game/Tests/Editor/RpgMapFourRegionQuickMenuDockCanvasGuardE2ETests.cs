@@ -1,5 +1,5 @@
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -167,7 +167,7 @@ namespace Rpg.Tests.Editor
         [Test]
         public void AllFourRegions_StatusOverlayUsesBundledChineseFontDuringLiveSync()
         {
-            Font expectedFont = Resources.Load<Font>("Soundwell/Fonts/SoundwellChinese");
+            Font expectedFont = Resources.Load<Font>("Fonts/RpgCjk");
             Assert.IsNotNull(expectedFont, "The existing bundled story font must be available.");
             Assert.AreEqual(4, RpgExpandedWorldScale.AllSpecs.Count);
 
@@ -195,7 +195,7 @@ namespace Rpg.Tests.Editor
                         foreach (Graphic graphic in overlayRoot.GetComponentsInChildren<Graphic>(true))
                             Assert.IsFalse(graphic.raycastTarget, graphic.name);
                         Canvas.ForceUpdateCanvases();
-                        SoundwellSmokeHost.CaptureStoryCanvas(canvas, "map-status-overlay-chinese-" + spec.MapId);
+                        EchoWellSmokeHost.CaptureStoryCanvas(canvas, "map-status-overlay-chinese-" + spec.MapId);
 
                         Assert.IsTrue(overlay.SyncFromDriver(boot.Driver));
                         foreach (Text label in labels)
@@ -213,7 +213,7 @@ namespace Rpg.Tests.Editor
         [Test]
         public void AllFourRegions_QuickDockAndWeatherBadgeUseBundledChineseFont()
         {
-            Font expectedFont = Resources.Load<Font>("Soundwell/Fonts/SoundwellChinese");
+            Font expectedFont = Resources.Load<Font>("Fonts/RpgCjk");
             Assert.IsNotNull(expectedFont, "The existing bundled story font must be available.");
             Assert.AreEqual(4, RpgExpandedWorldScale.AllSpecs.Count);
 

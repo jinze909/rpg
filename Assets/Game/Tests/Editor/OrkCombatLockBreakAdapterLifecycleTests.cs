@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 
 namespace Rpg.Tests.Editor
@@ -75,8 +75,8 @@ namespace Rpg.Tests.Editor
         [Test]
         public void ExternallyDestroyedHudDoesNotThrowDuringSnapshotOrAcousticUpdates()
         {
-            var root = new GameObject("Soundwell ORK adapter destroyed HUD test");
-            var tracker = new SoundwellAcousticBreakTracker(startingMomentum: 1);
+            var root = new GameObject("EchoWell ORK adapter destroyed HUD test");
+            var tracker = new EchoWellAcousticBreakTracker(startingMomentum: 1);
             CombatLockBreakHudView hud = null;
             try
             {
@@ -101,8 +101,8 @@ namespace Rpg.Tests.Editor
                 Assert.That(adapter.ObserveOrkSnapshots(s1), Is.True);
                 Assert.That(tracker.Momentum.Current, Is.EqualTo(2));
 
-                Assert.That(adapter.ObserveSoundwellAcousticAction(CombatLockKind.WetClothMuffle), Is.True);
-                Assert.That(adapter.ObserveSoundwellAcousticAction(CombatLockKind.DecoyBellRing, momentumCost: 1), Is.True);
+                Assert.That(adapter.ObserveEchoWellAcousticAction(CombatLockKind.WetClothMuffle), Is.True);
+                Assert.That(adapter.ObserveEchoWellAcousticAction(CombatLockKind.DecoyBellRing, momentumCost: 1), Is.True);
                 Assert.That(tracker.IsBeastBroken, Is.True);
             }
             finally
@@ -113,15 +113,15 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
-        public void SoundwellAdapterRejectsUndefinedLockKindAndNegativeMomentumCost()
+        public void EchoWellAdapterRejectsUndefinedLockKindAndNegativeMomentumCost()
         {
-            var tracker = new SoundwellAcousticBreakTracker(startingMomentum: 2);
+            var tracker = new EchoWellAcousticBreakTracker(startingMomentum: 2);
             var adapter = new OrkCombatLockBreakAdapter(tracker);
             int eventsFired = 0;
             adapter.CounterObserved += (_, __) => eventsFired++;
 
-            Assert.That(adapter.ObserveSoundwellAcousticAction((CombatLockKind)99), Is.False);
-            Assert.That(adapter.ObserveSoundwellAcousticAction(CombatLockKind.WetClothMuffle, momentumCost: -1), Is.False);
+            Assert.That(adapter.ObserveEchoWellAcousticAction((CombatLockKind)99), Is.False);
+            Assert.That(adapter.ObserveEchoWellAcousticAction(CombatLockKind.WetClothMuffle, momentumCost: -1), Is.False);
             Assert.That(tracker.Momentum.Current, Is.EqualTo(2));
             Assert.That(tracker.IsBeastBroken, Is.False);
             Assert.That(eventsFired, Is.Zero);

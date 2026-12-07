@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 
 namespace Rpg.Tests.Editor
@@ -87,7 +87,7 @@ namespace Rpg.Tests.Editor
         public void FinaleFlowSurfacesVerifiedST04ZhonglingStoneOnM15SteleAndRejectsSpoofedShipment()
         {
             var root = new GameObject("FinaleFlowM15ZhonglingStoneRoot");
-            string previousLanguage = SoundwellUiLocalization.Language;
+            string previousLanguage = RpgUiLocalization.Language;
             try
             {
                 var values = new Dictionary<string, int>();
@@ -129,7 +129,7 @@ namespace Rpg.Tests.Editor
                     Assert.That(ST04EchoValleyFacts.TryMarkStoneOrderAccepted(read, write), Is.True);
                     Assert.That(ST04EchoValleyFacts.TryMarkStoneDelivered(read, write), Is.True);
 
-                    SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                     Assert.That(finale.TryOpenNextStage(), Is.True);
                     Assert.That(finale.ActiveM15Host.ShowZhonglingStoneOnMonument, Is.True);
                     var view = finale.ActiveM15Host.ActiveView;
@@ -139,7 +139,7 @@ namespace Rpg.Tests.Editor
                     view.PublicTrueNameButton.onClick.Invoke();
                     Assert.That(view.Body.text, Does.Contain("钟岭采石场运抵临潮的新碑石已立妥"));
 
-                    SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                     Assert.That(view.Body.text, Does.Contain("delivered Zhongling quarry stone"));
 
                     view.CarveNamesSteleButton.onClick.Invoke();
@@ -160,7 +160,7 @@ namespace Rpg.Tests.Editor
             }
             finally
             {
-                SoundwellUiLocalization.SetLanguage(previousLanguage);
+                RpgUiLocalization.SetLanguage(previousLanguage);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }

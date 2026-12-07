@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 using UnityEngine.Rendering.Universal;
 using UnityEngine.UI;
@@ -30,8 +30,8 @@ namespace Rpg.Tests.Editor
 
         // The world camera shows 320x180 pixels at 16 PPU on the authored
         // 960x540 view: 48 authored px per world unit (as in the capture).
-        private const float AuthoredPerUnit = SoundwellUiTheme.ReferenceHeight /
-            ((float)SoundwellCameraRig.ReferenceHeight / SoundwellCameraRig.PixelsPerUnit);
+        private const float AuthoredPerUnit = RpgUiTheme.ReferenceHeight /
+            ((float)RpgCameraRig.ReferenceHeight / RpgCameraRig.PixelsPerUnit);
         private const int MaxChoices = 5;
 
         private GameObject root;
@@ -40,8 +40,8 @@ namespace Rpg.Tests.Editor
         [SetUp]
         public void SetUp()
         {
-            previousLanguage = SoundwellUiLocalization.Language;
-            SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+            previousLanguage = RpgUiLocalization.Language;
+            RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
             root = new GameObject("M03 old guard camp probe");
         }
 
@@ -50,7 +50,7 @@ namespace Rpg.Tests.Editor
         {
             if (root != null)
                 Object.DestroyImmediate(root);
-            SoundwellUiLocalization.SetLanguage(previousLanguage);
+            RpgUiLocalization.SetLanguage(previousLanguage);
         }
 
         private static RpgStageMap LoadMap()
@@ -162,7 +162,7 @@ namespace Rpg.Tests.Editor
 
                 SpriteRenderer sprite = PlayerSprite(world);
                 Assert.That(sprite.transform.localPosition.x, Is.EqualTo(place.x + 0.5f).Within(0.6f));
-                SoundwellSmokeHost.CaptureWorldWithCanvas(world, null, "m03-camp-overview");
+                EchoWellSmokeHost.CaptureWorldWithCanvas(world, null, "m03-camp-overview");
 
                 world.Dispose();
                 Assert.That(player.canvasRenderer.cull, Is.False, "Disposing restores the flat stage.");
@@ -208,7 +208,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(walk.CanArrive, Is.False, "The walk starts on the camp road.");
                 Assert.That(walk.ObjectiveText, Does.Contain("front rank"));
                 Assert.That(world.HostsScene, Is.False);
-                SoundwellSmokeHost.CaptureWorldWithCanvas(world, null, "m03-camp-road");
+                EchoWellSmokeHost.CaptureWorldWithCanvas(world, null, "m03-camp-road");
 
                 walk.PlaceAtTarget();
                 Assert.That(walk.CanArrive, Is.True);
@@ -261,12 +261,12 @@ namespace Rpg.Tests.Editor
                     Does.Contain("informant's tent"));
                 Assert.That(view.Dialogue.resizeTextMinSize,
                     Is.GreaterThanOrEqualTo(M03LuJunView.OnLocationMinTextSize));
-                SoundwellSmokeHost.CaptureStoryCanvas(canvas, "m03-lu-jun-on-location");
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                EchoWellSmokeHost.CaptureStoryCanvas(canvas, "m03-lu-jun-on-location");
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 Assert.That(view.Dialogue.text, Does.Contain("陆钧"));
                 AssertTextInBox(authored, box, view);
-                SoundwellSmokeHost.CaptureStoryCanvas(canvas, "m03-lu-jun-on-location-zh");
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                EchoWellSmokeHost.CaptureStoryCanvas(canvas, "m03-lu-jun-on-location-zh");
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
 
                 // The optional informant: walk to his tent instead of a button report.
                 view.InformantButton.onClick.Invoke();
@@ -302,7 +302,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(tentScene.Count, Is.EqualTo(3));
                 AssertCastInFreeBand(world, tentScene, box, nameplate, null, "informant's tent");
                 AssertTextInBox(authored, box, view);
-                SoundwellSmokeHost.CaptureStoryCanvas(canvas, "m03-informant-on-location");
+                EchoWellSmokeHost.CaptureStoryCanvas(canvas, "m03-informant-on-location");
 
                 view.AdvanceButton.onClick.Invoke();
                 Assert.That(walk.WalkerPosition, Is.EqualTo(place), "Back in the front rank for the roll call.");
@@ -321,7 +321,7 @@ namespace Rpg.Tests.Editor
                 AssertAnswersInColumn(authored, box, column, view, 3);
                 AssertCastInFreeBand(world, rollCall, box, nameplate, column, "opening question");
                 AssertTextInBox(authored, box, view);
-                SoundwellSmokeHost.CaptureStoryCanvas(canvas, "m03-lu-jun-on-location-choices");
+                EchoWellSmokeHost.CaptureStoryCanvas(canvas, "m03-lu-jun-on-location-choices");
 
                 // The beat with the most answers: the voyage terms.
                 view.GetChoiceButton((int)M03LuJunOpening.NeedAShip).onClick.Invoke();
@@ -329,7 +329,7 @@ namespace Rpg.Tests.Editor
                 AssertAnswersInColumn(authored, box, column, view, MaxChoices);
                 AssertCastInFreeBand(world, rollCall, box, nameplate, column, "voyage terms");
                 AssertTextInBox(authored, box, view);
-                SoundwellSmokeHost.CaptureStoryCanvas(canvas, "m03-lu-jun-on-location-voyage");
+                EchoWellSmokeHost.CaptureStoryCanvas(canvas, "m03-lu-jun-on-location-voyage");
             }
             finally
             {
@@ -448,9 +448,9 @@ namespace Rpg.Tests.Editor
         // The choice column sized for the most answers M03 ever offers, with its border.
         private static Rect MaxChoiceColumn()
         {
-            Vector2 size = SoundwellUiTheme.ChoiceColumnSize(MaxChoices) +
-                2f * SoundwellUiTheme.DialogueBorderWidth * Vector2.one;
-            Vector2 centre = SoundwellUiTheme.ChoiceColumnPosition(MaxChoices);
+            Vector2 size = RpgUiTheme.ChoiceColumnSize(MaxChoices) +
+                2f * RpgUiTheme.DialogueBorderWidth * Vector2.one;
+            Vector2 centre = RpgUiTheme.ChoiceColumnPosition(MaxChoices);
             return new Rect(centre - size * 0.5f, size);
         }
 
@@ -469,8 +469,8 @@ namespace Rpg.Tests.Editor
                 world.Sync();
                 world.SnapCameraToFocus();
                 Vector3 eye = camera.transform.position;
-                var screen = new Rect(-SoundwellUiTheme.ReferenceWidth * 0.5f, -SoundwellUiTheme.ReferenceHeight * 0.5f,
-                    SoundwellUiTheme.ReferenceWidth, SoundwellUiTheme.ReferenceHeight);
+                var screen = new Rect(-RpgUiTheme.ReferenceWidth * 0.5f, -RpgUiTheme.ReferenceHeight * 0.5f,
+                    RpgUiTheme.ReferenceWidth, RpgUiTheme.ReferenceHeight);
                 foreach (SpriteRenderer person in cast)
                 {
                     Assert.That(person.gameObject.activeInHierarchy, Is.True, person.name + " at " + beat);

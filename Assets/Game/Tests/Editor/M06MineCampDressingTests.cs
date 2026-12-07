@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 
 namespace Rpg.Tests.Editor
@@ -33,7 +33,7 @@ namespace Rpg.Tests.Editor
                         {
                             Assert.That(footprints.Add(new Vector2Int(x, y)), Is.True,
                                 $"Two furnishings share ({x}, {y}).");
-                            Assert.That(map.Tiles[x, y], Is.EqualTo(SoundwellTileKind.Footprint),
+                            Assert.That(map.Tiles[x, y], Is.EqualTo(RpgTileKind.Footprint),
                                 $"{decor.Sprite} must block ({x}, {y}) with a floor-looking footprint.");
                             Assert.That(M06MineCampMapLayout.IsWalkable(map.Tiles[x, y]), Is.False);
                         }

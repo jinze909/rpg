@@ -1,6 +1,6 @@
 using System;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -15,8 +15,8 @@ namespace Rpg.Tests.Editor
         [SetUp]
         public void SetUp()
         {
-            previousLanguage = SoundwellUiLocalization.Language;
-            SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+            previousLanguage = RpgUiLocalization.Language;
+            RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
             root = new GameObject("M02 review test root");
         }
 
@@ -26,7 +26,7 @@ namespace Rpg.Tests.Editor
             view?.Dispose();
             if (root != null)
                 UnityEngine.Object.DestroyImmediate(root);
-            SoundwellUiLocalization.SetLanguage(previousLanguage);
+            RpgUiLocalization.SetLanguage(previousLanguage);
         }
 
         [Test]
@@ -96,7 +96,7 @@ namespace Rpg.Tests.Editor
                 M01PensionChoice.LeaveWithoutDecision,
                 M02BridgeEvidence.ThirdBellSignal, false, result => received = result);
             view.RequestButton.onClick.Invoke();
-            SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+            RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
             // Han Qiao keeps the petition but will not sign it yet.
             Assert.That(view.Narrative.text, Does.Contain("等条件成熟").And.Contain("没有提笔"));
             Assert.That(view.StampButton.gameObject.activeSelf, Is.False);
@@ -152,7 +152,7 @@ namespace Rpg.Tests.Editor
                 M02BridgeEvidence.WarReportDraft, true, _ => calls++);
             Assert.That(view.RequestButton.gameObject.activeSelf, Is.False);
             view.Dispose();
-            SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+            RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
             Assert.That(calls, Is.Zero);
         }
 
@@ -168,7 +168,7 @@ namespace Rpg.Tests.Editor
 
             Assert.DoesNotThrow(() => view.LayoutForViewportAspect(9f / 16f));
             Assert.DoesNotThrow(() =>
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese));
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese));
             Assert.DoesNotThrow(() => view.Dispose());
         }
     }

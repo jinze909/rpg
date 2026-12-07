@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 
 namespace Rpg.Tests.Editor
@@ -72,7 +72,7 @@ namespace Rpg.Tests.Editor
         public void BuildGuidance_RoundsUpFractionalRemainingTilesInsteadOfUnderstatingDistance()
         {
             RpgMapWaypointGuidance guidance = RpgMapWaypointNavigator.BuildGuidance(
-                RpgWorldMapId.Soundwell,
+                RpgWorldMapId.EchoWell,
                 new Vector2(280.1f, 780.5f),
                 RpgMapWaypointCategory.UnlootedCache,
                 "sw_c03", "补给箱", new Vector2Int(290, 780));
@@ -86,7 +86,7 @@ namespace Rpg.Tests.Editor
         [Test]
         public void InvalidArrivalThresholds_NeverMarkDistantWaypointsAsArrived()
         {
-            RpgMapLayout layout = RpgMapLayout.Build(RpgWorldMapId.Soundwell);
+            RpgMapLayout layout = RpgMapLayout.Build(RpgWorldMapId.EchoWell);
             RpgMapLandmarkMarker target = layout.Markers[0];
             Vector2 player = new Vector2(target.Tile.x + 0.5f, target.Tile.y + 0.5f);
             Vector2 distantPlayer = player + new Vector2(20f, 0f);
@@ -241,8 +241,8 @@ namespace Rpg.Tests.Editor
                 var target = layout.Markers[0];
                 var player = new Vector2(target.Tile.x + 0.5f, target.Tile.y + 0.5f);
                 var category = RpgMapWaypointCategory.UndiscoveredLandmark;
-                var foreignMap = spec.MapId == RpgWorldMapId.Soundwell
-                    ? RpgWorldMapId.RedSaltHarbor : RpgWorldMapId.Soundwell;
+                var foreignMap = spec.MapId == RpgWorldMapId.EchoWell
+                    ? RpgWorldMapId.RedSaltHarbor : RpgWorldMapId.EchoWell;
                 var foreign = new RpgMapExplorationTracker(foreignMap);
                 var current = new RpgMapExplorationTracker(spec.MapId);
                 var saved = new Dictionary<string, int>(StringComparer.Ordinal);
@@ -295,8 +295,8 @@ namespace Rpg.Tests.Editor
             foreach (var spec in RpgExpandedWorldScale.AllSpecs)
             {
                 var layout = RpgMapLayout.Build(spec.MapId);
-                var other = spec.MapId == RpgWorldMapId.Soundwell
-                    ? RpgWorldMapId.RedSaltHarbor : RpgWorldMapId.Soundwell;
+                var other = spec.MapId == RpgWorldMapId.EchoWell
+                    ? RpgWorldMapId.RedSaltHarbor : RpgWorldMapId.EchoWell;
                 var saved = new Dictionary<string, int>(StringComparer.Ordinal);
                 var caches = RpgMapContentCatalog.GetCaches(spec.MapId);
                 var shortcuts = RpgMapContentCatalog.GetShortcuts(spec.MapId);
@@ -379,7 +379,7 @@ namespace Rpg.Tests.Editor
         [Test]
         public void LandmarkGuidance_UsesSavedDiscoveryWhenLiveTrackerIsAbsent()
         {
-            RpgMapLayout layout = RpgMapLayout.Build(RpgWorldMapId.Soundwell);
+            RpgMapLayout layout = RpgMapLayout.Build(RpgWorldMapId.EchoWell);
             RpgMapLandmarkMarker target = layout.Markers[0];
             Vector2 player = new Vector2(target.Tile.x + 0.5f, target.Tile.y + 0.5f);
             var store = new Dictionary<string, int>(StringComparer.Ordinal);
@@ -447,7 +447,7 @@ namespace Rpg.Tests.Editor
         [Test]
         public void CacheAndShortcutGuidance_PrefersLiveControllerAfterSaveRollback()
         {
-            var layout = RpgMapLayout.Build(RpgWorldMapId.Soundwell);
+            var layout = RpgMapLayout.Build(RpgWorldMapId.EchoWell);
             var cache = RpgMapContentCatalog.GetCaches(layout.MapId)[0];
             var shortcut = RpgMapContentCatalog.GetShortcuts(layout.MapId)[0];
             var live = new Dictionary<string, int>(StringComparer.Ordinal);
@@ -509,15 +509,15 @@ namespace Rpg.Tests.Editor
             Func<string, int> read = k => store.TryGetValue(k, out int v) ? v : 0;
             Action<string, int> write = (k, v) => store[k] = v;
 
-            RpgMapLayout soundwell = RpgMapLayout.Build(RpgWorldMapId.Soundwell);
-            var tracker = new RpgMapExplorationTracker(RpgWorldMapId.Soundwell);
-            var cachesCtrl = new RpgMapCachesAndShortcutsController(soundwell, read, write);
+            RpgMapLayout echoWell = RpgMapLayout.Build(RpgWorldMapId.EchoWell);
+            var tracker = new RpgMapExplorationTracker(RpgWorldMapId.EchoWell);
+            var cachesCtrl = new RpgMapCachesAndShortcutsController(echoWell, read, write);
 
             Vector2 player = new Vector2(290.5f, 780.5f);
 
             // Nearest cache is sw_c03 right at (290, 780)
             Assert.IsTrue(RpgMapWaypointNavigator.TryFindNearestTarget(
-                soundwell, player, RpgMapWaypointCategory.UnlootedCache,
+                echoWell, player, RpgMapWaypointCategory.UnlootedCache,
                 out RpgMapWaypointGuidance first, tracker, cachesCtrl, read));
             Assert.AreEqual("sw_c03", first.EntityId);
             Assert.IsTrue(first.IsArrived);
@@ -527,7 +527,7 @@ namespace Rpg.Tests.Editor
             // After looting sw_c03, navigator advances to next nearest unlooted cache
             Assert.IsTrue(cachesCtrl.TryLootNearbyCache(player, 6f, out _));
             Assert.IsTrue(RpgMapWaypointNavigator.TryFindNearestTarget(
-                soundwell, player, RpgMapWaypointCategory.UnlootedCache,
+                echoWell, player, RpgMapWaypointCategory.UnlootedCache,
                 out RpgMapWaypointGuidance next, tracker, cachesCtrl, read));
             Assert.AreNotEqual("sw_c03", next.EntityId);
             Assert.IsFalse(next.IsArrived);
@@ -535,7 +535,7 @@ namespace Rpg.Tests.Editor
 
             // Top nearby POIs returns sorted ascending distances
             List<RpgMapWaypointGuidance> top5 = RpgMapWaypointNavigator.FindTopNearbyPointsOfInterest(
-                soundwell, player, 5, tracker, cachesCtrl, read);
+                echoWell, player, 5, tracker, cachesCtrl, read);
             Assert.AreEqual(5, top5.Count);
             for (int i = 1; i < top5.Count; i++)
             {
@@ -544,7 +544,7 @@ namespace Rpg.Tests.Editor
 
             // Invalid player coordinates return empty cleanly
             Assert.IsFalse(RpgMapWaypointNavigator.TryFindNearestTarget(
-                soundwell, new Vector2(float.NaN, 0f), RpgMapWaypointCategory.FieldNpc, out _));
+                echoWell, new Vector2(float.NaN, 0f), RpgMapWaypointCategory.FieldNpc, out _));
         }
     }
 }

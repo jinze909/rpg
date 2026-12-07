@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 
 namespace Rpg.Tests.Editor
@@ -9,7 +9,7 @@ namespace Rpg.Tests.Editor
     /// Four-region E2E regression tests for RpgMapWorldAtlasHudPanel covering
     /// 4x4 shortest-route preview parity, direct neighbor travel execution, invalid
     /// destination rejection, post-dispose lockout, and zero native Texture2D/Sprite
-    /// leaks across Soundwell, RedSaltHarbor, WhitewaterCrossing, and MineCamp.
+    /// leaks across EchoWell, RedSaltHarbor, WhitewaterCrossing, and MineCamp.
     /// </summary>
     public sealed class RpgMapFourRegionWorldAtlasHudMatrixE2ETests
     {
@@ -21,7 +21,7 @@ namespace Rpg.Tests.Editor
             {
                 // Warm up one-time UGUI/font caches before steady-state leak baseline.
                 using (var warmupBoot = new RpgMapSceneBootstrapper(
-                    initialMapId: RpgWorldMapId.Soundwell,
+                    initialMapId: RpgWorldMapId.EchoWell,
                     overrideTileSlices: new Sprite[] { null }))
                 using (var warmupPanel = new RpgMapWorldAtlasHudPanel(root.transform, warmupBoot))
                 {

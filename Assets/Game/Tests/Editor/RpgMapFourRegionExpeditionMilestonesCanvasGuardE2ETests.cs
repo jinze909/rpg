@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -14,7 +14,7 @@ namespace Rpg.Tests.Editor
         {
             IReadOnlyList<RpgExpandedMapSpec> specs = RpgExpandedWorldScale.AllSpecs;
             Assert.AreEqual(4, specs.Count);
-            const string claimKey = "rpg.return.world.milestone.four_regions_sworn";
+            const string claimKey = "rpg.world.milestone.four_regions_sworn";
 
             foreach (RpgExpandedMapSpec spec in specs)
             {

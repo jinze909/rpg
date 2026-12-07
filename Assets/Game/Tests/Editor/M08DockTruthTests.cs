@@ -1,6 +1,6 @@
 using System;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 
 namespace Rpg.Tests.Editor
@@ -75,10 +75,10 @@ namespace Rpg.Tests.Editor
             var session = new M08DockTruthSession(true, true);
             M08DockTruthView view = null;
             int writes = 0;
-            string previousLanguage = SoundwellUiLocalization.Language;
+            string previousLanguage = RpgUiLocalization.Language;
             try
             {
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 view = new M08DockTruthView(root.transform, session, response => {
                     Assert.That(response,
                         Is.EqualTo(M08DockTruthResponse.AngerAtBeingShielded));
@@ -102,14 +102,14 @@ namespace Rpg.Tests.Editor
                 Assert.That(writes, Is.EqualTo(2));
                 view.FinishButton.onClick.Invoke();
                 Assert.That(writes, Is.EqualTo(2));
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                 Assert.That(view.Body.text, Does.Contain("Neither of you"));
             }
             finally
             {
                 view?.Dispose();
                 UnityEngine.Object.DestroyImmediate(root);
-                SoundwellUiLocalization.SetLanguage(previousLanguage);
+                RpgUiLocalization.SetLanguage(previousLanguage);
             }
         }
 

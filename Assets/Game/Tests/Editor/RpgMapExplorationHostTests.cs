@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 
 namespace Rpg.Tests.Editor
@@ -27,7 +27,7 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
-        public void UnifiedHostStreamsSoundwellRunsMovementSprintCampDangerEncounterAndFastTravel()
+        public void UnifiedHostStreamsEchoWellRunsMovementSprintCampDangerEncounterAndFastTravel()
         {
             var store = new Dictionary<string, int>(StringComparer.Ordinal);
             int campRecovers = 0;
@@ -35,7 +35,7 @@ namespace Rpg.Tests.Editor
 
             host = new RpgMapExplorationHost(
                 root.transform,
-                RpgWorldMapId.Soundwell,
+                RpgWorldMapId.EchoWell,
                 getInt: k => store.TryGetValue(k, out int v) ? v : 0,
                 setInt: (k, v) => store[k] = v,
                 onPartyRecover: _ => campRecovers++,
@@ -47,7 +47,7 @@ namespace Rpg.Tests.Editor
             Assert.That(host.ChunkRenderer.ChunkCount, Is.LessThanOrEqualTo(9));
             Assert.That(host.Tracker.IsMarkerDiscovered("sw.entry-shaft"), Is.True);
             Assert.That(host.CurrentDistrict.HasValue, Is.True);
-            Assert.That(host.CurrentDistrict.Value.Id, Is.EqualTo("soundwell.entry"));
+            Assert.That(host.CurrentDistrict.Value.Id, Is.EqualTo("echo-well.entry"));
 
             // Sprint moves faster than walk and clamps camera cleanly.
             Vector2 p0 = host.PlayerPosition;
@@ -106,7 +106,7 @@ namespace Rpg.Tests.Editor
             int rewards = 0;
             host = new RpgMapExplorationHost(
                 root.transform,
-                RpgWorldMapId.Soundwell,
+                RpgWorldMapId.EchoWell,
                 getInt: key => store.TryGetValue(key, out int v) ? v : 0,
                 setInt: (key, value) => store[key] = value,
                 onRewardGranted: (_, __) => rewards++,
@@ -144,7 +144,7 @@ namespace Rpg.Tests.Editor
         public void ExtremeFiniteMovementInputPreservesDirectionAndNormalTravelDistance()
         {
             host = new RpgMapExplorationHost(
-                root.transform, RpgWorldMapId.Soundwell,
+                root.transform, RpgWorldMapId.EchoWell,
                 streamingRadiusChunks: 1, tileSlices: new Sprite[] { null });
             Vector2 start = host.PlayerPosition;
             Assert.IsTrue(host.StepMovement(Vector2.right, 0.25f));
@@ -167,7 +167,7 @@ namespace Rpg.Tests.Editor
         {
             host = new RpgMapExplorationHost(
                 root.transform,
-                RpgWorldMapId.Soundwell,
+                RpgWorldMapId.EchoWell,
                 streamingRadiusChunks: 1,
                 tileSlices: new Sprite[] { null });
 

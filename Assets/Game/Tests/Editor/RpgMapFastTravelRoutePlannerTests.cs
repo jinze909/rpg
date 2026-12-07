@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 
 namespace Rpg.Tests.Editor
@@ -298,8 +298,8 @@ namespace Rpg.Tests.Editor
         {
             foreach (var spec in RpgExpandedWorldScale.AllSpecs)
             {
-                var otherMap = spec.MapId == RpgWorldMapId.Soundwell
-                    ? RpgWorldMapId.RedSaltHarbor : RpgWorldMapId.Soundwell;
+                var otherMap = spec.MapId == RpgWorldMapId.EchoWell
+                    ? RpgWorldMapId.RedSaltHarbor : RpgWorldMapId.EchoWell;
                 var foreign = new RpgMapExplorationTracker(otherMap);
                 var current = new RpgMapExplorationTracker(spec.MapId);
                 RpgMapLandmarkMarker beacon = default;
@@ -356,8 +356,8 @@ namespace Rpg.Tests.Editor
         [Test]
         public void PlanRoute_FlagsDangerZoneCrossingAlongRecommendedLeg()
         {
-            var tracker = new RpgMapExplorationTracker(RpgWorldMapId.Soundwell);
-            IReadOnlyList<RpgMapLandmarkMarker> markers = RpgWorldLandmarkCatalog.GetMarkers(RpgWorldMapId.Soundwell);
+            var tracker = new RpgMapExplorationTracker(RpgWorldMapId.EchoWell);
+            IReadOnlyList<RpgMapLandmarkMarker> markers = RpgWorldLandmarkCatalog.GetMarkers(RpgWorldMapId.EchoWell);
 
             RpgMapLandmarkMarker danger = default;
             bool found = false;
@@ -371,13 +371,13 @@ namespace Rpg.Tests.Editor
                 }
             }
 
-            Assert.IsTrue(found, "Soundwell must contain at least one DangerZone marker.");
+            Assert.IsTrue(found, "EchoWell must contain at least one DangerZone marker.");
 
             // Walk directly across the DangerZone marker (short segment so direct walk is recommended)
             Vector2 start = new Vector2(danger.Tile.x - 10f, danger.Tile.y);
             Vector2Int end = new Vector2Int(danger.Tile.x + 10, danger.Tile.y);
             RpgMapRoutePlan plan = RpgMapFastTravelRoutePlanner.PlanRoute(
-                RpgWorldMapId.Soundwell, start, end, tracker);
+                RpgWorldMapId.EchoWell, start, end, tracker);
 
             Assert.IsFalse(plan.RecommendFastTravel);
             Assert.IsTrue(plan.CrossesDangerZone);

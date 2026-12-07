@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 
 namespace Rpg.Tests.Editor
@@ -10,7 +10,7 @@ namespace Rpg.Tests.Editor
         [Test]
         public void AllFourRegions_CacheShortcutFilterButtonTogglesActualRowsAndExplainsCompletion()
         {
-            var font = Resources.Load<Font>("Soundwell/Fonts/SoundwellChinese");
+            var font = Resources.Load<Font>("Fonts/RpgCjk");
             Assert.IsNotNull(font);
             foreach (var spec in RpgExpandedWorldScale.AllSpecs)
             {
@@ -54,7 +54,7 @@ namespace Rpg.Tests.Editor
                         Assert.IsTrue(panel.IncompleteOnly);
                         Assert.AreEqual("显示全部", filterLabel.text);
                         Assert.AreEqual(shortcuts.Count - 1, panel.DisplayedRowCount);
-                        SoundwellSmokeHost.CaptureStoryCanvas(canvas,
+                        EchoWellSmokeHost.CaptureStoryCanvas(canvas,
                             "map-cache-shortcut-" + spec.MapId + "-filtered-zh");
 
                         for (int i = 1; i < shortcuts.Count; i++)
@@ -68,7 +68,7 @@ namespace Rpg.Tests.Editor
                         Assert.IsTrue(empty.gameObject.activeInHierarchy);
                         Assert.IsFalse(empty.raycastTarget);
                         StringAssert.Contains("捷径已全部打通", empty.text);
-                        SoundwellSmokeHost.CaptureStoryCanvas(canvas,
+                        EchoWellSmokeHost.CaptureStoryCanvas(canvas,
                             "map-cache-shortcut-" + spec.MapId + "-complete-zh");
 
                         Assert.IsTrue(panel.TrySelectTab(RpgMapCacheShortcutTab.HiddenCaches));

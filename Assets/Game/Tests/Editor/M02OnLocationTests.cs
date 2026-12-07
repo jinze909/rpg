@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
@@ -33,28 +33,28 @@ namespace Rpg.Tests.Editor
 
         // The world camera shows 320x180 pixels at 16 PPU on the authored
         // 960x540 view: 48 authored px per world unit (as in the capture).
-        private const float AuthoredPerUnit = SoundwellUiTheme.ReferenceHeight /
-            ((float)SoundwellCameraRig.ReferenceHeight / SoundwellCameraRig.PixelsPerUnit);
+        private const float AuthoredPerUnit = RpgUiTheme.ReferenceHeight /
+            ((float)RpgCameraRig.ReferenceHeight / RpgCameraRig.PixelsPerUnit);
         private const string PlayerSpriteName = "M00 world M00 player";
 
         private GameObject root;
         private string previousLanguage;
-        // The town walks switch the shared Soundwell action maps (gameplay,
+        // The town walks switch the shared EchoWell action maps (gameplay,
         // then UI on arrival) and may create an EventSystem; the tests put
         // both back so later edit-mode suites see what they left.
-        private InputActionAsset soundwellControls;
+        private InputActionAsset echoWellControls;
         private readonly List<InputAction> previouslyEnabledActions = new List<InputAction>();
         private readonly HashSet<EventSystem> previousEventSystems = new HashSet<EventSystem>();
 
         [SetUp]
         public void SetUp()
         {
-            previousLanguage = SoundwellUiLocalization.Language;
-            SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
-            soundwellControls = Resources.Load<InputActionAsset>("Input/SoundwellControls");
+            previousLanguage = RpgUiLocalization.Language;
+            RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+            echoWellControls = Resources.Load<InputActionAsset>("Input/RpgControls");
             previouslyEnabledActions.Clear();
-            if (soundwellControls != null)
-                previouslyEnabledActions.AddRange(soundwellControls.Where(action => action.enabled));
+            if (echoWellControls != null)
+                previouslyEnabledActions.AddRange(echoWellControls.Where(action => action.enabled));
             previousEventSystems.Clear();
             previousEventSystems.UnionWith(
                 Object.FindObjectsByType<EventSystem>(FindObjectsInactive.Include));
@@ -70,14 +70,14 @@ namespace Rpg.Tests.Editor
                 if (system != null && !previousEventSystems.Contains(system))
                     Object.DestroyImmediate(system.gameObject);
             previousEventSystems.Clear();
-            if (soundwellControls != null)
+            if (echoWellControls != null)
             {
-                soundwellControls.Disable();
+                echoWellControls.Disable();
                 foreach (InputAction action in previouslyEnabledActions)
                     action.Enable();
             }
             previouslyEnabledActions.Clear();
-            SoundwellUiLocalization.SetLanguage(previousLanguage);
+            RpgUiLocalization.SetLanguage(previousLanguage);
         }
 
         // ------------------------------------------------------------ the town
@@ -218,7 +218,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(world.VisibleTownspersonCount, Is.LessThan(world.TownspersonCount),
                     "At dusk the festival crowd thins out.");
                 float duskLantern = LanternIntensity(world);
-                SoundwellSmokeHost.CaptureWorldWithCanvas(world, null, "m02-linchao-dusk-overview");
+                EchoWellSmokeHost.CaptureWorldWithCanvas(world, null, "m02-linchao-dusk-overview");
 
                 world.SetTimeOfDay(LinchaoTimeOfDay.Night);
                 AssertLight(world, LinchaoTimeOfDay.Night);
@@ -228,7 +228,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(LanternIntensity(world), Is.GreaterThan(duskLantern), "Lanterns carry the night.");
                 Assert.That(world.VisibleTownspersonCount, Is.Zero, "At night the plaza has emptied.");
                 Assert.That(world.MirrorCount, Is.EqualTo(dayMirrors), "The player is still mirrored at night.");
-                SoundwellSmokeHost.CaptureWorldWithCanvas(world, null, "m02-linchao-night-overview");
+                EchoWellSmokeHost.CaptureWorldWithCanvas(world, null, "m02-linchao-night-overview");
 
                 world.SetTimeOfDay(LinchaoTimeOfDay.Day);
                 AssertLight(world, LinchaoTimeOfDay.Day);
@@ -311,10 +311,10 @@ namespace Rpg.Tests.Editor
                     "The bubble sits over the speaker's head.");
                 Sprite talking = world.SpeechBubble.sprite;
                 // The bubble shows the tone of the line.
-                Assert.That(SoundwellDialoguePager.MoodOf("“港口今晚封了！”"), Is.EqualTo(SpeechMood.Exclaim));
-                Assert.That(SoundwellDialoguePager.MoodOf("'Where did he go?'"), Is.EqualTo(SpeechMood.Question));
-                Assert.That(SoundwellDialoguePager.MoodOf("“……”"), Is.EqualTo(SpeechMood.Silence));
-                Assert.That(SoundwellDialoguePager.MoodOf("（头也不抬）“在，修着呢。”"), Is.EqualTo(SpeechMood.Talking));
+                Assert.That(RpgDialoguePager.MoodOf("“港口今晚封了！”"), Is.EqualTo(SpeechMood.Exclaim));
+                Assert.That(RpgDialoguePager.MoodOf("'Where did he go?'"), Is.EqualTo(SpeechMood.Question));
+                Assert.That(RpgDialoguePager.MoodOf("“……”"), Is.EqualTo(SpeechMood.Silence));
+                Assert.That(RpgDialoguePager.MoodOf("（头也不抬）“在，修着呢。”"), Is.EqualTo(SpeechMood.Talking));
                 world.ShowSpeaking(M02HarborTown.HanQiaoKey, SpeechMood.Question);
                 Assert.That(world.SpeakingMood, Is.EqualTo(SpeechMood.Question));
                 Assert.That(world.SpeechBubble.sprite, Is.Not.SameAs(talking), "A question has its own bubble.");
@@ -354,7 +354,7 @@ namespace Rpg.Tests.Editor
                 Rect column = ChoiceColumn(M02HarborTown.MaxChoicesAt(M02HarborPlace.HarborOffice));
                 Button[] topics = Enumerable.Range(0, 4).Select(desk.GetActionButton).ToArray();
                 Button[] rows = topics.Concat(new[] { desk.LeaveButton }).ToArray();
-                var deskPager = desk.Dialogue.GetComponent<SoundwellDialoguePager>();
+                var deskPager = desk.Dialogue.GetComponent<RpgDialoguePager>();
                 Assert.That(deskPager, Is.Not.Null);
                 Assert.That(deskPager.HasMorePages, Is.True, "The full English opening must paginate.");
                 AssertAnswersInColumn(authored, box, ChoiceColumn(1), "M02 harbor desk choice panel",
@@ -375,21 +375,21 @@ namespace Rpg.Tests.Editor
                 Assert.That(authored.Find("M02 harbor desk choice panel").GetSiblingIndex(),
                     Is.LessThan(desk.GetActionButton(0).transform.GetSiblingIndex()));
                 Canvas deskCanvas = root.transform.Find("M02 harbor desk canvas").GetComponent<Canvas>();
-                SoundwellSmokeHost.CaptureWorldWithCanvas(world, deskCanvas, "m02-harbor-office-on-location");
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                EchoWellSmokeHost.CaptureWorldWithCanvas(world, deskCanvas, "m02-harbor-office-on-location");
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 Assert.That(desk.Dialogue.text, Does.Contain("算盘"));
                 Assert.That(desk.Dialogue.text, Does.Contain("镜湾赎人文书"));
                 Assert.That(desk.Dialogue.resizeTextMaxSize, Is.EqualTo(M02HarborDeskView.OnLocationTextSize),
                     "The dialogue box keeps one body size in both languages.");
                 AssertInBox(authored, box, desk.Dialogue.transform);
-                SoundwellSmokeHost.CaptureWorldWithCanvas(world, deskCanvas, "m02-harbor-office-on-location-zh");
+                EchoWellSmokeHost.CaptureWorldWithCanvas(world, deskCanvas, "m02-harbor-office-on-location-zh");
                 desk.LayoutForViewportAspect(4f / 3f);
                 AssertCastInFreeBand(world, new[] { player, hanQiao }, box, nameplate, column,
                     "harbor office 4:3", width: 960, height: 720);
                 AssertDoorAndBuildingInFreeBand(world, M02HarborTown.HarborOfficeDoorMarker,
                     MapProp(world, "house_c", 57, 34), box, nameplate, column,
                     "harbor office 4:3", width: 960, height: 720);
-                SoundwellSmokeHost.CaptureWorldWithCanvas(world, deskCanvas,
+                EchoWellSmokeHost.CaptureWorldWithCanvas(world, deskCanvas,
                     "m02-harbor-office-on-location-4x3-zh", 960, 720);
                 // 960x2134 is a phone-shaped 9:20 logical canvas at reference width.
                 desk.LayoutForViewportAspect(960f / 2134f);
@@ -402,23 +402,23 @@ namespace Rpg.Tests.Editor
                 AssertAnswersInColumn(authored, box, ChoiceColumn(1), "M02 harbor desk choice panel",
                     new[] { desk.LeaveButton }, 5);
                 AssertInBox(authored, box, desk.Dialogue.transform, desk.StageIcon.transform);
-                SoundwellSmokeHost.CaptureWorldWithCanvas(world, deskCanvas,
+                EchoWellSmokeHost.CaptureWorldWithCanvas(world, deskCanvas,
                     "m02-harbor-office-on-location-portrait-zh", 960, 2134);
                 deskPager.FinishAll();
                 Assert.That(deskPager.HasMorePages, Is.False);
                 AssertAnswersInColumn(authored, box, column, "M02 harbor desk choice panel", rows, 5);
                 Assert.That(Relative(authored, desk.LeaveButton.transform).yMax,
                     Is.LessThan(Relative(authored, topics[3].transform).yMin), "The way out is the last row.");
-                SoundwellSmokeHost.CaptureWorldWithCanvas(world, deskCanvas,
+                EchoWellSmokeHost.CaptureWorldWithCanvas(world, deskCanvas,
                     "m02-harbor-office-on-location-portrait-choices-zh", 960, 2134);
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                 desk.LayoutForViewportAspect(21f / 9f);
                 AssertCastInFreeBand(world, new[] { player, hanQiao }, box, nameplate, column,
                     "harbor office 21:9", width: 1260, height: 540);
                 AssertDoorAndBuildingInFreeBand(world, M02HarborTown.HarborOfficeDoorMarker,
                     MapProp(world, "house_c", 57, 34), box, nameplate, column,
                     "harbor office 21:9", width: 1260, height: 540);
-                SoundwellSmokeHost.CaptureWorldWithCanvas(world, deskCanvas,
+                EchoWellSmokeHost.CaptureWorldWithCanvas(world, deskCanvas,
                     "m02-harbor-office-on-location-21x9-en", 1260, 540);
                 desk.LayoutForViewportAspect(16f / 9f);
 
@@ -496,7 +496,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(inquiry.Pager.HasMorePages, Is.True, "The opening must include unread pages.");
                 var inquiryBacking = authored.Find("M02 bridge inquiry choice panel").GetComponent<CanvasGroup>();
                 Assert.That(inquiryBacking.alpha, Is.Zero, "An empty choice backing must not obscure the map.");
-                SoundwellSmokeHost.CaptureWorldWithCanvas(world, inquiryCanvas, "m02-bridge-keeper-on-location");
+                EchoWellSmokeHost.CaptureWorldWithCanvas(world, inquiryCanvas, "m02-bridge-keeper-on-location");
                 inquiry.Pager.FinishAll();
                 Assert.That(inquiryBacking.alpha, Is.EqualTo(1f), "The backing returns when the choices appear.");
 
@@ -538,7 +538,7 @@ namespace Rpg.Tests.Editor
                 AssertDoorAndBuildingInFreeBand(world, M02HarborTown.ArchiveDoorMarker,
                     MapProp(world, "house_a", 56, 40), box, nameplate, column, "archive");
                 AssertInBox(authored, box, inquiry.Narrative.transform, inquiry.ContinueButton.transform);
-                SoundwellSmokeHost.CaptureWorldWithCanvas(world, inquiryCanvas, "m02-archive-dusk-on-location");
+                EchoWellSmokeHost.CaptureWorldWithCanvas(world, inquiryCanvas, "m02-archive-dusk-on-location");
 
                 inquiry.GetEvidenceButton(0).onClick.Invoke();
                 Assert.That(inquiry.Narrative.text, Does.Contain("Han Qiao's signature"));
@@ -581,7 +581,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(review.Pager.HasMorePages, Is.True, "The opening must include unread pages.");
                 var reviewBacking = authored.Find("M02 missing-return choice panel").GetComponent<CanvasGroup>();
                 Assert.That(reviewBacking.alpha, Is.Zero, "An empty choice backing must not obscure the map.");
-                SoundwellSmokeHost.CaptureWorldWithCanvas(world, reviewCanvas, "m02-front-hall-on-location");
+                EchoWellSmokeHost.CaptureWorldWithCanvas(world, reviewCanvas, "m02-front-hall-on-location");
                 review.Pager.FinishAll();
                 Assert.That(reviewBacking.alpha, Is.EqualTo(1f), "The backing returns when the choices appear.");
                 review.RequestButton.onClick.Invoke();
@@ -619,9 +619,9 @@ namespace Rpg.Tests.Editor
                 AssertInBox(authored, box, night.Dialogue.transform, night.ProgressButton.transform);
                 Assert.That(night.Dialogue.text, Does.Contain("osmanthus cake"));
                 Canvas warehouseCanvas = root.transform.Find("M02 Qi Que warehouse canvas").GetComponent<Canvas>();
-                SoundwellSmokeHost.CaptureWorldWithCanvas(world, warehouseCanvas, "m02-qi-que-night-on-location");
+                EchoWellSmokeHost.CaptureWorldWithCanvas(world, warehouseCanvas, "m02-qi-que-night-on-location");
 
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 night.LayoutForViewportAspect(4f / 3f);
                 box = AssertDarkPanel(authored, "M02 Qi Que dialogue box");
                 nameplate = Relative(authored, authored.Find("M02 Qi Que nameplate"));
@@ -632,10 +632,10 @@ namespace Rpg.Tests.Editor
                     "Qi Que's warehouse 4:3", width: 960, height: 720);
                 AssertInBox(authored, box, night.Dialogue.transform, night.ProgressButton.transform);
                 Assert.That(night.Dialogue.text, Does.Not.Contain("osmanthus cake"));
-                SoundwellSmokeHost.CaptureWorldWithCanvas(world, warehouseCanvas,
+                EchoWellSmokeHost.CaptureWorldWithCanvas(world, warehouseCanvas,
                     "m02-qi-que-night-on-location-4x3-zh", 960, 720);
 
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                 night.LayoutForViewportAspect(21f / 9f);
                 box = AssertDarkPanel(authored, "M02 Qi Que dialogue box");
                 nameplate = Relative(authored, authored.Find("M02 Qi Que nameplate"));
@@ -645,7 +645,7 @@ namespace Rpg.Tests.Editor
                     MapProp(world, "warehouse", 78, 14), box, nameplate, null,
                     "Qi Que's warehouse 21:9", width: 1260, height: 540);
                 AssertInBox(authored, box, night.Dialogue.transform, night.ProgressButton.transform);
-                SoundwellSmokeHost.CaptureWorldWithCanvas(world, warehouseCanvas,
+                EchoWellSmokeHost.CaptureWorldWithCanvas(world, warehouseCanvas,
                     "m02-qi-que-night-on-location-21x9-en", 1260, 540);
 
                 night.LayoutForViewportAspect(960f / 2134f);
@@ -655,15 +655,15 @@ namespace Rpg.Tests.Editor
                     MapProp(world, "warehouse", 78, 14), box, nameplate, null,
                     "Qi Que's warehouse portrait", width: 960, height: 2134);
                 AssertInBox(authored, box, night.Dialogue.transform, night.ProgressButton.transform);
-                SoundwellSmokeHost.CaptureWorldWithCanvas(world, warehouseCanvas,
+                EchoWellSmokeHost.CaptureWorldWithCanvas(world, warehouseCanvas,
                     "m02-qi-que-night-on-location-portrait-en", 960, 2134);
                 // Isolate the real stage camera with its normal URP crop,
                 // rather than inferring native bars from the logical crop.
-                SoundwellSmokeHost.CaptureWorldWithNativePixelCrop(world,
+                EchoWellSmokeHost.CaptureWorldWithNativePixelCrop(world,
                     "m02-qi-que-night-native-fill-320x800", 320, 800, requirePictureAtVerticalEdges: true);
                 // Return to landscape in the same session to catch a stuck
                 // portrait profile after a display rotation or target change.
-                SoundwellSmokeHost.CaptureWorldWithNativePixelCrop(world,
+                EchoWellSmokeHost.CaptureWorldWithNativePixelCrop(world,
                     "m02-qi-que-night-native-landscape-640x360", 640, 360, requirePictureAtVerticalEdges: true);
 
                 night.LayoutForViewportAspect(16f / 9f);
@@ -828,7 +828,7 @@ namespace Rpg.Tests.Editor
 
             // Now remove the actual held town while Qi Que is still speaking.
             // The dialogue and its page stay open instead of showing the entry scene.
-            var activePager = root.GetComponentsInChildren<SoundwellDialoguePager>(false)
+            var activePager = root.GetComponentsInChildren<RpgDialoguePager>(false)
                 .Single(pager => pager.PageCount > 0);
             int page = activePager.PageIndex;
             bool couldProgress = night.ProgressButton.IsInteractable();
@@ -842,12 +842,12 @@ namespace Rpg.Tests.Editor
             Assert.That(continuation.ActiveSceneBackdrop, Is.Null);
             Assert.That(continuation.ActiveQiQueNight, Is.SameAs(night));
             Assert.That(activePager.PageIndex, Is.EqualTo(page));
-            Assert.That(background.color, Is.EqualTo(SoundwellUiTheme.DefaultBackdropColor));
+            Assert.That(background.color, Is.EqualTo(RpgUiTheme.DefaultBackdropColor));
             Assert.That(background.raycastTarget, Is.False);
             Assert.That(background.rectTransform.anchorMin, Is.EqualTo(Vector2.zero));
             Assert.That(background.rectTransform.anchorMax, Is.EqualTo(Vector2.one));
             Assert.That(night.ProgressButton.IsInteractable(), Is.EqualTo(couldProgress));
-            SoundwellSmokeHost.CaptureStoryCanvas(canvas, "m02-qi-que-night-after-town-loss");
+            EchoWellSmokeHost.CaptureStoryCanvas(canvas, "m02-qi-que-night-after-town-loss");
 
             Invoke(continuation, "CloseOpening");
             Assert.That(continuation.ActiveSceneBackdrop, Is.Null, "Closing the opening releases the town.");
@@ -880,12 +880,12 @@ namespace Rpg.Tests.Editor
             Func<M02HarborPlace, Action, bool> walkHarborTo = WalkHarborTo(continuation);
             Assert.That(walkHarborTo(M02HarborPlace.FerryWarehouse,
                 () => throw new InvalidOperationException("scene failed")), Is.True);
-            Assert.That(SoundwellInputAdapter.IsGameplayContextActive, Is.True, "The player walks.");
+            Assert.That(RpgInputAdapter.IsGameplayContextActive, Is.True, "The player walks.");
             held.PlaceAtTarget();
             Assert.Throws<InvalidOperationException>(() => held.TryArrive());
             Assert.That(continuation.ActiveSceneBackdrop, Is.Null);
             Assert.That(held == null, Is.True, "The town is not left frozen behind nothing.");
-            Assert.That(SoundwellInputAdapter.IsUiContextActive, Is.True);
+            Assert.That(RpgInputAdapter.IsUiContextActive, Is.True);
             Assert.That(visit.OnLocation, Is.False, "The rest of M02 opens on its cards.");
 
             // Without a held town the visit is told to use its cards.
@@ -1123,9 +1123,9 @@ namespace Rpg.Tests.Editor
         // The choice column sized for the most answers a scene offers, with its border.
         private static Rect ChoiceColumn(int count)
         {
-            Vector2 size = SoundwellUiTheme.ChoiceColumnSize(count) +
-                2f * SoundwellUiTheme.DialogueBorderWidth * Vector2.one;
-            Vector2 centre = SoundwellUiTheme.ChoiceColumnPosition(count);
+            Vector2 size = RpgUiTheme.ChoiceColumnSize(count) +
+                2f * RpgUiTheme.DialogueBorderWidth * Vector2.one;
+            Vector2 centre = RpgUiTheme.ChoiceColumnPosition(count);
             return new Rect(centre - size * 0.5f, size);
         }
 

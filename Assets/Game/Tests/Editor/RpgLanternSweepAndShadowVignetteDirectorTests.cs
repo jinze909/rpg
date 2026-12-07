@@ -1,6 +1,6 @@
 using System.Linq;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -34,11 +34,11 @@ namespace Rpg.Tests.Editor
             using var director = new RpgLanternSweepAndShadowVignetteDirector();
             var viewport = new Vector2(1280f, 720f);
 
-            director.StartLighting(RpgLanternShadowPreset.SoundwellWarmPool, new Vector2(0.35f, 0.45f), 1f);
+            director.StartLighting(RpgLanternShadowPreset.EchoWellWarmPool, new Vector2(0.35f, 0.45f), 1f);
             director.Step(0f, viewport);
 
             Assert.That(director.IsActive, Is.True);
-            Assert.That(director.ActivePreset, Is.EqualTo(RpgLanternShadowPreset.SoundwellWarmPool));
+            Assert.That(director.ActivePreset, Is.EqualTo(RpgLanternShadowPreset.EchoWellWarmPool));
             Assert.That(director.OverlayCanvas.gameObject.activeSelf, Is.True);
 
             Image pool = director.OverlayCanvas.transform.Find("LanternFocusPool").GetComponent<Image>();
@@ -78,7 +78,7 @@ namespace Rpg.Tests.Editor
             var director = new RpgLanternSweepAndShadowVignetteDirector();
             GameObject root = director.OverlayCanvas.gameObject;
 
-            director.StartLighting(RpgLanternShadowPreset.SoundwellWarmPool, new Vector2(0.5f, 0.5f), 1f);
+            director.StartLighting(RpgLanternShadowPreset.EchoWellWarmPool, new Vector2(0.5f, 0.5f), 1f);
             Assert.That(root.activeSelf, Is.True);
 
             director.Stop();

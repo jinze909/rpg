@@ -1,6 +1,6 @@
 using System.Linq;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -70,8 +70,8 @@ namespace Rpg.Tests.Editor
             RectTransform ribbonRect = director.OverlayCanvas.transform.Find("WindVaneRibbonBackdrop").GetComponent<RectTransform>();
             Assert.That(ribbonRect.sizeDelta.x, Is.LessThanOrEqualTo(portrait.x - 32f));
 
-            director.ShowRibbon(RpgWindVanePreset.SoundwellCalmDraft, 315f);
-            Assert.That(director.ActivePreset, Is.EqualTo(RpgWindVanePreset.SoundwellCalmDraft));
+            director.ShowRibbon(RpgWindVanePreset.EchoWellCalmDraft, 315f);
+            Assert.That(director.ActivePreset, Is.EqualTo(RpgWindVanePreset.EchoWellCalmDraft));
             Assert.That(director.TargetHeadingDegrees, Is.EqualTo(315f).Within(0.001f));
         }
 

@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 
 namespace Rpg.Tests.Editor
@@ -137,7 +137,7 @@ namespace Rpg.Tests.Editor
 
                 facade.Dispose();
                 Assert.IsTrue(facade.IsDisposed);
-                Assert.IsFalse(facade.SwitchMap(RpgWorldMapId.Soundwell));
+                Assert.IsFalse(facade.SwitchMap(RpgWorldMapId.EchoWell));
                 Assert.IsFalse(facade.TryInteractUnified(100000f, out _, out _));
                 facade = null;
 

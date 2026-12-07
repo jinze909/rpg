@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.EventSystems;
@@ -12,7 +12,7 @@ namespace Rpg.Tests.Editor
         [Test]
         public void AllFourRegions_ReconHudChineseLabelsRemainReadableDuringScanAndCooldown()
         {
-            var font = Resources.Load<Font>("Soundwell/Fonts/SoundwellChinese");
+            var font = Resources.Load<Font>("Fonts/RpgCjk");
             Assert.IsNotNull(font);
             Assert.AreEqual(4, RpgExpandedWorldScale.AllSpecs.Count);
             foreach (var spec in RpgExpandedWorldScale.AllSpecs)
@@ -55,7 +55,7 @@ namespace Rpg.Tests.Editor
                     }
                     Assert.IsTrue(hud.IsScanButtonInteractable);
                     AssertReconTextFits(labels);
-                    SoundwellSmokeHost.CaptureStoryCanvas(canvas,
+                    EchoWellSmokeHost.CaptureStoryCanvas(canvas,
                         "map-recon-" + spec.MapId + "-ready-zh");
                     ctrl.ProcessInputFrame(new RpgMapInputFrame { ReconPulsePressed = true }, 0.25f);
                     Assert.Greater(hud.LastPingCount, 0);
@@ -63,7 +63,7 @@ namespace Rpg.Tests.Editor
                     StringAssert.Contains("冷却中", hud.ButtonLabelText);
                     Assert.IsNotEmpty(hud.PingsText);
                     AssertReconTextFits(labels);
-                    SoundwellSmokeHost.CaptureStoryCanvas(canvas,
+                    EchoWellSmokeHost.CaptureStoryCanvas(canvas,
                         "map-recon-" + spec.MapId + "-cooldown-zh");
                     foreach (var label in labels)
                         Assert.AreSame(font, label.font, label.name);
