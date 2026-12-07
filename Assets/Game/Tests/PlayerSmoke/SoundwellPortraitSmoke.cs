@@ -39,8 +39,14 @@ namespace Rpg.Soundwell
             }
             var atmosphere = RpgTitleScreenAtmosphereDirector.Instance;
             yield return WaitFor(() => atmosphere != null && atmosphere.IsAtmosphereActive);
-            var entryButton = GameObject.Find("Enter Soundwell button");
-            var entryCanvas = entryButton != null ? entryButton.GetComponentInParent<Canvas>() : null;
+            if (GameObject.Find("Enter Soundwell button") != null ||
+                GameObject.Find("Soundwell formation toggle") != null)
+            {
+                Fail("The title must not show the developer trial or formation controls.");
+                yield break;
+            }
+            var storyButton = GameObject.Find("S00 Whitewater prologue button");
+            var entryCanvas = storyButton != null ? storyButton.GetComponentInParent<Canvas>() : null;
             if (atmosphere == null || !atmosphere.IsAtmosphereActive ||
                 atmosphere.ActiveMoteCount <= 0 || entryCanvas == null ||
                 atmosphere.AtmosphereCanvas.sortingOrder >= entryCanvas.sortingOrder ||
@@ -67,13 +73,14 @@ namespace Rpg.Soundwell
                 Fail("The visible title sky did not receive the new atmosphere layer.");
                 yield break;
             }
-            if (!HasReadableTitleControls(entryButton))
+            if (!HasReadableTitleControls(storyButton))
             {
-                Fail("Both title actions must stay in bounds, have a tall touch target, and win the UI raycast.");
+                Fail("The story action must stay in bounds, have a tall touch target, and win the UI raycast.");
                 yield break;
             }
             Debug.Log("RPG_PORTRAIT_TITLE_CONTROLS_VALIDATED");
             Capture(Path.ChangeExtension(screenshot, "title.png"));
+            // Developer entry (the launcher passes -rpg-dev-trial); no title control.
             yield return FindFirstObjectByType<SoundwellEntrance>().OpenTrial();
             // Verify the real scene-load event and rendered banner, not a
             // manually triggered overlay or the exploration title elsewhere.
@@ -408,13 +415,12 @@ namespace Rpg.Soundwell
             Destroy(image);
         }
 
-        private static bool HasReadableTitleControls(GameObject trial)
+        private static bool HasReadableTitleControls(GameObject story)
         {
-            var story = GameObject.Find("S00 Whitewater prologue button");
-            if (trial == null || story == null)
+            if (story == null)
                 return false;
             Canvas.ForceUpdateCanvases();
-            foreach (GameObject action in new[] { trial, story })
+            foreach (GameObject action in new[] { story })
             {
                 var rect = (RectTransform)action.transform;
                 var corners = new Vector3[4];

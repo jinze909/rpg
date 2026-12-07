@@ -309,19 +309,27 @@ namespace Rpg.Tests.Editor
             SoundwellEntrance entrance = Object.FindFirstObjectByType<SoundwellEntrance>();
             Assert.That(entrance, Is.Not.Null,
                 "Bootstrap must have its saved Soundwell entry component.");
-            // After Enter commits the scene load, an extra Pad A / pointer
-            // hit cannot change the choice of fixed vs mobile formation.
-            // Both branches of the real ORK comparison depend on this latch.
-            var formationSetting = entrance.GetComponentsInChildren<Button>(true)
-                .Single(button => button.gameObject.name == "Soundwell formation toggle");
-            Assert.That(formationSetting.interactable, Is.True,
-                "Formation selection must be available before committing Entry.");
+            // Fixed vs mobile formation is a code-level developer setting
+            // (OrkPartyBridge.SetPreferredFixedFormation), never a title
+            // control. After the developer entry commits the scene load, an
+            // extra Pad A / pointer hit cannot change any remaining title
+            // setting; both branches of the ORK comparison depend on this.
+            var titleButtons = entrance.GetComponentsInChildren<Button>(true);
+            Assert.That(titleButtons.Any(button =>
+                button.gameObject.name == "Soundwell formation toggle"), Is.False,
+                "The title must not offer the formation A/B toggle.");
+            var titleSettings = titleButtons.Where(button =>
+                button.gameObject.name == "Soundwell SFX toggle" ||
+                button.gameObject.name == "Soundwell entry Language button" ||
+                button.gameObject.name == "S00 Whitewater prologue button").ToArray();
+            Assert.That(titleSettings, Has.Length.EqualTo(3));
+            Assert.That(titleSettings.All(button => button.interactable), Is.True,
+                "Title settings must be available before committing the dev entry.");
             AsyncOperation load = entrance.OpenTrial();
             Assert.That(load, Is.Not.Null,
-                "The real Bootstrap entry must begin loading Soundwell.");
-            Assert.That(formationSetting.interactable, Is.False,
-                "The formation preference must be locked when trial loading begins, " +
-                "just like the other Entry settings.");
+                "The real Bootstrap developer entry must begin loading Soundwell.");
+            Assert.That(titleSettings.Any(button => button.interactable), Is.False,
+                "Every title setting must be locked when trial loading begins.");
             float loadDeadline = Time.realtimeSinceStartup + 12f;
             while (!load.isDone && Time.realtimeSinceStartup < loadDeadline)
                 yield return null;
@@ -2688,9 +2696,9 @@ namespace Rpg.Tests.Editor
             Gamepad gamepad = null;
             try
             {
-                // The setting must be a real, reachable entry action. A single
-                // Pad A press is both UI Submit and the gameplay Interact input;
-                // it must toggle the focused option without also entering.
+                // The formation preference is a code-level developer setting.
+                // A Pad A press is both UI Submit and the Entry/Interact input;
+                // on the title it must never enter the trial or flip the mode.
                 OrkPartyBridge.SetPreferredFixedFormation(false);
                 EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
                 yield return new EnterPlayMode(expectDomainReload: true);
@@ -2718,50 +2726,42 @@ namespace Rpg.Tests.Editor
                     "Entry must use the project-owned New Input System UGUI module after ORK initializes.");
                 Assert.That(events.sendNavigationEvents, Is.True,
                     "Visible Entry must accept UGUI navigation and Submit.");
-                var button = entrance.GetComponentsInChildren<Button>(true)
-                    .Single(item => item.gameObject.name == "Soundwell formation toggle");
-                var label = button.GetComponentInChildren<Text>();
-                Assert.That(button.interactable, Is.True);
-                Assert.That(label, Is.Not.Null);
-                Assert.That(label.text,
-                    Is.EqualTo(SoundwellUiLocalization.Get("entry.formation_mobile")));
+                // The title has no formation toggle and no trial shortcut.
+                Assert.That(entrance.GetComponentsInChildren<Button>(true).Any(item =>
+                    item.gameObject.name == "Soundwell formation toggle" ||
+                    item.gameObject.name == "Enter Soundwell button"), Is.False,
+                    "The title must offer neither the formation A/B toggle nor the trial.");
 
-                events.SetSelectedGameObject(button.gameObject);
-                Assert.That(events.currentSelectedGameObject, Is.SameAs(button.gameObject));
-                input.Press(gamepad.buttonSouth);
-
-                float deadline = Time.realtimeSinceStartup + 2f;
-                while (!OrkPartyBridge.PreferredFixedFormation &&
-                       Time.realtimeSinceStartup < deadline)
-                    yield return null;
-                input.Release(gamepad.buttonSouth);
-                yield return null;
-
+                // Fixed formation stays settable in code for developer runs.
+                OrkPartyBridge.SetPreferredFixedFormation(true);
                 Assert.That(OrkPartyBridge.PreferredFixedFormation, Is.True,
-                    "Pad A must activate the focused fixed-formation UGUI button.");
-                Assert.That(label.text,
-                    Is.EqualTo(SoundwellUiLocalization.Get("entry.formation_fixed")));
-                Assert.That(SceneManager.GetActiveScene().name,
-                    Is.EqualTo(SoundwellEntrance.BootstrapSceneName),
-                    "The same Pad A event must not also commit the trial entry.");
-                Assert.That(button.interactable, Is.True,
-                    "Changing the next-encounter preference must leave Entry available.");
+                    "Code must still be able to choose the fixed formation.");
+                Assert.That(entrance.TrialLoadRequested, Is.False,
+                    "Choosing a formation must not commit a trial entry.");
 
+                // Pad A with no focused button is only Entry/Interact. It used
+                // to load the trial from the title; it must now do nothing.
+                events.SetSelectedGameObject(null);
                 input.Press(gamepad.buttonSouth);
-                deadline = Time.realtimeSinceStartup + 2f;
-                while (OrkPartyBridge.PreferredFixedFormation &&
-                       Time.realtimeSinceStartup < deadline)
+                float deadline = Time.realtimeSinceStartup + 0.5f;
+                while (Time.realtimeSinceStartup < deadline)
                     yield return null;
                 input.Release(gamepad.buttonSouth);
                 yield return null;
-
-                Assert.That(OrkPartyBridge.PreferredFixedFormation, Is.False,
-                    "A second Pad A press must restore the mobile-step preference.");
-                Assert.That(label.text,
-                    Is.EqualTo(SoundwellUiLocalization.Get("entry.formation_mobile")));
+                Assert.That(entrance.TrialLoadRequested, Is.False,
+                    "Pad A on the title must not enter the trial.");
+                Assert.That(SoundwellEntrance.RoleEncounterRequested, Is.False);
                 Assert.That(SceneManager.GetActiveScene().name,
                     Is.EqualTo(SoundwellEntrance.BootstrapSceneName));
-                Assert.That(button.interactable, Is.True);
+                Assert.That(OrkPartyBridge.PreferredFixedFormation, Is.True,
+                    "Pad A must not change the code-selected formation.");
+
+                OrkPartyBridge.SetPreferredFixedFormation(false);
+                Assert.That(OrkPartyBridge.PreferredFixedFormation, Is.False,
+                    "Code must still be able to restore the mobile-step preference.");
+                Assert.That(SceneManager.GetActiveScene().name,
+                    Is.EqualTo(SoundwellEntrance.BootstrapSceneName));
+                Assert.That(entrance.TrialLoadRequested, Is.False);
             }
             finally
             {

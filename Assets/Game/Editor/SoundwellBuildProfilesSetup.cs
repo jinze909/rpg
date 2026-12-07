@@ -451,8 +451,10 @@ namespace Rpg.Editor
             var start = new ProcessStartInfo
             {
                 FileName = useVirtualDisplay ? "xvfb-run" : playerPath,
+                // Player regressions are developer runs: they may use the
+                // Soundwell dev trial entry, which the title never offers.
                 Arguments = (useVirtualDisplay ? $"-a -s \"-screen 0 1280x1024x24\" \"{playerPath}\" " : "") +
-                    arguments + $" -logFile \"{log}\"",
+                    arguments + " " + Rpg.Soundwell.SoundwellEntrance.DevTrialArgument + $" -logFile \"{log}\"",
                 WorkingDirectory = Directory.GetCurrentDirectory(),
                 UseShellExecute = false,
             };

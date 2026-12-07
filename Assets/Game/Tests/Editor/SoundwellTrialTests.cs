@@ -956,14 +956,21 @@ namespace Rpg.Tests.Editor
             var entry = Object.FindFirstObjectByType<SoundwellEntrance>();
             Assert.That(entry, Is.Not.Null);
             var entryButtons = entry.GetComponentsInChildren<Button>(true);
+            // The developer trial has no title button; the story button is
+            // the title's primary action and must lock with the settings.
+            Assert.That(entryButtons.Any(button =>
+                button.gameObject.name == "Enter Soundwell button"), Is.False,
+                "The title must not offer the developer Soundwell trial.");
             var startButton = entryButtons.Single(button =>
-                button.gameObject.name == "Enter Soundwell button");
+                button.gameObject.name == "S00 Whitewater prologue button");
             var sfxButton = entryButtons.Single(button =>
                 button.gameObject.name == "Soundwell SFX toggle");
             var languageButton = entryButtons.Single(button =>
                 button.gameObject.name == "Soundwell entry Language button");
             Assert.That(startButton.interactable && sfxButton.interactable &&
                 languageButton.interactable, Is.True);
+            Assert.That(SoundwellEntrance.DevTrialEntryEnabled, Is.True,
+                "Editor sessions keep the developer trial entry.");
             var load = entry.OpenTrial();
             Assert.That(load, Is.Not.Null);
             Assert.That(startButton.interactable || sfxButton.interactable ||
