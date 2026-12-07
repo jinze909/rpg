@@ -1,5 +1,5 @@
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -14,8 +14,8 @@ namespace Rpg.Tests.Editor
         [SetUp]
         public void SetUp()
         {
-            _previousLanguage = SoundwellUiLocalization.Language;
-            SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+            _previousLanguage = RpgUiLocalization.Language;
+            RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
             _host = new GameObject("ItemPickupToastTestHost");
             _director = _host.AddComponent<RpgItemPickupToastDirector>();
         }
@@ -33,8 +33,8 @@ namespace Rpg.Tests.Editor
                 UnityEngine.Object.DestroyImmediate(_host);
             }
 
-            SoundwellUiLocalization.SetLanguage(
-                string.IsNullOrEmpty(_previousLanguage) ? SoundwellUiLocalization.Chinese : _previousLanguage);
+            RpgUiLocalization.SetLanguage(
+                string.IsNullOrEmpty(_previousLanguage) ? RpgUiLocalization.Chinese : _previousLanguage);
         }
 
         [Test]
@@ -66,13 +66,13 @@ namespace Rpg.Tests.Editor
         [Test]
         public void Labels_FollowSingleInterfaceLanguageWithoutMixing()
         {
-            SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+            RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
             _director.ShowPickup(ItemPickupToastKind.Clue);
             _director.StepToast(0.2f, 1280f);
             Assert.That(_director.CategoryLabelText, Is.EqualTo("获得线索"));
             Assert.That(_director.ItemNameLabelText, Is.EqualTo("断桥笔录"));
 
-            SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+            RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
             _director.StepToast(0.05f, 1280f);
             Assert.That(_director.CategoryLabelText, Is.EqualTo("Clue Found"));
             Assert.That(_director.ItemNameLabelText, Is.EqualTo("Bridge Note"));

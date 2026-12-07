@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 
 namespace Rpg.Tests.Editor
@@ -101,7 +101,7 @@ namespace Rpg.Tests.Editor
         public void CampUsesOnlyTheBridgeCluesThePlayerActuallyInspected()
         {
             var root = new GameObject("M12 recovered clue evidence");
-            string language = SoundwellUiLocalization.Language;
+            string language = RpgUiLocalization.Language;
             try
             {
                 var values = new Dictionary<string, int>();
@@ -114,7 +114,7 @@ namespace Rpg.Tests.Editor
                 foreach (int raw in new[] { 0, -1, M02BridgeEvidenceFacts.Encode(witnessed) })
                 {
                     values[key] = raw;
-                    SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                     using (var host = new M12BridgeTruthHost(root.transform, () => true,
                         () => false, () => false, () => false, () => false, read, write))
                     {
@@ -128,7 +128,7 @@ namespace Rpg.Tests.Editor
                         Assert.That(view.Pager.FullText.Contains("ferryman's old log"), Is.EqualTo(hasClues));
                         StringAssert.DoesNotContain("draft report goes on the table", view.Pager.FullText);
                         StringAssert.DoesNotContain("You remember the third bell", view.Pager.FullText);
-                        SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                        RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                         Assert.That(view.Pager.FullText.Contains("缆口切得齐整"), Is.EqualTo(hasClues));
                         Assert.That(view.Pager.FullText.Contains("桥夫的旧记录也在"), Is.EqualTo(hasClues));
                         Assert.That(values[key], Is.EqualTo(raw), "Presenting evidence must not change saved facts.");
@@ -141,7 +141,7 @@ namespace Rpg.Tests.Editor
                             }
                             StringAssert.Contains("缆口", view.Pager.CurrentPage);
                             view.Pager.RevealPage();
-                            SoundwellSmokeHost.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(),
+                            EchoWellSmokeHost.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(),
                                 "m12-shed-observed-bridge-clues-zh");
                         }
                     }
@@ -149,7 +149,7 @@ namespace Rpg.Tests.Editor
             }
             finally
             {
-                SoundwellUiLocalization.SetLanguage(language);
+                RpgUiLocalization.SetLanguage(language);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }
@@ -217,10 +217,10 @@ namespace Rpg.Tests.Editor
                 view.HearHanAndYiLeiButton.onClick.Invoke();
                 Assert.That(host.Session.Phase, Is.EqualTo(M12Phase.TruthDisclosureChoice));
                 Assert.That(view.PublishTruthButton.gameObject.activeSelf, Is.True);
-                string language = SoundwellUiLocalization.Language;
+                string language = RpgUiLocalization.Language;
                 try
                 {
-                    SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                     Assert.That(view.Body.text, Does.Contain("families who ask can consult"));
                     Assert.That(view.Body.text, Does.Contain("existing relief reviews continue"));
                     Assert.That(view.Body.text, Does.Contain("cannot be revoked"));
@@ -231,8 +231,8 @@ namespace Rpg.Tests.Editor
                     Assert.That(view.SealTruthButton.GetComponentInChildren<UnityEngine.UI.Text>().text,
                         Is.EqualTo("Seal undisclosed material"));
                     view.Pager.FinishAll();
-                    SoundwellSmokeHost.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(), "m12-bridge-disclosure-choice-context-en");
-                    SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                    EchoWellSmokeHost.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(), "m12-bridge-disclosure-choice-context-en");
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                     Assert.That(view.Body.text, Does.Contain("只收存未披露的材料"));
                     StringAssert.DoesNotContain("改变当初的承诺", view.Pager.FullText);
                     Assert.That(view.PublishTruthButton.GetComponentInChildren<UnityEngine.UI.Text>().text,
@@ -240,9 +240,9 @@ namespace Rpg.Tests.Editor
                     Assert.That(view.SealTruthButton.GetComponentInChildren<UnityEngine.UI.Text>().text,
                         Is.EqualTo("封存未公开的材料"));
                     view.Pager.FinishAll();
-                    SoundwellSmokeHost.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(), "m12-bridge-disclosure-choice-context");
+                    EchoWellSmokeHost.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(), "m12-bridge-disclosure-choice-context");
                 }
-                finally { SoundwellUiLocalization.SetLanguage(language); }
+                finally { RpgUiLocalization.SetLanguage(language); }
 
                 view.PublishTruthButton.onClick.Invoke();
                 Assert.That(host.IsCompleted, Is.True);
@@ -302,17 +302,17 @@ namespace Rpg.Tests.Editor
                 view.HearShenLiButton.onClick.Invoke();
                 Assert.That(host.Session.Phase, Is.EqualTo(M12Phase.TruthDisclosureChoice));
 
-                string language = SoundwellUiLocalization.Language;
+                string language = RpgUiLocalization.Language;
                 try
                 {
-                    SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                     StringAssert.Contains("Publishing or opening a ledger for those who ask would break that promise", view.Pager.FullText);
                     StringAssert.Contains("Sealing keeps it for now", view.Pager.FullText);
-                    SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                     StringAssert.Contains("公开或设愿知者名册，都是改变当初的承诺", view.Pager.FullText);
                     StringAssert.Contains("封存暂时守住承诺", view.Pager.FullText);
                 }
-                finally { SoundwellUiLocalization.SetLanguage(language); }
+                finally { RpgUiLocalization.SetLanguage(language); }
 
                 Assert.Throws<InvalidOperationException>(() =>
                     view.WillingKnowersButton.onClick.Invoke());
@@ -455,14 +455,14 @@ namespace Rpg.Tests.Editor
                     confirmations++;
             };
             M12BridgeTruthHost host = null;
-            string originalLanguage = SoundwellUiLocalization.Language;
+            string originalLanguage = RpgUiLocalization.Language;
             try
             {
                 host = new M12BridgeTruthHost(root.transform, () => true,
                     () => false, () => false, () => false, () => true, read, write);
                 Assert.That(host.TryOpen(), Is.True);
                 var view = host.ActiveView;
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                 view.SomeWantNoMoreWarButton.onClick.Invoke();
                 view.HearJiangShenButton.onClick.Invoke();
                 view.HearHanAndYiLeiButton.onClick.Invoke();
@@ -477,7 +477,7 @@ namespace Rpg.Tests.Editor
                     Assert.That(view.LinSuEchoButton.gameObject.activeSelf, Is.False);
                     StringAssert.Contains("Whether you let them know", view.Pager.FullText);
                     StringAssert.Contains("families who ask can consult", view.Pager.FullText);
-                    SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                     StringAssert.Contains("我是过来人", view.Pager.FullText);
                     StringAssert.Contains("只收存未披露的材料", view.Pager.FullText);
                 }
@@ -500,7 +500,7 @@ namespace Rpg.Tests.Editor
             finally
             {
                 host?.Dispose();
-                SoundwellUiLocalization.SetLanguage(originalLanguage);
+                RpgUiLocalization.SetLanguage(originalLanguage);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }
@@ -509,7 +509,7 @@ namespace Rpg.Tests.Editor
         public void DisclosureUsesReadableTextAndKeepsChoicesAwayFromTheParagraph()
         {
             var root = new GameObject("M12 readable disclosure");
-            string original = SoundwellUiLocalization.Language;
+            string original = RpgUiLocalization.Language;
             try
             {
                 var values = new Dictionary<string, int>();
@@ -523,9 +523,9 @@ namespace Rpg.Tests.Editor
                     view.HearJiangShenButton.onClick.Invoke();
                     view.HearHanAndYiLeiButton.onClick.Invoke();
                     Assert.That(host.Session.Phase, Is.EqualTo(M12Phase.TruthDisclosureChoice));
-                    foreach (string language in new[] { SoundwellUiLocalization.Chinese, SoundwellUiLocalization.English })
+                    foreach (string language in new[] { RpgUiLocalization.Chinese, RpgUiLocalization.English })
                     {
-                        SoundwellUiLocalization.SetLanguage(language);
+                        RpgUiLocalization.SetLanguage(language);
                         foreach (float aspect in new[] { 9f / 16f, 16f / 9f, 21f / 9f })
                         {
                             view.LayoutForViewportAspect(aspect);
@@ -548,15 +548,15 @@ namespace Rpg.Tests.Editor
                                     Is.LessThan(view.Body.rectTransform.anchoredPosition.y + view.Body.rectTransform.rect.yMin));
                             }
                         }
-                        SoundwellSmokeHost.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(),
-                            language == SoundwellUiLocalization.Chinese
+                        EchoWellSmokeHost.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(),
+                            language == RpgUiLocalization.Chinese
                                 ? "m12-disclosure-readable-zh" : "m12-disclosure-readable-en");
                     }
                 }
             }
             finally
             {
-                SoundwellUiLocalization.SetLanguage(original);
+                RpgUiLocalization.SetLanguage(original);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }
@@ -569,12 +569,12 @@ namespace Rpg.Tests.Editor
             SeedThroughM11(values);
             Func<string, int> read = Reader(values);
             Action<string, int> write = (k, v) => values[k] = v;
-            string prevLang = SoundwellUiLocalization.Language;
+            string prevLang = RpgUiLocalization.Language;
             bool atCamp = true;
             M12BridgeTruthHost host = null;
             try
             {
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                 host = new M12BridgeTruthHost(
                     root.transform, () => atCamp, () => false, () => false,
                     () => false, () => false, read, write);
@@ -603,7 +603,7 @@ namespace Rpg.Tests.Editor
             finally
             {
                 host?.Dispose();
-                SoundwellUiLocalization.SetLanguage(prevLang);
+                RpgUiLocalization.SetLanguage(prevLang);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }

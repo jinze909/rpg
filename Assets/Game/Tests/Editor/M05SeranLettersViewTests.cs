@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -37,14 +37,14 @@ namespace Rpg.Tests.Editor
         {
             var root = new GameObject("M05 letters accepted");
             M05SeranLettersView view = null;
-            string previousLanguage = SoundwellUiLocalization.Language;
+            string previousLanguage = RpgUiLocalization.Language;
             var store = new Dictionary<string, int>();
             Func<string, int> read = key => store.TryGetValue(key, out int v) ? v : 0;
             Action<string, int> write = (key, value) => store[key] = value;
             try
             {
                 SeedVerifiedLanding(store);
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                 int calls = 0;
                 view = new M05SeranLettersView(root.transform, decision =>
                 {
@@ -80,7 +80,7 @@ namespace Rpg.Tests.Editor
             finally
             {
                 view?.Dispose();
-                SoundwellUiLocalization.SetLanguage(previousLanguage);
+                RpgUiLocalization.SetLanguage(previousLanguage);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }
@@ -194,19 +194,19 @@ namespace Rpg.Tests.Editor
         {
             var root = new GameObject("M05 letters locale switch");
             M05SeranLettersView view = null;
-            string previousLanguage = SoundwellUiLocalization.Language;
+            string previousLanguage = RpgUiLocalization.Language;
             try
             {
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                 view = new M05SeranLettersView(root.transform, _ => { });
                 view.TakeButton.onClick.Invoke();
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 Assert.That(view.Dialogue.text, Does.Not.Contain("我把门槛修好了"));
                 view.ReadPacketButton.onClick.Invoke();
                 Assert.That(view.Dialogue.text, Does.Contain("我把门槛修好了"));
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                 Assert.That(view.Dialogue.text, Does.Contain("I fixed the doorstep"));
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 Assert.That(view.Dialogue.text, Does.Contain("还没有送达任何人"));
                 Assert.That(view.SelectedDecision, Is.EqualTo(M05LetterDecision.TakePacket));
                 foreach (float aspect in new[] { 9f / 16f, 16f / 9f, 32f / 9f })
@@ -216,7 +216,7 @@ namespace Rpg.Tests.Editor
             finally
             {
                 view?.Dispose();
-                SoundwellUiLocalization.SetLanguage(previousLanguage);
+                RpgUiLocalization.SetLanguage(previousLanguage);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }
@@ -226,10 +226,10 @@ namespace Rpg.Tests.Editor
         {
             var root = new GameObject("M05 letters parent input lock");
             M05SeranLettersView view = null;
-            string previousLanguage = SoundwellUiLocalization.Language;
+            string previousLanguage = RpgUiLocalization.Language;
             try
             {
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                 int saved = 0;
                 view = new M05SeranLettersView(root.transform, decision =>
                 {
@@ -268,7 +268,7 @@ namespace Rpg.Tests.Editor
             finally
             {
                 view?.Dispose();
-                SoundwellUiLocalization.SetLanguage(previousLanguage);
+                RpgUiLocalization.SetLanguage(previousLanguage);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }
@@ -311,13 +311,13 @@ namespace Rpg.Tests.Editor
         {
             var root = new GameObject("M05 letters nameplate " + language);
             M05SeranLettersView view = null;
-            string previousLanguage = SoundwellUiLocalization.Language;
+            string previousLanguage = RpgUiLocalization.Language;
             try
             {
-                SoundwellUiLocalization.SetLanguage(language == "zh"
-                    ? SoundwellUiLocalization.Chinese : SoundwellUiLocalization.English);
+                RpgUiLocalization.SetLanguage(language == "zh"
+                    ? RpgUiLocalization.Chinese : RpgUiLocalization.English);
                 view = new M05SeranLettersView(root.transform, _ => { });
-                SoundwellDialoguePager pager = view.Pager;
+                RpgDialoguePager pager = view.Pager;
                 Assert.That(pager.SpeakerPages, Is.True);
                 Assert.That(pager.CurrentSpeaker, Is.Null, "The quay opens on narration.");
                 Assert.That(view.Heading.text, Does.Contain(place));
@@ -327,7 +327,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(view.Heading.text, Is.EqualTo(speaker));
                 Assert.That(pager.PageText.text, Does.StartWith("\u201c").Or.StartWith("\""));
                 Assert.That(pager.PageText.text, Does.Contain(line));
-                SoundwellSmokeHost.CaptureStoryCanvas(view.Dialogue.GetComponentInParent<Canvas>(),
+                EchoWellSmokeHost.CaptureStoryCanvas(view.Dialogue.GetComponentInParent<Canvas>(),
                     "m05-seran-letters-nameplate-" + language);
 
                 // Turning him down opens on your own words (narration), so the
@@ -343,7 +343,7 @@ namespace Rpg.Tests.Editor
             finally
             {
                 view?.Dispose();
-                SoundwellUiLocalization.SetLanguage(previousLanguage);
+                RpgUiLocalization.SetLanguage(previousLanguage);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }

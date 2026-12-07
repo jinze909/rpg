@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 
 namespace Rpg.Tests.Editor
@@ -121,10 +121,10 @@ namespace Rpg.Tests.Editor
             Func<string, int> read = Read(values);
             Action<string, int> write = (key, value) => values[key] = value;
             ST01TheaterChoiceHost host = null;
-            string previous = SoundwellUiLocalization.Language;
+            string previous = RpgUiLocalization.Language;
             try
             {
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 host = new ST01TheaterChoiceHost(root.transform,
                     () => true, () => true, () => true, () => true,
                     () => true, () => true,
@@ -147,7 +147,7 @@ namespace Rpg.Tests.Editor
             finally
             {
                 host?.Dispose();
-                SoundwellUiLocalization.SetLanguage(previous);
+                RpgUiLocalization.SetLanguage(previous);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }
@@ -258,13 +258,13 @@ namespace Rpg.Tests.Editor
             ST01TheaterChoiceHost host = null;
             var values = new Dictionary<string, int>();
             var read = Read(values);
-            string previous = SoundwellUiLocalization.Language;
+            string previous = RpgUiLocalization.Language;
             try
             {
                 Assert.That(ST01RegionalStoryFacts.TryRecordDeparture(
                     ST01DepartureChoice.StagedAbduction,
                     read, (key, value) => values[key] = value), Is.True);
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                 host = new ST01TheaterChoiceHost(root.transform,
                     () => true, () => true, () => true, () => true,
                     () => true, () => true, () => false, () => false,
@@ -272,7 +272,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(host.TryOpen(), Is.True);
                 Assert.That(host.ActiveView.Heading.text, Does.Contain("JINGWAN"));
                 Assert.That(host.ActiveView.Body.text, Does.Contain("staged abduction"));
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 Assert.That(host.ActiveView.Heading.text, Does.Contain("镜湾"));
                 foreach (float aspect in new[] { 9f / 16f, 16f / 9f, 32f / 9f })
                     Assert.DoesNotThrow(() =>
@@ -288,7 +288,7 @@ namespace Rpg.Tests.Editor
             finally
             {
                 host?.Dispose();
-                SoundwellUiLocalization.SetLanguage(previous);
+                RpgUiLocalization.SetLanguage(previous);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }

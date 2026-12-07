@@ -1,6 +1,6 @@
 using System;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 
 namespace Rpg.Tests.Editor
@@ -65,7 +65,7 @@ namespace Rpg.Tests.Editor
             int deliveries = 0;
             try
             {
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                 view = new M08FirstWinchOrderView(root.transform, session, completed =>
                 {
                     Assert.That(completed.WorkshopDepositEarned, Is.True);
@@ -95,7 +95,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(deliveries, Is.EqualTo(2));
                 view.FinishButton.onClick.Invoke();
                 Assert.That(deliveries, Is.EqualTo(2));
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 view.Refresh();
                 Assert.That(view.Body.text, Does.Contain("完工"));
             }
@@ -103,7 +103,7 @@ namespace Rpg.Tests.Editor
             {
                 view?.Dispose();
                 UnityEngine.Object.DestroyImmediate(root);
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
             }
         }
 

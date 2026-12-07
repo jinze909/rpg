@@ -4,7 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Reflection;
 using Rpg.Editor;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using GamingIsLove.Makinom;
 using GamingIsLove.Makinom.Editor;
 using GamingIsLove.ORKFramework;
@@ -47,12 +47,12 @@ namespace Rpg.Tests.Editor
                 }
                 OrkEncounterAttackSetup.Prepare();
                 Urp2DProjectSetup.Prepare();
-                SoundwellAnimationSetup.Prepare();
-                SoundwellTilemapSetup.Prepare();
-                SoundwellSpriteAtlasSetup.Prepare();
-                SoundwellAudioMixerSetup.Prepare();
-                SoundwellLocalizationSetup.Prepare();
-                SoundwellBuildProfilesSetup.Prepare();
+                RpgAnimationSetup.Prepare();
+                EchoWellTilemapSetup.Prepare();
+                EchoWellSpriteAtlasSetup.Prepare();
+                RpgAudioMixerSetup.Prepare();
+                RpgLocalizationSetup.Prepare();
+                RpgBuildProfilesSetup.Prepare();
                 EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
             }
             else
@@ -60,12 +60,12 @@ namespace Rpg.Tests.Editor
                 Assert.That(File.Exists("ProjectSettings/EditorSettings.asset"), Is.True,
                     "Save full Play Mode reload settings before validation.");
                 // Validate BEFORE wiring: verification must not repair missing configuration.
-                SoundwellAnimationSetup.Validate();
-                SoundwellTilemapSetup.Validate();
-                SoundwellSpriteAtlasSetup.Validate();
-                SoundwellAudioMixerSetup.Validate();
-                SoundwellLocalizationSetup.Validate();
-                SoundwellBuildProfilesSetup.Validate();
+                RpgAnimationSetup.Validate();
+                EchoWellTilemapSetup.Validate();
+                EchoWellSpriteAtlasSetup.Validate();
+                RpgAudioMixerSetup.Validate();
+                RpgLocalizationSetup.Validate();
+                RpgBuildProfilesSetup.Validate();
                 OrkBootstrapSetup.ValidateBatch();
             }
 
@@ -92,19 +92,19 @@ namespace Rpg.Tests.Editor
             }
             // Prepare must also persist URP normalization caused by the real Player build.
             // Verify rebuilds the same committed profiles and requires a clean checkout.
-            SoundwellBuildProfilesSetup.ValidateAndBuild();
+            RpgBuildProfilesSetup.ValidateAndBuild();
         }
 
         [Test]
-        public void SavedSoundwellMixerPrepareIsReadOnlyAndUsesNoPrivateEditorReflection()
+        public void SavedEchoWellMixerPrepareIsReadOnlyAndUsesNoPrivateEditorReflection()
         {
-            const string mixerPath = "Assets/Game/Resources/Soundwell/Audio/SoundwellMixer.mixer";
+            const string mixerPath = "Assets/Game/Resources/Audio/RpgMixer.mixer";
             Assert.That(File.Exists(mixerPath), Is.True);
             var before = File.ReadAllBytes(mixerPath);
-            Assert.DoesNotThrow(SoundwellAudioMixerSetup.Prepare,
+            Assert.DoesNotThrow(RpgAudioMixerSetup.Prepare,
                 "The pinned mixer must be validated, not recreated on every editor prepare.");
             Assert.That(File.ReadAllBytes(mixerPath), Is.EqualTo(before));
-            string setup = File.ReadAllText("Assets/Game/Editor/SoundwellAudioMixerSetup.cs");
+            string setup = File.ReadAllText("Assets/Game/Editor/RpgAudioMixerSetup.cs");
             Assert.That(setup, Does.Not.Contain("UnityEditor.Audio.AudioMixerController"));
             Assert.That(setup, Does.Not.Contain("GetGUIDForVolume"));
             Assert.That(setup, Does.Not.Contain("GetField(\"name\""));
@@ -113,7 +113,7 @@ namespace Rpg.Tests.Editor
         [Test]
         public void SavedTilemapValidationDoesNotCloseAUsersAlreadyLoadedTrial()
         {
-            const string trialPath = "Assets/Game/Scenes/SoundwellTrial.unity";
+            const string trialPath = "Assets/Game/Scenes/Sandbox/EchoWellTrial.unity";
             var active = UnityEngine.SceneManagement.SceneManager.GetSceneByPath(trialPath);
             bool openedHere = !active.IsValid() || !active.isLoaded;
             if (openedHere)
@@ -124,12 +124,12 @@ namespace Rpg.Tests.Editor
                 if (wasDirty)
                 {
                     var error = Assert.Throws<InvalidOperationException>(
-                        SoundwellTilemapSetup.Validate);
+                        EchoWellTilemapSetup.Validate);
                     Assert.That(error.Message, Does.Contain("Save or discard"));
                 }
                 else
                 {
-                    Assert.DoesNotThrow(SoundwellTilemapSetup.Validate);
+                    Assert.DoesNotThrow(EchoWellTilemapSetup.Validate);
                 }
                 Assert.That(active.IsValid() && active.isLoaded, Is.True,
                     "Read-only Tilemap validation may not close an author's opened scene.");
@@ -146,7 +146,7 @@ namespace Rpg.Tests.Editor
         [Test]
         public void SavedTilemapValidationRejectsDirtyLoadedTrialWithoutClosingIt()
         {
-            const string trialPath = "Assets/Game/Scenes/SoundwellTrial.unity";
+            const string trialPath = "Assets/Game/Scenes/Sandbox/EchoWellTrial.unity";
             var active = UnityEngine.SceneManagement.SceneManager.GetSceneByPath(trialPath);
             bool openedHere = !active.IsValid() || !active.isLoaded;
             if (openedHere)
@@ -157,7 +157,7 @@ namespace Rpg.Tests.Editor
             try
             {
                 var error = Assert.Throws<InvalidOperationException>(
-                    SoundwellTilemapSetup.Validate);
+                    EchoWellTilemapSetup.Validate);
                 Assert.That(error.Message, Does.Contain("Save or discard"));
                 Assert.That(active.IsValid() && active.isLoaded, Is.True,
                     "A dirty scene must remain open when validation refuses to inspect it.");
@@ -179,7 +179,7 @@ namespace Rpg.Tests.Editor
                     // original clean editor state without discarding authored data.
                     if (!EditorSceneManager.SaveScene(active))
                         throw new InvalidOperationException(
-                            "Unity could not restore the previously clean Soundwell scene after the dirty-state regression.");
+                            "Unity could not restore the previously clean EchoWell scene after the dirty-state regression.");
                 }
             }
         }
@@ -190,15 +190,15 @@ namespace Rpg.Tests.Editor
             // Unity CI can already have an unsaved untitled scene; creating
             // a second additive one throws before reaching the preflight.
             // Exercise the exact decision without editing saved scene state.
-            Assert.DoesNotThrow(() => SoundwellTilemapSetup.RequireCleanEditorScene(true, false, "Clean"));
-            Assert.DoesNotThrow(() => SoundwellTilemapSetup.RequireCleanEditorScene(false, true, "Unloaded"));
+            Assert.DoesNotThrow(() => EchoWellTilemapSetup.RequireCleanEditorScene(true, false, "Clean"));
+            Assert.DoesNotThrow(() => EchoWellTilemapSetup.RequireCleanEditorScene(false, true, "Unloaded"));
             var error = Assert.Throws<InvalidOperationException>(() =>
-                SoundwellTilemapSetup.RequireCleanEditorScene(true, true, "Unsaved scratch"));
+                EchoWellTilemapSetup.RequireCleanEditorScene(true, true, "Unsaved scratch"));
             Assert.That(error.Message, Does.Contain("Unsaved scratch"));
 
             // A correct guard called after creating assets would still leave
             // an orphaned folder; prove the first call precedes first write.
-            string source = File.ReadAllText("Assets/Game/Editor/SoundwellTilemapSetup.cs");
+            string source = File.ReadAllText("Assets/Game/Editor/EchoWellTilemapSetup.cs");
             int guardIndex = source.IndexOf("RefuseDirtyOpenScenes();", StringComparison.Ordinal);
             int firstWrite = source.IndexOf("AssetDatabase.CreateFolder(", StringComparison.Ordinal);
             Assert.That(guardIndex, Is.GreaterThanOrEqualTo(0));
@@ -208,7 +208,7 @@ namespace Rpg.Tests.Editor
         [Test]
         public void SavedTilemapValidationPreservesAnAlreadyLoadedTrialScene()
         {
-            const string trialPath = "Assets/Game/Scenes/SoundwellTrial.unity";
+            const string trialPath = "Assets/Game/Scenes/Sandbox/EchoWellTrial.unity";
             var active = UnityEngine.SceneManagement.SceneManager.GetSceneByPath(trialPath);
             bool openedHere = !active.IsValid() || !active.isLoaded;
             if (openedHere)
@@ -218,10 +218,10 @@ namespace Rpg.Tests.Editor
             {
                 if (wasDirty)
                     Assert.Throws<InvalidOperationException>(
-                        SoundwellTilemapSetup.Validate,
+                        EchoWellTilemapSetup.Validate,
                         "Validation must reject unsaved wall geometry without closing the author's scene.");
                 else
-                    Assert.DoesNotThrow(SoundwellTilemapSetup.Validate);
+                    Assert.DoesNotThrow(EchoWellTilemapSetup.Validate);
 
                 Assert.That(active.IsValid() && active.isLoaded, Is.True,
                     "Read-only Tilemap validation may not close an author's already loaded scene.");
@@ -236,12 +236,12 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
-        public void SoundwellAtlasValidationRemainsExplicitInsteadOfGlobalBuildInterceptor()
+        public void EchoWellAtlasValidationRemainsExplicitInsteadOfGlobalBuildInterceptor()
         {
             // The P0 gate still validates saved atlas dependencies, while
-            // unrelated profiles must not require the Soundwell importer.
-            SoundwellSpriteAtlasSetup.Validate();
-            string setup = File.ReadAllText("Assets/Game/Editor/SoundwellSpriteAtlasSetup.cs");
+            // unrelated profiles must not require the EchoWell importer.
+            EchoWellSpriteAtlasSetup.Validate();
+            string setup = File.ReadAllText("Assets/Game/Editor/EchoWellSpriteAtlasSetup.cs");
             Assert.That(setup, Does.Not.Contain("IPreprocessBuildWithReport"));
             Assert.That(setup, Does.Not.Contain("OnPreprocessBuild("));
         }
@@ -309,22 +309,22 @@ namespace Rpg.Tests.Editor
         {
             // Isolated copies: never mutate the game's cached action asset.
             // A damaged PlayerPrefs entry must not block the real entry UI.
-            const string key = "rpg.soundwell.input.binding-overrides.v1";
+            const string key = "rpg.settings.input-bindings.v1";
             bool hadSetting = PlayerPrefs.HasKey(key);
             string previous = PlayerPrefs.GetString(key, string.Empty);
-            var savedAsset = Resources.Load<InputActionAsset>("Input/SoundwellControls");
+            var savedAsset = Resources.Load<InputActionAsset>("Input/RpgControls");
             Assert.That(savedAsset, Is.Not.Null);
             var broken = UnityEngine.Object.Instantiate(savedAsset);
             var remapped = UnityEngine.Object.Instantiate(savedAsset);
             var restored = UnityEngine.Object.Instantiate(savedAsset);
             try
             {
-                var load = typeof(SoundwellInputAdapter).GetMethod(
+                var load = typeof(RpgInputAdapter).GetMethod(
                     "RestoreSavedBindingOverrides", BindingFlags.NonPublic | BindingFlags.Static);
                 Assert.That(load, Is.Not.Null);
                 PlayerPrefs.SetString(key, "not-json");
                 LogAssert.Expect(UnityEngine.LogType.Warning,
-                    "Soundwell binding overrides are invalid; restored default controls (FormatException).");
+                    "EchoWell binding overrides are invalid; restored default controls (FormatException).");
                 load.Invoke(null, new object[] { broken });
                 Assert.That(PlayerPrefs.HasKey(key), Is.False,
                     "A corrupt local preference must not strand input initialization.");
@@ -366,7 +366,7 @@ namespace Rpg.Tests.Editor
             var visualRoot = new GameObject("M4 hit-priority regression");
             try
             {
-                var visual = visualRoot.AddComponent<SoundwellPlayerVisualAnimation>();
+                var visual = visualRoot.AddComponent<RpgPlayerVisualAnimation>();
                 visual.Initialize();
                 Assert.That(visual.CurrentState, Is.EqualTo("Idle"));
                 visual.PlayAction();
@@ -386,7 +386,7 @@ namespace Rpg.Tests.Editor
                 // Rapid bell/interaction clicks must not keep rewinding the
                 // same animation. Compare its actual deadline so a slow CI
                 // frame cannot turn this into a timing-dependent test.
-                var deadlineField = typeof(SoundwellPlayerVisualAnimation).GetField(
+                var deadlineField = typeof(RpgPlayerVisualAnimation).GetField(
                     "oneShotUntil", BindingFlags.Instance | BindingFlags.NonPublic);
                 Assert.That(deadlineField, Is.Not.Null);
                 float firstDeadline = (float)deadlineField.GetValue(visual);
@@ -414,17 +414,17 @@ namespace Rpg.Tests.Editor
             yield return new EnterPlayMode(expectDomainReload: true);
             yield return AssertFrameworkInitialization();
             // ORK can bring a second EventSystem to the foreground. Keep the
-            // existing Soundwell-owned UGUI input owner, even when the later
+            // existing EchoWell-owned UGUI input owner, even when the later
             // EventSystem claims EventSystem.current during a battle transition.
             var canonical = UnityEngine.Object.FindObjectsByType<EventSystem>()
-                .FirstOrDefault(system => system.name == "Soundwell EventSystem");
+                .FirstOrDefault(system => system.name == "EchoWell EventSystem");
             if (canonical == null)
             {
-                var root = new GameObject("Soundwell EventSystem", typeof(EventSystem),
+                var root = new GameObject("EchoWell EventSystem", typeof(EventSystem),
                     typeof(InputSystemUIInputModule));
                 canonical = root.GetComponent<EventSystem>();
             }
-            Assert.That(SoundwellInputAdapter.EnsureEventSystem(null), Is.SameAs(canonical));
+            Assert.That(RpgInputAdapter.EnsureEventSystem(null), Is.SameAs(canonical));
             var rival = new GameObject("ORK late EventSystem",
                 typeof(EventSystem), typeof(InputSystemUIInputModule))
                 .GetComponent<EventSystem>();
@@ -432,8 +432,8 @@ namespace Rpg.Tests.Editor
             {
                 EventSystem.current = rival;
                 Assert.That(EventSystem.current, Is.SameAs(rival));
-                Assert.That(SoundwellInputAdapter.EnsureEventSystem(null), Is.SameAs(canonical),
-                    "A late ORK UI EventSystem must not replace the Soundwell UI owner.");
+                Assert.That(RpgInputAdapter.EnsureEventSystem(null), Is.SameAs(canonical),
+                    "A late ORK UI EventSystem must not replace the Rpg UI owner.");
                 Assert.That(EventSystem.current, Is.SameAs(canonical));
                 Assert.That(canonical.GetComponent<InputSystemUIInputModule>().enabled, Is.True);
                 Assert.That(rival.enabled, Is.False,
@@ -446,14 +446,14 @@ namespace Rpg.Tests.Editor
             // S00 back/Submit is gamepad A, which can also be read as the
             // Bootstrap entry shortcut in the very same frame. Real UGUI
             // callbacks must not start a trial or reopen the opening twice.
-            var entrance = UnityEngine.Object.FindFirstObjectByType<SoundwellEntrance>();
+            var entrance = UnityEngine.Object.FindFirstObjectByType<RpgTitleEntrance>();
             Assert.That(entrance, Is.Not.Null);
             entrance.OpenPrelude();
             var prelude = entrance.GetComponentInChildren<WhitewaterPrelude>(true);
             Assert.That(prelude, Is.Not.Null);
             prelude.Close();
             Assert.That(entrance.OpenTrial(), Is.Null,
-                "Closing S00 must not trigger a Soundwell trial with the same Submit.");
+                "Closing S00 must not trigger a EchoWell trial with the same Submit.");
             entrance.OpenPrelude();
             yield return null;
             Assert.That(entrance.GetComponentInChildren<WhitewaterPrelude>(true), Is.Null,
@@ -465,56 +465,56 @@ namespace Rpg.Tests.Editor
         }
 
         [UnityTest, Order(30)]
-        public IEnumerator SoundwellAudioMuteSurvivesSceneRerouting()
+        public IEnumerator EchoWellAudioMuteSurvivesSceneRerouting()
         {
-            // M6 regression: switching/reloading the Soundwell scene must
+            // M6 regression: switching/reloading the EchoWell scene must
             // never silently undo an explicit player mute.
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             yield return new EnterPlayMode(expectDomainReload: true);
 
-            var mixer = Resources.Load<AudioMixer>(SoundwellAudioBus.MixerResource);
+            var mixer = Resources.Load<AudioMixer>(RpgAudioBus.MixerResource);
             Assert.That(mixer, Is.Not.Null, "The saved mixer must load in player mode.");
-            bool hadPreference = PlayerPrefs.HasKey(SoundwellAudioBus.MutePreferenceKey);
-            int previousPreference = PlayerPrefs.GetInt(SoundwellAudioBus.MutePreferenceKey, 0);
+            bool hadPreference = PlayerPrefs.HasKey(RpgAudioBus.MutePreferenceKey);
+            int previousPreference = PlayerPrefs.GetInt(RpgAudioBus.MutePreferenceKey, 0);
             var bell = new GameObject("Audio routing test bell").AddComponent<AudioSource>();
             var reloadedBell = new GameObject("Audio routing test bell after reload")
                 .AddComponent<AudioSource>();
             try
             {
-                Assert.That(SoundwellAudioBus.SetMuted(mixer, true), Is.True);
-                Assert.That(SoundwellAudioBus.IsMuted, Is.True);
-                SoundwellAudioBus.Route(bell);
+                Assert.That(RpgAudioBus.SetMuted(mixer, true), Is.True);
+                Assert.That(RpgAudioBus.IsMuted, Is.True);
+                RpgAudioBus.Route(bell);
                 Assert.That(bell.outputAudioMixerGroup, Is.Not.Null);
                 Assert.That(bell.outputAudioMixerGroup.name, Is.EqualTo("SFX"),
                     "Bell audio must route through the SFX bus, not Music or Master.");
                 Assert.That(bell.outputAudioMixerGroup.audioMixer, Is.SameAs(mixer),
-                    "Bell must use the saved Soundwell mixer, not another audio authority.");
+                    "Bell must use the saved EchoWell mixer, not another audio authority.");
 
                 // A scene reload builds a fresh AudioSource; checking the same
                 // component twice would miss a broken new-scene routing path.
-                SoundwellAudioBus.Route(reloadedBell);
+                RpgAudioBus.Route(reloadedBell);
                 Assert.That(reloadedBell.outputAudioMixerGroup,
                     Is.SameAs(bell.outputAudioMixerGroup),
                     "A new scene's bell must inherit the same SFX output.");
-                Assert.That(SoundwellAudioBus.IsMuted, Is.True,
+                Assert.That(RpgAudioBus.IsMuted, Is.True,
                     "Routing another source must not clear persisted mute.");
-                Assert.That(SoundwellAudioBus.TryGetVolume(mixer, out float mutedDb), Is.True);
+                Assert.That(RpgAudioBus.TryGetVolume(mixer, out float mutedDb), Is.True);
                 Assert.That(mutedDb, Is.EqualTo(-80f).Within(0.1f),
                     "Re-routing a new bell must retain player mute.");
 
-                Assert.That(SoundwellAudioBus.SetMuted(mixer, false), Is.True);
-                SoundwellAudioBus.Route(reloadedBell);
-                Assert.That(SoundwellAudioBus.IsMuted, Is.False);
+                Assert.That(RpgAudioBus.SetMuted(mixer, false), Is.True);
+                RpgAudioBus.Route(reloadedBell);
+                Assert.That(RpgAudioBus.IsMuted, Is.False);
                 Assert.That(reloadedBell.outputAudioMixerGroup, Is.SameAs(bell.outputAudioMixerGroup));
-                Assert.That(SoundwellAudioBus.TryGetVolume(mixer, out float audibleDb), Is.True);
+                Assert.That(RpgAudioBus.TryGetVolume(mixer, out float audibleDb), Is.True);
                 Assert.That(audibleDb, Is.EqualTo(0f).Within(0.1f),
                     "Unmuting must survive the next scene's audio hookup.");
             }
             finally
             {
-                SoundwellAudioBus.SetMuted(mixer, previousPreference != 0);
+                RpgAudioBus.SetMuted(mixer, previousPreference != 0);
                 if (!hadPreference)
-                    PlayerPrefs.DeleteKey(SoundwellAudioBus.MutePreferenceKey);
+                    PlayerPrefs.DeleteKey(RpgAudioBus.MutePreferenceKey);
                 PlayerPrefs.Save();
                 UnityEngine.Object.Destroy(bell.gameObject);
                 UnityEngine.Object.Destroy(reloadedBell.gameObject);
@@ -528,10 +528,10 @@ namespace Rpg.Tests.Editor
         {
             // Exercise the missing-resource path without removing the real,
             // saved mixer asset from this checkout.
-            var routeWithMixer = typeof(SoundwellAudioBus).GetMethod(
+            var routeWithMixer = typeof(RpgAudioBus).GetMethod(
                 "RouteWithMixer", BindingFlags.Static | BindingFlags.NonPublic);
             Assert.That(routeWithMixer, Is.Not.Null);
-            string key = SoundwellAudioBus.MutePreferenceKey;
+            string key = RpgAudioBus.MutePreferenceKey;
             bool hadPreference = PlayerPrefs.HasKey(key);
             int oldPreference = PlayerPrefs.GetInt(key, 0);
             var bell = new GameObject("Missing mixer fallback bell").AddComponent<AudioSource>();
@@ -539,12 +539,12 @@ namespace Rpg.Tests.Editor
             {
                 PlayerPrefs.SetInt(key, 1);
                 LogAssert.Expect(UnityEngine.LogType.Error,
-                    "M6 Soundwell AudioMixer asset is missing; using direct AudioSource mute fallback.");
+                    "M6 EchoWell AudioMixer asset is missing; using direct AudioSource mute fallback.");
                 Assert.That(routeWithMixer.Invoke(null, new object[] { bell, null }), Is.EqualTo(false));
                 Assert.That(bell.outputAudioMixerGroup, Is.Null);
                 Assert.That(bell.mute, Is.True,
                     "Missing SFX mixer must not play audio over a saved mute.");
-                Assert.That(SoundwellAudioBus.IsMuted, Is.True);
+                Assert.That(RpgAudioBus.IsMuted, Is.True);
             }
             finally
             {
@@ -563,19 +563,19 @@ namespace Rpg.Tests.Editor
             // If the mixer has not loaded, the failed operation must not
             // overwrite an existing choice. A later scene may still route
             // its bell with that saved preference.
-            string key = SoundwellAudioBus.MutePreferenceKey;
+            string key = RpgAudioBus.MutePreferenceKey;
             bool hadPreference = PlayerPrefs.HasKey(key);
             int originalPreference = PlayerPrefs.GetInt(key, 0);
             try
             {
                 PlayerPrefs.SetInt(key, 1);
-                Assert.That(SoundwellAudioBus.SetMuted(null, false), Is.False);
-                Assert.That(SoundwellAudioBus.IsMuted, Is.True,
+                Assert.That(RpgAudioBus.SetMuted(null, false), Is.False);
+                Assert.That(RpgAudioBus.IsMuted, Is.True,
                     "A failed unmute must not discard the player's saved mute.");
 
                 PlayerPrefs.SetInt(key, 0);
-                Assert.That(SoundwellAudioBus.SetMuted(null, true), Is.False);
-                Assert.That(SoundwellAudioBus.IsMuted, Is.False,
+                Assert.That(RpgAudioBus.SetMuted(null, true), Is.False);
+                Assert.That(RpgAudioBus.IsMuted, Is.False,
                     "A failed mute must not silently persist an unconfirmed change.");
             }
             finally

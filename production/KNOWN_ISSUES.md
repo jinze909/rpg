@@ -106,3 +106,10 @@
 - 修复。标题只剩「开始故事」、音效、语言、存档、读档，焦点导航闭合，默认焦点在「开始故事」。试验场只能经 `SoundwellEntrance.OpenDevTrial()` / `OpenTrial()` 进入：编辑器内可用，独立构建只认精确参数 `-rpg-dev-trial`（`RunPlayerRegression` 统一传入）。阵位对照仍可用 `OrkPartyBridge.SetPreferredFixedFormation` 在代码里切换，BASELINE 中阵位对照仍是待验证假设。火星扫描跳过禁用渲染器且标题可见时不扫；烟雾扫描标题可见时隐藏烟团、不扫。
 - 证据计划。新增 `TitleMenuOffersOnlyStoryAndSettingsInEnglish/InChinese`、`BootstrapTitleKeepsFireAndSmokeDormantAndDevEntryStartsRoleEncounter`、`DevTrialEntryRequiresTheExactCommandLineArgument`；截图 `entry-title-16x9`、`entry-title-portrait`、`entry-title-32x9`。
 - 未做（后续）。① 32:9 下「开始故事」在左列、设置在右列，导航仍按上下环走，空间方向不直观，应为超宽屏补左右导航。② `SoundwellEntrance.ShouldRefreshBindingPrompt` 生产中已无调用，只剩反射测试在用；`FormationPreferenceGamepadSubmitTogglesModeWithoutEnteringTrial` 名称与现行为不符，应一并清理改名并更新收集器名单。③ 已有问题：`RpgLiveChimneyAndBrazierSmokePlumesOverhaul` 防递归只排除自己的烟团，探索场景每个火堆的 `CampfireEmber_*` / `HearthWarmGlow` 都会被登记成烟源，烟团重复叠加并占满 `MaxEmitters`。
+
+## TEST-ORDER-001 · 截图随测试顺序变化（2026-12-07）
+
+- 类型与状态。测试隔离问题，未修。
+- 现象。声井试验场 `trial/14-localized-zh-Hans`（改名前 `soundwell/14-localized-zh-Hans`）的按钮、语言切换和提示框有时带金色描边，有时没有：#2142 的两次运行（`bc6f1e76`、`f57d529b`）有，此前六次 dev 运行和 #2115（`fd6d047f`）没有。两者代码相同，差别在于 #2115 改了测试类名，NUnit 的执行顺序随之变化，前面测试留下的 UI 状态影响了这张截图。
+- 影响。截图对照可能出现与改动无关的差异；更重要的是，某些测试依赖前序测试遗留的静态状态，单独运行时结果可能不同。
+- 下一步。找出金色描边的来源（候选：标题菜单的焦点或描边样式残留），让试验场入口在进入时重置该状态，并加断言。

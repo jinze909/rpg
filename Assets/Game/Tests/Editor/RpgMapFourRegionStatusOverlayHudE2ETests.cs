@@ -1,5 +1,5 @@
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 
 namespace Rpg.Tests.Editor
@@ -8,7 +8,7 @@ namespace Rpg.Tests.Editor
     {
         private static readonly RpgWorldMapId[] FourRegions =
         {
-            RpgWorldMapId.Soundwell,
+            RpgWorldMapId.EchoWell,
             RpgWorldMapId.RedSaltHarbor,
             RpgWorldMapId.WhitewaterCrossing,
             RpgWorldMapId.MineCamp
@@ -25,7 +25,7 @@ namespace Rpg.Tests.Editor
                 driver = root.AddComponent<RpgMapRuntimeDriver>();
 
                 // Warm up one-time UGUI/font and per-region caches before steady-state leak baseline.
-                driver.Initialize(overrideMap: RpgWorldMapId.Soundwell, overrideTileSlices: new Sprite[] { null });
+                driver.Initialize(overrideMap: RpgWorldMapId.EchoWell, overrideTileSlices: new Sprite[] { null });
                 for (int w = 1; w < FourRegions.Length; w++)
                 {
                     Assert.IsTrue(driver.SwitchMap(FourRegions[w]));
@@ -39,7 +39,7 @@ namespace Rpg.Tests.Editor
 
                 int spriteBefore = Resources.FindObjectsOfTypeAll<Sprite>().Length;
 
-                driver.Initialize(overrideMap: RpgWorldMapId.Soundwell, overrideTileSlices: new Sprite[] { null });
+                driver.Initialize(overrideMap: RpgWorldMapId.EchoWell, overrideTileSlices: new Sprite[] { null });
                 hud = new RpgMapStatusOverlayHud(root.transform);
 
                 for (int i = 0; i < FourRegions.Length; i++)

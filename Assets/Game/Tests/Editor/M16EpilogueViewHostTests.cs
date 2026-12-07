@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 
 namespace Rpg.Tests.Editor
@@ -116,22 +116,22 @@ namespace Rpg.Tests.Editor
                 Assert.That(host.ActiveView, Is.SameAs(view));
                 Assert.That(view.PierButton.gameObject.activeSelf, Is.False);
 
-                string endingLanguage = SoundwellUiLocalization.Language;
+                string endingLanguage = RpgUiLocalization.Language;
                 try
                 {
-                    SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                     view.Pager.FinishAll();
                     Assert.That(view.Body.text, Does.Contain("the pier until the wind turns cool"));
                     Assert.That(view.Body.text, Does.Contain("The end."));
                     Assert.That(view.CloseEndingButton.interactable, Is.True);
-                    SoundwellSmokeHost.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(), "m16-ending-pier-en");
-                    SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                    EchoWellSmokeHost.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(), "m16-ending-pier-en");
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                     view.Pager.FinishAll();
                     Assert.That(view.Body.text, Does.Contain("等风凉下来"));
                     Assert.That(view.Body.text, Does.Contain("全剧终"));
-                    SoundwellSmokeHost.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(), "m16-ending-pier-zh");
+                    EchoWellSmokeHost.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(), "m16-ending-pier-zh");
                 }
-                finally { SoundwellUiLocalization.SetLanguage(endingLanguage); }
+                finally { RpgUiLocalization.SetLanguage(endingLanguage); }
 
                 Assert.That(host.TryOpen(), Is.False);
                 view.Pager.FinishAll();
@@ -182,18 +182,18 @@ namespace Rpg.Tests.Editor
                 var view = host.ActiveView;
                 view.ProceedToDeskButton.onClick.Invoke();
                 Assert.That(view.ReadNextLetterButton.interactable, Is.False);
-                string language = SoundwellUiLocalization.Language;
+                string language = RpgUiLocalization.Language;
                 try
                 {
-                    SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                     Assert.That(view.Body.text, Does.Contain("No letters have arrived"));
                     Assert.That(view.Body.text, Does.Not.Contain("letters have been read"));
-                    SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                     Assert.That(view.Body.text, Does.Contain("暂时没有来信"));
                     view.Pager.FinishAll();
-                    SoundwellSmokeHost.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(), "m16-desk-no-mail");
+                    EchoWellSmokeHost.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(), "m16-desk-no-mail");
                 }
-                finally { SoundwellUiLocalization.SetLanguage(language); }
+                finally { RpgUiLocalization.SetLanguage(language); }
                 view.StepOutsideButton.onClick.Invoke();
                 Assert.That(view.Body.text, Does.Not.Contain("沈砾"));
 
@@ -231,12 +231,12 @@ namespace Rpg.Tests.Editor
             SeedM15(values);
             Func<string, int> read = Reader(values);
             Action<string, int> write = (k, v) => values[k] = v;
-            string prevLang = SoundwellUiLocalization.Language;
+            string prevLang = RpgUiLocalization.Language;
             bool atAfternoon = true;
             M16EpilogueHost host = null;
             try
             {
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                 host = new M16EpilogueHost(
                     root.transform, () => atAfternoon, () => true,
                     () => M16RespectAgencyTone.NeutralMixedExperience, read, write);
@@ -264,7 +264,7 @@ namespace Rpg.Tests.Editor
             finally
             {
                 host?.Dispose();
-                SoundwellUiLocalization.SetLanguage(prevLang);
+                RpgUiLocalization.SetLanguage(prevLang);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }

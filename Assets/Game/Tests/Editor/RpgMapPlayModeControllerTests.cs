@@ -2,7 +2,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 using UnityEngine.TestTools;
 
@@ -17,7 +17,7 @@ namespace Rpg.Tests.Editor
             var ctrl = host.AddComponent<RpgMapPlayModeController>();
             try
             {
-                ctrl.Initialize(overrideMap: RpgWorldMapId.Soundwell,
+                ctrl.Initialize(overrideMap: RpgWorldMapId.EchoWell,
                     saveStorage: new RpgMapInMemorySaveSlotStorage(),
                     overrideTileSlices: new Sprite[] { null });
                 var hud = ctrl.ReconPulseHud;
@@ -100,7 +100,7 @@ namespace Rpg.Tests.Editor
             try
             {
                 ctrl.Initialize(
-                    overrideMap: RpgWorldMapId.Soundwell,
+                    overrideMap: RpgWorldMapId.EchoWell,
                     saveStorage: new RpgMapInMemorySaveSlotStorage(),
                     overrideTileSlices: new Sprite[] { null });
 
@@ -148,7 +148,7 @@ namespace Rpg.Tests.Editor
             try
             {
                 ctrl.Initialize(
-                    overrideMap: RpgWorldMapId.Soundwell,
+                    overrideMap: RpgWorldMapId.EchoWell,
                     saveStorage: new RpgMapInMemorySaveSlotStorage(),
                     overrideTileSlices: new Sprite[] { null });
                 var uiRoot = hostGo.transform.Find("MapPlayModeUiRoot");
@@ -193,7 +193,7 @@ namespace Rpg.Tests.Editor
             try
             {
                 ctrl.Initialize(
-                    overrideMap: RpgWorldMapId.Soundwell,
+                    overrideMap: RpgWorldMapId.EchoWell,
                     saveStorage: new RpgMapInMemorySaveSlotStorage(),
                     overrideTileSlices: new Sprite[] { null });
                 var uiRoot = hostGo.transform.Find("MapPlayModeUiRoot");
@@ -205,7 +205,7 @@ namespace Rpg.Tests.Editor
                 // The status rows and the minimap live on the map driver.
                 Transform driver = ctrl.Bootstrapper.Driver.transform;
                 var statusRoot = driver.Find("MapStatusOverlayHud");
-                var mapRoot = driver.Find("RpgMapMinimapHud_" + RpgWorldMapId.Soundwell);
+                var mapRoot = driver.Find("RpgMapMinimapHud_" + RpgWorldMapId.EchoWell);
                 Assert.IsNotNull(statusRoot);
                 Assert.IsNotNull(mapRoot);
                 scalers.Add(statusRoot.GetComponent<UnityEngine.UI.CanvasScaler>());
@@ -286,7 +286,7 @@ namespace Rpg.Tests.Editor
             var ctrl = hostGo.AddComponent<RpgMapPlayModeController>();
             try
             {
-                ctrl.Initialize(overrideMap: RpgWorldMapId.Soundwell,
+                ctrl.Initialize(overrideMap: RpgWorldMapId.EchoWell,
                     saveStorage: new RpgMapInMemorySaveSlotStorage(),
                     overrideTileSlices: new Sprite[] { null });
                 var boot = ctrl.Bootstrapper;
@@ -326,7 +326,7 @@ namespace Rpg.Tests.Editor
             try
             {
                 ctrl.Initialize(
-                    overrideMap: RpgWorldMapId.Soundwell,
+                    overrideMap: RpgWorldMapId.EchoWell,
                     saveStorage: new RpgMapInMemorySaveSlotStorage(),
                     overrideTileSlices: new Sprite[] { null });
 
@@ -346,7 +346,7 @@ namespace Rpg.Tests.Editor
                 Assert.Greater(reward.SaltSilverReward, 0);
                 Assert.Greater(reward.ReputationGain, 0);
                 Assert.AreEqual(reward.SaltSilverReward, ctrl.Bootstrapper.Driver.Facade.BountyAndSupply.SaltSilverBalance);
-                Assert.AreEqual(reward.ReputationGain, ctrl.CampHaven.Reputation.GetPoints(RpgWorldMapId.Soundwell));
+                Assert.AreEqual(reward.ReputationGain, ctrl.CampHaven.Reputation.GetPoints(RpgWorldMapId.EchoWell));
                 Assert.IsTrue(ctrl.LastDangerVictoryBannerZh.Contains("破锁精通"));
 
                 // Production entry omits explicit store delegates; first clear and loot must still persist.
@@ -360,7 +360,7 @@ namespace Rpg.Tests.Editor
 
                 string saved = ctrl.Bootstrapper.ExportSaveJson();
                 using (var restored = new RpgMapSceneBootstrapper(
-                    initialMapId: RpgWorldMapId.Soundwell,
+                    initialMapId: RpgWorldMapId.EchoWell,
                     overrideTileSlices: new Sprite[] { null }))
                 {
                     Assert.IsTrue(restored.TryImportSaveJson(saved, out string error), error);
@@ -368,7 +368,7 @@ namespace Rpg.Tests.Editor
                     Assert.AreEqual(reward.BonusSupplyQuantity,
                         restored.Driver.Facade.BountyAndSupply.GetOwnedSupplyCount(reward.BonusSupplyId));
                     var preview = RpgMapDangerVictoryRewardService.PreviewVictoryReward(
-                        RpgWorldMapId.Soundwell, encounter.MarkerId, false,
+                        RpgWorldMapId.EchoWell, encounter.MarkerId, false,
                         key => restored.Store.TryGetValue(key, out int value) ? value : 0);
                     Assert.IsFalse(preview.IsFirstClear);
                     Assert.AreEqual(0, preview.BonusSupplyQuantity);
@@ -392,7 +392,7 @@ namespace Rpg.Tests.Editor
             var ctrl = hostGo.AddComponent<RpgMapPlayModeController>();
             try
             {
-                ctrl.Initialize(overrideMap: RpgWorldMapId.Soundwell,
+                ctrl.Initialize(overrideMap: RpgWorldMapId.EchoWell,
                     saveStorage: new RpgMapInMemorySaveSlotStorage(),
                     overrideTileSlices: new Sprite[] { null });
                 var ui = hostGo.transform.Find("MapPlayModeUiRoot");
@@ -412,7 +412,7 @@ namespace Rpg.Tests.Editor
                 Assert.AreEqual(RpgCampSupplyPurchaseStatus.Succeeded, shop.TryPurchaseSupply("lamp_oil", 2));
                 ctrl.ProcessInputFrame(new RpgMapInputFrame { RequestedSupplySlotIndex = 3 }, 0.1f);
                 Assert.AreEqual(1, shop.GetOwnedSupplyCount("lamp_oil"));
-                Font expectedFont = Resources.Load<Font>("Soundwell/Fonts/SoundwellChinese");
+                Font expectedFont = Resources.Load<Font>("Fonts/RpgCjk");
                 Assert.IsNotNull(expectedFont, "The pinned OFL font must be imported.");
                 foreach (var label in supply.GetComponentsInChildren<UnityEngine.UI.Text>(true))
                 {
@@ -426,7 +426,7 @@ namespace Rpg.Tests.Editor
                 }
                 yield return null;
                 Canvas.ForceUpdateCanvases();
-                SoundwellSmokeHost.CaptureStoryCanvas(supply.GetComponentInParent<Canvas>(),
+                EchoWellSmokeHost.CaptureStoryCanvas(supply.GetComponentInParent<Canvas>(),
                     "map-live-supply-hotbar-active");
 
                 // The real Atlas hotkey and actual Runtime EventSystem must
@@ -455,7 +455,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(rebuilt, Is.Not.SameAs(first));
                 Assert.That(rebuilt.transform.parent.name, Is.EqualTo(route));
                 Assert.That(rebuilt.GetComponent<UnityEngine.UI.Button>().IsInteractable(), Is.True);
-                Assert.That(facade.CurrentMapId, Is.EqualTo(RpgWorldMapId.Soundwell));
+                Assert.That(facade.CurrentMapId, Is.EqualTo(RpgWorldMapId.EchoWell));
                 Assert.That(facade.Atmosphere.TimeOfDayMinutes, Is.EqualTo(minutes));
                 Assert.That(atlas.LastCampSaveJson, Is.Empty);
 
@@ -505,7 +505,7 @@ namespace Rpg.Tests.Editor
             try
             {
                 ctrl.Initialize(
-                    overrideMap: RpgWorldMapId.Soundwell,
+                    overrideMap: RpgWorldMapId.EchoWell,
                     saveStorage: new RpgMapInMemorySaveSlotStorage(),
                     overrideTileSlices: new Sprite[] { null });
 
@@ -558,7 +558,7 @@ namespace Rpg.Tests.Editor
                 Assert.IsTrue(ctrl.SupplyHotbarHud.ActiveBuffsText.Contains("灯油照明"));
 
                 RpgMapExpeditionDigest digest = ctrl.BuildExpeditionDigest();
-                Assert.AreEqual(RpgWorldMapId.Soundwell, digest.MapId);
+                Assert.AreEqual(RpgWorldMapId.EchoWell, digest.MapId);
                 Assert.AreEqual(78, digest.SaltSilverBalance);
                 Assert.IsTrue(digest.FormattedDigestZh.Contains("灯油照明"));
             }
@@ -585,11 +585,11 @@ namespace Rpg.Tests.Editor
         {
             var root = new GameObject("Map quick save failure");
             var ctrl = root.AddComponent<RpgMapPlayModeController>();
-            string language = SoundwellUiLocalization.Language;
+            string language = RpgUiLocalization.Language;
             try
             {
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
-                ctrl.Initialize(overrideMap: RpgWorldMapId.Soundwell,
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                ctrl.Initialize(overrideMap: RpgWorldMapId.EchoWell,
                     saveStorage: new WriteBlockedSaveStorage(), overrideTileSlices: new Sprite[] { null });
                 ctrl.ProcessInputFrame(new RpgMapInputFrame { QuickAutoSavePressed = true }, 0f);
                 Assert.That(ctrl.SaveSlotManager.InspectSlot(RpgMapSaveSlotId.AutoSave).IsOccupied, Is.False);
@@ -597,12 +597,12 @@ namespace Rpg.Tests.Editor
                 Assert.That(notice, Is.Not.Null);
                 Assert.That(notice.GetComponentInChildren<UnityEngine.UI.Text>().text,
                     Is.EqualTo("Quick save failed. Try again."));
-                SoundwellSmokeHost.CaptureStoryCanvas(notice.GetComponent<Canvas>(), "world-map-quick-save-failed");
+                EchoWellSmokeHost.CaptureStoryCanvas(notice.GetComponent<Canvas>(), "world-map-quick-save-failed");
             }
             finally
             {
                 ctrl.Shutdown();
-                SoundwellUiLocalization.SetLanguage(language);
+                RpgUiLocalization.SetLanguage(language);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }
@@ -616,7 +616,7 @@ namespace Rpg.Tests.Editor
             {
                 // Warm up one-time UGUI/font caches before steady-state leak baseline.
                 ctrl.Initialize(
-                    overrideMap: RpgWorldMapId.Soundwell,
+                    overrideMap: RpgWorldMapId.EchoWell,
                     saveStorage: new RpgMapInMemorySaveSlotStorage(),
                     overrideTileSlices: new Sprite[] { null });
                 ctrl.ProcessInputFrame(new RpgMapInputFrame
@@ -631,7 +631,7 @@ namespace Rpg.Tests.Editor
                 var storage = new RpgMapInMemorySaveSlotStorage();
                 DateTime fixedUtc = new DateTime(2026, 11, 23, 19, 10, 0, DateTimeKind.Utc);
                 ctrl.Initialize(
-                    overrideMap: RpgWorldMapId.Soundwell,
+                    overrideMap: RpgWorldMapId.EchoWell,
                     saveStorage: storage,
                     utcNowProvider: () => fixedUtc,
                     overrideTileSlices: new Sprite[] { null });
@@ -643,7 +643,7 @@ namespace Rpg.Tests.Editor
                 Assert.IsNotNull(ctrl.SupplyHotbarHud);
 
                 // Weather advisory HUD badge updates live on atmosphere change.
-                ctrl.Bootstrapper.Driver.Facade.Atmosphere.SetWeather(RpgWorldMapId.Soundwell, RpgMapWeatherKind.GaleStorm);
+                ctrl.Bootstrapper.Driver.Facade.Atmosphere.SetWeather(RpgWorldMapId.EchoWell, RpgMapWeatherKind.GaleStorm);
                 ctrl.ProcessInputFrame(new RpgMapInputFrame(), 0.05f);
                 Assert.AreEqual(RpgMapTravelRiskLevel.Hazardous, ctrl.WeatherAdvisoryHud.LastRiskLevel);
                 Assert.IsTrue(ctrl.WeatherAdvisoryHud.LastRecommendCampfireRest);
@@ -728,18 +728,18 @@ namespace Rpg.Tests.Editor
                         noticeCorners[2].y <= corners[0].y;
                     Assert.That(separated, Is.True, "The save notice must not cover " + hudName);
                 }
-                string savedLanguage = SoundwellUiLocalization.Language;
+                string savedLanguage = RpgUiLocalization.Language;
                 try
                 {
-                    SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                     ctrl.ProcessInputFrame(default, 0f);
                     Assert.That(notice.GetComponentInChildren<UnityEngine.UI.Text>().text, Is.EqualTo("Quick save complete"));
-                    SoundwellSmokeHost.CaptureStoryCanvas(notice.GetComponent<Canvas>(), "world-map-quick-save-confirmed");
-                    SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                    EchoWellSmokeHost.CaptureStoryCanvas(notice.GetComponent<Canvas>(), "world-map-quick-save-confirmed");
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                     ctrl.ProcessInputFrame(default, 0f);
                     Assert.That(notice.GetComponentInChildren<UnityEngine.UI.Text>().text, Is.EqualTo("已完成快速存档"));
                 }
-                finally { SoundwellUiLocalization.SetLanguage(savedLanguage); }
+                finally { RpgUiLocalization.SetLanguage(savedLanguage); }
                 ctrl.ProcessInputFrame(default, 3.1f);
                 Assert.That(notice.activeSelf, Is.False, "The acknowledgement clears without another key press.");
 

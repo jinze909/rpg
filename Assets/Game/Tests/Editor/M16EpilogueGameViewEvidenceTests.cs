@@ -3,7 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 using UnityEngine.TestTools;
 using UnityEngine.UI;
@@ -24,7 +24,7 @@ namespace Rpg.Tests.Editor
 
         private static IEnumerator CaptureSavedSteleViews()
         {
-            string previousLanguage = SoundwellUiLocalization.Language;
+            string previousLanguage = RpgUiLocalization.Language;
             var values = new Dictionary<string, int>();
             var root = new GameObject("M16 evening stele evidence");
             M16EpilogueHost host = null;
@@ -32,7 +32,7 @@ namespace Rpg.Tests.Editor
             {
                 M16EpilogueLettersViewTests.SeedM15WithCompletedRC01AndST02(values,
                     inscription: M15SteleInscription.AddReturnedAliveLine);
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 host = new M16EpilogueHost(root.transform, () => true, () => true,
                     () => M16RespectAgencyTone.RespectedOthersChoices,
                     key => values.TryGetValue(key, out int value) ? value : 0,
@@ -51,21 +51,21 @@ namespace Rpg.Tests.Editor
                     .Single(item => item.gameObject.name == "M16 epilogue canvas");
                 CaptureStelePage(view.Pager, canvas, "他们活着回来了", "m16-evening-saved-stele-zh");
 
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                 yield return null;
                 CaptureStelePage(view.Pager, canvas, "They came back alive", "m16-evening-saved-stele-en");
             }
             finally
             {
                 host?.Dispose();
-                SoundwellUiLocalization.SetLanguage(previousLanguage);
+                RpgUiLocalization.SetLanguage(previousLanguage);
                 UnityEngine.Object.Destroy(root);
             }
 
             yield return null;
         }
 
-        private static void CaptureStelePage(SoundwellDialoguePager pager, Canvas canvas, string line, string file)
+        private static void CaptureStelePage(RpgDialoguePager pager, Canvas canvas, string line, string file)
         {
             pager.RevealPage();
             while (!pager.CurrentPage.Contains(line) && pager.HasMorePages)
@@ -74,12 +74,12 @@ namespace Rpg.Tests.Editor
                 pager.RevealPage();
             }
             Assert.That(pager.PageText.text, Does.Contain(line));
-            SoundwellSmokeHost.CaptureStoryCanvas(canvas, file);
+            EchoWellSmokeHost.CaptureStoryCanvas(canvas, file);
         }
 
         private static IEnumerator CaptureDeskLetterViews()
         {
-            string previousLanguage = SoundwellUiLocalization.Language;
+            string previousLanguage = RpgUiLocalization.Language;
             var values = new Dictionary<string, int>();
             var root = new GameObject("M16 epilogue visual evidence root");
             M16EpilogueHost host = null;
@@ -90,7 +90,7 @@ namespace Rpg.Tests.Editor
                     values.TryGetValue(key, out int value) ? value : 0;
                 Action<string, int> write = (key, value) => values[key] = value;
 
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 host = new M16EpilogueHost(
                     root.transform,
                     () => true,
@@ -113,24 +113,24 @@ namespace Rpg.Tests.Editor
                     "The desk must name the next actually delivered letter before it is opened.");
                 Canvas canvas = root.GetComponentsInChildren<Canvas>(true)
                     .Single(item => item.gameObject.name == "M16 epilogue canvas");
-                SoundwellSmokeHost.CaptureStoryCanvas(canvas, "m16-desk-letter-next-zh");
+                EchoWellSmokeHost.CaptureStoryCanvas(canvas, "m16-desk-letter-next-zh");
 
                 view.Pager.FinishAll();
                 view.ReadNextLetterButton.onClick.Invoke();
                 yield return null;
                 Assert.That(view.Body.text, Does.Contain("砚叔来信"));
-                SoundwellSmokeHost.CaptureStoryCanvas(canvas, "m16-desk-letter-rc01-zh");
+                EchoWellSmokeHost.CaptureStoryCanvas(canvas, "m16-desk-letter-rc01-zh");
 
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                 yield return null;
                 Assert.That(view.Body.text, Does.Contain("letter from Chen Yan"));
                 Assert.That(nextLetterLabel.text, Does.Contain("River Lanterns"));
-                SoundwellSmokeHost.CaptureStoryCanvas(canvas, "m16-desk-letter-rc01-en");
+                EchoWellSmokeHost.CaptureStoryCanvas(canvas, "m16-desk-letter-rc01-en");
             }
             finally
             {
                 host?.Dispose();
-                SoundwellUiLocalization.SetLanguage(previousLanguage);
+                RpgUiLocalization.SetLanguage(previousLanguage);
                 if (root != null)
                     UnityEngine.Object.Destroy(root);
             }

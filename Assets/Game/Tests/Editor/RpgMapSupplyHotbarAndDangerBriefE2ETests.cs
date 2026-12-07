@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 
 namespace Rpg.Tests.Editor
@@ -16,7 +16,7 @@ namespace Rpg.Tests.Editor
             {
                 // Warm up one-time UGUI/font caches before steady-state leak baseline.
                 using (var warmupBoot = new RpgMapSceneBootstrapper(
-                    initialMapId: RpgWorldMapId.Soundwell,
+                    initialMapId: RpgWorldMapId.EchoWell,
                     overrideTileSlices: new Sprite[] { null }))
                 using (var warmupHotbar = new RpgMapFieldSupplyHotbarHud(root.transform, warmupBoot))
                 using (var warmupDanger = new RpgMapDangerTacticalBriefHudPanel(root.transform, warmupBoot))
@@ -41,7 +41,7 @@ namespace Rpg.Tests.Editor
                 var useSvc = new RpgMapFieldSupplyUseService(read, write);
 
                 using (var boot = new RpgMapSceneBootstrapper(
-                    initialMapId: RpgWorldMapId.Soundwell,
+                    initialMapId: RpgWorldMapId.EchoWell,
                     overrideTileSlices: new Sprite[] { null }))
                 using (var hotbar = new RpgMapFieldSupplyHotbarHud(root.transform, boot, useSvc))
                 using (var dangerPanel = new RpgMapDangerTacticalBriefHudPanel(root.transform, boot, read))
@@ -77,7 +77,7 @@ namespace Rpg.Tests.Editor
                     string nearestId = dangerPanel.LastBrief.NearestUnclearedZone.MarkerId;
                     var campHaven = new RpgMapCampHavenService(read, write);
                     RpgMapDangerVictoryReward granted = RpgMapDangerVictoryRewardService.GrantVictoryReward(
-                        boot, campHaven, RpgWorldMapId.Soundwell, nearestId, lockBreakAchieved: true, read, write);
+                        boot, campHaven, RpgWorldMapId.EchoWell, nearestId, lockBreakAchieved: true, read, write);
                     Assert.IsTrue(granted.IsFirstClear);
 
                     Assert.IsTrue(dangerPanel.TryClickRefresh(15f));

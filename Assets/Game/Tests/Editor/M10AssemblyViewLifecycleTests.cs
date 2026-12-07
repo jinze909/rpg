@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 
 namespace Rpg.Tests.Editor
@@ -74,11 +74,11 @@ namespace Rpg.Tests.Editor
         public void ChineseAssemblyUsesCanonicalJingwanAndYiLeiNames()
         {
             var root = new GameObject("M10 canonical names");
-            string savedLanguage = SoundwellUiLocalization.Language;
+            string savedLanguage = RpgUiLocalization.Language;
             M10AssemblyView view = null;
             try
             {
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 var session = CreateVerifiedSession();
                 view = new M10AssemblyView(root.transform, session,
                     () => true, () => true, () => false, () => false, () => { });
@@ -98,14 +98,14 @@ namespace Rpg.Tests.Editor
                 Assert.That(view.Body.text, Does.Contain("镜湾"));
                 Assert.That(view.Body.text, Does.Not.Contain("靖湾"));
 
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                 Assert.That(view.Body.text, Does.Contain("Jingwan"));
                 Assert.That(session.Phase, Is.EqualTo(M10AssemblyPhase.BellTowerTurn));
             }
             finally
             {
                 view?.Dispose();
-                SoundwellUiLocalization.SetLanguage(savedLanguage);
+                RpgUiLocalization.SetLanguage(savedLanguage);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }
@@ -114,11 +114,11 @@ namespace Rpg.Tests.Editor
         public void DestroyingCoreChildControlDetachesLocaleAndBlocksClicks()
         {
             var root = new GameObject("M10 view partial teardown");
-            string savedLanguage = SoundwellUiLocalization.Language;
+            string savedLanguage = RpgUiLocalization.Language;
             M10AssemblyView view = null;
             try
             {
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                 var session = CreateVerifiedSession();
                 int commits = 0;
 
@@ -134,7 +134,7 @@ namespace Rpg.Tests.Editor
                 Assert.DoesNotThrow(() => view.ObserveNoticeButton.onClick.Invoke());
                 Assert.That(session.Phase, Is.EqualTo(M10AssemblyPhase.NoticeAndArrival));
                 Assert.DoesNotThrow(() =>
-                    SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese));
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese));
                 Assert.DoesNotThrow(() => view.Refresh());
                 Assert.DoesNotThrow(() => view.LayoutForViewportAspect(16f / 9f));
                 Assert.DoesNotThrow(() => view.Dispose());
@@ -143,7 +143,7 @@ namespace Rpg.Tests.Editor
             finally
             {
                 view?.Dispose();
-                SoundwellUiLocalization.SetLanguage(savedLanguage);
+                RpgUiLocalization.SetLanguage(savedLanguage);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }
@@ -295,11 +295,11 @@ namespace Rpg.Tests.Editor
         public void ThrowingOnCommitAfterDisposingViewDoesNotResurrectView()
         {
             var root = new GameObject("M10 view dispose-then-throw");
-            string savedLanguage = SoundwellUiLocalization.Language;
+            string savedLanguage = RpgUiLocalization.Language;
             M10AssemblyView view = null;
             try
             {
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                 var session = CreateVerifiedSession();
 
                 view = new M10AssemblyView(
@@ -316,12 +316,12 @@ namespace Rpg.Tests.Editor
                 Assert.That(view.IsDisposed, Is.True);
                 Assert.DoesNotThrow(() => view.Refresh());
                 Assert.DoesNotThrow(() =>
-                    SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese));
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese));
             }
             finally
             {
                 view?.Dispose();
-                SoundwellUiLocalization.SetLanguage(savedLanguage);
+                RpgUiLocalization.SetLanguage(savedLanguage);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }

@@ -1,6 +1,6 @@
 using System;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -15,8 +15,8 @@ namespace Rpg.Tests.Editor
         [SetUp]
         public void SetUp()
         {
-            previousLanguage = SoundwellUiLocalization.Language;
-            SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+            previousLanguage = RpgUiLocalization.Language;
+            RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
             root = new GameObject("M02 Qi Que night test");
         }
 
@@ -26,7 +26,7 @@ namespace Rpg.Tests.Editor
             view?.Dispose();
             if (root != null)
                 UnityEngine.Object.DestroyImmediate(root);
-            SoundwellUiLocalization.SetLanguage(previousLanguage);
+            RpgUiLocalization.SetLanguage(previousLanguage);
         }
 
         [Test]
@@ -97,7 +97,7 @@ namespace Rpg.Tests.Editor
         {
             int completed = 0;
             view = new M02QiQueNightView(root.transform, false, () => completed++);
-            SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+            RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
             view.ProgressButton.onClick.Invoke();
             Assert.That(view.Night.Stage, Is.EqualTo(M02QiQueNightStage.OfferingCake));
             Assert.That(view.Dialogue.text, Does.Not.Contain("韩峤"));
@@ -150,7 +150,7 @@ namespace Rpg.Tests.Editor
                     var warehouse = new GameObject("Destroyed Qi Que warehouse");
                     try
                     {
-                        SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                        RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                         int persisted = 0;
                         view = new M02QiQueNightView(warehouse.transform, debtKnown,
                             () => persisted++);
@@ -161,14 +161,14 @@ namespace Rpg.Tests.Editor
 
                         if (layoutFirst)
                             Assert.DoesNotThrow(() => view.LayoutForViewportAspect(9f / 16f));
-                        Assert.DoesNotThrow(() => SoundwellUiLocalization.SetLanguage(
-                            SoundwellUiLocalization.Chinese));
+                        Assert.DoesNotThrow(() => RpgUiLocalization.SetLanguage(
+                            RpgUiLocalization.Chinese));
                         Assert.DoesNotThrow(() => view.LayoutForViewportAspect(32f / 9f));
                         Assert.DoesNotThrow(() => view.Refresh());
                         Assert.DoesNotThrow(() => view.Dispose());
                         Assert.DoesNotThrow(() => view.Dispose());
-                        Assert.DoesNotThrow(() => SoundwellUiLocalization.SetLanguage(
-                            SoundwellUiLocalization.English));
+                        Assert.DoesNotThrow(() => RpgUiLocalization.SetLanguage(
+                            RpgUiLocalization.English));
                         Assert.That(view.Night.Stage,
                             Is.EqualTo(M02QiQueNightStage.AtWarehouse));
                         Assert.That(view.Night.DebtAlreadyKnown, Is.EqualTo(debtKnown));
@@ -193,7 +193,7 @@ namespace Rpg.Tests.Editor
             view.ProgressButton.onClick.Invoke();
             view.Dispose();
             view.ProgressButton.onClick.Invoke();
-            SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+            RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
             Assert.That(calls, Is.Zero);
         }
     }

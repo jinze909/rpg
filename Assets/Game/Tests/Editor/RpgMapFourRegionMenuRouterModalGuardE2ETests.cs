@@ -1,5 +1,5 @@
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 
 namespace Rpg.Tests.Editor
@@ -15,7 +15,7 @@ namespace Rpg.Tests.Editor
             try
             {
                 warmupCtrl.Initialize(
-                    overrideMap: RpgWorldMapId.Soundwell,
+                    overrideMap: RpgWorldMapId.EchoWell,
                     saveStorage: new RpgMapInMemorySaveSlotStorage(),
                     overrideTileSlices: new Sprite[] { null });
                 warmupCtrl.MenuRouter.OpenModal(RpgMapModalKind.WorldAtlas);
@@ -34,7 +34,7 @@ namespace Rpg.Tests.Editor
 
             RpgWorldMapId[] regions =
             {
-                RpgWorldMapId.Soundwell,
+                RpgWorldMapId.EchoWell,
                 RpgWorldMapId.RedSaltHarbor,
                 RpgWorldMapId.WhitewaterCrossing,
                 RpgWorldMapId.MineCamp

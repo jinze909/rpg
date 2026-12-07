@@ -1,5 +1,5 @@
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -14,8 +14,8 @@ namespace Rpg.Tests.Editor
         [SetUp]
         public void SetUp()
         {
-            previousLanguage = SoundwellUiLocalization.Language;
-            SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+            previousLanguage = RpgUiLocalization.Language;
+            RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
             host = new GameObject("TestPartyVitalsRibbonDirector");
             director = host.AddComponent<RpgPartyVitalsRibbonDirector>();
         }
@@ -33,8 +33,8 @@ namespace Rpg.Tests.Editor
                 Object.DestroyImmediate(host);
             }
 
-            SoundwellUiLocalization.SetLanguage(
-                string.IsNullOrEmpty(previousLanguage) ? SoundwellUiLocalization.Chinese : previousLanguage);
+            RpgUiLocalization.SetLanguage(
+                string.IsNullOrEmpty(previousLanguage) ? RpgUiLocalization.Chinese : previousLanguage);
         }
 
         [Test]
@@ -74,7 +74,7 @@ namespace Rpg.Tests.Editor
         [Test]
         public void Labels_RespectSingleInterfaceLanguageWithoutMixing()
         {
-            SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+            RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
             director.SetVitals(75, 100, 22, 40);
             director.AdvanceSimulation(0.02f, 1280f, 720f);
 
@@ -84,7 +84,7 @@ namespace Rpg.Tests.Editor
             Assert.That(director.ResonanceLabelText, Does.Contain("共鸣 22/40"));
             Assert.That(director.ResonanceLabelText, Does.Not.Contain("RES"));
 
-            SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+            RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
             director.AdvanceSimulation(0.02f, 1280f, 720f);
 
             Assert.That(director.ActorLabelText, Is.EqualTo("Lin Chao"));

@@ -61,7 +61,7 @@ def context_for(root, env):
         # The same SHA also pins packages, test source, wrapper, collector and
         # Docker digest/runner/test-filter declarations in the hashed workflows.
         "expected_tests": sorted(expected_tests_for(mode,
-            (root / "Assets/Game/Scenes/SoundwellTrial.unity").is_file(), root)),
+            (root / "Assets/Game/Scenes/Sandbox/EchoWellTrial.unity").is_file(), root)),
     }
 
 

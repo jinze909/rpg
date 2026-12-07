@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 
 namespace Rpg.Tests.Editor
@@ -77,7 +77,7 @@ namespace Rpg.Tests.Editor
             };
             RpgWorldMapId[] sequence =
             {
-                RpgWorldMapId.Soundwell,
+                RpgWorldMapId.EchoWell,
                 RpgWorldMapId.RedSaltHarbor,
                 RpgWorldMapId.WhitewaterCrossing,
                 RpgWorldMapId.MineCamp
@@ -109,9 +109,9 @@ namespace Rpg.Tests.Editor
                     }
                 }
 
-                // Clone latest MineCamp save (Slot1) into Slot3, switch back to Soundwell, and restore from Slot3.
+                // Clone latest MineCamp save (Slot1) into Slot3, switch back to EchoWell, and restore from Slot3.
                 Assert.IsTrue(manager.TryCopySlot(RpgMapSaveSlotId.Slot1, RpgMapSaveSlotId.Slot3, out string copyErr), copyErr);
-                Assert.IsTrue(boot.SwitchMap(RpgWorldMapId.Soundwell));
+                Assert.IsTrue(boot.SwitchMap(RpgWorldMapId.EchoWell));
                 Assert.IsTrue(manager.TryLoadSlot(boot, RpgMapSaveSlotId.Slot3, out _, out string loadErr), loadErr);
                 Assert.AreEqual(RpgWorldMapId.MineCamp, boot.Driver.Facade.CurrentMapId);
                 Assert.AreEqual(latestMineCampSilver, boot.Driver.Facade.BountyAndSupply.SaltSilverBalance);

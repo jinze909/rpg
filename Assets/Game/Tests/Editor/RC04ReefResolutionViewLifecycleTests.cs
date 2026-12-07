@@ -1,6 +1,6 @@
 using System;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 
 namespace Rpg.Tests.Editor
@@ -101,11 +101,11 @@ namespace Rpg.Tests.Editor
         public void PartialChildTeardownDisposesViewAndBlocksChoiceLayoutAndLocaleRefresh()
         {
             var root = new GameObject("RC04 resolution partial teardown");
-            string previousLanguage = SoundwellUiLocalization.Language;
+            string previousLanguage = RpgUiLocalization.Language;
             RC04ReefResolutionView view = null;
             try
             {
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 RC04DingYueReefSession session = AfterListening();
                 int calls = 0;
                 view = new RC04ReefResolutionView(
@@ -122,12 +122,12 @@ namespace Rpg.Tests.Editor
                 Assert.That(view.Panel == null, Is.True);
 
                 Assert.DoesNotThrow(() => view.LayoutForViewportAspect(16f / 9f));
-                Assert.DoesNotThrow(() => SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English));
+                Assert.DoesNotThrow(() => RpgUiLocalization.SetLanguage(RpgUiLocalization.English));
             }
             finally
             {
                 view?.Dispose();
-                SoundwellUiLocalization.SetLanguage(previousLanguage);
+                RpgUiLocalization.SetLanguage(previousLanguage);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }

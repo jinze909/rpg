@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 
 namespace Rpg.Tests.Editor
@@ -46,19 +46,19 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
-        public void SoundwellLargeMapMeets4xRpgScaleAndEnforcesIronGateConnectivity()
+        public void EchoWellLargeMapMeets4xRpgScaleAndEnforcesIronGateConnectivity()
         {
-            SoundwellLargeMapLayout map = SoundwellLargeMapLayout.Build();
+            EchoWellLargeMapLayout map = EchoWellLargeMapLayout.Build();
 
-            Assert.That(map.Width, Is.GreaterThanOrEqualTo(RpgWorldMapScale.SoundwellMinWidth));
-            Assert.That(map.Height, Is.GreaterThanOrEqualTo(RpgWorldMapScale.SoundwellMinHeight));
+            Assert.That(map.Width, Is.GreaterThanOrEqualTo(RpgWorldMapScale.EchoWellMinWidth));
+            Assert.That(map.Height, Is.GreaterThanOrEqualTo(RpgWorldMapScale.EchoWellMinHeight));
             Assert.That(map.Width / RpgWorldMapScale.LogicalScreenTilesX, Is.GreaterThanOrEqualTo(4.5f));
             Assert.That(map.Height / RpgWorldMapScale.LogicalScreenTilesY, Is.GreaterThanOrEqualTo(5.0f));
             Assert.That(map.Zones.Count, Is.EqualTo(6));
             Assert.That(map.PointLights.Count, Is.GreaterThanOrEqualTo(4));
 
             var beforeGate = FloodFill(map.Width, map.Height, map.PlayerSpawn,
-                (x, y) => SoundwellLargeMapLayout.IsWalkable(map.Tiles[x, y], gateOpen: false));
+                (x, y) => EchoWellLargeMapLayout.IsWalkable(map.Tiles[x, y], gateOpen: false));
             Assert.That(beforeGate.Contains(map.BronzeBellTile), Is.True);
             Assert.That(beforeGate.Contains(map.WetClothTile), Is.True);
             Assert.That(beforeGate.Contains(map.GateLeverTile), Is.True);
@@ -68,7 +68,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(beforeGate.Contains(wp), Is.True, "Patrol waypoint must be walkable.");
 
             var afterGate = FloodFill(map.Width, map.Height, map.PlayerSpawn,
-                (x, y) => SoundwellLargeMapLayout.IsWalkable(map.Tiles[x, y], gateOpen: true));
+                (x, y) => EchoWellLargeMapLayout.IsWalkable(map.Tiles[x, y], gateOpen: true));
             Assert.That(afterGate.Contains(map.ExtractionTile), Is.True,
                 "Opening the iron gate must connect the extraction hall.");
         }

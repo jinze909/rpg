@@ -1,5 +1,5 @@
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -14,8 +14,8 @@ namespace Rpg.Tests.Editor
         [SetUp]
         public void SetUp()
         {
-            _previousLanguage = SoundwellUiLocalization.Language;
-            SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+            _previousLanguage = RpgUiLocalization.Language;
+            RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
             _host = new GameObject("ChapterTitleCardTestHost");
             _director = _host.AddComponent<RpgChapterTitleCardDirector>();
         }
@@ -33,14 +33,14 @@ namespace Rpg.Tests.Editor
                 UnityEngine.Object.DestroyImmediate(_host);
             }
 
-            SoundwellUiLocalization.SetLanguage(
-                string.IsNullOrEmpty(_previousLanguage) ? SoundwellUiLocalization.Chinese : _previousLanguage);
+            RpgUiLocalization.SetLanguage(
+                string.IsNullOrEmpty(_previousLanguage) ? RpgUiLocalization.Chinese : _previousLanguage);
         }
 
         [Test]
         public void ShowChapterCard_BuildsNonBlockingRootOverlayWithPointFilteredSeal()
         {
-            _director.ShowChapterCard(ChapterTitleCardKind.BellridgeSoundwell);
+            _director.ShowChapterCard(ChapterTitleCardKind.BellridgeEchoWell);
             _director.StepCard(0.20f, 1280f);
             _director.StepCard(0.15f, 1280f);
 
@@ -66,16 +66,16 @@ namespace Rpg.Tests.Editor
         [Test]
         public void ChapterCopy_FollowsSingleInterfaceLanguageWithoutMixing()
         {
-            SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
-            _director.ShowChapterCard(ChapterTitleCardKind.BellridgeSoundwell);
+            RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+            _director.ShowChapterCard(ChapterTitleCardKind.BellridgeEchoWell);
             _director.StepCard(0.15f, 1280f);
             Assert.That(_director.ActLabelText, Is.EqualTo("第一章"));
             Assert.That(_director.TitleLabelText, Is.EqualTo("钟岭声井"));
 
-            SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+            RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
             _director.StepCard(0.05f, 1280f);
             Assert.That(_director.ActLabelText, Is.EqualTo("CHAPTER I"));
-            Assert.That(_director.TitleLabelText, Is.EqualTo("Bellridge Soundwell"));
+            Assert.That(_director.TitleLabelText, Is.EqualTo("Bellridge Echo Well"));
         }
 
         [Test]

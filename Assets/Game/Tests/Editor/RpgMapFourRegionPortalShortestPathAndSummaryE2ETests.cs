@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 
 namespace Rpg.Tests.Editor
 {
@@ -12,7 +12,7 @@ namespace Rpg.Tests.Editor
         {
             RpgWorldMapId[] regions =
             {
-                RpgWorldMapId.Soundwell,
+                RpgWorldMapId.EchoWell,
                 RpgWorldMapId.RedSaltHarbor,
                 RpgWorldMapId.WhitewaterCrossing,
                 RpgWorldMapId.MineCamp
@@ -20,9 +20,9 @@ namespace Rpg.Tests.Editor
 
             // Invalid enum values are rejected safely.
             Assert.IsFalse(RpgMapWorldAtlasPortalService.TryFindShortestRegionPath(
-                (RpgWorldMapId)255, RpgWorldMapId.Soundwell, out _));
+                (RpgWorldMapId)255, RpgWorldMapId.EchoWell, out _));
             Assert.IsFalse(RpgMapWorldAtlasPortalService.TryFindShortestRegionPath(
-                RpgWorldMapId.Soundwell, (RpgWorldMapId)255, out _));
+                RpgWorldMapId.EchoWell, (RpgWorldMapId)255, out _));
 
             // Verify all 16 ordered pairs across the 4-region portal graph.
             for (int i = 0; i < regions.Length; i++)

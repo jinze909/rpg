@@ -1,7 +1,7 @@
 using System.Linq;
 using System.Reflection;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -15,7 +15,7 @@ namespace Rpg.Tests.Editor
             var root = new GameObject("TitleHeadingTestRoot", typeof(RectTransform), typeof(Canvas));
             try
             {
-                var titleGo = new GameObject("Soundwell entry title", typeof(RectTransform), typeof(Text));
+                var titleGo = new GameObject("EchoWell entry title", typeof(RectTransform), typeof(Text));
                 titleGo.transform.SetParent(root.transform, false);
                 var text = titleGo.GetComponent<Text>();
                 text.fontSize = 36;
@@ -46,18 +46,18 @@ namespace Rpg.Tests.Editor
         public void RealEntryBuildsOneHeadingEligibleForTheTitleCrest()
         {
             var root = new GameObject("Entry crest integration test");
-            bool entryWasActive = SoundwellInputAdapter.IsEntryContextActive;
-            bool uiWasActive = SoundwellInputAdapter.IsUiContextActive;
+            bool entryWasActive = RpgInputAdapter.IsEntryContextActive;
+            bool uiWasActive = RpgInputAdapter.IsUiContextActive;
             try
             {
-                var entry = root.AddComponent<SoundwellEntrance>();
-                if (root.transform.Find("Soundwell entry prompt") == null)
-                    typeof(SoundwellEntrance).GetMethod("Awake",
+                var entry = root.AddComponent<RpgTitleEntrance>();
+                if (root.transform.Find("EchoWell entry prompt") == null)
+                    typeof(RpgTitleEntrance).GetMethod("Awake",
                         BindingFlags.Instance | BindingFlags.NonPublic).Invoke(entry, null);
                 var candidates = root.GetComponentsInChildren<Text>(true).Where(
                     RpgLiveTitleEmblemAndAtmosphereVignetteOverhaul.IsTitleLogoHeading).ToArray();
                 Assert.That(candidates.Length, Is.EqualTo(1));
-                Assert.That(candidates[0].name, Is.EqualTo("Soundwell entry title heading"));
+                Assert.That(candidates[0].name, Is.EqualTo("EchoWell entry title heading"));
                 Assert.That(RpgLiveTitleEmblemAndAtmosphereVignetteOverhaul.EnhanceTitleHeading(candidates[0]), Is.True);
                 var crest = candidates[0].transform.Find(RpgLiveTitleEmblemAndAtmosphereVignetteOverhaul.TitleCrestName) as RectTransform;
                 Assert.That(crest, Is.Not.Null);
@@ -68,9 +68,9 @@ namespace Rpg.Tests.Editor
             finally
             {
                 Object.DestroyImmediate(root);
-                if (entryWasActive) SoundwellInputAdapter.SetEntryContext();
-                else if (uiWasActive) SoundwellInputAdapter.SetUiContext();
-                else SoundwellInputAdapter.SetGameplayContext();
+                if (entryWasActive) RpgInputAdapter.SetEntryContext();
+                else if (uiWasActive) RpgInputAdapter.SetUiContext();
+                else RpgInputAdapter.SetGameplayContext();
             }
         }
 
@@ -140,7 +140,7 @@ namespace Rpg.Tests.Editor
                 Is.EqualTo(RpgLiveAtmosphereMood.MineCampAmber));
             Assert.That(RpgLiveTitleEmblemAndAtmosphereVignetteOverhaul.ResolveMood("LinchaoSquare"),
                 Is.EqualTo(RpgLiveAtmosphereMood.LinchaoTwilight));
-            Assert.That(RpgLiveTitleEmblemAndAtmosphereVignetteOverhaul.ResolveMood("SoundwellHarbor"),
+            Assert.That(RpgLiveTitleEmblemAndAtmosphereVignetteOverhaul.ResolveMood("EchoWellHarbor"),
                 Is.EqualTo(RpgLiveAtmosphereMood.HarborNightDusk));
         }
     }

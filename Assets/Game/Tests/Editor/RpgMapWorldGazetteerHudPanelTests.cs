@@ -1,5 +1,5 @@
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -13,7 +13,7 @@ namespace Rpg.Tests.Editor
             var root = new GameObject("GazetteerSearchPages");
             try
             {
-                using (var boot = new RpgMapSceneBootstrapper(initialMapId: RpgWorldMapId.Soundwell,
+                using (var boot = new RpgMapSceneBootstrapper(initialMapId: RpgWorldMapId.EchoWell,
                     overrideTileSlices: new Sprite[] { null }))
                 using (var panel = new RpgMapWorldGazetteerHudPanel(root.transform, boot))
                 {
@@ -32,13 +32,13 @@ namespace Rpg.Tests.Editor
                     Assert.That(next.IsInteractable(), Is.True);
                     Assert.That(panel.DisplayedRowCount, Is.EqualTo(12));
                     Assert.That(rows.Find("GazetteerHit_0_" + expected[0].Id), Is.Not.Null);
-                    SoundwellSmokeHost.CaptureStoryCanvas(canvas, "map-gazetteer-search-page-one");
+                    EchoWellSmokeHost.CaptureStoryCanvas(canvas, "map-gazetteer-search-page-one");
 
                     next.onClick.Invoke();
                     Assert.That(previous.IsInteractable(), Is.True);
                     Assert.That(rows.Find("GazetteerHit_0_" + expected[12].Id), Is.Not.Null);
                     Assert.That(panel.LastSearchHitCount, Is.EqualTo(expected.Count));
-                    SoundwellSmokeHost.CaptureStoryCanvas(canvas, "map-gazetteer-search-page-two");
+                    EchoWellSmokeHost.CaptureStoryCanvas(canvas, "map-gazetteer-search-page-two");
                     previous.onClick.Invoke();
                     Assert.That(rows.Find("GazetteerHit_0_" + expected[0].Id), Is.Not.Null);
                     Assert.IsTrue(panel.TrySearch("声井测绘初录", false));
@@ -58,7 +58,7 @@ namespace Rpg.Tests.Editor
             var root = new GameObject("Gazetteer typed search");
             try
             {
-                using (var boot = new RpgMapSceneBootstrapper(initialMapId: RpgWorldMapId.Soundwell,
+                using (var boot = new RpgMapSceneBootstrapper(initialMapId: RpgWorldMapId.EchoWell,
                     overrideTileSlices: new Sprite[] { null }))
                 using (var panel = new RpgMapWorldGazetteerHudPanel(root.transform, boot))
                 {
@@ -74,8 +74,8 @@ namespace Rpg.Tests.Editor
                     search.onClick.Invoke();
                     Assert.AreEqual("港区航标巡查", panel.SearchQuery);
                     Assert.GreaterOrEqual(panel.LastSearchHitCount, 1);
-                    Assert.AreEqual(RpgWorldMapId.Soundwell, boot.Driver.Facade.CurrentMapId);
-                    SoundwellSmokeHost.CaptureStoryCanvas(canvas, "map-gazetteer-typed-search-zh");
+                    Assert.AreEqual(RpgWorldMapId.EchoWell, boot.Driver.Facade.CurrentMapId);
+                    EchoWellSmokeHost.CaptureStoryCanvas(canvas, "map-gazetteer-typed-search-zh");
                     Assert.IsTrue(panel.TryClickClearSearch());
                     Assert.IsEmpty(input.text);
                     Assert.IsEmpty(panel.SearchQuery);
@@ -91,7 +91,7 @@ namespace Rpg.Tests.Editor
         [Test]
         public void WorldGazetteerHudPanel_AllFourRegions_RoutePreferenceButtonUsesLiveCardsAndRespectsInputGuards()
         {
-            var font = Resources.Load<Font>("Soundwell/Fonts/SoundwellChinese");
+            var font = Resources.Load<Font>("Fonts/RpgCjk");
             Assert.IsNotNull(font);
             foreach (var spec in RpgExpandedWorldScale.AllSpecs)
             {
@@ -143,7 +143,7 @@ namespace Rpg.Tests.Editor
                         Assert.AreEqual(hits, panel.LastSearchHitCount);
                         Assert.IsTrue(panel.TrySelectTab(RpgMapGazetteerHudTab.RegionOverview));
                         StringAssert.Contains("路径：避险优先", panel.StatusText);
-                        SoundwellSmokeHost.CaptureStoryCanvas(canvas, "map-gazetteer-route-" + spec.MapId + "-zh");
+                        EchoWellSmokeHost.CaptureStoryCanvas(canvas, "map-gazetteer-route-" + spec.MapId + "-zh");
                         boot.Dispose();
                         button.onClick.Invoke();
                         Assert.IsTrue(panel.PreferSafestRoute);
@@ -234,7 +234,7 @@ namespace Rpg.Tests.Editor
             try
             {
                 using (var boot = new RpgMapSceneBootstrapper(
-                    initialMapId: RpgWorldMapId.Soundwell,
+                    initialMapId: RpgWorldMapId.EchoWell,
                     overrideTileSlices: new Sprite[] { null }))
                 using (var panel = new RpgMapWorldGazetteerHudPanel(root.transform, boot))
                 {
@@ -310,7 +310,7 @@ namespace Rpg.Tests.Editor
             {
                 // Warm up one-time UGUI/font caches before steady-state leak baseline.
                 using (var warmupBoot = new RpgMapSceneBootstrapper(
-                    initialMapId: RpgWorldMapId.Soundwell,
+                    initialMapId: RpgWorldMapId.EchoWell,
                     overrideTileSlices: new Sprite[] { null }))
                 using (var warmupPanel = new RpgMapWorldGazetteerHudPanel(root.transform, warmupBoot))
                 {
@@ -323,11 +323,11 @@ namespace Rpg.Tests.Editor
                 int spriteBefore = Resources.FindObjectsOfTypeAll<Sprite>().Length;
 
                 using (var boot = new RpgMapSceneBootstrapper(
-                    initialMapId: RpgWorldMapId.Soundwell,
+                    initialMapId: RpgWorldMapId.EchoWell,
                     overrideTileSlices: new Sprite[] { null }))
                 using (var panel = new RpgMapWorldGazetteerHudPanel(root.transform, boot))
                 {
-                    boot.Driver.Facade.Atmosphere.SetWeather(RpgWorldMapId.Soundwell, RpgMapWeatherKind.Clear);
+                    boot.Driver.Facade.Atmosphere.SetWeather(RpgWorldMapId.EchoWell, RpgMapWeatherKind.Clear);
                     boot.Driver.Facade.Atmosphere.SetWeather(RpgWorldMapId.RedSaltHarbor, RpgMapWeatherKind.Clear);
                     boot.Driver.Facade.Atmosphere.SetWeather(RpgWorldMapId.MineCamp, RpgMapWeatherKind.GaleStorm);
 
@@ -387,7 +387,7 @@ namespace Rpg.Tests.Editor
                     Assert.GreaterOrEqual(panel.LastSearchHitCount, 1);
                     Assert.GreaterOrEqual(panel.DisplayedRowCount, 1);
 
-                    // Toggle scope to ActiveMapOnly (Soundwell) -> RedSaltHarbor bounty filtered out.
+                    // Toggle scope to ActiveMapOnly (EchoWell) -> RedSaltHarbor bounty filtered out.
                     Assert.IsTrue(panel.TryClickToggleScope());
                     Assert.IsTrue(panel.FilterActiveMapOnly);
                     Assert.AreEqual(0, panel.LastSearchHitCount);

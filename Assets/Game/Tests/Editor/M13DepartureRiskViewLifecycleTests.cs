@@ -1,6 +1,6 @@
 using System;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -12,11 +12,11 @@ namespace Rpg.Tests.Editor
         public void DestroyingButtonLabelMarksDisposedDetachesLocaleAndBlocksClicks()
         {
             var root = new GameObject("M13 view partial teardown");
-            string savedLanguage = SoundwellUiLocalization.Language;
+            string savedLanguage = RpgUiLocalization.Language;
             M13DepartureRiskView view = null;
             try
             {
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                 var session = new M13DepartureRiskSession(safetyPreparationComplete: false);
                 int departures = 0;
 
@@ -34,7 +34,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(session.SafetyPreparationComplete, Is.False);
                 Assert.That(departures, Is.Zero);
                 Assert.DoesNotThrow(() =>
-                    SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese));
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese));
                 Assert.DoesNotThrow(() => view.Refresh());
                 Assert.DoesNotThrow(() => view.LayoutForViewportAspect(16f / 9f));
                 Assert.DoesNotThrow(() => view.Dispose());
@@ -42,7 +42,7 @@ namespace Rpg.Tests.Editor
             finally
             {
                 view?.Dispose();
-                SoundwellUiLocalization.SetLanguage(savedLanguage);
+                RpgUiLocalization.SetLanguage(savedLanguage);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }
@@ -109,11 +109,11 @@ namespace Rpg.Tests.Editor
         public void ThrowingOnDepartureAfterDisposingViewDoesNotResurrectView()
         {
             var root = new GameObject("M13 view dispose-then-throw");
-            string savedLanguage = SoundwellUiLocalization.Language;
+            string savedLanguage = RpgUiLocalization.Language;
             M13DepartureRiskView view = null;
             try
             {
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                 var session = new M13DepartureRiskSession(safetyPreparationComplete: true);
 
                 view = new M13DepartureRiskView(root.transform, session, _ =>
@@ -127,12 +127,12 @@ namespace Rpg.Tests.Editor
                 Assert.That(view.IsDisposed, Is.True);
                 Assert.DoesNotThrow(() => view.Refresh());
                 Assert.DoesNotThrow(() =>
-                    SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese));
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese));
             }
             finally
             {
                 view?.Dispose();
-                SoundwellUiLocalization.SetLanguage(savedLanguage);
+                RpgUiLocalization.SetLanguage(savedLanguage);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }

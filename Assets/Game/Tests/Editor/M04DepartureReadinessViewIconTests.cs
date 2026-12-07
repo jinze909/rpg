@@ -1,6 +1,6 @@
 using System.IO;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -22,10 +22,10 @@ namespace Rpg.Tests.Editor
         {
             var root = new GameObject("M04 readiness icon states");
             M04DepartureReadinessView view = null;
-            string savedLanguage = SoundwellUiLocalization.Language;
+            string savedLanguage = RpgUiLocalization.Language;
             try
             {
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                 var blocked = Plan(false, stamped: false);
                 view = new M04DepartureReadinessView(root.transform, blocked,
                     _ => { }, () => { });
@@ -58,7 +58,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(view.StatusIcon.sprite.texture.filterMode, Is.EqualTo(FilterMode.Point));
                 Assert.That(view.StatusIcon.sprite.pixelsPerUnit, Is.EqualTo(16f));
 
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 Assert.That(view.ConfirmButton.interactable, Is.False);
                 Assert.That(view.StatusIcon.sprite.name,
                     Is.EqualTo(RpgStoryArtResolver.ResolveM07PassSprite(stamped: true).name));
@@ -66,7 +66,7 @@ namespace Rpg.Tests.Editor
             finally
             {
                 view?.Dispose();
-                SoundwellUiLocalization.SetLanguage(savedLanguage);
+                RpgUiLocalization.SetLanguage(savedLanguage);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }
@@ -157,7 +157,7 @@ namespace Rpg.Tests.Editor
                 Canvas.ForceUpdateCanvases();
                 // Evidence shows the whole current page, not a frame of the
                 // check still typing out (the details are paged).
-                SoundwellDialoguePager.RevealPages(canvas.transform);
+                RpgDialoguePager.RevealPages(canvas.transform);
                 Canvas.ForceUpdateCanvases();
                 camera.Render();
 

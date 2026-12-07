@@ -1,5 +1,5 @@
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 
 namespace Rpg.Tests.Editor
 {
@@ -71,22 +71,22 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
-        public void SoundwellAcousticBreakRequiresBothLocksToOpenNonViolentEscape()
+        public void EchoWellAcousticBreakRequiresBothLocksToOpenNonViolentEscape()
         {
-            var soundwell = new SoundwellAcousticBreakTracker(startingMomentum: 1);
-            Assert.That(soundwell.CanTriggerNonViolentEscape, Is.False);
+            var echoWell = new EchoWellAcousticBreakTracker(startingMomentum: 1);
+            Assert.That(echoWell.CanTriggerNonViolentEscape, Is.False);
 
-            Assert.That(soundwell.ApplyAcousticCounter(CombatLockKind.WetClothMuffle), Is.True);
-            Assert.That(soundwell.IsBeastBroken, Is.False);
-            Assert.That(soundwell.CanTriggerNonViolentEscape, Is.False);
+            Assert.That(echoWell.ApplyAcousticCounter(CombatLockKind.WetClothMuffle), Is.True);
+            Assert.That(echoWell.IsBeastBroken, Is.False);
+            Assert.That(echoWell.CanTriggerNonViolentEscape, Is.False);
 
-            Assert.That(soundwell.ApplyAcousticCounter(CombatLockKind.DecoyBellRing, momentumCost: 1), Is.True);
-            Assert.That(soundwell.IsBeastBroken, Is.True);
-            Assert.That(soundwell.CanTriggerNonViolentEscape, Is.True);
-            Assert.That(soundwell.Momentum.Current, Is.Zero);
+            Assert.That(echoWell.ApplyAcousticCounter(CombatLockKind.DecoyBellRing, momentumCost: 1), Is.True);
+            Assert.That(echoWell.IsBeastBroken, Is.True);
+            Assert.That(echoWell.CanTriggerNonViolentEscape, Is.True);
+            Assert.That(echoWell.Momentum.Current, Is.Zero);
 
-            soundwell.ResetCycle();
-            Assert.That(soundwell.IsBeastBroken, Is.False);
+            echoWell.ResetCycle();
+            Assert.That(echoWell.IsBeastBroken, Is.False);
         }
 
         [Test]

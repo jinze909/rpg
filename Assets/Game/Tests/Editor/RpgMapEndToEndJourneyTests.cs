@@ -1,6 +1,6 @@
 using System;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 
 namespace Rpg.Tests.Editor
@@ -16,7 +16,7 @@ namespace Rpg.Tests.Editor
             {
                 // Warm up one-time UGUI/font caches before steady-state leak baseline.
                 ctrl.Initialize(
-                    overrideMap: RpgWorldMapId.Soundwell,
+                    overrideMap: RpgWorldMapId.EchoWell,
                     saveStorage: new RpgMapInMemorySaveSlotStorage(),
                     overrideTileSlices: new Sprite[] { null });
                 ctrl.MenuRouter.OpenModal(RpgMapModalKind.TravelItinerary);
@@ -27,7 +27,7 @@ namespace Rpg.Tests.Editor
 
                 DateTime clock = new DateTime(2026, 11, 25, 9, 0, 0, DateTimeKind.Utc);
                 ctrl.Initialize(
-                    overrideMap: RpgWorldMapId.Soundwell,
+                    overrideMap: RpgWorldMapId.EchoWell,
                     saveStorage: new RpgMapInMemorySaveSlotStorage(),
                     utcNowProvider: () => clock,
                     overrideTileSlices: new Sprite[] { null });
@@ -36,9 +36,9 @@ namespace Rpg.Tests.Editor
                 Assert.AreEqual(16, ctrl.QuickMenuDockHud.DisplayedButtonCount);
                 Assert.AreEqual(RpgMapModalKind.None, ctrl.QuickMenuDockHud.ActiveHighlightedModal);
 
-                // 1. Seed wallet and set GaleStorm on Soundwell; open ExpeditionReadiness via P hotkey.
+                // 1. Seed wallet and set GaleStorm on EchoWell; open ExpeditionReadiness via P hotkey.
                 ctrl.Bootstrapper.Driver.Facade.BountyAndSupply.AddSaltSilver(300);
-                ctrl.Bootstrapper.Driver.Facade.Atmosphere.SetWeather(RpgWorldMapId.Soundwell, RpgMapWeatherKind.GaleStorm);
+                ctrl.Bootstrapper.Driver.Facade.Atmosphere.SetWeather(RpgWorldMapId.EchoWell, RpgMapWeatherKind.GaleStorm);
 
                 Assert.IsTrue(RpgMapPlayModeController.TryResolveModalHotkey(KeyCode.P, out RpgMapModalKind prepModal));
                 ctrl.ProcessInputFrame(new RpgMapInputFrame { RequestedModalToggle = prepModal }, 0.1f);
@@ -47,7 +47,7 @@ namespace Rpg.Tests.Editor
                 Assert.IsTrue(ctrl.MenuRouter.ReadinessPanel.TryClickBuyRecommended());
                 Assert.GreaterOrEqual(ctrl.Bootstrapper.Driver.Facade.BountyAndSupply.GetOwnedSupplyCount("lamp_oil"), 1);
 
-                // Top up multi-hop cross-region rations for Soundwell -> MineCamp via CampProvisioningService.
+                // Top up multi-hop cross-region rations for EchoWell -> MineCamp via CampProvisioningService.
                 Assert.IsTrue(ctrl.MenuRouter.ReadinessPanel.TryAutoProvisionForDestination(
                     RpgWorldMapId.MineCamp, allowPartialIfUnderBudget: false));
                 Assert.IsTrue(ctrl.MenuRouter.ReadinessPanel.LastProvisioningReceipt.FullyProvisioned);
@@ -62,7 +62,7 @@ namespace Rpg.Tests.Editor
                 Assert.IsTrue(ctrl.SupplyHotbarHud.ActiveBuffsText.Contains("灯油照明"));
 
                 RpgMapExpeditionDigest digest = ctrl.BuildExpeditionDigest();
-                Assert.AreEqual(RpgWorldMapId.Soundwell, digest.MapId);
+                Assert.AreEqual(RpgWorldMapId.EchoWell, digest.MapId);
                 Assert.GreaterOrEqual(digest.ReadinessScore, 70);
                 Assert.IsTrue(digest.FormattedDigestZh.Contains("整备状态："));
                 Assert.IsTrue(digest.FormattedDigestZh.Contains("行囊已齐备"));
@@ -109,11 +109,11 @@ namespace Rpg.Tests.Editor
                 Assert.AreEqual(RpgMapModalKind.None, ctrl.MenuRouter.ActiveModal);
                 Assert.AreEqual(RpgMapModalKind.None, ctrl.QuickMenuDockHud.ActiveHighlightedModal);
 
-                // 5. Mutate wallet on RedSaltHarbor, then reload Slot1 -> rolls back cleanly to Soundwell, savedSilver, provisioned rations & pre-topup lamp_oil.
+                // 5. Mutate wallet on RedSaltHarbor, then reload Slot1 -> rolls back cleanly to EchoWell, savedSilver, provisioned rations & pre-topup lamp_oil.
                 ctrl.Bootstrapper.Driver.Facade.BountyAndSupply.AddSaltSilver(55);
                 ctrl.ProcessInputFrame(new RpgMapInputFrame { RequestedModalToggle = saveModal }, 0.1f);
                 Assert.IsTrue(ctrl.MenuRouter.SaveSlotPanel.TryClickLoad(RpgMapSaveSlotId.Slot1));
-                Assert.AreEqual(RpgWorldMapId.Soundwell, ctrl.Bootstrapper.Driver.Facade.CurrentMapId);
+                Assert.AreEqual(RpgWorldMapId.EchoWell, ctrl.Bootstrapper.Driver.Facade.CurrentMapId);
                 Assert.AreEqual(savedSilver, ctrl.Bootstrapper.Driver.Facade.BountyAndSupply.SaltSilverBalance);
                 Assert.AreEqual(2, ctrl.Bootstrapper.Driver.Facade.BountyAndSupply.GetOwnedSupplyCount("rations"));
                 Assert.AreEqual(0, ctrl.Bootstrapper.Driver.Facade.BountyAndSupply.GetOwnedSupplyCount("lamp_oil"));

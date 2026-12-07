@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 
 namespace Rpg.Tests.Editor
@@ -21,11 +21,11 @@ namespace Rpg.Tests.Editor
         public void PartialChildTeardownDisposesViewAndBlocksTabClickLayoutAndLocaleRefresh()
         {
             var root = new GameObject("Ledger view partial teardown tab");
-            string previousLanguage = SoundwellUiLocalization.Language;
+            string previousLanguage = RpgUiLocalization.Language;
             ReturnStoryLedgerView view = null;
             try
             {
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 int closedCalls = 0;
                 view = new ReturnStoryLedgerView(root.transform, EmptySnapshot(), () => closedCalls++);
 
@@ -40,12 +40,12 @@ namespace Rpg.Tests.Editor
 
                 Assert.DoesNotThrow(() => view.UpdateSnapshot(EmptySnapshot()));
                 Assert.DoesNotThrow(() => view.LayoutForViewportAspect(16f / 9f));
-                Assert.DoesNotThrow(() => SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English));
+                Assert.DoesNotThrow(() => RpgUiLocalization.SetLanguage(RpgUiLocalization.English));
             }
             finally
             {
                 view?.Dispose();
-                SoundwellUiLocalization.SetLanguage(previousLanguage);
+                RpgUiLocalization.SetLanguage(previousLanguage);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }

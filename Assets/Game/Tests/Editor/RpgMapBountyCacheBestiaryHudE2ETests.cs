@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 
 namespace Rpg.Tests.Editor
@@ -15,7 +15,7 @@ namespace Rpg.Tests.Editor
             {
                 // Warm up one-time UGUI/font caches across all three panels before steady-state leak baseline.
                 using (var warmupBoot = new RpgMapSceneBootstrapper(
-                    initialMapId: RpgWorldMapId.Soundwell,
+                    initialMapId: RpgWorldMapId.EchoWell,
                     overrideTileSlices: new Sprite[] { null }))
                 using (var warmupCache = new RpgMapCacheAndShortcutHudPanel(panelRoot.transform, warmupBoot))
                 using (var warmupBounty = new RpgMapBountyBoardHudPanel(panelRoot.transform, warmupBoot))
@@ -37,7 +37,7 @@ namespace Rpg.Tests.Editor
                 int spriteBefore = Resources.FindObjectsOfTypeAll<Sprite>().Length;
 
                 using (var boot = new RpgMapSceneBootstrapper(
-                    initialMapId: RpgWorldMapId.Soundwell,
+                    initialMapId: RpgWorldMapId.EchoWell,
                     overrideTileSlices: new Sprite[] { null }))
                 {
                     RpgMapGrandRuntimeFacade facade = boot.Driver.Facade;
@@ -46,16 +46,16 @@ namespace Rpg.Tests.Editor
                     using (var cachePanel = new RpgMapCacheAndShortcutHudPanel(panelRoot.transform, boot))
                     {
                         Assert.IsTrue(cachePanel.Show(), "CacheAndShortcutHudPanel.Show failed.");
-                        Assert.AreEqual(12, cachePanel.DisplayedRowCount, "Expected 12 Soundwell caches.");
+                        Assert.AreEqual(12, cachePanel.DisplayedRowCount, "Expected 12 EchoWell caches.");
                         Assert.Greater(cachePanel.RemainingCacheSaltSilver, 0, "Expected positive remaining cache silver.");
                         Assert.IsFalse(string.IsNullOrEmpty(cachePanel.NearestIncompleteLabelZh), "Expected nearest cache label.");
                         StringAssert.Contains("未领补给盐银", cachePanel.SummaryText);
 
                         Assert.IsTrue(cachePanel.TrySelectTab(RpgMapCacheShortcutTab.Shortcuts), "Switch to Shortcuts tab failed.");
-                        Assert.AreEqual(4, cachePanel.DisplayedRowCount, "Expected 4 Soundwell shortcuts.");
+                        Assert.AreEqual(4, cachePanel.DisplayedRowCount, "Expected 4 EchoWell shortcuts.");
 
                         IReadOnlyList<RpgWorldShortcutDef> shortcuts =
-                            RpgMapContentCatalog.GetShortcuts(RpgWorldMapId.Soundwell);
+                            RpgMapContentCatalog.GetShortcuts(RpgWorldMapId.EchoWell);
                         Assert.GreaterOrEqual(shortcuts.Count, 2);
                         for (int i = 0; i < 2; i++)
                         {

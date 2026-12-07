@@ -1,10 +1,10 @@
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 
 namespace Rpg.Tests.Editor
 {
-    // The rescue lane is authored relative to the Soundwell trial root.
+    // The rescue lane is authored relative to the EchoWell trial root.
     // Moving the entire trial must not create phantom captures on the west
     // side or make the east-side beast harmless.
     public sealed class BeastPatrolCorridorTests
@@ -12,11 +12,11 @@ namespace Rpg.Tests.Editor
         [Test]
         public void CarriedBellHandOffsetTracksRotatedTrialAndPhysicalLeader()
         {
-            var root = new GameObject("rotated Soundwell carried-bell root");
+            var root = new GameObject("rotated EchoWell carried-bell root");
             try
             {
                 root.transform.position = new Vector3(7f, -3f, 0f);
-                var trial = root.AddComponent<SoundwellTrial>();
+                var trial = root.AddComponent<EchoWellTrial>();
                 Vector2 physicalLeader = new Vector2(9f, 1f);
                 foreach (float angle in new[] { 0f, 90f, 180f })
                 {
@@ -100,7 +100,7 @@ namespace Rpg.Tests.Editor
         [Test]
         public void RetiredBeastDoesNotCaptureOrWarnUntilItReturnsToTheScene()
         {
-            var root = new GameObject("Soundwell disabled threat root");
+            var root = new GameObject("EchoWell disabled threat root");
             var beast = new GameObject("retired ORK beast actor");
             var rescuer = new GameObject("rescue player");
             try
@@ -149,7 +149,7 @@ namespace Rpg.Tests.Editor
         [Test]
         public void RestoredSearchingBellGetsAFullWindowWithoutPhantomExpiry()
         {
-            var root = new GameObject("restored Soundwell search");
+            var root = new GameObject("restored EchoWell search");
             var beast = new GameObject("searching beast");
             var rescuer = new GameObject("safe rescuer");
             try
@@ -195,7 +195,7 @@ namespace Rpg.Tests.Editor
         [Test]
         public void SearchingBeastScansAndResetsFacingWithRotatedTrial()
         {
-            var root = new GameObject("rotated Soundwell search root");
+            var root = new GameObject("rotated EchoWell search root");
             var beast = new GameObject("rotated searching beast");
             var rescuer = new GameObject("rotated trial rescuer");
             try
@@ -246,18 +246,18 @@ namespace Rpg.Tests.Editor
         [Test]
         public void WeakPlankContactAndRecoveryFollowTheVisibleTrialRoot()
         {
-            var root = new GameObject("offset and rotated Soundwell weak plank");
+            var root = new GameObject("offset and rotated EchoWell weak plank");
             try
             {
                 root.transform.position = new Vector3(9f, -4f, 0f);
                 root.transform.rotation = Quaternion.Euler(0f, 0f, 90f);
                 var checkpoint = root.AddComponent<TrialCheckpointManager>();
                 Vector2 atPlank = root.transform.TransformPoint(
-                    SoundwellTrial.LowerBoardPosition);
+                    EchoWellTrial.LowerBoardPosition);
                 Vector2 nearPlank = root.transform.TransformPoint(
-                    SoundwellTrial.LowerBoardPosition + Vector2.right * 0.45f);
+                    EchoWellTrial.LowerBoardPosition + Vector2.right * 0.45f);
                 Vector2 outsidePlank = root.transform.TransformPoint(
-                    SoundwellTrial.LowerBoardPosition + Vector2.right * 0.5f);
+                    EchoWellTrial.LowerBoardPosition + Vector2.right * 0.5f);
                 Vector2 expectedRecovery = root.transform.TransformPoint(
                     new Vector2(2.75f, -0.25f));
 
@@ -269,7 +269,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(checkpoint.ShouldRecoverAtVisibleLowerPlank(
                     false, true, outsidePlank), Is.False);
                 Assert.That(checkpoint.ShouldRecoverAtVisibleLowerPlank(
-                    false, true, SoundwellTrial.LowerBoardPosition), Is.False,
+                    false, true, EchoWellTrial.LowerBoardPosition), Is.False,
                     "The old world-space location must never cause a phantom fall.");
                 Assert.That(checkpoint.ShouldRecoverAtVisibleLowerPlank(
                     true, true, atPlank), Is.False,
@@ -289,7 +289,7 @@ namespace Rpg.Tests.Editor
 
         private static void AssertContactAtOrigin(float originX)
         {
-            var root = new GameObject("translated Soundwell trial root");
+            var root = new GameObject("translated EchoWell trial root");
             var beast = new GameObject("borrowed-voice beast");
             var rescuer = new GameObject("rescue leader");
             try

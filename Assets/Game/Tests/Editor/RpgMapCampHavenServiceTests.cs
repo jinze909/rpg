@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 
 namespace Rpg.Tests.Editor
@@ -463,9 +463,9 @@ namespace Rpg.Tests.Editor
                     var rested = haven.RestAndSyncCampHaven(boot);
                     Assert.IsFalse(host.Bridge.IsInDangerEncounter);
                     Assert.AreEqual("06:00", rested.Atmosphere.FormattedClock);
-                    // Existing regional campfire rule: Soundwell storms subside
+                    // Existing regional campfire rule: EchoWell storms subside
                     // into mist; the other three regions clear.
-                    var expectedWeather = spec.MapId == RpgWorldMapId.Soundwell
+                    var expectedWeather = spec.MapId == RpgWorldMapId.EchoWell
                         ? RpgMapWeatherKind.MistFog
                         : RpgMapWeatherKind.Clear;
                     Assert.AreEqual(expectedWeather, rested.Atmosphere.Weather, spec.MapId.ToString());
@@ -543,7 +543,7 @@ namespace Rpg.Tests.Editor
         public void BothSupplyPurchasePathsConfirmStockAndRefundRejectedWritesAcrossFourRegions()
         {
             const string wallet = RpgMapFieldBountyAndSupplyService.WalletSaltSilverKey;
-            const string stock = "rpg.return.world.supply.item.flare";
+            const string stock = "rpg.world.supply.item.flare";
             Assert.AreEqual(4, RpgExpandedWorldScale.AllSpecs.Count);
             foreach (var spec in RpgExpandedWorldScale.AllSpecs)
             {

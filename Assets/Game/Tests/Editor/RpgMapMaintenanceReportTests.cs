@@ -1,35 +1,35 @@
 using System.Collections.Generic;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 
 namespace Rpg.Tests.Editor
 {
     public sealed class RpgMapMaintenanceReportTests
     {
         [Test]
-        public void DirectedRegionGraph_RejectsOneWayPathsEvenWhenSoundwellReachesEveryMap()
+        public void DirectedRegionGraph_RejectsOneWayPathsEvenWhenEchoWellReachesEveryMap()
         {
             RpgWorldMapId[] maps =
             {
-                RpgWorldMapId.Soundwell,
+                RpgWorldMapId.EchoWell,
                 RpgWorldMapId.RedSaltHarbor,
                 RpgWorldMapId.MineCamp
             };
             var routes = new List<RpgMapRegionRouteDef>
             {
                 new RpgMapRegionRouteDef("sw_to_harbor",
-                    RpgWorldMapId.Soundwell, RpgWorldMapId.RedSaltHarbor, "去港口", 30, ""),
+                    RpgWorldMapId.EchoWell, RpgWorldMapId.RedSaltHarbor, "去港口", 30, ""),
                 new RpgMapRegionRouteDef("harbor_to_mine",
                     RpgWorldMapId.RedSaltHarbor, RpgWorldMapId.MineCamp, "去矿区", 30, "")
             };
 
             Assert.IsFalse(RpgMapMaintenanceReport.AreRegionRoutesStronglyConnected(maps, routes),
-                "Soundwell can reach all regions but neither destination can return; this is not strong connectivity.");
+                "EchoWell can reach all regions but neither destination can return; this is not strong connectivity.");
 
             routes.Add(new RpgMapRegionRouteDef("mine_to_harbor",
                 RpgWorldMapId.MineCamp, RpgWorldMapId.RedSaltHarbor, "回港口", 30, ""));
             routes.Add(new RpgMapRegionRouteDef("harbor_to_sw",
-                RpgWorldMapId.RedSaltHarbor, RpgWorldMapId.Soundwell, "回声井", 30, ""));
+                RpgWorldMapId.RedSaltHarbor, RpgWorldMapId.EchoWell, "回声井", 30, ""));
             Assert.IsTrue(RpgMapMaintenanceReport.AreRegionRoutesStronglyConnected(maps, routes));
         }
 

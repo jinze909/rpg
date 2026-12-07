@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 
 namespace Rpg.Tests.Editor
@@ -38,11 +38,11 @@ namespace Rpg.Tests.Editor
         {
             var root = new GameObject("M16 view partial teardown advance");
             var values = new Dictionary<string, int>();
-            string previousLanguage = SoundwellUiLocalization.Language;
+            string previousLanguage = RpgUiLocalization.Language;
             M16EpilogueView view = null;
             try
             {
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 M16EpilogueSession session = CreateSession(values);
                 int calls = 0;
                 view = new M16EpilogueView(root.transform, session, _ => calls++);
@@ -57,12 +57,12 @@ namespace Rpg.Tests.Editor
                 Assert.That(view.Panel == null, Is.True);
 
                 Assert.DoesNotThrow(() => view.LayoutForViewportAspect(16f / 9f));
-                Assert.DoesNotThrow(() => SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English));
+                Assert.DoesNotThrow(() => RpgUiLocalization.SetLanguage(RpgUiLocalization.English));
             }
             finally
             {
                 view?.Dispose();
-                SoundwellUiLocalization.SetLanguage(previousLanguage);
+                RpgUiLocalization.SetLanguage(previousLanguage);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }

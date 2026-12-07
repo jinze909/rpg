@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 
 namespace Rpg.Tests.Editor
@@ -227,7 +227,7 @@ namespace Rpg.Tests.Editor
             var root = new GameObject("M05 actual arrival observation layout");
             var values = new Dictionary<string, int>();
             M04DepartureRecord departure = SeedCompletedCrossing(values);
-            string previousLanguage = SoundwellUiLocalization.Language;
+            string previousLanguage = RpgUiLocalization.Language;
             M05LandingObservationView view = null;
             try
             {
@@ -246,7 +246,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(view.CrewValue.text, Is.EqualTo("4 / 4"));
                 Assert.That(view.BerthValue.text, Is.EqualTo("16 / 16"));
 
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 Assert.That(view.Instructions.text, Does.Contain("到了的才算数"));
                 Assert.That(view.Status.text, Does.Contain("当前可用救援舱位 16"));
                 foreach (float aspect in new[] { 9f / 16f, 16f / 9f, 32f / 9f })
@@ -256,7 +256,7 @@ namespace Rpg.Tests.Editor
             finally
             {
                 view?.Dispose();
-                SoundwellUiLocalization.SetLanguage(previousLanguage);
+                RpgUiLocalization.SetLanguage(previousLanguage);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }

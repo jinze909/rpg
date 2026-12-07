@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -13,11 +13,11 @@ namespace Rpg.Tests.Editor
         public void WhitewaterHostBuildsSixChunksFourBraziersVisualOnlyHudAndClampedCamera()
         {
             var root = new GameObject("Whitewater S00 host init test");
-            string prevLang = SoundwellUiLocalization.Language;
+            string prevLang = RpgUiLocalization.Language;
             WhitewaterCrossingBattleHost host = null;
             try
             {
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 RpgPixelArtManifest manifest = RpgPixelArtManifest.LoadDefault();
                 host = new WhitewaterCrossingBattleHost(root.transform);
 
@@ -47,13 +47,13 @@ namespace Rpg.Tests.Editor
                 Assert.That(cam.y, Is.LessThanOrEqualTo(host.Layout.Height - halfH));
                 Assert.That(cam.z, Is.EqualTo(-10f));
 
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                 Assert.That(host.StageTitleLabel.text, Does.Contain("Whitewater Crossing"));
             }
             finally
             {
                 host?.Dispose();
-                SoundwellUiLocalization.SetLanguage(prevLang);
+                RpgUiLocalization.SetLanguage(prevLang);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }
@@ -62,13 +62,13 @@ namespace Rpg.Tests.Editor
         public void WhitewaterHostDrivesThreeBellSoloBridgeheadHoldAndStallsOnMissedSapper()
         {
             var root = new GameObject("Whitewater S00 3-bell loop test");
-            string prevLang = SoundwellUiLocalization.Language;
+            string prevLang = RpgUiLocalization.Language;
             WhitewaterCrossingBattleHost host = null;
             var bells = new List<int>();
             int collapseCount = 0;
             try
             {
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 RpgPixelArtManifest manifest = RpgPixelArtManifest.LoadDefault();
                 host = new WhitewaterCrossingBattleHost(root.transform, startingMomentum: 1);
                 host.BellAdvanced += b => bells.Add(b);
@@ -117,7 +117,7 @@ namespace Rpg.Tests.Editor
             finally
             {
                 host?.Dispose();
-                SoundwellUiLocalization.SetLanguage(prevLang);
+                RpgUiLocalization.SetLanguage(prevLang);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }

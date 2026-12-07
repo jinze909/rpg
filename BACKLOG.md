@@ -18,11 +18,11 @@
 
 当前计划顺序（2026-12-07 用户与 Claude Code 会话商定的推进计划，不是 AGENTS 意义上的强制优先级）：
 
-1. **运行时全量重构**（[#2115](https://github.com/jinze909/rpg/pull/2115)，脚本 `tools/refactor/rename_runtime.py` 随该 PR 提供）：`Assets/Game/Soundwell/` 平铺代码改为 `Assets/Game/Runtime/{Core, UI, World, Combat, Presentation/Live|Directors, Story/S00|Main/Mxx|Regional|Campaign|Shared/FogSea, Sandbox/EchoWellTrial}`；命名空间 `Rpg.Runtime`，通用类加 `Rpg` 前缀，Soundwell 改为 EchoWell（中文“声井”不变）；存档键 `rpg.settings.*` / `rpg.story.*` / `rpg.world.*` / `rpg.trial.*` / `rpg.combat.*`；CI 标记 `RPG_*`。一个原子 PR，同 SHA CI 验收。合入前文档保留现有 `Soundwell` 路径。
-2. **白水渡单人教学战斗**：开场守桥战（现已是主角单人，`WhitewaterSolo`）改为教学战：主角对 3 个 ORK 敌人，攻击、盾、拉缆绳按回合逐个解锁。敌人数与解锁节奏都是待验证假设，与[战斗目标化设计](docs/gameplay/COMBAT_LOCKBREAK_AND_OBJECTIVES.md)第 2 节（缆绳由沈砾负责）不同，需实测后再定。
+1. **运行时全量重构**：已合入（#2115，`1c43f10c`）。
+2. **白水渡单人教学战斗**：开场守桥战（现已是主角单人，`WhitewaterSolo`）改为教学战：主角对 3 个 ORK 敌人，攻击、举盾、稳缆按回合逐个解锁（数值已用穷举模拟器验证可解且三个行动缺一不可）。乐趣是待验证假设，与[战斗目标化设计](docs/gameplay/COMBAT_LOCKBREAK_AND_OBJECTIVES.md)第 2 节（缆绳由沈砾负责）不同，需实测后再定。
 3. **战斗 UI 现代化**：状态卡、血条、命令栏放在不遮挡地图的保留区。
 
-其他待办（独立小增量）：镜湾英文统一为 Jingwan；场景稿舞台说明冒号位置放宽；中文避头尾；M02 页码遮挡最后一行；STORY-VOICE-001 及 M14 阿鸢第三个按钮（需用户决定）；TITLE-001 后续三项（见 #2109）。
+其他待办（独立小增量）：镜湾英文统一为 Jingwan；中文避头尾；M02 页码遮挡最后一行；STORY-VOICE-001 及 M14 阿鸢第三个按钮（需用户决定）；TITLE-001 后续三项（见 #2109）。
 
 ## 地区故事
 

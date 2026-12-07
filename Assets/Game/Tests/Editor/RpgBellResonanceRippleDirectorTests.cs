@@ -1,5 +1,5 @@
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -42,7 +42,7 @@ namespace Rpg.Tests.Editor
         {
             using (var director = new RpgBellResonanceRippleDirector())
             {
-                director.TriggerPulse(RpgBellResonancePreset.SoundwellBronzeChime, new Vector2(0.5f, 0.5f), 1f);
+                director.TriggerPulse(RpgBellResonancePreset.EchoWellBronzeChime, new Vector2(0.5f, 0.5f), 1f);
                 Assert.IsTrue(director.IsActive);
                 Assert.IsTrue(director.RootObject.activeSelf);
 
@@ -76,7 +76,7 @@ namespace Rpg.Tests.Editor
         {
             using (var director = new RpgBellResonanceRippleDirector())
             {
-                director.TriggerPulse(RpgBellResonancePreset.SoundwellBronzeChime);
+                director.TriggerPulse(RpgBellResonancePreset.EchoWellBronzeChime);
                 Assert.IsTrue(director.IsActive);
 
                 for (int i = 0; i < 6; i++)

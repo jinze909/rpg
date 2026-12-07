@@ -35,7 +35,7 @@ FIRE = np.array([1.0, 0.6, 0.28], dtype=np.float32)
 # OldGuardCampWalk.CampSceneFocusDrop / CampSceneFocusShift (world units).
 CAMP_DROP = 1.875
 CAMP_SHIFT = 7.125
-# SoundwellUiTheme on-location rects incl. the 2 px border: dialogue box,
+# RpgUiTheme on-location rects incl. the 2 px border: dialogue box,
 # nameplate, and the choice column sized for five answers.
 UI_RECTS = ((0, -165, 904, 194), (-270, -68, 324, 34), (280, 72, 380, 264))
 

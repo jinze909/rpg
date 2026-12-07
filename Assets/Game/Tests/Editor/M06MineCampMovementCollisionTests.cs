@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 
 namespace Rpg.Tests.Editor
@@ -34,7 +34,7 @@ namespace Rpg.Tests.Editor
                 // NOT the connector corridor (which is at y=10..13).
                 Assert.That(host.TryPlaceAtWalkableTile(new Vector2Int(26, 8)), Is.True);
                 Assert.That(host.Layout.Tiles[34, 8],
-                    Is.Not.EqualTo(SoundwellTileKind.WallTop));
+                    Is.Not.EqualTo(RpgTileKind.WallTop));
                 Assert.That(M06MineCampMapLayout.IsWalkable(host.Layout.Tiles[28, 8]),
                     Is.False);
 
@@ -94,7 +94,7 @@ namespace Rpg.Tests.Editor
                 Vector2 start = host.PlayerPosition;
 
                 // This is the same movement frame delivered by the live scene host.
-                var careful = SoundwellControlFrame.FromActions(Vector2.right * 0.25f,
+                var careful = RpgControlFrame.FromActions(Vector2.right * 0.25f,
                     false, false, false, false, false, false);
                 Assert.That(host.StepMovement(careful.Movement, seconds), Is.True);
                 Assert.That(host.PlayerPosition.x - start.x, Is.EqualTo(0.25f).Within(0.01f));

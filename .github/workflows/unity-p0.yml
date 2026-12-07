@@ -9,7 +9,7 @@ on:
       - 'ProjectSettings/**'
       - 'production/ci/**'
       - 'tools/verify_ork.py'
-      - 'tools/prepare_soundwell_cjk_font.py'
+      - 'tools/prepare_cjk_font.py'
       - 'docs/ork-package-manifest.json'
       - 'tools/collect_unity_p0.py'
       - 'tools/test_collect_unity_p0.py'
@@ -116,16 +116,16 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
-          if ! compgen -G "p0/story/*.png" > /dev/null && ! compgen -G "p0/soundwell/*.png" > /dev/null; then
-            echo "No story or Soundwell captures in this run." >> "$GITHUB_STEP_SUMMARY"
+          if ! compgen -G "p0/story/*.png" > /dev/null && ! compgen -G "p0/trial/*.png" > /dev/null; then
+            echo "No story or EchoWell captures in this run." >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
-          mkdir -p frames/soundwell
+          mkdir -p frames/trial
           if compgen -G "p0/story/*.png" > /dev/null; then cp p0/story/*.png frames/; fi
-          # The Soundwell trial (exploration and the three-rescuer ORK
-          # battle) captures live under p0/soundwell; publish them too so
+          # The EchoWell trial (exploration and the three-rescuer ORK
+          # battle) captures live under p0/trial; publish them too so
           # agents can inspect the battle screens, not just story scenes.
-          if compgen -G "p0/soundwell/*.png" > /dev/null; then cp p0/soundwell/*.png frames/soundwell/; fi
+          if compgen -G "p0/trial/*.png" > /dev/null; then cp p0/trial/*.png frames/trial/; fi
           cd frames
           printf '%s\n' "$GITHUB_SHA" > SOURCE_SHA
           git init -q

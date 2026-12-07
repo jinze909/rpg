@@ -1,8 +1,8 @@
 {
   "name": "Rpg.Editor",
   "references": [
-    "Rpg.Soundwell",
-    "Rpg.Soundwell.EditorSmoke",
+    "Rpg.Runtime",
+    "Rpg.Tests.EditorSmoke",
     "Unity.2D.Tilemap.Extras",
     "Unity.Localization",
     "Unity.RenderPipelines.Core.Runtime",

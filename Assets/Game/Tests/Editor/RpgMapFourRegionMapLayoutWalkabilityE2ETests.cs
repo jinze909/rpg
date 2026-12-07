@@ -1,6 +1,6 @@
 using System;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 
 namespace Rpg.Tests.Editor
@@ -31,7 +31,7 @@ namespace Rpg.Tests.Editor
 
                 int expectedOobTile = layout.UsesHarborPalette
                     ? (int)HarborTileKind.WaterDeep
-                    : (int)SoundwellTileKind.WallTop;
+                    : (int)RpgTileKind.WallTop;
                 Assert.AreEqual(expectedOobTile, layout.GetTileId(-1, -1), $"Negative OOB tile sentinel mismatch in {spec.MapId}.");
                 Assert.AreEqual(expectedOobTile, layout.GetTileId(layout.Width, layout.Height), $"Upper OOB tile sentinel mismatch in {spec.MapId}.");
 

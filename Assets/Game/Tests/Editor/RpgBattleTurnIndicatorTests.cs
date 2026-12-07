@@ -1,5 +1,5 @@
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -14,8 +14,8 @@ namespace Rpg.Tests.Editor
         [SetUp]
         public void SetUp()
         {
-            _previousLanguage = SoundwellUiLocalization.Language;
-            SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+            _previousLanguage = RpgUiLocalization.Language;
+            RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
             _host = new GameObject("BattleTurnIndicatorTestHost");
             _director = _host.AddComponent<RpgBattleTurnIndicatorDirector>();
         }
@@ -23,7 +23,7 @@ namespace Rpg.Tests.Editor
         [TearDown]
         public void TearDown()
         {
-            SoundwellUiLocalization.SetLanguage(_previousLanguage);
+            RpgUiLocalization.SetLanguage(_previousLanguage);
             if (_director != null)
             {
                 _director.CleanupVisuals();
@@ -55,7 +55,7 @@ namespace Rpg.Tests.Editor
             Assert.That(enEnemy, Is.EqualTo("ENEMY PHASE"));
             Assert.That(enBreak, Is.EqualTo("GUARD BREAK"));
 
-            SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+            RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
             RpgBattleTurnIndicatorDirector.ResolvePhaseStyle(BattleTurnPhase.PlayerPhase, out string zhPlayer, out _);
             RpgBattleTurnIndicatorDirector.ResolvePhaseStyle(BattleTurnPhase.EnemyPhase, out string zhEnemy, out _);
             RpgBattleTurnIndicatorDirector.ResolvePhaseStyle(BattleTurnPhase.GuardBreakPhase, out string zhBreak, out _);
@@ -86,7 +86,7 @@ namespace Rpg.Tests.Editor
             Assert.That(_director.CurrentPhase, Is.EqualTo(BattleTurnPhase.PlayerPhase));
             Assert.That(_director.CurrentLabel, Is.EqualTo("PLAYER PHASE"));
 
-            SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+            RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
             _director.RefreshLiveBattleState(battleActive: true);
             Assert.That(_director.CurrentPhase, Is.EqualTo(BattleTurnPhase.PlayerPhase));
             Assert.That(_director.CurrentLabel, Is.EqualTo("我方行动"));

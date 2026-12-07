@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 
 namespace Rpg.Tests.Editor
 {
@@ -155,7 +155,7 @@ namespace Rpg.Tests.Editor
                 k => store.TryGetValue(k, out int v) ? v : 0,
                 (k, v) => store[k] = v);
 
-            service.AddPoints(RpgWorldMapId.Soundwell, 160);          // Trusted (10%)
+            service.AddPoints(RpgWorldMapId.EchoWell, 160);          // Trusted (10%)
             service.AddPoints(RpgWorldMapId.RedSaltHarbor, 760);      // Sworn (30%)
 
             RpgMapWorldReputationOverview overview = service.BuildWorldOverview();
@@ -169,7 +169,7 @@ namespace Rpg.Tests.Editor
             Assert.IsTrue(overview.SummaryLineZh.Contains("生死托付 1/4 境"));
             Assert.IsTrue(overview.SummaryLineZh.Contains("-30%"));
 
-            Assert.AreEqual(27, service.ComputeDiscountedCostForMap(RpgWorldMapId.Soundwell, 30));
+            Assert.AreEqual(27, service.ComputeDiscountedCostForMap(RpgWorldMapId.EchoWell, 30));
             Assert.AreEqual(21, service.ComputeDiscountedCostForMap(RpgWorldMapId.RedSaltHarbor, 30));
             Assert.AreEqual(30, service.ComputeDiscountedCostForMap(RpgWorldMapId.MineCamp, 30));
         }

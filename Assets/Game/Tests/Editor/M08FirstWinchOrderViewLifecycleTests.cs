@@ -1,6 +1,6 @@
 using System;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 
 namespace Rpg.Tests.Editor
@@ -23,7 +23,7 @@ namespace Rpg.Tests.Editor
         public void EffectiveInputLockProtectsPartsRecoverableFaultAndDepositDelivery()
         {
             var root = new GameObject("M08 winch effective input lock");
-            string savedLanguage = SoundwellUiLocalization.Language;
+            string savedLanguage = RpgUiLocalization.Language;
             M08FirstWinchOrderView view = null;
             try
             {
@@ -81,13 +81,13 @@ namespace Rpg.Tests.Editor
                 AssertBlockedClicks();
                 view.PrimaryButton.onClick.Invoke();
                 Assert.That(session.Stage, Is.EqualTo(M08WinchOrderStage.TestLift));
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 Assert.That(view.Body.text, Does.Contain("钢索现在偏松"));
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                 Assert.That(view.Body.text, Does.Contain("The cable is loose"));
                 Assert.That(view.SecondaryButton.gameObject.activeSelf, Is.True);
                 Assert.That(session.TestAttempts, Is.Zero);
-                SoundwellSmokeHost.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(), "m08-winch-loose-cable");
+                EchoWellSmokeHost.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(), "m08-winch-loose-cable");
                 AssertBlockedClicks();
                 view.PrimaryButton.onClick.Invoke();
                 Assert.That(session.Stage, Is.EqualTo(M08WinchOrderStage.RepairLooseCable));
@@ -98,7 +98,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(session.Stage, Is.EqualTo(M08WinchOrderStage.TestLift));
                 Assert.That(view.Body.text, Does.Contain("The cable is tight"));
                 Assert.That(view.SecondaryButton.gameObject.activeSelf, Is.False);
-                SoundwellSmokeHost.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(), "m08-winch-ready-to-lift");
+                EchoWellSmokeHost.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(), "m08-winch-ready-to-lift");
                 AssertBlockedClicks();
                 view.PrimaryButton.onClick.Invoke();
                 Assert.That(session.TestAttempts, Is.EqualTo(2));
@@ -119,7 +119,7 @@ namespace Rpg.Tests.Editor
             finally
             {
                 view?.Dispose();
-                SoundwellUiLocalization.SetLanguage(savedLanguage);
+                RpgUiLocalization.SetLanguage(savedLanguage);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }
@@ -128,11 +128,11 @@ namespace Rpg.Tests.Editor
         public void DestroyingCoreChildControlDetachesLocaleAndBlocksClicks()
         {
             var root = new GameObject("M08 winch partial teardown");
-            string savedLanguage = SoundwellUiLocalization.Language;
+            string savedLanguage = RpgUiLocalization.Language;
             M08FirstWinchOrderView view = null;
             try
             {
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                 var session = new M08FirstWinchOrderSession();
                 int deliveries = 0;
 
@@ -146,7 +146,7 @@ namespace Rpg.Tests.Editor
                 Assert.DoesNotThrow(() => view.PrimaryButton.onClick.Invoke());
                 Assert.That(session.HasScrapGear, Is.False);
                 Assert.DoesNotThrow(() =>
-                    SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese));
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese));
                 Assert.DoesNotThrow(() => view.Refresh());
                 Assert.DoesNotThrow(() => view.LayoutForViewportAspect(16f / 9f));
                 Assert.DoesNotThrow(() => view.Dispose());
@@ -155,7 +155,7 @@ namespace Rpg.Tests.Editor
             finally
             {
                 view?.Dispose();
-                SoundwellUiLocalization.SetLanguage(savedLanguage);
+                RpgUiLocalization.SetLanguage(savedLanguage);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }
@@ -223,11 +223,11 @@ namespace Rpg.Tests.Editor
         public void ThrowingOnCompletedAfterDisposingViewDoesNotResurrectView()
         {
             var root = new GameObject("M08 winch dispose-then-throw");
-            string savedLanguage = SoundwellUiLocalization.Language;
+            string savedLanguage = RpgUiLocalization.Language;
             M08FirstWinchOrderView view = null;
             try
             {
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                 var session = CompletedSession();
 
                 view = new M08FirstWinchOrderView(root.transform, session, _ =>
@@ -241,12 +241,12 @@ namespace Rpg.Tests.Editor
                 Assert.That(view.IsDisposed, Is.True);
                 Assert.DoesNotThrow(() => view.Refresh());
                 Assert.DoesNotThrow(() =>
-                    SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese));
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese));
             }
             finally
             {
                 view?.Dispose();
-                SoundwellUiLocalization.SetLanguage(savedLanguage);
+                RpgUiLocalization.SetLanguage(savedLanguage);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }

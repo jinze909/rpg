@@ -283,7 +283,7 @@ GameObject:
   - component: {fileID: 2204}
   - component: {fileID: 2205}
   m_Layer: 0
-  m_Name: Soundwell trial entrance
+  m_Name: EchoWell trial entrance
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

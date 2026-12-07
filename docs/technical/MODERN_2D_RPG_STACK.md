@@ -1,6 +1,6 @@
 # 现代 2D RPG 工作室技术基线（零付费新增依赖）
 
-M1–M11 的工程贡献均已进入 dev，Issue 状态（2026-12-07 核对：M1/M10/M11 closed，M2–M9 open）与逐阶段证据见[事实核查](MODERNIZATION_VERIFIED_STATUS.md)和 [BACKLOG](../../BACKLOG.md#m1m11-现代化工程已落地部分阶段仍有验收缺口)。计划中的运行时重构（`Assets/Game/Soundwell/` → `Assets/Game/Runtime/`，命名空间 `Rpg.Runtime`）尚未合入，本文的路径与类名在其合入前保持有效。
+M1–M11 的工程贡献均已进入 dev，Issue 状态（2026-12-07 核对：M1/M10/M11 closed，M2–M9 open）与逐阶段证据见[事实核查](MODERNIZATION_VERIFIED_STATUS.md)和 [BACKLOG](../../BACKLOG.md#m1m11-现代化工程已落地部分阶段仍有验收缺口)。运行时重构（`Assets/Game/Soundwell/` → `Assets/Game/Runtime/`，命名空间 `Rpg.Runtime`）已由 #2115 合入（`1c43f10c`），本文路径与类名已按重构更新。
 
 
 > **用户明确决定，2026-11-09。** 这是今后技术选型和升级的约束与实施路线，不是“已安装清单”或本次迁移完成声明。以 `codex/dev` 的实时 HEAD、Unity 实际导入结果和证据为准；首次仓库审查基线为 `790d9486dd8e163c278adefb9c25ae1be5821aa9`。
@@ -28,11 +28,11 @@ M1–M11 已有工程贡献，部分阶段仍有范围/验收缺口。逐阶段�
 | --- | --- | --- | --- |
 | 渲染 | URP 17.6 + 2D Renderer（`Assets/Game/Rendering/URP2D`） | GraphicsSettings 指向该资产 | 已启用。S00 白水渡、临潮（含昼夜窗灯与灯笼）、陆钧营地用真正的 `Light2D`；探索场景的路灯、营火、灯标与主角随身光也改成实时 `Light2D`（#1864，`RpgLiveWorldStreetlampLight2DOverhaul`）。新区域照此做，不再画假光晕 |
 | 地图 | Tilemap（内置模块）、Tilemap Extras 9.0.1 | S00 白水渡世界、大地图分块 | S00 用运行时生成的 `Tile` 铺 104×64 格。Rule Tile 尚未使用：等有手工编辑地图的需求再引入 |
-| 镜头 | Cinemachine 6.6（Unity 6.6 内置版本，命名空间 `Unity.Cinemachine`）+ URP Pixel Perfect | `SoundwellCameraRig` 是唯一镜头控制者 | 320×180、16 PPU、Windowbox。S00 世界、M06 矿营都走 `InitializeForWorldMap` |
-| 输入 | Input System（Both 模式）+ `SoundwellInputAdapter` | 所有可玩场景 | 已统一；新场景只从适配器读 Gameplay/UI 上下文 |
+| 镜头 | Cinemachine 6.6（Unity 6.6 内置版本，命名空间 `Unity.Cinemachine`）+ URP Pixel Perfect | `RpgCameraRig` 是唯一镜头控制者 | 320×180、16 PPU、Windowbox。S00 世界、M06 矿营都走 `InitializeForWorldMap` |
+| 输入 | Input System（Both 模式）+ `RpgInputAdapter` | 所有可玩场景 | 已统一；新场景只从适配器读 Gameplay/UI 上下文 |
 | UI | UGUI Screen Space Overlay + Fusion Pixel 字体 | 对话、选项、HUD | 世界内的小标签用 World Space Canvas（S00 伤员“跟随”标签） |
 | 角色与动画 | 16×24 逐帧精灵 + 代码切帧 | `RpgPixelArtManifest`、`RpgHeroWalkCycle` | Animator 只在少数地方用。主角已有四向四帧行走（`RpgHeroWalkCycle`，#1613），静止角色有待机呼吸；沈砾等其他角色的多向行走、战斗攻击/受击逐帧仍待做 |
-| 音频 | AudioSource + 现有 SFX 混音路由（`SoundwellAudioBus`）+ 程序化环境声 `RpgAmbience` | 钟声、战斗、白水渡与临潮环境 | 环境声已加（#1606；临潮夜港声黄昏交叉混入，#1637）。真实听感未验 |
+| 音频 | AudioSource + 现有 SFX 混音路由（`RpgAudioBus`）+ 程序化环境声 `RpgAmbience` | 钟声、战斗、白水渡与临潮环境 | 环境声已加（#1606；临潮夜港声黄昏交叉混入，#1637）。真实听感未验 |
 | 美术生产 | **代码生成像素图**：`tools/art/pixelkit.py`（画布、打包图集）、`whitewater_night.py` / `linchao_day.py` / `oldguard_dusk.py`（图块和道具）、`*_map.py`（地图 + 预览）、`hero_walk*.py`、`large_map_skins.py` | `Assets/Game/Resources/World/Whitewater/` | 同一套调色板，16 px 网格，Point 过滤，无 mipmap。改图先跑脚本出预览 PNG，再看 Unity 截图 |
 | 叙事 | 场景稿双层格式 + `tools/narrative/lint_scripts.py` | `docs/narrative/` | 29/29 通过 |
 | 逻辑权威 | ORK 3.22（战斗、物品、任务、存档）、Makinom 2.21（交互、剧情事实） | 不变 | 世界表现层只读剧情状态，不写 |
@@ -45,8 +45,8 @@ M1–M11 已有工程贡献，部分阶段仍有范围/验收缺口。逐阶段�
 2. **图集是数据，精灵是导入资产（M7）。** 图块和道具由脚本按同一调色板画出，打成一张 2 的幂纹理加一份矩形表；再用 `tools/art/unity_sprite_meta.py` 按矩形表写出多精灵导入设置（保留原 GUID，内部 ID 由精灵名决定，重生成不变），每张图配一个 Sprite Atlas V2（`*_sprites.spriteatlasv2`）。运行时 `RpgStageAtlas` 先取导入的精灵，缺失时才退回 `Sprite.Create`。改图后先跑生成脚本，再跑 `unity_sprite_meta.py`。
 3. **逻辑与表现分开。** 剧情脚本（如 `WhitewaterPrelude`、`M00MemorialSquare`）保留自己的坐标和判定；世界组件继承 `RpgStageWorld`（S00 是 `WhitewaterCrossingWorld`，M00 是 `LinchaoSquareWorld`），每帧把场景的角色映射到世界精灵、隐藏平面副本，子类只声明替换哪些布景、镜像哪些角色、加哪些场景专属结构。映射只有一个函数（`RpgStageMap.StageToWorld`），测试把每个可到达点钉在可走的地面上。地图带 `blocked` 行时（如临潮），场景可以自由行走：移动先在舞台坐标里算，再按行走遮罩沿墙滑动。
 4. **排序和光。** 地面、遮罩、薄雾、桥面用固定排序层级；角色和道具按脚底 y 排序；所有世界精灵用 URP 2D 默认的 Sprite-Lit 材质，光由 `Light2D` 给。
-5. **镜头。** 世界用自己的相机，深度高于 Bootstrap 主相机；`SoundwellCameraRig.InitializeForWorldMap` 跟随一个“焦点”物体，焦点在主角下方一点，让主角落在对话框上方。虚拟相机优先级设为 0 并隔离输出通道，不抢其他大脑。
-6. **验收截图。** `SoundwellSmokeHost.CaptureWhitewater` 用世界相机一次渲染世界和对话画布，存到 `artifacts/p0/story/`。每次改画面都要看这些截图：标题不重叠、按钮不压住主角和桥面、字不糊。
+5. **镜头。** 世界用自己的相机，深度高于 Bootstrap 主相机；`RpgCameraRig.InitializeForWorldMap` 跟随一个“焦点”物体，焦点在主角下方一点，让主角落在对话框上方。虚拟相机优先级设为 0 并隔离输出通道，不抢其他大脑。
+6. **验收截图。** `EchoWellSmokeHost.CaptureWhitewater` 用世界相机一次渲染世界和对话画布，存到 `artifacts/p0/story/`。每次改画面都要看这些截图：标题不重叠、按钮不压住主角和桥面、字不糊。
 
 ### 2.3 Sprite Atlas V2 清单（M7）
 
@@ -54,12 +54,12 @@ M1–M11 已有工程贡献，部分阶段仍有范围/验收缺口。逐阶段�
 
 | 图集 | 收录 | 可读 | 检查 |
 | --- | --- | --- | --- |
-| `Resources/Soundwell/Tiles/SoundwellWalls.spriteatlasv2` | `soundwell_tileset.png` 的 `wall_top`、`wall_vent`（RuleTile） | 是 | `SoundwellSpriteAtlasSetup.Validate` |
+| `Resources/EchoWell/Tiles/EchoWellWalls.spriteatlasv2` | `echo_well_tileset.png` 的 `wall_top`、`wall_vent`（RuleTile） | 是 | `EchoWellSpriteAtlasSetup.Validate` |
 | `Resources/World/{Whitewater,Linchao,OldGuardCamp,Characters}/*_sprites.spriteatlasv2` | 生成的世界图 `whitewater_night`、`linchao_day`、`oldguard_dusk`、`hero_walk` | 否 | `RpgWorldSpriteAssetsTests` |
 | `Art/RedSalt/m06_mine_camp_sprites.spriteatlasv2` | `return_characters_sheet.png`（大地图主角，各大地图共用）、`whitewater_rescue_cast.png`（M06 泵旁沈砾） | 否 | `RpgWorldSpriteAssetsTests` |
 | `Art/Harbor/redsalt_harbor_sprites.spriteatlasv2` | `whitewater_harbor_tileset.png`（港口图块）、`outer_harbor_story_cast.png`（赤盐港 NPC） | 是：`RpgLargeMapChunkRenderer` 会从港口图块切片读像素 | `RpgWorldSpriteAssetsTests` |
 
-有意不打包的：`soundwell_tileset.png` 其余 14 块（只被大地图分块渲染器读像素，从不直接显示；两块墙已在 SoundwellWalls 中）；`World/Skins/*_skin.png`（普通纹理，由 `RpgTileSkin` 读像素）；`Art/RedSalt/redsalt_*` 泵房图（目前没有代码或资产引用，打包会把它们带进构建，接入 M06 时再加进 `m06_mine_camp_sprites`）。
+有意不打包的：`echo_well_tileset.png` 其余 14 块（只被大地图分块渲染器读像素，从不直接显示；两块墙已在 EchoWellWalls 中）；`World/Skins/*_skin.png`（普通纹理，由 `RpgTileSkin` 读像素）；`Art/RedSalt/redsalt_*` 泵房图（目前没有代码或资产引用，打包会把它们带进构建，接入 M06 时再加进 `m06_mine_camp_sprites`）。
 
 仍在运行时 `Sprite.Create` 的精灵，图集无法打包：
 
@@ -72,7 +72,7 @@ M1–M11 已有工程贡献，部分阶段仍有范围/验收缺口。逐阶段�
 | `LinchaoSquareWorld.cs:524` | 两种对话气泡 | 下次重生成 `linchao_day` 时并入该图（低优先级） |
 | `RpgStageMap.cs:284` | 世界图缺少导入精灵时的回退切图 | 保留作回退；测试要求正常路径 `UsesImportedSprites` |
 | `FogSeaStage.cs:194` | M04 雾中声环 | 保留（单张，低优先级） |
-| `SoundwellView.cs:177` | 内置白纹理的纯色方块 | 保留 |
+| `EchoWellView.cs:177` | 内置白纹理的纯色方块 | 保留 |
 
 还没有受控的前后 Draw Call / 纹理内存对照，M7 性能收益仍不可宣称。
 
@@ -135,8 +135,8 @@ M1–M11 已有工程贡献，部分阶段仍有范围/验收缺口。逐阶段�
 | `Rpg.LinchaoSquareWorld.BuildDecorativeWindowBatch` | 只在队列非空的帧出现：分批创建装饰窗户 Light2D |
 | `Rpg.LinchaoSquareWorld.SetTimeOfDay` | 时段切换：灯光、环境色、环境音重建 |
 | `Rpg.RpgLargeMapExplorerController.StepMovement` | 每帧移动与碰撞子步 |
-| `Rpg.SoundwellDialoguePager.Sync` | 对话分页每个 LateUpdate：同步文字设置、打字机显示、渲染 |
-| `Rpg.SoundwellDialoguePager.Paginate` | 文本/字号/框尺寸变化时重新分页（重建） |
+| `Rpg.RpgDialoguePager.Sync` | 对话分页每个 LateUpdate：同步文字设置、打字机显示、渲染 |
+| `Rpg.RpgDialoguePager.Paginate` | 文本/字号/框尺寸变化时重新分页（重建） |
 | `Rpg.RpgMapMinimapHud.UpdatePlayerAndCompass` | 小地图玩家点与指南文字（每帧，含字符串拼接） |
 | `Rpg.RpgMapMinimapHud.RefreshLandmarkPins` | 地标图钉可见性刷新 |
 
@@ -144,13 +144,13 @@ M1–M11 已有工程贡献，部分阶段仍有范围/验收缺口。逐阶段�
 
 ### M11 Build Profiles（`Assets/Settings/Build Profiles/`）
 
-由 `Assets/Game/Editor/SoundwellBuildProfilesSetup.cs` 通过原生 `BuildProfile.CreateBuildProfile` 创建，`Validate()` 在 P0 Editor 测试中校验（场景列表沿用全局 Build Settings）：
+由 `Assets/Game/Editor/RpgBuildProfilesSetup.cs` 通过原生 `BuildProfile.CreateBuildProfile` 创建，`Validate()` 在 P0 Editor 测试中校验（场景列表沿用全局 Build Settings）：
 
 | Profile | 定义 | 平台开关 |
 | --- | --- | --- |
-| Soundwell Debug Linux | `RPG_DEBUG_PROFILE` | Development Build、Script Debugging 开；不等待调试器、不自动连接 Profiler、不开 Deep Profiling |
-| Soundwell Test Linux | `RPG_TEST_PROFILE` | 保持 Unity 默认；CI 在 `ValidateAndBuild` 中显式以 `BuildOptions.Development` 构建并运行 Player 回归 |
-| Soundwell Release Linux | `RPG_RELEASE_PROFILE` | 非 Development；调试/Profiler/Deep Profiling 全关。**尚未在 CI 构建或验证 Release Player** |
+| Rpg Debug Linux | `RPG_DEBUG_PROFILE` | Development Build、Script Debugging 开；不等待调试器、不自动连接 Profiler、不开 Deep Profiling |
+| Rpg Test Linux | `RPG_TEST_PROFILE` | 保持 Unity 默认；CI 在 `ValidateAndBuild` 中显式以 `BuildOptions.Development` 构建并运行 Player 回归 |
+| Rpg Release Linux | `RPG_RELEASE_PROFILE` | 非 Development；调试/Profiler/Deep Profiling 全关。**尚未在 CI 构建或验证 Release Player** |
 
 ## 6. 官方参考（先查与 Unity 6.6 当前兼容的版本）
 

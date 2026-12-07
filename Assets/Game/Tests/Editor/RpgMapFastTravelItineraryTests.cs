@@ -1,5 +1,5 @@
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 
 namespace Rpg.Tests.Editor
 {
@@ -21,7 +21,7 @@ namespace Rpg.Tests.Editor
         {
             var atmosphere = new RpgMapWeatherAndTimeOfDayService(initialMinutes: 600f);
             var unknown = (RpgWorldMapId)255;
-            var valid = RpgWorldMapId.Soundwell;
+            var valid = RpgWorldMapId.EchoWell;
             var origins = new[] { unknown, unknown, valid };
             var destinations = new[] { unknown, valid, unknown };
 
@@ -52,31 +52,31 @@ namespace Rpg.Tests.Editor
         public void PlanShortestItinerary_FindsOptimalMultiHopRouteAndFlagsHazardousWeatherLegs()
         {
             var atmosphere = new RpgMapWeatherAndTimeOfDayService(initialMinutes: 600f, initialDay: 1);
-            atmosphere.SetWeather(RpgWorldMapId.Soundwell, RpgMapWeatherKind.Clear);
+            atmosphere.SetWeather(RpgWorldMapId.EchoWell, RpgMapWeatherKind.Clear);
             atmosphere.SetWeather(RpgWorldMapId.RedSaltHarbor, RpgMapWeatherKind.Clear);
             atmosphere.SetWeather(RpgWorldMapId.WhitewaterCrossing, RpgMapWeatherKind.Clear);
             atmosphere.SetWeather(RpgWorldMapId.MineCamp, RpgMapWeatherKind.GaleStorm);
 
             // Same-map itinerary -> 0 hops, 0 minutes.
             RpgMapTravelItinerary local = RpgMapFastTravelItineraryService.PlanShortestItinerary(
-                RpgWorldMapId.Soundwell, RpgWorldMapId.Soundwell, atmosphere);
+                RpgWorldMapId.EchoWell, RpgWorldMapId.EchoWell, atmosphere);
             Assert.IsTrue(local.IsReachable);
             Assert.AreEqual(0, local.HopCount);
             Assert.AreEqual(0, local.TotalTravelMinutesInGame);
             Assert.IsFalse(local.RecommendCampfireStop);
 
-            // Direct 1-hop: Soundwell -> RedSaltHarbor (120 min, Safe).
+            // Direct 1-hop: EchoWell -> RedSaltHarbor (120 min, Safe).
             RpgMapTravelItinerary direct = RpgMapFastTravelItineraryService.PlanShortestItinerary(
-                RpgWorldMapId.Soundwell, RpgWorldMapId.RedSaltHarbor, atmosphere);
+                RpgWorldMapId.EchoWell, RpgWorldMapId.RedSaltHarbor, atmosphere);
             Assert.IsTrue(direct.IsReachable);
             Assert.AreEqual(1, direct.HopCount);
             Assert.AreEqual(120, direct.TotalTravelMinutesInGame);
             Assert.AreEqual(RpgMapTravelRiskLevel.Safe, direct.HighestRiskLevel);
             Assert.IsFalse(direct.RecommendCampfireStop);
 
-            // Optimal 2-hop: Soundwell -> RedSaltHarbor (120) -> MineCamp (150) = 270 min, Hazardous destination.
+            // Optimal 2-hop: EchoWell -> RedSaltHarbor (120) -> MineCamp (150) = 270 min, Hazardous destination.
             RpgMapTravelItinerary multiHop = RpgMapFastTravelItineraryService.PlanShortestItinerary(
-                RpgWorldMapId.Soundwell, RpgWorldMapId.MineCamp, atmosphere);
+                RpgWorldMapId.EchoWell, RpgWorldMapId.MineCamp, atmosphere);
             Assert.IsTrue(multiHop.IsReachable);
             Assert.AreEqual(2, multiHop.HopCount);
             Assert.AreEqual(270, multiHop.TotalTravelMinutesInGame);
@@ -91,7 +91,7 @@ namespace Rpg.Tests.Editor
         public void PlanSafestItinerary_AvoidsStormyHubWhenAlternativeExistsAndPreservesReachabilityThroughArticulationHub()
         {
             var atmosphere = new RpgMapWeatherAndTimeOfDayService(initialMinutes: 600f, initialDay: 1);
-            atmosphere.SetWeather(RpgWorldMapId.Soundwell, RpgMapWeatherKind.Clear);
+            atmosphere.SetWeather(RpgWorldMapId.EchoWell, RpgMapWeatherKind.Clear);
             atmosphere.SetWeather(RpgWorldMapId.RedSaltHarbor, RpgMapWeatherKind.GaleStorm);
             atmosphere.SetWeather(RpgWorldMapId.WhitewaterCrossing, RpgMapWeatherKind.Clear);
             atmosphere.SetWeather(RpgWorldMapId.MineCamp, RpgMapWeatherKind.Clear);
@@ -107,9 +107,9 @@ namespace Rpg.Tests.Editor
             Assert.IsFalse(safestDirect.RecommendCampfireStop);
             Assert.IsTrue(safestDirect.SummaryZh.Contains("安全绕行行程"));
 
-            // Soundwell only connects via RedSaltHarbor (articulation hub): PlanSafestItinerary still stays reachable and flags Hazardous + campfire stop.
+            // EchoWell only connects via RedSaltHarbor (articulation hub): PlanSafestItinerary still stays reachable and flags Hazardous + campfire stop.
             RpgMapTravelItinerary viaArticulation = RpgMapFastTravelItineraryService.PlanSafestItinerary(
-                RpgWorldMapId.Soundwell, RpgWorldMapId.MineCamp, atmosphere);
+                RpgWorldMapId.EchoWell, RpgWorldMapId.MineCamp, atmosphere);
             Assert.IsTrue(viaArticulation.IsReachable);
             Assert.AreEqual(2, viaArticulation.HopCount);
             Assert.AreEqual(270, viaArticulation.TotalTravelMinutesInGame);
@@ -122,7 +122,7 @@ namespace Rpg.Tests.Editor
             // When RedSaltHarbor clears up, safest route matches the fastest 270-minute path cleanly.
             atmosphere.SetWeather(RpgWorldMapId.RedSaltHarbor, RpgMapWeatherKind.Clear);
             RpgMapTravelItinerary clearSafest = RpgMapFastTravelItineraryService.PlanSafestItinerary(
-                RpgWorldMapId.Soundwell, RpgWorldMapId.MineCamp, atmosphere);
+                RpgWorldMapId.EchoWell, RpgWorldMapId.MineCamp, atmosphere);
             Assert.AreEqual(270, clearSafest.TotalTravelMinutesInGame);
             Assert.AreEqual(RpgWorldMapId.RedSaltHarbor, clearSafest.Legs[0].Route.ToMap);
             Assert.AreEqual(RpgMapTravelRiskLevel.Safe, clearSafest.HighestRiskLevel);

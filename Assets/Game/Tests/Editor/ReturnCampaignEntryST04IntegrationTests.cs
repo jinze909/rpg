@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 
 namespace Rpg.Tests.Editor
@@ -39,7 +39,7 @@ namespace Rpg.Tests.Editor
         public void CampaignEntryDispatchesST04RecoversFromExternalDisposalAndReflectsInLedgerAndVoyageReset()
         {
             var root = new GameObject("CampaignEntryST04IntegrationRoot");
-            string previousLanguage = SoundwellUiLocalization.Language;
+            string previousLanguage = RpgUiLocalization.Language;
             try
             {
                 var values = new Dictionary<string, int>();
@@ -91,7 +91,7 @@ namespace Rpg.Tests.Editor
                     Assert.That(snapshot.SettledRegionalStoryCount, Is.EqualTo(1));
 
                     // Story Ledger opened via CampaignEntry must display ST-04 settled and 1/6 counter.
-                    SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                     Assert.That(entry.TryOpenStoryLedger(), Is.True);
                     Assert.That(entry.ActiveMode, Is.EqualTo(ReturnCampaignEntryMode.StoryLedger));
                     var ledgerView = entry.CommandHub.LedgerHost.ActiveView;
@@ -100,7 +100,7 @@ namespace Rpg.Tests.Editor
                     ledgerView.RegionalTabButton.onClick.Invoke();
                     Assert.That(ledgerView.Body.text, Does.Contain("ST-04 钟岭回声谷：已落盘"));
 
-                    SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                     Assert.That(ledgerView.Body.text, Does.Contain("ST-04 Echo Valley: Settled"));
 
                     // New voyage reset closes active ledger and preserves permanent ST-04 settlement.
@@ -113,7 +113,7 @@ namespace Rpg.Tests.Editor
             }
             finally
             {
-                SoundwellUiLocalization.SetLanguage(previousLanguage);
+                RpgUiLocalization.SetLanguage(previousLanguage);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }

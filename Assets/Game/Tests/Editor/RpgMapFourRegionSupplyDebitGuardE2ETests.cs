@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 
 namespace Rpg.Tests.Editor
@@ -13,10 +13,10 @@ namespace Rpg.Tests.Editor
         {
             // Warm up one-time runtime caches before steady-state leak baseline.
             using (var warmupBoot = new RpgMapSceneBootstrapper(
-                initialMapId: RpgWorldMapId.Soundwell,
+                initialMapId: RpgWorldMapId.EchoWell,
                 overrideTileSlices: new Sprite[] { null }))
             {
-                Assert.AreEqual(RpgWorldMapId.Soundwell, warmupBoot.Driver.Facade.CurrentMapId);
+                Assert.AreEqual(RpgWorldMapId.EchoWell, warmupBoot.Driver.Facade.CurrentMapId);
             }
 
             int texBefore = Resources.FindObjectsOfTypeAll<Texture2D>().Length;

@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 
 namespace Rpg.Tests.Editor
 {
@@ -98,11 +98,11 @@ namespace Rpg.Tests.Editor
                 null,
                 string.Empty,
                 "   ",
-                "rpg.return.m00.start",
-                "rpg.return.m04.fog_focus",
-                "rpg.return.m16.ending",
-                "rpg.return.st03.bathhouse",
-                "rpg.return.rc01.letter",
+                "rpg.story.m00.start",
+                "rpg.story.m04.fog_focus",
+                "rpg.story.m16.ending",
+                "rpg.story.st03.bathhouse",
+                "rpg.story.rc01.letter",
                 "arbitrary.key"
             };
 
@@ -111,8 +111,8 @@ namespace Rpg.Tests.Editor
                 Assert.IsFalse(RpgMapEnrichedContentAuditor.IsSafeWorldKey(forbidden[i]), forbidden[i] ?? "<null>");
             }
 
-            Assert.IsTrue(RpgMapEnrichedContentAuditor.IsSafeWorldKey("rpg.return.world.supply.salt_silver_balance"));
-            Assert.IsTrue(RpgMapEnrichedContentAuditor.IsSafeWorldKey("rpg.return.world.cartography.fog.soundwell.block.0"));
+            Assert.IsTrue(RpgMapEnrichedContentAuditor.IsSafeWorldKey("rpg.world.supply.salt_silver_balance"));
+            Assert.IsTrue(RpgMapEnrichedContentAuditor.IsSafeWorldKey("rpg.world.cartography.fog.echowell.block.0"));
         }
     }
 }

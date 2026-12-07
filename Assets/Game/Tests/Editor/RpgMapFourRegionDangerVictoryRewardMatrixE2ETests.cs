@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 
 namespace Rpg.Tests.Editor
 {
@@ -9,13 +9,13 @@ namespace Rpg.Tests.Editor
     /// Four-region E2E regression tests for RpgMapDangerVictoryRewardService verifying
     /// safe globally unique first-clear keys, first-clear/repeat/Lock-Break reward scaling,
     /// read-only victory previews, and progressive remaining-reward summaries across
-    /// Soundwell, RedSaltHarbor, WhitewaterCrossing, and MineCamp.
+    /// EchoWell, RedSaltHarbor, WhitewaterCrossing, and MineCamp.
     /// </summary>
     public sealed class RpgMapFourRegionDangerVictoryRewardMatrixE2ETests
     {
         private static readonly RpgWorldMapId[] AllRegions =
         {
-            RpgWorldMapId.Soundwell,
+            RpgWorldMapId.EchoWell,
             RpgWorldMapId.RedSaltHarbor,
             RpgWorldMapId.WhitewaterCrossing,
             RpgWorldMapId.MineCamp

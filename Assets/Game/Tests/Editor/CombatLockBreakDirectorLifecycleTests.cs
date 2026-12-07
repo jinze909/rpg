@@ -1,6 +1,6 @@
 using System;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 
 namespace Rpg.Tests.Editor
@@ -55,7 +55,7 @@ namespace Rpg.Tests.Editor
         [Test]
         public void Director_ExternalHudTeardown_ClearsAttachedStateAndAllowsReattach()
         {
-            director.AttachForBattle(BattleContextMode.SoundwellParty, startingMomentum: 1);
+            director.AttachForBattle(BattleContextMode.EchoWellParty, startingMomentum: 1);
             Assert.That(director.IsBattleAttached, Is.True);
             Assert.That(director.HudView, Is.Not.Null);
 
@@ -64,7 +64,7 @@ namespace Rpg.Tests.Editor
             Assert.That(director.IsBattleAttached, Is.False);
             Assert.That(director.HudView, Is.Null);
             Assert.That(director.Adapter, Is.Null);
-            Assert.That(director.ObserveSoundwellAcousticAction(CombatLockKind.WetClothMuffle), Is.False);
+            Assert.That(director.ObserveEchoWellAcousticAction(CombatLockKind.WetClothMuffle), Is.False);
             Assert.That(director.ObserveSnapshots(Array.Empty<OrkPartyBridge.BattleUnitSnapshot>()), Is.False);
 
             director.AttachForBattle(BattleContextMode.WhitewaterSolo, startingMomentum: 1);

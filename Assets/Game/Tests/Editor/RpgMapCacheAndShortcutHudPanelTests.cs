@@ -1,5 +1,5 @@
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -67,7 +67,7 @@ namespace Rpg.Tests.Editor
             try
             {
                 using (var boot = new RpgMapSceneBootstrapper(
-                    initialMapId: RpgWorldMapId.Soundwell,
+                    initialMapId: RpgWorldMapId.EchoWell,
                     overrideTileSlices: new Sprite[] { null }))
                 using (var panel = new RpgMapCacheAndShortcutHudPanel(root.transform, boot))
                 {
@@ -129,7 +129,7 @@ namespace Rpg.Tests.Editor
             {
                 // Warm up one-time UGUI/font caches before steady-state leak baseline.
                 using (var warmupBoot = new RpgMapSceneBootstrapper(
-                    initialMapId: RpgWorldMapId.Soundwell,
+                    initialMapId: RpgWorldMapId.EchoWell,
                     overrideTileSlices: new Sprite[] { null }))
                 using (var warmupPanel = new RpgMapCacheAndShortcutHudPanel(root.transform, warmupBoot))
                 {
@@ -142,7 +142,7 @@ namespace Rpg.Tests.Editor
                 int spriteBefore = Resources.FindObjectsOfTypeAll<Sprite>().Length;
 
                 using (var boot = new RpgMapSceneBootstrapper(
-                    initialMapId: RpgWorldMapId.Soundwell,
+                    initialMapId: RpgWorldMapId.EchoWell,
                     overrideTileSlices: new Sprite[] { null }))
                 using (var panel = new RpgMapCacheAndShortcutHudPanel(root.transform, boot))
                 {
@@ -158,7 +158,7 @@ namespace Rpg.Tests.Editor
                     Assert.IsTrue(panel.Show());
                     Assert.AreEqual(RpgMapCacheShortcutTab.HiddenCaches, panel.ActiveTab);
                     Assert.IsFalse(panel.IncompleteOnly);
-                    // Soundwell has 12 hidden caches and 4 shortcuts.
+                    // EchoWell has 12 hidden caches and 4 shortcuts.
                     Assert.AreEqual(12, panel.DisplayedRowCount);
                     Assert.AreEqual(0, panel.LootedCacheCount);
                     Assert.AreEqual(0, panel.UnlockedShortcutCount);

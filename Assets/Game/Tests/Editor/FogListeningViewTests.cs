@@ -1,7 +1,7 @@
 using System;
 using System.Collections;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEditor.SceneManagement;
@@ -19,10 +19,10 @@ namespace Rpg.Tests.Editor
         {
             var root = new GameObject("M04 fog audible direction test");
             FogListeningView view = null;
-            string oldLanguage = SoundwellUiLocalization.Language;
+            string oldLanguage = RpgUiLocalization.Language;
             try
             {
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                 var leg = new FogListeningSession(new[]
                 {
                     new FogListeningCue(FogBearing.Port, FogCueKind.ReefSurf, 30),
@@ -52,7 +52,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(leg.CurrentStep, Is.Zero);
                 Assert.That(leg.RemainingFocus, Is.EqualTo(1));
                 Assert.That(leg.HullIntegrity, Is.EqualTo(2));
-                SoundwellSmokeHost.CaptureStoryCanvas(root.GetComponentInChildren<Canvas>(), "m04-fog-replay-faint-en");
+                EchoWellSmokeHost.CaptureStoryCanvas(root.GetComponentInChildren<Canvas>(), "m04-fog-replay-faint-en");
 
                 view.FocusButton.onClick.Invoke();
                 Assert.That(leg.RemainingFocus, Is.Zero);
@@ -60,7 +60,7 @@ namespace Rpg.Tests.Editor
                     "Only an identified port sound can be panned left.");
                 Assert.That(view.CueAudioLowPass.cutoffFrequency, Is.GreaterThan(4000f));
                 AudioClip identified = source.clip;
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 Assert.That(source.clip, Is.SameAs(identified),
                     "Switching language must not replay/regenerate the same sound.");
                 Assert.That(view.ReplayButton.GetComponentInChildren<Text>().text, Is.EqualTo("重听声音"));
@@ -69,7 +69,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(source.panStereo, Is.LessThan(-0.5f));
                 Assert.That(leg.CurrentStep, Is.Zero);
                 Assert.That(leg.RemainingFocus, Is.Zero);
-                SoundwellSmokeHost.CaptureStoryCanvas(root.GetComponentInChildren<Canvas>(), "m04-fog-replay-identified-zh");
+                EchoWellSmokeHost.CaptureStoryCanvas(root.GetComponentInChildren<Canvas>(), "m04-fog-replay-identified-zh");
 
                 view.SlowButton.onClick.Invoke();
                 Assert.That(leg.CurrentStep, Is.EqualTo(1));
@@ -96,7 +96,7 @@ namespace Rpg.Tests.Editor
             finally
             {
                 view?.Dispose();
-                SoundwellUiLocalization.SetLanguage(oldLanguage);
+                RpgUiLocalization.SetLanguage(oldLanguage);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }
@@ -106,10 +106,10 @@ namespace Rpg.Tests.Editor
         {
             var root = new GameObject("M04 clarity gated fog pixel icon");
             FogListeningView view = null;
-            string savedLanguage = SoundwellUiLocalization.Language;
+            string savedLanguage = RpgUiLocalization.Language;
             try
             {
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                 RpgPixelArtManifest manifest = RpgPixelArtManifest.LoadDefault();
                 Assert.That(manifest, Is.Not.Null);
                 Assert.That(manifest.FogReefHintSubmerged, Is.Not.Null);
@@ -143,7 +143,7 @@ namespace Rpg.Tests.Editor
                 view.SlowButton.onClick.Invoke();
                 Assert.That(session.CurrentStep, Is.EqualTo(1));
                 Assert.That(view.CueIcon.sprite, Is.EqualTo(manifest.FogSignalLanternOn));
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 Assert.That(view.CueIcon.sprite, Is.EqualTo(manifest.FogSignalLanternOn));
                 Assert.That(view.CueIcon.raycastTarget, Is.False);
 
@@ -160,7 +160,7 @@ namespace Rpg.Tests.Editor
             finally
             {
                 view?.Dispose();
-                SoundwellUiLocalization.SetLanguage(savedLanguage);
+                RpgUiLocalization.SetLanguage(savedLanguage);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }
@@ -170,10 +170,10 @@ namespace Rpg.Tests.Editor
         {
             var root = new GameObject("Fog view sea");
             FogListeningView view = null;
-            string savedLanguage = SoundwellUiLocalization.Language;
+            string savedLanguage = RpgUiLocalization.Language;
             try
             {
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                 var session = new FogListeningSession(new[]
                 {
                     new FogListeningCue(FogBearing.Starboard, FogCueKind.ReefSurf, 30),
@@ -233,7 +233,7 @@ namespace Rpg.Tests.Editor
             finally
             {
                 view?.Dispose();
-                SoundwellUiLocalization.SetLanguage(savedLanguage);
+                RpgUiLocalization.SetLanguage(savedLanguage);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }
@@ -243,10 +243,10 @@ namespace Rpg.Tests.Editor
         {
             var root = new GameObject("M04 fog gamepad visual evidence root");
             FogListeningView view = null;
-            string previousLanguage = SoundwellUiLocalization.Language;
+            string previousLanguage = RpgUiLocalization.Language;
             try
             {
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 var session = new FogListeningSession(new[]
                 {
                     new FogListeningCue(FogBearing.Ahead, FogCueKind.ReefSurf, 35)
@@ -256,7 +256,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(canvas, Is.Not.Null);
                 Assert.That(canvas.gameObject.name, Is.EqualTo("Fog listening canvas"));
                 Assert.That(view.PreferredFocusButton, Is.SameAs(view.FocusButton));
-                SoundwellSmokeHost.CaptureStoryCanvas(
+                EchoWellSmokeHost.CaptureStoryCanvas(
                     canvas, "m04-fog-gamepad-focus-start-zh");
 
                 view.FocusButton.onClick.Invoke();
@@ -264,21 +264,21 @@ namespace Rpg.Tests.Editor
                 Assert.That(view.FocusButton.IsInteractable(), Is.False);
                 Assert.That(view.PreferredFocusButton, Is.SameAs(view.SlowButton));
                 Assert.That(view.SlowButton.IsInteractable(), Is.True);
-                SoundwellSmokeHost.CaptureStoryCanvas(
+                EchoWellSmokeHost.CaptureStoryCanvas(
                     canvas, "m04-fog-gamepad-focus-exhausted-zh");
 
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                 view.SlowButton.onClick.Invoke();
                 Assert.That(session.IsComplete, Is.True);
                 Assert.That(view.PreferredFocusButton, Is.SameAs(view.ContinueButton));
                 Assert.That(view.ContinueButton.IsInteractable(), Is.True);
-                SoundwellSmokeHost.CaptureStoryCanvas(
+                EchoWellSmokeHost.CaptureStoryCanvas(
                     canvas, "m04-fog-gamepad-continue-en");
             }
             finally
             {
                 view?.Dispose();
-                SoundwellUiLocalization.SetLanguage(previousLanguage);
+                RpgUiLocalization.SetLanguage(previousLanguage);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }
@@ -293,14 +293,14 @@ namespace Rpg.Tests.Editor
             var input = new InputTestFixture();
             input.Setup();
             var owner = new GameObject("M04 fog live gamepad");
-            string oldLanguage = SoundwellUiLocalization.Language;
+            string oldLanguage = RpgUiLocalization.Language;
             FogListeningView view = null;
             try
             {
                 Gamepad pad = InputSystem.AddDevice<Gamepad>();
-                EventSystem events = SoundwellInputAdapter.EnsureEventSystem(owner.transform);
-                SoundwellInputAdapter.SetUiContext();
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                EventSystem events = RpgInputAdapter.EnsureEventSystem(owner.transform);
+                RpgInputAdapter.SetUiContext();
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 int deliveries = 0;
                 var session = new FogListeningSession(new[]
                 {
@@ -322,7 +322,7 @@ namespace Rpg.Tests.Editor
                 // Capture the steady selected state rather than the outgoing
                 // button's temporary pressed tint.
                 yield return new WaitForSecondsRealtime(0.25f);
-                SoundwellSmokeHost.CaptureStoryCanvas(owner.GetComponentInChildren<Canvas>(),
+                EchoWellSmokeHost.CaptureStoryCanvas(owner.GetComponentInChildren<Canvas>(),
                     "m04-fog-physical-pad-after-listening");
 
                 input.Press(pad.buttonSouth);
@@ -331,14 +331,14 @@ namespace Rpg.Tests.Editor
                 Assert.That(session.IsComplete, Is.True);
                 Assert.That(deliveries, Is.Zero);
                 Assert.That(events.currentSelectedGameObject, Is.SameAs(view.ContinueButton.gameObject));
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                 Assert.That(events.currentSelectedGameObject, Is.SameAs(view.ContinueButton.gameObject),
                     "A language refresh must not move gamepad focus away from Continue.");
                 input.Release(pad.buttonSouth);
                 // Capture the steady selected state rather than the outgoing
                 // button's temporary pressed tint.
                 yield return new WaitForSecondsRealtime(0.25f);
-                SoundwellSmokeHost.CaptureStoryCanvas(owner.GetComponentInChildren<Canvas>(),
+                EchoWellSmokeHost.CaptureStoryCanvas(owner.GetComponentInChildren<Canvas>(),
                     "m04-fog-physical-pad-ready-to-continue-en");
 
                 input.Press(pad.buttonSouth);
@@ -352,7 +352,7 @@ namespace Rpg.Tests.Editor
             {
                 view?.Dispose();
                 UnityEngine.Object.Destroy(owner);
-                SoundwellUiLocalization.SetLanguage(oldLanguage);
+                RpgUiLocalization.SetLanguage(oldLanguage);
                 input.TearDown();
             }
 
@@ -364,10 +364,10 @@ namespace Rpg.Tests.Editor
         {
             var root = new GameObject("Fog view focus");
             FogListeningView view = null;
-            string savedLanguage = SoundwellUiLocalization.Language;
+            string savedLanguage = RpgUiLocalization.Language;
             try
             {
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                 var session = new FogListeningSession(
                     new[] { new FogListeningCue(FogBearing.Ahead, FogCueKind.ReefSurf, 35) },
                     maxListenFocus: 1,
@@ -394,7 +394,7 @@ namespace Rpg.Tests.Editor
             finally
             {
                 view?.Dispose();
-                SoundwellUiLocalization.SetLanguage(savedLanguage);
+                RpgUiLocalization.SetLanguage(savedLanguage);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }
@@ -404,10 +404,10 @@ namespace Rpg.Tests.Editor
         {
             var root = new GameObject("Fog bearing uncertainty");
             FogListeningView view = null;
-            string savedLanguage = SoundwellUiLocalization.Language;
+            string savedLanguage = RpgUiLocalization.Language;
             try
             {
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                 var session = new FogListeningSession(
                     new[] { new FogListeningCue(FogBearing.Starboard, FogCueKind.ReefSurf, 30) },
                     maxListenFocus: 1,
@@ -418,21 +418,21 @@ namespace Rpg.Tests.Editor
                 Assert.That(view.CueText.text, Does.Not.Contain("Starboard"));
                 Assert.That(view.CueText.text, Does.Not.Contain("Low reef surf"));
 
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 Assert.That(view.CueText.text, Does.Contain("方位：难辨"));
                 Assert.That(view.CueText.text, Does.Not.Contain("右舷"));
 
                 view.FocusButton.onClick.Invoke();
                 Assert.That(session.EffectiveClarity(), Is.EqualTo(65));
                 Assert.That(view.CueText.text, Does.Contain("方位：右舷"));
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                 Assert.That(view.CueText.text, Does.Contain("Bearing: Starboard"));
                 Assert.That(view.CueText.text, Does.Contain("Low reef surf"));
             }
             finally
             {
                 view?.Dispose();
-                SoundwellUiLocalization.SetLanguage(savedLanguage);
+                RpgUiLocalization.SetLanguage(savedLanguage);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }
@@ -442,10 +442,10 @@ namespace Rpg.Tests.Editor
         {
             var root = new GameObject("Fog reef bearing copy");
             FogListeningView view = null;
-            string originalLanguage = SoundwellUiLocalization.Language;
+            string originalLanguage = RpgUiLocalization.Language;
             try
             {
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                 var session = new FogListeningSession(
                     new[]
                     {
@@ -465,7 +465,7 @@ namespace Rpg.Tests.Editor
                         view.SlowButton.onClick.Invoke();
                 }
 
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 Assert.That(view.CueText.text, Does.Contain("方位：正前"));
                 Assert.That(view.CueText.text, Does.Contain("低沉礁浪拍击声"));
                 Assert.That(session.AvoidedHazards, Is.EqualTo(2));
@@ -474,7 +474,7 @@ namespace Rpg.Tests.Editor
             finally
             {
                 view?.Dispose();
-                SoundwellUiLocalization.SetLanguage(originalLanguage);
+                RpgUiLocalization.SetLanguage(originalLanguage);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }
@@ -511,10 +511,10 @@ namespace Rpg.Tests.Editor
         {
             var root = new GameObject("Fog wrong-heading recovery");
             FogListeningView view = null;
-            string priorLanguage = SoundwellUiLocalization.Language;
+            string priorLanguage = RpgUiLocalization.Language;
             try
             {
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                 var session = new FogListeningSession(
                     new[] { new FogListeningCue(FogBearing.Ahead,
                         FogCueKind.ClearWater, 80) },
@@ -541,7 +541,7 @@ namespace Rpg.Tests.Editor
             finally
             {
                 view?.Dispose();
-                SoundwellUiLocalization.SetLanguage(priorLanguage);
+                RpgUiLocalization.SetLanguage(priorLanguage);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }
@@ -551,10 +551,10 @@ namespace Rpg.Tests.Editor
         {
             var root = new GameObject("Fog view helm");
             FogListeningView view = null;
-            string savedLanguage = SoundwellUiLocalization.Language;
+            string savedLanguage = RpgUiLocalization.Language;
             try
             {
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                 var session = new FogListeningSession(
                     new[]
                     {
@@ -589,7 +589,7 @@ namespace Rpg.Tests.Editor
             finally
             {
                 view?.Dispose();
-                SoundwellUiLocalization.SetLanguage(savedLanguage);
+                RpgUiLocalization.SetLanguage(savedLanguage);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }
@@ -671,10 +671,10 @@ namespace Rpg.Tests.Editor
         {
             var root = new GameObject("Fog view locale");
             FogListeningView view = null;
-            string savedLanguage = SoundwellUiLocalization.Language;
+            string savedLanguage = RpgUiLocalization.Language;
             try
             {
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                 var session = new FogListeningSession(
                     new[] { new FogListeningCue(FogBearing.Port, FogCueKind.FogBell, 75) },
                     maxListenFocus: 2,
@@ -683,7 +683,7 @@ namespace Rpg.Tests.Editor
                 view = new FogListeningView(root.transform, session, _ => { });
                 Assert.That(view.CueText.text, Does.Contain("Distinct fog bell"));
 
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 Assert.That(view.StatusText.text, Does.Contain("听雾专注：2/2"));
                 Assert.That(view.CueText.text, Does.Contain("雾钟节律清晰"));
                 Assert.That(session.CurrentStep, Is.Zero);
@@ -692,7 +692,7 @@ namespace Rpg.Tests.Editor
             finally
             {
                 view?.Dispose();
-                SoundwellUiLocalization.SetLanguage(savedLanguage);
+                RpgUiLocalization.SetLanguage(savedLanguage);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }
@@ -702,10 +702,10 @@ namespace Rpg.Tests.Editor
         {
             var root = new GameObject("Fog view hull failure");
             FogListeningView view = null;
-            string savedLanguage = SoundwellUiLocalization.Language;
+            string savedLanguage = RpgUiLocalization.Language;
             try
             {
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 var session = new FogListeningSession(
                     new[]
                     {
@@ -726,7 +726,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(view.ContinueButton.interactable, Is.True);
                 Assert.That(view.ContinueButton.GetComponentInChildren<UnityEngine.UI.Text>().text,
                     Is.EqualTo("退出这片雾"));
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                 Assert.That(view.ContinueButton.GetComponentInChildren<UnityEngine.UI.Text>().text,
                     Is.EqualTo("Back out of the fog"));
                 Assert.That(session.Succeeded, Is.False,
@@ -735,7 +735,7 @@ namespace Rpg.Tests.Editor
             finally
             {
                 view?.Dispose();
-                SoundwellUiLocalization.SetLanguage(savedLanguage);
+                RpgUiLocalization.SetLanguage(savedLanguage);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }
@@ -745,10 +745,10 @@ namespace Rpg.Tests.Editor
         {
             var root = new GameObject("Fog view destroyed");
             FogListeningView view = null;
-            string savedLanguage = SoundwellUiLocalization.Language;
+            string savedLanguage = RpgUiLocalization.Language;
             try
             {
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                 var session = new FogListeningSession(
                     new[] { new FogListeningCue(FogBearing.Port, FogCueKind.FogBell, 75) },
                     maxListenFocus: 1,
@@ -759,16 +759,16 @@ namespace Rpg.Tests.Editor
                 root = null;
 
                 Assert.DoesNotThrow(() =>
-                    SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese));
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese));
                 Assert.DoesNotThrow(() => view.LayoutForViewportAspect(9f / 16f));
                 Assert.DoesNotThrow(() => view.Dispose());
                 Assert.DoesNotThrow(() =>
-                    SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English));
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.English));
             }
             finally
             {
                 view?.Dispose();
-                SoundwellUiLocalization.SetLanguage(savedLanguage);
+                RpgUiLocalization.SetLanguage(savedLanguage);
                 if (root != null)
                     UnityEngine.Object.DestroyImmediate(root);
             }

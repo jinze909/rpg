@@ -1,5 +1,5 @@
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -15,8 +15,8 @@ namespace Rpg.Tests.Editor
         [SetUp]
         public void SetUp()
         {
-            _previousLanguage = SoundwellUiLocalization.Language;
-            SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+            _previousLanguage = RpgUiLocalization.Language;
+            RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
             _host = new GameObject("InteractPromptBubbleTestHost");
             _director = _host.AddComponent<RpgInteractPromptBubbleDirector>();
             _mockCanvas = new GameObject("MockPromptCanvas", typeof(RectTransform), typeof(Canvas));
@@ -26,7 +26,7 @@ namespace Rpg.Tests.Editor
         [TearDown]
         public void TearDown()
         {
-            SoundwellUiLocalization.SetLanguage(_previousLanguage);
+            RpgUiLocalization.SetLanguage(_previousLanguage);
             if (_director != null)
             {
                 _director.CleanupVisuals();
@@ -55,7 +55,7 @@ namespace Rpg.Tests.Editor
             Assert.That(enEnter, Is.EqualTo("ENTER"));
             Assert.That(enActivate, Is.EqualTo("ACTIVATE"));
 
-            SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+            RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
             RpgInteractPromptBubbleDirector.ResolvePromptStyle(InteractPromptKind.Talk, out string zhTalk, out _);
             RpgInteractPromptBubbleDirector.ResolvePromptStyle(InteractPromptKind.Inspect, out string zhInspect, out _);
             RpgInteractPromptBubbleDirector.ResolvePromptStyle(InteractPromptKind.Enter, out string zhEnter, out _);
@@ -119,7 +119,7 @@ namespace Rpg.Tests.Editor
             Assert.That(_director.TailTexture.GetPixel(0, 0).a, Is.EqualTo(0f));
             Assert.That(_director.TrimTexture.filterMode, Is.EqualTo(FilterMode.Point));
 
-            SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+            RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
             _director.StepPrompt(0.06f);
             Assert.That(_director.CurrentLabel, Is.EqualTo("对话"));
 

@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 
 namespace Rpg.Tests.Editor
@@ -212,10 +212,10 @@ namespace Rpg.Tests.Editor
             var root = new GameObject("RC04 resolution view locale");
             var session = AfterListening();
             RC04ReefResolutionView view = null;
-            string language = SoundwellUiLocalization.Language;
+            string language = RpgUiLocalization.Language;
             try
             {
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                 view = new RC04ReefResolutionView(root.transform, session,
                     _ => false, _ => true);
                 Assert.That(view.Heading.text, Does.Contain("DING YUE"));
@@ -223,7 +223,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(view.Panel.anchorMin.y, Is.EqualTo(0f));
                 foreach (float aspect in new[] { 9f / 16f, 16f / 9f, 32f / 9f })
                     Assert.DoesNotThrow(() => view.LayoutForViewportAspect(aspect));
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 Assert.That(view.Story.text, Does.Contain("渔婆"));
                 var oldButton = view.BeaconButton;
                 view.Dispose();
@@ -233,7 +233,7 @@ namespace Rpg.Tests.Editor
             finally
             {
                 view?.Dispose();
-                SoundwellUiLocalization.SetLanguage(language);
+                RpgUiLocalization.SetLanguage(language);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }

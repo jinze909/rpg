@@ -1,6 +1,6 @@
 using System.Linq;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -74,8 +74,8 @@ namespace Rpg.Tests.Editor
                 Assert.That(coreRect.anchoredPosition.y, Is.InRange(16f, portrait.y - 16f));
             }
 
-            director.StartMotes(RpgBiomeDustMotePreset.SoundwellMineralDust, 0.7f);
-            Assert.That(director.ActivePreset, Is.EqualTo(RpgBiomeDustMotePreset.SoundwellMineralDust));
+            director.StartMotes(RpgBiomeDustMotePreset.EchoWellMineralDust, 0.7f);
+            Assert.That(director.ActivePreset, Is.EqualTo(RpgBiomeDustMotePreset.EchoWellMineralDust));
             Assert.That(director.ActiveIntensity, Is.EqualTo(0.7f).Within(0.001f));
         }
 

@@ -1,5 +1,5 @@
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -111,7 +111,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(panelGo.transform.Find(RpgLiveUiArtSkinOverhaul.PanelFrameName), Is.Not.Null);
 
                 // Full-screen dark backdrop must never be framed.
-                var backdropGo = new GameObject("Soundwell entry backdrop", typeof(RectTransform), typeof(Image));
+                var backdropGo = new GameObject("EchoWell entry backdrop", typeof(RectTransform), typeof(Image));
                 backdropGo.transform.SetParent(root.transform, false);
                 var bdRect = backdropGo.GetComponent<RectTransform>();
                 bdRect.anchorMin = Vector2.zero;
@@ -133,7 +133,7 @@ namespace Rpg.Tests.Editor
         [Test]
         public void SkinButton_SkipsButtonsInsideExcludedBackdropOrDirectorHierarchies()
         {
-            var root = new GameObject("Soundwell entry backdrop", typeof(RectTransform), typeof(Canvas));
+            var root = new GameObject("EchoWell entry backdrop", typeof(RectTransform), typeof(Canvas));
             try
             {
                 var btnGo = new GameObject("BackdropNestedBtn", typeof(RectTransform), typeof(Image), typeof(Button));

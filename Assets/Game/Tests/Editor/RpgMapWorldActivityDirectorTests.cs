@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 
 namespace Rpg.Tests.Editor
@@ -14,10 +14,10 @@ namespace Rpg.Tests.Editor
             var store = new Dictionary<string, int>(StringComparer.Ordinal);
             var toasts = new List<string>();
 
-            RpgMapLayout soundwell = RpgMapLayout.Build(RpgWorldMapId.Soundwell);
-            var tracker = new RpgMapExplorationTracker(RpgWorldMapId.Soundwell);
+            RpgMapLayout echoWell = RpgMapLayout.Build(RpgWorldMapId.EchoWell);
+            var tracker = new RpgMapExplorationTracker(RpgWorldMapId.EchoWell);
             var director = new RpgMapWorldActivityDirector(
-                soundwell,
+                echoWell,
                 tracker,
                 k => store.TryGetValue(k, out int v) ? v : 0,
                 (k, v) => store[k] = v,
@@ -59,13 +59,13 @@ namespace Rpg.Tests.Editor
             foreach (bool discoverLandmarkFirst in new[] { false, true })
             {
                 var store = new Dictionary<string, int>(StringComparer.Ordinal);
-                var layout = RpgMapLayout.Build(RpgWorldMapId.Soundwell);
-                var tracker = new RpgMapExplorationTracker(RpgWorldMapId.Soundwell);
+                var layout = RpgMapLayout.Build(RpgWorldMapId.EchoWell);
+                var tracker = new RpgMapExplorationTracker(RpgWorldMapId.EchoWell);
                 var director = new RpgMapWorldActivityDirector(
                     layout, tracker,
                     k => store.TryGetValue(k, out int v) ? v : 0,
                     (k, v) => store[k] = v);
-                var npc = RpgMapLivingWorldCatalog.GetFieldNpcs(RpgWorldMapId.Soundwell)[0];
+                var npc = RpgMapLivingWorldCatalog.GetFieldNpcs(RpgWorldMapId.EchoWell)[0];
                 Assert.AreEqual("sw_npc_01", npc.Id);
                 if (discoverLandmarkFirst)
                     Assert.IsTrue(tracker.TryDiscoverMarker(npc.RumorTargetMarkerId));

@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -121,7 +121,7 @@ namespace Rpg.Tests.Editor
                     // Move the player dot away from the pump dot for the two images.
                     // The actual interaction checks below still take place at the pump.
                     Assert.That(host.TryPlaceAtWalkableTile(new Vector2Int(42, 12)), Is.True);
-                    SoundwellSmokeHost.CaptureStoryCanvas(minimapCanvas, "m06-pump-minimap-available");
+                    EchoWellSmokeHost.CaptureStoryCanvas(minimapCanvas, "m06-pump-minimap-available");
                     Assert.That(host.TryPlaceAtWalkableTile(new Vector2Int(54, 36)), Is.True);
 
                     int savedAnswer = read(M05LettersFacts.DecisionKey);
@@ -131,7 +131,7 @@ namespace Rpg.Tests.Editor
                     Assert.That(host.PromptBanner.text, Is.Empty);
                     Assert.That(host.MinimapHud.ActiveBeaconCount, Is.EqualTo(4));
                     Assert.That(host.TryPlaceAtWalkableTile(new Vector2Int(42, 12)), Is.True);
-                    SoundwellSmokeHost.CaptureStoryCanvas(minimapCanvas, "m06-pump-minimap-unavailable");
+                    EchoWellSmokeHost.CaptureStoryCanvas(minimapCanvas, "m06-pump-minimap-unavailable");
                     Assert.That(host.TryPlaceAtWalkableTile(new Vector2Int(54, 36)), Is.True);
                     Assert.That(host.TryInteractAtCurrentPosition(), Is.False);
                     Assert.That(host.IsDialogueOpen, Is.False);
@@ -157,8 +157,8 @@ namespace Rpg.Tests.Editor
             var values = new Dictionary<string, int>();
             SeedVerifiedM05Arrival(values);
             // Complete shared input initialization before applying temporary overrides.
-            SoundwellInputAdapter.GameplayKeyboardInteractionLabel();
-            var asset = Resources.Load<InputActionAsset>("Input/SoundwellControls");
+            RpgInputAdapter.GameplayKeyboardInteractionLabel();
+            var asset = Resources.Load<InputActionAsset>("Input/RpgControls");
             var ring = asset.FindActionMap("Gameplay", true).FindAction("Ring", true);
             int keyboard = -1;
             int gamepad = -1;
@@ -173,7 +173,7 @@ namespace Rpg.Tests.Editor
             Assert.GreaterOrEqual(gamepad, 0);
             var oldKeyboard = ring.bindings[keyboard];
             var oldGamepad = ring.bindings[gamepad];
-            string previousLanguage = SoundwellUiLocalization.Language;
+            string previousLanguage = RpgUiLocalization.Language;
             var root = new GameObject("M06 interaction prompt");
             try
             {
@@ -181,14 +181,14 @@ namespace Rpg.Tests.Editor
                 ring.ApplyBindingOverride(gamepad, "<Gamepad>/buttonNorth");
                 string keyLabel = ring.GetBindingDisplayString(keyboard);
                 string padLabel = ring.GetBindingDisplayString(gamepad);
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                 using (var host = new M06MineCampExplorationHost(root.transform,
                     Reader(values), (key, value) => values[key] = value))
                 {
                     Assert.That(host.TryPlaceAtWalkableTile(new Vector2Int(54, 36)), Is.True);
                     Assert.That(host.PromptBanner.text,
                         Is.EqualTo("[" + keyLabel + " / " + padLabel + "] Meet Shen Li at the Main Pump"));
-                    SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                     Assert.That(host.PromptBanner.text,
                         Is.EqualTo("[" + keyLabel + " / " + padLabel + "] 走近主排水泵与沈砾会合"));
                     ring.ApplyBindingOverride(keyboard, "");
@@ -201,7 +201,7 @@ namespace Rpg.Tests.Editor
             {
                 ring.ApplyBindingOverride(keyboard, oldKeyboard);
                 ring.ApplyBindingOverride(gamepad, oldGamepad);
-                SoundwellUiLocalization.SetLanguage(previousLanguage);
+                RpgUiLocalization.SetLanguage(previousLanguage);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }
@@ -214,11 +214,11 @@ namespace Rpg.Tests.Editor
             SeedVerifiedM05Arrival(values);
             Func<string, int> read = Reader(values);
             Action<string, int> write = (k, v) => values[k] = v;
-            string previousLanguage = SoundwellUiLocalization.Language;
+            string previousLanguage = RpgUiLocalization.Language;
             M06MineCampExplorationHost host = null;
             try
             {
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 host = new M06MineCampExplorationHost(root.transform, read, write);
                 Assert.That(host.CurrentDistrict.HasValue, Is.True);
                 Assert.That(host.CurrentDistrict.Value.Id, Is.EqualTo("minecamp.south-gate"));
@@ -248,7 +248,7 @@ namespace Rpg.Tests.Editor
             finally
             {
                 host?.Dispose();
-                SoundwellUiLocalization.SetLanguage(previousLanguage);
+                RpgUiLocalization.SetLanguage(previousLanguage);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }

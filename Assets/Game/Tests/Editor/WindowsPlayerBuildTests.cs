@@ -23,20 +23,20 @@ namespace Rpg.Tests.Windows
                 const string notice = "THIRD_PARTY_NOTICES.md";
                 const string license = "fusion-pixel-font-OFL.txt";
                 File.WriteAllText(Path.Combine(source, notice), "Notice fixture");
-                string executable = Path.Combine(sandbox, "output", "Soundwell.exe");
+                string executable = Path.Combine(sandbox, "output", "Rpg.exe");
                 string output = Path.Combine(sandbox, "output", "ThirdPartyNotices");
-                Assert.Throws<BuildFailedException>(() => SoundwellPlayerNotices.CopyNotices(source, executable));
+                Assert.Throws<BuildFailedException>(() => RpgPlayerNotices.CopyNotices(source, executable));
                 Assert.That(Directory.Exists(output), Is.False);
 
                 File.WriteAllText(Path.Combine(source, license), "Licence fixture");
-                SoundwellPlayerNotices.CopyNotices(source, executable);
+                RpgPlayerNotices.CopyNotices(source, executable);
                 Assert.That(File.ReadAllBytes(Path.Combine(output, notice)), Is.EqualTo(File.ReadAllBytes(Path.Combine(source, notice))));
                 Assert.That(File.ReadAllBytes(Path.Combine(output, license)), Is.EqualTo(File.ReadAllBytes(Path.Combine(source, license))));
-                SoundwellPlayerNotices.ValidateCopiedNotices(source, executable);
+                RpgPlayerNotices.ValidateCopiedNotices(source, executable);
                 File.WriteAllText(Path.Combine(output, license), "Altered");
-                Assert.Throws<BuildFailedException>(() => SoundwellPlayerNotices.ValidateCopiedNotices(source, executable));
-                SoundwellPlayerNotices.CopyNotices(source, executable);
-                SoundwellPlayerNotices.ValidateCopiedNotices(source, executable);
+                Assert.Throws<BuildFailedException>(() => RpgPlayerNotices.ValidateCopiedNotices(source, executable));
+                RpgPlayerNotices.CopyNotices(source, executable);
+                RpgPlayerNotices.ValidateCopiedNotices(source, executable);
             }
             finally
             {
@@ -54,8 +54,8 @@ namespace Rpg.Tests.Windows
 
             var scenes = EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path).ToArray();
             Assert.That(scenes, Does.Contain("Assets/Game/Scenes/Bootstrap.unity"));
-            Assert.That(scenes, Does.Contain("Assets/Game/Scenes/SoundwellTrial.unity"));
-            const string path = "Temp/WindowsBuildSmoke/Soundwell.exe";
+            Assert.That(scenes, Does.Contain("Assets/Game/Scenes/Sandbox/EchoWellTrial.unity"));
+            const string path = "Temp/WindowsBuildSmoke/Rpg.exe";
             string buildDirectory = Path.GetDirectoryName(path);
             try
             {
@@ -83,8 +83,8 @@ namespace Rpg.Tests.Windows
                     Assert.That(reader.ReadUInt16(), Is.EqualTo(0x8664), "x86-64 machine type");
                 }
                 Assert.That(File.Exists(Path.Combine(buildDirectory, "UnityPlayer.dll")), Is.True);
-                Assert.That(Directory.Exists(Path.Combine(buildDirectory, "Soundwell_Data")), Is.True);
-                SoundwellPlayerNotices.ValidateCopiedNotices(SoundwellPlayerNotices.SourceDirectory, path);
+                Assert.That(Directory.Exists(Path.Combine(buildDirectory, "Rpg_Data")), Is.True);
+                RpgPlayerNotices.ValidateCopiedNotices(RpgPlayerNotices.SourceDirectory, path);
                 Debug.Log("RPG_WINDOWS_PLAYER_BUILT");
             }
             finally

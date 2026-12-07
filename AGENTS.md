@@ -29,10 +29,6 @@ Between two Claude Code sessions, the normal candidate lifecycle applies. Neithe
 
 **No other rule in this repository overrides this section.** That includes candidate lifecycle, automatic PR cleanup, and the 72-hour idle close. If another rule appears to contradict it, this section wins.
 
-### Temporary: runtime restructure freeze
-
-The freeze starts when the PR from `codex/pending/rename-runtime-namespace` is opened and ends when that PR is merged or closed. While the freeze is in force, non-precedence agents MUST NOT add, move, rename, or delete files under `Assets/Game/Soundwell/`, `Assets/Game/Resources/Soundwell/`, `Assets/Game/Art/Soundwell/`, or `Assets/Game/Scenes/`, and MUST NOT add new files whose names start with `Soundwell` anywhere under `Assets/`. Edits to existing file contents there are allowed; the restructure re-runs on the latest `codex/dev` and carries them over. After the merge, all new code goes under `Assets/Game/Runtime/` with the `Rpg.Runtime` namespace. Old branches are migrated with `python3 tools/refactor/rename_runtime.py --migrate` as described in `tools/refactor/README.md`. The Claude Code session that merges or closes the restructure PR deletes this subsection in its next commit to `codex/dev`.
-
 ## Mandatory subagent-capable studio workflow
 
 **Trigger and authority.** If the executing agent actually has callable subagent/delegation capabilities and may use them under the current permissions and zero-new-cost boundary, it **MUST use real, task-scoped delegation** for substantive development under this repository's adapted [Claude Code Game Studios workflow](production/workflow.md), [18-role roster](production/team.md), and applicable [role definitions](.claude/agents/) and [story skills](.claude/skills/). This applies to ChatGPT, Codex, Claude Code, or any other agent with such capabilities; the tool syntax may differ, but the required responsibilities and acceptance gates do not. Merely writing role names, claiming a simulated team, or treating an unreviewed single-agent result as an independent subagent review does **not** meet the delegation requirement.

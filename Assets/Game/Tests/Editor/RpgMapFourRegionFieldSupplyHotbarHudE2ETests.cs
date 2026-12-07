@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 
 namespace Rpg.Tests.Editor
@@ -21,8 +21,8 @@ namespace Rpg.Tests.Editor
                         overrideTileSlices: new Sprite[] { null }))
                     using (var hud = new RpgMapFieldSupplyHotbarHud(root.transform, boot))
                     {
-                        const string gauzeKey = "rpg.return.world.supply.item.gauze";
-                        const string rationsKey = "rpg.return.world.supply.item.rations";
+                        const string gauzeKey = "rpg.world.supply.item.gauze";
+                        const string rationsKey = "rpg.world.supply.item.rations";
                         var flags = new Dictionary<string, int>(System.StringComparer.Ordinal);
                         foreach (var entry in boot.Store)
                             flags[entry.Key] = entry.Value;

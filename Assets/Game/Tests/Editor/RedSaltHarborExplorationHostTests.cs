@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
@@ -629,7 +629,7 @@ namespace Rpg.Tests.Editor
                     "The minimap marker follows the actual player motor.");
                 var facingTip = (RectTransform)host.MinimapHud.PlayerMarkerRect.Find("Player facing tip");
                 Assert.That(facingTip.anchoredPosition, Is.EqualTo(Vector2.right * 4f));
-                SoundwellSmokeHost.CaptureStoryCanvas(host.MinimapHud.Panel.GetComponentInParent<Canvas>(),
+                EchoWellSmokeHost.CaptureStoryCanvas(host.MinimapHud.Panel.GetComponentInParent<Canvas>(),
                     "m05-red-salt-exploration-minimap-facing");
                 Assert.That(host.TryInteractAtCurrentPosition(), Is.True);
                 Assert.That(host.IsDialogueOpen, Is.True);
@@ -936,11 +936,11 @@ namespace Rpg.Tests.Editor
             SeedCompletedCrossing(values);
             Func<string, int> read = Reader(values);
             Action<string, int> write = (key, value) => values[key] = value;
-            string prevLang = SoundwellUiLocalization.Language;
+            string prevLang = RpgUiLocalization.Language;
             RedSaltHarborExplorationHost host = null;
             try
             {
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                 host = new RedSaltHarborExplorationHost(root.transform, read, write,
                     observedLanding: new M05LandingReport(3, 10, true, true));
                 WalkTo(host, 22.5f, 24.5f);
@@ -954,7 +954,7 @@ namespace Rpg.Tests.Editor
                 Text prompt = root.GetComponentsInChildren<Text>()
                     .Single(label => label.transform.parent.name == "Interact prompt");
                 string originalPrompt = prompt.text;
-                var ring = Resources.Load<InputActionAsset>("Input/SoundwellControls")
+                var ring = Resources.Load<InputActionAsset>("Input/RpgControls")
                     .FindActionMap("Gameplay", true).FindAction("Ring", true);
                 int keyIndex = Enumerable.Range(0, ring.bindings.Count)
                     .Single(i => ring.bindings[i].path == "<Keyboard>/e");
@@ -963,11 +963,11 @@ namespace Rpg.Tests.Editor
                 {
                     ring.ApplyBindingOverride(keyIndex, "<Keyboard>/numpadEnter");
                     host.StepExploration(Vector2.zero, 0f);
-                    string key = SoundwellInputAdapter.GameplayKeyboardInteractionLabel();
-                    string pad = SoundwellInputAdapter.GameplayGamepadInteractionLabel();
+                    string key = RpgInputAdapter.GameplayKeyboardInteractionLabel();
+                    string pad = RpgInputAdapter.GameplayGamepadInteractionLabel();
                     Assert.That(prompt.text, Is.EqualTo("[" + key + " / " + pad + "]\nListen at Repair Stall"));
                     Assert.That(prompt.rectTransform.rect.height, Is.GreaterThanOrEqualTo(2 * prompt.fontSize));
-                    SoundwellSmokeHost.CaptureStoryCanvas(prompt.GetComponentInParent<Canvas>(),
+                    EchoWellSmokeHost.CaptureStoryCanvas(prompt.GetComponentInParent<Canvas>(),
                         "m05-repair-stall-long-binding-en");
                     Assert.That(prompt.text, Is.Not.EqualTo(originalPrompt));
                     ring.ApplyBindingOverride(keyIndex, "");
@@ -1015,7 +1015,7 @@ namespace Rpg.Tests.Editor
             finally
             {
                 host?.Dispose();
-                SoundwellUiLocalization.SetLanguage(prevLang);
+                RpgUiLocalization.SetLanguage(prevLang);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }

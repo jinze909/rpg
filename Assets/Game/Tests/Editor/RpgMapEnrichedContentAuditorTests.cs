@@ -1,5 +1,5 @@
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 
 namespace Rpg.Tests.Editor
 {
@@ -31,15 +31,15 @@ namespace Rpg.Tests.Editor
         [Test]
         public void IsSafeWorldKey_EnforcesWorldNamespaceAndRejectsNarrativeCollisions()
         {
-            Assert.IsTrue(RpgMapEnrichedContentAuditor.IsSafeWorldKey("rpg.return.world.cache.sw_c01"));
-            Assert.IsTrue(RpgMapEnrichedContentAuditor.IsSafeWorldKey("rpg.return.world.shortcut.mc_sc_01"));
-            Assert.IsTrue(RpgMapEnrichedContentAuditor.IsSafeWorldKey("rpg.return.world.rumor.ww_npc_01"));
-            Assert.IsTrue(RpgMapEnrichedContentAuditor.IsSafeWorldKey("rpg.return.world.lore.rsh_lore_01"));
+            Assert.IsTrue(RpgMapEnrichedContentAuditor.IsSafeWorldKey("rpg.world.cache.sw_c01"));
+            Assert.IsTrue(RpgMapEnrichedContentAuditor.IsSafeWorldKey("rpg.world.shortcut.mc_sc_01"));
+            Assert.IsTrue(RpgMapEnrichedContentAuditor.IsSafeWorldKey("rpg.world.rumor.ww_npc_01"));
+            Assert.IsTrue(RpgMapEnrichedContentAuditor.IsSafeWorldKey("rpg.world.lore.rsh_lore_01"));
 
             Assert.IsFalse(RpgMapEnrichedContentAuditor.IsSafeWorldKey(""));
-            Assert.IsFalse(RpgMapEnrichedContentAuditor.IsSafeWorldKey("rpg.return.m04.fog_focus"));
-            Assert.IsFalse(RpgMapEnrichedContentAuditor.IsSafeWorldKey("rpg.return.st03.bathhouse"));
-            Assert.IsFalse(RpgMapEnrichedContentAuditor.IsSafeWorldKey("rpg.return.rc03.mine"));
+            Assert.IsFalse(RpgMapEnrichedContentAuditor.IsSafeWorldKey("rpg.story.m04.fog_focus"));
+            Assert.IsFalse(RpgMapEnrichedContentAuditor.IsSafeWorldKey("rpg.story.st03.bathhouse"));
+            Assert.IsFalse(RpgMapEnrichedContentAuditor.IsSafeWorldKey("rpg.story.rc03.mine"));
         }
     }
 }

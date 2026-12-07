@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 
 namespace Rpg.Tests.Editor
@@ -10,7 +10,7 @@ namespace Rpg.Tests.Editor
         [Test]
         public void AllFourRegions_MinimapCompassStaysBelowMapAndKeepsChineseFontAcrossOverviewToggle()
         {
-            Font chineseFont = Resources.Load<Font>("Soundwell/Fonts/SoundwellChinese");
+            Font chineseFont = Resources.Load<Font>("Fonts/RpgCjk");
             Assert.IsNotNull(chineseFont);
             Assert.AreEqual(4, RpgExpandedWorldScale.AllSpecs.Count);
             foreach (var spec in RpgExpandedWorldScale.AllSpecs)
@@ -20,7 +20,7 @@ namespace Rpg.Tests.Editor
                 {
                     var tracker = new RpgMapExplorationTracker(spec.MapId);
                     using (var hud = new RpgMapMinimapHud(root.transform, spec,
-                        (x, y) => (int)SoundwellTileKind.WallTop, false, tracker))
+                        (x, y) => (int)RpgTileKind.WallTop, false, tracker))
                     {
                         var map = hud.RootObject.transform.Find("MapPanel").GetComponent<RectTransform>();
                         var compass = hud.RootObject.transform.Find("CompassBanner").GetComponent<UnityEngine.UI.Text>();
@@ -41,7 +41,7 @@ namespace Rpg.Tests.Editor
                             Assert.GreaterOrEqual(compass.fontSize, 16);
                             Assert.AreEqual(new Vector2(420f, 54f), compass.rectTransform.sizeDelta);
                             if (i < 2)
-                                SoundwellSmokeHost.CaptureStoryCanvas(canvas,
+                                EchoWellSmokeHost.CaptureStoryCanvas(canvas,
                                     "map-minimap-" + spec.MapId + (overview ? "-overview-zh" : "-compact-zh"));
                         }
                     }
@@ -89,7 +89,7 @@ namespace Rpg.Tests.Editor
                                 spec,
                                 (x, y) => useHarborPalette
                                     ? (y < 420 ? (int)HarborTileKind.WaterDeep : (int)HarborTileKind.QuayStone)
-                                    : (x < 320 ? (int)SoundwellTileKind.WallTop : (int)SoundwellTileKind.BellPedestal),
+                                    : (x < 320 ? (int)RpgTileKind.WallTop : (int)RpgTileKind.BellPedestal),
                                 useHarborPalette: useHarborPalette,
                                 tracker: tracker))
                             {
@@ -179,7 +179,7 @@ namespace Rpg.Tests.Editor
                 hud = new RpgMapMinimapHud(
                     root.transform,
                     spec,
-                    (x, y) => (int)SoundwellTileKind.WallTop,
+                    (x, y) => (int)RpgTileKind.WallTop,
                     useHarborPalette: false,
                     tracker: tracker);
                 ownedTexture = hud.MinimapTexture;

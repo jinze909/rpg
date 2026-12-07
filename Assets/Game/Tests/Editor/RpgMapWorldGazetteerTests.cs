@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 
 namespace Rpg.Tests.Editor
@@ -40,28 +40,28 @@ namespace Rpg.Tests.Editor
             Assert.AreEqual(12, totalBounties);
             Assert.AreEqual(12, totalAmbients);
 
-            // Mark one Soundwell cache, shortcut, and bounty completed -> completion rises cleanly.
-            store[RpgMapContentCatalog.GetCaches(RpgWorldMapId.Soundwell)[0].MakinomKey] = 1;
-            store[RpgMapContentCatalog.GetShortcuts(RpgWorldMapId.Soundwell)[0].MakinomKey] = 1;
-            store[RpgMapBountyAndSupplyCatalog.GetBounties(RpgWorldMapId.Soundwell)[0].MakinomKey] = 1;
+            // Mark one EchoWell cache, shortcut, and bounty completed -> completion rises cleanly.
+            store[RpgMapContentCatalog.GetCaches(RpgWorldMapId.EchoWell)[0].MakinomKey] = 1;
+            store[RpgMapContentCatalog.GetShortcuts(RpgWorldMapId.EchoWell)[0].MakinomKey] = 1;
+            store[RpgMapBountyAndSupplyCatalog.GetBounties(RpgWorldMapId.EchoWell)[0].MakinomKey] = 1;
 
             List<RpgMapRegionGazetteerCard> updated = RpgMapWorldGazetteerService.BuildWorldCards(read);
-            RpgMapRegionGazetteerCard soundwell = updated.Find(c => c.MapId == RpgWorldMapId.Soundwell);
-            Assert.AreEqual(1, soundwell.LootedCaches);
-            Assert.AreEqual(1, soundwell.UnlockedShortcuts);
-            Assert.AreEqual(1, soundwell.ClaimedBounties);
-            Assert.Greater(soundwell.CompletionPercent, 0);
+            RpgMapRegionGazetteerCard echoWell = updated.Find(c => c.MapId == RpgWorldMapId.EchoWell);
+            Assert.AreEqual(1, echoWell.LootedCaches);
+            Assert.AreEqual(1, echoWell.UnlockedShortcuts);
+            Assert.AreEqual(1, echoWell.ClaimedBounties);
+            Assert.Greater(echoWell.CompletionPercent, 0);
         }
 
         [Test]
         public void BuildLiveWorldCards_AttachesLiveRouteRiskProvisioningCostAndReflectsAutoRestock()
         {
             using (var boot = new RpgMapSceneBootstrapper(
-                initialMapId: RpgWorldMapId.Soundwell,
+                initialMapId: RpgWorldMapId.EchoWell,
                 overrideTileSlices: new Sprite[] { null }))
             {
                 RpgMapGrandRuntimeFacade facade = boot.Driver.Facade;
-                facade.Atmosphere.SetWeather(RpgWorldMapId.Soundwell, RpgMapWeatherKind.Clear);
+                facade.Atmosphere.SetWeather(RpgWorldMapId.EchoWell, RpgMapWeatherKind.Clear);
                 facade.Atmosphere.SetWeather(RpgWorldMapId.RedSaltHarbor, RpgMapWeatherKind.Clear);
                 facade.Atmosphere.SetWeather(RpgWorldMapId.MineCamp, RpgMapWeatherKind.GaleStorm);
 
@@ -69,10 +69,10 @@ namespace Rpg.Tests.Editor
                     RpgMapWorldGazetteerService.BuildLiveWorldCards(boot, elapsedSeconds: 5f);
                 Assert.AreEqual(4, beforeCards.Count);
 
-                RpgMapRegionGazetteerCard soundwell = beforeCards.Find(c => c.MapId == RpgWorldMapId.Soundwell);
-                Assert.IsTrue(soundwell.HasLiveProvisioningData);
-                Assert.AreEqual(0, soundwell.RouteHopCount);
-                Assert.IsTrue(soundwell.FormattedCardZh.Contains("本境"));
+                RpgMapRegionGazetteerCard echoWell = beforeCards.Find(c => c.MapId == RpgWorldMapId.EchoWell);
+                Assert.IsTrue(echoWell.HasLiveProvisioningData);
+                Assert.AreEqual(0, echoWell.RouteHopCount);
+                Assert.IsTrue(echoWell.FormattedCardZh.Contains("本境"));
 
                 RpgMapRegionGazetteerCard mineCamp = beforeCards.Find(c => c.MapId == RpgWorldMapId.MineCamp);
                 Assert.IsTrue(mineCamp.HasLiveProvisioningData);
@@ -109,10 +109,10 @@ namespace Rpg.Tests.Editor
         public void BuildLiveWorldCards_DefaultReaderReflectsRestoredWorldFactsAndPreservesExplicitOverride()
         {
             using (var boot = new RpgMapSceneBootstrapper(
-                initialMapId: RpgWorldMapId.Soundwell,
+                initialMapId: RpgWorldMapId.EchoWell,
                 overrideTileSlices: new Sprite[] { null }))
             {
-                var map = RpgWorldMapId.Soundwell;
+                var map = RpgWorldMapId.EchoWell;
                 var facade = boot.Driver.Facade;
                 var store = new Dictionary<string, int>(StringComparer.Ordinal)
                 {
@@ -177,10 +177,10 @@ namespace Rpg.Tests.Editor
             List<RpgMapGazetteerSearchHit> bountyHits =
                 RpgMapWorldGazetteerService.SearchGazetteer("声井测绘初录");
             Assert.GreaterOrEqual(bountyHits.Count, 1);
-            Assert.AreEqual(RpgWorldMapId.Soundwell, bountyHits[0].MapId);
+            Assert.AreEqual(RpgWorldMapId.EchoWell, bountyHits[0].MapId);
             Assert.AreEqual(RpgMapGazetteerEntryKind.Bounty, bountyHits[0].Kind);
 
-            // Filtering to RedSaltHarbor excludes Soundwell-only results.
+            // Filtering to RedSaltHarbor excludes EchoWell-only results.
             List<RpgMapGazetteerSearchHit> filteredOut =
                 RpgMapWorldGazetteerService.SearchGazetteer("声井测绘初录", filterMapId: RpgWorldMapId.RedSaltHarbor);
             Assert.AreEqual(0, filteredOut.Count);

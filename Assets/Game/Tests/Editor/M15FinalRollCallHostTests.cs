@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 
 namespace Rpg.Tests.Editor
@@ -102,11 +102,11 @@ namespace Rpg.Tests.Editor
             var values = new Dictionary<string, int>();
             Func<string, int> read = Reader(values);
             Action<string, int> write = (k, v) => values[k] = v;
-            string previousLanguage = SoundwellUiLocalization.Language;
+            string previousLanguage = RpgUiLocalization.Language;
             M15FinalRollCallHost host = null;
             try
             {
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                 host = new M15FinalRollCallHost(
                     root.transform, () => true, () => false, () => 3, () => null, read, write);
                 Assert.That(host.TryOpen(), Is.True);
@@ -131,14 +131,14 @@ namespace Rpg.Tests.Editor
                 Assert.That(view.CloseEndingButton.interactable, Is.True);
                 Assert.That(view.CloseEndingButton.GetComponentInChildren<UnityEngine.UI.Text>().text,
                     Is.EqualTo("Continue"));
-                SoundwellSmokeHost.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(), "m15-ending-returned-alive-en");
+                EchoWellSmokeHost.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(), "m15-ending-returned-alive-en");
 
-                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 view.Pager.FinishAll();
                 Assert.That(view.Body.text, Does.Contain("他们活着回来了"));
                 Assert.That(view.CloseEndingButton.GetComponentInChildren<UnityEngine.UI.Text>().text,
                     Is.EqualTo("继续"));
-                SoundwellSmokeHost.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(), "m15-ending-returned-alive-zh");
+                EchoWellSmokeHost.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(), "m15-ending-returned-alive-zh");
 
                 // A completed ceremony cannot reopen over the ending page.
                 Assert.That(host.TryOpen(), Is.False);
@@ -155,7 +155,7 @@ namespace Rpg.Tests.Editor
             finally
             {
                 host?.Dispose();
-                SoundwellUiLocalization.SetLanguage(previousLanguage);
+                RpgUiLocalization.SetLanguage(previousLanguage);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }

@@ -3,7 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using NUnit.Framework;
 using UnityEditor.SceneManagement;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.EventSystems;
@@ -28,7 +28,7 @@ namespace Rpg.Tests.Editor
             var controller = root.AddComponent<RpgMapPlayModeController>();
             try
             {
-                controller.Initialize(overrideMap: RpgWorldMapId.Soundwell,
+                controller.Initialize(overrideMap: RpgWorldMapId.EchoWell,
                     saveStorage: new RpgMapInMemorySaveSlotStorage(), overrideTileSlices: new Sprite[] { null });
                 yield return null;
                 var events = EventSystem.current;
@@ -59,13 +59,13 @@ namespace Rpg.Tests.Editor
                 var depart = root.transform.Find(
                     "MapPlayModeUiRoot/MapTravelItineraryHudPanel/ItineraryModalBox/DepartFirstLegButton").GetComponent<Button>();
                 events.SetSelectedGameObject(depart.gameObject);
-                Assert.IsTrue(panel.TrySelectDestination(RpgWorldMapId.Soundwell));
+                Assert.IsTrue(panel.TrySelectDestination(RpgWorldMapId.EchoWell));
                 Assert.IsFalse(depart.IsInteractable(), "The current map needs no departure.");
-                Assert.AreEqual("Dest_Soundwell", events.currentSelectedGameObject.name,
+                Assert.AreEqual("Dest_EchoWell", events.currentSelectedGameObject.name,
                     "A disabled action must hand focus back to a valid planning target.");
                 Assert.AreEqual(silver, facade.BountyAndSupply.SaltSilverBalance);
                 Assert.AreEqual(clock, facade.Atmosphere.TimeOfDayMinutes);
-                Assert.AreEqual(RpgWorldMapId.Soundwell, facade.CurrentMapId);
+                Assert.AreEqual(RpgWorldMapId.EchoWell, facade.CurrentMapId);
                 Assert.IsTrue(panel.TryClickClose());
                 Assert.AreSame(opener, events.currentSelectedGameObject);
             }
@@ -128,7 +128,7 @@ namespace Rpg.Tests.Editor
                             original.TotalRequiredSaltSilver);
                         foreach (var line in panel.LastProvisioningPlan.Lines)
                             Assert.AreEqual(0, shop.GetOwnedSupplyCount(line.ItemId));
-                        SoundwellSmokeHost.CaptureStoryCanvas(canvas, "map-itinerary-quote-refresh-" + origin);
+                        EchoWellSmokeHost.CaptureStoryCanvas(canvas, "map-itinerary-quote-refresh-" + origin);
 
                         int confirmedCost = panel.LastProvisioningPlan.TotalRequiredSaltSilver;
                         Assert.Greater(confirmedCost, 0);
@@ -289,12 +289,12 @@ namespace Rpg.Tests.Editor
             try
             {
                 using (var boot = new RpgMapSceneBootstrapper(
-                    initialMapId: RpgWorldMapId.Soundwell,
+                    initialMapId: RpgWorldMapId.EchoWell,
                     overrideTileSlices: new Sprite[] { null }))
                 using (var panel = new RpgMapTravelItineraryHudPanel(root.transform, boot))
                 {
                     var facade = boot.Driver.Facade;
-                    facade.Atmosphere.SetWeather(RpgWorldMapId.Soundwell, RpgMapWeatherKind.Clear);
+                    facade.Atmosphere.SetWeather(RpgWorldMapId.EchoWell, RpgMapWeatherKind.Clear);
                     facade.Atmosphere.SetWeather(RpgWorldMapId.RedSaltHarbor, RpgMapWeatherKind.Clear);
                     facade.Atmosphere.SetWeather(RpgWorldMapId.MineCamp, RpgMapWeatherKind.GaleStorm);
                     facade.BountyAndSupply.AddSaltSilver(300);
@@ -325,7 +325,7 @@ namespace Rpg.Tests.Editor
                     Assert.IsFalse(panel.TrySelectDestination(RpgWorldMapId.RedSaltHarbor));
                     Assert.IsFalse(panel.TryClickClose());
                     Assert.IsTrue(panel.IsVisible);
-                    Assert.AreEqual(RpgWorldMapId.Soundwell, facade.CurrentMapId);
+                    Assert.AreEqual(RpgWorldMapId.EchoWell, facade.CurrentMapId);
                     Assert.AreEqual(RpgWorldMapId.MineCamp, panel.SelectedDestination);
                     Assert.AreEqual(2, panel.DisplayedLegRowCount);
                     Assert.AreEqual(lines, panel.LastProvisioningPlan.Lines.Count);
@@ -365,7 +365,7 @@ namespace Rpg.Tests.Editor
             {
                 // Warm up one-time UGUI/font caches before steady-state leak baseline.
                 using (var warmupBoot = new RpgMapSceneBootstrapper(
-                    initialMapId: RpgWorldMapId.Soundwell,
+                    initialMapId: RpgWorldMapId.EchoWell,
                     overrideTileSlices: new Sprite[] { null }))
                 using (var warmupPanel = new RpgMapTravelItineraryHudPanel(root.transform, warmupBoot))
                 {
@@ -377,7 +377,7 @@ namespace Rpg.Tests.Editor
                 int spriteBefore = Resources.FindObjectsOfTypeAll<Sprite>().Length;
 
                 using (var boot = new RpgMapSceneBootstrapper(
-                    initialMapId: RpgWorldMapId.Soundwell,
+                    initialMapId: RpgWorldMapId.EchoWell,
                     overrideTileSlices: new Sprite[] { null }))
                 using (var panel = new RpgMapTravelItineraryHudPanel(root.transform, boot))
                 {
@@ -388,7 +388,7 @@ namespace Rpg.Tests.Editor
                         .Find("MapTravelItineraryHudPanel/ItineraryModalBox/DepartFirstLegButton")
                         .GetComponent<Button>();
                     departBtn.onClick.Invoke();
-                    Assert.AreEqual(RpgWorldMapId.Soundwell, boot.Driver.Facade.CurrentMapId);
+                    Assert.AreEqual(RpgWorldMapId.EchoWell, boot.Driver.Facade.CurrentMapId);
 
                     Assert.IsTrue(panel.Show(RpgWorldMapId.MineCamp));
                     Assert.AreEqual(2, panel.LastItinerary.HopCount);
@@ -402,10 +402,10 @@ namespace Rpg.Tests.Editor
                     Assert.IsFalse(panel.TryClickDepartFirstLeg());
                     Assert.IsFalse(panel.TryClickClose());
                     departBtn.onClick.Invoke();
-                    Assert.AreEqual(RpgWorldMapId.Soundwell, boot.Driver.Facade.CurrentMapId);
+                    Assert.AreEqual(RpgWorldMapId.EchoWell, boot.Driver.Facade.CurrentMapId);
                     group.interactable = true;
 
-                    // Depart first leg: Soundwell -> RedSaltHarbor, remaining itinerary becomes 1 hop to MineCamp.
+                    // Depart first leg: EchoWell -> RedSaltHarbor, remaining itinerary becomes 1 hop to MineCamp.
                     Assert.IsTrue(panel.TryClickDepartFirstLeg());
                     Assert.AreEqual(RpgWorldMapId.RedSaltHarbor, boot.Driver.Facade.CurrentMapId);
                     Assert.AreEqual(1, panel.LastItinerary.HopCount);
@@ -438,12 +438,12 @@ namespace Rpg.Tests.Editor
             try
             {
                 using (var boot = new RpgMapSceneBootstrapper(
-                    initialMapId: RpgWorldMapId.Soundwell,
+                    initialMapId: RpgWorldMapId.EchoWell,
                     overrideTileSlices: new Sprite[] { null }))
                 using (var panel = new RpgMapTravelItineraryHudPanel(root.transform, boot))
                 {
                     RpgMapGrandRuntimeFacade facade = boot.Driver.Facade;
-                    facade.Atmosphere.SetWeather(RpgWorldMapId.Soundwell, RpgMapWeatherKind.Clear);
+                    facade.Atmosphere.SetWeather(RpgWorldMapId.EchoWell, RpgMapWeatherKind.Clear);
                     facade.Atmosphere.SetWeather(RpgWorldMapId.RedSaltHarbor, RpgMapWeatherKind.Clear);
                     facade.Atmosphere.SetWeather(RpgWorldMapId.MineCamp, RpgMapWeatherKind.GaleStorm);
                     facade.BountyAndSupply.AddSaltSilver(300);
@@ -498,7 +498,7 @@ namespace Rpg.Tests.Editor
             {
                 var buffStore = new Dictionary<string, int>(StringComparer.Ordinal)
                 {
-                    ["rpg.return.world.supply.item.lamp_oil"] = 1
+                    ["rpg.world.supply.item.lamp_oil"] = 1
                 };
                 var supplyUse = new RpgMapFieldSupplyUseService(
                     k => buffStore.TryGetValue(k, out int v) ? v : 0,
@@ -506,12 +506,12 @@ namespace Rpg.Tests.Editor
                 Assert.IsTrue(supplyUse.TryConsumeSupply("lamp_oil", 2f).Succeeded);
 
                 using (var boot = new RpgMapSceneBootstrapper(
-                    initialMapId: RpgWorldMapId.Soundwell,
+                    initialMapId: RpgWorldMapId.EchoWell,
                     overrideTileSlices: new Sprite[] { null }))
                 using (var panel = new RpgMapTravelItineraryHudPanel(root.transform, boot, supplyUse))
                 {
                     RpgMapGrandRuntimeFacade facade = boot.Driver.Facade;
-                    facade.Atmosphere.SetWeather(RpgWorldMapId.Soundwell, RpgMapWeatherKind.Clear);
+                    facade.Atmosphere.SetWeather(RpgWorldMapId.EchoWell, RpgMapWeatherKind.Clear);
                     facade.Atmosphere.SetWeather(RpgWorldMapId.RedSaltHarbor, RpgMapWeatherKind.Clear);
                     facade.Atmosphere.SetWeather(RpgWorldMapId.MineCamp, RpgMapWeatherKind.GaleStorm);
                     facade.BountyAndSupply.AddSaltSilver(300);

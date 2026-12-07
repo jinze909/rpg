@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using NUnit.Framework;
-using Rpg.Soundwell;
+using Rpg.Runtime;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -112,7 +112,7 @@ namespace Rpg.Tests.Editor
             string senderEn, string textZh, string textEn)
         {
             var root = new GameObject("M16 borrowed name letter variants");
-            string originalLanguage = SoundwellUiLocalization.Language;
+            string originalLanguage = RpgUiLocalization.Language;
             try
             {
                 var values = new Dictionary<string, int>();
@@ -121,29 +121,29 @@ namespace Rpg.Tests.Editor
                     () => M16RespectAgencyTone.RespectedOthersChoices, Reader(values),
                     (key, value) => values[key] = value))
                 {
-                    SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                     Assert.IsTrue(host.TryOpen());
                     var view = host.ActiveView;
                     view.ProceedToDeskButton.onClick.Invoke();
                     view.ReadNextLetterButton.onClick.Invoke();
                     var caption = view.ReadNextLetterButton.GetComponentInChildren<UnityEngine.UI.Text>();
                     StringAssert.Contains(senderZh, caption.text);
-                    SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                     StringAssert.Contains(senderEn, caption.text);
                     view.ReadNextLetterButton.onClick.Invoke();
                     Assert.AreEqual(M16DeliveredLettersFlags.RC02ZhengYuan, view.LastReadLetter);
                     StringAssert.Contains(textEn, view.Body.text);
                     var canvas = view.Body.GetComponentInParent<Canvas>();
-                    SoundwellSmokeHost.CaptureStoryCanvas(canvas, "m16-borrowed-name-" + resolution + "-en");
-                    SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                    EchoWellSmokeHost.CaptureStoryCanvas(canvas, "m16-borrowed-name-" + resolution + "-en");
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                     StringAssert.Contains(textZh, view.Body.text);
                     Assert.That(view.Body.text, Does.Not.Contain("郑远来信"));
-                    SoundwellSmokeHost.CaptureStoryCanvas(canvas, "m16-borrowed-name-" + resolution + "-zh");
+                    EchoWellSmokeHost.CaptureStoryCanvas(canvas, "m16-borrowed-name-" + resolution + "-zh");
                 }
             }
             finally
             {
-                SoundwellUiLocalization.SetLanguage(originalLanguage);
+                RpgUiLocalization.SetLanguage(originalLanguage);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }
@@ -166,7 +166,7 @@ namespace Rpg.Tests.Editor
             ST02BidMode bidMode, string zhText, string enText, string forbiddenZh, string forbiddenEn)
         {
             var root = new GameObject("M16 River Lanterns letter variants");
-            string originalLanguage = SoundwellUiLocalization.Language;
+            string originalLanguage = RpgUiLocalization.Language;
             try
             {
                 var values = new Dictionary<string, int>();
@@ -175,7 +175,7 @@ namespace Rpg.Tests.Editor
                 using (var host = new M16EpilogueHost(root.transform, () => true, () => true,
                     () => M16RespectAgencyTone.RespectedOthersChoices, read, (key, value) => values[key] = value))
                 {
-                    SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                     Assert.IsTrue(host.TryOpen());
                     var view = host.ActiveView;
                     view.ProceedToDeskButton.onClick.Invoke();
@@ -185,19 +185,19 @@ namespace Rpg.Tests.Editor
                     StringAssert.Contains(zhText, view.Body.text);
                     Assert.That(view.Body.text, Does.Not.Contain(forbiddenZh));
                     var canvas = view.Body.GetComponentInParent<Canvas>();
-                    SoundwellSmokeHost.CaptureStoryCanvas(canvas, "m16-river-lanterns-" + bidMode + "-zh");
+                    EchoWellSmokeHost.CaptureStoryCanvas(canvas, "m16-river-lanterns-" + bidMode + "-zh");
 
-                    SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                     StringAssert.Contains(enText, view.Body.text);
                     Assert.That(view.Body.text, Does.Not.Contain(forbiddenEn));
-                    SoundwellSmokeHost.CaptureStoryCanvas(canvas, "m16-river-lanterns-" + bidMode + "-en");
+                    EchoWellSmokeHost.CaptureStoryCanvas(canvas, "m16-river-lanterns-" + bidMode + "-en");
                     Assert.AreEqual(M16DeliveredLettersFlags.RC01ChenYan | M16DeliveredLettersFlags.ST02RiverLanterns,
                         host.Session.LettersRead);
                 }
             }
             finally
             {
-                SoundwellUiLocalization.SetLanguage(originalLanguage);
+                RpgUiLocalization.SetLanguage(originalLanguage);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }
@@ -206,7 +206,7 @@ namespace Rpg.Tests.Editor
         public void DeskDisplaysEachDeliveredLetterSenderAndContentInChineseAndEnglishWithoutFabricatingUnstartedTales()
         {
             var root = new GameObject("M16EpilogueLettersViewRoot");
-            string previousLanguage = SoundwellUiLocalization.Language;
+            string previousLanguage = RpgUiLocalization.Language;
             try
             {
                 var values = new Dictionary<string, int>();
@@ -218,7 +218,7 @@ namespace Rpg.Tests.Editor
                     root.transform, () => true, () => true,
                     () => M16RespectAgencyTone.RespectedOthersChoices, read, write))
                 {
-                    SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                     Assert.That(host.TryOpen(), Is.True);
                     var view = host.ActiveView;
                     view.ProceedToDeskButton.onClick.Invoke();
@@ -231,7 +231,7 @@ namespace Rpg.Tests.Editor
                     view.Pager.FinishAll();
                     Assert.That(view.StepOutsideButton.interactable, Is.True,
                         "A count informs leaving; it must not make optional mail mandatory.");
-                    SoundwellSmokeHost.CaptureStoryCanvas(outside.GetComponentInParent<Canvas>(), "m16-desk-two-unread-zh");
+                    EchoWellSmokeHost.CaptureStoryCanvas(outside.GetComponentInParent<Canvas>(), "m16-desk-two-unread-zh");
 
                     // Read RC-01 Chen Yan's letter and verify ZH/EN content + next button advances to ST-02.
                     view.ReadNextLetterButton.onClick.Invoke();
@@ -239,12 +239,12 @@ namespace Rpg.Tests.Editor
                     Assert.That(view.Body.text, Does.Contain("砚叔来信"));
                     Assert.That(readLabel.text, Does.Contain("两盏河灯"));
 
-                    SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.English);
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                     Assert.That(view.Body.text, Does.Contain("letter from Chen Yan"));
                     Assert.That(readLabel.text, Does.Contain("River Lanterns"));
                     Assert.That(outside.text, Is.EqualTo("Step outside (1 unread)"));
                     view.Pager.FinishAll();
-                    SoundwellSmokeHost.CaptureStoryCanvas(outside.GetComponentInParent<Canvas>(), "m16-desk-one-unread-en");
+                    EchoWellSmokeHost.CaptureStoryCanvas(outside.GetComponentInParent<Canvas>(), "m16-desk-one-unread-en");
 
                     // Read ST-02 River Lanterns letter; RC-02 and RC-05 must remain unfabricated.
                     view.ReadNextLetterButton.onClick.Invoke();
@@ -258,7 +258,7 @@ namespace Rpg.Tests.Editor
             }
             finally
             {
-                SoundwellUiLocalization.SetLanguage(previousLanguage);
+                RpgUiLocalization.SetLanguage(previousLanguage);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }
