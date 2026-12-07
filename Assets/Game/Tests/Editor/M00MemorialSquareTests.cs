@@ -941,29 +941,69 @@ namespace Rpg.Tests.Editor
         private static void AssertAndCaptureHarborWarrant(Canvas canvas)
         {
             string priorLanguage = RpgUiLocalization.Language;
+            var pager = canvas.GetComponentsInChildren<RpgDialoguePager>().Single();
             try
             {
                 RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
-                Canvas.ForceUpdateCanvases();
-                // The drawn text: on location the scene's own Text keeps the
-                // full copy unrendered and its page Text draws it.
-                Text warrant = canvas.GetComponentsInChildren<Text>().Single(label =>
-                    !label.canvasRenderer.cull && label.text.Contains("ransom warrant from Mirror Bay"));
-                Assert.That(warrant.isActiveAndEnabled && !warrant.canvasRenderer.cull, Is.True);
-                Assert.That(warrant.text, Does.Contain("bonded laborers").And.Contain("inspection ship"));
-                EchoWellSmokeHost.CaptureStoryCanvas(canvas, "m02-harbor-warrant-en");
+                AssertRenderedWarrantPages(canvas, pager, "m02-harbor-warrant-en", 0,
+                    "ransom warrant from Mirror Bay", "bonded laborers", "inspection ship");
 
                 RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
-                Canvas.ForceUpdateCanvases();
-                Assert.That(warrant.text, Does.Contain("镜湾赎人文书").And.Contain("债工").And.Contain("监察船"));
-                Assert.That(warrant.cachedTextGenerator.lineCount, Is.GreaterThanOrEqualTo(6),
-                    "Long Chinese warrant copy must wrap into readable clauses rather than shrink to a few lines.");
-                EchoWellSmokeHost.CaptureStoryCanvas(canvas, "m02-harbor-warrant-zh");
+                AssertRenderedWarrantPages(canvas, pager, "m02-harbor-warrant-zh", 6,
+                    "镜湾赎人文书", "债工", "监察船");
             }
             finally
             {
                 RpgUiLocalization.SetLanguage(priorLanguage);
             }
+
+            // Restore the player's language and finish the reading path before
+            // the caller invokes the office choice. Footer space can add pages.
+            pager.Sync();
+            int pressBudget = 2 * pager.PageCount + 1;
+            while (pager.IsReading && pressBudget-- > 0)
+            {
+                Assert.That(pager.NextButton.IsActive() && pager.NextButton.IsInteractable(), Is.True);
+                pager.NextButton.onClick.Invoke();
+            }
+            Assert.That(pager.IsReading, Is.False, "Office choices must follow completed reading.");
+        }
+
+        private static void AssertRenderedWarrantPages(Canvas canvas, RpgDialoguePager pager,
+            string capture, int minimumLines, params string[] terms)
+        {
+            Canvas.ForceUpdateCanvases();
+            pager.Sync();
+            Assert.That(pager.PageIndex, Is.Zero, "A language change starts the translated dialogue.");
+            string rendered = string.Empty;
+            int lines = 0;
+            int budget = pager.PageCount;
+            while (budget-- > 0)
+            {
+                pager.RevealPage();
+                Canvas.ForceUpdateCanvases();
+                Text warrant = pager.PageText;
+                Assert.That(warrant.isActiveAndEnabled && !warrant.canvasRenderer.cull, Is.True);
+                Assert.That(warrant.text, Is.Not.Empty);
+                rendered += warrant.text + "\n";
+                lines += warrant.cachedTextGenerator.lineCount;
+                EchoWellSmokeHost.CaptureStoryCanvas(canvas,
+                    pager.PageIndex == 0 ? capture : capture + "-page-" + (pager.PageIndex + 1));
+
+                if (terms.All(term => rendered.Contains(term)))
+                    break;
+                if (!pager.HasMorePages)
+                    break;
+                int previous = pager.PageIndex;
+                Assert.That(pager.NextButton.IsActive() && pager.NextButton.IsInteractable(), Is.True);
+                pager.NextButton.onClick.Invoke();
+                Assert.That(pager.PageIndex, Is.EqualTo(previous + 1),
+                    "The visible reading control must reach the next page.");
+            }
+            foreach (string term in terms)
+                Assert.That(rendered, Does.Contain(term), "All warrant facts must appear on drawn pages.");
+            Assert.That(lines, Is.GreaterThanOrEqualTo(minimumLines),
+                "Long Chinese warrant copy must wrap into readable clauses rather than shrink.");
         }
 
         private static void ReadDockDialogue(M00MemorialSquare memorial)
