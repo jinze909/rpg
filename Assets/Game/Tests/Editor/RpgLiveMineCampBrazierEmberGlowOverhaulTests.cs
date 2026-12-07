@@ -123,6 +123,81 @@ namespace Rpg.Tests.Editor
             }
         }
 
+        [Test]
+        public void ActivateOnTransform_TracksActiveBrazierHandlesDisableDestroyAndFixedOverride()
+        {
+            GameObject host = null;
+            GameObject brazier = null;
+            try
+            {
+                host = new GameObject("MineBrazierLifecycleHost");
+                brazier = new GameObject("MineBrazierAnchor");
+                brazier.transform.position = new Vector3(1.5f, 2.0f, 0f);
+
+                var overhaul = host.AddComponent<RpgLiveMineCampBrazierEmberGlowOverhaul>();
+
+                overhaul.ActivateOnTransform(null);
+                Assert.IsFalse(overhaul.IsBrazierActive);
+
+                brazier.SetActive(false);
+                overhaul.ActivateOnTransform(brazier.transform);
+                Assert.IsFalse(overhaul.IsBrazierActive);
+
+                brazier.SetActive(true);
+                overhaul.ActivateOnTransform(brazier.transform);
+                Assert.IsTrue(overhaul.IsBrazierActive);
+
+                brazier.transform.position = new Vector3(2.75f, 2.5f, 0f);
+                overhaul.AdvanceEmbers(0.15f);
+                Assert.IsTrue(overhaul.IsBrazierActive);
+                Assert.AreEqual(2.75f, overhaul.CoalBedRenderer.transform.position.x, 1e-3f);
+                Assert.AreEqual(2.5f, overhaul.CoalBedRenderer.transform.position.y, 1e-3f);
+
+                brazier.SetActive(false);
+                overhaul.AdvanceEmbers(0.15f);
+                Assert.IsFalse(overhaul.IsBrazierActive);
+                Assert.IsFalse(overhaul.CoalBedRenderer.enabled);
+                Assert.IsFalse(overhaul.ShimmerHaloRenderer.enabled);
+                for (int i = 0; i < overhaul.EmberSparkRendererCount; i++)
+                {
+                    Assert.IsFalse(overhaul.GetEmberSparkRenderer(i).enabled);
+                }
+
+                brazier.SetActive(true);
+                overhaul.ActivateOnTransform(brazier.transform);
+                overhaul.ActivateBrazierGlow(new Vector3(0.5f, 1.0f, 0f));
+                brazier.SetActive(false);
+                overhaul.AdvanceEmbers(0.15f);
+                Assert.IsTrue(overhaul.IsBrazierActive);
+                Assert.AreEqual(0.5f, overhaul.CoalBedRenderer.transform.position.x, 1e-3f);
+                Assert.AreEqual(1.0f, overhaul.CoalBedRenderer.transform.position.y, 1e-3f);
+
+                brazier.SetActive(true);
+                overhaul.ActivateOnTransform(brazier.transform);
+                Assert.IsTrue(overhaul.IsBrazierActive);
+                Object.DestroyImmediate(brazier);
+                brazier = null;
+                overhaul.AdvanceEmbers(0.15f);
+                Assert.IsFalse(overhaul.IsBrazierActive);
+                Assert.IsFalse(overhaul.CoalBedRenderer.enabled);
+                Assert.IsFalse(overhaul.ShimmerHaloRenderer.enabled);
+            }
+            finally
+            {
+                if (brazier != null)
+                {
+                    Object.DestroyImmediate(brazier);
+                }
+
+                if (host != null)
+                {
+                    Object.DestroyImmediate(host);
+                }
+
+                RpgLiveMineCampBrazierEmberGlowOverhaul.ReleaseCachedSprites();
+            }
+        }
+
         private static void AssertSnappedToPixelGrid(Vector3 pos)
         {
             float scaledX = pos.x * RpgLiveMineCampBrazierEmberGlowOverhaul.PixelsPerUnit;

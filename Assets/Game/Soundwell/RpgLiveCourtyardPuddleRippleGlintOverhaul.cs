@@ -6,8 +6,10 @@ namespace Rpg.Soundwell
     /// Live on-screen Unity 6 URP 2D clocktower courtyard & damp cobblestone rain-puddle overhaul:
     /// renders a warm amber-silver lantern reflection shimmer inside a puddle overlaid with 3
     /// staggered expanding raindrop ripple rings quantized to the 1/16 pixel grid (FilterMode.Point).
-    /// Dormant until activated; zero scene-wide Renderer scans; zero legacy IMGUI.
+    /// Dormant until activated; zero scene-wide Renderer scans; zero legacy IMGUI; automatically
+    /// deactivates if a followed puddle anchor Transform is disabled or destroyed.
     /// </summary>
+    [DisallowMultipleComponent]
     public sealed class RpgLiveCourtyardPuddleRippleGlintOverhaul : MonoBehaviour
     {
         public const float PixelsPerUnit = 16f;
@@ -30,6 +32,8 @@ namespace Rpg.Soundwell
         private SpriteRenderer _reflectionRenderer;
         private SpriteRenderer[] _rippleRenderers;
 
+        private Transform _puddleAnchor;
+        private bool _hasPuddleAnchor;
         private Vector3 _puddleCenterWorld;
         private float _rippleTimeSeconds;
         private bool _isPuddleActive;
@@ -88,6 +92,12 @@ namespace Rpg.Soundwell
 
         private void Awake()
         {
+            if (Application.isPlaying && s_instance != null && s_instance != this)
+            {
+                Destroy(gameObject);
+                return;
+            }
+
             if (s_instance == null)
             {
                 s_instance = this;
@@ -112,16 +122,24 @@ namespace Rpg.Soundwell
             AdvanceRipples(Time.deltaTime);
         }
 
+        public void ActivateOnTransform(Transform puddleAnchor)
+        {
+            if (puddleAnchor == null || !puddleAnchor.gameObject.activeInHierarchy)
+            {
+                DeactivatePuddleRipples();
+                return;
+            }
+
+            _puddleAnchor = puddleAnchor;
+            _hasPuddleAnchor = true;
+            ActivateInternal(puddleAnchor.position);
+        }
+
         public void ActivatePuddleRipples(Vector3 puddleCenterWorld)
         {
-            EnsureVisuals();
-
-            _puddleCenterWorld = SnapToPixelGrid(puddleCenterWorld);
-            _rippleTimeSeconds = 0f;
-            _isPuddleActive = true;
-
-            SetRenderersEnabled(true);
-            ApplyFrameState(_rippleTimeSeconds);
+            _puddleAnchor = null;
+            _hasPuddleAnchor = false;
+            ActivateInternal(puddleCenterWorld);
         }
 
         public void AdvanceRipples(float deltaTime)
@@ -129,6 +147,17 @@ namespace Rpg.Soundwell
             if (!_isPuddleActive)
             {
                 return;
+            }
+
+            if (_hasPuddleAnchor)
+            {
+                if (_puddleAnchor == null || !_puddleAnchor.gameObject.activeInHierarchy)
+                {
+                    DeactivatePuddleRipples();
+                    return;
+                }
+
+                _puddleCenterWorld = SnapToPixelGrid(_puddleAnchor.position);
             }
 
             if (deltaTime > 0f)
@@ -143,6 +172,8 @@ namespace Rpg.Soundwell
         {
             _isPuddleActive = false;
             _rippleTimeSeconds = 0f;
+            _puddleAnchor = null;
+            _hasPuddleAnchor = false;
             SetRenderersEnabled(false);
         }
 
@@ -165,6 +196,18 @@ namespace Rpg.Soundwell
             DestroyObjectSafe(ref s_reflectionTexture);
             DestroyObjectSafe(ref s_rippleSprite);
             DestroyObjectSafe(ref s_rippleTexture);
+        }
+
+        private void ActivateInternal(Vector3 puddleCenterWorld)
+        {
+            EnsureVisuals();
+
+            _puddleCenterWorld = SnapToPixelGrid(puddleCenterWorld);
+            _rippleTimeSeconds = 0f;
+            _isPuddleActive = true;
+
+            SetRenderersEnabled(true);
+            ApplyFrameState(_rippleTimeSeconds);
         }
 
         private void EnsureVisuals()

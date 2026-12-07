@@ -6,8 +6,10 @@ namespace Rpg.Soundwell
     /// Live on-screen Unity 6 URP 2D combat visual effect for radiant dawnbreak lotus pulses:
     /// renders a blooming pixel-art 8-petal rose-gold dawnbreak lotus crest, a warm pearlescent
     /// sunrise ring, and 6 rising rose-gold pollen motes quantized to the 1/16 pixel grid (FilterMode.Point).
-    /// Dormant until triggered; zero scene-wide Renderer scans; zero legacy IMGUI.
+    /// Dormant until triggered; zero scene-wide Renderer scans; zero legacy IMGUI; automatically
+    /// deactivates if a followed target anchor Transform is disabled or destroyed.
     /// </summary>
+    [DisallowMultipleComponent]
     public sealed class RpgLiveCombatDawnbreakLotusPulseOverhaul : MonoBehaviour
     {
         public const float PixelsPerUnit = 16f;
@@ -27,6 +29,8 @@ namespace Rpg.Soundwell
         private SpriteRenderer _ringRenderer;
         private SpriteRenderer[] _moteRenderers;
 
+        private Transform _followTarget;
+        private bool _hasFollowTarget;
         private Vector3 _originWorld;
         private float _elapsedSeconds;
         private float _activeDurationSeconds;
@@ -88,6 +92,12 @@ namespace Rpg.Soundwell
 
         private void Awake()
         {
+            if (Application.isPlaying && s_instance != null && s_instance != this)
+            {
+                Destroy(gameObject);
+                return;
+            }
+
             if (s_instance == null)
             {
                 s_instance = this;
@@ -112,17 +122,24 @@ namespace Rpg.Soundwell
             AdvanceEffect(Time.deltaTime);
         }
 
+        public void TriggerOnTransform(Transform target, float durationSeconds = DefaultDurationSeconds)
+        {
+            if (target == null || !target.gameObject.activeInHierarchy)
+            {
+                DeactivateEffect();
+                return;
+            }
+
+            _followTarget = target;
+            _hasFollowTarget = true;
+            TriggerInternal(target.position, durationSeconds);
+        }
+
         public void TriggerDawnbreakPulse(Vector3 worldOrigin, float durationSeconds = DefaultDurationSeconds)
         {
-            EnsureVisuals();
-
-            _originWorld = SnapToPixelGrid(worldOrigin);
-            _activeDurationSeconds = Mathf.Max(0.12f, durationSeconds);
-            _elapsedSeconds = 0f;
-            _isEffectActive = true;
-
-            SetRenderersEnabled(true);
-            ApplyFrameState(0f);
+            _followTarget = null;
+            _hasFollowTarget = false;
+            TriggerInternal(worldOrigin, durationSeconds);
         }
 
         public void AdvanceEffect(float deltaTime)
@@ -130,6 +147,17 @@ namespace Rpg.Soundwell
             if (!_isEffectActive)
             {
                 return;
+            }
+
+            if (_hasFollowTarget)
+            {
+                if (_followTarget == null || !_followTarget.gameObject.activeInHierarchy)
+                {
+                    DeactivateEffect();
+                    return;
+                }
+
+                _originWorld = SnapToPixelGrid(_followTarget.position);
             }
 
             if (deltaTime > 0f)
@@ -155,6 +183,8 @@ namespace Rpg.Soundwell
             _isEffectActive = false;
             _elapsedSeconds = 0f;
             _activeDurationSeconds = 0f;
+            _followTarget = null;
+            _hasFollowTarget = false;
             SetRenderersEnabled(false);
         }
 
@@ -179,6 +209,19 @@ namespace Rpg.Soundwell
             DestroyObjectSafe(ref s_ringTexture);
             DestroyObjectSafe(ref s_moteSprite);
             DestroyObjectSafe(ref s_moteTexture);
+        }
+
+        private void TriggerInternal(Vector3 worldOrigin, float durationSeconds)
+        {
+            EnsureVisuals();
+
+            _originWorld = SnapToPixelGrid(worldOrigin);
+            _activeDurationSeconds = Mathf.Max(0.12f, durationSeconds);
+            _elapsedSeconds = 0f;
+            _isEffectActive = true;
+
+            SetRenderersEnabled(true);
+            ApplyFrameState(0f);
         }
 
         private void EnsureVisuals()

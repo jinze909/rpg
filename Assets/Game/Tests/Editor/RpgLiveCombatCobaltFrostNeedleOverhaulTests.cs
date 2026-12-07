@@ -86,6 +86,75 @@ namespace Rpg.Tests.Editor
             }
         }
 
+        [Test]
+        public void CobaltFrostNeedleBurst_TracksActiveTargetRejectsInactiveAndClearsOwnershipOnFixedOverride()
+        {
+            GameObject host = null;
+            GameObject target = null;
+            try
+            {
+                host = new GameObject("CobaltFrostLifecycleHost");
+                target = new GameObject("CobaltFrostTargetAnchor");
+                target.transform.position = new Vector3(2.0f, 3.0f, 0f);
+
+                var overhaul = host.AddComponent<RpgLiveCombatCobaltFrostNeedleOverhaul>();
+
+                overhaul.TriggerAtTransform(null);
+                Assert.IsFalse(overhaul.IsActive);
+
+                target.SetActive(false);
+                overhaul.TriggerAtTransform(target.transform);
+                Assert.IsFalse(overhaul.IsActive);
+
+                target.SetActive(true);
+                overhaul.TriggerAtTransform(target.transform, 0.48f);
+                Assert.IsTrue(overhaul.IsActive);
+
+                target.transform.position = new Vector3(4.5f, 3.5f, 0f);
+                overhaul.StepEffect(0.08f);
+                Assert.IsTrue(overhaul.IsActive);
+                Assert.AreEqual(4.5f, overhaul.CoreCrystalRenderer.transform.position.x, 1e-3f);
+                Assert.AreEqual(3.5f, overhaul.CoreCrystalRenderer.transform.position.y, 1e-3f);
+
+                target.SetActive(false);
+                overhaul.StepEffect(0.08f);
+                Assert.IsFalse(overhaul.IsActive);
+                Assert.IsFalse(overhaul.CoreCrystalRenderer.enabled);
+                for (int i = 0; i < overhaul.NeedleRenderers.Count; i++)
+                {
+                    Assert.IsFalse(overhaul.NeedleRenderers[i].enabled);
+                }
+
+                for (int i = 0; i < overhaul.SnowMoteRenderers.Count; i++)
+                {
+                    Assert.IsFalse(overhaul.SnowMoteRenderers[i].enabled);
+                }
+
+                target.SetActive(true);
+                overhaul.TriggerAtTransform(target.transform, 0.48f);
+                overhaul.TriggerFrostBurst(new Vector3(1.0f, 1.5f, 0f), 0.48f);
+                target.SetActive(false);
+                overhaul.StepEffect(0.08f);
+                Assert.IsTrue(overhaul.IsActive);
+                Assert.AreEqual(1.0f, overhaul.CoreCrystalRenderer.transform.position.x, 1e-3f);
+                Assert.AreEqual(1.5f, overhaul.CoreCrystalRenderer.transform.position.y, 1e-3f);
+            }
+            finally
+            {
+                if (target != null)
+                {
+                    Object.DestroyImmediate(target);
+                }
+
+                if (host != null)
+                {
+                    Object.DestroyImmediate(host);
+                }
+
+                RpgLiveCombatCobaltFrostNeedleOverhaul.ReleaseCachedSprites();
+            }
+        }
+
         private static void AssertQuantized(Vector3 position)
         {
             float scaledX = position.x * RpgLiveCombatCobaltFrostNeedleOverhaul.PixelsPerUnit;

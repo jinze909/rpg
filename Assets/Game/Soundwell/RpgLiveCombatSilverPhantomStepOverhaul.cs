@@ -7,7 +7,8 @@ namespace Rpg.Soundwell
     /// Phase 132: Live on-screen combat visual overhaul for high-speed evasion and phantom-step
     /// dashes. Renders pixel-snapped moonlight-silver afterimage silhouettes, horizontal mist
     /// dash streaks, and peeling starlight motes along the actor's live step vector.
-    /// Remains completely dormant until explicitly triggered (zero scene-wide renderer scans).
+    /// Remains completely dormant until explicitly triggered (zero scene-wide renderer scans)
+    /// and automatically deactivates if a bound actor anchor is disabled or destroyed.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class RpgLiveCombatSilverPhantomStepOverhaul : MonoBehaviour
@@ -30,6 +31,8 @@ namespace Rpg.Soundwell
         private readonly List<SpriteRenderer> _streakRenderers = new List<SpriteRenderer>(StreakCount);
         private readonly List<SpriteRenderer> _moteRenderers = new List<SpriteRenderer>(MoteCount);
 
+        private Transform _actorTransform;
+        private bool _hasActorTransform;
         private bool _initialized;
         private bool _active;
         private float _elapsed;
@@ -104,28 +107,35 @@ namespace Rpg.Soundwell
 
         public void TriggerFromAnchor(Transform actor, Vector3 stepOffset, float duration = DefaultDuration, int sortingOrder = BaseSortingOrder)
         {
-            Vector3 origin = actor != null ? actor.position : transform.position;
-            TriggerPhantomStep(origin, origin + stepOffset, duration, sortingOrder);
+            if (actor == null || !actor.gameObject.activeInHierarchy)
+            {
+                Deactivate();
+                return;
+            }
+
+            _actorTransform = actor;
+            _hasActorTransform = true;
+            Vector3 origin = actor.position;
+            TriggerInternal(origin, origin + stepOffset, duration, sortingOrder);
         }
 
         public void TriggerPhantomStep(Vector3 originWorld, Vector3 destinationWorld, float duration = DefaultDuration, int sortingOrder = BaseSortingOrder)
         {
-            EnsureRenderers();
-
-            _originWorld = QuantizePosition(originWorld);
-            _destinationWorld = QuantizePosition(destinationWorld);
-            _duration = Mathf.Max(0.08f, duration);
-            _sortingOrder = sortingOrder;
-            _elapsed = 0f;
-            _active = true;
-
-            ApplyVisualState(0f);
+            _actorTransform = null;
+            _hasActorTransform = false;
+            TriggerInternal(originWorld, destinationWorld, duration, sortingOrder);
         }
 
         public void StepEffect(float deltaTime)
         {
             if (!_active)
             {
+                return;
+            }
+
+            if (_hasActorTransform && (_actorTransform == null || !_actorTransform.gameObject.activeInHierarchy))
+            {
+                Deactivate();
                 return;
             }
 
@@ -143,6 +153,8 @@ namespace Rpg.Soundwell
         {
             _active = false;
             _elapsed = 0f;
+            _actorTransform = null;
+            _hasActorTransform = false;
             SetRenderersEnabled(false);
         }
 
@@ -159,6 +171,20 @@ namespace Rpg.Soundwell
             DestroySpriteAndTexture(ref s_afterimageSprite);
             DestroySpriteAndTexture(ref s_streakSprite);
             DestroySpriteAndTexture(ref s_moteSprite);
+        }
+
+        private void TriggerInternal(Vector3 originWorld, Vector3 destinationWorld, float duration, int sortingOrder)
+        {
+            EnsureRenderers();
+
+            _originWorld = QuantizePosition(originWorld);
+            _destinationWorld = QuantizePosition(destinationWorld);
+            _duration = Mathf.Max(0.08f, duration);
+            _sortingOrder = sortingOrder;
+            _elapsed = 0f;
+            _active = true;
+
+            ApplyVisualState(0f);
         }
 
         private void EnsureRenderers()

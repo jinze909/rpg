@@ -123,6 +123,81 @@ namespace Rpg.Tests.Editor
             }
         }
 
+        [Test]
+        public void ActivateOnTransform_TracksActiveCandleHandlesDisableDestroyAndFixedOverride()
+        {
+            GameObject host = null;
+            GameObject candle = null;
+            try
+            {
+                host = new GameObject("ArchiveCandleLifecycleHost");
+                candle = new GameObject("ArchiveCandleDeskAnchor");
+                candle.transform.position = new Vector3(1.5f, 2.5f, 0f);
+
+                var overhaul = host.AddComponent<RpgLiveArchiveCandleDustMoteOverhaul>();
+
+                overhaul.ActivateOnTransform(null);
+                Assert.IsFalse(overhaul.IsCandleActive);
+
+                candle.SetActive(false);
+                overhaul.ActivateOnTransform(candle.transform);
+                Assert.IsFalse(overhaul.IsCandleActive);
+
+                candle.SetActive(true);
+                overhaul.ActivateOnTransform(candle.transform);
+                Assert.IsTrue(overhaul.IsCandleActive);
+
+                candle.transform.position = new Vector3(2.75f, 3.0f, 0f);
+                overhaul.AdvanceCandlelight(0.15f);
+                Assert.IsTrue(overhaul.IsCandleActive);
+                Assert.AreEqual(2.75f, overhaul.FlameRenderer.transform.position.x, 1e-3f);
+                Assert.AreEqual(3.0f, overhaul.FlameRenderer.transform.position.y, 1e-3f);
+
+                candle.SetActive(false);
+                overhaul.AdvanceCandlelight(0.15f);
+                Assert.IsFalse(overhaul.IsCandleActive);
+                Assert.IsFalse(overhaul.FlameRenderer.enabled);
+                Assert.IsFalse(overhaul.GlowRenderer.enabled);
+                for (int i = 0; i < overhaul.ParchmentDustRendererCount; i++)
+                {
+                    Assert.IsFalse(overhaul.GetParchmentDustRenderer(i).enabled);
+                }
+
+                candle.SetActive(true);
+                overhaul.ActivateOnTransform(candle.transform);
+                overhaul.ActivateArchiveCandle(new Vector3(0.5f, 1.5f, 0f));
+                candle.SetActive(false);
+                overhaul.AdvanceCandlelight(0.15f);
+                Assert.IsTrue(overhaul.IsCandleActive);
+                Assert.AreEqual(0.5f, overhaul.FlameRenderer.transform.position.x, 1e-3f);
+                Assert.AreEqual(1.5f, overhaul.FlameRenderer.transform.position.y, 1e-3f);
+
+                candle.SetActive(true);
+                overhaul.ActivateOnTransform(candle.transform);
+                Assert.IsTrue(overhaul.IsCandleActive);
+                Object.DestroyImmediate(candle);
+                candle = null;
+                overhaul.AdvanceCandlelight(0.15f);
+                Assert.IsFalse(overhaul.IsCandleActive);
+                Assert.IsFalse(overhaul.FlameRenderer.enabled);
+                Assert.IsFalse(overhaul.GlowRenderer.enabled);
+            }
+            finally
+            {
+                if (candle != null)
+                {
+                    Object.DestroyImmediate(candle);
+                }
+
+                if (host != null)
+                {
+                    Object.DestroyImmediate(host);
+                }
+
+                RpgLiveArchiveCandleDustMoteOverhaul.ReleaseCachedSprites();
+            }
+        }
+
         private static void AssertSnappedToPixelGrid(Vector3 pos)
         {
             float scaledX = pos.x * RpgLiveArchiveCandleDustMoteOverhaul.PixelsPerUnit;

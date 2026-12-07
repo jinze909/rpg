@@ -40,9 +40,15 @@ namespace Rpg.Tests.Editor
             yield return Wait(() => Maki.Initialized && ORK.Initialized, "framework startup");
             var entry = UnityEngine.Object.FindFirstObjectByType<SoundwellEntrance>();
             Assert.That(entry, Is.Not.Null);
-            var button = entry.GetComponentsInChildren<UnityEngine.UI.Button>()
-                .Single(value => value.name == "Enter Soundwell button");
-            button.onClick.Invoke();
+            // The title offers no trial button; enter through the developer
+            // entry that replaced it, which still requests the role encounter.
+            Assert.That(entry.GetComponentsInChildren<UnityEngine.UI.Button>(true)
+                .Any(value => value.name == "Enter Soundwell button"), Is.False,
+                "The title must not offer the developer Soundwell trial.");
+            Assert.That(entry.OpenDevTrial(), Is.Not.Null,
+                "The developer entry must start loading the Soundwell role encounter.");
+            Assert.That(SoundwellEntrance.RoleEncounterRequested, Is.True,
+                "The developer entry must request the role encounter, not the prototype.");
             OrkRoleEncounter encounter = null;
             yield return Wait(() =>
             {

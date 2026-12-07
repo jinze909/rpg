@@ -168,15 +168,23 @@ namespace Rpg.Soundwell
             SoundwellMemoryProbe.Capture("bootstrap_before_entry");
             var entrance = FindRootComponent<SoundwellEntrance>();
             Require(entrance != null, "The saved Bootstrap scene must expose the trial.");
-            Require(ShowsPrompt(entrance, "[F2 / Pad A] Enter the trial"), "The entry screen must show its entry control.");
+            // The title offers the story and ordinary settings only: no
+            // developer trial button, shortcut prompt or formation toggle.
+            Require(!ShowsPrompt(entrance, "Enter the trial") && !ShowsPrompt(entrance, "进入试炼") &&
+                !ShowsPrompt(entrance, "[F2"),
+                "The title must not show the developer trial or its F2 / Pad A prompt.");
+            Require(!entrance.GetComponentsInChildren<Button>(true).Any(button =>
+                    button.name == "Enter Soundwell button" || button.name == "Soundwell formation toggle"),
+                "The title must not create the trial button or the formation A/B toggle.");
 
             // Route a pointer event through the actual UGUI Button + GraphicRaycaster.
-            var entryButton = entrance.GetComponentInChildren<Button>();
-            Require(entryButton != null && entryButton.interactable, "The entry must be a live UGUI button.");
+            var storyButton = entrance.GetComponentsInChildren<Button>()
+                .SingleOrDefault(button => button.name == "S00 Whitewater prologue button");
+            Require(storyButton != null && storyButton.interactable, "Begin the story must be a live UGUI button.");
             RequireInputSystemEventSystem("Bootstrap");
             var eventSystem = EventSystem.current;
-            Require(eventSystem != null && eventSystem.currentSelectedGameObject == entryButton.gameObject,
-                "The entry button must receive keyboard / controller selection.");
+            Require(eventSystem != null && eventSystem.currentSelectedGameObject == storyButton.gameObject,
+                "Begin the story must receive the default keyboard / controller selection.");
             var raycaster = entrance.GetComponentInChildren<GraphicRaycaster>();
             Require(raycaster != null && raycaster.enabled, "The entry must accept pointer raycasts.");
 
@@ -185,44 +193,63 @@ namespace Rpg.Soundwell
             // manual test, while these raycasts exercise real UGUI components.
             entrance.LayoutForViewportAspect(0.6f);
             Canvas.ForceUpdateCanvases();
-            Require(Mathf.Approximately(entryButton.GetComponent<RectTransform>().sizeDelta.x, 310f),
-                "Portrait entry must use a compact button size.");
-            var compactText = entryButton.GetComponentInChildren<Text>();
+            Require(Mathf.Approximately(storyButton.GetComponent<RectTransform>().sizeDelta.x, 310f),
+                "Portrait title must use a compact story button size.");
+            var compactText = storyButton.GetComponentInChildren<Text>();
             Require(compactText != null && compactText.rectTransform.sizeDelta.x <
-                entryButton.GetComponent<RectTransform>().sizeDelta.x,
-                "The entry label must stay inside its portrait button.");
+                storyButton.GetComponent<RectTransform>().sizeDelta.x,
+                "The story label must stay inside its portrait button.");
             var compactPointer = new PointerEventData(eventSystem)
             {
                 button = PointerEventData.InputButton.Left,
-                position = RectTransformUtility.WorldToScreenPoint(null, entryButton.transform.position)
+                position = RectTransformUtility.WorldToScreenPoint(null, storyButton.transform.position)
             };
             var compactHits = new List<RaycastResult>();
             raycaster.Raycast(compactPointer, compactHits);
-            Require(compactHits.Exists(hit => hit.gameObject == entryButton.gameObject),
-                "The portrait-layout entry must remain raycastable.");
+            Require(compactHits.Exists(hit => hit.gameObject == storyButton.gameObject),
+                "The portrait-layout story button must remain raycastable.");
 
             entrance.LayoutForViewportAspect(16f / 9f);
             Canvas.ForceUpdateCanvases();
-            // The title screen as the player first sees it (inspected per run).
-            CaptureStoryCanvas(entrance.GetComponentInChildren<Canvas>(), "entry-title-screen");
-            Require(Mathf.Approximately(entryButton.GetComponent<RectTransform>().sizeDelta.x, 460f),
-                "The entry must restore its landscape button size.");
-            Require(eventSystem.currentSelectedGameObject == entryButton.gameObject,
-                "Switching entry layout must not discard keyboard/gamepad focus.");
+            // Scene-scanning world effects (hearth embers, smoke plumes) must
+            // stay dormant over the title: give both scanners time to run.
+            float effectDeadline = Time.realtimeSinceStartup + 2.5f;
+            while (Time.realtimeSinceStartup < effectDeadline)
+                yield return null;
+            RequireTitleEffectsDormant(entrance);
+            // The title screen as the player first sees it (inspected per run),
+            // then the same live canvas at 16:9, portrait (0.6) and 32:9.
+            var titleCanvas = entrance.GetComponentInChildren<Canvas>();
+            CaptureStoryCanvas(titleCanvas, "entry-title-screen");
+            CaptureOverlayCanvasAt(titleCanvas, "entry-title-16x9", 960, 540);
+            entrance.LayoutForViewportAspect(0.6f);
+            CaptureOverlayCanvasAt(titleCanvas, "entry-title-portrait", 324, 540);
+            entrance.LayoutForViewportAspect(32f / 9f);
+            CaptureOverlayCanvasAt(titleCanvas, "entry-title-32x9", 1920, 540);
+            entrance.LayoutForViewportAspect(16f / 9f);
+            Canvas.ForceUpdateCanvases();
+            Require(Mathf.Approximately(storyButton.GetComponent<RectTransform>().sizeDelta.x, 460f),
+                "The story button must restore its landscape size.");
+            Require(eventSystem.currentSelectedGameObject == storyButton.gameObject,
+                "Switching title layout must not discard keyboard/gamepad focus.");
             var pointer = new PointerEventData(eventSystem)
             {
                 button = PointerEventData.InputButton.Left,
-                position = RectTransformUtility.WorldToScreenPoint(null, entryButton.transform.position)
+                position = RectTransformUtility.WorldToScreenPoint(null, storyButton.transform.position)
             };
             var hits = new List<RaycastResult>();
             raycaster.Raycast(pointer, hits);
-            Require(hits.Exists(hit => hit.gameObject == entryButton.gameObject),
-                "A pointer on the entry button must hit its UGUI graphic.");
-            ExecuteEvents.Execute<IPointerClickHandler>(entryButton.gameObject, pointer,
-                ExecuteEvents.pointerClickHandler);
-            Require(!entryButton.interactable, "Entry must disable on click to block double activation.");
-            var load = entrance.OpenTrial();
-            Require(load != null && ReferenceEquals(load, entrance.OpenTrial()),
+            Require(hits.Exists(hit => hit.gameObject == storyButton.gameObject),
+                "A pointer on the story button must hit its UGUI graphic.");
+
+            // Developer / CI entry: the explicit dev entry still requests the
+            // role encounter; the prototype entry shares the same load.
+            Require(SoundwellEntrance.DevTrialEntryEnabled, "Editor smoke must keep the dev trial entry.");
+            var load = entrance.OpenDevTrial();
+            Require(load != null && SoundwellEntrance.RoleEncounterRequested,
+                "The dev entry must start loading Soundwell and request the role encounter.");
+            Require(!storyButton.interactable, "The title must lock on dev entry to block double activation.");
+            Require(ReferenceEquals(load, entrance.OpenTrial()) && ReferenceEquals(load, entrance.OpenDevTrial()),
                 "A second entry request during loading must reuse the same operation.");
             yield return load;
             Require(SceneManager.GetActiveScene().name == SceneName, "The Bootstrap entrance must load Soundwell.");
@@ -1487,8 +1514,10 @@ namespace Rpg.Soundwell
                 "Returning from the trial must restore the entry scene.");
             var returnedEntrance = FindRootComponent<SoundwellEntrance>();
             RequireInputSystemEventSystem("Bootstrap after trial return");
-            Require(returnedEntrance != null && ShowsPrompt(returnedEntrance, "[F2 / Pad A] Enter the trial"),
-                "The entry screen must be usable after returning from the trial.");
+            Require(returnedEntrance != null && returnedEntrance.IsTitleMenuVisible &&
+                !ShowsPrompt(returnedEntrance, "[F2 / Pad A] Enter the trial") &&
+                HasTitleStoryButton(returnedEntrance),
+                "The title must be usable after returning from the trial, without a trial prompt.");
             yield return null;
             Require(returnedEntrance.LastReturnOutcome == 0 &&
                 !returnedEntrance.LastReturnCartKitRecovered &&
@@ -1499,16 +1528,19 @@ namespace Rpg.Soundwell
                 !ShowsPrompt(returnedEntrance, "MAP KIT RECOVERED") &&
                 !ShowsPrompt(returnedEntrance, "SAFE ROUTE POSTED"),
                 "A later incomplete return must clear rescue, map kit and safe route outcomes.");
-            var submitButton = returnedEntrance.GetComponentInChildren<Button>();
+            var submitButton = returnedEntrance.GetComponentsInChildren<Button>()
+                .SingleOrDefault(button => button.name == "S00 Whitewater prologue button");
             Require(submitButton != null && submitButton.interactable,
-                "Returning must create a fresh actionable UGUI entry.");
+                "Returning must create a fresh actionable UGUI title.");
             Require(EventSystem.current != null, "Returning must restore UI navigation.");
-            EventSystem.current.SetSelectedGameObject(submitButton.gameObject);
-            ExecuteEvents.Execute<ISubmitHandler>(submitButton.gameObject,
-                new BaseEventData(EventSystem.current), ExecuteEvents.submitHandler);
-            Require(!submitButton.interactable,
-                "Keyboard / controller Submit must activate and disable the entry button.");
-            yield return returnedEntrance.OpenTrial();
+            Require(!returnedEntrance.GetComponentsInChildren<Button>(true).Any(button =>
+                    button.name == "Enter Soundwell button"),
+                "Returning must not bring back a title trial button.");
+            // Developer re-entry; the title locks so Submit cannot double-activate.
+            var reentry = returnedEntrance.OpenTrial();
+            Require(reentry != null && !submitButton.interactable,
+                "The dev entry must load the trial and lock the title buttons.");
+            yield return reentry;
             var restarted = FindRootComponent<SoundwellTrial>();
             Require(restarted != null, "The trial must be playable after returning to the entry screen.");
             for (var wait = Until(() => restarted.IsReady, "initialize the reentered trial"); wait.MoveNext();)
@@ -1519,8 +1551,9 @@ namespace Rpg.Soundwell
             // Simulated controller button values exercise the exact production mapping and
             // scene action boundary; a physical USB/Bluetooth gamepad remains untested.
             restarted.ReadInput = false;
+            // Pure Entry/Interact mapping; the title no longer consumes it.
             Require(SoundwellControlFrame.EnterRequested(false, true),
-                "Controller south must be able to enter from the Bootstrap prompt.");
+                "Controller south must stay mapped to the Entry/Interact action.");
             Require(!SoundwellControlFrame.EnterRequested(false, false),
                 "Unpressed entry controls must not trigger a scene change.");
 
@@ -1601,11 +1634,14 @@ namespace Rpg.Soundwell
             for (var wait = Until(() => SceneManager.GetActiveScene().name == SoundwellEntrance.BootstrapSceneName,
                 "controller exit returns to the entry scene"); wait.MoveNext();)
                 yield return null;
-            Require(ShowsPrompt(FindRootComponent<SoundwellEntrance>(), "[F2 / Pad A] Enter the trial"),
-                "The entry prompt must remain usable after the controller exit.");
+            var exitedEntrance = FindRootComponent<SoundwellEntrance>();
+            Require(exitedEntrance != null && exitedEntrance.IsTitleMenuVisible &&
+                HasTitleStoryButton(exitedEntrance) &&
+                !ShowsPrompt(exitedEntrance, "[F2 / Pad A] Enter the trial"),
+                "The title must remain usable, without a trial prompt, after the controller exit.");
 
-            // Re-enter and click the actual HUD Back button, not the input adapter.
-            yield return FindRootComponent<SoundwellEntrance>().OpenTrial();
+            // Re-enter (dev entry) and click the actual HUD Back button, not the input adapter.
+            yield return exitedEntrance.OpenTrial();
             var mouseTrial = FindRootComponent<SoundwellTrial>();
             for (var wait = Until(() => mouseTrial.IsReady, "initialize mouse HUD trial"); wait.MoveNext();)
                 yield return null;
@@ -1685,6 +1721,37 @@ namespace Rpg.Soundwell
             ExecuteEvents.Execute<IPointerClickHandler>(button.gameObject, pointer,
                 ExecuteEvents.pointerClickHandler);
         }
+
+        // Root cause of the fire/smoke over the title: the dormant tavern
+        // hearth VFX (DontDestroyOnLoad, world origin) used to grow ember
+        // pools and glows from the hearth-ember scanner, and the smoke scanner
+        // then stacked plumes on those. Both scanners now skip the title.
+        private static void RequireTitleEffectsDormant(SoundwellEntrance entrance)
+        {
+            Require(entrance.IsTitleMenuVisible && SoundwellEntrance.AnyTitleMenuVisible,
+                "The title menu must be the visible owner while checking its effects.");
+            Require(FindObjectsByType<RpgLiveCampfireEmberZoneAnimator>(
+                    FindObjectsInactive.Include, FindObjectsSortMode.None).Length == 0,
+                "No hearth ember pool or glow may be kindled while the title is shown.");
+            var smoke = RpgLiveChimneyAndBrazierSmokePlumesOverhaul.Instance;
+            Require(smoke == null || (smoke.ActiveEmitterCount == 0 &&
+                    !smoke.GetComponentsInChildren<SpriteRenderer>(true).Any(puff => puff.enabled)),
+                "No smoke plume may be emitted while the title is shown.");
+            var fireball = RpgLiveCombatFireballEmberBurstOverhaul.Instance;
+            Require(fireball == null || !fireball.IsFireballBurstActive,
+                "The combat fireball burst must stay dormant on the title.");
+            string[] lit = FindObjectsByType<SpriteRenderer>(FindObjectsInactive.Exclude, FindObjectsSortMode.None)
+                .Where(sprite => sprite.enabled &&
+                    (RpgLiveCampfireEmbersAndHearthGlowOverhaul.IsHearthLightSourceName(sprite.name) ||
+                     RpgLiveChimneyAndBrazierSmokePlumesOverhaul.MatchesSmokeSourceName(sprite.name) ||
+                     sprite.name.StartsWith("SmokePlumePuff_", StringComparison.Ordinal)))
+                .Select(sprite => sprite.name).ToArray();
+            Require(lit.Length == 0, "Fire or smoke sprites are drawn over the title: " + string.Join(", ", lit));
+        }
+
+        private static bool HasTitleStoryButton(SoundwellEntrance entrance) =>
+            entrance.GetComponentsInChildren<Button>().Any(button =>
+                button.name == "S00 Whitewater prologue button" && button.interactable);
 
         private static bool ShowsPrompt(Component owner, string prompt) =>
             owner.GetComponentsInChildren<Text>().Any(label => label.text.Contains(prompt, StringComparison.Ordinal));
@@ -2157,15 +2224,24 @@ namespace Rpg.Soundwell
                 CaptureWorldWithCanvas(world, canvas, stage);
                 return;
             }
+            CaptureOverlayCanvasAt(canvas, stage, 960, 540);
+        }
 
+        /// <summary>
+        /// Capture a live ScreenSpaceOverlay canvas (such as the title menu)
+        /// at another screen shape. The caller lays the canvas out for that
+        /// aspect first; CanvasScaler follows the evidence target size.
+        /// </summary>
+        public static void CaptureOverlayCanvasAt(Canvas canvas, string stage, int width, int height)
+        {
+            if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null)
+                return;
             Require(canvas != null && canvas.isActiveAndEnabled &&
                 canvas.renderMode == RenderMode.ScreenSpaceOverlay,
                 $"GameView evidence must come from the live story canvas: {stage}");
 
             // Use the real runtime UGUI canvas. Temporarily present it on an
             // evidence camera because an overlay is omitted by Camera.Render().
-            const int width = 960;
-            const int height = 540;
             var cameraObject = new GameObject("Story UI evidence camera", typeof(Camera));
             var camera = cameraObject.GetComponent<Camera>();
             camera.enabled = false;

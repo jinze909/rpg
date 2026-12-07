@@ -172,6 +172,78 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void RetirementDuringFirstDepartureWriteStopsAfterOwnerDisposal()
+        {
+            RetirementDuringFirstDepartureWriteCannotContinueWriting(false);
+        }
+
+        [Test]
+        public void RetirementDuringFirstDepartureWriteStopsAfterVoyageReplacement()
+        {
+            RetirementDuringFirstDepartureWriteCannotContinueWriting(true);
+        }
+
+        private void RetirementDuringFirstDepartureWriteCannotContinueWriting(bool replaceVoyage)
+        {
+            var root = new GameObject("M13 interrupted departure owner");
+            var values = new Dictionary<string, int>();
+            var writtenKeys = new List<string>();
+            M13DepartureRiskHost host = null;
+            try
+            {
+                host = new M13DepartureRiskHost(root.transform, () => true,
+                    () => true, () => true, Reader(values), (key, value) =>
+                    {
+                        writtenKeys.Add(key);
+                        values[key] = value;
+                        if (writtenKeys.Count != 1)
+                            return;
+
+                        if (replaceVoyage)
+                        {
+                            // The new voyage resets the old route facts.
+                            values.Clear();
+                            values[M05LandingFacts.ArrivalSequenceKey] = 1;
+                        }
+                        else
+                        {
+                            host.Dispose();
+                        }
+                    });
+                Assert.That(host.TryOpen(), Is.True);
+                var view = host.ActiveView;
+                var session = host.Session;
+
+                Assert.DoesNotThrow(() => view.RouteAButton.onClick.Invoke());
+                CollectionAssert.AreEqual(
+                    new[] { M13DepartureRiskFacts.RouteKey }, writtenKeys);
+                Assert.That(host.IsDeparted, Is.False);
+                Assert.That(session.IsDeparted, Is.False);
+                Assert.That(Reader(values)(M13DepartureRiskFacts.DepartureConfirmedKey), Is.Zero);
+                Assert.That(Reader(values)(M13DepartureRiskFacts.SafetyPrepKey), Is.Zero);
+
+                if (replaceVoyage)
+                {
+                    Assert.That(Reader(values)(M13DepartureRiskFacts.RouteKey), Is.Zero);
+                    Assert.That(host.ActiveView, Is.SameAs(view));
+                    view.RouteAButton.onClick.Invoke();
+                    Assert.That(writtenKeys.Count, Is.EqualTo(1),
+                        "An old panel must not write into the new voyage on retry.");
+                }
+                else
+                {
+                    Assert.That(host.IsDisposed, Is.True);
+                    Assert.That(host.ActiveView, Is.Null);
+                }
+            }
+            finally
+            {
+                host?.Dispose();
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
         public void ExternalViewDisposalAllowsCleanReopenAndBlocksStaleQiQueWarning()
         {
             var root = new GameObject("M13 host external dispose");

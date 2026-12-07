@@ -34,8 +34,8 @@ namespace Rpg.Soundwell
         private static bool IsLegacySoundwellSmokeActive()
         {
             // The legacy SoundwellTrial smoke test (SoundwellSmokeHost, in the
-            // EditorSmoke assembly) clicks the visible Bootstrap entry button to
-            // exercise the original SoundwellTrial movement/ring/wrap/retreat room.
+            // EditorSmoke assembly) uses the developer trial entry to exercise
+            // the original SoundwellTrial movement/ring/wrap/retreat room.
             // Do not hijack its scene load with OrkRoleEncounter.
             foreach (MonoBehaviour behaviour in UnityEngine.Object.FindObjectsByType<MonoBehaviour>(
                 FindObjectsInactive.Exclude, FindObjectsSortMode.None))

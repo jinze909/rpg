@@ -212,10 +212,36 @@ namespace Rpg.Soundwell
                 !IsCurrentOwner(departingView, departingSession))
                 return;
 
+            bool StillOwnsDeparture()
+            {
+                if (!IsCurrentOwner(departingView, departingSession) ||
+                    openedArrivalSequence != arrivalSequence)
+                    return false;
+
+                int currentArrival = getInt(M05LandingFacts.ArrivalSequenceKey);
+                return IsCurrentOwner(departingView, departingSession) &&
+                    openedArrivalSequence == arrivalSequence &&
+                    currentArrival == arrivalSequence.Value;
+            }
+
             if (!M13DepartureRiskFacts.TryReadDeparture(
                     getInt, out M13DepartureRecord? existing) ||
-                !IsCurrentOwner(departingView, departingSession))
+                !StillOwnsDeparture())
                 return;
+
+            // Stop immediately if a persistence callback retires the panel or
+            // changes voyages. A private exception also prevents the session
+            // from marking a partially written departure as confirmed.
+            void WriteWhileCurrent(string key, int value)
+            {
+                if (!StillOwnsDeparture())
+                    throw new DepartureRetiredException();
+
+                setInt(key, value);
+
+                if (!StillOwnsDeparture())
+                    throw new DepartureRetiredException();
+            }
 
             // Handle a write that succeeded before a lost acknowledgement
             // without issuing duplicate writes.
@@ -224,15 +250,24 @@ namespace Rpg.Soundwell
                 if (existing.Value.Route != route)
                     return;
             }
-            else if (!departingSession.TryConfirmDeparture(route, getInt, setInt))
+            else
             {
-                return;
+                try
+                {
+                    if (!departingSession.TryConfirmDeparture(route, getInt, WriteWhileCurrent))
+                        return;
+                }
+                catch (DepartureRetiredException)
+                {
+                    return;
+                }
             }
 
             if (!M13DepartureRiskFacts.TryReadDeparture(
                     getInt, out M13DepartureRecord? persisted) ||
                 !persisted.HasValue ||
-                persisted.Value.Route != route)
+                persisted.Value.Route != route ||
+                !StillOwnsDeparture())
                 return;
 
             // A successful write may retire this panel synchronously.
@@ -244,6 +279,8 @@ namespace Rpg.Soundwell
                 openedArrivalSequence = null;
             }
         }
+
+        private sealed class DepartureRetiredException : Exception { }
 
         private bool IsCurrentOwner(M13DepartureRiskView expectedView,
             M13DepartureRiskSession expectedSession)

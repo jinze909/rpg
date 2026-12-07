@@ -115,7 +115,9 @@ namespace Rpg.Soundwell
 
         public static int BindActiveHearths()
         {
-            if (FindFirstObjectByType<PartyMovement2D>() == null)
+            // Bootstrap also holds a PartyMovement2D, so "a mover exists" is
+            // not enough: never kindle embers while the title menu is shown.
+            if (SoundwellEntrance.AnyTitleMenuVisible || FindFirstObjectByType<PartyMovement2D>() == null)
                 return 0;
 
             int attached = 0;
@@ -135,7 +137,10 @@ namespace Rpg.Soundwell
 
         public static bool IsHearthLightSourceRenderer(Renderer renderer)
         {
-            if (renderer == null || !IsHearthLightSourceName(renderer.gameObject.name) ||
+            // A disabled renderer is not a lit fire: dormant pooled VFX (for
+            // example the DontDestroyOnLoad tavern hearth glow at the world
+            // origin) must not grow a permanent ember pool and glow.
+            if (renderer == null || !renderer.enabled || !IsHearthLightSourceName(renderer.gameObject.name) ||
                 renderer.GetComponentInParent<RpgLiveCampfireEmberZoneAnimator>(true) != null)
                 return false;
 
@@ -266,7 +271,7 @@ namespace Rpg.Soundwell
         private sealed class EmberParticle
         {
             public SpriteRenderer Renderer;
-            public Vector3 BaseWorldPos;
+            public Vector3 BaseLocalPos;
             public float PhaseOffset;
             public float CycleDuration;
             public float RiseHeight;
@@ -276,7 +281,7 @@ namespace Rpg.Soundwell
 
         private readonly List<EmberParticle> embers = new List<EmberParticle>();
         private SpriteRenderer hearthGlowRenderer;
-        private Vector3 glowAnchorPos;
+        private Vector3 glowAnchorLocalPos;
         private float elapsed;
 
         public int EmberCount => embers.Count;
@@ -296,11 +301,11 @@ namespace Rpg.Soundwell
                 worldBounds.center.x,
                 worldBounds.center.y + Mathf.Max(0.06f, worldBounds.extents.y * 0.25f),
                 worldBounds.center.z);
-            glowAnchorPos = new Vector3(worldBounds.center.x, worldBounds.center.y, worldBounds.center.z);
+            glowAnchorLocalPos = transform.InverseTransformPoint(worldBounds.center);
 
             var glowGo = new GameObject("HearthWarmGlow", typeof(SpriteRenderer));
             glowGo.transform.SetParent(transform, false);
-            glowGo.transform.position = glowAnchorPos;
+            glowGo.transform.position = transform.TransformPoint(glowAnchorLocalPos);
             glowGo.transform.localScale = new Vector3(1.75f, 1.35f, 1f);
             hearthGlowRenderer = glowGo.GetComponent<SpriteRenderer>();
             hearthGlowRenderer.sprite = glowSprite;
@@ -326,7 +331,7 @@ namespace Rpg.Soundwell
                 embers.Add(new EmberParticle
                 {
                     Renderer = sr,
-                    BaseWorldPos = spawnPos,
+                    BaseLocalPos = transform.InverseTransformPoint(spawnPos),
                     PhaseOffset = frac,
                     CycleDuration = 1.45f + (i % 3) * 0.35f,
                     RiseHeight = 0.85f + (i % 4) * 0.22f,
@@ -360,7 +365,7 @@ namespace Rpg.Soundwell
                 Color glowColor = Color.white;
                 glowColor.a = 0.36f + steppedPulse * 0.32f;
                 hearthGlowRenderer.color = glowColor;
-                hearthGlowRenderer.transform.position = glowAnchorPos;
+                hearthGlowRenderer.transform.position = transform.TransformPoint(glowAnchorLocalPos);
             }
 
             for (int i = 0; i < embers.Count; i++)
@@ -376,10 +381,13 @@ namespace Rpg.Soundwell
                 float snappedX = Mathf.Round(swayX * 16f) / 16f;
                 float snappedY = Mathf.Round(riseY * 16f) / 16f;
 
+                // Keep the authored anchor attached to its hearth. Rise and sway
+                // remain in world units so scaling a prop does not scale the animation.
+                Vector3 baseWorldPos = transform.TransformPoint(e.BaseLocalPos);
                 e.Renderer.transform.position = new Vector3(
-                    e.BaseWorldPos.x + snappedX,
-                    e.BaseWorldPos.y + snappedY,
-                    e.BaseWorldPos.z);
+                    baseWorldPos.x + snappedX,
+                    baseWorldPos.y + snappedY,
+                    baseWorldPos.z);
 
                 e.Renderer.color = EvaluateEmberColor(t);
             }

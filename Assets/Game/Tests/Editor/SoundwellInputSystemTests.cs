@@ -1029,7 +1029,10 @@ namespace Rpg.Tests.Editor
                 Gamepad gamepad = InputSystem.AddDevice<Gamepad>();
                 var entryRoot = new GameObject("Soundwell Entry UI input regression");
                 var entry = entryRoot.AddComponent<SoundwellEntrance>();
-                yield return null; // Start selects Enter first.
+                yield return null; // Start selects "Begin the story" first.
+                Assert.That(EventSystem.current?.currentSelectedGameObject?.name,
+                    Is.EqualTo("S00 Whitewater prologue button"),
+                    "The title's default focus must be Begin the story.");
 
                 // An inactive ORK/Makinom EventSystem must be retired
                 // before scene handoff can reactivate it as a second UI owner.
@@ -1054,8 +1057,9 @@ namespace Rpg.Tests.Editor
                     "Inactive foreign input owner must be removed before reactivation.");
                 UnityEngine.Object.Destroy(parkedUi);
 
-                // Verify the player-visible localized Entry button follows a
-                // live keyboard remap, rather than falsely advertising F2.
+                // The title shows no trial shortcut, even after a live keyboard
+                // remap, and the remapped Entry key never starts the trial.
+                var keyboard = InputSystem.AddDevice<Keyboard>();
                 var entryAction = Resources.Load<InputActionAsset>("Input/SoundwellControls")
                     .FindActionMap("Entry", true).FindAction("Interact", true);
                 int entryBinding = Enumerable.Range(0, entryAction.bindings.Count)
@@ -1065,13 +1069,27 @@ namespace Rpg.Tests.Editor
                 {
                     entryAction.ApplyBindingOverride(entryBinding, "<Keyboard>/f3");
                     yield return null;
-                    var enterHint = entry.GetComponentsInChildren<Text>(true)
-                        .Single(label => label.transform.parent != null &&
-                            label.transform.parent.name == "Enter Soundwell button");
-                    Assert.That(enterHint.text, Does.Contain("[F3 /"),
-                        "The real entry screen must show the player's active shortcut.");
-                    Assert.That(enterHint.text, Does.Not.Contain("[F2 /"),
-                        "Never leave the default F2 instruction after rebinding.");
+                    Assert.That(entry.GetComponentsInChildren<Button>(true).Any(button =>
+                        button.gameObject.name == "Enter Soundwell button"), Is.False,
+                        "The title must not offer the developer Soundwell trial.");
+                    string remappedPrompt = SoundwellEntrance.EntryActionPromptForCurrentBindings();
+                    Assert.That(remappedPrompt, Does.Contain("[F3 /"),
+                        "The developer prompt still follows the live remap.");
+                    Assert.That(entry.GetComponentsInChildren<Text>(true).Any(label =>
+                        label.text == remappedPrompt || label.text.Contains("[F3 /") ||
+                        label.text.Contains("[F2 /")), Is.False,
+                        "The title must not show any trial shortcut instruction.");
+                    input.Press(keyboard.f3Key);
+                    yield return null;
+                    input.Release(keyboard.f3Key);
+                    yield return null;
+                    input.Press(keyboard.f2Key);
+                    yield return null;
+                    input.Release(keyboard.f2Key);
+                    yield return null;
+                    Assert.That(entry.TrialLoadRequested, Is.False,
+                        "Neither the remapped nor the default Entry key may start the trial.");
+                    Assert.That(SoundwellEntrance.RoleEncounterRequested, Is.False);
                 }
                 finally
                 {
@@ -1084,8 +1102,9 @@ namespace Rpg.Tests.Editor
 
                 var sfxButton = entry.GetComponentsInChildren<Button>(true)
                     .Single(button => button.gameObject.name == "Soundwell SFX toggle");
-                var formationButton = entry.GetComponentsInChildren<Button>(true)
-                    .Single(button => button.gameObject.name == "Soundwell formation toggle");
+                Assert.That(entry.GetComponentsInChildren<Button>(true).Any(button =>
+                    button.gameObject.name == "Soundwell formation toggle"), Is.False,
+                    "The title must not offer the formation A/B toggle.");
                 var saveCheckpoint = entry.GetComponentsInChildren<Button>(true)
                     .Single(button => button.gameObject.name == "Save ORK checkpoint button");
                 var loadCheckpoint = entry.GetComponentsInChildren<Button>(true)
@@ -1107,7 +1126,6 @@ namespace Rpg.Tests.Editor
                         t.text == entry.ReturnSummaryText &&
                         t.rectTransform.sizeDelta.y >= 100f).rectTransform;
                     var sfxRect = (RectTransform)sfxButton.transform;
-                    var formationRect = (RectTransform)formationButton.transform;
                     var prologueButtonForLayout = entry.GetComponentsInChildren<Button>(true)
                         .Single(b => b.gameObject.name == "S00 Whitewater prologue button");
                     var prologueButtonRect = (RectTransform)prologueButtonForLayout.transform;
@@ -1121,11 +1139,14 @@ namespace Rpg.Tests.Editor
                     Assert.That(prologueLabel.rectTransform.sizeDelta.y,
                         Is.LessThanOrEqualTo(prologueButtonRect.sizeDelta.y - 3f),
                         "S00 text must remain inside the button vertically at aspect " + aspect);
-                    float settingsGap = formationRect.anchoredPosition.x -
-                        formationRect.sizeDelta.x * 0.5f -
-                        (sfxRect.anchoredPosition.x + sfxRect.sizeDelta.x * 0.5f);
-                    Assert.That(settingsGap, Is.GreaterThanOrEqualTo(4f),
-                        "The two real entry settings must not overlap at aspect " + aspect);
+                    // The sound setting sits alone, centred under the menu.
+                    Assert.That(Mathf.Abs(sfxRect.anchoredPosition.x), Is.LessThan(0.5f),
+                        "The single bottom setting must be centred at aspect " + aspect);
+                    float storyBottom = prologueButtonRect.anchoredPosition.y -
+                        prologueButtonRect.sizeDelta.y * prologueButtonRect.localScale.y * 0.5f;
+                    Assert.That(storyBottom - (sfxRect.anchoredPosition.y +
+                        sfxRect.sizeDelta.y * sfxRect.localScale.y * 0.5f), Is.GreaterThanOrEqualTo(4f),
+                        "The story button and the sound setting must not overlap at aspect " + aspect);
                     float footerBottom = footer.anchoredPosition.y - footer.sizeDelta.y * 0.5f;
                     float resultTop = result.anchoredPosition.y + result.sizeDelta.y * 0.5f;
                     float resultBottom = result.anchoredPosition.y - result.sizeDelta.y * 0.5f;
@@ -1140,8 +1161,6 @@ namespace Rpg.Tests.Editor
                 // real entry RectTransforms at both 32:9 and 5:1, including
                 // return text and each keyboard/gamepad-focusable button.
                 var entryControls = entry.GetComponentsInChildren<Button>(true);
-                var enterForLayout = entryControls.Single(button =>
-                    button.gameObject.name == "Enter Soundwell button");
                 var localeForLayout = entryControls.Single(button =>
                     button.gameObject.name == "Soundwell entry Language button");
                 var prologueForLayout = entryControls.Single(button =>
@@ -1156,11 +1175,10 @@ namespace Rpg.Tests.Editor
                     t.rectTransform.sizeDelta.y >= 100f).rectTransform;
                 var allEntryRects = new[]
                 {
-                    titleForLayout, (RectTransform)enterForLayout.transform,
+                    titleForLayout,
                     footerForLayout, resultForLayout,
                     (RectTransform)localeForLayout.transform,
                     (RectTransform)prologueForLayout.transform,
-                    (RectTransform)formationButton.transform,
                     (RectTransform)sfxButton.transform,
                     (RectTransform)saveCheckpoint.transform,
                     (RectTransform)loadCheckpoint.transform
@@ -1168,6 +1186,16 @@ namespace Rpg.Tests.Editor
                 foreach (float aspect in new[] { 32f / 9f, 5f })
                 {
                     entry.LayoutForViewportAspect(aspect);
+                    Assert.That(prologueForLayout.FindSelectableOnRight(), Is.SameAs(sfxButton));
+                    Assert.That(prologueForLayout.FindSelectableOnDown(), Is.Null);
+                    Assert.That(sfxButton.FindSelectableOnLeft(), Is.SameAs(prologueForLayout));
+                    Assert.That(sfxButton.FindSelectableOnUp(), Is.SameAs(localeForLayout));
+                    Assert.That(localeForLayout.FindSelectableOnLeft(), Is.SameAs(prologueForLayout));
+                    Assert.That(localeForLayout.FindSelectableOnDown(), Is.SameAs(sfxButton));
+                    Assert.That(sfxButton.FindSelectableOnDown(), Is.SameAs(saveCheckpoint));
+                    Assert.That(saveCheckpoint.FindSelectableOnRight(), Is.SameAs(loadCheckpoint));
+                    Assert.That(loadCheckpoint.FindSelectableOnLeft(), Is.SameAs(saveCheckpoint));
+                    Assert.That(loadCheckpoint.FindSelectableOnUp(), Is.SameAs(sfxButton));
                     float halfWidth = 0.5f * SoundwellUiTheme.LogicalCanvasSize(aspect).x;
                     float halfHeight = 0.5f * SoundwellUiTheme.LogicalCanvasSize(aspect).y;
                     for (int i = 0; i < allEntryRects.Length; i++)
@@ -1224,45 +1252,48 @@ namespace Rpg.Tests.Editor
                 var languageButton = entry.GetComponentsInChildren<Button>(true)
                     .Single(button => button.gameObject.name == "Soundwell entry Language button");
                 // The actual UGUI navigation graph must keep every setting
-                // reachable with D-pad arrows and show the same selection tint.
-                var enterButton = entry.GetComponentsInChildren<Button>(true)
-                    .Single(button => button.gameObject.name == "Enter Soundwell button");
-                Assert.That(enterButton.navigation.mode, Is.EqualTo(Navigation.Mode.Explicit));
+                // reachable with D-pad arrows, never route through a hidden or
+                // developer-only Selectable, and show the same selection tint.
+                var prologueButton = entry.GetComponentsInChildren<Button>(true)
+                    .Single(button => button.gameObject.name == "S00 Whitewater prologue button");
+                // Simulate returning from ultrawide to the single column.
+                // Do not assume the CI runner's actual resolution is 16:9.
+                entry.LayoutForViewportAspect(16f / 9f);
+                Assert.That(prologueButton.FindSelectableOnRight(), Is.Null);
+                Assert.That(sfxButton.FindSelectableOnLeft(), Is.Null);
+                Assert.That(prologueButton.navigation.mode, Is.EqualTo(Navigation.Mode.Explicit));
                 Assert.That(languageButton.navigation.mode, Is.EqualTo(Navigation.Mode.Explicit));
                 Assert.That(saveCheckpoint.navigation.mode, Is.EqualTo(Navigation.Mode.Explicit));
                 Assert.That(loadCheckpoint.navigation.mode, Is.EqualTo(Navigation.Mode.Explicit));
                 Assert.That(languageButton.navigation.selectOnLeft, Is.SameAs(saveCheckpoint));
                 Assert.That(languageButton.navigation.selectOnRight, Is.SameAs(loadCheckpoint));
                 Assert.That(sfxButton.navigation.mode, Is.EqualTo(Navigation.Mode.Explicit));
-                Assert.That(formationButton.navigation.mode, Is.EqualTo(Navigation.Mode.Explicit));
-                Assert.That(sfxButton.navigation.selectOnRight, Is.SameAs(formationButton));
-                Assert.That(formationButton.navigation.selectOnLeft, Is.SameAs(sfxButton));
-                Assert.That(formationButton.navigation.selectOnUp, Is.SameAs(enterButton));
-                var prologueButton = entry.GetComponentsInChildren<Button>(true)
-                    .Single(button => button.gameObject.name == "S00 Whitewater prologue button");
-                Assert.That(prologueButton.navigation.mode, Is.EqualTo(Navigation.Mode.Explicit));
-                Assert.That(enterButton.navigation.selectOnUp, Is.SameAs(prologueButton));
-                Assert.That(enterButton.navigation.selectOnDown, Is.SameAs(sfxButton));
                 Assert.That(prologueButton.navigation.selectOnUp, Is.SameAs(languageButton));
-                Assert.That(prologueButton.navigation.selectOnDown, Is.SameAs(enterButton));
+                Assert.That(prologueButton.navigation.selectOnDown, Is.SameAs(sfxButton));
                 Assert.That(languageButton.navigation.selectOnDown, Is.SameAs(prologueButton));
-                Assert.That(sfxButton.navigation.selectOnUp, Is.SameAs(enterButton));
+                Assert.That(sfxButton.navigation.selectOnUp, Is.SameAs(prologueButton));
                 Assert.That(languageButton.navigation.selectOnUp, Is.SameAs(sfxButton));
                 Assert.That(sfxButton.navigation.selectOnDown, Is.SameAs(languageButton));
+                entry.LayoutForViewportAspect((float)Screen.width / Mathf.Max(Screen.height, 1));
+                var titleButtons = entry.GetComponentsInChildren<Button>(false);
+                foreach (Button titleButton in titleButtons)
+                {
+                    Navigation nav = titleButton.navigation;
+                    foreach (Selectable target in new[] {
+                        nav.selectOnUp, nav.selectOnDown, nav.selectOnLeft, nav.selectOnRight })
+                        Assert.That(target == null || (target.gameObject.activeInHierarchy &&
+                            titleButtons.Cast<Selectable>().Contains(target)), Is.True,
+                            titleButton.name + " must only navigate to visible title buttons.");
+                }
                 Assert.That(languageButton.transition, Is.EqualTo(Selectable.Transition.ColorTint));
                 Assert.That(sfxButton.transition, Is.EqualTo(Selectable.Transition.ColorTint));
-                Assert.That(formationButton.transition, Is.EqualTo(Selectable.Transition.ColorTint));
                 Assert.That(prologueButton.transition, Is.EqualTo(Selectable.Transition.ColorTint));
-                Assert.That(enterButton.colors.selectedColor,
-                    Is.Not.EqualTo(enterButton.colors.normalColor));
                 Assert.That(prologueButton.colors.selectedColor,
-                    Is.EqualTo(enterButton.colors.selectedColor));
+                    Is.Not.EqualTo(prologueButton.colors.normalColor));
                 Assert.That(sfxButton.colors.selectedColor,
-                    Is.EqualTo(enterButton.colors.selectedColor));
-                Assert.That(formationButton.colors.selectedColor,
-                    Is.EqualTo(enterButton.colors.selectedColor));
+                    Is.EqualTo(prologueButton.colors.selectedColor));
                 Assert.That(languageButton.colors.selectedColor,
-                    Is.EqualTo(enterButton.colors.selectedColor));
+                    Is.EqualTo(prologueButton.colors.selectedColor));
                 events.SetSelectedGameObject(languageButton.gameObject);
                 Assert.That(events.currentSelectedGameObject,
                     Is.SameAs(languageButton.gameObject));
@@ -1292,23 +1323,20 @@ namespace Rpg.Tests.Editor
                 input.Release(gamepad.buttonSouth);
                 yield return null;
 
-                // The real UGUI selector changes the next encounter's
-                // mobility rules without pressing Enter or starting a scene.
-                events.SetSelectedGameObject(formationButton.gameObject);
+                // The next encounter's mobility rule is a code-level developer
+                // setting; changing it never starts a scene or adds a control.
                 bool wasFixed = OrkPartyBridge.PreferredFixedFormation;
-                input.Press(gamepad.buttonSouth);
-                yield return null;
+                OrkPartyBridge.SetPreferredFixedFormation(!wasFixed);
                 yield return null;
                 Assert.That(OrkPartyBridge.PreferredFixedFormation, Is.EqualTo(!wasFixed));
-                Assert.That(formationButton.GetComponentInChildren<Text>().text,
-                    Is.EqualTo(SoundwellUiLocalization.Get(
-                        wasFixed ? "entry.formation_mobile" : "entry.formation_fixed")));
                 Assert.That(SceneManager.GetActiveScene().name, Is.EqualTo(initialScene),
-                    "Focused formation toggle must not also load the trial.");
-                Assert.That(events.currentSelectedGameObject,
-                    Is.SameAs(formationButton.gameObject));
-                input.Release(gamepad.buttonSouth);
-                yield return null;
+                    "Changing the formation preference must not load the trial.");
+                Assert.That(entry.TrialLoadRequested, Is.False);
+                Assert.That(entry.GetComponentsInChildren<Text>(true).Any(label =>
+                    label.text == SoundwellUiLocalization.Get("entry.formation_fixed") ||
+                    label.text == SoundwellUiLocalization.Get("entry.formation_mobile")), Is.False,
+                    "The title must not show the formation A/B setting.");
+                OrkPartyBridge.SetPreferredFixedFormation(wasFixed);
 
                 // This new story route must be playable through the real
                 // Bootstrap UGUI Submit, not just an unconnected component.
@@ -2119,6 +2147,241 @@ namespace Rpg.Tests.Editor
                 Object.Destroy(host);
                 input.TearDown();
             }
+        }
+
+        // ------------------------------------------------ title menu cleanup
+        // The title is a game title: the story entry and ordinary settings.
+        // The developer Soundwell trial keeps an explicit, non-title entry.
+
+        [Test]
+        public void DevTrialEntryRequiresTheExactCommandLineArgument()
+        {
+            Assert.That(SoundwellEntrance.DevTrialArgument, Is.EqualTo("-rpg-dev-trial"));
+            Assert.That(SoundwellEntrance.HasDevTrialArgument(null), Is.False);
+            Assert.That(SoundwellEntrance.HasDevTrialArgument(new string[0]), Is.False);
+            Assert.That(SoundwellEntrance.HasDevTrialArgument(new[] { "Soundwell.x86_64" }), Is.False);
+            Assert.That(SoundwellEntrance.HasDevTrialArgument(
+                new[] { "Soundwell.x86_64", "-batchmode", "-rpg-dev-trial" }), Is.True);
+            Assert.That(SoundwellEntrance.HasDevTrialArgument(new[] { "-rpg-dev-trial=1" }), Is.False);
+            Assert.That(SoundwellEntrance.HasDevTrialArgument(new[] { "--rpg-dev-trial" }), Is.False);
+            Assert.That(SoundwellEntrance.HasDevTrialArgument(new[] { "-RPG-DEV-TRIAL" }), Is.False);
+            Assert.That(SoundwellEntrance.HasDevTrialArgument(new[] { "-rpg-dev" }), Is.False);
+            Assert.That(SoundwellEntrance.DevTrialEntryEnabled, Is.True,
+                "Editor sessions (tests, smoke, CI) keep the developer trial entry.");
+        }
+
+        [UnityTest]
+        public IEnumerator TitleMenuOffersOnlyStoryAndSettingsInEnglish()
+        {
+            EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            yield return new EnterPlayMode(expectDomainReload: true);
+            yield return RunTitleMenuWithoutTrialEntry(SoundwellUiLocalization.English, "trial");
+            yield return new ExitPlayMode();
+        }
+
+        [UnityTest]
+        public IEnumerator TitleMenuOffersOnlyStoryAndSettingsInChinese()
+        {
+            EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            yield return new EnterPlayMode(expectDomainReload: true);
+            yield return RunTitleMenuWithoutTrialEntry(SoundwellUiLocalization.Chinese, "试炼");
+            yield return new ExitPlayMode();
+        }
+
+        private static IEnumerator RunTitleMenuWithoutTrialEntry(string language, string trialWord)
+        {
+            var input = new InputTestFixture();
+            input.Setup();
+            string previousLanguage = SoundwellUiLocalization.Language;
+            GameObject entryRoot = null;
+            try
+            {
+                Gamepad gamepad = InputSystem.AddDevice<Gamepad>();
+                Keyboard keyboard = InputSystem.AddDevice<Keyboard>();
+                SoundwellUiLocalization.SetLanguage(language);
+                entryRoot = new GameObject("Soundwell title menu regression");
+                var entry = entryRoot.AddComponent<SoundwellEntrance>();
+                yield return null; // Start selects the default focus.
+                yield return null;
+                string initialScene = SceneManager.GetActiveScene().name;
+                EventSystem events = EventSystem.current;
+                Assert.That(events, Is.Not.Null);
+                Assert.That(entry.IsTitleMenuVisible && SoundwellEntrance.AnyTitleMenuVisible, Is.True);
+
+                // Exactly the story entry and ordinary settings, all visible.
+                var buttons = entry.GetComponentsInChildren<Button>(true);
+                Assert.That(buttons.Select(button => button.gameObject.name).OrderBy(name => name, System.StringComparer.Ordinal),
+                    Is.EqualTo(new[]
+                    {
+                        "Load ORK checkpoint button", "S00 Whitewater prologue button",
+                        "Save ORK checkpoint button", "Soundwell SFX toggle",
+                        "Soundwell entry Language button",
+                    }.OrderBy(name => name, System.StringComparer.Ordinal)), "The title offers no trial button and no formation A/B toggle.");
+                Assert.That(buttons.All(button => button.gameObject.activeInHierarchy), Is.True,
+                    "The title must not keep hidden buttons that navigation could reach.");
+                Button story = buttons.Single(b => b.gameObject.name == "S00 Whitewater prologue button");
+                Button sound = buttons.Single(b => b.gameObject.name == "Soundwell SFX toggle");
+                Button locale = buttons.Single(b => b.gameObject.name == "Soundwell entry Language button");
+                Assert.That(events.currentSelectedGameObject, Is.SameAs(story.gameObject),
+                    "Begin the story must be the default focus.");
+
+                // No trial copy, shortcut prompt or formation label in this language.
+                string[] forbidden =
+                {
+                    SoundwellUiLocalization.Get("entry.action"),
+                    SoundwellEntrance.EntryActionPromptForCurrentBindings(),
+                    SoundwellUiLocalization.Get("entry.formation_fixed"),
+                    SoundwellUiLocalization.Get("entry.formation_mobile"),
+                };
+                var shown = entry.GetComponentsInChildren<Text>(true).Select(label => label.text).ToArray();
+                Assert.That(shown, Has.Member(SoundwellUiLocalization.Get("entry.whitewater_prologue")));
+                foreach (string text in shown)
+                {
+                    Assert.That(forbidden, Has.No.Member(text), "Trial copy on the title: " + text);
+                    Assert.That(text, Does.Not.Contain(trialWord).IgnoreCase, "Trial copy on the title: " + text);
+                    Assert.That(text, Does.Not.Contain("F2"), "Trial shortcut on the title: " + text);
+                }
+
+                // Every navigation target is a visible title button.
+                foreach (Button button in buttons)
+                {
+                    Navigation nav = button.navigation;
+                    Assert.That(nav.mode, Is.EqualTo(Navigation.Mode.Explicit), button.name);
+                    foreach (Selectable target in new[] {
+                        nav.selectOnUp, nav.selectOnDown, nav.selectOnLeft, nav.selectOnRight })
+                        Assert.That(target == null || buttons.Cast<Selectable>().Contains(target), Is.True,
+                            button.name + " must only navigate to visible title buttons.");
+                }
+
+                // Real D-pad follows the currently displayed layout. The
+                // explicit graph for both aspect classes is also exercised above.
+                bool ultrawide = (float)Screen.width / Mathf.Max(Screen.height, 1) >= 2.55f;
+                var moves = ultrawide
+                    ? new[]
+                    {
+                        (gamepad.dpad.right, sound), (gamepad.dpad.up, locale),
+                        (gamepad.dpad.down, sound), (gamepad.dpad.left, story),
+                    }
+                    : new[]
+                    {
+                        (gamepad.dpad.down, sound), (gamepad.dpad.down, locale), (gamepad.dpad.down, story),
+                        (gamepad.dpad.up, locale), (gamepad.dpad.up, sound), (gamepad.dpad.up, story),
+                    };
+                foreach (var (control, expected) in moves)
+                {
+                    input.Press(control);
+                    yield return null;
+                    input.Release(control);
+                    yield return null;
+                    Assert.That(events.currentSelectedGameObject, Is.SameAs(expected.gameObject),
+                        "D-pad navigation must stay on visible title buttons.");
+                }
+
+                // Pad A with nothing focused and F2 are Entry/Interact only:
+                // neither may enter the trial from the title any more.
+                events.SetSelectedGameObject(null);
+                input.Press(gamepad.buttonSouth);
+                yield return null;
+                yield return null;
+                input.Release(gamepad.buttonSouth);
+                yield return null;
+                input.Press(keyboard.f2Key);
+                yield return null;
+                yield return null;
+                input.Release(keyboard.f2Key);
+                yield return null;
+                Assert.That(entry.TrialLoadRequested, Is.False, "F2 / Pad A must not enter the trial.");
+                Assert.That(SoundwellEntrance.RoleEncounterRequested, Is.False);
+                Assert.That(SceneManager.GetActiveScene().name, Is.EqualTo(initialScene));
+                Assert.That(entry.IsTitleMenuVisible, Is.True);
+            }
+            finally
+            {
+                if (entryRoot != null)
+                    Object.Destroy(entryRoot);
+                SoundwellUiLocalization.SetLanguage(previousLanguage);
+                input.TearDown();
+            }
+        }
+
+        [UnityTest, Timeout(180000)]
+        public IEnumerator BootstrapTitleKeepsFireAndSmokeDormantAndDevEntryStartsRoleEncounter()
+        {
+            EditorSceneManager.OpenScene("Assets/Game/Scenes/Bootstrap.unity", OpenSceneMode.Single);
+            yield return new EnterPlayMode(expectDomainReload: true);
+            yield return RunBootstrapTitleEffectsAndDevEntry();
+            yield return new ExitPlayMode();
+        }
+
+        private static IEnumerator RunBootstrapTitleEffectsAndDevEntry()
+        {
+            float deadline = Time.realtimeSinceStartup + 30f;
+            while ((!Maki.Initialized || !GamingIsLove.ORKFramework.ORK.Initialized) &&
+                   Time.realtimeSinceStartup < deadline)
+                yield return null;
+            Assert.That(Maki.Initialized && GamingIsLove.ORKFramework.ORK.Initialized, Is.True);
+            var entry = Object.FindFirstObjectByType<SoundwellEntrance>();
+            Assert.That(entry, Is.Not.Null);
+            Assert.That(entry.IsTitleMenuVisible && SoundwellEntrance.AnyTitleMenuVisible, Is.True);
+            // Root-cause preconditions: Bootstrap holds a PartyMovement2D, so
+            // the hearth-ember scanner's "exploration scene" guard passed on
+            // the title, and the dormant tavern hearth VFX sits at the origin.
+            Assert.That(Object.FindFirstObjectByType<PartyMovement2D>(), Is.Not.Null);
+            var tavern = RpgLiveTavernHearthFireflyMoteOverhaul.Instance;
+            if (tavern != null)
+            {
+                Assert.That(tavern.IsHearthGlowActive, Is.False);
+                foreach (SpriteRenderer dormant in tavern.GetComponentsInChildren<SpriteRenderer>(true))
+                    Assert.That(RpgLiveCampfireEmbersAndHearthGlowOverhaul.IsHearthLightSourceRenderer(dormant),
+                        Is.False, dormant.name + " is dormant VFX, not a lit hearth.");
+            }
+
+            // Give the ember (0.5 s) and smoke (0.25 s, then 2 s) scanners time to run.
+            deadline = Time.realtimeSinceStartup + 2.5f;
+            while (Time.realtimeSinceStartup < deadline)
+                yield return null;
+            Assert.That(RpgLiveCampfireEmbersAndHearthGlowOverhaul.BindActiveHearths(), Is.Zero,
+                "No hearth embers may be kindled while the title is shown.");
+            Assert.That(Object.FindObjectsByType<RpgLiveCampfireEmberZoneAnimator>(
+                FindObjectsInactive.Include, FindObjectsSortMode.None), Is.Empty,
+                "No ember pool or hearth glow may exist over the title.");
+            var smoke = RpgLiveChimneyAndBrazierSmokePlumesOverhaul.Instance;
+            if (smoke != null)
+            {
+                Assert.That(smoke.ActiveEmitterCount, Is.Zero, "No smoke plume may be emitted on the title.");
+                Assert.That(smoke.GetComponentsInChildren<SpriteRenderer>(true).Any(puff => puff.enabled), Is.False);
+            }
+            var fireball = RpgLiveCombatFireballEmberBurstOverhaul.Instance;
+            Assert.That(fireball == null || !fireball.IsFireballBurstActive, Is.True,
+                "The combat fireball burst must stay dormant on the title.");
+            var lit = Object.FindObjectsByType<SpriteRenderer>(FindObjectsInactive.Exclude, FindObjectsSortMode.None)
+                .Where(sprite => sprite.enabled &&
+                    (RpgLiveCampfireEmbersAndHearthGlowOverhaul.IsHearthLightSourceName(sprite.name) ||
+                     RpgLiveChimneyAndBrazierSmokePlumesOverhaul.MatchesSmokeSourceName(sprite.name) ||
+                     sprite.name.StartsWith("SmokePlumePuff_", System.StringComparison.Ordinal)))
+                .Select(sprite => sprite.name).ToArray();
+            Assert.That(lit, Is.Empty, "Fire or smoke sprites are drawn over the title.");
+
+            // The developer entry still requests and starts the role encounter.
+            Assert.That(SoundwellEntrance.DevTrialEntryEnabled, Is.True);
+            AsyncOperation load = entry.OpenDevTrial();
+            Assert.That(load, Is.Not.Null, "The dev entry must begin loading Soundwell.");
+            Assert.That(SoundwellEntrance.RoleEncounterRequested, Is.True,
+                "The dev entry must request the role encounter.");
+            Assert.That(entry.IsTitleMenuVisible, Is.False, "The title is no longer shown once loading.");
+            deadline = Time.realtimeSinceStartup + 15f;
+            while (!load.isDone && Time.realtimeSinceStartup < deadline)
+                yield return null;
+            Assert.That(load.isDone, Is.True);
+            Assert.That(SceneManager.GetActiveScene().name, Is.EqualTo(SoundwellEntrance.SceneName));
+            OrkRoleEncounter encounter = null;
+            deadline = Time.realtimeSinceStartup + 20f;
+            while ((encounter = Object.FindFirstObjectByType<OrkRoleEncounter>()) == null &&
+                   Time.realtimeSinceStartup < deadline)
+                yield return null;
+            Assert.That(encounter, Is.Not.Null, "The dev entry must start the ORK role encounter.");
+            Assert.That(SoundwellEntrance.RoleEncounterRequested, Is.False,
+                "The role encounter request must be consumed at scene load.");
         }
     }
 }
