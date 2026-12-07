@@ -6,8 +6,10 @@ namespace Rpg.Soundwell
     /// Live on-screen Unity 6 URP 2D combat visual effect for crimson bloodmoon crescent reaps:
     /// renders a sweeping pixel-art crimson-vermilion crescent slash, a sharp ruby impact cross-glint,
     /// and 5 scattering crimson-gold ember sparks trailing along the arc quantized to the 1/16 pixel
-    /// grid (FilterMode.Point). Dormant until triggered; zero scene-wide Renderer scans; zero IMGUI.
+    /// grid (FilterMode.Point). Dormant until triggered; zero scene-wide Renderer scans; zero IMGUI;
+    /// automatically deactivates if a followed target anchor Transform is disabled or destroyed.
     /// </summary>
+    [DisallowMultipleComponent]
     public sealed class RpgLiveCombatCrimsonCrescentReapOverhaul : MonoBehaviour
     {
         public const float PixelsPerUnit = 16f;
@@ -28,6 +30,8 @@ namespace Rpg.Soundwell
         private SpriteRenderer[] _sparkRenderers;
         private Vector2[] _sparkVectors;
 
+        private Transform _followTarget;
+        private bool _hasFollowTarget;
         private Vector3 _originWorld;
         private float _facingSign = 1f;
         private float _elapsedSeconds;
@@ -93,6 +97,12 @@ namespace Rpg.Soundwell
 
         private void Awake()
         {
+            if (Application.isPlaying && s_instance != null && s_instance != this)
+            {
+                Destroy(gameObject);
+                return;
+            }
+
             if (s_instance == null)
             {
                 s_instance = this;
@@ -117,21 +127,30 @@ namespace Rpg.Soundwell
             AdvanceEffect(Time.deltaTime);
         }
 
+        public void TriggerOnTransform(
+            Transform target,
+            float slashDirectionX = 1f,
+            float durationSeconds = DefaultDurationSeconds)
+        {
+            if (target == null || !target.gameObject.activeInHierarchy)
+            {
+                DeactivateEffect();
+                return;
+            }
+
+            _followTarget = target;
+            _hasFollowTarget = true;
+            TriggerInternal(target.position, slashDirectionX, durationSeconds);
+        }
+
         public void TriggerCrescentReap(
             Vector3 worldOrigin,
             float slashDirectionX = 1f,
             float durationSeconds = DefaultDurationSeconds)
         {
-            EnsureVisuals();
-
-            _originWorld = SnapToPixelGrid(worldOrigin);
-            _facingSign = slashDirectionX < 0f ? -1f : 1f;
-            _activeDurationSeconds = Mathf.Max(0.12f, durationSeconds);
-            _elapsedSeconds = 0f;
-            _isEffectActive = true;
-
-            SetRenderersEnabled(true);
-            ApplyFrameState(0f);
+            _followTarget = null;
+            _hasFollowTarget = false;
+            TriggerInternal(worldOrigin, slashDirectionX, durationSeconds);
         }
 
         public void AdvanceEffect(float deltaTime)
@@ -139,6 +158,17 @@ namespace Rpg.Soundwell
             if (!_isEffectActive)
             {
                 return;
+            }
+
+            if (_hasFollowTarget)
+            {
+                if (_followTarget == null || !_followTarget.gameObject.activeInHierarchy)
+                {
+                    DeactivateEffect();
+                    return;
+                }
+
+                _originWorld = SnapToPixelGrid(_followTarget.position);
             }
 
             if (deltaTime > 0f)
@@ -164,6 +194,8 @@ namespace Rpg.Soundwell
             _isEffectActive = false;
             _elapsedSeconds = 0f;
             _activeDurationSeconds = 0f;
+            _followTarget = null;
+            _hasFollowTarget = false;
             SetRenderersEnabled(false);
         }
 
@@ -188,6 +220,20 @@ namespace Rpg.Soundwell
             DestroyObjectSafe(ref s_crossGlintTexture);
             DestroyObjectSafe(ref s_sparkSprite);
             DestroyObjectSafe(ref s_sparkTexture);
+        }
+
+        private void TriggerInternal(Vector3 worldOrigin, float slashDirectionX, float durationSeconds)
+        {
+            EnsureVisuals();
+
+            _originWorld = SnapToPixelGrid(worldOrigin);
+            _facingSign = slashDirectionX < 0f ? -1f : 1f;
+            _activeDurationSeconds = Mathf.Max(0.12f, durationSeconds);
+            _elapsedSeconds = 0f;
+            _isEffectActive = true;
+
+            SetRenderersEnabled(true);
+            ApplyFrameState(0f);
         }
 
         private void EnsureVisuals()

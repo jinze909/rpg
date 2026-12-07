@@ -125,6 +125,81 @@ namespace Rpg.Tests.Editor
             }
         }
 
+        [Test]
+        public void TriggerOnTransform_TracksActiveTargetHandlesDisableDestroyAndFixedOverride()
+        {
+            GameObject host = null;
+            GameObject target = null;
+            try
+            {
+                host = new GameObject("CrimsonCrescentLifecycleHost");
+                target = new GameObject("CrimsonCrescentTargetAnchor");
+                target.transform.position = new Vector3(1.0f, 1.5f, 0f);
+
+                var overhaul = host.AddComponent<RpgLiveCombatCrimsonCrescentReapOverhaul>();
+
+                overhaul.TriggerOnTransform(null);
+                Assert.IsFalse(overhaul.IsEffectActive);
+
+                target.SetActive(false);
+                overhaul.TriggerOnTransform(target.transform);
+                Assert.IsFalse(overhaul.IsEffectActive);
+
+                target.SetActive(true);
+                overhaul.TriggerOnTransform(target.transform, 1f, 0.54f);
+                Assert.IsTrue(overhaul.IsEffectActive);
+
+                target.transform.position = new Vector3(2.75f, 2.25f, 0f);
+                overhaul.AdvanceEffect(0.10f);
+                Assert.IsTrue(overhaul.IsEffectActive);
+                Assert.AreEqual(2.75f, overhaul.CrossGlintRenderer.transform.position.x, 1e-3f);
+                Assert.AreEqual(2.25f, overhaul.CrossGlintRenderer.transform.position.y, 1e-3f);
+
+                target.SetActive(false);
+                overhaul.AdvanceEffect(0.10f);
+                Assert.IsFalse(overhaul.IsEffectActive);
+                Assert.IsFalse(overhaul.CrescentRenderer.enabled);
+                Assert.IsFalse(overhaul.CrossGlintRenderer.enabled);
+                for (int i = 0; i < overhaul.TrailSparkRendererCount; i++)
+                {
+                    Assert.IsFalse(overhaul.GetTrailSparkRenderer(i).enabled);
+                }
+
+                target.SetActive(true);
+                overhaul.TriggerOnTransform(target.transform, 1f, 0.54f);
+                overhaul.TriggerCrescentReap(new Vector3(0.5f, 0.75f, 0f), 1f, 0.54f);
+                target.SetActive(false);
+                overhaul.AdvanceEffect(0.10f);
+                Assert.IsTrue(overhaul.IsEffectActive);
+                Assert.AreEqual(0.5f, overhaul.CrossGlintRenderer.transform.position.x, 1e-3f);
+                Assert.AreEqual(0.75f, overhaul.CrossGlintRenderer.transform.position.y, 1e-3f);
+
+                target.SetActive(true);
+                overhaul.TriggerOnTransform(target.transform, 1f, 0.54f);
+                Assert.IsTrue(overhaul.IsEffectActive);
+                Object.DestroyImmediate(target);
+                target = null;
+                overhaul.AdvanceEffect(0.10f);
+                Assert.IsFalse(overhaul.IsEffectActive);
+                Assert.IsFalse(overhaul.CrescentRenderer.enabled);
+                Assert.IsFalse(overhaul.CrossGlintRenderer.enabled);
+            }
+            finally
+            {
+                if (target != null)
+                {
+                    Object.DestroyImmediate(target);
+                }
+
+                if (host != null)
+                {
+                    Object.DestroyImmediate(host);
+                }
+
+                RpgLiveCombatCrimsonCrescentReapOverhaul.ReleaseCachedSprites();
+            }
+        }
+
         private static void AssertSnappedToPixelGrid(Vector3 pos)
         {
             float scaledX = pos.x * RpgLiveCombatCrimsonCrescentReapOverhaul.PixelsPerUnit;
