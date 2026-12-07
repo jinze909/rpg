@@ -105,3 +105,11 @@
 - 修复。标题只剩「开始故事」、音效、语言、存档、读档，焦点导航闭合，默认焦点在「开始故事」。试验场只能经 `SoundwellEntrance.OpenDevTrial()` / `OpenTrial()` 进入：编辑器内可用，独立构建只认精确参数 `-rpg-dev-trial`（`RunPlayerRegression` 统一传入）。阵位对照仍可用 `OrkPartyBridge.SetPreferredFixedFormation` 在代码里切换，BASELINE 中阵位对照仍是待验证假设。火星扫描跳过禁用渲染器且标题可见时不扫；烟雾扫描标题可见时隐藏烟团、不扫。
 - 证据计划。新增 `TitleMenuOffersOnlyStoryAndSettingsInEnglish/InChinese`、`BootstrapTitleKeepsFireAndSmokeDormantAndDevEntryStartsRoleEncounter`、`DevTrialEntryRequiresTheExactCommandLineArgument`；截图 `entry-title-16x9`、`entry-title-portrait`、`entry-title-32x9`。
 - 未做（后续）。① 32:9 下「开始故事」在左列、设置在右列，导航仍按上下环走，空间方向不直观，应为超宽屏补左右导航。② `SoundwellEntrance.ShouldRefreshBindingPrompt` 生产中已无调用，只剩反射测试在用；`FormationPreferenceGamepadSubmitTogglesModeWithoutEnteringTrial` 名称与现行为不符，应一并清理改名并更新收集器名单。③ 已有问题：`RpgLiveChimneyAndBrazierSmokePlumesOverhaul` 防递归只排除自己的烟团，探索场景每个火堆的 `CampfireEmber_*` / `HearthWarmGlow` 都会被登记成烟源，烟团重复叠加并占满 `MaxEmitters`。
+
+## COMBAT-001 · S00 多敌人战斗的表现层仍只看第一个敌人（2026-12-07）
+
+- 类型与状态。PR1 候选 `codex/pending/s00-ork-multi-enemy` 已让 `OrkPartyBridge` 支持多个真实 ORK 敌人，并修掉敌人 0 先死后主角无法行动的卡死；S00 实际仍只有一个敌人，玩家看到的行为不变。以下表现层问题留给 PR2（`codex/pending/s00-bridgehead-tutorial`）。
+- 问题。① `OrkPartyBridge.BuildBattleReadout` 的敌方 HP 行只显示 `Beast`（声井单敌人路径不受影响）。② `WhitewaterDefenseEncounter`：`Retreat` 的防误退判断只看 `Beast.Status.IsDead`；敌方 HP 卡只读 `Beast`；只订阅 `Beast` 的 `OnEnemyActionChanged`；`Stop` 还不会调用 `ReleaseExtraEnemies`。③ `RpgBattleTurnIndicatorDirector` 只看 `Beast.Actions.IsChoosing`。
+- 已知限制。如果额外敌人死亡时 ORK 按原型设置销毁了它的物体（S00 运行期间 `deathKeepPrefab` 为 true，所以不会出现），ORK 会在它还属于敌方组时注销它，那么它出生时的空 Group 会留在 ORK 的组列表里，无害。
+- 证据计划。PR1 新增 `S00MultiEnemyOrkBattleTests.ThreeOrkEnemiesTakeHitsAndFallIndependently`（日志 `RPG_S00_TURN_ORDER` 记录主角是否每回合先手）与 `ChooserStaysAvailableWhileAnyEnemyLives`；结果以同 SHA 的 Unity ORK P0 为准。
+- 下一行动。PR2 把上述读取改成遍历 `OrkPartyBridge.Enemies`，`Stop` 时释放额外敌人，并补 3 张敌人卡和每个人影单独受击、倒下的截图证据。
