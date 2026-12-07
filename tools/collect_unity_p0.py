@@ -176,6 +176,8 @@ ADDITIONAL_UNITY_TESTS = {
             "Rpg.Tests.Editor.EchoWellDirectVictoryEscortTests.OrkVictoryDoesNotBypassSurvivorEscortOrSafeArrival",
     },
     "Assets/Game/Tests/Editor/EchoWellTrialTests.cs": {
+        "TrialHudKeepsAuthoredStyleAcrossLiveSkinScans":
+            "Rpg.Tests.Editor.EchoWellTrialTests.TrialHudKeepsAuthoredStyleAcrossLiveSkinScans",
         "FocusedTrialLanguageButtonKeepsSubmitAndCancelRouting":
             "Rpg.Tests.Editor.EchoWellTrialTests.FocusedTrialLanguageButtonKeepsSubmitAndCancelRouting",
         "BeastKnockbackKeepsCarriedBellWithRescuerOnContactFrame":

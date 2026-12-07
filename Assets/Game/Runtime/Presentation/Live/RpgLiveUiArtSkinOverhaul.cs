@@ -216,7 +216,11 @@ namespace Rpg.Runtime
             while (current != null)
             {
                 string n = current.name;
-                if (ContainsIgnoreCase(n, "backdrop") ||
+                // EchoWell owns the action HUD's authored flat styling.
+                // Keep the persistent scanner from restyling it after Start
+                // or when the sandbox scene reloads.
+                if (n == EchoWellView.ActionHudName ||
+                    ContainsIgnoreCase(n, "backdrop") ||
                     ContainsIgnoreCase(n, "Director") ||
                     ContainsIgnoreCase(n, "RpgUi"))
                     return true;

@@ -581,6 +581,85 @@ namespace Rpg.Tests.Editor
         }
 
         [UnityTest]
+        public IEnumerator TrialHudKeepsAuthoredStyleAcrossLiveSkinScans()
+        {
+            EditorSceneManager.OpenScene("Assets/Game/Scenes/Bootstrap.unity", OpenSceneMode.Single);
+            yield return new EnterPlayMode(expectDomainReload: true);
+            yield return VerifyTrialHudAcrossLiveSkinScans();
+            yield return new ExitPlayMode();
+        }
+
+        private static IEnumerator VerifyTrialHudAcrossLiveSkinScans()
+        {
+            float deadline = Time.realtimeSinceStartup + 30f;
+            while ((!Maki.Initialized || !ORK.Initialized) && Time.realtimeSinceStartup < deadline)
+                yield return null;
+            Assert.That(Maki.Initialized && ORK.Initialized, Is.True);
+
+            var skinner = Object.FindAnyObjectByType<RpgLiveUiArtSkinOverhaul>();
+            Assert.That(skinner, Is.Not.Null);
+            var entry = Object.FindAnyObjectByType<RpgTitleEntrance>();
+            Assert.That(entry, Is.Not.Null);
+
+            // Establish that the same persistent scanner can skin controls
+            // before the scene transition and retains its generated art.
+            var precedingControl = new GameObject("Previous scene button",
+                typeof(RectTransform), typeof(Image), typeof(Button));
+            var precedingButton = precedingControl.GetComponent<Button>();
+            precedingButton.targetGraphic = precedingControl.GetComponent<Image>();
+            RpgLiveUiArtSkinOverhaul.SkinActiveSceneUi();
+            Assert.That(precedingControl.transform.Find(RpgLiveUiArtSkinOverhaul.ButtonRimName), Is.Not.Null);
+            Assert.That(precedingButton.image.sprite, Is.Not.Null);
+
+            var load = entry.OpenTrial();
+            Assert.That(load, Is.Not.Null);
+            yield return load;
+
+            for (int visit = 0; visit < 2; visit++)
+            {
+                EchoWellTrial trial = null;
+                deadline = Time.realtimeSinceStartup + 20f;
+                while (Time.realtimeSinceStartup < deadline)
+                {
+                    trial = Object.FindAnyObjectByType<EchoWellTrial>();
+                    if (trial != null && trial.IsReady)
+                        break;
+                    yield return null;
+                }
+                Assert.That(trial != null && trial.IsReady, Is.True, "The saved trial must initialize.");
+                Assert.That(Object.FindAnyObjectByType<RpgLiveUiArtSkinOverhaul>(), Is.SameAs(skinner));
+                AssertFlatTrialHud(trial);
+                // Force the exact runtime scan that can occur at either side
+                // of the compositor's first-frame capture.
+                RpgLiveUiArtSkinOverhaul.SkinActiveSceneUi();
+                AssertFlatTrialHud(trial);
+                if (visit == 0)
+                    yield return UnityEngine.SceneManagement.SceneManager.LoadSceneAsync(RpgTitleEntrance.SceneName);
+            }
+
+            Debug.Log("RPG_TRIAL_ACTION_HUD_STYLE_VALIDATED: source=live-UGUI-skinner " +
+                "previousSceneRim=present visits=2 trialRimsBeforeAndAfterScan=0");
+        }
+
+        private static void AssertFlatTrialHud(EchoWellTrial trial)
+        {
+            Canvas hud = trial.GetComponentsInChildren<Canvas>(true)
+                .Single(canvas => canvas.name == EchoWellView.ActionHudName);
+            var buttons = hud.GetComponentsInChildren<Button>(true);
+            Assert.That(buttons.Any(button => button.name == "EchoWell Language button"), Is.True);
+            foreach (Button button in buttons)
+            {
+                Assert.That(button.transform.Find(RpgLiveUiArtSkinOverhaul.ButtonRimName), Is.Null, button.name);
+                Assert.That(button.GetComponent<RpgLiveButtonFocusOrnament>(), Is.Null, button.name);
+                Assert.That(button.GetComponent<Image>().sprite, Is.Null, button.name);
+            }
+            var hint = hud.GetComponentsInChildren<Image>(true)
+                .Single(image => image.name == "EchoWell trial hint panel");
+            Assert.That(hint.transform.Find(RpgLiveUiArtSkinOverhaul.PanelFrameName), Is.Null);
+            Assert.That(hint.sprite, Is.Null);
+        }
+
+        [UnityTest]
         public IEnumerator PlayerCanRingWrapRetreatAndRetry()
         {
             EditorSceneManager.OpenScene("Assets/Game/Scenes/Bootstrap.unity", OpenSceneMode.Single);
