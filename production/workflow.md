@@ -57,11 +57,19 @@ ORK 3.22.0 / Makinom 2.21.0 是当前可复现基线，不是只读边界。游�
 
 - 每条证据记录所测的完整提交 SHA、检查命令或可复现操作步骤、结果和可追溯链接。CI 按运行的提交 SHA 关联，只有分支名、PR 状态或旧提交的通过结果不能证明当前候选已通过。
 - QA lead 分别标记通过、失败、运行中、受阻或未运行。全部必需证据针对同一个候选 SHA 且通过后，才将该候选的故事标为完成。未验收的实现可保留待验证状态。
+- 同 SHA 证据和 `green/*` 标签要求该运行的 `bootstrap` 作业成功，或有效的证据复用；只有运行整体是绿色（例如 superseded 运行）不算。
 - 验证可发生在发布候选之后。允许另提交纯状态记录，明确记录已验证的候选 SHA。状态提交自身不继承该 SHA 的绿色状态。候选实现改动后重新验证。`green/*` 标签只指向对应的已验证 SHA。
 
 ## Handoff · 接力
 
 Producer 更新 `AI2-STATUS.md` 和 `BACKLOG.md` 中发生变化的状态，注明测试 SHA、证据、问题链接、实现下一步和智能体验证下一步。常规提交和已验候选合入已获授权，确认远端分支指向本轮提交并附证据。每次合入核对故事/阶段实际状态；当前摘要不堆历史，历史留在对应记录，保持 [长期基线](session-state/active.md) 简明。
+
+### 合入 dev 的方式（2026-12-07）
+
+1. **首选快进。** 候选已包含最新 dev，且 Unity ORK P0 在该候选 HEAD 上通过时，让 dev 指向**完全相同的 SHA**：`git push origin <候选SHA>:codex/dev`，或 REST `PATCH /repos/jinze909/rpg/git/refs/heads/codex/dev`，body `{"sha":"<候选SHA>","force":false}`。非快进会被拒绝；GitHub 随后自动把 PR 标为已合并。由 push 触发的候选验证可被 dev 运行复用，dev 运行约 1 分钟结束。
+2. **dev 已前进。** 把最新 dev 合并进候选。合并若带进 Unity 路径的改动，推送会自动触发验证；若只带进路径过滤之外的文件（文档、叙事工具等），推送不会触发 Unity，就对候选手动 dispatch verify。通过后再快进。验证期间 dev 若又前进，不必再循环：直接用 merge commit 合入（REST `PUT .../pulls/<n>/merge`，`merge_method=merge`），由 dev 运行做集成检查。手动 dispatch 的验证不能被 dev 复用（复用只接受 push 运行），所以这时快进后的 dev 运行仍会完整跑 Unity，除非被更新的推送覆盖。
+3. **不用 squash、rebase 或 cherry-pick。** 它们丢掉已验证的候选提交，dev 运行既不能复用证据，也难以对应到候选。
+4. **dev 过时运行让位。** dev 的每次推送都排队（`queue: max`，不取消）。运行开跑时，若已有更新的 dev 推送运行（排队中、运行中，或已以 success/failure 结束）且其提交包含本提交，本运行记为 superseded 并跳过 Unity（`tools/supersede_dev_run.py`），dev 通道始终测试最新提交。superseded 运行整体显示为绿色，但**不是其自身 SHA 的证据**；需要单独定位某个旧提交时，对它手动 dispatch verify。若作为覆盖的那个运行后来被取消，对 dev HEAD 手动 dispatch verify。
 
 ### CI 排队/运行时可以继续独立开发（2026-11-30 修订）
 
@@ -84,7 +92,7 @@ Producer 更新 `AI2-STATUS.md` 和 `BACKLOG.md` 中发生变化的状态，注�
 4. 不设同时开着的 PR 数量上限（用户决定），但同一修复不允许有第二个 PR。
 
 **二、交付即关闭。**
-1. 候选内容进入 `codex/dev`（直接提交、cherry-pick 或合并）后，**本轮内关闭源 PR**，评论写明 dev 提交的完整 SHA。
+1. 候选内容以任何方式进入 `codex/dev`（快进、合并或直接提交）后，**本轮内关闭源 PR**，评论写明 dev 提交的完整 SHA。
 2. 同一修复较旧的 PR、被这次交付取代的 PR，一并关闭并注明原因。
 3. 已关闭 PR 的分支不再接受提交；后续工作从最新 dev 新开分支和 PR。
 4. 交付报告列出本轮关闭的 PR 编号。不需要全量盘点分支。
