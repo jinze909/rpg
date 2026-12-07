@@ -8,6 +8,7 @@ namespace Rpg.Soundwell
     /// paired with 5 asynchronously glinting sea-glass pebble sparkles quantized to the 1/16 pixel
     /// grid (FilterMode.Point). Dormant until activated; zero scene-wide Renderer scans; zero IMGUI.
     /// </summary>
+    [DisallowMultipleComponent]
     public sealed class RpgLiveHarborTidepoolSeaGlassShimmerOverhaul : MonoBehaviour
     {
         public const float PixelsPerUnit = 16f;
@@ -41,6 +42,8 @@ namespace Rpg.Soundwell
         private SpriteRenderer _causticRenderer;
         private SpriteRenderer[] _glintRenderers;
 
+        private Transform _tidepoolAnchor;
+        private bool _hasTidepoolAnchor;
         private Vector3 _anchorWorld;
         private float _shimmerTimeSeconds;
         private bool _isShimmerActive;
@@ -48,6 +51,7 @@ namespace Rpg.Soundwell
         public static RpgLiveHarborTidepoolSeaGlassShimmerOverhaul Instance => s_instance;
         public bool IsShimmerActive => _isShimmerActive;
         public float ShimmerTimeSeconds => _shimmerTimeSeconds;
+        public Transform TidepoolAnchor => _tidepoolAnchor;
         public SpriteRenderer CausticRenderer => _causticRenderer;
         public int SeaGlassGlintRendererCount => _glintRenderers != null ? _glintRenderers.Length : 0;
 
@@ -97,12 +101,24 @@ namespace Rpg.Soundwell
             EnsureLiveInstance().ActivateTidepoolShimmer(anchorWorld);
         }
 
+        public static void ActivateGlobalOnTransform(Transform tidepoolAnchor)
+        {
+            EnsureLiveInstance().ActivateOnTransform(tidepoolAnchor);
+        }
+
         private void Awake()
         {
-            if (s_instance == null)
+            if (s_instance != null && s_instance != this)
             {
-                s_instance = this;
+                if (Application.isPlaying)
+                {
+                    Destroy(gameObject);
+                }
+
+                return;
             }
+
+            s_instance = this;
         }
 
         private void OnDestroy()
@@ -127,7 +143,29 @@ namespace Rpg.Soundwell
         {
             EnsureVisuals();
 
+            _tidepoolAnchor = null;
+            _hasTidepoolAnchor = false;
             _anchorWorld = SnapToPixelGrid(anchorWorld);
+            _shimmerTimeSeconds = 0f;
+            _isShimmerActive = true;
+
+            SetRenderersEnabled(true);
+            ApplyFrameState(_shimmerTimeSeconds);
+        }
+
+        public void ActivateOnTransform(Transform tidepoolAnchor)
+        {
+            if (tidepoolAnchor == null || !tidepoolAnchor.gameObject.activeInHierarchy)
+            {
+                DeactivateTidepoolShimmer();
+                return;
+            }
+
+            EnsureVisuals();
+
+            _tidepoolAnchor = tidepoolAnchor;
+            _hasTidepoolAnchor = true;
+            _anchorWorld = SnapToPixelGrid(tidepoolAnchor.position);
             _shimmerTimeSeconds = 0f;
             _isShimmerActive = true;
 
@@ -142,6 +180,17 @@ namespace Rpg.Soundwell
                 return;
             }
 
+            if (_hasTidepoolAnchor)
+            {
+                if (_tidepoolAnchor == null || !_tidepoolAnchor.gameObject.activeInHierarchy)
+                {
+                    DeactivateTidepoolShimmer();
+                    return;
+                }
+
+                _anchorWorld = SnapToPixelGrid(_tidepoolAnchor.position);
+            }
+
             if (deltaTime > 0f)
             {
                 _shimmerTimeSeconds += deltaTime;
@@ -154,6 +203,8 @@ namespace Rpg.Soundwell
         {
             _isShimmerActive = false;
             _shimmerTimeSeconds = 0f;
+            _tidepoolAnchor = null;
+            _hasTidepoolAnchor = false;
             SetRenderersEnabled(false);
         }
 
