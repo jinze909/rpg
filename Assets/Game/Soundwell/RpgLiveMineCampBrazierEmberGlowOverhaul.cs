@@ -6,8 +6,10 @@ namespace Rpg.Soundwell
     /// Live on-screen Unity 6 URP 2D mine camp & outdoor watch brazier atmosphere overhaul:
     /// renders a flickering coal-bed ember glow, a warm breathing amber heat-shimmer halo, and
     /// 5 rising orange-gold coal embers drifting upward with gentle draft curl quantized to the
-    /// 1/16 pixel grid (FilterMode.Point). Dormant until activated; zero scene-wide Renderer scans; zero IMGUI.
+    /// 1/16 pixel grid (FilterMode.Point). Dormant until activated; zero scene-wide Renderer scans; zero IMGUI;
+    /// automatically deactivates if a followed brazier anchor Transform is disabled or destroyed.
     /// </summary>
+    [DisallowMultipleComponent]
     public sealed class RpgLiveMineCampBrazierEmberGlowOverhaul : MonoBehaviour
     {
         public const float PixelsPerUnit = 16f;
@@ -26,6 +28,8 @@ namespace Rpg.Soundwell
         private SpriteRenderer _shimmerHaloRenderer;
         private SpriteRenderer[] _emberRenderers;
 
+        private Transform _brazierAnchor;
+        private bool _hasBrazierAnchor;
         private Vector3 _brazierWorld;
         private float _burnTimeSeconds;
         private bool _isBrazierActive;
@@ -85,6 +89,12 @@ namespace Rpg.Soundwell
 
         private void Awake()
         {
+            if (Application.isPlaying && s_instance != null && s_instance != this)
+            {
+                Destroy(gameObject);
+                return;
+            }
+
             if (s_instance == null)
             {
                 s_instance = this;
@@ -109,16 +119,24 @@ namespace Rpg.Soundwell
             AdvanceEmbers(Time.deltaTime);
         }
 
+        public void ActivateOnTransform(Transform brazierAnchor)
+        {
+            if (brazierAnchor == null || !brazierAnchor.gameObject.activeInHierarchy)
+            {
+                DeactivateBrazierGlow();
+                return;
+            }
+
+            _brazierAnchor = brazierAnchor;
+            _hasBrazierAnchor = true;
+            ActivateInternal(brazierAnchor.position);
+        }
+
         public void ActivateBrazierGlow(Vector3 brazierWorld)
         {
-            EnsureVisuals();
-
-            _brazierWorld = SnapToPixelGrid(brazierWorld);
-            _burnTimeSeconds = 0f;
-            _isBrazierActive = true;
-
-            SetRenderersEnabled(true);
-            ApplyFrameState(_burnTimeSeconds);
+            _brazierAnchor = null;
+            _hasBrazierAnchor = false;
+            ActivateInternal(brazierWorld);
         }
 
         public void AdvanceEmbers(float deltaTime)
@@ -126,6 +144,17 @@ namespace Rpg.Soundwell
             if (!_isBrazierActive)
             {
                 return;
+            }
+
+            if (_hasBrazierAnchor)
+            {
+                if (_brazierAnchor == null || !_brazierAnchor.gameObject.activeInHierarchy)
+                {
+                    DeactivateBrazierGlow();
+                    return;
+                }
+
+                _brazierWorld = SnapToPixelGrid(_brazierAnchor.position);
             }
 
             if (deltaTime > 0f)
@@ -140,6 +169,8 @@ namespace Rpg.Soundwell
         {
             _isBrazierActive = false;
             _burnTimeSeconds = 0f;
+            _brazierAnchor = null;
+            _hasBrazierAnchor = false;
             SetRenderersEnabled(false);
         }
 
@@ -164,6 +195,18 @@ namespace Rpg.Soundwell
             DestroyObjectSafe(ref s_shimmerHaloTexture);
             DestroyObjectSafe(ref s_emberSprite);
             DestroyObjectSafe(ref s_emberTexture);
+        }
+
+        private void ActivateInternal(Vector3 brazierWorld)
+        {
+            EnsureVisuals();
+
+            _brazierWorld = SnapToPixelGrid(brazierWorld);
+            _burnTimeSeconds = 0f;
+            _isBrazierActive = true;
+
+            SetRenderersEnabled(true);
+            ApplyFrameState(_burnTimeSeconds);
         }
 
         private void EnsureVisuals()
