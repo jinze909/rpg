@@ -2,6 +2,14 @@
 
 本页描述现有流水线；实时运行以具体候选 SHA/Run 为准，不沿用早期网络或初始化阻塞。
 
+## 队列隔离与恢复（2026-12-06）
+
+旧的 `codex/dev` v2 队列出现了严重的历史积压。[Run 47477942562](https://github.com/jinze909/rpg/actions/runs/47477942562) 创建于 2026-12-04 20:18 PST，但直到 2026-12-06 15:08 PST 才启动第一个 job，排队约 42 小时 50 分；随后于 15:35 PST 完成成功。其 verify artifact 确认 SHA `78183c340f8fb38b0476777744ee8661ef0cc2ae` 的 2,595 / 2,595 EditMode 测试通过，StandaloneLinux64 Player build 成功且 0 errors。因此该例是严重排队延迟，不是测试失败或连续运行 42 小时。
+
+在 2026-12-06 23:10Z 的最近 50 个 dev P0 run 快照中，有 17 个仍为 pending、33 个在创建 job 前失败；当时 dev SHA `18da0ec7fd94fa39b6283de4712ca1232d877e40` 的 Run `47714580492` 也在 v2 队列等待。旧队列开始继续排空，但新提交仍可能排在剩余历史任务之后。
+
+工作流只将 `refs/heads/codex/dev` 切换到独立的 v3 并发组，保留 Windows 分组；`codex/pending/*` 候选仍使用原有 v2 分支队列，不改变它们的串行语义。此改动仅让新的 dev 提交避开历史 v2 积压，不取消、删除或改写任何旧运行；当前 GitHub 连接也没有取消旧 workflow run 的操作。合入后必须确认新的 dev v3 Run 实际创建 evidence/bootstrap jobs，并在同一 SHA 上完成 verify；旧 v2 排队记录和零 job 失败均不能作为新 SHA 的验收证据。
+
 ## 准备与验证
 
 [主工作流](../.github/workflows/unity-p0.yml)对 dev 和 pending 的实现/配置/CI相关路径运行；按分支分组，不把无关候选挤进全仓唯一 pending 槽。保留 workflow_dispatch 显式检查。
