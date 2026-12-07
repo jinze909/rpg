@@ -29,6 +29,7 @@ namespace Rpg.Soundwell
         private SpriteRenderer _lanternBodyRenderer;
         private SpriteRenderer _lanternGlowRenderer;
         private Transform _anchorTransform;
+        private bool _followsAnchor;
         private Vector3 _anchorWorldPosition;
         private bool _initialized;
         private bool _active;
@@ -102,15 +103,23 @@ namespace Rpg.Soundwell
 
         public void ActivateOnTransform(Transform eavesAnchor, float swayPeriod = DefaultSwayPeriod, int sortingOrder = BaseSortingOrder)
         {
+            if (eavesAnchor == null || !eavesAnchor.gameObject.activeInHierarchy)
+            {
+                Deactivate();
+                return;
+            }
+            ActivateAt(eavesAnchor.position, swayPeriod, sortingOrder);
             _anchorTransform = eavesAnchor;
-            Vector3 worldPos = eavesAnchor != null ? eavesAnchor.position : transform.position;
-            ActivateAt(worldPos, swayPeriod, sortingOrder);
+            _followsAnchor = true;
         }
 
         public void ActivateAt(Vector3 eavesWorldPosition, float swayPeriod = DefaultSwayPeriod, int sortingOrder = BaseSortingOrder)
         {
             EnsureRenderers();
 
+            // A fixed-position activation must not retain a previous moving anchor.
+            _anchorTransform = null;
+            _followsAnchor = false;
             _anchorWorldPosition = QuantizePosition(eavesWorldPosition);
             _swayPeriod = Mathf.Max(0.4f, swayPeriod);
             _sortingOrder = sortingOrder;
@@ -127,11 +136,18 @@ namespace Rpg.Soundwell
                 return;
             }
 
-            _elapsed += Mathf.Max(0f, deltaTime);
-            if (_anchorTransform != null)
+            // A persistent host must stop following an unloaded or disabled
+            // scene object; otherwise the old scene's effect remains visible.
+            if (_followsAnchor)
             {
+                if (_anchorTransform == null || !_anchorTransform.gameObject.activeInHierarchy)
+                {
+                    Deactivate();
+                    return;
+                }
                 _anchorWorldPosition = QuantizePosition(_anchorTransform.position);
             }
+            _elapsed += Mathf.Max(0f, deltaTime);
 
             ApplyVisualState(_elapsed);
         }
@@ -141,6 +157,7 @@ namespace Rpg.Soundwell
             _active = false;
             _elapsed = 0f;
             _anchorTransform = null;
+            _followsAnchor = false;
             SetRenderersEnabled(false);
         }
 

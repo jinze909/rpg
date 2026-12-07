@@ -31,6 +31,7 @@ namespace Rpg.Soundwell
 
         private SpriteRenderer _coreShieldRenderer;
         private Transform _followTarget;
+        private bool _followsTarget;
         private Vector3 _centerWorld;
         private bool _initialized;
         private bool _active;
@@ -104,12 +105,25 @@ namespace Rpg.Soundwell
 
         public void TriggerOnTransform(Transform defender, float duration = DefaultDuration, int sortingOrder = BaseSortingOrder)
         {
+            if (defender == null || !defender.gameObject.activeInHierarchy)
+            {
+                Deactivate();
+                return;
+            }
+
             _followTarget = defender;
-            Vector3 worldPos = defender != null ? defender.position : transform.position;
-            TriggerShieldPulse(worldPos, duration, sortingOrder);
+            _followsTarget = true;
+            StartPulse(defender.position, duration, sortingOrder);
         }
 
         public void TriggerShieldPulse(Vector3 centerWorld, float duration = DefaultDuration, int sortingOrder = BaseSortingOrder)
+        {
+            _followTarget = null;
+            _followsTarget = false;
+            StartPulse(centerWorld, duration, sortingOrder);
+        }
+
+        private void StartPulse(Vector3 centerWorld, float duration, int sortingOrder)
         {
             EnsureRenderers();
 
@@ -136,8 +150,14 @@ namespace Rpg.Soundwell
                 return;
             }
 
-            if (_followTarget != null)
+            if (_followsTarget)
             {
+                if (_followTarget == null || !_followTarget.gameObject.activeInHierarchy)
+                {
+                    Deactivate();
+                    return;
+                }
+
                 _centerWorld = QuantizePosition(_followTarget.position);
             }
 
@@ -149,6 +169,7 @@ namespace Rpg.Soundwell
             _active = false;
             _elapsed = 0f;
             _followTarget = null;
+            _followsTarget = false;
             SetRenderersEnabled(false);
         }
 
