@@ -268,6 +268,7 @@ namespace Rpg.Runtime
             // Each spoken line gets its own page, so the nameplate and
             // portrait turn to Han Qiao while he speaks.
             pager.SpeakerPages = true;
+            pager.ReserveNextControlFooter = true;
             pager.HoldChoices(actionButtons);
         }
 
