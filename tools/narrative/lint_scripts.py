@@ -14,7 +14,7 @@
     反引号事实名、“[条件”、“M数字”式的设计术语（标题与链接除外）。
     规则句占比不得超过 12%。正文汉字数不得低于下限（默认 2000，可调）。
     注记里引用的事实名必须已在事实表登记（给了 --facts 才检查）。
-退出码：有违规为 1，全部通过为 0。
+退出码：有违规为 1，全部通过为 0，参数或输入错误为 2。
 """
 import argparse
 import glob
@@ -54,12 +54,15 @@ def split_layers(text):
 
 def load_fact_ids(path):
     ids = set()
-    if not path or not os.path.exists(path):
+    if path is None:
         return ids
-    for line in open(path, encoding='utf-8'):
-        m = re.match(r'^\|\s*`?([a-z][a-z0-9_]+)`?\s*\|', line)
-        if m:
-            ids.add(m.group(1))
+    with open(path, encoding='utf-8') as facts:
+        for line in facts:
+            m = re.match(r'^\|\s*`?([a-z][a-z0-9_]+)`?\s*\|', line)
+            if m:
+                ids.add(m.group(1))
+    if not ids:
+        raise ValueError('未找到登记的事实名：%s' % path)
     return ids
 
 
@@ -120,16 +123,21 @@ def check(path, fact_ids, min_han):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('target')
-    ap.add_argument('--facts', default='')
+    ap.add_argument('--facts', help='用于核验注记中事实名的登记表')
     ap.add_argument('--min-han', type=int, default=2000, help='主线正文下限')
     ap.add_argument('--min-han-side', type=int, default=1500, help='RC/ST 正文下限')
     a = ap.parse_args()
 
     if os.path.isdir(a.target):
         files = sorted(glob.glob(os.path.join(a.target, '**', 'SCENE_SCRIPT_*.md'), recursive=True))
+        if not files:
+            ap.error('目录中未找到 SCENE_SCRIPT_*.md：%s' % a.target)
     else:
         files = [a.target]
-    ids = load_fact_ids(a.facts)
+    try:
+        ids = load_fact_ids(a.facts)
+    except (OSError, ValueError) as err:
+        ap.error('--facts 无法用于核验：%s' % err)
 
     bad = 0
     print('%-28s %6s %6s %6s  %s' % ('文件', '正文字', '有注记', '规则%', '结果'))
