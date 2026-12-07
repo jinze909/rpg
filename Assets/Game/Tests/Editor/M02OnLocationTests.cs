@@ -493,7 +493,12 @@ namespace Rpg.Tests.Editor
                 Assert.That(inquiry.ContinueButton.GetComponentInChildren<Text>().text,
                     Is.EqualTo("Walk to the harbor archive"));
                 Canvas inquiryCanvas = root.transform.Find("M02 bridge evidence canvas").GetComponent<Canvas>();
+                Assert.That(inquiry.Pager.HasMorePages, Is.True, "The opening must include unread pages.");
+                var inquiryBacking = authored.Find("M02 bridge inquiry choice panel").GetComponent<CanvasGroup>();
+                Assert.That(inquiryBacking.alpha, Is.Zero, "An empty choice backing must not obscure the map.");
                 SoundwellSmokeHost.CaptureWorldWithCanvas(world, inquiryCanvas, "m02-bridge-keeper-on-location");
+                inquiry.Pager.FinishAll();
+                Assert.That(inquiryBacking.alpha, Is.EqualTo(1f), "The backing returns when the choices appear.");
 
                 inquiry.GetEvidenceButton(0).onClick.Invoke();
                 Assert.That(investigation.Has(M02BridgeEvidence.CleanCableCut), Is.True);
@@ -573,7 +578,12 @@ namespace Rpg.Tests.Editor
                 AssertInBox(authored, box, review.Narrative.transform, review.LeaveButton.transform,
                     review.DocumentIcon.transform);
                 Canvas reviewCanvas = root.transform.Find("M02 missing-return canvas").GetComponent<Canvas>();
+                Assert.That(review.Pager.HasMorePages, Is.True, "The opening must include unread pages.");
+                var reviewBacking = authored.Find("M02 missing-return choice panel").GetComponent<CanvasGroup>();
+                Assert.That(reviewBacking.alpha, Is.Zero, "An empty choice backing must not obscure the map.");
                 SoundwellSmokeHost.CaptureWorldWithCanvas(world, reviewCanvas, "m02-front-hall-on-location");
+                review.Pager.FinishAll();
+                Assert.That(reviewBacking.alpha, Is.EqualTo(1f), "The backing returns when the choices appear.");
                 review.RequestButton.onClick.Invoke();
                 AssertAnswersInColumn(authored, box, column, "M02 missing-return choice panel",
                     new[] { review.StampButton }, 2);
