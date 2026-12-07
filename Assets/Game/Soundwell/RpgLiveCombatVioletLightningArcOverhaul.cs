@@ -7,7 +7,8 @@ namespace Rpg.Soundwell
     /// Phase 138: Live on-screen combat violet lightning-chain arc visual overhaul.
     /// Renders pixel-snapped electric impact nodes at source and target, 3 crackling jagged
     /// violet-white arc segments bridging the discharge vector, and 4 snapping static sparks.
-    /// Remains completely dormant until explicitly triggered (zero scene-wide renderer scans).
+    /// Remains completely dormant until explicitly triggered (zero scene-wide renderer scans)
+    /// and automatically deactivates if a followed combatant anchor is disabled or destroyed.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class RpgLiveCombatVioletLightningArcOverhaul : MonoBehaviour
@@ -30,6 +31,9 @@ namespace Rpg.Soundwell
         private readonly List<SpriteRenderer> _arcSegmentRenderers = new List<SpriteRenderer>(ArcSegmentCount);
         private readonly List<SpriteRenderer> _sparkRenderers = new List<SpriteRenderer>(SparkCount);
 
+        private Transform _sourceTransform;
+        private Transform _targetTransform;
+        private bool _hasAnchorTransforms;
         private Vector3 _sourceWorld;
         private Vector3 _targetWorld;
         private bool _initialized;
@@ -104,23 +108,25 @@ namespace Rpg.Soundwell
 
         public void TriggerBetweenTransforms(Transform source, Transform target, float duration = DefaultDuration, int sortingOrder = BaseSortingOrder)
         {
-            Vector3 from = source != null ? source.position : transform.position;
-            Vector3 to = target != null ? target.position : from + Vector3.right;
-            TriggerLightningArc(from, to, duration, sortingOrder);
+            if (source == null || target == null ||
+                !source.gameObject.activeInHierarchy || !target.gameObject.activeInHierarchy)
+            {
+                Deactivate();
+                return;
+            }
+
+            _sourceTransform = source;
+            _targetTransform = target;
+            _hasAnchorTransforms = true;
+            TriggerInternal(source.position, target.position, duration, sortingOrder);
         }
 
         public void TriggerLightningArc(Vector3 sourceWorld, Vector3 targetWorld, float duration = DefaultDuration, int sortingOrder = BaseSortingOrder)
         {
-            EnsureRenderers();
-
-            _sourceWorld = QuantizePosition(sourceWorld);
-            _targetWorld = QuantizePosition(targetWorld);
-            _duration = Mathf.Max(0.08f, duration);
-            _sortingOrder = sortingOrder;
-            _elapsed = 0f;
-            _active = true;
-
-            ApplyVisualState(0f);
+            _sourceTransform = null;
+            _targetTransform = null;
+            _hasAnchorTransforms = false;
+            TriggerInternal(sourceWorld, targetWorld, duration, sortingOrder);
         }
 
         public void StepEffect(float deltaTime)
@@ -128,6 +134,19 @@ namespace Rpg.Soundwell
             if (!_active)
             {
                 return;
+            }
+
+            if (_hasAnchorTransforms)
+            {
+                if (_sourceTransform == null || _targetTransform == null ||
+                    !_sourceTransform.gameObject.activeInHierarchy || !_targetTransform.gameObject.activeInHierarchy)
+                {
+                    Deactivate();
+                    return;
+                }
+
+                _sourceWorld = QuantizePosition(_sourceTransform.position);
+                _targetWorld = QuantizePosition(_targetTransform.position);
             }
 
             _elapsed += Mathf.Max(0f, deltaTime);
@@ -144,6 +163,9 @@ namespace Rpg.Soundwell
         {
             _active = false;
             _elapsed = 0f;
+            _sourceTransform = null;
+            _targetTransform = null;
+            _hasAnchorTransforms = false;
             SetRenderersEnabled(false);
         }
 
@@ -160,6 +182,20 @@ namespace Rpg.Soundwell
             DestroySpriteAndTexture(ref s_impactNodeSprite);
             DestroySpriteAndTexture(ref s_arcSegmentSprite);
             DestroySpriteAndTexture(ref s_staticSparkSprite);
+        }
+
+        private void TriggerInternal(Vector3 sourceWorld, Vector3 targetWorld, float duration, int sortingOrder)
+        {
+            EnsureRenderers();
+
+            _sourceWorld = QuantizePosition(sourceWorld);
+            _targetWorld = QuantizePosition(targetWorld);
+            _duration = Mathf.Max(0.08f, duration);
+            _sortingOrder = sortingOrder;
+            _elapsed = 0f;
+            _active = true;
+
+            ApplyVisualState(0f);
         }
 
         private void EnsureRenderers()
