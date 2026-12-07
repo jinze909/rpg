@@ -196,5 +196,146 @@ namespace Rpg.Tests.Editor
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }
+
+        // --- Who sits at the crate: read-only companion facts ---
+
+        private static readonly string[] CompanionKeys =
+        {
+            M12BridgeTruthFacts.ConfirmedKey, M12BridgeTruthFacts.ShenLiParticipatingKey,
+            M11ReverseRescueFacts.ConfirmedKey, M11ReverseRescueFacts.OulinJoinedKey,
+            M09BerthTableFacts.ConfirmedKey, M09BerthTableFacts.RuiyaOutcomeKey
+        };
+
+        private static Dictionary<string, int> CompanionFacts(int confirmed, int shenLi,
+            int oulin, int ruiya)
+        {
+            return new Dictionary<string, int>
+            {
+                [M12BridgeTruthFacts.ConfirmedKey] = confirmed,
+                [M12BridgeTruthFacts.ShenLiParticipatingKey] = shenLi,
+                [M11ReverseRescueFacts.ConfirmedKey] = confirmed,
+                [M11ReverseRescueFacts.OulinJoinedKey] = oulin,
+                [M09BerthTableFacts.ConfirmedKey] = confirmed,
+                [M09BerthTableFacts.RuiyaOutcomeKey] = ruiya
+            };
+        }
+
+        // Opens the M13 host over these facts in Chinese and returns who it
+        // seated and the summary it wrote, proving the open wrote nothing
+        // and left every companion fact as it was.
+        private static M13CompanionPresence OpenWithCompanionFacts(
+            Dictionary<string, int> values, out string summary)
+        {
+            var root = new GameObject("M13 host companions");
+            var before = new Dictionary<string, int>(values);
+            int writes = 0;
+            Action<string, int> write = (k, v) =>
+            {
+                writes++;
+                values[k] = v;
+            };
+            string previousLanguage = SoundwellUiLocalization.Language;
+            M13DepartureRiskHost host = null;
+            try
+            {
+                SoundwellUiLocalization.SetLanguage(SoundwellUiLocalization.Chinese);
+                host = new M13DepartureRiskHost(
+                    root.transform, () => true, () => false, () => true, Reader(values), write);
+                Assert.That(host.TryOpen(), Is.True);
+                Assert.That(writes, Is.Zero, "Opening the chart table writes nothing.");
+                foreach (string key in CompanionKeys)
+                {
+                    before.TryGetValue(key, out int was);
+                    values.TryGetValue(key, out int now);
+                    Assert.That(now, Is.EqualTo(was), key);
+                    Assert.That(values.ContainsKey(key), Is.EqualTo(before.ContainsKey(key)), key);
+                }
+                Assert.That(values.Count, Is.EqualTo(before.Count));
+                M13CompanionPresence seated = host.ActiveView.Companions;
+                summary = host.ActiveView.Summary.text;
+                Assert.That(host.ActiveView.ShowsCompanionScene, Is.True);
+
+                // Qi Que's warning moves the table on: only her answer
+                // shows, never the companion scene again.
+                Assert.That(host.TryDeliverQiQueWarning(), Is.True);
+                Assert.That(host.ActiveView.ShowsCompanionScene, Is.False);
+                StringAssert.DoesNotContain("倒扣的木箱", host.ActiveView.Summary.text);
+                StringAssert.Contains("重伤离船", host.ActiveView.Summary.text);
+                Assert.That(writes, Is.Zero);
+                return seated;
+            }
+            finally
+            {
+                host?.Dispose();
+                SoundwellUiLocalization.SetLanguage(previousLanguage);
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
+        public void ConfirmedCompanionFactsSeatEachCompanionWithoutWriting()
+        {
+            // Tao Ji's M07 rescue is not presence at M13 (script notes):
+            // a confirmed rescue still does not seat her.
+            Dictionary<string, int> facts = CompanionFacts(1, 1, 1, (int)M09RuiyaOutcome.Rescued);
+            facts[M07ExtractionFacts.ConfirmedKey] = 1;
+            facts[M07ExtractionFacts.TaoJiRescuedKey] = 1;
+            M13CompanionPresence everyone = OpenWithCompanionFacts(facts, out string summary);
+            Assert.That(everyone.ShenLiPresent, Is.True);
+            Assert.That(everyone.OulinPresent, Is.True);
+            Assert.That(everyone.RuiyaOutcome, Is.EqualTo(M09RuiyaOutcome.Rescued));
+            Assert.That(everyone.RuiyaRescued, Is.True);
+            StringAssert.Contains("不接受拿工匠和伤员去填路的命令", summary);
+            StringAssert.Contains("我要带蕊亚回家吃饭", summary);
+            foreach (string absent in new[] { "陶霁", "舵榫", "木楔", "小七" })
+                StringAssert.DoesNotContain(absent, summary, absent);
+
+            foreach (M09RuiyaOutcome outcome in new[] { M09RuiyaOutcome.Deferred, M09RuiyaOutcome.NotRescued })
+            {
+                M13CompanionPresence notHome = OpenWithCompanionFacts(
+                    CompanionFacts(1, 1, 1, (int)outcome), out summary);
+                Assert.That(notHome.RuiyaOutcome, Is.EqualTo(outcome));
+                Assert.That(notHome.RuiyaRescued, Is.False);
+                StringAssert.Contains("不替全体东岸人发言", summary);
+                StringAssert.DoesNotContain("回家吃饭", summary);
+            }
+        }
+
+        [Test]
+        public void MissingTornOrInvalidCompanionFactsCountAsAbsent()
+        {
+            var cases = new Dictionary<string, Dictionary<string, int>>
+            {
+                ["missing"] = new Dictionary<string, int>(),
+                // Each Facts class writes its confirmed key last: values
+                // without it are an interrupted (torn) save.
+                ["torn"] = CompanionFacts(0, 1, 1, (int)M09RuiyaOutcome.Rescued),
+                ["not-confirmed"] = CompanionFacts(2, 1, 1, (int)M09RuiyaOutcome.Rescued),
+                ["out-of-range"] = CompanionFacts(1, 2, -1, 9),
+                ["explicitly-absent"] = CompanionFacts(1, 0, 0, 0)
+            };
+            foreach (var entry in cases)
+            {
+                M13CompanionPresence seated = OpenWithCompanionFacts(entry.Value, out string summary);
+                Assert.That(seated.ShenLiPresent, Is.False, entry.Key);
+                Assert.That(seated.OulinPresent, Is.False, entry.Key);
+                Assert.That(seated.RuiyaOutcome, Is.Null, entry.Key);
+                Assert.That(seated.RuiyaRescued, Is.False, entry.Key);
+                foreach (string absent in new[] { "沈砾", "水闸", "欧林", "蕊亚", "陶霁", "舵榫", "小七" })
+                    StringAssert.DoesNotContain(absent, summary, entry.Key + ": " + absent);
+                StringAssert.Contains("得按我的吃水线来", summary, entry.Key);
+                StringAssert.Contains("倒扣的木箱", summary, entry.Key);
+            }
+
+            // One chapter's torn record never hides another's confirmed fact.
+            Dictionary<string, int> mixed = CompanionFacts(1, 1, 1, (int)M09RuiyaOutcome.Rescued);
+            mixed[M11ReverseRescueFacts.ConfirmedKey] = 0;
+            M13CompanionPresence partial = OpenWithCompanionFacts(mixed, out string partialSummary);
+            Assert.That(partial.ShenLiPresent, Is.True);
+            Assert.That(partial.OulinPresent, Is.False);
+            Assert.That(partial.RuiyaOutcome, Is.EqualTo(M09RuiyaOutcome.Rescued));
+            StringAssert.DoesNotContain("欧林", partialSummary);
+            StringAssert.DoesNotContain("回家吃饭", partialSummary);
+        }
     }
 }
