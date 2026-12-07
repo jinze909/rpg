@@ -74,6 +74,28 @@ namespace Rpg.Tests.Editor
 
                 var glow = poolTf.Find("HearthWarmGlow").GetComponent<SpriteRenderer>();
                 Assert.That(glow.color.a, Is.GreaterThanOrEqualTo(0.36f).And.LessThanOrEqualTo(0.70f));
+
+                // A zero-time step isolates anchoring from animation phase.
+                Vector3 previousEmber = firstEmber.position;
+                Vector3 previousGlow = glow.transform.position;
+                var translation = new Vector3(3f, -2f, 0f);
+                hearthGo.transform.position += translation;
+                animator.StepEmbers(0f);
+                Assert.That(Vector3.Distance(firstEmber.position, previousEmber + translation), Is.LessThan(0.001f));
+                Assert.That(Vector3.Distance(glow.transform.position, previousGlow + translation), Is.LessThan(0.001f));
+
+                // Scaling the hearth moves the base anchor, but the already
+                // sampled world-space rise/sway must not be scaled with it.
+                Vector3 localCenter = hearthGo.transform.InverseTransformPoint(glow.transform.position);
+                Vector3 initialBase = bounds.center + new Vector3(
+                    -Mathf.Clamp(bounds.extents.x * 0.55f, 0.14f, 0.42f),
+                    Mathf.Max(0.06f, bounds.extents.y * 0.25f), 0f);
+                Vector3 animationOffset = previousEmber - initialBase;
+                hearthGo.transform.localScale = new Vector3(2f, 3f, 1f);
+                animator.StepEmbers(0f);
+                Assert.That(Vector3.Distance(glow.transform.position, hearthGo.transform.TransformPoint(localCenter)), Is.LessThan(0.001f));
+                Assert.That(Vector3.Distance(firstEmber.position,
+                    hearthGo.transform.TransformPoint(initialBase) + animationOffset), Is.LessThan(0.001f));
             }
             finally
             {

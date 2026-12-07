@@ -117,6 +117,70 @@ namespace Rpg.Tests.Editor
             }
         }
 
+        [Test]
+        public void ActivateOnTransform_TracksActiveSpireRejectsInactiveAndClearsOwnershipOnFixedOverride()
+        {
+            GameObject host = null;
+            GameObject spire = null;
+            try
+            {
+                host = new GameObject("WeathercockLifecycleHost");
+                spire = new GameObject("WeathercockSpireAnchor");
+                spire.transform.position = new Vector3(2.0f, 5.0f, 0f);
+
+                var overhaul = host.AddComponent<RpgLiveFerryWeathercockGlintOverhaul>();
+
+                overhaul.ActivateOnTransform(null);
+                Assert.IsFalse(overhaul.IsSkyActive);
+
+                spire.SetActive(false);
+                overhaul.ActivateOnTransform(spire.transform);
+                Assert.IsFalse(overhaul.IsSkyActive);
+
+                spire.SetActive(true);
+                overhaul.ActivateOnTransform(spire.transform);
+                Assert.IsTrue(overhaul.IsSkyActive);
+
+                spire.transform.position = new Vector3(3.5f, 5.25f, 0f);
+                overhaul.AdvanceSkyDrift(0.20f);
+                Assert.IsTrue(overhaul.IsSkyActive);
+                Assert.AreEqual(3.5f, overhaul.GlintRenderer.transform.position.x, 1e-3f);
+                Assert.AreEqual(5.25f, overhaul.GlintRenderer.transform.position.y, 1e-3f);
+
+                spire.SetActive(false);
+                overhaul.AdvanceSkyDrift(0.20f);
+                Assert.IsFalse(overhaul.IsSkyActive);
+                Assert.IsFalse(overhaul.GlintRenderer.enabled);
+                for (int i = 0; i < overhaul.CloudWispRendererCount; i++)
+                {
+                    Assert.IsFalse(overhaul.GetCloudWispRenderer(i).enabled);
+                }
+
+                spire.SetActive(true);
+                overhaul.ActivateOnTransform(spire.transform);
+                overhaul.ActivateWeathercockGlint(new Vector3(1.0f, 4.0f, 0f));
+                spire.SetActive(false);
+                overhaul.AdvanceSkyDrift(0.20f);
+                Assert.IsTrue(overhaul.IsSkyActive);
+                Assert.AreEqual(1.0f, overhaul.GlintRenderer.transform.position.x, 1e-3f);
+                Assert.AreEqual(4.0f, overhaul.GlintRenderer.transform.position.y, 1e-3f);
+            }
+            finally
+            {
+                if (spire != null)
+                {
+                    Object.DestroyImmediate(spire);
+                }
+
+                if (host != null)
+                {
+                    Object.DestroyImmediate(host);
+                }
+
+                RpgLiveFerryWeathercockGlintOverhaul.ReleaseCachedSprites();
+            }
+        }
+
         private static void AssertSnappedToPixelGrid(Vector3 pos)
         {
             float scaledX = pos.x * RpgLiveFerryWeathercockGlintOverhaul.PixelsPerUnit;

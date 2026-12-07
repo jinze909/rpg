@@ -124,6 +124,143 @@ namespace Rpg.Tests.Editor
             }
         }
 
+        [Test]
+        public void ActivateOnTransform_RejectsNullAndInactiveMastAnchors()
+        {
+            var go = new GameObject("SignalFlagTest_RejectInvalidMast");
+            var inactiveMast = new GameObject("InactiveMastAnchor");
+            inactiveMast.SetActive(false);
+            try
+            {
+                var overhaul = go.AddComponent<RpgLiveHarborSignalFlagBreezeOverhaul>();
+
+                overhaul.ActivateOnTransform(null);
+                Assert.IsFalse(overhaul.IsFlagActive);
+                Assert.IsNull(overhaul.MastAnchor);
+
+                overhaul.ActivateOnTransform(inactiveMast.transform);
+                Assert.IsFalse(overhaul.IsFlagActive);
+                Assert.IsNull(overhaul.MastAnchor);
+            }
+            finally
+            {
+                Object.DestroyImmediate(inactiveMast);
+                Object.DestroyImmediate(go);
+                RpgLiveHarborSignalFlagBreezeOverhaul.ReleaseCachedSprites();
+            }
+        }
+
+        [Test]
+        public void ActivateOnTransform_FollowsMovingMastAndDeactivatesWhenDisabled()
+        {
+            var go = new GameObject("SignalFlagTest_FollowMastDisable");
+            var mast = new GameObject("LiveMastAnchor");
+            mast.transform.position = new Vector3(1.13f, 2.37f, 0f);
+            try
+            {
+                var overhaul = go.AddComponent<RpgLiveHarborSignalFlagBreezeOverhaul>();
+                overhaul.ActivateOnTransform(mast.transform);
+
+                Assert.IsTrue(overhaul.IsFlagActive);
+                Assert.AreSame(mast.transform, overhaul.MastAnchor);
+                Vector3 initialFinialPos = overhaul.FinialRenderer.transform.position;
+                AssertSnappedToPixelGrid(initialFinialPos);
+
+                mast.transform.position = new Vector3(4.29f, 3.81f, 0f);
+                overhaul.AdvanceBreeze(0.25f);
+
+                Assert.IsTrue(overhaul.IsFlagActive);
+                Assert.AreNotEqual(initialFinialPos, overhaul.FinialRenderer.transform.position);
+                AssertSnappedToPixelGrid(overhaul.FinialRenderer.transform.position);
+                AssertSnappedToPixelGrid(overhaul.PennantRenderer.transform.position);
+
+                mast.SetActive(false);
+                overhaul.AdvanceBreeze(0.10f);
+
+                Assert.IsFalse(overhaul.IsFlagActive);
+                Assert.IsNull(overhaul.MastAnchor);
+                Assert.IsFalse(overhaul.PennantRenderer.enabled);
+                Assert.IsFalse(overhaul.FinialRenderer.enabled);
+                for (int i = 0; i < overhaul.BreezeMoteRendererCount; i++)
+                {
+                    Assert.IsFalse(overhaul.GetBreezeMoteRenderer(i).enabled);
+                }
+            }
+            finally
+            {
+                Object.DestroyImmediate(mast);
+                Object.DestroyImmediate(go);
+                RpgLiveHarborSignalFlagBreezeOverhaul.ReleaseCachedSprites();
+            }
+        }
+
+        [Test]
+        public void ActivateOnTransform_DeactivatesWhenMastAnchorDestroyedMidBreeze()
+        {
+            var go = new GameObject("SignalFlagTest_DestroyMast");
+            var mast = new GameObject("EphemeralMastAnchor");
+            mast.transform.position = new Vector3(-2.15f, 1.44f, 0f);
+            try
+            {
+                var overhaul = go.AddComponent<RpgLiveHarborSignalFlagBreezeOverhaul>();
+                overhaul.ActivateOnTransform(mast.transform);
+
+                Assert.IsTrue(overhaul.IsFlagActive);
+
+                Object.DestroyImmediate(mast);
+                mast = null;
+
+                overhaul.AdvanceBreeze(0.15f);
+
+                Assert.IsFalse(overhaul.IsFlagActive);
+                Assert.IsNull(overhaul.MastAnchor);
+                Assert.IsFalse(overhaul.PennantRenderer.enabled);
+                Assert.IsFalse(overhaul.FinialRenderer.enabled);
+            }
+            finally
+            {
+                if (mast != null)
+                {
+                    Object.DestroyImmediate(mast);
+                }
+
+                Object.DestroyImmediate(go);
+                RpgLiveHarborSignalFlagBreezeOverhaul.ReleaseCachedSprites();
+            }
+        }
+
+        [Test]
+        public void ActivateSignalFlag_FixedPositionClearsMastAnchorOwnership()
+        {
+            var go = new GameObject("SignalFlagTest_FixedOverride");
+            var mast = new GameObject("PriorMastAnchor");
+            mast.transform.position = new Vector3(0.5f, 1.5f, 0f);
+            try
+            {
+                var overhaul = go.AddComponent<RpgLiveHarborSignalFlagBreezeOverhaul>();
+                overhaul.ActivateOnTransform(mast.transform);
+                Assert.AreSame(mast.transform, overhaul.MastAnchor);
+
+                overhaul.ActivateSignalFlag(new Vector3(3.0f, 4.0f, 0f));
+                Assert.IsTrue(overhaul.IsFlagActive);
+                Assert.IsNull(overhaul.MastAnchor);
+
+                mast.SetActive(false);
+                overhaul.AdvanceBreeze(0.20f);
+
+                Assert.IsTrue(overhaul.IsFlagActive);
+                Assert.IsTrue(overhaul.PennantRenderer.enabled);
+                Assert.IsTrue(overhaul.FinialRenderer.enabled);
+                AssertSnappedToPixelGrid(overhaul.PennantRenderer.transform.position);
+            }
+            finally
+            {
+                Object.DestroyImmediate(mast);
+                Object.DestroyImmediate(go);
+                RpgLiveHarborSignalFlagBreezeOverhaul.ReleaseCachedSprites();
+            }
+        }
+
         private static void AssertSnappedToPixelGrid(Vector3 pos)
         {
             float scaledX = pos.x * RpgLiveHarborSignalFlagBreezeOverhaul.PixelsPerUnit;

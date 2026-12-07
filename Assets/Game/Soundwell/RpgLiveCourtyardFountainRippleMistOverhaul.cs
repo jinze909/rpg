@@ -8,7 +8,7 @@ namespace Rpg.Soundwell
     /// Renders a pixel-snapped arching water plume, twin staggered elliptical basin ripples,
     /// and 4 sparkling spray droplets arcing from the fountain crest.
     /// Dormant until explicitly activated (zero scene-wide renderer scans) and automatically
-    /// deactivates if a bound anchor Transform is destroyed.
+    /// deactivates if a bound anchor Transform is destroyed or disabled.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class RpgLiveCourtyardFountainRippleMistOverhaul : MonoBehaviour
@@ -105,7 +105,7 @@ namespace Rpg.Soundwell
 
         public void ActivateOnTransform(Transform fountainAnchor, float cyclePeriod = DefaultCyclePeriod, int sortingOrder = BaseSortingOrder)
         {
-            if (fountainAnchor == null)
+            if (fountainAnchor == null || !fountainAnchor.gameObject.activeInHierarchy)
             {
                 Deactivate();
                 return;
@@ -130,7 +130,7 @@ namespace Rpg.Soundwell
                 return;
             }
 
-            if (_hasAnchorTransform && _anchorTransform == null)
+            if (_hasAnchorTransform && (_anchorTransform == null || !_anchorTransform.gameObject.activeInHierarchy))
             {
                 Deactivate();
                 return;

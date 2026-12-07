@@ -89,6 +89,60 @@ namespace Rpg.Tests.Editor
             }
         }
 
+        [Test]
+        public void CourtyardFountain_RejectsInactiveAnchorAndClearsOwnershipOnFixedOverride()
+        {
+            GameObject host = null;
+            GameObject anchor = null;
+            try
+            {
+                host = new GameObject("CourtyardFountainLifecycleHost");
+                anchor = new GameObject("CourtyardFountainLifecycleAnchor");
+                anchor.transform.position = new Vector3(3.0f, 4.0f, 0f);
+
+                var overhaul = host.AddComponent<RpgLiveCourtyardFountainRippleMistOverhaul>();
+
+                overhaul.ActivateOnTransform(null);
+                Assert.IsFalse(overhaul.IsActive);
+
+                anchor.SetActive(false);
+                overhaul.ActivateOnTransform(anchor.transform);
+                Assert.IsFalse(overhaul.IsActive);
+
+                anchor.SetActive(true);
+                overhaul.ActivateOnTransform(anchor.transform, 2.0f);
+                Assert.IsTrue(overhaul.IsActive);
+
+                anchor.SetActive(false);
+                overhaul.StepEffect(0.10f);
+                Assert.IsFalse(overhaul.IsActive);
+                Assert.IsFalse(overhaul.PlumeRenderer.enabled);
+
+                anchor.SetActive(true);
+                overhaul.ActivateOnTransform(anchor.transform, 2.0f);
+                overhaul.ActivateAt(new Vector3(1.0f, 1.0f, 0f), 2.0f);
+                anchor.transform.position = new Vector3(8.0f, 8.0f, 0f);
+                anchor.SetActive(false);
+                overhaul.StepEffect(0.10f);
+                Assert.IsTrue(overhaul.IsActive);
+                Assert.AreEqual(1.0f, overhaul.PlumeRenderer.transform.position.x, 1e-3f);
+            }
+            finally
+            {
+                if (anchor != null)
+                {
+                    Object.DestroyImmediate(anchor);
+                }
+
+                if (host != null)
+                {
+                    Object.DestroyImmediate(host);
+                }
+
+                RpgLiveCourtyardFountainRippleMistOverhaul.ReleaseCachedSprites();
+            }
+        }
+
         private static void AssertQuantized(Vector3 position)
         {
             float scaledX = position.x * RpgLiveCourtyardFountainRippleMistOverhaul.PixelsPerUnit;

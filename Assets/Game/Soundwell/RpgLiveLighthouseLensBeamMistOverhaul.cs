@@ -7,7 +7,8 @@ namespace Rpg.Soundwell
     /// Phase 133: Live on-screen coastal beacon / lighthouse Fresnel lens visual overhaul.
     /// Renders a pixel-snapped warm golden Fresnel lens core, twin sweeping amber sea-beam
     /// shafts, and drifting illuminated sea-spray mist motes when anchored to a beacon lantern.
-    /// Dormant until explicitly activated (zero scene-wide renderer scans).
+    /// Dormant until explicitly activated (zero scene-wide renderer scans) and automatically
+    /// deactivates if a bound anchor Transform is destroyed or disabled.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class RpgLiveLighthouseLensBeamMistOverhaul : MonoBehaviour
@@ -30,6 +31,7 @@ namespace Rpg.Soundwell
 
         private SpriteRenderer _lensCoreRenderer;
         private Transform _anchorTransform;
+        private bool _hasAnchorTransform;
         private Vector3 _anchorWorldPosition;
         private bool _initialized;
         private bool _active;
@@ -103,28 +105,34 @@ namespace Rpg.Soundwell
 
         public void ActivateOnTransform(Transform lanternAnchor, float sweepPeriod = DefaultSweepPeriod, int sortingOrder = BaseSortingOrder)
         {
+            if (lanternAnchor == null || !lanternAnchor.gameObject.activeInHierarchy)
+            {
+                Deactivate();
+                return;
+            }
+
             _anchorTransform = lanternAnchor;
-            Vector3 worldPos = lanternAnchor != null ? lanternAnchor.position : transform.position;
-            ActivateAt(worldPos, sweepPeriod, sortingOrder);
+            _hasAnchorTransform = true;
+            ActivateInternal(lanternAnchor.position, sweepPeriod, sortingOrder);
         }
 
         public void ActivateAt(Vector3 lanternWorldPosition, float sweepPeriod = DefaultSweepPeriod, int sortingOrder = BaseSortingOrder)
         {
-            EnsureRenderers();
-
-            _anchorWorldPosition = QuantizePosition(lanternWorldPosition);
-            _sweepPeriod = Mathf.Max(0.5f, sweepPeriod);
-            _sortingOrder = sortingOrder;
-            _elapsed = 0f;
-            _active = true;
-
-            ApplyVisualState(0f);
+            _anchorTransform = null;
+            _hasAnchorTransform = false;
+            ActivateInternal(lanternWorldPosition, sweepPeriod, sortingOrder);
         }
 
         public void StepEffect(float deltaTime)
         {
             if (!_active)
             {
+                return;
+            }
+
+            if (_hasAnchorTransform && (_anchorTransform == null || !_anchorTransform.gameObject.activeInHierarchy))
+            {
+                Deactivate();
                 return;
             }
 
@@ -142,6 +150,7 @@ namespace Rpg.Soundwell
             _active = false;
             _elapsed = 0f;
             _anchorTransform = null;
+            _hasAnchorTransform = false;
             SetRenderersEnabled(false);
         }
 
@@ -158,6 +167,19 @@ namespace Rpg.Soundwell
             DestroySpriteAndTexture(ref s_lensCoreSprite);
             DestroySpriteAndTexture(ref s_beamShaftSprite);
             DestroySpriteAndTexture(ref s_mistMoteSprite);
+        }
+
+        private void ActivateInternal(Vector3 lanternWorldPosition, float sweepPeriod, int sortingOrder)
+        {
+            EnsureRenderers();
+
+            _anchorWorldPosition = QuantizePosition(lanternWorldPosition);
+            _sweepPeriod = Mathf.Max(0.5f, sweepPeriod);
+            _sortingOrder = sortingOrder;
+            _elapsed = 0f;
+            _active = true;
+
+            ApplyVisualState(0f);
         }
 
         private void EnsureRenderers()

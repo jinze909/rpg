@@ -80,6 +80,133 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void GeneratedFireEffectRenderersCannotConsumeSmokeEmitterSlots()
+        {
+            var hearth = new GameObject("OldGuard_Campfire", typeof(SpriteRenderer));
+            var campfireFx = new GameObject("Campfire effect host");
+            var tavernFx = new GameObject("Tavern effect host");
+            try
+            {
+                var source = hearth.GetComponent<SpriteRenderer>();
+                Assert.IsTrue(RpgLiveChimneyAndBrazierSmokePlumesOverhaul.IsSmokeSourceRenderer(source));
+                Assert.IsTrue(RpgLiveCampfireEmbersAndHearthGlowOverhaul.AttachEmberPool(
+                    hearth.transform, new Bounds(Vector3.zero, Vector3.one), emberCount: 3));
+
+                var campfire = campfireFx.AddComponent<RpgLiveCampfireEmberSmokeOverhaul>();
+                campfire.SetCampfireActive(true, Vector3.zero);
+                var tavern = tavernFx.AddComponent<RpgLiveTavernHearthFireflyMoteOverhaul>();
+                tavern.SetHearthGlowActive(true, Vector3.zero);
+
+                var pool = hearth.transform.Find(RpgLiveCampfireEmbersAndHearthGlowOverhaul.EmberContainerName);
+                foreach (var root in new[] { pool, campfireFx.transform, tavernFx.transform })
+                {
+                    var generated = root.GetComponentsInChildren<SpriteRenderer>(true);
+                    Assert.Greater(generated.Length, 0);
+                    foreach (var renderer in generated)
+                    {
+                        Assert.IsTrue(RpgLiveChimneyAndBrazierSmokePlumesOverhaul.MatchesSmokeSourceName(renderer.name),
+                            "Exercise the real generated names which would otherwise match the scanner.");
+                        // The source filter must reject even currently visible particles.
+                        renderer.enabled = true;
+                        Assert.IsFalse(RpgLiveChimneyAndBrazierSmokePlumesOverhaul.IsSmokeSourceRenderer(renderer),
+                            renderer.name + " is presentation, not a second smoke source.");
+                    }
+                }
+
+                Assert.IsTrue(RpgLiveChimneyAndBrazierSmokePlumesOverhaul.IsSmokeSourceRenderer(source),
+                    "Do not suppress the authored hearth itself.");
+                source.enabled = false;
+                Assert.IsFalse(RpgLiveChimneyAndBrazierSmokePlumesOverhaul.IsSmokeSourceRenderer(source));
+            }
+            finally
+            {
+                Object.DestroyImmediate(hearth);
+                Object.DestroyImmediate(campfireFx);
+                Object.DestroyImmediate(tavernFx);
+                RpgLiveCampfireEmbersAndHearthGlowOverhaul.ReleaseCachedSprites();
+                RpgLiveCampfireEmberSmokeOverhaul.ReleaseCachedSprites();
+                RpgLiveTavernHearthFireflyMoteOverhaul.ReleaseCachedSprites();
+            }
+        }
+
+        [Test]
+        public void ScannedSmokeSourceReleasesSlotWhenHiddenOrDestroyedEvenDuringCombat()
+        {
+            var host = new GameObject("Smoke lifecycle fixture");
+            var prop = new GameObject("Town_Chimney_Lifecycle", typeof(SpriteRenderer));
+            Sprite bottomPivotSprite = null;
+            try
+            {
+                var overhaul = host.AddComponent<RpgLiveChimneyAndBrazierSmokePlumesOverhaul>();
+                var renderer = prop.GetComponent<SpriteRenderer>();
+                var texture = RpgLiveChimneyAndBrazierSmokePlumesOverhaul.GetOrCreateLargePuffSprite().texture;
+                bottomPivotSprite = Sprite.Create(texture, new Rect(0, 0, texture.width, texture.height),
+                    Vector2.zero, 16f);
+                renderer.sprite = bottomPivotSprite;
+                prop.transform.localScale = new Vector3(4f, 4f, 1f);
+                Assert.IsTrue(overhaul.RegisterSmokeSource(renderer));
+                overhaul.AdvancePlumes(0.25f);
+                Assert.AreEqual(1, overhaul.ActiveEmitterCount);
+                Assert.AreEqual(3, host.GetComponentsInChildren<SpriteRenderer>(true).Length);
+                AssertPuffsAboveVisibleProp(host, renderer);
+
+                // A scanned emitter follows its current geometry, not the bounds
+                // or transform offset captured at registration.
+                prop.transform.position = new Vector3(3f, 5f, 0f);
+                prop.transform.localScale = new Vector3(6f, 8f, 1f);
+                overhaul.AdvancePlumes(0f);
+                AssertPuffsAboveVisibleProp(host, renderer);
+
+                renderer.enabled = false;
+                overhaul.AdvancePlumes(0f);
+                Assert.AreEqual(0, overhaul.ActiveEmitterCount);
+                Assert.AreEqual(0, host.GetComponentsInChildren<SpriteRenderer>(true).Length);
+                Assert.IsFalse(overhaul.RegisterSmokeSource(renderer));
+
+                renderer.enabled = true;
+                Assert.IsTrue(overhaul.RegisterSmokeSource(renderer), "A restored prop must be eligible again.");
+                Assert.IsFalse(overhaul.RegisterSmokeSource(renderer), "Do not duplicate the restored source.");
+                prop.SetActive(false);
+                overhaul.AdvancePlumes(0f);
+                Assert.AreEqual(0, overhaul.ActiveEmitterCount);
+                prop.SetActive(true);
+                Assert.IsTrue(overhaul.RegisterSmokeSource(renderer));
+
+                overhaul.SetCombatPaused(true);
+                Object.DestroyImmediate(renderer);
+                overhaul.AdvancePlumes(0f);
+                Assert.AreEqual(0, overhaul.ActiveEmitterCount, "A destroyed renderer must release its slot even during combat.");
+                Assert.AreEqual(0, host.GetComponentsInChildren<SpriteRenderer>(true).Length);
+                renderer = prop.AddComponent<SpriteRenderer>();
+                Assert.IsTrue(overhaul.RegisterSmokeSource(renderer), "The original transform must not remain in the deduplication set.");
+                Object.DestroyImmediate(prop);
+                overhaul.AdvancePlumes(0f);
+                Assert.AreEqual(0, overhaul.ActiveEmitterCount);
+                Assert.AreEqual(0, host.GetComponentsInChildren<SpriteRenderer>(true).Length);
+            }
+            finally
+            {
+                if (prop != null) Object.DestroyImmediate(prop);
+                Object.DestroyImmediate(host);
+                if (bottomPivotSprite != null) Object.DestroyImmediate(bottomPivotSprite);
+                RpgLiveChimneyAndBrazierSmokePlumesOverhaul.ReleaseCachedSprites();
+            }
+        }
+
+        private static void AssertPuffsAboveVisibleProp(GameObject host, SpriteRenderer source)
+        {
+            Bounds bounds = source.bounds;
+            foreach (var puff in host.GetComponentsInChildren<SpriteRenderer>(true))
+            {
+                Assert.IsTrue(puff.enabled);
+                Assert.GreaterOrEqual(puff.transform.position.y, bounds.max.y - 0.032f,
+                    "Smoke must start above the visible prop, allowing half a pixel of rounding.");
+                Assert.GreaterOrEqual(puff.transform.position.x, bounds.center.x - 0.125f,
+                    "The plume must originate at the visible center, not the sprite pivot.");
+            }
+        }
+
+        [Test]
         public void RegisterEmitter_AnimatesPuffsAndPausesDuringCombat()
         {
             var hostGo = new GameObject("TestSmokePlumesOverhaul");

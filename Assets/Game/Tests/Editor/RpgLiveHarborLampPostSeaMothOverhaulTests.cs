@@ -117,6 +117,83 @@ namespace Rpg.Tests.Editor
             }
         }
 
+        [Test]
+        public void ActivateOnTransform_TracksActiveLampHandlesDisableDestroyAndFixedOverride()
+        {
+            GameObject host = null;
+            GameObject lamp = null;
+            try
+            {
+                host = new GameObject("LampSeaMothLifecycleHost");
+                lamp = new GameObject("LampSeaMothPostAnchor");
+                lamp.transform.position = new Vector3(1.25f, 3.0f, 0f);
+
+                var overhaul = host.AddComponent<RpgLiveHarborLampPostSeaMothOverhaul>();
+
+                overhaul.ActivateOnTransform(null);
+                Assert.IsFalse(overhaul.IsLampActive);
+
+                lamp.SetActive(false);
+                overhaul.ActivateOnTransform(lamp.transform);
+                Assert.IsFalse(overhaul.IsLampActive);
+
+                lamp.SetActive(true);
+                overhaul.ActivateOnTransform(lamp.transform);
+                Assert.IsTrue(overhaul.IsLampActive);
+
+                lamp.transform.position = new Vector3(2.75f, 3.5f, 0f);
+                overhaul.AdvanceFlutter(0.15f);
+                Assert.IsTrue(overhaul.IsLampActive);
+                Assert.AreEqual(2.75f, overhaul.HaloRenderer.transform.position.x, 1e-3f);
+                Assert.AreEqual(3.5f, overhaul.HaloRenderer.transform.position.y, 1e-3f);
+
+                lamp.SetActive(false);
+                overhaul.AdvanceFlutter(0.15f);
+                Assert.IsFalse(overhaul.IsLampActive);
+                Assert.IsFalse(overhaul.HaloRenderer.enabled);
+                for (int i = 0; i < overhaul.SeaMothRendererCount; i++)
+                {
+                    Assert.IsFalse(overhaul.GetSeaMothRenderer(i).enabled);
+                }
+
+                lamp.SetActive(true);
+                overhaul.ActivateOnTransform(lamp.transform);
+                overhaul.ActivateLampMoths(new Vector3(0.5f, 2.0f, 0f));
+                lamp.SetActive(false);
+                overhaul.AdvanceFlutter(0.15f);
+                Assert.IsTrue(overhaul.IsLampActive);
+                Assert.AreEqual(0.5f, overhaul.HaloRenderer.transform.position.x, 1e-3f);
+                Assert.AreEqual(2.0f, overhaul.HaloRenderer.transform.position.y, 1e-3f);
+
+                lamp.SetActive(true);
+                overhaul.ActivateOnTransform(lamp.transform);
+                Assert.IsTrue(overhaul.IsLampActive);
+                Object.DestroyImmediate(lamp);
+                lamp = null;
+                overhaul.AdvanceFlutter(0.15f);
+                Assert.IsFalse(overhaul.IsLampActive);
+                Assert.IsFalse(overhaul.HaloRenderer.enabled);
+                for (int i = 0; i < overhaul.SeaMothRendererCount; i++)
+                {
+                    Assert.IsFalse(overhaul.GetSeaMothRenderer(i).enabled);
+                }
+            }
+            finally
+            {
+                if (lamp != null)
+                {
+                    Object.DestroyImmediate(lamp);
+                }
+
+                if (host != null)
+                {
+                    Object.DestroyImmediate(host);
+                }
+
+                RpgLiveHarborLampPostSeaMothOverhaul.ReleaseCachedSprites();
+            }
+        }
+
         private static void AssertSnappedToPixelGrid(Vector3 pos)
         {
             float scaledX = pos.x * RpgLiveHarborLampPostSeaMothOverhaul.PixelsPerUnit;

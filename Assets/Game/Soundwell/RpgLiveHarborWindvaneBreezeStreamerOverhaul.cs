@@ -139,6 +139,8 @@ namespace Rpg.Soundwell
                 return;
             }
 
+            // Scene/prop cleanup can destroy individual child renderers while this host persists.
+            EnsureRenderers();
             _elapsedSeconds += Mathf.Max(0f, deltaTime);
             ApplyVisualState();
         }
@@ -193,18 +195,32 @@ namespace Rpg.Soundwell
                 _pennantRenderer.enabled = false;
             }
 
+            if (_pennantRenderer.sprite != s_pennantSprite)
+            {
+                _pennantRenderer.sprite = s_pennantSprite;
+            }
+
             if (_ribbonRenderers == null || _ribbonRenderers.Length != RibbonCount)
             {
                 _ribbonRenderers = new SpriteRenderer[RibbonCount];
-                for (int i = 0; i < RibbonCount; i++)
+            }
+
+            for (int i = 0; i < RibbonCount; i++)
+            {
+                SpriteRenderer sr = _ribbonRenderers[i];
+                if (sr == null)
                 {
                     GameObject ribbonGo = new GameObject($"HarborSeaBreezeRibbon_{i}");
                     ribbonGo.transform.SetParent(transform, false);
-                    SpriteRenderer sr = ribbonGo.AddComponent<SpriteRenderer>();
-                    sr.sprite = s_breezeRibbonSprite;
+                    sr = ribbonGo.AddComponent<SpriteRenderer>();
                     sr.sortingOrder = SortingOrderBase + 1 + i;
                     sr.enabled = false;
                     _ribbonRenderers[i] = sr;
+                }
+
+                if (sr.sprite != s_breezeRibbonSprite)
+                {
+                    sr.sprite = s_breezeRibbonSprite;
                 }
             }
         }

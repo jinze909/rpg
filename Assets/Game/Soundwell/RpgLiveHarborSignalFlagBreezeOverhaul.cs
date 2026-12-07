@@ -9,6 +9,7 @@ namespace Rpg.Soundwell
     /// quantized to the 1/16 pixel grid (FilterMode.Point).
     /// Dormant until activated; zero scene-wide Renderer scans; zero legacy IMGUI.
     /// </summary>
+    [DisallowMultipleComponent]
     public sealed class RpgLiveHarborSignalFlagBreezeOverhaul : MonoBehaviour
     {
         public const float PixelsPerUnit = 16f;
@@ -27,6 +28,8 @@ namespace Rpg.Soundwell
         private SpriteRenderer _finialRenderer;
         private SpriteRenderer[] _moteRenderers;
 
+        private Transform _mastAnchor;
+        private bool _hasMastAnchor;
         private Vector3 _mastTopWorld;
         private float _breezeTimeSeconds;
         private bool _isFlagActive;
@@ -34,6 +37,7 @@ namespace Rpg.Soundwell
         public static RpgLiveHarborSignalFlagBreezeOverhaul Instance => s_instance;
         public bool IsFlagActive => _isFlagActive;
         public float BreezeTimeSeconds => _breezeTimeSeconds;
+        public Transform MastAnchor => _mastAnchor;
         public SpriteRenderer PennantRenderer => _pennantRenderer;
         public SpriteRenderer FinialRenderer => _finialRenderer;
         public int BreezeMoteRendererCount => _moteRenderers != null ? _moteRenderers.Length : 0;
@@ -84,12 +88,24 @@ namespace Rpg.Soundwell
             EnsureLiveInstance().ActivateSignalFlag(mastTopWorld);
         }
 
+        public static void ActivateGlobalOnTransform(Transform mastAnchor)
+        {
+            EnsureLiveInstance().ActivateOnTransform(mastAnchor);
+        }
+
         private void Awake()
         {
-            if (s_instance == null)
+            if (s_instance != null && s_instance != this)
             {
-                s_instance = this;
+                if (Application.isPlaying)
+                {
+                    Destroy(gameObject);
+                }
+
+                return;
             }
+
+            s_instance = this;
         }
 
         private void OnDestroy()
@@ -114,7 +130,29 @@ namespace Rpg.Soundwell
         {
             EnsureVisuals();
 
+            _mastAnchor = null;
+            _hasMastAnchor = false;
             _mastTopWorld = SnapToPixelGrid(mastTopWorld);
+            _breezeTimeSeconds = 0f;
+            _isFlagActive = true;
+
+            SetRenderersEnabled(true);
+            ApplyFrameState(_breezeTimeSeconds);
+        }
+
+        public void ActivateOnTransform(Transform mastAnchor)
+        {
+            if (mastAnchor == null || !mastAnchor.gameObject.activeInHierarchy)
+            {
+                DeactivateSignalFlag();
+                return;
+            }
+
+            EnsureVisuals();
+
+            _mastAnchor = mastAnchor;
+            _hasMastAnchor = true;
+            _mastTopWorld = SnapToPixelGrid(mastAnchor.position);
             _breezeTimeSeconds = 0f;
             _isFlagActive = true;
 
@@ -129,6 +167,17 @@ namespace Rpg.Soundwell
                 return;
             }
 
+            if (_hasMastAnchor)
+            {
+                if (_mastAnchor == null || !_mastAnchor.gameObject.activeInHierarchy)
+                {
+                    DeactivateSignalFlag();
+                    return;
+                }
+
+                _mastTopWorld = SnapToPixelGrid(_mastAnchor.position);
+            }
+
             if (deltaTime > 0f)
             {
                 _breezeTimeSeconds += deltaTime;
@@ -141,6 +190,8 @@ namespace Rpg.Soundwell
         {
             _isFlagActive = false;
             _breezeTimeSeconds = 0f;
+            _mastAnchor = null;
+            _hasMastAnchor = false;
             SetRenderersEnabled(false);
         }
 
