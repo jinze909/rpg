@@ -8,6 +8,7 @@ namespace Rpg.Soundwell
     /// 6 rising spiraling golden counter-spark motes quantized to the 1/16 pixel grid (FilterMode.Point).
     /// Dormant until triggered; zero scene-wide Renderer scans; zero legacy IMGUI.
     /// </summary>
+    [DisallowMultipleComponent]
     public sealed class RpgLiveCombatGoldenSuncrestCounterAuraOverhaul : MonoBehaviour
     {
         public const float PixelsPerUnit = 16f;
@@ -27,6 +28,8 @@ namespace Rpg.Soundwell
         private SpriteRenderer _haloRenderer;
         private SpriteRenderer[] _sparkRenderers;
 
+        private Transform _targetAnchor;
+        private bool _hasTargetAnchor;
         private Vector3 _originWorld;
         private float _elapsedSeconds;
         private float _activeDurationSeconds;
@@ -36,6 +39,7 @@ namespace Rpg.Soundwell
         public bool IsEffectActive => _isEffectActive;
         public float ElapsedSeconds => _elapsedSeconds;
         public float ActiveDurationSeconds => _activeDurationSeconds;
+        public Transform TargetAnchor => _targetAnchor;
         public SpriteRenderer SuncrestRenderer => _suncrestRenderer;
         public SpriteRenderer HaloRenderer => _haloRenderer;
         public int CounterSparkRendererCount => _sparkRenderers != null ? _sparkRenderers.Length : 0;
@@ -86,12 +90,24 @@ namespace Rpg.Soundwell
             EnsureLiveInstance().TriggerCounterAura(worldOrigin, durationSeconds);
         }
 
+        public static void TriggerGlobalOnTransform(Transform target, float durationSeconds = DefaultDurationSeconds)
+        {
+            EnsureLiveInstance().TriggerOnTransform(target, durationSeconds);
+        }
+
         private void Awake()
         {
-            if (s_instance == null)
+            if (s_instance != null && s_instance != this)
             {
-                s_instance = this;
+                if (Application.isPlaying)
+                {
+                    Destroy(gameObject);
+                }
+
+                return;
             }
+
+            s_instance = this;
         }
 
         private void OnDestroy()
@@ -116,7 +132,30 @@ namespace Rpg.Soundwell
         {
             EnsureVisuals();
 
+            _targetAnchor = null;
+            _hasTargetAnchor = false;
             _originWorld = SnapToPixelGrid(worldOrigin);
+            _activeDurationSeconds = Mathf.Max(0.12f, durationSeconds);
+            _elapsedSeconds = 0f;
+            _isEffectActive = true;
+
+            SetRenderersEnabled(true);
+            ApplyFrameState(0f);
+        }
+
+        public void TriggerOnTransform(Transform target, float durationSeconds = DefaultDurationSeconds)
+        {
+            if (target == null || !target.gameObject.activeInHierarchy)
+            {
+                DeactivateEffect();
+                return;
+            }
+
+            EnsureVisuals();
+
+            _targetAnchor = target;
+            _hasTargetAnchor = true;
+            _originWorld = SnapToPixelGrid(target.position);
             _activeDurationSeconds = Mathf.Max(0.12f, durationSeconds);
             _elapsedSeconds = 0f;
             _isEffectActive = true;
@@ -130,6 +169,17 @@ namespace Rpg.Soundwell
             if (!_isEffectActive)
             {
                 return;
+            }
+
+            if (_hasTargetAnchor)
+            {
+                if (_targetAnchor == null || !_targetAnchor.gameObject.activeInHierarchy)
+                {
+                    DeactivateEffect();
+                    return;
+                }
+
+                _originWorld = SnapToPixelGrid(_targetAnchor.position);
             }
 
             if (deltaTime > 0f)
@@ -155,6 +205,8 @@ namespace Rpg.Soundwell
             _isEffectActive = false;
             _elapsedSeconds = 0f;
             _activeDurationSeconds = 0f;
+            _targetAnchor = null;
+            _hasTargetAnchor = false;
             SetRenderersEnabled(false);
         }
 
