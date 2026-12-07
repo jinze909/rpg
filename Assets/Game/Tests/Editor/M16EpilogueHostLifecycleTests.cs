@@ -267,9 +267,19 @@ namespace Rpg.Tests.Editor
             }
         }
 
-        [TestCase(false)]
-        [TestCase(true)]
-        public void ArrivalChangedAtConfirmationOrReadbackCannotCompleteOldEnding(bool duringReadback)
+        [Test]
+        public void ArrivalChangedAtConfirmationCannotCompleteOldEnding()
+        {
+            AssertArrivalChangedCannotCompleteOldEnding(false);
+        }
+
+        [Test]
+        public void ArrivalChangedAtReadbackCannotCompleteOldEnding()
+        {
+            AssertArrivalChangedCannotCompleteOldEnding(true);
+        }
+
+        private static void AssertArrivalChangedCannotCompleteOldEnding(bool duringReadback)
         {
             var root = new GameObject("M16 stale ending acknowledgement");
             var values = new Dictionary<string, int>();

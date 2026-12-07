@@ -70,6 +70,56 @@ namespace Rpg.Tests.Editor
             }
         }
 
+        [Test]
+        public void AnchorLifecycleDoesNotLeaveSteamAtOldSceneOrOverrideFixedPosition()
+        {
+            var host = new GameObject("Inn visual probe");
+            var anchor = new GameObject("Inn anchor");
+            try
+            {
+                var effect = host.AddComponent<RpgLiveHarborInnLanternSteamOverhaul>();
+                anchor.transform.position = new Vector3(2f, 3f, 0f);
+                effect.ActivateOnTransform(anchor.transform);
+                anchor.transform.position = new Vector3(4f, 5f, 0f);
+                effect.StepEffect(0.1f);
+                Assert.AreEqual(anchor.transform.position, effect.LanternBodyRenderer.transform.position);
+
+                Vector3 fixedPosition = new Vector3(7f, 8f, 0f);
+                effect.ActivateAt(fixedPosition);
+                anchor.transform.position = Vector3.zero;
+                effect.StepEffect(0.1f);
+                Assert.AreEqual(fixedPosition, effect.LanternBodyRenderer.transform.position);
+
+                effect.ActivateOnTransform(anchor.transform);
+                anchor.SetActive(false);
+                effect.StepEffect(0.1f);
+                Assert.IsFalse(effect.IsActive);
+                Assert.IsFalse(effect.LanternBodyRenderer.enabled);
+                Assert.IsFalse(effect.LanternGlowRenderer.enabled);
+                foreach (var wisp in effect.SteamWispRenderers)
+                    Assert.IsFalse(wisp.enabled);
+
+                effect.ActivateOnTransform(anchor.transform);
+                Assert.IsFalse(effect.IsActive);
+                anchor.SetActive(true);
+                effect.ActivateOnTransform(anchor.transform);
+                Object.DestroyImmediate(anchor);
+                effect.StepEffect(0.1f);
+                Assert.IsFalse(effect.IsActive);
+                Assert.IsFalse(effect.LanternBodyRenderer.enabled);
+
+                effect.ActivateAt(fixedPosition);
+                effect.ActivateOnTransform(null);
+                Assert.IsFalse(effect.IsActive);
+            }
+            finally
+            {
+                if (anchor != null) Object.DestroyImmediate(anchor);
+                Object.DestroyImmediate(host);
+                RpgLiveHarborInnLanternSteamOverhaul.ReleaseCachedSprites();
+            }
+        }
+
         private static void AssertQuantized(Vector3 position)
         {
             float scaledX = position.x * RpgLiveHarborInnLanternSteamOverhaul.PixelsPerUnit;
