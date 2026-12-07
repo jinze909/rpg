@@ -164,6 +164,29 @@ namespace Rpg.Soundwell
                 !IsCurrentOwner(settlingView, settlingSession))
                 return;
 
+            // The census can change after the player signs it but before A Yuan
+            // is settled. Never save counts that are no longer the live counts.
+            M14CivilianCounts liveCounts = readCivilianCounts();
+            if (getInt(M05LandingFacts.ArrivalSequenceKey) != arrivalSequence.Value ||
+                !IsCurrentOwner(settlingView, settlingSession))
+                return;
+
+            if (!settlingSession.MatchesVerifiedCivilianCounts(liveCounts))
+            {
+                bool hasSettlementFacts = M14FinalPassageFacts.HasAnyPersistedFacts(getInt);
+                if (getInt(M05LandingFacts.ArrivalSequenceKey) != arrivalSequence.Value ||
+                    !IsCurrentOwner(settlingView, settlingSession))
+                    return;
+
+                // Once any field is persisted, keep the original retry record
+                // immutable. Do not mix a new census into a torn settlement.
+                if (!hasSettlementFacts && settlingSession.TryReopenCivilianExitVerification())
+                    settlingView.RequireCivilianCountReview();
+                else
+                    settlingView.NotifyCivilianCountRetryBlocked();
+                return;
+            }
+
             // A storage callback can retire this view or change voyages between
             // fields. Stop the old submission before writing any further keys.
             bool abandoned = false;
