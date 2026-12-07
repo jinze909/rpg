@@ -81,6 +81,11 @@ namespace Rpg.Soundwell
             Debug.Log("RPG_PORTRAIT_TITLE_CONTROLS_VALIDATED");
             Capture(Path.ChangeExtension(screenshot, "title.png"));
             // Developer entry (the launcher passes -rpg-dev-trial); no title control.
+            if (!SoundwellEntrance.DevTrialEntryEnabled)
+            {
+                Fail("The portrait regression must be launched with " + SoundwellEntrance.DevTrialArgument + ".");
+                yield break;
+            }
             yield return FindFirstObjectByType<SoundwellEntrance>().OpenTrial();
             // Verify the real scene-load event and rendered banner, not a
             // manually triggered overlay or the exploration title elsewhere.
