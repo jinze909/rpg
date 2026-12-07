@@ -4,7 +4,7 @@
 
 **候选与 CI（2026-11-30 修订）：** 一个修复 = 一个 `codex/pending/*` 分支 = 一个 PR；dev 前移就更新原 PR，交付进 dev 后本轮关闭源 PR。排队或运行中的 Unity Run 只锁定其被测最终 SHA 的验收与合入，不冻结 `codex/dev`；可以推进真正独立的增量，但不要求每轮新开候选。只认同一最终 SHA 的 “Unity ORK P0”。不需要用户人工审核或试玩。完整规则见 [CHATGPT.md](CHATGPT.md) 和[候选分支清理](production/workflow.md#候选分支清理)。实时进度见 [AI2-STATUS](AI2-STATUS.md)。
 
-| 阶段 | 本项目交付 | 当前状态（核对基线 dev `7dde55cf`，2026-12-07） |
+| 阶段 | 本项目交付 | 当前状态（核对基线 dev `00794c9e`，2026-12-07） |
 | --- | --- | --- |
 | N0 | 建立“归来”[详细主线](docs/narrative/STORY_OUTLINE.md)、[人物关系](docs/narrative/CHARACTERS.md)与[地区故事](docs/narrative/REGIONAL_STORIES.md) v1.2，含点名、渡口谜线、五张归途中的脸及开场场景稿，供编剧与任务分解。 | 写作基线已入库（29 份场景稿，双层格式，lint 通过）；写作不等于实现或验收 |
 | D0 | 深度讨论并写成[一页玩法基线](docs/gameplay/BASELINE.md)，区分已定、暂定与待验证，供后续任务读取。 | 文档审查通过；待验证项仍未试玩 |
@@ -16,10 +16,10 @@
 
 ## 计划中、未合入
 
-按顺序：
+当前计划顺序（2026-12-07 用户与 Claude Code 会话商定的推进计划，不是 AGENTS 意义上的强制优先级）：
 
-1. **运行时全量重构**（分支 `codex/pending/rename-runtime-namespace`，脚本 `tools/refactor/rename_runtime.py`）：`Assets/Game/Soundwell/` 平铺代码改为 `Assets/Game/Runtime/{Core, UI, World, Combat, Presentation/Live|Directors, Story/S00|Main/Mxx|Regional|Campaign|Shared/FogSea, Sandbox/EchoWellTrial}`；命名空间 `Rpg.Runtime`，通用类加 `Rpg` 前缀，Soundwell 改为 EchoWell（中文“声井”不变）；存档键 `rpg.settings.*` / `rpg.story.*` / `rpg.world.*` / `rpg.trial.echo-well.*`；CI 标记 `RPG_*`。一个原子 PR，同 SHA CI 验收。合入前文档保留现有 `Soundwell` 路径。
-2. **白水渡单人教学战斗**：开场守桥战改为主角一人对 3 个 ORK 敌人，攻击、盾、拉缆绳按回合逐个解锁（依据：[战斗目标化设计](docs/gameplay/COMBAT_LOCKBREAK_AND_OBJECTIVES.md)）。
+1. **运行时全量重构**（分支 `codex/pending/rename-runtime-namespace` 尚未推送，脚本 `tools/refactor/rename_runtime.py` 随该 PR 提供）：`Assets/Game/Soundwell/` 平铺代码改为 `Assets/Game/Runtime/{Core, UI, World, Combat, Presentation/Live|Directors, Story/S00|Main/Mxx|Regional|Campaign|Shared/FogSea, Sandbox/EchoWellTrial}`；命名空间 `Rpg.Runtime`，通用类加 `Rpg` 前缀，Soundwell 改为 EchoWell（中文“声井”不变）；存档键 `rpg.settings.*` / `rpg.story.*` / `rpg.world.*` / `rpg.trial.echo-well.*`；CI 标记 `RPG_*`。一个原子 PR，同 SHA CI 验收。合入前文档保留现有 `Soundwell` 路径。
+2. **白水渡单人教学战斗**：开场守桥战（现已是主角单人，`WhitewaterSolo`）改为教学战：主角对 3 个 ORK 敌人，攻击、盾、拉缆绳按回合逐个解锁。敌人数与解锁节奏都是待验证假设，与[战斗目标化设计](docs/gameplay/COMBAT_LOCKBREAK_AND_OBJECTIVES.md)第 2 节（缆绳由沈砾负责）不同，需实测后再定。
 3. **战斗 UI 现代化**：状态卡、血条、命令栏放在不遮挡地图的保留区。
 
 其他待办（独立小增量）：镜湾英文统一为 Jingwan；场景稿舞台说明冒号位置放宽；中文避头尾；M02 页码遮挡最后一行；STORY-VOICE-001 及 M14 阿鸢第三个按钮（需用户决定）；TITLE-001 后续三项（见 #2109）。

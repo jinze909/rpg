@@ -1,8 +1,8 @@
 # AI2 当前状态
 
-> **优先级（2026-12-07 用户决定）**：Claude Code 会话（提交带 `Claude-Session:` 尾注）与其他 AI 冲突时以 Claude Code 为准；运行时重构期间冻结 `Soundwell` 目录的文件增删移动。全文见 [AGENTS.md](AGENTS.md#claude-code-precedence-user-decision-2026-12-07-binding-on-every-agent)。
+> **优先级（2026-12-07 用户决定）**：Claude Code 会话（提交带 `Claude-Session:` 尾注）与其他 AI 冲突时以 Claude Code 为准；运行时重构 PR 开出后到合入或关闭前，非优先方不得在冻结目录增删移动文件。冻结目录与全文见 [AGENTS.md](AGENTS.md#claude-code-precedence-user-decision-2026-12-07-binding-on-every-agent)。
 
-> 核对基线：`codex/dev` `7dde55cfc405ab19552641d94cb3b8f1e19faa48`（#2106，2026-12-07）。实时分支、PR 和 CI 以 GitHub 为准；下方 SHA 只说明核对时的事实。2026-12-02 之前的逐条交付记录已压缩为摘要，细节见 git 历史、故事卡和[问题记录](production/KNOWN_ISSUES.md)。
+> 核对基线：`codex/dev` `00794c9e9c83e80bc8bb5a958e9335e4a1b805dd`（#2103，2026-12-07）。实时分支、PR 和 CI 以 GitHub 为准；下方 SHA 只说明核对时的事实。2026-12-02 之前的逐条交付记录已压缩为摘要，细节见 git 历史、故事卡和[问题记录](production/KNOWN_ISSUES.md)。
 
 ## 现在游戏里有什么
 
@@ -10,11 +10,12 @@
 - **就地演出与 2D 世界**：S00 白水渡（104×64 格夜间渡口）、M00/M01/M02 临潮（96×64 格海港小镇，含白天/黄昏/夜晚）、M03 陆钧旧营（96×64 格滩涂营地）是 Tilemap + URP 2D 光照的真实世界，对话就地进行（底部对话框、右侧选项列）。M05 赤盐外港可步行；M06 矿营与四张大地图（声井、赤盐外港、白水渡、矿营）有流式分块、小地图、传送灯标、营地与地标任务。其余章节主要是 UGUI 剧情界面，统一使用剧情分页器。
 - **通用系统**：共享暂停菜单（继续、语言、音效、文字速度、对话记录、返回标题并确认）、存档册与读档、竖屏与超宽屏适配（CanvasScaler Expand，960×540 参考区完整显示）、中英文切换（部分文本已迁入 StringTable，见[本地化迁移](docs/technical/LOCALIZATION_MIGRATION.md)）、Fusion Pixel 像素字体。
 - **台词**：S00–M16、ST01–ST06、RC01–RC05 的游戏内台词已改为人物开口，去掉系统说明腔（#1920–#1984）。同一说话人的连续台词合并在一页（#2083）。
-- **视觉表现**：2026-12-04 至 12-06 合入了大量 `RpgLive*Overhaul` / `*Director` 像素特效（本基线约有 138 个 `RpgLive*Overhaul.cs`，涵盖战斗命中与技能、港口水面、灯光、天气、标题与菜单框等）。单项特效是否改善体验，只以逐张检查过的截图为准，不以合入数量计为验收。
+- **视觉表现**：2026-12-04 至 12-06 合入了大量 `RpgLive*Overhaul` / `*Director` 像素特效（本基线约有 139 个 `RpgLive*Overhaul.cs`，涵盖战斗命中与技能、港口水面、灯光、天气、标题与菜单框等）。单项特效是否改善体验，只以逐张检查过的截图为准，不以合入数量计为验收。
 - **证据边界**：自动化回归与截图检查只证明工程路径与画面布局；真人乐趣、理解与疲劳仍未知（见 [EXP-001](production/KNOWN_ISSUES.md#exp-001)）。
 
 ## 最近合入（2026-12-06 至 12-07）
 
+- **#2103** 战斗紫电链特效（Phase 138，`00794c9e`）。
 - **#2080** 终章结果页验收记录（`995d73cd`）：STORY-VOICE-002 已修复并验收。M15 刻碑结果页停到玩家点“继续”（#2053），M16 尾声可读完再关闭（#1994），M16 石碑读回 M15 实际刻字（#2062）。
 - **#2083** 同一说话人的连续台词留在同一页（`f5ff80bc`，dev [Run 47728476021](https://github.com/jinze909/rpg/actions/runs/47728476021) 通过）。
 - **#2084** M13 出航前同伴在海图桌各自说话（`6195323c`，dev [Run 47730682693](https://github.com/jinze909/rpg/actions/runs/47730682693) 通过）；#2088 欧林承认营救安排尚未完成（`66a0aa3b`，dev [Run 47737872730](https://github.com/jinze909/rpg/actions/runs/47737872730) 通过）。
@@ -31,18 +32,17 @@
 | [#2107](https://github.com/jinze909/rpg/pull/2107) | `codex/pending/m14-final-census-recheck` | M14 最终结算前重新核对平民人数 | 运行中 |
 | [#2108](https://github.com/jinze909/rpg/pull/2108) | `codex/pending/m13-retired-departure-write-guard` | 已退场的 M13 出发会话不再写入 | 运行中 |
 | [#2110](https://github.com/jinze909/rpg/pull/2110) | `codex/pending/m16-ending-voyage-ack-guard` | M16 结尾确认防止在航程已退场时写入 | 运行中 |
-| [#2103](https://github.com/jinze909/rpg/pull/2103) | `codex/pending/live-combat-violet-lightning-arc-overhaul` | 战斗紫电链特效（Phase 138） | 同 SHA 通过，待合入 |
 
 只认同一最终 SHA 的 “Unity ORK P0”；分支名、PR 状态或旧 SHA 的绿色都不算。
 
 ## 计划中、未合入
 
-1. **运行时全量重构**（计划中，未合入；分支 `codex/pending/rename-runtime-namespace`，脚本 `tools/refactor/rename_runtime.py`）：
+1. **运行时全量重构**（计划中，未合入；分支 `codex/pending/rename-runtime-namespace` 尚未推送，脚本 `tools/refactor/rename_runtime.py` 与说明 `tools/refactor/README.md` 随该 PR 提供）：
    - 代码从平铺的 `Assets/Game/Soundwell/` 改为 `Assets/Game/Runtime/{Core, UI, World, Combat, Presentation/Live|Directors, Story/S00|Main/Mxx|Regional|Campaign|Shared/FogSea, Sandbox/EchoWellTrial}`。
    - 命名空间改为 `Rpg.Runtime`；通用类加 `Rpg` 前缀；Soundwell 改名为 EchoWell（中文“声井”不变）。
    - 存档键改为 `rpg.settings.*` / `rpg.story.*` / `rpg.world.*` / `rpg.trial.echo-well.*`；CI 标记改为 `RPG_*`。
    - 一个原子 PR，用同 SHA Unity ORK P0 验收。重构合入前，文档里的 `Soundwell` 路径和类名保持原样，由该 PR 的脚本统一处理。
-2. **重构之后**：白水渡开场做成单人教学战斗（3 个 ORK 敌人；攻击、盾、拉缆绳按回合逐个解锁；设计依据见[战斗目标化设计](docs/gameplay/COMBAT_LOCKBREAK_AND_OBJECTIVES.md)第 2 节）；随后做战斗 UI 现代化（状态卡、血条、命令栏，遵守 AGENTS 的视觉与 UI 验收要求）。
+2. **重构之后**：白水渡开场做成单人教学战斗（待验证假设：3 个 ORK 敌人；攻击、盾、拉缆绳按回合逐个解锁。这是与[战斗目标化设计](docs/gameplay/COMBAT_LOCKBREAK_AND_OBJECTIVES.md)第 2 节不同的新方案，第 2 节里缆绳由沈砾负责；需实测后再定）；随后做战斗 UI 现代化（状态卡、血条、命令栏，遵守 AGENTS 的视觉与 UI 验收要求）。
 3. **其他待办**：
    - 镜湾的英文统一为 Jingwan（目前仍有少量 “Mirror Bay”，如 `M02HarborDesk.cs` 与 `tools/localization/strings/m00_rollcall_meeting.json`）。
    - 放宽场景稿舞台说明的冒号位置（`tools/narrative/lint_scripts.py`）。

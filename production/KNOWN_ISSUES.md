@@ -70,12 +70,12 @@
 - 类型与状态。M02 临潮就地演出的地标取景断言已合入（#2077，dev `798430410bfcb8b8430bf47f3157f76139db4ca3`；最终候选 `d9bc92dc87d65cd538e2c6061ddcd72a7ebc3573` 的 [Run 47740743447](https://github.com/jinze909/rpg/actions/runs/47740743447) 通过）。截图逐张检查尚无记录。
 - 证据。#1625 的旧复查只读代码，未运行 Unity。当前代码中 `LinchaoSquareWorld.BuildDecorativeWindowBatch` 每帧最多创建 6 个装饰窗灯；`M02OnLocationTests.TownTimeOfDayDimsTheSkyAndLightsLanternsAndWindows` 检查首帧 6 个、后续队列复用和白天暂停。港务署与祁雀货栈视图已有 `RestoreLostWorldBackdrop`；`M02OnLocationTests.HeldHarborTownWalksOnToQiQueAndRecoversWhenTheTownIsLost` 检查世界丢失后对话页、按钮交互状态与深色背景保留。
 - 影响。① ~~夜里仍播白天节日的港口环境声~~（#1637：`RpgAmbience.HarborNight` 程序化夜港声，黄昏交叉混入、入夜完全替换白天港口声）；② ~~韩峤、祁雀没有现今时期的世界精灵，港务署与货栈对话对着空门~~（#1635：`LinchaoDoorCast` 让蒋婶、祁雀、韩峤站在门口，主角就位后转身面对）；③ ~~守桥老人、档案室老书记与营地外的镇民可以被穿过~~（#1636：`RpgStageWorld.IsWalkableStage` 扣除站立角色所占格，临潮五名镇民均在空地上且不截断任何路线；营地人物原本已写入行走遮罩）；④ ~~第一次进入黄昏时一次性创建约 65 个 Light2D，可能有一帧卡顿~~（装饰窗灯每帧最多创建 6 个，故事窗灯和灯笼即时建立，已有回归断言）；⑤ ~~城镇在对话中途丢失时，当前对话保留透明底板到下一场~~（视图恢复深色背景，已有世界丢失回归断言）；⑥ 现有取景断言只检查玩家/同行者和 UI，没有检查会谈门与建筑本身。
-- 已合入。#2077 在 M02 全流程测试中加入门格与实际建筑 SpriteRenderer 的视口、屏幕边界及对话框/名牌/选项栏避让检查；覆盖港务署、渡口仓库、档案室、前厅、祁雀货栈，以及已有的 16:9、4:3、9:20、21:9 取景条件。港务署地标改为 M02 立面 `house_c`（57, 34）。⑥ 由此关闭。
+- 已合入。#2077 在 M02 全流程测试中加入门格与实际建筑 SpriteRenderer 的视口、屏幕边界及对话框/名牌/选项栏避让检查；覆盖港务署、渡口仓库、档案室、前厅、祁雀货栈，以及已有的 16:9、4:3、9:20、21:9 取景条件。取景断言以 M02 立面 `house_c`（57, 34）为港务署建筑。⑥ 由此关闭。
 - 下一行动。验证：从 `refs/story-frames/codex/pending/m02-scene-landmark-framing` 取回 `m02-*-on-location*` 截图逐张确认门、建筑、角色和文字的实际遮挡；若门格或建筑越界，先调整对应场景取景再复验。
 
 ## DISPLAY-001 · 不同屏幕比例的适配与夜间灯光（2026-12-03）
 
-- 类型与状态。已修复：#1655 合入 `ec4f6c001d120410b6b14d22bad62b2742723726`，候选同 SHA [Run 47075557916](https://github.com/jinze909/rpg/actions/runs/47075557916) 通过。下方“未做”仍开放。
+- 类型与状态。已修复：#1655 合入 `ec4f6c001d120410b6b14d22bad62b2742723726`，候选 head `9b9adb5a` 同 SHA [Run 47075557916](https://github.com/jinze909/rpg/actions/runs/47075557916) 通过。下方“未做”仍开放。
 - 问题。① 50 个画布的 CanvasScaler 都用宽高各半匹配（0.5）：21:9（2560×1080、3440×1440）逻辑高度只剩约 467，4:3 逻辑宽度只剩约 832，900 宽的对话框、底部按钮会出屏，各视图只好整体缩小 5%~15% 补救，字也跟着变小。② 临潮入夜截图里灯笼、窗灯没有光晕：代码创建的 Light2D 在原点以默认类型醒来，形状与包围盒要等下一次 LateUpdate 才更新，同帧截图（以及切换时间后的第一帧）不亮。
 - 修复。① `SoundwellUiTheme.FitReferenceArea` 统一改为 Expand：960×540 参考区永远完整显示、不缩小，多出的空间只加在一侧（宽屏加在左右，16:10、4:3 加在上下）；`LogicalCanvasSize` 取代各处几何平均公式；`ApplyViewportAspectScale` 在任何比例下都保持原大小。② 点光源先关着建好、就位后再打开，并立即刷新形状与包围盒；切换时间与截图前也刷新。
 - 证据计划。`SoundwellUiThemeTests.EveryScreenShapeGetsTheWholeReferenceArea` 覆盖 1920×1080、2560×1440、3840×2160、1366×768、1280×800、1920×1200、2560×1600、1024×768、2560×1080、3440×1440、5120×1440；新增截图 `s00-world-roll-call-{21x9,16x10,4x3}`、`m00-memorial-square-choices-{21x9,16x10,4x3}`；`m02-linchao-night-overview` 应看到灯笼光晕。
