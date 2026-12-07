@@ -335,6 +335,7 @@ namespace Rpg.Editor
             if (!playerFile.Exists || playerFile.Length <= 1024)
                 throw new InvalidOperationException("Successful BuildReport produced no Linux Player executable.");
             ValidateLinuxX64Binary(executable);
+            SoundwellPlayerNotices.ValidateCopiedNotices(SoundwellPlayerNotices.SourceDirectory, executable);
             bool dataFound = Directory.Exists(BuildDirectory + "/Soundwell_Data");
             if (!dataFound)
                 throw new InvalidOperationException("The real built Player has no scene data directory.");
@@ -487,6 +488,66 @@ namespace Rpg.Editor
                     Math.Min(1600, content.Length - marker));
             return "Player log tail: " +
                 content.Substring(Math.Max(0, content.Length - 1600));
+        }
+    }
+
+    /// <summary>
+    /// Include the recorded third-party asset notices alongside standalone players,
+    /// including builds made directly from the Unity Build Profiles window.
+    /// This copies existing notices only; it does not grant distribution rights.
+    /// </summary>
+    public sealed class SoundwellPlayerNotices : IPostprocessBuildWithReport
+    {
+        private static readonly string[] NoticeNames =
+        {
+            "THIRD_PARTY_NOTICES.md",
+            "fusion-pixel-font-OFL.txt",
+        };
+
+        public int callbackOrder => 0;
+
+        internal static string SourceDirectory =>
+            Path.GetFullPath(Path.Combine(Application.dataPath, "..", "docs", "licenses"));
+
+        public void OnPostprocessBuild(BuildReport report)
+        {
+            BuildTarget target = report.summary.platform;
+            if (target != BuildTarget.StandaloneLinux64 &&
+                target != BuildTarget.StandaloneWindows64 &&
+                target != BuildTarget.StandaloneWindows)
+                return;
+
+            CopyNotices(SourceDirectory, report.summary.outputPath);
+            ValidateCopiedNotices(SourceDirectory, report.summary.outputPath);
+        }
+
+        private static string OutputDirectory(string executable) =>
+            Path.Combine(Path.GetDirectoryName(Path.GetFullPath(executable)), "ThirdPartyNotices");
+
+        internal static void CopyNotices(string sourceDirectory, string executable)
+        {
+            // Fail closed before writing anything if a required notice is absent.
+            foreach (string name in NoticeNames)
+                if (!File.Exists(Path.Combine(sourceDirectory, name)))
+                    throw new BuildFailedException("Missing third-party notice: " + name);
+
+            string destination = OutputDirectory(executable);
+            Directory.CreateDirectory(destination);
+            foreach (string name in NoticeNames)
+                File.Copy(Path.Combine(sourceDirectory, name), Path.Combine(destination, name), overwrite: true);
+        }
+
+        internal static void ValidateCopiedNotices(string sourceDirectory, string executable)
+        {
+            string destination = OutputDirectory(executable);
+            foreach (string name in NoticeNames)
+            {
+                string source = Path.Combine(sourceDirectory, name);
+                string copied = Path.Combine(destination, name);
+                if (!File.Exists(source) || !File.Exists(copied) ||
+                    !File.ReadAllBytes(source).SequenceEqual(File.ReadAllBytes(copied)))
+                    throw new BuildFailedException("Missing or altered packaged third-party notice: " + name);
+            }
         }
     }
 }

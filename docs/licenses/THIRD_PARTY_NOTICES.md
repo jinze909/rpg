@@ -2,8 +2,8 @@
 
 Assets the game ships that are not original to this project. Each entry
 names the file in the repository, its upstream, its licence and where the
-full licence text lives. Licensed frameworks kept out of Git (ORK 3,
-Makinom) are covered by their own licences in the authorised checkout.
+full licence text lives. ORK 3 and Makinom are subject to their own licence
+terms; this notice does not establish permission to redistribute either framework.
 
 | Asset | Shipped as | Upstream | Licence |
 | --- | --- | --- | --- |

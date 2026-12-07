@@ -91,6 +91,10 @@ namespace Rpg.Soundwell
                 choicePanel = SoundwellUiTheme.CreateBorderedPanel(authoredView,
                     "M02 missing-return choice panel",
                     SoundwellUiTheme.ChoiceColumnPosition(2), SoundwellUiTheme.ChoiceColumnSize(2));
+                // The backing is separate from the held choice buttons.
+                var choiceBacking = choicePanel.gameObject.AddComponent<CanvasGroup>();
+                choiceBacking.blocksRaycasts = false;
+                choiceBacking.interactable = false;
                 Transform fill = choicePanel.transform.Find("M02 missing-return choice panel fill");
                 choicePanelFill = fill != null ? fill.GetComponent<Image>() : null;
                 documentIcon = RpgStoryArtResolver.CreateOrUpdatePixelIcon(
@@ -208,7 +212,10 @@ namespace Rpg.Soundwell
             stampButton.gameObject.SetActive(!delivered && review.CanStamp);
             leaveButton.gameObject.SetActive(!delivered);
             if (OnLocation)
+            {
+                pager?.Sync();
                 LayoutRequestColumn();
+            }
             if (!delivered)
                 SoundwellInputAdapter.KeepDialogFocus(canvasObject.transform,
                     requestButton.gameObject.activeInHierarchy ? requestButton :
@@ -226,6 +233,8 @@ namespace Rpg.Soundwell
             if (choicePanel != null)
             {
                 choicePanel.gameObject.SetActive(rows > 0);
+                // Earlier pages hide the held buttons; do not leave an empty opaque column.
+                choicePanel.GetComponent<CanvasGroup>().alpha = pager != null && pager.HasMorePages ? 0f : 1f;
                 if (rows > 0)
                 {
                     Vector2 size = SoundwellUiTheme.ChoiceColumnSize(rows);
