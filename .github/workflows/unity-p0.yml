@@ -18,6 +18,8 @@ on:
       - 'tools/inspect_ork_battle_source.py'
       - 'tools/reuse_unity_evidence.py'
       - 'tools/test_reuse_unity_evidence.py'
+      - 'tools/supersede_dev_run.py'
+      - 'tools/test_supersede_dev_run.py'
       - '.github/workflows/unity-p0*.yml'
   workflow_dispatch:
     inputs:
@@ -30,9 +32,12 @@ on:
 permissions:
   contents: read
 
-# The codex/dev v2 lane has a long historical queue backlog; isolate new dev runs.
-# Pending candidates retain their per-branch v2 lanes and Windows separation.
-# Old queued runs remain in v2; new dev commits use v3 without rewriting history.
+# Every push queues (queue: max) and nothing is cancelled. Dev pushes use the
+# v3 lane, pending candidates their per-branch v2 lanes, Windows its own.
+# A dev push that leaves the queue while a newer dev push run (queued,
+# running, or ended in success/failure) contains its commit records
+# "superseded" and skips Unity (tools/supersede_dev_run.py), so the
+# dev lane always tests the newest commit instead of a day-old backlog.
 concurrency:
   group: ${{ github.ref == 'refs/heads/codex/dev' && format('unity-ork-p0-queue-v3-{0}{1}', github.ref, inputs.mode == 'windows' && '-windows' || '') || format('unity-ork-p0-queue-v2-{0}{1}', github.ref, inputs.mode == 'windows' && '-windows' || '') }}
   cancel-in-progress: false
@@ -48,15 +53,26 @@ jobs:
       actions: read
     outputs:
       reused: ${{ steps.probe.outcome == 'success' && steps.probe.outputs.reused || 'false' }}
+      superseded: ${{ steps.supersede.outcome == 'success' && steps.supersede.outputs.superseded || 'false' }}
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
-      - name: Test strict evidence reuse and fallback
-        run: python3 -m unittest discover -s tools -p 'test_reuse_unity_evidence.py' -v
+      - name: Test strict evidence reuse, superseding and fallback
+        run: |
+          python3 -m unittest discover -s tools -p 'test_reuse_unity_evidence.py' -v
+          python3 -m unittest discover -s tools -p 'test_supersede_dev_run.py' -v
+      - name: Yield a dev push to a newer dev push run that contains it
+        id: supersede
+        if: github.event_name == 'push' && github.ref == 'refs/heads/codex/dev'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 tools/supersede_dev_run.py
       - name: Reuse only equivalent successful pending verification on dev
         id: probe
+        if: steps.supersede.outputs.superseded != 'true'
         continue-on-error: true
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -81,7 +97,7 @@ jobs:
   bootstrap:
     needs: evidence
     # A failed/unavailable optimization must never suppress normal validation.
-    if: ${{ !cancelled() && needs.evidence.outputs.reused != 'true' }}
+    if: ${{ !cancelled() && needs.evidence.outputs.reused != 'true' && needs.evidence.outputs.superseded != 'true' }}
     uses: ./.github/workflows/unity-p0-editor.yml
     with:
       revision: ${{ github.sha }}

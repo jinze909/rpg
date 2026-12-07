@@ -35,7 +35,8 @@
 - **候选生命周期（2026-11-30 用户决定，强制，覆盖此前清理措辞）：一个修复 = 一个 `codex/pending/*` 分支 = 一个 PR，从开到关只有这一个。**
   - 新建分支前先列出开着的 PR；已有同一修复或改动同一批文件的 PR，就续用它，不另开。
   - dev 前移时，在原分支上合并最新 dev 并更新同一个 PR；**禁止再开“verified … on X baseline / post-X”式的副本 PR**。
-  - 候选内容一旦进入 `codex/dev`（直接提交、cherry-pick 或合并），**本轮内关闭源 PR**，评论写明 dev 提交 SHA；同一修复的旧 PR 一并关闭。
+  - 合入 dev 首选快进到已验证的候选 SHA（插件无法 `git push` 时用 REST `PATCH /repos/jinze909/rpg/git/refs/heads/codex/dev`，body `{"sha":"<候选SHA>","force":false}`）；dev 已前进时按 [合入方式](production/workflow.md#合入-dev-的方式2026-12-07) 处理，不用 squash、rebase 或 cherry-pick。
+  - 候选内容一旦以任何方式进入 `codex/dev`（快进、合并或直接提交），**本轮内关闭源 PR**，评论写明 dev 提交 SHA；同一修复的旧 PR 一并关闭。
   - 推送的候选分支立即开 PR，不留没有 PR 的分支。
   - 不设同时开着的 PR 数量上限（用户决定），但不允许重复。
   - 分支删除交给[自动清理](.github/workflows/close-merged-pending.yml)：它关闭内容已在 dev 的 PR、关闭 72 小时无更新的 PR、删除已关闭 PR 的分支，并把 48 小时以上没有 PR 的分支归档为 `archive/*` 标签。详见[候选分支清理](production/workflow.md#候选分支清理)。
