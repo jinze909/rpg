@@ -6,8 +6,10 @@ namespace Rpg.Soundwell
     /// Live on-screen Unity 6 URP 2D harbor dockside lamp-post dusk atmosphere overhaul:
     /// renders a warm golden-honey lamp-glow halo encircled by 4 fluttering pale-cream pixel-art
     /// sea-moths orbiting along figure-eight paths with flickering wingbeats quantized to the
-    /// 1/16 pixel grid (FilterMode.Point). Dormant until activated; zero scene-wide Renderer scans; zero IMGUI.
+    /// 1/16 pixel grid (FilterMode.Point). Dormant until activated; zero scene-wide Renderer scans; zero IMGUI;
+    /// automatically deactivates if a followed lamp anchor Transform is disabled or destroyed.
     /// </summary>
+    [DisallowMultipleComponent]
     public sealed class RpgLiveHarborLampPostSeaMothOverhaul : MonoBehaviour
     {
         public const float PixelsPerUnit = 16f;
@@ -23,6 +25,8 @@ namespace Rpg.Soundwell
         private SpriteRenderer _haloRenderer;
         private SpriteRenderer[] _mothRenderers;
 
+        private Transform _lampAnchor;
+        private bool _hasLampAnchor;
         private Vector3 _lampHeadWorld;
         private float _flutterTimeSeconds;
         private bool _isLampActive;
@@ -81,6 +85,12 @@ namespace Rpg.Soundwell
 
         private void Awake()
         {
+            if (Application.isPlaying && s_instance != null && s_instance != this)
+            {
+                Destroy(gameObject);
+                return;
+            }
+
             if (s_instance == null)
             {
                 s_instance = this;
@@ -105,16 +115,24 @@ namespace Rpg.Soundwell
             AdvanceFlutter(Time.deltaTime);
         }
 
+        public void ActivateOnTransform(Transform lampAnchor)
+        {
+            if (lampAnchor == null || !lampAnchor.gameObject.activeInHierarchy)
+            {
+                DeactivateLampMoths();
+                return;
+            }
+
+            _lampAnchor = lampAnchor;
+            _hasLampAnchor = true;
+            ActivateInternal(lampAnchor.position);
+        }
+
         public void ActivateLampMoths(Vector3 lampHeadWorld)
         {
-            EnsureVisuals();
-
-            _lampHeadWorld = SnapToPixelGrid(lampHeadWorld);
-            _flutterTimeSeconds = 0f;
-            _isLampActive = true;
-
-            SetRenderersEnabled(true);
-            ApplyFrameState(_flutterTimeSeconds);
+            _lampAnchor = null;
+            _hasLampAnchor = false;
+            ActivateInternal(lampHeadWorld);
         }
 
         public void AdvanceFlutter(float deltaTime)
@@ -122,6 +140,17 @@ namespace Rpg.Soundwell
             if (!_isLampActive)
             {
                 return;
+            }
+
+            if (_hasLampAnchor)
+            {
+                if (_lampAnchor == null || !_lampAnchor.gameObject.activeInHierarchy)
+                {
+                    DeactivateLampMoths();
+                    return;
+                }
+
+                _lampHeadWorld = SnapToPixelGrid(_lampAnchor.position);
             }
 
             if (deltaTime > 0f)
@@ -136,6 +165,8 @@ namespace Rpg.Soundwell
         {
             _isLampActive = false;
             _flutterTimeSeconds = 0f;
+            _lampAnchor = null;
+            _hasLampAnchor = false;
             SetRenderersEnabled(false);
         }
 
@@ -158,6 +189,18 @@ namespace Rpg.Soundwell
             DestroyObjectSafe(ref s_haloTexture);
             DestroyObjectSafe(ref s_mothSprite);
             DestroyObjectSafe(ref s_mothTexture);
+        }
+
+        private void ActivateInternal(Vector3 lampHeadWorld)
+        {
+            EnsureVisuals();
+
+            _lampHeadWorld = SnapToPixelGrid(lampHeadWorld);
+            _flutterTimeSeconds = 0f;
+            _isLampActive = true;
+
+            SetRenderersEnabled(true);
+            ApplyFrameState(_flutterTimeSeconds);
         }
 
         private void EnsureVisuals()
