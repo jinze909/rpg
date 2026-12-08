@@ -190,6 +190,23 @@ namespace Rpg.Tests.Editor
             }
         }
 
+        private static void AssertAndCaptureDisclosureFooter(M12BridgeTruthView view, string capture)
+        {
+            Assert.That(view.Pager.ReserveNextControlFooter, Is.True);
+            view.Pager.RevealPage();
+            Assert.That(view.Pager.HasMorePages, Is.True,
+                "The actual disclosure text must have a following page.");
+            Assert.That(view.Pager.NextButton.gameObject.activeInHierarchy, Is.True);
+            Canvas.ForceUpdateCanvases();
+            var body = new Vector3[4];
+            var next = new Vector3[4];
+            view.Pager.PageText.rectTransform.GetWorldCorners(body);
+            ((RectTransform)view.Pager.NextButton.transform).GetWorldCorners(next);
+            Assert.That(body[0].y, Is.GreaterThan(next[1].y),
+                "The visible next control must sit below the usable dialogue area.");
+            EchoWellSmokeHost.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(), capture);
+        }
+
         [Test]
         public void FullFlowHandlesAbsentShenLiPublishTruthAndIrrevocableM10DraftOnce()
         {
@@ -230,6 +247,7 @@ namespace Rpg.Tests.Editor
                         Is.EqualTo("Publish verified evidence"));
                     Assert.That(view.SealTruthButton.GetComponentInChildren<UnityEngine.UI.Text>().text,
                         Is.EqualTo("Seal undisclosed material"));
+                    AssertAndCaptureDisclosureFooter(view, "m12-disclosure-footer-en");
                     view.Pager.FinishAll();
                     EchoWellSmokeHost.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(), "m12-bridge-disclosure-choice-context-en");
                     RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
@@ -239,6 +257,7 @@ namespace Rpg.Tests.Editor
                         Is.EqualTo("公开已核实的材料"));
                     Assert.That(view.SealTruthButton.GetComponentInChildren<UnityEngine.UI.Text>().text,
                         Is.EqualTo("封存未公开的材料"));
+                    AssertAndCaptureDisclosureFooter(view, "m12-disclosure-footer-zh");
                     view.Pager.FinishAll();
                     EchoWellSmokeHost.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(), "m12-bridge-disclosure-choice-context");
                 }
