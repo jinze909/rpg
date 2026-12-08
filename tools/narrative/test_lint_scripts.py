@@ -129,14 +129,19 @@ class FactRegistryCliTests(unittest.TestCase):
 
             for args in ((), ('--facts', facts)):
                 with self.subTest(args=args):
-                    for suffix in ('', '\n### 实现注记\n无新增事实。\n'):
+                    for suffix in ('', '\n### 实现注记\n无新增事实。\n',
+                                   '\n##实现注记\n不自动播放画面。\n',
+                                   '\n##\n实现注记\n不自动播放画面。\n',
+                                   '\n##\n\n实现注记\n不自动播放画面。\n'):
                         scene.write_text(body + suffix, encoding='utf-8')
                         result = run(*args)
                         self.assertEqual(result.returncode, 1, result.stdout)
                         self.assertIn('缺少实现注记', result.stdout)
-                    scene.write_text(body + '\n## 实现注记\n无新增事实。\n',
-                                     encoding='utf-8')
-                    self.assertEqual(run(*args).returncode, 0)
+                    for heading in ('## 实现注记', '##\t实现注记',
+                                    '   ## 实现注记（接线）'):
+                        scene.write_text(body + '\n' + heading + '\n无新增事实。\n',
+                                         encoding='utf-8')
+                        self.assertEqual(run(*args).returncode, 0)
 
 
 

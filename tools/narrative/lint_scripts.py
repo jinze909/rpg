@@ -38,7 +38,8 @@ META = re.compile(
 COND_TAG = re.compile(r'\[条件|\[以下|\[仅')
 BACKTICK = re.compile(r'`[^`\n]+`')
 M_TERM = re.compile(r'M\d{2}|RC-\d{2}|ST-\d{2}')
-NOTES_HEAD = re.compile(r'^##\s*实现注记', re.M)
+# A Markdown H2 needs horizontal whitespace after the marker; never span lines.
+NOTES_HEAD = re.compile(r'^ {0,3}##[ \t]+实现注记', re.M)
 # Stage directions may contain colons and exceed twenty characters.
 # Only a colon after the closing parenthesis starts speech.
 DIALOGUE = re.compile(

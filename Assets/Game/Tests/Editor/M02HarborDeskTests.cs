@@ -41,9 +41,10 @@ namespace Rpg.Tests.Editor
                 string english = M02HarborDeskDialogue.Introduction(desk, false);
                 Assert.That(chinese, Does.Contain("镜湾赎人文书").And.Contain("债工")
                     .And.Contain("监察船").And.Contain("私人押运队"));
-                Assert.That(english, Does.Contain("ransom warrant from Mirror Bay")
+                Assert.That(english, Does.Contain("ransom warrant from Jingwan")
                     .And.Contain("bonded laborers").And.Contain("inspection ship")
-                    .And.Contain("cannot command private escorts"));
+                    .And.Contain("cannot command private escorts").And.Contain("Ilei of Jingwan")
+                    .And.Not.Contain("Mirror Bay"));
                 Assert.That(desk.TransferAssistanceAccepted, Is.False,
                     "Reading the warrant is not agreeing to check the transfer list.");
                 Assert.That(desk.QiQueDebtDiscovered, Is.False,

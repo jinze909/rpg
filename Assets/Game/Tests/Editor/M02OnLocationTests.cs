@@ -357,6 +357,7 @@ namespace Rpg.Tests.Editor
                 var deskPager = desk.Dialogue.GetComponent<RpgDialoguePager>();
                 Assert.That(deskPager, Is.Not.Null);
                 Assert.That(deskPager.HasMorePages, Is.True, "The full English opening must paginate.");
+                AssertPageFooterClear(authored, box, deskPager);
                 AssertAnswersInColumn(authored, box, ChoiceColumn(1), "M02 harbor desk choice panel",
                     new[] { desk.LeaveButton }, 5);
                 AssertInBox(authored, box, desk.Dialogue.transform, desk.StageIcon.transform);
@@ -364,9 +365,9 @@ namespace Rpg.Tests.Editor
                 // The office facade is directly north of harbor_office_door; han_house belongs to M01.
                 AssertDoorAndBuildingInFreeBand(world, M02HarborTown.HarborOfficeDoorMarker,
                     MapProp(world, "house_c", 57, 34), box, nameplate, column, "harbor office");
-                // The opening carries Han Qiao's abacus and the Mirror Bay warrant.
+                // The opening carries Han Qiao's abacus and the Jingwan warrant.
                 Assert.That(desk.Dialogue.text, Does.Contain("abacus"));
-                Assert.That(desk.Dialogue.text, Does.Contain("ransom warrant from Mirror Bay"));
+                Assert.That(desk.Dialogue.text, Does.Contain("ransom warrant from Jingwan"));
                 Assert.That(desk.Dialogue.resizeTextMinSize, Is.GreaterThanOrEqualTo(M02HarborDeskView.OnLocationMinTextSize));
                 Assert.That(desk.Dialogue.resizeTextMaxSize, Is.EqualTo(M02HarborDeskView.OnLocationTextSize));
                 // The panels sit behind the scene's own text and buttons.
@@ -399,6 +400,7 @@ namespace Rpg.Tests.Editor
                     MapProp(world, "house_c", 57, 34), box, nameplate, column,
                     "harbor office portrait", width: 960, height: 2134);
                 Assert.That(deskPager.HasMorePages, Is.True, "The Chinese opening still has unread pages.");
+                AssertPageFooterClear(authored, box, deskPager);
                 AssertAnswersInColumn(authored, box, ChoiceColumn(1), "M02 harbor desk choice panel",
                     new[] { desk.LeaveButton }, 5);
                 AssertInBox(authored, box, desk.Dialogue.transform, desk.StageIcon.transform);
@@ -494,6 +496,7 @@ namespace Rpg.Tests.Editor
                     Is.EqualTo("Walk to the harbor archive"));
                 Canvas inquiryCanvas = root.transform.Find("M02 bridge evidence canvas").GetComponent<Canvas>();
                 Assert.That(inquiry.Pager.HasMorePages, Is.True, "The opening must include unread pages.");
+                AssertPageFooterClear(authored, box, inquiry.Pager);
                 var inquiryBacking = authored.Find("M02 bridge inquiry choice panel").GetComponent<CanvasGroup>();
                 Assert.That(inquiryBacking.alpha, Is.Zero, "An empty choice backing must not obscure the map.");
                 EchoWellSmokeHost.CaptureWorldWithCanvas(world, inquiryCanvas, "m02-bridge-keeper-on-location");
@@ -579,6 +582,7 @@ namespace Rpg.Tests.Editor
                     review.DocumentIcon.transform);
                 Canvas reviewCanvas = root.transform.Find("M02 missing-return canvas").GetComponent<Canvas>();
                 Assert.That(review.Pager.HasMorePages, Is.True, "The opening must include unread pages.");
+                AssertPageFooterClear(authored, box, review.Pager);
                 var reviewBacking = authored.Find("M02 missing-return choice panel").GetComponent<CanvasGroup>();
                 Assert.That(reviewBacking.alpha, Is.Zero, "An empty choice backing must not obscure the map.");
                 EchoWellSmokeHost.CaptureWorldWithCanvas(world, reviewCanvas, "m02-front-hall-on-location");
@@ -618,6 +622,7 @@ namespace Rpg.Tests.Editor
                     MapProp(world, "warehouse", 78, 14), box, nameplate, null, "Qi Que's warehouse");
                 AssertInBox(authored, box, night.Dialogue.transform, night.ProgressButton.transform);
                 Assert.That(night.Dialogue.text, Does.Contain("osmanthus cake"));
+                AssertPageFooterClear(authored, box, night.Dialogue.GetComponent<RpgDialoguePager>());
                 Canvas warehouseCanvas = root.transform.Find("M02 Qi Que warehouse canvas").GetComponent<Canvas>();
                 EchoWellSmokeHost.CaptureWorldWithCanvas(world, warehouseCanvas, "m02-qi-que-night-on-location");
 
@@ -632,6 +637,7 @@ namespace Rpg.Tests.Editor
                     "Qi Que's warehouse 4:3", width: 960, height: 720);
                 AssertInBox(authored, box, night.Dialogue.transform, night.ProgressButton.transform);
                 Assert.That(night.Dialogue.text, Does.Not.Contain("osmanthus cake"));
+                AssertPageFooterClear(authored, box, night.Dialogue.GetComponent<RpgDialoguePager>());
                 EchoWellSmokeHost.CaptureWorldWithCanvas(world, warehouseCanvas,
                     "m02-qi-que-night-on-location-4x3-zh", 960, 720);
 
@@ -1290,6 +1296,21 @@ namespace Rpg.Tests.Editor
         private static bool ContainsRect(Rect outer, Rect inner) =>
             inner.xMin >= outer.xMin - 0.01f && inner.xMax <= outer.xMax + 0.01f &&
             inner.yMin >= outer.yMin - 0.01f && inner.yMax <= outer.yMax + 0.01f;
+
+        private static void AssertPageFooterClear(RectTransform authored, Rect box, RpgDialoguePager pager)
+        {
+            Assert.That(pager, Is.Not.Null);
+            Assert.That(pager.ReserveNextControlFooter, Is.True);
+            pager.Sync();
+            Assert.That(ContainsRect(box, Relative(authored, pager.PageText.transform)), Is.True);
+            if (!pager.NextButton.gameObject.activeInHierarchy)
+                return;
+            Rect page = Relative(authored, pager.PageText.transform);
+            Rect footer = Relative(authored, pager.NextButton.transform);
+            Assert.That(ContainsRect(box, footer), Is.True, "The page control stays inside the dialogue box.");
+            Assert.That(page.yMin, Is.GreaterThanOrEqualTo(footer.yMax + 1f),
+                "The page counter and next control must never cover the last line of dialogue.");
+        }
 
         private static Rect Relative(RectTransform authored, Transform part)
         {

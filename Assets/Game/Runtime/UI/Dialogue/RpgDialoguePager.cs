@@ -47,6 +47,25 @@ namespace Rpg.Runtime
         private int readingAnchor;
         private float pageShownAt;
         private bool revealedAll;
+        private bool reserveNextControlFooter;
+        private const float NextControlFooterHeight = 32f;
+
+        /// <summary>
+        /// Reserve a full-width footer for the page control on compact dialogue
+        /// boxes. Keep it even on the last page so reading does not reflow
+        /// when the next control disappears. Other layouts remain unchanged.
+        /// </summary>
+        public bool ReserveNextControlFooter
+        {
+            get => reserveNextControlFooter;
+            set
+            {
+                if (reserveNextControlFooter == value)
+                    return;
+                reserveNextControlFooter = value;
+                Sync();
+            }
+        }
 
         /// <summary>The scene's full text (what the scene wrote).</summary>
         public string FullText => source != null ? source.text : string.Empty;
@@ -390,8 +409,14 @@ namespace Rpg.Runtime
             to.anchorMin = from.anchorMin;
             to.anchorMax = from.anchorMax;
             to.pivot = from.pivot;
-            to.anchoredPosition = from.anchoredPosition;
-            to.sizeDelta = from.sizeDelta;
+            float footer = reserveNextControlFooter
+                ? Mathf.Min(NextControlFooterHeight, Mathf.Max(0f, from.rect.height - 1f))
+                : 0f;
+            // Shrink the displayed page from the bottom, preserving its top.
+            // The original source rect still anchors the next control.
+            to.anchoredPosition = from.anchoredPosition +
+                Vector2.up * footer * (1f - from.pivot.y);
+            to.sizeDelta = from.sizeDelta - Vector2.up * footer;
             pageText.font = source.font;
             pageText.fontSize = source.resizeTextForBestFit ? source.resizeTextMaxSize : source.fontSize;
             pageText.color = source.color;
@@ -402,7 +427,7 @@ namespace Rpg.Runtime
             // tests, but only the page is drawn.
             source.canvasRenderer.cull = true;
 
-            Vector2 size = from.rect.size;
+            Vector2 size = to.rect.size;
             if (paged != source.text || pagedSize != size || pagedFontSize != pageText.fontSize ||
                 pagedFont != pageText.font)
             {
@@ -778,7 +803,7 @@ namespace Rpg.Runtime
                 // and a sentence taller than the box at words (characters
                 // for CJK), so no page ever overflows.
                 foreach (string sentence in Sentences(paragraph))
-                foreach (string unit in Fits(sentence.TrimStart()) ? new[] { sentence } : Words(sentence))
+                foreach (string unit in Fits(sentence.TrimStart()) ? new[] { sentence } : Words(sentence, Fits))
                 {
                     string next = current.Length == 0 ? unit.TrimStart() : current + unit;
                     if (Fits(next) || current.Length == 0)
@@ -828,14 +853,32 @@ namespace Rpg.Runtime
             return Mathf.Max(0, pages.Count - 1);
         }
 
-        // Words keep their leading space; text without spaces (CJK) breaks
-        // between characters.
-        private static IEnumerable<string> Words(string sentence)
+        // Page breaks (not UGUI's internal line wrapping): keep Chinese
+        // closing punctuation with the preceding glyph and opening punctuation
+        // with the following glyph. An impossibly small box still reads every
+        // character, rather than trapping the reader on an oversized group.
+        private const string ChinesePageNoStart = "，。！？、；：）】》〉」』〕］｝”’…—";
+        private const string ChinesePageNoEnd = "（【《〈「『〔［｛“‘";
+
+        private static IEnumerable<string> Words(string sentence, Func<string, bool> fits)
         {
             if (sentence.IndexOf(' ') < 0)
             {
-                foreach (char c in sentence)
-                    yield return c.ToString();
+                int groupStart = 0;
+                for (int i = 1; i <= sentence.Length; i++)
+                {
+                    if (i < sentence.Length &&
+                        (ChinesePageNoEnd.IndexOf(sentence[i - 1]) >= 0 ||
+                         ChinesePageNoStart.IndexOf(sentence[i]) >= 0))
+                        continue;
+                    string group = sentence.Substring(groupStart, i - groupStart);
+                    if (group.Length == 1 || fits(group))
+                        yield return group;
+                    else
+                        foreach (char c in group)
+                            yield return c.ToString();
+                    groupStart = i;
+                }
                 yield break;
             }
             int start = 0;
@@ -861,7 +904,8 @@ namespace Rpg.Runtime
                 // Keep closing quotes with their sentence.
                 int stop = i + 1;
                 while (stop < paragraph.Length && (paragraph[stop] == '”' || paragraph[stop] == '’' ||
-                                                   paragraph[stop] == '"' || paragraph[stop] == '\''))
+                                                   paragraph[stop] == '"' || paragraph[stop] == '\'' ||
+                                                   (c > 127 && ChinesePageNoStart.IndexOf(paragraph[stop]) >= 0)))
                     stop++;
                 yield return paragraph.Substring(start, stop - start);
                 start = stop;

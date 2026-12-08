@@ -1,6 +1,6 @@
 # 工作室角色
 
-以 Claude Code Game Studios 的分层协作为基础。项目以 [产品范围边界（BACKLOG 冻结范围）](../BACKLOG.md#冻结范围) 和 [验收流程](workflow.md) 为准（注：旧的 ORK/Makinom 框架全面冻结已于 2026-11-11 撤销）。同一位开发者可以依次承担多个角色，按任务调用相关角色。
+以 Claude Code Game Studios 的分层协作为基础。项目以 [产品范围边界（BACKLOG 冻结范围）](../BACKLOG.md#冻结范围) 和 [验收流程](workflow.md) 为准（注：旧的 ORK/Makinom 框架全面冻结已于 2026-11-11 撤销）。按任务调用相关角色。执行者实际可调用子代理时，须按 [AGENTS 的强制委派规则](../AGENTS.md#mandatory-subagent-capable-studio-workflow) 做真实委派；无法委派时，同一位开发者可以依次承担多个角色并如实记录。
 
 | 层级 | 角色 | 在本项目的职责 | 何时使用 |
 | --- | --- | --- | --- |
