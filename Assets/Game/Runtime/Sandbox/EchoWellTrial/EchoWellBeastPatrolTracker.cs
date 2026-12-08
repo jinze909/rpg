@@ -109,6 +109,11 @@ namespace Rpg.Runtime
                 : float.PositiveInfinity;
             if (hasFinitePlayer && distToPlayer <= ContactRadiusTiles)
             {
+                // Direct contact identifies the player's position even when
+                // they are stationary or muffled. If the encounter does not
+                // take over immediately, pursue this observation, not an
+                // uninitialized or stale acoustic target.
+                lastHeardPlayerPos = playerPosition;
                 SetState(EchoWellBeastAlertState.Alerted);
                 if (!encounterRaisedForCurrentContact)
                 {
