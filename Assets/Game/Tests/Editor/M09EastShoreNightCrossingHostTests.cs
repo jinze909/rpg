@@ -109,11 +109,31 @@ namespace Rpg.Tests.Editor
             }
         }
 
-        [TestCase(false, false)]
-        [TestCase(false, true)]
-        [TestCase(true, false)]
-        [TestCase(true, true)]
-        public void TransferCountCallbackCannotAuthorizeRetiredOrReplayedCrossing(
+        [Test]
+        public void RetirementDuringTransferCountCannotAuthorizeBoarding()
+        {
+            AssertTransferCountCallbackCannotAuthorizeRetiredOrReplayedCrossing(false, false);
+        }
+
+        [Test]
+        public void VoyageReplayDuringTransferCountCannotAuthorizeBoarding()
+        {
+            AssertTransferCountCallbackCannotAuthorizeRetiredOrReplayedCrossing(false, true);
+        }
+
+        [Test]
+        public void RetirementDuringTransferCountCannotAuthorizeSettlement()
+        {
+            AssertTransferCountCallbackCannotAuthorizeRetiredOrReplayedCrossing(true, false);
+        }
+
+        [Test]
+        public void VoyageReplayDuringTransferCountCannotAuthorizeSettlement()
+        {
+            AssertTransferCountCallbackCannotAuthorizeRetiredOrReplayedCrossing(true, true);
+        }
+
+        private static void AssertTransferCountCallbackCannotAuthorizeRetiredOrReplayedCrossing(
             bool finishing, bool replay)
         {
             var root = new GameObject("M09 stale transfer count callback");
