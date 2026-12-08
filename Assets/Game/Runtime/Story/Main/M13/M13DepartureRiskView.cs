@@ -105,39 +105,39 @@ namespace Rpg.Runtime
             heading.alignment = TextAnchor.MiddleLeft;
 
             summary = RpgUiTheme.CreateLabel(panel, 15,
-                new Vector2(0f, 44f), new Vector2(842f, 78f), ink);
+                new Vector2(0f, 28f), new Vector2(842f, 110f), ink);
             summary.alignment = TextAnchor.UpperLeft;
             summary.horizontalOverflow = HorizontalWrapMode.Wrap;
 
             completePrepButton = RpgUiTheme.CreateButton(
-                panel, "M13 complete prep", new Vector2(-282f, -24f),
+                panel, "M13 complete prep", new Vector2(-282f, -55f),
                 new Vector2(272f, 34f), 14, out completePrepLabel);
             completePrepButton.onClick.AddListener(HandleCompletePrep);
 
             agreeThreeBellsButton = RpgUiTheme.CreateButton(
-                panel, "M13 agree three bells", new Vector2(0f, -24f),
+                panel, "M13 agree three bells", new Vector2(0f, -55f),
                 new Vector2(272f, 34f), 14, out agreeThreeBellsLabel);
             agreeThreeBellsButton.onClick.AddListener(HandleAgreeThreeBells);
 
             acceptRiskConsentButton = RpgUiTheme.CreateButton(
-                panel, "M13 accept risk consent", new Vector2(282f, -24f),
+                panel, "M13 accept risk consent", new Vector2(282f, -55f),
                 new Vector2(272f, 34f), 14, out acceptRiskConsentLabel);
             acceptRiskConsentButton.onClick.AddListener(HandleAcceptRiskConsent);
 
             routeAButton = RpgUiTheme.CreateButton(
-                panel, "M13 route A", new Vector2(-282f, -74f),
+                panel, "M13 route A", new Vector2(-282f, -99f),
                 new Vector2(272f, 36f), 14, out routeALabel);
             routeAButton.onClick.AddListener(() =>
                 HandleConfirmRoute(M13ApproachRoute.RouteASupervisedCivilian));
 
             routeBButton = RpgUiTheme.CreateButton(
-                panel, "M13 route B", new Vector2(0f, -74f),
+                panel, "M13 route B", new Vector2(0f, -99f),
                 new Vector2(272f, 36f), 14, out routeBLabel);
             routeBButton.onClick.AddListener(() =>
                 HandleConfirmRoute(M13ApproachRoute.RouteBBellTowerAssault));
 
             routeCButton = RpgUiTheme.CreateButton(
-                panel, "M13 route C", new Vector2(282f, -74f),
+                panel, "M13 route C", new Vector2(282f, -99f),
                 new Vector2(272f, 36f), 14, out routeCLabel);
             routeCButton.onClick.AddListener(() =>
                 HandleConfirmRoute(M13ApproachRoute.RouteCOldCanalNightRun));
@@ -152,6 +152,9 @@ namespace Rpg.Runtime
             }, "Qi Que", "祁雀", "Shen Li", "沈砾", "Oulin", "欧林",
                 "A Yuan", "阿鸢");
             pager.SpeakerPages = true;
+            // Preserve the original 78px reading area and reserve 32px
+            // for the pager above the two repositioned choice rows.
+            pager.ReserveNextControlFooter = true;
             pager.HoldChoices(completePrepButton, agreeThreeBellsButton,
                 acceptRiskConsentButton, routeAButton, routeBButton, routeCButton);
 
