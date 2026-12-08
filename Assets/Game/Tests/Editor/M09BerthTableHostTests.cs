@@ -579,6 +579,74 @@ namespace Rpg.Tests.Editor
             }
         }
 
+        [TestCase(0)]
+        [TestCase(1)]
+        [TestCase(2)]
+        public void RetirementOrReplayInsideSettlementFactsStopsStaleWrites(int interruption)
+        {
+            var root = new GameObject("M09 settlement fact interruption");
+            var values = new Dictionary<string, int>();
+            SeedVerifiedExtraction(values);
+            var read = Reader(values);
+            Action<string, int> seedWrite = (key, value) => values[key] = value;
+            int originalArrival = read(M05LandingFacts.ArrivalSequenceKey);
+            M09BerthTableHost host = null;
+            bool armed = false, interrupted = false;
+            int attemptedWrites = 0;
+            Action interrupt = () =>
+            {
+                interrupted = true;
+                if (interruption == 0) host.Dispose();
+                else
+                {
+                    Assert.That(ReturnOpeningContinuation.TryResetPreviousOutboundFacts(seedWrite), Is.True);
+                    SeedVerifiedExtraction(values);
+                }
+            };
+            try
+            {
+                host = new M09BerthTableHost(root.transform, () => true, () => true,
+                    () => false, () => 18, () => 23, () => M09RuiyaOutcome.Deferred,
+                    key =>
+                    {
+                        if (armed && !interrupted && interruption != 2 &&
+                            key == M09BerthTableFacts.PendingSignatureKey)
+                            interrupt();
+                        return read(key);
+                    },
+                    (key, value) =>
+                    {
+                        attemptedWrites++;
+                        values[key] = value;
+                        if (armed && !interrupted && interruption == 2 &&
+                            key == M09BerthTableFacts.PendingSignatureKey)
+                            interrupt();
+                    });
+                Assert.That(host.TryOpen(), Is.True);
+                var oldSession = host.Session;
+                armed = true;
+                Assert.DoesNotThrow(() => host.ActiveView.SettleButton.onClick.Invoke());
+                Assert.That(interrupted, Is.True);
+                Assert.That(attemptedWrites, Is.EqualTo(interruption == 2 ? 1 : 0));
+                Assert.That(oldSession.IsSettled, Is.False);
+                Assert.That(M09BerthTableFacts.HasAnyPersistedFacts(read), Is.False);
+                if (interruption != 0)
+                {
+                    Assert.That(read(M05LandingFacts.ArrivalSequenceKey), Is.GreaterThan(originalArrival));
+                    host.ActiveView.Dispose();
+                    Assert.That(host.TryOpen(), Is.True);
+                    host.ActiveView.SettleButton.onClick.Invoke();
+                    Assert.That(host.HasRecordedTable, Is.True);
+                    Assert.That(host.ActiveView, Is.Null);
+                }
+            }
+            finally
+            {
+                host?.Dispose();
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
         [Test]
         public void DisposedHostNeverSavesFromFormerView()
         {
