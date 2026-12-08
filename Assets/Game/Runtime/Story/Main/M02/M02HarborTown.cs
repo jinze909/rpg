@@ -49,6 +49,8 @@ namespace Rpg.Runtime
         public const float FerrySceneFocusDrop = SceneFocusDrop - 0.5f;
         public const float ArchiveSceneFocusDrop = SceneFocusDrop - 0.5f;
         public const float QiQueWarehouseSceneFocusDrop = SceneFocusDrop - 1f;
+        // Six map pixels left keeps the warehouse's west edge inside the native portrait crop.
+        public const float QiQueWarehouseSceneFocusShift = -0.375f;
         public const float HarborOfficeSceneFocusDrop = SceneFocusDrop - 0.5f;
         public const float HarborOfficeSceneFocusShift = 0.875f;
 
@@ -128,6 +130,8 @@ namespace Rpg.Runtime
         {
             if (UsesOfficeFacade(place))
                 return HarborOfficeSceneFocusShift;
+            if (place == M02HarborPlace.QiQueWarehouse)
+                return QiQueWarehouseSceneFocusShift;
             return place == M02HarborPlace.FerryWarehouse ? FerrySceneFocusShift : 0f;
         }
 
