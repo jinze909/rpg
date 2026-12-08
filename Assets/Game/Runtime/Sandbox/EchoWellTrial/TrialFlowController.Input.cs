@@ -16,6 +16,8 @@ namespace Rpg.Runtime
                 return bootstrapLoad;
 
             SetActionMenuOpen(false);
+            // Battle effects never outlive the scene that played them.
+            RpgEchoWellBattleEffects.StopAll();
             // Both retreat and victory can leave ORK's encounter owner alive
             // after the scene unloads. Release it before opening a fresh trial.
             if (combatStartedInThisScene && orkParty != null && orkParty.IsReady)
