@@ -332,8 +332,8 @@ namespace Rpg.Runtime
                     // of a letter. Use the authored no-testimony fallback. Retain the
                     // historical statement bit as the family-cost review checkpoint.
                     return (zh
-                        ? "你想起姜婶家的抚恤账。没有她今晚亲口说的话，也没有送到手里的家书，你不能替她作答。\\n"
-                        : "You think of Aunt Jiang's pension account. You have neither her words from tonight nor a delivered letter, and cannot answer for her.\\n") +
+                        ? "你想起姜婶家的抚恤账。没有她今晚亲口说的话，也没有送到手里的家书，你不能替她作答。\n"
+                        : "You think of Aunt Jiang's pension account. You have neither her words from tonight nor a delivered letter, and cannot answer for her.\n") +
                         (session.MissingReturnRegistrationApproved
                             ? (zh ? "失踪归还的登记已经盖过印，核账须沿用那次登记，不能从头再来。"
                                   : "The missing-return registration was stamped. Any review must honor that registration, not start over.")

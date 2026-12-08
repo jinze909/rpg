@@ -199,11 +199,23 @@ namespace Rpg.Tests.Editor
             EchoWellSmokeHost.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(), capture);
         }
 
-        [TestCase(0, 0, false)]
-        [TestCase(3, 0, false)]
-        [TestCase(3, 1, true)]
-        [TestCase(2, 1, false)]
-        public void FamilyCostReviewDoesNotInventJiangAttendanceOrApproval(
+        [Test]
+        public void FamilyCostReviewWithoutPriorChoiceDoesNotInventAttendanceOrApproval()
+            => AssertFamilyCostReview(0, 0, false);
+
+        [Test]
+        public void FamilyCostReviewWithRequestOnlyDoesNotInventAttendanceOrApproval()
+            => AssertFamilyCostReview(3, 0, false);
+
+        [Test]
+        public void FamilyCostReviewWithApprovedRegistrationHonorsStamp()
+            => AssertFamilyCostReview(3, 1, true);
+
+        [Test]
+        public void FamilyCostReviewWithInconsistentStampDoesNotInventApproval()
+            => AssertFamilyCostReview(2, 1, false);
+
+        private void AssertFamilyCostReview(
             int priorChoice, int approval, bool approved)
         {
             var root = new GameObject("M12 family cost review");
@@ -229,6 +241,7 @@ namespace Rpg.Tests.Editor
                     view.HearJiangShenButton.onClick.Invoke();
                     Assert.That(host.Session.MissingReturnRegistrationApproved, Is.EqualTo(approved));
                     StringAssert.DoesNotContain("came by boat", view.Pager.FullText);
+                    StringAssert.DoesNotContain("\\n", view.Pager.FullText);
                     StringAssert.DoesNotContain("Aunt Jiang:", view.Pager.FullText);
                     StringAssert.Contains("cannot answer for her", view.Pager.FullText);
                     Assert.That(view.Pager.FullText.Contains("registration was stamped"), Is.EqualTo(approved));
@@ -238,6 +251,7 @@ namespace Rpg.Tests.Editor
                             "m12-family-cost-" + (approved ? "approved" : "unknown") + "-en");
                     RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                     StringAssert.DoesNotContain("坐着船来的", view.Pager.FullText);
+                    StringAssert.DoesNotContain("\\n", view.Pager.FullText);
                     StringAssert.DoesNotContain("姜婶：“", view.Pager.FullText);
                     StringAssert.Contains("不能替她作答", view.Pager.FullText);
                     Assert.That(view.Pager.FullText.Contains("登记已经盖过印"), Is.EqualTo(approved));
