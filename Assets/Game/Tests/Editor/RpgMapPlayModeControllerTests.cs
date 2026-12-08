@@ -402,6 +402,7 @@ namespace Rpg.Tests.Editor
                 Assert.IsNotNull(supply);
                 Assert.IsNotNull(recon);
                 Assert.IsNotNull(weather);
+                ctrl.LayoutBottomHudForViewportAspect(16f / 9f);
                 Assert.AreEqual(0f, supply.anchorMin.y);
                 Assert.AreEqual(0f, supply.pivot.y);
                 Assert.GreaterOrEqual(supply.anchoredPosition.y,

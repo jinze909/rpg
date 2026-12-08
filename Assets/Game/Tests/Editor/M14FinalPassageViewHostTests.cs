@@ -42,6 +42,17 @@ namespace Rpg.Tests.Editor
             {
                 pager.RevealPage();
                 Assert.That(pager.PageIndex, Is.EqualTo(i), prefix);
+                if (pager.HasMorePages)
+                {
+                    Assert.That(pager.NextButton.gameObject.activeInHierarchy, Is.True, prefix);
+                    Canvas.ForceUpdateCanvases();
+                    var bodyCorners = new Vector3[4];
+                    var buttonCorners = new Vector3[4];
+                    pager.PageText.rectTransform.GetWorldCorners(bodyCorners);
+                    ((RectTransform)pager.NextButton.transform).GetWorldCorners(buttonCorners);
+                    Assert.That(bodyCorners[0].y, Is.GreaterThan(buttonCorners[1].y),
+                        prefix + ": page control must not cover the last line on page " + (i + 1));
+                }
                 EchoWellSmokeHost.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(),
                     prefix + "-page-" + (i + 1));
                 if (pager.HasMorePages)

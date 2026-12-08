@@ -78,7 +78,7 @@ namespace Rpg.Runtime
                 _rootObject.transform,
                 "ToastBannerPanel",
                 new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f),
-                new Vector2(0f, 20f), new Vector2(540f, 42f),
+                new Vector2(0f, ToastBottom), new Vector2(540f, 42f),
                 new Color(0.14f, 0.11f, 0.08f, 0.90f));
             _toastText = CreateLabel(_toastPanel.transform, "ToastLabel", font, 17, TextAnchor.MiddleCenter);
             _toastPanel.SetActive(false);
@@ -88,6 +88,7 @@ namespace Rpg.Runtime
         private const float ReferenceWidth = 1280f;
         private const float ReferenceHeight = 720f;
         private const float SidePadding = 16f;
+        private const float ToastBottom = 20f;
         private const float StatusHeight = 56f;
         private const float NarrowPortraitAspect = 0.60f;
         private const float PortraitStatusWidth = 900f;
@@ -124,6 +125,16 @@ namespace Rpg.Runtime
                 : SidePadding + StatusHeight;
 
         private static bool IsNarrowPortrait(float aspect) => aspect > 0f && aspect <= NarrowPortraitAspect;
+
+        internal void SetToastLift(float lift)
+        {
+            if (IsDisposed || _toastPanel == null)
+                return;
+            var rect = (RectTransform)_toastPanel.transform;
+            var position = new Vector2(0f, ToastBottom + lift);
+            if (rect.anchoredPosition != position)
+                rect.anchoredPosition = position;
+        }
 
         private static float CurrentAspect() =>
             (float)Mathf.Max(1, Screen.width) / Mathf.Max(1, Screen.height);

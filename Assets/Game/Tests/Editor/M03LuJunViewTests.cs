@@ -220,6 +220,40 @@ namespace Rpg.Tests.Editor
                 float fullHeight = new TextGenerator().GetPreferredHeight(view.Dialogue.text, textSettings);
                 Assert.That(fullHeight, Is.LessThanOrEqualTo(body.rect.height + 0.5f),
                     "All confession lines must fit at the authored size in " + language);
+                if (language == RpgUiLocalization.Chinese)
+                {
+                    Assert.That(view.Dialogue.horizontalOverflow, Is.EqualTo(HorizontalWrapMode.Overflow));
+                    string source = M03LuJunCopy.Narration(view.Encounter, true);
+                    Assert.That(view.Dialogue.text.Replace("\n", ""), Is.EqualTo(source.Replace("\n", "")));
+                    var lines = view.Dialogue.text.Split('\n');
+                    Assert.That(lines.Length, Is.GreaterThan(source.Split('\n').Length),
+                        "Measure and explicitly wrap the actual long Chinese paragraph.");
+                    int lineIndex = 0;
+                    foreach (string paragraph in source.Split('\n'))
+                    {
+                        int length = 0;
+                        do
+                        {
+                            string line = lines[lineIndex++];
+                            Assert.That(paragraph.Substring(length, line.Length), Is.EqualTo(line));
+                            length += line.Length;
+                        } while (length < paragraph.Length);
+                    }
+                    Assert.That(lineIndex, Is.EqualTo(lines.Length));
+                    var generator = new TextGenerator();
+                    foreach (string line in lines)
+                    {
+                        if (line.Length == 0) continue;
+                        Assert.That("，。！？、；：）】》〉」』〕］｝”’…—".IndexOf(line[0]), Is.LessThan(0),
+                            "Closing punctuation must not begin a generated line: " + line);
+                        Assert.That("（【《〈「『〔［｛“‘".IndexOf(line[line.Length - 1]), Is.LessThan(0),
+                            "Opening punctuation must not end a generated line: " + line);
+                        Assert.That(generator.GetPreferredWidth(line, textSettings),
+                            Is.LessThanOrEqualTo(body.rect.width + 0.5f));
+                    }
+                }
+                else
+                    Assert.That(view.Dialogue.horizontalOverflow, Is.EqualTo(HorizontalWrapMode.Wrap));
                 float bodyBottom = body.anchoredPosition.y + body.rect.yMin;
                 for (int index = 0; index < 3; index++)
                 {
@@ -236,6 +270,7 @@ namespace Rpg.Tests.Editor
             Assert.That(view.Encounter.Stage, Is.EqualTo(M03LuJunStage.ReplyingToSecrecyRequest));
             Assert.That(view.Dialogue.rectTransform.rect.height, Is.EqualTo(151f).Within(0.1f));
             Assert.That(view.Dialogue.fontSize, Is.EqualTo(19));
+            Assert.That(view.Dialogue.horizontalOverflow, Is.EqualTo(HorizontalWrapMode.Wrap));
             Assert.That(((RectTransform)view.GetChoiceButton(0).transform).anchoredPosition.y,
                 Is.EqualTo(-29f).Within(0.1f));
         }
