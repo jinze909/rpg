@@ -117,6 +117,51 @@ namespace Rpg.Tests.Editor
                 Assert.That(M15FinalRollCallFacts.TryRead(out _), Is.False);
         }
         [Test]
+        public void ReentrantSubmissionCannotReplaceOrDuplicateTheInFlightRollCall()
+        {
+            var values = new Dictionary<string, int>();
+            Func<string, int> read = Reader(values);
+            var session = new M15FinalRollCallSession(false, 2);
+            int outerWrites = 0;
+            int nestedWrites = 0;
+            bool attempted = false;
+            Action<string, int> nestedWrite = (k, v) =>
+            {
+                nestedWrites++;
+                values[k] = v;
+            };
+            Action<string, int> write = (k, v) =>
+            {
+                outerWrites++;
+                // Re-enter before the first payload is written, when none
+                // of the persisted decision fields can reject a competitor.
+                if (!attempted)
+                {
+                    attempted = true;
+                    Assert.That(session.TryCompleteRollCall(M15RollCallReader.AuntJiang,
+                        M15FinalIdentityResponse.PrivateCustodianResponse,
+                        M15SteleInscription.LeaveBlank, read, nestedWrite), Is.False);
+                    Assert.That(session.TryCompleteRollCall(M15RollCallReader.HanQiao,
+                        M15FinalIdentityResponse.PublicTrueName,
+                        M15SteleInscription.KeepOriginal, read, nestedWrite), Is.False);
+                    Assert.That(session.IsCompleted, Is.False);
+                }
+                values[k] = v;
+            };
+            Assert.That(session.TryCompleteRollCall(M15RollCallReader.HanQiao,
+                M15FinalIdentityResponse.PublicTrueName,
+                M15SteleInscription.KeepOriginal, read, write), Is.True);
+            Assert.That(attempted, Is.True);
+            Assert.That(nestedWrites, Is.Zero);
+            Assert.That(outerWrites, Is.EqualTo(7));
+            Assert.That(M15FinalRollCallFacts.TryRead(read, out var saved), Is.True);
+            Assert.That(saved.Value.Reader, Is.EqualTo(M15RollCallReader.HanQiao));
+            Assert.That(saved.Value.IdentityResponse, Is.EqualTo(M15FinalIdentityResponse.PublicTrueName));
+            Assert.That(saved.Value.SteleInscription, Is.EqualTo(M15SteleInscription.KeepOriginal));
+            Assert.That(session.CompletedRecord.Value.Reader, Is.EqualTo(saved.Value.Reader));
+        }
+
+        [Test]
         public void MissingConfirmationReadbackLeavesCeremonyRetryable()
         {
             var values = new Dictionary<string, int>();
