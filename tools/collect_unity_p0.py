@@ -210,6 +210,8 @@ ADDITIONAL_UNITY_TESTS = {
             "Rpg.Tests.Editor.RpgInputSystemTests.TitleMenuOffersOnlyStoryAndSettingsInEnglish",
         "TitleMenuOffersOnlyStoryAndSettingsInChinese":
             "Rpg.Tests.Editor.RpgInputSystemTests.TitleMenuOffersOnlyStoryAndSettingsInChinese",
+        "TitleCheckpointFocusSkipsUnavailableSlotsAndRecoversWhenSelectionRetires":
+            "Rpg.Tests.Editor.RpgInputSystemTests.TitleCheckpointFocusSkipsUnavailableSlotsAndRecoversWhenSelectionRetires",
         "BootstrapTitleKeepsFireAndSmokeDormantAndDevEntryStartsRoleEncounter":
             "Rpg.Tests.Editor.RpgInputSystemTests.BootstrapTitleKeepsFireAndSmokeDormantAndDevEntryStartsRoleEncounter",
     },
