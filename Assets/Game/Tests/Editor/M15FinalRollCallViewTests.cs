@@ -13,6 +13,33 @@ namespace Rpg.Tests.Editor
             return key => values.TryGetValue(key, out int value) ? value : 0;
         }
 
+        private static void AssertAndCaptureRollCallFooter(M15FinalRollCallView view, string capture)
+        {
+            var pager = view.Pager;
+            Assert.That(pager.ReserveNextControlFooter, Is.True);
+            pager.RevealPage();
+            Assert.That(pager.HasMorePages, Is.True);
+            Assert.That(pager.NextButton.gameObject.activeInHierarchy, Is.True);
+            Canvas.ForceUpdateCanvases();
+
+            var page = new Vector3[4];
+            var next = new Vector3[4];
+            var panel = new Vector3[4];
+            var firstRow = new Vector3[4];
+            var secondRow = new Vector3[4];
+            Assert.That(pager.PageText.rectTransform.rect.height, Is.EqualTo(84f).Within(0.5f));
+            pager.PageText.rectTransform.GetWorldCorners(page);
+            ((RectTransform)pager.NextButton.transform).GetWorldCorners(next);
+            view.Panel.GetWorldCorners(panel);
+            ((RectTransform)view.AddReturnedAliveSteleButton.transform).GetWorldCorners(firstRow);
+            ((RectTransform)view.LeaveBlankSteleButton.transform).GetWorldCorners(secondRow);
+            Assert.That(page[0].y, Is.GreaterThan(next[1].y));
+            Assert.That(next[0].y, Is.GreaterThan(firstRow[1].y));
+            Assert.That(firstRow[0].y, Is.GreaterThan(secondRow[1].y));
+            Assert.That(secondRow[0].y, Is.GreaterThan(panel[0].y));
+            EchoWellSmokeHost.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(), capture);
+        }
+
         [Test]
         public void FullRollCallFlowCarvesConsentedNamesAndSettlesPensionOnce()
         {
@@ -41,6 +68,10 @@ namespace Rpg.Tests.Editor
                 view.PublicTrueNameButton.onClick.Invoke();
                 Assert.That(view.Step, Is.EqualTo(M15RollCallViewStep.SelectSteleInscription));
                 Assert.That(view.CarveNamesSteleButton.interactable, Is.True);
+                AssertAndCaptureRollCallFooter(view, "m15-stele-footer-zh");
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                AssertAndCaptureRollCallFooter(view, "m15-stele-footer-en");
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
 
                 view.CarveNamesSteleButton.onClick.Invoke();
                 view.CarveNamesSteleButton.onClick.Invoke();
