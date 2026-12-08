@@ -946,7 +946,7 @@ namespace Rpg.Tests.Editor
             {
                 RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                 AssertRenderedWarrantPages(canvas, pager, "m02-harbor-warrant-en", 0,
-                    "ransom warrant from Mirror Bay", "bonded laborers", "inspection ship");
+                    "ransom warrant from Jingwan", "bonded laborers", "inspection ship");
 
                 RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 AssertRenderedWarrantPages(canvas, pager, "m02-harbor-warrant-zh", 6,
