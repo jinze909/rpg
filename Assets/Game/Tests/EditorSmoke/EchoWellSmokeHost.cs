@@ -320,7 +320,7 @@ namespace Rpg.Runtime
             AssertHudHit(trial, "Wrap");
             AssertHudHit(trial, "Retry");
             AssertHudHit(trial, "Back");
-            Capture(trial, "00-m8-square-pixel-perfect", 640, 640);
+            CaptureM8(trial, "00-m8-square-pixel-perfect", 640, 640);
 
             camera.aspect = 0.6f;
             yield return null;
@@ -328,7 +328,7 @@ namespace Rpg.Runtime
             Require(((RectTransform)compactRing.transform).anchorMin == new Vector2(0.5f, 0f),
                 "Portrait viewports must preserve the compact button layout.");
             AssertHudHit(trial, "Retry");
-            Capture(trial, "00-m8-portrait-pixel-perfect", 480, 800);
+            CaptureM8(trial, "00-m8-portrait-pixel-perfect", 480, 800);
             camera.ResetAspect();
             yield return null;
             yield return null;
@@ -340,7 +340,7 @@ namespace Rpg.Runtime
                 landscapeRing.anchoredPosition.x < landscapeBack.anchoredPosition.x,
                 "Landscape viewports must restore the one-row bottom command bar (ring first, back last).");
             AssertHudHit(trial, "Back");
-            Capture(trial, "00-m8-widescreen-pixel-perfect", 960, 540);
+            CaptureM8(trial, "00-m8-widescreen-pixel-perfect", 960, 540);
             RequireAuthoredEchoWellArt(trial);
             Capture(trial, "00-authored-echo-well-art", 960, 540);
             Require(ShowsPrompt(trial, "Walk to the copper bell"), "The initial view must show where to go.");
@@ -2435,7 +2435,11 @@ namespace Rpg.Runtime
         /// at another screen shape. The caller lays the canvas out for that
         /// aspect first; CanvasScaler follows the evidence target size.
         /// </summary>
-        public static void CaptureOverlayCanvasAt(Canvas canvas, string stage, int width, int height)
+        public static void CaptureOverlayCanvasAt(Canvas canvas, string stage, int width, int height) =>
+            CaptureOverlayCanvasAt(canvas, stage, width, height, false);
+
+        private static void CaptureOverlayCanvasAt(Canvas canvas, string stage, int width, int height,
+            bool isolateTrialHud)
         {
             if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null)
                 return;
@@ -2461,7 +2465,11 @@ namespace Rpg.Runtime
                 camera.backgroundColor = Color.black;
                 camera.cullingMask = 1 << canvas.gameObject.layer;
                 camera.orthographic = true;
-                camera.transform.position = new Vector3(0f, 0f, -10f);
+                // Keep world sprites out of the isolated HUD evidence camera.
+                // Unlike the live world camera this has no Pixel Perfect component.
+                camera.transform.position = isolateTrialHud
+                    ? new Vector3(10000f, 10000f, -10f)
+                    : new Vector3(0f, 0f, -10f);
                 camera.targetTexture = target;
                 canvas.renderMode = RenderMode.ScreenSpaceCamera;
                 canvas.worldCamera = camera;
@@ -2475,7 +2483,7 @@ namespace Rpg.Runtime
                 var colors = frame.GetPixels32().Where((_, index) => index % 173 == 0).Distinct();
                 Require(colors.Take(7).Count() == 7,
                     $"The GameView capture was blank or incomplete: {stage}");
-                const string directory = "artifacts/p0/story";
+                string directory = isolateTrialHud ? "artifacts/p0/trial" : "artifacts/p0/story";
                 Directory.CreateDirectory(directory);
                 File.WriteAllBytes(Path.Combine(directory, stage + ".png"), frame.EncodeToPNG());
             }
@@ -2501,8 +2509,25 @@ namespace Rpg.Runtime
             }
         }
 
+        private static void CaptureM8(EchoWellTrial trial, string stage, int width, int height)
+        {
+            CaptureCore(trial, stage, width, height, true);
+            var hud = trial.GetComponentsInChildren<Canvas>(true).Single(
+                canvas => canvas.gameObject.name == "EchoWell actions HUD");
+            // This is an isolated evidence-camera render, NOT a native overlay
+            // framebuffer. Compare it to the original combined capture and the
+            // native world-only frame before diagnosing runtime HUD distortion.
+            CaptureOverlayCanvasAt(hud, stage + "-hud-only", width, height, true);
+            Require(hud.renderMode == RenderMode.ScreenSpaceOverlay,
+                "The diagnostic must restore the live overlay HUD.");
+        }
+
         public static byte[] Capture(EchoWellTrial trial, string stage,
-            int width = 960, int height = 540, params Vector3[] visiblePoints)
+            int width = 960, int height = 540, params Vector3[] visiblePoints) =>
+            CaptureCore(trial, stage, width, height, false, visiblePoints);
+
+        private static byte[] CaptureCore(EchoWellTrial trial, string stage, int width, int height,
+            bool splitM8Evidence, params Vector3[] visiblePoints)
         {
             var camera = trial.TrialCamera;
             var actionHud = trial.GetComponentsInChildren<Canvas>(true).SingleOrDefault(
@@ -2529,6 +2554,13 @@ namespace Rpg.Runtime
             try
             {
                 camera.targetTexture = target;
+                if (splitM8Evidence)
+                {
+                    // Pooled targets may retain pixels outside the native crop.
+                    RenderTexture.active = target;
+                    GL.Clear(true, true, Color.black);
+                    RenderTexture.active = previousActive;
+                }
 
                 // Camera.Render alone omits Screen Space Overlay widgets, making CI
                 // screenshots misleading. Capture an identical world-only frame
@@ -2558,6 +2590,15 @@ namespace Rpg.Runtime
                 frame.ReadPixels(new Rect(0, 0, width, height), 0, 0);
                 frame.Apply();
                 var worldPixels = frame.GetPixels32();
+                if (splitM8Evidence)
+                {
+                    Require(worldPixels.Where((_, index) => index % 173 == 0)
+                        .Distinct().Take(7).Count() == 7,
+                        $"Native Pixel Perfect world-only evidence was blank: {stage}");
+                    const string diagnostics = "artifacts/p0/trial";
+                    Directory.CreateDirectory(diagnostics);
+                    File.WriteAllBytes(Path.Combine(diagnostics, stage + "-world-only.png"), frame.EncodeToPNG());
+                }
 
                 // Temporary evidence-only switch; gameplay stays ScreenSpaceOverlay.
                 // No synthetic UI, screenshot mock, or substitute scene is created.
