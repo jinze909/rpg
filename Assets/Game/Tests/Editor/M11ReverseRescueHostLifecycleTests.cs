@@ -200,6 +200,105 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void RetirementDuringRescueFactValidationCannotWrite()
+        {
+            var root = new GameObject("M11 retired during fact validation");
+            var values = new Dictionary<string, int>();
+            SeedThroughM10(values);
+            var read = Reader(values);
+            M11ReverseRescueHost host = null;
+            bool armed = false, retired = false;
+            int writes = 0;
+            try
+            {
+                host = new M11ReverseRescueHost(root.transform, () => true,
+                    () => false, () => false, key =>
+                    {
+                        if (armed && !retired && key == M11ReverseRescueFacts.ConfirmedKey)
+                        {
+                            retired = true;
+                            host.Dispose();
+                        }
+                        return read(key);
+                    }, (k, v) => { writes++; values[k] = v; });
+                Assert.That(host.TryOpen(), Is.True);
+                var view = host.ActiveView;
+                var original = host.Session;
+                view.ReliefPassButton.onClick.Invoke();
+                view.CoverReturneesButton.onClick.Invoke();
+                view.FallbackArtisansButton.onClick.Invoke();
+                armed = true;
+                Assert.DoesNotThrow(() => view.ConfirmRescueButton.onClick.Invoke());
+                Assert.That(retired, Is.True);
+                Assert.That(writes, Is.Zero);
+                Assert.That(original.IsCompleted, Is.False);
+                Assert.That(M11ReverseRescueFacts.HasAnyPersistedFacts(read), Is.False);
+                Assert.That(host.ActiveView, Is.Null);
+            }
+            finally
+            {
+                host?.Dispose();
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
+        public void VoyageReplayAfterFirstRescueWriteCannotPublishOldOutcome()
+        {
+            var root = new GameObject("M11 replay during rescue write");
+            var values = new Dictionary<string, int>();
+            SeedThroughM10(values);
+            var read = Reader(values);
+            int originalArrival = read(M05LandingFacts.ArrivalSequenceKey);
+            M11ReverseRescueHost host = null;
+            bool replayed = false;
+            int writes = 0;
+            try
+            {
+                host = new M11ReverseRescueHost(root.transform, () => true,
+                    () => false, () => false, read, (k, v) =>
+                    {
+                        writes++;
+                        values[k] = v;
+                        if (!replayed && k == M11ReverseRescueFacts.RescueProviderKey)
+                        {
+                            replayed = true;
+                            Assert.That(ReturnOpeningContinuation.TryResetPreviousOutboundFacts(
+                                (key, value) => values[key] = value), Is.True);
+                            SeedThroughM10(values);
+                        }
+                    });
+                Assert.That(host.TryOpen(), Is.True);
+                var oldView = host.ActiveView;
+                var oldSession = host.Session;
+                oldView.ReliefPassButton.onClick.Invoke();
+                oldView.CoverReturneesButton.onClick.Invoke();
+                oldView.FallbackArtisansButton.onClick.Invoke();
+                Assert.DoesNotThrow(() => oldView.ConfirmRescueButton.onClick.Invoke());
+                Assert.That(replayed, Is.True);
+                Assert.That(read(M05LandingFacts.ArrivalSequenceKey), Is.GreaterThan(originalArrival));
+                Assert.That(writes, Is.EqualTo(1));
+                Assert.That(oldSession.IsCompleted, Is.False);
+                Assert.That(M11ReverseRescueFacts.HasAnyPersistedFacts(read), Is.False);
+                oldView.Dispose();
+                Assert.That(host.TryOpen(), Is.True);
+                var freshView = host.ActiveView;
+                freshView.ReliefPassButton.onClick.Invoke();
+                freshView.CoverReturneesButton.onClick.Invoke();
+                freshView.FallbackArtisansButton.onClick.Invoke();
+                freshView.ConfirmRescueButton.onClick.Invoke();
+                Assert.That(host.IsCompleted, Is.True);
+                Assert.That(oldSession.IsCompleted, Is.False);
+                Assert.That(host.ActiveView, Is.Null);
+            }
+            finally
+            {
+                host?.Dispose();
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
         public void ExternalViewDisposalClearsActiveViewAndAllowsCleanReopen()
         {
             var root = new GameObject("M11 lifecycle external dispose");
