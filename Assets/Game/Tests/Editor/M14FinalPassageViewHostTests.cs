@@ -86,6 +86,19 @@ namespace Rpg.Tests.Editor
                     () => new M14CivilianCounts(16, 4, 2), read, write);
                 Assert.That(host.TryOpen(), Is.True);
                 var view = host.ActiveView;
+                string entryLanguage = RpgUiLocalization.Language;
+                try
+                {
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                    StringAssert.Contains("must verify the supervision credentials", view.Pager.FullText);
+                    StringAssert.DoesNotContain("his men fall back", view.Pager.FullText);
+                    StringAssert.DoesNotContain("two tables brought out", view.Pager.FullText);
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                    StringAssert.Contains("先核清监察凭证和港务担保", view.Pager.FullText);
+                    StringAssert.DoesNotContain("军械班退到", view.Pager.FullText);
+                    StringAssert.DoesNotContain("搬来两张桌子", view.Pager.FullText);
+                }
+                finally { RpgUiLocalization.SetLanguage(entryLanguage); }
 
                 view.DetainLuJunButton.onClick.Invoke();
                 Assert.That(host.Session.Phase, Is.EqualTo(M14Phase.RouteExecution));
@@ -124,6 +137,16 @@ namespace Rpg.Tests.Editor
                 hasGuarantee = true;
                 view.DetainLuJunButton.onClick.Invoke();
                 Assert.That(host.Session.Phase, Is.EqualTo(M14Phase.CivilianExitVerification));
+                try
+                {
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                    StringAssert.Contains("his men fall back", view.Pager.FullText);
+                    StringAssert.Contains("two tables brought out", view.Pager.FullText);
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                    StringAssert.Contains("军械班退到", view.Pager.FullText);
+                    StringAssert.Contains("搬来两张桌子", view.Pager.FullText);
+                }
+                finally { RpgUiLocalization.SetLanguage(entryLanguage); }
 
                 view.VerifyCivilianExitButton.onClick.Invoke();
                 Assert.That(host.Session.Phase, Is.EqualTo(M14Phase.AyuanPositionResolution));
