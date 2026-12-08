@@ -199,6 +199,66 @@ namespace Rpg.Tests.Editor
             EchoWellSmokeHost.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(), capture);
         }
 
+        [TestCase(0, 0, false)]
+        [TestCase(3, 0, false)]
+        [TestCase(3, 1, true)]
+        [TestCase(2, 1, false)]
+        public void FamilyCostReviewDoesNotInventJiangAttendanceOrApproval(
+            int priorChoice, int approval, bool approved)
+        {
+            var root = new GameObject("M12 family cost review");
+            string language = RpgUiLocalization.Language;
+            try
+            {
+                var values = new Dictionary<string, int>();
+                SeedThroughM11(values);
+                values[M01HomecomingResponse.PensionChoiceKey] = priorChoice;
+                values[M02MissingReturnFacts.ApprovalKey] = approval;
+                Func<string, int> read = Reader(values);
+                Action<string, int> write = (k, value) => values[k] = value;
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                using (var host = new M12BridgeTruthHost(root.transform, () => true,
+                    () => false, () => false, () => false, () => false, read, write))
+                {
+                    Assert.That(host.TryOpen(), Is.True);
+                    var view = host.ActiveView;
+                    view.SomeWantNoMoreWarButton.onClick.Invoke();
+                    view.Pager.FinishAll();
+                    Assert.That(view.HearJiangShenButton.GetComponentInChildren<UnityEngine.UI.Text>().text,
+                        Is.EqualTo("Review Aunt Jiang's pension account"));
+                    view.HearJiangShenButton.onClick.Invoke();
+                    Assert.That(host.Session.MissingReturnRegistrationApproved, Is.EqualTo(approved));
+                    StringAssert.DoesNotContain("came by boat", view.Pager.FullText);
+                    StringAssert.DoesNotContain("Aunt Jiang:", view.Pager.FullText);
+                    StringAssert.Contains("cannot answer for her", view.Pager.FullText);
+                    Assert.That(view.Pager.FullText.Contains("registration was stamped"), Is.EqualTo(approved));
+                    if (priorChoice == 0 || approved)
+                        AssertAndCaptureShenTestimony(view,
+                            approved ? "registration was stamped" : "cannot answer for her",
+                            "m12-family-cost-" + (approved ? "approved" : "unknown") + "-en");
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                    StringAssert.DoesNotContain("坐着船来的", view.Pager.FullText);
+                    StringAssert.DoesNotContain("姜婶：“", view.Pager.FullText);
+                    StringAssert.Contains("不能替她作答", view.Pager.FullText);
+                    Assert.That(view.Pager.FullText.Contains("登记已经盖过印"), Is.EqualTo(approved));
+                    if (priorChoice == 0 || approved)
+                        AssertAndCaptureShenTestimony(view,
+                            approved ? "登记已经盖过印" : "不能替她作答",
+                            "m12-family-cost-" + (approved ? "approved" : "unknown") + "-zh");
+                    Assert.That(values[M01HomecomingResponse.PensionChoiceKey], Is.EqualTo(priorChoice));
+                    Assert.That(values[M02MissingReturnFacts.ApprovalKey], Is.EqualTo(approval));
+                    view.Pager.FinishAll();
+                    view.HearHanAndYiLeiButton.onClick.Invoke();
+                    Assert.That(host.Session.Phase, Is.EqualTo(M12Phase.TruthDisclosureChoice));
+                }
+            }
+            finally
+            {
+                RpgUiLocalization.SetLanguage(language);
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
         [Test]
         public void HostCannotOpenWithoutM11RescuePresenceOrCleanConfirmedKey()
         {

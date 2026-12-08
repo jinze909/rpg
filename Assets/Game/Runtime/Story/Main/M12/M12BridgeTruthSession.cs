@@ -25,6 +25,7 @@ namespace Rpg.Runtime
         public bool ShenLiParticipating { get; }
         public bool LinSuEligible { get; }
         public M02BridgeEvidence PreviouslyObservedEvidence { get; }
+        public bool MissingReturnRegistrationApproved { get; }
         public M12LuConfrontationReply? LuReply { get; private set; }
         public M12StatementFlags StatementsHeard { get; private set; } = M12StatementFlags.None;
         public bool LinSuEchoHeard { get; private set; }
@@ -44,13 +45,15 @@ namespace Rpg.Runtime
             bool m03SecrecyPromised,
             bool shenLiParticipating,
             bool linSuEligible,
-            M02BridgeEvidence previouslyObservedEvidence)
+            M02BridgeEvidence previouslyObservedEvidence,
+            bool missingReturnRegistrationApproved)
         {
             M03PriorConfession = m03PriorConfession;
             M03SecrecyPromised = m03PriorConfession && m03SecrecyPromised;
             ShenLiParticipating = shenLiParticipating;
             LinSuEligible = linSuEligible;
             PreviouslyObservedEvidence = previouslyObservedEvidence;
+            MissingReturnRegistrationApproved = missingReturnRegistrationApproved;
         }
 
         public static bool TryCreateFromSavedFacts(
@@ -75,12 +78,19 @@ namespace Rpg.Runtime
                 return false;
 
             M02BridgeEvidenceFacts.TryRead(getInt, out M02BridgeEvidence observed);
+            // A historical request is not a stamp; only the eligible saved M01
+            // decision together with M02 approval proves registration was changed.
+            int pensionChoice = getInt(M01HomecomingResponse.PensionChoiceKey);
+            bool eligible = pensionChoice == (int)M01PensionChoice.RequestMissingReturnReview + 1 ||
+                pensionChoice == (int)M01PensionChoice.LeaveWithoutDecision + 1;
+            bool approved = eligible && M02MissingReturnFacts.TryReadApproved(getInt, out bool stamped) && stamped;
             session = new M12BridgeTruthSession(
                 m03PriorConfession,
                 m03SecrecyPromised,
                 shenLiParticipating,
                 rc01Completed && linSuPresent,
-                observed);
+                observed,
+                approved);
             return true;
         }
 

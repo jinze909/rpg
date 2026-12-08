@@ -203,7 +203,7 @@ namespace Rpg.Runtime
                             ? Statement(lastStatement, zh)
                             : LuJunAnswer(zh) + CampEvening(zh);
 
-                    ShowChoice(0, zh ? "“姜婶，您怎么想？”" : "\"Aunt Jiang, what do you think?\"",
+                    ShowChoice(0, zh ? "核对姜婶家的抚恤账" : "Review Aunt Jiang's pension account",
                         (session.StatementsHeard & M12StatementFlags.JiangShenHeard) == 0);
                     ShowChoice(1, zh ? "问韩峤和伊蕾" : "Ask Han Qiao and Yi Lei",
                         (session.StatementsHeard & M12StatementFlags.HanAndYiLeiHeard) == 0);
@@ -328,9 +328,17 @@ namespace Rpg.Runtime
             switch (statement)
             {
                 case M12StatementFlags.JiangShenHeard:
-                    return zh
-                        ? "姜婶是坐着船来的。她不常出远门，一路晕船，脸色还没缓过来。出门前，她把小豆托给了邻居。\n她把手放在膝盖上，手指绞着围裙的边。\n姜婶：“我不是怕钱。我是怕小豆长大了问我，她的英雄是谁。我得有一句话能答。”"
-                        : "Aunt Jiang came by boat. She rarely travels, she was seasick the whole way, and the color still hasn't come back to her face. Before she left, she put Xiaodou in a neighbor's care.\nHer hands rest on her knees, twisting the hem of her apron.\nAunt Jiang: \"It isn't the money I'm afraid of. I'm afraid that when Xiaodou grows up, she'll ask me who her hero was. I need to have an answer.\"";
+                    // The current session cannot prove her attendance or the delivery
+                    // of a letter. Use the authored no-testimony fallback. Retain the
+                    // historical statement bit as the family-cost review checkpoint.
+                    return (zh
+                        ? "你想起姜婶家的抚恤账。没有她今晚亲口说的话，也没有送到手里的家书，你不能替她作答。\\n"
+                        : "You think of Aunt Jiang's pension account. You have neither her words from tonight nor a delivered letter, and cannot answer for her.\\n") +
+                        (session.MissingReturnRegistrationApproved
+                            ? (zh ? "失踪归还的登记已经盖过印，核账须沿用那次登记，不能从头再来。"
+                                  : "The missing-return registration was stamped. Any review must honor that registration, not start over.")
+                            : (zh ? "若公开真相，家属还得面对旧碑与抚恤账。没有办妥的手续不能当作已经批准。"
+                                  : "If the truth is published, families must face the old memorial and pension accounts. An unfinished procedure cannot be treated as approved."));
                 case M12StatementFlags.HanAndYiLeiHeard:
                     return (m10HanExposedPublicly()
                             ? (zh ? "韩峤已经没有官职了。今天他坐在这里，是那份战报的签字人。\n"
