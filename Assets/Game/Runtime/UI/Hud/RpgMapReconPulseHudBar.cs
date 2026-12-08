@@ -532,9 +532,11 @@ namespace Rpg.Runtime
             rect.anchorMax = anchorMax;
             rect.offsetMin = Vector2.zero;
             rect.offsetMax = Vector2.zero;
-            go.GetComponent<Image>().color = new Color(0.18f, 0.36f, 0.44f, 0.95f);
+            var image = go.GetComponent<Image>();
+            image.color = new Color(0.18f, 0.36f, 0.44f, 0.95f);
 
             var btn = go.GetComponent<Button>();
+            btn.targetGraphic = image;
             btn.interactable = true;
             if (onClick != null)
             {

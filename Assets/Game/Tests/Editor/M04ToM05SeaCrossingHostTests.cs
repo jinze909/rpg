@@ -338,7 +338,14 @@ namespace Rpg.Tests.Editor
             var values = new Dictionary<string, int>();
             SeedVerifiedReadyManifest(values);
             Func<string, int> read = Reader(values);
-            Action<string, int> write = Writer(values);
+            Action<string, int> rawWrite = Writer(values);
+            int writesOfConfirmation = 0;
+            void Write(string key, int value)
+            {
+                rawWrite(key, value);
+                if (key == M05LandingFacts.ConfirmedKey && value == 1 && ++writesOfConfirmation == 1)
+                    throw new InvalidOperationException("Landing save acknowledgement lost.");
+            }
             M04ToM05SeaCrossingHost host = null;
             int sceneOpenCalls = 0, completions = 0, fogFailures = 0;
             M05LandingReport? sceneLanding = null;
@@ -355,7 +362,7 @@ namespace Rpg.Tests.Editor
             try
             {
                 Assert.That(M04ToM05SeaCrossingHost.TryOpenWithInteractiveLandingObservation(
-                    root.transform, ClearFogLeg, read, write,
+                    root.transform, ClearFogLeg, read, Write,
                     _ => completions++, _ => fogFailures++, openWalkableHarbor, out host), Is.True);
                 Assert.That(host.Stage, Is.EqualTo(M04ToM05SeaCrossingStage.CastOff));
                 Assert.That(sceneOpenCalls, Is.Zero);
@@ -380,7 +387,14 @@ namespace Rpg.Tests.Editor
                 observation.BerthPlusButton.onClick.Invoke();
                 Assert.That(observation.CanConfirm, Is.True);
 
+                Assert.Throws<InvalidOperationException>(() => observation.ConfirmButton.onClick.Invoke());
+                Assert.That(writesOfConfirmation, Is.EqualTo(1));
+                Assert.That(read(M05LandingFacts.ConfirmedKey), Is.EqualTo(1));
+                Assert.That(sceneOpenCalls, Is.Zero);
+                Assert.That(observation.ConfirmButton.interactable, Is.True);
                 observation.ConfirmButton.onClick.Invoke();
+                Assert.That(writesOfConfirmation, Is.EqualTo(1),
+                    "A retry after an acknowledged-by-store save must not rewrite confirmation.");
 
                 Assert.That(host.Stage, Is.EqualTo(M04ToM05SeaCrossingStage.OuterHarbor));
                 Assert.That(host.LandingObservationView, Is.Null);
@@ -394,6 +408,73 @@ namespace Rpg.Tests.Editor
                 Assert.That(sceneLanding.Value.ReceiverMet, Is.True);
                 Assert.That(completions, Is.Zero);
                 Assert.That(fogFailures, Is.Zero);
+            }
+            finally
+            {
+                host?.Dispose();
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
+        public void LandingConfirmCannotPublishOldPayloadAfterSailingRestartsDuringCrewWrite()
+        {
+            var root = new GameObject("M04 P0 landing replaced during observed crew write");
+            var values = new Dictionary<string, int>();
+            SeedVerifiedReadyManifest(values);
+            Func<string, int> read = Reader(values);
+            Action<string, int> rawWrite = Writer(values);
+            M04ToM05SeaCrossingHost host = null;
+            Dictionary<string, int> replacement = null;
+            int sceneOpenCalls = 0;
+            int oldWritesAfterReplacement = 0;
+
+            void Write(string key, int value)
+            {
+                if (replacement != null)
+                    oldWritesAfterReplacement++;
+                rawWrite(key, value);
+                if (key != M05LandingFacts.CrewArrivedKey || value == 0 || replacement != null)
+                    return;
+
+                // The first nonfinal public payload write reaches the
+                // store, then the save owner initializes a replacement
+                // voyage before control returns to the old button.
+                Assert.That(M05LandingFacts.TryResetForNewVisit(rawWrite), Is.True);
+                rawWrite(M04DepartureFacts.SailingSequenceKey,
+                    read(M04DepartureFacts.SailingSequenceKey) + 1);
+                replacement = new Dictionary<string, int>(values);
+            }
+
+            try
+            {
+                Assert.That(M04ToM05SeaCrossingHost.TryOpenWithInteractiveLandingObservation(
+                    root.transform, ClearFogLeg, read, Write,
+                    _ => Assert.Fail("The old observation cannot complete M05."),
+                    _ => Assert.Fail("The verified crossing did not fail."),
+                    () => { sceneOpenCalls++; return true; }, out host), Is.True);
+                host.CastOffView.CastOffButton.onClick.Invoke();
+                host.FogHost.View.HoldButton.onClick.Invoke();
+                host.FogHost.View.ContinueButton.onClick.Invoke();
+                var oldView = host.LandingObservationView;
+                Assert.That(oldView, Is.Not.Null);
+                oldView.CrewPlusButton.onClick.Invoke();
+                oldView.TenderButton.onClick.Invoke();
+                oldView.ReceiverButton.onClick.Invoke();
+                oldView.BerthPlusButton.onClick.Invoke();
+                Assert.That(oldView.ConfirmButton.interactable, Is.True);
+
+                var stale = Assert.Throws<InvalidOperationException>(() =>
+                    oldView.ConfirmButton.onClick.Invoke());
+
+                Assert.That(replacement, Is.Not.Null);
+                Assert.That(oldWritesAfterReplacement, Is.Zero);
+                Assert.That(values, Is.EquivalentTo(replacement));
+                Assert.That(read(M05LandingFacts.ConfirmedKey), Is.Zero);
+                Assert.That(sceneOpenCalls, Is.Zero);
+                Assert.That(host.Stage, Is.EqualTo(M04ToM05SeaCrossingStage.LandingObservation));
+                Assert.That(host.OuterHarborHost, Is.Null);
+                Assert.That(stale.Message, Does.Contain("previous sailing"));
             }
             finally
             {
