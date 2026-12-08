@@ -207,6 +207,11 @@ namespace Rpg.Runtime
                 yield break;
             }
             yield return new WaitForEndOfFrame();
+            if (!TryRecordNativeWorldProjection(trial.TrialCamera, "exploration"))
+            {
+                Fail("The actual portrait exploration camera has no valid screen projection.");
+                yield break;
+            }
             Capture(Path.ChangeExtension(screenshot, "explore.png"));
             events.SetSelectedGameObject(null);
 
@@ -304,6 +309,11 @@ namespace Rpg.Runtime
                 Fail("The battle commands are too far below the windowboxed trial.");
                 yield break;
             }
+            if (!TryRecordNativeWorldProjection(trial.TrialCamera, "battle"))
+            {
+                Fail("The actual portrait battle camera has no valid screen projection.");
+                yield break;
+            }
             Capture(screenshot);
             Debug.Log("RPG_PORTRAIT_HUD_VALIDATED");
             Application.Quit(0);
@@ -393,6 +403,33 @@ namespace Rpg.Runtime
             // requiring the commands in the top half of the lower black bar.
             float worldBottom = (Height - RpgCameraRig.ReferenceHeight) * 0.5f;
             return center.y > worldBottom * 0.5f && center.y < worldBottom;
+        }
+
+        // Capture projection diagnostics from the real standalone window at
+        // end of frame, without assigning a RenderTexture or changing the camera.
+        // WorldToScreenPoint can describe an intermediate projection rather
+        // than URP's final blit; compare these values with the native PNG
+        // captured immediately afterward, not with a forced aspect ratio.
+        private static bool TryRecordNativeWorldProjection(Camera camera, string stage)
+        {
+            if (camera == null || !camera.isActiveAndEnabled ||
+                !camera.orthographic || camera.targetTexture != null)
+                return false;
+
+            Rect viewport = camera.pixelRect;
+            Vector3 origin = camera.transform.position + camera.transform.forward * 10f;
+            Vector3 center = camera.WorldToScreenPoint(origin);
+            Vector3 horizontal = camera.WorldToScreenPoint(origin + camera.transform.right);
+            Vector3 vertical = camera.WorldToScreenPoint(origin + camera.transform.up);
+            float xPixels = Vector2.Distance((Vector2)center, (Vector2)horizontal);
+            float yPixels = Vector2.Distance((Vector2)center, (Vector2)vertical);
+            float ratio = xPixels / yPixels;
+            Debug.Log(FormattableString.Invariant(
+                $"RPG_PORTRAIT_WORLD_PROJECTION stage={stage} screen={Screen.width}x{Screen.height} viewport={viewport.x:F2},{viewport.y:F2},{viewport.width:F2},{viewport.height:F2} aspect={camera.aspect:F5} ortho={camera.orthographicSize:F5} xPixelsPerUnit={xPixels:F5} yPixelsPerUnit={yPixels:F5} ratio={ratio:F5}"));
+            return viewport.width > 0f && viewport.height > 0f &&
+                center.z > 0f && xPixels > 0f && yPixels > 0f &&
+                ratio > 0f && !float.IsInfinity(ratio) &&
+                !float.IsInfinity(xPixels) && !float.IsInfinity(yPixels);
         }
 
         private static float SampleTitleSkyRed()
