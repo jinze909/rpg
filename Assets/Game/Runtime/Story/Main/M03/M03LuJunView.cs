@@ -287,10 +287,20 @@ namespace Rpg.Runtime
             {
                 // The roll call has no choice rows: use that space for readable
                 // fixed-size dialogue instead of shrinking long CJK copy to 10 pt.
-                dialogue.resizeTextForBestFit = !atRollCall;
-                dialogue.rectTransform.sizeDelta = new Vector2(690f, atRollCall ? 240f : 151f);
-                dialogue.rectTransform.anchoredPosition = new Vector2(72f, atRollCall ? 61.5f : 106f);
-                dialogue.alignment = atRollCall ? TextAnchor.UpperLeft : TextAnchor.MiddleLeft;
+                bool atConfession = encounter.Stage == M03LuJunStage.RespondingToConfession;
+                // The three confession answers leave room below the original
+                // card. Move them down and give the long account more height,
+                // rather than forcing the entire speech into tiny best-fit text.
+                dialogue.resizeTextForBestFit = !atRollCall && !atConfession;
+                float textHeight = atRollCall ? 240f : atConfession ? 314f : 151f;
+                dialogue.rectTransform.sizeDelta = new Vector2(atConfession ? 716f : 690f, textHeight);
+                dialogue.rectTransform.anchoredPosition = new Vector2(atConfession ? 78f : 72f,
+                    181.5f - textHeight / 2f);
+                dialogue.alignment = atRollCall || atConfession ? TextAnchor.UpperLeft : TextAnchor.MiddleLeft;
+                dialogue.fontSize = atConfession ? ChooseConfessionBodySize() : 19;
+                for (int i = 0; i < choices.Length; i++)
+                    ((RectTransform)choices[i].transform).anchoredPosition =
+                        new Vector2(0f, atConfession ? -160f - i * 41f : -29f - i * 42f);
                 advance.gameObject.SetActive(atRollCall);
                 informantLabel.font = font;
                 informantLabel.text = chinese ? "询问矿区线人" : "Ask the miner informant";
@@ -309,6 +319,24 @@ namespace Rpg.Runtime
             }
             if (!delivered)
                 RpgInputAdapter.KeepDialogFocus(canvasObject.transform, PreferredFocusTarget);
+        }
+
+        private int ChooseConfessionBodySize()
+        {
+            // Measure the whole paragraph in the actual card, not a best-fit
+            // mesh that is allowed to silently stop drawing at its lower edge.
+            var settings = dialogue.GetGenerationSettings(dialogue.rectTransform.rect.size);
+            settings.verticalOverflow = VerticalWrapMode.Overflow;
+            settings.scaleFactor = 1f;
+            var generator = new TextGenerator();
+            for (int size = 19; size > 16; size--)
+            {
+                settings.fontSize = size;
+                if (generator.GetPreferredHeight(dialogue.text, settings) <=
+                    dialogue.rectTransform.rect.height + 0.5f)
+                    return size;
+            }
+            return 16;
         }
 
         // The dialogue box keeps the bottom band: text on the left, the
