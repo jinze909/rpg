@@ -362,11 +362,13 @@ namespace Rpg.Runtime
         // Use the actual UGUI navigation graph for D-pad and keyboard arrows:
         // Language row (top) -> Begin the story (menu) -> Sound (bottom),
         // wrapping at the ends; Left/Right walk the top utility row. Every
-        // target is a visible title button: no hidden or developer-only
-        // Selectable is ever reachable. Automatic spatial navigation could
-        // skip the small settings controls on narrow layouts.
+        // target is an available title button: disabled checkpoint entries
+        // are skipped rather than silently gaining focus. Automatic spatial
+        // navigation could skip the small settings controls on narrow layouts.
         private void ConfigureEntrySettingsNavigation(bool ultrawide)
         {
+            var save = Focusable(saveCheckpointButton) ? saveCheckpointButton : null;
+            var load = Focusable(loadCheckpointButton) ? loadCheckpointButton : null;
             if (ultrawide)
             {
                 // Match the two-column layout: story on the left, language,
@@ -388,19 +390,19 @@ namespace Rpg.Runtime
                     mode = Navigation.Mode.Explicit,
                     selectOnLeft = prologueButton,
                     selectOnUp = languageButton,
-                    selectOnDown = saveCheckpointButton
+                    selectOnDown = save ?? load
                 };
                 saveCheckpointButton.navigation = new Navigation
                 {
                     mode = Navigation.Mode.Explicit,
                     selectOnLeft = prologueButton,
-                    selectOnRight = loadCheckpointButton,
+                    selectOnRight = load,
                     selectOnUp = sfxButton
                 };
                 loadCheckpointButton.navigation = new Navigation
                 {
                     mode = Navigation.Mode.Explicit,
-                    selectOnLeft = saveCheckpointButton,
+                    selectOnLeft = save ?? prologueButton,
                     selectOnUp = sfxButton
                 };
                 return;
@@ -423,13 +425,13 @@ namespace Rpg.Runtime
                 mode = Navigation.Mode.Explicit,
                 selectOnUp = sfxButton,
                 selectOnDown = prologueButton,
-                selectOnLeft = saveCheckpointButton,
-                selectOnRight = loadCheckpointButton
+                selectOnLeft = save ?? load,
+                selectOnRight = load ?? save
             };
             saveCheckpointButton.navigation = new Navigation
             {
                 mode = Navigation.Mode.Explicit,
-                selectOnLeft = loadCheckpointButton,
+                selectOnLeft = load ?? languageButton,
                 selectOnRight = languageButton,
                 selectOnUp = sfxButton,
                 selectOnDown = prologueButton
@@ -438,7 +440,7 @@ namespace Rpg.Runtime
             {
                 mode = Navigation.Mode.Explicit,
                 selectOnLeft = languageButton,
-                selectOnRight = saveCheckpointButton,
+                selectOnRight = save ?? languageButton,
                 selectOnUp = sfxButton,
                 selectOnDown = prologueButton
             };
@@ -446,6 +448,34 @@ namespace Rpg.Runtime
             // ColorTint selection, so focus is visible on each target.
         }
 
+
+        private static bool Focusable(Button button) =>
+            button != null && button.IsActive() && button.IsInteractable();
+
+        private void SetCheckpointAvailability(bool canSave, bool canLoad)
+        {
+            // uGUI clears a currently selected button when it is disabled,
+            // so remember the exact selection before touching interactability.
+            var events = EventSystem.current;
+            GameObject selected = events == null ? null : events.currentSelectedGameObject;
+            bool retiringSave = !canSave && selected == saveCheckpointButton.gameObject;
+            bool retiringLoad = !canLoad && selected == loadCheckpointButton.gameObject;
+            bool changed = saveCheckpointButton.interactable != canSave ||
+                loadCheckpointButton.interactable != canLoad;
+            saveCheckpointButton.interactable = canSave;
+            loadCheckpointButton.interactable = canLoad;
+            if (changed)
+                ConfigureEntrySettingsNavigation(layoutAspect >= 2.55f);
+
+            if ((!retiringSave && !retiringLoad) || !IsTitleMenuVisible ||
+                events == null || events != EventSystem.current || events.alreadySelecting ||
+                (events.currentSelectedGameObject != null && events.currentSelectedGameObject != selected))
+                return;
+
+            Button fallback = retiringLoad && Focusable(saveCheckpointButton) ? saveCheckpointButton : prologueButton;
+            if (Focusable(fallback))
+                events.SetSelectedGameObject(fallback.gameObject);
+        }
 
         private bool CheckpointReady =>
             entryCanvas != null && entryCanvas.isActiveAndEnabled && trialLoad == null &&
@@ -487,8 +517,7 @@ namespace Rpg.Runtime
                     ready = false;
                 }
             }
-            saveCheckpointButton.interactable = ready;
-            loadCheckpointButton.interactable = ready && exists;
+            SetCheckpointAvailability(ready, ready && exists);
             bool zh = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
             var font = RpgUiLocalization.PresentationFont(englishFont);
             saveCheckpointText.font = loadCheckpointText.font = font;
