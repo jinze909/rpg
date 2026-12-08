@@ -194,6 +194,14 @@ namespace Rpg.Runtime
             {
                 if (!StillOwnsSettlement())
                     throw new SettlementRetiredException();
+                // Payload writes may synchronously change the live ceremony.
+                // Revalidate the authority before publishing the final marker;
+                // partial payloads remain retryable by the original session.
+                if (key == M15FinalRollCallFacts.ConfirmedKey &&
+                    (!ceremonyReady() ||
+                     !LiveCeremonyEvidenceMatchesSession(submittingSession) ||
+                     !StillOwnsSettlement()))
+                    throw new SettlementRetiredException();
                 setInt(key, value);
                 if (!StillOwnsSettlement())
                     throw new SettlementRetiredException();
