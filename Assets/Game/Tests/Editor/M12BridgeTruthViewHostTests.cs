@@ -358,6 +358,10 @@ namespace Rpg.Tests.Editor
                 {
                     RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                     Assert.That(view.Body.text, Does.Contain("families who ask can consult"));
+                    StringAssert.Contains("Yi Lei\'s presence and authority to hold the records are not established", view.Pager.FullText);
+                    StringAssert.Contains("Once the transfer is complete", view.Pager.FullText);
+                    StringAssert.DoesNotContain("Yi Lei:", view.Pager.FullText);
+                    StringAssert.DoesNotContain("come to me for safekeeping", view.Pager.FullText);
                     Assert.That(view.Body.text, Does.Contain("existing relief reviews continue"));
                     Assert.That(view.Body.text, Does.Contain("cannot be revoked"));
                     StringAssert.DoesNotContain("would break that promise", view.Pager.FullText,
@@ -367,16 +371,22 @@ namespace Rpg.Tests.Editor
                     Assert.That(view.SealTruthButton.GetComponentInChildren<UnityEngine.UI.Text>().text,
                         Is.EqualTo("Seal undisclosed material"));
                     AssertAndCaptureDisclosureFooter(view, "m12-disclosure-footer-en");
+                    AssertAndCaptureShenTestimony(view, "custodian with authority", "m12-custody-pending-en");
                     view.Pager.FinishAll();
                     EchoWellSmokeHost.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(), "m12-bridge-disclosure-choice-context-en");
                     RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                     Assert.That(view.Body.text, Does.Contain("只收存未披露的材料"));
+                    StringAssert.Contains("伊蕾是否在场、是否仍有保管权限，眼下没有核实", view.Pager.FullText);
+                    StringAssert.Contains("移交办妥后", view.Pager.FullText);
+                    StringAssert.DoesNotContain("伊蕾：“", view.Pager.FullText);
+                    StringAssert.DoesNotContain("交给我保管", view.Pager.FullText);
                     StringAssert.DoesNotContain("改变当初的承诺", view.Pager.FullText);
                     Assert.That(view.PublishTruthButton.GetComponentInChildren<UnityEngine.UI.Text>().text,
                         Is.EqualTo("公开已核实的材料"));
                     Assert.That(view.SealTruthButton.GetComponentInChildren<UnityEngine.UI.Text>().text,
                         Is.EqualTo("封存未公开的材料"));
                     AssertAndCaptureDisclosureFooter(view, "m12-disclosure-footer-zh");
+                    AssertAndCaptureShenTestimony(view, "有权保管的监察方", "m12-custody-pending-zh");
                     view.Pager.FinishAll();
                     EchoWellSmokeHost.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(), "m12-bridge-disclosure-choice-context");
                 }
