@@ -131,10 +131,10 @@ namespace Rpg.Runtime
                 new Vector2(0f, 108f), new Vector2(842f, 30f), ink);
             heading.alignment = TextAnchor.MiddleLeft;
 
-            // Extend the source rectangle into the unused gap above choices.
-            // Reserving the footer leaves the original 104-unit reading area.
+            // Keep the top at y=90 and the bottom at y=-22, at least 40 units
+            // above the choices. The shorter page wraps instead of shrinking.
             body = RpgUiTheme.CreateLabel(panel, 18,
-                new Vector2(0f, 22f), new Vector2(842f, 136f), ink);
+                new Vector2(0f, 34f), new Vector2(842f, 112f), ink);
             body.alignment = TextAnchor.UpperLeft;
             body.horizontalOverflow = HorizontalWrapMode.Wrap;
 
