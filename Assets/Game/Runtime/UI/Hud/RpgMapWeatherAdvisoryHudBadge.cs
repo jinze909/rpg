@@ -16,6 +16,7 @@ namespace Rpg.Runtime
         private readonly RpgMapSceneBootstrapper _bootstrapper;
         private readonly GameObject _rootObject;
         private readonly Image _riskPillImage;
+        private readonly RectTransform _cardRect;
         private readonly Text _riskPillText;
         private readonly Text _advisoryText;
         private readonly Text _ambientForecastText;
@@ -31,6 +32,7 @@ namespace Rpg.Runtime
         private bool _disposed;
 
         public bool IsDisposed => _disposed || _rootObject == null;
+        internal RectTransform PanelRect => _cardRect;
         public RpgMapTravelRiskLevel LastRiskLevel => _lastRiskLevel;
         public bool LastRecommendCampfireRest => _lastRecommendCampfireRest;
         public RpgMapWorldWeatherDigest LastWorldDigest
@@ -81,6 +83,7 @@ namespace Rpg.Runtime
                 new Vector2(-16f, 16f), new Vector2(440f, 118f),
                 new Color(0.07f, 0.09f, 0.13f, 0.88f));
 
+            _cardRect = (RectTransform)card.transform;
             GameObject pill = CreateBox(
                 card.transform,
                 "RiskPill",

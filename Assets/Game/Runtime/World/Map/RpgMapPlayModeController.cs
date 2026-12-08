@@ -38,6 +38,11 @@ namespace Rpg.Runtime
         internal static readonly ProfilerMarker RefreshExplorationHudMarker =
             new ProfilerMarker("Rpg.RpgMapPlayModeController.RefreshExplorationHud");
 
+        private static readonly Vector2 HudReferenceResolution = new Vector2(1280f, 720f);
+        private const float BottomHudMargin = 16f;
+        private const float BottomHudGap = 8f;
+        private const float AutoSaveNoticeBottom = 90f;
+
         [SerializeField] private RpgWorldMapId initialMapId = RpgWorldMapId.EchoWell;
         [SerializeField] private bool autoInitializeOnStart = true;
 
@@ -52,6 +57,7 @@ namespace Rpg.Runtime
         private RpgMapFieldSupplyHotbarHud _supplyHotbarHud;
         private CanvasGroup _supplyHotbarInputGroup;
         private GameObject _autoSaveNoticeRoot;
+        private RectTransform _autoSaveNoticePanel;
         private Text _autoSaveNoticeLabel;
         private float _autoSaveNoticeUntil;
         private bool _autoSaveNoticeSucceeded;
@@ -194,16 +200,7 @@ namespace Rpg.Runtime
                 _bootstrapper.CreateFieldSupplyUseService(),
                 () => _elapsedPlaySeconds,
                 canReceiveWorldInput: () => IsInitialized && _allowWorldHudInput && !_menuRouter.HasAnyModalOpen);
-            // Reserve the bottom row for recon, weather and transient world toasts.
-            // Position the hotbar above that row when composing the live world HUD.
-            var supplyPanel = _uiRoot.transform.Find("MapFieldSupplyHotbarHud/SupplyHotbarPanel") as RectTransform;
-            if (supplyPanel != null)
-            {
-                _supplyHotbarInputGroup = supplyPanel.gameObject.AddComponent<CanvasGroup>();
-                supplyPanel.anchoredPosition = new Vector2(0f, 142f);
-                // Font and text sizing belong to the hotbar itself. Composition
-                // only owns the panel position and the world-input lock.
-            }
+            _supplyHotbarInputGroup = _supplyHotbarHud.PanelRect.gameObject.AddComponent<CanvasGroup>();
             _elapsedPlaySeconds = 0f;
 
             // The standalone world owns only its own input setup; never add a
@@ -221,6 +218,7 @@ namespace Rpg.Runtime
             }
 
             AttachAutoSaveNotice();
+            LayoutBottomHudForViewportAspect(CurrentViewportAspect());
             _lastAutoSaveStatusZh = string.Empty;
             _lastDangerVictoryBannerZh = string.Empty;
             _allowWorldHudInput = true;
@@ -372,10 +370,63 @@ namespace Rpg.Runtime
                 _quickMenuDockHud?.RefreshActiveHighlight();
                 _weatherAdvisoryHud?.Refresh(_elapsedPlaySeconds);
                 _supplyHotbarHud?.Refresh(_elapsedPlaySeconds);
+                LayoutBottomHudForViewportAspect(CurrentViewportAspect());
                 RefreshAutoSaveNotice();
             }
             return mods;
         }
+
+        // These overlay canvases share the same Expand reference, so their
+        // horizontal extents can be compared directly in logical screen units.
+        public void LayoutBottomHudForViewportAspect(float aspect)
+        {
+            RectTransform supply = _supplyHotbarHud?.PanelRect;
+            RectTransform recon = _reconPulseHud?.PanelRect;
+            RectTransform weather = _weatherAdvisoryHud?.PanelRect;
+            if (supply == null || recon == null || weather == null || _autoSaveNoticePanel == null ||
+                aspect <= 0f || float.IsNaN(aspect) || float.IsInfinity(aspect))
+                return;
+
+            _supplyHotbarHud.LayoutForViewportAspect(aspect);
+            float width = RpgUiTheme.LogicalCanvasSize(aspect, HudReferenceResolution).x;
+            float supplyLeft = (width - supply.sizeDelta.x) * 0.5f;
+            float supplyRight = width - supplyLeft;
+            float reconRight = recon.anchoredPosition.x + recon.sizeDelta.x;
+            float weatherLeft = width + weather.anchoredPosition.x - weather.sizeDelta.x;
+            bool overlapsRecon = supplyLeft < reconRight + BottomHudGap;
+            bool overlapsWeather = supplyRight > weatherLeft - BottomHudGap;
+
+            // When the center gap is wide enough, use the actual bottom edge.
+            // Otherwise stack above the side cards that share the same space.
+            float liftNotices = 0f;
+            float supplyBottom = BottomHudMargin;
+            if (overlapsRecon || overlapsWeather)
+            {
+                float sideTop = Mathf.Max(
+                    overlapsRecon ? recon.anchoredPosition.y + recon.sizeDelta.y : 0f,
+                    overlapsWeather ? weather.anchoredPosition.y + weather.sizeDelta.y : 0f);
+                float noticeTop = AutoSaveNoticeBottom + _autoSaveNoticePanel.sizeDelta.y;
+                supplyBottom = Mathf.Max(sideTop, noticeTop) + BottomHudGap;
+            }
+            else
+            {
+                liftNotices = supply.sizeDelta.y + BottomHudGap;
+            }
+
+            SetBottomPosition(supply, supplyBottom);
+            _bootstrapper.StatusHud.SetToastLift(liftNotices);
+            SetBottomPosition(_autoSaveNoticePanel, AutoSaveNoticeBottom + liftNotices);
+        }
+
+        private static void SetBottomPosition(RectTransform panel, float y)
+        {
+            var position = new Vector2(0f, y);
+            if (panel.anchoredPosition != position)
+                panel.anchoredPosition = position;
+        }
+
+        private static float CurrentViewportAspect() =>
+            (float)Mathf.Max(1, Screen.width) / Mathf.Max(1, Screen.height);
 
         private void AttachAutoSaveNotice()
         {
@@ -384,15 +435,14 @@ namespace Rpg.Runtime
             var canvas = _autoSaveNoticeRoot.GetComponent<Canvas>();
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
             canvas.sortingOrder = 250;
-            RpgUiTheme.FitReferenceArea(_autoSaveNoticeRoot.AddComponent<CanvasScaler>(), new Vector2(1280f, 720f));
+            RpgUiTheme.FitReferenceArea(_autoSaveNoticeRoot.AddComponent<CanvasScaler>(), HudReferenceResolution);
             var backing = RpgUiTheme.CreatePanel(canvas.transform,
                 "Map quick save notice backing", new Vector2(300f, 36f), RpgUiTheme.DialogueBoxColor);
             backing.raycastTarget = false;
-            var rect = backing.rectTransform;
-            rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0f);
-            rect.pivot = new Vector2(0.5f, 0f);
-            // Keep both side cards and the supply hotbar readable during saves.
-            rect.anchoredPosition = new Vector2(0f, 90f);
+            _autoSaveNoticePanel = backing.rectTransform;
+            _autoSaveNoticePanel.anchorMin = _autoSaveNoticePanel.anchorMax = new Vector2(0.5f, 0f);
+            _autoSaveNoticePanel.pivot = new Vector2(0.5f, 0f);
+            SetBottomPosition(_autoSaveNoticePanel, AutoSaveNoticeBottom);
             _autoSaveNoticeLabel = EchoWellView.AddLabel(backing.transform, "", 16,
                 RpgUiTheme.DefaultPaperColor, Vector2.zero, new Vector2(282f, 32f));
             _autoSaveNoticeRoot.SetActive(false);
@@ -447,6 +497,7 @@ namespace Rpg.Runtime
             _campHaven = null;
             _saveSlotManager = null;
             _autoSaveNoticeRoot = null;
+            _autoSaveNoticePanel = null;
             _autoSaveNoticeLabel = null;
 
             if (_uiRoot != null)
