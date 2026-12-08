@@ -1,6 +1,6 @@
 # M1–M11 迁移阶段历史索引（非永久保留的分支）
 
-**本页是 2026-11-10 的历史快照。** M1–M11 的工程贡献均已进入 dev；Issue 状态（2026-12-07 核对：M1/M10/M11 closed，M2–M9 open）、后续增量与剩余验收见[事实核查](MODERNIZATION_VERIFIED_STATUS.md)和 [BACKLOG](../../BACKLOG.md#m1m11-现代化工程已落地部分阶段仍有验收缺口)。下表的分支大多已被自动清理；候选生命周期以[候选分支清理](../../production/workflow.md#候选分支清理)（一个修复 = 一个分支 = 一个 PR）为准，下方“跨轮接力”中与之冲突的旧措辞以该规则为准。
+**本页是 2026-11-10 的历史快照。** M1–M11 的工程贡献均已进入 dev；Issue 状态（2026-12-07 核对：M1/M10/M11 closed，M2–M9 open）、后续增量与剩余验收见[事实核查](MODERNIZATION_VERIFIED_STATUS.md)和 [BACKLOG](../../BACKLOG.md#m1m11-现代化工程已落地部分阶段仍有验收缺口)。下表的分支大多已被自动清理；候选生命周期以候选分支清理（一个修复 = 一个分支 = 一个 PR）为准，下方“跨轮接力”中与之冲突的旧措辞以该规则为准。
 
 **仓库：** `jinze909/rpg` · **集成目标：** `codex/dev` · **唯一主追踪：** [GitHub Issue #2](https://github.com/jinze909/rpg/issues/2) · **技术验收规则：** [MODERN_2D_RPG_STACK.md](MODERN_2D_RPG_STACK.md)
 
@@ -36,8 +36,8 @@
 1. 先读取 `CHATGPT.md`、`AGENTS.md`、`AI2-STATUS.md`、`BACKLOG.md`、本索引及总票 #2；查询 `codex/dev` 与当前阶段的**实时完整 SHA** 和相关 CI。文档列出的 SHA 是历史定位，不是可替代实时核对的事实。
 2. M2→M3→…→M11 只是历史编号，不代表全局优先顺序。若候选之间**确有技术依赖**，下游在上游通过实际 Unity 验证并安全进入 dev 后才能合入；与之无关的故事、玩法或其他迁移候选可独立推进。CI 正运行时不要修改被测 SHA，避免并行运行时权威冲突。
 3. 只续接**尚未合入**的活动候选（含 CI/失败修复）；先确认远端 HEAD，若 dev 前移只能安全整合并重新验证，不强推。**已合入的旧候选永久关闭，不再接受新工作**；阶段或故事尚有后续增量时，从最新 dev 用不同名称新建候选。
-4. M1–M11 不再永久保留阶段分支：候选内容进入 `codex/dev` 后本轮关闭源 PR；分支删除、闲置 PR 关闭与无 PR 分支归档由[自动清理](../../.github/workflows/close-merged-pending.yml)执行，规则见[候选分支清理](../../production/workflow.md#候选分支清理)。不强推。
+4. M1–M11 不再永久保留阶段分支：候选内容进入 `codex/dev` 后本轮关闭源 PR；分支删除、闲置 PR 关闭与无 PR 分支归档由[自动清理](../../.github/workflows/close-merged-pending.yml)执行，规则见候选分支清理。不强推。
 5. 各阶段验收必须记最终候选 SHA、CI Run、真实断言和截图/Artifacts（如适用）、最终合入 SHA 与独立下一步。失败继续修；无法实施的条件阶段在 Issue 中记录实证、理由与可再评估的触发门槛，不伪称已安装。
-6. 充分验证后允许修改 ORK/Makinom 框架、配置和数据，按[统一验证规则](../../production/workflow.md#框架修改与验证)执行；保留 UGUI；零新增付费、零未经授权调度/可见性/计费变更；不强推。不把 Addressables、ECS/DOTS、HDRP 视为 M1–M11 当前迁移任务。
+6. 充分验证后允许修改 ORK/Makinom 框架、配置和数据，按统一验证规则执行；保留 UGUI；零新增付费、零未经授权调度/可见性/计费变更；不强推。不把 Addressables、ECS/DOTS、HDRP 视为 M1–M11 当前迁移任务。
 
 **本索引属于技术依赖与历史接力参考，不是迁移优先级命令或永久分支保留清单。** 用户已授权清理完成的 M1–M11 阶段头；这些阶段与故事增量由当前价值及真实依赖决定执行顺序。既有同 SHA CI 验收要求继续适用；最新状态由 Issue #2、故事卡与 GitHub Actions 决定。
