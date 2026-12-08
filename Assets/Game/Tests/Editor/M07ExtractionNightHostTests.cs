@@ -271,6 +271,101 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void RollCallReplacementDuringFirstRouteWriteRejectsOldPayload()
+        {
+            AssertRollCallReplacementRejectsOldPayload(replaceDuringRead: false);
+        }
+
+        [Test]
+        public void RollCallReplacementDuringConfirmationReadRejectsOldPayload()
+        {
+            AssertRollCallReplacementRejectsOldPayload(replaceDuringRead: true);
+        }
+
+        private static void AssertRollCallReplacementRejectsOldPayload(bool replaceDuringRead)
+        {
+            var root = new GameObject("M07 roll-call callback replaces the arrival");
+            var values = new Dictionary<string, int>();
+            SeedVerifiedM06(values, M06RescuePlan.CargoCover);
+            Func<string, int> rawRead = Reader(values);
+            Action<string, int> rawWrite = (key, value) => values[key] = value;
+            M07ExtractionNightHost host = null;
+            M07ExtractionNightView oldView = null, replacementView = null;
+            Dictionary<string, int> replacementFacts = null;
+            bool armed = false, observeOldWrites = true;
+            int staleWrites = 0;
+            int originalArrival = rawRead(M05LandingFacts.ArrivalSequenceKey);
+            // Identical facts on the read path could otherwise pass the old
+            // session's consistency checks even though this is a new arrival.
+            var replacementPlan = replaceDuringRead ? M06RescuePlan.CargoCover : M06RescuePlan.MinerShutdown;
+
+            void OpenReplacement()
+            {
+                armed = false;
+                Assert.That(ReturnOpeningContinuation.TryResetPreviousOutboundFacts(rawWrite), Is.True);
+                SeedVerifiedM06(values, replacementPlan);
+                Assert.That(rawRead(M05LandingFacts.ArrivalSequenceKey), Is.GreaterThan(originalArrival));
+                oldView.Dispose();
+                Assert.That(host.TryOpen(), Is.True);
+                replacementView = host.ActiveView;
+                Assert.That(replacementView, Is.Not.Null.And.Not.SameAs(oldView));
+                replacementFacts = new Dictionary<string, int>(values);
+            }
+
+            int Read(string key)
+            {
+                int value = rawRead(key);
+                if (armed && replaceDuringRead && key == M07ExtractionFacts.ConfirmedKey)
+                    OpenReplacement();
+                // The retired reader returns its old snapshot to the caller.
+                return value;
+            }
+
+            void Write(string key, int value)
+            {
+                if (observeOldWrites && replacementView != null)
+                    staleWrites++;
+                rawWrite(key, value);
+                if (armed && !replaceDuringRead && key == M07ExtractionFacts.ExecutedRouteKey)
+                    OpenReplacement();
+            }
+
+            try
+            {
+                host = new M07ExtractionNightHost(root.transform, () => true, () => true, Read, Write);
+                Assert.That(host.TryOpen(), Is.True);
+                oldView = host.ActiveView;
+                AdvanceToDockRollCall(oldView);
+                Assert.That(oldView.LiangStayButton.interactable, Is.True);
+
+                armed = true;
+                oldView.LiangStayButton.onClick.Invoke();
+
+                Assert.That(replacementView, Is.Not.Null);
+                Assert.That(staleWrites, Is.Zero, "The old choice must not write into the replacement arrival.");
+                Assert.That(values, Is.EquivalentTo(replacementFacts));
+                Assert.That(rawRead(M07ExtractionFacts.ConfirmedKey), Is.Zero);
+                Assert.That(oldView.Session.Stage, Is.EqualTo(M07ExtractionStage.DockRollCall));
+                Assert.That(host.ActiveView, Is.SameAs(replacementView));
+                Assert.That(replacementView.IsDisposed, Is.False);
+
+                observeOldWrites = false;
+                AdvanceToDockRollCall(replacementView);
+                replacementView.LiangStayButton.onClick.Invoke();
+                Assert.That(host.ActiveView, Is.Null);
+                Assert.That(M07ExtractionFacts.TryRead(rawRead, out M07ExtractionRecord? saved), Is.True);
+                Assert.That(saved.HasValue, Is.True);
+                Assert.That(saved.Value.ExecutedRoute, Is.EqualTo(replaceDuringRead
+                    ? M07ExecutedRoute.CargoCover : M07ExecutedRoute.MinerShutdown));
+            }
+            finally
+            {
+                host?.Dispose();
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
         public void InterruptedWriteAndCommitThenThrowRecoverWithoutDuplicateWrites()
         {
             var root = new GameObject("M07 host retry");
