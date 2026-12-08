@@ -167,10 +167,18 @@ namespace Rpg.Tests.Editor
                         try
                         {
                             RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                            // The spearman cards switch in the same call, not
+                            // on the battle loop's next exchange.
+                            Text cardName = session.Hud.transform
+                                .Find("S00 enemy card 0/S00 enemy card 0 name").GetComponent<Text>();
+                            Assert.That(cardName.text, Does.StartWith(string.Format(
+                                RpgUiLocalization.Get("s00.tutorial.card.enemy", RpgUiLocalization.Chinese), 1)));
                             yield return null;
                             yield return null;
                             Assert.That(session.Readout.text, Is.EqualTo(
                                 RpgUiLocalization.Get("s00.tutorial.hint.t2", RpgUiLocalization.Chinese)));
+                            Assert.That(cardName.text, Does.StartWith(string.Format(
+                                RpgUiLocalization.Get("s00.tutorial.card.enemy", RpgUiLocalization.Chinese), 1)));
                         }
                         finally
                         {

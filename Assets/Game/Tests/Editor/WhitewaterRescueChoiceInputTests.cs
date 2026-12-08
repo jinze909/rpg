@@ -2054,6 +2054,25 @@ namespace Rpg.Tests.Editor
             Assert.That(EventSystem.current.currentSelectedGameObject, Is.SameAs(retry.gameObject));
             Assert.That(attack.gameObject.activeSelf || shield.gameObject.activeSelf || steady.gameObject.activeSelf,
                 Is.False, "Battle commands leave the list while Retry is offered.");
+            // The battle loop has stopped presenting the exchange. A language
+            // switch must still re-render the cards and the help line in the
+            // same call, before any frame (or screenshot) can show them stale.
+            Text heroLabel = hud.transform.Find("S00 hero health").GetComponentInChildren<Text>();
+            Text help = hud.transform.Find("S00 battle command hint").GetComponent<Text>();
+            RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+            Assert.That(CardName(0).text, Does.StartWith("矛兵1"), "Cards re-localize after a defeat.");
+            Assert.That(CardName(1).text, Does.StartWith("矛兵2"));
+            Assert.That(CardIntent(0).text, Is.EqualTo(RpgUiLocalization.Get("s00.tutorial.intent.down",
+                RpgUiLocalization.Chinese)));
+            Assert.That(heroLabel.text, Does.StartWith("你"));
+            Assert.That(help.text, Is.EqualTo(RpgUiLocalization.Get("s00.tutorial.help.retry",
+                RpgUiLocalization.Chinese)), "The help line follows the language at once.");
+            RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+            Assert.That(CardName(0).text, Does.StartWith("Spear 1"));
+            Assert.That(CardIntent(0).text, Is.EqualTo("Down"));
+            Assert.That(heroLabel.text, Does.StartWith("YOU"));
+            Assert.That(help.text, Is.EqualTo(RpgUiLocalization.Get("s00.tutorial.help.retry",
+                RpgUiLocalization.English)));
             yield return CaptureBridgeBattleInBothLanguages(stage, bridge, hud, "s00-tutorial-defeat-retry");
             yield return SubmitTutorialCommand(input, pad, retry, false);
             yield return WaitForTutorialCommand(() => defence.CanSteady, "T4 after retry");
