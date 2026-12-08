@@ -151,7 +151,13 @@ namespace Rpg.Tests.Editor
                 if (!attempted)
                 {
                     attempted = true;
-                    Assert.That(session.TryReopenCivilianExitVerification(), Is.False);
+                    // The reopen operation is deliberately host-internal.
+                    // Exercise it without widening the runtime API for tests.
+                    var reopen = typeof(M14FinalPassageSession).GetMethod(
+                        "TryReopenCivilianExitVerification",
+                        System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+                    Assert.That(reopen, Is.Not.Null);
+                    Assert.That(reopen.Invoke(session, null), Is.EqualTo(false));
                     Assert.That(session.TryVerifyCivilianExit(1, 0, 0), Is.False);
                     Assert.That(session.TrySettleAyuanAndCommit(M14AyuanOutcome.Lost, read, nestedWrite), Is.False);
                     Assert.That(session.TrySettleAyuanAndCommit(M14AyuanOutcome.Safe, read, nestedWrite), Is.False);
