@@ -38,6 +38,7 @@ namespace Rpg.Runtime
         private Vector2 lastValidPlayerTile;
         private bool hasValidPlayerTile;
         private bool overviewMode;
+        private bool portraitCompass;
         private bool disposed;
 
         public GameObject RootObject => rootObject;
@@ -153,6 +154,7 @@ namespace Rpg.Runtime
                 compassText.alignment = TextAnchor.UpperRight;
                 compassText.color = new Color(0.95f, 0.93f, 0.86f, 1f);
 
+                ApplyLiveCompassLayout();
                 RefreshLandmarkPins();
             }
             catch
@@ -212,8 +214,32 @@ namespace Rpg.Runtime
             if (IsDisposed || !IsFinite(playerTile))
                 return false;
             using (UpdatePlayerAndCompassMarker.Auto())
+            {
+                ApplyLiveCompassLayout();
                 UpdatePlayerAndCompassCore(playerTile, currentDistrictZh);
+            }
             return true;
+        }
+
+        // The banner alone changes on narrow screens. The existing map/pin and
+        // right anchor are intentionally unchanged, including while expanded.
+        public void LayoutCompassForViewportAspect(float aspect)
+        {
+            if (IsDisposed)
+                return;
+            bool portrait = aspect > 0f && aspect <= 0.60f;
+            if (portraitCompass == portrait)
+                return;
+
+            portraitCompass = portrait;
+            compassText.fontSize = portrait ? 44 : 16;
+            compassText.rectTransform.sizeDelta = portrait ? new Vector2(464f, 244f) : new Vector2(420f, 54f);
+        }
+
+        private void ApplyLiveCompassLayout()
+        {
+            if (Application.isPlaying && Screen.height > 0)
+                LayoutCompassForViewportAspect((float)Screen.width / Screen.height);
         }
 
         private void UpdatePlayerAndCompassCore(Vector2 playerTile, string currentDistrictZh)
