@@ -118,16 +118,16 @@ namespace Rpg.Runtime
             heading.alignment = TextAnchor.MiddleLeft;
 
             body = RpgUiTheme.CreateLabel(panel, 15,
-                new Vector2(0f, 40f), new Vector2(842f, 84f), ink);
+                new Vector2(0f, 24f), new Vector2(842f, 116f), ink);
             body.alignment = TextAnchor.UpperLeft;
             body.horizontalOverflow = HorizontalWrapMode.Wrap;
 
             var positions = new[]
             {
-                new Vector2(-216f, -44f),
-                new Vector2(216f, -44f),
-                new Vector2(-216f, -92f),
-                new Vector2(216f, -92f)
+                new Vector2(-216f, -58f),
+                new Vector2(216f, -58f),
+                new Vector2(-216f, -101f),
+                new Vector2(216f, -101f)
             };
             for (int i = 0; i < 4; i++)
             {
@@ -153,6 +153,9 @@ namespace Rpg.Runtime
             // Each spoken line gets its own page, so the nameplate turns to
             // whoever answers the roll.
             pager.SpeakerPages = true;
+            // Keep the 84px reading area, with a separate footer above the
+            // two rows of memorial choices.
+            pager.ReserveNextControlFooter = true;
             pager.HoldChoices(choiceButtons);
             pager.PageTurned += HandlePageTurned;
             if (step == M15RollCallViewStep.Completed)

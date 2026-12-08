@@ -120,6 +120,26 @@ namespace Rpg.Runtime
             RpgUiLocalization.Changed += RenderCurrentReport;
         }
 
+        internal void LayoutForBottomHud(bool portrait, float bottom)
+        {
+            Vector2 size = portrait ? new Vector2(1120f, 264f) : new Vector2(440f, 118f);
+            Vector2 position = new Vector2(-16f, bottom);
+            if (_cardRect.sizeDelta != size) _cardRect.sizeDelta = size;
+            if (_cardRect.anchoredPosition != position) _cardRect.anchoredPosition = position;
+
+            int fontSize = portrait ? 44 : 14;
+            if (_advisoryText.fontSize == fontSize)
+                return;
+
+            _riskPillText.fontSize = fontSize;
+            _advisoryText.fontSize = fontSize;
+            _ambientForecastText.fontSize = fontSize;
+            // Reserve enough width for “Stealth window”; the advisory can wrap.
+            var pill = _riskPillImage.rectTransform;
+            pill.anchorMax = new Vector2(portrait ? 0.33f : 0.24f, 0.91f);
+            _advisoryText.rectTransform.anchorMin = new Vector2(portrait ? 0.35f : 0.26f, 0.44f);
+        }
+
         public void Refresh(float elapsedSeconds = 0f)
         {
             if (IsDisposed || _bootstrapper.IsDisposed)

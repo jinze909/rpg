@@ -209,7 +209,7 @@ namespace Rpg.Tests.Editor
             {
                 RpgUiLocalization.SetLanguage(language);
                 RectTransform body = view.Dialogue.rectTransform;
-                Assert.That(body.rect.height, Is.EqualTo(314f).Within(0.1f));
+                Assert.That(body.rect.height, Is.EqualTo(300f).Within(0.1f));
                 Assert.That(body.rect.width, Is.EqualTo(716f).Within(0.1f));
                 Assert.That(view.Dialogue.fontSize, Is.InRange(16, 19));
                 Assert.That(view.Dialogue.resizeTextForBestFit, Is.False,
@@ -255,13 +255,18 @@ namespace Rpg.Tests.Editor
                 else
                     Assert.That(view.Dialogue.horizontalOverflow, Is.EqualTo(HorizontalWrapMode.Wrap));
                 float bodyBottom = body.anchoredPosition.y + body.rect.yMin;
+                var paper = (RectTransform)body.parent.Find("M03 Lu Jun camp canvas paper");
+                Assert.That(paper, Is.Not.Null, "The fallback card must retain its paper panel.");
+                float paperBottom = paper.anchoredPosition.y + paper.rect.yMin;
                 for (int index = 0; index < 3; index++)
                 {
                     var button = view.GetChoiceButton(index);
                     var rect = (RectTransform)button.transform;
                     Assert.That(button.gameObject.activeSelf, Is.True);
                     Assert.That(rect.anchoredPosition.y + rect.rect.yMax, Is.LessThan(bodyBottom));
-                    Assert.That(rect.anchoredPosition.y + rect.rect.yMin, Is.GreaterThan(-270f));
+                    Assert.That(rect.anchoredPosition.y + rect.rect.yMin,
+                        Is.GreaterThanOrEqualTo(paperBottom + 8f),
+                        "Confession answers must stay inside the gold card frame in " + language);
                 }
                 EchoWellSmokeHost.CaptureStoryCanvas(canvas,
                     language == RpgUiLocalization.Chinese ? "m03-confession-card-roomy-zh" : "m03-confession-card-roomy-en");
