@@ -33,6 +33,8 @@ namespace Rpg.Runtime
         private readonly RectTransform playerPin;
         private readonly RectTransform threatPin;
         private readonly Text compassText;
+        private readonly RectTransform compassBounds;
+        private readonly RectMask2D compassClip;
         private readonly Dictionary<string, Image> landmarkPins = new Dictionary<string, Image>(StringComparer.Ordinal);
         private readonly IReadOnlyList<RpgMapLandmarkMarker> markers;
         private Vector2 lastValidPlayerTile;
@@ -138,15 +140,26 @@ namespace Rpg.Runtime
                 playerPin.sizeDelta = new Vector2(7f, 7f);
                 playerObj.GetComponent<Image>().color = Color.white;
 
-                var compassObj = new GameObject("CompassBanner", typeof(RectTransform), typeof(Text));
-                compassObj.transform.SetParent(rootObject.transform, false);
-                var compassRect = compassObj.GetComponent<RectTransform>();
-                compassRect.anchorMin = new Vector2(1f, 1f);
-                compassRect.anchorMax = new Vector2(1f, 1f);
-                compassRect.pivot = new Vector2(1f, 1f);
-                compassRect.anchoredPosition = new Vector2(mapPanelRect.anchoredPosition.x,
+                // Portrait glyph ink must stay inside the reserved navigation region,
+                // even if the font mesh overhangs its measured text rectangle.
+                var boundsObject = new GameObject("CompassBannerBounds", typeof(RectTransform));
+                boundsObject.transform.SetParent(rootObject.transform, false);
+                compassBounds = boundsObject.GetComponent<RectTransform>();
+                compassBounds.anchorMin = compassBounds.anchorMax = Vector2.one;
+                compassBounds.pivot = Vector2.one;
+                compassBounds.anchoredPosition = new Vector2(mapPanelRect.anchoredPosition.x,
                     mapPanelRect.anchoredPosition.y - mapPanelRect.sizeDelta.y - 6f);
-                compassRect.sizeDelta = new Vector2(420f, 54f);
+                compassBounds.sizeDelta = new Vector2(420f, 54f);
+                compassClip = boundsObject.AddComponent<RectMask2D>();
+                compassClip.enabled = false;
+
+                var compassObj = new GameObject("CompassBanner", typeof(RectTransform), typeof(Text));
+                compassObj.transform.SetParent(compassBounds, false);
+                var compassRect = compassObj.GetComponent<RectTransform>();
+                compassRect.anchorMin = Vector2.zero;
+                compassRect.anchorMax = Vector2.one;
+                compassRect.pivot = Vector2.one;
+                compassRect.offsetMin = compassRect.offsetMax = Vector2.zero;
                 compassText = compassObj.GetComponent<Text>();
                 compassText.font = Resources.Load<Font>("Fonts/RpgCjk") ??
                     Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
@@ -188,7 +201,7 @@ namespace Rpg.Runtime
                 : new Vector2(224f, 136f);
             // Both views share the same top-right anchor. Keep navigation below
             // the map instead of covering its pins when the overview expands.
-            compassText.rectTransform.anchoredPosition = new Vector2(mapPanelRect.anchoredPosition.x,
+            compassBounds.anchoredPosition = new Vector2(mapPanelRect.anchoredPosition.x,
                 mapPanelRect.anchoredPosition.y - mapPanelRect.sizeDelta.y - 6f);
             RefreshLandmarkPins();
             return true;
@@ -233,7 +246,8 @@ namespace Rpg.Runtime
 
             portraitCompass = portrait;
             compassText.fontSize = portrait ? 44 : 16;
-            compassText.rectTransform.sizeDelta = portrait ? new Vector2(464f, 244f) : new Vector2(420f, 54f);
+            compassBounds.sizeDelta = portrait ? new Vector2(464f, 244f) : new Vector2(420f, 54f);
+            compassClip.enabled = portrait;
         }
 
         private void ApplyLiveCompassLayout()

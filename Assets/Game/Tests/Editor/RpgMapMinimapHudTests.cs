@@ -89,7 +89,10 @@ namespace Rpg.Tests.Editor
             var tracker = new RpgMapExplorationTracker(spec.MapId);
             hud = new RpgMapMinimapHud(root.transform, spec, (_, __) => (int)HarborTileKind.QuayStone,
                 useHarborPalette: true, tracker: tracker);
-            var banner = hud.RootObject.transform.Find("CompassBanner").GetComponent<UnityEngine.UI.Text>();
+            var banner = hud.RootObject.transform.Find("CompassBannerBounds/CompassBanner").GetComponent<UnityEngine.UI.Text>();
+            var clip = banner.GetComponentInParent<UnityEngine.UI.RectMask2D>(true);
+            Assert.IsNotNull(clip);
+            Assert.IsFalse(clip.enabled, "Landscape must remain unmasked.");
             var map = (RectTransform)hud.RootObject.transform.Find("MapPanel");
             var pin = (RectTransform)map.Find("MinimapImage/PlayerPin");
 
@@ -108,12 +111,14 @@ namespace Rpg.Tests.Editor
             var landscape = CaptureCompass(960, 540, null, banner, map, false, out _);
             CaptureCompass(320, 800, "map-minimap-compass-portrait-compact-before", banner, map, false, out var compactBefore);
             hud.LayoutCompassForViewportAspect(320f / 800f);
+            Assert.IsTrue(clip.enabled, "Portrait must clip glyphs to the reserved region.");
             CaptureCompass(320, 800, "map-minimap-compass-portrait-compact-after", banner, map, true, out var compactAfter);
             AssertLargerGlyphSignal(compactBefore, compactAfter, "Compact");
             Assert.AreEqual(compact, hud.LastCompassText);
             Assert.AreEqual(compactPin, pin.anchorMin);
             Assert.AreEqual(compactMap, map.sizeDelta);
             hud.LayoutCompassForViewportAspect(960f / 540f);
+            Assert.IsFalse(clip.enabled);
             CollectionAssert.AreEqual(landscape, CaptureCompass(960, 540, null, banner, map, false, out _));
 
             Assert.IsTrue(hud.SetOverviewMode(true));
@@ -125,6 +130,7 @@ namespace Rpg.Tests.Editor
             var landscapeOverview = CaptureCompass(960, 540, null, banner, map, false, out _);
             CaptureCompass(320, 800, "map-minimap-compass-portrait-overview-before", banner, map, false, out var overviewBefore);
             hud.LayoutCompassForViewportAspect(320f / 800f);
+            Assert.IsTrue(clip.enabled, "Portrait must clip glyphs to the reserved region.");
             CaptureCompass(320, 800, "map-minimap-compass-portrait-overview-after", banner, map, true, out var overviewAfter);
             AssertLargerGlyphSignal(overviewBefore, overviewAfter, "Overview");
             Assert.AreEqual(overview, hud.LastCompassText);
@@ -132,6 +138,7 @@ namespace Rpg.Tests.Editor
             Assert.AreEqual(overviewMap, map.sizeDelta);
             Assert.AreEqual(hud.PinCount, hud.VisiblePinCount);
             hud.LayoutCompassForViewportAspect(960f / 540f);
+            Assert.IsFalse(clip.enabled);
             CollectionAssert.AreEqual(landscapeOverview, CaptureCompass(960, 540, null, banner, map, false, out _));
         }
 
