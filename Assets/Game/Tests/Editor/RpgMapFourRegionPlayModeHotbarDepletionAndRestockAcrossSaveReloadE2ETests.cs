@@ -78,8 +78,6 @@ namespace Rpg.Tests.Editor
                 ctrl.Initialize(overrideMap: RpgWorldMapId.RedSaltHarbor,
                     saveStorage: new RpgMapInMemorySaveSlotStorage(),
                     overrideTileSlices: new Sprite[] { null });
-                ctrl.ProcessInputFrame(new RpgMapInputFrame { ReconPulsePressed = true }, 0.25f);
-                Assert.That(ctrl.ReconPulseHud.LastPingCount, Is.GreaterThan(0));
 
                 var rects = host.GetComponentsInChildren<RectTransform>(true);
                 RectTransform supply = rects.Single(rect => rect.name == "SupplyHotbarPanel");
@@ -88,10 +86,22 @@ namespace Rpg.Tests.Editor
                 RectTransform saveNotice = rects.Single(rect => rect.name == "Map quick save notice backing");
                 RectTransform toast = ctrl.Bootstrapper.Driver.GetComponentsInChildren<RectTransform>(true)
                     .Single(rect => rect.name == "ToastBannerPanel");
+                var panels = new[] { recon, supply, weather };
+                foreach (var panel in panels)
+                    RpgMapPlayModeControllerTests.AssertSkinDecoration(panel, RpgLiveUiArtSkinOverhaul.PanelFrameName);
+                RpgMapPlayModeControllerTests.AssertSkinDecoration(supply.Find("SupplySlot_lamp_oil"),
+                    RpgLiveUiArtSkinOverhaul.ButtonRimName);
+                RpgMapPlayModeControllerTests.AssertSkinDecoration(recon.Find("PulseScanButton"),
+                    RpgLiveUiArtSkinOverhaul.ButtonRimName);
+
+                var shop = ctrl.Bootstrapper.Driver.Facade.BountyAndSupply;
+                shop.AddSaltSilver(100);
+                Assert.That(shop.TryPurchaseSupply("lamp_oil", 1), Is.EqualTo(RpgCampSupplyPurchaseStatus.Succeeded));
+                ctrl.ProcessInputFrame(new RpgMapInputFrame { ReconPulsePressed = true }, 0.25f);
+                Assert.That(ctrl.ReconPulseHud.LastPingCount, Is.GreaterThan(0));
                 // A wrapped result can exceed the short empty card. Exercise
                 // the composition with a tall card independently of locale.
                 recon.sizeDelta = new Vector2(recon.sizeDelta.x, 184f);
-                var panels = new[] { recon, supply, weather };
 
                 foreach (var screen in new[] {
                     (Width: 1280, Height: 720, Name: "16x9", Wide: false),

@@ -282,6 +282,7 @@ namespace Rpg.Runtime
                 rect.offsetMax = Vector2.zero;
 
                 var btn = go.GetComponent<Button>();
+                btn.targetGraphic = go.GetComponent<Image>();
                 string capturedId = item.Id;
                 btn.onClick.AddListener(() => TryUseSupply(capturedId, _clockSecondsProvider()));
                 var events = go.AddComponent<EventTrigger>();

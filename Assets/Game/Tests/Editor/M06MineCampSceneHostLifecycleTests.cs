@@ -117,10 +117,23 @@ namespace Rpg.Tests.Editor
                          Time.realtimeSinceStartup < firstPauseDeadline);
                 Assert.That(RpgInputAdapter.IsUiContextActive, Is.True,
                     "A new Back input must open the pause menu.");
+                // Inspect the menu in the same host tick that opened it, before the skin scan can run.
+                Canvas pauseCanvas = root.GetComponentsInChildren<Canvas>()
+                    .Single(canvas => canvas.name == "Story pause canvas");
+                Button[] pauseButtons = pauseCanvas.GetComponentsInChildren<Button>(true);
+                Button resume = pauseButtons.Single(button => button.name == "Story pause continue");
+                Button logClose = pauseButtons.Single(button => button.name == "Story pause log close");
+                Assert.That(logClose.gameObject.activeInHierarchy, Is.False);
+                foreach (Button button in pauseButtons)
+                {
+                    Assert.That((button.targetGraphic as Image)?.sprite, Is.Not.Null, button.name);
+                    AssertDecorativeImage(button.transform, RpgLiveUiArtSkinOverhaul.ButtonRimName);
+                }
+                AssertDecorativeImage(resume.transform.parent, RpgLiveUiArtSkinOverhaul.PanelFrameName);
+                EchoWellSmokeHost.CaptureStoryCanvas(pauseCanvas, "m06-story-pause-first-frame");
+
                 InputSystem.QueueStateEvent(gamepad, new GamepadState());
                 yield return null;
-                Button resume = root.GetComponentsInChildren<Button>()
-                    .Single(button => button.name == "Story pause continue");
                 Assert.That(RpgInputAdapter.IsUiContextActive, Is.True);
                 Assert.That(exits, Is.Zero);
                 input.Set(gamepad.leftStick, Vector2.right);
@@ -166,6 +179,18 @@ namespace Rpg.Tests.Editor
                 UnityEngine.Object.Destroy(root);
             }
             yield return new ExitPlayMode();
+        }
+
+        private static void AssertDecorativeImage(Transform owner, string name)
+        {
+            Image[] decorations = owner.Cast<Transform>()
+                .Where(child => child.name == name)
+                .Select(child => child.GetComponent<Image>())
+                .ToArray();
+            Assert.That(decorations, Has.Length.EqualTo(1), owner.name);
+            Assert.That(decorations[0], Is.Not.Null, owner.name);
+            Assert.That(decorations[0].sprite, Is.Not.Null, owner.name);
+            Assert.That(decorations[0].raycastTarget, Is.False, owner.name);
         }
 
         [Test]
