@@ -37,16 +37,36 @@ namespace Rpg.Tests.Editor
                 view.ListenOrProceedButton.onClick.Invoke();
                 Assert.That(session.Stage, Is.EqualTo(M09NightCrossingStage.JettyRollCall));
                 Assert.That(view.Body.text, Does.Contain("Household: 3. Free berths: 1."));
-                Assert.That(view.Body.text, Does.Contain("Not enough berths"));
+                Assert.That(view.Pager.FullText, Does.Contain("Not enough berths")
+                    .And.Contain("take the next ferry").And.Not.Contain("come on this boat"));
+                Assert.That(view.ListenOrProceedButton.GetComponentInChildren<UnityEngine.UI.Text>().text,
+                    Is.EqualTo("She agrees to the next ferry"));
+                Assert.That(view.DeferButton.GetComponentInChildren<UnityEngine.UI.Text>().text,
+                    Is.EqualTo("Leave her answer open"));
+                view.Pager.FinishAll();
                 EchoWellSmokeHost.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(), "m09-ferry-berth-shortfall");
                 RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
-                Assert.That(view.Body.text, Does.Contain("这班也只能记作待接"));
+                Assert.That(view.Pager.FullText, Does.Contain("愿不愿等下一班").And.Not.Contain("这班船，走不走"));
+                Assert.That(view.ListenOrProceedButton.GetComponentInChildren<UnityEngine.UI.Text>().text,
+                    Is.EqualTo("她愿等下一班"));
+                Assert.That(view.DeferButton.GetComponentInChildren<UnityEngine.UI.Text>().text,
+                    Is.EqualTo("先不记答复，保留名单"));
+                view.Pager.FinishAll();
+                EchoWellSmokeHost.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(), "m09-ferry-berth-shortfall-zh");
                 view.ListenOrProceedButton.onClick.Invoke();
                 Assert.That(session.Outcome, Is.EqualTo(M09RuiyaOutcome.Deferred));
                 Assert.That(session.RuiyaConsented, Is.True);
                 Assert.That(session.ActuallyBoardedCount, Is.Zero);
                 Assert.That(checks, Is.Zero);
-                Assert.That(view.Body.text, Does.Contain("这班铺位不足"));
+                Assert.That(view.Pager.FullText, Does.Contain("这班铺位不足").And.Contain("陆钧的招募人")
+                    .And.Not.Contain("刚上船的青壮"));
+                view.Pager.FinishAll();
+                EchoWellSmokeHost.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(), "m09-ferry-berth-deferred-zh");
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                Assert.That(view.Pager.FullText, Does.Contain("aren't enough berths").And.Contain("rejoin the ranks")
+                    .And.Not.Contain("just came aboard"));
+                view.Pager.FinishAll();
+                EchoWellSmokeHost.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(), "m09-ferry-berth-deferred-en");
             }
             finally
             {

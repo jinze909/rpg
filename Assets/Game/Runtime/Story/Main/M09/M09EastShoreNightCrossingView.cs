@@ -179,19 +179,23 @@ namespace Rpg.Runtime
                 case M09NightCrossingStage.JettyRollCall:
                     bool enoughBerths = observedHouseholdSize <= session.AvailableBerths;
                     body.text = (zh
-                        ? "码头上站着一群人，提着包袱，抱着孩子。你拿着名单一个一个对名字，找到了蕊亚一家。\n这句话只问她本人：这班船，走不走？"
-                        : "A crowd waits on the jetty with bundles and children in their arms. You go down the list name by name and find Ruiya's household.\nThe question is hers alone to answer: will they come on this boat?") +
+                        ? "码头上站着一群人，提着包袱，抱着孩子。你拿着名单一个一个对名字，找到了蕊亚一家。"
+                        : "A crowd waits on the jetty with bundles and children in their arms. You go down the list name by name and find Ruiya's household.") +
                         "\n" + (zh
                             ? $"名单上写着：一家 {observedHouseholdSize} 口人；船上还剩 {session.AvailableBerths} 个空铺。"
                             : $"Your list reads: Household: {observedHouseholdSize}. Free berths: {session.AvailableBerths}.") +
-                        (enoughBerths ? string.Empty : (zh
-                            ? "\n铺位不够。就算她点头，这班也只能记作待接，等下一班。"
-                            : "\nNot enough berths tonight. Even if she says yes, they wait for the next ferry."));
+                        (enoughBerths
+                            ? (zh ? "\n这句话只问她本人：这班船，走不走？"
+                                  : "\nThe question is hers alone to answer: will they come on this boat?")
+                            : (zh ? "\n这班铺位不够。问蕊亚愿不愿等下一班；也可以先不记她的答复。"
+                                  : "\nNot enough berths tonight. Ask whether she'd take the next ferry, or leave her answer open."));
                     Show(0, enoughBerths
                         ? (zh ? "她点头：这班就走" : "She nods: they board tonight")
-                        : (zh ? "她点头，等下一班" : "She nods; they wait for the next"));
+                        : (zh ? "她愿等下一班" : "She agrees to the next ferry"));
                     Show(1, zh ? "她摇头：不走" : "She shakes her head: staying");
-                    Show(2, zh ? "今晚接不了，留在名单上" : "Not tonight; keep them listed");
+                    Show(2, enoughBerths
+                        ? (zh ? "今晚接不了，留在名单上" : "Not tonight; keep them listed")
+                        : (zh ? "先不记答复，保留名单" : "Leave her answer open"));
                     break;
                 case M09NightCrossingStage.AwaitingActualBoarding:
                     body.text = (zh
@@ -202,9 +206,13 @@ namespace Rpg.Runtime
                     Show(1, zh ? "上不来，留在名单上" : "They can't board; keep them listed");
                     break;
                 case M09NightCrossingStage.Completed:
-                    string recruiter = zh
-                        ? "\n码头附近的芦苇荡边，还停着一条没挂旗的小艇。艇上的人压低了声音，一个一个地问刚上船的青壮：愿不愿意“回队”？\n那是陆钧的招募人。它没有靠过来，也没有走。"
-                        : "\nBy the reed beds near the jetty sits a small boat flying no flag. The men in it keep their voices low, asking the young men who just came aboard, one by one, whether they'd like to \"rejoin the ranks.\"\nThey are Lu Jun's recruiters. The boat doesn't come closer, and it doesn't leave.";
+                    string recruiter = session.Outcome == M09RuiyaOutcome.Rescued
+                        ? (zh
+                            ? "\n码头附近的芦苇荡边，还停着一条没挂旗的小艇。艇上的人压低了声音，一个一个地问刚上船的青壮：愿不愿意“回队”？\n那是陆钧的招募人。它没有靠过来，也没有走。"
+                            : "\nBy the reed beds near the jetty sits a small boat flying no flag. The men in it keep their voices low, asking the young men who just came aboard, one by one, whether they'd like to \"rejoin the ranks.\"\nThey are Lu Jun's recruiters. The boat doesn't come closer, and it doesn't leave.")
+                        : (zh
+                            ? "\n芦苇荡边还停着一条没挂旗的小艇。陆钧的招募人压低嗓音，“回队”两个字顺着水面传了过来。小艇没有靠近，也没有离开。"
+                            : "\nAn unflagged boat waits by the reed beds. Lu Jun's recruiters keep their voices low; the words \"rejoin the ranks\" carry across the water. The boat neither comes closer nor leaves.");
                     body.text = (session.Outcome == M09RuiyaOutcome.Rescued
                         ? (zh
                             ? "跳板收了起来。蕊亚一家 " + session.ActuallyBoardedCount + " 口人，都在甲板上。\n蕊亚抱着一摞账本上了船，借着灯看了一眼贴在舱壁上的航次费用表，手指在上面一点。\n蕊亚：“这笔停靠费算重了两次。”\n她转过身来，看着你。\n蕊亚：“我对你们晏国人没成见，也没感情。我只想知道，这趟船费到底谁来付？”"
