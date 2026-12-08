@@ -1006,7 +1006,21 @@ namespace Rpg.Runtime
                 battleCards.Add(CreateBattleCard(battleCards.Count));
             Font font = RpgUiLocalization.PresentationFont(
                 Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf"));
+            int allies = 0;
+            foreach (var snapshot in snapshots)
+                if (!snapshot.IsEnemy)
+                    allies++;
+            int rows = Mathf.Max(allies, snapshots.Length - allies);
+            Rect safeArea = Screen.safeArea;
+            bool native = camera != null && camera.targetTexture == null &&
+                camera.targetDisplay == 0 && battleCanvas.targetDisplay == 0 &&
+                safeArea.xMin <= 0.5f && safeArea.xMax >= Screen.width - 0.5f;
+            Vector2 cardLayout = native ? PortraitBattleCardLayout(Screen.width, Screen.height,
+                Screen.height - camera.pixelRect.yMax, battleCanvas.scaleFactor, rows,
+                Mathf.Max(64f, Screen.height - safeArea.yMax + 6f))
+                : new Vector2(1f, 14f);
             int ally = 0;
+            int foe = 0;
             for (int i = 0; i < battleCards.Count; i++)
             {
                 BattleStatusCard card = battleCards[i];
@@ -1020,9 +1034,12 @@ namespace Rpg.Runtime
                 bool enemy = unit.IsEnemy;
                 card.Root.anchorMin = card.Root.anchorMax = card.Root.pivot =
                     new Vector2(enemy ? 1f : 0f, 1f);
-                card.Root.anchoredPosition = enemy
-                    ? new Vector2(-14f, -14f)
-                    : new Vector2(14f, -14f - ally++ * (BattleCardHeight + 6f));
+                // Leave the wide composition unchanged. Only the roomy
+                // native portrait stack gives each opponent a separate row.
+                int row = enemy ? (cardLayout.x > 1f ? foe++ : 0) : ally++;
+                card.Root.localScale = Vector3.one * cardLayout.x;
+                card.Root.anchoredPosition = new Vector2(enemy ? -14f : 14f,
+                    -cardLayout.y - row * (BattleCardHeight + 6f) * cardLayout.x);
                 card.Name.font = card.Hp.font = card.Tag.font = font;
                 SetIfChanged(card.Name, unit.Name);
                 SetIfChanged(card.Hp, unit.Hp + "/" + unit.MaxHp);
@@ -1037,6 +1054,30 @@ namespace Rpg.Runtime
                 float fraction = unit.MaxHp > 0 ? Mathf.Clamp01((float)unit.Hp / unit.MaxHp) : 0f;
                 card.Fill.sizeDelta = new Vector2(card.Track.sizeDelta.x * fraction, card.Track.sizeDelta.y);
             }
+        }
+
+        internal static Vector2 PortraitBattleCardLayout(float widthPixels, float heightPixels,
+            float upperBandPixels, float pixelsPerUiUnit, int rows, float minimumTopPixels = 64f)
+        {
+            var fallback = new Vector2(1f, 14f);
+            if (!(widthPixels > 0f && heightPixels > 0f && pixelsPerUiUnit > 0f) ||
+                widthPixels / heightPixels > 0.75f || rows <= 0 ||
+                !(upperBandPixels > 0f && upperBandPixels < heightPixels))
+                return fallback;
+
+            // The world stays 16:9 at an integer scale; use the otherwise
+            // empty band rather than changing the camera or obscuring actors.
+            float maxWidth = (widthPixels / pixelsPerUiUnit - 42f) * 0.5f;
+            float magnification = Mathf.Min(2.1f, maxWidth / BattleCardWidth);
+            float stackHeight = (rows * BattleCardHeight + (rows - 1) * 6f) * magnification;
+            // The active card can have a two-unit outline. Budget for it
+            // both beside the upper overlay and above the world itself.
+            float outline = 2f * magnification;
+            float topInset = (upperBandPixels - 6f) / pixelsPerUiUnit - stackHeight - outline;
+            return magnification > 1f && topInset >= 14f &&
+                (topInset - outline) * pixelsPerUiUnit >= minimumTopPixels
+                ? new Vector2(magnification, topInset)
+                : fallback;
         }
 
         /// <summary>The live status cards (tests).</summary>
