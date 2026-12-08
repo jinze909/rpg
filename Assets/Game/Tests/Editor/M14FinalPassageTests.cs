@@ -128,6 +128,56 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void NestedSettlementCannotChangeAyuanOutcomeOrReopenTheVerifiedCensus()
+        {
+            var values = new Dictionary<string, int>();
+            SeedM13Departure(values, M13ApproachRoute.RouteCOldCanalNightRun,
+                safetyPrepComplete: false, qiWarning: true, highRiskConsent: true);
+            Func<string, int> read = Reader(values);
+            Assert.That(M14FinalPassageSession.TryCreateFromSavedFacts(read, out var session), Is.True);
+            Assert.That(session.TryResolveRouteCOldCanalRun(true, false), Is.True);
+            Assert.That(session.TryVerifyCivilianExit(20, 1, 2), Is.True);
+
+            int nestedWrites = 0;
+            int confirmWrites = 0;
+            bool attempted = false;
+            Action<string, int> nestedWrite = (k, v) =>
+            {
+                nestedWrites++;
+                values[k] = v;
+            };
+            Action<string, int> write = (k, v) =>
+            {
+                if (!attempted)
+                {
+                    attempted = true;
+                    Assert.That(session.TryReopenCivilianExitVerification(), Is.False);
+                    Assert.That(session.TryVerifyCivilianExit(1, 0, 0), Is.False);
+                    Assert.That(session.TrySettleAyuanAndCommit(M14AyuanOutcome.Lost, read, nestedWrite), Is.False);
+                    Assert.That(session.TrySettleAyuanAndCommit(M14AyuanOutcome.Safe, read, nestedWrite), Is.False);
+                    Assert.That(session.IsCompleted, Is.False);
+                }
+                values[k] = v;
+                if (k == M14FinalPassageFacts.ConfirmedKey)
+                    confirmWrites++;
+            };
+
+            Assert.That(session.TrySettleAyuanAndCommit(M14AyuanOutcome.Safe, read, write), Is.True);
+            Assert.That(attempted, Is.True);
+            Assert.That(nestedWrites, Is.Zero);
+            Assert.That(confirmWrites, Is.EqualTo(1));
+            Assert.That(session.IsCompleted, Is.True);
+            Assert.That(M14FinalPassageFacts.TryRead(read, out var saved), Is.True);
+            Assert.That(saved.HasValue, Is.True);
+            Assert.That(saved.Value.AyuanOutcome, Is.EqualTo(M14AyuanOutcome.Safe));
+            Assert.That(saved.Value.VerifiedDepartingCount, Is.EqualTo(20));
+            Assert.That(saved.Value.VerifiedStayingCount, Is.EqualTo(1));
+            Assert.That(saved.Value.UndecidedHoldingTicketCount, Is.EqualTo(2));
+            Assert.That(M13DepartureRiskFacts.TryReadAyuanOutcome(read, out var crewOutcome), Is.True);
+            Assert.That(crewOutcome, Is.EqualTo(M14AyuanOutcome.Safe));
+        }
+
+        [Test]
         public void MismatchedRouteOutcomeCorruptDataAndUpstreamResetFailClosed()
         {
             var values = new Dictionary<string, int>();
