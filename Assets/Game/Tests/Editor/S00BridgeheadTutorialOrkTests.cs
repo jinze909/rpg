@@ -1,0 +1,522 @@
+using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
+using GamingIsLove.Makinom;
+using GamingIsLove.ORKFramework;
+using NUnit.Framework;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.TestTools;
+using UnityEngine.UI;
+using Rpg.Runtime;
+
+namespace Rpg.Tests.Editor
+{
+    /// <summary>
+    /// Plays the S00 bridgehead tutorial against the real ORK battle in
+    /// Bootstrap: each turn's previewed numbers are the damage ORK applies,
+    /// the hero acts first, defeat retries from the start of the lost turn,
+    /// and Stop leaves no tutorial state in ORK.
+    /// </summary>
+    public sealed class S00BridgeheadTutorialOrkTests
+    {
+        private const float WaitSeconds = 10f;
+        private const string HudName = "S00 ORK bridgehead defence HUD";
+
+        private static readonly S00TutorialAction[] OptimalLine =
+        {
+            S00TutorialAction.Attack(0),
+            S00TutorialAction.Shield,
+            S00TutorialAction.Attack(0),
+            S00TutorialAction.Steady,
+            S00TutorialAction.Attack(1),
+            S00TutorialAction.Shield,
+            S00TutorialAction.Attack(2),
+        };
+
+        // The hero's HP at the end of each optimal turn: only T6's
+        // shielded heavy thrust lands (6 - 2).
+        private static readonly int[] OptimalHeroHp = { 10, 10, 10, 10, 10, 6, 6 };
+
+        [UnityTest]
+        public IEnumerator OptimalLineWinsAndEveryPreviewIsTheOrkDamage()
+        {
+            yield return EnterBootstrap();
+            yield return RunOptimalLine();
+        }
+
+        [UnityTest]
+        public IEnumerator AttackOnlyLosesAndRetryRestoresTheTurnStart()
+        {
+            yield return EnterBootstrap();
+            yield return RunAttackOnlyWithRetries();
+        }
+
+        [UnityTest]
+        public IEnumerator StopMidBattleLeavesNoTutorialStateInOrk()
+        {
+            yield return EnterBootstrap();
+            yield return RunStopMidBattle();
+        }
+
+        private static IEnumerator RunOptimalLine()
+        {
+            var session = new Session();
+            yield return session.Begin();
+            S00BridgeheadTutorial tutorial = session.Tutorial;
+            var order = new HeroFirstRecorder(tutorial);
+            try
+            {
+                for (int turn = 0; turn < OptimalLine.Length; turn++)
+                {
+                    S00TutorialAction action = OptimalLine[turn];
+                    yield return session.WaitUntilLegal(action, $"T{turn + 1}");
+                    Assert.That(tutorial.State.Turn, Is.EqualTo(turn));
+                    Assert.That(session.Readout.text,
+                        Is.EqualTo(RpgUiLocalization.Get(tutorial.Rules.HintFor(tutorial.State))));
+                    Assert.That(CombatLockBreakRuntimeDirector.Instance == null ||
+                        !CombatLockBreakRuntimeDirector.Instance.IsBattleAttached, Is.True,
+                        "The lock-break HUD never attaches to the bridgehead.");
+                    if (turn == 1)
+                    {
+                        // A language switch in the middle of a turn re-renders the hint.
+                        RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                        yield return null;
+                        yield return null;
+                        Assert.That(session.Readout.text, Is.EqualTo(
+                            RpgUiLocalization.Get("s00.tutorial.hint.t2", RpgUiLocalization.Chinese)));
+                        RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                        yield return null;
+                        yield return null;
+                        Assert.That(session.Readout.text, Is.EqualTo(
+                            RpgUiLocalization.Get("s00.tutorial.hint.t2", RpgUiLocalization.English)));
+                        Assert.That(tutorial.State.Turn, Is.EqualTo(1), "Switching language does not end the turn.");
+                    }
+                    if (turn == 3)
+                        Assert.That(session.Shout.text,
+                            Is.EqualTo(RpgUiLocalization.Get(tutorial.Rules.ShenLiTurn4ShoutKey)));
+                    int records = tutorial.History.Count;
+                    Assert.That(session.Commit(action), Is.True, $"T{turn + 1} {action} must be accepted.");
+                    yield return session.WaitForRecord(records);
+                    S00TutorialTurnRecord played = AssertRecord(tutorial, records, turn, action);
+                    Assert.That(session.Hp(session.Hero), Is.EqualTo(OptimalHeroHp[turn]), played.LogLine);
+                }
+
+                yield return session.WaitForResult();
+                Assert.That(session.Party.EncounterWon, Is.True, "Native ORK victory after the seventh turn.");
+                Assert.That(session.Enemies.All(enemy => enemy.Status.IsDead), Is.True);
+                Assert.That(tutorial.History.Last().Outcome, Is.EqualTo(S00TutorialOutcome.Win));
+                Assert.That(tutorial.FallbackCount, Is.Zero, "Every spearman ran its scripted intent.");
+                Assert.That(tutorial.DesyncCount, Is.Zero);
+                order.AssertHeroFirst();
+            }
+            finally
+            {
+                order.Detach();
+            }
+
+            yield return session.StopAndAssertCleanup();
+        }
+
+        private static IEnumerator RunAttackOnlyWithRetries()
+        {
+            var session = new Session();
+            yield return session.Begin();
+            S00BridgeheadTutorial tutorial = session.Tutorial;
+            var order = new HeroFirstRecorder(tutorial);
+            try
+            {
+                // Attack the first standing spearman every turn: T4's sway
+                // knocks the hero off the bridge (report.py attack_only).
+                for (int turn = 0; turn < 3; turn++)
+                {
+                    S00TutorialAction action = S00TutorialAction.Attack(0);
+                    yield return session.WaitUntilLegal(action, $"T{turn + 1}");
+                    int records = tutorial.History.Count;
+                    Assert.That(session.Commit(action), Is.True);
+                    yield return session.WaitForRecord(records);
+                    AssertRecord(tutorial, records, turn, action);
+                }
+
+                var expectedStart = new S00TutorialState(3, 8, 2, 5, 5, 0, 0);
+                // Lose T4 three times; each retry restarts ORK at the same turn start.
+                for (int attempt = 0; attempt < 3; attempt++)
+                {
+                    S00TutorialAction losing = S00TutorialAction.Attack(0);
+                    yield return session.WaitUntilLegal(losing, $"T4 attempt {attempt + 1}");
+                    Assert.That(tutorial.State, Is.EqualTo(expectedStart),
+                        $"Attempt {attempt + 1} starts at the T4 snapshot.");
+                    Assert.That(session.Hp(session.Hero), Is.EqualTo(8));
+                    CollectionAssert.AreEqual(new[] { 2, 5, 5 }, session.EnemyHp(),
+                        $"ORK holds the snapshot HP on attempt {attempt + 1}.");
+                    Assert.That(session.Enemies.All(enemy => !enemy.Status.IsDead), Is.True);
+                    Assert.That(session.Party.Enemies.Count, Is.EqualTo(3), "A retry does not spawn spearmen.");
+                    Assert.That(session.Party.EnemyGroup.GetGroup().Count, Is.EqualTo(3));
+                    CollectionAssert.AreEqual(new[] { session.Hero }, session.Party.PlayerGroup.GetBattle());
+                    CollectionAssert.AreEquivalent(new[] { session.Hero }.Concat(session.Enemies),
+                        ORK.Game.Combatants.GetInBattle());
+
+                    int records = tutorial.History.Count;
+                    Assert.That(session.Commit(losing), Is.True);
+                    yield return session.WaitForResult();
+                    Assert.That(session.Party.EncounterFailed, Is.True, "ORK owns the defeat.");
+                    yield return session.WaitForRecord(records);
+                    S00TutorialTurnRecord lost = AssertRecord(tutorial, records, 3, losing);
+                    Assert.That(lost.Outcome, Is.EqualTo(S00TutorialOutcome.Defeat), lost.LogLine);
+                    Assert.That(tutorial.History.Count, Is.EqualTo(records + 1),
+                        "One record per played turn, however often the turn is retried.");
+                    yield return session.PressRetry();
+                }
+
+                // The fourth try reads the sway and steadies the cable.
+                yield return session.WaitUntilLegal(S00TutorialAction.Steady, "T4 steady after retries");
+                Assert.That(tutorial.State, Is.EqualTo(expectedStart));
+                int beforeSteady = tutorial.History.Count;
+                Assert.That(session.Commit(S00TutorialAction.Steady), Is.True);
+                yield return session.WaitForRecord(beforeSteady);
+                AssertRecord(tutorial, beforeSteady, 3, S00TutorialAction.Steady);
+                Assert.That(session.Hp(session.Hero), Is.EqualTo(8), "Steady takes the whole sway.");
+                Assert.That(tutorial.FallbackCount, Is.Zero);
+                Assert.That(tutorial.DesyncCount, Is.Zero);
+                order.AssertHeroFirst();
+            }
+            finally
+            {
+                order.Detach();
+            }
+
+            yield return session.StopAndAssertCleanup();
+        }
+
+        private static IEnumerator RunStopMidBattle()
+        {
+            var session = new Session();
+            yield return session.Begin();
+            S00BridgeheadTutorial tutorial = session.Tutorial;
+            foreach (S00TutorialAction action in OptimalLine.Take(2))
+            {
+                yield return session.WaitUntilLegal(action, action.ToString());
+                int records = tutorial.History.Count;
+                Assert.That(session.Commit(action), Is.True);
+                yield return session.WaitForRecord(records);
+            }
+            yield return session.WaitUntilLegal(S00TutorialAction.Attack(0), "T3");
+            // The shielded thrust left spearman 1 off balance: an ORK variable,
+            // not a copy in the HUD.
+            Assert.That(session.Enemies[0].Variables.GetBool(S00BridgeheadTutorial.OffBalanceKey), Is.True);
+            Assert.That(tutorial.State.IsOffBalance(0), Is.True);
+            Assert.That(session.Party.BattleInProgress, Is.True);
+            yield return session.StopAndAssertCleanup();
+        }
+
+        private static S00TutorialTurnRecord AssertRecord(S00BridgeheadTutorial tutorial, int index, int turn,
+            S00TutorialAction action)
+        {
+            Assert.That(tutorial.History.Count, Is.GreaterThan(index), $"T{turn + 1} must finish in ORK.");
+            S00TutorialTurnRecord played = tutorial.History[index];
+            string context = played.LogLine;
+            StringAssert.StartsWith(S00BridgeheadTutorial.TurnLogMarker + " t=" + (turn + 1) + " intents=", context);
+            Assert.That(played.Turn, Is.EqualTo(turn), context);
+            Assert.That(played.Action, Is.EqualTo(action.ToString()), context);
+            // A lethal preview sums every hit, so it may exceed the HP the hero had left.
+            if (played.Outcome == S00TutorialOutcome.Defeat)
+                Assert.That(played.Preview, Is.GreaterThanOrEqualTo(played.HeroDelta), context);
+            else
+                Assert.That(played.HeroDelta, Is.EqualTo(played.Preview), "Preview == ORK hero delta: " + context);
+            Assert.That(played.HeroDelta, Is.EqualTo(played.ExpectedHeroDelta), context);
+            CollectionAssert.AreEqual(played.ExpectedEnemyDeltas, played.EnemyDeltas,
+                "Rules == ORK enemy deltas: " + context);
+            return played;
+        }
+
+        /// <summary>One bridgehead attempt on the Bootstrap entrance, without the prologue stage.</summary>
+        private sealed class Session
+        {
+            public OrkPartyBridge Party;
+            public WhitewaterDefenseEncounter Defence;
+            public Combatant Hero;
+            public Combatant[] Enemies;
+            public S00BridgeheadTutorial Tutorial;
+            public Canvas Hud;
+            public Text Readout;
+            public Text Shout;
+            public bool? Completed;
+
+            private int heroHpBefore;
+            private int heroMaxBefore;
+            private int beastHpBefore;
+            private bool keepPrefabBefore;
+            private int[] experienceBefore;
+            private int inventoryBefore;
+            private Combatant[] extras;
+            private GameObject[] extraActors;
+
+            public IEnumerator Begin()
+            {
+                var entrance = Object.FindFirstObjectByType<RpgTitleEntrance>();
+                Assert.That(entrance != null, Is.True, "Bootstrap must expose its saved S00 entrance.");
+                Party = entrance.GetComponent<OrkPartyBridge>();
+                Defence = entrance.GetComponent<WhitewaterDefenseEncounter>();
+                Assert.That(Party, Is.Not.Null);
+                Assert.That(Defence, Is.Not.Null);
+                if (!Party.enabled)
+                    Party.enabled = true;
+                float deadline = Time.realtimeSinceStartup + 35f;
+                while (!Party.IsReady && string.IsNullOrEmpty(Party.InitializationError) &&
+                       Time.realtimeSinceStartup < deadline)
+                    yield return null;
+                Assert.That(Party.IsReady, Is.True,
+                    "The ORK party must initialize: " + (Party.InitializationError ?? "timeout"));
+                Assert.That(Party.Enemies.Count, Is.EqualTo(1), "Bootstrap starts with the saved spearman only.");
+
+                Hero = Party.Members[0];
+                heroHpBefore = Hero.Status[OrkPartyBridge.HealthStatusIndex].GetValue();
+                heroMaxBefore = Hero.Status[OrkPartyBridge.HealthStatusIndex].GetMaxValue();
+                beastHpBefore = Party.Beast.Status[OrkPartyBridge.HealthStatusIndex].GetValue();
+                keepPrefabBefore = Party.Beast.Setting.Death.deathKeepPrefab;
+                experienceBefore = Party.Members
+                    .Select(member => member.Status[OrkPartyBridge.ExperienceStatus].GetValue()).ToArray();
+                inventoryBefore = InventoryQuantity(Hero);
+
+                Assert.That(Defence.Begin(victory => Completed = victory, null), Is.True);
+                Tutorial = Defence.Tutorial;
+                Assert.That(Tutorial, Is.Not.Null, "Begin creates the tutorial director.");
+                Hud = entrance.GetComponentsInChildren<Canvas>(true).Single(canvas => canvas.name == HudName);
+                Readout = Hud.transform.Find("S00 bridge defence readout").GetComponent<Text>();
+                Shout = Hud.transform.Find("S00 tutorial shout").GetComponent<Text>();
+
+                deadline = Time.realtimeSinceStartup + 20f;
+                while (!Party.BattleInProgress && Defence.IsActive && Time.realtimeSinceStartup < deadline)
+                    yield return null;
+                Assert.That(Party.BattleInProgress, Is.True, "The three-spearman ORK battle must start.");
+                Assert.That(Party.Enemies.Count, Is.EqualTo(3));
+                Enemies = Party.Enemies.ToArray();
+                extras = Enemies.Skip(1).ToArray();
+                extraActors = extras.Select(enemy => enemy.GameObject).ToArray();
+                CollectionAssert.AreEquivalent(new[] { Hero }.Concat(Enemies), ORK.Game.Combatants.GetInBattle());
+                CollectionAssert.AreEqual(new[] { Hero }, Party.PlayerGroup.GetBattle(), "S00 is a solo fight.");
+                Assert.That(Tutorial.IsAttached && Tutorial.IsPrepared, Is.True);
+            }
+
+            public int Hp(Combatant combatant) => combatant.Status.IsDead
+                ? 0 : combatant.Status[OrkPartyBridge.HealthStatusIndex].GetValue();
+
+            public int[] EnemyHp() => Enemies.Select(Hp).ToArray();
+
+            private bool CanCommit(S00TutorialAction action)
+            {
+                switch (action.Kind)
+                {
+                    case S00TutorialActionKind.Shield: return Defence.CanShield;
+                    case S00TutorialActionKind.Steady: return Defence.CanSteady;
+                    default: return Defence.CanAttackTarget(action.Target);
+                }
+            }
+
+            public bool Commit(S00TutorialAction action)
+            {
+                switch (action.Kind)
+                {
+                    case S00TutorialActionKind.Shield: return Defence.TryShield();
+                    case S00TutorialActionKind.Steady: return Defence.TrySteady();
+                    default: return Defence.TryAttackTarget(action.Target);
+                }
+            }
+
+            public IEnumerator WaitUntilLegal(S00TutorialAction action, string context)
+            {
+                float deadline = Time.realtimeSinceStartup + WaitSeconds;
+                while (!CanCommit(action) && Time.realtimeSinceStartup < deadline)
+                    yield return null;
+                // The HUD refreshes its hint in the frame after the chooser opens.
+                yield return null;
+                Assert.That(CanCommit(action), Is.True,
+                    $"{action} must be a live command at {context}. InProgress={Party.BattleInProgress}, " +
+                    $"Choosing={Party.ChoosingRescuerIndex}, State={Tutorial.State}.");
+            }
+
+            public IEnumerator WaitForRecord(int countBefore)
+            {
+                float deadline = Time.realtimeSinceStartup + WaitSeconds;
+                while (Tutorial.History.Count <= countBefore && Time.realtimeSinceStartup < deadline)
+                    yield return null;
+            }
+
+            public IEnumerator WaitForResult()
+            {
+                float deadline = Time.realtimeSinceStartup + WaitSeconds;
+                while (!Party.EncounterWon && !Party.EncounterFailed && Time.realtimeSinceStartup < deadline)
+                    yield return null;
+            }
+
+            public IEnumerator PressRetry()
+            {
+                Button retry = Hud.transform.Find("S00 ORK retry").GetComponent<Button>();
+                float deadline = Time.realtimeSinceStartup + WaitSeconds;
+                while (!(retry.gameObject.activeInHierarchy && retry.IsInteractable()) &&
+                       Time.realtimeSinceStartup < deadline)
+                    yield return null;
+                Assert.That(retry.gameObject.activeInHierarchy, Is.True, "A defeat offers Retry.");
+                retry.onClick.Invoke();
+                yield return null;
+                Assert.That(retry.gameObject.activeSelf, Is.False, "Retry is consumed once.");
+            }
+
+            public IEnumerator StopAndAssertCleanup()
+            {
+                Defence.Stop();
+                yield return null;
+                yield return null;
+                Assert.That(Completed, Is.Null, "An external stop must not report a result.");
+                Assert.That(Defence.IsActive, Is.False);
+                Assert.That(Defence.Tutorial, Is.Null);
+                Assert.That(Party.BattleStarted, Is.False);
+                Assert.That(ORK.Game.Combatants.GetInBattle().Count, Is.EqualTo(0));
+                Assert.That(Party.Enemies.Count, Is.EqualTo(1), "Stop releases the extra spearmen.");
+                Assert.That(Party.Enemies[0], Is.SameAs(Party.Beast));
+                Assert.That(Party.EnemyGroup.GetGroup().Count, Is.EqualTo(1));
+                CollectionAssert.AreEqual(new[] { Party.Beast }, Party.EnemyGroup.GetBattle(),
+                    "The enemy battle group is the saved spearman again.");
+                List<Combatant> registered = ORK.Game.Combatants.GetAll();
+                foreach (Combatant extra in extras)
+                    Assert.That(registered.Contains(extra), Is.False, "A released spearman leaves ORK.");
+                foreach (GameObject actor in extraActors)
+                    Assert.That(actor == null, Is.True, "A released spearman's actor is destroyed.");
+                Assert.That(Party.PlayerGroup.GetBattle().Count, Is.EqualTo(3), "Stop restores the native party.");
+                Assert.That(Hero.Status.IsDead || Party.Beast.Status.IsDead, Is.False);
+                Assert.That(Hero.Status[OrkPartyBridge.HealthStatusIndex].GetMaxValue(), Is.EqualTo(heroMaxBefore));
+                Assert.That(Hero.Status[OrkPartyBridge.HealthStatusIndex].GetValue(), Is.EqualTo(heroHpBefore));
+                Assert.That(Party.Beast.Status[OrkPartyBridge.HealthStatusIndex].GetValue(), Is.EqualTo(beastHpBefore));
+                Assert.That(Party.Beast.Setting.Death.deathKeepPrefab, Is.EqualTo(keepPrefabBefore));
+                CollectionAssert.AreEqual(experienceBefore, Party.Members
+                    .Select(member => member.Status[OrkPartyBridge.ExperienceStatus].GetValue()).ToArray(),
+                    "The tutorial must not change ORK experience.");
+                Assert.That(InventoryQuantity(Hero), Is.EqualTo(inventoryBefore),
+                    "The tutorial must not change the ORK inventory.");
+                foreach (Combatant combatant in Party.Members.Concat(Enemies))
+                    Assert.That(S00VariableKeys(combatant), Is.Empty,
+                        "No rpg.combat.s00.* variable may survive the encounter.");
+                Assert.That(Hud == null, Is.True, "Stop retires the bridgehead HUD.");
+            }
+        }
+
+        /// <summary>
+        /// Records the order the tutorial resolves actions in: the hero's
+        /// command must land before any spearman's intent every turn.
+        /// </summary>
+        private sealed class HeroFirstRecorder
+        {
+            private readonly S00BridgeheadTutorial tutorial;
+            private readonly List<List<string>> turns = new List<List<string>> { new List<string>() };
+
+            public HeroFirstRecorder(S00BridgeheadTutorial tutorial)
+            {
+                this.tutorial = tutorial;
+                tutorial.TurnStarted += OnTurnStarted;
+                tutorial.HeroActed += OnHeroActed;
+                tutorial.EnemyActed += OnEnemyActed;
+            }
+
+            public void Detach()
+            {
+                tutorial.TurnStarted -= OnTurnStarted;
+                tutorial.HeroActed -= OnHeroActed;
+                tutorial.EnemyActed -= OnEnemyActed;
+            }
+
+            private void OnTurnStarted() => turns.Add(new List<string>());
+            private void OnHeroActed(S00TutorialAction action) => turns[turns.Count - 1].Add("H");
+            private void OnEnemyActed(int index, S00TutorialEnemyResolution resolution) =>
+                turns[turns.Count - 1].Add("E" + index);
+
+            public void AssertHeroFirst()
+            {
+                var played = turns.Where(tokens => tokens.Count > 0).ToList();
+                Assert.That(played, Is.Not.Empty);
+                foreach (List<string> tokens in played)
+                {
+                    string label = string.Join(",", tokens);
+                    Assert.That(tokens[0], Is.EqualTo("H"), $"The hero acts first: [{label}]");
+                    Assert.That(tokens.Count(token => token == "H"), Is.EqualTo(1), $"One hero action: [{label}]");
+                }
+                Debug.Log("RPG_S00_TUTORIAL_ORDER " + string.Join(" | ", played.Select(t => string.Join(",", t))));
+            }
+        }
+
+        private static int InventoryQuantity(Combatant combatant)
+        {
+            var inventory = combatant.Inventory;
+            int total = 0;
+            foreach (IShortcut item in inventory.Items.GetAll())
+                total += item.Quantity;
+            foreach (IShortcut item in inventory.Equipment.GetAll())
+                total += item.Quantity;
+            foreach (IShortcut item in inventory.Currencies.GetAll())
+                total += item.Quantity;
+            return total;
+        }
+
+        private static List<string> S00VariableKeys(Combatant combatant)
+        {
+            var keys = new List<string>();
+            VariableHandler variables = combatant.Variables;
+            keys.AddRange(variables.GetIntKeys());
+            keys.AddRange(variables.GetFloatKeys());
+            keys.AddRange(variables.GetBoolKeys());
+            keys.AddRange(variables.GetStringKeys());
+            return keys.Where(key => key != null && key.StartsWith(S00BridgeheadTutorial.VariablePrefix)).ToList();
+        }
+
+        private static IEnumerator EnterBootstrap()
+        {
+            EditorSceneManager.OpenScene("Assets/Game/Scenes/Bootstrap.unity", OpenSceneMode.Single);
+            yield return new EnterPlayMode(expectDomainReload: true);
+            double deadline = EditorApplication.timeSinceStartup + 30;
+            while ((!Maki.Initialized || !ORK.Initialized) && EditorApplication.timeSinceStartup < deadline)
+                yield return null;
+            Assert.That(Maki.Initialized, Is.True, "Makinom did not finish loading the saved project.");
+            Assert.That(ORK.Initialized, Is.True, "ORK did not initialize from the saved Bootstrap scene.");
+            RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+        }
+
+        [UnityTearDown]
+        public IEnumerator RestoreEditMode()
+        {
+            if (EditorApplication.isPlaying)
+            {
+                var entrance = Object.FindFirstObjectByType<RpgTitleEntrance>();
+                var defence = entrance != null ? entrance.GetComponent<WhitewaterDefenseEncounter>() : null;
+                var party = entrance != null ? entrance.GetComponent<OrkPartyBridge>() : null;
+                try
+                {
+                    if (defence != null && defence.IsActive)
+                        defence.Stop();
+                }
+                catch (System.Exception error)
+                {
+                    Debug.LogWarning("S00 tutorial teardown could not stop the defence: " + error.Message);
+                }
+                try
+                {
+                    if (party != null && party.IsReady && !party.BattleStarted && !party.RosterChanging)
+                        party.ReleaseExtraEnemies();
+                }
+                catch (System.Exception error)
+                {
+                    Debug.LogWarning("S00 tutorial teardown could not release enemies: " + error.Message);
+                }
+            }
+
+            if (EditorApplication.isPlaying && ORK.Initialized &&
+                ORK.Game.Combatants.GetInBattle().Count > 0)
+            {
+                ORK.Game.Combatants.EndBattle();
+                yield return null;
+            }
+
+            if (EditorApplication.isPlaying)
+                yield return new ExitPlayMode();
+        }
+    }
+}

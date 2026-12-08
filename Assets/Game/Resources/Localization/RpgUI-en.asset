@@ -1322,10 +1322,6 @@ MonoBehaviour:
     m_Localized: "Third bell tolls! Shen Li severs the main cable — bridge collapse ready!"
     m_Metadata:
       m_Items: []
-  - m_Id: 94572955267652
-    m_Localized: "Shield parry absorbed the spear thrust (+1 Momentum) — Shen Li cuts on."
-    m_Metadata:
-      m_Items: []
   - m_Id: 94572955267653
     m_Localized: "Blade repel drove off the cable sapper (+1 Momentum) — cut preserved!"
     m_Metadata:
@@ -1492,6 +1488,126 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 94572955267695
     m_Localized: "GATE OPEN"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267696
+    m_Localized: "They can't reach you yet. Strike first."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267697
+    m_Localized: "A spear is aimed at you. Raise your shield!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267698
+    m_Localized: "He's off balance. Drop him in one blow."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267699
+    m_Localized: "The bridge is swaying. Steady the cable!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267700
+    m_Localized: "Before you: one reeling, one winding up."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267701
+    m_Localized: "The wound-up thrust is coming for you."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267702
+    m_Localized: "The last one hasn't found his feet. Go."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267703
+    m_Localized: "The wound-up thrust is coming for you."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267704
+    m_Localized: "The bridge is swaying. Steady the cable!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267705
+    m_Localized: "One is reeling, but a spear still comes."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267706
+    m_Localized: "Someone is off balance. Strike now."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267707
+    m_Localized: "A spear is aimed at you. Raise your shield!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267708
+    m_Localized: "No one is striking. Get a hit in."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267709
+    m_Localized: "Shen Li: Hold the cable down. Don't let go!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267710
+    m_Localized: "Advance"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267711
+    m_Localized: "Thrust {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267712
+    m_Localized: "Winding up"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267713
+    m_Localized: "Heavy {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267714
+    m_Localized: "Sway {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267715
+    m_Localized: "Reeling"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267716
+    m_Localized: "Down"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267717
+    m_Localized: "< Attack {0} >"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267718
+    m_Localized: "Shield"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267719
+    m_Localized: "Steady"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267720
+    m_Localized: "Spear {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267721
+    m_Localized: "Attack: deal {0}. Left / right picks the target."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267722
+    m_Localized: "Shield: thrusts hit for {0} less and leave him reeling."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267723
+    m_Localized: "Steady: a sway does nothing and leaves him reeling."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267724
+    m_Localized: "You take {0} this turn."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267725
+    m_Localized: "Retry: start this turn again."
     m_Metadata:
       m_Items: []
   references:

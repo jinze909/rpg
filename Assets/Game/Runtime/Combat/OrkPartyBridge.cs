@@ -98,6 +98,9 @@ namespace Rpg.Runtime
             new Dictionary<Combatant, Group>(MaxEnemyRoster - 1);
         private readonly List<bool> enemyDeadScratch = new List<bool>(MaxEnemyRoster);
         private bool rosterChanging;
+        // A retry can restart the battle with only the enemies that were
+        // still standing; the full enemy battle group returns on reset.
+        private bool enemyBattleGroupNarrowed;
         // A coroutine stopped mid-spawn never runs its finally block, so the
         // guard is a lease that expires after the longest possible spawn.
         private float rosterLeaseUntil;
@@ -509,10 +512,21 @@ namespace Rpg.Runtime
                 }
                 text.Append('\n');
             }
-            float beastHp = Beast.Status[HealthStatusIndex].GetValue();
-            text.Append(opponentLabel ?? RpgUiLocalization.Get("battle.beast")).Append("  ")
-                .Append(RpgUiLocalization.Get("battle.hp")).Append(' ')
-                .Append(beastHp);
+            // One line per roster enemy; a single enemy keeps its unnumbered label.
+            string enemyLabel = opponentLabel ?? RpgUiLocalization.Get("battle.beast");
+            for (int i = 0; i < enemies.Count; i++)
+            {
+                Combatant enemy = enemies[i];
+                if (enemy == null)
+                    continue;
+                if (i > 0)
+                    text.Append('\n');
+                text.Append(enemyLabel);
+                if (enemies.Count > 1)
+                    text.Append(' ').Append(i + 1);
+                text.Append("  ").Append(RpgUiLocalization.Get("battle.hp")).Append(' ')
+                    .Append(enemy.Status[HealthStatusIndex].GetValue());
+            }
             // A disabled Attack button is not a pending ORK menu if the
             // current chooser may still Guard, open the Gate or take a step.
             // Preserve the pending cue only while the next turn is unresolved.
@@ -795,9 +809,55 @@ namespace Rpg.Runtime
                 !HasLiveEncounterRoster(actors, EnemyActors()))
                 return false;
 
+            return StartBattleWith(new List<Combatant>(enemies));
+        }
+
+        /// <summary>
+        /// Starts the encounter with only <paramref name="liveEnemies"/>, a
+        /// subset of the roster; every other roster enemy must already be
+        /// dead in ORK (a retry from a turn where some enemies had fallen).
+        /// The enemy battle group is narrowed to that subset until
+        /// <see cref="ResetEncounter"/> restores it.
+        /// </summary>
+        public bool TryStartDirectEncounter(IReadOnlyList<Combatant> liveEnemies)
+        {
+            if (liveEnemies == null || liveEnemies.Count == 0)
+                return false;
+            var participants = new List<Combatant>(liveEnemies.Count);
+            foreach (Combatant enemy in liveEnemies)
+            {
+                if (enemy == null || !enemies.Contains(enemy) || enemy.Status.IsDead ||
+                    participants.Contains(enemy))
+                    return false;
+                participants.Add(enemy);
+            }
+            if (participants.Count == enemies.Count)
+                return TryStartDirectEncounter();
+            foreach (Combatant enemy in enemies)
+                if (enemy != null && !participants.Contains(enemy) && !enemy.Status.IsDead)
+                    return false;
+
+            var participantActors = new List<GameObject>(participants.Count);
+            foreach (Combatant enemy in participants)
+                participantActors.Add(enemy.GameObject);
+            if (!IsReady || battleStarted || !ORK.Initialized || ORK.Control.InBattle ||
+                IsBattleRunning() || PlayerGroup == null || EnemyGroup == null ||
+                members.Count != 3 || !HasLiveEncounterRoster(actors, participantActors))
+                return false;
+
+            EnemyGroup.SetBattleGroup(participants, false);
+            enemyBattleGroupNarrowed = true;
+            if (StartBattleWith(participants))
+                return true;
+            RestoreEnemyBattleGroup();
+            return false;
+        }
+
+        private bool StartBattleWith(List<Combatant> participants)
+        {
             AssignPlayerGroup();
 
-            BattleComponent battle = BattleComponent.CreateBattle(new List<Combatant>(enemies));
+            BattleComponent battle = BattleComponent.CreateBattle(participants);
             if (battle == null)
                 return false;
             activeBattle = battle;
@@ -849,6 +909,8 @@ namespace Rpg.Runtime
                     member.Status.Regenerate(true);
             }
 
+            RestoreEnemyBattleGroup();
+
             battleStarted = false;
             fixedFormationForEncounter = false;
             battleObservedActive = false;
@@ -856,6 +918,20 @@ namespace Rpg.Runtime
             battleStartedAt = 0f;
             Array.Clear(lastStepTurn, 0, lastStepTurn.Length);
             formation?.ResetPoses();
+        }
+
+        private void RestoreEnemyBattleGroup()
+        {
+            if (!enemyBattleGroupNarrowed)
+                return;
+            enemyBattleGroupNarrowed = false;
+            if (!ORK.Initialized || EnemyGroup == null)
+                return;
+            var roster = new List<Combatant>(enemies.Count);
+            foreach (Combatant enemy in enemies)
+                if (enemy != null)
+                    roster.Add(enemy);
+            EnemyGroup.SetBattleGroup(roster, false);
         }
 
         public void ReleaseFailedEncounter()

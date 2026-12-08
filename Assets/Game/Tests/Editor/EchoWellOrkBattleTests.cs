@@ -103,9 +103,11 @@ namespace Rpg.Tests.Editor
                     .Single(canvas => canvas.name == "S00 ORK bridgehead defence HUD");
                 string[] parts =
                 {
-                    "S00 bridgehead objective", "S00 bridge defence readout", "S00 hero health",
-                    "S00 enemy health", "S00 battle command bar", "S00 battle command hint",
-                    "S00 ORK attack", "S00 ORK guard", "S00 ORK retreat",
+                    "S00 bridgehead objective", "S00 bridge defence readout", "S00 tutorial shout",
+                    "S00 hero health", "S00 enemy card 0", "S00 enemy card 1", "S00 enemy card 2",
+                    "S00 battle command bar", "S00 battle command hint",
+                    "S00 ORK attack", "S00 ORK shield", "S00 ORK steady", "S00 ORK retry",
+                    "S00 ORK continue", "S00 ORK retreat",
                 };
                 foreach (float aspect in new[] { 16f / 9f, 4f / 3f, 21f / 9f, 32f / 9f, 9f / 16f })
                 {

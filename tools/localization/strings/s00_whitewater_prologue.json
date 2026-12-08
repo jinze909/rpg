@@ -125,7 +125,6 @@
   "s00.crossing.title": {"en": "S00 Whitewater Crossing · West Bridgehead Hold", "zh": "S00 白水渡浮桥 · 西桥头独守"},
   "s00.crossing.status.hold": {"en": "Hold the west bridgehead alone — cover Shen Li across 3 bells.", "zh": "单人独守西桥头 — 掩护沈砾完成三声钟断缆。"},
   "s00.crossing.status.third_bell": {"en": "Third bell tolls! Shen Li severs the main cable — bridge collapse ready!", "zh": "第三声钟响！沈砾斩断主缆，浮桥即将倾覆！"},
-  "s00.crossing.status.parry": {"en": "Shield parry absorbed the spear thrust (+1 Momentum) — Shen Li cuts on.", "zh": "举盾稳接长矛重刺，稳势 +1，沈砾继续砍缆。"},
   "s00.crossing.status.repel": {"en": "Blade repel drove off the cable sapper (+1 Momentum) — cut preserved!", "zh": "挥刀逼退扑缆工兵，稳势 +1，本拍断缆保住！"},
   "s00.crossing.status.stalled": {"en": "Sapper was not repelled — Shen Li's cable cut stalled this bell!", "zh": "未能逼退工兵，沈砾被迫暂避，本拍断缆进度受阻！"},
   "s00.crossing.status.braced": {"en": "Braced through the spear lunge — Shen Li pushes the cut forward.", "zh": "硬扛长矛冲击，沈砾趁隙推进一拍断缆。"},

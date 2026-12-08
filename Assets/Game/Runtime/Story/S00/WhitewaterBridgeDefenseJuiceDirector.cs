@@ -67,7 +67,8 @@ namespace Rpg.Runtime
 
         private bool wasActive;
         private int prevHeroHp = -1;
-        private int prevEnemyHp = -1;
+        // One entry per ORK enemy, in roster order; -1 means not yet read.
+        private readonly int[] prevEnemyHp = { -1, -1, -1 };
         private bool prevHeroDefending;
 
         public int ActiveBurstCount => bursts.Count;
@@ -200,19 +201,25 @@ namespace Rpg.Runtime
                 wasActive = true;
                 EnsureOverlay();
                 prevHeroHp = party.Members[0].Status[OrkPartyBridge.HealthStatusIndex].GetValue();
-                prevEnemyHp = party.Beast.Status[OrkPartyBridge.HealthStatusIndex].GetValue();
+                for (int i = 0; i < prevEnemyHp.Length; i++)
+                    prevEnemyHp[i] = EnemyHp(party, i);
                 prevHeroDefending = party.Members[0].Battle.Defending;
             }
 
             int heroHp = party.Members[0].Status[OrkPartyBridge.HealthStatusIndex].GetValue();
-            int enemyHp = party.Beast.Status[OrkPartyBridge.HealthStatusIndex].GetValue();
             bool heroDefending = party.Members[0].Battle.Defending;
 
-            if (prevEnemyHp >= 0 && enemyHp < prevEnemyHp)
+            // Each spearman flashes on its own figure when its own ORK HP drops.
+            for (int i = 0; i < prevEnemyHp.Length; i++)
             {
-                Image enemyFigure = FindFigureImage("S00 far-bank approaching figure 2");
-                Vector2 pos = ResolveOverlayPosition(enemyFigure, new Vector2(-140f, 12f));
-                TriggerStrikeBurst(pos, -26f, new Color(1f, 0.88f, 0.46f, 0.96f), enemyFigure);
+                int enemyHp = EnemyHp(party, i);
+                if (prevEnemyHp[i] >= 0 && enemyHp >= 0 && enemyHp < prevEnemyHp[i])
+                {
+                    Image enemyFigure = FindFigureImage(WhitewaterPrelude.DefenseFigureName(i));
+                    Vector2 pos = ResolveOverlayPosition(enemyFigure, new Vector2(-140f, 12f));
+                    TriggerStrikeBurst(pos, -26f, new Color(1f, 0.88f, 0.46f, 0.96f), enemyFigure);
+                }
+                prevEnemyHp[i] = enemyHp;
             }
             if (prevHeroHp >= 0 && heroHp < prevHeroHp)
             {
@@ -228,11 +235,16 @@ namespace Rpg.Runtime
             }
 
             prevHeroHp = heroHp;
-            prevEnemyHp = enemyHp;
             prevHeroDefending = heroDefending;
 
             StepEffects(dt, Time.unscaledTime);
         }
+
+        // HP of ORK enemy <paramref name="index"/>, or -1 when the roster has no such enemy.
+        private static int EnemyHp(OrkPartyBridge party, int index) =>
+            party.Enemies != null && index < party.Enemies.Count && party.Enemies[index] != null
+                ? party.Enemies[index].Status[OrkPartyBridge.HealthStatusIndex].GetValue()
+                : -1;
 
         public void TriggerStrikeBurst(Vector2 anchoredPos, float angleDeg, Color color, Image hitFigure)
         {
@@ -475,7 +487,9 @@ namespace Rpg.Runtime
             overlayCanvasObj = null;
             fxRoot = null;
             wasActive = false;
-            prevHeroHp = prevEnemyHp = -1;
+            prevHeroHp = -1;
+            for (int i = 0; i < prevEnemyHp.Length; i++)
+                prevEnemyHp[i] = -1;
             prevHeroDefending = false;
         }
 

@@ -245,6 +245,14 @@ ADDITIONAL_UNITY_TESTS = {
         "ThreeOrkEnemiesTakeHitsAndFallIndependently":
             "Rpg.Tests.Editor.S00MultiEnemyOrkBattleTests.ThreeOrkEnemiesTakeHitsAndFallIndependently",
     },
+    "Assets/Game/Tests/Editor/S00BridgeheadTutorialOrkTests.cs": {
+        "OptimalLineWinsAndEveryPreviewIsTheOrkDamage":
+            "Rpg.Tests.Editor.S00BridgeheadTutorialOrkTests.OptimalLineWinsAndEveryPreviewIsTheOrkDamage",
+        "AttackOnlyLosesAndRetryRestoresTheTurnStart":
+            "Rpg.Tests.Editor.S00BridgeheadTutorialOrkTests.AttackOnlyLosesAndRetryRestoresTheTurnStart",
+        "StopMidBattleLeavesNoTutorialStateInOrk":
+            "Rpg.Tests.Editor.S00BridgeheadTutorialOrkTests.StopMidBattleLeavesNoTutorialStateInOrk",
+    },
 }
 # Standalone editor [Test] methods must be included in the exact test
 # manifest too. The UnityTest registry below only recognizes IEnumerator,
