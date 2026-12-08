@@ -122,7 +122,7 @@ namespace Rpg.Runtime
 
         internal void LayoutForBottomHud(bool portrait, float bottom)
         {
-            Vector2 size = portrait ? new Vector2(1120f, 520f) : new Vector2(440f, 118f);
+            Vector2 size = portrait ? new Vector2(1120f, 580f) : new Vector2(440f, 118f);
             Vector2 position = new Vector2(-16f, bottom);
             if (_cardRect.sizeDelta != size) _cardRect.sizeDelta = size;
             if (_cardRect.anchoredPosition != position) _cardRect.anchoredPosition = position;
@@ -138,12 +138,14 @@ namespace Rpg.Runtime
             _ambientForecastText.fontSize = fontSize;
             // In portrait, stack the risk, advisory and forecast in separate rows.
             // Long localized advisories must not share a narrow column with the pill.
+            // Reserve 162.4 logical units for the forecast (128 required by the
+            // active-tide regression) and 272.6 for the advisory at 12 native px.
             var pill = _riskPillImage.rectTransform;
             pill.anchorMin = new Vector2(0.03f, portrait ? 0.81f : 0.62f);
             pill.anchorMax = new Vector2(portrait ? 0.60f : 0.24f, portrait ? 0.97f : 0.91f);
-            _advisoryText.rectTransform.anchorMin = new Vector2(portrait ? 0.03f : 0.26f, portrait ? 0.29f : 0.44f);
+            _advisoryText.rectTransform.anchorMin = new Vector2(portrait ? 0.03f : 0.26f, portrait ? 0.33f : 0.44f);
             _advisoryText.rectTransform.anchorMax = new Vector2(0.97f, portrait ? 0.80f : 0.99f);
-            _ambientForecastText.rectTransform.anchorMax = new Vector2(0.97f, portrait ? 0.28f : 0.43f);
+            _ambientForecastText.rectTransform.anchorMax = new Vector2(0.97f, portrait ? 0.32f : 0.43f);
         }
 
         public void Refresh(float elapsedSeconds = 0f)
