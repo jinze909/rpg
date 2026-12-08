@@ -124,6 +124,77 @@ namespace Rpg.Tests.Editor
                 Assert.That(M13DepartureRiskFacts.TryReadDeparture(out _), Is.False);
         }
         [Test]
+        public void MissingDepartureConfirmationReadbackLeavesSessionRetryable()
+        {
+            var values = new Dictionary<string, int>();
+            var read = Reader(values);
+            var session = new M13DepartureRiskSession(true);
+            var route = M13ApproachRoute.RouteCOldCanalNightRun;
+            Assert.That(session.TryConfirmDeparture(route, read, (k, v) =>
+            {
+                if (k != M13DepartureRiskFacts.DepartureConfirmedKey)
+                    values[k] = v;
+            }), Is.False);
+            Assert.That(session.IsDeparted, Is.False);
+            Assert.That(session.TryConfirmDeparture(route, read, (k, v) => values[k] = v), Is.True);
+            Assert.That(session.ConfirmedRoute, Is.EqualTo(route));
+        }
+
+        [Test]
+        public void SameRouteWithAlteredRiskFactsCannotBeAcknowledged()
+        {
+            var values = new Dictionary<string, int>();
+            var read = Reader(values);
+            var session = new M13DepartureRiskSession(false);
+            var route = M13ApproachRoute.RouteCOldCanalNightRun;
+            session.DeliverQiQueWarning();
+            Assert.That(session.TryAcceptHighRiskConsent(), Is.True);
+            Assert.That(session.TryConfirmDeparture(route, read, (k, v) =>
+                values[k] = k == M13DepartureRiskFacts.SafetyPrepKey ? 1 : v), Is.False);
+            Assert.That(session.IsDeparted, Is.False);
+            Assert.That(M13DepartureRiskFacts.TryReadDeparture(read, out var saved), Is.True);
+            Assert.That(saved.Value.Route, Is.EqualTo(route));
+            Assert.That(saved.Value.SafetyPreparationComplete, Is.True);
+            int writes = 0;
+            Assert.That(session.TryConfirmDeparture(route, read, (k, v) => writes++), Is.False);
+            Assert.That(writes, Is.Zero);
+        }
+
+        [Test]
+        public void LostAcknowledgementRecoversExactDepartureAndBlocksNestedMutation()
+        {
+            var values = new Dictionary<string, int>();
+            var read = Reader(values);
+            var session = new M13DepartureRiskSession(false);
+            var route = M13ApproachRoute.RouteCOldCanalNightRun;
+            session.DeliverQiQueWarning();
+            Assert.That(session.TryAcceptHighRiskConsent(), Is.True);
+            int writes = 0;
+            Assert.Throws<InvalidOperationException>(() =>
+                session.TryConfirmDeparture(route, read, (k, v) =>
+                {
+                    if (++writes == 1)
+                    {
+                        session.CompleteSafetyPreparation();
+                        session.AgreeThreeBellReverseSignal();
+                        Assert.That(session.TryConfirmDeparture(M13ApproachRoute.RouteASupervisedCivilian,
+                            read, (nestedKey, nestedValue) => Assert.Fail("Nested departure wrote facts")), Is.False);
+                    }
+                    values[k] = v;
+                    if (k == M13DepartureRiskFacts.DepartureConfirmedKey)
+                        throw new InvalidOperationException("Lost departure acknowledgement");
+                }));
+            Assert.That(session.IsDeparted, Is.False);
+            Assert.That(session.SafetyPreparationComplete, Is.False);
+            Assert.That(session.ThreeBellReverseSignalAgreed, Is.False);
+            Assert.That(session.ExplicitHighRiskConsent, Is.True);
+            Assert.That(session.TryConfirmDeparture(route, read,
+                (k, v) => Assert.Fail("Acknowledgement recovery rewrote facts")), Is.True);
+            Assert.That(writes, Is.EqualTo(6));
+            Assert.That(session.ConfirmedRoute, Is.EqualTo(route));
+        }
+
+        [Test]
         public void AyuanOutcomeCannotBeBackfilledAfterM14OrLaterStoryFactsExist()
         {
             var values = new Dictionary<string, int>();
