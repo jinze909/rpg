@@ -289,6 +289,78 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void RetirementDuringAssemblyFactReadStopsStaleCommit()
+        {
+            AssertAbandonedAssemblyStopsWrites(replayDuringWrite: false);
+        }
+
+        [Test]
+        public void VoyageReplayDuringFirstAssemblyWriteStopsFurtherWrites()
+        {
+            AssertAbandonedAssemblyStopsWrites(replayDuringWrite: true);
+        }
+
+        private static void AssertAbandonedAssemblyStopsWrites(bool replayDuringWrite)
+        {
+            var root = new GameObject("M10 abandoned assembly");
+            var values = new Dictionary<string, int>();
+            SeedThroughM09(values);
+            var read = Reader(values);
+            M10AssemblyHost host = null;
+            bool armed = false, interrupted = false;
+            int writesAfterInterruption = 0;
+            try
+            {
+                host = new M10AssemblyHost(root.transform, () => true, () => true, () => true,
+                    key =>
+                    {
+                        int value = read(key);
+                        if (armed && !interrupted && !replayDuringWrite &&
+                            key == M10AssemblyFacts.ConfirmedKey)
+                        {
+                            interrupted = true;
+                            host.Dispose();
+                        }
+                        return value;
+                    },
+                    (key, value) =>
+                    {
+                        if (interrupted) writesAfterInterruption++;
+                        values[key] = value;
+                        if (armed && !interrupted && replayDuringWrite &&
+                            key == M10AssemblyFacts.HanLedgerUseKey)
+                        {
+                            interrupted = true;
+                            M10AssemblyFacts.TryResetForNewVoyage((k, v) => values[k] = v);
+                            values[M05LandingFacts.ArrivalSequenceKey] =
+                                read(M05LandingFacts.ArrivalSequenceKey) + 1;
+                        }
+                    });
+                Assert.That(host.TryOpen(), Is.True);
+                var view = host.ActiveView;
+                var original = host.Session;
+                view.ObserveNoticeButton.onClick.Invoke();
+                view.ReconcileRecordsButton.onClick.Invoke();
+                view.PresentM02CopyButton.onClick.Invoke();
+                view.PublishDraftButton.onClick.Invoke();
+                view.RecordPartialGapButton.onClick.Invoke();
+                view.HearBellTowerReportButton.onClick.Invoke();
+
+                armed = true;
+                Assert.DoesNotThrow(() => view.ConfirmAssemblyButton.onClick.Invoke());
+                Assert.That(interrupted, Is.True);
+                Assert.That(writesAfterInterruption, Is.Zero);
+                Assert.That(M10AssemblyFacts.HasAnyPersistedFacts(read), Is.False);
+                Assert.That(original.IsCompleted, Is.False);
+            }
+            finally
+            {
+                host?.Dispose();
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
         public void InterruptedSaveAndCommitThenThrowRecoverWithoutDuplicateWrites()
         {
             var root = new GameObject("M10 host retry");

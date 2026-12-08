@@ -6,6 +6,231 @@ namespace Rpg.Tests.Editor
 {
     public sealed class RpgMapReconPulseHudBarTests
     {
+        private string _originalLanguage;
+
+        [SetUp]
+        public void UseChineseForOriginalCopyAssertions()
+        {
+            _originalLanguage = RpgUiLocalization.Language;
+            RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+        }
+
+        [TearDown]
+        public void RestoreOriginalLanguage()
+        {
+            RpgUiLocalization.SetLanguage(_originalLanguage);
+        }
+
+        [Test]
+        public void ReconPulseHudBar_LiveLanguageSwitchPreservesFilteredResultsAndCooldown()
+        {
+            var root = new GameObject("ReconLiveLanguageRoot");
+            try
+            {
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                using (var boot = new RpgMapSceneBootstrapper(
+                    initialMapId: RpgWorldMapId.EchoWell,
+                    overrideTileSlices: new Sprite[] { null }))
+                using (var bar = new RpgMapReconPulseHudBar(root.transform, boot, cooldownSeconds: 4f))
+                {
+                    Assert.AreEqual("Recon ready", bar.ButtonLabelText);
+                    Assert.AreEqual("Scan for supplies, shortcuts and rumors", bar.BannerText);
+                    var button = root.transform.Find("MapReconPulseHudBar/ReconPulsePanel/PulseScanButton")
+                        .GetComponent<UnityEngine.UI.Button>();
+                    var image = button.GetComponent<UnityEngine.UI.Image>();
+                    bar.UpdateCooldownDisplay(10f);
+                    var readyColor = image.color;
+
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                    bar.UpdateCooldownDisplay(10f);
+                    Assert.AreEqual("野外勘测 [就绪]", bar.ButtonLabelText);
+                    Assert.AreEqual("扫描附近补给、捷径与传闻", bar.BannerText);
+                    Assert.AreEqual(readyColor, image.color);
+                    Assert.IsTrue(bar.TryClickPulseScan(10f));
+                    Assert.Greater(bar.LastPingCount, 0);
+
+                    var kind = bar.LastPings[0].Kind;
+                    Assert.IsTrue(bar.TrySetFilterKind(kind));
+                    Assert.IsTrue(bar.TryClickPulseScan(14f));
+                    Assert.Greater(bar.LastPingCount, 0);
+                    var ping = bar.LastPings[0];
+                    var zhPings = bar.PingsText;
+                    var zhBanner = bar.BannerText;
+                    int count = bar.LastPingCount;
+                    var coolingColor = image.color;
+                    Assert.AreNotEqual(readyColor, coolingColor);
+
+                    ApplyPortraitLayout(bar);
+                    var canvas = root.GetComponentInChildren<Canvas>();
+                    CaptureFilteredPortrait(canvas, "map-recon-locale-filtered-320x800-echo-well-zh");
+
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                    bar.UpdateCooldownDisplay(14f); // Same displayed second; still relocalize.
+                    Assert.AreEqual("Wait (4s)", bar.ButtonLabelText);
+                    StringAssert.Contains("] Found ", bar.BannerText);
+                    StringAssert.Contains(ping.TitleZh, bar.PingsText);
+                    StringAssert.Contains(" tiles)", bar.PingsText);
+                    Assert.AreEqual(kind, bar.ActiveFilterKind);
+                    Assert.AreEqual(count, bar.LastPingCount);
+                    Assert.AreEqual(ping.EntityId, bar.LastPings[0].EntityId);
+                    Assert.AreSame(button, root.transform.Find("MapReconPulseHudBar/ReconPulsePanel/PulseScanButton")
+                        .GetComponent<UnityEngine.UI.Button>());
+                    Assert.AreEqual(coolingColor, image.color);
+                    CaptureFilteredPortrait(canvas, "map-recon-locale-filtered-320x800-echo-well-en");
+                    Assert.IsFalse(bar.TryClickPulseScan(15f));
+                    Assert.AreEqual("Wait (3s)", bar.ButtonLabelText);
+
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                    bar.UpdateCooldownDisplay(15f);
+                    Assert.AreEqual("冷却中 (3s)", bar.ButtonLabelText);
+                    Assert.AreEqual(zhPings, bar.PingsText);
+                    Assert.AreEqual(zhBanner, bar.BannerText);
+                    bar.UpdateCooldownDisplay(18f);
+                    Assert.IsTrue(bar.IsScanButtonInteractable);
+                    Assert.AreEqual(readyColor, image.color);
+                }
+            }
+            finally
+            {
+                Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
+        public void ReconPulseHudBar_EnglishPortraitHeaderLeavesRoomForResultRows()
+        {
+            var root = new GameObject("ReconEnglishPortraitRoot");
+            try
+            {
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                using (var boot = new RpgMapSceneBootstrapper(
+                    initialMapId: RpgWorldMapId.EchoWell,
+                    overrideTileSlices: new Sprite[] { null }))
+                using (var bar = new RpgMapReconPulseHudBar(root.transform, boot, cooldownSeconds: 4f))
+                {
+                    ApplyPortraitLayout(bar);
+                    var panel = (RectTransform)root.transform.Find("MapReconPulseHudBar/ReconPulsePanel");
+                    Canvas.ForceUpdateCanvases();
+                    AssertFitsPortrait(panel);
+                    Assert.IsTrue(bar.TryClickPulseScan(10f));
+                    Assert.Greater(bar.LastPingCount, 0);
+                    AssertFitsPortrait(panel);
+                    Assert.IsTrue(bar.TrySetFilterKind(bar.LastPings[0].Kind));
+                    Assert.IsEmpty(bar.PingsText);
+                    StringAssert.Contains("Scan again for nearby targets", bar.BannerText);
+                    AssertFitsPortrait(panel);
+                    Assert.IsFalse(bar.TryClickPulseScan(11f));
+                }
+            }
+            finally
+            {
+                Object.DestroyImmediate(root);
+            }
+        }
+
+        private static void ApplyPortraitLayout(RpgMapReconPulseHudBar bar)
+        {
+            var layout = typeof(RpgMapReconPulseHudBar).GetMethod("LayoutForBottomHud",
+                System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+            Assert.IsNotNull(layout);
+            layout.Invoke(bar, new object[] { true });
+        }
+
+        private static void CaptureFilteredPortrait(Canvas canvas, string name)
+        {
+            const int width = 320, height = 800;
+            var scaler = canvas.GetComponent<UnityEngine.UI.CanvasScaler>();
+            var oldMode = canvas.renderMode;
+            var oldCamera = canvas.worldCamera;
+            float oldPlane = canvas.planeDistance;
+            float oldScale = canvas.scaleFactor;
+            bool scalerEnabled = scaler.enabled;
+            var oldTarget = RenderTexture.active;
+            var cameraObject = new GameObject("Recon portrait evidence camera", typeof(Camera));
+            var camera = cameraObject.GetComponent<Camera>();
+            var target = RenderTexture.GetTemporary(width, height, 24);
+            var frame = new Texture2D(width, height, TextureFormat.RGB24, false);
+
+            try
+            {
+                camera.clearFlags = CameraClearFlags.SolidColor;
+                camera.backgroundColor = Color.black;
+                camera.cullingMask = 1 << canvas.gameObject.layer;
+                camera.orthographic = true;
+                camera.orthographicSize = 5f;
+                camera.transform.position = new Vector3(0f, 0f, -10f);
+                camera.targetTexture = target;
+                canvas.renderMode = RenderMode.ScreenSpaceCamera;
+                canvas.worldCamera = camera;
+                canvas.planeDistance = 1f;
+                scaler.enabled = false;
+                canvas.scaleFactor = Mathf.Min(width / scaler.referenceResolution.x,
+                    height / scaler.referenceResolution.y);
+                Canvas.ForceUpdateCanvases();
+                camera.Render();
+
+                var panel = (RectTransform)canvas.transform.Find("ReconPulsePanel");
+                AssertFitsPortrait(panel);
+                var corners = new Vector3[4];
+                panel.GetWorldCorners(corners);
+                foreach (var corner in corners)
+                {
+                    var position = camera.WorldToViewportPoint(corner);
+                    Assert.That(position.x, Is.InRange(-.001f, 1.001f));
+                    Assert.That(position.y, Is.InRange(-.001f, 1.001f));
+                }
+
+                RenderTexture.active = target;
+                frame.ReadPixels(new Rect(0f, 0f, width, height), 0, 0);
+                frame.Apply();
+                int visible = 0;
+                foreach (Color32 pixel in frame.GetPixels32())
+                    if (pixel.r > 100 && pixel.g > 100 && pixel.b > 100)
+                        visible++;
+                Assert.Greater(visible, 40, "Recon labels must render, not only the panel background.");
+                const string folder = "artifacts/p0/story";
+                System.IO.Directory.CreateDirectory(folder);
+                System.IO.File.WriteAllBytes(System.IO.Path.Combine(folder, name + ".png"), frame.EncodeToPNG());
+            }
+            finally
+            {
+                canvas.renderMode = oldMode;
+                canvas.worldCamera = oldCamera;
+                canvas.planeDistance = oldPlane;
+                canvas.scaleFactor = oldScale;
+                scaler.enabled = scalerEnabled;
+                camera.targetTexture = null;
+                RenderTexture.active = oldTarget;
+                RenderTexture.ReleaseTemporary(target);
+                Object.DestroyImmediate(frame);
+                Object.DestroyImmediate(cameraObject);
+            }
+        }
+
+        private static void AssertFitsPortrait(RectTransform panel)
+        {
+            // World HUD reference width is 1280, so 320 px is a 1/4 scale.
+            const float scale = 320f / 1280f;
+            var button = (RectTransform)panel.Find("PulseScanButton");
+            var banner = (RectTransform)panel.Find("BannerLabel");
+            var pings = (RectTransform)panel.Find("PingsLabel");
+            Assert.LessOrEqual(panel.rect.width * scale, 320f);
+            Assert.Less(button.anchorMax.x, banner.anchorMin.x);
+            Assert.Less(pings.offsetMax.y, banner.offsetMin.y);
+
+            foreach (var label in panel.GetComponentsInChildren<UnityEngine.UI.Text>())
+            {
+                if (string.IsNullOrEmpty(label.text))
+                    continue;
+                Rect rect = label.rectTransform.rect;
+                Assert.GreaterOrEqual(label.fontSize * scale, 11f, label.text);
+                var settings = label.GetGenerationSettings(new Vector2(rect.width, 0f));
+                float height = label.cachedTextGeneratorForLayout.GetPreferredHeight(label.text, settings) /
+                    label.pixelsPerUnit;
+                Assert.GreaterOrEqual(rect.height + .01f, height, label.text);
+            }
+        }
+
         [Test]
         public void ReconPulseHudBar_CooldownLabelTicksAndReadyButtonStillTracksModalInput()
         {

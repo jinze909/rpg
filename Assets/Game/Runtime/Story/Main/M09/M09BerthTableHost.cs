@@ -185,14 +185,38 @@ namespace Rpg.Runtime
                 if (!Matches(existing.Value, proposed, outcome.Value))
                     return;
             }
-            else if (getInt(M09BerthTableFacts.ConfirmedKey) != 0 ||
-                     !proposed.TrySettleBerthTable(outcome.Value, getInt, setInt))
+            else
             {
-                return;
+                if (getInt(M09BerthTableFacts.ConfirmedKey) != 0 ||
+                    !IsCurrentVoyage(submittingView, proposed))
+                    return;
+
+                // Fact readers and writers can retire a table or replace its
+                // voyage inside TryRecord. Stop before any further write,
+                // without marking the abandoned negotiation as settled.
+                void WriteWhileCurrent(string key, int value)
+                {
+                    if (!IsCurrentVoyage(submittingView, proposed))
+                        throw new AbandonedSettlementException();
+                    setInt(key, value);
+                    if (!IsCurrentVoyage(submittingView, proposed))
+                        throw new AbandonedSettlementException();
+                }
+
+                try
+                {
+                    if (!proposed.TrySettleBerthTable(outcome.Value, getInt, WriteWhileCurrent))
+                        return;
+                }
+                catch (AbandonedSettlementException)
+                {
+                    return;
+                }
             }
 
             if (!M09BerthTableFacts.TryRead(getInt, out M09BerthTableRecord? saved) ||
-                !saved.HasValue || !Matches(saved.Value, proposed, outcome.Value))
+                !saved.HasValue || !Matches(saved.Value, proposed, outcome.Value) ||
+                !IsCurrentVoyage(submittingView, proposed))
                 return;
 
             // A save callback can retire the original panel. Never close a
@@ -202,6 +226,18 @@ namespace Rpg.Runtime
                 submittingView.Dispose();
                 view = null;
             }
+        }
+
+        private sealed class AbandonedSettlementException : Exception { }
+
+        private bool IsCurrentVoyage(M09BerthTableView expected, M09BerthTableSession proposed)
+        {
+            int? arrival = openedArrivalSequence;
+            if (!IsCurrentTable(expected, proposed) || parent == null || !arrival.HasValue)
+                return false;
+            int currentArrival = getInt(M05LandingFacts.ArrivalSequenceKey);
+            return IsCurrentTable(expected, proposed) && parent != null &&
+                openedArrivalSequence == arrival && currentArrival == arrival.Value;
         }
 
         private bool IsCurrentTable(M09BerthTableView expected, M09BerthTableSession proposed)

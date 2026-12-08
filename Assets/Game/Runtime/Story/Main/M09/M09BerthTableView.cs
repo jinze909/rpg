@@ -92,49 +92,49 @@ namespace Rpg.Runtime
             holder.transform.SetParent(canvasObject.transform, false);
             panel = (RectTransform)holder.transform;
             panel.anchorMin = panel.anchorMax = new Vector2(0.5f, 0f);
-            panel.sizeDelta = new Vector2(904f, 256f);
-            panel.anchoredPosition = new Vector2(0f, 138f);
+            panel.sizeDelta = new Vector2(904f, 328f);
+            panel.anchoredPosition = new Vector2(0f, 174f);
 
             RpgUiTheme.CreatePanel(panel, "M09 berth border",
-                new Vector2(904f, 256f), new Color(0.64f, 0.56f, 0.42f, 1f));
+                new Vector2(904f, 328f), new Color(0.64f, 0.56f, 0.42f, 1f));
             RpgUiTheme.CreatePanel(panel, "M09 berth backing",
-                new Vector2(900f, 252f), new Color(0.06f, 0.09f, 0.11f, 0.97f));
+                new Vector2(900f, 324f), new Color(0.06f, 0.09f, 0.11f, 0.97f));
             Color ink = new Color(0.93f, 0.89f, 0.81f, 1f);
 
             heading = RpgUiTheme.CreateLabel(panel, 19,
-                new Vector2(0f, 102f), new Vector2(842f, 28f), ink);
+                new Vector2(0f, 138f), new Vector2(842f, 28f), ink);
             heading.alignment = TextAnchor.MiddleLeft;
 
             summary = RpgUiTheme.CreateLabel(panel, 15,
-                new Vector2(0f, 44f), new Vector2(842f, 78f), ink);
+                new Vector2(0f, 44f), new Vector2(842f, 150f), ink);
             summary.alignment = TextAnchor.UpperLeft;
             summary.horizontalOverflow = HorizontalWrapMode.Wrap;
 
             hanQiaoButton = RpgUiTheme.CreateButton(
-                panel, "M09 han qiao exchange", new Vector2(-216f, -24f),
+                panel, "M09 han qiao exchange", new Vector2(-216f, -60f),
                 new Vector2(414f, 34f), 14, out hanQiaoLabel);
             hanQiaoButton.onClick.AddListener(() =>
                 HandleExchange(hanQiaoButton, M09BerthExchangeFlags.HanQiaoCivilianVoyage, this.hanQiaoGain));
 
             shipwrightButton = RpgUiTheme.CreateButton(
-                panel, "M09 shipwright exchange", new Vector2(216f, -24f),
+                panel, "M09 shipwright exchange", new Vector2(216f, -60f),
                 new Vector2(414f, 34f), 14, out shipwrightLabel);
             shipwrightButton.onClick.AddListener(() =>
                 HandleExchange(shipwrightButton, M09BerthExchangeFlags.ShipwrightExtraBerths, this.shipwrightGain));
 
             qiQueButton = RpgUiTheme.CreateButton(
-                panel, "M09 qi que exchange", new Vector2(-216f, -66f),
+                panel, "M09 qi que exchange", new Vector2(-216f, -102f),
                 new Vector2(414f, 34f), 14, out qiQueLabel);
             qiQueButton.onClick.AddListener(() =>
                 HandleExchange(qiQueButton, M09BerthExchangeFlags.QiQueCargoVoyage, this.qiQueGain));
 
             reconcileButton = RpgUiTheme.CreateButton(
-                panel, "M09 shen reconcile", new Vector2(216f, -66f),
+                panel, "M09 shen reconcile", new Vector2(216f, -102f),
                 new Vector2(414f, 34f), 14, out reconcileLabel);
             reconcileButton.onClick.AddListener(HandleReconcile);
 
             settleButton = RpgUiTheme.CreateButton(
-                panel, "M09 settle berth table", new Vector2(280f, -106f),
+                panel, "M09 settle berth table", new Vector2(280f, -142f),
                 new Vector2(286f, 34f), 15, out settleLabel);
             settleButton.onClick.AddListener(HandleSettle);
 
@@ -190,20 +190,24 @@ namespace Rpg.Runtime
                 : (zh
                     ? "床位表又改了一遍。这一回，没有一个名字被挤出去。"
                     : "The berth table gets redrawn once more. This time, no name is squeezed out.");
-            string momentLine = session.ShenReconciled
+            // Both conversations may occur in either order. Never let
+            // reconciliation hide the actual price of Qi Que's cargo deal,
+            // or either conversation hide the remaining names.
+            string debtMoment = session.QiDebtDisclosedHere
+                ? (zh
+                    ? "\n祁雀：“船还押在临潮港务署，债主是韩峤管的账。让一个载货航次，就是晚还一期。”"
+                    : "\nQi Que: \"The ship's mortgaged to the harbor office, and Han Qiao keeps that ledger. Giving up a cargo run means paying late.\"")
+                : string.Empty;
+            string shenMoment = session.ShenReconciled
                 ? (zh
                     ? "\n沈砾把铅笔还给你：“靠上东岸码头，我再亲口问蕊亚走不走。”"
                     : "\nShen Li hands the pencil back: \"When we dock on the east shore, I'll ask Ruiya myself whether she's coming.\"")
-                : session.QiDebtDisclosedHere
-                    ? (zh
-                        ? "\n祁雀：“船还押在临潮港务署，债主是韩峤管的账。让一个载货航次，就是晚还一期。”"
-                        : "\nQi Que: \"The ship's mortgaged to the harbor office, and Han Qiao keeps that ledger. Giving up a cargo run means paying late.\"")
-                    : string.Empty;
+                : string.Empty;
 
             summary.text = (zh
                 ? $"铺位 {session.TotalBerths}  ｜  等着上船的名字 {session.PendingNames}  ｜  尚缺铺位：{session.CurrentShortfall}{debtNote}{shenNote}\n"
                 : $"Berths: {session.TotalBerths}  |  Names waiting: {session.PendingNames}  |  Short: {session.CurrentShortfall}{debtNote}{shenNote}\n") +
-                (momentLine.Length > 0 ? momentLine.TrimStart('\n') : tableLine);
+                tableLine + debtMoment + shenMoment;
 
             hanQiaoLabel.text = zh
                 ? $"找韩峤批民用航次（+{hanQiaoGain}，需盖印户籍）"

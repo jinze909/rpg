@@ -20,6 +20,7 @@ namespace Rpg.Runtime
         // after a new M03 sailing with otherwise identical facts.
         private int? openedArrivalSequence;
         private bool disposed;
+        private bool opening;
 
         public M08FirstWinchOrderView ActiveView =>
             activeView != null && !activeView.IsDisposed ? activeView : null;
@@ -39,6 +40,17 @@ namespace Rpg.Runtime
 
         public bool TryOpen()
         {
+            if (disposed || parent == null || opening)
+                return false;
+
+            // Fact readers can synchronously dispatch another workshop open.
+            opening = true;
+            try { return TryOpenCore(); }
+            finally { opening = false; }
+        }
+
+        private bool TryOpenCore()
+        {
             if (activeView != null && activeView.IsDisposed)
             {
                 activeView.Dispose();
@@ -46,7 +58,11 @@ namespace Rpg.Runtime
                 openedArrivalSequence = null;
             }
 
-            if (disposed || parent == null || activeView != null || IsCompleted ||
+            if (disposed || parent == null || activeView != null)
+                return false;
+
+            int arrivalSequence = getInt(M05LandingFacts.ArrivalSequenceKey);
+            if (arrivalSequence < 0 || IsCompleted ||
                 getInt(M08WorkshopDepositFacts.CompletedKey) != 0 ||
                 M08WorkshopDepositFacts.HasOrphanedDownstreamFacts(getInt))
                 return false;
@@ -56,8 +72,10 @@ namespace Rpg.Runtime
                 !extraction.HasValue)
                 return false;
 
-            int arrivalSequence = getInt(M05LandingFacts.ArrivalSequenceKey);
-            if (arrivalSequence < 0)
+            // An external fact reader may retire this host or replace the voyage.
+            if (disposed || parent == null ||
+                getInt(M05LandingFacts.ArrivalSequenceKey) != arrivalSequence ||
+                disposed || parent == null)
                 return false;
 
             var session = new M08FirstWinchOrderSession();
