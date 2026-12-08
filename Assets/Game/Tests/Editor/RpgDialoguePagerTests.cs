@@ -309,6 +309,75 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void ChinesePageBreaksKeepClosingAndOpeningPunctuationWithTheirGlyphs()
+        {
+            float speed = RpgDialoguePager.CharactersPerSecond;
+            var root = new GameObject("Chinese pagination fixture", typeof(RectTransform), typeof(Canvas));
+            try
+            {
+                RpgDialoguePager.CharactersPerSecond = 0f;
+                var text = new GameObject("dialogue", typeof(RectTransform), typeof(CanvasRenderer), typeof(Text))
+                    .GetComponent<Text>();
+                text.transform.SetParent(root.transform, false);
+                text.rectTransform.sizeDelta = new Vector2(120f, 80f);
+                text.font = RpgUiLocalization.UiFontOr(Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf"));
+                text.fontSize = 17;
+                text.text = "甲";
+                var pager = RpgDialoguePager.Attach(text);
+                var generator = new TextGenerator();
+                float Height(float width, string value)
+                {
+                    var settings = pager.PageText.GetGenerationSettings(new Vector2(width, 100f));
+                    settings.resizeTextForBestFit = false;
+                    settings.scaleFactor = 1f;
+                    settings.verticalOverflow = VerticalWrapMode.Overflow;
+                    return generator.GetPreferredHeight(value, settings);
+                }
+                float boxWidth = 0f, boxHeight = 0f;
+                for (float width = 18f; width <= 120f && boxWidth == 0f; width++)
+                {
+                    float line = Height(width, "甲乙");
+                    if (Height(width, "甲") <= line + 0.5f &&
+                        Height(width, "乙，") <= line + 0.5f &&
+                        Height(width, "“戊") <= line + 0.5f &&
+                        Height(width, "己”") <= line + 0.5f &&
+                        Height(width, "辛。") <= line + 0.5f &&
+                        Height(width, "甲乙，") > line + 0.5f)
+                    {
+                        boxWidth = width;
+                        boxHeight = line;
+                    }
+                }
+                Assert.That(boxWidth, Is.GreaterThan(0f), "Find a real font-measured page boundary before a comma.");
+                const string scene = "甲乙，丙丁“戊己”庚辛。";
+                text.rectTransform.sizeDelta = new Vector2(boxWidth, boxHeight);
+                text.text = scene;
+                pager.Sync();
+                Assert.That(pager.PageCount, Is.GreaterThan(1));
+                Assert.That(pager.CurrentPage, Is.EqualTo("甲"));
+                var read = new System.Text.StringBuilder();
+                for (int i = 0; i < pager.PageCount; i++)
+                {
+                    string page = pager.CurrentPage;
+                    Assert.That(page, Is.Not.Empty);
+                    Assert.That("，。”".IndexOf(page[0]), Is.EqualTo(-1));
+                    Assert.That(page.EndsWith("“"), Is.False);
+                    Assert.That(Height(boxWidth, page), Is.LessThanOrEqualTo(boxHeight + 0.5f));
+                    read.Append(page);
+                    if (pager.HasMorePages)
+                        pager.NextButton.onClick.Invoke();
+                }
+                Assert.That(read.ToString(), Is.EqualTo(scene), "Every character survives in order.");
+            }
+            finally
+            {
+                RpgDialoguePager.CharactersPerSecond = speed;
+                RpgDialogueLog.Clear();
+                Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
         public void LongTextIsReadAPageAtATimeAtFullSize()
         {
             float speed = RpgDialoguePager.CharactersPerSecond;

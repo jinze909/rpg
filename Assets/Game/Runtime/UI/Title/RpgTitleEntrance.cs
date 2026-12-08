@@ -252,12 +252,6 @@ namespace Rpg.Runtime
             liveEntrances.Remove(this);
         }
 
-        // Binding-label refresh filter for EntryActionPromptForCurrentBindings:
-        // only an effective control change, never a single action press,
-        // warrants a new lookup. The title itself no longer shows that prompt.
-        private static bool ShouldRefreshBindingPrompt(InputActionChange change) =>
-            change == InputActionChange.BoundControlsChanged;
-
         private void RefreshLocalizedPresentation()
         {
             if (titleText == null)
