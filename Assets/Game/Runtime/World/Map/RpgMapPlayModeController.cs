@@ -126,6 +126,13 @@ namespace Rpg.Runtime
             SyncCoastalDrizzle(RpgLiveCoastalRainAndPuddleSplashOverhaul.Instance);
         }
 
+        private void LateUpdate()
+        {
+            // The EventSystem can resize the recon card after our Update.
+            if (Application.isPlaying && IsInitialized)
+                LayoutBottomHudForViewportAspect(CurrentViewportAspect());
+        }
+
         private void SyncCoastalDrizzle(RpgLiveCoastalRainAndPuddleSplashOverhaul effect)
         {
             if (effect == null)
