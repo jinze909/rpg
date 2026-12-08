@@ -6,7 +6,7 @@
 
 - 类型与状态。最小真实普攻入口已修复。
 - 证据。[`9f130460` 的 Run 43169901831](https://github.com/jinze909/rpg/actions/runs/43169901831) 覆盖 UGUI 攻击、ORK 合法目标、自然胜利、开闸与护送。当前遭遇的攻击目标为唯一借声兽。
-- 后续证据。[Run 43305859565](https://github.com/jinze909/rpg/actions/runs/43305859565) 覆盖三人分别执行 ORK 开闸、保护、攻击后继续护送。剩余工作为战中移动及策略对照，见[故事 003](stories/003-soundwell-turn-rescue.md)。
+- 后续证据。[Run 43305859565](https://github.com/jinze909/rpg/actions/runs/43305859565) 覆盖三人分别执行 ORK 开闸、保护、攻击后继续护送。战中移动后续已有同 SHA 回归；剩余工作为两种阵位的策略对照，见[故事 003](stories/003-soundwell-turn-rescue.md)。
 
 ## UX-001
 
@@ -54,10 +54,11 @@
 
 ## BASE-001 · 基础体验审查（2026-12-02）
 
-- 类型与状态。基础项审查，部分已修（#1640），其余待做。
+- 类型与状态。基础项审查。①②③ 已修（#1640）；④ 已修（共享暂停菜单）；⑧ 已修（#2100）；⑤⑥⑦ 2026-12-07 未逐项复核。
 - 已修。① 英文界面原用系统 Arial（LegacyRuntime），与像素美术和中文的 Fusion Pixel 不一致；现在 `SoundwellUiLocalization.PresentationFont` / `SoundwellView.AddLabel` 对中英文都用同一像素字体（字体已核对含全部拉丁字形）。② Fusion Pixel（OFL 1.1）原无随附许可文本；已加 [许可](../docs/licenses/fusion-pixel-font-OFL.txt) 与 [第三方声明](../docs/licenses/THIRD_PARTY_NOTICES.md)。③ 窗口现可调整大小。保留 Unity 公司名、产品名与 Windows Store 包标识，避免已有存档和玩家偏好被转到新路径；游戏内继续显示《归来 / RETURN》。修改系统窗口名或包标识前先验证旧数据迁移。
 - 待做。④ 剧情中按 Esc / 手柄 B 会直接退出当前剧情回到入口（S00 移动阶段、M00、码头核验），无确认、无暂停菜单，误触即丢进度；需要统一的暂停菜单（继续 / 语言 / 音效 / 返回标题并确认）并改写相应测试。⑤ M03/M04 的米色整屏纸片卡与就地演出的深色面板风格不一致。⑥ 世界 world-map 系列面板自建 Text 与字体，仍是表格式文字墙。⑦ Soundwell 试炼竖屏下地图缩得过小、右侧按钮列压住地图。⑧ 发布包需随附第三方声明（见 ENG-003）。
-- 下一行动。实现：按 ④→⑦ 顺序拆成独立 PR。验证：每项附同 SHA CI 与截图检查。
+- 后续（2026-12-07 核对 dev `7dde55cf`）。④ `RpgStoryPauseView` 提供继续 / 语言 / 音效 / 文字速度 / 对话记录 / 返回标题并确认，已接入 S00（`WhitewaterPrelude`）、开场连续流程、M04 码头核验、M05 与 M06（#1656、#1819、#1839、#1952 等）。⑧ #2100（`f435870b`）让 Linux/Windows 独立构建在 `ThirdPartyNotices/` 随附第三方声明与 Fusion Pixel OFL；ORK/Makinom 再分发许可仍见 ENG-003。⑦ 之后有多项声井竖屏战斗控件修复（#1794、#1882、#1886 等），但“地图缩得过小、按钮列压住地图”是否已消除没有逐张截图结论。⑤⑥ 未复核。
+- 下一行动。实现：⑤⑥⑦ 先取当前截图确认是否仍存在，再拆成独立 PR。验证：每项附同 SHA CI 与截图检查。
 
 ## ENG-004 · Unity 产物恢复回滚
 
@@ -66,15 +67,15 @@
 
 ## WORLD-001
 
-- 类型与状态。M02 临潮就地演出的地标取景缺口；夜间灯光分帧与世界丢失后的背景恢复已有实现和回归覆盖，本候选补齐门/建筑的取景断言，等待同 SHA Unity 验证。
+- 类型与状态。M02 临潮就地演出的地标取景断言已合入（#2077，dev `798430410bfcb8b8430bf47f3157f76139db4ca3`；最终候选 `d9bc92dc87d65cd538e2c6061ddcd72a7ebc3573` 的 [Run 47740743447](https://github.com/jinze909/rpg/actions/runs/47740743447) 通过）。截图逐张检查尚无记录。
 - 证据。#1625 的旧复查只读代码，未运行 Unity。当前代码中 `LinchaoSquareWorld.BuildDecorativeWindowBatch` 每帧最多创建 6 个装饰窗灯；`M02OnLocationTests.TownTimeOfDayDimsTheSkyAndLightsLanternsAndWindows` 检查首帧 6 个、后续队列复用和白天暂停。港务署与祁雀货栈视图已有 `RestoreLostWorldBackdrop`；`M02OnLocationTests.HeldHarborTownWalksOnToQiQueAndRecoversWhenTheTownIsLost` 检查世界丢失后对话页、按钮交互状态与深色背景保留。
 - 影响。① ~~夜里仍播白天节日的港口环境声~~（#1637：`RpgAmbience.HarborNight` 程序化夜港声，黄昏交叉混入、入夜完全替换白天港口声）；② ~~韩峤、祁雀没有现今时期的世界精灵，港务署与货栈对话对着空门~~（#1635：`LinchaoDoorCast` 让蒋婶、祁雀、韩峤站在门口，主角就位后转身面对）；③ ~~守桥老人、档案室老书记与营地外的镇民可以被穿过~~（#1636：`RpgStageWorld.IsWalkableStage` 扣除站立角色所占格，临潮五名镇民均在空地上且不截断任何路线；营地人物原本已写入行走遮罩）；④ ~~第一次进入黄昏时一次性创建约 65 个 Light2D，可能有一帧卡顿~~（装饰窗灯每帧最多创建 6 个，故事窗灯和灯笼即时建立，已有回归断言）；⑤ ~~城镇在对话中途丢失时，当前对话保留透明底板到下一场~~（视图恢复深色背景，已有世界丢失回归断言）；⑥ 现有取景断言只检查玩家/同行者和 UI，没有检查会谈门与建筑本身。
-- 本候选。分支 `codex/pending/m02-scene-landmark-framing` 在 M02 全流程测试中加入门格与实际建筑 SpriteRenderer 的视口、屏幕边界及对话框/名牌/选项栏避让检查；覆盖港务署、渡口仓库、档案室、前厅、祁雀货栈，以及已有的 16:9、4:3、9:20、21:9 取景条件。候选尚待 Unity ORK P0 同 SHA 验证，不把源码断言写成已通过。
-- 下一行动。验证：同一最终 SHA 的 Unity ORK P0 通过后，检查 `refs/story-frames` 中 `m02-*-on-location*` 截图逐张确认门、建筑、角色和文字的实际遮挡；若门格或建筑越界，先调整对应场景取景再复验。
+- 已合入。#2077 在 M02 全流程测试中加入门格与实际建筑 SpriteRenderer 的视口、屏幕边界及对话框/名牌/选项栏避让检查；覆盖港务署、渡口仓库、档案室、前厅、祁雀货栈，以及已有的 16:9、4:3、9:20、21:9 取景条件。取景断言以 M02 立面 `house_c`（57, 34）为港务署建筑。⑥ 由此关闭。
+- 下一行动。验证：从 `refs/story-frames/codex/pending/m02-scene-landmark-framing` 取回 `m02-*-on-location*` 截图逐张确认门、建筑、角色和文字的实际遮挡；若门格或建筑越界，先调整对应场景取景再复验。
 
 ## DISPLAY-001 · 不同屏幕比例的适配与夜间灯光（2026-12-03）
 
-- 类型与状态。修复候选 `codex/pending/screen-fit`，待同 SHA CI。
+- 类型与状态。已修复：#1655 合入 `ec4f6c001d120410b6b14d22bad62b2742723726`，候选 head `9b9adb5a` 同 SHA [Run 47075557916](https://github.com/jinze909/rpg/actions/runs/47075557916) 通过。下方“未做”仍开放。
 - 问题。① 50 个画布的 CanvasScaler 都用宽高各半匹配（0.5）：21:9（2560×1080、3440×1440）逻辑高度只剩约 467，4:3 逻辑宽度只剩约 832，900 宽的对话框、底部按钮会出屏，各视图只好整体缩小 5%~15% 补救，字也跟着变小。② 临潮入夜截图里灯笼、窗灯没有光晕：代码创建的 Light2D 在原点以默认类型醒来，形状与包围盒要等下一次 LateUpdate 才更新，同帧截图（以及切换时间后的第一帧）不亮。
 - 修复。① `SoundwellUiTheme.FitReferenceArea` 统一改为 Expand：960×540 参考区永远完整显示、不缩小，多出的空间只加在一侧（宽屏加在左右，16:10、4:3 加在上下）；`LogicalCanvasSize` 取代各处几何平均公式；`ApplyViewportAspectScale` 在任何比例下都保持原大小。② 点光源先关着建好、就位后再打开，并立即刷新形状与包围盒；切换时间与截图前也刷新。
 - 证据计划。`SoundwellUiThemeTests.EveryScreenShapeGetsTheWholeReferenceArea` 覆盖 1920×1080、2560×1440、3840×2160、1366×768、1280×800、1920×1200、2560×1600、1024×768、2560×1080、3440×1440、5120×1440；新增截图 `s00-world-roll-call-{21x9,16x10,4x3}`、`m00-memorial-square-choices-{21x9,16x10,4x3}`；`m02-linchao-night-overview` 应看到灯笼光晕。
@@ -82,9 +83,9 @@
 
 ## STORY-VOICE-001 · 剧情台词假设“标准路径”在场的人物（2026-12-05）
 
-- 类型与状态。叙事分支缺口，已知、待补事实。
+- 类型与状态。叙事分支缺口，已知、待补事实（2026-12-07 仍开放）。
 - 问题。M12/M14 台词改为人物开口后（#1946 之后的 M12–M14 候选），有几句按剧本标准路径写：M12 渔棚里姜婶“坐船来了”、伊蕾以监察身份说话；M14 路线 A 伊蕾摆出两张桌子、陆钧“站在栏杆边”。现有 Session/Facts 没有字段记录姜婶是否到场、伊蕾是否仍有监察权限、陆钧此时是否仍在关内，台词无法按剧本（SCENE_SCRIPT_M12 三·姜婶/伊蕾，M14 A·监察/陆钧，CHARACTERS“伊蕾失去权限时”）给出替代版本。
-- 另：M14 阿鸢高风险时刻剧本只有两种结果（拉回重伤 / 守住失去），代码有第三个按钮“喊他撤回”（Safe）。台词已改为如实说明三种可能，剧本与实现的差异仍待设计决定。
+- 另：M14 阿鸢高风险时刻剧本只有两种结果（拉回重伤 / 守住失去），代码有第三个按钮“喊他撤回”（Safe）。台词已改为如实说明三种可能，剧本与实现的差异仍待设计决定：保留第三个按钮还是按剧本删去，**需用户决定**。
 - 下一行动。实现：在对应 Facts 中加入这三项事实（由 ORK/Makinom 存档拥有），视图按事实分支。验证：分支各自的 EditMode 断言与 `m12-*`/`m14-*` 截图。
 
 ## STORY-VOICE-002 · 终章结算画面玩家看不到
@@ -105,6 +106,13 @@
 - 修复。标题只剩「开始故事」、音效、语言、存档、读档，焦点导航闭合，默认焦点在「开始故事」。试验场只能经 `SoundwellEntrance.OpenDevTrial()` / `OpenTrial()` 进入：编辑器内可用，独立构建只认精确参数 `-rpg-dev-trial`（`RunPlayerRegression` 统一传入）。阵位对照仍可用 `OrkPartyBridge.SetPreferredFixedFormation` 在代码里切换，BASELINE 中阵位对照仍是待验证假设。火星扫描跳过禁用渲染器且标题可见时不扫；烟雾扫描标题可见时隐藏烟团、不扫。
 - 证据计划。新增 `TitleMenuOffersOnlyStoryAndSettingsInEnglish/InChinese`、`BootstrapTitleKeepsFireAndSmokeDormantAndDevEntryStartsRoleEncounter`、`DevTrialEntryRequiresTheExactCommandLineArgument`；截图 `entry-title-16x9`、`entry-title-portrait`、`entry-title-32x9`。
 - 未做（后续）。① 32:9 下「开始故事」在左列、设置在右列，导航仍按上下环走，空间方向不直观，应为超宽屏补左右导航。② `SoundwellEntrance.ShouldRefreshBindingPrompt` 生产中已无调用，只剩反射测试在用；`FormationPreferenceGamepadSubmitTogglesModeWithoutEnteringTrial` 名称与现行为不符，应一并清理改名并更新收集器名单。③ 已有问题：`RpgLiveChimneyAndBrazierSmokePlumesOverhaul` 防递归只排除自己的烟团，探索场景每个火堆的 `CampfireEmber_*` / `HearthWarmGlow` 都会被登记成烟源，烟团重复叠加并占满 `MaxEmitters`。
+
+## TEST-ORDER-001 · 试验场首帧换肤时序（2026-12-07）
+
+- 状态。已修复并合入 `codex/dev`，代码提交 `98b23be00e0145e80ea7a1c2cf1532a40d809bda`。[PR #2154](https://github.com/jinze909/rpg/pull/2154)
+- 原因。常驻的 `RpgLiveUiArtSkinOverhaul` 在 `sceneLoaded` 后每隔 0.15 秒扫描 UGUI。试验场在 `Start` 创建操作 HUD，晚于场景加载扫描。重载后的烟测在首次就绪时拍摄，因此截图可能先于下一次扫描。金边是换肤器为按钮和提示框附加的常显黄铜边。
+- 历史证据。#2142 的 `bc6f1e76` 和 `f57d529b` 中，`soundwell/14-localized-zh-Hans.png` 有边。#2115 的 `fd6d047f` 中，`trial/14-localized-zh-Hans.png` 无边，但同一运行的 `trial/01-ringing.png` 和 `trial/02-wrapped-searching.png` 均有边，说明同一烟测内的换肤器已在工作。JUnit 日志记录了类名变更后的执行顺序变化。[有边运行 47913625961](https://github.com/jinze909/rpg/actions/runs/47913625961) · [有边运行 47919932443](https://github.com/jinze909/rpg/actions/runs/47919932443) · [重载帧无边运行 47926212254](https://github.com/jinze909/rpg/actions/runs/47926212254)
+- 修复与验收。操作 HUD 构造结束时同步换肤，原轮询继续兜底。同 SHA 的 Unity P0 verify 通过 3113 项，零失败、零跳过。回归在暂停自动扫描时验证首次进入与重载后首帧均有边，显式重扫后装饰仍各一份。修复后第 14 张图恢复了两张旧有边图上采样的全部 4811 个框色像素，第 01、02 张图与对应历史框色签名一致。[验证运行](https://github.com/jinze909/rpg/actions/runs/47941436964) · [原生截图及日志](https://github.com/jinze909/rpg/actions/runs/47941436964/artifacts/16114864865)
 
 ## COMBAT-001 · S00 多敌人战斗的表现层仍只看第一个敌人（2026-12-07）
 

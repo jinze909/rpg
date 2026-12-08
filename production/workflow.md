@@ -8,7 +8,7 @@ ChatGPT 从 [对话入口](../CHATGPT.md) 开始，Codex 从 `AGENTS.md` 开始�
 
 执行现代 Unity 技术迁移前，先读 [现代 2D RPG 工作室技术基线](../docs/technical/MODERN_2D_RPG_STACK.md)。2026-11-11 用户授权充分验证后修改框架及配置，旧的 ORK/Makinom 全面冻结已撤销。UGUI、单一 RPG 权威和零新增费用继续保留。不能执行的付费/许可方案记录阻塞，采用授权范围内的替代方案。
 
-迁移必须是有玩家/维护收益的单项增量，不得在一个候选中同时换渲染、输入、摄像机与动画，更不能叠加到有失败的 P2 救援候选。Producer 与 technical-director 先列现状 SHA、成本、兼容版本和回滚路径；lead-programmer 审查 `manifest.json`、锁文件、场景和 `.meta`；qa-lead 逐项验证 Unity 编译、ORK 状态、UGUI、Bootstrap/声井重载、相机截图、键鼠/手柄等被影响路径。只接受同一最终 SHA 的真实结果。纯文档路线图不触发安装或“已升级”状态。
+迁移必须是有玩家/维护收益的单项增量，不得在一个候选中同时换渲染、输入、摄像机与动画，也不能叠加到 CI 失败的其他候选上。Producer 与 technical-director 先列现状 SHA、成本、兼容版本和回滚路径；lead-programmer 审查 `manifest.json`、锁文件、场景和 `.meta`；qa-lead 逐项验证 Unity 编译、ORK 状态、UGUI、Bootstrap/声井重载、相机截图、键鼠/手柄等被影响路径。只接受同一最终 SHA 的真实结果。纯文档路线图不触发安装或“已升级”状态。
 
 ## 框架修改与验证
 
@@ -37,7 +37,7 @@ ORK 3.22.0 / Makinom 2.21.0 是当前可复现基线，不是只读边界。游�
 
 ## Implement · 实现
 
-1. 按 [角色表](team.md) 选择专家和负责人。优先使用 ORK 数据、Makinom Schematics 和 Unity 2D 原生表现层，并保留序列化引用与 `.meta`。
+1. 按 [角色表](team.md) 选择专家和负责人。执行者实际可调用子代理时，按 [AGENTS 的强制委派规则](../AGENTS.md#mandatory-subagent-capable-studio-workflow) 把实现、lead-programmer 审查和 qa-lead 验证交给真实的子代理；无法委派时依次完成并如实记录。优先使用 ORK 数据、Makinom Schematics 和 Unity 2D 原生表现层，并保留序列化引用与 `.meta`。
 2. 涉及画面时由 art-director 判断是否标注 `ART_REVIEW_REQUIRED`。性能指标由 performance-analyst 解释趋势，保留采集条件和比较基线。
 3. Lead-programmer 在每次提交前审查实际差异。能使用 Git 时运行 `git diff --check` 与 `git diff --cached --check`。通过 GitHub 对话写入时，审查基线和完整变更文件，重新确认远端 HEAD 后快进发布。
 
@@ -47,21 +47,29 @@ ORK 3.22.0 / Makinom 2.21.0 是当前可复现基线，不是只读边界。游�
 | --- | --- |
 | Unity 代码、场景、程序集或项目数据 | 锁定版本的 Unity 导入与编译。运行行为变化时验证受影响的玩家路径。 |
 | 战斗、移动、交互、存档 | 相关 EditMode 或 PlayMode 测试，或可复现的运行验证。 |
-| HUD、菜单、美术与动画 | Play Mode 观察，附相关状态截图或录屏。涉及输入时验证相应键鼠与手柄路径。 |
+| HUD、菜单、美术与动画 | Play Mode 观察，附相关状态截图或录屏；CI 截图发布在 `refs/story-frames/<分支>`，`git fetch` 后逐张检查标题重叠、按钮遮挡与字形。涉及输入时验证相应键鼠与手柄路径。 |
 | P0-b 冒烟、P2 原型验收 | 记录脚本入口、实际结果、日志或 artifact。性能数据附环境和采集条件。 |
 | 流程或文档 | 检查配置格式、引用与实际读写路径，在客户端可用时验证入口。 |
 
 ### 同 SHA 验收
 
-同一最终 SHA 的可信干净验证，只有模式、工作流、环境配置、平台及必需验收范围一致且产物有效可读取时才复用，记录原 Run 与结论。缺失、失效或不一致则正常补跑；prepare 绿色不算 verify。分支特有检查仍执行。显式手动验证不走复用。实现见 [CI 说明](../docs/unity-p0-ci.md)，不通过放宽断言节省运行。
+候选的必需检查是同一最终 SHA 上的 “Unity ORK P0” 工作流。同一最终 SHA 的可信干净验证，只有模式、工作流、环境配置、平台及必需验收范围一致且产物有效可读取时才复用，记录原 Run 与结论。缺失、失效或不一致则正常补跑；prepare 绿色不算 verify。分支特有检查仍执行。显式手动验证不走复用。实现见 [CI 说明](../docs/unity-p0-ci.md)，不通过放宽断言节省运行。
 
 - 每条证据记录所测的完整提交 SHA、检查命令或可复现操作步骤、结果和可追溯链接。CI 按运行的提交 SHA 关联，只有分支名、PR 状态或旧提交的通过结果不能证明当前候选已通过。
 - QA lead 分别标记通过、失败、运行中、受阻或未运行。全部必需证据针对同一个候选 SHA 且通过后，才将该候选的故事标为完成。未验收的实现可保留待验证状态。
+- 同 SHA 证据和 `green/*` 标签要求该运行的 `bootstrap` 作业成功，或有效的证据复用；只有运行整体是绿色（例如 superseded 运行）不算。
 - 验证可发生在发布候选之后。允许另提交纯状态记录，明确记录已验证的候选 SHA。状态提交自身不继承该 SHA 的绿色状态。候选实现改动后重新验证。`green/*` 标签只指向对应的已验证 SHA。
 
 ## Handoff · 接力
 
 Producer 更新 `AI2-STATUS.md` 和 `BACKLOG.md` 中发生变化的状态，注明测试 SHA、证据、问题链接、实现下一步和智能体验证下一步。常规提交和已验候选合入已获授权，确认远端分支指向本轮提交并附证据。每次合入核对故事/阶段实际状态；当前摘要不堆历史，历史留在对应记录，保持 [长期基线](session-state/active.md) 简明。
+
+### 合入 dev 的方式（2026-12-07）
+
+1. **首选快进。** 候选已包含最新 dev，且 Unity ORK P0 在该候选 HEAD 上通过时，让 dev 指向**完全相同的 SHA**：`git push origin <候选SHA>:codex/dev`，或 REST `PATCH /repos/jinze909/rpg/git/refs/heads/codex/dev`，body `{"sha":"<候选SHA>","force":false}`。非快进会被拒绝；GitHub 随后自动把 PR 标为已合并。由 push 触发的候选验证可被 dev 运行复用，dev 运行约 1 分钟结束。
+2. **dev 已前进。** 把最新 dev 合并进候选。合并若带进 Unity 路径的改动，推送会自动触发验证；若只带进路径过滤之外的文件（文档、叙事工具等），推送不会触发 Unity，就对候选手动 dispatch verify。通过后再快进。验证期间 dev 若又前进，不必再循环：直接用 merge commit 合入（REST `PUT .../pulls/<n>/merge`，`merge_method=merge`），由 dev 运行做集成检查。手动 dispatch 的验证不能被 dev 复用（复用只接受 push 运行），所以这时快进后的 dev 运行仍会完整跑 Unity，除非被更新的推送覆盖。
+3. **不用 squash、rebase 或 cherry-pick。** 它们丢掉已验证的候选提交，dev 运行既不能复用证据，也难以对应到候选。
+4. **dev 过时运行让位。** dev 的每次推送都排队（`queue: max`，不取消）。运行开跑时，若已有更新的 dev 推送运行（排队中、运行中，或已以 success/failure 结束）且其提交包含本提交，本运行记为 superseded 并跳过 Unity（`tools/supersede_dev_run.py`），dev 通道始终测试最新提交。superseded 运行整体显示为绿色，但**不是其自身 SHA 的证据**；需要单独定位某个旧提交时，对它手动 dispatch verify。若作为覆盖的那个运行后来被取消，对 dev HEAD 手动 dispatch verify。
 
 ### CI 排队/运行时可以继续独立开发（2026-11-30 修订）
 
@@ -84,7 +92,7 @@ Producer 更新 `AI2-STATUS.md` 和 `BACKLOG.md` 中发生变化的状态，注�
 4. 不设同时开着的 PR 数量上限（用户决定），但同一修复不允许有第二个 PR。
 
 **二、交付即关闭。**
-1. 候选内容进入 `codex/dev`（直接提交、cherry-pick 或合并）后，**本轮内关闭源 PR**，评论写明 dev 提交的完整 SHA。
+1. 候选内容以任何方式进入 `codex/dev`（快进、合并或直接提交）后，**本轮内关闭源 PR**，评论写明 dev 提交的完整 SHA。
 2. 同一修复较旧的 PR、被这次交付取代的 PR，一并关闭并注明原因。
 3. 已关闭 PR 的分支不再接受提交；后续工作从最新 dev 新开分支和 PR。
 4. 交付报告列出本轮关闭的 PR 编号。不需要全量盘点分支。
@@ -96,4 +104,6 @@ Producer 更新 `AI2-STATUS.md` 和 `BACKLOG.md` 中发生变化的状态，注�
 4. **没有 PR 的分支**：最后提交超过 48 小时 → 先打 `archive/<分支名>` 标签保存，再删除分支。
 5. 每一项都写进 Actions 运行摘要。
 
-**四、限制。** ChatGPT 的 GitHub 连接不能直接删除分支，所以删除交给上面的工作流；关闭 PR 是 ChatGPT 的责任。`GITHUB_TOKEN` 的推送不会触发工作流，但 PR 关闭事件和手动运行可以。不改动任何调度，不申请新的凭据。
+注：按 [AGENTS 的 Claude Code 优先级](../AGENTS.md#claude-code-precedence-user-decision-2026-12-07-binding-on-every-agent)，本工作流目前仍不区分 Claude Code 的 PR，闲置 72 小时同样会被关闭；Claude Code 会话需自行保持其 PR 活跃，或在被关闭后重新打开。非优先方把 Claude Code PR 的内容合进 dev 时，不关闭该 PR，由 Claude Code 会话自己关闭。
+
+**四、限制。** ChatGPT 的 GitHub 连接不能直接删除分支，所以删除交给上面的工作流；关闭 PR 是本轮执行者（ChatGPT、Claude Code 或 Codex）的责任。`GITHUB_TOKEN` 的推送不会触发工作流，但 PR 关闭事件和手动运行可以。不改动任何调度，不申请新的凭据。

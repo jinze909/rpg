@@ -99,16 +99,25 @@ namespace Rpg.Runtime
         public static int SkinActiveSceneUi()
         {
             EnsureSprites();
-            int skinned = 0;
+            return SkinUi(
+                FindObjectsByType<Button>(FindObjectsInactive.Include, FindObjectsSortMode.None),
+                FindObjectsByType<Image>(FindObjectsInactive.Include, FindObjectsSortMode.None));
+        }
 
-            Button[] buttons = FindObjectsByType<Button>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+        internal static void SkinHierarchy(Transform root)
+        {
+            SkinUi(root.GetComponentsInChildren<Button>(true), root.GetComponentsInChildren<Image>(true));
+        }
+
+        private static int SkinUi(Button[] buttons, Image[] images)
+        {
+            int skinned = 0;
             for (int i = 0; i < buttons.Length; i++)
             {
                 if (SkinButton(buttons[i]))
                     skinned++;
             }
 
-            Image[] images = FindObjectsByType<Image>(FindObjectsInactive.Include, FindObjectsSortMode.None);
             for (int i = 0; i < images.Length; i++)
             {
                 if (SkinPanelImage(images[i]))
