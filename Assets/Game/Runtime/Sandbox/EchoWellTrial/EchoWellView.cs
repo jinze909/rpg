@@ -10,6 +10,7 @@ namespace Rpg.Runtime
     // Scene-local presentation for the playable EchoWell trial.
     public sealed class EchoWellView
     {
+        public const string ActionHudName = "EchoWell actions HUD";
         private static readonly Color Ink = new Color(0.79f, 0.87f, 0.90f);
         private static readonly Color Gold = new Color(1f, 0.72f, 0.33f);
         private static readonly Color Cloth = new Color(0.45f, 0.73f, 0.83f);
@@ -389,7 +390,7 @@ namespace Rpg.Runtime
 
             // Pointer input remains available outside focus mode. The single
             // InputSystem UI module owns keyboard/gamepad navigation and Submit.
-            actionCanvas = new GameObject("EchoWell actions HUD", typeof(RectTransform),
+            actionCanvas = new GameObject(ActionHudName, typeof(RectTransform),
                 typeof(Canvas)).GetComponent<Canvas>();
             actionCanvas.transform.SetParent(root, false);
             actionCanvas.renderMode = RenderMode.ScreenSpaceOverlay;
@@ -570,6 +571,10 @@ namespace Rpg.Runtime
                 throw new System.InvalidOperationException("EchoWell action HUD has no EventSystem.");
             previousNavigationEvents = actionEventSystem.sendNavigationEvents;
             actionEventSystem.sendNavigationEvents = false;
+
+            // This HUD is built from Start, after the scene-load scan. Skin
+            // it synchronously before it can render or report trial readiness.
+            RpgLiveUiArtSkinOverhaul.SkinHierarchy(actionCanvas.transform);
         }
 
         // Explicit focus mode: the same stick/keys either control the player OR UGUI,
