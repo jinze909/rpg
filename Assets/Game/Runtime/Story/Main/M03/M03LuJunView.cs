@@ -1,4 +1,5 @@
 using System;
+using System.Text;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -297,7 +298,11 @@ namespace Rpg.Runtime
                 dialogue.rectTransform.anchoredPosition = new Vector2(atConfession ? 78f : 72f,
                     181.5f - textHeight / 2f);
                 dialogue.alignment = atRollCall || atConfession ? TextAnchor.UpperLeft : TextAnchor.MiddleLeft;
-                dialogue.fontSize = atConfession ? ChooseConfessionBodySize() : 19;
+                dialogue.horizontalOverflow = HorizontalWrapMode.Wrap;
+                if (atConfession)
+                    FitConfessionBody(chinese);
+                else
+                    dialogue.fontSize = 19;
                 for (int i = 0; i < choices.Length; i++)
                     ((RectTransform)choices[i].transform).anchoredPosition =
                         new Vector2(0f, atConfession ? -160f - i * 41f : -29f - i * 42f);
@@ -321,22 +326,75 @@ namespace Rpg.Runtime
                 RpgInputAdapter.KeepDialogFocus(canvasObject.transform, PreferredFocusTarget);
         }
 
-        private int ChooseConfessionBodySize()
+        // Page-break rules in the shared pager do not control physical lines
+        // in this non-paged card. Do not let UGUI soft-wrap the measured Chinese
+        // lines a second time, or it can put the same comma at the left edge.
+        private const string ConfessionNoLineStart = "，。！？、；：）】》〉」』〕］｝”’…—";
+        private const string ConfessionNoLineEnd = "（【《〈「『〔［｛“‘";
+
+        private void FitConfessionBody(bool chinese)
         {
-            // Measure the whole paragraph in the actual card, not a best-fit
-            // mesh that is allowed to silently stop drawing at its lower edge.
-            var settings = dialogue.GetGenerationSettings(dialogue.rectTransform.rect.size);
+            string source = dialogue.text;
+            var area = dialogue.rectTransform.rect;
+            var settings = dialogue.GetGenerationSettings(area.size);
             settings.verticalOverflow = VerticalWrapMode.Overflow;
+            bool safeManualWrap = chinese && source.IndexOf('<') < 0 && source.IndexOf('\r') < 0;
+            foreach (char c in source)
+                if (char.IsSurrogate(c))
+                    safeManualWrap = false;
+            settings.horizontalOverflow = safeManualWrap ? HorizontalWrapMode.Overflow : HorizontalWrapMode.Wrap;
             settings.scaleFactor = 1f;
             var generator = new TextGenerator();
-            for (int size = 19; size > 16; size--)
+            for (int size = 19; size >= 16; size--)
             {
                 settings.fontSize = size;
-                if (generator.GetPreferredHeight(dialogue.text, settings) <=
-                    dialogue.rectTransform.rect.height + 0.5f)
-                    return size;
+                string measured = safeManualWrap ? WrapConfessionLines(source, area.width, generator, settings) : source;
+                if (measured == null ||
+                    (size != 16 && generator.GetPreferredHeight(measured, settings) > area.height + 0.5f))
+                    continue;
+                dialogue.fontSize = size;
+                dialogue.horizontalOverflow = settings.horizontalOverflow;
+                dialogue.text = measured;
+                return;
             }
-            return 16;
+            // An unbreakable group or unsupported text keeps the original
+            // rendering instead of dropping or splitting a source symbol.
+            dialogue.fontSize = 16;
+            dialogue.horizontalOverflow = HorizontalWrapMode.Wrap;
+        }
+
+        private static string WrapConfessionLines(string source, float maxWidth,
+            TextGenerator generator, TextGenerationSettings settings)
+        {
+            var layout = new StringBuilder(source.Length);
+            var authoredLines = source.Split('\n');
+            for (int lineIndex = 0; lineIndex < authoredLines.Length; lineIndex++)
+            {
+                if (lineIndex > 0)
+                    layout.Append('\n');
+                string line = authoredLines[lineIndex];
+                for (int start = 0; start < line.Length;)
+                {
+                    int end = start + 1;
+                    if (generator.GetPreferredWidth(line.Substring(start, 1), settings) > maxWidth)
+                        return null;
+                    while (end < line.Length &&
+                        generator.GetPreferredWidth(line.Substring(start, end + 1 - start), settings) <= maxWidth)
+                        end++;
+                    while (end < line.Length && end > start + 1 &&
+                        (ConfessionNoLineEnd.IndexOf(line[end - 1]) >= 0 ||
+                         ConfessionNoLineStart.IndexOf(line[end]) >= 0))
+                        end--;
+                    if (end < line.Length && (ConfessionNoLineEnd.IndexOf(line[end - 1]) >= 0 ||
+                        ConfessionNoLineStart.IndexOf(line[end]) >= 0))
+                        return null;
+                    if (start > 0)
+                        layout.Append('\n');
+                    layout.Append(line, start, end - start);
+                    start = end;
+                }
+            }
+            return layout.ToString();
         }
 
         // The dialogue box keeps the bottom band: text on the left, the
