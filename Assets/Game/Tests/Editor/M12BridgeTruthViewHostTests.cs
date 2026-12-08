@@ -156,8 +156,8 @@ namespace Rpg.Tests.Editor
                         StringAssert.Contains("我不想让一千一百个人替一个谎言站岗", view.Pager.FullText);
                         if (raw != -1)
                         {
-                            view.Pager.RevealPage();
-                            EchoWellSmokeHost.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(),
+                            AssertAndCaptureShenTestimony(view,
+                                hasClues ? "我看过缆口" : "你刚才记下了陆钧的话",
                                 "m12-shen-testimony-" + (hasClues ? "observed" : "missing") + "-zh");
                         }
 
@@ -167,8 +167,8 @@ namespace Rpg.Tests.Editor
                         StringAssert.Contains("I don't want eleven hundred men standing guard over a lie", view.Pager.FullText);
                         if (raw != -1)
                         {
-                            view.Pager.RevealPage();
-                            EchoWellSmokeHost.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(),
+                            AssertAndCaptureShenTestimony(view,
+                                hasClues ? "I've seen the cut" : "You wrote down",
                                 "m12-shen-testimony-" + (hasClues ? "observed" : "missing") + "-en");
                         }
                         Assert.That(values[key], Is.EqualTo(raw));
@@ -180,6 +180,23 @@ namespace Rpg.Tests.Editor
                 RpgUiLocalization.SetLanguage(language);
                 UnityEngine.Object.DestroyImmediate(root);
             }
+        }
+
+        private static void AssertAndCaptureShenTestimony(
+            M12BridgeTruthView view, string expectedVisibleText, string capture)
+        {
+            // The introductory narration is identical for both evidence paths.
+            // Advance to the actual testimony before claiming visual evidence.
+            view.Pager.RevealPage();
+            for (int i = 0; i < view.Pager.PageCount &&
+                !view.Pager.CurrentPage.Contains(expectedVisibleText) && view.Pager.HasMorePages; i++)
+            {
+                view.Pager.Continue();
+                view.Pager.RevealPage();
+            }
+            StringAssert.Contains(expectedVisibleText, view.Pager.CurrentPage);
+            StringAssert.Contains(expectedVisibleText, view.Pager.PageText.text);
+            EchoWellSmokeHost.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(), capture);
         }
 
         [Test]
