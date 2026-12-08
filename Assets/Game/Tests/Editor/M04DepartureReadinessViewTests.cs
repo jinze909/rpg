@@ -389,6 +389,34 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void ChineseReadinessRendersOnlyChineseDockResourceNames()
+        {
+            var root = new GameObject("M04 Chinese readiness evidence");
+            string savedLanguage = RpgUiLocalization.Language;
+            M04DepartureReadinessView view = null;
+            try
+            {
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                var ready = new M04DepartureManifest(M03VoyageChoice.QiQueMerchant,
+                    "祁雀民船 / Qi Que's merchant vessel", "阿鸢 / A Yuan", 3,
+                    "浅水驳船 / Shallow tender", true, 18, 13,
+                    "赤盐外港接应人 / Red Salt landing contact", false, false);
+                view = new M04DepartureReadinessView(root.transform, ready, _ => { }, () => { });
+                Assert.That(view.Details.text, Does.Contain("船只：祁雀民船").And.Contain("领航：阿鸢")
+                    .And.Not.Contain(" / "));
+                Assert.That(view.ConfirmButton.interactable, Is.True);
+                EchoWellSmokeHost.CaptureStoryCanvas(root.GetComponentInChildren<Canvas>(true),
+                    "m04-voyage-readiness-ready-zh");
+            }
+            finally
+            {
+                view?.Dispose();
+                RpgUiLocalization.SetLanguage(savedLanguage);
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
         public void ReadinessShowsActualDraftAndOnlyTheChosenRoutesVerifiedAuthorization()
         {
             M04DepartureManifest ReadyOn(M03VoyageChoice route, bool stamp, bool flag)
