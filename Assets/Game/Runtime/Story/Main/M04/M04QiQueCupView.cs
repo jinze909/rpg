@@ -85,6 +85,7 @@ namespace Rpg.Runtime
             }, "Qi Que", "祁雀");
             // Each spoken line gets its own page, so the nameplate follows it.
             pager.SpeakerPages = true;
+            pager.ReserveNextControlFooter = true;
             pager.HoldChoices(choices);
             pager.HoldChoices(advance);
             LayoutForViewportAspect((float)Mathf.Max(1, Screen.width) /

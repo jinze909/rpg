@@ -47,6 +47,47 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void FarewellPageControlDoesNotOverlapTheBodyInEitherLanguage()
+        {
+            var root = new GameObject("M04QiQueCupFooterRoot");
+            string previousLanguage = RpgUiLocalization.Language;
+            M04QiQueCupView view = null;
+
+            try
+            {
+                view = new M04QiQueCupView(root.transform, true, true, _ => { });
+                Assert.That(view.Pager.ReserveNextControlFooter, Is.True);
+                foreach (string language in new[] { RpgUiLocalization.English, RpgUiLocalization.Chinese })
+                {
+                    bool chinese = language == RpgUiLocalization.Chinese;
+                    RpgUiLocalization.SetLanguage(language);
+                    view.LayoutForViewportAspect(chinese ? 9f / 20f : 21f / 9f);
+                    // Repeat the authored narration to exercise a full body page,
+                    // regardless of later edits to the length of the opening.
+                    string narration = view.Dialogue.text;
+                    Assert.That(narration, Is.Not.Empty);
+                    view.Dialogue.text = string.Concat(System.Linq.Enumerable.Repeat(narration + "\n", 10));
+                    view.Pager.Sync();
+                    Assert.That(view.Pager.HasMorePages, Is.True);
+                    Assert.That(view.Pager.NextButton.gameObject.activeInHierarchy, Is.True);
+
+                    var body = new Vector3[4];
+                    var next = new Vector3[4];
+                    view.Pager.PageText.rectTransform.GetWorldCorners(body);
+                    ((RectTransform)view.Pager.NextButton.transform).GetWorldCorners(next);
+                    Assert.That(body[0].y, Is.GreaterThan(next[1].y),
+                        "The next control must be below the last usable body line (" + language + ").");
+                }
+            }
+            finally
+            {
+                view?.Dispose();
+                RpgUiLocalization.SetLanguage(previousLanguage);
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
         public void NonFiniteAndNonPositiveAspectIsIgnoredWithoutThrowingOrDisposing()
         {
             var root = new GameObject("M04QiQueCupAspectRoot");
