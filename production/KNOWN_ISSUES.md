@@ -113,3 +113,11 @@
 - 原因。常驻的 `RpgLiveUiArtSkinOverhaul` 在 `sceneLoaded` 后每隔 0.15 秒扫描 UGUI。试验场在 `Start` 创建操作 HUD，晚于场景加载扫描。重载后的烟测在首次就绪时拍摄，因此截图可能先于下一次扫描。金边是换肤器为按钮和提示框附加的常显黄铜边。
 - 历史证据。#2142 的 `bc6f1e76` 和 `f57d529b` 中，`soundwell/14-localized-zh-Hans.png` 有边。#2115 的 `fd6d047f` 中，`trial/14-localized-zh-Hans.png` 无边，但同一运行的 `trial/01-ringing.png` 和 `trial/02-wrapped-searching.png` 均有边，说明同一烟测内的换肤器已在工作。JUnit 日志记录了类名变更后的执行顺序变化。[有边运行 47913625961](https://github.com/jinze909/rpg/actions/runs/47913625961) · [有边运行 47919932443](https://github.com/jinze909/rpg/actions/runs/47919932443) · [重载帧无边运行 47926212254](https://github.com/jinze909/rpg/actions/runs/47926212254)
 - 修复与验收。操作 HUD 构造结束时同步换肤，原轮询继续兜底。同 SHA 的 Unity P0 verify 通过 3113 项，零失败、零跳过。回归在暂停自动扫描时验证首次进入与重载后首帧均有边，显式重扫后装饰仍各一份。修复后第 14 张图恢复了两张旧有边图上采样的全部 4811 个框色像素，第 01、02 张图与对应历史框色签名一致。[验证运行](https://github.com/jinze909/rpg/actions/runs/47941436964) · [原生截图及日志](https://github.com/jinze909/rpg/actions/runs/47941436964/artifacts/16114864865)
+
+## COMBAT-001 · S00 多敌人战斗的表现层仍只看第一个敌人（2026-12-07）
+
+- 类型与状态。PR1 候选 `codex/pending/s00-ork-multi-enemy` 已让 `OrkPartyBridge` 支持多个真实 ORK 敌人，并修掉敌人 0 先死后主角无法行动的卡死；S00 实际仍只有一个敌人，玩家看到的行为不变。以下表现层问题留给 PR2（`codex/pending/s00-bridgehead-tutorial`）。
+- 问题。① `OrkPartyBridge.BuildBattleReadout` 的敌方 HP 行只显示 `Beast`（声井单敌人路径不受影响）。② `WhitewaterDefenseEncounter`：`Retreat` 的防误退判断只看 `Beast.Status.IsDead`；敌方 HP 卡只读 `Beast`；只订阅 `Beast` 的 `OnEnemyActionChanged`；`Stop` 还不会调用 `ReleaseExtraEnemies`。③ `RpgBattleTurnIndicatorDirector` 只看 `Beast.Actions.IsChoosing`。
+- 已知限制。如果额外敌人死亡时 ORK 按原型设置销毁了它的物体（S00 运行期间 `deathKeepPrefab` 为 true，所以不会出现），ORK 会在它还属于敌方组时注销它，那么它出生时的空 Group 会留在 ORK 的组列表里，无害。
+- 证据计划。PR1 新增 `S00MultiEnemyOrkBattleTests.ThreeOrkEnemiesTakeHitsAndFallIndependently`（日志 `RPG_S00_TURN_ORDER` 记录主角是否每回合先手）与 `ChooserStaysAvailableWhileAnyEnemyLives`；结果以同 SHA 的 Unity ORK P0 为准。
+- 下一行动。PR2 把上述读取改成遍历 `OrkPartyBridge.Enemies`，`Stop` 时释放额外敌人，并补 3 张敌人卡和每个人影单独受击、倒下的截图证据。

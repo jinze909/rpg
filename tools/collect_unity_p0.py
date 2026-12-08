@@ -241,6 +241,10 @@ ADDITIONAL_UNITY_TESTS = {
         "SideBellLureDisplaysRealPursuitAndExpiresAfterWrapping":
             "Rpg.Tests.Editor.EchoWellThreatPreviewTests.SideBellLureDisplaysRealPursuitAndExpiresAfterWrapping",
     },
+    "Assets/Game/Tests/Editor/S00MultiEnemyOrkBattleTests.cs": {
+        "ThreeOrkEnemiesTakeHitsAndFallIndependently":
+            "Rpg.Tests.Editor.S00MultiEnemyOrkBattleTests.ThreeOrkEnemiesTakeHitsAndFallIndependently",
+    },
 }
 # Standalone editor [Test] methods must be included in the exact test
 # manifest too. The UnityTest registry below only recognizes IEnumerator,
