@@ -106,6 +106,8 @@ namespace Rpg.Tests.Editor
             // tools/localization/strings/settings_text_speed.json
             "settings.text_speed.slow", "settings.text_speed.normal", "settings.text_speed.fast",
             "settings.text_speed.instant",
+            // tools/localization/strings/m10_world_notice.json
+            "m10.notice.heading", "m10.notice.body", "m10.notice.acknowledge",
         };
 
         [Test]
