@@ -98,21 +98,21 @@ namespace Rpg.Runtime
             holder.transform.SetParent(canvasObject.transform, false);
             panel = (RectTransform)holder.transform;
             panel.anchorMin = panel.anchorMax = new Vector2(0.5f, 0f);
-            panel.sizeDelta = new Vector2(904f, 248f);
-            panel.anchoredPosition = new Vector2(0f, 134f);
+            panel.sizeDelta = new Vector2(904f, 264f);
+            panel.anchoredPosition = new Vector2(0f, 142f);
 
             RpgUiTheme.CreatePanel(panel, "M07 extraction border",
-                new Vector2(904f, 248f), new Color(0.64f, 0.56f, 0.42f, 1f));
+                new Vector2(904f, 264f), new Color(0.64f, 0.56f, 0.42f, 1f));
             RpgUiTheme.CreatePanel(panel, "M07 extraction backing",
-                new Vector2(900f, 244f), new Color(0.06f, 0.09f, 0.11f, 0.97f));
+                new Vector2(900f, 260f), new Color(0.06f, 0.09f, 0.11f, 0.97f));
             Color ink = new Color(0.93f, 0.89f, 0.81f, 1f);
 
             heading = RpgUiTheme.CreateLabel(panel, 19,
-                new Vector2(-40f, 98f), new Vector2(762f, 28f), ink);
+                new Vector2(-40f, 106f), new Vector2(762f, 28f), ink);
             heading.alignment = TextAnchor.MiddleLeft;
 
             body = RpgUiTheme.CreateLabel(panel, 15,
-                new Vector2(-40f, 36f), new Vector2(762f, 88f), ink);
+                new Vector2(-40f, 28f), new Vector2(762f, 120f), ink);
             body.alignment = TextAnchor.UpperLeft;
             body.horizontalOverflow = HorizontalWrapMode.Wrap;
 
@@ -121,16 +121,16 @@ namespace Rpg.Runtime
             artManifest = RpgPixelArtManifest.LoadDefault();
             var iconSize = new Vector2(64f, 64f);
             primaryIcon = RpgStoryArtResolver.CreateOrUpdatePixelIcon(
-                panel, "M07 route art", new Vector2(388f, 82f), iconSize, null);
+                panel, "M07 route art", new Vector2(388f, 90f), iconSize, null);
             secondaryIcon = RpgStoryArtResolver.CreateOrUpdatePixelIcon(
-                panel, "M07 route detail art", new Vector2(388f, 16f), iconSize, null);
+                panel, "M07 route detail art", new Vector2(388f, 24f), iconSize, null);
 
             var positions = new[]
             {
-                new Vector2(-216f, -46f),
-                new Vector2(216f, -46f),
-                new Vector2(-216f, -92f),
-                new Vector2(216f, -92f)
+                new Vector2(-216f, -54f),
+                new Vector2(216f, -54f),
+                new Vector2(-216f, -100f),
+                new Vector2(216f, -100f)
             };
             for (int i = 0; i < 4; i++)
             {
@@ -142,7 +142,7 @@ namespace Rpg.Runtime
             }
 
             advanceButton = RpgUiTheme.CreateButton(
-                panel, "M07 extraction advance", new Vector2(302f, -92f),
+                panel, "M07 extraction advance", new Vector2(302f, -100f),
                 new Vector2(222f, 36f), 15, out advanceLabel);
             advanceButton.onClick.AddListener(HandleAdvanceClick);
 
@@ -157,6 +157,8 @@ namespace Rpg.Runtime
             }, "Shen Li", "沈砾", "Rus", "鲁斯", "Yida", "易达", "Uncle Liang", "梁伯",
                 "Tao Ji", "陶霁", "Oulin", "欧林", "Xiaoqi", "小七");
             pager.SpeakerPages = true;
+            // Keep the original reading height; put pagination in a separate footer.
+            pager.ReserveNextControlFooter = true;
             pager.HoldChoices(choiceButtons);
             pager.HoldChoices(advanceButton);
 
