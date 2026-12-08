@@ -34,6 +34,50 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void ActualEnglishReunionOpeningKeepsNextControlClearOfText() =>
+            AssertActualReunionOpeningKeepsNextControlClearOfText(RpgUiLocalization.English);
+
+        [Test]
+        public void ActualChineseReunionOpeningKeepsNextControlClearOfText() =>
+            AssertActualReunionOpeningKeepsNextControlClearOfText(RpgUiLocalization.Chinese);
+
+        private static void AssertActualReunionOpeningKeepsNextControlClearOfText(string language)
+        {
+            var root = new GameObject("M06 reunion footer");
+            string prior = RpgUiLocalization.Language;
+            M06PumpRoomReunionView view = null;
+            try
+            {
+                RpgUiLocalization.SetLanguage(language);
+                var session = CreateSession();
+                view = new M06PumpRoomReunionView(root.transform, session,
+                    _ => Assert.Fail("Reading must not select a rescue plan."));
+                var pager = view.Pager;
+                Assert.That(pager.ReserveNextControlFooter, Is.True);
+                pager.RevealPage();
+                Assert.That(pager.HasMorePages, Is.True);
+                Assert.That(pager.NextButton.gameObject.activeInHierarchy, Is.True);
+                Canvas.ForceUpdateCanvases();
+                var text = new Vector3[4];
+                var next = new Vector3[4];
+                pager.PageText.rectTransform.GetWorldCorners(text);
+                ((RectTransform)pager.NextButton.transform).GetWorldCorners(next);
+                Assert.That(text[0].y, Is.GreaterThan(next[1].y),
+                    "The next button must sit below the usable text area.");
+                EchoWellSmokeHost.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(),
+                    language == RpgUiLocalization.Chinese ? "m06-reunion-footer-zh" : "m06-reunion-footer-en");
+                pager.NextButton.onClick.Invoke();
+                Assert.That(session.Stage, Is.EqualTo(M06ReunionStage.VesselBriefing));
+            }
+            finally
+            {
+                view?.Dispose();
+                RpgUiLocalization.SetLanguage(prior);
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
         public void LayoutForViewportAspectIgnoresNonFiniteAndNonPositiveAspects()
         {
             var root = new GameObject("M06 reunion view invalid aspect");
