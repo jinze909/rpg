@@ -106,6 +106,29 @@ namespace Rpg.Tests.Editor
             }
         }
 
+        private static void AssertAndCaptureReconciliationFooter(M10AssemblyView view, string capture)
+        {
+            Assert.That(view.Pager.ReserveNextControlFooter, Is.True);
+            view.Pager.RevealPage();
+            Assert.That(view.Pager.HasMorePages, Is.True,
+                "The assembly reconciliation must have a following dialogue page.");
+            Assert.That(view.Pager.NextButton.gameObject.activeInHierarchy, Is.True);
+            Canvas.ForceUpdateCanvases();
+            var body = new Vector3[4];
+            var next = new Vector3[4];
+            var choice = new Vector3[4];
+            Assert.That(view.Pager.PageText.rectTransform.rect.height,
+                Is.EqualTo(88f).Within(0.5f), "Reserve the footer without reducing the original reading area.");
+            view.Pager.PageText.rectTransform.GetWorldCorners(body);
+            ((RectTransform)view.Pager.NextButton.transform).GetWorldCorners(next);
+            ((RectTransform)view.ReconcileRecordsButton.transform).GetWorldCorners(choice);
+            Assert.That(body[0].y, Is.GreaterThan(next[1].y),
+                "The page control must sit below the visible dialogue.");
+            Assert.That(next[0].y, Is.GreaterThan(choice[1].y),
+                "The reserved footer must also clear the choice row.");
+            EchoWellSmokeHost.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(), capture);
+        }
+
         [Test]
         public void FullFlowHandlesMismatchRequeueArchiveCopyRC02RC05ContextAndCommitOnce()
         {
@@ -136,6 +159,16 @@ namespace Rpg.Tests.Editor
 
                 view.ObserveNoticeButton.onClick.Invoke();
                 Assert.That(host.Session.Phase, Is.EqualTo(M10AssemblyPhase.ThreeRecordReconciliation));
+
+                string language = RpgUiLocalization.Language;
+                try
+                {
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                    AssertAndCaptureReconciliationFooter(view, "m10-assembly-reconciliation-footer-en");
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                    AssertAndCaptureReconciliationFooter(view, "m10-assembly-reconciliation-footer-zh");
+                }
+                finally { RpgUiLocalization.SetLanguage(language); }
 
                 view.ReconcileRecordsButton.onClick.Invoke();
                 Assert.That(host.Session.HadReconciliationDelay, Is.True);
