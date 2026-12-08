@@ -133,27 +133,48 @@ namespace Rpg.Runtime
                 !IsCurrentVoyage(committingView, committingSession, arrival))
                 return;
 
-            // Persistence callbacks can retire this panel or replace the voyage
-            // during validation, writes or readback. Never continue a stale save.
-            void RequireCurrent()
+            // Before confirmation, every persistence operation needs the live owner.
+            // Once the final marker has been written, only readback is allowed:
+            // closing the panel must not discard a successful same-voyage save.
+            bool confirmationWritten = false;
+
+            bool OwnsReadback()
             {
-                if (!IsCurrentVoyage(committingView, committingSession, arrival))
+                return ReferenceEquals(session, committingSession) &&
+                    (activeView == null || ReferenceEquals(activeView, committingView));
+            }
+
+            void RequireReadback()
+            {
+                if (!confirmationWritten)
+                {
+                    if (!IsCurrentVoyage(committingView, committingSession, arrival))
+                        throw new AbandonedRescueException();
+                    return;
+                }
+
+                if (!OwnsReadback() ||
+                    getInt(M05LandingFacts.ArrivalSequenceKey) != arrival.Value ||
+                    !OwnsReadback())
                     throw new AbandonedRescueException();
             }
 
             int ReadWhileCurrent(string key)
             {
-                RequireCurrent();
+                RequireReadback();
                 int value = getInt(key);
-                RequireCurrent();
+                RequireReadback();
                 return value;
             }
 
             void WriteWhileCurrent(string key, int value)
             {
-                RequireCurrent();
+                if (confirmationWritten ||
+                    !IsCurrentVoyage(committingView, committingSession, arrival))
+                    throw new AbandonedRescueException();
                 setInt(key, value);
-                RequireCurrent();
+                confirmationWritten = key == M11ReverseRescueFacts.ConfirmedKey && value == 1;
+                RequireReadback();
             }
 
             try

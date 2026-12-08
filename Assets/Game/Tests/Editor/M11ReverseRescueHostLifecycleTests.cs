@@ -242,8 +242,9 @@ namespace Rpg.Tests.Editor
             }
         }
 
-        [Test]
-        public void VoyageReplayAfterFirstRescueWriteCannotPublishOldOutcome()
+        [TestCase(false)]
+        [TestCase(true)]
+        public void VoyageReplayDuringRescueWriteCannotPublishOldOutcome(bool duringConfirmation)
         {
             var root = new GameObject("M11 replay during rescue write");
             var values = new Dictionary<string, int>();
@@ -260,7 +261,9 @@ namespace Rpg.Tests.Editor
                     {
                         writes++;
                         values[k] = v;
-                        if (!replayed && k == M11ReverseRescueFacts.RescueProviderKey)
+                        if (!replayed && k == (duringConfirmation
+                            ? M11ReverseRescueFacts.ConfirmedKey
+                            : M11ReverseRescueFacts.RescueProviderKey))
                         {
                             replayed = true;
                             Assert.That(ReturnOpeningContinuation.TryResetPreviousOutboundFacts(
@@ -277,7 +280,7 @@ namespace Rpg.Tests.Editor
                 Assert.DoesNotThrow(() => oldView.ConfirmRescueButton.onClick.Invoke());
                 Assert.That(replayed, Is.True);
                 Assert.That(read(M05LandingFacts.ArrivalSequenceKey), Is.GreaterThan(originalArrival));
-                Assert.That(writes, Is.EqualTo(1));
+                Assert.That(writes, Is.EqualTo(duringConfirmation ? 9 : 1));
                 Assert.That(oldSession.IsCompleted, Is.False);
                 Assert.That(M11ReverseRescueFacts.HasAnyPersistedFacts(read), Is.False);
                 oldView.Dispose();
