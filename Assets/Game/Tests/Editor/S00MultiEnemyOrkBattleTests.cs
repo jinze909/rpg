@@ -146,11 +146,16 @@ namespace Rpg.Tests.Editor
                     "S00 fights with the hero alone.");
                 // Test setup only, before any action: give the hero room for
                 // five rounds against three spears and distinct enemy HP.
-                // The tutorial adopts ORK's numbers at the first hero chooser.
-                SetHealth(hero, HeroTestHealth);
-                SetHealth(enemies[0], 1);
-                SetHealth(enemies[1], 2);
-                SetHealth(enemies[2], 2);
+                // The tutorial writes the same numbers into ORK and its own
+                // turn state, so the first chooser needs no adoption.
+                S00BridgeheadTutorial tutorial = defence.Tutorial;
+                Assert.That(tutorial, Is.Not.Null);
+                deadline = Time.realtimeSinceStartup + 12f;
+                while (!tutorial.IsPrepared && defence.IsActive && Time.realtimeSinceStartup < deadline)
+                    yield return null;
+                Assert.That(tutorial.IsPrepared, Is.True, "The tutorial must prepare its first turn.");
+                Assert.That(tutorial.HasCommitted, Is.False);
+                tutorial.Prepare(new S00TutorialState(0, HeroTestHealth, 1, 2, 2, 0, 0));
 
                 deadline = Time.realtimeSinceStartup + 12f;
                 while (!party.BattleInProgress && Time.realtimeSinceStartup < deadline)
@@ -316,13 +321,6 @@ namespace Rpg.Tests.Editor
 
         private static int Hp(Combatant combatant) =>
             combatant.Status[OrkPartyBridge.HealthStatusIndex].GetValue();
-
-        private static void SetHealth(Combatant combatant, int value)
-        {
-            StatusValue health = combatant.Status[OrkPartyBridge.HealthStatusIndex];
-            health.MaxStatusValue?.InitValue(value);
-            health.InitValue(value);
-        }
 
         private static int InventoryQuantity(Combatant combatant)
         {

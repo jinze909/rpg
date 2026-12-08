@@ -980,6 +980,21 @@ namespace Rpg.Runtime
             }
         }
 
+        /// <summary>
+        /// Ends the roster guard of an <see cref="EnsureEnemyRoster"/> call
+        /// whose iterator its owner stopped mid-spawn (a stopped coroutine
+        /// never runs its finally block, so the guard would otherwise hold
+        /// until the lease runs out). Only the owner that started that call
+        /// may abandon it, and only after it stopped the iterator. A
+        /// half-spawned actor stays in the extra actor list, so
+        /// <see cref="ReleaseExtraEnemies"/> still destroys it.
+        /// </summary>
+        public void AbandonRosterChange()
+        {
+            rosterChanging = false;
+            rosterLeaseUntil = 0f;
+        }
+
         private IEnumerator GrowEnemyRoster(int count)
         {
             while (enemies.Count < count)

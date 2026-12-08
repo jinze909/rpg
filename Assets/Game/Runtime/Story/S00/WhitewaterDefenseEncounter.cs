@@ -63,6 +63,9 @@ namespace Rpg.Runtime
         private Action<bool> onCompleted;
         private Action restoreEnemyPrefabRule;
         private bool active;
+        // The EnsureEnemyRoster iterators this encounter is driving (outer
+        // first); null when no spawn runs. See DriveRosterSpawn.
+        private Stack<IEnumerator> rosterSpawn;
         // Only a displayed retry may start another ORK encounter. Consumed
         // synchronously to reject duplicate gamepad Submit/cached callbacks.
         private bool retryArmed;
@@ -269,7 +272,7 @@ namespace Rpg.Runtime
                     yield return null;
                 if (!active)
                     yield break;
-                yield return party.EnsureEnemyRoster(EnemyCount);
+                yield return DriveRosterSpawn(party.EnsureEnemyRoster(EnemyCount));
                 if (!active)
                     yield break;
             }
@@ -361,6 +364,67 @@ namespace Rpg.Runtime
                 RefreshReadout();
                 yield return null;
             }
+        }
+
+        // Runs the roster iterators by hand inside this encounter's own
+        // coroutine instead of handing them to Unity as nested coroutines:
+        // stopping this coroutine then really stops the spawn, and Stop can
+        // dispose the suspended iterators so their finally blocks run.
+        private IEnumerator DriveRosterSpawn(IEnumerator spawn)
+        {
+            var stack = new Stack<IEnumerator>();
+            stack.Push(spawn);
+            rosterSpawn = stack;
+            try
+            {
+                while (active && stack.Count > 0)
+                {
+                    IEnumerator top = stack.Peek();
+                    if (!top.MoveNext())
+                    {
+                        stack.Pop();
+                        continue;
+                    }
+                    if (top.Current is IEnumerator nested)
+                    {
+                        stack.Push(nested);
+                        continue;
+                    }
+                    yield return top.Current;
+                }
+            }
+            finally
+            {
+                if (rosterSpawn == stack && stack.Count == 0)
+                    rosterSpawn = null;
+            }
+        }
+
+        // A Stop, Leave or disable during the spawn: end it now, not when the
+        // roster lease (about 32 s) runs out, so the half-spawned spearmen
+        // can be released and a new attempt can start at once.
+        private void AbandonRosterSpawn()
+        {
+            Stack<IEnumerator> stack = rosterSpawn;
+            rosterSpawn = null;
+            if (stack == null)
+                return;
+            // Innermost first; disposing a suspended iterator runs its finally
+            // blocks (EnsureEnemyRoster's clears the roster guard).
+            while (stack.Count > 0)
+            {
+                IEnumerator iterator = stack.Pop();
+                try
+                {
+                    (iterator as IDisposable)?.Dispose();
+                }
+                catch (Exception error)
+                {
+                    Debug.LogWarning("S00 bridgehead could not close the ORK roster spawn: " + error.Message);
+                }
+            }
+            // This encounter was the only driver of that spawn.
+            party?.AbandonRosterChange();
         }
 
         private void KeepEnemySceneObjectForDuel()
@@ -949,6 +1013,7 @@ namespace Rpg.Runtime
                 StopCoroutine(encounterRoutine);
                 encounterRoutine = null;
             }
+            AbandonRosterSpawn();
             if (tutorial != null)
             {
                 tutorial.HeroActed -= OnTutorialHeroActed;
@@ -1005,7 +1070,9 @@ namespace Rpg.Runtime
                 S00BridgeheadTutorial.ClearTutorialKeys(party.Members[0]);
             foreach (Combatant enemy in party.Enemies)
                 S00BridgeheadTutorial.ClearTutorialKeys(enemy);
-            if (party.Enemies.Count <= 1 || party.BattleStarted)
+            // Release even with one registered enemy: an abandoned spawn may
+            // have left an actor that is not in the roster yet.
+            if (party.BattleStarted)
                 return;
             if (party.RosterChanging)
             {

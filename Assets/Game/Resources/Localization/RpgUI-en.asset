@@ -1319,19 +1319,19 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267651
-    m_Localized: "Third bell tolls! Shen Li severs the main cable — bridge collapse ready!"
+    m_Localized: "Third bell tolls! The main cable snaps — the bridge is going under!"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267653
-    m_Localized: "Blade repel drove off the cable sapper (+1 Momentum) — cut preserved!"
+    m_Localized: "Blade repel drove off the cable sapper (+1 Momentum) — the cable holds!"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267654
-    m_Localized: "Sapper was not repelled — Shen Li's cable cut stalled this bell!"
+    m_Localized: "Sapper was not repelled — Shen Li had to fall back from the cable this bell!"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267655
-    m_Localized: "Braced through the spear lunge — Shen Li pushes the cut forward."
+    m_Localized: "Braced through the spear lunge — Shen Li still grips the cable."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267656

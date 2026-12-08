@@ -252,6 +252,8 @@ ADDITIONAL_UNITY_TESTS = {
             "Rpg.Tests.Editor.S00BridgeheadTutorialOrkTests.AttackOnlyLosesAndRetryRestoresTheTurnStart",
         "StopMidBattleLeavesNoTutorialStateInOrk":
             "Rpg.Tests.Editor.S00BridgeheadTutorialOrkTests.StopMidBattleLeavesNoTutorialStateInOrk",
+        "StopWhileSpearmenSpawnReleasesThemAndAllowsReentry":
+            "Rpg.Tests.Editor.S00BridgeheadTutorialOrkTests.StopWhileSpearmenSpawnReleasesThemAndAllowsReentry",
     },
 }
 # Standalone editor [Test] methods must be included in the exact test

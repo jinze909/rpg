@@ -186,6 +186,8 @@ namespace Rpg.Runtime
         /// enemy variables) and starts that turn. Call it while no ORK
         /// battle runs: for a new attempt with the rules' initial state, or
         /// for a retry with <see cref="State"/> (the turn-start snapshot).
+        /// It may also run at the hero's first chooser of a turn, before any
+        /// command: ORK and the tutorial then hold the same numbers.
         /// </summary>
         public void Prepare(in S00TutorialState start)
         {
@@ -236,7 +238,7 @@ namespace Rpg.Runtime
             pendingStep = rules.Step(state, action);
             pendingPreview = rules.PreviewDamage(state, action);
             hero.Actions.AddAccess(new OrkScriptedIntentAction(hero, this, state.Turn,
-                OrkScriptedIntentAction.HeroSlot, action.ToString()), false);
+                OrkScriptedIntentAction.HeroSlot, HeroActionName(action)), false);
             if (hero.Actions.IsChoosing)
             {
                 // ORK kept the chooser open: it did not take the command.
@@ -303,8 +305,14 @@ namespace Rpg.Runtime
                 }
                 if (!found)
                 {
-                    // The step ended before this enemy (a win, or the hero fell).
-                    Debug.LogWarning($"S00 tutorial enemy {index} acted after T{step.Previous.Turn + 1} was decided.");
+                    // The rules stopped the turn before this enemy: the hero's
+                    // blow won it, or an earlier spearman's hit was lethal.
+                    // The rules resolve spearmen in index order, but ORK may
+                    // run them in its own turn order; that cannot change the
+                    // result. Every listed hit still lands once, and an
+                    // unlisted spearman deals nothing (the hero falls on the
+                    // lethal listed hit whenever ORK runs it).
+                    Debug.Log($"S00 tutorial enemy {index} has no hit in decided T{step.Previous.Turn + 1}.");
                     return;
                 }
                 intent = resolution.Intent;
@@ -381,7 +389,7 @@ namespace Rpg.Runtime
             }
             // ORK's Choose consumes the next action before asking the AI.
             enemy.Actions.AddNextAction(new OrkScriptedIntentAction(enemy, this, state.Turn, index,
-                intent.ToString()), NextBattleActionChange.Set);
+                EnemyActionName(index, intent)), NextBattleActionChange.Set);
         }
 
         private void OnEnemyActionChanged(int index)
@@ -391,6 +399,62 @@ namespace Rpg.Runtime
                 return;
             FallbackCount++;
             Debug.LogError($"{FallbackLogMarker} t={state.Turn + 1} enemy={index} action={action.GetType().Name}");
+        }
+
+        // The name ORK shows for a scripted action: the same player-facing
+        // label as the HUD (for example "Shield" or "Thrust 0"), never a
+        // debug form such as "Attack(0)".
+        private static string HeroActionName(S00TutorialAction action)
+        {
+            switch (action.Kind)
+            {
+                case S00TutorialActionKind.Shield:
+                    return Label("s00.tutorial.command.shield", "Shield");
+                case S00TutorialActionKind.Steady:
+                    return Label("s00.tutorial.command.steady", "Steady");
+                default:
+                    return Label("s00.bridgehead.command.attack", "Attack");
+            }
+        }
+
+        private string EnemyActionName(int index, S00TutorialIntent intent)
+        {
+            // In Classic turns the hero has committed before the spearmen
+            // choose, so the frozen number is the one that will land.
+            int damage = rules.IntentDamage(intent);
+            if (pendingStep != null)
+                foreach (S00TutorialEnemyResolution resolution in pendingStep.EnemyResolutions)
+                    if (resolution.EnemyIndex == index)
+                        damage = resolution.DamageDealt;
+            switch (intent)
+            {
+                case S00TutorialIntent.Advance:
+                    return Label("s00.tutorial.intent.advance", "Advance");
+                case S00TutorialIntent.Brace:
+                    return Label("s00.tutorial.intent.brace", "Winding up");
+                case S00TutorialIntent.Thrust:
+                    return string.Format(Label("s00.tutorial.intent.thrust", "Thrust {0}"), damage);
+                case S00TutorialIntent.Heavy:
+                    return string.Format(Label("s00.tutorial.intent.heavy", "Heavy {0}"), damage);
+                case S00TutorialIntent.Sway:
+                    return string.Format(Label("s00.tutorial.intent.sway", "Sway {0}"), damage);
+                default:
+                    return "Spear";
+            }
+        }
+
+        private static string Label(string key, string fallback)
+        {
+            try
+            {
+                string text = RpgUiLocalization.Get(key);
+                return string.IsNullOrEmpty(text) || text == key ? fallback : text;
+            }
+            catch (Exception)
+            {
+                // Without the saved tables (a bare EditMode setup) keep the English name.
+                return fallback;
+            }
         }
 
         private static bool IsTurnAction(BaseAction action) =>

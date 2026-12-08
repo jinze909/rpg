@@ -24,6 +24,9 @@ namespace Rpg.Tests.Editor
         private const float WaitSeconds = 10f;
         private const string HudName = "S00 ORK bridgehead defence HUD";
 
+        // The language when the test entered Play Mode; restored in teardown.
+        private static string languageBeforeTest;
+
         private static readonly S00TutorialAction[] OptimalLine =
         {
             S00TutorialAction.Attack(0),
@@ -60,6 +63,70 @@ namespace Rpg.Tests.Editor
             yield return RunStopMidBattle();
         }
 
+        [UnityTest]
+        public IEnumerator StopWhileSpearmenSpawnReleasesThemAndAllowsReentry()
+        {
+            yield return EnterBootstrap();
+            yield return RunStopDuringSpawn();
+        }
+
+        private static IEnumerator RunStopDuringSpawn()
+        {
+            var entrance = Object.FindFirstObjectByType<RpgTitleEntrance>();
+            Assert.That(entrance != null, Is.True, "Bootstrap must expose its saved S00 entrance.");
+            var party = entrance.GetComponent<OrkPartyBridge>();
+            var defence = entrance.GetComponent<WhitewaterDefenseEncounter>();
+            if (!party.enabled)
+                party.enabled = true;
+            float deadline = Time.realtimeSinceStartup + 35f;
+            while (!party.IsReady && string.IsNullOrEmpty(party.InitializationError) &&
+                   Time.realtimeSinceStartup < deadline)
+                yield return null;
+            Assert.That(party.IsReady, Is.True,
+                "The ORK party must initialize: " + (party.InitializationError ?? "timeout"));
+            Assert.That(party.Enemies.Count, Is.EqualTo(1));
+            int registeredBefore = ORK.Game.Combatants.GetAll().Count;
+            bool? completed = null;
+
+            // Stop in the same frame in which Begin started spawning spearmen.
+            Assert.That(defence.Begin(victory => completed = victory, null), Is.True);
+            bool spawningAtStop = party.RosterChanging;
+            defence.Stop();
+            yield return AssertSpawnReleased(party, registeredBefore, $"same-frame stop (spawning={spawningAtStop})");
+
+            // Stop once the first extra spearman is in, while the next one spawns.
+            Assert.That(defence.Begin(victory => completed = victory, null), Is.True);
+            deadline = Time.realtimeSinceStartup + WaitSeconds;
+            while (party.Enemies.Count < 2 && party.RosterChanging && Time.realtimeSinceStartup < deadline)
+                yield return null;
+            string midSpawn = $"enemies={party.Enemies.Count} spawning={party.RosterChanging}";
+            defence.Stop();
+            yield return AssertSpawnReleased(party, registeredBefore, "mid-spawn stop (" + midSpawn + ")");
+            Assert.That(completed, Is.Null, "A stop never reports a result.");
+
+            // Re-entry well inside the old 32 s roster lease starts the real battle.
+            var session = new Session();
+            yield return session.Begin();
+            yield return session.StopAndAssertCleanup();
+        }
+
+        private static IEnumerator AssertSpawnReleased(OrkPartyBridge party, int registeredBefore, string context)
+        {
+            Assert.That(party.RosterChanging, Is.False, "Stop ends the abandoned roster change: " + context);
+            Assert.That(party.Enemies.Count, Is.EqualTo(1), context);
+            Assert.That(party.Enemies[0], Is.SameAs(party.Beast), context);
+            Assert.That(party.EnemyGroup.GetGroup().Count, Is.EqualTo(1), context);
+            CollectionAssert.AreEqual(new[] { party.Beast }, party.EnemyGroup.GetBattle(), context);
+            Assert.That(party.BattleStarted, Is.False, context);
+            // The half-spawned actor is destroyed with the others.
+            yield return null;
+            yield return null;
+            for (int i = 1; i < OrkPartyBridge.MaxEnemyRoster; i++)
+                Assert.That(GameObject.Find("ORK extra enemy " + i), Is.Null, context);
+            Assert.That(ORK.Game.Combatants.GetAll().Count, Is.EqualTo(registeredBefore),
+                "No spearman stays registered in ORK: " + context);
+        }
+
         private static IEnumerator RunOptimalLine()
         {
             var session = new Session();
@@ -81,12 +148,18 @@ namespace Rpg.Tests.Editor
                     if (turn == 1)
                     {
                         // A language switch in the middle of a turn re-renders the hint.
-                        RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
-                        yield return null;
-                        yield return null;
-                        Assert.That(session.Readout.text, Is.EqualTo(
-                            RpgUiLocalization.Get("s00.tutorial.hint.t2", RpgUiLocalization.Chinese)));
-                        RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                        try
+                        {
+                            RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                            yield return null;
+                            yield return null;
+                            Assert.That(session.Readout.text, Is.EqualTo(
+                                RpgUiLocalization.Get("s00.tutorial.hint.t2", RpgUiLocalization.Chinese)));
+                        }
+                        finally
+                        {
+                            RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                        }
                         yield return null;
                         yield return null;
                         Assert.That(session.Readout.text, Is.EqualTo(
@@ -403,7 +476,10 @@ namespace Rpg.Tests.Editor
 
         /// <summary>
         /// Records the order the tutorial resolves actions in: the hero's
-        /// command must land before any spearman's intent every turn.
+        /// command must land before any spearman's intent every turn, and
+        /// each spearman lands at most one hit. The spearmen's own order is
+        /// logged, not asserted: ORK may run them in its turn order, and
+        /// ResolveEnemy gives the same result in any order (see there).
         /// </summary>
         private sealed class HeroFirstRecorder
         {
@@ -433,14 +509,23 @@ namespace Rpg.Tests.Editor
             public void AssertHeroFirst()
             {
                 var played = turns.Where(tokens => tokens.Count > 0).ToList();
+                bool enemiesInIndexOrder = played.All(tokens =>
+                {
+                    var enemyOrder = tokens.Where(token => token[0] == 'E').ToList();
+                    return enemyOrder.SequenceEqual(enemyOrder.OrderBy(token => token, System.StringComparer.Ordinal));
+                });
+                // Evidence first, so a failed assertion still leaves the order in the log.
+                Debug.Log($"RPG_S00_TUTORIAL_ORDER enemiesInIndexOrder={enemiesInIndexOrder} " +
+                    string.Join(" | ", played.Select(tokens => string.Join(",", tokens))));
                 Assert.That(played, Is.Not.Empty);
                 foreach (List<string> tokens in played)
                 {
                     string label = string.Join(",", tokens);
                     Assert.That(tokens[0], Is.EqualTo("H"), $"The hero acts first: [{label}]");
                     Assert.That(tokens.Count(token => token == "H"), Is.EqualTo(1), $"One hero action: [{label}]");
+                    Assert.That(tokens.Where(token => token[0] == 'E').Distinct().Count(),
+                        Is.EqualTo(tokens.Count(token => token[0] == 'E')), $"One hit per spearman: [{label}]");
                 }
-                Debug.Log("RPG_S00_TUTORIAL_ORDER " + string.Join(" | ", played.Select(t => string.Join(",", t))));
             }
         }
 
@@ -477,12 +562,18 @@ namespace Rpg.Tests.Editor
                 yield return null;
             Assert.That(Maki.Initialized, Is.True, "Makinom did not finish loading the saved project.");
             Assert.That(ORK.Initialized, Is.True, "ORK did not initialize from the saved Bootstrap scene.");
+            languageBeforeTest = RpgUiLocalization.Language;
             RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
         }
 
         [UnityTearDown]
         public IEnumerator RestoreEditMode()
         {
+            if (EditorApplication.isPlaying && languageBeforeTest != null)
+            {
+                RpgUiLocalization.SetLanguage(languageBeforeTest);
+                languageBeforeTest = null;
+            }
             if (EditorApplication.isPlaying)
             {
                 var entrance = Object.FindFirstObjectByType<RpgTitleEntrance>();

@@ -2024,7 +2024,9 @@ namespace Rpg.Tests.Editor
 
             // T4 starts with one spearman down; his figure falls alone.
             yield return WaitForTutorialCommand(() => defence.CanSteady, "T4 steady");
-            yield return WaitSeconds(0.4f);
+            deadline = Time.realtimeSinceStartup + 2f;
+            while (spears[0].gameObject.activeSelf && Time.realtimeSinceStartup < deadline)
+                yield return null;
             Assert.That(spears[0].gameObject.activeSelf, Is.False, "The fallen spearman's figure falls.");
             Assert.That(spears[1].gameObject.activeSelf && spears[2].gameObject.activeSelf, Is.True,
                 "The other spearmen keep standing.");
@@ -2160,6 +2162,11 @@ namespace Rpg.Tests.Editor
             Assert.That(hero.Status[OrkPartyBridge.HealthStatusIndex].GetMaxValue(), Is.EqualTo(1),
                 "The S00 health override is scoped to the bridge encounter.");
             Assert.That(party.Enemies.Count, Is.EqualTo(1), "The extra spearmen leave ORK with the encounter.");
+            // The retried battle ran with enemy 0 down (a narrowed enemy
+            // battle group); leaving restores the saved one-spearman group.
+            CollectionAssert.AreEqual(new[] { party.Beast }, party.EnemyGroup.GetBattle(),
+                "The enemy battle group is the saved spearman again.");
+            Assert.That(party.EnemyGroup.GetGroup().Count, Is.EqualTo(1));
             foreach (Combatant combatant in new[] { hero }.Concat(enemies.Take(1)))
                 Assert.That(combatant.Variables.GetBoolKeys().Any(key => key != null &&
                     key.StartsWith(S00BridgeheadTutorial.VariablePrefix)), Is.False,
@@ -2175,13 +2182,6 @@ namespace Rpg.Tests.Editor
             // in the frame after ORK opens the hero's chooser.
             yield return null;
             Assert.That(ready(), Is.True, $"The hero must get the live tutorial command: {context}.");
-        }
-
-        private static IEnumerator WaitSeconds(float seconds)
-        {
-            float until = Time.realtimeSinceStartup + seconds;
-            while (Time.realtimeSinceStartup < until)
-                yield return null;
         }
 
         private static IEnumerator TapPad(InputTestFixture input, UnityEngine.InputSystem.Controls.ButtonControl button)
