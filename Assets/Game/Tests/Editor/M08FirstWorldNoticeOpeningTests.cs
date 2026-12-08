@@ -55,9 +55,19 @@ namespace Rpg.Tests.Editor
             Assert.That(M08WorkshopDepositFacts.TryConfirm(winch, read, write), Is.True);
         }
 
-        [TestCase(false)]
-        [TestCase(true)]
-        public void NestedReaderCannotPublishAnotherDawnNotice(bool fromFactReader)
+        [Test]
+        public void NestedDawnReaderCannotPublishAnotherDawnNotice()
+        {
+            AssertNestedReaderCannotPublishAnotherDawnNotice(fromFactReader: false);
+        }
+
+        [Test]
+        public void NestedFactReaderCannotPublishAnotherDawnNotice()
+        {
+            AssertNestedReaderCannotPublishAnotherDawnNotice(fromFactReader: true);
+        }
+
+        private static void AssertNestedReaderCannotPublishAnotherDawnNotice(bool fromFactReader)
         {
             var root = new GameObject("M08 nested dawn notice opening");
             var values = new Dictionary<string, int>();
@@ -99,9 +109,19 @@ namespace Rpg.Tests.Editor
             }
         }
 
-        [TestCase(false)]
-        [TestCase(true)]
-        public void DawnReaderCannotPublishAfterDisposalOrVoyageReplacement(bool dispose)
+        [Test]
+        public void DawnReaderCannotPublishAfterVoyageReplacement()
+        {
+            AssertDawnReaderCannotPublishAfterDisposalOrVoyageReplacement(dispose: false);
+        }
+
+        [Test]
+        public void DawnReaderCannotPublishAfterDisposal()
+        {
+            AssertDawnReaderCannotPublishAfterDisposalOrVoyageReplacement(dispose: true);
+        }
+
+        private static void AssertDawnReaderCannotPublishAfterDisposalOrVoyageReplacement(bool dispose)
         {
             var root = new GameObject("M08 retired dawn notice opening");
             var values = new Dictionary<string, int>();
