@@ -242,9 +242,19 @@ namespace Rpg.Tests.Editor
             }
         }
 
-        [TestCase(false)]
-        [TestCase(true)]
-        public void VoyageReplayDuringRescueWriteCannotPublishOldOutcome(bool duringConfirmation)
+        [Test]
+        public void VoyageReplayDuringFirstRescueWriteCannotPublishOldOutcome()
+        {
+            VoyageReplayDuringRescueWriteCannotPublishOldOutcome(false);
+        }
+
+        [Test]
+        public void VoyageReplayDuringConfirmationWriteCannotPublishOldOutcome()
+        {
+            VoyageReplayDuringRescueWriteCannotPublishOldOutcome(true);
+        }
+
+        private void VoyageReplayDuringRescueWriteCannotPublishOldOutcome(bool duringConfirmation)
         {
             var root = new GameObject("M11 replay during rescue write");
             var values = new Dictionary<string, int>();
