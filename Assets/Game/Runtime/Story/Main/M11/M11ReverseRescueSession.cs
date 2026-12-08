@@ -35,6 +35,7 @@ namespace Rpg.Runtime
             M11ShenDivisionPact.NoneShenAbsent;
         public M11ReverseRescueRecord? CompletedRecord { get; private set; }
         public bool IsCompleted => Phase == M11Phase.Completed;
+        private bool committing;
 
         private M11ReverseRescueSession(
             bool shenLiAccompanying,
@@ -151,7 +152,7 @@ namespace Rpg.Runtime
 
         public bool TryChooseDivisionPact(M11ShenDivisionPact pact)
         {
-            if (Phase != M11Phase.PostRescuePact ||
+            if (committing || Phase != M11Phase.PostRescuePact ||
                 RescueProvider != M11RescueProvider.ShenLiShallowBoat ||
                 !Enum.IsDefined(typeof(M11ShenDivisionPact), pact) ||
                 pact == M11ShenDivisionPact.NoneShenAbsent)
@@ -163,7 +164,7 @@ namespace Rpg.Runtime
 
         public bool TryCommit(Func<string, int> getInt, Action<string, int> setInt)
         {
-            if (Phase != M11Phase.PostRescuePact ||
+            if (committing || Phase != M11Phase.PostRescuePact ||
                 !ThreeBellsObserved ||
                 !EntryMethod.HasValue ||
                 !ConscriptionObserved ||
@@ -175,39 +176,49 @@ namespace Rpg.Runtime
                 DivisionPact == M11ShenDivisionPact.NoneShenAbsent)
                 return false;
 
-            var record = new M11ReverseRescueRecord(
-                threeBellsObserved: true,
-                EntryMethod.Value,
-                conscriptionObserved: true,
-                ThirdSquadStance,
-                RescueProvider.Value,
-                EchoCallsHeard,
-                OulinParticipating,
-                DivisionPact);
-
-            if (!M11ReverseRescueFacts.TryRead(getInt, out M11ReverseRescueRecord? existing))
-                return false;
-
-            // Recover idempotently if a prior write committed ConfirmedKey = 1
-            // before its acknowledgement was lost.
-            if (existing.HasValue)
+            // Preserve the selected pact through synchronous persistence callbacks
+            // and exact readback. An interrupted write must remain retryable.
+            committing = true;
+            try
             {
-                if (!Matches(record, existing.Value))
+                var record = new M11ReverseRescueRecord(
+                    threeBellsObserved: true,
+                    EntryMethod.Value,
+                    conscriptionObserved: true,
+                    ThirdSquadStance,
+                    RescueProvider.Value,
+                    EchoCallsHeard,
+                    OulinParticipating,
+                    DivisionPact);
+
+                if (!M11ReverseRescueFacts.TryRead(getInt, out M11ReverseRescueRecord? existing))
                     return false;
+
+                // Recover idempotently if a prior write committed ConfirmedKey = 1
+                // before its acknowledgement was lost.
+                if (existing.HasValue)
+                {
+                    if (!Matches(record, existing.Value))
+                        return false;
+                }
+                else if (getInt(M11ReverseRescueFacts.ConfirmedKey) != 0 ||
+                         !M11ReverseRescueFacts.TryRecord(record, getInt, setInt))
+                {
+                    return false;
+                }
+
+                if (!M11ReverseRescueFacts.TryRead(getInt, out M11ReverseRescueRecord? saved) ||
+                    !saved.HasValue || !Matches(record, saved.Value))
+                    return false;
+
+                CompletedRecord = saved.Value;
+                Phase = M11Phase.Completed;
+                return true;
             }
-            else if (getInt(M11ReverseRescueFacts.ConfirmedKey) != 0 ||
-                     !M11ReverseRescueFacts.TryRecord(record, getInt, setInt))
+            finally
             {
-                return false;
+                committing = false;
             }
-
-            if (!M11ReverseRescueFacts.TryRead(getInt, out M11ReverseRescueRecord? saved) ||
-                !saved.HasValue || !Matches(record, saved.Value))
-                return false;
-
-            CompletedRecord = saved.Value;
-            Phase = M11Phase.Completed;
-            return true;
         }
 
         private static bool Matches(M11ReverseRescueRecord expected, M11ReverseRescueRecord saved)
