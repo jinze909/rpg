@@ -99,7 +99,7 @@ namespace Rpg.Runtime
             heading.alignment = TextAnchor.MiddleLeft;
 
             body = RpgUiTheme.CreateLabel(panel, 15,
-                new Vector2(0f, 36f), new Vector2(842f, 84f), ink);
+                new Vector2(0f, 27f), new Vector2(842f, 102f), ink);
             body.alignment = TextAnchor.UpperLeft;
             body.horizontalOverflow = HorizontalWrapMode.Wrap;
 
@@ -139,6 +139,7 @@ namespace Rpg.Runtime
                 "Yida", "易达", "Miner", "矿工");
             // Each spoken line gets its own page, so the nameplate follows it.
             pager.SpeakerPages = true;
+            pager.ReserveNextControlFooter = true;
             pager.HoldChoices(choiceButtons);
             pager.HoldChoices(advanceButton);
 

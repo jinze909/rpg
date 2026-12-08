@@ -210,6 +210,14 @@ namespace Rpg.Tests.Editor
                 RpgUiLocalization.SetLanguage(language);
                 RectTransform body = view.Dialogue.rectTransform;
                 Assert.That(body.rect.height, Is.EqualTo(270f).Within(0.1f));
+                Assert.That(view.Dialogue.resizeTextForBestFit, Is.False,
+                    "The confession should not shrink the Chinese body to tiny type.");
+                var textSettings = view.Dialogue.GetGenerationSettings(body.rect.size);
+                textSettings.verticalOverflow = VerticalWrapMode.Overflow;
+                textSettings.scaleFactor = 1f;
+                float fullHeight = new TextGenerator().GetPreferredHeight(view.Dialogue.text, textSettings);
+                Assert.That(fullHeight, Is.LessThanOrEqualTo(body.rect.height + 0.5f),
+                    "All confession lines must fit at the authored size in " + language);
                 float bodyBottom = body.anchoredPosition.y + body.rect.yMin;
                 for (int index = 0; index < 3; index++)
                 {

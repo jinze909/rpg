@@ -291,7 +291,7 @@ namespace Rpg.Runtime
                 // The three confession answers leave room below the original
                 // card. Move them down and give the long account more height,
                 // rather than forcing the entire speech into tiny best-fit text.
-                dialogue.resizeTextForBestFit = !atRollCall;
+                dialogue.resizeTextForBestFit = !atRollCall && !atConfession;
                 float textHeight = atRollCall ? 240f : atConfession ? 270f : 151f;
                 dialogue.rectTransform.sizeDelta = new Vector2(690f, textHeight);
                 dialogue.rectTransform.anchoredPosition = new Vector2(72f, 181.5f - textHeight / 2f);
