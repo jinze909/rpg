@@ -213,6 +213,37 @@ namespace Rpg.Tests.Editor
             }
         }
 
+        private static void AssertAndCaptureNightFerryFooter(M09EastShoreNightCrossingView view, string capture)
+        {
+            var pager = view.Pager;
+            Assert.That(pager.ReserveNextControlFooter, Is.True);
+            pager.RevealPage();
+            Assert.That(pager.HasMorePages, Is.True);
+            Assert.That(pager.NextButton.gameObject.activeInHierarchy, Is.True);
+            Canvas.ForceUpdateCanvases();
+
+            var page = new Vector3[4];
+            var next = new Vector3[4];
+            var panel = new Vector3[4];
+            var button = new Vector3[4];
+            Assert.That(pager.PageText.rectTransform.rect.height, Is.EqualTo(106f).Within(0.5f));
+            pager.PageText.rectTransform.GetWorldCorners(page);
+            ((RectTransform)pager.NextButton.transform).GetWorldCorners(next);
+            view.Panel.GetWorldCorners(panel);
+            Assert.That(page[0].y, Is.GreaterThan(next[1].y));
+            foreach (var control in new[] { view.ListenOrProceedButton, view.RiskOrRefuseButton,
+                view.DeferButton, view.FinishButton })
+            {
+                ((RectTransform)control.transform).GetWorldCorners(button);
+                Assert.That(next[0].y, Is.GreaterThan(button[1].y));
+                Assert.That(button[0].y, Is.GreaterThan(panel[0].y));
+            }
+            Assert.That(view.ListenOrProceedButton.gameObject.activeSelf, Is.False);
+            Assert.That(view.RiskOrRefuseButton.gameObject.activeSelf, Is.False);
+            Assert.That(view.DeferButton.gameObject.activeSelf, Is.False);
+            EchoWellSmokeHost.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(), capture);
+        }
+
         [Test]
         public void VerifiedBoardingCommitsRescuedOutcomeOnceAndClosesView()
         {
@@ -237,6 +268,16 @@ namespace Rpg.Tests.Editor
                 ReachJetty(view);
                 view.ListenOrProceedButton.onClick.Invoke();
                 view.ListenOrProceedButton.onClick.Invoke();
+                string language = RpgUiLocalization.Language;
+                try
+                {
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                    AssertAndCaptureNightFerryFooter(view, "m09-night-ferry-footer-en");
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                    AssertAndCaptureNightFerryFooter(view, "m09-night-ferry-footer-zh");
+                }
+                finally { RpgUiLocalization.SetLanguage(language); }
+                view.Pager.FinishAll();
                 view.FinishButton.onClick.Invoke();
 
                 Assert.That(commits, Is.EqualTo(1));
