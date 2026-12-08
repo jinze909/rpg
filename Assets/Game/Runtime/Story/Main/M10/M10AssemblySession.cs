@@ -31,6 +31,7 @@ namespace Rpg.Runtime
         public bool BellTowerSeizureHeard { get; private set; }
         public M10AssemblyRecord? CompletedRecord { get; private set; }
         public bool IsCompleted => Phase == M10AssemblyPhase.Completed;
+        private bool committing;
 
         public static bool TryCreateFromSavedFacts(
             Func<string, int> getInt,
@@ -134,7 +135,7 @@ namespace Rpg.Runtime
 
         public bool TryCommit(Func<string, int> getInt, Action<string, int> setInt)
         {
-            if (Phase != M10AssemblyPhase.BellTowerTurn ||
+            if (committing || Phase != M10AssemblyPhase.BellTowerTurn ||
                 !WorldNoticeThreeObserved ||
                 !RosterAccuracy.HasValue ||
                 !BattleReportSource.HasValue ||
@@ -144,43 +145,54 @@ namespace Rpg.Runtime
                 getInt == null || setInt == null)
                 return false;
 
-            bool weakenedByRC02 = M10AssemblyFacts.EvaluateRC02LeveragePenalty(getInt);
-            bool coversRC05 = M10AssemblyFacts.EvaluateRC05SupplyNeed(getInt) &&
-                SupplyContract.Value == M10SupplyContractStatus.SignedFullCoverage;
-
-            var record = new M10AssemblyRecord(
-                worldNoticeThreeObserved: true,
-                RosterAccuracy.Value,
-                BattleReportSource.Value,
-                HanLedgerUse.Value,
-                SupplyContract.Value,
-                weakenedByRC02,
-                coversRC05,
-                bellTowerSeizureHeard: true);
-
-            if (!M10AssemblyFacts.TryRead(getInt, out M10AssemblyRecord? existing))
-                return false;
-
-            // Recover idempotently if a prior write committed ConfirmedKey = 1
-            // before its acknowledgement was lost.
-            if (existing.HasValue)
+            // Own the entire settlement, including reads of upstream facts.
+            // Synchronous callbacks cannot start another write or acknowledge it
+            // before this attempt finishes; exceptions still allow exact retries.
+            committing = true;
+            try
             {
-                if (!Matches(record, existing.Value))
+                bool weakenedByRC02 = M10AssemblyFacts.EvaluateRC02LeveragePenalty(getInt);
+                bool coversRC05 = M10AssemblyFacts.EvaluateRC05SupplyNeed(getInt) &&
+                    SupplyContract.Value == M10SupplyContractStatus.SignedFullCoverage;
+
+                var record = new M10AssemblyRecord(
+                    worldNoticeThreeObserved: true,
+                    RosterAccuracy.Value,
+                    BattleReportSource.Value,
+                    HanLedgerUse.Value,
+                    SupplyContract.Value,
+                    weakenedByRC02,
+                    coversRC05,
+                    bellTowerSeizureHeard: true);
+
+                if (!M10AssemblyFacts.TryRead(getInt, out M10AssemblyRecord? existing))
                     return false;
+
+                // Recover idempotently if a prior write committed ConfirmedKey = 1
+                // before its acknowledgement was lost.
+                if (existing.HasValue)
+                {
+                    if (!Matches(record, existing.Value))
+                        return false;
+                }
+                else if (getInt(M10AssemblyFacts.ConfirmedKey) != 0 ||
+                         !M10AssemblyFacts.TryRecord(record, getInt, setInt))
+                {
+                    return false;
+                }
+
+                if (!M10AssemblyFacts.TryRead(getInt, out M10AssemblyRecord? saved) ||
+                    !saved.HasValue || !Matches(record, saved.Value))
+                    return false;
+
+                CompletedRecord = saved.Value;
+                Phase = M10AssemblyPhase.Completed;
+                return true;
             }
-            else if (getInt(M10AssemblyFacts.ConfirmedKey) != 0 ||
-                     !M10AssemblyFacts.TryRecord(record, getInt, setInt))
+            finally
             {
-                return false;
+                committing = false;
             }
-
-            if (!M10AssemblyFacts.TryRead(getInt, out M10AssemblyRecord? saved) ||
-                !saved.HasValue || !Matches(record, saved.Value))
-                return false;
-
-            CompletedRecord = saved.Value;
-            Phase = M10AssemblyPhase.Completed;
-            return true;
         }
 
         private static bool Matches(M10AssemblyRecord expected, M10AssemblyRecord saved)

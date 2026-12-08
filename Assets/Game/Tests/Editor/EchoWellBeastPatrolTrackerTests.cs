@@ -26,6 +26,41 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void DirectContactRefreshesPursuitTargetEvenWithoutAudibleMovement()
+        {
+            var layout = EchoWellLargeMapLayout.Build();
+            var acoustic = new EchoWellAcousticBreakTracker();
+            Assert.That(acoustic.ApplyAcousticCounter(CombatLockKind.WetClothMuffle), Is.True);
+            var patrol = new EchoWellBeastPatrolTracker(layout, acoustic);
+            int encounters = 0;
+            patrol.EncounterTriggered += () => encounters++;
+
+            Vector2 start = patrol.Position;
+            Vector2 firstContact = start + new Vector2(0.8f, 0f);
+            Vector2 latestContact = start + new Vector2(0f, 0.8f);
+            patrol.Step(0.1f, firstContact, playerMoved: false);
+            patrol.Step(0.1f, latestContact, playerMoved: false);
+            Assert.That(encounters, Is.EqualTo(1), "Continuous contact must not duplicate the ORK handoff.");
+            Assert.That(patrol.State, Is.EqualTo(EchoWellBeastAlertState.Alerted));
+            Assert.That(patrol.Position, Is.EqualTo(start));
+
+            Vector2 quietFarPlayer = start + new Vector2(12f, 12f);
+            patrol.Step(0.1f, quietFarPlayer, playerMoved: false);
+            Vector2 expected = Vector2.MoveTowards(start, latestContact, patrol.ChaseSpeedTilesPerSecond * 0.1f);
+            Assert.That(Vector2.Distance(patrol.Position, expected), Is.LessThan(0.0001f),
+                "Pursuit must use the latest actual contact rather than the map origin or first contact.");
+            Assert.That(patrol.State, Is.EqualTo(EchoWellBeastAlertState.Alerted));
+
+            patrol.Step(0.1f, quietFarPlayer, playerMoved: false);
+            Assert.That(Vector2.Distance(patrol.Position, latestContact), Is.LessThan(0.0001f));
+            Assert.That(patrol.State, Is.EqualTo(EchoWellBeastAlertState.Patrolling));
+            Assert.That(encounters, Is.EqualTo(1));
+
+            patrol.Step(0.1f, patrol.Position, playerMoved: false);
+            Assert.That(encounters, Is.EqualTo(2), "A separate contact must still request the encounter.");
+        }
+
+        [Test]
         public void WetClothMuffleShrinksHearingRadiusAndPreventsMidRangeDetection()
         {
             EchoWellLargeMapLayout layout = EchoWellLargeMapLayout.Build();
