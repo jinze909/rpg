@@ -109,6 +109,85 @@ namespace Rpg.Tests.Editor
             }
         }
 
+        [TestCase(false, false)]
+        [TestCase(false, true)]
+        [TestCase(true, false)]
+        [TestCase(true, true)]
+        public void TransferCountCallbackCannotAuthorizeRetiredOrReplayedCrossing(
+            bool finishing, bool replay)
+        {
+            var root = new GameObject("M09 stale transfer count callback");
+            var values = new Dictionary<string, int>();
+            SeedActualLanding(values);
+            var read = Reader(values);
+            Action<string, int> write = (key, value) => values[key] = value;
+            int originalArrival = read(M05LandingFacts.ArrivalSequenceKey);
+            M09EastShoreNightCrossingHost host = null;
+            bool armed = false, interrupted = false;
+            int boardingChecks = 0, commits = 0;
+            try
+            {
+                host = new M09EastShoreNightCrossingHost(
+                    root.transform, () => true,
+                    () =>
+                    {
+                        if (armed && !interrupted)
+                        {
+                            interrupted = true;
+                            if (replay)
+                            {
+                                Assert.That(ReturnOpeningContinuation.TryResetPreviousOutboundFacts(write), Is.True);
+                                SeedActualLanding(values);
+                            }
+                            else host.Dispose();
+                        }
+                        return 4;
+                    }, () => 2,
+                    _ => { boardingChecks++; return true; },
+                    _ => { commits++; return true; }, read);
+                Assert.That(host.TryOpen(), Is.True);
+                var view = host.ActiveView;
+                ReachJetty(view);
+                if (finishing)
+                {
+                    view.RiskOrRefuseButton.onClick.Invoke();
+                    Assert.That(host.Session.IsComplete, Is.True);
+                    armed = true;
+                    Assert.Throws<InvalidOperationException>(() => view.FinishButton.onClick.Invoke());
+                }
+                else
+                {
+                    view.ListenOrProceedButton.onClick.Invoke();
+                    Assert.That(host.Session.Stage, Is.EqualTo(M09NightCrossingStage.AwaitingActualBoarding));
+                    armed = true;
+                    Assert.DoesNotThrow(() => view.ListenOrProceedButton.onClick.Invoke());
+                    Assert.That(host.Session.Stage, Is.EqualTo(M09NightCrossingStage.AwaitingActualBoarding));
+                }
+                Assert.That(interrupted, Is.True);
+                Assert.That(boardingChecks, Is.Zero);
+                Assert.That(commits, Is.Zero);
+                Assert.That(host.IsCommitted, Is.False);
+                if (replay)
+                {
+                    Assert.That(read(M05LandingFacts.ArrivalSequenceKey), Is.GreaterThan(originalArrival));
+                    view.Dispose();
+                    Assert.That(host.TryOpen(), Is.True);
+                    ReachJetty(host.ActiveView);
+                    host.ActiveView.ListenOrProceedButton.onClick.Invoke();
+                    host.ActiveView.ListenOrProceedButton.onClick.Invoke();
+                    host.ActiveView.FinishButton.onClick.Invoke();
+                    Assert.That(boardingChecks, Is.EqualTo(1));
+                    Assert.That(commits, Is.EqualTo(1));
+                    Assert.That(host.IsCommitted, Is.True);
+                }
+            }
+            finally
+            {
+                host?.Dispose();
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
         [Test]
         public void HostCannotOpenBeforeReadyWithInvalidCountsOrAlreadyConfirmedBerthTable()
         {
