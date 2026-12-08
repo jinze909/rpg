@@ -18,6 +18,76 @@ namespace Rpg.Tests.Editor
     public sealed class EchoWellTrialTests
     {
         [Test]
+        public void PortraitBattleCardsUseTheNativeUpperBandWithoutCoveringTheWorld()
+        {
+            const float pixelsPerUiUnit = 1f / 3f;
+            const float upperBandPixels = 310f;
+            const int rows = 3;
+            Vector2 fit = EchoWellView.PortraitBattleCardLayout(320f, 800f, upperBandPixels,
+                pixelsPerUiUnit, rows);
+            Assert.That(fit.x, Is.GreaterThan(2f));
+            Assert.That((2f * EchoWellView.BattleCardWidth * fit.x + 42f) * pixelsPerUiUnit,
+                Is.LessThanOrEqualTo(320.1f), "Both columns and their gap must fit.");
+            float stack = (rows * EchoWellView.BattleCardHeight + (rows - 1) * 6f) * fit.x;
+            float outline = 2f * fit.x;
+            Assert.That((fit.y + stack + outline) * pixelsPerUiUnit, Is.EqualTo(304f).Within(0.1f),
+                "Even the active outline must stop six pixels before the camera viewport.");
+            Assert.That((fit.y - outline) * pixelsPerUiUnit, Is.GreaterThanOrEqualTo(64f),
+                "The stack must not occupy the upper caption area.");
+            Vector2 fourRows = EchoWellView.PortraitBattleCardLayout(320f, 800f, upperBandPixels,
+                pixelsPerUiUnit, 4);
+            Assert.That(fourRows.x, Is.EqualTo(fit.x).Within(0.001f));
+            Assert.That(fit.y - fourRows.y, Is.EqualTo((EchoWellView.BattleCardHeight + 6f) * fit.x).Within(0.1f),
+                "An extra row must move the entire stack up without changing the world gap.");
+            Vector2 fallback = new Vector2(1f, 14f);
+            Assert.That(EchoWellView.PortraitBattleCardLayout(960f, 540f, 90f, 1f, rows),
+                Is.EqualTo(fallback));
+            Assert.That(EchoWellView.PortraitBattleCardLayout(320f, 800f, 35f, pixelsPerUiUnit, rows),
+                Is.EqualTo(fallback));
+            Assert.That(EchoWellView.PortraitBattleCardLayout(320f, 800f, 310f, pixelsPerUiUnit, rows, 230f),
+                Is.EqualTo(fallback));
+            Assert.That(EchoWellView.PortraitBattleCardLayout(320f, 800f, 310f, 0f, rows),
+                Is.EqualTo(fallback));
+        }
+
+        [Test]
+        public void PortraitBattleCardTextUsesCanvasDensityInsteadOfStretchingSmallGlyphs()
+        {
+            var canvas = new GameObject("native card canvas", typeof(RectTransform), typeof(Canvas));
+            var card = new GameObject("scaled card", typeof(RectTransform));
+            var text = new GameObject("card name", typeof(RectTransform), typeof(CanvasRenderer), typeof(Text))
+                .GetComponent<Text>();
+            try
+            {
+                card.transform.SetParent(canvas.transform, false);
+                text.transform.SetParent(card.transform, false);
+                var rect = text.rectTransform;
+                rect.anchoredPosition = new Vector2(-30f, 10f);
+                var originalSize = new Vector2(140f, 18f);
+                float magnification = EchoWellView.PortraitBattleCardLayout(320f, 800f, 310f, 1f / 3f, 3).x;
+                card.transform.localScale = Vector3.one * magnification;
+
+                EchoWellView.ApplyBattleCardTextDensity(text, magnification, 14, 17, originalSize, 24f);
+                Assert.That(text.fontSize / 3f, Is.GreaterThanOrEqualTo(11f),
+                    "The tiny original glyph raster must not simply be enlarged.");
+                Assert.That(rect.lossyScale.x, Is.EqualTo(1f).Within(0.001f));
+                Assert.That(rect.sizeDelta.x / magnification, Is.EqualTo(originalSize.x).Within(0.001f));
+                Assert.That(rect.sizeDelta.y / magnification, Is.EqualTo(24f).Within(0.001f));
+                Assert.That(rect.anchoredPosition, Is.EqualTo(new Vector2(-30f, 10f)));
+
+                card.transform.localScale = Vector3.one;
+                EchoWellView.ApplyBattleCardTextDensity(text, 1f, 14, 17, originalSize, 24f);
+                Assert.That(text.fontSize, Is.EqualTo(14));
+                Assert.That(rect.sizeDelta, Is.EqualTo(originalSize));
+                Assert.That(rect.localScale, Is.EqualTo(Vector3.one));
+            }
+            finally
+            {
+                Object.DestroyImmediate(canvas);
+            }
+        }
+
+        [Test]
         public void CameraCanFrameASecondAuthoredRoomSizeWithoutChangingConstants()
         {
             var root = new GameObject("smaller trial camera root");
