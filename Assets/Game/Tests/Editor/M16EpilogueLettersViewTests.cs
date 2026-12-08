@@ -152,10 +152,28 @@ namespace Rpg.Tests.Editor
             }
         }
 
-        [TestCase(RC05Resolution.CivilianPardon, "赦免的事说定了", "The pardon was agreed")]
-        [TestCase(RC05Resolution.EnlistUnderLuJun, "入陆钧麾下", "enlist under Lu Jun")]
-        [TestCase(RC05Resolution.ContinueSmuggling, "山道上的私运", "keep smuggling")]
-        public void DeskThirdSquadLetterReflectsSavedResolutionWithoutInventingDelivery(
+        [Test]
+        public void DeskThirdSquadLetterReflectsCivilianPardonWithoutInventingDelivery()
+        {
+            AssertDeskThirdSquadLetterReflectsSavedResolution(
+                RC05Resolution.CivilianPardon, "赦免的事说定了", "The pardon was agreed");
+        }
+
+        [Test]
+        public void DeskThirdSquadLetterReflectsEnlistmentWithoutInventingDelivery()
+        {
+            AssertDeskThirdSquadLetterReflectsSavedResolution(
+                RC05Resolution.EnlistUnderLuJun, "入陆钧麾下", "enlist under Lu Jun");
+        }
+
+        [Test]
+        public void DeskThirdSquadLetterReflectsContinuedSmugglingWithoutInventingDelivery()
+        {
+            AssertDeskThirdSquadLetterReflectsSavedResolution(
+                RC05Resolution.ContinueSmuggling, "山道上的私运", "keep smuggling");
+        }
+
+        private static void AssertDeskThirdSquadLetterReflectsSavedResolution(
             RC05Resolution resolution, string zhText, string enText)
         {
             var root = new GameObject("M16 Third Squad letter variants");
