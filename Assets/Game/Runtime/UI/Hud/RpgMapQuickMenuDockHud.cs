@@ -156,6 +156,11 @@ namespace Rpg.Runtime
                 _portraitLayout = portrait;
                 LayoutDockButtons(portrait);
             }
+            // At 320x800, four 0.204-height rows in the former 680-unit
+            // panel produced only 34.68 physical pixels per touch target.
+            // Spend additional vertical space only on very tall viewports;
+            // the shorter portrait and landscape layouts keep their geometry.
+            _panel.sizeDelta = new Vector2(760f, portrait ? (aspect <= 0.42f ? 880f : 680f) : 68f);
             // The dock, the map and the status rows share the 1280x720 Expand
             // fit, so the status rows' lower edge is already in dock units.
             // Keep the horizontal clearance from the expanded map unchanged.
