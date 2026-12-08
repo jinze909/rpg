@@ -132,9 +132,19 @@ namespace Rpg.Tests.Editor
             }
         }
 
-        [TestCase(false)]
-        [TestCase(true)]
-        public void VoyageReplacementDuringEligibilityCannotOpenStaleDockDialogue(bool fromFactReader)
+        [Test]
+        public void VoyageReplacementDuringPresenceCannotOpenStaleDockDialogue()
+        {
+            AssertVoyageReplacementDuringEligibilityCannotOpenStaleDockDialogue(fromFactReader: false);
+        }
+
+        [Test]
+        public void VoyageReplacementDuringFactReadCannotOpenStaleDockDialogue()
+        {
+            AssertVoyageReplacementDuringEligibilityCannotOpenStaleDockDialogue(fromFactReader: true);
+        }
+
+        private static void AssertVoyageReplacementDuringEligibilityCannotOpenStaleDockDialogue(bool fromFactReader)
         {
             var root = new GameObject("M08 stale dock dialogue opening");
             var values = new Dictionary<string, int>();
