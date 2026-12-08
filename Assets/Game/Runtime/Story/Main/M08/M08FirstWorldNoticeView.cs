@@ -69,8 +69,9 @@ namespace Rpg.Runtime
                 new Vector2(0f, 64f), new Vector2(838f, 58f), ink);
             notice.alignment = TextAnchor.UpperLeft;
             notice.horizontalOverflow = HorizontalWrapMode.Wrap;
+            // Keep the roster below the notice without reducing either reading area.
             caseList = RpgUiTheme.CreateLabel(panel, 14,
-                new Vector2(0f, -12f), new Vector2(838f, 105f), ink);
+                new Vector2(0f, -26f), new Vector2(838f, 105f), ink);
             caseList.alignment = TextAnchor.UpperLeft;
             caseList.horizontalOverflow = HorizontalWrapMode.Wrap;
             acknowledgeButton = RpgUiTheme.CreateButton(panel,

@@ -296,6 +296,30 @@ namespace Rpg.Tests.Editor
             Assert.That(M08FirstWorldNoticeFacts.TryRead(null, out readBack), Is.False);
         }
 
+        private static void AssertNoticeLayout(M08FirstWorldNoticeView view)
+        {
+            Canvas.ForceUpdateCanvases();
+            var heading = new Vector3[4];
+            var notice = new Vector3[4];
+            var roster = new Vector3[4];
+            var button = new Vector3[4];
+            var panel = new Vector3[4];
+            view.Heading.rectTransform.GetWorldCorners(heading);
+            view.Notice.rectTransform.GetWorldCorners(notice);
+            view.CaseList.rectTransform.GetWorldCorners(roster);
+            ((RectTransform)view.AcknowledgeButton.transform).GetWorldCorners(button);
+            view.Panel.GetWorldCorners(panel);
+            Assert.That(view.Notice.rectTransform.rect.height, Is.EqualTo(58f).Within(0.5f));
+            Assert.That(view.CaseList.rectTransform.rect.height, Is.EqualTo(105f).Within(0.5f));
+            Assert.That(heading[0].y, Is.GreaterThan(notice[1].y));
+            Assert.That(notice[0].y, Is.GreaterThan(roster[1].y),
+                "The dawn notice must not overlap the five-case roster.");
+            Assert.That(roster[0].y, Is.GreaterThan(button[1].y),
+                "The roster must clear the acknowledgment button.");
+            Assert.That(button[0].y, Is.GreaterThan(panel[0].y));
+            Assert.That(heading[1].y, Is.LessThan(panel[1].y));
+        }
+
         [Test]
         public void EnglishNoticeCanSwitchToChineseAndDisposeWithoutAwardingAnything()
         {
@@ -316,9 +340,23 @@ namespace Rpg.Tests.Editor
                 Assert.That(view.Notice.text, Does.Contain("Huilan Pass"));
                 Assert.That(view.CaseList.text, Does.Contain("Ding Yue"));
                 foreach (float aspect in new[] { 9f / 16f, 16f / 9f, 32f / 9f })
+                {
                     Assert.DoesNotThrow(() => view.LayoutForViewportAspect(aspect));
+                    AssertNoticeLayout(view);
+                }
+                view.LayoutForViewportAspect((float)Mathf.Max(1, Screen.width) / Mathf.Max(1, Screen.height));
+                EchoWellSmokeHost.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(),
+                    "m08-dawn-notice-roster-en");
                 RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 Assert.That(view.Notice.text, Does.Contain("祁雀"));
+                foreach (float aspect in new[] { 9f / 16f, 16f / 9f, 32f / 9f })
+                {
+                    view.LayoutForViewportAspect(aspect);
+                    AssertNoticeLayout(view);
+                }
+                view.LayoutForViewportAspect((float)Mathf.Max(1, Screen.width) / Mathf.Max(1, Screen.height));
+                EchoWellSmokeHost.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(),
+                    "m08-dawn-notice-roster-zh");
                 var button = view.AcknowledgeButton;
                 host.Dispose();
                 button.onClick.Invoke();
