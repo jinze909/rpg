@@ -396,6 +396,7 @@ namespace Rpg.Runtime
 
             _supplyHotbarHud.LayoutForViewportAspect(aspect);
             bool portrait = aspect <= 0.60f;
+            _reconPulseHud.LayoutForBottomHud(portrait);
             // Keep the portrait weather card readable without scaling the world
             // or stacking over the currently measured recon results.
             float weatherBottom = portrait
