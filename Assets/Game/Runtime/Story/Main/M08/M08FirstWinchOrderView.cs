@@ -77,7 +77,7 @@ namespace Rpg.Runtime
                 new Vector2(0f, 98f), new Vector2(842f, 28f), ink);
             heading.alignment = TextAnchor.MiddleLeft;
             body = RpgUiTheme.CreateLabel(panel, 15,
-                new Vector2(0f, 35f), new Vector2(842f, 82f), ink);
+                new Vector2(0f, 19f), new Vector2(842f, 114f), ink);
             body.alignment = TextAnchor.UpperLeft;
             body.horizontalOverflow = HorizontalWrapMode.Wrap;
 
@@ -109,6 +109,8 @@ namespace Rpg.Runtime
                     Refresh();
             }, "Shen Li", "沈砾", "Oulin", "欧林", "Xiaoqi", "小七", "Qi Que", "祁雀");
             pager.SpeakerPages = true;
+            // Keep the original 82px reading area; reserve 32px below it for pagination.
+            pager.ReserveNextControlFooter = true;
             pager.HoldChoices(choices);
             pager.HoldChoices(finishButton);
 
