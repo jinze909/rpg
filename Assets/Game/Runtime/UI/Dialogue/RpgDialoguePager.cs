@@ -803,7 +803,7 @@ namespace Rpg.Runtime
                 // and a sentence taller than the box at words (characters
                 // for CJK), so no page ever overflows.
                 foreach (string sentence in Sentences(paragraph))
-                foreach (string unit in Fits(sentence.TrimStart()) ? new[] { sentence } : Words(sentence))
+                foreach (string unit in Fits(sentence.TrimStart()) ? new[] { sentence } : Words(sentence, Fits))
                 {
                     string next = current.Length == 0 ? unit.TrimStart() : current + unit;
                     if (Fits(next) || current.Length == 0)
@@ -853,14 +853,32 @@ namespace Rpg.Runtime
             return Mathf.Max(0, pages.Count - 1);
         }
 
-        // Words keep their leading space; text without spaces (CJK) breaks
-        // between characters.
-        private static IEnumerable<string> Words(string sentence)
+        // Page breaks (not UGUI's internal line wrapping): keep Chinese
+        // closing punctuation with the preceding glyph and opening punctuation
+        // with the following glyph. An impossibly small box still reads every
+        // character, rather than trapping the reader on an oversized group.
+        private const string ChinesePageNoStart = "，。！？、；：）】》〉」』〕］｝”’…—";
+        private const string ChinesePageNoEnd = "（【《〈「『〔［｛“‘";
+
+        private static IEnumerable<string> Words(string sentence, Func<string, bool> fits)
         {
             if (sentence.IndexOf(' ') < 0)
             {
-                foreach (char c in sentence)
-                    yield return c.ToString();
+                int groupStart = 0;
+                for (int i = 1; i <= sentence.Length; i++)
+                {
+                    if (i < sentence.Length &&
+                        (ChinesePageNoEnd.IndexOf(sentence[i - 1]) >= 0 ||
+                         ChinesePageNoStart.IndexOf(sentence[i]) >= 0))
+                        continue;
+                    string group = sentence.Substring(groupStart, i - groupStart);
+                    if (group.Length == 1 || fits(group))
+                        yield return group;
+                    else
+                        foreach (char c in group)
+                            yield return c.ToString();
+                    groupStart = i;
+                }
                 yield break;
             }
             int start = 0;
@@ -886,7 +904,8 @@ namespace Rpg.Runtime
                 // Keep closing quotes with their sentence.
                 int stop = i + 1;
                 while (stop < paragraph.Length && (paragraph[stop] == '”' || paragraph[stop] == '’' ||
-                                                   paragraph[stop] == '"' || paragraph[stop] == '\''))
+                                                   paragraph[stop] == '"' || paragraph[stop] == '\'' ||
+                                                   (c > 127 && ChinesePageNoStart.IndexOf(paragraph[stop]) >= 0)))
                     stop++;
                 yield return paragraph.Substring(start, stop - start);
                 start = stop;
