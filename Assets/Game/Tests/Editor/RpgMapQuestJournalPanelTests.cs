@@ -110,12 +110,42 @@ namespace Rpg.Tests.Editor
                 Assert.That(scroll.viewport.anchorMax.y, Is.LessThan(tabs.anchorMin.y));
                 Assert.That(((RectTransform)firstRow.Find("ActionButton")).rect.width, Is.EqualTo(64f).Within(0.1f));
 
+                var track = panelRect.Find("RowScrollTrack") as RectTransform;
+                Assert.That(track, Is.Not.Null, "The clipped rows need a visible scroll cue in portrait.");
+                var thumb = (RectTransform)track.Find("Thumb");
+                Assert.That(track.GetComponent<Image>().raycastTarget, Is.False);
+                Assert.That(thumb.GetComponent<Image>().raycastTarget, Is.False);
+                scroll.verticalNormalizedPosition = 1f;
+                Canvas.ForceUpdateCanvases();
+                Assert.That(track.gameObject.activeInHierarchy, Is.True);
+                var gutter = RectTransformUtility.CalculateRelativeRectTransformBounds(panelRect, track);
+                var viewport = RectTransformUtility.CalculateRelativeRectTransformBounds(panelRect, scroll.viewport);
+                Assert.That(gutter.min.x, Is.GreaterThan(viewport.max.x));
+                Assert.That(gutter.max.x, Is.LessThan(panelRect.rect.xMax));
+                Assert.That(thumb.anchorMax.y, Is.EqualTo(1f).Within(0.002f));
+                Assert.That(thumb.anchorMin.y, Is.GreaterThan(0f));
                 SaveJournalPortrait(camera, portrait, panelRect);
+
+                scroll.verticalNormalizedPosition = 0f;
+                Canvas.ForceUpdateCanvases();
+                Assert.That(thumb.anchorMin.y, Is.EqualTo(0f).Within(0.002f));
+                Assert.That(thumb.anchorMax.y, Is.LessThan(1f));
+                SaveJournalPortrait(camera, portrait, panelRect, "world-journal-portrait-bottom-320x800.png");
+
+                scroll.verticalNormalizedPosition = 1f;
                 camera.targetTexture = desktop;
                 Canvas.ForceUpdateCanvases();
                 Assert.That(panelRect.rect.width, Is.EqualTo(640f).Within(0.1f));
                 Assert.That(panel.CurrentTab, Is.EqualTo(RpgQuestJournalTab.FastTravelBeacons));
                 Assert.That(scroll.content.GetChild(0), Is.SameAs(firstRow));
+                Assert.That(panel.SetTab(RpgQuestJournalTab.CompletedQuests), Is.True);
+                camera.targetTexture = portrait;
+                Canvas.ForceUpdateCanvases();
+                LayoutRebuilder.ForceRebuildLayoutImmediate(scroll.content);
+                Canvas.ForceUpdateCanvases();
+                Assert.That(panel.DisplayedRowCount, Is.Zero);
+                Assert.That(track.gameObject.activeInHierarchy, Is.False, "An empty tab cannot be scrolled.");
+                SaveJournalPortrait(camera, portrait, panelRect, "world-journal-portrait-empty-320x800.png");
             }
             finally
             {
@@ -128,7 +158,8 @@ namespace Rpg.Tests.Editor
             }
         }
 
-        private static void SaveJournalPortrait(Camera camera, RenderTexture portrait, RectTransform panel)
+        private static void SaveJournalPortrait(Camera camera, RenderTexture portrait, RectTransform panel,
+            string fileName = "world-journal-portrait-320x800.png")
         {
             if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null)
                 return;
@@ -157,7 +188,7 @@ namespace Rpg.Tests.Editor
                     "The portrait evidence must contain the live journal, not a black render target.");
                 const string folder = "artifacts/p0/story";
                 System.IO.Directory.CreateDirectory(folder);
-                System.IO.File.WriteAllBytes(System.IO.Path.Combine(folder, "world-journal-portrait-320x800.png"),
+                System.IO.File.WriteAllBytes(System.IO.Path.Combine(folder, fileName),
                     pixels.EncodeToPNG());
             }
             finally
