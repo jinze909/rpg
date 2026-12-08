@@ -188,6 +188,44 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void EscortGateRegionMatchesLocalRouteAcrossTranslatedAndRotatedRoots()
+        {
+            var root = new GameObject("Escort gate region fixture");
+            try
+            {
+                var cases = new[]
+                {
+                    (x: -1.2f, expected: EchoWellView.EscortGateRegion.SafeSide),
+                    (x: -0.4f, expected: EchoWellView.EscortGateRegion.GatePassage),
+                    (x: 0.4f, expected: EchoWellView.EscortGateRegion.GatePassage),
+                    (x: 1.4f, expected: EchoWellView.EscortGateRegion.FarSide)
+                };
+                foreach (Vector3 offset in new[] { Vector3.zero, new Vector3(20f, -11f), new Vector3(-20f, 11f) })
+                foreach (float angle in new[] { 0f, 90f, 180f, 270f })
+                {
+                    root.transform.position = offset;
+                    root.transform.rotation = Quaternion.Euler(0f, 0f, angle);
+                    foreach (var sample in cases)
+                    {
+                        Vector2 world = root.transform.TransformPoint(new Vector3(sample.x, 0.3f));
+                        Assert.That(EchoWellView.EscortRegionAt(root.transform, world),
+                            Is.EqualTo(sample.expected), $"offset {offset}, angle {angle}, x {sample.x}");
+                    }
+                }
+                root.transform.position = Vector3.zero;
+                root.transform.rotation = Quaternion.identity;
+                Assert.That(EchoWellView.EscortRegionAt(root.transform, new Vector2(-0.65f, 0f)),
+                    Is.EqualTo(EchoWellView.EscortGateRegion.SafeSide));
+                Assert.That(EchoWellView.EscortRegionAt(root.transform, new Vector2(0.85f, 0f)),
+                    Is.EqualTo(EchoWellView.EscortGateRegion.GatePassage));
+            }
+            finally
+            {
+                Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
         public void CameraFramingFollowsTranslatedTrialInsteadOfWorldOrigin()
         {
             var root = new GameObject("offset EchoWell camera root");

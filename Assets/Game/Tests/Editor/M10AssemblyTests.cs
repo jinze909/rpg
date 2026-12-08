@@ -208,6 +208,72 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void NestedAssemblySettlementCannotWriteOrAcknowledgeBeforeOriginalCommit()
+        {
+            var values = new Dictionary<string, int>();
+            SeedThroughM09BerthTable(values);
+            Func<string, int> read = Reader(values);
+            Assert.That(M10AssemblySession.TryCreateFromSavedFacts(read, out var session), Is.True);
+            Assert.That(session.TryObserveWorldNoticeThree(), Is.True);
+            Assert.That(session.TryReconcileThreeRecords(true), Is.True);
+            Assert.That(session.TrySecureBattleReportCopy(M10BattleReportSource.CarriedFromM02), Is.True);
+            Assert.That(session.TryDecideHanLedgerUse(M10HanLedgerUse.PublishDraft), Is.True);
+            Assert.That(session.TrySignSupplyContract(M10SupplyContractStatus.PartialGapToM13), Is.True);
+            Assert.That(session.TryReceiveBellTowerSeizureReport(), Is.True);
+
+            int nestedWrites = 0;
+            int confirmWrites = 0;
+            bool readAttempted = false;
+            bool writeAttempted = false;
+            bool readbackAttempted = false;
+            Action<string, int> nestedWrite = (k, v) =>
+            {
+                nestedWrites++;
+                values[k] = v;
+            };
+            Func<string, int> reentrantRead = key =>
+            {
+                if (!readAttempted)
+                {
+                    readAttempted = true;
+                    Assert.That(session.TryCommit(read, nestedWrite), Is.False);
+                    Assert.That(session.IsCompleted, Is.False);
+                }
+                if (!readbackAttempted && read(M10AssemblyFacts.ConfirmedKey) == 1)
+                {
+                    readbackAttempted = true;
+                    Assert.That(session.TryCommit(read, nestedWrite), Is.False);
+                    Assert.That(session.IsCompleted, Is.False);
+                }
+                return read(key);
+            };
+            Action<string, int> write = (key, value) =>
+            {
+                if (!writeAttempted)
+                {
+                    writeAttempted = true;
+                    Assert.That(session.TryCommit(read, nestedWrite), Is.False);
+                    Assert.That(session.IsCompleted, Is.False);
+                }
+                values[key] = value;
+                if (key == M10AssemblyFacts.ConfirmedKey)
+                    confirmWrites++;
+            };
+
+            Assert.That(session.TryCommit(reentrantRead, write), Is.True);
+            Assert.That(readAttempted && writeAttempted && readbackAttempted, Is.True);
+            Assert.That(nestedWrites, Is.Zero);
+            Assert.That(confirmWrites, Is.EqualTo(1));
+            Assert.That(session.IsCompleted, Is.True);
+            Assert.That(M10AssemblyFacts.TryRead(read, out var saved), Is.True);
+            Assert.That(saved.HasValue, Is.True);
+            Assert.That(saved.Value.HanLedgerUse, Is.EqualTo(M10HanLedgerUse.PublishDraft));
+            Assert.That(saved.Value.SupplyContract, Is.EqualTo(M10SupplyContractStatus.PartialGapToM13));
+            Assert.That(saved.Value.ExposedHanQiaoPublicly, Is.True);
+            Assert.That(saved.Value.CarriesSupplyGapToM13, Is.True);
+        }
+
+        [Test]
         public void CorruptOrResetUpstreamFactsInvalidateReadbackAndResetClearsAllKeys()
         {
             var values = new Dictionary<string, int>();

@@ -1614,6 +1614,17 @@ namespace Rpg.Runtime
                 : atSafePoint ? "hint.reset_here" : "hint.return_to_reset");
         }
 
+        // Presentation and movement must agree on which side of the gate
+        // the survivor occupies, including translated or rotated trial roots.
+        public enum EscortGateRegion { SafeSide, GatePassage, FarSide }
+
+        public static EscortGateRegion EscortRegionAt(Transform root, Vector2 worldPosition)
+        {
+            float x = root.InverseTransformPoint(worldPosition).x;
+            return x > 0.85f ? EscortGateRegion.FarSide
+                : x > -0.65f ? EscortGateRegion.GatePassage : EscortGateRegion.SafeSide;
+        }
+
         private static string UnescortedRescueHint(bool hasSurveyorClue, bool plankSecured)
         {
             return RpgUiLocalization.Get(plankSecured ? "hint.plank_braced"
@@ -1723,7 +1734,7 @@ namespace Rpg.Runtime
             // The route is authored in trial-local space. Compare lane/gate
             // thresholds there and convert physical waypoints back to world
             // space so a translated/rotated scene cannot strand the survivor.
-            Vector2 npcLocal = trialRoot.InverseTransformPoint(npc);
+            EscortGateRegion npcRegion = EscortRegionAt(trialRoot, npc);
             float guideGateX = trialRoot.InverseTransformPoint(guidePosition).x;
             Vector2 routeTarget;
             if (!surveyorEscorting || rescueComplete)
@@ -1739,7 +1750,7 @@ namespace Rpg.Runtime
             {
                 // Cross the only real doorway instead of taking a straight
                 // diagonal through the closed upper section of the grating.
-                if (npcLocal.x > 0.85f)
+                if (npcRegion == EscortGateRegion.FarSide)
                 {
                     // Bracing and asking to follow are not enough on their own:
                     // the survivor waits on the proven plank until the player
@@ -1749,7 +1760,7 @@ namespace Rpg.Runtime
                             ? (Vector2)trialRoot.TransformPoint(new Vector2(0.85f, 0f))
                             : (Vector2)upperBoardMarker.transform.position;
                 }
-                else if (npcLocal.x > -0.65f)
+                else if (npcRegion == EscortGateRegion.GatePassage)
                     routeTarget = beastBlocksEscape ? npc
                         : (Vector2)trialRoot.TransformPoint(new Vector2(-0.65f, 0f));
                 else
@@ -1812,11 +1823,11 @@ namespace Rpg.Runtime
                 : rescueComplete
                     ? RpgUiLocalization.Get("surveyor.rescued")
                     : surveyorEscorting
-                        ? beastBlocksEscape && npc.x > -0.65f
+                        ? beastBlocksEscape && npcRegion != EscortGateRegion.SafeSide
                             ? RpgUiLocalization.Get("surveyor.beast_gate")
                             : waitingForEscortLeader
                                 ? RpgUiLocalization.Get("surveyor.wait_for_leader")
-                                : guideGateX > 0.85f && npc.x > 0.85f
+                                : guideGateX > 0.85f && npcRegion == EscortGateRegion.FarSide
                                     ? RpgUiLocalization.Get("surveyor.wait_at_plank")
                                     : RpgUiLocalization.Get("surveyor.following")
                 : plankSecured
@@ -1896,7 +1907,7 @@ namespace Rpg.Runtime
                     : RpgUiLocalization.Get("hint.direct_unknown");
             else if (rescueComplete)
                 prompt = RpgUiLocalization.Get("hint.rescue_complete");
-            else if (surveyorEscorting && beastBlocksEscape && npc.x > -0.65f)
+            else if (surveyorEscorting && beastBlocksEscape && npcRegion != EscortGateRegion.SafeSide)
                 prompt = RpgUiLocalization.Get("hint.escape_blocked");
             else if (surveyorEscorting && waitingForEscortLeader)
                 prompt = RpgUiLocalization.Get("hint.escort_paused");
@@ -1904,7 +1915,7 @@ namespace Rpg.Runtime
                 // A guide already back at RETREAT must not be told to reset
                 // while the survivor is still physically following.
                 prompt = ReturnRouteHint(atSafePoint, surveyorEscorting);
-            else if (surveyorEscorting && gateOpen && npc.x > 0.85f &&
+            else if (surveyorEscorting && gateOpen && npcRegion == EscortGateRegion.FarSide &&
                      guideGateX > 0.85f)
                 // The survivor waits on the braced plank until the guide
                 // ACTUALLY crosses x <= 0.85. The guide can move outside

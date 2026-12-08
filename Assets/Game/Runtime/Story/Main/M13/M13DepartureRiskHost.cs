@@ -225,7 +225,7 @@ namespace Rpg.Runtime
             }
 
             if (!M13DepartureRiskFacts.TryReadDeparture(
-                    getInt, out M13DepartureRecord? existing) ||
+                    getInt, out _) ||
                 !StillOwnsDeparture())
                 return;
 
@@ -243,30 +243,22 @@ namespace Rpg.Runtime
                     throw new DepartureRetiredException();
             }
 
-            // Handle a write that succeeded before a lost acknowledgement
-            // without issuing duplicate writes.
-            if (existing.HasValue)
+            // The session handles a lost acknowledgement without duplicate
+            // writes, and verifies every saved departure fact, not just route.
+            try
             {
-                if (existing.Value.Route != route)
+                if (!departingSession.TryConfirmDeparture(route, getInt, WriteWhileCurrent))
                     return;
             }
-            else
+            catch (DepartureRetiredException)
             {
-                try
-                {
-                    if (!departingSession.TryConfirmDeparture(route, getInt, WriteWhileCurrent))
-                        return;
-                }
-                catch (DepartureRetiredException)
-                {
-                    return;
-                }
+                return;
             }
 
             if (!M13DepartureRiskFacts.TryReadDeparture(
                     getInt, out M13DepartureRecord? persisted) ||
                 !persisted.HasValue ||
-                persisted.Value.Route != route ||
+                !departingSession.MatchesConfirmedDeparture(persisted.Value) ||
                 !StillOwnsDeparture())
                 return;
 

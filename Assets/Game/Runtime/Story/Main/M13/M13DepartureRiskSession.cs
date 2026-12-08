@@ -16,6 +16,7 @@ namespace Rpg.Runtime
         public bool ThreeBellReverseSignalAgreed { get; private set; }
         public M13ApproachRoute? ConfirmedRoute { get; private set; }
         public bool IsDeparted => ConfirmedRoute.HasValue;
+        private bool committing;
 
         public M13DepartureRiskSession(bool safetyPreparationComplete = false)
         {
@@ -24,7 +25,7 @@ namespace Rpg.Runtime
 
         public void CompleteSafetyPreparation()
         {
-            if (IsDeparted) return;
+            if (committing || IsDeparted) return;
             SafetyPreparationComplete = true;
             // Once safety prep is complete, high-risk consent is no longer active.
             ExplicitHighRiskConsent = false;
@@ -32,19 +33,19 @@ namespace Rpg.Runtime
 
         public void AgreeThreeBellReverseSignal()
         {
-            if (IsDeparted) return;
+            if (committing || IsDeparted) return;
             ThreeBellReverseSignalAgreed = true;
         }
 
         public void DeliverQiQueWarning()
         {
-            if (IsDeparted) return;
+            if (committing || IsDeparted) return;
             QiQueWarningGiven = true;
         }
 
         public bool TryAcceptHighRiskConsent()
         {
-            if (IsDeparted || SafetyPreparationComplete || !QiQueWarningGiven)
+            if (committing || IsDeparted || SafetyPreparationComplete || !QiQueWarningGiven)
                 return false;
             ExplicitHighRiskConsent = true;
             return true;
@@ -52,7 +53,7 @@ namespace Rpg.Runtime
 
         public bool CanConfirmDeparture(M13ApproachRoute route)
         {
-            if (IsDeparted)
+            if (committing || IsDeparted)
                 return false;
             return M13DepartureRiskFacts.IsValidDeparture(BuildRecord(route));
         }
@@ -62,16 +63,50 @@ namespace Rpg.Runtime
             Func<string, int> getInt,
             Action<string, int> setInt)
         {
-            if (!CanConfirmDeparture(route))
+            if (getInt == null || setInt == null || !CanConfirmDeparture(route))
                 return false;
 
-            var record = BuildRecord(route);
-            if (!M13DepartureRiskFacts.TryRecordDeparture(record, getInt, setInt))
-                return false;
+            committing = true;
+            try
+            {
+                var record = BuildRecord(route);
+                if (!M13DepartureRiskFacts.TryReadDeparture(getInt, out var existing))
+                    return false;
 
-            ConfirmedRoute = route;
-            return true;
+                // A lost acknowledgement may be recovered only for the exact
+                // original route AND all safety/consent facts.
+                if (existing.HasValue)
+                {
+                    if (!Matches(record, existing.Value))
+                        return false;
+                }
+                else if (!M13DepartureRiskFacts.TryRecordDeparture(record, getInt, setInt))
+                {
+                    return false;
+                }
+
+                if (!M13DepartureRiskFacts.TryReadDeparture(getInt, out var persisted) ||
+                    !persisted.HasValue || !Matches(record, persisted.Value))
+                    return false;
+
+                ConfirmedRoute = persisted.Value.Route;
+                return true;
+            }
+            finally
+            {
+                committing = false;
+            }
         }
+
+        internal bool MatchesConfirmedDeparture(M13DepartureRecord record) =>
+            IsDeparted && Matches(BuildRecord(ConfirmedRoute.Value), record);
+
+        private static bool Matches(M13DepartureRecord expected, M13DepartureRecord actual) =>
+            expected.Route == actual.Route &&
+            expected.SafetyPreparationComplete == actual.SafetyPreparationComplete &&
+            expected.QiQueWarningGiven == actual.QiQueWarningGiven &&
+            expected.ExplicitHighRiskConsent == actual.ExplicitHighRiskConsent &&
+            expected.ThreeBellReverseSignalAgreed == actual.ThreeBellReverseSignalAgreed;
 
         private M13DepartureRecord BuildRecord(M13ApproachRoute route)
         {
