@@ -292,8 +292,9 @@ namespace Rpg.Runtime
                 // The three confession answers leave room below the original
                 // card. Move them down and give the long account more height,
                 // rather than forcing the entire speech into tiny best-fit text.
+                // Reserve a bottom inset inside the paper border for all three answers.
                 dialogue.resizeTextForBestFit = !atRollCall && !atConfession;
-                float textHeight = atRollCall ? 240f : atConfession ? 314f : 151f;
+                float textHeight = atRollCall ? 240f : atConfession ? 300f : 151f;
                 dialogue.rectTransform.sizeDelta = new Vector2(atConfession ? 716f : 690f, textHeight);
                 dialogue.rectTransform.anchoredPosition = new Vector2(atConfession ? 78f : 72f,
                     181.5f - textHeight / 2f);
@@ -305,7 +306,7 @@ namespace Rpg.Runtime
                     dialogue.fontSize = 19;
                 for (int i = 0; i < choices.Length; i++)
                     ((RectTransform)choices[i].transform).anchoredPosition =
-                        new Vector2(0f, atConfession ? -160f - i * 41f : -29f - i * 42f);
+                        new Vector2(0f, atConfession ? -146f - i * 41f : -29f - i * 42f);
                 advance.gameObject.SetActive(atRollCall);
                 informantLabel.font = font;
                 informantLabel.text = chinese ? "询问矿区线人" : "Ask the miner informant";
