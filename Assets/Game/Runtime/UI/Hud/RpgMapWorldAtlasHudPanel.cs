@@ -21,6 +21,8 @@ namespace Rpg.Runtime
         private readonly GameObject _rootObject;
         private readonly Canvas _canvas;
         private readonly Transform _rowContainer;
+        private readonly RectTransform _modalRect;
+        private bool _portrait;
         private readonly Text _headerText;
         private readonly Text _statusBannerText;
         private readonly Button _campRestButton;
@@ -83,6 +85,7 @@ namespace Rpg.Runtime
                 Vector2.zero, new Vector2(900f, 510f),
                 new Color(0.07f, 0.09f, 0.12f, 0.94f));
 
+            _modalRect = (RectTransform)panel.transform;
             _headerText = CreateText(
                 panel.transform,
                 "HeaderLabel",
@@ -132,10 +135,77 @@ namespace Rpg.Runtime
                 _focusBeforeOpen = system != null ? system.currentSelectedGameObject : null;
             _visible = true;
             _rootObject.SetActive(true);
+            if (Application.isPlaying)
+            {
+                Canvas.preWillRenderCanvases -= RefreshLiveViewport;
+                Canvas.preWillRenderCanvases += RefreshLiveViewport;
+                RefreshLiveViewport();
+            }
             Refresh();
             if (system != null && !IsPanelSelection(system.currentSelectedGameObject))
                 FocusAvailableAction(system, null, false);
             return true;
+        }
+
+
+        /// <summary>Applies the same viewport policy used by the live overlay.</summary>
+        public void LayoutForViewportAspect(float aspect)
+        {
+            if (IsDisposed)
+                return;
+            bool portrait = aspect > 0f && aspect <= 0.60f;
+            if (_portrait == portrait)
+                return;
+            _portrait = portrait;
+
+            _modalRect.sizeDelta = new Vector2(900f, portrait ? 1500f : 510f);
+            SetLayout(_headerText.rectTransform, 0.04f, portrait ? 0.895f : 0.86f,
+                portrait ? 0.96f : 0.68f, 0.96f);
+            _headerText.fontSize = portrait ? 40 : 18;
+
+            SetLayout((RectTransform)_campRestButton.transform, portrait ? 0.04f : 0.70f,
+                portrait ? 0.800f : 0.86f, portrait ? 0.65f : 0.96f, portrait ? 0.892f : 0.96f);
+            _campRestButton.GetComponentInChildren<Text>().fontSize = portrait ? 36 : 16;
+            SetLayout(_statusBannerText.rectTransform, 0.04f, portrait ? 0.705f : 0.75f,
+                0.96f, portrait ? 0.795f : 0.84f);
+            _statusBannerText.fontSize = portrait ? 36 : 16;
+            SetLayout((RectTransform)_rowContainer, 0.04f, portrait ? 0.025f : 0.06f,
+                0.96f, portrait ? 0.695f : 0.72f);
+            for (int i = 0; i < _spawnedRows.Count; i++)
+                LayoutRegionRow(_spawnedRows[i], i, portrait);
+        }
+
+        private void RefreshLiveViewport()
+        {
+            if (IsDisposed)
+            {
+                Canvas.preWillRenderCanvases -= RefreshLiveViewport;
+                return;
+            }
+            if (IsVisible && _canvas.renderMode == RenderMode.ScreenSpaceOverlay)
+                LayoutForViewportAspect((float)Screen.width / Mathf.Max(1, Screen.height));
+        }
+
+        private static void SetLayout(RectTransform rect, float xMin, float yMin, float xMax, float yMax)
+        {
+            rect.anchorMin = new Vector2(xMin, yMin);
+            rect.anchorMax = new Vector2(xMax, yMax);
+            rect.offsetMin = rect.offsetMax = Vector2.zero;
+        }
+
+        private static void LayoutRegionRow(GameObject row, int index, bool portrait)
+        {
+            var rect = (RectTransform)row.transform;
+            float height = portrait ? 234f : 72f;
+            float spacing = portrait ? 16f : 8f;
+            rect.anchoredPosition = new Vector2(0f, -index * (height + spacing));
+            rect.sizeDelta = new Vector2(0f, height);
+            var caption = row.transform.Find("Label").GetComponent<Text>();
+            SetLayout(caption.rectTransform, 0.02f, 0.08f, portrait ? 0.62f : 0.72f, 0.92f);
+            caption.fontSize = portrait ? 36 : 16;
+            var action = (RectTransform)row.transform.Find("TravelButton");
+            SetLayout(action, portrait ? 0.65f : 0.74f, 0.14f, 0.98f, 0.86f);
+            action.GetComponentInChildren<Text>().fontSize = portrait ? 36 : 16;
         }
 
         public bool Hide()
@@ -145,6 +215,7 @@ namespace Rpg.Runtime
                 return false;
             }
 
+            Canvas.preWillRenderCanvases -= RefreshLiveViewport;
             RestoreOutsideFocus();
             _visible = false;
             _rootObject.SetActive(false);
@@ -458,6 +529,8 @@ namespace Rpg.Runtime
                 interactable,
                 onClick);
 
+            if (_portrait)
+                LayoutRegionRow(rowGo, index, true);
             _spawnedRows.Add(rowGo);
             return btn;
         }
@@ -498,6 +571,7 @@ namespace Rpg.Runtime
 
             RestoreOutsideFocus();
             _disposed = true;
+            Canvas.preWillRenderCanvases -= RefreshLiveViewport;
             _visible = false;
             ClearRows();
             _campRestFeedbackPending = false;

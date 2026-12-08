@@ -163,7 +163,137 @@ namespace Rpg.Tests.Editor
             }
         }
 
-        private static void CaptureAtlasFrame(Canvas canvas, string name)
+
+        [Test]
+        public void WorldAtlasHudPanel_PortraitNativeRowsFitAndLandscapeDrawsIdenticallyAfterResize()
+        {
+            var root = new GameObject("WorldAtlasPortraitEvidenceRoot");
+            try
+            {
+                using (var boot = new RpgMapSceneBootstrapper(
+                    initialMapId: RpgWorldMapId.EchoWell, overrideTileSlices: new Sprite[] { null }))
+                using (var panel = new RpgMapWorldAtlasHudPanel(root.transform, boot,
+                    saveSlotManager: new RpgMapSaveSlotManager(new RpgMapInMemorySaveSlotStorage())))
+                {
+                    Assert.IsTrue(panel.Show());
+                    var canvas = root.GetComponentInChildren<Canvas>();
+                    var rows = canvas.transform.Find("AtlasModalBox/RegionRows");
+                    var facade = boot.Driver.Facade;
+                    float minutes = facade.Atmosphere.TimeOfDayMinutes;
+                    var landscapeBefore = CaptureAtlasFrame(canvas, null);
+                    CaptureAtlasFrame(canvas, "map-atlas-320x800-echo-well-before", 320, 800);
+                    panel.LayoutForViewportAspect(320f / 800f);
+                    CaptureAtlasFrame(canvas, "map-atlas-320x800-echo-well-after", 320, 800, true);
+                    Assert.AreEqual(4, panel.DisplayedRegionRowCount);
+                    foreach (var item in panel.LastAtlasSummary.Entries)
+                    {
+                        var row = rows.Find("RegionRow_" + item.MapId);
+                        Assert.IsNotNull(row, item.MapId.ToString());
+                        var action = row.Find("TravelButton").GetComponent<UnityEngine.UI.Button>();
+                        var caption = row.Find("Label").GetComponent<UnityEngine.UI.Text>();
+                        StringAssert.Contains(item.DisplayNameZh, caption.text);
+                        StringAssert.Contains("悬赏 ", caption.text);
+                        string label = action.GetComponentInChildren<UnityEngine.UI.Text>().text;
+                        if (item.MapId == RpgWorldMapId.EchoWell)
+                        {
+                            Assert.IsFalse(action.IsInteractable());
+                            Assert.AreEqual("当前所在", label);
+                        }
+                        else if (item.MapId == RpgWorldMapId.RedSaltHarbor)
+                        {
+                            Assert.IsTrue(action.IsInteractable());
+                            Assert.AreEqual("启程（120分）", label);
+                        }
+                        else
+                        {
+                            Assert.IsFalse(action.IsInteractable());
+                            Assert.AreEqual("未直连", label);
+                        }
+                    }
+                    Assert.AreEqual(RpgWorldMapId.EchoWell, facade.CurrentMapId);
+                    Assert.AreEqual(minutes, facade.Atmosphere.TimeOfDayMinutes);
+                    panel.LayoutForViewportAspect(960f / 540f);
+                    CollectionAssert.AreEqual(landscapeBefore, CaptureAtlasFrame(canvas, null));
+                    panel.LayoutForViewportAspect(320f / 800f);
+                    rows.Find("RegionRow_RedSaltHarbor/TravelButton").GetComponent<UnityEngine.UI.Button>().onClick.Invoke();
+                    Assert.AreEqual(RpgWorldMapId.RedSaltHarbor, facade.CurrentMapId);
+                    Assert.IsNotEmpty(panel.StatusBannerText);
+                    CaptureAtlasFrame(canvas, "map-atlas-320x800-red-salt-arrival", 320, 800, true);
+                }
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        private static void AssertNativeAtlasLabelFit(Canvas canvas, Camera camera)
+        {
+            const float tolerance = 0.001f;
+            Rect Project(RectTransform rect)
+            {
+                var corners = new Vector3[4];
+                rect.GetWorldCorners(corners);
+                var min = camera.WorldToViewportPoint(corners[0]);
+                var max = camera.WorldToViewportPoint(corners[2]);
+                return Rect.MinMaxRect(min.x, min.y, max.x, max.y);
+            }
+
+            var modal = (RectTransform)canvas.transform.Find("AtlasModalBox");
+            var panel = Project(modal);
+            Assert.That(panel.xMin, Is.GreaterThanOrEqualTo(-tolerance));
+            Assert.That(panel.xMax, Is.LessThanOrEqualTo(1f + tolerance));
+            Assert.That(panel.yMin, Is.GreaterThanOrEqualTo(-tolerance));
+            Assert.That(panel.yMax, Is.LessThanOrEqualTo(1f + tolerance));
+
+            var rest = Project((RectTransform)modal.Find("CampRestButton"));
+            var header = Project((RectTransform)modal.Find("HeaderLabel"));
+            var status = Project((RectTransform)modal.Find("StatusBannerLabel"));
+            Assert.GreaterOrEqual(rest.width * camera.targetTexture.width, 44f);
+            Assert.GreaterOrEqual(rest.height * camera.targetTexture.height, 44f);
+            Assert.Less(rest.yMax, header.yMin);
+            Assert.Greater(rest.yMin, status.yMax);
+
+            var rows = modal.Find("RegionRows");
+            float previousBottom = 1f;
+            foreach (Transform row in rows)
+            {
+                if (!row.gameObject.activeInHierarchy)
+                    continue;
+                Rect rowPixels = Project((RectTransform)row);
+                Assert.LessOrEqual(rowPixels.yMax, previousBottom + tolerance, row.name);
+                previousBottom = rowPixels.yMin;
+                Rect caption = Project((RectTransform)row.Find("Label"));
+                Rect action = Project((RectTransform)row.Find("TravelButton"));
+                Assert.Less(caption.xMax, action.xMin, row.name);
+                Assert.GreaterOrEqual(action.width * camera.targetTexture.width, 44, row.name);
+                Assert.GreaterOrEqual(action.height * camera.targetTexture.height, 44, row.name);
+            }
+            foreach (var label in canvas.GetComponentsInChildren<UnityEngine.UI.Text>())
+            {
+                if (string.IsNullOrEmpty(label.text))
+                    continue;
+                Rect box = Project(label.rectTransform);
+                Assert.GreaterOrEqual(box.xMin, panel.xMin - tolerance, label.text);
+                Assert.LessOrEqual(box.xMax, panel.xMax + tolerance, label.text);
+                Assert.GreaterOrEqual(box.yMin, panel.yMin - tolerance, label.text);
+                Assert.LessOrEqual(box.yMax, panel.yMax + tolerance, label.text);
+                Assert.That(label.fontSize * canvas.scaleFactor + tolerance, Is.GreaterThanOrEqualTo(12f), label.text);
+                var actual = label.cachedTextGenerator;
+                var settings = label.GetGenerationSettings(label.rectTransform.rect.size);
+                settings.verticalOverflow = VerticalWrapMode.Overflow;
+                using (var unclipped = new TextGenerator())
+                {
+                    Assert.IsTrue(unclipped.Populate(label.text, settings), label.text);
+                    Assert.Greater(actual.characterCountVisible, 0, label.text);
+                    Assert.AreEqual(unclipped.characterCountVisible, actual.characterCountVisible, label.text);
+                    Assert.LessOrEqual(label.preferredHeight, label.rectTransform.rect.height + 1f, label.text);
+                }
+            }
+        }
+
+        private static byte[] CaptureAtlasFrame(Canvas canvas, string name, int width = 960, int height = 540,
+            bool verifyPortrait = false)
         {
             // Nonblank panels alone are insufficient: the old Latin font drew
             // the backgrounds and digits but omitted all Chinese labels.
@@ -180,8 +310,9 @@ namespace Rpg.Tests.Editor
             }
 
             // Use the same actual UGUI camera render approach as M04 readiness evidence.
-            const int width = 960;
-            const int height = 540;
+            var scaler = canvas.GetComponent<UnityEngine.UI.CanvasScaler>();
+            bool originalScalerEnabled = scaler.enabled;
+            float originalScaleFactor = canvas.scaleFactor;
             var cameraObject = new GameObject("Atlas UI evidence camera", typeof(Camera));
             Camera camera = cameraObject.GetComponent<Camera>();
             RenderTexture target = RenderTexture.GetTemporary(width, height, 24);
@@ -202,8 +333,16 @@ namespace Rpg.Tests.Editor
                 canvas.renderMode = RenderMode.ScreenSpaceCamera;
                 canvas.worldCamera = camera;
                 canvas.planeDistance = 1f;
+                if (width != 960 || height != 540)
+                {
+                    // Match the original overlay's Expand factor at the actual target pixel dimensions.
+                    scaler.enabled = false;
+                    canvas.scaleFactor = Mathf.Min(width / scaler.referenceResolution.x, height / scaler.referenceResolution.y);
+                }
                 Canvas.ForceUpdateCanvases();
                 camera.Render();
+                if (verifyPortrait)
+                    AssertNativeAtlasLabelFit(canvas, camera);
 
                 RenderTexture.active = target;
                 frame.ReadPixels(new Rect(0f, 0f, width, height), 0, 0);
@@ -214,9 +353,11 @@ namespace Rpg.Tests.Editor
                         visiblePixels++;
                 Assert.That(visiblePixels, Is.GreaterThan(16000), "Atlas capture cannot be blank.");
 
+                byte[] png = frame.EncodeToPNG();
+                if (name == null)
+                    return png;
                 const string folder = "artifacts/p0/story";
                 System.IO.Directory.CreateDirectory(folder);
-                byte[] png = frame.EncodeToPNG();
                 Assert.That(png.Length, Is.GreaterThan(2000));
                 System.IO.File.WriteAllBytes(System.IO.Path.Combine(folder, name + ".png"), png);
                 // The GitHub-only reviewer can reconstruct the exact archived PNG from
@@ -229,12 +370,18 @@ namespace Rpg.Tests.Editor
                     TestContext.Out.WriteLine("ATLAS_PNG " + name + " " + offset + "/" + encoded.Length +
                         " " + encoded.Substring(offset, count));
                 }
+                return png;
             }
             finally
             {
                 canvas.renderMode = previousMode;
                 canvas.worldCamera = previousCamera;
                 canvas.planeDistance = previousPlane;
+                if (width != 960 || height != 540)
+                {
+                    canvas.scaleFactor = originalScaleFactor;
+                    scaler.enabled = originalScalerEnabled;
+                }
                 camera.targetTexture = null;
                 RenderTexture.active = previousActive;
                 RenderTexture.ReleaseTemporary(target);
