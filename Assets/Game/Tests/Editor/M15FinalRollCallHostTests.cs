@@ -332,6 +332,62 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void ConsentWithdrawnDuringPayloadWritePreventsConfirmationUntilRestored()
+        {
+            var root = new GameObject("M15 consent withdrawn during settlement");
+            var values = new Dictionary<string, int>();
+            Func<string, int> read = Reader(values);
+            int consented = 2;
+            int confirmationWrites = 0;
+            bool withdraw = true;
+            M15FinalRollCallHost host = null;
+            try
+            {
+                host = new M15FinalRollCallHost(
+                    root.transform, () => true, () => false, () => consented, null,
+                    read, (key, value) =>
+                    {
+                        values[key] = value;
+                        if (key == M15FinalRollCallFacts.SteleInscriptionKey && withdraw)
+                        {
+                            withdraw = false;
+                            consented = 0;
+                        }
+                        if (key == M15FinalRollCallFacts.ConfirmedKey)
+                            confirmationWrites++;
+                    });
+                Assert.That(host.TryOpen(), Is.True);
+                var view = host.ActiveView;
+                view.HanQiaoReaderButton.onClick.Invoke();
+                view.PublicTrueNameButton.onClick.Invoke();
+                view.CarveNamesSteleButton.onClick.Invoke();
+
+                Assert.That(withdraw, Is.False);
+                Assert.That(confirmationWrites, Is.Zero);
+                Assert.That(read(M15FinalRollCallFacts.ConfirmedKey), Is.Zero);
+                Assert.That(host.IsCompleted, Is.False);
+                Assert.That(host.Session.IsCompleted, Is.False);
+                Assert.That(host.ActiveView, Is.SameAs(view));
+                Assert.That(view.Step, Is.EqualTo(M15RollCallViewStep.SelectSteleInscription));
+
+                consented = 2;
+                view.CarveNamesSteleButton.onClick.Invoke();
+                Assert.That(confirmationWrites, Is.EqualTo(1));
+                Assert.That(host.Session.IsCompleted, Is.True);
+                Assert.That(view.Step, Is.EqualTo(M15RollCallViewStep.Completed));
+                Assert.That(M15FinalRollCallFacts.TryRead(read, out var saved), Is.True);
+                Assert.That(saved.HasValue, Is.True);
+                Assert.That(saved.Value.SteleInscription, Is.EqualTo(M15SteleInscription.CarveConsentedVerifiedNames));
+                Assert.That(saved.Value.ConsentedVerifiedNamesCount, Is.EqualTo(2));
+            }
+            finally
+            {
+                host?.Dispose();
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
         public void CeremonyWithdrawalAtCommitTimeBlocksWriteUntilReadyAgain()
         {
             var root = new GameObject("M15 host readiness");

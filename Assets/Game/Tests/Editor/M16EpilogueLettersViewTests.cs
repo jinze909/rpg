@@ -92,10 +92,28 @@ namespace Rpg.Tests.Editor
                 xiaoqiCalledByNumberSeventyTwo: false), read, write), Is.True);
         }
 
-        [TestCase(RC01ChenYanOutcome.RestoreLivingName, "恢复在世", "restore my living name")]
-        [TestCase(RC01ChenYanOutcome.KeepMarkedDead, "没有署名", "unsigned parcel")]
-        [TestCase(RC01ChenYanOutcome.IssueNewReturneeName, "新登记是否获批", "registration was approved")]
-        public void DeskChenYanMessageReflectsSavedChoice(RC01ChenYanOutcome outcome, string zh, string en)
+        [Test]
+        public void DeskChenYanRestoredLivingNameShowsSignedLetter()
+        {
+            AssertDeskChenYanMessage(RC01ChenYanOutcome.RestoreLivingName,
+                "恢复在世", "restore my living name");
+        }
+
+        [Test]
+        public void DeskChenYanMarkedDeadShowsUnsignedParcel()
+        {
+            AssertDeskChenYanMessage(RC01ChenYanOutcome.KeepMarkedDead,
+                "没有署名", "unsigned parcel");
+        }
+
+        [Test]
+        public void DeskChenYanNewReturneeNameDoesNotPromiseApproval()
+        {
+            AssertDeskChenYanMessage(RC01ChenYanOutcome.IssueNewReturneeName,
+                "新登记是否获批", "registration was approved");
+        }
+
+        private static void AssertDeskChenYanMessage(RC01ChenYanOutcome outcome, string zh, string en)
         {
             var root = new GameObject("M16 Chen Yan correspondence variants");
             string language = RpgUiLocalization.Language;
