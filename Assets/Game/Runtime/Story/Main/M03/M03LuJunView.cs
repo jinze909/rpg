@@ -287,10 +287,18 @@ namespace Rpg.Runtime
             {
                 // The roll call has no choice rows: use that space for readable
                 // fixed-size dialogue instead of shrinking long CJK copy to 10 pt.
+                bool atConfession = encounter.Stage == M03LuJunStage.RespondingToConfession;
+                // The three confession answers leave room below the original
+                // card. Move them down and give the long account more height,
+                // rather than forcing the entire speech into tiny best-fit text.
                 dialogue.resizeTextForBestFit = !atRollCall;
-                dialogue.rectTransform.sizeDelta = new Vector2(690f, atRollCall ? 240f : 151f);
-                dialogue.rectTransform.anchoredPosition = new Vector2(72f, atRollCall ? 61.5f : 106f);
-                dialogue.alignment = atRollCall ? TextAnchor.UpperLeft : TextAnchor.MiddleLeft;
+                float textHeight = atRollCall ? 240f : atConfession ? 270f : 151f;
+                dialogue.rectTransform.sizeDelta = new Vector2(690f, textHeight);
+                dialogue.rectTransform.anchoredPosition = new Vector2(72f, 181.5f - textHeight / 2f);
+                dialogue.alignment = atRollCall || atConfession ? TextAnchor.UpperLeft : TextAnchor.MiddleLeft;
+                for (int i = 0; i < choices.Length; i++)
+                    ((RectTransform)choices[i].transform).anchoredPosition =
+                        new Vector2(0f, (atConfession ? -116f : -29f) - i * 42f);
                 advance.gameObject.SetActive(atRollCall);
                 informantLabel.font = font;
                 informantLabel.text = chinese ? "询问矿区线人" : "Ask the miner informant";

@@ -196,6 +196,40 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void ConfessionCardUsesFreeSpaceForReadableBilingualTextAndRestoresChoices()
+        {
+            view = new M03LuJunView(root.transform, M02BridgeEvidence.FerrymanLog,
+                true, _ => Assert.Fail("Reading the confession must not book passage."));
+            for (int beat = 0; beat < 4; beat++)
+                view.AdvanceButton.onClick.Invoke();
+            view.GetChoiceButton(0).onClick.Invoke();
+            Assert.That(view.Encounter.Stage, Is.EqualTo(M03LuJunStage.RespondingToConfession));
+            Canvas canvas = root.GetComponentInChildren<Canvas>(true);
+            foreach (string language in new[] { RpgUiLocalization.English, RpgUiLocalization.Chinese })
+            {
+                RpgUiLocalization.SetLanguage(language);
+                RectTransform body = view.Dialogue.rectTransform;
+                Assert.That(body.rect.height, Is.EqualTo(270f).Within(0.1f));
+                float bodyBottom = body.anchoredPosition.y + body.rect.yMin;
+                for (int index = 0; index < 3; index++)
+                {
+                    var button = view.GetChoiceButton(index);
+                    var rect = (RectTransform)button.transform;
+                    Assert.That(button.gameObject.activeSelf, Is.True);
+                    Assert.That(rect.anchoredPosition.y + rect.rect.yMax, Is.LessThan(bodyBottom));
+                    Assert.That(rect.anchoredPosition.y + rect.rect.yMin, Is.GreaterThan(-270f));
+                }
+                EchoWellSmokeHost.CaptureStoryCanvas(canvas,
+                    language == RpgUiLocalization.Chinese ? "m03-confession-card-roomy-zh" : "m03-confession-card-roomy-en");
+            }
+            view.GetChoiceButton(1).onClick.Invoke();
+            Assert.That(view.Encounter.Stage, Is.EqualTo(M03LuJunStage.ReplyingToSecrecyRequest));
+            Assert.That(view.Dialogue.rectTransform.rect.height, Is.EqualTo(151f).Within(0.1f));
+            Assert.That(((RectTransform)view.GetChoiceButton(0).transform).anchoredPosition.y,
+                Is.EqualTo(-29f).Within(0.1f));
+        }
+
+        [Test]
         public void AskingBridgeRequiresExplicitSecrecyDecision()
         {
             int callbacks = 0;
