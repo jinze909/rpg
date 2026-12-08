@@ -922,6 +922,7 @@ namespace Rpg.Runtime
             BindPauseButton(pauseAudio, TogglePauseAudio);
             BindPauseButton(pauseTextSpeed, CyclePauseTextSpeed);
             BindPauseButton(pauseExit, ReturnFromPause);
+            RpgLiveUiArtSkinOverhaul.SkinHierarchy(panel);
         }
 
         private void BindPauseButton(Button button, UnityEngine.Events.UnityAction action)

@@ -10,6 +10,25 @@ namespace Rpg.Tests.Editor
 {
     public sealed class RpgMapPlayModeControllerTests
     {
+        internal static void AssertSkinDecoration(Transform element, string decorationName)
+        {
+            Assert.That(element, Is.Not.Null, decorationName);
+            var background = element.GetComponent<UnityEngine.UI.Image>();
+            Assert.That(background.sprite, Is.Not.Null, element.name);
+            Assert.That(background.type, Is.EqualTo(UnityEngine.UI.Image.Type.Sliced), element.name);
+            int decorationCount = 0;
+            foreach (Transform child in element)
+            {
+                if (child.name != decorationName)
+                    continue;
+                decorationCount++;
+                var decoration = child.GetComponent<UnityEngine.UI.Image>();
+                Assert.That(decoration.sprite, Is.Not.Null, child.name);
+                Assert.That(decoration.raycastTarget, Is.False, child.name);
+            }
+            Assert.That(decorationCount, Is.EqualTo(1), element.name + " / " + decorationName);
+        }
+
         [Test]
         public void PlayModeController_ReconMouseAndPublicClickRespectModalAndClosingFrame()
         {
@@ -402,6 +421,13 @@ namespace Rpg.Tests.Editor
                 Assert.IsNotNull(supply);
                 Assert.IsNotNull(recon);
                 Assert.IsNotNull(weather);
+                foreach (var panel in new[] { supply, recon, weather })
+                    AssertSkinDecoration(panel, RpgLiveUiArtSkinOverhaul.PanelFrameName);
+                AssertSkinDecoration(supply.Find("SupplySlot_lamp_oil"), RpgLiveUiArtSkinOverhaul.ButtonRimName);
+                AssertSkinDecoration(recon.Find("PulseScanButton"), RpgLiveUiArtSkinOverhaul.ButtonRimName);
+                var status = ctrl.Bootstrapper.Driver.transform.Find("MapStatusOverlayHud");
+                Assert.That(status, Is.Not.Null);
+                AssertSkinDecoration(status.Find("ToastBannerPanel"), RpgLiveUiArtSkinOverhaul.PanelFrameName);
                 ctrl.LayoutBottomHudForViewportAspect(16f / 9f);
                 Assert.AreEqual(0f, supply.anchorMin.y);
                 Assert.AreEqual(0f, supply.pivot.y);
@@ -437,6 +463,7 @@ namespace Rpg.Tests.Editor
                 var openButton = Array.Find(ui.GetComponentsInChildren<UnityEngine.UI.Button>(true),
                     action => action.name == "DockBtn_WorldAtlas");
                 Assert.That(openButton, Is.Not.Null);
+                AssertSkinDecoration(openButton.transform, RpgLiveUiArtSkinOverhaul.ButtonRimName);
                 events.SetSelectedGameObject(openButton.gameObject);
                 Assert.That(events.currentSelectedGameObject, Is.SameAs(openButton.gameObject));
                 var facade = ctrl.Bootstrapper.Driver.Facade;
@@ -448,6 +475,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(first, Is.Not.Null);
                 Assert.That(first.name, Is.EqualTo("TravelButton"));
                 Assert.That(first.GetComponent<UnityEngine.UI.Button>().IsInteractable(), Is.True);
+                AssertSkinDecoration(first.transform, RpgLiveUiArtSkinOverhaul.ButtonRimName);
                 string route = first.transform.parent.name;
 
                 atlas.Refresh();
@@ -456,6 +484,9 @@ namespace Rpg.Tests.Editor
                 Assert.That(rebuilt, Is.Not.SameAs(first));
                 Assert.That(rebuilt.transform.parent.name, Is.EqualTo(route));
                 Assert.That(rebuilt.GetComponent<UnityEngine.UI.Button>().IsInteractable(), Is.True);
+                AssertSkinDecoration(rebuilt.transform, RpgLiveUiArtSkinOverhaul.ButtonRimName);
+                EchoWellSmokeHost.CaptureStoryCanvas(rebuilt.GetComponentInParent<Canvas>(),
+                    "map-world-atlas-first-frame-skin");
                 Assert.That(facade.CurrentMapId, Is.EqualTo(RpgWorldMapId.EchoWell));
                 Assert.That(facade.Atmosphere.TimeOfDayMinutes, Is.EqualTo(minutes));
                 Assert.That(atlas.LastCampSaveJson, Is.Empty);

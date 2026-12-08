@@ -531,6 +531,7 @@ namespace Rpg.Runtime
 
             if (_portrait)
                 LayoutRegionRow(rowGo, index, true);
+            RpgLiveUiArtSkinOverhaul.SkinButton(btn);
             _spawnedRows.Add(rowGo);
             return btn;
         }
@@ -646,11 +647,13 @@ namespace Rpg.Runtime
             rect.anchorMax = anchorMax;
             rect.offsetMin = Vector2.zero;
             rect.offsetMax = Vector2.zero;
-            go.GetComponent<Image>().color = interactable
+            var image = go.GetComponent<Image>();
+            image.color = interactable
                 ? new Color(0.22f, 0.30f, 0.38f, 0.95f)
                 : new Color(0.16f, 0.18f, 0.21f, 0.70f);
 
             var btn = go.GetComponent<Button>();
+            btn.targetGraphic = image;
             btn.interactable = interactable;
             if (onClick != null)
             {
