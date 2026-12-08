@@ -47,6 +47,25 @@ namespace Rpg.Runtime
         private int readingAnchor;
         private float pageShownAt;
         private bool revealedAll;
+        private bool reserveNextControlFooter;
+        private const float NextControlFooterHeight = 32f;
+
+        /// <summary>
+        /// Reserve a full-width footer for the page control on compact dialogue
+        /// boxes. Keep it even on the last page so reading does not reflow
+        /// when the next control disappears. Other layouts remain unchanged.
+        /// </summary>
+        public bool ReserveNextControlFooter
+        {
+            get => reserveNextControlFooter;
+            set
+            {
+                if (reserveNextControlFooter == value)
+                    return;
+                reserveNextControlFooter = value;
+                Sync();
+            }
+        }
 
         /// <summary>The scene's full text (what the scene wrote).</summary>
         public string FullText => source != null ? source.text : string.Empty;
@@ -390,8 +409,14 @@ namespace Rpg.Runtime
             to.anchorMin = from.anchorMin;
             to.anchorMax = from.anchorMax;
             to.pivot = from.pivot;
-            to.anchoredPosition = from.anchoredPosition;
-            to.sizeDelta = from.sizeDelta;
+            float footer = reserveNextControlFooter
+                ? Mathf.Min(NextControlFooterHeight, Mathf.Max(0f, from.rect.height - 1f))
+                : 0f;
+            // Shrink the displayed page from the bottom, preserving its top.
+            // The original source rect still anchors the next control.
+            to.anchoredPosition = from.anchoredPosition +
+                Vector2.up * footer * (1f - from.pivot.y);
+            to.sizeDelta = from.sizeDelta - Vector2.up * footer;
             pageText.font = source.font;
             pageText.fontSize = source.resizeTextForBestFit ? source.resizeTextMaxSize : source.fontSize;
             pageText.color = source.color;
@@ -402,7 +427,7 @@ namespace Rpg.Runtime
             // tests, but only the page is drawn.
             source.canvasRenderer.cull = true;
 
-            Vector2 size = from.rect.size;
+            Vector2 size = to.rect.size;
             if (paged != source.text || pagedSize != size || pagedFontSize != pageText.fontSize ||
                 pagedFont != pageText.font)
             {

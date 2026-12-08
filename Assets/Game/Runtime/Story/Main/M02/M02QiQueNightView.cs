@@ -125,6 +125,7 @@ namespace Rpg.Runtime
                 // Each spoken line gets its own page, so the nameplate and
                 // portrait turn to Qi Que while she speaks.
                 pager.SpeakerPages = true;
+                pager.ReserveNextControlFooter = true;
                 pager.HoldChoices(progressButton);
             }
             Refresh();
