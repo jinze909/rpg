@@ -18,8 +18,10 @@ namespace Rpg.Tests.Editor
         public void AllFourRegions_ReconPulseHudInvalidatesOnFilterAndRegionSwitchWithoutResettingCooldown()
         {
             var root = new GameObject("FourRegionReconHudInvalidationRoot");
+            string previousLanguage = RpgUiLocalization.Language;
             try
             {
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 // Warm up one-time UGUI/font caches before steady-state leak baseline.
                 using (var warmupBoot = new RpgMapSceneBootstrapper(
                     initialMapId: RpgWorldMapId.EchoWell,
@@ -102,6 +104,7 @@ namespace Rpg.Tests.Editor
             }
             finally
             {
+                RpgUiLocalization.SetLanguage(previousLanguage);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }
@@ -160,8 +163,10 @@ namespace Rpg.Tests.Editor
             {
                 string context = spec.MapId.ToString();
                 var root = new GameObject("ReconInvalidRequest_" + spec.MapId);
+                string previousLanguage = RpgUiLocalization.Language;
                 try
                 {
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                     using (var boot = new RpgMapSceneBootstrapper(
                         initialMapId: spec.MapId, overrideTileSlices: new Sprite[] { null }))
                     using (var bar = new RpgMapReconPulseHudBar(root.transform, boot, cooldownSeconds: 4f))
@@ -215,6 +220,7 @@ namespace Rpg.Tests.Editor
                 }
                 finally
                 {
+                    RpgUiLocalization.SetLanguage(previousLanguage);
                     UnityEngine.Object.DestroyImmediate(root);
                 }
             }

@@ -13,8 +13,10 @@ namespace Rpg.Tests.Editor
         {
             var hostGo = new GameObject("MapReconBountyDangerE2ETestHost");
             var ctrl = hostGo.AddComponent<RpgMapPlayModeController>();
+            string previousLanguage = RpgUiLocalization.Language;
             try
             {
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 // Warm up one-time UGUI/font caches before steady-state leak baseline.
                 ctrl.Initialize(
                     overrideMap: RpgWorldMapId.EchoWell,
@@ -148,6 +150,7 @@ namespace Rpg.Tests.Editor
             }
             finally
             {
+                RpgUiLocalization.SetLanguage(previousLanguage);
                 ctrl.Shutdown();
                 UnityEngine.Object.DestroyImmediate(hostGo);
             }

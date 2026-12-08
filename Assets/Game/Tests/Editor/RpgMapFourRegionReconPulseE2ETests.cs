@@ -10,8 +10,10 @@ namespace Rpg.Tests.Editor
         public void ReconPulseHudBar_ScansFiltersInvalidatesAcrossAllFourRegionsAndDisposesWithZeroLeak()
         {
             var root = new GameObject("MapFourRegionReconPulseE2ERoot");
+            string previousLanguage = RpgUiLocalization.Language;
             try
             {
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 // Warm up one-time UGUI/font caches before steady-state leak baseline.
                 using (var warmupBoot = new RpgMapSceneBootstrapper(
                     initialMapId: RpgWorldMapId.EchoWell,
@@ -76,6 +78,7 @@ namespace Rpg.Tests.Editor
             }
             finally
             {
+                RpgUiLocalization.SetLanguage(previousLanguage);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }
