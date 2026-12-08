@@ -33,9 +33,15 @@ namespace Rpg.Tests.Editor
             return session;
         }
 
-        [TestCase(RpgUiLocalization.English)]
-        [TestCase(RpgUiLocalization.Chinese)]
-        public void ActualReunionOpeningKeepsNextControlClearOfText(string language)
+        [Test]
+        public void ActualEnglishReunionOpeningKeepsNextControlClearOfText() =>
+            AssertActualReunionOpeningKeepsNextControlClearOfText(RpgUiLocalization.English);
+
+        [Test]
+        public void ActualChineseReunionOpeningKeepsNextControlClearOfText() =>
+            AssertActualReunionOpeningKeepsNextControlClearOfText(RpgUiLocalization.Chinese);
+
+        private static void AssertActualReunionOpeningKeepsNextControlClearOfText(string language)
         {
             var root = new GameObject("M06 reunion footer");
             string prior = RpgUiLocalization.Language;

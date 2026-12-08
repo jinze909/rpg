@@ -1672,12 +1672,25 @@ namespace Rpg.Runtime
             for (var wait = Until(() => SceneManager.GetActiveScene().name == RpgTitleEntrance.BootstrapSceneName,
                 "HUD Back returns to the entry scene"); wait.MoveNext();)
                 yield return null;
-            Require(FindRootComponent<RpgTitleEntrance>() != null,
+            var returnedTitle = FindRootComponent<RpgTitleEntrance>();
+            Require(returnedTitle != null,
                 "Focused UGUI Back Submit must return to a live entry scene.");
             RequireInputSystemEventSystem("Bootstrap after HUD exit");
             Require(EventSystem.current != null && EventSystem.current.sendNavigationEvents,
                 "Returning to Bootstrap must restore its keyboard/gamepad UGUI navigation.");
             EchoWellMemoryProbe.Capture("bootstrap_after_return");
+
+            // Unlike a cold start, returning from Echo Well leaves the reusable
+            // effect directors alive across the scene transition. Check the
+            // first completed frame, then again after the world scanners have run.
+            yield return null;
+            RequireTitleEffectsDormant(returnedTitle);
+            float returnEffectsDeadline = Time.realtimeSinceStartup + 2.5f;
+            while (Time.realtimeSinceStartup < returnEffectsDeadline)
+                yield return null;
+            RequireTitleEffectsDormant(returnedTitle);
+            CaptureStoryCanvas(returnedTitle.GetComponentInChildren<Canvas>(),
+                "entry-title-after-trial-return");
         }
 
         private static Button TrialActionButton(EchoWellTrial trial, string action)
