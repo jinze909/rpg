@@ -45,28 +45,44 @@ namespace Rpg.Tests.Editor
         [UnityTest]
         public IEnumerator OptimalLineWinsAndEveryPreviewIsTheOrkDamage()
         {
-            yield return EnterBootstrap();
+            // Enter Play Mode from the test method itself: a domain reload
+            // does not resume an EnterPlayMode yielded from a nested iterator.
+            EditorSceneManager.OpenScene("Assets/Game/Scenes/Bootstrap.unity", OpenSceneMode.Single);
+            yield return new EnterPlayMode(expectDomainReload: true);
+            yield return WaitForFrameworkInitialization();
             yield return RunOptimalLine();
         }
 
         [UnityTest]
         public IEnumerator AttackOnlyLosesAndRetryRestoresTheTurnStart()
         {
-            yield return EnterBootstrap();
+            // Enter Play Mode from the test method itself: a domain reload
+            // does not resume an EnterPlayMode yielded from a nested iterator.
+            EditorSceneManager.OpenScene("Assets/Game/Scenes/Bootstrap.unity", OpenSceneMode.Single);
+            yield return new EnterPlayMode(expectDomainReload: true);
+            yield return WaitForFrameworkInitialization();
             yield return RunAttackOnlyWithRetries();
         }
 
         [UnityTest]
         public IEnumerator StopMidBattleLeavesNoTutorialStateInOrk()
         {
-            yield return EnterBootstrap();
+            // Enter Play Mode from the test method itself: a domain reload
+            // does not resume an EnterPlayMode yielded from a nested iterator.
+            EditorSceneManager.OpenScene("Assets/Game/Scenes/Bootstrap.unity", OpenSceneMode.Single);
+            yield return new EnterPlayMode(expectDomainReload: true);
+            yield return WaitForFrameworkInitialization();
             yield return RunStopMidBattle();
         }
 
         [UnityTest]
         public IEnumerator StopWhileSpearmenSpawnReleasesThemAndAllowsReentry()
         {
-            yield return EnterBootstrap();
+            // Enter Play Mode from the test method itself: a domain reload
+            // does not resume an EnterPlayMode yielded from a nested iterator.
+            EditorSceneManager.OpenScene("Assets/Game/Scenes/Bootstrap.unity", OpenSceneMode.Single);
+            yield return new EnterPlayMode(expectDomainReload: true);
+            yield return WaitForFrameworkInitialization();
             yield return RunStopDuringSpawn();
         }
 
@@ -553,10 +569,8 @@ namespace Rpg.Tests.Editor
             return keys.Where(key => key != null && key.StartsWith(S00BridgeheadTutorial.VariablePrefix)).ToList();
         }
 
-        private static IEnumerator EnterBootstrap()
+        private static IEnumerator WaitForFrameworkInitialization()
         {
-            EditorSceneManager.OpenScene("Assets/Game/Scenes/Bootstrap.unity", OpenSceneMode.Single);
-            yield return new EnterPlayMode(expectDomainReload: true);
             double deadline = EditorApplication.timeSinceStartup + 30;
             while ((!Maki.Initialized || !ORK.Initialized) && EditorApplication.timeSinceStartup < deadline)
                 yield return null;
