@@ -43,6 +43,7 @@ namespace Rpg.Runtime
         private string _feedbackBeforePreview;
 
         public bool IsDisposed => _disposed || _rootObject == null;
+        internal RectTransform PanelRect => _panel;
         public RpgMapFieldSupplyUseService SupplyUseService => _supplyUseService;
         public RpgMapFieldSupplyInventorySummary LastInventorySnapshot =>
             new RpgMapFieldSupplyInventorySummary(
