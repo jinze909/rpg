@@ -170,9 +170,19 @@ namespace Rpg.Tests.Editor
             }
         }
 
-        [TestCase(false)]
-        [TestCase(true)]
-        public void FactReaderCannotPublishWorkshopAfterRetirementOrVoyageReplacement(bool retire)
+        [Test]
+        public void FactReaderCannotPublishWorkshopAfterRetirement()
+        {
+            AssertFactReaderCannotPublishWorkshop(retire: true);
+        }
+
+        [Test]
+        public void FactReaderCannotPublishWorkshopAfterVoyageReplacement()
+        {
+            AssertFactReaderCannotPublishWorkshop(retire: false);
+        }
+
+        private static void AssertFactReaderCannotPublishWorkshop(bool retire)
         {
             var root = new GameObject("M08 stale workshop opening");
             var values = new Dictionary<string, int>();
