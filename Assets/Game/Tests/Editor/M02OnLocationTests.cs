@@ -365,9 +365,9 @@ namespace Rpg.Tests.Editor
                 // The office facade is directly north of harbor_office_door; han_house belongs to M01.
                 AssertDoorAndBuildingInFreeBand(world, M02HarborTown.HarborOfficeDoorMarker,
                     MapProp(world, "house_c", 57, 34), box, nameplate, column, "harbor office");
-                // The opening carries Han Qiao's abacus and the Mirror Bay warrant.
+                // The opening carries Han Qiao's abacus and the Jingwan warrant.
                 Assert.That(desk.Dialogue.text, Does.Contain("abacus"));
-                Assert.That(desk.Dialogue.text, Does.Contain("ransom warrant from Mirror Bay"));
+                Assert.That(desk.Dialogue.text, Does.Contain("ransom warrant from Jingwan"));
                 Assert.That(desk.Dialogue.resizeTextMinSize, Is.GreaterThanOrEqualTo(M02HarborDeskView.OnLocationMinTextSize));
                 Assert.That(desk.Dialogue.resizeTextMaxSize, Is.EqualTo(M02HarborDeskView.OnLocationTextSize));
                 // The panels sit behind the scene's own text and buttons.
