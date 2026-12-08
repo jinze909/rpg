@@ -133,6 +133,7 @@ namespace Rpg.Runtime
             // Each spoken line gets its own page, so the nameplate turns
             // to the speaker while they talk.
             pager.SpeakerPages = true;
+            pager.ReserveNextControlFooter = true;
             pager.HoldChoices(choiceButtons);
             pager.HoldChoices(linSuEchoButton);
 

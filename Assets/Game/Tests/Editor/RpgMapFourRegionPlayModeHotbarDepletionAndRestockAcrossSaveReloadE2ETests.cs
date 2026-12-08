@@ -1,4 +1,6 @@
 using System.Collections.Generic;
+using System.IO;
+using System.Linq;
 using NUnit.Framework;
 using Rpg.Runtime;
 using UnityEngine;
@@ -29,6 +31,7 @@ namespace Rpg.Tests.Editor
                     Assert.AreEqual(RpgCampSupplyPurchaseStatus.Succeeded,
                         shop.TryPurchaseSupply("lamp_oil", 1));
                     ctrl.SupplyHotbarHud.Refresh(0f);
+                    ctrl.LayoutBottomHudForViewportAspect(16f / 9f);
                     var panel = host.transform.Find(
                         "MapPlayModeUiRoot/MapFieldSupplyHotbarHud/SupplyHotbarPanel");
                     Assert.IsNotNull(panel);
@@ -62,6 +65,160 @@ namespace Rpg.Tests.Editor
                     ctrl.Shutdown();
                     Object.DestroyImmediate(host);
                 }
+            }
+        }
+
+        [Test]
+        public void BottomHudFitsAroundGrowingReconAcrossScreenShapes()
+        {
+            var host = new GameObject("Responsive lower world HUD");
+            var ctrl = host.AddComponent<RpgMapPlayModeController>();
+            try
+            {
+                ctrl.Initialize(overrideMap: RpgWorldMapId.RedSaltHarbor,
+                    saveStorage: new RpgMapInMemorySaveSlotStorage(),
+                    overrideTileSlices: new Sprite[] { null });
+                ctrl.ProcessInputFrame(new RpgMapInputFrame { ReconPulsePressed = true }, 0.25f);
+                Assert.That(ctrl.ReconPulseHud.LastPingCount, Is.GreaterThan(0));
+
+                var rects = host.GetComponentsInChildren<RectTransform>(true);
+                RectTransform supply = rects.Single(rect => rect.name == "SupplyHotbarPanel");
+                RectTransform recon = rects.Single(rect => rect.name == "ReconPulsePanel");
+                RectTransform weather = rects.Single(rect => rect.name == "WeatherAdvisoryCard");
+                RectTransform saveNotice = rects.Single(rect => rect.name == "Map quick save notice backing");
+                RectTransform toast = ctrl.Bootstrapper.Driver.GetComponentsInChildren<RectTransform>(true)
+                    .Single(rect => rect.name == "ToastBannerPanel");
+                // A wrapped result can exceed the short empty card. Exercise
+                // the composition with a tall card independently of locale.
+                recon.sizeDelta = new Vector2(recon.sizeDelta.x, 184f);
+                var panels = new[] { recon, supply, weather };
+
+                foreach (var screen in new[] {
+                    (Width: 1280, Height: 720, Name: "16x9", Wide: false),
+                    (Width: 1024, Height: 768, Name: "4x3", Wide: false),
+                    (Width: 1280, Height: 800, Name: "16x10", Wide: false),
+                    (Width: 1680, Height: 720, Name: "21x9", Wide: true),
+                    (Width: 2560, Height: 720, Name: "32x9", Wide: true),
+                    (Width: 320, Height: 800, Name: "portrait", Wide: false),
+                    (Width: 1280, Height: 720, Name: "restore-16x9", Wide: false) })
+                {
+                    float scale = Mathf.Min(screen.Width / 1280f, screen.Height / 720f);
+                    var logicalSize = new Vector2(screen.Width / scale, screen.Height / scale);
+                    ctrl.LayoutBottomHudForViewportAspect(screen.Width / (float)screen.Height);
+                    Rect supplyBounds = AnchorBounds(supply, logicalSize);
+                    Rect reconBounds = AnchorBounds(recon, logicalSize);
+                    Rect weatherBounds = AnchorBounds(weather, logicalSize);
+                    foreach (RectTransform panel in panels)
+                    {
+                        Rect bounds = AnchorBounds(panel, logicalSize);
+                        Assert.That(bounds.xMin >= 0 && bounds.yMin >= 0 &&
+                            bounds.xMax <= logicalSize.x && bounds.yMax <= logicalSize.y,
+                            screen.Name + " clipped " + panel.name);
+                    }
+                    Assert.That(supplyBounds.Overlaps(reconBounds) || supplyBounds.Overlaps(weatherBounds),
+                        Is.False, screen.Name + " overlapped live controls");
+                    Assert.That(supplyBounds.Overlaps(AnchorBounds(saveNotice, logicalSize)), Is.False,
+                        screen.Name + " overlapped the save notification");
+                    Assert.That(supplyBounds.Overlaps(AnchorBounds(toast, logicalSize)), Is.False,
+                        screen.Name + " overlapped the toast");
+                    if (screen.Name == "portrait")
+                    {
+                        Assert.That(reconBounds.yMax + 8f, Is.LessThanOrEqualTo(weatherBounds.yMin));
+                        Assert.That(weatherBounds.yMax + 8f, Is.LessThanOrEqualTo(supplyBounds.yMin));
+                        Assert.That(supplyBounds.yMax + 8f,
+                            Is.LessThanOrEqualTo(AnchorBounds(toast, logicalSize).yMin));
+                        Assert.That(AnchorBounds(toast, logicalSize).yMax,
+                            Is.LessThanOrEqualTo(AnchorBounds(saveNotice, logicalSize).yMin));
+                        foreach (UnityEngine.UI.Text label in weather.GetComponentsInChildren<UnityEngine.UI.Text>())
+                            Assert.That(label.fontSize * scale, Is.GreaterThanOrEqualTo(11f), label.name);
+                    }
+                    else
+                    {
+                        Assert.That(weatherBounds.width, Is.EqualTo(440f));
+                        Assert.That(weatherBounds.yMin, Is.EqualTo(16f));
+                        foreach (UnityEngine.UI.Text label in weather.GetComponentsInChildren<UnityEngine.UI.Text>())
+                            Assert.That(label.fontSize, Is.EqualTo(14), label.name);
+                    }
+                    if (screen.Wide)
+                        Assert.That(supplyBounds.yMin, Is.EqualTo(reconBounds.yMin).Within(0.01f), screen.Name);
+                    else
+                        Assert.That(supplyBounds.yMin, Is.GreaterThanOrEqualTo(reconBounds.yMax + 8f), screen.Name);
+
+                    if (screen.Name == "4x3" || screen.Name == "21x9" || screen.Name == "portrait")
+                        CaptureLowerHud(panels, screen.Name, screen.Width, screen.Height, scale);
+                }
+            }
+            finally
+            {
+                ctrl.Shutdown();
+                Object.DestroyImmediate(host);
+            }
+        }
+
+        private static Rect AnchorBounds(RectTransform panel, Vector2 canvasSize)
+        {
+            Assert.That(panel.anchorMin, Is.EqualTo(panel.anchorMax), panel.name);
+            Vector2 corner = Vector2.Scale(panel.anchorMin, canvasSize) + panel.anchoredPosition -
+                Vector2.Scale(panel.pivot, panel.sizeDelta);
+            return new Rect(corner, panel.sizeDelta);
+        }
+
+        private static void CaptureLowerHud(RectTransform[] panels, string shape,
+            int width, int height, float scale)
+        {
+            if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null)
+                return;
+            var cameraHost = new GameObject("Lower HUD evidence camera");
+            var camera = cameraHost.AddComponent<Camera>();
+            camera.enabled = false;
+            camera.orthographic = true;
+            camera.clearFlags = CameraClearFlags.SolidColor;
+            camera.backgroundColor = new Color32(23, 31, 39, 255);
+            camera.transform.position = new Vector3(10000f, 10000f, -10f);
+            RenderTexture target = RenderTexture.GetTemporary(width, height, 24);
+            RenderTexture previous = RenderTexture.active;
+            var frame = new Texture2D(width, height, TextureFormat.RGB24, false);
+            var canvases = panels.Select(panel => panel.GetComponentInParent<Canvas>()).ToArray();
+            var scalers = canvases.Select(canvas => canvas.GetComponent<CanvasScaler>()).ToArray();
+            var original = canvases.Select((canvas, i) => (canvas.renderMode, canvas.worldCamera,
+                canvas.planeDistance, canvas.scaleFactor, scalerEnabled: scalers[i].enabled)).ToArray();
+            try
+            {
+                camera.targetTexture = target;
+                for (int i = 0; i < canvases.Length; i++)
+                {
+                    scalers[i].enabled = false;
+                    canvases[i].renderMode = RenderMode.ScreenSpaceCamera;
+                    canvases[i].worldCamera = camera;
+                    canvases[i].planeDistance = 1f;
+                    canvases[i].scaleFactor = scale;
+                }
+                Canvas.ForceUpdateCanvases();
+                camera.Render();
+                RenderTexture.active = target;
+                frame.ReadPixels(new Rect(0, 0, width, height), 0, 0);
+                frame.Apply();
+                Assert.That(frame.GetPixels32().Where((_, i) => i % 173 == 0)
+                    .Distinct().Take(12).Count(), Is.EqualTo(12), "The actual HUD must render.");
+                const string folder = "artifacts/p0/story";
+                Directory.CreateDirectory(folder);
+                File.WriteAllBytes(Path.Combine(folder, "map-bottom-hud-" + shape + ".png"), frame.EncodeToPNG());
+            }
+            finally
+            {
+                for (int i = 0; i < canvases.Length; i++)
+                {
+                    canvases[i].renderMode = original[i].renderMode;
+                    canvases[i].worldCamera = original[i].worldCamera;
+                    canvases[i].planeDistance = original[i].planeDistance;
+                    canvases[i].scaleFactor = original[i].scaleFactor;
+                    scalers[i].enabled = original[i].scalerEnabled;
+                }
+                camera.targetTexture = null;
+                RenderTexture.active = previous;
+                RenderTexture.ReleaseTemporary(target);
+                Object.DestroyImmediate(frame);
+                Object.DestroyImmediate(cameraHost);
             }
         }
 

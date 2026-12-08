@@ -196,6 +196,91 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void ConfessionCardUsesFreeSpaceForReadableBilingualTextAndRestoresChoices()
+        {
+            view = new M03LuJunView(root.transform, M02BridgeEvidence.FerrymanLog,
+                true, _ => Assert.Fail("Reading the confession must not book passage."));
+            for (int beat = 0; beat < 4; beat++)
+                view.AdvanceButton.onClick.Invoke();
+            view.GetChoiceButton(0).onClick.Invoke();
+            Assert.That(view.Encounter.Stage, Is.EqualTo(M03LuJunStage.RespondingToConfession));
+            Canvas canvas = root.GetComponentInChildren<Canvas>(true);
+            foreach (string language in new[] { RpgUiLocalization.English, RpgUiLocalization.Chinese })
+            {
+                RpgUiLocalization.SetLanguage(language);
+                RectTransform body = view.Dialogue.rectTransform;
+                Assert.That(body.rect.height, Is.EqualTo(300f).Within(0.1f));
+                Assert.That(body.rect.width, Is.EqualTo(716f).Within(0.1f));
+                Assert.That(view.Dialogue.fontSize, Is.InRange(16, 19));
+                Assert.That(view.Dialogue.resizeTextForBestFit, Is.False,
+                    "The confession should not shrink the Chinese body to tiny type.");
+                var textSettings = view.Dialogue.GetGenerationSettings(body.rect.size);
+                textSettings.verticalOverflow = VerticalWrapMode.Overflow;
+                textSettings.scaleFactor = 1f;
+                float fullHeight = new TextGenerator().GetPreferredHeight(view.Dialogue.text, textSettings);
+                Assert.That(fullHeight, Is.LessThanOrEqualTo(body.rect.height + 0.5f),
+                    "All confession lines must fit at the authored size in " + language);
+                if (language == RpgUiLocalization.Chinese)
+                {
+                    Assert.That(view.Dialogue.horizontalOverflow, Is.EqualTo(HorizontalWrapMode.Overflow));
+                    string source = M03LuJunCopy.Narration(view.Encounter, true);
+                    Assert.That(view.Dialogue.text.Replace("\n", ""), Is.EqualTo(source.Replace("\n", "")));
+                    var lines = view.Dialogue.text.Split('\n');
+                    Assert.That(lines.Length, Is.GreaterThan(source.Split('\n').Length),
+                        "Measure and explicitly wrap the actual long Chinese paragraph.");
+                    int lineIndex = 0;
+                    foreach (string paragraph in source.Split('\n'))
+                    {
+                        int length = 0;
+                        do
+                        {
+                            string line = lines[lineIndex++];
+                            Assert.That(paragraph.Substring(length, line.Length), Is.EqualTo(line));
+                            length += line.Length;
+                        } while (length < paragraph.Length);
+                    }
+                    Assert.That(lineIndex, Is.EqualTo(lines.Length));
+                    var generator = new TextGenerator();
+                    foreach (string line in lines)
+                    {
+                        if (line.Length == 0) continue;
+                        Assert.That("，。！？、；：）】》〉」』〕］｝”’…—".IndexOf(line[0]), Is.LessThan(0),
+                            "Closing punctuation must not begin a generated line: " + line);
+                        Assert.That("（【《〈「『〔［｛“‘".IndexOf(line[line.Length - 1]), Is.LessThan(0),
+                            "Opening punctuation must not end a generated line: " + line);
+                        Assert.That(generator.GetPreferredWidth(line, textSettings),
+                            Is.LessThanOrEqualTo(body.rect.width + 0.5f));
+                    }
+                }
+                else
+                    Assert.That(view.Dialogue.horizontalOverflow, Is.EqualTo(HorizontalWrapMode.Wrap));
+                float bodyBottom = body.anchoredPosition.y + body.rect.yMin;
+                var paper = (RectTransform)body.parent.Find("M03 Lu Jun camp canvas paper");
+                Assert.That(paper, Is.Not.Null, "The fallback card must retain its paper panel.");
+                float paperBottom = paper.anchoredPosition.y + paper.rect.yMin;
+                for (int index = 0; index < 3; index++)
+                {
+                    var button = view.GetChoiceButton(index);
+                    var rect = (RectTransform)button.transform;
+                    Assert.That(button.gameObject.activeSelf, Is.True);
+                    Assert.That(rect.anchoredPosition.y + rect.rect.yMax, Is.LessThan(bodyBottom));
+                    Assert.That(rect.anchoredPosition.y + rect.rect.yMin,
+                        Is.GreaterThanOrEqualTo(paperBottom + 8f),
+                        "Confession answers must stay inside the gold card frame in " + language);
+                }
+                EchoWellSmokeHost.CaptureStoryCanvas(canvas,
+                    language == RpgUiLocalization.Chinese ? "m03-confession-card-roomy-zh" : "m03-confession-card-roomy-en");
+            }
+            view.GetChoiceButton(1).onClick.Invoke();
+            Assert.That(view.Encounter.Stage, Is.EqualTo(M03LuJunStage.ReplyingToSecrecyRequest));
+            Assert.That(view.Dialogue.rectTransform.rect.height, Is.EqualTo(151f).Within(0.1f));
+            Assert.That(view.Dialogue.fontSize, Is.EqualTo(19));
+            Assert.That(view.Dialogue.horizontalOverflow, Is.EqualTo(HorizontalWrapMode.Wrap));
+            Assert.That(((RectTransform)view.GetChoiceButton(0).transform).anchoredPosition.y,
+                Is.EqualTo(-29f).Within(0.1f));
+        }
+
+        [Test]
         public void AskingBridgeRequiresExplicitSecrecyDecision()
         {
             int callbacks = 0;

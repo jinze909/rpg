@@ -75,6 +75,30 @@ namespace Rpg.Tests.Editor
             }
         }
 
+        private static void AssertAndCaptureWorkshopFooter(M16EpilogueView view, string capture)
+        {
+            var pager = view.Pager;
+            Assert.That(pager.ReserveNextControlFooter, Is.True);
+            pager.RevealPage();
+            Assert.That(pager.HasMorePages, Is.True,
+                "The workshop conversation must offer a following page.");
+            Assert.That(pager.NextButton.gameObject.activeInHierarchy, Is.True);
+            Canvas.ForceUpdateCanvases();
+
+            var page = new Vector3[4];
+            var next = new Vector3[4];
+            var choice = new Vector3[4];
+            Assert.That(pager.PageText.rectTransform.rect.height, Is.EqualTo(88f).Within(0.5f));
+            pager.PageText.rectTransform.GetWorldCorners(page);
+            ((RectTransform)pager.NextButton.transform).GetWorldCorners(next);
+            ((RectTransform)view.VisitQiQueButton.transform).GetWorldCorners(choice);
+            Assert.That(page[0].y, Is.GreaterThan(next[1].y),
+                "The page control must clear the dialogue area.");
+            Assert.That(next[0].y, Is.GreaterThan(choice[1].y),
+                "The page control must clear the choice row.");
+            EchoWellSmokeHost.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(), capture);
+        }
+
         [Test]
         public void FullEpilogueFlowVisitsStopsReadsOnlyEligibleLettersAndPersistsOnce()
         {
@@ -94,6 +118,15 @@ namespace Rpg.Tests.Editor
                 var view = host.ActiveView;
 
                 view.VisitWorkshopButton.onClick.Invoke();
+                string workshopLanguage = RpgUiLocalization.Language;
+                try
+                {
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                    AssertAndCaptureWorkshopFooter(view, "m16-workshop-footer-en");
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                    AssertAndCaptureWorkshopFooter(view, "m16-workshop-footer-zh");
+                }
+                finally { RpgUiLocalization.SetLanguage(workshopLanguage); }
                 view.VisitQiQueButton.onClick.Invoke();
                 view.VisitOulinAndWestLaneButton.onClick.Invoke();
                 view.VisitOulinAndWestLaneButton.onClick.Invoke();

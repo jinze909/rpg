@@ -39,6 +39,7 @@ namespace Rpg.Runtime
         private bool _disposed;
 
         public bool IsDisposed => _disposed || _rootObject == null;
+        internal RectTransform PanelRect => _barRect;
         public bool IsScanButtonInteractable => CanReceiveInput() && _scanButton != null &&
             _scanButton.isActiveAndEnabled && _scanButton.gameObject.activeInHierarchy && _scanButton.IsInteractable();
         public RpgMapReconPingKind? ActiveFilterKind => _activeFilterKind;

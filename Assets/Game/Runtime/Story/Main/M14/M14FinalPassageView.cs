@@ -131,8 +131,10 @@ namespace Rpg.Runtime
                 new Vector2(0f, 108f), new Vector2(842f, 30f), ink);
             heading.alignment = TextAnchor.MiddleLeft;
 
+            // Keep the top at y=90 and the bottom at y=-22, at least 40 units
+            // above the choices. The shorter page wraps instead of shrinking.
             body = RpgUiTheme.CreateLabel(panel, 18,
-                new Vector2(0f, 38f), new Vector2(842f, 104f), ink);
+                new Vector2(0f, 34f), new Vector2(842f, 112f), ink);
             body.alignment = TextAnchor.UpperLeft;
             body.horizontalOverflow = HorizontalWrapMode.Wrap;
 
@@ -163,6 +165,7 @@ namespace Rpg.Runtime
             // Each spoken line gets its own page, so the nameplate turns
             // to the speaker while they talk.
             pager.SpeakerPages = true;
+            pager.ReserveNextControlFooter = true;
             pager.HoldChoices(choiceButtons);
 
             LayoutForViewportAspect((float)Mathf.Max(1, Screen.width) /
@@ -236,8 +239,8 @@ namespace Rpg.Runtime
                     {
                         heading.text = zh ? "回澜关广场 · 白天" : "HUILAN SQUARE · BY DAY";
                         body.text = zh
-                            ? "白天。船在回澜关的近岸码头靠稳，跳板放了下来。关城还是那座关城，钟楼立在最高处，铁栅还落在主航道里。\n你走在最前面，怀里揣着三样东西：一份可以核验的名单，一份接纳地的文书，一份担保。伊蕾抱着监察副本，用油布包了两层；港务的担保装在一只木匣里，匣上盖着港务署的印。\n广场东侧，一排军械班横在路上，枪托杵着地。领头的是那天收船票的副手。\n副手：“关里在编组。闲人不得进。”\n你说：“我不是来编组的。我是来还票的。”\n他没有让开。你让伊蕾把监察副本一页一页摊开，把盖着印的担保举起来，让广场上所有人都看得见。然后你往前走，一直走到他面前。\n你说：“你们站在这里，他们说不出真话。请往后退，退到听不见的地方去。”\n副手往钟楼上看了一眼。栏杆边站着陆钧，他没有下令，也没有离开。\n过了很久，副手把手一挥。军械班往后退，一直退到广场另一头的墙根底下。\n伊蕾让人搬来两张桌子：一张放着装满船票的木箱，另一张只有一本空白的册子和一支笔。\n伊蕾：“一张还船票，另一张问各人的打算。”\n陆钧还站在钟楼的栏杆边。这一天结束以前，你得决定他怎么离开这座关城。"
-                            : "Day. The ship settles against the near-shore dock at Huilan Pass and the gangplank goes down. The fortress hasn't changed: the bell tower stands highest, and the iron grate is still down across the main channel.\nYou walk in front, carrying three things: a list that can be checked, papers from the place that will take people in, and a guarantee. Yi Lei carries the supervision copy, wrapped twice in oilcloth; the port guarantee rides in a wooden box under the harbor office's seal.\nOn the east side of the square, a line of armed men blocks the way, weapons grounded on the stones. Leading them is the deputy who took the tickets that day.\nDeputy: \"The pass is forming units. No civilians beyond this point.\"\nYou say: \"I'm not here to join a unit. I'm here to give the tickets back.\"\nHe doesn't move. You have Yi Lei spread the supervision copy out page by page and hold the sealed guarantee up where the whole square can see it. Then you walk on until you are standing right in front of him.\nYou say: \"While you stand here, they can't say what they really want. Step back, far enough that you can't hear.\"\nThe deputy glances up at the bell tower. Lu Jun stands at the railing. He gives no order, and he doesn't leave.\nAt long last the deputy waves a hand, and his men fall back to the wall at the far end of the square.\nYi Lei has two tables carried out: one holds the crate of confiscated tickets, the other only a blank book and a pen.\nYi Lei: \"One table gives the tickets back. The other asks people what they mean to do.\"\nLu Jun is still at the railing. Before this day is out, you will have to decide how he leaves the pass.";
+                            ? "白天。船在回澜关的近岸码头靠稳，跳板放了下来。关城还是那座关城，钟楼立在最高处，铁栅还落在主航道里。\n广场东侧，一排军械班横在路上，枪托杵着地。领头的是那天收船票的副手。\n副手：“关里在编组。闲人不得进。”\n你说：“我不是来编组的。我是来还票的。”\n他没有让开。你得先核清监察凭证和港务担保，才能让军械班退开，让被扣的人自己决定去留。\n你还得决定如何处置陆钧。"
+                            : "Day. The ship settles against the near-shore dock at Huilan Pass and the gangplank goes down. The fortress has not changed: the bell tower stands highest, and the iron grate is still down across the main channel.\nOn the east side of the square, a line of armed men blocks the way, weapons grounded on the stones. Leading them is the deputy who took the tickets that day.\nDeputy: \"The pass is forming units. No civilians beyond this point.\"\nYou say: \"I am not here to join a unit. I am here to give the tickets back.\"\nHe does not move. You must verify the supervision credentials and port guarantee before the armed men can withdraw and the people who were held can decide for themselves.\nYou must also decide how to deal with Lu Jun.";
                         ShowChoice(0, zh ? "解除陆钧的指挥" : "Relieve Lu Jun of command");
                         ShowChoice(1, zh ? "依法拘押陆钧" : "Detain Lu Jun");
                         ShowChoice(2, zh ? "让他带愿留的人出关" : "Let him leave with his volunteers");
@@ -418,14 +421,14 @@ namespace Rpg.Runtime
             switch (routeBlock)
             {
                 case RouteBlock.Supervision:
-                    return zh ? "副手穿过广场走回来，翻了翻你递过去的监察副本，又推了回来。\n副手：“监察凭证没核过。没核过的，谁也不放。”\n你把副本收回怀里。核清楚了，再回到这里。"
-                              : "The deputy comes back across the square and leafs through the supervision copy you hand him, then pushes it back.\nDeputy: \"Your supervision credentials are not verified. Nobody goes through on those.\"\nYou put the copy back inside your coat. Get it verified, then come back here.";
+                    return zh ? "副手翻了翻你递过去的监察副本，又推了回来。\n副手：“监察凭证没核过。没核过的，谁也不放。”\n你把副本收回怀里。核清楚了，再回到这里。"
+                              : "The deputy leafs through the supervision copy you hand him, then pushes it back.\nDeputy: \"Your supervision credentials are not verified. Nobody goes through on those.\"\nYou put the copy back inside your coat. Get it verified, then come back here.";
                 case RouteBlock.PortGuarantee:
-                    return zh ? "副手穿过广场走回来，看了一眼木匣上的印，没有伸手。\n副手：“港务担保没核过。没核过的，谁也不放。”\n你把木匣合上。核清楚了，再回到这里。"
-                              : "The deputy comes back across the square, looks at the seal on the box, and doesn't reach for it.\nDeputy: \"The port guarantee is not verified. Nobody goes through on that.\"\nYou close the box. Get it verified, then come back here.";
+                    return zh ? "副手看了一眼木匣上的印，没有伸手。\n副手：“港务担保没核过。没核过的，谁也不放。”\n你把木匣合上。核清楚了，再回到这里。"
+                              : "The deputy looks at the seal on the box, and doesn't reach for it.\nDeputy: \"The port guarantee is not verified. Nobody goes through on that.\"\nYou close the box. Get it verified, then come back here.";
                 case RouteBlock.BothAuthorizations:
-                    return zh ? "副手穿过广场走回来，看了看你手里的东西，摇了摇头。\n副手：“监察凭证没核过，港务担保也没核过。谁也不放。”\n两样都核清楚了，再回到这里。"
-                              : "The deputy comes back across the square, looks over what you are holding, and shakes his head.\nDeputy: \"No verified supervision papers, no verified port guarantee. Nobody goes through.\"\nGet both verified, then come back here.";
+                    return zh ? "副手看了看你手里的东西，摇了摇头。\n副手：“监察凭证没核过，港务担保也没核过。谁也不放。”\n两样都核清楚了，再回到这里。"
+                              : "The deputy looks over what you are holding, and shakes his head.\nDeputy: \"No verified supervision papers, no verified port guarantee. Nobody goes through.\"\nGet both verified, then come back here.";
                 case RouteBlock.Bells:
                     return zh ? "三声钟落下去，水面上没有回应。关门的铁栅一动不动。\n船队和关里的人没有回应“开门”，谁也不会动。"
                               : "The three strokes fade, and no answer comes back from the water. The iron grate hasn't moved.\nUntil the convoy and your people inside answer \"open,\" nobody will move.";
@@ -442,6 +445,11 @@ namespace Rpg.Runtime
         {
             if (session.Departure.Route == M13ApproachRoute.RouteASupervisedCivilian)
             {
+                // Route A reaches this scene only after the live credentials and
+                // port guarantee have passed the route gate. Do not stage it earlier.
+                string verifiedEntry = zh
+                    ? "核验过的监察副本和港务担保摊在副手面前。\n你说：“你们站在这里，他们说不出真话。请往后退，退到听不见的地方去。”\n副手把手一挥，军械班退到广场另一头的墙根底下。监察人让人搬来两张桌子：一张还船票，一张登记各人的打算。\n"
+                    : "The verified supervision copy and port guarantee are laid before the deputy.\nYou say: \"While you stand here, they cannot say what they really want. Step back, far enough that you cannot hear.\"\nThe deputy waves his hand, and his men fall back to the wall. The supervisor has two tables brought out: one to return tickets, the other to record each person's wishes.\n";
                 string luJun;
                 switch (session.LuJunDisposition)
                 {
@@ -474,9 +482,9 @@ namespace Rpg.Runtime
                         account += zh ? "伊蕾：“天亮了再来。这一行给你留着。”\n" : "Yi Lei: \"Come back at first light. This line is yours.\"\n";
                     if (counts.Staying > 0)
                         account += zh ? "愿意留下的人也按自己的回答登记。\n" : "Those who choose to stay are recorded according to their own answers.\n";
-                    return account + luJun;
+                    return verifiedEntry + account + luJun;
                 }
-                return (zh
+                return verifiedEntry + (zh
                     ? "被扣的人从关城的各个角落出来，排成一队。第一个走到桌前的，是个穿旧衣的人，袖口上没有蓝布。他认出自己的那张票，翻过来，又翻过去，然后站在两张桌子中间，不知道该往哪边走。\n你走过去，站在他旁边。\n你说：“票是你的。想上船，想留在岸上，跟这位监察人说。没想好，也可以先把票揣好。”\n他往码头那边望了一眼。跳板上站着一个女人，抱着一个孩子。他拿着船票走了过去，船工在跳板底下伸手把他扶了上去。\n也有人把票收进了袖子里，说想等天亮再决定。伊蕾在册子上为他留了一行空。\n伊蕾：“天亮了再来。这一行给你留着。”\n桌角上，拆下来的蓝布越叠越高。\n"
                     : "The people who were held come out from every corner of the pass and form a line. The first to reach the tables is a man in old clothes, no blue cloth on his sleeve. He finds his own ticket and turns it over, and over again, then stands between the two tables, not knowing which way to go.\nYou walk over and stand beside him.\nYou say: \"The ticket's yours. If you want a ship, or want to stay ashore, tell the supervisor here. If you haven't decided, just keep the ticket somewhere safe.\"\nHe looks toward the dock. On the gangplank a woman stands with a child in her arms. He walks over with his ticket, and a sailor at the foot of the gangplank reaches out and helps him up.\nOne man tucks his ticket into his sleeve and says he would rather decide in the morning. Yi Lei leaves a line blank in the book for him.\nYi Lei: \"Come back at first light. This line is yours.\"\nOn the corner of the table, the strips of blue cloth people have unpicked from their sleeves pile higher and higher.\n") + luJun;
             }

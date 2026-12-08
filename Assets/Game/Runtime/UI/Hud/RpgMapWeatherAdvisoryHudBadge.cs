@@ -16,6 +16,7 @@ namespace Rpg.Runtime
         private readonly RpgMapSceneBootstrapper _bootstrapper;
         private readonly GameObject _rootObject;
         private readonly Image _riskPillImage;
+        private readonly RectTransform _cardRect;
         private readonly Text _riskPillText;
         private readonly Text _advisoryText;
         private readonly Text _ambientForecastText;
@@ -31,6 +32,7 @@ namespace Rpg.Runtime
         private bool _disposed;
 
         public bool IsDisposed => _disposed || _rootObject == null;
+        internal RectTransform PanelRect => _cardRect;
         public RpgMapTravelRiskLevel LastRiskLevel => _lastRiskLevel;
         public bool LastRecommendCampfireRest => _lastRecommendCampfireRest;
         public RpgMapWorldWeatherDigest LastWorldDigest
@@ -81,6 +83,7 @@ namespace Rpg.Runtime
                 new Vector2(-16f, 16f), new Vector2(440f, 118f),
                 new Color(0.07f, 0.09f, 0.13f, 0.88f));
 
+            _cardRect = (RectTransform)card.transform;
             GameObject pill = CreateBox(
                 card.transform,
                 "RiskPill",
@@ -115,6 +118,26 @@ namespace Rpg.Runtime
 
             Refresh(0f);
             RpgUiLocalization.Changed += RenderCurrentReport;
+        }
+
+        internal void LayoutForBottomHud(bool portrait, float bottom)
+        {
+            Vector2 size = portrait ? new Vector2(1120f, 264f) : new Vector2(440f, 118f);
+            Vector2 position = new Vector2(-16f, bottom);
+            if (_cardRect.sizeDelta != size) _cardRect.sizeDelta = size;
+            if (_cardRect.anchoredPosition != position) _cardRect.anchoredPosition = position;
+
+            int fontSize = portrait ? 44 : 14;
+            if (_advisoryText.fontSize == fontSize)
+                return;
+
+            _riskPillText.fontSize = fontSize;
+            _advisoryText.fontSize = fontSize;
+            _ambientForecastText.fontSize = fontSize;
+            // Reserve enough width for “Stealth window”; the advisory can wrap.
+            var pill = _riskPillImage.rectTransform;
+            pill.anchorMax = new Vector2(portrait ? 0.33f : 0.24f, 0.91f);
+            _advisoryText.rectTransform.anchorMin = new Vector2(portrait ? 0.35f : 0.26f, 0.44f);
         }
 
         public void Refresh(float elapsedSeconds = 0f)

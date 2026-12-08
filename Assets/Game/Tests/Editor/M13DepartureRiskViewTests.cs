@@ -446,6 +446,41 @@ namespace Rpg.Tests.Editor
                 StringAssert.DoesNotContain(token, text, because + ": " + token);
         }
 
+        private static void AssertChartTableFooter(M13DepartureRiskView view, CompanionLines lines)
+        {
+            var pager = view.Pager;
+            Assert.That(pager.ReserveNextControlFooter, Is.True);
+            pager.RevealPage();
+            Assert.That(pager.PageIndex, Is.Zero);
+            Assert.That(pager.HasMorePages, Is.True);
+            Assert.That(pager.NextButton.gameObject.activeInHierarchy, Is.True);
+            Canvas.ForceUpdateCanvases();
+
+            var page = new Vector3[4];
+            var next = new Vector3[4];
+            var panel = new Vector3[4];
+            var choice = new Vector3[4];
+            var pageRect = pager.PageText.rectTransform;
+            Assert.That(pageRect.rect.height, Is.EqualTo(78f).Within(0.5f),
+                "The footer must not shrink the original reading area.");
+            pageRect.GetWorldCorners(page);
+            ((RectTransform)pager.NextButton.transform).GetWorldCorners(next);
+            view.Panel.GetWorldCorners(panel);
+            Assert.That(page[0].y, Is.GreaterThan(next[1].y),
+                "The page control must be below the readable text.");
+            foreach (var button in new[] { view.CompletePrepButton, view.AgreeThreeBellsButton,
+                view.AcceptRiskConsentButton, view.RouteAButton, view.RouteBButton, view.RouteCButton })
+            {
+                ((RectTransform)button.transform).GetWorldCorners(choice);
+                Assert.That(next[0].y, Is.GreaterThan(choice[1].y),
+                    "The page control must clear each choice row.");
+                Assert.That(choice[0].y, Is.GreaterThan(panel[0].y),
+                    "The choices must remain inside the chart-table panel.");
+            }
+            EchoWellSmokeHost.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(),
+                lines == Zh ? "m13-chart-table-footer-zh" : "m13-chart-table-footer-en");
+        }
+
         private static void AssertEveryoneKeptPlaysEachLine(CompanionLines lines)
         {
             var root = new GameObject("M13 companions everyone " + lines.Language);
@@ -458,6 +493,7 @@ namespace Rpg.Tests.Editor
                 view = new M13DepartureRiskView(root.transform, session, _ => { },
                     Everyone(M09RuiyaOutcome.Rescued));
                 Assert.That(view.ShowsCompanionScene, Is.True);
+                AssertChartTableFooter(view, lines);
 
                 var speakers = new List<string>();
                 string read = ReadCompanionScene(view, lines, speakers,
