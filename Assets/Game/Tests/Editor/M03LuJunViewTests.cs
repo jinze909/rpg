@@ -209,7 +209,9 @@ namespace Rpg.Tests.Editor
             {
                 RpgUiLocalization.SetLanguage(language);
                 RectTransform body = view.Dialogue.rectTransform;
-                Assert.That(body.rect.height, Is.EqualTo(270f).Within(0.1f));
+                Assert.That(body.rect.height, Is.EqualTo(314f).Within(0.1f));
+                Assert.That(body.rect.width, Is.EqualTo(716f).Within(0.1f));
+                Assert.That(view.Dialogue.fontSize, Is.InRange(16, 19));
                 Assert.That(view.Dialogue.resizeTextForBestFit, Is.False,
                     "The confession should not shrink the Chinese body to tiny type.");
                 var textSettings = view.Dialogue.GetGenerationSettings(body.rect.size);
@@ -233,6 +235,7 @@ namespace Rpg.Tests.Editor
             view.GetChoiceButton(1).onClick.Invoke();
             Assert.That(view.Encounter.Stage, Is.EqualTo(M03LuJunStage.ReplyingToSecrecyRequest));
             Assert.That(view.Dialogue.rectTransform.rect.height, Is.EqualTo(151f).Within(0.1f));
+            Assert.That(view.Dialogue.fontSize, Is.EqualTo(19));
             Assert.That(((RectTransform)view.GetChoiceButton(0).transform).anchoredPosition.y,
                 Is.EqualTo(-29f).Within(0.1f));
         }
