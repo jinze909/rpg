@@ -378,6 +378,54 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void MixedLanguageLongRunsFitEveryDialoguePageWithoutLosingCharacters()
+        {
+            float speed = RpgDialoguePager.CharactersPerSecond;
+            var root = new GameObject("mixed language pagination", typeof(RectTransform), typeof(Canvas));
+            try
+            {
+                RpgDialoguePager.CharactersPerSecond = 0f;
+                var text = new GameObject("dialogue", typeof(RectTransform), typeof(CanvasRenderer), typeof(Text))
+                    .GetComponent<Text>();
+                text.transform.SetParent(root.transform, false);
+                var size = new Vector2(120f, 64f);
+                text.rectTransform.sizeDelta = size;
+                text.font = RpgUiLocalization.UiFontOr(Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf"));
+                text.fontSize = 17;
+                text.text = "Han " + string.Concat(Enumerable.Repeat("甲乙，丙丁", 24)) + " Qiao.";
+                var pager = RpgDialoguePager.Attach(text);
+                var settings = pager.PageText.GetGenerationSettings(size);
+                settings.resizeTextForBestFit = false;
+                settings.scaleFactor = 1f;
+                settings.verticalOverflow = VerticalWrapMode.Overflow;
+                var generator = new TextGenerator();
+                Assert.That(generator.GetPreferredHeight(text.text, settings),
+                    Is.GreaterThan(size.y + 0.5f), "Fixture must exceed one page.");
+                Assert.That(pager.PageCount, Is.GreaterThan(1));
+                var read = new System.Text.StringBuilder();
+                for (int i = 0; i < pager.PageCount; i++)
+                {
+                    string page = pager.CurrentPage;
+                    Assert.That(page, Is.Not.Empty);
+                    Assert.That(generator.GetPreferredHeight(page, settings),
+                        Is.LessThanOrEqualTo(size.y + 0.5f), "Mixed-language page " + i + " must fit.");
+                    Assert.That(page.StartsWith("，"), Is.False, "A comma stays with its preceding glyph.");
+                    read.Append(page);
+                    if (pager.HasMorePages)
+                        pager.NextButton.onClick.Invoke();
+                }
+                string Fold(string value) => new string(value.Where(c => !char.IsWhiteSpace(c)).ToArray());
+                Assert.That(Fold(read.ToString()), Is.EqualTo(Fold(text.text)));
+            }
+            finally
+            {
+                RpgDialoguePager.CharactersPerSecond = speed;
+                RpgDialogueLog.Clear();
+                Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
         public void LongTextIsReadAPageAtATimeAtFullSize()
         {
             float speed = RpgDialoguePager.CharactersPerSecond;

@@ -864,31 +864,45 @@ namespace Rpg.Runtime
         {
             if (sentence.IndexOf(' ') < 0)
             {
-                int groupStart = 0;
-                for (int i = 1; i <= sentence.Length; i++)
-                {
-                    if (i < sentence.Length &&
-                        (ChinesePageNoEnd.IndexOf(sentence[i - 1]) >= 0 ||
-                         ChinesePageNoStart.IndexOf(sentence[i]) >= 0))
-                        continue;
-                    string group = sentence.Substring(groupStart, i - groupStart);
-                    if (group.Length == 1 || fits(group))
-                        yield return group;
-                    else
-                        foreach (char c in group)
-                            yield return c.ToString();
-                    groupStart = i;
-                }
+                foreach (string group in CharacterGroups(sentence, fits))
+                    yield return group;
                 yield break;
             }
             int start = 0;
-            for (int i = 1; i < sentence.Length; i++)
-                if (sentence[i] == ' ')
-                {
-                    yield return sentence.Substring(start, i - start);
-                    start = i;
-                }
-            yield return sentence.Substring(start);
+            for (int i = 1; i <= sentence.Length; i++)
+            {
+                if (i < sentence.Length && sentence[i] != ' ')
+                    continue;
+                string word = sentence.Substring(start, i - start);
+                // Mixed-language text can contain an arbitrarily long CJK run
+                // between spaces. Preserve ordinary words, but split a run
+                // that would overflow even an otherwise empty page.
+                if (fits(word.TrimStart()))
+                    yield return word;
+                else
+                    foreach (string group in CharacterGroups(word, fits))
+                        yield return group;
+                start = i;
+            }
+        }
+
+        private static IEnumerable<string> CharacterGroups(string text, Func<string, bool> fits)
+        {
+            int groupStart = 0;
+            for (int i = 1; i <= text.Length; i++)
+            {
+                if (i < text.Length &&
+                    (ChinesePageNoEnd.IndexOf(text[i - 1]) >= 0 ||
+                     ChinesePageNoStart.IndexOf(text[i]) >= 0))
+                    continue;
+                string group = text.Substring(groupStart, i - groupStart);
+                if (group.Length == 1 || fits(group))
+                    yield return group;
+                else
+                    foreach (char c in group)
+                        yield return c.ToString();
+                groupStart = i;
+            }
         }
 
         private static IEnumerable<string> Sentences(string paragraph)
