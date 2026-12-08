@@ -22,6 +22,7 @@ namespace Rpg.Runtime
         public M16DeliveredLettersFlags EligibleLetters { get; }
         public ST02BidMode? LanternLetterBidMode { get; }
         public RC02Resolution? BorrowedNameLetterResolution { get; }
+        public RC05Resolution? ThirdSquadLetterResolution { get; }
         public M15SteleInscription SteleInscription { get; }
         public bool ShenLiWillingToMeet { get; }
         public M16RespectAgencyTone ClosingTone { get; }
@@ -38,6 +39,7 @@ namespace Rpg.Runtime
             M16DeliveredLettersFlags eligibleLetters,
             ST02BidMode? lanternLetterBidMode,
             RC02Resolution? borrowedNameLetterResolution,
+            RC05Resolution? thirdSquadLetterResolution,
             M15SteleInscription steleInscription,
             bool shenLiWillingToMeet,
             M16RespectAgencyTone closingTone)
@@ -45,6 +47,7 @@ namespace Rpg.Runtime
             EligibleLetters = eligibleLetters;
             LanternLetterBidMode = lanternLetterBidMode;
             BorrowedNameLetterResolution = borrowedNameLetterResolution;
+            ThirdSquadLetterResolution = thirdSquadLetterResolution;
             SteleInscription = steleInscription;
             ShenLiWillingToMeet = shenLiWillingToMeet;
             ClosingTone = closingTone;
@@ -79,8 +82,13 @@ namespace Rpg.Runtime
                 RC02ZhengYuanFacts.TryRead(getInt, out RC02ZhengYuanRecord? borrowedName) &&
                 borrowedName.HasValue)
                 borrowedNameResolution = borrowedName.Value.Resolution;
+            RC05Resolution? thirdSquadResolution = null;
+            if ((eligible & M16DeliveredLettersFlags.RC05ThirdSquad) != 0 &&
+                RC05ThirdSquadFacts.TryRead(getInt, out RC05ThirdSquadRecord? thirdSquad) &&
+                thirdSquad.HasValue)
+                thirdSquadResolution = thirdSquad.Value.Resolution;
             session = new M16EpilogueSession(eligible, lanternBidMode, borrowedNameResolution,
-                m15.Value.SteleInscription, shenLiWillingToMeet, closingTone);
+                thirdSquadResolution, m15.Value.SteleInscription, shenLiWillingToMeet, closingTone);
             return true;
         }
 

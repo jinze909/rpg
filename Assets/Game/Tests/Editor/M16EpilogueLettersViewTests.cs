@@ -17,7 +17,8 @@ namespace Rpg.Tests.Editor
         internal static void SeedM15WithCompletedRC01AndST02(Dictionary<string, int> values,
             ST02BidMode lanternBidMode = ST02BidMode.JointBidWithWrittenTerms,
             RC02Resolution? borrowedName = null,
-            M15SteleInscription inscription = M15SteleInscription.KeepOriginal)
+            M15SteleInscription inscription = M15SteleInscription.KeepOriginal,
+            RC05Resolution? thirdSquad = null)
         {
             Func<string, int> read = Reader(values);
             Action<string, int> write = (k, v) => values[k] = v;
@@ -72,6 +73,9 @@ namespace Rpg.Tests.Editor
                     motherCalledShiLeng: adoption, shiLengConsented: adoption,
                     realZhengYuanFound: false), read, write), Is.True);
             }
+            if (thirdSquad.HasValue)
+                Assert.That(RC05ThirdSquadFacts.TryRecord(new RC05ThirdSquadRecord(
+                    true, thirdSquad.Value, false, false, false), read, write), Is.True);
             Assert.That(ST02RiverLanternsFacts.TryRecord(new ST02RiverLanternsRecord(
                 ST02InspectionFlags.All, true, true,
                 ST02TrialDisclosure.PublishToBoth,
@@ -144,6 +148,72 @@ namespace Rpg.Tests.Editor
             finally
             {
                 RpgUiLocalization.SetLanguage(originalLanguage);
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
+        public void DeskThirdSquadLetterReflectsCivilianPardonWithoutInventingDelivery()
+        {
+            AssertDeskThirdSquadLetterReflectsSavedResolution(
+                RC05Resolution.CivilianPardon, "赦免的事说定了", "The pardon was agreed");
+        }
+
+        [Test]
+        public void DeskThirdSquadLetterReflectsEnlistmentWithoutInventingDelivery()
+        {
+            AssertDeskThirdSquadLetterReflectsSavedResolution(
+                RC05Resolution.EnlistUnderLuJun, "入陆钧麾下", "enlist under Lu Jun");
+        }
+
+        [Test]
+        public void DeskThirdSquadLetterReflectsContinuedSmugglingWithoutInventingDelivery()
+        {
+            AssertDeskThirdSquadLetterReflectsSavedResolution(
+                RC05Resolution.ContinueSmuggling, "山道上的私运", "keep smuggling");
+        }
+
+        private static void AssertDeskThirdSquadLetterReflectsSavedResolution(
+            RC05Resolution resolution, string zhText, string enText)
+        {
+            var root = new GameObject("M16 Third Squad letter variants");
+            string language = RpgUiLocalization.Language;
+            try
+            {
+                var values = new Dictionary<string, int>();
+                SeedM15WithCompletedRC01AndST02(values, thirdSquad: resolution);
+                using (var host = new M16EpilogueHost(root.transform, () => true, () => true,
+                    () => M16RespectAgencyTone.RespectedOthersChoices, Reader(values),
+                    (key, value) => values[key] = value))
+                {
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                    Assert.That(host.TryOpen(), Is.True);
+                    Assert.That(host.Session.ThirdSquadLetterResolution, Is.EqualTo(resolution));
+                    var view = host.ActiveView;
+                    view.ProceedToDeskButton.onClick.Invoke();
+                    view.ReadNextLetterButton.onClick.Invoke();
+                    view.ReadNextLetterButton.onClick.Invoke();
+                    Assert.That(view.LastReadLetter, Is.EqualTo(M16DeliveredLettersFlags.RC05ThirdSquad));
+                    StringAssert.Contains(enText, view.Pager.FullText);
+                    StringAssert.DoesNotContain("Salt and grain are moving the way we said", view.Pager.FullText);
+                    StringAssert.DoesNotContain("all twelve", view.Pager.FullText);
+                    view.Pager.FinishAll();
+                    EchoWellSmokeHost.CaptureStoryCanvas(view.Body.GetComponentInParent<Canvas>(),
+                        "m16-third-squad-" + resolution + "-en");
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                    StringAssert.Contains(zhText, view.Pager.FullText);
+                    StringAssert.DoesNotContain("盐和粮，也照约定走着", view.Pager.FullText);
+                    StringAssert.DoesNotContain("十二个人都", view.Pager.FullText);
+                    view.Pager.FinishAll();
+                    EchoWellSmokeHost.CaptureStoryCanvas(view.Body.GetComponentInParent<Canvas>(),
+                        "m16-third-squad-" + resolution + "-zh");
+                    Assert.That(host.Session.LettersRead, Is.EqualTo(
+                        M16DeliveredLettersFlags.RC01ChenYan | M16DeliveredLettersFlags.RC05ThirdSquad));
+                }
+            }
+            finally
+            {
+                RpgUiLocalization.SetLanguage(language);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }
