@@ -679,6 +679,7 @@ namespace Rpg.Runtime
         {
             layoutAspect = Mathf.Max(0.1f, aspect);
             bool compact = layoutAspect <= 1.25f;
+            bool narrowPortrait = layoutAspect <= 0.60f;
             bool ultrawide = layoutAspect >= 2.55f;
             // The 960-wide reference fits 320 pixels at one-third scale. On
             // tall screens expand the menu itself into unused space, without
@@ -709,7 +710,7 @@ namespace Rpg.Runtime
             if (prologueLabel != null)
                 prologueLabel.rectTransform.sizeDelta = new Vector2(column - 20f, 46f);
             Place(footerText.rectTransform, 0f, compact ? -75f : -95f * k, compact ? 320f : 460f, 30f);
-            footerText.fontSize = compact ? 12 : 14;
+            footerText.fontSize = narrowPortrait ? 18 : compact ? 12 : 14;
             // The return summary sits BETWEEN the footer and the settings row.
             Place(outcomeText.rectTransform, 0f, compact ? -148f : -168f * k, compact ? 350f : 600f, compact ? 102f : 100f * k);
             outcomeText.fontSize = compact ? 15 : 17;
@@ -717,11 +718,24 @@ namespace Rpg.Runtime
             sfxText.rectTransform.sizeDelta =
                 new Vector2(compact ? 210f : 230f, compact ? 34f : 28f);
             sfxText.resizeTextForBestFit = true;
-            sfxText.resizeTextMinSize = 11;
-            sfxText.resizeTextMaxSize = 16;
             languageText.rectTransform.sizeDelta = compact ? new Vector2(140f, 30f) : new Vector2(120f, 26f);
             saveCheckpointText.rectTransform.sizeDelta = loadCheckpointText.rectTransform.sizeDelta =
                 compact ? new Vector2(132f, 30f) : new Vector2(144f, 26f);
+            if (narrowPortrait)
+            {
+                // Leave a separate row for the checkpoint pair so even a
+                // disabled slot can be read at the actual Player resolution.
+                Place(languageRect, 0f, 269f, 176f, 40f);
+                Place(saveCheckpointRect, -122f, 219f, 216f, 38f);
+                Place(loadCheckpointRect, 122f, 219f, 216f, 38f);
+                Place(footerText.rectTransform, 0f, -66f, 428f, 52f);
+                Place(sfxRect, 0f, -230f, 228f, 42f);
+                languageText.rectTransform.sizeDelta = new Vector2(164f, 34f);
+                saveCheckpointText.rectTransform.sizeDelta = loadCheckpointText.rectTransform.sizeDelta =
+                    new Vector2(198f, 34f);
+                sfxText.rectTransform.sizeDelta = new Vector2(212f, 36f);
+            }
+            ApplyUtilityTextLegibility(narrowPortrait);
             menuPanel.gameObject.SetActive(!ultrawide);
             titleRule.gameObject.SetActive(!ultrawide);
 
@@ -742,6 +756,28 @@ namespace Rpg.Runtime
             }
 
             ConfigureEntrySettingsNavigation(ultrawide);
+        }
+
+        private void ApplyUtilityTextLegibility(bool narrowPortrait)
+        {
+            Color utilityInk = narrowPortrait
+                ? new Color(0.96f, 0.94f, 0.88f, 1f)
+                : new Color(0.80f, 0.78f, 0.72f, 1f);
+            languageText.color = saveCheckpointText.color = loadCheckpointText.color = sfxText.color = utilityInk;
+            languageText.fontSize = narrowPortrait ? 21 : 16;
+
+            saveCheckpointText.resizeTextMinSize = loadCheckpointText.resizeTextMinSize = narrowPortrait ? 17 : 11;
+            saveCheckpointText.resizeTextMaxSize = loadCheckpointText.resizeTextMaxSize = narrowPortrait ? 21 : 15;
+            sfxText.resizeTextMinSize = narrowPortrait ? 17 : 11;
+            sfxText.resizeTextMaxSize = narrowPortrait ? 21 : 16;
+
+            // The hint may wrap to two lines on a tall screen, but scaling
+            // it down must not make it disappear into the harbor backdrop.
+            footerText.resizeTextMinSize = narrowPortrait ? 16 : 11;
+            footerText.resizeTextMaxSize = narrowPortrait ? 20 : 15;
+            footerText.color = narrowPortrait
+                ? new Color(0.92f, 0.94f, 0.89f, 1f)
+                : new Color(0.62f, 0.66f, 0.66f, 1f);
         }
 
         private void Place(RectTransform rect, float x, float y, float width, float height)
