@@ -189,6 +189,58 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void NestedDisclosureCannotReplaceOrDuplicateTheInFlightDecision()
+        {
+            var values = new Dictionary<string, int>();
+            SeedThroughM11(values, M10HanLedgerUse.PublishDraft);
+            Func<string, int> read = Reader(values);
+            Assert.That(M12BridgeTruthSession.TryCreateFromSavedFacts(
+                read, true, true, false, false, out var session), Is.True);
+            Assert.That(session.TryConfrontLuJun(M12LuConfrontationReply.YouSaidThatLastTime), Is.True);
+            Assert.That(session.TryHearStatement(M12StatementFlags.JiangShenHeard), Is.True);
+            Assert.That(session.TryHearStatement(M12StatementFlags.HanAndYiLeiHeard), Is.True);
+
+            int nestedWrites = 0;
+            int confirmWrites = 0;
+            bool attempted = false;
+            Action<string, int> nestedWrite = (k, v) =>
+            {
+                nestedWrites++;
+                values[k] = v;
+            };
+            Action<string, int> write = (k, v) =>
+            {
+                if (!attempted)
+                {
+                    attempted = true;
+                    Assert.That(k, Is.EqualTo(M12BridgeTruthFacts.DisclosureKey));
+                    Assert.That(session.TryDecideTruthAndCommit(
+                        M12TruthDisclosure.PublishTruth, read, nestedWrite), Is.False);
+                    Assert.That(session.TryDecideTruthAndCommit(
+                        M12TruthDisclosure.SealTruth, read, nestedWrite), Is.False);
+                    Assert.That(session.IsCompleted, Is.False);
+                }
+                values[k] = v;
+                if (k == M12BridgeTruthFacts.ConfirmedKey)
+                    confirmWrites++;
+            };
+
+            Assert.That(session.TryDecideTruthAndCommit(
+                M12TruthDisclosure.SealTruth, read, write), Is.True);
+            Assert.That(attempted, Is.True);
+            Assert.That(nestedWrites, Is.Zero);
+            Assert.That(confirmWrites, Is.EqualTo(1));
+            Assert.That(session.IsCompleted, Is.True);
+            Assert.That(M12BridgeTruthFacts.TryRead(read, out var saved), Is.True);
+            Assert.That(saved.HasValue, Is.True);
+            Assert.That(saved.Value.Disclosure, Is.EqualTo(M12TruthDisclosure.SealTruth));
+            Assert.That(saved.Value.BreaksLuSecrecyPromise, Is.False);
+            Assert.That(saved.Value.M10PublishedDraftRemainsIrrevocable, Is.True);
+            Assert.That(saved.Value.StatementsHeard, Is.EqualTo(M12StatementFlags.RequiredBase));
+            Assert.That(session.CompletedRecord.Value.Disclosure, Is.EqualTo(saved.Value.Disclosure));
+        }
+
+        [Test]
         public void ForgedM10HanStatusCorruptDataAndUpstreamResetFailClosed()
         {
             var values = new Dictionary<string, int>();
