@@ -49,8 +49,9 @@ namespace Rpg.Runtime
         public const float FerrySceneFocusDrop = SceneFocusDrop - 0.5f;
         public const float ArchiveSceneFocusDrop = SceneFocusDrop - 0.5f;
         public const float QiQueWarehouseSceneFocusDrop = SceneFocusDrop - 1f;
-        // Six map pixels left keeps the warehouse's west edge inside the native portrait crop.
-        public const float QiQueWarehouseSceneFocusShift = -0.375f;
+        // The warehouse occupies 80 art pixels; allow four pixels each side.
+        public const float QiQueWarehouseSceneFocusShift = -1f;
+        private const int QiQueWarehousePortraitArtWidth = 88;
         public const float HarborOfficeSceneFocusDrop = SceneFocusDrop - 0.5f;
         public const float HarborOfficeSceneFocusShift = 0.875f;
 
@@ -234,7 +235,8 @@ namespace Rpg.Runtime
             RpgObjectiveUpdateBannerDirector.Instance?.EnqueueBanner(ObjectiveBannerKind.ObjectiveUpdated,
                 RpgUiLocalization.Language == RpgUiLocalization.Chinese ? GoalChinese(place) : GoalEnglish(place));
             // Applies when the walk holds again at the place.
-            walk.SetSceneFraming(SceneDropAt(place), SceneShiftAt(place));
+            walk.SetSceneFraming(SceneDropAt(place), SceneShiftAt(place),
+                place == M02HarborPlace.QiQueWarehouse ? QiQueWarehousePortraitArtWidth : 0);
             return true;
         }
 
@@ -251,7 +253,8 @@ namespace Rpg.Runtime
                 !world.Map.TryGetMarker(DoorMarker(place), out Vector2Int door))
                 return false;
             world.SetTimeOfDay(TimeAt(place));
-            walk.SetSceneFraming(SceneDropAt(place), SceneShiftAt(place));
+            walk.SetSceneFraming(SceneDropAt(place), SceneShiftAt(place),
+                place == M02HarborPlace.QiQueWarehouse ? QiQueWarehousePortraitArtWidth : 0);
             if (!walk.PlaceAtCell(door))
                 return false;
             string companion = CompanionMarker(place);

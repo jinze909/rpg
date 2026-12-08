@@ -104,7 +104,7 @@ namespace Rpg.Runtime
             heading.alignment = TextAnchor.MiddleLeft;
 
             body = RpgUiTheme.CreateLabel(panel, 15,
-                new Vector2(0f, 38f), new Vector2(842f, 88f), ink);
+                new Vector2(0f, 22f), new Vector2(842f, 120f), ink);
             body.alignment = TextAnchor.UpperLeft;
             body.horizontalOverflow = HorizontalWrapMode.Wrap;
 
@@ -134,6 +134,9 @@ namespace Rpg.Runtime
             // Each spoken line gets its own page, so the nameplate turns
             // to the speaker while they talk.
             pager.SpeakerPages = true;
+            // Keep the original 88px reading area and reserve the extra
+            // 32px below it for the next-page control, above the choices.
+            pager.ReserveNextControlFooter = true;
             pager.HoldChoices(choiceButtons);
 
             LayoutForViewportAspect((float)Mathf.Max(1, Screen.width) /

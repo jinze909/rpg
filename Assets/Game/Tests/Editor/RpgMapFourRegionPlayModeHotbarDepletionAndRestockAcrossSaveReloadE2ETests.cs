@@ -121,6 +121,24 @@ namespace Rpg.Tests.Editor
                         screen.Name + " overlapped the save notification");
                     Assert.That(supplyBounds.Overlaps(AnchorBounds(toast, logicalSize)), Is.False,
                         screen.Name + " overlapped the toast");
+                    if (screen.Name == "portrait")
+                    {
+                        Assert.That(reconBounds.yMax + 8f, Is.LessThanOrEqualTo(weatherBounds.yMin));
+                        Assert.That(weatherBounds.yMax + 8f, Is.LessThanOrEqualTo(supplyBounds.yMin));
+                        Assert.That(supplyBounds.yMax + 8f,
+                            Is.LessThanOrEqualTo(AnchorBounds(toast, logicalSize).yMin));
+                        Assert.That(AnchorBounds(toast, logicalSize).yMax,
+                            Is.LessThanOrEqualTo(AnchorBounds(saveNotice, logicalSize).yMin));
+                        foreach (UnityEngine.UI.Text label in weather.GetComponentsInChildren<UnityEngine.UI.Text>())
+                            Assert.That(label.fontSize * scale, Is.GreaterThanOrEqualTo(11f), label.name);
+                    }
+                    else
+                    {
+                        Assert.That(weatherBounds.width, Is.EqualTo(440f));
+                        Assert.That(weatherBounds.yMin, Is.EqualTo(16f));
+                        foreach (UnityEngine.UI.Text label in weather.GetComponentsInChildren<UnityEngine.UI.Text>())
+                            Assert.That(label.fontSize, Is.EqualTo(14), label.name);
+                    }
                     if (screen.Wide)
                         Assert.That(supplyBounds.yMin, Is.EqualTo(reconBounds.yMin).Within(0.01f), screen.Name);
                     else

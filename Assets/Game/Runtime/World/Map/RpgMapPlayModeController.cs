@@ -395,6 +395,23 @@ namespace Rpg.Runtime
                 return;
 
             _supplyHotbarHud.LayoutForViewportAspect(aspect);
+            bool portrait = aspect <= 0.60f;
+            // Keep the portrait weather card readable without scaling the world
+            // or stacking over the currently measured recon results.
+            float weatherBottom = portrait
+                ? recon.anchoredPosition.y + recon.sizeDelta.y + BottomHudGap
+                : BottomHudMargin;
+            _weatherAdvisoryHud.LayoutForBottomHud(portrait, weatherBottom);
+            if (portrait)
+            {
+                float supplyY = weatherBottom + weather.sizeDelta.y + BottomHudGap;
+                SetBottomPosition(supply, supplyY);
+                float noticeLift = supplyY + supply.sizeDelta.y + BottomHudGap;
+                _bootstrapper.StatusHud.SetToastLift(noticeLift);
+                SetBottomPosition(_autoSaveNoticePanel, AutoSaveNoticeBottom + noticeLift);
+                return;
+            }
+
             float width = RpgUiTheme.LogicalCanvasSize(aspect, HudReferenceResolution).x;
             float supplyLeft = (width - supply.sizeDelta.x) * 0.5f;
             float supplyRight = width - supplyLeft;
