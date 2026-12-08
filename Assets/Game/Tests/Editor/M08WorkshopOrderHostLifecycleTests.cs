@@ -134,6 +134,117 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void NestedFactReaderCannotPublishAnotherWorkshop()
+        {
+            var root = new GameObject("M08 nested workshop opening");
+            var values = new Dictionary<string, int>();
+            SeedVerifiedM07(values);
+            var read = Reader(values);
+            M08WorkshopOrderHost host = null;
+            bool attempted = false;
+            bool nestedOpened = false;
+            try
+            {
+                host = new M08WorkshopOrderHost(root.transform, key =>
+                {
+                    if (!attempted)
+                    {
+                        attempted = true;
+                        nestedOpened = host.TryOpen();
+                    }
+                    return read(key);
+                }, (key, value) => values[key] = value);
+                Assert.That(host.TryOpen(), Is.True);
+                Assert.That(attempted, Is.True);
+                Assert.That(nestedOpened, Is.False);
+                Assert.That(root.transform.childCount, Is.EqualTo(1));
+                CompleteWinch(host.ActiveView);
+                host.ActiveView.FinishButton.onClick.Invoke();
+                Assert.That(host.IsCompleted, Is.True);
+                Assert.That(host.ActiveView, Is.Null);
+            }
+            finally
+            {
+                host?.Dispose();
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void FactReaderCannotPublishWorkshopAfterRetirementOrVoyageReplacement(bool retire)
+        {
+            var root = new GameObject("M08 stale workshop opening");
+            var values = new Dictionary<string, int>();
+            SeedVerifiedM07(values);
+            var read = Reader(values);
+            M08WorkshopOrderHost host = null;
+            bool first = true;
+            try
+            {
+                host = new M08WorkshopOrderHost(root.transform, key =>
+                {
+                    if (first && key == M08WorkshopDepositFacts.CompletedKey)
+                    {
+                        first = false;
+                        if (retire) host.Dispose();
+                        else
+                        {
+                            Assert.That(ReturnOpeningContinuation.TryResetPreviousOutboundFacts(
+                                (k, v) => values[k] = v), Is.True);
+                            SeedVerifiedM07(values);
+                        }
+                    }
+                    return read(key);
+                }, (key, value) => values[key] = value);
+                Assert.That(host.TryOpen(), Is.False);
+                Assert.That(first, Is.False);
+                Assert.That(host.ActiveView, Is.Null);
+                Assert.That(root.transform.childCount, Is.Zero);
+                Assert.That(host.IsCompleted, Is.False);
+                if (!retire) Assert.That(host.TryOpen(), Is.True);
+            }
+            finally
+            {
+                host?.Dispose();
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
+        public void InterruptedFactReaderReleasesWorkshopOpeningReservation()
+        {
+            var root = new GameObject("M08 interrupted workshop opening");
+            var values = new Dictionary<string, int>();
+            SeedVerifiedM07(values);
+            var read = Reader(values);
+            M08WorkshopOrderHost host = null;
+            bool first = true;
+            try
+            {
+                host = new M08WorkshopOrderHost(root.transform, key =>
+                {
+                    if (first)
+                    {
+                        first = false;
+                        throw new InvalidOperationException("Interrupted workshop facts");
+                    }
+                    return read(key);
+                }, (key, value) => values[key] = value);
+                Assert.Throws<InvalidOperationException>(() => host.TryOpen());
+                Assert.That(host.ActiveView, Is.Null);
+                Assert.That(root.transform.childCount, Is.Zero);
+                Assert.That(host.TryOpen(), Is.True);
+                Assert.That(root.transform.childCount, Is.EqualTo(1));
+            }
+            finally
+            {
+                host?.Dispose();
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
         public void DestroyedParentFailsClosedOnTryOpenWithoutThrowing()
         {
             var root = new GameObject("M08 workshop host parent destroy");
