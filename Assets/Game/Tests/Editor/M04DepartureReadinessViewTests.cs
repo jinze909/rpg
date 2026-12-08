@@ -347,6 +347,48 @@ namespace Rpg.Tests.Editor
 
 
         [Test]
+        public void ReadyAndBlockedReadinessShowOneLanguageForInspectedDockResources()
+        {
+            void Check(M03VoyageChoice route, string hull, string zhHull, string enHull, bool stamped, bool flag)
+            {
+                foreach (bool ready in new[] { false, true })
+                {
+                    var manifest = new M04DepartureManifest(route, hull, "阿鸢 / A Yuan",
+                        3, "浅水驳船 / Shallow tender", ready, 18, 13,
+                        "赤盐外港接应人 / Red Salt landing contact", stamped, flag);
+                    Assert.That(manifest.Check().Length == 0, Is.EqualTo(ready));
+                    string en = M04DepartureReadinessCopy.Describe(manifest, false);
+                    string zh = M04DepartureReadinessCopy.Describe(manifest, true);
+                    Assert.That(en, Does.Contain("Vessel: " + enHull).And.Contain("A Yuan")
+                        .And.Contain("Shallow tender").And.Contain("Red Salt landing contact")
+                        .And.Not.Contain(zhHull).And.Not.Contain("阿鸢").And.Not.Contain(" / "));
+                    Assert.That(zh, Does.Contain("船只：" + zhHull).And.Contain("阿鸢")
+                        .And.Contain("浅水驳船").And.Contain("赤盐外港接应人")
+                        .And.Not.Contain(enHull).And.Not.Contain("A Yuan").And.Not.Contain(" / "));
+                    Assert.That(manifest.ActualHull, Is.EqualTo(hull));
+                    Assert.That(manifest.DepartureConfirmed, Is.False);
+                }
+            }
+
+            Check(M03VoyageChoice.HanQiaoOfficial, "韩峤官船 / Han Qiao's official vessel",
+                "韩峤官船", "Han Qiao's official vessel", true, false);
+            Check(M03VoyageChoice.LuJunEscort, "陆钧护航船 / Lu Jun's escort",
+                "陆钧护航船", "Lu Jun's escort", false, true);
+            Check(M03VoyageChoice.QiQueMerchant, "祁雀民船 / Qi Que's merchant vessel",
+                "祁雀民船", "Qi Que's merchant vessel", false, false);
+            Check(M03VoyageChoice.MixedWithOfficial, "韩峤官船 / Han Qiao's official vessel",
+                "韩峤官船", "Han Qiao's official vessel", true, false);
+            Check(M03VoyageChoice.MixedWithCivilian, "祁雀民船 / Qi Que's merchant vessel",
+                "祁雀民船", "Qi Que's merchant vessel", false, false);
+
+            var custom = new M04DepartureManifest(M03VoyageChoice.HanQiaoOfficial,
+                "Boat A / Boat B", "Pilot A / Pilot B", 3, "Tender A / Tender B",
+                true, 18, 13, "Receiver A / Receiver B", true, false);
+            Assert.That(M04DepartureReadinessCopy.Describe(custom, false), Does.Contain("Boat A / Boat B"));
+            Assert.That(M04DepartureReadinessCopy.Describe(custom, true), Does.Contain("Pilot A / Pilot B"));
+        }
+
+        [Test]
         public void ReadinessShowsActualDraftAndOnlyTheChosenRoutesVerifiedAuthorization()
         {
             M04DepartureManifest ReadyOn(M03VoyageChoice route, bool stamp, bool flag)
