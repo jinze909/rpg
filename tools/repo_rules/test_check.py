@@ -1,0 +1,195 @@
+"""Regression tests for tools/repo_rules/check.py: each rule fails on a seeded violation."""
+import os
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import check  # noqa: E402
+
+GUID_A = "a" * 32
+GUID_B = "b" * 32
+
+
+def meta(guid):
+    return f"fileFormatVersion: 2\nguid: {guid}\n"
+
+
+class Repo(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self.tmp.name)
+        self.git("init", "-q")
+        self.git("config", "user.email", "t@example.invalid")
+        self.git("config", "user.name", "t")
+        self.old_root = check.ROOT
+        check.ROOT = self.root
+
+    def tearDown(self):
+        check.ROOT = self.old_root
+        self.tmp.cleanup()
+
+    def git(self, *args):
+        return subprocess.run(["git", *args], cwd=self.root, check=True,
+                              capture_output=True, text=True).stdout
+
+    def write(self, rel, text):
+        p = self.root / rel
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(text, encoding="utf-8")
+        self.git("add", "-f", rel)
+
+    def asset(self, rel, text="x", guid=GUID_A, folder_guids=True):
+        self.write(rel, text)
+        self.write(rel + ".meta", meta(guid))
+        if folder_guids:
+            d = os.path.dirname(rel)
+            n = 0
+            while d and d != "Assets":
+                n += 1
+                if not (self.root / (d + ".meta")).exists():
+                    self.write(d + ".meta", meta(f"{n:032x}"))
+                d = os.path.dirname(d)
+
+
+class MetaAndGuid(Repo):
+    def test_clean_asset_passes(self):
+        self.asset("Assets/Game/A.cs")
+        self.assertEqual(check.check_meta(), [])
+        self.assertEqual(check.check_guid_unique(), [])
+
+    def test_missing_meta(self):
+        self.write("Assets/Game.meta", meta("1" * 32))
+        self.write("Assets/Game/A.cs", "x")
+        self.assertTrue(any("missing Assets/Game/A.cs.meta" in v for v in check.check_meta()))
+
+    def test_missing_folder_meta_and_orphan(self):
+        self.write("Assets/Game/A.cs", "x")
+        self.write("Assets/Game/A.cs.meta", meta(GUID_A))
+        self.write("Assets/Game/Gone.png.meta", meta(GUID_B))
+        found = check.check_meta()
+        self.assertTrue(any("folder meta Assets/Game.meta" in v for v in found))
+        self.assertTrue(any("orphan Assets/Game/Gone.png.meta" in v for v in found))
+
+    def test_duplicate_guid(self):
+        self.asset("Assets/Game/A.cs", guid=GUID_A)
+        self.asset("Assets/Game/B.cs", guid=GUID_A)
+        self.assertTrue(any("duplicates" in v for v in check.check_guid_unique()))
+
+    def test_guid_change_against_base(self):
+        self.asset("Assets/Game/A.cs", guid=GUID_A)
+        self.git("commit", "-qm", "base")
+        self.write("Assets/Game/A.cs.meta", meta(GUID_B))
+        self.assertTrue(any("changed GUID" in v for v in check.check_guid_stable("HEAD")))
+
+    def test_rename_keeping_guid_passes(self):
+        self.asset("Assets/Game/A.cs", text="content " * 20, guid=GUID_A)
+        self.git("commit", "-qm", "base")
+        self.git("mv", "Assets/Game/A.cs", "Assets/Game/B.cs")
+        self.git("mv", "Assets/Game/A.cs.meta", "Assets/Game/B.cs.meta")
+        self.assertEqual(check.check_guid_stable("HEAD"), [])
+
+
+class Architecture(Repo):
+    def test_ui_toolkit_rejected(self):
+        self.asset("Assets/Game/Runtime/UI/Menu.cs", "using UnityEngine.UIElements;\nclass M {}")
+        self.asset("Assets/Game/Runtime/UI/Menu.uxml", "<ui/>", guid=GUID_B)
+        self.assertEqual(len(check.check_ugui_only()), 2)
+
+    def test_ui_toolkit_in_comment_ignored(self):
+        self.asset("Assets/Game/Runtime/UI/Menu.cs", "// not UnityEngine.UIElements\nclass M {}")
+        self.assertEqual(check.check_ugui_only(), [])
+
+    def test_legacy_input_rejected(self):
+        self.asset("Assets/Game/Runtime/World/Walk.cs", "if (Input.GetKeyDown(KeyCode.Space)) {}")
+        self.assertEqual(len(check.check_input_owner()), 1)
+
+    def test_input_system_allowed(self):
+        self.asset("Assets/Game/Runtime/World/Walk.cs", "var v = RpgInputAdapter.Move; actions.Input.Enable();")
+        self.assertEqual(check.check_input_owner(), [])
+
+    def test_playerprefs_outside_allowlist(self):
+        self.asset("Assets/Game/Runtime/Story/Quest.cs", 'PlayerPrefs.SetInt("rpg.story.q.v1", 1);')
+        self.assertEqual(len(check.check_playerprefs()), 1)
+
+    def test_playerprefs_allowlisted(self):
+        self.asset("Assets/Game/Runtime/Core/Audio/RpgAudioBus.cs", "PlayerPrefs.Save();")
+        self.assertEqual(check.check_playerprefs(), [])
+
+    def test_save_key_namespace(self):
+        self.asset("Assets/Game/Runtime/A.cs", 'const string K = "rpg.misc.thing.v1"; const string J = "rpg.story";')
+        self.assertEqual(len(check.check_save_keys()), 2)
+        self.asset("Assets/Game/Runtime/B.cs", 'const string K = "rpg.world.thing.v1";', guid=GUID_B)
+        self.assertEqual(len(check.check_save_keys()), 2)
+
+    def test_banned_font(self):
+        self.asset("Assets/Game/Resources/Fonts/ZCOOLQingKeHuangYou.ttf", "bin")
+        self.assertEqual(len(check.check_fonts()), 1)
+
+    def test_version_pin_mismatch(self):
+        self.write("ProjectSettings/ProjectVersion.txt", "m_EditorVersion: 6000.6.8f1\n")
+        self.write(".github/workflows/ci.yml", "engine: 6000.6.8f1\nold: 6000.5.1f1\n")
+        self.write("tools/test_x.py", "v = '6000.1.0f1'")
+        found = check.check_version_pins()
+        self.assertEqual(found, ["version: .github/workflows/ci.yml pins Unity 6000.5.1f1, ProjectVersion.txt is 6000.6.8f1"])
+
+
+class Localization(Repo):
+    def tables(self, zh_ids):
+        loc = "Assets/Game/Resources/Localization/"
+        self.write(loc + "RpgUI-Shared.asset", "  - m_Id: 1\n    m_Key: a.b\n  - m_Id: 2\n    m_Key: diagnostic.fallback\n")
+        self.write(loc + "RpgUI-en.asset", "  - m_Id: 1\n  - m_Id: 2\n")
+        self.write(loc + "RpgUI-zh-Hans.asset", "".join(f"  - m_Id: {i}\n" for i in zh_ids))
+
+    def test_complete_with_english_only_exemption(self):
+        self.tables([1])
+        self.assertEqual(check.check_localization(), [])
+
+    def test_missing_translation_and_stray_id(self):
+        self.tables([9])
+        found = check.check_localization()
+        self.assertIn("loc: RpgUI-zh-Hans.asset missing a.b", found)
+        self.assertIn("loc: RpgUI-zh-Hans.asset has id 9 not in RpgUI-Shared", found)
+
+
+class TextRules(Repo):
+    def test_superseded_narrative(self):
+        self.write("docs/narrative/SCENE_SCRIPT_P0_M00.md", "old")
+        self.assertEqual(len(check.check_superseded()), 1)
+
+    def test_agent_roster_and_frontmatter(self):
+        self.write("production/team.md", "| 层级 | 角色 |\n| --- | --- |\n| 总监 | producer | x |\n| 负责人 | qa-lead | y |\n")
+        self.write(".claude/agents/producer.md", "---\nname: producer\ndescription: d\n---\nbody\n")
+        self.write(".claude/agents/qa-lead.md", "---\nname: qa\ndescription: d\n---\n")
+        self.write(".claude/agents/extra.md", "---\nname: extra\ndescription: d\n---\n")
+        found = "\n".join(check.check_agents_and_skills())
+        self.assertIn("qa-lead.md frontmatter name", found)
+        self.assertIn("extra.md is not in production/team.md", found)
+
+    def test_skill_frontmatter(self):
+        self.write(".claude/skills/dev-story/SKILL.md", "---\nname: other\n---\n")
+        self.assertEqual(len(check.check_agents_and_skills()), 1)
+
+    def test_budget(self):
+        self.write("AGENTS.md", "x" * (check.ROOT_INSTRUCTION_BUDGET["AGENTS.md"] + 1))
+        self.write("CLAUDE.md", "@AGENTS.md\nmore")
+        self.assertEqual(len(check.check_budget()), 2)
+
+    def test_links_and_cjk_anchors(self):
+        self.write("docs/a.md", "## 合入 dev 的方式（2026-12-07）\n## Repeat\n## Repeat\n")
+        self.write("README.md", "[ok](docs/a.md#合入-dev-的方式2026-12-07) [dup](docs/a.md#repeat-1) "
+                                "[web](https://example.com) `[code](nope.md)`\n")
+        self.assertEqual(check.check_links(), [])
+        self.write("B.md", "[gone](docs/missing.md) [bad](docs/a.md#nope)\n")
+        self.assertEqual(len(check.check_links()), 2)
+
+
+class LiveTree(unittest.TestCase):
+    def test_repository_passes_all_rules(self):
+        self.assertEqual(check.main([]), 0)
+
+
+if __name__ == "__main__":
+    unittest.main()
