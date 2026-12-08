@@ -129,9 +129,10 @@ namespace Rpg.Tests.Editor
                             Is.LessThanOrEqualTo(AnchorBounds(toast, logicalSize).yMin));
                         Assert.That(AnchorBounds(toast, logicalSize).yMax,
                             Is.LessThanOrEqualTo(AnchorBounds(saveNotice, logicalSize).yMin));
-                        foreach (var panel in new[] { recon, weather })
-                            foreach (UnityEngine.UI.Text label in panel.GetComponentsInChildren<UnityEngine.UI.Text>())
-                                Assert.That(label.fontSize * scale, Is.GreaterThanOrEqualTo(11f), label.name);
+                        foreach (UnityEngine.UI.Text label in recon.GetComponentsInChildren<UnityEngine.UI.Text>())
+                            Assert.That(label.fontSize * scale, Is.GreaterThanOrEqualTo(11f), label.name);
+                        foreach (UnityEngine.UI.Text label in weather.GetComponentsInChildren<UnityEngine.UI.Text>())
+                            Assert.That(label.fontSize * scale, Is.GreaterThanOrEqualTo(12f), label.name);
                         Assert.That(reconBounds.width, Is.EqualTo(1120f));
                         Canvas.ForceUpdateCanvases();
                         var pings = recon.GetComponentsInChildren<UnityEngine.UI.Text>().Single(label => label.name == "PingsLabel");
@@ -158,6 +159,29 @@ namespace Rpg.Tests.Editor
 
                     if (screen.Name == "4x3" || screen.Name == "21x9" || screen.Name == "portrait")
                         CaptureLowerHud(panels, screen.Name, screen.Width, screen.Height, scale);
+                }
+
+                // Exercise the longer advisory and risk labels, not only the default
+                // clear-weather sample. Use the same native-size camera evidence.
+                string previousLanguage = RpgUiLocalization.Language;
+                try
+                {
+                    var atmosphere = ctrl.Bootstrapper.Driver.Facade.Atmosphere;
+                    foreach (string language in new[] { RpgUiLocalization.Chinese, RpgUiLocalization.English })
+                    {
+                        RpgUiLocalization.SetLanguage(language);
+                        foreach (var kind in new[] { RpgMapWeatherKind.GaleStorm, RpgMapWeatherKind.MistFog })
+                        {
+                            atmosphere.SetWeather(RpgWorldMapId.RedSaltHarbor, kind);
+                            ctrl.ProcessInputFrame(new RpgMapInputFrame(), 0.25f);
+                            ctrl.LayoutBottomHudForViewportAspect(320f / 800f);
+                            CaptureLowerHud(panels, "portrait-weather-" + language + "-" + kind, 320, 800, 0.25f);
+                        }
+                    }
+                }
+                finally
+                {
+                    RpgUiLocalization.SetLanguage(previousLanguage);
                 }
             }
             finally
@@ -207,6 +231,26 @@ namespace Rpg.Tests.Editor
                 }
                 Canvas.ForceUpdateCanvases();
                 camera.Render();
+                if (width == 320 && height == 800)
+                {
+                    var weather = panels.Single(panel => panel.name == "WeatherAdvisoryCard");
+                    foreach (var label in weather.GetComponentsInChildren<Text>())
+                    {
+                        Assert.That(label.fontSize * scale, Is.GreaterThanOrEqualTo(12f), label.name);
+                        Assert.That(label.text, Is.Not.Empty, label.name);
+                        Assert.That(label.preferredHeight, Is.LessThanOrEqualTo(label.rectTransform.rect.height + 1f),
+                            label.name + ": " + label.text);
+                        var settings = label.GetGenerationSettings(label.rectTransform.rect.size);
+                        settings.verticalOverflow = VerticalWrapMode.Overflow;
+                        using (var unclipped = new TextGenerator())
+                        {
+                            Assert.IsTrue(unclipped.Populate(label.text, settings), label.name);
+                            Assert.Greater(label.cachedTextGenerator.characterCountVisible, 0, label.name);
+                            Assert.AreEqual(unclipped.characterCountVisible, label.cachedTextGenerator.characterCountVisible,
+                                label.name + " clipped: " + label.text);
+                        }
+                    }
+                }
                 RenderTexture.active = target;
                 frame.ReadPixels(new Rect(0, 0, width, height), 0, 0);
                 frame.Apply();

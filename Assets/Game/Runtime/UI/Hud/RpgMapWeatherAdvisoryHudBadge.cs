@@ -122,12 +122,14 @@ namespace Rpg.Runtime
 
         internal void LayoutForBottomHud(bool portrait, float bottom)
         {
-            Vector2 size = portrait ? new Vector2(1120f, 264f) : new Vector2(440f, 118f);
+            Vector2 size = portrait ? new Vector2(1120f, 320f) : new Vector2(440f, 118f);
             Vector2 position = new Vector2(-16f, bottom);
             if (_cardRect.sizeDelta != size) _cardRect.sizeDelta = size;
             if (_cardRect.anchoredPosition != position) _cardRect.anchoredPosition = position;
 
-            int fontSize = portrait ? 44 : 14;
+            // At 320x800 the 1280-wide Expand canvas scales by 0.25.
+            // Keep all advisory labels at least 12 physical pixels in that viewport.
+            int fontSize = portrait ? 48 : 14;
             if (_advisoryText.fontSize == fontSize)
                 return;
 
@@ -136,7 +138,8 @@ namespace Rpg.Runtime
             _ambientForecastText.fontSize = fontSize;
             // Reserve enough width for “Stealth window”; the advisory can wrap.
             var pill = _riskPillImage.rectTransform;
-            pill.anchorMax = new Vector2(portrait ? 0.33f : 0.24f, 0.91f);
+            pill.anchorMin = new Vector2(0.03f, portrait ? 0.55f : 0.62f);
+            pill.anchorMax = new Vector2(portrait ? 0.33f : 0.24f, portrait ? 0.96f : 0.91f);
             _advisoryText.rectTransform.anchorMin = new Vector2(portrait ? 0.35f : 0.26f, 0.44f);
         }
 
