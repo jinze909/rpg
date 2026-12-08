@@ -19,8 +19,10 @@ namespace Rpg.Tests.Editor
             {
                 var host = new GameObject("ReconReadable_" + spec.MapId);
                 var ctrl = host.AddComponent<RpgMapPlayModeController>();
+                string previousLanguage = RpgUiLocalization.Language;
                 try
                 {
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                     ctrl.Initialize(overrideMap: spec.MapId,
                         saveStorage: new RpgMapInMemorySaveSlotStorage(),
                         overrideTileSlices: new Sprite[] { null });
@@ -89,6 +91,7 @@ namespace Rpg.Tests.Editor
                 }
                 finally
                 {
+                    RpgUiLocalization.SetLanguage(previousLanguage);
                     ctrl.Shutdown();
                     Object.DestroyImmediate(host);
                 }
@@ -115,8 +118,10 @@ namespace Rpg.Tests.Editor
             Assert.AreEqual(4, specs.Count);
             var host = new GameObject("FourRegionReconExactCooldown");
             var ctrl = host.AddComponent<RpgMapPlayModeController>();
+            string previousLanguage = RpgUiLocalization.Language;
             try
             {
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 ctrl.Initialize(
                     overrideMap: specs[0].MapId,
                     saveStorage: new RpgMapInMemorySaveSlotStorage(),
@@ -145,6 +150,7 @@ namespace Rpg.Tests.Editor
             }
             finally
             {
+                RpgUiLocalization.SetLanguage(previousLanguage);
                 ctrl.Shutdown();
                 Object.DestroyImmediate(host);
             }
@@ -157,8 +163,10 @@ namespace Rpg.Tests.Editor
             Assert.AreEqual(4, specs.Count);
             var host = new GameObject("FourRegionPlayModeReconCooldown");
             var ctrl = host.AddComponent<RpgMapPlayModeController>();
+            string previousLanguage = RpgUiLocalization.Language;
             try
             {
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 ctrl.Initialize(
                     overrideMap: specs[0].MapId,
                     saveStorage: new RpgMapInMemorySaveSlotStorage(),
@@ -204,6 +212,7 @@ namespace Rpg.Tests.Editor
             }
             finally
             {
+                RpgUiLocalization.SetLanguage(previousLanguage);
                 ctrl.Shutdown();
                 Object.DestroyImmediate(host);
             }
