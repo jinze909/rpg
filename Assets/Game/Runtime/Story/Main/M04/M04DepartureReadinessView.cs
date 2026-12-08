@@ -280,11 +280,11 @@ namespace Rpg.Runtime
                         : "The ship and the landing arrangements tally, line by line. You may confirm this plan and close the ledger.");
                 // Report only verified supplies from the manifest; never
                 // invent a named ship, pilot or landing contact from a route.
-                copy.Append(chinese ? "船只：" : "Vessel: ").Append(manifest.ActualHull);
-                copy.Append(chinese ? "；领航：" : "; pilot: ").AppendLine(manifest.ConfirmedPilot);
+                copy.Append(chinese ? "船只：" : "Vessel: ").Append(DisplayVerifiedResource(manifest.ActualHull, chinese));
+                copy.Append(chinese ? "；领航：" : "; pilot: ").AppendLine(DisplayVerifiedResource(manifest.ConfirmedPilot, chinese));
                 copy.Append(chinese ? "船员：" : "Crew: ").Append(manifest.AssignedCrew);
-                copy.Append(chinese ? "；接驳：" : "; tender: ").AppendLine(manifest.ShallowTender);
-                copy.Append(chinese ? "登岸接应：" : "Landing receiver: ").AppendLine(manifest.LandingReceiver);
+                copy.Append(chinese ? "；接驳：" : "; tender: ").AppendLine(DisplayVerifiedResource(manifest.ShallowTender, chinese));
+                copy.Append(chinese ? "登岸接应：" : "Landing receiver: ").AppendLine(DisplayVerifiedResource(manifest.LandingReceiver, chinese));
                 copy.AppendLine(chinese ? "吃水：已核查" : "Draft: checked");
                 // A chosen M03 route does not grant a permit by itself.
                 // Show only authorization actually verified for this vessel.
@@ -316,17 +316,35 @@ namespace Rpg.Runtime
             {
                 copy.AppendLine(chinese ? "已经核实的准备：" : "Verified so far:");
                 if (!string.IsNullOrWhiteSpace(manifest.ActualHull))
-                    copy.Append(chinese ? "船只：" : "Vessel: ").AppendLine(manifest.ActualHull);
+                    copy.Append(chinese ? "船只：" : "Vessel: ").AppendLine(DisplayVerifiedResource(manifest.ActualHull, chinese));
                 if (!string.IsNullOrWhiteSpace(manifest.ConfirmedPilot))
-                    copy.Append(chinese ? "领航：" : "Pilot: ").AppendLine(manifest.ConfirmedPilot);
+                    copy.Append(chinese ? "领航：" : "Pilot: ").AppendLine(DisplayVerifiedResource(manifest.ConfirmedPilot, chinese));
                 if (manifest.AssignedCrew > 0)
                     copy.Append(chinese ? "船员：" : "Crew: ").AppendLine(manifest.AssignedCrew.ToString());
                 if (!string.IsNullOrWhiteSpace(manifest.ShallowTender))
-                    copy.Append(chinese ? "接驳：" : "Tender: ").AppendLine(manifest.ShallowTender);
+                    copy.Append(chinese ? "接驳：" : "Tender: ").AppendLine(DisplayVerifiedResource(manifest.ShallowTender, chinese));
                 if (!string.IsNullOrWhiteSpace(manifest.LandingReceiver))
-                    copy.Append(chinese ? "登岸接应：" : "Landing receiver: ").AppendLine(manifest.LandingReceiver);
+                    copy.Append(chinese ? "登岸接应：" : "Landing receiver: ").AppendLine(DisplayVerifiedResource(manifest.LandingReceiver, chinese));
             }
             return copy.ToString();
+        }
+
+        // Dock inspection stores bilingual names as stable evidence. Choose the
+        // visible label without rewriting the manifest or splitting arbitrary text.
+        private static string DisplayVerifiedResource(string value, bool chinese)
+        {
+            switch (value)
+            {
+                case M04DockVerification.OfficialHullManifestLabel:
+                case M04DockVerification.EscortHullManifestLabel:
+                case M04DockVerification.MerchantHullManifestLabel:
+                case M04DockVerification.PilotManifestLabel:
+                case M04DockVerification.TenderManifestLabel:
+                case M04DockVerification.ReceiverManifestLabel:
+                    int separator = value.IndexOf(" / ", StringComparison.Ordinal);
+                    return chinese ? value.Substring(0, separator) : value.Substring(separator + 3);
+                default: return value;
+            }
         }
 
         public static string BlockerText(M04DepartureBlocker issue, bool chinese)
