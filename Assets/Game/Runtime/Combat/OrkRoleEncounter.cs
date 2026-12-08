@@ -313,7 +313,8 @@ namespace Rpg.Runtime
             }
 
             StartCoroutine(Present(party.Beast, party.Members[resolvedTarget],
-                (resolved, resolvedTarget, wasInterrupted), resolved == Threat.Gather));
+                (resolved, resolvedTarget, wasInterrupted), resolved == Threat.Gather,
+                coveredStrike: wasCovered));
 
             pendingThreat = resolved == Threat.Lunge ? Threat.Howl : Threat.Lunge;
             targetIndex = resolved == Threat.Gather
@@ -581,6 +582,10 @@ namespace Rpg.Runtime
                 {
                     interrupted = true;
                     party.Beast.Variables.Set("rpg.combat.role-exposed", 1);
+                    // ORK accepted the native action and the threat is now
+                    // cancelled: flash the counter on the staggered beast.
+                    if (beastRenderer != null)
+                        RpgEchoWellBattleEffects.PlayInterruptCounter(beastRenderer.bounds.center);
                     SetExchange(index == 1
                             ? "铃声引偏猛扑！借声兽露出了破绽。" : "湿布压住回声！嚎叫被打断。",
                         index == 1
@@ -685,10 +690,12 @@ namespace Rpg.Runtime
             lastExchange = RpgUiLocalization.Language == RpgUiLocalization.Chinese ? zh : en;
 
         private IEnumerator Present(Combatant actor, Combatant target,
-            (Threat Kind, int TargetIndex, bool Interrupted)? enemyAction, bool utility, bool exposedStrike = false)
+            (Threat Kind, int TargetIndex, bool Interrupted)? enemyAction, bool utility, bool exposedStrike = false,
+            bool coveredStrike = false)
         {
             bool enemy = enemyAction.HasValue;
             bool interruptedAction = enemyAction?.Interrupted ?? false;
+            var enemyEffect = RpgEchoWellBattleEffects.EnemyActionEffect.None;
             presentationCount++;
             if (enemyAction is { } action)
             {
@@ -697,6 +704,13 @@ namespace Rpg.Runtime
                 ActiveEnemyAction = action;
                 performingBeastPose = interruptedAction ? art.BeastStagger
                     : action.Kind == Threat.Lunge ? art.BeastLunge : art.BeastWindup;
+                enemyEffect = RpgEchoWellBattleEffects.ResolveEnemyActionEffect(
+                    action.Kind, interruptedAction, coveredStrike);
+                // Gather is a charge-up, not a landing: show it with the
+                // windup pose, rooted at the beast's feet.
+                if (enemyEffect == RpgEchoWellBattleEffects.EnemyActionEffect.FocusCharge &&
+                    !ending && actor?.GameObject != null)
+                    RpgEchoWellBattleEffects.PlayGatherCharge(actor.GameObject.transform.position);
             }
             try
             {
@@ -733,6 +747,18 @@ namespace Rpg.Runtime
                             RpgLiveCombatBladeSlashAndHitFlashOverhaul.TriggerBladeSlash(
                                 struckRenderer.bounds.center, slashStyle, struckRenderer);
                     }
+                    if (hasTarget && exposedStrike && !enemy && beastRenderer != null)
+                        RpgEchoWellBattleEffects.PlayExposedPunish(beastRenderer.bounds.center);
+                    if (hasTarget && enemyEffect == RpgEchoWellBattleEffects.EnemyActionEffect.ShieldBlock)
+                    {
+                        // Cover always guards from the vanguard's slot.
+                        Transform guard = party.Members.Count > 0 ? FindVisual(party.Members[0]) : null;
+                        if (guard != null && guard.TryGetComponent<SpriteRenderer>(out var guardRenderer))
+                            RpgEchoWellBattleEffects.PlayCoveredHit(guardRenderer.bounds.center);
+                    }
+                    if (hasTarget && enemyEffect == RpgEchoWellBattleEffects.EnemyActionEffect.SonicShockwave &&
+                        beastRenderer != null)
+                        RpgEchoWellBattleEffects.PlayHowlShockwave(beastRenderer.bounds.center);
                     if (!utility)
                         SetExchange(interruptedAction ? "袭击已被打断，小队毫发无伤。" : enemy ? "借声兽的袭击落下了！" : "攻击命中，继续寻找下一次配合。",
                             interruptedAction ? "Interrupted. The party takes no damage." : enemy ? "The beast strikes!" : "Hit! Prepare the next combination.");
@@ -785,6 +811,7 @@ namespace Rpg.Runtime
         private void OnDestroy()
         {
             RpgBattleActionBannerDirector.Instance?.DismissRoleAction(view?.Canvas);
+            RpgEchoWellBattleEffects.StopAll();
             aftermath?.Dispose();
             // Restore the owning camera before another scene uses its live
             // pixel-perfect framing; do not resurrect destroyed scene objects.
