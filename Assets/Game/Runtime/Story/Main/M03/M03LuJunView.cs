@@ -300,6 +300,13 @@ namespace Rpg.Runtime
                     informantButton.gameObject.activeSelf
                         ? new Vector2(210f, -238f) : new Vector2(0f, -238f);
             }
+            if (pager != null)
+            {
+                pager.Sync();
+                // The answer buttons are held by the pager until the final
+                // page. Do not leave an empty backing over the live camp.
+                choicePanel.gameObject.SetActive(!pager.HasMorePages && options.Length > 0 && !delivered);
+            }
             if (!delivered)
                 RpgInputAdapter.KeepDialogFocus(canvasObject.transform, PreferredFocusTarget);
         }

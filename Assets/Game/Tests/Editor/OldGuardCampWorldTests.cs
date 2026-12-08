@@ -318,6 +318,10 @@ namespace Rpg.Tests.Editor
                     AssertCastInFreeBand(world, rollCall, box, nameplate, column, "roll call beat " + beat);
                 }
                 Assert.That(view.Encounter.Stage, Is.EqualTo(M03LuJunStage.ChoosingOpening));
+                Assert.That(view.Pager.HasMorePages, Is.True, "The opening exchange spans multiple pages.");
+                Assert.That(authored.Find("M03 Lu Jun choice panel").gameObject.activeSelf, Is.False);
+                EchoWellSmokeHost.CaptureStoryCanvas(canvas, "m03-lu-jun-on-location-reading");
+                ReadToVisibleChoices(view, authored);
                 AssertAnswersInColumn(authored, box, column, view, 3);
                 AssertCastInFreeBand(world, rollCall, box, nameplate, column, "opening question");
                 AssertTextInBox(authored, box, view);
@@ -326,6 +330,7 @@ namespace Rpg.Tests.Editor
                 // The beat with the most answers: the voyage terms.
                 view.GetChoiceButton((int)M03LuJunOpening.NeedAShip).onClick.Invoke();
                 Assert.That(view.Encounter.Stage, Is.EqualTo(M03LuJunStage.ChoosingVoyage));
+                ReadToVisibleChoices(view, authored);
                 AssertAnswersInColumn(authored, box, column, view, MaxChoices);
                 AssertCastInFreeBand(world, rollCall, box, nameplate, column, "voyage terms");
                 AssertTextInBox(authored, box, view);
@@ -493,6 +498,25 @@ namespace Rpg.Tests.Editor
             {
                 camera.ResetAspect();
             }
+        }
+
+        private static void ReadToVisibleChoices(M03LuJunView view, RectTransform authored)
+        {
+            var panel = authored.Find("M03 Lu Jun choice panel").gameObject;
+            var pager = view.Pager;
+            int pageLimit = pager.PageCount;
+            for (int i = 0; i < pageLimit && pager.HasMorePages; i++)
+            {
+                pager.RevealPage();
+                Assert.That(panel.activeSelf, Is.False, "No empty choice backing while reading.");
+                Assert.That(pager.ChoiceAlpha, Is.Zero);
+                Assert.That(pager.NextButton.gameObject.activeInHierarchy, Is.True);
+                pager.NextButton.onClick.Invoke();
+            }
+            pager.RevealPage();
+            Assert.That(pager.HasMorePages, Is.False);
+            Assert.That(panel.activeSelf, Is.True, "The backing returns with the actual answers.");
+            Assert.That(pager.ChoiceAlpha, Is.EqualTo(1f));
         }
 
         private static void AssertAnswersInColumn(RectTransform authored, Rect box, Rect column,
