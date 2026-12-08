@@ -180,7 +180,7 @@ namespace Rpg.Tests.Editor
                     var rows = canvas.transform.Find("AtlasModalBox/RegionRows");
                     var facade = boot.Driver.Facade;
                     float minutes = facade.Atmosphere.TimeOfDayMinutes;
-                    var landscapeBefore = CaptureAtlasFrame(canvas, null);
+                    var landscapeBefore = CaptureAtlasFrame(canvas, "map-atlas-landscape-before-portrait-roundtrip");
                     CaptureAtlasFrame(canvas, "map-atlas-320x800-echo-well-before", 320, 800);
                     panel.LayoutForViewportAspect(320f / 800f);
                     CaptureAtlasFrame(canvas, "map-atlas-320x800-echo-well-after", 320, 800, true);
@@ -213,7 +213,8 @@ namespace Rpg.Tests.Editor
                     Assert.AreEqual(RpgWorldMapId.EchoWell, facade.CurrentMapId);
                     Assert.AreEqual(minutes, facade.Atmosphere.TimeOfDayMinutes);
                     panel.LayoutForViewportAspect(960f / 540f);
-                    CollectionAssert.AreEqual(landscapeBefore, CaptureAtlasFrame(canvas, null));
+                    var landscapeAfter = CaptureAtlasFrame(canvas, "map-atlas-landscape-after-portrait-roundtrip");
+                    CollectionAssert.AreEqual(landscapeBefore, landscapeAfter);
                     panel.LayoutForViewportAspect(320f / 800f);
                     rows.Find("RegionRow_RedSaltHarbor/TravelButton").GetComponent<UnityEngine.UI.Button>().onClick.Invoke();
                     Assert.AreEqual(RpgWorldMapId.RedSaltHarbor, facade.CurrentMapId);
