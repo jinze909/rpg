@@ -1056,7 +1056,7 @@ namespace Rpg.Runtime
             }
         }
 
-        internal static Vector2 PortraitBattleCardLayout(float widthPixels, float heightPixels,
+        public static Vector2 PortraitBattleCardLayout(float widthPixels, float heightPixels,
             float upperBandPixels, float pixelsPerUiUnit, int rows, float minimumTopPixels = 64f)
         {
             var fallback = new Vector2(1f, 14f);
