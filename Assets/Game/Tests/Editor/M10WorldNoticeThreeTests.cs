@@ -85,6 +85,17 @@ namespace Rpg.Tests.Editor
                 var notice = flow.ActiveM10Host.ActiveWorldNoticeView;
                 Assert.That(notice, Is.Not.Null);
                 StringAssert.Contains("陆钧", notice.Notice.text);
+                foreach (string locale in new[] { RpgUiLocalization.English, RpgUiLocalization.Chinese })
+                {
+                    RpgUiLocalization.SetLanguage(locale);
+                    Assert.That(notice.Heading.text, Is.EqualTo(RpgUiLocalization.Get("m10.notice.heading", locale)));
+                    Assert.That(notice.Notice.text, Is.EqualTo(RpgUiLocalization.Get("m10.notice.body", locale)));
+                    Assert.That(notice.AcknowledgeButton.GetComponentInChildren<UnityEngine.UI.Text>().text,
+                        Is.EqualTo(RpgUiLocalization.Get("m10.notice.acknowledge", locale)));
+                    Assert.That(notice.IsDelivered, Is.False);
+                    Assert.That(M10WorldNoticeThreeFacts.TryReadForCurrentArrival(read, out bool observedBeforeClick), Is.True);
+                    Assert.That(observedBeforeClick, Is.False);
+                }
 
                 // A hidden or interaction-locked notice must not persist acknowledgement.
                 var group = notice.Panel.gameObject.AddComponent<CanvasGroup>();
