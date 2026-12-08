@@ -338,6 +338,13 @@ namespace Rpg.Runtime
             }
         }
 
+        internal const string OfficialHullManifestLabel = "韩峤官船 / Han Qiao's official vessel";
+        internal const string EscortHullManifestLabel = "陆钧护航船 / Lu Jun's escort";
+        internal const string MerchantHullManifestLabel = "祁雀民船 / Qi Que's merchant vessel";
+        internal const string PilotManifestLabel = "阿鸢 / A Yuan";
+        internal const string TenderManifestLabel = "浅水驳船 / Shallow tender";
+        internal const string ReceiverManifestLabel = "赤盐外港接应人 / Red Salt landing contact";
+
         private void OpenReadiness()
         {
             // Verify the physical preparations in this visit. Route flags
@@ -346,15 +353,15 @@ namespace Rpg.Runtime
             if (ledger.sprite == null || !M02OfficialDockFacts.TryReadEffective(read, out bool registered))
                 return;
 
-            string vessel = official ? "韩峤官船 / Han Qiao's official vessel" :
-                route == M03VoyageChoice.LuJunEscort ? "陆钧护航船 / Lu Jun's escort" :
-                    "祁雀民船 / Qi Que's merchant vessel";
+            string vessel = official ? OfficialHullManifestLabel :
+                route == M03VoyageChoice.LuJunEscort ? EscortHullManifestLabel :
+                    MerchantHullManifestLabel;
             bool escortFlagAccepted = route == M03VoyageChoice.LuJunEscort;
             var manifest = new M04DepartureManifest(route,
-                hullVerified ? vessel : null, hullVerified ? "阿鸢 / A Yuan" : null,
-                hullVerified ? crew.Length : 0, tenderVerified ? "浅水驳船 / Shallow tender" : null,
+                hullVerified ? vessel : null, hullVerified ? PilotManifestLabel : null,
+                hullVerified ? crew.Length : 0, tenderVerified ? TenderManifestLabel : null,
                 hullVerified && tenderVerified, hullVerified ? Berths : 0, hullVerified ? Berths : 0,
-                tenderVerified ? "赤盐外港接应人 / Red Salt landing contact" : null,
+                tenderVerified ? ReceiverManifestLabel : null,
                 official && registered, escortFlagAccepted);
 
             readiness = new M04DepartureReadinessView(parent, manifest, confirm, ResumeWalking);
