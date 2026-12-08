@@ -608,7 +608,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(walk.TryArrive(), Is.True);
                 Assert.That(nightArrivals, Is.EqualTo(1));
                 Assert.That(M02HarborTown.TakePlace(walk, M02HarborPlace.QiQueWarehouse), Is.True);
-                AssertFraming(world, player, M02HarborTown.QiQueWarehouseSceneFocusDrop, 0f);
+                AssertFraming(world, player, M02HarborTown.QiQueWarehouseSceneFocusDrop, -1f);
                 Assert.That(world.WindowLightCount, Is.GreaterThan(0), "Qi Que's lamp is still burning.");
                 int finished = 0;
                 night = new M02QiQueNightView(root.transform, true, () => finished++, onLocation: true);
@@ -665,12 +665,22 @@ namespace Rpg.Tests.Editor
                     "m02-qi-que-night-on-location-portrait-en", 960, 2134);
                 // Isolate the real stage camera with its normal URP crop,
                 // rather than inferring native bars from the logical crop.
+                SpriteRenderer qiQueWarehouse = MapProp(world, "warehouse", 78, 14);
                 EchoWellSmokeHost.CaptureWorldWithNativePixelCrop(world,
-                    "m02-qi-que-night-native-fill-320x800", 320, 800, requirePictureAtVerticalEdges: true);
+                    "m02-qi-que-night-native-fill-320x800", 320, 800, requirePictureAtVerticalEdges: true,
+                    inspectRenderedCamera: rendered =>
+                    {
+                        AssertNativeFrameContains(rendered, qiQueWarehouse, player, qiQue);
+                        float projectedWidth = rendered.WorldToViewportPoint(qiQueWarehouse.bounds.max).x -
+                            rendered.WorldToViewportPoint(qiQueWarehouse.bounds.min).x;
+                        Assert.That(projectedWidth * 320f, Is.EqualTo(240f).Within(4f),
+                            "The 80-pixel facade needs a native 3x integer zoom plus side margin.");
+                    });
                 // Return to landscape in the same session to catch a stuck
                 // portrait profile after a display rotation or target change.
                 EchoWellSmokeHost.CaptureWorldWithNativePixelCrop(world,
-                    "m02-qi-que-night-native-landscape-640x360", 640, 360, requirePictureAtVerticalEdges: true);
+                    "m02-qi-que-night-native-landscape-640x360", 640, 360, requirePictureAtVerticalEdges: true,
+                    inspectRenderedCamera: rendered => AssertNativeFrameContains(rendered, qiQueWarehouse, player, qiQue));
 
                 night.LayoutForViewportAspect(16f / 9f);
                 box = AssertDarkPanel(authored, "M02 Qi Que dialogue box");
@@ -1133,6 +1143,20 @@ namespace Rpg.Tests.Editor
                 2f * RpgUiTheme.DialogueBorderWidth * Vector2.one;
             Vector2 centre = RpgUiTheme.ChoiceColumnPosition(count);
             return new Rect(centre - size * 0.5f, size);
+        }
+
+        private static void AssertNativeFrameContains(Camera camera, params SpriteRenderer[] sprites)
+        {
+            foreach (var sprite in sprites)
+            {
+                var min = camera.WorldToViewportPoint(sprite.bounds.min);
+                var max = camera.WorldToViewportPoint(sprite.bounds.max);
+                Assert.That(min.z, Is.GreaterThan(0f), sprite.name + " must be in front of the rendered camera.");
+                Assert.That(min.x, Is.GreaterThan(0.01f), sprite.name + " is clipped on the left.");
+                Assert.That(max.x, Is.LessThan(0.99f), sprite.name + " is clipped on the right.");
+                Assert.That(min.y, Is.GreaterThan(0.01f), sprite.name + " is clipped at the bottom.");
+                Assert.That(max.y, Is.LessThan(0.99f), sprite.name + " is clipped at the top.");
+            }
         }
 
         // Find an authored map prop by its stable sprite name and cell pivot.
