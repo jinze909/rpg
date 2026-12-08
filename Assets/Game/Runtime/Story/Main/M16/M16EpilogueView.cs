@@ -451,13 +451,26 @@ namespace Rpg.Runtime
                             return zh ? "镜湾寄来一封信。" : "A letter from Jingwan.";
                     }
                 case M16DeliveredLettersFlags.RC05ThirdSquad:
-                    return zh
-                        ? "钟岭山道，第三班来信，是托过路的船捎来的。\n" +
-                          "一页纸上挤着好几个名字，有的写得端正，有的只按了一个手印。\n" +
-                          "“都按说好的办了。盐和粮，也照约定走着。谢谢。”"
-                        : "From the Zhongling mountain road, a letter from the Third Squad, sent on with a passing boat.\n" +
-                          "Several names crowd one page: some written neatly, some just a thumbprint.\n" +
-                          "\"It all went as agreed. Salt and grain are moving the way we said. Thank you.\"";
+                    // RC05 records the chosen resolution, not a final census,
+                    // post-war location, or actual delivery of the M10 supplies.
+                    switch (session.ThirdSquadLetterResolution)
+                    {
+                        case RC05Resolution.CivilianPardon:
+                            return zh
+                                ? "第三班来信。\n“赦免的事说定了。谁下山、谁接受登记，还得逐个核实。矿营家属的粮食缺口，也要接着安排。”"
+                                : "A letter from the Third Squad.\n\"The pardon was agreed. Who came down and who accepted registration still need checking, one by one. Supplies for the miners' families still need arranging.\"";
+                        case RC05Resolution.EnlistUnderLuJun:
+                            return zh
+                                ? "郝烈来信。\n“第三班当初选了入陆钧麾下。回澜关之后各人的去向，还得按各自的实际选择核清。”"
+                                : "A letter from Hao Lie.\n\"The Third Squad chose to enlist under Lu Jun. Where each person went after Huilan Pass still needs checking against their own choices.\"";
+                        case RC05Resolution.ContinueSmuggling:
+                            return zh
+                                ? "第三班从山里捎来消息。\n“当初选的还是山道上的私运。盐粮后来走了多少、各家收到多少，得另算这笔账。”"
+                                : "Word from the Third Squad in the mountains.\n\"We chose to keep smuggling along the mountain road. How much salt and grain moved afterward, and what each family received, needs its own reckoning.\"";
+                        default:
+                            return zh ? "第三班捎来消息，后来的去向尚待核实。"
+                                      : "Word from the Third Squad; their later whereabouts remain unverified.";
+                    }
                 case M16DeliveredLettersFlags.ST02RiverLanterns:
                     switch (session.LanternLetterBidMode)
                     {
