@@ -175,10 +175,14 @@ namespace Rpg.Tests.Editor
                     RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                     StringAssert.Contains("his men fall back", view.Pager.FullText);
                     StringAssert.Contains("two tables brought out", view.Pager.FullText);
+                    StringAssert.Contains("Supervisor: \"Come back at first light.", view.Pager.FullText);
+                    StringAssert.DoesNotContain("Yi Lei", view.Pager.FullText);
                     CaptureRevealedPages(view, "m14-route-a-after-verification-en");
                     RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                     StringAssert.Contains("军械班退到", view.Pager.FullText);
                     StringAssert.Contains("搬来两张桌子", view.Pager.FullText);
+                    StringAssert.Contains("监察人：“天亮了再来。", view.Pager.FullText);
+                    StringAssert.DoesNotContain("伊蕾", view.Pager.FullText);
                     CaptureRevealedPages(view, "m14-route-a-after-verification-zh");
                 }
                 finally { RpgUiLocalization.SetLanguage(entryLanguage); }
@@ -362,7 +366,12 @@ namespace Rpg.Tests.Editor
                     view.WithdrawLuJunButton.onClick.Invoke();
                     Assert.That(host.Session.Phase, Is.EqualTo(M14Phase.CivilianExitVerification));
                     StringAssert.Contains("0 departing", view.Pager.FullText);
-                    Assert.That(view.Pager.FullText.Contains("Come back at first light"), Is.EqualTo(undecided > 0));
+                    Assert.That(view.Pager.FullText.Contains("Supervisor: \"Come back at first light"), Is.EqualTo(undecided > 0));
+                    StringAssert.DoesNotContain("Yi Lei", view.Pager.FullText);
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                    Assert.That(view.Pager.FullText.Contains("监察人：“天亮了再来"), Is.EqualTo(undecided > 0));
+                    StringAssert.DoesNotContain("伊蕾", view.Pager.FullText);
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                     Assert.That(view.Pager.FullText.Contains("leads them out"), Is.EqualTo(staying > 0));
                     StringAssert.DoesNotContain("a sailor at the foot of the gangplank", view.Pager.FullText);
                     view.Pager.FinishAll();

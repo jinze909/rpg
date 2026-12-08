@@ -161,7 +161,7 @@ namespace Rpg.Runtime
             {
                 if (!disposed && !CanvasDestroyed())
                     Refresh();
-            }, "Deputy", "副手", "Yi Lei", "伊蕾", "A Yuan", "阿鸢", "Lu Jun", "陆钧");
+            }, "Deputy", "副手", "Supervisor", "监察人", "A Yuan", "阿鸢", "Lu Jun", "陆钧");
             // Each spoken line gets its own page, so the nameplate turns
             // to the speaker while they talk.
             pager.SpeakerPages = true;
@@ -447,6 +447,9 @@ namespace Rpg.Runtime
             {
                 // Route A reaches this scene only after the live credentials and
                 // port guarantee have passed the route gate. Do not stage it earlier.
+                // Credentials prove a supervisor is authorized, not that Yi Lei
+                // personally holds the authority or is present. Keep the role
+                // unnamed until the upstream facts identify the actual witness.
                 string verifiedEntry = zh
                     ? "核验过的监察副本和港务担保摊在副手面前。\n你说：“你们站在这里，他们说不出真话。请往后退，退到听不见的地方去。”\n副手把手一挥，军械班退到广场另一头的墙根底下。监察人让人搬来两张桌子：一张还船票，一张登记各人的打算。\n"
                     : "The verified supervision copy and port guarantee are laid before the deputy.\nYou say: \"While you stand here, they cannot say what they really want. Step back, far enough that you cannot hear.\"\nThe deputy waves his hand, and his men fall back to the wall. The supervisor has two tables brought out: one to return tickets, the other to record each person's wishes.\n";
@@ -479,14 +482,14 @@ namespace Rpg.Runtime
                     if (counts.Departing > 0)
                         account += zh ? "愿意离开的人拿着船票走向码头。\n" : "Those who choose to leave take their tickets toward the dock.\n";
                     if (counts.Undecided > 0)
-                        account += zh ? "伊蕾：“天亮了再来。这一行给你留着。”\n" : "Yi Lei: \"Come back at first light. This line is yours.\"\n";
+                        account += zh ? "监察人：“天亮了再来。这一行给你留着。”\n" : "Supervisor: \"Come back at first light. This line is yours.\"\n";
                     if (counts.Staying > 0)
                         account += zh ? "愿意留下的人也按自己的回答登记。\n" : "Those who choose to stay are recorded according to their own answers.\n";
                     return verifiedEntry + account + luJun;
                 }
                 return verifiedEntry + (zh
-                    ? "被扣的人从关城的各个角落出来，排成一队。第一个走到桌前的，是个穿旧衣的人，袖口上没有蓝布。他认出自己的那张票，翻过来，又翻过去，然后站在两张桌子中间，不知道该往哪边走。\n你走过去，站在他旁边。\n你说：“票是你的。想上船，想留在岸上，跟这位监察人说。没想好，也可以先把票揣好。”\n他往码头那边望了一眼。跳板上站着一个女人，抱着一个孩子。他拿着船票走了过去，船工在跳板底下伸手把他扶了上去。\n也有人把票收进了袖子里，说想等天亮再决定。伊蕾在册子上为他留了一行空。\n伊蕾：“天亮了再来。这一行给你留着。”\n桌角上，拆下来的蓝布越叠越高。\n"
-                    : "The people who were held come out from every corner of the pass and form a line. The first to reach the tables is a man in old clothes, no blue cloth on his sleeve. He finds his own ticket and turns it over, and over again, then stands between the two tables, not knowing which way to go.\nYou walk over and stand beside him.\nYou say: \"The ticket's yours. If you want a ship, or want to stay ashore, tell the supervisor here. If you haven't decided, just keep the ticket somewhere safe.\"\nHe looks toward the dock. On the gangplank a woman stands with a child in her arms. He walks over with his ticket, and a sailor at the foot of the gangplank reaches out and helps him up.\nOne man tucks his ticket into his sleeve and says he would rather decide in the morning. Yi Lei leaves a line blank in the book for him.\nYi Lei: \"Come back at first light. This line is yours.\"\nOn the corner of the table, the strips of blue cloth people have unpicked from their sleeves pile higher and higher.\n") + luJun;
+                    ? "被扣的人从关城的各个角落出来，排成一队。第一个走到桌前的，是个穿旧衣的人，袖口上没有蓝布。他认出自己的那张票，翻过来，又翻过去，然后站在两张桌子中间，不知道该往哪边走。\n你走过去，站在他旁边。\n你说：“票是你的。想上船，想留在岸上，跟这位监察人说。没想好，也可以先把票揣好。”\n他往码头那边望了一眼。跳板上站着一个女人，抱着一个孩子。他拿着船票走了过去，船工在跳板底下伸手把他扶了上去。\n也有人把票收进了袖子里，说想等天亮再决定。监察人在册子上为他留了一行空。\n监察人：“天亮了再来。这一行给你留着。”\n桌角上，拆下来的蓝布越叠越高。\n"
+                    : "The people who were held come out from every corner of the pass and form a line. The first to reach the tables is a man in old clothes, no blue cloth on his sleeve. He finds his own ticket and turns it over, and over again, then stands between the two tables, not knowing which way to go.\nYou walk over and stand beside him.\nYou say: \"The ticket's yours. If you want a ship, or want to stay ashore, tell the supervisor here. If you haven't decided, just keep the ticket somewhere safe.\"\nHe looks toward the dock. On the gangplank a woman stands with a child in her arms. He walks over with his ticket, and a sailor at the foot of the gangplank reaches out and helps him up.\nOne man tucks his ticket into his sleeve and says he would rather decide in the morning. The supervisor leaves a line blank in the book for him.\nSupervisor: \"Come back at first light. This line is yours.\"\nOn the corner of the table, the strips of blue cloth people have unpicked from their sleeves pile higher and higher.\n") + luJun;
             }
             if (session.Departure.Route == M13ApproachRoute.RouteBBellTowerAssault)
             {
