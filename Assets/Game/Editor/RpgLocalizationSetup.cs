@@ -298,7 +298,7 @@ namespace Rpg.Editor
             ("s00.crossing.status.hold", "Hold the west bridgehead alone — cover Shen Li across 3 bells.", "单人独守西桥头 — 掩护沈砾撑过三声钟。"),
             ("s00.crossing.status.third_bell", "Third bell tolls! The main cable snaps — the bridge is going under!", "第三声钟响！主缆崩断，浮桥即将倾覆！"),
             ("s00.crossing.status.repel", "Blade repel drove off the cable sapper (+1 Momentum) — the cable holds!", "挥刀逼退扑缆工兵，稳势 +1，缆索保住了！"),
-            ("s00.crossing.status.stalled", "Sapper was not repelled — Shen Li had to fall back from the cable this bell!", "未能逼退工兵，沈砾被迫暂避，本拍没能守住缆索！"),
+            ("s00.crossing.status.stalled", "Sapper was not repelled — Shen Li had to fall back from the cable this bell!", "未能逼退工兵，沈砾受阻暂避，本拍没能守住缆索！"),
             ("s00.crossing.status.braced", "Braced through the spear lunge — Shen Li still grips the cable.", "硬扛长矛冲击，沈砾仍攥紧缆索。"),
             ("s00.aftermath.prompt.seek", "{0}  Move · Someone is tapping on stone beside the drain to the east.", "{0} 移动　东边的排水沟旁，有人在敲石头。"),
             ("s00.aftermath.prompt.help", "{0}  Help the surveyor to his feet", "{0}　扶起测路人"),
