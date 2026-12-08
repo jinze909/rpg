@@ -84,7 +84,7 @@ namespace Rpg.Runtime
                 new Vector2(0f, 94f), new Vector2(842f, 28f), ink);
             heading.alignment = TextAnchor.MiddleLeft;
             body = RpgUiTheme.CreateLabel(panel, 15,
-                new Vector2(0f, 23f), new Vector2(842f, 106f), ink);
+                new Vector2(0f, 7f), new Vector2(842f, 138f), ink);
             body.alignment = TextAnchor.UpperLeft;
             body.horizontalOverflow = HorizontalWrapMode.Wrap;
 
@@ -93,7 +93,7 @@ namespace Rpg.Runtime
                 int index = i;
                 choices[i] = RpgUiTheme.CreateButton(
                     panel, "M09 night ferry choice " + i,
-                    new Vector2(-280f + i * 280f, -55f),
+                    new Vector2(-280f + i * 280f, -87f),
                     new Vector2(270f, 36f), 14, out labels[i]);
                 choices[i].onClick.AddListener(() => Choose(index));
             }
@@ -113,6 +113,9 @@ namespace Rpg.Runtime
             }, "Ruiya", "蕊亚");
             // Each spoken line gets its own page under her nameplate.
             pager.SpeakerPages = true;
+            // Keep the 106px reading area above a separate 32px footer.
+            // The finish control is only shown when choices are hidden.
+            pager.ReserveNextControlFooter = true;
             pager.HoldChoices(choices);
             pager.HoldChoices(finishButton);
 

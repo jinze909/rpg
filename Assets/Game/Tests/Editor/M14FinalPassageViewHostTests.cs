@@ -29,6 +29,37 @@ namespace Rpg.Tests.Editor
                 read, write), Is.True);
         }
 
+        // FinishAll jumps to the last page and cannot establish that the
+        // branch-specific text actually rendered. Capture each revealed page.
+        private static void CaptureRevealedPages(M14FinalPassageView view, string prefix)
+        {
+            var pager = view.Pager;
+            pager.Sync();
+            Assert.That(pager.PageIndex, Is.Zero, prefix);
+            int pageCount = pager.PageCount;
+            Assert.That(pageCount, Is.GreaterThan(0), prefix);
+            for (int i = 0; i < pageCount; i++)
+            {
+                pager.RevealPage();
+                Assert.That(pager.PageIndex, Is.EqualTo(i), prefix);
+                if (pager.HasMorePages)
+                {
+                    Assert.That(pager.NextButton.gameObject.activeInHierarchy, Is.True, prefix);
+                    Canvas.ForceUpdateCanvases();
+                    var bodyCorners = new Vector3[4];
+                    var buttonCorners = new Vector3[4];
+                    pager.PageText.rectTransform.GetWorldCorners(bodyCorners);
+                    ((RectTransform)pager.NextButton.transform).GetWorldCorners(buttonCorners);
+                    Assert.That(bodyCorners[0].y, Is.GreaterThan(buttonCorners[1].y),
+                        prefix + ": page control must not cover the last line on page " + (i + 1));
+                }
+                EchoWellSmokeHost.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(),
+                    prefix + "-page-" + (i + 1));
+                if (pager.HasMorePages)
+                    pager.Continue();
+            }
+        }
+
         [Test]
         public void HostCannotOpenWithoutM13DeparturePresenceOrCleanConfirmedKey()
         {
@@ -86,6 +117,21 @@ namespace Rpg.Tests.Editor
                     () => new M14CivilianCounts(16, 4, 2), read, write);
                 Assert.That(host.TryOpen(), Is.True);
                 var view = host.ActiveView;
+                string entryLanguage = RpgUiLocalization.Language;
+                try
+                {
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                    StringAssert.Contains("must verify the supervision credentials", view.Pager.FullText);
+                    StringAssert.DoesNotContain("his men fall back", view.Pager.FullText);
+                    StringAssert.DoesNotContain("two tables brought out", view.Pager.FullText);
+                    CaptureRevealedPages(view, "m14-route-a-before-verification-en");
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                    StringAssert.Contains("先核清监察凭证和港务担保", view.Pager.FullText);
+                    StringAssert.DoesNotContain("军械班退到", view.Pager.FullText);
+                    StringAssert.DoesNotContain("搬来两张桌子", view.Pager.FullText);
+                    CaptureRevealedPages(view, "m14-route-a-before-verification-zh");
+                }
+                finally { RpgUiLocalization.SetLanguage(entryLanguage); }
 
                 view.DetainLuJunButton.onClick.Invoke();
                 Assert.That(host.Session.Phase, Is.EqualTo(M14Phase.RouteExecution));
@@ -124,6 +170,18 @@ namespace Rpg.Tests.Editor
                 hasGuarantee = true;
                 view.DetainLuJunButton.onClick.Invoke();
                 Assert.That(host.Session.Phase, Is.EqualTo(M14Phase.CivilianExitVerification));
+                try
+                {
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                    StringAssert.Contains("his men fall back", view.Pager.FullText);
+                    StringAssert.Contains("two tables brought out", view.Pager.FullText);
+                    CaptureRevealedPages(view, "m14-route-a-after-verification-en");
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                    StringAssert.Contains("军械班退到", view.Pager.FullText);
+                    StringAssert.Contains("搬来两张桌子", view.Pager.FullText);
+                    CaptureRevealedPages(view, "m14-route-a-after-verification-zh");
+                }
+                finally { RpgUiLocalization.SetLanguage(entryLanguage); }
 
                 view.VerifyCivilianExitButton.onClick.Invoke();
                 Assert.That(host.Session.Phase, Is.EqualTo(M14Phase.AyuanPositionResolution));
@@ -311,11 +369,13 @@ namespace Rpg.Tests.Editor
                     view.VerifyCivilianExitButton.onClick.Invoke();
                     Assert.That(host.Session.Phase, Is.EqualTo(M14Phase.AyuanPositionResolution));
                     StringAssert.Contains("Nobody chose to board", view.Pager.FullText);
-                    view.Pager.FinishAll();
                     string frame = staying > 0 ? "m14-zero-departures-staying" : "m14-zero-departures-undecided";
+                    CaptureRevealedPages(view, frame + "-en");
+                    view.Pager.FinishAll();
                     EchoWellSmokeHost.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(), frame);
                     RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                     StringAssert.Contains("没有人选择登船", view.Pager.FullText);
+                    CaptureRevealedPages(view, frame + "-zh");
                     view.Pager.FinishAll();
                     EchoWellSmokeHost.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(), frame + "-zh");
                     view.SettleAyuanSafeButton.onClick.Invoke();
@@ -336,9 +396,11 @@ namespace Rpg.Tests.Editor
                     {
                         Assert.That(completed.Pager.FullText.Contains("自愿留下的人"), Is.EqualTo(staying > 0));
                         Assert.That(completed.Pager.FullText.Contains("还没决定的人"), Is.EqualTo(undecided > 0));
+                        CaptureRevealedPages(completed, frame + "-completed-zh");
                         RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                         Assert.That(completed.Pager.FullText.Contains("Those who chose to stay"), Is.EqualTo(staying > 0));
                         Assert.That(completed.Pager.FullText.Contains("Those still undecided"), Is.EqualTo(undecided > 0));
+                        CaptureRevealedPages(completed, frame + "-completed-en");
                         Assert.That(completed.SettleAyuanSafeButton.gameObject.activeSelf, Is.False);
                     }
                 }
