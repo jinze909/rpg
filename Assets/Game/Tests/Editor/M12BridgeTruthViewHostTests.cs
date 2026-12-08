@@ -116,7 +116,7 @@ namespace Rpg.Tests.Editor
                     values[key] = raw;
                     RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                     using (var host = new M12BridgeTruthHost(root.transform, () => true,
-                        () => false, () => false, () => false, () => false, read, write))
+                        () => false, () => false, () => true, () => false, read, write))
                     {
                         Assert.That(host.TryOpen(), Is.True);
                         var view = host.ActiveView;
@@ -144,6 +144,34 @@ namespace Rpg.Tests.Editor
                             EchoWellSmokeHost.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(),
                                 "m12-shed-observed-bridge-clues-zh");
                         }
+
+                        // Her argument remains available, but an uncollected or
+                        // corrupt optional clue cannot become eyewitness testimony.
+                        view.Pager.FinishAll();
+                        view.HearShenLiButton.onClick.Invoke();
+                        Assert.That(host.Session.StatementsHeard & M12StatementFlags.ShenLiHeard,
+                            Is.EqualTo(M12StatementFlags.ShenLiHeard));
+                        Assert.That(view.Pager.FullText.Contains("我看过缆口"), Is.EqualTo(hasClues));
+                        Assert.That(view.Pager.FullText.Contains("你刚才记下了陆钧的话"), Is.EqualTo(!hasClues));
+                        StringAssert.Contains("我不想让一千一百个人替一个谎言站岗", view.Pager.FullText);
+                        if (raw != -1)
+                        {
+                            AssertAndCaptureShenTestimony(view,
+                                hasClues ? "我看过缆口" : "你刚才记下了陆钧的话",
+                                "m12-shen-testimony-" + (hasClues ? "observed" : "missing") + "-zh");
+                        }
+
+                        RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                        Assert.That(view.Pager.FullText.Contains("I've seen the cut on that cable"), Is.EqualTo(hasClues));
+                        Assert.That(view.Pager.FullText.Contains("You wrote down what Lu Jun said just now"), Is.EqualTo(!hasClues));
+                        StringAssert.Contains("I don't want eleven hundred men standing guard over a lie", view.Pager.FullText);
+                        if (raw != -1)
+                        {
+                            AssertAndCaptureShenTestimony(view,
+                                hasClues ? "I've seen the cut" : "You wrote down",
+                                "m12-shen-testimony-" + (hasClues ? "observed" : "missing") + "-en");
+                        }
+                        Assert.That(values[key], Is.EqualTo(raw));
                     }
                 }
             }
@@ -152,6 +180,23 @@ namespace Rpg.Tests.Editor
                 RpgUiLocalization.SetLanguage(language);
                 UnityEngine.Object.DestroyImmediate(root);
             }
+        }
+
+        private static void AssertAndCaptureShenTestimony(
+            M12BridgeTruthView view, string expectedVisibleText, string capture)
+        {
+            // The introductory narration is identical for both evidence paths.
+            // Advance to the actual testimony before claiming visual evidence.
+            view.Pager.RevealPage();
+            for (int i = 0; i < view.Pager.PageCount &&
+                !view.Pager.CurrentPage.Contains(expectedVisibleText) && view.Pager.HasMorePages; i++)
+            {
+                view.Pager.Continue();
+                view.Pager.RevealPage();
+            }
+            StringAssert.Contains(expectedVisibleText, view.Pager.CurrentPage);
+            StringAssert.Contains(expectedVisibleText, view.Pager.PageText.text);
+            EchoWellSmokeHost.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(), capture);
         }
 
         [Test]
