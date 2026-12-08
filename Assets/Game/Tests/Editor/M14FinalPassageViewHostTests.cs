@@ -177,12 +177,20 @@ namespace Rpg.Tests.Editor
                     StringAssert.Contains("two tables brought out", view.Pager.FullText);
                     StringAssert.Contains("Supervisor: \"Come back at first light.", view.Pager.FullText);
                     StringAssert.DoesNotContain("Yi Lei", view.Pager.FullText);
+                    StringAssert.Contains("The decision is to detain Lu Jun under law", view.Pager.FullText);
+                    StringAssert.DoesNotContain("go up the tower", view.Pager.FullText);
+                    StringAssert.DoesNotContain("pile of blue cloth", view.Pager.FullText);
+                    StringAssert.DoesNotContain("strips of blue cloth", view.Pager.FullText);
                     CaptureRevealedPages(view, "m14-route-a-after-verification-en");
                     RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                     StringAssert.Contains("军械班退到", view.Pager.FullText);
                     StringAssert.Contains("搬来两张桌子", view.Pager.FullText);
                     StringAssert.Contains("监察人：“天亮了再来。", view.Pager.FullText);
                     StringAssert.DoesNotContain("伊蕾", view.Pager.FullText);
+                    StringAssert.Contains("对陆钧的处置是依法拘押", view.Pager.FullText);
+                    StringAssert.DoesNotContain("上了钟楼", view.Pager.FullText);
+                    StringAssert.DoesNotContain("那摞蓝布", view.Pager.FullText);
+                    StringAssert.DoesNotContain("拆下来的蓝布", view.Pager.FullText);
                     CaptureRevealedPages(view, "m14-route-a-after-verification-zh");
                 }
                 finally { RpgUiLocalization.SetLanguage(entryLanguage); }
@@ -210,6 +218,53 @@ namespace Rpg.Tests.Editor
             {
                 duplicate?.Dispose();
                 host?.Dispose();
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
+        public void RouteAReliefOfCommandDoesNotInventLuJunLocationOrAbandonedInsignia()
+        {
+            var root = new GameObject("M14 relief of command evidence");
+            var values = new Dictionary<string, int>();
+            SeedM13Departure(values, M13ApproachRoute.RouteASupervisedCivilian, true);
+            string language = RpgUiLocalization.Language;
+            try
+            {
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                using (var host = new M14FinalPassageHost(
+                    root.transform, () => true, () => true, () => true,
+                    () => false, () => false, () => false,
+                    () => new M14CivilianCounts(16, 4, 2), Reader(values), (key, value) => values[key] = value))
+                {
+                    Assert.That(host.TryOpen(), Is.True);
+                    var view = host.ActiveView;
+                    view.Pager.FinishAll();
+                    view.RelieveLuJunButton.onClick.Invoke();
+                    Assert.That(host.Session.Phase, Is.EqualTo(M14Phase.CivilianExitVerification));
+                    Assert.That(host.Session.LuJunDisposition, Is.EqualTo(M14LuJunDisposition.RelievedOfCommand));
+                    StringAssert.Contains("The decision is to relieve Lu Jun of command", view.Pager.FullText);
+                    StringAssert.DoesNotContain("comes down from the tower", view.Pager.FullText);
+                    StringAssert.DoesNotContain("seal of command on the table", view.Pager.FullText);
+                    StringAssert.DoesNotContain("strips of blue cloth", view.Pager.FullText);
+                    CaptureRevealedPages(view, "m14-lu-relieved-en");
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                    StringAssert.Contains("对陆钧的处置是解除指挥", view.Pager.FullText);
+                    StringAssert.DoesNotContain("从钟楼上下来", view.Pager.FullText);
+                    StringAssert.DoesNotContain("印信放在桌角", view.Pager.FullText);
+                    StringAssert.DoesNotContain("拆下来的蓝布", view.Pager.FullText);
+                    CaptureRevealedPages(view, "m14-lu-relieved-zh");
+                    view.Pager.FinishAll();
+                    view.VerifyCivilianExitButton.onClick.Invoke();
+                    view.SettleAyuanSafeButton.onClick.Invoke();
+                    Assert.That(M14FinalPassageFacts.TryRead(Reader(values), out M14FinalPassageRecord? saved), Is.True);
+                    Assert.That(saved.Value.LuJunDisposition, Is.EqualTo(M14LuJunDisposition.RelievedOfCommand));
+                    Assert.That(saved.Value.TotalAccountedCivilians, Is.EqualTo(22));
+                }
+            }
+            finally
+            {
+                RpgUiLocalization.SetLanguage(language);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }
@@ -371,8 +426,15 @@ namespace Rpg.Tests.Editor
                     RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                     Assert.That(view.Pager.FullText.Contains("监察人：“天亮了再来"), Is.EqualTo(undecided > 0));
                     StringAssert.DoesNotContain("伊蕾", view.Pager.FullText);
+                    StringAssert.Contains("只有本人愿意跟随他的人", view.Pager.FullText);
+                    StringAssert.DoesNotContain("从钟楼上下来", view.Pager.FullText);
+                    StringAssert.DoesNotContain("带着他们", view.Pager.FullText);
+                    CaptureRevealedPages(view, staying > 0 ? "m14-lu-withdraw-staying-zh" : "m14-lu-withdraw-undecided-zh");
                     RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
-                    Assert.That(view.Pager.FullText.Contains("leads them out"), Is.EqualTo(staying > 0));
+                    StringAssert.Contains("Only those who freely choose to follow him", view.Pager.FullText);
+                    StringAssert.DoesNotContain("comes down from the tower", view.Pager.FullText);
+                    StringAssert.DoesNotContain("leads them out", view.Pager.FullText);
+                    CaptureRevealedPages(view, staying > 0 ? "m14-lu-withdraw-staying-en" : "m14-lu-withdraw-undecided-en");
                     StringAssert.DoesNotContain("a sailor at the foot of the gangplank", view.Pager.FullText);
                     view.Pager.FinishAll();
                     view.VerifyCivilianExitButton.onClick.Invoke();
