@@ -109,7 +109,7 @@ namespace Rpg.Tests.Editor
                 yield return null;
 
                 Text nextLetterLabel = view.ReadNextLetterButton.GetComponentInChildren<Text>();
-                Assert.That(nextLetterLabel.text, Does.Contain("砚叔"),
+                Assert.That(nextLetterLabel.text, Does.Contain("白苇油纸包"),
                     "The desk must name the next actually delivered letter before it is opened.");
                 Canvas canvas = root.GetComponentsInChildren<Canvas>(true)
                     .Single(item => item.gameObject.name == "M16 epilogue canvas");
@@ -118,12 +118,12 @@ namespace Rpg.Tests.Editor
                 view.Pager.FinishAll();
                 view.ReadNextLetterButton.onClick.Invoke();
                 yield return null;
-                Assert.That(view.Body.text, Does.Contain("砚叔来信"));
+                Assert.That(view.Body.text, Does.Contain("油纸包"));
                 EchoWellSmokeHost.CaptureStoryCanvas(canvas, "m16-desk-letter-rc01-zh");
 
                 RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                 yield return null;
-                Assert.That(view.Body.text, Does.Contain("letter from Chen Yan"));
+                Assert.That(view.Body.text, Does.Contain("unsigned parcel"));
                 Assert.That(nextLetterLabel.text, Does.Contain("River Lanterns"));
                 EchoWellSmokeHost.CaptureStoryCanvas(canvas, "m16-desk-letter-rc01-en");
             }

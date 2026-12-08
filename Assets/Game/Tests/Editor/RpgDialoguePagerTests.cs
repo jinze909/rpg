@@ -394,7 +394,14 @@ namespace Rpg.Tests.Editor
                 text.fontSize = 17;
                 text.text = "Han " + string.Concat(Enumerable.Repeat("甲乙，丙丁", 24)) + " Qiao.";
                 var pager = RpgDialoguePager.Attach(text);
-                var settings = pager.PageText.GetGenerationSettings(size);
+                var bodySize = pager.PageText.rectTransform.rect.size;
+                Assert.That(text.rectTransform.rect.size, Is.EqualTo(size),
+                    "The panel keeps its original 120 x 64 logical size.");
+                Assert.That(bodySize.x, Is.EqualTo(size.x));
+                Assert.That(bodySize.y, Is.LessThan(size.y),
+                    "Narrow default layouts reserve space for Next, not on top of text.");
+                Assert.That(pager.PageText.fontSize, Is.EqualTo(17));
+                var settings = pager.PageText.GetGenerationSettings(bodySize);
                 settings.resizeTextForBestFit = false;
                 settings.scaleFactor = 1f;
                 settings.verticalOverflow = VerticalWrapMode.Overflow;
@@ -409,9 +416,8 @@ namespace Rpg.Tests.Editor
                 for (int i = 0; i < pager.PageCount; i++)
                 {
                     string page = pager.CurrentPage;
-                    // Capture the real pager at its unchanged 120 x 64
-                    // logical text size and 17-point setting. The evidence
-                    // camera is only an observer; advance through the button.
+                    // Observe the real pager in the unchanged 120 x 64
+                    // panel at 17-point type; advance through its real button.
                     if (i == 0)
                         firstInk = CaptureMixedPagerPage(canvas, pager, "first");
                     if (i == middle)
@@ -420,7 +426,7 @@ namespace Rpg.Tests.Editor
                         lastInk = CaptureMixedPagerPage(canvas, pager, "last");
                     Assert.That(page, Is.Not.Empty);
                     Assert.That(generator.GetPreferredHeight(page, settings),
-                        Is.LessThanOrEqualTo(size.y + 0.5f), "Mixed-language page " + i + " must fit.");
+                        Is.LessThanOrEqualTo(bodySize.y + 0.5f), "Mixed-language page " + i + " must fit.");
                     Assert.That(page.StartsWith("，"), Is.False, "A comma stays with its preceding glyph.");
                     read.Append(page);
                     if (pager.HasMorePages)
@@ -500,6 +506,9 @@ namespace Rpg.Tests.Editor
                 System.IO.Directory.CreateDirectory(folder);
                 System.IO.File.WriteAllBytes(System.IO.Path.Combine(folder,
                     "dialogue-pager-mixed-overflow-" + pageName + "-320x180.png"), frame.EncodeToPNG());
+                if (next.width > 0 && next.height > 0)
+                    Assert.That(body.yMin, Is.GreaterThanOrEqualTo(next.yMax + 1),
+                        pageName + " page body must stay at least one pixel above the Next control.");
 
                 // Inspect every pixel in the actual page body, not sparse
                 // color samples from unrelated UI or decorative filler.

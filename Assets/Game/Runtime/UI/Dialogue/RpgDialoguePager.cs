@@ -48,6 +48,7 @@ namespace Rpg.Runtime
         private float pageShownAt;
         private bool revealedAll;
         private bool reserveNextControlFooter;
+        private const float NextControlWidth = 64f;
         private const float NextControlFooterHeight = 32f;
 
         /// <summary>
@@ -330,7 +331,7 @@ namespace Rpg.Runtime
             pageText.verticalOverflow = VerticalWrapMode.Overflow;
 
             nextButton = RpgUiTheme.CreateButton(dialogue.transform.parent, dialogue.gameObject.name + " next",
-                Vector2.zero, new Vector2(64f, 26f), 14, out nextLabel);
+                Vector2.zero, new Vector2(NextControlWidth, 26f), 14, out nextLabel);
             nextButton.onClick.AddListener(Continue);
             nextButton.gameObject.SetActive(false);
         }
@@ -409,7 +410,14 @@ namespace Rpg.Runtime
             to.anchorMin = from.anchorMin;
             to.anchorMax = from.anchorMax;
             to.pivot = from.pivot;
-            float footer = reserveNextControlFooter
+            int pageFontSize = source.resizeTextForBestFit ? source.resizeTextMaxSize : source.fontSize;
+            // On genuinely narrow boxes the page button occupies at least half
+            // the body width. Reserve a separate row rather than covering ink,
+            // and leave enough height for a full-sized line of the source font.
+            bool narrowFooter = from.rect.width >= NextControlWidth &&
+                from.rect.width <= 2f * NextControlWidth &&
+                from.rect.height >= NextControlFooterHeight + pageFontSize + 8f;
+            float footer = reserveNextControlFooter || narrowFooter
                 ? Mathf.Min(NextControlFooterHeight, Mathf.Max(0f, from.rect.height - 1f))
                 : 0f;
             // Shrink the displayed page from the bottom, preserving its top.
@@ -418,7 +426,7 @@ namespace Rpg.Runtime
                 Vector2.up * footer * (1f - from.pivot.y);
             to.sizeDelta = from.sizeDelta - Vector2.up * footer;
             pageText.font = source.font;
-            pageText.fontSize = source.resizeTextForBestFit ? source.resizeTextMaxSize : source.fontSize;
+            pageText.fontSize = pageFontSize;
             pageText.color = source.color;
             pageText.alignment = source.alignment;
             pageText.lineSpacing = source.lineSpacing;
