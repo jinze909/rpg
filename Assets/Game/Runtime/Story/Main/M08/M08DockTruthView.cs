@@ -82,7 +82,7 @@ namespace Rpg.Runtime
                 new Vector2(0f, 98f), new Vector2(842f, 28f), ink);
             heading.alignment = TextAnchor.MiddleLeft;
             body = RpgUiTheme.CreateLabel(panel, 15,
-                new Vector2(0f, 36f), new Vector2(842f, 88f), ink);
+                new Vector2(0f, 20f), new Vector2(842f, 120f), ink);
             body.alignment = TextAnchor.UpperLeft;
             body.horizontalOverflow = HorizontalWrapMode.Wrap;
 
@@ -104,7 +104,7 @@ namespace Rpg.Runtime
                 responseButtons[i].onClick.AddListener(() => Respond(choice));
             }
             finishButton = RpgUiTheme.CreateButton(
-                panel, "M08 truth finish", new Vector2(0f, -111f),
+                panel, "M08 truth finish", new Vector2(0f, -105f),
                 new Vector2(388f, 34f), 15, out finishLabel);
             finishButton.onClick.AddListener(Finish);
 
@@ -117,6 +117,8 @@ namespace Rpg.Runtime
                     Refresh();
             }, "Shen Li", "沈砾");
             pager.SpeakerPages = true;
+            // Preserve the 88px reading area and give the next control its own footer.
+            pager.ReserveNextControlFooter = true;
             pager.HoldChoices(hearButton, finishButton);
             pager.HoldChoices(responseButtons);
 

@@ -579,10 +579,25 @@ namespace Rpg.Tests.Editor
             }
         }
 
-        [TestCase(0)]
-        [TestCase(1)]
-        [TestCase(2)]
-        public void RetirementOrReplayInsideSettlementFactsStopsStaleWrites(int interruption)
+        [Test]
+        public void RetirementDuringSettlementFactReadStopsStaleWrites()
+        {
+            AssertRetirementOrReplayInsideSettlementFactsStopsStaleWrites(interruption: 0);
+        }
+
+        [Test]
+        public void VoyageReplayDuringSettlementFactReadStopsStaleWrites()
+        {
+            AssertRetirementOrReplayInsideSettlementFactsStopsStaleWrites(interruption: 1);
+        }
+
+        [Test]
+        public void VoyageReplayDuringPendingSignatureWriteStopsFurtherStaleWrites()
+        {
+            AssertRetirementOrReplayInsideSettlementFactsStopsStaleWrites(interruption: 2);
+        }
+
+        private static void AssertRetirementOrReplayInsideSettlementFactsStopsStaleWrites(int interruption)
         {
             var root = new GameObject("M09 settlement fact interruption");
             var values = new Dictionary<string, int>();
