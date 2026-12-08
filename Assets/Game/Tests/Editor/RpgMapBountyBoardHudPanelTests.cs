@@ -36,6 +36,9 @@ namespace Rpg.Tests.Editor
                         {
                             Canvas.ForceUpdateCanvases();
                             Assert.AreEqual(expectedRows, panel.DisplayedRowCount);
+                            var modalRect = modal.GetComponent<RectTransform>();
+                            Assert.AreEqual(1120f, modalRect.rect.width, 0.1f);
+                            Assert.AreEqual(680f, modalRect.rect.height, 0.1f);
                             int visibleRows = 0;
                             foreach (Transform child in rows)
                             {
@@ -50,7 +53,7 @@ namespace Rpg.Tests.Editor
                             foreach (Text label in modal.GetComponentsInChildren<Text>())
                             {
                                 Assert.AreSame(font, label.font, label.text);
-                                Assert.GreaterOrEqual(label.fontSize, 14, label.text);
+                                Assert.GreaterOrEqual(label.fontSize, 18, label.text);
                                 Assert.LessOrEqual(label.preferredHeight,
                                     label.rectTransform.rect.height + 1f, label.text);
                             }

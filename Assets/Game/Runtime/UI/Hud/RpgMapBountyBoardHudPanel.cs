@@ -83,14 +83,14 @@ namespace Rpg.Runtime
                 _rootObject.transform,
                 "BountyBoardModalBox",
                 new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                Vector2.zero, new Vector2(820f, 620f),
+                Vector2.zero, new Vector2(1120f, 680f),
                 new Color(0.08f, 0.09f, 0.12f, 0.96f));
 
             _headerText = CreateText(
                 modal.transform,
                 "HeaderLabel",
                 new Vector2(0.04f, 0.89f), new Vector2(0.96f, 0.96f),
-                _font, 16, TextAnchor.MiddleLeft,
+                _font, 20, TextAnchor.MiddleLeft,
                 new Color(0.97f, 0.88f, 0.58f, 1f));
 
             _activeMapTabButton = CreateActionButton(
@@ -127,7 +127,7 @@ namespace Rpg.Runtime
                 modal.transform,
                 "FeedbackLabel",
                 new Vector2(0.04f, 0.72f), new Vector2(0.96f, 0.79f),
-                _font, 14, TextAnchor.MiddleLeft,
+                _font, 18, TextAnchor.MiddleLeft,
                 new Color(0.84f, 0.92f, 0.96f, 1f));
             _feedbackText.text = "完成片区踏勘、补给回收或捷径贯通后，可在此一键结算盐银悬赏。";
 
@@ -334,7 +334,7 @@ namespace Rpg.Runtime
             }
             else
             {
-                const float rowHeight = 26f;
+                const float rowHeight = 29f;
                 const float spacing = 2f;
                 int rowIndex = 0;
 
@@ -497,7 +497,7 @@ namespace Rpg.Runtime
                 rowGo.transform,
                 "Label",
                 new Vector2(0.02f, 0.04f), new Vector2(0.98f, 0.96f),
-                _font, 14, TextAnchor.MiddleLeft,
+                _font, 18, TextAnchor.MiddleLeft,
                 Color.white);
             text.text = label;
 
@@ -596,7 +596,7 @@ namespace Rpg.Runtime
                 go.transform,
                 "Text",
                 Vector2.zero, Vector2.one,
-                font, 14, TextAnchor.MiddleCenter,
+                font, 18, TextAnchor.MiddleCenter,
                 Color.white);
             txt.text = label;
             return btn;
