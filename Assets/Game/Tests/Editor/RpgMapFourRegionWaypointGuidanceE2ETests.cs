@@ -8,6 +8,9 @@ namespace Rpg.Tests.Editor
 {
     public sealed class RpgMapFourRegionWaypointGuidanceE2ETests
     {
+        private const int BeaconCaptureWidth = 960;
+        private const int BeaconCaptureHeight = 540;
+
         [Test]
         public void ATrackedQuestShowsOneWorldBeaconAndSwitchingMapsClearsIt()
         {
@@ -42,8 +45,14 @@ namespace Rpg.Tests.Editor
                 var after = CaptureWorld(camera, "map-tracked-quest-nearby-beacon");
                 if (before != null && after != null)
                 {
-                    Assert.That(before, Is.Not.EqualTo(after),
-                        "The pin must be visible in the real world camera.");
+                    Assert.That(host.PlayerPosition, Is.EqualTo(new Vector2(224.5f, 672.5f)),
+                        "The real portrait must share the tracked tile to exercise the occlusion regression.");
+                    AssertBeaconAboveSprite(before, after);
+                    // The setting plane is static in the edit-mode capture.
+                    // Explicitly sample the minimum bob phase, not just the reference frame.
+                    effect.AdvanceBeacon(1.5f * Mathf.PI / 3.4f - 0.18f);
+                    var trough = CaptureWorld(camera, "map-tracked-quest-nearby-beacon-trough");
+                    AssertBeaconAboveSprite(before, trough);
                 }
                 driver.TickFrame(Vector2.zero, 0.02f);
                 Assert.That(root.GetComponentsInChildren<RpgLiveQuestWaypointBeaconOverhaul>(), Has.Length.EqualTo(1));
@@ -58,26 +67,58 @@ namespace Rpg.Tests.Editor
             }
         }
 
-        private static byte[] CaptureWorld(Camera camera, string name)
+        private static void AssertBeaconAboveSprite(Color32[] before, Color32[] after)
+        {
+            Assert.That(before, Has.Length.EqualTo(BeaconCaptureWidth * BeaconCaptureHeight));
+            Assert.That(after, Has.Length.EqualTo(before.Length));
+            // Native 960×540 top-origin pixel bounds from the exact co-located
+            // EchoWell fixture. Use a region instead of one palette-dependent pixel.
+            for (int y = 190; y < 228; y++)
+            {
+                for (int x = 458; x < 500; x++)
+                {
+                    int index = (BeaconCaptureHeight - 1 - y) * BeaconCaptureWidth + x;
+                    if (!before[index].Equals(after[index]))
+                        Assert.Fail($"The tracked quest pin changed actor head pixel ({x}, {y}).");
+                }
+            }
+
+            int newGoldPixels = 0;
+            for (int y = 107; y < 190; y++)
+            {
+                for (int x = 453; x < 507; x++)
+                {
+                    int index = (BeaconCaptureHeight - 1 - y) * BeaconCaptureWidth + x;
+                    Color32 pixel = after[index];
+                    if (!pixel.Equals(before[index]) && pixel.r >= 180 && pixel.g >= 120 && pixel.b < 175)
+                        newGoldPixels++;
+                }
+            }
+
+            Assert.That(newGoldPixels, Is.GreaterThan(40),
+                "The actual rendered gold crest must remain visible above the actor, not be hidden.");
+        }
+
+        private static Color32[] CaptureWorld(Camera camera, string name)
         {
             if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null)
                 return null;
             var active = RenderTexture.active;
-            var target = RenderTexture.GetTemporary(960, 540, 24);
-            var image = new Texture2D(960, 540, TextureFormat.RGB24, false);
+            var target = RenderTexture.GetTemporary(BeaconCaptureWidth, BeaconCaptureHeight, 24);
+            var image = new Texture2D(BeaconCaptureWidth, BeaconCaptureHeight, TextureFormat.RGB24, false);
             var prior = camera.targetTexture;
             try
             {
                 camera.targetTexture = target;
                 camera.Render();
                 RenderTexture.active = target;
-                image.ReadPixels(new Rect(0, 0, 960, 540), 0, 0);
+                image.ReadPixels(new Rect(0, 0, BeaconCaptureWidth, BeaconCaptureHeight), 0, 0);
                 image.Apply();
                 byte[] png = image.EncodeToPNG();
                 const string folder = "artifacts/p0/story";
                 System.IO.Directory.CreateDirectory(folder);
                 System.IO.File.WriteAllBytes(System.IO.Path.Combine(folder, name + ".png"), png);
-                return png;
+                return image.GetPixels32();
             }
             finally
             {

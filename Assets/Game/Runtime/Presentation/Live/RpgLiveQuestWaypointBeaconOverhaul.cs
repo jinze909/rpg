@@ -14,6 +14,9 @@ namespace Rpg.Runtime
         private const float PixelsPerUnit = 16f;
         private const float QuantizeStep = 1f / PixelsPerUnit;
         private const float PulseCycleSeconds = 1.6f;
+        // Leave the tile's actor silhouette clear even at the bottom of the bob.
+        // The pulse and target remain centered on the original ground tile.
+        private const float PinLiftAboveGround = 1.4f;
         private const int SortingOrderRing = 110;
         private const int SortingOrderPin = 126;
 
@@ -316,7 +319,7 @@ namespace Rpg.Runtime
 
             float bob = Mathf.Sin(_elapsed * 3.4f) * 0.10f;
             _pinRenderer.enabled = true;
-            _pinRenderer.transform.position = Quantize(new Vector3(_waypointPosition.x, _waypointPosition.y + 0.55f + bob, 0f));
+            _pinRenderer.transform.position = Quantize(new Vector3(_waypointPosition.x, _waypointPosition.y + PinLiftAboveGround + bob, 0f));
             _pinRenderer.color = Color.white;
 
             float pulseT = Mathf.Repeat(_elapsed / PulseCycleSeconds, 1f);
