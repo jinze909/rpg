@@ -18,7 +18,8 @@ namespace Rpg.Tests.Editor
             ST02BidMode lanternBidMode = ST02BidMode.JointBidWithWrittenTerms,
             RC02Resolution? borrowedName = null,
             M15SteleInscription inscription = M15SteleInscription.KeepOriginal,
-            RC05Resolution? thirdSquad = null)
+            RC05Resolution? thirdSquad = null,
+            RC01ChenYanOutcome chenYanOutcome = RC01ChenYanOutcome.KeepMarkedDead)
         {
             Func<string, int> read = Reader(values);
             Action<string, int> write = (k, v) => values[k] = v;
@@ -64,7 +65,7 @@ namespace Rpg.Tests.Editor
 
             Assert.That(RC01ChenYanFacts.TryRecord(new RC01ChenYanRecord(
                 RC01FerryClues.All, RC01TalkOrder.LinSuFirst,
-                RC01ChenYanOutcome.KeepMarkedDead, true), read, write), Is.True);
+                chenYanOutcome, true), read, write), Is.True);
             if (borrowedName.HasValue)
             {
                 bool adoption = borrowedName.Value == RC02Resolution.AdoptAsShiLeng;
@@ -89,6 +90,55 @@ namespace Rpg.Tests.Editor
                 inscription,
                 consentedVerifiedNamesCount: 0,
                 xiaoqiCalledByNumberSeventyTwo: false), read, write), Is.True);
+        }
+
+        [TestCase(RC01ChenYanOutcome.RestoreLivingName, "恢复在世", "restore my living name")]
+        [TestCase(RC01ChenYanOutcome.KeepMarkedDead, "没有署名", "unsigned parcel")]
+        [TestCase(RC01ChenYanOutcome.IssueNewReturneeName, "新登记是否获批", "registration was approved")]
+        public void DeskChenYanMessageReflectsSavedChoice(RC01ChenYanOutcome outcome, string zh, string en)
+        {
+            var root = new GameObject("M16 Chen Yan correspondence variants");
+            string language = RpgUiLocalization.Language;
+            try
+            {
+                var values = new Dictionary<string, int>();
+                SeedM15WithCompletedRC01AndST02(values, chenYanOutcome: outcome);
+                using (var host = new M16EpilogueHost(root.transform, () => true, () => true,
+                    () => M16RespectAgencyTone.RespectedOthersChoices, Reader(values),
+                    (key, value) => values[key] = value))
+                {
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                    Assert.That(host.TryOpen(), Is.True);
+                    Assert.That(host.Session.ChenYanLetterOutcome, Is.EqualTo(outcome));
+                    var view = host.ActiveView;
+                    view.ProceedToDeskButton.onClick.Invoke();
+                    var label = view.ReadNextLetterButton.GetComponentInChildren<Text>();
+                    if (outcome != RC01ChenYanOutcome.RestoreLivingName)
+                        StringAssert.DoesNotContain("Chen Yan's letter", label.text);
+                    view.ReadNextLetterButton.onClick.Invoke();
+                    Assert.That(view.LastReadLetter, Is.EqualTo(M16DeliveredLettersFlags.RC01ChenYan));
+                    StringAssert.Contains(en, view.Pager.FullText);
+                    if (outcome != RC01ChenYanOutcome.RestoreLivingName)
+                        StringAssert.DoesNotContain("letter from Chen Yan", view.Pager.FullText);
+                    view.Pager.FinishAll();
+                    EchoWellSmokeHost.CaptureStoryCanvas(view.Body.GetComponentInParent<Canvas>(),
+                        "m16-chen-yan-" + outcome + "-en");
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                    StringAssert.Contains(zh, view.Pager.FullText);
+                    if (outcome != RC01ChenYanOutcome.RestoreLivingName)
+                        StringAssert.DoesNotContain("砚叔来信", view.Pager.FullText);
+                    view.Pager.FinishAll();
+                    EchoWellSmokeHost.CaptureStoryCanvas(view.Body.GetComponentInParent<Canvas>(),
+                        "m16-chen-yan-" + outcome + "-zh");
+                    Assert.That(host.Session.LettersRead, Is.EqualTo(M16DeliveredLettersFlags.RC01ChenYan));
+                    Assert.That(view.ReadNextLetterButton.GetComponentInChildren<Text>().text, Does.Contain("两盏河灯"));
+                }
+            }
+            finally
+            {
+                RpgUiLocalization.SetLanguage(language);
+                UnityEngine.Object.DestroyImmediate(root);
+            }
         }
 
         [Test]
@@ -295,7 +345,7 @@ namespace Rpg.Tests.Editor
 
                     var readLabel = view.ReadNextLetterButton.GetComponentInChildren<Text>();
                     Assert.That(view.LastReadLetter, Is.EqualTo(M16DeliveredLettersFlags.None));
-                    Assert.That(readLabel.text, Does.Contain("砚叔"));
+                    Assert.That(readLabel.text, Does.Contain("白苇油纸包"));
                     Text outside = view.StepOutsideButton.GetComponentInChildren<Text>();
                     Assert.That(outside.text, Is.EqualTo("出门（2 封未读）"));
                     view.Pager.FinishAll();
@@ -306,11 +356,11 @@ namespace Rpg.Tests.Editor
                     // Read RC-01 Chen Yan's letter and verify ZH/EN content + next button advances to ST-02.
                     view.ReadNextLetterButton.onClick.Invoke();
                     Assert.That(view.LastReadLetter, Is.EqualTo(M16DeliveredLettersFlags.RC01ChenYan));
-                    Assert.That(view.Body.text, Does.Contain("砚叔来信"));
+                    Assert.That(view.Body.text, Does.Contain("油纸包"));
                     Assert.That(readLabel.text, Does.Contain("两盏河灯"));
 
                     RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
-                    Assert.That(view.Body.text, Does.Contain("letter from Chen Yan"));
+                    Assert.That(view.Body.text, Does.Contain("unsigned parcel"));
                     Assert.That(readLabel.text, Does.Contain("River Lanterns"));
                     Assert.That(outside.text, Is.EqualTo("Step outside (1 unread)"));
                     view.Pager.FinishAll();

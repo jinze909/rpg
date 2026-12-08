@@ -398,7 +398,15 @@ namespace Rpg.Runtime
             switch (nextLetter)
             {
                 case M16DeliveredLettersFlags.RC01ChenYan:
-                    return zh ? "拆读砚叔来信" : "Read Chen Yan's letter";
+                    switch (session.ChenYanLetterOutcome)
+                    {
+                        case RC01ChenYanOutcome.KeepMarkedDead:
+                            return zh ? "查看白苇油纸包" : "Open White Reed parcel";
+                        case RC01ChenYanOutcome.RestoreLivingName:
+                            return zh ? "拆读砚叔来信" : "Read Chen Yan's letter";
+                        default:
+                            return zh ? "查看白苇消息" : "Read White Reed message";
+                    }
                 case M16DeliveredLettersFlags.RC02ZhengYuan:
                     switch (session.BorrowedNameLetterResolution)
                     {
@@ -425,13 +433,25 @@ namespace Rpg.Runtime
             switch (letter)
             {
                 case M16DeliveredLettersFlags.RC01ChenYan:
-                    return zh
-                        ? "白苇渡口，砚叔来信。\n" +
-                          "字不多。渡口今年水浅，船走得稳。两边的家隔着一段路，各过各的日子，谁也没有逼谁。\n" +
-                          "最后一行写着：你也保重。"
-                        : "From White Reed Ferry, a letter from Chen Yan.\n" +
-                          "It's short. The water is low this year and the boat runs steady. The two families live a stretch of road apart, each in their own way; nobody forced anybody.\n" +
-                          "The last line: Take care of yourself, too.";
+                    // The saved case records the choice, not new-name approval
+                    // or whether either household agreed to a later meeting.
+                    switch (session.ChenYanLetterOutcome)
+                    {
+                        case RC01ChenYanOutcome.RestoreLivingName:
+                            return zh
+                                ? "白苇渡口，砚叔来信。\n“当初选了恢复在世。旧婚登记和抚恤追缴，还得按手续核清。陈婉愿不愿见我，由她自己回答。”"
+                                : "From White Reed Ferry, a letter from Chen Yan.\n\"I chose to restore my living name. The old marriage registration and pension repayment still need checking. Whether Chen Wan wants to see me is hers to answer.\"";
+                        case RC01ChenYanOutcome.KeepMarkedDead:
+                            return zh
+                                ? "白苇渡口捎来一只油纸包。\n里面是两张掺了炒盐的葱油饼，没有署名。"
+                                : "An unsigned parcel from White Reed Ferry.\nInside are two scallion pancakes made with toasted salt.";
+                        case RC01ChenYanOutcome.IssueNewReturneeName:
+                            return zh
+                                ? "白苇的名册记着当初选择了新名字。\n新登记是否获批、本人是否寄信，还得核实。"
+                                : "The White Reed register records the choice of a new name.\nWhether the registration was approved or a letter was sent still needs checking.";
+                        default:
+                            return zh ? "白苇渡口的消息尚待核实。" : "Word from White Reed Ferry remains unverified.";
+                    }
                 case M16DeliveredLettersFlags.RC02ZhengYuan:
                     switch (session.BorrowedNameLetterResolution)
                     {
