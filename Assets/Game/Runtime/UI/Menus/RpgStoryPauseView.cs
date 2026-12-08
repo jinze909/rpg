@@ -124,6 +124,7 @@ namespace Rpg.Runtime
             logPanel.SetActive(false);
             LayoutForViewportAspect(aspect);
             Refresh();
+            RpgLiveUiArtSkinOverhaul.SkinHierarchy(root.transform);
             FocusResume();
         }
 

@@ -226,6 +226,7 @@ namespace Rpg.Runtime
 
             AttachAutoSaveNotice();
             LayoutBottomHudForViewportAspect(CurrentViewportAspect());
+            RpgLiveUiArtSkinOverhaul.SkinHierarchy(_uiRoot.transform);
             _lastAutoSaveStatusZh = string.Empty;
             _lastDangerVictoryBannerZh = string.Empty;
             _allowWorldHudInput = true;
