@@ -37,6 +37,7 @@ namespace Rpg.Runtime
         private RpgWorldMapId? _lastScanMapId;
         private ulong _lastScanRestoreRevision;
         private bool _disposed;
+        private bool _portraitBottomHud;
 
         public bool IsDisposed => _disposed || _rootObject == null;
         internal RectTransform PanelRect => _barRect;
@@ -319,16 +320,28 @@ namespace Rpg.Runtime
             ResizeForPings();
         }
 
+        internal void LayoutForBottomHud(bool portrait)
+        {
+            if (_portraitBottomHud == portrait)
+                return;
+
+            _portraitBottomHud = portrait;
+            _scanButtonLabel.fontSize = portrait ? 44 : 14;
+            _bannerText.fontSize = portrait ? 44 : 14;
+            _pingsText.fontSize = portrait ? 44 : 16;
+            ResizeForPings();
+        }
+
         private void ResizeForPings()
         {
             // Keep the scan controls a fixed height, and reserve the measured
             // wrapped text height rather than clipping long ambient captions.
-            const float width = 460f;
-            const float headerHeight = 32f;
-            const float headerTop = 9f;
-            const float gap = 5f;
-            const float bottom = 7f;
-            const float minHeight = 118f;
+            float width = _portraitBottomHud ? 1120f : 460f;
+            float headerHeight = _portraitBottomHud ? 88f : 32f;
+            float headerTop = _portraitBottomHud ? 20f : 9f;
+            float gap = _portraitBottomHud ? 12f : 5f;
+            float bottom = _portraitBottomHud ? 18f : 7f;
+            float minHeight = _portraitBottomHud ? 252f : 118f;
             var pingsRect = _pingsText.rectTransform;
             float textWidth = width * 0.94f;
             var settings = _pingsText.GetGenerationSettings(new Vector2(textWidth, 0f));
