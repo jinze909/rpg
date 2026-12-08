@@ -51,6 +51,43 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void PortraitBattleCardTextUsesCanvasDensityInsteadOfStretchingSmallGlyphs()
+        {
+            var canvas = new GameObject("native card canvas", typeof(RectTransform), typeof(Canvas));
+            var card = new GameObject("scaled card", typeof(RectTransform));
+            var text = new GameObject("card name", typeof(RectTransform), typeof(CanvasRenderer), typeof(Text))
+                .GetComponent<Text>();
+            try
+            {
+                card.transform.SetParent(canvas.transform, false);
+                text.transform.SetParent(card.transform, false);
+                var rect = text.rectTransform;
+                rect.anchoredPosition = new Vector2(-30f, 10f);
+                var originalSize = new Vector2(140f, 18f);
+                float magnification = EchoWellView.PortraitBattleCardLayout(320f, 800f, 310f, 1f / 3f, 3).x;
+                card.transform.localScale = Vector3.one * magnification;
+
+                EchoWellView.ApplyBattleCardTextDensity(text, magnification, 14, 17, originalSize, 24f);
+                Assert.That(text.fontSize / 3f, Is.GreaterThanOrEqualTo(11f),
+                    "The tiny original glyph raster must not simply be enlarged.");
+                Assert.That(rect.lossyScale.x, Is.EqualTo(1f).Within(0.001f));
+                Assert.That(rect.sizeDelta.x / magnification, Is.EqualTo(originalSize.x).Within(0.001f));
+                Assert.That(rect.sizeDelta.y / magnification, Is.EqualTo(24f).Within(0.001f));
+                Assert.That(rect.anchoredPosition, Is.EqualTo(new Vector2(-30f, 10f)));
+
+                card.transform.localScale = Vector3.one;
+                EchoWellView.ApplyBattleCardTextDensity(text, 1f, 14, 17, originalSize, 24f);
+                Assert.That(text.fontSize, Is.EqualTo(14));
+                Assert.That(rect.sizeDelta, Is.EqualTo(originalSize));
+                Assert.That(rect.localScale, Is.EqualTo(Vector3.one));
+            }
+            finally
+            {
+                Object.DestroyImmediate(canvas);
+            }
+        }
+
+        [Test]
         public void CameraCanFrameASecondAuthoredRoomSizeWithoutChangingConstants()
         {
             var root = new GameObject("smaller trial camera root");

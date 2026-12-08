@@ -1041,6 +1041,9 @@ namespace Rpg.Runtime
                 card.Root.anchoredPosition = new Vector2(enemy ? -14f : 14f,
                     -cardLayout.y - row * (BattleCardHeight + 6f) * cardLayout.x);
                 card.Name.font = card.Hp.font = card.Tag.font = font;
+                ApplyBattleCardTextDensity(card.Name, cardLayout.x, 14, 17, new Vector2(BattleCardWidth - 80f, 18f), 24f);
+                ApplyBattleCardTextDensity(card.Hp, cardLayout.x, 14, 17, new Vector2(56f, 18f), 24f);
+                ApplyBattleCardTextDensity(card.Tag, cardLayout.x, 11, 13, new Vector2(56f, 14f), 18f);
                 SetIfChanged(card.Name, unit.Name);
                 SetIfChanged(card.Hp, unit.Hp + "/" + unit.MaxHp);
                 string tag = unit.IsChoosing
@@ -1091,6 +1094,27 @@ namespace Rpg.Runtime
                         count++;
                 return count;
             }
+        }
+
+        public static void ApplyBattleCardTextDensity(Text label, float magnification, int normalSize,
+            int portraitSize, Vector2 normalRect, float portraitHeight)
+        {
+            bool nativeMagnification = magnification > 1f;
+            // Legacy uGUI uses Canvas pixel density, not parent RectTransform scale,
+            // for dynamic font generation. Use larger glyphs at canvas density rather
+            // than stretching the smaller glyph mesh with the portrait card.
+            float sampleScale = nativeMagnification ? magnification : 1f;
+            Vector2 size = nativeMagnification
+                ? new Vector2(normalRect.x, portraitHeight) * sampleScale : normalRect;
+            int fontSize = nativeMagnification ? Mathf.RoundToInt(portraitSize * sampleScale) : normalSize;
+            RectTransform rect = label.rectTransform;
+            Vector3 scale = Vector3.one / sampleScale;
+            if (rect.sizeDelta != size)
+                rect.sizeDelta = size;
+            if (rect.localScale != scale)
+                rect.localScale = scale;
+            if (label.fontSize != fontSize)
+                label.fontSize = fontSize;
         }
 
         private static void SetIfChanged(Text label, string value)
