@@ -136,6 +136,21 @@ class Architecture(Repo):
         self.assertEqual(found, ["version: .github/workflows/ci.yml pins Unity 6000.5.1f1, ProjectVersion.txt is 6000.6.8f1"])
 
 
+class RedLines(Repo):
+    def test_isfinite_and_testcase(self):
+        self.asset("Assets/Game/Runtime/A.cs", "bool ok = float.IsFinite(x); // Mathf.IsFinite fine in comment")
+        self.asset("Assets/Game/Tests/Editor/T.cs", "[TestCase(1)] public void T(int a) {}", guid=GUID_B)
+        self.assertEqual(len(check.check_code_red_lines()), 2)
+
+    def test_meta_newline(self):
+        self.write("Assets/Game/A.cs.meta", "fileFormatVersion: 2\nguid: " + GUID_A)
+        self.assertEqual(len(check.check_meta_newline()), 1)
+
+    def test_deferred_packages(self):
+        self.write("Packages/manifest.json", '{"dependencies": {"com.unity.addressables": "2.0.0", "com.unity.ugui": "2.0.0"}}')
+        self.assertEqual(check.check_packages(), ["packages: com.unity.addressables is deferred until a need is demonstrated"])
+
+
 class Localization(Repo):
     def tables(self, zh_ids):
         loc = "Assets/Game/Resources/Localization/"

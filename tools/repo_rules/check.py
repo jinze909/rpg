@@ -114,6 +114,12 @@ def check_guid_unique(files: list[str] | None = None) -> list[str]:
     return out
 
 
+def check_meta_newline(files: list[str] | None = None) -> list[str]:
+    """Game-owned .meta files end with a newline (WORLD_500X red line; Unity writes them that way)."""
+    metas = [f for f in (git_ls(GAME) if files is None else files) if f.endswith(".meta")]
+    return [f"meta: {m} lacks a final newline" for m in metas if not (ROOT / m).read_bytes().endswith(b"\n")]
+
+
 def check_guid_stable(base: str) -> list[str]:
     """An existing asset keeps its GUID; renames keep it too."""
     diff = subprocess.run(
@@ -157,6 +163,31 @@ def check_input_owner() -> list[str]:
     """Input goes through the Input System (RpgInputAdapter); no legacy Input polling."""
     return [f"input: legacy UnityEngine.Input API in {f}" for f in _cs(RUNTIME)
             if LEGACY_INPUT.search(strip_cs_comments(read(f)))]
+
+
+def check_code_red_lines() -> list[str]:
+    """Red lines from docs/gameplay/WORLD_500X_EXPANSION_PLAN.md: NaN/Infinity guards use
+    !float.IsNaN && !float.IsInfinity (not IsFinite); NUnit tests use [Test], not [TestCase]."""
+    out = []
+    for f in _cs(GAME):
+        src = strip_cs_comments(read(f))
+        if re.search(r"\b(float|Mathf|double)\.IsFinite\b", src):
+            out.append(f"code: {f} uses IsFinite; use !float.IsNaN(v) && !float.IsInfinity(v)")
+        if f.startswith(GAME + "/Tests/") and re.search(r"\[\s*TestCase\b", src):
+            out.append(f"code: {f} uses [TestCase]; use [Test]")
+    return out
+
+
+# Deferred until a need is demonstrated (AGENTS.md); adding one is a reviewed decision.
+DEFERRED_PACKAGES = ("com.unity.addressables", "com.unity.entities", "com.unity.render-pipelines.high-definition")
+
+
+def check_packages() -> list[str]:
+    path = ROOT / "Packages/manifest.json"
+    if not path.exists():
+        return []
+    text = path.read_text(encoding="utf-8")
+    return [f"packages: {p} is deferred until a need is demonstrated" for p in DEFERRED_PACKAGES if f'"{p}"' in text]
 
 
 def check_playerprefs() -> list[str]:
@@ -356,6 +387,9 @@ def check_links(files: list[str] | None = None) -> list[str]:
 CHECKS = {
     "meta": check_meta,
     "guid": check_guid_unique,
+    "metanewline": check_meta_newline,
+    "redlines": check_code_red_lines,
+    "packages": check_packages,
     "ugui": check_ugui_only,
     "input": check_input_owner,
     "playerprefs": check_playerprefs,
