@@ -129,11 +129,23 @@ namespace Rpg.Tests.Editor
                             Is.LessThanOrEqualTo(AnchorBounds(toast, logicalSize).yMin));
                         Assert.That(AnchorBounds(toast, logicalSize).yMax,
                             Is.LessThanOrEqualTo(AnchorBounds(saveNotice, logicalSize).yMin));
-                        foreach (UnityEngine.UI.Text label in weather.GetComponentsInChildren<UnityEngine.UI.Text>())
-                            Assert.That(label.fontSize * scale, Is.GreaterThanOrEqualTo(11f), label.name);
+                        foreach (var panel in new[] { recon, weather })
+                            foreach (UnityEngine.UI.Text label in panel.GetComponentsInChildren<UnityEngine.UI.Text>())
+                                Assert.That(label.fontSize * scale, Is.GreaterThanOrEqualTo(11f), label.name);
+                        Assert.That(reconBounds.width, Is.EqualTo(1120f));
+                        Canvas.ForceUpdateCanvases();
+                        var pings = recon.GetComponentsInChildren<UnityEngine.UI.Text>().Single(label => label.name == "PingsLabel");
+                        Assert.That(pings.text, Is.Not.Empty);
+                        Assert.That(pings.rectTransform.rect.height,
+                            Is.GreaterThanOrEqualTo(pings.preferredHeight - 0.5f),
+                            "The actual captured scan rows must all fit in the portrait card.");
                     }
                     else
                     {
+                        Assert.That(reconBounds.width, Is.EqualTo(460f));
+                        var reconLabels = recon.GetComponentsInChildren<UnityEngine.UI.Text>();
+                        Assert.That(reconLabels.Single(label => label.name == "PingsLabel").fontSize, Is.EqualTo(16));
+                        Assert.That(reconLabels.Single(label => label.name == "BannerLabel").fontSize, Is.EqualTo(14));
                         Assert.That(weatherBounds.width, Is.EqualTo(440f));
                         Assert.That(weatherBounds.yMin, Is.EqualTo(16f));
                         foreach (UnityEngine.UI.Text label in weather.GetComponentsInChildren<UnityEngine.UI.Text>())
