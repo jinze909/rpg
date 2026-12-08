@@ -351,6 +351,98 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void RouteAInvalidCivilianCensusRequiresRecheckBeforeSigning() =>
+            AssertInvalidCivilianCensusRequiresRecheck(M13ApproachRoute.RouteASupervisedCivilian);
+
+        [Test]
+        public void RouteBInvalidCivilianCensusRequiresRecheckBeforeSigning() =>
+            AssertInvalidCivilianCensusRequiresRecheck(M13ApproachRoute.RouteBBellTowerAssault);
+
+        [Test]
+        public void RouteCInvalidCivilianCensusRequiresRecheckBeforeSigning() =>
+            AssertInvalidCivilianCensusRequiresRecheck(M13ApproachRoute.RouteCOldCanalNightRun);
+
+        private static void AssertInvalidCivilianCensusRequiresRecheck(M13ApproachRoute route)
+        {
+            var root = new GameObject("M14 invalid census recovery");
+            var values = new Dictionary<string, int>();
+            SeedM13Departure(values, route, safetyPrepComplete: true,
+                threeBellSignal: route == M13ApproachRoute.RouteBBellTowerAssault);
+            Func<string, int> read = Reader(values);
+            bool routeA = route == M13ApproachRoute.RouteASupervisedCivilian;
+            var counts = routeA ? new M14CivilianCounts(0, 0, 0)
+                : new M14CivilianCounts(0, 7, 2);
+            int writes = 0;
+            string language = RpgUiLocalization.Language;
+            try
+            {
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                using (var host = new M14FinalPassageHost(root.transform,
+                    () => true, () => true, () => true, () => true, () => true,
+                    () => false, () => counts, read,
+                    (key, value) => { writes++; values[key] = value; }))
+                {
+                    Assert.That(host.TryOpen(), Is.True);
+                    var view = host.ActiveView;
+                    view.Pager.FinishAll();
+                    if (routeA)
+                        view.DetainLuJunButton.onClick.Invoke();
+                    else if (route == M13ApproachRoute.RouteBBellTowerAssault)
+                        view.StopAtEscortButton.onClick.Invoke();
+                    else
+                        view.CompleteFogRelayButton.onClick.Invoke();
+
+                    Assert.That(host.Session.Phase, Is.EqualTo(M14Phase.CivilianExitVerification));
+                    StringAssert.Contains(routeA ? "The census is not valid yet" :
+                        "No voluntary departures have been verified safe yet", view.Pager.FullText);
+                    StringAssert.Contains("0 departing", view.Pager.FullText);
+                    StringAssert.DoesNotContain("The grate rose at the answer", view.Pager.FullText);
+                    StringAssert.DoesNotContain("people come ashore in batches", view.Pager.FullText);
+                    view.Pager.FinishAll();
+                    Assert.That(view.VerifyCivilianExitButton.GetComponentInChildren<Text>().text,
+                        Is.EqualTo("Recheck the census"));
+                    EchoWellSmokeHost.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(),
+                        "m14-invalid-census-" + route);
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                    StringAssert.Contains(routeA ? "名册人数尚未核实有效" :
+                        "通路还未成立", view.Pager.FullText);
+                    view.Pager.FinishAll();
+                    Assert.That(view.VerifyCivilianExitButton.GetComponentInChildren<Text>().text,
+                        Is.EqualTo("重新核对名册"));
+                    EchoWellSmokeHost.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(),
+                        "m14-invalid-census-" + route + "-zh");
+                    view.VerifyCivilianExitButton.onClick.Invoke();
+                    Assert.That(host.Session.Phase, Is.EqualTo(M14Phase.CivilianExitVerification));
+                    Assert.That(writes, Is.Zero);
+
+                    counts = new M14CivilianCounts(1, 7, 2);
+                    view.Refresh();
+                    view.Pager.FinishAll();
+                    Assert.That(view.VerifyCivilianExitButton.GetComponentInChildren<Text>().text,
+                        Is.EqualTo("重新核对名册"));
+                    view.VerifyCivilianExitButton.onClick.Invoke();
+                    Assert.That(host.Session.Phase, Is.EqualTo(M14Phase.CivilianExitVerification));
+                    view.Pager.FinishAll();
+                    StringAssert.Contains("按新的人数签字",
+                        view.VerifyCivilianExitButton.GetComponentInChildren<Text>().text);
+                    Assert.That(writes, Is.Zero);
+                    view.VerifyCivilianExitButton.onClick.Invoke();
+                    Assert.That(host.Session.Phase, Is.EqualTo(M14Phase.AyuanPositionResolution));
+                    view.Pager.FinishAll();
+                    view.SettleAyuanSafeButton.onClick.Invoke();
+                    Assert.That(host.IsCompleted, Is.True);
+                    Assert.That(M14FinalPassageFacts.TryRead(read, out var saved), Is.True);
+                    Assert.That(saved.Value.VerifiedDepartingCount, Is.EqualTo(1));
+                }
+            }
+            finally
+            {
+                RpgUiLocalization.SetLanguage(language);
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
         public void RouteBHighRiskFlowAndInterruptedSaveRecoverWithoutDuplicateWrites()
         {
             var root = new GameObject("M14 host route B retry");
