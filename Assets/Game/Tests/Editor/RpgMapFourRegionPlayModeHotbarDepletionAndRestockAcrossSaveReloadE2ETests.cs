@@ -50,7 +50,9 @@ namespace Rpg.Tests.Editor
                     Assert.IsTrue(button.IsInteractable());
                     button.onClick.Invoke();
                     Assert.AreEqual(0, shop.GetOwnedSupplyCount("lamp_oil"));
-                    StringAssert.Contains("灯油照明", ctrl.SupplyHotbarHud.ActiveBuffsText);
+                    StringAssert.Contains(
+                                RpgUiLocalization.Language == RpgUiLocalization.Chinese
+                                    ? "灯油照明" : "Oil", ctrl.SupplyHotbarHud.ActiveBuffsText);
                     AssertComposedHotbarTypography(panel, font);
                     EchoWellSmokeHost.CaptureStoryCanvas(canvas,
                         "map-composed-hotbar-" + spec.MapId + "-active-buff-zh");
