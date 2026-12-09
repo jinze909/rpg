@@ -167,11 +167,31 @@ namespace Rpg.Tests.Editor
             }
         }
 
-        [TestCase("dispose")]
-        [TestCase("arrival")]
-        [TestCase("window")]
-        [TestCase("retire")]
-        public void ApproachHandoffRejectsLostOwnershipOrTideWindow(string interruption)
+        [Test]
+        public void ApproachHandoffRejectsLostOwnershipOrTideWindow_Dispose()
+        {
+            ApproachHandoffRejectsLostOwnershipOrTideWindow("dispose");
+        }
+
+        [Test]
+        public void ApproachHandoffRejectsLostOwnershipOrTideWindow_Arrival()
+        {
+            ApproachHandoffRejectsLostOwnershipOrTideWindow("arrival");
+        }
+
+        [Test]
+        public void ApproachHandoffRejectsLostOwnershipOrTideWindow_Window()
+        {
+            ApproachHandoffRejectsLostOwnershipOrTideWindow("window");
+        }
+
+        [Test]
+        public void ApproachHandoffRejectsLostOwnershipOrTideWindow_Retire()
+        {
+            ApproachHandoffRejectsLostOwnershipOrTideWindow("retire");
+        }
+
+        private void ApproachHandoffRejectsLostOwnershipOrTideWindow(string interruption)
         {
             var root = new GameObject("RC04 interrupted approach");
             var values = new Dictionary<string, int>();
@@ -244,7 +264,22 @@ namespace Rpg.Tests.Editor
                     original.ApproachButton.onClick.Invoke();
                     Assert.That(host.ActiveResolutionView, Is.Null);
                     original.Dispose();
+                    Assert.That(host.TryOpenListening(), Is.False,
+                        "Changing only the arrival sequence invalidates the signed upstream facts.");
+                    Assert.That(host.ActiveListeningView, Is.Null);
+
+                    // Simulate loading a coherent later voyage, not a torn
+                    // save with just its arrival identity changed. Rebuild the
+                    // real upstream facts while retaining monotonic identities.
+                    int nextArrival = raw(M05LandingFacts.ArrivalSequenceKey);
+                    int previousSailing = raw(M04DepartureFacts.SailingSequenceKey);
+                    values.Clear();
+                    values[M05LandingFacts.ArrivalSequenceKey] = nextArrival - 1;
+                    values[M04DepartureFacts.SailingSequenceKey] = previousSailing;
+                    SeedM08RosterCasesAvailable(values);
+                    Assert.That(raw(M05LandingFacts.ArrivalSequenceKey), Is.EqualTo(nextArrival));
                     Assert.That(host.TryOpenListening(), Is.True);
+                    Assert.That(host.ActiveListeningView, Is.Not.SameAs(original));
                     Assert.That(host.Session.CompletedListeningRounds, Is.Zero);
                 }
                 else
