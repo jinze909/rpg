@@ -9,7 +9,8 @@ Rules, in order:
      commits carries a Claude Code session trailer (a whole line
      `Claude-Session: https://claude.ai/code/session_<id>`): Claude Code work has
      precedence (AGENTS.md) and is never closed for idleness. If the commit list
-     cannot be read, or may be truncated (GitHub lists at most 250), keep the PR.
+     cannot be read, is malformed or empty, or may be truncated (GitHub lists at
+     most 250), keep the PR.
   3. codex/pending/* branch with no open PR whose head is the head of a closed
      PR of the same name -> delete branch. The commits stay in that PR.
   4. codex/pending/* branch with no PR at all, last commit older than 48 hours
@@ -44,7 +45,7 @@ FRESH = dt.timedelta(minutes=30)
 IDLE = dt.timedelta(hours=72)
 ORPHAN = dt.timedelta(hours=48)
 PR_COMMIT_CAP = 250  # GET /pulls/{n}/commits returns at most this many
-SESSION_TRAILER = re.compile(r"^Claude-Session: https://claude\.ai/code/session_[A-Za-z0-9_-]+$", re.M)
+SESSION_TRAILER = re.compile(r"^Claude-Session: https://claude\.ai/code/session_[A-Za-z0-9_-]+\r?$", re.M)
 API = "https://api.github.com/repos/" + REPO
 
 log = []
@@ -169,17 +170,26 @@ def close_pr(pr, why, branch_in_use):
 
 
 def claude_session_pr(pr):
-    """True if any commit carries a Claude Code session trailer, or if that cannot be ruled out."""
+    """True if any commit carries a Claude Code session trailer, or if that cannot be ruled out.
+
+    Fails closed: an unreadable, malformed, empty (a PR always has a commit) or possibly
+    truncated commit list keeps the PR rather than crashing the run or closing it."""
     n = pr["number"]
     try:
         commits = paged(f"/pulls/{n}/commits")
-    except (RuntimeError, OSError) as e:  # HTTP errors, timeouts, connection failures
+        if not isinstance(commits, list) or not commits:
+            raise ValueError("missing or invalid commit list")
+        if len(commits) >= PR_COMMIT_CAP:
+            note(f"keep #{n}: {len(commits)} commits listed, list may be truncated")
+            return True
+        messages = [c["commit"]["message"] for c in commits]
+        if not all(isinstance(m, str) for m in messages):
+            raise ValueError("invalid commit message")
+        return any(SESSION_TRAILER.search(m) for m in messages)
+    except (RuntimeError, OSError, ValueError, KeyError, TypeError) as e:
+        # HTTP errors, timeouts, connection failures, bad JSON or unexpected shapes
         note(f"keep #{n}: cannot list commits to check for a Claude Code session ({e})")
         return True
-    if len(commits) >= PR_COMMIT_CAP:
-        note(f"keep #{n}: {len(commits)} commits listed, list may be truncated")
-        return True
-    return any(SESSION_TRAILER.search(c["commit"]["message"]) for c in commits)
 
 
 def dev_blob_index(paths):

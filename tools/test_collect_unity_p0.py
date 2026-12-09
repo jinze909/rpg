@@ -978,7 +978,7 @@ class PendingBranchCleanupWorkflowTests(unittest.TestCase):
                 scope["delete_branch"](name, sha, "test")
                 self.assertNotIn("DELETE", writes)
 
-    def run_idle_pass(self, commits_by_pr, fail=()):
+    def run_idle_pass(self, commits_by_pr, fail=(), raw=None):
         """Run main() over fixed open PRs; return (closed {number: why}, commit listings requested)."""
         import collections
         import datetime as dt
@@ -1002,6 +1002,10 @@ class PendingBranchCleanupWorkflowTests(unittest.TestCase):
                 requested.append(n)
                 if n in fail:
                     raise RuntimeError("HTTP 502")
+                if raw and n in raw:
+                    if isinstance(raw[n], Exception):
+                        raise raw[n]
+                    return raw[n]
                 return [{"commit": {"message": m}} for m in commits_by_pr[n]]
             return []
         scope["paged"] = paged
@@ -1032,6 +1036,23 @@ class PendingBranchCleanupWorkflowTests(unittest.TestCase):
     def test_idle_rule_keeps_pr_when_commits_cannot_be_ruled_out(self):
         closed, _ = self.run_idle_pass({1: ["plain"] * 250, 2: ["plain"], 3: ["plain"]}, fail={3})
         self.assertEqual(set(closed), {2})  # 1: list may be truncated; 3: listing failed
+
+    def test_idle_rule_keeps_pr_when_commit_list_is_malformed(self):
+        import json
+        trailer = "Claude-Session: https://claude.ai/code/session_01AbC"
+        raw = {
+            1: [],                                 # a PR always has a commit
+            2: [{"commit": {}}],                   # KeyError
+            3: [{"commit": {"message": None}}],    # not a string
+            4: {"message": "not a list"},
+            6: ["not a record"],                   # TypeError
+            7: None,
+            8: json.JSONDecodeError("bad", "", 0),  # ValueError from the API layer
+            10: [{"commit": {"message": "Fix\r\n\r\n" + trailer + "\r\n"}}],  # CRLF trailer
+        }
+        closed, requested = self.run_idle_pass({n: [] for n in raw} | {11: ["plain human change"]}, raw=raw)
+        self.assertEqual(set(closed), {11})
+        self.assertEqual(sorted(requested), [1, 2, 3, 4, 6, 7, 8, 10, 11])
 
     def test_cleanup_dry_run_and_archive_keep_commits(self):
         name, sha = "codex/pending/r5-ci-safety", "a" * 40
