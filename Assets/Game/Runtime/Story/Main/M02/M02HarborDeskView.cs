@@ -43,6 +43,9 @@ namespace Rpg.Runtime
         public const int OnLocationTextSize = 17;
         public const int OnLocationPortraitTextSize = 24;
         private const float NarrowPortraitAspect = 0.60f;
+        private const float PortraitChoiceHeight = 96f;
+        private const float PortraitChoiceSpacing = 10f;
+        private const int PortraitChoiceTextSize = 21;
         private int onLocationBodySize = OnLocationTextSize;
 
         public M02HarborDesk Desk => desk;
@@ -334,22 +337,39 @@ namespace Rpg.Runtime
             if (leaveButton.gameObject.activeSelf)
                 rowsShown.Add(leaveButton);
             int rows = rowsShown.Count;
+            // Keep the original right edge and bottom clear of the dialogue.
+            // A phone-width viewport otherwise scales the 44-unit desktop rows
+            // to about 15 pixels, making adjacent topics easy to confuse.
+            bool portrait = onLocationBodySize == OnLocationPortraitTextSize;
+            float height = portrait ? PortraitChoiceHeight : RpgUiTheme.ChoiceHeight;
+            float gap = portrait ? PortraitChoiceSpacing : RpgUiTheme.ChoiceSpacing;
+            Vector2 size = new Vector2(RpgUiTheme.ChoiceColumnSize(rows).x,
+                rows * height + Mathf.Max(0, rows - 1) * gap + 2f * RpgUiTheme.ChoiceColumnPadding);
             if (choicePanel != null)
             {
                 choicePanel.gameObject.SetActive(rows > 0);
                 if (rows > 0)
                 {
-                    Vector2 size = RpgUiTheme.ChoiceColumnSize(rows);
                     choicePanel.rectTransform.sizeDelta = size + new Vector2(
                         2f * RpgUiTheme.DialogueBorderWidth, 2f * RpgUiTheme.DialogueBorderWidth);
-                    choicePanel.rectTransform.anchoredPosition = RpgUiTheme.ChoiceColumnPosition(rows);
+                    choicePanel.rectTransform.anchoredPosition = new Vector2(RpgUiTheme.ChoiceColumnX,
+                        RpgUiTheme.ChoiceColumnBottom + size.y * 0.5f);
                     if (choicePanelFill != null)
                         choicePanelFill.rectTransform.sizeDelta = size;
                 }
             }
+            int labelSize = portrait ? PortraitChoiceTextSize : 16;
+            foreach (Text label in actionLabels)
+                label.fontSize = label.resizeTextMaxSize = labelSize;
+            leaveLabel.fontSize = leaveLabel.resizeTextMaxSize = labelSize;
+
+            float top = RpgUiTheme.ChoiceColumnBottom + size.y - RpgUiTheme.ChoiceColumnPadding;
             for (int row = 0; row < rows; row++)
-                ((RectTransform)rowsShown[row].transform).anchoredPosition =
-                    RpgUiTheme.ChoicePosition(row, rows);
+            {
+                float y = top - height * 0.5f - row * (height + gap);
+                Place((RectTransform)rowsShown[row].transform, new Vector2(RpgUiTheme.ChoiceColumnX, y),
+                    new Vector2(RpgUiTheme.ChoiceSize.x, height));
+            }
         }
 
         private Sprite ResolveStageSprite()
