@@ -283,9 +283,19 @@ namespace Rpg.Tests.Editor
             }
         }
 
-        [TestCase(RpgUiLocalization.English, "en")]
-        [TestCase(RpgUiLocalization.Chinese, "zh")]
-        public void PauseCardUsesPortraitSpaceAndKeepsExitConfirmationReadable(string language, string suffix)
+        [Test]
+        public void PauseCardUsesPortraitSpaceAndKeepsExitConfirmationReadableInEnglish()
+        {
+            AssertPauseCardPortrait(RpgUiLocalization.English, "en");
+        }
+
+        [Test]
+        public void PauseCardUsesPortraitSpaceAndKeepsExitConfirmationReadableInChinese()
+        {
+            AssertPauseCardPortrait(RpgUiLocalization.Chinese, "zh");
+        }
+
+        private void AssertPauseCardPortrait(string language, string suffix)
         {
             const BindingFlags instance = BindingFlags.Instance | BindingFlags.NonPublic;
             var pauseType = typeof(RpgDialogueLog).Assembly.GetType("Rpg.Runtime.RpgStoryPauseView", true);
