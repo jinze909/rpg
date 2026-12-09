@@ -10,8 +10,10 @@ namespace Rpg.Tests.Editor
         public void ReconPulseFilterInvalidationAndBeaconNetworkWarp_IntegrateEndToEndWithZeroLeak()
         {
             var root = new GameObject("MapReconBeaconHudE2ERoot");
+            string previousLanguage = RpgUiLocalization.Language;
             try
             {
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 // Warm up one-time UGUI/font caches before steady-state leak baseline.
                 using (var warmupBoot = new RpgMapSceneBootstrapper(
                     initialMapId: RpgWorldMapId.RedSaltHarbor,
@@ -91,6 +93,7 @@ namespace Rpg.Tests.Editor
             }
             finally
             {
+                RpgUiLocalization.SetLanguage(previousLanguage);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }

@@ -67,7 +67,13 @@ namespace Rpg.Runtime
                 openedArrivalSequence = null;
             }
 
-            if (disposed || parent == null || activeView != null ||
+            if (disposed || parent == null || activeView != null)
+                return false;
+
+            // Bind eligibility to the voyage that was current before the
+            // scene callbacks, not whichever voyage happens to follow them.
+            int arrivalSequence = getInt(M05LandingFacts.ArrivalSequenceKey);
+            if (arrivalSequence < 0 || disposed || parent == null ||
                 !shenLiPresent() || disposed || parent == null || activeView != null ||
                 // Refuse a damaged or torn record until the voyage is
                 // explicitly reset, rather than allowing contradictory edits.
@@ -79,10 +85,9 @@ namespace Rpg.Runtime
                 !completed)
                 return false;
 
-            int arrivalSequence = getInt(M05LandingFacts.ArrivalSequenceKey);
-            if (arrivalSequence < 0)
-                return false;
-            if (disposed || parent == null || activeView != null)
+            if (disposed || parent == null || activeView != null ||
+                getInt(M05LandingFacts.ArrivalSequenceKey) != arrivalSequence ||
+                disposed || parent == null || activeView != null)
                 return false;
             openedArrivalSequence = arrivalSequence;
             var session = new M08DockTruthSession(

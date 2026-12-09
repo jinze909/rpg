@@ -37,6 +37,12 @@ namespace Rpg.Runtime
         private RpgWorldMapId? _lastScanMapId;
         private ulong _lastScanRestoreRevision;
         private bool _disposed;
+        private bool _portraitBottomHud;
+        private string _renderedLanguage;
+        private ReconStatus _status;
+        private string _scannerBannerZh = string.Empty;
+
+        private enum ReconStatus { Prompt, Results, Failed, Rescan }
 
         public bool IsDisposed => _disposed || _rootObject == null;
         internal RectTransform PanelRect => _barRect;
@@ -100,7 +106,6 @@ namespace Rpg.Runtime
                 new Vector2(0.34f, 0.66f), new Vector2(0.97f, 0.92f),
                 _font, 14, TextAnchor.MiddleLeft,
                 new Color(0.86f, 0.96f, 0.88f, 1f));
-            _bannerText.text = "扫描附近补给、捷径与传闻";
 
             _pingsText = CreateText(
                 bar.transform,
@@ -108,8 +113,7 @@ namespace Rpg.Runtime
                 new Vector2(0.03f, 0.06f), new Vector2(0.97f, 0.62f),
                 _font, 16, TextAnchor.UpperLeft,
                 new Color(0.84f, 0.90f, 0.96f, 1f));
-            _pingsText.text = string.Empty;
-            ResizeForPings();
+            RenderLocalizedCopy(RpgUiLocalization.Language);
         }
 
         public static string ResolveFilterLabelZh(RpgMapReconPingKind? filterKind)
@@ -190,7 +194,11 @@ namespace Rpg.Runtime
             }
 
             if (!_scanner.IsValidPulseClock(nowSeconds))
+            {
+                if (_renderedLanguage != RpgUiLocalization.Language)
+                    RenderLocalizedCopy(RpgUiLocalization.Language);
                 return;
+            }
 
             _currentClockSeconds = nowSeconds;
             float remaining = _scanner.GetRemainingCooldown(nowSeconds);
@@ -199,8 +207,13 @@ namespace Rpg.Runtime
             // The clock and modal ownership still update every frame; only
             // format the label at visible seconds and retint on readiness changes.
             int? displayedSeconds = ready ? (int?)null : Mathf.CeilToInt(remaining);
+            string language = RpgUiLocalization.Language;
             if (_hasRenderedCooldown && _renderedCooldownSeconds == displayedSeconds)
+            {
+                if (_renderedLanguage != language)
+                    RenderLocalizedCopy(language);
                 return;
+            }
 
             if (!_hasRenderedCooldown || _renderedCooldownSeconds.HasValue == ready)
             {
@@ -215,7 +228,10 @@ namespace Rpg.Runtime
 
             _hasRenderedCooldown = true;
             _renderedCooldownSeconds = displayedSeconds;
-            _scanButtonLabel.text = ready ? "野外勘测 [就绪]" : "冷却中 (" + displayedSeconds + "s)";
+            if (_renderedLanguage != language)
+                RenderLocalizedCopy(language);
+            else
+                RenderCooldownLabel(language == RpgUiLocalization.Chinese);
         }
 
         private bool CanReceiveInput()
@@ -281,41 +297,122 @@ namespace Rpg.Runtime
                 _lastScanRestoreRevision = _bootstrapper.SaveRestoreRevision;
                 _lastPings.Clear();
                 _lastPings.AddRange(pings);
-                // The ranked rows already show the nearest target, direction and distance.
-                // Keep the status in its reserved one/two-line header rather than repeating row one.
-                string status = pings.Count > 0 ? "勘测发现 " + pings.Count + " 处目标" : banner;
-                _bannerText.text = _activeFilterKind.HasValue
-                    ? "[" + ResolveFilterLabelZh(_activeFilterKind) + "] " + status
-                    : status;
-
-                var sb = new StringBuilder(160);
-                for (int i = 0; i < pings.Count; i++)
-                {
-                    if (i > 0)
-                    {
-                        sb.Append('\n');
-                    }
-
-                    sb.Append(i + 1).Append(". ").Append(pings[i].FormattedPingZh);
-                }
-
-                _pingsText.text = sb.ToString();
-                ResizeForPings();
+                _status = ReconStatus.Results;
             }
             else
             {
-                _bannerText.text = banner;
+                _status = ReconStatus.Failed;
             }
 
+            _scannerBannerZh = banner;
             UpdateCooldownDisplay(scanTime);
+            RenderLocalizedCopy(RpgUiLocalization.Language);
         }
 
         private void InvalidateScanResults()
         {
             _lastScanMapId = null;
             _lastPings.Clear();
-            _pingsText.text = string.Empty;
-            _bannerText.text = "[" + ActiveFilterLabelZh + "] 请重新勘测附近目标";
+            _status = ReconStatus.Rescan;
+            RenderLocalizedCopy(RpgUiLocalization.Language);
+        }
+
+        private void RenderCooldownLabel(bool zh)
+        {
+            _scanButtonLabel.text = _renderedCooldownSeconds.HasValue
+                ? (zh ? "冷却中 (" : "Wait (") + _renderedCooldownSeconds.Value + "s)"
+                : (zh ? "野外勘测 [就绪]" : "Recon ready");
+        }
+
+        private void RenderLocalizedCopy(string language)
+        {
+            _renderedLanguage = language;
+            bool zh = language == RpgUiLocalization.Chinese;
+            RenderCooldownLabel(zh);
+
+            string filter = zh ? ActiveFilterLabelZh : ResolveFilterLabelEn(_activeFilterKind);
+            switch (_status)
+            {
+                case ReconStatus.Results:
+                    string result = zh
+                        ? (_lastPings.Count > 0 ? "勘测发现 " + _lastPings.Count + " 处目标" : _scannerBannerZh)
+                        : (_lastPings.Count == 0 ? "No undiscovered targets in range"
+                            : _lastPings.Count == 1 ? "Found 1 target" : "Found " + _lastPings.Count + " targets");
+                    _bannerText.text = _activeFilterKind.HasValue ? "[" + filter + "] " + result : result;
+                    break;
+                case ReconStatus.Failed:
+                    // The scanner's diagnostic remains exact in Chinese. It does not
+                    // expose a typed failure reason for an English translation.
+                    _bannerText.text = zh ? _scannerBannerZh : "Scan unavailable";
+                    break;
+                case ReconStatus.Rescan:
+                    _bannerText.text = "[" + filter + "] " +
+                        (zh ? "请重新勘测附近目标" : "Scan again for nearby targets");
+                    break;
+                default:
+                    _bannerText.text = zh ? "扫描附近补给、捷径与传闻" : "Scan for supplies, shortcuts and rumors";
+                    break;
+            }
+
+            var rows = new StringBuilder(160);
+            for (int i = 0; i < _lastPings.Count; i++)
+            {
+                if (i > 0)
+                    rows.Append('\n');
+                var ping = _lastPings[i];
+                rows.Append(i + 1).Append(". ");
+                if (zh)
+                    rows.Append(ping.FormattedPingZh);
+                else
+                    // Encounter/content catalogs expose the authored name only.
+                    rows.Append('[').Append(ResolveFilterLabelEn(ping.Kind)).Append("] ")
+                        .Append(ping.TitleZh).Append(" (").Append(ResolveDirectionEn(ping.DirectionZh))
+                        .Append(' ').Append(Mathf.CeilToInt(ping.DistanceTiles)).Append(" tiles)");
+            }
+
+            _pingsText.text = rows.ToString();
+            ResizeForPings();
+        }
+
+        private static string ResolveFilterLabelEn(RpgMapReconPingKind? kind)
+        {
+            switch (kind)
+            {
+                case RpgMapReconPingKind.HiddenCache: return "Cache";
+                case RpgMapReconPingKind.LockedShortcut: return "Shortcut";
+                case RpgMapReconPingKind.UnheardRumorNpc: return "Rumor";
+                case RpgMapReconPingKind.UninspectedStorySpot: return "Landmark";
+                case RpgMapReconPingKind.AmbientEventZone: return "Event";
+                default: return "All";
+            }
+        }
+
+        private static string ResolveDirectionEn(string direction)
+        {
+            switch (direction)
+            {
+                case "正东": return "E";
+                case "东北": return "NE";
+                case "正北": return "N";
+                case "西北": return "NW";
+                case "正西": return "W";
+                case "西南": return "SW";
+                case "正南": return "S";
+                case "东南": return "SE";
+                case "脚下": return "Here";
+                default: return string.IsNullOrEmpty(direction) ? "unknown direction" : direction;
+            }
+        }
+
+        internal void LayoutForBottomHud(bool portrait)
+        {
+            if (_portraitBottomHud == portrait)
+                return;
+
+            _portraitBottomHud = portrait;
+            _scanButtonLabel.fontSize = portrait ? 44 : 14;
+            _bannerText.fontSize = portrait ? 44 : 14;
+            _pingsText.fontSize = portrait ? 44 : 16;
             ResizeForPings();
         }
 
@@ -323,17 +420,22 @@ namespace Rpg.Runtime
         {
             // Keep the scan controls a fixed height, and reserve the measured
             // wrapped text height rather than clipping long ambient captions.
-            const float width = 460f;
-            const float headerHeight = 32f;
-            const float headerTop = 9f;
-            const float gap = 5f;
-            const float bottom = 7f;
-            const float minHeight = 118f;
+            float width = _portraitBottomHud ? 1120f : 460f;
+            float headerHeight = _portraitBottomHud ? 88f : 32f;
+            float headerTop = _portraitBottomHud ? 20f : 9f;
+            if (_renderedLanguage == RpgUiLocalization.English)
+            {
+                // Expand only the English header when its authored text wraps.
+                headerHeight = Mathf.Max(headerHeight, Mathf.Ceil(Mathf.Max(
+                    PreferredHeight(_scanButtonLabel, width * 0.29f),
+                    PreferredHeight(_bannerText, width * 0.63f))) + 4f);
+            }
+            float gap = _portraitBottomHud ? 12f : 5f;
+            float bottom = _portraitBottomHud ? 18f : 7f;
+            float minHeight = _portraitBottomHud ? 252f : 118f;
             var pingsRect = _pingsText.rectTransform;
             float textWidth = width * 0.94f;
-            var settings = _pingsText.GetGenerationSettings(new Vector2(textWidth, 0f));
-            float preferred = _pingsText.cachedTextGeneratorForLayout.GetPreferredHeight(
-                _pingsText.text, settings) / _pingsText.pixelsPerUnit;
+            float preferred = PreferredHeight(_pingsText, textWidth);
             float height = Mathf.Max(minHeight, headerTop + headerHeight + gap + bottom +
                 Mathf.Ceil(preferred) + 4f);
             _barRect.sizeDelta = new Vector2(width, height);
@@ -343,6 +445,13 @@ namespace Rpg.Runtime
             pingsRect.anchorMax = new Vector2(0.97f, 1f);
             pingsRect.offsetMin = new Vector2(0f, bottom);
             pingsRect.offsetMax = new Vector2(0f, -(headerTop + headerHeight + gap));
+        }
+
+        private static float PreferredHeight(Text label, float width)
+        {
+            var settings = label.GetGenerationSettings(new Vector2(width, 0f));
+            return label.cachedTextGeneratorForLayout.GetPreferredHeight(label.text, settings) /
+                label.pixelsPerUnit;
         }
 
         private static void SetHeaderBounds(RectTransform rect, float left, float right,
@@ -423,9 +532,11 @@ namespace Rpg.Runtime
             rect.anchorMax = anchorMax;
             rect.offsetMin = Vector2.zero;
             rect.offsetMax = Vector2.zero;
-            go.GetComponent<Image>().color = new Color(0.18f, 0.36f, 0.44f, 0.95f);
+            var image = go.GetComponent<Image>();
+            image.color = new Color(0.18f, 0.36f, 0.44f, 0.95f);
 
             var btn = go.GetComponent<Button>();
+            btn.targetGraphic = image;
             btn.interactable = true;
             if (onClick != null)
             {

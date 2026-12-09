@@ -107,6 +107,55 @@ namespace Rpg.Tests.Editor
             }
         }
 
+        [Test]
+        public void WorkshopDialogueReservesPaginationFooterInBothLanguages()
+        {
+            var root = new GameObject("M08 winch footer test");
+            var language = RpgUiLocalization.Language;
+            M08FirstWinchOrderView view = null;
+            try
+            {
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                view = new M08FirstWinchOrderView(root.transform,
+                    new M08FirstWinchOrderSession(), _ => { });
+                AssertAndCaptureFooter(view, "m08-winch-dialogue-footer-en");
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                AssertAndCaptureFooter(view, "m08-winch-dialogue-footer-zh");
+            }
+            finally
+            {
+                view?.Dispose();
+                UnityEngine.Object.DestroyImmediate(root);
+                RpgUiLocalization.SetLanguage(language);
+            }
+        }
+
+        private static void AssertAndCaptureFooter(M08FirstWinchOrderView view, string capture)
+        {
+            var pager = view.Pager;
+            Assert.That(pager.ReserveNextControlFooter, Is.True);
+            pager.RevealPage();
+            Assert.That(pager.HasMorePages, Is.True);
+            Assert.That(pager.NextButton.gameObject.activeInHierarchy, Is.True);
+            Canvas.ForceUpdateCanvases();
+            var page = new Vector3[4];
+            var next = new Vector3[4];
+            var choice = new Vector3[4];
+            Assert.That(pager.PageText.rectTransform.rect.height, Is.EqualTo(82f).Within(0.5f));
+            pager.PageText.rectTransform.GetWorldCorners(page);
+            ((RectTransform)pager.NextButton.transform).GetWorldCorners(next);
+            Assert.That(page[0].y, Is.GreaterThan(next[1].y),
+                "The next control must clear the dialogue.");
+            foreach (var button in new[] { view.PrimaryButton, view.SecondaryButton,
+                view.ThirdButton, view.FinishButton })
+            {
+                ((RectTransform)button.transform).GetWorldCorners(choice);
+                Assert.That(next[0].y, Is.GreaterThan(choice[1].y),
+                    "The next control must clear each action.");
+            }
+            EchoWellSmokeHost.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(), capture);
+        }
+
         private static M08FirstWinchOrderSession ReadyToTest()
         {
             var session = new M08FirstWinchOrderSession();

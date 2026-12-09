@@ -129,7 +129,7 @@ namespace Rpg.Runtime
                 if (!disposed && !CanvasDestroyed())
                     Refresh();
             }, "Lu Jun", "陆钧", "Shen Li", "沈砾", "Aunt Jiang", "姜婶",
-                "Han Qiao", "韩峤", "Yi Lei", "伊蕾", "Lin Su", "林素");
+                "Han Qiao", "韩峤", "Lin Su", "林素");
             // Each spoken line gets its own page, so the nameplate turns
             // to the speaker while they talk.
             pager.SpeakerPages = true;
@@ -203,9 +203,9 @@ namespace Rpg.Runtime
                             ? Statement(lastStatement, zh)
                             : LuJunAnswer(zh) + CampEvening(zh);
 
-                    ShowChoice(0, zh ? "“姜婶，您怎么想？”" : "\"Aunt Jiang, what do you think?\"",
+                    ShowChoice(0, zh ? "核对姜婶家的抚恤账" : "Review Aunt Jiang's pension account",
                         (session.StatementsHeard & M12StatementFlags.JiangShenHeard) == 0);
-                    ShowChoice(1, zh ? "问韩峤和伊蕾" : "Ask Han Qiao and Yi Lei",
+                    ShowChoice(1, zh ? "问韩峤，核对名册" : "Ask Han Qiao about the register",
                         (session.StatementsHeard & M12StatementFlags.HanAndYiLeiHeard) == 0);
                     if (session.ShenLiParticipating)
                         ShowChoice(2, zh ? "“沈砾，你说。”" : "\"Shen Li, your turn.\"",
@@ -217,6 +217,8 @@ namespace Rpg.Runtime
 
                 case M12Phase.TruthDisclosureChoice:
                     heading.text = zh ? "渡口的真相" : "THE TRUTH OF THE CROSSING";
+                    // No saved fact identifies an attending, authorized custodian.
+                    // Explain the required transfer without asserting it has occurred.
                     bool hanExposed = m10HanExposedPublicly();
                     // The last stakeholder's words come first; then the room turns to you.
                     string lastWords = lastWasLinSu
@@ -232,12 +234,12 @@ namespace Rpg.Runtime
                           (session.M03SecrecyPromised
                               ? "你还记得海边的滩涂上，陆钧请你别告诉家属。你答应过他。公开或设愿知者名册，都是改变当初的承诺；封存暂时守住承诺，却不会解决家属的旧账。\n"
                               : string.Empty) +
-                          "伊蕾：“公开，就把已有的证词贴出去。家属要重新面对旧碑和抚恤账，陆钧的旧部要重新掂量他的命令。”\n" +
+                          "若公开，就公布已有的核实证词。家属要重新面对旧碑和抚恤账，陆钧的旧部要重新掂量他的命令。\n" +
                           (hanExposed
                               ? string.Empty
                               : "韩峤没有说话，只把账册往自己那边挪了挪。他知道，一旦公开，这把椅子就不是他的了。\n") +
-                          "伊蕾：“设名册，不强迫，也不隐瞒。愿意知道的家属来问，就能查阅核实过的副本。多数人不会来；来的人，得自己扛。你手里的副本和亲耳听到的证词，都得交给我保管。”\n" +
-                          "伊蕾：“封存的话，我只收存未披露的材料，已经开始的抚恤核查照办。”"
+                          "设名册，不强迫，也不隐瞒。先把核实的副本和亲闻的证词交给有权保管的监察方；移交办妥后，愿意知道的家属才能查阅。多数人不会来；来的人，得自己扛。\n" +
+                          "若封存，由有权保管的人只收存未披露的材料，已经开始的抚恤核查照办。"
                         : "The lamp wick spits. Everyone is looking at you.\n" +
                           (hanExposed
                               ? "Han Qiao: \"The report I signed was made public at Jingwan. That cannot be revoked. Whatever you choose tonight starts from there.\"\n"
@@ -245,12 +247,12 @@ namespace Rpg.Runtime
                           (session.M03SecrecyPromised
                               ? "You remember the mudflats by the sea, where Lu Jun asked you not to tell the families. You gave him your word. Publishing or opening a ledger for those who ask would break that promise. Sealing keeps it for now, but leaves the families' old accounts unresolved.\n"
                               : string.Empty) +
-                          "Yi Lei: \"Publish, and the testimony we have goes up for everyone to see. The families face the old memorial and the pension accounts again, and Lu Jun's old soldiers have to weigh his orders all over again.\"\n" +
+                          "Publishing would make the verified testimony public. The families face the old memorial and the pension accounts again, and Lu Jun's old soldiers have to weigh his orders all over again.\n" +
                           (hanExposed
                               ? string.Empty
                               : "Han Qiao says nothing, only draws his ledger a little closer. He knows that once it goes public, his post goes with it.\n") +
-                          "Yi Lei: \"A ledger, then: no one forced, nothing hidden; families who ask can consult the verified copies. Most won't come. The ones who do will carry it alone. And the copies you hold, and what you heard with your own ears, come to me for safekeeping.\"\n" +
-                          "Yi Lei: \"If you seal it, I keep only what has not been disclosed, and existing relief reviews continue.\"");
+                          "A ledger means no one forced, nothing hidden. First hand the verified copies and firsthand testimony to a custodian with authority. Once the transfer is complete, families who ask can consult the verified copies. Most won't come. The ones who do will carry it alone.\n" +
+                          "If you seal it, an authorized custodian keeps only what has not been disclosed, and existing relief reviews continue.");
                     ShowChoice(0, zh ? "公开已核实的材料" : "Publish verified evidence", !submitting);
                     ShowChoice(1, zh ? "设愿知者名册（交出副本）" : "Keep a ledger for those who ask", !submitting);
                     ShowChoice(2, zh ? "封存未公开的材料" : "Seal undisclosed material", !submitting);
@@ -294,11 +296,11 @@ namespace Rpg.Runtime
         private string CampEvening(bool zh)
         {
             return zh
-                ? "关外的据点是一间借来的渔棚，桌上点着一盏灯。三方的难处一样一样摆上了桌面：港务署扩大军械检查，会误伤返乡的普通人，粮路也可能被切断；陆钧动武，能很快清掉押运的威胁，东岸却有了再动员的借口；伊蕾能监督移交，可她管不住所有的部队。\n你把手上的材料一张一张摆成一排。有的地方空着，空着的就是没查到的。陆钧在钟楼下说的话，你也记下了。\n" +
+                ? "关外的据点是一间借来的渔棚，桌上点着一盏灯。三方的难处一样一样摆上了桌面：港务署扩大军械检查，会误伤返乡的普通人，粮路也可能被切断；陆钧动武，能很快清掉押运的威胁，东岸却有了再动员的借口；有权的监察方能监督移交，却管不住所有的部队。\n你把手上的材料一张一张摆成一排。有的地方空着，空着的就是没查到的。陆钧在钟楼下说的话，你也记下了。\n" +
                   SeenBridgeClues(true) +
                   (session.LinSuEligible ? "角落里，一个女人一直没有说话。她是林素。\n" : string.Empty) +
                   "渡口那一夜的真相，说，还是不说？桌边的人等着一个一个说出自己的主张。你先听谁都行。"
-                : "The camp outside the pass is a borrowed fishing shed with a single lamp on the table. One by one, the three sides' troubles go on the table: if the harbor office widens its weapons searches, ordinary people heading home get caught in them, and the grain road may be cut; if Lu Jun uses force, the escort threat is cleared fast, but the east shore gets its excuse to mobilize again; Yi Lei can supervise the handover, but she can't control every unit.\nYou lay out what you have, paper by paper, in a row. There are gaps in the row: the things you never found. You have written down what Lu Jun said at the bell tower, too.\n" +
+                : "The camp outside the pass is a borrowed fishing shed with a single lamp on the table. One by one, the three sides' troubles go on the table: if the harbor office widens its weapons searches, ordinary people heading home get caught in them, and the grain road may be cut; if Lu Jun uses force, the escort threat is cleared fast, but the east shore gets its excuse to mobilize again; An authorized supervisory body can oversee the handover, but cannot control every unit.\nYou lay out what you have, paper by paper, in a row. There are gaps in the row: the things you never found. You have written down what Lu Jun said at the bell tower, too.\n" +
                   SeenBridgeClues(false) +
                   (session.LinSuEligible ? "In the corner, a woman hasn't said a word. It's Lin Su.\n" : string.Empty) +
                   "The truth of that night at the crossing: tell it, or not? The people around the table are waiting to say where they stand. Hear them in any order you like.";
@@ -328,21 +330,32 @@ namespace Rpg.Runtime
             switch (statement)
             {
                 case M12StatementFlags.JiangShenHeard:
-                    return zh
-                        ? "姜婶是坐着船来的。她不常出远门，一路晕船，脸色还没缓过来。出门前，她把小豆托给了邻居。\n她把手放在膝盖上，手指绞着围裙的边。\n姜婶：“我不是怕钱。我是怕小豆长大了问我，她的英雄是谁。我得有一句话能答。”"
-                        : "Aunt Jiang came by boat. She rarely travels, she was seasick the whole way, and the color still hasn't come back to her face. Before she left, she put Xiaodou in a neighbor's care.\nHer hands rest on her knees, twisting the hem of her apron.\nAunt Jiang: \"It isn't the money I'm afraid of. I'm afraid that when Xiaodou grows up, she'll ask me who her hero was. I need to have an answer.\"";
+                    // The current session cannot prove her attendance or the delivery
+                    // of a letter. Use the authored no-testimony fallback. Retain the
+                    // historical statement bit as the family-cost review checkpoint.
+                    return (zh
+                        ? "你想起姜婶家的抚恤账。没有她今晚亲口说的话，也没有送到手里的家书，你不能替她作答。\n"
+                        : "You think of Aunt Jiang's pension account. You have neither her words from tonight nor a delivered letter, and cannot answer for her.\n") +
+                        (session.MissingReturnRegistrationApproved
+                            ? (zh ? "失踪归还的登记已经盖过印，核账须沿用那次登记，不能从头再来。"
+                                  : "The missing-return registration was stamped. Any review must honor that registration, not start over.")
+                            : (zh ? "若公开真相，家属还得面对旧碑与抚恤账。没有办妥的手续不能当作已经批准。"
+                                  : "If the truth is published, families must face the old memorial and pension accounts. An unfinished procedure cannot be treated as approved."));
                 case M12StatementFlags.HanAndYiLeiHeard:
                     return (m10HanExposedPublicly()
                             ? (zh ? "韩峤已经没有官职了。今天他坐在这里，是那份战报的签字人。\n"
                                   : "Han Qiao holds no office anymore. He sits here today as the man who signed that report.\n")
                             : string.Empty) +
                         (zh
-                        ? "韩峤坐在桌子的另一头，面前摊着一本账册，一直没有翻开。\n韩峤：“愿意知道的人来问，我就告诉他们那天签了什么字。我签过一次，这次可以签我自己的证词。”\n伊蕾把一叠空白的册页推到桌子中间。\n伊蕾：“名册要有副本，要有能抽查的人。我可以做。”"
-                        : "Han Qiao sits at the other end of the table, a ledger in front of him that he still hasn't opened.\nHan Qiao: \"If people want to know, let them come and ask, and I'll tell them what I signed that day. I signed once. This time I can sign my own testimony.\"\nYi Lei pushes a stack of blank register pages into the middle of the table.\nYi Lei: \"The register needs copies, and people who can spot-check it. I can do that.\"");
+                        ? "韩峤坐在桌子的另一头，面前摊着一本账册，一直没有翻开。\n韩峤：“愿意知道的人来问，我就告诉他们那天签了什么字。我签过一次，这次可以签我自己的证词。”\n伊蕾是否在场、是否仍有保管权限，眼下没有核实。名册要有副本，也要有能抽查的人；须先请仍有权的监察方接收材料。"
+                        : "Han Qiao sits at the other end of the table, a ledger in front of him that he still hasn't opened.\nHan Qiao: \"If people want to know, let them come and ask, and I'll tell them what I signed that day. I signed once. This time I can sign my own testimony.\"\nYi Lei's presence and authority to hold the records are not established. The register needs copies and people who can spot-check it. An authorized supervisory body must accept the materials first.");
                 case M12StatementFlags.ShenLiHeard:
+                    // The recovered cable clue is optional. In its absence,
+                    // ground her position in the confession just recorded at the tower.
+                    bool sawCable = (session.PreviouslyObservedEvidence & M02BridgeEvidence.CleanCableCut) != 0;
                     return zh
-                        ? "沈砾从外面守船回来，衣服上还带着海水的潮气。她没有坐下，站在桌边。\n沈砾：“我看过缆口。我不想让一千一百个人替一个谎言站岗。”\n沈砾：“姜婶攒了十二年的单子。你把这件事说出来，人家一定要她再翻一遍。我知道她怕什么。我只是想你选的时候，什么都知道。”"
-                        : "Shen Li comes in from guarding the boat, sea-damp still on her clothes. She doesn't sit; she stands at the edge of the table.\nShen Li: \"I've seen the cut on that cable. I don't want eleven hundred men standing guard over a lie.\"\nShen Li: \"Aunt Jiang has kept twelve years of receipts. Tell this, and they'll make her go through every one again. I know what she's afraid of. I just want you to know everything when you choose.\"";
+                        ? "沈砾从外面守船回来，衣服上还带着海水的潮气。她没有坐下，站在桌边。\n沈砾：“" + (sawCable ? "我看过缆口。" : "你刚才记下了陆钧的话。") + "我不想让一千一百个人替一个谎言站岗。”\n沈砾：“姜婶攒了十二年的单子。你把这件事说出来，人家一定要她再翻一遍。我知道她怕什么。我只是想你选的时候，什么都知道。”"
+                        : "Shen Li comes in from guarding the boat, sea-damp still on her clothes. She doesn't sit; she stands at the edge of the table.\nShen Li: \"" + (sawCable ? "I've seen the cut on that cable." : "You wrote down what Lu Jun said just now.") + " I don't want eleven hundred men standing guard over a lie.\"\nShen Li: \"Aunt Jiang has kept twelve years of receipts. Tell this, and they'll make her go through every one again. I know what she's afraid of. I just want you to know everything when you choose.\"";
                 default:
                     return string.Empty;
             }

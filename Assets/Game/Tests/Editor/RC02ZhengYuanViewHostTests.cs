@@ -106,6 +106,112 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void OpeningReservationKeepsIntakeAndIdentityCurrent_Desk()
+        {
+            OpeningReservationKeepsIntakeAndIdentityCurrent("desk");
+        }
+
+        [Test]
+        public void OpeningReservationKeepsIntakeAndIdentityCurrent_Arrival()
+        {
+            OpeningReservationKeepsIntakeAndIdentityCurrent("arrival");
+        }
+
+        [Test]
+        public void OpeningReservationKeepsIntakeAndIdentityCurrent_Dispose()
+        {
+            OpeningReservationKeepsIntakeAndIdentityCurrent("dispose");
+        }
+
+        [Test]
+        public void OpeningReservationKeepsIntakeAndIdentityCurrent_Nested()
+        {
+            OpeningReservationKeepsIntakeAndIdentityCurrent("nested");
+        }
+
+        [Test]
+        public void OpeningReservationKeepsIntakeAndIdentityCurrent_Identity()
+        {
+            OpeningReservationKeepsIntakeAndIdentityCurrent("identity");
+        }
+
+        private void OpeningReservationKeepsIntakeAndIdentityCurrent(string interruption)
+        {
+            var root = new GameObject("RC02 opening reservation");
+            var values = new Dictionary<string, int>();
+            SeedM08RosterCasesAvailable(values);
+            var raw = Reader(values);
+            bool atDesk = true;
+            bool found = false;
+            bool armed = true;
+            bool? nestedResult = null;
+            int writes = 0;
+            RC02ZhengYuanHost host = null;
+            try
+            {
+                host = new RC02ZhengYuanHost(root.transform, () => atDesk,
+                    () => found, () => true, key =>
+                    {
+                        int value = raw(key);
+                        if (armed && key == RC02ZhengYuanFacts.ConfirmedKey)
+                        {
+                            armed = false;
+                            switch (interruption)
+                            {
+                                case "desk": atDesk = false; break;
+                                case "arrival":
+                                    values[M05LandingFacts.ArrivalSequenceKey] =
+                                        raw(M05LandingFacts.ArrivalSequenceKey) + 1;
+                                    break;
+                                case "dispose": host.Dispose(); break;
+                                case "nested": nestedResult = host.TryOpen(); break;
+                                case "identity": found = true; break;
+                            }
+                        }
+                        return value;
+                    }, (key, value) => { writes++; values[key] = value; });
+
+                int originalArrival = raw(M05LandingFacts.ArrivalSequenceKey);
+                bool opened = host.TryOpen();
+                Assert.That(armed, Is.False);
+                Assert.That(writes, Is.Zero);
+                if (interruption == "nested")
+                {
+                    Assert.That(nestedResult, Is.False);
+                    Assert.That(opened, Is.True);
+                    Assert.That(host.ActiveView, Is.Not.Null);
+                    Assert.That(host.Session.RealZhengYuanFound, Is.False);
+                    Assert.That(host.TryOpen(), Is.False);
+                    return;
+                }
+
+                Assert.That(opened, Is.False);
+                Assert.That(host.ActiveView, Is.Null);
+                Assert.That(host.Session, Is.Null);
+                Assert.That(root.GetComponentsInChildren<Canvas>(true), Is.Empty);
+                if (interruption == "dispose")
+                {
+                    Assert.That(host.IsDisposed, Is.True);
+                    Assert.That(host.TryOpen(), Is.False);
+                    return;
+                }
+
+                atDesk = true;
+                values[M05LandingFacts.ArrivalSequenceKey] = originalArrival;
+                Assert.That(host.TryOpen(), Is.True);
+                Assert.That(host.ActiveView, Is.Not.Null);
+                Assert.That(host.Session.RealZhengYuanFound,
+                    Is.EqualTo(interruption == "identity"));
+                Assert.That(writes, Is.Zero);
+            }
+            finally
+            {
+                host?.Dispose();
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
         public void AdoptionSpeakForHerReturnsToDeskWhileWaitQuietlySettlesAdoptOnce()
         {
             var root = new GameObject("RC02 host adoption");
@@ -277,6 +383,120 @@ namespace Rpg.Tests.Editor
                     host?.Dispose();
                     UnityEngine.Object.DestroyImmediate(root);
                 }
+            }
+        }
+
+        [Test]
+        public void LiveIntakeProofMustSurviveFactCallbacks_Desk()
+        {
+            LiveIntakeProofMustSurviveFactCallbacks("desk");
+        }
+
+        [Test]
+        public void LiveIntakeProofMustSurviveFactCallbacks_Identity()
+        {
+            LiveIntakeProofMustSurviveFactCallbacks("identity");
+        }
+
+        [Test]
+        public void LiveIntakeProofMustSurviveFactCallbacks_Consent()
+        {
+            LiveIntakeProofMustSurviveFactCallbacks("consent");
+        }
+
+        [Test]
+        public void LiveIntakeProofMustSurviveFactCallbacks_Arrival()
+        {
+            LiveIntakeProofMustSurviveFactCallbacks("arrival");
+        }
+
+        private void LiveIntakeProofMustSurviveFactCallbacks(string lostProof)
+        {
+            var root = new GameObject("RC02 live intake proof during settlement");
+            var values = new Dictionary<string, int>();
+            SeedM08RosterCasesAvailable(values);
+            var read = Reader(values);
+            var writes = new List<string>();
+            bool atDesk = true;
+            bool found = false;
+            bool willing = true;
+            bool armed = false;
+            bool adopt = lostProof == "consent";
+            RC02ZhengYuanHost host = null;
+            try
+            {
+                host = new RC02ZhengYuanHost(root.transform,
+                    () => atDesk, () => found, () => willing, key =>
+                    {
+                        int value = read(key);
+                        if (armed && !adopt && key == RC02ZhengYuanFacts.ConfirmedKey)
+                        {
+                            armed = false;
+                            if (lostProof == "desk")
+                                atDesk = false;
+                            else if (lostProof == "identity")
+                                found = true;
+                            else
+                                values[M05LandingFacts.ArrivalSequenceKey] =
+                                    read(M05LandingFacts.ArrivalSequenceKey) + 1;
+                        }
+                        return value;
+                    }, (key, value) =>
+                    {
+                        writes.Add(key);
+                        values[key] = value;
+                        if (armed && adopt && key == RC02ZhengYuanFacts.PendingSignatureKey)
+                        {
+                            armed = false;
+                            willing = false;
+                        }
+                    });
+                Assert.That(host.TryOpen(), Is.True);
+                var view = host.ActiveView;
+                ReachDeskDecision(view);
+                if (adopt)
+                {
+                    view.BeginAdoptionButton.onClick.Invoke();
+                    view.WaitQuietlyButton.onClick.Invoke();
+                    Assert.That(host.Session.ShiLengConsented, Is.True);
+                }
+
+                var submit = adopt ? view.ConfirmAdoptionButton : view.ExceptionButton;
+                armed = true;
+                Assert.DoesNotThrow(() => submit.onClick.Invoke());
+                Assert.That(armed, Is.False);
+                Assert.That(writes.Count, Is.EqualTo(adopt ? 1 : 0));
+                Assert.That(read(RC02ZhengYuanFacts.ConfirmedKey), Is.Zero);
+                Assert.That(host.ActiveView, Is.SameAs(view));
+                Assert.That(host.Session.Stage, Is.EqualTo(adopt
+                    ? RC02Stage.AdoptionNameMoment : RC02Stage.DeskDecision));
+                if (adopt)
+                    Assert.That(writes[0], Is.EqualTo(RC02ZhengYuanFacts.PendingSignatureKey));
+
+                // No retry can settle against the withdrawn evidence.
+                submit.onClick.Invoke();
+                Assert.That(writes.Count, Is.EqualTo(adopt ? 1 : 0));
+                Assert.That(read(RC02ZhengYuanFacts.ConfirmedKey), Is.Zero);
+                if (lostProof == "arrival")
+                    return; // An old panel cannot settle a new voyage.
+
+                atDesk = true;
+                found = false;
+                willing = true;
+                submit.onClick.Invoke();
+                Assert.That(host.ActiveView, Is.Null);
+                Assert.That(RC02ZhengYuanFacts.TryRead(read,
+                    out RC02ZhengYuanRecord? saved), Is.True);
+                Assert.That(saved.HasValue, Is.True);
+                Assert.That(saved.Value.Resolution, Is.EqualTo(adopt
+                    ? RC02Resolution.AdoptAsShiLeng : RC02Resolution.AllowByException));
+                Assert.That(saved.Value.ShiLengConsented, Is.EqualTo(adopt));
+                Assert.That(saved.Value.RealZhengYuanFound, Is.False);
+            }
+            finally
+            {
+                host?.Dispose();
+                UnityEngine.Object.DestroyImmediate(root);
             }
         }
 

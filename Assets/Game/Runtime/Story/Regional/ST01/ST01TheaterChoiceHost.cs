@@ -26,6 +26,7 @@ namespace Rpg.Runtime
         private ST01TheaterChoiceView activeView;
         private bool disposed;
         private bool opening;
+        private bool settling;
 
         public ST01TheaterChoiceView ActiveView =>
             (activeView != null && !activeView.IsDisposed) ? activeView : null;
@@ -84,6 +85,11 @@ namespace Rpg.Runtime
                 (existing != 0 && existing != (int)choice))
                 return false;
 
+            return ChoiceProofVerified(choice);
+        }
+
+        private bool ChoiceProofVerified(ST01TheaterChoice choice)
+        {
             switch (choice)
             {
                 case ST01TheaterChoice.RewritePlayWithFundingRisk:
@@ -171,34 +177,61 @@ namespace Rpg.Runtime
         private void HandleChoice(ST01TheaterChoice choice)
         {
             var expectedView = activeView;
-            if (!IsCurrentSubmission(expectedView) || !CanCommit(choice) ||
-                !IsCurrentSubmission(expectedView))
+            if (settling || !IsCurrentSubmission(expectedView))
                 return;
 
-            bool abandoned = false;
-            void WriteWhileCurrent(string key, int value)
+            settling = true;
+            try
             {
-                if (!IsCurrentSubmission(expectedView))
-                {
-                    abandoned = true;
+                if (!CanCommit(choice) || !IsCurrentSubmission(expectedView))
                     return;
+
+                // Presence and the selected branch's proof can disappear
+                // during synchronous fact callbacks even if the view survives.
+                void RequireCurrent()
+                {
+                    if (!IsCurrentSubmission(expectedView) ||
+                        !PrerequisitesVerified() || !ChoiceProofVerified(choice) ||
+                        !IsCurrentSubmission(expectedView))
+                        throw new AbandonedTheaterException();
                 }
-                setInt(key, value);
+
+                int ReadWhileCurrent(string key)
+                {
+                    RequireCurrent();
+                    int value = getInt(key);
+                    RequireCurrent();
+                    return value;
+                }
+
+                void WriteWhileCurrent(string key, int value)
+                {
+                    RequireCurrent();
+                    setInt(key, value);
+                    RequireCurrent();
+                }
+
+                if (!ST01RegionalStoryFacts.TryRecordTheater(
+                    choice, ReadWhileCurrent, WriteWhileCurrent) ||
+                    !ST01RegionalStoryFacts.TryRead(ReadWhileCurrent, out ST01RegionalOutcome saved) ||
+                    saved.Theater != choice || !IsCurrentSubmission(expectedView))
+                    return;
+
+                expectedView.Dispose();
+                activeView = null;
             }
-
-            // A synchronous fact callback can close this view and open a
-            // replacement. Do not let the retired submission write or close it.
-            if (!ST01RegionalStoryFacts.TryRecordTheater(
-                choice, getInt, WriteWhileCurrent) || abandoned ||
-                !IsCurrentSubmission(expectedView))
-                return;
-            if (!ST01RegionalStoryFacts.TryRead(getInt, out ST01RegionalOutcome saved) ||
-                saved.Theater != choice || !IsCurrentSubmission(expectedView))
-                return;
-
-            expectedView.Dispose();
-            activeView = null;
+            catch (AbandonedTheaterException)
+            {
+                // Keep any already-issued choice for an identical retry.
+                // Never manufacture confirmation or roll back a live save.
+            }
+            finally
+            {
+                settling = false;
+            }
         }
+
+        private sealed class AbandonedTheaterException : Exception { }
 
         public void RefreshView()
         {

@@ -116,7 +116,7 @@ namespace Rpg.Tests.Editor
                     values[key] = raw;
                     RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                     using (var host = new M12BridgeTruthHost(root.transform, () => true,
-                        () => false, () => false, () => false, () => false, read, write))
+                        () => false, () => false, () => true, () => false, read, write))
                     {
                         Assert.That(host.TryOpen(), Is.True);
                         var view = host.ActiveView;
@@ -144,7 +144,126 @@ namespace Rpg.Tests.Editor
                             EchoWellSmokeHost.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(),
                                 "m12-shed-observed-bridge-clues-zh");
                         }
+
+                        // Her argument remains available, but an uncollected or
+                        // corrupt optional clue cannot become eyewitness testimony.
+                        view.Pager.FinishAll();
+                        view.HearShenLiButton.onClick.Invoke();
+                        Assert.That(host.Session.StatementsHeard & M12StatementFlags.ShenLiHeard,
+                            Is.EqualTo(M12StatementFlags.ShenLiHeard));
+                        Assert.That(view.Pager.FullText.Contains("我看过缆口"), Is.EqualTo(hasClues));
+                        Assert.That(view.Pager.FullText.Contains("你刚才记下了陆钧的话"), Is.EqualTo(!hasClues));
+                        StringAssert.Contains("我不想让一千一百个人替一个谎言站岗", view.Pager.FullText);
+                        if (raw != -1)
+                        {
+                            AssertAndCaptureShenTestimony(view,
+                                hasClues ? "我看过缆口" : "你刚才记下了陆钧的话",
+                                "m12-shen-testimony-" + (hasClues ? "observed" : "missing") + "-zh");
+                        }
+
+                        RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                        Assert.That(view.Pager.FullText.Contains("I've seen the cut on that cable"), Is.EqualTo(hasClues));
+                        Assert.That(view.Pager.FullText.Contains("You wrote down what Lu Jun said just now"), Is.EqualTo(!hasClues));
+                        StringAssert.Contains("I don't want eleven hundred men standing guard over a lie", view.Pager.FullText);
+                        if (raw != -1)
+                        {
+                            AssertAndCaptureShenTestimony(view,
+                                hasClues ? "I've seen the cut" : "You wrote down",
+                                "m12-shen-testimony-" + (hasClues ? "observed" : "missing") + "-en");
+                        }
+                        Assert.That(values[key], Is.EqualTo(raw));
                     }
+                }
+            }
+            finally
+            {
+                RpgUiLocalization.SetLanguage(language);
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        private static void AssertAndCaptureShenTestimony(
+            M12BridgeTruthView view, string expectedVisibleText, string capture)
+        {
+            // The introductory narration is identical for both evidence paths.
+            // Advance to the actual testimony before claiming visual evidence.
+            view.Pager.RevealPage();
+            for (int i = 0; i < view.Pager.PageCount &&
+                !view.Pager.CurrentPage.Contains(expectedVisibleText) && view.Pager.HasMorePages; i++)
+            {
+                view.Pager.Continue();
+                view.Pager.RevealPage();
+            }
+            StringAssert.Contains(expectedVisibleText, view.Pager.CurrentPage);
+            StringAssert.Contains(expectedVisibleText, view.Pager.PageText.text);
+            EchoWellSmokeHost.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(), capture);
+        }
+
+        [Test]
+        public void FamilyCostReviewWithoutPriorChoiceDoesNotInventAttendanceOrApproval()
+            => AssertFamilyCostReview(0, 0, false);
+
+        [Test]
+        public void FamilyCostReviewWithRequestOnlyDoesNotInventAttendanceOrApproval()
+            => AssertFamilyCostReview(3, 0, false);
+
+        [Test]
+        public void FamilyCostReviewWithApprovedRegistrationHonorsStamp()
+            => AssertFamilyCostReview(3, 1, true);
+
+        [Test]
+        public void FamilyCostReviewWithInconsistentStampDoesNotInventApproval()
+            => AssertFamilyCostReview(2, 1, false);
+
+        private void AssertFamilyCostReview(
+            int priorChoice, int approval, bool approved)
+        {
+            var root = new GameObject("M12 family cost review");
+            string language = RpgUiLocalization.Language;
+            try
+            {
+                var values = new Dictionary<string, int>();
+                SeedThroughM11(values);
+                values[M01HomecomingResponse.PensionChoiceKey] = priorChoice;
+                values[M02MissingReturnFacts.ApprovalKey] = approval;
+                Func<string, int> read = Reader(values);
+                Action<string, int> write = (k, value) => values[k] = value;
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                using (var host = new M12BridgeTruthHost(root.transform, () => true,
+                    () => false, () => false, () => false, () => false, read, write))
+                {
+                    Assert.That(host.TryOpen(), Is.True);
+                    var view = host.ActiveView;
+                    view.SomeWantNoMoreWarButton.onClick.Invoke();
+                    view.Pager.FinishAll();
+                    Assert.That(view.HearJiangShenButton.GetComponentInChildren<UnityEngine.UI.Text>().text,
+                        Is.EqualTo("Review Aunt Jiang's pension account"));
+                    view.HearJiangShenButton.onClick.Invoke();
+                    Assert.That(host.Session.MissingReturnRegistrationApproved, Is.EqualTo(approved));
+                    StringAssert.DoesNotContain("came by boat", view.Pager.FullText);
+                    StringAssert.DoesNotContain("\\n", view.Pager.FullText);
+                    StringAssert.DoesNotContain("Aunt Jiang:", view.Pager.FullText);
+                    StringAssert.Contains("cannot answer for her", view.Pager.FullText);
+                    Assert.That(view.Pager.FullText.Contains("registration was stamped"), Is.EqualTo(approved));
+                    if (priorChoice == 0 || approved)
+                        AssertAndCaptureShenTestimony(view,
+                            approved ? "registration was stamped" : "cannot answer for her",
+                            "m12-family-cost-" + (approved ? "approved" : "unknown") + "-en");
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                    StringAssert.DoesNotContain("坐着船来的", view.Pager.FullText);
+                    StringAssert.DoesNotContain("\\n", view.Pager.FullText);
+                    StringAssert.DoesNotContain("姜婶：“", view.Pager.FullText);
+                    StringAssert.Contains("不能替她作答", view.Pager.FullText);
+                    Assert.That(view.Pager.FullText.Contains("登记已经盖过印"), Is.EqualTo(approved));
+                    if (priorChoice == 0 || approved)
+                        AssertAndCaptureShenTestimony(view,
+                            approved ? "登记已经盖过印" : "不能替她作答",
+                            "m12-family-cost-" + (approved ? "approved" : "unknown") + "-zh");
+                    Assert.That(values[M01HomecomingResponse.PensionChoiceKey], Is.EqualTo(priorChoice));
+                    Assert.That(values[M02MissingReturnFacts.ApprovalKey], Is.EqualTo(approval));
+                    view.Pager.FinishAll();
+                    view.HearHanAndYiLeiButton.onClick.Invoke();
+                    Assert.That(host.Session.Phase, Is.EqualTo(M12Phase.TruthDisclosureChoice));
                 }
             }
             finally
@@ -239,6 +358,10 @@ namespace Rpg.Tests.Editor
                 {
                     RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                     Assert.That(view.Body.text, Does.Contain("families who ask can consult"));
+                    StringAssert.Contains("Yi Lei\'s presence and authority to hold the records are not established", view.Pager.FullText);
+                    StringAssert.Contains("Once the transfer is complete", view.Pager.FullText);
+                    StringAssert.DoesNotContain("Yi Lei:", view.Pager.FullText);
+                    StringAssert.DoesNotContain("come to me for safekeeping", view.Pager.FullText);
                     Assert.That(view.Body.text, Does.Contain("existing relief reviews continue"));
                     Assert.That(view.Body.text, Does.Contain("cannot be revoked"));
                     StringAssert.DoesNotContain("would break that promise", view.Pager.FullText,
@@ -248,16 +371,22 @@ namespace Rpg.Tests.Editor
                     Assert.That(view.SealTruthButton.GetComponentInChildren<UnityEngine.UI.Text>().text,
                         Is.EqualTo("Seal undisclosed material"));
                     AssertAndCaptureDisclosureFooter(view, "m12-disclosure-footer-en");
+                    AssertAndCaptureShenTestimony(view, "custodian with authority", "m12-custody-pending-en");
                     view.Pager.FinishAll();
                     EchoWellSmokeHost.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(), "m12-bridge-disclosure-choice-context-en");
                     RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                     Assert.That(view.Body.text, Does.Contain("只收存未披露的材料"));
+                    StringAssert.Contains("伊蕾是否在场、是否仍有保管权限，眼下没有核实", view.Pager.FullText);
+                    StringAssert.Contains("移交办妥后", view.Pager.FullText);
+                    StringAssert.DoesNotContain("伊蕾：“", view.Pager.FullText);
+                    StringAssert.DoesNotContain("交给我保管", view.Pager.FullText);
                     StringAssert.DoesNotContain("改变当初的承诺", view.Pager.FullText);
                     Assert.That(view.PublishTruthButton.GetComponentInChildren<UnityEngine.UI.Text>().text,
                         Is.EqualTo("公开已核实的材料"));
                     Assert.That(view.SealTruthButton.GetComponentInChildren<UnityEngine.UI.Text>().text,
                         Is.EqualTo("封存未公开的材料"));
                     AssertAndCaptureDisclosureFooter(view, "m12-disclosure-footer-zh");
+                    AssertAndCaptureShenTestimony(view, "有权保管的监察方", "m12-custody-pending-zh");
                     view.Pager.FinishAll();
                     EchoWellSmokeHost.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(), "m12-bridge-disclosure-choice-context");
                 }

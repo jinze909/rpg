@@ -120,6 +120,30 @@ namespace Rpg.Tests.Editor
             }
         }
 
+        private static void AssertAndCaptureEntryFooter(M11ReverseRescueView view, string capture)
+        {
+            var pager = view.Pager;
+            Assert.That(pager.ReserveNextControlFooter, Is.True);
+            pager.RevealPage();
+            Assert.That(pager.HasMorePages, Is.True);
+            Assert.That(pager.NextButton.gameObject.activeInHierarchy, Is.True);
+            Canvas.ForceUpdateCanvases();
+
+            var page = new Vector3[4];
+            var next = new Vector3[4];
+            var choice = new Vector3[4];
+            Assert.That(pager.PageText.rectTransform.rect.height, Is.EqualTo(88f).Within(0.5f));
+            pager.PageText.rectTransform.GetWorldCorners(page);
+            ((RectTransform)pager.NextButton.transform).GetWorldCorners(next);
+            foreach (var button in new[] { view.LandGateButton, view.MerchantCaravanButton, view.ReliefPassButton })
+            {
+                ((RectTransform)button.transform).GetWorldCorners(choice);
+                Assert.That(next[0].y, Is.GreaterThan(choice[1].y));
+            }
+            Assert.That(page[0].y, Is.GreaterThan(next[1].y));
+            EchoWellSmokeHost.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(), capture);
+        }
+
         [Test]
         public void FullFlowWithShenLiAbsentOulinAndRC05EnlistedCommitsShoreBoatmanOnce()
         {
@@ -137,6 +161,16 @@ namespace Rpg.Tests.Editor
                 Assert.That(host.TryOpen(), Is.True);
                 var view = host.ActiveView;
 
+                string language = RpgUiLocalization.Language;
+                try
+                {
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                    AssertAndCaptureEntryFooter(view, "m11-three-bells-footer-en");
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                    AssertAndCaptureEntryFooter(view, "m11-three-bells-footer-zh");
+                }
+                finally { RpgUiLocalization.SetLanguage(language); }
+                view.Pager.FinishAll();
                 view.LandGateButton.onClick.Invoke();
                 Assert.That(host.Session.Phase, Is.EqualTo(M11Phase.ConscriptionAndTrap));
                 Assert.That(view.HaoLieEnforceButton.gameObject.activeSelf, Is.True);

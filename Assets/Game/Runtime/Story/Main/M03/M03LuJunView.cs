@@ -42,6 +42,7 @@ namespace Rpg.Runtime
         private bool informantVisited;
         private bool showingInformant;
         private bool walkingToInformant;
+        private int onLocationBodySize = OnLocationBodySize;
 
         public M03LuJunEncounter Encounter => encounter;
         public Text Dialogue => dialogue;
@@ -129,7 +130,7 @@ namespace Rpg.Runtime
                     RpgUiTheme.NameplateSize - new Vector2(16f, 2f),
                     RpgUiTheme.NameplateTextColor);
                 heading.alignment = TextAnchor.MiddleLeft;
-                dialogue = RpgUiTheme.CreateLabel(authoredView, 18,
+                dialogue = RpgUiTheme.CreateLabel(authoredView, OnLocationBodySize,
                     RpgUiTheme.DialogueTextPosition, RpgUiTheme.DialogueTextSize,
                     RpgUiTheme.DefaultPaperColor);
                 dialogue.alignment = TextAnchor.UpperLeft;
@@ -202,6 +203,9 @@ namespace Rpg.Runtime
 
         /// <summary>Smallest body text size on location (best fit never goes below it).</summary>
         public const int OnLocationMinTextSize = 14;
+        private const int OnLocationBodySize = 18;
+        private const int OnLocationPortraitBodySize = 24;
+        private const float NarrowPortraitAspect = 0.60f;
 
         // Without the action row (the answer stages) the text may use the
         // full height of the dialogue box: the confession and the voyage
@@ -238,6 +242,19 @@ namespace Rpg.Runtime
             if (float.IsNaN(aspect) || float.IsInfinity(aspect) || aspect <= 0f)
                 return;
             RpgUiTheme.ApplyViewportAspectScale(authoredView, aspect);
+            if (!OnLocation)
+                return;
+
+            int bodySize = aspect <= NarrowPortraitAspect
+                ? OnLocationPortraitBodySize : OnLocationBodySize;
+            if (bodySize == onLocationBodySize)
+                return;
+
+            onLocationBodySize = bodySize;
+            dialogue.fontSize = dialogue.resizeTextMaxSize = bodySize;
+            // The active pager reflows from its reading anchor; the choices stay gated.
+            if (pager != null)
+                Refresh();
         }
 
         public void Refresh()

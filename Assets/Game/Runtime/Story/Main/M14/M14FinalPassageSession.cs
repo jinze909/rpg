@@ -33,6 +33,7 @@ namespace Rpg.Runtime
         public M14AyuanOutcome? AyuanOutcome { get; private set; }
         public M14FinalPassageRecord? CompletedRecord { get; private set; }
         public bool IsCompleted => Phase == M14Phase.Completed;
+        private bool committing;
 
         private M14FinalPassageSession(M13DepartureRecord departure)
         {
@@ -136,7 +137,7 @@ namespace Rpg.Runtime
         // facts have been written. The route choice and proof remain intact.
         internal bool TryReopenCivilianExitVerification()
         {
-            if (Phase != M14Phase.AyuanPositionResolution || !CivilianExitVerified)
+            if (committing || Phase != M14Phase.AyuanPositionResolution || !CivilianExitVerified)
                 return false;
 
             CivilianExitVerified = false;
@@ -152,7 +153,7 @@ namespace Rpg.Runtime
             Func<string, int> getInt,
             Action<string, int> setInt)
         {
-            if (Phase != M14Phase.AyuanPositionResolution ||
+            if (committing || Phase != M14Phase.AyuanPositionResolution ||
                 !CivilianExitVerified ||
                 !Enum.IsDefined(typeof(M14AyuanOutcome), outcome) ||
                 getInt == null || setInt == null)
@@ -161,42 +162,52 @@ namespace Rpg.Runtime
             if (outcome != M14AyuanOutcome.Safe && !Departure.CanAyuanSufferHighRiskOutcome)
                 return false;
 
-            var record = new M14FinalPassageRecord(
-                Departure.Route,
-                M14FinalPassageFacts.ExpectedEstablishedOutcome(Departure.Route),
-                civilianExitVerified: true,
-                VerifiedDepartingCount,
-                VerifiedStayingCount,
-                UndecidedHoldingTicketCount,
-                BorderForceAction,
-                LuJunDisposition,
-                outcome,
-                FogMasteryBonusApplied);
-
-            if (!M14FinalPassageFacts.TryRead(getInt, out M14FinalPassageRecord? existing))
-                return false;
-
-            // Recover idempotently if a prior write committed ConfirmedKey = 1
-            // before its acknowledgement was lost.
-            if (existing.HasValue)
+            // Keep the original census and outcome fixed across synchronous
+            // storage callbacks, including the first write and final readback.
+            committing = true;
+            try
             {
-                if (!Matches(record, existing.Value))
+                var record = new M14FinalPassageRecord(
+                    Departure.Route,
+                    M14FinalPassageFacts.ExpectedEstablishedOutcome(Departure.Route),
+                    civilianExitVerified: true,
+                    VerifiedDepartingCount,
+                    VerifiedStayingCount,
+                    UndecidedHoldingTicketCount,
+                    BorderForceAction,
+                    LuJunDisposition,
+                    outcome,
+                    FogMasteryBonusApplied);
+
+                if (!M14FinalPassageFacts.TryRead(getInt, out M14FinalPassageRecord? existing))
                     return false;
+
+                // Recover idempotently if a prior write committed ConfirmedKey = 1
+                // before its acknowledgement was lost.
+                if (existing.HasValue)
+                {
+                    if (!Matches(record, existing.Value))
+                        return false;
+                }
+                else if (getInt(M14FinalPassageFacts.ConfirmedKey) != 0 ||
+                         !M14FinalPassageFacts.TryRecord(record, getInt, setInt))
+                {
+                    return false;
+                }
+
+                if (!M14FinalPassageFacts.TryRead(getInt, out M14FinalPassageRecord? saved) ||
+                    !saved.HasValue || !Matches(record, saved.Value))
+                    return false;
+
+                AyuanOutcome = outcome;
+                CompletedRecord = saved.Value;
+                Phase = M14Phase.Completed;
+                return true;
             }
-            else if (getInt(M14FinalPassageFacts.ConfirmedKey) != 0 ||
-                     !M14FinalPassageFacts.TryRecord(record, getInt, setInt))
+            finally
             {
-                return false;
+                committing = false;
             }
-
-            if (!M14FinalPassageFacts.TryRead(getInt, out M14FinalPassageRecord? saved) ||
-                !saved.HasValue || !Matches(record, saved.Value))
-                return false;
-
-            AyuanOutcome = outcome;
-            CompletedRecord = saved.Value;
-            Phase = M14Phase.Completed;
-            return true;
         }
 
         private static bool Matches(M14FinalPassageRecord expected, M14FinalPassageRecord saved)

@@ -126,6 +126,21 @@ namespace Rpg.Tests.Editor
                 "The page control must sit below the visible dialogue.");
             Assert.That(next[0].y, Is.GreaterThan(choice[1].y),
                 "The reserved footer must also clear the choice row.");
+            if (RpgUiLocalization.Language == RpgUiLocalization.Chinese)
+            {
+                var page = view.Pager.PageText;
+                StringAssert.Contains("核验簿，\n陆钧的人举着一面旧军旗，说这些人是第三旅的。", page.text);
+                var generator = new TextGenerator();
+                Assert.That(generator.Populate(page.text, page.GetGenerationSettings(page.rectTransform.rect.size)), Is.True);
+                foreach (var line in generator.lines)
+                {
+                    int start = line.startCharIdx;
+                    if (start >= page.text.Length || char.IsWhiteSpace(page.text[start]))
+                        continue;
+                    Assert.That("，。！？、；：）】》〉」』”’".IndexOf(page.text[start]), Is.EqualTo(-1),
+                        "The actual Chinese player text must not start a rendered line with closing punctuation.");
+                }
+            }
             EchoWellSmokeHost.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(), capture);
         }
 
@@ -265,6 +280,78 @@ namespace Rpg.Tests.Editor
                 Assert.That(host.IsCompleted, Is.True);
                 Assert.That(host.ActiveView, Is.Null);
                 Assert.That(read(M10AssemblyFacts.ConfirmedKey), Is.EqualTo(1));
+            }
+            finally
+            {
+                host?.Dispose();
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
+        public void RetirementDuringAssemblyFactReadStopsStaleCommit()
+        {
+            AssertAbandonedAssemblyStopsWrites(replayDuringWrite: false);
+        }
+
+        [Test]
+        public void VoyageReplayDuringFirstAssemblyWriteStopsFurtherWrites()
+        {
+            AssertAbandonedAssemblyStopsWrites(replayDuringWrite: true);
+        }
+
+        private static void AssertAbandonedAssemblyStopsWrites(bool replayDuringWrite)
+        {
+            var root = new GameObject("M10 abandoned assembly");
+            var values = new Dictionary<string, int>();
+            SeedThroughM09(values);
+            var read = Reader(values);
+            M10AssemblyHost host = null;
+            bool armed = false, interrupted = false;
+            int writesAfterInterruption = 0;
+            try
+            {
+                host = new M10AssemblyHost(root.transform, () => true, () => true, () => true,
+                    key =>
+                    {
+                        int value = read(key);
+                        if (armed && !interrupted && !replayDuringWrite &&
+                            key == M10AssemblyFacts.ConfirmedKey)
+                        {
+                            interrupted = true;
+                            host.Dispose();
+                        }
+                        return value;
+                    },
+                    (key, value) =>
+                    {
+                        if (interrupted) writesAfterInterruption++;
+                        values[key] = value;
+                        if (armed && !interrupted && replayDuringWrite &&
+                            key == M10AssemblyFacts.HanLedgerUseKey)
+                        {
+                            interrupted = true;
+                            M10AssemblyFacts.TryResetForNewVoyage((k, v) => values[k] = v);
+                            values[M05LandingFacts.ArrivalSequenceKey] =
+                                read(M05LandingFacts.ArrivalSequenceKey) + 1;
+                        }
+                    });
+                Assert.That(host.TryOpen(), Is.True);
+                var view = host.ActiveView;
+                var original = host.Session;
+                view.ObserveNoticeButton.onClick.Invoke();
+                view.ReconcileRecordsButton.onClick.Invoke();
+                view.PresentM02CopyButton.onClick.Invoke();
+                view.PublishDraftButton.onClick.Invoke();
+                view.RecordPartialGapButton.onClick.Invoke();
+                view.HearBellTowerReportButton.onClick.Invoke();
+
+                armed = true;
+                Assert.DoesNotThrow(() => view.ConfirmAssemblyButton.onClick.Invoke());
+                Assert.That(interrupted, Is.True);
+                Assert.That(writesAfterInterruption, Is.Zero);
+                Assert.That(M10AssemblyFacts.HasAnyPersistedFacts(read), Is.False);
+                Assert.That(original.IsCompleted, Is.False);
             }
             finally
             {

@@ -92,6 +92,51 @@ namespace Rpg.Tests.Editor
             }
         }
 
+        private static void AssertAndCaptureFooter(M07ExtractionNightView view, string capture)
+        {
+            var pager = view.Pager;
+            Assert.That(pager.ReserveNextControlFooter, Is.True);
+            pager.RevealPage();
+            Assert.That(pager.HasMorePages, Is.True);
+            Assert.That(pager.NextButton.gameObject.activeInHierarchy, Is.True);
+            Canvas.ForceUpdateCanvases();
+
+            var page = new Vector3[4];
+            var next = new Vector3[4];
+            var choice = new Vector3[4];
+            var panel = new Vector3[4];
+            Assert.That(pager.PageText.rectTransform.rect.height, Is.EqualTo(88f).Within(0.5f));
+            pager.PageText.rectTransform.GetWorldCorners(page);
+            ((RectTransform)pager.NextButton.transform).GetWorldCorners(next);
+            view.Panel.GetWorldCorners(panel);
+            Assert.That(page[0].y, Is.GreaterThan(next[1].y),
+                "The page control must clear the reading area.");
+            foreach (var button in new[] { view.ArrestRusButton, view.RusFledButton,
+                view.RusLostContractButton, view.RusShelteredButton })
+            {
+                ((RectTransform)button.transform).GetWorldCorners(choice);
+                Assert.That(next[0].y, Is.GreaterThan(choice[1].y),
+                    "The page control must clear every choice.");
+                Assert.That(choice[0].y, Is.GreaterThan(panel[0].y),
+                    "Every choice must stay inside the panel.");
+            }
+
+            EchoWellSmokeHost.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(), capture);
+        }
+
+        private static void AssertBilingualFooter(M07ExtractionNightView view, string capture)
+        {
+            string language = RpgUiLocalization.Language;
+            try
+            {
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                AssertAndCaptureFooter(view, capture + "-en");
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                AssertAndCaptureFooter(view, capture + "-zh");
+            }
+            finally { RpgUiLocalization.SetLanguage(language); }
+        }
+
         [Test]
         public void MinerShutdownFlowShowsOldZhangFarewellReturnLettersAndPersistsRollCall()
         {
@@ -114,12 +159,14 @@ namespace Rpg.Tests.Editor
                 });
 
                 AssertStageArt(view, "m07_backup_hand_pump_idle", "m07_oulin_hidden_lock_closed");
+                AssertBilingualFooter(view, "m07-route-footer");
 
                 view.ExecutePlanButton.onClick.Invoke();
                 Assert.That(view.Body.text, Does.Contain("对不住了，老张"));
                 AssertStageArt(view, "m07_sluice_released_open", "m07_backup_hand_pump_working");
                 view.AdvanceButton.onClick.Invoke();
                 AssertStageArt(view, null, null);
+                AssertBilingualFooter(view, "m07-ledger-footer");
 
                 view.RusFledButton.onClick.Invoke();
                 Assert.That(view.Body.text, Does.Contain("写了一整页"));

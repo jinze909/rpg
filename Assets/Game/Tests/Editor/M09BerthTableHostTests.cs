@@ -258,6 +258,119 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void RetirementDuringInitialFeeReadCannotPublishBerthTable()
+        {
+            var root = new GameObject("M09 retired during initial fee evidence");
+            var values = new Dictionary<string, int>();
+            SeedVerifiedExtraction(values);
+            M09BerthTableHost host = null;
+            bool called = false;
+            try
+            {
+                host = NewHost(root.transform, values, shenPresent: () => false,
+                    shipwrightFeePaidInWorld: () =>
+                    {
+                        called = true;
+                        host.Dispose();
+                        return true;
+                    });
+                Assert.That(host.TryOpen(), Is.False);
+                Assert.That(called, Is.True);
+                Assert.That(host.IsDisposed, Is.True);
+                Assert.That(host.ActiveView, Is.Null);
+                Assert.That(host.Session, Is.Null);
+                Assert.That(root.transform.childCount, Is.Zero);
+                Assert.That(host.HasRecordedTable, Is.False);
+            }
+            finally
+            {
+                host?.Dispose();
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
+        public void VoyageReplayDuringInitialFeeReadRequiresFreshBerthTable()
+        {
+            var root = new GameObject("M09 arrival replaced during initial fee evidence");
+            var values = new Dictionary<string, int>();
+            SeedVerifiedExtraction(values);
+            var read = Reader(values);
+            int oldArrival = read(M05LandingFacts.ArrivalSequenceKey);
+            M09BerthTableHost host = null;
+            bool replay = true;
+            try
+            {
+                host = NewHost(root.transform, values, shenPresent: () => false,
+                    shipwrightFeePaidInWorld: () =>
+                    {
+                        if (replay)
+                        {
+                            replay = false;
+                            Assert.That(ReturnOpeningContinuation.TryResetPreviousOutboundFacts(
+                                (key, value) => values[key] = value), Is.True);
+                            SeedVerifiedExtraction(values);
+                        }
+                        return true;
+                    });
+                Assert.That(host.TryOpen(), Is.False);
+                Assert.That(replay, Is.False);
+                Assert.That(read(M05LandingFacts.ArrivalSequenceKey), Is.GreaterThan(oldArrival));
+                Assert.That(host.ActiveView, Is.Null);
+                Assert.That(host.Session, Is.Null);
+                Assert.That(root.transform.childCount, Is.Zero);
+                Assert.That(host.HasRecordedTable, Is.False);
+
+                Assert.That(host.TryOpen(), Is.True);
+                Assert.That(root.transform.childCount, Is.EqualTo(1));
+                host.ActiveView.ShipwrightButton.onClick.Invoke();
+                host.ActiveView.SettleButton.onClick.Invoke();
+                Assert.That(host.HasRecordedTable, Is.True);
+                Assert.That(host.ActiveView, Is.Null);
+            }
+            finally
+            {
+                host?.Dispose();
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
+        public void InitialFeeReadExceptionReleasesCanvasAndAllowsRetry()
+        {
+            var root = new GameObject("M09 fee evidence opening retry");
+            var values = new Dictionary<string, int>();
+            SeedVerifiedExtraction(values);
+            M09BerthTableHost host = null;
+            bool fail = true;
+            try
+            {
+                host = NewHost(root.transform, values, shenPresent: () => false,
+                    shipwrightFeePaidInWorld: () =>
+                    {
+                        if (fail) throw new InvalidOperationException("Fee read interrupted");
+                        return true;
+                    });
+                Assert.Throws<InvalidOperationException>(() => host.TryOpen());
+                Assert.That(host.ActiveView, Is.Null);
+                Assert.That(host.Session, Is.Null);
+                Assert.That(root.transform.childCount, Is.Zero);
+                Assert.That(host.HasRecordedTable, Is.False);
+
+                fail = false;
+                Assert.That(host.TryOpen(), Is.True);
+                Assert.That(root.transform.childCount, Is.EqualTo(1));
+                host.ActiveView.SettleButton.onClick.Invoke();
+                Assert.That(host.HasRecordedTable, Is.True);
+            }
+            finally
+            {
+                host?.Dispose();
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
         public void OnlyVerifiedExtractionAndUnconfirmedM09OpenTheTable()
         {
             var root = new GameObject("M09 host prerequisites");
@@ -571,6 +684,89 @@ namespace Rpg.Tests.Editor
                 host.ActiveView.SettleButton.onClick.Invoke();
                 Assert.That(host.HasRecordedTable, Is.True);
                 Assert.That(host.ActiveView, Is.Null);
+            }
+            finally
+            {
+                host?.Dispose();
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
+        public void RetirementDuringSettlementFactReadStopsStaleWrites()
+        {
+            AssertRetirementOrReplayInsideSettlementFactsStopsStaleWrites(interruption: 0);
+        }
+
+        [Test]
+        public void VoyageReplayDuringSettlementFactReadStopsStaleWrites()
+        {
+            AssertRetirementOrReplayInsideSettlementFactsStopsStaleWrites(interruption: 1);
+        }
+
+        [Test]
+        public void VoyageReplayDuringPendingSignatureWriteStopsFurtherStaleWrites()
+        {
+            AssertRetirementOrReplayInsideSettlementFactsStopsStaleWrites(interruption: 2);
+        }
+
+        private static void AssertRetirementOrReplayInsideSettlementFactsStopsStaleWrites(int interruption)
+        {
+            var root = new GameObject("M09 settlement fact interruption");
+            var values = new Dictionary<string, int>();
+            SeedVerifiedExtraction(values);
+            var read = Reader(values);
+            Action<string, int> seedWrite = (key, value) => values[key] = value;
+            int originalArrival = read(M05LandingFacts.ArrivalSequenceKey);
+            M09BerthTableHost host = null;
+            bool armed = false, interrupted = false;
+            int attemptedWrites = 0;
+            Action interrupt = () =>
+            {
+                interrupted = true;
+                if (interruption == 0) host.Dispose();
+                else
+                {
+                    Assert.That(ReturnOpeningContinuation.TryResetPreviousOutboundFacts(seedWrite), Is.True);
+                    SeedVerifiedExtraction(values);
+                }
+            };
+            try
+            {
+                host = new M09BerthTableHost(root.transform, () => true, () => true,
+                    () => false, () => 18, () => 23, () => M09RuiyaOutcome.Deferred,
+                    key =>
+                    {
+                        if (armed && !interrupted && interruption != 2 &&
+                            key == M09BerthTableFacts.PendingSignatureKey)
+                            interrupt();
+                        return read(key);
+                    },
+                    (key, value) =>
+                    {
+                        attemptedWrites++;
+                        values[key] = value;
+                        if (armed && !interrupted && interruption == 2 &&
+                            key == M09BerthTableFacts.PendingSignatureKey)
+                            interrupt();
+                    });
+                Assert.That(host.TryOpen(), Is.True);
+                var oldSession = host.Session;
+                armed = true;
+                Assert.DoesNotThrow(() => host.ActiveView.SettleButton.onClick.Invoke());
+                Assert.That(interrupted, Is.True);
+                Assert.That(attemptedWrites, Is.EqualTo(interruption == 2 ? 1 : 0));
+                Assert.That(oldSession.IsSettled, Is.False);
+                Assert.That(M09BerthTableFacts.HasAnyPersistedFacts(read), Is.False);
+                if (interruption != 0)
+                {
+                    Assert.That(read(M05LandingFacts.ArrivalSequenceKey), Is.GreaterThan(originalArrival));
+                    host.ActiveView.Dispose();
+                    Assert.That(host.TryOpen(), Is.True);
+                    host.ActiveView.SettleButton.onClick.Invoke();
+                    Assert.That(host.HasRecordedTable, Is.True);
+                    Assert.That(host.ActiveView, Is.Null);
+                }
             }
             finally
             {

@@ -33,6 +33,7 @@ namespace Rpg.Runtime
         private readonly Text emptyStateText;
         private readonly Transform rowContainer;
         private readonly ScrollRect rowScroll;
+        private readonly RpgMapJournalViewport responsive;
         private readonly Dictionary<RpgQuestJournalTab, Image> tabBackgrounds = new Dictionary<RpgQuestJournalTab, Image>();
         private readonly List<GameObject> spawnedRows = new List<GameObject>();
         private readonly Dictionary<string, Button> questTrackButtons = new Dictionary<string, Button>(StringComparer.Ordinal);
@@ -91,7 +92,7 @@ namespace Rpg.Runtime
                 var panelRect = panelObj.GetComponent<RectTransform>();
                 panelRect.anchorMin = new Vector2(0.5f, 0.5f);
                 panelRect.anchorMax = new Vector2(0.5f, 0.5f);
-                var responsive = rootObject.AddComponent<RpgMapJournalViewport>();
+                responsive = rootObject.AddComponent<RpgMapJournalViewport>();
                 responsive.Bind(panelRect);
                 panelObj.GetComponent<Image>().color = new Color(0.07f, 0.09f, 0.13f, 0.94f);
 
@@ -173,7 +174,20 @@ namespace Rpg.Runtime
                 rowScroll.movementType = ScrollRect.MovementType.Clamped;
                 rowScroll.scrollSensitivity = 24f;
                 rowContainer = contentRect;
-                responsive.BindContent(summaryRect, tabBarRect, rowsRect);
+                // Keep the scroll cue in the unused gutter, not in the rows' hit area.
+                var track = CreateScrollGraphic(panelObj.transform, "RowScrollTrack",
+                    new Color(0.15f, 0.19f, 0.25f, 1f));
+                track.anchorMin = new Vector2(rowsRect.anchorMax.x, rowsRect.anchorMin.y);
+                track.anchorMax = rowsRect.anchorMax;
+                track.offsetMin = new Vector2(3f, 0f);
+                track.offsetMax = new Vector2(9f, 0f);
+                var thumb = CreateScrollGraphic(track, "Thumb", new Color(0.74f, 0.64f, 0.40f, 1f));
+                thumb.anchorMin = Vector2.zero;
+                thumb.anchorMax = Vector2.one;
+                thumb.offsetMin = Vector2.zero;
+                thumb.offsetMax = Vector2.zero;
+                track.gameObject.SetActive(false);
+                responsive.BindContent(summaryRect, tabBarRect, rowScroll, track, thumb);
 
                 // This explanatory label is outside the scroll content, so it
                 // never counts as a quest row or intercepts wheel/drag input.
@@ -200,6 +214,16 @@ namespace Rpg.Runtime
                 Dispose();
                 throw;
             }
+        }
+
+        private static RectTransform CreateScrollGraphic(Transform parent, string name, Color color)
+        {
+            var graphic = new GameObject(name, typeof(RectTransform), typeof(Image));
+            graphic.transform.SetParent(parent, false);
+            var image = graphic.GetComponent<Image>();
+            image.color = color;
+            image.raycastTarget = false;
+            return (RectTransform)graphic.transform;
         }
 
         public bool Show(RpgQuestJournalTab? tab = null)
@@ -230,6 +254,7 @@ namespace Rpg.Runtime
             currentTab = tab;
             Refresh();
             rowScroll.verticalNormalizedPosition = 1f;
+            responsive.RefreshScrollCue();
             return true;
         }
 
@@ -277,6 +302,7 @@ namespace Rpg.Runtime
             if (currentTab == RpgQuestJournalTab.FastTravelBeacons)
             {
                 BuildFastTravelRows(markers);
+                RefreshRowsLayout();
                 return;
             }
 
@@ -330,6 +356,18 @@ namespace Rpg.Runtime
                     : "本地区的地标任务已全部完成。";
                 emptyStateText.gameObject.SetActive(true);
             }
+            RefreshRowsLayout();
+        }
+
+        private void RefreshRowsLayout()
+        {
+            if (!rowScroll.isActiveAndEnabled)
+                return;
+
+            // The cue is drawn on the first frame, before the normal Canvas
+            // layout pass would resize content for the newly built rows.
+            LayoutRebuilder.ForceRebuildLayoutImmediate(rowScroll.content);
+            responsive.RefreshScrollCue();
         }
 
         private void BuildFastTravelRows(IReadOnlyList<RpgMapLandmarkMarker> markers)
@@ -541,7 +579,10 @@ namespace Rpg.Runtime
         private RectTransform panel;
         private RectTransform summary;
         private RectTransform tabs;
+        private ScrollRect rowScroll;
         private RectTransform rows;
+        private RectTransform scrollTrack;
+        private RectTransform scrollThumb;
 
         internal void Bind(RectTransform target)
         {
@@ -550,11 +591,15 @@ namespace Rpg.Runtime
             Fit();
         }
 
-        internal void BindContent(RectTransform summaryText, RectTransform tabBar, RectTransform viewport)
+        internal void BindContent(RectTransform summaryText, RectTransform tabBar, ScrollRect scroll,
+            RectTransform track, RectTransform thumb)
         {
             summary = summaryText;
             tabs = tabBar;
-            rows = viewport;
+            rowScroll = scroll;
+            rows = scroll.viewport;
+            scrollTrack = track;
+            scrollThumb = thumb;
             Fit();
         }
 
@@ -597,7 +642,27 @@ namespace Rpg.Runtime
                 SetY(summary, narrow ? 0.71f : 0.76f, 0.85f);
                 SetY(tabs, narrow ? 0.60f : 0.67f, narrow ? 0.70f : 0.75f);
                 SetY(rows, 0.06f, narrow ? 0.58f : 0.65f);
+                RefreshScrollCue();
             }
+        }
+
+        internal void RefreshScrollCue()
+        {
+            if (panel == null || scrollTrack == null || scrollThumb == null || rowScroll == null || rowScroll.content == null)
+                return;
+
+            float viewportHeight = rows.rect.height;
+            float contentHeight = rowScroll.content.rect.height;
+            bool overflows = panel.rect.width >= 240f && viewportHeight > 0f && contentHeight > viewportHeight + 0.5f;
+            if (scrollTrack.gameObject.activeSelf != overflows)
+                scrollTrack.gameObject.SetActive(overflows);
+            if (!overflows)
+                return;
+
+            SetY(scrollTrack, rows.anchorMin.y, rows.anchorMax.y);
+            float ratio = Mathf.Max(0.16f, viewportHeight / contentHeight);
+            float bottom = (1f - ratio) * Mathf.Clamp01(rowScroll.verticalNormalizedPosition);
+            SetY(scrollThumb, bottom, bottom + ratio);
         }
 
         private static void SetY(RectTransform rect, float min, float max)

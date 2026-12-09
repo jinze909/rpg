@@ -101,6 +101,102 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void OpeningReservationRejectsStaleOrNestedPublication_Ferry()
+        {
+            OpeningReservationRejectsStaleOrNestedPublication("ferry");
+        }
+
+        [Test]
+        public void OpeningReservationRejectsStaleOrNestedPublication_Arrival()
+        {
+            OpeningReservationRejectsStaleOrNestedPublication("arrival");
+        }
+
+        [Test]
+        public void OpeningReservationRejectsStaleOrNestedPublication_Dispose()
+        {
+            OpeningReservationRejectsStaleOrNestedPublication("dispose");
+        }
+
+        [Test]
+        public void OpeningReservationRejectsStaleOrNestedPublication_Nested()
+        {
+            OpeningReservationRejectsStaleOrNestedPublication("nested");
+        }
+
+        private void OpeningReservationRejectsStaleOrNestedPublication(string interruption)
+        {
+            var root = new GameObject("RC01 opening reservation");
+            var values = new Dictionary<string, int>();
+            SeedM08RosterCasesAvailable(values);
+            var raw = Reader(values);
+            bool atFerry = true;
+            bool armed = true;
+            bool? nestedResult = null;
+            int writes = 0;
+            RC01ChenYanHost host = null;
+            try
+            {
+                host = new RC01ChenYanHost(root.transform, () => atFerry, key =>
+                {
+                    int value = raw(key);
+                    if (armed && key == RC01ChenYanFacts.ConfirmedKey)
+                    {
+                        armed = false;
+                        switch (interruption)
+                        {
+                            case "ferry": atFerry = false; break;
+                            case "arrival":
+                                values[M05LandingFacts.ArrivalSequenceKey] =
+                                    raw(M05LandingFacts.ArrivalSequenceKey) + 1;
+                                break;
+                            case "dispose": host.Dispose(); break;
+                            case "nested": nestedResult = host.TryOpen(); break;
+                        }
+                    }
+                    return value;
+                }, (key, value) => { writes++; values[key] = value; });
+
+                int originalArrival = raw(M05LandingFacts.ArrivalSequenceKey);
+                bool opened = host.TryOpen();
+                Assert.That(armed, Is.False);
+                Assert.That(writes, Is.Zero);
+                if (interruption == "nested")
+                {
+                    Assert.That(nestedResult, Is.False);
+                    Assert.That(opened, Is.True);
+                    Assert.That(host.ActiveView, Is.Not.Null);
+                    Assert.That(host.ActiveView.Session, Is.SameAs(host.Session));
+                    Assert.That(host.TryOpen(), Is.False);
+                    return;
+                }
+
+                Assert.That(opened, Is.False);
+                Assert.That(host.ActiveView, Is.Null);
+                Assert.That(host.Session, Is.Null);
+                Assert.That(root.GetComponentsInChildren<Canvas>(true), Is.Empty);
+                if (interruption == "dispose")
+                {
+                    Assert.That(host.IsDisposed, Is.True);
+                    Assert.That(host.TryOpen(), Is.False);
+                    return;
+                }
+
+                atFerry = true;
+                values[M05LandingFacts.ArrivalSequenceKey] = originalArrival;
+                Assert.That(host.TryOpen(), Is.True);
+                Assert.That(host.ActiveView, Is.Not.Null);
+                Assert.That(host.ActiveView.Session, Is.SameAs(host.Session));
+                Assert.That(writes, Is.Zero);
+            }
+            finally
+            {
+                host?.Dispose();
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
         public void TornUnconfirmedRosterFactsCannotOpenFreshChenYanCase()
         {
             var root = new GameObject("RC01 torn roster outcome");
@@ -259,6 +355,133 @@ namespace Rpg.Tests.Editor
                 view.KeepDeadButton.onClick.Invoke();
                 Assert.That(confirmCommits, Is.EqualTo(1));
                 Assert.That(host.ActiveView, Is.Null);
+            }
+            finally
+            {
+                host?.Dispose();
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
+        public void LostFerryPresenceDuringFactReadStopsRosterSettlement()
+        {
+            AssertLostFerryPresenceDuringFactCallbackStopsRosterSettlement(false);
+        }
+
+        [Test]
+        public void LostFerryPresenceDuringFactWriteStopsRosterSettlement()
+        {
+            AssertLostFerryPresenceDuringFactCallbackStopsRosterSettlement(true);
+        }
+
+        private void AssertLostFerryPresenceDuringFactCallbackStopsRosterSettlement(bool leaveDuringWrite)
+        {
+            var root = new GameObject("RC01 departure during roster settlement");
+            var values = new Dictionary<string, int>();
+            SeedM08RosterCasesAvailable(values);
+            var read = Reader(values);
+            var writes = new List<string>();
+            bool atFerry = true;
+            bool armed = false;
+            RC01ChenYanHost host = null;
+            try
+            {
+                host = new RC01ChenYanHost(root.transform, () => atFerry, key =>
+                {
+                    int value = read(key);
+                    if (armed && !leaveDuringWrite && key == RC01ChenYanFacts.ConfirmedKey)
+                    {
+                        armed = false;
+                        atFerry = false;
+                    }
+                    return value;
+                }, (key, value) =>
+                {
+                    writes.Add(key);
+                    values[key] = value;
+                    if (armed && leaveDuringWrite && key == RC01ChenYanFacts.PendingSignatureKey)
+                    {
+                        armed = false;
+                        atFerry = false;
+                    }
+                });
+
+                Assert.That(host.TryOpen(), Is.True);
+                var view = host.ActiveView;
+                ReachTwoHomesTalk(view);
+                view.TalkLinSuButton.onClick.Invoke();
+                view.TalkQiuniangButton.onClick.Invoke();
+                Assert.That(view.Session.Stage, Is.EqualTo(RC01InvestigationStage.RosterDecision));
+
+                armed = true;
+                Assert.DoesNotThrow(() => view.KeepDeadButton.onClick.Invoke());
+                Assert.That(armed, Is.False);
+                Assert.That(writes.Count, Is.EqualTo(leaveDuringWrite ? 1 : 0));
+                Assert.That(read(RC01ChenYanFacts.ConfirmedKey), Is.Zero);
+                Assert.That(host.ActiveView, Is.SameAs(view));
+                Assert.That(view.Session.Stage, Is.EqualTo(RC01InvestigationStage.RosterDecision));
+
+                atFerry = true;
+                if (leaveDuringWrite)
+                {
+                    Assert.That(writes[0], Is.EqualTo(RC01ChenYanFacts.PendingSignatureKey));
+                    view.RestoreLivingButton.onClick.Invoke();
+                    Assert.That(writes.Count, Is.EqualTo(1));
+                    Assert.That(host.IsResolved, Is.False);
+                }
+                view.KeepDeadButton.onClick.Invoke();
+                Assert.That(host.IsResolved, Is.True);
+                Assert.That(host.ActiveView, Is.Null);
+                Assert.That(RC01ChenYanFacts.TryRead(read, out RC01ChenYanRecord? saved), Is.True);
+                Assert.That(saved.Value.Outcome, Is.EqualTo(RC01ChenYanOutcome.KeepMarkedDead));
+                Assert.That(saved.Value.TalkOrder, Is.EqualTo(RC01TalkOrder.LinSuFirst));
+                Assert.That(saved.Value.LinSuRegisterNoteRecorded, Is.True);
+            }
+            finally
+            {
+                host?.Dispose();
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
+        public void ChangedArrivalDuringFactReadCannotSettleOldRoster()
+        {
+            var root = new GameObject("RC01 arrival changed during roster settlement");
+            var values = new Dictionary<string, int>();
+            SeedM08RosterCasesAvailable(values);
+            var read = Reader(values);
+            bool armed = false;
+            int writes = 0;
+            RC01ChenYanHost host = null;
+            try
+            {
+                host = new RC01ChenYanHost(root.transform, () => true, key =>
+                {
+                    int value = read(key);
+                    if (armed && key == RC01ChenYanFacts.ConfirmedKey)
+                    {
+                        armed = false;
+                        values[M05LandingFacts.ArrivalSequenceKey] =
+                            read(M05LandingFacts.ArrivalSequenceKey) + 1;
+                    }
+                    return value;
+                }, (key, value) => { writes++; values[key] = value; });
+
+                Assert.That(host.TryOpen(), Is.True);
+                var view = host.ActiveView;
+                ReachTwoHomesTalk(view);
+                view.TalkLinSuButton.onClick.Invoke();
+                view.TalkQiuniangButton.onClick.Invoke();
+                armed = true;
+                view.KeepDeadButton.onClick.Invoke();
+                Assert.That(armed, Is.False);
+                Assert.That(writes, Is.Zero);
+                Assert.That(read(RC01ChenYanFacts.ConfirmedKey), Is.Zero);
+                Assert.That(view.Session.Stage, Is.EqualTo(RC01InvestigationStage.RosterDecision));
+                view.KeepDeadButton.onClick.Invoke();
+                Assert.That(writes, Is.Zero);
             }
             finally
             {

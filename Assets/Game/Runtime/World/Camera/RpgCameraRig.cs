@@ -32,6 +32,7 @@ namespace Rpg.Runtime
         private CinemachineBrain createdBrain;
         private bool worldMapFraming;
         private bool fillPortraitWorld;
+        private int portraitContentWidth;
         private bool disposed;
 
         public CinemachineCamera VirtualCamera => virtualCamera;
@@ -104,6 +105,9 @@ namespace Rpg.Runtime
         private static float FiniteOrDefault(float value, float fallback) =>
             float.IsNaN(value) || float.IsInfinity(value) ? fallback : value;
 
+        public void SetPortraitContentWidth(int artPixels) =>
+            portraitContentWidth = Mathf.Clamp(artPixels, 0, ReferenceWidth);
+
         public void RefreshFraming()
         {
             if (sceneCamera == null || player == null || framingTarget == null)
@@ -128,7 +132,8 @@ namespace Rpg.Runtime
                 if (portrait)
                     aspect = (float)width / height;
                 int nativeWidth = portrait
-                    ? Mathf.Clamp(Mathf.FloorToInt(ReferenceHeight * aspect), 1, ReferenceWidth)
+                    ? Mathf.Clamp(Mathf.Max(Mathf.FloorToInt(ReferenceHeight * aspect), portraitContentWidth),
+                        1, ReferenceWidth)
                     : ReferenceWidth;
                 var crop = portrait ? PixelPerfectCamera.CropFrame.None : PixelPerfectCamera.CropFrame.Windowbox;
                 if (createdPixelCamera.refResolutionX != nativeWidth)

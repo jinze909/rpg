@@ -48,6 +48,7 @@ namespace Rpg.Runtime
         private float pageShownAt;
         private bool revealedAll;
         private bool reserveNextControlFooter;
+        private const float NextControlWidth = 64f;
         private const float NextControlFooterHeight = 32f;
 
         /// <summary>
@@ -330,7 +331,7 @@ namespace Rpg.Runtime
             pageText.verticalOverflow = VerticalWrapMode.Overflow;
 
             nextButton = RpgUiTheme.CreateButton(dialogue.transform.parent, dialogue.gameObject.name + " next",
-                Vector2.zero, new Vector2(64f, 26f), 14, out nextLabel);
+                Vector2.zero, new Vector2(NextControlWidth, 26f), 14, out nextLabel);
             nextButton.onClick.AddListener(Continue);
             nextButton.gameObject.SetActive(false);
         }
@@ -409,7 +410,14 @@ namespace Rpg.Runtime
             to.anchorMin = from.anchorMin;
             to.anchorMax = from.anchorMax;
             to.pivot = from.pivot;
-            float footer = reserveNextControlFooter
+            int pageFontSize = source.resizeTextForBestFit ? source.resizeTextMaxSize : source.fontSize;
+            // On genuinely narrow boxes the page button occupies at least half
+            // the body width. Reserve a separate row rather than covering ink,
+            // and leave enough height for a full-sized line of the source font.
+            bool narrowFooter = from.rect.width >= NextControlWidth &&
+                from.rect.width <= 2f * NextControlWidth &&
+                from.rect.height >= NextControlFooterHeight + pageFontSize + 8f;
+            float footer = reserveNextControlFooter || narrowFooter
                 ? Mathf.Min(NextControlFooterHeight, Mathf.Max(0f, from.rect.height - 1f))
                 : 0f;
             // Shrink the displayed page from the bottom, preserving its top.
@@ -418,7 +426,7 @@ namespace Rpg.Runtime
                 Vector2.up * footer * (1f - from.pivot.y);
             to.sizeDelta = from.sizeDelta - Vector2.up * footer;
             pageText.font = source.font;
-            pageText.fontSize = source.resizeTextForBestFit ? source.resizeTextMaxSize : source.fontSize;
+            pageText.fontSize = pageFontSize;
             pageText.color = source.color;
             pageText.alignment = source.alignment;
             pageText.lineSpacing = source.lineSpacing;
@@ -452,8 +460,11 @@ namespace Rpg.Runtime
                     FocusNext();
                 }
             }
-            if (!revealedAll && TypingSpeed > 0f &&
-                TypedCount(ShownPage, (Time.unscaledTime - pageShownAt) * TypingSpeed) >= ShownPage.Length)
+            // The pause menu can switch to instant while this same page is
+            // still typing. Finish it instead of rendering zero typed glyphs.
+            float speed = TypingSpeed;
+            if (!revealedAll && (speed <= 0f ||
+                TypedCount(ShownPage, (Time.unscaledTime - pageShownAt) * speed) >= ShownPage.Length))
                 revealedAll = true;
             Render();
             RefreshNameplate();
@@ -864,31 +875,45 @@ namespace Rpg.Runtime
         {
             if (sentence.IndexOf(' ') < 0)
             {
-                int groupStart = 0;
-                for (int i = 1; i <= sentence.Length; i++)
-                {
-                    if (i < sentence.Length &&
-                        (ChinesePageNoEnd.IndexOf(sentence[i - 1]) >= 0 ||
-                         ChinesePageNoStart.IndexOf(sentence[i]) >= 0))
-                        continue;
-                    string group = sentence.Substring(groupStart, i - groupStart);
-                    if (group.Length == 1 || fits(group))
-                        yield return group;
-                    else
-                        foreach (char c in group)
-                            yield return c.ToString();
-                    groupStart = i;
-                }
+                foreach (string group in CharacterGroups(sentence, fits))
+                    yield return group;
                 yield break;
             }
             int start = 0;
-            for (int i = 1; i < sentence.Length; i++)
-                if (sentence[i] == ' ')
-                {
-                    yield return sentence.Substring(start, i - start);
-                    start = i;
-                }
-            yield return sentence.Substring(start);
+            for (int i = 1; i <= sentence.Length; i++)
+            {
+                if (i < sentence.Length && sentence[i] != ' ')
+                    continue;
+                string word = sentence.Substring(start, i - start);
+                // Mixed-language text can contain an arbitrarily long CJK run
+                // between spaces. Preserve ordinary words, but split a run
+                // that would overflow even an otherwise empty page.
+                if (fits(word.TrimStart()))
+                    yield return word;
+                else
+                    foreach (string group in CharacterGroups(word, fits))
+                        yield return group;
+                start = i;
+            }
+        }
+
+        private static IEnumerable<string> CharacterGroups(string text, Func<string, bool> fits)
+        {
+            int groupStart = 0;
+            for (int i = 1; i <= text.Length; i++)
+            {
+                if (i < text.Length &&
+                    (ChinesePageNoEnd.IndexOf(text[i - 1]) >= 0 ||
+                     ChinesePageNoStart.IndexOf(text[i]) >= 0))
+                    continue;
+                string group = text.Substring(groupStart, i - groupStart);
+                if (group.Length == 1 || fits(group))
+                    yield return group;
+                else
+                    foreach (char c in group)
+                        yield return c.ToString();
+                groupStart = i;
+            }
         }
 
         private static IEnumerable<string> Sentences(string paragraph)

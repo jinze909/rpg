@@ -83,6 +83,7 @@ namespace Rpg.Runtime
             _toastText = CreateLabel(_toastPanel.transform, "ToastLabel", font, 17, TextAnchor.MiddleCenter);
             _toastPanel.SetActive(false);
             LayoutForViewportAspect(CurrentAspect());
+            RpgLiveUiArtSkinOverhaul.SkinHierarchy(_rootObject.transform);
         }
 
         private const float ReferenceWidth = 1280f;

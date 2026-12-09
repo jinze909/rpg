@@ -50,7 +50,9 @@ namespace Rpg.Tests.Editor
                     Assert.IsTrue(button.IsInteractable());
                     button.onClick.Invoke();
                     Assert.AreEqual(0, shop.GetOwnedSupplyCount("lamp_oil"));
-                    StringAssert.Contains("灯油照明", ctrl.SupplyHotbarHud.ActiveBuffsText);
+                    StringAssert.Contains(
+                                RpgUiLocalization.Language == RpgUiLocalization.Chinese
+                                    ? "灯油照明" : "Oil", ctrl.SupplyHotbarHud.ActiveBuffsText);
                     AssertComposedHotbarTypography(panel, font);
                     EchoWellSmokeHost.CaptureStoryCanvas(canvas,
                         "map-composed-hotbar-" + spec.MapId + "-active-buff-zh");
@@ -78,8 +80,6 @@ namespace Rpg.Tests.Editor
                 ctrl.Initialize(overrideMap: RpgWorldMapId.RedSaltHarbor,
                     saveStorage: new RpgMapInMemorySaveSlotStorage(),
                     overrideTileSlices: new Sprite[] { null });
-                ctrl.ProcessInputFrame(new RpgMapInputFrame { ReconPulsePressed = true }, 0.25f);
-                Assert.That(ctrl.ReconPulseHud.LastPingCount, Is.GreaterThan(0));
 
                 var rects = host.GetComponentsInChildren<RectTransform>(true);
                 RectTransform supply = rects.Single(rect => rect.name == "SupplyHotbarPanel");
@@ -88,10 +88,22 @@ namespace Rpg.Tests.Editor
                 RectTransform saveNotice = rects.Single(rect => rect.name == "Map quick save notice backing");
                 RectTransform toast = ctrl.Bootstrapper.Driver.GetComponentsInChildren<RectTransform>(true)
                     .Single(rect => rect.name == "ToastBannerPanel");
+                var panels = new[] { recon, supply, weather };
+                foreach (var panel in panels)
+                    RpgMapPlayModeControllerTests.AssertSkinDecoration(panel, RpgLiveUiArtSkinOverhaul.PanelFrameName);
+                RpgMapPlayModeControllerTests.AssertSkinDecoration(supply.Find("SupplySlot_lamp_oil"),
+                    RpgLiveUiArtSkinOverhaul.ButtonRimName);
+                RpgMapPlayModeControllerTests.AssertSkinDecoration(recon.Find("PulseScanButton"),
+                    RpgLiveUiArtSkinOverhaul.ButtonRimName);
+
+                var shop = ctrl.Bootstrapper.Driver.Facade.BountyAndSupply;
+                shop.AddSaltSilver(100);
+                Assert.That(shop.TryPurchaseSupply("lamp_oil", 1), Is.EqualTo(RpgCampSupplyPurchaseStatus.Succeeded));
+                ctrl.ProcessInputFrame(new RpgMapInputFrame { ReconPulsePressed = true }, 0.25f);
+                Assert.That(ctrl.ReconPulseHud.LastPingCount, Is.GreaterThan(0));
                 // A wrapped result can exceed the short empty card. Exercise
                 // the composition with a tall card independently of locale.
                 recon.sizeDelta = new Vector2(recon.sizeDelta.x, 184f);
-                var panels = new[] { recon, supply, weather };
 
                 foreach (var screen in new[] {
                     (Width: 1280, Height: 720, Name: "16x9", Wide: false),
@@ -129,11 +141,24 @@ namespace Rpg.Tests.Editor
                             Is.LessThanOrEqualTo(AnchorBounds(toast, logicalSize).yMin));
                         Assert.That(AnchorBounds(toast, logicalSize).yMax,
                             Is.LessThanOrEqualTo(AnchorBounds(saveNotice, logicalSize).yMin));
-                        foreach (UnityEngine.UI.Text label in weather.GetComponentsInChildren<UnityEngine.UI.Text>())
+                        foreach (UnityEngine.UI.Text label in recon.GetComponentsInChildren<UnityEngine.UI.Text>())
                             Assert.That(label.fontSize * scale, Is.GreaterThanOrEqualTo(11f), label.name);
+                        foreach (UnityEngine.UI.Text label in weather.GetComponentsInChildren<UnityEngine.UI.Text>())
+                            Assert.That(label.fontSize * scale, Is.GreaterThanOrEqualTo(12f), label.name);
+                        Assert.That(reconBounds.width, Is.EqualTo(1120f));
+                        Canvas.ForceUpdateCanvases();
+                        var pings = recon.GetComponentsInChildren<UnityEngine.UI.Text>().Single(label => label.name == "PingsLabel");
+                        Assert.That(pings.text, Is.Not.Empty);
+                        Assert.That(pings.rectTransform.rect.height,
+                            Is.GreaterThanOrEqualTo(pings.preferredHeight - 0.5f),
+                            "The actual captured scan rows must all fit in the portrait card.");
                     }
                     else
                     {
+                        Assert.That(reconBounds.width, Is.EqualTo(460f));
+                        var reconLabels = recon.GetComponentsInChildren<UnityEngine.UI.Text>();
+                        Assert.That(reconLabels.Single(label => label.name == "PingsLabel").fontSize, Is.EqualTo(16));
+                        Assert.That(reconLabels.Single(label => label.name == "BannerLabel").fontSize, Is.EqualTo(14));
                         Assert.That(weatherBounds.width, Is.EqualTo(440f));
                         Assert.That(weatherBounds.yMin, Is.EqualTo(16f));
                         foreach (UnityEngine.UI.Text label in weather.GetComponentsInChildren<UnityEngine.UI.Text>())
@@ -146,6 +171,29 @@ namespace Rpg.Tests.Editor
 
                     if (screen.Name == "4x3" || screen.Name == "21x9" || screen.Name == "portrait")
                         CaptureLowerHud(panels, screen.Name, screen.Width, screen.Height, scale);
+                }
+
+                // Exercise the longer advisory and risk labels, not only the default
+                // clear-weather sample. Use the same native-size camera evidence.
+                string previousLanguage = RpgUiLocalization.Language;
+                try
+                {
+                    var atmosphere = ctrl.Bootstrapper.Driver.Facade.Atmosphere;
+                    foreach (string language in new[] { RpgUiLocalization.Chinese, RpgUiLocalization.English })
+                    {
+                        RpgUiLocalization.SetLanguage(language);
+                        foreach (var kind in new[] { RpgMapWeatherKind.GaleStorm, RpgMapWeatherKind.MistFog })
+                        {
+                            atmosphere.SetWeather(RpgWorldMapId.RedSaltHarbor, kind);
+                            ctrl.ProcessInputFrame(new RpgMapInputFrame(), 0.25f);
+                            ctrl.LayoutBottomHudForViewportAspect(320f / 800f);
+                            CaptureLowerHud(panels, "portrait-weather-" + language + "-" + kind, 320, 800, 0.25f);
+                        }
+                    }
+                }
+                finally
+                {
+                    RpgUiLocalization.SetLanguage(previousLanguage);
                 }
             }
             finally
@@ -195,6 +243,26 @@ namespace Rpg.Tests.Editor
                 }
                 Canvas.ForceUpdateCanvases();
                 camera.Render();
+                if (width == 320 && height == 800)
+                {
+                    var weather = panels.Single(panel => panel.name == "WeatherAdvisoryCard");
+                    foreach (var label in weather.GetComponentsInChildren<Text>())
+                    {
+                        Assert.That(label.fontSize * scale, Is.GreaterThanOrEqualTo(12f), label.name);
+                        Assert.That(label.text, Is.Not.Empty, label.name);
+                        Assert.That(label.preferredHeight, Is.LessThanOrEqualTo(label.rectTransform.rect.height + 1f),
+                            label.name + ": " + label.text);
+                        var settings = label.GetGenerationSettings(label.rectTransform.rect.size);
+                        settings.verticalOverflow = VerticalWrapMode.Overflow;
+                        using (var unclipped = new TextGenerator())
+                        {
+                            Assert.IsTrue(unclipped.Populate(label.text, settings), label.name);
+                            Assert.Greater(label.cachedTextGenerator.characterCountVisible, 0, label.name);
+                            Assert.AreEqual(unclipped.characterCountVisible, label.cachedTextGenerator.characterCountVisible,
+                                label.name + " clipped: " + label.text);
+                        }
+                    }
+                }
                 RenderTexture.active = target;
                 frame.ReadPixels(new Rect(0, 0, width, height), 0, 0);
                 frame.Apply();

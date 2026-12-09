@@ -35,7 +35,10 @@ namespace Rpg.Runtime
         private readonly Text logNewerLabel;
         private readonly Text logCloseLabel;
         private int logPage;
+        private int logAnchor;
         private List<string> logPages = new List<string>();
+        private readonly List<int> logPageEnds = new List<int>();
+        private bool portraitLog;
         private readonly Action onResume;
         private readonly Action onExit;
         private readonly int openedFrame;
@@ -124,11 +127,83 @@ namespace Rpg.Runtime
             logPanel.SetActive(false);
             LayoutForViewportAspect(aspect);
             Refresh();
+            RpgLiveUiArtSkinOverhaul.SkinHierarchy(root.transform);
             FocusResume();
         }
 
-        internal void LayoutForViewportAspect(float aspect) =>
+        internal void LayoutForViewportAspect(float aspect)
+        {
             RpgUiTheme.ApplyViewportAspectScale(page, aspect);
+            bool portrait = aspect > 0f && aspect <= 0.60f;
+            if (portraitLog == portrait)
+                return;
+
+            // Preserve the last source character on the visible page, not the
+            // numeric page index (which changes when the same text reflows).
+            portraitLog = portrait;
+            LayoutPauseCard(portrait);
+            SetLogFont(logTitle, portrait ? 36 : 24);
+            SetLogFont(logBody, portrait ? 36 : 16);
+            logBody.resizeTextForBestFit = !portrait;
+            logBody.alignment = portrait ? TextAnchor.UpperLeft : TextAnchor.LowerLeft;
+            SetLogFont(logOlderLabel, portrait ? 30 : 18);
+            SetLogFont(logNewerLabel, portrait ? 30 : 18);
+            SetLogFont(logCloseLabel, portrait ? 30 : 18);
+            if (!IsLogOpen)
+                return;
+
+            BuildLogPages();
+            int containingPage = logPageEnds.FindIndex(end => end >= logAnchor);
+            logPage = containingPage < 0 ? 0 : logPageEnds.Count - 1 - containingPage;
+            RefreshLog();
+        }
+
+        // The pause card is modal, so narrow windows can use their spare
+        // vertical space without changing the story world's camera or input.
+        private void LayoutPauseCard(bool portrait)
+        {
+            var card = (RectTransform)cardObject.transform;
+            var fill = (RectTransform)card.Find("Pause card fill");
+            Vector2 size = portrait ? new Vector2(820f, 860f) : new Vector2(484f, 424f);
+            card.sizeDelta = size + Vector2.one * (2f * RpgUiTheme.DialogueBorderWidth);
+            fill.sizeDelta = size;
+            PlacePauseLabel(heading, portrait ? 348f : 144f,
+                portrait ? new Vector2(760f, 70f) : new Vector2(428f, 42f),
+                portrait ? 48 : 28, portrait ? 36 : 10);
+            PlacePauseLabel(detail, portrait ? 252f : 90f,
+                portrait ? new Vector2(760f, 100f) : new Vector2(428f, 44f),
+                portrait ? 42 : 18, portrait ? 32 : 10);
+
+            Button[] buttons = { ResumeButton, audioButton, textSpeedButton, logButton, languageButton, ExitButton };
+            Text[] labels = { resumeLabel, audioLabel, textSpeedLabel, logLabel, languageLabel, exitLabel };
+            for (int i = 0; i < buttons.Length; i++)
+            {
+                var rect = (RectTransform)buttons[i].transform;
+                rect.sizeDelta = portrait ? new Vector2(700f, 80f) : new Vector2(320f, 38f);
+                rect.anchoredPosition = new Vector2(0f, portrait ? 140f - 100f * i : 42f - 44f * i);
+                SetLogFont(labels[i], portrait ? 42 : 20);
+                labels[i].resizeTextMinSize = portrait ? 32 : 10;
+            }
+            PositionExitButton();
+        }
+
+        private static void PlacePauseLabel(Text label, float y, Vector2 size, int max, int min)
+        {
+            label.rectTransform.anchoredPosition = new Vector2(0f, y);
+            label.rectTransform.sizeDelta = size;
+            SetLogFont(label, max);
+            label.resizeTextMinSize = min;
+        }
+
+        private void PositionExitButton() =>
+            ((RectTransform)ExitButton.transform).anchoredPosition = new Vector2(0f,
+                portraitLog ? (confirming ? 40f : -360f) : (confirming ? -27f : -178f));
+
+        private static void SetLogFont(Text label, int size)
+        {
+            label.fontSize = size;
+            label.resizeTextMaxSize = size;
+        }
 
         private void Bind(Button button, Action onSubmit)
         {
@@ -207,6 +282,7 @@ namespace Rpg.Runtime
             cardObject.SetActive(false);
             logPanel.SetActive(true);
             BuildLogPages();
+            RememberLogAnchor();
             RefreshLog();
             if (EventSystem.current != null)
                 EventSystem.current.SetSelectedGameObject(logClose.gameObject);
@@ -228,8 +304,17 @@ namespace Rpg.Runtime
         {
             if (disposed || !IsLogOpen)
                 return;
-            logPage = Mathf.Clamp(logPage + step, 0, LogPageCount - 1);
+            int next = Mathf.Clamp(logPage + step, 0, LogPageCount - 1);
+            if (next == logPage)
+                return;
+            logPage = next;
+            RememberLogAnchor();
             RefreshLog();
+        }
+
+        private void RememberLogAnchor()
+        {
+            logAnchor = logPageEnds.Count == 0 ? 0 : logPageEnds[logPageEnds.Count - 1 - logPage];
         }
 
         private void BuildLogPages()
@@ -243,19 +328,26 @@ namespace Rpg.Runtime
             settings.verticalOverflow = VerticalWrapMode.Overflow;
             settings.scaleFactor = 1f;
             var generator = new TextGenerator();
-            logPages = PaginateDialogueLog(RpgDialogueLog.Entries,
-                pageText => generator.GetPreferredHeight(pageText, settings) <= rect.height);
+            logPageEnds.Clear();
+            logPages = BuildPaginatedLog(RpgDialogueLog.Entries,
+                pageText => generator.GetPreferredHeight(pageText, settings) <= rect.height, logPageEnds);
         }
 
         internal static List<string> PaginateDialogueLog(
-            IReadOnlyList<RpgDialogueLog.Entry> entries, Func<string, bool> fits)
+            IReadOnlyList<RpgDialogueLog.Entry> entries, Func<string, bool> fits) =>
+            BuildPaginatedLog(entries, fits, null);
+
+        private static List<string> BuildPaginatedLog(IReadOnlyList<RpgDialogueLog.Entry> entries,
+            Func<string, bool> fits, List<int> sourcePageEnds)
         {
             var result = new List<string>();
             string pageText = string.Empty;
+            int sourceEnd = 0;
             void Flush()
             {
                 if (pageText.Length == 0) return;
                 result.Add(pageText);
+                sourcePageEnds?.Add(sourceEnd);
                 pageText = string.Empty;
             }
 
@@ -274,6 +366,7 @@ namespace Rpg.Runtime
                 if (fits(joined))
                 {
                     pageText = joined;
+                    sourceEnd += spoken.Length;
                     continue;
                 }
 
@@ -281,6 +374,7 @@ namespace Rpg.Runtime
                 if (fits(whole))
                 {
                     pageText = whole;
+                    sourceEnd += spoken.Length;
                     continue;
                 }
 
@@ -306,7 +400,9 @@ namespace Rpg.Runtime
                         else
                             hi = mid - 1;
                     }
-                    pageText = prefix + Slice(best);
+                    string slice = Slice(best);
+                    pageText = prefix + slice;
+                    sourceEnd += slice.Length;
                     offset = best;
                     if (offset < elements.Length)
                         Flush();
@@ -384,8 +480,7 @@ namespace Rpg.Runtime
             audioButton.gameObject.SetActive(!confirming);
             textSpeedButton.gameObject.SetActive(!confirming);
             logButton.gameObject.SetActive(!confirming);
-            ((RectTransform)ExitButton.transform).anchoredPosition =
-                new Vector2(0f, confirming ? -27f : -178f);
+            PositionExitButton();
             Link(ResumeButton, ExitButton, confirming ? ExitButton : audioButton);
             Link(audioButton, ResumeButton, textSpeedButton);
             Link(textSpeedButton, audioButton, logButton);

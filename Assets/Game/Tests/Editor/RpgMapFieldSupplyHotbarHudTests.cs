@@ -12,6 +12,108 @@ namespace Rpg.Tests.Editor
 {
     public sealed class RpgMapFieldSupplyHotbarHudTests
     {
+        private string _previousLanguage;
+
+        [SetUp]
+        public void PinChineseForExistingCopyAssertions()
+        {
+            _previousLanguage = RpgUiLocalization.Language;
+            RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+        }
+
+        [TearDown]
+        public void RestoreLanguage()
+        {
+            RpgUiLocalization.SetLanguage(_previousLanguage);
+        }
+
+        [Test]
+        public void EchoWellLiveHotbarLocaleChangesPreserveStockFocusAndPreview() =>
+            CheckLiveHotbarLocaleChanges(RpgWorldMapId.EchoWell);
+
+        [Test]
+        public void RedSaltHarborLiveHotbarLocaleChangesPreserveStockFocusAndPreview() =>
+            CheckLiveHotbarLocaleChanges(RpgWorldMapId.RedSaltHarbor);
+
+        private void CheckLiveHotbarLocaleChanges(RpgWorldMapId mapId)
+        {
+            var root = new GameObject("SupplyLocale_" + mapId);
+            try
+            {
+                using (var boot = new RpgMapSceneBootstrapper(initialMapId: mapId,
+                    overrideTileSlices: new Sprite[] { null }))
+                using (var hud = new RpgMapFieldSupplyHotbarHud(root.transform, boot,
+                    clockSecondsProvider: () => 12f))
+                {
+                    var shop = boot.Driver.Facade.BountyAndSupply;
+                    shop.AddSaltSilver(200);
+                    Assert.That(shop.TryPurchaseSupply("lamp_oil", 1),
+                        Is.EqualTo(RpgCampSupplyPurchaseStatus.Succeeded));
+                    var panel = root.transform.Find("MapFieldSupplyHotbarHud/SupplyHotbarPanel");
+                    var labels = panel.GetComponentsInChildren<Button>().Select(
+                        b => b.GetComponentInChildren<Text>()).ToArray();
+                    var oil = panel.Find("SupplySlot_lamp_oil");
+                    var focus = oil.GetComponent<EventTrigger>();
+                    var oilButton = oil.GetComponent<Button>();
+                    var canvas = panel.GetComponentInParent<Canvas>();
+
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                    hud.Refresh(12f);
+                    var originalAnchors = labels.Select(x => x.rectTransform.anchorMin).ToArray();
+                    Assert.That(labels.Length, Is.EqualTo(6));
+                    string[] expected = { "Gauze", "Rations", "Oil", "Cloth", "Flare", "Clamps" };
+                    for (int i = 0; i < labels.Length; i++)
+                        StringAssert.Contains(expected[i], labels[i].text);
+                    StringAssert.Contains("Field supplies", hud.FeedbackText);
+                    Assert.That(hud.ActiveBuffsText, Is.EqualTo("Active effects: none"));
+                    focus.OnSelect(new BaseEventData(null));
+                    StringAssert.Contains("Oil: Wider lantern light for 90s.", hud.FeedbackText);
+                    Assert.That(shop.GetOwnedSupplyCount("lamp_oil"), Is.EqualTo(1));
+
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                    hud.Refresh(12f);
+                    StringAssert.Contains("灯油", labels[2].text);
+                    StringAssert.Contains("提灯照明范围扩大（90 秒）", hud.FeedbackText);
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                    hud.Refresh(12f);
+                    StringAssert.Contains("Oil: Wider lantern light for 90s.", hud.FeedbackText);
+                    Assert.That(labels.Select(x => x.rectTransform.anchorMin), Is.EqualTo(originalAnchors));
+                    Assert.That(oilButton.IsInteractable(), Is.True);
+
+                    focus.OnDeselect(new BaseEventData(null));
+                    StringAssert.Contains("Field supplies", hud.FeedbackText);
+                    oilButton.onClick.Invoke();
+                    StringAssert.Contains("Used Oil.", hud.FeedbackText);
+                    Assert.That(hud.ActiveBuffsText, Is.EqualTo("Active: Oil 90s"));
+                    Assert.That(shop.GetOwnedSupplyCount("lamp_oil"), Is.Zero);
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                    hud.Refresh(12f);
+                    StringAssert.Contains("已使用", hud.FeedbackText);
+                    StringAssert.Contains("灯油照明", hud.ActiveBuffsText);
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                    hud.Refresh(12f);
+                    StringAssert.Contains("Used Oil.", hud.FeedbackText);
+                    Assert.That(hud.ActiveBuffsText, Is.EqualTo("Active: Oil 90s"));
+                    Assert.That(oilButton.IsInteractable(), Is.False);
+                    Assert.That(hud.ActiveBuffCount, Is.EqualTo(1));
+                    if (SystemInfo.graphicsDeviceType != UnityEngine.Rendering.GraphicsDeviceType.Null)
+                    {
+                        hud.LayoutForViewportAspect(320f / 800f);
+                        CapturePortraitSupplies(canvas, panel.GetComponentsInChildren<Button>(),
+                            "map-field-supply-320x800-" + mapId + "-en-active.png");
+                        RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                        hud.Refresh(12f);
+                        hud.LayoutForViewportAspect(320f / 800f);
+                        CapturePortraitSupplies(canvas, panel.GetComponentsInChildren<Button>(),
+                            "map-field-supply-320x800-" + mapId + "-zh-active.png");
+                    }
+                }
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
         [Test]
         public void AllFourRegions_HotbarOnlySupplyButtonsReceivePointerInput()
         {
@@ -141,7 +243,8 @@ namespace Rpg.Tests.Editor
             }
         }
 
-        private static void CapturePortraitSupplies(Canvas canvas, Button[] buttons)
+        private static void CapturePortraitSupplies(Canvas canvas, Button[] buttons,
+            string fileName = "map-field-supply-320x800-echo-well.png")
         {
             const int width = 320, height = 800, layer = 31;
             var cameraObject = new GameObject("Field supply evidence camera", typeof(Camera));
@@ -216,7 +319,7 @@ namespace Rpg.Tests.Editor
                 const string directory = "artifacts/p0/story";
                 System.IO.Directory.CreateDirectory(directory);
                 System.IO.File.WriteAllBytes(System.IO.Path.Combine(directory,
-                    "map-field-supply-320x800-echo-well.png"), frame.EncodeToPNG());
+                    fileName), frame.EncodeToPNG());
             }
             finally
             {

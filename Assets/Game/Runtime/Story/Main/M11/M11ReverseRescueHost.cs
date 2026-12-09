@@ -127,26 +127,92 @@ namespace Rpg.Runtime
             int? arrival = openedArrivalSequence;
             bool shenLi = openedShenLiAccompanying;
             bool oulin = openedOulinParticipating;
-            if (disposed || committingSession == null || committingView == null ||
-                committingView.IsDisposed || !arrival.HasValue ||
+            if (!IsCurrentRescue(committingView, committingSession, arrival) ||
                 !atHuilanPass() || shenLiAccompanying() != shenLi ||
                 oulinParticipating() != oulin ||
-                getInt(M05LandingFacts.ArrivalSequenceKey) != arrival.Value ||
-                disposed || !ReferenceEquals(activeView, committingView) ||
-                !ReferenceEquals(session, committingSession) || committingView.IsDisposed)
+                !IsCurrentVoyage(committingView, committingSession, arrival))
                 return;
 
-            // Persistence callbacks can synchronously close the host or its view.
-            // Only retire the view that requested this commit, never a replacement.
-            if (!committingSession.TryCommit(getInt, setInt))
-                return;
+            // Before confirmation, every persistence operation needs the live owner.
+            // Once the final marker has been written, only readback is allowed:
+            // closing the panel must not discard a successful same-voyage save.
+            bool confirmationWritten = false;
 
-            committingView.Dispose();
-            if (ReferenceEquals(activeView, committingView))
+            bool OwnsReadback()
             {
+                return ReferenceEquals(session, committingSession) &&
+                    (activeView == null || ReferenceEquals(activeView, committingView));
+            }
+
+            void RequireReadback()
+            {
+                if (!confirmationWritten)
+                {
+                    if (!IsCurrentVoyage(committingView, committingSession, arrival))
+                        throw new AbandonedRescueException();
+                    return;
+                }
+
+                if (!OwnsReadback() ||
+                    getInt(M05LandingFacts.ArrivalSequenceKey) != arrival.Value ||
+                    !OwnsReadback())
+                    throw new AbandonedRescueException();
+            }
+
+            int ReadWhileCurrent(string key)
+            {
+                RequireReadback();
+                int value = getInt(key);
+                RequireReadback();
+                return value;
+            }
+
+            void WriteWhileCurrent(string key, int value)
+            {
+                if (confirmationWritten ||
+                    !IsCurrentVoyage(committingView, committingSession, arrival))
+                    throw new AbandonedRescueException();
+                setInt(key, value);
+                confirmationWritten = key == M11ReverseRescueFacts.ConfirmedKey && value == 1;
+                RequireReadback();
+            }
+
+            try
+            {
+                if (!committingSession.TryCommit(ReadWhileCurrent, WriteWhileCurrent))
+                    return;
+            }
+            catch (AbandonedRescueException)
+            {
+                return;
+            }
+
+            if (IsCurrentRescue(committingView, committingSession, arrival))
+            {
+                committingView.Dispose();
                 activeView = null;
                 openedArrivalSequence = null;
             }
+        }
+
+        private sealed class AbandonedRescueException : Exception { }
+
+        private bool IsCurrentRescue(M11ReverseRescueView view,
+            M11ReverseRescueSession proposed, int? arrival)
+        {
+            return !disposed && parent != null && view != null && !view.IsDisposed &&
+                ReferenceEquals(activeView, view) && proposed != null &&
+                ReferenceEquals(session, proposed) && arrival.HasValue &&
+                openedArrivalSequence == arrival;
+        }
+
+        private bool IsCurrentVoyage(M11ReverseRescueView view,
+            M11ReverseRescueSession proposed, int? arrival)
+        {
+            if (!IsCurrentRescue(view, proposed, arrival))
+                return false;
+            int current = getInt(M05LandingFacts.ArrivalSequenceKey);
+            return current == arrival.Value && IsCurrentRescue(view, proposed, arrival);
         }
 
         public void Dispose()

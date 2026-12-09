@@ -20,6 +20,7 @@ namespace Rpg.Runtime
         private int? openedArrivalSequence;
         private bool disposed;
         private bool opening;
+        private bool settling;
 
         public ST06TaoJiHomecomingSession Session => session;
         public ST06TaoJiHomecomingView ActiveView =>
@@ -98,40 +99,97 @@ namespace Rpg.Runtime
                 getInt(ST06TaoJiHomecomingFacts.MarketTicketKey) != 0;
         }
 
+        private sealed class RetiredHomecoming : Exception { }
+
         private void HandleSettleRequested(ST06TaoJiHomecomingSession activeSession)
         {
-            if (disposed || activeView == null || activeView.IsDisposed ||
-                activeSession != session || session == null ||
-                !session.ChairResolution.HasValue || !taoJiAtWoodshop() ||
-                !openedArrivalSequence.HasValue ||
-                getInt(M05LandingFacts.ArrivalSequenceKey) != openedArrivalSequence.Value)
+            ST06TaoJiHomecomingView view = activeView;
+            int? arrival = openedArrivalSequence;
+            if (settling || disposed || view == null || view.IsDisposed ||
+                activeSession == null || activeSession != session ||
+                !activeSession.ChairResolution.HasValue || !arrival.HasValue)
                 return;
 
-            if (!ST06TaoJiHomecomingFacts.TryRead(
-                    getInt, out ST06HomecomingRecord? existing))
-                return;
-
-            // Handle a write that succeeded before a lost acknowledgement
-            // without issuing duplicate writes.
-            if (existing.HasValue)
+            // A callback can retire this view or report a different landing.
+            // Check ownership around each external call so that an observed
+            // change stops the remaining writes and cannot close another view.
+            bool OwnsView() => !disposed && parent != null && activeView == view &&
+                !view.IsDisposed && session == activeSession && openedArrivalSequence == arrival;
+            bool HasCurrentArrival()
             {
-                if (!MatchesSession(existing.Value, session))
+                if (!OwnsView())
+                    return false;
+                int current = getInt(M05LandingFacts.ArrivalSequenceKey);
+                return OwnsView() && current == arrival.Value;
+            }
+            // Presence can disappear while the original canvas and arrival
+            // remain valid. Recheck it on both sides of the arrival callback.
+            bool HasCurrentWoodshop()
+            {
+                return OwnsView() && taoJiAtWoodshop() &&
+                    HasCurrentArrival() && taoJiAtWoodshop() && OwnsView();
+            }
+            void RequireCurrent()
+            {
+                if (!HasCurrentWoodshop())
+                    throw new RetiredHomecoming();
+            }
+            int ReadCurrent(string key)
+            {
+                RequireCurrent();
+                int value = getInt(key);
+                RequireCurrent();
+                return value;
+            }
+            void WriteCurrent(string key, int value)
+            {
+                RequireCurrent();
+                setInt(key, value);
+                RequireCurrent();
+            }
+
+            settling = true;
+            try
+            {
+                if (!HasCurrentWoodshop() ||
+                    !ST06TaoJiHomecomingFacts.TryRead(ReadCurrent,
+                        out ST06HomecomingRecord? existing))
                     return;
+
+                // A successful write with a lost acknowledgement must not be
+                // repeated. Keep the existing matching/read-back gate.
+                if (existing.HasValue)
+                {
+                    if (!MatchesSession(existing.Value, activeSession))
+                        return;
+                }
+                else if (!activeSession.TrySettle(ReadCurrent, WriteCurrent))
+                {
+                    return;
+                }
+
+                if (!ST06TaoJiHomecomingFacts.TryRead(ReadCurrent,
+                        out ST06HomecomingRecord? persisted) ||
+                    !persisted.HasValue || !MatchesSession(persisted.Value, activeSession) ||
+                    !HasCurrentWoodshop())
+                    return;
+
+                view.Dispose();
+                if (activeView == view)
+                {
+                    activeView = null;
+                    openedArrivalSequence = null;
+                }
             }
-            else if (!session.TrySettle(getInt, setInt))
+            catch (RetiredHomecoming)
             {
-                return;
+                // A retired or absent Submit cannot finish the homecoming.
+                // Issued writes remain available for an identical retry.
             }
-
-            if (!ST06TaoJiHomecomingFacts.TryRead(
-                    getInt, out ST06HomecomingRecord? persisted) ||
-                !persisted.HasValue ||
-                !MatchesSession(persisted.Value, session))
-                return;
-
-            activeView.Dispose();
-            activeView = null;
-            openedArrivalSequence = null;
+            finally
+            {
+                settling = false;
+            }
         }
 
         private static bool MatchesSession(ST06HomecomingRecord saved,

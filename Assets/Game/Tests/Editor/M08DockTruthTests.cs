@@ -114,6 +114,67 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void NightDockDialogueAndResponsesReservePaginationFooterInBothLanguages()
+        {
+            string previousLanguage = RpgUiLocalization.Language;
+            try
+            {
+                foreach (var language in new[] { RpgUiLocalization.English, RpgUiLocalization.Chinese })
+                {
+                    RpgUiLocalization.SetLanguage(language);
+                    var root = new GameObject("M08 dock footer test");
+                    M08DockTruthView view = null;
+                    try
+                    {
+                        var session = new M08DockTruthSession(true, true);
+                        view = new M08DockTruthView(root.transform, session, _ => true);
+                        string suffix = language == RpgUiLocalization.Chinese ? "-zh" : "-en";
+                        AssertAndCaptureFooter(view, "m08-dock-truth-opening-footer" + suffix);
+                        view.HearButton.onClick.Invoke();
+                        Assert.That(session.Stage, Is.EqualTo(M08DockTruthStage.AwaitingResponse));
+                        AssertAndCaptureFooter(view, "m08-dock-truth-response-footer" + suffix);
+                    }
+                    finally
+                    {
+                        view?.Dispose();
+                        UnityEngine.Object.DestroyImmediate(root);
+                    }
+                }
+            }
+            finally { RpgUiLocalization.SetLanguage(previousLanguage); }
+        }
+
+        private static void AssertAndCaptureFooter(M08DockTruthView view, string capture)
+        {
+            var pager = view.Pager;
+            Assert.That(pager.ReserveNextControlFooter, Is.True);
+            pager.RevealPage();
+            Assert.That(pager.HasMorePages, Is.True);
+            Assert.That(pager.NextButton.gameObject.activeInHierarchy, Is.True);
+            Canvas.ForceUpdateCanvases();
+            var page = new Vector3[4];
+            var next = new Vector3[4];
+            var action = new Vector3[4];
+            var panel = new Vector3[4];
+            Assert.That(pager.PageText.rectTransform.rect.height, Is.EqualTo(88f).Within(0.5f));
+            pager.PageText.rectTransform.GetWorldCorners(page);
+            ((RectTransform)pager.NextButton.transform).GetWorldCorners(next);
+            view.Panel.GetWorldCorners(panel);
+            Assert.That(page[0].y, Is.GreaterThan(next[1].y),
+                "The next-page control must clear the dialogue.");
+            foreach (var button in new[] { view.HearButton, view.FirstResponseButton,
+                view.SecondResponseButton, view.ThirdResponseButton, view.FinishButton })
+            {
+                ((RectTransform)button.transform).GetWorldCorners(action);
+                Assert.That(next[0].y, Is.GreaterThan(action[1].y),
+                    "The next-page control must clear every action.");
+                Assert.That(action[0].y, Is.GreaterThan(panel[0].y),
+                    "Every action must stay inside the panel.");
+            }
+            EchoWellSmokeHost.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(), capture);
+        }
+
+        [Test]
         public void AbsentShenCannotOpenVisualsOrImplyReconciliation()
         {
             var root = new GameObject("M08 absent Shen test");

@@ -161,20 +161,56 @@ namespace Rpg.Runtime
             if (!IsCurrentView(submittingView, submittingSession))
                 return;
 
-            // The session owns all ten authoritative extraction fields.
-            // Do not acknowledge a different roll call just because its
-            // Liang and Yida choices happen to match the current dialogue.
-            if (!submittingSession.TryCompleteDockRollCall(
-                    liangChoice, yidaChoice, taoJiRescued, getInt, setInt))
-                return;
+            int? submittingArrival = openedArrivalSequence;
 
-            if (activeView == submittingView)
+            void RequireCurrentRollCall()
             {
-                submittingView.Dispose();
-                activeView = null;
-                openedArrivalSequence = null;
+                if (openedArrivalSequence != submittingArrival ||
+                    !IsCurrentView(submittingView, submittingSession) ||
+                    openedArrivalSequence != submittingArrival)
+                    throw new RetiredRollCallException();
             }
+
+            int ReadCurrent(string key)
+            {
+                RequireCurrentRollCall();
+                int value = getInt(key);
+                RequireCurrentRollCall();
+                return value;
+            }
+
+            void WriteCurrent(string key, int value)
+            {
+                // A fact callback can synchronously reset and reopen the
+                // rescue flow. Do not publish the remaining old payload.
+                RequireCurrentRollCall();
+                setInt(key, value);
+                RequireCurrentRollCall();
+            }
+
+            try
+            {
+                // The session still checks the saved rescue and the exact
+                // complete extraction record before acknowledging a retry.
+                if (!submittingSession.TryCompleteDockRollCall(
+                        liangChoice, yidaChoice, taoJiRescued, ReadCurrent, WriteCurrent))
+                    return;
+
+                RequireCurrentRollCall();
+            }
+            catch (RetiredRollCallException)
+            {
+                // Match the pre-submit stale-view behavior. Store failures
+                // (including a commit followed by a lost ack) propagate.
+                return;
+            }
+
+            submittingView.Dispose();
+            activeView = null;
+            openedArrivalSequence = null;
         }
+
+        private sealed class RetiredRollCallException : InvalidOperationException { }
 
         private bool CanOpenView() =>
             !disposed && parent != null && activeView == null;
