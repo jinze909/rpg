@@ -130,6 +130,112 @@ namespace Rpg.Tests.Editor
             }
         }
 
+        [Test]
+        public void LeavingCourtyardDuringHomeReadPreventsAllWritesAndAllowsRetry()
+        {
+            var root = new GameObject("ST05 courtyard left during home read");
+            var values = new Dictionary<string, int>();
+            var rawRead = Reader(values);
+            ST05TwoDoorsHost host = null;
+            bool atCourtyard = true;
+            bool armed = false;
+            int writes = 0;
+            try
+            {
+                host = new ST05TwoDoorsHost(root.transform,
+                    () => atCourtyard, () => true, () => true, () => true,
+                    () => true, () => false, () => true,
+                    key =>
+                    {
+                        int value = rawRead(key);
+                        if (armed && key == ST05TwoDoorsFacts.HomeConfirmedKey)
+                        {
+                            armed = false;
+                            atCourtyard = false;
+                        }
+                        return value;
+                    }, (key, value) => { writes++; values[key] = value; });
+                Assert.That(host.TryOpen(), Is.True);
+                var view = host.ActiveView;
+                AdvanceToHomeAgreement(view);
+
+                armed = true;
+                Assert.DoesNotThrow(() => view.KeepTwoDoorsButton.onClick.Invoke());
+                Assert.That(armed, Is.False);
+                Assert.That(writes, Is.Zero);
+                Assert.That(host.ActiveView, Is.SameAs(view));
+                Assert.That(view.Session.Phase, Is.EqualTo(ST05TwoDoorsPhase.AgreeHomeAndKeys));
+
+                atCourtyard = true;
+                view.KeepTwoDoorsButton.onClick.Invoke();
+                Assert.That(view.Session.Phase,
+                    Is.EqualTo(ST05TwoDoorsPhase.AwaitChengOwnJobDecision));
+                Assert.That(rawRead(ST05TwoDoorsFacts.HomeConfirmedKey), Is.EqualTo(1));
+            }
+            finally
+            {
+                host?.Dispose();
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
+        public void LeavingCourtyardDuringAssignmentWriteStopsConfirmationAndAllowsSameRetry()
+        {
+            var root = new GameObject("ST05 courtyard left during assignment write");
+            var values = new Dictionary<string, int>();
+            var rawRead = Reader(values);
+            var assignmentWrites = new List<string>();
+            ST05TwoDoorsHost host = null;
+            bool atCourtyard = true;
+            bool armed = false;
+            try
+            {
+                host = new ST05TwoDoorsHost(root.transform,
+                    () => atCourtyard, () => true, () => true, () => true,
+                    () => true, () => false, () => true, rawRead,
+                    (key, value) =>
+                    {
+                        values[key] = value;
+                        if (key == ST05TwoDoorsFacts.AssignmentKey ||
+                            key == ST05TwoDoorsFacts.AssignmentConfirmedKey)
+                            assignmentWrites.Add(key);
+                        if (armed && key == ST05TwoDoorsFacts.AssignmentKey)
+                        {
+                            armed = false;
+                            atCourtyard = false;
+                        }
+                    });
+                Assert.That(host.TryOpen(), Is.True);
+                var view = host.ActiveView;
+                AdvanceToHomeAgreement(view);
+                view.KeepTwoDoorsButton.onClick.Invoke();
+                Assert.That(view.Session.Phase,
+                    Is.EqualTo(ST05TwoDoorsPhase.AwaitChengOwnJobDecision));
+
+                armed = true;
+                Assert.DoesNotThrow(() => view.ChengStayLocalButton.onClick.Invoke());
+                Assert.That(armed, Is.False);
+                Assert.That(assignmentWrites, Is.EqualTo(new[] { ST05TwoDoorsFacts.AssignmentKey }));
+                Assert.That(rawRead(ST05TwoDoorsFacts.AssignmentConfirmedKey), Is.Zero);
+                Assert.That(host.ActiveView, Is.SameAs(view));
+                Assert.That(view.Session.Phase,
+                    Is.EqualTo(ST05TwoDoorsPhase.AwaitChengOwnJobDecision));
+
+                atCourtyard = true;
+                view.ChengStayLocalButton.onClick.Invoke();
+                Assert.That(host.IsCompleted, Is.True);
+                Assert.That(host.ActiveView, Is.Null);
+                Assert.That(rawRead(ST05TwoDoorsFacts.AssignmentKey),
+                    Is.EqualTo((int)ST05ChengAssignment.StayLocal));
+            }
+            finally
+            {
+                host?.Dispose();
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
         private static void AdvanceToHomeAgreement(ST05TwoDoorsView view)
         {
             view.RemoveDoorFrameButton.onClick.Invoke();

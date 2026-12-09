@@ -138,11 +138,8 @@ namespace Rpg.Runtime
                 !IsCurrentSubmission(view, expectedSession))
                 return;
 
-            expectedSession.TryCommitLivingAgreement(getInt, (key, value) =>
-            {
-                if (IsCurrentSubmission(view, expectedSession))
-                    setInt(key, value);
-            });
+            TryCommitWhileInCourtyard(view, expectedSession,
+                expectedSession.TryCommitLivingAgreement);
         }
 
         private void HandleAssignmentCommitRequested()
@@ -154,22 +151,56 @@ namespace Rpg.Runtime
                 !IsCurrentSubmission(view, expectedSession))
                 return;
 
-            // Fact callbacks may retire the UI during either commit. Keep
-            // the original session and stop writing when it loses ownership.
-            bool abandoned = false;
-            if (!expectedSession.TryCommitChengAssignment(getInt, (key, value) =>
-                {
-                    if (!IsCurrentSubmission(view, expectedSession))
-                    {
-                        abandoned = true;
-                        return;
-                    }
-                    setInt(key, value);
-                }) || abandoned || !IsCurrentSubmission(view, expectedSession))
+            if (!TryCommitWhileInCourtyard(view, expectedSession,
+                    expectedSession.TryCommitChengAssignment))
                 return;
 
             view.Dispose();
             activeView = null;
+        }
+
+        private sealed class AbandonedSubmission : Exception { }
+
+        // A live fact callback can leave the courtyard, destroy this view or
+        // open another one. Stop the transaction before issuing another fact
+        // operation, rather than silently skipping writes and reading back
+        // facts from a retired scene. The same live session can retry its
+        // original decision if the already-issued write was interrupted.
+        private bool TryCommitWhileInCourtyard(ST05TwoDoorsView view,
+            ST05TwoDoorsSession expectedSession,
+            Func<Func<string, int>, Action<string, int>, bool> commit)
+        {
+            void RequireCurrent()
+            {
+                if (!IsCurrentSubmission(view, expectedSession) ||
+                    !atJingwanCourtyard() || !IsCurrentSubmission(view, expectedSession))
+                    throw new AbandonedSubmission();
+            }
+
+            int ReadCurrent(string key)
+            {
+                RequireCurrent();
+                int value = getInt(key);
+                RequireCurrent();
+                return value;
+            }
+
+            void WriteCurrent(string key, int value)
+            {
+                RequireCurrent();
+                setInt(key, value);
+                RequireCurrent();
+            }
+
+            try
+            {
+                return commit(ReadCurrent, WriteCurrent) &&
+                    IsCurrentSubmission(view, expectedSession);
+            }
+            catch (AbandonedSubmission)
+            {
+                return false;
+            }
         }
 
         public void Dispose()
