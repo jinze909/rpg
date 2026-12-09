@@ -14,7 +14,7 @@ ORK owns combatants, combat, inventory, equipment, quests and saves. Makinom own
 Story: `docs/narrative/STORY_OUTLINE.md` and its companion drafts. Gameplay: `docs/gameplay/BASELINE.md` — keep its decided / provisional / unvalidated distinction; never silently promote the latter two.
 
 ## Git
-One fix = one `codex/pending/<topic>` branch = one PR (a Claude Code session uses the branch it was given). Land on `codex/dev` only by fast-forward to the SHA that passed Unity ORK P0; if dev moved, merge dev in and re-verify. Never squash, rebase or cherry-pick onto dev.
+One fix = one `codex/pending/<topic>` branch = one PR (a Claude Code session may develop on its given branch, then moves it to `codex/pending/*` so Unity ORK P0 runs). Land on `codex/dev` only by fast-forward to the SHA that passed Unity ORK P0; if dev moved, merge dev in and re-verify; if it moves again meanwhile, land that verified candidate with a merge commit. Never squash, rebase or cherry-pick onto dev.
 
 ## Standing user decisions
 - Keep the repository public. No new paid services, licenses, credentials or CI spend. Do not change schedules.

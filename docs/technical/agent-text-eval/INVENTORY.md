@@ -12,7 +12,7 @@ Companion to [the ablation report](../AGENT_TEXT_ABLATION.md). Baseline: `codex/
 | --- | ---: | ---: | --- | --- |
 | .claude/skills/dev-story/SKILL.md | 1,367 | deleted | instruction | Deleted: never opened in any run |
 | .claude/skills/story-done/SKILL.md | 1,273 | deleted | instruction | Deleted: never opened in any run |
-| AGENTS.md | 17,262 | 2,103 | instruction | Shrunk (ablation: C kept, A and B failed the prune rule); see claim table |
+| AGENTS.md | 17,262 | 2,242 | instruction | Shrunk (ablation: C kept, A and B failed the prune rule); see claim table |
 | AI2-STATUS.md | 10,616 | 10,464 | status / evidence log | Kept; stale PR table and role references fixed |
 | BACKLOG.md | 10,267 | 10,172 | status / evidence log | Kept; pre-rename names, deleted-role and anchor references fixed |
 | CHATGPT.md | 11,234 | 244 | instruction | Pointer to AGENTS.md (carve-out) |
@@ -59,7 +59,7 @@ Companion to [the ablation report](../AGENT_TEXT_ABLATION.md). Baseline: `codex/
 | docs/narrative/SCENE_SCRIPT_*.md (29 files) | 417,441 | 417,441 | canon content | Kept; format enforced by `lint_scripts.py --require-complete` |
 | **Total (92 files)** | **896,656** | **779,018** | | |
 
-## 2. Root instructions: AGENTS.md (17,262 B → 2,103 B)
+## 2. Root instructions: AGENTS.md (17,262 B → 2,242 B)
 
 | # | Claim (abridged) | Class | Now |
 | --- | --- | --- | --- |
@@ -74,7 +74,7 @@ Companion to [the ablation report](../AGENT_TEXT_ABLATION.md). Baseline: `codex/
 | 9 | G1 uses UGUI and SpriteRenderer/Tilemap | EN | `ugui`, `tmp` |
 | 10 | Keep asset GUIDs; commit assets with `.meta` | EN | `meta`, `guid`, `metanewline`, `--base` GUID stability |
 | 11 | Licensed dependencies stay out of Git unless the licence allows | JU | Covered by `tools/verify_ork.py` provenance + KNOWN_ISSUES ENG-003; dropped from root |
-| 12 | Land on dev by fast-forward to the verified SHA; merge dev in if it moved; never squash/rebase/cherry-pick | JU | Kept ("Git") |
+| 12 | Land on dev by fast-forward to the verified SHA; merge dev in if it moved; merge commit if it moves again; never squash/rebase/cherry-pick | JU | Kept ("Git"); the merge-commit clause was restored after the ablation |
 | 13 | Superseded dev runs are not evidence | RS | `tools/supersede_dev_run.py`; one line in unity-p0-ci.md |
 | 14 | Keep the repo public; public ≠ redistribution rights | JU | Kept (standing decisions) |
 | 15 | User manages scheduling; do not change schedules | EN | `schedules` |
