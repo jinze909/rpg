@@ -338,9 +338,20 @@ namespace Rpg.Tests.Editor
             string previous = RpgUiLocalization.Language;
             var previousLog = RpgDialogueLog.Entries.ToArray();
             System.IDisposable view = null;
+            bool registeredManually = false;
             try
             {
+                // EventSystem.current only accepts an instance registered by OnEnable.
+                // In a synchronous EditMode test that lifecycle may not have run.
                 UnityEngine.EventSystems.EventSystem.current = events;
+                if (UnityEngine.EventSystems.EventSystem.current != events)
+                {
+                    typeof(UnityEngine.EventSystems.EventSystem).GetMethod("OnEnable", instance).Invoke(events, null);
+                    registeredManually = true;
+                    UnityEngine.EventSystems.EventSystem.current = events;
+                }
+                Assert.That(UnityEngine.EventSystems.EventSystem.current, Is.SameAs(events),
+                    "The EditMode fixture must register its EventSystem before testing real focus.");
                 RpgUiLocalization.SetLanguage(language);
                 RpgDialogueLog.Clear();
                 RpgDialogueLog.Record(string.Empty, sample);
@@ -364,6 +375,8 @@ namespace Rpg.Tests.Editor
                 void Capture(string stage, int w, int h) => EchoWellSmokeHost.CaptureOverlayCanvasAt(canvas,
                     "pause-log-" + stage + "-" + captureSuffix, w, h);
 
+                Assert.That(UnityEngine.EventSystems.EventSystem.current, Is.SameAs(events),
+                    "The pause view must use the fixture EventSystem.");
                 open.onClick.Invoke();
                 Assert.That(body.text, Is.EqualTo(sample));
                 Assert.That(body.fontSize, Is.EqualTo(16));
@@ -459,8 +472,11 @@ namespace Rpg.Tests.Editor
                 RpgDialogueLog.Clear();
                 foreach (var entry in previousLog)
                     RpgDialogueLog.Record(entry.Speaker, entry.Text);
-                UnityEngine.EventSystems.EventSystem.current = previousEvents;
+                if (registeredManually)
+                    typeof(UnityEngine.EventSystems.EventSystem).GetMethod("OnDisable", instance).Invoke(events, null);
                 Object.DestroyImmediate(eventsObject);
+                if (previousEvents != null)
+                    UnityEngine.EventSystems.EventSystem.current = previousEvents;
                 Object.DestroyImmediate(root);
             }
         }
