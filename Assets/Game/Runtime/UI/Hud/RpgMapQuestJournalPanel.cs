@@ -33,6 +33,7 @@ namespace Rpg.Runtime
         private readonly Text emptyStateText;
         private readonly Transform rowContainer;
         private readonly ScrollRect rowScroll;
+        private readonly RpgMapJournalViewport responsive;
         private readonly Dictionary<RpgQuestJournalTab, Image> tabBackgrounds = new Dictionary<RpgQuestJournalTab, Image>();
         private readonly List<GameObject> spawnedRows = new List<GameObject>();
         private readonly Dictionary<string, Button> questTrackButtons = new Dictionary<string, Button>(StringComparer.Ordinal);
@@ -91,7 +92,7 @@ namespace Rpg.Runtime
                 var panelRect = panelObj.GetComponent<RectTransform>();
                 panelRect.anchorMin = new Vector2(0.5f, 0.5f);
                 panelRect.anchorMax = new Vector2(0.5f, 0.5f);
-                var responsive = rootObject.AddComponent<RpgMapJournalViewport>();
+                responsive = rootObject.AddComponent<RpgMapJournalViewport>();
                 responsive.Bind(panelRect);
                 panelObj.GetComponent<Image>().color = new Color(0.07f, 0.09f, 0.13f, 0.94f);
 
@@ -253,6 +254,7 @@ namespace Rpg.Runtime
             currentTab = tab;
             Refresh();
             rowScroll.verticalNormalizedPosition = 1f;
+            responsive.RefreshScrollCue();
             return true;
         }
 
@@ -300,6 +302,7 @@ namespace Rpg.Runtime
             if (currentTab == RpgQuestJournalTab.FastTravelBeacons)
             {
                 BuildFastTravelRows(markers);
+                RefreshRowsLayout();
                 return;
             }
 
@@ -353,6 +356,18 @@ namespace Rpg.Runtime
                     : "本地区的地标任务已全部完成。";
                 emptyStateText.gameObject.SetActive(true);
             }
+            RefreshRowsLayout();
+        }
+
+        private void RefreshRowsLayout()
+        {
+            if (!rowScroll.isActiveAndEnabled)
+                return;
+
+            // The cue is drawn on the first frame, before the normal Canvas
+            // layout pass would resize content for the newly built rows.
+            LayoutRebuilder.ForceRebuildLayoutImmediate(rowScroll.content);
+            responsive.RefreshScrollCue();
         }
 
         private void BuildFastTravelRows(IReadOnlyList<RpgMapLandmarkMarker> markers)
@@ -627,18 +642,18 @@ namespace Rpg.Runtime
                 SetY(summary, narrow ? 0.71f : 0.76f, 0.85f);
                 SetY(tabs, narrow ? 0.60f : 0.67f, narrow ? 0.70f : 0.75f);
                 SetY(rows, 0.06f, narrow ? 0.58f : 0.65f);
-                UpdateScrollCue(size.x);
+                RefreshScrollCue();
             }
         }
 
-        private void UpdateScrollCue(float panelWidth)
+        internal void RefreshScrollCue()
         {
-            if (scrollTrack == null || scrollThumb == null || rowScroll == null || rowScroll.content == null)
+            if (panel == null || scrollTrack == null || scrollThumb == null || rowScroll == null || rowScroll.content == null)
                 return;
 
             float viewportHeight = rows.rect.height;
             float contentHeight = rowScroll.content.rect.height;
-            bool overflows = panelWidth >= 240f && viewportHeight > 0f && contentHeight > viewportHeight + 0.5f;
+            bool overflows = panel.rect.width >= 240f && viewportHeight > 0f && contentHeight > viewportHeight + 0.5f;
             if (scrollTrack.gameObject.activeSelf != overflows)
                 scrollTrack.gameObject.SetActive(overflows);
             if (!overflows)
