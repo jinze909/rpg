@@ -168,6 +168,15 @@ namespace Rpg.Tests.Editor
         public void WorldAtlasHudPanel_PortraitNativeRowsFitAndLandscapeDrawsIdenticallyAfterResize()
         {
             var root = new GameObject("WorldAtlasPortraitEvidenceRoot");
+            var cameraObject = new GameObject("Fixed landscape Atlas evidence camera", typeof(Camera));
+            var landscapeCamera = cameraObject.GetComponent<Camera>();
+            landscapeCamera.enabled = false;
+            landscapeCamera.allowMSAA = false;
+            landscapeCamera.allowHDR = false;
+            var landscapeTarget = new RenderTexture(960, 540, 24, RenderTextureFormat.ARGB32)
+            {
+                antiAliasing = 1
+            };
             try
             {
                 using (var boot = new RpgMapSceneBootstrapper(
@@ -180,7 +189,9 @@ namespace Rpg.Tests.Editor
                     var rows = canvas.transform.Find("AtlasModalBox/RegionRows");
                     var facade = boot.Driver.Facade;
                     float minutes = facade.Atmosphere.TimeOfDayMinutes;
-                    var landscapeBefore = CaptureAtlasFrame(canvas, "map-atlas-landscape-before-portrait-roundtrip");
+                    CaptureAtlasFrame(canvas, "map-atlas-landscape-cold-before-portrait",
+                        fixedCamera: landscapeCamera, fixedTarget: landscapeTarget);
+                    var coldGeometry = CaptureAtlasLayoutState(canvas);
                     CaptureAtlasFrame(canvas, "map-atlas-320x800-echo-well-before", 320, 800);
                     panel.LayoutForViewportAspect(320f / 800f);
                     CaptureAtlasFrame(canvas, "map-atlas-320x800-echo-well-after", 320, 800, true);
@@ -213,7 +224,24 @@ namespace Rpg.Tests.Editor
                     Assert.AreEqual(RpgWorldMapId.EchoWell, facade.CurrentMapId);
                     Assert.AreEqual(minutes, facade.Atmosphere.TimeOfDayMinutes);
                     panel.LayoutForViewportAspect(960f / 540f);
-                    var landscapeAfter = CaptureAtlasFrame(canvas, "map-atlas-landscape-after-portrait-roundtrip");
+                    CollectionAssert.AreEqual(coldGeometry, CaptureAtlasLayoutState(canvas),
+                        "The first real rotation must restore exact geometry, text, and control state.");
+
+                    // The cold portrait draw above requests the second set of
+                    // glyph sizes. Freeze the output conditions and compare a
+                    // real warmed rotation, without admitting any pixel threshold.
+                    var landscapeBefore = CaptureAtlasFrame(canvas, "map-atlas-landscape-before-portrait-roundtrip",
+                        fixedCamera: landscapeCamera, fixedTarget: landscapeTarget);
+                    CollectionAssert.AreEqual(landscapeBefore, CaptureAtlasFrame(canvas, null,
+                        fixedCamera: landscapeCamera, fixedTarget: landscapeTarget),
+                        "No-resize control: the capture itself must be repeatable.");
+                    panel.LayoutForViewportAspect(320f / 800f);
+                    CaptureAtlasFrame(canvas, null, 320, 800, true);
+                    panel.LayoutForViewportAspect(960f / 540f);
+                    CollectionAssert.AreEqual(coldGeometry, CaptureAtlasLayoutState(canvas),
+                        "Landscape layout and contents must match after the measured rotation.");
+                    var landscapeAfter = CaptureAtlasFrame(canvas, "map-atlas-landscape-after-portrait-roundtrip",
+                        fixedCamera: landscapeCamera, fixedTarget: landscapeTarget);
                     CollectionAssert.AreEqual(landscapeBefore, landscapeAfter);
                     panel.LayoutForViewportAspect(320f / 800f);
                     rows.Find("RegionRow_RedSaltHarbor/TravelButton").GetComponent<UnityEngine.UI.Button>().onClick.Invoke();
@@ -224,6 +252,10 @@ namespace Rpg.Tests.Editor
             }
             finally
             {
+                landscapeCamera.targetTexture = null;
+                landscapeTarget.Release();
+                UnityEngine.Object.DestroyImmediate(landscapeTarget);
+                UnityEngine.Object.DestroyImmediate(cameraObject);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }
@@ -459,8 +491,36 @@ namespace Rpg.Tests.Editor
             }
         }
 
+        private static object[] CaptureAtlasLayoutState(Canvas canvas)
+        {
+            var state = new System.Collections.Generic.List<object>();
+            foreach (RectTransform rect in canvas.GetComponentsInChildren<RectTransform>(true))
+            {
+                if (rect.gameObject == canvas.gameObject)
+                    continue;
+                state.Add(rect.name);
+                state.Add(rect.gameObject.activeSelf);
+                state.Add(rect.anchorMin);
+                state.Add(rect.anchorMax);
+                state.Add(rect.anchoredPosition);
+                state.Add(rect.sizeDelta);
+                state.Add(rect.localScale);
+                var label = rect.GetComponent<UnityEngine.UI.Text>();
+                if (label != null)
+                {
+                    state.Add(label.text);
+                    state.Add(label.fontSize);
+                    state.Add(label.color);
+                }
+                var button = rect.GetComponent<UnityEngine.UI.Button>();
+                if (button != null)
+                    state.Add(button.IsInteractable());
+            }
+            return state.ToArray();
+        }
+
         private static byte[] CaptureAtlasFrame(Canvas canvas, string name, int width = 960, int height = 540,
-            bool verifyPortrait = false)
+            bool verifyPortrait = false, Camera fixedCamera = null, RenderTexture fixedTarget = null)
         {
             // Nonblank panels alone are insufficient: the old Latin font drew
             // the backgrounds and digits but omitted all Chinese labels.
@@ -480,9 +540,11 @@ namespace Rpg.Tests.Editor
             var scaler = canvas.GetComponent<UnityEngine.UI.CanvasScaler>();
             bool originalScalerEnabled = scaler.enabled;
             float originalScaleFactor = canvas.scaleFactor;
-            var cameraObject = new GameObject("Atlas UI evidence camera", typeof(Camera));
-            Camera camera = cameraObject.GetComponent<Camera>();
-            RenderTexture target = RenderTexture.GetTemporary(width, height, 24);
+            var cameraObject = fixedCamera == null
+                ? new GameObject("Atlas UI evidence camera", typeof(Camera)) : null;
+            Camera camera = fixedCamera != null ? fixedCamera : cameraObject.GetComponent<Camera>();
+            RenderTexture target = fixedTarget != null ? fixedTarget : RenderTexture.GetTemporary(width, height, 24);
+            bool setExplicitScale = fixedTarget != null || width != 960 || height != 540;
             RenderTexture previousActive = RenderTexture.active;
             RenderMode previousMode = canvas.renderMode;
             Camera previousCamera = canvas.worldCamera;
@@ -500,7 +562,7 @@ namespace Rpg.Tests.Editor
                 canvas.renderMode = RenderMode.ScreenSpaceCamera;
                 canvas.worldCamera = camera;
                 canvas.planeDistance = 1f;
-                if (width != 960 || height != 540)
+                if (setExplicitScale)
                 {
                     // Match the original overlay's Expand factor at the actual target pixel dimensions.
                     scaler.enabled = false;
@@ -544,16 +606,18 @@ namespace Rpg.Tests.Editor
                 canvas.renderMode = previousMode;
                 canvas.worldCamera = previousCamera;
                 canvas.planeDistance = previousPlane;
-                if (width != 960 || height != 540)
+                if (setExplicitScale)
                 {
                     canvas.scaleFactor = originalScaleFactor;
                     scaler.enabled = originalScalerEnabled;
                 }
                 camera.targetTexture = null;
                 RenderTexture.active = previousActive;
-                RenderTexture.ReleaseTemporary(target);
+                if (fixedTarget == null)
+                    RenderTexture.ReleaseTemporary(target);
                 UnityEngine.Object.DestroyImmediate(frame);
-                UnityEngine.Object.DestroyImmediate(cameraObject);
+                if (cameraObject != null)
+                    UnityEngine.Object.DestroyImmediate(cameraObject);
             }
         }
 
