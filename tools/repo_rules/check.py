@@ -62,8 +62,8 @@ AGENT_BUDGET = 1400
 
 
 def git_ls(*patterns: str) -> list[str]:
-    """Files in the working tree that git tracks or would track: staged, unstaged and new
-    (untracked, not ignored). New files count so an agent sees violations before `git add`."""
+    """Tracked and new (untracked, not ignored) files that exist in the working tree; checks read
+    their working-tree content. New files count so an agent sees violations before `git add`."""
     out = subprocess.run(["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard", "--", *patterns],
                          cwd=ROOT, capture_output=True, text=True, check=True).stdout
     return sorted({p for p in out.split("\0") if p and (ROOT / p).is_file()})
@@ -81,7 +81,7 @@ def strip_cs_comments(src: str) -> str:
 # --- Unity asset hygiene -------------------------------------------------
 
 def check_meta(files: list[str] | None = None) -> list[str]:
-    """Every tracked asset and folder under Assets/ has a .meta and vice versa."""
+    """Every asset and folder under Assets/ (tracked or new) has a .meta and vice versa."""
     files = git_ls("Assets") if files is None else files
     present = set(files)
     assets = [f for f in files if not f.endswith(".meta")]
@@ -227,7 +227,7 @@ def check_fonts() -> list[str]:
     return out
 
 
-DOC_REF = re.compile(r"(?<![\w/.-])((?:docs|production|\.claude)/[\w./-]+?\.md)\b")
+DOC_REF = re.compile(r"(?:(?<![\w./-])|(?<=\./))((?:docs|production|\.claude)/[\w./-]+?\.md)(?![\w-]|\.\w)")
 DOC_REF_EXEMPT = ("tools/refactor/", "tools/repo_rules/")  # historical manifest; lint fixtures and banned paths
 
 

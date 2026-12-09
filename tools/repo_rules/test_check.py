@@ -196,12 +196,15 @@ class TextRules(Repo):
     def test_budget(self):
         self.write("AGENTS.md", "x" * (check.ROOT_INSTRUCTION_BUDGET["AGENTS.md"] + 1))
         self.write("CLAUDE.md", "@AGENTS.md\nmore")
-        self.assertEqual(len(check.check_budget()), 2)
+        self.write("CHATGPT.md", "x" * (check.ROOT_INSTRUCTION_BUDGET["CHATGPT.md"] + 1))
+        self.assertEqual(len(check.check_budget()), 3)
 
     def test_code_cites_only_existing_docs(self):
         self.write("docs/kept.md", "x")
         self.write(".github/scripts/job.py", '"""Rules: docs/kept.md and production/gone.md."""\n')
         self.assertEqual(check.check_doc_refs(), [".github/scripts/job.py".join(["docrefs: ", ":1 cites missing production/gone.md"])])
+        self.write(".github/scripts/job.py", "# ../docs/kept.md docs/kept.md.bak Assets/docs/x.md ./production/gone.md.\n")
+        self.assertEqual(check.check_doc_refs(), ["docrefs: .github/scripts/job.py:1 cites missing production/gone.md"])
 
     def test_links_and_cjk_anchors(self):
         self.write("docs/a.md", "## 合入 dev 的方式（2026-12-07）\n## Repeat\n## Repeat\n")

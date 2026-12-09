@@ -4,7 +4,7 @@ Unity 6 2D party RPG (working title 《归来》/Return) built on ORK Framework 
 
 ## Before every commit
 - `python3 tools/repo_rules/check.py` — Unity `.meta`/GUIDs, UGUI-only UI, input and save ownership, fonts, localization tables, version pins, doc links. Fix violations; never weaken a rule to pass.
-- `python3 -m unittest discover -s tools -p 'test_*.py'`; narrative changes also run `tools/narrative/lint_scripts.py` (see `.github/workflows/narrative-validation.yml`).
+- `python3 -m unittest discover -s tools -p 'test_*.py'` and the same with `-s tools/narrative`; narrative changes also run `tools/narrative/lint_scripts.py` with the arguments in `.github/workflows/narrative-validation.yml`.
 - Unity compile and EditMode/PlayMode tests run only in the "Unity ORK P0" workflow. Report a Unity result only if you saw it for the exact final SHA; otherwise say it is unverified.
 
 ## Ownership

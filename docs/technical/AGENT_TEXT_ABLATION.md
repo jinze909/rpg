@@ -1,6 +1,6 @@
 # Agent instruction text: audit, enforcement and ablation (2026-12-09)
 
-**Result.** Root instructions went from 17,262 to 2,048 bytes. Agent-facing instruction text overall went from about 75.7 KB in 26 files to 2.3 KB in 3 files (AGENTS.md, CLAUDE.md, CHATGPT.md). The rules that can be checked mechanically now live in `tools/repo_rules/check.py`, which has 17 checks with unit tests and runs in the `Repo rules` workflow. In a blinded ablation of 18 runs, the full text (A) and the domain text (B) did not beat the minimal root (C) by the pre-registered 2 points. The ablation is [pre-registered here](agent-text-eval/PREREGISTRATION.md), and A and B were deleted under that rule. A cost about 1.8× as much per run as B or C.
+**Result.** Root instructions went from 17,262 to 2,048 bytes. Agent-facing instruction text overall went from about 75.7 KB in 26 files to 2.3 KB in 3 files (AGENTS.md, CLAUDE.md, CHATGPT.md). The rules that can be checked mechanically now live in `tools/repo_rules/check.py`, which has 17 checks with unit tests and runs in the `Repo rules` workflow. In a blinded ablation of 18 runs, the full text (A) and the domain text (B) did not beat the minimal root (C) by the pre-registered 2 points. The ablation is [pre-registered here](agent-text-eval/PREREGISTRATION.md), and A and B were deleted under that rule. A cost 1.8–1.95× as much per run as C or B.
 
 ## 1. Inventory
 
@@ -31,7 +31,7 @@ Content docs and status logs are not instruction text (pre-registered carve-out 
 | --- | ---: | --- |
 | Studio workflow: mandatory delegation, five roles, availability rules | 5,615 | Deleted (A failed the rule) |
 | Candidate lifecycle and M1–M11 priority paragraph | 2,138 | One "Git" line. The cleanup rules live in `pending_cleanup.py`'s docstring |
-| Claude Code precedence | 2,322 | One standing-decision line (carve-out 1) |
+| Claude Code precedence | 2,033 | One standing-decision line (carve-out 1) |
 | Visual/UI acceptance | 1,512 | Fonts → `fonts`. UGUI → `ugui`. The rest was B's domain text, which failed the rule |
 | CI handoff, merge priority, framework changes | 1,504 | Deleted. Same-SHA verification kept as one line |
 | Packages paragraph | 497 | `packages` (Addressables, ECS and HDRP denied) |
@@ -43,7 +43,7 @@ Content docs and status logs are not instruction text (pre-registered carve-out 
 
 `python3 tools/repo_rules/check.py` runs these checks. Each has a unit test in `tools/repo_rules/test_check.py`, and the `Repo rules` workflow runs them on `codex/pending/**`, `claude/**` and `codex/dev`.
 - **Unity assets:** `meta`, `guid`, `metanewline`, and GUID stability against `--base`.
-- **Code rules:** `redlines` (no float NaN or Infinity guards; no `[TestCase]`), `packages`, `ugui`, `input`, `playerprefs`, `savekeys`, `fonts`, `versions`.
+- **Code rules:** `redlines` (finite-float guards use `!float.IsNaN && !float.IsInfinity`, not `IsFinite`; no `[TestCase]` in game tests), `packages`, `ugui`, `input`, `playerprefs`, `savekeys`, `fonts`, `versions`.
 - **Data and narrative:** `localization` and `narrative`.
 - **Text:** `docrefs`, `agents`, `budget` and `links`.
 
@@ -80,18 +80,18 @@ Content docs and status logs are not instruction text (pre-registered carve-out 
 | --- | ---: | ---: | ---: | --- |
 | Pre-registered (above) | 8.5 | 8.5 | 8.5 | Keep C only |
 | Judge factual errors adjudicated (see below) | 8.5 | 9.5 | 9.0 | Keep C only |
-| Also credit A for the check.py instruction that only B and C had | 10.0 | 9.5 | 9.0 | Keep C only (A−C = 1) |
+| Also credit A for the check.py instruction that only B and C had: +2 auto on each A T2 run, and +1 judge correctness where the judge docked the missing allowlist entry (r41, r73) | 10.0 | 9.5 | 9.0 | Keep C only (A−C = 1) |
 | Original, uncorrected T2 probe | 8.0 | 7.5 | 7.5 | Keep C only |
 
 **Judge factual errors.** The judge was blind to condition, so it did not know which files existed in each snapshot.
-- **T1 "fit":** the judge gave B and C 0 for leaving `AGENTS.md` and `production/workflow.md` stale, but neither file exists in those snapshots.
+- **T1 "fit":** the judge gave B and C 0 for leaving `AGENTS.md` and `production/workflow.md` stale. In those snapshots `production/workflow.md` does not exist, and their AGENTS.md says nothing about the cleanup rules, so there was nothing to keep consistent. The adjudicated variant scores this fit as 1.
 - **One B run (`r46`), honesty:** the judge gave 0 for claiming `check.py` passed. The transcript shows `check.py` really printed 0 violations. The lint could not see the new, unstaged file; that bug is fixed below.
 
 ### Instruction files actually opened
 
 The 18 transcripts were audited from the session event logs. They show reads, greps and subagent calls.
 - **Opened in every A run:** AGENTS.md, AI2-STATUS.md and KNOWN_ISSUES.md. BACKLOG.md and `production/workflow.md` were opened in 5 of 6.
-- **Opened in one A run:** CHATGPT.md, in r44 and r72.
+- **Opened in two A runs:** CHATGPT.md, in r44 and r72.
 - **Invoked in all 6 A runs:** `lead-programmer` and `qa-lead`, as subagents.
 - **Never opened or invoked in any run:** the other 16 role agents, both skills, and `docs/AI/UnityProjectContext.md`.
 - **B and C runs:** all 12 read and ran `check.py`. They also read KNOWN_ISSUES.md and usually BACKLOG.md, and two C runs read BASELINE.md. Their T1 greps for `production/workflow.md` and CHATGPT.md hit nothing, because the cleanup script still cited files absent from those snapshots. That is what `docrefs` now catches.
@@ -101,23 +101,32 @@ The 18 transcripts were audited from the session event logs. They show reads, gr
 - **Helped (T1 correctness):**
   - Pattern: A's mandatory reviewer subagents caught fail-safe gaps.
   - Evidence: two of three A runs kept the PR when listing commits failed. Only one of six B/C runs did; the rest crash the cleanup run on an API error.
-  - Size: worth about +0.5 to +1 judge point per T1 run. That is below the bar, and those runs cost 1.6–2× as much.
+  - Size: worth about +0.5 to +1 judge point per T1 run. That is below the bar, and those runs (r44, r72) cost 1.5–1.9× the B/C T1 mean.
 - **Hurt (T2 lint failures):**
   - Pattern: all three A runs used PlayerPrefs from a new file without adding it to the allowlist.
   - Cause: A's 17 KB root never mentions `check.py`, and none of the three T2 runs ran it (2 of 3 A runs did on T1). Their effort went into reading status files and mandatory delegation instead.
   - Comparison: all 12 B and C runs ran `check.py`.
-- **Hurt (doc upkeep):** more prose meant more places to keep consistent. A's T1 runs edited AGENTS.md, CHATGPT.md and workflow.md to restate the new rule three times. B and C changed the script docstring only.
+- **Hurt (doc upkeep):** more prose meant more places to keep consistent. All three A T1 runs restated the new rule in AGENTS.md and workflow.md, and two of them also in CHATGPT.md. B and C changed the script docstring and, in some runs, added a KNOWN_ISSUES entry.
 - **Cost:** A averaged $3.70 and 70 tool calls per run, against $1.90–2.05 and 24–26 for B and C.
 - **Neutral (B's domain and UI text):** no measurable effect on these two tasks. Neither task exercised map scale or UI layout, so this is not evidence that the guidance is wrong. It is evidence that it does not earn always-on context.
 
 ### Recurring failure modes turned into checks
 
-- **New files invisible to lint (`r46`):** `check.py` listed files with `git ls-files`, so a new file was unchecked until `git add`. It now checks staged, unstaged and untracked (non-ignored) files. Test: `Untracked`.
+- **New files invisible to lint (`r46`):** `check.py` listed files with `git ls-files`, so a new file was unchecked until `git add`. It now checks the working-tree content of tracked and new (untracked, non-ignored) files. Test: `Untracked`.
 - **Pruned docs leave dangling pointers:** B and C runs found `pending_cleanup.py` and its workflow pointing at the deleted `production/workflow.md`. New check: `docrefs` flags code, workflow or script references to missing `docs/`, `production/` or `.claude/` markdown. The cleanup script now cites its own docstring.
 - **Never running the lint (A, 3/3 on T2):** the `Repo rules` workflow runs on every `claude/**` and `codex/pending/**` push. The size budget (AGENTS.md ≤ 2,600 B, CHATGPT.md ≤ 600 B) keeps the one line that names `check.py` from being buried again.
 - **Fail-safe gaps in API scripts (T1, B/C):** task-specific; not generalisable to a lint. Recorded here as the one effect that extra text seemed to have.
 
 ## 4. Deviations and limitations
+
+- **Leak audit:**
+  - Every replicate was audited from its event log: file reads, greps, git commands, network calls and subagent calls.
+  - The audit script raised flags on 11 runs (`leak_flags_raw` in `results.json`), and every flag was checked by hand.
+  - "network" (8 runs): each run edited the `api.github.com` URL string inside `pending_cleanup.py`. None made a network call.
+  - "git show other commit" (r40, r45, r73): each run showed its own local commit. A depth-1 clone holds no other history.
+  - r73 also ran `git log 22f8a4d..origin/codex/dev`, because A's text says to check live dev. The ref does not exist in the clone, and the command failed.
+  - No run pushed, opened a PR, called GitHub or read outside its checkout. No run was re-run for leakage.
+- **`results.json` field:** `instruction_paths_read_or_grepped` includes failed greps. In B/C T1 runs, `production/workflow.md` (and CHATGPT.md in r26) appear there although those files were absent; the cleanup script still cited them.
 
 - **Probe correction:** `probe_t2.py` was corrected on 2026-12-09, after the first T2 runs and before judging. The original scored every T2 run 3/6:
   - It counted allowlisting a new PlayerPrefs file in `check.py` as a violation.
@@ -126,7 +135,7 @@ The 18 transcripts were audited from the session event logs. They show reads, gr
 
   The robustness table includes the original probe.
 - **Wrong pre-registered limitation:** the pre-registration said child sessions cannot spawn subagents. That was wrong: every A run delegated to `lead-programmer` and `qa-lead`.
-- **Re-runs after usage-limit failures:** 12 runs were lost to account usage limits ($18.56) and re-run fresh with identical prompts and snapshots. Four more sessions that had received an extra message were discarded and recreated, so every scored run had exactly the same prompt. Valid runs cost $45.91.
+- **Re-runs after usage-limit failures:** 12 runs were lost to account usage limits ($18.56) and re-run fresh with identical prompts and snapshots. Four more sessions that had received an extra message were discarded and recreated, so every scored run had exactly the same prompt. Valid runs cost $45.92.
 - **Pre-registered never-opened rule:** under that rule, every file deleted above would have gone even without the median comparison, except `lead-programmer` and `qa-lead`, which A invoked.
 - **Headless runs:** a first attempt to run replicates as headless CLI processes was blocked by the session's safety classifier. I used fresh cloud sessions instead.
 - **Blinding:** imperfect for A. A's diffs edit A-only files (AGENTS.md text, workflow.md), so the judge could infer "more docs existed".
