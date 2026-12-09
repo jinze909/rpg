@@ -16,6 +16,15 @@ namespace Rpg.Runtime
     {
         public const int ClearCueThreshold = 60;
 
+        private const float NarrowPortraitAspect = 0.60f;
+        private const int DesktopStatusFontSize = 13;
+        private const int PortraitStatusFontSize = 23;
+        private static readonly Vector2 DesktopStatusPosition = new Vector2(230f, 228f);
+        private static readonly Vector2 DesktopStatusSize = new Vector2(420f, 40f);
+        // Keep the original right edge. Grow into unused header space, not the sea.
+        private static readonly Vector2 PortraitStatusPosition = new Vector2(140f, 230f);
+        private static readonly Vector2 PortraitStatusSize = new Vector2(600f, 56f);
+
         private static readonly Color FogBackdropColor = new Color(0.04f, 0.07f, 0.09f, 0.98f);
         private static readonly Color FogPaperColor = RpgUiTheme.CardPaperColor;
         private static readonly Color FogInkColor = RpgUiTheme.CardInkColor;
@@ -100,7 +109,8 @@ namespace Rpg.Runtime
             // bar below the narration.
             heading = RpgUiTheme.CreateLabel(authored, 20, new Vector2(-200f, 228f), new Vector2(480f, 34f), RpgUiTheme.CardAccentColor);
             heading.alignment = TextAnchor.MiddleLeft;
-            statusText = RpgUiTheme.CreateLabel(authored, 13, new Vector2(230f, 228f), new Vector2(420f, 40f), FogInkColor);
+            statusText = RpgUiTheme.CreateLabel(authored, DesktopStatusFontSize,
+                DesktopStatusPosition, DesktopStatusSize, FogInkColor);
             statusText.alignment = TextAnchor.MiddleRight;
             sea = new FogSeaStage(authored, artManifest);
             cueIcon = RpgStoryArtResolver.CreateOrUpdatePixelIcon(sea.Root,
@@ -151,7 +161,19 @@ namespace Rpg.Runtime
         {
             if (disposed) return;
             if (IsDestroyedExternally()) return;
+            if (float.IsNaN(aspect) || float.IsInfinity(aspect) || aspect <= 0f) return;
             RpgUiTheme.ApplyViewportAspectScale(authored, aspect);
+
+            bool portrait = aspect <= NarrowPortraitAspect;
+            int fontSize = portrait ? PortraitStatusFontSize : DesktopStatusFontSize;
+            if (statusText.fontSize == fontSize)
+                return;
+            statusText.fontSize = statusText.resizeTextMaxSize = fontSize;
+            // The two status lines are given a larger measured box in portrait;
+            // do not shrink the numbers silently back to the desktop minimum.
+            statusText.resizeTextForBestFit = !portrait;
+            statusText.rectTransform.anchoredPosition = portrait ? PortraitStatusPosition : DesktopStatusPosition;
+            statusText.rectTransform.sizeDelta = portrait ? PortraitStatusSize : DesktopStatusSize;
         }
 
         public void Refresh()
