@@ -708,7 +708,16 @@ namespace Rpg.Runtime
             Place(prologueRect, 0f, compact ? 21f : 16f * k, column, 52f);
             var prologueLabel = prologueButton.GetComponentInChildren<Text>();
             if (prologueLabel != null)
-                prologueLabel.rectTransform.sizeDelta = new Vector2(column - 20f, 46f);
+            {
+                prologueLabel.rectTransform.sizeDelta = new Vector2(column - 20f, narrowPortrait ? 28f : 46f);
+                // On narrow Player surfaces the small brass text blends into
+                // the focused brass fill. Keep that focus treatment and make
+                // only the foreground label larger and brighter.
+                prologueLabel.fontSize = narrowPortrait ? 20 : 17;
+                prologueLabel.resizeTextMinSize = narrowPortrait ? 15 : 12;
+                prologueLabel.resizeTextMaxSize = narrowPortrait ? 21 : 17;
+                prologueLabel.color = narrowPortrait ? new Color(0.99f, 0.95f, 0.84f, 1f) : Brass;
+            }
             Place(footerText.rectTransform, 0f, compact ? -75f : -95f * k, compact ? 320f : 460f, 30f);
             footerText.fontSize = narrowPortrait ? 18 : compact ? 12 : 14;
             // The return summary sits BETWEEN the footer and the settings row.
