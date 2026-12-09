@@ -122,17 +122,28 @@ namespace Rpg.Runtime
                 int current = getInt(M05LandingFacts.ArrivalSequenceKey);
                 return OwnsDecision() && current == arrival.Value;
             }
-            void RequireCurrent()
+            void RequireArrival()
             {
                 if (!HasCurrentArrival())
                     throw new RetiredDecision();
             }
             bool CheckEvidence(Func<bool> read)
             {
-                RequireCurrent();
+                RequireArrival();
                 bool present = read();
-                RequireCurrent();
+                RequireArrival();
                 return present;
+            }
+            void RequireCurrent()
+            {
+                // Ownership alone cannot prove that the player is still at
+                // the mill or that the witnessed outcome remains supported.
+                if (!CheckEvidence(atAbandonedMill) || !CheckEvidence(boatmanCountMatched) ||
+                    (decision.OldWomanStoneMentioned && !CheckEvidence(oldWomanStoneTriggered)) ||
+                    (decision.RealZhengYuanVerified &&
+                        (!CheckEvidence(squadRosterChecked) || !CheckEvidence(zhengYuanTestimonyConfirmed))) ||
+                    decision.SkirmishOccurred != CheckEvidence(skirmishTriggered))
+                    throw new RetiredDecision();
             }
             int ReadCurrent(string key)
             {
@@ -151,15 +162,10 @@ namespace Rpg.Runtime
             submitting = true;
             try
             {
-                // Live evidence and store callbacks can replace the scene.
-                // Stop as soon as we observe that this Submit lost ownership.
-                if (!CheckEvidence(atAbandonedMill) || !CheckEvidence(boatmanCountMatched) ||
-                    (decision.OldWomanStoneMentioned && !CheckEvidence(oldWomanStoneTriggered)) ||
-                    (decision.RealZhengYuanVerified &&
-                        (!CheckEvidence(squadRosterChecked) || !CheckEvidence(zhengYuanTestimonyConfirmed))) ||
-                    decision.SkirmishOccurred != CheckEvidence(skirmishTriggered) ||
-                    !decision.TrySettleResolution(resolution, ReadCurrent, WriteCurrent) ||
-                    !HasCurrentArrival())
+                // Recheck the same live evidence around every store callback;
+                // preserve the immutable pending signature if proof is lost.
+                RequireCurrent();
+                if (!decision.TrySettleResolution(resolution, ReadCurrent, WriteCurrent))
                     return;
 
                 view.Dispose();

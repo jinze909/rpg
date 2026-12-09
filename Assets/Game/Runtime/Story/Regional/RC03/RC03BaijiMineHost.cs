@@ -22,6 +22,7 @@ namespace Rpg.Runtime
         private RC03BaijiMineView activeView;
         private int? openedArrivalSequence;
         private bool disposed;
+        private bool settling;
 
         public RC03BaijiMineSession Session => session;
         public RC03BaijiMineView ActiveView =>
@@ -95,27 +96,75 @@ namespace Rpg.Runtime
 
         private void HandleResolutionSubmitted(RC03Resolution resolution)
         {
-            if (disposed || session == null || activeView == null || activeView.IsDisposed ||
-                !onBaijiIsland() ||
-                !openedArrivalSequence.HasValue ||
-                getInt(M05LandingFacts.ArrivalSequenceKey) != openedArrivalSequence.Value)
+            var expectedView = activeView;
+            var expectedSession = session;
+            int? expectedArrival = openedArrivalSequence;
+
+            bool IsCurrent() =>
+                !disposed && parent != null && expectedView != null &&
+                !expectedView.IsDisposed && ReferenceEquals(activeView, expectedView) &&
+                expectedSession != null && ReferenceEquals(session, expectedSession) &&
+                expectedArrival.HasValue && openedArrivalSequence == expectedArrival;
+
+            if (settling || !IsCurrent())
                 return;
 
-            if (resolution == RC03Resolution.AmendCharterWithSuccessors &&
-                (!diagramMatchedAtPumpTwo() || !successorTrainingConfirmed()))
-                return;
+            settling = true;
+            try
+            {
+                // A storage callback can retire the encounter, replace the
+                // voyage or withdraw the proof required for this decision.
+                void RequireCurrent()
+                {
+                    if (!IsCurrent() || !onBaijiIsland() || !IsCurrent() ||
+                        getInt(M05LandingFacts.ArrivalSequenceKey) != expectedArrival.Value ||
+                        !IsCurrent() ||
+                        (resolution == RC03Resolution.AmendCharterWithSuccessors &&
+                            (!diagramMatchedAtPumpTwo() || !IsCurrent() ||
+                             !successorTrainingConfirmed())) ||
+                        !IsCurrent() ||
+                        (resolution == RC03Resolution.StayOneYearByConsent &&
+                            !lanRuoWillingToStayOneYear()) ||
+                        !IsCurrent() || !onBaijiIsland() || !IsCurrent())
+                        throw new AbandonedIslandException();
+                }
 
-            if (resolution == RC03Resolution.StayOneYearByConsent &&
-                !lanRuoWillingToStayOneYear())
-                return;
+                int ReadWhileCurrent(string key)
+                {
+                    RequireCurrent();
+                    int value = getInt(key);
+                    RequireCurrent();
+                    return value;
+                }
 
-            if (!session.TrySettleResolution(resolution, getInt, setInt))
-                return;
+                void WriteWhileCurrent(string key, int value)
+                {
+                    RequireCurrent();
+                    setInt(key, value);
+                    RequireCurrent();
+                }
 
-            activeView.Dispose();
-            activeView = null;
-            openedArrivalSequence = null;
+                RequireCurrent();
+                if (!expectedSession.TrySettleResolution(resolution,
+                        ReadWhileCurrent, WriteWhileCurrent) || !IsCurrent())
+                    return;
+
+                expectedView.Dispose();
+                activeView = null;
+                openedArrivalSequence = null;
+            }
+            catch (AbandonedIslandException)
+            {
+                // A written intent remains locked to its exact choice.
+                // Do not fabricate confirmation or undo a committed save.
+            }
+            finally
+            {
+                settling = false;
+            }
         }
+
+        private sealed class AbandonedIslandException : Exception { }
 
         public void Dispose()
         {
