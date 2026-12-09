@@ -267,9 +267,19 @@ namespace Rpg.Tests.Editor
             }
         }
 
-        [TestCase(false)]
-        [TestCase(true)]
-        public void LostFerryPresenceDuringFactCallbackStopsRosterSettlement(bool leaveDuringWrite)
+        [Test]
+        public void LostFerryPresenceDuringFactReadStopsRosterSettlement()
+        {
+            AssertLostFerryPresenceDuringFactCallbackStopsRosterSettlement(false);
+        }
+
+        [Test]
+        public void LostFerryPresenceDuringFactWriteStopsRosterSettlement()
+        {
+            AssertLostFerryPresenceDuringFactCallbackStopsRosterSettlement(true);
+        }
+
+        private void AssertLostFerryPresenceDuringFactCallbackStopsRosterSettlement(bool leaveDuringWrite)
         {
             var root = new GameObject("RC01 departure during roster settlement");
             var values = new Dictionary<string, int>();
