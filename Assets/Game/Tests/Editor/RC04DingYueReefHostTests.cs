@@ -312,10 +312,25 @@ namespace Rpg.Tests.Editor
             }
         }
 
-        [TestCase("arrival")]
-        [TestCase("proof")]
-        [TestCase("retired")]
-        public void ReefResolutionRequiresLiveEvidenceDuringFactCallbacks(string loss)
+        [Test]
+        public void ReefResolutionRequiresLiveEvidenceDuringFactCallbacks_Arrival()
+        {
+            ReefResolutionRequiresLiveEvidenceDuringFactCallbacks("arrival");
+        }
+
+        [Test]
+        public void ReefResolutionRequiresLiveEvidenceDuringFactCallbacks_Proof()
+        {
+            ReefResolutionRequiresLiveEvidenceDuringFactCallbacks("proof");
+        }
+
+        [Test]
+        public void ReefResolutionRequiresLiveEvidenceDuringFactCallbacks_Retired()
+        {
+            ReefResolutionRequiresLiveEvidenceDuringFactCallbacks("retired");
+        }
+
+        private void ReefResolutionRequiresLiveEvidenceDuringFactCallbacks(string loss)
         {
             var root = new GameObject("RC04 live settlement");
             var values = new Dictionary<string, int>();
