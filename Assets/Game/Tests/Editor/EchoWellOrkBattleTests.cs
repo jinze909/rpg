@@ -2687,7 +2687,7 @@ namespace Rpg.Tests.Editor
         }
 
         [UnityTest, Order(32)]
-        public IEnumerator FormationPreferenceGamepadSubmitTogglesModeWithoutEnteringTrial()
+        public IEnumerator GamepadSubmitOnTitleDoesNotEnterTrialOrChangeFormation()
         {
             bool hadPreference = PlayerPrefs.HasKey(OrkPartyBridge.FixedFormationPreferenceKey);
             int previousPreference = PlayerPrefs.GetInt(OrkPartyBridge.FixedFormationPreferenceKey, 0);
