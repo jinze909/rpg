@@ -654,6 +654,7 @@ namespace Rpg.Runtime
         public void ContinueAfterBattle()
         {
             if (!CanContinue || aftermath != null) return;
+            RpgEchoWellBattleEffects.StopAll();
             if (!party.EncounterWon)
             {
                 Leave();
@@ -706,14 +707,15 @@ namespace Rpg.Runtime
                     : action.Kind == Threat.Lunge ? art.BeastLunge : art.BeastWindup;
                 enemyEffect = RpgEchoWellBattleEffects.ResolveEnemyActionEffect(
                     action.Kind, interruptedAction, coveredStrike);
-                // Gather is a charge-up, not a landing: show it with the
-                // windup pose, rooted at the beast's feet.
-                if (enemyEffect == RpgEchoWellBattleEffects.EnemyActionEffect.FocusCharge &&
-                    !ending && actor?.GameObject != null)
-                    RpgEchoWellBattleEffects.PlayGatherCharge(actor.GameObject.transform.position);
             }
             try
             {
+                // Gather is a charge-up, not a landing: show it with the
+                // windup pose, rooted at the beast's feet. It runs inside the
+                // try so a failing effect cannot leave presentationCount raised.
+                if (enemyEffect == RpgEchoWellBattleEffects.EnemyActionEffect.FocusCharge &&
+                    !ending && actor?.GameObject != null)
+                    RpgEchoWellBattleEffects.PlayGatherCharge(actor.GameObject.transform.position);
                 Transform visual = enemy && beastRenderer != null ? beastRenderer.transform : FindVisual(actor);
                 Vector3 home = visual != null ? visual.localPosition : Vector3.zero;
                 if (visual != null) restingPositions[visual] = home;
