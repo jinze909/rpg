@@ -415,9 +415,12 @@ namespace Rpg.Runtime
 
         private void RefreshPartyHealthPopups()
         {
+            // Check the battle first: reading Instance creates the lazy hosts.
+            if (!observedBattle || encounterCamera == null)
+                return;
             var popups = RpgFloatingCombatPopupsDirector.Instance;
             var sparks = RpgCombatHitSparkDirector.Instance;
-            if (!observedBattle || (popups == null && sparks == null) || encounterCamera == null)
+            if (popups == null && sparks == null)
                 return;
 
             int count = Math.Min(lastVisualPartyHp.Length, party.Members.Count);

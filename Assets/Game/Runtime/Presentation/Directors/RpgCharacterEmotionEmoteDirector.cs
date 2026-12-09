@@ -60,6 +60,9 @@ namespace Rpg.Runtime
         private float _currentScale;
         private bool _isShowing;
 
+        /// <summary>The live host, if one exists; never creates one (for clear paths).</summary>
+        public static RpgCharacterEmotionEmoteDirector Existing => _instance;
+
         public static RpgCharacterEmotionEmoteDirector Instance
         {
             get
