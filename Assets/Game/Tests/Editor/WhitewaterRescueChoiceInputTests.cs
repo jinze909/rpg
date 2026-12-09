@@ -2010,6 +2010,15 @@ namespace Rpg.Tests.Editor
                 yield return null;
             Assert.That(player.sprite, Is.SameAs(art.FerryGuideBrace),
                 "A real Shield command should raise the hero's visible defence pose.");
+            // The thrust lands on the raised shield: the guard flashes on the
+            // hero and the thruster's guard breaks (S00TutorialBattleEffects).
+            Assert.That(stage.CrossingWorld != null && stage.CrossingWorld.Presents(bridge), Is.True,
+                "The tutorial effects anchor on the crossing world's figures.");
+            yield return CaptureTutorialEffect(stage, bridge, hud, "s00-tutorial-fx-shield-block-en",
+                () => AnyEffect<RpgLiveCombatShieldParrySparkOverhaul>(e => e.IsGuardActive) &&
+                      AnyEffect<RpgLiveCombatArmorBreakShatterOverhaul>(e => e.IsShatterActive),
+                () => MaxEffect<RpgLiveCombatShieldParrySparkOverhaul>(e => e.IsGuardActive ? e.GuardElapsed : -1f),
+                0.1f);
             yield return AssertTutorialTurn(tutorial, record++, 1, S00TutorialAction.Shield);
 
             // T3: the shielded spearman is off balance; one blow drops him.
@@ -2018,6 +2027,11 @@ namespace Rpg.Tests.Editor
             Assert.That(CardIntent(0).text, Is.EqualTo(RpgUiLocalization.Get("s00.tutorial.intent.off_balance")));
             Assert.That(defence.AttackTarget, Is.EqualTo(0));
             yield return SubmitTutorialCommand(input, pad, attack, false);
+            // The blow on the off-balance spearman bursts on his figure.
+            yield return CaptureTutorialEffect(stage, bridge, hud, "s00-tutorial-fx-bonus-strike-en",
+                () => AnyEffect<RpgLiveCombatCriticalImpactStarburstOverhaul>(e => e.IsBurstActive),
+                () => MaxEffect<RpgLiveCombatCriticalImpactStarburstOverhaul>(e => e.IsBurstActive ? e.BurstElapsed : -1f),
+                0.1f);
             yield return AssertTutorialTurn(tutorial, record++, 2, S00TutorialAction.Attack(0));
             Assert.That(enemies[0].Status.IsDead, Is.True, "The off-balance blow drops spearman 1.");
             Assert.That(enemies[1].Status.IsDead || enemies[2].Status.IsDead, Is.False);
@@ -2102,6 +2116,10 @@ namespace Rpg.Tests.Editor
             Assert.That(shout.text, Is.Empty);
             Assert.That(defence.AttackTarget, Is.EqualTo(1));
             yield return SubmitTutorialCommand(input, pad, attack, false);
+            // Spearman 3 braces this turn: the amber heavy warning rises over him.
+            yield return CaptureTutorialEffect(stage, bridge, hud, "s00-tutorial-fx-windup-en",
+                () => AnyEffect<RpgLiveCombatEnemyTelegraphIndicatorOverhaul>(e => e.ActiveTelegraphCount > 0),
+                null, 0.3f);
             yield return AssertTutorialTurn(tutorial, record++, 4, S00TutorialAction.Attack(1));
             Assert.That(enemies[1].Status.IsDead, Is.True);
 
@@ -2246,6 +2264,59 @@ namespace Rpg.Tests.Editor
             CollectionAssert.AreEqual(played.ExpectedEnemyDeltas, played.EnemyDeltas,
                 "Rules == ORK enemy deltas: " + context);
         }
+
+        // Captures one effect mid-flight. Effects start when ORK resolves the
+        // action, a few frames after the Submit. The frame waits for the
+        // effect to start, then lets it develop up to `settleSeconds` into
+        // its run (the starburst lasts 0.42 s, the shield guard 0.48 s, the
+        // broken guard 0.62 s, the telegraph 1.15 s), yielding one more frame
+        // only while the last frame was short enough not to overshoot.
+        // `elapsed` reads the effect's own clock; null uses real time.
+        private static IEnumerator CaptureTutorialEffect(WhitewaterPrelude stage, Canvas bridge, Canvas hud,
+            string name, System.Func<bool> active, System.Func<float> elapsed, float settleSeconds)
+        {
+            float deadline = Time.realtimeSinceStartup + 10f;
+            float longestFrame = Time.unscaledDeltaTime;
+            while (!active() && Time.realtimeSinceStartup < deadline)
+            {
+                yield return null;
+                longestFrame = Mathf.Max(longestFrame, Time.unscaledDeltaTime);
+            }
+            if (!active() && longestFrame >= 0.4f)
+            {
+                // A frame longer than the shortest effect (0.42 s) can hide its
+                // whole life between polls; the router's EditMode tests cover the
+                // wiring, so treat this as a missed capture, not a failure.
+                Debug.LogWarning($"RPG_S00_FX_CAPTURE_MISSED {name}: a {longestFrame:0.00}s frame outlasted the effect.");
+                yield break;
+            }
+            Assert.That(active(), Is.True, $"The effect for {name} must start once ORK resolves the action.");
+            float startedAt = Time.realtimeSinceStartup;
+            System.Func<float> clock = elapsed ?? (() => Time.realtimeSinceStartup - startedAt);
+            while (clock() < settleSeconds && Time.unscaledDeltaTime < 0.1f &&
+                   Time.realtimeSinceStartup - startedAt < 1f)
+            {
+                yield return null;
+                if (!active())
+                    break;
+            }
+            // A slow CI frame can outlast a sub-second effect; that is a capture
+            // timing artifact, not a wiring failure (which the start check above
+            // catches), so log it for frame review instead of failing the walk.
+            if (!active())
+            {
+                Debug.LogWarning($"RPG_S00_FX_CAPTURE_MISSED {name}: the effect ended before the capture frame.");
+                yield break;
+            }
+            CaptureBridgeBattle(stage, bridge, hud, name);
+        }
+
+        private static bool AnyEffect<T>(System.Func<T, bool> test) where T : Object =>
+            Object.FindObjectsByType<T>(FindObjectsInactive.Include, FindObjectsSortMode.None).Any(test);
+
+        private static float MaxEffect<T>(System.Func<T, float> value) where T : Object =>
+            Object.FindObjectsByType<T>(FindObjectsInactive.Include, FindObjectsSortMode.None)
+                .Select(value).DefaultIfEmpty(-1f).Max();
 
         private static IEnumerator CaptureBridgeBattleInBothLanguages(WhitewaterPrelude stage, Canvas bridge,
             Canvas hud, string name)
