@@ -124,6 +124,8 @@ namespace Rpg.Runtime
         private (int Current, int Maximum) originalEnemyHealth;
         private S00BridgeheadTutorialTuning tuning;
         private S00BridgeheadTutorial tutorial;
+        // Presentation only: existing combat effects on resolved tutorial moments.
+        private S00TutorialBattleEffects battleEffects;
         private int attackTarget;
         private WhitewaterPrelude stage;
         private float commandReadyAt;
@@ -468,6 +470,8 @@ namespace Rpg.Runtime
                 tutorial.HeroActed += OnTutorialHeroActed;
                 tutorial.EnemyActed += OnTutorialEnemyActed;
                 tutorial.TurnStarted += OnTutorialTurnStarted;
+                battleEffects = S00TutorialBattleEffects.ForStage(stage);
+                battleEffects.Attach(tutorial);
             }
 
             // HP, alive state and the spearmen's ORK variables of this turn start.
@@ -901,6 +905,7 @@ namespace Rpg.Runtime
 
             if (party.BattleStarted)
                 party.ResetEncounter();
+            S00TutorialBattleEffects.StopAll();
             commandsShown = true;
             attackButton.gameObject.SetActive(true);
             DisableActionsUntilOrkReady(attackButton, guardButton);
@@ -1004,6 +1009,7 @@ namespace Rpg.Runtime
             {
                 LastStopReason = reason;
                 RpgCombatFeedbackVignetteDirector.Instance?.CancelAll();
+                S00TutorialBattleEffects.StopAll();
             }
             active = false;
             retryArmed = false;
@@ -1024,6 +1030,8 @@ namespace Rpg.Runtime
                 tutorial.TurnStarted -= OnTutorialTurnStarted;
                 tutorial.Detach();
             }
+            battleEffects?.Detach();
+            battleEffects = null;
             if (party != null && party.BattleStarted)
                 party.ResetEncounter();
             RestoreEnemyPrefabRule();
