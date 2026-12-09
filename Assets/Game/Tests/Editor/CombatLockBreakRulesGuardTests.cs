@@ -27,16 +27,6 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
-        public void S00BridgeheadCableTracker_UndefinedCounterAction_DoesNotAdvanceBellOrRotateThreat()
-        {
-            var tracker = new S00BridgeheadCableTracker(startingMomentum: 1);
-            Assert.That(tracker.ResolveHeroCounter((CombatLockKind)999), Is.False);
-            Assert.That(tracker.BellsCompleted, Is.Zero);
-            Assert.That(tracker.CurrentThreat, Is.EqualTo(S00BridgeThreatKind.SpearThrustAtHero));
-            Assert.That(tracker.Momentum.Current, Is.EqualTo(1));
-        }
-
-        [Test]
         public void EchoWellAcousticBreakTracker_RejectsNegativeMomentumCostAndUndefinedAction()
         {
             var tracker = new EchoWellAcousticBreakTracker(startingMomentum: 1);

@@ -1306,30 +1306,6 @@ MonoBehaviour:
     m_Localized: "离开"
     m_Metadata:
       m_Items: []
-  - m_Id: 94572955267649
-    m_Localized: "S00 白水渡浮桥 · 西桥头独守"
-    m_Metadata:
-      m_Items: []
-  - m_Id: 94572955267650
-    m_Localized: "单人独守西桥头 — 掩护沈砾撑过三声钟。"
-    m_Metadata:
-      m_Items: []
-  - m_Id: 94572955267651
-    m_Localized: "第三声钟响！主缆崩断，浮桥即将倾覆！"
-    m_Metadata:
-      m_Items: []
-  - m_Id: 94572955267653
-    m_Localized: "挥刀逼退扑缆工兵，稳势 +1，缆索保住了！"
-    m_Metadata:
-      m_Items: []
-  - m_Id: 94572955267654
-    m_Localized: "未能逼退工兵，沈砾受阻暂避，本拍没能守住缆索！"
-    m_Metadata:
-      m_Items: []
-  - m_Id: 94572955267655
-    m_Localized: "硬扛长矛冲击，沈砾仍攥紧缆索。"
-    m_Metadata:
-      m_Items: []
   - m_Id: 94572955267656
     m_Localized: "{0} 移动　东边的排水沟旁，有人在敲石头。"
     m_Metadata:

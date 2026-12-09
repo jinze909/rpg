@@ -7,9 +7,10 @@ namespace Rpg.Runtime
     /// <summary>
     /// Live runtime director strictly subordinate to ORK 3 that automatically
     /// attaches CombatLockBreakHudView and OrkCombatLockBreakAdapter during
-    /// active ORK battles (S00 Whitewater Crossing bridgehead defense and
-    /// EchoWell acoustic encounters), then disposes them cleanly when battle
-    /// ends. Owns zero HP, damage, turn, or defeat authority and never adds
+    /// active EchoWell acoustic ORK battles, then disposes them cleanly when
+    /// battle ends. Whitewater (S00) battles never get this HUD: the
+    /// bridgehead runs on the S00 tutorial rules and its own HUD.
+    /// Owns zero HP, damage, turn, or defeat authority and never adds
     /// a GraphicRaycaster or intercepts UGUI input.
     /// </summary>
     public sealed class CombatLockBreakRuntimeDirector : MonoBehaviour
@@ -20,6 +21,9 @@ namespace Rpg.Runtime
         private OrkCombatLockBreakAdapter adapter;
         private BattleContextMode activeMode;
         private bool battleAttached;
+        // Set when the current battle was refused (not Echo Well), so the mode
+        // is inferred once per battle rather than every frame.
+        private bool battleRefused;
         private float lastAspect = -1f;
 
         public static CombatLockBreakRuntimeDirector Instance => instance;
@@ -86,30 +90,29 @@ namespace Rpg.Runtime
                 : BattleContextMode.EchoWellParty;
         }
 
-        public void AttachForBattle(BattleContextMode mode, int startingMomentum = 1)
+        /// <summary>
+        /// Attaches the EchoWell lock-break HUD. Returns false and attaches
+        /// nothing for Whitewater modes: the old S00 three-bell rules are
+        /// retired and the bridgehead owns its own tutorial HUD.
+        /// </summary>
+        public bool AttachForBattle(BattleContextMode mode, int startingMomentum = 1)
         {
             if (!Enum.IsDefined(typeof(BattleContextMode), mode))
                 throw new ArgumentOutOfRangeException(nameof(mode));
 
             DetachBattle();
-
             activeMode = mode;
-            if (mode == BattleContextMode.EchoWellParty)
-            {
-                var tracker = new EchoWellAcousticBreakTracker(startingMomentum);
-                hudView = new CombatLockBreakHudView(transform, tracker);
-                adapter = new OrkCombatLockBreakAdapter(tracker, hudView);
-            }
-            else
-            {
-                var tracker = new S00BridgeheadCableTracker(startingMomentum);
-                hudView = new CombatLockBreakHudView(transform, tracker);
-                adapter = new OrkCombatLockBreakAdapter(tracker, hudView);
-            }
+            if (mode != BattleContextMode.EchoWellParty)
+                return false;
+
+            var tracker = new EchoWellAcousticBreakTracker(startingMomentum);
+            hudView = new CombatLockBreakHudView(transform, tracker);
+            adapter = new OrkCombatLockBreakAdapter(tracker, hudView);
 
             battleAttached = true;
             lastAspect = -1f;
             SyncViewportAspect();
+            return HasLiveBattleUi();
         }
 
         public bool ObserveSnapshots(OrkPartyBridge.BattleUnitSnapshot[] snapshots)
@@ -169,10 +172,13 @@ namespace Rpg.Runtime
                 !WhitewaterDefenseEncounter.OwnsBattlePresentation(party);
             if (!active)
             {
+                battleRefused = false;
                 if (battleAttached || hudView != null || adapter != null)
                     DetachBattle();
                 return;
             }
+            if (battleRefused)
+                return;
 
             OrkPartyBridge.BattleUnitSnapshot[] snapshots = party.CaptureBattleSnapshots();
             if (battleAttached && !HasLiveBattleUi())
@@ -181,7 +187,11 @@ namespace Rpg.Runtime
             {
                 string sceneName = SceneManager.GetActiveScene().name;
                 BattleContextMode mode = InferBattleModeFromSnapshots(snapshots, sceneName);
-                AttachForBattle(mode);
+                if (!AttachForBattle(mode))
+                {
+                    battleRefused = true;
+                    return;
+                }
             }
 
             SyncViewportAspect();
