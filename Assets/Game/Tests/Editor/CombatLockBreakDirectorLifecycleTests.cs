@@ -30,7 +30,7 @@ namespace Rpg.Tests.Editor
         [Test]
         public void HudView_IsDisposedReflectsExternalTeardownImmediately_AndIgnoresInvalidAspect()
         {
-            var tracker = new S00BridgeheadCableTracker(startingMomentum: 1);
+            var tracker = new EchoWellAcousticBreakTracker(startingMomentum: 1);
             var view = new CombatLockBreakHudView(root.transform, tracker);
             try
             {
@@ -55,7 +55,7 @@ namespace Rpg.Tests.Editor
         [Test]
         public void Director_ExternalHudTeardown_ClearsAttachedStateAndAllowsReattach()
         {
-            director.AttachForBattle(BattleContextMode.EchoWellParty, startingMomentum: 1);
+            Assert.That(director.AttachForBattle(BattleContextMode.EchoWellParty, startingMomentum: 1), Is.True);
             Assert.That(director.IsBattleAttached, Is.True);
             Assert.That(director.HudView, Is.Not.Null);
 
@@ -67,16 +67,16 @@ namespace Rpg.Tests.Editor
             Assert.That(director.ObserveEchoWellAcousticAction(CombatLockKind.WetClothMuffle), Is.False);
             Assert.That(director.ObserveSnapshots(Array.Empty<OrkPartyBridge.BattleUnitSnapshot>()), Is.False);
 
-            director.AttachForBattle(BattleContextMode.WhitewaterSolo, startingMomentum: 1);
+            Assert.That(director.AttachForBattle(BattleContextMode.EchoWellParty, startingMomentum: 1), Is.True);
             Assert.That(director.IsBattleAttached, Is.True);
             Assert.That(director.HudView, Is.Not.Null);
-            Assert.That(director.ActiveMode, Is.EqualTo(BattleContextMode.WhitewaterSolo));
+            Assert.That(director.ActiveMode, Is.EqualTo(BattleContextMode.EchoWellParty));
         }
 
         [Test]
         public void Director_ManualHudDispose_ClearsAttachedStateCleanly()
         {
-            director.AttachForBattle(BattleContextMode.WhitewaterSolo, startingMomentum: 1);
+            Assert.That(director.AttachForBattle(BattleContextMode.EchoWellParty, startingMomentum: 1), Is.True);
             Assert.That(director.IsBattleAttached, Is.True);
 
             director.HudView.Dispose();

@@ -1307,30 +1307,6 @@ MonoBehaviour:
     m_Key: s00.bridgehead.command.leave
     m_Metadata:
       m_Items: []
-  - m_Id: 94572955267649
-    m_Key: s00.crossing.title
-    m_Metadata:
-      m_Items: []
-  - m_Id: 94572955267650
-    m_Key: s00.crossing.status.hold
-    m_Metadata:
-      m_Items: []
-  - m_Id: 94572955267651
-    m_Key: s00.crossing.status.third_bell
-    m_Metadata:
-      m_Items: []
-  - m_Id: 94572955267653
-    m_Key: s00.crossing.status.repel
-    m_Metadata:
-      m_Items: []
-  - m_Id: 94572955267654
-    m_Key: s00.crossing.status.stalled
-    m_Metadata:
-      m_Items: []
-  - m_Id: 94572955267655
-    m_Key: s00.crossing.status.braced
-    m_Metadata:
-      m_Items: []
   - m_Id: 94572955267656
     m_Key: s00.aftermath.prompt.seek
     m_Metadata:

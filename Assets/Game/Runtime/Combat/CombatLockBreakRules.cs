@@ -4,18 +4,13 @@ using UnityEngine;
 
 namespace Rpg.Runtime
 {
+    // EchoWell acoustic locks. The S00 bridgehead's old Shield Parry /
+    // Blade Repel locks were retired with the three-bell cable tracker; the
+    // bridgehead now runs on S00BridgeheadTutorialRules.
     public enum CombatLockKind
     {
-        ShieldParry,
-        BladeRepel,
         WetClothMuffle,
         DecoyBellRing
-    }
-
-    public enum S00BridgeThreatKind
-    {
-        SpearThrustAtHero,
-        SapperRushCable
     }
 
     /// <summary>
@@ -116,93 +111,6 @@ namespace Rpg.Runtime
                 }
             }
             return false;
-        }
-    }
-
-    /// <summary>
-    /// Objective tracker for S00 Whitewater Crossing solo bridgehead defense:
-    /// the player holds off Spear Thrusts and Cable Sappers alone while Shen Li
-    /// cuts the pontoon cable across 3 bells. ORK 3 remains sole HP/defeat authority.
-    /// </summary>
-    public sealed class S00BridgeheadCableTracker
-    {
-        public const int RequiredBells = 3;
-
-        public int BellsCompleted { get; private set; }
-        public bool ReadyForThirdBellCollapse => BellsCompleted >= RequiredBells;
-        public S00BridgeThreatKind CurrentThreat { get; private set; }
-        public EnemyLockBar CurrentLocks { get; private set; }
-        public MomentumGauge Momentum { get; }
-
-        public S00BridgeheadCableTracker(int startingMomentum = 1)
-        {
-            Momentum = new MomentumGauge(startingMomentum);
-            BellsCompleted = 0;
-            SetThreat(S00BridgeThreatKind.SpearThrustAtHero);
-        }
-
-        public bool ResolveHeroCounter(CombatLockKind counterAction)
-        {
-            if (ReadyForThirdBellCollapse || !Enum.IsDefined(typeof(CombatLockKind), counterAction))
-                return false;
-
-            bool brokeLock = CurrentLocks.TryBreakLock(counterAction);
-            if (CurrentThreat == S00BridgeThreatKind.SpearThrustAtHero)
-            {
-                if (brokeLock)
-                    Momentum.Gain(1);
-                BellsCompleted++;
-            }
-            else
-            {
-                // Sapper rushing Shen Li's cable: repelling preserves this bell's progress;
-                // failing to repel stalls Shen Li's cut without advancing the bell.
-                if (brokeLock)
-                {
-                    Momentum.Gain(1);
-                    BellsCompleted++;
-                }
-            }
-
-            if (!ReadyForThirdBellCollapse)
-            {
-                // A failed cable defense must remain an unresolved sapper
-                // threat. Alternating to the spear anyway would let players
-                // progress all three bells while never defending Shen Li.
-                if (CurrentThreat == S00BridgeThreatKind.SpearThrustAtHero ||
-                    brokeLock)
-                {
-                    SetThreat(CurrentThreat == S00BridgeThreatKind.SpearThrustAtHero
-                        ? S00BridgeThreatKind.SapperRushCable
-                        : S00BridgeThreatKind.SpearThrustAtHero);
-                }
-            }
-            return brokeLock;
-        }
-
-        public static string DescribeThreat(S00BridgeThreatKind threat, bool zh)
-        {
-            switch (threat)
-            {
-                case S00BridgeThreatKind.SpearThrustAtHero:
-                    return zh
-                        ? "持矛小队蓄力直刺桥头 — 举盾格挡可化解重刺并稳住沈砾断缆"
-                        : "Spear squad lunges at you — Shield Parry mitigates the thrust and buys Shen Li a bell";
-                case S00BridgeThreatKind.SapperRushCable:
-                    return zh
-                        ? "敌方工兵扑向浮桥缆索 — 挥刀逼退以保住本拍断缆进度！"
-                        : "Sapper rushes the pontoon cable — Blade Repel interrupts them to keep Shen Li cutting!";
-                default:
-                    throw new ArgumentOutOfRangeException(nameof(threat));
-            }
-        }
-
-        private void SetThreat(S00BridgeThreatKind threat)
-        {
-            CurrentThreat = threat;
-            CurrentLocks = threat == S00BridgeThreatKind.SpearThrustAtHero
-                ? new EnemyLockBar(CombatLockKind.ShieldParry)
-                : new EnemyLockBar(CombatLockKind.BladeRepel);
         }
     }
 

@@ -7,8 +7,8 @@ namespace Rpg.Runtime
 {
     /// <summary>
     /// Reusable, visual-only UGUI HUD bar for rendering an active combat host's
-    /// EnemyLockBar, MomentumGauge (0..3), and S00 3-bell cable progress or
-    /// EchoWell acoustic-break status in the top safe margin.
+    /// EnemyLockBar, MomentumGauge (0..3) and EchoWell acoustic-break status
+    /// in the top safe margin.
     /// Strictly presentation-only: owns no ORK HP, damage, turn, or win state,
     /// has no GraphicRaycaster (never blocks UGUI input), and renders only
     /// host-supplied authoritative tracker state.
@@ -22,7 +22,6 @@ namespace Rpg.Runtime
         private readonly Text objectiveLabel;
         private readonly Text locksLabel;
         private readonly Text momentumLabel;
-        private S00BridgeheadCableTracker s00Tracker;
         private EchoWellAcousticBreakTracker echoWellTracker;
         private bool disposed;
 
@@ -33,29 +32,12 @@ namespace Rpg.Runtime
         public bool IsDisposed => disposed || CanvasDestroyed();
 
         public CombatLockBreakHudView(Transform parent,
-            S00BridgeheadCableTracker s00Tracker)
-            : this(parent,
-                s00Tracker ?? throw new ArgumentNullException(nameof(s00Tracker)),
-                null)
-        {
-        }
-
-        public CombatLockBreakHudView(Transform parent,
-            EchoWellAcousticBreakTracker echoWellTracker)
-            : this(parent,
-                null,
-                echoWellTracker ?? throw new ArgumentNullException(nameof(echoWellTracker)))
-        {
-        }
-
-        private CombatLockBreakHudView(
-            Transform parent,
-            S00BridgeheadCableTracker s00Tracker,
             EchoWellAcousticBreakTracker echoWellTracker)
         {
+            // Validate before creating any canvas or subscribing to locale changes.
             if (parent == null) throw new ArgumentNullException(nameof(parent));
-            this.s00Tracker = s00Tracker;
-            this.echoWellTracker = echoWellTracker;
+            this.echoWellTracker = echoWellTracker ??
+                throw new ArgumentNullException(nameof(echoWellTracker));
             latinFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
 
             // Pure visual HUD overlay (no GraphicRaycaster) so it never blocks clicks.
@@ -128,19 +110,7 @@ namespace Rpg.Runtime
             Font font = RpgUiLocalization.PresentationFont(latinFont);
             objectiveLabel.font = locksLabel.font = momentumLabel.font = font;
 
-            if (s00Tracker != null)
-            {
-                objectiveLabel.text = FormatS00Objective(s00Tracker, zh);
-                momentumLabel.text = FormatMomentum(s00Tracker.Momentum, zh);
-                locksLabel.text = FormatLockBar(s00Tracker.CurrentLocks, zh) +
-                    "  |  " + S00BridgeheadCableTracker.DescribeThreat(s00Tracker.CurrentThreat, zh);
-                borderImage.color = s00Tracker.ReadyForThirdBellCollapse
-                    ? new Color(0.42f, 0.78f, 0.56f, 0.95f)
-                    : s00Tracker.CurrentThreat == S00BridgeThreatKind.SapperRushCable
-                        ? new Color(0.92f, 0.30f, 0.24f, 0.95f)
-                        : new Color(0.76f, 0.62f, 0.38f, 0.92f);
-            }
-            else if (echoWellTracker != null)
+            if (echoWellTracker != null)
             {
                 objectiveLabel.text = FormatEchoWellObjective(echoWellTracker, zh);
                 momentumLabel.text = FormatMomentum(echoWellTracker.Momentum, zh);
@@ -159,20 +129,6 @@ namespace Rpg.Runtime
             for (int i = 0; i < MomentumGauge.MaxPoints; i++)
                 sb.Append(i < gauge.Current ? "◆" : "◇");
             sb.Append(" (").Append(gauge.Current).Append('/').Append(MomentumGauge.MaxPoints).Append(')');
-            return sb.ToString();
-        }
-
-        public static string FormatS00Objective(S00BridgeheadCableTracker tracker, bool zh)
-        {
-            if (tracker == null) return string.Empty;
-            var sb = new StringBuilder();
-            sb.Append(zh ? "沈砾断缆进度 " : "Cable Cut ");
-            for (int i = 0; i < S00BridgeheadCableTracker.RequiredBells; i++)
-                sb.Append(i < tracker.BellsCompleted ? "●" : "○");
-            sb.Append(" (").Append(tracker.BellsCompleted).Append('/')
-                .Append(S00BridgeheadCableTracker.RequiredBells).Append(')');
-            if (tracker.ReadyForThirdBellCollapse)
-                sb.Append(zh ? " · 第三声钟就绪" : " · Third Bell Ready");
             return sb.ToString();
         }
 
@@ -199,8 +155,6 @@ namespace Rpg.Runtime
             bool first = true;
             foreach (CombatLockKind kind in new[]
             {
-                CombatLockKind.ShieldParry,
-                CombatLockKind.BladeRepel,
                 CombatLockKind.WetClothMuffle,
                 CombatLockKind.DecoyBellRing
             })
@@ -219,10 +173,6 @@ namespace Rpg.Runtime
         {
             switch (kind)
             {
-                case CombatLockKind.ShieldParry:
-                    return zh ? "举盾格挡" : "Shield Parry";
-                case CombatLockKind.BladeRepel:
-                    return zh ? "挥刀逼退" : "Blade Repel";
                 case CombatLockKind.WetClothMuffle:
                     return zh ? "湿布消音" : "Wet Cloth";
                 case CombatLockKind.DecoyBellRing:
@@ -242,7 +192,6 @@ namespace Rpg.Runtime
         {
             if (disposed) return;
             disposed = true;
-            s00Tracker = null;
             echoWellTracker = null;
             RpgUiLocalization.Changed -= Refresh;
             RpgUiTheme.SafeDestroyCanvas(canvasObject);

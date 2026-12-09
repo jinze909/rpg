@@ -19,6 +19,8 @@
 
 ## 2. S00 白水渡守桥战：1 人独守 · 护缆撑过三声钟响
 
+> **已退役（2026-12-09）**：本节的三声钟护缆 / `ShieldParry`·`BladeRepel` 破锁 / 稳势规则已从代码中移除（`S00BridgeheadCableTracker`、`WhitewaterCrossingBattleHost` 及其文案）。S00 守桥战现在只有一套规则：意图预览教学战（`S00BridgeheadTutorialRules`，由 `WhitewaterDefenseEncounter` 驱动）。按[故事大纲](../narrative/STORY_OUTLINE.md)，沈砾是在稳缆而不是断缆；第三声钟响时对岸的缆已经崩断，玩家看不见是谁砍的。下文仅作历史记录。
+
 - **剧情对齐**：按白水渡序章原文（「沈砾攥紧缆索，你转身守桥」），S00 参战操作位应为**主角 1 人独守**，不再硬套 3 名无名守桥克隆人；沈砾作为桥头缆索进度方在旁配合。
 - **核心目标**：保住沈砾完成 **3 拍断缆（`0/3 -> 3/3` 三声钟响）**，撑满三声钟即触发断桥收束，而非“把持矛小队全灭”。
 - **敌方两类明牌威胁与反制**：
@@ -36,6 +38,6 @@
 
 ## 4. 工程落地与权威边界
 
-- `CombatLockBreakRules.cs` 仅负责**稳势点、敌方明牌锁条、S00 三声钟护缆进度与声井听觉破锁/脱身窗口**的纯规则状态机，**不持有任何独立 HP、伤害数值或败北判定**；所有战斗血量、回合推进与最终胜负仍严格委托给 ORK 3（`OrkPartyBridge`）。
-- 已接线（2026-12-07 核对）：`CombatLockBreakRuntimeDirector` 在 ORK 战斗期间挂上 `CombatLockBreakHudView` 与 `OrkCombatLockBreakAdapter`，白水渡守桥战走 `S00BridgeheadCableTracker`（`WhitewaterCrossingBattleHost`，主角单人守桥三声钟），声井战斗走 `EchoWellAcousticBreakTracker`。
-- 计划中、未合入（运行时重构已由 #2115 合入）：把白水渡开场做成单人教学战斗（3 个 ORK 敌人；攻击、盾、稳缆按回合逐个解锁），随后做战斗 UI 现代化。见 [AI2-STATUS](../../AI2-STATUS.md)。
+- `CombatLockBreakRules.cs` 仅负责**稳势点、敌方明牌锁条与声井听觉破锁/脱身窗口**的纯规则状态机，**不持有任何独立 HP、伤害数值或败北判定**；所有战斗血量、回合推进与最终胜负仍严格委托给 ORK 3（`OrkPartyBridge`）。
+- 已接线（2026-12-09 核对）：`CombatLockBreakRuntimeDirector` 只在声井（`EchoWellParty`）ORK 战斗期间挂上 `CombatLockBreakHudView` 与 `OrkCombatLockBreakAdapter`，走 `EchoWellAcousticBreakTracker`；白水渡战斗不再挂这套 HUD。
+- 白水渡开场单人教学战斗（3 个 ORK 敌人；攻击、盾、稳缆按回合逐个解锁）已由 #2155 合入，由 `WhitewaterDefenseEncounter` 与 `S00BridgeheadTutorial*` 负责。战斗 UI 现代化见 [AI2-STATUS](../../AI2-STATUS.md)。
