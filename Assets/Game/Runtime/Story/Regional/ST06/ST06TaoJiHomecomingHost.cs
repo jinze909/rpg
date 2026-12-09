@@ -122,9 +122,16 @@ namespace Rpg.Runtime
                 int current = getInt(M05LandingFacts.ArrivalSequenceKey);
                 return OwnsView() && current == arrival.Value;
             }
+            // Presence can disappear while the original canvas and arrival
+            // remain valid. Recheck it on both sides of the arrival callback.
+            bool HasCurrentWoodshop()
+            {
+                return OwnsView() && taoJiAtWoodshop() &&
+                    HasCurrentArrival() && taoJiAtWoodshop() && OwnsView();
+            }
             void RequireCurrent()
             {
-                if (!HasCurrentArrival())
+                if (!HasCurrentWoodshop())
                     throw new RetiredHomecoming();
             }
             int ReadCurrent(string key)
@@ -144,7 +151,7 @@ namespace Rpg.Runtime
             settling = true;
             try
             {
-                if (!taoJiAtWoodshop() || !HasCurrentArrival() ||
+                if (!HasCurrentWoodshop() ||
                     !ST06TaoJiHomecomingFacts.TryRead(ReadCurrent,
                         out ST06HomecomingRecord? existing))
                     return;
@@ -164,7 +171,7 @@ namespace Rpg.Runtime
                 if (!ST06TaoJiHomecomingFacts.TryRead(ReadCurrent,
                         out ST06HomecomingRecord? persisted) ||
                     !persisted.HasValue || !MatchesSession(persisted.Value, activeSession) ||
-                    !HasCurrentArrival())
+                    !HasCurrentWoodshop())
                     return;
 
                 view.Dispose();
@@ -176,7 +183,8 @@ namespace Rpg.Runtime
             }
             catch (RetiredHomecoming)
             {
-                // A retired Submit cannot finish a different scene's homecoming.
+                // A retired or absent Submit cannot finish the homecoming.
+                // Issued writes remain available for an identical retry.
             }
             finally
             {

@@ -332,6 +332,85 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void LeavingWoodshopDuringFactReadCannotSettleHomecoming()
+        {
+            AssertLostWoodshopStopsSettlement(false);
+        }
+
+        [Test]
+        public void LeavingWoodshopDuringChairWriteStopsConfirmation()
+        {
+            AssertLostWoodshopStopsSettlement(true);
+        }
+
+        private static void AssertLostWoodshopStopsSettlement(bool leaveDuringWrite)
+        {
+            var root = new GameObject("ST06 woodshop presence lost during settlement");
+            var values = new Dictionary<string, int>();
+            SeedM07TaoJiRescued(values);
+            Func<string, int> rawRead = Reader(values);
+            var issuedKeys = new List<string>();
+            ST06TaoJiHomecomingHost host = null;
+            bool present = true;
+            bool armed = false;
+            try
+            {
+                host = new ST06TaoJiHomecomingHost(root.transform, () => present, key =>
+                {
+                    int value = rawRead(key);
+                    if (armed && !leaveDuringWrite &&
+                        key == ST06TaoJiHomecomingFacts.ConfirmedKey)
+                    {
+                        armed = false;
+                        present = false;
+                    }
+                    return value;
+                }, (key, value) =>
+                {
+                    issuedKeys.Add(key);
+                    values[key] = value;
+                    if (armed && leaveDuringWrite &&
+                        key == ST06TaoJiHomecomingFacts.ChairResolutionKey)
+                    {
+                        armed = false;
+                        present = false;
+                    }
+                });
+                Assert.That(host.TryOpen(), Is.True);
+                var view = host.ActiveView;
+                view.TeachJointButton.onClick.Invoke();
+
+                armed = true;
+                Assert.DoesNotThrow(() => view.SettleButton.onClick.Invoke());
+                Assert.That(armed, Is.False);
+                Assert.That(present, Is.False);
+                Assert.That(issuedKeys.Count, Is.EqualTo(leaveDuringWrite ? 1 : 0));
+                if (leaveDuringWrite)
+                    Assert.That(issuedKeys[0], Is.EqualTo(ST06TaoJiHomecomingFacts.ChairResolutionKey));
+                Assert.That(rawRead(ST06TaoJiHomecomingFacts.ConfirmedKey), Is.Zero);
+                Assert.That(host.Session.IsSettled, Is.False);
+                Assert.That(host.ActiveView, Is.SameAs(view));
+                view.SettleButton.onClick.Invoke();
+                Assert.That(issuedKeys.Count, Is.EqualTo(leaveDuringWrite ? 1 : 0));
+
+                present = true;
+                view.SettleButton.onClick.Invoke();
+                Assert.That(host.IsSettled, Is.True);
+                Assert.That(host.ActiveView, Is.Null);
+                Assert.That(ST06TaoJiHomecomingFacts.TryRead(rawRead,
+                    out ST06HomecomingRecord? saved), Is.True);
+                Assert.That(saved.HasValue, Is.True);
+                Assert.That(saved.Value.ChairResolution, Is.EqualTo(ST06ChairResolution.TeachJointTogether));
+                Assert.That(saved.Value.ShouldPlaceLetterOnM16Desk, Is.False);
+            }
+            finally
+            {
+                host?.Dispose();
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
         public void DestroyedParentFailsClosedWithoutThrowingOnTryOpen()
         {
             var root = new GameObject("ST06 lifecycle destroyed parent");
