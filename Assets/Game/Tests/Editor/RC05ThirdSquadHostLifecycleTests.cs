@@ -226,13 +226,43 @@ namespace Rpg.Tests.Editor
             }
         }
 
-        [TestCase("mill-read")]
-        [TestCase("boat")]
-        [TestCase("stone")]
-        [TestCase("roster")]
-        [TestCase("testimony")]
-        [TestCase("skirmish")]
-        public void SettlementRequiresLiveProofAcrossFactCallbacks(string proof)
+        [Test]
+        public void SettlementRequiresLiveProofAcrossFactCallbacks_MillRead()
+        {
+            SettlementRequiresLiveProofAcrossFactCallbacks("mill-read");
+        }
+
+        [Test]
+        public void SettlementRequiresLiveProofAcrossFactCallbacks_Boat()
+        {
+            SettlementRequiresLiveProofAcrossFactCallbacks("boat");
+        }
+
+        [Test]
+        public void SettlementRequiresLiveProofAcrossFactCallbacks_Stone()
+        {
+            SettlementRequiresLiveProofAcrossFactCallbacks("stone");
+        }
+
+        [Test]
+        public void SettlementRequiresLiveProofAcrossFactCallbacks_Roster()
+        {
+            SettlementRequiresLiveProofAcrossFactCallbacks("roster");
+        }
+
+        [Test]
+        public void SettlementRequiresLiveProofAcrossFactCallbacks_Testimony()
+        {
+            SettlementRequiresLiveProofAcrossFactCallbacks("testimony");
+        }
+
+        [Test]
+        public void SettlementRequiresLiveProofAcrossFactCallbacks_Skirmish()
+        {
+            SettlementRequiresLiveProofAcrossFactCallbacks("skirmish");
+        }
+
+        private void SettlementRequiresLiveProofAcrossFactCallbacks(string proof)
         {
             var root = new GameObject("RC05 live proof during settlement");
             var values = new Dictionary<string, int>();
