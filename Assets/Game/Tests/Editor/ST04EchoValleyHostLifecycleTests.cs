@@ -10,7 +10,7 @@ namespace Rpg.Tests.Editor
     {
         private sealed class FakeEvidence : IST04EchoValleyWorldEvidence
         {
-            public bool AtValley => true;
+            public bool AtValley { get; set; } = true;
             public bool SangJingAndMengHuiPresent => true;
             public bool HasInspected(ST04RoadClue clue) => true;
             public bool HasEnteredVia(ST04ValleyEntry approach) => true;
@@ -173,6 +173,88 @@ namespace Rpg.Tests.Editor
                 Assert.That(host.IsCommitted, Is.True);
                 Assert.That(host.ActiveView, Is.Null);
                 Assert.That(writes, Is.GreaterThan(0));
+            }
+            finally
+            {
+                host?.Dispose();
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
+        public void LostRoadFundingDuringFactReadCannotSettleValley()
+        {
+            AssertLostRoadProofStopsSettlement(false);
+        }
+
+        [Test]
+        public void LeavingValleyDuringIntentWriteStopsRoadConfirmation()
+        {
+            AssertLostRoadProofStopsSettlement(true);
+        }
+
+        private static void AssertLostRoadProofStopsSettlement(bool leaveDuringWrite)
+        {
+            var root = new GameObject("ST04 road settlement loses proof");
+            var values = new Dictionary<string, int>();
+            var rawRead = Read(values);
+            var writes = new List<string>();
+            var world = new FakeEvidence { AllowFundedRidgeOutcome = true };
+            ST04EchoValleyHost host = null;
+            bool armed = false;
+            try
+            {
+                host = new ST04EchoValleyHost(root.transform, world, key =>
+                {
+                    int value = rawRead(key);
+                    if (armed && !leaveDuringWrite &&
+                        key == ST04EchoValleyFacts.ConfirmedKey)
+                    {
+                        armed = false;
+                        world.AllowFundedRidgeOutcome = false;
+                    }
+                    return value;
+                }, (key, value) =>
+                {
+                    writes.Add(key);
+                    values[key] = value;
+                    if (armed && leaveDuringWrite && key == ST04EchoValleyFacts.IntentKey)
+                    {
+                        armed = false;
+                        world.AtValley = false;
+                    }
+                });
+                Assert.That(host.TryOpen(), Is.True);
+                var view = host.ActiveView;
+                AdvanceToFundedRoadChoice(view);
+
+                armed = true;
+                Assert.DoesNotThrow(() => view.SecondOption.onClick.Invoke());
+                Assert.That(armed, Is.False);
+                Assert.That(writes.Count, Is.EqualTo(leaveDuringWrite ? 1 : 0));
+                Assert.That(rawRead(ST04EchoValleyFacts.ConfirmedKey), Is.Zero);
+                Assert.That(host.IsCommitted, Is.False);
+                Assert.That(host.ActiveView, Is.SameAs(view));
+                Assert.That(view.Session.Phase, Is.EqualTo(ST04EchoValleyPhase.DecideRoadAndRainWall));
+                Assert.That(view.SecondOption.IsInteractable(), Is.False);
+                if (leaveDuringWrite)
+                    Assert.That(writes[0], Is.EqualTo(ST04EchoValleyFacts.IntentKey));
+
+                world.AtValley = true;
+                world.AllowFundedRidgeOutcome = true;
+                host.RefreshView();
+                Assert.That(view.SecondOption.IsInteractable(), Is.True);
+                view.SecondOption.onClick.Invoke();
+
+                Assert.That(host.IsCommitted, Is.True);
+                Assert.That(host.ActiveView, Is.Null);
+                Assert.That(ST04EchoValleyFacts.TryRead(rawRead, out ST04EchoValleyOutcome? saved),
+                    Is.True);
+                Assert.That(saved.HasValue, Is.True);
+                Assert.That(saved.Value.Story.Resolution,
+                    Is.EqualTo(ST04RoadResolution.ReturnBeastsAndUseCostlyLongRoad));
+                Assert.That(saved.Value.Story.UsesFundedLongRoad, Is.True);
+                Assert.That(saved.Value.ShowZhonglingStoneOnM15Monument, Is.False);
             }
             finally
             {
