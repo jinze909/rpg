@@ -152,3 +152,9 @@
 - 类型与状态。PR #2269 删除了 S00 三声钟 / 锁破规则；以下只剩测试使用或只在兜底路径出现，留待后续候选。
 - 残留。① `RpgLargeMapLayouts.WhitewaterCrossingMapLayout`、`RpgLargeMapChunkRenderer.BuildForWhitewaterCrossing`、`RpgLargeMapMinimapAndBeaconHud.BuildForWhitewaterCrossing` 运行时已无调用者；② `RpgPixelArtManifest.bladeRepelTrailFrames` 及 `S00PlayerParry` 等精灵只被清单引用，删字段需连同 asset 与精灵来源；③ `BattleClashVfxDirector.FormatContextSubtitle` 对推断为白水渡的兜底战斗仍显示 "HOLD UNTIL THE THIRD BELL" 副标题，需叙事确认后处理。
 - 证据缺口。非声井、非白水渡的单人兜底 ORK 战斗不再显示旧三声钟 HUD；这条可见变化没有对应截图，记为未运行。
+
+## S00-FX-001 · S00 教学战斗特效的已知限制（2026-12-09）
+
+- 类型与状态。PR #2270 把暴击星爆、格挡火花、破甲碎裂、重击预警接到教学战斗；以下为已知限制，未修。
+- 限制。① 破甲与格挡火花是单实例：第 8 回合起三名矛兵同回合都刺击时，举盾会连续触发三次，前两次破甲被打断，只看得清最后一名。最优 7 回合路线不会遇到。② 破甲锚在矛兵静止位置，冲刺回退的约 0.3 秒内碎片与人影错位。③ 特效用默认精灵材质，可能被白水渡的蓝色夜光压暗。
+- 证据。三张 `s00-tutorial-fx-*-en` 截图逐张检查；日志里出现 `RPG_S00_FX_CAPTURE_MISSED` 表示该张因长帧未截到，不算通过。
