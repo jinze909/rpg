@@ -19,10 +19,11 @@ namespace Rpg.Runtime
         private const float NarrowPortraitAspect = 0.60f;
         private const int DesktopStatusFontSize = 13;
         private const int PortraitStatusFontSize = 23;
+        private const float PortraitStatusLineSpacing = 0.75f;
         private static readonly Vector2 DesktopStatusPosition = new Vector2(230f, 228f);
         private static readonly Vector2 DesktopStatusSize = new Vector2(420f, 40f);
         // Keep the original right edge. Grow into unused header space, not the sea.
-        private static readonly Vector2 PortraitStatusPosition = new Vector2(140f, 230f);
+        private static readonly Vector2 PortraitStatusPosition = new Vector2(140f, 229.5f);
         private static readonly Vector2 PortraitStatusSize = new Vector2(600f, 56f);
 
         private static readonly Color FogBackdropColor = new Color(0.04f, 0.07f, 0.09f, 0.98f);
@@ -172,6 +173,7 @@ namespace Rpg.Runtime
             // The two status lines are given a larger measured box in portrait;
             // do not shrink the numbers silently back to the desktop minimum.
             statusText.resizeTextForBestFit = !portrait;
+            statusText.lineSpacing = portrait ? PortraitStatusLineSpacing : 1f;
             statusText.rectTransform.anchoredPosition = portrait ? PortraitStatusPosition : DesktopStatusPosition;
             statusText.rectTransform.sizeDelta = portrait ? PortraitStatusSize : DesktopStatusSize;
         }

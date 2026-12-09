@@ -110,12 +110,63 @@ namespace Rpg.Tests.Editor
                 Assert.That(scroll.viewport.anchorMax.y, Is.LessThan(tabs.anchorMin.y));
                 Assert.That(((RectTransform)firstRow.Find("ActionButton")).rect.width, Is.EqualTo(64f).Within(0.1f));
 
+                var track = panelRect.Find("RowScrollTrack") as RectTransform;
+                Assert.That(track, Is.Not.Null, "The clipped rows need a visible scroll cue in portrait.");
+                var thumb = (RectTransform)track.Find("Thumb");
+                Assert.That(track.GetComponent<Image>().raycastTarget, Is.False);
+                Assert.That(thumb.GetComponent<Image>().raycastTarget, Is.False);
+                scroll.verticalNormalizedPosition = 1f;
+                Canvas.ForceUpdateCanvases();
+                Assert.That(track.gameObject.activeInHierarchy, Is.True);
+                var gutter = RectTransformUtility.CalculateRelativeRectTransformBounds(panelRect, track);
+                var viewport = RectTransformUtility.CalculateRelativeRectTransformBounds(panelRect, scroll.viewport);
+                Assert.That(gutter.min.x, Is.GreaterThan(viewport.max.x));
+                Assert.That(gutter.max.x, Is.LessThan(panelRect.rect.xMax));
+                Assert.That(thumb.anchorMax.y, Is.EqualTo(1f).Within(0.002f));
+                Assert.That(thumb.anchorMin.y, Is.GreaterThan(0f));
                 SaveJournalPortrait(camera, portrait, panelRect);
+
+                scroll.verticalNormalizedPosition = 0f;
+                Canvas.ForceUpdateCanvases();
+                Assert.That(thumb.anchorMin.y, Is.EqualTo(0f).Within(0.002f));
+                Assert.That(thumb.anchorMax.y, Is.LessThan(1f));
+                SaveJournalPortrait(camera, portrait, panelRect, "world-journal-portrait-bottom-320x800.png");
+
+                scroll.verticalNormalizedPosition = 1f;
                 camera.targetTexture = desktop;
                 Canvas.ForceUpdateCanvases();
                 Assert.That(panelRect.rect.width, Is.EqualTo(640f).Within(0.1f));
                 Assert.That(panel.CurrentTab, Is.EqualTo(RpgQuestJournalTab.FastTravelBeacons));
                 Assert.That(scroll.content.GetChild(0), Is.SameAs(firstRow));
+                camera.targetTexture = portrait;
+                Canvas.ForceUpdateCanvases();
+                tabs.Find("Tab_CompletedQuests").GetComponent<Button>().onClick.Invoke();
+                // Capture the first frame immediately after the user's action; no
+                // test-side canvas or layout force until the settled reference.
+                Color32[] emptyFirst = SaveJournalPortrait(camera, portrait, panelRect,
+                    "world-journal-portrait-empty-first-render-320x800.png", readPixelProof: true);
+                Assert.That(panel.CurrentTab, Is.EqualTo(RpgQuestJournalTab.CompletedQuests));
+                Assert.That(panel.DisplayedRowCount, Is.Zero);
+                Assert.That(track.gameObject.activeInHierarchy, Is.False, "An empty tab cannot be scrolled.");
+                AssertGutterInk(camera, portrait, track, emptyFirst, false);
+                Canvas.ForceUpdateCanvases();
+                Color32[] emptySettled = SaveJournalPortrait(camera, portrait, panelRect,
+                    "world-journal-portrait-empty-320x800.png", readPixelProof: true);
+                if (emptyFirst != null)
+                    CollectionAssert.AreEqual(emptySettled, emptyFirst, "The empty tab must be right on its first frame.");
+
+                Assert.That(panel.Hide(), Is.True);
+                Assert.That(panel.Show(RpgQuestJournalTab.FastTravelBeacons), Is.True);
+                Color32[] reopenedFirst = SaveJournalPortrait(camera, portrait, panelRect,
+                    "world-journal-portrait-reopen-first-render-320x800.png", readPixelProof: true);
+                Assert.That(scroll.content.rect.height, Is.GreaterThan(scroll.viewport.rect.height));
+                Assert.That(track.gameObject.activeInHierarchy, Is.True, "The reopened list overflows immediately.");
+                AssertGutterInk(camera, portrait, track, reopenedFirst, true);
+                Canvas.ForceUpdateCanvases();
+                Color32[] reopenedSettled = SaveJournalPortrait(camera, portrait, panelRect,
+                    "world-journal-portrait-reopen-settled-320x800.png", readPixelProof: true);
+                if (reopenedFirst != null)
+                    CollectionAssert.AreEqual(reopenedSettled, reopenedFirst, "Reopening must render the final cue immediately.");
             }
             finally
             {
@@ -128,10 +179,41 @@ namespace Rpg.Tests.Editor
             }
         }
 
-        private static void SaveJournalPortrait(Camera camera, RenderTexture portrait, RectTransform panel)
+        private static void AssertGutterInk(Camera camera, RenderTexture portrait, RectTransform track,
+            Color32[] pixels, bool expected)
+        {
+            if (pixels == null)
+                return;
+
+            var bounds = new Vector3[4];
+            track.GetWorldCorners(bounds);
+            Vector3 min = camera.WorldToViewportPoint(bounds[0]);
+            Vector3 max = camera.WorldToViewportPoint(bounds[2]);
+            int xMin = Mathf.Max(0, Mathf.CeilToInt(min.x * portrait.width));
+            int xMax = Mathf.Min(portrait.width, Mathf.FloorToInt(max.x * portrait.width));
+            int yMin = Mathf.Max(0, Mathf.CeilToInt(min.y * portrait.height));
+            int yMax = Mathf.Min(portrait.height, Mathf.FloorToInt(max.y * portrait.height));
+            Assert.That(xMax - xMin, Is.GreaterThan(0), "Sample the rendered cue's actual gutter.");
+            Assert.That(yMax - yMin, Is.GreaterThan(0));
+            int gold = 0;
+            for (int iy = yMin; iy < yMax; iy++)
+            for (int ix = xMin; ix < xMax; ix++)
+            {
+                Color32 pixel = pixels[iy * portrait.width + ix];
+                if (pixel.r >= 140 && pixel.r >= pixel.g + 12 && pixel.g >= pixel.b + 25)
+                    gold++;
+            }
+            if (expected)
+                Assert.That(gold, Is.GreaterThan(0), "The first frame must draw the gold thumb.");
+            else
+                Assert.That(gold, Is.Zero, "The empty tab's first frame must not draw the stale thumb.");
+        }
+
+        private static Color32[] SaveJournalPortrait(Camera camera, RenderTexture portrait, RectTransform panel,
+            string fileName = "world-journal-portrait-320x800.png", bool readPixelProof = false)
         {
             if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null)
-                return;
+                return null;
             camera.clearFlags = CameraClearFlags.SolidColor;
             camera.backgroundColor = Color.black;
             camera.orthographic = true;
@@ -157,8 +239,9 @@ namespace Rpg.Tests.Editor
                     "The portrait evidence must contain the live journal, not a black render target.");
                 const string folder = "artifacts/p0/story";
                 System.IO.Directory.CreateDirectory(folder);
-                System.IO.File.WriteAllBytes(System.IO.Path.Combine(folder, "world-journal-portrait-320x800.png"),
+                System.IO.File.WriteAllBytes(System.IO.Path.Combine(folder, fileName),
                     pixels.EncodeToPNG());
+                return readPixelProof ? pixels.GetPixels32() : null;
             }
             finally
             {

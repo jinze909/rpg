@@ -159,26 +159,51 @@ namespace Rpg.Runtime
                 pendingResolution = choice;
             }
 
-            bool abandoned = false;
-            void WriteWhileCurrent(string key, int value)
+            // World evidence can change without replacing the canvas. Keep
+            // the selected road tied to the actual funded/arranged outcome
+            // throughout the save, including the final confirmation.
+            void RequireCurrent()
             {
-                if (!IsCurrentSubmission(expectedView, expectedSession))
-                {
-                    abandoned = true;
-                    return;
-                }
-                write(key, value);
+                if (!IsCurrentSubmission(expectedView, expectedSession) ||
+                    !CanChooseRoad(choice) ||
+                    !IsCurrentSubmission(expectedView, expectedSession))
+                    throw new AbandonedRoadException();
             }
 
-            // Preserve interrupted-write retry semantics while preventing a
-            // retired submission from writing or closing a replacement view.
-            if (!expectedSession.TryCommit(read, WriteWhileCurrent) || abandoned ||
-                !IsCurrentSubmission(expectedView, expectedSession))
+            int ReadWhileCurrent(string key)
+            {
+                RequireCurrent();
+                int value = read(key);
+                RequireCurrent();
+                return value;
+            }
+
+            void WriteWhileCurrent(string key, int value)
+            {
+                RequireCurrent();
+                write(key, value);
+                RequireCurrent();
+            }
+
+            try
+            {
+                RequireCurrent();
+                if (!expectedSession.TryCommit(ReadWhileCurrent, WriteWhileCurrent) ||
+                    !IsCurrentSubmission(expectedView, expectedSession))
+                    return;
+            }
+            catch (AbandonedRoadException)
+            {
+                // Preserve any issued intent for an identical retry; do not
+                // undo storage callbacks that have already completed.
                 return;
+            }
 
             expectedView.Dispose();
             activeView = null;
         }
+
+        private sealed class AbandonedRoadException : Exception { }
 
         public void RefreshView()
         {

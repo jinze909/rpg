@@ -41,6 +41,9 @@ namespace Rpg.Runtime
         public const int OnLocationMinTextSize = 14;
         /// <summary>Body text size on location, in both languages.</summary>
         public const int OnLocationTextSize = 17;
+        public const int OnLocationPortraitTextSize = 24;
+        private const float NarrowPortraitAspect = 0.60f;
+        private int onLocationBodySize = OnLocationTextSize;
 
         public M02HarborDesk Desk => desk;
         public Text Dialogue => dialogue;
@@ -160,6 +163,20 @@ namespace Rpg.Runtime
             if (float.IsNaN(aspect) || float.IsInfinity(aspect) || aspect <= 0f)
                 return;
             RpgUiTheme.ApplyViewportAspectScale(authoredView, aspect);
+            if (!OnLocation)
+                return;
+            int bodySize = aspect <= NarrowPortraitAspect
+                ? OnLocationPortraitTextSize : OnLocationTextSize;
+            if (bodySize == onLocationBodySize)
+                return;
+
+            onLocationBodySize = bodySize;
+            dialogue.fontSize = dialogue.resizeTextMaxSize = bodySize;
+            // Keep the same source rect and reading anchor; only the real page reflows.
+            pager.Sync();
+            RefreshVisibleChoiceColumn();
+            if (!delivered)
+                RpgInputAdapter.KeepDialogFocus(canvasObject.transform, PreferredFocusTarget);
         }
 
         public void Refresh()
@@ -298,7 +315,7 @@ namespace Rpg.Runtime
         {
             if (portraitFrame != null)
                 portraitFrame.gameObject.SetActive(stageIcon != null && stageIcon.gameObject.activeSelf);
-            dialogue.resizeTextMaxSize = OnLocationTextSize;
+            dialogue.fontSize = dialogue.resizeTextMaxSize = onLocationBodySize;
             if (desk.LastAction.HasValue)
                 dialogue.text = M02HarborDeskDialogue.Result(desk.LastAction.Value, chinese);
         }

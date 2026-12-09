@@ -315,6 +315,7 @@ namespace Rpg.Tests.Editor
             view.LayoutForViewportAspect(320f / 800f);
             Assert.That(status.fontSize, Is.EqualTo(23));
             Assert.That(status.resizeTextForBestFit, Is.False);
+            Assert.That(status.lineSpacing, Is.EqualTo(0.75f));
             Assert.That(status.text, Is.EqualTo(exactStatus));
             Assert.That(status.alignment, Is.EqualTo(TextAnchor.MiddleRight));
             Assert.That(status.raycastTarget, Is.False);
@@ -340,11 +341,14 @@ namespace Rpg.Tests.Editor
             foreach (string line in lines)
                 Assert.That(measure.GetPreferredWidth(line, settings), Is.LessThan(size.x),
                     "Every label and value must fit on its original line without truncation.");
-            Assert.That(measure.GetPreferredHeight(exactStatus, settings), Is.LessThanOrEqualTo(size.y));
+            Assert.That(measure.GetPreferredHeight(exactStatus, settings), Is.LessThanOrEqualTo(size.y),
+                "Both lines have to fit without reducing the portrait font size.");
             float headingRight = headingRect.anchoredPosition.x + headingRect.rect.xMin + heading.preferredWidth;
             Assert.That(statusRect.anchoredPosition.x + statusRect.rect.xMin, Is.GreaterThan(headingRight));
             Assert.That(statusRect.anchoredPosition.y + statusRect.rect.yMin,
                 Is.GreaterThan(sea.anchoredPosition.y + sea.rect.yMax + 2f));
+            Assert.That(statusRect.anchoredPosition.y + statusRect.rect.yMax,
+                Is.LessThanOrEqualTo(RpgUiTheme.ReferenceHeight * 0.5f - 12.5f));
             EchoWellSmokeHost.CaptureOverlayCanvasAt(canvas,
                 "m04-fog-status-320x800-readable-" + state, 320, 800);
 
@@ -361,6 +365,7 @@ namespace Rpg.Tests.Editor
             Assert.That(status.fontSize, Is.EqualTo(13));
             Assert.That(status.resizeTextMaxSize, Is.EqualTo(13));
             Assert.That(status.resizeTextForBestFit, Is.True);
+            Assert.That(status.lineSpacing, Is.EqualTo(1f));
             Assert.That(status.rectTransform.anchoredPosition, Is.EqualTo(new Vector2(230f, 228f)));
             Assert.That(status.rectTransform.sizeDelta, Is.EqualTo(new Vector2(420f, 40f)));
         }
