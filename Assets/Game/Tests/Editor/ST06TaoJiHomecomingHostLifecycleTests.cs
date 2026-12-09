@@ -200,6 +200,138 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void SettlementArrivalReadCanDisposeHostWithoutThrowingOrWriting()
+        {
+            var root = new GameObject("ST06 retired during settlement arrival read");
+            var values = new Dictionary<string, int>();
+            SeedM07TaoJiRescued(values);
+            Func<string, int> rawRead = Reader(values);
+            ST06TaoJiHomecomingHost host = null;
+            bool armed = false;
+            int writes = 0;
+            try
+            {
+                host = new ST06TaoJiHomecomingHost(root.transform, () => true, key =>
+                {
+                    int value = rawRead(key);
+                    if (armed && key == M05LandingFacts.ArrivalSequenceKey)
+                    {
+                        armed = false;
+                        host.Dispose();
+                    }
+                    return value;
+                }, (key, value) => { writes++; values[key] = value; });
+                Assert.That(host.TryOpen(), Is.True);
+                var retired = host.ActiveView;
+                retired.TeachJointButton.onClick.Invoke();
+
+                armed = true;
+                Assert.DoesNotThrow(() => retired.SettleButton.onClick.Invoke());
+                Assert.That(armed, Is.False);
+                Assert.That(host.IsDisposed, Is.True);
+                Assert.That(host.ActiveView, Is.Null);
+                Assert.That(writes, Is.Zero);
+                Assert.That(rawRead(ST06TaoJiHomecomingFacts.ConfirmedKey), Is.Zero);
+            }
+            finally
+            {
+                host?.Dispose();
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
+        public void SettlementFactReadCannotWriteOrCloseAReplacementHomecoming()
+        {
+            var root = new GameObject("ST06 replacement during settlement fact read");
+            var values = new Dictionary<string, int>();
+            SeedM07TaoJiRescued(values);
+            Func<string, int> rawRead = Reader(values);
+            ST06TaoJiHomecomingHost host = null;
+            ST06TaoJiHomecomingView retired = null;
+            ST06TaoJiHomecomingView replacement = null;
+            bool armed = false;
+            int writes = 0;
+            try
+            {
+                host = new ST06TaoJiHomecomingHost(root.transform, () => true, key =>
+                {
+                    int value = rawRead(key);
+                    if (armed && key == ST06TaoJiHomecomingFacts.ConfirmedKey)
+                    {
+                        armed = false;
+                        retired.Dispose();
+                        Assert.That(host.TryOpen(), Is.True);
+                        replacement = host.ActiveView;
+                        replacement.TaoJiExplainsButton.onClick.Invoke();
+                    }
+                    return value;
+                }, (key, value) => { writes++; values[key] = value; });
+                Assert.That(host.TryOpen(), Is.True);
+                retired = host.ActiveView;
+                retired.TeachJointButton.onClick.Invoke();
+
+                armed = true;
+                Assert.DoesNotThrow(() => retired.SettleButton.onClick.Invoke());
+                Assert.That(armed, Is.False);
+                Assert.That(replacement, Is.Not.Null.And.Not.SameAs(retired));
+                Assert.That(host.ActiveView, Is.SameAs(replacement));
+                Assert.That(replacement.IsDisposed, Is.False);
+                Assert.That(writes, Is.Zero);
+                Assert.That(rawRead(ST06TaoJiHomecomingFacts.ConfirmedKey), Is.Zero);
+
+                replacement.SettleButton.onClick.Invoke();
+                Assert.That(host.ActiveView, Is.Null);
+                Assert.That(host.IsSettled, Is.True);
+                Assert.That(rawRead(ST06TaoJiHomecomingFacts.ChairResolutionKey),
+                    Is.EqualTo((int)ST06ChairResolution.TaoJiExplainsHerself));
+            }
+            finally
+            {
+                host?.Dispose();
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
+        public void SettlementStopsLaterWritesWhenTheFirstWriteChangesArrival()
+        {
+            var root = new GameObject("ST06 arrival changes inside settlement write");
+            var values = new Dictionary<string, int>();
+            SeedM07TaoJiRescued(values);
+            Func<string, int> rawRead = Reader(values);
+            var issuedKeys = new List<string>();
+            ST06TaoJiHomecomingHost host = null;
+            try
+            {
+                host = new ST06TaoJiHomecomingHost(root.transform, () => true, rawRead, (key, value) =>
+                {
+                    issuedKeys.Add(key);
+                    values[key] = value;
+                    if (issuedKeys.Count == 1)
+                        values[M05LandingFacts.ArrivalSequenceKey] =
+                            rawRead(M05LandingFacts.ArrivalSequenceKey) + 1;
+                });
+                Assert.That(host.TryOpen(), Is.True);
+                var view = host.ActiveView;
+                view.TeachJointButton.onClick.Invoke();
+
+                Assert.DoesNotThrow(() => view.SettleButton.onClick.Invoke());
+                Assert.That(issuedKeys, Is.EqualTo(new[] { ST06TaoJiHomecomingFacts.ChairResolutionKey }));
+                Assert.That(rawRead(ST06TaoJiHomecomingFacts.ConfirmedKey), Is.Zero);
+                Assert.That(host.Session.IsSettled, Is.False);
+                Assert.That(host.ActiveView, Is.SameAs(view));
+                view.SettleButton.onClick.Invoke();
+                Assert.That(issuedKeys.Count, Is.EqualTo(1), "The stale view cannot retry.");
+            }
+            finally
+            {
+                host?.Dispose();
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
         public void DestroyedParentFailsClosedWithoutThrowingOnTryOpen()
         {
             var root = new GameObject("ST06 lifecycle destroyed parent");
