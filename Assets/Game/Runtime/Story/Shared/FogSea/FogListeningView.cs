@@ -61,6 +61,7 @@ namespace Rpg.Runtime
         private readonly Action<FogListeningSession> onFinished;
         private FogResolution? lastResolution;
         private bool delivered;
+        private bool narrowPortrait;
         private bool disposed;
 
         public FogListeningSession Session => session;
@@ -166,6 +167,11 @@ namespace Rpg.Runtime
             RpgUiTheme.ApplyViewportAspectScale(authored, aspect);
 
             bool portrait = aspect <= NarrowPortraitAspect;
+            if (narrowPortrait != portrait)
+            {
+                narrowPortrait = portrait;
+                LayoutCompletionControls();
+            }
             int fontSize = portrait ? PortraitStatusFontSize : DesktopStatusFontSize;
             if (statusText.fontSize == fontSize)
                 return;
@@ -176,6 +182,33 @@ namespace Rpg.Runtime
             statusText.lineSpacing = portrait ? PortraitStatusLineSpacing : 1f;
             statusText.rectTransform.anchoredPosition = portrait ? PortraitStatusPosition : DesktopStatusPosition;
             statusText.rectTransform.sizeDelta = portrait ? PortraitStatusSize : DesktopStatusSize;
+        }
+
+        private void LayoutCompletionControls()
+        {
+            // The strip between the cue and the first helm row is only 71
+            // authored units. Move the already disabled rows together so the
+            // completion target can grow without covering the sea or feedback.
+            bool taller = narrowPortrait && session.IsComplete;
+            var target = (RectTransform)continueButton.transform;
+            target.anchoredPosition = new Vector2(330f, taller ? -115f : -102f);
+            target.sizeDelta = new Vector2(200f, taller ? 84f : 44f);
+            SetHelmRow(portButton, holdButton, starboardButton, taller ? -182f : -162f);
+            SetHelmRow(focusButton, slowButton, signalButton, taller ? -232f : -212f);
+        }
+
+        private static void SetHelmRow(Button left, Button middle, Button right, float y)
+        {
+            SetButtonY(left, y);
+            SetButtonY(middle, y);
+            SetButtonY(right, y);
+        }
+
+        private static void SetButtonY(Button button, float y)
+        {
+            var rect = (RectTransform)button.transform;
+            if (rect.anchoredPosition.y != y)
+                rect.anchoredPosition = new Vector2(rect.anchoredPosition.x, y);
         }
 
         public void Refresh()
@@ -227,6 +260,7 @@ namespace Rpg.Runtime
             // together. Completion cannot replay a prior heard cue.
             continueButton.gameObject.SetActive(session.IsComplete);
             continueButton.interactable = !delivered && session.IsComplete;
+            LayoutCompletionControls();
 
             if (!delivered)
             {
