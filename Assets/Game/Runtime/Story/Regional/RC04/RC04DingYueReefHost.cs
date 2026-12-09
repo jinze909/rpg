@@ -25,6 +25,7 @@ namespace Rpg.Runtime
         private bool approachConfirmed;
         private bool disposed;
         private bool settling;
+        private bool approaching;
 
         public RC04DingYueReefSession Session => session;
         public RC04ReefListeningView ActiveListeningView =>
@@ -55,6 +56,9 @@ namespace Rpg.Runtime
 
         public bool TryOpenListening()
         {
+            if (approaching || settling)
+                return false;
+
             if (listeningView != null && listeningView.IsDisposed)
             {
                 listeningView.Dispose();
@@ -96,25 +100,86 @@ namespace Rpg.Runtime
 
         private bool HandleApproachRequested(RC04DingYueReefSession activeSession)
         {
-            if (disposed || parent == null || listeningView == null || listeningView.IsDisposed ||
-                activeSession != session || session == null ||
-                !session.TidalWindowLocated || session.IsResolved ||
-                !canApproachReef() ||
-                !openedArrivalSequence.HasValue ||
-                getInt(M05LandingFacts.ArrivalSequenceKey) != openedArrivalSequence.Value)
+            var expectedView = listeningView;
+            var expectedSession = session;
+            int? expectedArrival = openedArrivalSequence;
+
+            bool OwnsApproach() =>
+                !disposed && parent != null && expectedView != null &&
+                !expectedView.IsDisposed && ReferenceEquals(listeningView, expectedView) &&
+                expectedSession != null && ReferenceEquals(session, expectedSession) &&
+                ReferenceEquals(activeSession, expectedSession) &&
+                expectedSession.TidalWindowLocated && !expectedSession.IsResolved &&
+                expectedArrival.HasValue && openedArrivalSequence == expectedArrival &&
+                resolutionView == null;
+
+            if (approaching || settling || !OwnsApproach())
                 return false;
 
-            if (!M08FirstWorldNoticeFacts.TryCaseAvailable(
-                    RosterCaseNumber, getInt, out bool available) ||
-                !available)
-                return false;
+            approaching = true;
+            try
+            {
+                void RequireArrival()
+                {
+                    if (!OwnsApproach() ||
+                        getInt(M05LandingFacts.ArrivalSequenceKey) != expectedArrival.Value ||
+                        !OwnsApproach())
+                        throw new AbandonedReefException();
+                }
 
-            approachConfirmed = true;
-            listeningView.Dispose();
-            listeningView = null;
-            resolutionView = new RC04ReefResolutionView(
-                parent, session, verifiedSceneConditions, HandleResolutionRequested);
-            return true;
+                void RequireApproach()
+                {
+                    RequireArrival();
+                    if (!canApproachReef())
+                        throw new AbandonedReefException();
+                    RequireArrival();
+                }
+
+                int ReadWhileApproaching(string key)
+                {
+                    RequireArrival();
+                    int value = getInt(key);
+                    RequireArrival();
+                    return value;
+                }
+
+                RequireApproach();
+                if (!M08FirstWorldNoticeFacts.TryCaseAvailable(
+                        RosterCaseNumber, ReadWhileApproaching, out bool available) ||
+                    !available)
+                    return false;
+
+                RequireApproach();
+                // Keep the original listening view until construction and
+                // its scene-evidence callbacks have finished successfully.
+                var next = new RC04ReefResolutionView(
+                    parent, expectedSession, verifiedSceneConditions, HandleResolutionRequested);
+                try
+                {
+                    RequireApproach();
+                    if (next.IsDisposed)
+                        throw new AbandonedReefException();
+                }
+                catch
+                {
+                    next.Dispose();
+                    throw;
+                }
+
+                expectedView.Dispose();
+                listeningView = null;
+                resolutionView = next;
+                approachConfirmed = true;
+                return true;
+            }
+            catch (AbandonedReefException)
+            {
+                return false;
+            }
+            finally
+            {
+                approaching = false;
+            }
         }
 
         private bool HandleResolutionRequested(RC04Resolution resolution)

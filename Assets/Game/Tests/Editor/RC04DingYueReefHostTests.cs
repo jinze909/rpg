@@ -167,6 +167,103 @@ namespace Rpg.Tests.Editor
             }
         }
 
+        [TestCase("dispose")]
+        [TestCase("arrival")]
+        [TestCase("window")]
+        [TestCase("retire")]
+        public void ApproachHandoffRejectsLostOwnershipOrTideWindow(string interruption)
+        {
+            var root = new GameObject("RC04 interrupted approach");
+            var values = new Dictionary<string, int>();
+            SeedM08RosterCasesAvailable(values);
+            var raw = Reader(values);
+            bool armed = false;
+            bool interrupted = false;
+            bool boatReady = true;
+            int writes = 0;
+            RC04DingYueReefHost host = null;
+            RC04ReefListeningView original = null;
+            try
+            {
+                host = new RC04DingYueReefHost(root.transform, () =>
+                {
+                    if (armed && !interrupted && interruption == "dispose")
+                    {
+                        interrupted = true;
+                        host.Dispose();
+                    }
+                    return boatReady;
+                }, _ => true, key =>
+                {
+                    int value = raw(key);
+                    if (armed && !interrupted && interruption != "dispose" &&
+                        key != M05LandingFacts.ArrivalSequenceKey)
+                    {
+                        interrupted = true;
+                        if (interruption == "arrival")
+                            values[M05LandingFacts.ArrivalSequenceKey] =
+                                raw(M05LandingFacts.ArrivalSequenceKey) + 1;
+                        else if (interruption == "window")
+                            boatReady = false;
+                        else
+                            original.Dispose();
+                    }
+                    return value;
+                }, (key, value) => { writes++; values[key] = value; });
+
+                Assert.That(host.TryOpenListening(), Is.True);
+                original = host.ActiveListeningView;
+                for (int i = 0; i < 3; i++)
+                    original.SlowEchoButton.onClick.Invoke();
+
+                Assert.That(host.Session.TidalWindowLocated, Is.True);
+                armed = true;
+                Assert.DoesNotThrow(() => original.ApproachButton.onClick.Invoke());
+                Assert.That(interrupted, Is.True);
+                Assert.That(host.ApproachConfirmed, Is.False);
+                Assert.That(host.ActiveResolutionView, Is.Null);
+                Assert.That(writes, Is.Zero);
+
+                if (interruption == "dispose")
+                {
+                    Assert.That(host.IsDisposed, Is.True);
+                    Assert.That(host.ActiveListeningView, Is.Null);
+                }
+                else if (interruption == "retire")
+                {
+                    Assert.That(host.ActiveListeningView, Is.Null);
+                    Assert.That(host.TryOpenListening(), Is.True);
+                    Assert.That(host.ActiveListeningView, Is.Not.SameAs(original));
+                    Assert.That(host.Session.TidalWindowLocated, Is.True);
+                    host.ActiveListeningView.ApproachButton.onClick.Invoke();
+                    Assert.That(host.ActiveResolutionView, Is.Not.Null);
+                }
+                else if (interruption == "arrival")
+                {
+                    Assert.That(host.ActiveListeningView, Is.SameAs(original));
+                    original.ApproachButton.onClick.Invoke();
+                    Assert.That(host.ActiveResolutionView, Is.Null);
+                    original.Dispose();
+                    Assert.That(host.TryOpenListening(), Is.True);
+                    Assert.That(host.Session.CompletedListeningRounds, Is.Zero);
+                }
+                else
+                {
+                    Assert.That(host.ActiveListeningView, Is.SameAs(original));
+                    boatReady = true;
+                    original.ApproachButton.onClick.Invoke();
+                    Assert.That(host.ApproachConfirmed, Is.True);
+                    Assert.That(host.ActiveResolutionView, Is.Not.Null);
+                }
+                Assert.That(writes, Is.Zero);
+            }
+            finally
+            {
+                host?.Dispose();
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
         [Test]
         public void EndToEndDecoyAmbushPersistsOnceAndBlocksReopen()
         {
