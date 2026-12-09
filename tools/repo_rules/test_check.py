@@ -205,6 +205,8 @@ class TextRules(Repo):
         self.assertEqual(check.check_doc_refs(), [".github/scripts/job.py".join(["docrefs: ", ":1 cites missing production/gone.md"])])
         self.write(".github/scripts/job.py", "# ../docs/kept.md docs/kept.md.bak Assets/docs/x.md ./production/gone.md.\n")
         self.assertEqual(check.check_doc_refs(), ["docrefs: .github/scripts/job.py:1 cites missing production/gone.md"])
+        self.write("production/ci/run.sh", "# see docs/gone.md\n")
+        self.assertIn("docrefs: production/ci/run.sh:1 cites missing docs/gone.md", check.check_doc_refs())
 
     def test_links_and_cjk_anchors(self):
         self.write("docs/a.md", "## 合入 dev 的方式（2026-12-07）\n## Repeat\n## Repeat\n")

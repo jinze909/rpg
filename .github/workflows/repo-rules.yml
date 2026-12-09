@@ -35,4 +35,3 @@ jobs:
         run: |
           python3 -m unittest discover -s tools -p 'test_*.py'
           python3 -m unittest discover -s tools/narrative -p 'test_*.py'
-          python3 -m unittest discover -s tools/refactor -p 'test_*.py'

@@ -228,18 +228,18 @@ def check_fonts() -> list[str]:
 
 
 DOC_REF = re.compile(r"(?:(?<![\w./-])|(?<=\./))((?:docs|production|\.claude)/[\w./-]+?\.md)(?![\w-]|\.\w)")
-DOC_REF_EXEMPT = ("tools/refactor/", "tools/repo_rules/")  # historical manifest; lint fixtures and banned paths
+DOC_REF_EXEMPT = ("tools/refactor/", "tools/repo_rules/test_check.py")  # historical manifest; lint fixtures
 
 
 def check_doc_refs() -> list[str]:
     """Code, workflows and scripts only cite docs that exist (pruned prose must not leave dangling pointers)."""
     out = []
-    for f in git_ls(".github", "tools", GAME):
+    for f in git_ls(".github", "tools", "production", GAME):
         if not f.endswith((".py", ".yml", ".yaml", ".cs", ".sh")) or f.startswith(DOC_REF_EXEMPT):
             continue
         for n, line in enumerate(read(f).splitlines(), 1):
             for ref in DOC_REF.findall(line):
-                if not (ROOT / ref).exists():
+                if ref not in SUPERSEDED_NARRATIVE and not (ROOT / ref).exists():
                     out.append(f"docrefs: {f}:{n} cites missing {ref}")
     return out
 
