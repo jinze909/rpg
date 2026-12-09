@@ -67,6 +67,8 @@ jobs:
         id: supersede
         if: github.event_name == 'push' && github.ref == 'refs/heads/codex/dev'
         continue-on-error: true
+        # A stuck API call fails only this step; Unity then runs as usual.
+        timeout-minutes: 10
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python3 tools/supersede_dev_run.py
@@ -74,6 +76,8 @@ jobs:
         id: probe
         if: steps.supersede.outputs.superseded != 'true'
         continue-on-error: true
+        # A stuck download fails only this step; Unity then runs as usual.
+        timeout-minutes: 15
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REQUESTED_MODE: ${{ inputs.mode || '' }}

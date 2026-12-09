@@ -28,11 +28,14 @@ CONTEXT_NAME = "unity-reuse-context"
 # Generous ceilings: they only stop runaway downloads. The EditMode result XML
 # passed 4 MB once the suite grew past 3,000 tests (Run 48266248825), which
 # silently disabled every reuse; keep these far above real evidence sizes.
+# Members are read into memory; a runaway artifact can only fail this step
+# (or hit its step timeout), after which the workflow simply runs Unity.
 MAX_ARCHIVE = 8 * 1024 * 1024 * 1024
 MAX_MEMBER = 1024 * 1024 * 1024
 MAX_API_RESPONSE = 256 * 1024 * 1024
 NETWORK_TIMEOUT = 300
 SHA = re.compile(r"^[0-9a-f]{40}$")
+URL = re.compile(r"https?://\S+")
 
 
 def timestamp(value):
@@ -233,7 +236,7 @@ def probe(root, env, api, now):
 
 def describe(error):
     """Type and message of a reuse failure, single-line and bounded for the log."""
-    message = " ".join(str(error).split())[:300]
+    message = URL.sub("<url>", " ".join(str(error).split()))[:300]
     return type(error).__name__ + (": " + message if message else "")
 
 
