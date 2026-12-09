@@ -121,8 +121,12 @@ namespace Rpg.Tests.Editor
                             Assert.AreEqual(1, shop.GetOwnedSupplyCount("lamp_oil"));
                             Assert.AreEqual(1, hud.TotalOwnedSupplyCount);
                             Assert.AreEqual(1, hud.ActiveBuffCount);
-                            StringAssert.Contains("矿灯灯油", hud.FeedbackText);
-                            StringAssert.Contains("灯油照明", hud.ActiveBuffsText);
+                            StringAssert.Contains(
+                                RpgUiLocalization.Language == RpgUiLocalization.Chinese
+                                    ? "矿灯灯油" : "Used Oil.", hud.FeedbackText);
+                            StringAssert.Contains(
+                                RpgUiLocalization.Language == RpgUiLocalization.Chinese
+                                    ? "灯油照明" : "Oil", hud.ActiveBuffsText);
                             Assert.AreEqual(90f, hud.SupplyUseService.GetRemainingBuffSeconds("lamp_oil", 10f), 0.01f);
 
                             string saved = boot.ExportSaveJson();
@@ -138,7 +142,9 @@ namespace Rpg.Tests.Editor
                             // Buff expires cleanly after duration elapses.
                             hud.Refresh(120f);
                             Assert.AreEqual(0, hud.ActiveBuffCount);
-                            StringAssert.Contains("无", hud.ActiveBuffsText);
+                            StringAssert.Contains(
+                                RpgUiLocalization.Language == RpgUiLocalization.Chinese
+                                    ? "无" : "Active effects: none", hud.ActiveBuffsText);
                         }
                     }
                     finally

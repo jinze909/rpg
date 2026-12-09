@@ -60,7 +60,9 @@ namespace Rpg.Tests.Editor
                     Assert.IsTrue(hotbar.TryClickUseSupply("lamp_oil", 10f));
                     Assert.AreEqual(2, hotbar.TotalOwnedSupplyCount);
                     Assert.AreEqual(1, hotbar.ActiveBuffCount);
-                    StringAssert.Contains("灯油照明", hotbar.ActiveBuffsText);
+                    StringAssert.Contains(
+                                RpgUiLocalization.Language == RpgUiLocalization.Chinese
+                                    ? "灯油照明" : "Oil", hotbar.ActiveBuffsText);
 
                     // 2. DangerTacticalBriefHudPanel exposes first-clear reputation & silver remainders.
                     Assert.IsTrue(dangerPanel.Show(RpgMapDangerBriefFilter.UnclearedOnly, elapsedSeconds: 10f));
@@ -91,7 +93,9 @@ namespace Rpg.Tests.Editor
                     Assert.GreaterOrEqual(hotbar.TotalOwnedSupplyCount, 2);
                     hotbar.Refresh(120f);
                     Assert.AreEqual(0, hotbar.ActiveBuffCount);
-                    StringAssert.Contains("无", hotbar.ActiveBuffsText);
+                    StringAssert.Contains(
+                                RpgUiLocalization.Language == RpgUiLocalization.Chinese
+                                    ? "无" : "Active effects: none", hotbar.ActiveBuffsText);
 
                     Assert.IsTrue(dangerPanel.TryClickClose());
                     Assert.IsFalse(dangerPanel.IsVisible);

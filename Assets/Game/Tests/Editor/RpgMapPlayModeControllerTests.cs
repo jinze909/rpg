@@ -534,8 +534,11 @@ namespace Rpg.Tests.Editor
         {
             var hostGo = new GameObject("MapSupplyHotbarDigestTestHost");
             var ctrl = hostGo.AddComponent<RpgMapPlayModeController>();
+            string previousLanguage = RpgUiLocalization.Language;
             try
             {
+                // This journey asserts Chinese HUD copy; do not inherit another test's locale.
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 ctrl.Initialize(
                     overrideMap: RpgWorldMapId.EchoWell,
                     saveStorage: new RpgMapInMemorySaveSlotStorage(),
@@ -597,6 +600,7 @@ namespace Rpg.Tests.Editor
             finally
             {
                 ctrl.Shutdown();
+                RpgUiLocalization.SetLanguage(previousLanguage);
                 UnityEngine.Object.DestroyImmediate(hostGo);
             }
         }

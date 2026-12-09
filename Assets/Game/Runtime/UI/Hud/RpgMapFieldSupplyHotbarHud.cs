@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Text;
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.EventSystems;
@@ -40,7 +41,8 @@ namespace Rpg.Runtime
         private string _hoveredPreviewItem;
         private string _focusedPreviewItem;
         private bool _preferHoverPreview;
-        private string _feedbackBeforePreview;
+        private RpgMapFieldSupplyUseResult? _lastUseResult;
+        private bool? _displayChinese;
 
         public bool IsDisposed => _disposed || _rootObject == null;
         internal RectTransform PanelRect => _panel;
@@ -110,7 +112,6 @@ namespace Rpg.Runtime
                 new Vector2(0.03f, 0.43f), new Vector2(0.97f, 0.70f),
                 _font, 18, TextAnchor.MiddleLeft,
                 new Color(0.84f, 0.92f, 0.96f, 1f));
-            _feedbackText.text = "野外补给快捷栏：点击已持有补给品立即生效";
 
             BuildSupplySlots(bar.transform);
             Refresh(0f);
@@ -142,6 +143,9 @@ namespace Rpg.Runtime
             LayoutForViewportAspect((float)Mathf.Max(1, Screen.width) / Mathf.Max(1, Screen.height));
             IReadOnlyList<RpgMapCampSupplyItemDef> supplies =
                 RpgMapBountyAndSupplyCatalog.GetCampSupplies();
+            bool chinese = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
+            bool languageChanged = _displayChinese != chinese;
+            _displayChinese = chinese;
             bool snapshotDirty = _lastInventorySnapshot.Slots == null;
 
             for (int i = 0; i < supplies.Count; i++)
@@ -172,10 +176,11 @@ namespace Rpg.Runtime
 
                 if (_slotLabels.TryGetValue(item.Id, out Text lbl) && lbl != null)
                 {
-                    string shortName = _shortNameById.TryGetValue(item.Id, out string sn) ? sn : item.DisplayNameZh;
                     string shortcut = RpgInputAdapter.WorldSupplyKeyboardShortcutLabel(i);
-                    if (last.ItemId == null || last.OwnedCount != owned || _shownShortcuts[i] != shortcut)
+                    if (languageChanged || last.ItemId == null || last.OwnedCount != owned ||
+                        _shownShortcuts[i] != shortcut)
                     {
+                        string shortName = chinese ? _shortNameById[item.Id] : EnglishSupplyName(item.Id);
                         lbl.text = string.IsNullOrEmpty(shortcut)
                             ? shortName + "\n×" + owned
                             : shortcut + ":" + shortName + "\n×" + owned;
@@ -185,16 +190,18 @@ namespace Rpg.Runtime
                 }
             }
 
-            if (_hoveredPreviewItem != null || _focusedPreviewItem != null || _previewItem != null)
-                RefreshPreview();
+            if (languageChanged || _hoveredPreviewItem != null || _focusedPreviewItem != null ||
+                _previewItem != null)
+                RefreshPreview(languageChanged);
 
             if (snapshotDirty)
-            {
                 _lastInventorySnapshot = _supplyUseService.BuildInventorySnapshot(nowSeconds);
-                _activeBuffsText.text = _lastInventorySnapshot.ActiveBuffCount > 0
-                    ? "生效增益：" + _lastInventorySnapshot.ActiveBuffSummaryZh
-                    : "生效增益：无";
-            }
+            if (snapshotDirty || languageChanged)
+                _activeBuffsText.text = chinese
+                    ? _lastInventorySnapshot.ActiveBuffCount > 0
+                        ? "生效增益：" + _lastInventorySnapshot.ActiveBuffSummaryZh
+                        : "生效增益：无"
+                    : EnglishBuffSummary();
         }
 
         public void LayoutForViewportAspect(float aspect)
@@ -346,7 +353,7 @@ namespace Rpg.Runtime
             _slotButtons.TryGetValue(itemId, out Button button) && button != null &&
             button.IsActive() && button.IsInteractable();
 
-        private void RefreshPreview()
+        private void RefreshPreview(bool languageChanged = false)
         {
             if (!CanReceiveInput())
             {
@@ -363,23 +370,11 @@ namespace Rpg.Runtime
 
             string next = _preferHoverPreview ? _hoveredPreviewItem ?? _focusedPreviewItem
                 : _focusedPreviewItem ?? _hoveredPreviewItem;
-            if (string.Equals(next, _previewItem, StringComparison.Ordinal))
+            if (!languageChanged && string.Equals(next, _previewItem, StringComparison.Ordinal))
                 return;
 
-            if (next == null)
-            {
-                _previewItem = null;
-                _feedbackText.text = _feedbackBeforePreview;
-                return;
-            }
-
-            string preview = _supplyUseService.PreviewEffectZh(next);
-            if (string.IsNullOrEmpty(preview))
-                return;
-            if (_previewItem == null)
-                _feedbackBeforePreview = _feedbackText.text;
             _previewItem = next;
-            _feedbackText.text = preview;
+            RenderFeedback();
         }
 
         private bool CanReceiveInput()
@@ -401,7 +396,8 @@ namespace Rpg.Runtime
             _hoveredPreviewItem = null;
             _focusedPreviewItem = null;
             _previewItem = null;
-            _feedbackText.text = res.FeedbackBannerZh;
+            _lastUseResult = res;
+            RenderFeedback();
             if (res.Succeeded)
             {
                 _bootstrapper.StatusHud.SyncFromDriver(_bootstrapper.Driver);
@@ -414,6 +410,95 @@ namespace Rpg.Runtime
         // Invalid samples cannot replace a valid inventory/buff presentation.
         private static bool IsValidClock(float seconds) =>
             seconds >= 0f && !float.IsNaN(seconds) && !float.IsInfinity(seconds);
+
+        private void RenderFeedback()
+        {
+            bool chinese = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
+            if (_previewItem != null)
+            {
+                if (chinese)
+                    _feedbackText.text = _supplyUseService.PreviewEffectZh(_previewItem);
+                else
+                {
+                    RpgMapFieldSupplyUseService.ResolveEffect(
+                        _previewItem, out float duration, out int heal, out _);
+                    _feedbackText.text = EnglishSupplyName(_previewItem) + ": " +
+                        EnglishEffect(_previewItem, duration, heal);
+                }
+                return;
+            }
+
+            if (_lastUseResult.HasValue)
+            {
+                var result = _lastUseResult.Value;
+                _feedbackText.text = chinese ? result.FeedbackBannerZh : EnglishUseResult(result);
+                return;
+            }
+
+            _feedbackText.text = chinese ? "野外补给快捷栏：点击已持有补给品立即生效"
+                : "Field supplies: select a stocked slot to use it.";
+        }
+
+        private string EnglishBuffSummary()
+        {
+            if (_lastInventorySnapshot.ActiveBuffCount == 0)
+                return "Active effects: none";
+
+            var text = new StringBuilder("Active: ");
+            bool first = true;
+            foreach (var slot in _sampledSlots)
+            {
+                if (!slot.IsBuffActive)
+                    continue;
+                if (!first)
+                    text.Append(" · ");
+                text.Append(EnglishSupplyName(slot.ItemId)).Append(' ')
+                    .Append(Mathf.CeilToInt(slot.RemainingBuffSeconds)).Append('s');
+                first = false;
+            }
+            return text.ToString();
+        }
+
+        private static string EnglishSupplyName(string itemId) => itemId switch
+        {
+            "gauze" => "Gauze",
+            "rations" => "Rations",
+            "lamp_oil" => "Oil",
+            "damp_cloth" => "Cloth",
+            "flare" => "Flare",
+            "iron_clamps" => "Clamps",
+            _ => "Supply"
+        };
+
+        private static string EnglishEffect(string itemId, float duration, int heal)
+        {
+            int seconds = Mathf.CeilToInt(duration);
+            return itemId switch
+            {
+                "gauze" => $"Stops bleeding and restores {heal}% party health.",
+                "rations" => $"Restores {heal}% party stamina and health.",
+                "lamp_oil" => $"Wider lantern light for {seconds}s.",
+                "damp_cloth" => $"Quieter steps and echoes for {seconds}s.",
+                "flare" => $"Lights blind spots and reduces detection for {seconds}s.",
+                "iron_clamps" => $"Faster shortcut and bridge repairs for {seconds}s.",
+                _ => "Effect applied."
+            };
+        }
+
+        private static string EnglishUseResult(RpgMapFieldSupplyUseResult result) => result.Status switch
+        {
+            RpgFieldSupplyUseStatus.Succeeded => $"Used {EnglishSupplyName(result.ItemId)}. " +
+                EnglishEffect(result.ItemId, result.BuffDurationSeconds, result.PartyHealPercent) +
+                $" {result.RemainingOwnedCount} left.",
+            RpgFieldSupplyUseStatus.UnknownItem => "Unknown supply.",
+            RpgFieldSupplyUseStatus.NotOwned => $"No {EnglishSupplyName(result.ItemId)} in stock.",
+            RpgFieldSupplyUseStatus.InvalidTimestamp => "Timer unavailable. Supply not used.",
+            RpgFieldSupplyUseStatus.InventoryWriteFailed => "Supply did not take effect. Check stock.",
+            RpgFieldSupplyUseStatus.ConsumptionInProgress => "Supply use is still processing. Try again.",
+            RpgFieldSupplyUseStatus.TimedBuffLimitReached => "Effect near its time limit. Supply not used.",
+            RpgFieldSupplyUseStatus.InventoryChanged => "Stock changed. Check it before trying again.",
+            _ => "Supply could not be used."
+        };
 
         private static string ResolveShortNameZh(string itemId, string fallback)
         {
@@ -483,8 +568,8 @@ namespace Rpg.Runtime
 
         private static Font ResolveUiFont()
         {
-            // Use the same bundled Chinese font as the weather and story HUDs.
-            // Supply names, buff countdowns and consumption feedback are Chinese.
+            // Keep the existing font and layout when changing the panel language.
+            // It covers both languages and avoids text shifting across live locale changes.
             Font font = Resources.Load<Font>("Fonts/RpgCjk");
             if (font != null)
             {
