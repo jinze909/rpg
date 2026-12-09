@@ -27,9 +27,15 @@ namespace Rpg.Tests.Editor
             RpgUiLocalization.SetLanguage(_previousLanguage);
         }
 
-        [TestCase(RpgWorldMapId.EchoWell)]
-        [TestCase(RpgWorldMapId.RedSaltHarbor)]
-        public void LiveHotbarLocaleChangesPreserveStockFocusAndPreview(RpgWorldMapId mapId)
+        [Test]
+        public void EchoWellLiveHotbarLocaleChangesPreserveStockFocusAndPreview() =>
+            CheckLiveHotbarLocaleChanges(RpgWorldMapId.EchoWell);
+
+        [Test]
+        public void RedSaltHarborLiveHotbarLocaleChangesPreserveStockFocusAndPreview() =>
+            CheckLiveHotbarLocaleChanges(RpgWorldMapId.RedSaltHarbor);
+
+        private void CheckLiveHotbarLocaleChanges(RpgWorldMapId mapId)
         {
             var root = new GameObject("SupplyLocale_" + mapId);
             try
