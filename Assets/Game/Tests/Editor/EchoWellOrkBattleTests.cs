@@ -187,7 +187,7 @@ namespace Rpg.Tests.Editor
                     RpgUiLocalization.SetLanguage(language);
                     refresh.Invoke(defence, null);
                     System.Func<string, string> get = RpgUiLocalization.Get;
-                    string preview = "  " + string.Format(get("s00.tutorial.help.preview"), 10);
+                    string preview = "\n" + string.Format(get("s00.tutorial.help.preview"), 10);
                     var copy = new List<(Text Label, string Copy, bool Wraps)>();
                     for (int i = 0; i < 3; i++)
                     {
@@ -215,7 +215,7 @@ namespace Rpg.Tests.Editor
                         get("battle.s00.hint.leave"), get("s00.tutorial.help.retry"),
                         get("battle.s00.hint.continue"),
                     })
-                        copy.Add((hint, line, true));
+                        copy.Add((hint, WhitewaterDefenseEncounter.BreakAfterCjkClauses(line), true));
                     Text Caption(string button) =>
                         hud.transform.Find(button).GetComponentInChildren<Text>(true);
                     copy.Add((Caption("S00 ORK attack"), string.Format(get("s00.tutorial.command.attack_target"),

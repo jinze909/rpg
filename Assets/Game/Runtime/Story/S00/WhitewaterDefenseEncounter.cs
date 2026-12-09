@@ -1803,8 +1803,36 @@ namespace Rpg.Runtime
                 hint = RpgUiLocalization.Get("s00.tutorial.help.retry");
             else if (selected == continueButton?.gameObject)
                 hint = RpgUiLocalization.Get("battle.s00.hint.continue");
+            hint = BreakAfterCjkClauses(hint);
             if (commandHint.text != hint)
                 commandHint.text = hint;
+        }
+
+        /// <summary>
+        /// The help column is narrow, and legacy Text wraps between any two
+        /// CJK glyphs, so a closing mark could start a line. Ending each
+        /// Chinese clause with a line break keeps every line short and never
+        /// leaves "，" or "。" at a line start. English text has no full-width
+        /// marks and is returned unchanged.
+        /// </summary>
+        public static string BreakAfterCjkClauses(string text)
+        {
+            if (string.IsNullOrEmpty(text))
+                return text;
+            var builder = new System.Text.StringBuilder(text.Length + 8);
+            for (int i = 0; i < text.Length; i++)
+            {
+                char c = text[i];
+                builder.Append(c);
+                if ((c == '，' || c == '。' || c == '！' || c == '？') && i + 1 < text.Length)
+                {
+                    while (i + 1 < text.Length && text[i + 1] == ' ')
+                        i++;
+                    if (i + 1 < text.Length && text[i + 1] != '\n')
+                        builder.Append('\n');
+                }
+            }
+            return builder.ToString();
         }
 
         private string CommandHint(S00TutorialAction action)
@@ -1830,7 +1858,7 @@ namespace Rpg.Runtime
             }
             if (tutorial.HasCommitted || !rules.IsLegal(state, action))
                 return help;
-            return help + "  " + string.Format(RpgUiLocalization.Get("s00.tutorial.help.preview"),
+            return help + "\n" + string.Format(RpgUiLocalization.Get("s00.tutorial.help.preview"),
                 rules.PreviewDamage(state, action));
         }
     }

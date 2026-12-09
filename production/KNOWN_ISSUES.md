@@ -118,6 +118,7 @@
 
 - 类型与状态。PR1 让 `OrkPartyBridge` 支持多个真实 ORK 敌人。PR2（`codex/pending/s00-bridgehead-tutorial`）把桥头战改成 3 名真实 ORK 持矛兵的脚本教学战，并修掉原问题 ① 和 ②：`BuildBattleReadout` 逐个列出敌人 HP；`WhitewaterDefenseEncounter` 显示 3 张敌人卡（名字、HP 条、带数字的意图、倒下状态），防误退判断改看 `AllEnemiesDefeated`，桥上 3 个人影各自受击、各自倒下，`Stop` 会释放额外敌人并清掉 `rpg.combat.s00.*` 变量。PR2 尚未通过同 SHA 的 Unity CI，以上为待验证状态。
 - 仍欠 PR3 的部分。① 意图只显示在右上角的敌人卡上，人影头顶还没有世界空间意图标记。② 新指令（T2 举盾、T4 稳缆）出现时只有出现本身，没有“新”标记和动效。③ `WhitewaterBridgeDefenseJuiceDirector` 已按敌人分别出受击特效，但 `RpgBattleTurnIndicatorDirector` 仍只看 `Beast.Actions.IsChoosing`，回合指示不分敌人。④ 布局只在 16:9 下截图检查；其他宽高比只有 EditMode 布局探针（不越界、不压桥面中部），没有截图，也没有检查各宽高比下的手柄焦点。
+- 截图检查（2026-12-09，8bc4d744）。敌人卡已横排在桥面上方，操作说明收进指令面板，中文界面下卡片同为中文。仍有三处小问题：T4 中文标题框有三行，下沿压到桥最上面一道栏杆（y 72–98）；胜利瞬间倒下敌人的血条拖尾仍接近满格，像还有血；主角卡上的伤害飘字（如 -10、Braced -4）会叠在血条上。留给 PR3。
 - 已知限制。如果额外敌人死亡时 ORK 按原型设置销毁了它的物体（S00 运行期间 `deathKeepPrefab` 为 true，所以不会出现），ORK 会在它还属于敌方组时注销它，那么它出生时的空 Group 会留在 ORK 的组列表里，无害。
 - 未知。教学战是否好玩、新玩家第一次能否看懂意图与提示、T4 晃缆 10 点伤害是否显得不公平、真实显示器上的可读性，都没有验证。自动测试只能证明预告数字与 ORK 实际结算一致，不能证明好玩。
 - 证据计划。`S00BridgeheadTutorialOrkTests`（最优线获胜且每回合预告等于 ORK 实际伤害；只攻击在 T4 落败，3 次重试都回到该回合开头且不泄漏；中途 `Stop` 不留 ORK 状态）、`WhitewaterRescueChoiceInputTests` 用手柄打完 7 回合并在 T4 故意落败重试一次、`S00BridgeheadTutorialCopyTests`，以及 14 张 `s00-tutorial-*-{zh,en}` 截图。日志标记 `RPG_S00_TUTORIAL_TURN`、`RPG_S00_TUTORIAL_ORDER`，不得出现 `RPG_S00_INTENT_FALLBACK` 或 `RPG_S00_TUTORIAL_DESYNC`。结果以同 SHA 的 Unity ORK P0 为准。
