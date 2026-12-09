@@ -650,6 +650,25 @@ class EchoWellAcceptanceContractTests(unittest.TestCase):
         self.assertIn("RPG_SIGNAL_VALIDATED", TRIAL_MARKERS)
 
 
+    def test_title_gamepad_regression_uses_accurate_collector_name(self):
+        with tempfile.TemporaryDirectory() as root:
+            source_root = Path(root)
+            case_file = source_root / "Assets/Game/Tests/Editor/EchoWellOrkBattleTests.cs"
+            case_file.parent.mkdir(parents=True)
+            method = "GamepadSubmitOnTitleDoesNotEnterTrialOrChangeFormation"
+            case_file.write_text(
+                "[UnityTest, Order(32)] public IEnumerator " + method +
+                "() { yield break; }", encoding="utf-8",
+            )
+            name = "Rpg.Tests.Editor.EchoWellOrkBattleTests." + method
+            expected = expected_tests_for("verify", True, source_root)
+            self.assertIn(name, expected)
+            self.assertNotIn(
+                "Rpg.Tests.Editor.EchoWellOrkBattleTests.FormationPreferenceGamepadSubmitTogglesModeWithoutEnteringTrial",
+                expected,
+            )
+
+
 class OrkUiAcceptanceContractTests(unittest.TestCase):
     def test_unity_ui_surface_test_and_runtime_marker_are_required(self):
         self.assertEqual(

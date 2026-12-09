@@ -164,8 +164,8 @@ ADDITIONAL_UNITY_TESTS = {
     "Assets/Game/Tests/Editor/EchoWellOrkBattleTests.cs": {
         "FixedFormationCanFinishRescueAfterThreeOrkActions":
             "Rpg.Tests.Editor.EchoWellOrkBattleTests.FixedFormationCanFinishRescueAfterThreeOrkActions",
-        "FormationPreferenceGamepadSubmitTogglesModeWithoutEnteringTrial":
-            "Rpg.Tests.Editor.EchoWellOrkBattleTests.FormationPreferenceGamepadSubmitTogglesModeWithoutEnteringTrial",
+        "GamepadSubmitOnTitleDoesNotEnterTrialOrChangeFormation":
+            "Rpg.Tests.Editor.EchoWellOrkBattleTests.GamepadSubmitOnTitleDoesNotEnterTrialOrChangeFormation",
         "BattleStepChangesGateAssignmentFromSameOpening":
             "Rpg.Tests.Editor.EchoWellOrkBattleTests.BattleStepChangesGateAssignmentFromSameOpening",
         "BattleBackCancelEventRetreatsAndReleasesOrkParticipants":
