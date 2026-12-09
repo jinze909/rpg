@@ -144,15 +144,7 @@ namespace Rpg.Runtime
 
             // If a new visit began while this screen was open, its old
             // completion cannot be republished to the new voyage.
-            if (!M03LuJunFacts.TryRead(read, out _, out _,
-                    out M03VoyageChoice? chosenRoute) ||
-                !chosenRoute.HasValue || chosenRoute.Value != departure.Route ||
-                read(M04DepartureFacts.SailingSequenceKey) != openedSailingSequence ||
-                !M04DepartureFacts.TryRead(read, out M04DepartureRecord? current) ||
-                !current.HasValue ||
-                !M04DepartureFacts.TryReadSailed(read, out bool sailed) ||
-                !sailed || read(M04DepartureFacts.SailedKey) != 1 ||
-                !SameDeparture(current.Value, departure))
+            if (!IsCurrentVoyage(submittingView))
                 throw new InvalidOperationException(
                     "The fog leg no longer belongs to the current sailed voyage.");
 
@@ -164,9 +156,7 @@ namespace Rpg.Runtime
             // if the originating view or sailing has been retired.
             void WriteWhileCurrent(string key, int value)
             {
-                if (!IsCurrentView(submittingView) ||
-                    read(M04DepartureFacts.SailingSequenceKey) != openedSailingSequence ||
-                    !IsCurrentView(submittingView))
+                if (!IsCurrentVoyage(submittingView))
                     throw new InvalidOperationException("The fog outcome no longer belongs to the active voyage.");
                 write(key, value);
             }
@@ -176,9 +166,7 @@ namespace Rpg.Runtime
                 // The current leg is uncommitted, not malformed. A torn write
                 // leaves Completed=0 and can be retried from this same UI.
                 if (read(FogListeningFacts.CompletedKey) != 0 ||
-                    !IsCurrentView(submittingView) ||
-                    read(M04DepartureFacts.SailingSequenceKey) != openedSailingSequence ||
-                    !IsCurrentView(submittingView) ||
+                    !IsCurrentVoyage(submittingView) ||
                     !FogListeningFacts.TryRecord(leg, read, WriteWhileCurrent) ||
                     !FogListeningFacts.TryRead(read, out saved) ||
                     !saved.HasValue)
@@ -194,9 +182,7 @@ namespace Rpg.Runtime
 
             // A scene reader can synchronously tear down the view. Never
             // dispatch navigation from a retired dialogue or replaced voyage.
-            if (!IsCurrentView(submittingView) ||
-                read(M04DepartureFacts.SailingSequenceKey) != openedSailingSequence ||
-                !IsCurrentView(submittingView))
+            if (!IsCurrentVoyage(submittingView))
                 throw new InvalidOperationException("The fog view is no longer active.");
 
             onCompleted?.Invoke(saved.Value);
@@ -204,6 +190,22 @@ namespace Rpg.Runtime
             onCompleted = null;
             view?.Dispose();
             view = null;
+        }
+
+        // Resetting a visit clears its sailed marker before the next
+        // cast-off increments the sequence. Identity alone cannot authorize
+        // an old callback during that gap.
+        private bool IsCurrentVoyage(FogListeningView expectedView)
+        {
+            return IsCurrentView(expectedView) &&
+                read(M04DepartureFacts.SailingSequenceKey) == openedSailingSequence &&
+                M03LuJunFacts.TryRead(read, out _, out _, out M03VoyageChoice? chosenRoute) &&
+                chosenRoute.HasValue && chosenRoute.Value == departure.Route &&
+                M04DepartureFacts.TryRead(read, out M04DepartureRecord? current) &&
+                current.HasValue && SameDeparture(current.Value, departure) &&
+                read(M04DepartureFacts.SailedKey) == 1 &&
+                read(M04DepartureFacts.SailingSequenceKey) == openedSailingSequence &&
+                IsCurrentView(expectedView);
         }
 
         private bool IsCurrentView(FogListeningView expectedView) =>

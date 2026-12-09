@@ -2,6 +2,7 @@ using System;
 using NUnit.Framework;
 using Rpg.Runtime;
 using UnityEngine;
+using UnityEngine.EventSystems;
 
 namespace Rpg.Tests.Editor
 {
@@ -253,6 +254,53 @@ namespace Rpg.Tests.Editor
             {
                 view?.Dispose();
                 RpgUiLocalization.SetLanguage(previousLanguage);
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
+        public void DisabledFinishFocusMovesToUnbookWhenCapacityFalls()
+        {
+            var root = new GameObject("Roster capacity focus view");
+            var eventRoot = new GameObject("Roster test event system", typeof(EventSystem));
+            M04RosterReconciliationView view = null;
+            try
+            {
+                var system = eventRoot.GetComponent<EventSystem>();
+                var ledger = new M04RosterLedger();
+                ledger.AddEntry("dock-01", "Confirmed returnee", M04RosterStatus.ConfirmedAtDock);
+                view = new M04RosterReconciliationView(root.transform, ledger, 1,
+                    _ => { }, () => { });
+                view.BookButton.onClick.Invoke();
+                system.SetSelectedGameObject(view.FinishButton.gameObject);
+
+                view.SetVerifiedBerths(0);
+                Assert.That(view.FinishButton.interactable, Is.False);
+                // Exercise the same focus recovery used by Refresh in Play Mode,
+                // without depending on the Editor's Application.isPlaying state.
+                var restore = typeof(M04RosterReconciliationView).GetMethod(
+                    "RestoreRosterFocus", System.Reflection.BindingFlags.Instance |
+                    System.Reflection.BindingFlags.NonPublic);
+                Assert.That(restore, Is.Not.Null);
+                restore.Invoke(view, new object[] { system });
+                Assert.That(system.currentSelectedGameObject, Is.SameAs(view.UnbookButton.gameObject));
+
+                system.SetSelectedGameObject(view.BackButton.gameObject);
+                restore.Invoke(view, new object[] { system });
+                Assert.That(system.currentSelectedGameObject, Is.SameAs(view.BackButton.gameObject),
+                    "Do not steal a still-valid player selection.");
+
+                system.SetSelectedGameObject(view.UnbookButton.gameObject);
+                view.UnbookButton.onClick.Invoke();
+                Assert.That(ledger.BookedCount, Is.Zero);
+                Assert.That(view.UnbookButton.interactable, Is.False);
+                restore.Invoke(view, new object[] { system });
+                Assert.That(system.currentSelectedGameObject, Is.SameAs(view.FinishButton.gameObject));
+            }
+            finally
+            {
+                view?.Dispose();
+                UnityEngine.Object.DestroyImmediate(eventRoot);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }

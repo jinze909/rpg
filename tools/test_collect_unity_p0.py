@@ -978,6 +978,82 @@ class PendingBranchCleanupWorkflowTests(unittest.TestCase):
                 scope["delete_branch"](name, sha, "test")
                 self.assertNotIn("DELETE", writes)
 
+    def run_idle_pass(self, commits_by_pr, fail=(), raw=None):
+        """Run main() over fixed open PRs; return (closed {number: why}, commit listings requested)."""
+        import collections
+        import datetime as dt
+        scope = self.load_cleanup()
+        scope["NOW"] = dt.datetime(2026, 12, 9, tzinfo=dt.timezone.utc)
+        idle, fresh = "2026-12-01T00:00:00Z", "2026-12-08T23:50:00Z"
+        prs = [{"number": n, "title": "t", "updated_at": fresh if n == 9 else idle,
+                "head": {"ref": f"codex/pending/p{n}", "sha": f"{n}" * 40,
+                         "repo": {"full_name": "jinze909/rpg"}}}
+               for n in sorted(commits_by_pr)]
+        files = {n: [{"filename": f"f{n}.txt", "status": "modified", "sha": f"blob{n}"}]
+                 for n in commits_by_pr}
+        requested, closed = [], {}
+        def paged(path):
+            if path.startswith("/pulls?state=open"):
+                return prs
+            n = int(path.split("/")[2]) if path.startswith("/pulls/") else None
+            if path.endswith("/files"):
+                return files[n]
+            if path.endswith("/commits"):
+                requested.append(n)
+                if n in fail:
+                    raise RuntimeError("HTTP 502")
+                if raw and n in raw:
+                    if isinstance(raw[n], Exception):
+                        raise raw[n]
+                    return raw[n]
+                return [{"commit": {"message": m}} for m in commits_by_pr[n]]
+            return []
+        scope["paged"] = paged
+        scope["api"] = lambda method, path, *a, **kw: [] if method == "GET" else self.fail(method + " " + path)
+        delivered = {"f5.txt": "blob5"}  # PR 5's only file is already in dev
+        scope["dev_blob_index"] = lambda paths: (delivered, collections.defaultdict(set))
+        scope["close_pr"] = lambda pr, why, in_use: closed.setdefault(pr["number"], why) or True
+        self.assertEqual(scope["main"](), 0)
+        return closed, requested
+
+    def test_idle_rule_keeps_claude_code_session_prs(self):
+        trailer = "Claude-Session: https://claude.ai/code/session_01AbC-x_9"
+        closed, requested = self.run_idle_pass({
+            1: ["Human change\n\nSigned-off-by: someone"],
+            2: ["Fix\n\n" + trailer],
+            3: ["first", "second\n\nCo-Authored-By: x\n" + trailer],
+            4: ["mentions " + trailer + " inline", "  " + trailer, "claude-session: https://claude.ai/code/session_1",
+                "Claude-Session: https://example.com/code/session_1", trailer + "/extra"],
+            5: ["Delivered\n\n" + trailer],
+            9: ["Fresh\n\n" + trailer],
+        })
+        self.assertEqual(set(closed), {1, 4, 5})
+        self.assertEqual(closed[5], "改动的每个文件都已以完全相同的内容进入 codex/dev")
+        self.assertEqual(closed[1], "超过 72 小时没有更新")
+        # Commits are listed only for idle PRs that the delivered rule did not take.
+        self.assertEqual(sorted(requested), [1, 2, 3, 4])
+
+    def test_idle_rule_keeps_pr_when_commits_cannot_be_ruled_out(self):
+        closed, _ = self.run_idle_pass({1: ["plain"] * 250, 2: ["plain"], 3: ["plain"]}, fail={3})
+        self.assertEqual(set(closed), {2})  # 1: list may be truncated; 3: listing failed
+
+    def test_idle_rule_keeps_pr_when_commit_list_is_malformed(self):
+        import json
+        trailer = "Claude-Session: https://claude.ai/code/session_01AbC"
+        raw = {
+            1: [],                                 # a PR always has a commit
+            2: [{"commit": {}}],                   # KeyError
+            3: [{"commit": {"message": None}}],    # not a string
+            4: {"message": "not a list"},
+            6: ["not a record"],                   # TypeError
+            7: None,
+            8: json.JSONDecodeError("bad", "", 0),  # ValueError from the API layer
+            10: [{"commit": {"message": "Fix\r\n\r\n" + trailer + "\r\n"}}],  # CRLF trailer
+        }
+        closed, requested = self.run_idle_pass({n: [] for n in raw} | {11: ["plain human change"]}, raw=raw)
+        self.assertEqual(set(closed), {11})
+        self.assertEqual(sorted(requested), [1, 2, 3, 4, 6, 7, 8, 10, 11])
+
     def test_cleanup_dry_run_and_archive_keep_commits(self):
         name, sha = "codex/pending/r5-ci-safety", "a" * 40
         scope = self.load_cleanup()

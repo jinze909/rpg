@@ -128,8 +128,11 @@ namespace Rpg.Runtime
                 M06RescuePlanFacts.HasOrphanedDownstreamFacts(getInt))
                 return false;
             // 1 = actually taught; 2 = explicitly kept the stage line.
-            setInt(RealLineKey, farewell.TaughtRealLine ? 1 : 2);
-            return true;
+            int expected = farewell.TaughtRealLine ? 1 : 2;
+            setInt(RealLineKey, expected);
+            // The continuation must not advance until the chosen answer
+            // is actually readable from the authoritative story store.
+            return getInt(RealLineKey) == expected;
         }
 
         public static bool TryRead(out bool taught)

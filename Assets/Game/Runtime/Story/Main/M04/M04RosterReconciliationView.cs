@@ -1,6 +1,7 @@
 using System;
 using System.Text;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 namespace Rpg.Runtime
@@ -214,15 +215,36 @@ namespace Rpg.Runtime
                 ledger.BookedCount <= verifiedBerths;
             backButton.interactable = active;
 
-            if (active)
+            if (active && Application.isPlaying)
+                RestoreRosterFocus(EventSystem.current);
+        }
+
+        private void RestoreRosterFocus(EventSystem system)
+        {
+            if (system == null || system.alreadySelecting)
+                return;
+
+            GameObject selected = system.currentSelectedGameObject;
+            if (selected != null && selected.activeInHierarchy &&
+                selected.transform.IsChildOf(authored))
             {
-                Button preferred = resolveRollButton.interactable ? resolveRollButton
-                    : confirmDockButton.interactable ? confirmDockButton
-                    : bookButton.interactable ? bookButton
-                    : finishButton.interactable ? finishButton
-                    : backButton;
-                RpgInputAdapter.KeepDialogFocus(canvasObject.transform, preferred);
+                Button button = selected.GetComponent<Button>();
+                if (button != null && button.IsActive() && button.IsInteractable())
+                    return;
             }
+
+            // A capacity reduction may disable Finish while the player is
+            // focused on it. Prefer the actual repair, not leaving the ledger.
+            bool overbooked = ledger.BookedCount > verifiedBerths;
+            Button preferred = overbooked && unbookButton.interactable &&
+                CurrentEntry()?.Status == M04RosterStatus.BookedForVoyage ? unbookButton
+                : resolveRollButton.interactable ? resolveRollButton
+                : confirmDockButton.interactable ? confirmDockButton
+                : bookButton.interactable ? bookButton
+                : finishButton.interactable ? finishButton
+                : nextButton.interactable ? nextButton
+                : backButton;
+            system.SetSelectedGameObject(preferred.gameObject);
         }
 
         private void UpdateRosterIcon(M04RosterEntry current)

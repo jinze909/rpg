@@ -1,6 +1,6 @@
 name: Clean up pending candidates
 
-# Rules: production/workflow.md#候选分支清理 . Logic: .github/scripts/pending_cleanup.py
+# Rules and logic: .github/scripts/pending_cleanup.py (its docstring lists the rules)
 on:
   push:
     branches: [codex/dev]

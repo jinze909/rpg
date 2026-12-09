@@ -1,11 +1,16 @@
 #!/usr/bin/env python3
-"""Clean up codex/pending/* candidates. See production/workflow.md#候选分支清理.
+"""Clean up codex/pending/* candidates. This docstring is the rule set.
 
 Rules, in order:
   1. Open PR whose every changed file already exists, byte for byte, in codex/dev
      (current tree or any earlier dev commit) and that has not been updated for
      30 minutes -> comment, close, delete branch.
-  2. Open PR idle for 72 hours -> comment, close, delete branch.
+  2. Open PR idle for 72 hours -> comment, close, delete branch, unless any of its
+     commits carries a Claude Code session trailer (a whole line
+     `Claude-Session: https://claude.ai/code/session_<id>`): Claude Code work has
+     precedence (AGENTS.md) and is never closed for idleness. If the commit list
+     cannot be read, is malformed or empty, or may be truncated (GitHub lists at
+     most 250), keep the PR.
   3. codex/pending/* branch with no open PR whose head is the head of a closed
      PR of the same name -> delete branch. The commits stay in that PR.
   4. codex/pending/* branch with no PR at all, last commit older than 48 hours
@@ -21,6 +26,7 @@ import collections
 import datetime as dt
 import json
 import os
+import re
 import subprocess
 import sys
 import time
@@ -38,6 +44,8 @@ NOW = dt.datetime.now(dt.timezone.utc)
 FRESH = dt.timedelta(minutes=30)
 IDLE = dt.timedelta(hours=72)
 ORPHAN = dt.timedelta(hours=48)
+PR_COMMIT_CAP = 250  # GET /pulls/{n}/commits returns at most this many
+SESSION_TRAILER = re.compile(r"^Claude-Session: https://claude\.ai/code/session_[A-Za-z0-9_-]+\r?$", re.M)
 API = "https://api.github.com/repos/" + REPO
 
 log = []
@@ -154,11 +162,34 @@ def close_pr(pr, why, branch_in_use):
     if not DRY:
         api("POST", f"/issues/{n}/comments", {"body": (
             f"自动清理：{why}。\n\n分支随后删除；提交仍保留在本 PR 里，需要时可以在本页恢复分支并重新打开。"
-            "规则见 production/workflow.md 的“候选分支清理”。")})
+            "规则见 .github/scripts/pending_cleanup.py 开头说明。")})
         api("PATCH", f"/pulls/{n}", {"state": "closed"})
     if pr["head"]["ref"] not in branch_in_use:
         delete_branch(name, sha, f"PR #{n} closed")
     return True
+
+
+def claude_session_pr(pr):
+    """True if any commit carries a Claude Code session trailer, or if that cannot be ruled out.
+
+    Fails closed: an unreadable, malformed, empty (a PR always has a commit) or possibly
+    truncated commit list keeps the PR rather than crashing the run or closing it."""
+    n = pr["number"]
+    try:
+        commits = paged(f"/pulls/{n}/commits")
+        if not isinstance(commits, list) or not commits:
+            raise ValueError("missing or invalid commit list")
+        if len(commits) >= PR_COMMIT_CAP:
+            note(f"keep #{n}: {len(commits)} commits listed, list may be truncated")
+            return True
+        messages = [c["commit"]["message"] for c in commits]
+        if not all(isinstance(m, str) for m in messages):
+            raise ValueError("invalid commit message")
+        return any(SESSION_TRAILER.search(m) for m in messages)
+    except (RuntimeError, OSError, ValueError, KeyError, TypeError) as e:
+        # HTTP errors, timeouts, connection failures, bad JSON or unexpected shapes
+        note(f"keep #{n}: cannot list commits to check for a Claude Code session ({e})")
+        return True
 
 
 def dev_blob_index(paths):
@@ -237,6 +268,9 @@ def main():
         if delivered and NOW - updated > FRESH:
             why = "改动的每个文件都已以完全相同的内容进入 codex/dev"
         elif NOW - updated > IDLE:
+            if claude_session_pr(p):
+                note(f"keep #{p['number']}: idle, but Claude Code session work has precedence")
+                continue
             why = "超过 72 小时没有更新"
         else:
             continue

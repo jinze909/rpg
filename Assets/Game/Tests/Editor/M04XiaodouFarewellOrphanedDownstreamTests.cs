@@ -24,6 +24,36 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void FarewellRequiresExactSavedAnswerBeforeReportingSuccess()
+        {
+            foreach (M04XiaodouAnswer answer in new[]
+            {
+                M04XiaodouAnswer.TeachRealLine,
+                M04XiaodouAnswer.KeepStageLine
+            })
+            {
+                var farewell = new M04XiaodouFarewell(true);
+                farewell.Begin();
+                farewell.ReceiveCandy();
+                farewell.AnswerChild(answer);
+                farewell.SayGoodbye();
+                var values = new Dictionary<string, int>();
+                Func<string, int> read = Reader(values);
+                int expected = answer == M04XiaodouAnswer.TeachRealLine ? 1 : 2;
+
+                Assert.That(M04XiaodouFarewellFacts.TryRecord(farewell, read,
+                    (key, value) => { }), Is.False, "A lost write is not a saved answer.");
+                Assert.That(M04XiaodouFarewellFacts.TryRecord(farewell, read,
+                    (key, value) => values[key] = expected == 1 ? 2 : 1), Is.False,
+                    "The opposite answer cannot authorize continuation.");
+                Assert.That(M04XiaodouFarewellFacts.TryRecord(farewell, read,
+                    (key, value) => values[key] = value), Is.True);
+                Assert.That(read(M04XiaodouFarewellFacts.RealLineKey), Is.EqualTo(expected));
+                Assert.That(farewell.Answer, Is.EqualTo(answer));
+            }
+        }
+
+        [Test]
         public void TryRecordFailsClosedOnNullDelegatesOrOrphanedDownstreamFacts()
         {
             M04XiaodouFarewell farewell = CompletedFarewell();

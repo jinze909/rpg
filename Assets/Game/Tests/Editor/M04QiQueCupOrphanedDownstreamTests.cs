@@ -24,6 +24,38 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void CupRequiresExactSavedOutcomeBeforeReportingSuccess()
+        {
+            foreach (int expected in new[] { 1, 2, 3 })
+            {
+                var cup = new M04QiQueCupEncounter(expected != 2, false);
+                cup.Begin();
+                if (expected != 2)
+                {
+                    cup.ExamineGift();
+                    if (expected == 1)
+                        cup.Choose(M04QiQueCupReply.TeaseUglyCup);
+                    else
+                        cup.DeclineGift();
+                }
+                cup.Finish();
+                var values = new Dictionary<string, int>();
+                Func<string, int> read = Reader(values);
+
+                Assert.That(M04QiQueCupFacts.TryRecord(cup, read,
+                    (key, value) => { }), Is.False, "A lost write is not a saved gift outcome.");
+                Assert.That(M04QiQueCupFacts.TryRecord(cup, read,
+                    (key, value) => values[key] = expected == 2 ? 3 : 2), Is.False,
+                    "Absence and refusal must remain distinct saved outcomes.");
+                Assert.That(M04QiQueCupFacts.TryRecord(cup, read,
+                    (key, value) => values[key] = value), Is.True);
+                Assert.That(read(M04QiQueCupFacts.CupCarriedKey), Is.EqualTo(expected));
+                Assert.That(cup.CupTaken, Is.EqualTo(expected == 1));
+                Assert.That(cup.CupRefused, Is.EqualTo(expected == 3));
+            }
+        }
+
+        [Test]
         public void TryRecordFailsClosedOnNullDelegatesOrOrphanedDownstreamFacts()
         {
             M04QiQueCupEncounter cup = CompletedCupEncounter();

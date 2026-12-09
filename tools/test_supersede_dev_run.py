@@ -89,7 +89,7 @@ class SupersedeTests(unittest.TestCase):
         self.assertEqual(api.calls, [])
 
     def test_compare_budget_is_bounded(self):
-        runs = [run(11 + i, f"{i:040x}") for i in range(20)]
+        runs = [run(11 + i, f"{i:040x}") for i in range(sdr.MAX_COMPARES + 5)]
         api = FakeApi(runs)
         self.assertIsNone(sdr.decide(env(), api))
         self.assertEqual(sum("/compare/" in call for call in api.calls), sdr.MAX_COMPARES)
@@ -126,6 +126,11 @@ class SupersedeTests(unittest.TestCase):
     def test_invalid_identity_raises(self):
         with self.assertRaises(ValueError):
             sdr.decide(env(GITHUB_SHA="nope"), FakeApi([]))
+
+    def test_failure_description_keeps_the_message_on_one_bounded_line(self):
+        self.assertEqual(sdr.describe(ValueError("a\n b")), "ValueError: a b")
+        self.assertEqual(sdr.describe(OSError()), "OSError")
+        self.assertLessEqual(len(sdr.describe(ValueError("x" * 1000))), len("ValueError: ") + 300)
 
     def test_main_writes_outputs_and_falls_back_on_error(self):
         class Broken:
