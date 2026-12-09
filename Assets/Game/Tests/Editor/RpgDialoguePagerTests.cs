@@ -343,18 +343,25 @@ namespace Rpg.Tests.Editor
             {
                 // EventSystem.current only accepts an instance registered by OnEnable.
                 // In a synchronous EditMode test that lifecycle may not have run.
-                UnityEngine.EventSystems.EventSystem.current = events;
-                if (UnityEngine.EventSystems.EventSystem.current != events)
+                var registryField = typeof(UnityEngine.EventSystems.EventSystem)
+                    .GetFields(BindingFlags.Static | BindingFlags.NonPublic)
+                    .Single(field => field.FieldType == typeof(System.Collections.Generic.List<UnityEngine.EventSystems.EventSystem>));
+                var registry = (System.Collections.Generic.List<UnityEngine.EventSystems.EventSystem>)registryField.GetValue(null);
+                if (!registry.Contains(events))
                 {
                     typeof(UnityEngine.EventSystems.EventSystem).GetMethod("OnEnable", instance).Invoke(events, null);
                     registeredManually = true;
-                    UnityEngine.EventSystems.EventSystem.current = events;
                 }
+                UnityEngine.EventSystems.EventSystem.current = events;
                 Assert.That(UnityEngine.EventSystems.EventSystem.current, Is.SameAs(events),
                     "The EditMode fixture must register its EventSystem before testing real focus.");
                 RpgUiLocalization.SetLanguage(language);
                 RpgDialogueLog.Clear();
-                RpgDialogueLog.Record(string.Empty, sample);
+                // Use a short one-page control for the geometry and focus checks;
+                // the full passage is exercised below across real page boundaries.
+                string shortRecord = language == RpgUiLocalization.Chinese
+                    ? "她抬眼看你，没有起身。" : "She glances up.";
+                RpgDialogueLog.Record(string.Empty, shortRecord);
                 view = (System.IDisposable)System.Activator.CreateInstance(pauseType, instance, null,
                     new object[] { root.transform, 16f / 9f, (System.Action)(() => { }),
                         (System.Action)(() => { }) }, null);
@@ -378,14 +385,14 @@ namespace Rpg.Tests.Editor
                 Assert.That(UnityEngine.EventSystems.EventSystem.current, Is.SameAs(events),
                     "The pause view must use the fixture EventSystem.");
                 open.onClick.Invoke();
-                Assert.That(body.text, Is.EqualTo(sample));
+                Assert.That(body.text, Is.EqualTo(shortRecord));
                 Assert.That(body.fontSize, Is.EqualTo(16));
                 Assert.That(body.alignment, Is.EqualTo(TextAnchor.LowerLeft));
                 Assert.That(events.currentSelectedGameObject, Is.SameAs(close.gameObject));
                 Capture("320x800-before", 320, 800);
                 Capture("960x540-before", 960, 540);
                 ApplyAspect(0.4f);
-                Assert.That(body.text, Is.EqualTo(sample));
+                Assert.That(body.text, Is.EqualTo(shortRecord));
                 Assert.That(body.fontSize, Is.EqualTo(36));
                 Assert.That(body.resizeTextForBestFit, Is.False);
                 Assert.That(body.alignment, Is.EqualTo(TextAnchor.UpperLeft));
@@ -406,7 +413,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(events.currentSelectedGameObject, Is.SameAs(close.gameObject));
                 Capture("320x800-readable", 320, 800);
                 ApplyAspect(16f / 9f);
-                Assert.That(body.text, Is.EqualTo(sample));
+                Assert.That(body.text, Is.EqualTo(shortRecord));
                 Assert.That(body.fontSize, Is.EqualTo(16));
                 Assert.That(body.resizeTextForBestFit, Is.True);
                 Assert.That(body.alignment, Is.EqualTo(TextAnchor.LowerLeft));
