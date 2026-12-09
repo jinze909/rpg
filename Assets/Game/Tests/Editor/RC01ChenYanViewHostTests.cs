@@ -100,11 +100,31 @@ namespace Rpg.Tests.Editor
             }
         }
 
-        [TestCase("ferry")]
-        [TestCase("arrival")]
-        [TestCase("dispose")]
-        [TestCase("nested")]
-        public void OpeningReservationRejectsStaleOrNestedPublication(string interruption)
+        [Test]
+        public void OpeningReservationRejectsStaleOrNestedPublication_Ferry()
+        {
+            OpeningReservationRejectsStaleOrNestedPublication("ferry");
+        }
+
+        [Test]
+        public void OpeningReservationRejectsStaleOrNestedPublication_Arrival()
+        {
+            OpeningReservationRejectsStaleOrNestedPublication("arrival");
+        }
+
+        [Test]
+        public void OpeningReservationRejectsStaleOrNestedPublication_Dispose()
+        {
+            OpeningReservationRejectsStaleOrNestedPublication("dispose");
+        }
+
+        [Test]
+        public void OpeningReservationRejectsStaleOrNestedPublication_Nested()
+        {
+            OpeningReservationRejectsStaleOrNestedPublication("nested");
+        }
+
+        private void OpeningReservationRejectsStaleOrNestedPublication(string interruption)
         {
             var root = new GameObject("RC01 opening reservation");
             var values = new Dictionary<string, int>();
