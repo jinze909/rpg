@@ -25,9 +25,9 @@ REPO = "jinze909/rpg"
 WORKFLOW = ".github/workflows/unity-p0.yml"
 DEV_REF = "refs/heads/codex/dev"
 SHA = re.compile(r"^[0-9a-f]{40}$")
-MAX_RESPONSE = 16 * 1024 * 1024
-# Compare at most this many newer runs, newest first.
-MAX_COMPARES = 5
+MAX_RESPONSE = 256 * 1024 * 1024
+# Compare every newer run on the listed page (at most 100), newest first.
+MAX_COMPARES = 100
 # Only an unfinished run or one that really tested (and passed or failed)
 # can cover; startup_failure, timed_out, stale, neutral and the like cannot.
 COVERING_CONCLUSIONS = ("success", "failure")
@@ -50,11 +50,17 @@ class GitHub:
             "Authorization": "Bearer " + self.token,
             "Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28",
         })
-        with self.opener.open(request, timeout=25) as response:
+        with self.opener.open(request, timeout=300) as response:
             data = response.read(MAX_RESPONSE + 1)
             if len(data) > MAX_RESPONSE:
                 raise ValueError("API response too large")
             return json.loads(data)
+
+
+def describe(error):
+    """Type and message of a failure, single-line and bounded for the log."""
+    message = " ".join(str(error).split())[:300]
+    return type(error).__name__ + (": " + message if message else "")
 
 
 def covering_candidates(runs, sha, run_number):
@@ -83,7 +89,7 @@ def superseded_by(api, sha, run_number):
             # only costs this candidate, not the whole check.
             compare = api.json(f"/repos/{REPO}/compare/{sha}...{run['head_sha']}?per_page=1")
         except Exception as error:
-            print(f"Compare with {run['head_sha'][:8]} unavailable ({type(error).__name__}).")
+            print(f"Compare with {run['head_sha'][:8]} unavailable ({describe(error)}).")
             continue
         # "ahead" with behind_by 0: the newer commit contains this one.
         if compare.get("status") == "ahead" and compare.get("behind_by") == 0:
@@ -109,7 +115,7 @@ def main(env=None, api=None):
         api = GitHub(env["GH_TOKEN"]) if api is None else api
         run = decide(env, api)
     except Exception as error:
-        print(f"Superseded-run check unavailable ({type(error).__name__}); running Unity.")
+        print(f"Superseded-run check unavailable ({describe(error)}); running Unity.")
         run = None
     with open(env["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
         out.write(f"superseded={'true' if run else 'false'}\n")

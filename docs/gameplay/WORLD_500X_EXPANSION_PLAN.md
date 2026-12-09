@@ -92,7 +92,7 @@
 | **M1** | 500 倍世界规格、72 地标标记、60 地标任务、`RpgMapExplorationTracker` 与持久化 | `RpgWorldLandmarksAndQuests.cs`、`RpgWorldLandmarksAndQuestsTests.cs` | 四图倍率 495×–515×、32 格对齐、全部 ID/坐标/引用唯一合法、发现/传送/任务/读写单测通过 | 已合入（#694） |
 | **M2** | `RpgLargeMapChunkRenderer` 视野流式加载/卸载引擎与光源裁剪 | `RpgLargeMapChunkRenderer.cs`、`RpgLargeMapStreamingTests.cs` | 500 倍图任意移动时活跃 chunk 严格 `<= (2R+1)^2`，移出即销毁原生资源，零泄漏 | 已合入（#696） |
 | **M3** | 四张主地图（声井、赤盐外港、白水渡、矿营）500 倍紧凑布局与全地标连通性 | `RpgLargeMapLayouts.cs`、`M06MineCampMapLayout.cs` 及对应布局测试 | 四张图全部实装 500 倍面积与 16–20 分区道路网，全部 72 地标与原有触发点可达 | 已合入（#697） |
-| **M4** | 控制器疾跑/快速传送 + ORK 营地恢复、高危区遭遇战与任务奖励桥接 | `RpgLargeMapExplorerController.cs`、`RpgWorldOrkIntegrationBridge.cs` 及单测 | 仅已发现灯标可传送、NaN/Infinity 防护完整、营地恢复与危险区战斗/清障闭环验证 | 已合入（#698，实现为 `RpgWorldOrkExplorationBridge.cs`） |
+| **M4** | 控制器疾跑/快速传送 + ORK 营地恢复、高危区遭遇战与任务奖励桥接 | `RpgLargeMapExplorerController.cs`、`RpgWorldOrkExplorationBridge.cs` 及单测 | 仅已发现灯标可传送、NaN/Infinity 防护完整、营地恢复与危险区战斗/清障闭环验证 | 已合入（#698） |
 | **M5** | 降采样小地图、6 类地标图钉、任务罗盘与世界总览 HUD | `RpgLargeMapMinimapAndBeaconHud.cs` 及 HUD 测试 | 固定分辨率小地图渲染、分类图钉准确映射、追踪任务距离/方位实时刷新 | 已合入（`RpgLargeMapMinimapAndBeaconHud.cs` 等） |
 | **M6** | 四大探索 Host 端到端接线、全量 EditMode + 双轮 PlayMode 回归与性能锁死 | `EchoWellLargeMapExplorationHost.cs`、`RedSaltHarborExplorationHost.cs`、`WhitewaterCrossingBattleHost.cs`、`M06MineCampExplorationHost.cs` | 全部现有测试 + 新增大世界测试双绿通过，无 OOM/超时/撕裂回归 | 已合入（四区 `RpgMapFourRegion*E2ETests`） |
 

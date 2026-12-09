@@ -2,7 +2,7 @@
 
 **核查日期：2026-11-10（美国太平洋时间）。基线：[`codex/dev` `790266185e064ac49557be5deac1bf152edaff8d`](https://github.com/jinze909/rpg/commit/790266185e064ac49557be5deac1bf152edaff8d)。** 此页是这次核对远端提交历史、仓库资产、真实 Unity Actions、Issues #3–#13 的结果。以后须重新读取实时 HEAD，不能把历史候选 SHA、旧 Run 的「运行中」当作实时事实。
 
-**2026-11-18 补充说明：** 此页保留 `2026-11-10` 核查快照；M2 后续已将 Soundwell New Input System adapter 合入 `codex/dev`（见 [长期基线](../../production/session-state/active.md)，提交 `2eee996adaec6563fd379416e7ec6fad8e1b9a62`），最新交付进度以 `AI2-STATUS.md` 与实时 `codex/dev` 为准。
+**2026-11-18 补充说明：** 此页保留 `2026-11-10` 核查快照；M2 后续已将 Soundwell New Input System adapter 合入 `codex/dev`（提交 `2eee996adaec6563fd379416e7ec6fad8e1b9a62`），最新交付进度以 `AI2-STATUS.md` 与实时 `codex/dev` 为准。
 
 **2026-12-07 补充（dev `7dde55cf`）：** Issue 状态不变（M1/M10/M11 closed，M2–M9 open）。此快照之后的工程增量：M2 大地图改走 World 动作表、`Assets/Game` 不再读旧 `Input.*`（#1696）；M7 新增 M06 矿营与赤盐外港图集（#1699，共 7 个）；M9 剧情分页器覆盖全部剧情界面、StringTable 迁移两批（#1694、#1700，现 369 个键）；M10 `Rpg.*` Profiler 热点标记、M11 Debug 改为开发构建并新增 Release Linux 配置（#1695，Release 未在 CI 构建）；全部画布改用 Expand 适配（#1655）。当前状态表见 [BACKLOG](../../BACKLOG.md#m1m11-现代化工程已落地部分阶段仍有验收缺口)；下表仍是 2026-11-10 快照。
 
@@ -23,7 +23,7 @@
 | **M7 Sprite Atlas V2** [#9](https://github.com/jinze909/rpg/issues/9) | 保存 `SoundwellWalls.spriteatlasv2`、原 Sprite GUID 与 Packer V2；`01d7dda...` [Run 42864872330](https://github.com/jinze909/rpg/actions/runs/42864872330) 9/9，最终 SHA verify 成功 | **open**：尚无受控前后 Draw Call/纹理内存对照；不可宣称性能增益 |
 | **M8 Pixel Perfect** [#10](https://github.com/jinze909/rpg/issues/10) | `SoundwellCameraRig` 采用 16 PPU、320×180、URP PixelPerfectCamera、CinemachinePixelPerfect，旧修复 `115c718...` 已是 dev 祖先；[dev Run 42935131913](https://github.com/jinze909/rpg/actions/runs/42935131913) 对实际 dev SHA `17ae583...` 通过 9/9、Play/Batch，含 `RPG_SOUNDWELL_PIXEL_PERFECT_VALIDATED` | **open**：旧专用 [Run 42877178888](https://github.com/jinze909/rpg/actions/runs/42877178888) **确实失败**，不能抹除；但「尚未合入」已过期。尚缺不同视口真实截图由智能体审查、抖动/裁切/全角色素材像素一致性验收 |
 | **M9 Localization** [#11](https://github.com/jinze909/rpg/issues/11) | Unity EN/zh StringTables、CJK 字体和自有 HUD 切换，`d4ec33f...` [Run 42818630008](https://github.com/jinze909/rpg/actions/runs/42818630008) 成功；后续 dev Run 42935131913 含 `RPG_SOUNDWELL_LOCALIZATION_PLAY_VALIDATED` | **open**：首批 UI 已覆盖，未证明全体战斗/任务/剧情/ORK 文本迁移完毕；fallback、字体和截图继续核验 |
-| **M10 Memory Profiler** [#12](https://github.com/jinze909/rpg/issues/12) | `SoundwellMemoryProbe.cs` 使用 Unity Profiler/GC 在真实 Editor Play 路径采多阶段指标并输出可消费 JSON，`d913c2d...` [Run 42820333763](https://github.com/jinze909/rpg/actions/runs/42820333763) 最终 SHA verify 成功 | **closed**：这是 Linux Editor 真实指标，**不是原生 `.snap` 或玩家设备测量** |
+| **M10 Memory Profiler** [#12](https://github.com/jinze909/rpg/issues/12) | `EchoWellMemoryProbe.cs`（当时名为 SoundwellMemoryProbe）使用 Unity Profiler/GC 在真实 Editor Play 路径采多阶段指标并输出可消费 JSON，`d913c2d...` [Run 42820333763](https://github.com/jinze909/rpg/actions/runs/42820333763) 最终 SHA verify 成功 | **closed**：这是 Linux Editor 真实指标，**不是原生 `.snap` 或玩家设备测量** |
 | **M11 Build Profiles** [#13](https://github.com/jinze909/rpg/issues/13) | 保存 Linux Debug/Test Build Profiles、验证实际 Linux Player 构建；`12a94ed...` [Run 42830867419](https://github.com/jinze909/rpg/actions/runs/42830867419) 最终 SHA verify，日志有 `RPG_SOUNDWELL_LINUX_PLAYER_BUILT` | **closed**：Release/其他平台尚未列为已验证 |
 
 ## 后续执行约束
@@ -32,4 +32,4 @@
 2. 2026-11-10 用户已**取消「M1–M11 必须优先于故事 003」**。下一项可选故事、玩法或技术，依据实时收益、真实依赖和候选 CI；CI 运行时保持被测 SHA 不动，独立增量可继续。
 3. 严格保留同最终 SHA 的 Unity CI、一个候选一次增量、合入后局部自动安全清理；历史分支名和旧 Issue 描述不得覆盖这里的有证据事实。
 
-2026-11-11 执行规则：上述主观体验/媒体证据缺口由智能体记录和推进，不要求用户参与或提交反馈；没有证据不得宣称通过。框架与配置可经[充分验证](../../production/workflow.md#框架修改与验证)修改，旧 Issue 的冻结措辞不再适用。
+2026-11-11 执行规则：上述主观体验/媒体证据缺口由智能体记录和推进，不要求用户参与或提交反馈；没有证据不得宣称通过。框架与配置可经充分验证修改，旧 Issue 的冻结措辞不再适用。

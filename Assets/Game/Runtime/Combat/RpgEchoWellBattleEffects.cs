@@ -6,7 +6,8 @@ namespace Rpg.Runtime
     /// Presentation-only routing from accepted or resolved Echo Well battle
     /// moments to the procedural combat effects. It never reads or writes ORK
     /// state: callers pass a world anchor only after ORK accepted the action or
-    /// resolved the enemy turn. Each moment plays at most one of these effects.
+    /// resolved the enemy turn. Each moment plays at most one of these six
+    /// effects, alongside any feedback the battle already had.
     /// Without an explicit host the effects resolve their play-mode singleton,
     /// so nothing renders outside Play Mode or before a battle moment occurs.
     /// </summary>

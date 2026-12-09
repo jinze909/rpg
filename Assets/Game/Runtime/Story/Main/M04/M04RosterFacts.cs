@@ -84,7 +84,35 @@ namespace Rpg.Runtime
             if (getInt == null || setInt == null ||
                 M06RescuePlanFacts.HasOrphanedDownstreamFacts(getInt))
                 return false;
-            return TryRecord(ledger, setInt);
+            // Freeze the submitted counts before invoking storage callbacks.
+            var expected = new M04RosterSummaryRecord(ledger.TotalEntries,
+                ledger.ConfirmedAtDockCount, ledger.BookedCount, ledger.DeclinedCount);
+            setInt(ReconciledKey, 0);
+            if (getInt(ReconciledKey) != 0)
+                return false;
+
+            setInt(TotalEntriesKey, expected.TotalEntries);
+            setInt(ConfirmedAtDockKey, expected.ConfirmedAtDockCount);
+            setInt(BookedCountKey, expected.BookedCount);
+            setInt(DeclinedCountKey, expected.DeclinedCount);
+
+            // A plausible but different census is not the player's decision.
+            // Do not expose it as reconciled if a count was lost or replaced.
+            if (M06RescuePlanFacts.HasOrphanedDownstreamFacts(getInt) ||
+                !MatchesPayload(getInt, expected) || getInt(ReconciledKey) != 0)
+                return false;
+
+            setInt(ReconciledKey, 1);
+            return getInt(ReconciledKey) == 1 && MatchesPayload(getInt, expected);
+        }
+
+        private static bool MatchesPayload(Func<string, int> getInt,
+            M04RosterSummaryRecord expected)
+        {
+            return getInt(TotalEntriesKey) == expected.TotalEntries &&
+                getInt(ConfirmedAtDockKey) == expected.ConfirmedAtDockCount &&
+                getInt(BookedCountKey) == expected.BookedCount &&
+                getInt(DeclinedCountKey) == expected.DeclinedCount;
         }
 
         public static bool TryRecord(M04RosterLedger ledger, Action<string, int> setInt)

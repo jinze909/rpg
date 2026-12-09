@@ -228,9 +228,17 @@ namespace Rpg.Runtime
             int previousSequence = getInt(SailingSequenceKey);
             if (previousSequence < 0 || previousSequence == int.MaxValue)
                 return false;
-            setInt(SailingSequenceKey, previousSequence + 1);
+            int nextSequence = previousSequence + 1;
+            setInt(SailingSequenceKey, nextSequence);
+            // Do not publish the sailed marker if the new identity was
+            // dropped or replaced. Legacy sequence zero is only valid for
+            // an already saved voyage, never for a fresh cast-off.
+            if (getInt(SailingSequenceKey) != nextSequence ||
+                getInt(SailedKey) != 0)
+                return false;
             setInt(SailedKey, 1);
-            return true;
+            return getInt(SailedKey) == 1 &&
+                getInt(SailingSequenceKey) == nextSequence;
         }
 
         public static bool TryReadSailed(out bool sailed)
