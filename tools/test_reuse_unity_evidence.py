@@ -310,6 +310,23 @@ class ArtifactTransportTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 api.members({"id": 2}, ("validation.json",))
 
+    def test_evidence_member_past_old_four_megabyte_cap_is_read(self):
+        # The EditMode result XML reached about 4.6 MB at 3,140 tests and the
+        # old 4 MB cap rejected every reuse (Run 48266248825).
+        big = "<test-run>" + "x" * (6 * 1024 * 1024) + "</test-run>"
+        data = io.BytesIO()
+        with zipfile.ZipFile(data, "w", zipfile.ZIP_DEFLATED) as archive:
+            archive.writestr("editmode-results.xml", big)
+        api = reuse.GitHub("test-only-token")
+        with patch.object(api.opener, "open", return_value=io.BytesIO(data.getvalue())):
+            result = api.members({"id": 2}, ("editmode-results.xml",))
+        self.assertEqual(len(result["editmode-results.xml"]), len(big))
+
+    def test_reuse_failure_log_names_the_reason(self):
+        self.assertEqual(reuse.describe(ValueError("Evidence member a.xml is 9 bytes, over 8")),
+                         "ValueError: Evidence member a.xml is 9 bytes, over 8")
+        self.assertEqual(reuse.describe(KeyError()), "KeyError")
+
 
 if __name__ == "__main__":
     unittest.main()
