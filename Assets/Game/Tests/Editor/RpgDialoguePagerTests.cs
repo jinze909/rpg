@@ -496,14 +496,24 @@ namespace Rpg.Tests.Editor
                 RectTransform bodyBox = body.rectTransform;
                 RectTransform titleBox = title.rectTransform;
                 RectTransform buttonBox = (RectTransform)close.transform;
+                RectTransform logBox = (RectTransform)buttonBox.parent;
+                const float portraitScale = 320f / RpgUiTheme.ReferenceWidth;
+                Assert.That(bodyBox.rect.height * portraitScale, Is.GreaterThanOrEqualTo(180f),
+                    "A narrow window can display more history without decreasing text size.");
                 Assert.That(bodyBox.anchoredPosition.y + bodyBox.rect.height / 2f,
                     Is.LessThan(titleBox.anchoredPosition.y - titleBox.rect.height / 2f));
                 Assert.That(bodyBox.anchoredPosition.y - bodyBox.rect.height / 2f,
                     Is.GreaterThan(buttonBox.anchoredPosition.y + buttonBox.rect.height / 2f));
+                Assert.That((logBox.rect.height / 2f + buttonBox.anchoredPosition.y -
+                    buttonBox.rect.height / 2f) * portraitScale, Is.GreaterThanOrEqualTo(10f),
+                    "Keep the whole footer above the rounded panel edge.");
                 foreach (Button nav in new[] { older, newer, close })
                 {
                     var label = nav.GetComponentInChildren<Text>();
-                    Assert.That(label.resizeTextMaxSize, Is.EqualTo(30));
+                    Assert.That(((RectTransform)nav.transform).rect.height * portraitScale,
+                        Is.GreaterThanOrEqualTo(32f), "Each control needs a usable hit target at 320px.");
+                    Assert.That(label.resizeTextMinSize, Is.EqualTo(30));
+                    Assert.That(label.resizeTextMaxSize, Is.EqualTo(36));
                     Assert.That(label.preferredWidth, Is.LessThanOrEqualTo(label.rectTransform.rect.width));
                 }
                 Assert.That(events.currentSelectedGameObject, Is.SameAs(close.gameObject));
@@ -513,6 +523,8 @@ namespace Rpg.Tests.Editor
                 Assert.That(body.fontSize, Is.EqualTo(16));
                 Assert.That(body.resizeTextForBestFit, Is.True);
                 Assert.That(body.alignment, Is.EqualTo(TextAnchor.LowerLeft));
+                Assert.That(bodyBox.rect.height, Is.EqualTo(316f));
+                Assert.That(buttonBox.rect.height, Is.EqualTo(40f));
                 Capture("960x540-restored", 960, 540);
 
                 close.onClick.Invoke();
