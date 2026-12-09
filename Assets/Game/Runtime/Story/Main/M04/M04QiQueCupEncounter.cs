@@ -158,8 +158,11 @@ namespace Rpg.Runtime
             if (getInt == null || setInt == null ||
                 M06RescuePlanFacts.HasOrphanedDownstreamFacts(getInt))
                 return false;
-            setInt(CupCarriedKey, cup.CupTaken ? 1 : cup.CupRefused ? 3 : 2);
-            return true;
+            int expected = cup.CupTaken ? 1 : cup.CupRefused ? 3 : 2;
+            setInt(CupCarriedKey, expected);
+            // Distinguish absence (2) from refusal (3), even though both
+            // use the ordinary lamp later. Require exact persisted evidence.
+            return getInt(CupCarriedKey) == expected;
         }
 
         public static bool TryRead(out bool carrying)
