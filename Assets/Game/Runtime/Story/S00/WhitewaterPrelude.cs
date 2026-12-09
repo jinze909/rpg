@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using GamingIsLove.Makinom;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -1500,7 +1501,7 @@ namespace Rpg.Runtime
             SetDefenseOverlayHidden(true);
             // Keep the cable and both fighters on-screen in a narrow window.
             FitDefenseStage();
-            PresentDefenseExchange(0f, 0f, false, false, false, false, false);
+            PresentDefenseIdle();
             narration.text = Copy("s00.defense.narration");
             instructions.text = Copy("s00.defense.prompt");
         }
@@ -1536,35 +1537,62 @@ namespace Rpg.Runtime
                 RpgUiTheme.FitReferenceArea(stageScaler);
         }
 
+        /// <summary>Number of spearman figures on the bridge; one per ORK enemy.</summary>
+        public const int DefenseFigureCount = 3;
+
+        /// <summary>
+        /// The bridge figure that stands for ORK enemy <paramref name="enemyIndex"/>.
+        /// Enemy 0 is the front figure (the last one created), so the first
+        /// target stands closest to the hero.
+        /// </summary>
+        public static int DefenseFigureIndex(int enemyIndex) =>
+            DefenseFigureCount - 1 - Mathf.Clamp(enemyIndex, 0, DefenseFigureCount - 1);
+
+        public static string DefenseFigureName(int enemyIndex) =>
+            "S00 far-bank approaching figure " + DefenseFigureIndex(enemyIndex);
+
+        private void PresentDefenseIdle()
+        {
+            var none = new float[DefenseFigureCount];
+            var no = new bool[DefenseFigureCount];
+            PresentDefenseExchange(0f, false, false, false, none, no, no);
+        }
+
         // ORK resolves the exchange. These positions and poses only affect
         // the sprites already on the bridge, including when the HUD is open.
-        internal void PresentDefenseExchange(float heroReach, float enemyReach, bool guarding,
-            bool heroHit, bool enemyHit, bool enemyDefeated, bool heroDefeated)
+        // Arrays are indexed by ORK enemy; each figure lunges, flinches and
+        // falls on its own.
+        internal void PresentDefenseExchange(float heroReach, bool guarding, bool heroHit,
+            bool heroDefeated, IReadOnlyList<float> enemyReach, IReadOnlyList<bool> enemyHit,
+            IReadOnlyList<bool> enemyDefeated)
         {
             if (playerFigure == null)
                 return;
 
             FitDefenseStage();
-            Image enemyFront = farBankThreats[farBankThreats.Length - 1];
             float gap = DefenseHeroPost.x - DefenseEnemyFront.x;
             float heroX = DefenseHeroPost.x - (gap - 24f) * heroReach + (heroHit ? 6f : 0f);
-            float enemyX = DefenseEnemyFront.x + (gap - 24f) * enemyReach - (enemyHit ? 6f : 0f);
             marker.anchoredPosition = new Vector2(Mathf.Round(heroX), DefenseHeroPost.y);
             playerFigure.color = heroHit ? DefenseImpactTint : Color.white;
             SetDefensePose(playerFigure, guarding
                 ? art?.FerryGuideBrace : heroReach > 0f ? art?.FerryGuideSideWalk1 : art?.FerryGuideSideIdle,
                 !heroDefeated);
 
-            for (int i = 0; i < farBankThreats.Length; i++)
+            for (int enemyIndex = 0; enemyIndex < DefenseFigureCount; enemyIndex++)
             {
-                Image enemy = farBankThreats[i];
-                bool front = enemy == enemyFront;
-                float x = front ? enemyX : DefenseEnemyFront.x - 25f * (farBankThreats.Length - 1 - i);
+                int figureIndex = DefenseFigureIndex(enemyIndex);
+                Image enemy = farBankThreats[figureIndex];
+                float reach = enemyReach != null && enemyIndex < enemyReach.Count ? enemyReach[enemyIndex] : 0f;
+                bool hit = enemyHit != null && enemyIndex < enemyHit.Count && enemyHit[enemyIndex];
+                bool down = enemyDefeated != null && enemyIndex < enemyDefeated.Count && enemyDefeated[enemyIndex];
+                bool front = figureIndex == DefenseFigureCount - 1;
+                float restX = DefenseEnemyFront.x - 25f * (DefenseFigureCount - 1 - figureIndex);
+                float lungeTo = DefenseHeroPost.x - 24f;
+                float x = restX + (lungeTo - restX) * reach - (hit ? 6f : 0f);
                 enemy.rectTransform.anchoredPosition = new Vector2(Mathf.Round(x),
-                    DefenseEnemyFront.y + (front ? 0f : 5f * (i + 1)));
-                enemy.color = enemyHit ? DefenseImpactTint : Color.white;
-                SetDefensePose(enemy, front && enemyReach > 0f
-                    ? art?.BridgeGuardThrust : art?.BridgeGuardIdle, !enemyDefeated);
+                    DefenseEnemyFront.y + (front ? 0f : 5f * (figureIndex + 1)));
+                enemy.color = hit ? DefenseImpactTint : Color.white;
+                SetDefensePose(enemy, reach > 0f ? art?.BridgeGuardThrust : art?.BridgeGuardIdle, !down);
             }
         }
 

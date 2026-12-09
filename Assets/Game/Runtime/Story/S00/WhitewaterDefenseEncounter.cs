@@ -11,12 +11,18 @@ using UnityEngine.UI;
 namespace Rpg.Runtime
 {
     /// <summary>
-    /// Runs the solo S00 defence using ORK actions and the existing bridge sprites.
+    /// Runs the solo S00 bridgehead tutorial: three real ORK spearmen whose
+    /// scripted intents come from <see cref="S00BridgeheadTutorial"/>, the
+    /// hero's Attack / Shield / Steady commands, and the bridge sprites.
     /// </summary>
     public sealed class WhitewaterDefenseEncounter : MonoBehaviour
     {
         private static readonly Color Ink = new Color(0.87f, 0.90f, 0.88f);
         private static readonly Color Brass = new Color(0.91f, 0.72f, 0.40f);
+        private static readonly Color Muted = new Color(0.55f, 0.58f, 0.57f);
+        private static readonly Color Threat = new Color(1f, 0.55f, 0.42f);
+        private static readonly Color CardBorder = new Color(0.66f, 0.55f, 0.36f, 0.98f);
+        private static readonly Color TargetBorder = new Color(1f, 0.86f, 0.45f, 1f);
 
         // All authored player-visible bridgehead copy lives here. Internal
         // ORK diagnostics stay in logs, never in HUD dialogue or titles.
@@ -37,14 +43,19 @@ namespace Rpg.Runtime
         private const string PlayerCopyVictoryEnglish = "The bridgehead is held. Shen Li is still by the strained cable.";
         private const string PlayerCopyVictoryChinese = "桥头守住了。沈砾还守在绷紧的缆索旁。";
 
+        private const int EnemyCount = S00TutorialState.EnemyCount;
+
         private OrkPartyBridge party;
         private Canvas hud;
         private Text heading;
         private Text readout;
+        private Text shout;
         private string readoutEnglish;
         private string readoutChinese;
         private Button attackButton;
+        // The Shield command (the historic guard slot of this HUD).
         private Button guardButton;
+        private Button steadyButton;
         private Button retryButton;
         private Button continueButton;
         private Button retreatButton;
@@ -52,6 +63,9 @@ namespace Rpg.Runtime
         private Action<bool> onCompleted;
         private Action restoreEnemyPrefabRule;
         private bool active;
+        // The EnsureEnemyRoster iterators this encounter is driving (outer
+        // first); null when no spawn runs. See DriveRosterSpawn.
+        private Stack<IEnumerator> rosterSpawn;
         // Only a displayed retry may start another ORK encounter. Consumed
         // synchronously to reject duplicate gamepad Submit/cached callbacks.
         private bool retryArmed;
@@ -63,16 +77,23 @@ namespace Rpg.Runtime
         private bool victoryPresented;
         private int victoryShownFrame;
         private Button commandFocusAfterExchange;
+        // False while a retry or victory offer replaces the command list.
+        private bool commandsShown = true;
         private float layoutAspect = -1f;
+
         private sealed class StatusCard
         {
             public GameObject Root;
+            public Image Panel;
+            public Outline Border;
             public Text Label;
+            public Text Intent;
             public RectTransform Track;
             public RectTransform Fill;
             public RectTransform Lag;
             public Image Portrait;
             public Vector2 Home;
+            public float Width;
             public float ShakeUntil = float.NegativeInfinity;
             public float LagFraction = 1f;
         }
@@ -85,6 +106,9 @@ namespace Rpg.Runtime
             public float BornAt;
         }
 
+        // The pinned Fusion Pixel face is drawn at 12 px: the spearman cards
+        // and the command help use its native size (16 px line height).
+        private const int CardTextSize = 12;
         private const float PopupSeconds = 0.9f;
         private const float ShakeSeconds = 0.28f;
         private readonly List<DamagePopup> popups = new List<DamagePopup>();
@@ -92,32 +116,43 @@ namespace Rpg.Runtime
         private RpgPixelArtManifest art;
 
         private StatusCard heroCard;
-        private StatusCard enemyCard;
+        private readonly StatusCard[] enemyCards = new StatusCard[EnemyCount];
         private RectTransform objectivePanel;
         private RectTransform commandPanel;
         private List<Combatant> originalBattleMembers;
         private (int Current, int Maximum) originalHeroHealth;
         private (int Current, int Maximum) originalEnemyHealth;
-        private const int BridgeHeroHealth = 5;
-        private const int BridgeEnemyHealth = 3;
+        private S00BridgeheadTutorialTuning tuning;
+        private S00BridgeheadTutorial tutorial;
+        private int attackTarget;
         private WhitewaterPrelude stage;
         private float commandReadyAt;
         private float guardStartedAt = float.NegativeInfinity;
         private float heroAttackAt = float.NegativeInfinity;
-        private float enemyAttackAt = float.NegativeInfinity;
+        private readonly float[] enemyAttackAt = new float[EnemyCount];
         private int previousHeroHp;
-        private int previousEnemyHp;
+        private readonly int[] previousEnemyHp = new int[EnemyCount];
         private float heroHitAt = float.NegativeInfinity;
-        private float enemyHitAt = float.NegativeInfinity;
+        private readonly float[] enemyHitAt = new float[EnemyCount];
+        // Reused per frame for the bridge sprites.
+        private readonly float[] enemyReach = new float[EnemyCount];
+        private readonly bool[] enemyHitNow = new bool[EnemyCount];
+        private readonly bool[] enemyDown = new bool[EnemyCount];
         private const float ExchangeSeconds = 0.34f;
+
         public bool IsActive => active;
         public string LastStopReason { get; private set; }
         public bool IsReady => party != null && party.IsReady;
         public bool BattleInProgress => party != null && party.BattleInProgress;
-        public bool CanAttack => party != null && Time.unscaledTime >= commandReadyAt &&
-            party.ReadyBaseAttackerIndex == 0;
-        public bool CanGuard => party != null && Time.unscaledTime >= commandReadyAt &&
-            party.CanGuard(0);
+        /// <summary>The live tutorial director while an attempt runs; null otherwise.</summary>
+        public S00BridgeheadTutorial Tutorial => tutorial;
+        /// <summary>The enemy index the Attack command targets.</summary>
+        public int AttackTarget => attackTarget;
+        public bool CanAttack => CanAct(S00TutorialAction.Attack(attackTarget));
+        public bool CanShield => CanAct(S00TutorialAction.Shield);
+        public bool CanSteady => CanAct(S00TutorialAction.Steady);
+        public bool CanAttackTarget(int enemyIndex) =>
+            enemyIndex >= 0 && enemyIndex < EnemyCount && CanAct(S00TutorialAction.Attack(enemyIndex));
         public int ChoosingRescuerIndex => party != null ? party.ChoosingRescuerIndex : -1;
         public string InitializationError => party != null ? party.InitializationError : "ORK party is missing.";
 
@@ -159,16 +194,30 @@ namespace Rpg.Runtime
                 return false;
             }
 
+            try
+            {
+                tuning = S00BridgeheadTutorialTuning.Load();
+                tutorial = new S00BridgeheadTutorial(new S00BridgeheadTutorialRules(tuning));
+            }
+            catch (Exception error)
+            {
+                Debug.LogError("S00 bridgehead tutorial tuning is unavailable: " + error.Message);
+                tutorial = null;
+                return false;
+            }
+
             onCompleted = completed;
             stage = bridgeStage;
             active = true;
             LastStopReason = null;
             retryArmed = false;
+            commandsShown = true;
+            attackTarget = 0;
             RpgInputAdapter.SetUiContext();
             BuildHud();
             if (!party.enabled)
                 party.enabled = true;
-            encounterRoutine = StartCoroutine(StartEncounter());
+            encounterRoutine = StartCoroutine(StartEncounter(false));
             return true;
         }
 
@@ -182,7 +231,9 @@ namespace Rpg.Runtime
             encounterActive && !partyReady && string.IsNullOrEmpty(error) &&
             now < deadline;
 
-        private IEnumerator StartEncounter()
+        // resumeTurnStart: a retry restarts ORK from the tutorial's
+        // turn-start snapshot instead of the first turn.
+        private IEnumerator StartEncounter(bool resumeTurnStart)
         {
             SetReadout(PlayerCopyPreparingEnglish, PlayerCopyPreparingChinese);
             float readyDeadline = Time.realtimeSinceStartup + 35f;
@@ -209,9 +260,38 @@ namespace Rpg.Runtime
             if (party.BattleStarted)
                 party.ResetEncounter();
 
-            WatchSoloBattle();
+            // ORK may still be closing a finished battle (its end schematic);
+            // a new one can only start once ORK has left battle control.
+            float settleDeadline = Time.realtimeSinceStartup + 6f;
+            while (active && ORK.Control.InBattle && Time.realtimeSinceStartup < settleDeadline)
+                yield return null;
+            if (!active)
+                yield break;
+
+            if (party.Enemies.Count < EnemyCount)
+            {
+                float leaseDeadline = Time.realtimeSinceStartup + 10f;
+                while (active && party.RosterChanging && Time.realtimeSinceStartup < leaseDeadline)
+                    yield return null;
+                if (!active)
+                    yield break;
+                yield return DriveRosterSpawn(party.EnsureEnemyRoster(EnemyCount));
+                if (!active)
+                    yield break;
+            }
+            if (party.Enemies.Count < EnemyCount)
+            {
+                Debug.LogError("S00 bridgehead tutorial needs three ORK spearmen; the roster has " +
+                    party.Enemies.Count + ".");
+                ShowRetry(PlayerCopyStartFailureEnglish, PlayerCopyStartFailureChinese, true);
+                yield break;
+            }
+
+            S00TutorialState start = resumeTurnStart && tutorial.IsPrepared
+                ? tutorial.State : tutorial.Rules.Initial;
+            PrepareSoloBattle(start);
             KeepEnemySceneObjectForDuel();
-            if (!party.TryStartDirectEncounter())
+            if (!party.TryStartDirectEncounter(tutorial.LiveEnemies()))
             {
                 RestoreEnemyPrefabRule();
                 ShowRetry(PlayerCopyStartFailureEnglish,
@@ -264,6 +344,21 @@ namespace Rpg.Runtime
 
                 if (party.EncounterFailed || party.EncounterStartFailed)
                 {
+                    tutorial.Conclude();
+                    HideCommands();
+                    SetReadout(PlayerCopyDefeatEnglish, PlayerCopyDefeatChinese);
+                    // Let the hero's fall play and ORK finish its battle end
+                    // before a retry can start a new ORK battle.
+                    float fallUntil = Time.realtimeSinceStartup + Mathf.Max(ExchangeSeconds, 0.5f);
+                    float closeDeadline = Time.realtimeSinceStartup + 6f;
+                    while (active && (Time.realtimeSinceStartup < fallUntil ||
+                           (ORK.Control.InBattle && Time.realtimeSinceStartup < closeDeadline)))
+                    {
+                        PresentExchange();
+                        yield return null;
+                    }
+                    if (!active)
+                        yield break;
                     ShowRetry(PlayerCopyDefeatEnglish,
                         PlayerCopyDefeatChinese, true);
                     yield break;
@@ -274,11 +369,73 @@ namespace Rpg.Runtime
             }
         }
 
+        // Runs the roster iterators by hand inside this encounter's own
+        // coroutine instead of handing them to Unity as nested coroutines:
+        // stopping this coroutine then really stops the spawn, and Stop can
+        // dispose the suspended iterators so their finally blocks run.
+        private IEnumerator DriveRosterSpawn(IEnumerator spawn)
+        {
+            var stack = new Stack<IEnumerator>();
+            stack.Push(spawn);
+            rosterSpawn = stack;
+            try
+            {
+                while (active && stack.Count > 0)
+                {
+                    IEnumerator top = stack.Peek();
+                    if (!top.MoveNext())
+                    {
+                        stack.Pop();
+                        continue;
+                    }
+                    if (top.Current is IEnumerator nested)
+                    {
+                        stack.Push(nested);
+                        continue;
+                    }
+                    yield return top.Current;
+                }
+            }
+            finally
+            {
+                if (rosterSpawn == stack && stack.Count == 0)
+                    rosterSpawn = null;
+            }
+        }
+
+        // A Stop, Leave or disable during the spawn: end it now, not when the
+        // roster lease (about 32 s) runs out, so the half-spawned spearmen
+        // can be released and a new attempt can start at once.
+        private void AbandonRosterSpawn()
+        {
+            Stack<IEnumerator> stack = rosterSpawn;
+            rosterSpawn = null;
+            if (stack == null)
+                return;
+            // Innermost first; disposing a suspended iterator runs its finally
+            // blocks (EnsureEnemyRoster's clears the roster guard).
+            while (stack.Count > 0)
+            {
+                IEnumerator iterator = stack.Pop();
+                try
+                {
+                    (iterator as IDisposable)?.Dispose();
+                }
+                catch (Exception error)
+                {
+                    Debug.LogWarning("S00 bridgehead could not close the ORK roster spawn: " + error.Message);
+                }
+            }
+            // This encounter was the only driver of that spawn.
+            party?.AbandonRosterChange();
+        }
+
         private void KeepEnemySceneObjectForDuel()
         {
             // ORK may destroy the prefab root of a registered scene combatant.
             // In Bootstrap that root also owns the bridge and its confirmation HUD.
             // Retain the object, not the fighter: HP, removal and victory remain ORK's.
+            // The death settings are shared by every spearman of this roster.
             if (restoreEnemyPrefabRule != null)
                 return;
             var death = party.Beast.Setting.Death;
@@ -295,32 +452,42 @@ namespace Rpg.Runtime
             restore?.Invoke();
         }
 
-        private void WatchSoloBattle()
+        private void PrepareSoloBattle(in S00TutorialState start)
         {
             Combatant hero = party.Members[0];
-            Combatant enemy = party.Beast;
             if (originalBattleMembers == null)
             {
                 originalBattleMembers = new List<Combatant>(party.PlayerGroup.GetBattle());
                 party.PlayerGroup.SetBattleGroup(new List<Combatant> { hero }, false);
                 originalHeroHealth = ReadHealth(hero);
-                originalEnemyHealth = ReadHealth(enemy);
-                hero.Events.CurrentActionChangedSimple += OnHeroActionChanged;
-                enemy.Events.CurrentActionChangedSimple += OnEnemyActionChanged;
+                originalEnemyHealth = ReadHealth(party.Beast);
+            }
+            if (!tutorial.IsAttached)
+            {
+                tutorial.Attach(hero, party.Enemies);
+                tutorial.HeroActed += OnTutorialHeroActed;
+                tutorial.EnemyActed += OnTutorialEnemyActed;
+                tutorial.TurnStarted += OnTutorialTurnStarted;
             }
 
-            // The shared prototype starts at one HP. A short solo exchange
-            // needs room for a defence and a few attacks before it can end.
-            SetHealth(hero, BridgeHeroHealth, BridgeHeroHealth);
-            SetHealth(enemy, BridgeEnemyHealth, BridgeEnemyHealth);
+            // HP, alive state and the spearmen's ORK variables of this turn start.
+            tutorial.Prepare(start);
             RpgCombatFeedbackVignetteDirector.Instance?.CancelAll();
-            previousHeroHp = BridgeHeroHealth;
-            previousEnemyHp = BridgeEnemyHealth;
+            previousHeroHp = Hp(hero);
+            for (int i = 0; i < EnemyCount; i++)
+            {
+                previousEnemyHp[i] = Hp(tutorial.Enemy(i));
+                enemyAttackAt[i] = enemyHitAt[i] = float.NegativeInfinity;
+                enemyReach[i] = 0f;
+                enemyHitNow[i] = false;
+                enemyDown[i] = !start.IsEnemyAlive(i);
+            }
             commandReadyAt = 0f;
             commandFocusAfterExchange = attackButton;
-            heroAttackAt = enemyAttackAt = guardStartedAt = float.NegativeInfinity;
-            heroHitAt = enemyHitAt = float.NegativeInfinity;
-            stage?.PresentDefenseExchange(0f, 0f, false, false, false, false, false);
+            heroAttackAt = guardStartedAt = float.NegativeInfinity;
+            heroHitAt = float.NegativeInfinity;
+            EnsureAttackTarget();
+            stage?.PresentDefenseExchange(0f, false, false, false, enemyReach, enemyHitNow, enemyDown);
         }
 
         private static (int Current, int Maximum) ReadHealth(Combatant actor)
@@ -336,50 +503,78 @@ namespace Rpg.Runtime
             health.InitValue(current);
         }
 
-        private void OnHeroActionChanged()
+        private static int Hp(Combatant actor) =>
+            actor == null ? 0 : Mathf.Max(0, actor.Status[OrkPartyBridge.HealthStatusIndex].GetValue());
+
+        private static int MaxHp(Combatant actor) =>
+            actor == null ? 1 : Mathf.Max(1, actor.Status[OrkPartyBridge.HealthStatusIndex].GetMaxValue());
+
+        private void OnTutorialHeroActed(S00TutorialAction action)
         {
-            BaseAction action = party.Members[0].Actions.Current;
-            if (action == null)
-                return;
-            if (action.IsType(ActionType.Attack) || action.IsType(ActionType.Ability))
+            if (action.Kind == S00TutorialActionKind.Attack)
                 heroAttackAt = Time.unscaledTime;
-            if (action.IsType(ActionType.Defend))
+            else
                 guardStartedAt = Time.unscaledTime;
         }
 
-        private void OnEnemyActionChanged()
+        private void OnTutorialEnemyActed(int enemyIndex, S00TutorialEnemyResolution resolution)
         {
-            BaseAction action = party.Beast.Actions.Current;
-            if (action != null && (action.IsType(ActionType.Attack) || action.IsType(ActionType.Ability)))
-                enemyAttackAt = Time.unscaledTime;
+            if (enemyIndex < 0 || enemyIndex >= EnemyCount)
+                return;
+            // Only a strike lunges; advancing and winding up stay in place.
+            if (resolution.Intent == S00TutorialIntent.Thrust ||
+                resolution.Intent == S00TutorialIntent.Heavy ||
+                resolution.Intent == S00TutorialIntent.Sway)
+                enemyAttackAt[enemyIndex] = Time.unscaledTime;
+        }
+
+        private void OnTutorialTurnStarted()
+        {
+            EnsureAttackTarget();
         }
 
         private void PresentExchange()
         {
-            int heroHp = party.Members[0].Status[OrkPartyBridge.HealthStatusIndex].GetValue();
-            int enemyHp = party.Beast.Status[OrkPartyBridge.HealthStatusIndex].GetValue();
+            if (tutorial == null || !tutorial.IsAttached)
+                return;
+            Combatant hero = party.Members[0];
+            int heroHp = Hp(hero);
             float now = Time.unscaledTime;
-            if (heroHp < previousHeroHp)
+            bool anyHit = false;
+            bool heroWasHit = heroHp < previousHeroHp;
+            S00TutorialAction? committed = tutorial.CommittedAction;
+            bool shielding = committed.HasValue && committed.Value.Kind != S00TutorialActionKind.Attack;
+            bool braced = shielding || now - guardStartedAt < ExchangeSeconds;
+            if (heroWasHit)
+            {
                 heroHitAt = now;
-            if (enemyHp < previousEnemyHp)
-                enemyHitAt = now;
-            bool braced = now - guardStartedAt < ExchangeSeconds || party.Members[0].Battle.Defending;
-            if (heroHp < previousHeroHp || enemyHp < previousEnemyHp)
-                stage?.PlayDefenseContact(now - guardStartedAt < ExchangeSeconds && heroHp < previousHeroHp);
-            RpgCombatFeedbackVignetteDirector.Instance?.PresentHeroHealth(previousHeroHp, heroHp, BridgeHeroHealth);
-            if (heroHp < previousHeroHp)
+                anyHit = true;
                 ShowHit(heroCard, previousHeroHp - heroHp, braced, true);
-            if (enemyHp < previousEnemyHp)
-                ShowHit(enemyCard, previousEnemyHp - enemyHp, false, false);
+            }
+            for (int i = 0; i < EnemyCount; i++)
+            {
+                Combatant enemy = tutorial.Enemy(i);
+                int enemyHp = Hp(enemy);
+                if (enemyHp < previousEnemyHp[i])
+                {
+                    enemyHitAt[i] = now;
+                    anyHit = true;
+                    ShowHit(enemyCards[i], previousEnemyHp[i] - enemyHp, false, false);
+                }
+                previousEnemyHp[i] = enemyHp;
+                enemyReach[i] = ActionReach(now - enemyAttackAt[i]);
+                enemyHitNow[i] = now - enemyHitAt[i] < 0.12f;
+                enemyDown[i] = enemy != null && enemy.Status.IsDead && now - enemyHitAt[i] >= 0.12f;
+            }
+            if (anyHit)
+                stage?.PlayDefenseContact(braced && heroWasHit);
+            RpgCombatFeedbackVignetteDirector.Instance?.PresentHeroHealth(previousHeroHp, heroHp, MaxHp(hero));
             previousHeroHp = heroHp;
-            previousEnemyHp = enemyHp;
-            stage?.PresentDefenseExchange(ActionReach(now - heroAttackAt), ActionReach(now - enemyAttackAt),
-                party.Members[0].Battle.Defending || now - guardStartedAt < ExchangeSeconds,
-                now - heroHitAt < 0.12f, now - enemyHitAt < 0.12f,
-                party.Beast.Status.IsDead && now - enemyHitAt >= 0.12f,
-                party.Members[0].Status.IsDead && now - heroHitAt >= 0.12f);
-            UpdateStatusCard(heroCard, party.Members[0], RpgUiLocalization.Get("s00.bridgehead.card.hero"), now - heroHitAt < 0.12f);
-            UpdateStatusCard(enemyCard, party.Beast, RpgUiLocalization.Get("s00.bridgehead.card.enemy"), now - enemyHitAt < 0.12f);
+            stage?.PresentDefenseExchange(ActionReach(now - heroAttackAt), braced,
+                now - heroHitAt < 0.12f, hero.Status.IsDead && now - heroHitAt >= 0.12f,
+                enemyReach, enemyHitNow, enemyDown);
+            UpdateHeroCard(now - heroHitAt < 0.12f);
+            UpdateEnemyCards(now);
         }
 
         private static float ActionReach(float elapsed)
@@ -390,20 +585,80 @@ namespace Rpg.Runtime
             return 1f - elapsed / ExchangeSeconds;
         }
 
-        public bool TryAttack()
+        private bool CanAct(S00TutorialAction action) =>
+            active && party != null && tutorial != null && commandsShown &&
+            Time.unscaledTime >= commandReadyAt && party.BattleInProgress &&
+            tutorial.CanCommit(action);
+
+        private bool TryCommand(S00TutorialAction action, Button source)
         {
-            if (!active || !CanAttack || !party.TryAttackBeast())
+            if (!CanAct(action) || !tutorial.TryCommit(action))
                 return false;
-            RememberCommandFocus(attackButton);
+            RememberCommandFocus(source);
             return true;
         }
 
-        public bool TryGuard()
+        public bool TryAttack() => TryCommand(S00TutorialAction.Attack(attackTarget), attackButton);
+
+        public bool TryAttackTarget(int enemyIndex)
         {
-            if (!active || !CanGuard || !party.TryGuard())
+            if (!CanAttackTarget(enemyIndex))
                 return false;
-            RememberCommandFocus(guardButton);
-            return true;
+            attackTarget = enemyIndex;
+            return TryAttack();
+        }
+
+        public bool TryShield() => TryCommand(S00TutorialAction.Shield, guardButton);
+
+        public bool TrySteady() => TryCommand(S00TutorialAction.Steady, steadyButton);
+
+        /// <summary>Moves the attack target to the next (+1) or previous (-1) standing spearman.</summary>
+        public void CycleAttackTarget(int direction)
+        {
+            if (tutorial == null || !tutorial.IsPrepared || direction == 0)
+                return;
+            int step = direction > 0 ? 1 : -1;
+            for (int offset = 1; offset <= EnemyCount; offset++)
+            {
+                int candidate = ((attackTarget + step * offset) % EnemyCount + EnemyCount) % EnemyCount;
+                if (IsTargetable(candidate))
+                {
+                    attackTarget = candidate;
+                    return;
+                }
+            }
+        }
+
+        private void SelectTarget(int enemyIndex)
+        {
+            if (!IsTargetable(enemyIndex))
+                return;
+            attackTarget = enemyIndex;
+            // A pointer pick keeps the gamepad cursor on Attack.
+            if (attackButton != null && attackButton.IsActive() && attackButton.IsInteractable())
+                EventSystem.current?.SetSelectedGameObject(attackButton.gameObject);
+        }
+
+        private bool IsTargetable(int enemyIndex)
+        {
+            if (tutorial == null || !tutorial.IsAttached || enemyIndex < 0 || enemyIndex >= EnemyCount)
+                return false;
+            Combatant enemy = tutorial.Enemy(enemyIndex);
+            return enemy != null && !enemy.Status.IsDead && Hp(enemy) > 0;
+        }
+
+        private void EnsureAttackTarget()
+        {
+            if (IsTargetable(attackTarget))
+                return;
+            for (int i = 0; i < EnemyCount; i++)
+            {
+                if (IsTargetable(i))
+                {
+                    attackTarget = i;
+                    return;
+                }
+            }
         }
 
         private void RememberCommandFocus(Button command)
@@ -426,45 +681,60 @@ namespace Rpg.Runtime
                             break;
                         }
             }
-            retreatButton.interactable = false;
-            if (EventSystem.current?.currentSelectedGameObject == command.gameObject)
+            if (retreatButton != null)
+                retreatButton.interactable = false;
+            if (command != null && EventSystem.current?.currentSelectedGameObject == command.gameObject)
                 commandFocusAfterExchange = command;
         }
 
+        private bool IsUnlocked(S00TutorialActionKind kind) =>
+            tutorial != null && tutorial.IsPrepared &&
+            tutorial.State.Turn >= tutorial.Rules.UnlockTurn(kind);
+
         private void RefreshReadout()
         {
-            bool heroReady = party.ChoosingRescuerIndex == 0;
-            bool enemyStriking = Time.unscaledTime - enemyAttackAt < ExchangeSeconds;
-            string key = enemyStriking ? "s00.bridgehead.readout.thrust" :
-                heroReady ? "s00.bridgehead.readout.ready" :
-                "s00.bridgehead.readout.cable";
-            SetReadout(RpgUiLocalization.Get(key, RpgUiLocalization.English),
-                RpgUiLocalization.Get(key, RpgUiLocalization.Chinese));
+            if (tutorial != null && tutorial.IsPrepared)
+            {
+                // One line: this turn's hint. Shen Li's shout only with the T4 hint.
+                string key = tutorial.HintKey;
+                SetReadout(RpgUiLocalization.Get(key, RpgUiLocalization.English),
+                    RpgUiLocalization.Get(key, RpgUiLocalization.Chinese));
+                if (shout != null)
+                    shout.text = tutorial.ShowsShenLiShout
+                        ? RpgUiLocalization.Get(tutorial.Rules.ShenLiTurn4ShoutKey) : string.Empty;
+            }
 
-            attackButton.interactable = CanAttack;
-            guardButton.interactable = CanGuard;
+            EnsureAttackTarget();
+            RefreshCommands();
             EventSystem eventSystem = EventSystem.current;
-            if (eventSystem == null)
+            if (eventSystem == null || retreatButton == null)
                 return;
 
+            bool anyCommand = IsLive(attackButton) || IsLive(guardButton) || IsLive(steadyButton);
             if (commandFocusAfterExchange != null)
             {
                 GameObject selected = eventSystem.currentSelectedGameObject;
                 if (selected != retreatButton.gameObject &&
                     selected != commandFocusAfterExchange.gameObject && selected != null)
                     commandFocusAfterExchange = null;
-                else if (commandFocusAfterExchange.IsInteractable())
+                else if (IsLive(commandFocusAfterExchange))
                 {
                     eventSystem.SetSelectedGameObject(commandFocusAfterExchange.gameObject);
                     commandFocusAfterExchange = null;
                     return;
                 }
-                else
+                else if (!anyCommand)
                 {
                     // Between turns, do not automatically hand the accepted
                     // command's focus to Leave. Cancel and pointer input are
                     // available once the original Submit has been released.
                     return;
+                }
+                else
+                {
+                    // The remembered command is not legal this turn (for
+                    // example Steady without a swaying spearman).
+                    commandFocusAfterExchange = null;
                 }
             }
 
@@ -472,11 +742,58 @@ namespace Rpg.Runtime
             if (commandSubmitFence)
                 return;
 
+            GameObject current = eventSystem.currentSelectedGameObject;
+            if (current != null && steadyButton != null && current == steadyButton.gameObject &&
+                IsLive(steadyButton))
+                return;
             Button candidate = ChooseAvailableActionFocus(
-                eventSystem.currentSelectedGameObject, attackButton, guardButton, retreatButton);
+                current, attackButton, guardButton, retreatButton);
             if (candidate != null)
                 eventSystem.SetSelectedGameObject(candidate.gameObject);
         }
+
+        private static bool IsLive(Button button) =>
+            button != null && button.IsActive() && button.IsInteractable();
+
+        // Shows each command once its unlock turn has come, enables it only
+        // when the rules make it legal right now, and keeps captions current.
+        private void RefreshCommands()
+        {
+            bool prepared = tutorial != null && tutorial.IsPrepared;
+            if (attackButton != null)
+            {
+                SetVisible(attackButton, commandsShown);
+                attackButton.interactable = CanAttack;
+                SetCaption(attackButton, AttackCaption());
+            }
+            if (guardButton != null)
+            {
+                SetVisible(guardButton, commandsShown && prepared && IsUnlocked(S00TutorialActionKind.Shield));
+                guardButton.interactable = CanShield;
+            }
+            if (steadyButton != null)
+            {
+                SetVisible(steadyButton, commandsShown && prepared && IsUnlocked(S00TutorialActionKind.Steady));
+                steadyButton.interactable = CanSteady;
+            }
+        }
+
+        private static void SetVisible(Button button, bool visible)
+        {
+            if (button.gameObject.activeSelf != visible)
+                button.gameObject.SetActive(visible);
+        }
+
+        private string AttackCaption()
+        {
+            if (tutorial == null || !tutorial.IsAttached)
+                return RpgUiLocalization.Get("s00.bridgehead.command.attack");
+            return string.Format(RpgUiLocalization.Get("s00.tutorial.command.attack_target"),
+                EnemyName(attackTarget));
+        }
+
+        private static string EnemyName(int enemyIndex) =>
+            string.Format(RpgUiLocalization.Get("s00.tutorial.card.enemy"), enemyIndex + 1);
 
         // Only repairs stale/disabled selection; an intentional valid choice
         // (including Leave) always wins over automatic focus restoration.
@@ -504,13 +821,27 @@ namespace Rpg.Runtime
 
         // Prevent phantom ORK commands while the battle system is preparing,
         // between retries, or before its first legal chooser is available.
-        // RefreshReadout enables each command only when ORK permits it.
+        // RefreshCommands enables each command only when the rules permit it.
         private static void DisableActionsUntilOrkReady(Button attack, Button guard)
         {
             if (attack != null)
                 attack.interactable = false;
             if (guard != null)
                 guard.interactable = false;
+        }
+
+        private void HideCommands()
+        {
+            commandsShown = false;
+            foreach (Button command in new[] { attackButton, guardButton, steadyButton })
+            {
+                if (command == null)
+                    continue;
+                command.interactable = false;
+                command.gameObject.SetActive(false);
+            }
+            if (shout != null)
+                shout.text = string.Empty;
         }
 
         private void ShowRetry(string english, string chinese, bool canRetry)
@@ -520,8 +851,7 @@ namespace Rpg.Runtime
             victoryPresented = false;
             retreatButton.interactable = true;
             SetReadout(english, chinese);
-            attackButton.gameObject.SetActive(false);
-            guardButton.gameObject.SetActive(false);
+            HideCommands();
             retryButton.gameObject.SetActive(canRetry);
             continueButton.gameObject.SetActive(false);
             retreatButton.gameObject.SetActive(true);
@@ -533,14 +863,14 @@ namespace Rpg.Runtime
         {
             if (!active || victoryPresented || party == null || !party.EncounterWon)
                 return;
+            tutorial?.Conclude();
             victoryPresented = true;
             retryArmed = false;
             victoryArmed = false;
             victoryShownFrame = Time.frameCount;
             SetReadout(PlayerCopyVictoryEnglish,
                 PlayerCopyVictoryChinese);
-            attackButton.gameObject.SetActive(false);
-            guardButton.gameObject.SetActive(false);
+            HideCommands();
             retryButton.gameObject.SetActive(false);
             continueButton.interactable = false;
             continueButton.gameObject.SetActive(true);
@@ -571,14 +901,17 @@ namespace Rpg.Runtime
 
             if (party.BattleStarted)
                 party.ResetEncounter();
+            commandsShown = true;
             attackButton.gameObject.SetActive(true);
-            guardButton.gameObject.SetActive(true);
             DisableActionsUntilOrkReady(attackButton, guardButton);
+            if (steadyButton != null)
+                steadyButton.interactable = false;
             retryButton.gameObject.SetActive(false);
             continueButton.gameObject.SetActive(false);
             // Retry is hidden now: keep a selectable escape while ORK restarts.
             EventSystem.current?.SetSelectedGameObject(retreatButton.gameObject);
-            encounterRoutine = StartCoroutine(StartEncounter());
+            // Back to the start of the turn that was lost, not to T1.
+            encounterRoutine = StartCoroutine(StartEncounter(true));
         }
 
         private void Continue()
@@ -594,8 +927,7 @@ namespace Rpg.Runtime
             // A queued callback from the final attack must not discard an earned
             // victory before its separate input handoff. Ordinary retreat remains available.
             if (commandSubmitFence || (!victoryArmed && party != null &&
-                    (party.EncounterWon || (party.BattleStarted && party.Beast != null &&
-                        party.Beast.Status.IsDead))))
+                    (party.EncounterWon || (party.BattleStarted && party.AllEnemiesDefeated))))
                 return;
             Complete(false);
         }
@@ -684,10 +1016,13 @@ namespace Rpg.Runtime
                 StopCoroutine(encounterRoutine);
                 encounterRoutine = null;
             }
-            if (originalBattleMembers != null)
+            AbandonRosterSpawn();
+            if (tutorial != null)
             {
-                party.Members[0].Events.CurrentActionChangedSimple -= OnHeroActionChanged;
-                party.Beast.Events.CurrentActionChangedSimple -= OnEnemyActionChanged;
+                tutorial.HeroActed -= OnTutorialHeroActed;
+                tutorial.EnemyActed -= OnTutorialEnemyActed;
+                tutorial.TurnStarted -= OnTutorialTurnStarted;
+                tutorial.Detach();
             }
             if (party != null && party.BattleStarted)
                 party.ResetEncounter();
@@ -696,12 +1031,20 @@ namespace Rpg.Runtime
             {
                 if (ORK.Initialized)
                 {
+                    Combatant hero = party.Members[0];
                     party.PlayerGroup.SetBattleGroup(originalBattleMembers, false);
-                    SetHealth(party.Members[0], originalHeroHealth.Current, originalHeroHealth.Maximum);
+                    // A retry can leave a spearman marked down outside a battle.
+                    if (hero.Status.IsDead)
+                        hero.Status.DeathState = CombatantDeathState.Alive;
+                    if (party.Beast.Status.IsDead)
+                        party.Beast.Status.DeathState = CombatantDeathState.Alive;
+                    SetHealth(hero, originalHeroHealth.Current, originalHeroHealth.Maximum);
                     SetHealth(party.Beast, originalEnemyHealth.Current, originalEnemyHealth.Maximum);
                 }
                 originalBattleMembers = null;
             }
+            ReleaseTutorialEnemies();
+            tutorial = null;
             stage = null;
             if (hud != null)
             {
@@ -720,6 +1063,29 @@ namespace Rpg.Runtime
             onCompleted = null;
         }
 
+        // Leaves no S00 state in ORK: no rpg.combat.s00.* variable on the
+        // hero or any spearman, and only the saved enemy left in the roster.
+        private void ReleaseTutorialEnemies()
+        {
+            if (party == null || !party.IsReady || !ORK.Initialized)
+                return;
+            if (party.Members.Count > 0)
+                S00BridgeheadTutorial.ClearTutorialKeys(party.Members[0]);
+            foreach (Combatant enemy in party.Enemies)
+                S00BridgeheadTutorial.ClearTutorialKeys(enemy);
+            // Release even with one registered enemy: an abandoned spawn may
+            // have left an actor that is not in the roster yet.
+            if (party.BattleStarted)
+                return;
+            if (party.RosterChanging)
+            {
+                Debug.LogWarning("S00 bridgehead stopped while ORK spearmen were still spawning; " +
+                    "they are released on the next stop.");
+                return;
+            }
+            party.ReleaseExtraEnemies();
+        }
+
         private void BuildHud()
         {
             hud = new GameObject("S00 ORK bridgehead defence HUD",
@@ -735,12 +1101,13 @@ namespace Rpg.Runtime
 
             art = RpgPixelArtManifest.LoadDefault();
             Color panel = new Color(0.05f, 0.07f, 0.09f, 0.9f);
-            Color border = new Color(0.66f, 0.55f, 0.36f, 0.98f);
-            // The bridge stays in view: a compact title plate at the top
-            // left, the enemy card top right, the hero card bottom left and
-            // a command list bottom right. Nothing spans the middle.
+            // The bridge stays in view: a compact title plate with the turn
+            // hint at the top left, the three spearman cards in one row in
+            // the top band beside it (above the deck), the hero card bottom
+            // left and, bottom right below the deck, one command panel with
+            // the help column beside the command list. Nothing spans the middle.
             objectivePanel = (RectTransform)CreatePanel("S00 bridgehead objective", Vector2.zero,
-                Vector2.zero, panel, border).transform;
+                Vector2.zero, panel, CardBorder).transform;
             heading = EchoWellView.AddLabel(hud.transform,
                 Copy(PlayerCopyTitleEnglish, PlayerCopyTitleChinese), 16,
                 Brass, Vector2.zero, new Vector2(420f, 22f));
@@ -753,22 +1120,36 @@ namespace Rpg.Runtime
             readout.resizeTextForBestFit = true;
             readout.resizeTextMinSize = 12;
             readout.resizeTextMaxSize = 15;
+            shout = EchoWellView.AddLabel(hud.transform, string.Empty, 14,
+                Brass, Vector2.zero, new Vector2(420f, 20f));
+            shout.gameObject.name = "S00 tutorial shout";
+            shout.alignment = TextAnchor.MiddleLeft;
+            shout.resizeTextForBestFit = true;
+            shout.resizeTextMinSize = 11;
+            shout.resizeTextMaxSize = 14;
             heroCard = CreateStatusCard("S00 hero health", new Color(0.38f, 0.75f, 0.54f),
                 art != null ? art.FerryGuideIdle : null, false);
-            enemyCard = CreateStatusCard("S00 enemy health", new Color(0.84f, 0.42f, 0.33f),
-                art != null ? art.BridgeGuardIdle : null, true);
+            for (int i = 0; i < EnemyCount; i++)
+                enemyCards[i] = CreateEnemyCard(i, art != null ? art.BridgeGuardIdle : null);
             commandPanel = (RectTransform)CreatePanel("S00 battle command bar", Vector2.zero,
-                Vector2.zero, panel, border).transform;
-            commandHint = EchoWellView.AddLabel(hud.transform, string.Empty, 13,
-                new Color(0.78f, 0.80f, 0.76f), Vector2.zero, new Vector2(300f, 36f));
+                Vector2.zero, panel, CardBorder).transform;
+            // The focused command's help: wrapped small text in its own
+            // column inside the command panel, never floating over the deck.
+            commandHint = EchoWellView.AddLabel(hud.transform, string.Empty, CardTextSize,
+                new Color(0.78f, 0.80f, 0.76f), Vector2.zero, new Vector2(168f, 148f));
             commandHint.gameObject.name = "S00 battle command hint";
-            commandHint.alignment = TextAnchor.LowerRight;
+            commandHint.alignment = TextAnchor.UpperLeft;
             commandHint.horizontalOverflow = HorizontalWrapMode.Wrap;
+            commandHint.verticalOverflow = VerticalWrapMode.Truncate;
 
             attackButton = CreateButton("S00 ORK attack", RpgUiLocalization.Get("s00.bridgehead.command.attack"),
                 Vector2.zero, () => TryAttack());
-            guardButton = CreateButton("S00 ORK guard", RpgUiLocalization.Get("s00.bridgehead.command.guard"),
-                Vector2.zero, () => TryGuard());
+            // Left / right on Attack picks the target; up / down moves between commands.
+            attackButton.gameObject.AddComponent<RpgHorizontalCycleHandler>().Initialize(CycleAttackTarget);
+            guardButton = CreateButton("S00 ORK shield", RpgUiLocalization.Get("s00.tutorial.command.shield"),
+                Vector2.zero, () => TryShield());
+            steadyButton = CreateButton("S00 ORK steady", RpgUiLocalization.Get("s00.tutorial.command.steady"),
+                Vector2.zero, () => TrySteady());
             retryButton = CreateButton("S00 ORK retry", RpgUiLocalization.Get("s00.bridgehead.command.retry"),
                 Vector2.zero, Retry);
             continueButton = CreateButton("S00 ORK continue", RpgUiLocalization.Get("s00.bridgehead.command.continue"),
@@ -777,9 +1158,13 @@ namespace Rpg.Runtime
                 Vector2.zero, Retreat);
             retryButton.gameObject.SetActive(false);
             continueButton.gameObject.SetActive(false);
+            // Shield and Steady appear on their unlock turns.
+            guardButton.gameObject.SetActive(false);
+            steadyButton.gameObject.SetActive(false);
             DisableActionsUntilOrkReady(attackButton, guardButton);
+            steadyButton.interactable = false;
 
-            // Before the first ORK chooser, Attack and Guard cannot execute.
+            // Before the first ORK chooser, no command can execute.
             // Do not focus a disabled action and trap gamepad users.
             EventSystem eventSystem = RpgInputAdapter.EnsureEventSystem(transform);
             eventSystem?.SetSelectedGameObject(retreatButton.gameObject);
@@ -818,74 +1203,111 @@ namespace Rpg.Runtime
             const float margin = 14f;
             bool compact = aspect <= 1.35f;
 
+            // Title plate: heading, this turn's hint, and Shen Li's shout.
+            const float plateHeight = 84f;
             float plateWidth = Mathf.Min(440f, 2f * halfWidth - 2f * margin);
-            Vector2 plate = new Vector2(-halfWidth + margin + plateWidth * 0.5f, halfHeight - margin - 31f);
+            Vector2 plate = new Vector2(-halfWidth + margin + plateWidth * 0.5f,
+                halfHeight - margin - plateHeight * 0.5f);
             if (objectivePanel != null)
             {
                 objectivePanel.anchoredPosition = plate;
-                objectivePanel.sizeDelta = new Vector2(plateWidth, 62f);
+                objectivePanel.sizeDelta = new Vector2(plateWidth, plateHeight);
             }
             if (heading != null)
             {
-                heading.rectTransform.anchoredPosition = plate + new Vector2(0f, 14f);
+                heading.rectTransform.anchoredPosition = plate + new Vector2(0f, 26f);
                 heading.rectTransform.sizeDelta = new Vector2(plateWidth - 20f, 22f);
             }
             if (readout != null)
             {
-                readout.rectTransform.anchoredPosition = plate + new Vector2(0f, -11f);
+                readout.rectTransform.anchoredPosition = plate + new Vector2(0f, 2f);
                 readout.rectTransform.sizeDelta = new Vector2(plateWidth - 20f, 24f);
             }
+            if (shout != null)
+            {
+                shout.rectTransform.anchoredPosition = plate + new Vector2(0f, -24f);
+                shout.rectTransform.sizeDelta = new Vector2(plateWidth - 20f, 20f);
+            }
 
-            float cardWidth = Mathf.Min(250f, halfWidth - margin * 1.5f);
-            float enemyY = compact ? plate.y - 31f - 8f - 29f : halfHeight - margin - 29f;
-            LayoutStatusCard(enemyCard, new Vector2(halfWidth - margin - cardWidth * 0.5f, enemyY), cardWidth);
+            // The three spearman cards: one row in the top band, right of the
+            // title plate. In the 960x540 frame the deck's top railing starts
+            // 72 px below the top edge; the 50 px cards end 64 px below it.
+            // The canvas is never narrower than 960 (LogicalCanvasSize), so
+            // the row always has 484 px; wider screens keep it at the right.
+            const float enemyCardHeight = 50f;
+            const float enemyCardGap = 8f;
+            float rowLeft = plate.x + plateWidth * 0.5f + enemyCardGap;
+            float rowRight = halfWidth - margin;
+            float enemyCardWidth = Mathf.Min(156f, Mathf.Floor(
+                (rowRight - rowLeft - (EnemyCount - 1) * enemyCardGap) / EnemyCount));
+            float enemyY = halfHeight - margin - enemyCardHeight * 0.5f;
+            for (int i = 0; i < EnemyCount; i++)
+            {
+                float enemyX = rowRight - enemyCardWidth * 0.5f -
+                    (EnemyCount - 1 - i) * (enemyCardWidth + enemyCardGap);
+                LayoutEnemyCard(enemyCards[i], new Vector2(enemyX, enemyY), enemyCardWidth, enemyCardHeight);
+            }
 
-            const float rowHeight = 40f;
-            const float rowGap = 6f;
-            float listWidth = Mathf.Min(196f, halfWidth - margin * 1.5f);
-            float listHeight = 3f * rowHeight + 2f * rowGap + 16f;
-            Vector2 list = new Vector2(halfWidth - margin - listWidth * 0.5f,
-                -halfHeight + margin + listHeight * 0.5f);
+            // One command panel in the bottom-right corner, below the deck
+            // (its lower edge is 359 px down the 960x540 frame; the panel
+            // starts at 362): the help column on the left, the command list
+            // - Attack (or Retry / Continue), Shield, Steady, Leave - on the
+            // right. The panel widens over the water and the pier, never up.
+            const float rowHeight = 34f;
+            const float rowGap = 4f;
+            const int rows = 4;
+            const float panelPad = 8f;
+            const float helpWidth = 168f;
+            const float buttonWidth = 184f;
+            float panelWidth = Mathf.Min(buttonWidth + helpWidth + 3f * panelPad,
+                2f * halfWidth - 2f * margin);
+            float panelHeight = rows * rowHeight + (rows - 1) * rowGap + 2f * panelPad;
+            float panelRight = halfWidth - margin;
+            Vector2 list = new Vector2(panelRight - panelWidth * 0.5f,
+                -halfHeight + margin + panelHeight * 0.5f);
             if (commandPanel != null)
             {
                 commandPanel.anchoredPosition = list;
-                commandPanel.sizeDelta = new Vector2(listWidth, listHeight);
+                commandPanel.sizeDelta = new Vector2(panelWidth, panelHeight);
             }
-            float top = list.y + listHeight * 0.5f - 8f - rowHeight * 0.5f;
-            float buttonWidth = listWidth - 16f;
-            PositionButton(attackButton, new Vector2(list.x, top), buttonWidth);
-            PositionButton(retryButton, new Vector2(list.x, top), buttonWidth);
-            PositionButton(continueButton, new Vector2(list.x, top), buttonWidth);
-            PositionButton(guardButton, new Vector2(list.x, top - rowHeight - rowGap), buttonWidth);
-            PositionButton(retreatButton, new Vector2(list.x, top - 2f * (rowHeight + rowGap)), buttonWidth);
+            float buttonX = panelRight - panelPad - buttonWidth * 0.5f;
+            float top = list.y + panelHeight * 0.5f - panelPad - rowHeight * 0.5f;
+            float step = rowHeight + rowGap;
+            PositionButton(attackButton, new Vector2(buttonX, top), buttonWidth, rowHeight);
+            PositionButton(retryButton, new Vector2(buttonX, top), buttonWidth, rowHeight);
+            PositionButton(continueButton, new Vector2(buttonX, top), buttonWidth, rowHeight);
+            PositionButton(guardButton, new Vector2(buttonX, top - step), buttonWidth, rowHeight);
+            PositionButton(steadyButton, new Vector2(buttonX, top - 2f * step), buttonWidth, rowHeight);
+            PositionButton(retreatButton, new Vector2(buttonX, top - 3f * step), buttonWidth, rowHeight);
             if (commandHint != null)
             {
-                float hintWidth = Mathf.Min(300f, 2f * halfWidth - 2f * margin);
-                commandHint.rectTransform.sizeDelta = new Vector2(hintWidth, 36f);
+                float hintWidth = Mathf.Max(0f, panelWidth - buttonWidth - 3f * panelPad);
+                commandHint.rectTransform.sizeDelta = new Vector2(hintWidth, panelHeight - 2f * panelPad);
                 commandHint.rectTransform.anchoredPosition = new Vector2(
-                    halfWidth - margin - hintWidth * 0.5f, list.y + listHeight * 0.5f + 4f + 18f);
+                    panelRight - panelWidth + panelPad + hintWidth * 0.5f, list.y);
             }
 
+            float cardWidth = Mathf.Min(250f, halfWidth - margin * 1.5f);
             float heroX = -halfWidth + margin + cardWidth * 0.5f;
             float heroY = -halfHeight + margin + 29f;
-            if (compact && heroX + cardWidth * 0.5f > list.x - listWidth * 0.5f - 8f)
-                heroY = list.y + listHeight * 0.5f + 44f + 29f;
+            if (compact && heroX + cardWidth * 0.5f > panelRight - panelWidth - 8f)
+                heroY = list.y + panelHeight * 0.5f + 44f + 29f;
             LayoutStatusCard(heroCard, new Vector2(heroX, heroY), cardWidth);
         }
 
-        private static void PositionButton(Button button, Vector2 position, float width)
+        private static void PositionButton(Button button, Vector2 position, float width, float height)
         {
             if (button == null)
                 return;
             var rect = (RectTransform)button.transform;
             rect.anchoredPosition = position;
             rect.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, width);
-            rect.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, 40f);
+            rect.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, height);
             Text label = button.GetComponentInChildren<Text>(true);
             if (label != null)
             {
                 label.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, width - 8f);
-                label.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, 36f);
+                label.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, height - 4f);
             }
         }
 
@@ -915,7 +1337,9 @@ namespace Rpg.Runtime
             var buttonOutline = buttonObject.AddComponent<Outline>();
             buttonOutline.effectColor = new Color(0.66f, 0.55f, 0.36f, 0.55f);
             buttonOutline.effectDistance = new Vector2(1f, -1f);
-            button.navigation = new Navigation { mode = Navigation.Mode.Automatic };
+            // One column: up and down move between commands; left and right
+            // stay free for the attack target.
+            button.navigation = new Navigation { mode = Navigation.Mode.Vertical };
             button.onClick.AddListener(() => action());
             Text label = EchoWellView.AddLabel(rect, caption, 17,
                 Color.white, Vector2.zero, new Vector2(140f, 36f));
@@ -940,28 +1364,58 @@ namespace Rpg.Runtime
                 heading.text = Copy(PlayerCopyTitleEnglish, PlayerCopyTitleChinese);
                 heading.font = font;
             }
+            if (shout != null)
+                shout.font = font;
             if (commandHint != null)
                 commandHint.font = font;
             if (heroCard != null)
                 heroCard.Label.font = font;
-            if (enemyCard != null)
-                enemyCard.Label.font = font;
-            RefreshButtonCaption(attackButton, "s00.bridgehead.command.attack", font);
-            RefreshButtonCaption(guardButton, "s00.bridgehead.command.guard", font);
-            RefreshButtonCaption(retryButton, "s00.bridgehead.command.retry", font);
-            RefreshButtonCaption(continueButton, "s00.bridgehead.command.continue", font);
-            RefreshButtonCaption(retreatButton, "s00.bridgehead.command.leave", font);
+            foreach (StatusCard card in enemyCards)
+            {
+                if (card == null)
+                    continue;
+                card.Label.font = font;
+                card.Intent.font = font;
+            }
+            if (attackButton != null)
+                RefreshButtonCaption(attackButton, AttackCaption(), font);
+            RefreshButtonCaption(guardButton, RpgUiLocalization.Get("s00.tutorial.command.shield"), font);
+            RefreshButtonCaption(steadyButton, RpgUiLocalization.Get("s00.tutorial.command.steady"), font);
+            RefreshButtonCaption(retryButton, RpgUiLocalization.Get("s00.bridgehead.command.retry"), font);
+            RefreshButtonCaption(continueButton, RpgUiLocalization.Get("s00.bridgehead.command.continue"), font);
+            RefreshButtonCaption(retreatButton, RpgUiLocalization.Get("s00.bridgehead.command.leave"), font);
             if (readout != null)
             {
                 readout.font = font;
                 if (readoutEnglish != null && readoutChinese != null)
                     readout.text = Copy(readoutEnglish, readoutChinese);
-                if (BattleInProgress)
+                if (BattleInProgress && active)
                     RefreshReadout();
             }
+            // The cards and the help line carry localized words as well. The
+            // battle loop rewrites them every exchange, but after a defeat
+            // (Retry offered) or a victory it has stopped, so a language
+            // switch must re-render them here, in the same call.
+            RefreshCardCopy();
+            RefreshCommandHint();
         }
 
-        private static void RefreshButtonCaption(Button button, string key, Font font)
+        // Re-renders the cards that are on screen in the current language;
+        // a card that is not shown yet stays hidden.
+        private void RefreshCardCopy()
+        {
+            float now = Time.unscaledTime;
+            if (heroCard != null && heroCard.Root != null && heroCard.Root.activeSelf &&
+                party != null && party.Members.Count > 0)
+                UpdateHeroCard(now - heroHitAt < 0.12f);
+            bool enemyCardsShown = false;
+            foreach (StatusCard card in enemyCards)
+                enemyCardsShown |= card != null && card.Root != null && card.Root.activeSelf;
+            if (enemyCardsShown)
+                UpdateEnemyCards(now);
+        }
+
+        private static void RefreshButtonCaption(Button button, string caption, Font font)
         {
             if (button == null)
                 return;
@@ -969,7 +1423,14 @@ namespace Rpg.Runtime
             if (label == null)
                 return;
             label.font = font;
-            label.text = RpgUiLocalization.Get(key);
+            label.text = caption;
+        }
+
+        private static void SetCaption(Button button, string caption)
+        {
+            Text label = button.GetComponentInChildren<Text>(true);
+            if (label != null && label.text != caption)
+                label.text = caption;
         }
 
         private void SetReadout(string english, string chinese)
@@ -1012,33 +1473,87 @@ namespace Rpg.Runtime
         private StatusCard CreateStatusCard(string name, Color fillColor, Sprite portraitSprite, bool facingLeft)
         {
             var root = CreatePanel(name, Vector2.zero, Vector2.zero,
-                new Color(0.05f, 0.07f, 0.09f, 0.9f), new Color(0.66f, 0.55f, 0.36f, 0.98f));
+                new Color(0.05f, 0.07f, 0.09f, 0.9f), CardBorder);
             // The first Text under the card is its name and HP line.
             Text label = EchoWellView.AddLabel(root.transform, string.Empty, 15,
                 Ink, Vector2.zero, new Vector2(236f, 20f));
             label.alignment = TextAnchor.MiddleLeft;
 
+            Image portrait = CreatePortrait(root.transform, name, portraitSprite, facingLeft, new Vector2(28f, 42f));
+            CreateBar(root.transform, name, fillColor, out RectTransform trackRect,
+                out RectTransform lagRect, out RectTransform fillRect);
+            root.SetActive(false);
+            return new StatusCard
+            {
+                Root = root, Panel = root.GetComponent<Image>(), Border = root.GetComponent<Outline>(),
+                Label = label, Track = trackRect, Fill = fillRect, Lag = lagRect, Portrait = portrait,
+            };
+        }
+
+        // A compact spearman card: name and HP on the first line, this
+        // turn's intent with its number (or Reeling / Down) on the second,
+        // and an HP bar. Clicking it picks the attack target.
+        private StatusCard CreateEnemyCard(int enemyIndex, Sprite portraitSprite)
+        {
+            string name = "S00 enemy card " + enemyIndex;
+            var root = CreatePanel(name, Vector2.zero, Vector2.zero,
+                new Color(0.05f, 0.07f, 0.09f, 0.9f), CardBorder);
+            Text label = EchoWellView.AddLabel(root.transform, string.Empty, CardTextSize,
+                Ink, Vector2.zero, new Vector2(118f, 18f));
+            label.gameObject.name = name + " name";
+            label.alignment = TextAnchor.MiddleLeft;
+            Text intent = EchoWellView.AddLabel(root.transform, string.Empty, CardTextSize,
+                Threat, Vector2.zero, new Vector2(118f, 18f));
+            intent.gameObject.name = name + " intent";
+            intent.alignment = TextAnchor.MiddleLeft;
+            Image portrait = CreatePortrait(root.transform, name, portraitSprite, true, new Vector2(20f, 30f));
+            CreateBar(root.transform, name, new Color(0.84f, 0.42f, 0.33f), out RectTransform trackRect,
+                out RectTransform lagRect, out RectTransform fillRect);
+
+            Image panelImage = root.GetComponent<Image>();
+            panelImage.raycastTarget = true;
+            var pick = root.AddComponent<Button>();
+            pick.transition = Selectable.Transition.None;
+            // Not a focus stop: gamepads pick targets with left / right on Attack.
+            pick.navigation = new Navigation { mode = Navigation.Mode.None };
+            int index = enemyIndex;
+            pick.onClick.AddListener(() => SelectTarget(index));
+            root.SetActive(false);
+            return new StatusCard
+            {
+                Root = root, Panel = panelImage, Border = root.GetComponent<Outline>(),
+                Label = label, Intent = intent, Track = trackRect, Fill = fillRect, Lag = lagRect,
+                Portrait = portrait,
+            };
+        }
+
+        private static Image CreatePortrait(Transform parent, string name, Sprite sprite, bool facingLeft, Vector2 size)
+        {
             var portraitObject = new GameObject(name + " portrait", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
-            portraitObject.transform.SetParent(root.transform, false);
+            portraitObject.transform.SetParent(parent, false);
             Image portrait = portraitObject.GetComponent<Image>();
-            portrait.sprite = portraitSprite;
+            portrait.sprite = sprite;
             portrait.preserveAspect = true;
             portrait.raycastTarget = false;
-            portrait.enabled = portraitSprite != null;
-            RectTransform portraitRect = portrait.rectTransform;
-            portraitRect.sizeDelta = new Vector2(28f, 42f);
-            portraitRect.localScale = new Vector3(facingLeft ? -1f : 1f, 1f, 1f);
+            portrait.enabled = sprite != null;
+            portrait.rectTransform.sizeDelta = size;
+            portrait.rectTransform.localScale = new Vector3(facingLeft ? -1f : 1f, 1f, 1f);
+            return portrait;
+        }
 
+        private static void CreateBar(Transform parent, string name, Color fillColor,
+            out RectTransform trackRect, out RectTransform lagRect, out RectTransform fillRect)
+        {
             var track = new GameObject(name + " track", typeof(RectTransform), typeof(Image));
-            track.transform.SetParent(root.transform, false);
-            RectTransform trackRect = (RectTransform)track.transform;
+            track.transform.SetParent(parent, false);
+            trackRect = (RectTransform)track.transform;
             track.GetComponent<Image>().color = new Color(0.16f, 0.18f, 0.21f);
             track.GetComponent<Image>().raycastTarget = false;
 
             // A pale bar trails the fill so a hit reads as a chunk lost.
             var lag = new GameObject(name + " lag", typeof(RectTransform), typeof(Image));
             lag.transform.SetParent(track.transform, false);
-            RectTransform lagRect = (RectTransform)lag.transform;
+            lagRect = (RectTransform)lag.transform;
             lagRect.anchorMin = lagRect.anchorMax = new Vector2(0f, 0.5f);
             lagRect.pivot = new Vector2(0f, 0.5f);
             lagRect.anchoredPosition = Vector2.zero;
@@ -1048,18 +1563,13 @@ namespace Rpg.Runtime
 
             var fill = new GameObject(name + " fill", typeof(RectTransform), typeof(Image));
             fill.transform.SetParent(track.transform, false);
-            RectTransform fillRect = (RectTransform)fill.transform;
+            fillRect = (RectTransform)fill.transform;
             fillRect.anchorMin = fillRect.anchorMax = new Vector2(0f, 0.5f);
             fillRect.pivot = new Vector2(0f, 0.5f);
             fillRect.anchoredPosition = Vector2.zero;
             fillRect.sizeDelta = new Vector2(0f, 8f);
             fill.GetComponent<Image>().color = fillColor;
             fill.GetComponent<Image>().raycastTarget = false;
-            root.SetActive(false);
-            return new StatusCard
-            {
-                Root = root, Label = label, Track = trackRect, Fill = fillRect, Lag = lagRect, Portrait = portrait,
-            };
         }
 
         private static void LayoutStatusCard(StatusCard card, Vector2 position, float width)
@@ -1068,32 +1578,136 @@ namespace Rpg.Runtime
                 return;
             RectTransform rect = (RectTransform)card.Root.transform;
             card.Home = position;
+            card.Width = width;
             rect.anchoredPosition = position;
             rect.sizeDelta = new Vector2(width, 58f);
             float textLeft = card.Portrait.enabled ? 44f : 10f;
             float textWidth = width - textLeft - 10f;
             card.Portrait.rectTransform.anchoredPosition = new Vector2(-width * 0.5f + 24f, 0f);
-            card.Label.rectTransform.sizeDelta = new Vector2(textWidth, 20f);
+            card.Label.rectTransform.sizeDelta = new Vector2(textWidth, 22f);
             card.Label.rectTransform.anchoredPosition = new Vector2(-width * 0.5f + textLeft + textWidth * 0.5f, 11f);
             card.Track.sizeDelta = new Vector2(textWidth, 10f);
             card.Track.anchoredPosition = new Vector2(-width * 0.5f + textLeft + textWidth * 0.5f, -12f);
         }
 
-        private static void UpdateStatusCard(StatusCard card, Combatant combatant,
-            string name, bool hit)
+        private static void LayoutEnemyCard(StatusCard card, Vector2 position, float width, float height)
         {
-            var health = combatant.Status[OrkPartyBridge.HealthStatusIndex];
-            int hp = health.GetValue();
-            int max = Mathf.Max(1, health.GetMaxValue());
-            card.Root.SetActive(true);
-            card.Label.text = $"{name}  {hp}/{max}";
-            card.Label.color = hit ? new Color(1f, 0.58f, 0.45f) : Ink;
-            float fraction = Mathf.Clamp01((float)hp / max);
-            card.Fill.sizeDelta = new Vector2(card.Track.sizeDelta.x * fraction, 8f);
+            if (card == null)
+                return;
+            RectTransform rect = (RectTransform)card.Root.transform;
+            card.Home = position;
+            card.Width = width;
+            rect.anchoredPosition = position;
+            rect.sizeDelta = new Vector2(width, height);
+            float textLeft = card.Portrait.enabled ? 30f : 8f;
+            float textWidth = width - textLeft - 8f;
+            float textCenter = -width * 0.5f + textLeft + textWidth * 0.5f;
+            card.Portrait.rectTransform.anchoredPosition = new Vector2(-width * 0.5f + 15f, 0f);
+            // Two short lines and the bar: "Spear 1  5/5", then the intent
+            // ("Thrust 2", "Reeling", "Down"), then HP. 18 px rows hold the
+            // 16 px line of the 12 px face.
+            card.Label.rectTransform.sizeDelta = new Vector2(textWidth, 18f);
+            card.Label.rectTransform.anchoredPosition = new Vector2(textCenter, height * 0.5f - 11f);
+            card.Intent.rectTransform.sizeDelta = new Vector2(textWidth, 18f);
+            card.Intent.rectTransform.anchoredPosition = new Vector2(textCenter, height * 0.5f - 28f);
+            card.Track.sizeDelta = new Vector2(textWidth, 8f);
+            card.Track.anchoredPosition = new Vector2(textCenter, -height * 0.5f + 8f);
+        }
+
+        private void UpdateHeroCard(bool hit)
+        {
+            if (heroCard == null || party == null)
+                return;
+            Combatant hero = party.Members[0];
+            int hp = Hp(hero);
+            int max = MaxHp(hero);
+            heroCard.Root.SetActive(true);
+            heroCard.Label.text = $"{RpgUiLocalization.Get("s00.bridgehead.card.hero")}  {hp}/{max}";
+            heroCard.Label.color = hit ? new Color(1f, 0.58f, 0.45f) : Ink;
+            SetBar(heroCard, hp, max);
+            heroCard.Portrait.color = hit ? new Color(1f, 0.55f, 0.5f) : Color.white;
+        }
+
+        private void UpdateEnemyCards(float now)
+        {
+            if (tutorial == null || !tutorial.IsAttached)
+                return;
+            S00TutorialActionKind kind = PreviewKind();
+            for (int i = 0; i < EnemyCount; i++)
+            {
+                StatusCard card = enemyCards[i];
+                if (card == null)
+                    continue;
+                Combatant enemy = tutorial.Enemy(i);
+                int hp = Hp(enemy);
+                int max = MaxHp(enemy);
+                bool down = enemy == null || enemy.Status.IsDead || hp <= 0;
+                bool hit = now - enemyHitAt[i] < 0.12f;
+                bool targeted = !down && i == attackTarget && commandsShown;
+                card.Root.SetActive(true);
+                card.Label.text = $"{EnemyName(i)}  {hp}/{max}";
+                card.Label.color = down ? Muted : hit ? new Color(1f, 0.58f, 0.45f) : Ink;
+                card.Intent.text = down ? RpgUiLocalization.Get("s00.tutorial.intent.down") : IntentLabel(i, kind);
+                card.Intent.color = down ? Muted : IntentThreatens(i, kind) ? Threat : Brass;
+                card.Border.effectColor = targeted ? TargetBorder : CardBorder;
+                card.Border.effectDistance = targeted ? new Vector2(2f, -2f) : new Vector2(1.5f, -1.5f);
+                card.Portrait.color = down ? new Color(0.4f, 0.4f, 0.4f, 0.6f)
+                    : hit ? new Color(1f, 0.55f, 0.5f) : Color.white;
+                SetBar(card, hp, max);
+            }
+        }
+
+        // The intent numbers follow the focused command (or the command
+        // already given this turn): Shield shows reduced thrusts, Steady a
+        // harmless sway.
+        private S00TutorialActionKind PreviewKind()
+        {
+            S00TutorialAction? committed = tutorial?.CommittedAction;
+            if (committed.HasValue)
+                return committed.Value.Kind;
+            GameObject selected = EventSystem.current != null ? EventSystem.current.currentSelectedGameObject : null;
+            if (guardButton != null && selected == guardButton.gameObject)
+                return S00TutorialActionKind.Shield;
+            if (steadyButton != null && selected == steadyButton.gameObject)
+                return S00TutorialActionKind.Steady;
+            return S00TutorialActionKind.Attack;
+        }
+
+        private string IntentLabel(int enemyIndex, S00TutorialActionKind kind)
+        {
+            if (tutorial.State.IsOffBalance(enemyIndex))
+                return RpgUiLocalization.Get("s00.tutorial.intent.off_balance");
+            S00TutorialIntent intent = tutorial.Intents[enemyIndex];
+            int damage = tutorial.Rules.IncomingDamage(intent, kind, out _);
+            switch (intent)
+            {
+                case S00TutorialIntent.Advance:
+                    return RpgUiLocalization.Get("s00.tutorial.intent.advance");
+                case S00TutorialIntent.Brace:
+                    return RpgUiLocalization.Get("s00.tutorial.intent.brace");
+                case S00TutorialIntent.Thrust:
+                    return string.Format(RpgUiLocalization.Get("s00.tutorial.intent.thrust"), damage);
+                case S00TutorialIntent.Heavy:
+                    return string.Format(RpgUiLocalization.Get("s00.tutorial.intent.heavy"), damage);
+                case S00TutorialIntent.Sway:
+                    return string.Format(RpgUiLocalization.Get("s00.tutorial.intent.sway"), damage);
+                default:
+                    return RpgUiLocalization.Get("s00.tutorial.intent.down");
+            }
+        }
+
+        private bool IntentThreatens(int enemyIndex, S00TutorialActionKind kind) =>
+            !tutorial.State.IsOffBalance(enemyIndex) &&
+            tutorial.Rules.IncomingDamage(tutorial.Intents[enemyIndex], kind, out _) > 0;
+
+        private static void SetBar(StatusCard card, int hp, int max)
+        {
+            float fraction = Mathf.Clamp01((float)hp / Mathf.Max(1, max));
+            float height = card.Fill.sizeDelta.y > 0f ? card.Fill.sizeDelta.y : 8f;
+            card.Fill.sizeDelta = new Vector2(card.Track.sizeDelta.x * fraction, height);
             if (fraction > card.LagFraction)
                 card.LagFraction = fraction;
-            card.Lag.sizeDelta = new Vector2(card.Track.sizeDelta.x * card.LagFraction, 8f);
-            card.Portrait.color = hit ? new Color(1f, 0.55f, 0.5f) : Color.white;
+            card.Lag.sizeDelta = new Vector2(card.Track.sizeDelta.x * card.LagFraction, height);
         }
 
         private void ShowHit(StatusCard card, int damage, bool braced, bool hero)
@@ -1107,14 +1721,17 @@ namespace Rpg.Runtime
                 text = RpgUiLocalization.Get("battle.s00.braced") + " " + text;
             Text label = EchoWellView.AddLabel(hud.transform, text, braced ? 18 : 22,
                 hero ? new Color(1f, 0.62f, 0.5f) : new Color(1f, 0.92f, 0.62f),
-                Vector2.zero, new Vector2(200f, 30f));
+                Vector2.zero, new Vector2(hero ? 200f : 90f, 30f));
             label.gameObject.name = "S00 damage popup";
             label.font = RpgUiLocalization.PresentationFont(label.font);
             var shadow = label.gameObject.AddComponent<Outline>();
             shadow.effectColor = new Color(0f, 0f, 0f, 0.85f);
             shadow.effectDistance = new Vector2(1.5f, -1.5f);
-            // Rise from the inner edge of the card, toward the bridge.
-            Vector2 origin = card.Home + new Vector2(0f, hero ? 44f : -44f);
+            // The hero's number rises above its card; a spearman's from the
+            // left of his own card, so it stays in the top band, off the deck.
+            Vector2 origin = hero
+                ? card.Home + new Vector2(0f, 44f)
+                : card.Home + new Vector2(-card.Width * 0.5f + 45f, -10f);
             label.rectTransform.anchoredPosition = origin;
             popups.Add(new DamagePopup { Label = label, Origin = origin, BornAt = now });
         }
@@ -1138,28 +1755,33 @@ namespace Rpg.Runtime
                 color.a = t < 0.6f ? 1f : 1f - (t - 0.6f) / 0.4f;
                 popup.Label.color = color;
             }
-            foreach (StatusCard card in new[] { heroCard, enemyCard })
-            {
-                if (card == null || card.Root == null)
-                    continue;
-                var rect = (RectTransform)card.Root.transform;
-                float left = card.ShakeUntil - now;
-                rect.anchoredPosition = left > 0f
-                    ? card.Home + new Vector2(Mathf.Round(Mathf.Sin(now * 70f) * 4f * left / ShakeSeconds), 0f)
-                    : card.Home;
-                // The pale lag bar catches up with the HP fill.
-                float target = card.Track.sizeDelta.x > 0f
-                    ? card.Fill.sizeDelta.x / card.Track.sizeDelta.x : card.LagFraction;
-                if (card.LagFraction > target)
-                {
-                    card.LagFraction = Mathf.Max(target, card.LagFraction - Time.unscaledDeltaTime * 0.8f);
-                    card.Lag.sizeDelta = new Vector2(card.Track.sizeDelta.x * card.LagFraction, 8f);
-                }
-            }
+            AnimateCard(heroCard, now);
+            foreach (StatusCard card in enemyCards)
+                AnimateCard(card, now);
             RefreshCommandHint();
         }
 
-        // One line under the cursor says what the focused command does.
+        private static void AnimateCard(StatusCard card, float now)
+        {
+            if (card == null || card.Root == null)
+                return;
+            var rect = (RectTransform)card.Root.transform;
+            float left = card.ShakeUntil - now;
+            rect.anchoredPosition = left > 0f
+                ? card.Home + new Vector2(Mathf.Round(Mathf.Sin(now * 70f) * 4f * left / ShakeSeconds), 0f)
+                : card.Home;
+            // The pale lag bar catches up with the HP fill.
+            float target = card.Track.sizeDelta.x > 0f
+                ? card.Fill.sizeDelta.x / card.Track.sizeDelta.x : card.LagFraction;
+            if (card.LagFraction > target)
+            {
+                card.LagFraction = Mathf.Max(target, card.LagFraction - Time.unscaledDeltaTime * 0.8f);
+                card.Lag.sizeDelta = new Vector2(card.Track.sizeDelta.x * card.LagFraction, card.Lag.sizeDelta.y);
+            }
+        }
+
+        // One line under the cursor says what the focused command does and,
+        // for a legal command, how much damage the hero takes this turn.
         private void RefreshCommandHint()
         {
             if (commandHint == null)
@@ -1167,18 +1789,77 @@ namespace Rpg.Runtime
             GameObject selected = EventSystem.current != null
                 ? EventSystem.current.currentSelectedGameObject : null;
             string hint = string.Empty;
-            if (selected == attackButton?.gameObject)
-                hint = RpgUiLocalization.Get("battle.s00.hint.attack");
+            if (selected == null)
+                hint = string.Empty;
+            else if (selected == attackButton?.gameObject)
+                hint = CommandHint(S00TutorialAction.Attack(attackTarget));
             else if (selected == guardButton?.gameObject)
-                hint = RpgUiLocalization.Get("battle.s00.hint.guard");
+                hint = CommandHint(S00TutorialAction.Shield);
+            else if (selected == steadyButton?.gameObject)
+                hint = CommandHint(S00TutorialAction.Steady);
             else if (selected == retreatButton?.gameObject)
                 hint = RpgUiLocalization.Get("battle.s00.hint.leave");
             else if (selected == retryButton?.gameObject)
-                hint = RpgUiLocalization.Get("battle.s00.hint.retry");
+                hint = RpgUiLocalization.Get("s00.tutorial.help.retry");
             else if (selected == continueButton?.gameObject)
                 hint = RpgUiLocalization.Get("battle.s00.hint.continue");
+            hint = BreakAfterCjkClauses(hint);
             if (commandHint.text != hint)
                 commandHint.text = hint;
+        }
+
+        /// <summary>
+        /// The help column is narrow, and legacy Text wraps between any two
+        /// CJK glyphs, so a closing mark could start a line. Ending each
+        /// Chinese clause with a line break keeps every line short and never
+        /// leaves "，" or "。" at a line start. English text has no full-width
+        /// marks and is returned unchanged.
+        /// </summary>
+        public static string BreakAfterCjkClauses(string text)
+        {
+            if (string.IsNullOrEmpty(text))
+                return text;
+            var builder = new System.Text.StringBuilder(text.Length + 8);
+            for (int i = 0; i < text.Length; i++)
+            {
+                char c = text[i];
+                builder.Append(c);
+                if ((c == '，' || c == '。' || c == '！' || c == '？') && i + 1 < text.Length)
+                {
+                    while (i + 1 < text.Length && text[i + 1] == ' ')
+                        i++;
+                    if (i + 1 < text.Length && text[i + 1] != '\n')
+                        builder.Append('\n');
+                }
+            }
+            return builder.ToString();
+        }
+
+        private string CommandHint(S00TutorialAction action)
+        {
+            if (tutorial == null || !tutorial.IsPrepared || tuning == null)
+                return string.Empty;
+            S00BridgeheadTutorialRules rules = tutorial.Rules;
+            S00TutorialState state = tutorial.State;
+            string help;
+            switch (action.Kind)
+            {
+                case S00TutorialActionKind.Shield:
+                    help = string.Format(RpgUiLocalization.Get("s00.tutorial.help.shield"), tuning.ShieldReduction);
+                    break;
+                case S00TutorialActionKind.Steady:
+                    help = RpgUiLocalization.Get("s00.tutorial.help.steady");
+                    break;
+                default:
+                    int dealt = tuning.HeroAttack +
+                        (action.Target >= 0 && state.IsOffBalance(action.Target) ? tuning.OffBalanceBonus : 0);
+                    help = string.Format(RpgUiLocalization.Get("s00.tutorial.help.attack"), dealt);
+                    break;
+            }
+            if (tutorial.HasCommitted || !rules.IsLegal(state, action))
+                return help;
+            return help + "\n" + string.Format(RpgUiLocalization.Get("s00.tutorial.help.preview"),
+                rules.PreviewDamage(state, action));
         }
     }
 }

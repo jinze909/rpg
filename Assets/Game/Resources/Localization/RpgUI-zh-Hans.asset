@@ -1311,27 +1311,23 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267650
-    m_Localized: "单人独守西桥头 — 掩护沈砾完成三声钟断缆。"
+    m_Localized: "单人独守西桥头 — 掩护沈砾撑过三声钟。"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267651
-    m_Localized: "第三声钟响！沈砾斩断主缆，浮桥即将倾覆！"
-    m_Metadata:
-      m_Items: []
-  - m_Id: 94572955267652
-    m_Localized: "举盾稳接长矛重刺，稳势 +1，沈砾继续砍缆。"
+    m_Localized: "第三声钟响！主缆崩断，浮桥即将倾覆！"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267653
-    m_Localized: "挥刀逼退扑缆工兵，稳势 +1，本拍断缆保住！"
+    m_Localized: "挥刀逼退扑缆工兵，稳势 +1，缆索保住了！"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267654
-    m_Localized: "未能逼退工兵，沈砾被迫暂避，本拍断缆进度受阻！"
+    m_Localized: "未能逼退工兵，沈砾受阻暂避，本拍没能守住缆索！"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267655
-    m_Localized: "硬扛长矛冲击，沈砾趁隙推进一拍断缆。"
+    m_Localized: "硬扛长矛冲击，沈砾仍攥紧缆索。"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267656
@@ -1500,6 +1496,126 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 94572955267698
     m_Localized: "记下这四个字，去镜湾"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267699
+    m_Localized: "矛还够不着你，先出手。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267700
+    m_Localized: "矛尖对准了你，举盾！"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267701
+    m_Localized: "他失了重心，你一击放倒他。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267702
+    m_Localized: "桥身在晃，你快稳住缆索！"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267703
+    m_Localized: "你面前一人失衡，一人蓄力。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267704
+    m_Localized: "蓄满的重刺冲你来了。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267705
+    m_Localized: "最后一人还没站稳，你上。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267706
+    m_Localized: "蓄满的重刺冲你来了。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267707
+    m_Localized: "桥身在晃，你快稳住缆索！"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267708
+    m_Localized: "有人失衡，也有矛朝你来。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267709
+    m_Localized: "有人失衡了，你趁现在打。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267710
+    m_Localized: "矛尖对准了你，举盾！"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267711
+    m_Localized: "没人出手，你先打一下。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267712
+    m_Localized: "沈砾：按住缆，别松手！"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267713
+    m_Localized: "逼近"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267714
+    m_Localized: "刺 {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267715
+    m_Localized: "蓄力"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267716
+    m_Localized: "重刺 {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267717
+    m_Localized: "晃缆 {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267718
+    m_Localized: "失衡"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267719
+    m_Localized: "倒下"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267720
+    m_Localized: "< 攻击{0} >"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267721
+    m_Localized: "举盾"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267722
+    m_Localized: "稳缆"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267723
+    m_Localized: "矛兵{0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267724
+    m_Localized: "攻击：造成 {0} 点伤害。左右键换目标。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267725
+    m_Localized: "举盾：矛刺少伤 {0}，并让对方失衡。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267726
+    m_Localized: "稳缆：晃缆无效，并让对方失衡。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267727
+    m_Localized: "本回合你受伤 {0}。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267728
+    m_Localized: "重试：从本回合开头再来。"
     m_Metadata:
       m_Items: []
   references:

@@ -273,7 +273,8 @@ namespace Rpg.Runtime
                 }
                 else if (threatBefore == S00BridgeThreatKind.SpearThrustAtHero)
                 {
-                    lastStatusKey = "s00.crossing.status.parry";
+                    // The spear thrust was taken on the shield: the braced line covers it.
+                    lastStatusKey = "s00.crossing.status.braced";
                 }
                 else
                 {

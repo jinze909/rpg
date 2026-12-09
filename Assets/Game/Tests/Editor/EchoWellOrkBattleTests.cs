@@ -85,9 +85,13 @@ namespace Rpg.Tests.Editor
         [Test]
         public void S00BridgeheadHudKeepsTheBridgeOpenOnEveryScreenShape()
         {
-            // The duel plays on the crossing: title, cards and commands sit
-            // in the corners, inside the viewport, and never over the middle
-            // of the bridge where the hero and the spear line meet.
+            // The duel plays on the crossing: title, cards, command help and
+            // commands sit in reserved bands, inside the viewport, never over
+            // the middle of the bridge where the hero and the spear line
+            // meet. The cards, the help and the command panel also keep off
+            // the whole bridge deck, and every label holds its longest copy
+            // in both languages without running past its rect.
+            string previousLanguage = RpgUiLocalization.Language;
             var root = new GameObject("S00 battle HUD layout probe");
             try
             {
@@ -96,18 +100,38 @@ namespace Rpg.Tests.Editor
                     System.Reflection.BindingFlags.NonPublic;
                 var build = typeof(WhitewaterDefenseEncounter).GetMethod("BuildHud", flags);
                 var layout = typeof(WhitewaterDefenseEncounter).GetMethod("LayoutForViewportAspect", flags);
+                var refresh = typeof(WhitewaterDefenseEncounter).GetMethod("RefreshLocalizedPresentation", flags);
                 Assert.That(build, Is.Not.Null);
                 Assert.That(layout, Is.Not.Null);
+                Assert.That(refresh, Is.Not.Null);
                 build.Invoke(defence, null);
                 var hud = root.GetComponentsInChildren<Canvas>(true)
                     .Single(canvas => canvas.name == "S00 ORK bridgehead defence HUD");
                 string[] parts =
                 {
-                    "S00 bridgehead objective", "S00 bridge defence readout", "S00 hero health",
-                    "S00 enemy health", "S00 battle command bar", "S00 battle command hint",
-                    "S00 ORK attack", "S00 ORK guard", "S00 ORK retreat",
+                    "S00 bridgehead objective", "S00 bridge defence readout", "S00 tutorial shout",
+                    "S00 hero health", "S00 enemy card 0", "S00 enemy card 1", "S00 enemy card 2",
+                    "S00 battle command bar", "S00 battle command hint",
+                    "S00 ORK attack", "S00 ORK shield", "S00 ORK steady", "S00 ORK retry",
+                    "S00 ORK continue", "S00 ORK retreat",
                 };
-                foreach (float aspect in new[] { 16f / 9f, 4f / 3f, 21f / 9f, 32f / 9f, 9f / 16f })
+                // Everything except the title plate, which keeps its place
+                // over the far railing and is checked against the middle only.
+                string[] offDeck =
+                {
+                    "S00 hero health", "S00 enemy card 0", "S00 enemy card 1", "S00 enemy card 2",
+                    "S00 battle command bar", "S00 battle command hint",
+                    "S00 ORK attack", "S00 ORK shield", "S00 ORK steady", "S00 ORK retry",
+                    "S00 ORK continue", "S00 ORK retreat",
+                };
+                float[] aspects = { 16f / 9f, 4f / 3f, 21f / 9f, 32f / 9f, 9f / 16f };
+                Rect Box(string name)
+                {
+                    var rect = (RectTransform)hud.transform.Find(name);
+                    Assert.That(rect, Is.Not.Null, name);
+                    return new Rect(rect.anchoredPosition - rect.sizeDelta * 0.5f, rect.sizeDelta);
+                }
+                foreach (float aspect in aspects)
                 {
                     layout.Invoke(defence, new object[] { aspect });
                     float halfWidth = 0.5f * RpgUiTheme.LogicalCanvasSize(aspect).x;
@@ -115,21 +139,115 @@ namespace Rpg.Tests.Editor
                     var viewport = new Rect(-halfWidth, -halfHeight, 2f * halfWidth, 2f * halfHeight);
                     float clearX = Mathf.Min(160f, 0.4f * halfWidth);
                     var bridge = new Rect(-clearX, -90f, 2f * clearX, 180f);
+                    // The deck in the 960x540 capture runs the full width from
+                    // its top railing (72 px down, canvas y +198) to its lower
+                    // edge (359 px down, canvas y -89). The world camera keeps
+                    // a fixed vertical extent and its Pixel Perfect windowbox
+                    // can only shrink the picture, so on a taller canvas the
+                    // deck grows at most by canvas height / 540 about the centre.
+                    float worldScale = Mathf.Max(1f, 2f * halfHeight / 540f);
+                    var deck = Rect.MinMaxRect(-halfWidth, -89f * worldScale, halfWidth, 198f * worldScale);
                     foreach (string name in parts)
                     {
-                        var rect = (RectTransform)hud.transform.Find(name);
-                        Assert.That(rect, Is.Not.Null, name);
-                        var box = new Rect(rect.anchoredPosition - rect.sizeDelta * 0.5f, rect.sizeDelta);
+                        Rect box = Box(name);
                         Assert.That(box.xMin >= viewport.xMin - 1f && box.xMax <= viewport.xMax + 1f &&
                                     box.yMin >= viewport.yMin - 1f && box.yMax <= viewport.yMax + 1f,
                             Is.True, $"{name} must stay on screen at aspect {aspect:0.00} ({box}).");
                         Assert.That(box.Overlaps(bridge), Is.False,
                             $"{name} must not cover the middle of the bridge at aspect {aspect:0.00} ({box}).");
                     }
+                    foreach (string name in offDeck)
+                    {
+                        Rect box = Box(name);
+                        Assert.That(box.Overlaps(deck), Is.False,
+                            $"{name} must not cover the bridge deck at aspect {aspect:0.00} ({box}, deck {deck}).");
+                    }
+                    // The help column lives inside the backed command panel.
+                    Rect panel = Box("S00 battle command bar");
+                    Rect help = Box("S00 battle command hint");
+                    Assert.That(help.xMin >= panel.xMin && help.xMax <= panel.xMax &&
+                                help.yMin >= panel.yMin && help.yMax <= panel.yMax, Is.True,
+                        $"The command help must sit on the command panel at aspect {aspect:0.00} ({help} in {panel}).");
+                    foreach (string command in new[] { "S00 ORK attack", "S00 ORK retreat" })
+                        Assert.That(Box(command).Overlaps(help), Is.False,
+                            $"The command help must not run under {command} at aspect {aspect:0.00}.");
+                    // The three cards form one row, in order, without overlapping.
+                    for (int i = 1; i < 3; i++)
+                    {
+                        Rect previous = Box("S00 enemy card " + (i - 1));
+                        Rect card = Box("S00 enemy card " + i);
+                        Assert.That(previous.xMax <= card.xMin && Mathf.Approximately(previous.y, card.y), Is.True,
+                            $"Spear cards must sit side by side at aspect {aspect:0.00} ({previous}, {card}).");
+                    }
+                }
+
+                // The longest copy every label can show, in both languages.
+                foreach (string language in new[] { RpgUiLocalization.English, RpgUiLocalization.Chinese })
+                {
+                    RpgUiLocalization.SetLanguage(language);
+                    refresh.Invoke(defence, null);
+                    System.Func<string, string> get = RpgUiLocalization.Get;
+                    string preview = "\n" + string.Format(get("s00.tutorial.help.preview"), 10);
+                    var copy = new List<(Text Label, string Copy, bool Wraps)>();
+                    for (int i = 0; i < 3; i++)
+                    {
+                        string card = "S00 enemy card " + i;
+                        hud.transform.Find(card).gameObject.SetActive(true);
+                        Text name = hud.transform.Find(card + "/" + card + " name").GetComponent<Text>();
+                        Text intent = hud.transform.Find(card + "/" + card + " intent").GetComponent<Text>();
+                        copy.Add((name, string.Format(get("s00.tutorial.card.enemy"), i + 1) + "  10/10", false));
+                        foreach (string line in new[]
+                        {
+                            get("s00.tutorial.intent.advance"), get("s00.tutorial.intent.brace"),
+                            get("s00.tutorial.intent.off_balance"), get("s00.tutorial.intent.down"),
+                            string.Format(get("s00.tutorial.intent.thrust"), 10),
+                            string.Format(get("s00.tutorial.intent.heavy"), 10),
+                            string.Format(get("s00.tutorial.intent.sway"), 10),
+                        })
+                            copy.Add((intent, line, false));
+                    }
+                    Text hint = hud.transform.Find("S00 battle command hint").GetComponent<Text>();
+                    foreach (string line in new[]
+                    {
+                        string.Format(get("s00.tutorial.help.attack"), 10) + preview,
+                        string.Format(get("s00.tutorial.help.shield"), 10) + preview,
+                        get("s00.tutorial.help.steady") + preview,
+                        get("battle.s00.hint.leave"), get("s00.tutorial.help.retry"),
+                        get("battle.s00.hint.continue"),
+                    })
+                        copy.Add((hint, WhitewaterDefenseEncounter.BreakAfterCjkClauses(line), true));
+                    Text Caption(string button) =>
+                        hud.transform.Find(button).GetComponentInChildren<Text>(true);
+                    copy.Add((Caption("S00 ORK attack"), string.Format(get("s00.tutorial.command.attack_target"),
+                        string.Format(get("s00.tutorial.card.enemy"), 3)), false));
+                    copy.Add((Caption("S00 ORK shield"), get("s00.tutorial.command.shield"), false));
+                    copy.Add((Caption("S00 ORK steady"), get("s00.tutorial.command.steady"), false));
+                    copy.Add((Caption("S00 ORK retry"), get("s00.bridgehead.command.retry"), false));
+                    copy.Add((Caption("S00 ORK continue"), get("s00.bridgehead.command.continue"), false));
+                    copy.Add((Caption("S00 ORK retreat"), get("s00.bridgehead.command.leave"), false));
+                    copy.Add((hud.transform.Find("S00 hero health").GetComponentInChildren<Text>(true),
+                        get("s00.bridgehead.card.hero") + "  10/10", false));
+
+                    foreach (float aspect in aspects)
+                    {
+                        layout.Invoke(defence, new object[] { aspect });
+                        foreach (var (label, text, wraps) in copy)
+                        {
+                            label.text = text;
+                            Vector2 size = label.rectTransform.rect.size;
+                            string at = $"'{text}' in {label.name} ({language}, aspect {aspect:0.00}, {size})";
+                            if (!wraps)
+                                Assert.That(label.preferredWidth, Is.LessThanOrEqualTo(size.x + 1f),
+                                    "One-line copy must fit its width: " + at);
+                            Assert.That(label.preferredHeight, Is.LessThanOrEqualTo(size.y + 1f),
+                                "Copy must fit its height: " + at);
+                        }
+                    }
                 }
             }
             finally
             {
+                RpgUiLocalization.SetLanguage(previousLanguage);
                 Object.DestroyImmediate(root);
             }
         }

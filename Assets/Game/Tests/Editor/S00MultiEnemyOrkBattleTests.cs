@@ -146,10 +146,16 @@ namespace Rpg.Tests.Editor
                     "S00 fights with the hero alone.");
                 // Test setup only, before any action: give the hero room for
                 // five rounds against three spears and distinct enemy HP.
-                SetHealth(hero, HeroTestHealth);
-                SetHealth(enemies[0], 1);
-                SetHealth(enemies[1], 2);
-                SetHealth(enemies[2], 2);
+                // The tutorial writes the same numbers into ORK and its own
+                // turn state, so the first chooser needs no adoption.
+                S00BridgeheadTutorial tutorial = defence.Tutorial;
+                Assert.That(tutorial, Is.Not.Null);
+                deadline = Time.realtimeSinceStartup + 12f;
+                while (!tutorial.IsPrepared && defence.IsActive && Time.realtimeSinceStartup < deadline)
+                    yield return null;
+                Assert.That(tutorial.IsPrepared, Is.True, "The tutorial must prepare its first turn.");
+                Assert.That(tutorial.HasCommitted, Is.False);
+                tutorial.Prepare(new S00TutorialState(0, HeroTestHealth, 1, 2, 2, 0, 0));
 
                 deadline = Time.realtimeSinceStartup + 12f;
                 while (!party.BattleInProgress && Time.realtimeSinceStartup < deadline)
@@ -167,10 +173,10 @@ namespace Rpg.Tests.Editor
                     "Each enemy keeps its own HP.");
 
                 // Hit in a non-default order: 1, then 2, then 0.
-                yield return HitAndExpectOnlyTarget(party, enemies, 1);
-                yield return HitAndExpectOnlyTarget(party, enemies, 2);
+                yield return HitAndExpectOnlyTarget(party, defence, enemies, 1);
+                yield return HitAndExpectOnlyTarget(party, defence, enemies, 2);
                 int inBattleBeforeFirstFall = ORK.Game.Combatants.GetInBattle().Count;
-                yield return HitAndExpectOnlyTarget(party, enemies, 0);
+                yield return HitAndExpectOnlyTarget(party, defence, enemies, 0);
 
                 // Enemy 0 fell first; the other two still stand.
                 deadline = Time.realtimeSinceStartup + WaitSeconds;
@@ -196,7 +202,7 @@ namespace Rpg.Tests.Editor
                     "A fallen enemy cannot be targeted.");
                 Assert.That(party.TryAttackEnemy(enemies[0]), Is.False);
 
-                yield return HitAndExpectOnlyTarget(party, enemies, 1);
+                yield return HitAndExpectOnlyTarget(party, defence, enemies, 1);
                 deadline = Time.realtimeSinceStartup + WaitSeconds;
                 while (!enemies[1].Status.IsDead && Time.realtimeSinceStartup < deadline)
                     yield return null;
@@ -204,7 +210,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(enemies[2].Status.IsDead, Is.False);
                 Assert.That(party.EncounterWon, Is.False, "Victory waits for the last enemy.");
 
-                yield return HitAndExpectOnlyTarget(party, enemies, 2);
+                yield return HitAndExpectOnlyTarget(party, defence, enemies, 2);
                 deadline = Time.realtimeSinceStartup + WaitSeconds;
                 while (!party.EncounterWon && Time.realtimeSinceStartup < deadline)
                     yield return null;
@@ -259,13 +265,19 @@ namespace Rpg.Tests.Editor
                     "No rpg.combat.s00.* variable may survive the encounter.");
         }
 
-        private static IEnumerator HitAndExpectOnlyTarget(OrkPartyBridge party, Combatant[] enemies, int target)
+        private static IEnumerator HitAndExpectOnlyTarget(OrkPartyBridge party,
+            WhitewaterDefenseEncounter defence, Combatant[] enemies, int target)
         {
             yield return WaitForHeroChooser(party, $"before hitting enemy {target}");
             int[] before = enemies.Select(Hp).ToArray();
             Assert.That(party.GetReadyBaseAttackerIndex(enemies[target]), Is.EqualTo(0),
                 $"The hero must be able to target live enemy {target}.");
-            Assert.That(party.TryAttackEnemy(enemies[target]), Is.True,
+            // The bridgehead's own Attack command: the tutorial queues it as
+            // an ORK action and ORK applies the damage.
+            float ready = Time.realtimeSinceStartup + WaitSeconds;
+            while (!defence.CanAttackTarget(target) && Time.realtimeSinceStartup < ready)
+                yield return null;
+            Assert.That(defence.TryAttackTarget(target), Is.True,
                 $"ORK must accept the hero's attack on enemy {target}.");
             float deadline = Time.realtimeSinceStartup + WaitSeconds;
             while (Hp(enemies[target]) >= before[target] && Time.realtimeSinceStartup < deadline)
@@ -309,13 +321,6 @@ namespace Rpg.Tests.Editor
 
         private static int Hp(Combatant combatant) =>
             combatant.Status[OrkPartyBridge.HealthStatusIndex].GetValue();
-
-        private static void SetHealth(Combatant combatant, int value)
-        {
-            StatusValue health = combatant.Status[OrkPartyBridge.HealthStatusIndex];
-            health.MaxStatusValue?.InitValue(value);
-            health.InitValue(value);
-        }
 
         private static int InventoryQuantity(Combatant combatant)
         {

@@ -1319,10 +1319,6 @@ MonoBehaviour:
     m_Key: s00.crossing.status.third_bell
     m_Metadata:
       m_Items: []
-  - m_Id: 94572955267652
-    m_Key: s00.crossing.status.parry
-    m_Metadata:
-      m_Items: []
   - m_Id: 94572955267653
     m_Key: s00.crossing.status.repel
     m_Metadata:
@@ -1501,6 +1497,126 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 94572955267698
     m_Key: m10.notice.acknowledge
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267699
+    m_Key: s00.tutorial.hint.t1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267700
+    m_Key: s00.tutorial.hint.t2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267701
+    m_Key: s00.tutorial.hint.t3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267702
+    m_Key: s00.tutorial.hint.t4
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267703
+    m_Key: s00.tutorial.hint.t5
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267704
+    m_Key: s00.tutorial.hint.t6
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267705
+    m_Key: s00.tutorial.hint.t7
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267706
+    m_Key: s00.tutorial.hint.fallback.heavy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267707
+    m_Key: s00.tutorial.hint.fallback.sway
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267708
+    m_Key: s00.tutorial.hint.fallback.open_and_thrust
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267709
+    m_Key: s00.tutorial.hint.fallback.open
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267710
+    m_Key: s00.tutorial.hint.fallback.thrust
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267711
+    m_Key: s00.tutorial.hint.fallback.quiet
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267712
+    m_Key: s00.tutorial.shout.shen_li_t4
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267713
+    m_Key: s00.tutorial.intent.advance
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267714
+    m_Key: s00.tutorial.intent.thrust
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267715
+    m_Key: s00.tutorial.intent.brace
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267716
+    m_Key: s00.tutorial.intent.heavy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267717
+    m_Key: s00.tutorial.intent.sway
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267718
+    m_Key: s00.tutorial.intent.off_balance
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267719
+    m_Key: s00.tutorial.intent.down
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267720
+    m_Key: s00.tutorial.command.attack_target
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267721
+    m_Key: s00.tutorial.command.shield
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267722
+    m_Key: s00.tutorial.command.steady
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267723
+    m_Key: s00.tutorial.card.enemy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267724
+    m_Key: s00.tutorial.help.attack
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267725
+    m_Key: s00.tutorial.help.shield
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267726
+    m_Key: s00.tutorial.help.steady
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267727
+    m_Key: s00.tutorial.help.preview
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267728
+    m_Key: s00.tutorial.help.retry
     m_Metadata:
       m_Items: []
   m_Metadata:
