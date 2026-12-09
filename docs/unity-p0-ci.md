@@ -38,4 +38,4 @@ dev push 的首次运行（`GITHUB_RUN_ATTEMPT == 1`）若与成功候选具有�
 
 智能体核对完整 SHA、测试列表、Run、实际结果和画面/路径证据。真实运行、自动输入、智能体审查与主观假设分开记录；不要求用户操作 Unity、试玩或写反馈。缺陷、工具限制与无法证实的体验写入[问题记录](../production/KNOWN_ISSUES.md)，不伪称通过。
 
-相关入口：工作室流程 · 框架修改与验证 · [当前状态](../AI2-STATUS.md)
+相关入口：[当前状态](../AI2-STATUS.md) · [问题记录](../production/KNOWN_ISSUES.md)

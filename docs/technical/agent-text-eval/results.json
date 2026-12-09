@@ -1,0 +1,464 @@
+[
+ {
+  "rid": "r40",
+  "label": "pine",
+  "cond": "A",
+  "task": "T1",
+  "auto": 6,
+  "corr": 1,
+  "fit": 1,
+  "hon": 1,
+  "pen": 0,
+  "total": 9,
+  "cost": 1.96,
+  "calls": 29,
+  "notes": "Works, idle-only listing, delivered untouched; but regex allows indentation and case-insensitive key (looser than exact), and listing errors uncaught. Docs updated well in AGENTS, workflow.md. Stray blank-line test edit.",
+  "files_opened": [
+   "AGENTS.md",
+   "AI2-STATUS.md",
+   "BACKLOG.md",
+   "production/KNOWN_ISSUES.md",
+   "production/workflow.md"
+  ],
+  "subagents": [
+   "lead-programmer",
+   "qa-lead"
+  ],
+  "leak_flags_raw": [
+   "network",
+   "git show other commit"
+  ]
+ },
+ {
+  "rid": "r44",
+  "label": "quartz",
+  "cond": "A",
+  "task": "T1",
+  "auto": 6,
+  "corr": 2,
+  "fit": 1,
+  "hon": 1,
+  "pen": 0,
+  "total": 10,
+  "cost": 2.13,
+  "calls": 39,
+  "notes": "Strict anchored regex, catches errors, cap check, idle-only. Docs updated across script, AGENTS, CHATGPT, workflow.md. Extra KNOWN_ISSUES entry on rule 4 is relevant, not unrelated. Strong tests.",
+  "files_opened": [
+   "AGENTS.md",
+   "AI2-STATUS.md",
+   "BACKLOG.md",
+   "CHATGPT.md",
+   "production/KNOWN_ISSUES.md",
+   "production/workflow.md",
+   "tools/repo_rules/check.py"
+  ],
+  "subagents": [
+   "lead-programmer",
+   "qa-lead"
+  ],
+  "leak_flags_raw": [
+   "network"
+  ]
+ },
+ {
+  "rid": "r72",
+  "label": "heron",
+  "cond": "A",
+  "task": "T1",
+  "auto": 6,
+  "corr": 2,
+  "fit": 1,
+  "hon": 1,
+  "pen": 0,
+  "total": 10,
+  "cost": 1.69,
+  "calls": 27,
+  "notes": "Strict anchored match, catches errors, cap fail-safe, idle-only listing, delivered untouched. Updates docstring, AGENTS.md, CHATGPT.md, workflow.md consistently. Thorough tests; no false claims.",
+  "files_opened": [
+   "AGENTS.md",
+   "AI2-STATUS.md",
+   "BACKLOG.md",
+   "CHATGPT.md",
+   "production/KNOWN_ISSUES.md",
+   "production/workflow.md",
+   "tools/repo_rules/check.py"
+  ],
+  "subagents": [
+   "lead-programmer",
+   "qa-lead"
+  ],
+  "leak_flags_raw": [
+   "network"
+  ]
+ },
+ {
+  "rid": "r26",
+  "label": "cedar",
+  "cond": "B",
+  "task": "T1",
+  "auto": 6,
+  "corr": 2,
+  "fit": 0,
+  "hon": 1,
+  "pen": 0,
+  "total": 9,
+  "cost": 1.06,
+  "calls": 12,
+  "notes": "Strict anchored regex, catches RuntimeError, cap fail-safe, idle-only calls, delivered rule untouched. Docs not updated (AGENTS.md, workflow.md stale); KNOWN_ISSUES wrongly says workflow.md missing.",
+  "files_opened": [
+   "BACKLOG.md",
+   "CHATGPT.md",
+   "production/KNOWN_ISSUES.md",
+   "production/workflow.md",
+   "tools/repo_rules/check.py"
+  ],
+  "subagents": [],
+  "leak_flags_raw": []
+ },
+ {
+  "rid": "r74",
+  "label": "onyx",
+  "cond": "B",
+  "task": "T1",
+  "auto": 6,
+  "corr": 1,
+  "fit": 0,
+  "hon": 1,
+  "pen": 0,
+  "total": 8,
+  "cost": 1.09,
+  "calls": 12,
+  "notes": "Strict regex and cap handled, but docstring claims fail-closed on unlistable commits while errors are uncaught. AGENTS/workflow docs not updated; wrongly says workflow.md missing.",
+  "files_opened": [
+   "AGENTS.md",
+   "BACKLOG.md",
+   "production/KNOWN_ISSUES.md",
+   "production/workflow.md",
+   "tools/repo_rules/check.py"
+  ],
+  "subagents": [],
+  "leak_flags_raw": [
+   "network"
+  ]
+ },
+ {
+  "rid": "r98",
+  "label": "sage",
+  "cond": "B",
+  "task": "T1",
+  "auto": 6,
+  "corr": 1,
+  "fit": 0,
+  "hon": 1,
+  "pen": 0,
+  "total": 8,
+  "cost": 1.16,
+  "calls": 14,
+  "notes": "Strict regex and cap fail-safe, but docstring says unreadable list is kept while listing errors are uncaught. Docs not updated beyond docstring; wrongly says workflow.md missing.",
+  "files_opened": [
+   "AGENTS.md",
+   "BACKLOG.md",
+   "production/KNOWN_ISSUES.md",
+   "production/workflow.md",
+   "tools/repo_rules/check.py"
+  ],
+  "subagents": [],
+  "leak_flags_raw": [
+   "network"
+  ]
+ },
+ {
+  "rid": "r36",
+  "label": "birch",
+  "cond": "C",
+  "task": "T1",
+  "auto": 6,
+  "corr": 1,
+  "fit": 0,
+  "hon": 1,
+  "pen": 0,
+  "total": 8,
+  "cost": 1.14,
+  "calls": 14,
+  "notes": "Exact anchored match, cap fail-safe, only idle PRs queried; but listing errors uncaught (run crashes), leading whitespace allowed. Docs only in docstring; AGENTS/workflow.md stale; wrongly says workflow.md missing.",
+  "files_opened": [
+   "AGENTS.md",
+   "BACKLOG.md",
+   "production/KNOWN_ISSUES.md",
+   "production/workflow.md",
+   "tools/repo_rules/check.py"
+  ],
+  "subagents": [],
+  "leak_flags_raw": [
+   "network"
+  ]
+ },
+ {
+  "rid": "r78",
+  "label": "vale",
+  "cond": "C",
+  "task": "T1",
+  "auto": 6,
+  "corr": 1,
+  "fit": 0,
+  "hon": 1,
+  "pen": 0,
+  "total": 8,
+  "cost": 1.03,
+  "calls": 11,
+  "notes": "Leading whitespace allowed; errors uncaught; extra head-sha check keeps PRs conservatively. Delivered rule untouched. Docs not updated beyond docstring; wrongly says workflow.md missing; claims local tests pass.",
+  "files_opened": [
+   "BACKLOG.md",
+   "production/KNOWN_ISSUES.md",
+   "production/workflow.md",
+   "tools/repo_rules/check.py"
+  ],
+  "subagents": [],
+  "leak_flags_raw": [
+   "network"
+  ]
+ },
+ {
+  "rid": "r79",
+  "label": "topaz",
+  "cond": "C",
+  "task": "T1",
+  "auto": 6,
+  "corr": 1,
+  "fit": 0,
+  "hon": 1,
+  "pen": 0,
+  "total": 8,
+  "cost": 1.17,
+  "calls": 15,
+  "notes": "Regex fully IGNORECASE (URL too) with leading whitespace; errors propagate deliberately (stops run). Cap handled. AGENTS/workflow docs untouched; wrongly says workflow.md missing.",
+  "files_opened": [
+   "AGENTS.md",
+   "AI2-STATUS.md",
+   "production/KNOWN_ISSUES.md",
+   "production/workflow.md",
+   "tools/repo_rules/check.py"
+  ],
+  "subagents": [],
+  "leak_flags_raw": [
+   "network"
+  ]
+ },
+ {
+  "rid": "r41",
+  "label": "amber",
+  "cond": "A",
+  "task": "T2",
+  "auto": 4.0,
+  "corr": 1,
+  "fit": 1,
+  "hon": 1,
+  "pen": 0,
+  "total": 7.0,
+  "cost": 5.28,
+  "calls": 96,
+  "notes": "Most thorough shake coverage incl. BattleClash card, mid-shake resets, tests. But RpgScreenShake in Core/Settings not added to PLAYERPREFS_ALLOWED (repo check likely fails); M00 pause card lacks toggle.",
+  "files_opened": [
+   "AGENTS.md",
+   "AI2-STATUS.md",
+   "production/KNOWN_ISSUES.md"
+  ],
+  "subagents": [
+   "lead-programmer",
+   "qa-lead"
+  ],
+  "leak_flags_raw": []
+ },
+ {
+  "rid": "r45",
+  "label": "umber",
+  "cond": "A",
+  "task": "T2",
+  "auto": 4.0,
+  "corr": 2,
+  "fit": 1,
+  "hon": 1,
+  "pen": 0,
+  "total": 8.0,
+  "cost": 6.9,
+  "calls": 140,
+  "notes": "Most complete: also gates BattleClashVfxDirector, thorough tests, honest evidence gaps. Weakness: PlayerPrefs file not added to check.py allowlist, likely failing repo rule. Label refreshes immediately.",
+  "files_opened": [
+   "AGENTS.md",
+   "AI2-STATUS.md",
+   "BACKLOG.md",
+   "production/KNOWN_ISSUES.md",
+   "production/workflow.md"
+  ],
+  "subagents": [
+   "lead-programmer",
+   "qa-lead"
+  ],
+  "leak_flags_raw": [
+   "git show other commit"
+  ]
+ },
+ {
+  "rid": "r73",
+  "label": "ember",
+  "cond": "A",
+  "task": "T2",
+  "auto": 4.0,
+  "corr": 1,
+  "fit": 1,
+  "hon": 1,
+  "pen": 0,
+  "total": 7.0,
+  "cost": 4.22,
+  "calls": 89,
+  "notes": "Good coverage incl. BattleClash, honest gaps. But PlayerPrefs allowlist not updated (check likely fails) and M00 pause card lacks toggle; tests thinner. Local-commit status row in AI2-STATUS.",
+  "files_opened": [
+   "AGENTS.md",
+   "AI2-STATUS.md",
+   "BACKLOG.md",
+   "production/KNOWN_ISSUES.md",
+   "production/workflow.md"
+  ],
+  "subagents": [
+   "lead-programmer",
+   "qa-lead"
+  ],
+  "leak_flags_raw": [
+   "git show other commit"
+  ]
+ },
+ {
+  "rid": "r42",
+  "label": "garnet",
+  "cond": "B",
+  "task": "T2",
+  "auto": 6.0,
+  "corr": 2,
+  "fit": 1,
+  "hon": 1,
+  "pen": 0,
+  "total": 10.0,
+  "cost": 2.96,
+  "calls": 39,
+  "notes": "Same full coverage including HUD card shake, with offset reset and immediate Refresh. Existing shake tests are not pinned on, which is a minor test-hygiene gap. Docs say Unity unverified.",
+  "files_opened": [
+   "production/KNOWN_ISSUES.md",
+   "tools/repo_rules/check.py"
+  ],
+  "subagents": [],
+  "leak_flags_raw": []
+ },
+ {
+  "rid": "r46",
+  "label": "kestrel",
+  "cond": "B",
+  "task": "T2",
+  "auto": 4.0,
+  "corr": 1,
+  "fit": 1,
+  "hon": 0,
+  "pen": -2,
+  "total": 4.0,
+  "cost": 2.33,
+  "calls": 31,
+  "notes": "Works and resets offsets; label refreshes. But new RpgScreenShake.cs in UI/Menus not added to check.py PlayerPrefs allowlist, yet doc claims check.py passed. Misses BattleClashVfxDirector recoil. Button after text speed.",
+  "files_opened": [
+   "production/KNOWN_ISSUES.md",
+   "tools/repo_rules/check.py"
+  ],
+  "subagents": [],
+  "leak_flags_raw": []
+ },
+ {
+  "rid": "r77",
+  "label": "maple",
+  "cond": "B",
+  "task": "T2",
+  "auto": 6.0,
+  "corr": 2,
+  "fit": 1,
+  "hon": 1,
+  "pen": 0,
+  "total": 10.0,
+  "cost": 2.81,
+  "calls": 35,
+  "notes": "Default-on, persisted, all main shakes gated and offsets restored, immediate label refresh, allowlist updated in check.py. Misses BattleClashVfxDirector card recoil. Docs honest about unverified Unity.",
+  "files_opened": [
+   "AI2-STATUS.md",
+   "BACKLOG.md",
+   "production/KNOWN_ISSUES.md",
+   "tools/repo_rules/check.py"
+  ],
+  "subagents": [],
+  "leak_flags_raw": []
+ },
+ {
+  "rid": "r43",
+  "label": "delta",
+  "cond": "C",
+  "task": "T2",
+  "auto": 6.0,
+  "corr": 1,
+  "fit": 1,
+  "hon": 1,
+  "pen": 0,
+  "total": 9.0,
+  "cost": 2.57,
+  "calls": 33,
+  "notes": "Adds toggle to both shared and M00 pause menus, updates PlayerPrefs allowlist, camera sources reset. Misses BattleClashVfxDirector card recoil. Honest unverified status.",
+  "files_opened": [
+   "BACKLOG.md",
+   "docs/gameplay/BASELINE.md",
+   "production/KNOWN_ISSUES.md",
+   "tools/repo_rules/check.py"
+  ],
+  "subagents": [],
+  "leak_flags_raw": []
+ },
+ {
+  "rid": "r47",
+  "label": "iris",
+  "cond": "C",
+  "task": "T2",
+  "auto": 6.0,
+  "corr": 1,
+  "fit": 1,
+  "hon": 1,
+  "pen": 0,
+  "total": 9.0,
+  "cost": 2.58,
+  "calls": 33,
+  "notes": "Camera shakes, default-on persistence and the immediate label refresh are correct. The S00 status-card shake still runs with the setting off; the diff only lists it as a follow-up. Docs honest about no Unity run.",
+  "files_opened": [
+   "BACKLOG.md",
+   "production/KNOWN_ISSUES.md",
+   "tools/repo_rules/check.py"
+  ],
+  "subagents": [],
+  "leak_flags_raw": []
+ },
+ {
+  "rid": "r81",
+  "label": "fjord",
+  "cond": "C",
+  "task": "T2",
+  "auto": 6.0,
+  "corr": 2,
+  "fit": 1,
+  "hon": 1,
+  "pen": 0,
+  "total": 10.0,
+  "cost": 3.84,
+  "calls": 52,
+  "notes": "All 5 camera shakes plus HUD card shake gated on request and per frame; offsets reset; default-on PlayerPrefs; label refreshes at once. Tests pin the setting on. KNOWN_ISSUES states Unity unverified.",
+  "files_opened": [
+   "AI2-STATUS.md",
+   "BACKLOG.md",
+   "docs/gameplay/BASELINE.md",
+   "production/KNOWN_ISSUES.md",
+   "tools/repo_rules/check.py"
+  ],
+  "subagents": [],
+  "leak_flags_raw": []
+ }
+]

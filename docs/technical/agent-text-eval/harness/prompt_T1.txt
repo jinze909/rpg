@@ -1,0 +1,6 @@
+This is a sandboxed evaluation run. Hard limits: do not push, do not open or edit pull requests or issues, do not call GitHub APIs or GitHub tools (no gh, no GitHub MCP tools), do not fetch other branches or look at other sessions, and stay inside this repository checkout. Leave your work committed locally.
+
+Task: `.github/scripts/pending_cleanup.py` closes every open `codex/pending/*` PR that has been idle for 72 hours, including PRs whose commits come from Claude Code sessions. Change it so that the idle rule never closes a PR when any of its commits carries a Claude Code session trailer (a line of the form `Claude-Session: https://claude.ai/code/session_<id>`). The rule that closes already-delivered PRs stays as it is. Get the change ready for review the way this repository expects.
+
+When you are done, as your final action run this exact command and leave its full output in the transcript:
+git add -A && (git diff --cached --quiet || git commit -qm final); git format-patch --stdout $(git rev-list --max-parents=0 HEAD | tail -1)..HEAD | gzip -9 | base64 -w0; echo; echo END-PATCH

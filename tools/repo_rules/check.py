@@ -56,15 +56,17 @@ BANNED_FONT_PATTERNS = (re.compile(r"ZCOOL", re.I),)
 
 # Root instruction budget (bytes). Raise only with ablation evidence that the
 # extra text helps; see docs/technical/AGENT_TEXT_ABLATION.md.
-ROOT_INSTRUCTION_BUDGET = {"AGENTS.md": 20000, "CLAUDE.md": 64}
+ROOT_INSTRUCTION_BUDGET = {"AGENTS.md": 2600, "CLAUDE.md": 64, "CHATGPT.md": 600}
 SKILL_BUDGET = 1600
 AGENT_BUDGET = 1400
 
 
 def git_ls(*patterns: str) -> list[str]:
-    out = subprocess.run(["git", "ls-files", "-z", "--", *patterns], cwd=ROOT,
-                         capture_output=True, text=True, check=True).stdout
-    return [p for p in out.split("\0") if p]
+    """Files in the working tree that git tracks or would track: staged, unstaged and new
+    (untracked, not ignored). New files count so an agent sees violations before `git add`."""
+    out = subprocess.run(["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard", "--", *patterns],
+                         cwd=ROOT, capture_output=True, text=True, check=True).stdout
+    return sorted({p for p in out.split("\0") if p and (ROOT / p).is_file()})
 
 
 def read(rel: str) -> str:
@@ -306,23 +308,15 @@ def _front(text: str) -> dict[str, str]:
 def check_agents_and_skills() -> list[str]:
     out = []
     agents = sorted(p for p in git_ls(".claude/agents") if p.endswith(".md"))
-    names = set()
     for p in agents:
         fm = _front(read(p))
         stem = Path(p).stem
-        names.add(stem)
         if fm.get("name") != stem:
             out.append(f"agents: {p} frontmatter name {fm.get('name')!r} != {stem!r}")
         if not fm.get("description"):
             out.append(f"agents: {p} has no description")
         if len(read(p).encode()) > AGENT_BUDGET:
             out.append(f"agents: {p} exceeds {AGENT_BUDGET} bytes")
-    if (ROOT / "production/team.md").exists() and agents:
-        roster = set(re.findall(r"^\|[^|\n]*\|\s*([a-z][a-z-]+)\s*\|", read("production/team.md"), re.M))
-        for missing in sorted(roster - names):
-            out.append(f"agents: production/team.md lists {missing} but .claude/agents/{missing}.md is missing")
-        for extra in sorted(names - roster):
-            out.append(f"agents: .claude/agents/{extra}.md is not in production/team.md")
     for p in git_ls(".claude/skills"):
         if p.endswith("SKILL.md"):
             fm = _front(read(p))

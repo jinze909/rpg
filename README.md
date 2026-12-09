@@ -49,14 +49,14 @@ git rev-parse HEAD
 
 项目目标是在已验证的 Unity 6.6 / UGUI / ORK 3 / Makinom 2 基础上，按现代 2D RPG 工作室的可维护流程逐步升级，而不是一次换光框架。完整、可执行的技术矩阵、路线图、官方文档、分支隔离及验收门槛见 **[现代 2D RPG 工作室技术基线](docs/technical/MODERN_2D_RPG_STACK.md)**。
 
-**用户最新决定（2026-11-11）：充分验证后允许修改 ORK/Makinom 框架及配置，旧全面冻结撤销。** 修改在隔离候选中进行，按验证规则记录影响、回退和同 SHA 证据。新增购买成本 $0；不迁移 UI Toolkit，继续 UGUI。 有价值的候选技术包括 URP 2D、Input System Both 过渡、Cinemachine 3、2D 动画/Tilemap、Audio Mixer、Sprite Atlas V2、可选 Pixel Perfect、Localization、Memory Profiler 和 Build Profiles；Addressables 等按需评估。各阶段已有的工程贡献和剩余验收见[事实核查](docs/technical/MODERNIZATION_VERIFIED_STATUS.md)，不重复安装，也不把安装等同完整验收。
+**用户最新决定（2026-11-11）：充分验证后允许修改 ORK/Makinom 框架及配置，旧全面冻结撤销。** 修改在隔离候选中进行，记录影响、回退和同 SHA 证据。新增购买成本 $0；不迁移 UI Toolkit，继续 UGUI。 有价值的候选技术包括 URP 2D、Input System Both 过渡、Cinemachine 3、2D 动画/Tilemap、Audio Mixer、Sprite Atlas V2、可选 Pixel Perfect、Localization、Memory Profiler 和 Build Profiles；Addressables 等按需评估。各阶段已有的工程贡献和剩余验收见[事实核查](docs/technical/MODERNIZATION_VERIFIED_STATUS.md)，不重复安装，也不把安装等同完整验收。
 
 **画面与地图（2026-12-01）：** 序章白水渡已从平面 UGUI 布景换成 104×64 格的真实 2D 世界（Tilemap、URP 2D 月光与火光、Cinemachine 跟随、16 PPU 像素图）。像素图和地图由 `tools/art/` 下的脚本生成，可以先出预览图再进 Unity。做法和各项技术的实际使用情况见技术基线的“实际在用什么”和“怎么做一个可玩区域”两节。
 
-## 工作室开发流程
+## 开发流程
 
 GitHub Actions 的首次配置准备、两次 Play Mode 与干净提交验收见 [Unity / ORK P0 CI](docs/unity-p0-ci.md)。Unity 6000.6.8f1 已在固定依赖与干净提交上通过 P0 引导验收：[P0 验证](https://github.com/jinze909/rpg/actions/runs/42551491951)。声井 002 的自动化回归在 `82d0f99dc167b8425d04306fd685dedf3e2a8daa` 通过 4 项测试与独立批处理：[codex/dev 同 SHA 验证](https://github.com/jinze909/rpg/actions/runs/42586562395)。上述为历史证据。现行开发和验证由智能体承担，不要求用户试玩、评审或提交反馈；无法验证的真实输入/听感/理解写入[问题记录](production/KNOWN_ISSUES.md)，CI 绿色不代表乐趣得到验证。
 
-后续开发默认在普通 ChatGPT 聊天中使用 GitHub 插件，从 对话入口 读取实时任务并提交。Codex 通过 `AGENTS.md`，Claude Code 通过 `/dev-story` 和 `/story-done` 使用同一套规则。
+ChatGPT 从 [对话入口](CHATGPT.md)，Codex 与 Claude Code 从 [AGENTS.md](AGENTS.md) 开始，三者共用 AGENTS.md 这一份规则。能机械检查的规则由 `python3 tools/repo_rules/check.py` 和 `Repo rules` 工作流执行；指令为什么只剩约 2 KB，见 [消融报告](docs/technical/AGENT_TEXT_ABLATION.md)。
 
-18 个角色 · [当前状态](AI2-STATUS.md) · [冻结范围与任务](BACKLOG.md) · 工作室流程 · [上游许可](docs/CLAUDE_CODE_GAME_STUDIOS_LICENSE.txt)
+[当前状态](AI2-STATUS.md) · [冻结范围与任务](BACKLOG.md) · [问题记录](production/KNOWN_ISSUES.md)

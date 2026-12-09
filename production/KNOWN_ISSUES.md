@@ -121,3 +121,15 @@
 - 已知限制。如果额外敌人死亡时 ORK 按原型设置销毁了它的物体（S00 运行期间 `deathKeepPrefab` 为 true，所以不会出现），ORK 会在它还属于敌方组时注销它，那么它出生时的空 Group 会留在 ORK 的组列表里，无害。
 - 证据计划。PR1 新增 `S00MultiEnemyOrkBattleTests.ThreeOrkEnemiesTakeHitsAndFallIndependently`（日志 `RPG_S00_TURN_ORDER` 记录主角是否每回合先手）与 `ChooserStaysAvailableWhileAnyEnemyLives`；结果以同 SHA 的 Unity ORK P0 为准。
 - 下一行动。PR2 把上述读取改成遍历 `OrkPartyBridge.Enemies`，`Stop` 时释放额外敌人，并补 3 张敌人卡和每个人影单独受击、倒下的截图证据。
+
+## OPS-CLEANUP-002 · 闲置 72 小时规则仍会关闭 Claude Code 会话的 PR（2026-12-09）
+
+- 类型与状态。未修复。`.github/scripts/pending_cleanup.py` 的规则 2（闲置 72 小时即关闭）不区分提交是否带 `Claude-Session:` 尾注，与 AGENTS.md 的 Claude Code 优先级冲突。此记录原在已删除的 `production/workflow.md`，现迁到这里。
+- 证据。2026-12-09 的指令文本消融实验以此为任务 T1，9 个独立实现都通过了隐藏探针；见 [消融报告](../docs/technical/AGENT_TEXT_ABLATION.md)。实现都只在评测沙箱里，未交付。
+- 下一行动。另开 `codex/pending/*` 候选交付：只在闲置规则里豁免带会话尾注（整行锚定、URL 形式）的 PR；列提交失败或超过 250 个提交时保留 PR，不让整次清理崩溃；只对已闲置的 PR 拉提交；已交付规则不变。
+
+## AGENT-TEXT-001 · 指令文本精简后的未验证项（2026-12-09）
+
+- 类型与状态。`claude/sleepy-galileo-ep3egd` 把 AGENTS.md 缩到约 2 KB，删除角色、技能和流程文件，机械规则改由 `tools/repo_rules/check.py`（17 项）和 `Repo rules` 工作流执行。
+- 证据缺口。① 该分支为 5 个 `.meta` 补了末尾换行，最终 SHA 尚未跑 Unity ORK P0。② 消融每格只有 3 次、两个任务，并且只测了 Claude；B 的地图与 UI 指引在这两个任务里没有被考到，删除只说明它不值得常驻上下文，不说明它是错的。
+- 下一行动。等同 SHA 的 Unity ORK P0 结果；地图或 UI 任务里反复出现同类缺陷时，把它做成测试或检查，而不是加回散文。

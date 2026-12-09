@@ -169,19 +169,25 @@ class Localization(Repo):
         self.assertIn("loc: RpgUI-zh-Hans.asset has id 9 not in RpgUI-Shared", found)
 
 
+class Untracked(Repo):
+    def test_new_files_are_checked_before_git_add(self):
+        path = check.ROOT / "Assets/Game/Runtime/UI/NewSetting.cs"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text('class S { void F() { UnityEngine.PlayerPrefs.SetInt("rpg.settings.x", 1); } }\n')
+        self.assertTrue(any("NewSetting.cs" in v for v in check.check_playerprefs()))
+
+
 class TextRules(Repo):
     def test_superseded_narrative(self):
         self.write("docs/narrative/SCENE_SCRIPT_P0_M00.md", "old")
         self.assertEqual(len(check.check_superseded()), 1)
 
-    def test_agent_roster_and_frontmatter(self):
-        self.write("production/team.md", "| 层级 | 角色 |\n| --- | --- |\n| 总监 | producer | x |\n| 负责人 | qa-lead | y |\n")
-        self.write(".claude/agents/producer.md", "---\nname: producer\ndescription: d\n---\nbody\n")
+    def test_agent_frontmatter_and_budget(self):
         self.write(".claude/agents/qa-lead.md", "---\nname: qa\ndescription: d\n---\n")
-        self.write(".claude/agents/extra.md", "---\nname: extra\ndescription: d\n---\n")
+        self.write(".claude/agents/big.md", "---\nname: big\ndescription: d\n---\n" + "x" * check.AGENT_BUDGET)
         found = "\n".join(check.check_agents_and_skills())
         self.assertIn("qa-lead.md frontmatter name", found)
-        self.assertIn("extra.md is not in production/team.md", found)
+        self.assertIn("big.md exceeds", found)
 
     def test_skill_frontmatter(self):
         self.write(".claude/skills/dev-story/SKILL.md", "---\nname: other\n---\n")
