@@ -105,12 +105,37 @@ namespace Rpg.Tests.Editor
             }
         }
 
-        [TestCase("desk")]
-        [TestCase("arrival")]
-        [TestCase("dispose")]
-        [TestCase("nested")]
-        [TestCase("identity")]
-        public void OpeningReservationKeepsIntakeAndIdentityCurrent(string interruption)
+        [Test]
+        public void OpeningReservationKeepsIntakeAndIdentityCurrent_Desk()
+        {
+            OpeningReservationKeepsIntakeAndIdentityCurrent("desk");
+        }
+
+        [Test]
+        public void OpeningReservationKeepsIntakeAndIdentityCurrent_Arrival()
+        {
+            OpeningReservationKeepsIntakeAndIdentityCurrent("arrival");
+        }
+
+        [Test]
+        public void OpeningReservationKeepsIntakeAndIdentityCurrent_Dispose()
+        {
+            OpeningReservationKeepsIntakeAndIdentityCurrent("dispose");
+        }
+
+        [Test]
+        public void OpeningReservationKeepsIntakeAndIdentityCurrent_Nested()
+        {
+            OpeningReservationKeepsIntakeAndIdentityCurrent("nested");
+        }
+
+        [Test]
+        public void OpeningReservationKeepsIntakeAndIdentityCurrent_Identity()
+        {
+            OpeningReservationKeepsIntakeAndIdentityCurrent("identity");
+        }
+
+        private void OpeningReservationKeepsIntakeAndIdentityCurrent(string interruption)
         {
             var root = new GameObject("RC02 opening reservation");
             var values = new Dictionary<string, int>();
