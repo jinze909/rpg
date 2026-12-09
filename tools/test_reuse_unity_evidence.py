@@ -322,6 +322,27 @@ class ArtifactTransportTests(unittest.TestCase):
             result = api.members({"id": 2}, ("editmode-results.xml",))
         self.assertEqual(len(result["editmode-results.xml"]), len(big))
 
+    def test_evidence_member_over_the_cap_is_rejected_by_name(self):
+        data = io.BytesIO()
+        with zipfile.ZipFile(data, "w") as archive:
+            archive.writestr("editmode-results.xml", "x" * 64)
+        api = reuse.GitHub("test-only-token")
+        with patch.object(reuse, "MAX_MEMBER", 8), \
+                patch.object(api.opener, "open", return_value=io.BytesIO(data.getvalue())):
+            with self.assertRaisesRegex(ValueError, "editmode-results.xml is 64 bytes, over 8"):
+                api.members({"id": 2}, ("editmode-results.xml",))
+
+    def test_artifact_over_the_archive_cap_is_rejected(self):
+        api = reuse.GitHub("test-only-token")
+        with patch.object(reuse, "MAX_ARCHIVE", 8), \
+                patch.object(api.opener, "open", return_value=io.BytesIO(b"y" * 64)):
+            with self.assertRaisesRegex(ValueError, "larger than 8 bytes"):
+                api.members({"id": 2}, ("editmode-results.xml",))
+
+    def test_reuse_failure_log_hides_signed_urls(self):
+        error = ValueError("bad redirect https://example.invalid/a?sig=secret end")
+        self.assertEqual(reuse.describe(error), "ValueError: bad redirect <url> end")
+
     def test_reuse_failure_log_names_the_reason(self):
         self.assertEqual(reuse.describe(ValueError("Evidence member a.xml is 9 bytes, over 8")),
                          "ValueError: Evidence member a.xml is 9 bytes, over 8")
