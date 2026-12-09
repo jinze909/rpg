@@ -22,11 +22,13 @@ namespace Rpg.Runtime
             Vector2Int tile,
             float distanceTiles,
             string directionZh,
-            string formattedPingZh)
+            string formattedPingZh,
+            string titleEn = null)
         {
             Kind = kind;
             EntityId = entityId ?? string.Empty;
             TitleZh = titleZh ?? string.Empty;
+            TitleEn = titleEn ?? string.Empty;
             Tile = tile;
             DistanceTiles = distanceTiles;
             DirectionZh = directionZh ?? string.Empty;
@@ -36,6 +38,7 @@ namespace Rpg.Runtime
         public RpgMapReconPingKind Kind { get; }
         public string EntityId { get; }
         public string TitleZh { get; }
+        public string TitleEn { get; }
         public Vector2Int Tile { get; }
         public float DistanceTiles { get; }
         public string DirectionZh { get; }
@@ -370,7 +373,8 @@ namespace Rpg.Runtime
                     continue;
                 }
 
-                TryAppendPing(RpgMapReconPingKind.UnheardRumorNpc, "野外见闻", npc.Id, npc.DisplayNameZh, npc.Tile, playerTile, radius, output);
+                TryAppendPing(RpgMapReconPingKind.UnheardRumorNpc, "野外见闻", npc.Id, npc.DisplayNameZh,
+                    npc.Tile, playerTile, radius, output, titleEn: npc.DisplayNameEn);
             }
         }
 
@@ -415,7 +419,8 @@ namespace Rpg.Runtime
             Vector2Int tile,
             Vector2 playerTile,
             float radius,
-            List<RpgMapReconPing> output)
+            List<RpgMapReconPing> output,
+            string titleEn = null)
         {
             float dist = Vector2.Distance(playerTile, new Vector2(tile.x + 0.5f, tile.y + 0.5f));
             if (dist > radius)
@@ -425,7 +430,7 @@ namespace Rpg.Runtime
 
             string dir = ResolveDirection8Zh(playerTile, tile);
             string formatted = "[" + kindTagZh + "] " + titleZh + "（" + dir + " " + Mathf.CeilToInt(dist) + " 格）";
-            output.Add(new RpgMapReconPing(kind, id, titleZh, tile, dist, dir, formatted));
+            output.Add(new RpgMapReconPing(kind, id, titleZh, tile, dist, dir, formatted, titleEn));
         }
 
         private static bool TryGetPlayableMapSpec(RpgWorldMapId mapId, out RpgExpandedMapSpec spec)

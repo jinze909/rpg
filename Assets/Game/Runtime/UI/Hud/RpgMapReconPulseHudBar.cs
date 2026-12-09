@@ -364,9 +364,9 @@ namespace Rpg.Runtime
                 if (zh)
                     rows.Append(ping.FormattedPingZh);
                 else
-                    // Encounter/content catalogs expose the authored name only.
                     rows.Append('[').Append(ResolveFilterLabelEn(ping.Kind)).Append("] ")
-                        .Append(ping.TitleZh).Append(" (").Append(ResolveDirectionEn(ping.DirectionZh))
+                        .Append(string.IsNullOrEmpty(ping.TitleEn) ? ping.TitleZh : ping.TitleEn)
+                        .Append(" (").Append(ResolveDirectionEn(ping.DirectionZh))
                         .Append(' ').Append(Mathf.CeilToInt(ping.DistanceTiles)).Append(" tiles)");
             }
 
