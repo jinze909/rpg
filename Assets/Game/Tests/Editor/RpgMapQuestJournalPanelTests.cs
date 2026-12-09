@@ -138,14 +138,21 @@ namespace Rpg.Tests.Editor
                 Assert.That(panelRect.rect.width, Is.EqualTo(640f).Within(0.1f));
                 Assert.That(panel.CurrentTab, Is.EqualTo(RpgQuestJournalTab.FastTravelBeacons));
                 Assert.That(scroll.content.GetChild(0), Is.SameAs(firstRow));
-                Assert.That(panel.SetTab(RpgQuestJournalTab.CompletedQuests), Is.True);
                 camera.targetTexture = portrait;
+                Canvas.ForceUpdateCanvases();
+                Assert.That(panel.SetTab(RpgQuestJournalTab.CompletedQuests), Is.True);
+                // Sample the first render of the switch before any explicit
+                // forced layout or retry, then keep the settled assertion below.
+                SaveJournalPortrait(camera, portrait, panelRect, "world-journal-portrait-empty-first-render-320x800.png");
                 Canvas.ForceUpdateCanvases();
                 LayoutRebuilder.ForceRebuildLayoutImmediate(scroll.content);
                 Canvas.ForceUpdateCanvases();
                 Assert.That(panel.DisplayedRowCount, Is.Zero);
                 Assert.That(track.gameObject.activeInHierarchy, Is.False, "An empty tab cannot be scrolled.");
                 SaveJournalPortrait(camera, portrait, panelRect, "world-journal-portrait-empty-320x800.png");
+                Assert.That(panel.Hide(), Is.True);
+                Assert.That(panel.Show(RpgQuestJournalTab.FastTravelBeacons), Is.True);
+                SaveJournalPortrait(camera, portrait, panelRect, "world-journal-portrait-reopen-first-render-320x800.png");
             }
             finally
             {

@@ -172,7 +172,9 @@ namespace Rpg.Runtime
         {
             if (_isCharging)
             {
-                StepSimulation(Time.deltaTime);
+                // ORK may pause Time.timeScale while a battle action is chosen;
+                // this short feedback must still finish on the real clock.
+                StepSimulation(Time.unscaledDeltaTime);
             }
         }
 

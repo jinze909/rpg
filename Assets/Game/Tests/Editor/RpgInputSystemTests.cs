@@ -2287,6 +2287,80 @@ namespace Rpg.Tests.Editor
             yield return new ExitPlayMode();
         }
 
+        [UnityTest]
+        public IEnumerator PortraitTitleSettingsHaveReadableLabelsWithoutMovingWideLayout()
+        {
+            yield return new EnterPlayMode();
+            string previousLanguage = RpgUiLocalization.Language;
+            GameObject root = null;
+            try
+            {
+                root = new GameObject("Portrait title readability regression");
+                var entry = root.AddComponent<RpgTitleEntrance>();
+                yield return null;
+                var buttons = root.GetComponentsInChildren<Button>(true);
+                Button FindButton(string name) => buttons.Single(button => button.name == name);
+                var story = FindButton("S00 Whitewater prologue button");
+                var locale = FindButton("EchoWell entry Language button");
+                var save = FindButton("Save ORK checkpoint button");
+                var load = FindButton("Load ORK checkpoint button");
+                var sound = FindButton("EchoWell SFX toggle");
+                RectTransform RectOf(Button button) => (RectTransform)button.transform;
+                Text Label(Button button) => button.GetComponentInChildren<Text>(true);
+
+                foreach (string language in new[] { RpgUiLocalization.English, RpgUiLocalization.Chinese })
+                {
+                    RpgUiLocalization.SetLanguage(language);
+                    Text hint = root.GetComponentsInChildren<Text>(true).Single(
+                        label => label.text == RpgUiLocalization.Get("entry.footer"));
+                    entry.LayoutForViewportAspect(16f / 9f);
+                    Vector2 wideLocale = RectOf(locale).anchoredPosition;
+                    Vector2 wideSave = RectOf(save).anchoredPosition;
+                    int wideCheckpointMax = Label(save).resizeTextMaxSize;
+                    int wideHintMax = hint.resizeTextMaxSize;
+                    Color wideHintInk = hint.color;
+
+                    foreach (float aspect in new[] { 320f / 800f, 9f / 16f })
+                    {
+                        entry.LayoutForViewportAspect(aspect);
+                        Assert.That(RectOf(locale).anchoredPosition.y, Is.GreaterThan(RectOf(save).anchoredPosition.y));
+                        Assert.That(RectOf(save).anchoredPosition.y, Is.EqualTo(RectOf(load).anchoredPosition.y));
+                        float separation = RectOf(load).anchoredPosition.x - RectOf(save).anchoredPosition.x;
+                        float combinedHalfWidths = (RectOf(load).rect.width + RectOf(save).rect.width) *
+                            0.5f * RectOf(save).localScale.x;
+                        Assert.That(separation, Is.GreaterThan(combinedHalfWidths), language);
+                        Assert.That(Label(locale).fontSize, Is.GreaterThanOrEqualTo(20));
+                        foreach (Button button in new[] { save, load, sound })
+                        {
+                            Text label = Label(button);
+                            Assert.That(label.resizeTextMinSize, Is.GreaterThanOrEqualTo(17), button.name);
+                            Assert.That(label.rectTransform.rect.width, Is.GreaterThan(190f), button.name);
+                            Assert.That(label.color.grayscale, Is.GreaterThan(0.90f), button.name);
+                        }
+                        Assert.That(hint.resizeTextMinSize, Is.GreaterThanOrEqualTo(16));
+                        Assert.That(hint.color.grayscale, Is.GreaterThan(wideHintInk.grayscale));
+                        Assert.That(hint.rectTransform.rect.height, Is.GreaterThanOrEqualTo(50f));
+                        Assert.That(UnityEngine.EventSystems.EventSystem.current.currentSelectedGameObject,
+                            Is.SameAs(story.gameObject), "Resizing must preserve the title's default focus.");
+                    }
+
+                    entry.LayoutForViewportAspect(16f / 9f);
+                    Assert.That(RectOf(locale).anchoredPosition, Is.EqualTo(wideLocale));
+                    Assert.That(RectOf(save).anchoredPosition, Is.EqualTo(wideSave));
+                    Assert.That(Label(save).resizeTextMaxSize, Is.EqualTo(wideCheckpointMax));
+                    Assert.That(hint.resizeTextMaxSize, Is.EqualTo(wideHintMax));
+                    Assert.That(hint.color, Is.EqualTo(wideHintInk));
+                }
+            }
+            finally
+            {
+                if (root != null)
+                    Object.Destroy(root);
+                RpgUiLocalization.SetLanguage(previousLanguage);
+            }
+            yield return new ExitPlayMode();
+        }
+
         private static IEnumerator RunTitleMenuWithoutTrialEntry(string language, string trialWord)
         {
             var input = new InputTestFixture();

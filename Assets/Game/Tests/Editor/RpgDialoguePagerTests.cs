@@ -378,6 +378,172 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void MixedLanguageLongRunsFitEveryDialoguePageWithoutLosingCharacters()
+        {
+            float speed = RpgDialoguePager.CharactersPerSecond;
+            var root = new GameObject("mixed language pagination", typeof(RectTransform), typeof(Canvas));
+            try
+            {
+                RpgDialoguePager.CharactersPerSecond = 0f;
+                var text = new GameObject("dialogue", typeof(RectTransform), typeof(CanvasRenderer), typeof(Text))
+                    .GetComponent<Text>();
+                text.transform.SetParent(root.transform, false);
+                var size = new Vector2(120f, 64f);
+                text.rectTransform.sizeDelta = size;
+                text.font = RpgUiLocalization.UiFontOr(Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf"));
+                text.fontSize = 17;
+                text.text = "Han " + string.Concat(Enumerable.Repeat("甲乙，丙丁", 24)) + " Qiao.";
+                var pager = RpgDialoguePager.Attach(text);
+                var bodySize = pager.PageText.rectTransform.rect.size;
+                Assert.That(text.rectTransform.rect.size, Is.EqualTo(size),
+                    "The panel keeps its original 120 x 64 logical size.");
+                Assert.That(bodySize.x, Is.EqualTo(size.x));
+                Assert.That(bodySize.y, Is.LessThan(size.y),
+                    "Narrow default layouts reserve space for Next, not on top of text.");
+                Assert.That(pager.PageText.fontSize, Is.EqualTo(17));
+                var settings = pager.PageText.GetGenerationSettings(bodySize);
+                settings.resizeTextForBestFit = false;
+                settings.scaleFactor = 1f;
+                settings.verticalOverflow = VerticalWrapMode.Overflow;
+                var generator = new TextGenerator();
+                Assert.That(generator.GetPreferredHeight(text.text, settings),
+                    Is.GreaterThan(size.y + 0.5f), "Fixture must exceed one page.");
+                Assert.That(pager.PageCount, Is.GreaterThan(1));
+                var read = new System.Text.StringBuilder();
+                var canvas = root.GetComponent<Canvas>();
+                int middle = pager.PageCount / 2;
+                int firstInk = -1, middleInk = -1, lastInk = -1;
+                for (int i = 0; i < pager.PageCount; i++)
+                {
+                    string page = pager.CurrentPage;
+                    // Observe the real pager in the unchanged 120 x 64
+                    // panel at 17-point type; advance through its real button.
+                    if (i == 0)
+                        firstInk = CaptureMixedPagerPage(canvas, pager, "first");
+                    if (i == middle)
+                        middleInk = CaptureMixedPagerPage(canvas, pager, "middle");
+                    if (i == pager.PageCount - 1)
+                        lastInk = CaptureMixedPagerPage(canvas, pager, "last");
+                    Assert.That(page, Is.Not.Empty);
+                    Assert.That(generator.GetPreferredHeight(page, settings),
+                        Is.LessThanOrEqualTo(bodySize.y + 0.5f), "Mixed-language page " + i + " must fit.");
+                    Assert.That(page.StartsWith("，"), Is.False, "A comma stays with its preceding glyph.");
+                    read.Append(page);
+                    if (pager.HasMorePages)
+                        pager.NextButton.onClick.Invoke();
+                }
+                string Fold(string value) => new string(value.Where(c => !char.IsWhiteSpace(c)).ToArray());
+                Assert.That(Fold(read.ToString()), Is.EqualTo(Fold(text.text)));
+                if (SystemInfo.graphicsDeviceType != UnityEngine.Rendering.GraphicsDeviceType.Null)
+                {
+                    Assert.Greater(firstInk, 8, "First mixed-dialogue page must paint glyphs.");
+                    Assert.Greater(middleInk, 8, "Middle mixed-dialogue page must paint glyphs.");
+                    Assert.Greater(lastInk, 8, "Last mixed-dialogue page must paint glyphs.");
+                }
+            }
+            finally
+            {
+                RpgDialoguePager.CharactersPerSecond = speed;
+                RpgDialogueLog.Clear();
+                Object.DestroyImmediate(root);
+            }
+        }
+
+        private static int CaptureMixedPagerPage(Canvas canvas, RpgDialoguePager pager, string pageName)
+        {
+            if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null)
+                return -1;
+
+            const int width = 320, height = 180;
+            var oldMode = canvas.renderMode;
+            var oldCanvasCamera = canvas.worldCamera;
+            float oldPlane = canvas.planeDistance;
+            float oldScale = canvas.scaleFactor;
+            var oldTarget = RenderTexture.active;
+            var cameraObject = new GameObject("Mixed dialogue evidence camera", typeof(Camera));
+            var camera = cameraObject.GetComponent<Camera>();
+            RenderTexture target = null;
+            Texture2D frame = null;
+            try
+            {
+                target = RenderTexture.GetTemporary(width, height, 24);
+                camera.enabled = false;
+                camera.targetTexture = target;
+                camera.clearFlags = CameraClearFlags.SolidColor;
+                camera.backgroundColor = Color.black;
+                camera.cullingMask = 1 << canvas.gameObject.layer;
+                camera.orthographic = true;
+                camera.orthographicSize = 5f;
+                camera.transform.position = new Vector3(0f, 0f, -10f);
+                canvas.renderMode = RenderMode.ScreenSpaceCamera;
+                canvas.worldCamera = camera;
+                canvas.planeDistance = 1f;
+                canvas.scaleFactor = 1f;
+                Canvas.ForceUpdateCanvases();
+
+                RectInt PixelBounds(RectTransform rect)
+                {
+                    var corners = new Vector3[4];
+                    rect.GetWorldCorners(corners);
+                    var low = camera.WorldToViewportPoint(corners[0]);
+                    var high = camera.WorldToViewportPoint(corners[2]);
+                    int minX = Mathf.Clamp(Mathf.FloorToInt(low.x * width), 0, width);
+                    int maxX = Mathf.Clamp(Mathf.CeilToInt(high.x * width), 0, width);
+                    int minY = Mathf.Clamp(Mathf.FloorToInt(low.y * height), 0, height);
+                    int maxY = Mathf.Clamp(Mathf.CeilToInt(high.y * height), 0, height);
+                    return new RectInt(minX, minY, maxX - minX, maxY - minY);
+                }
+                var body = PixelBounds(pager.PageText.rectTransform);
+                var next = pager.NextButton.gameObject.activeInHierarchy
+                    ? PixelBounds((RectTransform)pager.NextButton.transform) : default;
+
+                camera.Render();
+                RenderTexture.active = target;
+                frame = new Texture2D(width, height, TextureFormat.RGB24, false);
+                frame.ReadPixels(new Rect(0f, 0f, width, height), 0, 0);
+                frame.Apply();
+                const string folder = "artifacts/p0/story";
+                System.IO.Directory.CreateDirectory(folder);
+                System.IO.File.WriteAllBytes(System.IO.Path.Combine(folder,
+                    "dialogue-pager-mixed-overflow-" + pageName + "-320x180.png"), frame.EncodeToPNG());
+                if (next.width > 0 && next.height > 0)
+                    Assert.That(body.yMin, Is.GreaterThanOrEqualTo(next.yMax + 1),
+                        pageName + " page body must stay at least one pixel above the Next control.");
+
+                // Inspect every pixel in the actual page body, not sparse
+                // color samples from unrelated UI or decorative filler.
+                int ink = 0;
+                Color32[] pixels = frame.GetPixels32();
+                for (int y = body.yMin; y < body.yMax; y++)
+                    for (int x = body.xMin; x < body.xMax; x++)
+                    {
+                        if (next.Contains(new Vector2Int(x, y)))
+                            continue;
+                        var pixel = pixels[x + y * width];
+                        if (pixel.r >= 24 && pixel.g >= 24 && pixel.b >= 24)
+                            ink++;
+                    }
+                TestContext.Out.WriteLine("Mixed pager " + pageName + " displayed body ink pixels: " + ink);
+                return ink;
+            }
+            finally
+            {
+                canvas.renderMode = oldMode;
+                canvas.worldCamera = oldCanvasCamera;
+                canvas.planeDistance = oldPlane;
+                canvas.scaleFactor = oldScale;
+                RenderTexture.active = oldTarget;
+                camera.targetTexture = null;
+                if (frame != null)
+                    Object.DestroyImmediate(frame);
+                if (target != null)
+                    RenderTexture.ReleaseTemporary(target);
+                Object.DestroyImmediate(cameraObject);
+                Canvas.ForceUpdateCanvases();
+            }
+        }
+
+        [Test]
         public void LongTextIsReadAPageAtATimeAtFullSize()
         {
             float speed = RpgDialoguePager.CharactersPerSecond;
