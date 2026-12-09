@@ -13,6 +13,7 @@ Exit code: 0 clean, 1 violations, 2 usage error.
 from __future__ import annotations
 
 import argparse
+import json
 import os
 import re
 import subprocess
@@ -180,6 +181,29 @@ def check_code_red_lines() -> list[str]:
     return out
 
 
+CAMERA_OWNER = "Assets/Game/Runtime/World/Camera/RpgCameraRig.cs"
+CAMERA_BUILD = re.compile(r"AddComponent\s*(?:<\s*(?:[\w.]*\.)?(?:Cinemachine\w*|PixelPerfectCamera)\s*>|"
+                          r"\(\s*typeof\s*\(\s*(?:[\w.]*\.)?(?:Cinemachine\w*|PixelPerfectCamera)\s*\))")
+
+
+def check_camera_owner() -> list[str]:
+    """RpgCameraRig is the only camera controller: nothing else builds Cinemachine/Pixel Perfect cameras."""
+    return [f"camera: {f} adds a Cinemachine/PixelPerfect component; only {CAMERA_OWNER} builds cameras"
+            for f in _cs(RUNTIME) if f != CAMERA_OWNER and CAMERA_BUILD.search(strip_cs_comments(read(f)))]
+
+
+def check_no_tmp() -> list[str]:
+    """Game UI text is UGUI Text with the pixel fonts; TextMeshPro is not used at runtime."""
+    return [f"ugui: TextMeshPro used in {f}" for f in _cs(RUNTIME)
+            if re.search(r"\bTMPro\b|\bTMP_\w+|\bTextMeshPro", strip_cs_comments(read(f)))]
+
+
+def check_no_schedules() -> list[str]:
+    """Standing user decision: do not change schedules (no scheduled CI spend). Workflows run on events only."""
+    return [f"ci: {f} has a schedule trigger" for f in git_ls(".github/workflows")
+            if f.endswith((".yml", ".yaml")) and re.search(r"^\s*schedule\s*:", read(f), re.M)]
+
+
 # Deferred until a need is demonstrated (AGENTS.md); adding one is a reviewed decision.
 DEFERRED_PACKAGES = ("com.unity.addressables", "com.unity.entities", "com.unity.render-pipelines.high-definition")
 
@@ -244,6 +268,28 @@ def check_doc_refs() -> list[str]:
     return out
 
 
+CODE_CITE = re.compile(r"(?<![\w/.*-])([A-Z]\w*\.cs)\b(?::(\d+))?")
+
+
+def check_code_citations() -> list[str]:
+    """Docs cite C# files that exist, and `File.cs:N` line citations fit inside the file."""
+    lines_of: dict[str, list[int]] = {}
+    for f in git_ls("Assets", "Packages"):
+        if f.endswith(".cs"):
+            lines_of.setdefault(os.path.basename(f), []).append(read(f).count("\n") + 1)
+    out = []
+    for f in git_ls("*.md"):
+        if "Gaming Is Love" in f:
+            continue
+        for n, line in enumerate(read(f).splitlines(), 1):
+            for name, at in CODE_CITE.findall(line):
+                if name not in lines_of:
+                    out.append(f"coderefs: {f}:{n} cites missing {name}")
+                elif at and int(at) > max(lines_of[name]):
+                    out.append(f"coderefs: {f}:{n} cites {name}:{at}, past the end of the file")
+    return out
+
+
 def check_version_pins() -> list[str]:
     m = re.search(r"^m_EditorVersion: *(\S+)", read("ProjectSettings/ProjectVersion.txt"), re.M)
     if not m:
@@ -265,8 +311,45 @@ LOC = "Assets/Game/Resources/Localization"
 ZH_ENGLISH_ONLY = frozenset({"diagnostic.fallback"})
 
 
+LOC_KEY = re.compile(r"[a-z][a-z0-9_]*(?:\.[a-z0-9_-]+)+")
+PLACEHOLDER = re.compile(r"\{[^{}]*\}")
+
+
+def _loc_shared() -> dict[str, str]:
+    """id -> key from RpgUI-Shared (YAML quotes stripped)."""
+    path = ROOT / LOC / "RpgUI-Shared.asset"
+    if not path.exists():
+        return {}
+    return {i: k.strip().strip("\"'") for i, k in
+            re.findall(r"  - m_Id: (\d+)\n    m_Key: (.+)\n", path.read_text(encoding="utf-8"))}
+
+
+def _loc_values(table: str) -> dict[str, str]:
+    """id -> localized string, decoding the plain, "double" and 'single' YAML scalars Unity and
+    add_ui_strings.py write."""
+    path = ROOT / LOC / table
+    if not path.exists():
+        return {}
+    out = {}
+    for i, raw in re.findall(r"^  - m_Id: (\d+)\n    m_Localized: (.*?)\n    m_Metadata:",
+                             path.read_text(encoding="utf-8"), re.M | re.S):
+        lines = [x.strip() for x in raw.split("\n")]
+        if raw.startswith('"'):
+            try:
+                out[i] = json.loads(raw)
+            except ValueError:
+                out[i] = " ".join(lines)[1:-1]
+        elif raw.startswith("'"):
+            out[i] = " ".join(lines)[1:-1].replace("''", "'")
+        else:
+            out[i] = " ".join(lines)
+    return out
+
+
 def check_localization() -> list[str]:
-    """UI string tables: unique keys/ids, every key translated (edit via tools/localization/add_ui_strings.py)."""
+    """UI string tables: unique, well-formed keys; every key translated; only {N} placeholders, the
+    same set in both languages (a dropped one is a runtime FormatException). Edit through
+    tools/localization/add_ui_strings.py."""
     shared = ROOT / LOC / "RpgUI-Shared.asset"
     if not shared.exists():
         return []
@@ -274,15 +357,68 @@ def check_localization() -> list[str]:
     out = []
     keys = {}
     for i, k in pairs:
+        k = k.strip().strip("\"'")
         if k in keys.values() or i in keys:
             out.append(f"loc: duplicate shared entry {k} ({i})")
+        if not LOC_KEY.fullmatch(k):
+            out.append(f"loc: key {k!r} is not dotted lower_snake (area.thing.detail)")
         keys[i] = k
+    values = {}
     for table, exempt in (("RpgUI-en.asset", frozenset()), ("RpgUI-zh-Hans.asset", ZH_ENGLISH_ONLY)):
+        values[table] = vals = _loc_values(table)
         path = ROOT / LOC / table
         have = set(re.findall(r"- m_Id: (\d+)", path.read_text(encoding="utf-8"))) if path.exists() else set()
         out += [f"loc: {table} missing {k}" for i, k in sorted(keys.items()) if i not in have and k not in exempt]
         out += [f"loc: {table} has id {i} not in RpgUI-Shared" for i in sorted(have - set(keys))]
+        for i, v in vals.items():
+            bad = [p for p in PLACEHOLDER.findall(v) if not re.fullmatch(r"\{\d+\}", p)]
+            if bad or v.count("{") != v.count("}"):
+                out.append(f"loc: {table} {keys.get(i, i)} uses {bad or 'unbalanced braces'}; only {{0}}-style placeholders")
+    en, zh = values["RpgUI-en.asset"], values["RpgUI-zh-Hans.asset"]
+    for i in sorted(set(en) & set(zh)):
+        a, b = set(re.findall(r"\{\d+\}", en[i])), set(re.findall(r"\{\d+\}", zh[i]))
+        if a != b:
+            out.append(f"loc: {keys.get(i, i)} placeholders differ: en {sorted(a)} zh {sorted(b)}")
     return out
+
+
+LOC_SOURCES = "tools/localization/strings"
+
+
+def check_localization_sources() -> list[str]:
+    """tools/localization/strings/*.json (inputs to add_ui_strings.py) match the tables, so re-running
+    the script cannot silently revert a table edit."""
+    by_key = {k: i for i, k in _loc_shared().items()}
+    tables = {"en": _loc_values("RpgUI-en.asset"), "zh": _loc_values("RpgUI-zh-Hans.asset")}
+    out = []
+    for f in git_ls(LOC_SOURCES):
+        if not f.endswith(".json"):
+            continue
+        try:
+            data = json.loads(read(f))
+        except ValueError as e:
+            out.append(f"loc: {f} is not valid JSON ({e})")
+            continue
+        for k, v in data.items():
+            if k not in by_key:
+                out.append(f"loc: {f} key {k} is not in RpgUI-Shared")
+                continue
+            for lang, table in tables.items():
+                if lang in v and table.get(by_key[k]) != v[lang]:
+                    out.append(f"loc: {f} {k} [{lang}] differs from the table")
+    return out
+
+
+LOC_CALL = re.compile(r'\bRpgUiLocalization\.\w+\(\s*"([^"]+)"')
+
+
+def check_localization_code_keys() -> list[str]:
+    """Every literal key game code asks RpgUiLocalization for exists in RpgUI-Shared."""
+    keys = set(_loc_shared().values())
+    if not keys:
+        return []
+    return [f"loc: {f} asks for missing key {k}" for f in _cs(RUNTIME)
+            for k in LOC_CALL.findall(strip_cs_comments(read(f))) if k not in keys]
 
 
 # --- Narrative canon -------------------------------------------------------
@@ -402,13 +538,19 @@ CHECKS = {
     "redlines": check_code_red_lines,
     "packages": check_packages,
     "ugui": check_ugui_only,
+    "tmp": check_no_tmp,
+    "camera": check_camera_owner,
+    "schedules": check_no_schedules,
     "input": check_input_owner,
     "playerprefs": check_playerprefs,
     "savekeys": check_save_keys,
     "fonts": check_fonts,
     "docrefs": check_doc_refs,
+    "coderefs": check_code_citations,
     "versions": check_version_pins,
     "localization": check_localization,
+    "locsources": check_localization_sources,
+    "lockeys": check_localization_code_keys,
     "narrative": check_superseded,
     "agents": check_agents_and_skills,
     "budget": check_budget,

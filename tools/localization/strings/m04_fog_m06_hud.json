@@ -33,10 +33,10 @@
   "m06.hud.corridor": {"en": "Red Salt Mine Camp Corridor", "zh": "赤盐矿营连廊"},
   "m06.hud.plan_settled": {"en": "Rescue Plan Settled", "zh": "营救方案已定"},
   "m06.hud.recon": {"en": "Recon {0}/{1}", "zh": "侦察 {0}/{1}"},
-  "m06.hud.prompt.pump_reunion": {"en": "[Interact] Meet Shen Li at the Main Pump", "zh": "[交互] 走近主排水泵与沈砾会合"},
-  "m06.hud.prompt.escort_schedule": {"en": "[Interact] Inspect Escort Schedule", "zh": "[交互] 查探押运窗口与登岛核验"},
-  "m06.hud.prompt.guard_patrol": {"en": "[Interact] Observe Guard Patrol", "zh": "[交互] 观察看守与巡逻艇间隔"},
-  "m06.hud.prompt.supply_ledger": {"en": "[Interact] Inspect Supply Ledger", "zh": "[交互] 核对物资账与盐箱货单"},
-  "m06.hud.prompt.mine_tunnel_pump": {"en": "[Interact] Inspect Mine Tunnels & Pump", "zh": "[交互] 查勘矿道与主排水泵安全底线"},
+  "m06.hud.prompt.pump_reunion": {"en": "Meet Shen Li at the Main Pump", "zh": "走近主排水泵与沈砾会合"},
+  "m06.hud.prompt.escort_schedule": {"en": "Inspect Escort Schedule", "zh": "查探押运窗口与登岛核验"},
+  "m06.hud.prompt.guard_patrol": {"en": "Observe Guard Patrol", "zh": "观察看守与巡逻艇间隔"},
+  "m06.hud.prompt.supply_ledger": {"en": "Inspect Supply Ledger", "zh": "核对物资账与盐箱货单"},
+  "m06.hud.prompt.mine_tunnel_pump": {"en": "Inspect Mine Tunnels & Pump", "zh": "查勘矿道与主排水泵安全底线"},
   "explore.prompt.inspect": {"en": "[Interact] Inspect", "zh": "[交互] 查看"}
 }

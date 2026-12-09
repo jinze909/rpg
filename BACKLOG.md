@@ -30,7 +30,7 @@ ST01–ST06 的生命周期与结算保护已合入（#1003、#1005、#1014，�
 
 ## M1–M11 现代化（工程已落地；部分阶段仍有验收缺口）
 
-**用户 2026-11-10 决定：M1–M11 不再高于玩法、剧情和故事的优先级。** 技术卡与故事、玩法并列，按玩家价值、实际依赖和活动候选选题；没有任何 M 阶段是故事开发的统一前置。[总追踪 Issue #2](https://github.com/jinze909/rpg/issues/2) 与子票 [#3–#16](https://github.com/jinze909/rpg/issues/3) 留作独立任务与证据来源；逐阶段 2026-11-10 快照见[事实核查](docs/technical/MODERNIZATION_VERIFIED_STATUS.md)，实际在用的技术见[技术基线](docs/technical/MODERN_2D_RPG_STACK.md#21-实际在用什么2026-12-01-按代码盘点)。
+**用户 2026-11-10 决定：M1–M11 不再高于玩法、剧情和故事的优先级。** 技术卡与故事、玩法并列，按玩家价值、实际依赖和活动候选选题；没有任何 M 阶段是故事开发的统一前置。[总追踪 Issue #2](https://github.com/jinze909/rpg/issues/2) 与子票 [#3–#16](https://github.com/jinze909/rpg/issues/3) 留作独立任务与证据来源；逐阶段 2026-11-10 快照见[事实核查](docs/technical/MODERNIZATION_VERIFIED_STATUS.md)，实际在用的包与版本见 `Packages/manifest.json`，技术约束见[技术基线](docs/technical/MODERN_2D_RPG_STACK.md)。
 
 **现行边界（2026-11-11）：** ORK/Makinom 框架和配置允许为明确需求修改，经隔离候选充分验证后合入；UGUI 保留，零新增付费，单一 RPG 权威与许可约束继续有效。
 

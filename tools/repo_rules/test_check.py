@@ -128,6 +128,25 @@ class Architecture(Repo):
         self.asset("Assets/Game/Resources/Fonts/ZCOOLQingKeHuangYou.ttf", "bin")
         self.assertEqual(len(check.check_fonts()), 1)
 
+    def test_camera_built_only_by_rig(self):
+        self.asset("Assets/Game/Runtime/World/Camera/RpgCameraRig.cs", "go.AddComponent<CinemachineCamera>();")
+        self.asset("Assets/Game/Runtime/Story/Host.cs",
+                   "go.AddComponent<Unity.Cinemachine.CinemachineBrain>(); go.AddComponent(typeof(PixelPerfectCamera));"
+                   " var c = FindObjectsByType<CinemachineCamera>();", guid=GUID_B)
+        self.assertEqual(check.check_camera_owner(),
+                         ["camera: Assets/Game/Runtime/Story/Host.cs adds a Cinemachine/PixelPerfect component; "
+                          "only Assets/Game/Runtime/World/Camera/RpgCameraRig.cs builds cameras"])
+
+    def test_no_textmeshpro_in_runtime(self):
+        self.asset("Assets/Game/Runtime/UI/Label.cs", "using TMPro; // TMPro\nclass L { TMP_Text t; }")
+        self.asset("Assets/Game/Tests/Editor/T.cs", "Type.GetType(\"TMPro.TMP_Text\");", guid=GUID_B)
+        self.assertEqual(check.check_no_tmp(), ["ugui: TextMeshPro used in Assets/Game/Runtime/UI/Label.cs"])
+
+    def test_no_schedule_triggers(self):
+        self.write(".github/workflows/a.yml", "on:\n  push:\n  workflow_dispatch:\n")
+        self.write(".github/workflows/b.yml", "on:\n  schedule:\n    - cron: '0 * * * *'\n")
+        self.assertEqual(check.check_no_schedules(), ["ci: .github/workflows/b.yml has a schedule trigger"])
+
     def test_version_pin_mismatch(self):
         self.write("ProjectSettings/ProjectVersion.txt", "m_EditorVersion: 6000.6.8f1\n")
         self.write(".github/workflows/ci.yml", "engine: 6000.6.8f1\nold: 6000.5.1f1\n")
@@ -168,6 +187,40 @@ class Localization(Repo):
         self.assertIn("loc: RpgUI-zh-Hans.asset missing a.b", found)
         self.assertIn("loc: RpgUI-zh-Hans.asset has id 9 not in RpgUI-Shared", found)
 
+    def real_tables(self, en_a, zh_a, key="a.b"):
+        loc = "Assets/Game/Resources/Localization/"
+        entry = "  - m_Id: 1\n    m_Localized: {}\n    m_Metadata:\n      m_Items: []\n"
+        self.write(loc + "RpgUI-Shared.asset", f"  - m_Id: 1\n    m_Key: {key}\n    m_Metadata:\n")
+        self.write(loc + "RpgUI-en.asset", entry.format(en_a))
+        self.write(loc + "RpgUI-zh-Hans.asset", entry.format(zh_a))
+
+    def test_placeholders_and_key_shape(self):
+        self.real_tables('"Hits: {0} of {1}"', "命中：{0}", key="Bad Key")
+        found = check.check_localization()
+        self.assertIn("loc: key 'Bad Key' is not dotted lower_snake (area.thing.detail)", found)
+        self.assertIn("loc: Bad Key placeholders differ: en ['{0}', '{1}'] zh ['{0}']", found)
+        self.real_tables("Hits: {count}", "命中：{count}")
+        self.assertEqual(len(check.check_localization()), 2)
+        self.real_tables("'It''s {0}'", '"第\\n{0}"')
+        self.assertEqual(check.check_localization(), [])
+        self.assertEqual(check._loc_values("RpgUI-en.asset"), {"1": "It's {0}"})
+        self.assertEqual(check._loc_values("RpgUI-zh-Hans.asset"), {"1": "第\n{0}"})
+
+    def test_source_json_matches_tables(self):
+        self.real_tables("Inspect", "查看")
+        self.write("tools/localization/strings/x.json", '{"a.b": {"en": "[Interact] Inspect", "zh": "查看"}, "c.d": {"en": "x"}}')
+        self.assertEqual(check.check_localization_sources(),
+                         ["loc: tools/localization/strings/x.json a.b [en] differs from the table",
+                          "loc: tools/localization/strings/x.json key c.d is not in RpgUI-Shared"])
+        self.write("tools/localization/strings/x.json", '{"a.b": {"en": "Inspect", "zh": "查看"}}')
+        self.assertEqual(check.check_localization_sources(), [])
+
+    def test_code_keys_exist(self):
+        self.real_tables("x", "x")
+        self.asset("Assets/Game/Runtime/UI/Hud.cs",
+                   'RpgUiLocalization.Get("a.b"); RpgUiLocalization.Format("a.c", 1); // RpgUiLocalization.Get("z.z")')
+        self.assertEqual(check.check_localization_code_keys(), ["loc: Assets/Game/Runtime/UI/Hud.cs asks for missing key a.c"])
+
 
 class Untracked(Repo):
     def test_new_files_are_checked_before_git_add(self):
@@ -207,6 +260,13 @@ class TextRules(Repo):
         self.assertEqual(check.check_doc_refs(), ["docrefs: .github/scripts/job.py:1 cites missing production/gone.md"])
         self.write("production/ci/run.sh", "# see docs/gone.md\n")
         self.assertIn("docrefs: production/ci/run.sh:1 cites missing docs/gone.md", check.check_doc_refs())
+
+    def test_code_citations(self):
+        self.asset("Assets/Game/Runtime/A.cs", "class A {}\nclass B {}\n")
+        self.write("docs/x.md", "See `A.cs:2`, `A.cs:40`, `Gone.cs`, `RpgLive*Overhaul.cs`, docs/a.cs.\n")
+        self.assertEqual(check.check_code_citations(),
+                         ["coderefs: docs/x.md:1 cites A.cs:40, past the end of the file",
+                          "coderefs: docs/x.md:1 cites missing Gone.cs"])
 
     def test_links_and_cjk_anchors(self):
         self.write("docs/a.md", "## 合入 dev 的方式（2026-12-07）\n## Repeat\n## Repeat\n")
