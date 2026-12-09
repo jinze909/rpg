@@ -216,6 +216,94 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void LostTransportBudgetDuringFactReadPreventsPlanSettlement()
+        {
+            AssertLostProofStopsPermanentPlan(false);
+        }
+
+        [Test]
+        public void BathhouseDepartureDuringIntentWriteStopsPlanConfirmation()
+        {
+            AssertLostProofStopsPermanentPlan(true);
+        }
+
+        private static void AssertLostProofStopsPermanentPlan(bool leaveDuringWrite)
+        {
+            var root = new GameObject("ST03 permanent plan loses live proof");
+            var values = new Dictionary<string, int>();
+            var rawRead = Reader(values);
+            var writes = new List<string>();
+            ST03BathhouseHost host = null;
+            bool atBathhouse = true, budgetReady = true, armed = false;
+            try
+            {
+                host = new ST03BathhouseHost(root.transform,
+                    () => atBathhouse, () => true, () => true, () => true,
+                    () => budgetReady, key =>
+                    {
+                        int value = rawRead(key);
+                        if (armed && !leaveDuringWrite &&
+                            key == ST03BathhouseFacts.ConfirmedKey)
+                        {
+                            armed = false;
+                            budgetReady = false;
+                        }
+                        return value;
+                    }, (key, value) =>
+                    {
+                        writes.Add(key);
+                        values[key] = value;
+                        if (armed && leaveDuringWrite &&
+                            key == ST03BathhouseFacts.PendingChoiceKey)
+                        {
+                            armed = false;
+                            atBathhouse = false;
+                        }
+                    });
+
+                Assert.That(host.TryOpen(), Is.True);
+                var view = host.ActiveView;
+                view.BoilerClueButton.onClick.Invoke();
+                view.LockersClueButton.onClick.Invoke();
+                view.LettersClueButton.onClick.Invoke();
+                view.InterviewWuSuButton.onClick.Invoke();
+                view.MakeSafeRouteButton.onClick.Invoke();
+                view.CompleteTrialNightButton.onClick.Invoke();
+                view.ReconcileBudgetButton.onClick.Invoke();
+                Assert.That(host.Session.Phase, Is.EqualTo(ST03BathhousePhase.CompareOperatingPlans));
+
+                armed = true;
+                Assert.DoesNotThrow(() => view.SellAndRelocateButton.onClick.Invoke());
+                Assert.That(armed, Is.False);
+                Assert.That(writes.Count, Is.EqualTo(leaveDuringWrite ? 1 : 0));
+                Assert.That(rawRead(ST03BathhouseFacts.ConfirmedKey), Is.Zero);
+                Assert.That(host.IsCompleted, Is.False);
+                Assert.That(host.ActiveView, Is.SameAs(view));
+                Assert.That(host.Session.Phase, Is.EqualTo(ST03BathhousePhase.CompareOperatingPlans));
+                if (leaveDuringWrite)
+                    Assert.That(writes[0], Is.EqualTo(ST03BathhouseFacts.PendingChoiceKey));
+
+                atBathhouse = budgetReady = true;
+                view.ReopenSubsidizedButton.onClick.Invoke();
+                Assert.That(writes.Count, Is.EqualTo(leaveDuringWrite ? 1 : 0));
+                Assert.That(host.IsCompleted, Is.False);
+                view.SellAndRelocateButton.onClick.Invoke();
+                Assert.That(host.IsCompleted, Is.True);
+                Assert.That(host.ActiveView, Is.Null);
+                Assert.That(ST03BathhouseFacts.TryRead(rawRead, out ST03BathhouseRecord? saved),
+                    Is.True);
+                Assert.That(saved.HasValue, Is.True);
+                Assert.That(saved.Value.Choice, Is.EqualTo(ST03BathhouseChoice.SellAndRelocateToCareHome));
+                Assert.That(saved.Value.M15Sign, Is.EqualTo(ST03M15BathhouseSign.NoNewSignAtOldSite));
+            }
+            finally
+            {
+                host?.Dispose();
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
         public void DestroyedParentFailsClosedWithoutThrowingOnTryOpen()
         {
             var root = new GameObject("ST03 lifecycle destroyed parent");

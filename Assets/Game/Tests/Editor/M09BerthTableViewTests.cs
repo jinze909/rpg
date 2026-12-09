@@ -109,6 +109,63 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void BerthConsequencesAndBothConversationsStayVisibleInEitherOrder()
+        {
+            string previousLanguage = RpgUiLocalization.Language;
+            try
+            {
+                foreach (var language in new[] { RpgUiLocalization.English, RpgUiLocalization.Chinese })
+                {
+                    RpgUiLocalization.SetLanguage(language);
+                    bool zh = language == RpgUiLocalization.Chinese;
+                    foreach (bool reconcileFirst in new[] { false, true })
+                    {
+                        var root = new GameObject("M09 combined berth disclosures");
+                        M09BerthTableView view = null;
+                        try
+                        {
+                            var session = new M09BerthTableSession();
+                            view = new M09BerthTableView(root.transform, session, _ => { });
+                            if (reconcileFirst) view.ReconcileButton.onClick.Invoke();
+                            view.QiQueButton.onClick.Invoke();
+                            if (!reconcileFirst) view.ReconcileButton.onClick.Invoke();
+                            Assert.That(session.CurrentShortfall, Is.EqualTo(2));
+                            Assert.That(view.Summary.text, Does.Contain(zh ? "排不上的名字不划掉" : "names that don't fit stay on the list"));
+                            Assert.That(view.Summary.text, Does.Contain(zh ? "晚还一期" : "means paying late"));
+                            Assert.That(view.Summary.text, Does.Contain(zh ? "再亲口问蕊亚走不走" : "I'll ask Ruiya myself"));
+                            Canvas.ForceUpdateCanvases();
+                            var heading = new Vector3[4];
+                            var summary = new Vector3[4];
+                            var action = new Vector3[4];
+                            view.Heading.rectTransform.GetWorldCorners(heading);
+                            view.Summary.rectTransform.GetWorldCorners(summary);
+                            Assert.That(heading[0].y, Is.GreaterThan(summary[1].y));
+                            foreach (var button in new[] { view.HanQiaoButton, view.ShipwrightButton,
+                                view.QiQueButton, view.ReconcileButton, view.SettleButton })
+                            {
+                                ((RectTransform)button.transform).GetWorldCorners(action);
+                                Assert.That(summary[0].y, Is.GreaterThan(action[1].y));
+                            }
+                            if (reconcileFirst)
+                                EchoWellSmokeHost.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(),
+                                    "m09-berth-combined-disclosures" + (zh ? "-zh" : "-en"));
+                            view.ShipwrightButton.onClick.Invoke();
+                            Assert.That(session.CurrentShortfall, Is.Zero);
+                            Assert.That(view.Summary.text, Does.Contain(zh ? "没有一个名字被挤出去" : "no name is squeezed out"));
+                            Assert.That(view.Summary.text, Does.Contain(zh ? "晚还一期" : "means paying late"));
+                        }
+                        finally
+                        {
+                            view?.Dispose();
+                            UnityEngine.Object.DestroyImmediate(root);
+                        }
+                    }
+                }
+            }
+            finally { RpgUiLocalization.SetLanguage(previousLanguage); }
+        }
+
+        [Test]
         public void LockedBerthTableCannotNegotiateReconcileOrSettleUntilUnlocked()
         {
             var root = new GameObject("M09 berth table input lock");

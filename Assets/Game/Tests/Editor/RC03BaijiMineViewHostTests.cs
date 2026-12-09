@@ -281,6 +281,145 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void LiveIslandProofMustSurviveFactCallbacks_Departure()
+        {
+            LiveIslandProofMustSurviveFactCallbacks("departure");
+        }
+
+        [Test]
+        public void LiveIslandProofMustSurviveFactCallbacks_Arrival()
+        {
+            LiveIslandProofMustSurviveFactCallbacks("arrival");
+        }
+
+        [Test]
+        public void LiveIslandProofMustSurviveFactCallbacks_Diagram()
+        {
+            LiveIslandProofMustSurviveFactCallbacks("diagram");
+        }
+
+        [Test]
+        public void LiveIslandProofMustSurviveFactCallbacks_Training()
+        {
+            LiveIslandProofMustSurviveFactCallbacks("training");
+        }
+
+        [Test]
+        public void LiveIslandProofMustSurviveFactCallbacks_Consent()
+        {
+            LiveIslandProofMustSurviveFactCallbacks("consent");
+        }
+
+        private void LiveIslandProofMustSurviveFactCallbacks(string loss)
+        {
+            var root = new GameObject("RC03 live settlement proof");
+            var values = new Dictionary<string, int>();
+            SeedM08RosterCasesAvailable(values);
+            var originalRead = Reader(values);
+            bool onIsland = true;
+            bool diagram = true;
+            bool training = true;
+            bool consent = true;
+            bool armed = false;
+            bool lost = false;
+            int writes = 0;
+            Func<string, int> read = key =>
+            {
+                int value = originalRead(key);
+                if (armed && !lost && key == RC03BaijiMineFacts.ConfirmedKey)
+                {
+                    if (loss == "departure")
+                    {
+                        onIsland = false;
+                        lost = true;
+                    }
+                    else if (loss == "arrival")
+                    {
+                        values[M05LandingFacts.ArrivalSequenceKey] =
+                            originalRead(M05LandingFacts.ArrivalSequenceKey) + 1;
+                        lost = true;
+                    }
+                }
+                return value;
+            };
+            Action<string, int> write = (key, value) =>
+            {
+                writes++;
+                values[key] = value;
+                if (armed && !lost && key == RC03BaijiMineFacts.PendingSignatureKey)
+                {
+                    if (loss == "diagram") { diagram = false; lost = true; }
+                    if (loss == "training") { training = false; lost = true; }
+                    if (loss == "consent") { consent = false; lost = true; }
+                }
+            };
+            RC03BaijiMineHost host = null;
+            try
+            {
+                host = new RC03BaijiMineHost(root.transform,
+                    () => onIsland, () => diagram, () => training, () => consent, read, write);
+                Assert.That(host.TryOpen(), Is.True);
+                var view = host.ActiveView;
+                CompleteIslandVisits(view);
+                var choice = view.SecretEvacuateButton;
+                if (loss == "diagram" || loss == "training")
+                {
+                    view.VerifyDiagramButton.onClick.Invoke();
+                    view.SecureTrainingButton.onClick.Invoke();
+                    choice = view.AmendCharterButton;
+                }
+                else if (loss == "consent")
+                {
+                    view.AskLanRuoStayButton.onClick.Invoke();
+                    choice = view.StayOneYearButton;
+                }
+
+                Assert.That(choice.interactable, Is.True);
+                armed = true;
+                choice.onClick.Invoke();
+                Assert.That(lost, Is.True);
+                Assert.That(originalRead(RC03BaijiMineFacts.ConfirmedKey), Is.Zero);
+                Assert.That(host.ActiveView, Is.SameAs(view));
+                bool interruptedRead = loss == "departure" || loss == "arrival";
+                Assert.That(writes, Is.EqualTo(interruptedRead ? 0 : 1));
+
+                if (loss == "arrival")
+                {
+                    choice.onClick.Invoke();
+                    Assert.That(writes, Is.Zero);
+                    Assert.That(host.IsResolved, Is.False);
+                    return;
+                }
+
+                if (!interruptedRead)
+                {
+                    int signature = originalRead(RC03BaijiMineFacts.PendingSignatureKey);
+                    Assert.That(signature, Is.Not.Zero);
+                    view.SecretEvacuateButton.onClick.Invoke();
+                    Assert.That(originalRead(RC03BaijiMineFacts.PendingSignatureKey), Is.EqualTo(signature));
+                    Assert.That(originalRead(RC03BaijiMineFacts.ConfirmedKey), Is.Zero);
+                    Assert.That(writes, Is.EqualTo(1));
+                }
+
+                onIsland = diagram = training = consent = true;
+                choice.onClick.Invoke();
+                Assert.That(host.IsResolved, Is.True);
+                Assert.That(host.ActiveView, Is.Null);
+                Assert.That(RC03BaijiMineFacts.TryRead(originalRead, out RC03BaijiMineRecord? saved), Is.True);
+                Assert.That(saved.HasValue, Is.True);
+                Assert.That(saved.Value.Resolution, Is.EqualTo(
+                    loss == "consent" ? RC03Resolution.StayOneYearByConsent :
+                    interruptedRead ? RC03Resolution.SecretlyEvacuateLanRuo :
+                    RC03Resolution.AmendCharterWithSuccessors));
+            }
+            finally
+            {
+                host?.Dispose();
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
         public void LocaleAspectPresenceWithdrawalAndDisposalGuardsWorkCleanly()
         {
             var root = new GameObject("RC03 host guards");

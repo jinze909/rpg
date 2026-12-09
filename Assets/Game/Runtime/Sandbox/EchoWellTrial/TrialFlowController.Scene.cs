@@ -104,9 +104,12 @@ namespace Rpg.Runtime
                 {
                     // The world-space pose follows an actual ORK movement
                     // acceptance; rejected previews draw no fake step.
+                    Vector3? stepOrigin = BattleActorPosition(actor);
                     bool accepted = CanAcceptBattleInput && orkParty.TryStep(actor, direction);
                     if (accepted && actor == 0)
                         view.AnimatePlayerBattleStep(direction);
+                    if (accepted && stepOrigin.HasValue)
+                        RpgEchoWellBattleEffects.PlayBattleStepTrail(stepOrigin.Value, direction);
                     return accepted;
                 });
             mechanisms.BellSoundRequested += OnBellSoundRequested;
@@ -114,6 +117,21 @@ namespace Rpg.Runtime
             mechanisms.PulseResetRequested += OnPulseResetRequested;
             ResetTrial();
             initialized = true;
+        }
+
+        // Presentation-only read of the rescuer's authoritative 2D position
+        // before ORK moves it; nothing here changes the combatant.
+        private Vector3? BattleActorPosition(int actor)
+        {
+            if (orkParty == null || orkParty.Members == null ||
+                actor < 0 || actor >= orkParty.Members.Count)
+                return null;
+            GameObject body = orkParty.Members[actor]?.GameObject;
+            if (body == null)
+                return null;
+            return body.TryGetComponent<Rigidbody2D>(out var physicsBody)
+                ? (Vector3)physicsBody.position
+                : body.transform.position;
         }
 
         private void OnMechanismSignalChanged(Signal signal) =>

@@ -693,9 +693,10 @@ namespace Rpg.Runtime
         /// the player stays in the free band above the scene's dialogue box,
         /// and focusShiftX world units to the right of the player (negative:
         /// left) so the people the scene is about stay clear of a choice
-        /// column. Null restores the world's own framing.
+        /// column. A positive portrait content width fits that many art pixels
+        /// without changing landscape zoom. Null restores the world's own framing.
         /// </summary>
-        public void FrameForScene(float? focusDrop, float focusShiftX = 0f)
+        public void FrameForScene(float? focusDrop, float focusShiftX = 0f, int portraitContentWidth = 0)
         {
             if (disposed)
                 return;
@@ -703,6 +704,8 @@ namespace Rpg.Runtime
                 !float.IsInfinity(focusDrop.Value) ? focusDrop : null;
             sceneFocusShift = sceneFocusDrop.HasValue && !float.IsNaN(focusShiftX) &&
                 !float.IsInfinity(focusShiftX) ? focusShiftX : 0f;
+            if (cameraRig != null)
+                cameraRig.SetPortraitContentWidth(sceneFocusDrop.HasValue ? portraitContentWidth : 0);
             Sync();
         }
 

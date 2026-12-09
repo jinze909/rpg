@@ -19,6 +19,7 @@ namespace Rpg.Runtime
         private int? openedArrivalSequence;
         private M08FirstWorldNoticeView activeView;
         private bool disposed;
+        private bool opening;
 
         public M08FirstWorldNoticeView ActiveView =>
             activeView != null && !activeView.IsDisposed ? activeView : null;
@@ -40,6 +41,18 @@ namespace Rpg.Runtime
 
         public bool TryOpen()
         {
+            if (disposed || parent == null || opening)
+                return false;
+
+            // Dawn and fact readers can synchronously dispatch another open.
+            // Reserve the slot before invoking either external reader.
+            opening = true;
+            try { return TryOpenCore(); }
+            finally { opening = false; }
+        }
+
+        private bool TryOpenCore()
+        {
             if (activeView != null && activeView.IsDisposed)
             {
                 activeView.Dispose();
@@ -47,7 +60,11 @@ namespace Rpg.Runtime
                 openedArrivalSequence = null;
             }
 
-            if (disposed || parent == null || activeView != null || !realDaybreakObserved() ||
+            if (disposed || parent == null || activeView != null)
+                return false;
+
+            int arrivalSequence = getInt(M05LandingFacts.ArrivalSequenceKey);
+            if (arrivalSequence < 0 || !realDaybreakObserved() ||
                 getInt(M08FirstWorldNoticeFacts.ConfirmedKey) != 0 ||
                 M08FirstWorldNoticeFacts.HasOrphanedRosterCaseFacts(getInt))
                 return false;
@@ -55,8 +72,11 @@ namespace Rpg.Runtime
                 !paid)
                 return false;
 
-            int arrivalSequence = getInt(M05LandingFacts.ArrivalSequenceKey);
-            if (arrivalSequence < 0)
+            // A callback may retire the host or replace the voyage before
+            // the panel exists. Do not publish that stale opening.
+            if (disposed || parent == null ||
+                getInt(M05LandingFacts.ArrivalSequenceKey) != arrivalSequence ||
+                disposed || parent == null)
                 return false;
             openedArrivalSequence = arrivalSequence;
             activeView = new M08FirstWorldNoticeView(parent, ConfirmNotice);

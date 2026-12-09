@@ -165,6 +165,92 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void DockDepartureDuringRescueReadPreventsAnyWrite()
+        {
+            AssertDockDepartureStopsRescue(false);
+        }
+
+        [Test]
+        public void DockDepartureDuringIntentWriteStopsConfirmationAndLocksRetry()
+        {
+            AssertDockDepartureStopsRescue(true);
+        }
+
+        private static void AssertDockDepartureStopsRescue(bool leaveDuringWrite)
+        {
+            var root = new GameObject("ST02 dock departure during rescue");
+            var values = new Dictionary<string, int>();
+            var rawRead = Reader(values);
+            var writes = new List<string>();
+            ST02RiverLanternsHost host = null;
+            bool atDock = true;
+            bool armed = false;
+            try
+            {
+                host = new ST02RiverLanternsHost(root.transform, () => atDock,
+                    key =>
+                    {
+                        int value = rawRead(key);
+                        if (armed && !leaveDuringWrite &&
+                            key == ST02RiverLanternsFacts.ConfirmedKey)
+                        {
+                            armed = false;
+                            atDock = false;
+                        }
+                        return value;
+                    },
+                    (key, value) =>
+                    {
+                        writes.Add(key);
+                        values[key] = value;
+                        if (armed && leaveDuringWrite &&
+                            key == ST02RiverLanternsFacts.PendingSignatureKey)
+                        {
+                            armed = false;
+                            atDock = false;
+                        }
+                    });
+                Assert.That(host.TryOpen(), Is.True);
+                var view = host.ActiveView;
+                view.InspectXieZhiBoatButton.onClick.Invoke();
+                view.InspectWenShengBoatButton.onClick.Invoke();
+                view.GatherDockFeedbackButton.onClick.Invoke();
+                view.PublishToBothButton.onClick.Invoke();
+                view.JointBidButton.onClick.Invoke();
+                Assert.That(view.Session.Stage, Is.EqualTo(ST02Stage.OldLockRescue));
+
+                armed = true;
+                Assert.DoesNotThrow(() => view.BraceHullStressButton.onClick.Invoke());
+                Assert.That(armed, Is.False);
+                Assert.That(writes.Count, Is.EqualTo(leaveDuringWrite ? 1 : 0));
+                Assert.That(rawRead(ST02RiverLanternsFacts.ConfirmedKey), Is.Zero);
+                Assert.That(host.IsCompleted, Is.False);
+                Assert.That(host.ActiveView, Is.SameAs(view));
+                Assert.That(view.Session.Stage, Is.EqualTo(ST02Stage.OldLockRescue));
+
+                atDock = true;
+                if (leaveDuringWrite)
+                {
+                    Assert.That(writes[0], Is.EqualTo(ST02RiverLanternsFacts.PendingSignatureKey));
+                    view.DismantleLanternButton.onClick.Invoke();
+                    Assert.That(writes.Count, Is.EqualTo(1));
+                    Assert.That(host.IsCompleted, Is.False);
+                }
+
+                view.BraceHullStressButton.onClick.Invoke();
+                Assert.That(host.IsCompleted, Is.True);
+                Assert.That(host.ActiveView, Is.Null);
+                Assert.That(rawRead(ST02RiverLanternsFacts.LockRescueKey),
+                    Is.EqualTo((int)ST02LockRescueMethod.BraceHullStressPoint));
+            }
+            finally
+            {
+                host?.Dispose();
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
         public void DestroyedParentFailsClosedWithoutThrowingOnTryOpen()
         {
             var root = new GameObject("ST02 lifecycle destroyed parent");

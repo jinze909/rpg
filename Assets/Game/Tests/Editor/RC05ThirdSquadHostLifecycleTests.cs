@@ -127,6 +127,105 @@ namespace Rpg.Tests.Editor
             }
         }
 
+        private static RC05ThirdSquadView OpenDecision(RC05ThirdSquadHost host)
+        {
+            Assert.That(host.TryOpen(), Is.True);
+            var view = host.ActiveView;
+            view.ObserveRollCallButton.onClick.Invoke();
+            view.DeliverSaltGrainButton.onClick.Invoke();
+            view.ProceedTalksButton.onClick.Invoke();
+            Assert.That(host.Session.Stage, Is.EqualTo(RC05Stage.ThreePartyDecision));
+            Assert.That(view.CivilianPardonButton.interactable, Is.True);
+            return view;
+        }
+
+        [Test]
+        public void ResolutionArrivalReadCanRetireHostWithoutThrowingOrWriting()
+        {
+            var root = new GameObject("RC05 retired during resolution arrival read");
+            var values = new Dictionary<string, int>();
+            SeedM08RosterCasesAvailable(values);
+            Func<string, int> raw = Reader(values);
+            RC05ThirdSquadHost host = null;
+            bool armed = false;
+            int writes = 0;
+            try
+            {
+                host = new RC05ThirdSquadHost(root.transform, () => true, () => false,
+                    () => true, () => false, () => false, () => false,
+                    key =>
+                    {
+                        int value = raw(key);
+                        if (armed && key == M05LandingFacts.ArrivalSequenceKey)
+                        {
+                            armed = false;
+                            host.Dispose();
+                        }
+                        return value;
+                    }, (key, value) => { writes++; values[key] = value; });
+                var view = OpenDecision(host);
+
+                armed = true;
+                Assert.DoesNotThrow(() => view.CivilianPardonButton.onClick.Invoke());
+                Assert.That(armed, Is.False);
+                Assert.That(host.IsDisposed, Is.True);
+                Assert.That(writes, Is.Zero);
+                Assert.That(raw(RC05ThirdSquadFacts.ConfirmedKey), Is.Zero);
+            }
+            finally
+            {
+                host?.Dispose();
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
+        public void WithdrawalDuringMillEvidenceLeavesReplacementDecisionUnsubmitted()
+        {
+            var root = new GameObject("RC05 replacement during mill evidence");
+            var values = new Dictionary<string, int>();
+            SeedM08RosterCasesAvailable(values);
+            Func<string, int> raw = Reader(values);
+            RC05ThirdSquadHost host = null;
+            RC05ThirdSquadView original = null;
+            RC05ThirdSquadView replacement = null;
+            bool armed = false;
+            int writes = 0;
+            try
+            {
+                host = new RC05ThirdSquadHost(root.transform, () => true, () => false,
+                    () =>
+                    {
+                        if (armed)
+                        {
+                            armed = false;
+                            original.Dispose();
+                            replacement = OpenDecision(host);
+                        }
+                        return true;
+                    }, () => false, () => false, () => false, raw,
+                    (key, value) => { writes++; values[key] = value; });
+                original = OpenDecision(host);
+
+                armed = true;
+                Assert.DoesNotThrow(() => original.CivilianPardonButton.onClick.Invoke());
+                Assert.That(armed, Is.False);
+                Assert.That(replacement, Is.Not.Null.And.Not.SameAs(original));
+                Assert.That(host.ActiveView, Is.SameAs(replacement));
+                Assert.That(writes, Is.Zero);
+                Assert.That(raw(RC05ThirdSquadFacts.ConfirmedKey), Is.Zero);
+
+                replacement.CivilianPardonButton.onClick.Invoke();
+                Assert.That(host.IsResolved, Is.True);
+                Assert.That(host.ActiveView, Is.Null);
+            }
+            finally
+            {
+                host?.Dispose();
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
         [Test]
         public void DestroyedParentFailsClosedWithoutThrowingOnTryOpen()
         {

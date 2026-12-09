@@ -133,6 +133,71 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void VoyageReplacementDuringPresenceCannotOpenStaleDockDialogue()
+        {
+            AssertVoyageReplacementDuringEligibilityCannotOpenStaleDockDialogue(fromFactReader: false);
+        }
+
+        [Test]
+        public void VoyageReplacementDuringFactReadCannotOpenStaleDockDialogue()
+        {
+            AssertVoyageReplacementDuringEligibilityCannotOpenStaleDockDialogue(fromFactReader: true);
+        }
+
+        private static void AssertVoyageReplacementDuringEligibilityCannotOpenStaleDockDialogue(bool fromFactReader)
+        {
+            var root = new GameObject("M08 stale dock dialogue opening");
+            var values = new Dictionary<string, int>();
+            SeedConfirmedWorkshop(values);
+            var read = Reader(values);
+            Action<string, int> write = (key, value) => values[key] = value;
+            int oldArrival = read(M05LandingFacts.ArrivalSequenceKey);
+            M08DockTruthHost host = null;
+            bool replaced = false;
+            Action replay = () =>
+            {
+                if (replaced) return;
+                replaced = true;
+                Assert.That(ReturnOpeningContinuation.TryResetPreviousOutboundFacts(write), Is.True);
+                SeedConfirmedWorkshop(values);
+            };
+            try
+            {
+                host = new M08DockTruthHost(root.transform, () =>
+                {
+                    if (!fromFactReader) replay();
+                    return true;
+                }, key =>
+                {
+                    if (fromFactReader && key == M08DockTruthFacts.ConfirmedKey)
+                        replay();
+                    return read(key);
+                }, write);
+                Assert.That(host.TryOpen(), Is.False);
+                Assert.That(replaced, Is.True);
+                Assert.That(read(M05LandingFacts.ArrivalSequenceKey), Is.GreaterThan(oldArrival));
+                Assert.That(root.transform.childCount, Is.Zero);
+                Assert.That(host.ActiveView, Is.Null);
+                Assert.That(host.HasRecordedResponse, Is.False);
+
+                // A fresh interaction on the replacement voyage is permitted.
+                Assert.That(host.TryOpen(), Is.True);
+                var view = host.ActiveView;
+                Assert.That(view, Is.Not.Null);
+                view.HearButton.onClick.Invoke();
+                view.SecondResponseButton.onClick.Invoke();
+                view.FinishButton.onClick.Invoke();
+                Assert.That(host.HasRecordedResponse, Is.True);
+                Assert.That(host.ActiveView, Is.Null);
+            }
+            finally
+            {
+                host?.Dispose();
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
         public void DestroyedParentFailsClosedOnTryOpenWithoutThrowing()
         {
             var root = new GameObject("M08 dock host parent destroy");

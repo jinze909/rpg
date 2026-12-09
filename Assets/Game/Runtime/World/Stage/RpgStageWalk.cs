@@ -50,6 +50,7 @@ namespace Rpg.Runtime
         private Vector2Int target;
         private float arriveRadius = ArriveRadius;
         private float sceneFocusDrop = SceneFocusDrop;
+        private int scenePortraitContentWidth;
         private float sceneFocusShift;
         private string englishGoal;
         private string chineseGoal;
@@ -254,7 +255,7 @@ namespace Rpg.Runtime
             PlacePlayer(Vector2.zero, false);
             Refresh();
             if (IsHolding)
-                stageWorld.FrameForScene(sceneFocusDrop, sceneFocusShift);
+                stageWorld.FrameForScene(sceneFocusDrop, sceneFocusShift, scenePortraitContentWidth);
             else
                 stageWorld.Sync();
             return true;
@@ -273,14 +274,15 @@ namespace Rpg.Runtime
         /// shift right of the player, world units). A holding walk re-frames
         /// now; otherwise the framing applies at the next arrival.
         /// </summary>
-        public void SetSceneFraming(float drop, float shiftX)
+        public void SetSceneFraming(float drop, float shiftX, int portraitContentWidth = 0)
         {
             if (float.IsNaN(drop) || float.IsInfinity(drop) || float.IsNaN(shiftX) || float.IsInfinity(shiftX))
                 return;
             sceneFocusDrop = drop;
             sceneFocusShift = shiftX;
+            scenePortraitContentWidth = portraitContentWidth;
             if (IsHolding && stageWorld != null && !stageWorld.IsDisposed)
-                stageWorld.FrameForScene(sceneFocusDrop, sceneFocusShift);
+                stageWorld.FrameForScene(sceneFocusDrop, sceneFocusShift, scenePortraitContentWidth);
         }
 
         /// <summary>Turn the standing player toward a map cell (e.g. the person they talk to).</summary>
@@ -439,7 +441,7 @@ namespace Rpg.Runtime
             if (objectiveBar != null)
                 objectiveBar.gameObject.SetActive(false);
             PlacePlayer(Vector2.zero, false);
-            stageWorld.FrameForScene(sceneFocusDrop, sceneFocusShift);
+            stageWorld.FrameForScene(sceneFocusDrop, sceneFocusShift, scenePortraitContentWidth);
         }
 
         /// <summary>

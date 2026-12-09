@@ -138,7 +138,9 @@ namespace Rpg.Runtime
                 return;
             }
 
-            StepSonicShockwave(Time.deltaTime);
+            // ORK may pause Time.timeScale while a battle action is chosen;
+            // this short feedback must still finish on the real clock.
+            StepSonicShockwave(Time.unscaledDeltaTime);
         }
 
         public void TriggerSonicShockwave(Vector3 worldPos, float durationSeconds = DefaultDurationSeconds)

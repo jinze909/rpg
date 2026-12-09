@@ -49,6 +49,9 @@ namespace Rpg.Runtime
         public const float FerrySceneFocusDrop = SceneFocusDrop - 0.5f;
         public const float ArchiveSceneFocusDrop = SceneFocusDrop - 0.5f;
         public const float QiQueWarehouseSceneFocusDrop = SceneFocusDrop - 1f;
+        // The warehouse occupies 80 art pixels; allow four pixels each side.
+        public const float QiQueWarehouseSceneFocusShift = -1f;
+        private const int QiQueWarehousePortraitArtWidth = 88;
         public const float HarborOfficeSceneFocusDrop = SceneFocusDrop - 0.5f;
         public const float HarborOfficeSceneFocusShift = 0.875f;
 
@@ -128,6 +131,8 @@ namespace Rpg.Runtime
         {
             if (UsesOfficeFacade(place))
                 return HarborOfficeSceneFocusShift;
+            if (place == M02HarborPlace.QiQueWarehouse)
+                return QiQueWarehouseSceneFocusShift;
             return place == M02HarborPlace.FerryWarehouse ? FerrySceneFocusShift : 0f;
         }
 
@@ -230,7 +235,8 @@ namespace Rpg.Runtime
             RpgObjectiveUpdateBannerDirector.Instance?.EnqueueBanner(ObjectiveBannerKind.ObjectiveUpdated,
                 RpgUiLocalization.Language == RpgUiLocalization.Chinese ? GoalChinese(place) : GoalEnglish(place));
             // Applies when the walk holds again at the place.
-            walk.SetSceneFraming(SceneDropAt(place), SceneShiftAt(place));
+            walk.SetSceneFraming(SceneDropAt(place), SceneShiftAt(place),
+                place == M02HarborPlace.QiQueWarehouse ? QiQueWarehousePortraitArtWidth : 0);
             return true;
         }
 
@@ -247,7 +253,8 @@ namespace Rpg.Runtime
                 !world.Map.TryGetMarker(DoorMarker(place), out Vector2Int door))
                 return false;
             world.SetTimeOfDay(TimeAt(place));
-            walk.SetSceneFraming(SceneDropAt(place), SceneShiftAt(place));
+            walk.SetSceneFraming(SceneDropAt(place), SceneShiftAt(place),
+                place == M02HarborPlace.QiQueWarehouse ? QiQueWarehousePortraitArtWidth : 0);
             if (!walk.PlaceAtCell(door))
                 return false;
             string companion = CompanionMarker(place);

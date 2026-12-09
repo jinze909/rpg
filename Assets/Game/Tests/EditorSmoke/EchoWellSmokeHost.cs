@@ -2251,7 +2251,7 @@ namespace Rpg.Runtime
 
         /// <summary>Capture the authored world camera without disabling its live URP crop.</summary>
         public static void CaptureWorldWithNativePixelCrop(RpgStageWorld world, string stage, int width, int height,
-            bool requirePictureAtVerticalEdges = false)
+            bool requirePictureAtVerticalEdges = false, Action<Camera> inspectRenderedCamera = null)
         {
             if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null)
                 return;
@@ -2284,6 +2284,7 @@ namespace Rpg.Runtime
                 // Do not prescribe a viewport or replace the orthographic lens.
                 // Unlike the logical-layout frame, this probe leaves URP crop on.
                 camera.Render();
+                inspectRenderedCamera?.Invoke(camera);
                 RenderTexture.active = target;
                 frame.ReadPixels(new Rect(0, 0, width, height), 0, 0);
                 frame.Apply();

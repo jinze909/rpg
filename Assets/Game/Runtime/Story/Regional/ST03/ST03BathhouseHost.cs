@@ -118,34 +118,54 @@ namespace Rpg.Runtime
             var submittingView = activeView;
             var submittingSession = session;
 
-            // Live scene proofs may synchronously close the dialog or replace
-            // it. A retired choice must not commit or close the new dialog.
-            if (!IsCurrentSubmission(submittingView, submittingSession) ||
-                !atZhonglingBathhouse() || !IsCurrentSubmission(submittingView, submittingSession) ||
-                !careHomeInterviewReady() || !IsCurrentSubmission(submittingView, submittingSession) ||
-                !safeRouteReady() || !IsCurrentSubmission(submittingView, submittingSession) ||
-                !trialNightReady() || !IsCurrentSubmission(submittingView, submittingSession) ||
-                !transportBudgetReady() || !IsCurrentSubmission(submittingView, submittingSession))
-                return;
-
-            bool abandoned = false;
-            void WriteWhileCurrent(string key, int value)
+            // The operating plan requires live proof throughout settlement,
+            // not just before the first fact read. Even a still-visible
+            // dialog may lose its location or reconciled transport budget.
+            void RequireCurrent()
             {
-                if (abandoned || !IsCurrentSubmission(submittingView, submittingSession))
-                {
-                    abandoned = true;
-                    return;
-                }
-                setInt(key, value);
+                if (!IsCurrentSubmission(submittingView, submittingSession) ||
+                    !atZhonglingBathhouse() || !IsCurrentSubmission(submittingView, submittingSession) ||
+                    !careHomeInterviewReady() || !IsCurrentSubmission(submittingView, submittingSession) ||
+                    !safeRouteReady() || !IsCurrentSubmission(submittingView, submittingSession) ||
+                    !trialNightReady() || !IsCurrentSubmission(submittingView, submittingSession) ||
+                    !transportBudgetReady() || !IsCurrentSubmission(submittingView, submittingSession))
+                    throw new AbandonedPlanException();
             }
 
-            if (!submittingSession.TryCommit(getInt, WriteWhileCurrent) ||
-                abandoned || !IsCurrentSubmission(submittingView, submittingSession))
+            int ReadWhileCurrent(string key)
+            {
+                RequireCurrent();
+                int value = getInt(key);
+                RequireCurrent();
+                return value;
+            }
+
+            void WriteWhileCurrent(string key, int value)
+            {
+                RequireCurrent();
+                setInt(key, value);
+                RequireCurrent();
+            }
+
+            try
+            {
+                RequireCurrent();
+                if (!submittingSession.TryCommit(ReadWhileCurrent, WriteWhileCurrent) ||
+                    !IsCurrentSubmission(submittingView, submittingSession))
+                    return;
+            }
+            catch (AbandonedPlanException)
+            {
+                // Leave any issued intent intact. Only the same decision may
+                // resume after the original scene evidence is restored.
                 return;
+            }
 
             submittingView.Dispose();
             activeView = null;
         }
+
+        private sealed class AbandonedPlanException : Exception { }
 
         public void Dispose()
         {

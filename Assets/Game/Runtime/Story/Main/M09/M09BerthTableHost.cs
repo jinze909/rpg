@@ -118,12 +118,33 @@ namespace Rpg.Runtime
                 disposed || parent == null)
                 return false;
 
-            openedArrivalSequence = arrivalSequence;
-            session = new M09BerthTableSession(
+            // The view's first refresh can call the scene-owned shipwright
+            // fee reader. Keep the candidate private until that callback and
+            // the final live checks have completed.
+            var created = new M09BerthTableSession(
                 available, waiting, shenPresent, debtKnown);
-            view = new M09BerthTableView(parent, session, ConfirmTable,
+            var createdView = new M09BerthTableView(parent, created, ConfirmTable,
                 shipwrightFeePaidInWorld: shipwrightFeePaidInWorld);
-            return true;
+            bool published = false;
+            try
+            {
+                if (disposed || parent == null || createdView.IsDisposed ||
+                    !atSecondBatchTable() || disposed || parent == null ||
+                    getInt(M05LandingFacts.ArrivalSequenceKey) != arrivalSequence ||
+                    disposed || parent == null || createdView.IsDisposed)
+                    return false;
+
+                openedArrivalSequence = arrivalSequence;
+                session = created;
+                view = createdView;
+                published = true;
+                return true;
+            }
+            finally
+            {
+                if (!published)
+                    createdView.Dispose();
+            }
         }
 
         // A previous Makinom write can stop before ConfirmedKey is set.
@@ -185,14 +206,38 @@ namespace Rpg.Runtime
                 if (!Matches(existing.Value, proposed, outcome.Value))
                     return;
             }
-            else if (getInt(M09BerthTableFacts.ConfirmedKey) != 0 ||
-                     !proposed.TrySettleBerthTable(outcome.Value, getInt, setInt))
+            else
             {
-                return;
+                if (getInt(M09BerthTableFacts.ConfirmedKey) != 0 ||
+                    !IsCurrentVoyage(submittingView, proposed))
+                    return;
+
+                // Fact readers and writers can retire a table or replace its
+                // voyage inside TryRecord. Stop before any further write,
+                // without marking the abandoned negotiation as settled.
+                void WriteWhileCurrent(string key, int value)
+                {
+                    if (!IsCurrentVoyage(submittingView, proposed))
+                        throw new AbandonedSettlementException();
+                    setInt(key, value);
+                    if (!IsCurrentVoyage(submittingView, proposed))
+                        throw new AbandonedSettlementException();
+                }
+
+                try
+                {
+                    if (!proposed.TrySettleBerthTable(outcome.Value, getInt, WriteWhileCurrent))
+                        return;
+                }
+                catch (AbandonedSettlementException)
+                {
+                    return;
+                }
             }
 
             if (!M09BerthTableFacts.TryRead(getInt, out M09BerthTableRecord? saved) ||
-                !saved.HasValue || !Matches(saved.Value, proposed, outcome.Value))
+                !saved.HasValue || !Matches(saved.Value, proposed, outcome.Value) ||
+                !IsCurrentVoyage(submittingView, proposed))
                 return;
 
             // A save callback can retire the original panel. Never close a
@@ -202,6 +247,18 @@ namespace Rpg.Runtime
                 submittingView.Dispose();
                 view = null;
             }
+        }
+
+        private sealed class AbandonedSettlementException : Exception { }
+
+        private bool IsCurrentVoyage(M09BerthTableView expected, M09BerthTableSession proposed)
+        {
+            int? arrival = openedArrivalSequence;
+            if (!IsCurrentTable(expected, proposed) || parent == null || !arrival.HasValue)
+                return false;
+            int currentArrival = getInt(M05LandingFacts.ArrivalSequenceKey);
+            return IsCurrentTable(expected, proposed) && parent != null &&
+                openedArrivalSequence == arrival && currentArrival == arrival.Value;
         }
 
         private bool IsCurrentTable(M09BerthTableView expected, M09BerthTableSession proposed)

@@ -17,6 +17,7 @@ namespace Rpg.Runtime
         public string XiaoqiCustomName { get; }
         public bool IsCompleted { get; private set; }
         public M15FinalRollCallRecord? CompletedRecord { get; private set; }
+        private bool committing;
 
         public M15FinalRollCallSession(
             bool bridgeTruthSealed,
@@ -69,47 +70,57 @@ namespace Rpg.Runtime
             Func<string, int> getInt,
             Action<string, int> setInt)
         {
-            if (IsCompleted || getInt == null || setInt == null ||
+            if (committing || IsCompleted || getInt == null || setInt == null ||
                 !CanChooseSteleInscription(steleInscription))
                 return false;
 
-            M15PensionClosure pension = identityResponse == M15FinalIdentityResponse.PublicTrueName
-                ? M15PensionClosure.StoppedAndReconciled
-                : M15PensionClosure.UnchangedOrPrivate;
-
-            var record = new M15FinalRollCallRecord(
-                reader,
-                identityResponse,
-                pension,
-                steleInscription,
-                ConsentedVerifiedNamesCount,
-                xiaoqiCalledByNumberSeventyTwo: !XiaoqiHasCustomName);
-
-            if (!M15FinalRollCallFacts.IsValidRecord(record) ||
-                !M15FinalRollCallFacts.TryRead(getInt, out M15FinalRollCallRecord? existing))
-                return false;
-
-            // A writer can commit the record before its acknowledgement is lost.
-            // A retry may acknowledge only that exact record, without new writes.
-            if (existing.HasValue)
+            // A storage callback can synchronously re-enter this session.
+            // The first submission owns the entire write and readback.
+            committing = true;
+            try
             {
-                if (!Matches(record, existing.Value))
+                M15PensionClosure pension = identityResponse == M15FinalIdentityResponse.PublicTrueName
+                    ? M15PensionClosure.StoppedAndReconciled
+                    : M15PensionClosure.UnchangedOrPrivate;
+
+                var record = new M15FinalRollCallRecord(
+                    reader,
+                    identityResponse,
+                    pension,
+                    steleInscription,
+                    ConsentedVerifiedNamesCount,
+                    xiaoqiCalledByNumberSeventyTwo: !XiaoqiHasCustomName);
+
+                if (!M15FinalRollCallFacts.IsValidRecord(record) ||
+                    !M15FinalRollCallFacts.TryRead(getInt, out M15FinalRollCallRecord? existing))
                     return false;
+
+                // A writer can commit the record before its acknowledgement is lost.
+                // A retry may acknowledge only that exact record, without new writes.
+                if (existing.HasValue)
+                {
+                    if (!Matches(record, existing.Value))
+                        return false;
+                }
+                else if (!M15FinalRollCallFacts.TryRecord(record, getInt, setInt))
+                {
+                    return false;
+                }
+
+                // Returning from a writer is not proof that the confirmed record
+                // actually landed. Do not move the UI to Completed until readback.
+                if (!M15FinalRollCallFacts.TryRead(getInt, out M15FinalRollCallRecord? persisted) ||
+                    !persisted.HasValue || !Matches(record, persisted.Value))
+                    return false;
+
+                CompletedRecord = persisted.Value;
+                IsCompleted = true;
+                return true;
             }
-            else if (!M15FinalRollCallFacts.TryRecord(record, getInt, setInt))
+            finally
             {
-                return false;
+                committing = false;
             }
-
-            // Returning from a writer is not proof that the confirmed record
-            // actually landed. Do not move the UI to Completed until readback.
-            if (!M15FinalRollCallFacts.TryRead(getInt, out M15FinalRollCallRecord? persisted) ||
-                !persisted.HasValue || !Matches(record, persisted.Value))
-                return false;
-
-            CompletedRecord = persisted.Value;
-            IsCompleted = true;
-            return true;
         }
 
         private static bool Matches(M15FinalRollCallRecord expected, M15FinalRollCallRecord actual)

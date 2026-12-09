@@ -1176,9 +1176,9 @@ namespace Rpg.Tests.Editor
                     Assert.That(sfxButton.FindSelectableOnUp(), Is.SameAs(localeForLayout));
                     Assert.That(localeForLayout.FindSelectableOnLeft(), Is.SameAs(prologueForLayout));
                     Assert.That(localeForLayout.FindSelectableOnDown(), Is.SameAs(sfxButton));
-                    Assert.That(sfxButton.FindSelectableOnDown(), Is.SameAs(saveCheckpoint));
-                    Assert.That(saveCheckpoint.FindSelectableOnRight(), Is.SameAs(loadCheckpoint));
-                    Assert.That(loadCheckpoint.FindSelectableOnLeft(), Is.SameAs(saveCheckpoint));
+                    Assert.That(sfxButton.FindSelectableOnDown(), Is.Null);
+                    Assert.That(saveCheckpoint.FindSelectableOnRight(), Is.Null);
+                    Assert.That(loadCheckpoint.FindSelectableOnLeft(), Is.SameAs(prologueForLayout));
                     Assert.That(loadCheckpoint.FindSelectableOnUp(), Is.SameAs(sfxButton));
                     float halfWidth = 0.5f * RpgUiTheme.LogicalCanvasSize(aspect).x;
                     float halfHeight = 0.5f * RpgUiTheme.LogicalCanvasSize(aspect).y;
@@ -1249,8 +1249,8 @@ namespace Rpg.Tests.Editor
                 Assert.That(languageButton.navigation.mode, Is.EqualTo(Navigation.Mode.Explicit));
                 Assert.That(saveCheckpoint.navigation.mode, Is.EqualTo(Navigation.Mode.Explicit));
                 Assert.That(loadCheckpoint.navigation.mode, Is.EqualTo(Navigation.Mode.Explicit));
-                Assert.That(languageButton.navigation.selectOnLeft, Is.SameAs(saveCheckpoint));
-                Assert.That(languageButton.navigation.selectOnRight, Is.SameAs(loadCheckpoint));
+                Assert.That(languageButton.navigation.selectOnLeft, Is.Null);
+                Assert.That(languageButton.navigation.selectOnRight, Is.Null);
                 Assert.That(sfxButton.navigation.mode, Is.EqualTo(Navigation.Mode.Explicit));
                 Assert.That(prologueButton.navigation.selectOnUp, Is.SameAs(languageButton));
                 Assert.That(prologueButton.navigation.selectOnDown, Is.SameAs(sfxButton));
@@ -1265,7 +1265,7 @@ namespace Rpg.Tests.Editor
                     Navigation nav = titleButton.navigation;
                     foreach (Selectable target in new[] {
                         nav.selectOnUp, nav.selectOnDown, nav.selectOnLeft, nav.selectOnRight })
-                        Assert.That(target == null || (target.gameObject.activeInHierarchy &&
+                        Assert.That(target == null || (target.gameObject.activeInHierarchy && target.IsInteractable() &&
                             titleButtons.Cast<Selectable>().Contains(target)), Is.True,
                             titleButton.name + " must only navigate to visible title buttons.");
                 }
@@ -2169,6 +2169,229 @@ namespace Rpg.Tests.Editor
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             yield return new EnterPlayMode(expectDomainReload: true);
             yield return RunTitleMenuWithoutTrialEntry(RpgUiLocalization.Chinese, "试炼");
+            yield return new ExitPlayMode();
+        }
+
+        [UnityTest]
+        public IEnumerator TitleCheckpointFocusSkipsUnavailableSlotsAndRecoversWhenSelectionRetires()
+        {
+            yield return new EnterPlayMode();
+            var input = new InputTestFixture();
+            input.Setup();
+            string previousLanguage = RpgUiLocalization.Language;
+            GameObject root = null;
+            GameObject otherUi = null;
+            try
+            {
+                root = new GameObject("Checkpoint focus regression");
+                var entry = root.AddComponent<RpgTitleEntrance>();
+                yield return null;
+                var events = EventSystem.current;
+                Assert.That(events, Is.Not.Null);
+                var buttons = root.GetComponentsInChildren<Button>(true);
+                var story = buttons.Single(b => b.name == "S00 Whitewater prologue button");
+                var locale = buttons.Single(b => b.name == "EchoWell entry Language button");
+                var sound = buttons.Single(b => b.name == "EchoWell SFX toggle");
+                var save = buttons.Single(b => b.name == "Save ORK checkpoint button");
+                var load = buttons.Single(b => b.name == "Load ORK checkpoint button");
+                Assert.That(events.currentSelectedGameObject, Is.SameAs(story.gameObject));
+                Assert.That(save.IsInteractable(), Is.False);
+                Assert.That(load.IsInteractable(), Is.False);
+
+                // Inject only the observed ORK availability states, not a
+                // real disk save. All direction events go through live UGUI.
+                var availability = typeof(RpgTitleEntrance).GetMethod("SetCheckpointAvailability",
+                    System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+                void Availability(bool canSave, bool canLoad)
+                {
+                    Assert.That(availability, Is.Not.Null);
+                    availability.Invoke(entry, new object[] { canSave, canLoad });
+                }
+                void Move(MoveDirection direction, Button expected)
+                {
+                    Assert.That(ExecuteEvents.Execute(events.currentSelectedGameObject,
+                        new AxisEventData(events) { moveDir = direction }, ExecuteEvents.moveHandler), Is.True);
+                    Assert.That(events.currentSelectedGameObject, Is.SameAs(expected.gameObject), direction.ToString());
+                    Assert.That(expected.IsInteractable(), Is.True);
+                }
+
+                foreach (string language in new[] { RpgUiLocalization.English, RpgUiLocalization.Chinese })
+                {
+                    RpgUiLocalization.SetLanguage(language);
+                    foreach (float aspect in new[] { 16f / 9f, 320f / 800f })
+                    {
+                        entry.LayoutForViewportAspect(aspect);
+                        events.SetSelectedGameObject(locale.gameObject);
+                        Move(MoveDirection.Right, locale);
+                        Move(MoveDirection.Left, locale);
+                        Move(MoveDirection.Down, story);
+
+                        Availability(true, false);
+                        Move(MoveDirection.Up, locale);
+                        Move(MoveDirection.Right, save);
+                        Move(MoveDirection.Left, locale);
+                        Move(MoveDirection.Left, save);
+                        Move(MoveDirection.Right, locale);
+
+                        Availability(true, true);
+                        Move(MoveDirection.Right, load);
+                        Move(MoveDirection.Right, save);
+                        Move(MoveDirection.Right, locale);
+                        Move(MoveDirection.Left, save);
+                        Move(MoveDirection.Left, load);
+                        Availability(true, false);
+                        Assert.That(events.currentSelectedGameObject, Is.SameAs(save.gameObject));
+                        Availability(false, false);
+                        Assert.That(events.currentSelectedGameObject, Is.SameAs(story.gameObject));
+                    }
+                }
+
+                entry.LayoutForViewportAspect(32f / 9f);
+                Move(MoveDirection.Right, sound);
+                Move(MoveDirection.Down, sound);
+                Availability(true, false);
+                Move(MoveDirection.Down, save);
+                Move(MoveDirection.Right, save);
+                Availability(true, true);
+                Move(MoveDirection.Right, load);
+                Move(MoveDirection.Left, save);
+                Move(MoveDirection.Up, sound);
+                Move(MoveDirection.Left, story);
+
+                otherUi = new GameObject("Other UI focus owner", typeof(RectTransform), typeof(Button));
+                events.SetSelectedGameObject(otherUi);
+                Availability(false, false);
+                Assert.That(events.currentSelectedGameObject, Is.SameAs(otherUi));
+                var canvas = story.GetComponentInParent<Canvas>();
+                canvas.gameObject.SetActive(false);
+                Availability(true, true);
+                Availability(false, false);
+                Assert.That(events.currentSelectedGameObject, Is.SameAs(otherUi));
+                canvas.gameObject.SetActive(true);
+
+                events.SetSelectedGameObject(sound.gameObject);
+                Move(MoveDirection.Left, story);
+                Assert.That(ExecuteEvents.Execute(events.currentSelectedGameObject,
+                    new BaseEventData(events), ExecuteEvents.submitHandler), Is.True);
+                Assert.That(entry.IsTitleMenuVisible, Is.False, "Submit still opens the story.");
+            }
+            finally
+            {
+                if (otherUi != null)
+                    Object.Destroy(otherUi);
+                if (root != null)
+                    Object.Destroy(root);
+                RpgUiLocalization.SetLanguage(previousLanguage);
+                input.TearDown();
+            }
+            yield return new ExitPlayMode();
+        }
+
+        [UnityTest]
+        public IEnumerator PortraitTitleSettingsHaveReadableLabelsWithoutMovingWideLayout()
+        {
+            yield return new EnterPlayMode();
+            string previousLanguage = RpgUiLocalization.Language;
+            GameObject root = null;
+            try
+            {
+                root = new GameObject("Portrait title readability regression");
+                var entry = root.AddComponent<RpgTitleEntrance>();
+                yield return null;
+                var buttons = root.GetComponentsInChildren<Button>(true);
+                Button FindButton(string name) => buttons.Single(button => button.name == name);
+                var story = FindButton("S00 Whitewater prologue button");
+                var locale = FindButton("EchoWell entry Language button");
+                var save = FindButton("Save ORK checkpoint button");
+                var load = FindButton("Load ORK checkpoint button");
+                var sound = FindButton("EchoWell SFX toggle");
+                RectTransform RectOf(Button button) => (RectTransform)button.transform;
+                Text Label(Button button) => button.GetComponentInChildren<Text>(true);
+
+                foreach (string language in new[] { RpgUiLocalization.English, RpgUiLocalization.Chinese })
+                {
+                    RpgUiLocalization.SetLanguage(language);
+                    Text hint = root.GetComponentsInChildren<Text>(true).Single(
+                        label => label.text == RpgUiLocalization.Get("entry.footer"));
+                    entry.LayoutForViewportAspect(16f / 9f);
+                    Vector2 wideLocale = RectOf(locale).anchoredPosition;
+                    Vector2 wideSave = RectOf(save).anchoredPosition;
+                    int wideCheckpointMax = Label(save).resizeTextMaxSize;
+                    int wideHintMax = hint.resizeTextMaxSize;
+                    Color wideHintInk = hint.color;
+                    Text storyLabel = Label(story);
+                    Color wideStoryInk = storyLabel.color;
+                    int wideStoryMax = storyLabel.resizeTextMaxSize;
+
+                    foreach (float aspect in new[] { 320f / 800f, 9f / 16f })
+                    {
+                        entry.LayoutForViewportAspect(aspect);
+                        Assert.That(storyLabel.resizeTextMinSize, Is.GreaterThan(12));
+                        Assert.That(storyLabel.resizeTextMaxSize, Is.GreaterThan(wideStoryMax));
+                        Assert.That(storyLabel.color.grayscale, Is.GreaterThan(0.93f));
+                        Assert.That(RectOf(story).rect.size, Is.EqualTo(new Vector2(310f, 52f)),
+                            "The larger label must not move or shrink the hit target.");
+                        string[] storyCopies = new[]
+                        {
+                            "entry.whitewater_prologue", "entry.whitewater_replay_evacuee",
+                            "entry.whitewater_replay_bell", "entry.whitewater_replay_cable",
+                            "entry.whitewater_replay_third_bell",
+                        }.Select(key => RpgUiLocalization.Get(key)).ToArray();
+                        Assert.That(storyCopies, Does.Contain(storyLabel.text));
+                        var settings = storyLabel.GetGenerationSettings(storyLabel.rectTransform.rect.size);
+                        var unclippedSettings = settings;
+                        unclippedSettings.horizontalOverflow = HorizontalWrapMode.Overflow;
+                        unclippedSettings.verticalOverflow = VerticalWrapMode.Overflow;
+                        using (var layout = new TextGenerator())
+                        using (var unclipped = new TextGenerator())
+                        {
+                            foreach (string copy in storyCopies)
+                            {
+                                string example = language + ": " + copy;
+                                Assert.That(layout.Populate(copy, settings), Is.True, example);
+                                Assert.That(unclipped.Populate(copy, unclippedSettings), Is.True, example);
+                                Assert.That(layout.lineCount, Is.EqualTo(1), example + " must fit one complete line.");
+                                Assert.That(layout.characterCountVisible, Is.EqualTo(unclipped.characterCountVisible),
+                                    example + " must not clip the stage name.");
+                            }
+                        }
+                        Assert.That(RectOf(locale).anchoredPosition.y, Is.GreaterThan(RectOf(save).anchoredPosition.y));
+                        Assert.That(RectOf(save).anchoredPosition.y, Is.EqualTo(RectOf(load).anchoredPosition.y));
+                        float separation = RectOf(load).anchoredPosition.x - RectOf(save).anchoredPosition.x;
+                        float combinedHalfWidths = (RectOf(load).rect.width + RectOf(save).rect.width) *
+                            0.5f * RectOf(save).localScale.x;
+                        Assert.That(separation, Is.GreaterThan(combinedHalfWidths), language);
+                        Assert.That(Label(locale).fontSize, Is.GreaterThanOrEqualTo(20));
+                        foreach (Button button in new[] { save, load, sound })
+                        {
+                            Text label = Label(button);
+                            Assert.That(label.resizeTextMinSize, Is.GreaterThanOrEqualTo(17), button.name);
+                            Assert.That(label.rectTransform.rect.width, Is.GreaterThan(190f), button.name);
+                            Assert.That(label.color.grayscale, Is.GreaterThan(0.90f), button.name);
+                        }
+                        Assert.That(hint.resizeTextMinSize, Is.GreaterThanOrEqualTo(16));
+                        Assert.That(hint.color.grayscale, Is.GreaterThan(wideHintInk.grayscale));
+                        Assert.That(hint.rectTransform.rect.height, Is.GreaterThanOrEqualTo(50f));
+                        Assert.That(UnityEngine.EventSystems.EventSystem.current.currentSelectedGameObject,
+                            Is.SameAs(story.gameObject), "Resizing must preserve the title's default focus.");
+                    }
+
+                    entry.LayoutForViewportAspect(16f / 9f);
+                    Assert.That(RectOf(locale).anchoredPosition, Is.EqualTo(wideLocale));
+                    Assert.That(RectOf(save).anchoredPosition, Is.EqualTo(wideSave));
+                    Assert.That(Label(save).resizeTextMaxSize, Is.EqualTo(wideCheckpointMax));
+                    Assert.That(hint.resizeTextMaxSize, Is.EqualTo(wideHintMax));
+                    Assert.That(hint.color, Is.EqualTo(wideHintInk));
+                    Assert.That(storyLabel.resizeTextMaxSize, Is.EqualTo(wideStoryMax));
+                    Assert.That(storyLabel.color, Is.EqualTo(wideStoryInk));
+                }
+            }
+            finally
+            {
+                if (root != null)
+                    Object.Destroy(root);
+                RpgUiLocalization.SetLanguage(previousLanguage);
+            }
             yield return new ExitPlayMode();
         }
 

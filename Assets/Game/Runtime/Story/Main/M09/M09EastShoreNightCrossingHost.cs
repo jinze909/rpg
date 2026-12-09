@@ -135,9 +135,11 @@ namespace Rpg.Runtime
             {
                 // A stale voyage, competing settlement or torn payload
                 // invalidates the panel before real boarding begins.
-                return IsCurrentVoyage() && nightFerryReady() &&
+                var boardingView = activeView;
+                return IsCurrentVoyage(boardingView) && nightFerryReady() &&
                     HasUnsettledCleanM09State() && LiveTransferCountsMatch() &&
-                    confirmActuallyBoarded(count);
+                    IsCurrentVoyage(boardingView) &&
+                    confirmActuallyBoarded(count) && IsCurrentVoyage(boardingView);
             }
             finally
             {
@@ -147,14 +149,16 @@ namespace Rpg.Runtime
 
         private void HandleCompleted(M09EastShoreNightCrossingSession completed)
         {
-            if (disposed || activeView == null || activeView.IsDisposed ||
+            var submittingView = activeView;
+            if (disposed || submittingView == null || submittingView.IsDisposed ||
                 completed != session || !completed.IsComplete ||
                 !completed.Outcome.HasValue || !nightFerryReady() ||
                 // A competing, torn, or corrupted M09 settlement—or orphaned
                 // Act-3 downstream facts—must not be overwritten by this panel.
                 !HasUnsettledCleanM09State() ||
-                !IsCurrentVoyage() || !LiveTransferCountsMatch(
-                    allowVerifiedBoardingConsumption: true))
+                !IsCurrentVoyage(submittingView) || !LiveTransferCountsMatch(
+                    allowVerifiedBoardingConsumption: true) ||
+                !IsCurrentVoyage(submittingView))
                 throw new InvalidOperationException(
                     "Night crossing outcome cannot be committed while scene is not ready.");
 
@@ -186,33 +190,51 @@ namespace Rpg.Runtime
         private bool LiveTransferCountsMatch(
             bool allowVerifiedBoardingConsumption = false)
         {
-            if (!openedAvailableBerths.HasValue || !openedHouseholdSize.HasValue ||
-                observedHouseholdSize() != openedHouseholdSize.Value)
+            int? berths = openedAvailableBerths;
+            int? household = openedHouseholdSize;
+            var expected = activeView;
+            var expectedSession = session;
+            if (!IsOpenView(expected) || !berths.HasValue || !household.HasValue ||
+                observedHouseholdSize() != household.Value || !IsOpenView(expected))
                 return false;
 
             int liveBerths = availableBerths();
-            if (liveBerths == openedAvailableBerths.Value)
+            if (!IsOpenView(expected) || openedAvailableBerths != berths ||
+                openedHouseholdSize != household || session != expectedSession)
+                return false;
+            if (liveBerths == berths.Value)
                 return true;
             return allowVerifiedBoardingConsumption &&
-                session != null && session.Outcome == M09RuiyaOutcome.Rescued &&
-                session.ActuallyBoardedCount > 0 &&
-                liveBerths == openedAvailableBerths.Value - session.ActuallyBoardedCount;
+                expectedSession != null && expectedSession.Outcome == M09RuiyaOutcome.Rescued &&
+                expectedSession.ActuallyBoardedCount > 0 &&
+                liveBerths == berths.Value - expectedSession.ActuallyBoardedCount;
         }
 
-        private bool IsCurrentVoyage()
+        private bool IsCurrentVoyage(M09EastShoreNightCrossingView expected)
         {
-            if (disposed || !openedArrivalSequence.HasValue ||
-                getInt(M05LandingFacts.ArrivalSequenceKey) != openedArrivalSequence.Value)
+            int? arrival = openedArrivalSequence;
+            if (!IsOpenView(expected) || !arrival.HasValue ||
+                getInt(M05LandingFacts.ArrivalSequenceKey) != arrival.Value ||
+                !IsOpenView(expected) || openedArrivalSequence != arrival)
                 return false;
 
             // Legacy saves and scene-only tests may not carry a monotonic
             // arrival counter yet. Once an actual M05 arrival has minted one,
             // a reset clears its completion marker BEFORE the next arrival
             // increments the sequence; do not verify boarding in that gap.
-            if (openedArrivalSequence.Value == 0)
-                return true;
-            return M05LandingFacts.TryRead(getInt, out M05LandingReport? landing) &&
-                landing.HasValue;
+            if (arrival.Value != 0 &&
+                (!M05LandingFacts.TryRead(getInt, out M05LandingReport? landing) ||
+                 !landing.HasValue))
+                return false;
+            return IsOpenView(expected) && openedArrivalSequence == arrival &&
+                getInt(M05LandingFacts.ArrivalSequenceKey) == arrival.Value &&
+                IsOpenView(expected) && openedArrivalSequence == arrival;
+        }
+
+        private bool IsOpenView(M09EastShoreNightCrossingView expected)
+        {
+            return !disposed && parent != null && expected != null &&
+                activeView == expected && !expected.IsDisposed;
         }
 
         public void Dispose()
