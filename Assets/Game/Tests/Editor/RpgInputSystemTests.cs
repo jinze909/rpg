@@ -2319,10 +2319,42 @@ namespace Rpg.Tests.Editor
                     int wideCheckpointMax = Label(save).resizeTextMaxSize;
                     int wideHintMax = hint.resizeTextMaxSize;
                     Color wideHintInk = hint.color;
+                    Text storyLabel = Label(story);
+                    Color wideStoryInk = storyLabel.color;
+                    int wideStoryMax = storyLabel.resizeTextMaxSize;
 
                     foreach (float aspect in new[] { 320f / 800f, 9f / 16f })
                     {
                         entry.LayoutForViewportAspect(aspect);
+                        Assert.That(storyLabel.resizeTextMinSize, Is.GreaterThan(12));
+                        Assert.That(storyLabel.resizeTextMaxSize, Is.GreaterThan(wideStoryMax));
+                        Assert.That(storyLabel.color.grayscale, Is.GreaterThan(0.93f));
+                        Assert.That(RectOf(story).rect.size, Is.EqualTo(new Vector2(310f, 52f)),
+                            "The larger label must not move or shrink the hit target.");
+                        string[] storyCopies = new[]
+                        {
+                            "entry.whitewater_prologue", "entry.whitewater_replay_evacuee",
+                            "entry.whitewater_replay_bell", "entry.whitewater_replay_cable",
+                            "entry.whitewater_replay_third_bell",
+                        }.Select(key => RpgUiLocalization.Get(key)).ToArray();
+                        Assert.That(storyCopies, Does.Contain(storyLabel.text));
+                        var settings = storyLabel.GetGenerationSettings(storyLabel.rectTransform.rect.size);
+                        var unclippedSettings = settings;
+                        unclippedSettings.horizontalOverflow = HorizontalWrapMode.Overflow;
+                        unclippedSettings.verticalOverflow = VerticalWrapMode.Overflow;
+                        using (var layout = new TextGenerator())
+                        using (var unclipped = new TextGenerator())
+                        {
+                            foreach (string copy in storyCopies)
+                            {
+                                string example = language + ": " + copy;
+                                Assert.That(layout.Populate(copy, settings), Is.True, example);
+                                Assert.That(unclipped.Populate(copy, unclippedSettings), Is.True, example);
+                                Assert.That(layout.lineCount, Is.EqualTo(1), example + " must fit one complete line.");
+                                Assert.That(layout.characterCountVisible, Is.EqualTo(unclipped.characterCountVisible),
+                                    example + " must not clip the stage name.");
+                            }
+                        }
                         Assert.That(RectOf(locale).anchoredPosition.y, Is.GreaterThan(RectOf(save).anchoredPosition.y));
                         Assert.That(RectOf(save).anchoredPosition.y, Is.EqualTo(RectOf(load).anchoredPosition.y));
                         float separation = RectOf(load).anchoredPosition.x - RectOf(save).anchoredPosition.x;
@@ -2350,6 +2382,8 @@ namespace Rpg.Tests.Editor
                     Assert.That(Label(save).resizeTextMaxSize, Is.EqualTo(wideCheckpointMax));
                     Assert.That(hint.resizeTextMaxSize, Is.EqualTo(wideHintMax));
                     Assert.That(hint.color, Is.EqualTo(wideHintInk));
+                    Assert.That(storyLabel.resizeTextMaxSize, Is.EqualTo(wideStoryMax));
+                    Assert.That(storyLabel.color, Is.EqualTo(wideStoryInk));
                 }
             }
             finally
