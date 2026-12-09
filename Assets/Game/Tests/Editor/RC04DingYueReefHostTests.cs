@@ -313,6 +313,121 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void ReefResolutionRequiresLiveEvidenceDuringFactCallbacks_Arrival()
+        {
+            ReefResolutionRequiresLiveEvidenceDuringFactCallbacks("arrival");
+        }
+
+        [Test]
+        public void ReefResolutionRequiresLiveEvidenceDuringFactCallbacks_Proof()
+        {
+            ReefResolutionRequiresLiveEvidenceDuringFactCallbacks("proof");
+        }
+
+        [Test]
+        public void ReefResolutionRequiresLiveEvidenceDuringFactCallbacks_Retired()
+        {
+            ReefResolutionRequiresLiveEvidenceDuringFactCallbacks("retired");
+        }
+
+        private void ReefResolutionRequiresLiveEvidenceDuringFactCallbacks(string loss)
+        {
+            var root = new GameObject("RC04 live settlement");
+            var values = new Dictionary<string, int>();
+            SeedM08RosterCasesAvailable(values);
+            var originalRead = Reader(values);
+            bool proof = true;
+            bool armed = false;
+            bool lost = false;
+            int writes = 0;
+            RC04DingYueReefHost host = null;
+            Func<string, int> read = key =>
+            {
+                int value = originalRead(key);
+                if (armed && !lost && key == RC04DingYueReefFacts.ConfirmedKey)
+                {
+                    if (loss == "arrival")
+                    {
+                        values[M05LandingFacts.ArrivalSequenceKey] =
+                            originalRead(M05LandingFacts.ArrivalSequenceKey) + 1;
+                        lost = true;
+                    }
+                    else if (loss == "retired")
+                    {
+                        lost = true;
+                        host.ActiveResolutionView.Dispose();
+                    }
+                }
+                return value;
+            };
+            Action<string, int> write = (key, value) =>
+            {
+                writes++;
+                values[key] = value;
+                if (armed && !lost && loss == "proof" &&
+                    key == RC04DingYueReefFacts.PendingSignatureKey)
+                {
+                    proof = false;
+                    lost = true;
+                }
+            };
+
+            try
+            {
+                host = new RC04DingYueReefHost(root.transform, () => true,
+                    res => res != RC04Resolution.BringDingYueBack || proof, read, write);
+                Assert.That(host.TryOpenListening(), Is.True);
+                for (int i = 0; i < 3; i++)
+                    host.ActiveListeningView.SlowEchoButton.onClick.Invoke();
+                host.ActiveListeningView.ApproachButton.onClick.Invoke();
+                var view = host.ActiveResolutionView;
+                Assert.That(view.BringDingYueButton.interactable, Is.True);
+
+                armed = true;
+                view.BringDingYueButton.onClick.Invoke();
+                Assert.That(lost, Is.True);
+                Assert.That(originalRead(RC04DingYueReefFacts.ConfirmedKey), Is.Zero);
+                Assert.That(writes, Is.EqualTo(loss == "proof" ? 1 : 0));
+                Assert.That(host.IsResolved, Is.False);
+
+                if (loss == "retired")
+                {
+                    Assert.That(host.ActiveResolutionView, Is.Null);
+                    return;
+                }
+
+                Assert.That(host.ActiveResolutionView, Is.SameAs(view));
+                if (loss == "arrival")
+                {
+                    view.BringDingYueButton.onClick.Invoke();
+                    Assert.That(writes, Is.Zero);
+                    Assert.That(host.IsResolved, Is.False);
+                    return;
+                }
+
+                int signature = originalRead(RC04DingYueReefFacts.PendingSignatureKey);
+                Assert.That(signature, Is.Not.Zero);
+                view.BeaconButton.onClick.Invoke();
+                Assert.That(writes, Is.EqualTo(1));
+                Assert.That(originalRead(RC04DingYueReefFacts.PendingSignatureKey), Is.EqualTo(signature));
+                Assert.That(originalRead(RC04DingYueReefFacts.ConfirmedKey), Is.Zero);
+                proof = true;
+                view.Refresh();
+                view.BringDingYueButton.onClick.Invoke();
+                Assert.That(host.IsResolved, Is.True);
+                Assert.That(host.ActiveResolutionView, Is.Null);
+                Assert.That(RC04DingYueReefFacts.TryRead(originalRead, out RC04ReefRecord? saved), Is.True);
+                Assert.That(saved.HasValue, Is.True);
+                Assert.That(saved.Value.Resolution, Is.EqualTo(RC04Resolution.BringDingYueBack));
+            }
+            finally
+            {
+                host?.Dispose();
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
         public void MidFlowConditionRevocationAndDisposePreventUnverifiedCommits()
         {
             var root = new GameObject("RC04 host guards");

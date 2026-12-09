@@ -24,6 +24,7 @@ namespace Rpg.Runtime
         private int? openedArrivalSequence;
         private bool approachConfirmed;
         private bool disposed;
+        private bool settling;
 
         public RC04DingYueReefSession Session => session;
         public RC04ReefListeningView ActiveListeningView =>
@@ -118,50 +119,98 @@ namespace Rpg.Runtime
 
         private bool HandleResolutionRequested(RC04Resolution resolution)
         {
-            if (disposed || resolutionView == null || resolutionView.IsDisposed ||
-                !approachConfirmed || session == null ||
-                !session.TidalWindowLocated || !verifiedSceneConditions(resolution) ||
-                !openedArrivalSequence.HasValue ||
-                getInt(M05LandingFacts.ArrivalSequenceKey) != openedArrivalSequence.Value)
+            var expectedView = resolutionView;
+            var expectedSession = session;
+            int? expectedArrival = openedArrivalSequence;
+
+            bool IsCurrent() =>
+                !disposed && parent != null && approachConfirmed &&
+                expectedView != null && !expectedView.IsDisposed &&
+                ReferenceEquals(resolutionView, expectedView) &&
+                expectedSession != null && ReferenceEquals(session, expectedSession) &&
+                expectedSession.TidalWindowLocated && expectedArrival.HasValue &&
+                openedArrivalSequence == expectedArrival;
+
+            if (settling || !IsCurrent())
                 return false;
 
-            if (!M08FirstWorldNoticeFacts.TryCaseAvailable(
-                    RosterCaseNumber, getInt, out bool available) ||
-                !available)
-                return false;
-
-            // An interrupted write is deliberately unreadable as a finished
-            // record. Let the session validate a same-intent retry; it will
-            // reject a competing choice or mismatching partial payload.
-            // Corrupt confirmations and legacy orphaned data must fail closed.
-            if (!RC04DingYueReefFacts.TryRead(
-                    getInt, out RC04ReefRecord? existing) &&
-                (getInt(RC04DingYueReefFacts.ConfirmedKey) != 0 ||
-                 getInt(RC04DingYueReefFacts.PendingSignatureKey) == 0))
-                return false;
-
-            // Handle a commit that succeeded before a lost acknowledgement
-            // without issuing duplicate writes.
-            if (existing.HasValue)
+            settling = true;
+            try
             {
-                if (!MatchesSessionOutcome(existing.Value, resolution))
+                void RequireCurrent()
+                {
+                    if (!IsCurrent() ||
+                        getInt(M05LandingFacts.ArrivalSequenceKey) != expectedArrival.Value ||
+                        !IsCurrent() || !verifiedSceneConditions(resolution) ||
+                        !IsCurrent() ||
+                        getInt(M05LandingFacts.ArrivalSequenceKey) != expectedArrival.Value ||
+                        !IsCurrent())
+                        throw new AbandonedReefException();
+                }
+
+                int ReadWhileCurrent(string key)
+                {
+                    RequireCurrent();
+                    int value = getInt(key);
+                    RequireCurrent();
+                    return value;
+                }
+
+                void WriteWhileCurrent(string key, int value)
+                {
+                    RequireCurrent();
+                    setInt(key, value);
+                    RequireCurrent();
+                }
+
+                RequireCurrent();
+                if (!M08FirstWorldNoticeFacts.TryCaseAvailable(
+                        RosterCaseNumber, ReadWhileCurrent, out bool available) ||
+                    !available)
                     return false;
+
+                // A torn payload can only resume its original decision.
+                if (!RC04DingYueReefFacts.TryRead(
+                        ReadWhileCurrent, out RC04ReefRecord? existing) &&
+                    (ReadWhileCurrent(RC04DingYueReefFacts.ConfirmedKey) != 0 ||
+                     ReadWhileCurrent(RC04DingYueReefFacts.PendingSignatureKey) == 0))
+                    return false;
+
+                // A lost acknowledgement must not write the same result twice.
+                if (existing.HasValue)
+                {
+                    if (!MatchesSessionOutcome(existing.Value, resolution))
+                        return false;
+                }
+                else if (!expectedSession.TryResolveReef(
+                             resolution, ReadWhileCurrent, WriteWhileCurrent))
+                {
+                    return false;
+                }
+
+                if (!RC04DingYueReefFacts.TryRead(
+                        ReadWhileCurrent, out RC04ReefRecord? persisted) ||
+                    !persisted.HasValue || !MatchesSessionOutcome(persisted.Value, resolution) ||
+                    !IsCurrent())
+                    return false;
+
+                expectedView.Dispose();
+                resolutionView = null;
+                openedArrivalSequence = null;
+                return true;
             }
-            else if (!session.TryResolveReef(resolution, getInt, setInt))
+            catch (AbandonedReefException)
             {
+                // Preserve exact pending intent and any already committed result.
                 return false;
             }
-
-            if (!RC04DingYueReefFacts.TryRead(getInt, out RC04ReefRecord? persisted) ||
-                !persisted.HasValue ||
-                !MatchesSessionOutcome(persisted.Value, resolution))
-                return false;
-
-            resolutionView.Dispose();
-            resolutionView = null;
-            openedArrivalSequence = null;
-            return true;
+            finally
+            {
+                settling = false;
+            }
         }
+
+        private sealed class AbandonedReefException : Exception { }
 
         private bool MatchesSessionOutcome(RC04ReefRecord saved, RC04Resolution resolution)
         {
