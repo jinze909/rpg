@@ -206,6 +206,8 @@ namespace Rpg.Runtime
         private const int OnLocationBodySize = 18;
         private const int OnLocationPortraitBodySize = 24;
         private const float NarrowPortraitAspect = 0.60f;
+        private const float PortraitChoiceHeight = 96f;
+        private const float PortraitChoiceSpacing = 10f;
 
         // Without the action row (the answer stages) the text may use the
         // full height of the dialogue box: the confession and the voyage
@@ -424,22 +426,40 @@ namespace Rpg.Runtime
             for (int i = 0; i < choices.Length; i++)
                 if (choices[i].gameObject.activeSelf)
                     rows = i + 1;
+            bool portrait = onLocationBodySize == OnLocationPortraitBodySize;
+            int slots = Mathf.Max(1, Mathf.Max(rows, optionCount));
+            float rowHeight = portrait ? PortraitChoiceHeight : RpgUiTheme.ChoiceHeight;
+            float gap = portrait ? PortraitChoiceSpacing : RpgUiTheme.ChoiceSpacing;
+            Vector2 ColumnSize(int count) => new Vector2(
+                RpgUiTheme.ChoiceColumnSize(count).x,
+                count * rowHeight + (count - 1) * gap + 2f * RpgUiTheme.ChoiceColumnPadding);
             if (choicePanel != null)
             {
                 choicePanel.gameObject.SetActive(rows > 0);
                 if (rows > 0)
                 {
-                    Vector2 size = RpgUiTheme.ChoiceColumnSize(rows);
+                    Vector2 size = ColumnSize(rows);
                     choicePanel.rectTransform.sizeDelta = size + new Vector2(
                         2f * RpgUiTheme.DialogueBorderWidth, 2f * RpgUiTheme.DialogueBorderWidth);
-                    choicePanel.rectTransform.anchoredPosition = RpgUiTheme.ChoiceColumnPosition(rows);
+                    choicePanel.rectTransform.anchoredPosition = new Vector2(RpgUiTheme.ChoiceColumnX,
+                        RpgUiTheme.ChoiceColumnBottom + size.y * 0.5f);
                     if (choicePanelFill != null)
                         choicePanelFill.rectTransform.sizeDelta = size;
                 }
             }
+            // Grow upward only; keep the column's original side and the
+            // reserved gap above the dialogue, including the five ship choices.
+            float top = RpgUiTheme.ChoiceColumnBottom + ColumnSize(slots).y;
             for (int i = 0; i < choices.Length; i++)
-                ((RectTransform)choices[i].transform).anchoredPosition =
-                    RpgUiTheme.ChoicePosition(i, Mathf.Max(1, Mathf.Max(rows, optionCount)));
+            {
+                var rect = (RectTransform)choices[i].transform;
+                rect.anchoredPosition = new Vector2(RpgUiTheme.ChoiceColumnX,
+                    top - RpgUiTheme.ChoiceColumnPadding - rowHeight * 0.5f - i * (rowHeight + gap));
+                rect.sizeDelta = new Vector2(RpgUiTheme.ChoiceColumnWidth, rowHeight);
+                var label = choiceLabels[i];
+                label.fontSize = label.resizeTextMaxSize = portrait ? 34 : 16;
+                label.resizeTextMinSize = portrait ? 24 : 10;
+            }
             advance.gameObject.SetActive(atRollCall);
             dialogue.rectTransform.sizeDelta = atRollCall
                 ? RpgUiTheme.DialogueTextSize : OnLocationTallTextSize;

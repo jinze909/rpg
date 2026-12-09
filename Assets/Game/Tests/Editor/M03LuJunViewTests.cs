@@ -476,8 +476,7 @@ namespace Rpg.Tests.Editor
             }
             Assert.That(view.Encounter.Stage, Is.EqualTo(M03LuJunStage.ChoosingOpening));
             RevealThroughLastCampPage(view.Pager);
-            for (int choice = 0; choice < 3; choice++)
-                Assert.That(view.GetChoiceButton(choice).gameObject.activeInHierarchy, Is.True);
+            AssertPortraitChoiceTargets(3);
             Assert.That(view.AdvanceButton.gameObject.activeInHierarchy, Is.False);
             Assert.That(view.InformantButton.gameObject.activeInHierarchy, Is.False);
             EchoWellSmokeHost.CaptureOverlayCanvasAt(canvas,
@@ -490,6 +489,54 @@ namespace Rpg.Tests.Editor
                 Assert.That(view.Dialogue.fontSize, Is.EqualTo(18));
                 Assert.That(view.Dialogue.text, Is.EqualTo(lastSource));
                 Assert.That(view.Encounter.Stage, Is.EqualTo(M03LuJunStage.ChoosingOpening));
+                for (int i = 0; i < 3; i++)
+                {
+                    var choice = (RectTransform)view.GetChoiceButton(i).transform;
+                    Assert.That(choice.rect.size, Is.EqualTo(RpgUiTheme.ChoiceSize));
+                    Assert.That(choice.anchoredPosition, Is.EqualTo(RpgUiTheme.ChoicePosition(i, 3)));
+                }
+            }
+
+            view.LayoutForViewportAspect(320f / 800f);
+            var askForShip = view.GetChoiceButton(2);
+            Assert.That(askForShip.IsInteractable(), Is.True);
+            askForShip.onClick.Invoke();
+            Assert.That(view.Encounter.Stage, Is.EqualTo(M03LuJunStage.ChoosingVoyage));
+            Assert.That(view.Encounter.Voyage, Is.Null);
+            RevealThroughLastCampPage(view.Pager);
+            AssertPortraitChoiceTargets(5);
+            Assert.That(view.GetChoiceButton(2).IsInteractable(), Is.False);
+            Assert.That(view.GetChoiceButton(3).IsInteractable(), Is.False);
+            EchoWellSmokeHost.CaptureOverlayCanvasAt(canvas,
+                "m03-roll-call-320x800-voyage-choices-" + language, 320, 800);
+        }
+
+        private void AssertPortraitChoiceTargets(int count)
+        {
+            const float scale = 320f / RpgUiTheme.ReferenceWidth;
+            float previousBottom = RpgUiTheme.LogicalCanvasSize(320f / 800f).y * 0.5f;
+            for (int i = 0; i < count; i++)
+            {
+                var button = view.GetChoiceButton(i);
+                var box = (RectTransform)button.transform;
+                var label = button.GetComponentInChildren<UnityEngine.UI.Text>();
+                float top = box.anchoredPosition.y + box.rect.height * 0.5f;
+                float bottom = box.anchoredPosition.y - box.rect.height * 0.5f;
+                Assert.That(button.gameObject.activeInHierarchy, Is.True);
+                Assert.That(box.rect.height * scale, Is.GreaterThanOrEqualTo(32f));
+                Assert.That(box.anchoredPosition.x, Is.EqualTo(RpgUiTheme.ChoiceColumnX));
+                Assert.That(top, Is.LessThan(previousBottom));
+                Assert.That(bottom, Is.GreaterThan(RpgUiTheme.DialogueBoxPosition.y +
+                    RpgUiTheme.DialogueBoxSize.y * 0.5f));
+                var area = label.rectTransform.rect.size;
+                var layout = label.GetGenerationSettings(area);
+                layout.fontSize = label.resizeTextMinSize;
+                layout.resizeTextForBestFit = false;
+                layout.scaleFactor = 1f;
+                layout.verticalOverflow = VerticalWrapMode.Overflow;
+                Assert.That(new TextGenerator().GetPreferredHeight(label.text, layout),
+                    Is.LessThanOrEqualTo(area.y), "The full label fits above the old tiny font size.");
+                previousBottom = bottom;
             }
         }
 
