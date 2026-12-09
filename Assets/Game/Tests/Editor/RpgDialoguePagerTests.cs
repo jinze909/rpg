@@ -284,6 +284,102 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void PauseCardUsesPortraitSpaceAndKeepsExitConfirmationReadableInEnglish()
+        {
+            AssertPauseCardPortrait(RpgUiLocalization.English, "en");
+        }
+
+        [Test]
+        public void PauseCardUsesPortraitSpaceAndKeepsExitConfirmationReadableInChinese()
+        {
+            AssertPauseCardPortrait(RpgUiLocalization.Chinese, "zh");
+        }
+
+        private void AssertPauseCardPortrait(string language, string suffix)
+        {
+            const BindingFlags instance = BindingFlags.Instance | BindingFlags.NonPublic;
+            var pauseType = typeof(RpgDialogueLog).Assembly.GetType("Rpg.Runtime.RpgStoryPauseView", true);
+            var root = new GameObject("Story pause card portrait test");
+            string previous = RpgUiLocalization.Language;
+            System.IDisposable view = null;
+            int resumed = 0, exited = 0;
+            try
+            {
+                RpgUiLocalization.SetLanguage(language);
+                view = (System.IDisposable)System.Activator.CreateInstance(pauseType, instance, null,
+                    new object[] { root.transform, 16f / 9f, (System.Action)(() => resumed++),
+                        (System.Action)(() => exited++) }, null);
+                var canvas = root.GetComponentInChildren<Canvas>();
+                var layout = pauseType.GetMethod("LayoutForViewportAspect", instance);
+                Button Find(string name) => root.GetComponentsInChildren<Button>(true)
+                    .Single(b => b.name == "Story pause " + name);
+                var buttons = new[] { Find("continue"), Find("audio"), Find("text speed"),
+                    Find("dialogue log"), Find("language"), Find("return") };
+                var card = (RectTransform)buttons[0].transform.parent;
+                var fill = (RectTransform)card.Find("Pause card fill");
+                var heading = (Text)pauseType.GetField("heading", instance).GetValue(view);
+                var detail = (Text)pauseType.GetField("detail", instance).GetValue(view);
+                var wideCard = card.sizeDelta;
+                var wideFill = fill.sizeDelta;
+                var wideButton = ((RectTransform)buttons[0].transform).sizeDelta;
+                var wideHeading = heading.fontSize;
+                var wideDetail = detail.fontSize;
+                void Capture(string stage, int w, int h) => EchoWellSmokeHost.CaptureOverlayCanvasAt(canvas,
+                    "pause-card-" + stage + "-" + suffix, w, h);
+                Capture("320x800-before", 320, 800);
+                layout.Invoke(view, new object[] { 0.4f });
+                Assert.That(fill.sizeDelta, Is.EqualTo(new Vector2(820f, 860f)));
+                Assert.That(card.sizeDelta, Is.EqualTo(fill.sizeDelta + Vector2.one * 4f));
+                Assert.That(heading.fontSize, Is.GreaterThan(wideHeading));
+                Assert.That(detail.fontSize, Is.GreaterThan(wideDetail));
+                float priorBottom = detail.rectTransform.anchoredPosition.y - detail.rectTransform.rect.height / 2f;
+                foreach (var button in buttons)
+                {
+                    var rect = (RectTransform)button.transform;
+                    var label = button.GetComponentInChildren<Text>();
+                    Assert.That(rect.rect.size, Is.EqualTo(new Vector2(700f, 80f)));
+                    Assert.That(rect.anchoredPosition.y + rect.rect.height / 2f, Is.LessThan(priorBottom));
+                    priorBottom = rect.anchoredPosition.y - rect.rect.height / 2f;
+                    Assert.That(priorBottom, Is.GreaterThan(-fill.rect.height / 2f));
+                    Assert.That(label.resizeTextMinSize, Is.EqualTo(32));
+                    Assert.That(label.resizeTextMaxSize, Is.EqualTo(42));
+                    Assert.That(label.preferredWidth, Is.LessThanOrEqualTo(label.rectTransform.rect.width));
+                }
+                for (int i = 0; i < buttons.Length; i++)
+                    Assert.That(buttons[i].FindSelectableOnDown(), Is.SameAs(buttons[(i + 1) % buttons.Length]));
+                Capture("320x800-readable", 320, 800);
+
+                // Invoke the actual return/cancel controls after the opening debounce.
+                pauseType.GetField("openedFrame", instance).SetValue(view, Time.frameCount - 1);
+                buttons[5].onClick.Invoke();
+                Assert.That(buttons[1].gameObject.activeSelf, Is.False);
+                Assert.That(buttons[0].FindSelectableOnDown(), Is.SameAs(buttons[5]));
+                Assert.That(buttons[5].FindSelectableOnDown(), Is.SameAs(buttons[0]));
+                Assert.That(((RectTransform)buttons[5].transform).anchoredPosition.y, Is.EqualTo(40f));
+                Assert.That(exited, Is.Zero);
+                Capture("320x800-confirm", 320, 800);
+                buttons[0].onClick.Invoke();
+                Assert.That(buttons[1].gameObject.activeSelf, Is.True);
+                Assert.That(((RectTransform)buttons[5].transform).anchoredPosition.y, Is.EqualTo(-360f));
+                Assert.That(resumed, Is.Zero);
+                layout.Invoke(view, new object[] { 16f / 9f });
+                Assert.That(card.sizeDelta, Is.EqualTo(wideCard));
+                Assert.That(fill.sizeDelta, Is.EqualTo(wideFill));
+                Assert.That(((RectTransform)buttons[0].transform).sizeDelta, Is.EqualTo(wideButton));
+                Assert.That(heading.fontSize, Is.EqualTo(wideHeading));
+                Assert.That(detail.fontSize, Is.EqualTo(wideDetail));
+                Assert.That(((RectTransform)buttons[5].transform).anchoredPosition.y, Is.EqualTo(-178f));
+                Capture("960x540-restored", 960, 540);
+            }
+            finally
+            {
+                view?.Dispose();
+                RpgUiLocalization.SetLanguage(previous);
+                Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
         public void DialogueLogNeverDropsTextWhenARecordDoesNotFitThePage()
         {
             // This assembly accesses the runtime's internal pause view without
