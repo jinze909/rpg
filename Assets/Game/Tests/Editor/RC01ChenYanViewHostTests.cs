@@ -100,6 +100,82 @@ namespace Rpg.Tests.Editor
             }
         }
 
+        [TestCase("ferry")]
+        [TestCase("arrival")]
+        [TestCase("dispose")]
+        [TestCase("nested")]
+        public void OpeningReservationRejectsStaleOrNestedPublication(string interruption)
+        {
+            var root = new GameObject("RC01 opening reservation");
+            var values = new Dictionary<string, int>();
+            SeedM08RosterCasesAvailable(values);
+            var raw = Reader(values);
+            bool atFerry = true;
+            bool armed = true;
+            bool? nestedResult = null;
+            int writes = 0;
+            RC01ChenYanHost host = null;
+            try
+            {
+                host = new RC01ChenYanHost(root.transform, () => atFerry, key =>
+                {
+                    int value = raw(key);
+                    if (armed && key == RC01ChenYanFacts.ConfirmedKey)
+                    {
+                        armed = false;
+                        switch (interruption)
+                        {
+                            case "ferry": atFerry = false; break;
+                            case "arrival":
+                                values[M05LandingFacts.ArrivalSequenceKey] =
+                                    raw(M05LandingFacts.ArrivalSequenceKey) + 1;
+                                break;
+                            case "dispose": host.Dispose(); break;
+                            case "nested": nestedResult = host.TryOpen(); break;
+                        }
+                    }
+                    return value;
+                }, (key, value) => { writes++; values[key] = value; });
+
+                int originalArrival = raw(M05LandingFacts.ArrivalSequenceKey);
+                bool opened = host.TryOpen();
+                Assert.That(armed, Is.False);
+                Assert.That(writes, Is.Zero);
+                if (interruption == "nested")
+                {
+                    Assert.That(nestedResult, Is.False);
+                    Assert.That(opened, Is.True);
+                    Assert.That(host.ActiveView, Is.Not.Null);
+                    Assert.That(host.ActiveView.Session, Is.SameAs(host.Session));
+                    Assert.That(host.TryOpen(), Is.False);
+                    return;
+                }
+
+                Assert.That(opened, Is.False);
+                Assert.That(host.ActiveView, Is.Null);
+                Assert.That(host.Session, Is.Null);
+                Assert.That(root.GetComponentsInChildren<Canvas>(true), Is.Empty);
+                if (interruption == "dispose")
+                {
+                    Assert.That(host.IsDisposed, Is.True);
+                    Assert.That(host.TryOpen(), Is.False);
+                    return;
+                }
+
+                atFerry = true;
+                values[M05LandingFacts.ArrivalSequenceKey] = originalArrival;
+                Assert.That(host.TryOpen(), Is.True);
+                Assert.That(host.ActiveView, Is.Not.Null);
+                Assert.That(host.ActiveView.Session, Is.SameAs(host.Session));
+                Assert.That(writes, Is.Zero);
+            }
+            finally
+            {
+                host?.Dispose();
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
         [Test]
         public void TornUnconfirmedRosterFactsCannotOpenFreshChenYanCase()
         {
