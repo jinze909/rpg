@@ -41,7 +41,8 @@ namespace Rpg.Runtime
         private float _duration = DefaultDurationSeconds;
         private Vector3 _origin;
 
-        public static RpgLiveCombatItemUseSparkleArcOverhaul Instance => s_instance;
+        public static RpgLiveCombatItemUseSparkleArcOverhaul Instance =>
+            RpgLazyEffectHost.CanCreate ? EnsureRuntimeInstance() : s_instance;
         public bool IsItemEffectActive => _active;
         public float ItemEffectElapsed => _elapsed;
         public ItemVisualKind ActiveKind => _kind;
@@ -51,12 +52,6 @@ namespace Rpg.Runtime
         {
             s_instance = null;
             ReleaseCachedSprites();
-        }
-
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-        private static void BootstrapAfterSceneLoad()
-        {
-            EnsureRuntimeInstance();
         }
 
         public static RpgLiveCombatItemUseSparkleArcOverhaul EnsureRuntimeInstance()

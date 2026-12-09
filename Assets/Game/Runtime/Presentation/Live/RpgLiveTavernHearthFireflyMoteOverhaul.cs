@@ -26,7 +26,18 @@ namespace Rpg.Runtime
         private float _elapsedSeconds;
         private bool _isActive;
 
-        public static RpgLiveTavernHearthFireflyMoteOverhaul Instance => s_instance;
+        public static RpgLiveTavernHearthFireflyMoteOverhaul Instance
+        {
+            get
+            {
+                if (s_instance == null && RpgLazyEffectHost.CanCreate)
+                {
+                    EnsureLiveBootstrap();
+                }
+
+                return s_instance;
+            }
+        }
         public bool IsHearthGlowActive => _isActive;
         public int EmberRendererCount => EmberCount;
         public SpriteRenderer HearthGlowRenderer => _hearthGlowRenderer;
@@ -61,7 +72,6 @@ namespace Rpg.Runtime
             ReleaseCachedSprites();
         }
 
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void EnsureLiveBootstrap()
         {
             if (!Application.isPlaying)

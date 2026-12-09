@@ -39,7 +39,8 @@ namespace Rpg.Runtime
         private float _duration = DefaultDurationSeconds;
         private Vector3 _anchorPosition;
 
-        public static RpgLiveCombatVictoryAndLevelUpBannerOverhaul Instance => s_instance;
+        public static RpgLiveCombatVictoryAndLevelUpBannerOverhaul Instance =>
+            RpgLazyEffectHost.CanCreate ? EnsureRuntimeInstance() : s_instance;
         public bool IsCelebrationActive => _active;
         public float CelebrationElapsed => _elapsed;
 
@@ -48,12 +49,6 @@ namespace Rpg.Runtime
         {
             s_instance = null;
             ReleaseCachedSprites();
-        }
-
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-        private static void BootstrapAfterSceneLoad()
-        {
-            EnsureRuntimeInstance();
         }
 
         public static RpgLiveCombatVictoryAndLevelUpBannerOverhaul EnsureRuntimeInstance()

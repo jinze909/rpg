@@ -67,7 +67,19 @@ namespace Rpg.Runtime
             CachedSprites.Clear();
         }
 
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        public static RpgLiveCharacterEmotionBubbleOverhaul Instance
+        {
+            get
+            {
+                if (activeInstance == null && RpgLazyEffectHost.CanCreate)
+                {
+                    EnsureRuntimeInstance();
+                }
+
+                return activeInstance;
+            }
+        }
+
         private static void EnsureRuntimeInstance()
         {
             if (!Application.isPlaying || activeInstance != null)
@@ -141,8 +153,12 @@ namespace Rpg.Runtime
             int sortingLayerId = 0,
             int sortingOrder = 20)
         {
-            return activeInstance != null && character != null &&
-                activeInstance.SpawnEmote(character, character.position, kind, durationSeconds, DefaultOverheadY, sortingLayerId, sortingOrder);
+            if (character == null)
+                return false;
+
+            var instance = Instance;
+            return instance != null &&
+                instance.SpawnEmote(character, character.position, kind, durationSeconds, DefaultOverheadY, sortingLayerId, sortingOrder);
         }
 
         public static bool ShowEmoteAt(
@@ -152,8 +168,9 @@ namespace Rpg.Runtime
             int sortingLayerId = 0,
             int sortingOrder = 20)
         {
-            return activeInstance != null &&
-                activeInstance.SpawnEmote(null, worldPos, kind, durationSeconds, DefaultOverheadY, sortingLayerId, sortingOrder);
+            var instance = Instance;
+            return instance != null &&
+                instance.SpawnEmote(null, worldPos, kind, durationSeconds, DefaultOverheadY, sortingLayerId, sortingOrder);
         }
 
         public bool SpawnEmote(

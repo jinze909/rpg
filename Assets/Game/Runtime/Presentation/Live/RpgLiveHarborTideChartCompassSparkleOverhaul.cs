@@ -34,7 +34,18 @@ namespace Rpg.Runtime
         private float _elapsedSeconds;
         private bool _isActive;
 
-        public static RpgLiveHarborTideChartCompassSparkleOverhaul Instance => s_instance;
+        public static RpgLiveHarborTideChartCompassSparkleOverhaul Instance
+        {
+            get
+            {
+                if (s_instance == null && RpgLazyEffectHost.CanCreate)
+                {
+                    EnsureLiveBootstrap();
+                }
+
+                return s_instance;
+            }
+        }
         public bool IsWayfinderCompassActive => _isActive;
         public int CardinalGlintCount => GlintCount;
         public SpriteRenderer CompassRoseRenderer => _compassRoseRenderer;
@@ -69,7 +80,6 @@ namespace Rpg.Runtime
             ReleaseCachedSprites();
         }
 
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void EnsureLiveBootstrap()
         {
             if (!Application.isPlaying)

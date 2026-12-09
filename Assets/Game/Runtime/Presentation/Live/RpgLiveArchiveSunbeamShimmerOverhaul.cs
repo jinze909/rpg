@@ -37,7 +37,18 @@ namespace Rpg.Runtime
         private float _shimmerPeriod = DefaultShimmerPeriod;
         private int _sortingOrder = BaseSortingOrder;
 
-        public static RpgLiveArchiveSunbeamShimmerOverhaul Instance => s_instance;
+        public static RpgLiveArchiveSunbeamShimmerOverhaul Instance
+        {
+            get
+            {
+                if (s_instance == null && RpgLazyEffectHost.CanCreate)
+                {
+                    BootstrapLiveInstance();
+                }
+
+                return s_instance;
+            }
+        }
         public bool IsActive => _active;
         public float ShimmerPhase => _shimmerPeriod > 0f ? (_elapsed / _shimmerPeriod) % 1f : 0f;
         public IReadOnlyList<SpriteRenderer> SunbeamRenderers => _sunbeamRenderers;
@@ -50,7 +61,6 @@ namespace Rpg.Runtime
             ReleaseCachedSprites();
         }
 
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void BootstrapLiveInstance()
         {
             if (!Application.isPlaying)

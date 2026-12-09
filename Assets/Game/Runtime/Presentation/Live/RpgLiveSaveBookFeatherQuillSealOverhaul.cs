@@ -36,7 +36,8 @@ namespace Rpg.Runtime
         private float _duration;
         private bool _isPlayingSeal;
 
-        public static RpgLiveSaveBookFeatherQuillSealOverhaul Instance => s_instance;
+        public static RpgLiveSaveBookFeatherQuillSealOverhaul Instance =>
+            RpgLazyEffectHost.CanCreate ? EnsureRuntimeInstance() : s_instance;
         public bool IsPlayingSeal => _isPlayingSeal;
         public SpriteRenderer SealRenderer => _sealRenderer;
         public SpriteRenderer QuillRenderer => _quillRenderer;
@@ -47,17 +48,6 @@ namespace Rpg.Runtime
         {
             s_instance = null;
             ReleaseCachedSprites();
-        }
-
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-        private static void BootstrapAfterSceneLoad()
-        {
-            if (!Application.isPlaying)
-            {
-                return;
-            }
-
-            EnsureRuntimeInstance();
         }
 
         public static RpgLiveSaveBookFeatherQuillSealOverhaul EnsureRuntimeInstance()

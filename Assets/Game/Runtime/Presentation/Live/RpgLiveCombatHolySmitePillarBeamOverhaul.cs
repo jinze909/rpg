@@ -29,7 +29,18 @@ namespace Rpg.Runtime
         private float _durationSeconds = DefaultDurationSeconds;
         private bool _isActive;
 
-        public static RpgLiveCombatHolySmitePillarBeamOverhaul Instance => s_instance;
+        public static RpgLiveCombatHolySmitePillarBeamOverhaul Instance
+        {
+            get
+            {
+                if (s_instance == null && RpgLazyEffectHost.CanCreate)
+                {
+                    EnsureLiveBootstrap();
+                }
+
+                return s_instance;
+            }
+        }
         public bool IsHolySmiteActive => _isActive;
         public int SparkRendererCount => SparkCount;
         public SpriteRenderer PillarBeamRenderer => _pillarBeamRenderer;
@@ -64,7 +75,6 @@ namespace Rpg.Runtime
             ReleaseCachedSprites();
         }
 
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void EnsureLiveBootstrap()
         {
             if (!Application.isPlaying)

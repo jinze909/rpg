@@ -41,7 +41,18 @@ namespace Rpg.Runtime
         private Vector3 _destinationWorld;
         private int _sortingOrder = BaseSortingOrder;
 
-        public static RpgLiveCombatSilverPhantomStepOverhaul Instance => s_instance;
+        public static RpgLiveCombatSilverPhantomStepOverhaul Instance
+        {
+            get
+            {
+                if (s_instance == null && RpgLazyEffectHost.CanCreate)
+                {
+                    BootstrapLiveInstance();
+                }
+
+                return s_instance;
+            }
+        }
         public bool IsActive => _active;
         public float NormalizedProgress => _duration > 0f ? Mathf.Clamp01(_elapsed / _duration) : 0f;
         public IReadOnlyList<SpriteRenderer> AfterimageRenderers => _afterimageRenderers;
@@ -55,7 +66,6 @@ namespace Rpg.Runtime
             ReleaseCachedSprites();
         }
 
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void BootstrapLiveInstance()
         {
             if (!Application.isPlaying)

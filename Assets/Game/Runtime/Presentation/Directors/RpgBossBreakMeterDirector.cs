@@ -51,7 +51,18 @@ namespace Rpg.Runtime
         private float _pollTimer;
         private bool _isActive;
 
-        public static RpgBossBreakMeterDirector Instance => _instance;
+        public static RpgBossBreakMeterDirector Instance
+        {
+            get
+            {
+                if (_instance == null && RpgLazyEffectHost.CanCreate)
+                {
+                    EnsureRuntimeInstance();
+                }
+
+                return _instance;
+            }
+        }
         public Canvas MeterCanvas => _canvas;
         public RectTransform MeterRect => _meterRect;
         public Texture2D IntactShieldTexture => _intactShieldTexture;
@@ -63,7 +74,6 @@ namespace Rpg.Runtime
         public float BreakFlashRemaining => _breakFlashTimer;
         public string StatusLabelText => _statusLabel != null ? _statusLabel.text : string.Empty;
 
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void EnsureRuntimeInstance()
         {
             if (!Application.isPlaying || _instance != null)

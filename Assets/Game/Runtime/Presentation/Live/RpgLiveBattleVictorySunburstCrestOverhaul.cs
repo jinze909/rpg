@@ -28,7 +28,18 @@ namespace Rpg.Runtime
         private float _durationSeconds = DefaultDurationSeconds;
         private bool _isActive;
 
-        public static RpgLiveBattleVictorySunburstCrestOverhaul Instance => s_instance;
+        public static RpgLiveBattleVictorySunburstCrestOverhaul Instance
+        {
+            get
+            {
+                if (s_instance == null && RpgLazyEffectHost.CanCreate)
+                {
+                    EnsureLiveBootstrap();
+                }
+
+                return s_instance;
+            }
+        }
         public bool IsVictorySunburstActive => _isActive;
         public int SparkRendererCount => SparkCount;
         public SpriteRenderer SunburstRenderer => _sunburstRenderer;
@@ -63,7 +74,6 @@ namespace Rpg.Runtime
             ReleaseCachedSprites();
         }
 
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void EnsureLiveBootstrap()
         {
             if (!Application.isPlaying)

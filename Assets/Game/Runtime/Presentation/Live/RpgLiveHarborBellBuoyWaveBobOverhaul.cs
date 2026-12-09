@@ -27,7 +27,18 @@ namespace Rpg.Runtime
         private float _elapsedSeconds;
         private bool _isActive;
 
-        public static RpgLiveHarborBellBuoyWaveBobOverhaul Instance => s_instance;
+        public static RpgLiveHarborBellBuoyWaveBobOverhaul Instance
+        {
+            get
+            {
+                if (s_instance == null && RpgLazyEffectHost.CanCreate)
+                {
+                    EnsureLiveBootstrap();
+                }
+
+                return s_instance;
+            }
+        }
         public bool IsBellBuoyActive => _isActive;
         public int RippleRendererCount => RippleCount;
         public SpriteRenderer BeaconGlowRenderer => _beaconGlowRenderer;
@@ -62,7 +73,6 @@ namespace Rpg.Runtime
             ReleaseCachedSprites();
         }
 
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void EnsureLiveBootstrap()
         {
             if (!Application.isPlaying)

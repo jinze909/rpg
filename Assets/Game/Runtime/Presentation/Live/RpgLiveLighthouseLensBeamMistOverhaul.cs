@@ -39,7 +39,18 @@ namespace Rpg.Runtime
         private float _sweepPeriod = DefaultSweepPeriod;
         private int _sortingOrder = BaseSortingOrder;
 
-        public static RpgLiveLighthouseLensBeamMistOverhaul Instance => s_instance;
+        public static RpgLiveLighthouseLensBeamMistOverhaul Instance
+        {
+            get
+            {
+                if (s_instance == null && RpgLazyEffectHost.CanCreate)
+                {
+                    BootstrapLiveInstance();
+                }
+
+                return s_instance;
+            }
+        }
         public bool IsActive => _active;
         public float SweepPhase => _sweepPeriod > 0f ? (_elapsed / _sweepPeriod) % 1f : 0f;
         public SpriteRenderer LensCoreRenderer => _lensCoreRenderer;
@@ -53,7 +64,6 @@ namespace Rpg.Runtime
             ReleaseCachedSprites();
         }
 
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void BootstrapLiveInstance()
         {
             if (!Application.isPlaying)

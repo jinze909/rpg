@@ -34,7 +34,8 @@ namespace Rpg.Runtime
         private float _breezeTimeSeconds;
         private bool _isFlagActive;
 
-        public static RpgLiveHarborSignalFlagBreezeOverhaul Instance => s_instance;
+        public static RpgLiveHarborSignalFlagBreezeOverhaul Instance =>
+            RpgLazyEffectHost.CanCreate ? EnsureLiveInstance() : s_instance;
         public bool IsFlagActive => _isFlagActive;
         public float BreezeTimeSeconds => _breezeTimeSeconds;
         public Transform MastAnchor => _mastAnchor;
@@ -57,17 +58,6 @@ namespace Rpg.Runtime
         {
             s_instance = null;
             ReleaseCachedSprites();
-        }
-
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-        private static void BootstrapAfterSceneLoad()
-        {
-            if (!Application.isPlaying)
-            {
-                return;
-            }
-
-            EnsureLiveInstance();
         }
 
         public static RpgLiveHarborSignalFlagBreezeOverhaul EnsureLiveInstance()

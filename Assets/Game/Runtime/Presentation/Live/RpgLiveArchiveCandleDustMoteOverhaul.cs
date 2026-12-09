@@ -35,7 +35,8 @@ namespace Rpg.Runtime
         private float _candleTimeSeconds;
         private bool _isCandleActive;
 
-        public static RpgLiveArchiveCandleDustMoteOverhaul Instance => s_instance;
+        public static RpgLiveArchiveCandleDustMoteOverhaul Instance =>
+            RpgLazyEffectHost.CanCreate ? EnsureLiveInstance() : s_instance;
         public bool IsCandleActive => _isCandleActive;
         public float CandleTimeSeconds => _candleTimeSeconds;
         public SpriteRenderer FlameRenderer => _flameRenderer;
@@ -57,17 +58,6 @@ namespace Rpg.Runtime
         {
             s_instance = null;
             ReleaseCachedSprites();
-        }
-
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-        private static void BootstrapAfterSceneLoad()
-        {
-            if (!Application.isPlaying)
-            {
-                return;
-            }
-
-            EnsureLiveInstance();
         }
 
         public static RpgLiveArchiveCandleDustMoteOverhaul EnsureLiveInstance()

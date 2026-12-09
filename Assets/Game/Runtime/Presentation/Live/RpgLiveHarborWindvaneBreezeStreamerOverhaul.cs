@@ -28,7 +28,18 @@ namespace Rpg.Runtime
         private float _elapsedSeconds;
         private bool _isActive;
 
-        public static RpgLiveHarborWindvaneBreezeStreamerOverhaul Instance => s_instance;
+        public static RpgLiveHarborWindvaneBreezeStreamerOverhaul Instance
+        {
+            get
+            {
+                if (s_instance == null && RpgLazyEffectHost.CanCreate)
+                {
+                    EnsureLiveBootstrap();
+                }
+
+                return s_instance;
+            }
+        }
         public bool IsWindStreamerActive => _isActive;
         public int RibbonRendererCount => RibbonCount;
         public SpriteRenderer PennantRenderer => _pennantRenderer;
@@ -63,7 +74,6 @@ namespace Rpg.Runtime
             ReleaseCachedSprites();
         }
 
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void EnsureLiveBootstrap()
         {
             if (!Application.isPlaying)

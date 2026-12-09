@@ -57,7 +57,18 @@ namespace Rpg.Runtime
         private float _ruleUnfurlRatio;
         private bool _isShowing;
 
-        public static RpgChapterTitleCardDirector Instance => _instance;
+        public static RpgChapterTitleCardDirector Instance
+        {
+            get
+            {
+                if (_instance == null && RpgLazyEffectHost.CanCreate)
+                {
+                    EnsureRuntimeInstance();
+                }
+
+                return _instance;
+            }
+        }
         public Canvas CardCanvas => _canvas;
         public RectTransform CardRect => _cardRect;
         public Texture2D SealTexture => _sealTexture;
@@ -67,7 +78,6 @@ namespace Rpg.Runtime
         public string ActLabelText => _actLabel != null ? _actLabel.text : string.Empty;
         public string TitleLabelText => _titleLabel != null ? _titleLabel.text : string.Empty;
 
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void EnsureRuntimeInstance()
         {
             if (!Application.isPlaying || _instance != null)

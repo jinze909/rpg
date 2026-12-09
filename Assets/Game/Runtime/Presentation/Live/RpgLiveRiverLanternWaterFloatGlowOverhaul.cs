@@ -33,7 +33,8 @@ namespace Rpg.Runtime
         private float _elapsed;
         private bool _isActive;
 
-        public static RpgLiveRiverLanternWaterFloatGlowOverhaul Instance => s_instance;
+        public static RpgLiveRiverLanternWaterFloatGlowOverhaul Instance =>
+            RpgLazyEffectHost.CanCreate ? EnsureRuntimeInstance() : s_instance;
         public bool IsLanternsActive => _isActive;
         public int LanternRendererCount => _lanternRenderers.Length;
 
@@ -42,17 +43,6 @@ namespace Rpg.Runtime
         {
             s_instance = null;
             ReleaseCachedSprites();
-        }
-
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-        private static void BootstrapAfterSceneLoad()
-        {
-            if (!Application.isPlaying)
-            {
-                return;
-            }
-
-            EnsureRuntimeInstance();
         }
 
         public static RpgLiveRiverLanternWaterFloatGlowOverhaul EnsureRuntimeInstance()

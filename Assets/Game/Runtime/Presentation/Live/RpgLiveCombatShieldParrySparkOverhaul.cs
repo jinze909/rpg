@@ -39,7 +39,8 @@ namespace Rpg.Runtime
         private float _duration = DefaultDurationSeconds;
         private Vector3 _origin;
 
-        public static RpgLiveCombatShieldParrySparkOverhaul Instance => s_instance;
+        public static RpgLiveCombatShieldParrySparkOverhaul Instance =>
+            RpgLazyEffectHost.CanCreate ? EnsureRuntimeInstance() : s_instance;
         public bool IsGuardActive => _active;
         public float GuardElapsed => _elapsed;
 
@@ -48,12 +49,6 @@ namespace Rpg.Runtime
         {
             s_instance = null;
             ReleaseCachedSprites();
-        }
-
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-        private static void BootstrapAfterSceneLoad()
-        {
-            EnsureRuntimeInstance();
         }
 
         public static RpgLiveCombatShieldParrySparkOverhaul EnsureRuntimeInstance()

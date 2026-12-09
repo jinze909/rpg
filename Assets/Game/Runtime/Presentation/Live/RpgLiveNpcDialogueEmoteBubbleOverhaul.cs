@@ -40,7 +40,8 @@ namespace Rpg.Runtime
         private float _duration;
         private bool _isPlayingEmote;
 
-        public static RpgLiveNpcDialogueEmoteBubbleOverhaul Instance => s_instance;
+        public static RpgLiveNpcDialogueEmoteBubbleOverhaul Instance =>
+            RpgLazyEffectHost.CanCreate ? EnsureRuntimeInstance() : s_instance;
         public bool IsPlayingEmote => _isPlayingEmote;
         public EmoteKind ActiveKind => _activeKind;
         public SpriteRenderer BubbleRenderer => _bubbleRenderer;
@@ -51,17 +52,6 @@ namespace Rpg.Runtime
         {
             s_instance = null;
             ReleaseCachedSprites();
-        }
-
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-        private static void BootstrapAfterSceneLoad()
-        {
-            if (!Application.isPlaying)
-            {
-                return;
-            }
-
-            EnsureRuntimeInstance();
         }
 
         public static RpgLiveNpcDialogueEmoteBubbleOverhaul EnsureRuntimeInstance()

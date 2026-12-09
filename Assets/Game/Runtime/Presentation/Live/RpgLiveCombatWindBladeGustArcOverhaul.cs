@@ -31,7 +31,18 @@ namespace Rpg.Runtime
         private float _durationSeconds = DefaultDurationSeconds;
         private bool _isActive;
 
-        public static RpgLiveCombatWindBladeGustArcOverhaul Instance => s_instance;
+        public static RpgLiveCombatWindBladeGustArcOverhaul Instance
+        {
+            get
+            {
+                if (s_instance == null && RpgLazyEffectHost.CanCreate)
+                {
+                    EnsureLiveBootstrap();
+                }
+
+                return s_instance;
+            }
+        }
         public bool IsWindBladeActive => _isActive;
         public int StreakRendererCount => StreakCount;
         public SpriteRenderer CrescentRenderer => _crescentRenderer;
@@ -66,7 +77,6 @@ namespace Rpg.Runtime
             ReleaseCachedSprites();
         }
 
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void EnsureLiveBootstrap()
         {
             if (!Application.isPlaying)

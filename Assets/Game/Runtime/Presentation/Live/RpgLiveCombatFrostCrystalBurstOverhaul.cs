@@ -30,7 +30,18 @@ namespace Rpg.Runtime
         private float _durationSeconds = DefaultDurationSeconds;
         private bool _isActive;
 
-        public static RpgLiveCombatFrostCrystalBurstOverhaul Instance => s_instance;
+        public static RpgLiveCombatFrostCrystalBurstOverhaul Instance
+        {
+            get
+            {
+                if (s_instance == null && RpgLazyEffectHost.CanCreate)
+                {
+                    EnsureLiveBootstrap();
+                }
+
+                return s_instance;
+            }
+        }
         public bool IsFrostBurstActive => _isActive;
         public int ShardRendererCount => ShardCount;
         public SpriteRenderer FrostRingRenderer => _frostRingRenderer;
@@ -65,7 +76,6 @@ namespace Rpg.Runtime
             ReleaseCachedSprites();
         }
 
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void EnsureLiveBootstrap()
         {
             if (!Application.isPlaying)

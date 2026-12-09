@@ -36,7 +36,18 @@ namespace Rpg.Runtime
         private float _elapsedTime;
         private float _effectDuration = DefaultEffectDuration;
 
-        public static RpgLiveCombatVenomBubbleMistOverhaul Instance => s_instance;
+        public static RpgLiveCombatVenomBubbleMistOverhaul Instance
+        {
+            get
+            {
+                if (s_instance == null && RpgLazyEffectHost.CanCreate)
+                {
+                    EnsureRuntimeInstance();
+                }
+
+                return s_instance;
+            }
+        }
 
         public bool IsEffectActive => _isEffectActive;
         public SpriteRenderer MistRingRenderer => _mistRingRenderer;
@@ -61,7 +72,6 @@ namespace Rpg.Runtime
             ReleaseCachedSprites();
         }
 
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void EnsureRuntimeInstance()
         {
             if (!Application.isPlaying)

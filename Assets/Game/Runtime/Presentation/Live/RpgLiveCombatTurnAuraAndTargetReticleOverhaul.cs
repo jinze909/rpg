@@ -47,7 +47,19 @@ namespace Rpg.Runtime
             cachedReticleSprite = null;
         }
 
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        public static RpgLiveCombatTurnAuraAndTargetReticleOverhaul Instance
+        {
+            get
+            {
+                if (activeInstance == null && RpgLazyEffectHost.CanCreate)
+                {
+                    EnsureRuntimeInstance();
+                }
+
+                return activeInstance;
+            }
+        }
+
         private static void EnsureRuntimeInstance()
         {
             if (activeInstance != null)
@@ -60,14 +72,17 @@ namespace Rpg.Runtime
 
         public static void SetActiveTurnActor(Transform actorTransform)
         {
-            if (activeInstance != null)
-                activeInstance.BindActiveTurnActor(actorTransform);
+            // Clearing (null) never creates the host; binding a real actor does.
+            var instance = actorTransform != null ? Instance : activeInstance;
+            if (instance != null)
+                instance.BindActiveTurnActor(actorTransform);
         }
 
         public static void SetSelectedTarget(Transform targetTransform, RpgLiveTargetReticleTone tone = RpgLiveTargetReticleTone.HostileAmberCrimson)
         {
-            if (activeInstance != null)
-                activeInstance.BindSelectedTarget(targetTransform, tone);
+            var instance = targetTransform != null ? Instance : activeInstance;
+            if (instance != null)
+                instance.BindSelectedTarget(targetTransform, tone);
         }
 
         public static void ClearCombatIndicators()

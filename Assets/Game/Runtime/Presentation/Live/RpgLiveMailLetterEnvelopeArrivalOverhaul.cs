@@ -30,7 +30,8 @@ namespace Rpg.Runtime
         private float _duration;
         private bool _isPlayingArrival;
 
-        public static RpgLiveMailLetterEnvelopeArrivalOverhaul Instance => s_instance;
+        public static RpgLiveMailLetterEnvelopeArrivalOverhaul Instance =>
+            RpgLazyEffectHost.CanCreate ? EnsureRuntimeInstance() : s_instance;
         public bool IsPlayingArrival => _isPlayingArrival;
         public SpriteRenderer EnvelopeRenderer => _envelopeRenderer;
         public int GlintRendererCount => _glintRenderers.Length;
@@ -40,17 +41,6 @@ namespace Rpg.Runtime
         {
             s_instance = null;
             ReleaseCachedSprites();
-        }
-
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-        private static void BootstrapAfterSceneLoad()
-        {
-            if (!Application.isPlaying)
-            {
-                return;
-            }
-
-            EnsureRuntimeInstance();
         }
 
         public static RpgLiveMailLetterEnvelopeArrivalOverhaul EnsureRuntimeInstance()

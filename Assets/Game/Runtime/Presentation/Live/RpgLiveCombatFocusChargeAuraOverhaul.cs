@@ -30,7 +30,8 @@ namespace Rpg.Runtime
         private float _duration;
         private bool _isCharging;
 
-        public static RpgLiveCombatFocusChargeAuraOverhaul Instance => s_instance;
+        public static RpgLiveCombatFocusChargeAuraOverhaul Instance =>
+            RpgLazyEffectHost.CanCreate ? EnsureRuntimeInstance() : s_instance;
         public bool IsCharging => _isCharging;
         public SpriteRenderer RingRenderer => _ringRenderer;
         public int WispRendererCount => _wispRenderers.Length;
@@ -40,17 +41,6 @@ namespace Rpg.Runtime
         {
             s_instance = null;
             ReleaseCachedSprites();
-        }
-
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-        private static void BootstrapAfterSceneLoad()
-        {
-            if (!Application.isPlaying)
-            {
-                return;
-            }
-
-            EnsureRuntimeInstance();
         }
 
         public static RpgLiveCombatFocusChargeAuraOverhaul EnsureRuntimeInstance()

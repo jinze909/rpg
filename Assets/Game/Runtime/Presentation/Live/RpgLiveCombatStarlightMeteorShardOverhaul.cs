@@ -33,7 +33,8 @@ namespace Rpg.Runtime
         private float _activeDurationSeconds;
         private bool _isEffectActive;
 
-        public static RpgLiveCombatStarlightMeteorShardOverhaul Instance => s_instance;
+        public static RpgLiveCombatStarlightMeteorShardOverhaul Instance =>
+            RpgLazyEffectHost.CanCreate ? EnsureLiveInstance() : s_instance;
         public bool IsEffectActive => _isEffectActive;
         public float ElapsedSeconds => _elapsedSeconds;
         public float ActiveDurationSeconds => _activeDurationSeconds;
@@ -56,17 +57,6 @@ namespace Rpg.Runtime
         {
             s_instance = null;
             ReleaseCachedSprites();
-        }
-
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-        private static void BootstrapAfterSceneLoad()
-        {
-            if (!Application.isPlaying)
-            {
-                return;
-            }
-
-            EnsureLiveInstance();
         }
 
         public static RpgLiveCombatStarlightMeteorShardOverhaul EnsureLiveInstance()

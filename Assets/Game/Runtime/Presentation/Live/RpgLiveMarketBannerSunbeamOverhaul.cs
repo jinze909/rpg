@@ -33,7 +33,18 @@ namespace Rpg.Runtime
         private Vector3 _originWorld;
         private float _elapsedTime;
 
-        public static RpgLiveMarketBannerSunbeamOverhaul Instance => s_instance;
+        public static RpgLiveMarketBannerSunbeamOverhaul Instance
+        {
+            get
+            {
+                if (s_instance == null && RpgLazyEffectHost.CanCreate)
+                {
+                    EnsureRuntimeInstance();
+                }
+
+                return s_instance;
+            }
+        }
 
         public bool IsSunbeamActive => _isSunbeamActive;
         public SpriteRenderer SunbeamShaftRenderer => _sunbeamShaftRenderer;
@@ -57,7 +68,6 @@ namespace Rpg.Runtime
             ReleaseCachedSprites();
         }
 
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void EnsureRuntimeInstance()
         {
             if (!Application.isPlaying)

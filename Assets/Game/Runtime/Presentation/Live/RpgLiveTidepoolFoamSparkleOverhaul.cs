@@ -37,7 +37,18 @@ namespace Rpg.Runtime
         private Vector3 _originWorld;
         private float _elapsedTime;
 
-        public static RpgLiveTidepoolFoamSparkleOverhaul Instance => s_instance;
+        public static RpgLiveTidepoolFoamSparkleOverhaul Instance
+        {
+            get
+            {
+                if (s_instance == null && RpgLazyEffectHost.CanCreate)
+                {
+                    EnsureRuntimeInstance();
+                }
+
+                return s_instance;
+            }
+        }
 
         public bool IsTidepoolActive => _isTidepoolActive;
         public int FoamRendererCount => FoamCount;
@@ -71,7 +82,6 @@ namespace Rpg.Runtime
             ReleaseCachedSprites();
         }
 
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void EnsureRuntimeInstance()
         {
             if (!Application.isPlaying)

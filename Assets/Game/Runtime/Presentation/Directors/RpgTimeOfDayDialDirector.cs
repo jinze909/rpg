@@ -58,7 +58,18 @@ namespace Rpg.Runtime
         private bool _hasInitializedPhase;
         private bool _isVisible;
 
-        public static RpgTimeOfDayDialDirector Instance => _instance;
+        public static RpgTimeOfDayDialDirector Instance
+        {
+            get
+            {
+                if (_instance == null && RpgLazyEffectHost.CanCreate)
+                {
+                    EnsureRuntimeInstance();
+                }
+
+                return _instance;
+            }
+        }
         public Canvas DialCanvas => _canvas;
         public RectTransform DialRect => _dialRect;
         public Texture2D CurrentPhaseIcon => _iconImage != null ? _iconImage.texture as Texture2D : null;
@@ -69,7 +80,6 @@ namespace Rpg.Runtime
         public string ClockLabelText => _clockLabel != null ? _clockLabel.text : string.Empty;
         public int CachedIconCount => _phaseIcons.Count;
 
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void EnsureRuntimeInstance()
         {
             if (!Application.isPlaying || _instance != null)

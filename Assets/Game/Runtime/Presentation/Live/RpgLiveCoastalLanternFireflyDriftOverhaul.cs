@@ -32,7 +32,8 @@ namespace Rpg.Runtime
         private float _elapsed;
         private bool _isActive;
 
-        public static RpgLiveCoastalLanternFireflyDriftOverhaul Instance => s_instance;
+        public static RpgLiveCoastalLanternFireflyDriftOverhaul Instance =>
+            RpgLazyEffectHost.CanCreate ? EnsureRuntimeInstance() : s_instance;
         public bool IsFirefliesActive => _isActive;
         public int FireflyRendererCount => _fireflyRenderers.Length;
 
@@ -41,17 +42,6 @@ namespace Rpg.Runtime
         {
             s_instance = null;
             ReleaseCachedSprites();
-        }
-
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-        private static void BootstrapAfterSceneLoad()
-        {
-            if (!Application.isPlaying)
-            {
-                return;
-            }
-
-            EnsureRuntimeInstance();
         }
 
         public static RpgLiveCoastalLanternFireflyDriftOverhaul EnsureRuntimeInstance()

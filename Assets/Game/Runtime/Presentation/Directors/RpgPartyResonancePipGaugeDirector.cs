@@ -49,7 +49,18 @@ namespace Rpg.Runtime
         private bool _hasInitialized;
         private bool _isVisible;
 
-        public static RpgPartyResonancePipGaugeDirector Instance => _instance;
+        public static RpgPartyResonancePipGaugeDirector Instance
+        {
+            get
+            {
+                if (_instance == null && RpgLazyEffectHost.CanCreate)
+                {
+                    EnsureRuntimeInstance();
+                }
+
+                return _instance;
+            }
+        }
         public Canvas GaugeCanvas => _canvas;
         public RectTransform GaugeRect => _gaugeRect;
         public Texture2D EmptyPipTexture => _emptyPipTexture;
@@ -62,7 +73,6 @@ namespace Rpg.Runtime
         public float ChangePulseRatio => PulseDuration > 0f ? Mathf.Clamp01(_pulseRemaining / PulseDuration) : 0f;
         public string CaptionLabelText => _captionLabel != null ? _captionLabel.text : string.Empty;
 
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void EnsureRuntimeInstance()
         {
             if (!Application.isPlaying || _instance != null)

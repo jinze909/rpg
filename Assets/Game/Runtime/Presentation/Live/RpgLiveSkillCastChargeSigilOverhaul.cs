@@ -51,7 +51,19 @@ namespace Rpg.Runtime
             cachedMoteSprite = null;
         }
 
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        public static RpgLiveSkillCastChargeSigilOverhaul Instance
+        {
+            get
+            {
+                if (activeInstance == null && RpgLazyEffectHost.CanCreate)
+                {
+                    EnsureRuntimeInstance();
+                }
+
+                return activeInstance;
+            }
+        }
+
         private static void EnsureRuntimeInstance()
         {
             if (!Application.isPlaying || activeInstance != null)
@@ -67,10 +79,11 @@ namespace Rpg.Runtime
             RpgLiveCastSigilElement element = RpgLiveCastSigilElement.AzureArcane,
             float castDuration = DefaultCastDurationSeconds)
         {
-            if (activeInstance == null)
+            var instance = Instance;
+            if (instance == null)
                 return false;
 
-            return activeInstance.StartCastCharge(casterTransform, element, castDuration);
+            return instance.StartCastCharge(casterTransform, element, castDuration);
         }
 
         public static void ReleaseCachedSprites()

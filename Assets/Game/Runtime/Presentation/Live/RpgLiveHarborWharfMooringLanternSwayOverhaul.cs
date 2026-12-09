@@ -31,7 +31,8 @@ namespace Rpg.Runtime
         private float _swayPhaseSeconds;
         private bool _isLanternActive;
 
-        public static RpgLiveHarborWharfMooringLanternSwayOverhaul Instance => s_instance;
+        public static RpgLiveHarborWharfMooringLanternSwayOverhaul Instance =>
+            RpgLazyEffectHost.CanCreate ? EnsureLiveInstance() : s_instance;
         public bool IsLanternActive => _isLanternActive;
         public float SwayPhaseSeconds => _swayPhaseSeconds;
         public SpriteRenderer LanternRenderer => _lanternRenderer;
@@ -53,17 +54,6 @@ namespace Rpg.Runtime
         {
             s_instance = null;
             ReleaseCachedSprites();
-        }
-
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-        private static void BootstrapAfterSceneLoad()
-        {
-            if (!Application.isPlaying)
-            {
-                return;
-            }
-
-            EnsureLiveInstance();
         }
 
         public static RpgLiveHarborWharfMooringLanternSwayOverhaul EnsureLiveInstance()

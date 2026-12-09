@@ -43,7 +43,8 @@ namespace Rpg.Runtime
 
         private readonly List<ActiveAilmentSlot> _slots = new List<ActiveAilmentSlot>(MaxActiveTargets);
 
-        public static RpgLiveCombatStatusAilmentAuraOverhaul Instance => s_instance;
+        public static RpgLiveCombatStatusAilmentAuraOverhaul Instance =>
+            RpgLazyEffectHost.CanCreate ? EnsureRuntimeInstance() : s_instance;
         public int ActiveAilmentCount => _slots.Count;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -51,12 +52,6 @@ namespace Rpg.Runtime
         {
             s_instance = null;
             ReleaseCachedSprites();
-        }
-
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-        private static void BootstrapAfterSceneLoad()
-        {
-            EnsureRuntimeInstance();
         }
 
         public static RpgLiveCombatStatusAilmentAuraOverhaul EnsureRuntimeInstance()

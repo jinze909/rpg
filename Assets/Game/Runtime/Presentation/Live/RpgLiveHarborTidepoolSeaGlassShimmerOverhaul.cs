@@ -48,7 +48,8 @@ namespace Rpg.Runtime
         private float _shimmerTimeSeconds;
         private bool _isShimmerActive;
 
-        public static RpgLiveHarborTidepoolSeaGlassShimmerOverhaul Instance => s_instance;
+        public static RpgLiveHarborTidepoolSeaGlassShimmerOverhaul Instance =>
+            RpgLazyEffectHost.CanCreate ? EnsureLiveInstance() : s_instance;
         public bool IsShimmerActive => _isShimmerActive;
         public float ShimmerTimeSeconds => _shimmerTimeSeconds;
         public Transform TidepoolAnchor => _tidepoolAnchor;
@@ -70,17 +71,6 @@ namespace Rpg.Runtime
         {
             s_instance = null;
             ReleaseCachedSprites();
-        }
-
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-        private static void BootstrapAfterSceneLoad()
-        {
-            if (!Application.isPlaying)
-            {
-                return;
-            }
-
-            EnsureLiveInstance();
         }
 
         public static RpgLiveHarborTidepoolSeaGlassShimmerOverhaul EnsureLiveInstance()

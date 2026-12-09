@@ -41,7 +41,18 @@ namespace Rpg.Runtime
         private float _elapsedTime;
         private float _windDriftX = 0.1875f;
 
-        public static RpgLiveCampfireEmberSmokeOverhaul Instance => s_instance;
+        public static RpgLiveCampfireEmberSmokeOverhaul Instance
+        {
+            get
+            {
+                if (s_instance == null && RpgLazyEffectHost.CanCreate)
+                {
+                    EnsureRuntimeInstance();
+                }
+
+                return s_instance;
+            }
+        }
 
         public bool IsCampfireActive => _isCampfireActive;
         public int EmberRendererCount => EmberCount;
@@ -80,7 +91,6 @@ namespace Rpg.Runtime
             ReleaseCachedSprites();
         }
 
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void EnsureRuntimeInstance()
         {
             if (!Application.isPlaying)

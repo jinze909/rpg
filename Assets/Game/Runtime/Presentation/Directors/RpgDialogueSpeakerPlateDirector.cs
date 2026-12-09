@@ -56,7 +56,18 @@ namespace Rpg.Runtime
         private float _visibilityProgress;
         private bool _isShowing;
 
-        public static RpgDialogueSpeakerPlateDirector Instance => _instance;
+        public static RpgDialogueSpeakerPlateDirector Instance
+        {
+            get
+            {
+                if (_instance == null && RpgLazyEffectHost.CanCreate)
+                {
+                    EnsureRuntimeInstance();
+                }
+
+                return _instance;
+            }
+        }
         public Canvas PlateCanvas => _canvas;
         public RectTransform PlateRect => _plateRect;
         public bool IsPlateVisible => _canvasRoot != null && _canvasRoot.activeSelf && _visibilityProgress > 0.001f;
@@ -65,7 +76,6 @@ namespace Rpg.Runtime
         public string RoleLabelText => _roleText != null ? _roleText.text : string.Empty;
         public int CachedTextureCount => _crestTextures.Count;
 
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void EnsureRuntimeInstance()
         {
             if (!Application.isPlaying || _instance != null)

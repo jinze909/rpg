@@ -34,7 +34,8 @@ namespace Rpg.Runtime
         private float _burnTimeSeconds;
         private bool _isBrazierActive;
 
-        public static RpgLiveMineCampBrazierEmberGlowOverhaul Instance => s_instance;
+        public static RpgLiveMineCampBrazierEmberGlowOverhaul Instance =>
+            RpgLazyEffectHost.CanCreate ? EnsureLiveInstance() : s_instance;
         public bool IsBrazierActive => _isBrazierActive;
         public float BurnTimeSeconds => _burnTimeSeconds;
         public SpriteRenderer CoalBedRenderer => _coalBedRenderer;
@@ -56,17 +57,6 @@ namespace Rpg.Runtime
         {
             s_instance = null;
             ReleaseCachedSprites();
-        }
-
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-        private static void BootstrapAfterSceneLoad()
-        {
-            if (!Application.isPlaying)
-            {
-                return;
-            }
-
-            EnsureLiveInstance();
         }
 
         public static RpgLiveMineCampBrazierEmberGlowOverhaul EnsureLiveInstance()

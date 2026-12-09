@@ -28,7 +28,18 @@ namespace Rpg.Runtime
         private float _elapsedSeconds;
         private bool _isActive;
 
-        public static RpgLiveMeadowButterflyFlutterPairOverhaul Instance => s_instance;
+        public static RpgLiveMeadowButterflyFlutterPairOverhaul Instance
+        {
+            get
+            {
+                if (s_instance == null && RpgLazyEffectHost.CanCreate)
+                {
+                    EnsureLiveBootstrap();
+                }
+
+                return s_instance;
+            }
+        }
         public bool IsMeadowButterfliesActive => _isActive;
         public int ButterflyRendererCount => ButterflyCount;
         public int PollenRendererCount => PollenCount;
@@ -86,7 +97,6 @@ namespace Rpg.Runtime
             ReleaseCachedSprites();
         }
 
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void EnsureLiveBootstrap()
         {
             if (!Application.isPlaying)

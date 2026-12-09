@@ -29,7 +29,18 @@ namespace Rpg.Runtime
         private float _durationSeconds = DefaultDurationSeconds;
         private bool _isActive;
 
-        public static RpgLiveCombatFireballEmberBurstOverhaul Instance => s_instance;
+        public static RpgLiveCombatFireballEmberBurstOverhaul Instance
+        {
+            get
+            {
+                if (s_instance == null && RpgLazyEffectHost.CanCreate)
+                {
+                    EnsureLiveBootstrap();
+                }
+
+                return s_instance;
+            }
+        }
         public bool IsFireballBurstActive => _isActive;
         public int EmberRendererCount => EmberCount;
         public SpriteRenderer CoreBurstRenderer => _coreBurstRenderer;
@@ -64,7 +75,6 @@ namespace Rpg.Runtime
             ReleaseCachedSprites();
         }
 
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void EnsureLiveBootstrap()
         {
             if (!Application.isPlaying)

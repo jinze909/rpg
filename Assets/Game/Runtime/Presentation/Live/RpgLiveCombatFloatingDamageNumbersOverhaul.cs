@@ -72,7 +72,19 @@ namespace Rpg.Runtime
             activeInstance = null;
         }
 
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        public static RpgLiveCombatFloatingDamageNumbersOverhaul Instance
+        {
+            get
+            {
+                if (activeInstance == null && RpgLazyEffectHost.CanCreate)
+                {
+                    EnsureRuntimeInstance();
+                }
+
+                return activeInstance;
+            }
+        }
+
         private static void EnsureRuntimeInstance()
         {
             if (activeInstance != null)
@@ -85,10 +97,11 @@ namespace Rpg.Runtime
 
         public static bool EmitDamage(Vector3 worldPosition, int amount, bool isCritical = false)
         {
-            if (activeInstance == null)
+            var instance = Instance;
+            if (instance == null)
                 return false;
 
-            return activeInstance.SpawnNumber(
+            return instance.SpawnNumber(
                 worldPosition,
                 amount,
                 isCritical ? RpgLiveCombatNumberKind.CriticalDamage : RpgLiveCombatNumberKind.Damage);
@@ -96,10 +109,11 @@ namespace Rpg.Runtime
 
         public static bool EmitHeal(Vector3 worldPosition, int amount)
         {
-            if (activeInstance == null)
+            var instance = Instance;
+            if (instance == null)
                 return false;
 
-            return activeInstance.SpawnNumber(worldPosition, amount, RpgLiveCombatNumberKind.Heal);
+            return instance.SpawnNumber(worldPosition, amount, RpgLiveCombatNumberKind.Heal);
         }
 
         private void Awake()

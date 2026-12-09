@@ -33,7 +33,8 @@ namespace Rpg.Runtime
         private float _nightIntensity;
         private float _elapsed;
 
-        public static RpgLiveNightHarborStarlightShimmerOverhaul Instance => s_instance;
+        public static RpgLiveNightHarborStarlightShimmerOverhaul Instance =>
+            RpgLazyEffectHost.CanCreate ? EnsureRuntimeInstance() : s_instance;
         public float NightIntensity => _nightIntensity;
         public int PooledStarCount => _starRenderers != null ? _starRenderers.Length : 0;
         public int PooledMoonbarCount => _moonbarRenderers != null ? _moonbarRenderers.Length : 0;
@@ -43,12 +44,6 @@ namespace Rpg.Runtime
         {
             s_instance = null;
             ReleaseCachedSprites();
-        }
-
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-        private static void BootstrapAfterSceneLoad()
-        {
-            EnsureRuntimeInstance();
         }
 
         public static RpgLiveNightHarborStarlightShimmerOverhaul EnsureRuntimeInstance()

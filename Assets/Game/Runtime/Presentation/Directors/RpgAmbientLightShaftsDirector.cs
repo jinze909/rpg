@@ -54,7 +54,18 @@ namespace Rpg.Runtime
         private bool _isActive;
         private bool _isFadingOut;
 
-        public static RpgAmbientLightShaftsDirector Instance => _instance;
+        public static RpgAmbientLightShaftsDirector Instance
+        {
+            get
+            {
+                if (_instance == null && RpgLazyEffectHost.CanCreate)
+                {
+                    EnsureRuntimeInstance();
+                }
+
+                return _instance;
+            }
+        }
         public Canvas ShaftsCanvas => _canvas;
         public Texture2D BeamTexture => _beamTexture;
         public Texture2D MoteTexture => _moteTexture;
@@ -77,7 +88,6 @@ namespace Rpg.Runtime
             return _moteRects[index].anchoredPosition;
         }
 
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void EnsureRuntimeInstance()
         {
             if (!Application.isPlaying || _instance != null)

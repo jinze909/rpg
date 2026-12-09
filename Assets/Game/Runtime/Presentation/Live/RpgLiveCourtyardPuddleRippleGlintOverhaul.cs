@@ -38,7 +38,8 @@ namespace Rpg.Runtime
         private float _rippleTimeSeconds;
         private bool _isPuddleActive;
 
-        public static RpgLiveCourtyardPuddleRippleGlintOverhaul Instance => s_instance;
+        public static RpgLiveCourtyardPuddleRippleGlintOverhaul Instance =>
+            RpgLazyEffectHost.CanCreate ? EnsureLiveInstance() : s_instance;
         public bool IsPuddleActive => _isPuddleActive;
         public float RippleTimeSeconds => _rippleTimeSeconds;
         public SpriteRenderer ReflectionRenderer => _reflectionRenderer;
@@ -59,17 +60,6 @@ namespace Rpg.Runtime
         {
             s_instance = null;
             ReleaseCachedSprites();
-        }
-
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-        private static void BootstrapAfterSceneLoad()
-        {
-            if (!Application.isPlaying)
-            {
-                return;
-            }
-
-            EnsureLiveInstance();
         }
 
         public static RpgLiveCourtyardPuddleRippleGlintOverhaul EnsureLiveInstance()

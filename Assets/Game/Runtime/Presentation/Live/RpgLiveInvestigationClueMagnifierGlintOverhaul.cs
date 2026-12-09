@@ -31,7 +31,8 @@ namespace Rpg.Runtime
         private float _duration;
         private bool _isDiscovering;
 
-        public static RpgLiveInvestigationClueMagnifierGlintOverhaul Instance => s_instance;
+        public static RpgLiveInvestigationClueMagnifierGlintOverhaul Instance =>
+            RpgLazyEffectHost.CanCreate ? EnsureRuntimeInstance() : s_instance;
         public bool IsDiscovering => _isDiscovering;
         public SpriteRenderer LensRenderer => _lensRenderer;
         public int GlintRendererCount => _glintRenderers.Length;
@@ -41,17 +42,6 @@ namespace Rpg.Runtime
         {
             s_instance = null;
             ReleaseCachedSprites();
-        }
-
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-        private static void BootstrapAfterSceneLoad()
-        {
-            if (!Application.isPlaying)
-            {
-                return;
-            }
-
-            EnsureRuntimeInstance();
         }
 
         public static RpgLiveInvestigationClueMagnifierGlintOverhaul EnsureRuntimeInstance()

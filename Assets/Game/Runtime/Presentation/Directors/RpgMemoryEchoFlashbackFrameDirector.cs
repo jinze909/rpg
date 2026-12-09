@@ -51,7 +51,18 @@ namespace Rpg.Runtime
         private bool _isActive;
         private bool _isExiting;
 
-        public static RpgMemoryEchoFlashbackFrameDirector Instance => _instance;
+        public static RpgMemoryEchoFlashbackFrameDirector Instance
+        {
+            get
+            {
+                if (_instance == null && RpgLazyEffectHost.CanCreate)
+                {
+                    EnsureRuntimeInstance();
+                }
+
+                return _instance;
+            }
+        }
         public Canvas FrameCanvas => _canvas;
         public Texture2D BracketTexture => _bracketTexture;
         public MemoryEchoTone CurrentTone => _currentTone;
@@ -62,7 +73,6 @@ namespace Rpg.Runtime
         public int CornerBracketCount => _bracketImages != null ? _bracketImages.Length : 0;
         public Color CurrentWashColor => _washImage != null ? _washImage.color : Color.clear;
 
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void EnsureRuntimeInstance()
         {
             if (!Application.isPlaying || _instance != null)

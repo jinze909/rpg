@@ -27,7 +27,18 @@ namespace Rpg.Runtime
         private float _elapsedSeconds;
         private bool _isActive;
 
-        public static RpgLiveHarborFogLampHaloBeamOverhaul Instance => s_instance;
+        public static RpgLiveHarborFogLampHaloBeamOverhaul Instance
+        {
+            get
+            {
+                if (s_instance == null && RpgLazyEffectHost.CanCreate)
+                {
+                    EnsureLiveBootstrap();
+                }
+
+                return s_instance;
+            }
+        }
         public bool IsFogLampActive => _isActive;
         public int MistRendererCount => MistCount;
         public SpriteRenderer BeamConeRenderer => _beamConeRenderer;
@@ -62,7 +73,6 @@ namespace Rpg.Runtime
             ReleaseCachedSprites();
         }
 
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void EnsureLiveBootstrap()
         {
             if (!Application.isPlaying)

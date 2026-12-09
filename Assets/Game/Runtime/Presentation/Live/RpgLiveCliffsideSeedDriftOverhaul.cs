@@ -31,7 +31,18 @@ namespace Rpg.Runtime
         private float _elapsedTime;
         private float _windSpeedX = 0.3125f;
 
-        public static RpgLiveCliffsideSeedDriftOverhaul Instance => s_instance;
+        public static RpgLiveCliffsideSeedDriftOverhaul Instance
+        {
+            get
+            {
+                if (s_instance == null && RpgLazyEffectHost.CanCreate)
+                {
+                    EnsureRuntimeInstance();
+                }
+
+                return s_instance;
+            }
+        }
 
         public bool IsSeedDriftActive => _isSeedDriftActive;
         public int SeedRendererCount => SeedCount;
@@ -59,7 +70,6 @@ namespace Rpg.Runtime
             ReleaseCachedSprites();
         }
 
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void EnsureRuntimeInstance()
         {
             if (!Application.isPlaying)

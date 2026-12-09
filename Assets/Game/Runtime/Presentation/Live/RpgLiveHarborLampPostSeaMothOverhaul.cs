@@ -31,7 +31,8 @@ namespace Rpg.Runtime
         private float _flutterTimeSeconds;
         private bool _isLampActive;
 
-        public static RpgLiveHarborLampPostSeaMothOverhaul Instance => s_instance;
+        public static RpgLiveHarborLampPostSeaMothOverhaul Instance =>
+            RpgLazyEffectHost.CanCreate ? EnsureLiveInstance() : s_instance;
         public bool IsLampActive => _isLampActive;
         public float FlutterTimeSeconds => _flutterTimeSeconds;
         public SpriteRenderer HaloRenderer => _haloRenderer;
@@ -52,17 +53,6 @@ namespace Rpg.Runtime
         {
             s_instance = null;
             ReleaseCachedSprites();
-        }
-
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-        private static void BootstrapAfterSceneLoad()
-        {
-            if (!Application.isPlaying)
-            {
-                return;
-            }
-
-            EnsureLiveInstance();
         }
 
         public static RpgLiveHarborLampPostSeaMothOverhaul EnsureLiveInstance()

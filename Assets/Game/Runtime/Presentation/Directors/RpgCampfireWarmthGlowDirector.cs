@@ -51,7 +51,18 @@ namespace Rpg.Runtime
         private bool _isActive;
         private bool _isFadingOut;
 
-        public static RpgCampfireWarmthGlowDirector Instance => _instance;
+        public static RpgCampfireWarmthGlowDirector Instance
+        {
+            get
+            {
+                if (_instance == null && RpgLazyEffectHost.CanCreate)
+                {
+                    EnsureRuntimeInstance();
+                }
+
+                return _instance;
+            }
+        }
         public Canvas GlowCanvas => _canvas;
         public Texture2D RadialWashTexture => _radialWashTexture;
         public Texture2D EmberTexture => _emberTexture;
@@ -72,7 +83,6 @@ namespace Rpg.Runtime
             return _emberRects[index].anchoredPosition;
         }
 
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void EnsureRuntimeInstance()
         {
             if (!Application.isPlaying || _instance != null)
