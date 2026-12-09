@@ -27,6 +27,8 @@ namespace Rpg.Tests.Editor
             Assert.That(bar.TryBreakLock(CombatLockKind.WetClothMuffle), Is.True);
             Assert.That(bar.TryBreakLock(CombatLockKind.WetClothMuffle), Is.False,
                 "A lock that is already broken cannot be broken again.");
+            Assert.That(new EnemyLockBar(CombatLockKind.WetClothMuffle).TryBreakLock(CombatLockKind.DecoyBellRing),
+                Is.False, "A lock kind the bar does not hold is rejected.");
             Assert.That(bar.RemainingLocks, Is.EqualTo(1));
             Assert.That(bar.ThreatMitigationPercent, Is.EqualTo(25));
             Assert.That(bar.IsBroken, Is.False);

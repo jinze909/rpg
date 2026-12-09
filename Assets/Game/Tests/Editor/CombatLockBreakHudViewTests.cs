@@ -37,6 +37,11 @@ namespace Rpg.Tests.Editor
                 Assert.That(view.ObjectiveLabel.text, Does.Contain("BREAK"));
                 Assert.That(view.LocksLabel.text, Does.Contain("已破锁"));
                 Assert.That(view.MomentumLabel.text, Does.Contain("0/3"));
+
+                // Switching language refreshes the HUD without a manual Refresh.
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                Assert.That(view.LocksLabel.text, Does.Contain("LOCKS BROKEN"));
+                Assert.That(view.MomentumLabel.text, Does.Contain("Momentum"));
             }
             finally
             {

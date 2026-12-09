@@ -21,6 +21,9 @@ namespace Rpg.Runtime
         private OrkCombatLockBreakAdapter adapter;
         private BattleContextMode activeMode;
         private bool battleAttached;
+        // Set when the current battle was refused (not Echo Well), so the mode
+        // is inferred once per battle rather than every frame.
+        private bool battleRefused;
         private float lastAspect = -1f;
 
         public static CombatLockBreakRuntimeDirector Instance => instance;
@@ -98,10 +101,10 @@ namespace Rpg.Runtime
                 throw new ArgumentOutOfRangeException(nameof(mode));
 
             DetachBattle();
+            activeMode = mode;
             if (mode != BattleContextMode.EchoWellParty)
                 return false;
 
-            activeMode = mode;
             var tracker = new EchoWellAcousticBreakTracker(startingMomentum);
             hudView = new CombatLockBreakHudView(transform, tracker);
             adapter = new OrkCombatLockBreakAdapter(tracker, hudView);
@@ -169,10 +172,13 @@ namespace Rpg.Runtime
                 !WhitewaterDefenseEncounter.OwnsBattlePresentation(party);
             if (!active)
             {
+                battleRefused = false;
                 if (battleAttached || hudView != null || adapter != null)
                     DetachBattle();
                 return;
             }
+            if (battleRefused)
+                return;
 
             OrkPartyBridge.BattleUnitSnapshot[] snapshots = party.CaptureBattleSnapshots();
             if (battleAttached && !HasLiveBattleUi())
@@ -182,7 +188,10 @@ namespace Rpg.Runtime
                 string sceneName = SceneManager.GetActiveScene().name;
                 BattleContextMode mode = InferBattleModeFromSnapshots(snapshots, sceneName);
                 if (!AttachForBattle(mode))
+                {
+                    battleRefused = true;
                     return;
+                }
             }
 
             SyncViewportAspect();

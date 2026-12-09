@@ -88,6 +88,13 @@ namespace Rpg.Tests.Editor
                 Assert.That(director.Adapter.EchoWellTracker.IsBeastBroken, Is.True);
                 Assert.That(director.HudView.ObjectiveLabel.text, Does.Contain("BEAST BROKEN"));
 
+                // A Whitewater battle tears down a live Echo Well HUD and attaches nothing.
+                Assert.That(director.AttachForBattle(BattleContextMode.WhitewaterSolo, startingMomentum: 1), Is.False);
+                Assert.That(director.IsBattleAttached, Is.False);
+                Assert.That(director.HudView, Is.Null);
+                Assert.That(go.transform.childCount, Is.Zero);
+                Assert.That(director.AttachForBattle(BattleContextMode.EchoWellParty, startingMomentum: 1), Is.True);
+
                 director.DetachBattle();
                 Assert.That(director.IsBattleAttached, Is.False);
                 Assert.That(director.HudView, Is.Null);
