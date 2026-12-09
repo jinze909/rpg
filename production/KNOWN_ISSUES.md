@@ -126,11 +126,9 @@
 
 ## OPS-CLEANUP-002 · 闲置 72 小时规则仍会关闭 Claude Code 会话的 PR（2026-12-09）
 
-- 类型与状态。修复待合入：[PR #2246](https://github.com/jinze909/rpg/pull/2246)（分支 `claude/cleanup-keep-claude-session-prs`，基于 `codex/dev` `54ec4cc6`）。`.github/scripts/pending_cleanup.py` 的规则 2（闲置 72 小时即关闭）不区分提交是否带 `Claude-Session:` 尾注，与 AGENTS.md 的 Claude Code 优先级冲突。此记录原在已删除的 `production/workflow.md`，现迁到这里。
-- 证据。2026-12-09 的指令文本消融实验以此为任务 T1，9 个独立实现都通过了隐藏探针；见 [消融报告](../docs/technical/AGENT_TEXT_ABLATION.md)。实现都只在评测沙箱里，未交付。
-- 修复内容。只在闲置规则里豁免带会话尾注（整行锚定、URL 形式）的 PR；列提交失败或达到 250 个提交上限时保留 PR，不让整次清理崩溃；只对已闲置的 PR 拉提交；已交付规则不变。`tools/test_collect_unity_p0.py` 新增两个测试，旧脚本失败、新脚本通过（本地 `python3 -m unittest`）。
-- 证据缺口。该分支是 `claude/*`，不触发 Unity ORK P0 或任何 push 工作流，PR #2246 上没有 CI 结果；未手动触发，以免新增 CI 消耗。清理脚本只处理 `codex/pending/*`，所以 PR #2246 本身不会被闲置规则关闭。
-- 下一行动。按 AGENTS.md 的 Git 规则在最新 dev 上验证后快进合入。
+- 类型与状态。随 [PR #2261](https://github.com/jinze909/rpg/pull/2261) 修复（由 #2246 移到 `codex/pending/cleanup-keep-claude-session-prs`）。`.github/scripts/pending_cleanup.py` 的规则 2（闲置 72 小时即关闭）原先不区分提交是否带 `Claude-Session:` 尾注，与 AGENTS.md 的 Claude Code 优先级冲突。
+- 修复内容。闲置规则豁免任一提交带整行会话尾注（URL 形式，允许 CRLF 行尾）的 PR。提交列表读取失败、JSON 或结构异常、为空，或达到 250 个提交上限时，一律保留 PR 并记录，不让整次清理崩溃，也不误关；只对已闲置的 PR 拉提交；已交付规则不变。`tools/test_collect_unity_p0.py` 的三个回归在旧脚本上失败、新脚本通过。
+- 证据。Unity ORK P0 以合入 SHA 的结果为准（见 PR #2261）。生产环境中的清理运行尚未覆盖到这条路径。
 
 ## AGENT-TEXT-001 · 指令文本精简后的未验证项（2026-12-09）
 
