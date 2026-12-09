@@ -427,9 +427,19 @@ namespace Rpg.Tests.Editor
             }
         }
 
-        [TestCase(false)]
-        [TestCase(true)]
-        public void PortraitCampReflowsReadableDialogueWithoutLosingTheRollCallOrOpeningChoices(bool chinese)
+        [Test]
+        public void EnglishPortraitCampReflowsReadableDialogueWithoutLosingTheRollCallOrOpeningChoices()
+        {
+            PortraitCampReflowsReadableDialogueWithoutLosingTheRollCallOrOpeningChoices(false);
+        }
+
+        [Test]
+        public void ChinesePortraitCampReflowsReadableDialogueWithoutLosingTheRollCallOrOpeningChoices()
+        {
+            PortraitCampReflowsReadableDialogueWithoutLosingTheRollCallOrOpeningChoices(true);
+        }
+
+        private void PortraitCampReflowsReadableDialogueWithoutLosingTheRollCallOrOpeningChoices(bool chinese)
         {
             RpgUiLocalization.SetLanguage(chinese ? RpgUiLocalization.Chinese : RpgUiLocalization.English);
             view = new M03LuJunView(root.transform, M02BridgeEvidence.None,
