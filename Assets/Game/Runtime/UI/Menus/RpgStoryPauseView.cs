@@ -142,13 +142,7 @@ namespace Rpg.Runtime
             // numeric page index (which changes when the same text reflows).
             portraitLog = portrait;
             LayoutPauseCard(portrait);
-            SetLogFont(logTitle, portrait ? 36 : 24);
-            SetLogFont(logBody, portrait ? 36 : 16);
-            logBody.resizeTextForBestFit = !portrait;
-            logBody.alignment = portrait ? TextAnchor.UpperLeft : TextAnchor.LowerLeft;
-            SetLogFont(logOlderLabel, portrait ? 30 : 18);
-            SetLogFont(logNewerLabel, portrait ? 30 : 18);
-            SetLogFont(logCloseLabel, portrait ? 30 : 18);
+            LayoutDialogueLog(portrait);
             if (!IsLogOpen)
                 return;
 
@@ -156,6 +150,39 @@ namespace Rpg.Runtime
             int containingPage = logPageEnds.FindIndex(end => end >= logAnchor);
             logPage = containingPage < 0 ? 0 : logPageEnds.Count - 1 - containingPage;
             RefreshLog();
+        }
+
+        // Keep the full-width history and give its reading area and navigation
+        // separate vertical space. At 320px wide, a 40-unit button is only 13px high.
+        private void LayoutDialogueLog(bool portrait)
+        {
+            var panel = (RectTransform)logPanel.transform;
+            var fill = (RectTransform)panel.Find("Story pause log fill");
+            Vector2 size = new Vector2(820f, portrait ? 860f : 460f);
+            panel.sizeDelta = size + Vector2.one * (2f * RpgUiTheme.DialogueBorderWidth);
+            fill.sizeDelta = size;
+
+            logTitle.rectTransform.anchoredPosition = new Vector2(0f, portrait ? 348f : 196f);
+            logTitle.rectTransform.sizeDelta = new Vector2(760f, portrait ? 70f : 38f);
+            logBody.rectTransform.anchoredPosition = new Vector2(0f, portrait ? 24f : 14f);
+            logBody.rectTransform.sizeDelta = new Vector2(760f, portrait ? 548f : 316f);
+            SetLogFont(logTitle, portrait ? 36 : 24);
+            SetLogFont(logBody, portrait ? 36 : 16);
+            logBody.resizeTextForBestFit = !portrait;
+            logBody.alignment = portrait ? TextAnchor.UpperLeft : TextAnchor.LowerLeft;
+
+            PlaceLogButton(logOlder, logOlderLabel, -260f, portrait);
+            PlaceLogButton(logNewer, logNewerLabel, 0f, portrait);
+            PlaceLogButton(logClose, logCloseLabel, 260f, portrait);
+        }
+
+        private static void PlaceLogButton(Button button, Text label, float x, bool portrait)
+        {
+            var rect = (RectTransform)button.transform;
+            rect.anchoredPosition = new Vector2(x, portrait ? -342f : -190f);
+            rect.sizeDelta = new Vector2(220f, portrait ? 96f : 40f);
+            SetLogFont(label, portrait ? 36 : 18);
+            label.resizeTextMinSize = portrait ? 30 : 10;
         }
 
         // The pause card is modal, so narrow windows can use their spare
