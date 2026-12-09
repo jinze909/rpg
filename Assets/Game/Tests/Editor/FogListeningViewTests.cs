@@ -255,6 +255,7 @@ namespace Rpg.Tests.Editor
                 Canvas canvas = root.GetComponentInChildren<Canvas>(true);
                 Assert.That(canvas, Is.Not.Null);
                 Assert.That(canvas.gameObject.name, Is.EqualTo("Fog listening canvas"));
+                view.LayoutForViewportAspect(16f / 9f);
                 Assert.That(view.PreferredFocusButton, Is.SameAs(view.FocusButton));
                 EchoWellSmokeHost.CaptureStoryCanvas(
                     canvas, "m04-fog-gamepad-focus-start-zh");
@@ -266,6 +267,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(view.SlowButton.IsInteractable(), Is.True);
                 EchoWellSmokeHost.CaptureStoryCanvas(
                     canvas, "m04-fog-gamepad-focus-exhausted-zh");
+                CaptureAndCheckPortraitStatus(view, canvas, "focus-exhausted-zh");
 
                 RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                 view.SlowButton.onClick.Invoke();
@@ -274,6 +276,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(view.ContinueButton.IsInteractable(), Is.True);
                 EchoWellSmokeHost.CaptureStoryCanvas(
                     canvas, "m04-fog-gamepad-continue-en");
+                CaptureAndCheckPortraitStatus(view, canvas, "continue-en");
             }
             finally
             {
@@ -281,6 +284,90 @@ namespace Rpg.Tests.Editor
                 RpgUiLocalization.SetLanguage(previousLanguage);
                 UnityEngine.Object.DestroyImmediate(root);
             }
+        }
+
+        private static void CaptureAndCheckPortraitStatus(FogListeningView view, Canvas canvas, string state)
+        {
+            Text status = view.StatusText;
+            RectTransform statusRect = status.rectTransform;
+            RectTransform sea = view.Sea.Root;
+            var heading = Array.Find(canvas.GetComponentsInChildren<Text>(),
+                text => text.transform.parent == status.transform.parent &&
+                    text.text == RpgUiLocalization.Get("m04.fog.heading"));
+            Assert.That(heading, Is.Not.Null);
+            RectTransform headingRect = heading.rectTransform;
+            Button preferred = view.PreferredFocusButton;
+            var selected = EventSystem.current != null ? EventSystem.current.currentSelectedGameObject : null;
+            var focusRect = (RectTransform)preferred.transform;
+            Vector2 focusPosition = focusRect.anchoredPosition, focusSize = focusRect.sizeDelta;
+            Vector2 seaPosition = sea.anchoredPosition, seaSize = sea.sizeDelta;
+            Vector2 headingPosition = headingRect.anchoredPosition, headingSize = headingRect.sizeDelta;
+            string exactStatus = status.text;
+            bool zh = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
+            Assert.That(exactStatus, Is.EqualTo(FogListeningCopy.DescribeStatus(view.Session, zh)));
+
+            // Same real UGUI at 320x800, with desktop status geometry as the
+            // prior-style control. The target is not a rescaled screenshot.
+            view.LayoutForViewportAspect(4f / 3f);
+            AssertDesktopFogStatus(status);
+            EchoWellSmokeHost.CaptureOverlayCanvasAt(canvas,
+                "m04-fog-status-320x800-control-" + state, 320, 800);
+            view.LayoutForViewportAspect(320f / 800f);
+            Assert.That(status.fontSize, Is.EqualTo(23));
+            Assert.That(status.resizeTextForBestFit, Is.False);
+            Assert.That(status.lineSpacing, Is.EqualTo(0.75f));
+            Assert.That(status.text, Is.EqualTo(exactStatus));
+            Assert.That(status.alignment, Is.EqualTo(TextAnchor.MiddleRight));
+            Assert.That(status.raycastTarget, Is.False);
+            Assert.That(view.PreferredFocusButton, Is.SameAs(preferred));
+            if (EventSystem.current != null)
+                Assert.That(EventSystem.current.currentSelectedGameObject, Is.SameAs(selected));
+            Assert.That(focusRect.anchoredPosition, Is.EqualTo(focusPosition));
+            Assert.That(focusRect.sizeDelta, Is.EqualTo(focusSize));
+            Assert.That(sea.anchoredPosition, Is.EqualTo(seaPosition));
+            Assert.That(sea.sizeDelta, Is.EqualTo(seaSize));
+            Assert.That(headingRect.anchoredPosition, Is.EqualTo(headingPosition));
+            Assert.That(headingRect.sizeDelta, Is.EqualTo(headingSize));
+
+            Vector2 size = statusRect.rect.size;
+            var measure = new TextGenerator();
+            TextGenerationSettings settings = status.GetGenerationSettings(size);
+            settings.resizeTextForBestFit = false;
+            settings.horizontalOverflow = HorizontalWrapMode.Overflow;
+            settings.verticalOverflow = VerticalWrapMode.Overflow;
+            settings.scaleFactor = 1f;
+            string[] lines = exactStatus.Split('\n');
+            Assert.That(lines.Length, Is.EqualTo(2));
+            foreach (string line in lines)
+                Assert.That(measure.GetPreferredWidth(line, settings), Is.LessThan(size.x),
+                    "Every label and value must fit on its original line without truncation.");
+            Assert.That(measure.GetPreferredHeight(exactStatus, settings), Is.LessThanOrEqualTo(size.y),
+                "Both lines have to fit without reducing the portrait font size.");
+            float headingRight = headingRect.anchoredPosition.x + headingRect.rect.xMin + heading.preferredWidth;
+            Assert.That(statusRect.anchoredPosition.x + statusRect.rect.xMin, Is.GreaterThan(headingRight));
+            Assert.That(statusRect.anchoredPosition.y + statusRect.rect.yMin,
+                Is.GreaterThan(sea.anchoredPosition.y + sea.rect.yMax + 2f));
+            Assert.That(statusRect.anchoredPosition.y + statusRect.rect.yMax,
+                Is.LessThanOrEqualTo(RpgUiTheme.ReferenceHeight * 0.5f - 12.5f));
+            EchoWellSmokeHost.CaptureOverlayCanvasAt(canvas,
+                "m04-fog-status-320x800-readable-" + state, 320, 800);
+
+            view.LayoutForViewportAspect(4f / 3f);
+            AssertDesktopFogStatus(status);
+            view.LayoutForViewportAspect(16f / 9f);
+            AssertDesktopFogStatus(status);
+            Assert.That(status.text, Is.EqualTo(exactStatus));
+            Assert.That(view.PreferredFocusButton, Is.SameAs(preferred));
+        }
+
+        private static void AssertDesktopFogStatus(Text status)
+        {
+            Assert.That(status.fontSize, Is.EqualTo(13));
+            Assert.That(status.resizeTextMaxSize, Is.EqualTo(13));
+            Assert.That(status.resizeTextForBestFit, Is.True);
+            Assert.That(status.lineSpacing, Is.EqualTo(1f));
+            Assert.That(status.rectTransform.anchoredPosition, Is.EqualTo(new Vector2(230f, 228f)));
+            Assert.That(status.rectTransform.sizeDelta, Is.EqualTo(new Vector2(420f, 40f)));
         }
 
         [UnityTest]
