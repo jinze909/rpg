@@ -507,8 +507,30 @@ namespace Rpg.Tests.Editor
             AssertPortraitChoiceTargets(5);
             Assert.That(view.GetChoiceButton(2).IsInteractable(), Is.False);
             Assert.That(view.GetChoiceButton(3).IsInteractable(), Is.False);
+            if (chinese)
+            {
+                for (int i = 2; i <= 3; i++)
+                {
+                    var label = view.GetChoiceButton(i).GetComponentInChildren<UnityEngine.UI.Text>();
+                    StringAssert.EndsWith("\n（须已盖印）", label.text);
+                    var layout = label.GetGenerationSettings(label.rectTransform.rect.size);
+                    layout.fontSize = label.resizeTextMaxSize;
+                    layout.resizeTextForBestFit = false;
+                    layout.scaleFactor = 1f;
+                    layout.verticalOverflow = VerticalWrapMode.Overflow;
+                    using (var lines = new TextGenerator())
+                    {
+                        Assert.That(lines.Populate(label.text, layout), Is.True);
+                        Assert.That(lines.lineCount, Is.EqualTo(2), "The stamp notice must fit as one complete line.");
+                    }
+                }
+            }
             EchoWellSmokeHost.CaptureOverlayCanvasAt(canvas,
                 "m03-roll-call-320x800-voyage-choices-" + language, 320, 800);
+            view.LayoutForViewportAspect(16f / 9f);
+            for (int i = 2; i <= 3; i++)
+                Assert.That(view.GetChoiceButton(i).GetComponentInChildren<UnityEngine.UI.Text>().text,
+                    Is.EqualTo(M03LuJunCopy.Choices(view.Encounter, chinese)[i]));
         }
 
         private void AssertPortraitChoiceTargets(int count)

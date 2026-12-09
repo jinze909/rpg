@@ -280,10 +280,16 @@ namespace Rpg.Runtime
                     : M03LuJunCopy.RollCallMoment(rollCallBeat, chinese))
                 : M03LuJunCopy.Narration(encounter, chinese);
             string[] options = M03LuJunCopy.Choices(encounter, chinese);
+            bool keepStampNoticeTogether = OnLocation && chinese &&
+                onLocationBodySize == OnLocationPortraitBodySize && encounter.Stage == M03LuJunStage.ChoosingVoyage;
             for (int i = 0; i < choices.Length; i++)
             {
                 choiceLabels[i].font = font;
-                choiceLabels[i].text = i < options.Length ? options[i] : string.Empty;
+                string option = i < options.Length ? options[i] : string.Empty;
+                // Keep the stamp prerequisite together on the narrow choice rows.
+                // Soft wrapping can otherwise leave the closing bracket on its own.
+                int stampNotice = keepStampNoticeTogether ? option.IndexOf('（') : -1;
+                choiceLabels[i].text = stampNotice > 0 ? option.Insert(stampNotice, "\n") : option;
                 bool visible = i < options.Length && !delivered;
                 bool eligible = visible &&
                     (encounter.Stage != M03LuJunStage.ChoosingVoyage ||
