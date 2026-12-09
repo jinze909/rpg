@@ -21,6 +21,7 @@ namespace Rpg.Runtime
         private RC02ZhengYuanView activeView;
         private int? openedArrivalSequence;
         private bool disposed;
+        private bool settling;
 
         public RC02ZhengYuanSession Session => session;
         public RC02ZhengYuanView ActiveView =>
@@ -86,27 +87,72 @@ namespace Rpg.Runtime
 
         private void HandleResolutionSubmitted(RC02Resolution resolution)
         {
-            if (disposed || session == null || activeView == null || activeView.IsDisposed ||
-                !atIntakeDesk() ||
-                !openedArrivalSequence.HasValue ||
-                getInt(M05LandingFacts.ArrivalSequenceKey) != openedArrivalSequence.Value ||
-                // This panel snapshots whether the real Zheng Yuan was found
-                // through actual roster and testimony. If RC-05 evidence
-                // changes while the desk is open, never persist a stale claim
-                // (or erase a new discovery) under Shi Leng's decision.
-                realZhengYuanFound() != session.RealZhengYuanFound)
+            var expectedView = activeView;
+            var expectedSession = session;
+            int? expectedArrival = openedArrivalSequence;
+
+            bool IsCurrent() =>
+                !disposed && parent != null && expectedView != null &&
+                !expectedView.IsDisposed && ReferenceEquals(activeView, expectedView) &&
+                expectedSession != null && ReferenceEquals(session, expectedSession) &&
+                expectedArrival.HasValue && openedArrivalSequence == expectedArrival;
+
+            if (settling || !IsCurrent())
                 return;
 
-            if (resolution == RC02Resolution.AdoptAsShiLeng && !shiLengWillingForAdoption())
-                return;
+            settling = true;
+            try
+            {
+                // Keep the original intake, voyage, identity evidence and
+                // adoption consent live throughout synchronous persistence.
+                void RequireCurrent()
+                {
+                    if (!IsCurrent() || !atIntakeDesk() || !IsCurrent() ||
+                        getInt(M05LandingFacts.ArrivalSequenceKey) != expectedArrival.Value ||
+                        !IsCurrent() ||
+                        realZhengYuanFound() != expectedSession.RealZhengYuanFound ||
+                        !IsCurrent() ||
+                        (resolution == RC02Resolution.AdoptAsShiLeng && !shiLengWillingForAdoption()) ||
+                        !IsCurrent() || !atIntakeDesk() || !IsCurrent())
+                        throw new AbandonedIntakeException();
+                }
 
-            if (!session.TrySettleResolution(resolution, getInt, setInt))
-                return;
+                int ReadWhileCurrent(string key)
+                {
+                    RequireCurrent();
+                    int value = getInt(key);
+                    RequireCurrent();
+                    return value;
+                }
 
-            activeView.Dispose();
-            activeView = null;
-            openedArrivalSequence = null;
+                void WriteWhileCurrent(string key, int value)
+                {
+                    RequireCurrent();
+                    setInt(key, value);
+                    RequireCurrent();
+                }
+
+                RequireCurrent();
+                if (!expectedSession.TrySettleResolution(resolution,
+                        ReadWhileCurrent, WriteWhileCurrent) || !IsCurrent())
+                    return;
+
+                expectedView.Dispose();
+                activeView = null;
+                openedArrivalSequence = null;
+            }
+            catch (AbandonedIntakeException)
+            {
+                // Preserve an already-issued intent for exact-choice recovery.
+                // Never invent confirmation or undo a committed save.
+            }
+            finally
+            {
+                settling = false;
+            }
         }
+
+        private sealed class AbandonedIntakeException : Exception { }
 
         public void Dispose()
         {
