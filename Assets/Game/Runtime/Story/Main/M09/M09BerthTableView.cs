@@ -140,8 +140,21 @@ namespace Rpg.Runtime
 
             LayoutForViewportAspect((float)Mathf.Max(1, Screen.width) /
                 Mathf.Max(1, Screen.height));
-            Refresh();
-            RpgUiLocalization.Changed += Refresh;
+            try
+            {
+                Refresh();
+                if (!IsDisposed)
+                    RpgUiLocalization.Changed += Refresh;
+                else
+                    Dispose();
+            }
+            catch
+            {
+                // The first refresh reads scene-owned fee evidence. A failed
+                // constructor must not leave an orphan canvas or listeners.
+                Dispose();
+                throw;
+            }
         }
 
         public void LayoutForViewportAspect(float aspect)
