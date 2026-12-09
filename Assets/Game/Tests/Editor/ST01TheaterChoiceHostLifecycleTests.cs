@@ -91,9 +91,15 @@ namespace Rpg.Tests.Editor
             }
         }
 
-        [TestCase(false)]
-        [TestCase(true)]
-        public void LostTheaterProofDuringFactCallbackStopsSettlement(bool loseDuringWrite)
+        [Test]
+        public void LostTheaterPresenceDuringFactReadStopsSettlement() =>
+            AssertLostTheaterProofDuringFactCallbackStopsSettlement(false);
+
+        [Test]
+        public void LostTheaterChoiceProofDuringFactWriteStopsSettlement() =>
+            AssertLostTheaterProofDuringFactCallbackStopsSettlement(true);
+
+        private void AssertLostTheaterProofDuringFactCallbackStopsSettlement(bool loseDuringWrite)
         {
             var root = new GameObject("ST01 lost live theater proof");
             var values = new Dictionary<string, int>();
