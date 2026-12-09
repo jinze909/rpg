@@ -142,6 +142,25 @@ def check_guid_stable(base: str) -> list[str]:
     return out
 
 
+PIXEL_IMPORT = {"spritePixelsToUnits": "16", "filterMode": "0", "enableMipMap": "0", "textureCompression": "0"}
+
+
+def check_pixel_art() -> list[str]:
+    """Strict pixel art (docs/gameplay/BASELINE.md): world textures import at 16 PPU, Point filter,
+    no mipmaps, no lossy compression (every platform override too). UGUI stays high-resolution, so
+    textures under a UI/ folder are exempt."""
+    out = []
+    for m in git_ls(GAME):
+        if not m.lower().endswith((".png.meta", ".jpg.meta", ".jpeg.meta", ".tga.meta", ".psd.meta")) or "/UI/" in m:
+            continue
+        text = read(m)
+        for field, want in PIXEL_IMPORT.items():
+            got = set(re.findall(rf"^[\s-]*{field}: *(\S+)", text, re.M))
+            if got and got != {want}:
+                out.append(f"pixel: {m} {field} {'/'.join(sorted(got))}, want {want}")
+    return out
+
+
 # --- Architecture boundaries ---------------------------------------------
 
 def _cs(prefix: str) -> list[str]:
@@ -535,6 +554,7 @@ CHECKS = {
     "meta": check_meta,
     "guid": check_guid_unique,
     "metanewline": check_meta_newline,
+    "pixel": check_pixel_art,
     "redlines": check_code_red_lines,
     "packages": check_packages,
     "ugui": check_ugui_only,

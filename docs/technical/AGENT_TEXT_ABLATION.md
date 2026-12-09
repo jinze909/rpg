@@ -1,6 +1,6 @@
 # Agent instruction text: audit, enforcement and ablation (2026-12-09)
 
-**Result.** Root instructions went from 17,262 to 2,103 bytes: the tested 2,048-byte condition C plus a one-line correction to the test commands after review. Agent-facing instruction text overall went from about 75.7 KB in 26 files to 2.4 KB in 3 files (AGENTS.md, CLAUDE.md, CHATGPT.md). The rules that can be checked mechanically now live in `tools/repo_rules/check.py`, which has 17 checks with unit tests and runs in the `Repo rules` workflow. In a blinded ablation of 18 runs, the full text (A) and the domain text (B) did not beat the minimal root (C) by the pre-registered 2 points. The ablation is [pre-registered here](agent-text-eval/PREREGISTRATION.md), and A and B were deleted under that rule. A cost 1.8–1.95× as much per run as C or B.
+**Result.** Root instructions went from 17,262 to 2,103 bytes: the tested 2,048-byte condition C plus a one-line correction to the test commands after review. Agent-facing instruction text overall went from about 75.7 KB in 26 files to 2.4 KB in 3 files (AGENTS.md, CLAUDE.md, CHATGPT.md). The rules that can be checked mechanically now live in `tools/repo_rules/check.py`, which has 24 checks with unit tests and runs in the `Repo rules` workflow. Architecture/spec docs were pruned to their judgment calls; the [claim-level inventory](agent-text-eval/INVENTORY.md) lists every file, its size and where each claim went. In a blinded ablation of 18 runs, the full text (A) and the domain text (B) did not beat the minimal root (C) by the pre-registered 2 points. The ablation is [pre-registered here](agent-text-eval/PREREGISTRATION.md), and A and B were deleted under that rule. A cost 1.8–1.95× as much per run as C or B.
 
 ## 1. Inventory
 
@@ -19,7 +19,7 @@ Sizes are at `codex/dev` `d9193ea5`, before this work. "Claims" counts the units
 | docs/technical/MIGRATION_STAGE_BRANCHES.md | 7,969 | Cleanup workflow | — | — | Deleted. All 11 branch links dead |
 | production/session-state/active.md | 4,736 | Versions, menu paths | — | — | Deleted. Superseded third status source |
 
-Content docs and status logs are not instruction text (pre-registered carve-out 3), so they only got staleness fixes:
+Content docs and status logs are not instruction text (pre-registered carve-out 3), so they only got staleness fixes. Architecture/spec docs were pruned by class (restating tables and finished roadmaps deleted, enforceable claims turned into checks, judgment kept); see [the inventory](agent-text-eval/INVENTORY.md#4-architecture-and-spec-docs). Staleness fixes:
 - **AI2-STATUS.md:** the open-candidate table listed #2111, #2144, #2140 and #2141, which merged on 2026-12-07. It also had one broken anchor.
 - **BACKLOG.md, a story file, KNOWN_ISSUES.md:** class names from before the runtime rename (#2115).
 - **LOCALIZATION_MIGRATION.md:** said "rebase", which contradicts the merge-only rule.
@@ -44,8 +44,9 @@ Content docs and status logs are not instruction text (pre-registered carve-out 
 `python3 tools/repo_rules/check.py` runs these checks. Each has a unit test in `tools/repo_rules/test_check.py`, and the `Repo rules` workflow runs them on `codex/pending/**`, `claude/**` and `codex/dev`.
 - **Unity assets:** `meta`, `guid`, `metanewline`, and GUID stability against `--base`.
 - **Code rules:** `redlines` (finite-float guards use `!float.IsNaN && !float.IsInfinity`, not `IsFinite`; no `[TestCase]` in game tests), `packages`, `ugui`, `input`, `playerprefs`, `savekeys`, `fonts`, `versions`.
-- **Data and narrative:** `localization` and `narrative`.
-- **Text:** `docrefs`, `agents`, `budget` and `links`.
+- **Assets and ownership:** `pixel` (16 PPU, Point filter, no mipmaps, no lossy compression), `tmp` (no TextMeshPro at runtime), `camera` (only `RpgCameraRig` builds Cinemachine/Pixel Perfect cameras), `schedules` (no scheduled workflows).
+- **Data and narrative:** `localization` (key shape, `{N}`-only placeholders, en/zh placeholder parity), `locsources` (batch JSON equals the tables), `lockeys` (literal keys in runtime code exist) and `narrative`.
+- **Text:** `docrefs`, `coderefs` (docs cite existing `.cs` files and in-range lines), `agents`, `budget` and `links`.
 
 ## 3. Ablation
 
@@ -115,6 +116,7 @@ The 18 transcripts were audited from the session event logs. They show reads, gr
 - **New files invisible to lint (`r46`):** `check.py` listed files with `git ls-files`, so a new file was unchecked until `git add`. It now checks the working-tree content of tracked and new (untracked, non-ignored) files. Test: `Untracked`.
 - **Pruned docs leave dangling pointers:** B and C runs found `pending_cleanup.py` and its workflow pointing at the deleted `production/workflow.md`. New check: `docrefs` flags code, workflow or script references to missing `docs/`, `production/` or `.claude/` markdown. The cleanup script now cites its own docstring.
 - **Never running the lint (A, 3/3 on T2):** the `Repo rules` workflow runs on every `claude/**` and `codex/pending/**` push. The size budget (AGENTS.md ≤ 2,600 B, CHATGPT.md ≤ 600 B) keeps the one line that names `check.py` from being buried again.
+- **Prose drifts from code (found by the spec pass, not the runs):** the new checks found five localization batch values that no longer matched the tables, two docs citing renamed C# files, and a hand-kept inventory that undercounted by 724 lines (2,310 claimed, 3,034 actual). Each is now a check (`locsources`, `coderefs`) or a script (`tools/localization/inline_copy_inventory.py`).
 - **Fail-safe gaps in API scripts (T1, B/C):** task-specific; not generalisable to a lint. Recorded here as the one effect that extra text seemed to have.
 
 ## 4. Deviations and limitations

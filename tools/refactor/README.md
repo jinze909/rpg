@@ -59,7 +59,7 @@ code-only, names). A rule's `paths` may name the file before or after its move.
 
 ## Persistent key space
 
-After the rename, game-owned PlayerPrefs and save keys live in five domains:
+After the rename, game-owned PlayerPrefs and save keys live in five domains. `python3 tools/repo_rules/check.py` (`savekeys`, `playerprefs`) rejects any other `rpg.*` namespace in runtime code; the table only says which domain a new key belongs in:
 
 | Domain | Contents |
 |--------|----------|

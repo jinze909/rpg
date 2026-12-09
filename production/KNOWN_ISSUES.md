@@ -124,12 +124,14 @@
 
 ## OPS-CLEANUP-002 · 闲置 72 小时规则仍会关闭 Claude Code 会话的 PR（2026-12-09）
 
-- 类型与状态。未修复。`.github/scripts/pending_cleanup.py` 的规则 2（闲置 72 小时即关闭）不区分提交是否带 `Claude-Session:` 尾注，与 AGENTS.md 的 Claude Code 优先级冲突。此记录原在已删除的 `production/workflow.md`，现迁到这里。
+- 类型与状态。修复待合入：[PR #2246](https://github.com/jinze909/rpg/pull/2246)（分支 `claude/cleanup-keep-claude-session-prs`，基于 `codex/dev` `54ec4cc6`）。`.github/scripts/pending_cleanup.py` 的规则 2（闲置 72 小时即关闭）不区分提交是否带 `Claude-Session:` 尾注，与 AGENTS.md 的 Claude Code 优先级冲突。此记录原在已删除的 `production/workflow.md`，现迁到这里。
 - 证据。2026-12-09 的指令文本消融实验以此为任务 T1，9 个独立实现都通过了隐藏探针；见 [消融报告](../docs/technical/AGENT_TEXT_ABLATION.md)。实现都只在评测沙箱里，未交付。
-- 下一行动。另开 `codex/pending/*` 候选交付：只在闲置规则里豁免带会话尾注（整行锚定、URL 形式）的 PR；列提交失败或超过 250 个提交时保留 PR，不让整次清理崩溃；只对已闲置的 PR 拉提交；已交付规则不变。
+- 修复内容。只在闲置规则里豁免带会话尾注（整行锚定、URL 形式）的 PR；列提交失败或达到 250 个提交上限时保留 PR，不让整次清理崩溃；只对已闲置的 PR 拉提交；已交付规则不变。`tools/test_collect_unity_p0.py` 新增两个测试，旧脚本失败、新脚本通过（本地 `python3 -m unittest`）。
+- 证据缺口。该分支是 `claude/*`，不触发 Unity ORK P0 或任何 push 工作流，PR #2246 上没有 CI 结果；未手动触发，以免新增 CI 消耗。清理脚本只处理 `codex/pending/*`，所以 PR #2246 本身不会被闲置规则关闭。
+- 下一行动。按 AGENTS.md 的 Git 规则在最新 dev 上验证后快进合入。
 
 ## AGENT-TEXT-001 · 指令文本精简后的未验证项（2026-12-09）
 
-- 类型与状态。`claude/sleepy-galileo-ep3egd` 把 AGENTS.md 缩到约 2 KB，删除角色、技能和流程文件，机械规则改由 `tools/repo_rules/check.py`（17 项）和 `Repo rules` 工作流执行。
+- 类型与状态。`claude/sleepy-galileo-ep3egd` 把 AGENTS.md 缩到约 2 KB，删除角色、技能和流程文件，机械规则改由 `tools/repo_rules/check.py`（24 项）和 `Repo rules` 工作流执行；架构/规格文档按逐条分类删去复述代码的部分，见[逐条清单](../docs/technical/agent-text-eval/INVENTORY.md)。
 - 证据缺口。① 该分支为 5 个 `.meta` 补了末尾换行，最终 SHA 尚未跑 Unity ORK P0。② 消融每格只有 3 次、两个任务，并且只测了 Claude；B 的地图与 UI 指引在这两个任务里没有被考到，删除只说明它不值得常驻上下文，不说明它是错的。
 - 下一行动。等同 SHA 的 Unity ORK P0 结果；地图或 UI 任务里反复出现同类缺陷时，把它做成测试或检查，而不是加回散文。

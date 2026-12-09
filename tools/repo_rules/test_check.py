@@ -165,6 +165,17 @@ class RedLines(Repo):
         self.write("Assets/Game/A.cs.meta", "fileFormatVersion: 2\nguid: " + GUID_A)
         self.assertEqual(len(check.check_meta_newline()), 1)
 
+    def test_pixel_art_import(self):
+        good = ("TextureImporter:\n  mipmaps:\n    enableMipMap: 0\n  filterMode: 0\n  spritePixelsToUnits: 16\n"
+                "  platformSettings:\n  - textureCompression: 0\n  - textureCompression: 0\n")
+        self.write("Assets/Game/Art/a.png.meta", good)
+        self.write("Assets/Game/Art/b.png.meta", good.replace("spritePixelsToUnits: 16", "spritePixelsToUnits: 100")
+                   .replace("- textureCompression: 0\n  - textureCompression: 0", "- textureCompression: 0\n  - textureCompression: 1"))
+        self.write("Assets/Game/UI/hud.png.meta", good.replace("spritePixelsToUnits: 16", "spritePixelsToUnits: 100"))
+        self.assertEqual(check.check_pixel_art(),
+                         ["pixel: Assets/Game/Art/b.png.meta spritePixelsToUnits 100, want 16",
+                          "pixel: Assets/Game/Art/b.png.meta textureCompression 0/1, want 0"])
+
     def test_deferred_packages(self):
         self.write("Packages/manifest.json", '{"dependencies": {"com.unity.addressables": "2.0.0", "com.unity.ugui": "2.0.0"}}')
         self.assertEqual(check.check_packages(), ["packages: com.unity.addressables is deferred until a need is demonstrated"])
