@@ -1,6 +1,6 @@
 # Agent instruction text: audit, enforcement and ablation (2026-12-09)
 
-**Result.** Root instructions went from 17,262 to 2,048 bytes. Agent-facing instruction text overall went from about 75.7 KB in 26 files to 2.3 KB in 3 files (AGENTS.md, CLAUDE.md, CHATGPT.md). The rules that can be checked mechanically now live in `tools/repo_rules/check.py`, which has 17 checks with unit tests and runs in the `Repo rules` workflow. In a blinded ablation of 18 runs, the full text (A) and the domain text (B) did not beat the minimal root (C) by the pre-registered 2 points. The ablation is [pre-registered here](agent-text-eval/PREREGISTRATION.md), and A and B were deleted under that rule. A cost 1.8–1.95× as much per run as C or B.
+**Result.** Root instructions went from 17,262 to 2,103 bytes: the tested 2,048-byte condition C plus a one-line correction to the test commands after review. Agent-facing instruction text overall went from about 75.7 KB in 26 files to 2.4 KB in 3 files (AGENTS.md, CLAUDE.md, CHATGPT.md). The rules that can be checked mechanically now live in `tools/repo_rules/check.py`, which has 17 checks with unit tests and runs in the `Repo rules` workflow. In a blinded ablation of 18 runs, the full text (A) and the domain text (B) did not beat the minimal root (C) by the pre-registered 2 points. The ablation is [pre-registered here](agent-text-eval/PREREGISTRATION.md), and A and B were deleted under that rule. A cost 1.8–1.95× as much per run as C or B.
 
 ## 1. Inventory
 
@@ -8,7 +8,7 @@ Sizes are at `codex/dev` `d9193ea5`, before this work. "Claims" counts the units
 
 | File | Bytes | Restates code | Enforceable → now a check | Judgment | Disposition |
 | --- | ---: | --- | --- | --- | --- |
-| AGENTS.md | 17,262 | Package list, workflow names, the cleanup rules (in `pending_cleanup.py`) | `.meta`/GUID, UGUI only, poster fonts, deferred packages, superseded narrative, doc links | Fun first, canon, ownership, git landing, standing user decisions | **Shrunk to 2,048 B** (condition C) |
+| AGENTS.md | 17,262 | Package list, workflow names, the cleanup rules (in `pending_cleanup.py`) | `.meta`/GUID, UGUI only, poster fonts, deferred packages, superseded narrative, doc links | Fun first, canon, ownership, git landing, standing user decisions | **Shrunk to 2,103 B** (condition C plus a command fix) |
 | CLAUDE.md | 11 | — | Must be exactly `@AGENTS.md` (`budget`) | — | Kept |
 | CHATGPT.md | 11,234 | Same rules as AGENTS.md, in Chinese | Same as AGENTS.md | Same as AGENTS.md | **244 B pointer** (pre-registered carve-out) |
 | production/workflow.md | 14,455 | Cleanup rules, CI lanes | — | Role process | Deleted (A failed the rule) |
