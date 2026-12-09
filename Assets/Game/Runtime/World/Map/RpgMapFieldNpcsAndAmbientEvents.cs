@@ -30,12 +30,14 @@ namespace Rpg.Runtime
             RpgFieldNpcRole role,
             string ambientLineZh,
             string rumorTargetMarkerId,
-            string rumorHintZh)
+            string rumorHintZh,
+            string displayNameEn = null)
         {
             Id = id;
             MapId = mapId;
             Tile = tile;
             DisplayNameZh = displayNameZh;
+            DisplayNameEn = displayNameEn ?? string.Empty;
             Role = role;
             AmbientLineZh = ambientLineZh;
             RumorTargetMarkerId = rumorTargetMarkerId ?? string.Empty;
@@ -46,6 +48,7 @@ namespace Rpg.Runtime
         public RpgWorldMapId MapId { get; }
         public Vector2Int Tile { get; }
         public string DisplayNameZh { get; }
+        public string DisplayNameEn { get; }
         public RpgFieldNpcRole Role { get; }
         public string AmbientLineZh { get; }
         public string RumorTargetMarkerId { get; }
@@ -195,27 +198,33 @@ namespace Rpg.Runtime
             new RpgFieldNpcDef("sw_npc_01", RpgWorldMapId.EchoWell, new Vector2Int(250, 690),
                 "守井老索工", RpgFieldNpcRole.RumorBroker,
                 "下井前先摸一摸缆绳干湿，潮气重的时候回声传得远。",
-                "sw.old-wellhead", "旧井口绞盘那边还卡着备用滑轮，顺路可以去松一松。"),
+                "sw.old-wellhead", "旧井口绞盘那边还卡着备用滑轮，顺路可以去松一松。",
+                displayNameEn: "Veteran Well Rigger"),
             new RpgFieldNpcDef("sw_npc_02", RpgWorldMapId.EchoWell, new Vector2Int(620, 1060),
                 "北廊听音学徒", RpgFieldNpcRole.DistrictLocal,
                 "北侧长廊每走三十步就有一次低频反响，别在这儿猛跑。",
-                "sw.moss-cistern", "往东走到苔藓蓄水池能打到干净清水，湿布干了就去蘸。"),
+                "sw.moss-cistern", "往东走到苔藓蓄水池能打到干净清水，湿布干了就去蘸。",
+                displayNameEn: "North Gallery Apprentice"),
             new RpgFieldNpcDef("sw_npc_03", RpgWorldMapId.EchoWell, new Vector2Int(1080, 680),
                 "测绘班抄录员", RpgFieldNpcRole.RumorBroker,
                 "主井厅青铜石柱上的刻痕不是装饰，那是前人标出的安全频率。",
-                "sw.resonance-pillar", "东北角的青铜共鸣石柱还没人核对完，去看看能补全笔记。"),
+                "sw.resonance-pillar", "东北角的青铜共鸣石柱还没人核对完，去看看能补全笔记。",
+                displayNameEn: "Survey Crew Scribe"),
             new RpgFieldNpcDef("sw_npc_04", RpgWorldMapId.EchoWell, new Vector2Int(1840, 780),
                 "东室值守工匠", RpgFieldNpcRole.DistrictLocal,
                 "铜铃千万别干敲，先去南边阴干台把帆布浸透再裹上。",
-                "sw.miners-shelter", "东室东北角有个矿工避险石室，点亮风灯就能休整。"),
+                "sw.miners-shelter", "东室东北角有个矿工避险石室，点亮风灯就能休整。",
+                displayNameEn: "East Chamber Artisan"),
             new RpgFieldNpcDef("sw_npc_05", RpgWorldMapId.EchoWell, new Vector2Int(820, 280),
                 "闸门检修工", RpgFieldNpcRole.RumorBroker,
                 "西侧铁闸配重沉得很，没卸掉水阀余压之前动静会惊动整片溶洞。",
-                "sw.rust-valve", "先去西边锈蚀水阀廊道泄压，再去拉铁闸才稳妥。"),
+                "sw.rust-valve", "先去西边锈蚀水阀廊道泄压，再去拉铁闸才稳妥。",
+                displayNameEn: "Sluice Mechanic"),
             new RpgFieldNpcDef("sw_npc_06", RpgWorldMapId.EchoWell, new Vector2Int(1660, 260),
                 "撤离井口接应员", RpgFieldNpcRole.DistrictLocal,
                 "铁闸一开就赶紧往南侧撤退井口聚拢，吊架绳索已经挂好了。",
-                "sw.rope-hoist", "东侧应急拉索吊架还备着最后一批干粮。")
+                "sw.rope-hoist", "东侧应急拉索吊架还备着最后一批干粮。",
+                displayNameEn: "Exit Hoist Attendant")
         };
 
         private static readonly RpgFieldNpcDef[] RedSaltHarborNpcs =
@@ -223,27 +232,33 @@ namespace Rpg.Runtime
             new RpgFieldNpcDef("rsh_npc_01", RpgWorldMapId.RedSaltHarbor, new Vector2Int(420, 580),
                 "泊位引水人", RpgFieldNpcRole.RumorBroker,
                 "浅水小艇只能趁平潮靠岸，退潮后龙骨会擦着盐礁。",
-                "rsh.tide-gauge", "西边潮位标尺塔写着今夜的准确平潮时刻。"),
+                "rsh.tide-gauge", "西边潮位标尺塔写着今夜的准确平潮时刻。",
+                displayNameEn: "Harbor Pilot"),
             new RpgFieldNpcDef("rsh_npc_02", RpgWorldMapId.RedSaltHarbor, new Vector2Int(1020, 620),
                 "码头代书小伙", RpgFieldNpcRole.DistrictLocal,
                 "瑟兰每天都要把发往临潮和矿营的家信分拣两遍。",
-                "rsh.customs-desk", "税关核册台那儿贴着最近三天的盐包与劳工转运号。"),
+                "rsh.customs-desk", "税关核册台那儿贴着最近三天的盐包与劳工转运号。",
+                displayNameEn: "Dockside Letter Writer"),
             new RpgFieldNpcDef("rsh_npc_03", RpgWorldMapId.RedSaltHarbor, new Vector2Int(1940, 700),
                 "修船摊老木匠", RpgFieldNpcRole.RumorBroker,
                 "这几艘驳船底板都有同样的暗礁擦痕，像是半夜摸黑靠港的。",
-                "rsh.drydock-slipway", "去东边干船坞木滑道看看，昨晚有人拖过一条无牌船。"),
+                "rsh.drydock-slipway", "去东边干船坞木滑道看看，昨晚有人拖过一条无牌船。",
+                displayNameEn: "Veteran Shipwright"),
             new RpgFieldNpcDef("rsh_npc_04", RpgWorldMapId.RedSaltHarbor, new Vector2Int(2560, 540),
                 "防波堤老渔户", RpgFieldNpcRole.RumorBroker,
                 "东南雾角一响两短一长，就说明外海有官船靠过来了。",
-                "rsh.foghorn-post", "防波堤最东头的雾角信号台铜管积了盐渍，去校准一下吧。"),
+                "rsh.foghorn-post", "防波堤最东头的雾角信号台铜管积了盐渍，去校准一下吧。",
+                displayNameEn: "Breakwater Fisher"),
             new RpgFieldNpcDef("rsh_npc_05", RpgWorldMapId.RedSaltHarbor, new Vector2Int(1760, 1280),
                 "赤盐行账房", RpgFieldNpcRole.DistrictLocal,
                 "这月盐价压得狠，矿营那边欠了工钱，搬运工都在伤病棚歇着。",
-                "rsh.harbor-clinic", "东边港区伤病棚正缺干净纱布，带点过去能帮大忙。"),
+                "rsh.harbor-clinic", "东边港区伤病棚正缺干净纱布，带点过去能帮大忙。",
+                displayNameEn: "Red Salt Bookkeeper"),
             new RpgFieldNpcDef("rsh_npc_06", RpgWorldMapId.RedSaltHarbor, new Vector2Int(1620, 1620),
                 "矿道挑夫", RpgFieldNpcRole.DistrictLocal,
                 "过了矿营入山口就归护矿队管了，进山前把灯油和干粮备齐。",
-                "rsh.north-stone-gate", "西边北口石门坊能绕开盘查亭的正门视线。")
+                "rsh.north-stone-gate", "西边北口石门坊能绕开盘查亭的正门视线。",
+                displayNameEn: "Mine Porter")
         };
 
         private static readonly RpgFieldNpcDef[] WhitewaterNpcs =
@@ -251,27 +266,33 @@ namespace Rpg.Runtime
             new RpgFieldNpcDef("ww_npc_01", RpgWorldMapId.WhitewaterCrossing, new Vector2Int(280, 520),
                 "西岸工兵班长", RpgFieldNpcRole.RumorBroker,
                 "浮桥主缆刚紧过一轮，可上游漂来的枯木随时会顶弯桥面。",
-                "ww.supply-wagons", "西北辎重车阵还留着最后几块松木备板。"),
+                "ww.supply-wagons", "西北辎重车阵还留着最后几块松木备板。",
+                displayNameEn: "West Bank Engineer"),
             new RpgFieldNpcDef("ww_npc_02", RpgWorldMapId.WhitewaterCrossing, new Vector2Int(220, 660),
                 "旧渡口老船夫", RpgFieldNpcRole.DistrictLocal,
                 "白水渡起江雾的时候，连对岸火盆都只剩一团橘红。",
-                "ww.ferry-pier", "南边旧摆渡石埠的木箱里还压着历年水文簿。"),
+                "ww.ferry-pier", "南边旧摆渡石埠的木箱里还压着历年水文簿。",
+                displayNameEn: "Old Ferry Boatman"),
             new RpgFieldNpcDef("ww_npc_03", RpgWorldMapId.WhitewaterCrossing, new Vector2Int(620, 496),
                 "桥头盾手", RpgFieldNpcRole.DistrictLocal,
                 "趁江雾吹过来的时候往前推进，对岸哨位看不清桥面动静。",
-                "ww.central-sluice-raft", "江心浮筏中段卡了浮木，得有人过去撬开。"),
+                "ww.central-sluice-raft", "江心浮筏中段卡了浮木，得有人过去撬开。",
+                displayNameEn: "Bridge Shield Guard"),
             new RpgFieldNpcDef("ww_npc_04", RpgWorldMapId.WhitewaterCrossing, new Vector2Int(940, 496),
                 "浮桥检修兵", RpgFieldNpcRole.RumorBroker,
                 "东桥段拒马后面就是东岸桥头，拆开拒马就能站稳脚跟。",
-                "ww.east-span-barricade", "东桥段拒马阵守备严，先清理再过桥。"),
+                "ww.east-span-barricade", "东桥段拒马阵守备严，先清理再过桥。",
+                displayNameEn: "Pontoon Repairman"),
             new RpgFieldNpcDef("ww_npc_05", RpgWorldMapId.WhitewaterCrossing, new Vector2Int(1480, 520),
                 "东岸先遣斥候", RpgFieldNpcRole.RumorBroker,
                 "站上观江哨塔能把整条东岸撤离山口看得一清二楚。",
-                "ww.river-watchtower", "东北方东岸观江哨塔视野最好，去登塔核对路线。"),
+                "ww.river-watchtower", "东北方东岸观江哨塔视野最好，去登塔核对路线。",
+                displayNameEn: "East Bank Scout"),
             new RpgFieldNpcDef("ww_npc_06", RpgWorldMapId.WhitewaterCrossing, new Vector2Int(1580, 440),
                 "东岸伤员看护", RpgFieldNpcRole.DistrictLocal,
                 "补给棚就在旁边，拿完伤药和信号弹就能向撤离山口汇合。",
-                "ww.far-supply-depot", "东岸弹药补给棚里还有未开封的伤药箱。")
+                "ww.far-supply-depot", "东岸弹药补给棚里还有未开封的伤药箱。",
+                displayNameEn: "East Bank Medic")
         };
 
         private static readonly RpgFieldNpcDef[] MineCampNpcs =
@@ -279,27 +300,33 @@ namespace Rpg.Runtime
             new RpgFieldNpcDef("mc_npc_01", RpgWorldMapId.MineCamp, new Vector2Int(460, 240),
                 "南门检疫杂役", RpgFieldNpcRole.RumorBroker,
                 "检疫岗布告栏上贴着病休矿工的去向，其实好些人被调去了下层。",
-                "mc.quarantine-post", "西边入营检疫岗墙上能抄到真实留营名单。"),
+                "mc.quarantine-post", "西边入营检疫岗墙上能抄到真实留营名单。",
+                displayNameEn: "South Gate Quarantine Attendant"),
             new RpgFieldNpcDef("mc_npc_02", RpgWorldMapId.MineCamp, new Vector2Int(880, 320),
                 "夜班巡道工", RpgFieldNpcRole.RumorBroker,
                 "外围哨楼的探照风灯每刻钟转一圈，摸清盲区就能贴墙过。",
-                "mc.patrol-tower", "东边外围巡逻哨楼底下能看清全部照明死角。"),
+                "mc.patrol-tower", "东边外围巡逻哨楼底下能看清全部照明死角。",
+                displayNameEn: "Night Patrol Worker"),
             new RpgFieldNpcDef("mc_npc_03", RpgWorldMapId.MineCamp, new Vector2Int(1600, 380),
                 "铁匠棚学徒", RpgFieldNpcRole.DistrictLocal,
                 "主泵房泄压阀口径大，寻常小扳手拧不动，得拿铁匠棚的大号扳手。",
-                "mc.tool-forge", "东北边矿具铁匠棚架子上挂着全套大号闸阀扳手。"),
+                "mc.tool-forge", "东北边矿具铁匠棚架子上挂着全套大号闸阀扳手。",
+                displayNameEn: "Forge Apprentice"),
             new RpgFieldNpcDef("mc_npc_04", RpgWorldMapId.MineCamp, new Vector2Int(1020, 720),
                 "换班记录员", RpgFieldNpcRole.RumorBroker,
                 "换班钟声一响，宿舍排屋和伙房之间的闸口会敞开五分钟。",
-                "mc.miner-dormitory", "西边矿工宿舍排屋里有熟悉下层矿道的老工友。"),
+                "mc.miner-dormitory", "西边矿工宿舍排屋里有熟悉下层矿道的老工友。",
+                displayNameEn: "Shift Clerk"),
             new RpgFieldNpcDef("mc_npc_05", RpgWorldMapId.MineCamp, new Vector2Int(1040, 1220),
                 "提升机老技师", RpgFieldNpcRole.DistrictLocal,
                 "疏散矿车满载上行前必须校验制动闸瓦，不然半坡溜车全完蛋。",
-                "mc.hoist-control", "东边提升机控制室能检查制动器与配重状态。"),
+                "mc.hoist-control", "东边提升机控制室能检查制动器与配重状态。",
+                displayNameEn: "Veteran Hoist Mechanic"),
             new RpgFieldNpcDef("mc_npc_06", RpgWorldMapId.MineCamp, new Vector2Int(1760, 1120),
                 "泵房值班学徒", RpgFieldNpcRole.DistrictLocal,
                 "沈梨算过，停泵最多只有三小时安全窗口，水压表读数室有历年曲线。",
-                "mc.pressure-alcove", "东边水压表读数室墙上记着完整涨水曲线。")
+                "mc.pressure-alcove", "东边水压表读数室墙上记着完整涨水曲线。",
+                displayNameEn: "Pump Room Apprentice")
         };
 
         private static readonly RpgStorySpotDef[] EchoWellStorySpots =

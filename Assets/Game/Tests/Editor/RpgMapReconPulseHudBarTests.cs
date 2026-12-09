@@ -49,12 +49,14 @@ namespace Rpg.Tests.Editor
                     Assert.IsTrue(bar.TryClickPulseScan(10f));
                     Assert.Greater(bar.LastPingCount, 0);
 
-                    var kind = bar.LastPings[0].Kind;
+                    var kind = RpgMapReconPingKind.UnheardRumorNpc;
                     Assert.IsTrue(bar.TrySetFilterKind(kind));
                     Assert.IsTrue(bar.TryClickPulseScan(14f));
                     Assert.Greater(bar.LastPingCount, 0);
                     var ping = bar.LastPings[0];
+                    Assert.AreEqual("sw_npc_01", ping.EntityId);
                     var zhPings = bar.PingsText;
+                    StringAssert.Contains("守井老索工", zhPings);
                     var zhBanner = bar.BannerText;
                     int count = bar.LastPingCount;
                     var coolingColor = image.color;
@@ -68,7 +70,8 @@ namespace Rpg.Tests.Editor
                     bar.UpdateCooldownDisplay(14f); // Same displayed second; still relocalize.
                     Assert.AreEqual("Wait (4s)", bar.ButtonLabelText);
                     StringAssert.Contains("] Found ", bar.BannerText);
-                    StringAssert.Contains(ping.TitleZh, bar.PingsText);
+                    StringAssert.Contains("Veteran Well Rigger", bar.PingsText);
+                    StringAssert.DoesNotContain(ping.TitleZh, bar.PingsText);
                     StringAssert.Contains(" tiles)", bar.PingsText);
                     Assert.AreEqual(kind, bar.ActiveFilterKind);
                     Assert.AreEqual(count, bar.LastPingCount);
@@ -120,6 +123,46 @@ namespace Rpg.Tests.Editor
                     StringAssert.Contains("Scan again for nearby targets", bar.BannerText);
                     AssertFitsPortrait(panel);
                     Assert.IsFalse(bar.TryClickPulseScan(11f));
+                }
+            }
+            finally
+            {
+                Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
+        public void ReconEnglishMineCampPortraitShowsLongestRumorNameWithAnotherResult()
+        {
+            const RpgWorldMapId map = RpgWorldMapId.MineCamp;
+            const RpgMapReconPingKind kind = RpgMapReconPingKind.UnheardRumorNpc;
+            var root = new GameObject("Mine Camp portrait rumor evidence");
+            try
+            {
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                using (var boot = new RpgMapSceneBootstrapper(initialMapId: map,
+                    overrideTileSlices: new Sprite[] { null }))
+                using (var bar = new RpgMapReconPulseHudBar(root.transform, boot))
+                {
+                    // A plain walkable tile in the south-gate corridor; both
+                    // authored targets are inside even the minimum weather radius.
+                    var host = boot.Driver.Facade.Session.Host;
+                    Assert.That(host.TryPlaceAtWalkableTile(new Vector2Int(656, 280)), Is.True);
+                    ApplyPortraitLayout(bar);
+                    Assert.That(bar.TrySetFilterKind(kind), Is.True);
+                    Assert.That(bar.TryClickPulseScan(10f), Is.True);
+                    Assert.That(bar.LastPingCount, Is.EqualTo(2));
+                    var canvas = root.GetComponentInChildren<Canvas>();
+                    Assert.That(bar.PingsText, Does.Contain("South Gate Quarantine Attendant"));
+                    Assert.That(bar.PingsText, Does.Contain("Night Patrol Worker"));
+                    CaptureFilteredPortrait(canvas, "map-recon-mine-camp-long-rumor-320x800-en");
+
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                    bar.UpdateCooldownDisplay(10f);
+                    Assert.That(bar.ButtonLabelText, Is.EqualTo("冷却中 (4s)"));
+                    Assert.That(bar.PingsText, Does.Contain("南门检疫杂役"));
+                    Assert.That(bar.PingsText, Does.Contain("夜班巡道工"));
+                    CaptureFilteredPortrait(canvas, "map-recon-mine-camp-long-rumor-320x800-zh");
                 }
             }
             finally

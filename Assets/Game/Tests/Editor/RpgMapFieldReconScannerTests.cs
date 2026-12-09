@@ -9,6 +9,29 @@ namespace Rpg.Tests.Editor
     public sealed class RpgMapFieldReconScannerTests
     {
         [Test]
+        public void AllFourRegions_RumorPingsCarryBothAuthoredNames()
+        {
+            foreach (var spec in RpgExpandedWorldScale.AllSpecs)
+            {
+                var npcs = RpgMapLivingWorldCatalog.GetFieldNpcs(spec.MapId);
+                Assert.IsNotEmpty(npcs);
+                foreach (var npc in npcs)
+                {
+                    var scanner = new RpgMapFieldReconScannerService();
+                    var center = new Vector2(npc.Tile.x + 0.5f, npc.Tile.y + 0.5f);
+                    Assert.IsTrue(scanner.TryPulseScan(spec.MapId, center, 0f, out var pings, out _,
+                        maxResults: 1, filterKind: RpgMapReconPingKind.UnheardRumorNpc));
+                    Assert.That(pings.Count, Is.EqualTo(1));
+                    var ping = pings[0];
+                    Assert.That(ping.EntityId, Is.EqualTo(npc.Id));
+                    Assert.That(ping.TitleZh, Is.EqualTo(npc.DisplayNameZh).And.Not.Empty);
+                    Assert.That(ping.TitleEn, Is.EqualTo(npc.DisplayNameEn).And.Not.Empty);
+                    Assert.That(ping.TitleEn, Is.Not.EqualTo(ping.TitleZh));
+                }
+            }
+        }
+
+        [Test]
         public void AllFourRegions_ReconRejectsEveryPositiveRemainingCooldown()
         {
             Assert.AreEqual(4, RpgExpandedWorldScale.AllSpecs.Count);
