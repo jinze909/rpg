@@ -105,9 +105,9 @@
 
 - 类型与状态。修复候选 `codex/pending/title-hide-dev-trial`，待同 SHA CI。
 - 问题。① 玩家标题画面上有试验场按钮、「[F2 / Pad A] 进入试炼」提示和移动 / 固定阵位开关，都是开发对照用的入口。② 标题截图上副标题与菜单被火星、光晕和烟团盖住：`RpgLiveTavernHearthFireflyMoteOverhaul` 常驻宿主在原点留有禁用的 Hearth 渲染器；Bootstrap 里本身有 `PartyMovement2D`，火星扫描误以为是探索场景，又不看渲染器是否启用，就给它们挂了火星池；烟雾扫描再按名字给火星池挂烟。
-- 修复。标题只剩「开始故事」、音效、语言、存档、读档，焦点导航闭合，默认焦点在「开始故事」。试验场只能经 `SoundwellEntrance.OpenDevTrial()` / `OpenTrial()` 进入：编辑器内可用，独立构建只认精确参数 `-rpg-dev-trial`（`RunPlayerRegression` 统一传入）。阵位对照仍可用 `OrkPartyBridge.SetPreferredFixedFormation` 在代码里切换，BASELINE 中阵位对照仍是待验证假设。火星扫描跳过禁用渲染器且标题可见时不扫；烟雾扫描标题可见时隐藏烟团、不扫。
+- 修复。标题只剩「开始故事」、音效、语言、存档、读档，焦点导航闭合，默认焦点在「开始故事」。试验场只能经 `RpgTitleEntrance.OpenDevTrial()` / `OpenTrial()` 进入：编辑器内可用，独立构建只认精确参数 `-rpg-dev-trial`（`RunPlayerRegression` 统一传入）。阵位对照仍可用 `OrkPartyBridge.SetPreferredFixedFormation` 在代码里切换，BASELINE 中阵位对照仍是待验证假设。火星扫描跳过禁用渲染器且标题可见时不扫；烟雾扫描标题可见时隐藏烟团、不扫。
 - 证据计划。新增 `TitleMenuOffersOnlyStoryAndSettingsInEnglish/InChinese`、`BootstrapTitleKeepsFireAndSmokeDormantAndDevEntryStartsRoleEncounter`、`DevTrialEntryRequiresTheExactCommandLineArgument`；截图 `entry-title-16x9`、`entry-title-portrait`、`entry-title-32x9`。
-- 未做（后续）。① 32:9 下「开始故事」在左列、设置在右列，导航仍按上下环走，空间方向不直观，应为超宽屏补左右导航。② `SoundwellEntrance.ShouldRefreshBindingPrompt` 生产中已无调用，只剩反射测试在用；`FormationPreferenceGamepadSubmitTogglesModeWithoutEnteringTrial` 名称与现行为不符，应一并清理改名并更新收集器名单。③ 已有问题：`RpgLiveChimneyAndBrazierSmokePlumesOverhaul` 防递归只排除自己的烟团，探索场景每个火堆的 `CampfireEmber_*` / `HearthWarmGlow` 都会被登记成烟源，烟团重复叠加并占满 `MaxEmitters`。
+- 未做（后续）。① 32:9 下「开始故事」在左列、设置在右列，导航仍按上下环走，空间方向不直观，应为超宽屏补左右导航。② `SoundwellEntrance.ShouldRefreshBindingPrompt`（2026-12-09 核对：该方法已不在任何 .cs 中，此项可关闭）生产中已无调用，只剩反射测试在用；`FormationPreferenceGamepadSubmitTogglesModeWithoutEnteringTrial` 名称与现行为不符，应一并清理改名并更新收集器名单。③ 已有问题：`RpgLiveChimneyAndBrazierSmokePlumesOverhaul` 防递归只排除自己的烟团，探索场景每个火堆的 `CampfireEmber_*` / `HearthWarmGlow` 都会被登记成烟源，烟团重复叠加并占满 `MaxEmitters`。
 
 ## TEST-ORDER-001 · 试验场首帧换肤时序（2026-12-07）
 
@@ -123,3 +123,17 @@
 - 已知限制。如果额外敌人死亡时 ORK 按原型设置销毁了它的物体（S00 运行期间 `deathKeepPrefab` 为 true，所以不会出现），ORK 会在它还属于敌方组时注销它，那么它出生时的空 Group 会留在 ORK 的组列表里，无害。
 - 证据计划。PR1 新增 `S00MultiEnemyOrkBattleTests.ThreeOrkEnemiesTakeHitsAndFallIndependently`（日志 `RPG_S00_TURN_ORDER` 记录主角是否每回合先手）与 `ChooserStaysAvailableWhileAnyEnemyLives`；结果以同 SHA 的 Unity ORK P0 为准。
 - 下一行动。PR2 把上述读取改成遍历 `OrkPartyBridge.Enemies`，`Stop` 时释放额外敌人，并补 3 张敌人卡和每个人影单独受击、倒下的截图证据。
+
+## OPS-CLEANUP-002 · 闲置 72 小时规则仍会关闭 Claude Code 会话的 PR（2026-12-09）
+
+- 类型与状态。修复待合入：[PR #2246](https://github.com/jinze909/rpg/pull/2246)（分支 `claude/cleanup-keep-claude-session-prs`，基于 `codex/dev` `54ec4cc6`）。`.github/scripts/pending_cleanup.py` 的规则 2（闲置 72 小时即关闭）不区分提交是否带 `Claude-Session:` 尾注，与 AGENTS.md 的 Claude Code 优先级冲突。此记录原在已删除的 `production/workflow.md`，现迁到这里。
+- 证据。2026-12-09 的指令文本消融实验以此为任务 T1，9 个独立实现都通过了隐藏探针；见 [消融报告](../docs/technical/AGENT_TEXT_ABLATION.md)。实现都只在评测沙箱里，未交付。
+- 修复内容。只在闲置规则里豁免带会话尾注（整行锚定、URL 形式）的 PR；列提交失败或达到 250 个提交上限时保留 PR，不让整次清理崩溃；只对已闲置的 PR 拉提交；已交付规则不变。`tools/test_collect_unity_p0.py` 新增两个测试，旧脚本失败、新脚本通过（本地 `python3 -m unittest`）。
+- 证据缺口。该分支是 `claude/*`，不触发 Unity ORK P0 或任何 push 工作流，PR #2246 上没有 CI 结果；未手动触发，以免新增 CI 消耗。清理脚本只处理 `codex/pending/*`，所以 PR #2246 本身不会被闲置规则关闭。
+- 下一行动。按 AGENTS.md 的 Git 规则在最新 dev 上验证后快进合入。
+
+## AGENT-TEXT-001 · 指令文本精简后的未验证项（2026-12-09）
+
+- 类型与状态。`claude/sleepy-galileo-ep3egd` 把 AGENTS.md 缩到约 2 KB，删除角色、技能和流程文件，机械规则改由 `tools/repo_rules/check.py`（24 项）和 `Repo rules` 工作流执行；架构/规格文档按逐条分类删去复述代码的部分，见[逐条清单](../docs/technical/agent-text-eval/INVENTORY.md)。
+- 证据缺口。① 该分支为 5 个 `.meta` 补了末尾换行，最终 SHA 尚未跑 Unity ORK P0。② 消融每格只有 3 次、两个任务，并且只测了 Claude；B 的地图与 UI 指引在这两个任务里没有被考到，删除只说明它不值得常驻上下文，不说明它是错的。
+- 下一行动。等同 SHA 的 Unity ORK P0 结果；地图或 UI 任务里反复出现同类缺陷时，把它做成测试或检查，而不是加回散文。

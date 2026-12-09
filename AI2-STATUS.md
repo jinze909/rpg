@@ -1,6 +1,6 @@
 # AI2 当前状态
 
-> **优先级（2026-12-07 用户决定）**：Claude Code 会话（提交带 `Claude-Session:` 尾注）与其他 AI 冲突时以 Claude Code 为准。全文见 [AGENTS.md](AGENTS.md#claude-code-precedence-user-decision-2026-12-07-binding-on-every-agent)。
+> **优先级（2026-12-07 用户决定）**：Claude Code 会话（提交带 `Claude-Session:` 尾注）与其他 AI 冲突时以 Claude Code 为准。全文见 AGENTS.md。
 
 > 核对基线：`codex/dev` `1c43f10cd9f5bc83a1ba2f8825be69fbf648d3d2`（2026-12-07）。实时分支、PR 和 CI 以 GitHub 为准；下方 SHA 只说明核对时的事实。2026-12-02 之前的逐条交付记录已压缩为摘要，细节见 git 历史、故事卡和[问题记录](production/KNOWN_ISSUES.md)。
 
@@ -15,7 +15,7 @@
 
 ## 最近合入（2026-12-06 至 12-07）
 
-- **#2115** 运行时全量重构（`1c43f10c`，同 SHA [Run 47926212254](https://github.com/jinze909/rpg/actions/runs/47926212254)，3112 项测试通过）：代码从平铺的 `Assets/Game/Soundwell/` 改为 `Assets/Game/Runtime/{Core, UI, World, Combat, Presentation/Live|Directors, Story/S00|Main/Mxx|Regional|Campaign|Shared/FogSea, Sandbox/EchoWellTrial}`，命名空间 `Rpg.Runtime`，通用类加 `Rpg` 前缀，声井英文名改为 Echo Well（中文不变），存档键改为 `rpg.settings.*` / `rpg.story.*` / `rpg.world.*` / `rpg.trial.*` / `rpg.combat.*`，CI 标记改为 `RPG_*`。旧分支用 `python3 tools/refactor/rename_runtime.py --migrate` 迁移（见 `tools/refactor/README.md`）。截图与改名前逐张对照，只有几像素的镜头偏移和动画相位差异；`trial/14-localized-zh-Hans` 的按钮金边随测试顺序变化，记为 [TEST-ORDER-001](production/KNOWN_ISSUES.md#test-order-001--截图随测试顺序变化2026-12-07)。
+- **#2115** 运行时全量重构（`1c43f10c`，同 SHA [Run 47926212254](https://github.com/jinze909/rpg/actions/runs/47926212254)，3112 项测试通过）：代码从平铺的 `Assets/Game/Soundwell/` 改为 `Assets/Game/Runtime/{Core, UI, World, Combat, Presentation/Live|Directors, Story/S00|Main/Mxx|Regional|Campaign|Shared/FogSea, Sandbox/EchoWellTrial}`，命名空间 `Rpg.Runtime`，通用类加 `Rpg` 前缀，声井英文名改为 Echo Well（中文不变），存档键改为 `rpg.settings.*` / `rpg.story.*` / `rpg.world.*` / `rpg.trial.*` / `rpg.combat.*`，CI 标记改为 `RPG_*`。旧分支用 `python3 tools/refactor/rename_runtime.py --migrate` 迁移（见 `tools/refactor/README.md`）。截图与改名前逐张对照，只有几像素的镜头偏移和动画相位差异；`trial/14-localized-zh-Hans` 的按钮金边随测试顺序变化，记为 [TEST-ORDER-001](production/KNOWN_ISSUES.md#test-order-001--试验场首帧换肤时序2026-12-07)。
 - **#2142** 标题可见时探索特效（叶子、花瓣、萤火虫、海鸟、路灯、暗角等）不再绑定或绘制（`5a6eb03c`，同 SHA [Run 47919932443](https://github.com/jinze909/rpg/actions/runs/47919932443)）；新增断言：三种比例下世界渲染器不得与标题按钮相交。
 - **#2109** 标题清理（`3b422330`，同 SHA [Run 47762024681](https://github.com/jinze909/rpg/actions/runs/47762024681) 通过）：玩家标题只留「开始故事」与设置；试验场只能经开发入口进入（编辑器内，或独立构建带精确参数 `-rpg-dev-trial`）；标题上被误挂的火星和烟团已修复。其截图仍有探索特效压在按钮上，由 #2142 继续修。
 - **#2128** 32:9 标题改为两列导航（TITLE-001 第一项）；**#2118**、**#2127** 生成的火星不再被登记为烟源、道具消失时回收烟源（TITLE-001 第三项）。
@@ -31,13 +31,15 @@
 - **#2078** dev 的 Unity ORK P0 改走独立 v3 并发组（`099f16bd`）。此后 dev Run 已实际创建 evidence/bootstrap 作业并通过，见 [CI 说明](docs/unity-p0-ci.md)。
 - **#2100** 独立构建随附第三方字体声明（`f435870b`）；#2098 M02 前几页不再显示空的选项底板；#2106 M12 林素证词在披露前保持可选（`7dde55cf`，dev Run 排队中）。
 
-## 进行中的候选（核对时）
+## 进行中的候选（2026-12-09 核对）
+
+#2111、#2144、#2140、#2141 已于 2026-12-07 合入。当前开着的 `codex/pending/*` PR：
 
 | PR | 分支 | 内容 | CI |
 | --- | --- | --- | --- |
-| [#2111](https://github.com/jinze909/rpg/pull/2111) | `codex/pending/docs-refresh` | 本次文档更新与 Claude Code 优先级 | 同 SHA CI 待跑 |
-| [#2144](https://github.com/jinze909/rpg/pull/2144) | `codex/pending/ci-supersede-stale-dev` | dev 的过时 Unity 运行让位给包含它的更新推送；合入 dev 首选快进 | 同 SHA CI 待跑（需先同步重构后的 dev） |
-| [#2140](https://github.com/jinze909/rpg/pull/2140)、[#2141](https://github.com/jinze909/rpg/pull/2141) | 其他 AI | M12 保密承诺后果说明、M14 平民通行旁白 | 见各 PR |
+| [#2155](https://github.com/jinze909/rpg/pull/2155) | `codex/pending/s00-bridgehead-tutorial` | S00 桥头教学战斗（意图预告、举盾、稳缆） | 见 PR |
+| [#2242](https://github.com/jinze909/rpg/pull/2242) | `codex/pending/pause-dialogue-log-portrait` | 竖屏下暂停菜单的对话记录可读 | 见 PR |
+| [#2243](https://github.com/jinze909/rpg/pull/2243) | `codex/pending/m00-meeting-jingwan` | M00 韩桥会面英文对白改用 Jingwan，不再称 Mirror Bay | 见 PR |
 
 只认同一最终 SHA 的 “Unity ORK P0”；分支名、PR 状态或旧 SHA 的绿色都不算。
 
@@ -53,12 +55,12 @@
 
 ## 下一步
 
-- **实现下一步**：#2111、#2144 同步重构后的 dev 并按同 SHA CI 交付；教学战斗 PR1（`codex/pending/s00-ork-multi-enemy`：ORK 多敌人桥接，修掉“首个敌人先倒下就卡死”）验收后接 PR2、PR3。
-- **智能体验证下一步**：#2144 合入后核对头几个 dev 运行确实按包含关系让位并记录；PR1 按 qa-lead 清单核对同 SHA 结果（主角先手、单个敌人独立倒下、停止后无 ORK 残留）；#2077 的 `m02-*-on-location*` 截图尚无逐张检查记录，需补查门、建筑、角色与文字是否被遮挡；
+- **实现下一步**：教学战斗 PR1（`codex/pending/s00-ork-multi-enemy`：ORK 多敌人桥接，修掉“首个敌人先倒下就卡死”）验收后接 PR2、PR3。
+- **智能体验证下一步**：核对 #2144 合入后头几个 dev 运行确实按包含关系让位并记录；PR1 核对同 SHA 结果（主角先手、单个敌人独立倒下、停止后无 ORK 残留）；#2077 的 `m02-*-on-location*` 截图尚无逐张检查记录，需补查门、建筑、角色与文字是否被遮挡；
 
 ## 长期基线
 
 - **剧情写作基线**：《归来》v1.2，39 份 Markdown（含 29 份单章场景稿），由 [PR #66](https://github.com/jinze909/rpg/pull/66) 入库，交付 SHA `b2f6f7dc560d366bd7801c43a560db9aae84fe1c`。场景稿为“正文 + 实现注记”两层格式，由 `tools/narrative/lint_scripts.py` 校验，裁决见 [OPEN_QUESTIONS](docs/narrative/OPEN_QUESTIONS.md)。写作交付不等于 Unity 实现或体验验收。
 - **声井救援（故事 003）**：移动版与固定阵位救援闭环均有同 SHA 工程回归（dev `80174a557cd27b0ba2570db0bfdab1e7a8037e13`，[Run 44141955284](https://github.com/jinze909/rpg/actions/runs/44141955284)）。两种模式的公平策略体验与主观乐趣未验收，见[故事卡](production/stories/003-soundwell-turn-rescue.md)。#2109 合入后，声井试验场只作开发入口。
 - **截图证据**：CI 把剧情截图发布到 `refs/story-frames/<分支>`，智能体会话 `git fetch` 后逐张检查（会话内无法下载 artifact）。
-- **候选规则**：一个修复 = 一个 `codex/pending/*` 分支 = 一个 PR；不需要用户人工审核或试玩。详见[工作室流程](production/workflow.md#候选分支清理)。
+- **候选规则**：一个修复 = 一个 `codex/pending/*` 分支 = 一个 PR；不需要用户人工审核或试玩。自动清理规则见 `.github/scripts/pending_cleanup.py`。

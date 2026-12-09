@@ -2,7 +2,7 @@
 
 **产品最高原则：好玩第一，一切都建立在好玩的基础上。** 内容体量与叙事追求为玩家体验服务；用玩家实际参与、探索、决策和情感投入评估设计，以试玩检验尚未证实的乐趣。系统数量、文本长度和技术完成不能替代体验验证。
 
-**候选与 CI（2026-11-30 修订）：** 一个修复 = 一个 `codex/pending/*` 分支 = 一个 PR；dev 前移就更新原 PR，交付进 dev 后本轮关闭源 PR。排队或运行中的 Unity Run 只锁定其被测最终 SHA 的验收与合入，不冻结 `codex/dev`；可以推进真正独立的增量，但不要求每轮新开候选。只认同一最终 SHA 的 “Unity ORK P0”。不需要用户人工审核或试玩。完整规则见 [CHATGPT.md](CHATGPT.md) 和[候选分支清理](production/workflow.md#候选分支清理)。实时进度见 [AI2-STATUS](AI2-STATUS.md)。
+**候选与 CI（2026-11-30 修订）：** 一个修复 = 一个 `codex/pending/*` 分支 = 一个 PR；dev 前移就更新原 PR，交付进 dev 后本轮关闭源 PR。排队或运行中的 Unity Run 只锁定其被测最终 SHA 的验收与合入，不冻结 `codex/dev`；可以推进真正独立的增量，但不要求每轮新开候选。只认同一最终 SHA 的 “Unity ORK P0”。不需要用户人工审核或试玩。完整规则见 [AGENTS.md](AGENTS.md) 和 `.github/scripts/pending_cleanup.py`。实时进度见 [AI2-STATUS](AI2-STATUS.md)。
 
 | 阶段 | 本项目交付 | 当前状态（核对基线 dev `3547a7c9`，2026-12-07） |
 | --- | --- | --- |
@@ -30,15 +30,15 @@ ST01–ST06 的生命周期与结算保护已合入（#1003、#1005、#1014，�
 
 ## M1–M11 现代化（工程已落地；部分阶段仍有验收缺口）
 
-**用户 2026-11-10 决定：M1–M11 不再高于玩法、剧情和故事的优先级。** 技术卡与故事、玩法并列，按玩家价值、实际依赖和活动候选选题；没有任何 M 阶段是故事开发的统一前置。[总追踪 Issue #2](https://github.com/jinze909/rpg/issues/2) 与子票 [#3–#16](https://github.com/jinze909/rpg/issues/3) 留作独立任务与证据来源；逐阶段 2026-11-10 快照见[事实核查](docs/technical/MODERNIZATION_VERIFIED_STATUS.md)，实际在用的技术见[技术基线](docs/technical/MODERN_2D_RPG_STACK.md#21-实际在用什么2026-12-01-按代码盘点)。
+**用户 2026-11-10 决定：M1–M11 不再高于玩法、剧情和故事的优先级。** 技术卡与故事、玩法并列，按玩家价值、实际依赖和活动候选选题；没有任何 M 阶段是故事开发的统一前置。[总追踪 Issue #2](https://github.com/jinze909/rpg/issues/2) 与子票 [#3–#16](https://github.com/jinze909/rpg/issues/3) 留作独立任务与证据来源；逐阶段 2026-11-10 快照见[事实核查](docs/technical/MODERNIZATION_VERIFIED_STATUS.md)，实际在用的包与版本见 `Packages/manifest.json`，技术约束见[技术基线](docs/technical/MODERN_2D_RPG_STACK.md)。
 
 **现行边界（2026-11-11）：** ORK/Makinom 框架和配置允许为明确需求修改，经隔离候选充分验证后合入；UGUI 保留，零新增付费，单一 RPG 权威与许可约束继续有效。
 
 | 技术卡 | 独立增量（只选有实际收益的官方/零新增购买方案） | 状态与门槛（Issue 状态核对于 2026-12-07） |
 | --- | --- | --- |
 | M1 · URP 2D | 2D Renderer、项目管线、材质/相机/UGUI/场景回归 | **工程交付，#3 closed**；`3a346522` [Run 42744816128](https://github.com/jinze909/rpg/actions/runs/42744816128)。S00/临潮/营地已用 Light2D |
-| M2 · Input System | `Both` 兼容、游戏自有 Input Actions/重绑定、键鼠手柄/UGUI 回归 | **#4 open**；声井与剧情场景走 `SoundwellInputAdapter`，大地图改走 World 动作表、`Assets/Game` 不再读旧 `Input.*`（#1696）。剩余：手柄布局实玩验证 |
-| M3 · Cinemachine 3 | 唯一摄像机控制路径，2D 跟随、边界、各宽高比和战斗镜头 | **#5 open**；`SoundwellCameraRig` 是唯一镜头控制者，各世界走 `InitializeForWorldMap`。剩余：多比例截图与战斗镜头逐项对照原票 |
+| M2 · Input System | `Both` 兼容、游戏自有 Input Actions/重绑定、键鼠手柄/UGUI 回归 | **#4 open**；声井与剧情场景走 `RpgInputAdapter`，大地图改走 World 动作表、`Assets/Game` 不再读旧 `Input.*`（#1696）。剩余：手柄布局实玩验证 |
+| M3 · Cinemachine 3 | 唯一摄像机控制路径，2D 跟随、边界、各宽高比和战斗镜头 | **#5 open**；`RpgCameraRig` 是唯一镜头控制者，各世界走 `InitializeForWorldMap`。剩余：多比例截图与战斗镜头逐项对照原票 |
 | M4 · 2D 动画 | 可见角色待机/移动/战斗/受击闭环 | **#6 open**；主角四向四帧行走（`RpgHeroWalkCycle`）、待机呼吸等已在用；战斗攻击/受击逐帧仍未完成 |
 | M5 · Tilemap Extras | 真实区域的 Rule Tile、Tilemap、碰撞与排序 | **#7 open**；声井墙 RuleTile；S00/临潮/营地用运行时生成的 Tile。剩余：完整路径证据归档 |
 | M6 · Audio Mixer | 音乐/环境/SFX 分组、快照与混音 | **#8 open**；原生 mixer 与 SFX 路由，程序化环境声 `RpgAmbience`（含夜港声）。真实听感未验 |
@@ -50,7 +50,7 @@ ST01–ST06 的生命周期与结算保护已合入（#1003、#1005、#1014，�
 | M12 · Addressables | 仅大型/远程资源管理需求成立后考虑 | 暂缓；保持直接引用 |
 | 不列为必修 | DOTS/ECS、HDRP、付费 Asset Store 工具、商业云服务 | 未证明需求的技术暂缓；不新增费用。ORK 版本调整按框架验证规则单独判断 |
 
-**选题原则：** 结合实际玩家收益、当前故障、可独立验收条件选择技术、故事或玩法任务。对正在受测的候选保持 SHA 不变，CI 失败须修复、通过须验收；同时允许推进独立候选。每个增量按[同 SHA 验收](production/workflow.md#同-sha-验收)验证。技术清单不等于一次安装所有包的授权，文档完成也不等于技术卡通过。
+**选题原则：** 结合实际玩家收益、当前故障、可独立验收条件选择技术、故事或玩法任务。对正在受测的候选保持 SHA 不变，CI 失败须修复、通过须验收；同时允许推进独立候选。每个增量以同一最终 SHA 的 Unity ORK P0 验收。技术清单不等于一次安装所有包的授权，文档完成也不等于技术卡通过。
 
 ## 冻结范围
 
@@ -58,7 +58,7 @@ ST01–ST06 的生命周期与结算保护已合入（#1003、#1005、#1014，�
 - 玩法采用区域探索与队伍短回合骨架，具体状态以[玩法基线](docs/gameplay/BASELINE.md)为准；移动/固定阵位、人数、行动预算与排序仍待实验，原型镜头和输入只作工作默认。
 - 先前撤销的游戏设定不得从旧提交恢复。主角自定义范围、性别外观、美术尺度、恋爱系统及最终内容时长等未锁定；不得将工作人名地名理解为已完成的游戏资产。
 - G1 的 UI 固定使用 UGUI。世界渲染采用 SpriteRenderer / Tilemap。框架职责见 [AGENTS](AGENTS.md)。
-- 占位素材标注 `PLACEHOLDER`。需美术复核时标注 `ART_REVIEW_REQUIRED`，由 art-director 判断。美术规格随新方向制定。
-- 智能体记录设计/迁移影响、证据与可逆决定，依现行产品方向推进；不把例行确认或用户反馈设为开发前提。框架修改按[验证规则](production/workflow.md#框架修改与验证)，实际问题写入[问题记录](production/KNOWN_ISSUES.md)。
+- 占位素材标注 `PLACEHOLDER`。需美术复核时标注 `ART_REVIEW_REQUIRED`，并写入问题记录。美术规格随新方向制定。
+- 智能体记录设计/迁移影响、证据与可逆决定，依现行产品方向推进；不把例行确认或用户反馈设为开发前提。框架修改在隔离候选中充分验证，实际问题写入[问题记录](production/KNOWN_ISSUES.md)。
 
 当前接力分别维护实现与智能体验证下一步；已验且可合入候选优先交付，无关治理随后。未得到真人反馈不阻止工程验收，也不等于乐趣已被证实。

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Clean up codex/pending/* candidates. See production/workflow.md#候选分支清理.
+"""Clean up codex/pending/* candidates. This docstring is the rule set.
 
 Rules, in order:
   1. Open PR whose every changed file already exists, byte for byte, in codex/dev
@@ -154,7 +154,7 @@ def close_pr(pr, why, branch_in_use):
     if not DRY:
         api("POST", f"/issues/{n}/comments", {"body": (
             f"自动清理：{why}。\n\n分支随后删除；提交仍保留在本 PR 里，需要时可以在本页恢复分支并重新打开。"
-            "规则见 production/workflow.md 的“候选分支清理”。")})
+            "规则见 .github/scripts/pending_cleanup.py 开头说明。")})
         api("PATCH", f"/pulls/{n}", {"state": "closed"})
     if pr["head"]["ref"] not in branch_in_use:
         delete_branch(name, sha, f"PR #{n} closed")
