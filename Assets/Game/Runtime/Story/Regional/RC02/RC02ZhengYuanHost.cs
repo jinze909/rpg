@@ -22,6 +22,7 @@ namespace Rpg.Runtime
         private int? openedArrivalSequence;
         private bool disposed;
         private bool settling;
+        private bool opening;
 
         public RC02ZhengYuanSession Session => session;
         public RC02ZhengYuanView ActiveView =>
@@ -52,37 +53,98 @@ namespace Rpg.Runtime
 
         public bool TryOpen()
         {
-            if (activeView != null && activeView.IsDisposed)
+            if (opening || settling || disposed || parent == null)
+                return false;
+
+            opening = true;
+            try
             {
-                activeView.Dispose();
-                activeView = null;
-                openedArrivalSequence = null;
+                if (activeView != null && activeView.IsDisposed)
+                {
+                    activeView.Dispose();
+                    activeView = null;
+                    openedArrivalSequence = null;
+                }
+
+                bool CanPublish() => !disposed && parent != null && activeView == null;
+                if (!CanPublish() || !atIntakeDesk() || !CanPublish())
+                    return false;
+
+                int arrival = getInt(M05LandingFacts.ArrivalSequenceKey);
+
+                void RequireOpening()
+                {
+                    if (!CanPublish() || !atIntakeDesk() || !CanPublish() ||
+                        getInt(M05LandingFacts.ArrivalSequenceKey) != arrival ||
+                        !CanPublish() || !atIntakeDesk() || !CanPublish())
+                        throw new AbandonedIntakeException();
+                }
+
+                int ReadWhileOpening(string key)
+                {
+                    RequireOpening();
+                    int value = getInt(key);
+                    RequireOpening();
+                    return value;
+                }
+
+                RequireOpening();
+                bool identity = realZhengYuanFound();
+                RequireOpening();
+
+                void RequireIdentity()
+                {
+                    RequireOpening();
+                    if (realZhengYuanFound() != identity)
+                        throw new AbandonedIntakeException();
+                    RequireOpening();
+                }
+
+                if (HasAnyPersistedFacts(ReadWhileOpening) ||
+                    !RC02ZhengYuanSession.TryCreateFromSavedFacts(
+                        ReadWhileOpening, identity, out RC02ZhengYuanSession created))
+                    return false;
+
+                RequireIdentity();
+                var view = new RC02ZhengYuanView(
+                    parent, created, shiLengWillingForAdoption, HandleResolutionSubmitted);
+                try
+                {
+                    RequireIdentity();
+                    if (view.IsDisposed)
+                        throw new AbandonedIntakeException();
+                }
+                catch
+                {
+                    view.Dispose();
+                    throw;
+                }
+
+                session = created;
+                openedArrivalSequence = arrival;
+                activeView = view;
+                return true;
             }
-            if (disposed || parent == null || activeView != null || !atIntakeDesk() ||
-                HasAnyPersistedFacts())
+            catch (AbandonedIntakeException)
+            {
                 return false;
-
-            if (!RC02ZhengYuanSession.TryCreateFromSavedFacts(
-                    getInt, realZhengYuanFound(), out RC02ZhengYuanSession created))
-                return false;
-
-            session = created;
-            openedArrivalSequence = getInt(M05LandingFacts.ArrivalSequenceKey);
-            activeView = new RC02ZhengYuanView(
-                parent, session, shiLengWillingForAdoption, HandleResolutionSubmitted);
-            return true;
+            }
+            finally
+            {
+                opening = false;
+            }
         }
 
-        private bool HasAnyPersistedFacts()
+        private static bool HasAnyPersistedFacts(Func<string, int> read)
         {
-            return getInt(RC02ZhengYuanFacts.ConfirmedKey) != 0 ||
-                getInt(RC02ZhengYuanFacts.PendingSignatureKey) != 0 ||
-                getInt(RC02ZhengYuanFacts.ChecksMaskKey) != 0 ||
-                getInt(RC02ZhengYuanFacts.RoofConfessionKey) != 0 ||
-                getInt(RC02ZhengYuanFacts.ResolutionKey) != 0 ||
-                getInt(RC02ZhengYuanFacts.MotherCalledKey) != 0 ||
-                getInt(RC02ZhengYuanFacts.ShiLengConsentedKey) != 0 ||
-                getInt(RC02ZhengYuanFacts.RealZhengYuanFoundKey) != 0;
+            return read(RC02ZhengYuanFacts.ConfirmedKey) != 0 ||
+                read(RC02ZhengYuanFacts.PendingSignatureKey) != 0 ||
+                read(RC02ZhengYuanFacts.ChecksMaskKey) != 0 ||
+                read(RC02ZhengYuanFacts.RoofConfessionKey) != 0 ||
+                read(RC02ZhengYuanFacts.ResolutionKey) != 0 ||
+                read(RC02ZhengYuanFacts.MotherCalledKey) != 0 ||
+                read(RC02ZhengYuanFacts.ShiLengConsentedKey) != 0 ||
+                read(RC02ZhengYuanFacts.RealZhengYuanFoundKey) != 0;
         }
 
         private void HandleResolutionSubmitted(RC02Resolution resolution)
