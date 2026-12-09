@@ -99,11 +99,11 @@ Producer 更新 `AI2-STATUS.md` 和 `BACKLOG.md` 中发生变化的状态，注�
 
 **三、自动清理（[close-merged-pending.yml](../.github/workflows/close-merged-pending.yml)）。** 每次 `codex/dev` 被推送、PR 关闭时运行，也可手动运行（可选只预演）。它只处理 `codex/pending/*`，从不碰 `main`、`codex/dev` 和其他分支：
 1. **已交付**：开着的 PR，改动的每个文件在 dev 当前版本或 dev 历史中出现过完全相同的内容，且 30 分钟内没有更新 → 关闭 PR，留言说明，删除分支。
-2. **闲置**：开着的 PR 超过 72 小时没有更新 → 关闭 PR，留言说明，删除分支。需要时可以从 PR 页面恢复分支、重新打开。
+2. **闲置**：开着的 PR 超过 72 小时没有更新 → 关闭 PR，留言说明，删除分支。需要时可以从 PR 页面恢复分支、重新打开。任一提交带 Claude Code 会话尾注（整行 `Claude-Session: https://claude.ai/code/session_<id>`）的 PR 不因闲置关闭；提交列表读取失败或可能被截断（超过 250 个）时也保留。
 3. **已关闭 PR 的分支**：PR 已关闭或已合并，分支仍在 → 删除分支（提交仍保留在 PR 里）。
 4. **没有 PR 的分支**：最后提交超过 48 小时 → 先打 `archive/<分支名>` 标签保存，再删除分支。
 5. 每一项都写进 Actions 运行摘要。
 
-注：按 [AGENTS 的 Claude Code 优先级](../AGENTS.md#claude-code-precedence-user-decision-2026-12-07-binding-on-every-agent)，本工作流目前仍不区分 Claude Code 的 PR，闲置 72 小时同样会被关闭；Claude Code 会话需自行保持其 PR 活跃，或在被关闭后重新打开。非优先方把 Claude Code PR 的内容合进 dev 时，不关闭该 PR，由 Claude Code 会话自己关闭。
+注：第 2 条的豁免来自 [AGENTS 的 Claude Code 优先级](../AGENTS.md#claude-code-precedence-user-decision-2026-12-07-binding-on-every-agent)。第 1 条（已交付）对 Claude Code 的 PR 照常适用。非优先方把 Claude Code PR 的内容合进 dev 时，不关闭该 PR，由 Claude Code 会话自己关闭。
 
 **四、限制。** ChatGPT 的 GitHub 连接不能直接删除分支，所以删除交给上面的工作流；关闭 PR 是本轮执行者（ChatGPT、Claude Code 或 Codex）的责任。`GITHUB_TOKEN` 的推送不会触发工作流，但 PR 关闭事件和手动运行可以。不改动任何调度，不申请新的凭据。
