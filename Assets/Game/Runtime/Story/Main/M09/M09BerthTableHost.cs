@@ -118,12 +118,33 @@ namespace Rpg.Runtime
                 disposed || parent == null)
                 return false;
 
-            openedArrivalSequence = arrivalSequence;
-            session = new M09BerthTableSession(
+            // The view's first refresh can call the scene-owned shipwright
+            // fee reader. Keep the candidate private until that callback and
+            // the final live checks have completed.
+            var created = new M09BerthTableSession(
                 available, waiting, shenPresent, debtKnown);
-            view = new M09BerthTableView(parent, session, ConfirmTable,
+            var createdView = new M09BerthTableView(parent, created, ConfirmTable,
                 shipwrightFeePaidInWorld: shipwrightFeePaidInWorld);
-            return true;
+            bool published = false;
+            try
+            {
+                if (disposed || parent == null || createdView.IsDisposed ||
+                    !atSecondBatchTable() || disposed || parent == null ||
+                    getInt(M05LandingFacts.ArrivalSequenceKey) != arrivalSequence ||
+                    disposed || parent == null || createdView.IsDisposed)
+                    return false;
+
+                openedArrivalSequence = arrivalSequence;
+                session = created;
+                view = createdView;
+                published = true;
+                return true;
+            }
+            finally
+            {
+                if (!published)
+                    createdView.Dispose();
+            }
         }
 
         // A previous Makinom write can stop before ConfirmedKey is set.
