@@ -49,12 +49,14 @@ namespace Rpg.Tests.Editor
                     Assert.IsTrue(bar.TryClickPulseScan(10f));
                     Assert.Greater(bar.LastPingCount, 0);
 
-                    var kind = bar.LastPings[0].Kind;
+                    var kind = RpgMapReconPingKind.UnheardRumorNpc;
                     Assert.IsTrue(bar.TrySetFilterKind(kind));
                     Assert.IsTrue(bar.TryClickPulseScan(14f));
                     Assert.Greater(bar.LastPingCount, 0);
                     var ping = bar.LastPings[0];
+                    Assert.AreEqual("sw_npc_01", ping.EntityId);
                     var zhPings = bar.PingsText;
+                    StringAssert.Contains("守井老索工", zhPings);
                     var zhBanner = bar.BannerText;
                     int count = bar.LastPingCount;
                     var coolingColor = image.color;
@@ -68,7 +70,8 @@ namespace Rpg.Tests.Editor
                     bar.UpdateCooldownDisplay(14f); // Same displayed second; still relocalize.
                     Assert.AreEqual("Wait (4s)", bar.ButtonLabelText);
                     StringAssert.Contains("] Found ", bar.BannerText);
-                    StringAssert.Contains(ping.TitleZh, bar.PingsText);
+                    StringAssert.Contains("Veteran Well Rigger", bar.PingsText);
+                    StringAssert.DoesNotContain(ping.TitleZh, bar.PingsText);
                     StringAssert.Contains(" tiles)", bar.PingsText);
                     Assert.AreEqual(kind, bar.ActiveFilterKind);
                     Assert.AreEqual(count, bar.LastPingCount);
