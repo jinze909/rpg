@@ -280,12 +280,37 @@ namespace Rpg.Tests.Editor
             }
         }
 
-        [TestCase("departure")]
-        [TestCase("arrival")]
-        [TestCase("diagram")]
-        [TestCase("training")]
-        [TestCase("consent")]
-        public void LiveIslandProofMustSurviveFactCallbacks(string loss)
+        [Test]
+        public void LiveIslandProofMustSurviveFactCallbacks_Departure()
+        {
+            LiveIslandProofMustSurviveFactCallbacks("departure");
+        }
+
+        [Test]
+        public void LiveIslandProofMustSurviveFactCallbacks_Arrival()
+        {
+            LiveIslandProofMustSurviveFactCallbacks("arrival");
+        }
+
+        [Test]
+        public void LiveIslandProofMustSurviveFactCallbacks_Diagram()
+        {
+            LiveIslandProofMustSurviveFactCallbacks("diagram");
+        }
+
+        [Test]
+        public void LiveIslandProofMustSurviveFactCallbacks_Training()
+        {
+            LiveIslandProofMustSurviveFactCallbacks("training");
+        }
+
+        [Test]
+        public void LiveIslandProofMustSurviveFactCallbacks_Consent()
+        {
+            LiveIslandProofMustSurviveFactCallbacks("consent");
+        }
+
+        private void LiveIslandProofMustSurviveFactCallbacks(string loss)
         {
             var root = new GameObject("RC03 live settlement proof");
             var values = new Dictionary<string, int>();
