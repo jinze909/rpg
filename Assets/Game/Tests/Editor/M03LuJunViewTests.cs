@@ -427,6 +427,74 @@ namespace Rpg.Tests.Editor
             }
         }
 
+        [TestCase(false)]
+        [TestCase(true)]
+        public void PortraitCampReflowsReadableDialogueWithoutLosingTheRollCallOrOpeningChoices(bool chinese)
+        {
+            RpgUiLocalization.SetLanguage(chinese ? RpgUiLocalization.Chinese : RpgUiLocalization.English);
+            view = new M03LuJunView(root.transform, M02BridgeEvidence.None,
+                false, _ => Assert.Fail("Appearance and reading must not settle a voyage."), onLocation: true);
+            Canvas canvas = root.GetComponentInChildren<Canvas>();
+            string language = chinese ? "zh" : "en";
+            view.LayoutForViewportAspect(16f / 9f);
+            view.Pager.RevealPage();
+            string source = view.Dialogue.text;
+            RectTransform body = view.Dialogue.rectTransform;
+            Vector2 originalPosition = body.anchoredPosition, originalSize = body.sizeDelta;
+            Assert.That(view.Dialogue.fontSize, Is.EqualTo(18));
+            EchoWellSmokeHost.CaptureOverlayCanvasAt(canvas,
+                "m03-roll-call-320x800-original-" + language, 320, 800);
+
+            view.LayoutForViewportAspect(320f / 800f);
+            view.Pager.RevealPage();
+            Assert.That(view.Dialogue.fontSize, Is.EqualTo(24));
+            Assert.That(view.Dialogue.resizeTextMaxSize, Is.EqualTo(24));
+            Assert.That(view.Dialogue.text, Is.EqualTo(source));
+            Assert.That(body.anchoredPosition, Is.EqualTo(originalPosition));
+            Assert.That(body.sizeDelta, Is.EqualTo(originalSize));
+            Assert.That(view.RollCallBeat, Is.Zero);
+            Assert.That(view.Encounter.Stage, Is.EqualTo(M03LuJunStage.VisitingVeterans));
+            EchoWellSmokeHost.CaptureOverlayCanvasAt(canvas,
+                "m03-roll-call-320x800-readable-" + language, 320, 800);
+            Assert.That(view.Pager.CurrentPage, Is.Not.Empty);
+
+            for (int beat = 0; beat < 4; beat++)
+            {
+                RevealThroughLastCampPage(view.Pager);
+                Assert.That(view.AdvanceButton.gameObject.activeInHierarchy, Is.True);
+                view.AdvanceButton.onClick.Invoke();
+            }
+            Assert.That(view.Encounter.Stage, Is.EqualTo(M03LuJunStage.ChoosingOpening));
+            RevealThroughLastCampPage(view.Pager);
+            for (int choice = 0; choice < 3; choice++)
+                Assert.That(view.GetChoiceButton(choice).gameObject.activeInHierarchy, Is.True);
+            Assert.That(view.AdvanceButton.gameObject.activeInHierarchy, Is.False);
+            Assert.That(view.InformantButton.gameObject.activeInHierarchy, Is.False);
+            EchoWellSmokeHost.CaptureOverlayCanvasAt(canvas,
+                "m03-roll-call-320x800-choices-" + language, 320, 800);
+
+            string lastSource = view.Dialogue.text;
+            foreach (float aspect in new[] { 4f / 3f, 32f / 9f })
+            {
+                view.LayoutForViewportAspect(aspect);
+                Assert.That(view.Dialogue.fontSize, Is.EqualTo(18));
+                Assert.That(view.Dialogue.text, Is.EqualTo(lastSource));
+                Assert.That(view.Encounter.Stage, Is.EqualTo(M03LuJunStage.ChoosingOpening));
+            }
+        }
+
+        private static void RevealThroughLastCampPage(RpgDialoguePager pager)
+        {
+            int remaining = pager.PageCount + 1;
+            pager.RevealPage();
+            while (pager.HasMorePages && remaining-- > 0)
+            {
+                pager.Continue();
+                pager.RevealPage();
+            }
+            Assert.That(pager.HasMorePages, Is.False);
+        }
+
         [Test]
         public void DisposalDropsResultAndRespondsSafelyToLocaleSwitch()
         {
