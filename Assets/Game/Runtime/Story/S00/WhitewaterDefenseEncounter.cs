@@ -470,6 +470,7 @@ namespace Rpg.Runtime
                 tutorial.HeroActed += OnTutorialHeroActed;
                 tutorial.EnemyActed += OnTutorialEnemyActed;
                 tutorial.TurnStarted += OnTutorialTurnStarted;
+                battleEffects?.Detach();
                 battleEffects = S00TutorialBattleEffects.ForStage(stage);
                 battleEffects.Attach(tutorial);
             }

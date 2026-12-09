@@ -136,16 +136,32 @@ namespace Rpg.Runtime
             tutorial = null;
         }
 
+        // Both handlers run inside the ORK resolution path before damage is
+        // applied, so a presentation failure must never escape into it.
         private void OnHeroActed(S00TutorialAction action)
         {
-            // HeroActed is raised while the turn-start state is still current.
-            if (tutorial != null)
-                PresentHeroAction(action, tutorial.State);
+            try
+            {
+                // HeroActed is raised while the turn-start state is still current.
+                if (tutorial != null)
+                    PresentHeroAction(action, tutorial.State);
+            }
+            catch (Exception error)
+            {
+                Debug.LogException(error);
+            }
         }
 
         private void OnEnemyActed(int enemyIndex, S00TutorialEnemyResolution resolution)
         {
-            PresentEnemyAction(enemyIndex, resolution);
+            try
+            {
+                PresentEnemyAction(enemyIndex, resolution);
+            }
+            catch (Exception error)
+            {
+                Debug.LogException(error);
+            }
         }
 
         // ------------------------------------------------------------ mapping
