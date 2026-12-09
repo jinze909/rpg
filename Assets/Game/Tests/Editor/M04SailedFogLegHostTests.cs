@@ -239,6 +239,47 @@ namespace Rpg.Tests.Editor
             AssertFogCommitRetirementStopsWrites(2);
         }
 
+        [Test]
+        public void ResetVisitAfterFogIntentCannotPublishIntoUnsailedVisit()
+        {
+            var scene = new GameObject("M04 fog intent reset before next cast-off");
+            var values = new Dictionary<string, int>();
+            M04SailedFogLegHost host = null;
+            try
+            {
+                SeedReady(values);
+                var read = Reader(values);
+                var write = Writer(values);
+                Assert.That(M04DepartureFacts.TryMarkSailed(read, write), Is.True);
+                int sequence = read(M04DepartureFacts.SailingSequenceKey);
+                int writes = 0, navigations = 0;
+                Assert.That(M04SailedFogLegHost.TryOpen(scene.transform, ClearLeg(),
+                    read, (key, value) =>
+                    {
+                        writes++;
+                        write(key, value);
+                        if (key == FogListeningFacts.PendingSignatureKey)
+                            Assert.That(ReturnOpeningContinuation.TryResetPreviousOutboundFacts(write), Is.True);
+                    }, _ => navigations++, out host), Is.True);
+                var view = host.View;
+                view.HoldButton.onClick.Invoke();
+                Assert.That(host.Leg.IsComplete, Is.True);
+
+                Assert.Throws<InvalidOperationException>(() => view.ContinueButton.onClick.Invoke());
+                Assert.That(read(M04DepartureFacts.SailingSequenceKey), Is.EqualTo(sequence));
+                Assert.That(read(M04DepartureFacts.SailedKey), Is.Zero);
+                Assert.That(writes, Is.EqualTo(1));
+                Assert.That(navigations, Is.Zero);
+                Assert.That(read(FogListeningFacts.CompletedKey), Is.Zero);
+                Assert.That(FogListeningFacts.HasUnconfirmedPayload(read), Is.False);
+            }
+            finally
+            {
+                host?.Dispose();
+                UnityEngine.Object.DestroyImmediate(scene);
+            }
+        }
+
         private static void AssertFogCommitRetirementStopsWrites(int interruption)
         {
             var scene = new GameObject("M04 stale fog outcome persistence");
