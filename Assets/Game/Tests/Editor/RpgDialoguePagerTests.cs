@@ -316,6 +316,179 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void EnglishPauseLogReflowsAtNativePortraitSizeWithoutLosingHistory() =>
+            AssertPauseLogPortrait(RpgUiLocalization.English,
+                "Night, in the warehouse south of the docks. Sacks and crates are stacked to the beams; the air smells of tung oil and salt fish. A lamp swings overhead and every shadow moves. Qi Que sits on a crate, drinking tea from a crooked clay cup with a handle like an ear. She glances up at you and doesn't get up.",
+                "en");
+
+        [Test]
+        public void ChinesePauseLogReflowsAtNativePortraitSizeWithoutLosingHistory() =>
+            AssertPauseLogPortrait(RpgUiLocalization.Chinese,
+                "夜，码头以南的货仓里。麻袋与木箱一路堆到房梁，桐油和咸鱼的气味混在一起。油灯在头顶晃，影子也跟着晃起来。她抬眼看你，没有起身。",
+                "zh");
+
+        private static void AssertPauseLogPortrait(string language, string sample, string captureSuffix)
+        {
+            const BindingFlags instance = BindingFlags.Instance | BindingFlags.NonPublic;
+            var pauseType = typeof(RpgDialogueLog).Assembly.GetType("Rpg.Runtime.RpgStoryPauseView", true);
+            var root = new GameObject("Story pause history portrait test");
+            var previousEvents = UnityEngine.EventSystems.EventSystem.current;
+            var eventsObject = new GameObject("Story pause history events", typeof(UnityEngine.EventSystems.EventSystem));
+            var events = eventsObject.GetComponent<UnityEngine.EventSystems.EventSystem>();
+            string previous = RpgUiLocalization.Language;
+            var previousLog = RpgDialogueLog.Entries.ToArray();
+            System.IDisposable view = null;
+            bool registeredManually = false;
+            try
+            {
+                // EventSystem.current only accepts an instance registered by OnEnable.
+                // In a synchronous EditMode test that lifecycle may not have run.
+                var registryField = typeof(UnityEngine.EventSystems.EventSystem)
+                    .GetFields(BindingFlags.Static | BindingFlags.NonPublic)
+                    .Single(field => field.FieldType == typeof(System.Collections.Generic.List<UnityEngine.EventSystems.EventSystem>));
+                var registry = (System.Collections.Generic.List<UnityEngine.EventSystems.EventSystem>)registryField.GetValue(null);
+                if (!registry.Contains(events))
+                {
+                    typeof(UnityEngine.EventSystems.EventSystem).GetMethod("OnEnable", instance).Invoke(events, null);
+                    registeredManually = true;
+                }
+                UnityEngine.EventSystems.EventSystem.current = events;
+                Assert.That(UnityEngine.EventSystems.EventSystem.current, Is.SameAs(events),
+                    "The EditMode fixture must register its EventSystem before testing real focus.");
+                RpgUiLocalization.SetLanguage(language);
+                RpgDialogueLog.Clear();
+                // Use a short one-page control for the geometry and focus checks;
+                // the full passage is exercised below across real page boundaries.
+                string shortRecord = language == RpgUiLocalization.Chinese
+                    ? "她抬眼看你，没有起身。" : "She glances up.";
+                RpgDialogueLog.Record(string.Empty, shortRecord);
+                view = (System.IDisposable)System.Activator.CreateInstance(pauseType, instance, null,
+                    new object[] { root.transform, 16f / 9f, (System.Action)(() => { }),
+                        (System.Action)(() => { }) }, null);
+                Button Find(string name) => root.GetComponentsInChildren<Button>(true).Single(b => b.name == name);
+                var open = Find("Story pause dialogue log");
+                var close = Find("Story pause log close");
+                var older = Find("Story pause log older");
+                var newer = Find("Story pause log newer");
+                var body = (Text)pauseType.GetProperty("LogBody", instance).GetValue(view);
+                var canvas = root.GetComponentInChildren<Canvas>();
+                // EditMode synchronous [Test]: issue the real button action
+                // after the opening-frame debounce, without changing runtime input.
+                var openedFrame = pauseType.GetField("openedFrame", instance);
+                openedFrame.SetValue(view, Time.frameCount - 1);
+                var layout = pauseType.GetMethod("LayoutForViewportAspect", instance);
+                void ApplyAspect(float ratio) => layout.Invoke(view, new object[] { ratio });
+                string StripSpace(string value) => new string(value.Where(c => !char.IsWhiteSpace(c)).ToArray());
+                void Capture(string stage, int w, int h) => EchoWellSmokeHost.CaptureOverlayCanvasAt(canvas,
+                    "pause-log-" + stage + "-" + captureSuffix, w, h);
+
+                Assert.That(UnityEngine.EventSystems.EventSystem.current, Is.SameAs(events),
+                    "The pause view must use the fixture EventSystem.");
+                open.onClick.Invoke();
+                Assert.That(body.text, Is.EqualTo(shortRecord));
+                Assert.That(body.fontSize, Is.EqualTo(16));
+                Assert.That(body.alignment, Is.EqualTo(TextAnchor.LowerLeft));
+                Assert.That(events.currentSelectedGameObject, Is.SameAs(close.gameObject));
+                Capture("320x800-before", 320, 800);
+                Capture("960x540-before", 960, 540);
+                ApplyAspect(0.4f);
+                Assert.That(body.text, Is.EqualTo(shortRecord));
+                Assert.That(body.fontSize, Is.EqualTo(36));
+                Assert.That(body.resizeTextForBestFit, Is.False);
+                Assert.That(body.alignment, Is.EqualTo(TextAnchor.UpperLeft));
+                var title = (Text)pauseType.GetField("logTitle", instance).GetValue(view);
+                RectTransform bodyBox = body.rectTransform;
+                RectTransform titleBox = title.rectTransform;
+                RectTransform buttonBox = (RectTransform)close.transform;
+                Assert.That(bodyBox.anchoredPosition.y + bodyBox.rect.height / 2f,
+                    Is.LessThan(titleBox.anchoredPosition.y - titleBox.rect.height / 2f));
+                Assert.That(bodyBox.anchoredPosition.y - bodyBox.rect.height / 2f,
+                    Is.GreaterThan(buttonBox.anchoredPosition.y + buttonBox.rect.height / 2f));
+                foreach (Button nav in new[] { older, newer, close })
+                {
+                    var label = nav.GetComponentInChildren<Text>();
+                    Assert.That(label.resizeTextMaxSize, Is.EqualTo(30));
+                    Assert.That(label.preferredWidth, Is.LessThanOrEqualTo(label.rectTransform.rect.width));
+                }
+                Assert.That(events.currentSelectedGameObject, Is.SameAs(close.gameObject));
+                Capture("320x800-readable", 320, 800);
+                ApplyAspect(16f / 9f);
+                Assert.That(body.text, Is.EqualTo(shortRecord));
+                Assert.That(body.fontSize, Is.EqualTo(16));
+                Assert.That(body.resizeTextForBestFit, Is.True);
+                Assert.That(body.alignment, Is.EqualTo(TextAnchor.LowerLeft));
+                Capture("960x540-restored", 960, 540);
+
+                close.onClick.Invoke();
+                Assert.That(events.currentSelectedGameObject, Is.SameAs(open.gameObject));
+                Assert.That(body.gameObject.activeInHierarchy, Is.False);
+
+                // Three distinct entries include a single entry longer than
+                // several pages. Drive the actual Earlier/Later controls.
+                RpgDialogueLog.Clear();
+                string longRecord = string.Join(" ", Enumerable.Range(1, 25)
+                    .Select(i => i.ToString("D2") + " " + sample));
+                string[] lines = { "Beginning " + sample, longRecord, "End " + sample };
+                RpgDialogueLog.Record(string.Empty, lines[0]);
+                RpgDialogueLog.Record(language == RpgUiLocalization.Chinese ? "祁雀" : "Qi Que", lines[1]);
+                RpgDialogueLog.Record(string.Empty, lines[2]);
+
+                ApplyAspect(0.4f);
+                open.onClick.Invoke();
+                Assert.That(newer.interactable, Is.False);
+                events.SetSelectedGameObject(older.gameObject);
+                var pagesNewestFirst = new System.Collections.Generic.List<string>();
+                int safety = 0;
+                do
+                {
+                    var size = body.rectTransform.rect.size;
+                    var settings = body.GetGenerationSettings(size);
+                    settings.scaleFactor = 1f;
+                    settings.verticalOverflow = VerticalWrapMode.Overflow;
+                    Assert.That(new TextGenerator().GetPreferredHeight(body.text, settings),
+                        Is.LessThanOrEqualTo(size.y + 0.01f));
+                    pagesNewestFirst.Add(body.text);
+                    if (!older.interactable)
+                        break;
+                    Assert.That(++safety, Is.LessThan(100));
+                    older.onClick.Invoke();
+                } while (true);
+
+                Assert.That(pagesNewestFirst.Count, Is.GreaterThan(3));
+                Assert.That(pagesNewestFirst.Count(page => page.Contains("<color=#")), Is.GreaterThan(1));
+                string actual = System.Text.RegularExpressions.Regex.Replace(
+                    string.Concat(pagesNewestFirst.AsEnumerable().Reverse()),
+                    @"<color=#[0-9A-Fa-f]{6}>[^<]*</color>  ", string.Empty);
+                Assert.That(StripSpace(actual), Is.EqualTo(StripSpace(string.Concat(lines))));
+                Assert.That(newer.interactable, Is.True);
+                Assert.That(older.interactable, Is.False);
+                Assert.That(events.currentSelectedGameObject, Is.SameAs(newer.gameObject));
+                Capture("320x800-oldest", 320, 800);
+                newer.onClick.Invoke();
+                string beforeRotation = body.text;
+                ApplyAspect(16f / 9f);
+                ApplyAspect(0.4f);
+                Assert.That(body.text, Is.EqualTo(beforeRotation), "Rotation does not move the reading anchor.");
+                close.onClick.Invoke();
+                Assert.That(events.currentSelectedGameObject, Is.SameAs(open.gameObject));
+            }
+            finally
+            {
+                view?.Dispose();
+                RpgUiLocalization.SetLanguage(previous);
+                RpgDialogueLog.Clear();
+                foreach (var entry in previousLog)
+                    RpgDialogueLog.Record(entry.Speaker, entry.Text);
+                if (registeredManually)
+                    typeof(UnityEngine.EventSystems.EventSystem).GetMethod("OnDisable", instance).Invoke(events, null);
+                Object.DestroyImmediate(eventsObject);
+                if (previousEvents != null)
+                    UnityEngine.EventSystems.EventSystem.current = previousEvents;
+                Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
         public void ChoicesWaitForTheLastPage()
         {
             float speed = RpgDialoguePager.CharactersPerSecond;
