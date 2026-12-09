@@ -66,6 +66,9 @@ namespace Rpg.Tests.Editor
             Assert.That(chinese.Text, Does.Contain("那四十一个人里，有她吗？"));
             Assert.That(english.Text, Does.Contain("Was she among those forty-one?"));
             Assert.That(chinese.Text, Does.Contain("矿主鲁斯"));
+            Assert.That(chinese.Text, Does.Contain("镜湾会盟"));
+            Assert.That(english.Text, Does.Contain("Before the Jingwan summit"));
+            Assert.That(english.Text, Does.Not.Contain("Mirror Bay"));
             Assert.That(chinese.Choices, Has.Length.EqualTo(2));
         }
 

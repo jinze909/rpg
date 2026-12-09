@@ -23,7 +23,14 @@ namespace Rpg.Tests.Editor
                         (x, y) => (int)RpgTileKind.WallTop, false, tracker))
                     {
                         var map = hud.RootObject.transform.Find("MapPanel").GetComponent<RectTransform>();
-                        var compass = hud.RootObject.transform.Find("CompassBanner").GetComponent<UnityEngine.UI.Text>();
+                        var bounds = hud.RootObject.transform.Find("CompassBannerBounds") as RectTransform;
+                        Assert.IsNotNull(bounds, "The compass wrapper places the banner below the map.");
+                        var banner = bounds.Find("CompassBanner");
+                        Assert.IsNotNull(banner);
+                        var compass = banner.GetComponent<UnityEngine.UI.Text>();
+                        Assert.IsNotNull(compass);
+                        Assert.IsFalse(bounds.GetComponent<UnityEngine.UI.RectMask2D>().enabled,
+                            "The existing landscape banner is not clipped.");
                         var canvas = hud.RootObject.GetComponent<Canvas>();
                         Assert.AreSame(chineseFont, compass.font);
                         Assert.IsTrue(hud.UpdatePlayerAndCompass(new Vector2(120f, 100f), spec.DisplayNameZh));
@@ -34,12 +41,15 @@ namespace Rpg.Tests.Editor
                             Assert.IsTrue(hud.SetOverviewMode(overview));
                             Assert.AreEqual(overview ? 280f : 136f, map.sizeDelta.y);
                             Assert.AreEqual(map.anchoredPosition.y - map.sizeDelta.y - 6f,
-                                compass.rectTransform.anchoredPosition.y);
-                            Assert.AreEqual(map.anchoredPosition.x, compass.rectTransform.anchoredPosition.x);
+                                bounds.anchoredPosition.y);
+                            Assert.AreEqual(map.anchoredPosition.x, bounds.anchoredPosition.x);
                             Assert.AreEqual(original, hud.LastCompassText);
                             Assert.AreSame(chineseFont, compass.font);
                             Assert.GreaterOrEqual(compass.fontSize, 16);
-                            Assert.AreEqual(new Vector2(420f, 54f), compass.rectTransform.sizeDelta);
+                            Assert.AreEqual(new Vector2(420f, 54f), bounds.sizeDelta);
+                            Assert.AreEqual(Vector2.zero, compass.rectTransform.offsetMin);
+                            Assert.AreEqual(Vector2.zero, compass.rectTransform.offsetMax);
+                            Assert.AreEqual(bounds.rect.size, compass.rectTransform.rect.size);
                             if (i < 2)
                                 EchoWellSmokeHost.CaptureStoryCanvas(canvas,
                                     "map-minimap-" + spec.MapId + (overview ? "-overview-zh" : "-compact-zh"));

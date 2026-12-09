@@ -225,7 +225,7 @@ namespace Rpg.Runtime
 
             string opening = chinese
                 ? "长廊上排着办事的人：卖鱼的，领粮的，来问船期的。\n墙上贴着一张潮汐表，被人用指甲划出一道一道的记号。\n韩峤坐在桌后，一手压着粮册，一手拨算盘。见你进来，他没起身，从粮册底下抽出一份镜湾赎人文书，推到桌角，转过来让你看。\n纸角盖着两三个印。文书上说，赤盐矿主鲁斯正把部分战俘转记成“债工”，准备赶在监察船到达之前拆散转运。\n页边一行小字，是镜湾监察官伊蕾的批注：她能提供合法登岛的窗口，命令不了私人押运队。\n韩峤：“一船三十个人，单是备四天的面，就够我算一阵。船坞里有一条能用的船，可船坞只认港务署盖过印的身份文书。”\n韩峤：“我不能替所有人担保。我能替第一条船担保。”"
-                : "Outside, a queue fills the corridor; thumbnail marks score the tide table on the wall.\nHan Qiao is at his abacus. Without getting up, he slides a ransom warrant from Jingwan across the desk.\nRus of the Red Salt mines is relabeling prisoners as bonded laborers, to split them up and ship them off before the inspection ship arrives.\nIn the margin, Ilei of Jingwan has noted that she can open a lawful landing window but cannot command private escorts.\nHan Qiao: \"Thirty people, four days of flour. That alone keeps me counting. There's one ship in the dock fit to sail, but the dock only takes papers this office has stamped.\"\nHan Qiao: \"I can't vouch for everyone. I can vouch for the first ship.\"";
+                : "Outside, a queue fills the corridor; thumbnail marks score the tide table on the wall.\nHan Qiao is at his abacus. Without getting up, he slides a ransom warrant from Jingwan across the desk.\nRus of the Red Salt mines is relabeling prisoners as bonded laborers, to split them up and ship them off before the inspection ship arrives.\nIn the margin, Yi Lei of Jingwan has noted that she can open a lawful landing window but cannot command private escorts.\nHan Qiao: \"Thirty people, four days of flour. That alone keeps me counting. There's one ship in the dock fit to sail, but the dock only takes papers this office has stamped.\"\nHan Qiao: \"I can't vouch for everyone. I can vouch for the first ship.\"";
 
             string list = chinese
                 ? "\n韩峤：“名单上的人，有一半我对不上。”"
@@ -267,7 +267,7 @@ namespace Rpg.Runtime
                 case M02HarborDeskAction.AssistTransferList:
                     return chinese
                         ? "你把那份赎人文书拿起来，折好，揣进怀里。\n韩峤：“伊蕾能开登岛的窗口，私人押运队可不听她的。名字核对了，人才赎得回来。”\n韩峤：“你替我核，核得准，别的事都好说。”"
-                        : "You pick up the warrant, fold it, and tuck it inside your coat.\nHan Qiao: \"Ilei can open a landing window, but the private escorts don't answer to her. Get the names right and we can buy those people back.\"\nHan Qiao: \"Check it right, and the rest gets easier.\"";
+                        : "You pick up the warrant, fold it, and tuck it inside your coat.\nHan Qiao: \"Yi Lei can open a landing window, but the private escorts don't answer to her. Get the names right and we can buy those people back.\"\nHan Qiao: \"Check it right, and the rest gets easier.\"";
                 default:
                     throw new ArgumentOutOfRangeException(nameof(action), action, null);
             }

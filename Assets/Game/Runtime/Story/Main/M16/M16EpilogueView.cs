@@ -398,7 +398,15 @@ namespace Rpg.Runtime
             switch (nextLetter)
             {
                 case M16DeliveredLettersFlags.RC01ChenYan:
-                    return zh ? "拆读砚叔来信" : "Read Chen Yan's letter";
+                    switch (session.ChenYanLetterOutcome)
+                    {
+                        case RC01ChenYanOutcome.KeepMarkedDead:
+                            return zh ? "查看白苇油纸包" : "Open White Reed parcel";
+                        case RC01ChenYanOutcome.RestoreLivingName:
+                            return zh ? "拆读砚叔来信" : "Read Chen Yan's letter";
+                        default:
+                            return zh ? "查看白苇消息" : "Read White Reed message";
+                    }
                 case M16DeliveredLettersFlags.RC02ZhengYuan:
                     switch (session.BorrowedNameLetterResolution)
                     {
@@ -425,13 +433,25 @@ namespace Rpg.Runtime
             switch (letter)
             {
                 case M16DeliveredLettersFlags.RC01ChenYan:
-                    return zh
-                        ? "白苇渡口，砚叔来信。\n" +
-                          "字不多。渡口今年水浅，船走得稳。两边的家隔着一段路，各过各的日子，谁也没有逼谁。\n" +
-                          "最后一行写着：你也保重。"
-                        : "From White Reed Ferry, a letter from Chen Yan.\n" +
-                          "It's short. The water is low this year and the boat runs steady. The two families live a stretch of road apart, each in their own way; nobody forced anybody.\n" +
-                          "The last line: Take care of yourself, too.";
+                    // The saved case records the choice, not new-name approval
+                    // or whether either household agreed to a later meeting.
+                    switch (session.ChenYanLetterOutcome)
+                    {
+                        case RC01ChenYanOutcome.RestoreLivingName:
+                            return zh
+                                ? "白苇渡口，砚叔来信。\n“当初选了恢复在世。旧婚登记和抚恤追缴，还得按手续核清。陈婉愿不愿见我，由她自己回答。”"
+                                : "From White Reed Ferry, a letter from Chen Yan.\n\"I chose to restore my living name. The old marriage registration and pension repayment still need checking. Whether Chen Wan wants to see me is hers to answer.\"";
+                        case RC01ChenYanOutcome.KeepMarkedDead:
+                            return zh
+                                ? "白苇渡口捎来一只油纸包。\n里面是两张掺了炒盐的葱油饼，没有署名。"
+                                : "An unsigned parcel from White Reed Ferry.\nInside are two scallion pancakes made with toasted salt.";
+                        case RC01ChenYanOutcome.IssueNewReturneeName:
+                            return zh
+                                ? "白苇的名册记着当初选择了新名字。\n新登记是否获批、本人是否寄信，还得核实。"
+                                : "The White Reed register records the choice of a new name.\nWhether the registration was approved or a letter was sent still needs checking.";
+                        default:
+                            return zh ? "白苇渡口的消息尚待核实。" : "Word from White Reed Ferry remains unverified.";
+                    }
                 case M16DeliveredLettersFlags.RC02ZhengYuan:
                     switch (session.BorrowedNameLetterResolution)
                     {
@@ -451,13 +471,26 @@ namespace Rpg.Runtime
                             return zh ? "镜湾寄来一封信。" : "A letter from Jingwan.";
                     }
                 case M16DeliveredLettersFlags.RC05ThirdSquad:
-                    return zh
-                        ? "钟岭山道，第三班来信，是托过路的船捎来的。\n" +
-                          "一页纸上挤着好几个名字，有的写得端正，有的只按了一个手印。\n" +
-                          "“都按说好的办了。盐和粮，也照约定走着。谢谢。”"
-                        : "From the Zhongling mountain road, a letter from the Third Squad, sent on with a passing boat.\n" +
-                          "Several names crowd one page: some written neatly, some just a thumbprint.\n" +
-                          "\"It all went as agreed. Salt and grain are moving the way we said. Thank you.\"";
+                    // RC05 records the chosen resolution, not a final census,
+                    // post-war location, or actual delivery of the M10 supplies.
+                    switch (session.ThirdSquadLetterResolution)
+                    {
+                        case RC05Resolution.CivilianPardon:
+                            return zh
+                                ? "第三班来信。\n“赦免的事说定了。谁下山、谁接受登记，还得逐个核实。矿营家属的粮食缺口，也要接着安排。”"
+                                : "A letter from the Third Squad.\n\"The pardon was agreed. Who came down and who accepted registration still need checking, one by one. Supplies for the miners' families still need arranging.\"";
+                        case RC05Resolution.EnlistUnderLuJun:
+                            return zh
+                                ? "郝烈来信。\n“第三班当初选了入陆钧麾下。回澜关之后各人的去向，还得按各自的实际选择核清。”"
+                                : "A letter from Hao Lie.\n\"The Third Squad chose to enlist under Lu Jun. Where each person went after Huilan Pass still needs checking against their own choices.\"";
+                        case RC05Resolution.ContinueSmuggling:
+                            return zh
+                                ? "第三班从山里捎来消息。\n“当初选的还是山道上的私运。盐粮后来走了多少、各家收到多少，得另算这笔账。”"
+                                : "Word from the Third Squad in the mountains.\n\"We chose to keep smuggling along the mountain road. How much salt and grain moved afterward, and what each family received, needs its own reckoning.\"";
+                        default:
+                            return zh ? "第三班捎来消息，后来的去向尚待核实。"
+                                      : "Word from the Third Squad; their later whereabouts remain unverified.";
+                    }
                 case M16DeliveredLettersFlags.ST02RiverLanterns:
                     switch (session.LanternLetterBidMode)
                     {

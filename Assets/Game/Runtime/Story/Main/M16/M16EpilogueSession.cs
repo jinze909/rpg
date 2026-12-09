@@ -20,8 +20,10 @@ namespace Rpg.Runtime
     {
         public M16Phase Phase { get; private set; } = M16Phase.AfternoonWalk;
         public M16DeliveredLettersFlags EligibleLetters { get; }
+        public RC01ChenYanOutcome? ChenYanLetterOutcome { get; }
         public ST02BidMode? LanternLetterBidMode { get; }
         public RC02Resolution? BorrowedNameLetterResolution { get; }
+        public RC05Resolution? ThirdSquadLetterResolution { get; }
         public M15SteleInscription SteleInscription { get; }
         public bool ShenLiWillingToMeet { get; }
         public M16RespectAgencyTone ClosingTone { get; }
@@ -36,15 +38,19 @@ namespace Rpg.Runtime
 
         private M16EpilogueSession(
             M16DeliveredLettersFlags eligibleLetters,
+            RC01ChenYanOutcome? chenYanLetterOutcome,
             ST02BidMode? lanternLetterBidMode,
             RC02Resolution? borrowedNameLetterResolution,
+            RC05Resolution? thirdSquadLetterResolution,
             M15SteleInscription steleInscription,
             bool shenLiWillingToMeet,
             M16RespectAgencyTone closingTone)
         {
             EligibleLetters = eligibleLetters;
+            ChenYanLetterOutcome = chenYanLetterOutcome;
             LanternLetterBidMode = lanternLetterBidMode;
             BorrowedNameLetterResolution = borrowedNameLetterResolution;
+            ThirdSquadLetterResolution = thirdSquadLetterResolution;
             SteleInscription = steleInscription;
             ShenLiWillingToMeet = shenLiWillingToMeet;
             ClosingTone = closingTone;
@@ -69,6 +75,11 @@ namespace Rpg.Runtime
                 return false;
 
             M16DeliveredLettersFlags eligible = M16EpilogueFacts.EvaluateEligibleLetters(getInt);
+            RC01ChenYanOutcome? chenYanOutcome = null;
+            if ((eligible & M16DeliveredLettersFlags.RC01ChenYan) != 0 &&
+                RC01ChenYanFacts.TryRead(getInt, out RC01ChenYanRecord? chenYan) &&
+                chenYan.HasValue)
+                chenYanOutcome = chenYan.Value.Outcome;
             ST02BidMode? lanternBidMode = null;
             if ((eligible & M16DeliveredLettersFlags.ST02RiverLanterns) != 0 &&
                 ST02RiverLanternsFacts.TryRead(getInt, out ST02RiverLanternsRecord? lanterns) &&
@@ -79,8 +90,13 @@ namespace Rpg.Runtime
                 RC02ZhengYuanFacts.TryRead(getInt, out RC02ZhengYuanRecord? borrowedName) &&
                 borrowedName.HasValue)
                 borrowedNameResolution = borrowedName.Value.Resolution;
-            session = new M16EpilogueSession(eligible, lanternBidMode, borrowedNameResolution,
-                m15.Value.SteleInscription, shenLiWillingToMeet, closingTone);
+            RC05Resolution? thirdSquadResolution = null;
+            if ((eligible & M16DeliveredLettersFlags.RC05ThirdSquad) != 0 &&
+                RC05ThirdSquadFacts.TryRead(getInt, out RC05ThirdSquadRecord? thirdSquad) &&
+                thirdSquad.HasValue)
+                thirdSquadResolution = thirdSquad.Value.Resolution;
+            session = new M16EpilogueSession(eligible, chenYanOutcome, lanternBidMode, borrowedNameResolution,
+                thirdSquadResolution, m15.Value.SteleInscription, shenLiWillingToMeet, closingTone);
             return true;
         }
 

@@ -24,6 +24,7 @@ namespace Rpg.Runtime
         private RC05ThirdSquadView activeView;
         private int? openedArrivalSequence;
         private bool disposed;
+        private bool submitting;
 
         public RC05ThirdSquadSession Session => session;
         public RC05ThirdSquadView ActiveView =>
@@ -101,28 +102,87 @@ namespace Rpg.Runtime
                 getInt(RC05ThirdSquadFacts.OldWomanStoneMentionedKey) != 0;
         }
 
+        private sealed class RetiredDecision : Exception { }
+
         private void HandleResolutionSubmitted(RC05Resolution resolution)
         {
-            if (disposed || session == null || activeView == null || activeView.IsDisposed ||
-                !atAbandonedMill() ||
-                !openedArrivalSequence.HasValue ||
-                getInt(M05LandingFacts.ArrivalSequenceKey) != openedArrivalSequence.Value ||
-                !boatmanCountMatched() ||
-                (session.OldWomanStoneMentioned && !oldWomanStoneTriggered()) ||
-                (session.RealZhengYuanVerified &&
-                    (!squadRosterChecked() || !zhengYuanTestimonyConfirmed())) ||
-                session.SkirmishOccurred != skirmishTriggered())
+            var view = activeView;
+            var decision = session;
+            int? arrival = openedArrivalSequence;
+            if (submitting || disposed || decision == null || view == null || view.IsDisposed ||
+                !arrival.HasValue)
                 return;
 
-            // A long-lived decision panel cannot commit an old delivery,
-            // identity, memorial or skirmish account after live evidence changes.
+            bool OwnsDecision() => !disposed && parent != null && activeView == view &&
+                !view.IsDisposed && session == decision && openedArrivalSequence == arrival;
+            bool HasCurrentArrival()
+            {
+                if (!OwnsDecision())
+                    return false;
+                int current = getInt(M05LandingFacts.ArrivalSequenceKey);
+                return OwnsDecision() && current == arrival.Value;
+            }
+            void RequireArrival()
+            {
+                if (!HasCurrentArrival())
+                    throw new RetiredDecision();
+            }
+            bool CheckEvidence(Func<bool> read)
+            {
+                RequireArrival();
+                bool present = read();
+                RequireArrival();
+                return present;
+            }
+            void RequireCurrent()
+            {
+                // Ownership alone cannot prove that the player is still at
+                // the mill or that the witnessed outcome remains supported.
+                if (!CheckEvidence(atAbandonedMill) || !CheckEvidence(boatmanCountMatched) ||
+                    (decision.OldWomanStoneMentioned && !CheckEvidence(oldWomanStoneTriggered)) ||
+                    (decision.RealZhengYuanVerified &&
+                        (!CheckEvidence(squadRosterChecked) || !CheckEvidence(zhengYuanTestimonyConfirmed))) ||
+                    decision.SkirmishOccurred != CheckEvidence(skirmishTriggered))
+                    throw new RetiredDecision();
+            }
+            int ReadCurrent(string key)
+            {
+                RequireCurrent();
+                int value = getInt(key);
+                RequireCurrent();
+                return value;
+            }
+            void WriteCurrent(string key, int value)
+            {
+                RequireCurrent();
+                setInt(key, value);
+                RequireCurrent();
+            }
 
-            if (!session.TrySettleResolution(resolution, getInt, setInt))
-                return;
+            submitting = true;
+            try
+            {
+                // Recheck the same live evidence around every store callback;
+                // preserve the immutable pending signature if proof is lost.
+                RequireCurrent();
+                if (!decision.TrySettleResolution(resolution, ReadCurrent, WriteCurrent))
+                    return;
 
-            activeView.Dispose();
-            activeView = null;
-            openedArrivalSequence = null;
+                view.Dispose();
+                if (activeView == view)
+                {
+                    activeView = null;
+                    openedArrivalSequence = null;
+                }
+            }
+            catch (RetiredDecision)
+            {
+                // A replaced discussion cannot be resolved by its old button.
+            }
+            finally
+            {
+                submitting = false;
+            }
         }
 
         public void Dispose()

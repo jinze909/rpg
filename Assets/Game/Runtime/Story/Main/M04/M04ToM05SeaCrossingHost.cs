@@ -426,13 +426,48 @@ namespace Rpg.Runtime
                 landingObservationView.IsDisposed)
                 return;
 
-            // A dock panel can remain open while another voyage is started.
-            // Never let its observation attach to a later cast-off.
-            if (getInt(M04DepartureFacts.SailingSequenceKey) != openedSailingSequence)
-                throw new InvalidOperationException(
-                    "The M05 observation belongs to a previous sailing.");
+            M05LandingObservationView submittingView = landingObservationView;
+            void RequireLiveObservation()
+            {
+                if (disposed || parent == null ||
+                    stage != M04ToM05SeaCrossingStage.LandingObservation ||
+                    landingObservationView != submittingView || submittingView.IsDisposed)
+                    throw new InvalidOperationException("The M05 observation is no longer active.");
+            }
 
-            if (!M05LandingFacts.TryRead(getInt, out M05LandingReport? savedLanding))
+            int ReadOwned(string key)
+            {
+                RequireLiveObservation();
+                int value = getInt(key);
+                RequireLiveObservation();
+                return value;
+            }
+
+            void RequireSameSailing()
+            {
+                if (ReadOwned(M04DepartureFacts.SailingSequenceKey) != openedSailingSequence)
+                    throw new InvalidOperationException(
+                        "The M05 observation belongs to a previous sailing.");
+            }
+
+            int ReadCurrent(string key)
+            {
+                RequireSameSailing();
+                int value = ReadOwned(key);
+                RequireSameSailing();
+                return value;
+            }
+
+            void WriteCurrent(string key, int value)
+            {
+                // Fact callbacks can reset the voyage while this panel is still
+                // visible. Stop before writing the remaining old report.
+                RequireSameSailing();
+                setInt(key, value);
+                RequireSameSailing();
+            }
+
+            if (!M05LandingFacts.TryRead(ReadCurrent, out M05LandingReport? savedLanding))
                 throw new InvalidOperationException(
                     "Unable to read the current M05 landing state.");
             if (savedLanding.HasValue)
@@ -441,31 +476,41 @@ namespace Rpg.Runtime
                     throw new InvalidOperationException(
                         "The saved M05 landing differs from the current dock observation.");
             }
-            else if (getInt(M05LandingFacts.ConfirmedKey) != 0 ||
-                !M05LandingFacts.TryRecord(report, getInt, setInt))
+            else if (ReadCurrent(M05LandingFacts.ConfirmedKey) != 0 ||
+                !M05LandingFacts.TryRecord(report, ReadCurrent, WriteCurrent))
             {
                 throw new InvalidOperationException(
                     "Unable to persist the observed M05 arrival.");
             }
 
-            if (!TryOpenOuterHarborFlow(null))
+            if (!TryOpenOuterHarborFlow(null, ReadCurrent, RequireSameSailing))
                 throw new InvalidOperationException(
                     "Unable to open M05 outer-harbor flow after the observed arrival.");
         }
 
-        private bool TryOpenOuterHarborFlow(M05LandingReport? observation)
+        private bool TryOpenOuterHarborFlow(M05LandingReport? observation,
+            Func<string, int> readLanding = null, Action requireObservation = null)
         {
+            requireObservation?.Invoke();
             // Real play walks the harbor once the landing is saved.
             if (!observation.HasValue && openOuterHarborScene != null &&
-                M05LandingFacts.TryRead(getInt, out M05LandingReport? saved) && saved.HasValue &&
-                openOuterHarborScene())
+                M05LandingFacts.TryRead(readLanding ?? getInt, out M05LandingReport? saved) && saved.HasValue)
             {
-                stage = M04ToM05SeaCrossingStage.OuterHarbor;
-                landingObservationView?.Dispose();
-                landingObservationView = null;
-                return true;
+                requireObservation?.Invoke();
+                if (openOuterHarborScene())
+                {
+                    // A successful scene transition may retire this host.
+                    if (disposed)
+                        return true;
+                    requireObservation?.Invoke();
+                    stage = M04ToM05SeaCrossingStage.OuterHarbor;
+                    landingObservationView?.Dispose();
+                    landingObservationView = null;
+                    return true;
+                }
             }
 
+            requireObservation?.Invoke();
             if (!M05OuterHarborFlowHost.TryOpen(
                 parent, observation, getInt, setInt,
                 OnOuterHarborFlowCompleted, out M05OuterHarborFlowHost nextHarbor))
@@ -473,8 +518,10 @@ namespace Rpg.Runtime
 
             try
             {
+                requireObservation?.Invoke();
                 if (lastAspect.HasValue)
                     nextHarbor.LayoutForViewportAspect(lastAspect.Value);
+                requireObservation?.Invoke();
             }
             catch
             {

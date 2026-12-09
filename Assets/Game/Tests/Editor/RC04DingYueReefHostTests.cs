@@ -168,6 +168,138 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void ApproachHandoffRejectsLostOwnershipOrTideWindow_Dispose()
+        {
+            ApproachHandoffRejectsLostOwnershipOrTideWindow("dispose");
+        }
+
+        [Test]
+        public void ApproachHandoffRejectsLostOwnershipOrTideWindow_Arrival()
+        {
+            ApproachHandoffRejectsLostOwnershipOrTideWindow("arrival");
+        }
+
+        [Test]
+        public void ApproachHandoffRejectsLostOwnershipOrTideWindow_Window()
+        {
+            ApproachHandoffRejectsLostOwnershipOrTideWindow("window");
+        }
+
+        [Test]
+        public void ApproachHandoffRejectsLostOwnershipOrTideWindow_Retire()
+        {
+            ApproachHandoffRejectsLostOwnershipOrTideWindow("retire");
+        }
+
+        private void ApproachHandoffRejectsLostOwnershipOrTideWindow(string interruption)
+        {
+            var root = new GameObject("RC04 interrupted approach");
+            var values = new Dictionary<string, int>();
+            SeedM08RosterCasesAvailable(values);
+            var raw = Reader(values);
+            bool armed = false;
+            bool interrupted = false;
+            bool boatReady = true;
+            int writes = 0;
+            RC04DingYueReefHost host = null;
+            RC04ReefListeningView original = null;
+            try
+            {
+                host = new RC04DingYueReefHost(root.transform, () =>
+                {
+                    if (armed && !interrupted && interruption == "dispose")
+                    {
+                        interrupted = true;
+                        host.Dispose();
+                    }
+                    return boatReady;
+                }, _ => true, key =>
+                {
+                    int value = raw(key);
+                    if (armed && !interrupted && interruption != "dispose" &&
+                        key != M05LandingFacts.ArrivalSequenceKey)
+                    {
+                        interrupted = true;
+                        if (interruption == "arrival")
+                            values[M05LandingFacts.ArrivalSequenceKey] =
+                                raw(M05LandingFacts.ArrivalSequenceKey) + 1;
+                        else if (interruption == "window")
+                            boatReady = false;
+                        else
+                            original.Dispose();
+                    }
+                    return value;
+                }, (key, value) => { writes++; values[key] = value; });
+
+                Assert.That(host.TryOpenListening(), Is.True);
+                original = host.ActiveListeningView;
+                for (int i = 0; i < 3; i++)
+                    original.SlowEchoButton.onClick.Invoke();
+
+                Assert.That(host.Session.TidalWindowLocated, Is.True);
+                armed = true;
+                Assert.DoesNotThrow(() => original.ApproachButton.onClick.Invoke());
+                Assert.That(interrupted, Is.True);
+                Assert.That(host.ApproachConfirmed, Is.False);
+                Assert.That(host.ActiveResolutionView, Is.Null);
+                Assert.That(writes, Is.Zero);
+
+                if (interruption == "dispose")
+                {
+                    Assert.That(host.IsDisposed, Is.True);
+                    Assert.That(host.ActiveListeningView, Is.Null);
+                }
+                else if (interruption == "retire")
+                {
+                    Assert.That(host.ActiveListeningView, Is.Null);
+                    Assert.That(host.TryOpenListening(), Is.True);
+                    Assert.That(host.ActiveListeningView, Is.Not.SameAs(original));
+                    Assert.That(host.Session.TidalWindowLocated, Is.True);
+                    host.ActiveListeningView.ApproachButton.onClick.Invoke();
+                    Assert.That(host.ActiveResolutionView, Is.Not.Null);
+                }
+                else if (interruption == "arrival")
+                {
+                    Assert.That(host.ActiveListeningView, Is.SameAs(original));
+                    original.ApproachButton.onClick.Invoke();
+                    Assert.That(host.ActiveResolutionView, Is.Null);
+                    original.Dispose();
+                    Assert.That(host.TryOpenListening(), Is.False,
+                        "Changing only the arrival sequence invalidates the signed upstream facts.");
+                    Assert.That(host.ActiveListeningView, Is.Null);
+
+                    // Simulate loading a coherent later voyage, not a torn
+                    // save with just its arrival identity changed. Rebuild the
+                    // real upstream facts while retaining monotonic identities.
+                    int nextArrival = raw(M05LandingFacts.ArrivalSequenceKey);
+                    int previousSailing = raw(M04DepartureFacts.SailingSequenceKey);
+                    values.Clear();
+                    values[M05LandingFacts.ArrivalSequenceKey] = nextArrival - 1;
+                    values[M04DepartureFacts.SailingSequenceKey] = previousSailing;
+                    SeedM08RosterCasesAvailable(values);
+                    Assert.That(raw(M05LandingFacts.ArrivalSequenceKey), Is.EqualTo(nextArrival));
+                    Assert.That(host.TryOpenListening(), Is.True);
+                    Assert.That(host.ActiveListeningView, Is.Not.SameAs(original));
+                    Assert.That(host.Session.CompletedListeningRounds, Is.Zero);
+                }
+                else
+                {
+                    Assert.That(host.ActiveListeningView, Is.SameAs(original));
+                    boatReady = true;
+                    original.ApproachButton.onClick.Invoke();
+                    Assert.That(host.ApproachConfirmed, Is.True);
+                    Assert.That(host.ActiveResolutionView, Is.Not.Null);
+                }
+                Assert.That(writes, Is.Zero);
+            }
+            finally
+            {
+                host?.Dispose();
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
         public void EndToEndDecoyAmbushPersistsOnceAndBlocksReopen()
         {
             var root = new GameObject("RC04 host decoy");
@@ -304,6 +436,121 @@ namespace Rpg.Tests.Editor
                     "A different strategy cannot be acknowledged as ours.");
                 Assert.That(host.Session.IsResolved, Is.False);
                 Assert.That(confirmedWrites, Is.EqualTo(1));
+            }
+            finally
+            {
+                host?.Dispose();
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
+        public void ReefResolutionRequiresLiveEvidenceDuringFactCallbacks_Arrival()
+        {
+            ReefResolutionRequiresLiveEvidenceDuringFactCallbacks("arrival");
+        }
+
+        [Test]
+        public void ReefResolutionRequiresLiveEvidenceDuringFactCallbacks_Proof()
+        {
+            ReefResolutionRequiresLiveEvidenceDuringFactCallbacks("proof");
+        }
+
+        [Test]
+        public void ReefResolutionRequiresLiveEvidenceDuringFactCallbacks_Retired()
+        {
+            ReefResolutionRequiresLiveEvidenceDuringFactCallbacks("retired");
+        }
+
+        private void ReefResolutionRequiresLiveEvidenceDuringFactCallbacks(string loss)
+        {
+            var root = new GameObject("RC04 live settlement");
+            var values = new Dictionary<string, int>();
+            SeedM08RosterCasesAvailable(values);
+            var originalRead = Reader(values);
+            bool proof = true;
+            bool armed = false;
+            bool lost = false;
+            int writes = 0;
+            RC04DingYueReefHost host = null;
+            Func<string, int> read = key =>
+            {
+                int value = originalRead(key);
+                if (armed && !lost && key == RC04DingYueReefFacts.ConfirmedKey)
+                {
+                    if (loss == "arrival")
+                    {
+                        values[M05LandingFacts.ArrivalSequenceKey] =
+                            originalRead(M05LandingFacts.ArrivalSequenceKey) + 1;
+                        lost = true;
+                    }
+                    else if (loss == "retired")
+                    {
+                        lost = true;
+                        host.ActiveResolutionView.Dispose();
+                    }
+                }
+                return value;
+            };
+            Action<string, int> write = (key, value) =>
+            {
+                writes++;
+                values[key] = value;
+                if (armed && !lost && loss == "proof" &&
+                    key == RC04DingYueReefFacts.PendingSignatureKey)
+                {
+                    proof = false;
+                    lost = true;
+                }
+            };
+
+            try
+            {
+                host = new RC04DingYueReefHost(root.transform, () => true,
+                    res => res != RC04Resolution.BringDingYueBack || proof, read, write);
+                Assert.That(host.TryOpenListening(), Is.True);
+                for (int i = 0; i < 3; i++)
+                    host.ActiveListeningView.SlowEchoButton.onClick.Invoke();
+                host.ActiveListeningView.ApproachButton.onClick.Invoke();
+                var view = host.ActiveResolutionView;
+                Assert.That(view.BringDingYueButton.interactable, Is.True);
+
+                armed = true;
+                view.BringDingYueButton.onClick.Invoke();
+                Assert.That(lost, Is.True);
+                Assert.That(originalRead(RC04DingYueReefFacts.ConfirmedKey), Is.Zero);
+                Assert.That(writes, Is.EqualTo(loss == "proof" ? 1 : 0));
+                Assert.That(host.IsResolved, Is.False);
+
+                if (loss == "retired")
+                {
+                    Assert.That(host.ActiveResolutionView, Is.Null);
+                    return;
+                }
+
+                Assert.That(host.ActiveResolutionView, Is.SameAs(view));
+                if (loss == "arrival")
+                {
+                    view.BringDingYueButton.onClick.Invoke();
+                    Assert.That(writes, Is.Zero);
+                    Assert.That(host.IsResolved, Is.False);
+                    return;
+                }
+
+                int signature = originalRead(RC04DingYueReefFacts.PendingSignatureKey);
+                Assert.That(signature, Is.Not.Zero);
+                view.BeaconButton.onClick.Invoke();
+                Assert.That(writes, Is.EqualTo(1));
+                Assert.That(originalRead(RC04DingYueReefFacts.PendingSignatureKey), Is.EqualTo(signature));
+                Assert.That(originalRead(RC04DingYueReefFacts.ConfirmedKey), Is.Zero);
+                proof = true;
+                view.Refresh();
+                view.BringDingYueButton.onClick.Invoke();
+                Assert.That(host.IsResolved, Is.True);
+                Assert.That(host.ActiveResolutionView, Is.Null);
+                Assert.That(RC04DingYueReefFacts.TryRead(originalRead, out RC04ReefRecord? saved), Is.True);
+                Assert.That(saved.HasValue, Is.True);
+                Assert.That(saved.Value.Resolution, Is.EqualTo(RC04Resolution.BringDingYueBack));
             }
             finally
             {

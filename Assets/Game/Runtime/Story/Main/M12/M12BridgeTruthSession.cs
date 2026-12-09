@@ -25,10 +25,12 @@ namespace Rpg.Runtime
         public bool ShenLiParticipating { get; }
         public bool LinSuEligible { get; }
         public M02BridgeEvidence PreviouslyObservedEvidence { get; }
+        public bool MissingReturnRegistrationApproved { get; }
         public M12LuConfrontationReply? LuReply { get; private set; }
         public M12StatementFlags StatementsHeard { get; private set; } = M12StatementFlags.None;
         public bool LinSuEchoHeard { get; private set; }
         private bool disclosureAttempted;
+        private bool committing;
 
         // Optional testimony remains available until the first settlement
         // attempt. After that, retries must keep the same testimony facts.
@@ -44,13 +46,15 @@ namespace Rpg.Runtime
             bool m03SecrecyPromised,
             bool shenLiParticipating,
             bool linSuEligible,
-            M02BridgeEvidence previouslyObservedEvidence)
+            M02BridgeEvidence previouslyObservedEvidence,
+            bool missingReturnRegistrationApproved)
         {
             M03PriorConfession = m03PriorConfession;
             M03SecrecyPromised = m03PriorConfession && m03SecrecyPromised;
             ShenLiParticipating = shenLiParticipating;
             LinSuEligible = linSuEligible;
             PreviouslyObservedEvidence = previouslyObservedEvidence;
+            MissingReturnRegistrationApproved = missingReturnRegistrationApproved;
         }
 
         public static bool TryCreateFromSavedFacts(
@@ -75,12 +79,19 @@ namespace Rpg.Runtime
                 return false;
 
             M02BridgeEvidenceFacts.TryRead(getInt, out M02BridgeEvidence observed);
+            // A historical request is not a stamp; only the eligible saved M01
+            // decision together with M02 approval proves registration was changed.
+            int pensionChoice = getInt(M01HomecomingResponse.PensionChoiceKey);
+            bool eligible = pensionChoice == (int)M01PensionChoice.RequestMissingReturnReview + 1 ||
+                pensionChoice == (int)M01PensionChoice.LeaveWithoutDecision + 1;
+            bool approved = eligible && M02MissingReturnFacts.TryReadApproved(getInt, out bool stamped) && stamped;
             session = new M12BridgeTruthSession(
                 m03PriorConfession,
                 m03SecrecyPromised,
                 shenLiParticipating,
                 rc01Completed && linSuPresent,
-                observed);
+                observed,
+                approved);
             return true;
         }
 
@@ -133,48 +144,58 @@ namespace Rpg.Runtime
             Func<string, int> getInt,
             Action<string, int> setInt)
         {
-            if (Phase != M12Phase.TruthDisclosureChoice ||
+            if (committing || Phase != M12Phase.TruthDisclosureChoice ||
                 !LuReply.HasValue ||
                 !Enum.IsDefined(typeof(M12TruthDisclosure), disclosure) ||
                 getInt == null || setInt == null)
                 return false;
 
-            disclosureAttempted = true;
-            bool m10HanExposed = M12BridgeTruthFacts.EvaluateM10HanExposedPublicly(getInt);
-            var record = new M12BridgeTruthRecord(
-                M03PriorConfession,
-                M03SecrecyPromised,
-                LuReply.Value,
-                ShenLiParticipating,
-                StatementsHeard,
-                LinSuEchoHeard,
-                m10HanExposed,
-                disclosure);
-
-            if (!M12BridgeTruthFacts.TryRead(getInt, out M12BridgeTruthRecord? existing))
-                return false;
-
-            // Recover idempotently if a prior write committed ConfirmedKey = 1
-            // before its acknowledgement was lost.
-            if (existing.HasValue)
+            // A synchronous storage callback must not settle a competing
+            // disclosure before the original write and readback finish.
+            committing = true;
+            try
             {
-                if (!Matches(record, existing.Value))
+                disclosureAttempted = true;
+                bool m10HanExposed = M12BridgeTruthFacts.EvaluateM10HanExposedPublicly(getInt);
+                var record = new M12BridgeTruthRecord(
+                    M03PriorConfession,
+                    M03SecrecyPromised,
+                    LuReply.Value,
+                    ShenLiParticipating,
+                    StatementsHeard,
+                    LinSuEchoHeard,
+                    m10HanExposed,
+                    disclosure);
+
+                if (!M12BridgeTruthFacts.TryRead(getInt, out M12BridgeTruthRecord? existing))
                     return false;
+
+                // Recover idempotently if a prior write committed ConfirmedKey = 1
+                // before its acknowledgement was lost.
+                if (existing.HasValue)
+                {
+                    if (!Matches(record, existing.Value))
+                        return false;
+                }
+                else if (getInt(M12BridgeTruthFacts.ConfirmedKey) != 0 ||
+                         !M12BridgeTruthFacts.TryRecord(record, getInt, setInt))
+                {
+                    return false;
+                }
+
+                if (!M12BridgeTruthFacts.TryRead(getInt, out M12BridgeTruthRecord? saved) ||
+                    !saved.HasValue || !Matches(record, saved.Value))
+                    return false;
+
+                Disclosure = disclosure;
+                CompletedRecord = saved.Value;
+                Phase = M12Phase.Completed;
+                return true;
             }
-            else if (getInt(M12BridgeTruthFacts.ConfirmedKey) != 0 ||
-                     !M12BridgeTruthFacts.TryRecord(record, getInt, setInt))
+            finally
             {
-                return false;
+                committing = false;
             }
-
-            if (!M12BridgeTruthFacts.TryRead(getInt, out M12BridgeTruthRecord? saved) ||
-                !saved.HasValue || !Matches(record, saved.Value))
-                return false;
-
-            Disclosure = disclosure;
-            CompletedRecord = saved.Value;
-            Phase = M12Phase.Completed;
-            return true;
         }
 
         private static bool Matches(M12BridgeTruthRecord expected, M12BridgeTruthRecord saved)

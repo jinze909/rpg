@@ -100,10 +100,22 @@ namespace Rpg.Tests.Editor
                     .Single(canvas => canvas.gameObject.name == "M00 memorial square canvas");
                 EchoWellSmokeHost.CaptureStoryCanvas(squareCanvas, "m00-memorial-square");
 
-                input.Press(keys.escapeKey);
-                yield return null;
-                input.Release(keys.escapeKey);
-                yield return null;
+                var skinner = Object.FindAnyObjectByType<RpgLiveUiArtSkinOverhaul>();
+                Assert.That(skinner, Is.Not.Null);
+                bool scanningWasEnabled = skinner.enabled;
+                skinner.enabled = false;
+                try
+                {
+                    input.Press(keys.escapeKey);
+                    yield return null;
+                    input.Release(keys.escapeKey);
+                    yield return null;
+                    AssertPauseSkin(squareCanvas);
+                }
+                finally
+                {
+                    skinner.enabled = scanningWasEnabled;
+                }
                 Assert.That(entry.MemorialSquareOpen, Is.True, "Escape must not leave M00.");
                 Assert.That(RpgInputAdapter.IsUiContextActive, Is.True);
                 Button resume = memorial.GetComponentsInChildren<Button>()
@@ -127,12 +139,6 @@ namespace Rpg.Tests.Editor
                 Assert.That(audio.GetComponentInChildren<Text>().text,
                     Is.EqualTo(originalSoundMuted ? "Sound effects: on" : "Sound effects: off"));
                 Assert.That(memorial.Phase, Is.Zero, "Changing sound cannot advance the story.");
-                var shield = squareCanvas.transform.Find("M00 pause menu").GetComponent<Image>();
-                Assert.That(shield.raycastTarget, Is.True);
-                Assert.That(shield.rectTransform.anchorMin, Is.EqualTo(Vector2.zero));
-                Assert.That(shield.rectTransform.anchorMax, Is.EqualTo(Vector2.one));
-                Assert.That(shield.rectTransform.offsetMin, Is.EqualTo(Vector2.zero));
-                Assert.That(shield.rectTransform.offsetMax, Is.EqualTo(Vector2.zero));
                 EchoWellSmokeHost.CaptureStoryCanvas(squareCanvas, "m00-memorial-square-pause");
                 EchoWellSmokeHost.CaptureStoryCanvasAt(squareCanvas, "m00-memorial-square-pause-21x9", 1260, 540);
 
@@ -577,6 +583,40 @@ namespace Rpg.Tests.Editor
                 Is.GreaterThan(0.045f), button.name + " keeps a distinct controller-focus indication.");
         }
 
+        private static void AssertPauseSkin(Canvas canvas)
+        {
+            var shield = canvas.transform.Find("M00 pause menu")?.GetComponent<Image>();
+            Assert.That(shield, Is.Not.Null);
+            Assert.That(shield.gameObject.activeInHierarchy, Is.True);
+            Assert.That(shield.sprite, Is.Null);
+            Assert.That(shield.transform.Find(RpgLiveUiArtSkinOverhaul.PanelFrameName), Is.Null);
+            Assert.That(shield.raycastTarget, Is.True);
+            Assert.That(shield.rectTransform.anchorMin, Is.EqualTo(Vector2.zero));
+            Assert.That(shield.rectTransform.anchorMax, Is.EqualTo(Vector2.one));
+            Assert.That(shield.rectTransform.offsetMin, Is.EqualTo(Vector2.zero));
+            Assert.That(shield.rectTransform.offsetMax, Is.EqualTo(Vector2.zero));
+
+            var card = shield.transform.Find("M00 pause card").GetComponent<Image>();
+            Assert.That(card.sprite, Is.Not.Null);
+            AssertSinglePauseDecoration(card.transform, RpgLiveUiArtSkinOverhaul.PanelFrameName);
+            foreach (Button button in card.GetComponentsInChildren<Button>())
+            {
+                Assert.That(button.image.sprite, Is.Not.Null, button.name);
+                AssertSinglePauseDecoration(button.transform, RpgLiveUiArtSkinOverhaul.ButtonRimName);
+            }
+        }
+
+        private static void AssertSinglePauseDecoration(Transform owner, string decorationName)
+        {
+            Image[] decorations = owner.Cast<Transform>()
+                .Where(child => child.name == decorationName)
+                .Select(child => child.GetComponent<Image>())
+                .ToArray();
+            Assert.That(decorations, Has.Length.EqualTo(1), owner.name);
+            Assert.That(decorations[0].sprite, Is.Not.Null, owner.name);
+            Assert.That(decorations[0].raycastTarget, Is.False, owner.name);
+        }
+
         private static void AssertAuthoredImage(M00MemorialSquare memorial, string objectName, string spriteName)
         {
             Image image = memorial.GetComponentsInChildren<Image>(true)
@@ -946,11 +986,11 @@ namespace Rpg.Tests.Editor
             {
                 RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                 AssertRenderedWarrantPages(canvas, pager, "m02-harbor-warrant-en", 0,
-                    "ransom warrant from Jingwan", "bonded laborers", "inspection ship");
+                    "ransom warrant from Jingwan", "bonded laborers", "inspection ship", "Yi Lei");
 
                 RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 AssertRenderedWarrantPages(canvas, pager, "m02-harbor-warrant-zh", 6,
-                    "镜湾赎人文书", "债工", "监察船");
+                    "镜湾赎人文书", "债工", "监察船", "伊蕾");
             }
             finally
             {

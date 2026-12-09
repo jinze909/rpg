@@ -87,28 +87,51 @@ namespace Rpg.Runtime
                 !IsCurrentSubmission(submittingView, submittingSession))
                 return;
 
-            // Fact reads and writes can synchronously retire this dialog.
-            // Never write additional fields for a retired encounter or close
-            // a replacement view. Preserve the existing immutable intent retry.
-            bool abandoned = false;
-            void WriteWhileCurrent(string key, int value)
+            // Losing the dock is also possible without destroying the view.
+            // Guard both sides of every fact callback, so a torn write cannot
+            // advance the rescue after its live scene proof has disappeared.
+            void RequireCurrent()
             {
-                if (abandoned || !IsCurrentSubmission(submittingView, submittingSession))
-                {
-                    abandoned = true;
-                    return;
-                }
-                setInt(key, value);
+                if (!IsCurrentSubmission(submittingView, submittingSession) ||
+                    !atLutingDock() ||
+                    !IsCurrentSubmission(submittingView, submittingSession))
+                    throw new AbandonedRescueException();
             }
 
-            if (!submittingSession.TryResolveOldLockAndCommit(
-                    rescueMethod, getInt, WriteWhileCurrent) ||
-                abandoned || !IsCurrentSubmission(submittingView, submittingSession))
+            int ReadWhileCurrent(string key)
+            {
+                RequireCurrent();
+                int value = getInt(key);
+                RequireCurrent();
+                return value;
+            }
+
+            void WriteWhileCurrent(string key, int value)
+            {
+                RequireCurrent();
+                setInt(key, value);
+                RequireCurrent();
+            }
+
+            try
+            {
+                if (!submittingSession.TryResolveOldLockAndCommit(
+                        rescueMethod, ReadWhileCurrent, WriteWhileCurrent) ||
+                    !IsCurrentSubmission(submittingView, submittingSession))
+                    return;
+            }
+            catch (AbandonedRescueException)
+            {
+                // Retain any already-issued intent for identical retry;
+                // never manufacture a confirmation or roll back a live save.
                 return;
+            }
 
             submittingView.Dispose();
             activeView = null;
         }
+
+        private sealed class AbandonedRescueException : Exception { }
 
         private bool IsCurrentSubmission(
             ST02RiverLanternsView expectedView, ST02RiverLanternsSession expectedSession)

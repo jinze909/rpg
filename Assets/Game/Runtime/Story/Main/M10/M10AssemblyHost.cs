@@ -181,19 +181,70 @@ namespace Rpg.Runtime
             // A match at the earlier reconciliation table is not proof that
             // the three live records still agree when the assembly is saved.
             // Keep the panel retryable rather than publishing a stale clearance.
-            if (disposed || session == null || activeView == null || activeView.IsDisposed ||
-                !atJingwanAssembly() ||
-                !threeRecordsMatched() ||
-                !openedArrivalSequence.HasValue ||
-                getInt(M05LandingFacts.ArrivalSequenceKey) != openedArrivalSequence.Value)
+            var submittingView = activeView;
+            var submittingSession = session;
+            int? arrival = openedArrivalSequence;
+            if (!IsCurrentAssembly(submittingView, submittingSession, arrival) ||
+                !atJingwanAssembly() || !threeRecordsMatched() ||
+                !IsCurrentVoyage(submittingView, submittingSession, arrival))
                 return;
 
-            if (!session.TryCommit(getInt, setInt))
-                return;
+            // The live persistence callbacks may retire this assembly or
+            // replace the voyage during validation, writing or readback.
+            // Keep the original session incomplete and never close a replacement.
+            void RequireCurrent()
+            {
+                if (!IsCurrentVoyage(submittingView, submittingSession, arrival))
+                    throw new AbandonedAssemblyException();
+            }
 
-            activeView.Dispose();
-            activeView = null;
-            openedArrivalSequence = null;
+            int ReadWhileCurrent(string key)
+            {
+                int value = getInt(key);
+                RequireCurrent();
+                return value;
+            }
+
+            void WriteWhileCurrent(string key, int value)
+            {
+                RequireCurrent();
+                setInt(key, value);
+                RequireCurrent();
+            }
+
+            try
+            {
+                if (!submittingSession.TryCommit(ReadWhileCurrent, WriteWhileCurrent))
+                    return;
+            }
+            catch (AbandonedAssemblyException)
+            {
+                return;
+            }
+
+            if (IsCurrentAssembly(submittingView, submittingSession, arrival))
+            {
+                submittingView.Dispose();
+                activeView = null;
+                openedArrivalSequence = null;
+            }
+        }
+
+        private sealed class AbandonedAssemblyException : Exception { }
+
+        private bool IsCurrentAssembly(M10AssemblyView view, M10AssemblySession proposed, int? arrival)
+        {
+            return !disposed && parent != null && view != null && !view.IsDisposed &&
+                activeView == view && proposed != null && session == proposed &&
+                arrival.HasValue && openedArrivalSequence == arrival;
+        }
+
+        private bool IsCurrentVoyage(M10AssemblyView view, M10AssemblySession proposed, int? arrival)
+        {
+            if (!IsCurrentAssembly(view, proposed, arrival))
+                return false;
+            int current = getInt(M05LandingFacts.ArrivalSequenceKey);
+            return current == arrival.Value && IsCurrentAssembly(view, proposed, arrival);
         }
 
         public void Dispose()

@@ -43,7 +43,7 @@ namespace Rpg.Tests.Editor
                     .And.Contain("监察船").And.Contain("私人押运队"));
                 Assert.That(english, Does.Contain("ransom warrant from Jingwan")
                     .And.Contain("bonded laborers").And.Contain("inspection ship")
-                    .And.Contain("cannot command private escorts").And.Contain("Ilei of Jingwan")
+                    .And.Contain("cannot command private escorts").And.Contain("Yi Lei of Jingwan").And.Not.Contain("Ilei")
                     .And.Not.Contain("Mirror Bay"));
                 Assert.That(desk.TransferAssistanceAccepted, Is.False,
                     "Reading the warrant is not agreeing to check the transfer list.");
@@ -93,7 +93,8 @@ namespace Rpg.Tests.Editor
             // Han Qiao makes checking the list a condition, never an approval.
             Assert.That(M02HarborDeskDialogue.Result(
                 M02HarborDeskAction.AssistTransferList, false),
-                Does.Contain("Check it right").And.Not.Contain("approve").And.Not.Contain("stamp"));
+                Does.Contain("Yi Lei can open a landing window").And.Contain("Check it right")
+                    .And.Not.Contain("Ilei").And.Not.Contain("approve").And.Not.Contain("stamp"));
             Assert.That(M02HarborDeskDialogue.Result(
                 M02HarborDeskAction.AssistTransferList, true),
                 Does.Contain("核得准").And.Not.Contain("批准").And.Not.Contain("盖印"));

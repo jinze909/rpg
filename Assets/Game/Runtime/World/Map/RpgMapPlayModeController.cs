@@ -226,6 +226,7 @@ namespace Rpg.Runtime
 
             AttachAutoSaveNotice();
             LayoutBottomHudForViewportAspect(CurrentViewportAspect());
+            RpgLiveUiArtSkinOverhaul.SkinHierarchy(_uiRoot.transform);
             _lastAutoSaveStatusZh = string.Empty;
             _lastDangerVictoryBannerZh = string.Empty;
             _allowWorldHudInput = true;
@@ -396,6 +397,7 @@ namespace Rpg.Runtime
 
             _supplyHotbarHud.LayoutForViewportAspect(aspect);
             bool portrait = aspect <= 0.60f;
+            _reconPulseHud.LayoutForBottomHud(portrait);
             // Keep the portrait weather card readable without scaling the world
             // or stacking over the currently measured recon results.
             float weatherBottom = portrait

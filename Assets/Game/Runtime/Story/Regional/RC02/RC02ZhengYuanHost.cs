@@ -21,6 +21,8 @@ namespace Rpg.Runtime
         private RC02ZhengYuanView activeView;
         private int? openedArrivalSequence;
         private bool disposed;
+        private bool settling;
+        private bool opening;
 
         public RC02ZhengYuanSession Session => session;
         public RC02ZhengYuanView ActiveView =>
@@ -51,62 +53,168 @@ namespace Rpg.Runtime
 
         public bool TryOpen()
         {
-            if (activeView != null && activeView.IsDisposed)
+            if (opening || settling || disposed || parent == null)
+                return false;
+
+            opening = true;
+            try
             {
-                activeView.Dispose();
-                activeView = null;
-                openedArrivalSequence = null;
+                if (activeView != null && activeView.IsDisposed)
+                {
+                    activeView.Dispose();
+                    activeView = null;
+                    openedArrivalSequence = null;
+                }
+
+                bool CanPublish() => !disposed && parent != null && activeView == null;
+                if (!CanPublish() || !atIntakeDesk() || !CanPublish())
+                    return false;
+
+                int arrival = getInt(M05LandingFacts.ArrivalSequenceKey);
+
+                void RequireOpening()
+                {
+                    if (!CanPublish() || !atIntakeDesk() || !CanPublish() ||
+                        getInt(M05LandingFacts.ArrivalSequenceKey) != arrival ||
+                        !CanPublish() || !atIntakeDesk() || !CanPublish())
+                        throw new AbandonedIntakeException();
+                }
+
+                int ReadWhileOpening(string key)
+                {
+                    RequireOpening();
+                    int value = getInt(key);
+                    RequireOpening();
+                    return value;
+                }
+
+                RequireOpening();
+                bool identity = realZhengYuanFound();
+                RequireOpening();
+
+                void RequireIdentity()
+                {
+                    RequireOpening();
+                    if (realZhengYuanFound() != identity)
+                        throw new AbandonedIntakeException();
+                    RequireOpening();
+                }
+
+                if (HasAnyPersistedFacts(ReadWhileOpening) ||
+                    !RC02ZhengYuanSession.TryCreateFromSavedFacts(
+                        ReadWhileOpening, identity, out RC02ZhengYuanSession created))
+                    return false;
+
+                RequireIdentity();
+                var view = new RC02ZhengYuanView(
+                    parent, created, shiLengWillingForAdoption, HandleResolutionSubmitted);
+                try
+                {
+                    RequireIdentity();
+                    if (view.IsDisposed)
+                        throw new AbandonedIntakeException();
+                }
+                catch
+                {
+                    view.Dispose();
+                    throw;
+                }
+
+                session = created;
+                openedArrivalSequence = arrival;
+                activeView = view;
+                return true;
             }
-            if (disposed || parent == null || activeView != null || !atIntakeDesk() ||
-                HasAnyPersistedFacts())
+            catch (AbandonedIntakeException)
+            {
                 return false;
-
-            if (!RC02ZhengYuanSession.TryCreateFromSavedFacts(
-                    getInt, realZhengYuanFound(), out RC02ZhengYuanSession created))
-                return false;
-
-            session = created;
-            openedArrivalSequence = getInt(M05LandingFacts.ArrivalSequenceKey);
-            activeView = new RC02ZhengYuanView(
-                parent, session, shiLengWillingForAdoption, HandleResolutionSubmitted);
-            return true;
+            }
+            finally
+            {
+                opening = false;
+            }
         }
 
-        private bool HasAnyPersistedFacts()
+        private static bool HasAnyPersistedFacts(Func<string, int> read)
         {
-            return getInt(RC02ZhengYuanFacts.ConfirmedKey) != 0 ||
-                getInt(RC02ZhengYuanFacts.PendingSignatureKey) != 0 ||
-                getInt(RC02ZhengYuanFacts.ChecksMaskKey) != 0 ||
-                getInt(RC02ZhengYuanFacts.RoofConfessionKey) != 0 ||
-                getInt(RC02ZhengYuanFacts.ResolutionKey) != 0 ||
-                getInt(RC02ZhengYuanFacts.MotherCalledKey) != 0 ||
-                getInt(RC02ZhengYuanFacts.ShiLengConsentedKey) != 0 ||
-                getInt(RC02ZhengYuanFacts.RealZhengYuanFoundKey) != 0;
+            return read(RC02ZhengYuanFacts.ConfirmedKey) != 0 ||
+                read(RC02ZhengYuanFacts.PendingSignatureKey) != 0 ||
+                read(RC02ZhengYuanFacts.ChecksMaskKey) != 0 ||
+                read(RC02ZhengYuanFacts.RoofConfessionKey) != 0 ||
+                read(RC02ZhengYuanFacts.ResolutionKey) != 0 ||
+                read(RC02ZhengYuanFacts.MotherCalledKey) != 0 ||
+                read(RC02ZhengYuanFacts.ShiLengConsentedKey) != 0 ||
+                read(RC02ZhengYuanFacts.RealZhengYuanFoundKey) != 0;
         }
 
         private void HandleResolutionSubmitted(RC02Resolution resolution)
         {
-            if (disposed || session == null || activeView == null || activeView.IsDisposed ||
-                !atIntakeDesk() ||
-                !openedArrivalSequence.HasValue ||
-                getInt(M05LandingFacts.ArrivalSequenceKey) != openedArrivalSequence.Value ||
-                // This panel snapshots whether the real Zheng Yuan was found
-                // through actual roster and testimony. If RC-05 evidence
-                // changes while the desk is open, never persist a stale claim
-                // (or erase a new discovery) under Shi Leng's decision.
-                realZhengYuanFound() != session.RealZhengYuanFound)
+            var expectedView = activeView;
+            var expectedSession = session;
+            int? expectedArrival = openedArrivalSequence;
+
+            bool IsCurrent() =>
+                !disposed && parent != null && expectedView != null &&
+                !expectedView.IsDisposed && ReferenceEquals(activeView, expectedView) &&
+                expectedSession != null && ReferenceEquals(session, expectedSession) &&
+                expectedArrival.HasValue && openedArrivalSequence == expectedArrival;
+
+            if (settling || !IsCurrent())
                 return;
 
-            if (resolution == RC02Resolution.AdoptAsShiLeng && !shiLengWillingForAdoption())
-                return;
+            settling = true;
+            try
+            {
+                // Keep the original intake, voyage, identity evidence and
+                // adoption consent live throughout synchronous persistence.
+                void RequireCurrent()
+                {
+                    if (!IsCurrent() || !atIntakeDesk() || !IsCurrent() ||
+                        getInt(M05LandingFacts.ArrivalSequenceKey) != expectedArrival.Value ||
+                        !IsCurrent() ||
+                        realZhengYuanFound() != expectedSession.RealZhengYuanFound ||
+                        !IsCurrent() ||
+                        (resolution == RC02Resolution.AdoptAsShiLeng && !shiLengWillingForAdoption()) ||
+                        !IsCurrent() || !atIntakeDesk() || !IsCurrent())
+                        throw new AbandonedIntakeException();
+                }
 
-            if (!session.TrySettleResolution(resolution, getInt, setInt))
-                return;
+                int ReadWhileCurrent(string key)
+                {
+                    RequireCurrent();
+                    int value = getInt(key);
+                    RequireCurrent();
+                    return value;
+                }
 
-            activeView.Dispose();
-            activeView = null;
-            openedArrivalSequence = null;
+                void WriteWhileCurrent(string key, int value)
+                {
+                    RequireCurrent();
+                    setInt(key, value);
+                    RequireCurrent();
+                }
+
+                RequireCurrent();
+                if (!expectedSession.TrySettleResolution(resolution,
+                        ReadWhileCurrent, WriteWhileCurrent) || !IsCurrent())
+                    return;
+
+                expectedView.Dispose();
+                activeView = null;
+                openedArrivalSequence = null;
+            }
+            catch (AbandonedIntakeException)
+            {
+                // Preserve an already-issued intent for exact-choice recovery.
+                // Never invent confirmation or undo a committed save.
+            }
+            finally
+            {
+                settling = false;
+            }
         }
+
+        private sealed class AbandonedIntakeException : Exception { }
 
         public void Dispose()
         {

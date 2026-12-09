@@ -196,6 +196,52 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void StorageCallbacksCannotReplaceThePactOrDuplicateRescueSettlement()
+        {
+            var values = new Dictionary<string, int>();
+            SeedThroughM10Assembly(values);
+            Func<string, int> read = Reader(values);
+            Assert.That(M11ReverseRescueSession.TryCreateFromSavedFacts(
+                read, true, true, out var session), Is.True);
+            Assert.That(session.TryObserveThreeBellsAndEnter(M11PassEntryMethod.LandGateNegotiation), Is.True);
+            Assert.That(session.TryObserveConscriptionAndCoverReturnees(), Is.True);
+            for (int i = 0; i < 3; i++)
+                Assert.That(session.TryHearShenLiFogCall(), Is.True);
+            Assert.That(session.TryAnswerPresentForShenLiExtraction(), Is.True);
+            Assert.That(session.TryChooseDivisionPact(M11ShenDivisionPact.MutualConsultAndDivision), Is.True);
+
+            int nestedWrites = 0;
+            int confirmWrites = 0;
+            bool attempted = false;
+            Action<string, int> write = (key, value) =>
+            {
+                if (!attempted)
+                {
+                    attempted = true;
+                    Assert.That(session.TryChooseDivisionPact(
+                        M11ShenDivisionPact.CallItEvenNextTime), Is.False);
+                    Assert.That(session.TryCommit(read, (k, v) => nestedWrites++), Is.False);
+                    Assert.That(session.IsCompleted, Is.False);
+                }
+                values[key] = value;
+                if (key == M11ReverseRescueFacts.ConfirmedKey)
+                    confirmWrites++;
+            };
+
+            Assert.That(session.TryCommit(read, write), Is.True);
+            Assert.That(attempted, Is.True);
+            Assert.That(nestedWrites, Is.Zero);
+            Assert.That(confirmWrites, Is.EqualTo(1));
+            Assert.That(session.IsCompleted, Is.True);
+            Assert.That(M11ReverseRescueFacts.TryRead(read, out var saved), Is.True);
+            Assert.That(saved.HasValue, Is.True);
+            Assert.That(saved.Value.DivisionPact, Is.EqualTo(M11ShenDivisionPact.MutualConsultAndDivision));
+            Assert.That(session.DivisionPact, Is.EqualTo(saved.Value.DivisionPact));
+            Assert.That(saved.Value.OulinJoinedExtraction, Is.True);
+            Assert.That(saved.Value.EchoCallsHeard, Is.EqualTo(3));
+        }
+
+        [Test]
         public void ForgedFallbackPactCorruptDataAndUpstreamResetFailClosed()
         {
             var values = new Dictionary<string, int>();

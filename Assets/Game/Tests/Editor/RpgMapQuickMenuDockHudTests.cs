@@ -93,9 +93,9 @@ namespace Rpg.Tests.Editor
                 {
                     var rect = (RectTransform)buttons[i].transform;
                     Assert.That((rect.anchorMax.x - rect.anchorMin.x) * panel.sizeDelta.x / 4f,
-                        Is.GreaterThan(43f), buttons[i].name);
+                        Is.GreaterThanOrEqualTo(44f), buttons[i].name);
                     Assert.That((rect.anchorMax.y - rect.anchorMin.y) * panel.sizeDelta.y / 4f,
-                        Is.GreaterThan(34f), buttons[i].name);
+                        Is.GreaterThanOrEqualTo(44f), buttons[i].name);
                     if (i % 4 == 0)
                     {
                         Assert.That(rect.anchorMax.y, Is.LessThan(rowStart));
@@ -114,6 +114,29 @@ namespace Rpg.Tests.Editor
                 }
                 Assert.That(buttons[0].GetComponentInChildren<Text>().text.Replace("\n", ""),
                     Is.EqualTo(original), "Preserve remapped hardware hints.");
+
+                // A shorter portrait remains compact, even when changing
+                // aspect without switching out of the four-column mode.
+                ctrl.QuickMenuDockHud.LayoutForViewportAspect(0.60f);
+                Assert.That(panel.sizeDelta.y, Is.EqualTo(680f));
+                ctrl.QuickMenuDockHud.LayoutForViewportAspect(320f / 800f);
+                Assert.That(panel.sizeDelta.y, Is.EqualTo(880f));
+
+                // Real exploration HUD, including scan results and bottom
+                // notice reservation, must leave room for the enlarged dock.
+                ctrl.ProcessInputFrame(new RpgMapInputFrame { ReconPulsePressed = true }, 0.25f);
+                ctrl.QuickMenuDockHud.LayoutForViewportAspect(320f / 800f);
+                ctrl.LayoutBottomHudForViewportAspect(320f / 800f);
+                const float logicalHeight = 3200f;
+                float dockBottom = logicalHeight + panel.anchoredPosition.y - panel.sizeDelta.y;
+                foreach (var lower in host.GetComponentsInChildren<RectTransform>(true))
+                {
+                    if (lower.name != "SupplyHotbarPanel" && lower.name != "ReconPulsePanel" &&
+                        lower.name != "WeatherAdvisoryCard" && lower.name != "Map quick save notice backing")
+                        continue;
+                    Assert.That(lower.anchoredPosition.y + lower.sizeDelta.y + 8f,
+                        Is.LessThanOrEqualTo(dockBottom), lower.name + " must not cover touch targets.");
+                }
                 if (SystemInfo.graphicsDeviceType != UnityEngine.Rendering.GraphicsDeviceType.Null)
                 {
                     var canvas = panel.GetComponentInParent<Canvas>();

@@ -75,11 +75,13 @@
 
 ## DISPLAY-001 · 不同屏幕比例的适配与夜间灯光（2026-12-03）
 
-- 类型与状态。已修复：#1655 合入 `ec4f6c001d120410b6b14d22bad62b2742723726`，候选 head `9b9adb5a` 同 SHA [Run 47075557916](https://github.com/jinze909/rpg/actions/runs/47075557916) 通过。下方“未做”仍开放。
+- 类型与状态。参考区缩放、临潮夜灯和世界探索底部 HUD 已修复。参考区缩放和夜灯由 #1655 合入 `ec4f6c001d120410b6b14d22bad62b2742723726`，候选 `9b9adb5a` 的 [Unity P0](https://github.com/jinze909/rpg/actions/runs/47075557916) 通过。下方“未做”仍开放。
 - 问题。① 50 个画布的 CanvasScaler 都用宽高各半匹配（0.5）：21:9（2560×1080、3440×1440）逻辑高度只剩约 467，4:3 逻辑宽度只剩约 832，900 宽的对话框、底部按钮会出屏，各视图只好整体缩小 5%~15% 补救，字也跟着变小。② 临潮入夜截图里灯笼、窗灯没有光晕：代码创建的 Light2D 在原点以默认类型醒来，形状与包围盒要等下一次 LateUpdate 才更新，同帧截图（以及切换时间后的第一帧）不亮。
 - 修复。① `SoundwellUiTheme.FitReferenceArea` 统一改为 Expand：960×540 参考区永远完整显示、不缩小，多出的空间只加在一侧（宽屏加在左右，16:10、4:3 加在上下）；`LogicalCanvasSize` 取代各处几何平均公式；`ApplyViewportAspectScale` 在任何比例下都保持原大小。② 点光源先关着建好、就位后再打开，并立即刷新形状与包围盒；切换时间与截图前也刷新。
 - 证据计划。`SoundwellUiThemeTests.EveryScreenShapeGetsTheWholeReferenceArea` 覆盖 1920×1080、2560×1440、3840×2160、1366×768、1280×800、1920×1200、2560×1600、1024×768、2560×1080、3440×1440、5120×1440；新增截图 `s00-world-roll-call-{21x9,16x10,4x3}`、`m00-memorial-square-choices-{21x9,16x10,4x3}`；`m02-linchao-night-overview` 应看到灯笼光晕。
-- 未做。HUD 还没有贴到真实屏幕边缘（仍在 960×540 安全区内居中排布）；没有界面缩放 / 字号设置；像素字体在 1440p（2.67 倍）等非整数倍下笔画粗细不完全均匀。
+- 世界探索底部 HUD。补给栏在 21:9、32:9 与勘测、天气卡对齐底边。16:9、16:10、4:3 和 320×800 下随卡片高度重排。4:3、21:9、320×800 的 HUD 隔离截图在同一修复的两轮验证中逐字节一致。候选 `b7c84d61ea751f4e44f4bdccba176bfb55345f69` 的 3,125 项 Unity 测试全部通过，合入 `064b407dfbe57e31a02dc08677d4f47ea9ad0b07`。该次 dev 运行被后续推送接替，包含修复的 dev 提交 `c12ba9cc6fca2500313e4ae5be564d48c744c6e5` 完成了 3,170 项 Unity 测试。 [PR #2170](https://github.com/jinze909/rpg/pull/2170) · [候选 Unity P0](https://github.com/jinze909/rpg/actions/runs/47989837197) · [dev Unity P0](https://github.com/jinze909/rpg/actions/runs/48146828318)
+- 竖屏可读性。后续 `45d5f419` 加大勘测按钮和结果文字，`61cdbce6` 预留天气长文空间。以上 dev 工件的 `map-bottom-hud-portrait.png` 和 `map-bottom-hud-portrait-weather-zh-Hans-GaleStorm.png` 可核对实际排布。
+- 未做。其余仍在参考区内居中的 HUD 贴边适配，界面缩放与字号设置，以及 1440p（2.67 倍）等非整数倍下的像素字体笔画均匀性。
 
 ## STORY-VOICE-001 · 剧情台词假设“标准路径”在场的人物（2026-12-05）
 

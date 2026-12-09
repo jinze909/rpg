@@ -495,7 +495,7 @@ namespace Rpg.Runtime
             return item.DisplayNameZh + "：" + caption;
         }
 
-        private static void ResolveEffect(
+        internal static void ResolveEffect(
             string itemId,
             out float durationSeconds,
             out int healPercent,
