@@ -130,6 +130,68 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void BakeryMineAndForgeEffectsDoNotConsumeAuthoredSmokeCapacity()
+        {
+            var host = new GameObject("Smoke capacity fixture");
+            var bakeryFx = new GameObject("Bakery effect host");
+            var mineFx = new GameObject("Mine effect host");
+            var forgeFx = new GameObject("Forge effect host");
+            var props = new GameObject("Authored smoke props");
+            try
+            {
+                var overhaul = host.AddComponent<RpgLiveChimneyAndBrazierSmokePlumesOverhaul>();
+                var bakery = bakeryFx.AddComponent<RpgLiveBakeryChimneySmokeOverhaul>();
+                bakery.SetBakerySmokeActive(true, Vector3.zero);
+                var mine = mineFx.AddComponent<RpgLiveMineCampBrazierEmberGlowOverhaul>();
+                mine.ActivateBrazierGlow(Vector3.zero);
+                var forge = forgeFx.AddComponent<RpgLiveForgeAnvilSparkShowerOverhaul>();
+                forge.TriggerAnvilStrike(Vector3.zero);
+
+                var bakeryRenderers = bakeryFx.GetComponentsInChildren<SpriteRenderer>(true);
+                var mineRenderers = mineFx.GetComponentsInChildren<SpriteRenderer>(true);
+                var forgeRenderers = forgeFx.GetComponentsInChildren<SpriteRenderer>(true);
+                Assert.AreEqual(RpgLiveBakeryChimneySmokeOverhaul.SmokeCloudCount, bakeryRenderers.Length);
+                Assert.AreEqual(RpgLiveMineCampBrazierEmberGlowOverhaul.EmberSparkCount + 2, mineRenderers.Length);
+                Assert.AreEqual(RpgLiveForgeAnvilSparkShowerOverhaul.SparkCount + 1, forgeRenderers.Length);
+                foreach (var renderers in new[] { bakeryRenderers, mineRenderers, forgeRenderers })
+                {
+                    foreach (var renderer in renderers)
+                    {
+                        renderer.enabled = true;
+                        Assert.IsTrue(RpgLiveChimneyAndBrazierSmokePlumesOverhaul.MatchesSmokeSourceName(renderer.name));
+                        Assert.IsFalse(overhaul.RegisterSmokeSource(renderer), renderer.name);
+                    }
+                }
+                Assert.AreEqual(0, overhaul.ActiveEmitterCount);
+
+                // Generated effects must leave the entire 16-slot budget to real props.
+                for (int i = 0; i < 16; i++)
+                {
+                    var prop = new GameObject("Town_Chimney_" + i, typeof(SpriteRenderer));
+                    prop.transform.SetParent(props.transform, false);
+                    Assert.IsTrue(overhaul.RegisterSmokeSource(prop.GetComponent<SpriteRenderer>()));
+                }
+                Assert.AreEqual(16, overhaul.ActiveEmitterCount);
+                var overflow = new GameObject("Town_Chimney_Overflow", typeof(SpriteRenderer));
+                overflow.transform.SetParent(props.transform, false);
+                Assert.IsFalse(overhaul.RegisterSmokeSource(overflow.GetComponent<SpriteRenderer>()));
+                Assert.AreEqual(48, host.GetComponentsInChildren<SpriteRenderer>(true).Length);
+            }
+            finally
+            {
+                Object.DestroyImmediate(host);
+                Object.DestroyImmediate(props);
+                Object.DestroyImmediate(bakeryFx);
+                Object.DestroyImmediate(mineFx);
+                Object.DestroyImmediate(forgeFx);
+                RpgLiveChimneyAndBrazierSmokePlumesOverhaul.ReleaseCachedSprites();
+                RpgLiveBakeryChimneySmokeOverhaul.ReleaseCachedSprites();
+                RpgLiveMineCampBrazierEmberGlowOverhaul.ReleaseCachedSprites();
+                RpgLiveForgeAnvilSparkShowerOverhaul.ReleaseCachedSprites();
+            }
+        }
+
+        [Test]
         public void ScannedSmokeSourceReleasesSlotWhenHiddenOrDestroyedEvenDuringCombat()
         {
             var host = new GameObject("Smoke lifecycle fixture");
