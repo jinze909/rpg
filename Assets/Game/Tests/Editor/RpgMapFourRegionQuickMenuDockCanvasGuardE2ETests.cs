@@ -188,8 +188,8 @@ namespace Rpg.Tests.Editor
                         foreach (Text label in labels)
                             Assert.AreSame(expectedFont, label.font, label.name);
                         Assert.IsNotEmpty(overlay.EnvironmentReadout);
-                        StringAssert.Contains("盐银", overlay.WaypointAndEconomyReadout);
-                        StringAssert.Contains("探索度", overlay.WaypointAndEconomyReadout);
+                        StringAssert.Contains(StatusHudExpectedCopy.SaltSilver, overlay.WaypointAndEconomyReadout);
+                        StringAssert.Contains(StatusHudExpectedCopy.Explored, overlay.WaypointAndEconomyReadout);
                         foreach (char glyph in "盐银探索度航点")
                             Assert.IsTrue(expectedFont.HasCharacter(glyph), "Missing glyph: " + glyph);
                         foreach (Graphic graphic in overlayRoot.GetComponentsInChildren<Graphic>(true))

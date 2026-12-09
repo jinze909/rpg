@@ -28,6 +28,7 @@ namespace Rpg.Runtime
         private string _lastDistrictName;
         private string _lastEnvironmentCaption;
         private string _lastWaypointCaption;
+        private bool _lastEconomyIsChinese;
         private int _lastSilver;
         private int _lastCompletionPercent;
         private bool _disposed;
@@ -223,16 +224,22 @@ namespace Rpg.Runtime
             }
 
             int silver = facade.BountyAndSupply.SaltSilverBalance;
+            bool chinese = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
             string wp = string.IsNullOrEmpty(driver.LastNearestWaypointReadoutZh)
-                ? "暂无附近航点"
+                ? (chinese ? "暂无附近航点" : "No nearby waypoint")
                 : driver.LastNearestWaypointReadoutZh;
             int completionPercent = summary.OverallCompletionPercent;
-            if (_lastWaypointCaption != wp || _lastSilver != silver || _lastCompletionPercent != completionPercent)
+            if (_lastWaypointCaption != wp || _lastSilver != silver || _lastCompletionPercent != completionPercent ||
+                _lastEconomyIsChinese != chinese)
             {
                 _lastWaypointCaption = wp;
                 _lastSilver = silver;
                 _lastCompletionPercent = completionPercent;
-                _waypointAndEconomyText.text = wp + "\n盐银 " + silver + " · 探索度 " + completionPercent + "%";
+                _lastEconomyIsChinese = chinese;
+                string economy = chinese
+                    ? "盐银 " + silver + " · 探索度 " + completionPercent + "%"
+                    : "Salt-Silver " + silver + " · Explored " + completionPercent + "%";
+                _waypointAndEconomyText.text = wp + "\n" + economy;
             }
 
             // Toast history stays available, but a display message stops

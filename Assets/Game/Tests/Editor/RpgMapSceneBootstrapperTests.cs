@@ -148,7 +148,7 @@ namespace Rpg.Tests.Editor
                 Assert.IsTrue(boot.SwitchMap(RpgWorldMapId.RedSaltHarbor));
                 boot.StepFrame(Vector2.zero, 0.1f);
 
-                Assert.IsTrue(boot.StatusHud.WaypointAndEconomyReadout.Contains("盐银 80"));
+                Assert.IsTrue(boot.StatusHud.WaypointAndEconomyReadout.Contains(StatusHudExpectedCopy.SaltSilver + " 80"));
                 savedJson = boot.ExportSaveJson();
                 Assert.IsFalse(string.IsNullOrEmpty(savedJson));
             }
@@ -161,7 +161,7 @@ namespace Rpg.Tests.Editor
                 Assert.IsTrue(restored.TryImportSaveJson(savedJson, out string err), err);
                 Assert.AreEqual(RpgWorldMapId.RedSaltHarbor, restored.Driver.Facade.CurrentMapId);
                 Assert.AreEqual(80, restored.Driver.Facade.BountyAndSupply.SaltSilverBalance);
-                Assert.IsTrue(restored.StatusHud.WaypointAndEconomyReadout.Contains("盐银 80"));
+                Assert.IsTrue(restored.StatusHud.WaypointAndEconomyReadout.Contains(StatusHudExpectedCopy.SaltSilver + " 80"));
 
                 // Tampered JSON is rejected safely.
                 Assert.IsFalse(restored.TryImportSaveJson(savedJson.Replace("80", "9999"), out _));

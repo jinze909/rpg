@@ -100,8 +100,8 @@ namespace Rpg.Tests.Editor
                 int expectedSilver = driver.Facade.BountyAndSupply.SaltSilverBalance;
                 Assert.IsTrue(statusHud.SyncFromDriver(driver));
                 Assert.IsFalse(string.IsNullOrEmpty(statusHud.EnvironmentReadout));
-                StringAssert.Contains("盐银 " + expectedSilver, statusHud.WaypointAndEconomyReadout);
-                StringAssert.Contains("探索度", statusHud.WaypointAndEconomyReadout);
+                StringAssert.Contains(StatusHudExpectedCopy.SaltSilver + " " + expectedSilver, statusHud.WaypointAndEconomyReadout);
+                StringAssert.Contains(StatusHudExpectedCopy.Explored, statusHud.WaypointAndEconomyReadout);
 
                 // Overview mode reveals all pins; switching maps updates StatusOverlay cleanly.
                 Assert.IsTrue(minimapHud.SetOverviewMode(true));

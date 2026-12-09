@@ -83,8 +83,8 @@ namespace Rpg.Tests.Editor
 
                     Assert.IsTrue(hud.SyncFromDriver(driver), $"SyncFromDriver should succeed in {spec.MapId}.");
                     Assert.IsFalse(string.IsNullOrEmpty(hud.EnvironmentReadout), $"EnvironmentReadout should be populated in {spec.MapId}.");
-                    StringAssert.Contains("盐银 " + expectedSilver, hud.WaypointAndEconomyReadout);
-                    StringAssert.Contains("探索度", hud.WaypointAndEconomyReadout);
+                    StringAssert.Contains(StatusHudExpectedCopy.SaltSilver + " " + expectedSilver, hud.WaypointAndEconomyReadout);
+                    StringAssert.Contains(StatusHudExpectedCopy.Explored, hud.WaypointAndEconomyReadout);
                 }
 
                 hud.Dispose();

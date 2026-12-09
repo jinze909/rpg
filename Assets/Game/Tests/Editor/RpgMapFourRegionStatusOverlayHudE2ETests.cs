@@ -58,8 +58,8 @@ namespace Rpg.Tests.Editor
 
                     Assert.IsTrue(hud.SyncFromDriver(driver), $"StatusOverlayHud failed to sync on {region}.");
                     Assert.IsFalse(string.IsNullOrEmpty(hud.EnvironmentReadout));
-                    StringAssert.Contains("盐银 " + expectedSilver, hud.WaypointAndEconomyReadout);
-                    StringAssert.Contains("探索度 " + expectedPercent + "%", hud.WaypointAndEconomyReadout);
+                    StringAssert.Contains(StatusHudExpectedCopy.SaltSilver + " " + expectedSilver, hud.WaypointAndEconomyReadout);
+                    StringAssert.Contains(StatusHudExpectedCopy.Explored + " " + expectedPercent + "%", hud.WaypointAndEconomyReadout);
 
                     bool hasToasts = driver.RecentToasts.Count > 0;
                     Assert.AreEqual(hasToasts, hud.IsToastVisible);
