@@ -35,7 +35,10 @@ namespace Rpg.Runtime
         private readonly Text logNewerLabel;
         private readonly Text logCloseLabel;
         private int logPage;
+        private int logAnchor;
         private List<string> logPages = new List<string>();
+        private readonly List<int> logPageEnds = new List<int>();
+        private bool portraitLog;
         private readonly Action onResume;
         private readonly Action onExit;
         private readonly int openedFrame;
@@ -128,8 +131,37 @@ namespace Rpg.Runtime
             FocusResume();
         }
 
-        internal void LayoutForViewportAspect(float aspect) =>
+        internal void LayoutForViewportAspect(float aspect)
+        {
             RpgUiTheme.ApplyViewportAspectScale(page, aspect);
+            bool portrait = aspect > 0f && aspect <= 0.60f;
+            if (portraitLog == portrait)
+                return;
+
+            // Preserve the last source character on the visible page, not the
+            // numeric page index (which changes when the same text reflows).
+            portraitLog = portrait;
+            SetLogFont(logTitle, portrait ? 36 : 24);
+            SetLogFont(logBody, portrait ? 36 : 16);
+            logBody.resizeTextForBestFit = !portrait;
+            logBody.alignment = portrait ? TextAnchor.UpperLeft : TextAnchor.LowerLeft;
+            SetLogFont(logOlderLabel, portrait ? 30 : 18);
+            SetLogFont(logNewerLabel, portrait ? 30 : 18);
+            SetLogFont(logCloseLabel, portrait ? 30 : 18);
+            if (!IsLogOpen)
+                return;
+
+            BuildLogPages();
+            int containingPage = logPageEnds.FindIndex(end => end >= logAnchor);
+            logPage = containingPage < 0 ? 0 : logPageEnds.Count - 1 - containingPage;
+            RefreshLog();
+        }
+
+        private static void SetLogFont(Text label, int size)
+        {
+            label.fontSize = size;
+            label.resizeTextMaxSize = size;
+        }
 
         private void Bind(Button button, Action onSubmit)
         {
@@ -208,6 +240,7 @@ namespace Rpg.Runtime
             cardObject.SetActive(false);
             logPanel.SetActive(true);
             BuildLogPages();
+            RememberLogAnchor();
             RefreshLog();
             if (EventSystem.current != null)
                 EventSystem.current.SetSelectedGameObject(logClose.gameObject);
@@ -229,8 +262,17 @@ namespace Rpg.Runtime
         {
             if (disposed || !IsLogOpen)
                 return;
-            logPage = Mathf.Clamp(logPage + step, 0, LogPageCount - 1);
+            int next = Mathf.Clamp(logPage + step, 0, LogPageCount - 1);
+            if (next == logPage)
+                return;
+            logPage = next;
+            RememberLogAnchor();
             RefreshLog();
+        }
+
+        private void RememberLogAnchor()
+        {
+            logAnchor = logPageEnds.Count == 0 ? 0 : logPageEnds[logPageEnds.Count - 1 - logPage];
         }
 
         private void BuildLogPages()
@@ -244,19 +286,26 @@ namespace Rpg.Runtime
             settings.verticalOverflow = VerticalWrapMode.Overflow;
             settings.scaleFactor = 1f;
             var generator = new TextGenerator();
-            logPages = PaginateDialogueLog(RpgDialogueLog.Entries,
-                pageText => generator.GetPreferredHeight(pageText, settings) <= rect.height);
+            logPageEnds.Clear();
+            logPages = BuildPaginatedLog(RpgDialogueLog.Entries,
+                pageText => generator.GetPreferredHeight(pageText, settings) <= rect.height, logPageEnds);
         }
 
         internal static List<string> PaginateDialogueLog(
-            IReadOnlyList<RpgDialogueLog.Entry> entries, Func<string, bool> fits)
+            IReadOnlyList<RpgDialogueLog.Entry> entries, Func<string, bool> fits) =>
+            BuildPaginatedLog(entries, fits, null);
+
+        private static List<string> BuildPaginatedLog(IReadOnlyList<RpgDialogueLog.Entry> entries,
+            Func<string, bool> fits, List<int> sourcePageEnds)
         {
             var result = new List<string>();
             string pageText = string.Empty;
+            int sourceEnd = 0;
             void Flush()
             {
                 if (pageText.Length == 0) return;
                 result.Add(pageText);
+                sourcePageEnds?.Add(sourceEnd);
                 pageText = string.Empty;
             }
 
@@ -275,6 +324,7 @@ namespace Rpg.Runtime
                 if (fits(joined))
                 {
                     pageText = joined;
+                    sourceEnd += spoken.Length;
                     continue;
                 }
 
@@ -282,6 +332,7 @@ namespace Rpg.Runtime
                 if (fits(whole))
                 {
                     pageText = whole;
+                    sourceEnd += spoken.Length;
                     continue;
                 }
 
@@ -307,7 +358,9 @@ namespace Rpg.Runtime
                         else
                             hi = mid - 1;
                     }
-                    pageText = prefix + Slice(best);
+                    string slice = Slice(best);
+                    pageText = prefix + slice;
+                    sourceEnd += slice.Length;
                     offset = best;
                     if (offset < elements.Length)
                         Flush();
