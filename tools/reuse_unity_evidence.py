@@ -25,8 +25,13 @@ from collect_unity_p0 import expected_tests_for
 REPO = "jinze909/rpg"
 WORKFLOW = ".github/workflows/unity-p0.yml"
 CONTEXT_NAME = "unity-reuse-context"
-MAX_ARCHIVE = 256 * 1024 * 1024
-MAX_MEMBER = 4 * 1024 * 1024
+# Generous ceilings: they only stop runaway downloads. The EditMode result XML
+# passed 4 MB once the suite grew past 3,000 tests (Run 48266248825), which
+# silently disabled every reuse; keep these far above real evidence sizes.
+MAX_ARCHIVE = 8 * 1024 * 1024 * 1024
+MAX_MEMBER = 1024 * 1024 * 1024
+MAX_API_RESPONSE = 256 * 1024 * 1024
+NETWORK_TIMEOUT = 300
 SHA = re.compile(r"^[0-9a-f]{40}$")
 
 
@@ -84,17 +89,17 @@ class GitHub:
         })
 
     def json(self, path):
-        with self.opener.open(self.request(path), timeout=25) as response:
-            data = response.read(MAX_MEMBER + 1)
-            if len(data) > MAX_MEMBER:
-                raise ValueError("API response too large")
+        with self.opener.open(self.request(path), timeout=NETWORK_TIMEOUT) as response:
+            data = response.read(MAX_API_RESPONSE + 1)
+            if len(data) > MAX_API_RESPONSE:
+                raise ValueError(f"API response larger than {MAX_API_RESPONSE} bytes")
             return json.loads(data)
 
     def members(self, artifact, names):
         # Never forward GITHUB_TOKEN to GitHub's signed artifact storage URL.
         try:
             response = self.opener.open(self.request(
-                f"/repos/{REPO}/actions/artifacts/{int(artifact['id'])}/zip"), timeout=25)
+                f"/repos/{REPO}/actions/artifacts/{int(artifact['id'])}/zip"), timeout=NETWORK_TIMEOUT)
         except urllib.error.HTTPError as error:
             if error.code != 302:
                 raise
@@ -102,21 +107,24 @@ class GitHub:
             parsed = urllib.parse.urlsplit(location)
             if parsed.scheme != "https" or parsed.username or parsed.password or parsed.port not in (None, 443):
                 raise ValueError("Unsafe artifact redirect")
-            response = urllib.request.urlopen(urllib.request.Request(location), timeout=25)
+            response = urllib.request.urlopen(urllib.request.Request(location), timeout=NETWORK_TIMEOUT)
         with response, tempfile.TemporaryFile() as archive_file:
             size = 0
             while chunk := response.read(64 * 1024):
                 size += len(chunk)
                 if size > MAX_ARCHIVE:
-                    raise ValueError("Artifact exceeds reuse download budget")
+                    raise ValueError(f"Artifact larger than {MAX_ARCHIVE} bytes")
                 archive_file.write(chunk)
             archive_file.seek(0)
             with zipfile.ZipFile(archive_file) as archive:
                 result = {}
                 for name in names:
                     matches = [entry for entry in archive.infolist() if entry.filename == name]
-                    if len(matches) != 1 or matches[0].file_size > MAX_MEMBER:
-                        raise ValueError("Missing, duplicate or oversized evidence member")
+                    if len(matches) != 1:
+                        raise ValueError(f"Evidence member {name} found {len(matches)} times")
+                    if matches[0].file_size > MAX_MEMBER:
+                        raise ValueError(f"Evidence member {name} is {matches[0].file_size} bytes, "
+                                         f"over {MAX_MEMBER}")
                     result[name] = archive.read(matches[0])
                 return result
 
@@ -223,6 +231,12 @@ def probe(root, env, api, now):
     return find_evidence(api, context, now, current_run_id=current_run_id)
 
 
+def describe(error):
+    """Type and message of a reuse failure, single-line and bounded for the log."""
+    message = " ".join(str(error).split())[:300]
+    return type(error).__name__ + (": " + message if message else "")
+
+
 def main(env=None, api=None, root=None):
     env = os.environ if env is None else env
     root = Path(__file__).resolve().parents[1] if root is None else root
@@ -233,7 +247,7 @@ def main(env=None, api=None, root=None):
     except Exception as error:
         # Network errors, expired artifacts, malformed receipts and programming
         # errors cannot turn the optimization into permission to skip Unity.
-        print(f"Unity evidence reuse unavailable ({type(error).__name__}); running Unity.")
+        print(f"Unity evidence reuse unavailable ({describe(error)}); running Unity.")
     with open(env["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
         out.write(f"reused={'true' if reused else 'false'}\n")
     if reused:
