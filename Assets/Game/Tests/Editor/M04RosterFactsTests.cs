@@ -180,6 +180,92 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void ReadAwareRosterDoesNotPublishMissingCounts()
+        {
+            M04RosterLedger ledger = ReconciledLedger();
+            foreach (string missingKey in new[]
+            {
+                M04RosterFacts.TotalEntriesKey, M04RosterFacts.ConfirmedAtDockKey,
+                M04RosterFacts.BookedCountKey, M04RosterFacts.DeclinedCountKey
+            })
+            {
+                var store = new Dictionary<string, int>();
+                Func<string, int> read = key => store.TryGetValue(key, out int value) ? value : 0;
+                Action<string, int> write = (key, value) => store[key] = value;
+                int published = 0;
+                Assert.That(M04RosterFacts.TryRecord(ledger, read, (key, value) =>
+                {
+                    if (key == M04RosterFacts.ReconciledKey && value == 1)
+                        published++;
+                    if (key != missingKey)
+                        write(key, value);
+                }), Is.False, missingKey);
+                Assert.That(published, Is.Zero, missingKey);
+                Assert.That(M04RosterFacts.TryRead(read, out var incomplete), Is.True);
+                Assert.That(incomplete, Is.Null, missingKey);
+
+                Assert.That(M04RosterFacts.TryRecord(ledger, read, write), Is.True);
+                Assert.That(M04RosterFacts.TryRead(read, out var restored), Is.True);
+                Assert.That(restored.HasValue, Is.True);
+                Assert.That(restored.Value.TotalEntries, Is.EqualTo(4));
+                Assert.That(restored.Value.BookedCount, Is.EqualTo(1));
+                Assert.That(restored.Value.DeclinedCount, Is.EqualTo(1));
+            }
+        }
+
+        [Test]
+        public void ReadAwareRosterRequiresInvalidationAndFinalMarkerAcknowledgement()
+        {
+            M04RosterLedger ledger = ReconciledLedger();
+            var store = new Dictionary<string, int>();
+            Func<string, int> read = key => store.TryGetValue(key, out int value) ? value : 0;
+            Action<string, int> write = (key, value) => store[key] = value;
+            Assert.That(M04RosterFacts.TryRecord(ledger, read, write), Is.True);
+
+            ledger.UnbookFromVoyage("roll-01");
+            int payloadWrites = 0;
+            Assert.That(M04RosterFacts.TryRecord(ledger, read, (key, value) =>
+            {
+                if (key == M04RosterFacts.ReconciledKey)
+                    return;
+                payloadWrites++;
+                write(key, value);
+            }), Is.False);
+            Assert.That(payloadWrites, Is.Zero);
+            Assert.That(read(M04RosterFacts.BookedCountKey), Is.EqualTo(1));
+
+            Assert.That(M04RosterFacts.TryRecord(ledger, read, (key, value) =>
+            {
+                if (key != M04RosterFacts.ReconciledKey || value != 1)
+                    write(key, value);
+            }), Is.False);
+            Assert.That(read(M04RosterFacts.ReconciledKey), Is.Zero);
+            Assert.That(M04RosterFacts.TryRecord(ledger, read, write), Is.True);
+            Assert.That(M04RosterFacts.TryRead(read, out var saved), Is.True);
+            Assert.That(saved.HasValue, Is.True);
+            Assert.That(saved.Value.BookedCount, Is.Zero);
+            Assert.That(saved.Value.ConfirmedAtDockCount, Is.EqualTo(2));
+        }
+
+        [Test]
+        public void ReadAwareRosterRejectsDownstreamFactsAppearingDuringWrite()
+        {
+            M04RosterLedger ledger = ReconciledLedger();
+            var store = new Dictionary<string, int>();
+            Func<string, int> read = key => store.TryGetValue(key, out int value) ? value : 0;
+            Action<string, int> write = (key, value) => store[key] = value;
+            Assert.That(M04RosterFacts.TryRecord(ledger, read, (key, value) =>
+            {
+                write(key, value);
+                if (key == M04RosterFacts.BookedCountKey)
+                    store[M07ExtractionFacts.ExecutedRouteKey] = 1;
+            }), Is.False);
+            Assert.That(read(M04RosterFacts.ReconciledKey), Is.Zero);
+            store.Remove(M07ExtractionFacts.ExecutedRouteKey);
+            Assert.That(M04RosterFacts.TryRecord(ledger, read, write), Is.True);
+        }
+
+        [Test]
         public void CorruptedOrInflatedSavedVariablesNeverFabricateReconciledRoster()
         {
             var baseStore = new Dictionary<string, int>();
