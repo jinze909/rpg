@@ -37,8 +37,8 @@ ST01–ST06 的生命周期与结算保护已合入（#1003、#1005、#1014，�
 | 技术卡 | 独立增量（只选有实际收益的官方/零新增购买方案） | 状态与门槛（Issue 状态核对于 2026-12-07） |
 | --- | --- | --- |
 | M1 · URP 2D | 2D Renderer、项目管线、材质/相机/UGUI/场景回归 | **工程交付，#3 closed**；`3a346522` [Run 42744816128](https://github.com/jinze909/rpg/actions/runs/42744816128)。S00/临潮/营地已用 Light2D |
-| M2 · Input System | `Both` 兼容、游戏自有 Input Actions/重绑定、键鼠手柄/UGUI 回归 | **#4 open**；声井与剧情场景走 `SoundwellInputAdapter`，大地图改走 World 动作表、`Assets/Game` 不再读旧 `Input.*`（#1696）。剩余：手柄布局实玩验证 |
-| M3 · Cinemachine 3 | 唯一摄像机控制路径，2D 跟随、边界、各宽高比和战斗镜头 | **#5 open**；`SoundwellCameraRig` 是唯一镜头控制者，各世界走 `InitializeForWorldMap`。剩余：多比例截图与战斗镜头逐项对照原票 |
+| M2 · Input System | `Both` 兼容、游戏自有 Input Actions/重绑定、键鼠手柄/UGUI 回归 | **#4 open**；声井与剧情场景走 `RpgInputAdapter`，大地图改走 World 动作表、`Assets/Game` 不再读旧 `Input.*`（#1696）。剩余：手柄布局实玩验证 |
+| M3 · Cinemachine 3 | 唯一摄像机控制路径，2D 跟随、边界、各宽高比和战斗镜头 | **#5 open**；`RpgCameraRig` 是唯一镜头控制者，各世界走 `InitializeForWorldMap`。剩余：多比例截图与战斗镜头逐项对照原票 |
 | M4 · 2D 动画 | 可见角色待机/移动/战斗/受击闭环 | **#6 open**；主角四向四帧行走（`RpgHeroWalkCycle`）、待机呼吸等已在用；战斗攻击/受击逐帧仍未完成 |
 | M5 · Tilemap Extras | 真实区域的 Rule Tile、Tilemap、碰撞与排序 | **#7 open**；声井墙 RuleTile；S00/临潮/营地用运行时生成的 Tile。剩余：完整路径证据归档 |
 | M6 · Audio Mixer | 音乐/环境/SFX 分组、快照与混音 | **#8 open**；原生 mixer 与 SFX 路由，程序化环境声 `RpgAmbience`（含夜港声）。真实听感未验 |

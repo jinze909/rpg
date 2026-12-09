@@ -31,13 +31,15 @@
 - **#2078** dev 的 Unity ORK P0 改走独立 v3 并发组（`099f16bd`）。此后 dev Run 已实际创建 evidence/bootstrap 作业并通过，见 [CI 说明](docs/unity-p0-ci.md)。
 - **#2100** 独立构建随附第三方字体声明（`f435870b`）；#2098 M02 前几页不再显示空的选项底板；#2106 M12 林素证词在披露前保持可选（`7dde55cf`，dev Run 排队中）。
 
-## 进行中的候选（核对时）
+## 进行中的候选（2026-12-09 核对）
+
+#2111、#2144、#2140、#2141 已于 2026-12-07 合入。当前开着的 `codex/pending/*` PR：
 
 | PR | 分支 | 内容 | CI |
 | --- | --- | --- | --- |
-| [#2111](https://github.com/jinze909/rpg/pull/2111) | `codex/pending/docs-refresh` | 本次文档更新与 Claude Code 优先级 | 同 SHA CI 待跑 |
-| [#2144](https://github.com/jinze909/rpg/pull/2144) | `codex/pending/ci-supersede-stale-dev` | dev 的过时 Unity 运行让位给包含它的更新推送；合入 dev 首选快进 | 同 SHA CI 待跑（需先同步重构后的 dev） |
-| [#2140](https://github.com/jinze909/rpg/pull/2140)、[#2141](https://github.com/jinze909/rpg/pull/2141) | 其他 AI | M12 保密承诺后果说明、M14 平民通行旁白 | 见各 PR |
+| [#2155](https://github.com/jinze909/rpg/pull/2155) | `codex/pending/s00-bridgehead-tutorial` | S00 桥头教学战斗（意图预告、举盾、稳缆） | 见 PR |
+| [#2242](https://github.com/jinze909/rpg/pull/2242) | `codex/pending/pause-dialogue-log-portrait` | 竖屏下暂停菜单的对话记录可读 | 见 PR |
+| [#2243](https://github.com/jinze909/rpg/pull/2243) | `codex/pending/m00-meeting-jingwan` | M00 韩桥会面英文对白改用 Jingwan，不再称 Mirror Bay | 见 PR |
 
 只认同一最终 SHA 的 “Unity ORK P0”；分支名、PR 状态或旧 SHA 的绿色都不算。
 
@@ -53,8 +55,8 @@
 
 ## 下一步
 
-- **实现下一步**：#2111、#2144 同步重构后的 dev 并按同 SHA CI 交付；教学战斗 PR1（`codex/pending/s00-ork-multi-enemy`：ORK 多敌人桥接，修掉“首个敌人先倒下就卡死”）验收后接 PR2、PR3。
-- **智能体验证下一步**：#2144 合入后核对头几个 dev 运行确实按包含关系让位并记录；PR1 按 qa-lead 清单核对同 SHA 结果（主角先手、单个敌人独立倒下、停止后无 ORK 残留）；#2077 的 `m02-*-on-location*` 截图尚无逐张检查记录，需补查门、建筑、角色与文字是否被遮挡；
+- **实现下一步**：教学战斗 PR1（`codex/pending/s00-ork-multi-enemy`：ORK 多敌人桥接，修掉“首个敌人先倒下就卡死”）验收后接 PR2、PR3。
+- **智能体验证下一步**：核对 #2144 合入后头几个 dev 运行确实按包含关系让位并记录；PR1 按 qa-lead 清单核对同 SHA 结果（主角先手、单个敌人独立倒下、停止后无 ORK 残留）；#2077 的 `m02-*-on-location*` 截图尚无逐张检查记录，需补查门、建筑、角色与文字是否被遮挡；
 
 ## 长期基线
 

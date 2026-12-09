@@ -192,6 +192,11 @@ class TextRules(Repo):
         self.write("CLAUDE.md", "@AGENTS.md\nmore")
         self.assertEqual(len(check.check_budget()), 2)
 
+    def test_code_cites_only_existing_docs(self):
+        self.write("docs/kept.md", "x")
+        self.write(".github/scripts/job.py", '"""Rules: docs/kept.md and production/gone.md."""\n')
+        self.assertEqual(check.check_doc_refs(), [".github/scripts/job.py".join(["docrefs: ", ":1 cites missing production/gone.md"])])
+
     def test_links_and_cjk_anchors(self):
         self.write("docs/a.md", "## 合入 dev 的方式（2026-12-07）\n## Repeat\n## Repeat\n")
         self.write("README.md", "[ok](docs/a.md#合入-dev-的方式2026-12-07) [dup](docs/a.md#repeat-1) "

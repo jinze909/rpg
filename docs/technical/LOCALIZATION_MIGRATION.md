@@ -362,5 +362,5 @@ per HUD label; plan that as its own increment.
   code shows the key on screen instead of failing. Pin each new key in
   `RpgWorldStringsTests.Keys`.
 - The tool picks ids by `max(existing) + 1`; two branches adding keys in parallel will
-  collide on ids. Rebase the later branch, delete its added entries and re-run the
+  collide on ids. Merge `codex/dev` into the later branch, delete its added entries and re-run the
   tool, rather than hand-merging ids.
