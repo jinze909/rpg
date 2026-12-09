@@ -18,6 +18,7 @@ namespace Rpg.Runtime
         private RC01ChenYanView activeView;
         private int? openedArrivalSequence;
         private bool disposed;
+        private bool settling;
 
         public RC01ChenYanSession Session => session;
         public RC01ChenYanView ActiveView =>
@@ -69,19 +70,69 @@ namespace Rpg.Runtime
 
         private void HandleOutcomeSubmitted(RC01ChenYanOutcome outcome)
         {
-            if (disposed || session == null || activeView == null || activeView.IsDisposed ||
-                !atWhiteReedFerry() ||
-                !openedArrivalSequence.HasValue ||
-                getInt(M05LandingFacts.ArrivalSequenceKey) != openedArrivalSequence.Value)
+            var expectedView = activeView;
+            var expectedSession = session;
+            int? expectedArrival = openedArrivalSequence;
+
+            bool IsCurrent() =>
+                !disposed && parent != null && expectedView != null &&
+                !expectedView.IsDisposed && ReferenceEquals(activeView, expectedView) &&
+                expectedSession != null && ReferenceEquals(session, expectedSession) &&
+                expectedArrival.HasValue && openedArrivalSequence == expectedArrival;
+
+            if (settling || !IsCurrent())
                 return;
 
-            if (!session.TrySettleRosterEntry(outcome, getInt, setInt))
-                return;
+            settling = true;
+            try
+            {
+                // A save callback can retire the view, move the player or
+                // replace the voyage. Check the original encounter around
+                // each fact callback, not only when the player clicks.
+                void RequireCurrent()
+                {
+                    if (!IsCurrent() || !atWhiteReedFerry() || !IsCurrent() ||
+                        getInt(M05LandingFacts.ArrivalSequenceKey) != expectedArrival.Value ||
+                        !IsCurrent() || !atWhiteReedFerry() || !IsCurrent())
+                        throw new AbandonedRosterException();
+                }
 
-            activeView.Dispose();
-            activeView = null;
-            openedArrivalSequence = null;
+                int ReadWhileCurrent(string key)
+                {
+                    RequireCurrent();
+                    int value = getInt(key);
+                    RequireCurrent();
+                    return value;
+                }
+
+                void WriteWhileCurrent(string key, int value)
+                {
+                    RequireCurrent();
+                    setInt(key, value);
+                    RequireCurrent();
+                }
+
+                RequireCurrent();
+                if (!expectedSession.TrySettleRosterEntry(outcome,
+                        ReadWhileCurrent, WriteWhileCurrent) || !IsCurrent())
+                    return;
+
+                expectedView.Dispose();
+                activeView = null;
+                openedArrivalSequence = null;
+            }
+            catch (AbandonedRosterException)
+            {
+                // Preserve an already-written intent for the existing
+                // exact-choice recovery path; never invent confirmation.
+            }
+            finally
+            {
+                settling = false;
+            }
         }
+
+        private sealed class AbandonedRosterException : Exception { }
 
         public void Dispose()
         {

@@ -280,11 +280,31 @@ namespace Rpg.Tests.Editor
             }
         }
 
-        [TestCase("desk")]
-        [TestCase("identity")]
-        [TestCase("consent")]
-        [TestCase("arrival")]
-        public void LiveIntakeProofMustSurviveFactCallbacks(string lostProof)
+        [Test]
+        public void LiveIntakeProofMustSurviveFactCallbacks_Desk()
+        {
+            LiveIntakeProofMustSurviveFactCallbacks("desk");
+        }
+
+        [Test]
+        public void LiveIntakeProofMustSurviveFactCallbacks_Identity()
+        {
+            LiveIntakeProofMustSurviveFactCallbacks("identity");
+        }
+
+        [Test]
+        public void LiveIntakeProofMustSurviveFactCallbacks_Consent()
+        {
+            LiveIntakeProofMustSurviveFactCallbacks("consent");
+        }
+
+        [Test]
+        public void LiveIntakeProofMustSurviveFactCallbacks_Arrival()
+        {
+            LiveIntakeProofMustSurviveFactCallbacks("arrival");
+        }
+
+        private void LiveIntakeProofMustSurviveFactCallbacks(string lostProof)
         {
             var root = new GameObject("RC02 live intake proof during settlement");
             var values = new Dictionary<string, int>();
