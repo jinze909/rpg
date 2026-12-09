@@ -124,6 +124,66 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void CastOffRequiresPersistedNewSequenceBeforeWritingSailedMarker()
+        {
+            var store = new Dictionary<string, int>();
+            Func<string, int> read = key =>
+                store.TryGetValue(key, out int value) ? value : 0;
+            Action<string, int> write = (key, value) => store[key] = value;
+            Assert.That(M04DepartureFacts.TryRecord(
+                ReadyManifest(M03VoyageChoice.QiQueMerchant,
+                    officialStamp: false, escortFlag: false), write), Is.True);
+            store[M04DepartureFacts.SailingSequenceKey] = 7;
+            int markerWrites = 0;
+
+            foreach (bool wrongSequence in new[] { false, true })
+            {
+                Assert.That(M04DepartureFacts.TryMarkSailed(read, (key, value) =>
+                {
+                    if (key == M04DepartureFacts.SailingSequenceKey)
+                    {
+                        if (wrongSequence)
+                            store[key] = value + 1;
+                        return;
+                    }
+                    if (key == M04DepartureFacts.SailedKey)
+                        markerWrites++;
+                    write(key, value);
+                }), Is.False);
+                Assert.That(markerWrites, Is.Zero);
+                Assert.That(read(M04DepartureFacts.SailedKey), Is.Zero);
+            }
+
+            int previous = read(M04DepartureFacts.SailingSequenceKey);
+            Assert.That(M04DepartureFacts.TryMarkSailed(read, write), Is.True);
+            Assert.That(read(M04DepartureFacts.SailingSequenceKey), Is.EqualTo(previous + 1));
+            Assert.That(read(M04DepartureFacts.SailedKey), Is.EqualTo(1));
+        }
+
+        [Test]
+        public void CastOffDoesNotReportSuccessWhenSailedMarkerWriteIsLost()
+        {
+            var store = new Dictionary<string, int>();
+            Func<string, int> read = key =>
+                store.TryGetValue(key, out int value) ? value : 0;
+            Action<string, int> write = (key, value) => store[key] = value;
+            Assert.That(M04DepartureFacts.TryRecord(
+                ReadyManifest(M03VoyageChoice.QiQueMerchant,
+                    officialStamp: false, escortFlag: false), write), Is.True);
+
+            Assert.That(M04DepartureFacts.TryMarkSailed(read, (key, value) =>
+            {
+                if (key != M04DepartureFacts.SailedKey)
+                    write(key, value);
+            }), Is.False);
+            Assert.That(read(M04DepartureFacts.SailedKey), Is.Zero);
+            Assert.That(read(M04DepartureFacts.SailingSequenceKey), Is.EqualTo(1));
+            Assert.That(M04DepartureFacts.TryMarkSailed(read, write), Is.True);
+            Assert.That(read(M04DepartureFacts.SailingSequenceKey), Is.EqualTo(2));
+            Assert.That(read(M04DepartureFacts.SailedKey), Is.EqualTo(1));
+        }
+
+        [Test]
         public void CastOffSequenceSurvivesResetAndChangesOnIdenticalReplayedVoyage()
         {
             var store = new Dictionary<string, int>();
