@@ -71,6 +71,61 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void SwitchingToInstantRevealsCurrentPageWithoutTurningIt()
+        {
+            bool had = PlayerPrefs.HasKey(RpgTextSpeed.PreferenceKey);
+            int saved = PlayerPrefs.GetInt(RpgTextSpeed.PreferenceKey, 1);
+            float previousSpeed = RpgDialoguePager.CharactersPerSecond;
+            var root = new GameObject("live text speed test", typeof(RectTransform), typeof(Canvas));
+            try
+            {
+                // A positive but very slow rate makes the partial-page fixture
+                // independent of frame timing in both Editor and CI.
+                RpgDialoguePager.CharactersPerSecond = 0.01f;
+                RpgTextSpeed.Set(RpgTextSpeedLevel.Normal);
+                var text = new GameObject("dialogue", typeof(RectTransform), typeof(CanvasRenderer), typeof(Text))
+                    .GetComponent<Text>();
+                text.transform.SetParent(root.transform, false);
+                text.rectTransform.sizeDelta = new Vector2(420f, 90f);
+                text.font = RpgUiLocalization.UiFontOr(Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf"));
+                text.fontSize = 17;
+                text.text = LongScene;
+                var pager = RpgDialoguePager.Attach(text);
+                Assert.That(pager.HasMorePages, Is.True);
+                Assert.That(pager.PageText.text, Does.Contain("<color=#00000000>"));
+                int pageIndex = pager.PageIndex;
+                int pageCount = pager.PageCount;
+                string current = pager.CurrentPage;
+
+                RpgTextSpeed.Set(RpgTextSpeedLevel.Instant);
+                pager.Sync();
+                Assert.That(pager.PageText.text, Is.EqualTo(current));
+                Assert.That(pager.PageIndex, Is.EqualTo(pageIndex));
+                Assert.That(pager.PageCount, Is.EqualTo(pageCount));
+                Assert.That(pager.FullText, Is.EqualTo(LongScene));
+                Assert.That(pager.NextButton.gameObject.activeSelf, Is.True);
+
+                RpgTextSpeed.Set(RpgTextSpeedLevel.Normal);
+                pager.Sync();
+                Assert.That(pager.PageText.text, Is.EqualTo(current),
+                    "Changing back must not hide words already revealed.");
+                pager.NextButton.onClick.Invoke();
+                Assert.That(pager.PageIndex, Is.EqualTo(pageIndex + 1),
+                    "The next press advances; it does not reveal the already finished page again.");
+                Assert.That(pager.PageText.text, Does.Contain("<color=#00000000>"),
+                    "Subsequent pages use the new non-instant speed.");
+            }
+            finally
+            {
+                RpgDialoguePager.CharactersPerSecond = previousSpeed;
+                if (had) PlayerPrefs.SetInt(RpgTextSpeed.PreferenceKey, saved);
+                else PlayerPrefs.DeleteKey(RpgTextSpeed.PreferenceKey);
+                RpgDialogueLog.Clear();
+                Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
         public void ReflowKeepsTheReadersPassageAcrossBothWindowSizes()
         {
             float speed = RpgDialoguePager.CharactersPerSecond;

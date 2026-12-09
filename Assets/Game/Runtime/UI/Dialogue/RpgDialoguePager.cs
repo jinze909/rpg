@@ -460,8 +460,11 @@ namespace Rpg.Runtime
                     FocusNext();
                 }
             }
-            if (!revealedAll && TypingSpeed > 0f &&
-                TypedCount(ShownPage, (Time.unscaledTime - pageShownAt) * TypingSpeed) >= ShownPage.Length)
+            // The pause menu can switch to instant while this same page is
+            // still typing. Finish it instead of rendering zero typed glyphs.
+            float speed = TypingSpeed;
+            if (!revealedAll && (speed <= 0f ||
+                TypedCount(ShownPage, (Time.unscaledTime - pageShownAt) * speed) >= ShownPage.Length))
                 revealedAll = true;
             Render();
             RefreshNameplate();
