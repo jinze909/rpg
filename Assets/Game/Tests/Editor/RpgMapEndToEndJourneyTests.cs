@@ -12,8 +12,11 @@ namespace Rpg.Tests.Editor
         {
             var hostGo = new GameObject("MapEndToEndJourneyTestHost");
             var ctrl = hostGo.AddComponent<RpgMapPlayModeController>();
+            string previousLanguage = RpgUiLocalization.Language;
             try
             {
+                // This journey asserts Chinese HUD copy; do not inherit another test's locale.
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 // Warm up one-time UGUI/font caches before steady-state leak baseline.
                 ctrl.Initialize(
                     overrideMap: RpgWorldMapId.EchoWell,
@@ -127,6 +130,7 @@ namespace Rpg.Tests.Editor
             finally
             {
                 ctrl.Shutdown();
+                RpgUiLocalization.SetLanguage(previousLanguage);
                 UnityEngine.Object.DestroyImmediate(hostGo);
             }
         }
