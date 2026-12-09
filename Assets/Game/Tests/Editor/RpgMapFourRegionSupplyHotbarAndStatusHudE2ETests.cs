@@ -75,8 +75,8 @@ namespace Rpg.Tests.Editor
                         boot.Driver.TickFrame(Vector2.right, 0.2f);
                         Assert.IsTrue(statusHud.SyncFromDriver(boot.Driver));
                         Assert.IsFalse(string.IsNullOrEmpty(statusHud.EnvironmentReadout));
-                        StringAssert.Contains("盐银 " + shop.SaltSilverBalance, statusHud.WaypointAndEconomyReadout);
-                        StringAssert.Contains("探索度", statusHud.WaypointAndEconomyReadout);
+                        StringAssert.Contains(StatusHudExpectedCopy.SaltSilver + " " + shop.SaltSilverBalance, statusHud.WaypointAndEconomyReadout);
+                        StringAssert.Contains(StatusHudExpectedCopy.Explored, statusHud.WaypointAndEconomyReadout);
                     }
 
                     // Buy 1 lamp_oil, snapshot save JSON, buy 1 more, then restore into a fresh bootstrapper.
@@ -105,7 +105,7 @@ namespace Rpg.Tests.Editor
                     restoredHotbar.Refresh(500f);
                     Assert.AreEqual(1, restoredHotbar.TotalOwnedSupplyCount);
                     Assert.IsTrue(restoredStatus.SyncFromDriver(restored.Driver));
-                    StringAssert.Contains("盐银 " + expectedSavedSilver, restoredStatus.WaypointAndEconomyReadout);
+                    StringAssert.Contains(StatusHudExpectedCopy.SaltSilver + " " + expectedSavedSilver, restoredStatus.WaypointAndEconomyReadout);
                 }
 
                 Assert.AreEqual(0, root.transform.childCount);

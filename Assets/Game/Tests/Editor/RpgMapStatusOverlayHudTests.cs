@@ -5,6 +5,13 @@ using UnityEngine.UI;
 
 namespace Rpg.Tests.Editor
 {
+    internal static class StatusHudExpectedCopy
+    {
+        private static bool Chinese => RpgUiLocalization.Language == RpgUiLocalization.Chinese;
+        internal static string SaltSilver => Chinese ? "盐银" : "Salt-Silver";
+        internal static string Explored => Chinese ? "探索度" : "Explored";
+    }
+
     public sealed class RpgMapStatusOverlayHudTests
     {
         [Test]
@@ -99,7 +106,7 @@ namespace Rpg.Tests.Editor
                 hud = new RpgMapStatusOverlayHud(root.transform);
                 Assert.That(hud.SyncFromDriver(driver), Is.True);
                 Assert.That(hud.EnvironmentReadout, Is.Not.Empty);
-                Assert.That(hud.WaypointAndEconomyReadout, Does.Contain("探索度"));
+                Assert.That(hud.WaypointAndEconomyReadout, Does.Contain(StatusHudExpectedCopy.Explored));
                 hud.LayoutForViewportAspect(16f / 9f);
                 string fullEnvironment = hud.EnvironmentReadout;
                 Assert.That(fullEnvironment, Does.Contain("｜"), "The harbor fixture must exercise a live ambient caption.");
@@ -126,7 +133,67 @@ namespace Rpg.Tests.Editor
             }
         }
 
-        private static void CapturePortraitStatusRows(Canvas canvas)
+        [Test]
+        public void StatusEconomyReadoutFollowsLocaleWithoutChangingLiveValues()
+        {
+            const int credit = 45;
+            var root = new GameObject("Status economy language probe");
+            var driver = root.AddComponent<RpgMapRuntimeDriver>();
+            string previous = RpgUiLocalization.Language;
+            RpgMapStatusOverlayHud hud = null;
+            try
+            {
+                driver.Initialize(overrideMap: RpgWorldMapId.RedSaltHarbor, overrideTileSlices: new Sprite[] { null });
+                int before = driver.Facade.BountyAndSupply.SaltSilverBalance;
+                driver.Facade.BountyAndSupply.AddSaltSilver(credit);
+                int silver = driver.Facade.BountyAndSupply.SaltSilverBalance;
+                Assert.That(silver, Is.EqualTo(before + credit));
+                int percent = driver.Facade.GetCompletionSummary().OverallCompletionPercent;
+                string waypoint = driver.LastNearestWaypointReadoutZh;
+                Assert.That(waypoint, Is.Not.Empty, "The harbor fixture must expose a real waypoint.");
+                hud = new RpgMapStatusOverlayHud(root.transform);
+
+                void Check(string locale, string expectedWaypoint, string expectedEconomy, string evidence)
+                {
+                    RpgUiLocalization.SetLanguage(locale);
+                    Assert.That(hud.SyncFromDriver(driver), Is.True);
+                    Assert.That(hud.WaypointAndEconomyReadout, Is.EqualTo(expectedWaypoint + "\n" + expectedEconomy));
+                    Assert.That(driver.Facade.BountyAndSupply.SaltSilverBalance, Is.EqualTo(silver));
+                    Assert.That(driver.Facade.GetCompletionSummary().OverallCompletionPercent, Is.EqualTo(percent));
+                    if (evidence != null && SystemInfo.graphicsDeviceType != UnityEngine.Rendering.GraphicsDeviceType.Null)
+                    {
+                        hud.LayoutForViewportAspect(320f / 800f);
+                        var canvas = root.transform.Find("MapStatusOverlayHud").GetComponent<Canvas>();
+                        CapturePortraitStatusRows(canvas, evidence, requireFullEconomy: true);
+                    }
+                }
+
+                string chinese = "盐银 " + silver + " · 探索度 " + percent + "%";
+                string english = "Salt-Silver " + silver + " · Explored " + percent + "%";
+                Check(RpgUiLocalization.Chinese, waypoint, chinese, "map-status-economy-320x800-zh.png");
+                Check(RpgUiLocalization.English, waypoint, english, "map-status-economy-320x800-en.png");
+                Check(RpgUiLocalization.Chinese, waypoint, chinese, null);
+
+                // Simulate the driver publishing no nearby target without ticking travel or changing currency.
+                var publishedWaypoint = typeof(RpgMapRuntimeDriver).GetProperty(
+                    nameof(RpgMapRuntimeDriver.LastNearestWaypointReadoutZh));
+                var setter = publishedWaypoint?.GetSetMethod(nonPublic: true);
+                Assert.That(setter, Is.Not.Null);
+                setter.Invoke(driver, new object[] { string.Empty });
+                Check(RpgUiLocalization.English, "No nearby waypoint", english, null);
+                Check(RpgUiLocalization.Chinese, "暂无附近航点", chinese, null);
+            }
+            finally
+            {
+                hud?.Dispose();
+                driver.Shutdown();
+                UnityEngine.Object.DestroyImmediate(root);
+                RpgUiLocalization.SetLanguage(previous);
+            }
+        }
+
+        private static void CapturePortraitStatusRows(Canvas canvas,
+            string fileName = "map-status-overlay-320x800-red-salt-harbor.png", bool requireFullEconomy = false)
         {
             const int width = 320;
             const int height = 800;
@@ -158,18 +225,9 @@ namespace Rpg.Tests.Editor
                 Canvas.ForceUpdateCanvases();
                 camera.Render();
 
-                var environment = canvas.transform.Find("EnvironmentStatusPanel").GetComponentInChildren<Text>();
-                var actual = environment.cachedTextGenerator;
-                var settings = environment.GetGenerationSettings(environment.rectTransform.rect.size);
-                settings.resizeTextForBestFit = false;
-                settings.fontSize = actual.fontSizeUsedForBestFit > 0 ? actual.fontSizeUsedForBestFit : environment.fontSize;
-                settings.verticalOverflow = VerticalWrapMode.Overflow;
-                using (var full = new TextGenerator())
-                {
-                    Assert.That(full.Populate(environment.text, settings), Is.True);
-                    Assert.That(actual.characterCountVisible, Is.EqualTo(full.characterCountVisible),
-                        "All weather/event characters must be rendered, not merely the first line and some ink.");
-                }
+                RequireFullVisibleText(canvas.transform.Find("EnvironmentStatusPanel").GetComponentInChildren<Text>());
+                if (requireFullEconomy)
+                    RequireFullVisibleText(canvas.transform.Find("WaypointEconomyPanel").GetComponentInChildren<Text>());
 
                 RenderTexture.active = target;
                 frame = new Texture2D(width, height, TextureFormat.RGB24, false);
@@ -179,8 +237,7 @@ namespace Rpg.Tests.Editor
                 RequireVisibleText(frame, camera, (RectTransform)canvas.transform.Find("WaypointEconomyPanel"));
                 const string directory = "artifacts/p0/story";
                 System.IO.Directory.CreateDirectory(directory);
-                System.IO.File.WriteAllBytes(System.IO.Path.Combine(directory,
-                    "map-status-overlay-320x800-red-salt-harbor.png"), frame.EncodeToPNG());
+                System.IO.File.WriteAllBytes(System.IO.Path.Combine(directory, fileName), frame.EncodeToPNG());
             }
             finally
             {
@@ -193,6 +250,21 @@ namespace Rpg.Tests.Editor
                 if (frame != null)
                     UnityEngine.Object.DestroyImmediate(frame);
                 UnityEngine.Object.DestroyImmediate(cameraObject);
+            }
+        }
+
+        private static void RequireFullVisibleText(Text label)
+        {
+            var actual = label.cachedTextGenerator;
+            var settings = label.GetGenerationSettings(label.rectTransform.rect.size);
+            settings.resizeTextForBestFit = false;
+            settings.fontSize = actual.fontSizeUsedForBestFit > 0 ? actual.fontSizeUsedForBestFit : label.fontSize;
+            settings.verticalOverflow = VerticalWrapMode.Overflow;
+            using (var full = new TextGenerator())
+            {
+                Assert.That(full.Populate(label.text, settings), Is.True);
+                Assert.That(actual.characterCountVisible, Is.EqualTo(full.characterCountVisible),
+                    "All text must be visible at this viewport, including the last economy line.");
             }
         }
 
@@ -297,8 +369,8 @@ namespace Rpg.Tests.Editor
 
                 Assert.IsTrue(hud.SyncFromDriver(driver));
                 Assert.IsFalse(string.IsNullOrEmpty(hud.EnvironmentReadout));
-                Assert.IsTrue(hud.WaypointAndEconomyReadout.Contains("盐银 45"));
-                Assert.IsTrue(hud.WaypointAndEconomyReadout.Contains("探索度"));
+                Assert.IsTrue(hud.WaypointAndEconomyReadout.Contains(StatusHudExpectedCopy.SaltSilver + " 45"));
+                Assert.IsTrue(hud.WaypointAndEconomyReadout.Contains(StatusHudExpectedCopy.Explored));
 
                 string environment = hud.EnvironmentReadout;
                 string economy = hud.WaypointAndEconomyReadout;
@@ -309,7 +381,7 @@ namespace Rpg.Tests.Editor
 
                 driver.Facade.BountyAndSupply.AddSaltSilver(2);
                 Assert.IsTrue(hud.SyncFromDriver(driver), "Wallet changes must not wait for movement or a timer.");
-                Assert.That(hud.WaypointAndEconomyReadout, Does.Contain("盐银 47"));
+                Assert.That(hud.WaypointAndEconomyReadout, Does.Contain(StatusHudExpectedCopy.SaltSilver + " 47"));
                 Assert.AreEqual(environment, hud.EnvironmentReadout);
 
                 // Switch to RedSaltHarbor and confirm HUD updates cleanly
