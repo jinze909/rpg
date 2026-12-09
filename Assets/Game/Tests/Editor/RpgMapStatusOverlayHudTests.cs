@@ -192,6 +192,62 @@ namespace Rpg.Tests.Editor
             }
         }
 
+        [Test]
+        public void LocaleSwitchTranslatesLiveHarborClockAndWeatherWithoutTicking()
+        {
+            var root = new GameObject("Portrait harbor weather language probe");
+            var driver = root.AddComponent<RpgMapRuntimeDriver>();
+            string previousLocale = RpgUiLocalization.Language;
+            RpgMapStatusOverlayHud hud = null;
+            try
+            {
+                const RpgWorldMapId map = RpgWorldMapId.RedSaltHarbor;
+                driver.Initialize(overrideMap: map, overrideTileSlices: new Sprite[] { null });
+                var atmosphere = driver.Facade.Atmosphere;
+                atmosphere.RestAtCampfire(map);
+                atmosphere.SetWeather(map, RpgMapWeatherKind.GaleStorm);
+                hud = new RpgMapStatusOverlayHud(root.transform);
+
+                void Check(string locale, string phase, string weather, string artifact)
+                {
+                    var before = atmosphere.GetSnapshot(map);
+                    RpgUiLocalization.SetLanguage(locale);
+                    Assert.That(hud.SyncFromDriver(driver), Is.True);
+                    StringAssert.Contains(before.FormattedClock + " " + phase + " · " + weather,
+                        hud.EnvironmentReadout);
+                    var after = atmosphere.GetSnapshot(map);
+                    Assert.That(after.DayCount, Is.EqualTo(before.DayCount));
+                    Assert.That(after.TimeOfDayMinutes, Is.EqualTo(before.TimeOfDayMinutes));
+                    Assert.That(after.Weather, Is.EqualTo(before.Weather));
+                    if (artifact != null && SystemInfo.graphicsDeviceType != UnityEngine.Rendering.GraphicsDeviceType.Null)
+                    {
+                        hud.LayoutForViewportAspect(320f / 800f);
+                        var canvas = root.transform.Find("MapStatusOverlayHud").GetComponent<Canvas>();
+                        CapturePortraitStatusRows(canvas, artifact, requireFullEconomy: true);
+                    }
+                }
+
+                Check(RpgUiLocalization.Chinese, "拂晓", "盐潮狂风", "map-status-harbor-weather-320x800-zh.png");
+                Check(RpgUiLocalization.English, "Dawn", "Salt-tide gale", "map-status-harbor-weather-320x800-en.png");
+                Check(RpgUiLocalization.Chinese, "拂晓", "盐潮狂风", null);
+
+                // The longer English weather label must fit at the same viewport
+                // and refresh with the live forecast, not stick to the previous locale/state.
+                atmosphere.SetWeather(map, RpgMapWeatherKind.RainDrizzle);
+                Check(RpgUiLocalization.English, "Dawn", "Salt-wind downpour",
+                    "map-status-harbor-downpour-320x800-en.png");
+                StringAssert.DoesNotContain("Salt-tide gale", hud.EnvironmentReadout);
+                Check(RpgUiLocalization.Chinese, "拂晓", "咸风骤雨", null);
+            }
+            finally
+            {
+                hud?.Dispose();
+                driver.Shutdown();
+                UnityEngine.Object.DestroyImmediate(root);
+                RpgUiLocalization.SetLanguage(previousLocale);
+            }
+        }
+
         private static void CapturePortraitStatusRows(Canvas canvas,
             string fileName = "map-status-overlay-320x800-red-salt-harbor.png", bool requireFullEconomy = false)
         {

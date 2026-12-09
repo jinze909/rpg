@@ -255,7 +255,7 @@ namespace Rpg.Runtime
             float patrolNoise = Mathf.Clamp(ambient.PatrolNoiseMultiplier, 0.60f, 1.50f);
             float tension = Mathf.Clamp(atmo.EncounterTensionMultiplier, 0.85f, 1.50f);
 
-            string caption = FormatEnvironmentCaptionZh(atmo, ambient);
+            string caption = FormatEnvironmentCaption(atmo, ambient, chinese: true);
 
             return new RpgMapEffectiveExplorationModifiers(
                 atmo,
@@ -269,22 +269,66 @@ namespace Rpg.Runtime
 
         private static bool IsFinite(float value) => !float.IsNaN(value) && !float.IsInfinity(value);
 
-        internal string ReadEnvironmentCaptionZh(Vector2 playerTile, float totalElapsedSeconds)
+        internal string ReadEnvironmentCaption(Vector2 playerTile, float totalElapsedSeconds, bool chinese)
         {
             // HUD synchronization is a read, not an environment tick. In
             // particular it must not refresh automatic weather or advance time.
-            return FormatEnvironmentCaptionZh(_atmosphere.GetSnapshot(_mapId),
-                _livingWorld.EvaluateAmbientEvent(playerTile, totalElapsedSeconds));
+            return FormatEnvironmentCaption(_atmosphere.GetSnapshot(_mapId),
+                _livingWorld.EvaluateAmbientEvent(playerTile, totalElapsedSeconds), chinese);
         }
 
-        private static string FormatEnvironmentCaptionZh(
-            RpgMapAtmosphereSnapshot atmo, RpgActiveAmbientState ambient)
+        private static string FormatEnvironmentCaption(
+            RpgMapAtmosphereSnapshot atmo, RpgActiveAmbientState ambient, bool chinese)
         {
-            string caption = atmo.FormattedClock + " " + atmo.PhaseDisplayName + " · " + atmo.WeatherDisplayName;
+            string phase = chinese ? atmo.PhaseDisplayName : atmo.Phase switch
+            {
+                RpgMapTimePhase.Dawn => "Dawn",
+                RpgMapTimePhase.Day => "Day",
+                RpgMapTimePhase.Dusk => "Dusk",
+                _ => "Night"
+            };
+            string weather = chinese ? atmo.WeatherDisplayName : WeatherCaptionEn(atmo.MapId, atmo.Weather);
+            string caption = atmo.FormattedClock + " " + phase + " · " + weather;
             if (ambient.IsActive && !string.IsNullOrEmpty(ambient.CaptionZh))
                 caption += "｜" + ambient.CaptionZh;
             return caption;
         }
+
+        private static string WeatherCaptionEn(RpgWorldMapId map, RpgMapWeatherKind weather) => map switch
+        {
+            RpgWorldMapId.RedSaltHarbor => weather switch
+            {
+                RpgMapWeatherKind.MistFog => "Thick harbor fog",
+                RpgMapWeatherKind.RainDrizzle => "Salt-wind downpour",
+                RpgMapWeatherKind.GaleStorm => "Salt-tide gale",
+                RpgMapWeatherKind.AshHaze => "Dockside haze",
+                _ => "Clear salt-air skies"
+            },
+            RpgWorldMapId.WhitewaterCrossing => weather switch
+            {
+                RpgMapWeatherKind.MistFog => "Rapids fog",
+                RpgMapWeatherKind.RainDrizzle => "Crossing drizzle",
+                RpgMapWeatherKind.GaleStorm => "River gale",
+                RpgMapWeatherKind.AshHaze => "Light crossing smoke",
+                _ => "Clear over Whitewater"
+            },
+            RpgWorldMapId.MineCamp => weather switch
+            {
+                RpgMapWeatherKind.MistFog => "Cold mine-valley fog",
+                RpgMapWeatherKind.RainDrizzle => "Cold rain on the slopes",
+                RpgMapWeatherKind.GaleStorm => "Mine sandstorm",
+                RpgMapWeatherKind.AshHaze => "Coal-smoke haze",
+                _ => "Dry mine breeze"
+            },
+            _ => weather switch
+            {
+                RpgMapWeatherKind.MistFog => "Thin mountain fog",
+                RpgMapWeatherKind.RainDrizzle => "Light mountain drizzle",
+                RpgMapWeatherKind.GaleStorm => "Valley gale",
+                RpgMapWeatherKind.AshHaze => "Thin woodsmoke",
+                _ => "Clear skies, light breeze"
+            }
+        };
 
         public RpgMapAtmosphereSnapshot RestAtCampfire()
         {

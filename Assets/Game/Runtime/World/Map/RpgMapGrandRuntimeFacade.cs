@@ -205,10 +205,10 @@ namespace Rpg.Runtime
             return true;
         }
 
-        internal string ReadEnvironmentCaptionZh()
+        internal string ReadEnvironmentCaption(bool chinese)
         {
-            return IsDisposed ? string.Empty : _activityDirector.ReadEnvironmentCaptionZh(
-                _session.Host.PlayerPosition, _totalElapsedSeconds);
+            return IsDisposed ? string.Empty : _activityDirector.ReadEnvironmentCaption(
+                _session.Host.PlayerPosition, _totalElapsedSeconds, chinese);
         }
 
         public RpgMapCompletionSummary GetCompletionSummary()

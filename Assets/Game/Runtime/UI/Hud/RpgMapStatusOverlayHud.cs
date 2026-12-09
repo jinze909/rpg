@@ -212,7 +212,8 @@ namespace Rpg.Runtime
 
             // Map travel, camp rest and save import can change the live
             // atmosphere while the modal router pauses normal world frames.
-            string envCaption = facade.ReadEnvironmentCaptionZh();
+            bool chinese = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
+            string envCaption = facade.ReadEnvironmentCaption(chinese);
 
             // Source values still come from the live map on every sync. Avoid
             // allocating a concatenated Text label while those values are unchanged.
@@ -224,7 +225,6 @@ namespace Rpg.Runtime
             }
 
             int silver = facade.BountyAndSupply.SaltSilverBalance;
-            bool chinese = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
             string wp = string.IsNullOrEmpty(driver.LastNearestWaypointReadoutZh)
                 ? (chinese ? "暂无附近航点" : "No nearby waypoint")
                 : driver.LastNearestWaypointReadoutZh;

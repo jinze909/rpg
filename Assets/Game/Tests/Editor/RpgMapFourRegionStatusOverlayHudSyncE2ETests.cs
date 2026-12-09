@@ -1,3 +1,5 @@
+using System;
+using System.Linq;
 using NUnit.Framework;
 using Rpg.Runtime;
 using UnityEngine;
@@ -41,14 +43,38 @@ namespace Rpg.Tests.Editor
             var facade = boot.Driver.Facade;
             var before = facade.Atmosphere.GetSnapshot(facade.CurrentMapId);
             string expected = before.FormattedClock + " " + before.PhaseDisplayName + " · " + before.WeatherDisplayName;
-            Assert.IsTrue(boot.StatusHud.SyncFromDriver(boot.Driver));
-            StringAssert.Contains(expected, boot.StatusHud.EnvironmentReadout);
+            string locale = RpgUiLocalization.Language;
+            try
+            {
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                Assert.IsTrue(boot.StatusHud.SyncFromDriver(boot.Driver));
+                StringAssert.Contains(expected, boot.StatusHud.EnvironmentReadout);
+                string authoredEnvironment = AuthoredLines(boot.StatusHud.EnvironmentReadout, before.FormattedClock);
+                string waypoint = boot.Driver.LastNearestWaypointReadoutZh;
+
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                Assert.IsTrue(boot.StatusHud.SyncFromDriver(boot.Driver));
+                string environment = boot.StatusHud.EnvironmentReadout;
+                StringAssert.Contains(before.FormattedClock + " ", environment);
+                StringAssert.DoesNotContain(expected, environment);
+                Assert.AreEqual(authoredEnvironment, AuthoredLines(environment, before.FormattedClock),
+                    "Weather localization must leave authored district and ambient copy in place.");
+                Assert.AreEqual(waypoint, boot.Driver.LastNearestWaypointReadoutZh);
+            }
+            finally { RpgUiLocalization.SetLanguage(locale); }
             Assert.IsTrue(boot.StatusHud.SyncFromDriver(boot.Driver));
             var after = facade.Atmosphere.GetSnapshot(facade.CurrentMapId);
             Assert.AreEqual(before.DayCount, after.DayCount);
             Assert.AreEqual(before.TimeOfDayMinutes, after.TimeOfDayMinutes);
+            Assert.AreEqual(before.Phase, after.Phase);
+            Assert.AreEqual(before.Weather, after.Weather);
             Assert.AreEqual(before.WeatherDisplayName, after.WeatherDisplayName);
+            Assert.AreEqual(before.AmbientTint, after.AmbientTint);
+            Assert.AreEqual(before.EncounterTensionMultiplier, after.EncounterTensionMultiplier);
         }
+
+        private static string AuthoredLines(string caption, string clock) => string.Join("\n",
+            caption.Split(new[] { '\n', '｜' }).Where(line => !line.StartsWith(clock + " ", StringComparison.Ordinal)));
 
         [Test]
         public void AllFourRegions_StatusOverlayHud_SyncsDistrictEconomyAndMapSwitchesWithZeroLeak()
