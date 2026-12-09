@@ -26,8 +26,11 @@ WORKFLOW = ".github/workflows/unity-p0.yml"
 DEV_REF = "refs/heads/codex/dev"
 SHA = re.compile(r"^[0-9a-f]{40}$")
 MAX_RESPONSE = 256 * 1024 * 1024
-# Compare every newer run on the listed page (at most 100), newest first.
-MAX_COMPARES = 100
+NETWORK_TIMEOUT = 300
+URL = re.compile(r"https?://\S+")
+# Newest first; dev history is linear, so the first newer run nearly always
+# covers. The bound keeps a slow API inside the step timeout.
+MAX_COMPARES = 20
 # Only an unfinished run or one that really tested (and passed or failed)
 # can cover; startup_failure, timed_out, stale, neutral and the like cannot.
 COVERING_CONCLUSIONS = ("success", "failure")
@@ -50,16 +53,16 @@ class GitHub:
             "Authorization": "Bearer " + self.token,
             "Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28",
         })
-        with self.opener.open(request, timeout=300) as response:
+        with self.opener.open(request, timeout=NETWORK_TIMEOUT) as response:
             data = response.read(MAX_RESPONSE + 1)
             if len(data) > MAX_RESPONSE:
-                raise ValueError("API response too large")
+                raise ValueError(f"API response larger than {MAX_RESPONSE} bytes")
             return json.loads(data)
 
 
 def describe(error):
     """Type and message of a failure, single-line and bounded for the log."""
-    message = " ".join(str(error).split())[:300]
+    message = URL.sub("<url>", " ".join(str(error).split()))[:300]
     return type(error).__name__ + (": " + message if message else "")
 
 
