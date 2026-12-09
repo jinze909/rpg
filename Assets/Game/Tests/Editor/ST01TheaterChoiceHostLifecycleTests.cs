@@ -91,6 +91,81 @@ namespace Rpg.Tests.Editor
             }
         }
 
+        [TestCase(false)]
+        [TestCase(true)]
+        public void LostTheaterProofDuringFactCallbackStopsSettlement(bool loseDuringWrite)
+        {
+            var root = new GameObject("ST01 lost live theater proof");
+            var values = new Dictionary<string, int>();
+            var read = Read(values);
+            var writes = new List<string>();
+            bool atTheater = true;
+            bool boycottDeclared = true;
+            bool armed = false;
+            ST01TheaterChoiceHost host = null;
+            try
+            {
+                host = new ST01TheaterChoiceHost(root.transform,
+                    () => atTheater, () => true, () => true, () => true,
+                    () => true, () => true, () => false, () => true,
+                    () => boycottDeclared, key =>
+                    {
+                        int value = read(key);
+                        if (armed && !loseDuringWrite &&
+                            key == ST01RegionalStoryFacts.DepartureConfirmedKey)
+                        {
+                            armed = false;
+                            atTheater = false;
+                        }
+                        return value;
+                    }, (key, value) =>
+                    {
+                        writes.Add(key);
+                        values[key] = value;
+                        if (armed && loseDuringWrite &&
+                            key == ST01RegionalStoryFacts.TheaterChoiceKey)
+                        {
+                            armed = false;
+                            boycottDeclared = false;
+                        }
+                    });
+
+                Assert.That(host.TryOpen(), Is.True);
+                var view = host.ActiveView;
+                armed = true;
+                Assert.DoesNotThrow(() => view.BoycottButton.onClick.Invoke());
+                Assert.That(armed, Is.False);
+                Assert.That(writes.Count, Is.EqualTo(loseDuringWrite ? 1 : 0));
+                Assert.That(read(ST01RegionalStoryFacts.TheaterConfirmedKey), Is.Zero);
+                Assert.That(host.ActiveView, Is.SameAs(view));
+
+                atTheater = true;
+                boycottDeclared = true;
+                host.RefreshView();
+                if (loseDuringWrite)
+                {
+                    Assert.That(writes[0], Is.EqualTo(ST01RegionalStoryFacts.TheaterChoiceKey));
+                    Assert.That(read(ST01RegionalStoryFacts.TheaterChoiceKey),
+                        Is.EqualTo((int)ST01TheaterChoice.PublicBoycott));
+                    Assert.That(view.ContractButton.interactable, Is.False);
+                    view.ContractButton.onClick.Invoke();
+                    Assert.That(writes.Count, Is.EqualTo(1));
+                }
+                Assert.That(view.BoycottButton.interactable, Is.True);
+                view.BoycottButton.onClick.Invoke();
+                Assert.That(host.ActiveView, Is.Null);
+                Assert.That(ST01RegionalStoryFacts.TryRead(read, out ST01RegionalOutcome saved), Is.True);
+                Assert.That(saved.Theater, Is.EqualTo(ST01TheaterChoice.PublicBoycott));
+                Assert.That(saved.Ticket, Is.EqualTo(ST01TicketStatus.NotSent));
+                Assert.That(saved.Departure.HasValue, Is.False);
+            }
+            finally
+            {
+                host?.Dispose();
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
         [Test]
         public void ExternalViewDisposalClearsActiveViewAndAllowsCleanReopen()
         {
