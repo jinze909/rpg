@@ -30,7 +30,8 @@ namespace Rpg.Runtime
         private float _duration;
         private bool _isPlayingCompass;
 
-        public static RpgLiveAtlasCompassRoseTravelOverhaul Instance => s_instance;
+        public static RpgLiveAtlasCompassRoseTravelOverhaul Instance =>
+            RpgLazyEffectHost.CanCreate ? EnsureRuntimeInstance() : s_instance;
         public bool IsPlayingCompass => _isPlayingCompass;
         public SpriteRenderer CompassRenderer => _compassRenderer;
         public int MoteRendererCount => _moteRenderers.Length;
@@ -40,17 +41,6 @@ namespace Rpg.Runtime
         {
             s_instance = null;
             ReleaseCachedSprites();
-        }
-
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-        private static void BootstrapAfterSceneLoad()
-        {
-            if (!Application.isPlaying)
-            {
-                return;
-            }
-
-            EnsureRuntimeInstance();
         }
 
         public static RpgLiveAtlasCompassRoseTravelOverhaul EnsureRuntimeInstance()

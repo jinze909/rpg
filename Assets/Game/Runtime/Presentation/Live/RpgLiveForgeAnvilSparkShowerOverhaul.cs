@@ -34,7 +34,18 @@ namespace Rpg.Runtime
         private float _elapsedTime;
         private float _effectDuration = DefaultEffectDuration;
 
-        public static RpgLiveForgeAnvilSparkShowerOverhaul Instance => s_instance;
+        public static RpgLiveForgeAnvilSparkShowerOverhaul Instance
+        {
+            get
+            {
+                if (s_instance == null && RpgLazyEffectHost.CanCreate)
+                {
+                    EnsureRuntimeInstance();
+                }
+
+                return s_instance;
+            }
+        }
 
         public bool IsEffectActive => _isEffectActive;
         public SpriteRenderer ImpactFlashRenderer => _impactFlashRenderer;
@@ -59,7 +70,6 @@ namespace Rpg.Runtime
             ReleaseCachedSprites();
         }
 
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void EnsureRuntimeInstance()
         {
             if (!Application.isPlaying)

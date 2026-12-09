@@ -31,7 +31,8 @@ namespace Rpg.Runtime
         private float _elapsed;
         private bool _isActive;
 
-        public static RpgLiveHarborSeagullGlideWingbeatOverhaul Instance => s_instance;
+        public static RpgLiveHarborSeagullGlideWingbeatOverhaul Instance =>
+            RpgLazyEffectHost.CanCreate ? EnsureRuntimeInstance() : s_instance;
         public bool IsSeagullsActive => _isActive;
         public int GullRendererCount => _gullRenderers.Length;
 
@@ -40,17 +41,6 @@ namespace Rpg.Runtime
         {
             s_instance = null;
             ReleaseCachedSprites();
-        }
-
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-        private static void BootstrapAfterSceneLoad()
-        {
-            if (!Application.isPlaying)
-            {
-                return;
-            }
-
-            EnsureRuntimeInstance();
         }
 
         public static RpgLiveHarborSeagullGlideWingbeatOverhaul EnsureRuntimeInstance()

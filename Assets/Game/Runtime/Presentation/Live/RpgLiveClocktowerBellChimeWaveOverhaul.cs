@@ -29,7 +29,18 @@ namespace Rpg.Runtime
         private float _durationSeconds = DefaultDurationSeconds;
         private bool _isActive;
 
-        public static RpgLiveClocktowerBellChimeWaveOverhaul Instance => s_instance;
+        public static RpgLiveClocktowerBellChimeWaveOverhaul Instance
+        {
+            get
+            {
+                if (s_instance == null && RpgLazyEffectHost.CanCreate)
+                {
+                    EnsureLiveBootstrap();
+                }
+
+                return s_instance;
+            }
+        }
         public bool IsBellChimeActive => _isActive;
         public int ChimeRingCount => RingCount;
         public int MoteRendererCount => MoteCount;
@@ -87,7 +98,6 @@ namespace Rpg.Runtime
             ReleaseCachedSprites();
         }
 
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void EnsureLiveBootstrap()
         {
             if (!Application.isPlaying)

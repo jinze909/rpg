@@ -53,7 +53,18 @@ namespace Rpg.Runtime
         private Color _currentAccent = new Color(0.95f, 0.82f, 0.44f, 1f);
         private float _elapsed;
 
-        public static RpgInteractPromptBubbleDirector Instance => _instance;
+        public static RpgInteractPromptBubbleDirector Instance
+        {
+            get
+            {
+                if (_instance == null && RpgLazyEffectHost.CanCreate)
+                {
+                    EnsureRuntimeInstance();
+                }
+
+                return _instance;
+            }
+        }
         public Canvas PromptCanvas => _canvas;
         public Texture2D TailTexture => _tailTexture;
         public Texture2D TrimTexture => _trimTexture;
@@ -62,7 +73,6 @@ namespace Rpg.Runtime
         public bool IsPromptVisible => _bubbleRect != null && _bubbleRect.gameObject.activeSelf;
         public Vector2 PromptPosition => _bubbleRect != null ? _bubbleRect.anchoredPosition : Vector2.zero;
 
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void EnsureRuntimeInstance()
         {
             if (!Application.isPlaying || _instance != null)

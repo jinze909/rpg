@@ -39,7 +39,18 @@ namespace Rpg.Runtime
         private float _flutterPeriod = DefaultFlutterPeriod;
         private int _sortingOrder = BaseSortingOrder;
 
-        public static RpgLiveHarborSailboatPennantWakeOverhaul Instance => s_instance;
+        public static RpgLiveHarborSailboatPennantWakeOverhaul Instance
+        {
+            get
+            {
+                if (s_instance == null && RpgLazyEffectHost.CanCreate)
+                {
+                    BootstrapLiveInstance();
+                }
+
+                return s_instance;
+            }
+        }
         public bool IsActive => _active;
         public float FlutterPhase => _flutterPeriod > 0f ? (_elapsed / _flutterPeriod) % 1f : 0f;
         public SpriteRenderer PennantRenderer => _pennantRenderer;
@@ -53,7 +64,6 @@ namespace Rpg.Runtime
             ReleaseCachedSprites();
         }
 
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void BootstrapLiveInstance()
         {
             if (!Application.isPlaying)

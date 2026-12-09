@@ -28,7 +28,18 @@ namespace Rpg.Runtime
         private float _durationSeconds = DefaultDurationSeconds;
         private bool _isActive;
 
-        public static RpgLiveQuestScrollSealSparkleOverhaul Instance => s_instance;
+        public static RpgLiveQuestScrollSealSparkleOverhaul Instance
+        {
+            get
+            {
+                if (s_instance == null && RpgLazyEffectHost.CanCreate)
+                {
+                    EnsureLiveBootstrap();
+                }
+
+                return s_instance;
+            }
+        }
         public bool IsQuestSealActive => _isActive;
         public int MoteRendererCount => MoteCount;
         public SpriteRenderer SealCrestRenderer => _sealCrestRenderer;
@@ -63,7 +74,6 @@ namespace Rpg.Runtime
             ReleaseCachedSprites();
         }
 
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void EnsureLiveBootstrap()
         {
             if (!Application.isPlaying)

@@ -30,7 +30,18 @@ namespace Rpg.Runtime
         private float _durationSeconds = DefaultDurationSeconds;
         private bool _isActive;
 
-        public static RpgLiveCombatWaterTideSurgeSlashOverhaul Instance => s_instance;
+        public static RpgLiveCombatWaterTideSurgeSlashOverhaul Instance
+        {
+            get
+            {
+                if (s_instance == null && RpgLazyEffectHost.CanCreate)
+                {
+                    EnsureLiveBootstrap();
+                }
+
+                return s_instance;
+            }
+        }
         public bool IsWaterSurgeActive => _isActive;
         public int SplashRendererCount => SplashCount;
         public SpriteRenderer WaveCrestRenderer => _waveCrestRenderer;
@@ -65,7 +76,6 @@ namespace Rpg.Runtime
             ReleaseCachedSprites();
         }
 
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void EnsureLiveBootstrap()
         {
             if (!Application.isPlaying)

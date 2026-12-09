@@ -28,7 +28,18 @@ namespace Rpg.Runtime
         private float _elapsedSeconds;
         private bool _isActive;
 
-        public static RpgLiveHarborRowboatOarRippleOverhaul Instance => s_instance;
+        public static RpgLiveHarborRowboatOarRippleOverhaul Instance
+        {
+            get
+            {
+                if (s_instance == null && RpgLazyEffectHost.CanCreate)
+                {
+                    EnsureLiveBootstrap();
+                }
+
+                return s_instance;
+            }
+        }
         public bool IsRowboatWakeActive => _isActive;
         public int WakeRendererCount => WakeCount;
         public SpriteRenderer HullReflectionRenderer => _hullReflectionRenderer;
@@ -63,7 +74,6 @@ namespace Rpg.Runtime
             ReleaseCachedSprites();
         }
 
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void EnsureLiveBootstrap()
         {
             if (!Application.isPlaying)

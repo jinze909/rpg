@@ -38,7 +38,8 @@ namespace Rpg.Runtime
         private float _duration = DefaultDurationSeconds;
         private Vector3 _origin;
 
-        public static RpgLiveCombatRevivePhoenixHaloOverhaul Instance => s_instance;
+        public static RpgLiveCombatRevivePhoenixHaloOverhaul Instance =>
+            RpgLazyEffectHost.CanCreate ? EnsureRuntimeInstance() : s_instance;
         public bool IsReviveActive => _active;
         public float ReviveElapsed => _elapsed;
 
@@ -47,12 +48,6 @@ namespace Rpg.Runtime
         {
             s_instance = null;
             ReleaseCachedSprites();
-        }
-
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-        private static void BootstrapAfterSceneLoad()
-        {
-            EnsureRuntimeInstance();
         }
 
         public static RpgLiveCombatRevivePhoenixHaloOverhaul EnsureRuntimeInstance()

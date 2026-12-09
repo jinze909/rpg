@@ -1750,8 +1750,9 @@ namespace Rpg.Runtime
             Require(smoke == null || (smoke.ActiveEmitterCount == 0 &&
                     !smoke.GetComponentsInChildren<SpriteRenderer>(true).Any(puff => puff.enabled)),
                 "No smoke plume may be emitted while the title is shown.");
-            var fireball = RpgLiveCombatFireballEmberBurstOverhaul.Instance;
-            Require(fireball == null || !fireball.IsFireballBurstActive,
+            // Count existing hosts: reading Instance would create a lazy host here.
+            Require(FindObjectsByType<RpgLiveCombatFireballEmberBurstOverhaul>(
+                    FindObjectsInactive.Include, FindObjectsSortMode.None).All(fireball => !fireball.IsFireballBurstActive),
                 "The combat fireball burst must stay dormant on the title.");
             string[] lit = FindObjectsByType<SpriteRenderer>(FindObjectsInactive.Exclude, FindObjectsSortMode.None)
                 .Where(sprite => sprite.enabled &&

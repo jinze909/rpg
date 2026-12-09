@@ -61,7 +61,18 @@ namespace Rpg.Runtime
         private int _activeSparkCount;
         private float _pollTimer;
 
-        public static RpgCombatHitSparkDirector Instance => _instance;
+        public static RpgCombatHitSparkDirector Instance
+        {
+            get
+            {
+                if (_instance == null && RpgLazyEffectHost.CanCreate)
+                {
+                    EnsureRuntimeInstance();
+                }
+
+                return _instance;
+            }
+        }
         public Canvas SparkCanvas => _canvas;
         public Texture2D StarburstTexture => _starburstTexture;
         public Texture2D PixelDotTexture => _pixelDotTexture;
@@ -69,7 +80,6 @@ namespace Rpg.Runtime
         public bool IsFlashActive => _flashActive;
         public bool IsOverlayActive => _canvasRoot != null && _canvasRoot.activeSelf;
 
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void EnsureRuntimeInstance()
         {
             if (!Application.isPlaying || _instance != null)

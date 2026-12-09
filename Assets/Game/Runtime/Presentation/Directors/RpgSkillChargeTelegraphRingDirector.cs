@@ -53,7 +53,18 @@ namespace Rpg.Runtime
         private float _chargeProgress;
         private bool _isShowing;
 
-        public static RpgSkillChargeTelegraphRingDirector Instance => _instance;
+        public static RpgSkillChargeTelegraphRingDirector Instance
+        {
+            get
+            {
+                if (_instance == null && RpgLazyEffectHost.CanCreate)
+                {
+                    EnsureRuntimeInstance();
+                }
+
+                return _instance;
+            }
+        }
         public Canvas RingCanvas => _canvas;
         public RectTransform OuterRingRect => _outerRingRect;
         public Texture2D RingTexture => _ringTexture;
@@ -64,7 +75,6 @@ namespace Rpg.Runtime
         public float ChargeProgress => _chargeProgress;
         public Color CurrentRingColor => _outerRingImage != null ? _outerRingImage.color : Color.clear;
 
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void EnsureRuntimeInstance()
         {
             if (!Application.isPlaying || _instance != null)

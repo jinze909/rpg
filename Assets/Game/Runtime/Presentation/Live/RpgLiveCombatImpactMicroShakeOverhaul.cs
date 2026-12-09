@@ -35,7 +35,19 @@ namespace Rpg.Runtime
             activeInstance = null;
         }
 
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        public static RpgLiveCombatImpactMicroShakeOverhaul Instance
+        {
+            get
+            {
+                if (activeInstance == null && RpgLazyEffectHost.CanCreate)
+                {
+                    EnsureRuntimeInstance();
+                }
+
+                return activeInstance;
+            }
+        }
+
         private static void EnsureRuntimeInstance()
         {
             if (activeInstance != null)
@@ -48,18 +60,20 @@ namespace Rpg.Runtime
 
         public static void EmitStrikeShake(float intensity = 0.55f, Vector2? direction = null)
         {
-            if (activeInstance == null)
+            var instance = Instance;
+            if (instance == null)
                 return;
 
-            activeInstance.TriggerImpactShake(intensity, direction ?? Vector2.right);
+            instance.TriggerImpactShake(intensity, direction ?? Vector2.right);
         }
 
         public static void EmitCriticalShake(Vector2? direction = null)
         {
-            if (activeInstance == null)
+            var instance = Instance;
+            if (instance == null)
                 return;
 
-            activeInstance.TriggerImpactShake(1.0f, direction ?? Vector2.right);
+            instance.TriggerImpactShake(1.0f, direction ?? Vector2.right);
         }
 
         private void Awake()

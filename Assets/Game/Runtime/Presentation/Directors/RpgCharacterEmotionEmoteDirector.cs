@@ -60,7 +60,21 @@ namespace Rpg.Runtime
         private float _currentScale;
         private bool _isShowing;
 
-        public static RpgCharacterEmotionEmoteDirector Instance => _instance;
+        /// <summary>The live host, if one exists; never creates one (for clear paths).</summary>
+        public static RpgCharacterEmotionEmoteDirector Existing => _instance;
+
+        public static RpgCharacterEmotionEmoteDirector Instance
+        {
+            get
+            {
+                if (_instance == null && RpgLazyEffectHost.CanCreate)
+                {
+                    EnsureRuntimeInstance();
+                }
+
+                return _instance;
+            }
+        }
         public Canvas EmoteCanvas => _canvas;
         public RectTransform BubbleRect => _bubbleRect;
         public Texture2D CurrentEmoteTexture => _bubbleImage != null ? _bubbleImage.texture as Texture2D : null;
@@ -70,7 +84,6 @@ namespace Rpg.Runtime
         public float CurrentScale => _currentScale;
         public int CachedTextureCount => _emoteTextures.Count;
 
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void EnsureRuntimeInstance()
         {
             if (!Application.isPlaying || _instance != null)

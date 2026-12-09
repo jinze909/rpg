@@ -28,7 +28,18 @@ namespace Rpg.Runtime
         private float _durationSeconds = DefaultDurationSeconds;
         private bool _isActive;
 
-        public static RpgLiveShopCoinPouchGleamOverhaul Instance => s_instance;
+        public static RpgLiveShopCoinPouchGleamOverhaul Instance
+        {
+            get
+            {
+                if (s_instance == null && RpgLazyEffectHost.CanCreate)
+                {
+                    EnsureLiveBootstrap();
+                }
+
+                return s_instance;
+            }
+        }
         public bool IsCoinGleamActive => _isActive;
         public int GlintRendererCount => GlintCount;
         public SpriteRenderer CoinRenderer => _coinRenderer;
@@ -63,7 +74,6 @@ namespace Rpg.Runtime
             ReleaseCachedSprites();
         }
 
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void EnsureLiveBootstrap()
         {
             if (!Application.isPlaying)

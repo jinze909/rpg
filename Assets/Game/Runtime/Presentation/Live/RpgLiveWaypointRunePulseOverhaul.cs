@@ -34,7 +34,18 @@ namespace Rpg.Runtime
         private float _elapsedTime;
         private float _effectDuration = DefaultEffectDuration;
 
-        public static RpgLiveWaypointRunePulseOverhaul Instance => s_instance;
+        public static RpgLiveWaypointRunePulseOverhaul Instance
+        {
+            get
+            {
+                if (s_instance == null && RpgLazyEffectHost.CanCreate)
+                {
+                    EnsureRuntimeInstance();
+                }
+
+                return s_instance;
+            }
+        }
 
         public bool IsEffectActive => _isEffectActive;
         public SpriteRenderer RuneRingRenderer => _runeRingRenderer;
@@ -59,7 +70,6 @@ namespace Rpg.Runtime
             ReleaseCachedSprites();
         }
 
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void EnsureRuntimeInstance()
         {
             if (!Application.isPlaying)

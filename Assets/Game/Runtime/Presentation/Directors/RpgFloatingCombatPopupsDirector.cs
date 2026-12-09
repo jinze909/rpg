@@ -47,11 +47,21 @@ namespace Rpg.Runtime
         private readonly List<ActivePopup> _activePopups = new List<ActivePopup>(MaxActivePopups);
         private int _spawnCounter;
 
-        public static RpgFloatingCombatPopupsDirector Instance => _instance;
+        public static RpgFloatingCombatPopupsDirector Instance
+        {
+            get
+            {
+                if (_instance == null && RpgLazyEffectHost.CanCreate)
+                {
+                    EnsureRuntimeInstance();
+                }
+
+                return _instance;
+            }
+        }
         public Canvas PopupCanvas => _canvas;
         public int ActivePopupCount => _activePopups.Count;
 
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void EnsureRuntimeInstance()
         {
             if (!Application.isPlaying || _instance != null)

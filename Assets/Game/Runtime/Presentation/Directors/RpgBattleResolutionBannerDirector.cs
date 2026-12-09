@@ -63,7 +63,18 @@ namespace Rpg.Runtime
         private float _shimmerProgress;
         private bool _isShowing;
 
-        public static RpgBattleResolutionBannerDirector Instance => _instance;
+        public static RpgBattleResolutionBannerDirector Instance
+        {
+            get
+            {
+                if (_instance == null && RpgLazyEffectHost.CanCreate)
+                {
+                    EnsureRuntimeInstance();
+                }
+
+                return _instance;
+            }
+        }
         public Canvas BannerCanvas => _canvas;
         public RectTransform BannerRect => _bannerRect;
         public Texture2D CrestTexture => _crestTexture;
@@ -75,7 +86,6 @@ namespace Rpg.Runtime
         public string TitleLabelText => _titleLabel != null ? _titleLabel.text : string.Empty;
         public string SubtitleLabelText => _subtitleLabel != null ? _subtitleLabel.text : string.Empty;
 
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void EnsureRuntimeInstance()
         {
             if (!Application.isPlaying || _instance != null)

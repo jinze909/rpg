@@ -53,7 +53,19 @@ namespace Rpg.Runtime
             cachedPlateSprite = null;
         }
 
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        public static RpgLiveSaveSealAndJournalToastOverhaul Instance
+        {
+            get
+            {
+                if (activeInstance == null && RpgLazyEffectHost.CanCreate)
+                {
+                    EnsureRuntimeInstance();
+                }
+
+                return activeInstance;
+            }
+        }
+
         private static void EnsureRuntimeInstance()
         {
             if (!Application.isPlaying || activeInstance != null)
@@ -122,14 +134,16 @@ namespace Rpg.Runtime
 
         public static bool ShowSaveSealToast(string label = "已封存记录", float durationSeconds = DefaultToastDurationSeconds)
         {
-            return activeInstance != null &&
-                activeInstance.TriggerToast(label, RpgToastCrestKind.SaveSeal, durationSeconds);
+            var instance = Instance;
+            return instance != null &&
+                instance.TriggerToast(label, RpgToastCrestKind.SaveSeal, durationSeconds);
         }
 
         public static bool ShowJournalUpdateToast(string label = "行记已更新", float durationSeconds = DefaultToastDurationSeconds)
         {
-            return activeInstance != null &&
-                activeInstance.TriggerToast(label, RpgToastCrestKind.JournalQuill, durationSeconds);
+            var instance = Instance;
+            return instance != null &&
+                instance.TriggerToast(label, RpgToastCrestKind.JournalQuill, durationSeconds);
         }
 
         public bool TriggerToast(

@@ -68,7 +68,19 @@ namespace Rpg.Runtime
             cachedEchoRingSprite = null;
         }
 
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        public static RpgLiveBellResonanceRippleOverhaul Instance
+        {
+            get
+            {
+                if (activeInstance == null && RpgLazyEffectHost.CanCreate)
+                {
+                    EnsureRuntimeInstance();
+                }
+
+                return activeInstance;
+            }
+        }
+
         private static void EnsureRuntimeInstance()
         {
             if (!Application.isPlaying || activeInstance != null)
@@ -137,8 +149,9 @@ namespace Rpg.Runtime
             int sortingLayerId = 0,
             int sortingOrder = 15)
         {
-            return activeInstance != null &&
-                activeInstance.SpawnBellResonance(bellWorldPos, tone, DefaultBurstDurationSeconds, sortingLayerId, sortingOrder);
+            var instance = Instance;
+            return instance != null &&
+                instance.SpawnBellResonance(bellWorldPos, tone, DefaultBurstDurationSeconds, sortingLayerId, sortingOrder);
         }
 
         public bool SpawnBellResonance(

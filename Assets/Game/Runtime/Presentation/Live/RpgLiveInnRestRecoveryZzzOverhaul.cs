@@ -38,7 +38,8 @@ namespace Rpg.Runtime
         private float _duration = DefaultDurationSeconds;
         private Vector3 _origin;
 
-        public static RpgLiveInnRestRecoveryZzzOverhaul Instance => s_instance;
+        public static RpgLiveInnRestRecoveryZzzOverhaul Instance =>
+            RpgLazyEffectHost.CanCreate ? EnsureRuntimeInstance() : s_instance;
         public bool IsRestEffectActive => _active;
         public float RestElapsed => _elapsed;
 
@@ -48,12 +49,6 @@ namespace Rpg.Runtime
             s_instance = null;
             s_resourceOwners = 0;
             ReleaseCachedSprites();
-        }
-
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-        private static void BootstrapAfterSceneLoad()
-        {
-            EnsureRuntimeInstance();
         }
 
         public static RpgLiveInnRestRecoveryZzzOverhaul EnsureRuntimeInstance()

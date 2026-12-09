@@ -29,7 +29,8 @@ namespace Rpg.Runtime
         private float _duration;
         private bool _isChiming;
 
-        public static RpgLiveHarborFerryBellRippleOverhaul Instance => s_instance;
+        public static RpgLiveHarborFerryBellRippleOverhaul Instance =>
+            RpgLazyEffectHost.CanCreate ? EnsureRuntimeInstance() : s_instance;
         public bool IsChiming => _isChiming;
         public SpriteRenderer BellRenderer => _bellRenderer;
         public int RingRendererCount => _ringRenderers.Length;
@@ -39,17 +40,6 @@ namespace Rpg.Runtime
         {
             s_instance = null;
             ReleaseCachedSprites();
-        }
-
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-        private static void BootstrapAfterSceneLoad()
-        {
-            if (!Application.isPlaying)
-            {
-                return;
-            }
-
-            EnsureRuntimeInstance();
         }
 
         public static RpgLiveHarborFerryBellRippleOverhaul EnsureRuntimeInstance()

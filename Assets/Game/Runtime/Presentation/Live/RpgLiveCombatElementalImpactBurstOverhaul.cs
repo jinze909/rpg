@@ -44,7 +44,8 @@ namespace Rpg.Runtime
         private float _duration = DefaultDurationSeconds;
         private Vector3 _origin;
 
-        public static RpgLiveCombatElementalImpactBurstOverhaul Instance => s_instance;
+        public static RpgLiveCombatElementalImpactBurstOverhaul Instance =>
+            RpgLazyEffectHost.CanCreate ? EnsureRuntimeInstance() : s_instance;
         public bool IsImpactActive => _active;
         public float ImpactElapsed => _elapsed;
         public ElementKind ActiveElement => _kind;
@@ -54,12 +55,6 @@ namespace Rpg.Runtime
         {
             s_instance = null;
             ReleaseCachedSprites();
-        }
-
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-        private static void BootstrapAfterSceneLoad()
-        {
-            EnsureRuntimeInstance();
         }
 
         public static RpgLiveCombatElementalImpactBurstOverhaul EnsureRuntimeInstance()

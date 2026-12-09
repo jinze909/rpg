@@ -28,7 +28,18 @@ namespace Rpg.Runtime
         private float _elapsedSeconds;
         private bool _isActive;
 
-        public static RpgLiveHarborLighthouseGullFeatherDriftOverhaul Instance => s_instance;
+        public static RpgLiveHarborLighthouseGullFeatherDriftOverhaul Instance
+        {
+            get
+            {
+                if (s_instance == null && RpgLazyEffectHost.CanCreate)
+                {
+                    EnsureLiveBootstrap();
+                }
+
+                return s_instance;
+            }
+        }
         public bool IsFeatherDriftActive => _isActive;
         public int FeatherRendererCount => FeatherCount;
         public int MoteRendererCount => MoteCount;
@@ -86,7 +97,6 @@ namespace Rpg.Runtime
             ReleaseCachedSprites();
         }
 
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void EnsureLiveBootstrap()
         {
             if (!Application.isPlaying)

@@ -36,7 +36,8 @@ namespace Rpg.Runtime
         private Vector3 _waypointPosition;
         private float _elapsed;
 
-        public static RpgLiveQuestWaypointBeaconOverhaul Instance => s_instance;
+        public static RpgLiveQuestWaypointBeaconOverhaul Instance =>
+            RpgLazyEffectHost.CanCreate ? EnsureRuntimeInstance() : s_instance;
         public bool HasActiveWaypoint => _hasWaypoint;
         public Vector3 WaypointPosition => _waypointPosition;
 
@@ -46,12 +47,6 @@ namespace Rpg.Runtime
             s_instance = null;
             s_liveOwners = 0;
             ReleaseCachedSprites();
-        }
-
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-        private static void BootstrapAfterSceneLoad()
-        {
-            EnsureRuntimeInstance();
         }
 
         public static RpgLiveQuestWaypointBeaconOverhaul EnsureRuntimeInstance()

@@ -39,7 +39,18 @@ namespace Rpg.Runtime
         private float _duration = DefaultDuration;
         private int _sortingOrder = BaseSortingOrder;
 
-        public static RpgLiveCombatObsidianGravityWellOverhaul Instance => s_instance;
+        public static RpgLiveCombatObsidianGravityWellOverhaul Instance
+        {
+            get
+            {
+                if (s_instance == null && RpgLazyEffectHost.CanCreate)
+                {
+                    BootstrapLiveInstance();
+                }
+
+                return s_instance;
+            }
+        }
         public bool IsActive => _active;
         public float NormalizedProgress => _duration > 0f ? Mathf.Clamp01(_elapsed / _duration) : 0f;
         public SpriteRenderer CoreWellRenderer => _coreWellRenderer;
@@ -53,7 +64,6 @@ namespace Rpg.Runtime
             ReleaseCachedSprites();
         }
 
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void BootstrapLiveInstance()
         {
             if (!Application.isPlaying)

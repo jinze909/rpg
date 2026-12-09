@@ -776,7 +776,7 @@ namespace Rpg.Runtime
 
         private void ClearXiaodouEmote()
         {
-            RpgCharacterEmotionEmoteDirector.Instance?.DismissAboveTarget(xiaodouEmoteTarget);
+            RpgCharacterEmotionEmoteDirector.Existing?.DismissAboveTarget(xiaodouEmoteTarget);
             xiaodouEmoteTarget = null;
         }
 

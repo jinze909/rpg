@@ -38,7 +38,18 @@ namespace Rpg.Runtime
         private Vector3 _originWorld;
         private float _elapsedTime;
 
-        public static RpgLiveSunsetHorizonShimmerOverhaul Instance => s_instance;
+        public static RpgLiveSunsetHorizonShimmerOverhaul Instance
+        {
+            get
+            {
+                if (s_instance == null && RpgLazyEffectHost.CanCreate)
+                {
+                    EnsureRuntimeInstance();
+                }
+
+                return s_instance;
+            }
+        }
 
         public bool IsSunsetShimmerActive => _isSunsetShimmerActive;
         public int ShimmerBarRendererCount => ShimmerBarCount;
@@ -72,7 +83,6 @@ namespace Rpg.Runtime
             ReleaseCachedSprites();
         }
 
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void EnsureRuntimeInstance()
         {
             if (!Application.isPlaying)

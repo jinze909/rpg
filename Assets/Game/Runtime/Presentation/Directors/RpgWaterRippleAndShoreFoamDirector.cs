@@ -51,7 +51,18 @@ namespace Rpg.Runtime
         private bool _isActive;
         private bool _isFadingOut;
 
-        public static RpgWaterRippleAndShoreFoamDirector Instance => _instance;
+        public static RpgWaterRippleAndShoreFoamDirector Instance
+        {
+            get
+            {
+                if (_instance == null && RpgLazyEffectHost.CanCreate)
+                {
+                    EnsureRuntimeInstance();
+                }
+
+                return _instance;
+            }
+        }
         public Canvas WaterCanvas => _canvas;
         public Texture2D GlintTexture => _glintTexture;
         public Texture2D RippleTexture => _rippleTexture;
@@ -84,7 +95,6 @@ namespace Rpg.Runtime
             return _rippleRects[index].localScale.x;
         }
 
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void EnsureRuntimeInstance()
         {
             if (!Application.isPlaying || _instance != null)

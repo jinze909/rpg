@@ -29,7 +29,18 @@ namespace Rpg.Runtime
         private float _durationSeconds = DefaultDurationSeconds;
         private bool _isActive;
 
-        public static RpgLiveCombatEarthquakeCrackDustOverhaul Instance => s_instance;
+        public static RpgLiveCombatEarthquakeCrackDustOverhaul Instance
+        {
+            get
+            {
+                if (s_instance == null && RpgLazyEffectHost.CanCreate)
+                {
+                    EnsureLiveBootstrap();
+                }
+
+                return s_instance;
+            }
+        }
         public bool IsEarthSlamActive => _isActive;
         public int PlumeRendererCount => PlumeCount;
         public SpriteRenderer FissureRenderer => _fissureRenderer;
@@ -64,7 +75,6 @@ namespace Rpg.Runtime
             ReleaseCachedSprites();
         }
 
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void EnsureLiveBootstrap()
         {
             if (!Application.isPlaying)

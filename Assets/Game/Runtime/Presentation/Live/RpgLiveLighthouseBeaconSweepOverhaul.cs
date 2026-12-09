@@ -36,7 +36,18 @@ namespace Rpg.Runtime
         private float _elapsedTime;
         private float _currentSweepAngleDegrees;
 
-        public static RpgLiveLighthouseBeaconSweepOverhaul Instance => s_instance;
+        public static RpgLiveLighthouseBeaconSweepOverhaul Instance
+        {
+            get
+            {
+                if (s_instance == null && RpgLazyEffectHost.CanCreate)
+                {
+                    EnsureRuntimeInstance();
+                }
+
+                return s_instance;
+            }
+        }
 
         public bool IsBeaconActive => _isBeaconActive;
         public SpriteRenderer BeaconConeRenderer => _beaconConeRenderer;
@@ -61,7 +72,6 @@ namespace Rpg.Runtime
             ReleaseCachedSprites();
         }
 
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void EnsureRuntimeInstance()
         {
             if (!Application.isPlaying)

@@ -30,7 +30,18 @@ namespace Rpg.Runtime
         private Vector3 _originWorld;
         private float _elapsedTime;
 
-        public static RpgLiveRainPuddleSplashOverhaul Instance => s_instance;
+        public static RpgLiveRainPuddleSplashOverhaul Instance
+        {
+            get
+            {
+                if (s_instance == null && RpgLazyEffectHost.CanCreate)
+                {
+                    EnsureRuntimeInstance();
+                }
+
+                return s_instance;
+            }
+        }
 
         public bool IsRainSplashesActive => _isRainSplashesActive;
         public int SplashRingRendererCount => SplashRingCount;
@@ -53,7 +64,6 @@ namespace Rpg.Runtime
             ReleaseCachedSprites();
         }
 
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void EnsureRuntimeInstance()
         {
             if (!Application.isPlaying)

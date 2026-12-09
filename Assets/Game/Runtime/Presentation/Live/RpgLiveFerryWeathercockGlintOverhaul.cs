@@ -31,7 +31,8 @@ namespace Rpg.Runtime
         private float _skyTimeSeconds;
         private bool _isSkyActive;
 
-        public static RpgLiveFerryWeathercockGlintOverhaul Instance => s_instance;
+        public static RpgLiveFerryWeathercockGlintOverhaul Instance =>
+            RpgLazyEffectHost.CanCreate ? EnsureLiveInstance() : s_instance;
         public bool IsSkyActive => _isSkyActive;
         public float SkyTimeSeconds => _skyTimeSeconds;
         public SpriteRenderer GlintRenderer => _glintRenderer;
@@ -52,17 +53,6 @@ namespace Rpg.Runtime
         {
             s_instance = null;
             ReleaseCachedSprites();
-        }
-
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-        private static void BootstrapAfterSceneLoad()
-        {
-            if (!Application.isPlaying)
-            {
-                return;
-            }
-
-            EnsureLiveInstance();
         }
 
         public static RpgLiveFerryWeathercockGlintOverhaul EnsureLiveInstance()

@@ -73,7 +73,19 @@ namespace Rpg.Runtime
             cachedRingSprite = null;
         }
 
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        public static RpgLiveCombatEnemyTelegraphIndicatorOverhaul Instance
+        {
+            get
+            {
+                if (activeInstance == null && RpgLazyEffectHost.CanCreate)
+                {
+                    EnsureRuntimeInstance();
+                }
+
+                return activeInstance;
+            }
+        }
+
         private static void EnsureRuntimeInstance()
         {
             if (!Application.isPlaying || activeInstance != null)
@@ -145,8 +157,9 @@ namespace Rpg.Runtime
             int sortingLayerId = 0,
             int sortingOrder = 16)
         {
-            return activeInstance != null &&
-                activeInstance.SpawnTelegraph(enemyWorldPos, kind, durationSeconds, sortingLayerId, sortingOrder);
+            var instance = Instance;
+            return instance != null &&
+                instance.SpawnTelegraph(enemyWorldPos, kind, durationSeconds, sortingLayerId, sortingOrder);
         }
 
         public bool SpawnTelegraph(

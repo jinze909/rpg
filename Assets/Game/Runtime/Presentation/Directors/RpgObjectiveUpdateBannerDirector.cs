@@ -49,7 +49,18 @@ namespace Rpg.Runtime
         private bool _isShowing;
         private float _elapsed;
 
-        public static RpgObjectiveUpdateBannerDirector Instance => _instance;
+        public static RpgObjectiveUpdateBannerDirector Instance
+        {
+            get
+            {
+                if (_instance == null && RpgLazyEffectHost.CanCreate)
+                {
+                    EnsureRuntimeInstance();
+                }
+
+                return _instance;
+            }
+        }
         public Canvas BannerCanvas => _canvas;
         public Texture2D StarIconTexture => _starIconTexture;
         public bool IsShowingBanner => _isShowing;
@@ -58,7 +69,6 @@ namespace Rpg.Runtime
         public string CurrentMessage => _bodyText != null ? _bodyText.text : string.Empty;
         public float CurrentAlpha => _panelGroup != null ? _panelGroup.alpha : 0f;
 
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void EnsureRuntimeInstance()
         {
             if (!Application.isPlaying || _instance != null)

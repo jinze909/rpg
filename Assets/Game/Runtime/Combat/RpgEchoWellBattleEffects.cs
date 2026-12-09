@@ -60,7 +60,7 @@ namespace Rpg.Runtime
         public static bool PlayExposedPunish(Vector3 beastCenter,
             RpgLiveCombatCriticalImpactStarburstOverhaul host = null)
         {
-            host = Resolve(host, RpgLiveCombatCriticalImpactStarburstOverhaul.Instance);
+            host = Resolve(host, () => RpgLiveCombatCriticalImpactStarburstOverhaul.Instance);
             if (host == null)
                 return false;
             host.TriggerCriticalImpact(beastCenter);
@@ -71,7 +71,7 @@ namespace Rpg.Runtime
         public static bool PlayCoveredHit(Vector3 guardCenter,
             RpgLiveCombatShieldParrySparkOverhaul host = null)
         {
-            host = Resolve(host, RpgLiveCombatShieldParrySparkOverhaul.Instance);
+            host = Resolve(host, () => RpgLiveCombatShieldParrySparkOverhaul.Instance);
             if (host == null)
                 return false;
             host.TriggerShieldBlock(guardCenter);
@@ -82,7 +82,7 @@ namespace Rpg.Runtime
         public static bool PlayGatherCharge(Vector3 beastFeet,
             RpgLiveCombatFocusChargeAuraOverhaul host = null)
         {
-            host = Resolve(host, RpgLiveCombatFocusChargeAuraOverhaul.Instance);
+            host = Resolve(host, () => RpgLiveCombatFocusChargeAuraOverhaul.Instance);
             if (host == null)
                 return false;
             host.TriggerFocusCharge(beastFeet);
@@ -95,7 +95,7 @@ namespace Rpg.Runtime
         public static bool PlayHowlShockwave(Vector3 beastCenter,
             RpgLiveCombatSonicBellShockwaveOverhaul host = null)
         {
-            host = Resolve(host, RpgLiveCombatSonicBellShockwaveOverhaul.Instance);
+            host = Resolve(host, () => RpgLiveCombatSonicBellShockwaveOverhaul.Instance);
             if (host == null)
                 return false;
             host.TriggerSonicShockwave(beastCenter);
@@ -106,7 +106,7 @@ namespace Rpg.Runtime
         public static bool PlayInterruptCounter(Vector3 beastCenter,
             RpgLiveCombatCounterattackFlashCrossOverhaul host = null)
         {
-            host = Resolve(host, RpgLiveCombatCounterattackFlashCrossOverhaul.Instance);
+            host = Resolve(host, () => RpgLiveCombatCounterattackFlashCrossOverhaul.Instance);
             if (host == null)
                 return false;
             host.TriggerCounterattackFlash(beastCenter);
@@ -122,7 +122,7 @@ namespace Rpg.Runtime
         {
             if (Mathf.Abs(direction.x) <= 0.01f)
                 return false;
-            host = Resolve(host, RpgLiveCombatDodgeDashTrailOverhaul.Instance);
+            host = Resolve(host, () => RpgLiveCombatDodgeDashTrailOverhaul.Instance);
             if (host == null)
                 return false;
             host.TriggerDodgeTrail(actorPositionBeforeStep + Vector3.up * CharacterCenterHeight,
@@ -150,11 +150,16 @@ namespace Rpg.Runtime
                 effect.StopEffect();
         }
 
-        private static T Resolve<T>(T host, T playModeInstance) where T : Object
+        // The singleton is read only when no host was passed: reading Instance
+        // creates the lazy host in Play Mode.
+        private static T Resolve<T>(T host, System.Func<T> playModeInstance) where T : Object
         {
             if (host != null)
                 return host;
-            return Application.isPlaying && playModeInstance != null ? playModeInstance : null;
+            if (!Application.isPlaying)
+                return null;
+            T instance = playModeInstance();
+            return instance != null ? instance : null;
         }
 
         private static T[] FindAll<T>() where T : Object =>

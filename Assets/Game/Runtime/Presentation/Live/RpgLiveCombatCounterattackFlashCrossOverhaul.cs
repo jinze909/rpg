@@ -30,7 +30,8 @@ namespace Rpg.Runtime
         private float _duration;
         private bool _isFlashing;
 
-        public static RpgLiveCombatCounterattackFlashCrossOverhaul Instance => s_instance;
+        public static RpgLiveCombatCounterattackFlashCrossOverhaul Instance =>
+            RpgLazyEffectHost.CanCreate ? EnsureRuntimeInstance() : s_instance;
         public bool IsFlashing => _isFlashing;
         public SpriteRenderer CrossRenderer => _crossRenderer;
         public int SparkRendererCount => _sparkRenderers.Length;
@@ -40,17 +41,6 @@ namespace Rpg.Runtime
         {
             s_instance = null;
             ReleaseCachedSprites();
-        }
-
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-        private static void BootstrapAfterSceneLoad()
-        {
-            if (!Application.isPlaying)
-            {
-                return;
-            }
-
-            EnsureRuntimeInstance();
         }
 
         public static RpgLiveCombatCounterattackFlashCrossOverhaul EnsureRuntimeInstance()

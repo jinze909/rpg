@@ -39,7 +39,18 @@ namespace Rpg.Runtime
         private float _cyclePeriod = DefaultCyclePeriod;
         private int _sortingOrder = BaseSortingOrder;
 
-        public static RpgLiveCourtyardFountainRippleMistOverhaul Instance => s_instance;
+        public static RpgLiveCourtyardFountainRippleMistOverhaul Instance
+        {
+            get
+            {
+                if (s_instance == null && RpgLazyEffectHost.CanCreate)
+                {
+                    BootstrapLiveInstance();
+                }
+
+                return s_instance;
+            }
+        }
         public bool IsActive => _active;
         public float CyclePhase => _cyclePeriod > 0f ? (_elapsed / _cyclePeriod) % 1f : 0f;
         public SpriteRenderer PlumeRenderer => _plumeRenderer;
@@ -53,7 +64,6 @@ namespace Rpg.Runtime
             ReleaseCachedSprites();
         }
 
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void BootstrapLiveInstance()
         {
             if (!Application.isPlaying)

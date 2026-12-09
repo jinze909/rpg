@@ -37,7 +37,18 @@ namespace Rpg.Runtime
         private float _swayPeriod = DefaultSwayPeriod;
         private int _sortingOrder = BaseSortingOrder;
 
-        public static RpgLiveHarborInnLanternSteamOverhaul Instance => s_instance;
+        public static RpgLiveHarborInnLanternSteamOverhaul Instance
+        {
+            get
+            {
+                if (s_instance == null && RpgLazyEffectHost.CanCreate)
+                {
+                    BootstrapLiveInstance();
+                }
+
+                return s_instance;
+            }
+        }
         public bool IsActive => _active;
         public float SwayPhase => _swayPeriod > 0f ? (_elapsed / _swayPeriod) % 1f : 0f;
         public SpriteRenderer LanternBodyRenderer => _lanternBodyRenderer;
@@ -51,7 +62,6 @@ namespace Rpg.Runtime
             ReleaseCachedSprites();
         }
 
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void BootstrapLiveInstance()
         {
             if (!Application.isPlaying)

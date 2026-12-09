@@ -32,7 +32,8 @@ namespace Rpg.Runtime
         private float _duration;
         private bool _isUnlocking;
 
-        public static RpgLiveDoorUnlockKeySparkleOverhaul Instance => s_instance;
+        public static RpgLiveDoorUnlockKeySparkleOverhaul Instance =>
+            RpgLazyEffectHost.CanCreate ? EnsureRuntimeInstance() : s_instance;
         public bool IsUnlocking => _isUnlocking;
         public SpriteRenderer KeyRenderer => _keyRenderer;
         public int GlintRendererCount => _glintRenderers.Length;
@@ -42,17 +43,6 @@ namespace Rpg.Runtime
         {
             s_instance = null;
             ReleaseCachedSprites();
-        }
-
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-        private static void BootstrapAfterSceneLoad()
-        {
-            if (!Application.isPlaying)
-            {
-                return;
-            }
-
-            EnsureRuntimeInstance();
         }
 
         public static RpgLiveDoorUnlockKeySparkleOverhaul EnsureRuntimeInstance()

@@ -115,7 +115,19 @@ namespace Rpg.Runtime
         public string HpLabelText => hpValueText != null ? hpValueText.text : string.Empty;
         public string ResonanceLabelText => resonanceValueText != null ? resonanceValueText.text : string.Empty;
 
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        public static RpgPartyVitalsRibbonDirector Instance
+        {
+            get
+            {
+                if (instance == null && RpgLazyEffectHost.CanCreate)
+                {
+                    EnsureRuntimeInstance();
+                }
+
+                return instance;
+            }
+        }
+
         private static void EnsureRuntimeInstance()
         {
             if (!Application.isPlaying || instance != null)

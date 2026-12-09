@@ -35,7 +35,18 @@ namespace Rpg.Runtime
         private Vector3 _originWorld;
         private float _elapsedTime;
 
-        public static RpgLiveLanternMothHaloOverhaul Instance => s_instance;
+        public static RpgLiveLanternMothHaloOverhaul Instance
+        {
+            get
+            {
+                if (s_instance == null && RpgLazyEffectHost.CanCreate)
+                {
+                    EnsureRuntimeInstance();
+                }
+
+                return s_instance;
+            }
+        }
 
         public bool IsLanternMothsActive => _isLanternMothsActive;
         public SpriteRenderer LanternHaloRenderer => _lanternHaloRenderer;
@@ -59,7 +70,6 @@ namespace Rpg.Runtime
             ReleaseCachedSprites();
         }
 
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void EnsureRuntimeInstance()
         {
             if (!Application.isPlaying)

@@ -53,7 +53,18 @@ namespace Rpg.Runtime
         private float _normalizedBearing;
         private float _elapsed;
 
-        public static RpgCompassLandmarkPipDirector Instance => _instance;
+        public static RpgCompassLandmarkPipDirector Instance
+        {
+            get
+            {
+                if (_instance == null && RpgLazyEffectHost.CanCreate)
+                {
+                    EnsureRuntimeInstance();
+                }
+
+                return _instance;
+            }
+        }
         public Canvas CompassCanvas => _canvas;
         public Texture2D TicksTexture => _ticksTexture;
         public Texture2D PipTexture => _pipTexture;
@@ -64,7 +75,6 @@ namespace Rpg.Runtime
         public float NormalizedBearing => _normalizedBearing;
         public CompassPipKind CurrentKind => _currentKind;
 
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void EnsureRuntimeInstance()
         {
             if (!Application.isPlaying || _instance != null)
