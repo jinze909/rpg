@@ -131,6 +131,46 @@ namespace Rpg.Tests.Editor
             }
         }
 
+        [Test]
+        public void ReconEnglishMineCampPortraitShowsLongestRumorNameWithAnotherResult()
+        {
+            const RpgWorldMapId map = RpgWorldMapId.MineCamp;
+            const RpgMapReconPingKind kind = RpgMapReconPingKind.UnheardRumorNpc;
+            var root = new GameObject("Mine Camp portrait rumor evidence");
+            try
+            {
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                using (var boot = new RpgMapSceneBootstrapper(initialMapId: map,
+                    overrideTileSlices: new Sprite[] { null }))
+                using (var bar = new RpgMapReconPulseHudBar(root.transform, boot))
+                {
+                    // A plain walkable tile in the south-gate corridor; both
+                    // authored targets are inside even the minimum weather radius.
+                    var host = boot.Driver.Facade.Session.Host;
+                    Assert.That(host.TryPlaceAtWalkableTile(new Vector2Int(656, 280)), Is.True);
+                    ApplyPortraitLayout(bar);
+                    Assert.That(bar.TrySetFilterKind(kind), Is.True);
+                    Assert.That(bar.TryClickPulseScan(10f), Is.True);
+                    Assert.That(bar.LastPingCount, Is.EqualTo(2));
+                    var canvas = root.GetComponentInChildren<Canvas>();
+                    Assert.That(bar.PingsText, Does.Contain("South Gate Quarantine Attendant"));
+                    Assert.That(bar.PingsText, Does.Contain("Night Patrol Worker"));
+                    CaptureFilteredPortrait(canvas, "map-recon-mine-camp-long-rumor-320x800-en");
+
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                    bar.UpdateCooldownDisplay(10f);
+                    Assert.That(bar.ButtonLabelText, Is.EqualTo("冷却中 (4s)"));
+                    Assert.That(bar.PingsText, Does.Contain("南门检疫杂役"));
+                    Assert.That(bar.PingsText, Does.Contain("夜班巡道工"));
+                    CaptureFilteredPortrait(canvas, "map-recon-mine-camp-long-rumor-320x800-zh");
+                }
+            }
+            finally
+            {
+                Object.DestroyImmediate(root);
+            }
+        }
+
         private static void ApplyPortraitLayout(RpgMapReconPulseHudBar bar)
         {
             var layout = typeof(RpgMapReconPulseHudBar).GetMethod("LayoutForBottomHud",
