@@ -174,8 +174,8 @@
 ## ISO-ECHO-001 · 主线仍读取声井救援配置（2026-12-10）
 
 - 类型与状态。技术债，未修；隔离第 4 步只把队伍移动配置迁到主线 `RpgPartyMovementConfig`。
-- 问题。`OrkPartyBridge` 的 `RescueQuestGuid`/`RescueExperience`/`ExperienceStatus` 仍从试验场的 `EchoWellRescueConfig` 读取；其中 `ExperienceStatus`（ORK 经验状态索引 4）是通用数据，`RpgTitleEntrance`、S00 测试和 `OrkSaveRestartSmoke` 都在用。`tools/refactor/rename_manifest.json` 仍记录旧的 `Trial/EchoWellPartyConfig` 目标，只是历史改名记录，不再运行。
-- 下一行动。把 `ExperienceStatus` 移到主线配置，救援奖励留在试验场，之后删除试验场时一并去掉。
+- 问题。`ExperienceStatus`（ORK 经验状态索引 4）已是 `OrkPartyBridge` 里的主线常量。标题不再读取试验场救援状态：救援奖励和三名救援队员经验两行改由 `RpgDevTrialEntry` 的开发者摘要提供，`RpgTitleTrialIsolationTests` 禁止标题引用 `EchoWellOrkParty` 和救援成员。剩下的是 `OrkPartyBridge` 的 `RescueQuestGuid`/`RescueExperience`/`RescueSettled`/`SettleRescue` 仍读取试验场的 `EchoWellRescueConfig`，救援任务只能在试验场里完成。`tools/refactor/rename_manifest.json` 仍记录旧的 `Trial/EchoWellPartyConfig` 目标，只是历史改名记录，不再运行。
+- 下一行动。删除试验场时一并去掉这些救援成员。
 
 ## FX-LAZY-001 · 退出时不创建特效的检查没有自动化证据（2026-12-10）
 
