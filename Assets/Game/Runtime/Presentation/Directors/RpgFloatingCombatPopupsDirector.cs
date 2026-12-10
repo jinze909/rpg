@@ -177,6 +177,7 @@ namespace Rpg.Runtime
             }
 
             EnsureCanvasBuilt();
+            Font font = RpgUiLocalization.PresentationFont(_fallbackFont);
 
             if (_activePopups.Count >= MaxActivePopups)
             {
@@ -209,9 +210,9 @@ namespace Rpg.Runtime
             group.blocksRaycasts = false;
 
             var text = go.GetComponent<Text>();
-            if (_fallbackFont != null)
+            if (font != null)
             {
-                text.font = _fallbackFont;
+                text.font = font;
             }
 
             text.text = label.Trim();
