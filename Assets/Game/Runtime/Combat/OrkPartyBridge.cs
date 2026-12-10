@@ -19,9 +19,10 @@ namespace Rpg.Runtime
     {
         public const string PrototypeCombatantGuid = "5ea2d095-4060-41e4-861d-2b01fc75e933";
         public const int HealthStatusIndex = 1;
+        // Generic ORK EXP asset index, independent of instance-specific quest rewards.
+        public const int ExperienceStatus = 4;
         public static string RescueQuestGuid => EchoWellRescueConfig.Load().RescueQuestGuid;
         public static int RescueExperience => EchoWellRescueConfig.Load().RescueExperience;
-        public static int ExperienceStatus => EchoWellRescueConfig.Load().ExperienceStatus;
 
         // Player-selected comparison rules only; ORK still owns every actor,
         // primary action, HP, turn and victory. Read once when battle starts.
