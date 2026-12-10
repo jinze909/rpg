@@ -80,6 +80,11 @@ namespace Rpg.Runtime
                 return s_instance;
             }
 
+            if (!RpgLazyEffectHost.CanCreate)
+            {
+                return null;
+            }
+
             var host = new GameObject("RpgLiveHarborTidepoolSeaGlassShimmerOverhaul");
             DontDestroyOnLoad(host);
             s_instance = host.AddComponent<RpgLiveHarborTidepoolSeaGlassShimmerOverhaul>();
@@ -88,12 +93,20 @@ namespace Rpg.Runtime
 
         public static void ActivateGlobal(Vector3 anchorWorld)
         {
-            EnsureLiveInstance().ActivateTidepoolShimmer(anchorWorld);
+            var instance = EnsureLiveInstance();
+            if (instance != null)
+            {
+                instance.ActivateTidepoolShimmer(anchorWorld);
+            }
         }
 
         public static void ActivateGlobalOnTransform(Transform tidepoolAnchor)
         {
-            EnsureLiveInstance().ActivateOnTransform(tidepoolAnchor);
+            var instance = EnsureLiveInstance();
+            if (instance != null)
+            {
+                instance.ActivateOnTransform(tidepoolAnchor);
+            }
         }
 
         private void Awake()

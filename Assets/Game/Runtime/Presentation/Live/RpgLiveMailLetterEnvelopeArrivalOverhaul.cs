@@ -55,6 +55,11 @@ namespace Rpg.Runtime
                 return s_instance;
             }
 
+            if (!RpgLazyEffectHost.CanCreate)
+            {
+                return null;
+            }
+
             var go = new GameObject("RpgLiveMailLetterEnvelopeArrivalOverhaul");
             DontDestroyOnLoad(go);
             s_instance = go.AddComponent<RpgLiveMailLetterEnvelopeArrivalOverhaul>();

@@ -67,6 +67,11 @@ namespace Rpg.Runtime
                 return s_instance;
             }
 
+            if (!RpgLazyEffectHost.CanCreate)
+            {
+                return null;
+            }
+
             var host = new GameObject("RpgLiveHarborSignalFlagBreezeOverhaul");
             DontDestroyOnLoad(host);
             s_instance = host.AddComponent<RpgLiveHarborSignalFlagBreezeOverhaul>();
@@ -75,12 +80,20 @@ namespace Rpg.Runtime
 
         public static void ActivateGlobal(Vector3 mastTopWorld)
         {
-            EnsureLiveInstance().ActivateSignalFlag(mastTopWorld);
+            var instance = EnsureLiveInstance();
+            if (instance != null)
+            {
+                instance.ActivateSignalFlag(mastTopWorld);
+            }
         }
 
         public static void ActivateGlobalOnTransform(Transform mastAnchor)
         {
-            EnsureLiveInstance().ActivateOnTransform(mastAnchor);
+            var instance = EnsureLiveInstance();
+            if (instance != null)
+            {
+                instance.ActivateOnTransform(mastAnchor);
+            }
         }
 
         private void Awake()

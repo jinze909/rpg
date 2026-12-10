@@ -55,6 +55,11 @@ namespace Rpg.Runtime
                 return s_instance;
             }
 
+            if (!RpgLazyEffectHost.CanCreate)
+            {
+                return null;
+            }
+
             var go = new GameObject("RpgLiveCombatFocusChargeAuraOverhaul");
             DontDestroyOnLoad(go);
             s_instance = go.AddComponent<RpgLiveCombatFocusChargeAuraOverhaul>();

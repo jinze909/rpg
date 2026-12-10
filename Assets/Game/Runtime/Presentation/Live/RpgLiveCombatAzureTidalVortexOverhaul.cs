@@ -69,6 +69,11 @@ namespace Rpg.Runtime
                 return s_instance;
             }
 
+            if (!RpgLazyEffectHost.CanCreate)
+            {
+                return null;
+            }
+
             var host = new GameObject("RpgLiveCombatAzureTidalVortexOverhaul");
             DontDestroyOnLoad(host);
             s_instance = host.AddComponent<RpgLiveCombatAzureTidalVortexOverhaul>();
@@ -77,7 +82,11 @@ namespace Rpg.Runtime
 
         public static void TriggerGlobal(Vector3 worldOrigin, float durationSeconds = DefaultDurationSeconds)
         {
-            EnsureLiveInstance().TriggerTidalVortex(worldOrigin, durationSeconds);
+            var instance = EnsureLiveInstance();
+            if (instance != null)
+            {
+                instance.TriggerTidalVortex(worldOrigin, durationSeconds);
+            }
         }
 
         private void Awake()

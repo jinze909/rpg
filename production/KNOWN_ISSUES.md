@@ -176,3 +176,9 @@
 - 类型与状态。技术债，未修；隔离第 4 步只把队伍移动配置迁到主线 `RpgPartyMovementConfig`。
 - 问题。`OrkPartyBridge` 的 `RescueQuestGuid`/`RescueExperience`/`ExperienceStatus` 仍从试验场的 `EchoWellRescueConfig` 读取；其中 `ExperienceStatus`（ORK 经验状态索引 4）是通用数据，`RpgTitleEntrance`、S00 测试和 `OrkSaveRestartSmoke` 都在用。`tools/refactor/rename_manifest.json` 仍记录旧的 `Trial/EchoWellPartyConfig` 目标，只是历史改名记录，不再运行。
 - 下一行动。把 `ExperienceStatus` 移到主线配置，救援奖励留在试验场，之后删除试验场时一并去掉。
+
+## FX-LAZY-001 · 退出时不创建特效的检查没有自动化证据（2026-12-10）
+
+- 类型与状态。测试缺口，未补。
+- 问题。34 个特效公开创建入口已统一检查 `RpgLazyEffectHost.CanCreate`。EditMode 测试 `GlobalHostEntryPointsCreateNothingOutsidePlayMode` 只能覆盖"非运行状态"那一半；"正在退出"那一半（`s_quitting`）只靠读代码确认，21 个原本已查 `isPlaying` 的入口在旧代码上同样能通过该测试。
+- 下一行动。加一个 Play Mode 测试：通过反射置 `s_quitting = true`，调用同一批入口，确认没有新建根对象，最后复位。
