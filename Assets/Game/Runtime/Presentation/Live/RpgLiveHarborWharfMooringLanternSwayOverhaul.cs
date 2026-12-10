@@ -63,6 +63,11 @@ namespace Rpg.Runtime
                 return s_instance;
             }
 
+            if (!RpgLazyEffectHost.CanCreate)
+            {
+                return null;
+            }
+
             var host = new GameObject("RpgLiveHarborWharfMooringLanternSwayOverhaul");
             DontDestroyOnLoad(host);
             s_instance = host.AddComponent<RpgLiveHarborWharfMooringLanternSwayOverhaul>();
@@ -71,7 +76,11 @@ namespace Rpg.Runtime
 
         public static void ActivateGlobal(Vector3 anchorWorld)
         {
-            EnsureLiveInstance().ActivateWharfLantern(anchorWorld);
+            var instance = EnsureLiveInstance();
+            if (instance != null)
+            {
+                instance.ActivateWharfLantern(anchorWorld);
+            }
         }
 
         private void Awake()

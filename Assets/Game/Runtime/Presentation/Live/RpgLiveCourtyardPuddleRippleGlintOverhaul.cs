@@ -69,6 +69,11 @@ namespace Rpg.Runtime
                 return s_instance;
             }
 
+            if (!RpgLazyEffectHost.CanCreate)
+            {
+                return null;
+            }
+
             var host = new GameObject("RpgLiveCourtyardPuddleRippleGlintOverhaul");
             DontDestroyOnLoad(host);
             s_instance = host.AddComponent<RpgLiveCourtyardPuddleRippleGlintOverhaul>();
@@ -77,7 +82,11 @@ namespace Rpg.Runtime
 
         public static void ActivateGlobal(Vector3 puddleCenterWorld)
         {
-            EnsureLiveInstance().ActivatePuddleRipples(puddleCenterWorld);
+            var instance = EnsureLiveInstance();
+            if (instance != null)
+            {
+                instance.ActivatePuddleRipples(puddleCenterWorld);
+            }
         }
 
         private void Awake()

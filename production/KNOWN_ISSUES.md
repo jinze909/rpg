@@ -170,3 +170,9 @@
 - 类型与状态。美术缺陷，未修；见截图 `s00-tutorial-fx-windup-en`（#2270，62a505bf）。
 - 问题。琥珀色重击预警在 24px 的 S00 人影上：圆环压在胸口后面，"!" 标记没有显示，亮度被夜光压暗。敌人卡片已显示 "Heavy"，玩家仍能读到意图。
 - 下一行动。PR3 战斗界面打磨时调整位置和亮度，或改用头顶意图标记后撤掉。
+
+## FX-LAZY-001 · 退出时不创建特效的检查没有自动化证据（2026-12-10）
+
+- 类型与状态。测试缺口，未补。
+- 问题。34 个特效公开创建入口已统一检查 `RpgLazyEffectHost.CanCreate`。EditMode 测试 `GlobalHostEntryPointsCreateNothingOutsidePlayMode` 只能覆盖"非运行状态"那一半；"正在退出"那一半（`s_quitting`）只靠读代码确认，21 个原本已查 `isPlaying` 的入口在旧代码上同样能通过该测试。
+- 下一行动。加一个 Play Mode 测试：通过反射置 `s_quitting = true`，调用同一批入口，确认没有新建根对象，最后复位。

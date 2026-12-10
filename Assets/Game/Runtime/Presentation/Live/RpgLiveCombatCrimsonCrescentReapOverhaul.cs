@@ -71,6 +71,11 @@ namespace Rpg.Runtime
                 return s_instance;
             }
 
+            if (!RpgLazyEffectHost.CanCreate)
+            {
+                return null;
+            }
+
             var host = new GameObject("RpgLiveCombatCrimsonCrescentReapOverhaul");
             DontDestroyOnLoad(host);
             s_instance = host.AddComponent<RpgLiveCombatCrimsonCrescentReapOverhaul>();
@@ -82,7 +87,11 @@ namespace Rpg.Runtime
             float slashDirectionX = 1f,
             float durationSeconds = DefaultDurationSeconds)
         {
-            EnsureLiveInstance().TriggerCrescentReap(worldOrigin, slashDirectionX, durationSeconds);
+            var instance = EnsureLiveInstance();
+            if (instance != null)
+            {
+                instance.TriggerCrescentReap(worldOrigin, slashDirectionX, durationSeconds);
+            }
         }
 
         private void Awake()
