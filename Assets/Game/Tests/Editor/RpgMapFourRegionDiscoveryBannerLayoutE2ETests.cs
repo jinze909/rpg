@@ -53,7 +53,7 @@ namespace Rpg.Tests.Editor
                         Assert.IsFalse(headline.raycastTarget);
                         Assert.IsFalse(subtitle.raycastTarget);
                         string stage = "map-discovery-banner-zh-" + spec.MapId.ToString().ToLowerInvariant();
-                        EchoWellSmokeHost.CaptureStoryCanvas(canvas, stage);
+                        RpgFrameCapture.CaptureStoryCanvas(canvas, stage);
                         if (SystemInfo.graphicsDeviceType != UnityEngine.Rendering.GraphicsDeviceType.Null)
                         {
                             string file = Path.Combine("artifacts/p0/story", stage + ".png");

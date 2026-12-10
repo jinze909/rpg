@@ -61,7 +61,7 @@ namespace Rpg.Tests.Editor
                         Canvas.ForceUpdateCanvases();
                         Assert.GreaterOrEqual(levelLabel.rectTransform.rect.width + 1f, levelLabel.preferredWidth);
                         Assert.GreaterOrEqual(tierLabel.rectTransform.rect.width + 1f, tierLabel.preferredWidth);
-                        EchoWellSmokeHost.CaptureStoryCanvas(canvas, "map-danger-criteria-" + spec.MapId + "-empty-zh");
+                        RpgFrameCapture.CaptureStoryCanvas(canvas, "map-danger-criteria-" + spec.MapId + "-empty-zh");
                         canvas.enabled = false;
                         level.onClick.Invoke();
                         tier.onClick.Invoke();
@@ -86,7 +86,7 @@ namespace Rpg.Tests.Editor
                         Assert.IsFalse(empty.gameObject.activeSelf);
                         Assert.AreEqual(silver, panel.LastPayoutSummary.RemainingStandardSilver);
                         Assert.AreEqual(wallet, boot.Driver.Facade.BountyAndSupply.SaltSilverBalance);
-                        EchoWellSmokeHost.CaptureStoryCanvas(canvas, "map-danger-criteria-" + spec.MapId + "-all-zh");
+                        RpgFrameCapture.CaptureStoryCanvas(canvas, "map-danger-criteria-" + spec.MapId + "-all-zh");
                         boot.Dispose();
                         level.onClick.Invoke();
                         tier.onClick.Invoke();

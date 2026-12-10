@@ -62,11 +62,11 @@ namespace Rpg.Tests.Editor
                         }
 
                         AssertReadable(3);
-                        EchoWellSmokeHost.CaptureStoryCanvas(canvas, "map-bounty-readable-active-" + spec.MapId);
+                        RpgFrameCapture.CaptureStoryCanvas(canvas, "map-bounty-readable-active-" + spec.MapId);
                         all.onClick.Invoke();
                         Assert.AreEqual(RpgMapBountyBoardScope.AllRegions, panel.ActiveScope);
                         AssertReadable(12);
-                        EchoWellSmokeHost.CaptureStoryCanvas(canvas, "map-bounty-readable-all-" + spec.MapId);
+                        RpgFrameCapture.CaptureStoryCanvas(canvas, "map-bounty-readable-all-" + spec.MapId);
                         active.onClick.Invoke();
                         Assert.AreEqual(RpgMapBountyBoardScope.ActiveMap, panel.ActiveScope);
                         AssertReadable(3);
@@ -359,7 +359,7 @@ namespace Rpg.Tests.Editor
                     Assert.AreEqual(2, panel.ClaimableCount);
                     Assert.AreEqual(100, panel.ClaimableSaltSilver);
                     StringAssert.Contains("本境悬赏已更新", panel.FeedbackText);
-                    EchoWellSmokeHost.CaptureStoryCanvas(canvas, "map-bounty-live-quote-updated-zh");
+                    RpgFrameCapture.CaptureStoryCanvas(canvas, "map-bounty-live-quote-updated-zh");
 
                     Assert.IsTrue(panel.TryClickClaimEligible());
                     Assert.AreEqual(before + 100, facade.BountyAndSupply.SaltSilverBalance);

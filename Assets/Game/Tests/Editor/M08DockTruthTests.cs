@@ -171,7 +171,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(action[0].y, Is.GreaterThan(panel[0].y),
                     "Every action must stay inside the panel.");
             }
-            EchoWellSmokeHost.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(), capture);
+            RpgFrameCapture.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(), capture);
         }
 
         [Test]

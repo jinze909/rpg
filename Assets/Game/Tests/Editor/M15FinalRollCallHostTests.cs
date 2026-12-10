@@ -131,14 +131,14 @@ namespace Rpg.Tests.Editor
                 Assert.That(view.CloseEndingButton.interactable, Is.True);
                 Assert.That(view.CloseEndingButton.GetComponentInChildren<UnityEngine.UI.Text>().text,
                     Is.EqualTo("Continue"));
-                EchoWellSmokeHost.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(), "m15-ending-returned-alive-en");
+                RpgFrameCapture.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(), "m15-ending-returned-alive-en");
 
                 RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 view.Pager.FinishAll();
                 Assert.That(view.Body.text, Does.Contain("他们活着回来了"));
                 Assert.That(view.CloseEndingButton.GetComponentInChildren<UnityEngine.UI.Text>().text,
                     Is.EqualTo("继续"));
-                EchoWellSmokeHost.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(), "m15-ending-returned-alive-zh");
+                RpgFrameCapture.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(), "m15-ending-returned-alive-zh");
 
                 // A completed ceremony cannot reopen over the ending page.
                 Assert.That(host.TryOpen(), Is.False);

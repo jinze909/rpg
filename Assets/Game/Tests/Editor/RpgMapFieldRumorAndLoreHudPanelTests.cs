@@ -46,7 +46,7 @@ namespace Rpg.Tests.Editor
                                 hasUnknownEntry |= label.text.StartsWith("[未打听]") || label.text.StartsWith("[未勘察]");
                             }
                             Assert.IsTrue(hasDiscoveredEntry && hasUnknownEntry, spec.MapId + ":" + tab);
-                            EchoWellSmokeHost.CaptureStoryCanvas(canvas, "map-rumor-lore-" + spec.MapId + "-" + tab + "-zh");
+                            RpgFrameCapture.CaptureStoryCanvas(canvas, "map-rumor-lore-" + spec.MapId + "-" + tab + "-zh");
                         }
                     }
                 }

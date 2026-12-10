@@ -367,7 +367,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(view.Heading.color, Is.EqualTo(RpgDialoguePager.SpeakerColor(xiaoqi).Value));
                 Assert.That(pager.PageText.text, Does.Not.StartWith(xiaoqi));
                 Canvas canvas = view.Panel.GetComponentInParent<Canvas>();
-                EchoWellSmokeHost.CaptureStoryCanvas(canvas, "m06-pump-room-nameplate-" + language);
+                RpgFrameCapture.CaptureStoryCanvas(canvas, "m06-pump-room-nameplate-" + language);
                 M04QiQueCupTests.TurnToSpeaker(pager, oulin);
                 Assert.That(view.Heading.text, Is.EqualTo(oulin));
                 M04QiQueCupTests.TurnPastSpeech(pager);

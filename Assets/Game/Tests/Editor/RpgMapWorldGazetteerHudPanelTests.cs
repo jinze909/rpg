@@ -32,13 +32,13 @@ namespace Rpg.Tests.Editor
                     Assert.That(next.IsInteractable(), Is.True);
                     Assert.That(panel.DisplayedRowCount, Is.EqualTo(12));
                     Assert.That(rows.Find("GazetteerHit_0_" + expected[0].Id), Is.Not.Null);
-                    EchoWellSmokeHost.CaptureStoryCanvas(canvas, "map-gazetteer-search-page-one");
+                    RpgFrameCapture.CaptureStoryCanvas(canvas, "map-gazetteer-search-page-one");
 
                     next.onClick.Invoke();
                     Assert.That(previous.IsInteractable(), Is.True);
                     Assert.That(rows.Find("GazetteerHit_0_" + expected[12].Id), Is.Not.Null);
                     Assert.That(panel.LastSearchHitCount, Is.EqualTo(expected.Count));
-                    EchoWellSmokeHost.CaptureStoryCanvas(canvas, "map-gazetteer-search-page-two");
+                    RpgFrameCapture.CaptureStoryCanvas(canvas, "map-gazetteer-search-page-two");
                     previous.onClick.Invoke();
                     Assert.That(rows.Find("GazetteerHit_0_" + expected[0].Id), Is.Not.Null);
                     Assert.IsTrue(panel.TrySearch("声井测绘初录", false));
@@ -75,7 +75,7 @@ namespace Rpg.Tests.Editor
                     Assert.AreEqual("港区航标巡查", panel.SearchQuery);
                     Assert.GreaterOrEqual(panel.LastSearchHitCount, 1);
                     Assert.AreEqual(RpgWorldMapId.EchoWell, boot.Driver.Facade.CurrentMapId);
-                    EchoWellSmokeHost.CaptureStoryCanvas(canvas, "map-gazetteer-typed-search-zh");
+                    RpgFrameCapture.CaptureStoryCanvas(canvas, "map-gazetteer-typed-search-zh");
                     Assert.IsTrue(panel.TryClickClearSearch());
                     Assert.IsEmpty(input.text);
                     Assert.IsEmpty(panel.SearchQuery);
@@ -143,7 +143,7 @@ namespace Rpg.Tests.Editor
                         Assert.AreEqual(hits, panel.LastSearchHitCount);
                         Assert.IsTrue(panel.TrySelectTab(RpgMapGazetteerHudTab.RegionOverview));
                         StringAssert.Contains("路径：避险优先", panel.StatusText);
-                        EchoWellSmokeHost.CaptureStoryCanvas(canvas, "map-gazetteer-route-" + spec.MapId + "-zh");
+                        RpgFrameCapture.CaptureStoryCanvas(canvas, "map-gazetteer-route-" + spec.MapId + "-zh");
                         boot.Dispose();
                         button.onClick.Invoke();
                         Assert.IsTrue(panel.PreferSafestRoute);

@@ -87,7 +87,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(view.Body.text, Does.Contain("The cable is loose"));
                 Assert.That(view.SecondaryButton.gameObject.activeSelf, Is.True);
                 Assert.That(session.TestAttempts, Is.Zero);
-                EchoWellSmokeHost.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(), "m08-winch-loose-cable");
+                RpgFrameCapture.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(), "m08-winch-loose-cable");
                 AssertBlockedClicks();
                 view.PrimaryButton.onClick.Invoke();
                 Assert.That(session.Stage, Is.EqualTo(M08WinchOrderStage.RepairLooseCable));
@@ -98,7 +98,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(session.Stage, Is.EqualTo(M08WinchOrderStage.TestLift));
                 Assert.That(view.Body.text, Does.Contain("The cable is tight"));
                 Assert.That(view.SecondaryButton.gameObject.activeSelf, Is.False);
-                EchoWellSmokeHost.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(), "m08-winch-ready-to-lift");
+                RpgFrameCapture.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(), "m08-winch-ready-to-lift");
                 AssertBlockedClicks();
                 view.PrimaryButton.onClick.Invoke();
                 Assert.That(session.TestAttempts, Is.EqualTo(2));

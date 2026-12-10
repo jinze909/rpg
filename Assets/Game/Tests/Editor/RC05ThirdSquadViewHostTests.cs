@@ -140,14 +140,14 @@ namespace Rpg.Tests.Editor
                 Assert.That(view.Body.text, Does.Contain("税吏：").And.Contain("招募人：").And.Contain("供给合同"));
                 Canvas.ForceUpdateCanvases();
                 Assert.That(view.Body.preferredHeight, Is.LessThanOrEqualTo(view.Body.rectTransform.rect.height + 1f));
-                EchoWellSmokeHost.CaptureStoryCanvas(canvas, "rc05-three-party-terms-zh");
+                RpgFrameCapture.CaptureStoryCanvas(canvas, "rc05-three-party-terms-zh");
 
                 RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                 Assert.That(view.Body.text, Does.Contain("Hao Lie:").And.Contain("Tax officer:")
                     .And.Contain("Recruiter:").And.Contain("supply contract").And.Contain("hurts trade"));
                 Canvas.ForceUpdateCanvases();
                 Assert.That(view.Body.preferredHeight, Is.LessThanOrEqualTo(view.Body.rectTransform.rect.height + 1f));
-                EchoWellSmokeHost.CaptureStoryCanvas(canvas, "rc05-three-party-terms-en");
+                RpgFrameCapture.CaptureStoryCanvas(canvas, "rc05-three-party-terms-en");
                 Assert.That(RC05ThirdSquadFacts.TryRead(read, out RC05ThirdSquadRecord? notYetChosen), Is.True);
                 Assert.That(notYetChosen.HasValue, Is.False, "A valid empty save is not a resolved case.");
                 Assert.That(read(RC05ThirdSquadFacts.ResolutionKey), Is.Zero);

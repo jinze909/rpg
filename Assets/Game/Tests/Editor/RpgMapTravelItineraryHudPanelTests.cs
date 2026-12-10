@@ -128,7 +128,7 @@ namespace Rpg.Tests.Editor
                             original.TotalRequiredSaltSilver);
                         foreach (var line in panel.LastProvisioningPlan.Lines)
                             Assert.AreEqual(0, shop.GetOwnedSupplyCount(line.ItemId));
-                        EchoWellSmokeHost.CaptureStoryCanvas(canvas, "map-itinerary-quote-refresh-" + origin);
+                        RpgFrameCapture.CaptureStoryCanvas(canvas, "map-itinerary-quote-refresh-" + origin);
 
                         int confirmedCost = panel.LastProvisioningPlan.TotalRequiredSaltSilver;
                         Assert.Greater(confirmedCost, 0);

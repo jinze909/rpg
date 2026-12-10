@@ -415,12 +415,12 @@ namespace Rpg.Tests.Editor
                 Assert.That(view.SelectedDetails.color, Is.EqualTo(RpgUiTheme.DefaultPaperColor));
                 Assert.That(view.Summary.text, Does.Contain("pending dead-roll discrepancies: 1"));
                 Assert.That(view.SelectedDetails.text, Does.Contain("Confirmed at dock"));
-                EchoWellSmokeHost.CaptureStoryCanvas(canvas, "m04-roster-dark-readiness-en");
+                RpgFrameCapture.CaptureStoryCanvas(canvas, "m04-roster-dark-readiness-en");
 
                 RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 Assert.That(view.Summary.text, Does.Contain("待更正阵亡差异：1"));
                 Assert.That(view.SelectedDetails.text, Does.Contain("码头已核实"));
-                EchoWellSmokeHost.CaptureStoryCanvas(canvas, "m04-roster-dark-readiness-zh");
+                RpgFrameCapture.CaptureStoryCanvas(canvas, "m04-roster-dark-readiness-zh");
                 Assert.That(view.FinishButton.interactable, Is.False);
             }
             finally
