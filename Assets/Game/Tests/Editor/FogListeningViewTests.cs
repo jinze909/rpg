@@ -322,8 +322,15 @@ namespace Rpg.Tests.Editor
             Assert.That(view.PreferredFocusButton, Is.SameAs(preferred));
             if (EventSystem.current != null)
                 Assert.That(EventSystem.current.currentSelectedGameObject, Is.SameAs(selected));
-            Assert.That(focusRect.anchoredPosition, Is.EqualTo(focusPosition));
-            Assert.That(focusRect.sizeDelta, Is.EqualTo(focusSize));
+            if (preferred == view.ContinueButton)
+                AssertPortraitCompletionTarget(view, canvas, focusRect, focusPosition, focusSize);
+            else
+            {
+                Assert.That(focusRect.anchoredPosition, Is.EqualTo(focusPosition));
+                Assert.That(focusRect.sizeDelta, Is.EqualTo(focusSize));
+                Assert.That(view.ContinueButton.gameObject.activeSelf, Is.False);
+                Assert.That(view.ReplayButton.gameObject.activeSelf, Is.True);
+            }
             Assert.That(sea.anchoredPosition, Is.EqualTo(seaPosition));
             Assert.That(sea.sizeDelta, Is.EqualTo(seaSize));
             Assert.That(headingRect.anchoredPosition, Is.EqualTo(headingPosition));
@@ -356,8 +363,100 @@ namespace Rpg.Tests.Editor
             AssertDesktopFogStatus(status);
             view.LayoutForViewportAspect(16f / 9f);
             AssertDesktopFogStatus(status);
+            Assert.That(focusRect.anchoredPosition, Is.EqualTo(focusPosition));
+            Assert.That(focusRect.sizeDelta, Is.EqualTo(focusSize));
             Assert.That(status.text, Is.EqualTo(exactStatus));
             Assert.That(view.PreferredFocusButton, Is.SameAs(preferred));
+            if (preferred == view.ContinueButton)
+            {
+                Assert.That(((RectTransform)view.PortButton.transform).anchoredPosition.y, Is.EqualTo(-162f));
+                Assert.That(((RectTransform)view.FocusButton.transform).anchoredPosition.y, Is.EqualTo(-212f));
+                view.LayoutForViewportAspect(320f / 800f);
+                Assert.That(focusRect.sizeDelta.y, Is.EqualTo(84f));
+                Assert.That(view.PreferredFocusButton, Is.SameAs(preferred));
+                view.LayoutForViewportAspect(16f / 9f);
+            }
+        }
+
+        private static void AssertPortraitCompletionTarget(FogListeningView view, Canvas canvas,
+            RectTransform target, Vector2 oldPosition, Vector2 oldSize)
+        {
+            Assert.That(oldPosition, Is.EqualTo(new Vector2(330f, -102f)));
+            Assert.That(oldSize, Is.EqualTo(new Vector2(200f, 44f)));
+            Assert.That(target.sizeDelta.y * 320f / 960f, Is.GreaterThanOrEqualTo(28f));
+            Rect Bounds(RectTransform rect)
+            {
+                Rect bounds = rect.rect;
+                bounds.position += rect.anchoredPosition;
+                return bounds;
+            }
+            Rect enlarged = Bounds(target);
+            Assert.That(enlarged.yMax, Is.LessThanOrEqualTo(Bounds(view.Sea.Root).yMin - 2f));
+            Assert.That(enlarged.xMin, Is.GreaterThan(Bounds(view.CueText.rectTransform).xMax));
+            foreach (Button button in new[] { view.PortButton, view.HoldButton, view.StarboardButton,
+                         view.FocusButton, view.SlowButton, view.SignalButton })
+            {
+                Assert.That(button.gameObject.activeSelf && !button.interactable, Is.True);
+                Rect helm = Bounds((RectTransform)button.transform);
+                Assert.That(helm.yMax, Is.LessThan(enlarged.yMin));
+                Assert.That(helm.yMin, Is.GreaterThan(-258f));
+            }
+            Assert.That(view.ReplayButton.gameObject.activeSelf, Is.False);
+            Assert.That(view.ContinueButton.IsInteractable(), Is.True);
+            Text caption = view.ContinueButton.GetComponentInChildren<Text>();
+            Assert.That(caption.preferredWidth, Is.LessThanOrEqualTo(caption.rectTransform.rect.width));
+            Assert.That(caption.preferredHeight, Is.LessThanOrEqualTo(caption.rectTransform.rect.height));
+
+            // Project the real Image through the real GraphicRaycaster. This
+            // point is in the new bottom margin, outside the old hit area.
+            var cameraObject = new GameObject("Fog completion hit evidence", typeof(Camera));
+            var camera = cameraObject.GetComponent<Camera>();
+            EventSystem previousEvents = EventSystem.current;
+            var eventSource = previousEvents == null ? new GameObject("Fog hit event source", typeof(EventSystem)) : null;
+            RenderTexture render = RenderTexture.GetTemporary(320, 800, 24);
+            RenderMode previousMode = canvas.renderMode;
+            Camera previousCamera = canvas.worldCamera;
+            float previousPlane = canvas.planeDistance;
+            try
+            {
+                camera.enabled = false;
+                camera.orthographic = true;
+                camera.transform.position = new Vector3(0f, 0f, -10f);
+                camera.targetTexture = render;
+                canvas.renderMode = RenderMode.ScreenSpaceCamera;
+                canvas.worldCamera = camera;
+                canvas.planeDistance = 1f;
+                Canvas.ForceUpdateCanvases();
+                var raycaster = canvas.GetComponent<GraphicRaycaster>();
+                var pointer = new PointerEventData(previousEvents != null ? previousEvents : eventSource.GetComponent<EventSystem>());
+                var hits = new System.Collections.Generic.List<RaycastResult>();
+                bool HitsContinue(float y)
+                {
+                    hits.Clear();
+                    pointer.position = RectTransformUtility.WorldToScreenPoint(camera,
+                        target.TransformPoint(new Vector3(0f, y, 0f)));
+                    raycaster.Raycast(pointer, hits);
+                    return hits.Count > 0 && hits[0].gameObject == view.ContinueButton.gameObject;
+                }
+                float PixelY(float y) => RectTransformUtility.WorldToScreenPoint(camera,
+                    target.TransformPoint(new Vector3(0f, y, 0f))).y;
+                Assert.That(PixelY(target.rect.yMax) - PixelY(target.rect.yMin),
+                    Is.EqualTo(28f).Within(0.15f), "Use the actual 320x800 render target scale.");
+                float edge = target.rect.yMin + 4f;
+                Assert.That(target.anchoredPosition.y + edge, Is.LessThan(oldPosition.y - oldSize.y * .5f));
+                Assert.That(HitsContinue(edge), Is.True, "The enlarged edge is a real pointer target.");
+                Assert.That(HitsContinue(target.rect.yMin - 2f), Is.False);
+            }
+            finally
+            {
+                canvas.renderMode = previousMode;
+                canvas.worldCamera = previousCamera;
+                canvas.planeDistance = previousPlane;
+                camera.targetTexture = null;
+                RenderTexture.ReleaseTemporary(render);
+                UnityEngine.Object.DestroyImmediate(cameraObject);
+                UnityEngine.Object.DestroyImmediate(eventSource);
+            }
         }
 
         private static void AssertDesktopFogStatus(Text status)
@@ -818,6 +917,15 @@ namespace Rpg.Tests.Editor
                     Is.EqualTo("Back out of the fog"));
                 Assert.That(session.Succeeded, Is.False,
                     "Changing the acknowledgement text cannot turn damage into success.");
+                view.LayoutForViewportAspect(320f / 800f);
+                var exitLabel = view.ContinueButton.GetComponentInChildren<Text>();
+                Assert.That(exitLabel.preferredWidth, Is.LessThanOrEqualTo(exitLabel.rectTransform.rect.width));
+                Assert.That(exitLabel.preferredHeight, Is.LessThanOrEqualTo(exitLabel.rectTransform.rect.height));
+                Assert.That(view.PreferredFocusButton, Is.SameAs(view.ContinueButton));
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                Assert.That(exitLabel.text, Is.EqualTo("退出这片雾"));
+                Assert.That(exitLabel.preferredWidth, Is.LessThanOrEqualTo(exitLabel.rectTransform.rect.width));
+                Assert.That(exitLabel.preferredHeight, Is.LessThanOrEqualTo(exitLabel.rectTransform.rect.height));
             }
             finally
             {
