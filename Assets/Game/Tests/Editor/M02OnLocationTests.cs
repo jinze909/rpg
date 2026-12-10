@@ -1675,7 +1675,7 @@ namespace Rpg.Tests.Editor
                     {
                         // Keep the densest page that actually has a footer; this
                         // is the live scene's Editor overlay, not a Player capture.
-                        EchoWellSmokeHost.CaptureOverlayCanvasAt(canvas, capture, 320, 800);
+                        RpgFrameCapture.CaptureOverlayCanvasAt(canvas, capture, 320, 800);
                         densestFooterPage = height;
                         densestLength = body.text.Length;
                     }
