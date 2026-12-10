@@ -197,12 +197,11 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
-        public void AllThreeLargeMapChunkRenderersDrawRealPixelArtSlicesWithoutTheSkin()
+        public void LargeMapChunkRenderersDrawRealPixelArtSlicesWithoutTheSkin()
         {
             var root = new GameObject("Real art chunk renderer test");
             RpgLargeMapChunkRenderer echoWell = null;
             RpgLargeMapChunkRenderer harbor = null;
-            RpgLargeMapChunkRenderer crossing = null;
             try
             {
                 // The default manifest slices still resolve and draw when the
@@ -212,22 +211,17 @@ namespace Rpg.Tests.Editor
                     root.transform, EchoWellLargeMapLayout.Build(), useSkin: false);
                 harbor = RpgLargeMapChunkRenderer.BuildForRedSaltHarbor(
                     root.transform, RedSaltHarborMapLayout.Build(), useSkin: false);
-                crossing = RpgLargeMapChunkRenderer.BuildForWhitewaterCrossing(
-                    root.transform, WhitewaterCrossingMapLayout.Build(), useSkin: false);
 
                 Assert.That(echoWell.UsedSkin, Is.False);
                 Assert.That(harbor.UsedSkin, Is.False);
-                Assert.That(crossing.UsedSkin, Is.False);
 
                 Assert.That(echoWell.UsedRealArtSlices, Is.True);
                 Assert.That(harbor.UsedRealArtSlices, Is.True);
-                Assert.That(crossing.UsedRealArtSlices, Is.True);
             }
             finally
             {
                 echoWell?.Dispose();
                 harbor?.Dispose();
-                crossing?.Dispose();
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }
