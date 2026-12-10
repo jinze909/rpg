@@ -62,7 +62,7 @@ namespace Rpg.Runtime
             int id = Tiles[x, y];
             return UsesHarborPalette
                 ? RedSaltHarborMapLayout.IsWalkable((HarborTileKind)id)
-                : EchoWellLargeMapLayout.IsWalkable((RpgTileKind)id, gateOpen);
+                : RpgTileWalkability.IsWalkable((RpgTileKind)id, gateOpen);
         }
 
         public RpgMapZone? FindDistrictAtTile(Vector2Int tile)

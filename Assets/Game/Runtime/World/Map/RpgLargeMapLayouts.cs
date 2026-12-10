@@ -55,6 +55,35 @@ namespace Rpg.Runtime
         Footprint = 16
     }
 
+    /// <summary>
+    /// Walkability of the shared <see cref="RpgTileKind"/> dungeon/camp tile
+    /// palette. Pure function owned by the map layer so mainline layouts
+    /// (M06 camp, RpgMapLayout) do not depend on a trial-specific layout type.
+    /// </summary>
+    public static class RpgTileWalkability
+    {
+        public static bool IsWalkable(RpgTileKind tile, bool gateOpen)
+        {
+            switch (tile)
+            {
+                case RpgTileKind.FloorPlain:
+                case RpgTileKind.FloorCracked:
+                case RpgTileKind.FloorPuddle:
+                case RpgTileKind.FloorMoss:
+                case RpgTileKind.GateOpen:
+                case RpgTileKind.BellPedestal:
+                case RpgTileKind.WetClothSpot:
+                case RpgTileKind.ExtractionHatch:
+                case RpgTileKind.FloorDrain:
+                    return true;
+                case RpgTileKind.GateClosed:
+                    return gateOpen;
+                default:
+                    return false;
+            }
+        }
+    }
+
     public enum HarborTileKind
     {
         WaterDeep = 0,
@@ -200,26 +229,8 @@ namespace Rpg.Runtime
             GlobalLightIntensity = 0.38f;
         }
 
-        public static bool IsWalkable(RpgTileKind tile, bool gateOpen)
-        {
-            switch (tile)
-            {
-                case RpgTileKind.FloorPlain:
-                case RpgTileKind.FloorCracked:
-                case RpgTileKind.FloorPuddle:
-                case RpgTileKind.FloorMoss:
-                case RpgTileKind.GateOpen:
-                case RpgTileKind.BellPedestal:
-                case RpgTileKind.WetClothSpot:
-                case RpgTileKind.ExtractionHatch:
-                case RpgTileKind.FloorDrain:
-                    return true;
-                case RpgTileKind.GateClosed:
-                    return gateOpen;
-                default:
-                    return false;
-            }
-        }
+        public static bool IsWalkable(RpgTileKind tile, bool gateOpen) =>
+            RpgTileWalkability.IsWalkable(tile, gateOpen);
 
         public static EchoWellLargeMapLayout Build()
         {
