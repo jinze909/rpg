@@ -1662,7 +1662,7 @@ namespace Rpg.Runtime
                 card.Border.effectDistance = targeted ? new Vector2(2f, -2f) : new Vector2(1.5f, -1.5f);
                 card.Portrait.color = down ? new Color(0.4f, 0.4f, 0.4f, 0.6f)
                     : hit ? new Color(1f, 0.55f, 0.5f) : Color.white;
-                SetBar(card, hp, max);
+                SetBar(card, hp, max, down);
             }
         }
 
@@ -1709,12 +1709,13 @@ namespace Rpg.Runtime
             !tutorial.State.IsOffBalance(enemyIndex) &&
             tutorial.Rules.IncomingDamage(tutorial.Intents[enemyIndex], kind, out _) > 0;
 
-        private static void SetBar(StatusCard card, int hp, int max)
+        private static void SetBar(StatusCard card, int hp, int max, bool down = false)
         {
-            float fraction = Mathf.Clamp01((float)hp / Mathf.Max(1, max));
+            float fraction = down ? 0f : Mathf.Clamp01((float)hp / Mathf.Max(1, max));
             float height = card.Fill.sizeDelta.y > 0f ? card.Fill.sizeDelta.y : 8f;
             card.Fill.sizeDelta = new Vector2(card.Track.sizeDelta.x * fraction, height);
-            if (fraction > card.LagFraction)
+            // A down card must not still look alive while the pale damage trail decays.
+            if (down || fraction > card.LagFraction)
                 card.LagFraction = fraction;
             card.Lag.sizeDelta = new Vector2(card.Track.sizeDelta.x * card.LagFraction, height);
         }
