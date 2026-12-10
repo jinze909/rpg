@@ -1,0 +1,136 @@
+using NUnit.Framework;
+using Rpg.Runtime;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace Rpg.Tests.Editor
+{
+    public sealed class RpgDialogueKinsokuTests
+    {
+        [Test]
+        public void ChineseLineWrapKinsokuKeepsClosingPunctuationOffLineStartAndOpeningOffLineEnd()
+        {
+            float speed = RpgDialoguePager.CharactersPerSecond;
+            var root = new GameObject("Chinese kinsoku wrap fixture", typeof(RectTransform), typeof(Canvas));
+            try
+            {
+                RpgDialoguePager.CharactersPerSecond = 0f;
+                RpgDialogueLog.Clear();
+                var text = new GameObject("dialogue", typeof(RectTransform), typeof(CanvasRenderer), typeof(Text))
+                    .GetComponent<Text>();
+                text.transform.SetParent(root.transform, false);
+                text.rectTransform.sizeDelta = new Vector2(120f, 160f);
+                text.font = RpgUiLocalization.UiFontOr(Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf"));
+                text.fontSize = 17;
+                text.text = "甲";
+                var pager = RpgDialoguePager.Attach(text);
+                var generator = new TextGenerator();
+                const string noStart = "，。！？、；：）】》〉」』〕］｝”’…—";
+                const string noEnd = "（【《〈「『〔［｛“‘";
+
+                TextGenerationSettings Settings(float width, float height)
+                {
+                    var settings = pager.PageText.GetGenerationSettings(new Vector2(width, height));
+                    settings.resizeTextForBestFit = false;
+                    settings.fontSize = 17;
+                    settings.scaleFactor = 1f;
+                    settings.verticalOverflow = VerticalWrapMode.Overflow;
+                    return settings;
+                }
+
+                bool HasWrapViolation(string value, float width, float height)
+                {
+                    var settings = Settings(width, height);
+                    generator.Populate(value, settings);
+                    var lines = generator.lines;
+                    for (int i = 1; i < lines.Count; i++)
+                    {
+                        int start = lines[i].startCharIdx;
+                        int prev = lines[i - 1].startCharIdx;
+                        if (start <= prev || start >= value.Length)
+                            continue;
+                        if (value[start - 1] == '\n' || value[start - 1] == '\r')
+                            continue;
+                        if (noStart.IndexOf(value[start]) >= 0 || noEnd.IndexOf(value[start - 1]) >= 0)
+                            return true;
+                    }
+                    return false;
+                }
+
+                float oneLine = generator.GetPreferredHeight("甲", Settings(240f, 240f));
+                const string closingScene = "甲乙丙丁，戊己庚辛。";
+                const string openingScene = "甲乙丙“丁戊己”庚辛（壬癸）";
+                float closingWidth = 0f, openingWidth = 0f;
+                for (float width = 48f; width <= 200f; width++)
+                {
+                    if (generator.GetPreferredHeight("甲乙丙", Settings(width, 240f)) > oneLine + 0.5f)
+                        continue;
+                    if (closingWidth == 0f && HasWrapViolation(closingScene, width, 240f))
+                        closingWidth = width;
+                    if (openingWidth == 0f && HasWrapViolation(openingScene, width, 240f))
+                        openingWidth = width;
+                }
+                Assert.That(closingWidth, Is.GreaterThan(0f), "Find a width where raw UGUI puts closing punctuation at line start.");
+                Assert.That(openingWidth, Is.GreaterThan(0f), "Find a width where raw UGUI puts opening punctuation at line end.");
+
+                foreach (var pair in new[] { (closingScene, closingWidth), (openingScene, openingWidth) })
+                {
+                    const float tallBox = 240f;
+                    text.rectTransform.sizeDelta = new Vector2(pair.Item2, tallBox);
+                    text.text = pair.Item1;
+                    pager.Sync();
+
+                    Assert.That(pager.PageCount, Is.EqualTo(1));
+                    Assert.That(pager.CurrentPage, Is.EqualTo(pair.Item1), "CurrentPage stays free of artificial wrap newlines.");
+                    Assert.That(pager.PageText.text.Replace("\n", string.Empty), Is.EqualTo(pair.Item1),
+                        "Every character survives in order.");
+                    Assert.That(HasWrapViolation(pager.PageText.text, pair.Item2, tallBox), Is.False,
+                        "Rendered text must not place Chinese closing punctuation at line start or opening punctuation at line end.");
+                    Assert.That(generator.GetPreferredHeight(pager.PageText.text, Settings(pair.Item2, tallBox)),
+                        Is.LessThanOrEqualTo(tallBox + 0.5f));
+                }
+            }
+            finally
+            {
+                RpgDialoguePager.CharactersPerSecond = speed;
+                RpgDialogueLog.Clear();
+                Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
+        public void WrapChineseKinsokuLeavesEnglishAndTinyBoxSafe()
+        {
+            var root = new GameObject("Kinsoku edge cases", typeof(RectTransform), typeof(Canvas));
+            try
+            {
+                var text = new GameObject("dialogue", typeof(RectTransform), typeof(CanvasRenderer), typeof(Text))
+                    .GetComponent<Text>();
+                text.transform.SetParent(root.transform, false);
+                text.font = RpgUiLocalization.UiFontOr(Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf"));
+                text.fontSize = 17;
+                var generator = new TextGenerator();
+                var settings = text.GetGenerationSettings(new Vector2(80f, 120f));
+                settings.resizeTextForBestFit = false;
+                settings.scaleFactor = 1f;
+                settings.verticalOverflow = VerticalWrapMode.Overflow;
+
+                const string english = "Han Qiao checks the ledger, then closes it.";
+                Assert.That(RpgDialoguePager.WrapChineseKinsoku(english, generator, settings), Is.SameAs(english));
+                Assert.That(RpgDialoguePager.WrapChineseKinsoku(string.Empty, generator, settings), Is.EqualTo(string.Empty));
+
+                var tinySettings = text.GetGenerationSettings(new Vector2(12f, 120f));
+                tinySettings.resizeTextForBestFit = false;
+                tinySettings.scaleFactor = 1f;
+                tinySettings.verticalOverflow = VerticalWrapMode.Overflow;
+                const string dense = "甲乙，。！？“（丙丁）”";
+                string wrapped = RpgDialoguePager.WrapChineseKinsoku(dense, generator, tinySettings);
+                Assert.That(wrapped.Replace("\n", string.Empty), Is.EqualTo(dense));
+            }
+            finally
+            {
+                Object.DestroyImmediate(root);
+            }
+        }
+    }
+}
