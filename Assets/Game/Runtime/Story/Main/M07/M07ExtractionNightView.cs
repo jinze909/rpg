@@ -27,6 +27,7 @@ namespace Rpg.Runtime
         private readonly int defaultBoardedCount;
         private readonly int fallbackBoardedCount;
         private readonly M07YidaChoice defaultYidaChoice;
+        private readonly Func<bool> taoJiRescuedInScene;
         private Action<M07LiangChoice, M07YidaChoice> onRollCallConfirmed;
         private bool submittingRollCall;
         private bool disposed;
@@ -64,7 +65,8 @@ namespace Rpg.Runtime
             Action<M07LiangChoice, M07YidaChoice> onRollCallConfirmed,
             int defaultBoardedCount = 300,
             int fallbackBoardedCount = 180,
-            M07YidaChoice defaultYidaChoice = M07YidaChoice.HandToInspector)
+            M07YidaChoice defaultYidaChoice = M07YidaChoice.HandToInspector,
+            Func<bool> taoJiRescuedInScene = null)
         {
             if (parent == null) throw new ArgumentNullException(nameof(parent));
             this.session = session ?? throw new ArgumentNullException(nameof(session));
@@ -78,6 +80,7 @@ namespace Rpg.Runtime
             this.defaultBoardedCount = defaultBoardedCount;
             this.fallbackBoardedCount = fallbackBoardedCount;
             this.defaultYidaChoice = defaultYidaChoice;
+            this.taoJiRescuedInScene = taoJiRescuedInScene;
 
             canvasObject = RpgUiTheme.CreateScreenCanvas(parent, "M07 extraction night canvas", 136).gameObject;
 
@@ -240,14 +243,27 @@ namespace Rpg.Runtime
                     break;
 
                 case M07ExtractionStage.DockRollCall:
+                    bool taoJiPresent = taoJiRescuedInScene != null && taoJiRescuedInScene();
+                    if (disposed || IsDestroyedExternally()) return;
                     heading.text = zh ? "黎明前 · 赤盐码头" : "BEFORE DAWN · RED SALT PIER";
+                    string taoJiRollCall = taoJiPresent
+                        ? (zh
+                            ? "\n沈砾：“陶霁。”\n陶霁：“在。”"
+                            : "\nShen Li: \"Tao Ji.\"\nTao Ji: \"Here.\"")
+                        : (zh
+                            ? "\n沈砾：“陶霁。”\n码头上没人应声。沈砾停了一息，在名字旁边画了道横线。"
+                            : "\nShen Li: \"Tao Ji.\"\nNo one answers on the pier. Shen Li pauses a beat and draws a line beside the name.");
                     body.text = (zh
                             ? "黎明前，天边刚有一点灰。沈砾站在跳板前，手里拿着"
                             : "Before dawn, the sky barely gray. Shen Li stands at the gangway with ") +
                         session.FormatRollCallRosterSource(zh) +
                         (zh
-                            ? "，一个一个念名字。\n沈砾：“七十二。”\n小七愣了一下，然后挺直身子，用比谁都大的声音答了一声“在！”码头上有人笑了，他红着脸跑上了跳板。\n沈砾：“陶霁。”\n陶霁：“在。”\n易达站在码头边上，没有人念他的名字。他自己走了过来。\n易达：“我也在名册里。刚才那道闸是我开的。”\n沈砾：“梁伯。”\n梁伯：“在。——我不走。我在营里娶了瑟兰寡妇，有两个孙辈，这儿有人给我留饭。”\n他身后站着一个瑟兰女人，手里牵着两个孩子。"
-                            : ", reading out the names one by one.\nShen Li: \"Seventy-two.\"\nXiaoqi freezes, then straightens and answers louder than anyone: \"Here!\" Someone on the pier laughs, and he runs up the gangway red to the ears.\nShen Li: \"Tao Ji.\"\nTao Ji: \"Here.\"\nYida stands at the edge of the pier. No one has called his name. He walks over anyway.\nYida: \"I'm on that roster too. That gate back there, I opened it.\"\nShen Li: \"Uncle Liang.\"\nUncle Liang: \"Here. —I'm not going. I married a Seran widow in the camp, I have two grandchildren, and somebody here keeps a meal for me.\"\nBehind him stands a Seran woman holding two children by the hand.");
+                            ? "，一个一个念名字。\n沈砾：“七十二。”\n小七愣了一下，然后挺直身子，用比谁都大的声音答了一声“在！”码头上有人笑了，他红着脸跑上了跳板。"
+                            : ", reading out the names one by one.\nShen Li: \"Seventy-two.\"\nXiaoqi freezes, then straightens and answers louder than anyone: \"Here!\" Someone on the pier laughs, and he runs up the gangway red to the ears.") +
+                        taoJiRollCall +
+                        (zh
+                            ? "\n易达站在码头边上，没有人念他的名字。他自己走了过来。\n易达：“我也在名册里。刚才那道闸是我开的。”\n沈砾：“梁伯。”\n梁伯：“在。——我不走。我在营里娶了瑟兰寡妇，有两个孙辈，这儿有人给我留饭。”\n他身后站着一个瑟兰女人，手里牵着两个孩子。"
+                            : "\nYida stands at the edge of the pier. No one has called his name. He walks over anyway.\nYida: \"I'm on that roster too. That gate back there, I opened it.\"\nShen Li: \"Uncle Liang.\"\nUncle Liang: \"Here. —I'm not going. I married a Seran widow in the camp, I have two grandchildren, and somebody here keeps a meal for me.\"\nBehind him stands a Seran woman holding two children by the hand.");
                     ShowChoice(0, zh ? "好，留在岛上保重。" : "All right. Stay well here.", !submittingRollCall);
                     ShowChoice(1, zh ? "船上还有空位，跟我们走一趟？" : "There's a berth. Come with us a while?", !submittingRollCall);
                     ShowChoice(2, zh ? "强行带他上船（沈砾会拦）" : "Force him aboard (Shen Li objects)", !submittingRollCall);

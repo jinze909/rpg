@@ -19,6 +19,7 @@ namespace Rpg.Runtime
         private readonly Transform parent;
         private readonly Func<string, int> getInt;
         private readonly Action<string, int> setInt;
+        private readonly Action onProceedToExtraction;
         private readonly M06MineCampMapLayout layout;
         private readonly RpgLargeMapChunkRenderer chunkRenderer;
         private readonly RpgMapDecorRenderer decorRenderer;
@@ -85,11 +86,13 @@ namespace Rpg.Runtime
         public M06MineCampExplorationHost(
             Transform parent,
             Func<string, int> getInt,
-            Action<string, int> setInt)
+            Action<string, int> setInt,
+            Action onProceedToExtraction = null)
         {
             this.parent = parent ?? throw new ArgumentNullException(nameof(parent));
             this.getInt = getInt ?? throw new ArgumentNullException(nameof(getInt));
             this.setInt = setInt ?? throw new ArgumentNullException(nameof(setInt));
+            this.onProceedToExtraction = onProceedToExtraction;
 
             layout = M06MineCampMapLayout.Build();
             playerPosition = new Vector2(layout.PlayerSpawn.x + 0.5f, layout.PlayerSpawn.y + 0.5f);
@@ -318,7 +321,14 @@ namespace Rpg.Runtime
                 return TryOpenReconLead(lead);
 
             if (triggerId == "m06.pump-reunion")
+            {
+                if (CanProceedToExtraction())
+                {
+                    onProceedToExtraction();
+                    return true;
+                }
                 return TryOpenPumpRoomReunion();
+            }
 
             return false;
         }
@@ -390,7 +400,7 @@ namespace Rpg.Runtime
             string nearby = FindNearbyInteractableTriggerId();
             promptBanner.text = string.IsNullOrEmpty(nearby)
                 ? string.Empty
-                : FormatTriggerPrompt(nearby);
+                : FormatTriggerPrompt(nearby, CanProceedToExtraction());
             if (promptPlate != null && promptPlate.activeSelf != (promptBanner.text.Length > 0))
                 promptPlate.SetActive(promptBanner.text.Length > 0);
         }
@@ -399,6 +409,16 @@ namespace Rpg.Runtime
         {
             return M05LandingFacts.TryRead(getInt, out M05LandingReport? saved) &&
                 saved.HasValue;
+        }
+
+        private bool CanProceedToExtraction()
+        {
+            return onProceedToExtraction != null &&
+                HasVerifiedLanding() &&
+                getInt(M05LandingFacts.ArrivalSequenceKey) >= 0 &&
+                RescuePlanSettled &&
+                !M07ExtractionFacts.HasAnyPersistedFacts(getInt) &&
+                !M07ExtractionFacts.HasOrphanedM08SuccessorFacts(getInt);
         }
 
         private bool HasAnyPersistedRescuePlanFacts()
@@ -424,11 +444,15 @@ namespace Rpg.Runtime
             }
 
             if (triggerId == "m06.pump-reunion")
+            {
+                if (CanProceedToExtraction())
+                    return true;
                 // Keep the HUD prompt and the actual entry gate in agreement without
                 // allocating a reunion session for each nearby HUD refresh.
                 return !RescuePlanSettled &&
                     !HasAnyPersistedRescuePlanFacts() &&
                     M06PumpRoomReunionSession.CanOpenFromSavedFacts(getInt);
+            }
 
             return false;
         }
@@ -540,12 +564,20 @@ namespace Rpg.Runtime
             }
         }
 
-        private static string FormatTriggerPrompt(string triggerId)
+        private static string FormatTriggerPrompt(string triggerId, bool proceedToExtraction)
         {
-            string textKey;
+            string label = null;
+            string textKey = null;
             switch (triggerId)
             {
                 case "m06.pump-reunion":
+                    if (proceedToExtraction)
+                    {
+                        label = RpgUiLocalization.Language == RpgUiLocalization.Chinese
+                            ? "动身执行夜撤"
+                            : "Begin Night Extraction";
+                        break;
+                    }
                     textKey = "m06.hud.prompt.pump_reunion"; break;
                 case "m06.recon.escort-schedule":
                     textKey = "m06.hud.prompt.escort_schedule"; break;
@@ -565,7 +597,8 @@ namespace Rpg.Runtime
             string pad = RpgInputAdapter.GameplayGamepadInteractionLabel();
             string keys = string.IsNullOrEmpty(keyboard) ? pad
                 : string.IsNullOrEmpty(pad) ? keyboard : keyboard + " / " + pad;
-            string label = RpgUiLocalization.Get(textKey);
+            if (label == null)
+                label = RpgUiLocalization.Get(textKey);
             return string.IsNullOrEmpty(keys) ? label : "[" + keys + "] " + label;
         }
 
