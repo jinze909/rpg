@@ -279,7 +279,7 @@ namespace Rpg.Runtime
                 ApplyPromptCopy(_currentKind, null);
             }
 
-            float dt = Mathf.Max(0f, SanitizeFinite(deltaTime, 0f));
+            float dt = Mathf.Max(0f, RpgPresentationMath.SanitizeFinite(deltaTime, 0f));
             _elapsed += dt;
 
             float bobY = Mathf.Round((0.5f + 0.5f * Mathf.Sin(_elapsed * 4.8f)) * 4.0f);
@@ -334,14 +334,14 @@ namespace Rpg.Runtime
             Vector2 bubbleSize,
             Vector2 screenSize)
         {
-            float screenW = Mathf.Max(0f, SanitizeFinite(screenSize.x, 0f));
-            float screenH = Mathf.Max(0f, SanitizeFinite(screenSize.y, 0f));
-            float width = Mathf.Clamp(SanitizeFinite(bubbleSize.x, BubbleWidthPx), 0f, screenW);
-            float height = Mathf.Clamp(SanitizeFinite(bubbleSize.y, BubbleHeightPx), 0f, screenH);
+            float screenW = Mathf.Max(0f, RpgPresentationMath.SanitizeFinite(screenSize.x, 0f));
+            float screenH = Mathf.Max(0f, RpgPresentationMath.SanitizeFinite(screenSize.y, 0f));
+            float width = Mathf.Clamp(RpgPresentationMath.SanitizeFinite(bubbleSize.x, BubbleWidthPx), 0f, screenW);
+            float height = Mathf.Clamp(RpgPresentationMath.SanitizeFinite(bubbleSize.y, BubbleHeightPx), 0f, screenH);
             float halfW = width * 0.5f;
 
-            float rawX = SanitizeFinite(targetScreenTop.x, halfW);
-            float rawY = SanitizeFinite(targetScreenTop.y, TailHeightPx) + TargetOverheadScreenY + SanitizeFinite(bobY, 0f);
+            float rawX = RpgPresentationMath.SanitizeFinite(targetScreenTop.x, halfW);
+            float rawY = RpgPresentationMath.SanitizeFinite(targetScreenTop.y, TailHeightPx) + TargetOverheadScreenY + RpgPresentationMath.SanitizeFinite(bobY, 0f);
 
             float minY = Mathf.Min(TailHeightPx, Mathf.Max(0f, screenH - height));
             float maxY = Mathf.Max(minY, screenH - height);
@@ -362,7 +362,7 @@ namespace Rpg.Runtime
 
             if (_canvasRoot != null)
             {
-                DestroySafe(_canvasRoot);
+                RpgPresentationMath.DestroySafe(_canvasRoot);
                 _canvasRoot = null;
                 _canvas = null;
                 _bubbleRect = null;
@@ -375,13 +375,13 @@ namespace Rpg.Runtime
 
             if (_tailTexture != null)
             {
-                DestroySafe(_tailTexture);
+                RpgPresentationMath.DestroySafe(_tailTexture);
                 _tailTexture = null;
             }
 
             if (_trimTexture != null)
             {
-                DestroySafe(_trimTexture);
+                RpgPresentationMath.DestroySafe(_trimTexture);
                 _trimTexture = null;
             }
         }
@@ -556,28 +556,6 @@ namespace Rpg.Runtime
             return !(float.IsNaN(value.x) || float.IsInfinity(value.x) ||
                      float.IsNaN(value.y) || float.IsInfinity(value.y) ||
                      float.IsNaN(value.z) || float.IsInfinity(value.z));
-        }
-
-        private static float SanitizeFinite(float value, float fallback)
-        {
-            return float.IsNaN(value) || float.IsInfinity(value) ? fallback : value;
-        }
-
-        private static void DestroySafe(UnityEngine.Object obj)
-        {
-            if (obj == null)
-            {
-                return;
-            }
-
-            if (Application.isPlaying)
-            {
-                UnityEngine.Object.Destroy(obj);
-            }
-            else
-            {
-                UnityEngine.Object.DestroyImmediate(obj);
-            }
         }
     }
 }

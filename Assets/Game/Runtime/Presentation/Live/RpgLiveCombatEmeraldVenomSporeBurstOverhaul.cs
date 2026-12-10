@@ -157,7 +157,7 @@ namespace Rpg.Runtime
                     return;
                 }
 
-                _originWorld = SnapToPixelGrid(_followTarget.position);
+                _originWorld = RpgPresentationMath.SnapToPixelGrid(_followTarget.position);
             }
 
             if (deltaTime > 0f)
@@ -193,14 +193,6 @@ namespace Rpg.Runtime
             return Mathf.Round(value * PixelsPerUnit) / PixelsPerUnit;
         }
 
-        public static Vector3 SnapToPixelGrid(Vector3 position)
-        {
-            return new Vector3(
-                SnapScalar(position.x),
-                SnapScalar(position.y),
-                position.z);
-        }
-
         public static void ReleaseCachedSprites()
         {
             DestroyObjectSafe(ref s_mistSprite);
@@ -215,7 +207,7 @@ namespace Rpg.Runtime
         {
             EnsureVisuals();
 
-            _originWorld = SnapToPixelGrid(worldOrigin);
+            _originWorld = RpgPresentationMath.SnapToPixelGrid(worldOrigin);
             _activeDurationSeconds = Mathf.Max(0.12f, durationSeconds);
             _elapsedSeconds = 0f;
             _isEffectActive = true;
@@ -338,7 +330,7 @@ namespace Rpg.Runtime
                         _originWorld.x + (Mathf.Cos(angle) * spread) + swayX,
                         _originWorld.y + (Mathf.Sin(angle) * spread * 0.45f) + riseY,
                         _originWorld.z);
-                    renderer.transform.position = SnapToPixelGrid(sporeWorld);
+                    renderer.transform.position = RpgPresentationMath.SnapToPixelGrid(sporeWorld);
 
                     float pulse = 0.65f + (0.35f * Mathf.Sin((t * 13f) + (i * 1.1f)));
                     renderer.color = (i % 2 == 0)

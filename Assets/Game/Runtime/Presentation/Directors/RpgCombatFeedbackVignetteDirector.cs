@@ -136,7 +136,7 @@ namespace Rpg.Runtime
         public void TriggerPulse(CombatEdgePulseKind kind, float intensity = 1f)
         {
             EnsureVisualsBuilt();
-            float clampedIntensity = Mathf.Clamp(SanitizeFinite(intensity, 1f), 0.25f, 1.5f);
+            float clampedIntensity = Mathf.Clamp(RpgPresentationMath.SanitizeFinite(intensity, 1f), 0.25f, 1.5f);
 
             switch (kind)
             {
@@ -185,7 +185,7 @@ namespace Rpg.Runtime
 
         public void SetLowHealthRatio(float normalizedHealthRatio)
         {
-            _lowHealthRatio = Mathf.Clamp01(SanitizeFinite(normalizedHealthRatio, 1f));
+            _lowHealthRatio = Mathf.Clamp01(RpgPresentationMath.SanitizeFinite(normalizedHealthRatio, 1f));
             if (_lowHealthRatio <= LowHealthThreshold)
             {
                 EnsureVisualsBuilt();
@@ -221,7 +221,7 @@ namespace Rpg.Runtime
                 return;
             }
 
-            float dt = Mathf.Max(0f, SanitizeFinite(deltaTime, 0f));
+            float dt = Mathf.Max(0f, RpgPresentationMath.SanitizeFinite(deltaTime, 0f));
 
             if (_pulseActive)
             {
@@ -265,7 +265,7 @@ namespace Rpg.Runtime
 
             if (_canvasRoot != null)
             {
-                DestroySafe(_canvasRoot);
+                RpgPresentationMath.DestroySafe(_canvasRoot);
                 _canvasRoot = null;
                 _canvas = null;
                 _topPulseStrip = null;
@@ -276,21 +276,21 @@ namespace Rpg.Runtime
 
             if (_topRimTexture != null)
             {
-                DestroySafe(_topRimTexture);
+                RpgPresentationMath.DestroySafe(_topRimTexture);
                 _topRimTexture = null;
             }
 
             if (_bottomRimTexture != null)
             {
-                DestroySafe(_bottomRimTexture);
+                RpgPresentationMath.DestroySafe(_bottomRimTexture);
                 _bottomRimTexture = null;
             }
         }
 
         public static float EvaluatePulseAlpha(float normalizedTime, float peakAlpha)
         {
-            float t = Mathf.Clamp01(SanitizeFinite(normalizedTime, 1f));
-            float peak = Mathf.Clamp01(SanitizeFinite(peakAlpha, 0f));
+            float t = Mathf.Clamp01(RpgPresentationMath.SanitizeFinite(normalizedTime, 1f));
+            float peak = Mathf.Clamp01(RpgPresentationMath.SanitizeFinite(peakAlpha, 0f));
             if (t < 0.18f)
             {
                 return peak * (t / 0.18f);
@@ -302,8 +302,8 @@ namespace Rpg.Runtime
 
         public static float EvaluateHeartbeatAlpha(float timeSeconds, float severity)
         {
-            float t = Mathf.Max(0f, SanitizeFinite(timeSeconds, 0f));
-            float sev = Mathf.Clamp01(SanitizeFinite(severity, 0f));
+            float t = Mathf.Max(0f, RpgPresentationMath.SanitizeFinite(timeSeconds, 0f));
+            float sev = Mathf.Clamp01(RpgPresentationMath.SanitizeFinite(severity, 0f));
             float wave = 0.5f + 0.5f * Mathf.Sin(t * 4.2f);
             return Mathf.Lerp(0.06f, 0.18f, sev * wave);
         }
@@ -363,28 +363,6 @@ namespace Rpg.Runtime
             tex.SetPixels(pixels);
             tex.Apply(false, false);
             return tex;
-        }
-
-        private static float SanitizeFinite(float value, float fallback)
-        {
-            return float.IsNaN(value) || float.IsInfinity(value) ? fallback : value;
-        }
-
-        private static void DestroySafe(UnityEngine.Object obj)
-        {
-            if (obj == null)
-            {
-                return;
-            }
-
-            if (Application.isPlaying)
-            {
-                UnityEngine.Object.Destroy(obj);
-            }
-            else
-            {
-                UnityEngine.Object.DestroyImmediate(obj);
-            }
         }
     }
 }

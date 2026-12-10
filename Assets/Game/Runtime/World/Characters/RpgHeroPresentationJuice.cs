@@ -258,7 +258,7 @@ namespace Rpg.Runtime
 
                 if (puff.Elapsed >= puff.Duration)
                 {
-                    DestroySafe(puff.Root);
+                    RpgPresentationMath.DestroySafe(puff.Root);
                     puffs.RemoveAt(i);
                 }
             }
@@ -267,10 +267,10 @@ namespace Rpg.Runtime
         public void Cleanup()
         {
             for (int i = 0; i < puffs.Count; i++)
-                DestroySafe(puffs[i]?.Root);
+                RpgPresentationMath.DestroySafe(puffs[i]?.Root);
             puffs.Clear();
             if (floorContainer != null)
-                DestroySafe(floorContainer.gameObject);
+                RpgPresentationMath.DestroySafe(floorContainer.gameObject);
             floorContainer = null;
             contactShadow = null;
             lanternAura = null;
@@ -361,13 +361,6 @@ namespace Rpg.Runtime
                 wrapMode = TextureWrapMode.Clamp,
                 hideFlags = HideFlags.DontSave
             };
-        }
-
-        private static void DestroySafe(UnityEngine.Object obj)
-        {
-            if (obj == null) return;
-            if (Application.isPlaying) Destroy(obj);
-            else DestroyImmediate(obj);
         }
     }
 }

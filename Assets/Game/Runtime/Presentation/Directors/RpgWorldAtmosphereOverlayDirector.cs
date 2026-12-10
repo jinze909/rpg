@@ -373,7 +373,7 @@ namespace Rpg.Runtime
 
             if (_overlayRoot != null)
             {
-                DestroySafe(_overlayRoot);
+                RpgPresentationMath.DestroySafe(_overlayRoot);
                 _overlayRoot = null;
                 _overlayCanvas = null;
                 _topSkyStrip = null;
@@ -558,25 +558,8 @@ namespace Rpg.Runtime
                 return;
             }
 
-            DestroySafe(tex);
+            RpgPresentationMath.DestroySafe(tex);
             tex = null;
-        }
-
-        private static void DestroySafe(UnityEngine.Object obj)
-        {
-            if (obj == null)
-            {
-                return;
-            }
-
-            if (Application.isPlaying)
-            {
-                UnityEngine.Object.Destroy(obj);
-            }
-            else
-            {
-                UnityEngine.Object.DestroyImmediate(obj);
-            }
         }
     }
 }

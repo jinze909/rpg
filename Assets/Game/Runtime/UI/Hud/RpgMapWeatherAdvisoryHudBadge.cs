@@ -239,7 +239,7 @@ namespace Rpg.Runtime
 
             _disposed = true;
             RpgUiLocalization.Changed -= RenderCurrentReport;
-            DestroySafe(_rootObject);
+            RpgPresentationMath.DestroySafe(_rootObject);
         }
 
         private static string EnglishRisk(RpgMapTravelRiskLevel risk) => risk switch
@@ -346,23 +346,6 @@ namespace Rpg.Runtime
             text.color = color;
             text.raycastTarget = false;
             return text;
-        }
-
-        private static void DestroySafe(UnityEngine.Object obj)
-        {
-            if (obj == null)
-            {
-                return;
-            }
-
-            if (Application.isPlaying)
-            {
-                UnityEngine.Object.Destroy(obj);
-            }
-            else
-            {
-                UnityEngine.Object.DestroyImmediate(obj);
-            }
         }
     }
 }

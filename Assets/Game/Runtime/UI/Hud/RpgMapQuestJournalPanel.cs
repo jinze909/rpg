@@ -552,16 +552,9 @@ namespace Rpg.Runtime
                 // In Play Mode Destroy is deferred; hide old children now so they
                 // cannot overlap newly rebuilt scroll rows for one rendered frame.
                 spawnedRows[i].SetActive(false);
-                DestroySafe(spawnedRows[i]);
+                RpgPresentationMath.DestroySafe(spawnedRows[i]);
             }
             spawnedRows.Clear();
-        }
-
-        private static void DestroySafe(UnityEngine.Object obj)
-        {
-            if (obj == null) return;
-            if (Application.isPlaying) UnityEngine.Object.Destroy(obj);
-            else UnityEngine.Object.DestroyImmediate(obj);
         }
 
         public void Dispose()
@@ -570,7 +563,7 @@ namespace Rpg.Runtime
             disposed = true;
             visible = false;
             ClearRows();
-            DestroySafe(rootObject);
+            RpgPresentationMath.DestroySafe(rootObject);
         }
     }
 

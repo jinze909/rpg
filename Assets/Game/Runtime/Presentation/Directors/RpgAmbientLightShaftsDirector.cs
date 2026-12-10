@@ -138,7 +138,7 @@ namespace Rpg.Runtime
             EnsureVisualsBuilt();
 
             _currentPreset = preset;
-            _targetIntensity = Mathf.Clamp(SanitizeFinite(intensity, 1f), 0.1f, 1.25f);
+            _targetIntensity = Mathf.Clamp(RpgPresentationMath.SanitizeFinite(intensity, 1f), 0.1f, 1.25f);
             _isActive = true;
             _isFadingOut = false;
 
@@ -180,7 +180,7 @@ namespace Rpg.Runtime
                 return;
             }
 
-            float dt = Mathf.Clamp(SanitizeFinite(deltaTime, 0f), 0f, 0.25f);
+            float dt = Mathf.Clamp(RpgPresentationMath.SanitizeFinite(deltaTime, 0f), 0f, 0.25f);
             _elapsed += dt;
 
             if (_isActive)
@@ -240,7 +240,7 @@ namespace Rpg.Runtime
 
             if (_canvasRoot != null)
             {
-                DestroySafe(_canvasRoot);
+                RpgPresentationMath.DestroySafe(_canvasRoot);
                 _canvasRoot = null;
                 _canvas = null;
                 _canvasGroup = null;
@@ -252,13 +252,13 @@ namespace Rpg.Runtime
 
             if (_beamTexture != null)
             {
-                DestroySafe(_beamTexture);
+                RpgPresentationMath.DestroySafe(_beamTexture);
                 _beamTexture = null;
             }
 
             if (_moteTexture != null)
             {
-                DestroySafe(_moteTexture);
+                RpgPresentationMath.DestroySafe(_moteTexture);
                 _moteTexture = null;
             }
         }
@@ -334,8 +334,8 @@ namespace Rpg.Runtime
 
         private void ApplyMotion(float viewportWidth, float viewportHeight)
         {
-            float safeW = Mathf.Max(160f, SanitizeFinite(viewportWidth, 320f));
-            float safeH = Mathf.Max(120f, SanitizeFinite(viewportHeight, 180f));
+            float safeW = Mathf.Max(160f, RpgPresentationMath.SanitizeFinite(viewportWidth, 320f));
+            float safeH = Mathf.Max(120f, RpgPresentationMath.SanitizeFinite(viewportHeight, 180f));
 
             ResolvePresetColors(_currentPreset, out Color baseBeam, out Color baseMote);
             _canvasGroup.alpha = Mathf.Clamp01(_fadeRatio * _targetIntensity);
@@ -443,28 +443,6 @@ namespace Rpg.Runtime
             tex.SetPixels(pixels);
             tex.Apply(false, false);
             return tex;
-        }
-
-        private static float SanitizeFinite(float value, float fallback)
-        {
-            return float.IsNaN(value) || float.IsInfinity(value) ? fallback : value;
-        }
-
-        private static void DestroySafe(UnityEngine.Object obj)
-        {
-            if (obj == null)
-            {
-                return;
-            }
-
-            if (Application.isPlaying)
-            {
-                UnityEngine.Object.Destroy(obj);
-            }
-            else
-            {
-                UnityEngine.Object.DestroyImmediate(obj);
-            }
         }
     }
 }

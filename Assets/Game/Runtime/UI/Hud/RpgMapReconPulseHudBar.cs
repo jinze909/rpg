@@ -266,7 +266,7 @@ namespace Rpg.Runtime
 
             _disposed = true;
             _lastPings.Clear();
-            DestroySafe(_rootObject);
+            RpgPresentationMath.DestroySafe(_rootObject);
         }
 
         private void HandleScanButtonClicked()
@@ -551,23 +551,6 @@ namespace Rpg.Runtime
                 Color.white);
             labelText.text = label;
             return btn;
-        }
-
-        private static void DestroySafe(UnityEngine.Object obj)
-        {
-            if (obj == null)
-            {
-                return;
-            }
-
-            if (Application.isPlaying)
-            {
-                UnityEngine.Object.Destroy(obj);
-            }
-            else
-            {
-                UnityEngine.Object.DestroyImmediate(obj);
-            }
         }
     }
 }

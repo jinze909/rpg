@@ -556,7 +556,7 @@ namespace Rpg.Runtime
                 if (row != null)
                 {
                     row.SetActive(false);
-                    DestroySafe(row);
+                    RpgPresentationMath.DestroySafe(row);
                 }
             }
 
@@ -578,7 +578,7 @@ namespace Rpg.Runtime
             _campRestFeedbackPending = false;
             if (_restEffect != null)
                 _restEffect.DestroyWorldOwned();
-            DestroySafe(_rootObject);
+            RpgPresentationMath.DestroySafe(_rootObject);
         }
 
         private static GameObject CreateBox(
@@ -687,23 +687,6 @@ namespace Rpg.Runtime
             }
 
             return font;
-        }
-
-        private static void DestroySafe(UnityEngine.Object obj)
-        {
-            if (obj == null)
-            {
-                return;
-            }
-
-            if (Application.isPlaying)
-            {
-                UnityEngine.Object.Destroy(obj);
-            }
-            else
-            {
-                UnityEngine.Object.DestroyImmediate(obj);
-            }
         }
     }
 }

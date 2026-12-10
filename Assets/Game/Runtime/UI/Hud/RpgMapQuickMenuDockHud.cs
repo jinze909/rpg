@@ -238,7 +238,7 @@ namespace Rpg.Runtime
             RpgUiLocalization.Changed -= RefreshCaptions;
             RpgInputAdapter.BindingOverridesChanged -= RefreshCaptions;
             _buttons.Clear();
-            DestroySafe(_rootObject);
+            RpgPresentationMath.DestroySafe(_rootObject);
         }
 
         private bool CanClick(Button button)
@@ -318,23 +318,6 @@ namespace Rpg.Runtime
             txt.alignment = TextAnchor.MiddleCenter;
             txt.color = Color.white;
             return btn;
-        }
-
-        private static void DestroySafe(UnityEngine.Object obj)
-        {
-            if (obj == null)
-            {
-                return;
-            }
-
-            if (Application.isPlaying)
-            {
-                UnityEngine.Object.Destroy(obj);
-            }
-            else
-            {
-                UnityEngine.Object.DestroyImmediate(obj);
-            }
         }
     }
 }
