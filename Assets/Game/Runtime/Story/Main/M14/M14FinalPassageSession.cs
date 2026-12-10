@@ -20,6 +20,8 @@ namespace Rpg.Runtime
     {
         public M14Phase Phase { get; private set; } = M14Phase.RouteExecution;
         public M13DepartureRecord Departure { get; }
+        public bool YiLeiPresentWithAuthority { get; }
+        public bool LuJunPresentAtPass { get; }
         public M14BorderForceAction BorderForceAction { get; private set; } =
             M14BorderForceAction.NotRouteB;
         public M14LuJunDisposition LuJunDisposition { get; private set; } =
@@ -35,13 +37,32 @@ namespace Rpg.Runtime
         public bool IsCompleted => Phase == M14Phase.Completed;
         private bool committing;
 
-        private M14FinalPassageSession(M13DepartureRecord departure)
+        private M14FinalPassageSession(
+            M13DepartureRecord departure,
+            bool yiLeiPresentWithAuthority,
+            bool luJunPresentAtPass)
         {
             Departure = departure;
+            bool routeA = departure.Route == M13ApproachRoute.RouteASupervisedCivilian;
+            YiLeiPresentWithAuthority = routeA && yiLeiPresentWithAuthority;
+            LuJunPresentAtPass = routeA && luJunPresentAtPass;
         }
 
         public static bool TryCreateFromSavedFacts(
             Func<string, int> getInt,
+            out M14FinalPassageSession session)
+        {
+            return TryCreateFromSavedFacts(
+                getInt,
+                yiLeiPresentWithAuthority: false,
+                luJunPresentAtPass: false,
+                out session);
+        }
+
+        public static bool TryCreateFromSavedFacts(
+            Func<string, int> getInt,
+            bool yiLeiPresentWithAuthority,
+            bool luJunPresentAtPass,
             out M14FinalPassageSession session)
         {
             session = null;
@@ -51,7 +72,10 @@ namespace Rpg.Runtime
                 !departure.HasValue)
                 return false;
 
-            session = new M14FinalPassageSession(departure.Value);
+            session = new M14FinalPassageSession(
+                departure.Value,
+                yiLeiPresentWithAuthority,
+                luJunPresentAtPass);
             return true;
         }
 
@@ -177,7 +201,9 @@ namespace Rpg.Runtime
                     BorderForceAction,
                     LuJunDisposition,
                     outcome,
-                    FogMasteryBonusApplied);
+                    FogMasteryBonusApplied,
+                    YiLeiPresentWithAuthority,
+                    LuJunPresentAtPass);
 
                 if (!M14FinalPassageFacts.TryRead(getInt, out M14FinalPassageRecord? existing))
                     return false;
@@ -221,7 +247,9 @@ namespace Rpg.Runtime
                 expected.BorderForceAction == saved.BorderForceAction &&
                 expected.LuJunDisposition == saved.LuJunDisposition &&
                 expected.AyuanOutcome == saved.AyuanOutcome &&
-                expected.FogMasteryBonusApplied == saved.FogMasteryBonusApplied;
+                expected.FogMasteryBonusApplied == saved.FogMasteryBonusApplied &&
+                expected.YiLeiPresentWithAuthority == saved.YiLeiPresentWithAuthority &&
+                expected.LuJunPresentAtPass == saved.LuJunPresentAtPass;
         }
     }
 }

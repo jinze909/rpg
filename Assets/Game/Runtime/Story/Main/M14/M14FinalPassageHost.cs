@@ -20,11 +20,15 @@ namespace Rpg.Runtime
         private readonly Func<bool> fogRelayCompleted;
         private readonly Func<bool> fogMasteryBonusAvailable;
         private readonly Func<M14CivilianCounts> readCivilianCounts;
+        private readonly Func<bool> yiLeiPresentWithAuthority;
+        private readonly Func<bool> luJunPresentAtPass;
         private readonly Func<string, int> getInt;
         private readonly Action<string, int> setInt;
         private M14FinalPassageSession session;
         private M14FinalPassageView activeView;
         private int? openedArrivalSequence;
+        private bool openedYiLeiPresentWithAuthority;
+        private bool openedLuJunPresentAtPass;
         private bool disposed;
         private bool opening;
 
@@ -47,6 +51,35 @@ namespace Rpg.Runtime
             Func<M14CivilianCounts> readCivilianCounts,
             Func<string, int> getInt,
             Action<string, int> setInt)
+            : this(
+                parent,
+                atStraitAction,
+                validSupervisionCredentials,
+                validPortGuarantee,
+                threeOpenDoorBellsRung,
+                fogRelayCompleted,
+                fogMasteryBonusAvailable,
+                readCivilianCounts,
+                () => false,
+                () => false,
+                getInt,
+                setInt)
+        {
+        }
+
+        public M14FinalPassageHost(
+            Transform parent,
+            Func<bool> atStraitAction,
+            Func<bool> validSupervisionCredentials,
+            Func<bool> validPortGuarantee,
+            Func<bool> threeOpenDoorBellsRung,
+            Func<bool> fogRelayCompleted,
+            Func<bool> fogMasteryBonusAvailable,
+            Func<M14CivilianCounts> readCivilianCounts,
+            Func<bool> yiLeiPresentWithAuthority,
+            Func<bool> luJunPresentAtPass,
+            Func<string, int> getInt,
+            Action<string, int> setInt)
         {
             this.parent = parent ?? throw new ArgumentNullException(nameof(parent));
             this.atStraitAction = atStraitAction ??
@@ -63,6 +96,10 @@ namespace Rpg.Runtime
                 throw new ArgumentNullException(nameof(fogMasteryBonusAvailable));
             this.readCivilianCounts = readCivilianCounts ??
                 throw new ArgumentNullException(nameof(readCivilianCounts));
+            this.yiLeiPresentWithAuthority = yiLeiPresentWithAuthority ??
+                throw new ArgumentNullException(nameof(yiLeiPresentWithAuthority));
+            this.luJunPresentAtPass = luJunPresentAtPass ??
+                throw new ArgumentNullException(nameof(luJunPresentAtPass));
             this.getInt = getInt ?? throw new ArgumentNullException(nameof(getInt));
             this.setInt = setInt ?? throw new ArgumentNullException(nameof(setInt));
         }
@@ -98,15 +135,20 @@ namespace Rpg.Runtime
             if (arrivalSequence < 0 || !atStraitAction() || HasAnyPersistedFacts())
                 return false;
 
+            bool yiLeiAuthority = yiLeiPresentWithAuthority();
+            bool luJunPresent = luJunPresentAtPass();
             if (!M14FinalPassageSession.TryCreateFromSavedFacts(
-                    getInt, out M14FinalPassageSession created) ||
-                disposed || parent == null ||
+                    getInt, yiLeiAuthority, luJunPresent,
+                    out M14FinalPassageSession created) ||
+                !atStraitAction() || HasAnyPersistedFacts() ||
                 getInt(M05LandingFacts.ArrivalSequenceKey) != arrivalSequence ||
                 disposed || parent == null)
                 return false;
 
             session = created;
             openedArrivalSequence = arrivalSequence;
+            openedYiLeiPresentWithAuthority = created.YiLeiPresentWithAuthority;
+            openedLuJunPresentAtPass = created.LuJunPresentAtPass;
             activeView = new M14FinalPassageView(
                 parent,
                 session,
@@ -131,7 +173,9 @@ namespace Rpg.Runtime
                 getInt(M14FinalPassageFacts.UndecidedCountKey) != 0 ||
                 getInt(M14FinalPassageFacts.BorderForceActionKey) != 0 ||
                 getInt(M14FinalPassageFacts.LuJunDispositionKey) != 0 ||
-                getInt(M14FinalPassageFacts.FogMasteryBonusKey) != 0;
+                getInt(M14FinalPassageFacts.FogMasteryBonusKey) != 0 ||
+                getInt(M14FinalPassageFacts.YiLeiAuthorityKey) != 0 ||
+                getInt(M14FinalPassageFacts.LuJunPresentKey) != 0;
         }
 
         private bool HasLiveRouteProofs(M14FinalPassageSession expectedSession)
@@ -139,7 +183,9 @@ namespace Rpg.Runtime
             switch (expectedSession.Departure.Route)
             {
                 case M13ApproachRoute.RouteASupervisedCivilian:
-                    return validSupervisionCredentials() && validPortGuarantee();
+                    return validSupervisionCredentials() && validPortGuarantee() &&
+                        yiLeiPresentWithAuthority() == openedYiLeiPresentWithAuthority &&
+                        luJunPresentAtPass() == openedLuJunPresentAtPass;
                 case M13ApproachRoute.RouteBBellTowerAssault:
                     return threeOpenDoorBellsRung();
                 case M13ApproachRoute.RouteCOldCanalNightRun:
