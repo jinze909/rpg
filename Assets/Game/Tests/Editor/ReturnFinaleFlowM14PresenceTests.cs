@@ -71,7 +71,7 @@ namespace Rpg.Tests.Editor
             Assert.That(M12BridgeTruthFacts.TryRecord(new M12BridgeTruthRecord(
                 true, true, M12LuConfrontationReply.YouSaidThatLastTime,
                 false, M12StatementFlags.RequiredBase, false, false,
-                M12TruthDisclosure.WillingKnowers,
+                M12TruthDisclosure.WillingKnowersLedger,
                 M12JiangShenPresence.None, yiLeiPresentWithAuthority: true), read, write), Is.True);
             Assert.That(M13DepartureRiskFacts.TryRecordDeparture(new M13DepartureRecord(
                 M13ApproachRoute.RouteASupervisedCivilian, true, false, false, false),
@@ -139,12 +139,12 @@ namespace Rpg.Tests.Editor
 
                     view.Pager.FinishAll();
                     view.RelieveLuJunButton.onClick.Invoke();
-                    view.Pager.FinishAll();
-                    view.VerifyCivilianExitButton.onClick.Invoke();
                     StringAssert.DoesNotContain("伊蕾把监察副本一页一页摊开", view.Pager.FullText);
                     StringAssert.DoesNotContain("钟楼的栏杆边，陆钧站在高处", view.Pager.FullText);
                     StringAssert.Contains("核验过的监察副本和港务担保摊在副手面前", view.Pager.FullText);
 
+                    view.Pager.FinishAll();
+                    view.VerifyCivilianExitButton.onClick.Invoke();
                     view.Pager.FinishAll();
                     view.SettleAyuanSafeButton.onClick.Invoke();
                     Assert.That(finale.ActiveM14Host.IsCompleted, Is.True);
@@ -194,14 +194,15 @@ namespace Rpg.Tests.Editor
 
                     view.Pager.FinishAll();
                     view.RelieveLuJunButton.onClick.Invoke();
-                    view.Pager.FinishAll();
-                    view.VerifyCivilianExitButton.onClick.Invoke();
                     StringAssert.Contains("伊蕾把监察副本一页一页摊开", view.Pager.FullText);
                     StringAssert.Contains("钟楼的栏杆边，陆钧站在高处", view.Pager.FullText);
 
                     RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                     StringAssert.Contains("Yi Lei spreads the supervision copy page by page", view.Pager.FullText);
                     StringAssert.Contains("By the bell-tower railing, Lu Jun stands above the square", view.Pager.FullText);
+
+                    view.Pager.FinishAll();
+                    view.VerifyCivilianExitButton.onClick.Invoke();
 
                     // Changing either witness proof before settlement must block persistence.
                     view.Pager.FinishAll();
