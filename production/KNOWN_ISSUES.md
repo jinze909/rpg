@@ -176,6 +176,7 @@
 - 类型与状态。技术债，候选 `codex/pending/iso-echo-rescue-members` 已修，待同 SHA Unity CI。
 - 修复。`RescueQuestGuid`/`RescueExperience`/`RescueSettled`/`SettleRescue` 从 `OrkPartyBridge` 移到试验场子类 `EchoWellOrkParty`（脚本与 GUID 不变）；主线只保留 `ExperienceStatus` 与 `PrototypeCombatantGuid`。旧原型存档的经验转移改由虚属性 `TransferLegacyPrototypeExperience` 决定，基类恒为 false，只有试验场在救援已结算时开启。救援后续 `EchoWellRescueAftermath` 只接受 `EchoWellOrkParty`。`RpgTitleTrialIsolationTests.MainlinePartyBridgeDoesNotOwnTheTrialRescue` 禁止 `OrkPartyBridge.cs` 再提及这些成员和 `EchoWellRescueConfig`。
 - 剩余。S00 `Bootstrap` 的基类队伍不再为「救援已结算 + 旧 0 号战斗者存档」转移经验；玩家无法进入试验场，此路径只影响开发存档。`tools/refactor/rename_manifest.json` 仍记录旧的 `Trial/EchoWellPartyConfig` 目标，只是历史改名记录，不再运行。
+- 下一步。Combat 目录下的 `OrkRoleEncounter` 仍直接引用试验场类型（`EchoWellOrkParty`、救援后续），这是后续隔离步骤，本条不覆盖。
 
 ## FX-LAZY-001 · 退出时不创建特效的检查没有自动化证据（2026-12-10）
 
