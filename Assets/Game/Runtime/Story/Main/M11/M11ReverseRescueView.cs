@@ -58,18 +58,7 @@ namespace Rpg.Runtime
             this.onCommitRequested = onCommitRequested ??
                 throw new ArgumentNullException(nameof(onCommitRequested));
 
-            canvasObject = new GameObject("M11 reverse rescue canvas",
-                typeof(RectTransform), typeof(Canvas));
-            canvasObject.transform.SetParent(parent, false);
-            var canvas = canvasObject.GetComponent<Canvas>();
-            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-            canvas.sortingOrder = 152;
-            var scaler = canvasObject.AddComponent<CanvasScaler>();
-            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution = new Vector2(
-                RpgUiTheme.ReferenceWidth, RpgUiTheme.ReferenceHeight);
-            RpgUiTheme.FitReferenceArea(scaler);
-            canvasObject.AddComponent<GraphicRaycaster>();
+            canvasObject = RpgUiTheme.CreateScreenCanvas(parent, "M11 reverse rescue canvas", 152).gameObject;
 
             var holder = new GameObject("M11 reverse rescue bottom panel", typeof(RectTransform));
             holder.transform.SetParent(canvasObject.transform, false);

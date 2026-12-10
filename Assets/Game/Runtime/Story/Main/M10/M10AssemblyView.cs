@@ -71,18 +71,7 @@ namespace Rpg.Runtime
             this.onCommitRequested = onCommitRequested ??
                 throw new ArgumentNullException(nameof(onCommitRequested));
 
-            canvasObject = new GameObject("M10 assembly canvas",
-                typeof(RectTransform), typeof(Canvas));
-            canvasObject.transform.SetParent(parent, false);
-            var canvas = canvasObject.GetComponent<Canvas>();
-            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-            canvas.sortingOrder = 150;
-            var scaler = canvasObject.AddComponent<CanvasScaler>();
-            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution = new Vector2(
-                RpgUiTheme.ReferenceWidth, RpgUiTheme.ReferenceHeight);
-            RpgUiTheme.FitReferenceArea(scaler);
-            canvasObject.AddComponent<GraphicRaycaster>();
+            canvasObject = RpgUiTheme.CreateScreenCanvas(parent, "M10 assembly canvas", 150).gameObject;
 
             var holder = new GameObject("M10 assembly bottom panel", typeof(RectTransform));
             holder.transform.SetParent(canvasObject.transform, false);

@@ -85,18 +85,8 @@ namespace Rpg.Runtime
                 throw new ArgumentNullException(nameof(onStandingSpotSubmitted));
             this.onEndingDismissed = onEndingDismissed;
 
-            canvasObject = new GameObject("M16 epilogue canvas",
-                typeof(RectTransform), typeof(Canvas));
-            canvasObject.transform.SetParent(parent, false);
-            canvas = canvasObject.GetComponent<Canvas>();
-            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-            canvas.sortingOrder = 162;
-            var scaler = canvasObject.AddComponent<CanvasScaler>();
-            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution = new Vector2(
-                RpgUiTheme.ReferenceWidth, RpgUiTheme.ReferenceHeight);
-            RpgUiTheme.FitReferenceArea(scaler);
-            canvasObject.AddComponent<GraphicRaycaster>();
+            canvas = RpgUiTheme.CreateScreenCanvas(parent, "M16 epilogue canvas", 162);
+            canvasObject = canvas.gameObject;
 
             var holder = new GameObject("M16 epilogue bottom panel", typeof(RectTransform));
             holder.transform.SetParent(canvasObject.transform, false);

@@ -54,18 +54,7 @@ namespace Rpg.Runtime
             this.onCompleted = onCompleted ?? throw new ArgumentNullException(nameof(onCompleted));
             this.observedHouseholdSize = observedHouseholdSize;
 
-            canvasObject = new GameObject("M09 east shore night ferry canvas",
-                typeof(RectTransform), typeof(Canvas));
-            canvasObject.transform.SetParent(parent, false);
-            var canvas = canvasObject.GetComponent<Canvas>();
-            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-            canvas.sortingOrder = 139;
-            var scaler = canvasObject.AddComponent<CanvasScaler>();
-            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution = new Vector2(
-                RpgUiTheme.ReferenceWidth, RpgUiTheme.ReferenceHeight);
-            RpgUiTheme.FitReferenceArea(scaler);
-            canvasObject.AddComponent<GraphicRaycaster>();
+            canvasObject = RpgUiTheme.CreateScreenCanvas(parent, "M09 east shore night ferry canvas", 139).gameObject;
 
             var holder = new GameObject("M09 night ferry bottom panel", typeof(RectTransform));
             holder.transform.SetParent(canvasObject.transform, false);

@@ -71,18 +71,7 @@ namespace Rpg.Runtime
             this.onResolutionSubmitted = onResolutionSubmitted ??
                 throw new ArgumentNullException(nameof(onResolutionSubmitted));
 
-            canvasObject = new GameObject("RC05 third squad canvas",
-                typeof(RectTransform), typeof(Canvas));
-            canvasObject.transform.SetParent(parent, false);
-            var canvas = canvasObject.GetComponent<Canvas>();
-            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-            canvas.sortingOrder = 148;
-            var scaler = canvasObject.AddComponent<CanvasScaler>();
-            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution = new Vector2(
-                RpgUiTheme.ReferenceWidth, RpgUiTheme.ReferenceHeight);
-            RpgUiTheme.FitReferenceArea(scaler);
-            canvasObject.AddComponent<GraphicRaycaster>();
+            canvasObject = RpgUiTheme.CreateScreenCanvas(parent, "RC05 third squad canvas", 148).gameObject;
 
             var holder = new GameObject("RC05 third squad bottom panel", typeof(RectTransform));
             holder.transform.SetParent(canvasObject.transform, false);

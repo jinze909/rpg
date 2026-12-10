@@ -85,18 +85,7 @@ namespace Rpg.Runtime
                 ? M15RollCallViewStep.Completed
                 : M15RollCallViewStep.SelectReader;
 
-            canvasObject = new GameObject("M15 final roll call canvas",
-                typeof(RectTransform), typeof(Canvas));
-            canvasObject.transform.SetParent(parent, false);
-            var canvas = canvasObject.GetComponent<Canvas>();
-            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-            canvas.sortingOrder = 142;
-            var scaler = canvasObject.AddComponent<CanvasScaler>();
-            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution = new Vector2(
-                RpgUiTheme.ReferenceWidth, RpgUiTheme.ReferenceHeight);
-            RpgUiTheme.FitReferenceArea(scaler);
-            canvasObject.AddComponent<GraphicRaycaster>();
+            canvasObject = RpgUiTheme.CreateScreenCanvas(parent, "M15 final roll call canvas", 142).gameObject;
 
             var holder = new GameObject("M15 roll call bottom panel", typeof(RectTransform));
             holder.transform.SetParent(canvasObject.transform, false);

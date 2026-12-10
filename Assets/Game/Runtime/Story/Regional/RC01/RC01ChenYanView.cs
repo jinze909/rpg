@@ -54,18 +54,7 @@ namespace Rpg.Runtime
             this.onOutcomeSubmitted = onOutcomeSubmitted ??
                 throw new ArgumentNullException(nameof(onOutcomeSubmitted));
 
-            canvasObject = new GameObject("RC01 chen yan canvas",
-                typeof(RectTransform), typeof(Canvas));
-            canvasObject.transform.SetParent(parent, false);
-            var canvas = canvasObject.GetComponent<Canvas>();
-            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-            canvas.sortingOrder = 145;
-            var scaler = canvasObject.AddComponent<CanvasScaler>();
-            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution = new Vector2(
-                RpgUiTheme.ReferenceWidth, RpgUiTheme.ReferenceHeight);
-            RpgUiTheme.FitReferenceArea(scaler);
-            canvasObject.AddComponent<GraphicRaycaster>();
+            canvasObject = RpgUiTheme.CreateScreenCanvas(parent, "RC01 chen yan canvas", 145).gameObject;
 
             var holder = new GameObject("RC01 chen yan bottom panel", typeof(RectTransform));
             holder.transform.SetParent(canvasObject.transform, false);

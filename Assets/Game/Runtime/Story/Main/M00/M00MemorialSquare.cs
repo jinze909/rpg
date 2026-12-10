@@ -183,17 +183,7 @@ namespace Rpg.Runtime
         private void BuildScene()
         {
             artManifest = RpgPixelArtManifest.LoadDefault();
-            var canvasObject = new GameObject("M00 memorial square canvas",
-                typeof(RectTransform), typeof(Canvas));
-            canvasObject.transform.SetParent(transform, false);
-            canvas = canvasObject.GetComponent<Canvas>();
-            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-            canvas.sortingOrder = 90;
-            var scaler = canvasObject.AddComponent<CanvasScaler>();
-            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution = new Vector2(960f, 540f);
-            RpgUiTheme.FitReferenceArea(scaler);
-            canvasObject.AddComponent<GraphicRaycaster>();
+            canvas = RpgUiTheme.CreateScreenCanvas(transform, "M00 memorial square canvas", 90);
 
             // Fit the authored 960x540 logical scene inside portrait and ultrawide
             // viewports without changing player motion or Makinom facts.

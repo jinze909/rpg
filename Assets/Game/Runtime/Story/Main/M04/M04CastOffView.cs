@@ -46,18 +46,7 @@ namespace Rpg.Runtime
             this.onSailed = onSailed ?? throw new ArgumentNullException(nameof(onSailed));
             artManifest = RpgPixelArtManifest.LoadDefault();
 
-            canvasObject = new GameObject("M04 cast off canvas",
-                typeof(RectTransform), typeof(Canvas));
-            canvasObject.transform.SetParent(parent, false);
-            var canvas = canvasObject.GetComponent<Canvas>();
-            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-            canvas.sortingOrder = 130;
-            var scaler = canvasObject.AddComponent<CanvasScaler>();
-            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution = new Vector2(
-                RpgUiTheme.ReferenceWidth, RpgUiTheme.ReferenceHeight);
-            RpgUiTheme.FitReferenceArea(scaler);
-            canvasObject.AddComponent<GraphicRaycaster>();
+            canvasObject = RpgUiTheme.CreateScreenCanvas(parent, "M04 cast off canvas", 130).gameObject;
 
             var holder = new GameObject("M04 cast off bottom panel", typeof(RectTransform));
             holder.transform.SetParent(canvasObject.transform, false);
