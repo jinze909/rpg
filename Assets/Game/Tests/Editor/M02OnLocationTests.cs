@@ -413,7 +413,7 @@ namespace Rpg.Tests.Editor
                 AssertHarborPortraitBody(deskPager, desktopPageSize, desktopPagePosition);
                 AssertPageFooterClear(authored, box, deskPager);
                 AssertHarborPortraitChoices(authored, box, new[] { desk.LeaveButton });
-                AssertHarborNativeHitTargets(deskCanvas, new[] { desk.LeaveButton }, topics);
+                AssertM02NativeHitTargets(deskCanvas, new[] { desk.LeaveButton }, topics);
                 AssertInBox(authored, box, desk.Dialogue.transform, desk.StageIcon.transform);
                 EchoWellSmokeHost.CaptureWorldWithCanvas(world, deskCanvas,
                     "m02-harbor-office-on-location-portrait-zh", 960, 2134);
@@ -423,7 +423,7 @@ namespace Rpg.Tests.Editor
                 ReadFullHarborOpening(desk, deskPager, topics, authored, box);
                 Assert.That(deskPager.HasMorePages, Is.False);
                 AssertHarborPortraitChoices(authored, box, rows);
-                AssertHarborNativeHitTargets(deskCanvas, rows);
+                AssertM02NativeHitTargets(deskCanvas, rows);
                 Assert.That(Relative(authored, desk.LeaveButton.transform).yMax,
                     Is.LessThan(Relative(authored, topics[3].transform).yMin), "The way out is the last row.");
                 EchoWellSmokeHost.CaptureWorldWithCanvas(world, deskCanvas,
@@ -451,7 +451,7 @@ namespace Rpg.Tests.Editor
                     "m02-harbor-office-320x800-first-en", 320, 800);
                 ReadFullHarborOpening(desk, deskPager, topics, authored, box);
                 Rect portraitColumn = AssertHarborPortraitChoices(authored, box, rows);
-                AssertHarborNativeHitTargets(deskCanvas, rows);
+                AssertM02NativeHitTargets(deskCanvas, rows);
                 AssertCastInFreeBand(world, new[] { player, hanQiao }, box, nameplate, portraitColumn,
                     "harbor office portrait with all five choices", width: 960, height: 2134);
                 AssertDoorAndBuildingInFreeBand(world, M02HarborTown.HarborOfficeDoorMarker,
@@ -482,7 +482,7 @@ namespace Rpg.Tests.Editor
                 {
                     desk.LayoutForViewportAspect(320f / 800f);
                     deskPager.FinishAll();
-                    AssertHarborNativeHitTargets(deskCanvas, rows.Where(t => t.gameObject.activeSelf).ToArray(),
+                    AssertM02NativeHitTargets(deskCanvas, rows.Where(t => t.gameObject.activeSelf).ToArray(),
                         activate: shipTopic);
                     deskPager.RevealPage();
                     EchoWellSmokeHost.CaptureOverlayCanvasAt(deskCanvas,
@@ -763,14 +763,49 @@ namespace Rpg.Tests.Editor
                     "m02-qi-que-night-native-landscape-640x360", 640, 360, requirePictureAtVerticalEdges: true,
                     inspectRenderedCamera: rendered => AssertNativeFrameContains(rendered, qiQueWarehouse, player, qiQue));
 
-                night.LayoutForViewportAspect(16f / 9f);
+                // Read through the actual warehouse entry before selecting its
+                // real story action. The short entry may fit on a single page.
+                night.LayoutForViewportAspect(320f / 800f);
                 box = AssertDarkPanel(authored, "M02 Qi Que dialogue box");
-                for (int i = 0; i < 4; i++)
+                ReadWarehousePages(night, warehouseCanvas, authored, box, capture: null);
+                ClickWarehouseControl(warehouseCanvas, night.ProgressButton);
+                Assert.That(night.Night.Stage, Is.EqualTo(M02QiQueNightStage.ConfrontingDebt));
+                Assert.That(night.Night.DebtConfronted, Is.False);
+                string warehouseLanguage = RpgUiLocalization.Language;
+                try
                 {
-                    night.ProgressButton.onClick.Invoke();
-                    if (night.ProgressButton.gameObject.activeSelf)
-                        AssertInBox(authored, box, night.Dialogue.transform, night.ProgressButton.transform);
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                    ReadWarehousePages(night, warehouseCanvas, authored, box,
+                        "m02-qi-que-debt-320x800-overlay-zh", "船契");
+
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                    ReadWarehousePages(night, warehouseCanvas, authored, box,
+                        "m02-qi-que-debt-320x800-overlay-en", "cleared the deed");
+                    Assert.That(night.Night.Stage, Is.EqualTo(M02QiQueNightStage.ConfrontingDebt),
+                        "Turning a page must not advance the story stage.");
+                    Assert.That(night.Night.DebtConfronted, Is.False);
+                    ClickWarehouseControl(warehouseCanvas, night.ProgressButton);
+                    Assert.That(night.Night.Stage, Is.EqualTo(M02QiQueNightStage.OfferingCake));
+                    Assert.That(night.Night.DebtConfronted, Is.True);
+                    Assert.That(finished, Is.Zero);
                 }
+                finally
+                {
+                    RpgUiLocalization.SetLanguage(warehouseLanguage);
+                    night.LayoutForViewportAspect(16f / 9f);
+                }
+
+                box = AssertDarkPanel(authored, "M02 Qi Que dialogue box");
+                ReadWarehousePages(night, warehouseCanvas, authored, box, capture: null,
+                    nativeRaycast: false);
+                night.ProgressButton.onClick.Invoke();
+                Assert.That(night.Night.Stage, Is.EqualTo(M02QiQueNightStage.ReviewingChart));
+                Assert.That(night.Night.ChartStudied, Is.True);
+                Assert.That(finished, Is.Zero);
+                ReadWarehousePages(night, warehouseCanvas, authored, box, capture: null,
+                    nativeRaycast: false);
+                night.ProgressButton.onClick.Invoke();
+                Assert.That(night.Night.Stage, Is.EqualTo(M02QiQueNightStage.Finished));
                 Assert.That(finished, Is.EqualTo(1));
                 Assert.That(night.Night.DebtConfronted, Is.True);
 
@@ -1442,14 +1477,14 @@ namespace Rpg.Tests.Editor
             return panel;
         }
 
-        private static void AssertHarborNativeHitTargets(Canvas canvas, Button[] visible, Button[] hidden = null,
-            Button activate = null)
+        private static void AssertM02NativeHitTargets(Canvas canvas, Button[] visible, Button[] hidden = null,
+            Button activate = null, float minimumHeight = 31.95f)
         {
             if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null)
                 return; // The paired native-frame gate must run with a graphics device.
             const int width = 320;
             const int height = 800;
-            var cameraObject = new GameObject("Harbor native raycast probe", typeof(Camera));
+            var cameraObject = new GameObject("M02 native raycast probe", typeof(Camera));
             var camera = cameraObject.GetComponent<Camera>();
             var target = RenderTexture.GetTemporary(width, height, 0);
             var scaler = canvas.GetComponent<CanvasScaler>();
@@ -1495,7 +1530,7 @@ namespace Rpg.Tests.Editor
                     Vector2 low = RectTransformUtility.WorldToScreenPoint(camera, corners[0]);
                     Vector2 high = RectTransformUtility.WorldToScreenPoint(camera, corners[2]);
                     float x = (low.x + high.x) * 0.5f;
-                    Assert.That(high.y - low.y, Is.GreaterThanOrEqualTo(31.95f), answer.name);
+                    Assert.That(high.y - low.y, Is.GreaterThanOrEqualTo(minimumHeight), answer.name);
                     Assert.That(low.x >= 0f && high.x <= width && low.y >= 0f && high.y <= height,
                         Is.True, answer.name + " must be reachable on screen.");
                     Assert.That(Hit(new Vector2(x, low.y + 1f)), Is.SameAs(answer), answer.name + " lower edge.");
@@ -1580,10 +1615,92 @@ namespace Rpg.Tests.Editor
                 }
             }
 
-            string WithoutLayoutWhitespace(string text) => new string(text.Where(c => !char.IsWhiteSpace(c)).ToArray());
             Assert.That(WithoutLayoutWhitespace(read.ToString()),
                 Is.EqualTo(WithoutLayoutWhitespace(pager.FullText)),
                 "The larger font may repaginate but must not omit or rewrite any words.");
+        }
+
+        private static string WithoutLayoutWhitespace(string text) =>
+            new string(text.Where(c => !char.IsWhiteSpace(c)).ToArray());
+
+        private static void ClickWarehouseControl(Canvas canvas, Button control)
+        {
+            if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null)
+                control.onClick.Invoke(); // Model/text proof only on no-graphics runs.
+            else
+                AssertM02NativeHitTargets(canvas, new[] { control }, activate: control,
+                    minimumHeight: 3f);
+        }
+
+        private static void ReadWarehousePages(M02QiQueNightView night, Canvas canvas,
+            RectTransform authored, Rect box, string capture, string expectedPhrase = null,
+            bool nativeRaycast = true)
+        {
+            RpgDialoguePager pager = night.Pager;
+            pager.Sync();
+            Assert.That(pager.PageIndex, Is.Zero, "A new localized story passage starts at page one.");
+            int count = pager.PageCount;
+            if (capture != null)
+                Assert.That(count, Is.GreaterThan(1), "The debt dialogue has an actual page-turn control.");
+            var read = new System.Text.StringBuilder();
+            var visible = new System.Text.StringBuilder();
+            var generator = new TextGenerator();
+            float densestFooterPage = -1f;
+            int densestLength = -1;
+            for (int page = 0; page < count; page++)
+            {
+                pager.RevealPage();
+                Assert.That(pager.PageIndex, Is.EqualTo(page));
+                read.Append(pager.CurrentPage);
+                Text body = pager.PageText;
+                visible.Append(body.text);
+                Assert.That(body.gameObject.activeInHierarchy && body.enabled, Is.True);
+                Vector2 size = body.rectTransform.rect.size;
+                var settings = body.GetGenerationSettings(size);
+                settings.resizeTextForBestFit = false;
+                settings.fontSize = body.fontSize;
+                settings.verticalOverflow = VerticalWrapMode.Overflow;
+                settings.scaleFactor = 1f;
+                float height = generator.GetPreferredHeight(body.text, settings);
+                Assert.That(height, Is.GreaterThan(0f).And.LessThanOrEqualTo(size.y + 0.5f),
+                    "The full visible page fits above the footer.");
+                AssertPageFooterClear(authored, box, pager);
+
+                if (page + 1 < count)
+                {
+                    Assert.That(pager.NextButton.gameObject.activeInHierarchy && pager.NextButton.interactable, Is.True);
+                    if (capture != null &&
+                        (height > densestFooterPage || (Mathf.Approximately(height, densestFooterPage) &&
+                            body.text.Length > densestLength)))
+                    {
+                        // Keep the densest page that actually has a footer; this
+                        // is the live scene's Editor overlay, not a Player capture.
+                        EchoWellSmokeHost.CaptureOverlayCanvasAt(canvas, capture, 320, 800);
+                        densestFooterPage = height;
+                        densestLength = body.text.Length;
+                    }
+                    if (nativeRaycast)
+                        ClickWarehouseControl(canvas, pager.NextButton);
+                    else
+                        pager.NextButton.onClick.Invoke(); // Existing landscape/model continuation.
+                }
+                else
+                {
+                    Assert.That(pager.NextButton.gameObject.activeInHierarchy, Is.False);
+                    CanvasGroup progress = night.ProgressButton.GetComponent<CanvasGroup>();
+                    Assert.That(night.ProgressButton.gameObject.activeInHierarchy &&
+                        night.ProgressButton.interactable && progress != null &&
+                        progress.alpha > 0.99f && progress.blocksRaycasts, Is.True,
+                        "The story action is usable after revealing the last page.");
+                }
+            }
+
+            if (expectedPhrase != null)
+                Assert.That(WithoutLayoutWhitespace(visible.ToString()),
+                    Does.Contain(WithoutLayoutWhitespace(expectedPhrase)),
+                    "The actually traversed pages show this locale's debt wording.");
+            Assert.That(WithoutLayoutWhitespace(read.ToString()), Is.EqualTo(WithoutLayoutWhitespace(pager.FullText)),
+                "All rendered pages retain the localized warehouse passage in order.");
         }
 
         private static void AssertPageFooterClear(RectTransform authored, Rect box, RpgDialoguePager pager)
