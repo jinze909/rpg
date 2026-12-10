@@ -16,7 +16,6 @@ namespace Rpg.Runtime
         private readonly M04RosterLedger ledger;
         private readonly GameObject canvasObject;
         private readonly RectTransform authored;
-        private readonly Font latinFont;
         private readonly Text heading;
         private readonly Image rosterIcon;
         private readonly Text summary;
@@ -79,7 +78,6 @@ namespace Rpg.Runtime
             this.ledger = ledger;
             this.verifiedBerths = verifiedBerths;
 
-            latinFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             canvasObject = RpgUiTheme.CreateOverlayCanvas(
                 parent, "M04 roster reconciliation canvas", 130, out authored,
                 paperColor: RpgUiTheme.DialogueBoxColor);
@@ -162,7 +160,7 @@ namespace Rpg.Runtime
         {
             if (disposed || IsDestroyedExternally()) return;
             bool zh = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
-            Font font = RpgUiLocalization.PresentationFont(latinFont);
+            Font font = RpgUiLocalization.ResolveUiTextFont();
             heading.font = summary.font = selectedDetails.font = font;
             prevLabel.font = nextLabel.font = confirmDockLabel.font = resolveRollLabel.font = font;
             bookLabel.font = unbookLabel.font = declineLabel.font = finishLabel.font = backLabel.font = font;

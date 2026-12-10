@@ -14,7 +14,6 @@ namespace Rpg.Runtime
     {
         private readonly GameObject canvasObject;
         private readonly RectTransform authored;
-        private readonly Font latinFont;
         private readonly M04DepartureRecord departure;
         private readonly Func<string, int> getInt;
         private Action<M05LandingReport> onConfirmed;
@@ -95,7 +94,6 @@ namespace Rpg.Runtime
             this.departure = departure;
             this.getInt = getInt;
             this.onConfirmed = onConfirmed;
-            latinFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             canvasObject = RpgUiTheme.CreateOverlayCanvas(
                 parent, "M05 actual arrival observation canvas", 131,
                 out authored);
@@ -195,7 +193,7 @@ namespace Rpg.Runtime
         {
             if (!HasLiveUi()) return;
             bool zh = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
-            Font font = RpgUiLocalization.PresentationFont(latinFont);
+            Font font = RpgUiLocalization.ResolveUiTextFont();
             heading.font = instructions.font = crewLabel.font = crewValue.font =
                 tenderLabel.font = receiverLabel.font = berthLabel.font =
                 berthValue.font = status.font = crewMinusLabel.font =

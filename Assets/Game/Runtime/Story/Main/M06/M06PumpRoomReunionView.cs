@@ -14,7 +14,6 @@ namespace Rpg.Runtime
     {
         private readonly GameObject canvasObject;
         private readonly RectTransform panel;
-        private readonly Font latinFont;
         private readonly Text heading;
         private readonly Text body;
         private readonly Button[] choiceButtons = new Button[4];
@@ -67,7 +66,6 @@ namespace Rpg.Runtime
             this.session = session ?? throw new ArgumentNullException(nameof(session));
             this.onPlanConfirmed = onPlanConfirmed ?? throw new ArgumentNullException(nameof(onPlanConfirmed));
 
-            latinFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             canvasObject = new GameObject("M06 pump room reunion canvas",
                 typeof(RectTransform), typeof(Canvas));
             canvasObject.transform.SetParent(parent, false);
@@ -172,7 +170,7 @@ namespace Rpg.Runtime
             }
 
             bool zh = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
-            Font font = RpgUiLocalization.PresentationFont(latinFont);
+            Font font = RpgUiLocalization.ResolveUiTextFont();
             heading.font = body.font = advanceLabel.font = font;
             for (int i = 0; i < choiceLabels.Length; i++)
                 choiceLabels[i].font = font;

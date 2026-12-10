@@ -18,7 +18,6 @@ namespace Rpg.Runtime
         private readonly Text caseList;
         private readonly Button acknowledgeButton;
         private readonly Text acknowledgeLabel;
-        private readonly Font latinFont;
         private Func<bool> acknowledge;
         private bool acknowledging;
         private bool delivered;
@@ -36,7 +35,6 @@ namespace Rpg.Runtime
         {
             if (parent == null) throw new ArgumentNullException(nameof(parent));
             this.acknowledge = acknowledge ?? throw new ArgumentNullException(nameof(acknowledge));
-            latinFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             canvasObject = new GameObject("M08 first world notice canvas",
                 typeof(RectTransform), typeof(Canvas));
             canvasObject.transform.SetParent(parent, false);
@@ -97,7 +95,7 @@ namespace Rpg.Runtime
             if (disposed || IsDestroyedExternally()) return;
 
             bool zh = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
-            Font font = RpgUiLocalization.PresentationFont(latinFont);
+            Font font = RpgUiLocalization.ResolveUiTextFont();
             heading.font = notice.font = caseList.font =
                 acknowledgeLabel.font = font;
 

@@ -22,7 +22,6 @@ namespace Rpg.Runtime
         private readonly Button[] actionButtons = new Button[4];
         private readonly Button leaveButton;
         private readonly Text leaveLabel;
-        private readonly Font latinFont;
         private Action<M02HarborDeskOutcome> onFinished;
         private bool disposed;
         private bool delivered;
@@ -104,7 +103,6 @@ namespace Rpg.Runtime
             desk.Begin();
             this.onFinished = onFinished;
             OnLocation = onLocation;
-            latinFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             artManifest = RpgPixelArtManifest.LoadDefault();
 
             canvasObject = RpgUiTheme.CreateOverlayCanvas(
@@ -194,7 +192,7 @@ namespace Rpg.Runtime
             if (stageIcon != null)
                 RpgStoryArtResolver.ApplyPixelSprite(stageIcon, ResolveStageSprite());
             bool chinese = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
-            Font font = RpgUiLocalization.PresentationFont(latinFont);
+            Font font = RpgUiLocalization.ResolveUiTextFont();
             title.font = dialogue.font = leaveLabel.font = font;
             // Give the pinned CJK face more room for dense glyphs; best-fit still wraps long replies.
             dialogue.resizeTextMaxSize = chinese ? 26 : 18;

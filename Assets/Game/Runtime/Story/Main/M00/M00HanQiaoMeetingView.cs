@@ -19,7 +19,6 @@ namespace Rpg.Runtime
         private readonly M00HanQiaoMeetingSequence sequence;
         private readonly GameObject canvasObject;
         private readonly RectTransform authoredView;
-        private readonly Font latinFont;
         private readonly RpgPixelArtManifest artManifest;
         private readonly Image stageIcon;
         private readonly Text heading;
@@ -57,7 +56,6 @@ namespace Rpg.Runtime
             this.sequence = sequence;
             this.onFinished = onFinished;
             this.onRansomCountShown = onRansomCountShown;
-            latinFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             artManifest = RpgPixelArtManifest.LoadDefault();
             canvasObject = RpgUiTheme.CreateOverlayCanvas(
                 parent, "M00 Han Qiao meeting canvas", 122, out authoredView,
@@ -130,7 +128,7 @@ namespace Rpg.Runtime
 
             bool chinese = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
             CurrentBeat = M00HanQiaoMeetingDialogue.Describe(sequence, chinese);
-            Font font = RpgUiLocalization.PresentationFont(latinFont);
+            Font font = RpgUiLocalization.ResolveUiTextFont();
             heading.font = font;
             dialogue.font = font;
             continueLabel.font = font;

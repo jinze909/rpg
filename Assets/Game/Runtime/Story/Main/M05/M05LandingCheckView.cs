@@ -14,7 +14,6 @@ namespace Rpg.Runtime
     {
         private readonly GameObject canvasObject;
         private readonly RectTransform panel;
-        private readonly Font latinFont;
         private readonly RpgPixelArtManifest artManifest;
         private readonly Image statusIcon;
         private readonly Text heading;
@@ -44,7 +43,6 @@ namespace Rpg.Runtime
                     "Landing check cannot display unverified or inflated rescue capacity.");
 
             this.report = report;
-            latinFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             artManifest = RpgPixelArtManifest.LoadDefault();
             canvasObject = new GameObject("M05 landing check canvas",
                 typeof(RectTransform), typeof(Canvas));
@@ -120,7 +118,7 @@ namespace Rpg.Runtime
                 RpgStoryArtResolver.ApplyPixelSprite(statusIcon, ResolveStatusSprite());
 
             bool zh = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
-            Font font = RpgUiLocalization.PresentationFont(latinFont);
+            Font font = RpgUiLocalization.ResolveUiTextFont();
             heading.font = summary.font = confirmLabel.font = font;
             heading.text = M05LandingCheckCopy.Title(zh);
             summary.text = M05LandingCheckCopy.Describe(report, zh);

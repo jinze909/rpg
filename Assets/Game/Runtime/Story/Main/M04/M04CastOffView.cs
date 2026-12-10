@@ -17,7 +17,6 @@ namespace Rpg.Runtime
         private readonly Action<string, int> write;
         private readonly GameObject canvasObject;
         private readonly RectTransform panel;
-        private readonly Font latinFont;
         private readonly RpgPixelArtManifest artManifest;
         private readonly Image statusIcon;
         private readonly Text heading;
@@ -45,7 +44,6 @@ namespace Rpg.Runtime
             this.read = read ?? throw new ArgumentNullException(nameof(read));
             this.write = write ?? throw new ArgumentNullException(nameof(write));
             this.onSailed = onSailed ?? throw new ArgumentNullException(nameof(onSailed));
-            latinFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             artManifest = RpgPixelArtManifest.LoadDefault();
 
             canvasObject = new GameObject("M04 cast off canvas",
@@ -130,7 +128,7 @@ namespace Rpg.Runtime
             }
 
             bool zh = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
-            Font font = RpgUiLocalization.PresentationFont(latinFont);
+            Font font = RpgUiLocalization.ResolveUiTextFont();
             heading.font = details.font = actionLabel.font = font;
             heading.text = zh ? "临潮港 · 松缆拔锚" : "LINCHAO · CAST OFF";
 
