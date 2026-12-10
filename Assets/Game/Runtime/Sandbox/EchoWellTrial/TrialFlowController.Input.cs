@@ -131,6 +131,7 @@ namespace Rpg.Runtime
                         // starts this encounter never hosts them.
                         CombatLockBreakRuntimeDirector.EnsureInstance();
                         BattleClashVfxDirector.EnsureInstance();
+                        BattleFeelAndTelegraphDirector.EnsureInstance();
                         combatStartedInThisScene = true;
                         variables.Set(RescueApproachKey, 2);
                         variables.Set(DirectCombatStartedKey, 1);
