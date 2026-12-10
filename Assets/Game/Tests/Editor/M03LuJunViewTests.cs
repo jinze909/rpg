@@ -459,6 +459,9 @@ namespace Rpg.Tests.Editor
             view.Pager.RevealPage();
             Assert.That(view.Dialogue.fontSize, Is.EqualTo(24));
             Assert.That(view.Dialogue.resizeTextMaxSize, Is.EqualTo(24));
+            Assert.That(view.Pager.ReserveNextControlFooter, Is.True);
+            var printed = view.Pager.PageText.rectTransform;
+            Assert.That(printed.rect.height, Is.EqualTo(body.rect.height - 32f).Within(0.01f));
             Assert.That(view.Dialogue.text, Is.EqualTo(source));
             Assert.That(body.anchoredPosition, Is.EqualTo(originalPosition));
             Assert.That(body.sizeDelta, Is.EqualTo(originalSize));
@@ -467,13 +470,26 @@ namespace Rpg.Tests.Editor
             RpgFrameCapture.CaptureOverlayCanvasAt(canvas,
                 "m03-roll-call-320x800-readable-" + language, 320, 800);
             Assert.That(view.Pager.CurrentPage, Is.Not.Empty);
-
+            int exercisedFooters = 0;
+            void CheckVisibleFooter(RpgDialoguePager pager)
+            {
+                if (!pager.NextButton.gameObject.activeInHierarchy)
+                    return;
+                var next = (RectTransform)pager.NextButton.transform;
+                Assert.That(next.parent, Is.SameAs(printed.parent));
+                Assert.That(next.anchorMin, Is.EqualTo(printed.anchorMin));
+                Assert.That(next.anchoredPosition.y + next.rect.height * (1f - next.pivot.y),
+                    Is.LessThan(printed.anchoredPosition.y - printed.rect.height * printed.pivot.y),
+                    "The actual portrait page button must not overlap the printed body.");
+                exercisedFooters++;
+            }
             for (int beat = 0; beat < 4; beat++)
             {
-                RevealThroughLastCampPage(view.Pager);
+                RevealThroughLastCampPage(view.Pager, CheckVisibleFooter);
                 Assert.That(view.AdvanceButton.gameObject.activeInHierarchy, Is.True);
                 view.AdvanceButton.onClick.Invoke();
             }
+            Assert.That(exercisedFooters, Is.GreaterThan(0), "At least one live footer must be tested in " + language);
             Assert.That(view.Encounter.Stage, Is.EqualTo(M03LuJunStage.ChoosingOpening));
             RevealThroughLastCampPage(view.Pager);
             AssertPortraitChoiceTargets(3);
@@ -528,6 +544,7 @@ namespace Rpg.Tests.Editor
             RpgFrameCapture.CaptureOverlayCanvasAt(canvas,
                 "m03-roll-call-320x800-voyage-choices-" + language, 320, 800);
             view.LayoutForViewportAspect(16f / 9f);
+            Assert.That(view.Pager.ReserveNextControlFooter, Is.False);
             for (int i = 2; i <= 3; i++)
                 Assert.That(view.GetChoiceButton(i).GetComponentInChildren<UnityEngine.UI.Text>().text,
                     Is.EqualTo(M03LuJunCopy.Choices(view.Encounter, chinese)[i]));
@@ -562,14 +579,17 @@ namespace Rpg.Tests.Editor
             }
         }
 
-        private static void RevealThroughLastCampPage(RpgDialoguePager pager)
+        private static void RevealThroughLastCampPage(RpgDialoguePager pager,
+            System.Action<RpgDialoguePager> inspectPage = null)
         {
             int remaining = pager.PageCount + 1;
             pager.RevealPage();
+            inspectPage?.Invoke(pager);
             while (pager.HasMorePages && remaining-- > 0)
             {
                 pager.Continue();
                 pager.RevealPage();
+                inspectPage?.Invoke(pager);
             }
             Assert.That(pager.HasMorePages, Is.False);
         }
