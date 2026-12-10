@@ -1,4 +1,5 @@
 using System;
+using GamingIsLove.ORKFramework;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -227,6 +228,15 @@ namespace Rpg.Runtime
             _panelRect.anchoredPosition = new Vector2(0f, -topOffset);
         }
 
+        public static bool IsEnemyTurnAction(BaseAction action)
+        {
+            return action != null &&
+                !action.IsType(ActionType.Death) &&
+                !action.IsType(ActionType.Join) &&
+                !action.IsType(ActionType.ChangeMember) &&
+                !action.IsType(ActionType.GridMove);
+        }
+
         public static int ResolveActingEnemyIndex(OrkPartyBridge party)
         {
             if (party == null)
@@ -239,15 +249,24 @@ namespace Rpg.Runtime
                 {
                     var enemy = enemies[i];
                     if (enemy != null && !enemy.Status.IsDead && enemy.Actions != null &&
-                        (enemy.Actions.IsChoosing || enemy.Actions.Current != null))
+                        enemy.Actions.IsChoosing)
                         return i;
                 }
+
+                for (int i = 0; i < enemies.Count; i++)
+                {
+                    var enemy = enemies[i];
+                    if (enemy != null && !enemy.Status.IsDead && enemy.Actions != null &&
+                        IsEnemyTurnAction(enemy.Actions.Current))
+                        return i;
+                }
+
                 return -1;
             }
 
             return party.Beast != null && !party.Beast.Status.IsDead &&
                 party.Beast.Actions != null &&
-                (party.Beast.Actions.IsChoosing || party.Beast.Actions.Current != null)
+                (party.Beast.Actions.IsChoosing || IsEnemyTurnAction(party.Beast.Actions.Current))
                 ? 0
                 : -1;
         }
