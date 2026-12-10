@@ -14,18 +14,18 @@ namespace Rpg.Tests.Editor
             return key => values.TryGetValue(key, out int value) ? value : 0;
         }
 
-        private static M14FinalPassageSession CreateVerifiedSession()
+        private static M14FinalPassageSession CreateVerifiedSession(bool highRisk = false)
         {
             var values = new Dictionary<string, int>();
             Func<string, int> read = Reader(values);
             Action<string, int> write = (k, v) => values[k] = v;
 
             Assert.That(M13DepartureRiskFacts.TryRecordDeparture(new M13DepartureRecord(
-                M13ApproachRoute.RouteASupervisedCivilian,
-                safetyPreparationComplete: true,
-                qiQueWarningGiven: false,
-                explicitHighRiskConsent: false,
-                threeBellReverseSignalAgreed: false), read, write), Is.True);
+                highRisk ? M13ApproachRoute.RouteBBellTowerAssault : M13ApproachRoute.RouteASupervisedCivilian,
+                safetyPreparationComplete: !highRisk,
+                qiQueWarningGiven: highRisk,
+                explicitHighRiskConsent: highRisk,
+                threeBellReverseSignalAgreed: highRisk), read, write), Is.True);
 
             Assert.That(M14FinalPassageSession.TryCreateFromSavedFacts(read, out var session), Is.True);
             return session;
@@ -34,14 +34,15 @@ namespace Rpg.Tests.Editor
         private static M14FinalPassageView CreateView(
             Transform parent,
             M14FinalPassageSession session,
-            Action<M14AyuanOutcome> onAyuanSubmitted)
+            Action<M14AyuanOutcome> onAyuanSubmitted,
+            bool bellsRung = false)
         {
             return new M14FinalPassageView(
                 parent,
                 session,
                 () => true,
                 () => true,
-                () => false,
+                () => bellsRung,
                 () => false,
                 () => false,
                 () => new M14CivilianCounts(16, 4, 2),
@@ -191,10 +192,10 @@ namespace Rpg.Tests.Editor
                 RpgUiLocalization.SetLanguage(chinese ? RpgUiLocalization.Chinese : RpgUiLocalization.English);
                 var session = CreateVerifiedSession();
                 int writes = 0;
+                string locale = chinese ? "zh" : "en";
                 using (var view = CreateView(root.transform, session, _ => writes++))
                 {
                     var canvas = view.Panel.GetComponentInParent<Canvas>();
-                    string locale = chinese ? "zh" : "en";
                     view.LayoutForViewportAspect(16f / 9f);
                     view.Pager.FinishAll();
                     string originalText = view.Pager.FullText;
@@ -211,6 +212,25 @@ namespace Rpg.Tests.Editor
                     view.Pager.FinishAll();
                     view.VerifyCivilianExitButton.onClick.Invoke();
                     Assert.That(session.Phase, Is.EqualTo(M14Phase.AyuanPositionResolution));
+                    view.Pager.FinishAll();
+                    Assert.That(view.SettleAyuanSafeButton.IsInteractable(), Is.True);
+                    Assert.That(view.SettleAyuanInjuredButton.gameObject.activeSelf, Is.False);
+                    Assert.That(view.SettleAyuanLostButton.gameObject.activeSelf, Is.False,
+                        "The supervised route must not offer high-risk A Yuan choices.");
+                }
+
+                var highRiskSession = CreateVerifiedSession(highRisk: true);
+                Assert.That(highRiskSession.Departure.CanAyuanSufferHighRiskOutcome, Is.True);
+                using (var view = CreateView(root.transform, highRiskSession, _ => writes++, bellsRung: true))
+                {
+                    var canvas = view.Panel.GetComponentInParent<Canvas>();
+                    view.LayoutForViewportAspect(320f / 800f);
+                    view.Pager.FinishAll();
+                    view.StopAtEscortButton.onClick.Invoke();
+                    Assert.That(highRiskSession.Phase, Is.EqualTo(M14Phase.CivilianExitVerification));
+                    view.Pager.FinishAll();
+                    view.VerifyCivilianExitButton.onClick.Invoke();
+                    Assert.That(highRiskSession.Phase, Is.EqualTo(M14Phase.AyuanPositionResolution));
                     view.Pager.FinishAll();
                     AssertPortraitDecisions(view, view.SettleAyuanSafeButton, view.SettleAyuanInjuredButton,
                         view.SettleAyuanLostButton);
