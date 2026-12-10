@@ -132,15 +132,16 @@ namespace Rpg.Runtime
                 return false;
 
             int arrivalSequence = getInt(M05LandingFacts.ArrivalSequenceKey);
-            if (arrivalSequence < 0 || !atStraitAction() || HasAnyPersistedFacts())
+            if (arrivalSequence < 0 || !atStraitAction() || disposed || parent == null || HasAnyPersistedFacts())
                 return false;
 
             bool yiLeiAuthority = yiLeiPresentWithAuthority();
             bool luJunPresent = luJunPresentAtPass();
-            if (!M14FinalPassageSession.TryCreateFromSavedFacts(
+            if (disposed || parent == null ||
+                !M14FinalPassageSession.TryCreateFromSavedFacts(
                     getInt, yiLeiAuthority, luJunPresent,
                     out M14FinalPassageSession created) ||
-                !atStraitAction() || HasAnyPersistedFacts() ||
+                HasAnyPersistedFacts() ||
                 getInt(M05LandingFacts.ArrivalSequenceKey) != arrivalSequence ||
                 disposed || parent == null)
                 return false;
