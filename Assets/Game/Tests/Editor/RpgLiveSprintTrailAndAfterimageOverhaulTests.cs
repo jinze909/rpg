@@ -36,7 +36,7 @@ namespace Rpg.Tests.Editor
             var hero = new GameObject("Actual leader body");
             var replacement = new GameObject("Replacement leader");
             var pool = new GameObject("Trail visuals");
-            var config = ScriptableObject.CreateInstance<EchoWellPartyConfig>();
+            var config = ScriptableObject.CreateInstance<RpgPartyMovementConfig>();
             try
             {
                 var mover = owner.AddComponent<PartyMovement2D>();

@@ -26,7 +26,7 @@ namespace Rpg.Runtime
             partyMovement = GetComponent<PartyMovement2D>();
             if (partyMovement == null)
                 partyMovement = gameObject.AddComponent<PartyMovement2D>();
-            playerBody = partyMovement.Configure(player, EchoWellPartyConfig.Load());
+            playerBody = partyMovement.Configure(player, RpgPartyMovementConfig.Load());
             beastHome = beast.position;
             bellHome = bell.position;
             mechanisms = GetComponent<TrialMechanismInteractable>();

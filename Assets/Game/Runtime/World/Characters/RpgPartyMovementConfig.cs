@@ -3,12 +3,12 @@ using UnityEngine;
 
 namespace Rpg.Runtime
 {
-    [CreateAssetMenu(menuName = "RPG/EchoWell/Party Config", fileName = "EchoWellPartyConfig")]
-    public sealed class EchoWellPartyConfig : ScriptableObject
+    /// <summary>Mainline party movement and formation tuning shared by every exploration scene.</summary>
+    [CreateAssetMenu(menuName = "RPG/World/Party Movement Config", fileName = "RpgPartyMovementConfig")]
+    public sealed class RpgPartyMovementConfig : ScriptableObject
     {
-        [SerializeField] private string rescueQuestGuid;
-        [SerializeField] private int rescueExperience;
-        [SerializeField] private int experienceStatus;
+        public const string ResourcePath = "World/RpgPartyMovementConfig";
+
         [SerializeField] private Vector2 secondFollowerOffset;
         [SerializeField] private Vector2 thirdFollowerOffset;
         [SerializeField, Min(0f)] private float formationFollowSpeed;
@@ -18,19 +18,16 @@ namespace Rpg.Runtime
         [SerializeField, Range(0f, 1f)] private float carryingSpeedMultiplier;
         [SerializeField, Min(0f)] private float battleStepDistance;
 
-        private static EchoWellPartyConfig cached;
-        public static EchoWellPartyConfig Load()
+        private static RpgPartyMovementConfig cached;
+        public static RpgPartyMovementConfig Load()
         {
             if (cached == null)
-                cached = Resources.Load<EchoWellPartyConfig>("Trial/EchoWellPartyConfig");
+                cached = Resources.Load<RpgPartyMovementConfig>(ResourcePath);
             if (cached == null)
-                throw new InvalidOperationException("Missing Assets/Game/Resources/Trial/EchoWellPartyConfig.asset");
+                throw new InvalidOperationException("Missing Assets/Game/Resources/World/RpgPartyMovementConfig.asset");
             return cached;
         }
 
-        public string RescueQuestGuid => rescueQuestGuid;
-        public int RescueExperience => rescueExperience;
-        public int ExperienceStatus => experienceStatus;
         public Vector2 SecondFollowerOffset => secondFollowerOffset;
         public Vector2 ThirdFollowerOffset => thirdFollowerOffset;
         public float FormationFollowSpeed => formationFollowSpeed;

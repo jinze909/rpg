@@ -558,7 +558,7 @@ namespace Rpg.Tests.Editor
         {
             var root = new GameObject("EchoWell ring sampling regression");
             var leader = new GameObject("trajectory leader");
-            var settings = ScriptableObject.CreateInstance<EchoWellPartyConfig>();
+            var settings = ScriptableObject.CreateInstance<RpgPartyMovementConfig>();
             try
             {
                 leader.transform.SetParent(root.transform);
@@ -1046,7 +1046,7 @@ namespace Rpg.Tests.Editor
                 body.bodyType = RigidbodyType2D.Kinematic;
                 body.position = leader.transform.position;
 
-                var config = EchoWellPartyConfig.Load();
+                var config = RpgPartyMovementConfig.Load();
                 var formation = root.AddComponent<PartyFormationFollower>();
                 formation.Configure(leader.transform, root.transform, config);
                 var second = formation.CreateFollower(1, "rotated second rescuer",
@@ -1106,7 +1106,7 @@ namespace Rpg.Tests.Editor
             try
             {
                 formation.Configure(leader.transform, root.transform,
-                    EchoWellPartyConfig.Load());
+                    RpgPartyMovementConfig.Load());
                 var second = formation.CreateFollower(1, "rescuer 2",
                     new Vector2(-1f, 0f), Color.white);
                 var third = formation.CreateFollower(2, "rescuer 3",
@@ -1218,7 +1218,7 @@ namespace Rpg.Tests.Editor
             yield return new EnterPlayMode(expectDomainReload: true);
             var root = new GameObject("paused EchoWell formation");
             var leader = new GameObject("paused formation leader");
-            var config = EchoWellPartyConfig.Load();
+            var config = RpgPartyMovementConfig.Load();
             float oldScale = Time.timeScale;
             try
             {

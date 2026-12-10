@@ -82,7 +82,7 @@ namespace Rpg.Tests.Editor
             try
             {
                 var movement = root.AddComponent<PartyMovement2D>();
-                movement.Configure(actor.transform, EchoWellPartyConfig.Load());
+                movement.Configure(actor.transform, RpgPartyMovementConfig.Load());
                 var effect = vfx.AddComponent<RpgLiveFootstepWaterRippleOverhaul>();
                 const System.Reflection.BindingFlags local =
                     System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;

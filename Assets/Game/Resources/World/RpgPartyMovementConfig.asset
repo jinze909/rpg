@@ -10,11 +10,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 57f604a3b9644bb8af83fd19b9e91e46, type: 3}
-  m_Name: EchoWellPartyConfig
+  m_Name: RpgPartyMovementConfig
   m_EditorClassIdentifier: 
-  rescueQuestGuid: f73158e9-7036-48d4-bebc-dd9532340dbc
-  rescueExperience: 10
-  experienceStatus: 4
   secondFollowerOffset: {x: -0.45, y: -0.48}
   thirdFollowerOffset: {x: -0.45, y: 0.48}
   formationFollowSpeed: 4.5

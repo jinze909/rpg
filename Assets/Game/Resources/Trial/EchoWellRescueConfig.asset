@@ -1,0 +1,17 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b9d904befc99464a9a351d1ad8d33367, type: 3}
+  m_Name: EchoWellRescueConfig
+  m_EditorClassIdentifier: 
+  rescueQuestGuid: f73158e9-7036-48d4-bebc-dd9532340dbc
+  rescueExperience: 10
+  experienceStatus: 4

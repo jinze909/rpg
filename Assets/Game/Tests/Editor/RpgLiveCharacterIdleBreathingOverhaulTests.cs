@@ -15,7 +15,7 @@ namespace Rpg.Tests.Editor
             try
             {
                 var movement = trial.AddComponent<PartyMovement2D>();
-                movement.Configure(actor.transform, EchoWellPartyConfig.Load());
+                movement.Configure(actor.transform, RpgPartyMovementConfig.Load());
                 Assert.That(RpgLiveCharacterIdleBreathingOverhaul.AttachBreather(actor.transform, 0f), Is.False);
                 var child = new GameObject("Separate pose renderer", typeof(SpriteRenderer));
                 child.transform.SetParent(actor.transform);
