@@ -19,12 +19,29 @@ namespace Rpg.Runtime
     ///   bridge figure, restoring exact non-unit rest scale & color on settle
     /// - Drifting night-wind bridge embers across the overlay during the duel.
     /// </summary>
+    public enum S00OverheadIntentVisualKind
+    {
+        None = 0,
+        Advance = 1,
+        Thrust = 2,
+        Brace = 3,
+        Heavy = 4,
+        Sway = 5,
+        OffBalance = 6,
+    }
+
     public sealed class WhitewaterBridgeDefenseJuiceDirector : MonoBehaviour
     {
         private const int StrikeSparkCount = 8;
         private const int GuardSparkCount = 6;
         private const int BridgeEmberCount = 8;
         private const int NewCommandBadgeSlotCount = 2;
+        private const int OverheadIntentSlotCount = 3;
+        private const float OverheadIntentClearanceWorld = 0.35f;
+        private const float OverheadIntentPixelsPerUnit = 24f;
+        private const float OverheadIntentBobAmplitudeWorld = 0.04f;
+        private const float OverheadIntentBobHz = 2.2f;
+        private const int OverheadIntentSortingOffset = 3;
         private const int NewBadgeFontSize = 12;
         private const float NewBadgePopSeconds = 0.35f;
         private const float NewBadgePulseHz = 2.4f;
@@ -77,6 +94,7 @@ namespace Rpg.Runtime
         private static Sprite ringSprite;
         private static Sprite wardSprite;
         private static Sprite sparkSprite;
+        private static readonly Sprite[] overheadIntentSprites = new Sprite[7];
 
         private GameObject overlayCanvasObj;
         private RectTransform fxRoot;
@@ -85,6 +103,11 @@ namespace Rpg.Runtime
         private readonly List<BurstFx> bursts = new List<BurstFx>();
         private readonly Dictionary<Image, FigureJuice> figureJuices = new Dictionary<Image, FigureJuice>();
         private readonly NewCommandBadgeFx[] newCommandBadges = new NewCommandBadgeFx[NewCommandBadgeSlotCount];
+        private readonly SpriteRenderer[] overheadIntentMarkers = new SpriteRenderer[OverheadIntentSlotCount];
+        private readonly S00TutorialFigureAnchor?[] overheadAnchorBuf = new S00TutorialFigureAnchor?[OverheadIntentSlotCount];
+        private readonly S00TutorialIntent[] overheadIntentBuf = new S00TutorialIntent[OverheadIntentSlotCount];
+        private readonly bool[] overheadAliveBuf = new bool[OverheadIntentSlotCount];
+        private readonly bool[] overheadOffBalanceBuf = new bool[OverheadIntentSlotCount];
 
         private bool wasActive;
         private int prevHeroHp = -1;
@@ -165,6 +188,77 @@ namespace Rpg.Runtime
             return 0.5f + 0.5f * Mathf.Sin(elapsed * NewBadgePulseHz * Mathf.PI * 2f);
         }
 
+        public int ActiveOverheadIntentMarkerCount
+        {
+            get
+            {
+                int count = 0;
+                for (int i = 0; i < overheadIntentMarkers.Length; i++)
+                {
+                    if (overheadIntentMarkers[i] != null && overheadIntentMarkers[i].gameObject.activeSelf &&
+                        overheadIntentMarkers[i].enabled)
+                        count++;
+                }
+                return count;
+            }
+        }
+
+        public SpriteRenderer GetOverheadIntentMarkerForTest(int enemyIndex) =>
+            enemyIndex >= 0 && enemyIndex < overheadIntentMarkers.Length
+                ? overheadIntentMarkers[enemyIndex]
+                : null;
+
+        public static S00OverheadIntentVisualKind ResolveOverheadIntentKind(
+            S00TutorialIntent intent, bool isAlive, bool isOffBalance)
+        {
+            if (!isAlive)
+                return S00OverheadIntentVisualKind.None;
+            if (isOffBalance)
+                return S00OverheadIntentVisualKind.OffBalance;
+            switch (intent)
+            {
+                case S00TutorialIntent.Advance: return S00OverheadIntentVisualKind.Advance;
+                case S00TutorialIntent.Thrust: return S00OverheadIntentVisualKind.Thrust;
+                case S00TutorialIntent.Brace: return S00OverheadIntentVisualKind.Brace;
+                case S00TutorialIntent.Heavy: return S00OverheadIntentVisualKind.Heavy;
+                case S00TutorialIntent.Sway: return S00OverheadIntentVisualKind.Sway;
+                default: return S00OverheadIntentVisualKind.None;
+            }
+        }
+
+        public static Color ResolveOverheadIntentColor(S00OverheadIntentVisualKind kind)
+        {
+            switch (kind)
+            {
+                case S00OverheadIntentVisualKind.Thrust:
+                    return new Color(0.98f, 0.36f, 0.28f, 0.98f);
+                case S00OverheadIntentVisualKind.Heavy:
+                    return new Color(1.00f, 0.68f, 0.16f, 0.98f);
+                case S00OverheadIntentVisualKind.Brace:
+                    return new Color(0.48f, 0.78f, 1.00f, 0.96f);
+                case S00OverheadIntentVisualKind.Sway:
+                    return new Color(0.34f, 0.92f, 0.88f, 0.98f);
+                case S00OverheadIntentVisualKind.Advance:
+                    return new Color(0.80f, 0.84f, 0.88f, 0.90f);
+                case S00OverheadIntentVisualKind.OffBalance:
+                    return new Color(1.00f, 0.88f, 0.32f, 0.98f);
+                default:
+                    return Color.clear;
+            }
+        }
+
+        public static Vector3 EvaluateOverheadIntentWorldPosition(
+            in S00TutorialFigureAnchor anchor, float elapsed)
+        {
+            float bob = IsFinite(elapsed)
+                ? Mathf.Sin(elapsed * OverheadIntentBobHz * Mathf.PI * 2f) * OverheadIntentBobAmplitudeWorld
+                : 0f;
+            return new Vector3(
+                anchor.Top.x,
+                anchor.Top.y + OverheadIntentClearanceWorld + bob,
+                anchor.Top.z);
+        }
+
         private void Awake()
         {
             if (instance != null && instance != this)
@@ -241,7 +335,7 @@ namespace Rpg.Runtime
 
             if (!active)
             {
-                if (wasActive || overlayCanvasObj != null || bursts.Count > 0 || figureJuices.Count > 0)
+                if (wasActive || overlayCanvasObj != null || bursts.Count > 0 || figureJuices.Count > 0 || ActiveOverheadIntentMarkerCount > 0)
                     CleanupVisuals();
                 return;
             }
@@ -289,6 +383,7 @@ namespace Rpg.Runtime
 
             float now = Time.unscaledTime;
             SyncNewCommandBadges(encounter, now);
+            SyncOverheadIntentMarkers(encounter, now);
             StepEffects(dt, now);
         }
 
@@ -628,6 +723,225 @@ namespace Rpg.Runtime
             };
         }
 
+        private void SyncOverheadIntentMarkers(WhitewaterDefenseEncounter encounter, float now)
+        {
+            S00BridgeheadTutorial tutorial = encounter != null ? encounter.Tutorial : null;
+            WhitewaterPrelude stage = FindFirstObjectByType<WhitewaterPrelude>();
+            RpgStageWorld world = stage != null ? stage.CrossingWorld : null;
+            if (tutorial == null || !tutorial.IsPrepared || world == null || world.IsDisposed)
+            {
+                HideAllOverheadIntentMarkers();
+                return;
+            }
+
+            S00TutorialState state = tutorial.State;
+            for (int i = 0; i < OverheadIntentSlotCount; i++)
+            {
+                overheadAnchorBuf[i] = S00TutorialBattleEffects.TryGetFigureAnchor(world, i, out S00TutorialFigureAnchor anchor)
+                    ? anchor
+                    : (S00TutorialFigureAnchor?)null;
+                overheadIntentBuf[i] = tutorial.Intents[i];
+                overheadAliveBuf[i] = state.IsEnemyAlive(i);
+                overheadOffBalanceBuf[i] = state.IsOffBalance(i);
+            }
+
+            SyncOverheadIntentMarkersForTest(overheadAnchorBuf, overheadIntentBuf, overheadAliveBuf, overheadOffBalanceBuf, now);
+        }
+
+        public void SyncOverheadIntentMarkersForTest(
+            S00TutorialFigureAnchor?[] anchors,
+            S00TutorialIntent[] intents,
+            bool[] alive,
+            bool[] offBalance,
+            float now)
+        {
+            for (int i = 0; i < OverheadIntentSlotCount; i++)
+            {
+                bool hasAnchor = anchors != null && i < anchors.Length && anchors[i].HasValue;
+                S00TutorialIntent intent = intents != null && i < intents.Length
+                    ? intents[i] : S00TutorialIntent.None;
+                bool isAlive = alive != null && i < alive.Length && alive[i];
+                bool isOffBalance = offBalance != null && i < offBalance.Length && offBalance[i];
+                S00OverheadIntentVisualKind kind = hasAnchor
+                    ? ResolveOverheadIntentKind(intent, isAlive, isOffBalance)
+                    : S00OverheadIntentVisualKind.None;
+
+                if (kind == S00OverheadIntentVisualKind.None)
+                {
+                    if (overheadIntentMarkers[i] != null)
+                        overheadIntentMarkers[i].gameObject.SetActive(false);
+                    continue;
+                }
+
+                SpriteRenderer marker = EnsureOverheadIntentMarker(i);
+                S00TutorialFigureAnchor anchor = anchors[i].Value;
+                marker.transform.position = EvaluateOverheadIntentWorldPosition(anchor, now + i * 0.17f);
+                marker.sortingLayerID = anchor.SortingLayerId;
+                marker.sortingOrder = anchor.SortingOrder + OverheadIntentSortingOffset;
+                marker.sprite = OverheadIntentSprite(kind);
+                marker.color = ResolveOverheadIntentColor(kind);
+                marker.enabled = true;
+                if (!marker.gameObject.activeSelf)
+                    marker.gameObject.SetActive(true);
+            }
+        }
+
+        private void HideAllOverheadIntentMarkers()
+        {
+            for (int i = 0; i < overheadIntentMarkers.Length; i++)
+            {
+                if (overheadIntentMarkers[i] != null)
+                    overheadIntentMarkers[i].gameObject.SetActive(false);
+            }
+        }
+
+        private SpriteRenderer EnsureOverheadIntentMarker(int enemyIndex)
+        {
+            if (overheadIntentMarkers[enemyIndex] != null)
+                return overheadIntentMarkers[enemyIndex];
+
+            var go = new GameObject("S00 overhead intent marker " + enemyIndex, typeof(SpriteRenderer));
+            go.transform.SetParent(transform, false);
+            var sr = go.GetComponent<SpriteRenderer>();
+            sr.enabled = false;
+            go.SetActive(false);
+            overheadIntentMarkers[enemyIndex] = sr;
+            return sr;
+        }
+
+        private static Sprite OverheadIntentSprite(S00OverheadIntentVisualKind kind)
+        {
+            int idx = (int)kind;
+            if (idx <= 0 || idx >= overheadIntentSprites.Length)
+                return null;
+            if (overheadIntentSprites[idx] != null && overheadIntentSprites[idx].texture != null)
+                return overheadIntentSprites[idx];
+
+            const int size = 12;
+            string[] pattern;
+            switch (kind)
+            {
+                case S00OverheadIntentVisualKind.Thrust:
+                    pattern = new[]
+                    {
+                        "....OOOO....",
+                        "....OXXO....",
+                        "....OXXO....",
+                        "....OXXO....",
+                        "....OXXO....",
+                        "....OXXO....",
+                        "....OXXO....",
+                        "....OOOO....",
+                        "....OOOO....",
+                        "....OXXO....",
+                        "....OXXO....",
+                        "....OOOO....",
+                    };
+                    break;
+                case S00OverheadIntentVisualKind.Heavy:
+                    pattern = new[]
+                    {
+                        ".OOOO..OOOO.",
+                        ".OXXO..OXXO.",
+                        ".OXXO..OXXO.",
+                        ".OXXO..OXXO.",
+                        ".OXXO..OXXO.",
+                        ".OXXO..OXXO.",
+                        ".OXXO..OXXO.",
+                        ".OOOO..OOOO.",
+                        ".OOOO..OOOO.",
+                        ".OXXO..OXXO.",
+                        ".OXXO..OXXO.",
+                        ".OOOO..OOOO.",
+                    };
+                    break;
+                case S00OverheadIntentVisualKind.Brace:
+                    pattern = new[]
+                    {
+                        "....OOOO....",
+                        "...OOXXOO...",
+                        "..OOXXXXOO..",
+                        ".OOXXOOXXOO.",
+                        ".OXXO..OXXO.",
+                        ".OXXO..OXXO.",
+                        ".OOOO..OOOO.",
+                        "............",
+                        "..OOOOOOOO..",
+                        "..OXXXXXXO..",
+                        "..OOOOOOOO..",
+                        "............",
+                    };
+                    break;
+                case S00OverheadIntentVisualKind.Sway:
+                    pattern = new[]
+                    {
+                        "............",
+                        "..OOOO......",
+                        ".OOXXOO...O.",
+                        ".OXXOOXO.OO.",
+                        ".OO..OXXOO..",
+                        "......OOOO..",
+                        "..OOOO......",
+                        ".OOXXOO...O.",
+                        ".OXXOOXO.OO.",
+                        ".OO..OXXOO..",
+                        "......OOOO..",
+                        "............",
+                    };
+                    break;
+                case S00OverheadIntentVisualKind.OffBalance:
+                    pattern = new[]
+                    {
+                        "....OOOO....",
+                        ".OO.OXXO.OO.",
+                        ".OXOOXXOOXO.",
+                        "..OXXXXXXO..",
+                        "OOOXXXXXXOOO",
+                        "OXXXXXXXXXXO",
+                        "OXXXXXXXXXXO",
+                        "OOOXXXXXXOOO",
+                        "..OXXXXXXO..",
+                        ".OXOOXXOOXO.",
+                        ".OO.OXXO.OO.",
+                        "....OOOO....",
+                    };
+                    break;
+                default: // Advance
+                    pattern = new[]
+                    {
+                        "............",
+                        "...OOOO.....",
+                        "...OXXOO....",
+                        "....OXXOO...",
+                        ".....OXXOO..",
+                        "......OXXO..",
+                        "......OXXO..",
+                        ".....OXXOO..",
+                        "....OXXOO...",
+                        "...OXXOO....",
+                        "...OOOO.....",
+                        "............",
+                    };
+                    break;
+            }
+
+            var tex = NewPointTexture("S00OverheadIntent_" + kind, size, size);
+            var outline = new Color(0.06f, 0.08f, 0.10f, 0.95f);
+            for (int y = 0; y < size; y++)
+            {
+                string row = pattern[size - 1 - y];
+                for (int x = 0; x < size; x++)
+                {
+                    char c = row[x];
+                    Color col = c == 'X' ? Color.white : c == 'O' ? outline : Color.clear;
+                    tex.SetPixel(x, y, col);
+                }
+            }
+            tex.Apply(false, false);
+            overheadIntentSprites[idx] = ToSprite(tex, "S00OverheadIntent_" + kind, OverheadIntentPixelsPerUnit);
+            return overheadIntentSprites[idx];
+        }
+
         private static Button FindCommandButton(WhitewaterDefenseEncounter encounter, string buttonName)
         {
             if (encounter == null)
@@ -662,6 +976,13 @@ namespace Rpg.Runtime
             {
                 DestroySafe(newCommandBadges[i]?.Root);
                 newCommandBadges[i] = null;
+            }
+
+            for (int i = 0; i < overheadIntentMarkers.Length; i++)
+            {
+                if (overheadIntentMarkers[i] != null)
+                    DestroySafe(overheadIntentMarkers[i].gameObject);
+                overheadIntentMarkers[i] = null;
             }
 
             embers = null;
@@ -818,9 +1139,9 @@ namespace Rpg.Runtime
             };
         }
 
-        private static Sprite ToSprite(Texture2D tex, string name)
+        private static Sprite ToSprite(Texture2D tex, string name, float pixelsPerUnit = 16f)
         {
-            var sprite = Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0.5f), 16f);
+            var sprite = Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0.5f), pixelsPerUnit);
             sprite.name = name;
             sprite.hideFlags = HideFlags.DontSave;
             return sprite;
