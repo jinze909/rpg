@@ -203,6 +203,19 @@ namespace Rpg.Tests.Editor
                 yield return session.WaitForResult();
                 Assert.That(session.Party.EncounterWon, Is.True, "Native ORK victory after the seventh turn.");
                 Assert.That(session.Enemies.All(enemy => enemy.Status.IsDead), Is.True);
+                // Read the real cards on the first presented frame, not after
+                // the legacy pale trail would have had time to decay.
+                yield return null;
+                for (int i = 0; i < session.Enemies.Length; i++)
+                {
+                    string name = $"S00 enemy card {i}";
+                    var track = (RectTransform)session.Hud.transform.Find($"{name}/{name} track");
+                    Assert.That(track.sizeDelta.x, Is.GreaterThan(0f), $"Spearman {i + 1}: health track");
+                    Assert.That(((RectTransform)track.Find($"{name} fill")).sizeDelta.x, Is.Zero,
+                        $"Spearman {i + 1}: Down must clear the live fill");
+                    Assert.That(((RectTransform)track.Find($"{name} lag")).sizeDelta.x, Is.Zero,
+                        $"Spearman {i + 1}: Down must clear the delayed fill too");
+                }
                 Assert.That(tutorial.History.Last().Outcome, Is.EqualTo(S00TutorialOutcome.Win));
                 Assert.That(tutorial.FallbackCount, Is.Zero, "Every spearman ran its scripted intent.");
                 Assert.That(tutorial.DesyncCount, Is.Zero);
