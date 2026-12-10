@@ -658,13 +658,14 @@ namespace Rpg.Runtime
         {
             if (!CanContinue || aftermath != null) return;
             RpgEchoWellBattleEffects.StopAll();
-            if (!party.EncounterWon)
+            // Only the Echo Well trial party owns the rescue quest settlement.
+            if (!party.EncounterWon || !(party is EchoWellOrkParty trialParty))
             {
                 Leave();
                 return;
             }
 
-            aftermath = new EchoWellRescueAftermath(party, layout, art, Leave);
+            aftermath = new EchoWellRescueAftermath(trialParty, layout, art, Leave);
             RpgBattleActionBannerDirector.Instance?.DismissRoleAction(view.Canvas);
             view.Dispose();
             view = null;
