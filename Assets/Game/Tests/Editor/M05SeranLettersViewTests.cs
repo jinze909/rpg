@@ -33,6 +33,105 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void EnglishPortraitLetterActionsStayReadableAndSeparate()
+        {
+            AssertPortraitLetterActions(false);
+        }
+
+        [Test]
+        public void ChinesePortraitLetterActionsStayReadableAndSeparate()
+        {
+            AssertPortraitLetterActions(true);
+        }
+
+        private static void AssertPortraitLetterActions(bool chinese)
+        {
+            var root = new GameObject("M05 native-size portrait letter evidence");
+            string previousLanguage = RpgUiLocalization.Language;
+            try
+            {
+                RpgUiLocalization.SetLanguage(chinese ? RpgUiLocalization.Chinese : RpgUiLocalization.English);
+                int writes = 0;
+                using (var view = new M05SeranLettersView(root.transform, _ => writes++))
+                {
+                    string locale = chinese ? "zh" : "en";
+                    Canvas canvas = view.Dialogue.GetComponentInParent<Canvas>();
+                    view.LayoutForViewportAspect(16f / 9f);
+                    view.Pager.FinishAll();
+                    RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "m05-seran-320x800-control-" + locale, 320, 800);
+                    string originalText = view.Pager.FullText;
+
+                    view.LayoutForViewportAspect(320f / 800f);
+                    Assert.That(view.Pager.FullText, Is.EqualTo(originalText));
+                    view.Pager.RevealPage();
+                    if (view.Pager.HasMorePages)
+                    {
+                        Assert.That(view.TakeButton.IsInteractable(), Is.False);
+                        Assert.That(view.LeaveButton.IsInteractable(), Is.False);
+                    }
+                    view.Pager.FinishAll();
+                    AssertPortraitLetterPair(view, view.TakeButton, view.LeaveButton);
+                    RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "m05-seran-320x800-choice-" + locale, 320, 800);
+
+                    // Invoke the existing callbacks, not a claim of physical pointer input.
+                    view.TakeButton.onClick.Invoke();
+                    view.Pager.FinishAll();
+                    Assert.That(view.SelectedDecision, Is.EqualTo(M05LetterDecision.TakePacket));
+                    AssertPortraitLetterPair(view, view.ReadPacketButton, view.ContinueButton);
+                    RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "m05-seran-320x800-packet-" + locale, 320, 800);
+                    Assert.That(writes, Is.Zero);
+                    view.ReadPacketButton.onClick.Invoke();
+                    view.Pager.FinishAll();
+                    Assert.That(view.ReadPacketButton.gameObject.activeSelf, Is.False);
+                    Assert.That(writes, Is.Zero);
+                    view.LayoutForViewportAspect(16f / 9f);
+                    Assert.That(((RectTransform)view.ContinueButton.transform).sizeDelta,
+                        Is.EqualTo(new Vector2(580f, 45f)));
+                    Assert.That(view.ContinueButton.GetComponentInChildren<Text>().resizeTextMaxSize, Is.EqualTo(18));
+                    view.ContinueButton.onClick.Invoke();
+                    Assert.That(writes, Is.EqualTo(1));
+                }
+            }
+            finally
+            {
+                RpgUiLocalization.SetLanguage(previousLanguage);
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        private static void AssertPortraitLetterPair(M05SeranLettersView view, Button first, Button second)
+        {
+            var upper = (RectTransform)first.transform;
+            var lower = (RectTransform)second.transform;
+            var source = view.Dialogue.rectTransform;
+            var next = (RectTransform)view.Pager.NextButton.transform;
+            float upperTop = upper.anchoredPosition.y + upper.rect.height * 0.5f;
+            // Next is held instead of the choices while reading. Its reserved
+            // local footprint must also be clear if transitions share a frame.
+            float nextBottom = source.anchoredPosition.y - source.rect.height * 0.5f +
+                12f - next.rect.height * 0.5f;
+            Assert.That(upperTop, Is.LessThan(nextBottom));
+            Assert.That(upper.anchoredPosition.y - upper.rect.height * 0.5f,
+                Is.GreaterThan(lower.anchoredPosition.y + lower.rect.height * 0.5f));
+            foreach (Button button in new[] { first, second })
+            {
+                Assert.That(button.IsInteractable(), Is.True);
+                var rect = (RectTransform)button.transform;
+                Assert.That(rect.rect.height / 3f, Is.GreaterThanOrEqualTo(26f));
+                Assert.That(rect.anchoredPosition.y - rect.rect.height * 0.5f, Is.GreaterThan(-270f));
+                Text label = button.GetComponentInChildren<Text>();
+                var settings = label.GetGenerationSettings(label.rectTransform.rect.size);
+                settings.fontSize = label.resizeTextMaxSize;
+                settings.resizeTextForBestFit = false;
+                settings.verticalOverflow = VerticalWrapMode.Overflow;
+                settings.scaleFactor = 1f;
+                using (var generator = new TextGenerator())
+                    Assert.That(generator.GetPreferredHeight(label.text, settings),
+                        Is.GreaterThan(0f).And.LessThanOrEqualTo(label.rectTransform.rect.height + 0.5f));
+            }
+        }
+
+        [Test]
         public void TakingPacketPreviewsAuthoredLettersButOnlyTheHostRecordsTheChoice()
         {
             var root = new GameObject("M05 letters accepted");
