@@ -346,7 +346,7 @@ namespace Rpg.Runtime
             _crestImage.color = VictoryAccentColor;
             _crestImage.raycastTarget = false;
 
-            Font font = RpgUiLocalization.PresentationFont(ResolveFallbackFont());
+            Font font = RpgUiLocalization.ResolveUiTextFont();
 
             var titleGo = new GameObject("ResolutionTitleLabel", typeof(RectTransform), typeof(Text));
             titleGo.transform.SetParent(bannerGo.transform, false);
@@ -409,7 +409,7 @@ namespace Rpg.Runtime
             _appliedLanguage = RpgUiLocalization.Language;
             ResolveResolutionCopy(_currentKind, out string defaultTitle, out string defaultSubtitle);
 
-            Font font = RpgUiLocalization.PresentationFont(ResolveFallbackFont());
+            Font font = RpgUiLocalization.ResolveUiTextFont();
             _bannerRect.sizeDelta = new Vector2(LayoutBannerWidth(viewportWidth), BannerHeight);
             _titleLabel.font = font;
             _titleLabel.text = string.IsNullOrEmpty(_customTitleText) ? defaultTitle : _customTitleText;
@@ -517,11 +517,6 @@ namespace Rpg.Runtime
             tex.SetPixels(pixels);
             tex.Apply(false, false);
             return tex;
-        }
-
-        private static Font ResolveFallbackFont()
-        {
-            return Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
         }
 
         private static float SanitizeFinite(float value, float fallback)

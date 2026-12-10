@@ -305,7 +305,7 @@ namespace Rpg.Runtime
             CreateDiamondOrnament("LeftDiamondOrnament", _bannerRect, -220f, brassColor);
             CreateDiamondOrnament("RightDiamondOrnament", _bannerRect, 220f, brassColor);
 
-            Font fallbackFont = RpgUiLocalization.PresentationFont(ResolveFallbackFont());
+            Font fallbackFont = RpgUiLocalization.ResolveUiTextFont();
             _titleText = CreateBannerText("AreaTitleText", _bannerRect, 12f, 34, FontStyle.Bold,
                 new Color(0.96f, 0.94f, 0.88f, 1f), fallbackFont);
             _subtitleText = CreateBannerText("AreaSubtitleText", _bannerRect, -20f, 18, FontStyle.Normal,
@@ -486,18 +486,6 @@ namespace Rpg.Runtime
             text.color = color;
             text.raycastTarget = false;
             return text;
-        }
-
-        private static Font ResolveFallbackFont()
-        {
-            try
-            {
-                return Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            }
-            catch
-            {
-                return null;
-            }
         }
 
         private static Texture2D BuildFeatheredBackdropTexture(int width, int height)

@@ -309,7 +309,7 @@ namespace Rpg.Runtime
             _sealImage.color = BrassRuleColor;
             _sealImage.raycastTarget = false;
 
-            Font font = RpgUiLocalization.PresentationFont(ResolveFallbackFont());
+            Font font = RpgUiLocalization.ResolveUiTextFont();
 
             var actGo = new GameObject("ActLabel", typeof(RectTransform), typeof(Text));
             actGo.transform.SetParent(cardGo.transform, false);
@@ -353,7 +353,7 @@ namespace Rpg.Runtime
             _appliedLanguage = RpgUiLocalization.Language;
             ResolveChapterCopy(_currentKind, out string defaultAct, out string defaultTitle);
 
-            Font font = RpgUiLocalization.PresentationFont(ResolveFallbackFont());
+            Font font = RpgUiLocalization.ResolveUiTextFont();
             _cardRect.sizeDelta = new Vector2(LayoutCardWidth(viewportWidth), CardHeight);
             _actLabel.font = font;
             _actLabel.text = string.IsNullOrEmpty(_customActText) ? defaultAct : _customActText;
@@ -446,11 +446,6 @@ namespace Rpg.Runtime
             tex.SetPixels(pixels);
             tex.Apply(false, false);
             return tex;
-        }
-
-        private static Font ResolveFallbackFont()
-        {
-            return Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
         }
 
         private static float SanitizeFinite(float value, float fallback)

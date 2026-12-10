@@ -159,11 +159,11 @@
 - 限制。① 破甲与格挡火花是单实例：第 8 回合起三名矛兵同回合都刺击时，举盾会连续触发三次，前两次破甲被打断，只看得清最后一名。最优 7 回合路线不会遇到。② 破甲锚在矛兵静止位置，冲刺回退的约 0.3 秒内碎片与人影错位。③ 特效用默认精灵材质，可能被白水渡的蓝色夜光压暗。
 - 证据。三张 `s00-tutorial-fx-*-en` 截图逐张检查；日志里出现 `RPG_S00_FX_CAPTURE_MISSED` 表示该张因长帧未截到，不算通过。
 
-## FX-FONT-001 · 战斗伤害飘字用系统字体（2026-12-09）
+## FX-FONT-001 · 战斗伤害飘字用系统字体（2026-12-09，已修）
 
-- 类型与状态。美术缺陷，未修。
-- 问题。正在使用的 `RpgFloatingCombatPopupsDirector`（声井战斗 `OrkRoleEncounter` 调用）用 `Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf")`（即 Arial）绘制伤害数字，没有走 `RpgUiLocalization.PresentationFont`，违反像素字体规则。未接线的 `RpgLiveCombatFloatingDamageNumbersOverhaul` 同样如此。
-- 下一行动。改用像素字体，并用战斗截图确认。
+- 类型与状态。美术缺陷，已关闭：`5ae1313ff` 起飘字导演已走 `RpgUiLocalization.PresentationFont`，系统字体只作缺失时的后备。
+- 问题（修复前）。正在使用的 `RpgFloatingCombatPopupsDirector`（声井战斗 `OrkRoleEncounter` 调用）用 `Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf")`（即 Arial）绘制伤害数字，违反像素字体规则。未接线的 `RpgLiveCombatFloatingDamageNumbersOverhaul` 同样如此。
+- 后续。候选 `codex/pending/ui-text-font-helper` 新增 `RpgUiLocalization.ResolveUiTextFont()`，Directors 与三个 Live 类改用它（行为不变）；`RpgUiTextFontGuardTests` 用只减不增的白名单守住其余 83 个文件，待同 SHA Unity CI。
 
 ## S00-FX-002 · 蓄力预警几乎不可见（2026-12-09）
 

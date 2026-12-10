@@ -18,6 +18,7 @@ namespace Rpg.Runtime
         public static event Action Changed;
         private const string CjkFontPath = "Fonts/RpgCjk";
         private static Font cjkFont;
+        private static Font builtinFallbackFont;
         // Keep references to authored tables instead of loading on every HUD
         // refresh. Unity-null also allows reloading destroyed editor assets.
         private static StringTable englishTable;
@@ -29,6 +30,7 @@ namespace Rpg.Runtime
             language = English;
             Changed = null;
             cjkFont = null;
+            builtinFallbackFont = null;
             englishTable = null;
             chineseTable = null;
         }
@@ -104,6 +106,35 @@ namespace Rpg.Runtime
                     "The pinned Chinese font is missing or lacks required glyphs: " + CjkFontPath);
             return cjkFont;
         }
+
+        // Unity's built-in LegacyRuntime face: the last-resort fallback when
+        // the pinned pixel font is unavailable. Cached once; Unity-null
+        // reloads it, and a failed lookup yields null as before.
+        private static Font BuiltinFallback
+        {
+            get
+            {
+                if (builtinFallbackFont == null)
+                {
+                    try
+                    {
+                        builtinFallbackFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+                    }
+                    catch
+                    {
+                        builtinFallbackFont = null;
+                    }
+                }
+                return builtinFallbackFont;
+            }
+        }
+
+        /// <summary>
+        /// The single entry point for UGUI Text fonts: the presentation font
+        /// for the current language, falling back to the built-in face.
+        /// Equivalent to PresentationFont(built-in LegacyRuntime font).
+        /// </summary>
+        public static Font ResolveUiTextFont() => PresentationFont(BuiltinFallback);
 
         /// <summary>
         /// The authored copy for one locale, whatever the current language.

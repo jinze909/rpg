@@ -373,7 +373,7 @@ namespace Rpg.Runtime
             labelRect.offsetMax = new Vector2(-10f, -2f);
 
             _labelText = labelGo.GetComponent<Text>();
-            _labelText.font = RpgUiLocalization.PresentationFont(ResolveFallbackFont());
+            _labelText.font = RpgUiLocalization.ResolveUiTextFont();
             _labelText.fontSize = 14;
             _labelText.fontStyle = FontStyle.Bold;
             _labelText.alignment = TextAnchor.MiddleLeft;
@@ -401,7 +401,7 @@ namespace Rpg.Runtime
             _currentAccent = accentColor;
 
             _panelRect.sizeDelta = new Vector2(LayoutBadgeWidth(Screen.width), BadgeHeightPx);
-            _labelText.font = RpgUiLocalization.PresentationFont(ResolveFallbackFont());
+            _labelText.font = RpgUiLocalization.ResolveUiTextFont();
             _labelText.text = _currentLabel;
             _labelText.color = Color.Lerp(Color.white, accentColor, 0.35f);
             _trimTopImage.color = accentColor;
@@ -530,11 +530,6 @@ namespace Rpg.Runtime
             img.texture = _trimTexture;
             img.raycastTarget = false;
             return img;
-        }
-
-        private static Font ResolveFallbackFont()
-        {
-            return Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
         }
 
         private static Texture2D BuildPixelCrestTexture()
