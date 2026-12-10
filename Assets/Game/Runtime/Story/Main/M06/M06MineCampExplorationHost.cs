@@ -417,7 +417,7 @@ namespace Rpg.Runtime
                 HasVerifiedLanding() &&
                 getInt(M05LandingFacts.ArrivalSequenceKey) >= 0 &&
                 RescuePlanSettled &&
-                getInt(M07ExtractionFacts.ConfirmedKey) == 0 &&
+                !M07ExtractionFacts.HasAnyPersistedFacts(getInt) &&
                 !M07ExtractionFacts.HasOrphanedM08SuccessorFacts(getInt);
         }
 

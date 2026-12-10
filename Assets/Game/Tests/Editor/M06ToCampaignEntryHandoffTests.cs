@@ -34,7 +34,7 @@ namespace Rpg.Tests.Editor
             Assert.That(M05LandingFacts.TryRecord(
                 new M05LandingReport(3, 10, true, true), read, write), Is.True);
             Assert.That(M05LettersFacts.TryRecord(
-                M05LetterDecision.CarryAndDeliver, read, write), Is.True);
+                M05LetterDecision.TakePacket, read, write), Is.True);
             foreach (M06FamilyLetterRecipient recipient in new[]
             {
                 M06FamilyLetterRecipient.TaoJi,
@@ -94,6 +94,18 @@ namespace Rpg.Tests.Editor
                     root.transform, read, write, () => proceedCalls++);
                 Assert.That(wired.TryPlaceAtWalkableTile(new Vector2Int(54, 35)), Is.True);
                 Assert.That(wired.FindNearbyInteractableTriggerId(), Is.EqualTo("m06.pump-reunion"));
+
+                // Any partial/persisted M07 payload must fail closed and suppress the pump trigger.
+                values[M07ExtractionFacts.ExecutedRouteKey] = 1;
+                wired.RefreshHud();
+                Assert.That(wired.FindNearbyInteractableTriggerId(), Is.Null);
+                Assert.That(wired.TryInteractAtCurrentPosition(), Is.False);
+                Assert.That(proceedCalls, Is.Zero);
+                Assert.That(read(M07ExtractionFacts.ExecutedRouteKey), Is.EqualTo(1));
+                values.Remove(M07ExtractionFacts.ExecutedRouteKey);
+                wired.RefreshHud();
+                Assert.That(wired.FindNearbyInteractableTriggerId(), Is.EqualTo("m06.pump-reunion"));
+
                 Assert.That(wired.TryInteractAtCurrentPosition(), Is.True);
                 Assert.That(proceedCalls, Is.EqualTo(1));
             }
