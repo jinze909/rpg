@@ -2340,7 +2340,8 @@ namespace Rpg.Tests.Editor
                 "The live Whitewater badge must already use its shipped unlit material.");
             Assert.That(S00TutorialBattleEffects.TryGetFigureAnchor(stage.CrossingWorld, 2, out var spear),
                 Is.True, "T5 winds up the third actual spearman, not the selected attack target.");
-            Assert.That(badge.bounds.center.x, Is.EqualTo(spear.Center.x).Within(1f / 16f));
+            Assert.That(badge.bounds.center.x,
+                Is.EqualTo(spear.Center.x + S00TutorialBattleEffects.WindUpBadgeSideOffset).Within(1f / 16f));
             Assert.That(badge.bounds.min.y, Is.GreaterThanOrEqualTo(spear.Top.y));
             Debug.Log(System.FormattableString.Invariant(
                 $"RPG_S00_WINDUP_SHIPPED spear=3 shader={shaderName} alpha={original.a:F3}"));
@@ -2356,6 +2357,8 @@ namespace Rpg.Tests.Editor
             Assert.That(intent, Is.Not.SameAs(badge));
             Assert.That(intent.sprite, Is.Not.Null);
             Assert.That(intent.bounds.center.x, Is.EqualTo(spear.Center.x).Within(1f / 16f));
+            Assert.That(badge.bounds.max.x, Is.LessThan(intent.bounds.min.x - 1f / 16f),
+                "The live heavy warning and the overhead intent must have distinct visible slots.");
             Debug.Log(System.FormattableString.Invariant(
                 $"RPG_S00_WINDUP_COEXISTENCE sprite={intent.sprite.name} badgeOrder={badge.sortingOrder} intentOrder={intent.sortingOrder}"));
 

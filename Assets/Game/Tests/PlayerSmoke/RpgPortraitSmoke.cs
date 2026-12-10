@@ -168,6 +168,45 @@ namespace Rpg.Runtime
                 Fail("Portrait exploration commands must fit below the map and have readable, reachable touch targets.");
                 yield break;
             }
+            yield return new WaitForEndOfFrame();
+            // Retain the exact presented frame even if the independent gate fails.
+            Capture(Path.ChangeExtension(screenshot, "context-hint.png"));
+            if (!HasReadablePortraitContextHint(trial.TrialCamera, out string contextFailure))
+            {
+                Fail("The portrait bell hint does not preserve readable text below the world and above the commands: " +
+                    contextFailure);
+                yield break;
+            }
+            Debug.Log("RPG_PORTRAIT_CONTEXT_HINT_VALIDATED");
+
+            // Exercise the shipped locale switch on the exact same live
+            // bell pose, then restore the original setting for the rest.
+            string originalLanguage = RpgUiLocalization.Language;
+            try
+            {
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                yield return null;
+                yield return new WaitForEndOfFrame();
+                Capture(Path.ChangeExtension(screenshot, "context-hint-zh.png"));
+                if (!HasReadablePortraitContextHint(trial.TrialCamera, out string zhFailure, true) ||
+                    !HasReadableExplorationActions() || !CanHitButton(ring) || !CanHitBackButton())
+                {
+                    Fail("Chinese portrait bell hint or shared action targets regressed: " + zhFailure);
+                    yield break;
+                }
+                Debug.Log("RPG_PORTRAIT_CONTEXT_HINT_ZH_VALIDATED");
+            }
+            finally
+            {
+                RpgUiLocalization.SetLanguage(originalLanguage);
+            }
+            yield return null;
+            yield return new WaitForEndOfFrame();
+            if (!HasReadablePortraitContextHint(trial.TrialCamera, out string restoredHintFailure))
+            {
+                Fail("The portrait bell hint did not recover after restoring English: " + restoredHintFailure);
+                yield break;
+            }
             Debug.Log("RPG_PORTRAIT_EXPLORATION_TARGETS_VALIDATED");
             var ringRect = (RectTransform)ring.transform;
             events.SetSelectedGameObject(ring.gameObject);
@@ -362,6 +401,69 @@ namespace Rpg.Runtime
             center = Vector2.zero;
             var pointer = GameObject.Find("PixelSelectionPointer")?.GetComponent<RectTransform>();
             return pointer != null && FitScreen(pointer, out center);
+        }
+
+        private static bool HasReadablePortraitContextHint(Camera world, out string failure, bool chinese = false)
+        {
+            failure = "missing game object, empty text, or a raycastable label";
+            var hint = GameObject.Find("EchoWell trial hint")?.GetComponent<UnityEngine.UI.Text>();
+            var ring = GameObject.Find("EchoWell Ring button")?.GetComponent<RectTransform>();
+            var guidance = GameObject.Find("EchoWell exploration control hint")?.GetComponent<RectTransform>();
+            if (hint == null || ring == null || guidance == null || world == null ||
+                string.IsNullOrWhiteSpace(hint.text) || hint.raycastTarget)
+                return false;
+            Canvas.ForceUpdateCanvases();
+            var panel = (RectTransform)hint.transform.parent;
+            var plate = panel.GetComponent<UnityEngine.UI.Image>();
+            bool panelFits = FitScreen(panel, out _);
+            bool plateInteractive = plate != null && plate.raycastTarget;
+
+            var h = new Vector3[4];
+            var b = new Vector3[4];
+            var g = new Vector3[4];
+            panel.GetWorldCorners(h);
+            ring.GetWorldCorners(b);
+            guidance.GetWorldCorners(g);
+            float bottom = RectTransformUtility.WorldToScreenPoint(null, h[0]).y;
+            float top = RectTransformUtility.WorldToScreenPoint(null, h[2]).y;
+            float buttonTop = RectTransformUtility.WorldToScreenPoint(null, b[2]).y;
+            float guidanceBottom = RectTransformUtility.WorldToScreenPoint(null, g[0]).y;
+            var actual = hint.cachedTextGenerator;
+            int bestFit = actual.fontSizeUsedForBestFit;
+            int visible = actual.characterCountVisible;
+            var settings = hint.GetGenerationSettings(hint.rectTransform.rect.size);
+            string[] rows = hint.text.Split('\n');
+            string ringHint = chinese ? "[E / 手柄 A] 摇铃" : "[E / Pad A] Ring the bell";
+            string wrapHint = chinese ? "[Q / 手柄 X] 用湿布包铃" : "[Q / Pad X] Wrap with the wet cloth";
+            string liftHint = chinese ? "[F / LB] 拿起" : "[F / LB] Lift";
+            bool expectedBellRows = rows.Length == 2 && actual.lineCount == 2 &&
+                rows[0].IndexOf(ringHint, StringComparison.Ordinal) >= 0 &&
+                rows[1].IndexOf(wrapHint, StringComparison.Ordinal) >= 0 &&
+                rows[1].IndexOf(liftHint, StringComparison.Ordinal) >= 0;
+            var canvas = hint.canvas;
+            int fullVisible = -1;
+            bool fullGenerated = false;
+            if (settings.scaleFactor > 0f && bestFit > 0)
+            {
+                settings.resizeTextForBestFit = false;
+                settings.fontSize = Mathf.RoundToInt(bestFit / settings.scaleFactor);
+                settings.verticalOverflow = VerticalWrapMode.Overflow;
+                using (var complete = new TextGenerator())
+                {
+                    fullGenerated = complete.Populate(hint.text, settings);
+                    fullVisible = complete.characterCountVisible;
+                }
+            }
+            Debug.Log(FormattableString.Invariant(
+                $"RPG_PORTRAIT_CONTEXT_HINT_METRICS locale={RpgUiLocalization.Language} frame={Screen.width}x{Screen.height} scale={canvas?.scaleFactor:F4} canvas={canvas?.pixelRect} world={world.pixelRect} panelY={bottom:F2}..{top:F2} ringTop={buttonTop:F2} guidanceBottom={guidanceBottom:F2} panelFits={panelFits} platePresent={plate != null} plateInteractive={plateInteractive} labelRect={hint.rectTransform.rect.size} font={hint.font?.name} authoredFont={hint.fontSize} bestFitMin={hint.resizeTextMinSize} bestFitMax={hint.resizeTextMaxSize} reportedBestFit={bestFit} expectedBellRows={expectedBellRows} textScale={settings.scaleFactor:F4} visible={visible} lines={actual.lineCount} fullGenerated={fullGenerated} fullVisible={fullVisible} textLength={hint.text.Length}"));
+            failure = plate == null || plateInteractive || !panelFits ? "panel outside screen or rail intercepts input" :
+                bottom < buttonTop || top > guidanceBottom || top > world.pixelRect.yMin ? "panel crosses a recorded row boundary" :
+                bestFit < 8 || visible == 0 ? "reported best-fit size below eight or no visible characters" :
+                !expectedBellRows ? "the two authored bell rows or their actual wrap/lift hints are missing" :
+                settings.scaleFactor <= 0f ? "invalid generation scale" :
+                !fullGenerated || fullVisible != visible ? "unclipped reference differs from visible glyph count" :
+                null;
+            return failure == null;
         }
 
         private static bool HasReadableExplorationActions()

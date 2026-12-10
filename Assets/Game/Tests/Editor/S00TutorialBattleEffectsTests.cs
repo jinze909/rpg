@@ -171,7 +171,10 @@ namespace Rpg.Tests.Editor
             S00TutorialFigureAnchor enemy = Anchor(EnemyCenters[2]);
             Assert.GreaterOrEqual(badge.transform.position.y - 6.5f * Pixel, enemy.Top.y + Pixel - 1e-4f,
                 "The warning badge must clear the spearman's head.");
-            Assert.AreEqual(enemy.Center.x, badge.transform.position.x, 1e-4f);
+            Assert.AreEqual(enemy.Center.x + S00TutorialBattleEffects.WindUpBadgeSideOffset,
+                badge.transform.position.x, 1e-4f, "The badge shifts to its own horizontal slot.");
+            Assert.AreEqual(enemy.Center.x, ring.transform.position.x, 1e-4f,
+                "Separating the badge must not move the spearman's ground ring.");
             Assert.AreEqual(FigureOrder - 1, ring.sortingOrder, "The ring passes behind the figure.");
             Assert.AreEqual(FigureOrder, badge.sortingOrder);
             Color amber = RpgLiveCombatEnemyTelegraphIndicatorOverhaul.GetTintForKind(RpgTelegraphThreatKind.HeavyArea);
@@ -191,6 +194,8 @@ namespace Rpg.Tests.Editor
             Assert.That(FindRenderer("DangerExclamationBadge"), Is.SameAs(baselineBadge));
             Assert.That(baselineBadge.sharedMaterial, Is.SameAs(defaultBadge),
                 "A standard call must restore the original pooled material.");
+            Assert.That(baselineBadge.transform.position.x, Is.Zero,
+                "A standard call must restore the original centered badge.");
             Assert.That(FindRenderer("ThreatGroundRing").sharedMaterial, Is.SameAs(defaultRing));
         }
 
