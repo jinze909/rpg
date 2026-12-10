@@ -328,7 +328,7 @@ namespace Rpg.Runtime
             }
             bool zh = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
             int active = encounter.Party.ChoosingRescuerIndex;
-            Font font = RpgUiLocalization.PresentationFont(Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf"));
+            Font font = RpgUiLocalization.ResolveUiTextFont();
             threat.font = exchange.font = font;
             if (!ending && encounter.ActiveEnemyAction is { } action)
             {
