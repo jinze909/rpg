@@ -959,7 +959,7 @@ namespace Rpg.Tests.Editor
             yield return null;
             var party = Object.FindFirstObjectByType<EchoWellOrkParty>();
             Assert.That(party != null && party.IsReady, Is.True);
-            var config = EchoWellPartyConfig.Load();
+            var config = RpgPartyMovementConfig.Load();
             Assert.That(party.Actors.Count, Is.EqualTo(3));
             Assert.That(Vector2.Distance((Vector2)party.Actors[1].transform.position,
                 retreat + config.SecondFollowerOffset), Is.LessThan(0.05f),
@@ -1333,7 +1333,7 @@ namespace Rpg.Tests.Editor
             Assert.That(trial.GateOpen, Is.True);
             Assert.That(trial.RescueComplete || trial.DirectCombatComplete, Is.False);
             Vector2 plankRecovery = trial.PlayerPosition;
-            var plankFormation = EchoWellPartyConfig.Load();
+            var plankFormation = RpgPartyMovementConfig.Load();
             Assert.That(party.Actors.Count, Is.EqualTo(3));
             Assert.That(Vector2.Distance((Vector2)party.Actors[1].transform.position,
                 plankRecovery + plankFormation.SecondFollowerOffset), Is.LessThan(0.05f),
@@ -1656,7 +1656,7 @@ namespace Rpg.Tests.Editor
                 MoveTestLeader(playerBody, safe);
                 Assert.That(trial.RescueComplete, Is.False);
                 trial.ApplyInput(Vector2.zero, false, false, true);
-                var formationConfig = EchoWellPartyConfig.Load();
+                var formationConfig = RpgPartyMovementConfig.Load();
                 Assert.That(party.Actors.Count, Is.EqualTo(3));
                 Assert.That(Vector2.Distance(party.Actors[1].transform.position,
                     safe + formationConfig.SecondFollowerOffset), Is.LessThan(0.05f),

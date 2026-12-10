@@ -170,3 +170,9 @@
 - 类型与状态。美术缺陷，未修；见截图 `s00-tutorial-fx-windup-en`（#2270，62a505bf）。
 - 问题。琥珀色重击预警在 24px 的 S00 人影上：圆环压在胸口后面，"!" 标记没有显示，亮度被夜光压暗。敌人卡片已显示 "Heavy"，玩家仍能读到意图。
 - 下一行动。PR3 战斗界面打磨时调整位置和亮度，或改用头顶意图标记后撤掉。
+
+## ISO-ECHO-001 · 主线仍读取声井救援配置（2026-12-10）
+
+- 类型与状态。技术债，未修；隔离第 4 步只把队伍移动配置迁到主线 `RpgPartyMovementConfig`。
+- 问题。`OrkPartyBridge` 的 `RescueQuestGuid`/`RescueExperience`/`ExperienceStatus` 仍从试验场的 `EchoWellRescueConfig` 读取；其中 `ExperienceStatus`（ORK 经验状态索引 4）是通用数据，`RpgTitleEntrance`、S00 测试和 `OrkSaveRestartSmoke` 都在用。`tools/refactor/rename_manifest.json` 仍记录旧的 `Trial/EchoWellPartyConfig` 目标，只是历史改名记录，不再运行。
+- 下一行动。把 `ExperienceStatus` 移到主线配置，救援奖励留在试验场，之后删除试验场时一并去掉。

@@ -74,10 +74,10 @@ namespace Rpg.Runtime
         private Transform cachedThreat;
         private Rigidbody2D cachedThreatBody;
         private Transform parent;
-        private EchoWellPartyConfig config;
+        private RpgPartyMovementConfig config;
         private bool ready;
 
-        public void Configure(Transform partyLeader, Transform partyParent, EchoWellPartyConfig settings)
+        public void Configure(Transform partyLeader, Transform partyParent, RpgPartyMovementConfig settings)
         {
             leader = partyLeader;
             leaderBody = partyLeader != null ? partyLeader.GetComponent<Rigidbody2D>() : null;

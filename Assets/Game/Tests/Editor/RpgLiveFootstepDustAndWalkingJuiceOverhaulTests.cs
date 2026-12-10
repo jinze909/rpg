@@ -37,7 +37,7 @@ namespace Rpg.Tests.Editor
             leader.transform.SetParent(trial.transform);
             try
             {
-                var settings = EchoWellPartyConfig.Load();
+                var settings = RpgPartyMovementConfig.Load();
                 var mover = trial.AddComponent<PartyMovement2D>();
                 mover.Configure(leader.transform, settings);
                 var formation = trial.AddComponent<PartyFormationFollower>();

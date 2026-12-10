@@ -19,9 +19,9 @@ namespace Rpg.Runtime
     {
         public const string PrototypeCombatantGuid = "5ea2d095-4060-41e4-861d-2b01fc75e933";
         public const int HealthStatusIndex = 1;
-        public static string RescueQuestGuid => EchoWellPartyConfig.Load().RescueQuestGuid;
-        public static int RescueExperience => EchoWellPartyConfig.Load().RescueExperience;
-        public static int ExperienceStatus => EchoWellPartyConfig.Load().ExperienceStatus;
+        public static string RescueQuestGuid => EchoWellRescueConfig.Load().RescueQuestGuid;
+        public static int RescueExperience => EchoWellRescueConfig.Load().RescueExperience;
+        public static int ExperienceStatus => EchoWellRescueConfig.Load().ExperienceStatus;
 
         // Player-selected comparison rules only; ORK still owns every actor,
         // primary action, HP, turn and victory. Read once when battle starts.
@@ -69,7 +69,7 @@ namespace Rpg.Runtime
             }
         }
 
-        public static float BattleStepDistance => EchoWellPartyConfig.Load().BattleStepDistance;
+        public static float BattleStepDistance => RpgPartyMovementConfig.Load().BattleStepDistance;
         private readonly int?[] lastStepTurn = new int?[3];
         private readonly Notify[] guardEventHandlers = new Notify[3];
         private const float FrameworkTimeout = 30f;
@@ -111,7 +111,7 @@ namespace Rpg.Runtime
         private bool checkpointRegroupQueued;
         private Vector2 checkpointRegroupPosition;
         private PartyMovement2D movementController;
-        private EchoWellPartyConfig config;
+        private RpgPartyMovementConfig config;
         // The party remains ORK-owned for battles, but its exploration input is
         // exclusively handled by the saved EchoWell 2D Input System adapter.
         private bool playerAssignedToOrk;
@@ -165,10 +165,10 @@ namespace Rpg.Runtime
                 yield break;
             }
 
-            config = Resources.Load<EchoWellPartyConfig>("Trial/EchoWellPartyConfig");
+            config = Resources.Load<RpgPartyMovementConfig>(RpgPartyMovementConfig.ResourcePath);
             if (config == null)
             {
-                Fail("Missing saved EchoWellPartyConfig ScriptableObject.");
+                Fail("Missing saved RpgPartyMovementConfig ScriptableObject.");
                 yield break;
             }
             float frameworkDeadline = Time.realtimeSinceStartup + FrameworkTimeout;
