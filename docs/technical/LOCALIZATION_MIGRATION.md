@@ -88,7 +88,7 @@ the M00 identity-reveal fact values (`应声第1遍` ...) in `M00RollCallSequenc
 - `RpgLocalizationSetup.Validate()` compares the pinned triples with the saved
   assets **exactly**; a stray space, a different full-width punctuation mark or a
   different middle dot fails CI with `Incorrect saved Rpg UI key`.
-- `EchoWellLocalizedRescueCopyTests` requires every Shared key to have non-empty en
+- `RpgUiLocalizationTests` requires every Shared key to have non-empty en
   and zh values with identical `{n}` placeholder sets.
 - `Get(key)` returns the key itself when a key is missing from both tables. `check.py`
   (`lockeys`) catches a typo in a literal key; for keys built at runtime, pin each new key in
