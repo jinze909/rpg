@@ -51,6 +51,35 @@ namespace Rpg.Runtime
             M14LuJunDisposition luJunDisposition,
             M14AyuanOutcome ayuanOutcome,
             bool fogMasteryBonusApplied)
+            : this(
+                executedRoute,
+                passageOutcome,
+                civilianExitVerified,
+                verifiedDepartingCount,
+                verifiedStayingCount,
+                undecidedHoldingTicketCount,
+                borderForceAction,
+                luJunDisposition,
+                ayuanOutcome,
+                fogMasteryBonusApplied,
+                yiLeiPresentWithAuthority: false,
+                luJunPresentAtPass: false)
+        {
+        }
+
+        public M14FinalPassageRecord(
+            M13ApproachRoute executedRoute,
+            M14PassageOutcome passageOutcome,
+            bool civilianExitVerified,
+            int verifiedDepartingCount,
+            int verifiedStayingCount,
+            int undecidedHoldingTicketCount,
+            M14BorderForceAction borderForceAction,
+            M14LuJunDisposition luJunDisposition,
+            M14AyuanOutcome ayuanOutcome,
+            bool fogMasteryBonusApplied,
+            bool yiLeiPresentWithAuthority,
+            bool luJunPresentAtPass)
         {
             ExecutedRoute = executedRoute;
             PassageOutcome = passageOutcome;
@@ -62,6 +91,8 @@ namespace Rpg.Runtime
             LuJunDisposition = luJunDisposition;
             AyuanOutcome = ayuanOutcome;
             FogMasteryBonusApplied = fogMasteryBonusApplied;
+            YiLeiPresentWithAuthority = yiLeiPresentWithAuthority;
+            LuJunPresentAtPass = luJunPresentAtPass;
         }
 
         public M13ApproachRoute ExecutedRoute { get; }
@@ -74,6 +105,8 @@ namespace Rpg.Runtime
         public M14LuJunDisposition LuJunDisposition { get; }
         public M14AyuanOutcome AyuanOutcome { get; }
         public bool FogMasteryBonusApplied { get; }
+        public bool YiLeiPresentWithAuthority { get; }
+        public bool LuJunPresentAtPass { get; }
 
         public int TotalAccountedCivilians =>
             VerifiedDepartingCount + VerifiedStayingCount + UndecidedHoldingTicketCount;
@@ -96,6 +129,8 @@ namespace Rpg.Runtime
         public const string BorderForceActionKey = "rpg.story.m14.border-force-action";
         public const string LuJunDispositionKey = "rpg.story.m14.lu-jun-disposition";
         public const string FogMasteryBonusKey = "rpg.story.m14.fog-mastery-bonus";
+        public const string YiLeiAuthorityKey = "rpg.story.m14.yi-lei-supervision-authority";
+        public const string LuJunPresentKey = "rpg.story.m14.lu-jun-present-at-pass";
 
         public static M14PassageOutcome ExpectedEstablishedOutcome(M13ApproachRoute route)
         {
@@ -183,6 +218,11 @@ namespace Rpg.Runtime
                 return false;
             }
 
+            // Route A witness attendance facts apply only to Route A.
+            if ((record.YiLeiPresentWithAuthority || record.LuJunPresentAtPass) &&
+                record.ExecutedRoute != M13ApproachRoute.RouteASupervisedCivilian)
+                return false;
+
             // Fog mastery bonus applies only to Route C night canal run.
             if (record.FogMasteryBonusApplied &&
                 record.ExecutedRoute != M13ApproachRoute.RouteCOldCanalNightRun)
@@ -209,6 +249,8 @@ namespace Rpg.Runtime
                 getInt(BorderForceActionKey) != 0 ||
                 getInt(LuJunDispositionKey) != 0 ||
                 getInt(FogMasteryBonusKey) != 0 ||
+                getInt(YiLeiAuthorityKey) != 0 ||
+                getInt(LuJunPresentKey) != 0 ||
                 getInt(M13DepartureRiskFacts.AyuanOutcomeKey) != 0;
         }
 
@@ -240,7 +282,9 @@ namespace Rpg.Runtime
                 CompatiblePending(getInt, UndecidedCountKey, record.UndecidedHoldingTicketCount) &&
                 CompatiblePending(getInt, BorderForceActionKey, (int)record.BorderForceAction) &&
                 CompatiblePending(getInt, LuJunDispositionKey, (int)record.LuJunDisposition) &&
-                CompatiblePending(getInt, FogMasteryBonusKey, record.FogMasteryBonusApplied ? 1 : 0);
+                CompatiblePending(getInt, FogMasteryBonusKey, record.FogMasteryBonusApplied ? 1 : 0) &&
+                CompatiblePending(getInt, YiLeiAuthorityKey, record.YiLeiPresentWithAuthority ? 1 : 0) &&
+                CompatiblePending(getInt, LuJunPresentKey, record.LuJunPresentAtPass ? 1 : 0);
         }
 
         public static bool TryRecord(M14FinalPassageRecord record)
@@ -285,6 +329,8 @@ namespace Rpg.Runtime
             setInt(StayingCountKey, record.VerifiedStayingCount);
             setInt(UndecidedCountKey, record.UndecidedHoldingTicketCount);
             setInt(FogMasteryBonusKey, record.FogMasteryBonusApplied ? 1 : 0);
+            setInt(YiLeiAuthorityKey, record.YiLeiPresentWithAuthority ? 1 : 0);
+            setInt(LuJunPresentKey, record.LuJunPresentAtPass ? 1 : 0);
             setInt(ConfirmedKey, 1);
             return true;
         }
@@ -317,13 +363,17 @@ namespace Rpg.Runtime
             int rawForce = getInt(BorderForceActionKey);
             int rawLu = getInt(LuJunDispositionKey);
             int rawFogBonus = getInt(FogMasteryBonusKey);
+            int rawYiLeiAuthority = getInt(YiLeiAuthorityKey);
+            int rawLuJunPresent = getInt(LuJunPresentKey);
 
             if (!Enum.IsDefined(typeof(M13ApproachRoute), rawRoute) ||
                 !Enum.IsDefined(typeof(M14PassageOutcome), rawOutcome) ||
                 (rawExit != 0 && rawExit != 1) ||
                 !Enum.IsDefined(typeof(M14BorderForceAction), rawForce) ||
                 !Enum.IsDefined(typeof(M14LuJunDisposition), rawLu) ||
-                (rawFogBonus != 0 && rawFogBonus != 1))
+                (rawFogBonus != 0 && rawFogBonus != 1) ||
+                (rawYiLeiAuthority != 0 && rawYiLeiAuthority != 1) ||
+                (rawLuJunPresent != 0 && rawLuJunPresent != 1))
                 return true;
 
             var saved = new M14FinalPassageRecord(
@@ -336,7 +386,9 @@ namespace Rpg.Runtime
                 (M14BorderForceAction)rawForce,
                 (M14LuJunDisposition)rawLu,
                 ayuan.Value,
-                rawFogBonus == 1);
+                rawFogBonus == 1,
+                rawYiLeiAuthority == 1,
+                rawLuJunPresent == 1);
 
             if (IsValidRecord(saved, getInt))
                 record = saved;
@@ -364,6 +416,8 @@ namespace Rpg.Runtime
             setInt(BorderForceActionKey, 0);
             setInt(LuJunDispositionKey, 0);
             setInt(FogMasteryBonusKey, 0);
+            setInt(YiLeiAuthorityKey, 0);
+            setInt(LuJunPresentKey, 0);
             return true;
         }
     }

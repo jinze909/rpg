@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using GamingIsLove.Makinom;
 using NUnit.Framework;
 using Rpg.Runtime;
+using UnityEngine;
 
 namespace Rpg.Tests.Editor
 {
@@ -324,6 +325,170 @@ namespace Rpg.Tests.Editor
             Assert.That(session.TrySettleAyuanAndCommit(M14AyuanOutcome.Safe, read,
                 (k, v) => values[k] = v), Is.True);
             Assert.That(session.CompletedRecord.Value.TotalAccountedCivilians, Is.EqualTo(9));
+        }
+
+        [Test]
+        public void YiLeiAuthorityAndLuJunPassPresenceRoundTripValidateIsolationAndReset()
+        {
+            var values = new Dictionary<string, int>();
+            Func<string, int> read = Reader(values);
+            Action<string, int> write = (k, v) => values[k] = v;
+
+            // Route A persists both presence facts cleanly and reads them back.
+            SeedM13Departure(values, M13ApproachRoute.RouteASupervisedCivilian, safetyPrepComplete: true);
+            Assert.That(M14FinalPassageSession.TryCreateFromSavedFacts(
+                read, yiLeiPresentWithAuthority: true, luJunPresentAtPass: true,
+                out var session), Is.True);
+            Assert.That(session.YiLeiPresentWithAuthority, Is.True);
+            Assert.That(session.LuJunPresentAtPass, Is.True);
+            Assert.That(session.TryResolveRouteASupervisedSquare(
+                true, true, M14LuJunDisposition.RelievedOfCommand), Is.True);
+            Assert.That(session.TryVerifyCivilianExit(12, 4, 2), Is.True);
+            Assert.That(session.TrySettleAyuanAndCommit(M14AyuanOutcome.Safe, read, write), Is.True);
+
+            Assert.That(M14FinalPassageFacts.TryRead(read, out var saved), Is.True);
+            Assert.That(saved.HasValue, Is.True);
+            Assert.That(saved.Value.YiLeiPresentWithAuthority, Is.True);
+            Assert.That(saved.Value.LuJunPresentAtPass, Is.True);
+
+            // Corrupt values on either presence key must fail closed on TryRead.
+            values[M14FinalPassageFacts.YiLeiAuthorityKey] = 2;
+            Assert.That(M14FinalPassageFacts.TryRead(read, out var corruptYiLei), Is.True);
+            Assert.That(corruptYiLei, Is.Null);
+            values[M14FinalPassageFacts.YiLeiAuthorityKey] = 1;
+
+            values[M14FinalPassageFacts.LuJunPresentKey] = -1;
+            Assert.That(M14FinalPassageFacts.TryRead(read, out var corruptLuJun), Is.True);
+            Assert.That(corruptLuJun, Is.Null);
+            values[M14FinalPassageFacts.LuJunPresentKey] = 1;
+
+            // Reset clears both keys so HasAnyPersistedFacts returns false once M13 Ayuan outcome is also cleared.
+            Assert.That(M14FinalPassageFacts.TryResetForNewVoyage(write), Is.True);
+            Assert.That(M13DepartureRiskFacts.TryResetForNewVoyage(write), Is.True);
+            Assert.That(values[M14FinalPassageFacts.YiLeiAuthorityKey], Is.Zero);
+            Assert.That(values[M14FinalPassageFacts.LuJunPresentKey], Is.Zero);
+            Assert.That(M14FinalPassageFacts.HasAnyPersistedFacts(read), Is.False);
+
+            // Torn presence key alone is detected by HasAnyPersistedFacts.
+            values[M14FinalPassageFacts.YiLeiAuthorityKey] = 1;
+            Assert.That(M14FinalPassageFacts.HasAnyPersistedFacts(read), Is.True);
+            values[M14FinalPassageFacts.YiLeiAuthorityKey] = 0;
+
+            values[M14FinalPassageFacts.LuJunPresentKey] = 1;
+            Assert.That(M14FinalPassageFacts.HasAnyPersistedFacts(read), Is.True);
+            values[M14FinalPassageFacts.LuJunPresentKey] = 0;
+
+            // Route B and Route C reject records asserting Route A witness attendance.
+            var routeBValues = new Dictionary<string, int>();
+            SeedM13Departure(routeBValues, M13ApproachRoute.RouteBBellTowerAssault,
+                safetyPrepComplete: true, threeBellSignal: true);
+            Func<string, int> readB = Reader(routeBValues);
+            Action<string, int> writeB = (k, v) => routeBValues[k] = v;
+            var invalidRouteB = new M14FinalPassageRecord(
+                M13ApproachRoute.RouteBBellTowerAssault,
+                M14PassageOutcome.RouteBArmedPassageEstablished,
+                true, 5, 2, 1,
+                M14BorderForceAction.StopAtEscort,
+                M14LuJunDisposition.NotSettledInRouteA,
+                M14AyuanOutcome.Safe,
+                false,
+                yiLeiPresentWithAuthority: true,
+                luJunPresentAtPass: false);
+            Assert.That(M14FinalPassageFacts.TryRecord(invalidRouteB, readB, writeB), Is.False);
+
+            var routeCValues = new Dictionary<string, int>();
+            SeedM13Departure(routeCValues, M13ApproachRoute.RouteCOldCanalNightRun, safetyPrepComplete: true);
+            Func<string, int> readC = Reader(routeCValues);
+            Action<string, int> writeC = (k, v) => routeCValues[k] = v;
+            var invalidRouteC = new M14FinalPassageRecord(
+                M13ApproachRoute.RouteCOldCanalNightRun,
+                M14PassageOutcome.RouteCNeutralBypassEstablished,
+                true, 5, 2, 1,
+                M14BorderForceAction.NotRouteB,
+                M14LuJunDisposition.NotSettledInRouteA,
+                M14AyuanOutcome.Safe,
+                false,
+                yiLeiPresentWithAuthority: false,
+                luJunPresentAtPass: true);
+            Assert.That(M14FinalPassageFacts.TryRecord(invalidRouteC, readC, writeC), Is.False);
+        }
+
+        [Test]
+        public void RouteAViewRendersAuthoredYiLeiAndLuJunBranchesBilinguallyAndRevalidatesLive()
+        {
+            var root = new GameObject("M14 Route A Yi Lei and Lu Jun test");
+            var values = new Dictionary<string, int>();
+            Func<string, int> read = Reader(values);
+            Action<string, int> write = (k, v) => values[k] = v;
+            SeedM13Departure(values, M13ApproachRoute.RouteASupervisedCivilian, safetyPrepComplete: true);
+
+            bool yiLeiAuthority = true;
+            bool luJunAtPass = true;
+            M14FinalPassageHost host = null;
+            string savedLanguage = RpgUiLocalization.Language;
+            try
+            {
+                host = new M14FinalPassageHost(
+                    root.transform,
+                    () => true,
+                    () => true,
+                    () => true,
+                    () => false,
+                    () => false,
+                    () => false,
+                    () => new M14CivilianCounts(12, 3, 2),
+                    () => yiLeiAuthority,
+                    () => luJunAtPass,
+                    read,
+                    write);
+
+                Assert.That(host.TryOpen(), Is.True);
+                var view = host.ActiveView;
+                Assert.That(view, Is.Not.Null);
+
+                view.Pager.FinishAll();
+                view.RelieveLuJunButton.onClick.Invoke();
+                Assert.That(host.Session.Phase, Is.EqualTo(M14Phase.CivilianExitVerification));
+
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                Assert.That(view.Pager.FullText, Does.Contain("伊蕾把监察副本一页一页摊开"));
+                Assert.That(view.Pager.FullText, Does.Contain("伊蕾：“一张还船票，另一张问各人的打算。”"));
+                Assert.That(view.Pager.FullText, Does.Contain("伊蕾：“天亮了再来。这一行给你留着。”"));
+                Assert.That(view.Pager.FullText, Does.Contain("钟楼的栏杆边，陆钧站在高处"));
+
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                Assert.That(view.Pager.FullText, Does.Contain("Yi Lei spreads the supervision copy page by page"));
+                Assert.That(view.Pager.FullText, Does.Contain("Yi Lei: \"One to return tickets, the other to ask what each person wants.\""));
+                Assert.That(view.Pager.FullText, Does.Contain("Yi Lei: \"Come back at first light. This line is yours.\""));
+                Assert.That(view.Pager.FullText, Does.Contain("By the bell-tower railing, Lu Jun stands above the square"));
+
+                view.Pager.FinishAll();
+                view.VerifyCivilianExitButton.onClick.Invoke();
+                Assert.That(host.Session.Phase, Is.EqualTo(M14Phase.AyuanPositionResolution));
+
+                // Flipping live presence before commit must block persistence.
+                view.Pager.FinishAll();
+                luJunAtPass = false;
+                view.SettleAyuanSafeButton.onClick.Invoke();
+                Assert.That(host.IsCompleted, Is.False);
+                Assert.That(M14FinalPassageFacts.HasAnyPersistedFacts(read), Is.False);
+
+                // Restoring live presence allows commit and persists both flags.
+                luJunAtPass = true;
+                view.Pager.FinishAll();
+                view.SettleAyuanSafeButton.onClick.Invoke();
+                Assert.That(host.IsCompleted, Is.True);
+                Assert.That(M14FinalPassageFacts.TryRead(read, out var record), Is.True);
+                Assert.That(record.HasValue, Is.True);
+                Assert.That(record.Value.YiLeiPresentWithAuthority, Is.True);
+                Assert.That(record.Value.LuJunPresentAtPass, Is.True);
+            }
+            finally
+            {
+                RpgUiLocalization.SetLanguage(savedLanguage);
+                host?.Dispose();
+                UnityEngine.Object.DestroyImmediate(root);
+            }
         }
 
         private static void ResolveRoute(M14FinalPassageSession session, M13ApproachRoute route)
