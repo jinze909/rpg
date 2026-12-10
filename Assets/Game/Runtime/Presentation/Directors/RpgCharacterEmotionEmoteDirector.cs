@@ -63,6 +63,12 @@ namespace Rpg.Runtime
         /// <summary>The live host, if one exists; never creates one (for clear paths).</summary>
         public static RpgCharacterEmotionEmoteDirector Existing => _instance;
 
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStaticState()
+        {
+            _instance = null;
+        }
+
         public static RpgCharacterEmotionEmoteDirector Instance
         {
             get

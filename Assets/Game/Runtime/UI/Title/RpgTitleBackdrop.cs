@@ -33,6 +33,19 @@ namespace Rpg.Runtime
         private static Texture2D sparkleTexture;
         private static Texture2D vignetteTexture;
 
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStaticState()
+        {
+            skyTexture = null;
+            seaTexture = null;
+            shoreTexture = null;
+            bridgeTexture = null;
+            moonTexture = null;
+            glowTexture = null;
+            sparkleTexture = null;
+            vignetteTexture = null;
+        }
+
         /// <summary>
         /// Builds the backdrop as the first children of <paramref name="canvas"/>
         /// and returns its root ("EchoWell entry backdrop").

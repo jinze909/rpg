@@ -63,6 +63,12 @@ namespace Rpg.Runtime
         public float CurrentHorizonAlpha => _horizonGlowImage != null ? _horizonGlowImage.color.a : 0f;
         public int ActiveMoteCount => IsAtmosphereActive ? _motes.Count : 0;
 
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStaticState()
+        {
+            _instance = null;
+        }
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void EnsureRuntimeInstance()
         {

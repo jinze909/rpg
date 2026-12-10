@@ -49,6 +49,12 @@ namespace Rpg.Runtime
         private bool _hasInitialized;
         private bool _isVisible;
 
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStaticState()
+        {
+            _instance = null;
+        }
+
         public static RpgPartyResonancePipGaugeDirector Instance
         {
             get

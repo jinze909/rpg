@@ -36,6 +36,14 @@ namespace Rpg.Runtime
         private static Sprite dustPuffSprite;
         private static Texture2D lanternGlowTexture;
 
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStaticState()
+        {
+            contactShadowSprite = null;
+            dustPuffSprite = null;
+            lanternGlowTexture = null;
+        }
+
         private RectTransform ownerRect;
         private RectTransform floorContainer;
         private Image contactShadow;

@@ -19,6 +19,13 @@ namespace Rpg.Runtime
         [SerializeField, Min(0f)] private float battleStepDistance;
 
         private static RpgPartyMovementConfig cached;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStaticState()
+        {
+            cached = null;
+        }
+
         public static RpgPartyMovementConfig Load()
         {
             if (cached == null)
