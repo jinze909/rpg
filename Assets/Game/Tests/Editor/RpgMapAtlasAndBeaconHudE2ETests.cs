@@ -19,10 +19,26 @@ namespace Rpg.Tests.Editor
                 using (var warmupAtlas = new RpgMapWorldAtlasHudPanel(root.transform, warmupBoot))
                 using (var warmupBeacon = new RpgMapFastTravelBeaconHudPanel(root.transform, warmupBoot))
                 {
+                    // Walk the same regions, panels and warps as the measured
+                    // run, so caches filled lazily on first visit do not depend
+                    // on which tests ran earlier in this domain.
                     warmupAtlas.Show();
+                    foreach (RpgWorldMapId region in new[] { RpgWorldMapId.EchoWell, RpgWorldMapId.RedSaltHarbor, RpgWorldMapId.MineCamp })
+                    {
+                        if (region != RpgWorldMapId.EchoWell)
+                            warmupAtlas.TryClickTravelTo(region);
+                        warmupAtlas.TryPreviewShortestRouteTo(RpgWorldMapId.MineCamp, out _);
+                        warmupBeacon.Show();
+                        string beacon = warmupBeacon.NearestUndiscoveredBeaconId;
+                        if (!string.IsNullOrEmpty(beacon) &&
+                            warmupBoot.Driver.Facade.Session.Host.Tracker.TryDiscoverMarker(beacon))
+                        {
+                            warmupBeacon.Refresh();
+                            warmupBeacon.TryClickWarp(beacon);
+                        }
+                        warmupBeacon.Hide();
+                    }
                     warmupAtlas.Hide();
-                    warmupBeacon.Show();
-                    warmupBeacon.Hide();
                 }
 
                 int texBefore = Resources.FindObjectsOfTypeAll<Texture2D>().Length;
