@@ -35,6 +35,12 @@ namespace Rpg.Runtime
         public bool IsCursorVisible => _cursorImage != null && _cursorImage.gameObject.activeSelf;
         public Vector2 CursorPosition => _cursorRect != null ? _cursorRect.anchoredPosition : Vector2.zero;
 
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStaticState()
+        {
+            _instance = null;
+        }
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void EnsureRuntimeInstance()
         {

@@ -61,6 +61,12 @@ namespace Rpg.Runtime
         public Texture2D CrestTexture => _crestTexture;
         public Texture2D TrimTexture => _trimTexture;
 
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStaticState()
+        {
+            _instance = null;
+        }
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void EnsureRuntimeInstance()
         {

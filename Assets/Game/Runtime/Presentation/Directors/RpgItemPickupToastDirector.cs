@@ -68,6 +68,12 @@ namespace Rpg.Runtime
         public string ItemNameLabelText => _itemNameText != null ? _itemNameText.text : string.Empty;
         public int CachedTextureCount => _iconTextures.Count;
 
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStaticState()
+        {
+            _instance = null;
+        }
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void EnsureRuntimeInstance()
         {

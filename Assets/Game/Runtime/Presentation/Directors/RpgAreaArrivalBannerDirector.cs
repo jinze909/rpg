@@ -49,6 +49,12 @@ namespace Rpg.Runtime
         public Texture2D BackdropTexture => _backdropTexture;
         public Texture2D DiamondTexture => _diamondTexture;
 
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStaticState()
+        {
+            _instance = null;
+        }
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void EnsureRuntimeInstance()
         {

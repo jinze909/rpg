@@ -55,6 +55,12 @@ namespace Rpg.Runtime
         public string CurrentLabel => _currentLabel;
         public bool IsToastVisible => _isShowing && _canvasRoot != null && _canvasRoot.activeSelf;
 
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStaticState()
+        {
+            _instance = null;
+        }
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void EnsureRuntimeInstance()
         {

@@ -74,6 +74,12 @@ namespace Rpg.Runtime
         public bool IsTransitioning => _phase != TransitionCurtainPhase.Idle;
         public bool IsCanvasActive => _canvasRoot != null && _canvasRoot.activeSelf;
 
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStaticState()
+        {
+            _instance = null;
+        }
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void EnsureRuntimeInstance()
         {

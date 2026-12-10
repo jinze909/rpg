@@ -81,6 +81,12 @@ namespace Rpg.Runtime
         public Texture2D ContactShadowTexture => _contactShadowTexture;
         public Texture2D BeaconDiamondTexture => _beaconDiamondTexture;
 
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStaticState()
+        {
+            _instance = null;
+        }
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void EnsureRuntimeInstance()
         {

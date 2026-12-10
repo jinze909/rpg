@@ -69,6 +69,12 @@ namespace Rpg.Runtime
         public Texture2D StreakTexture => _streakTexture;
         public Texture2D RippleTexture => _rippleTexture;
 
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStaticState()
+        {
+            _instance = null;
+        }
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void EnsureRuntimeInstance()
         {

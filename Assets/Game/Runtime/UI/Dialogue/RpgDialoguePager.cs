@@ -570,6 +570,13 @@ namespace Rpg.Runtime
         private string moodSpeaker;
         private char announcedMood = SpeechMood.Talking;
 
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStaticState()
+        {
+            SpeakerShown = null;
+            LineShown = null;
+        }
+
         /// <summary>The emote a line reads as (see <see cref="SpeechMood"/>).</summary>
         public static char MoodOf(string line)
         {

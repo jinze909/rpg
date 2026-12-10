@@ -28,6 +28,12 @@ namespace Rpg.Runtime
         public static readonly Vector3 WorldOrigin = new Vector3(1024f, 0f, 0f);
         private static readonly List<RpgStageWorld> LiveWorlds = new List<RpgStageWorld>(2);
 
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStaticState()
+        {
+            LiveWorlds.Clear();
+        }
+
         // M10: Profiler markers for the per-frame stage mirror and animation.
         // LateUpdate contains Sync (stage -> world mirror, SyncScene) and
         // Animate (water/flame frames, then the subclass AnimateScene).

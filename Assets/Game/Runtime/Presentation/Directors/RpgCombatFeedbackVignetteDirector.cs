@@ -50,6 +50,12 @@ namespace Rpg.Runtime
         public float CurrentLowHealthAlpha => _topLowHealthStrip != null ? _topLowHealthStrip.color.a : 0f;
         public float TrackedHealthRatio => _lowHealthRatio;
 
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStaticState()
+        {
+            _instance = null;
+        }
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void EnsureRuntimeInstance()
         {

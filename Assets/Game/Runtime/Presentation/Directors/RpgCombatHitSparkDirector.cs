@@ -61,6 +61,12 @@ namespace Rpg.Runtime
         private int _activeSparkCount;
         private float _pollTimer;
 
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStaticState()
+        {
+            _instance = null;
+        }
+
         public static RpgCombatHitSparkDirector Instance
         {
             get

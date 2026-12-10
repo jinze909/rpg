@@ -51,6 +51,12 @@ namespace Rpg.Runtime
         private float _pollTimer;
         private bool _isActive;
 
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStaticState()
+        {
+            _instance = null;
+        }
+
         public static RpgBossBreakMeterDirector Instance
         {
             get
