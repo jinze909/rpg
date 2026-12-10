@@ -53,6 +53,12 @@ namespace Rpg.Runtime
         private float _normalizedBearing;
         private float _elapsed;
 
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStaticState()
+        {
+            _instance = null;
+        }
+
         public static RpgCompassLandmarkPipDirector Instance
         {
             get
@@ -277,7 +283,7 @@ namespace Rpg.Runtime
             }
 
             EnsureVisualsBuilt();
-            float dt = Mathf.Max(0f, SanitizeFinite(deltaTime, 0f));
+            float dt = Mathf.Max(0f, RpgPresentationMath.SanitizeFinite(deltaTime, 0f));
             _elapsed += dt;
 
             float stripWidth = LayoutStripWidth(Screen.width);
@@ -309,14 +315,14 @@ namespace Rpg.Runtime
                 return 0f;
             }
 
-            float denom = Mathf.Max(0.01f, SanitizeFinite(saturationDistance, BearingSaturationUnits));
+            float denom = Mathf.Max(0.01f, RpgPresentationMath.SanitizeFinite(saturationDistance, BearingSaturationUnits));
             float dx = targetPos.x - playerPos.x;
             return Mathf.Clamp(dx / denom, -1f, 1f);
         }
 
         public static float LayoutStripWidth(float screenWidth)
         {
-            float safeScreen = Mathf.Max(0f, SanitizeFinite(screenWidth, 320f));
+            float safeScreen = Mathf.Max(0f, RpgPresentationMath.SanitizeFinite(screenWidth, 320f));
             if (safeScreen <= 0f)
             {
                 return 160f;
@@ -348,7 +354,7 @@ namespace Rpg.Runtime
 
             if (_canvasRoot != null)
             {
-                DestroySafe(_canvasRoot);
+                RpgPresentationMath.DestroySafe(_canvasRoot);
                 _canvasRoot = null;
                 _canvas = null;
                 _stripRect = null;
@@ -362,19 +368,19 @@ namespace Rpg.Runtime
 
             if (_ticksTexture != null)
             {
-                DestroySafe(_ticksTexture);
+                RpgPresentationMath.DestroySafe(_ticksTexture);
                 _ticksTexture = null;
             }
 
             if (_pipTexture != null)
             {
-                DestroySafe(_pipTexture);
+                RpgPresentationMath.DestroySafe(_pipTexture);
                 _pipTexture = null;
             }
 
             if (_chevronTexture != null)
             {
-                DestroySafe(_chevronTexture);
+                RpgPresentationMath.DestroySafe(_chevronTexture);
                 _chevronTexture = null;
             }
         }
@@ -561,28 +567,6 @@ namespace Rpg.Runtime
             return !(float.IsNaN(value.x) || float.IsInfinity(value.x) ||
                      float.IsNaN(value.y) || float.IsInfinity(value.y) ||
                      float.IsNaN(value.z) || float.IsInfinity(value.z));
-        }
-
-        private static float SanitizeFinite(float value, float fallback)
-        {
-            return float.IsNaN(value) || float.IsInfinity(value) ? fallback : value;
-        }
-
-        private static void DestroySafe(UnityEngine.Object obj)
-        {
-            if (obj == null)
-            {
-                return;
-            }
-
-            if (Application.isPlaying)
-            {
-                UnityEngine.Object.Destroy(obj);
-            }
-            else
-            {
-                UnityEngine.Object.DestroyImmediate(obj);
-            }
         }
     }
 }

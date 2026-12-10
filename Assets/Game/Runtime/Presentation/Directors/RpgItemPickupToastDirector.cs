@@ -68,6 +68,12 @@ namespace Rpg.Runtime
         public string ItemNameLabelText => _itemNameText != null ? _itemNameText.text : string.Empty;
         public int CachedTextureCount => _iconTextures.Count;
 
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStaticState()
+        {
+            _instance = null;
+        }
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void EnsureRuntimeInstance()
         {
@@ -125,7 +131,7 @@ namespace Rpg.Runtime
             _toastRect.anchorMin = _toastRect.anchorMax = _toastRect.pivot = corner;
             _currentKind = kind;
             _customItemName = string.IsNullOrWhiteSpace(itemDisplayName) ? string.Empty : itemDisplayName.Trim();
-            _duration = Mathf.Clamp(SanitizeFinite(durationSeconds, DefaultDuration), 0.5f, 5.0f);
+            _duration = Mathf.Clamp(RpgPresentationMath.SanitizeFinite(durationSeconds, DefaultDuration), 0.5f, 5.0f);
             _elapsed = 0f;
             _isShowing = true;
 
@@ -167,7 +173,7 @@ namespace Rpg.Runtime
                 return;
             }
 
-            float dt = Mathf.Clamp(SanitizeFinite(deltaTime, 0f), 0f, 0.25f);
+            float dt = Mathf.Clamp(RpgPresentationMath.SanitizeFinite(deltaTime, 0f), 0f, 0.25f);
             _elapsed += dt;
 
             if (!string.Equals(_appliedLanguage, RpgUiLocalization.Language, StringComparison.Ordinal))
@@ -227,7 +233,7 @@ namespace Rpg.Runtime
 
         public static float LayoutToastWidth(float screenWidth)
         {
-            float safeScreen = SanitizeFinite(screenWidth, 320f);
+            float safeScreen = RpgPresentationMath.SanitizeFinite(screenWidth, 320f);
             if (safeScreen <= 0f)
             {
                 return DefaultToastWidth;
@@ -244,7 +250,7 @@ namespace Rpg.Runtime
 
             if (_canvasRoot != null)
             {
-                DestroySafe(_canvasRoot);
+                RpgPresentationMath.DestroySafe(_canvasRoot);
                 _canvasRoot = null;
                 _canvas = null;
                 _canvasGroup = null;
@@ -259,7 +265,7 @@ namespace Rpg.Runtime
             {
                 if (kvp.Value != null)
                 {
-                    DestroySafe(kvp.Value);
+                    RpgPresentationMath.DestroySafe(kvp.Value);
                 }
             }
 
@@ -334,7 +340,7 @@ namespace Rpg.Runtime
             _iconImage = iconGo.GetComponent<RawImage>();
             _iconImage.raycastTarget = false;
 
-            Font font = RpgUiLocalization.PresentationFont(ResolveFallbackFont());
+            Font font = RpgUiLocalization.ResolveUiTextFont();
 
             var catGo = new GameObject("CategoryLabel", typeof(RectTransform), typeof(Text));
             catGo.transform.SetParent(innerGo.transform, false);
@@ -378,7 +384,7 @@ namespace Rpg.Runtime
             _appliedLanguage = RpgUiLocalization.Language;
             ResolvePickupStyle(_currentKind, out string categoryLabel, out string fallbackItem, out Color accent);
 
-            Font font = RpgUiLocalization.PresentationFont(ResolveFallbackFont());
+            Font font = RpgUiLocalization.ResolveUiTextFont();
             _toastRect.sizeDelta = new Vector2(LayoutToastWidth(viewportWidth), ToastHeight);
             _accentStrip.color = accent;
             _iconImage.texture = GetIconTexture(_currentKind);
@@ -499,33 +505,6 @@ namespace Rpg.Runtime
             tex.SetPixels(pixels);
             tex.Apply(false, false);
             _iconTextures[kind] = tex;
-        }
-
-        private static Font ResolveFallbackFont()
-        {
-            return Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-        }
-
-        private static float SanitizeFinite(float value, float fallback)
-        {
-            return float.IsNaN(value) || float.IsInfinity(value) ? fallback : value;
-        }
-
-        private static void DestroySafe(UnityEngine.Object obj)
-        {
-            if (obj == null)
-            {
-                return;
-            }
-
-            if (Application.isPlaying)
-            {
-                UnityEngine.Object.Destroy(obj);
-            }
-            else
-            {
-                UnityEngine.Object.DestroyImmediate(obj);
-            }
         }
     }
 }

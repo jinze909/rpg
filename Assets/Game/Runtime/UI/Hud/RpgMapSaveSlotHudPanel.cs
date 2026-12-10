@@ -59,7 +59,7 @@ namespace Rpg.Runtime
         {
             _bootstrapper = bootstrapper ?? throw new ArgumentNullException(nameof(bootstrapper));
             _slotManager = slotManager ?? new RpgMapSaveSlotManager();
-            _font = ResolveUiFont();
+            _font = RpgUiLocalization.ResolveUiTextFontOrBuiltin();
 
             _rootObject = new GameObject("MapSaveSlotHudPanel", typeof(RectTransform), typeof(Canvas));
             if (parent != null)
@@ -285,7 +285,7 @@ namespace Rpg.Runtime
             _visible = false;
             RestoreOutsideFocus();
             ClearRows();
-            DestroySafe(_rootObject);
+            RpgPresentationMath.DestroySafe(_rootObject);
         }
 
         private bool HandleSaveClicked(RpgMapSaveSlotId slotId)
@@ -592,7 +592,7 @@ namespace Rpg.Runtime
                 if (row != null)
                 {
                     row.SetActive(false);
-                    DestroySafe(row);
+                    RpgPresentationMath.DestroySafe(row);
                 }
             }
 
@@ -722,36 +722,6 @@ namespace Rpg.Runtime
                     display.Append(char.IsControl(c) || char.IsWhiteSpace(c) ? ' ' : c);
             }
             return display.ToString();
-        }
-
-        private static Font ResolveUiFont()
-        {
-            Font font = Resources.Load<Font>("Fonts/RpgCjk");
-            if (font == null)
-                font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            if (font == null)
-            {
-                font = Resources.GetBuiltinResource<Font>("Arial.ttf");
-            }
-
-            return font;
-        }
-
-        private static void DestroySafe(UnityEngine.Object obj)
-        {
-            if (obj == null)
-            {
-                return;
-            }
-
-            if (Application.isPlaying)
-            {
-                UnityEngine.Object.Destroy(obj);
-            }
-            else
-            {
-                UnityEngine.Object.DestroyImmediate(obj);
-            }
         }
     }
 }

@@ -73,6 +73,11 @@ namespace Rpg.Runtime
                 return s_instance;
             }
 
+            if (!RpgLazyEffectHost.CanCreate)
+            {
+                return null;
+            }
+
             var existing = FindFirstObjectByType<RpgLiveLootPickupCoinSparkleOverhaul>();
             if (existing != null)
             {

@@ -14,7 +14,6 @@ namespace Rpg.Runtime
     {
         private readonly GameObject canvasObject;
         private readonly RectTransform panel;
-        private readonly Font latinFont;
         private readonly Text heading;
         private readonly Text body;
         private readonly Button[] buttons = new Button[3];
@@ -50,19 +49,7 @@ namespace Rpg.Runtime
             this.departure = departure;
             this.pending = pending;
 
-            latinFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            canvasObject = new GameObject("ST01 Jingwan theater canvas",
-                typeof(RectTransform), typeof(Canvas));
-            canvasObject.transform.SetParent(parent, false);
-            var canvas = canvasObject.GetComponent<Canvas>();
-            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-            canvas.sortingOrder = 145;
-            var scaler = canvasObject.AddComponent<CanvasScaler>();
-            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution = new Vector2(
-                RpgUiTheme.ReferenceWidth, RpgUiTheme.ReferenceHeight);
-            RpgUiTheme.FitReferenceArea(scaler);
-            canvasObject.AddComponent<GraphicRaycaster>();
+            canvasObject = RpgUiTheme.CreateScreenCanvas(parent, "ST01 Jingwan theater canvas", 145).gameObject;
 
             var holder = new GameObject("ST01 Jingwan theater bottom panel",
                 typeof(RectTransform));
@@ -129,7 +116,7 @@ namespace Rpg.Runtime
         {
             if (disposed || IsDestroyedExternally()) return;
             bool zh = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
-            Font font = RpgUiLocalization.PresentationFont(latinFont);
+            Font font = RpgUiLocalization.ResolveUiTextFont();
             heading.font = body.font = font;
             for (int i = 0; i < labels.Length; i++)
                 labels[i].font = font;

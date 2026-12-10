@@ -201,6 +201,13 @@ namespace Rpg.Runtime
         // constructs another service instance. This is not a cross-thread lock.
         [ThreadStatic] private static bool _purchaseInProgress;
 
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStaticState()
+        {
+            _bountyClaimInProgress = false;
+            _purchaseInProgress = false;
+        }
+
         internal static bool TryBeginSupplyPurchase()
         {
             if (_purchaseInProgress)

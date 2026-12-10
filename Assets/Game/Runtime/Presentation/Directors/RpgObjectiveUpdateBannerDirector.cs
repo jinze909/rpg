@@ -49,6 +49,12 @@ namespace Rpg.Runtime
         private bool _isShowing;
         private float _elapsed;
 
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStaticState()
+        {
+            _instance = null;
+        }
+
         public static RpgObjectiveUpdateBannerDirector Instance
         {
             get
@@ -183,7 +189,7 @@ namespace Rpg.Runtime
             _iconImage.texture = _starIconTexture;
             _iconImage.raycastTarget = false;
 
-            Font font = RpgUiLocalization.PresentationFont(ResolveFallbackFont());
+            Font font = RpgUiLocalization.ResolveUiTextFont();
             _tagText = CreateText("ObjectiveTagText", _panelRect, new Vector2(44f, 14f), new Vector2(300f, 22f),
                 14, FontStyle.Bold, new Color(0.88f, 0.76f, 0.46f, 1f), font);
             _bodyText = CreateText("ObjectiveBodyText", _panelRect, new Vector2(44f, -11f), new Vector2(300f, 28f),
@@ -221,7 +227,7 @@ namespace Rpg.Runtime
                 return;
             }
 
-            _elapsed += Mathf.Max(0f, SanitizeFinite(deltaTime, 0f));
+            _elapsed += Mathf.Max(0f, RpgPresentationMath.SanitizeFinite(deltaTime, 0f));
 
             if (_elapsed >= TotalDuration)
             {
@@ -266,7 +272,7 @@ namespace Rpg.Runtime
 
             if (_canvasRoot != null)
             {
-                DestroySafe(_canvasRoot);
+                RpgPresentationMath.DestroySafe(_canvasRoot);
                 _canvasRoot = null;
                 _canvas = null;
                 _panelRect = null;
@@ -279,7 +285,7 @@ namespace Rpg.Runtime
 
             if (_starIconTexture != null)
             {
-                DestroySafe(_starIconTexture);
+                RpgPresentationMath.DestroySafe(_starIconTexture);
                 _starIconTexture = null;
             }
         }
@@ -381,40 +387,6 @@ namespace Rpg.Runtime
             tex.SetPixels(pixels);
             tex.Apply(false, false);
             return tex;
-        }
-
-        private static float SanitizeFinite(float value, float fallback)
-        {
-            return float.IsNaN(value) || float.IsInfinity(value) ? fallback : value;
-        }
-
-        private static Font ResolveFallbackFont()
-        {
-            try
-            {
-                return Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            }
-            catch
-            {
-                return null;
-            }
-        }
-
-        private static void DestroySafe(UnityEngine.Object obj)
-        {
-            if (obj == null)
-            {
-                return;
-            }
-
-            if (Application.isPlaying)
-            {
-                UnityEngine.Object.Destroy(obj);
-            }
-            else
-            {
-                UnityEngine.Object.DestroyImmediate(obj);
-            }
         }
     }
 }

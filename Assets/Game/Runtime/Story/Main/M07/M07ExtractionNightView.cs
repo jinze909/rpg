@@ -14,7 +14,6 @@ namespace Rpg.Runtime
     {
         private readonly GameObject canvasObject;
         private readonly RectTransform panel;
-        private readonly Font latinFont;
         private readonly Text heading;
         private readonly Text body;
         private readonly RpgPixelArtManifest artManifest;
@@ -80,19 +79,7 @@ namespace Rpg.Runtime
             this.fallbackBoardedCount = fallbackBoardedCount;
             this.defaultYidaChoice = defaultYidaChoice;
 
-            latinFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            canvasObject = new GameObject("M07 extraction night canvas",
-                typeof(RectTransform), typeof(Canvas));
-            canvasObject.transform.SetParent(parent, false);
-            var canvas = canvasObject.GetComponent<Canvas>();
-            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-            canvas.sortingOrder = 136;
-            var scaler = canvasObject.AddComponent<CanvasScaler>();
-            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution = new Vector2(
-                RpgUiTheme.ReferenceWidth, RpgUiTheme.ReferenceHeight);
-            RpgUiTheme.FitReferenceArea(scaler);
-            canvasObject.AddComponent<GraphicRaycaster>();
+            canvasObject = RpgUiTheme.CreateScreenCanvas(parent, "M07 extraction night canvas", 136).gameObject;
 
             var holder = new GameObject("M07 extraction bottom panel", typeof(RectTransform));
             holder.transform.SetParent(canvasObject.transform, false);
@@ -181,7 +168,7 @@ namespace Rpg.Runtime
             if (disposed || IsDestroyedExternally()) return;
 
             bool zh = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
-            Font font = RpgUiLocalization.PresentationFont(latinFont);
+            Font font = RpgUiLocalization.ResolveUiTextFont();
             heading.font = body.font = advanceLabel.font = font;
             for (int i = 0; i < choiceLabels.Length; i++)
                 choiceLabels[i].font = font;

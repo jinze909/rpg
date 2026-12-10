@@ -64,7 +64,7 @@ namespace Rpg.Runtime
         {
             _bootstrapper = bootstrapper ?? throw new ArgumentNullException(nameof(bootstrapper));
             _canReceiveWorldInput = canReceiveWorldInput;
-            _font = ResolveUiFont();
+            _font = RpgUiLocalization.ResolveUiTextFontOrBuiltin();
             _scanner = new RpgMapFieldReconScannerService(
                 getInt: k => (_bootstrapper.Store != null && _bootstrapper.Store.TryGetValue(k, out int v)) ? v : 0,
                 cooldownSeconds: cooldownSeconds);
@@ -266,7 +266,7 @@ namespace Rpg.Runtime
 
             _disposed = true;
             _lastPings.Clear();
-            DestroySafe(_rootObject);
+            RpgPresentationMath.DestroySafe(_rootObject);
         }
 
         private void HandleScanButtonClicked()
@@ -551,40 +551,6 @@ namespace Rpg.Runtime
                 Color.white);
             labelText.text = label;
             return btn;
-        }
-
-        private static Font ResolveUiFont()
-        {
-            Font font = Resources.Load<Font>("Fonts/RpgCjk");
-            if (font != null)
-            {
-                return font;
-            }
-
-            font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            if (font == null)
-            {
-                font = Resources.GetBuiltinResource<Font>("Arial.ttf");
-            }
-
-            return font;
-        }
-
-        private static void DestroySafe(UnityEngine.Object obj)
-        {
-            if (obj == null)
-            {
-                return;
-            }
-
-            if (Application.isPlaying)
-            {
-                UnityEngine.Object.Destroy(obj);
-            }
-            else
-            {
-                UnityEngine.Object.DestroyImmediate(obj);
-            }
         }
     }
 }

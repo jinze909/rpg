@@ -28,7 +28,6 @@ namespace Rpg.Runtime
         private readonly RectTransform backing;
         private bool narrowViewport;
         private bool portraitDesk;
-        private readonly Font latinFont;
         private readonly Text heading;
         private readonly Text body;
         private readonly Button[] choiceButtons = new Button[3];
@@ -86,19 +85,8 @@ namespace Rpg.Runtime
                 throw new ArgumentNullException(nameof(onStandingSpotSubmitted));
             this.onEndingDismissed = onEndingDismissed;
 
-            latinFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            canvasObject = new GameObject("M16 epilogue canvas",
-                typeof(RectTransform), typeof(Canvas));
-            canvasObject.transform.SetParent(parent, false);
-            canvas = canvasObject.GetComponent<Canvas>();
-            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-            canvas.sortingOrder = 162;
-            var scaler = canvasObject.AddComponent<CanvasScaler>();
-            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution = new Vector2(
-                RpgUiTheme.ReferenceWidth, RpgUiTheme.ReferenceHeight);
-            RpgUiTheme.FitReferenceArea(scaler);
-            canvasObject.AddComponent<GraphicRaycaster>();
+            canvas = RpgUiTheme.CreateScreenCanvas(parent, "M16 epilogue canvas", 162);
+            canvasObject = canvas.gameObject;
 
             var holder = new GameObject("M16 epilogue bottom panel", typeof(RectTransform));
             holder.transform.SetParent(canvasObject.transform, false);
@@ -234,7 +222,7 @@ namespace Rpg.Runtime
             ApplyDeskLayout();
 
             bool zh = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
-            Font font = RpgUiLocalization.PresentationFont(latinFont);
+            Font font = RpgUiLocalization.ResolveUiTextFont();
             heading.font = body.font = advanceLabel.font = font;
             for (int i = 0; i < choiceLabels.Length; i++)
                 choiceLabels[i].font = font;

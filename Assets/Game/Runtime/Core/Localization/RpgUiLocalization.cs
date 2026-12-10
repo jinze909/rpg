@@ -16,8 +16,9 @@ namespace Rpg.Runtime
         private static string language = English;
         public static string Language => language;
         public static event Action Changed;
-        private const string CjkFontPath = "Fonts/RpgCjk";
+        internal const string CjkFontPath = "Fonts/RpgCjk";
         private static Font cjkFont;
+        private static Font builtinFallbackFont;
         // Keep references to authored tables instead of loading on every HUD
         // refresh. Unity-null also allows reloading destroyed editor assets.
         private static StringTable englishTable;
@@ -29,6 +30,7 @@ namespace Rpg.Runtime
             language = English;
             Changed = null;
             cjkFont = null;
+            builtinFallbackFont = null;
             englishTable = null;
             chineseTable = null;
         }
@@ -105,6 +107,42 @@ namespace Rpg.Runtime
             return cjkFont;
         }
 
+        // Unity's built-in LegacyRuntime face: the last-resort fallback when
+        // the pinned pixel font is unavailable. Cached once; Unity-null
+        // reloads it, and a failed lookup yields null as before.
+        private static Font BuiltinFallback
+        {
+            get
+            {
+                if (builtinFallbackFont == null)
+                {
+                    try
+                    {
+                        builtinFallbackFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+                    }
+                    catch
+                    {
+                        builtinFallbackFont = null;
+                    }
+                }
+                return builtinFallbackFont;
+            }
+        }
+
+        /// <summary>
+        /// The single entry point for UGUI Text fonts: the presentation font
+        /// for the current language, falling back to the built-in face.
+        /// Equivalent to PresentationFont(built-in LegacyRuntime font).
+        /// </summary>
+        public static Font ResolveUiTextFont() => PresentationFont(BuiltinFallback);
+
+        /// <summary>
+        /// Non-throwing variant for hierarchies built before any text shows
+        /// (for example at scene load): the pixel font when present,
+        /// otherwise the built-in face, in either language.
+        /// </summary>
+        public static Font ResolveUiTextFontOrBuiltin() => UiFontOr(BuiltinFallback);
+
         /// <summary>
         /// The authored copy for one locale, whatever the current language.
         /// Walk objectives keep both languages so a live language switch can
@@ -145,7 +183,7 @@ namespace Rpg.Runtime
             if (end < 0)
                 return copy;
 
-            var asset = Resources.Load<InputActionAsset>("Input/RpgControls");
+            var asset = Resources.Load<InputActionAsset>(RpgInputAdapter.ResourcePath);
             var action = asset?.FindActionMap("Gameplay", false)?.FindAction("Retry", false);
             if (action == null)
                 return copy;

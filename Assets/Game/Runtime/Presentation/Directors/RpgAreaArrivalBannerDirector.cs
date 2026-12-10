@@ -49,6 +49,12 @@ namespace Rpg.Runtime
         public Texture2D BackdropTexture => _backdropTexture;
         public Texture2D DiamondTexture => _diamondTexture;
 
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStaticState()
+        {
+            _instance = null;
+        }
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void EnsureRuntimeInstance()
         {
@@ -305,7 +311,7 @@ namespace Rpg.Runtime
             CreateDiamondOrnament("LeftDiamondOrnament", _bannerRect, -220f, brassColor);
             CreateDiamondOrnament("RightDiamondOrnament", _bannerRect, 220f, brassColor);
 
-            Font fallbackFont = RpgUiLocalization.PresentationFont(ResolveFallbackFont());
+            Font fallbackFont = RpgUiLocalization.ResolveUiTextFont();
             _titleText = CreateBannerText("AreaTitleText", _bannerRect, 12f, 34, FontStyle.Bold,
                 new Color(0.96f, 0.94f, 0.88f, 1f), fallbackFont);
             _subtitleText = CreateBannerText("AreaSubtitleText", _bannerRect, -20f, 18, FontStyle.Normal,
@@ -397,7 +403,7 @@ namespace Rpg.Runtime
             _isPlayingSequence = false;
             if (_canvasRoot != null)
             {
-                DestroySafe(_canvasRoot);
+                RpgPresentationMath.DestroySafe(_canvasRoot);
                 _canvasRoot = null;
                 _canvas = null;
                 _curtainImage = null;
@@ -411,13 +417,13 @@ namespace Rpg.Runtime
 
             if (_backdropTexture != null)
             {
-                DestroySafe(_backdropTexture);
+                RpgPresentationMath.DestroySafe(_backdropTexture);
                 _backdropTexture = null;
             }
 
             if (_diamondTexture != null)
             {
-                DestroySafe(_diamondTexture);
+                RpgPresentationMath.DestroySafe(_diamondTexture);
                 _diamondTexture = null;
             }
         }
@@ -488,18 +494,6 @@ namespace Rpg.Runtime
             return text;
         }
 
-        private static Font ResolveFallbackFont()
-        {
-            try
-            {
-                return Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            }
-            catch
-            {
-                return null;
-            }
-        }
-
         private static Texture2D BuildFeatheredBackdropTexture(int width, int height)
         {
             var tex = new Texture2D(width, height, TextureFormat.RGBA32, false)
@@ -551,23 +545,6 @@ namespace Rpg.Runtime
             tex.SetPixels(pixels);
             tex.Apply(false, false);
             return tex;
-        }
-
-        private static void DestroySafe(UnityEngine.Object obj)
-        {
-            if (obj == null)
-            {
-                return;
-            }
-
-            if (Application.isPlaying)
-            {
-                UnityEngine.Object.Destroy(obj);
-            }
-            else
-            {
-                UnityEngine.Object.DestroyImmediate(obj);
-            }
         }
     }
 }

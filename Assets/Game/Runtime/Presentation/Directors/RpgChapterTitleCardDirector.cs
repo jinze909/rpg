@@ -57,6 +57,12 @@ namespace Rpg.Runtime
         private float _ruleUnfurlRatio;
         private bool _isShowing;
 
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStaticState()
+        {
+            _instance = null;
+        }
+
         public static RpgChapterTitleCardDirector Instance
         {
             get
@@ -134,7 +140,7 @@ namespace Rpg.Runtime
             _currentKind = kind;
             _customActText = string.IsNullOrWhiteSpace(customActLabel) ? string.Empty : customActLabel.Trim();
             _customTitleText = string.IsNullOrWhiteSpace(customTitleLabel) ? string.Empty : customTitleLabel.Trim();
-            _duration = Mathf.Clamp(SanitizeFinite(durationSeconds, DefaultDuration), 0.75f, 6.0f);
+            _duration = Mathf.Clamp(RpgPresentationMath.SanitizeFinite(durationSeconds, DefaultDuration), 0.75f, 6.0f);
             _elapsed = 0f;
             _isShowing = true;
 
@@ -170,7 +176,7 @@ namespace Rpg.Runtime
                 return;
             }
 
-            float dt = Mathf.Clamp(SanitizeFinite(deltaTime, 0f), 0f, 0.25f);
+            float dt = Mathf.Clamp(RpgPresentationMath.SanitizeFinite(deltaTime, 0f), 0f, 0.25f);
             _elapsed += dt;
 
             if (!string.Equals(_appliedLanguage, RpgUiLocalization.Language, StringComparison.Ordinal))
@@ -221,7 +227,7 @@ namespace Rpg.Runtime
 
         public static float LayoutCardWidth(float screenWidth)
         {
-            float safeScreen = SanitizeFinite(screenWidth, 320f);
+            float safeScreen = RpgPresentationMath.SanitizeFinite(screenWidth, 320f);
             if (safeScreen <= 0f)
             {
                 return DefaultCardWidth;
@@ -239,7 +245,7 @@ namespace Rpg.Runtime
 
             if (_canvasRoot != null)
             {
-                DestroySafe(_canvasRoot);
+                RpgPresentationMath.DestroySafe(_canvasRoot);
                 _canvasRoot = null;
                 _canvas = null;
                 _canvasGroup = null;
@@ -253,7 +259,7 @@ namespace Rpg.Runtime
 
             if (_sealTexture != null)
             {
-                DestroySafe(_sealTexture);
+                RpgPresentationMath.DestroySafe(_sealTexture);
                 _sealTexture = null;
             }
         }
@@ -309,7 +315,7 @@ namespace Rpg.Runtime
             _sealImage.color = BrassRuleColor;
             _sealImage.raycastTarget = false;
 
-            Font font = RpgUiLocalization.PresentationFont(ResolveFallbackFont());
+            Font font = RpgUiLocalization.ResolveUiTextFont();
 
             var actGo = new GameObject("ActLabel", typeof(RectTransform), typeof(Text));
             actGo.transform.SetParent(cardGo.transform, false);
@@ -353,7 +359,7 @@ namespace Rpg.Runtime
             _appliedLanguage = RpgUiLocalization.Language;
             ResolveChapterCopy(_currentKind, out string defaultAct, out string defaultTitle);
 
-            Font font = RpgUiLocalization.PresentationFont(ResolveFallbackFont());
+            Font font = RpgUiLocalization.ResolveUiTextFont();
             _cardRect.sizeDelta = new Vector2(LayoutCardWidth(viewportWidth), CardHeight);
             _actLabel.font = font;
             _actLabel.text = string.IsNullOrEmpty(_customActText) ? defaultAct : _customActText;
@@ -446,33 +452,6 @@ namespace Rpg.Runtime
             tex.SetPixels(pixels);
             tex.Apply(false, false);
             return tex;
-        }
-
-        private static Font ResolveFallbackFont()
-        {
-            return Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-        }
-
-        private static float SanitizeFinite(float value, float fallback)
-        {
-            return float.IsNaN(value) || float.IsInfinity(value) ? fallback : value;
-        }
-
-        private static void DestroySafe(UnityEngine.Object obj)
-        {
-            if (obj == null)
-            {
-                return;
-            }
-
-            if (Application.isPlaying)
-            {
-                UnityEngine.Object.Destroy(obj);
-            }
-            else
-            {
-                UnityEngine.Object.DestroyImmediate(obj);
-            }
         }
     }
 }

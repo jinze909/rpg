@@ -135,7 +135,7 @@ namespace Rpg.Runtime
 
             _mastAnchor = null;
             _hasMastAnchor = false;
-            _mastTopWorld = SnapToPixelGrid(mastTopWorld);
+            _mastTopWorld = RpgPresentationMath.SnapToPixelGrid(mastTopWorld);
             _breezeTimeSeconds = 0f;
             _isFlagActive = true;
 
@@ -155,7 +155,7 @@ namespace Rpg.Runtime
 
             _mastAnchor = mastAnchor;
             _hasMastAnchor = true;
-            _mastTopWorld = SnapToPixelGrid(mastAnchor.position);
+            _mastTopWorld = RpgPresentationMath.SnapToPixelGrid(mastAnchor.position);
             _breezeTimeSeconds = 0f;
             _isFlagActive = true;
 
@@ -178,7 +178,7 @@ namespace Rpg.Runtime
                     return;
                 }
 
-                _mastTopWorld = SnapToPixelGrid(_mastAnchor.position);
+                _mastTopWorld = RpgPresentationMath.SnapToPixelGrid(_mastAnchor.position);
             }
 
             if (deltaTime > 0f)
@@ -196,19 +196,6 @@ namespace Rpg.Runtime
             _mastAnchor = null;
             _hasMastAnchor = false;
             SetRenderersEnabled(false);
-        }
-
-        public static float SnapScalar(float value)
-        {
-            return Mathf.Round(value * PixelsPerUnit) / PixelsPerUnit;
-        }
-
-        public static Vector3 SnapToPixelGrid(Vector3 position)
-        {
-            return new Vector3(
-                SnapScalar(position.x),
-                SnapScalar(position.y),
-                position.z);
         }
 
         public static void ReleaseCachedSprites()
@@ -299,7 +286,7 @@ namespace Rpg.Runtime
             if (_pennantRenderer != null)
             {
                 float flutterY = Mathf.Sin(timeSeconds * 4.2f) * 0.0625f;
-                _pennantRenderer.transform.position = SnapToPixelGrid(new Vector3(
+                _pennantRenderer.transform.position = RpgPresentationMath.SnapToPixelGrid(new Vector3(
                     _mastTopWorld.x + 0.50f,
                     _mastTopWorld.y - 0.125f + flutterY,
                     _mastTopWorld.z));
@@ -311,7 +298,7 @@ namespace Rpg.Runtime
 
             if (_finialRenderer != null)
             {
-                _finialRenderer.transform.position = SnapToPixelGrid(new Vector3(
+                _finialRenderer.transform.position = RpgPresentationMath.SnapToPixelGrid(new Vector3(
                     _mastTopWorld.x,
                     _mastTopWorld.y + 0.125f,
                     _mastTopWorld.z));
@@ -332,7 +319,7 @@ namespace Rpg.Runtime
                     float cycle = Mathf.Repeat((timeSeconds * (0.65f + (0.18f * i))) + (i * 0.33f), 1f);
                     float driftX = 0.1875f + (cycle * 1.125f);
                     float driftY = (Mathf.Sin((cycle * Mathf.PI * 2f) + i) * 0.1875f) + (0.0625f * (i - 1));
-                    renderer.transform.position = SnapToPixelGrid(new Vector3(
+                    renderer.transform.position = RpgPresentationMath.SnapToPixelGrid(new Vector3(
                         _mastTopWorld.x + driftX,
                         _mastTopWorld.y + driftY,
                         _mastTopWorld.z));

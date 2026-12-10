@@ -153,7 +153,7 @@ namespace Rpg.Runtime
                     return;
                 }
 
-                _brazierWorld = SnapToPixelGrid(_brazierAnchor.position);
+                _brazierWorld = RpgPresentationMath.SnapToPixelGrid(_brazierAnchor.position);
             }
 
             if (deltaTime > 0f)
@@ -173,19 +173,6 @@ namespace Rpg.Runtime
             SetRenderersEnabled(false);
         }
 
-        public static float SnapScalar(float value)
-        {
-            return Mathf.Round(value * PixelsPerUnit) / PixelsPerUnit;
-        }
-
-        public static Vector3 SnapToPixelGrid(Vector3 position)
-        {
-            return new Vector3(
-                SnapScalar(position.x),
-                SnapScalar(position.y),
-                position.z);
-        }
-
         public static void ReleaseCachedSprites()
         {
             DestroyObjectSafe(ref s_coalBedSprite);
@@ -200,7 +187,7 @@ namespace Rpg.Runtime
         {
             EnsureVisuals();
 
-            _brazierWorld = SnapToPixelGrid(brazierWorld);
+            _brazierWorld = RpgPresentationMath.SnapToPixelGrid(brazierWorld);
             _burnTimeSeconds = 0f;
             _isBrazierActive = true;
 
@@ -295,7 +282,7 @@ namespace Rpg.Runtime
 
             if (_shimmerHaloRenderer != null)
             {
-                _shimmerHaloRenderer.transform.position = SnapToPixelGrid(new Vector3(
+                _shimmerHaloRenderer.transform.position = RpgPresentationMath.SnapToPixelGrid(new Vector3(
                     _brazierWorld.x,
                     _brazierWorld.y + 0.125f,
                     _brazierWorld.z));
@@ -317,7 +304,7 @@ namespace Rpg.Runtime
                     float cycle = Mathf.Repeat((timeSeconds * (0.72f + (0.14f * i))) + (i * 0.21f), 1f);
                     float curlX = (Mathf.Sin((cycle * Mathf.PI * 2.5f) + (i * 1.4f)) * 0.1875f) + ((i - 2) * 0.0625f);
                     float riseY = 0.0625f + (cycle * 0.9375f);
-                    renderer.transform.position = SnapToPixelGrid(new Vector3(
+                    renderer.transform.position = RpgPresentationMath.SnapToPixelGrid(new Vector3(
                         _brazierWorld.x + curlX,
                         _brazierWorld.y + riseY,
                         _brazierWorld.z));

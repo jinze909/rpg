@@ -18,7 +18,6 @@ namespace Rpg.Runtime
         private readonly Text caseList;
         private readonly Button acknowledgeButton;
         private readonly Text acknowledgeLabel;
-        private readonly Font latinFont;
         private Func<bool> acknowledge;
         private bool acknowledging;
         private bool delivered;
@@ -36,19 +35,7 @@ namespace Rpg.Runtime
         {
             if (parent == null) throw new ArgumentNullException(nameof(parent));
             this.acknowledge = acknowledge ?? throw new ArgumentNullException(nameof(acknowledge));
-            latinFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            canvasObject = new GameObject("M08 first world notice canvas",
-                typeof(RectTransform), typeof(Canvas));
-            canvasObject.transform.SetParent(parent, false);
-            var canvas = canvasObject.GetComponent<Canvas>();
-            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-            canvas.sortingOrder = 140;
-            var scaler = canvasObject.AddComponent<CanvasScaler>();
-            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution = new Vector2(
-                RpgUiTheme.ReferenceWidth, RpgUiTheme.ReferenceHeight);
-            RpgUiTheme.FitReferenceArea(scaler);
-            canvasObject.AddComponent<GraphicRaycaster>();
+            canvasObject = RpgUiTheme.CreateScreenCanvas(parent, "M08 first world notice canvas", 140).gameObject;
 
             var holder = new GameObject("M08 chapter notice bottom panel", typeof(RectTransform));
             holder.transform.SetParent(canvasObject.transform, false);
@@ -97,7 +84,7 @@ namespace Rpg.Runtime
             if (disposed || IsDestroyedExternally()) return;
 
             bool zh = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
-            Font font = RpgUiLocalization.PresentationFont(latinFont);
+            Font font = RpgUiLocalization.ResolveUiTextFont();
             heading.font = notice.font = caseList.font =
                 acknowledgeLabel.font = font;
 

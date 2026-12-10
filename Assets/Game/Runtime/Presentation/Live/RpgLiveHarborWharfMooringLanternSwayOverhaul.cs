@@ -113,7 +113,7 @@ namespace Rpg.Runtime
         {
             EnsureVisuals();
 
-            _anchorWorld = SnapToPixelGrid(anchorWorld);
+            _anchorWorld = RpgPresentationMath.SnapToPixelGrid(anchorWorld);
             _swayPhaseSeconds = 0f;
             _isLanternActive = true;
 
@@ -141,19 +141,6 @@ namespace Rpg.Runtime
             _isLanternActive = false;
             _swayPhaseSeconds = 0f;
             SetRenderersEnabled(false);
-        }
-
-        public static float SnapScalar(float value)
-        {
-            return Mathf.Round(value * PixelsPerUnit) / PixelsPerUnit;
-        }
-
-        public static Vector3 SnapToPixelGrid(Vector3 position)
-        {
-            return new Vector3(
-                SnapScalar(position.x),
-                SnapScalar(position.y),
-                position.z);
         }
 
         public static void ReleaseCachedSprites()
@@ -244,7 +231,7 @@ namespace Rpg.Runtime
             float swayAngle = Mathf.Sin(timeSeconds * 1.85f) * 0.16f;
             float pendulumX = Mathf.Sin(swayAngle) * 0.625f;
             float pendulumY = -0.375f + ((1f - Mathf.Cos(swayAngle)) * 0.25f);
-            Vector3 lanternWorld = SnapToPixelGrid(new Vector3(
+            Vector3 lanternWorld = RpgPresentationMath.SnapToPixelGrid(new Vector3(
                 _anchorWorld.x + pendulumX,
                 _anchorWorld.y + pendulumY,
                 _anchorWorld.z));
@@ -278,7 +265,7 @@ namespace Rpg.Runtime
                     float orbitPhase = (timeSeconds * (0.95f + (0.22f * i))) + (i * 1.57f);
                     float driftX = Mathf.Cos(orbitPhase) * (0.3125f + (0.0625f * i));
                     float driftY = Mathf.Sin(orbitPhase * 1.25f) * 0.25f + 0.0625f;
-                    Vector3 moteWorld = SnapToPixelGrid(new Vector3(
+                    Vector3 moteWorld = RpgPresentationMath.SnapToPixelGrid(new Vector3(
                         lanternWorld.x + driftX,
                         lanternWorld.y + driftY,
                         lanternWorld.z));

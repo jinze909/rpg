@@ -35,6 +35,12 @@ namespace Rpg.Runtime
         public bool IsCursorVisible => _cursorImage != null && _cursorImage.gameObject.activeSelf;
         public Vector2 CursorPosition => _cursorRect != null ? _cursorRect.anchoredPosition : Vector2.zero;
 
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStaticState()
+        {
+            _instance = null;
+        }
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void EnsureRuntimeInstance()
         {
@@ -145,7 +151,7 @@ namespace Rpg.Runtime
             }
 
             EnsureVisualsBuilt();
-            float dt = Mathf.Max(0f, SanitizeFinite(deltaTime, 0f));
+            float dt = Mathf.Max(0f, RpgPresentationMath.SanitizeFinite(deltaTime, 0f));
             _elapsed += dt;
 
             if (!TryComputeTargetLeftCenter(target, out Vector2 desiredPos))
@@ -191,21 +197,21 @@ namespace Rpg.Runtime
 
         public static float LayoutPointerPivotX(float targetLeft, float bounce, float pointerWidth, float screenWidth)
         {
-            float screen = Mathf.Max(0f, SanitizeFinite(screenWidth, 0f));
-            float width = Mathf.Clamp(SanitizeFinite(pointerWidth, 0f), 0f, screen);
-            float desired = SanitizeFinite(targetLeft, width) - CursorPaddingPx + SanitizeFinite(bounce, 0f);
+            float screen = Mathf.Max(0f, RpgPresentationMath.SanitizeFinite(screenWidth, 0f));
+            float width = Mathf.Clamp(RpgPresentationMath.SanitizeFinite(pointerWidth, 0f), 0f, screen);
+            float desired = RpgPresentationMath.SanitizeFinite(targetLeft, width) - CursorPaddingPx + RpgPresentationMath.SanitizeFinite(bounce, 0f);
             return Mathf.Clamp(Mathf.Round(desired), width, screen);
         }
 
         public static float LayoutCompactPointerPivotX(float targetLeft, float bounce, float screenWidth)
         {
-            float screen = Mathf.Max(0f, SanitizeFinite(screenWidth, 0f));
+            float screen = Mathf.Max(0f, RpgPresentationMath.SanitizeFinite(screenWidth, 0f));
             float width = Mathf.Min(screen, CompactCursorWidth);
             // Pivot is on the right edge. Center the visible compact
             // pointer seven pixels inside the button, leaving room for its
             // one-pixel bob and fractional Canvas edges.
-            float desired = SanitizeFinite(targetLeft, 0f) + width * 0.5f + 7f +
-                Mathf.Clamp(SanitizeFinite(bounce, 0f), -1f, 1f);
+            float desired = RpgPresentationMath.SanitizeFinite(targetLeft, 0f) + width * 0.5f + 7f +
+                Mathf.Clamp(RpgPresentationMath.SanitizeFinite(bounce, 0f), -1f, 1f);
             return Mathf.Clamp(Mathf.Round(desired), width, screen);
         }
 
@@ -216,7 +222,7 @@ namespace Rpg.Runtime
 
             if (_canvasRoot != null)
             {
-                DestroySafe(_canvasRoot);
+                RpgPresentationMath.DestroySafe(_canvasRoot);
                 _canvasRoot = null;
                 _canvas = null;
                 _cursorRect = null;
@@ -225,7 +231,7 @@ namespace Rpg.Runtime
 
             if (_cursorTexture != null)
             {
-                DestroySafe(_cursorTexture);
+                RpgPresentationMath.DestroySafe(_cursorTexture);
                 _cursorTexture = null;
             }
         }
@@ -319,28 +325,6 @@ namespace Rpg.Runtime
             tex.SetPixels(pixels);
             tex.Apply(false, false);
             return tex;
-        }
-
-        private static float SanitizeFinite(float value, float fallback)
-        {
-            return float.IsNaN(value) || float.IsInfinity(value) ? fallback : value;
-        }
-
-        private static void DestroySafe(UnityEngine.Object obj)
-        {
-            if (obj == null)
-            {
-                return;
-            }
-
-            if (Application.isPlaying)
-            {
-                UnityEngine.Object.Destroy(obj);
-            }
-            else
-            {
-                UnityEngine.Object.DestroyImmediate(obj);
-            }
         }
     }
 }

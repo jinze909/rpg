@@ -18,7 +18,6 @@ namespace Rpg.Runtime
         private readonly GameObject canvasObject;
         private readonly RectTransform panel;
         private readonly Image borderImage;
-        private readonly Font latinFont;
         private readonly Text objectiveLabel;
         private readonly Text locksLabel;
         private readonly Text momentumLabel;
@@ -38,7 +37,6 @@ namespace Rpg.Runtime
             if (parent == null) throw new ArgumentNullException(nameof(parent));
             this.echoWellTracker = echoWellTracker ??
                 throw new ArgumentNullException(nameof(echoWellTracker));
-            latinFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
 
             // Pure visual HUD overlay (no GraphicRaycaster) so it never blocks clicks.
             canvasObject = new GameObject("Combat lock-break HUD canvas",
@@ -107,7 +105,7 @@ namespace Rpg.Runtime
             }
 
             bool zh = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
-            Font font = RpgUiLocalization.PresentationFont(latinFont);
+            Font font = RpgUiLocalization.ResolveUiTextFont();
             objectiveLabel.font = locksLabel.font = momentumLabel.font = font;
 
             if (echoWellTracker != null)

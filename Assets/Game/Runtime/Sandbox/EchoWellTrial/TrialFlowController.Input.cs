@@ -126,6 +126,11 @@ namespace Rpg.Runtime
                         // encounter receives the Echo Well lock-break HUD and
                         // clash VFX. Cleared on win, reset, retreat and unload.
                         EchoWellBattlePresentationScope.Register(orkParty);
+                        // These trial-only directors are created on demand
+                        // here, never at scene load, so a session that never
+                        // starts this encounter never hosts them.
+                        CombatLockBreakRuntimeDirector.EnsureInstance();
+                        BattleClashVfxDirector.EnsureInstance();
                         combatStartedInThisScene = true;
                         variables.Set(RescueApproachKey, 2);
                         variables.Set(DirectCombatStartedKey, 1);

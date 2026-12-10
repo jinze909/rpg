@@ -364,6 +364,12 @@ namespace Rpg.Runtime
         // synchronous nested settlement across instances on the same thread.
         [ThreadStatic] private static bool interactionInProgress;
 
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStaticState()
+        {
+            interactionInProgress = false;
+        }
+
         public RpgWorldMapId MapId => layout.MapId;
         public int TotalCacheCount => cachesById.Count;
         public int LootedCacheCount => lootedCaches.Count;

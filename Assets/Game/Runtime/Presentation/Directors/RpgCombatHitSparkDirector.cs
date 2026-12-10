@@ -61,6 +61,12 @@ namespace Rpg.Runtime
         private int _activeSparkCount;
         private float _pollTimer;
 
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStaticState()
+        {
+            _instance = null;
+        }
+
         public static RpgCombatHitSparkDirector Instance
         {
             get
@@ -153,10 +159,10 @@ namespace Rpg.Runtime
         {
             EnsureVisualsBuilt();
 
-            float safeW = Mathf.Clamp(SanitizeFinite(viewportWidth, 1280f), 160f, 8192f);
-            float safeH = Mathf.Clamp(SanitizeFinite(viewportHeight, 720f), 160f, 8192f);
-            float nx = Mathf.Clamp01(SanitizeFinite(normalizedViewportPos.x, 0.5f));
-            float ny = Mathf.Clamp01(SanitizeFinite(normalizedViewportPos.y, 0.5f));
+            float safeW = Mathf.Clamp(RpgPresentationMath.SanitizeFinite(viewportWidth, 1280f), 160f, 8192f);
+            float safeH = Mathf.Clamp(RpgPresentationMath.SanitizeFinite(viewportHeight, 720f), 160f, 8192f);
+            float nx = Mathf.Clamp01(RpgPresentationMath.SanitizeFinite(normalizedViewportPos.x, 0.5f));
+            float ny = Mathf.Clamp01(RpgPresentationMath.SanitizeFinite(normalizedViewportPos.y, 0.5f));
 
             Vector2 origin = new Vector2((nx - 0.5f) * safeW, (ny - 0.5f) * safeH);
             ResolveBurstStyle(kind, out Color primary, out Color secondary, out int sparkCount, out float flashSize, out float speedScale);
@@ -232,7 +238,7 @@ namespace Rpg.Runtime
                 return;
             }
 
-            float dt = Mathf.Clamp(SanitizeFinite(deltaTime, 0f), 0f, 0.25f);
+            float dt = Mathf.Clamp(RpgPresentationMath.SanitizeFinite(deltaTime, 0f), 0f, 0.25f);
 
             if (_flashActive)
             {
@@ -325,7 +331,7 @@ namespace Rpg.Runtime
 
             if (_canvasRoot != null)
             {
-                DestroySafe(_canvasRoot);
+                RpgPresentationMath.DestroySafe(_canvasRoot);
                 _canvasRoot = null;
                 _canvas = null;
                 _canvasRect = null;
@@ -335,13 +341,13 @@ namespace Rpg.Runtime
 
             if (_starburstTexture != null)
             {
-                DestroySafe(_starburstTexture);
+                RpgPresentationMath.DestroySafe(_starburstTexture);
                 _starburstTexture = null;
             }
 
             if (_pixelDotTexture != null)
             {
-                DestroySafe(_pixelDotTexture);
+                RpgPresentationMath.DestroySafe(_pixelDotTexture);
                 _pixelDotTexture = null;
             }
         }
@@ -525,28 +531,6 @@ namespace Rpg.Runtime
         private static bool IsBattleActive()
         {
             return RpgBattleActivity.AnyBattleInProgress();
-        }
-
-        private static float SanitizeFinite(float value, float fallback)
-        {
-            return float.IsNaN(value) || float.IsInfinity(value) ? fallback : value;
-        }
-
-        private static void DestroySafe(UnityEngine.Object obj)
-        {
-            if (obj == null)
-            {
-                return;
-            }
-
-            if (Application.isPlaying)
-            {
-                UnityEngine.Object.Destroy(obj);
-            }
-            else
-            {
-                UnityEngine.Object.DestroyImmediate(obj);
-            }
         }
     }
 }

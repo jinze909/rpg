@@ -1384,8 +1384,7 @@ namespace Rpg.Runtime
         {
             if (hud == null)
                 return;
-            Font font = RpgUiLocalization.PresentationFont(
-                Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf"));
+            Font font = RpgUiLocalization.ResolveUiTextFont();
             if (heading != null)
             {
                 heading.text = Copy(PlayerCopyTitleEnglish, PlayerCopyTitleChinese);

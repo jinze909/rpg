@@ -35,7 +35,6 @@ namespace Rpg.Runtime
         private readonly RectTransform threatMarkerRect;
         private readonly Image threatMarkerImage;
         private readonly Text titleLabel;
-        private readonly Font latinFont;
         private readonly Texture2D minimapTexture;
         private readonly Sprite minimapSprite;
         private readonly int mapWidth;
@@ -164,31 +163,6 @@ namespace Rpg.Runtime
                 specs.ToArray());
         }
 
-        public static RpgLargeMapMinimapAndBeaconHud BuildForWhitewaterCrossing(
-            Transform parent, WhitewaterCrossingMapLayout layout)
-        {
-            if (parent == null) throw new ArgumentNullException(nameof(parent));
-            if (layout == null) throw new ArgumentNullException(nameof(layout));
-
-            Color ember = new Color(0.98f, 0.64f, 0.32f, 1f);
-            Color steel = new Color(0.54f, 0.82f, 0.98f, 1f);
-            Color crimson = new Color(0.94f, 0.36f, 0.32f, 1f);
-
-            var specs = new[]
-            {
-                ("s00.cable-anchor", layout.CableAnchorTile, ember),
-                ("s00.bridgehead", layout.BridgeheadDefenseTile, steel),
-                ("s00.far-bank", layout.FarBankFrontTile, crimson)
-            };
-
-            return new RpgLargeMapMinimapAndBeaconHud(
-                parent, "白水渡浮桥 · 80×44", "Whitewater · 80x44",
-                layout.Width, layout.Height,
-                (x, y) => HarborMinimapColor(layout.Tiles[x, y]),
-                new Vector2(layout.PlayerSpawn.x + 0.5f, layout.PlayerSpawn.y + 0.5f),
-                specs);
-        }
-
         private RpgLargeMapMinimapAndBeaconHud(
             Transform parent, string titleZh, string titleEn,
             int mapWidth, int mapHeight,
@@ -200,8 +174,6 @@ namespace Rpg.Runtime
             this.mapHeight = Mathf.Max(1, mapHeight);
             this.titleZh = titleZh;
             this.titleEn = titleEn;
-            latinFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-
             minimapTexture = BakeMinimapTexture(this.mapWidth, this.mapHeight, colorAt);
             minimapSprite = Sprite.Create(
                 minimapTexture, new Rect(0, 0, this.mapWidth, this.mapHeight),
@@ -407,7 +379,7 @@ namespace Rpg.Runtime
             }
 
             bool zh = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
-            titleLabel.font = RpgUiLocalization.PresentationFont(latinFont);
+            titleLabel.font = RpgUiLocalization.ResolveUiTextFont();
             titleLabel.text = zh ? titleZh : titleEn;
         }
 

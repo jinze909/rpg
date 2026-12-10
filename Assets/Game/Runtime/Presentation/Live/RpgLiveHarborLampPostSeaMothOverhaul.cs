@@ -149,7 +149,7 @@ namespace Rpg.Runtime
                     return;
                 }
 
-                _lampHeadWorld = SnapToPixelGrid(_lampAnchor.position);
+                _lampHeadWorld = RpgPresentationMath.SnapToPixelGrid(_lampAnchor.position);
             }
 
             if (deltaTime > 0f)
@@ -169,19 +169,6 @@ namespace Rpg.Runtime
             SetRenderersEnabled(false);
         }
 
-        public static float SnapScalar(float value)
-        {
-            return Mathf.Round(value * PixelsPerUnit) / PixelsPerUnit;
-        }
-
-        public static Vector3 SnapToPixelGrid(Vector3 position)
-        {
-            return new Vector3(
-                SnapScalar(position.x),
-                SnapScalar(position.y),
-                position.z);
-        }
-
         public static void ReleaseCachedSprites()
         {
             DestroyObjectSafe(ref s_haloSprite);
@@ -194,7 +181,7 @@ namespace Rpg.Runtime
         {
             EnsureVisuals();
 
-            _lampHeadWorld = SnapToPixelGrid(lampHeadWorld);
+            _lampHeadWorld = RpgPresentationMath.SnapToPixelGrid(lampHeadWorld);
             _flutterTimeSeconds = 0f;
             _isLampActive = true;
 
@@ -287,7 +274,7 @@ namespace Rpg.Runtime
 
                     float offsetX = Mathf.Sin(phase) * radiusX;
                     float offsetY = Mathf.Sin(phase * 2f) * radiusY * 0.65f;
-                    renderer.transform.position = SnapToPixelGrid(new Vector3(
+                    renderer.transform.position = RpgPresentationMath.SnapToPixelGrid(new Vector3(
                         _lampHeadWorld.x + offsetX,
                         _lampHeadWorld.y + offsetY,
                         _lampHeadWorld.z));
