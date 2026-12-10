@@ -2329,16 +2329,30 @@ namespace Rpg.Tests.Editor
             Assert.That(badges.Length, Is.EqualTo(1),
                 "T5 winds up exactly one spearman; the paired capture must isolate his warning badge.");
             var badge = badges[0];
-            Assert.That(badge.color.a, Is.GreaterThan(0f));
+            Color original = badge.color;
+            Assert.That(original.a, Is.GreaterThan(0f));
+            Material material = badge.sharedMaterial;
+            string shaderName = material != null && material.shader != null
+                ? material.shader.name : "<none>";
+            Debug.Log(System.FormattableString.Invariant(
+                $"RPG_S00_WINDUP_BADGE_CONTROL alpha={original.a:F3} shader={shaderName}"));
             try
             {
-                // Capture synchronously: no yield, command change, or light/pulse
-                // advance between the three renders. Suppress only this sprite.
+                // Each render is synchronous. Change only whether the badge
+                // contributes and then only its alpha; keep color, material,
+                // pose, lighting and the shared pulse/ring unchanged.
                 badge.forceRenderingOff = true;
                 CaptureBridgeBattle(stage, bridge, hud, name + "-badge-off");
+
+                badge.forceRenderingOff = false;
+                Color opaque = original;
+                opaque.a = 1f;
+                badge.color = opaque;
+                CaptureBridgeBattle(stage, bridge, hud, name + "-badge-opaque");
             }
             finally
             {
+                badge.color = original;
                 badge.forceRenderingOff = false;
             }
             CaptureBridgeBattle(stage, bridge, hud, name + "-badge-restored");
