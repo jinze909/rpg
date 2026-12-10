@@ -327,7 +327,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(view.Heading.text, Is.EqualTo(speaker));
                 Assert.That(pager.PageText.text, Does.StartWith("\u201c").Or.StartWith("\""));
                 Assert.That(pager.PageText.text, Does.Contain(line));
-                EchoWellSmokeHost.CaptureStoryCanvas(view.Dialogue.GetComponentInParent<Canvas>(),
+                RpgFrameCapture.CaptureStoryCanvas(view.Dialogue.GetComponentInParent<Canvas>(),
                     "m05-seran-letters-nameplate-" + language);
 
                 // Turning him down opens on your own words (narration), so the

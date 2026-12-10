@@ -98,7 +98,7 @@ namespace Rpg.Tests.Editor
                 AssertAuthoredImage(memorial, "M00 Xiaodou in oversized uniform", "xiaodou_costumed_sugar_figure");
                 var squareCanvas = memorial.GetComponentsInChildren<Canvas>(true)
                     .Single(canvas => canvas.gameObject.name == "M00 memorial square canvas");
-                EchoWellSmokeHost.CaptureStoryCanvas(squareCanvas, "m00-memorial-square");
+                RpgFrameCapture.CaptureStoryCanvas(squareCanvas, "m00-memorial-square");
 
                 var skinner = Object.FindAnyObjectByType<RpgLiveUiArtSkinOverhaul>();
                 Assert.That(skinner, Is.Not.Null);
@@ -139,8 +139,8 @@ namespace Rpg.Tests.Editor
                 Assert.That(audio.GetComponentInChildren<Text>().text,
                     Is.EqualTo(originalSoundMuted ? "Sound effects: on" : "Sound effects: off"));
                 Assert.That(memorial.Phase, Is.Zero, "Changing sound cannot advance the story.");
-                EchoWellSmokeHost.CaptureStoryCanvas(squareCanvas, "m00-memorial-square-pause");
-                EchoWellSmokeHost.CaptureStoryCanvasAt(squareCanvas, "m00-memorial-square-pause-21x9", 1260, 540);
+                RpgFrameCapture.CaptureStoryCanvas(squareCanvas, "m00-memorial-square-pause");
+                RpgFrameCapture.CaptureStoryCanvasAt(squareCanvas, "m00-memorial-square-pause-21x9", 1260, 540);
 
                 returnToTitle.onClick.Invoke();
                 Assert.That(entry.MemorialSquareOpen, Is.True, "The first Return only asks for confirmation.");
@@ -154,7 +154,7 @@ namespace Rpg.Tests.Editor
                 returnToTitle.onClick.Invoke();
                 Assert.That(entry.MemorialSquareOpen, Is.True, "Same-frame Submit must not also confirm.");
                 Assert.That(resume.GetComponentInChildren<Text>().text, Is.EqualTo("Cancel"));
-                EchoWellSmokeHost.CaptureStoryCanvas(squareCanvas, "m00-memorial-square-pause-exit-cancel");
+                RpgFrameCapture.CaptureStoryCanvas(squareCanvas, "m00-memorial-square-pause-exit-cancel");
                 resume.onClick.Invoke();
                 Assert.That(resume.gameObject.activeInHierarchy, Is.True, "Cancel must retain the pause overlay.");
                 Assert.That(audio.gameObject.activeInHierarchy, Is.True);
@@ -274,7 +274,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(StoryName(memorial), Does.Contain("old woman"),
                     "The nameplate stays with the beat the box tells (the old woman), not the stage strip.");
                 AssertStageDialogueDoesNotOverlapNarration(memorial);
-                EchoWellSmokeHost.CaptureStoryCanvas(squareCanvas, "m00-memorial-square-stage-dialogue");
+                RpgFrameCapture.CaptureStoryCanvas(squareCanvas, "m00-memorial-square-stage-dialogue");
 
                 input.Press(keys.aKey);
                 float stageDeadline = Time.realtimeSinceStartup + 5f;
@@ -315,11 +315,11 @@ namespace Rpg.Tests.Editor
                 CaptureXiaodouStageReaction(memorial, squareCanvas, emote, stageActor);
                 AssertStageDialogueDoesNotOverlapNarration(memorial);
                 AssertChoicePanelDoesNotCoverPlayableWorld(memorial, "M00 Xiaodou in oversized uniform");
-                EchoWellSmokeHost.CaptureStoryCanvas(squareCanvas, "m00-memorial-square-choices");
-                foreach (var shape in EchoWellSmokeHost.ScreenShapes)
+                RpgFrameCapture.CaptureStoryCanvas(squareCanvas, "m00-memorial-square-choices");
+                foreach (var shape in RpgFrameCapture.ScreenShapes)
                 {
                     memorial.LayoutForViewportAspect((float)shape.Width / shape.Height);
-                    EchoWellSmokeHost.CaptureStoryCanvasAt(squareCanvas,
+                    RpgFrameCapture.CaptureStoryCanvasAt(squareCanvas,
                         "m00-memorial-square-choices-" + shape.Name, shape.Width, shape.Height);
                 }
                 memorial.LayoutForViewportAspect((float)Mathf.Max(1, Screen.width) / Mathf.Max(1, Screen.height));
@@ -358,7 +358,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(EventSystem.current.currentSelectedGameObject.name,
                     Is.EqualTo("M00 begin roll call"));
                 AssertMemorialFitsViewport(memorial);
-                EchoWellSmokeHost.CaptureStoryCanvas(squareCanvas, "m00-memorial-square-roll-call");
+                RpgFrameCapture.CaptureStoryCanvas(squareCanvas, "m00-memorial-square-roll-call");
                 input.Press(gamepad.buttonSouth);
                 yield return null;
                 input.Release(gamepad.buttonSouth);
@@ -407,7 +407,7 @@ namespace Rpg.Tests.Editor
                         label.text.Contains("answered the roll call in the square today")), Is.True,
                     "Xiaodou recognizes the recorded public answer before the separate stage prompt.");
                 westLaneProgress.onClick.Invoke();
-                EchoWellSmokeHost.CaptureStoryCanvas(NamedCanvas(memorial, "M01 West Lane canvas"),
+                RpgFrameCapture.CaptureStoryCanvas(NamedCanvas(memorial, "M01 West Lane canvas"),
                     "m01-west-lane-on-location-choices");
                 NamedButton(memorial, "M01 pension choice 2").onClick.Invoke();
                 Assert.That(variables.GetInt(M01HomecomingResponse.PensionChoiceKey), Is.Zero);
@@ -436,7 +436,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(EventSystem.current.currentSelectedGameObject, Is.SameAs(pausedContinue.gameObject));
                 AssertReadablePauseButton(pausedContinue);
                 AssertReadablePauseButton(NamedButton(memorial, "Story pause return"));
-                EchoWellSmokeHost.CaptureStoryCanvas(pausedContinue.GetComponentInParent<Canvas>(),
+                RpgFrameCapture.CaptureStoryCanvas(pausedContinue.GetComponentInParent<Canvas>(),
                     "m01-opening-pause-focused-continue");
 
                 Canvas dockBeforeLanguage = NamedCanvas(memorial, "M01 dock briefing canvas");
@@ -461,7 +461,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(NamedCanvas(memorial, "M01 dock briefing canvas"), Is.SameAs(dockBeforeLanguage));
                 Assert.That(EventSystem.current.currentSelectedGameObject, Is.SameAs(pauseLanguage.gameObject),
                     "Refreshing the underlying dialogue must not steal modal keyboard/gamepad focus.");
-                EchoWellSmokeHost.CaptureStoryCanvas(pauseLanguage.GetComponentInParent<Canvas>(),
+                RpgFrameCapture.CaptureStoryCanvas(pauseLanguage.GetComponentInParent<Canvas>(),
                     "m01-opening-pause-language-zh");
                 input.Press(gamepad.buttonSouth);
                 yield return null;
@@ -469,7 +469,7 @@ namespace Rpg.Tests.Editor
                 yield return null;
                 Assert.That(RpgUiLocalization.Language, Is.EqualTo(RpgUiLocalization.English));
                 Assert.That(pauseLanguage.GetComponentInChildren<Text>().text, Is.EqualTo("Language: English"));
-                EchoWellSmokeHost.CaptureStoryCanvas(pauseLanguage.GetComponentInParent<Canvas>(),
+                RpgFrameCapture.CaptureStoryCanvas(pauseLanguage.GetComponentInParent<Canvas>(),
                     "m01-opening-pause-language-en");
 
                 Button dialogueLog = NamedButton(memorial, "Story pause dialogue log");
@@ -482,7 +482,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(opening.IsStoryPaused, Is.True);
                 Assert.That(EventSystem.current.currentSelectedGameObject, Is.SameAs(closeLog.gameObject));
                 AssertReadablePauseButton(closeLog);
-                EchoWellSmokeHost.CaptureStoryCanvas(closeLog.GetComponentInParent<Canvas>(), "m01-opening-pause-dialogue-log");
+                RpgFrameCapture.CaptureStoryCanvas(closeLog.GetComponentInParent<Canvas>(), "m01-opening-pause-dialogue-log");
                 Button older = NamedButton(memorial, "Story pause log older");
                 Button newer = NamedButton(memorial, "Story pause log newer");
                 Assert.That(older.IsInteractable(), Is.True);
@@ -737,7 +737,7 @@ namespace Rpg.Tests.Editor
                 scene.renderMode = RenderMode.ScreenSpaceCamera;
                 scene.worldCamera = world.WorldCamera;
                 scene.planeDistance = 1f;
-                EchoWellSmokeHost.CaptureWorldWithCanvas(
+                RpgFrameCapture.CaptureWorldWithCanvas(
                     world, emote.EmoteCanvas, "m00-xiaodou-stage-reaction", 960, 540,
                     (width, height) =>
                     {
@@ -914,7 +914,7 @@ namespace Rpg.Tests.Editor
             Assert.That(walk.CanArrive, Is.True);
             Assert.That(walk.ObjectiveText, Is.Not.Empty);
             Canvas walkCanvas = walk.GetComponentInChildren<Canvas>();
-            EchoWellSmokeHost.CaptureStoryCanvas(walkCanvas, capture);
+            RpgFrameCapture.CaptureStoryCanvas(walkCanvas, capture);
             input.Press(keys.eKey);
             yield return null;
             input.Release(keys.eKey);
@@ -941,7 +941,7 @@ namespace Rpg.Tests.Editor
             yield return null;
             Assert.That(walk.CanArrive, Is.True);
             Assert.That(walk.ObjectiveText, Is.Not.Empty);
-            EchoWellSmokeHost.CaptureStoryCanvas(walk.GetComponentInChildren<Canvas>(), capture);
+            RpgFrameCapture.CaptureStoryCanvas(walk.GetComponentInChildren<Canvas>(), capture);
             Assert.That(walk.TryArrive(), Is.True);
             float deadline = Time.realtimeSinceStartup + 4f;
             while ((!walk.IsHolding || !memorial.GetComponentsInChildren<Canvas>().Any(canvas =>
@@ -963,7 +963,7 @@ namespace Rpg.Tests.Editor
             yield return null;
             Assert.That(walk.CanArrive, Is.True);
             Assert.That(walk.ObjectiveText, Is.Not.Empty);
-            EchoWellSmokeHost.CaptureStoryCanvas(walk.GetComponentInChildren<Canvas>(), capture);
+            RpgFrameCapture.CaptureStoryCanvas(walk.GetComponentInChildren<Canvas>(), capture);
             Assert.That(walk.TryArrive(), Is.True);
             float deadline = Time.realtimeSinceStartup + 4f;
             while (continuation.ActiveLuJun == null && Time.realtimeSinceStartup < deadline)
@@ -975,7 +975,7 @@ namespace Rpg.Tests.Editor
             Canvas canvas = NamedCanvas(memorial, "M03 Lu Jun camp canvas");
             Image backdropImage = canvas.transform.Find("M03 Lu Jun camp canvas backdrop").GetComponent<Image>();
             Assert.That(backdropImage.color.a, Is.EqualTo(0f), "The camp shows through the M03 canvas.");
-            EchoWellSmokeHost.CaptureStoryCanvas(canvas, "m03-lu-jun-on-location-live");
+            RpgFrameCapture.CaptureStoryCanvas(canvas, "m03-lu-jun-on-location-live");
         }
 
         private static void AssertAndCaptureHarborWarrant(Canvas canvas)
@@ -1027,7 +1027,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(warrant.text, Is.Not.Empty);
                 rendered += warrant.text + "\n";
                 lines += warrant.cachedTextGenerator.lineCount;
-                EchoWellSmokeHost.CaptureStoryCanvas(canvas,
+                RpgFrameCapture.CaptureStoryCanvas(canvas,
                     pager.PageIndex == 0 ? capture : capture + "-page-" + (pager.PageIndex + 1));
 
                 if (terms.All(term => rendered.Contains(term)))
@@ -1275,7 +1275,7 @@ namespace Rpg.Tests.Editor
             Canvas canvas = NamedCanvas(memorial, canvasName);
             Image backdropImage = canvas.transform.Find(canvasName + " backdrop").GetComponent<Image>();
             Assert.That(backdropImage.color.a, Is.EqualTo(0f), "The town shows through the scene canvas.");
-            EchoWellSmokeHost.CaptureStoryCanvas(canvas, capture);
+            RpgFrameCapture.CaptureStoryCanvas(canvas, capture);
         }
 
         // Whoever the door scene is with waits beside the player, who turns

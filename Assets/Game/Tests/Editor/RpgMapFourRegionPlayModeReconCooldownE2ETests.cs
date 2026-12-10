@@ -57,7 +57,7 @@ namespace Rpg.Tests.Editor
                     }
                     Assert.IsTrue(hud.IsScanButtonInteractable);
                     AssertReconTextFits(labels);
-                    EchoWellSmokeHost.CaptureStoryCanvas(canvas,
+                    RpgFrameCapture.CaptureStoryCanvas(canvas,
                         "map-recon-" + spec.MapId + "-ready-zh");
                     ctrl.ProcessInputFrame(new RpgMapInputFrame { ReconPulsePressed = true }, 0.25f);
                     Assert.Greater(hud.LastPingCount, 0);
@@ -65,7 +65,7 @@ namespace Rpg.Tests.Editor
                     StringAssert.Contains("冷却中", hud.ButtonLabelText);
                     Assert.IsNotEmpty(hud.PingsText);
                     AssertReconTextFits(labels);
-                    EchoWellSmokeHost.CaptureStoryCanvas(canvas,
+                    RpgFrameCapture.CaptureStoryCanvas(canvas,
                         "map-recon-" + spec.MapId + "-cooldown-zh");
                     foreach (var label in labels)
                         Assert.AreSame(font, label.font, label.name);

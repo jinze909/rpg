@@ -47,18 +47,18 @@ namespace Rpg.Tests.Editor
 
                 Canvas canvas = root.GetComponentsInChildren<Canvas>(true)
                     .Single(item => item.gameObject.name == "M06 pump room reunion canvas");
-                EchoWellSmokeHost.CaptureStoryCanvas(canvas, "m06-family-letter-handoff-zh");
+                RpgFrameCapture.CaptureStoryCanvas(canvas, "m06-family-letter-handoff-zh");
 
                 view.Pager.FinishAll();
                 view.TaoJiLetterButton.onClick.Invoke();
                 yield return null;
                 Assert.That(view.Body.text, Does.Contain("读了两遍"));
-                EchoWellSmokeHost.CaptureStoryCanvas(canvas, "m06-family-letter-handoff-progress-zh");
+                RpgFrameCapture.CaptureStoryCanvas(canvas, "m06-family-letter-handoff-progress-zh");
 
                 RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                 yield return null;
                 Assert.That(view.Body.text, Does.Contain("reads it twice"));
-                EchoWellSmokeHost.CaptureStoryCanvas(canvas, "m06-family-letter-handoff-progress-en");
+                RpgFrameCapture.CaptureStoryCanvas(canvas, "m06-family-letter-handoff-progress-en");
             }
             finally
             {

@@ -59,7 +59,7 @@ namespace Rpg.Tests.Editor
                                 }
                             }
                             AssertReadableRows(RpgMapBountyAndSupplyCatalog.GetCampSupplies().Count);
-                            EchoWellSmokeHost.CaptureStoryCanvas(canvas, "map-merchant-supply-readable-" + spec.MapId);
+                            RpgFrameCapture.CaptureStoryCanvas(canvas, "map-merchant-supply-readable-" + spec.MapId);
                             modal.Find("BountiesTabButton").GetComponent<UnityEngine.UI.Button>().onClick.Invoke();
                             Assert.AreEqual(RpgCampMerchantTab.Bounties, panel.CurrentTab);
                             Canvas.ForceUpdateCanvases();
@@ -84,7 +84,7 @@ namespace Rpg.Tests.Editor
                             AssertReadableRows(contractCount + 1);
                             Assert.IsNotNull(rows.Find("ClaimAllBountiesRow/ActionButton"));
                             Assert.AreEqual(before, supply.SaltSilverBalance);
-                            EchoWellSmokeHost.CaptureStoryCanvas(canvas, "map-merchant-bounty-row-clearance-" + spec.MapId);
+                            RpgFrameCapture.CaptureStoryCanvas(canvas, "map-merchant-bounty-row-clearance-" + spec.MapId);
                         }
                     }
                 }
@@ -291,13 +291,13 @@ namespace Rpg.Tests.Editor
                 Assert.That(panel.FeedbackText, Does.Contain("消耗盐银 30"));
                 var merchantCanvas = root.transform.Find("MapPlayModeUiRoot/MapCampMerchantHudPanel")
                     .GetComponent<Canvas>();
-                EchoWellSmokeHost.CaptureStoryCanvas(merchantCanvas, "map-merchant-receipt-red-salt-zh");
+                RpgFrameCapture.CaptureStoryCanvas(merchantCanvas, "map-merchant-receipt-red-salt-zh");
 
                 Assert.IsTrue(boot.SwitchMap(RpgWorldMapId.EchoWell));
                 panel.Refresh();
                 Assert.That(panel.FeedbackText, Is.Empty, "Do not show Red Salt Harbor's receipt in EchoWell.");
                 Assert.AreEqual(49, boot.Driver.Facade.BountyAndSupply.SaltSilverBalance);
-                EchoWellSmokeHost.CaptureStoryCanvas(merchantCanvas, "map-merchant-receipt-echo-well-cleared-zh");
+                RpgFrameCapture.CaptureStoryCanvas(merchantCanvas, "map-merchant-receipt-echo-well-cleared-zh");
             }
             finally
             {

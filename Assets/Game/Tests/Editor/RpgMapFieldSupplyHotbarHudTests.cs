@@ -379,12 +379,12 @@ namespace Rpg.Tests.Editor
                         Assert.IsTrue(button.IsInteractable());
                         var canvas = panel.GetComponentInParent<Canvas>();
                         Assert.IsNotNull(canvas);
-                        EchoWellSmokeHost.CaptureStoryCanvas(canvas, "map-hotbar-" + spec.MapId + "-stocked-zh");
+                        RpgFrameCapture.CaptureStoryCanvas(canvas, "map-hotbar-" + spec.MapId + "-stocked-zh");
                         button.onClick.Invoke();
                         Assert.AreEqual(0, shop.GetOwnedSupplyCount("lamp_oil"));
                         StringAssert.Contains("矿灯灯油", hud.FeedbackText);
                         StringAssert.Contains("灯油照明", hud.ActiveBuffsText);
-                        EchoWellSmokeHost.CaptureStoryCanvas(canvas, "map-hotbar-" + spec.MapId + "-active-buff-zh");
+                        RpgFrameCapture.CaptureStoryCanvas(canvas, "map-hotbar-" + spec.MapId + "-active-buff-zh");
                         hud.Refresh(120f);
                         StringAssert.Contains("无", hud.ActiveBuffsText);
                         foreach (var label in texts)
@@ -423,7 +423,7 @@ namespace Rpg.Tests.Editor
                     action.ApplyBindingOverride(keyIndex, "<Keyboard>/k");
                     hud.Refresh(1f);
                     Assert.AreEqual(action.GetBindingDisplayString(keyIndex) + ":灯油\n×0", label.text);
-                    EchoWellSmokeHost.CaptureStoryCanvas(slot.GetComponentInParent<Canvas>(),
+                    RpgFrameCapture.CaptureStoryCanvas(slot.GetComponentInParent<Canvas>(),
                         "map-hotbar-effective-keyboard-shortcut");
                     action.ApplyBindingOverride(keyIndex, "");
                     hud.Refresh(2f);
@@ -510,7 +510,7 @@ namespace Rpg.Tests.Editor
                     StringAssert.Contains("提灯照明范围扩大（90 秒）", hud.FeedbackText);
                     Assert.That(shop.GetOwnedSupplyCount("lamp_oil"), Is.EqualTo(1));
                     Assert.That(hud.ActiveBuffCount, Is.Zero);
-                    EchoWellSmokeHost.CaptureStoryCanvas(slot.GetComponentInParent<Canvas>(), "map-supply-effect-preview");
+                    RpgFrameCapture.CaptureStoryCanvas(slot.GetComponentInParent<Canvas>(), "map-supply-effect-preview");
                     events.OnPointerExit(new PointerEventData(null));
                     Assert.That(hud.FeedbackText, Is.EqualTo(original));
 

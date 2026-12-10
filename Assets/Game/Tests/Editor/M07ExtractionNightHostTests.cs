@@ -243,9 +243,9 @@ namespace Rpg.Tests.Editor
                 Assert.That(host.TryOpen(), Is.True);
                 var view = host.ActiveView;
                 var routeCanvas = view.Panel.GetComponentInParent<Canvas>();
-                EchoWellSmokeHost.CaptureStoryCanvas(routeCanvas, "m07-extraction-night-route");
+                RpgFrameCapture.CaptureStoryCanvas(routeCanvas, "m07-extraction-night-route");
                 AdvanceToDockRollCall(view);
-                EchoWellSmokeHost.CaptureStoryCanvas(routeCanvas, "m07-extraction-night-roll-call");
+                RpgFrameCapture.CaptureStoryCanvas(routeCanvas, "m07-extraction-night-roll-call");
                 view.LiangStayButton.onClick.Invoke();
 
                 Assert.That(host.IsCompleted, Is.True);

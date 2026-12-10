@@ -65,6 +65,11 @@ namespace Rpg.Runtime
                 return s_instance;
             }
 
+            if (!RpgLazyEffectHost.CanCreate)
+            {
+                return null;
+            }
+
             var go = new GameObject("RpgLiveNightHarborStarlightShimmerOverhaul");
             DontDestroyOnLoad(go);
             s_instance = go.AddComponent<RpgLiveNightHarborStarlightShimmerOverhaul>();

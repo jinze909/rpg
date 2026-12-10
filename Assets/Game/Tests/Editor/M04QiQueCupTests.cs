@@ -314,7 +314,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(view.Heading.color, Is.EqualTo(speakerColor));
                 Assert.That(pager.PageText.text, Does.Not.StartWith(speaker),
                     "The nameplate says who speaks; the page shows only the line.");
-                EchoWellSmokeHost.CaptureStoryCanvas(view.Dialogue.GetComponentInParent<Canvas>(),
+                RpgFrameCapture.CaptureStoryCanvas(view.Dialogue.GetComponentInParent<Canvas>(),
                     "m04-qi-que-cup-nameplate-" + suffix);
 
                 // The reply: "You say" is narration under the title, Qi Que

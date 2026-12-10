@@ -453,7 +453,7 @@ namespace Rpg.Tests.Editor
                 }
                 yield return null;
                 Canvas.ForceUpdateCanvases();
-                EchoWellSmokeHost.CaptureStoryCanvas(supply.GetComponentInParent<Canvas>(),
+                RpgFrameCapture.CaptureStoryCanvas(supply.GetComponentInParent<Canvas>(),
                     "map-live-supply-hotbar-active");
 
                 // The real Atlas hotkey and actual Runtime EventSystem must
@@ -485,7 +485,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(rebuilt.transform.parent.name, Is.EqualTo(route));
                 Assert.That(rebuilt.GetComponent<UnityEngine.UI.Button>().IsInteractable(), Is.True);
                 AssertSkinDecoration(rebuilt.transform, RpgLiveUiArtSkinOverhaul.ButtonRimName);
-                EchoWellSmokeHost.CaptureStoryCanvas(rebuilt.GetComponentInParent<Canvas>(),
+                RpgFrameCapture.CaptureStoryCanvas(rebuilt.GetComponentInParent<Canvas>(),
                     "map-world-atlas-first-frame-skin");
                 Assert.That(facade.CurrentMapId, Is.EqualTo(RpgWorldMapId.EchoWell));
                 Assert.That(facade.Atmosphere.TimeOfDayMinutes, Is.EqualTo(minutes));
@@ -633,7 +633,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(notice, Is.Not.Null);
                 Assert.That(notice.GetComponentInChildren<UnityEngine.UI.Text>().text,
                     Is.EqualTo("Quick save failed. Try again."));
-                EchoWellSmokeHost.CaptureStoryCanvas(notice.GetComponent<Canvas>(), "world-map-quick-save-failed");
+                RpgFrameCapture.CaptureStoryCanvas(notice.GetComponent<Canvas>(), "world-map-quick-save-failed");
             }
             finally
             {
@@ -770,7 +770,7 @@ namespace Rpg.Tests.Editor
                     RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                     ctrl.ProcessInputFrame(default, 0f);
                     Assert.That(notice.GetComponentInChildren<UnityEngine.UI.Text>().text, Is.EqualTo("Quick save complete"));
-                    EchoWellSmokeHost.CaptureStoryCanvas(notice.GetComponent<Canvas>(), "world-map-quick-save-confirmed");
+                    RpgFrameCapture.CaptureStoryCanvas(notice.GetComponent<Canvas>(), "world-map-quick-save-confirmed");
                     RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                     ctrl.ProcessInputFrame(default, 0f);
                     Assert.That(notice.GetComponentInChildren<UnityEngine.UI.Text>().text, Is.EqualTo("已完成快速存档"));

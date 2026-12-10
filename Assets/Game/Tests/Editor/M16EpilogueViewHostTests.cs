@@ -96,7 +96,7 @@ namespace Rpg.Tests.Editor
                 "The page control must clear the dialogue area.");
             Assert.That(next[0].y, Is.GreaterThan(choice[1].y),
                 "The page control must clear the choice row.");
-            EchoWellSmokeHost.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(), capture);
+            RpgFrameCapture.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(), capture);
         }
 
         [Test]
@@ -157,12 +157,12 @@ namespace Rpg.Tests.Editor
                     Assert.That(view.Body.text, Does.Contain("the pier until the wind turns cool"));
                     Assert.That(view.Body.text, Does.Contain("The end."));
                     Assert.That(view.CloseEndingButton.interactable, Is.True);
-                    EchoWellSmokeHost.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(), "m16-ending-pier-en");
+                    RpgFrameCapture.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(), "m16-ending-pier-en");
                     RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                     view.Pager.FinishAll();
                     Assert.That(view.Body.text, Does.Contain("等风凉下来"));
                     Assert.That(view.Body.text, Does.Contain("全剧终"));
-                    EchoWellSmokeHost.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(), "m16-ending-pier-zh");
+                    RpgFrameCapture.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(), "m16-ending-pier-zh");
                 }
                 finally { RpgUiLocalization.SetLanguage(endingLanguage); }
 
@@ -224,7 +224,7 @@ namespace Rpg.Tests.Editor
                     RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                     Assert.That(view.Body.text, Does.Contain("暂时没有来信"));
                     view.Pager.FinishAll();
-                    EchoWellSmokeHost.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(), "m16-desk-no-mail");
+                    RpgFrameCapture.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(), "m16-desk-no-mail");
                 }
                 finally { RpgUiLocalization.SetLanguage(language); }
                 view.StepOutsideButton.onClick.Invoke();

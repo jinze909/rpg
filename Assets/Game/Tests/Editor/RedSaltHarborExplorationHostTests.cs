@@ -629,7 +629,7 @@ namespace Rpg.Tests.Editor
                     "The minimap marker follows the actual player motor.");
                 var facingTip = (RectTransform)host.MinimapHud.PlayerMarkerRect.Find("Player facing tip");
                 Assert.That(facingTip.anchoredPosition, Is.EqualTo(Vector2.right * 4f));
-                EchoWellSmokeHost.CaptureStoryCanvas(host.MinimapHud.Panel.GetComponentInParent<Canvas>(),
+                RpgFrameCapture.CaptureStoryCanvas(host.MinimapHud.Panel.GetComponentInParent<Canvas>(),
                     "m05-red-salt-exploration-minimap-facing");
                 Assert.That(host.TryInteractAtCurrentPosition(), Is.True);
                 Assert.That(host.IsDialogueOpen, Is.True);
@@ -967,7 +967,7 @@ namespace Rpg.Tests.Editor
                     string pad = RpgInputAdapter.GameplayGamepadInteractionLabel();
                     Assert.That(prompt.text, Is.EqualTo("[" + key + " / " + pad + "]\nListen at Repair Stall"));
                     Assert.That(prompt.rectTransform.rect.height, Is.GreaterThanOrEqualTo(2 * prompt.fontSize));
-                    EchoWellSmokeHost.CaptureStoryCanvas(prompt.GetComponentInParent<Canvas>(),
+                    RpgFrameCapture.CaptureStoryCanvas(prompt.GetComponentInParent<Canvas>(),
                         "m05-repair-stall-long-binding-en");
                     Assert.That(prompt.text, Is.Not.EqualTo(originalPrompt));
                     ring.ApplyBindingOverride(keyIndex, "");

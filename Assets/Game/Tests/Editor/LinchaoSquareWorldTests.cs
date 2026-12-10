@@ -96,7 +96,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(badge.GetComponentInChildren<Text>().text, Is.EqualTo("Fishing Village"));
                 Assert.That(walk.ObjectiveText, Does.Contain("Reach the archive"));
                 Assert.That(walk.HasArrived, Is.False);
-                EchoWellSmokeHost.CaptureWorldWithCanvas(walk.World, badge.GetComponentInParent<Canvas>(),
+                RpgFrameCapture.CaptureWorldWithCanvas(walk.World, badge.GetComponentInParent<Canvas>(),
                     "m02-linchao-fishing-district-badge");
 
                 RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
@@ -156,11 +156,11 @@ namespace Rpg.Tests.Editor
                 Assert.That(breeze.GetComponentsInChildren<Image>().Any(image => image.color.a > 0.05f), Is.True);
                 Assert.That(breeze.GetComponentsInChildren<Image>().Any(image => image.raycastTarget), Is.False);
                 world.SnapCameraToFocus();
-                EchoWellSmokeHost.CaptureWorldWithCanvas(world, breeze, "m02-linchao-coast-breeze-player");
+                RpgFrameCapture.CaptureWorldWithCanvas(world, breeze, "m02-linchao-coast-breeze-player");
                 // Match the camera and world exactly so review can tell whether the
                 // subtle layer was truly rendered, rather than seeing a valid world-only PNG.
                 breeze.gameObject.SetActive(false);
-                EchoWellSmokeHost.CaptureWorldWithCanvas(world, null, "m02-linchao-coast-breeze-control");
+                RpgFrameCapture.CaptureWorldWithCanvas(world, null, "m02-linchao-coast-breeze-control");
                 breeze.gameObject.SetActive(true);
 
                 world.FrameForScene(0f);
@@ -263,7 +263,7 @@ namespace Rpg.Tests.Editor
                 Vector2 previousFocus = player.rectTransform.anchoredPosition;
                 player.rectTransform.anchoredPosition = world.Map.WorldToStage(new Vector2(dock.x + 0.5f, dock.y + 0.5f));
                 world.Sync();
-                EchoWellSmokeHost.CaptureWorldWithCanvas(world, null, "m02-night-warehouse-water-lanterns");
+                RpgFrameCapture.CaptureWorldWithCanvas(world, null, "m02-night-warehouse-water-lanterns");
                 player.rectTransform.anchoredPosition = previousFocus;
                 world.Sync();
                 Assert.That(world.HarborDayVolume, Is.Zero, "No daytime harbor after dark.");
@@ -279,11 +279,11 @@ namespace Rpg.Tests.Editor
                     .Single(r => r.gameObject.name == "M00 world M00 player");
                 Vector2 expected = world.Map.StageToWorld(new Vector2(-45f, 12f));
                 Assert.That(sprite.transform.localPosition.x, Is.EqualTo(expected.x).Within(0.6f));
-                EchoWellSmokeHost.CaptureWorldWithCanvas(world, null, "m00-linchao-stage-overview");
+                RpgFrameCapture.CaptureWorldWithCanvas(world, null, "m00-linchao-stage-overview");
 
                 player.rectTransform.anchoredPosition = new Vector2(150f, 12f);
                 world.Sync();
-                EchoWellSmokeHost.CaptureWorldWithCanvas(world, null, "m00-linchao-stele-overview");
+                RpgFrameCapture.CaptureWorldWithCanvas(world, null, "m00-linchao-stele-overview");
 
                 Assert.That(world.Map.Width, Is.EqualTo(192));
                 Assert.That(world.Map.Height, Is.EqualTo(128));
@@ -306,7 +306,7 @@ namespace Rpg.Tests.Editor
                     player.rectTransform.anchoredPosition =
                         world.Map.WorldToStage(new Vector2(tile.x + 0.5f, tile.y + 0.5f));
                     world.Sync();
-                    EchoWellSmokeHost.CaptureWorldWithCanvas(world, null, "m02-linchao-expanded-" + i);
+                    RpgFrameCapture.CaptureWorldWithCanvas(world, null, "m02-linchao-expanded-" + i);
                 }
 
                 world.Dispose();

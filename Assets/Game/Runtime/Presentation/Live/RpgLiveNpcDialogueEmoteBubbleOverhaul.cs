@@ -66,6 +66,11 @@ namespace Rpg.Runtime
                 return s_instance;
             }
 
+            if (!RpgLazyEffectHost.CanCreate)
+            {
+                return null;
+            }
+
             var go = new GameObject("RpgLiveNpcDialogueEmoteBubbleOverhaul");
             DontDestroyOnLoad(go);
             s_instance = go.AddComponent<RpgLiveNpcDialogueEmoteBubbleOverhaul>();

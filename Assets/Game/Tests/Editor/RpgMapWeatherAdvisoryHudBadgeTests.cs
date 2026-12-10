@@ -57,7 +57,7 @@ namespace Rpg.Tests.Editor
                             Assert.GreaterOrEqual(label.rectTransform.rect.height + 1f,
                                 label.preferredHeight, spec.MapId + ":" + weather + ":" + label.name + ":" + label.text);
                         }
-                        EchoWellSmokeHost.CaptureStoryCanvas(canvas,
+                        RpgFrameCapture.CaptureStoryCanvas(canvas,
                             "map-weather-advisory-" + spec.MapId + "-" + weather + (chinese ? "-zh" : "-en"));
                     }
                 }

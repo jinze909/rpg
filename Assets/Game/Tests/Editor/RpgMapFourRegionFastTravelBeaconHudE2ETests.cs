@@ -36,7 +36,7 @@ namespace Rpg.Tests.Editor
                         AssertBeaconTextFonts(modal, chineseFont, panel.DisplayedBeaconRowCount);
                         var canvas = modal.GetComponentInParent<Canvas>();
                         Assert.IsNotNull(canvas);
-                        EchoWellSmokeHost.CaptureStoryCanvas(canvas, "map-beacon-" + spec.MapId + "-before-discovery-zh");
+                        RpgFrameCapture.CaptureStoryCanvas(canvas, "map-beacon-" + spec.MapId + "-before-discovery-zh");
 
                         string target = panel.NearestUndiscoveredBeaconId;
                         Assert.IsFalse(string.IsNullOrEmpty(target));
@@ -52,7 +52,7 @@ namespace Rpg.Tests.Editor
                         StringAssert.Contains("已传送至", panel.StatusText);
                         Assert.AreEqual(target, panel.NearestDiscoveredBeaconId);
                         AssertBeaconTextFonts(modal, chineseFont, panel.DisplayedBeaconRowCount);
-                        EchoWellSmokeHost.CaptureStoryCanvas(canvas, "map-beacon-" + spec.MapId + "-after-warp-zh");
+                        RpgFrameCapture.CaptureStoryCanvas(canvas, "map-beacon-" + spec.MapId + "-after-warp-zh");
                     }
                     Assert.AreEqual(0, root.transform.childCount);
                 }

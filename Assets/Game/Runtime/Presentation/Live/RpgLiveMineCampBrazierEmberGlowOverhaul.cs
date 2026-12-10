@@ -66,6 +66,11 @@ namespace Rpg.Runtime
                 return s_instance;
             }
 
+            if (!RpgLazyEffectHost.CanCreate)
+            {
+                return null;
+            }
+
             var host = new GameObject("RpgLiveMineCampBrazierEmberGlowOverhaul");
             DontDestroyOnLoad(host);
             s_instance = host.AddComponent<RpgLiveMineCampBrazierEmberGlowOverhaul>();
@@ -74,7 +79,11 @@ namespace Rpg.Runtime
 
         public static void ActivateGlobal(Vector3 brazierWorld)
         {
-            EnsureLiveInstance().ActivateBrazierGlow(brazierWorld);
+            var instance = EnsureLiveInstance();
+            if (instance != null)
+            {
+                instance.ActivateBrazierGlow(brazierWorld);
+            }
         }
 
         private void Awake()

@@ -376,7 +376,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(hud.ToastReadout, Is.EqualTo("进入片区：声井入口"));
                 Assert.That(hud.IsToastVisible, Is.True);
                 var canvas = root.transform.Find("MapStatusOverlayHud").GetComponent<Canvas>();
-                EchoWellSmokeHost.CaptureStoryCanvas(canvas, "map-district-toast-visible");
+                RpgFrameCapture.CaptureStoryCanvas(canvas, "map-district-toast-visible");
                 age = 3.99f;
                 hud.SyncFromDriver(driver);
                 Assert.That(hud.IsToastVisible, Is.True);
@@ -384,7 +384,7 @@ namespace Rpg.Tests.Editor
                 hud.SyncFromDriver(driver);
                 Assert.That(hud.IsToastVisible, Is.False);
                 Assert.That(hud.ToastReadout, Is.Empty);
-                EchoWellSmokeHost.CaptureStoryCanvas(canvas, "map-district-toast-expired");
+                RpgFrameCapture.CaptureStoryCanvas(canvas, "map-district-toast-expired");
                 Assert.That(driver.RecentToasts.Count, Is.EqualTo(1));
                 Assert.That(driver.RecentToasts[0], Is.EqualTo("进入片区：声井入口"));
             }

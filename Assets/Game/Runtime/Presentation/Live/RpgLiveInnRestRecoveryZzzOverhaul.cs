@@ -63,6 +63,11 @@ namespace Rpg.Runtime
                 return s_instance;
             }
 
+            if (!RpgLazyEffectHost.CanCreate)
+            {
+                return null;
+            }
+
             var go = new GameObject("RpgLiveInnRestRecoveryZzzOverhaul");
             DontDestroyOnLoad(go);
             s_instance = go.AddComponent<RpgLiveInnRestRecoveryZzzOverhaul>();

@@ -130,7 +130,7 @@ namespace Rpg.Tests.Editor
                     AssertDecorativeImage(button.transform, RpgLiveUiArtSkinOverhaul.ButtonRimName);
                 }
                 AssertDecorativeImage(resume.transform.parent, RpgLiveUiArtSkinOverhaul.PanelFrameName);
-                EchoWellSmokeHost.CaptureStoryCanvas(pauseCanvas, "m06-story-pause-first-frame");
+                RpgFrameCapture.CaptureStoryCanvas(pauseCanvas, "m06-story-pause-first-frame");
 
                 InputSystem.QueueStateEvent(gamepad, new GamepadState());
                 yield return null;
