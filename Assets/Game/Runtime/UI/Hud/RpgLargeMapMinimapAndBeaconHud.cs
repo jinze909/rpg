@@ -464,13 +464,6 @@ namespace Rpg.Runtime
                 mapFrameRect == null || playerMarkerRect == null || titleLabel == null;
         }
 
-        private static void DestroySafe(UnityEngine.Object obj)
-        {
-            if (obj == null) return;
-            if (Application.isPlaying) UnityEngine.Object.Destroy(obj);
-            else UnityEngine.Object.DestroyImmediate(obj);
-        }
-
         public void Dispose()
         {
             if (disposed) return;
@@ -478,8 +471,8 @@ namespace Rpg.Runtime
             RpgUiLocalization.Changed -= Refresh;
             beacons.Clear();
             RpgUiTheme.SafeDestroyCanvas(canvasObject);
-            DestroySafe(minimapSprite);
-            DestroySafe(minimapTexture);
+            RpgPresentationMath.DestroySafe(minimapSprite);
+            RpgPresentationMath.DestroySafe(minimapTexture);
         }
     }
 }

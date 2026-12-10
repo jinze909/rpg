@@ -19,7 +19,6 @@ namespace Rpg.Tests.Editor
 
         private static readonly string[] PendingBuiltinFontFiles =
         {
-            "Assets/Game/Runtime/Sandbox/EchoWellTrial/EchoWellView.cs",
         };
 
         [Test]
