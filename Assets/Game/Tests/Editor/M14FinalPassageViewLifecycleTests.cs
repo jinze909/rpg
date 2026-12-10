@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using NUnit.Framework;
 using Rpg.Runtime;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace Rpg.Tests.Editor
 {
@@ -13,18 +14,18 @@ namespace Rpg.Tests.Editor
             return key => values.TryGetValue(key, out int value) ? value : 0;
         }
 
-        private static M14FinalPassageSession CreateVerifiedSession()
+        private static M14FinalPassageSession CreateVerifiedSession(bool highRisk = false)
         {
             var values = new Dictionary<string, int>();
             Func<string, int> read = Reader(values);
             Action<string, int> write = (k, v) => values[k] = v;
 
             Assert.That(M13DepartureRiskFacts.TryRecordDeparture(new M13DepartureRecord(
-                M13ApproachRoute.RouteASupervisedCivilian,
-                safetyPreparationComplete: true,
-                qiQueWarningGiven: false,
-                explicitHighRiskConsent: false,
-                threeBellReverseSignalAgreed: false), read, write), Is.True);
+                highRisk ? M13ApproachRoute.RouteBBellTowerAssault : M13ApproachRoute.RouteASupervisedCivilian,
+                safetyPreparationComplete: !highRisk,
+                qiQueWarningGiven: highRisk,
+                explicitHighRiskConsent: highRisk,
+                threeBellReverseSignalAgreed: highRisk), read, write), Is.True);
 
             Assert.That(M14FinalPassageSession.TryCreateFromSavedFacts(read, out var session), Is.True);
             return session;
@@ -33,14 +34,15 @@ namespace Rpg.Tests.Editor
         private static M14FinalPassageView CreateView(
             Transform parent,
             M14FinalPassageSession session,
-            Action<M14AyuanOutcome> onAyuanSubmitted)
+            Action<M14AyuanOutcome> onAyuanSubmitted,
+            bool bellsRung = false)
         {
             return new M14FinalPassageView(
                 parent,
                 session,
                 () => true,
                 () => true,
-                () => false,
+                () => bellsRung,
                 () => false,
                 () => false,
                 () => new M14CivilianCounts(16, 4, 2),
@@ -145,6 +147,143 @@ namespace Rpg.Tests.Editor
             {
                 view?.Dispose();
                 UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
+        public void EnglishPortraitFinalPassageKeepsThreeReachableDecisions()
+        {
+            AssertFinalPassagePortrait(false);
+        }
+
+        [Test]
+        public void ChinesePortraitFinalPassageKeepsThreeReachableDecisions()
+        {
+            AssertFinalPassagePortrait(true);
+        }
+
+        [Test]
+        public void DestroyingPortraitBackingSafelyDetachesFinalPassage()
+        {
+            var root = new GameObject("M14 portrait backing teardown");
+            try
+            {
+                using (var view = CreateView(root.transform, CreateVerifiedSession(), _ => { }))
+                {
+                    var backing = view.Panel.Find("M14 final passage backing");
+                    Assert.That(backing, Is.Not.Null);
+                    UnityEngine.Object.DestroyImmediate(backing.gameObject);
+                    Assert.DoesNotThrow(() => view.LayoutForViewportAspect(320f / 800f));
+                    Assert.That(view.IsDisposed, Is.True);
+                }
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        private static void AssertFinalPassagePortrait(bool chinese)
+        {
+            var root = new GameObject("M14 320x800 route-choice portrait evidence");
+            string language = RpgUiLocalization.Language;
+            try
+            {
+                RpgUiLocalization.SetLanguage(chinese ? RpgUiLocalization.Chinese : RpgUiLocalization.English);
+                var session = CreateVerifiedSession();
+                int writes = 0;
+                string locale = chinese ? "zh" : "en";
+                using (var view = CreateView(root.transform, session, _ => writes++))
+                {
+                    var canvas = view.Panel.GetComponentInParent<Canvas>();
+                    view.LayoutForViewportAspect(16f / 9f);
+                    view.Pager.FinishAll();
+                    string originalText = view.Pager.FullText;
+                    RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "m14-320x800-route-control-" + locale, 320, 800);
+
+                    view.LayoutForViewportAspect(320f / 800f);
+                    Assert.That(view.Pager.FullText, Is.EqualTo(originalText));
+                    AssertPortraitDecisions(view, view.RelieveLuJunButton, view.DetainLuJunButton,
+                        view.WithdrawLuJunButton);
+                    RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "m14-320x800-route-" + locale, 320, 800);
+
+                    view.DetainLuJunButton.onClick.Invoke();
+                    Assert.That(session.Phase, Is.EqualTo(M14Phase.CivilianExitVerification));
+                    view.Pager.FinishAll();
+                    view.VerifyCivilianExitButton.onClick.Invoke();
+                    Assert.That(session.Phase, Is.EqualTo(M14Phase.AyuanPositionResolution));
+                    view.Pager.FinishAll();
+                    Assert.That(view.SettleAyuanSafeButton.IsInteractable(), Is.True);
+                    Assert.That(view.SettleAyuanInjuredButton.gameObject.activeSelf, Is.False);
+                    Assert.That(view.SettleAyuanLostButton.gameObject.activeSelf, Is.False,
+                        "The supervised route must not offer high-risk A Yuan choices.");
+                }
+
+                var highRiskSession = CreateVerifiedSession(highRisk: true);
+                Assert.That(highRiskSession.Departure.CanAyuanSufferHighRiskOutcome, Is.True);
+                using (var view = CreateView(root.transform, highRiskSession, _ => writes++, bellsRung: true))
+                {
+                    var canvas = view.Panel.GetComponentInParent<Canvas>();
+                    view.LayoutForViewportAspect(320f / 800f);
+                    view.Pager.FinishAll();
+                    view.StopAtEscortButton.onClick.Invoke();
+                    Assert.That(highRiskSession.Phase, Is.EqualTo(M14Phase.CivilianExitVerification));
+                    view.Pager.FinishAll();
+                    view.VerifyCivilianExitButton.onClick.Invoke();
+                    Assert.That(highRiskSession.Phase, Is.EqualTo(M14Phase.AyuanPositionResolution));
+                    view.Pager.FinishAll();
+                    AssertPortraitDecisions(view, view.SettleAyuanSafeButton, view.SettleAyuanInjuredButton,
+                        view.SettleAyuanLostButton);
+                    RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "m14-320x800-ayuan-" + locale, 320, 800);
+                    Assert.That(writes, Is.Zero, "Changing aspect or reading pages must not submit a choice.");
+
+                    view.LayoutForViewportAspect(16f / 9f);
+                    var first = (RectTransform)view.SettleAyuanSafeButton.transform;
+                    var middle = (RectTransform)view.SettleAyuanInjuredButton.transform;
+                    var third = (RectTransform)view.SettleAyuanLostButton.transform;
+                    Assert.That(first.anchoredPosition, Is.EqualTo(new Vector2(-282f, -86f)));
+                    Assert.That(middle.anchoredPosition, Is.EqualTo(new Vector2(0f, -86f)));
+                    Assert.That(third.anchoredPosition, Is.EqualTo(new Vector2(282f, -86f)));
+                    Assert.That(first.rect.size, Is.EqualTo(new Vector2(272f, 46f)));
+                }
+            }
+            finally
+            {
+                RpgUiLocalization.SetLanguage(language);
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        private static void AssertPortraitDecisions(M14FinalPassageView view, params Button[] buttons)
+        {
+            var backing = view.Panel.Find("M14 final passage backing") as RectTransform;
+            Assert.That(backing, Is.Not.Null);
+            var bodyRect = view.Body.rectTransform;
+            var next = (RectTransform)view.Pager.NextButton.transform;
+            // Reserve the actual next footprint even while the final page hides it.
+            float priorBottom = bodyRect.anchoredPosition.y + bodyRect.rect.yMin + 12f + next.rect.yMin;
+            foreach (Button button in buttons)
+            {
+                Assert.That(button.IsInteractable(), Is.True);
+                var box = (RectTransform)button.transform;
+                float boxTop = box.anchoredPosition.y + box.rect.yMax;
+                float boxBottom = box.anchoredPosition.y + box.rect.yMin;
+                Assert.That(boxTop, Is.LessThan(priorBottom));
+                Assert.That(boxBottom, Is.GreaterThan(backing.rect.yMin + 8f),
+                    "The lowest action must clear the actual panel border.");
+                Assert.That(box.rect.height / 3f, Is.GreaterThanOrEqualTo(26f));
+                var label = button.GetComponentInChildren<Text>();
+                Assert.That(label.text, Is.Not.Empty);
+                var settings = label.GetGenerationSettings(label.rectTransform.rect.size);
+                settings.fontSize = label.resizeTextMaxSize;
+                settings.resizeTextForBestFit = false;
+                settings.verticalOverflow = VerticalWrapMode.Overflow;
+                settings.scaleFactor = 1f;
+                using (var generator = new TextGenerator())
+                    Assert.That(generator.GetPreferredHeight(label.text, settings),
+                        Is.GreaterThan(0f).And.LessThanOrEqualTo(label.rectTransform.rect.height + 0.5f),
+                        $"Full-size caption for {button.name} must fit on the portrait row.");
+                priorBottom = boxBottom;
             }
         }
 

@@ -1,12 +1,90 @@
+using System.Collections;
+using System.Reflection;
 using NUnit.Framework;
 using Rpg.Runtime;
+using UnityEditor;
+using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.TestTools;
 using UnityEngine.UI;
 
 namespace Rpg.Tests.Editor
 {
     public sealed class WhitewaterBridgeDefenseJuiceTests
     {
+        private static object playModeDomainCookie;
+
+        [UnityTest]
+        public IEnumerator TwoPlayEntriesResetBridgeVfxCachesWithoutReloadingTheDomain()
+        {
+            var flags = BindingFlags.Static | BindingFlags.NonPublic;
+            var director = typeof(WhitewaterBridgeDefenseJuiceDirector);
+            string[] cacheNames = { "slashSprite", "ringSprite", "wardSprite", "sparkSprite" };
+            var cachedSprites = new FieldInfo[cacheNames.Length];
+            for (int i = 0; i < cacheNames.Length; i++)
+            {
+                cachedSprites[i] = director.GetField(cacheNames[i], flags);
+                Assert.That(cachedSprites[i], Is.Not.Null, cacheNames[i]);
+            }
+            var overheadField = director.GetField("overheadIntentSprites", flags);
+            Assert.That(overheadField, Is.Not.Null);
+
+            bool oldEnabled = EditorSettings.enterPlayModeOptionsEnabled;
+            var oldOptions = EditorSettings.enterPlayModeOptions;
+            var cookie = new object();
+            playModeDomainCookie = cookie;
+            Texture2D texture = null;
+            Sprite sentinel = null;
+            try
+            {
+                texture = new Texture2D(4, 4) { hideFlags = HideFlags.HideAndDontSave };
+                sentinel = Sprite.Create(texture, new Rect(0, 0, 4, 4), new Vector2(.5f, .5f));
+                sentinel.hideFlags = HideFlags.HideAndDontSave;
+                EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+                EditorSettings.enterPlayModeOptions = EnterPlayModeOptions.DisableDomainReload;
+                EditorSettings.enterPlayModeOptionsEnabled = true;
+
+                for (int cycle = 0; cycle < 2; cycle++)
+                {
+                    // Keep a valid native sprite across the lifecycle. A destroyed
+                    // Unity object masquerading as null must not let this pass.
+                    foreach (FieldInfo cache in cachedSprites)
+                        cache.SetValue(null, sentinel);
+                    var overhead = (Sprite[])overheadField.GetValue(null);
+                    for (int i = 0; i < overhead.Length; i++) overhead[i] = sentinel;
+
+                    yield return new EnterPlayMode(expectDomainReload: false);
+                    yield return null;
+                    Assert.That(Application.isPlaying, Is.True);
+                    Assert.That(playModeDomainCookie, Is.SameAs(cookie), "The test domain must survive.");
+                    Assert.That(sentinel != null, Is.True, "The primed sprite must still be a valid native object.");
+                    foreach (FieldInfo cache in cachedSprites)
+                        Assert.That(ReferenceEquals(cache.GetValue(null), sentinel), Is.False, cache.Name);
+                    foreach (Sprite slot in (Sprite[])overheadField.GetValue(null))
+                        Assert.That(ReferenceEquals(slot, sentinel), Is.False, "Stale overhead sprite.");
+                    var fresh = WhitewaterBridgeDefenseJuiceDirector.SlashSprite();
+                    Assert.That(fresh != null && !ReferenceEquals(fresh, sentinel), Is.True);
+                    Assert.That(fresh.texture.filterMode, Is.EqualTo(FilterMode.Point));
+                    Assert.That(Object.FindObjectsByType<WhitewaterBridgeDefenseJuiceDirector>(
+                        FindObjectsInactive.Include, FindObjectsSortMode.None).Length, Is.EqualTo(1));
+                    yield return new ExitPlayMode();
+                }
+            }
+            finally
+            {
+                EditorSettings.enterPlayModeOptions = oldOptions;
+                EditorSettings.enterPlayModeOptionsEnabled = oldEnabled;
+                playModeDomainCookie = null;
+                foreach (FieldInfo cache in cachedSprites)
+                    if (ReferenceEquals(cache.GetValue(null), sentinel)) cache.SetValue(null, null);
+                var overhead = (Sprite[])overheadField.GetValue(null);
+                for (int i = 0; i < overhead.Length; i++)
+                    if (ReferenceEquals(overhead[i], sentinel)) overhead[i] = null;
+                if (sentinel != null) Object.DestroyImmediate(sentinel);
+                if (texture != null) Object.DestroyImmediate(texture);
+            }
+        }
+
         [Test]
         public void ProceduralBridgeVfxSpritesArePointFilteredReadableNonRectangles()
         {

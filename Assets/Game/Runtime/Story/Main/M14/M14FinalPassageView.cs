@@ -29,6 +29,8 @@ namespace Rpg.Runtime
     {
         private readonly GameObject canvasObject;
         private readonly RectTransform panel;
+        private readonly RectTransform panelBorder;
+        private readonly RectTransform panelBacking;
         private readonly Text heading;
         private readonly Text body;
         private readonly Button[] choiceButtons = new Button[3];
@@ -51,6 +53,7 @@ namespace Rpg.Runtime
         private bool civilianCountRetryBlocked;
         private M14CivilianCounts? shownCivilianCounts;
         private bool disposed;
+        private bool narrowChoiceLayout;
         private RpgDialoguePager pager;
 
         public M14FinalPassageSession Session => session;
@@ -108,10 +111,10 @@ namespace Rpg.Runtime
             panel.sizeDelta = new Vector2(904f, 268f);
             panel.anchoredPosition = new Vector2(0f, 144f);
 
-            RpgUiTheme.CreatePanel(panel, "M14 final passage border",
-                new Vector2(904f, 268f), new Color(0.56f, 0.62f, 0.50f, 1f));
-            RpgUiTheme.CreatePanel(panel, "M14 final passage backing",
-                new Vector2(900f, 264f), new Color(0.06f, 0.09f, 0.11f, 0.97f));
+            panelBorder = RpgUiTheme.CreatePanel(panel, "M14 final passage border",
+                new Vector2(904f, 268f), new Color(0.56f, 0.62f, 0.50f, 1f)).rectTransform;
+            panelBacking = RpgUiTheme.CreatePanel(panel, "M14 final passage backing",
+                new Vector2(900f, 264f), new Color(0.06f, 0.09f, 0.11f, 0.97f)).rectTransform;
             Color ink = new Color(0.93f, 0.89f, 0.81f, 1f);
 
             heading = RpgUiTheme.CreateLabel(panel, 21,
@@ -176,6 +179,31 @@ namespace Rpg.Runtime
             if (float.IsNaN(aspect) || float.IsInfinity(aspect) || aspect <= 0f)
                 return;
             RpgUiTheme.ApplyViewportAspectScale(panel, aspect);
+            bool narrow = aspect <= 0.60f;
+            if (narrowChoiceLayout == narrow) return;
+            narrowChoiceLayout = narrow;
+
+            // The same bottom inset and text area are preserved, while the
+            // narrow layout makes room below the pager for three distinct rows.
+            float height = narrow ? 480f : 268f;
+            float addedHalf = (height - 268f) * 0.5f;
+            panel.sizeDelta = panelBorder.sizeDelta = new Vector2(904f, height);
+            panelBacking.sizeDelta = new Vector2(900f, height - 4f);
+            panel.anchoredPosition = new Vector2(0f, 144f + addedHalf);
+            heading.rectTransform.anchoredPosition = new Vector2(0f, 108f + addedHalf);
+            body.rectTransform.anchoredPosition = new Vector2(0f, 34f + addedHalf);
+
+            for (int i = 0; i < choiceButtons.Length; i++)
+            {
+                var rect = (RectTransform)choiceButtons[i].transform;
+                rect.anchoredPosition = narrow
+                    ? new Vector2(0f, 20f - 92f * i)
+                    : new Vector2((i - 1) * 282f, -86f);
+                rect.sizeDelta = narrow ? new Vector2(840f, 84f) : new Vector2(272f, 46f);
+                choiceLabels[i].resizeTextMinSize = narrow ? 22 : 14;
+                choiceLabels[i].resizeTextMaxSize = narrow ? 27 : 16;
+            }
+            pager?.Sync();
         }
 
         internal void RequireCivilianCountReview()
@@ -687,7 +715,8 @@ namespace Rpg.Runtime
 
         private bool CanvasDestroyed()
         {
-            if (canvasObject == null || panel == null || heading == null || body == null)
+            if (canvasObject == null || panel == null || panelBorder == null || panelBacking == null ||
+                heading == null || body == null)
                 return true;
             for (int i = 0; i < choiceButtons.Length; i++)
             {
