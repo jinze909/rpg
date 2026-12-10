@@ -161,7 +161,7 @@ namespace Rpg.Runtime
             {
                 if (!disposed && !CanvasDestroyed())
                     Refresh();
-            }, "Deputy", "副手", "Supervisor", "监察人", "A Yuan", "阿鸢", "Lu Jun", "陆钧");
+            }, "Deputy", "副手", "Supervisor", "监察人", "Yi Lei", "伊蕾", "A Yuan", "阿鸢", "Lu Jun", "陆钧");
             // Each spoken line gets its own page, so the nameplate turns
             // to the speaker while they talk.
             pager.SpeakerPages = true;
@@ -447,34 +447,16 @@ namespace Rpg.Runtime
             {
                 // Route A reaches this scene only after the live credentials and
                 // port guarantee have passed the route gate. Do not stage it earlier.
-                // Credentials prove a supervisor is authorized, not that Yi Lei
-                // personally holds the authority or is present. Keep the role
-                // unnamed until the upstream facts identify the actual witness.
-                string verifiedEntry = zh
-                    ? "核验过的监察副本和港务担保摊在副手面前。\n你说：“你们站在这里，他们说不出真话。请往后退，退到听不见的地方去。”\n副手把手一挥，军械班退到广场另一头的墙根底下。监察人让人搬来两张桌子：一张还船票，一张登记各人的打算。\n"
-                    : "The verified supervision copy and port guarantee are laid before the deputy.\nYou say: \"While you stand here, they cannot say what they really want. Step back, far enough that you cannot hear.\"\nThe deputy waves his hand, and his men fall back to the wall. The supervisor has two tables brought out: one to return tickets, the other to record each person's wishes.\n";
-                // The chosen disposition is known, but neither Lu Jun's
-                // physical location nor an individual's allegiance is a saved fact.
-                // A civilian choosing to stay does not mean joining his volunteers.
-                string luJun;
-                switch (session.LuJunDisposition)
-                {
-                    case M14LuJunDisposition.RelievedOfCommand:
-                        luJun = zh ? "对陆钧的处置是解除指挥，由有权的监察方按核实的责任办理交接。"
-                                   : "The decision is to relieve Lu Jun of command. The authorized supervisory body must handle the handover according to the verified responsibility.";
-                        break;
-                    case M14LuJunDisposition.Detained:
-                        luJun = zh ? "对陆钧的处置是依法拘押，交接由有权的监察方办理。"
-                                   : "The decision is to detain Lu Jun under law. The authorized supervisory body must handle the custody transfer.";
-                        break;
-                    case M14LuJunDisposition.WithdrewWithVolunteers:
-                        luJun = zh ? "对陆钧的处置是退出关城。只有本人愿意跟随他的人，才可以随他离开。"
-                                   : "The decision is for Lu Jun to withdraw from the pass. Only those who freely choose to follow him may leave with him.";
-                        break;
-                    default:
-                        luJun = string.Empty;
-                        break;
-                }
+                bool yiLei = session.YiLeiPresentWithAuthority;
+                bool luJunAtPass = session.LuJunPresentAtPass;
+                string verifiedEntry = yiLei
+                    ? (zh
+                        ? "伊蕾把监察副本一页一页摊开，港务担保也一并摊在副手面前。\n你说：“你们站在这里，他们说不出真话。请往后退，退到听不见的地方去。”\n副手把手一挥，军械班退到广场另一头的墙根底下。伊蕾收起旧军名册，让人搬来两张桌子。\n伊蕾：“一张还船票，另一张问各人的打算。”\n"
+                        : "Yi Lei spreads the supervision copy page by page beside the port guarantee before the deputy.\nYou say: \"While you stand here, they cannot say what they really want. Step back, far enough that you cannot hear.\"\nThe deputy waves his hand, and his men fall back to the wall. Yi Lei puts the old military roster away and has two tables brought out.\nYi Lei: \"One to return tickets, the other to ask what each person wants.\"\n")
+                    : (zh
+                        ? "核验过的监察副本和港务担保摊在副手面前。\n你说：“你们站在这里，他们说不出真话。请往后退，退到听不见的地方去。”\n副手把手一挥，军械班退到广场另一头的墙根底下。监察人让人搬来两张桌子：一张还船票，一张登记各人的打算。\n"
+                        : "The verified supervision copy and port guarantee are laid before the deputy.\nYou say: \"While you stand here, they cannot say what they really want. Step back, far enough that you cannot hear.\"\nThe deputy waves his hand, and his men fall back to the wall. The supervisor has two tables brought out: one to return tickets, the other to record each person's wishes.\n");
+                string luJun = FormatRouteALuJun(zh, yiLei, luJunAtPass);
                 // The census may legally contain no departing or undecided civilians.
                 // Do not stage the standard-path boarding/deferral on those paths.
                 if (counts.Departing <= 0 || counts.Undecided <= 0)
@@ -485,14 +467,20 @@ namespace Rpg.Runtime
                     if (counts.Departing > 0)
                         account += zh ? "愿意离开的人拿着船票走向码头。\n" : "Those who choose to leave take their tickets toward the dock.\n";
                     if (counts.Undecided > 0)
-                        account += zh ? "监察人：“天亮了再来。这一行给你留着。”\n" : "Supervisor: \"Come back at first light. This line is yours.\"\n";
+                        account += yiLei
+                            ? (zh ? "伊蕾：“天亮了再来。这一行给你留着。”\n" : "Yi Lei: \"Come back at first light. This line is yours.\"\n")
+                            : (zh ? "监察人：“天亮了再来。这一行给你留着。”\n" : "Supervisor: \"Come back at first light. This line is yours.\"\n");
                     if (counts.Staying > 0)
                         account += zh ? "愿意留下的人也按自己的回答登记。\n" : "Those who choose to stay are recorded according to their own answers.\n";
                     return verifiedEntry + account + luJun;
                 }
-                return verifiedEntry + (zh
-                    ? "被扣的人从关城的各个角落出来，排成一队。第一个走到桌前的，是个穿旧衣的人，袖口上没有蓝布。他认出自己的那张票，翻过来，又翻过去，然后站在两张桌子中间，不知道该往哪边走。\n你走过去，站在他旁边。\n你说：“票是你的。想上船，想留在岸上，跟这位监察人说。没想好，也可以先把票揣好。”\n他往码头那边望了一眼。跳板上站着一个女人，抱着一个孩子。他拿着船票走了过去，船工在跳板底下伸手把他扶了上去。\n也有人把票收进了袖子里，说想等天亮再决定。监察人在册子上为他留了一行空。\n监察人：“天亮了再来。这一行给你留着。”\n"
-                    : "The people who were held come out from every corner of the pass and form a line. The first to reach the tables is a man in old clothes, no blue cloth on his sleeve. He finds his own ticket and turns it over, and over again, then stands between the two tables, not knowing which way to go.\nYou walk over and stand beside him.\nYou say: \"The ticket's yours. If you want a ship, or want to stay ashore, tell the supervisor here. If you haven't decided, just keep the ticket somewhere safe.\"\nHe looks toward the dock. On the gangplank a woman stands with a child in her arms. He walks over with his ticket, and a sailor at the foot of the gangplank reaches out and helps him up.\nOne man tucks his ticket into his sleeve and says he would rather decide in the morning. The supervisor leaves a line blank in the book for him.\nSupervisor: \"Come back at first light. This line is yours.\"\n") + luJun;
+                return verifiedEntry + (yiLei
+                    ? (zh
+                        ? "被扣的人从关城的各个角落出来，排成一队。第一个走到桌前的，是个穿旧衣的人，袖口上没有蓝布。他认出自己的那张票，翻过来，又翻过去，然后站在两张桌子中间，不知道该往哪边走。\n你走过去，站在他旁边。\n你说：“票是你的。想上船，想留在岸上，跟伊蕾说。没想好，也可以先把票揣好。”\n他往码头那边望了一眼。跳板上站着一个女人，抱着一个孩子。他拿着船票走了过去，船工在跳板底下伸手把他扶了上去。\n也有人把票收进了袖子里，说想等天亮再决定。伊蕾在册子上为他留了一行空。\n伊蕾：“天亮了再来。这一行给你留着。”\n"
+                        : "The people who were held come out from every corner of the pass and form a line. The first to reach the tables is a man in old clothes, no blue cloth on his sleeve. He finds his own ticket and turns it over, and over again, then stands between the two tables, not knowing which way to go.\nYou walk over and stand beside him.\nYou say: \"The ticket's yours. If you want a ship, or want to stay ashore, tell Yi Lei here. If you haven't decided, just keep the ticket somewhere safe.\"\nHe looks toward the dock. On the gangplank a woman stands with a child in her arms. He walks over with his ticket, and a sailor at the foot of the gangplank reaches out and helps him up.\nOne man tucks his ticket into his sleeve and says he would rather decide in the morning. Yi Lei leaves a line blank in the book for him.\nYi Lei: \"Come back at first light. This line is yours.\"\n")
+                    : (zh
+                        ? "被扣的人从关城的各个角落出来，排成一队。第一个走到桌前的，是个穿旧衣的人，袖口上没有蓝布。他认出自己的那张票，翻过来，又翻过去，然后站在两张桌子中间，不知道该往哪边走。\n你走过去，站在他旁边。\n你说：“票是你的。想上船，想留在岸上，跟这位监察人说。没想好，也可以先把票揣好。”\n他往码头那边望了一眼。跳板上站着一个女人，抱着一个孩子。他拿着船票走了过去，船工在跳板底下伸手把他扶了上去。\n也有人把票收进了袖子里，说想等天亮再决定。监察人在册子上为他留了一行空。\n监察人：“天亮了再来。这一行给你留着。”\n"
+                        : "The people who were held come out from every corner of the pass and form a line. The first to reach the tables is a man in old clothes, no blue cloth on his sleeve. He finds his own ticket and turns it over, and over again, then stands between the two tables, not knowing which way to go.\nYou walk over and stand beside him.\nYou say: \"The ticket's yours. If you want a ship, or want to stay ashore, tell the supervisor here. If you haven't decided, just keep the ticket somewhere safe.\"\nHe looks toward the dock. On the gangplank a woman stands with a child in her arms. He walks over with his ticket, and a sailor at the foot of the gangplank reaches out and helps him up.\nOne man tucks his ticket into his sleeve and says he would rather decide in the morning. The supervisor leaves a line blank in the book for him.\nSupervisor: \"Come back at first light. This line is yours.\"\n")) + luJun;
             }
             if (session.Departure.Route == M13ApproachRoute.RouteBBellTowerAssault)
             {
@@ -505,6 +493,49 @@ namespace Rpg.Runtime
             return zh
                 ? "船队出了运渠。镜湾的接纳点亮着灯，人一批一批下船，在登记桌前报出自己的名字。"
                 : "The boats clear the canal. The lamps are lit at Jingwan's shelter, and people come ashore in batches and give their names at the registry table.";
+        }
+
+        private string FormatRouteALuJun(bool zh, bool yiLei, bool luJunAtPass)
+        {
+            if (luJunAtPass)
+            {
+                string balcony = zh
+                    ? "钟楼的栏杆边，陆钧站在高处，看着人们一个一个拿回船票。"
+                    : "By the bell-tower railing, Lu Jun stands above the square watching people take back their tickets one by one.";
+                string custodianZh = yiLei ? "伊蕾" : "有权的监察方";
+                string custodianEn = yiLei ? "Yi Lei" : "the authorized supervisory body";
+                switch (session.LuJunDisposition)
+                {
+                    case M14LuJunDisposition.RelievedOfCommand:
+                        return balcony + (zh
+                            ? "下午他从钟楼下来，接受解除指挥，由" + custodianZh + "按核实的责任办理交接。"
+                            : " In the afternoon he comes down from the tower to be relieved of command, with " + custodianEn + " handling the handover according to the verified responsibility.");
+                    case M14LuJunDisposition.Detained:
+                        return balcony + (zh
+                            ? "下午他从钟楼下来，依法接受拘押，由" + custodianZh + "办理交接。"
+                            : " In the afternoon he comes down from the tower to be detained under law, with " + custodianEn + " handling the custody transfer.");
+                    case M14LuJunDisposition.WithdrewWithVolunteers:
+                        return balcony + (zh
+                            ? "下午他从钟楼下来，朝自愿留下的人点了点头，只带着本人愿意跟随他的人从另一道门退出关城。"
+                            : " In the afternoon he comes down from the tower, nods to those who chose to stay, and withdraws through the other gate only with those who freely choose to follow him.");
+                    default:
+                        return string.Empty;
+                }
+            }
+            switch (session.LuJunDisposition)
+            {
+                case M14LuJunDisposition.RelievedOfCommand:
+                    return zh ? "对陆钧的处置是解除指挥，由有权的监察方按核实的责任办理交接。"
+                              : "The decision is to relieve Lu Jun of command. The authorized supervisory body must handle the handover according to the verified responsibility.";
+                case M14LuJunDisposition.Detained:
+                    return zh ? "对陆钧的处置是依法拘押，交接由有权的监察方办理。"
+                              : "The decision is to detain Lu Jun under law. The authorized supervisory body must handle the custody transfer.";
+                case M14LuJunDisposition.WithdrewWithVolunteers:
+                    return zh ? "对陆钧的处置是退出关城。只有本人愿意跟随他的人，才可以随他离开。"
+                              : "The decision is for Lu Jun to withdraw from the pass. Only those who freely choose to follow him may leave with him.";
+                default:
+                    return string.Empty;
+            }
         }
 
         // What getting through cost on this route.
