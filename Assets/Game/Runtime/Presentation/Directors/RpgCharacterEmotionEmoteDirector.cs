@@ -63,6 +63,12 @@ namespace Rpg.Runtime
         /// <summary>The live host, if one exists; never creates one (for clear paths).</summary>
         public static RpgCharacterEmotionEmoteDirector Existing => _instance;
 
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStaticState()
+        {
+            _instance = null;
+        }
+
         public static RpgCharacterEmotionEmoteDirector Instance
         {
             get
@@ -141,8 +147,8 @@ namespace Rpg.Runtime
             _followTarget = null;
             _worldCamera = null;
             _normalizedAnchor = new Vector2(
-                Mathf.Clamp01(SanitizeFinite(normalizedViewportPos.x, 0.5f)),
-                Mathf.Clamp01(SanitizeFinite(normalizedViewportPos.y, 0.6f)));
+                Mathf.Clamp01(RpgPresentationMath.SanitizeFinite(normalizedViewportPos.x, 0.5f)),
+                Mathf.Clamp01(RpgPresentationMath.SanitizeFinite(normalizedViewportPos.y, 0.6f)));
             StartEmote(kind, durationSeconds);
         }
 
@@ -160,9 +166,9 @@ namespace Rpg.Runtime
             _worldCamera = worldCamera;
             _hasWorldTarget = target != null && worldCamera != null;
             _worldOffset = new Vector3(
-                SanitizeFinite(worldOffset.x, 0f),
-                SanitizeFinite(worldOffset.y, 1.35f),
-                SanitizeFinite(worldOffset.z, 0f));
+                RpgPresentationMath.SanitizeFinite(worldOffset.x, 0f),
+                RpgPresentationMath.SanitizeFinite(worldOffset.y, 1.35f),
+                RpgPresentationMath.SanitizeFinite(worldOffset.z, 0f));
             _normalizedAnchor = new Vector2(0.5f, 0.6f);
             StartEmote(kind, durationSeconds);
         }
@@ -207,7 +213,7 @@ namespace Rpg.Runtime
                 return;
             }
 
-            float dt = Mathf.Clamp(SanitizeFinite(deltaTime, 0f), 0f, 0.25f);
+            float dt = Mathf.Clamp(RpgPresentationMath.SanitizeFinite(deltaTime, 0f), 0f, 0.25f);
             _elapsed += dt;
 
             if (_elapsed >= _duration)
@@ -224,10 +230,10 @@ namespace Rpg.Runtime
             float viewportWidth,
             float viewportHeight)
         {
-            float safeW = Mathf.Max(64f, SanitizeFinite(viewportWidth, 320f));
-            float safeH = Mathf.Max(64f, SanitizeFinite(viewportHeight, 180f));
-            float nx = Mathf.Clamp01(SanitizeFinite(normalizedPos.x, 0.5f));
-            float ny = Mathf.Clamp01(SanitizeFinite(normalizedPos.y, 0.6f));
+            float safeW = Mathf.Max(64f, RpgPresentationMath.SanitizeFinite(viewportWidth, 320f));
+            float safeH = Mathf.Max(64f, RpgPresentationMath.SanitizeFinite(viewportHeight, 180f));
+            float nx = Mathf.Clamp01(RpgPresentationMath.SanitizeFinite(normalizedPos.x, 0.5f));
+            float ny = Mathf.Clamp01(RpgPresentationMath.SanitizeFinite(normalizedPos.y, 0.6f));
 
             float marginX = Mathf.Min(EdgeMarginPx, safeW * 0.25f);
             float marginY = Mathf.Min(EdgeMarginPx, safeH * 0.25f);
@@ -245,7 +251,7 @@ namespace Rpg.Runtime
 
             if (_canvasRoot != null)
             {
-                DestroySafe(_canvasRoot);
+                RpgPresentationMath.DestroySafe(_canvasRoot);
                 _canvasRoot = null;
                 _canvas = null;
                 _canvasGroup = null;
@@ -255,7 +261,7 @@ namespace Rpg.Runtime
 
             foreach (KeyValuePair<CharacterEmoteKind, Texture2D> pair in _emoteTextures)
             {
-                DestroySafe(pair.Value);
+                RpgPresentationMath.DestroySafe(pair.Value);
             }
 
             _emoteTextures.Clear();
@@ -263,7 +269,7 @@ namespace Rpg.Runtime
 
         private void StartEmote(CharacterEmoteKind kind, float durationSeconds)
         {
-            _duration = Mathf.Clamp(SanitizeFinite(durationSeconds, DefaultDuration), 0.5f, 5.0f);
+            _duration = Mathf.Clamp(RpgPresentationMath.SanitizeFinite(durationSeconds, DefaultDuration), 0.5f, 5.0f);
             _elapsed = 0f;
             _currentScale = 0.01f;
             _isShowing = true;
@@ -485,28 +491,6 @@ namespace Rpg.Runtime
             tex.SetPixels(pixels);
             tex.Apply(false, false);
             return tex;
-        }
-
-        private static float SanitizeFinite(float value, float fallback)
-        {
-            return float.IsNaN(value) || float.IsInfinity(value) ? fallback : value;
-        }
-
-        private static void DestroySafe(UnityEngine.Object obj)
-        {
-            if (obj == null)
-            {
-                return;
-            }
-
-            if (Application.isPlaying)
-            {
-                UnityEngine.Object.Destroy(obj);
-            }
-            else
-            {
-                UnityEngine.Object.DestroyImmediate(obj);
-            }
         }
     }
 }

@@ -79,7 +79,7 @@ namespace Rpg.Tests.Editor
             Assert.That(view.Dialogue.text.Split('\n').Length, Is.EqualTo(4));
             // Capture the real 960x540 runtime UGUI canvas, not a synthetic
             // text-only mock. The report and action row must remain legible.
-            EchoWellSmokeHost.CaptureStoryCanvas(canvas, "m03-miner-informant-rollcall-zh");
+            RpgFrameCapture.CaptureStoryCanvas(canvas, "m03-miner-informant-rollcall-zh");
 
             view.InformantButton.onClick.Invoke();
             Assert.That(view.InformantVisited, Is.True);
@@ -91,7 +91,7 @@ namespace Rpg.Tests.Editor
             Assert.That(view.StageIcon.sprite, Is.SameAs(manifest.M03TidalChartOpen));
             Assert.That(System.Array.Exists(canvas.GetComponentsInChildren<UnityEngine.UI.Text>(),
                 label => label.text == "破帐篷 · 矿区线人"), Is.True);
-            EchoWellSmokeHost.CaptureStoryCanvas(canvas, "m03-miner-informant-report-zh");
+            RpgFrameCapture.CaptureStoryCanvas(canvas, "m03-miner-informant-report-zh");
 
             RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
             Assert.That(view.Dialogue.text, Does.Contain("only shows at low tide"));
@@ -99,14 +99,14 @@ namespace Rpg.Tests.Editor
                 Does.Contain("Return to the roll call"));
             Assert.That(System.Array.Exists(canvas.GetComponentsInChildren<UnityEngine.UI.Text>(),
                 label => label.text == "RAGGED TENT · MINE INFORMANT"), Is.True);
-            EchoWellSmokeHost.CaptureStoryCanvas(canvas, "m03-miner-informant-report-en");
+            RpgFrameCapture.CaptureStoryCanvas(canvas, "m03-miner-informant-report-en");
 
             view.AdvanceButton.onClick.Invoke();
             Assert.That(view.RollCallBeat, Is.Zero);
             Assert.That(view.Encounter.Voyage, Is.Null);
             Assert.That(view.Dialogue.text, Does.Contain("Mind how you go"));
             Assert.That(view.StageIcon.sprite, Is.SameAs(manifest.M03CampCoals));
-            EchoWellSmokeHost.CaptureStoryCanvas(canvas, "m03-miner-informant-return-en");
+            RpgFrameCapture.CaptureStoryCanvas(canvas, "m03-miner-informant-return-en");
             for (int beat = 0; beat < 4; beat++)
                 view.AdvanceButton.onClick.Invoke();
             Assert.That(view.Encounter.Stage, Is.EqualTo(M03LuJunStage.ChoosingOpening));
@@ -268,7 +268,7 @@ namespace Rpg.Tests.Editor
                         Is.GreaterThanOrEqualTo(paperBottom + 8f),
                         "Confession answers must stay inside the gold card frame in " + language);
                 }
-                EchoWellSmokeHost.CaptureStoryCanvas(canvas,
+                RpgFrameCapture.CaptureStoryCanvas(canvas,
                     language == RpgUiLocalization.Chinese ? "m03-confession-card-roomy-zh" : "m03-confession-card-roomy-en");
             }
             view.GetChoiceButton(1).onClick.Invoke();
@@ -452,34 +452,50 @@ namespace Rpg.Tests.Editor
             RectTransform body = view.Dialogue.rectTransform;
             Vector2 originalPosition = body.anchoredPosition, originalSize = body.sizeDelta;
             Assert.That(view.Dialogue.fontSize, Is.EqualTo(18));
-            EchoWellSmokeHost.CaptureOverlayCanvasAt(canvas,
+            RpgFrameCapture.CaptureOverlayCanvasAt(canvas,
                 "m03-roll-call-320x800-original-" + language, 320, 800);
 
             view.LayoutForViewportAspect(320f / 800f);
             view.Pager.RevealPage();
             Assert.That(view.Dialogue.fontSize, Is.EqualTo(24));
             Assert.That(view.Dialogue.resizeTextMaxSize, Is.EqualTo(24));
+            Assert.That(view.Pager.ReserveNextControlFooter, Is.True);
+            var printed = view.Pager.PageText.rectTransform;
+            Assert.That(printed.rect.height, Is.EqualTo(body.rect.height - 32f).Within(0.01f));
             Assert.That(view.Dialogue.text, Is.EqualTo(source));
             Assert.That(body.anchoredPosition, Is.EqualTo(originalPosition));
             Assert.That(body.sizeDelta, Is.EqualTo(originalSize));
             Assert.That(view.RollCallBeat, Is.Zero);
             Assert.That(view.Encounter.Stage, Is.EqualTo(M03LuJunStage.VisitingVeterans));
-            EchoWellSmokeHost.CaptureOverlayCanvasAt(canvas,
+            RpgFrameCapture.CaptureOverlayCanvasAt(canvas,
                 "m03-roll-call-320x800-readable-" + language, 320, 800);
             Assert.That(view.Pager.CurrentPage, Is.Not.Empty);
-
+            int exercisedFooters = 0;
+            void CheckVisibleFooter(RpgDialoguePager pager)
+            {
+                if (!pager.NextButton.gameObject.activeInHierarchy)
+                    return;
+                var next = (RectTransform)pager.NextButton.transform;
+                Assert.That(next.parent, Is.SameAs(printed.parent));
+                Assert.That(next.anchorMin, Is.EqualTo(printed.anchorMin));
+                Assert.That(next.anchoredPosition.y + next.rect.height * (1f - next.pivot.y),
+                    Is.LessThan(printed.anchoredPosition.y - printed.rect.height * printed.pivot.y),
+                    "The actual portrait page button must not overlap the printed body.");
+                exercisedFooters++;
+            }
             for (int beat = 0; beat < 4; beat++)
             {
-                RevealThroughLastCampPage(view.Pager);
+                RevealThroughLastCampPage(view.Pager, CheckVisibleFooter);
                 Assert.That(view.AdvanceButton.gameObject.activeInHierarchy, Is.True);
                 view.AdvanceButton.onClick.Invoke();
             }
+            Assert.That(exercisedFooters, Is.GreaterThan(0), "At least one live footer must be tested in " + language);
             Assert.That(view.Encounter.Stage, Is.EqualTo(M03LuJunStage.ChoosingOpening));
             RevealThroughLastCampPage(view.Pager);
             AssertPortraitChoiceTargets(3);
             Assert.That(view.AdvanceButton.gameObject.activeInHierarchy, Is.False);
             Assert.That(view.InformantButton.gameObject.activeInHierarchy, Is.False);
-            EchoWellSmokeHost.CaptureOverlayCanvasAt(canvas,
+            RpgFrameCapture.CaptureOverlayCanvasAt(canvas,
                 "m03-roll-call-320x800-choices-" + language, 320, 800);
 
             string lastSource = view.Dialogue.text;
@@ -525,9 +541,10 @@ namespace Rpg.Tests.Editor
                     }
                 }
             }
-            EchoWellSmokeHost.CaptureOverlayCanvasAt(canvas,
+            RpgFrameCapture.CaptureOverlayCanvasAt(canvas,
                 "m03-roll-call-320x800-voyage-choices-" + language, 320, 800);
             view.LayoutForViewportAspect(16f / 9f);
+            Assert.That(view.Pager.ReserveNextControlFooter, Is.False);
             for (int i = 2; i <= 3; i++)
                 Assert.That(view.GetChoiceButton(i).GetComponentInChildren<UnityEngine.UI.Text>().text,
                     Is.EqualTo(M03LuJunCopy.Choices(view.Encounter, chinese)[i]));
@@ -562,14 +579,17 @@ namespace Rpg.Tests.Editor
             }
         }
 
-        private static void RevealThroughLastCampPage(RpgDialoguePager pager)
+        private static void RevealThroughLastCampPage(RpgDialoguePager pager,
+            System.Action<RpgDialoguePager> inspectPage = null)
         {
             int remaining = pager.PageCount + 1;
             pager.RevealPage();
+            inspectPage?.Invoke(pager);
             while (pager.HasMorePages && remaining-- > 0)
             {
                 pager.Continue();
                 pager.RevealPage();
+                inspectPage?.Invoke(pager);
             }
             Assert.That(pager.HasMorePages, Is.False);
         }

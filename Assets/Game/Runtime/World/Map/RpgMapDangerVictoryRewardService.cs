@@ -95,6 +95,12 @@ namespace Rpg.Runtime
 
         [ThreadStatic] private static bool _settlementInProgress;
 
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStaticState()
+        {
+            _settlementInProgress = false;
+        }
+
         public static string FirstClearKey(string markerId) =>
             FirstClearKeyPrefix + (markerId ?? string.Empty);
 

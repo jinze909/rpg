@@ -64,7 +64,7 @@ namespace Rpg.Runtime
             _selectedDestination = _bootstrapper.Driver.Facade.CurrentMapId == RpgWorldMapId.MineCamp
                 ? RpgWorldMapId.EchoWell
                 : RpgWorldMapId.MineCamp;
-            _font = ResolveUiFont();
+            _font = RpgUiLocalization.ResolveUiTextFontOrBuiltin();
 
             _rootObject = new GameObject("MapTravelItineraryHudPanel", typeof(RectTransform), typeof(Canvas));
             if (parent != null)
@@ -403,7 +403,7 @@ namespace Rpg.Runtime
             _visible = false;
             ClearRows();
             _destinationButtons.Clear();
-            DestroySafe(_rootObject);
+            RpgPresentationMath.DestroySafe(_rootObject);
         }
 
         private bool CanClick(Button button)
@@ -620,7 +620,7 @@ namespace Rpg.Runtime
                 if (row != null)
                 {
                     row.SetActive(false);
-                    DestroySafe(row);
+                    RpgPresentationMath.DestroySafe(row);
                 }
             }
 
@@ -708,41 +708,6 @@ namespace Rpg.Runtime
                 Color.white);
             txt.text = label;
             return btn;
-        }
-
-        private static Font ResolveUiFont()
-        {
-            // Match the pinned font used by the Chinese world and supply HUDs.
-            Font font = Resources.Load<Font>("Fonts/RpgCjk");
-            if (font != null)
-            {
-                return font;
-            }
-
-            font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            if (font == null)
-            {
-                font = Resources.GetBuiltinResource<Font>("Arial.ttf");
-            }
-
-            return font;
-        }
-
-        private static void DestroySafe(UnityEngine.Object obj)
-        {
-            if (obj == null)
-            {
-                return;
-            }
-
-            if (Application.isPlaying)
-            {
-                UnityEngine.Object.Destroy(obj);
-            }
-            else
-            {
-                UnityEngine.Object.DestroyImmediate(obj);
-            }
         }
     }
 }

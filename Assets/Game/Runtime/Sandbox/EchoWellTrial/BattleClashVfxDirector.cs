@@ -35,6 +35,7 @@ namespace Rpg.Runtime
     /// S00 story framing without intercepting input, altering ORK combat math, or
     /// fabricating enemy intents. Command button pulsing is strictly gated on an
     /// explicit ORK-verified intent (null by default -> no guessed recommendation pulse).
+    /// The host exists only after the trial calls <see cref="EnsureInstance"/>.
     /// </summary>
     public sealed class BattleClashVfxDirector : MonoBehaviour
     {
@@ -90,10 +91,16 @@ namespace Rpg.Runtime
         private static bool IsFinite(Vector2 value) =>
             IsFinite(value.x) && IsFinite(value.y);
 
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-        private static void EnsureDirector()
+        /// <summary>
+        /// Creates the director host on demand. Only the Echo Well trial calls
+        /// this, when it registers its own ORK encounter in
+        /// <see cref="EchoWellBattlePresentationScope"/>; a session that never
+        /// starts that encounter (including the mainline Title and S00 flow)
+        /// never creates the host or runs its per-frame update.
+        /// </summary>
+        internal static void EnsureInstance()
         {
-            if (!Application.isPlaying || instance != null)
+            if (instance != null || !RpgLazyEffectHost.CanCreate)
                 return;
             var go = new GameObject("BattleClashVfxDirector");
             DontDestroyOnLoad(go);
@@ -144,20 +151,14 @@ namespace Rpg.Runtime
         {
             switch (mode)
             {
-                case BattleContextMode.WhitewaterSolo:
-                    return zh
-                        ? "白水渡桥头 · 你独守渡口（沈砾攥紧缆索中）"
-                        : "WHITEWATER BRIDGEHEAD · SOLO HOLD (SHEN LI ON CABLE)";
-                case BattleContextMode.WhitewaterBridgehead:
-                    return zh
-                        ? "白水渡桥头 · 顶住持矛小队至第三声钟响"
-                        : "WHITEWATER BRIDGEHEAD · HOLD UNTIL THE THIRD BELL";
                 case BattleContextMode.EchoWellParty:
                     return zh
                         ? "钟岭声井 · 声学协同救援"
                         : "ECHO WELL · ACOUSTIC RESCUE FORMATION";
+                case BattleContextMode.WhitewaterSolo:
+                case BattleContextMode.WhitewaterBridgehead:
                 case BattleContextMode.Generic:
-                    // Neutral: no story framing is claimed for an unregistered battle.
+                    // Neutral: retired Whitewater framing and unregistered battles claim no subtitle.
                     return string.Empty;
                 default:
                     throw new ArgumentOutOfRangeException(nameof(mode));
@@ -180,7 +181,7 @@ namespace Rpg.Runtime
             }
         }
 
-        public static (Vector2 offset, float flashAlpha) EvaluateCardRecoil(
+        public static (Vector2 offset, float flash) EvaluateCardRecoil(
             float normalizedTime, Vector2 impulse)
         {
             if (!IsFinite(normalizedTime) || !IsFinite(impulse))
@@ -523,7 +524,7 @@ namespace Rpg.Runtime
 
                 if (fx.Elapsed >= fx.Duration)
                 {
-                    DestroySafe(fx.Root);
+                    RpgPresentationMath.DestroySafe(fx.Root);
                     effects.RemoveAt(i);
                 }
             }
@@ -624,19 +625,12 @@ namespace Rpg.Runtime
             recoils.Clear();
         }
 
-        private static void DestroySafe(UnityEngine.Object obj)
-        {
-            if (obj == null) return;
-            if (Application.isPlaying) Destroy(obj);
-            else DestroyImmediate(obj);
-        }
-
         private void OnDestroy()
         {
             RestorePulsedButton();
             RestoreAllRecoils();
             for (int i = 0; i < effects.Count; i++)
-                DestroySafe(effects[i]?.Root);
+                RpgPresentationMath.DestroySafe(effects[i]?.Root);
             effects.Clear();
             RpgUiTheme.SafeDestroyCanvas(canvasObject);
             if (instance == this)

@@ -22,7 +22,6 @@ namespace Rpg.Runtime
         private readonly M03LuJunEncounter encounter;
         private readonly GameObject canvasObject;
         private readonly RectTransform authoredView;
-        private readonly Font latinFont;
         private readonly RpgPixelArtManifest artManifest;
         private readonly Image stageIcon;
         private readonly Text heading;
@@ -97,7 +96,6 @@ namespace Rpg.Runtime
             encounter = new M03LuJunEncounter(evidence, officialRegistrationEffective);
             encounter.Begin();
             this.onFinished = onFinished;
-            latinFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             artManifest = RpgPixelArtManifest.LoadDefault();
             OnLocation = onLocation;
             canvasObject = RpgUiTheme.CreateOverlayCanvas(
@@ -194,6 +192,7 @@ namespace Rpg.Runtime
                 // Each spoken line gets its own page so the nameplate and
                 // portrait follow whoever is talking.
                 pager.SpeakerPages = true;
+                pager.ReserveNextControlFooter = onLocationBodySize == OnLocationPortraitBodySize;
                 pager.HoldChoices(choices);
                 pager.HoldChoices(advance, informantButton);
             }
@@ -256,7 +255,12 @@ namespace Rpg.Runtime
             dialogue.fontSize = dialogue.resizeTextMaxSize = bodySize;
             // The active pager reflows from its reading anchor; the choices stay gated.
             if (pager != null)
+            {
+                // In portrait the larger type must never run under the Next
+                // control. Preserve the original canvas and desktop layout.
+                pager.ReserveNextControlFooter = bodySize == OnLocationPortraitBodySize;
                 Refresh();
+            }
         }
 
         public void Refresh()
@@ -270,7 +274,7 @@ namespace Rpg.Runtime
             if (stageIcon != null)
                 RpgStoryArtResolver.ApplyPixelSprite(stageIcon, ResolveStageSprite());
             bool chinese = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
-            Font font = RpgUiLocalization.PresentationFont(latinFont);
+            Font font = RpgUiLocalization.ResolveUiTextFont();
             heading.font = dialogue.font = advanceLabel.font = informantLabel.font = font;
             heading.text = showingInformant
                 ? (chinese ? "破帐篷 · 矿区线人" : "RAGGED TENT · MINE INFORMANT")

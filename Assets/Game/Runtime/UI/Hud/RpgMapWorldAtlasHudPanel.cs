@@ -556,7 +556,7 @@ namespace Rpg.Runtime
                 if (row != null)
                 {
                     row.SetActive(false);
-                    DestroySafe(row);
+                    RpgPresentationMath.DestroySafe(row);
                 }
             }
 
@@ -578,7 +578,7 @@ namespace Rpg.Runtime
             _campRestFeedbackPending = false;
             if (_restEffect != null)
                 _restEffect.DestroyWorldOwned();
-            DestroySafe(_rootObject);
+            RpgPresentationMath.DestroySafe(_rootObject);
         }
 
         private static GameObject CreateBox(
@@ -679,7 +679,7 @@ namespace Rpg.Runtime
             // Atlas copy is currently authored in Chinese regardless of the
             // story locale. Use the existing pinned OFL CJK font, not the
             // Latin-only built-in font that produced blank labels in CI.
-            Font font = Resources.Load<Font>("Fonts/RpgCjk");
+            Font font = Resources.Load<Font>(RpgUiLocalization.CjkFontPath);
             if (font == null || !font.HasCharacter('图') || !font.HasCharacter('战') ||
                 !font.HasCharacter('营'))
             {
@@ -687,23 +687,6 @@ namespace Rpg.Runtime
             }
 
             return font;
-        }
-
-        private static void DestroySafe(UnityEngine.Object obj)
-        {
-            if (obj == null)
-            {
-                return;
-            }
-
-            if (Application.isPlaying)
-            {
-                UnityEngine.Object.Destroy(obj);
-            }
-            else
-            {
-                UnityEngine.Object.DestroyImmediate(obj);
-            }
         }
     }
 }

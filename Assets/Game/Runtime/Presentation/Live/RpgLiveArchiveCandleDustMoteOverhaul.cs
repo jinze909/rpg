@@ -67,6 +67,11 @@ namespace Rpg.Runtime
                 return s_instance;
             }
 
+            if (!RpgLazyEffectHost.CanCreate)
+            {
+                return null;
+            }
+
             var host = new GameObject("RpgLiveArchiveCandleDustMoteOverhaul");
             DontDestroyOnLoad(host);
             s_instance = host.AddComponent<RpgLiveArchiveCandleDustMoteOverhaul>();
@@ -75,7 +80,11 @@ namespace Rpg.Runtime
 
         public static void ActivateGlobal(Vector3 candleTipWorld)
         {
-            EnsureLiveInstance().ActivateArchiveCandle(candleTipWorld);
+            var instance = EnsureLiveInstance();
+            if (instance != null)
+            {
+                instance.ActivateArchiveCandle(candleTipWorld);
+            }
         }
 
         private void Awake()
@@ -145,7 +154,7 @@ namespace Rpg.Runtime
                     return;
                 }
 
-                _candleTipWorld = SnapToPixelGrid(_candleAnchor.position);
+                _candleTipWorld = RpgPresentationMath.SnapToPixelGrid(_candleAnchor.position);
             }
 
             if (deltaTime > 0f)
@@ -165,19 +174,6 @@ namespace Rpg.Runtime
             SetRenderersEnabled(false);
         }
 
-        public static float SnapScalar(float value)
-        {
-            return Mathf.Round(value * PixelsPerUnit) / PixelsPerUnit;
-        }
-
-        public static Vector3 SnapToPixelGrid(Vector3 position)
-        {
-            return new Vector3(
-                SnapScalar(position.x),
-                SnapScalar(position.y),
-                position.z);
-        }
-
         public static void ReleaseCachedSprites()
         {
             DestroyObjectSafe(ref s_flameSprite);
@@ -192,7 +188,7 @@ namespace Rpg.Runtime
         {
             EnsureVisuals();
 
-            _candleTipWorld = SnapToPixelGrid(candleTipWorld);
+            _candleTipWorld = RpgPresentationMath.SnapToPixelGrid(candleTipWorld);
             _candleTimeSeconds = 0f;
             _isCandleActive = true;
 
@@ -306,7 +302,7 @@ namespace Rpg.Runtime
                     float cycle = Mathf.Repeat((timeSeconds * (0.42f + (0.09f * i))) + (i * 0.20f), 1f);
                     float swayX = (Mathf.Sin((cycle * Mathf.PI * 2f) + (i * 1.3f)) * 0.25f) + ((i - 2) * 0.125f);
                     float liftY = 0.125f + (cycle * 0.8125f);
-                    renderer.transform.position = SnapToPixelGrid(new Vector3(
+                    renderer.transform.position = RpgPresentationMath.SnapToPixelGrid(new Vector3(
                         _candleTipWorld.x + swayX,
                         _candleTipWorld.y + liftY,
                         _candleTipWorld.z));

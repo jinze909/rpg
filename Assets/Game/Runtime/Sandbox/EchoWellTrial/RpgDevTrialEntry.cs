@@ -1,5 +1,7 @@
 using System;
+using System.Globalization;
 using GamingIsLove.Makinom;
+using GamingIsLove.ORKFramework;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -73,13 +75,13 @@ namespace Rpg.Runtime
         }
 
         // The title shows a type-neutral return summary line; only developer
-        // sessions supply the trial's last exit. Players never reach the trial,
-        // so their title line stays exactly as before: empty.
+        // sessions supply the trial's last exit and rescue progress. Players
+        // never reach the trial, so their title line stays empty.
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         private static void RegisterReturnSummary()
         {
             if (DevTrialEntryEnabled)
-                RpgTitleEntrance.ReturnSummarySource = BuildReturnSummary;
+                RpgTitleEntrance.ReturnSummarySource = BuildTitleReport;
         }
 
         // Developer / CI entry into the EchoWell role encounter (the former
@@ -135,6 +137,52 @@ namespace Rpg.Runtime
                 return string.Empty;
             return FormatReturnSummary(LastReturnOutcome, LastReturnOutcomeRecorded,
                 LastReturnCartKitRecovered, LastReturnSafeRouteMarked, LastReturnBeastContacts);
+        }
+
+        // The full title report: last exit summary, then (only once the
+        // trial's ORK rescue quest is finished) the rescue reward and the
+        // three rescuers' banked ORK experience, one line each.
+        public static string BuildTitleReport()
+        {
+            if (Variables == null)
+                return string.Empty;
+            string report = BuildReturnSummary();
+            if (!EchoWellOrkParty.RescueSettled)
+                return report;
+            report += (report.Length > 0 ? "\n" : "") +
+                string.Format(RpgUiLocalization.Get("entry.rescue_experience"),
+                    EchoWellOrkParty.RescueExperience);
+            // Read the banked progress from the actual ORK player group.
+            // The report may outlive a replay or scene transition: never
+            // invent a duplicate UI experience balance.
+            string rescuerExperience = ReadRescuerExperience();
+            if (rescuerExperience.Length > 0)
+                report += "\n" + rescuerExperience;
+            return report;
+        }
+
+        private static string ReadRescuerExperience()
+        {
+            if (!ORK.Initialized || ORK.Game?.PlayerHandler == null)
+                return string.Empty;
+            Group group = ORK.Game.PlayerHandler.GetGroup(0);
+            var members = group?.GetGroup();
+            if (members == null || members.Count != 3)
+                return string.Empty;
+
+            var amount = new string[members.Count];
+            for (int i = 0; i < members.Count; i++)
+            {
+                if (members[i] == null)
+                    return string.Empty;
+                amount[i] = members[i].Status[OrkPartyBridge.ExperienceStatus].GetValue()
+                    .ToString("0.##", CultureInfo.InvariantCulture);
+            }
+            // "Rescuer" is already authored in the single saved EN/zh UI
+            // StringTables. Numbers come directly from ORK, not an extra
+            // wallet, Makinom flag, or PlayerPrefs shadow-save.
+            return RpgUiLocalization.Get("battle.rescuer") +
+                " 1-3: " + string.Join(" / ", amount);
         }
 
         // Without any recorded exit (every player session) the line is empty

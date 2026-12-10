@@ -20,7 +20,6 @@ namespace Rpg.Runtime
         private readonly M00RollCallSequence sequence;
         private readonly GameObject canvasObject;
         private readonly RectTransform authoredView;
-        private readonly Font englishFont;
         private readonly RpgPixelArtManifest artManifest;
         private readonly Image stageIcon;
         private readonly Text title;
@@ -58,7 +57,6 @@ namespace Rpg.Runtime
 
             this.sequence = sequence;
             this.onContinue = onContinue;
-            englishFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             artManifest = RpgPixelArtManifest.LoadDefault();
 
             canvasObject = RpgUiTheme.CreateOverlayCanvas(
@@ -156,7 +154,7 @@ namespace Rpg.Runtime
             // Use the pinned CJK font for Chinese and restore the real Latin
             // font on EN, rather than passing a previously selected CJK font
             // back as the English fallback on the next locale change.
-            Font font = RpgUiLocalization.PresentationFont(englishFont);
+            Font font = RpgUiLocalization.ResolveUiTextFont();
             title.font = font;
             speaker.font = font;
             guidance.font = font;

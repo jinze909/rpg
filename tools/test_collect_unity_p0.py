@@ -589,18 +589,20 @@ class EchoWellAcceptanceContractTests(unittest.TestCase):
             )
             self.assertNotIn(full_name, expected_tests_for("verify", True, source_root))
 
-    def test_paused_leader_animation_test_is_required_in_echo_well_verify(self):
+    def test_paused_leader_animation_test_is_required_in_verify(self):
         with tempfile.TemporaryDirectory() as root:
             source_root = Path(root)
-            companion_file = source_root / "Assets/Game/Tests/Editor/EchoWellCompanionActionTests.cs"
-            companion_file.parent.mkdir(parents=True)
+            animation_file = source_root / "Assets/Game/Tests/Editor/RpgPlayerVisualAnimationTests.cs"
+            animation_file.parent.mkdir(parents=True)
             method_name = "LeaderActionAndHitFeedbackExpireDuringPausedOrkClock"
-            companion_file.write_text(
+            animation_file.write_text(
                 f"[UnityTest] public IEnumerator {method_name}() {{ yield break; }}",
                 encoding="utf-8",
             )
-            full_name = f"Rpg.Tests.Editor.EchoWellCompanionActionTests.{method_name}"
+            full_name = f"Rpg.Tests.Editor.RpgPlayerVisualAnimationTests.{method_name}"
             self.assertIn(full_name, expected_tests_for("verify", True, source_root))
+            # A general (non-trial) test stays required without the trial scene.
+            self.assertIn(full_name, expected_tests_for("verify", False, source_root))
             self.assertNotIn(full_name, expected_tests_for("prepare", True, source_root))
 
     def test_real_carried_bell_knockback_is_an_exact_candidate_unitytest(self):
@@ -660,14 +662,14 @@ class EchoWellAcceptanceContractTests(unittest.TestCase):
     def test_title_gamepad_regression_uses_accurate_collector_name(self):
         with tempfile.TemporaryDirectory() as root:
             source_root = Path(root)
-            case_file = source_root / "Assets/Game/Tests/Editor/EchoWellOrkBattleTests.cs"
+            case_file = source_root / "Assets/Game/Tests/Editor/RpgTitleGamepadEntryTests.cs"
             case_file.parent.mkdir(parents=True)
             method = "GamepadSubmitOnTitleDoesNotEnterTrialOrChangeFormation"
             case_file.write_text(
-                "[UnityTest, Order(32)] public IEnumerator " + method +
+                "[UnityTest] public IEnumerator " + method +
                 "() { yield break; }", encoding="utf-8",
             )
-            name = "Rpg.Tests.Editor.EchoWellOrkBattleTests." + method
+            name = "Rpg.Tests.Editor.RpgTitleGamepadEntryTests." + method
             expected = expected_tests_for("verify", True, source_root)
             self.assertIn(name, expected)
             self.assertNotIn(
@@ -798,16 +800,16 @@ class Urp2DAcceptanceContractTests(unittest.TestCase):
             # Newly declared M9 Play Mode tests must be required by the
             # same-SHA collector; 15/15 Unity success cannot be rejected by
             # an outdated expected-test registry.
-            localized_file.write_text(
-                localized_file.read_text(encoding="utf-8") +
-                "\n[UnityTest] public IEnumerator "
+            language_file = source_root / "Assets/Game/Tests/Editor/RpgUiLocalizationTests.cs"
+            language_file.write_text(
+                "[UnityTest] public IEnumerator "
                 "PlayerLanguageChoiceSurvivesFreshPlayAndUpdatesEntryUi()"
                 " { yield break; }", encoding="utf-8"
             )
             expected = expected_tests_for("verify", True, source_root=source_root)
             self.assertEqual(len(expected), 15)
             self.assertIn(
-                "Rpg.Tests.Editor.EchoWellTrialTests.PlayerLanguageChoiceSurvivesFreshPlayAndUpdatesEntryUi",
+                "Rpg.Tests.Editor.RpgUiLocalizationTests.PlayerLanguageChoiceSurvivesFreshPlayAndUpdatesEntryUi",
                 expected,
             )
             self.assertEqual(expected_tests_for("prepare", True, source_root=source_root), prepare_tests)

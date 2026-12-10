@@ -69,6 +69,12 @@ namespace Rpg.Runtime
         public string CurrentLabelText => _actionText != null ? _actionText.text : string.Empty;
         public int CachedTextureCount => _iconTextures.Count;
 
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStaticState()
+        {
+            _instance = null;
+        }
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void EnsureRuntimeInstance()
         {
@@ -135,7 +141,7 @@ namespace Rpg.Runtime
             _currentKind = kind;
             _roleIntent = roleIntent;
             _customActionLabel = string.IsNullOrWhiteSpace(customLabel) ? string.Empty : customLabel.Trim();
-            _totalDuration = Mathf.Clamp(SanitizeFinite(durationSeconds, DefaultDuration), 0.45f, 4.0f);
+            _totalDuration = Mathf.Clamp(RpgPresentationMath.SanitizeFinite(durationSeconds, DefaultDuration), 0.45f, 4.0f);
             _elapsed = 0f;
             _pollTimer = ContextPollInterval;
             _isShowing = true;
@@ -178,7 +184,7 @@ namespace Rpg.Runtime
                 return;
             }
 
-            float dt = Mathf.Max(0f, SanitizeFinite(deltaTime, 0f));
+            float dt = Mathf.Max(0f, RpgPresentationMath.SanitizeFinite(deltaTime, 0f));
             _elapsed += dt;
 
             if (!string.Equals(_appliedLanguage, RpgUiLocalization.Language, StringComparison.Ordinal))
@@ -242,7 +248,7 @@ namespace Rpg.Runtime
 
         public static float LayoutBannerWidth(float screenWidth)
         {
-            float safeScreen = SanitizeFinite(screenWidth, 320f);
+            float safeScreen = RpgPresentationMath.SanitizeFinite(screenWidth, 320f);
             if (safeScreen <= 0f)
             {
                 return DefaultBannerWidth;
@@ -260,7 +266,7 @@ namespace Rpg.Runtime
 
             if (_canvasRoot != null)
             {
-                DestroySafe(_canvasRoot);
+                RpgPresentationMath.DestroySafe(_canvasRoot);
                 _canvasRoot = null;
                 _canvas = null;
                 _canvasGroup = null;
@@ -275,7 +281,7 @@ namespace Rpg.Runtime
             {
                 if (kvp.Value != null)
                 {
-                    DestroySafe(kvp.Value);
+                    RpgPresentationMath.DestroySafe(kvp.Value);
                 }
             }
 
@@ -360,7 +366,7 @@ namespace Rpg.Runtime
             textRect.offsetMax = new Vector2(-10f, -2f);
 
             _actionText = textGo.GetComponent<Text>();
-            _actionText.font = RpgUiLocalization.PresentationFont(ResolveFallbackFont());
+            _actionText.font = RpgUiLocalization.ResolveUiTextFont();
             _actionText.fontSize = 13;
             _actionText.fontStyle = FontStyle.Bold;
             _actionText.color = TextColor;
@@ -382,7 +388,7 @@ namespace Rpg.Runtime
             _accentBarImage.color = accent;
             _iconImage.texture = GetIconTexture(_currentKind);
             _iconImage.color = accent;
-            _actionText.font = RpgUiLocalization.PresentationFont(ResolveFallbackFont());
+            _actionText.font = RpgUiLocalization.ResolveUiTextFont();
             _actionText.text = string.IsNullOrEmpty(_customActionLabel) ? defaultLabel : _customActionLabel;
         }
 
@@ -521,56 +527,7 @@ namespace Rpg.Runtime
 
         private static bool IsBattleActive()
         {
-            foreach (OrkRoleEncounter encounter in UnityEngine.Object.FindObjectsByType<OrkRoleEncounter>())
-            {
-                if (encounter != null && encounter.isActiveAndEnabled && encounter.IsActive)
-                {
-                    return true;
-                }
-            }
-
-            foreach (WhitewaterDefenseEncounter encounter in UnityEngine.Object.FindObjectsByType<WhitewaterDefenseEncounter>())
-            {
-                if (encounter == null || !encounter.isActiveAndEnabled || !encounter.IsActive)
-                {
-                    continue;
-                }
-
-                OrkPartyBridge party = encounter.GetComponent<OrkPartyBridge>();
-                if (party != null && party.BattleInProgress)
-                {
-                    return true;
-                }
-            }
-
-            return false;
-        }
-
-        private static Font ResolveFallbackFont()
-        {
-            return Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-        }
-
-        private static float SanitizeFinite(float value, float fallback)
-        {
-            return float.IsNaN(value) || float.IsInfinity(value) ? fallback : value;
-        }
-
-        private static void DestroySafe(UnityEngine.Object obj)
-        {
-            if (obj == null)
-            {
-                return;
-            }
-
-            if (Application.isPlaying)
-            {
-                UnityEngine.Object.Destroy(obj);
-            }
-            else
-            {
-                UnityEngine.Object.DestroyImmediate(obj);
-            }
+            return RpgBattleActivity.AnyBattleInProgress();
         }
     }
 }

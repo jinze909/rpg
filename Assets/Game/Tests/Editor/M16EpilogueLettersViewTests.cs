@@ -4,6 +4,7 @@ using NUnit.Framework;
 using Rpg.Runtime;
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.EventSystems;
 
 namespace Rpg.Tests.Editor
 {
@@ -139,14 +140,14 @@ namespace Rpg.Tests.Editor
                     if (outcome != RC01ChenYanOutcome.RestoreLivingName)
                         StringAssert.DoesNotContain("letter from Chen Yan", view.Pager.FullText);
                     view.Pager.FinishAll();
-                    EchoWellSmokeHost.CaptureStoryCanvas(view.Body.GetComponentInParent<Canvas>(),
+                    RpgFrameCapture.CaptureStoryCanvas(view.Body.GetComponentInParent<Canvas>(),
                         "m16-chen-yan-" + outcome + "-en");
                     RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                     StringAssert.Contains(zh, view.Pager.FullText);
                     if (outcome != RC01ChenYanOutcome.RestoreLivingName)
                         StringAssert.DoesNotContain("砚叔来信", view.Pager.FullText);
                     view.Pager.FinishAll();
-                    EchoWellSmokeHost.CaptureStoryCanvas(view.Body.GetComponentInParent<Canvas>(),
+                    RpgFrameCapture.CaptureStoryCanvas(view.Body.GetComponentInParent<Canvas>(),
                         "m16-chen-yan-" + outcome + "-zh");
                     Assert.That(host.Session.LettersRead, Is.EqualTo(M16DeliveredLettersFlags.RC01ChenYan));
                     Assert.That(view.ReadNextLetterButton.GetComponentInChildren<Text>().text, Does.Contain("两盏河灯"));
@@ -206,11 +207,11 @@ namespace Rpg.Tests.Editor
                     Assert.AreEqual(M16DeliveredLettersFlags.RC02ZhengYuan, view.LastReadLetter);
                     StringAssert.Contains(textEn, view.Body.text);
                     var canvas = view.Body.GetComponentInParent<Canvas>();
-                    EchoWellSmokeHost.CaptureStoryCanvas(canvas, "m16-borrowed-name-" + resolution + "-en");
+                    RpgFrameCapture.CaptureStoryCanvas(canvas, "m16-borrowed-name-" + resolution + "-en");
                     RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                     StringAssert.Contains(textZh, view.Body.text);
                     Assert.That(view.Body.text, Does.Not.Contain("郑远来信"));
-                    EchoWellSmokeHost.CaptureStoryCanvas(canvas, "m16-borrowed-name-" + resolution + "-zh");
+                    RpgFrameCapture.CaptureStoryCanvas(canvas, "m16-borrowed-name-" + resolution + "-zh");
                 }
             }
             finally
@@ -266,14 +267,14 @@ namespace Rpg.Tests.Editor
                     StringAssert.DoesNotContain("Salt and grain are moving the way we said", view.Pager.FullText);
                     StringAssert.DoesNotContain("all twelve", view.Pager.FullText);
                     view.Pager.FinishAll();
-                    EchoWellSmokeHost.CaptureStoryCanvas(view.Body.GetComponentInParent<Canvas>(),
+                    RpgFrameCapture.CaptureStoryCanvas(view.Body.GetComponentInParent<Canvas>(),
                         "m16-third-squad-" + resolution + "-en");
                     RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                     StringAssert.Contains(zhText, view.Pager.FullText);
                     StringAssert.DoesNotContain("盐和粮，也照约定走着", view.Pager.FullText);
                     StringAssert.DoesNotContain("十二个人都", view.Pager.FullText);
                     view.Pager.FinishAll();
-                    EchoWellSmokeHost.CaptureStoryCanvas(view.Body.GetComponentInParent<Canvas>(),
+                    RpgFrameCapture.CaptureStoryCanvas(view.Body.GetComponentInParent<Canvas>(),
                         "m16-third-squad-" + resolution + "-zh");
                     Assert.That(host.Session.LettersRead, Is.EqualTo(
                         M16DeliveredLettersFlags.RC01ChenYan | M16DeliveredLettersFlags.RC05ThirdSquad));
@@ -323,12 +324,12 @@ namespace Rpg.Tests.Editor
                     StringAssert.Contains(zhText, view.Body.text);
                     Assert.That(view.Body.text, Does.Not.Contain(forbiddenZh));
                     var canvas = view.Body.GetComponentInParent<Canvas>();
-                    EchoWellSmokeHost.CaptureStoryCanvas(canvas, "m16-river-lanterns-" + bidMode + "-zh");
+                    RpgFrameCapture.CaptureStoryCanvas(canvas, "m16-river-lanterns-" + bidMode + "-zh");
 
                     RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                     StringAssert.Contains(enText, view.Body.text);
                     Assert.That(view.Body.text, Does.Not.Contain(forbiddenEn));
-                    EchoWellSmokeHost.CaptureStoryCanvas(canvas, "m16-river-lanterns-" + bidMode + "-en");
+                    RpgFrameCapture.CaptureStoryCanvas(canvas, "m16-river-lanterns-" + bidMode + "-en");
                     Assert.AreEqual(M16DeliveredLettersFlags.RC01ChenYan | M16DeliveredLettersFlags.ST02RiverLanterns,
                         host.Session.LettersRead);
                 }
@@ -337,6 +338,214 @@ namespace Rpg.Tests.Editor
             {
                 RpgUiLocalization.SetLanguage(originalLanguage);
                 UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
+        public void NarrowDeskRendersTheLetterAndSeparatesPageTurnsFromLeavingUnread()
+        {
+            var root = new GameObject("M16 portrait desk regression");
+            string originalLanguage = RpgUiLocalization.Language;
+            try
+            {
+                var values = new Dictionary<string, int>();
+                SeedM15WithCompletedRC01AndST02(values);
+                using (var host = new M16EpilogueHost(root.transform, () => true, () => true,
+                    () => M16RespectAgencyTone.RespectedOthersChoices, Reader(values),
+                    (key, value) => values[key] = value))
+                {
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                    Assert.That(host.TryOpen(), Is.True);
+                    var view = host.ActiveView;
+                    view.LayoutForViewportAspect(320f / 800f);
+                    view.Pager.FinishAll();
+                    view.ProceedToDeskButton.onClick.Invoke();
+                    Assert.That(host.Session.Phase, Is.EqualTo(M16Phase.DeskLettersAndRegister));
+                    var canvas = view.Body.GetComponentInParent<Canvas>();
+                    foreach (string language in new[] { RpgUiLocalization.English, RpgUiLocalization.Chinese })
+                    {
+                        RpgUiLocalization.SetLanguage(language);
+                        view.Pager.FinishAll();
+                        Assert.That(view.Pager.PageText.fontSize, Is.EqualTo(29));
+                        var leave = (RectTransform)view.StepOutsideButton.transform;
+                        var read = (RectTransform)view.ReadNextLetterButton.transform;
+                        var register = (RectTransform)view.ReviewRegisterButton.transform;
+                        Assert.That(leave.rect.height / 3f, Is.GreaterThanOrEqualTo(26f));
+                        Assert.That(read.anchoredPosition.x + read.rect.width / 2f,
+                            Is.LessThan(register.anchoredPosition.x - register.rect.width / 2f));
+                        Assert.That(leave.anchoredPosition.y + leave.rect.height / 2f,
+                            Is.LessThan(read.anchoredPosition.y - read.rect.height / 2f));
+                        Assert.That(view.StepOutsideButton.IsInteractable(), Is.True);
+                        Assert.That(view.StepOutsideButton.GetComponentInChildren<Text>().text, Does.Contain("2"));
+                        AssertNativeDeskEdges(canvas, new[]
+                        {
+                            view.StepOutsideButton,
+                            view.ReadNextLetterButton,
+                            view.ReviewRegisterButton
+                        });
+                        RpgFrameCapture.CaptureOverlayCanvasAt(canvas,
+                            language == RpgUiLocalization.Chinese ? "m16-desk-narrow-zh" : "m16-desk-narrow-en", 320, 800);
+                    }
+
+                    // This is the actual clicked callback, not a hardware pointer test.
+                    view.ReadNextLetterButton.onClick.Invoke();
+                    var pager = view.Pager;
+                    pager.RevealPage();
+                    string officialLetter = pager.FullText;
+                    Assert.That(officialLetter, Does.Contain("油纸包"));
+                    RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "m16-desk-narrow-letter-body-zh", 320, 800);
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                    pager.RevealPage();
+                    Assert.That(pager.FullText, Does.Contain("scallion pancakes"));
+                    RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "m16-desk-narrow-letter-body-en", 320, 800);
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                    pager.RevealPage();
+
+                    // Separately stress pagination by repeating the complete official
+                    // letter through a test-only seam so M16EpilogueView.Refresh()
+                    // preserves the stress text across PageTurned. Never present this
+                    // as the authored letter or as a second delivered letter.
+                    string stressLetter = string.Join("\n", System.Linq.Enumerable.Repeat(officialLetter, 8));
+                    var bodyOverrideField = typeof(M16EpilogueView).GetField("deskBodyOverrideForTests",
+                        System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+                    Assert.That(bodyOverrideField, Is.Not.Null);
+                    try
+                    {
+                        bodyOverrideField.SetValue(view, (Func<string>)(() => stressLetter));
+                        view.Refresh();
+                        pager.RevealPage();
+                        Assert.That(pager.HasMorePages, Is.True, "The stress case must actually exercise its footer.");
+                        var next = (RectTransform)pager.NextButton.transform;
+                        var printed = pager.PageText.rectTransform;
+                        Assert.That(next.anchoredPosition.y + next.rect.height / 2f,
+                            Is.LessThan(printed.anchoredPosition.y - printed.rect.height / 2f));
+                        var heldDeskButtons = new[]
+                        {
+                            view.StepOutsideButton,
+                            view.ReadNextLetterButton,
+                            view.ReviewRegisterButton
+                        };
+                        foreach (var held in heldDeskButtons)
+                        {
+                            var group = held.GetComponent<CanvasGroup>();
+                            Assert.That(group, Is.Not.Null, held.name + " must be held by the pager CanvasGroup.");
+                            Assert.That(group.alpha, Is.EqualTo(0f), held.name + " must be hidden while pages remain.");
+                            Assert.That(group.blocksRaycasts, Is.False, held.name + " must not receive raycasts while pages remain.");
+                        }
+                        AssertNativeDeskEdges(canvas, new[] { pager.NextButton }, heldDeskButtons);
+                        RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "m16-desk-narrow-footer-stress-zh", 320, 800);
+                        int page = pager.PageIndex;
+                        pager.NextButton.onClick.Invoke();
+                        Assert.That(pager.PageIndex, Is.EqualTo(page + 1));
+                        Assert.That(pager.FullText, Is.EqualTo(stressLetter));
+                        Assert.That(host.Session.Phase, Is.EqualTo(M16Phase.DeskLettersAndRegister));
+                        Assert.That(host.Session.LettersRead, Is.EqualTo(M16DeliveredLettersFlags.RC01ChenYan));
+                        Assert.That(host.Session.DeskRegisterReviewed, Is.False);
+                    }
+                    finally
+                    {
+                        bodyOverrideField.SetValue(view, null);
+                        view.Refresh();
+                    }
+                    view.LayoutForViewportAspect(16f / 9f);
+                    pager.FinishAll();
+                    Assert.That(pager.PageText.fontSize, Is.EqualTo(15));
+                    Assert.That(((RectTransform)view.StepOutsideButton.transform).sizeDelta, Is.EqualTo(new Vector2(218f, 28f)));
+                    view.StepOutsideButton.onClick.Invoke();
+                    Assert.That(host.Session.Phase, Is.EqualTo(M16Phase.FinalStandingAndFadeOut));
+                    Assert.That(host.Session.LettersRead, Is.EqualTo(M16DeliveredLettersFlags.RC01ChenYan),
+                        "Leaving is still allowed without reading the second letter.");
+                }
+            }
+            finally
+            {
+                RpgUiLocalization.SetLanguage(originalLanguage);
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        private static void AssertNativeDeskEdges(Canvas canvas, Button[] controls, Button[] hidden = null)
+        {
+            if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null)
+                return; // No native canvas proof in the no-graphics test.
+            var scaler = canvas.GetComponent<CanvasScaler>();
+            var raycaster = canvas.GetComponent<GraphicRaycaster>();
+            var oldActive = RenderTexture.active;
+            var oldMode = canvas.renderMode;
+            var oldCamera = canvas.worldCamera;
+            float oldDistance = canvas.planeDistance;
+            float oldScale = canvas.scaleFactor;
+            bool oldScaler = scaler.enabled;
+            var probeObject = new GameObject("M16 320x800 canvas raycast", typeof(Camera));
+            var camera = probeObject.GetComponent<Camera>();
+            RenderTexture target = null;
+            try
+            {
+                target = RenderTexture.GetTemporary(320, 800, 24);
+                camera.enabled = false;
+                camera.clearFlags = CameraClearFlags.SolidColor;
+                camera.cullingMask = 1 << canvas.gameObject.layer;
+                camera.orthographic = true;
+                camera.transform.position = new Vector3(0f, 0f, -10f);
+                camera.targetTexture = target;
+                canvas.renderMode = RenderMode.ScreenSpaceCamera;
+                canvas.worldCamera = camera;
+                canvas.planeDistance = 1f;
+                scaler.enabled = false;
+                canvas.scaleFactor = Mathf.Min(320f / scaler.referenceResolution.x,
+                    800f / scaler.referenceResolution.y);
+                Canvas.ForceUpdateCanvases();
+                // Populate CanvasRenderer absoluteDepth in batchmode EditMode before raycasting.
+                camera.Render();
+
+                var corners = new Vector3[4];
+                var hits = new List<RaycastResult>();
+                var data = new PointerEventData(EventSystem.current)
+                    { button = PointerEventData.InputButton.Left };
+                foreach (var button in controls)
+                {
+                    ((RectTransform)button.transform).GetWorldCorners(corners);
+                    Vector2 low = RectTransformUtility.WorldToScreenPoint(camera, corners[0]);
+                    Vector2 high = RectTransformUtility.WorldToScreenPoint(camera, corners[2]);
+                    Assert.That(low.x >= 0f && high.x <= 320f && low.y >= 0f && high.y <= 800f &&
+                        high.y - low.y > 2f, Is.True, button.name + " must fit the evidence viewport.");
+                    foreach (float y in new[] { low.y + 1f, high.y - 1f })
+                    {
+                        data.position = new Vector2((low.x + high.x) * 0.5f, y);
+                        hits.Clear();
+                        raycaster.Raycast(data, hits);
+                        Assert.That(hits, Is.Not.Empty, button.name + " at y=" + y);
+                        GameObject handler = ExecuteEvents.GetEventHandler<IPointerClickHandler>(hits[0].gameObject);
+                        Assert.That(handler, Is.SameAs(button.gameObject), button.name + " at y=" + y);
+                    }
+                }
+                if (hidden != null)
+                {
+                    foreach (var button in hidden)
+                    {
+                        data.position = RectTransformUtility.WorldToScreenPoint(camera, button.transform.position);
+                        hits.Clear();
+                        raycaster.Raycast(data, hits);
+                        GameObject handler = hits.Count > 0
+                            ? ExecuteEvents.GetEventHandler<IPointerClickHandler>(hits[0].gameObject)
+                            : null;
+                        Assert.That(handler, Is.Not.SameAs(button.gameObject),
+                            button.name + " must not resolve a click while held by the pager.");
+                    }
+                }
+            }
+            finally
+            {
+                RenderTexture.active = oldActive;
+                canvas.renderMode = oldMode;
+                canvas.worldCamera = oldCamera;
+                canvas.planeDistance = oldDistance;
+                scaler.enabled = oldScaler;
+                canvas.scaleFactor = oldScale;
+                camera.targetTexture = null;
+                if (target != null) RenderTexture.ReleaseTemporary(target);
+                UnityEngine.Object.DestroyImmediate(probeObject);
+                Canvas.ForceUpdateCanvases();
             }
         }
 
@@ -369,7 +578,7 @@ namespace Rpg.Tests.Editor
                     view.Pager.FinishAll();
                     Assert.That(view.StepOutsideButton.interactable, Is.True,
                         "A count informs leaving; it must not make optional mail mandatory.");
-                    EchoWellSmokeHost.CaptureStoryCanvas(outside.GetComponentInParent<Canvas>(), "m16-desk-two-unread-zh");
+                    RpgFrameCapture.CaptureStoryCanvas(outside.GetComponentInParent<Canvas>(), "m16-desk-two-unread-zh");
 
                     // Read RC-01 Chen Yan's letter and verify ZH/EN content + next button advances to ST-02.
                     view.ReadNextLetterButton.onClick.Invoke();
@@ -382,7 +591,7 @@ namespace Rpg.Tests.Editor
                     Assert.That(readLabel.text, Does.Contain("River Lanterns"));
                     Assert.That(outside.text, Is.EqualTo("Step outside (1 unread)"));
                     view.Pager.FinishAll();
-                    EchoWellSmokeHost.CaptureStoryCanvas(outside.GetComponentInParent<Canvas>(), "m16-desk-one-unread-en");
+                    RpgFrameCapture.CaptureStoryCanvas(outside.GetComponentInParent<Canvas>(), "m16-desk-one-unread-en");
 
                     // Read ST-02 River Lanterns letter; RC-02 and RC-05 must remain unfabricated.
                     view.ReadNextLetterButton.onClick.Invoke();

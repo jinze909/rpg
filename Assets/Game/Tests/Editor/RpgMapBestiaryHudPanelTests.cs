@@ -72,7 +72,7 @@ namespace Rpg.Tests.Editor
                         Assert.AreEqual(dossiers.Count, panel.DisplayedDossierRowCount);
                         AssertReadable();
                         Assert.AreEqual(wallet, facade.BountyAndSupply.SaltSilverBalance);
-                        EchoWellSmokeHost.CaptureStoryCanvas(canvas, "map-bestiary-native-" + spec.MapId);
+                        RpgFrameCapture.CaptureStoryCanvas(canvas, "map-bestiary-native-" + spec.MapId);
 
                         var first = dossiers[0];
                         Assert.IsTrue(panel.TryClickStudyDossier(first.MarkerId));
@@ -85,7 +85,7 @@ namespace Rpg.Tests.Editor
                         Assert.IsTrue(panel.TrySetUnstudiedOnly(false));
                         AssertReadable();
                         Assert.AreEqual(expected, facade.BountyAndSupply.SaltSilverBalance);
-                        EchoWellSmokeHost.CaptureStoryCanvas(canvas, "map-bestiary-native-studied-" + spec.MapId);
+                        RpgFrameCapture.CaptureStoryCanvas(canvas, "map-bestiary-native-studied-" + spec.MapId);
                     }
                 }
                 finally
@@ -161,14 +161,14 @@ namespace Rpg.Tests.Editor
                         Canvas.ForceUpdateCanvases();
                         Assert.GreaterOrEqual(filterLabel.rectTransform.rect.width + 1f, filterLabel.preferredWidth);
                         Assert.GreaterOrEqual(tierLabel.rectTransform.rect.width + 1f, tierLabel.preferredWidth);
-                        EchoWellSmokeHost.CaptureStoryCanvas(canvas, "map-bestiary-filter-" + spec.MapId + "-unread-zh");
+                        RpgFrameCapture.CaptureStoryCanvas(canvas, "map-bestiary-filter-" + spec.MapId + "-unread-zh");
                         Assert.IsTrue(panel.TryStudyAllUnstudied(out int count, out int awarded));
                         Assert.AreEqual(total, count);
                         Assert.AreEqual(wallet + awarded, facade.BountyAndSupply.SaltSilverBalance);
                         Assert.AreEqual(0, panel.DisplayedDossierRowCount);
                         Assert.IsTrue(empty.gameObject.activeSelf);
                         StringAssert.Contains("均已研读", empty.text);
-                        EchoWellSmokeHost.CaptureStoryCanvas(canvas, "map-bestiary-filter-" + spec.MapId + "-empty-zh");
+                        RpgFrameCapture.CaptureStoryCanvas(canvas, "map-bestiary-filter-" + spec.MapId + "-empty-zh");
                         filter.onClick.Invoke();
                         Assert.IsFalse(panel.UnstudiedOnly);
                         Assert.AreEqual(total, panel.DisplayedDossierRowCount);
@@ -333,7 +333,7 @@ namespace Rpg.Tests.Editor
                     var action = button.onClick;
                     var close = canvas.transform.Find("BestiaryModalBox/CloseBestiaryButton")
                         .GetComponent<Button>();
-                    EchoWellSmokeHost.CaptureStoryCanvas(canvas, "map-bestiary-close-footer-zh");
+                    RpgFrameCapture.CaptureStoryCanvas(canvas, "map-bestiary-close-footer-zh");
                     int initialSilver = facade.BountyAndSupply.SaltSilverBalance;
                     int remaining = panel.RemainingStudySilver;
                     int total = panel.TotalDossierCount;

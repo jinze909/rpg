@@ -69,6 +69,12 @@ namespace Rpg.Runtime
         public Texture2D StreakTexture => _streakTexture;
         public Texture2D RippleTexture => _rippleTexture;
 
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStaticState()
+        {
+            _instance = null;
+        }
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void EnsureRuntimeInstance()
         {
@@ -145,22 +151,7 @@ namespace Rpg.Runtime
 
         private static bool IsBattleActive()
         {
-            foreach (var encounter in UnityEngine.Object.FindObjectsByType<OrkRoleEncounter>())
-            {
-                if (encounter.isActiveAndEnabled && encounter.IsActive)
-                    return true;
-            }
-
-            foreach (var encounter in UnityEngine.Object.FindObjectsByType<WhitewaterDefenseEncounter>())
-            {
-                if (!encounter.isActiveAndEnabled || !encounter.IsActive)
-                    continue;
-                var party = encounter.GetComponent<OrkPartyBridge>();
-                if (party != null && party.BattleInProgress)
-                    return true;
-            }
-
-            return false;
+            return RpgBattleActivity.AnyBattleInProgress();
         }
 
         public static CoastalWeatherMode ResolveWeatherFromScene(string sceneName, string worldHint)
@@ -268,7 +259,7 @@ namespace Rpg.Runtime
                 return;
             }
 
-            float dt = Mathf.Max(0f, SanitizeFinite(deltaTime, 0f));
+            float dt = Mathf.Max(0f, RpgPresentationMath.SanitizeFinite(deltaTime, 0f));
             bool heavyDrizzle = _currentMode == CoastalWeatherMode.HarborDrizzle;
             float speedScale = heavyDrizzle ? 1.0f : 0.42f;
 
@@ -333,20 +324,20 @@ namespace Rpg.Runtime
 
             if (_canvasRoot != null)
             {
-                DestroySafe(_canvasRoot);
+                RpgPresentationMath.DestroySafe(_canvasRoot);
                 _canvasRoot = null;
                 _canvas = null;
             }
 
             if (_streakTexture != null)
             {
-                DestroySafe(_streakTexture);
+                RpgPresentationMath.DestroySafe(_streakTexture);
                 _streakTexture = null;
             }
 
             if (_rippleTexture != null)
             {
-                DestroySafe(_rippleTexture);
+                RpgPresentationMath.DestroySafe(_rippleTexture);
                 _rippleTexture = null;
             }
         }
@@ -459,28 +450,6 @@ namespace Rpg.Runtime
             tex.SetPixels(pixels);
             tex.Apply(false, false);
             return tex;
-        }
-
-        private static float SanitizeFinite(float value, float fallback)
-        {
-            return float.IsNaN(value) || float.IsInfinity(value) ? fallback : value;
-        }
-
-        private static void DestroySafe(UnityEngine.Object obj)
-        {
-            if (obj == null)
-            {
-                return;
-            }
-
-            if (Application.isPlaying)
-            {
-                UnityEngine.Object.Destroy(obj);
-            }
-            else
-            {
-                UnityEngine.Object.DestroyImmediate(obj);
-            }
         }
     }
 }

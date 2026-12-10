@@ -866,8 +866,8 @@ namespace Rpg.Tests.Editor
                 Assert.That(scrim.rectTransform.offsetMax, Is.EqualTo(Vector2.zero));
                 Assert.That(scrim.transform.GetSiblingIndex(),
                     Is.LessThan(pauseCanvas.transform.Find("Story pause canvas panel").GetSiblingIndex()));
-                EchoWellSmokeHost.CaptureStoryCanvas(pauseCanvas, "s00-cable-repair-paused");
-                EchoWellSmokeHost.CaptureWorldWithCanvas(stage.CrossingWorld, pauseCanvas,
+                RpgFrameCapture.CaptureStoryCanvas(pauseCanvas, "s00-cable-repair-paused");
+                RpgFrameCapture.CaptureWorldWithCanvas(stage.CrossingWorld, pauseCanvas,
                     "s00-cable-repair-paused-21x9", 1260, 540);
                 resume.onClick.Invoke();
                 yield return null;
@@ -1090,7 +1090,7 @@ namespace Rpg.Tests.Editor
                         "S00 Whitewater playable canvas/S00 bridge walkway").GetComponent<Image>(),
                         art.HarborTiles[(int)HarborTileKind.BridgePlank], 16, 16);
                     if (rescueChoice == 0)
-                        EchoWellSmokeHost.CaptureWhitewater(activePrelude, "s00-whitewater-rescue");
+                        RpgFrameCapture.CaptureWhitewater(activePrelude, "s00-whitewater-rescue");
                     float riverStartX = inWater.anchoredPosition.x;
                     var station = activePrelude.transform.Find(
                         "S00 Whitewater playable canvas/S00 rescue station") as RectTransform;
@@ -1390,7 +1390,7 @@ namespace Rpg.Tests.Editor
                         pauseExit.onClick.Invoke();
                         yield return null;
                         Assert.That(pauseContinue.GetComponentInChildren<Text>().text, Is.EqualTo("Cancel"));
-                        EchoWellSmokeHost.CaptureWorldWithCanvas(activePrelude.CrossingWorld,
+                        RpgFrameCapture.CaptureWorldWithCanvas(activePrelude.CrossingWorld,
                             pauseContinue.GetComponentInParent<Canvas>(), "s00-final-retreat-pause-confirm");
                         pauseContinue.onClick.Invoke();
                         Assert.That(pauseContinue.GetComponentInChildren<Text>().text, Is.EqualTo("Continue"));
@@ -1789,7 +1789,7 @@ namespace Rpg.Tests.Editor
                         Assert.That(shenLiSprite.rectTransform.sizeDelta,
                             Is.EqualTo(new Vector2(32f, 48f)),
                             "The bracing pose must retain exact 2x pixel scaling.");
-                        EchoWellSmokeHost.CaptureWhitewater(activePrelude, "s00-whitewater-braced-cable");
+                        RpgFrameCapture.CaptureWhitewater(activePrelude, "s00-whitewater-braced-cable");
                         Assert.That(RpgInputAdapter.IsUiContextActive, Is.True);
                         Assert.That(post.GetComponent<Image>().color.g, Is.GreaterThan(0.8f),
                             "The actual held post must change visibly after E / Pad A.");
@@ -2344,14 +2344,39 @@ namespace Rpg.Tests.Editor
             Assert.That(badge.bounds.min.y, Is.GreaterThanOrEqualTo(spear.Top.y));
             Debug.Log(System.FormattableString.Invariant(
                 $"RPG_S00_WINDUP_SHIPPED spear=3 shader={shaderName} alpha={original.a:F3}"));
+            var intents = Object.FindObjectsByType<WhitewaterBridgeDefenseJuiceDirector>(
+                    FindObjectsInactive.Exclude, FindObjectsSortMode.None)
+                .Select(director => director.GetOverheadIntentMarkerForTest(2))
+                .Where(renderer => renderer != null && renderer.gameObject.activeInHierarchy &&
+                                   renderer.enabled && !renderer.forceRenderingOff)
+                .ToArray();
+            Assert.That(intents.Length, Is.EqualTo(1),
+                "Compare the real overhead intent of the same third spearman, not a synthetic overlay.");
+            SpriteRenderer intent = intents[0];
+            Assert.That(intent, Is.Not.SameAs(badge));
+            Assert.That(intent.sprite, Is.Not.Null);
+            Assert.That(intent.bounds.center.x, Is.EqualTo(spear.Center.x).Within(1f / 16f));
+            Debug.Log(System.FormattableString.Invariant(
+                $"RPG_S00_WINDUP_COEXISTENCE sprite={intent.sprite.name} badgeOrder={badge.sortingOrder} intentOrder={intent.sortingOrder}"));
+
+            // The caller already captured both sprites. Render the three
+            // remaining combinations without yielding or changing gameplay,
+            // pose, lights, HUD or ground rings. Then restore both controls.
+            bool badgeWasOff = badge.forceRenderingOff;
+            bool intentWasOff = intent.forceRenderingOff;
             try
             {
                 badge.forceRenderingOff = true;
                 CaptureBridgeBattle(stage, bridge, hud, name + "-badge-off");
+                intent.forceRenderingOff = true;
+                CaptureBridgeBattle(stage, bridge, hud, name + "-both-marks-off");
+                badge.forceRenderingOff = badgeWasOff;
+                CaptureBridgeBattle(stage, bridge, hud, name + "-intent-off");
             }
             finally
             {
-                badge.forceRenderingOff = false;
+                badge.forceRenderingOff = badgeWasOff;
+                intent.forceRenderingOff = intentWasOff;
             }
             CaptureBridgeBattle(stage, bridge, hud, name + "-badge-restored");
         }
@@ -2399,7 +2424,7 @@ namespace Rpg.Tests.Editor
                 typeof(WhitewaterDefenseEncounter).GetMethod("LayoutForViewportAspect",
                         System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)
                     ?.Invoke(defence, new object[] { 16f / 9f });
-                EchoWellSmokeHost.CaptureWorldWithCanvas(stage.CrossingWorld, hud, name);
+                RpgFrameCapture.CaptureWorldWithCanvas(stage.CrossingWorld, hud, name);
                 return;
             }
 

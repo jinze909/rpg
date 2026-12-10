@@ -397,12 +397,12 @@ namespace Rpg.Tests.Editor
                         Assert.IsTrue(label.GetComponentInParent<Button>().GetComponent<Image>().raycastTarget);
                     }
 
-                    EchoWellSmokeHost.CaptureStoryCanvas(canvas,
+                    RpgFrameCapture.CaptureStoryCanvas(canvas,
                         "map-quick-dock-" + spec.MapId + "-ready-zh");
                     var journal = panel.Find("DockBtn_QuestJournal").GetComponent<Button>();
                     journal.onClick.Invoke();
                     Assert.AreEqual(RpgMapModalKind.QuestJournal, ctrl.MenuRouter.ActiveModal);
-                    EchoWellSmokeHost.CaptureStoryCanvas(canvas,
+                    RpgFrameCapture.CaptureStoryCanvas(canvas,
                         "map-quick-dock-" + spec.MapId + "-active-zh");
                     journal.onClick.Invoke();
                     Assert.AreEqual(RpgMapModalKind.None, ctrl.MenuRouter.ActiveModal);
@@ -420,7 +420,7 @@ namespace Rpg.Tests.Editor
                     }
                     journal.onClick.Invoke();
                     Assert.AreEqual(RpgMapModalKind.None, ctrl.MenuRouter.ActiveModal);
-                    EchoWellSmokeHost.CaptureStoryCanvas(canvas,
+                    RpgFrameCapture.CaptureStoryCanvas(canvas,
                         "map-quick-dock-" + spec.MapId + "-ready-en");
                 }
                 finally

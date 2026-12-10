@@ -40,7 +40,6 @@ namespace Rpg.Runtime
         private readonly Text districtLabel;
         private readonly GameObject promptBox;
         private readonly Text promptLabel;
-        private readonly Font latinFont;
 
         private M05LandingCheckView activeLandingView;
         private M05SeranLettersView activeSeranView;
@@ -86,7 +85,6 @@ namespace Rpg.Runtime
             this.getInt = getInt ?? throw new ArgumentNullException(nameof(getInt));
             this.setInt = setInt ?? throw new ArgumentNullException(nameof(setInt));
             this.observedLanding = observedLanding;
-            latinFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
 
             RpgPixelArtManifest manifest = RpgPixelArtManifest.LoadDefault();
             layout = RedSaltHarborMapLayout.Build();
@@ -523,7 +521,7 @@ namespace Rpg.Runtime
                 savedBeatsValid && M05HarborVisitFacts.Contains(observedMask, M05HarborBeat.MarketAccusation));
 
             bool zh = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
-            Font font = RpgUiLocalization.PresentationFont(latinFont);
+            Font font = RpgUiLocalization.ResolveUiTextFont();
             districtLabel.font = promptLabel.font = font;
 
             if (explorer.CurrentZone.HasValue)

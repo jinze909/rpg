@@ -23,7 +23,6 @@ namespace Rpg.Runtime
         private readonly Text[] responseLabels = new Text[3];
         private readonly Button finishButton;
         private readonly Text finishLabel;
-        private readonly Font latinFont;
         private Func<M08DockTruthResponse, bool> recordResponse;
         private bool acknowledging;
         private bool disposed;
@@ -53,19 +52,7 @@ namespace Rpg.Runtime
                 throw new InvalidOperationException(
                     "M08 dock truth requires Shen Li present and the winch commission confirmed.");
 
-            latinFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            canvasObject = new GameObject("M08 dock truth canvas",
-                typeof(RectTransform), typeof(Canvas));
-            canvasObject.transform.SetParent(parent, false);
-            var canvas = canvasObject.GetComponent<Canvas>();
-            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-            canvas.sortingOrder = 138;
-            var scaler = canvasObject.AddComponent<CanvasScaler>();
-            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution = new Vector2(
-                RpgUiTheme.ReferenceWidth, RpgUiTheme.ReferenceHeight);
-            RpgUiTheme.FitReferenceArea(scaler);
-            canvasObject.AddComponent<GraphicRaycaster>();
+            canvasObject = RpgUiTheme.CreateScreenCanvas(parent, "M08 dock truth canvas", 138).gameObject;
 
             var holder = new GameObject("M08 dock truth bottom panel", typeof(RectTransform));
             holder.transform.SetParent(canvasObject.transform, false);
@@ -140,7 +127,7 @@ namespace Rpg.Runtime
         {
             if (disposed || IsDestroyedExternally()) return;
             bool zh = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
-            Font font = RpgUiLocalization.PresentationFont(latinFont);
+            Font font = RpgUiLocalization.ResolveUiTextFont();
             heading.font = body.font = hearLabel.font = finishLabel.font = font;
             foreach (var label in responseLabels) label.font = font;
             hearButton.gameObject.SetActive(false);

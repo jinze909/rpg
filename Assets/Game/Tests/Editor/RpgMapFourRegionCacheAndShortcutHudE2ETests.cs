@@ -54,7 +54,7 @@ namespace Rpg.Tests.Editor
                         Assert.IsTrue(panel.IncompleteOnly);
                         Assert.AreEqual("显示全部", filterLabel.text);
                         Assert.AreEqual(shortcuts.Count - 1, panel.DisplayedRowCount);
-                        EchoWellSmokeHost.CaptureStoryCanvas(canvas,
+                        RpgFrameCapture.CaptureStoryCanvas(canvas,
                             "map-cache-shortcut-" + spec.MapId + "-filtered-zh");
 
                         for (int i = 1; i < shortcuts.Count; i++)
@@ -68,7 +68,7 @@ namespace Rpg.Tests.Editor
                         Assert.IsTrue(empty.gameObject.activeInHierarchy);
                         Assert.IsFalse(empty.raycastTarget);
                         StringAssert.Contains("捷径已全部打通", empty.text);
-                        EchoWellSmokeHost.CaptureStoryCanvas(canvas,
+                        RpgFrameCapture.CaptureStoryCanvas(canvas,
                             "map-cache-shortcut-" + spec.MapId + "-complete-zh");
 
                         Assert.IsTrue(panel.TrySelectTab(RpgMapCacheShortcutTab.HiddenCaches));

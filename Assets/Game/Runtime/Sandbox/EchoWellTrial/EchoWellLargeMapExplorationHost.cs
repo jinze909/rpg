@@ -99,7 +99,6 @@ namespace Rpg.Runtime
         private readonly GameObject hudCanvasObject;
         private readonly RectTransform zonePanel;
         private readonly RectTransform promptPanel;
-        private readonly Font latinFont;
         private readonly Text zoneLabel;
         private readonly Text promptLabel;
         private readonly Text feedbackLabel;
@@ -189,7 +188,6 @@ namespace Rpg.Runtime
                 hostRoot.transform, Layout);
             MinimapHud.UpdatePlayerPose(Explorer.Position, Explorer.Facing);
 
-            latinFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
 
             // Pure visual HUD overlay (no GraphicRaycaster) so it never blocks clicks.
             hudCanvasObject = new GameObject("EchoWell exploration HUD canvas",
@@ -459,7 +457,7 @@ namespace Rpg.Runtime
             }
 
             bool zh = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
-            Font font = RpgUiLocalization.PresentationFont(latinFont);
+            Font font = RpgUiLocalization.ResolveUiTextFont();
             zoneLabel.font = promptLabel.font = feedbackLabel.font = font;
 
             if (Explorer.CurrentZone.HasValue)
@@ -586,13 +584,6 @@ namespace Rpg.Runtime
                 zoneLabel == null || promptLabel == null || feedbackLabel == null;
         }
 
-        private static void DestroySafe(UnityEngine.Object obj)
-        {
-            if (obj == null) return;
-            if (Application.isPlaying) UnityEngine.Object.Destroy(obj);
-            else UnityEngine.Object.DestroyImmediate(obj);
-        }
-
         public void Dispose()
         {
             if (disposed) return;
@@ -613,7 +604,7 @@ namespace Rpg.Runtime
             LockBreakHud.Dispose();
             MapRenderer.Dispose();
             RpgUiTheme.SafeDestroyCanvas(hudCanvasObject);
-            DestroySafe(hostRoot);
+            RpgPresentationMath.DestroySafe(hostRoot);
         }
     }
 }

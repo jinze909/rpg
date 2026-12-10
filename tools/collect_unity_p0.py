@@ -73,6 +73,10 @@ ADDITIONAL_UNITY_TESTS = {
         "SaveBookFocusStartsInThePanelAndDeleteOrOverwriteDefaultsToCancel":
             "Rpg.Tests.Editor.RpgMapSaveSlotHudPanelTests.SaveBookFocusStartsInThePanelAndDeleteOrOverwriteDefaultsToCancel",
     },
+    "Assets/Game/Tests/Editor/RpgLazyEffectHostTests.cs": {
+        "GlobalHostEntryPointsCreateNothingWhileQuittingInPlayMode":
+            "Rpg.Tests.Editor.RpgLazyEffectHostTests.GlobalHostEntryPointsCreateNothingWhileQuittingInPlayMode",
+    },
     "Assets/Game/Tests/Editor/RpgMapTravelItineraryHudPanelTests.cs": {
         "TravelItineraryHudPanel_DirectionalFocusStaysInPanelAndReturnsOnClose":
             "Rpg.Tests.Editor.RpgMapTravelItineraryHudPanelTests.TravelItineraryHudPanel_DirectionalFocusStaysInPanelAndReturnsOnClose",
@@ -100,6 +104,10 @@ ADDITIONAL_UNITY_TESTS = {
     "Assets/Game/Tests/Editor/RpgMapPlayModeControllerTests.cs": {
         "PlayModeController_SupplyHotbarReservesSeparateHudRowAndCapturesEvidence":
             "Rpg.Tests.Editor.RpgMapPlayModeControllerTests.PlayModeController_SupplyHotbarReservesSeparateHudRowAndCapturesEvidence",
+    },
+    "Assets/Game/Tests/Editor/RpgMapFourRegionPlayModeJournalAndBeaconE2ETests.cs": {
+        "TrackingQuestBuildsOneSkinnedJournalRowSet":
+            "Rpg.Tests.Editor.RpgMapFourRegionPlayModeJournalAndBeaconE2ETests.TrackingQuestBuildsOneSkinnedJournalRowSet",
     },
     "Assets/Game/Tests/Editor/M06FamilyLetterDeliveryGameViewEvidenceTests.cs": {
         "FamilyLetterHandoffCapturesChineseAndEnglishGameViewEvidence":
@@ -150,22 +158,28 @@ ADDITIONAL_UNITY_TESTS = {
             "Rpg.Tests.Editor.M00RollCallFactsTests.WritesAndReadsAllFiveSettledOutcomesThroughMakinomVariables",
     },
     "Assets/Game/Tests/Editor/EchoWellCompanionActionTests.cs": {
-        "RotatedTrialFollowersKeepLocalOffsetsAtSpawnAndCheckpoint":
-            "Rpg.Tests.Editor.EchoWellCompanionActionTests.RotatedTrialFollowersKeepLocalOffsetsAtSpawnAndCheckpoint",
-        "MostRecentAcceptedCompanionPoseCannotReplayEarlierAction":
-            "Rpg.Tests.Editor.EchoWellCompanionActionTests.MostRecentAcceptedCompanionPoseCannotReplayEarlierAction",
-        "LeaderActionAndHitFeedbackExpireDuringPausedOrkClock":
-            "Rpg.Tests.Editor.EchoWellCompanionActionTests.LeaderActionAndHitFeedbackExpireDuringPausedOrkClock",
-        "FollowerExplorationFreezesButBattleCueExpiresDuringPausedOrkClock":
-            "Rpg.Tests.Editor.EchoWellCompanionActionTests.FollowerExplorationFreezesButBattleCueExpiresDuringPausedOrkClock",
         "OrkAcceptedCompanionAttackChangesOnlyItsPixelPose":
             "Rpg.Tests.Editor.EchoWellCompanionActionTests.OrkAcceptedCompanionAttackChangesOnlyItsPixelPose",
+    },
+    "Assets/Game/Tests/Editor/PartyFormationFollowerTests.cs": {
+        "RotatedTrialFollowersKeepLocalOffsetsAtSpawnAndCheckpoint":
+            "Rpg.Tests.Editor.PartyFormationFollowerTests.RotatedTrialFollowersKeepLocalOffsetsAtSpawnAndCheckpoint",
+        "MostRecentAcceptedCompanionPoseCannotReplayEarlierAction":
+            "Rpg.Tests.Editor.PartyFormationFollowerTests.MostRecentAcceptedCompanionPoseCannotReplayEarlierAction",
+        "FollowerExplorationFreezesButBattleCueExpiresDuringPausedOrkClock":
+            "Rpg.Tests.Editor.PartyFormationFollowerTests.FollowerExplorationFreezesButBattleCueExpiresDuringPausedOrkClock",
+    },
+    "Assets/Game/Tests/Editor/RpgPlayerVisualAnimationTests.cs": {
+        "LeaderActionAndHitFeedbackExpireDuringPausedOrkClock":
+            "Rpg.Tests.Editor.RpgPlayerVisualAnimationTests.LeaderActionAndHitFeedbackExpireDuringPausedOrkClock",
+    },
+    "Assets/Game/Tests/Editor/RpgTitleGamepadEntryTests.cs": {
+        "GamepadSubmitOnTitleDoesNotEnterTrialOrChangeFormation":
+            "Rpg.Tests.Editor.RpgTitleGamepadEntryTests.GamepadSubmitOnTitleDoesNotEnterTrialOrChangeFormation",
     },
     "Assets/Game/Tests/Editor/EchoWellOrkBattleTests.cs": {
         "FixedFormationCanFinishRescueAfterThreeOrkActions":
             "Rpg.Tests.Editor.EchoWellOrkBattleTests.FixedFormationCanFinishRescueAfterThreeOrkActions",
-        "GamepadSubmitOnTitleDoesNotEnterTrialOrChangeFormation":
-            "Rpg.Tests.Editor.EchoWellOrkBattleTests.GamepadSubmitOnTitleDoesNotEnterTrialOrChangeFormation",
         "BattleStepChangesGateAssignmentFromSameOpening":
             "Rpg.Tests.Editor.EchoWellOrkBattleTests.BattleStepChangesGateAssignmentFromSameOpening",
         "BattleBackCancelEventRetreatsAndReleasesOrkParticipants":
@@ -188,10 +202,12 @@ ADDITIONAL_UNITY_TESTS = {
             "Rpg.Tests.Editor.EchoWellTrialTests.PausedEscortRetryClearsWaitingVisualBeforeNextFrame",
         "ReturnScreenKeepsRescueOutcomeLocalizedAcrossLanguageChanges":
             "Rpg.Tests.Editor.EchoWellTrialTests.ReturnScreenKeepsRescueOutcomeLocalizedAcrossLanguageChanges",
-        "PlayerLanguageChoiceSurvivesFreshPlayAndUpdatesEntryUi":
-            "Rpg.Tests.Editor.EchoWellTrialTests.PlayerLanguageChoiceSurvivesFreshPlayAndUpdatesEntryUi",
         "AcceptedOrkLeaderAttackShowsActualPlayerActionClip":
             "Rpg.Tests.Editor.EchoWellTrialTests.AcceptedOrkLeaderAttackShowsActualPlayerActionClip",
+    },
+    "Assets/Game/Tests/Editor/RpgUiLocalizationTests.cs": {
+        "PlayerLanguageChoiceSurvivesFreshPlayAndUpdatesEntryUi":
+            "Rpg.Tests.Editor.RpgUiLocalizationTests.PlayerLanguageChoiceSurvivesFreshPlayAndUpdatesEntryUi",
     },
     "Assets/Game/Tests/Editor/P0BootstrapTests.cs": {
         "EchoWellAudioMuteSurvivesSceneRerouting":
@@ -272,9 +288,9 @@ ADDITIONAL_EDITOR_TESTS = {
         "RetiredBeastDoesNotCaptureOrWarnUntilItReturnsToTheScene":
             "Rpg.Tests.Editor.BeastPatrolCorridorTests.RetiredBeastDoesNotCaptureOrWarnUntilItReturnsToTheScene",
     },
-    "Assets/Game/Tests/Editor/EchoWellOrkBattleTests.cs": {
+    "Assets/Game/Tests/Editor/PartyMovement2DTests.cs": {
         "TriggerOnlyBoxActorBlocksTheFullBattleStepFootprint":
-            "Rpg.Tests.Editor.EchoWellOrkBattleTests.TriggerOnlyBoxActorBlocksTheFullBattleStepFootprint",
+            "Rpg.Tests.Editor.PartyMovement2DTests.TriggerOnlyBoxActorBlocksTheFullBattleStepFootprint",
     },
     "Assets/Game/Tests/Editor/EchoWellTrialTests.cs": {
         "RescuedSurveyorCartTargetUsesTransformedVisibleMarker":
@@ -287,18 +303,22 @@ ADDITIONAL_EDITOR_TESTS = {
             "Rpg.Tests.Editor.EchoWellTrialTests.StaleGameplayInputBeforeTrialInitializationCannotMutateOrExitTheScene",
     },
     "Assets/Game/Tests/Editor/EchoWellLocalizedRescueCopyTests.cs": {
-        "RetryHintShowsEffectiveControlsAfterSavedBindingRemap":
-            "Rpg.Tests.Editor.EchoWellLocalizedRescueCopyTests.RetryHintShowsEffectiveControlsAfterSavedBindingRemap",
-        "EveryPlayableEchoWellLabelAndRewardHasMatchingEnAndChineseCopy":
-            "Rpg.Tests.Editor.EchoWellLocalizedRescueCopyTests.EveryPlayableEchoWellLabelAndRewardHasMatchingEnAndChineseCopy",
-        "WhitewaterPreludeTitleMatchesSelectedSceneLanguage":
-            "Rpg.Tests.Editor.EchoWellLocalizedRescueCopyTests.WhitewaterPreludeTitleMatchesSelectedSceneLanguage",
         "FormationToggleExplainsSteppingInBothLanguages":
             "Rpg.Tests.Editor.EchoWellLocalizedRescueCopyTests.FormationToggleExplainsSteppingInBothLanguages",
-        "WhitewaterReplayLabelUsesOnlyEarnedProgressAndBothSavedLanguages":
-            "Rpg.Tests.Editor.EchoWellLocalizedRescueCopyTests.WhitewaterReplayLabelUsesOnlyEarnedProgressAndBothSavedLanguages",
+    },
+    "Assets/Game/Tests/Editor/RpgUiLocalizationTests.cs": {
+        "RetryHintShowsEffectiveControlsAfterSavedBindingRemap":
+            "Rpg.Tests.Editor.RpgUiLocalizationTests.RetryHintShowsEffectiveControlsAfterSavedBindingRemap",
+        "EveryPlayableEchoWellLabelAndRewardHasMatchingEnAndChineseCopy":
+            "Rpg.Tests.Editor.RpgUiLocalizationTests.EveryPlayableEchoWellLabelAndRewardHasMatchingEnAndChineseCopy",
         "SavedLocalizationTablesAreCachedWhileLiveLocaleChanges":
-            "Rpg.Tests.Editor.EchoWellLocalizedRescueCopyTests.SavedLocalizationTablesAreCachedWhileLiveLocaleChanges",
+            "Rpg.Tests.Editor.RpgUiLocalizationTests.SavedLocalizationTablesAreCachedWhileLiveLocaleChanges",
+    },
+    "Assets/Game/Tests/Editor/WhitewaterPreludeTests.cs": {
+        "WhitewaterPreludeTitleMatchesSelectedSceneLanguage":
+            "Rpg.Tests.Editor.WhitewaterPreludeTests.WhitewaterPreludeTitleMatchesSelectedSceneLanguage",
+        "WhitewaterReplayLabelUsesOnlyEarnedProgressAndBothSavedLanguages":
+            "Rpg.Tests.Editor.WhitewaterPreludeTests.WhitewaterReplayLabelUsesOnlyEarnedProgressAndBothSavedLanguages",
     },
     "Assets/Game/Tests/Editor/EchoWellCompanionActionTests.cs": {
         "OrkStepMustKeepWholeCombatantInsideSavedBattleBounds":

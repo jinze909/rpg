@@ -176,7 +176,7 @@ namespace Rpg.Runtime
             scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
             scaler.matchWidthOrHeight = 0.5f;
 
-            Font builtinFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            Font popupFont = RpgUiLocalization.ResolveUiTextFont();
 
             for (int i = 0; i < MaxPooledNumbers; i++)
             {
@@ -201,8 +201,8 @@ namespace Rpg.Runtime
                 label.raycastTarget = false;
                 label.horizontalOverflow = HorizontalWrapMode.Overflow;
                 label.verticalOverflow = VerticalWrapMode.Overflow;
-                if (builtinFont != null)
-                    label.font = builtinFont;
+                if (popupFont != null)
+                    label.font = popupFont;
 
                 var outline = entryGo.GetComponent<Outline>();
                 outline.effectColor = OutlineInk;
@@ -247,6 +247,10 @@ namespace Rpg.Runtime
 
             driftParity = (driftParity + 1) % 3;
             slot.HorizontalDrift = (driftParity - 1) * 18f;
+
+            Font popupFont = RpgUiLocalization.ResolveUiTextFont();
+            if (popupFont != null)
+                slot.Label.font = popupFont;
 
             slot.Label.text = FormatPopupText(amount, kind);
             slot.Label.fontSize = kind == RpgLiveCombatNumberKind.CriticalDamage ? 30 : 24;

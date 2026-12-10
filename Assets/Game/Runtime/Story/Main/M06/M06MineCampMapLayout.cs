@@ -52,7 +52,7 @@ namespace Rpg.Runtime
 
         public static bool IsWalkable(RpgTileKind tile)
         {
-            return EchoWellLargeMapLayout.IsWalkable(tile, gateOpen: true);
+            return RpgTileWalkability.IsWalkable(tile, gateOpen: true);
         }
 
         public RpgMapZone? FindDistrictAtTile(Vector2Int tile)

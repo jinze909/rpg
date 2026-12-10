@@ -73,6 +73,11 @@ namespace Rpg.Runtime
                 return s_instance;
             }
 
+            if (!RpgLazyEffectHost.CanCreate)
+            {
+                return null;
+            }
+
             var go = new GameObject("RpgLiveCombatItemUseSparkleArcOverhaul");
             DontDestroyOnLoad(go);
             s_instance = go.AddComponent<RpgLiveCombatItemUseSparkleArcOverhaul>();

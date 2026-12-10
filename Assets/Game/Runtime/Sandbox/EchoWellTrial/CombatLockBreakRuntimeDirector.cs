@@ -14,7 +14,8 @@ namespace Rpg.Runtime
     /// and gets no HUD. Whitewater (S00) battles never get this HUD: the
     /// bridgehead runs on the S00 tutorial rules and its own HUD.
     /// Owns zero HP, damage, turn, or defeat authority and never adds
-    /// a GraphicRaycaster or intercepts UGUI input.
+    /// a GraphicRaycaster or intercepts UGUI input. The host exists only
+    /// after the trial calls <see cref="EnsureInstance"/>.
     /// </summary>
     public sealed class CombatLockBreakRuntimeDirector : MonoBehaviour
     {
@@ -35,10 +36,16 @@ namespace Rpg.Runtime
         public CombatLockBreakHudView HudView => HasLiveBattleUi() ? hudView : null;
         public OrkCombatLockBreakAdapter Adapter => HasLiveBattleUi() ? adapter : null;
 
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-        private static void EnsureDirector()
+        /// <summary>
+        /// Creates the director host on demand. Only the Echo Well trial calls
+        /// this, when it registers its own ORK encounter in
+        /// <see cref="EchoWellBattlePresentationScope"/>; a session that never
+        /// starts that encounter (including the mainline Title and S00 flow)
+        /// never creates the host or runs its per-frame update.
+        /// </summary>
+        internal static void EnsureInstance()
         {
-            if (!Application.isPlaying || instance != null)
+            if (instance != null || !RpgLazyEffectHost.CanCreate)
                 return;
             var go = new GameObject("CombatLockBreakRuntimeDirector");
             DontDestroyOnLoad(go);

@@ -169,6 +169,12 @@ namespace Rpg.Runtime
 
         private static Sprite ringSprite;
 
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStaticState()
+        {
+            ringSprite = null;
+        }
+
         // Two thin pixel rings (24 x 24): a sound somewhere in the fog.
         private static Sprite RingSprite()
         {

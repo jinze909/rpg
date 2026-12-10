@@ -74,6 +74,30 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void RpgTileWalkabilityMatchesEchoWellForwarderForEveryTileKind()
+        {
+            var kinds = (RpgTileKind[])System.Enum.GetValues(typeof(RpgTileKind));
+            Assert.That(kinds.Length, Is.GreaterThan(0));
+            bool[] gateStates = { false, true };
+            foreach (RpgTileKind kind in kinds)
+            {
+                foreach (bool gateOpen in gateStates)
+                {
+                    Assert.That(RpgTileWalkability.IsWalkable(kind, gateOpen),
+                        Is.EqualTo(EchoWellLargeMapLayout.IsWalkable(kind, gateOpen)),
+                        $"{kind} gateOpen={gateOpen}");
+                }
+            }
+
+            // Pin the gate and blocked-footprint semantics mainline maps rely on.
+            Assert.That(RpgTileWalkability.IsWalkable(RpgTileKind.GateClosed, gateOpen: false), Is.False);
+            Assert.That(RpgTileWalkability.IsWalkable(RpgTileKind.GateClosed, gateOpen: true), Is.True);
+            Assert.That(RpgTileWalkability.IsWalkable(RpgTileKind.FloorPlain, gateOpen: false), Is.True);
+            Assert.That(RpgTileWalkability.IsWalkable(RpgTileKind.Footprint, gateOpen: true), Is.False);
+            Assert.That(RpgTileWalkability.IsWalkable(RpgTileKind.WallTop, gateOpen: true), Is.False);
+        }
+
+        [Test]
         public void RedSaltHarborLargeMapMeets4xScaleAndReachesEveryM05Trigger()
         {
             RedSaltHarborMapLayout map = RedSaltHarborMapLayout.Build();
@@ -99,20 +123,5 @@ namespace Rpg.Tests.Editor
             }
         }
 
-        [Test]
-        public void WhitewaterCrossingLargeMapConnectsBothBanksAcrossLongPontoonBridge()
-        {
-            WhitewaterCrossingMapLayout map = WhitewaterCrossingMapLayout.Build();
-
-            Assert.That(map.Width, Is.GreaterThanOrEqualTo(RpgWorldMapScale.WhitewaterCrossingMinWidth));
-            Assert.That(map.Height, Is.GreaterThanOrEqualTo(RpgWorldMapScale.WhitewaterCrossingMinHeight));
-            Assert.That(map.PointLights.Count, Is.EqualTo(4));
-
-            var reachable = FloodFill(map.Width, map.Height, map.PlayerSpawn,
-                (x, y) => RedSaltHarborMapLayout.IsWalkable(map.Tiles[x, y]));
-            Assert.That(reachable.Contains(map.CableAnchorTile), Is.True);
-            Assert.That(reachable.Contains(map.BridgeheadDefenseTile), Is.True);
-            Assert.That(reachable.Contains(map.FarBankFrontTile), Is.True);
-        }
     }
 }

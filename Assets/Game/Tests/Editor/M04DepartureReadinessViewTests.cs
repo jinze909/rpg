@@ -405,7 +405,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(view.Details.text, Does.Contain("船只：祁雀民船").And.Contain("领航：阿鸢")
                     .And.Not.Contain(" / "));
                 Assert.That(view.ConfirmButton.interactable, Is.True);
-                EchoWellSmokeHost.CaptureStoryCanvas(root.GetComponentInChildren<Canvas>(true),
+                RpgFrameCapture.CaptureStoryCanvas(root.GetComponentInChildren<Canvas>(true),
                     "m04-voyage-readiness-ready-zh");
             }
             finally

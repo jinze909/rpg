@@ -73,6 +73,11 @@ namespace Rpg.Runtime
                 return s_instance;
             }
 
+            if (!RpgLazyEffectHost.CanCreate)
+            {
+                return null;
+            }
+
             var go = new GameObject("RpgLiveCombatStatusAilmentAuraOverhaul");
             DontDestroyOnLoad(go);
             s_instance = go.AddComponent<RpgLiveCombatStatusAilmentAuraOverhaul>();

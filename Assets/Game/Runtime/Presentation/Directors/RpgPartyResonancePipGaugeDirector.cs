@@ -49,6 +49,12 @@ namespace Rpg.Runtime
         private bool _hasInitialized;
         private bool _isVisible;
 
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStaticState()
+        {
+            _instance = null;
+        }
+
         public static RpgPartyResonancePipGaugeDirector Instance
         {
             get
@@ -167,7 +173,7 @@ namespace Rpg.Runtime
                 return;
             }
 
-            float dt = Mathf.Clamp(SanitizeFinite(deltaTime, 0f), 0f, 0.25f);
+            float dt = Mathf.Clamp(RpgPresentationMath.SanitizeFinite(deltaTime, 0f), 0f, 0.25f);
             _elapsed += dt;
             if (_pulseRemaining > 0f)
             {
@@ -184,7 +190,7 @@ namespace Rpg.Runtime
 
         public static float LayoutGaugeWidth(float screenWidth)
         {
-            float safeScreen = SanitizeFinite(screenWidth, 320f);
+            float safeScreen = RpgPresentationMath.SanitizeFinite(screenWidth, 320f);
             if (safeScreen <= 0f)
             {
                 return DefaultGaugeWidth;
@@ -205,7 +211,7 @@ namespace Rpg.Runtime
 
             if (_canvasRoot != null)
             {
-                DestroySafe(_canvasRoot);
+                RpgPresentationMath.DestroySafe(_canvasRoot);
                 _canvasRoot = null;
                 _canvas = null;
                 _canvasGroup = null;
@@ -217,13 +223,13 @@ namespace Rpg.Runtime
 
             if (_emptyPipTexture != null)
             {
-                DestroySafe(_emptyPipTexture);
+                RpgPresentationMath.DestroySafe(_emptyPipTexture);
                 _emptyPipTexture = null;
             }
 
             if (_litPipTexture != null)
             {
-                DestroySafe(_litPipTexture);
+                RpgPresentationMath.DestroySafe(_litPipTexture);
                 _litPipTexture = null;
             }
         }
@@ -276,7 +282,7 @@ namespace Rpg.Runtime
             _trimRuleImage.color = BrassTrimColor;
             _trimRuleImage.raycastTarget = false;
 
-            Font font = RpgUiLocalization.PresentationFont(ResolveFallbackFont());
+            Font font = RpgUiLocalization.ResolveUiTextFont();
             var captionGo = new GameObject("ResonanceCaption", typeof(RectTransform), typeof(Text));
             captionGo.transform.SetParent(gaugeGo.transform, false);
             var captionRect = captionGo.GetComponent<RectTransform>();
@@ -333,7 +339,7 @@ namespace Rpg.Runtime
             if (!string.Equals(_appliedLanguage, RpgUiLocalization.Language, StringComparison.Ordinal))
             {
                 _appliedLanguage = RpgUiLocalization.Language;
-                _captionLabel.font = RpgUiLocalization.PresentationFont(ResolveFallbackFont());
+                _captionLabel.font = RpgUiLocalization.ResolveUiTextFont();
             }
 
             _captionLabel.text = ResolveCaption();
@@ -417,33 +423,6 @@ namespace Rpg.Runtime
             tex.SetPixels(pixels);
             tex.Apply(false, false);
             return tex;
-        }
-
-        private static Font ResolveFallbackFont()
-        {
-            return Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-        }
-
-        private static float SanitizeFinite(float value, float fallback)
-        {
-            return float.IsNaN(value) || float.IsInfinity(value) ? fallback : value;
-        }
-
-        private static void DestroySafe(UnityEngine.Object obj)
-        {
-            if (obj == null)
-            {
-                return;
-            }
-
-            if (Application.isPlaying)
-            {
-                UnityEngine.Object.Destroy(obj);
-            }
-            else
-            {
-                UnityEngine.Object.DestroyImmediate(obj);
-            }
         }
     }
 }

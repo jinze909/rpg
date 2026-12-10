@@ -63,7 +63,7 @@ namespace Rpg.Runtime
             if (writing)
             {
                 yield return EnterTrial();
-                var party = FindFirstObjectByType<OrkPartyBridge>();
+                var party = FindFirstObjectByType<EchoWellOrkParty>();
                 if (party == null || !party.IsReady)
                 {
                     Fail("The three-member ORK party never became ready after scene load.");
@@ -151,7 +151,7 @@ namespace Rpg.Runtime
             }
             else
             {
-                if (OrkPartyBridge.RescueSettled ||
+                if (EchoWellOrkParty.RescueSettled ||
                     (M02QiQueDebtFacts.TryRead(out bool known) && known) ||
                     !HasFreshVoyageFacts())
                 {
@@ -178,7 +178,7 @@ namespace Rpg.Runtime
                 yield return WaitFor(() => loaded);
                 saves.GameLoaded -= OnGameLoaded;
                 if (!loaded || SceneManager.GetActiveScene().name != RpgTitleEntrance.BootstrapSceneName ||
-                    !OrkPartyBridge.RescueSettled || !HasRescueExperience(ORK.Game.ActiveGroup.GetGroup()) ||
+                    !EchoWellOrkParty.RescueSettled || !HasRescueExperience(ORK.Game.ActiveGroup.GetGroup()) ||
                     !M02QiQueDebtFacts.TryRead(out bool debtKnown) || !debtKnown ||
                     !VerifyVoyageFacts("after checkpoint load"))
                 {
@@ -187,7 +187,7 @@ namespace Rpg.Runtime
                 }
 
                 yield return EnterTrial();
-                var party = FindFirstObjectByType<OrkPartyBridge>();
+                var party = FindFirstObjectByType<EchoWellOrkParty>();
                 if (party == null || !party.IsReady)
                 {
                     Fail("Re-entering the trial did not register the ORK party.");
@@ -401,7 +401,7 @@ namespace Rpg.Runtime
                 yield return WaitFor(() =>
                 {
                     var trial = FindFirstObjectByType<EchoWellTrial>();
-                    var party = FindFirstObjectByType<OrkPartyBridge>();
+                    var party = FindFirstObjectByType<EchoWellOrkParty>();
                     return trial != null && trial.IsReady &&
                         party != null && party.IsReady &&
                         Maki.Initialized && Maki.Game?.Variables != null;
@@ -421,7 +421,7 @@ namespace Rpg.Runtime
             if (members.Count != 3)
                 return false;
             foreach (var member in members)
-                if (member.Status[OrkPartyBridge.ExperienceStatus].GetValue() != OrkPartyBridge.RescueExperience)
+                if (member.Status[OrkPartyBridge.ExperienceStatus].GetValue() != EchoWellOrkParty.RescueExperience)
                     return false;
             return true;
         }

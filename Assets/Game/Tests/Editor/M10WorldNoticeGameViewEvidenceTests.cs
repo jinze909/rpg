@@ -56,14 +56,14 @@ namespace Rpg.Tests.Editor
                 Assert.That(notice.Notice.rectTransform.sizeDelta.y, Is.GreaterThanOrEqualTo(110f));
                 Canvas canvas = root.GetComponentsInChildren<Canvas>(true)
                     .Single(item => item.gameObject.name == "M10 third world notice canvas");
-                EchoWellSmokeHost.CaptureStoryCanvas(canvas, "m10-linchao-third-omen-zh");
+                RpgFrameCapture.CaptureStoryCanvas(canvas, "m10-linchao-third-omen-zh");
 
                 RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                 yield return null;
                 Assert.That(notice.Notice.text, Does.Contain("While the bridge stands, so do I."));
                 Assert.That(notice.Notice.text.Split('\n').Length, Is.GreaterThanOrEqualTo(4),
                     "The English notice should preserve deliberate line breaks.");
-                EchoWellSmokeHost.CaptureStoryCanvas(canvas, "m10-linchao-third-omen-en");
+                RpgFrameCapture.CaptureStoryCanvas(canvas, "m10-linchao-third-omen-en");
 
                 notice.AcknowledgeButton.onClick.Invoke();
                 Assert.That(M10WorldNoticeThreeFacts.TryReadForCurrentArrival(

@@ -46,6 +46,12 @@ namespace Rpg.Runtime
         // shows the same hero. The sprites live as long as the domain.
         private static RpgStageAtlas sharedAtlas;
 
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStaticState()
+        {
+            sharedAtlas = null;
+        }
+
         private readonly Sprite authoredSideIdle;
 
         public RpgHeroFacing Facing { get; private set; } = RpgHeroFacing.Side;

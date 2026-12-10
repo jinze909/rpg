@@ -39,5 +39,5 @@
 ## 4. 工程落地与权威边界
 
 - `CombatLockBreakRules.cs` 仅负责**稳势点、敌方明牌锁条与声井听觉破锁/脱身窗口**的纯规则状态机，**不持有任何独立 HP、伤害数值或败北判定**；所有战斗血量、回合推进与最终胜负仍严格委托给 ORK 3（`OrkPartyBridge`）。
-- 已接线（2026-12-10 核对）：`CombatLockBreakRuntimeDirector` 只在声井试验场通过 `EchoWellBattlePresentationScope` 显式登记的 ORK 队伍战斗期间挂上 `CombatLockBreakHudView` 与 `OrkCombatLockBreakAdapter`，走 `EchoWellAcousticBreakTracker`。其他非 S00 战斗是中性的 `BattleContextMode.Generic`，不挂这套 HUD；白水渡战斗也不挂。
+- 已接线（2026-12-10 核对）：`CombatLockBreakRuntimeDirector` 只在声井试验场通过 `EchoWellBattlePresentationScope` 显式登记的 ORK 队伍战斗期间挂上 `CombatLockBreakHudView` 与 `OrkCombatLockBreakAdapter`，走 `EchoWellAcousticBreakTracker`。它和 `BattleClashVfxDirector`、`BattleFeelAndTelegraphDirector`（威胁横幅、三格职责提示、飘字、镜头抖动）都不再随游戏启动自动创建，只在试验场登记这场战斗时由 `TrialFlowController` 创建，也只表现这场登记的战斗。其他非 S00 战斗是中性的 `BattleContextMode.Generic`，不挂这套 HUD；白水渡战斗也不挂。
 - 白水渡开场单人教学战斗（3 个 ORK 敌人；攻击、盾、稳缆按回合逐个解锁）已由 #2155 合入，由 `WhitewaterDefenseEncounter` 与 `S00BridgeheadTutorial*` 负责。战斗 UI 现代化见 [AI2-STATUS](../../AI2-STATUS.md)。

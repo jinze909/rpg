@@ -69,6 +69,11 @@ namespace Rpg.Runtime
                 return s_instance;
             }
 
+            if (!RpgLazyEffectHost.CanCreate)
+            {
+                return null;
+            }
+
             var host = new GameObject("RpgLiveCourtyardPuddleRippleGlintOverhaul");
             DontDestroyOnLoad(host);
             s_instance = host.AddComponent<RpgLiveCourtyardPuddleRippleGlintOverhaul>();
@@ -77,7 +82,11 @@ namespace Rpg.Runtime
 
         public static void ActivateGlobal(Vector3 puddleCenterWorld)
         {
-            EnsureLiveInstance().ActivatePuddleRipples(puddleCenterWorld);
+            var instance = EnsureLiveInstance();
+            if (instance != null)
+            {
+                instance.ActivatePuddleRipples(puddleCenterWorld);
+            }
         }
 
         private void Awake()
@@ -147,7 +156,7 @@ namespace Rpg.Runtime
                     return;
                 }
 
-                _puddleCenterWorld = SnapToPixelGrid(_puddleAnchor.position);
+                _puddleCenterWorld = RpgPresentationMath.SnapToPixelGrid(_puddleAnchor.position);
             }
 
             if (deltaTime > 0f)
@@ -167,19 +176,6 @@ namespace Rpg.Runtime
             SetRenderersEnabled(false);
         }
 
-        public static float SnapScalar(float value)
-        {
-            return Mathf.Round(value * PixelsPerUnit) / PixelsPerUnit;
-        }
-
-        public static Vector3 SnapToPixelGrid(Vector3 position)
-        {
-            return new Vector3(
-                SnapScalar(position.x),
-                SnapScalar(position.y),
-                position.z);
-        }
-
         public static void ReleaseCachedSprites()
         {
             DestroyObjectSafe(ref s_reflectionSprite);
@@ -192,7 +188,7 @@ namespace Rpg.Runtime
         {
             EnsureVisuals();
 
-            _puddleCenterWorld = SnapToPixelGrid(puddleCenterWorld);
+            _puddleCenterWorld = RpgPresentationMath.SnapToPixelGrid(puddleCenterWorld);
             _rippleTimeSeconds = 0f;
             _isPuddleActive = true;
 
@@ -280,7 +276,7 @@ namespace Rpg.Runtime
                     }
 
                     Vector2 offset = s_rippleOffsets[i];
-                    renderer.transform.position = SnapToPixelGrid(new Vector3(
+                    renderer.transform.position = RpgPresentationMath.SnapToPixelGrid(new Vector3(
                         _puddleCenterWorld.x + offset.x,
                         _puddleCenterWorld.y + offset.y,
                         _puddleCenterWorld.z));

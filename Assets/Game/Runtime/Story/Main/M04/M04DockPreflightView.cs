@@ -22,7 +22,6 @@ namespace Rpg.Runtime
     {
         private readonly GameObject canvasObject;
         private readonly RectTransform panel;
-        private readonly Font latinFont;
         private readonly RpgPixelArtManifest artManifest;
         private readonly Image stageIcon;
         private readonly Text heading;
@@ -54,21 +53,9 @@ namespace Rpg.Runtime
                 throw new ArgumentOutOfRangeException(nameof(route));
             this.onFinished = onFinished ?? throw new ArgumentNullException(nameof(onFinished));
             Route = route;
-            latinFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             artManifest = RpgPixelArtManifest.LoadDefault();
 
-            canvasObject = new GameObject("M04 dock preflight canvas",
-                typeof(RectTransform), typeof(Canvas));
-            canvasObject.transform.SetParent(parent, false);
-            var canvas = canvasObject.GetComponent<Canvas>();
-            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-            canvas.sortingOrder = 129;
-            var scaler = canvasObject.AddComponent<CanvasScaler>();
-            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution = new Vector2(
-                RpgUiTheme.ReferenceWidth, RpgUiTheme.ReferenceHeight);
-            RpgUiTheme.FitReferenceArea(scaler);
-            canvasObject.AddComponent<GraphicRaycaster>();
+            canvasObject = RpgUiTheme.CreateScreenCanvas(parent, "M04 dock preflight canvas", 129).gameObject;
 
             var holder = new GameObject("M04 dock lower dialogue",
                 typeof(RectTransform));
@@ -144,7 +131,7 @@ namespace Rpg.Runtime
             if (stageIcon != null)
                 RpgStoryArtResolver.ApplyPixelSprite(stageIcon, ResolveStageSprite(Stage));
             bool zh = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
-            Font font = RpgUiLocalization.PresentationFont(latinFont);
+            Font font = RpgUiLocalization.ResolveUiTextFont();
             heading.font = dialogue.font = advanceLabel.font = font;
             heading.text = M04DockPreflightCopy.Title(Stage, zh);
             dialogue.text = M04DockPreflightCopy.Describe(Stage, Route, zh);

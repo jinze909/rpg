@@ -149,6 +149,7 @@ namespace Rpg.Tests.Editor
             yield return session.Begin();
             S00BridgeheadTutorial tutorial = session.Tutorial;
             var order = new HeroFirstRecorder(tutorial);
+            var turnIndicator = new TurnIndicatorObserver(session);
             try
             {
                 for (int turn = 0; turn < OptimalLine.Length; turn++)
@@ -179,6 +180,14 @@ namespace Rpg.Tests.Editor
                                 RpgUiLocalization.Get("s00.tutorial.hint.t2", RpgUiLocalization.Chinese)));
                             Assert.That(cardName.text, Does.StartWith(string.Format(
                                 RpgUiLocalization.Get("s00.tutorial.card.enemy", RpgUiLocalization.Chinese), 1)));
+                            turnIndicator.Sample("T2 chinese chooser");
+                            float chineseDeadline = Time.realtimeSinceStartup + 5f;
+                            while (turnIndicator.ChinesePlayerFrames == 0 &&
+                                Time.realtimeSinceStartup < chineseDeadline)
+                            {
+                                yield return null;
+                                turnIndicator.Sample("T2 chinese chooser");
+                            }
                         }
                         finally
                         {
@@ -193,9 +202,10 @@ namespace Rpg.Tests.Editor
                     if (turn == 3)
                         Assert.That(session.Shout.text,
                             Is.EqualTo(RpgUiLocalization.Get(tutorial.Rules.ShenLiTurn4ShoutKey)));
+                    turnIndicator.Sample($"T{turn + 1} chooser");
                     int records = tutorial.History.Count;
                     Assert.That(session.Commit(action), Is.True, $"T{turn + 1} {action} must be accepted.");
-                    yield return session.WaitForRecord(records);
+                    yield return session.WaitForRecord(records, () => turnIndicator.Sample($"T{turn + 1} exchange"));
                     S00TutorialTurnRecord played = AssertRecord(tutorial, records, turn, action);
                     Assert.That(session.Hp(session.Hero), Is.EqualTo(OptimalHeroHp[turn]), played.LogLine);
                 }
@@ -203,17 +213,33 @@ namespace Rpg.Tests.Editor
                 yield return session.WaitForResult();
                 Assert.That(session.Party.EncounterWon, Is.True, "Native ORK victory after the seventh turn.");
                 Assert.That(session.Enemies.All(enemy => enemy.Status.IsDead), Is.True);
+                // Read the real cards on the first presented frame, not after
+                // the legacy pale trail would have had time to decay.
+                yield return null;
+                for (int i = 0; i < session.Enemies.Length; i++)
+                {
+                    string name = $"S00 enemy card {i}";
+                    var track = (RectTransform)session.Hud.transform.Find($"{name}/{name} track");
+                    Assert.That(track.sizeDelta.x, Is.GreaterThan(0f), $"Spearman {i + 1}: health track");
+                    Assert.That(((RectTransform)track.Find($"{name} fill")).sizeDelta.x, Is.Zero,
+                        $"Spearman {i + 1}: Down must clear the live fill");
+                    Assert.That(((RectTransform)track.Find($"{name} lag")).sizeDelta.x, Is.Zero,
+                        $"Spearman {i + 1}: Down must clear the delayed fill too");
+                }
                 Assert.That(tutorial.History.Last().Outcome, Is.EqualTo(S00TutorialOutcome.Win));
                 Assert.That(tutorial.FallbackCount, Is.Zero, "Every spearman ran its scripted intent.");
                 Assert.That(tutorial.DesyncCount, Is.Zero);
                 order.AssertHeroFirst();
+                turnIndicator.AssertObservedTransitions();
             }
             finally
             {
                 order.Detach();
+                turnIndicator.Detach();
             }
 
             yield return session.StopAndAssertCleanup();
+            turnIndicator.AssertHiddenAfterCleanup();
         }
 
         private static IEnumerator RunAttackOnlyWithRetries()
@@ -433,11 +459,14 @@ namespace Rpg.Tests.Editor
                     $"Choosing={Party.ChoosingRescuerIndex}, State={Tutorial.State}.");
             }
 
-            public IEnumerator WaitForRecord(int countBefore)
+            public IEnumerator WaitForRecord(int countBefore, System.Action onFrame = null)
             {
                 float deadline = Time.realtimeSinceStartup + WaitSeconds;
                 while (Tutorial.History.Count <= countBefore && Time.realtimeSinceStartup < deadline)
+                {
                     yield return null;
+                    onFrame?.Invoke();
+                }
             }
 
             public IEnumerator WaitForResult()
@@ -550,6 +579,213 @@ namespace Rpg.Tests.Editor
                     Assert.That(tokens.Where(token => token[0] == 'E').Distinct().Count(),
                         Is.EqualTo(tokens.Count(token => token[0] == 'E')), $"One hit per spearman: [{label}]");
                 }
+            }
+        }
+
+        /// <summary>
+        /// Passively observes what <see cref="RpgBattleTurnIndicatorDirector"/>
+        /// actually renders across live S00 frames without calling
+        /// RefreshLiveBattleState(), correlating each frame against independent
+        /// ORK chooser/action state, <see cref="S00BridgeheadTutorial.EnemyActed"/>,
+        /// and <see cref="RpgBattleCinematicsOverlayDirector.IsPlayingStinger"/>.
+        /// </summary>
+        private sealed class TurnIndicatorObserver
+        {
+            private readonly Session session;
+            private readonly RpgBattleTurnIndicatorDirector indicator;
+            private readonly HashSet<int> observedEnemySlots = new HashSet<int>();
+            private readonly HashSet<string> observedEnemyLabels = new HashSet<string>(System.StringComparer.Ordinal);
+            private int lastActedEnemySlot = -1;
+            private bool hasAcquiredEncounter;
+            private bool prevStingerPlaying;
+            private int sampledFrames;
+            private int stingerFrames;
+            private int stingerHiddenFrames;
+            private int playerPhaseFrames;
+            private int chinesePlayerFrames;
+
+            public int ChinesePlayerFrames => chinesePlayerFrames;
+            private bool observedPlayerPhaseAfterEnemy;
+
+            public TurnIndicatorObserver(Session session)
+            {
+                this.session = session;
+                indicator = RpgBattleTurnIndicatorDirector.Instance;
+                Assert.That(indicator, Is.Not.Null,
+                    "Bootstrap Play Mode must initialize RpgBattleTurnIndicatorDirector.");
+                session.Tutorial.EnemyActed += OnEnemyActed;
+                session.Tutorial.HeroActed += OnHeroActed;
+                session.Tutorial.TurnStarted += OnTurnStarted;
+            }
+
+            public void Detach()
+            {
+                session.Tutorial.EnemyActed -= OnEnemyActed;
+                session.Tutorial.HeroActed -= OnHeroActed;
+                session.Tutorial.TurnStarted -= OnTurnStarted;
+            }
+
+            private void OnEnemyActed(int enemyIndex, S00TutorialEnemyResolution resolution) =>
+                lastActedEnemySlot = enemyIndex;
+
+            private void OnHeroActed(S00TutorialAction action) => lastActedEnemySlot = -1;
+
+            private void OnTurnStarted() => lastActedEnemySlot = -1;
+
+            public void Sample(string context)
+            {
+                sampledFrames++;
+
+                var cinematics = RpgBattleCinematicsOverlayDirector.Instance;
+                bool stingerPlaying = cinematics != null && cinematics.IsPlayingStinger;
+                if (stingerPlaying)
+                {
+                    stingerFrames++;
+                    if (prevStingerPlaying)
+                    {
+                        Assert.That(indicator.CurrentPhase, Is.EqualTo(BattleTurnPhase.Hidden),
+                            $"Turn indicator must stay hidden during battle stinger ({context}).");
+                        Assert.That(indicator.IsIndicatorVisible, Is.False,
+                            $"Turn indicator canvas must stay hidden during battle stinger ({context}).");
+                        stingerHiddenFrames++;
+                    }
+                    prevStingerPlaying = true;
+                    return;
+                }
+
+                prevStingerPlaying = false;
+
+                if (!session.Defence.isActiveAndEnabled || !session.Defence.IsActive ||
+                    !session.Defence.BattleInProgress)
+                {
+                    if (hasAcquiredEncounter)
+                    {
+                        Assert.That(indicator.CurrentPhase, Is.EqualTo(BattleTurnPhase.Hidden),
+                            $"Turn indicator must hide once S00 battle is no longer in progress ({context}).");
+                        Assert.That(indicator.IsIndicatorVisible, Is.False,
+                            $"Turn indicator canvas must hide once S00 battle is no longer in progress ({context}).");
+                    }
+                    return;
+                }
+
+                if (indicator.IsIndicatorVisible)
+                    hasAcquiredEncounter = true;
+
+                int liveOrkEnemySlot = ObserveLiveActingEnemySlot(session.Enemies);
+                int expectedEnemySlot = liveOrkEnemySlot;
+                if (expectedEnemySlot < 0 && session.Defence.ChoosingRescuerIndex < 0 &&
+                    lastActedEnemySlot >= 0 && lastActedEnemySlot < session.Enemies.Length &&
+                    session.Enemies[lastActedEnemySlot] != null && !session.Enemies[lastActedEnemySlot].Status.IsDead)
+                {
+                    expectedEnemySlot = lastActedEnemySlot;
+                }
+
+                if (indicator.CurrentPhase == BattleTurnPhase.EnemyPhase)
+                {
+                    Assert.That(indicator.IsIndicatorVisible, Is.True,
+                        $"Turn indicator canvas must be visible during EnemyPhase ({context}).");
+                    for (int i = 0; i < session.Enemies.Length; i++)
+                    {
+                        if (session.Enemies[i] != null && session.Enemies[i].Status.IsDead)
+                        {
+                            string deadLabel = $"ENEMY {i + 1}/{session.Enemies.Length}";
+                            Assert.That(indicator.CurrentLabel, Is.Not.EqualTo(deadLabel),
+                                $"Dead spearman slot {i + 1} must never own the displayed EnemyPhase ({context}).");
+                        }
+                    }
+
+                    Assert.That(expectedEnemySlot, Is.GreaterThanOrEqualTo(0),
+                        $"Displayed EnemyPhase '{indicator.CurrentLabel}' must correspond to a live enemy slot ({context}).");
+                    string expectedLabel = $"ENEMY {expectedEnemySlot + 1}/{session.Enemies.Length}";
+                    Assert.That(indicator.CurrentLabel, Is.EqualTo(expectedLabel),
+                        $"Turn indicator label must match live S00 enemy slot ({context}).");
+                    observedEnemySlots.Add(expectedEnemySlot);
+                    observedEnemyLabels.Add(expectedLabel);
+                }
+                else if (indicator.CurrentPhase == BattleTurnPhase.PlayerPhase)
+                {
+                    Assert.That(indicator.IsIndicatorVisible, Is.True,
+                        $"Turn indicator canvas must be visible during PlayerPhase ({context}).");
+                    Assert.That(session.Defence.ChoosingRescuerIndex, Is.GreaterThanOrEqualTo(0),
+                        $"PlayerPhase must only appear while the hero chooser is active ({context}).");
+                    bool chinese = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
+                    string expectedPlayerLabel = chinese ? "我方行动" : "PLAYER PHASE";
+                    Assert.That(indicator.CurrentLabel, Is.EqualTo(expectedPlayerLabel),
+                        $"Turn indicator PlayerPhase label must respect active language ({context}).");
+                    playerPhaseFrames++;
+                    if (chinese)
+                        chinesePlayerFrames++;
+                    if (observedEnemySlots.Count > 0)
+                        observedPlayerPhaseAfterEnemy = true;
+                }
+                else if (hasAcquiredEncounter)
+                {
+                    Assert.That(expectedEnemySlot, Is.LessThan(0),
+                        $"Acquired turn indicator must not stay Hidden while enemy slot {expectedEnemySlot + 1} is active ({context}).");
+                    Assert.That(session.Defence.ChoosingRescuerIndex, Is.LessThan(0),
+                        $"Acquired turn indicator must not stay Hidden while hero chooser is open ({context}).");
+                }
+            }
+
+            public void AssertObservedTransitions()
+            {
+                string labels = string.Join(", ",
+                    observedEnemyLabels.OrderBy(label => label, System.StringComparer.Ordinal));
+                Debug.Log($"RPG_S00_TURN_INDICATOR_SAMPLES frames={sampledFrames} stingerFrames={stingerFrames} " +
+                    $"stingerHiddenFrames={stingerHiddenFrames} playerFrames={playerPhaseFrames} " +
+                    $"chinesePlayerFrames={chinesePlayerFrames} playerAfterEnemy={observedPlayerPhaseAfterEnemy} " +
+                    $"enemyLabels=[{labels}]");
+                Assert.That(stingerHiddenFrames, Is.GreaterThan(0),
+                    "S00 optimal line must positively exercise battle stinger suppression.");
+                Assert.That(chinesePlayerFrames, Is.GreaterThan(0),
+                    $"S00 optimal line must positively observe the Chinese PlayerPhase label during T2; " +
+                    $"playerFrames={playerPhaseFrames}, stingerFrames={stingerFrames}, stingerHiddenFrames={stingerHiddenFrames}.");
+                Assert.That(observedEnemyLabels, Is.Not.Empty,
+                    "S00 optimal line must display at least one live EnemyPhase turn indicator label.");
+                Assert.That(observedEnemySlots.Any(slot => slot > 0), Is.True,
+                    $"S00 optimal line must display a later enemy slot beyond ENEMY 1/3; observed=[{labels}].");
+                Assert.That(observedPlayerPhaseAfterEnemy, Is.True,
+                    $"S00 optimal line must naturally return to PlayerPhase after an EnemyPhase; " +
+                    $"playerFrames={playerPhaseFrames}, enemyLabels=[{labels}].");
+            }
+
+            public void AssertHiddenAfterCleanup()
+            {
+                Assert.That(indicator.CurrentPhase, Is.EqualTo(BattleTurnPhase.Hidden),
+                    "Turn indicator must naturally return to Hidden after S00 encounter cleanup.");
+                Assert.That(indicator.IsIndicatorVisible, Is.False,
+                    "Turn indicator canvas must naturally hide after S00 encounter cleanup.");
+                Assert.That(indicator.CurrentLabel, Is.Empty,
+                    "Turn indicator label must clear after S00 encounter cleanup.");
+            }
+
+            private static int ObserveLiveActingEnemySlot(Combatant[] enemies)
+            {
+                if (enemies == null)
+                    return -1;
+                for (int i = 0; i < enemies.Length; i++)
+                {
+                    Combatant enemy = enemies[i];
+                    if (enemy != null && !enemy.Status.IsDead && enemy.Actions != null && enemy.Actions.IsChoosing)
+                        return i;
+                }
+                for (int i = 0; i < enemies.Length; i++)
+                {
+                    Combatant enemy = enemies[i];
+                    if (enemy != null && !enemy.Status.IsDead && enemy.Actions != null &&
+                        IsLiveEnemyTurnAction(enemy.Actions.Current))
+                        return i;
+                }
+                return -1;
+            }
+
+            private static bool IsLiveEnemyTurnAction(BaseAction action)
+            {
+                return action != null &&
+                    !action.IsType(ActionType.Death) &&
+                    !action.IsType(ActionType.Join) &&
+                    !action.IsType(ActionType.ChangeMember) &&
+                    !action.IsType(ActionType.GridMove);
             }
         }
 

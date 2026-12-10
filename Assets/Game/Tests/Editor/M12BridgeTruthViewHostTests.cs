@@ -141,7 +141,7 @@ namespace Rpg.Tests.Editor
                             }
                             StringAssert.Contains("缆口", view.Pager.CurrentPage);
                             view.Pager.RevealPage();
-                            EchoWellSmokeHost.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(),
+                            RpgFrameCapture.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(),
                                 "m12-shed-observed-bridge-clues-zh");
                         }
 
@@ -196,7 +196,7 @@ namespace Rpg.Tests.Editor
             }
             StringAssert.Contains(expectedVisibleText, view.Pager.CurrentPage);
             StringAssert.Contains(expectedVisibleText, view.Pager.PageText.text);
-            EchoWellSmokeHost.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(), capture);
+            RpgFrameCapture.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(), capture);
         }
 
         [Test]
@@ -323,7 +323,7 @@ namespace Rpg.Tests.Editor
             ((RectTransform)view.Pager.NextButton.transform).GetWorldCorners(next);
             Assert.That(body[0].y, Is.GreaterThan(next[1].y),
                 "The visible next control must sit below the usable dialogue area.");
-            EchoWellSmokeHost.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(), capture);
+            RpgFrameCapture.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(), capture);
         }
 
         [Test]
@@ -373,7 +373,7 @@ namespace Rpg.Tests.Editor
                     AssertAndCaptureDisclosureFooter(view, "m12-disclosure-footer-en");
                     AssertAndCaptureShenTestimony(view, "custodian with authority", "m12-custody-pending-en");
                     view.Pager.FinishAll();
-                    EchoWellSmokeHost.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(), "m12-bridge-disclosure-choice-context-en");
+                    RpgFrameCapture.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(), "m12-bridge-disclosure-choice-context-en");
                     RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                     Assert.That(view.Body.text, Does.Contain("只收存未披露的材料"));
                     StringAssert.Contains("伊蕾是否在场、是否仍有保管权限，眼下没有核实", view.Pager.FullText);
@@ -388,7 +388,7 @@ namespace Rpg.Tests.Editor
                     AssertAndCaptureDisclosureFooter(view, "m12-disclosure-footer-zh");
                     AssertAndCaptureShenTestimony(view, "有权保管的监察方", "m12-custody-pending-zh");
                     view.Pager.FinishAll();
-                    EchoWellSmokeHost.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(), "m12-bridge-disclosure-choice-context");
+                    RpgFrameCapture.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(), "m12-bridge-disclosure-choice-context");
                 }
                 finally { RpgUiLocalization.SetLanguage(language); }
 
@@ -696,7 +696,7 @@ namespace Rpg.Tests.Editor
                                     Is.LessThan(view.Body.rectTransform.anchoredPosition.y + view.Body.rectTransform.rect.yMin));
                             }
                         }
-                        EchoWellSmokeHost.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(),
+                        RpgFrameCapture.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(),
                             language == RpgUiLocalization.Chinese
                                 ? "m12-disclosure-readable-zh" : "m12-disclosure-readable-en");
                     }

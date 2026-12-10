@@ -179,9 +179,11 @@ namespace Rpg.Runtime
             areaTitleText.resizeTextForBestFit = true;
             areaTitleText.resizeTextMinSize = 14;
             areaTitleText.resizeTextMaxSize = 22;
-            Font builtinFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            if (builtinFont != null)
-                areaTitleText.font = builtinFont;
+            // Built at scene load, before any title shows: never throw here;
+            // the arrival trigger applies the language's presentation font.
+            Font titleFont = RpgUiLocalization.ResolveUiTextFontOrBuiltin();
+            if (titleFont != null)
+                areaTitleText.font = titleFont;
 
             var titleShadow = titleGo.GetComponent<Shadow>();
             titleShadow.effectColor = new Color(0.03f, 0.03f, 0.06f, 0.92f);
@@ -232,7 +234,7 @@ namespace Rpg.Runtime
                 plaqueElapsed = 0f;
                 if (areaTitleText != null)
                 {
-                    areaTitleText.font = RpgUiLocalization.PresentationFont(areaTitleText.font);
+                    areaTitleText.font = RpgUiLocalization.ResolveUiTextFont();
                     areaTitleText.text = displayName;
                 }
                 if (plaqueGroup != null)

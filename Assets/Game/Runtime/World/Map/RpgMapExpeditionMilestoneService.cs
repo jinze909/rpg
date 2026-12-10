@@ -213,6 +213,12 @@ namespace Rpg.Runtime
         [ThreadStatic] private static bool _claimInProgress;
         private RpgMapCrossMapProgressSnapshot _claimProgress;
 
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStaticState()
+        {
+            _claimInProgress = false;
+        }
+
         public RpgMapExpeditionMilestoneService(
             Func<string, int> getInt = null,
             Action<string, int> setInt = null,

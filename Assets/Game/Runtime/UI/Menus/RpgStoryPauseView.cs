@@ -346,8 +346,7 @@ namespace Rpg.Runtime
 
         private void BuildLogPages()
         {
-            Font font = RpgUiLocalization.PresentationFont(
-                Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf"));
+            Font font = RpgUiLocalization.ResolveUiTextFont();
             logTitle.font = logBody.font = logOlderLabel.font = logNewerLabel.font = logCloseLabel.font = font;
             Rect rect = logBody.rectTransform.rect;
             var settings = logBody.GetGenerationSettings(rect.size);
@@ -484,8 +483,7 @@ namespace Rpg.Runtime
         private void Refresh()
         {
             bool zh = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
-            Font font = RpgUiLocalization.PresentationFont(
-                Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf"));
+            Font font = RpgUiLocalization.ResolveUiTextFont();
             heading.font = detail.font = resumeLabel.font = languageLabel.font = audioLabel.font =
                 textSpeedLabel.font = exitLabel.font = font;
             heading.text = confirming ? (zh ? "返回标题界面？" : "Return to title?") : (zh ? "已暂停" : "Paused");

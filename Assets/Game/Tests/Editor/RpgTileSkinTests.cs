@@ -211,13 +211,6 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
-        public void WhitewaterCrossingMapDrawsWithTheSkin()
-        {
-            AssertDrawsWithSkin(parent =>
-                RpgLargeMapChunkRenderer.BuildForWhitewaterCrossing(parent, WhitewaterCrossingMapLayout.Build()));
-        }
-
-        [Test]
         public void StreamingHarborMapDrawsWithTheSkin()
         {
             AssertDrawsWithSkin(parent =>

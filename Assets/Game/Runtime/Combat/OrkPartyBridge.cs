@@ -21,8 +21,6 @@ namespace Rpg.Runtime
         public const int HealthStatusIndex = 1;
         // Generic ORK EXP asset index, independent of instance-specific quest rewards.
         public const int ExperienceStatus = 4;
-        public static string RescueQuestGuid => EchoWellRescueConfig.Load().RescueQuestGuid;
-        public static int RescueExperience => EchoWellRescueConfig.Load().RescueExperience;
 
         // Player-selected comparison rules only; ORK still owns every actor,
         // primary action, HP, turn and victory. Read once when battle starts.
@@ -35,8 +33,9 @@ namespace Rpg.Runtime
             PlayerPrefs.Save();
         }
 
-        public static bool RescueSettled => ORK.Initialized &&
-            ORK.Game.Quests.GetQuest(ORK.Quests.Get(RescueQuestGuid))?.IsFinished() == true;
+        // Lets a subclass carry banked experience from saves that still used
+        // ORK combatant 0 for the prototype party. The mainline never does.
+        protected virtual bool TransferLegacyPrototypeExperience => false;
 
         private List<BaseAction> gateActions = new List<BaseAction>(1);
         private static readonly CheckAction IsGateAction = action => action is OpenGateAction;
@@ -282,7 +281,7 @@ namespace Rpg.Runtime
                 // runtime BattleSystem objects to be reference-equal.
                 // Transfer only ORK-owned banked experience, never HP.
                 var legacySetting = defaultCombatant.Settings.GUID == PrototypeCombatantGuid &&
-                    RescueSettled ? ORK.Combatants.Get(0) : null;
+                    TransferLegacyPrototypeExperience ? ORK.Combatants.Get(0) : null;
                 for (int i = 0; i < members.Count; i++)
                     if (previousMembers[i] != null &&
                         (previousMembers[i].Setting == members[i].Setting ||
@@ -296,60 +295,6 @@ namespace Rpg.Runtime
             IsReady = true;
             movementController.SetFrameworkReady();
             formation.SetFrameworkReady();
-        }
-
-        public bool SettleRescue()
-        {
-            if (!IsReady)
-                return false;
-            QuestSetting setting = ORK.Quests.Get(RescueQuestGuid);
-            if (setting == null)
-                throw new InvalidOperationException("The EchoWell rescue quest asset is missing.");
-
-            var quests = ORK.Game.Quests;
-            Quest quest = quests.GetQuest(setting);
-            if (quest?.IsFinished() == true)
-            {
-                // Completing a quest is persistent, but the scene's playable
-                // party is newly registered after load/re-entry. Keep ORK's
-                // active player group attached to those actors even when no
-                // second reward is due.
-                AssignPlayerGroup();
-                return true;
-            }
-
-            AssignPlayerGroup();
-            if (quest == null)
-            {
-                quests.AddQuest(setting, true, false, false);
-                quest = quests.GetQuest(setting);
-            }
-            if (quest == null)
-                return false;
-
-            var reward = setting.reward;
-            var authoredExperience = reward.experience;
-            if (authoredExperience.Length == 0)
-            {
-                var experience = new QuestExperienceReward
-                {
-                    combatantScope = MenuCombatantScope.Group,
-                    rewardValue = new FloatValue<GameObjectSelection>(RescueExperience)
-                };
-                experience.status.SetAsset(ORK.StatusValues.GetAsset(ExperienceStatus));
-                reward.experience = new[] { experience };
-            }
-            try
-            {
-                // ORK grants rewards synchronously inside SetFinished.
-                quest.SetFinished(members[0], false, false, true, false, false);
-            }
-            finally
-            {
-                if (authoredExperience.Length == 0)
-                    reward.experience = authoredExperience;
-            }
-            return quest.IsFinished();
         }
 
         // The vendor may create its controller several frames AFTER group
@@ -786,7 +731,7 @@ namespace Rpg.Runtime
             return accepted;
         }
 
-        private void AssignPlayerGroup()
+        protected void AssignPlayerGroup()
         {
             if (ORK.Game.PlayerHandler.ActiveGroup == PlayerGroup)
             {

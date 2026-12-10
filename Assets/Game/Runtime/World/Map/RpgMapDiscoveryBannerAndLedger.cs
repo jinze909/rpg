@@ -231,9 +231,7 @@ namespace Rpg.Runtime
                 panelImage.raycastTarget = false;
 
                 // Use the same bundled Chinese glyphs as the story, dock and weather HUD.
-                Font font = Resources.Load<Font>("Fonts/RpgCjk");
-                if (font == null)
-                    font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+                Font font = RpgUiLocalization.ResolveUiTextFontOrBuiltin();
 
                 var hObj = new GameObject("Headline", typeof(RectTransform), typeof(Text));
                 hObj.transform.SetParent(bannerPanel.transform, false);
@@ -333,20 +331,13 @@ namespace Rpg.Runtime
             bannerPanel.SetActive(true);
         }
 
-        private static void DestroySafe(UnityEngine.Object obj)
-        {
-            if (obj == null) return;
-            if (Application.isPlaying) UnityEngine.Object.Destroy(obj);
-            else UnityEngine.Object.DestroyImmediate(obj);
-        }
-
         public void Dispose()
         {
             if (disposed) return;
             disposed = true;
             showing = false;
             queue.Clear();
-            DestroySafe(rootObject);
+            RpgPresentationMath.DestroySafe(rootObject);
         }
     }
 }

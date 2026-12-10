@@ -15,7 +15,7 @@ namespace Rpg.Runtime
     /// scripted intents come from <see cref="S00BridgeheadTutorial"/>, the
     /// hero's Attack / Shield / Steady commands, and the bridge sprites.
     /// </summary>
-    public sealed class WhitewaterDefenseEncounter : MonoBehaviour
+    public sealed class WhitewaterDefenseEncounter : MonoBehaviour, IRpgBattleActivitySource
     {
         private static readonly Color Ink = new Color(0.87f, 0.90f, 0.88f);
         private static readonly Color Brass = new Color(0.91f, 0.72f, 0.40f);
@@ -146,6 +146,22 @@ namespace Rpg.Runtime
         public string LastStopReason { get; private set; }
         public bool IsReady => party != null && party.IsReady;
         public bool BattleInProgress => party != null && party.BattleInProgress;
+        /// <summary>
+        /// Same predicate presentation directors used to scan for: enabled,
+        /// latched active and the sibling ORK party bridge's battle running.
+        /// Reads the sibling bridge lazily so it matches GetComponent even
+        /// before Awake has cached <see cref="party"/>.
+        /// </summary>
+        bool IRpgBattleActivitySource.IsBattleInProgress
+        {
+            get
+            {
+                if (this == null || !isActiveAndEnabled || !IsActive)
+                    return false;
+                OrkPartyBridge bridge = party != null ? party : GetComponent<OrkPartyBridge>();
+                return bridge != null && bridge.BattleInProgress;
+            }
+        }
         /// <summary>The live tutorial director while an attempt runs; null otherwise.</summary>
         public S00BridgeheadTutorial Tutorial => tutorial;
         /// <summary>The enemy index the Attack command targets.</summary>
@@ -169,11 +185,13 @@ namespace Rpg.Runtime
         private void OnEnable()
         {
             RpgUiLocalization.Changed += RefreshLocalizedPresentation;
+            RpgBattleActivity.Register(this);
         }
 
         private void OnDisable()
         {
             RpgUiLocalization.Changed -= RefreshLocalizedPresentation;
+            RpgBattleActivity.Unregister(this);
             // A scene handoff can deactivate the Bootstrap root while the
             // ORK first-turn wait or chooser coroutine is still running.
             // Unity stops coroutines on deactivation but leaves our active
@@ -1366,8 +1384,7 @@ namespace Rpg.Runtime
         {
             if (hud == null)
                 return;
-            Font font = RpgUiLocalization.PresentationFont(
-                Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf"));
+            Font font = RpgUiLocalization.ResolveUiTextFont();
             if (heading != null)
             {
                 heading.text = Copy(PlayerCopyTitleEnglish, PlayerCopyTitleChinese);
@@ -1662,7 +1679,7 @@ namespace Rpg.Runtime
                 card.Border.effectDistance = targeted ? new Vector2(2f, -2f) : new Vector2(1.5f, -1.5f);
                 card.Portrait.color = down ? new Color(0.4f, 0.4f, 0.4f, 0.6f)
                     : hit ? new Color(1f, 0.55f, 0.5f) : Color.white;
-                SetBar(card, hp, max);
+                SetBar(card, hp, max, down);
             }
         }
 
@@ -1709,12 +1726,13 @@ namespace Rpg.Runtime
             !tutorial.State.IsOffBalance(enemyIndex) &&
             tutorial.Rules.IncomingDamage(tutorial.Intents[enemyIndex], kind, out _) > 0;
 
-        private static void SetBar(StatusCard card, int hp, int max)
+        private static void SetBar(StatusCard card, int hp, int max, bool down = false)
         {
-            float fraction = Mathf.Clamp01((float)hp / Mathf.Max(1, max));
+            float fraction = down ? 0f : Mathf.Clamp01((float)hp / Mathf.Max(1, max));
             float height = card.Fill.sizeDelta.y > 0f ? card.Fill.sizeDelta.y : 8f;
             card.Fill.sizeDelta = new Vector2(card.Track.sizeDelta.x * fraction, height);
-            if (fraction > card.LagFraction)
+            // A down card must not still look alive while the pale damage trail decays.
+            if (down || fraction > card.LagFraction)
                 card.LagFraction = fraction;
             card.Lag.sizeDelta = new Vector2(card.Track.sizeDelta.x * card.LagFraction, height);
         }

@@ -46,6 +46,12 @@ namespace Rpg.Runtime
         public bool IsCaretVisible => _caretImage != null && _caretImage.gameObject.activeSelf;
         public Vector2 CaretPosition => _caretRect != null ? _caretRect.anchoredPosition : Vector2.zero;
 
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStaticState()
+        {
+            _instance = null;
+        }
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void EnsureRuntimeInstance()
         {
@@ -171,7 +177,7 @@ namespace Rpg.Runtime
             }
 
             EnsureVisualsBuilt();
-            float dt = Mathf.Max(0f, SanitizeFinite(deltaTime, 0f));
+            float dt = Mathf.Max(0f, RpgPresentationMath.SanitizeFinite(deltaTime, 0f));
             _elapsed += dt;
 
             if (!TryComputeTargetBottomRight(target, out Vector2 desiredPos))
@@ -225,13 +231,13 @@ namespace Rpg.Runtime
             Vector2 caretSize,
             Vector2 screenSize)
         {
-            float screenW = Mathf.Max(0f, SanitizeFinite(screenSize.x, 0f));
-            float screenH = Mathf.Max(0f, SanitizeFinite(screenSize.y, 0f));
-            float width = Mathf.Clamp(SanitizeFinite(caretSize.x, CaretDisplaySizePx), 0f, screenW);
-            float height = Mathf.Clamp(SanitizeFinite(caretSize.y, CaretDisplaySizePx), 0f, screenH);
+            float screenW = Mathf.Max(0f, RpgPresentationMath.SanitizeFinite(screenSize.x, 0f));
+            float screenH = Mathf.Max(0f, RpgPresentationMath.SanitizeFinite(screenSize.y, 0f));
+            float width = Mathf.Clamp(RpgPresentationMath.SanitizeFinite(caretSize.x, CaretDisplaySizePx), 0f, screenW);
+            float height = Mathf.Clamp(RpgPresentationMath.SanitizeFinite(caretSize.y, CaretDisplaySizePx), 0f, screenH);
 
-            float rawX = SanitizeFinite(targetBottomRight.x, width) - CaretInsetRightPx;
-            float rawY = SanitizeFinite(targetBottomRight.y, 0f) + CaretInsetBottomPx + SanitizeFinite(bobY, 0f);
+            float rawX = RpgPresentationMath.SanitizeFinite(targetBottomRight.x, width) - CaretInsetRightPx;
+            float rawY = RpgPresentationMath.SanitizeFinite(targetBottomRight.y, 0f) + CaretInsetBottomPx + RpgPresentationMath.SanitizeFinite(bobY, 0f);
 
             float clampedX = Mathf.Clamp(Mathf.Round(rawX), width, screenW);
             float clampedY = Mathf.Clamp(Mathf.Round(rawY), 0f, Mathf.Max(0f, screenH - height));
@@ -267,7 +273,7 @@ namespace Rpg.Runtime
 
             if (_canvasRoot != null)
             {
-                DestroySafe(_canvasRoot);
+                RpgPresentationMath.DestroySafe(_canvasRoot);
                 _canvasRoot = null;
                 _canvas = null;
                 _caretRect = null;
@@ -278,13 +284,13 @@ namespace Rpg.Runtime
 
             if (_caretTexture != null)
             {
-                DestroySafe(_caretTexture);
+                RpgPresentationMath.DestroySafe(_caretTexture);
                 _caretTexture = null;
             }
 
             if (_shadowTexture != null)
             {
-                DestroySafe(_shadowTexture);
+                RpgPresentationMath.DestroySafe(_shadowTexture);
                 _shadowTexture = null;
             }
         }
@@ -348,29 +354,7 @@ namespace Rpg.Runtime
 
         private static bool IsBattleActive()
         {
-            foreach (var encounter in UnityEngine.Object.FindObjectsByType<OrkRoleEncounter>())
-            {
-                if (encounter.isActiveAndEnabled && encounter.IsActive)
-                {
-                    return true;
-                }
-            }
-
-            foreach (var encounter in UnityEngine.Object.FindObjectsByType<WhitewaterDefenseEncounter>())
-            {
-                if (!encounter.isActiveAndEnabled || !encounter.IsActive)
-                {
-                    continue;
-                }
-
-                var party = encounter.GetComponent<OrkPartyBridge>();
-                if (party != null && party.BattleInProgress)
-                {
-                    return true;
-                }
-            }
-
-            return false;
+            return RpgBattleActivity.AnyBattleInProgress();
         }
 
         private RectTransform ResolveActiveTarget()
@@ -490,28 +474,6 @@ namespace Rpg.Runtime
             tex.SetPixels(pixels);
             tex.Apply(false, false);
             return tex;
-        }
-
-        private static float SanitizeFinite(float value, float fallback)
-        {
-            return float.IsNaN(value) || float.IsInfinity(value) ? fallback : value;
-        }
-
-        private static void DestroySafe(UnityEngine.Object obj)
-        {
-            if (obj == null)
-            {
-                return;
-            }
-
-            if (Application.isPlaying)
-            {
-                UnityEngine.Object.Destroy(obj);
-            }
-            else
-            {
-                UnityEngine.Object.DestroyImmediate(obj);
-            }
         }
     }
 }

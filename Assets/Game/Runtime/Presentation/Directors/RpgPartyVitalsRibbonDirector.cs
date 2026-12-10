@@ -115,6 +115,12 @@ namespace Rpg.Runtime
         public string HpLabelText => hpValueText != null ? hpValueText.text : string.Empty;
         public string ResonanceLabelText => resonanceValueText != null ? resonanceValueText.text : string.Empty;
 
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStaticState()
+        {
+            instance = null;
+        }
+
         public static RpgPartyVitalsRibbonDirector Instance
         {
             get
@@ -358,29 +364,7 @@ namespace Rpg.Runtime
                 return true;
             }
 
-            foreach (OrkRoleEncounter roleEncounter in UnityEngine.Object.FindObjectsByType<OrkRoleEncounter>())
-            {
-                if (roleEncounter != null && roleEncounter.isActiveAndEnabled && roleEncounter.IsActive)
-                {
-                    return true;
-                }
-            }
-
-            foreach (WhitewaterDefenseEncounter defenseEncounter in UnityEngine.Object.FindObjectsByType<WhitewaterDefenseEncounter>())
-            {
-                if (defenseEncounter == null || !defenseEncounter.isActiveAndEnabled || !defenseEncounter.IsActive)
-                {
-                    continue;
-                }
-
-                OrkPartyBridge party = defenseEncounter.GetComponent<OrkPartyBridge>();
-                if (party != null && party.BattleInProgress)
-                {
-                    return true;
-                }
-            }
-
-            return false;
+            return RpgBattleActivity.AnyBattleInProgress();
         }
 
         private void EnsureVisuals()
@@ -430,7 +414,7 @@ namespace Rpg.Runtime
             innerImage.color = FrameInnerColor;
             innerImage.raycastTarget = false;
 
-            Font font = ResolveFont();
+            Font font = RpgUiLocalization.ResolveUiTextFont();
 
             actorNameText = CreateLabel(innerGo.transform, "ActorNameLabel", font, 12, FontStyle.Bold, HeaderTextColor, TextAnchor.MiddleLeft);
             SetRect(actorNameText.rectTransform, 10f, -6f, -10f, 16f, anchorTop: true);
@@ -697,12 +681,6 @@ namespace Rpg.Runtime
             tex.SetPixels(pixels);
             tex.Apply(updateMipmaps: false, makeNoLongerReadable: false);
             return tex;
-        }
-
-        private static Font ResolveFont()
-        {
-            Font fallback = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            return RpgUiLocalization.PresentationFont(fallback);
         }
 
         private static float SanitizeFinite(float value, float fallback, float min, float max)

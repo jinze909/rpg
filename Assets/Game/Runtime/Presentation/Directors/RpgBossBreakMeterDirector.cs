@@ -51,6 +51,12 @@ namespace Rpg.Runtime
         private float _pollTimer;
         private bool _isActive;
 
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStaticState()
+        {
+            _instance = null;
+        }
+
         public static RpgBossBreakMeterDirector Instance
         {
             get
@@ -172,7 +178,7 @@ namespace Rpg.Runtime
                 return;
             }
 
-            float dt = Mathf.Clamp(SanitizeFinite(deltaTime, 0f), 0f, 0.25f);
+            float dt = Mathf.Clamp(RpgPresentationMath.SanitizeFinite(deltaTime, 0f), 0f, 0.25f);
             _pulseClock += dt;
             if (_pulseClock > 1000f)
             {
@@ -197,7 +203,7 @@ namespace Rpg.Runtime
 
         public static float LayoutMeterWidth(float screenWidth)
         {
-            float safeScreen = SanitizeFinite(screenWidth, 320f);
+            float safeScreen = RpgPresentationMath.SanitizeFinite(screenWidth, 320f);
             if (safeScreen <= 0f)
             {
                 return DefaultMeterWidth;
@@ -216,7 +222,7 @@ namespace Rpg.Runtime
 
             if (_canvasRoot != null)
             {
-                DestroySafe(_canvasRoot);
+                RpgPresentationMath.DestroySafe(_canvasRoot);
                 _canvasRoot = null;
                 _canvas = null;
                 _meterRect = null;
@@ -226,13 +232,13 @@ namespace Rpg.Runtime
 
             if (_intactShieldTexture != null)
             {
-                DestroySafe(_intactShieldTexture);
+                RpgPresentationMath.DestroySafe(_intactShieldTexture);
                 _intactShieldTexture = null;
             }
 
             if (_crackedShieldTexture != null)
             {
-                DestroySafe(_crackedShieldTexture);
+                RpgPresentationMath.DestroySafe(_crackedShieldTexture);
                 _crackedShieldTexture = null;
             }
         }
@@ -302,7 +308,7 @@ namespace Rpg.Runtime
             innerImg.color = InnerFillColor;
             innerImg.raycastTarget = false;
 
-            Font font = RpgUiLocalization.PresentationFont(ResolveFallbackFont());
+            Font font = RpgUiLocalization.ResolveUiTextFont();
             var labelGo = new GameObject("StatusLabel", typeof(RectTransform), typeof(Text));
             labelGo.transform.SetParent(innerGo.transform, false);
             var labelRect = labelGo.GetComponent<RectTransform>();
@@ -350,7 +356,7 @@ namespace Rpg.Runtime
             bool chinese = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
 
             _meterRect.sizeDelta = new Vector2(LayoutMeterWidth(viewportWidth), MeterHeight);
-            _statusLabel.font = RpgUiLocalization.PresentationFont(ResolveFallbackFont());
+            _statusLabel.font = RpgUiLocalization.ResolveUiTextFont();
             _statusLabel.text = IsBroken
                 ? (chinese ? "破防" : "BROKEN")
                 : (chinese ? "架势" : "GUARD");
@@ -429,56 +435,7 @@ namespace Rpg.Runtime
 
         private static bool IsBattleActive()
         {
-            foreach (OrkRoleEncounter encounter in UnityEngine.Object.FindObjectsByType<OrkRoleEncounter>())
-            {
-                if (encounter != null && encounter.isActiveAndEnabled && encounter.IsActive)
-                {
-                    return true;
-                }
-            }
-
-            foreach (WhitewaterDefenseEncounter encounter in UnityEngine.Object.FindObjectsByType<WhitewaterDefenseEncounter>())
-            {
-                if (encounter == null || !encounter.isActiveAndEnabled || !encounter.IsActive)
-                {
-                    continue;
-                }
-
-                OrkPartyBridge party = encounter.GetComponent<OrkPartyBridge>();
-                if (party != null && party.BattleInProgress)
-                {
-                    return true;
-                }
-            }
-
-            return false;
-        }
-
-        private static Font ResolveFallbackFont()
-        {
-            return Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-        }
-
-        private static float SanitizeFinite(float value, float fallback)
-        {
-            return float.IsNaN(value) || float.IsInfinity(value) ? fallback : value;
-        }
-
-        private static void DestroySafe(UnityEngine.Object obj)
-        {
-            if (obj == null)
-            {
-                return;
-            }
-
-            if (Application.isPlaying)
-            {
-                UnityEngine.Object.Destroy(obj);
-            }
-            else
-            {
-                UnityEngine.Object.DestroyImmediate(obj);
-            }
+            return RpgBattleActivity.AnyBattleInProgress();
         }
     }
 }

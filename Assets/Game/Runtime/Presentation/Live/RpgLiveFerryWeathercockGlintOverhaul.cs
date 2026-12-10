@@ -62,6 +62,11 @@ namespace Rpg.Runtime
                 return s_instance;
             }
 
+            if (!RpgLazyEffectHost.CanCreate)
+            {
+                return null;
+            }
+
             var host = new GameObject("RpgLiveFerryWeathercockGlintOverhaul");
             DontDestroyOnLoad(host);
             s_instance = host.AddComponent<RpgLiveFerryWeathercockGlintOverhaul>();
@@ -70,7 +75,11 @@ namespace Rpg.Runtime
 
         public static void ActivateGlobal(Vector3 spireTopWorld)
         {
-            EnsureLiveInstance().ActivateWeathercockGlint(spireTopWorld);
+            var instance = EnsureLiveInstance();
+            if (instance != null)
+            {
+                instance.ActivateWeathercockGlint(spireTopWorld);
+            }
         }
 
         private void Awake()
@@ -140,7 +149,7 @@ namespace Rpg.Runtime
                     return;
                 }
 
-                _spireTopWorld = SnapToPixelGrid(_spireAnchor.position);
+                _spireTopWorld = RpgPresentationMath.SnapToPixelGrid(_spireAnchor.position);
             }
 
             if (deltaTime > 0f)
@@ -160,19 +169,6 @@ namespace Rpg.Runtime
             SetRenderersEnabled(false);
         }
 
-        public static float SnapScalar(float value)
-        {
-            return Mathf.Round(value * PixelsPerUnit) / PixelsPerUnit;
-        }
-
-        public static Vector3 SnapToPixelGrid(Vector3 position)
-        {
-            return new Vector3(
-                SnapScalar(position.x),
-                SnapScalar(position.y),
-                position.z);
-        }
-
         public static void ReleaseCachedSprites()
         {
             DestroyObjectSafe(ref s_glintSprite);
@@ -185,7 +181,7 @@ namespace Rpg.Runtime
         {
             EnsureVisuals();
 
-            _spireTopWorld = SnapToPixelGrid(spireTopWorld);
+            _spireTopWorld = RpgPresentationMath.SnapToPixelGrid(spireTopWorld);
             _skyTimeSeconds = 0f;
             _isSkyActive = true;
 
@@ -274,7 +270,7 @@ namespace Rpg.Runtime
                     float cycle = Mathf.Repeat((timeSeconds * (0.28f + (0.06f * i))) + (i * 0.25f), 1f);
                     float driftX = Mathf.Lerp(-0.9375f, 1.0625f, cycle);
                     float offsetY = 0.25f + (0.1875f * i) + (Mathf.Sin((cycle * Mathf.PI * 2f) + i) * 0.0625f);
-                    renderer.transform.position = SnapToPixelGrid(new Vector3(
+                    renderer.transform.position = RpgPresentationMath.SnapToPixelGrid(new Vector3(
                         _spireTopWorld.x + driftX,
                         _spireTopWorld.y + offsetY,
                         _spireTopWorld.z));

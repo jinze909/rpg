@@ -13,7 +13,6 @@ namespace Rpg.Runtime
     {
         private readonly GameObject canvasObject;
         private readonly RectTransform authored;
-        private readonly Font latinFont;
         private readonly RpgPixelArtManifest artManifest;
         private readonly Image speakerPortrait;
         private readonly Text heading;
@@ -51,7 +50,6 @@ namespace Rpg.Runtime
         {
             if (parent == null) throw new ArgumentNullException(nameof(parent));
             this.onFinished = onFinished ?? throw new ArgumentNullException(nameof(onFinished));
-            latinFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             artManifest = RpgPixelArtManifest.LoadDefault();
             canvasObject = RpgUiTheme.CreateOverlayCanvas(
                 parent, "M05 Seran letters canvas", 131, out authored);
@@ -129,7 +127,7 @@ namespace Rpg.Runtime
                 RpgStoryArtResolver.ApplyPixelSprite(speakerPortrait, ResolveSpeakerSprite());
 
             bool zh = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
-            Font font = RpgUiLocalization.PresentationFont(latinFont);
+            Font font = RpgUiLocalization.ResolveUiTextFont();
             heading.font = dialogue.font = takeLabel.font = leaveLabel.font =
                 readPacketLabel.font = continueLabel.font = font;
             heading.text = zh ? "赤盐外港 · 八封家书" :

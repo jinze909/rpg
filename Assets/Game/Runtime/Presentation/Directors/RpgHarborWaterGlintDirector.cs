@@ -75,6 +75,12 @@ namespace Rpg.Runtime
         public Texture2D GlintBarTexture => _glintBarTexture;
         public Texture2D FireflyTexture => _fireflyTexture;
 
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStaticState()
+        {
+            _instance = null;
+        }
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void EnsureRuntimeInstance()
         {
@@ -151,22 +157,7 @@ namespace Rpg.Runtime
 
         private static bool IsBattleActive()
         {
-            foreach (var encounter in UnityEngine.Object.FindObjectsByType<OrkRoleEncounter>())
-            {
-                if (encounter.isActiveAndEnabled && encounter.IsActive)
-                    return true;
-            }
-
-            foreach (var encounter in UnityEngine.Object.FindObjectsByType<WhitewaterDefenseEncounter>())
-            {
-                if (!encounter.isActiveAndEnabled || !encounter.IsActive)
-                    continue;
-                var party = encounter.GetComponent<OrkPartyBridge>();
-                if (party != null && party.BattleInProgress)
-                    return true;
-            }
-
-            return false;
+            return RpgBattleActivity.AnyBattleInProgress();
         }
 
         private bool HasWaterUnderGlint(Vector2 anchor)
@@ -283,7 +274,7 @@ namespace Rpg.Runtime
                 return;
             }
 
-            _elapsed += Mathf.Max(0f, SanitizeFinite(deltaTime, 0f));
+            _elapsed += Mathf.Max(0f, RpgPresentationMath.SanitizeFinite(deltaTime, 0f));
             bool moonlit = _currentMood == WaterGlintMood.MoonlitTide;
             Color glintTint = moonlit
                 ? new Color(0.72f, 0.90f, 1.00f, 1f)
@@ -337,20 +328,20 @@ namespace Rpg.Runtime
 
             if (_canvasRoot != null)
             {
-                DestroySafe(_canvasRoot);
+                RpgPresentationMath.DestroySafe(_canvasRoot);
                 _canvasRoot = null;
                 _canvas = null;
             }
 
             if (_glintBarTexture != null)
             {
-                DestroySafe(_glintBarTexture);
+                RpgPresentationMath.DestroySafe(_glintBarTexture);
                 _glintBarTexture = null;
             }
 
             if (_fireflyTexture != null)
             {
-                DestroySafe(_fireflyTexture);
+                RpgPresentationMath.DestroySafe(_fireflyTexture);
                 _fireflyTexture = null;
             }
         }
@@ -464,28 +455,6 @@ namespace Rpg.Runtime
             });
             tex.Apply(false, false);
             return tex;
-        }
-
-        private static float SanitizeFinite(float value, float fallback)
-        {
-            return float.IsNaN(value) || float.IsInfinity(value) ? fallback : value;
-        }
-
-        private static void DestroySafe(UnityEngine.Object obj)
-        {
-            if (obj == null)
-            {
-                return;
-            }
-
-            if (Application.isPlaying)
-            {
-                UnityEngine.Object.Destroy(obj);
-            }
-            else
-            {
-                UnityEngine.Object.DestroyImmediate(obj);
-            }
         }
     }
 }

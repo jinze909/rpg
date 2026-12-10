@@ -44,7 +44,7 @@ namespace Rpg.Tests.Editor
                     AssertComposedHotbarTypography(panel, font);
                     Assert.IsTrue(ctrl.SaveSlotManager.TrySaveSlot(boot,
                         RpgMapSaveSlotId.Slot1, out _, out string saveError), saveError);
-                    EchoWellSmokeHost.CaptureStoryCanvas(canvas,
+                    RpgFrameCapture.CaptureStoryCanvas(canvas,
                         "map-composed-hotbar-" + spec.MapId + "-stocked-zh");
                     var button = panel.Find("SupplySlot_lamp_oil").GetComponent<Button>();
                     Assert.IsTrue(button.IsInteractable());
@@ -54,7 +54,7 @@ namespace Rpg.Tests.Editor
                                 RpgUiLocalization.Language == RpgUiLocalization.Chinese
                                     ? "灯油照明" : "Oil", ctrl.SupplyHotbarHud.ActiveBuffsText);
                     AssertComposedHotbarTypography(panel, font);
-                    EchoWellSmokeHost.CaptureStoryCanvas(canvas,
+                    RpgFrameCapture.CaptureStoryCanvas(canvas,
                         "map-composed-hotbar-" + spec.MapId + "-active-buff-zh");
                     Assert.IsTrue(ctrl.SaveSlotManager.TryLoadSlot(boot,
                         RpgMapSaveSlotId.Slot1, out _, out string loadError), loadError);

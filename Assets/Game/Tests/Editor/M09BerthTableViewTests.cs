@@ -147,7 +147,7 @@ namespace Rpg.Tests.Editor
                                 Assert.That(summary[0].y, Is.GreaterThan(action[1].y));
                             }
                             if (reconcileFirst)
-                                EchoWellSmokeHost.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(),
+                                RpgFrameCapture.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(),
                                     "m09-berth-combined-disclosures" + (zh ? "-zh" : "-en"));
                             view.ShipwrightButton.onClick.Invoke();
                             Assert.That(session.CurrentShortfall, Is.Zero);

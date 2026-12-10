@@ -15,7 +15,6 @@ namespace Rpg.Tests.Editor
             string prevLang = RpgUiLocalization.Language;
             RpgLargeMapMinimapAndBeaconHud echoWell = null;
             RpgLargeMapMinimapAndBeaconHud harbor = null;
-            RpgLargeMapMinimapAndBeaconHud whitewater = null;
             try
             {
                 RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
@@ -66,18 +65,11 @@ namespace Rpg.Tests.Editor
                 Assert.That(harbor.BeaconCount, Is.EqualTo(5));
                 Assert.That(harbor.SetBeaconCompleted("m06.mine-camp-gate", true), Is.False,
                     "The next chapter's inactive gate cannot count as a current M05 objective.");
-
-                whitewater = RpgLargeMapMinimapAndBeaconHud.BuildForWhitewaterCrossing(
-                    root.transform, WhitewaterCrossingMapLayout.Build());
-                Assert.That(whitewater.MinimapTexture.width, Is.EqualTo(RpgWorldMapScale.WhitewaterCrossingMinWidth));
-                Assert.That(whitewater.MinimapTexture.height, Is.EqualTo(RpgWorldMapScale.WhitewaterCrossingMinHeight));
-                Assert.That(whitewater.BeaconCount, Is.EqualTo(3));
             }
             finally
             {
                 echoWell?.Dispose();
                 harbor?.Dispose();
-                whitewater?.Dispose();
                 RpgUiLocalization.SetLanguage(prevLang);
                 UnityEngine.Object.DestroyImmediate(root);
             }
@@ -94,8 +86,6 @@ namespace Rpg.Tests.Editor
                     RpgLargeMapMinimapAndBeaconHud.BuildForEchoWell(null, EchoWellLargeMapLayout.Build()));
                 Assert.Throws<ArgumentNullException>(() =>
                     RpgLargeMapMinimapAndBeaconHud.BuildForRedSaltHarbor(root.transform, null));
-                Assert.Throws<ArgumentNullException>(() =>
-                    RpgLargeMapMinimapAndBeaconHud.BuildForWhitewaterCrossing(root.transform, null));
 
                 hud = RpgLargeMapMinimapAndBeaconHud.BuildForEchoWell(
                     root.transform, EchoWellLargeMapLayout.Build());

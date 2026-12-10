@@ -153,7 +153,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(next[0].y, Is.GreaterThan(choice[1].y),
                     "The next control must clear each action.");
             }
-            EchoWellSmokeHost.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(), capture);
+            RpgFrameCapture.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(), capture);
         }
 
         private static M08FirstWinchOrderSession ReadyToTest()
