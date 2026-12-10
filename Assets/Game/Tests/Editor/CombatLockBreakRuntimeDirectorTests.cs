@@ -326,7 +326,10 @@ namespace Rpg.Tests.Editor
                 BindingFlags.NonPublic | BindingFlags.DeclaredOnly;
             var problems = new List<string>();
             foreach (System.Type type in new[]
-                { typeof(CombatLockBreakRuntimeDirector), typeof(BattleClashVfxDirector) })
+            {
+                typeof(CombatLockBreakRuntimeDirector), typeof(BattleClashVfxDirector),
+                typeof(BattleFeelAndTelegraphDirector)
+            })
             {
                 foreach (MethodInfo method in type.GetMethods(anyStatic))
                 {

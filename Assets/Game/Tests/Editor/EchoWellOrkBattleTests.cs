@@ -96,6 +96,9 @@ namespace Rpg.Tests.Editor
             Assert.That(Object.FindObjectsByType<BattleClashVfxDirector>(
                 FindObjectsInactive.Include, FindObjectsSortMode.None), Is.Empty,
                 "Bootstrap must not host the trial clash VFX director.");
+            Assert.That(Object.FindObjectsByType<BattleFeelAndTelegraphDirector>(
+                FindObjectsInactive.Include, FindObjectsSortMode.None), Is.Empty,
+                "Bootstrap must not host the trial battle-feel director.");
             AsyncOperation load = entrance.OpenTrial();
             Assert.That(load, Is.Not.Null,
                 "The real Bootstrap developer entry must begin loading EchoWell.");
@@ -557,6 +560,9 @@ namespace Rpg.Tests.Editor
             Assert.That(Object.FindObjectsByType<BattleClashVfxDirector>(
                 FindObjectsInactive.Include, FindObjectsSortMode.None), Has.Length.EqualTo(1),
                 "Registering the trial encounter must create one clash VFX director.");
+            Assert.That(Object.FindObjectsByType<BattleFeelAndTelegraphDirector>(
+                FindObjectsInactive.Include, FindObjectsSortMode.None), Has.Length.EqualTo(1),
+                "Registering the trial encounter must create one battle-feel director.");
             Assert.That(ORK.Game.PlayerHandler.ActiveGroup, Is.SameAs(playerGroup));
             Assert.That(ORK.Game.ActiveGroup.Leader, Is.SameAs(party.Members[0]));
 
