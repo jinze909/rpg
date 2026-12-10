@@ -145,12 +145,17 @@ namespace Rpg.Runtime
         {
             if (IsDisposed)
                 return;
+            SyncMinimap();
+            if (journalPanel != null && journalPanel.IsVisible)
+                journalPanel.Refresh();
+        }
+
+        private void SyncMinimap()
+        {
             string district = host.CurrentDistrict.HasValue
                 ? host.CurrentDistrict.Value.DisplayNameZh
                 : host.Layout.Spec.DisplayNameZh;
             minimapHud?.UpdatePlayerAndCompass(host.PlayerPosition, district);
-            if (journalPanel != null && journalPanel.IsVisible)
-                journalPanel.Refresh();
         }
 
         private void MountMap(RpgWorldMapId mapId)
@@ -173,7 +178,8 @@ namespace Rpg.Runtime
                     parent,
                     host.Tracker,
                     onFastTravelRequested: HandleJournalFastTravel,
-                    onTrackedQuestChanged: _ => SyncHud());
+                    // The journal refreshes its own rows after notifying us.
+                    onTrackedQuestChanged: _ => SyncMinimap());
 
                 SyncHud();
             }

@@ -169,9 +169,12 @@ namespace Rpg.Runtime
                 yield break;
             }
             yield return new WaitForEndOfFrame();
-            if (!HasReadablePortraitContextHint(trial.TrialCamera))
+            // Retain the exact presented frame even if the independent gate fails.
+            Capture(Path.ChangeExtension(screenshot, "context-hint.png"));
+            if (!HasReadablePortraitContextHint(trial.TrialCamera, out string contextFailure))
             {
-                Fail("The portrait bell hint does not preserve readable text below the world and above the commands.");
+                Fail("The portrait bell hint does not preserve readable text below the world and above the commands: " +
+                    contextFailure);
                 yield break;
             }
             Debug.Log("RPG_PORTRAIT_CONTEXT_HINT_VALIDATED");
@@ -371,8 +374,9 @@ namespace Rpg.Runtime
             return pointer != null && FitScreen(pointer, out center);
         }
 
-        private static bool HasReadablePortraitContextHint(Camera world)
+        private static bool HasReadablePortraitContextHint(Camera world, out string failure)
         {
+            failure = "missing game object, empty text, or a raycastable label";
             var hint = GameObject.Find("EchoWell trial hint")?.GetComponent<UnityEngine.UI.Text>();
             var ring = GameObject.Find("EchoWell Ring button")?.GetComponent<RectTransform>();
             var guidance = GameObject.Find("EchoWell exploration control hint")?.GetComponent<RectTransform>();
@@ -382,8 +386,8 @@ namespace Rpg.Runtime
             Canvas.ForceUpdateCanvases();
             var panel = (RectTransform)hint.transform.parent;
             var plate = panel.GetComponent<UnityEngine.UI.Image>();
-            if (plate == null || plate.raycastTarget || !FitScreen(panel, out _))
-                return false;
+            bool panelFits = FitScreen(panel, out _);
+            bool plateInteractive = plate != null && plate.raycastTarget;
 
             var h = new Vector3[4];
             var b = new Vector3[4];
@@ -395,22 +399,33 @@ namespace Rpg.Runtime
             float top = RectTransformUtility.WorldToScreenPoint(null, h[2]).y;
             float buttonTop = RectTransformUtility.WorldToScreenPoint(null, b[2]).y;
             float guidanceBottom = RectTransformUtility.WorldToScreenPoint(null, g[0]).y;
-            if (bottom < buttonTop || top > guidanceBottom || top > world.pixelRect.yMin)
-                return false;
-
             var actual = hint.cachedTextGenerator;
-            int physicalSize = actual.fontSizeUsedForBestFit;
-            if (physicalSize < 8 || actual.characterCountVisible == 0)
-                return false;
+            int bestFit = actual.fontSizeUsedForBestFit;
+            int visible = actual.characterCountVisible;
             var settings = hint.GetGenerationSettings(hint.rectTransform.rect.size);
-            if (settings.scaleFactor <= 0f)
-                return false;
-            settings.resizeTextForBestFit = false;
-            settings.fontSize = Mathf.RoundToInt(physicalSize / settings.scaleFactor);
-            settings.verticalOverflow = VerticalWrapMode.Overflow;
-            using (var complete = new TextGenerator())
-                return complete.Populate(hint.text, settings) &&
-                    complete.characterCountVisible == actual.characterCountVisible;
+            var canvas = hint.canvas;
+            int fullVisible = -1;
+            bool fullGenerated = false;
+            if (settings.scaleFactor > 0f && bestFit > 0)
+            {
+                settings.resizeTextForBestFit = false;
+                settings.fontSize = Mathf.RoundToInt(bestFit / settings.scaleFactor);
+                settings.verticalOverflow = VerticalWrapMode.Overflow;
+                using (var complete = new TextGenerator())
+                {
+                    fullGenerated = complete.Populate(hint.text, settings);
+                    fullVisible = complete.characterCountVisible;
+                }
+            }
+            Debug.Log(FormattableString.Invariant(
+                $"RPG_PORTRAIT_CONTEXT_HINT_METRICS frame={Screen.width}x{Screen.height} scale={canvas?.scaleFactor:F4} canvas={canvas?.pixelRect} world={world.pixelRect} panelY={bottom:F2}..{top:F2} ringTop={buttonTop:F2} guidanceBottom={guidanceBottom:F2} panelFits={panelFits} platePresent={plate != null} plateInteractive={plateInteractive} labelRect={hint.rectTransform.rect.size} font={hint.font?.name} authoredFont={hint.fontSize} bestFitMin={hint.resizeTextMinSize} bestFitMax={hint.resizeTextMaxSize} reportedBestFit={bestFit} textScale={settings.scaleFactor:F4} visible={visible} lines={actual.lineCount} fullGenerated={fullGenerated} fullVisible={fullVisible} textLength={hint.text.Length}"));
+            failure = plate == null || plateInteractive || !panelFits ? "panel outside screen or rail intercepts input" :
+                bottom < buttonTop || top > guidanceBottom || top > world.pixelRect.yMin ? "panel crosses a recorded row boundary" :
+                bestFit < 8 || visible == 0 ? "reported best-fit size below eight or no visible characters" :
+                settings.scaleFactor <= 0f ? "invalid generation scale" :
+                !fullGenerated || fullVisible != visible ? "unclipped reference differs from visible glyph count" :
+                null;
+            return failure == null;
         }
 
         private static bool HasReadableExplorationActions()
