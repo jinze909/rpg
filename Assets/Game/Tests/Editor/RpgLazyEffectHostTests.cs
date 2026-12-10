@@ -282,7 +282,48 @@ namespace Rpg.Tests.Editor
                     UnityEngine.Object.DestroyImmediate(host);
             }
 
+            AssertEagerHostExitBoundary(RpgLiveChimneyAndBrazierSmokePlumesOverhaul.EnsureRuntimeInstance, quitting, original);
+            AssertEagerHostExitBoundary(RpgLiveCoastalBreezePetalsAndLeavesOverhaul.EnsureRuntimeInstance, quitting, original);
+            AssertEagerHostExitBoundary(RpgLiveCoastalRainAndPuddleSplashOverhaul.EnsureRuntimeInstance, quitting, original);
+            AssertEagerHostExitBoundary(RpgLiveCoastalSunlightShaftsAndDustMotesOverhaul.EnsureRuntimeInstance, quitting, original);
+            AssertEagerHostExitBoundary(RpgLiveLootPickupCoinSparkleOverhaul.EnsureRuntimeInstance, quitting, original);
+            AssertEagerHostExitBoundary(RpgLiveSprintTrailAndAfterimageOverhaul.EnsureRuntimeInstance, quitting, original);
+
             yield return new ExitPlayMode();
+        }
+
+        private static void AssertEagerHostExitBoundary<T>(Func<T> ensure, FieldInfo quitting, bool original)
+            where T : Component
+        {
+            string label = typeof(T).Name;
+            T existing = ensure();
+            Assert.That(existing != null, Is.True, label + " must exist before quitting.");
+            Assert.That(FindSceneEffectCount<T>(), Is.EqualTo(1), label + " should have only one live host.");
+
+            try
+            {
+                quitting.SetValue(null, true);
+                Assert.That(ensure(), Is.SameAs(existing), label + " must return its existing host while quitting.");
+                UnityEngine.Object.DestroyImmediate(existing.gameObject);
+                Assert.That(FindSceneEffectCount<T>(), Is.Zero, label + " teardown must remove the host.");
+
+                T duringExit = ensure();
+                Assert.That(duringExit == null, Is.True, label + " must not recreate its host while quitting.");
+                Assert.That(FindSceneEffectCount<T>(), Is.Zero, label + " must leave the scene without a replacement host.");
+            }
+            finally
+            {
+                quitting.SetValue(null, original);
+            }
+
+            T recovered = ensure();
+            Assert.That(recovered != null, Is.True, label + " must still create a host when the gate is open.");
+            Assert.That(FindSceneEffectCount<T>(), Is.EqualTo(1), label + " should recover to a single host.");
+        }
+
+        private static int FindSceneEffectCount<T>() where T : Component
+        {
+            return UnityEngine.Object.FindObjectsByType<T>(FindObjectsInactive.Include, FindObjectsSortMode.None).Length;
         }
 
         // The lazy Instance getters are the main creation path; each has its
