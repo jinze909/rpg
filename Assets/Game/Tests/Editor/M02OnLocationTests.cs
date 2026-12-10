@@ -412,8 +412,8 @@ namespace Rpg.Tests.Editor
                 Assert.That(deskPager.HasMorePages, Is.True, "The Chinese opening still has unread pages.");
                 AssertHarborPortraitBody(deskPager, desktopPageSize, desktopPagePosition);
                 AssertPageFooterClear(authored, box, deskPager);
-                AssertAnswersInColumn(authored, box, ChoiceColumn(1), "M02 harbor desk choice panel",
-                    new[] { desk.LeaveButton }, 5);
+                AssertHarborPortraitChoices(authored, box, new[] { desk.LeaveButton });
+                AssertHarborNativeHitTargets(deskCanvas, new[] { desk.LeaveButton }, topics);
                 AssertInBox(authored, box, desk.Dialogue.transform, desk.StageIcon.transform);
                 EchoWellSmokeHost.CaptureWorldWithCanvas(world, deskCanvas,
                     "m02-harbor-office-on-location-portrait-zh", 960, 2134);
@@ -422,7 +422,8 @@ namespace Rpg.Tests.Editor
                     "m02-harbor-office-320x800-first-zh", 320, 800);
                 ReadFullHarborOpening(desk, deskPager, topics, authored, box);
                 Assert.That(deskPager.HasMorePages, Is.False);
-                AssertAnswersInColumn(authored, box, column, "M02 harbor desk choice panel", rows, 5);
+                AssertHarborPortraitChoices(authored, box, rows);
+                AssertHarborNativeHitTargets(deskCanvas, rows);
                 Assert.That(Relative(authored, desk.LeaveButton.transform).yMax,
                     Is.LessThan(Relative(authored, topics[3].transform).yMin), "The way out is the last row.");
                 EchoWellSmokeHost.CaptureWorldWithCanvas(world, deskCanvas,
@@ -449,7 +450,13 @@ namespace Rpg.Tests.Editor
                 EchoWellSmokeHost.CaptureOverlayCanvasAt(deskCanvas,
                     "m02-harbor-office-320x800-first-en", 320, 800);
                 ReadFullHarborOpening(desk, deskPager, topics, authored, box);
-                AssertAnswersInColumn(authored, box, column, "M02 harbor desk choice panel", rows, 5);
+                Rect portraitColumn = AssertHarborPortraitChoices(authored, box, rows);
+                AssertHarborNativeHitTargets(deskCanvas, rows);
+                AssertCastInFreeBand(world, new[] { player, hanQiao }, box, nameplate, portraitColumn,
+                    "harbor office portrait with all five choices", width: 960, height: 2134);
+                AssertDoorAndBuildingInFreeBand(world, M02HarborTown.HarborOfficeDoorMarker,
+                    MapProp(world, "house_c", 57, 34), box, nameplate, portraitColumn,
+                    "harbor office portrait with all five choices", width: 960, height: 2134);
                 EchoWellSmokeHost.CaptureWorldWithCanvas(world, deskCanvas,
                     "m02-harbor-office-on-location-portrait-choices-en", 960, 2134);
                 EchoWellSmokeHost.CaptureOverlayCanvasAt(deskCanvas,
@@ -457,13 +464,54 @@ namespace Rpg.Tests.Editor
                 desk.LayoutForViewportAspect(16f / 9f);
                 Assert.That(deskPager.PageText.fontSize, Is.EqualTo(M02HarborDeskView.OnLocationTextSize));
 
+                AssertAnswersInColumn(authored, box, column, "M02 harbor desk choice panel", rows, 5);
+                foreach (Button answer in rows)
+                {
+                    Assert.That(((RectTransform)answer.transform).rect.height, Is.EqualTo(44f).Within(0.01f));
+                    Assert.That(answer.GetComponentInChildren<Text>(true).fontSize, Is.EqualTo(16));
+                }
+
                 // Stamping the papers leaves three topics and the way out in a column that fits them.
                 desk.GetActionButton((int)M02HarborDeskAction.PresentLivingRegistration).onClick.Invoke();
                 Assert.That(desk.Desk.LivingRegistryStamped, Is.True);
-                desk.GetActionButton((int)M02HarborDeskAction.AskAboutQiQueShip).onClick.Invoke();
+                deskPager.FinishAll();
+                Button shipTopic = desk.GetActionButton((int)M02HarborDeskAction.AskAboutQiQueShip);
+                if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null)
+                    shipTopic.onClick.Invoke(); // Keep the domain regression in headless test runs.
+                else
+                {
+                    desk.LayoutForViewportAspect(320f / 800f);
+                    deskPager.FinishAll();
+                    AssertHarborNativeHitTargets(deskCanvas, rows.Where(t => t.gameObject.activeSelf).ToArray(),
+                        activate: shipTopic);
+                    deskPager.RevealPage();
+                    EchoWellSmokeHost.CaptureOverlayCanvasAt(deskCanvas,
+                        "m02-harbor-office-320x800-ship-answer-en", 320, 800);
+                    desk.LayoutForViewportAspect(16f / 9f);
+                }
+                Assert.That(desk.Desk.QiQueDebtDiscovered, Is.True);
+                Assert.That(desk.Desk.LuJunEscortDiscussed || desk.Desk.TransferAssistanceAccepted, Is.False,
+                    "A click near the edge of the ship topic must not select a neighboring topic.");
                 Assert.That(desk.Dialogue.text, Does.Contain("mortgaged"),
                     "The box shows Han Qiao's answer to the topic just raised.");
                 Assert.That(desk.Dialogue.text, Does.Not.Contain("abacus"));
+                var visibleAnswer = new System.Text.StringBuilder();
+                for (int remaining = deskPager.PageCount; remaining > 0; remaining--)
+                {
+                    deskPager.RevealPage();
+                    AssertPageFooterClear(authored, box, deskPager);
+                    Assert.That(deskPager.PageText.gameObject.activeInHierarchy, Is.True);
+                    visibleAnswer.Append(deskPager.PageText.text);
+                    if (!deskPager.HasMorePages)
+                        break;
+                    int before = deskPager.PageIndex;
+                    deskPager.NextButton.onClick.Invoke();
+                    Assert.That(deskPager.PageIndex, Is.EqualTo(before + 1));
+                }
+                Assert.That(visibleAnswer.ToString().Replace("\n", string.Empty), Does.Contain("mortgaged"),
+                    "The ship answer must appear in the actual pager after restoring landscape.");
+                EchoWellSmokeHost.CaptureWorldWithCanvas(world, deskCanvas,
+                    "m02-harbor-office-ship-answer-landscape-en");
                 deskPager.FinishAll();
                 AssertAnswersInColumn(authored, box, column, "M02 harbor desk choice panel",
                     rows.Where(t => t.gameObject.activeSelf).ToArray(), 5);
@@ -1361,6 +1409,135 @@ namespace Rpg.Tests.Editor
             Assert.That(pager.PageText.fontSize, Is.GreaterThan(M02HarborDeskView.OnLocationTextSize));
             Assert.That(pager.PageText.rectTransform.sizeDelta, Is.EqualTo(desktopSize));
             Assert.That(pager.PageText.rectTransform.anchoredPosition, Is.EqualTo(desktopPosition));
+        }
+
+        private static Rect AssertHarborPortraitChoices(RectTransform authored, Rect box, Button[] visible)
+        {
+            Rect panel = Relative(authored, authored.Find("M02 harbor desk choice panel"));
+            Rect desktop = ChoiceColumn(5);
+            Assert.That(panel.xMin, Is.EqualTo(desktop.xMin).Within(1f));
+            Assert.That(panel.xMax, Is.EqualTo(desktop.xMax).Within(1f));
+            Assert.That(panel.yMin, Is.GreaterThanOrEqualTo(box.yMax - 1f));
+            float priorBottom = panel.yMax;
+            var generator = new TextGenerator();
+            foreach (Button answer in visible)
+            {
+                Rect target = Relative(authored, answer.transform);
+                Assert.That(answer.gameObject.activeSelf && answer.interactable, Is.True);
+                Assert.That(ContainsRect(panel, target), Is.True, answer.name);
+                Assert.That(target.yMax, Is.LessThan(priorBottom), answer.name + " has a clear gap above it.");
+                priorBottom = target.yMin;
+                Text label = answer.GetComponentInChildren<Text>(true);
+                Assert.That(label.text, Is.Not.Empty);
+                Assert.That(label.fontSize, Is.GreaterThan(16));
+                Vector2 extent = label.rectTransform.rect.size;
+                TextGenerationSettings settings = label.GetGenerationSettings(extent);
+                settings.resizeTextForBestFit = false;
+                settings.fontSize = label.fontSize;
+                settings.scaleFactor = 1f;
+                settings.verticalOverflow = VerticalWrapMode.Overflow;
+                Assert.That(generator.GetPreferredHeight(label.text, settings),
+                    Is.LessThanOrEqualTo(extent.y + 0.5f), answer.name + " fits at its full portrait size.");
+            }
+            return panel;
+        }
+
+        private static void AssertHarborNativeHitTargets(Canvas canvas, Button[] visible, Button[] hidden = null,
+            Button activate = null)
+        {
+            if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null)
+                return; // The paired native-frame gate must run with a graphics device.
+            const int width = 320;
+            const int height = 800;
+            var cameraObject = new GameObject("Harbor native raycast probe", typeof(Camera));
+            var camera = cameraObject.GetComponent<Camera>();
+            var target = RenderTexture.GetTemporary(width, height, 0);
+            var scaler = canvas.GetComponent<CanvasScaler>();
+            var raycaster = canvas.GetComponent<GraphicRaycaster>();
+            RenderMode oldMode = canvas.renderMode;
+            Camera oldCamera = canvas.worldCamera;
+            float oldDistance = canvas.planeDistance;
+            float oldScale = canvas.scaleFactor;
+            bool oldScaler = scaler.enabled;
+            try
+            {
+                camera.enabled = false;
+                camera.orthographic = true;
+                camera.transform.position = new Vector3(0f, 0f, -10f);
+                camera.targetTexture = target;
+                canvas.renderMode = RenderMode.ScreenSpaceCamera;
+                canvas.worldCamera = camera;
+                canvas.planeDistance = 1f;
+                scaler.enabled = false;
+                canvas.scaleFactor = Mathf.Min(width / scaler.referenceResolution.x,
+                    height / scaler.referenceResolution.y);
+                Canvas.ForceUpdateCanvases();
+
+                var hits = new List<RaycastResult>();
+                var probe = new PointerEventData(EventSystem.current)
+                    { button = PointerEventData.InputButton.Left };
+                Button Hit(Vector2 point)
+                {
+                    hits.Clear();
+                    probe.position = point;
+                    raycaster.Raycast(probe, hits);
+                    if (hits.Count == 0)
+                        return null;
+                    var handler = ExecuteEvents.GetEventHandler<IPointerClickHandler>(hits[0].gameObject);
+                    return handler == null ? null : handler.GetComponent<Button>();
+                }
+
+                var corners = new Vector3[4];
+                float previousBottom = height;
+                foreach (Button answer in visible)
+                {
+                    ((RectTransform)answer.transform).GetWorldCorners(corners);
+                    Vector2 low = RectTransformUtility.WorldToScreenPoint(camera, corners[0]);
+                    Vector2 high = RectTransformUtility.WorldToScreenPoint(camera, corners[2]);
+                    float x = (low.x + high.x) * 0.5f;
+                    Assert.That(high.y - low.y, Is.GreaterThanOrEqualTo(31.95f), answer.name);
+                    Assert.That(low.x >= 0f && high.x <= width && low.y >= 0f && high.y <= height,
+                        Is.True, answer.name + " must be reachable on screen.");
+                    Assert.That(Hit(new Vector2(x, low.y + 1f)), Is.SameAs(answer), answer.name + " lower edge.");
+                    Assert.That(Hit(new Vector2(x, high.y - 1f)), Is.SameAs(answer), answer.name + " upper edge.");
+                    if (previousBottom < height)
+                        Assert.That(Hit(new Vector2(x, (previousBottom + high.y) * 0.5f)), Is.Null,
+                            "The gap between the topic buttons must not activate a neighbor.");
+                    previousBottom = low.y;
+                }
+                if (hidden != null)
+                {
+                    hits.Clear();
+                    // Hidden topics must not return click handlers even while their old positions exist.
+                    foreach (Button answer in hidden)
+                    {
+                        Vector2 point = RectTransformUtility.WorldToScreenPoint(camera, answer.transform.position);
+                        Assert.That(Hit(point), Is.Not.SameAs(answer));
+                    }
+                }
+                if (activate != null)
+                {
+                    ((RectTransform)activate.transform).GetWorldCorners(corners);
+                    Vector2 low = RectTransformUtility.WorldToScreenPoint(camera, corners[0]);
+                    Vector2 high = RectTransformUtility.WorldToScreenPoint(camera, corners[2]);
+                    Button hit = Hit(new Vector2((low.x + high.x) * 0.5f, low.y + 1f));
+                    Assert.That(hit, Is.SameAs(activate));
+                    Assert.That(ExecuteEvents.Execute(hit.gameObject, probe, ExecuteEvents.pointerClickHandler),
+                        Is.True, "Use the actual handler resolved by the native raycast.");
+                }
+            }
+            finally
+            {
+                canvas.renderMode = oldMode;
+                canvas.worldCamera = oldCamera;
+                canvas.planeDistance = oldDistance;
+                scaler.enabled = oldScaler;
+                canvas.scaleFactor = oldScale;
+                camera.targetTexture = null;
+                RenderTexture.ReleaseTemporary(target);
+                Object.DestroyImmediate(cameraObject);
+                Canvas.ForceUpdateCanvases();
+            }
         }
 
         private static void ReadFullHarborOpening(M02HarborDeskView desk, RpgDialoguePager pager,
