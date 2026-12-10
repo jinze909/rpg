@@ -390,14 +390,15 @@ namespace Rpg.Runtime
             }
 
             // Generated fire and smoke renderers are presentation, not authored
-            // sources. Their names also match the hearth/campfire keywords.
+            // sources. Their names also match the hearth/campfire/forge keywords.
             return renderer.GetComponentInParent<RpgLiveChimneyAndBrazierSmokePlumesOverhaul>(true) == null &&
                 renderer.GetComponentInParent<RpgLiveCampfireEmberZoneAnimator>(true) == null &&
                 renderer.GetComponentInParent<RpgLiveCampfireEmberSmokeOverhaul>(true) == null &&
                 renderer.GetComponentInParent<RpgLiveTavernHearthFireflyMoteOverhaul>(true) == null &&
                 renderer.GetComponentInParent<RpgLiveBakeryChimneySmokeOverhaul>(true) == null &&
                 renderer.GetComponentInParent<RpgLiveMineCampBrazierEmberGlowOverhaul>(true) == null &&
-                renderer.GetComponentInParent<RpgLiveForgeAnvilSparkShowerOverhaul>(true) == null;
+                renderer.GetComponentInParent<RpgLiveForgeAnvilSparkShowerOverhaul>(true) == null &&
+                renderer.GetComponentInParent<RpgLiveCombatAmberAnvilSlamOverhaul>(true) == null;
         }
 
         public bool RegisterSmokeSource(Renderer renderer)
