@@ -72,5 +72,68 @@ namespace Rpg.Tests.Editor
                 RpgLiveCombatShieldParrySparkOverhaul.ReleaseCachedSprites();
             }
         }
+
+        [Test]
+        public void TriggerShieldBlock_SupportsThreeConcurrentBlocksWithoutInterruptingEarlierSparks()
+        {
+            var go = new GameObject("TestConcurrentGuardParryOverhaul");
+            try
+            {
+                var overhaul = go.AddComponent<RpgLiveCombatShieldParrySparkOverhaul>();
+
+                overhaul.TriggerShieldBlock(new Vector3(0f, 0f, 0f), isPerfectParry: false, durationSeconds: 0.4f);
+                overhaul.AdvanceGuard(0.1f);
+                overhaul.TriggerShieldBlock(new Vector3(1f, 0f, 0f), isPerfectParry: false, durationSeconds: 0.4f);
+                overhaul.AdvanceGuard(0.1f);
+                overhaul.TriggerShieldBlock(new Vector3(2f, 0f, 0f), isPerfectParry: true, durationSeconds: 0.4f);
+
+                Assert.IsTrue(overhaul.IsGuardActive);
+                Assert.AreEqual(3, overhaul.ActiveGuardCount);
+
+                var crest0 = go.transform.Find("GuardShieldWardCrest")?.GetComponent<SpriteRenderer>();
+                var crest1 = go.transform.Find("GuardShieldWardCrest_1")?.GetComponent<SpriteRenderer>();
+                var crest2 = go.transform.Find("GuardShieldWardCrest_2")?.GetComponent<SpriteRenderer>();
+                Assert.IsNotNull(crest0);
+                Assert.IsNotNull(crest1);
+                Assert.IsNotNull(crest2);
+                Assert.IsTrue(crest0.enabled);
+                Assert.IsTrue(crest1.enabled);
+                Assert.IsTrue(crest2.enabled);
+                Assert.AreEqual(0f, crest0.transform.position.x, 0.07f);
+                Assert.AreEqual(1f, crest1.transform.position.x, 0.07f);
+                Assert.AreEqual(2f, crest2.transform.position.x, 0.07f);
+
+                // First block finishes at 0.4s total while blocks 2 and 3 keep animating.
+                overhaul.AdvanceGuard(0.25f);
+                Assert.IsTrue(overhaul.IsGuardActive);
+                Assert.AreEqual(2, overhaul.ActiveGuardCount);
+                Assert.IsFalse(crest0.enabled);
+                Assert.IsTrue(crest1.enabled);
+                Assert.IsTrue(crest2.enabled);
+
+                // Exceeding MaxConcurrentGuards recycles the oldest slot without growing the pool.
+                for (int i = 0; i < RpgLiveCombatShieldParrySparkOverhaul.MaxConcurrentGuards + 2; i++)
+                {
+                    overhaul.TriggerShieldBlock(new Vector3(i, 0f, 0f), isPerfectParry: false, durationSeconds: 0.4f);
+                }
+
+                Assert.AreEqual(RpgLiveCombatShieldParrySparkOverhaul.MaxConcurrentGuards, overhaul.ActiveGuardCount);
+                Assert.AreEqual(RpgLiveCombatShieldParrySparkOverhaul.MaxConcurrentGuards * 7,
+                    go.GetComponentsInChildren<SpriteRenderer>(true).Length);
+
+                overhaul.StopGuard();
+                Assert.IsFalse(overhaul.IsGuardActive);
+                Assert.AreEqual(0, overhaul.ActiveGuardCount);
+                foreach (var sr in go.GetComponentsInChildren<SpriteRenderer>(true))
+                {
+                    Assert.IsFalse(sr.enabled);
+                }
+            }
+            finally
+            {
+                Object.DestroyImmediate(go);
+                RpgLiveCombatShieldParrySparkOverhaul.ReleaseCachedSprites();
+            }
+        }
     }
 }

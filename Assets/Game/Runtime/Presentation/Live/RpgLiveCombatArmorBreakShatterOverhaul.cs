@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -8,15 +9,38 @@ namespace Rpg.Runtime
     /// splitting 7x13 cracked shield halves with crimson fissure edge and
     /// 4 tumbling 4x4 armor splinter shards rendered via pooled URP 2D SpriteRenderers
     /// with FilterMode.Point and 1/16 world-unit pixel quantization.
+    /// Supports concurrent bursts (up to <see cref="MaxConcurrentShatters"/>) so
+    /// multi-enemy guard breaks in the same turn never interrupt earlier shatters.
     /// </summary>
     public sealed class RpgLiveCombatArmorBreakShatterOverhaul : MonoBehaviour
     {
+        public const int MaxConcurrentShatters = 4;
+
         private const float PixelsPerUnit = 16f;
         private const float QuantizeStep = 1f / PixelsPerUnit;
         private const int SplinterCount = 4;
         private const float DefaultDurationSeconds = 0.62f;
         private const int SortingOrderHalves = 159;
         private const int SortingOrderSplinters = 161;
+
+        private static readonly Vector2[] SplinterVelocities =
+        {
+            new Vector2(-1.35f, 1.15f),
+            new Vector2(1.35f, 1.10f),
+            new Vector2(-0.95f, 0.55f),
+            new Vector2(0.95f, 0.60f)
+        };
+
+        private sealed class ShatterSlot
+        {
+            public SpriteRenderer LeftHalfRenderer;
+            public SpriteRenderer RightHalfRenderer;
+            public SpriteRenderer[] SplinterRenderers;
+            public bool Active;
+            public float Elapsed;
+            public float Duration;
+            public Vector3 Origin;
+        }
 
         private static RpgLiveCombatArmorBreakShatterOverhaul s_instance;
         private static Texture2D s_leftHalfTexture;
@@ -26,20 +50,47 @@ namespace Rpg.Runtime
         private static Texture2D s_splinterTexture;
         private static Sprite s_splinterSprite;
 
-        private SpriteRenderer _leftHalfRenderer;
-        private SpriteRenderer _rightHalfRenderer;
-        private SpriteRenderer[] _splinterRenderers;
-        private Vector2[] _splinterVelocities;
-
-        private bool _active;
-        private float _elapsed;
-        private float _duration = DefaultDurationSeconds;
-        private Vector3 _origin;
+        private readonly List<ShatterSlot> _slots = new List<ShatterSlot>(MaxConcurrentShatters);
 
         public static RpgLiveCombatArmorBreakShatterOverhaul Instance =>
             RpgLazyEffectHost.CanCreate ? EnsureRuntimeInstance() : s_instance;
-        public bool IsShatterActive => _active;
-        public float ShatterElapsed => _elapsed;
+
+        public int ActiveShatterCount
+        {
+            get
+            {
+                int count = 0;
+                for (int i = 0; i < _slots.Count; i++)
+                {
+                    if (_slots[i].Active)
+                    {
+                        count++;
+                    }
+                }
+
+                return count;
+            }
+        }
+
+        public bool IsShatterActive => ActiveShatterCount > 0;
+
+        public float ShatterElapsed
+        {
+            get
+            {
+                float maxElapsed = 0f;
+                for (int i = 0; i < _slots.Count; i++)
+                {
+                    ShatterSlot slot = _slots[i];
+                    if (slot.Active && slot.Elapsed > maxElapsed)
+                    {
+                        maxElapsed = slot.Elapsed;
+                    }
+                }
+
+                return maxElapsed;
+            }
+        }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStaticState()
@@ -263,7 +314,7 @@ namespace Rpg.Runtime
 
             s_instance = this;
             SceneManager.sceneLoaded += HandleSceneLoaded;
-            EnsurePoolInitialized();
+            EnsureSlot0Initialized();
             HideAllVisuals();
         }
 
@@ -282,66 +333,114 @@ namespace Rpg.Runtime
             StopShatter();
         }
 
-        private void EnsurePoolInitialized()
+        private void EnsureSlot0Initialized()
         {
-            if (_leftHalfRenderer != null && _rightHalfRenderer != null && _splinterRenderers != null)
+            if (_slots.Count > 0)
             {
                 return;
             }
 
-            var leftGo = new GameObject("ArmorBreakLeftHalf");
+            _slots.Add(CreateSlot(0));
+        }
+
+        private ShatterSlot CreateSlot(int slotIndex)
+        {
+            string suffix = slotIndex == 0 ? string.Empty : $"_{slotIndex}";
+
+            var leftGo = new GameObject("ArmorBreakLeftHalf" + suffix);
             leftGo.transform.SetParent(transform, false);
-            _leftHalfRenderer = leftGo.AddComponent<SpriteRenderer>();
-            _leftHalfRenderer.sprite = GetOrCreateLeftHalfSprite();
-            _leftHalfRenderer.sortingOrder = SortingOrderHalves;
+            var leftHalfRenderer = leftGo.AddComponent<SpriteRenderer>();
+            leftHalfRenderer.sprite = GetOrCreateLeftHalfSprite();
+            leftHalfRenderer.sortingOrder = SortingOrderHalves;
+            leftHalfRenderer.enabled = false;
 
-            var rightGo = new GameObject("ArmorBreakRightHalf");
+            var rightGo = new GameObject("ArmorBreakRightHalf" + suffix);
             rightGo.transform.SetParent(transform, false);
-            _rightHalfRenderer = rightGo.AddComponent<SpriteRenderer>();
-            _rightHalfRenderer.sprite = GetOrCreateRightHalfSprite();
-            _rightHalfRenderer.sortingOrder = SortingOrderHalves;
+            var rightHalfRenderer = rightGo.AddComponent<SpriteRenderer>();
+            rightHalfRenderer.sprite = GetOrCreateRightHalfSprite();
+            rightHalfRenderer.sortingOrder = SortingOrderHalves;
+            rightHalfRenderer.enabled = false;
 
-            _splinterRenderers = new SpriteRenderer[SplinterCount];
-            _splinterVelocities = new Vector2[SplinterCount]
-            {
-                new Vector2(-1.35f, 1.15f),
-                new Vector2(1.35f, 1.10f),
-                new Vector2(-0.95f, 0.55f),
-                new Vector2(0.95f, 0.60f)
-            };
-
+            var splinterRenderers = new SpriteRenderer[SplinterCount];
             var splinterSprite = GetOrCreateSplinterSprite();
             for (int i = 0; i < SplinterCount; i++)
             {
-                var spGo = new GameObject($"ArmorBreakSplinter_{i}");
+                string splinterName = slotIndex == 0
+                    ? $"ArmorBreakSplinter_{i}"
+                    : $"ArmorBreakSplinter_{slotIndex}_{i}";
+                var spGo = new GameObject(splinterName);
                 spGo.transform.SetParent(transform, false);
                 var sr = spGo.AddComponent<SpriteRenderer>();
                 sr.sprite = splinterSprite;
                 sr.sortingOrder = SortingOrderSplinters;
-                _splinterRenderers[i] = sr;
+                sr.enabled = false;
+                splinterRenderers[i] = sr;
             }
+
+            return new ShatterSlot
+            {
+                LeftHalfRenderer = leftHalfRenderer,
+                RightHalfRenderer = rightHalfRenderer,
+                SplinterRenderers = splinterRenderers,
+                Duration = DefaultDurationSeconds
+            };
+        }
+
+        private ShatterSlot AcquireSlot()
+        {
+            EnsureSlot0Initialized();
+
+            for (int i = 0; i < _slots.Count; i++)
+            {
+                if (!_slots[i].Active)
+                {
+                    return _slots[i];
+                }
+            }
+
+            if (_slots.Count < MaxConcurrentShatters)
+            {
+                ShatterSlot created = CreateSlot(_slots.Count);
+                _slots.Add(created);
+                return created;
+            }
+
+            ShatterSlot oldest = _slots[0];
+            for (int i = 1; i < _slots.Count; i++)
+            {
+                if (_slots[i].Elapsed > oldest.Elapsed)
+                {
+                    oldest = _slots[i];
+                }
+            }
+
+            return oldest;
         }
 
         public void TriggerArmorBreak(Vector3 worldPosition, float durationSeconds = DefaultDurationSeconds)
         {
-            EnsurePoolInitialized();
-            _origin = worldPosition;
-            _duration = Mathf.Max(0.2f, durationSeconds);
-            _elapsed = 0f;
-            _active = true;
-            ApplyFrame(0f);
+            ShatterSlot slot = AcquireSlot();
+            slot.Origin = worldPosition;
+            slot.Duration = Mathf.Max(0.2f, durationSeconds);
+            slot.Elapsed = 0f;
+            slot.Active = true;
+            ApplyFrame(slot, 0f);
         }
 
         public void StopShatter()
         {
-            _active = false;
-            _elapsed = 0f;
-            HideAllVisuals();
+            for (int i = 0; i < _slots.Count; i++)
+            {
+                ShatterSlot slot = _slots[i];
+                slot.Active = false;
+                slot.Elapsed = 0f;
+                HideSlotVisuals(slot);
+            }
         }
 
         private void Update()
         {
-            if (_active)
+            if (IsShatterActive)
             {
                 AdvanceShatter(Time.unscaledDeltaTime);
             }
@@ -349,25 +448,32 @@ namespace Rpg.Runtime
 
         public void AdvanceShatter(float deltaTime)
         {
-            if (!_active)
+            float dt = Mathf.Max(0f, deltaTime);
+            for (int i = 0; i < _slots.Count; i++)
             {
-                return;
-            }
+                ShatterSlot slot = _slots[i];
+                if (!slot.Active)
+                {
+                    continue;
+                }
 
-            _elapsed += Mathf.Max(0f, deltaTime);
-            float t = _elapsed / _duration;
-            if (t >= 1f)
-            {
-                StopShatter();
-                return;
-            }
+                slot.Elapsed += dt;
+                float t = slot.Elapsed / slot.Duration;
+                if (t >= 1f)
+                {
+                    slot.Active = false;
+                    slot.Elapsed = 0f;
+                    HideSlotVisuals(slot);
+                    continue;
+                }
 
-            ApplyFrame(t);
+                ApplyFrame(slot, t);
+            }
         }
 
-        private void ApplyFrame(float t)
+        private static void ApplyFrame(ShatterSlot slot, float t)
         {
-            if (_leftHalfRenderer == null || _rightHalfRenderer == null || _splinterRenderers == null)
+            if (slot.LeftHalfRenderer == null || slot.RightHalfRenderer == null || slot.SplinterRenderers == null)
             {
                 return;
             }
@@ -377,28 +483,28 @@ namespace Rpg.Runtime
             float dropY = -0.35f * t * t;
             float tilt = Mathf.Lerp(0f, 26f, t);
 
-            _leftHalfRenderer.enabled = true;
-            _leftHalfRenderer.transform.position = Quantize(new Vector3(_origin.x - splitX, _origin.y + 0.35f + dropY, 0f));
-            _leftHalfRenderer.transform.rotation = Quaternion.Euler(0f, 0f, tilt);
-            _leftHalfRenderer.color = new Color(1f, 1f, 1f, alpha);
+            slot.LeftHalfRenderer.enabled = true;
+            slot.LeftHalfRenderer.transform.position = Quantize(new Vector3(slot.Origin.x - splitX, slot.Origin.y + 0.35f + dropY, 0f));
+            slot.LeftHalfRenderer.transform.rotation = Quaternion.Euler(0f, 0f, tilt);
+            slot.LeftHalfRenderer.color = new Color(1f, 1f, 1f, alpha);
 
-            _rightHalfRenderer.enabled = true;
-            _rightHalfRenderer.transform.position = Quantize(new Vector3(_origin.x + splitX, _origin.y + 0.35f + dropY, 0f));
-            _rightHalfRenderer.transform.rotation = Quaternion.Euler(0f, 0f, -tilt);
-            _rightHalfRenderer.color = new Color(1f, 1f, 1f, alpha);
+            slot.RightHalfRenderer.enabled = true;
+            slot.RightHalfRenderer.transform.position = Quantize(new Vector3(slot.Origin.x + splitX, slot.Origin.y + 0.35f + dropY, 0f));
+            slot.RightHalfRenderer.transform.rotation = Quaternion.Euler(0f, 0f, -tilt);
+            slot.RightHalfRenderer.color = new Color(1f, 1f, 1f, alpha);
 
             for (int i = 0; i < SplinterCount; i++)
             {
-                var sr = _splinterRenderers[i];
+                var sr = slot.SplinterRenderers[i];
                 if (sr == null)
                 {
                     continue;
                 }
 
                 sr.enabled = true;
-                Vector2 vel = _splinterVelocities[i];
-                float x = _origin.x + vel.x * t * 0.72f;
-                float y = _origin.y + 0.35f + vel.y * t * 0.65f - 1.45f * t * t;
+                Vector2 vel = SplinterVelocities[i];
+                float x = slot.Origin.x + vel.x * t * 0.72f;
+                float y = slot.Origin.y + 0.35f + vel.y * t * 0.65f - 1.45f * t * t;
                 sr.transform.position = Quantize(new Vector3(x, y, 0f));
                 sr.transform.rotation = Quaternion.Euler(0f, 0f, (i % 2 == 0 ? 1f : -1f) * t * 240f);
                 sr.color = new Color(1f, 1f, 1f, alpha);
@@ -407,23 +513,36 @@ namespace Rpg.Runtime
 
         private void HideAllVisuals()
         {
-            if (_leftHalfRenderer != null)
+            for (int i = 0; i < _slots.Count; i++)
             {
-                _leftHalfRenderer.enabled = false;
+                HideSlotVisuals(_slots[i]);
+            }
+        }
+
+        private static void HideSlotVisuals(ShatterSlot slot)
+        {
+            if (slot == null)
+            {
+                return;
             }
 
-            if (_rightHalfRenderer != null)
+            if (slot.LeftHalfRenderer != null)
             {
-                _rightHalfRenderer.enabled = false;
+                slot.LeftHalfRenderer.enabled = false;
             }
 
-            if (_splinterRenderers != null)
+            if (slot.RightHalfRenderer != null)
             {
-                for (int i = 0; i < _splinterRenderers.Length; i++)
+                slot.RightHalfRenderer.enabled = false;
+            }
+
+            if (slot.SplinterRenderers != null)
+            {
+                for (int i = 0; i < slot.SplinterRenderers.Length; i++)
                 {
-                    if (_splinterRenderers[i] != null)
+                    if (slot.SplinterRenderers[i] != null)
                     {
-                        _splinterRenderers[i].enabled = false;
+                        slot.SplinterRenderers[i].enabled = false;
                     }
                 }
             }
