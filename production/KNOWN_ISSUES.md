@@ -194,3 +194,11 @@
 - 影响。玩家实际能玩到的大约是标题 → S00 → M00–M06；中后期主线、区域故事、角色案件和大地图在玩家构建里不可玩，其测试通过不代表玩家能遇到。
 - 防回归。`tools/refactor/reachability.py --check tools/refactor/unreachable_allowlist.txt` 与 `tools/refactor/test_reachability.py`（`Repo rules` 工作流的工具测试会运行）把今天的 272 项列为只减不增的名单：新增不可达的运行时文件或类型会失败，接线后仍留在名单上的条目也会失败。分析按名字匹配（注释不算，字符串字面量算），宁可漏报，不误报；通过反射按拼接字符串找类型的情况检测不到，目前运行时代码没有这种用法。
 - 下一步。实现：由玩法任务从 M06 结束处接入 `ReturnCampaignEntryHost`，把大地图接入玩家流程，并把能用上的特效接到实际战斗时机（按特效规则，只删不可能用到的）；每接通一块就删去名单里对应的行。验证：候选同 SHA 的 Repo rules 通过后，在 Unity ORK P0 中确认 M06 之后的流程能实际进入。
+
+## TRIAL-FEEL-001 · 试验场战斗提示会套用到任何未登记的 ORK 战斗（2026-12-10）
+
+- 类型与状态。潜在缺陷，当前内容里碰不到；未修。
+- 事实。`Sandbox/EchoWellTrial/BattleFeelAndTelegraphDirector` 仍随游戏启动自动创建（`AfterSceneLoad`），每帧在全场景查找 `OrkPartyBridge`，只要有 ORK 战斗进行、`RoleEncounter` 为空且 `WhitewaterDefenseEncounter.OwnsBattlePresentation` 为假，就显示威胁横幅、先锋/破阵/支援三格职责提示、伤害飘字、镜头抖动和两段合成音效；它不看 `EchoWellBattlePresentationScope`。职责提示文案是声井试验场专用的。同类的 `CombatLockBreakRuntimeDirector` 与 `BattleClashVfxDirector` 已改为只在试验场登记战斗时创建。
+- 影响。现在主线唯一的 ORK 战斗是 S00 白水渡，由 `WhitewaterDefenseEncounter` 接管表现，所以玩家看不到它；但以后主线新增的 ORK 队伍战斗会自动出现这套试验场提示，而且主线每帧多一次全场景查找。
+- 下一步。实现：让它也只在 `EchoWellBattlePresentationScope` 登记的战斗里生效，并改为试验场登记时创建；若某些反馈（飘字、镜头抖动）要给主线战斗用，改成主线自己的表现组件。验证：同 SHA 的 Unity ORK P0 中，主线启动后场景里没有这个组件，试验场战斗的横幅与提示截图不变。
+

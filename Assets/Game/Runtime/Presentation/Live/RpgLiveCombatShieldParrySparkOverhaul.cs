@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -8,9 +9,13 @@ namespace Rpg.Runtime
     /// 13x15 pixel-art heater-shield ward crest, 16x16 hexagonal deflection ring,
     /// and 5 metallic ricochet spark glints rendered via pooled URP 2D SpriteRenderers
     /// with 1/16 world-unit pixel quantization.
+    /// Supports concurrent bursts (up to <see cref="MaxConcurrentGuards"/>) so
+    /// back-to-back multi-enemy shield blocks in the same turn never interrupt earlier sparks.
     /// </summary>
     public sealed class RpgLiveCombatShieldParrySparkOverhaul : MonoBehaviour
     {
+        public const int MaxConcurrentGuards = 4;
+
         private const float PixelsPerUnit = 16f;
         private const float QuantizeStep = 1f / PixelsPerUnit;
         private const int RicochetCount = 5;
@@ -18,6 +23,22 @@ namespace Rpg.Runtime
         private const int SortingOrderHexRing = 157;
         private const int SortingOrderShield = 159;
         private const int SortingOrderRicochet = 161;
+
+        private static readonly Vector2[] RicochetDirections = CreateRicochetDirections();
+        private static readonly float[] RicochetAnglesDeg = CreateRicochetAngles();
+
+        private sealed class GuardSlot
+        {
+            public SpriteRenderer ShieldRenderer;
+            public SpriteRenderer HexRingRenderer;
+            public SpriteRenderer[] RicochetRenderers;
+            public bool Active;
+            public ulong ActivationOrder;
+            public bool IsPerfectParry;
+            public float Elapsed;
+            public float Duration;
+            public Vector3 Origin;
+        }
 
         private static RpgLiveCombatShieldParrySparkOverhaul s_instance;
         private static Texture2D s_shieldTexture;
@@ -27,22 +48,71 @@ namespace Rpg.Runtime
         private static Texture2D s_ricochetTexture;
         private static Sprite s_ricochetSprite;
 
-        private SpriteRenderer _shieldRenderer;
-        private SpriteRenderer _hexRingRenderer;
-        private SpriteRenderer[] _ricochetRenderers;
-        private Vector2[] _ricochetDirections;
-        private float[] _ricochetAnglesDeg;
-
-        private bool _active;
-        private bool _isPerfectParry;
-        private float _elapsed;
-        private float _duration = DefaultDurationSeconds;
-        private Vector3 _origin;
+        private readonly List<GuardSlot> _slots = new List<GuardSlot>(MaxConcurrentGuards);
+        private ulong _activationOrder;
 
         public static RpgLiveCombatShieldParrySparkOverhaul Instance =>
             RpgLazyEffectHost.CanCreate ? EnsureRuntimeInstance() : s_instance;
-        public bool IsGuardActive => _active;
-        public float GuardElapsed => _elapsed;
+
+        public int ActiveGuardCount
+        {
+            get
+            {
+                int count = 0;
+                for (int i = 0; i < _slots.Count; i++)
+                {
+                    if (_slots[i].Active)
+                    {
+                        count++;
+                    }
+                }
+
+                return count;
+            }
+        }
+
+        public bool IsGuardActive => ActiveGuardCount > 0;
+
+        public float GuardElapsed
+        {
+            get
+            {
+                float maxElapsed = 0f;
+                for (int i = 0; i < _slots.Count; i++)
+                {
+                    GuardSlot slot = _slots[i];
+                    if (slot.Active && slot.Elapsed > maxElapsed)
+                    {
+                        maxElapsed = slot.Elapsed;
+                    }
+                }
+
+                return maxElapsed;
+            }
+        }
+
+        private static Vector2[] CreateRicochetDirections()
+        {
+            var dirs = new Vector2[RicochetCount];
+            for (int i = 0; i < RicochetCount; i++)
+            {
+                float angleRad = (-55f + i * 28f) * Mathf.Deg2Rad;
+                dirs[i] = new Vector2(Mathf.Cos(angleRad), Mathf.Sin(angleRad));
+            }
+
+            return dirs;
+        }
+
+        private static float[] CreateRicochetAngles()
+        {
+            var angles = new float[RicochetCount];
+            for (int i = 0; i < RicochetCount; i++)
+            {
+                angles[i] = -55f + i * 28f;
+            }
+
+            return angles;
+        }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStaticState()
@@ -298,7 +368,7 @@ namespace Rpg.Runtime
 
             s_instance = this;
             SceneManager.sceneLoaded += HandleSceneLoaded;
-            EnsurePoolInitialized();
+            EnsureSlot0Initialized();
             HideAllVisuals();
         }
 
@@ -317,67 +387,116 @@ namespace Rpg.Runtime
             StopGuard();
         }
 
-        private void EnsurePoolInitialized()
+        private void EnsureSlot0Initialized()
         {
-            if (_shieldRenderer != null && _hexRingRenderer != null && _ricochetRenderers != null)
+            if (_slots.Count > 0)
             {
                 return;
             }
 
-            var ringGo = new GameObject("GuardHexDeflectionRing");
+            _slots.Add(CreateSlot(0));
+        }
+
+        private GuardSlot CreateSlot(int slotIndex)
+        {
+            string suffix = slotIndex == 0 ? string.Empty : $"_{slotIndex}";
+
+            var ringGo = new GameObject("GuardHexDeflectionRing" + suffix);
             ringGo.transform.SetParent(transform, false);
-            _hexRingRenderer = ringGo.AddComponent<SpriteRenderer>();
-            _hexRingRenderer.sprite = GetOrCreateHexRingSprite();
-            _hexRingRenderer.sortingOrder = SortingOrderHexRing;
+            var hexRingRenderer = ringGo.AddComponent<SpriteRenderer>();
+            hexRingRenderer.sprite = GetOrCreateHexRingSprite();
+            hexRingRenderer.sortingOrder = SortingOrderHexRing;
+            hexRingRenderer.enabled = false;
 
-            var shieldGo = new GameObject("GuardShieldWardCrest");
+            var shieldGo = new GameObject("GuardShieldWardCrest" + suffix);
             shieldGo.transform.SetParent(transform, false);
-            _shieldRenderer = shieldGo.AddComponent<SpriteRenderer>();
-            _shieldRenderer.sprite = GetOrCreateShieldSprite();
-            _shieldRenderer.sortingOrder = SortingOrderShield;
+            var shieldRenderer = shieldGo.AddComponent<SpriteRenderer>();
+            shieldRenderer.sprite = GetOrCreateShieldSprite();
+            shieldRenderer.sortingOrder = SortingOrderShield;
+            shieldRenderer.enabled = false;
 
-            _ricochetRenderers = new SpriteRenderer[RicochetCount];
-            _ricochetDirections = new Vector2[RicochetCount];
-            _ricochetAnglesDeg = new float[RicochetCount];
-
+            var ricochetRenderers = new SpriteRenderer[RicochetCount];
             var sparkSprite = GetOrCreateRicochetSprite();
             for (int i = 0; i < RicochetCount; i++)
             {
-                var spGo = new GameObject($"GuardRicochetSpark_{i}");
+                string sparkName = slotIndex == 0
+                    ? $"GuardRicochetSpark_{i}"
+                    : $"GuardRicochetSpark_{slotIndex}_{i}";
+                var spGo = new GameObject(sparkName);
                 spGo.transform.SetParent(transform, false);
                 var sr = spGo.AddComponent<SpriteRenderer>();
                 sr.sprite = sparkSprite;
                 sr.sortingOrder = SortingOrderRicochet;
-                _ricochetRenderers[i] = sr;
-
-                float angleDeg = -55f + i * 28f;
-                float angleRad = angleDeg * Mathf.Deg2Rad;
-                _ricochetDirections[i] = new Vector2(Mathf.Cos(angleRad), Mathf.Sin(angleRad));
-                _ricochetAnglesDeg[i] = angleDeg;
+                sr.enabled = false;
+                ricochetRenderers[i] = sr;
             }
+
+            return new GuardSlot
+            {
+                ShieldRenderer = shieldRenderer,
+                HexRingRenderer = hexRingRenderer,
+                RicochetRenderers = ricochetRenderers,
+                Duration = DefaultDurationSeconds
+            };
+        }
+
+        private GuardSlot AcquireSlot()
+        {
+            EnsureSlot0Initialized();
+
+            for (int i = 0; i < _slots.Count; i++)
+            {
+                if (!_slots[i].Active)
+                {
+                    return _slots[i];
+                }
+            }
+
+            if (_slots.Count < MaxConcurrentGuards)
+            {
+                GuardSlot created = CreateSlot(_slots.Count);
+                _slots.Add(created);
+                return created;
+            }
+
+            GuardSlot oldest = _slots[0];
+            for (int i = 1; i < _slots.Count; i++)
+            {
+                if (_slots[i].ActivationOrder < oldest.ActivationOrder)
+                {
+                    oldest = _slots[i];
+                }
+            }
+
+            return oldest;
         }
 
         public void TriggerShieldBlock(Vector3 worldPosition, bool isPerfectParry = false, float durationSeconds = DefaultDurationSeconds)
         {
-            EnsurePoolInitialized();
-            _origin = worldPosition;
-            _isPerfectParry = isPerfectParry;
-            _duration = Mathf.Max(0.18f, durationSeconds);
-            _elapsed = 0f;
-            _active = true;
-            ApplyFrame(0f);
+            GuardSlot slot = AcquireSlot();
+            slot.Origin = worldPosition;
+            slot.IsPerfectParry = isPerfectParry;
+            slot.Duration = Mathf.Max(0.18f, durationSeconds);
+            slot.Elapsed = 0f;
+            slot.ActivationOrder = ++_activationOrder;
+            slot.Active = true;
+            ApplyFrame(slot, 0f);
         }
 
         public void StopGuard()
         {
-            _active = false;
-            _elapsed = 0f;
-            HideAllVisuals();
+            for (int i = 0; i < _slots.Count; i++)
+            {
+                GuardSlot slot = _slots[i];
+                slot.Active = false;
+                slot.Elapsed = 0f;
+                HideSlotVisuals(slot);
+            }
         }
 
         private void Update()
         {
-            if (_active)
+            if (IsGuardActive)
             {
                 AdvanceGuard(Time.unscaledDeltaTime);
             }
@@ -385,90 +504,110 @@ namespace Rpg.Runtime
 
         public void AdvanceGuard(float deltaTime)
         {
-            if (!_active)
+            float dt = Mathf.Max(0f, deltaTime);
+            for (int i = 0; i < _slots.Count; i++)
             {
-                return;
-            }
+                GuardSlot slot = _slots[i];
+                if (!slot.Active)
+                {
+                    continue;
+                }
 
-            _elapsed += Mathf.Max(0f, deltaTime);
-            float t = _elapsed / _duration;
-            if (t >= 1f)
-            {
-                StopGuard();
-                return;
-            }
+                slot.Elapsed += dt;
+                float t = slot.Elapsed / slot.Duration;
+                if (t >= 1f)
+                {
+                    slot.Active = false;
+                    slot.Elapsed = 0f;
+                    HideSlotVisuals(slot);
+                    continue;
+                }
 
-            ApplyFrame(t);
+                ApplyFrame(slot, t);
+            }
         }
 
-        private void ApplyFrame(float t)
+        private static void ApplyFrame(GuardSlot slot, float t)
         {
-            if (_shieldRenderer == null || _hexRingRenderer == null || _ricochetRenderers == null)
+            if (slot.ShieldRenderer == null || slot.HexRingRenderer == null || slot.RicochetRenderers == null)
             {
                 return;
             }
 
-            Color shieldTint = _isPerfectParry
+            Color shieldTint = slot.IsPerfectParry
                 ? new Color(1.0f, 0.96f, 0.72f, 1f)
                 : Color.white;
 
             // Heater-shield ward crest pop & settle
-            _shieldRenderer.enabled = true;
+            slot.ShieldRenderer.enabled = true;
             float shieldScale = t < 0.22f
                 ? Mathf.Lerp(0.65f, 1.18f, t / 0.22f)
                 : Mathf.Lerp(1.18f, 0.96f, (t - 0.22f) / 0.78f);
             float shieldAlpha = 1f - Mathf.Pow(t, 2.0f);
-            _shieldRenderer.transform.position = Quantize(new Vector3(_origin.x, _origin.y + 0.15f, 0f));
-            _shieldRenderer.transform.localScale = new Vector3(shieldScale, shieldScale, 1f);
-            _shieldRenderer.color = new Color(shieldTint.r, shieldTint.g, shieldTint.b, shieldAlpha);
+            slot.ShieldRenderer.transform.position = Quantize(new Vector3(slot.Origin.x, slot.Origin.y + 0.15f, 0f));
+            slot.ShieldRenderer.transform.localScale = new Vector3(shieldScale, shieldScale, 1f);
+            slot.ShieldRenderer.color = new Color(shieldTint.r, shieldTint.g, shieldTint.b, shieldAlpha);
 
             // Expanding hexagonal deflection ring
-            _hexRingRenderer.enabled = true;
-            float ringScale = Mathf.Lerp(0.6f, _isPerfectParry ? 1.95f : 1.55f, Mathf.Sqrt(t));
-            float ringAlpha = (1f - t) * (_isPerfectParry ? 0.92f : 0.76f);
-            _hexRingRenderer.transform.position = Quantize(new Vector3(_origin.x, _origin.y + 0.15f, 0f));
-            _hexRingRenderer.transform.localScale = new Vector3(ringScale, ringScale, 1f);
-            _hexRingRenderer.color = new Color(shieldTint.r, shieldTint.g, shieldTint.b, ringAlpha);
+            slot.HexRingRenderer.enabled = true;
+            float ringScale = Mathf.Lerp(0.6f, slot.IsPerfectParry ? 1.95f : 1.55f, Mathf.Sqrt(t));
+            float ringAlpha = (1f - t) * (slot.IsPerfectParry ? 0.92f : 0.76f);
+            slot.HexRingRenderer.transform.position = Quantize(new Vector3(slot.Origin.x, slot.Origin.y + 0.15f, 0f));
+            slot.HexRingRenderer.transform.localScale = new Vector3(ringScale, ringScale, 1f);
+            slot.HexRingRenderer.color = new Color(shieldTint.r, shieldTint.g, shieldTint.b, ringAlpha);
 
             // 5 ricochet metallic spark glints
             for (int i = 0; i < RicochetCount; i++)
             {
-                var sr = _ricochetRenderers[i];
+                var sr = slot.RicochetRenderers[i];
                 if (sr == null)
                 {
                     continue;
                 }
 
                 sr.enabled = true;
-                float dist = Mathf.Lerp(0.16f, _isPerfectParry ? 1.32f : 0.95f, Mathf.Sqrt(t));
-                Vector2 dir = _ricochetDirections[i];
-                sr.transform.position = Quantize(new Vector3(_origin.x + dir.x * dist, _origin.y + 0.15f + dir.y * dist, 0f));
-                sr.transform.rotation = Quaternion.Euler(0f, 0f, _ricochetAnglesDeg[i]);
+                float dist = Mathf.Lerp(0.16f, slot.IsPerfectParry ? 1.32f : 0.95f, Mathf.Sqrt(t));
+                Vector2 dir = RicochetDirections[i];
+                sr.transform.position = Quantize(new Vector3(slot.Origin.x + dir.x * dist, slot.Origin.y + 0.15f + dir.y * dist, 0f));
+                sr.transform.rotation = Quaternion.Euler(0f, 0f, RicochetAnglesDeg[i]);
                 float scale = Mathf.Lerp(1.1f, 0.5f, t);
                 sr.transform.localScale = new Vector3(scale, scale, 1f);
-                sr.color = new Color(1f, _isPerfectParry ? 0.96f : 0.92f, 0.82f, (1f - t) * 0.95f);
+                sr.color = new Color(1f, slot.IsPerfectParry ? 0.96f : 0.92f, 0.82f, (1f - t) * 0.95f);
             }
         }
 
         private void HideAllVisuals()
         {
-            if (_shieldRenderer != null)
+            for (int i = 0; i < _slots.Count; i++)
             {
-                _shieldRenderer.enabled = false;
+                HideSlotVisuals(_slots[i]);
+            }
+        }
+
+        private static void HideSlotVisuals(GuardSlot slot)
+        {
+            if (slot == null)
+            {
+                return;
             }
 
-            if (_hexRingRenderer != null)
+            if (slot.ShieldRenderer != null)
             {
-                _hexRingRenderer.enabled = false;
+                slot.ShieldRenderer.enabled = false;
             }
 
-            if (_ricochetRenderers != null)
+            if (slot.HexRingRenderer != null)
             {
-                for (int i = 0; i < _ricochetRenderers.Length; i++)
+                slot.HexRingRenderer.enabled = false;
+            }
+
+            if (slot.RicochetRenderers != null)
+            {
+                for (int i = 0; i < slot.RicochetRenderers.Length; i++)
                 {
-                    if (_ricochetRenderers[i] != null)
+                    if (slot.RicochetRenderers[i] != null)
                     {
-                        _ricochetRenderers[i].enabled = false;
+                        slot.RicochetRenderers[i].enabled = false;
                     }
                 }
             }
