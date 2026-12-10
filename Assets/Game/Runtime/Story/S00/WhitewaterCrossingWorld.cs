@@ -164,7 +164,26 @@ namespace Rpg.Runtime
             if (mirror.Name == "S00 Han Qiao in water" && stage.x > HanQiaoAboardStageX)
                 return Map.StageToWorld(new Vector2(HanQiaoAboardStageX, stage.y)) +
                     new Vector2(0f, (stage.x - HanQiaoAboardStageX) / px);
+            // Mirror rear bridge-defense spearmen downward onto the open deck only
+            // while the defense battle HUD is active so pre-battle approaching guards
+            // keep their authored stage coordinates and battle markers clear the plate.
+            if (mirror.Name.StartsWith("S00 far-bank approaching figure ", StringComparison.Ordinal) &&
+                stage.y > 15f &&
+                IsDefenseBattleHudActive())
+                return Map.StageToWorld(new Vector2(stage.x, 30f - stage.y));
             return Map.StageToWorld(stage);
+        }
+
+        private bool IsDefenseBattleHudActive()
+        {
+            Transform scope = WorldRoot != null ? WorldRoot.parent : null;
+            for (Transform current = scope; current != null; current = current.parent)
+            {
+                Transform hud = current.Find("S00 ORK bridgehead defence HUD");
+                if (hud != null)
+                    return hud.gameObject.activeInHierarchy;
+            }
+            return false;
         }
 
         protected override int SortingOrderFor(StageMirror mirror, Vector2 ground) =>

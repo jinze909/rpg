@@ -116,18 +116,18 @@ namespace Rpg.Runtime
             // Only enlarge the active decision rows. The same story and pager
             // own visibility and choice order, with no new submit handlers.
             LayoutLetterAction(takeButton, takeLabel, 780f, narrow ? -127f : -139f, narrow);
-            LayoutLetterAction(leaveButton, leaveLabel, 780f, narrow ? -215f : -192f, narrow);
+            LayoutLetterAction(leaveButton, leaveLabel, 780f, narrow ? -219f : -192f, narrow);
             LayoutLetterAction(readPacketButton, readPacketLabel, narrow ? 780f : 580f,
                 narrow ? -127f : -155f, narrow);
             LayoutLetterAction(continueButton, continueLabel, narrow ? 780f : 580f,
-                narrow ? -215f : -210f, narrow);
+                narrow ? -219f : -210f, narrow);
         }
 
         private static void LayoutLetterAction(Button button, Text label, float width, float y, bool narrow)
         {
             var rect = (RectTransform)button.transform;
             rect.anchoredPosition = new Vector2(0f, y);
-            rect.sizeDelta = new Vector2(width, narrow ? 80f : 45f);
+            rect.sizeDelta = new Vector2(width, narrow ? 84f : 45f);
             label.resizeTextMinSize = narrow ? 24 : 10;
             label.resizeTextMaxSize = narrow ? 29 : 18;
         }

@@ -23,12 +23,15 @@ namespace Rpg.Runtime
     }
 
     /// <summary>
-    /// Live runtime combat-feel and tactical-telegraph director that automatically
-    /// activates during any ORK battle (including S00 Whitewater bridgehead defense
-    /// and EchoWell encounters). Strictly subordinate to ORK 3: reads authoritative
-    /// HP/turn snapshots from OrkPartyBridge and adds floating damage popups,
-    /// camera impact shake, procedural hit/guard SFX, top threat banner, and
-    /// per-slot 3-role tactical cues without intercepting any UGUI input.
+    /// Echo Well trial combat-feel and tactical-telegraph director. It presents
+    /// only the ORK battle of the party the trial explicitly registered in
+    /// <see cref="EchoWellBattlePresentationScope"/>; any other ORK battle
+    /// (including S00 Whitewater and trial role encounters) gets nothing.
+    /// Strictly subordinate to ORK 3: reads authoritative HP/turn snapshots
+    /// from OrkPartyBridge and adds floating damage popups, camera impact
+    /// shake, procedural hit/guard SFX, top threat banner, and per-slot 3-role
+    /// tactical cues without intercepting any UGUI input. The host exists only
+    /// after the trial calls <see cref="EnsureInstance"/>.
     /// </summary>
     public sealed class BattleFeelAndTelegraphDirector : MonoBehaviour
     {
@@ -72,10 +75,16 @@ namespace Rpg.Runtime
         private static bool IsFinite(Vector2 value) =>
             IsFinite(value.x) && IsFinite(value.y);
 
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-        private static void EnsureRuntimeDirector()
+        /// <summary>
+        /// Creates the director host on demand. Only the Echo Well trial calls
+        /// this, when it registers its own ORK encounter in
+        /// <see cref="EchoWellBattlePresentationScope"/>; a session that never
+        /// starts that encounter (including the mainline Title and S00 flow)
+        /// never creates the host or runs its per-frame update.
+        /// </summary>
+        internal static void EnsureInstance()
         {
-            if (!Application.isPlaying || instance != null)
+            if (instance != null || !RpgLazyEffectHost.CanCreate)
                 return;
             var go = new GameObject("BattleFeelAndTelegraphDirector");
             DontDestroyOnLoad(go);
@@ -311,8 +320,12 @@ namespace Rpg.Runtime
             UpdatePopups(Time.unscaledDeltaTime);
             UpdateCameraShake(Time.unscaledDeltaTime);
 
-            OrkPartyBridge party = FindFirstObjectByType<OrkPartyBridge>();
-            bool active = party != null && party.BattleInProgress && party.RoleEncounter == null &&
+            // The 3-slot hints belong to the Echo Well trial. Observe only the
+            // explicitly registered trial party: no per-frame scene-wide scan,
+            // and no trial presentation on any other ORK battle.
+            OrkPartyBridge party = EchoWellBattlePresentationScope.Owner;
+            bool active = party != null && EchoWellBattlePresentationScope.IsRegisteredFor(party) &&
+                party.BattleInProgress && party.RoleEncounter == null &&
                 !WhitewaterDefenseEncounter.OwnsBattlePresentation(party);
             if (!active)
             {

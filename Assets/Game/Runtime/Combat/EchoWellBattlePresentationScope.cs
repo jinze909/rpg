@@ -5,9 +5,10 @@ namespace Rpg.Runtime
 {
     /// <summary>
     /// Explicit opt-in for Echo Well trial battle presentation. The trial's
-    /// battle directors (<see cref="CombatLockBreakRuntimeDirector"/> and
-    /// <see cref="BattleClashVfxDirector"/>, created by the trial itself when
-    /// it registers) use Echo Well behavior only for
+    /// battle directors (<see cref="CombatLockBreakRuntimeDirector"/>,
+    /// <see cref="BattleClashVfxDirector"/> and
+    /// <see cref="BattleFeelAndTelegraphDirector"/>, created by the trial
+    /// itself when it registers) use Echo Well behavior only for
     /// the single ORK party the Echo Well trial registers when its own gate
     /// encounter actually starts. Any other ORK battle, including a mainline
     /// party battle with three allies, stays in the neutral

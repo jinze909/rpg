@@ -127,7 +127,8 @@ namespace Rpg.Tests.Editor
                 settings.scaleFactor = 1f;
                 using (var generator = new TextGenerator())
                     Assert.That(generator.GetPreferredHeight(label.text, settings),
-                        Is.GreaterThan(0f).And.LessThanOrEqualTo(label.rectTransform.rect.height + 0.5f));
+                        Is.GreaterThan(0f).And.LessThanOrEqualTo(label.rectTransform.rect.height + 0.5f),
+                        $"The full-size caption for {button.name} must fit without clipping.");
             }
         }
 
