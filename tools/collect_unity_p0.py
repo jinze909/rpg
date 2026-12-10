@@ -327,9 +327,38 @@ TRIAL_MARKERS = (
     "RPG_PIXEL_PERFECT_VALIDATED",
 )
 SOURCE_PATHS = ("Assets", "Packages", "ProjectSettings")
+TRIAL_SCENE = "Assets/Game/Scenes/Sandbox/EchoWellTrial.unity"
+TRIAL_FRAMES = ("01-ringing.png", "02-wrapped-searching.png",
+                "03-retreat-reset.png", "14-localized-zh-Hans.png")
+# Evidence that only the EchoWell trial scene can produce. In verify mode it
+# is required while the scene exists; without the scene each item is reported
+# as SKIPPED. The full EditMode/PlayMode suite and every general marker or
+# artifact stay required either way, so deleting the scene never narrows CI.
+TRIAL_ONLY_EVIDENCE = (
+    "EchoWell trial tests: " + ", ".join(sorted(TRIAL_TESTS)),
+    "EchoWell trial markers: " + ", ".join(TRIAL_MARKERS),
+    "EchoWell route markers: RPG_ROUTE_START (BELL/COMBAT), RPG_ROUTE_COST",
+    "EchoWell GameView frames: " + ", ".join("trial/" + f for f in TRIAL_FRAMES),
+    "EchoWell Play Mode performance sample: performance/echo-well-playmode.json",
+    "M10 EchoWell memory phases: performance/echo-well-memory-phases.json",
+    "M11 Linux Player build over BUILD_SCENES: builds/echo-well-test-linux.json",
+    "M11 role battle Player frames: builds/role-battle-*.png",
+)
 
 
-def discover_editor_nunit_tests(source_root, mode, has_trial_scene):
+def evidence_scope(mode, has_trial_scene):
+    """Return (full_suite, trial_suite, skipped_trial_evidence).
+
+    Verify always runs and requires the whole Rpg.Tests.Editor suite.
+    Prepare runs only P0BootstrapTests and never claims trial evidence.
+    """
+    full_suite = mode == "verify"
+    trial_suite = full_suite and has_trial_scene
+    skipped = TRIAL_ONLY_EVIDENCE if full_suite and not has_trial_scene else ()
+    return full_suite, trial_suite, skipped
+
+
+def discover_editor_nunit_tests(source_root, mode):
     """Derive new standalone NUnit cases from the exact checked-out game test sources.
 
     A genuine namespace, file-matching test fixture and [Test] method are
@@ -347,9 +376,9 @@ def discover_editor_nunit_tests(source_root, mode, has_trial_scene):
     )
     declared = set()
     for path in sorted(root.glob("*Tests.cs")):
-        # Prepare runs only P0BootstrapTests in Unity. Do not infer new
-        # EchoWell checks in a mode that does not execute that suite.
-        if (mode != "verify" or not has_trial_scene) and path.stem != "P0BootstrapTests":
+        # Prepare runs only P0BootstrapTests in Unity. Verify always runs the
+        # whole assembly, with or without the EchoWell trial scene.
+        if mode != "verify" and path.stem != "P0BootstrapTests":
             continue
         source = path.read_text(encoding="utf-8")
         if not re.search(r"^\s*namespace\s+Rpg\.Tests\.Editor\b", source, re.MULTILINE):
@@ -366,9 +395,9 @@ def discover_editor_nunit_tests(source_root, mode, has_trial_scene):
 
 def expected_tests_for(mode, has_trial_scene, source_root=Path(".")):
     """Match the candidate's declared tests and retain strict XML equality."""
-    full_suite = mode == "verify" and has_trial_scene
+    full_suite, trial_suite, _ = evidence_scope(mode, has_trial_scene)
     expected = set(EXPECTED_TESTS)
-    expected.update(discover_editor_nunit_tests(source_root, mode, has_trial_scene))
+    expected.update(discover_editor_nunit_tests(source_root, mode))
     for relative_path, declared_tests in ADDITIONAL_EDITOR_TESTS.items():
         path = source_root / relative_path
         if (not full_suite and path.stem != "P0BootstrapTests") or not path.is_file():
@@ -382,8 +411,9 @@ def expected_tests_for(mode, has_trial_scene, source_root=Path(".")):
             )
             if re.search(signature, content):
                 expected.add(test_name)
-    if full_suite:
+    if trial_suite:
         expected.update(TRIAL_TESTS)
+    if full_suite:
         expected.update(INPUT_SYSTEM_TESTS)
         expected.update(ORK_UI_TESTS)
     for relative_path, declared_tests in ADDITIONAL_UNITY_TESTS.items():
@@ -422,7 +452,7 @@ def unregistered_unitytest_methods(source_root, mode, has_trial_scene):
     expected = expected_tests_for(mode, has_trial_scene, source_root)
     omitted = set()
     for path in sorted(root.glob("*Tests.cs")):
-        if (mode != "verify" or not has_trial_scene) and path.stem != "P0BootstrapTests":
+        if mode != "verify" and path.stem != "P0BootstrapTests":
             continue
         source = path.read_text(encoding="utf-8")
         if not re.search(r"^\s*namespace\s+Rpg\.Tests\.Editor\b", source, re.MULTILINE):
@@ -577,9 +607,7 @@ def validate_memory_phases(report):
     return errors
 
 
-BUILD_SCENES = (
-    "Assets/Game/Scenes/Bootstrap.unity", "Assets/Game/Scenes/Sandbox/EchoWellTrial.unity",
-)
+BUILD_SCENES = ("Assets/Game/Scenes/Bootstrap.unity", TRIAL_SCENE)
 ROLE_BATTLE_PLAYER_SIZES = ((960, 540), (320, 800))
 ROLE_BATTLE_PLAYER_STAGES = ("threat", "wounded", "interrupted", "punish")
 
@@ -646,6 +674,53 @@ def validate_trial_route_starts(log):
     return []
 
 
+def unity_result_errors(xml_path, expected_tests):
+    """Require exactly the expected Unity test cases, each passed once."""
+    errors = []
+    try:
+        result = ET.parse(xml_path).getroot()
+        cases = list(result.iter("test-case"))
+        names = Counter(case.get("fullname") or "<unnamed test>" for case in cases)
+        missing = sorted(expected_tests.difference(names))
+        unexpected = sorted(names.keys() - expected_tests)
+        duplicates = sorted(name for name, count in names.items() if count > 1)
+        for label, differences in (
+            ("Missing", missing), ("Unexpected", unexpected), ("Duplicate", duplicates)
+        ):
+            if differences:
+                errors.append(f"{label} Unity tests: " + ", ".join(differences))
+        if result.get("result") != "Passed" or any(case.get("result") != "Passed" for case in cases):
+            errors.append("All configured Unity tests must pass; skipped/inconclusive tests are invalid.")
+    except (OSError, ET.ParseError) as error:
+        errors.append(f"Missing or invalid test XML: {error}")
+    return errors
+
+
+def editmode_markers_for(mode, has_trial_scene, expected_tests):
+    full_suite, trial_suite, _ = evidence_scope(mode, has_trial_scene)
+    markers = ("RPG_BOOTSTRAP_PLAY_VALIDATED:first", "RPG_BOOTSTRAP_PLAY_VALIDATED:second",
+               URP2D_MARKER, "RPG_TILEMAP_VALIDATED",
+               "RPG_AUDIO_MIXER_VALIDATED",
+               "RPG_LOCALIZATION_VALIDATED")
+    if full_suite:
+        markers += (ORK_UI_MARKER,)
+    if trial_suite:
+        markers += TRIAL_MARKERS
+    if "Rpg.Tests.Editor.EchoWellTrialTests.BellOnlyRescueWorksWithoutOptionalCluesOrEscortRope" in expected_tests:
+        markers += ("RPG_BELL_ONLY_RESCUE_VALIDATED",)
+    return markers
+
+
+def format_skipped_trial_evidence(skipped):
+    if not skipped:
+        return ""
+    return (
+        f"\n### SKIPPED trial evidence ({TRIAL_SCENE} absent)\n"
+        "The full Rpg.Tests.Editor suite and all general evidence were still required.\n"
+        + "".join(f"- SKIPPED: {item}\n" for item in skipped)
+    )
+
+
 def collect(mode):
     root = Path(__file__).resolve().parents[1]
     os.chdir(root)
@@ -689,8 +764,8 @@ def collect(mode):
             print(patch[:24000])
             print("P0_PROJECT_SETTINGS_DIFF_END")
 
-    has_trial_scene = (root / "Assets/Game/Scenes/Sandbox/EchoWellTrial.unity").is_file()
-    trial_suite = mode == "verify" and has_trial_scene
+    has_trial_scene = (root / TRIAL_SCENE).is_file()
+    full_suite, trial_suite, skipped = evidence_scope(mode, has_trial_scene)
     expected_tests = expected_tests_for(mode, has_trial_scene)
     performance = None
     memory_phases = None
@@ -703,13 +778,10 @@ def collect(mode):
         except (OSError, ValueError, TypeError, AttributeError) as error:
             errors.append(f"Missing or invalid M11 Linux Player build evidence: {error}")
         errors.extend(validate_role_battle_player_frames(evidence / "builds"))
-        for filename in ("01-ringing.png", "02-wrapped-searching.png",
-                         "03-retreat-reset.png", "14-localized-zh-Hans.png"):
+        for filename in TRIAL_FRAMES:
             frame = evidence / "trial" / filename
             if not frame.is_file() or frame.stat().st_size < 1024:
                 errors.append(f"Missing EchoWell frame: {filename}")
-
-        errors.extend(validate_m06_story_frames(evidence))
 
         # Independently validate the end-to-end Play Mode performance artifact.
         # Reject absent, zero, non-finite, or internally inconsistent measurements.
@@ -760,22 +832,11 @@ def collect(mode):
         except (OSError, ValueError, TypeError, AttributeError) as error:
             errors.append(f"Missing or invalid M10 memory evidence: {error}")
 
-    try:
-        result = ET.parse(evidence / "editmode-results.xml").getroot()
-        cases = list(result.iter("test-case"))
-        names = Counter(case.get("fullname") or "<unnamed test>" for case in cases)
-        missing = sorted(expected_tests.difference(names))
-        unexpected = sorted(names.keys() - expected_tests)
-        duplicates = sorted(name for name, count in names.items() if count > 1)
-        for label, differences in (
-            ("Missing", missing), ("Unexpected", unexpected), ("Duplicate", duplicates)
-        ):
-            if differences:
-                errors.append(f"{label} Unity tests: " + ", ".join(differences))
-        if result.get("result") != "Passed" or any(case.get("result") != "Passed" for case in cases):
-            errors.append("All configured Unity tests must pass; skipped/inconclusive tests are invalid.")
-    except (OSError, ET.ParseError) as error:
-        errors.append(f"Missing or invalid test XML: {error}")
+    if full_suite:
+        # M04PreflightCastOffHandoffTests captures these; not trial-specific.
+        errors.extend(validate_m06_story_frames(evidence))
+
+    errors.extend(unity_result_errors(evidence / "editmode-results.xml", expected_tests))
 
     for filename in ("test-editor-exit-code.txt", "batch-editor-exit-code.txt"):
         try:
@@ -783,14 +844,7 @@ def collect(mode):
                 errors.append(f"{filename} is not zero.")
         except OSError:
             errors.append(f"Missing {filename}.")
-    editmode_markers = ("RPG_BOOTSTRAP_PLAY_VALIDATED:first", "RPG_BOOTSTRAP_PLAY_VALIDATED:second",
-                        URP2D_MARKER, "RPG_TILEMAP_VALIDATED",
-                        "RPG_AUDIO_MIXER_VALIDATED",
-                        "RPG_LOCALIZATION_VALIDATED")
-    if trial_suite:
-        editmode_markers += TRIAL_MARKERS + (ORK_UI_MARKER,)
-    if "Rpg.Tests.Editor.EchoWellTrialTests.BellOnlyRescueWorksWithoutOptionalCluesOrEscortRope" in expected_tests:
-        editmode_markers += ("RPG_BELL_ONLY_RESCUE_VALIDATED",)
+    editmode_markers = editmode_markers_for(mode, has_trial_scene, expected_tests)
     for filename, markers in {
         "editmode.log": editmode_markers,
         "batch.log": ("RPG_BOOTSTRAP_VALIDATED",),
@@ -842,11 +896,18 @@ def collect(mode):
         "performance": performance if trial_suite else None,
         "memory_phases": memory_phases if trial_suite else None,
         "test_player": test_player if trial_suite else None,
+        "trial_scene_present": has_trial_scene,
+        "skipped_trial_evidence": list(skipped),
         "errors": errors,
         "note": "Preparation verifies SHA plus generated files; commit reviewed files and rerun verify for clean-SHA evidence.",
     }
     (evidence / "validation.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n")
     summary = f"P0 evidence: {status} ({sha})\n" + "".join(f"- {error}\n" for error in errors)
+    summary += format_skipped_trial_evidence(skipped)
+    if skipped:
+        print(f"::warning title=EchoWell trial evidence SKIPPED::{TRIAL_SCENE} is absent; "
+              f"{len(skipped)} trial-only evidence items were not required. "
+              "The full Unity test suite remained required.")
     if performance is not None:
         summary += format_performance_summary(performance)
     print(summary, end="")

@@ -40,6 +40,11 @@ from collect_unity_p0 import (
     validate_build_profile_player,
     validate_role_battle_player_frames,
     MEMORY_PHASES,
+    TRIAL_ONLY_EVIDENCE,
+    TRIAL_SCENE,
+    evidence_scope,
+    editmode_markers_for,
+    unity_result_errors,
 )
 from restore_unity_p0 import restore, validate_candidate_contents, validate_manifest
 
@@ -501,7 +506,9 @@ class EchoWellAcceptanceContractTests(unittest.TestCase):
             name = "Rpg.Tests.Editor.NovelGameplayTests.ChecksFreshMovement"
             self.assertIn(name, expected_tests_for("verify", True, source_root))
             self.assertNotIn(name, expected_tests_for("prepare", True, source_root))
-            self.assertNotIn(name, expected_tests_for("verify", False, source_root))
+            # Deleting the EchoWell trial scene must not narrow verify.
+            self.assertIn(name, expected_tests_for("verify", False, source_root))
+            self.assertNotIn(name, expected_tests_for("prepare", False, source_root))
             # A real source fixture is required; comments, method names
             # without NUnit attributes, and foreign namespaces are not tests.
             case.write_text(fixture.replace("[Test, Order(9)]", "// [Test, Order(9)]"),
@@ -1145,7 +1152,8 @@ class PendingBranchCleanupWorkflowTests(unittest.TestCase):
 class UnityTestManifestPreflightTests(unittest.TestCase):
     def test_live_editor_unitytests_are_registered_before_unity_starts(self):
         root = Path(__file__).resolve().parents[1]
-        unregistered = unregistered_unitytest_methods(root, "verify", True)
+        unregistered = unregistered_unitytest_methods(
+            root, "verify", (root / TRIAL_SCENE).is_file())
         self.assertEqual(unregistered, set(),
                          "Register every new UnityTest in the exact P0 manifest.")
 
@@ -1167,7 +1175,12 @@ class UnityTestManifestPreflightTests(unittest.TestCase):
                              {missing})
             self.assertNotIn(missing, expected_tests_for("verify", True, root))
             self.assertEqual(unregistered_unitytest_methods(root, "prepare", True), set())
-            self.assertEqual(unregistered_unitytest_methods(root, "verify", False), set())
+            # Without the trial scene the whole suite still runs: a trial
+            # UnityTest left behind is flagged, not silently exempted.
+            self.assertEqual(
+                unregistered_unitytest_methods(root, "verify", False),
+                {missing, "Rpg.Tests.Editor.EchoWellTrialTests.PlayerCanRingWrapRetreatAndRetry"})
+            self.assertEqual(unregistered_unitytest_methods(root, "prepare", False), set())
 
             # Bootstrap tests also run in prepare mode, and must never be
             # exempted from a missing UnityTest manifest registration.
@@ -1406,6 +1419,239 @@ class M06StoryFrameEvidenceTests(unittest.TestCase):
             )
             (story / M06_STORY_FRAMES[0]).write_bytes(invalid_dimensions)
             self.assertEqual(len(validate_m06_story_frames(evidence)), 1)
+
+
+class TrialSceneIndependentFullSuiteTests(unittest.TestCase):
+    """Deleting the EchoWell trial scene must never narrow verify CI."""
+
+    REPO = Path(__file__).resolve().parents[1]
+    GENERAL_TEST = "Rpg.Tests.Editor.GeneralGameplayTests.WalksTheMap"
+    GENERAL_MARKERS = (
+        "RPG_BOOTSTRAP_PLAY_VALIDATED:first", "RPG_BOOTSTRAP_PLAY_VALIDATED:second",
+        URP2D_MARKER, "RPG_TILEMAP_VALIDATED", "RPG_AUDIO_MIXER_VALIDATED",
+        "RPG_LOCALIZATION_VALIDATED", ORK_UI_MARKER,
+    )
+
+    def test_scope_keeps_full_suite_and_reports_trial_items_skipped(self):
+        self.assertEqual(evidence_scope("verify", True), (True, True, ()))
+        self.assertEqual(evidence_scope("verify", False),
+                         (True, False, TRIAL_ONLY_EVIDENCE))
+        self.assertEqual(evidence_scope("prepare", True), (False, False, ()))
+        self.assertEqual(evidence_scope("prepare", False), (False, False, ()))
+        joined = "\n".join(TRIAL_ONLY_EVIDENCE)
+        for item in (*TRIAL_TESTS, *TRIAL_MARKERS, "RPG_ROUTE_START", "RPG_ROUTE_COST",
+                     "echo-well-playmode.json", "echo-well-memory-phases.json",
+                     "echo-well-test-linux.json", "role-battle-"):
+            self.assertIn(item, joined)
+
+    def test_markers_keep_general_requirements_without_trial_scene(self):
+        without = editmode_markers_for("verify", False, set())
+        with_scene = editmode_markers_for("verify", True, set())
+        self.assertIn(ORK_UI_MARKER, without)
+        for marker in TRIAL_MARKERS:
+            self.assertNotIn(marker, without)
+            self.assertIn(marker, with_scene)
+        self.assertEqual(set(with_scene) - set(without), set(TRIAL_MARKERS))
+        self.assertNotIn(ORK_UI_MARKER, editmode_markers_for("prepare", False, set()))
+        self.assertEqual(editmode_markers_for("prepare", False, set()),
+                         editmode_markers_for("prepare", True, set()))
+
+    def test_expected_suite_only_drops_hardcoded_trial_tests(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.write_general_test(root)
+            with_scene = expected_tests_for("verify", True, root)
+            without = expected_tests_for("verify", False, root)
+            self.assertEqual(with_scene - without, TRIAL_TESTS)
+            self.assertTrue(without >= EXPECTED_TESTS | INPUT_SYSTEM_TESTS | ORK_UI_TESTS
+                            | {self.GENERAL_TEST})
+            self.assertEqual(expected_tests_for("prepare", False, root), EXPECTED_TESTS)
+            self.assertEqual(expected_tests_for("prepare", True, root), EXPECTED_TESTS)
+            xml = root / "results.xml"
+            self.write_results(xml, EXPECTED_TESTS)
+            errors = unity_result_errors(xml, without)
+            self.assertTrue(any(e.startswith("Missing Unity tests") and self.GENERAL_TEST in e
+                                for e in errors), errors)
+            self.write_results(xml, without)
+            self.assertEqual(unity_result_errors(xml, without), [])
+
+    def write_general_test(self, root):
+        case = root / "Assets/Game/Tests/Editor/GeneralGameplayTests.cs"
+        case.parent.mkdir(parents=True, exist_ok=True)
+        case.write_text(
+            "namespace Rpg.Tests.Editor {\n"
+            "  public sealed class GeneralGameplayTests {\n"
+            "    [Test] public void WalksTheMap() {}\n"
+            "  }\n}\n", encoding="utf-8")
+
+    @staticmethod
+    def write_results(path, names):
+        cases = "".join(f'<test-case fullname="{n}" result="Passed"/>' for n in sorted(names))
+        path.write_text(f'<test-run result="Passed">{cases}</test-run>', encoding="utf-8")
+
+    def make_candidate(self, root, with_scene):
+        """A minimal clean git checkout the real collector can run against."""
+        import shutil
+        tools = root / "tools"
+        tools.mkdir()
+        shutil.copy(self.REPO / "tools/collect_unity_p0.py", tools / "collect_unity_p0.py")
+        (tools / "verify_ork.py").write_text("import sys\nsys.exit(0)\n")
+        (root / "Packages").mkdir()
+        (root / "Packages/packages-lock.json").write_text(
+            json.dumps({"dependencies": {"com.unity.ugui": {"version": "2.0.0"}}}))
+        self.write_general_test(root)
+        if with_scene:
+            scene = root / TRIAL_SCENE
+            scene.parent.mkdir(parents=True)
+            scene.write_text("%YAML 1.1\n")
+        import subprocess
+        git = ["git", "-c", "user.name=ci", "-c", "user.email=ci@example.invalid",
+               "-c", "commit.gpgsign=false"]
+        subprocess.run(["git", "init", "-q", str(root)], check=True)
+        subprocess.run([*git, "-C", str(root), "add", "-A"], check=True)
+        subprocess.run([*git, "-C", str(root), "commit", "-qm", "fixture"], check=True)
+
+        evidence = root / "artifacts/p0"
+        (evidence / "story").mkdir(parents=True)
+        png = b"\x89PNG\r\n\x1a\n" + b"\x00" * 8 + struct.pack(">II", 960, 540)
+        for filename in M06_STORY_FRAMES:
+            (evidence / "story" / filename).write_bytes(png + b"\x00" * 1024)
+        for name in ("test-editor-exit-code.txt", "batch-editor-exit-code.txt"):
+            (evidence / name).write_text("0\n")
+        (evidence / "editmode.log").write_text("\n".join(self.GENERAL_MARKERS) + "\n")
+        (evidence / "batch.log").write_text("RPG_BOOTSTRAP_VALIDATED\n")
+        return evidence
+
+    def run_collector(self, root, mode):
+        import os
+        import subprocess
+        env = {k: v for k, v in os.environ.items()
+               if not k.startswith(("GITHUB_", "P0_"))}
+        done = subprocess.run(
+            [sys.executable, str(root / "tools/collect_unity_p0.py"), mode],
+            cwd=root, env=env, capture_output=True, text=True, timeout=60)
+        report = json.loads((root / "artifacts/p0/validation.json").read_text())
+        return done.returncode, done.stdout + done.stderr, report
+
+    def full_suite_without_trial(self):
+        return EXPECTED_TESTS | INPUT_SYSTEM_TESTS | ORK_UI_TESTS | {self.GENERAL_TEST}
+
+    def test_without_scene_bootstrap_only_results_fail_verify(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            evidence = self.make_candidate(root, with_scene=False)
+            self.write_results(evidence / "editmode-results.xml", EXPECTED_TESTS)
+            code, output, report = self.run_collector(root, "verify")
+            self.assertEqual(code, 1, output)
+            self.assertEqual(report["status"], "failed")
+            missing = [e for e in report["errors"] if e.startswith("Missing Unity tests")]
+            self.assertEqual(len(missing), 1, report["errors"])
+            for name in (self.GENERAL_TEST, *INPUT_SYSTEM_TESTS, *ORK_UI_TESTS):
+                self.assertIn(name, missing[0])
+            for name in TRIAL_TESTS:
+                self.assertNotIn(name, missing[0])
+
+    def test_without_scene_full_suite_passes_and_trial_items_are_reported_skipped(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            evidence = self.make_candidate(root, with_scene=False)
+            self.write_results(evidence / "editmode-results.xml",
+                               self.full_suite_without_trial())
+            code, output, report = self.run_collector(root, "verify")
+            self.assertEqual(code, 0, output)
+            self.assertEqual(report["status"], "passed-clean-candidate")
+            self.assertFalse(report["trial_scene_present"])
+            self.assertEqual(report["skipped_trial_evidence"], list(TRIAL_ONLY_EVIDENCE))
+            self.assertIn("::warning title=EchoWell trial evidence SKIPPED::", output)
+            self.assertIn("SKIPPED trial evidence", output)
+            for item in TRIAL_ONLY_EVIDENCE:
+                self.assertIn("- SKIPPED: " + item, output)
+            for name in ("performance", "memory_phases", "test_player"):
+                self.assertIsNone(report[name])
+
+            # General evidence stays mandatory without the trial scene.
+            (evidence / "editmode.log").write_text(
+                "\n".join(m for m in self.GENERAL_MARKERS if m != ORK_UI_MARKER) + "\n")
+            (evidence / "story" / M06_STORY_FRAMES[0]).unlink()
+            code, output, report = self.run_collector(root, "verify")
+            self.assertEqual(code, 1, output)
+            self.assertIn(f"Missing {ORK_UI_MARKER} in editmode.log.", report["errors"])
+            self.assertIn(f"Missing M06 GameView frame: {M06_STORY_FRAMES[0]}",
+                          report["errors"])
+
+    def test_with_scene_trial_evidence_is_still_required(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            evidence = self.make_candidate(root, with_scene=True)
+            self.write_results(evidence / "editmode-results.xml",
+                               self.full_suite_without_trial())
+            code, output, report = self.run_collector(root, "verify")
+            self.assertEqual(code, 1, output)
+            self.assertTrue(report["trial_scene_present"])
+            self.assertEqual(report["skipped_trial_evidence"], [])
+            self.assertNotIn("SKIPPED", output)
+            errors = "\n".join(report["errors"])
+            for name in TRIAL_TESTS:
+                self.assertIn(name, errors)
+            for marker in TRIAL_MARKERS:
+                self.assertIn(f"Missing {marker} in editmode.log.", report["errors"])
+            for fragment in ("Missing or invalid M11 Linux Player build evidence",
+                             "role battle Player frame", "Missing EchoWell frame: 01-ringing.png",
+                             "Missing or invalid EchoWell performance artifact",
+                             "Missing or invalid M10 memory evidence",
+                             "Expected one fresh EchoWell route snapshot"):
+                self.assertIn(fragment, errors)
+
+    def test_prepare_is_unchanged_by_the_trial_scene(self):
+        for with_scene in (False, True):
+            with self.subTest(with_scene=with_scene), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                evidence = self.make_candidate(root, with_scene=with_scene)
+                self.write_results(evidence / "editmode-results.xml", EXPECTED_TESTS)
+                code, output, report = self.run_collector(root, "prepare")
+                self.assertEqual(code, 0, output)
+                self.assertEqual(report["status"], "prepared-candidate")
+                self.assertEqual(report["skipped_trial_evidence"], [])
+                self.assertNotIn("SKIPPED", output)
+
+
+class UnityTestFilterWorkflowTests(unittest.TestCase):
+    """Execute the workflow's real test-filter shell with and without the scene."""
+
+    def filter_for(self, mode, with_scene):
+        import os
+        import subprocess
+        import textwrap
+        workflow = (Path(__file__).resolve().parents[1] /
+                    ".github/workflows/unity-p0-editor.yml").read_text(encoding="utf-8")
+        start = workflow.index("          test_parameters='-testFilter ")
+        end = workflow.index("          # The Action emits", start)
+        script = textwrap.dedent(workflow[start:end]) + 'printf %s "$test_parameters"\n'
+        with tempfile.TemporaryDirectory() as tmp:
+            if with_scene:
+                scene = Path(tmp) / TRIAL_SCENE
+                scene.parent.mkdir(parents=True)
+                scene.write_text("%YAML 1.1\n")
+            return subprocess.run(
+                ["bash", "-euc", script], cwd=tmp, check=True, capture_output=True, text=True,
+                env={"PATH": os.environ.get("PATH", "/usr/bin:/bin"), "P0_MODE": mode},
+            ).stdout
+
+    def test_verify_runs_whole_assembly_with_or_without_trial_scene(self):
+        for with_scene in (True, False):
+            with self.subTest(with_scene=with_scene):
+                self.assertEqual(
+                    self.filter_for("verify", with_scene),
+                    "-testFilter Rpg.Tests.Editor -disable-assembly-updater Makinom2.UnityUI.dll")
+
+    def test_prepare_still_runs_only_bootstrap_tests(self):
+        for with_scene in (True, False):
+            with self.subTest(with_scene=with_scene):
+                self.assertEqual(
+                    self.filter_for("prepare", with_scene),
+                    "-testFilter Rpg.Tests.Editor.P0BootstrapTests "
+                    "-disable-assembly-updater Makinom2.UnityUI.dll -rpgPrepareDefaults")
+
 
 if __name__ == "__main__":
     unittest.main()
