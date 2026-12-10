@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -151,9 +152,14 @@ namespace Rpg.Runtime
                     continue;
 
                 var party = encounter.GetComponent<OrkPartyBridge>();
-                BattleTurnPhase phase = ResolveLivePhase(party != null && party.Beast != null &&
-                    party.Beast.Actions.IsChoosing, encounter.ChoosingRescuerIndex >= 0, false);
-                ApplyObservedPhase(phase, Mathf.Max(TopMarginPx, Screen.height * 0.155f));
+                int choosingEnemyIndex = ResolveChoosingEnemyIndex(party);
+                int enemyCount = party != null && party.Enemies != null ? party.Enemies.Count : 0;
+                BattleTurnPhase phase = ResolveLivePhase(
+                    choosingEnemyIndex >= 0, encounter.ChoosingRescuerIndex >= 0, false);
+                string enemyLabel = phase == BattleTurnPhase.EnemyPhase
+                    ? ResolveEnemyPhaseLabel(choosingEnemyIndex, enemyCount)
+                    : null;
+                ApplyObservedPhase(phase, Mathf.Max(TopMarginPx, Screen.height * 0.155f), enemyLabel);
                 return;
             }
 
@@ -184,7 +190,7 @@ namespace Rpg.Runtime
             ApplyObservedPhase(phase, Mathf.Max(TopMarginPx, Screen.height - bottom.y + 4f));
         }
 
-        private void ApplyObservedPhase(BattleTurnPhase phase, float topOffset)
+        private void ApplyObservedPhase(BattleTurnPhase phase, float topOffset, string customLabel = null)
         {
             if (phase == BattleTurnPhase.Hidden)
             {
@@ -192,10 +198,61 @@ namespace Rpg.Runtime
                 return;
             }
 
+            string normalizedCustom = string.IsNullOrWhiteSpace(customLabel) ? null : customLabel.Trim();
+            bool desiredCustom = normalizedCustom != null;
             if (_currentPhase != phase ||
+                _usingCustomLabel != desiredCustom ||
+                (desiredCustom && !string.Equals(_currentLabel, normalizedCustom, StringComparison.Ordinal)) ||
                 !string.Equals(_appliedLanguage, RpgUiLocalization.Language, StringComparison.Ordinal))
-                SetPhase(phase);
+                SetPhase(phase, normalizedCustom);
             _panelRect.anchoredPosition = new Vector2(0f, -topOffset);
+        }
+
+        public static int ResolveChoosingEnemyIndex(IReadOnlyList<bool> enemyChoosing)
+        {
+            if (enemyChoosing == null)
+                return -1;
+            for (int i = 0; i < enemyChoosing.Count; i++)
+            {
+                if (enemyChoosing[i])
+                    return i;
+            }
+            return -1;
+        }
+
+        public static int ResolveChoosingEnemyIndex(OrkPartyBridge party)
+        {
+            if (party == null)
+                return -1;
+
+            var enemies = party.Enemies;
+            if (enemies != null && enemies.Count > 0)
+            {
+                for (int i = 0; i < enemies.Count; i++)
+                {
+                    var enemy = enemies[i];
+                    if (enemy != null && !enemy.Status.IsDead &&
+                        enemy.Actions != null && enemy.Actions.IsChoosing)
+                        return i;
+                }
+                return -1;
+            }
+
+            return party.Beast != null && !party.Beast.Status.IsDead &&
+                party.Beast.Actions != null && party.Beast.Actions.IsChoosing
+                ? 0
+                : -1;
+        }
+
+        public static string ResolveEnemyPhaseLabel(int enemyIndex, int enemyCount)
+        {
+            if (enemyIndex < 0 || enemyCount <= 1 || enemyIndex >= enemyCount)
+                return null;
+
+            bool chinese = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
+            return chinese
+                ? $"敌方行动 · {enemyIndex + 1}/{enemyCount}"
+                : $"ENEMY {enemyIndex + 1}/{enemyCount}";
         }
 
         public static BattleTurnPhase ResolveLivePhase(bool enemyChooser, bool alliedChooser, bool exposed)
