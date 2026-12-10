@@ -174,19 +174,18 @@ namespace Rpg.Tests.Editor
 
                 CreateStageImage(stageCanvas.transform, "S00 player", art.FerryGuideSideIdle, new Vector2(130f, 14f));
                 CreateStageImage(stageCanvas.transform, WhitewaterPrelude.DefenseFigureName(0), art.BridgeGuardIdle, new Vector2(28f, 15f));
-                CreateStageImage(stageCanvas.transform, WhitewaterPrelude.DefenseFigureName(1), art.BridgeGuardIdle, new Vector2(3f, 25f));
+                Image middle = CreateStageImage(stageCanvas.transform, WhitewaterPrelude.DefenseFigureName(1), art.BridgeGuardIdle, new Vector2(3f, 22f));
                 CreateStageImage(stageCanvas.transform, WhitewaterPrelude.DefenseFigureName(2), art.BridgeGuardIdle, new Vector2(-22f, 20f));
 
                 world = WhitewaterCrossingWorld.Attach(root.transform, stageCanvas);
                 Assert.That(world, Is.Not.Null);
                 world.Sync();
-                world.SnapCameraToFocus();
-
-                Camera worldCamera = world.WorldCamera;
-                Assert.That(worldCamera, Is.Not.Null);
-                worldCamera.orthographic = true;
-                worldCamera.aspect = aspect;
-                worldCamera.orthographicSize = RpgCameraRig.ReferenceHeight / (2f * RpgCameraRig.PixelsPerUnit);
+                Assert.That(S00TutorialBattleEffects.TryGetFigureAnchor(world, 1, out S00TutorialFigureAnchor approaching), Is.True);
+                middle.rectTransform.anchoredPosition = new Vector2(3f, 8f);
+                world.Sync();
+                Assert.That(S00TutorialBattleEffects.TryGetFigureAnchor(world, 1, out S00TutorialFigureAnchor lower), Is.True);
+                Assert.That(approaching.Center.y, Is.GreaterThan(lower.Center.y + 0.05f),
+                    "The authored pre-battle lane must not be remapped before the defense HUD is active.");
 
                 var defence = root.AddComponent<WhitewaterDefenseEncounter>();
                 const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
@@ -196,6 +195,16 @@ namespace Rpg.Tests.Editor
                 Assert.That(layoutHud, Is.Not.Null);
                 buildHud.Invoke(defence, null);
                 layoutHud.Invoke(defence, new object[] { aspect });
+
+                middle.rectTransform.anchoredPosition = new Vector2(3f, 25f);
+                world.Sync();
+                world.SnapCameraToFocus();
+
+                Camera worldCamera = world.WorldCamera;
+                Assert.That(worldCamera, Is.Not.Null);
+                worldCamera.orthographic = true;
+                worldCamera.aspect = aspect;
+                worldCamera.orthographicSize = RpgCameraRig.ReferenceHeight / (2f * RpgCameraRig.PixelsPerUnit);
 
                 Canvas hud = root.GetComponentsInChildren<Canvas>(true)
                     .Single(c => c.name == "S00 ORK bridgehead defence HUD");
@@ -224,7 +233,7 @@ namespace Rpg.Tests.Editor
                 bool[] alive = { true, true, true };
                 bool[] offBalance = { false, false, false };
 
-                bool checkedOverlapUnderPlate = false;
+                int middleOverlapPhases = 0;
                 for (int i = 0; i < anchors.Length; i++)
                 {
                     foreach (float phase in new[] { 0.25f, 0.75f })
@@ -252,7 +261,8 @@ namespace Rpg.Tests.Editor
 
                         if (markerMaxX > plateMinX && markerMinX < plateMaxX)
                         {
-                            checkedOverlapUnderPlate = true;
+                            if (i == 1)
+                                middleOverlapPhases++;
                             Assert.That(markerMaxY, Is.LessThanOrEqualTo(plateMinY - 2f),
                                 $"Spearman {i} (phase {phase}): marker top ({markerMaxY:F1}px) must clear " +
                                 $"S00 bridgehead objective bottom ({plateMinY:F1}px).");
@@ -260,8 +270,8 @@ namespace Rpg.Tests.Editor
                     }
                 }
 
-                Assert.That(checkedOverlapUnderPlate, Is.True,
-                    "At least one spearman (including the middle spearman) must sit horizontally beneath the objective plate.");
+                Assert.That(middleOverlapPhases, Is.EqualTo(2),
+                    "The middle spearman must exercise the plate clearance assertion at both bob extrema.");
 
                 director.CleanupVisuals();
             }
