@@ -21,7 +21,6 @@ namespace Rpg.Runtime
     {
         private readonly GameObject canvasObject;
         private readonly RectTransform panel;
-        private readonly Font latinFont;
         private readonly RpgPixelArtManifest artManifest;
         private readonly Image speakerPortrait;
         private readonly Text heading;
@@ -73,7 +72,6 @@ namespace Rpg.Runtime
             this.onBeatObserved = onBeatObserved;
             this.singleBeat = singleBeat;
             beat = startBeat;
-            latinFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             artManifest = RpgPixelArtManifest.LoadDefault();
             canvasObject = new GameObject("M05 harbor walk canvas",
                 typeof(RectTransform), typeof(Canvas));
@@ -160,7 +158,7 @@ namespace Rpg.Runtime
             if (speakerPortrait != null)
                 RpgStoryArtResolver.ApplyPixelSprite(speakerPortrait, ResolveSpeakerSprite(beat));
             bool zh = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
-            Font font = RpgUiLocalization.PresentationFont(latinFont);
+            Font font = RpgUiLocalization.ResolveUiTextFont();
             heading.font = dialogue.font = advanceLabel.font = font;
             heading.text = M05HarborWalkCopy.Title(beat, zh);
             dialogue.text = M05HarborWalkCopy.Describe(beat, zh);

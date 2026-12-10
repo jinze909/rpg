@@ -15,7 +15,6 @@ namespace Rpg.Runtime
         private readonly M01DockBriefing briefing;
         private readonly GameObject canvasObject;
         private readonly RectTransform authoredView;
-        private readonly Font latinFont;
         private readonly RpgPixelArtManifest artManifest;
         private readonly Image stageIcon;
         // On location only: the dark frame behind the portrait, shown only
@@ -71,7 +70,6 @@ namespace Rpg.Runtime
             this.onFinished = onFinished;
             briefing = new M01DockBriefing();
             briefing.Begin();
-            latinFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             artManifest = RpgPixelArtManifest.LoadDefault();
 
             OnLocation = onLocation;
@@ -206,7 +204,7 @@ namespace Rpg.Runtime
             if (portraitFrame != null)
                 portraitFrame.gameObject.SetActive(stageIcon != null && stageIcon.gameObject.activeSelf);
             bool chinese = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
-            Font font = RpgUiLocalization.PresentationFont(latinFont);
+            Font font = RpgUiLocalization.ResolveUiTextFont();
             M01DockBeat beat = M01DockBriefingDialogue.Describe(briefing, chinese);
             heading.font = dialogue.font = advanceLabel.font = font;
             heading.text = chinese ? "临潮 · 祁雀的货栈" : "HARBOR · QI QUE'S WAREHOUSE";

@@ -20,7 +20,6 @@ namespace Rpg.Runtime
     {
         private readonly GameObject canvasObject;
         private readonly RectTransform panel;
-        private readonly Font latinFont;
         private readonly Text heading;
         private readonly Text summary;
         private readonly Button completePrepButton;
@@ -73,7 +72,6 @@ namespace Rpg.Runtime
             this.companions = companions;
             openingTableState = TableState();
 
-            latinFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             canvasObject = new GameObject("M13 departure risk canvas",
                 typeof(RectTransform), typeof(Canvas));
             canvasObject.transform.SetParent(parent, false);
@@ -183,7 +181,7 @@ namespace Rpg.Runtime
                 answered = true;
 
             bool zh = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
-            Font font = RpgUiLocalization.PresentationFont(latinFont);
+            Font font = RpgUiLocalization.ResolveUiTextFont();
             heading.font = summary.font = completePrepLabel.font = agreeThreeBellsLabel.font =
                 acceptRiskConsentLabel.font = routeALabel.font = routeBLabel.font =
                 routeCLabel.font = font;

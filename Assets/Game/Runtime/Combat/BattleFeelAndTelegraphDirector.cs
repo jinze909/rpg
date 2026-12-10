@@ -210,7 +210,8 @@ namespace Rpg.Runtime
                 return;
             }
             instance = this;
-            latinFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            // English fallback for PresentationFont; EditMode tests set it directly.
+            latinFont = RpgUiLocalization.ResolveUiTextFontOrBuiltin();
             BuildOverlay();
             BuildProceduralSfx();
         }

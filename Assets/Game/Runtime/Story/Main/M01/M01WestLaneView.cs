@@ -28,7 +28,6 @@ namespace Rpg.Runtime
         private readonly bool xiaodouPrompted;
         private readonly GameObject canvasObject;
         private readonly RectTransform authoredView;
-        private readonly Font latinFont;
         private readonly RpgPixelArtManifest artManifest;
         private readonly Image stageIcon;
         // On location only: the dark frame behind the portrait, shown only
@@ -75,7 +74,6 @@ namespace Rpg.Runtime
             this.xiaodouPrompted = xiaodouPrompted;
             this.onChosen = onChosen;
             Stage = M01WestLaneStage.AtDoor;
-            latinFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             artManifest = RpgPixelArtManifest.LoadDefault();
 
             OnLocation = onLocation;
@@ -211,7 +209,7 @@ namespace Rpg.Runtime
                 portraitFrame.gameObject.SetActive(stageIcon != null && stageIcon.gameObject.activeSelf);
 
             bool chinese = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
-            Font font = RpgUiLocalization.PresentationFont(latinFont);
+            Font font = RpgUiLocalization.ResolveUiTextFont();
             heading.font = font;
             dialogue.font = font;
             progressLabel.font = font;

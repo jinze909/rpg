@@ -26,7 +26,6 @@ namespace Rpg.Runtime
         private readonly RpgMapActorVisualBinder heroVisual;
         private readonly RpgMapActorVisualBinder shenLiVisual;
         private readonly GameObject hudCanvasObject;
-        private readonly Font latinFont;
         private readonly Text districtBanner;
         private readonly Text promptBanner;
         private readonly GameObject districtPlate;
@@ -119,7 +118,6 @@ namespace Rpg.Runtime
             // Never reveal an NPC in this voyage before a real M05 landing.
             shenLiVisual.ActorObject.SetActive(HasVerifiedLanding());
 
-            latinFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             hudCanvasObject = new GameObject("M06 mine camp HUD canvas",
                 typeof(RectTransform), typeof(Canvas));
             hudCanvasObject.transform.SetParent(parent, false);
@@ -372,7 +370,7 @@ namespace Rpg.Runtime
             }
 
             bool zh = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
-            Font font = RpgUiLocalization.PresentationFont(latinFont);
+            Font font = RpgUiLocalization.ResolveUiTextFont();
             districtBanner.font = promptBanner.font = font;
 
             RpgMapZone? zone = CurrentDistrict;

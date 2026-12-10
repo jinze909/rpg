@@ -27,7 +27,6 @@ namespace Rpg.Runtime
         private readonly Func<string, int> read;
         private readonly Action<M04DepartureManifest> confirm;
         private readonly Action leave;
-        private readonly Font latinFont;
         private readonly RpgLargeMapChunkRenderer map;
         private readonly RpgLargeMapExplorerController explorer;
         private readonly RpgMapActorVisualBinder hero;
@@ -108,7 +107,6 @@ namespace Rpg.Runtime
             AddSprite(world, "Wharf porter", art?.RescueRiggerIdle, new Vector2(10.4f, 18.6f));
             AddSprite(world, "Wharf fisher", art?.OuterHarborFisher, new Vector2(42.4f, 15.6f)).flipX = true;
 
-            latinFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             var hudObject = new GameObject("M04 wharf HUD", typeof(RectTransform), typeof(Canvas));
             hudObject.transform.SetParent(parent, false);
             hud = hudObject.GetComponent<Canvas>();
@@ -401,7 +399,7 @@ namespace Rpg.Runtime
         private void RefreshHud()
         {
             bool zh = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
-            heading.font = prompt.font = RpgUiLocalization.PresentationFont(latinFont);
+            heading.font = prompt.font = RpgUiLocalization.ResolveUiTextFont();
             int checkedStations = (hullVerified ? 1 : 0) + (tenderVerified ? 1 : 0);
             heading.text = zh
                 ? $"临潮码头　　启航准备 {checkedStations}/2"

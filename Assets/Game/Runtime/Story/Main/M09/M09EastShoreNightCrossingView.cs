@@ -13,7 +13,6 @@ namespace Rpg.Runtime
     {
         private readonly GameObject canvasObject;
         private readonly RectTransform panel;
-        private readonly Font latinFont;
         private readonly Text heading;
         private readonly Text body;
         private readonly Button[] choices = new Button[3];
@@ -55,7 +54,6 @@ namespace Rpg.Runtime
             this.onCompleted = onCompleted ?? throw new ArgumentNullException(nameof(onCompleted));
             this.observedHouseholdSize = observedHouseholdSize;
 
-            latinFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             canvasObject = new GameObject("M09 east shore night ferry canvas",
                 typeof(RectTransform), typeof(Canvas));
             canvasObject.transform.SetParent(parent, false);
@@ -137,7 +135,7 @@ namespace Rpg.Runtime
         {
             if (disposed || IsDestroyedExternally()) return;
             bool zh = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
-            Font font = RpgUiLocalization.PresentationFont(latinFont);
+            Font font = RpgUiLocalization.ResolveUiTextFont();
             heading.font = body.font = finishLabel.font = font;
             for (int i = 0; i < labels.Length; i++)
                 labels[i].font = font;

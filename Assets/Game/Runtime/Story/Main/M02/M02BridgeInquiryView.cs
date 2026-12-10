@@ -38,7 +38,6 @@ namespace Rpg.Runtime
         private readonly Button[] clueButtons = new Button[3];
         private readonly Button continueButton;
         private readonly Text continueLabel;
-        private readonly Font latinFont;
         // On location only: the dark frame behind the portrait (shown only
         // while the portrait has a sprite) and the clue column.
         private readonly Image portraitFrame;
@@ -118,7 +117,6 @@ namespace Rpg.Runtime
             this.inquiry = inquiry;
             this.onCompleted = onCompleted;
             this.onObserved = onObserved;
-            latinFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             artManifest = RpgPixelArtManifest.LoadDefault();
             OnLocation = onLocation;
             canvasObject = RpgUiTheme.CreateOverlayCanvas(
@@ -282,7 +280,7 @@ namespace Rpg.Runtime
                 portraitFrame.gameObject.SetActive(stageIcon != null && stageIcon.gameObject.activeSelf);
 
             bool chinese = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
-            Font font = RpgUiLocalization.PresentationFont(latinFont);
+            Font font = RpgUiLocalization.ResolveUiTextFont();
             heading.font = narrative.font = continueLabel.font = font;
             heading.text = chinese ? "白水渡 · 断桥旧证" : "WHITEWATER · THE BROKEN BRIDGE";
             M02EvidenceLocation location = inquiry.Location;
