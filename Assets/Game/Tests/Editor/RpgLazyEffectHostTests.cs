@@ -252,6 +252,7 @@ namespace Rpg.Tests.Editor
                 quitting.SetValue(null, true);
                 Assert.That(RpgLazyEffectHost.CanCreate, Is.False, "Quitting must close the lazy host gate.");
                 problems = InvokeHostEntryPointsAndCollectNewRoots("while quitting in Play Mode");
+                problems.AddRange(ReadLazyInstancesAndCollectNewRoots());
             }
             finally
             {
@@ -282,6 +283,44 @@ namespace Rpg.Tests.Editor
             }
 
             yield return new ExitPlayMode();
+        }
+
+        // The lazy Instance getters are the main creation path; each has its
+        // own inline CanCreate check, so read every one with the gate closed.
+        private static List<string> ReadLazyInstancesAndCollectNewRoots()
+        {
+            Assembly runtime = typeof(RpgLazyEffectHost).Assembly;
+            var problems = new List<string>();
+            int read = 0;
+            foreach (string name in LazyEffectTypeNames)
+            {
+                Type type = runtime.GetType("Rpg.Runtime." + name);
+                PropertyInfo instance = type?.GetProperty("Instance",
+                    BindingFlags.Static | BindingFlags.Public | BindingFlags.DeclaredOnly);
+                if (instance == null || instance.GetIndexParameters().Length != 0)
+                    continue;
+                var before = new HashSet<GameObject>(SceneGameObjects());
+                try
+                {
+                    instance.GetValue(null);
+                    read++;
+                }
+                catch (TargetInvocationException e)
+                {
+                    Exception inner = e.InnerException ?? e;
+                    problems.Add(name + ".Instance: threw " + inner.GetType().Name + ": " + inner.Message);
+                }
+                foreach (GameObject created in SceneGameObjects())
+                {
+                    if (created == null || before.Contains(created) || created.transform.parent != null)
+                        continue;
+                    problems.Add(name + ".Instance: created GameObject '" + created.name + "' while quitting in Play Mode");
+                    UnityEngine.Object.DestroyImmediate(created);
+                }
+            }
+            if (read == 0)
+                problems.Add("No lazy Instance getter was read; the scan no longer reaches the lazy effects.");
+            return problems;
         }
 
         [UnityTearDown]
