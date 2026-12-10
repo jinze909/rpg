@@ -679,7 +679,7 @@ namespace Rpg.Runtime
             // Atlas copy is currently authored in Chinese regardless of the
             // story locale. Use the existing pinned OFL CJK font, not the
             // Latin-only built-in font that produced blank labels in CI.
-            Font font = Resources.Load<Font>("Fonts/RpgCjk");
+            Font font = Resources.Load<Font>(RpgUiLocalization.CjkFontPath);
             if (font == null || !font.HasCharacter('图') || !font.HasCharacter('战') ||
                 !font.HasCharacter('营'))
             {
