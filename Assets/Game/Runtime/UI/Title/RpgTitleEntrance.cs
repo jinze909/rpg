@@ -1004,7 +1004,7 @@ namespace Rpg.Runtime
             {
                 if (members[i] == null)
                     return string.Empty;
-                amount[i] = members[i].Status[EchoWellOrkParty.ExperienceStatus].GetValue()
+                amount[i] = members[i].Status[OrkPartyBridge.ExperienceStatus].GetValue()
                     .ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
             }
             // "Rescuer" is already authored in the single saved EN/zh UI
