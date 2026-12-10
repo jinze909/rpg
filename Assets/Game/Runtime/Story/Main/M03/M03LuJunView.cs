@@ -192,6 +192,7 @@ namespace Rpg.Runtime
                 // Each spoken line gets its own page so the nameplate and
                 // portrait follow whoever is talking.
                 pager.SpeakerPages = true;
+                pager.ReserveNextControlFooter = onLocationBodySize == OnLocationPortraitBodySize;
                 pager.HoldChoices(choices);
                 pager.HoldChoices(advance, informantButton);
             }
@@ -254,7 +255,12 @@ namespace Rpg.Runtime
             dialogue.fontSize = dialogue.resizeTextMaxSize = bodySize;
             // The active pager reflows from its reading anchor; the choices stay gated.
             if (pager != null)
+            {
+                // In portrait the larger type must never run under the Next
+                // control. Preserve the original canvas and desktop layout.
+                pager.ReserveNextControlFooter = bodySize == OnLocationPortraitBodySize;
                 Refresh();
+            }
         }
 
         public void Refresh()
