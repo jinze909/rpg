@@ -1071,9 +1071,9 @@ namespace Rpg.Tests.Editor
                     yield return null;
                     input.Release(keyboard.f2Key);
                     yield return null;
-                    Assert.That(entry.TrialLoadRequested, Is.False,
+                    Assert.That(entry.SceneLoadRequested, Is.False,
                         "Neither the remapped nor the default Entry key may start the trial.");
-                    Assert.That(RpgTitleEntrance.RoleEncounterRequested, Is.False);
+                    Assert.That(RpgDevTrialEntry.RoleEncounterRequested, Is.False);
                 }
                 finally
                 {
@@ -1315,7 +1315,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(OrkPartyBridge.PreferredFixedFormation, Is.EqualTo(!wasFixed));
                 Assert.That(SceneManager.GetActiveScene().name, Is.EqualTo(initialScene),
                     "Changing the formation preference must not load the trial.");
-                Assert.That(entry.TrialLoadRequested, Is.False);
+                Assert.That(entry.SceneLoadRequested, Is.False);
                 Assert.That(entry.GetComponentsInChildren<Text>(true).Any(label =>
                     label.text == RpgUiLocalization.Get("entry.formation_fixed") ||
                     label.text == RpgUiLocalization.Get("entry.formation_mobile")), Is.False,
@@ -2140,17 +2140,17 @@ namespace Rpg.Tests.Editor
         [Test]
         public void DevTrialEntryRequiresTheExactCommandLineArgument()
         {
-            Assert.That(RpgTitleEntrance.DevTrialArgument, Is.EqualTo("-rpg-dev-trial"));
-            Assert.That(RpgTitleEntrance.HasDevTrialArgument(null), Is.False);
-            Assert.That(RpgTitleEntrance.HasDevTrialArgument(new string[0]), Is.False);
-            Assert.That(RpgTitleEntrance.HasDevTrialArgument(new[] { "Rpg.x86_64" }), Is.False);
-            Assert.That(RpgTitleEntrance.HasDevTrialArgument(
+            Assert.That(RpgDevTrialEntry.DevTrialArgument, Is.EqualTo("-rpg-dev-trial"));
+            Assert.That(RpgDevTrialEntry.HasDevTrialArgument(null), Is.False);
+            Assert.That(RpgDevTrialEntry.HasDevTrialArgument(new string[0]), Is.False);
+            Assert.That(RpgDevTrialEntry.HasDevTrialArgument(new[] { "Rpg.x86_64" }), Is.False);
+            Assert.That(RpgDevTrialEntry.HasDevTrialArgument(
                 new[] { "Rpg.x86_64", "-batchmode", "-rpg-dev-trial" }), Is.True);
-            Assert.That(RpgTitleEntrance.HasDevTrialArgument(new[] { "-rpg-dev-trial=1" }), Is.False);
-            Assert.That(RpgTitleEntrance.HasDevTrialArgument(new[] { "--rpg-dev-trial" }), Is.False);
-            Assert.That(RpgTitleEntrance.HasDevTrialArgument(new[] { "-RPG-DEV-TRIAL" }), Is.False);
-            Assert.That(RpgTitleEntrance.HasDevTrialArgument(new[] { "-rpg-dev" }), Is.False);
-            Assert.That(RpgTitleEntrance.DevTrialEntryEnabled, Is.True,
+            Assert.That(RpgDevTrialEntry.HasDevTrialArgument(new[] { "-rpg-dev-trial=1" }), Is.False);
+            Assert.That(RpgDevTrialEntry.HasDevTrialArgument(new[] { "--rpg-dev-trial" }), Is.False);
+            Assert.That(RpgDevTrialEntry.HasDevTrialArgument(new[] { "-RPG-DEV-TRIAL" }), Is.False);
+            Assert.That(RpgDevTrialEntry.HasDevTrialArgument(new[] { "-rpg-dev" }), Is.False);
+            Assert.That(RpgDevTrialEntry.DevTrialEntryEnabled, Is.True,
                 "Editor sessions (tests, smoke, CI) keep the developer trial entry.");
         }
 
@@ -2497,8 +2497,8 @@ namespace Rpg.Tests.Editor
                 yield return null;
                 input.Release(keyboard.f2Key);
                 yield return null;
-                Assert.That(entry.TrialLoadRequested, Is.False, "F2 / Pad A must not enter the trial.");
-                Assert.That(RpgTitleEntrance.RoleEncounterRequested, Is.False);
+                Assert.That(entry.SceneLoadRequested, Is.False, "F2 / Pad A must not enter the trial.");
+                Assert.That(RpgDevTrialEntry.RoleEncounterRequested, Is.False);
                 Assert.That(SceneManager.GetActiveScene().name, Is.EqualTo(initialScene));
                 Assert.That(entry.IsTitleMenuVisible, Is.True);
             }
@@ -2589,24 +2589,24 @@ namespace Rpg.Tests.Editor
             Assert.That(entry.IsTitleMenuVisible, Is.True, "Probing the title layouts must keep the title shown.");
 
             // The developer entry still requests and starts the role encounter.
-            Assert.That(RpgTitleEntrance.DevTrialEntryEnabled, Is.True);
+            Assert.That(RpgDevTrialEntry.DevTrialEntryEnabled, Is.True);
             AsyncOperation load = entry.OpenDevTrial();
             Assert.That(load, Is.Not.Null, "The dev entry must begin loading EchoWell.");
-            Assert.That(RpgTitleEntrance.RoleEncounterRequested, Is.True,
+            Assert.That(RpgDevTrialEntry.RoleEncounterRequested, Is.True,
                 "The dev entry must request the role encounter.");
             Assert.That(entry.IsTitleMenuVisible, Is.False, "The title is no longer shown once loading.");
             deadline = Time.realtimeSinceStartup + 15f;
             while (!load.isDone && Time.realtimeSinceStartup < deadline)
                 yield return null;
             Assert.That(load.isDone, Is.True);
-            Assert.That(SceneManager.GetActiveScene().name, Is.EqualTo(RpgTitleEntrance.SceneName));
+            Assert.That(SceneManager.GetActiveScene().name, Is.EqualTo(RpgDevTrialEntry.SceneName));
             OrkRoleEncounter encounter = null;
             deadline = Time.realtimeSinceStartup + 20f;
             while ((encounter = Object.FindFirstObjectByType<OrkRoleEncounter>()) == null &&
                    Time.realtimeSinceStartup < deadline)
                 yield return null;
             Assert.That(encounter, Is.Not.Null, "The dev entry must start the ORK role encounter.");
-            Assert.That(RpgTitleEntrance.RoleEncounterRequested, Is.False,
+            Assert.That(RpgDevTrialEntry.RoleEncounterRequested, Is.False,
                 "The role encounter request must be consumed at scene load.");
         }
     }

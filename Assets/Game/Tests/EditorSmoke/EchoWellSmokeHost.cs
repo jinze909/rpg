@@ -244,9 +244,9 @@ namespace Rpg.Runtime
 
             // Developer / CI entry: the explicit dev entry still requests the
             // role encounter; the prototype entry shares the same load.
-            Require(RpgTitleEntrance.DevTrialEntryEnabled, "Editor smoke must keep the dev trial entry.");
+            Require(RpgDevTrialEntry.DevTrialEntryEnabled, "Editor smoke must keep the dev trial entry.");
             var load = entrance.OpenDevTrial();
-            Require(load != null && RpgTitleEntrance.RoleEncounterRequested,
+            Require(load != null && RpgDevTrialEntry.RoleEncounterRequested,
                 "The dev entry must start loading EchoWell and request the role encounter.");
             Require(!storyButton.interactable, "The title must lock on dev entry to block double activation.");
             Require(ReferenceEquals(load, entrance.OpenTrial()) && ReferenceEquals(load, entrance.OpenDevTrial()),
@@ -1395,10 +1395,11 @@ namespace Rpg.Runtime
                 "Completed rescue must return to the actual entry scene.");
             var victoryEntrance = FindRootComponent<RpgTitleEntrance>();
             Require(victoryEntrance != null, "Completed return must show the actual entry UI.");
-            for (var wait = Until(() => victoryEntrance.LastReturnOutcome == 2 &&
-                victoryEntrance.LastReturnCartKitRecovered &&
-                victoryEntrance.LastReturnSafeRouteMarked &&
-                victoryEntrance.LastReturnBeastContacts == earnedContacts,
+            for (var wait = Until(() => RpgDevTrialEntry.LastReturnOutcome == 2 &&
+                RpgDevTrialEntry.LastReturnCartKitRecovered &&
+                RpgDevTrialEntry.LastReturnSafeRouteMarked &&
+                RpgDevTrialEntry.LastReturnBeastContacts == earnedContacts &&
+                ShowsPrompt(victoryEntrance, "SURVEYOR SAFE"),
                 "entry HUD receives rescue, recovered kit, safe route and true contact count"); wait.MoveNext();)
                 yield return null;
             Require(ShowsPrompt(victoryEntrance, "SURVEYOR SAFE") &&
@@ -1519,10 +1520,10 @@ namespace Rpg.Runtime
                 HasTitleStoryButton(returnedEntrance),
                 "The title must be usable after returning from the trial, without a trial prompt.");
             yield return null;
-            Require(returnedEntrance.LastReturnOutcome == 0 &&
-                !returnedEntrance.LastReturnCartKitRecovered &&
-                !returnedEntrance.LastReturnSafeRouteMarked &&
-                returnedEntrance.LastReturnBeastContacts == 0 &&
+            Require(RpgDevTrialEntry.LastReturnOutcome == 0 &&
+                !RpgDevTrialEntry.LastReturnCartKitRecovered &&
+                !RpgDevTrialEntry.LastReturnSafeRouteMarked &&
+                RpgDevTrialEntry.LastReturnBeastContacts == 0 &&
                 ShowsPrompt(returnedEntrance, "WITHDREW / BEAST CONTACTS: 0") &&
                 !ShowsPrompt(returnedEntrance, "SURVEYOR SAFE") &&
                 !ShowsPrompt(returnedEntrance, "MAP KIT RECOVERED") &&

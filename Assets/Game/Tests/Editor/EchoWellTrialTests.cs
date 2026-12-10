@@ -744,7 +744,7 @@ namespace Rpg.Tests.Editor
                     RpgLiveUiArtSkinOverhaul.SkinActiveSceneUi();
                     AssertSkinnedTrialHud(trial);
                     if (visit == 0)
-                        yield return UnityEngine.SceneManagement.SceneManager.LoadSceneAsync(RpgTitleEntrance.SceneName);
+                        yield return UnityEngine.SceneManagement.SceneManager.LoadSceneAsync(RpgDevTrialEntry.SceneName);
                 }
             }
             finally
@@ -1170,7 +1170,7 @@ namespace Rpg.Tests.Editor
                 button.gameObject.name == "EchoWell entry Language button");
             Assert.That(startButton.interactable && sfxButton.interactable &&
                 languageButton.interactable, Is.True);
-            Assert.That(RpgTitleEntrance.DevTrialEntryEnabled, Is.True,
+            Assert.That(RpgDevTrialEntry.DevTrialEntryEnabled, Is.True,
                 "Editor sessions keep the developer trial entry.");
             var load = entry.OpenTrial();
             Assert.That(load, Is.Not.Null);

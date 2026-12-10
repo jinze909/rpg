@@ -1922,7 +1922,7 @@ namespace Rpg.Tests.Editor
             trial = null;
             Scene active = SceneManager.GetActiveScene();
             if (!active.IsValid() || !active.isLoaded ||
-                active.name != RpgTitleEntrance.SceneName)
+                active.name != RpgDevTrialEntry.SceneName)
                 return false;
             foreach (GameObject candidate in active.GetRootGameObjects())
             {
@@ -1959,7 +1959,7 @@ namespace Rpg.Tests.Editor
             float sceneDeadline = Time.realtimeSinceStartup + 8f;
             while (Time.realtimeSinceStartup < sceneDeadline)
             {
-                if (SceneManager.GetActiveScene().name == RpgTitleEntrance.SceneName)
+                if (SceneManager.GetActiveScene().name == RpgDevTrialEntry.SceneName)
                     root = GameObject.Find("EchoWell signal trial");
                 if (root != null)
                     break;
@@ -2864,7 +2864,7 @@ namespace Rpg.Tests.Editor
                 OrkPartyBridge.SetPreferredFixedFormation(true);
                 Assert.That(OrkPartyBridge.PreferredFixedFormation, Is.True,
                     "Code must still be able to choose the fixed formation.");
-                Assert.That(entrance.TrialLoadRequested, Is.False,
+                Assert.That(entrance.SceneLoadRequested, Is.False,
                     "Choosing a formation must not commit a trial entry.");
 
                 // Pad A with no focused button is only Entry/Interact. It used
@@ -2876,9 +2876,9 @@ namespace Rpg.Tests.Editor
                     yield return null;
                 input.Release(gamepad.buttonSouth);
                 yield return null;
-                Assert.That(entrance.TrialLoadRequested, Is.False,
+                Assert.That(entrance.SceneLoadRequested, Is.False,
                     "Pad A on the title must not enter the trial.");
-                Assert.That(RpgTitleEntrance.RoleEncounterRequested, Is.False);
+                Assert.That(RpgDevTrialEntry.RoleEncounterRequested, Is.False);
                 Assert.That(SceneManager.GetActiveScene().name,
                     Is.EqualTo(RpgTitleEntrance.BootstrapSceneName));
                 Assert.That(OrkPartyBridge.PreferredFixedFormation, Is.True,
@@ -2889,7 +2889,7 @@ namespace Rpg.Tests.Editor
                     "Code must still be able to restore the mobile-step preference.");
                 Assert.That(SceneManager.GetActiveScene().name,
                     Is.EqualTo(RpgTitleEntrance.BootstrapSceneName));
-                Assert.That(entrance.TrialLoadRequested, Is.False);
+                Assert.That(entrance.SceneLoadRequested, Is.False);
             }
             finally
             {

@@ -213,7 +213,7 @@ namespace Rpg.Runtime
                 return;
             }
 
-            trialArrival = string.Equals(sceneName, RpgTitleEntrance.SceneName, StringComparison.Ordinal);
+            trialArrival = string.Equals(sceneName, RpgDevTrialEntry.SceneName, StringComparison.Ordinal);
             if (TrialCombatOwnsPresentation())
             {
                 ClearImmediately();
