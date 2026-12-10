@@ -105,7 +105,7 @@
 
 - 类型与状态。修复候选 `codex/pending/title-hide-dev-trial`，待同 SHA CI。
 - 问题。① 玩家标题画面上有试验场按钮、「[F2 / Pad A] 进入试炼」提示和移动 / 固定阵位开关，都是开发对照用的入口。② 标题截图上副标题与菜单被火星、光晕和烟团盖住：`RpgLiveTavernHearthFireflyMoteOverhaul` 常驻宿主在原点留有禁用的 Hearth 渲染器；Bootstrap 里本身有 `PartyMovement2D`，火星扫描误以为是探索场景，又不看渲染器是否启用，就给它们挂了火星池；烟雾扫描再按名字给火星池挂烟。
-- 修复。标题只剩「开始故事」、音效、语言、存档、读档，焦点导航闭合，默认焦点在「开始故事」。试验场只能经 `RpgTitleEntrance.OpenDevTrial()` / `OpenTrial()` 进入：编辑器内可用，独立构建只认精确参数 `-rpg-dev-trial`（`RunPlayerRegression` 统一传入）。阵位对照仍可用 `OrkPartyBridge.SetPreferredFixedFormation` 在代码里切换，BASELINE 中阵位对照仍是待验证假设。火星扫描跳过禁用渲染器且标题可见时不扫；烟雾扫描标题可见时隐藏烟团、不扫。
+- 修复。标题只剩「开始故事」、音效、语言、存档、读档，焦点导航闭合，默认焦点在「开始故事」。试验场只能经 `RpgDevTrialEntry.OpenDevTrial()` / `OpenTrial()`（2026-12-10 从标题移出）进入：编辑器内可用，独立构建只认精确参数 `-rpg-dev-trial`（`RunPlayerRegression` 统一传入）。阵位对照仍可用 `OrkPartyBridge.SetPreferredFixedFormation` 在代码里切换，BASELINE 中阵位对照仍是待验证假设。火星扫描跳过禁用渲染器且标题可见时不扫；烟雾扫描标题可见时隐藏烟团、不扫。
 - 证据计划。新增 `TitleMenuOffersOnlyStoryAndSettingsInEnglish/InChinese`、`BootstrapTitleKeepsFireAndSmokeDormantAndDevEntryStartsRoleEncounter`、`DevTrialEntryRequiresTheExactCommandLineArgument`；截图 `entry-title-16x9`、`entry-title-portrait`、`entry-title-32x9`。
 - 未做（后续）。① 32:9 下「开始故事」在左列、设置在右列，导航仍按上下环走，空间方向不直观，应为超宽屏补左右导航。② `SoundwellEntrance.ShouldRefreshBindingPrompt`（2026-12-09 核对：该方法已不在任何 .cs 中，此项可关闭）生产中已无调用，只剩反射测试在用；`FormationPreferenceGamepadSubmitTogglesModeWithoutEnteringTrial` 名称与现行为不符，应一并清理改名并更新收集器名单。③ 已有问题：`RpgLiveChimneyAndBrazierSmokePlumesOverhaul` 防递归只排除自己的烟团，探索场景每个火堆的 `CampfireEmber_*` / `HearthWarmGlow` 都会被登记成烟源，烟团重复叠加并占满 `MaxEmitters`。
 

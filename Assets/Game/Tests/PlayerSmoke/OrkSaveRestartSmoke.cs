@@ -389,7 +389,7 @@ namespace Rpg.Runtime
             {
                 // The trial has no title control; this Player regression uses
                 // the explicit developer entry (launcher passes -rpg-dev-trial).
-                if (!RpgTitleEntrance.DevTrialEntryEnabled)
+                if (!RpgDevTrialEntry.DevTrialEntryEnabled)
                 {
                     Fail("The Player regression must enable the explicit dev trial entry.");
                     yield break;

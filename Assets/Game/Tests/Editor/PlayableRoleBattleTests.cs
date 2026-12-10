@@ -47,7 +47,7 @@ namespace Rpg.Tests.Editor
                 "The title must not offer the developer EchoWell trial.");
             Assert.That(entry.OpenDevTrial(), Is.Not.Null,
                 "The developer entry must start loading the EchoWell role encounter.");
-            Assert.That(RpgTitleEntrance.RoleEncounterRequested, Is.True,
+            Assert.That(RpgDevTrialEntry.RoleEncounterRequested, Is.True,
                 "The developer entry must request the role encounter, not the prototype.");
             OrkRoleEncounter encounter = null;
             yield return Wait(() =>
@@ -58,7 +58,7 @@ namespace Rpg.Tests.Editor
                     encounter.Party.Members.Count == 3 && encounter.View != null;
             }, "the visible entry must start a fully initialized ORK role encounter");
             Assert.That(encounter, Is.Not.Null, "The visible entry must retain the live encounter.");
-            Assert.That(RpgTitleEntrance.RoleEncounterRequested, Is.False,
+            Assert.That(RpgDevTrialEntry.RoleEncounterRequested, Is.False,
                 "The selected encounter mode must be consumed at scene load.");
             Assert.That(encounter.Party.Members.Count, Is.EqualTo(3));
             Assert.That(encounter.Party.Beast.Status[1].GetValue(), Is.EqualTo(36));
@@ -232,7 +232,7 @@ namespace Rpg.Tests.Editor
             InputTestFixture input, Keyboard keyboard)
         {
             var rescue = encounter.Aftermath;
-            Assert.That(SceneManager.GetActiveScene().name, Is.EqualTo(RpgTitleEntrance.SceneName));
+            Assert.That(SceneManager.GetActiveScene().name, Is.EqualTo(RpgDevTrialEntry.SceneName));
             var members = encounter.Party.Members;
             int[] before = members.Select(member => member.Status[OrkPartyBridge.ExperienceStatus].GetValue()).ToArray();
             yield return PressInteraction(rescue, input, keyboard);

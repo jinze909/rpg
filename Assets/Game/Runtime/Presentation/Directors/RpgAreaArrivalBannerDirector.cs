@@ -122,7 +122,7 @@ namespace Rpg.Runtime
             // The localized scene-transition plaque owns EchoWell's
             // arrival. Drawing this older banner as well duplicates both
             // the name and curtain over the same player's first frame.
-            if (string.Equals(sceneName, RpgTitleEntrance.SceneName, StringComparison.Ordinal))
+            if (string.Equals(sceneName, RpgDevTrialEntry.SceneName, StringComparison.Ordinal))
                 return;
 
             ShowBanner(title, subtitle, includeCurtain: true);

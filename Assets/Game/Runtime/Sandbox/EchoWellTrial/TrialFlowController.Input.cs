@@ -92,7 +92,7 @@ namespace Rpg.Runtime
                     orkParty.ResetEncounter();
                     movement = Vector2.zero;
                     playerBody.linearVelocity = Vector2.zero;
-                    bootstrapLoad = SceneManager.LoadSceneAsync(RpgTitleEntrance.SceneName);
+                    bootstrapLoad = SceneManager.LoadSceneAsync(RpgDevTrialEntry.SceneName);
                 }
                 else
                 {

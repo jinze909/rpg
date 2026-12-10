@@ -334,9 +334,9 @@ namespace Rpg.Runtime
         private void RequireDevTrialEntry()
         {
             var entrance = FindAnyObjectByType<RpgTitleEntrance>();
-            Require(entrance != null && RpgTitleEntrance.DevTrialEntryEnabled,
+            Require(entrance != null && RpgDevTrialEntry.DevTrialEntryEnabled,
                 "The Player regression must enable the explicit dev trial entry.");
-            Require(entrance.OpenDevTrial() != null && RpgTitleEntrance.RoleEncounterRequested,
+            Require(entrance.OpenDevTrial() != null && RpgDevTrialEntry.RoleEncounterRequested,
                 "The dev entry must request the role encounter at " + stage);
         }
 
