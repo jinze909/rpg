@@ -33,6 +33,7 @@ namespace Rpg.Runtime
             public SpriteRenderer HexRingRenderer;
             public SpriteRenderer[] RicochetRenderers;
             public bool Active;
+            public ulong ActivationOrder;
             public bool IsPerfectParry;
             public float Elapsed;
             public float Duration;
@@ -48,6 +49,7 @@ namespace Rpg.Runtime
         private static Sprite s_ricochetSprite;
 
         private readonly List<GuardSlot> _slots = new List<GuardSlot>(MaxConcurrentGuards);
+        private ulong _activationOrder;
 
         public static RpgLiveCombatShieldParrySparkOverhaul Instance =>
             RpgLazyEffectHost.CanCreate ? EnsureRuntimeInstance() : s_instance;
@@ -460,7 +462,7 @@ namespace Rpg.Runtime
             GuardSlot oldest = _slots[0];
             for (int i = 1; i < _slots.Count; i++)
             {
-                if (_slots[i].Elapsed > oldest.Elapsed)
+                if (_slots[i].ActivationOrder < oldest.ActivationOrder)
                 {
                     oldest = _slots[i];
                 }
@@ -476,6 +478,7 @@ namespace Rpg.Runtime
             slot.IsPerfectParry = isPerfectParry;
             slot.Duration = Mathf.Max(0.18f, durationSeconds);
             slot.Elapsed = 0f;
+            slot.ActivationOrder = ++_activationOrder;
             slot.Active = true;
             ApplyFrame(slot, 0f);
         }

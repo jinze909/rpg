@@ -121,6 +121,17 @@ namespace Rpg.Tests.Editor
                 Assert.AreEqual(RpgLiveCombatShieldParrySparkOverhaul.MaxConcurrentGuards * 7,
                     go.GetComponentsInChildren<SpriteRenderer>(true).Length);
 
+                var retained = new System.Collections.Generic.List<int>();
+                foreach (var sr in go.GetComponentsInChildren<SpriteRenderer>(true))
+                {
+                    if (sr.enabled && sr.name.StartsWith("GuardShieldWardCrest", System.StringComparison.Ordinal))
+                        retained.Add(Mathf.RoundToInt(sr.transform.position.x));
+                }
+                var expected = new System.Collections.Generic.List<int>();
+                for (int i = 2; i < RpgLiveCombatShieldParrySparkOverhaul.MaxConcurrentGuards + 2; i++)
+                    expected.Add(i);
+                CollectionAssert.AreEquivalent(expected, retained);
+
                 overhaul.StopGuard();
                 Assert.IsFalse(overhaul.IsGuardActive);
                 Assert.AreEqual(0, overhaul.ActiveGuardCount);

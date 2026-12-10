@@ -122,6 +122,17 @@ namespace Rpg.Tests.Editor
                 Assert.AreEqual(RpgLiveCombatArmorBreakShatterOverhaul.MaxConcurrentShatters * 6,
                     go.GetComponentsInChildren<SpriteRenderer>(true).Length);
 
+                var retained = new System.Collections.Generic.List<int>();
+                foreach (var sr in go.GetComponentsInChildren<SpriteRenderer>(true))
+                {
+                    if (sr.enabled && sr.name.StartsWith("ArmorBreakLeftHalf", System.StringComparison.Ordinal))
+                        retained.Add(Mathf.RoundToInt(sr.transform.position.x / 2f));
+                }
+                var expected = new System.Collections.Generic.List<int>();
+                for (int i = 2; i < RpgLiveCombatArmorBreakShatterOverhaul.MaxConcurrentShatters + 2; i++)
+                    expected.Add(i);
+                CollectionAssert.AreEquivalent(expected, retained);
+
                 overhaul.StopShatter();
                 Assert.IsFalse(overhaul.IsShatterActive);
                 Assert.AreEqual(0, overhaul.ActiveShatterCount);

@@ -37,6 +37,7 @@ namespace Rpg.Runtime
             public SpriteRenderer RightHalfRenderer;
             public SpriteRenderer[] SplinterRenderers;
             public bool Active;
+            public ulong ActivationOrder;
             public float Elapsed;
             public float Duration;
             public Vector3 Origin;
@@ -51,6 +52,7 @@ namespace Rpg.Runtime
         private static Sprite s_splinterSprite;
 
         private readonly List<ShatterSlot> _slots = new List<ShatterSlot>(MaxConcurrentShatters);
+        private ulong _activationOrder;
 
         public static RpgLiveCombatArmorBreakShatterOverhaul Instance =>
             RpgLazyEffectHost.CanCreate ? EnsureRuntimeInstance() : s_instance;
@@ -408,7 +410,7 @@ namespace Rpg.Runtime
             ShatterSlot oldest = _slots[0];
             for (int i = 1; i < _slots.Count; i++)
             {
-                if (_slots[i].Elapsed > oldest.Elapsed)
+                if (_slots[i].ActivationOrder < oldest.ActivationOrder)
                 {
                     oldest = _slots[i];
                 }
@@ -423,6 +425,7 @@ namespace Rpg.Runtime
             slot.Origin = worldPosition;
             slot.Duration = Mathf.Max(0.2f, durationSeconds);
             slot.Elapsed = 0f;
+            slot.ActivationOrder = ++_activationOrder;
             slot.Active = true;
             ApplyFrame(slot, 0f);
         }
