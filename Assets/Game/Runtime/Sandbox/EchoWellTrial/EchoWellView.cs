@@ -147,6 +147,7 @@ namespace Rpg.Runtime
         private bool compactHud;
         private float layoutExplorationRowHeight;
         private float layoutBattleRowGrowth;
+        private bool layoutNarrowExplorationHint;
         private float layoutCanvasWidth;
         private float layoutHudLift;
         private float pulseStarted = float.NegativeInfinity;
@@ -1182,6 +1183,9 @@ namespace Rpg.Runtime
             bool compact = Mathf.Min(viewportAspect, viewport.width / viewport.height) <= 1.25f ||
                 viewport.height < 330f;
             float scale = actionCanvas.scaleFactor;
+            bool narrowExplorationHint = compact && !battleMode &&
+                viewport.width / viewport.height <= 0.60f && viewport.width >= 920f &&
+                scale >= 0.30f && scale <= 0.50f;
             float lowerBar = compact ? PortraitLowerBar(viewport.size, scale) : 0f;
             float explorationRowHeight = 46f;
             if (compact && !battleMode && scale > 0f)
@@ -1200,6 +1204,7 @@ namespace Rpg.Runtime
             float stackTop = battleMode ? 266f + 4f * battleRowGrowth : 394f + extraExplorationStack;
             float lift = compact ? Mathf.Max(0f, lowerBar - stackTop - 12f) : 0f;
             if (layoutReady && compactHud == compact &&
+                layoutNarrowExplorationHint == narrowExplorationHint &&
                 Mathf.Approximately(layoutCanvasWidth, viewport.width) &&
                 Mathf.Approximately(layoutHudLift, lift) &&
                 Mathf.Approximately(layoutExplorationRowHeight, explorationRowHeight) &&
@@ -1212,6 +1217,7 @@ namespace Rpg.Runtime
             layoutHudLift = lift;
             layoutExplorationRowHeight = explorationRowHeight;
             layoutBattleRowGrowth = battleRowGrowth;
+            layoutNarrowExplorationHint = narrowExplorationHint;
             float contentWidth = Mathf.Max(1f, viewport.width - 24f);
             var hintRect = (RectTransform)hint.transform.parent;
             hintRect.anchorMin = hintRect.anchorMax = new Vector2(0.5f, 0f);
@@ -1219,7 +1225,16 @@ namespace Rpg.Runtime
             hintRect.anchoredPosition = new Vector2(0f,
                 lift + (battleMode ? (compact ? 200f + 4f * battleRowGrowth : 154f) :
                     (compact ? 244f + extraExplorationStack : 62f)));
-            hintRect.sizeDelta = new Vector2(Mathf.Min(720f, contentWidth), compact ? 66f : 52f);
+            hintRect.sizeDelta = new Vector2(Mathf.Min(narrowExplorationHint ? 936f : 720f, contentWidth),
+                narrowExplorationHint ? 72f : compact ? 66f : 52f);
+            if (narrowExplorationHint)
+            {
+                // Keep three of the existing six units above and below the
+                // non-raycast panel. The buttons and general controls do not move.
+                hintRect.anchoredPosition += Vector2.down * 3f;
+            }
+            // Keep normal Text best-fit for long localized and rebound strings.
+            hint.resizeTextMaxSize = narrowExplorationHint ? 25 : 18;
             hint.rectTransform.sizeDelta = new Vector2(
                 Mathf.Max(1f, hintRect.sizeDelta.x - 20f), hintRect.sizeDelta.y - 8f);
             var responseRect = (RectTransform)surveyorStatus.transform.parent;

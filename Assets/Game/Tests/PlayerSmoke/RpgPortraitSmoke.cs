@@ -168,6 +168,13 @@ namespace Rpg.Runtime
                 Fail("Portrait exploration commands must fit below the map and have readable, reachable touch targets.");
                 yield break;
             }
+            yield return new WaitForEndOfFrame();
+            if (!HasReadablePortraitContextHint(trial.TrialCamera))
+            {
+                Fail("The portrait bell hint does not preserve readable text below the world and above the commands.");
+                yield break;
+            }
+            Debug.Log("RPG_PORTRAIT_CONTEXT_HINT_VALIDATED");
             Debug.Log("RPG_PORTRAIT_EXPLORATION_TARGETS_VALIDATED");
             var ringRect = (RectTransform)ring.transform;
             events.SetSelectedGameObject(ring.gameObject);
@@ -362,6 +369,48 @@ namespace Rpg.Runtime
             center = Vector2.zero;
             var pointer = GameObject.Find("PixelSelectionPointer")?.GetComponent<RectTransform>();
             return pointer != null && FitScreen(pointer, out center);
+        }
+
+        private static bool HasReadablePortraitContextHint(Camera world)
+        {
+            var hint = GameObject.Find("EchoWell trial hint")?.GetComponent<UnityEngine.UI.Text>();
+            var ring = GameObject.Find("EchoWell Ring button")?.GetComponent<RectTransform>();
+            var guidance = GameObject.Find("EchoWell exploration control hint")?.GetComponent<RectTransform>();
+            if (hint == null || ring == null || guidance == null || world == null ||
+                string.IsNullOrWhiteSpace(hint.text) || hint.raycastTarget)
+                return false;
+            Canvas.ForceUpdateCanvases();
+            var panel = (RectTransform)hint.transform.parent;
+            var plate = panel.GetComponent<UnityEngine.UI.Image>();
+            if (plate == null || plate.raycastTarget || !FitScreen(panel, out _))
+                return false;
+
+            var h = new Vector3[4];
+            var b = new Vector3[4];
+            var g = new Vector3[4];
+            panel.GetWorldCorners(h);
+            ring.GetWorldCorners(b);
+            guidance.GetWorldCorners(g);
+            float bottom = RectTransformUtility.WorldToScreenPoint(null, h[0]).y;
+            float top = RectTransformUtility.WorldToScreenPoint(null, h[2]).y;
+            float buttonTop = RectTransformUtility.WorldToScreenPoint(null, b[2]).y;
+            float guidanceBottom = RectTransformUtility.WorldToScreenPoint(null, g[0]).y;
+            if (bottom < buttonTop || top > guidanceBottom || top > world.pixelRect.yMin)
+                return false;
+
+            var actual = hint.cachedTextGenerator;
+            int physicalSize = actual.fontSizeUsedForBestFit;
+            if (physicalSize < 8 || actual.characterCountVisible == 0)
+                return false;
+            var settings = hint.GetGenerationSettings(hint.rectTransform.rect.size);
+            if (settings.scaleFactor <= 0f)
+                return false;
+            settings.resizeTextForBestFit = false;
+            settings.fontSize = Mathf.RoundToInt(physicalSize / settings.scaleFactor);
+            settings.verticalOverflow = VerticalWrapMode.Overflow;
+            using (var complete = new TextGenerator())
+                return complete.Populate(hint.text, settings) &&
+                    complete.characterCountVisible == actual.characterCountVisible;
         }
 
         private static bool HasReadableExplorationActions()
