@@ -37,7 +37,8 @@ namespace Rpg.Runtime
         private const int BridgeEmberCount = 8;
         private const int NewCommandBadgeSlotCount = 2;
         private const int OverheadIntentSlotCount = 3;
-        private const float OverheadIntentClearanceWorld = 0.22f;
+        private const float OverheadIntentClearanceWorld = 0.35f;
+        private const float OverheadIntentPixelsPerUnit = 24f;
         private const float OverheadIntentBobAmplitudeWorld = 0.04f;
         private const float OverheadIntentBobHz = 2.2f;
         private const int OverheadIntentSortingOffset = 3;
@@ -103,6 +104,10 @@ namespace Rpg.Runtime
         private readonly Dictionary<Image, FigureJuice> figureJuices = new Dictionary<Image, FigureJuice>();
         private readonly NewCommandBadgeFx[] newCommandBadges = new NewCommandBadgeFx[NewCommandBadgeSlotCount];
         private readonly SpriteRenderer[] overheadIntentMarkers = new SpriteRenderer[OverheadIntentSlotCount];
+        private readonly S00TutorialFigureAnchor?[] overheadAnchorBuf = new S00TutorialFigureAnchor?[OverheadIntentSlotCount];
+        private readonly S00TutorialIntent[] overheadIntentBuf = new S00TutorialIntent[OverheadIntentSlotCount];
+        private readonly bool[] overheadAliveBuf = new bool[OverheadIntentSlotCount];
+        private readonly bool[] overheadOffBalanceBuf = new bool[OverheadIntentSlotCount];
 
         private bool wasActive;
         private int prevHeroHp = -1;
@@ -730,20 +735,17 @@ namespace Rpg.Runtime
             }
 
             S00TutorialState state = tutorial.State;
-            var anchors = new S00TutorialFigureAnchor?[OverheadIntentSlotCount];
-            var intents = new S00TutorialIntent[OverheadIntentSlotCount];
-            var alive = new bool[OverheadIntentSlotCount];
-            var offBalance = new bool[OverheadIntentSlotCount];
             for (int i = 0; i < OverheadIntentSlotCount; i++)
             {
-                if (S00TutorialBattleEffects.TryGetFigureAnchor(world, i, out S00TutorialFigureAnchor anchor))
-                    anchors[i] = anchor;
-                intents[i] = tutorial.Intents[i];
-                alive[i] = state.IsEnemyAlive(i);
-                offBalance[i] = state.IsOffBalance(i);
+                overheadAnchorBuf[i] = S00TutorialBattleEffects.TryGetFigureAnchor(world, i, out S00TutorialFigureAnchor anchor)
+                    ? anchor
+                    : (S00TutorialFigureAnchor?)null;
+                overheadIntentBuf[i] = tutorial.Intents[i];
+                overheadAliveBuf[i] = state.IsEnemyAlive(i);
+                overheadOffBalanceBuf[i] = state.IsOffBalance(i);
             }
 
-            SyncOverheadIntentMarkersForTest(anchors, intents, alive, offBalance, now);
+            SyncOverheadIntentMarkersForTest(overheadAnchorBuf, overheadIntentBuf, overheadAliveBuf, overheadOffBalanceBuf, now);
         }
 
         public void SyncOverheadIntentMarkersForTest(
@@ -936,7 +938,7 @@ namespace Rpg.Runtime
                 }
             }
             tex.Apply(false, false);
-            overheadIntentSprites[idx] = ToSprite(tex, "S00OverheadIntent_" + kind);
+            overheadIntentSprites[idx] = ToSprite(tex, "S00OverheadIntent_" + kind, OverheadIntentPixelsPerUnit);
             return overheadIntentSprites[idx];
         }
 
@@ -1137,9 +1139,9 @@ namespace Rpg.Runtime
             };
         }
 
-        private static Sprite ToSprite(Texture2D tex, string name)
+        private static Sprite ToSprite(Texture2D tex, string name, float pixelsPerUnit = 16f)
         {
-            var sprite = Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0.5f), 16f);
+            var sprite = Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0.5f), pixelsPerUnit);
             sprite.name = name;
             sprite.hideFlags = HideFlags.DontSave;
             return sprite;

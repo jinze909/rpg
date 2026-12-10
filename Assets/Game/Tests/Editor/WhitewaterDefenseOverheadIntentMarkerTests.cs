@@ -106,6 +106,20 @@ namespace Rpg.Tests.Editor
                     WhitewaterBridgeDefenseJuiceDirector.ResolveOverheadIntentColor(
                         S00OverheadIntentVisualKind.Heavy)));
 
+                // Check the actual bottom edge of each marker at both bob extrema,
+                // accounting for the per-slot bob phase offset.
+                for (int i = 0; i < anchors.Length; i++)
+                {
+                    foreach (float phase in new[] { 0.25f, 0.75f })
+                    {
+                        director.SyncOverheadIntentMarkersForTest(anchors, intents, alive, offBalance,
+                            now: phase / 2.2f - i * 0.17f);
+                        SpriteRenderer marker = director.GetOverheadIntentMarkerForTest(i);
+                        Assert.That(marker.bounds.min.y, Is.GreaterThanOrEqualTo(anchors[i].Value.Top.y + 0.05f),
+                            $"Spearman {i}: the actual marker bottom must clear the head throughout its bob.");
+                    }
+                }
+
                 // Spearman 0 falls, spearman 1 is off-balance, spearman 2 braces.
                 alive[0] = false;
                 offBalance[1] = true;
