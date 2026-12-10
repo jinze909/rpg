@@ -2119,7 +2119,7 @@ namespace Rpg.Tests.Editor
             // Spearman 3 braces this turn: the amber heavy warning rises over him.
             yield return CaptureTutorialEffect(stage, bridge, hud, "s00-tutorial-fx-windup-en",
                 () => AnyEffect<RpgLiveCombatEnemyTelegraphIndicatorOverhaul>(e => e.ActiveTelegraphCount > 0),
-                null, 0.3f);
+                null, 0.3f, CaptureTutorialWindUpBadgeControl);
             yield return AssertTutorialTurn(tutorial, record++, 4, S00TutorialAction.Attack(1));
             Assert.That(enemies[1].Status.IsDead, Is.True);
 
@@ -2273,7 +2273,8 @@ namespace Rpg.Tests.Editor
         // only while the last frame was short enough not to overshoot.
         // `elapsed` reads the effect's own clock; null uses real time.
         private static IEnumerator CaptureTutorialEffect(WhitewaterPrelude stage, Canvas bridge, Canvas hud,
-            string name, System.Func<bool> active, System.Func<float> elapsed, float settleSeconds)
+            string name, System.Func<bool> active, System.Func<float> elapsed, float settleSeconds,
+            System.Action<WhitewaterPrelude, Canvas, Canvas, string> captureControl = null)
         {
             float deadline = Time.realtimeSinceStartup + 10f;
             float longestFrame = Time.unscaledDeltaTime;
@@ -2309,6 +2310,38 @@ namespace Rpg.Tests.Editor
                 yield break;
             }
             CaptureBridgeBattle(stage, bridge, hud, name);
+            captureControl?.Invoke(stage, bridge, hud, name);
+        }
+
+        private static void CaptureTutorialWindUpBadgeControl(WhitewaterPrelude stage,
+            Canvas bridge, Canvas hud, string name)
+        {
+            if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null)
+                return;
+
+            var badges = Object.FindObjectsByType<RpgLiveCombatEnemyTelegraphIndicatorOverhaul>(
+                    FindObjectsInactive.Exclude, FindObjectsSortMode.None)
+                .Where(host => host.ActiveTelegraphCount > 0)
+                .SelectMany(host => host.GetComponentsInChildren<SpriteRenderer>(false))
+                .Where(renderer => renderer.name == "DangerExclamationBadge" &&
+                                   renderer.enabled && !renderer.forceRenderingOff)
+                .ToArray();
+            Assert.That(badges.Length, Is.EqualTo(1),
+                "T5 winds up exactly one spearman; the paired capture must isolate his warning badge.");
+            var badge = badges[0];
+            Assert.That(badge.color.a, Is.GreaterThan(0f));
+            try
+            {
+                // Capture synchronously: no yield, command change, or light/pulse
+                // advance between the three renders. Suppress only this sprite.
+                badge.forceRenderingOff = true;
+                CaptureBridgeBattle(stage, bridge, hud, name + "-badge-off");
+            }
+            finally
+            {
+                badge.forceRenderingOff = false;
+            }
+            CaptureBridgeBattle(stage, bridge, hud, name + "-badge-restored");
         }
 
         private static bool AnyEffect<T>(System.Func<T, bool> test) where T : Object =>
