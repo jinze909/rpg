@@ -61,7 +61,6 @@ Assets/Game/Runtime/Presentation/Live/RpgLiveCliffsideSeedDriftOverhaul.cs
 Assets/Game/Runtime/Presentation/Live/RpgLiveClocktowerBellChimeWaveOverhaul.cs
 Assets/Game/Runtime/Presentation/Live/RpgLiveCoastalBreezeRibbonPetalOverhaul.cs
 Assets/Game/Runtime/Presentation/Live/RpgLiveCoastalLanternFireflyDriftOverhaul.cs
-Assets/Game/Runtime/Presentation/Live/RpgLiveCombatAmberAnvilSlamOverhaul.cs
 Assets/Game/Runtime/Presentation/Live/RpgLiveCombatAzureTidalVortexOverhaul.cs
 Assets/Game/Runtime/Presentation/Live/RpgLiveCombatCelestialResonanceFinaleOverhaul.cs
 Assets/Game/Runtime/Presentation/Live/RpgLiveCombatCrimsonCrescentReapOverhaul.cs
@@ -206,6 +205,7 @@ Assets/Game/Runtime/Story/Regional/ST01/ST01TheaterChoiceHost.cs
 Assets/Game/Runtime/Story/Regional/ST01/ST01TheaterChoiceView.cs
 Assets/Game/Runtime/Story/Regional/ST01/ST01WhiteReedBackstageHost.cs
 Assets/Game/Runtime/Story/Regional/ST01/ST01WhiteReedBackstageSession.cs
+Assets/Game/Runtime/Story/Regional/ST01/ST01WhiteReedBackstageView.cs
 Assets/Game/Runtime/Story/Regional/ST02/ST02RiverLanternsHost.cs
 Assets/Game/Runtime/Story/Regional/ST02/ST02RiverLanternsSession.cs
 Assets/Game/Runtime/Story/Regional/ST02/ST02RiverLanternsView.cs
