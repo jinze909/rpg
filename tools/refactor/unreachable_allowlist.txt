@@ -61,7 +61,6 @@ Assets/Game/Runtime/Presentation/Live/RpgLiveCliffsideSeedDriftOverhaul.cs
 Assets/Game/Runtime/Presentation/Live/RpgLiveClocktowerBellChimeWaveOverhaul.cs
 Assets/Game/Runtime/Presentation/Live/RpgLiveCoastalBreezeRibbonPetalOverhaul.cs
 Assets/Game/Runtime/Presentation/Live/RpgLiveCoastalLanternFireflyDriftOverhaul.cs
-Assets/Game/Runtime/Presentation/Live/RpgLiveCombatAmberAnvilSlamOverhaul.cs
 Assets/Game/Runtime/Presentation/Live/RpgLiveCombatAzureTidalVortexOverhaul.cs
 Assets/Game/Runtime/Presentation/Live/RpgLiveCombatCelestialResonanceFinaleOverhaul.cs
 Assets/Game/Runtime/Presentation/Live/RpgLiveCombatCrimsonCrescentReapOverhaul.cs
