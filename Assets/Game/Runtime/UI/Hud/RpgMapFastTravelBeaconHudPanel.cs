@@ -57,7 +57,7 @@ namespace Rpg.Runtime
             RpgMapSceneBootstrapper bootstrapper)
         {
             _bootstrapper = bootstrapper ?? throw new ArgumentNullException(nameof(bootstrapper));
-            _font = ResolveUiFont();
+            _font = RpgUiLocalization.ResolveUiTextFontOrBuiltin();
 
             _rootObject = new GameObject("MapFastTravelBeaconHudPanel",
                 typeof(RectTransform), typeof(Canvas), typeof(GraphicRaycaster));
@@ -543,24 +543,6 @@ namespace Rpg.Runtime
                 interactable ? new Color(0.88f, 0.96f, 1f, 1f) : new Color(0.56f, 0.58f, 0.62f, 1f));
             txt.text = label;
             return btn;
-        }
-
-        private static Font ResolveUiFont()
-        {
-            // Beacon names, discovery state and warp feedback use the bundled Chinese HUD font.
-            Font font = Resources.Load<Font>("Fonts/RpgCjk");
-            if (font != null)
-            {
-                return font;
-            }
-
-            font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            if (font == null)
-            {
-                font = Resources.GetBuiltinResource<Font>("Arial.ttf");
-            }
-
-            return font;
         }
 
         private static void DestroySafe(UnityEngine.Object obj)

@@ -74,8 +74,7 @@ namespace Rpg.Runtime
             spec = RpgExpandedWorldScale.GetSpec(tracker.MapId);
             this.onFastTravelRequested = onFastTravelRequested;
             this.onTrackedQuestChanged = onTrackedQuestChanged;
-            defaultFont = Resources.Load<Font>("Fonts/RpgCjk") ??
-                Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            defaultFont = RpgUiLocalization.ResolveUiTextFontOrBuiltin();
 
             rootObject = new GameObject("RpgMapQuestJournal_" + spec.MapId,
                 typeof(RectTransform), typeof(Canvas), typeof(GraphicRaycaster));

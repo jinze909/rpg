@@ -69,7 +69,7 @@ namespace Rpg.Runtime
             RpgMapSceneBootstrapper bootstrapper)
         {
             _bootstrapper = bootstrapper ?? throw new ArgumentNullException(nameof(bootstrapper));
-            _font = ResolveUiFont();
+            _font = RpgUiLocalization.ResolveUiTextFontOrBuiltin();
 
             _rootObject = new GameObject("MapFieldRumorAndLoreHudPanel", typeof(RectTransform), typeof(Canvas));
             if (parent != null)
@@ -613,23 +613,6 @@ namespace Rpg.Runtime
                 interactable ? Color.white : new Color(0.55f, 0.57f, 0.62f, 1f));
             txt.text = label;
             return btn;
-        }
-
-        private static Font ResolveUiFont()
-        {
-            // The panel's authored content is Chinese. Use the same bundled
-            // pixel font as the map HUD rather than an OS-specific fallback.
-            Font font = Resources.Load<Font>("Fonts/RpgCjk");
-            if (font != null)
-                return font;
-
-            font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            if (font == null)
-            {
-                font = Resources.GetBuiltinResource<Font>("Arial.ttf");
-            }
-
-            return font;
         }
 
         private static void DestroySafe(UnityEngine.Object obj)

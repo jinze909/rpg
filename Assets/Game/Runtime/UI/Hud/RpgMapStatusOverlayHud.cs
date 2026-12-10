@@ -55,7 +55,7 @@ namespace Rpg.Runtime
             var scaler = _rootObject.AddComponent<CanvasScaler>();
             RpgUiTheme.FitReferenceArea(scaler, new Vector2(ReferenceWidth, ReferenceHeight));
 
-            Font font = ResolveUiFont();
+            Font font = RpgUiLocalization.ResolveUiTextFontOrBuiltin();
 
             GameObject leftPanel = CreatePanel(
                 _rootObject.transform,
@@ -326,22 +326,6 @@ namespace Rpg.Runtime
             text.verticalOverflow = VerticalWrapMode.Truncate;
             text.raycastTarget = false;
             return text;
-        }
-
-        private static Font ResolveUiFont()
-        {
-            // Chinese district names and navigation hints share the bundled story font.
-            Font font = Resources.Load<Font>("Fonts/RpgCjk");
-            if (font != null)
-                return font;
-
-            font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            if (font == null)
-            {
-                font = Resources.GetBuiltinResource<Font>("Arial.ttf");
-            }
-
-            return font;
         }
     }
 }

@@ -60,7 +60,7 @@ namespace Rpg.Runtime
             RpgMapSceneBootstrapper bootstrapper)
         {
             _bootstrapper = bootstrapper ?? throw new ArgumentNullException(nameof(bootstrapper));
-            _font = ResolveUiFont();
+            _font = RpgUiLocalization.ResolveUiTextFontOrBuiltin();
 
             _rootObject = new GameObject("MapWeatherAdvisoryHudBadge", typeof(RectTransform), typeof(Canvas));
             if (parent != null)
@@ -346,25 +346,6 @@ namespace Rpg.Runtime
             text.color = color;
             text.raycastTarget = false;
             return text;
-        }
-
-        private static Font ResolveUiFont()
-        {
-            // Match the existing Chinese story/field HUD font instead of relying
-            // on platform-specific fallback glyphs in the Latin runtime font.
-            Font font = Resources.Load<Font>("Fonts/RpgCjk");
-            if (font != null)
-            {
-                return font;
-            }
-
-            font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            if (font == null)
-            {
-                font = Resources.GetBuiltinResource<Font>("Arial.ttf");
-            }
-
-            return font;
         }
 
         private static void DestroySafe(UnityEngine.Object obj)
