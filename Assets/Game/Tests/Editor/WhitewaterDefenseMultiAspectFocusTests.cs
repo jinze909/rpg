@@ -1,3 +1,4 @@
+using System;
 using System.Linq;
 using System.Reflection;
 using NUnit.Framework;
@@ -139,7 +140,7 @@ namespace Rpg.Tests.Editor
             }
             finally
             {
-                Object.DestroyImmediate(root);
+                UnityEngine.Object.DestroyImmediate(root);
             }
         }
 
@@ -161,7 +162,11 @@ namespace Rpg.Tests.Editor
                     .Single(canvas => canvas.name == "S00 ORK bridgehead defence HUD");
                 Transform attackTransform = hud.transform.Find("S00 ORK attack");
                 Assert.That(attackTransform, Is.Not.Null);
-                var cycleHandler = attackTransform.GetComponent<RpgHorizontalCycleHandler>();
+                Type cycleHandlerType = typeof(WhitewaterDefenseEncounter).Assembly
+                    .GetType("Rpg.Runtime.RpgHorizontalCycleHandler");
+                Assert.That(cycleHandlerType, Is.Not.Null,
+                    "RpgHorizontalCycleHandler type must exist in Rpg.Runtime.");
+                var cycleHandler = attackTransform.GetComponent(cycleHandlerType) as Behaviour;
                 Assert.That(cycleHandler, Is.Not.Null,
                     "Attack button must carry RpgHorizontalCycleHandler for gamepad Left/Right target cycling.");
 
@@ -177,7 +182,7 @@ namespace Rpg.Tests.Editor
             }
             finally
             {
-                Object.DestroyImmediate(root);
+                UnityEngine.Object.DestroyImmediate(root);
             }
         }
     }
