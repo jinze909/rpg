@@ -89,7 +89,7 @@ namespace Rpg.Tests.Editor
                         }
                         Assert.LessOrEqual(label.preferredWidth, label.rectTransform.rect.width + 1f);
                         Assert.LessOrEqual(label.preferredHeight, label.rectTransform.rect.height + 1f);
-                        EchoWellSmokeHost.CaptureStoryCanvas(canvas, "map-cartography-highest-standing-" + spec.MapId);
+                        RpgFrameCapture.CaptureStoryCanvas(canvas, "map-cartography-highest-standing-" + spec.MapId);
                         Assert.IsTrue(panel.TrySelectRegion(other));
                         panel.Hide();
                         action.Invoke();

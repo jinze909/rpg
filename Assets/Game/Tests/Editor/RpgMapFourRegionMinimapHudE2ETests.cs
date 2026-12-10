@@ -51,7 +51,7 @@ namespace Rpg.Tests.Editor
                             Assert.AreEqual(Vector2.zero, compass.rectTransform.offsetMax);
                             Assert.AreEqual(bounds.rect.size, compass.rectTransform.rect.size);
                             if (i < 2)
-                                EchoWellSmokeHost.CaptureStoryCanvas(canvas,
+                                RpgFrameCapture.CaptureStoryCanvas(canvas,
                                     "map-minimap-" + spec.MapId + (overview ? "-overview-zh" : "-compact-zh"));
                         }
                     }

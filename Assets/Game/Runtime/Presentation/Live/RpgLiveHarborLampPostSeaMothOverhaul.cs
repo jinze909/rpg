@@ -62,6 +62,11 @@ namespace Rpg.Runtime
                 return s_instance;
             }
 
+            if (!RpgLazyEffectHost.CanCreate)
+            {
+                return null;
+            }
+
             var host = new GameObject("RpgLiveHarborLampPostSeaMothOverhaul");
             DontDestroyOnLoad(host);
             s_instance = host.AddComponent<RpgLiveHarborLampPostSeaMothOverhaul>();
@@ -70,7 +75,11 @@ namespace Rpg.Runtime
 
         public static void ActivateGlobal(Vector3 lampHeadWorld)
         {
-            EnsureLiveInstance().ActivateLampMoths(lampHeadWorld);
+            var instance = EnsureLiveInstance();
+            if (instance != null)
+            {
+                instance.ActivateLampMoths(lampHeadWorld);
+            }
         }
 
         private void Awake()

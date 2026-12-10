@@ -340,7 +340,7 @@ namespace Rpg.Tests.Editor
             Assert.That(view.ListenOrProceedButton.gameObject.activeSelf, Is.False);
             Assert.That(view.RiskOrRefuseButton.gameObject.activeSelf, Is.False);
             Assert.That(view.DeferButton.gameObject.activeSelf, Is.False);
-            EchoWellSmokeHost.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(), capture);
+            RpgFrameCapture.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(), capture);
         }
 
         [Test]

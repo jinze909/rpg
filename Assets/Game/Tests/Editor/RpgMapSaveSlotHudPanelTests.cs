@@ -65,7 +65,7 @@ namespace Rpg.Tests.Editor
                     Assert.That(cancelDelete.FindSelectableOnLeft().name, Is.EqualTo("ConfirmDeleteButton"));
                     Assert.That(cancelDelete.FindSelectableOnDown(), Is.Null);
                     var canvas = root.transform.Find("MapSaveSlotHudPanel").GetComponent<Canvas>();
-                    EchoWellSmokeHost.CaptureStoryCanvas(canvas, "map-save-book-delete-cancel-focus");
+                    RpgFrameCapture.CaptureStoryCanvas(canvas, "map-save-book-delete-cancel-focus");
                     Assert.That(ExecuteEvents.Execute(cancelDelete.gameObject, new BaseEventData(events),
                         ExecuteEvents.submitHandler), Is.True);
                     Assert.That(events.currentSelectedGameObject.name, Is.EqualTo("DeleteButton"));
@@ -77,7 +77,7 @@ namespace Rpg.Tests.Editor
                     Assert.That(cancelOverwrite.targetGraphic.canvasRenderer.GetColor(),
                         Is.EqualTo(cancelOverwrite.colors.selectedColor));
                     Assert.That(cancelOverwrite.FindSelectableOnLeft().name, Is.EqualTo("ConfirmOverwriteButton"));
-                    EchoWellSmokeHost.CaptureStoryCanvas(canvas, "map-save-book-overwrite-cancel-focus");
+                    RpgFrameCapture.CaptureStoryCanvas(canvas, "map-save-book-overwrite-cancel-focus");
                     Assert.That(ExecuteEvents.Execute(cancelOverwrite.gameObject, new BaseEventData(events),
                         ExecuteEvents.submitHandler), Is.True);
                     Assert.That(storage.TryRead(key, out string unchanged), Is.True);
@@ -184,7 +184,7 @@ namespace Rpg.Tests.Editor
                     Canvas.ForceUpdateCanvases();
                     Assert.That(label.preferredHeight, Is.LessThanOrEqualTo(label.rectTransform.rect.height));
                     Assert.That(label.preferredWidth, Is.LessThanOrEqualTo(label.rectTransform.rect.width));
-                    EchoWellSmokeHost.CaptureStoryCanvas(canvas, "map-manual-save-seal-confirmed-zh");
+                    RpgFrameCapture.CaptureStoryCanvas(canvas, "map-manual-save-seal-confirmed-zh");
 
                     toast.ClearToast();
                     Assert.That(panel.TryClickSave(slot), Is.True);
@@ -278,7 +278,7 @@ namespace Rpg.Tests.Editor
                             Assert.IsTrue(storage.TryRead(key, out string unchanged));
                             Assert.AreEqual(originalPayload, unchanged);
                             Assert.AreEqual(originalLabel, manager.InspectSlot(slot).CustomLabelZh);
-                            EchoWellSmokeHost.CaptureStoryCanvas(canvas, "map-save-slot-long-label-" + spec.MapId);
+                            RpgFrameCapture.CaptureStoryCanvas(canvas, "map-save-slot-long-label-" + spec.MapId);
                         }
                     }
                 }
@@ -677,7 +677,7 @@ namespace Rpg.Tests.Editor
                     Assert.IsTrue(storage.TryRead(key, out unchanged));
                     Assert.AreEqual(replacement, unchanged);
                     var confirmCanvas = root.transform.Find("MapSaveSlotHudPanel").GetComponent<UnityEngine.Canvas>();
-                    EchoWellSmokeHost.CaptureStoryCanvas(confirmCanvas, "map-save-delete-confirmation-zh");
+                    RpgFrameCapture.CaptureStoryCanvas(confirmCanvas, "map-save-delete-confirmation-zh");
                     replacement = ExternalReplace();
                     Assert.IsFalse(panel.TryClickConfirmDelete());
                     Assert.IsTrue(storage.TryRead(key, out unchanged));

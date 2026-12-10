@@ -15,7 +15,7 @@ namespace Rpg.Runtime
     /// scripted intents come from <see cref="S00BridgeheadTutorial"/>, the
     /// hero's Attack / Shield / Steady commands, and the bridge sprites.
     /// </summary>
-    public sealed class WhitewaterDefenseEncounter : MonoBehaviour
+    public sealed class WhitewaterDefenseEncounter : MonoBehaviour, IRpgBattleActivitySource
     {
         private static readonly Color Ink = new Color(0.87f, 0.90f, 0.88f);
         private static readonly Color Brass = new Color(0.91f, 0.72f, 0.40f);
@@ -146,6 +146,22 @@ namespace Rpg.Runtime
         public string LastStopReason { get; private set; }
         public bool IsReady => party != null && party.IsReady;
         public bool BattleInProgress => party != null && party.BattleInProgress;
+        /// <summary>
+        /// Same predicate presentation directors used to scan for: enabled,
+        /// latched active and the sibling ORK party bridge's battle running.
+        /// Reads the sibling bridge lazily so it matches GetComponent even
+        /// before Awake has cached <see cref="party"/>.
+        /// </summary>
+        bool IRpgBattleActivitySource.IsBattleInProgress
+        {
+            get
+            {
+                if (this == null || !isActiveAndEnabled || !IsActive)
+                    return false;
+                OrkPartyBridge bridge = party != null ? party : GetComponent<OrkPartyBridge>();
+                return bridge != null && bridge.BattleInProgress;
+            }
+        }
         /// <summary>The live tutorial director while an attempt runs; null otherwise.</summary>
         public S00BridgeheadTutorial Tutorial => tutorial;
         /// <summary>The enemy index the Attack command targets.</summary>
@@ -169,11 +185,13 @@ namespace Rpg.Runtime
         private void OnEnable()
         {
             RpgUiLocalization.Changed += RefreshLocalizedPresentation;
+            RpgBattleActivity.Register(this);
         }
 
         private void OnDisable()
         {
             RpgUiLocalization.Changed -= RefreshLocalizedPresentation;
+            RpgBattleActivity.Unregister(this);
             // A scene handoff can deactivate the Bootstrap root while the
             // ORK first-turn wait or chooser coroutine is still running.
             // Unity stops coroutines on deactivation but leaves our active

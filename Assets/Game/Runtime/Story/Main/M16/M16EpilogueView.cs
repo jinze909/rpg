@@ -24,6 +24,10 @@ namespace Rpg.Runtime
         private readonly GameObject canvasObject;
         private readonly Canvas canvas;
         private readonly RectTransform panel;
+        private readonly RectTransform border;
+        private readonly RectTransform backing;
+        private bool narrowViewport;
+        private bool portraitDesk;
         private readonly Font latinFont;
         private readonly Text heading;
         private readonly Text body;
@@ -47,6 +51,8 @@ namespace Rpg.Runtime
         // Instant text speed cannot skip the final line unread.
         private const float EndingDismissGraceSeconds = 0.5f;
         private float endingShownAt = float.NegativeInfinity;
+        // Scoped test-only override for synthetic pagination stress; always null in production.
+        private Func<string> deskBodyOverrideForTests;
 
         public M16EpilogueSession Session => session;
         public M16DeliveredLettersFlags LastReadLetter => lastReadLetter;
@@ -101,10 +107,10 @@ namespace Rpg.Runtime
             panel.sizeDelta = new Vector2(904f, 256f);
             panel.anchoredPosition = new Vector2(0f, 138f);
 
-            RpgUiTheme.CreatePanel(panel, "M16 epilogue border",
-                new Vector2(904f, 256f), new Color(0.66f, 0.59f, 0.46f, 1f));
-            RpgUiTheme.CreatePanel(panel, "M16 epilogue backing",
-                new Vector2(900f, 252f), new Color(0.06f, 0.09f, 0.11f, 0.97f));
+            border = RpgUiTheme.CreatePanel(panel, "M16 epilogue border",
+                new Vector2(904f, 256f), new Color(0.66f, 0.59f, 0.46f, 1f)).rectTransform;
+            backing = RpgUiTheme.CreatePanel(panel, "M16 epilogue backing",
+                new Vector2(900f, 252f), new Color(0.06f, 0.09f, 0.11f, 0.97f)).rectTransform;
             Color ink = new Color(0.93f, 0.89f, 0.81f, 1f);
 
             heading = RpgUiTheme.CreateLabel(panel, 19,
@@ -167,11 +173,65 @@ namespace Rpg.Runtime
             if (disposed || IsDestroyedExternally()) return;
             if (float.IsNaN(aspect) || float.IsInfinity(aspect) || aspect <= 0f) return;
             RpgUiTheme.ApplyViewportAspectScale(panel, aspect);
+            narrowViewport = aspect <= 0.60f;
+            if (ApplyDeskLayout())
+                pager?.Sync();
+        }
+
+        private bool ApplyDeskLayout()
+        {
+            bool narrow = narrowViewport && session.Phase == M16Phase.DeskLettersAndRegister;
+            if (portraitDesk == narrow)
+                return false;
+            portraitDesk = narrow;
+
+            panel.sizeDelta = border.sizeDelta = new Vector2(904f, narrow ? 600f : 256f);
+            backing.sizeDelta = panel.sizeDelta - new Vector2(4f, 4f);
+            panel.anchoredPosition = new Vector2(0f, narrow ? 310f : 138f);
+            Place(heading.rectTransform, narrow ? 0f : -110f, narrow ? 249f : 102f,
+                narrow ? 842f : 620f, narrow ? 62f : 28f);
+            Place(body.rectTransform, 0f, narrow ? 65f : 22f, 842f, narrow ? 276f : 120f);
+            SetType(heading, narrow ? 32 : 19);
+            SetType(body, narrow ? 29 : 15);
+
+            Place((RectTransform)advanceButton.transform, narrow ? 0f : 312f,
+                narrow ? -238f : 102f, narrow ? 842f : 218f, narrow ? 80f : 28f);
+            SetType(advanceLabel, narrow ? 30 : 12);
+            for (int i = 0; i < 2; i++)
+            {
+                Place((RectTransform)choiceButtons[i].transform, narrow ? -217f + 434f * i : -282f + 282f * i,
+                    narrow ? -144f : -72f, narrow ? 414f : 272f, narrow ? 76f : 38f);
+                SetType(choiceLabels[i], narrow ? 28 : 13);
+            }
+
+            // The shared pager reserves 32 units and positions Next at bottom+12.
+            // Its 38-unit rect ends one unit below the rendered body, without
+            // touching either separate desk action. Don't change other pagers.
+            if (pager != null)
+            {
+                var next = (RectTransform)pager.NextButton.transform;
+                next.sizeDelta = new Vector2(narrow ? 124f : 64f, narrow ? 38f : 26f);
+                SetType(pager.NextButton.GetComponentInChildren<Text>(true), narrow ? 24 : 14);
+            }
+            return true;
+        }
+
+        private static void SetType(Text text, int size)
+        {
+            text.fontSize = size;
+            text.resizeTextMaxSize = size;
+        }
+
+        private static void Place(RectTransform rect, float x, float y, float width, float height)
+        {
+            rect.anchoredPosition = new Vector2(x, y);
+            rect.sizeDelta = new Vector2(width, height);
         }
 
         public void Refresh()
         {
             if (disposed || IsDestroyedExternally()) return;
+            ApplyDeskLayout();
 
             bool zh = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
             Font font = RpgUiLocalization.PresentationFont(latinFont);
@@ -210,7 +270,9 @@ namespace Rpg.Runtime
                 case M16Phase.DeskLettersAndRegister:
                     heading.text = zh ? "桌上的来信" : "LETTERS ON THE DESK";
                     M16DeliveredLettersFlags nextLetter = FindNextUnreadLetter();
-                    body.text = FormatDeskBody(nextLetter, zh);
+                    body.text = deskBodyOverrideForTests != null
+                        ? deskBodyOverrideForTests()
+                        : FormatDeskBody(nextLetter, zh);
                     bool receivedAnyLetters = session.EligibleLetters != M16DeliveredLettersFlags.None;
                     ShowChoice(0, receivedAnyLetters
                         ? FormatNextLetterButtonLabel(nextLetter, zh)

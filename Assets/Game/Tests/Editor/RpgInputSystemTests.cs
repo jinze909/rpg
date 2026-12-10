@@ -2580,11 +2580,11 @@ namespace Rpg.Tests.Editor
                 "No floating lantern may be attached on the title.");
             Assert.That(RpgLiveWorldStreetlampLight2DOverhaul.IlluminateActiveScene(), Is.Zero,
                 "No lantern light may be attached to the title host.");
-            EchoWellSmokeHost.RequireTitleExplorationEffectsDormant();
+            RpgTitleOverlayProbes.RequireTitleExplorationEffectsDormant();
             // What the overlay evidence camera would actually draw: no enabled
             // world sprite or live particle system may cover a title button at
             // 16:9, portrait (0.6) or 32:9. No allow-list.
-            Assert.That(EchoWellSmokeHost.WorldRenderersOverTitleButtons(entry), Is.Empty,
+            Assert.That(RpgTitleOverlayProbes.WorldRenderersOverTitleButtons(entry), Is.Empty,
                 "World sprites or particles are drawn over title buttons.");
             Assert.That(entry.IsTitleMenuVisible, Is.True, "Probing the title layouts must keep the title shown.");
 

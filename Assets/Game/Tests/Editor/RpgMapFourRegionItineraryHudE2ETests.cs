@@ -46,7 +46,7 @@ namespace Rpg.Tests.Editor
                         var canvas = modal.GetComponentInParent<Canvas>();
                         Assert.IsNotNull(canvas);
                         AssertItineraryFonts(modal, chineseFont);
-                        EchoWellSmokeHost.CaptureStoryCanvas(canvas,
+                        RpgFrameCapture.CaptureStoryCanvas(canvas,
                             "map-itinerary-" + origin.MapId + "-purchase-zh");
 
                         foreach (string id in new[] { "gauze", "rations", "rations", "iron_clamps" })
@@ -64,7 +64,7 @@ namespace Rpg.Tests.Editor
                             if (destination.MapId == visualDestination)
                             {
                                 AssertCrossRegionRows(panel, origin.MapId, visualDestination);
-                                EchoWellSmokeHost.CaptureStoryCanvas(canvas,
+                                RpgFrameCapture.CaptureStoryCanvas(canvas,
                                     "map-itinerary-" + origin.MapId + "-optional-zh");
                             }
                             Assert.IsFalse(panel.TryClickAutoProvision());
@@ -85,7 +85,7 @@ namespace Rpg.Tests.Editor
                             if (destination.MapId == visualDestination)
                             {
                                 AssertCrossRegionRows(panel, origin.MapId, visualDestination);
-                                EchoWellSmokeHost.CaptureStoryCanvas(canvas,
+                                RpgFrameCapture.CaptureStoryCanvas(canvas,
                                     "map-itinerary-" + origin.MapId + "-complete-zh");
                             }
                             Assert.IsFalse(panel.TryClickAutoProvision());

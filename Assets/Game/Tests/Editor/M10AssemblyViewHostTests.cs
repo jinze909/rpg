@@ -141,7 +141,7 @@ namespace Rpg.Tests.Editor
                         "The actual Chinese player text must not start a rendered line with closing punctuation.");
                 }
             }
-            EchoWellSmokeHost.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(), capture);
+            RpgFrameCapture.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(), capture);
         }
 
         [Test]
@@ -269,7 +269,7 @@ namespace Rpg.Tests.Editor
                         Is.EqualTo("Retry assembly confirmation"));
                     RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                     Assert.That(view.Body.text, Does.Contain("会盟暂未确认入册"));
-                    EchoWellSmokeHost.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(), "m10-assembly-retry-confirmation");
+                    RpgFrameCapture.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(), "m10-assembly-retry-confirmation");
                 }
                 finally { RpgUiLocalization.SetLanguage(language); }
 

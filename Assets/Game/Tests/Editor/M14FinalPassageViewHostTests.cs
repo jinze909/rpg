@@ -53,7 +53,7 @@ namespace Rpg.Tests.Editor
                     Assert.That(bodyCorners[0].y, Is.GreaterThan(buttonCorners[1].y),
                         prefix + ": page control must not cover the last line on page " + (i + 1));
                 }
-                EchoWellSmokeHost.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(),
+                RpgFrameCapture.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(),
                     prefix + "-page-" + (i + 1));
                 if (pager.HasMorePages)
                     pager.Continue();
@@ -160,10 +160,10 @@ namespace Rpg.Tests.Editor
                         Assert.That(view.Panel.anchoredPosition.y - view.Panel.rect.height / 2f, Is.EqualTo(10f));
                     }
                     view.LayoutForViewportAspect(16f / 9f);
-                    EchoWellSmokeHost.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(), "m14-missing-port-guarantee");
+                    RpgFrameCapture.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(), "m14-missing-port-guarantee");
                     RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                     view.Pager.FinishAll();
-                    EchoWellSmokeHost.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(), "m14-missing-port-guarantee-zh");
+                    RpgFrameCapture.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(), "m14-missing-port-guarantee-zh");
                 }
                 finally { RpgUiLocalization.SetLanguage(language); }
 
@@ -443,12 +443,12 @@ namespace Rpg.Tests.Editor
                     string frame = staying > 0 ? "m14-zero-departures-staying" : "m14-zero-departures-undecided";
                     CaptureRevealedPages(view, frame + "-en");
                     view.Pager.FinishAll();
-                    EchoWellSmokeHost.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(), frame);
+                    RpgFrameCapture.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(), frame);
                     RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                     StringAssert.Contains("没有人选择登船", view.Pager.FullText);
                     CaptureRevealedPages(view, frame + "-zh");
                     view.Pager.FinishAll();
-                    EchoWellSmokeHost.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(), frame + "-zh");
+                    RpgFrameCapture.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(), frame + "-zh");
                     view.SettleAyuanSafeButton.onClick.Invoke();
                     Assert.That(host.IsCompleted, Is.True);
                     Assert.That(host.ActiveView, Is.Null);
@@ -534,7 +534,7 @@ namespace Rpg.Tests.Editor
                     view.Pager.FinishAll();
                     Assert.That(view.VerifyCivilianExitButton.GetComponentInChildren<Text>().text,
                         Is.EqualTo("Recheck the census"));
-                    EchoWellSmokeHost.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(),
+                    RpgFrameCapture.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(),
                         "m14-invalid-census-" + route);
                     RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                     StringAssert.Contains(routeA ? "名册人数尚未核实有效" :
@@ -542,7 +542,7 @@ namespace Rpg.Tests.Editor
                     view.Pager.FinishAll();
                     Assert.That(view.VerifyCivilianExitButton.GetComponentInChildren<Text>().text,
                         Is.EqualTo("重新核对名册"));
-                    EchoWellSmokeHost.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(),
+                    RpgFrameCapture.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(),
                         "m14-invalid-census-" + route + "-zh");
                     view.VerifyCivilianExitButton.onClick.Invoke();
                     Assert.That(host.Session.Phase, Is.EqualTo(M14Phase.CivilianExitVerification));

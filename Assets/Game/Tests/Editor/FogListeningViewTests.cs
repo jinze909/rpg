@@ -52,7 +52,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(leg.CurrentStep, Is.Zero);
                 Assert.That(leg.RemainingFocus, Is.EqualTo(1));
                 Assert.That(leg.HullIntegrity, Is.EqualTo(2));
-                EchoWellSmokeHost.CaptureStoryCanvas(root.GetComponentInChildren<Canvas>(), "m04-fog-replay-faint-en");
+                RpgFrameCapture.CaptureStoryCanvas(root.GetComponentInChildren<Canvas>(), "m04-fog-replay-faint-en");
 
                 view.FocusButton.onClick.Invoke();
                 Assert.That(leg.RemainingFocus, Is.Zero);
@@ -69,7 +69,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(source.panStereo, Is.LessThan(-0.5f));
                 Assert.That(leg.CurrentStep, Is.Zero);
                 Assert.That(leg.RemainingFocus, Is.Zero);
-                EchoWellSmokeHost.CaptureStoryCanvas(root.GetComponentInChildren<Canvas>(), "m04-fog-replay-identified-zh");
+                RpgFrameCapture.CaptureStoryCanvas(root.GetComponentInChildren<Canvas>(), "m04-fog-replay-identified-zh");
 
                 view.SlowButton.onClick.Invoke();
                 Assert.That(leg.CurrentStep, Is.EqualTo(1));
@@ -257,7 +257,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(canvas.gameObject.name, Is.EqualTo("Fog listening canvas"));
                 view.LayoutForViewportAspect(16f / 9f);
                 Assert.That(view.PreferredFocusButton, Is.SameAs(view.FocusButton));
-                EchoWellSmokeHost.CaptureStoryCanvas(
+                RpgFrameCapture.CaptureStoryCanvas(
                     canvas, "m04-fog-gamepad-focus-start-zh");
 
                 view.FocusButton.onClick.Invoke();
@@ -265,7 +265,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(view.FocusButton.IsInteractable(), Is.False);
                 Assert.That(view.PreferredFocusButton, Is.SameAs(view.SlowButton));
                 Assert.That(view.SlowButton.IsInteractable(), Is.True);
-                EchoWellSmokeHost.CaptureStoryCanvas(
+                RpgFrameCapture.CaptureStoryCanvas(
                     canvas, "m04-fog-gamepad-focus-exhausted-zh");
                 CaptureAndCheckPortraitStatus(view, canvas, "focus-exhausted-zh");
 
@@ -274,7 +274,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(session.IsComplete, Is.True);
                 Assert.That(view.PreferredFocusButton, Is.SameAs(view.ContinueButton));
                 Assert.That(view.ContinueButton.IsInteractable(), Is.True);
-                EchoWellSmokeHost.CaptureStoryCanvas(
+                RpgFrameCapture.CaptureStoryCanvas(
                     canvas, "m04-fog-gamepad-continue-en");
                 CaptureAndCheckPortraitStatus(view, canvas, "continue-en");
             }
@@ -310,7 +310,7 @@ namespace Rpg.Tests.Editor
             // prior-style control. The target is not a rescaled screenshot.
             view.LayoutForViewportAspect(4f / 3f);
             AssertDesktopFogStatus(status);
-            EchoWellSmokeHost.CaptureOverlayCanvasAt(canvas,
+            RpgFrameCapture.CaptureOverlayCanvasAt(canvas,
                 "m04-fog-status-320x800-control-" + state, 320, 800);
             view.LayoutForViewportAspect(320f / 800f);
             Assert.That(status.fontSize, Is.EqualTo(23));
@@ -356,7 +356,7 @@ namespace Rpg.Tests.Editor
                 Is.GreaterThan(sea.anchoredPosition.y + sea.rect.yMax + 2f));
             Assert.That(statusRect.anchoredPosition.y + statusRect.rect.yMax,
                 Is.LessThanOrEqualTo(RpgUiTheme.ReferenceHeight * 0.5f - 12.5f));
-            EchoWellSmokeHost.CaptureOverlayCanvasAt(canvas,
+            RpgFrameCapture.CaptureOverlayCanvasAt(canvas,
                 "m04-fog-status-320x800-readable-" + state, 320, 800);
 
             view.LayoutForViewportAspect(4f / 3f);
@@ -508,7 +508,7 @@ namespace Rpg.Tests.Editor
                 // Capture the steady selected state rather than the outgoing
                 // button's temporary pressed tint.
                 yield return new WaitForSecondsRealtime(0.25f);
-                EchoWellSmokeHost.CaptureStoryCanvas(owner.GetComponentInChildren<Canvas>(),
+                RpgFrameCapture.CaptureStoryCanvas(owner.GetComponentInChildren<Canvas>(),
                     "m04-fog-physical-pad-after-listening");
 
                 input.Press(pad.buttonSouth);
@@ -524,7 +524,7 @@ namespace Rpg.Tests.Editor
                 // Capture the steady selected state rather than the outgoing
                 // button's temporary pressed tint.
                 yield return new WaitForSecondsRealtime(0.25f);
-                EchoWellSmokeHost.CaptureStoryCanvas(owner.GetComponentInChildren<Canvas>(),
+                RpgFrameCapture.CaptureStoryCanvas(owner.GetComponentInChildren<Canvas>(),
                     "m04-fog-physical-pad-ready-to-continue-en");
 
                 input.Press(pad.buttonSouth);

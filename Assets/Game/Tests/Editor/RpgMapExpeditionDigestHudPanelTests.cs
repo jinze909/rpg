@@ -48,7 +48,7 @@ namespace Rpg.Tests.Editor
                     Assert.That(focusColors.normalColor.r, Is.LessThan(focusColors.normalColor.b));
                     // Give the actual selectable tint time to settle before capture.
                     yield return new WaitForSecondsRealtime(0.12f);
-                    EchoWellSmokeHost.CaptureStoryCanvas(canvas, "map-expedition-digest-focus-refresh");
+                    RpgFrameCapture.CaptureStoryCanvas(canvas, "map-expedition-digest-focus-refresh");
                     var right = new AxisEventData(events) { moveDir = MoveDirection.Right };
                     ExecuteEvents.Execute(refresh, right, ExecuteEvents.moveHandler);
                     Assert.AreSame(close, events.currentSelectedGameObject);
@@ -67,7 +67,7 @@ namespace Rpg.Tests.Editor
                     Assert.AreEqual(RpgMapTravelRiskLevel.Safe, panel.LastDigest.TravelRiskLevel);
                     StringAssert.Contains("高危区域 " + panel.HazardousRegionCount + " 境", banner.text);
                     AssertReadableLayout(canvas);
-                    EchoWellSmokeHost.CaptureStoryCanvas(canvas, "map-expedition-digest-risk-safe");
+                    RpgFrameCapture.CaptureStoryCanvas(canvas, "map-expedition-digest-risk-safe");
 
                     atmosphere.SetWeather(RpgWorldMapId.EchoWell, RpgMapWeatherKind.GaleStorm);
                     atmosphere.SetWeather(RpgWorldMapId.RedSaltHarbor, RpgMapWeatherKind.GaleStorm);
@@ -77,7 +77,7 @@ namespace Rpg.Tests.Editor
                     Assert.GreaterOrEqual(panel.HazardousRegionCount, 2);
                     StringAssert.Contains("高危区域 " + panel.HazardousRegionCount + " 境", banner.text);
                     AssertReadableLayout(canvas);
-                    EchoWellSmokeHost.CaptureStoryCanvas(canvas, "map-expedition-digest-risk-hazardous");
+                    RpgFrameCapture.CaptureStoryCanvas(canvas, "map-expedition-digest-risk-hazardous");
                     ExecuteEvents.Execute(close, new BaseEventData(events), ExecuteEvents.submitHandler);
                     Assert.IsFalse(panel.IsVisible);
                     Assert.AreSame(opener, events.currentSelectedGameObject);
@@ -174,7 +174,7 @@ namespace Rpg.Tests.Editor
                         CheckTotal(3, 2, 5, false);
                         CheckTotal(int.MaxValue - 2, 2, int.MaxValue, false);
                         CheckTotal(int.MaxValue, 2, int.MaxValue, true);
-                        EchoWellSmokeHost.CaptureStoryCanvas(canvas, "map-digest-supply-overflow-" + spec.MapId);
+                        RpgFrameCapture.CaptureStoryCanvas(canvas, "map-digest-supply-overflow-" + spec.MapId);
                         CheckTotal(3, 2, 5, false);
                     }
                 }

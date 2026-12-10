@@ -74,7 +74,7 @@ namespace Rpg.Tests.Editor
                 pager.RevealPage();
             }
             Assert.That(pager.PageText.text, Does.Contain(line));
-            EchoWellSmokeHost.CaptureStoryCanvas(canvas, file);
+            RpgFrameCapture.CaptureStoryCanvas(canvas, file);
         }
 
         private static IEnumerator CaptureDeskLetterViews()
@@ -113,19 +113,19 @@ namespace Rpg.Tests.Editor
                     "The desk must name the next actually delivered letter before it is opened.");
                 Canvas canvas = root.GetComponentsInChildren<Canvas>(true)
                     .Single(item => item.gameObject.name == "M16 epilogue canvas");
-                EchoWellSmokeHost.CaptureStoryCanvas(canvas, "m16-desk-letter-next-zh");
+                RpgFrameCapture.CaptureStoryCanvas(canvas, "m16-desk-letter-next-zh");
 
                 view.Pager.FinishAll();
                 view.ReadNextLetterButton.onClick.Invoke();
                 yield return null;
                 Assert.That(view.Body.text, Does.Contain("油纸包"));
-                EchoWellSmokeHost.CaptureStoryCanvas(canvas, "m16-desk-letter-rc01-zh");
+                RpgFrameCapture.CaptureStoryCanvas(canvas, "m16-desk-letter-rc01-zh");
 
                 RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                 yield return null;
                 Assert.That(view.Body.text, Does.Contain("unsigned parcel"));
                 Assert.That(nextLetterLabel.text, Does.Contain("River Lanterns"));
-                EchoWellSmokeHost.CaptureStoryCanvas(canvas, "m16-desk-letter-rc01-en");
+                RpgFrameCapture.CaptureStoryCanvas(canvas, "m16-desk-letter-rc01-en");
             }
             finally
             {

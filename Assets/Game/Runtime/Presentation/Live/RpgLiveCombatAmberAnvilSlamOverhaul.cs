@@ -70,6 +70,11 @@ namespace Rpg.Runtime
                 return s_instance;
             }
 
+            if (!RpgLazyEffectHost.CanCreate)
+            {
+                return null;
+            }
+
             var host = new GameObject("RpgLiveCombatAmberAnvilSlamOverhaul");
             DontDestroyOnLoad(host);
             s_instance = host.AddComponent<RpgLiveCombatAmberAnvilSlamOverhaul>();
@@ -78,7 +83,11 @@ namespace Rpg.Runtime
 
         public static void TriggerGlobal(Vector3 worldOrigin, float durationSeconds = DefaultDurationSeconds)
         {
-            EnsureLiveInstance().TriggerAnvilSlam(worldOrigin, durationSeconds);
+            var instance = EnsureLiveInstance();
+            if (instance != null)
+            {
+                instance.TriggerAnvilSlam(worldOrigin, durationSeconds);
+            }
         }
 
         private void Awake()

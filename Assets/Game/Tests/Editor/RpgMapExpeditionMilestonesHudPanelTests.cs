@@ -70,14 +70,14 @@ namespace Rpg.Tests.Editor
                         Canvas.ForceUpdateCanvases();
                         Assert.GreaterOrEqual(label.rectTransform.rect.width + 1f, label.preferredWidth);
                         Assert.GreaterOrEqual(label.rectTransform.rect.height + 1f, label.preferredHeight);
-                        EchoWellSmokeHost.CaptureStoryCanvas(canvas, "map-milestones-filter-" + spec.MapId + "-unclaimed-zh");
+                        RpgFrameCapture.CaptureStoryCanvas(canvas, "map-milestones-filter-" + spec.MapId + "-unclaimed-zh");
                         filter.onClick.Invoke();
                         Assert.IsFalse(panel.UnclaimedOnly);
                         Assert.AreEqual(8, panel.DisplayedMilestoneRowCount);
                         Assert.AreEqual("显示：全部", label.text);
                         Assert.AreEqual(paidWrites, writes);
                         Assert.AreEqual(initialSilver + 300, supply.SaltSilverBalance);
-                        EchoWellSmokeHost.CaptureStoryCanvas(canvas, "map-milestones-filter-" + spec.MapId + "-all-zh");
+                        RpgFrameCapture.CaptureStoryCanvas(canvas, "map-milestones-filter-" + spec.MapId + "-all-zh");
                         boot.Dispose();
                         filter.onClick.Invoke();
                         Assert.IsFalse(panel.UnclaimedOnly);
