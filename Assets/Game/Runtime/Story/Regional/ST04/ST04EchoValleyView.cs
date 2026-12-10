@@ -18,7 +18,6 @@ namespace Rpg.Runtime
         private readonly Text body;
         private readonly Button[] buttons = new Button[3];
         private readonly Text[] labels = new Text[3];
-        private readonly Font latinFont;
         private readonly ST04EchoValleySession session;
         private readonly IST04EchoValleyWorldEvidence world;
         private readonly Func<ST04RoadResolution, bool> canChooseRoad;
@@ -46,7 +45,6 @@ namespace Rpg.Runtime
             this.onRoadChoice = onRoadChoice ??
                 throw new ArgumentNullException(nameof(onRoadChoice));
 
-            latinFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             canvasObject = new GameObject("ST04 Echo Valley canvas",
                 typeof(RectTransform), typeof(Canvas));
             canvasObject.transform.SetParent(parent, false);
@@ -139,7 +137,7 @@ namespace Rpg.Runtime
             if (disposed) return;
             if (CanvasDestroyed()) { Dispose(); return; }
             bool zh = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
-            Font font = RpgUiLocalization.PresentationFont(latinFont);
+            Font font = RpgUiLocalization.ResolveUiTextFont();
             heading.font = body.font = font;
             for (int i = 0; i < labels.Length; i++)
             {

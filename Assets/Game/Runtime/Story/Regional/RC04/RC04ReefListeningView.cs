@@ -23,7 +23,6 @@ namespace Rpg.Runtime
         private readonly Text fastEchoLabel;
         private readonly Button approachButton;
         private readonly Text approachLabel;
-        private readonly Font latinFont;
         private Func<RC04DingYueReefSession, bool> onApproachRequested;
         private bool lastPickedMimic;
         private bool requesting;
@@ -52,7 +51,6 @@ namespace Rpg.Runtime
             this.onApproachRequested = onApproachRequested ??
                 throw new ArgumentNullException(nameof(onApproachRequested));
 
-            latinFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             canvasObject = new GameObject("RC04 reef listening canvas",
                 typeof(RectTransform), typeof(Canvas));
             canvasObject.transform.SetParent(parent, false);
@@ -139,7 +137,7 @@ namespace Rpg.Runtime
         private void RefreshContent()
         {
             bool zh = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
-            Font font = RpgUiLocalization.PresentationFont(latinFont);
+            Font font = RpgUiLocalization.ResolveUiTextFont();
             heading.font = body.font = slowEchoLabel.font =
                 fastEchoLabel.font = approachLabel.font = font;
             slowEchoButton.gameObject.SetActive(false);
