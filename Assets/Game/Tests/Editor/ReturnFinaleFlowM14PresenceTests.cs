@@ -149,6 +149,7 @@ namespace Rpg.Tests.Editor
                     view.SettleAyuanSafeButton.onClick.Invoke();
                     Assert.That(finale.ActiveM14Host.IsCompleted, Is.True);
                     Assert.That(M14FinalPassageFacts.TryRead(read, out M14FinalPassageRecord? saved), Is.True);
+                    Assert.That(saved.HasValue, Is.True);
                     Assert.That(saved.Value.YiLeiPresentWithAuthority, Is.False);
                     Assert.That(saved.Value.LuJunPresentAtPass, Is.False);
                 }
@@ -209,22 +210,27 @@ namespace Rpg.Tests.Editor
                     yiLeiAtPass = false;
                     view.SettleAyuanSafeButton.onClick.Invoke();
                     Assert.That(finale.ActiveM14Host.IsCompleted, Is.False);
-                    Assert.That(M14FinalPassageFacts.TryRead(read, out _), Is.False);
+                    Assert.That(M14FinalPassageFacts.TryRead(read, out M14FinalPassageRecord? blockedByYiLei), Is.True);
+                    Assert.That(blockedByYiLei.HasValue, Is.False);
                     Assert.That(M14FinalPassageFacts.HasAnyPersistedFacts(read), Is.False);
                     Assert.That(finale.ActiveM14Host.ActiveView, Is.SameAs(view));
 
                     yiLeiAtPass = true;
                     luJunAtPass = false;
+                    view.Pager.FinishAll();
                     view.SettleAyuanSafeButton.onClick.Invoke();
                     Assert.That(finale.ActiveM14Host.IsCompleted, Is.False);
-                    Assert.That(M14FinalPassageFacts.TryRead(read, out _), Is.False);
+                    Assert.That(M14FinalPassageFacts.TryRead(read, out M14FinalPassageRecord? blockedByLuJun), Is.True);
+                    Assert.That(blockedByLuJun.HasValue, Is.False);
                     Assert.That(M14FinalPassageFacts.HasAnyPersistedFacts(read), Is.False);
 
                     // Once live proofs match the opened witness snapshot again, settlement succeeds.
                     luJunAtPass = true;
+                    view.Pager.FinishAll();
                     view.SettleAyuanSafeButton.onClick.Invoke();
                     Assert.That(finale.ActiveM14Host.IsCompleted, Is.True);
                     Assert.That(M14FinalPassageFacts.TryRead(read, out M14FinalPassageRecord? saved), Is.True);
+                    Assert.That(saved.HasValue, Is.True);
                     Assert.That(saved.Value.YiLeiPresentWithAuthority, Is.True);
                     Assert.That(saved.Value.LuJunPresentAtPass, Is.True);
                 }
