@@ -8,8 +8,9 @@ using Rpg.Runtime;
 namespace Rpg.Tests.Editor
 {
     // Echo Well trial isolation: mainline story, map and title tests capture
-    // GameView evidence through RpgFrameCapture, not the trial's smoke host,
-    // so the trial (and its host) can be removed without touching them.
+    // GameView evidence through RpgFrameCapture and probe the title overlay
+    // through RpgTitleOverlayProbes, not the trial's smoke host, so the trial
+    // (and its host) can be removed without touching them.
     public sealed class RpgFrameCaptureIsolationTests
     {
         private const string TestSources = "Assets/Game/Tests";
@@ -58,6 +59,46 @@ namespace Rpg.Tests.Editor
             }
             Assert.That(typeof(EchoWellSmokeHost).GetMethod("Capture", BindingFlags.Public | BindingFlags.Static),
                 Is.Not.Null, "The trial-specific capture stays on the Echo Well smoke host.");
+        }
+
+        [Test]
+        public void OnlyEchoWellTrialTestsProbeTheTitleThroughTheTrialSmokeHost()
+        {
+            string[] files = Directory.GetFiles(TestSources, "*.cs", SearchOption.AllDirectories);
+            Assert.That(files.Any(file => Path.GetFileName(file) == "RpgTitleOverlayProbes.cs"), Is.True,
+                "The shared title overlay probes must live with the test sources.");
+
+            // Built by concatenation so this file never matches its own scan.
+            var hostProbe = new Regex(@"\b" + "EchoWellSmokeHost" + @"\s*\.\s*(" +
+                "RequireTitleExplorationEffectsDormant" + "|" + "WorldRenderersOverTitleButtons" + @")\b");
+            string[] offenders = files
+                .Where(file => !Path.GetFileName(file).StartsWith(TrialTestPrefix, System.StringComparison.Ordinal))
+                .Where(file => hostProbe.IsMatch(StripComments(File.ReadAllText(file))))
+                .Select(file => file.Replace('\\', '/'))
+                .ToArray();
+            Assert.That(offenders, Is.Empty,
+                "Probe the title overlay through RpgTitleOverlayProbes, not the Echo Well trial host: " +
+                string.Join(", ", offenders));
+        }
+
+        [Test]
+        public void TrialSmokeHostKeepsOnlyObsoleteTitleProbeForwarders()
+        {
+            const BindingFlags statics = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static;
+            foreach (string member in new[] { "WorldRenderersOverOverlayButtons", "DescribeRenderer" })
+                Assert.That(typeof(EchoWellSmokeHost).GetMember(member, statics), Is.Empty,
+                    $"EchoWellSmokeHost.{member} moved to RpgTitleOverlayProbes.");
+            foreach (string member in new[]
+                     {
+                         "RequireTitleExplorationEffectsDormant", "WorldRenderersOverTitleButtons",
+                         "WorldRenderersOverOverlayButtons",
+                     })
+                Assert.That(typeof(RpgTitleOverlayProbes).GetMember(member, statics), Is.Not.Empty,
+                    $"RpgTitleOverlayProbes.{member} is the shared title probe entry point.");
+            foreach (string member in new[] { "RequireTitleExplorationEffectsDormant", "WorldRenderersOverTitleButtons" })
+                Assert.That(typeof(EchoWellSmokeHost).GetMember(member, statics)
+                        .All(m => m.IsDefined(typeof(System.ObsoleteAttribute), false)), Is.True,
+                    $"EchoWellSmokeHost.{member} may only be an obsolete compatibility forwarder.");
         }
 
         private static string StripComments(string source)

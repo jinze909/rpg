@@ -358,29 +358,7 @@ namespace Rpg.Runtime
                 return true;
             }
 
-            foreach (OrkRoleEncounter roleEncounter in UnityEngine.Object.FindObjectsByType<OrkRoleEncounter>())
-            {
-                if (roleEncounter != null && roleEncounter.isActiveAndEnabled && roleEncounter.IsActive)
-                {
-                    return true;
-                }
-            }
-
-            foreach (WhitewaterDefenseEncounter defenseEncounter in UnityEngine.Object.FindObjectsByType<WhitewaterDefenseEncounter>())
-            {
-                if (defenseEncounter == null || !defenseEncounter.isActiveAndEnabled || !defenseEncounter.IsActive)
-                {
-                    continue;
-                }
-
-                OrkPartyBridge party = defenseEncounter.GetComponent<OrkPartyBridge>();
-                if (party != null && party.BattleInProgress)
-                {
-                    return true;
-                }
-            }
-
-            return false;
+            return RpgBattleActivity.AnyBattleInProgress();
         }
 
         private void EnsureVisuals()
