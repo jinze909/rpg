@@ -27,6 +27,8 @@ namespace Rpg.Runtime
         {
             public GameObject Root;
             public SpriteRenderer BadgeRenderer;
+            public Material DefaultBadgeMaterial;
+            public float BadgeOffsetWorldX;
             public SpriteRenderer ThreatRingRenderer;
             public Vector3 EnemyWorldPos;
             public Color BaseTint;
@@ -155,11 +157,14 @@ namespace Rpg.Runtime
             RpgTelegraphThreatKind kind = RpgTelegraphThreatKind.LungeStrike,
             float durationSeconds = DefaultTelegraphDurationSeconds,
             int sortingLayerId = 0,
-            int sortingOrder = 16)
+            int sortingOrder = 16,
+            Material badgeMaterial = null,
+            float badgeOffsetWorldX = 0f)
         {
             var instance = Instance;
             return instance != null &&
-                instance.SpawnTelegraph(enemyWorldPos, kind, durationSeconds, sortingLayerId, sortingOrder);
+                instance.SpawnTelegraph(enemyWorldPos, kind, durationSeconds, sortingLayerId,
+                    sortingOrder, badgeMaterial, badgeOffsetWorldX);
         }
 
         public bool SpawnTelegraph(
@@ -167,7 +172,9 @@ namespace Rpg.Runtime
             RpgTelegraphThreatKind kind = RpgTelegraphThreatKind.LungeStrike,
             float durationSeconds = DefaultTelegraphDurationSeconds,
             int sortingLayerId = 0,
-            int sortingOrder = 16)
+            int sortingOrder = 16,
+            Material badgeMaterial = null,
+            float badgeOffsetWorldX = 0f)
         {
             TelegraphSlot slot = AcquireSlot();
             if (slot == null)
@@ -177,6 +184,10 @@ namespace Rpg.Runtime
                 Mathf.Round(enemyWorldPos.x * 16f) / 16f,
                 Mathf.Round(enemyWorldPos.y * 16f) / 16f,
                 enemyWorldPos.z);
+            // Reset on every acquisition so ordinary warnings keep their
+            // centered badge, even when a Whitewater slot is reused.
+            slot.BadgeOffsetWorldX = float.IsNaN(badgeOffsetWorldX) || float.IsInfinity(badgeOffsetWorldX)
+                ? 0f : Mathf.Round(Mathf.Clamp(badgeOffsetWorldX, -2f, 2f) * 16f) / 16f;
             slot.BaseTint = GetTintForKind(kind);
             slot.Elapsed = 0f;
             slot.Duration = Mathf.Max(0.25f, durationSeconds);
@@ -185,6 +196,7 @@ namespace Rpg.Runtime
             slot.Root.SetActive(true);
             slot.BadgeRenderer.sortingLayerID = sortingLayerId;
             slot.BadgeRenderer.sortingOrder = sortingOrder + 1;
+            slot.BadgeRenderer.sharedMaterial = badgeMaterial != null ? badgeMaterial : slot.DefaultBadgeMaterial;
             slot.ThreatRingRenderer.sortingLayerID = sortingLayerId;
             slot.ThreatRingRenderer.sortingOrder = sortingOrder;
 
@@ -292,6 +304,7 @@ namespace Rpg.Runtime
             {
                 Root = root,
                 BadgeRenderer = badgeSr,
+                DefaultBadgeMaterial = badgeSr.sharedMaterial,
                 ThreatRingRenderer = ringSr,
                 Active = false,
             };
@@ -303,7 +316,7 @@ namespace Rpg.Runtime
             float bounceY = Mathf.Round(Mathf.Abs(Mathf.Sin(t * Mathf.PI * 4f)) * 0.14f * 16f) / 16f;
 
             slot.BadgeRenderer.transform.position = new Vector3(
-                slot.EnemyWorldPos.x,
+                slot.EnemyWorldPos.x + slot.BadgeOffsetWorldX,
                 slot.EnemyWorldPos.y + OverheadOffsetY + bounceY,
                 slot.EnemyWorldPos.z);
 
