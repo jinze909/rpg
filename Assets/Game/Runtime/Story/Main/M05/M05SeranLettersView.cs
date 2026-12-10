@@ -112,6 +112,24 @@ namespace Rpg.Runtime
             if (float.IsNaN(aspect) || float.IsInfinity(aspect) || aspect <= 0f)
                 return;
             RpgUiTheme.ApplyViewportAspectScale(authored, aspect);
+            bool narrow = aspect <= 0.60f;
+            // Only enlarge the active decision rows. The same story and pager
+            // own visibility and choice order, with no new submit handlers.
+            LayoutLetterAction(takeButton, takeLabel, 780f, narrow ? -121f : -139f, narrow);
+            LayoutLetterAction(leaveButton, leaveLabel, 780f, narrow ? -213f : -192f, narrow);
+            LayoutLetterAction(readPacketButton, readPacketLabel, narrow ? 780f : 580f,
+                narrow ? -121f : -155f, narrow);
+            LayoutLetterAction(continueButton, continueLabel, narrow ? 780f : 580f,
+                narrow ? -213f : -210f, narrow);
+        }
+
+        private static void LayoutLetterAction(Button button, Text label, float width, float y, bool narrow)
+        {
+            var rect = (RectTransform)button.transform;
+            rect.anchoredPosition = new Vector2(0f, y);
+            rect.sizeDelta = new Vector2(width, narrow ? 84f : 45f);
+            label.resizeTextMinSize = narrow ? 24 : 10;
+            label.resizeTextMaxSize = narrow ? 29 : 18;
         }
 
         public void Refresh()
