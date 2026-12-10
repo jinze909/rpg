@@ -180,6 +180,8 @@
 
 ## FX-LAZY-001 · 退出时不创建特效的检查没有自动化证据（2026-12-10）
 
-- 类型与状态。测试缺口，未补。
+- 类型与状态。测试缺口，候选 `codex/pending/fx-lazy-quitting-test` 已补测试，待同 SHA Unity CI。
 - 问题。34 个特效公开创建入口已统一检查 `RpgLazyEffectHost.CanCreate`。EditMode 测试 `GlobalHostEntryPointsCreateNothingOutsidePlayMode` 只能覆盖"非运行状态"那一半；"正在退出"那一半（`s_quitting`）只靠读代码确认，21 个原本已查 `isPlaying` 的入口在旧代码上同样能通过该测试。
-- 下一行动。加一个 Play Mode 测试：通过反射置 `s_quitting = true`，调用同一批入口，确认没有新建根对象，最后复位。
+- 补法。Play Mode 测试 `GlobalHostEntryPointsCreateNothingWhileQuittingInPlayMode` 在空场景进入 Play Mode，反射置 `s_quitting = true`（字段改名会直接失败），调用与 EditMode 测试同一批入口（共用扫描方法），确认没有新建根对象，`finally` 复位；随后以 `RpgLiveCombatAmberAnvilSlamOverhaul.EnsureLiveInstance` 做对照，确认未退出时确实会建宿主；同时在退出状态下读取全部懒加载特效的 `Instance`，确认同样不建宿主。
+- 常驻特效。6 个常驻特效（如 `RpgLiveLootPickupCoinSparkleOverhaul`）的 `EnsureRuntimeInstance` 原来只查 `isPlaying`，退出时宿主若已被销毁会重建；本候选在已有实例检查之后加了 `CanCreate` 判断，已有宿主照常返回，退出时不再新建。这 6 处新判断没有测试走到（Play Mode 下宿主已存在），只靠读代码确认。
+- 下一行动。实现：无。验证：候选同 SHA CI 通过后核对该测试结果，再关闭本条。
