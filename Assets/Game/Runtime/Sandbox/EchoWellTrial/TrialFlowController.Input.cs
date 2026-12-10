@@ -122,6 +122,10 @@ namespace Rpg.Runtime
                         // A stale battle owner can reject engagement even while
                         // the gate is spatially in reach.
                         view.AnimatePlayerAction();
+                        // Explicit opt-in: only this trial's own accepted ORK
+                        // encounter receives the Echo Well lock-break HUD and
+                        // clash VFX. Cleared on win, reset, retreat and unload.
+                        EchoWellBattlePresentationScope.Register(orkParty);
                         combatStartedInThisScene = true;
                         variables.Set(RescueApproachKey, 2);
                         variables.Set(DirectCombatStartedKey, 1);
@@ -171,6 +175,8 @@ namespace Rpg.Runtime
 
         protected void OnDestroy()
         {
+            // The trial's opt-in never leaks into the next scene.
+            EchoWellBattlePresentationScope.Clear(orkParty);
             if (mechanisms != null)
             {
                 mechanisms.SignalChanged -= OnMechanismSignalChanged;

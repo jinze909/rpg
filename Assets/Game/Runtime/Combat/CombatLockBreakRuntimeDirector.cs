@@ -5,10 +5,13 @@ using UnityEngine.SceneManagement;
 namespace Rpg.Runtime
 {
     /// <summary>
-    /// Live runtime director strictly subordinate to ORK 3 that automatically
-    /// attaches CombatLockBreakHudView and OrkCombatLockBreakAdapter during
-    /// active EchoWell acoustic ORK battles, then disposes them cleanly when
-    /// battle ends. Whitewater (S00) battles never get this HUD: the
+    /// Live runtime director strictly subordinate to ORK 3 that attaches
+    /// CombatLockBreakHudView and OrkCombatLockBreakAdapter only during the
+    /// ORK battle of the party the Echo Well trial explicitly registered in
+    /// <see cref="EchoWellBattlePresentationScope"/>, then disposes them
+    /// cleanly when that battle ends. Nothing is inferred from roster size or
+    /// enemy names: any other ORK battle stays <see cref="BattleContextMode.Generic"/>
+    /// and gets no HUD. Whitewater (S00) battles never get this HUD: the
     /// bridgehead runs on the S00 tutorial rules and its own HUD.
     /// Owns zero HP, damage, turn, or defeat authority and never adds
     /// a GraphicRaycaster or intercepts UGUI input.
@@ -19,10 +22,10 @@ namespace Rpg.Runtime
 
         private CombatLockBreakHudView hudView;
         private OrkCombatLockBreakAdapter adapter;
-        private BattleContextMode activeMode;
+        private BattleContextMode activeMode = BattleContextMode.Generic;
         private bool battleAttached;
-        // Set when the current battle was refused (not Echo Well), so the mode
-        // is inferred once per battle rather than every frame.
+        // Set when the registered battle was refused (e.g. a Whitewater scene),
+        // so the mode is resolved once per battle rather than every frame.
         private bool battleRefused;
         private float lastAspect = -1f;
 
@@ -42,12 +45,20 @@ namespace Rpg.Runtime
             instance = go.AddComponent<CombatLockBreakRuntimeDirector>();
         }
 
+        /// <summary>
+        /// Classifies an ORK battle for presentation. Echo Well behaviour is
+        /// explicit opt-in: <paramref name="echoWellTrialRegistered"/> must
+        /// come from <see cref="EchoWellBattlePresentationScope"/> for the
+        /// battle's own party. Ally count and enemy names never promote a
+        /// battle to <see cref="BattleContextMode.EchoWellParty"/>; an
+        /// unregistered non-Whitewater battle is <see cref="BattleContextMode.Generic"/>.
+        /// </summary>
         public static BattleContextMode InferBattleModeFromSnapshots(
-            OrkPartyBridge.BattleUnitSnapshot[] snapshots, string activeSceneName = null)
+            OrkPartyBridge.BattleUnitSnapshot[] snapshots, string activeSceneName = null,
+            bool echoWellTrialRegistered = false)
         {
             int allyCount = 0;
             bool enemyLooksLikeWhitewater = false;
-            bool enemyLooksLikeBeast = false;
 
             if (snapshots != null)
             {
@@ -61,12 +72,7 @@ namespace Rpg.Runtime
                     }
 
                     string name = unit.Name ?? string.Empty;
-                    if (name.IndexOf("beast", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                        name.IndexOf("借声", StringComparison.Ordinal) >= 0)
-                    {
-                        enemyLooksLikeBeast = true;
-                    }
-                    else if (name.IndexOf("spear", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                    if (name.IndexOf("spear", StringComparison.OrdinalIgnoreCase) >= 0 ||
                         name.IndexOf("sapper", StringComparison.OrdinalIgnoreCase) >= 0 ||
                         name.IndexOf("矛", StringComparison.Ordinal) >= 0 ||
                         name.IndexOf("工兵", StringComparison.Ordinal) >= 0)
@@ -80,15 +86,21 @@ namespace Rpg.Runtime
                 (activeSceneName.IndexOf("whitewater", StringComparison.OrdinalIgnoreCase) >= 0 ||
                  activeSceneName.IndexOf("s00", StringComparison.OrdinalIgnoreCase) >= 0);
 
-            if (enemyLooksLikeBeast)
-                return BattleContextMode.EchoWellParty;
             if (enemyLooksLikeWhitewater || sceneLooksLikeWhitewater)
                 return BattleClashVfxDirector.DetectContext(whitewaterActive: true, allyCount: allyCount);
-
-            return allyCount <= 1
-                ? BattleContextMode.WhitewaterSolo
-                : BattleContextMode.EchoWellParty;
+            return BattleClashVfxDirector.DetectContext(whitewaterActive: false, allyCount: allyCount,
+                echoWellTrialRegistered: echoWellTrialRegistered);
         }
+
+        /// <summary>
+        /// Resolves the presentation mode for <paramref name="party"/>'s
+        /// battle, reading the explicit Echo Well registration for that
+        /// exact party only.
+        /// </summary>
+        public static BattleContextMode ResolveBattleMode(OrkPartyBridge party,
+            OrkPartyBridge.BattleUnitSnapshot[] snapshots, string activeSceneName = null) =>
+            InferBattleModeFromSnapshots(snapshots, activeSceneName,
+                EchoWellBattlePresentationScope.IsRegisteredFor(party));
 
         /// <summary>
         /// Attaches the EchoWell lock-break HUD. Returns false and attaches
@@ -165,38 +177,72 @@ namespace Rpg.Runtime
             instance = this;
         }
 
-        private void LateUpdate()
+        /// <summary>
+        /// One presentation frame for <paramref name="party"/>'s ORK battle.
+        /// Attaches the Echo Well HUD only while that party's battle is active
+        /// and the party is the explicitly registered Echo Well trial owner;
+        /// otherwise detaches and reports <see cref="BattleContextMode.Generic"/>.
+        /// Returns true when the Echo Well HUD is live after this frame.
+        /// </summary>
+        public bool ObserveBattleFrame(OrkPartyBridge party, bool battleActive,
+            OrkPartyBridge.BattleUnitSnapshot[] snapshots, string activeSceneName)
         {
-            OrkPartyBridge party = FindFirstObjectByType<OrkPartyBridge>();
-            bool active = party != null && party.BattleInProgress && party.RoleEncounter == null &&
-                !WhitewaterDefenseEncounter.OwnsBattlePresentation(party);
-            if (!active)
+            if (party == null || !battleActive ||
+                !EchoWellBattlePresentationScope.IsRegisteredFor(party))
             {
-                battleRefused = false;
-                if (battleAttached || hudView != null || adapter != null)
-                    DetachBattle();
-                return;
+                ResetToNeutral();
+                return false;
             }
             if (battleRefused)
-                return;
+                return false;
 
-            OrkPartyBridge.BattleUnitSnapshot[] snapshots = party.CaptureBattleSnapshots();
             if (battleAttached && !HasLiveBattleUi())
                 DetachBattle();
             if (!battleAttached)
             {
-                string sceneName = SceneManager.GetActiveScene().name;
-                BattleContextMode mode = InferBattleModeFromSnapshots(snapshots, sceneName);
+                BattleContextMode mode = ResolveBattleMode(party, snapshots, activeSceneName);
                 if (!AttachForBattle(mode))
                 {
                     battleRefused = true;
-                    return;
+                    return false;
                 }
             }
 
             SyncViewportAspect();
-            if (HasLiveBattleUi())
-                adapter.ObserveOrkSnapshots(snapshots);
+            if (!HasLiveBattleUi())
+                return false;
+            adapter.ObserveOrkSnapshots(snapshots);
+            return true;
+        }
+
+        private void ResetToNeutral()
+        {
+            battleRefused = false;
+            activeMode = BattleContextMode.Generic;
+            if (battleAttached || hudView != null || adapter != null)
+                DetachBattle();
+        }
+
+        private void LateUpdate()
+        {
+            // Only the explicitly registered Echo Well trial party is ever
+            // observed: no per-frame scene-wide scan when nothing opted in.
+            OrkPartyBridge party = EchoWellBattlePresentationScope.Owner;
+            if (party == null)
+            {
+                if (battleRefused || battleAttached || hudView != null || adapter != null ||
+                    activeMode != BattleContextMode.Generic)
+                    ResetToNeutral();
+                return;
+            }
+
+            bool active = party.BattleInProgress && party.RoleEncounter == null &&
+                !WhitewaterDefenseEncounter.OwnsBattlePresentation(party);
+            if (active && battleRefused)
+                return;
+            ObserveBattleFrame(party, active,
+                active ? party.CaptureBattleSnapshots() : null,
+                active ? SceneManager.GetActiveScene().name : null);
         }
 
         private void SyncViewportAspect()
