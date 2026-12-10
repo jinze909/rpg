@@ -182,6 +182,21 @@ namespace Rpg.Tests.Editor
                         initialMapId: spec.MapId, overrideTileSlices: new Sprite[] { null }))
                     using (var overlay = new RpgMapStatusOverlayHud(root.transform))
                     {
+                        var facade = boot.Driver.Facade;
+                        var atmosphere = facade.Atmosphere;
+                        atmosphere.SetWeather(spec.MapId, RpgMapWeatherKind.GaleStorm);
+                        var snapshot = atmosphere.GetSnapshot(spec.MapId);
+                        Assert.AreEqual(RpgMapWeatherKind.GaleStorm, snapshot.Weather);
+                        string zhAtmosphere = snapshot.FormattedClock + " " + snapshot.PhaseDisplayName +
+                                              " · " + snapshot.WeatherDisplayName;
+                        string expectedEnglishWeather = spec.MapId switch
+                        {
+                            RpgWorldMapId.EchoWell => "Valley gale",
+                            RpgWorldMapId.RedSaltHarbor => "Salt-tide gale",
+                            RpgWorldMapId.WhitewaterCrossing => "River gale",
+                            RpgWorldMapId.MineCamp => "Mine sandstorm",
+                            _ => throw new System.ArgumentOutOfRangeException(nameof(spec.MapId))
+                        };
                         Assert.IsTrue(overlay.SyncFromDriver(boot.Driver), spec.MapId.ToString());
                         var overlayRoot = root.transform.Find("MapStatusOverlayHud");
                         var canvas = overlayRoot.GetComponent<Canvas>();
@@ -198,18 +213,15 @@ namespace Rpg.Tests.Editor
                             Assert.IsTrue(expectedFont.HasCharacter(glyph), "Missing glyph: " + glyph);
                         foreach (Graphic graphic in overlayRoot.GetComponentsInChildren<Graphic>(true))
                             Assert.IsFalse(graphic.raycastTarget, graphic.name);
-                        var facade = boot.Driver.Facade;
-                        string zhAtmosphere = facade.ReadEnvironmentCaption(true);
-                        string enAtmosphere = facade.ReadEnvironmentCaption(false);
-                        Assert.AreNotEqual(zhAtmosphere, enAtmosphere, spec.MapId.ToString());
                         StringAssert.Contains(zhAtmosphere, overlay.EnvironmentReadout);
-                        StringAssert.DoesNotContain(enAtmosphere, overlay.EnvironmentReadout);
+                        StringAssert.DoesNotContain(" · " + expectedEnglishWeather, overlay.EnvironmentReadout);
                         Canvas.ForceUpdateCanvases();
                         EchoWellSmokeHost.CaptureStoryCanvas(canvas, "map-status-overlay-chinese-" + spec.MapId);
 
                         RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                         Assert.IsTrue(overlay.SyncFromDriver(boot.Driver));
-                        StringAssert.Contains(enAtmosphere, overlay.EnvironmentReadout);
+                        StringAssert.Contains(snapshot.FormattedClock + " ", overlay.EnvironmentReadout);
+                        StringAssert.Contains(" · " + expectedEnglishWeather, overlay.EnvironmentReadout);
                         StringAssert.DoesNotContain(zhAtmosphere, overlay.EnvironmentReadout);
                         StringAssert.Contains("Salt-Silver", overlay.WaypointAndEconomyReadout);
                         StringAssert.Contains("Explored", overlay.WaypointAndEconomyReadout);
