@@ -897,6 +897,8 @@ namespace Rpg.Tests.Editor
             trial.ApplyInput(Vector2.zero, false, false, false, false, true);
             Assert.That(trial.DirectCombatStarted, Is.True,
                 "The existing gate interaction must start the direct ORK rescue route.");
+            Assert.That(EchoWellBattlePresentationScope.IsRegisteredFor(party), Is.True,
+                "The trial's own accepted gate encounter explicitly opts in to Echo Well presentation.");
             Assert.That(ORK.Game.PlayerHandler.ActiveGroup, Is.SameAs(playerGroup));
             Assert.That(ORK.Game.ActiveGroup.Leader, Is.SameAs(party.Members[0]));
 
@@ -1651,6 +1653,8 @@ namespace Rpg.Tests.Editor
                 Is.LessThanOrEqualTo(0.98f));
             Assert.That(trial.DirectCombatComplete, Is.True,
                 "Rescue must retain the real ORK combat route's victory.");
+            Assert.That(EchoWellBattlePresentationScope.IsRegistered, Is.False,
+                "Winning the trial battle must release its Echo Well presentation registration.");
             escortDeadline = Time.realtimeSinceStartup + 10f;
             while (!trial.FalseMarkerCleared && Time.realtimeSinceStartup < escortDeadline)
                 yield return null;
@@ -1706,9 +1710,13 @@ namespace Rpg.Tests.Editor
             var retreat = GameObject.Find("EchoWell Back button")?.GetComponent<Button>();
             Assert.That(retreat, Is.Not.Null);
             Assert.That(retreat.gameObject.activeInHierarchy, Is.True);
+            Assert.That(EchoWellBattlePresentationScope.IsRegisteredFor(party), Is.True,
+                "A replayed trial battle opts in to Echo Well presentation again.");
             retreat.onClick.Invoke(); // The actual player's UGUI action.
             Assert.That(trial.DirectCombatStarted, Is.False,
                 "Scene withdrawal must clear Makinom's in-progress combat flag.");
+            Assert.That(EchoWellBattlePresentationScope.IsRegistered, Is.False,
+                "Withdrawing from the trial battle must end its Echo Well presentation opt-in.");
             float returnDeadline = Time.realtimeSinceStartup + 8f;
             while (SceneManager.GetActiveScene().name != RpgTitleEntrance.BootstrapSceneName &&
                    Time.realtimeSinceStartup < returnDeadline)
@@ -1717,6 +1725,8 @@ namespace Rpg.Tests.Editor
                 Is.EqualTo(RpgTitleEntrance.BootstrapSceneName));
             Assert.That(ORK.Game.Combatants.GetInBattle(), Is.Empty,
                 "Leaving during a live fight must not strand any ORK battle participants.");
+            Assert.That(EchoWellBattlePresentationScope.IsRegistered, Is.False,
+                "The Echo Well opt-in must not leak into the next scene.");
 
             // Next-stage progress handoff: the rescue reward must survive a
             // scene retry, a second ORK battle and an actual Bootstrap return.

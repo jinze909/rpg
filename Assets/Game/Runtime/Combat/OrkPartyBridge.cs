@@ -877,6 +877,9 @@ namespace Rpg.Runtime
 
         public void ResetEncounter()
         {
+            // A reset/retry/retreat/failed encounter ends any Echo Well
+            // presentation opt-in this party held (owner-scoped no-op otherwise).
+            EchoWellBattlePresentationScope.Clear(this);
             if (ORK.Initialized && battleStarted)
             {
                 // CombatantHandler.EndBattle() only detaches participants; ORK's
@@ -1277,6 +1280,7 @@ namespace Rpg.Runtime
 
         private void OnDestroy()
         {
+            EchoWellBattlePresentationScope.Clear(this);
             if (registrationWatch != null)
             {
                 StopCoroutine(registrationWatch);
