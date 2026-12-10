@@ -46,41 +46,53 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
-        public void ResolveChoosingEnemyIndex_FindsNonFirstChoosingEnemyAndHandlesNullOrIdle()
+        public void ResolveActingEnemyIndex_ReturnsNegativeOneForNullOrIdleParty()
         {
-            Assert.That(RpgBattleTurnIndicatorDirector.ResolveChoosingEnemyIndex((bool[])null), Is.EqualTo(-1));
-            Assert.That(RpgBattleTurnIndicatorDirector.ResolveChoosingEnemyIndex(new bool[0]), Is.EqualTo(-1));
-            Assert.That(RpgBattleTurnIndicatorDirector.ResolveChoosingEnemyIndex(new[] { false, false, false }), Is.EqualTo(-1));
-            Assert.That(RpgBattleTurnIndicatorDirector.ResolveChoosingEnemyIndex(new[] { false, true, false }), Is.EqualTo(1));
-            Assert.That(RpgBattleTurnIndicatorDirector.ResolveChoosingEnemyIndex(new[] { false, false, true }), Is.EqualTo(2));
-            Assert.That(RpgBattleTurnIndicatorDirector.ResolveChoosingEnemyIndex(new[] { true, true, false }), Is.EqualTo(0));
-            Assert.That(RpgBattleTurnIndicatorDirector.ResolveChoosingEnemyIndex((OrkPartyBridge)null), Is.EqualTo(-1));
+            Assert.That(RpgBattleTurnIndicatorDirector.ResolveActingEnemyIndex(null), Is.EqualTo(-1));
+            var bridgeHost = new GameObject("IdlePartyBridgeHost");
+            try
+            {
+                var bridge = bridgeHost.AddComponent<OrkPartyBridge>();
+                Assert.That(RpgBattleTurnIndicatorDirector.ResolveActingEnemyIndex(bridge), Is.EqualTo(-1));
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(bridgeHost);
+            }
         }
 
         [Test]
-        public void ResolveEnemyPhaseLabel_IdentifiesIndividualEnemyOnlyInMultiEnemyBattles()
+        public void ApplyObservedPhase_UpdatesMultiEnemyLabelAcrossSamePhaseSlotTransitions()
         {
             Assert.That(RpgBattleTurnIndicatorDirector.ResolveEnemyPhaseLabel(0, 1), Is.Null);
             Assert.That(RpgBattleTurnIndicatorDirector.ResolveEnemyPhaseLabel(-1, 3), Is.Null);
             Assert.That(RpgBattleTurnIndicatorDirector.ResolveEnemyPhaseLabel(3, 3), Is.Null);
 
-            Assert.That(RpgBattleTurnIndicatorDirector.ResolveEnemyPhaseLabel(0, 3), Is.EqualTo("ENEMY 1/3"));
-            Assert.That(RpgBattleTurnIndicatorDirector.ResolveEnemyPhaseLabel(1, 3), Is.EqualTo("ENEMY 2/3"));
-            Assert.That(RpgBattleTurnIndicatorDirector.ResolveEnemyPhaseLabel(2, 3), Is.EqualTo("ENEMY 3/3"));
+            _director.ApplyObservedPhase(BattleTurnPhase.EnemyPhase, 80f,
+                RpgBattleTurnIndicatorDirector.ResolveEnemyPhaseLabel(0, 3));
+            Assert.That(_director.IsIndicatorVisible, Is.True);
+            Assert.That(_director.CurrentPhase, Is.EqualTo(BattleTurnPhase.EnemyPhase));
+            Assert.That(_director.CurrentLabel, Is.EqualTo("ENEMY 1/3"));
 
-            _director.SetPhase(BattleTurnPhase.EnemyPhase,
+            // Transitioning from enemy 1 to enemy 2 within the same EnemyPhase must replace the label.
+            _director.ApplyObservedPhase(BattleTurnPhase.EnemyPhase, 80f,
                 RpgBattleTurnIndicatorDirector.ResolveEnemyPhaseLabel(1, 3));
             Assert.That(_director.CurrentPhase, Is.EqualTo(BattleTurnPhase.EnemyPhase));
             Assert.That(_director.CurrentLabel, Is.EqualTo("ENEMY 2/3"));
 
-            RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
-            Assert.That(RpgBattleTurnIndicatorDirector.ResolveEnemyPhaseLabel(0, 1), Is.Null);
-            Assert.That(RpgBattleTurnIndicatorDirector.ResolveEnemyPhaseLabel(1, 3), Is.EqualTo("敌方行动 · 2/3"));
-            Assert.That(RpgBattleTurnIndicatorDirector.ResolveEnemyPhaseLabel(2, 3), Is.EqualTo("敌方行动 · 3/3"));
+            // Falling back to single-enemy default label within EnemyPhase clears the custom slot text.
+            _director.ApplyObservedPhase(BattleTurnPhase.EnemyPhase, 80f,
+                RpgBattleTurnIndicatorDirector.ResolveEnemyPhaseLabel(0, 1));
+            Assert.That(_director.CurrentLabel, Is.EqualTo("ENEMY PHASE"));
 
-            _director.SetPhase(BattleTurnPhase.EnemyPhase,
+            RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+            _director.ApplyObservedPhase(BattleTurnPhase.EnemyPhase, 80f,
                 RpgBattleTurnIndicatorDirector.ResolveEnemyPhaseLabel(2, 3));
             Assert.That(_director.CurrentLabel, Is.EqualTo("敌方行动 · 3/3"));
+
+            _director.ApplyObservedPhase(BattleTurnPhase.Hidden, 80f, null);
+            Assert.That(_director.IsIndicatorVisible, Is.False);
+            Assert.That(_director.CurrentPhase, Is.EqualTo(BattleTurnPhase.Hidden));
         }
 
         [Test]
