@@ -66,18 +66,7 @@ namespace Rpg.Runtime
             this.session = session ?? throw new ArgumentNullException(nameof(session));
             this.onPlanConfirmed = onPlanConfirmed ?? throw new ArgumentNullException(nameof(onPlanConfirmed));
 
-            canvasObject = new GameObject("M06 pump room reunion canvas",
-                typeof(RectTransform), typeof(Canvas));
-            canvasObject.transform.SetParent(parent, false);
-            var canvas = canvasObject.GetComponent<Canvas>();
-            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-            canvas.sortingOrder = 134;
-            var scaler = canvasObject.AddComponent<CanvasScaler>();
-            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution = new Vector2(
-                RpgUiTheme.ReferenceWidth, RpgUiTheme.ReferenceHeight);
-            RpgUiTheme.FitReferenceArea(scaler);
-            canvasObject.AddComponent<GraphicRaycaster>();
+            canvasObject = RpgUiTheme.CreateScreenCanvas(parent, "M06 pump room reunion canvas", 134).gameObject;
 
             var holder = new GameObject("M06 reunion bottom panel", typeof(RectTransform));
             holder.transform.SetParent(canvasObject.transform, false);

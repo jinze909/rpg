@@ -73,18 +73,7 @@ namespace Rpg.Runtime
             this.singleBeat = singleBeat;
             beat = startBeat;
             artManifest = RpgPixelArtManifest.LoadDefault();
-            canvasObject = new GameObject("M05 harbor walk canvas",
-                typeof(RectTransform), typeof(Canvas));
-            canvasObject.transform.SetParent(parent, false);
-            var canvas = canvasObject.GetComponent<Canvas>();
-            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-            canvas.sortingOrder = 132;
-            var scaler = canvasObject.AddComponent<CanvasScaler>();
-            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution = new Vector2(
-                RpgUiTheme.ReferenceWidth, RpgUiTheme.ReferenceHeight);
-            RpgUiTheme.FitReferenceArea(scaler);
-            canvasObject.AddComponent<GraphicRaycaster>();
+            canvasObject = RpgUiTheme.CreateScreenCanvas(parent, "M05 harbor walk canvas", 132).gameObject;
 
             var holder = new GameObject("M05 harbor bottom dialogue", typeof(RectTransform));
             holder.transform.SetParent(canvasObject.transform, false);

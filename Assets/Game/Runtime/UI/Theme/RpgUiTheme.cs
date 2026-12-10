@@ -31,6 +31,29 @@ namespace Rpg.Runtime
         public static readonly Color DefaultInkColor = CardInkColor;
         public static readonly Color DefaultButtonColor = CardButtonColor;
 
+        /// <summary>
+        /// Create an empty screen-space overlay canvas under <paramref name="parent"/>:
+        /// a RectTransform + Canvas object at the given sorting order, a
+        /// CanvasScaler on the shared 960x540 Expand fit, and a GraphicRaycaster.
+        /// Story views build their own panels on the returned canvas.
+        /// </summary>
+        public static Canvas CreateScreenCanvas(Transform parent, string name, int sortingOrder)
+        {
+            var canvasObject = new GameObject(name,
+                typeof(RectTransform), typeof(Canvas));
+            canvasObject.transform.SetParent(parent, false);
+            var canvas = canvasObject.GetComponent<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            canvas.sortingOrder = sortingOrder;
+
+            var scaler = canvasObject.AddComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(ReferenceWidth, ReferenceHeight);
+            FitReferenceArea(scaler);
+            canvasObject.AddComponent<GraphicRaycaster>();
+            return canvas;
+        }
+
         public static GameObject CreateOverlayCanvas(
             Transform parent,
             string canvasName,
@@ -43,18 +66,8 @@ namespace Rpg.Runtime
             if (string.IsNullOrWhiteSpace(canvasName))
                 throw new ArgumentException("Canvas name is required.", nameof(canvasName));
 
-            var canvasObject = new GameObject(canvasName,
-                typeof(RectTransform), typeof(Canvas));
-            canvasObject.transform.SetParent(parent, false);
-            var canvas = canvasObject.GetComponent<Canvas>();
-            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-            canvas.sortingOrder = sortingOrder;
-
-            var scaler = canvasObject.AddComponent<CanvasScaler>();
-            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution = new Vector2(ReferenceWidth, ReferenceHeight);
-            FitReferenceArea(scaler);
-            canvasObject.AddComponent<GraphicRaycaster>();
+            var canvas = CreateScreenCanvas(parent, canvasName, sortingOrder);
+            var canvasObject = canvas.gameObject;
 
             CreatePanel(canvas.transform, canvasName + " backdrop",
                 new Vector2(ReferenceWidth - 10f, ReferenceHeight - 10f),

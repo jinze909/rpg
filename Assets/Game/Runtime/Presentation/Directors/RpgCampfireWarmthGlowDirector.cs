@@ -133,7 +133,7 @@ namespace Rpg.Runtime
             EnsureVisualsBuilt();
 
             _currentMood = mood;
-            _targetIntensity = Mathf.Clamp(SanitizeFinite(intensity, 1f), 0.1f, 1.25f);
+            _targetIntensity = Mathf.Clamp(RpgPresentationMath.SanitizeFinite(intensity, 1f), 0.1f, 1.25f);
             _isActive = true;
             _isFadingOut = false;
 
@@ -176,7 +176,7 @@ namespace Rpg.Runtime
                 return;
             }
 
-            float dt = Mathf.Clamp(SanitizeFinite(deltaTime, 0f), 0f, 0.25f);
+            float dt = Mathf.Clamp(RpgPresentationMath.SanitizeFinite(deltaTime, 0f), 0f, 0.25f);
             _elapsed += dt;
 
             if (_isActive)
@@ -232,7 +232,7 @@ namespace Rpg.Runtime
 
             if (_canvasRoot != null)
             {
-                DestroySafe(_canvasRoot);
+                RpgPresentationMath.DestroySafe(_canvasRoot);
                 _canvasRoot = null;
                 _canvas = null;
                 _canvasGroup = null;
@@ -244,13 +244,13 @@ namespace Rpg.Runtime
 
             if (_radialWashTexture != null)
             {
-                DestroySafe(_radialWashTexture);
+                RpgPresentationMath.DestroySafe(_radialWashTexture);
                 _radialWashTexture = null;
             }
 
             if (_emberTexture != null)
             {
-                DestroySafe(_emberTexture);
+                RpgPresentationMath.DestroySafe(_emberTexture);
                 _emberTexture = null;
             }
         }
@@ -338,8 +338,8 @@ namespace Rpg.Runtime
 
         private void ApplyMotion(float viewportWidth, float viewportHeight)
         {
-            float safeW = Mathf.Max(160f, SanitizeFinite(viewportWidth, 320f));
-            float safeH = Mathf.Max(120f, SanitizeFinite(viewportHeight, 180f));
+            float safeW = Mathf.Max(160f, RpgPresentationMath.SanitizeFinite(viewportWidth, 320f));
+            float safeH = Mathf.Max(120f, RpgPresentationMath.SanitizeFinite(viewportHeight, 180f));
 
             float flickerWave = (Mathf.Sin(_elapsed * 5.2f) * 0.055f) + (Mathf.Sin(_elapsed * 11.7f) * 0.03f);
             _flickerFactor = Mathf.Clamp(1f + flickerWave, 0.88f, 1.12f);
@@ -445,28 +445,6 @@ namespace Rpg.Runtime
             tex.SetPixels(pixels);
             tex.Apply(false, false);
             return tex;
-        }
-
-        private static float SanitizeFinite(float value, float fallback)
-        {
-            return float.IsNaN(value) || float.IsInfinity(value) ? fallback : value;
-        }
-
-        private static void DestroySafe(UnityEngine.Object obj)
-        {
-            if (obj == null)
-            {
-                return;
-            }
-
-            if (Application.isPlaying)
-            {
-                UnityEngine.Object.Destroy(obj);
-            }
-            else
-            {
-                UnityEngine.Object.DestroyImmediate(obj);
-            }
         }
     }
 }

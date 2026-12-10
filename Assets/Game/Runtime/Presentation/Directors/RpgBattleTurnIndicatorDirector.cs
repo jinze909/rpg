@@ -50,6 +50,8 @@ namespace Rpg.Runtime
         private float _pollTimer;
         private OrkRoleEncounter _observedRoleEncounter;
         private WhitewaterDefenseEncounter _observedWhitewaterEncounter;
+        private S00BridgeheadTutorial _observedWhitewaterTutorial;
+        private int _latchedWhitewaterEnemySlot = -1;
 
         public static RpgBattleTurnIndicatorDirector Instance => _instance;
         public Canvas IndicatorCanvas => _canvas;
@@ -88,6 +90,7 @@ namespace Rpg.Runtime
 
         private void OnDestroy()
         {
+            UnbindWhitewaterTutorial();
             CleanupVisuals();
             if (_instance == this)
             {
@@ -136,18 +139,13 @@ namespace Rpg.Runtime
         {
             _observedRoleEncounter = null;
             _observedWhitewaterEncounter = null;
-            var cinematic = RpgBattleCinematicsOverlayDirector.Instance;
-            if (cinematic != null && cinematic.IsPlayingStinger)
-            {
-                HideIndicator();
-                return;
-            }
 
             foreach (var encounter in UnityEngine.Object.FindObjectsByType<OrkRoleEncounter>())
             {
                 if (!encounter.isActiveAndEnabled || !encounter.IsActive || encounter.Party == null)
                     continue;
 
+                UnbindWhitewaterTutorial();
                 _observedRoleEncounter = encounter;
                 RefreshRolePhase(encounter);
                 return;
@@ -163,11 +161,71 @@ namespace Rpg.Runtime
                 return;
             }
 
+            UnbindWhitewaterTutorial();
             HideIndicator();
+        }
+
+        private void BindWhitewaterTutorial(S00BridgeheadTutorial tutorial)
+        {
+            if (_observedWhitewaterTutorial == tutorial)
+                return;
+
+            UnbindWhitewaterTutorial();
+            _observedWhitewaterTutorial = tutorial;
+            if (_observedWhitewaterTutorial != null)
+            {
+                _observedWhitewaterTutorial.EnemyActed += OnWhitewaterEnemyActed;
+                _observedWhitewaterTutorial.HeroActed += OnWhitewaterHeroActed;
+                _observedWhitewaterTutorial.TurnStarted += OnWhitewaterTurnStarted;
+            }
+        }
+
+        private void UnbindWhitewaterTutorial()
+        {
+            if (_observedWhitewaterTutorial != null)
+            {
+                _observedWhitewaterTutorial.EnemyActed -= OnWhitewaterEnemyActed;
+                _observedWhitewaterTutorial.HeroActed -= OnWhitewaterHeroActed;
+                _observedWhitewaterTutorial.TurnStarted -= OnWhitewaterTurnStarted;
+                _observedWhitewaterTutorial = null;
+            }
+
+            _latchedWhitewaterEnemySlot = -1;
+        }
+
+        private void OnWhitewaterEnemyActed(int enemyIndex, S00TutorialEnemyResolution resolution)
+        {
+            _latchedWhitewaterEnemySlot = enemyIndex;
+            if (_observedWhitewaterEncounter != null && _observedWhitewaterEncounter.isActiveAndEnabled &&
+                _observedWhitewaterEncounter.IsActive && _observedWhitewaterEncounter.BattleInProgress)
+            {
+                RefreshWhitewaterPhase(_observedWhitewaterEncounter);
+            }
+        }
+
+        private void OnWhitewaterHeroActed(S00TutorialAction action)
+        {
+            _latchedWhitewaterEnemySlot = -1;
+            if (_observedWhitewaterEncounter != null && _observedWhitewaterEncounter.isActiveAndEnabled &&
+                _observedWhitewaterEncounter.IsActive && _observedWhitewaterEncounter.BattleInProgress)
+            {
+                RefreshWhitewaterPhase(_observedWhitewaterEncounter);
+            }
+        }
+
+        private void OnWhitewaterTurnStarted()
+        {
+            _latchedWhitewaterEnemySlot = -1;
+            if (_observedWhitewaterEncounter != null && _observedWhitewaterEncounter.isActiveAndEnabled &&
+                _observedWhitewaterEncounter.IsActive && _observedWhitewaterEncounter.BattleInProgress)
+            {
+                RefreshWhitewaterPhase(_observedWhitewaterEncounter);
+            }
         }
 
         private void RefreshWhitewaterPhase(WhitewaterDefenseEncounter encounter)
         {
+            BindWhitewaterTutorial(encounter.Tutorial);
             var cinematic = RpgBattleCinematicsOverlayDirector.Instance;
             if (cinematic != null && cinematic.IsPlayingStinger)
             {
@@ -178,6 +236,29 @@ namespace Rpg.Runtime
             var party = encounter.GetComponent<OrkPartyBridge>();
             int actingEnemyIndex = ResolveActingEnemyIndex(party);
             int enemyCount = party != null && party.Enemies != null ? party.Enemies.Count : 0;
+            if (actingEnemyIndex >= 0)
+            {
+                _latchedWhitewaterEnemySlot = actingEnemyIndex;
+            }
+            else if (encounter.ChoosingRescuerIndex >= 0)
+            {
+                _latchedWhitewaterEnemySlot = -1;
+            }
+            else if (_latchedWhitewaterEnemySlot >= 0)
+            {
+                if (party != null && party.Enemies != null &&
+                    _latchedWhitewaterEnemySlot < party.Enemies.Count &&
+                    party.Enemies[_latchedWhitewaterEnemySlot] != null &&
+                    !party.Enemies[_latchedWhitewaterEnemySlot].Status.IsDead)
+                {
+                    actingEnemyIndex = _latchedWhitewaterEnemySlot;
+                }
+                else
+                {
+                    _latchedWhitewaterEnemySlot = -1;
+                }
+            }
+
             BattleTurnPhase phase = ResolveLivePhase(
                 actingEnemyIndex >= 0, encounter.ChoosingRescuerIndex >= 0, false);
             string enemyLabel = phase == BattleTurnPhase.EnemyPhase
@@ -435,7 +516,7 @@ namespace Rpg.Runtime
                 return;
             }
 
-            float dt = Mathf.Max(0f, SanitizeFinite(deltaTime, 0f));
+            float dt = Mathf.Max(0f, RpgPresentationMath.SanitizeFinite(deltaTime, 0f));
             _elapsed += dt;
 
             float pulse = 0.84f + 0.16f * Mathf.Sin(_elapsed * 4.6f);
@@ -473,7 +554,7 @@ namespace Rpg.Runtime
 
         public static float LayoutBadgeWidth(float screenWidth)
         {
-            float safeScreen = Mathf.Max(0f, SanitizeFinite(screenWidth, 320f));
+            float safeScreen = Mathf.Max(0f, RpgPresentationMath.SanitizeFinite(screenWidth, 320f));
             if (safeScreen <= 0f)
             {
                 return 184f;
@@ -491,7 +572,7 @@ namespace Rpg.Runtime
 
             if (_canvasRoot != null)
             {
-                DestroySafe(_canvasRoot);
+                RpgPresentationMath.DestroySafe(_canvasRoot);
                 _canvasRoot = null;
                 _canvas = null;
                 _panelRect = null;
@@ -504,13 +585,13 @@ namespace Rpg.Runtime
 
             if (_crestTexture != null)
             {
-                DestroySafe(_crestTexture);
+                RpgPresentationMath.DestroySafe(_crestTexture);
                 _crestTexture = null;
             }
 
             if (_trimTexture != null)
             {
-                DestroySafe(_trimTexture);
+                RpgPresentationMath.DestroySafe(_trimTexture);
                 _trimTexture = null;
             }
         }
@@ -602,28 +683,6 @@ namespace Rpg.Runtime
             tex.SetPixels(pixels);
             tex.Apply(false, false);
             return tex;
-        }
-
-        private static float SanitizeFinite(float value, float fallback)
-        {
-            return float.IsNaN(value) || float.IsInfinity(value) ? fallback : value;
-        }
-
-        private static void DestroySafe(UnityEngine.Object obj)
-        {
-            if (obj == null)
-            {
-                return;
-            }
-
-            if (Application.isPlaying)
-            {
-                UnityEngine.Object.Destroy(obj);
-            }
-            else
-            {
-                UnityEngine.Object.DestroyImmediate(obj);
-            }
         }
     }
 }

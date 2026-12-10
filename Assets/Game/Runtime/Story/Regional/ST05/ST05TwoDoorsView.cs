@@ -84,18 +84,7 @@ namespace Rpg.Runtime
             this.onAssignmentCommitRequested = onAssignmentCommitRequested ??
                 throw new ArgumentNullException(nameof(onAssignmentCommitRequested));
 
-            canvasObject = new GameObject("ST05 two doors canvas",
-                typeof(RectTransform), typeof(Canvas));
-            canvasObject.transform.SetParent(parent, false);
-            var canvas = canvasObject.GetComponent<Canvas>();
-            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-            canvas.sortingOrder = 164;
-            var scaler = canvasObject.AddComponent<CanvasScaler>();
-            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution = new Vector2(
-                RpgUiTheme.ReferenceWidth, RpgUiTheme.ReferenceHeight);
-            RpgUiTheme.FitReferenceArea(scaler);
-            canvasObject.AddComponent<GraphicRaycaster>();
+            canvasObject = RpgUiTheme.CreateScreenCanvas(parent, "ST05 two doors canvas", 164).gameObject;
 
             var holder = new GameObject("ST05 two doors bottom panel", typeof(RectTransform));
             holder.transform.SetParent(canvasObject.transform, false);

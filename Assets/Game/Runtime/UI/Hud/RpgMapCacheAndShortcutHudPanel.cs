@@ -376,7 +376,7 @@ namespace Rpg.Runtime
             _disposed = true;
             _visible = false;
             ClearRows();
-            DestroySafe(_rootObject);
+            RpgPresentationMath.DestroySafe(_rootObject);
         }
 
         private bool CanClick(Button button)
@@ -447,7 +447,7 @@ namespace Rpg.Runtime
                 if (row != null)
                 {
                     row.SetActive(false);
-                    DestroySafe(row);
+                    RpgPresentationMath.DestroySafe(row);
                 }
             }
 
@@ -536,23 +536,6 @@ namespace Rpg.Runtime
             txt.text = label;
             txt.raycastTarget = false;
             return btn;
-        }
-
-        private static void DestroySafe(UnityEngine.Object obj)
-        {
-            if (obj == null)
-            {
-                return;
-            }
-
-            if (Application.isPlaying)
-            {
-                UnityEngine.Object.Destroy(obj);
-            }
-            else
-            {
-                UnityEngine.Object.DestroyImmediate(obj);
-            }
         }
     }
 }

@@ -253,7 +253,7 @@ namespace Rpg.Runtime
                 return;
             }
 
-            float dt = Mathf.Max(0f, SanitizeFinite(deltaTime, 0f));
+            float dt = Mathf.Max(0f, RpgPresentationMath.SanitizeFinite(deltaTime, 0f));
             bool heavyDrizzle = _currentMode == CoastalWeatherMode.HarborDrizzle;
             float speedScale = heavyDrizzle ? 1.0f : 0.42f;
 
@@ -318,20 +318,20 @@ namespace Rpg.Runtime
 
             if (_canvasRoot != null)
             {
-                DestroySafe(_canvasRoot);
+                RpgPresentationMath.DestroySafe(_canvasRoot);
                 _canvasRoot = null;
                 _canvas = null;
             }
 
             if (_streakTexture != null)
             {
-                DestroySafe(_streakTexture);
+                RpgPresentationMath.DestroySafe(_streakTexture);
                 _streakTexture = null;
             }
 
             if (_rippleTexture != null)
             {
-                DestroySafe(_rippleTexture);
+                RpgPresentationMath.DestroySafe(_rippleTexture);
                 _rippleTexture = null;
             }
         }
@@ -444,28 +444,6 @@ namespace Rpg.Runtime
             tex.SetPixels(pixels);
             tex.Apply(false, false);
             return tex;
-        }
-
-        private static float SanitizeFinite(float value, float fallback)
-        {
-            return float.IsNaN(value) || float.IsInfinity(value) ? fallback : value;
-        }
-
-        private static void DestroySafe(UnityEngine.Object obj)
-        {
-            if (obj == null)
-            {
-                return;
-            }
-
-            if (Application.isPlaying)
-            {
-                UnityEngine.Object.Destroy(obj);
-            }
-            else
-            {
-                UnityEngine.Object.DestroyImmediate(obj);
-            }
         }
     }
 }

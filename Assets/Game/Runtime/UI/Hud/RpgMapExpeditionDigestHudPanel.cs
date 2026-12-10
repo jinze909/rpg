@@ -273,7 +273,7 @@ namespace Rpg.Runtime
             RestoreOutsideFocus();
             _disposed = true;
             _visible = false;
-            DestroySafe(_rootObject);
+            RpgPresentationMath.DestroySafe(_rootObject);
         }
 
         private bool IsPanelSelection(GameObject selected) => selected != null &&
@@ -433,23 +433,6 @@ namespace Rpg.Runtime
             }
 
             return font;
-        }
-
-        private static void DestroySafe(UnityEngine.Object obj)
-        {
-            if (obj == null)
-            {
-                return;
-            }
-
-            if (Application.isPlaying)
-            {
-                UnityEngine.Object.Destroy(obj);
-            }
-            else
-            {
-                UnityEngine.Object.DestroyImmediate(obj);
-            }
         }
     }
 }

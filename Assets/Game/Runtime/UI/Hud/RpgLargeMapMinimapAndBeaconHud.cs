@@ -163,31 +163,6 @@ namespace Rpg.Runtime
                 specs.ToArray());
         }
 
-        public static RpgLargeMapMinimapAndBeaconHud BuildForWhitewaterCrossing(
-            Transform parent, WhitewaterCrossingMapLayout layout)
-        {
-            if (parent == null) throw new ArgumentNullException(nameof(parent));
-            if (layout == null) throw new ArgumentNullException(nameof(layout));
-
-            Color ember = new Color(0.98f, 0.64f, 0.32f, 1f);
-            Color steel = new Color(0.54f, 0.82f, 0.98f, 1f);
-            Color crimson = new Color(0.94f, 0.36f, 0.32f, 1f);
-
-            var specs = new[]
-            {
-                ("s00.cable-anchor", layout.CableAnchorTile, ember),
-                ("s00.bridgehead", layout.BridgeheadDefenseTile, steel),
-                ("s00.far-bank", layout.FarBankFrontTile, crimson)
-            };
-
-            return new RpgLargeMapMinimapAndBeaconHud(
-                parent, "白水渡浮桥 · 80×44", "Whitewater · 80x44",
-                layout.Width, layout.Height,
-                (x, y) => HarborMinimapColor(layout.Tiles[x, y]),
-                new Vector2(layout.PlayerSpawn.x + 0.5f, layout.PlayerSpawn.y + 0.5f),
-                specs);
-        }
-
         private RpgLargeMapMinimapAndBeaconHud(
             Transform parent, string titleZh, string titleEn,
             int mapWidth, int mapHeight,

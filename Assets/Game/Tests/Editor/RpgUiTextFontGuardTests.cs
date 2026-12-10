@@ -19,11 +19,7 @@ namespace Rpg.Tests.Editor
 
         private static readonly string[] PendingBuiltinFontFiles =
         {
-            "Assets/Game/Runtime/Sandbox/EchoWellTrial/EchoWellLargeMapExplorationHost.cs",
-            "Assets/Game/Runtime/Sandbox/EchoWellTrial/EchoWellRescueAftermath.cs",
             "Assets/Game/Runtime/Sandbox/EchoWellTrial/EchoWellView.cs",
-            "Assets/Game/Runtime/Sandbox/EchoWellTrial/RoleCombatView.cs",
-            "Assets/Game/Runtime/Story/Main/M14/M14FinalPassageView.cs",
         };
 
         [Test]

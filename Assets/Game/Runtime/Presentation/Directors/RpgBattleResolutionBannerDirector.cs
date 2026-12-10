@@ -142,7 +142,7 @@ namespace Rpg.Runtime
             _currentKind = kind;
             _customTitleText = string.IsNullOrWhiteSpace(customTitle) ? string.Empty : customTitle.Trim();
             _customSubtitleText = string.IsNullOrWhiteSpace(customSubtitle) ? string.Empty : customSubtitle.Trim();
-            _duration = Mathf.Clamp(SanitizeFinite(durationSeconds, DefaultDuration), 0.75f, 6.0f);
+            _duration = Mathf.Clamp(RpgPresentationMath.SanitizeFinite(durationSeconds, DefaultDuration), 0.75f, 6.0f);
             _elapsed = 0f;
             _unfurlRatio = 0f;
             _shimmerProgress = 0f;
@@ -182,7 +182,7 @@ namespace Rpg.Runtime
                 return;
             }
 
-            float dt = Mathf.Clamp(SanitizeFinite(deltaTime, 0f), 0f, 0.25f);
+            float dt = Mathf.Clamp(RpgPresentationMath.SanitizeFinite(deltaTime, 0f), 0f, 0.25f);
             _elapsed += dt;
 
             if (!string.Equals(_appliedLanguage, RpgUiLocalization.Language, StringComparison.Ordinal))
@@ -241,7 +241,7 @@ namespace Rpg.Runtime
 
         public static float LayoutBannerWidth(float screenWidth)
         {
-            float safeScreen = SanitizeFinite(screenWidth, 320f);
+            float safeScreen = RpgPresentationMath.SanitizeFinite(screenWidth, 320f);
             if (safeScreen <= 0f)
             {
                 return DefaultBannerWidth;
@@ -260,7 +260,7 @@ namespace Rpg.Runtime
 
             if (_canvasRoot != null)
             {
-                DestroySafe(_canvasRoot);
+                RpgPresentationMath.DestroySafe(_canvasRoot);
                 _canvasRoot = null;
                 _canvas = null;
                 _canvasGroup = null;
@@ -278,7 +278,7 @@ namespace Rpg.Runtime
 
             if (_crestTexture != null)
             {
-                DestroySafe(_crestTexture);
+                RpgPresentationMath.DestroySafe(_crestTexture);
                 _crestTexture = null;
             }
         }
@@ -517,28 +517,6 @@ namespace Rpg.Runtime
             tex.SetPixels(pixels);
             tex.Apply(false, false);
             return tex;
-        }
-
-        private static float SanitizeFinite(float value, float fallback)
-        {
-            return float.IsNaN(value) || float.IsInfinity(value) ? fallback : value;
-        }
-
-        private static void DestroySafe(UnityEngine.Object obj)
-        {
-            if (obj == null)
-            {
-                return;
-            }
-
-            if (Application.isPlaying)
-            {
-                UnityEngine.Object.Destroy(obj);
-            }
-            else
-            {
-                UnityEngine.Object.DestroyImmediate(obj);
-            }
         }
     }
 }

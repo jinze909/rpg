@@ -273,7 +273,7 @@ namespace Rpg.Runtime
             if ((int)state == previousPrompt && previousLanguage == language) return;
             previousPrompt = (int)state;
             previousLanguage = language;
-            prompt.font = RpgUiLocalization.PresentationFont(Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf"));
+            prompt.font = RpgUiLocalization.ResolveUiTextFont();
             // M9: copy from tools/localization/strings/s00_whitewater_prologue.json;
             // {0} is the live control label.
             switch (state)

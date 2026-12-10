@@ -167,7 +167,7 @@ namespace Rpg.Runtime
                     return;
                 }
 
-                _originWorld = SnapToPixelGrid(_followTarget.position);
+                _originWorld = RpgPresentationMath.SnapToPixelGrid(_followTarget.position);
             }
 
             if (deltaTime > 0f)
@@ -203,14 +203,6 @@ namespace Rpg.Runtime
             return Mathf.Round(value * PixelsPerUnit) / PixelsPerUnit;
         }
 
-        public static Vector3 SnapToPixelGrid(Vector3 position)
-        {
-            return new Vector3(
-                SnapScalar(position.x),
-                SnapScalar(position.y),
-                position.z);
-        }
-
         public static void ReleaseCachedSprites()
         {
             DestroyObjectSafe(ref s_crescentSprite);
@@ -225,7 +217,7 @@ namespace Rpg.Runtime
         {
             EnsureVisuals();
 
-            _originWorld = SnapToPixelGrid(worldOrigin);
+            _originWorld = RpgPresentationMath.SnapToPixelGrid(worldOrigin);
             _facingSign = slashDirectionX < 0f ? -1f : 1f;
             _activeDurationSeconds = Mathf.Max(0.12f, durationSeconds);
             _elapsedSeconds = 0f;
@@ -322,7 +314,7 @@ namespace Rpg.Runtime
             if (_crescentRenderer != null)
             {
                 float sweepX = Mathf.Lerp(-0.3125f, 0.375f, easeOut) * _facingSign;
-                _crescentRenderer.transform.position = SnapToPixelGrid(new Vector3(
+                _crescentRenderer.transform.position = RpgPresentationMath.SnapToPixelGrid(new Vector3(
                     _originWorld.x + sweepX,
                     _originWorld.y,
                     _originWorld.z));
@@ -356,7 +348,7 @@ namespace Rpg.Runtime
                         _originWorld.x + (dir.x * dist * _facingSign),
                         _originWorld.y + (dir.y * dist),
                         _originWorld.z);
-                    renderer.transform.position = SnapToPixelGrid(sparkWorld);
+                    renderer.transform.position = RpgPresentationMath.SnapToPixelGrid(sparkWorld);
 
                     float twinkle = 0.65f + (0.35f * Mathf.Sin((t * 16f) + (i * 1.15f)));
                     renderer.color = (i % 2 == 0)

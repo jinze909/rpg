@@ -577,7 +577,7 @@ namespace Rpg.Runtime
 
                 if (fx.Elapsed >= fx.Duration)
                 {
-                    DestroySafe(fx.Root);
+                    RpgPresentationMath.DestroySafe(fx.Root);
                     bursts.RemoveAt(i);
                 }
             }
@@ -636,7 +636,7 @@ namespace Rpg.Runtime
             actorJuices.Clear();
 
             for (int i = 0; i < bursts.Count; i++)
-                DestroySafe(bursts[i]?.Root);
+                RpgPresentationMath.DestroySafe(bursts[i]?.Root);
             bursts.Clear();
 
             motes.Clear();
@@ -647,7 +647,7 @@ namespace Rpg.Runtime
             exposedAuraTransform = null;
             exposedAuraRenderer = null;
 
-            DestroySafe(worldFxRoot);
+            RpgPresentationMath.DestroySafe(worldFxRoot);
             worldFxRoot = null;
             attachedToEncounter = false;
         }
@@ -827,13 +827,6 @@ namespace Rpg.Runtime
             sprite.name = name;
             sprite.hideFlags = HideFlags.DontSave;
             return sprite;
-        }
-
-        private static void DestroySafe(UnityEngine.Object obj)
-        {
-            if (obj == null) return;
-            if (Application.isPlaying) Destroy(obj);
-            else DestroyImmediate(obj);
         }
 
         private void OnDestroy()

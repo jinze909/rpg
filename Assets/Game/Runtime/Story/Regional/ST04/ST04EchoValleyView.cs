@@ -45,19 +45,7 @@ namespace Rpg.Runtime
             this.onRoadChoice = onRoadChoice ??
                 throw new ArgumentNullException(nameof(onRoadChoice));
 
-            canvasObject = new GameObject("ST04 Echo Valley canvas",
-                typeof(RectTransform), typeof(Canvas));
-            canvasObject.transform.SetParent(parent, false);
-            var canvas = canvasObject.GetComponent<Canvas>();
-            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-            canvas.sortingOrder = 149;
-            var scaler = canvasObject.AddComponent<CanvasScaler>();
-            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution = new Vector2(
-                RpgUiTheme.ReferenceWidth,
-                RpgUiTheme.ReferenceHeight);
-            RpgUiTheme.FitReferenceArea(scaler);
-            canvasObject.AddComponent<GraphicRaycaster>();
+            canvasObject = RpgUiTheme.CreateScreenCanvas(parent, "ST04 Echo Valley canvas", 149).gameObject;
 
             var holder = new GameObject("ST04 Echo Valley bottom panel",
                 typeof(RectTransform));

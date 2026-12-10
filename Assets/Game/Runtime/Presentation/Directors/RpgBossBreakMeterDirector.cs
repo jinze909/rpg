@@ -172,7 +172,7 @@ namespace Rpg.Runtime
                 return;
             }
 
-            float dt = Mathf.Clamp(SanitizeFinite(deltaTime, 0f), 0f, 0.25f);
+            float dt = Mathf.Clamp(RpgPresentationMath.SanitizeFinite(deltaTime, 0f), 0f, 0.25f);
             _pulseClock += dt;
             if (_pulseClock > 1000f)
             {
@@ -197,7 +197,7 @@ namespace Rpg.Runtime
 
         public static float LayoutMeterWidth(float screenWidth)
         {
-            float safeScreen = SanitizeFinite(screenWidth, 320f);
+            float safeScreen = RpgPresentationMath.SanitizeFinite(screenWidth, 320f);
             if (safeScreen <= 0f)
             {
                 return DefaultMeterWidth;
@@ -216,7 +216,7 @@ namespace Rpg.Runtime
 
             if (_canvasRoot != null)
             {
-                DestroySafe(_canvasRoot);
+                RpgPresentationMath.DestroySafe(_canvasRoot);
                 _canvasRoot = null;
                 _canvas = null;
                 _meterRect = null;
@@ -226,13 +226,13 @@ namespace Rpg.Runtime
 
             if (_intactShieldTexture != null)
             {
-                DestroySafe(_intactShieldTexture);
+                RpgPresentationMath.DestroySafe(_intactShieldTexture);
                 _intactShieldTexture = null;
             }
 
             if (_crackedShieldTexture != null)
             {
-                DestroySafe(_crackedShieldTexture);
+                RpgPresentationMath.DestroySafe(_crackedShieldTexture);
                 _crackedShieldTexture = null;
             }
         }
@@ -430,28 +430,6 @@ namespace Rpg.Runtime
         private static bool IsBattleActive()
         {
             return RpgBattleActivity.AnyBattleInProgress();
-        }
-
-        private static float SanitizeFinite(float value, float fallback)
-        {
-            return float.IsNaN(value) || float.IsInfinity(value) ? fallback : value;
-        }
-
-        private static void DestroySafe(UnityEngine.Object obj)
-        {
-            if (obj == null)
-            {
-                return;
-            }
-
-            if (Application.isPlaying)
-            {
-                UnityEngine.Object.Destroy(obj);
-            }
-            else
-            {
-                UnityEngine.Object.DestroyImmediate(obj);
-            }
         }
     }
 }

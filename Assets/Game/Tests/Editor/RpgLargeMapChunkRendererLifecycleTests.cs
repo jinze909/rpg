@@ -29,8 +29,8 @@ namespace Rpg.Tests.Editor
         [Test]
         public void ExternalParentTeardown_SetsIsDisposedImmediately_AndDisposeReleasesNativeAssets()
         {
-            renderer = RpgLargeMapChunkRenderer.BuildForWhitewaterCrossing(
-                root.transform, WhitewaterCrossingMapLayout.Build());
+            renderer = RpgLargeMapChunkRenderer.BuildForEchoWell(
+                root.transform, EchoWellLargeMapLayout.Build());
 
             var sprites = new List<Sprite>();
             var textures = new List<Texture2D>();
@@ -62,11 +62,11 @@ namespace Rpg.Tests.Editor
         [Test]
         public void Dispose_IsIdempotent_AndClearsChunkAndHaloCounts()
         {
-            renderer = RpgLargeMapChunkRenderer.BuildForWhitewaterCrossing(
-                root.transform, WhitewaterCrossingMapLayout.Build());
+            EchoWellLargeMapLayout layout = EchoWellLargeMapLayout.Build();
+            renderer = RpgLargeMapChunkRenderer.BuildForEchoWell(root.transform, layout);
 
             Assert.That(renderer.ChunkCount, Is.EqualTo(6));
-            Assert.That(renderer.LightHaloCount, Is.EqualTo(4));
+            Assert.That(renderer.LightHaloCount, Is.EqualTo(layout.PointLights.Count));
 
             Assert.DoesNotThrow(() => renderer.Dispose());
             Assert.DoesNotThrow(() => renderer.Dispose());
@@ -80,17 +80,17 @@ namespace Rpg.Tests.Editor
         public void FactoryNullArguments_ThrowWithoutLeakingChildren()
         {
             Assert.Throws<ArgumentNullException>(() =>
-                RpgLargeMapChunkRenderer.BuildForWhitewaterCrossing(null, WhitewaterCrossingMapLayout.Build()));
+                RpgLargeMapChunkRenderer.BuildForEchoWell(null, EchoWellLargeMapLayout.Build()));
             Assert.Throws<ArgumentNullException>(() =>
-                RpgLargeMapChunkRenderer.BuildForWhitewaterCrossing(root.transform, null));
+                RpgLargeMapChunkRenderer.BuildForEchoWell(root.transform, null));
             Assert.That(root.transform.childCount, Is.Zero);
         }
 
         [Test]
-        public void BuildForWhitewaterCrossing_WithNullSlicesArray_UsesFallbackPaletteCleanly()
+        public void BuildForEchoWell_WithNullSlicesArray_UsesFallbackPaletteCleanly()
         {
-            renderer = RpgLargeMapChunkRenderer.BuildForWhitewaterCrossing(
-                root.transform, WhitewaterCrossingMapLayout.Build(), new Sprite[] { null }, useSkin: false);
+            renderer = RpgLargeMapChunkRenderer.BuildForEchoWell(
+                root.transform, EchoWellLargeMapLayout.Build(), new Sprite[] { null }, useSkin: false);
 
             Assert.That(renderer.UsedSkin, Is.False);
             Assert.That(renderer.UsedRealArtSlices, Is.False);

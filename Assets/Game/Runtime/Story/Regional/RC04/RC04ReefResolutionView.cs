@@ -61,18 +61,7 @@ namespace Rpg.Runtime
             this.onResolutionRequested = onResolutionRequested ??
                 throw new ArgumentNullException(nameof(onResolutionRequested));
 
-            canvasObject = new GameObject("RC04 reef resolution canvas",
-                typeof(RectTransform), typeof(Canvas));
-            canvasObject.transform.SetParent(parent, false);
-            var canvas = canvasObject.GetComponent<Canvas>();
-            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-            canvas.sortingOrder = 141;
-            var scaler = canvasObject.AddComponent<CanvasScaler>();
-            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution = new Vector2(
-                RpgUiTheme.ReferenceWidth, RpgUiTheme.ReferenceHeight);
-            RpgUiTheme.FitReferenceArea(scaler);
-            canvasObject.AddComponent<GraphicRaycaster>();
+            canvasObject = RpgUiTheme.CreateScreenCanvas(parent, "RC04 reef resolution canvas", 141).gameObject;
 
             var holder = new GameObject("RC04 reef resolution bottom panel",
                 typeof(RectTransform));

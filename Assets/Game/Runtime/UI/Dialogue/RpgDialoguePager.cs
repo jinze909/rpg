@@ -43,6 +43,12 @@ namespace Rpg.Runtime
         private Vector2 pagedSize;
         private int pagedFontSize;
         private Font pagedFont;
+        private string renderedShown;
+        private Vector2 renderedSize;
+        private int renderedFontSize;
+        private Font renderedFont;
+        private string renderedText = string.Empty;
+        private TextGenerator renderGenerator;
         private int page;
         private int readingAnchor;
         private float pageShownAt;
@@ -222,6 +228,30 @@ namespace Rpg.Runtime
 
         // The page as drawn, typed, logged and read for mood.
         private string ShownPage => Spoken(CurrentPage, Speakers, speakerPages);
+
+        // The page as laid out on screen: keeps Chinese closing punctuation off
+        // line starts and opening punctuation off line ends without altering
+        // CurrentPage or the dialogue log.
+        private string RenderedPage
+        {
+            get
+            {
+                string shown = ShownPage;
+                if (pageText == null || string.IsNullOrEmpty(shown))
+                    return shown;
+                if (renderedShown == shown && renderedSize == pagedSize &&
+                    renderedFontSize == pagedFontSize && renderedFont == pagedFont)
+                    return renderedText;
+                renderedShown = shown;
+                renderedSize = pagedSize;
+                renderedFontSize = pagedFontSize;
+                renderedFont = pagedFont;
+                if (renderGenerator == null)
+                    renderGenerator = new TextGenerator();
+                renderedText = WrapChineseKinsoku(shown, renderGenerator, CreatePageGenerationSettings());
+                return renderedText;
+            }
+        }
 
         /// <summary>Raised when the reader turns a page (the view may refocus or relayout).</summary>
         public event Action PageTurned;
@@ -463,8 +493,9 @@ namespace Rpg.Runtime
             // The pause menu can switch to instant while this same page is
             // still typing. Finish it instead of rendering zero typed glyphs.
             float speed = TypingSpeed;
+            string rendered = RenderedPage;
             if (!revealedAll && (speed <= 0f ||
-                TypedCount(ShownPage, (Time.unscaledTime - pageShownAt) * speed) >= ShownPage.Length))
+                TypedCount(rendered, (Time.unscaledTime - pageShownAt) * speed) >= rendered.Length))
                 revealedAll = true;
             Render();
             RefreshNameplate();
@@ -645,7 +676,7 @@ namespace Rpg.Runtime
 
         private void Render()
         {
-            string current = ShownPage;
+            string current = RenderedPage;
             int shown = revealedAll
                 ? current.Length
                 : TypedCount(current, (Time.unscaledTime - pageShownAt) * TypingSpeed);
@@ -759,15 +790,19 @@ namespace Rpg.Runtime
                 pages.Add(string.Empty);
                 return;
             }
-            var settings = pageText.GetGenerationSettings(pagedSize);
-            settings.resizeTextForBestFit = false;
-            settings.fontSize = pagedFontSize;
-            settings.verticalOverflow = VerticalWrapMode.Overflow;
-            settings.scaleFactor = 1f;
+            TextGenerationSettings settings = CreatePageGenerationSettings();
             var generator = new TextGenerator();
             float limit = pagedSize.y + 0.5f;
-            bool Fits(string candidate) =>
-                pagedSize.y <= 1f || generator.GetPreferredHeight(candidate, settings) <= limit;
+            bool Fits(string candidate)
+            {
+                if (pagedSize.y <= 1f)
+                    return true;
+                if (generator.GetPreferredHeight(candidate, settings) > limit)
+                    return false;
+                string shown = Spoken(candidate, Speakers, speakerPages);
+                string wrapped = WrapChineseKinsoku(shown, generator, settings);
+                return ReferenceEquals(wrapped, shown) || generator.GetPreferredHeight(wrapped, settings) <= limit;
+            }
 
             var current = new StringBuilder();
             bool currentSpoken = false;
@@ -864,12 +899,107 @@ namespace Rpg.Runtime
             return Mathf.Max(0, pages.Count - 1);
         }
 
-        // Page breaks (not UGUI's internal line wrapping): keep Chinese
-        // closing punctuation with the preceding glyph and opening punctuation
-        // with the following glyph. An impossibly small box still reads every
-        // character, rather than trapping the reader on an oversized group.
+        // Keep Chinese closing punctuation off page/line starts and opening
+        // punctuation off page/line ends. An impossibly small box still reads
+        // every character, rather than trapping the reader on an oversized group.
         private const string ChinesePageNoStart = "，。！？、；：）】》〉」』〕］｝”’…—";
         private const string ChinesePageNoEnd = "（【《〈「『〔［｛“‘";
+
+        private TextGenerationSettings CreatePageGenerationSettings()
+        {
+            var settings = pageText.GetGenerationSettings(pagedSize);
+            settings.resizeTextForBestFit = false;
+            settings.fontSize = pagedFontSize;
+            settings.verticalOverflow = VerticalWrapMode.Overflow;
+            settings.scaleFactor = 1f;
+            return settings;
+        }
+
+        private static bool IsChineseNoStart(char c) => ChinesePageNoStart.IndexOf(c) >= 0;
+        private static bool IsChineseNoEnd(char c) => ChinesePageNoEnd.IndexOf(c) >= 0;
+        private static bool IsAsciiWordChar(char c) =>
+            (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9');
+
+        /// <summary>
+        /// Inserts explicit line breaks where UGUI's internal line wrapping
+        /// would place Chinese closing punctuation at a line start or opening
+        /// punctuation at a line end. Leaves text without Chinese punctuation
+        /// or without wrap violations untouched.
+        /// </summary>
+        public static string WrapChineseKinsoku(string text, TextGenerator generator, TextGenerationSettings settings)
+        {
+            if (string.IsNullOrEmpty(text) || text.Length <= 1 || generator == null || settings.generationExtents.x <= 1f)
+                return text;
+
+            bool hasChinesePunctuation = false;
+            for (int i = 0; i < text.Length; i++)
+            {
+                if (IsChineseNoStart(text[i]) || IsChineseNoEnd(text[i]))
+                {
+                    hasChinesePunctuation = true;
+                    break;
+                }
+            }
+            if (!hasChinesePunctuation)
+                return text;
+
+            const int MaxIterations = 64;
+            string current = text;
+            for (int iteration = 0; iteration < MaxIterations; iteration++)
+            {
+                generator.Populate(current, settings);
+                IList<UILineInfo> lines = generator.lines;
+                if (lines == null || lines.Count <= 1)
+                    break;
+
+                int breakIndex = -1;
+                for (int lineIndex = 1; lineIndex < lines.Count; lineIndex++)
+                {
+                    int start = lines[lineIndex].startCharIdx;
+                    int prevStart = lines[lineIndex - 1].startCharIdx;
+                    if (start <= prevStart || start >= current.Length)
+                        continue;
+                    if (current[start - 1] == '\n' || current[start - 1] == '\r')
+                        continue;
+
+                    if (IsChineseNoStart(current[start]))
+                    {
+                        if (current[start - 1] == ' ')
+                            continue;
+                        int candidate = start - 1;
+                        while (candidate > prevStart && IsChineseNoStart(current[candidate]))
+                            candidate--;
+                        while (candidate > prevStart && IsChineseNoEnd(current[candidate - 1]))
+                            candidate--;
+                        while (candidate > prevStart &&
+                               IsAsciiWordChar(current[candidate - 1]) &&
+                               IsAsciiWordChar(current[candidate]))
+                            candidate--;
+                        if (candidate > prevStart)
+                        {
+                            breakIndex = candidate;
+                            break;
+                        }
+                    }
+                    else if (IsChineseNoEnd(current[start - 1]))
+                    {
+                        int candidate = start - 1;
+                        while (candidate > prevStart && IsChineseNoEnd(current[candidate - 1]))
+                            candidate--;
+                        if (candidate > prevStart)
+                        {
+                            breakIndex = candidate;
+                            break;
+                        }
+                    }
+                }
+
+                if (breakIndex < 0)
+                    break;
+                current = current.Insert(breakIndex, "\n");
+            }
+            return current;
+        }
 
         private static IEnumerable<string> Words(string sentence, Func<string, bool> fits)
         {
