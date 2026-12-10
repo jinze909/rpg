@@ -179,7 +179,9 @@ namespace Rpg.Runtime
             areaTitleText.resizeTextForBestFit = true;
             areaTitleText.resizeTextMinSize = 14;
             areaTitleText.resizeTextMaxSize = 22;
-            Font titleFont = RpgUiLocalization.ResolveUiTextFont();
+            // Built at scene load, before any title shows: never throw here;
+            // the arrival trigger applies the language's presentation font.
+            Font titleFont = RpgUiLocalization.ResolveUiTextFontOrBuiltin();
             if (titleFont != null)
                 areaTitleText.font = titleFont;
 

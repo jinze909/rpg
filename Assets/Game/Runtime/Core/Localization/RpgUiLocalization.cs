@@ -137,6 +137,13 @@ namespace Rpg.Runtime
         public static Font ResolveUiTextFont() => PresentationFont(BuiltinFallback);
 
         /// <summary>
+        /// Non-throwing variant for hierarchies built before any text shows
+        /// (for example at scene load): the pixel font when present,
+        /// otherwise the built-in face, in either language.
+        /// </summary>
+        public static Font ResolveUiTextFontOrBuiltin() => UiFontOr(BuiltinFallback);
+
+        /// <summary>
         /// The authored copy for one locale, whatever the current language.
         /// Walk objectives keep both languages so a live language switch can
         /// re-render them; both still come only from the saved tables.
