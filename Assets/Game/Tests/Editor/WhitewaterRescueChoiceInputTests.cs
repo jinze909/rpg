@@ -2336,40 +2336,22 @@ namespace Rpg.Tests.Editor
                 ? material.shader.name : "<none>";
             Debug.Log(System.FormattableString.Invariant(
                 $"RPG_S00_WINDUP_BADGE_CONTROL alpha={original.a:F3} shader={shaderName}"));
-            // This swap is a capture-only hypothesis. Sprites/Default is
-            // already used for explicit unlit sprite effects in Echo Well.
-            // The Editor probe does not assert Player shader retention.
-            Shader unlitShader = Shader.Find("Sprites/Default");
-            Assert.That(unlitShader != null && unlitShader.isSupported, Is.True,
-                "The existing unlit sprite shader must be usable for this diagnostic.");
-            Assert.That(unlitShader.name, Is.Not.EqualTo(shaderName),
-                "A material control must actually change which shader draws the badge.");
-            var unlit = new Material(unlitShader);
+            Assert.That(shaderName, Is.EqualTo("Sprites/Default"),
+                "The live Whitewater badge must already use its shipped unlit material.");
+            Assert.That(S00TutorialBattleEffects.TryGetFigureAnchor(stage.CrossingWorld, 2, out var spear),
+                Is.True, "T5 winds up the third actual spearman, not the selected attack target.");
+            Assert.That(badge.bounds.center.x, Is.EqualTo(spear.Center.x).Within(1f / 16f));
+            Assert.That(badge.bounds.min.y, Is.GreaterThanOrEqualTo(spear.Top.y));
+            Debug.Log(System.FormattableString.Invariant(
+                $"RPG_S00_WINDUP_SHIPPED spear=3 shader={shaderName} alpha={original.a:F3}"));
             try
             {
-                // No yielding or simulated time between controls; apply each
-                // variable separately to this single SpriteRenderer.
                 badge.forceRenderingOff = true;
                 CaptureBridgeBattle(stage, bridge, hud, name + "-badge-off");
-
-                badge.forceRenderingOff = false;
-                Color opaque = original;
-                opaque.a = 1f;
-                badge.color = opaque;
-                CaptureBridgeBattle(stage, bridge, hud, name + "-badge-opaque");
-
-                badge.color = original;
-                badge.sharedMaterial = unlit;
-                Debug.Log(System.FormattableString.Invariant(
-                    $"RPG_S00_WINDUP_BADGE_MATERIAL original={shaderName} probe={unlitShader.name} alpha={original.a:F3}"));
-                CaptureBridgeBattle(stage, bridge, hud, name + "-badge-unlit");
             }
             finally
             {
-                badge.sharedMaterial = material;
-                badge.color = original;
                 badge.forceRenderingOff = false;
-                Object.Destroy(unlit);
             }
             CaptureBridgeBattle(stage, bridge, hud, name + "-badge-restored");
         }

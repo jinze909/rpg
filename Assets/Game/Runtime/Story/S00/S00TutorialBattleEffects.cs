@@ -321,17 +321,24 @@ namespace Rpg.Runtime
         {
             Vector3 anchor = WindUpTelegraphAnchor(enemy);
             int ringOrder = enemy.SortingOrder - 1;
+            // Use the shipped serialized material rather than a shader name lookup
+            // that could silently disappear from the Player build.
+            Material badgeMaterial = Resources.Load<S00BridgeheadTutorialTuning>(
+                S00BridgeheadTutorialTuning.ResourcePath)?.WindUpBadgeMaterial;
+            if (badgeMaterial != null &&
+                (badgeMaterial.shader == null || badgeMaterial.shader.name != "Sprites/Default"))
+                badgeMaterial = null;
             if (host != null)
                 return host.SpawnTelegraph(anchor, RpgTelegraphThreatKind.HeavyArea,
                     RpgLiveCombatEnemyTelegraphIndicatorOverhaul.DefaultTelegraphDurationSeconds,
-                    enemy.SortingLayerId, ringOrder);
+                    enemy.SortingLayerId, ringOrder, badgeMaterial);
             // This effect exposes no instance on every baseline; its static
             // entry point reaches the play-mode host (lazily where supported).
             return Application.isPlaying &&
                 RpgLiveCombatEnemyTelegraphIndicatorOverhaul.ShowEnemyTelegraph(anchor,
                     RpgTelegraphThreatKind.HeavyArea,
                     RpgLiveCombatEnemyTelegraphIndicatorOverhaul.DefaultTelegraphDurationSeconds,
-                    enemy.SortingLayerId, ringOrder);
+                    enemy.SortingLayerId, ringOrder, badgeMaterial);
         }
 
         /// <summary>

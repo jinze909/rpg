@@ -27,6 +27,7 @@ namespace Rpg.Runtime
         {
             public GameObject Root;
             public SpriteRenderer BadgeRenderer;
+            public Material DefaultBadgeMaterial;
             public SpriteRenderer ThreatRingRenderer;
             public Vector3 EnemyWorldPos;
             public Color BaseTint;
@@ -155,11 +156,12 @@ namespace Rpg.Runtime
             RpgTelegraphThreatKind kind = RpgTelegraphThreatKind.LungeStrike,
             float durationSeconds = DefaultTelegraphDurationSeconds,
             int sortingLayerId = 0,
-            int sortingOrder = 16)
+            int sortingOrder = 16,
+            Material badgeMaterial = null)
         {
             var instance = Instance;
             return instance != null &&
-                instance.SpawnTelegraph(enemyWorldPos, kind, durationSeconds, sortingLayerId, sortingOrder);
+                instance.SpawnTelegraph(enemyWorldPos, kind, durationSeconds, sortingLayerId, sortingOrder, badgeMaterial);
         }
 
         public bool SpawnTelegraph(
@@ -167,7 +169,8 @@ namespace Rpg.Runtime
             RpgTelegraphThreatKind kind = RpgTelegraphThreatKind.LungeStrike,
             float durationSeconds = DefaultTelegraphDurationSeconds,
             int sortingLayerId = 0,
-            int sortingOrder = 16)
+            int sortingOrder = 16,
+            Material badgeMaterial = null)
         {
             TelegraphSlot slot = AcquireSlot();
             if (slot == null)
@@ -185,6 +188,7 @@ namespace Rpg.Runtime
             slot.Root.SetActive(true);
             slot.BadgeRenderer.sortingLayerID = sortingLayerId;
             slot.BadgeRenderer.sortingOrder = sortingOrder + 1;
+            slot.BadgeRenderer.sharedMaterial = badgeMaterial != null ? badgeMaterial : slot.DefaultBadgeMaterial;
             slot.ThreatRingRenderer.sortingLayerID = sortingLayerId;
             slot.ThreatRingRenderer.sortingOrder = sortingOrder;
 
@@ -292,6 +296,7 @@ namespace Rpg.Runtime
             {
                 Root = root,
                 BadgeRenderer = badgeSr,
+                DefaultBadgeMaterial = badgeSr.sharedMaterial,
                 ThreatRingRenderer = ringSr,
                 Active = false,
             };

@@ -143,6 +143,13 @@ namespace Rpg.Tests.Editor
         [Test]
         public void WindUp_RaisesAmberHeavyWarningAboveTheSpearmansHead()
         {
+            Assert.That(telegraph.SpawnTelegraph(Vector3.zero), Is.True);
+            SpriteRenderer FindRenderer(string name) => System.Array.Find(
+                telegraph.GetComponentsInChildren<SpriteRenderer>(false), renderer => renderer.name == name);
+            SpriteRenderer baselineBadge = FindRenderer("DangerExclamationBadge");
+            Material defaultBadge = baselineBadge.sharedMaterial;
+            Material defaultRing = FindRenderer("ThreatGroundRing").sharedMaterial;
+            telegraph.ClearActiveTelegraphs();
             var effects = new S00TutorialBattleEffects(FakeAnchors, hosts);
 
             Effect played = effects.PresentEnemyAction(2,
@@ -170,7 +177,21 @@ namespace Rpg.Tests.Editor
             Color amber = RpgLiveCombatEnemyTelegraphIndicatorOverhaul.GetTintForKind(RpgTelegraphThreatKind.HeavyArea);
             Assert.AreEqual(amber.r, ring.color.r, 1e-3f);
             Assert.AreEqual(amber.g, ring.color.g, 1e-3f);
+            var shipped = S00BridgeheadTutorialTuning.Load().WindUpBadgeMaterial;
+            Assert.That(shipped, Is.Not.Null);
+            Assert.That(shipped.shader.name, Is.EqualTo("Sprites/Default"));
+            Assert.That(shipped, Is.Not.SameAs(defaultBadge));
+            Assert.That(badge, Is.SameAs(baselineBadge), "The old slot is reused.");
+            Assert.That(badge.sharedMaterial, Is.SameAs(shipped));
+            Assert.That(ring.sharedMaterial, Is.SameAs(defaultRing));
             AssertOnly(Effect.WindUp);
+
+            telegraph.ClearActiveTelegraphs();
+            Assert.That(telegraph.SpawnTelegraph(Vector3.zero), Is.True);
+            Assert.That(FindRenderer("DangerExclamationBadge"), Is.SameAs(baselineBadge));
+            Assert.That(baselineBadge.sharedMaterial, Is.SameAs(defaultBadge),
+                "A standard call must restore the original pooled material.");
+            Assert.That(FindRenderer("ThreatGroundRing").sharedMaterial, Is.SameAs(defaultRing));
         }
 
         [Test]
