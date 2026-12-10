@@ -8,7 +8,7 @@ using UnityEngine.SceneManagement;
 namespace Rpg.Runtime
 {
     /// <summary>Player-facing rescue encounter. All actions and health belong to ORK.</summary>
-    public sealed class OrkRoleEncounter : MonoBehaviour
+    public sealed class OrkRoleEncounter : MonoBehaviour, IRpgBattleActivitySource
     {
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void RegisterSceneEntry()
@@ -108,6 +108,8 @@ namespace Rpg.Runtime
             party.Beast.Actions.IsChoosing;
         public bool EnemyThreatSubmitted => false;
         public bool IsActive => configured && party != null && party.BattleInProgress;
+        /// <summary>Same predicate presentation directors used to scan for: enabled and active.</summary>
+        bool IRpgBattleActivitySource.IsBattleInProgress => this != null && isActiveAndEnabled && IsActive;
         public bool IsInterrupted => interrupted;
         public bool IsExposed => party != null && party.Beast != null &&
             party.Beast.Variables.GetInt("rpg.combat.role-exposed") > 0;
@@ -808,8 +810,14 @@ namespace Rpg.Runtime
             return null;
         }
 
+        private void OnEnable()
+        {
+            RpgBattleActivity.Register(this);
+        }
+
         private void OnDisable()
         {
+            RpgBattleActivity.Unregister(this);
             if (configured)
                 PublishLowHpRatio(1f);
         }

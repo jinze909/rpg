@@ -592,29 +592,7 @@ namespace Rpg.Runtime
 
         private static bool IsBattleActive()
         {
-            foreach (var encounter in UnityEngine.Object.FindObjectsByType<OrkRoleEncounter>())
-            {
-                if (encounter.isActiveAndEnabled && encounter.IsActive)
-                {
-                    return true;
-                }
-            }
-
-            foreach (var encounter in UnityEngine.Object.FindObjectsByType<WhitewaterDefenseEncounter>())
-            {
-                if (!encounter.isActiveAndEnabled || !encounter.IsActive)
-                {
-                    continue;
-                }
-
-                var party = encounter.GetComponent<OrkPartyBridge>();
-                if (party != null && party.BattleInProgress)
-                {
-                    return true;
-                }
-            }
-
-            return false;
+            return RpgBattleActivity.AnyBattleInProgress();
         }
 
         private static Font ResolveFallbackFont()
