@@ -30,256 +30,6 @@ namespace Rpg.Tests.Editor
     /// </summary>
     public sealed class EchoWellOrkBattleTests
     {
-        [Test]
-        public void TranslatedEchoWellCameraSnapsWorldPixelsWithoutCroppingRoomEdges()
-        {
-            // A translated trial origin is not guaranteed to lie on a 16-PPU
-            // grid. The physical camera target must, while both exits remain
-            // inside the same authored lens/pan bounds.
-            var method = typeof(RpgCameraRig).GetMethod("PixelSafeWorldPan",
-                System.Reflection.BindingFlags.Static |
-                System.Reflection.BindingFlags.NonPublic);
-            Assert.That(method, Is.Not.Null);
-            foreach (float origin in new[] { -2.19f, -0.03125f, 0f, 0.18f, 3.117f })
-            {
-                foreach (float limit in new[] { 0.125f, 0.28f, 0.85f })
-                {
-                    foreach (float delta in new[] { -9f, -0.19f, -0.015f,
-                        0f, 0.015f, 0.19f, 9f })
-                    {
-                        float worldPan = (float)method.Invoke(null,
-                            new object[] { origin, delta, limit });
-                        Assert.That(worldPan * RpgCameraRig.PixelsPerUnit,
-                            Is.EqualTo(Mathf.Round(worldPan *
-                                RpgCameraRig.PixelsPerUnit)).Within(0.0001f),
-                            "A translated room must not leave its final camera target on a subpixel.");
-                        Assert.That(Mathf.Abs(worldPan - origin),
-                            Is.LessThanOrEqualTo(limit + 0.0001f),
-                            "Snapping world pixels must not hide a visible exit.");
-                    }
-                }
-            }
-
-            // At the original grid-aligned room origin the historic camera
-            // framing stays identical, including its conservative edge clamp.
-            foreach (float delta in new[] { -2f, -0.18f, 0f, 0.18f, 2f })
-            {
-                const float limit = 0.28f;
-                int safePixels = Mathf.FloorToInt(limit *
-                    RpgCameraRig.PixelsPerUnit);
-                float historic = (float)Mathf.Clamp(Mathf.RoundToInt(delta *
-                    RpgCameraRig.PixelsPerUnit), -safePixels, safePixels) /
-                    RpgCameraRig.PixelsPerUnit;
-                float actual = (float)method.Invoke(null,
-                    new object[] { 0f, delta, limit });
-                Assert.That(actual, Is.EqualTo(historic),
-                    "Untranslated camera behavior and lens framing must not change.");
-            }
-
-            // If no whole pixel is physically inside the allowed pan range,
-            // preserving the room is more important than forcing a crop.
-            float noRoomToPan = (float)method.Invoke(null,
-                new object[] { 0.013f, 0.02f, 0.003f });
-            Assert.That(noRoomToPan, Is.EqualTo(0.013f));
-        }
-        [Test]
-        public void S00BridgeheadHudKeepsTheBridgeOpenOnEveryScreenShape()
-        {
-            // The duel plays on the crossing: title, cards, command help and
-            // commands sit in reserved bands, inside the viewport, never over
-            // the middle of the bridge where the hero and the spear line
-            // meet. The cards, the help and the command panel also keep off
-            // the whole bridge deck, and every label holds its longest copy
-            // in both languages without running past its rect.
-            string previousLanguage = RpgUiLocalization.Language;
-            var root = new GameObject("S00 battle HUD layout probe");
-            try
-            {
-                var defence = root.AddComponent<WhitewaterDefenseEncounter>();
-                var flags = System.Reflection.BindingFlags.Instance |
-                    System.Reflection.BindingFlags.NonPublic;
-                var build = typeof(WhitewaterDefenseEncounter).GetMethod("BuildHud", flags);
-                var layout = typeof(WhitewaterDefenseEncounter).GetMethod("LayoutForViewportAspect", flags);
-                var refresh = typeof(WhitewaterDefenseEncounter).GetMethod("RefreshLocalizedPresentation", flags);
-                Assert.That(build, Is.Not.Null);
-                Assert.That(layout, Is.Not.Null);
-                Assert.That(refresh, Is.Not.Null);
-                build.Invoke(defence, null);
-                var hud = root.GetComponentsInChildren<Canvas>(true)
-                    .Single(canvas => canvas.name == "S00 ORK bridgehead defence HUD");
-                string[] parts =
-                {
-                    "S00 bridgehead objective", "S00 bridge defence readout", "S00 tutorial shout",
-                    "S00 hero health", "S00 enemy card 0", "S00 enemy card 1", "S00 enemy card 2",
-                    "S00 battle command bar", "S00 battle command hint",
-                    "S00 ORK attack", "S00 ORK shield", "S00 ORK steady", "S00 ORK retry",
-                    "S00 ORK continue", "S00 ORK retreat",
-                };
-                // Everything except the title plate, which keeps its place
-                // over the far railing and is checked against the middle only.
-                string[] offDeck =
-                {
-                    "S00 hero health", "S00 enemy card 0", "S00 enemy card 1", "S00 enemy card 2",
-                    "S00 battle command bar", "S00 battle command hint",
-                    "S00 ORK attack", "S00 ORK shield", "S00 ORK steady", "S00 ORK retry",
-                    "S00 ORK continue", "S00 ORK retreat",
-                };
-                float[] aspects = { 16f / 9f, 4f / 3f, 21f / 9f, 32f / 9f, 9f / 16f };
-                Rect Box(string name)
-                {
-                    var rect = (RectTransform)hud.transform.Find(name);
-                    Assert.That(rect, Is.Not.Null, name);
-                    return new Rect(rect.anchoredPosition - rect.sizeDelta * 0.5f, rect.sizeDelta);
-                }
-                foreach (float aspect in aspects)
-                {
-                    layout.Invoke(defence, new object[] { aspect });
-                    float halfWidth = 0.5f * RpgUiTheme.LogicalCanvasSize(aspect).x;
-                    float halfHeight = 0.5f * RpgUiTheme.LogicalCanvasSize(aspect).y;
-                    var viewport = new Rect(-halfWidth, -halfHeight, 2f * halfWidth, 2f * halfHeight);
-                    float clearX = Mathf.Min(160f, 0.4f * halfWidth);
-                    var bridge = new Rect(-clearX, -90f, 2f * clearX, 180f);
-                    // The deck in the 960x540 capture runs the full width from
-                    // its top railing (72 px down, canvas y +198) to its lower
-                    // edge (359 px down, canvas y -89). The world camera keeps
-                    // a fixed vertical extent and its Pixel Perfect windowbox
-                    // can only shrink the picture, so on a taller canvas the
-                    // deck grows at most by canvas height / 540 about the centre.
-                    float worldScale = Mathf.Max(1f, 2f * halfHeight / 540f);
-                    var deck = Rect.MinMaxRect(-halfWidth, -89f * worldScale, halfWidth, 198f * worldScale);
-                    foreach (string name in parts)
-                    {
-                        Rect box = Box(name);
-                        Assert.That(box.xMin >= viewport.xMin - 1f && box.xMax <= viewport.xMax + 1f &&
-                                    box.yMin >= viewport.yMin - 1f && box.yMax <= viewport.yMax + 1f,
-                            Is.True, $"{name} must stay on screen at aspect {aspect:0.00} ({box}).");
-                        Assert.That(box.Overlaps(bridge), Is.False,
-                            $"{name} must not cover the middle of the bridge at aspect {aspect:0.00} ({box}).");
-                    }
-                    foreach (string name in offDeck)
-                    {
-                        Rect box = Box(name);
-                        Assert.That(box.Overlaps(deck), Is.False,
-                            $"{name} must not cover the bridge deck at aspect {aspect:0.00} ({box}, deck {deck}).");
-                    }
-                    // The help column lives inside the backed command panel.
-                    Rect panel = Box("S00 battle command bar");
-                    Rect help = Box("S00 battle command hint");
-                    Assert.That(help.xMin >= panel.xMin && help.xMax <= panel.xMax &&
-                                help.yMin >= panel.yMin && help.yMax <= panel.yMax, Is.True,
-                        $"The command help must sit on the command panel at aspect {aspect:0.00} ({help} in {panel}).");
-                    foreach (string command in new[] { "S00 ORK attack", "S00 ORK retreat" })
-                        Assert.That(Box(command).Overlaps(help), Is.False,
-                            $"The command help must not run under {command} at aspect {aspect:0.00}.");
-                    // The three cards form one row, in order, without overlapping.
-                    for (int i = 1; i < 3; i++)
-                    {
-                        Rect previous = Box("S00 enemy card " + (i - 1));
-                        Rect card = Box("S00 enemy card " + i);
-                        Assert.That(previous.xMax <= card.xMin && Mathf.Approximately(previous.y, card.y), Is.True,
-                            $"Spear cards must sit side by side at aspect {aspect:0.00} ({previous}, {card}).");
-                    }
-                }
-
-                // The longest copy every label can show, in both languages.
-                foreach (string language in new[] { RpgUiLocalization.English, RpgUiLocalization.Chinese })
-                {
-                    RpgUiLocalization.SetLanguage(language);
-                    refresh.Invoke(defence, null);
-                    System.Func<string, string> get = RpgUiLocalization.Get;
-                    string preview = "\n" + string.Format(get("s00.tutorial.help.preview"), 10);
-                    var copy = new List<(Text Label, string Copy, bool Wraps)>();
-                    for (int i = 0; i < 3; i++)
-                    {
-                        string card = "S00 enemy card " + i;
-                        hud.transform.Find(card).gameObject.SetActive(true);
-                        Text name = hud.transform.Find(card + "/" + card + " name").GetComponent<Text>();
-                        Text intent = hud.transform.Find(card + "/" + card + " intent").GetComponent<Text>();
-                        copy.Add((name, string.Format(get("s00.tutorial.card.enemy"), i + 1) + "  10/10", false));
-                        foreach (string line in new[]
-                        {
-                            get("s00.tutorial.intent.advance"), get("s00.tutorial.intent.brace"),
-                            get("s00.tutorial.intent.off_balance"), get("s00.tutorial.intent.down"),
-                            string.Format(get("s00.tutorial.intent.thrust"), 10),
-                            string.Format(get("s00.tutorial.intent.heavy"), 10),
-                            string.Format(get("s00.tutorial.intent.sway"), 10),
-                        })
-                            copy.Add((intent, line, false));
-                    }
-                    Text hint = hud.transform.Find("S00 battle command hint").GetComponent<Text>();
-                    foreach (string line in new[]
-                    {
-                        string.Format(get("s00.tutorial.help.attack"), 10) + preview,
-                        string.Format(get("s00.tutorial.help.shield"), 10) + preview,
-                        get("s00.tutorial.help.steady") + preview,
-                        get("battle.s00.hint.leave"), get("s00.tutorial.help.retry"),
-                        get("battle.s00.hint.continue"),
-                    })
-                        copy.Add((hint, WhitewaterDefenseEncounter.BreakAfterCjkClauses(line), true));
-                    Text Caption(string button) =>
-                        hud.transform.Find(button).GetComponentInChildren<Text>(true);
-                    copy.Add((Caption("S00 ORK attack"), string.Format(get("s00.tutorial.command.attack_target"),
-                        string.Format(get("s00.tutorial.card.enemy"), 3)), false));
-                    copy.Add((Caption("S00 ORK shield"), get("s00.tutorial.command.shield"), false));
-                    copy.Add((Caption("S00 ORK steady"), get("s00.tutorial.command.steady"), false));
-                    copy.Add((Caption("S00 ORK retry"), get("s00.bridgehead.command.retry"), false));
-                    copy.Add((Caption("S00 ORK continue"), get("s00.bridgehead.command.continue"), false));
-                    copy.Add((Caption("S00 ORK retreat"), get("s00.bridgehead.command.leave"), false));
-                    copy.Add((hud.transform.Find("S00 hero health").GetComponentInChildren<Text>(true),
-                        get("s00.bridgehead.card.hero") + "  10/10", false));
-
-                    foreach (float aspect in aspects)
-                    {
-                        layout.Invoke(defence, new object[] { aspect });
-                        foreach (var (label, text, wraps) in copy)
-                        {
-                            label.text = text;
-                            Vector2 size = label.rectTransform.rect.size;
-                            string at = $"'{text}' in {label.name} ({language}, aspect {aspect:0.00}, {size})";
-                            if (!wraps)
-                                Assert.That(label.preferredWidth, Is.LessThanOrEqualTo(size.x + 1f),
-                                    "One-line copy must fit its width: " + at);
-                            Assert.That(label.preferredHeight, Is.LessThanOrEqualTo(size.y + 1f),
-                                "Copy must fit its height: " + at);
-                        }
-                    }
-                }
-            }
-            finally
-            {
-                RpgUiLocalization.SetLanguage(previousLanguage);
-                Object.DestroyImmediate(root);
-            }
-        }
-
-        [Test]
-        public void RetiredS00OrkHudFocusClearsOnlyItsOwnButtons()
-        {
-            var hud = new GameObject("S00 retiring defense HUD");
-            var action = new GameObject("Retired ORK Guard");
-            var unrelated = new GameObject("Other active menu button");
-            try
-            {
-                action.transform.SetParent(hud.transform, false);
-                var predicate = typeof(WhitewaterDefenseEncounter).GetMethod(
-                    "ShouldClearRetiredHudFocus",
-                    System.Reflection.BindingFlags.Static |
-                    System.Reflection.BindingFlags.NonPublic);
-                Assert.That(predicate, Is.Not.Null);
-                Assert.That(predicate.Invoke(null, new object[] { action, hud.transform }),
-                    Is.EqualTo(true), "A discarded ORK command must release gamepad focus.");
-                Assert.That(predicate.Invoke(null, new object[] { unrelated, hud.transform }),
-                    Is.EqualTo(false), "Closing defense must not steal another menu's focus.");
-                Assert.That(predicate.Invoke(null, new object[] { null, hud.transform }),
-                    Is.EqualTo(false));
-            }
-            finally
-            {
-                Object.DestroyImmediate(hud);
-                Object.DestroyImmediate(unrelated);
-            }
-        }
-
         private static Color[] ReadAuthoredSpritePixels(Sprite sprite)
         {
             string path = AssetDatabase.GetAssetPath(sprite);
@@ -294,110 +44,6 @@ namespace Rpg.Tests.Editor
             finally
             {
                 Object.DestroyImmediate(source);
-            }
-        }
-
-        [Test]
-        public void BattleReadoutRemainsEligibleForPartialOrExtendedOrkRosters()
-        {
-            Assert.That(OrkPartyBridge.HasReadoutRoster(0), Is.False);
-            Assert.That(OrkPartyBridge.HasReadoutRoster(1), Is.True);
-            Assert.That(OrkPartyBridge.HasReadoutRoster(2), Is.True);
-            Assert.That(OrkPartyBridge.HasReadoutRoster(3), Is.True);
-            Assert.That(OrkPartyBridge.HasReadoutRoster(4), Is.True);
-        }
-
-        [Test]
-        public void OrkControllerGuardCachesKnownMotorsBetweenFullSceneScans()
-        {
-            const System.Reflection.BindingFlags flags =
-                System.Reflection.BindingFlags.Instance |
-                System.Reflection.BindingFlags.Static |
-                System.Reflection.BindingFlags.NonPublic;
-            var bridge = typeof(OrkPartyBridge);
-            Assert.That(bridge.GetField("known3DControllers", flags), Is.Not.Null);
-            Assert.That(bridge.GetField("registrationWatch", flags), Is.Not.Null);
-            Assert.That(bridge.GetMethod("WatchLateControllerRegistrations", flags),
-                Is.Not.Null, "New ORK controllers must be observed during registration.");
-            Assert.That(bridge.GetField("ControllerRegistrationChecks", flags), Is.Not.Null);
-            Assert.That(bridge.GetMethod("DisableConflicting3DPlayerControllers", flags),
-                Is.Not.Null);
-        }
-
-        [Test, Order(8)]
-        public void BattleStepRespectsArenaBoundsAfterMovingAndRotatingTrial()
-        {
-            EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
-            var root = new GameObject("moved rotated ORK battle arena");
-            var actor = new GameObject("translated rescuer");
-            try
-            {
-                root.transform.position = new Vector3(20f, -13f, 0f);
-                root.transform.rotation = Quaternion.Euler(0f, 0f, 90f);
-                var movement = root.AddComponent<PartyMovement2D>();
-                actor.AddComponent<CircleCollider2D>().radius = 0.3f;
-                var actors = new List<GameObject> { actor };
-                // At 90 degrees world-up is the arena's local-east.
-                actor.transform.position = root.transform.TransformPoint(
-                    new Vector3(5.75f, 0f, 0f));
-                Physics2D.SyncTransforms();
-                Assert.That(movement.TryStepDestination(actor, Vector2.up,
-                    actors, null, 0.5f, out Vector2 permitted), Is.True,
-                    "A valid step may not be rejected by the old world-origin bounds.");
-                Vector2 expected = root.transform.TransformPoint(new Vector3(6.25f, 0f, 0f));
-                Assert.That(Vector2.Distance(permitted, expected),
-                    Is.LessThan(0.0001f));
-
-                actor.transform.position = root.transform.TransformPoint(
-                    new Vector3(6.20f, 0f, 0f));
-                Physics2D.SyncTransforms();
-                Assert.That(movement.TryStepDestination(actor, Vector2.up,
-                    actors, null, 0.5f, out _), Is.False,
-                    "An ORK movement footprint must still remain inside the relocated arena.");
-            }
-            finally
-            {
-                Object.DestroyImmediate(actor);
-                Object.DestroyImmediate(root);
-            }
-        }
-
-        // A trigger-only ORK actor still occupies the wide physical space of
-        // its box. A successful step preview must never pass through it even
-        // though Physics2D.CircleCast intentionally ignores triggers.
-        [Test, Order(9)]
-        public void TriggerOnlyBoxActorBlocksTheFullBattleStepFootprint()
-        {
-            EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
-            var root = new GameObject("Isolated battle-step geometry");
-            var actor = new GameObject("Active rescuer");
-            var blocker = new GameObject("Trigger-only large actor");
-            try
-            {
-                var movement = root.AddComponent<PartyMovement2D>();
-                actor.AddComponent<CircleCollider2D>().radius = 0.3f;
-                blocker.transform.position = new Vector3(1f, 0.7f, 0f);
-                var trigger = blocker.AddComponent<BoxCollider2D>();
-                trigger.size = new Vector2(1.2f, 1.2f);
-                trigger.isTrigger = true;
-                var actors = new List<GameObject> { actor, blocker };
-                Physics2D.SyncTransforms();
-                Assert.That(movement.TryStepDestination(actor, Vector2.right,
-                    actors, null, 1f, out _), Is.False,
-                    "The trigger box reaches into the rescuer's real movement lane.");
-
-                blocker.transform.position = new Vector3(1f, 2f, 0f);
-                Physics2D.SyncTransforms();
-                Assert.That(movement.TryStepDestination(actor, Vector2.right,
-                    actors, null, 1f, out Vector2 destination), Is.True,
-                    "A distant box cannot reserve an unrelated movement lane.");
-                Assert.That(destination, Is.EqualTo(Vector2.right));
-            }
-            finally
-            {
-                Object.DestroyImmediate(root);
-                Object.DestroyImmediate(actor);
-                Object.DestroyImmediate(blocker);
             }
         }
 
@@ -443,6 +89,16 @@ namespace Rpg.Tests.Editor
             Assert.That(titleSettings, Has.Length.EqualTo(3));
             Assert.That(titleSettings.All(button => button.interactable), Is.True,
                 "Title settings must be available before committing the dev entry.");
+            // The trial's battle directors are created on demand by its own
+            // registered encounter, never by the mainline Bootstrap session.
+            Assert.That(CombatLockBreakRuntimeDirector.Instance, Is.Null,
+                "Bootstrap must not host the trial lock-break director.");
+            Assert.That(Object.FindObjectsByType<BattleClashVfxDirector>(
+                FindObjectsInactive.Include, FindObjectsSortMode.None), Is.Empty,
+                "Bootstrap must not host the trial clash VFX director.");
+            Assert.That(Object.FindObjectsByType<BattleFeelAndTelegraphDirector>(
+                FindObjectsInactive.Include, FindObjectsSortMode.None), Is.Empty,
+                "Bootstrap must not host the trial battle-feel director.");
             AsyncOperation load = entrance.OpenTrial();
             Assert.That(load, Is.Not.Null,
                 "The real Bootstrap developer entry must begin loading EchoWell.");
@@ -899,6 +555,14 @@ namespace Rpg.Tests.Editor
                 "The existing gate interaction must start the direct ORK rescue route.");
             Assert.That(EchoWellBattlePresentationScope.IsRegisteredFor(party), Is.True,
                 "The trial's own accepted gate encounter explicitly opts in to Echo Well presentation.");
+            Assert.That(CombatLockBreakRuntimeDirector.Instance, Is.Not.Null,
+                "Registering the trial encounter must create the lock-break director.");
+            Assert.That(Object.FindObjectsByType<BattleClashVfxDirector>(
+                FindObjectsInactive.Include, FindObjectsSortMode.None), Has.Length.EqualTo(1),
+                "Registering the trial encounter must create one clash VFX director.");
+            Assert.That(Object.FindObjectsByType<BattleFeelAndTelegraphDirector>(
+                FindObjectsInactive.Include, FindObjectsSortMode.None), Has.Length.EqualTo(1),
+                "Registering the trial encounter must create one battle-feel director.");
             Assert.That(ORK.Game.PlayerHandler.ActiveGroup, Is.SameAs(playerGroup));
             Assert.That(ORK.Game.ActiveGroup.Leader, Is.SameAs(party.Members[0]));
 
@@ -2812,95 +2476,6 @@ namespace Rpg.Tests.Editor
                    Time.realtimeSinceStartup < deadline)
                 yield return null;
             yield return null;
-        }
-
-        [UnityTest, Order(32)]
-        public IEnumerator GamepadSubmitOnTitleDoesNotEnterTrialOrChangeFormation()
-        {
-            bool hadPreference = PlayerPrefs.HasKey(OrkPartyBridge.FixedFormationPreferenceKey);
-            int previousPreference = PlayerPrefs.GetInt(OrkPartyBridge.FixedFormationPreferenceKey, 0);
-            InputTestFixture input = null;
-            bool inputReady = false;
-            Gamepad gamepad = null;
-            try
-            {
-                // The formation preference is a code-level developer setting.
-                // A Pad A press is both UI Submit and the Entry/Interact input;
-                // on the title it must never enter the trial or flip the mode.
-                OrkPartyBridge.SetPreferredFixedFormation(false);
-                EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
-                yield return new EnterPlayMode(expectDomainReload: true);
-
-                // Bootstrap initializes the production InputActions in Awake.
-                // Isolate the test input runtime first so queued Pad A state is
-                // deterministically delivered to both UGUI Submit and gameplay.
-                input = new InputTestFixture();
-                input.Setup();
-                inputReady = true;
-                gamepad = InputSystem.AddDevice<Gamepad>();
-                EditorSceneManager.LoadSceneInPlayMode(
-                    "Assets/Game/Scenes/Bootstrap.unity",
-                    new LoadSceneParameters(LoadSceneMode.Single));
-                yield return WaitForFrameworkInitialization();
-                // Let the live Entry owner reconcile any EventSystem that ORK
-                // creates after the scene component Awake methods have run.
-                yield return null;
-
-                var entrance = Object.FindFirstObjectByType<RpgTitleEntrance>();
-                Assert.That(entrance, Is.Not.Null);
-                var events = EventSystem.current;
-                Assert.That(events, Is.Not.Null);
-                Assert.That(events.GetComponent<InputSystemUIInputModule>(), Is.Not.Null,
-                    "Entry must use the project-owned New Input System UGUI module after ORK initializes.");
-                Assert.That(events.sendNavigationEvents, Is.True,
-                    "Visible Entry must accept UGUI navigation and Submit.");
-                // The title has no formation toggle and no trial shortcut.
-                Assert.That(entrance.GetComponentsInChildren<Button>(true).Any(item =>
-                    item.gameObject.name == "EchoWell formation toggle" ||
-                    item.gameObject.name == "Enter EchoWell button"), Is.False,
-                    "The title must offer neither the formation A/B toggle nor the trial.");
-
-                // Fixed formation stays settable in code for developer runs.
-                OrkPartyBridge.SetPreferredFixedFormation(true);
-                Assert.That(OrkPartyBridge.PreferredFixedFormation, Is.True,
-                    "Code must still be able to choose the fixed formation.");
-                Assert.That(entrance.SceneLoadRequested, Is.False,
-                    "Choosing a formation must not commit a trial entry.");
-
-                // Pad A with no focused button is only Entry/Interact. It used
-                // to load the trial from the title; it must now do nothing.
-                events.SetSelectedGameObject(null);
-                input.Press(gamepad.buttonSouth);
-                float deadline = Time.realtimeSinceStartup + 0.5f;
-                while (Time.realtimeSinceStartup < deadline)
-                    yield return null;
-                input.Release(gamepad.buttonSouth);
-                yield return null;
-                Assert.That(entrance.SceneLoadRequested, Is.False,
-                    "Pad A on the title must not enter the trial.");
-                Assert.That(RpgDevTrialEntry.RoleEncounterRequested, Is.False);
-                Assert.That(SceneManager.GetActiveScene().name,
-                    Is.EqualTo(RpgTitleEntrance.BootstrapSceneName));
-                Assert.That(OrkPartyBridge.PreferredFixedFormation, Is.True,
-                    "Pad A must not change the code-selected formation.");
-
-                OrkPartyBridge.SetPreferredFixedFormation(false);
-                Assert.That(OrkPartyBridge.PreferredFixedFormation, Is.False,
-                    "Code must still be able to restore the mobile-step preference.");
-                Assert.That(SceneManager.GetActiveScene().name,
-                    Is.EqualTo(RpgTitleEntrance.BootstrapSceneName));
-                Assert.That(entrance.SceneLoadRequested, Is.False);
-            }
-            finally
-            {
-                if (inputReady && input != null)
-                    input.TearDown();
-                if (hadPreference)
-                    PlayerPrefs.SetInt(OrkPartyBridge.FixedFormationPreferenceKey, previousPreference);
-                else
-                    PlayerPrefs.DeleteKey(OrkPartyBridge.FixedFormationPreferenceKey);
-                PlayerPrefs.Save();
-            }
         }
 
         private static IEnumerator WaitForFrameworkInitialization()

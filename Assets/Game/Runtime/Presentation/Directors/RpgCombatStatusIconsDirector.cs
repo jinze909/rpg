@@ -65,6 +65,12 @@ namespace Rpg.Runtime
         public bool IsStripVisible => _canvasRoot != null && _canvasRoot.activeSelf && _activeEntries.Count > 0;
         public int CachedTextureCount => _iconTextures.Count;
 
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStaticState()
+        {
+            _instance = null;
+        }
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void EnsureRuntimeInstance()
         {
@@ -151,7 +157,7 @@ namespace Rpg.Runtime
             _rowRect.sizeDelta = new Vector2(LayoutRowWidth(MaxVisibleBadges, Screen.width), BadgeHeightPx);
             _rowRect.anchoredPosition = new Vector2(0f, -TopOffsetPx);
 
-            Font font = RpgUiLocalization.PresentationFont(ResolveFallbackFont());
+            Font font = RpgUiLocalization.ResolveUiTextFont();
             _slots.Clear();
             for (int i = 0; i < MaxVisibleBadges; i++)
             {
@@ -320,7 +326,7 @@ namespace Rpg.Runtime
                 RefreshVisuals();
             }
 
-            float dt = Mathf.Max(0f, SanitizeFinite(deltaTime, 0f));
+            float dt = Mathf.Max(0f, RpgPresentationMath.SanitizeFinite(deltaTime, 0f));
             _elapsed += dt;
 
             for (int i = 0; i < _activeEntries.Count && i < _slots.Count; i++)
@@ -391,7 +397,7 @@ namespace Rpg.Runtime
             }
 
             float ideal = count * BadgeWidthPx + (count - 1) * BadgeGapPx;
-            float safeScreen = Mathf.Max(0f, SanitizeFinite(screenWidth, 320f));
+            float safeScreen = Mathf.Max(0f, RpgPresentationMath.SanitizeFinite(screenWidth, 320f));
             if (safeScreen <= 0f)
             {
                 return ideal;
@@ -409,7 +415,7 @@ namespace Rpg.Runtime
 
             if (_canvasRoot != null)
             {
-                DestroySafe(_canvasRoot);
+                RpgPresentationMath.DestroySafe(_canvasRoot);
                 _canvasRoot = null;
                 _canvas = null;
                 _rowRect = null;
@@ -419,7 +425,7 @@ namespace Rpg.Runtime
             {
                 if (kvp.Value != null)
                 {
-                    DestroySafe(kvp.Value);
+                    RpgPresentationMath.DestroySafe(kvp.Value);
                 }
             }
 
@@ -440,7 +446,7 @@ namespace Rpg.Runtime
 
             EnsureVisualsBuilt();
             _appliedLanguage = RpgUiLocalization.Language;
-            Font font = RpgUiLocalization.PresentationFont(ResolveFallbackFont());
+            Font font = RpgUiLocalization.ResolveUiTextFont();
 
             int count = Mathf.Min(_activeEntries.Count, _slots.Count);
             float rowWidth = LayoutRowWidth(count, Screen.width);
@@ -592,56 +598,7 @@ namespace Rpg.Runtime
 
         private static bool IsBattleActive()
         {
-            foreach (var encounter in UnityEngine.Object.FindObjectsByType<OrkRoleEncounter>())
-            {
-                if (encounter.isActiveAndEnabled && encounter.IsActive)
-                {
-                    return true;
-                }
-            }
-
-            foreach (var encounter in UnityEngine.Object.FindObjectsByType<WhitewaterDefenseEncounter>())
-            {
-                if (!encounter.isActiveAndEnabled || !encounter.IsActive)
-                {
-                    continue;
-                }
-
-                var party = encounter.GetComponent<OrkPartyBridge>();
-                if (party != null && party.BattleInProgress)
-                {
-                    return true;
-                }
-            }
-
-            return false;
-        }
-
-        private static Font ResolveFallbackFont()
-        {
-            return Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-        }
-
-        private static float SanitizeFinite(float value, float fallback)
-        {
-            return float.IsNaN(value) || float.IsInfinity(value) ? fallback : value;
-        }
-
-        private static void DestroySafe(UnityEngine.Object obj)
-        {
-            if (obj == null)
-            {
-                return;
-            }
-
-            if (Application.isPlaying)
-            {
-                UnityEngine.Object.Destroy(obj);
-            }
-            else
-            {
-                UnityEngine.Object.DestroyImmediate(obj);
-            }
+            return RpgBattleActivity.AnyBattleInProgress();
         }
     }
 }

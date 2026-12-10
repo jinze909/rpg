@@ -35,6 +35,40 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void SpawnNumberUsesTheBundledPixelFontAcrossEnglishAndChinese()
+        {
+            Font bundled = Resources.Load<Font>("Fonts/RpgCjk");
+            Assert.That(bundled, Is.Not.Null);
+
+            string previousLanguage = RpgUiLocalization.Language;
+            var host = new GameObject("CombatNumbersPixelFontTest");
+            try
+            {
+                var overhaul = host.AddComponent<RpgLiveCombatFloatingDamageNumbersOverhaul>();
+
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                Assert.That(overhaul.SpawnNumber(new Vector3(1f, 2f, 0f), 28, RpgLiveCombatNumberKind.Damage), Is.True);
+                Assert.That(overhaul.SpawnNumber(new Vector3(2f, 2f, 0f), 64, RpgLiveCombatNumberKind.CriticalDamage), Is.True);
+
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                Assert.That(overhaul.SpawnNumber(new Vector3(0f, 1f, 0f), 35, RpgLiveCombatNumberKind.Heal), Is.True);
+
+                Text[] labels = host.GetComponentsInChildren<Text>(true);
+                Assert.That(labels.Length, Is.EqualTo(RpgLiveCombatFloatingDamageNumbersOverhaul.MaxPooledNumbers));
+                foreach (Text label in labels)
+                {
+                    Assert.That(label.font, Is.SameAs(bundled), $"Label {label.name} must use the bundled pixel font.");
+                    Assert.That(label.raycastTarget, Is.False);
+                }
+            }
+            finally
+            {
+                RpgUiLocalization.SetLanguage(previousLanguage);
+                Object.DestroyImmediate(host);
+            }
+        }
+
+        [Test]
         public void StepPopupsAdvancesLifecycleAndRecyclesAfterDuration()
         {
             var host = new GameObject("CombatNumbersLifecycleTest");

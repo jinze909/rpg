@@ -159,11 +159,11 @@
 - 限制。① 破甲与格挡火花是单实例：第 8 回合起三名矛兵同回合都刺击时，举盾会连续触发三次，前两次破甲被打断，只看得清最后一名。最优 7 回合路线不会遇到。② 破甲锚在矛兵静止位置，冲刺回退的约 0.3 秒内碎片与人影错位。③ 特效用默认精灵材质，可能被白水渡的蓝色夜光压暗。
 - 证据。三张 `s00-tutorial-fx-*-en` 截图逐张检查；日志里出现 `RPG_S00_FX_CAPTURE_MISSED` 表示该张因长帧未截到，不算通过。
 
-## FX-FONT-001 · 战斗伤害飘字用系统字体（2026-12-09）
+## FX-FONT-001 · 战斗伤害飘字用系统字体（2026-12-09，已修）
 
-- 类型与状态。美术缺陷，未修。
-- 问题。正在使用的 `RpgFloatingCombatPopupsDirector`（声井战斗 `OrkRoleEncounter` 调用）用 `Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf")`（即 Arial）绘制伤害数字，没有走 `RpgUiLocalization.PresentationFont`，违反像素字体规则。未接线的 `RpgLiveCombatFloatingDamageNumbersOverhaul` 同样如此。
-- 下一行动。改用像素字体，并用战斗截图确认。
+- 类型与状态。美术缺陷，已关闭：`5ae1313ff` 起飘字导演已走 `RpgUiLocalization.PresentationFont`，系统字体只作缺失时的后备。
+- 问题（修复前）。正在使用的 `RpgFloatingCombatPopupsDirector`（声井战斗 `OrkRoleEncounter` 调用）用 `Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf")`（即 Arial）绘制伤害数字，违反像素字体规则。未接线的 `RpgLiveCombatFloatingDamageNumbersOverhaul` 同样如此。
+- 后续。候选 `codex/pending/ui-text-font-helper` 新增 `RpgUiLocalization.ResolveUiTextFont()`，Directors 与三个 Live 类改用它（像素字体在时字体不变；场景过渡帘的标题在场景加载时改用不抛异常的 `ResolveUiTextFontOrBuiltin()`）；`RpgUiTextFontGuardTests` 用只减不增的白名单守住其余 83 个文件，待同 SHA Unity CI。
 
 ## S00-FX-002 · 蓄力预警几乎不可见（2026-12-09）
 
@@ -171,14 +171,34 @@
 - 问题。琥珀色重击预警在 24px 的 S00 人影上：圆环压在胸口后面，"!" 标记没有显示，亮度被夜光压暗。敌人卡片已显示 "Heavy"，玩家仍能读到意图。
 - 下一行动。PR3 战斗界面打磨时调整位置和亮度，或改用头顶意图标记后撤掉。
 
-## ISO-ECHO-001 · 主线仍读取声井救援配置（2026-12-10）
+## ISO-ECHO-001 · 主线读取声井救援配置（2026-12-10，已修）
 
-- 类型与状态。技术债，未修；隔离第 4 步只把队伍移动配置迁到主线 `RpgPartyMovementConfig`。
-- 问题。`ExperienceStatus`（ORK 经验状态索引 4）已是 `OrkPartyBridge` 里的主线常量。标题不再读取试验场救援状态：救援奖励和三名救援队员经验两行改由 `RpgDevTrialEntry` 的开发者摘要提供，`RpgTitleTrialIsolationTests` 禁止标题引用 `EchoWellOrkParty` 和救援成员。剩下的是 `OrkPartyBridge` 的 `RescueQuestGuid`/`RescueExperience`/`RescueSettled`/`SettleRescue` 仍读取试验场的 `EchoWellRescueConfig`，救援任务只能在试验场里完成。`tools/refactor/rename_manifest.json` 仍记录旧的 `Trial/EchoWellPartyConfig` 目标，只是历史改名记录，不再运行。
-- 下一行动。删除试验场时一并去掉这些救援成员。
+- 类型与状态。技术债，候选 `codex/pending/iso-echo-rescue-members` 已修，待同 SHA Unity CI。
+- 修复。`RescueQuestGuid`/`RescueExperience`/`RescueSettled`/`SettleRescue` 从 `OrkPartyBridge` 移到试验场子类 `EchoWellOrkParty`（脚本与 GUID 不变）；主线只保留 `ExperienceStatus` 与 `PrototypeCombatantGuid`。旧原型存档的经验转移改由虚属性 `TransferLegacyPrototypeExperience` 决定，基类恒为 false，只有试验场在救援已结算时开启。救援后续 `EchoWellRescueAftermath` 只接受 `EchoWellOrkParty`。`RpgTitleTrialIsolationTests.MainlinePartyBridgeDoesNotOwnTheTrialRescue` 禁止 `OrkPartyBridge.cs` 再提及这些成员和 `EchoWellRescueConfig`。
+- 剩余。S00 `Bootstrap` 的基类队伍不再为「救援已结算 + 旧 0 号战斗者存档」转移经验；玩家无法进入试验场，此路径只影响开发存档。`tools/refactor/rename_manifest.json` 仍记录旧的 `Trial/EchoWellPartyConfig` 目标，只是历史改名记录，不再运行。
+- 下一步。试验场战斗驱动 `OrkRoleEncounter`、`RoleCombatView`、`RoleBattleAtmosphereAndJuiceDirector`、`RpgEchoWellBattleEffects` 已移入 `Runtime/Sandbox/EchoWellTrial/`（GUID 不变）。主线仍按类型名引用 `OrkRoleEncounter`：`OrkPartyBridge`、`RpgBattleTurnIndicatorDirector` 和两个 Live 表现类，要等主线有队伍战斗后再拆。
 
 ## FX-LAZY-001 · 退出时不创建特效的检查没有自动化证据（2026-12-10）
 
-- 类型与状态。测试缺口，未补。
+- 类型与状态。测试缺口，候选 `codex/pending/fx-lazy-quitting-test` 已补测试，待同 SHA Unity CI。
 - 问题。34 个特效公开创建入口已统一检查 `RpgLazyEffectHost.CanCreate`。EditMode 测试 `GlobalHostEntryPointsCreateNothingOutsidePlayMode` 只能覆盖"非运行状态"那一半；"正在退出"那一半（`s_quitting`）只靠读代码确认，21 个原本已查 `isPlaying` 的入口在旧代码上同样能通过该测试。
-- 下一行动。加一个 Play Mode 测试：通过反射置 `s_quitting = true`，调用同一批入口，确认没有新建根对象，最后复位。
+- 补法。Play Mode 测试 `GlobalHostEntryPointsCreateNothingWhileQuittingInPlayMode` 在空场景进入 Play Mode，反射置 `s_quitting = true`（字段改名会直接失败），调用与 EditMode 测试同一批入口（共用扫描方法），确认没有新建根对象，`finally` 复位；随后以 `RpgLiveCombatAmberAnvilSlamOverhaul.EnsureLiveInstance` 做对照，确认未退出时确实会建宿主；同时在退出状态下读取全部懒加载特效的 `Instance`，确认同样不建宿主。
+- 常驻特效。6 个常驻特效（如 `RpgLiveLootPickupCoinSparkleOverhaul`）的 `EnsureRuntimeInstance` 原来只查 `isPlaying`，退出时宿主若已被销毁会重建；本候选在已有实例检查之后加了 `CanCreate` 判断，已有宿主照常返回，退出时不再新建。这 6 处新判断没有测试走到（Play Mode 下宿主已存在），只靠读代码确认。
+- 下一行动。实现：无。验证：候选同 SHA CI 通过后核对该测试结果，再关闭本条。
+
+## RUNTIME-REACH-001 · 大量运行时代码没有接入玩家流程（2026-12-10）
+
+- 类型与状态。结构性缺口，未修；代码保留（不删除），等玩法任务接线。候选 `codex/pending/runtime-reachability-guard` 新增静态可达性检查，防止再新增孤立代码。
+- 事实。① `ReturnCampaignEntryHost` 除自身文件外只在三个 EditMode 测试里出现，运行时从未构造；因此 `ReturnMidgameFlowHost`、`ReturnFinaleFlowHost`、三个 hub、`ReturnStoryLedger*`、M07–M16 的 Host/Session/View、RC01–RC05 与 ST01–ST06 只有测试能走到。② 大地图 `RpgMapPlayModeController` 不在任何场景、prefab 或 asset 里（脚本 GUID 无引用），运行时代码也没有 `AddComponent` 它；`RpgInputAdapter` 只在注释里提到它，同文件的 `RpgMapInputFrame` 才被引用。连带 `World/Map` 37 个文件、`UI/Hud` 的 22 个 `RpgMap*` 面板、`RpgMapSaveSlotManager` 与 `RpgMapSaveSnapshotSerializer` 都不可达。③ 117 个懒加载特效（`Presentation/Live` 85、`Presentation/Directors` 32）只有 `SubsystemRegistration` 静态复位钩子，没有调用方创建它们。④ 意外项：M04 在玩家链上，但 `M04RosterReconciliationView` 与 `M04VoyageBatchPlan` 不可达；`RpgMapMenuRouter`、`M08DockTruthSession` 是可达文件中的孤立类型。
+- 数据。`python3 tools/refactor/reachability.py --stats`（ac8000bcc，7d9f2ab5c 同样通过）：Sandbox 以外 484 个运行时文件中 268 个不可达，共 103,480 行（Live 85 个 / 35,076 行，Directors 32 / 14,057，Story/Main 40 / 11,902，Story/Regional 39 / 10,285，Story/Campaign 9 / 2,519，World/Map 37 / 14,737，UI/Hud 22 / 12,510，World/Stage 2 / 1,362，Core/Save 2 / 1,032）；另有 4 个可达文件中的孤立类型。根为 55 个类型：`Bootstrap.unity` 的四个脚本（`RpgTitleEntrance`、`WhitewaterDefenseEncounter`、`OrkPartyBridge`、`PartyMovement2D`）、`Assets/Game/Resources` 的四个 ScriptableObject 脚本，以及 47 个带实际工作的 `RuntimeInitializeOnLoadMethod`（只复位静态字段的 `SubsystemRegistration` 钩子不算）。`EchoWellTrial.unity` 虽在构建设置里启用，但只能从编辑器或 `-rpg-dev-trial` 进入，不算根；ORK/Makinom 数据（解码 `byteData`）与资源文本里没有提到任何运行时类型名。
+- 影响。玩家实际能玩到的大约是标题 → S00 → M00–M06；中后期主线、区域故事、角色案件和大地图在玩家构建里不可玩，其测试通过不代表玩家能遇到。
+- 防回归。`tools/refactor/reachability.py --check tools/refactor/unreachable_allowlist.txt` 与 `tools/refactor/test_reachability.py`（`Repo rules` 工作流的工具测试会运行）把今天的 272 项列为只减不增的名单：新增不可达的运行时文件或类型会失败，接线后仍留在名单上的条目也会失败。分析按名字匹配（注释不算，字符串字面量算），宁可漏报，不误报；通过反射按拼接字符串找类型的情况检测不到，目前运行时代码没有这种用法。
+- 下一步。实现：由玩法任务从 M06 结束处接入 `ReturnCampaignEntryHost`，把大地图接入玩家流程，并把能用上的特效接到实际战斗时机（按特效规则，只删不可能用到的）；每接通一块就删去名单里对应的行。验证：候选同 SHA 的 Repo rules 通过后，在 Unity ORK P0 中确认 M06 之后的流程能实际进入。
+
+## TRIAL-FEEL-001 · 试验场战斗提示会套用到任何未登记的 ORK 战斗（2026-12-10，已修）
+
+- 类型与状态。潜在缺陷，当前内容里碰不到；候选 `codex/pending/trial-feel-director-scope` 已修，待同 SHA Unity CI。
+- 问题（修复前）。`Sandbox/EchoWellTrial/BattleFeelAndTelegraphDirector` 随游戏启动自动创建（`AfterSceneLoad`），每帧在全场景查找 `OrkPartyBridge`，只要有 ORK 战斗进行、`RoleEncounter` 为空且 `WhitewaterDefenseEncounter.OwnsBattlePresentation` 为假，就显示威胁横幅、先锋/破阵/支援三格职责提示、伤害飘字、镜头抖动和两段合成音效；它不看 `EchoWellBattlePresentationScope`。主线以后新增的 ORK 队伍战斗会自动出现这套试验场提示，主线每帧也多一次全场景查找。
+- 修复。核对后，试验场里能让它生效的战斗只有大门遭遇战：试验场只在两处开 ORK 战斗，大门遭遇战（`TrialFlowController.Input.cs`，开战后立即 `Register`）和 `OrkRoleEncounter`（开战前先设 `RoleEncounter`，本来就被排除）；`Clear` 只在 ORK 判定胜利、`BattleInProgress` 已为假之后调用，所以加门槛不改变试验场里看到的内容。现在它只观察 `EchoWellBattlePresentationScope.Owner`，并要求 `IsRegisteredFor(party)`，原有条件保留；`AfterSceneLoad` 自举改为 `internal static EnsureInstance()`（受 `RpgLazyEffectHost.CanCreate` 约束），由 `TrialFlowController` 在登记大门遭遇战时与另外两个导演一起创建。
+- 证据。EditMode `CombatLockBreakRuntimeDirectorTests.TrialBattleDirectorsHaveNoSceneLoadBootstrapAndCreateNothingOutsidePlayMode` 覆盖三个导演：没有场景加载自举，Play Mode 外 `EnsureInstance` 不建宿主。P0 `EchoWellOrkBattleTests.ThreePlayerCombatantsEnterOneOrkTurnBasedBattle` 断言 Bootstrap 进入 Play Mode 后场景里没有它，登记大门遭遇战后恰好一个。没有测试或截图专门断言横幅、职责提示或飘字的内容；试验场战斗截图里的横幅与提示未逐帧比对。
+- 剩余。若飘字、镜头抖动以后要给主线战斗用，改成主线自己的表现组件，不要放开这个试验场导演的门槛。

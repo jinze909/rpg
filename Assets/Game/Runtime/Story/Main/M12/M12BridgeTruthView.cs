@@ -15,7 +15,6 @@ namespace Rpg.Runtime
     {
         private readonly GameObject canvasObject;
         private readonly RectTransform panel;
-        private readonly Font latinFont;
         private readonly Text heading;
         private readonly Text body;
         private readonly Button[] choiceButtons = new Button[3];
@@ -63,19 +62,7 @@ namespace Rpg.Runtime
             this.onDisclosureSubmitted = onDisclosureSubmitted ??
                 throw new ArgumentNullException(nameof(onDisclosureSubmitted));
 
-            latinFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            canvasObject = new GameObject("M12 bridge truth canvas",
-                typeof(RectTransform), typeof(Canvas));
-            canvasObject.transform.SetParent(parent, false);
-            var canvas = canvasObject.GetComponent<Canvas>();
-            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-            canvas.sortingOrder = 154;
-            var scaler = canvasObject.AddComponent<CanvasScaler>();
-            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution = new Vector2(
-                RpgUiTheme.ReferenceWidth, RpgUiTheme.ReferenceHeight);
-            RpgUiTheme.FitReferenceArea(scaler);
-            canvasObject.AddComponent<GraphicRaycaster>();
+            canvasObject = RpgUiTheme.CreateScreenCanvas(parent, "M12 bridge truth canvas", 154).gameObject;
 
             var holder = new GameObject("M12 bridge truth bottom panel", typeof(RectTransform));
             holder.transform.SetParent(canvasObject.transform, false);
@@ -129,7 +116,7 @@ namespace Rpg.Runtime
                 if (!disposed && !CanvasDestroyed())
                     Refresh();
             }, "Lu Jun", "陆钧", "Shen Li", "沈砾", "Aunt Jiang", "姜婶",
-                "Han Qiao", "韩峤", "Lin Su", "林素");
+                "Han Qiao", "韩峤", "Yi Lei", "伊蕾", "Lin Su", "林素");
             // Each spoken line gets its own page, so the nameplate turns
             // to the speaker while they talk.
             pager.SpeakerPages = true;
@@ -156,7 +143,7 @@ namespace Rpg.Runtime
             if (disposed || IsDestroyedExternally()) return;
 
             bool zh = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
-            Font font = RpgUiLocalization.PresentationFont(latinFont);
+            Font font = RpgUiLocalization.ResolveUiTextFont();
             heading.font = body.font = linSuEchoLabel.font = font;
             for (int i = 0; i < choiceLabels.Length; i++)
                 choiceLabels[i].font = font;
@@ -203,9 +190,9 @@ namespace Rpg.Runtime
                             ? Statement(lastStatement, zh)
                             : LuJunAnswer(zh) + CampEvening(zh);
 
-                    ShowChoice(0, zh ? "核对姜婶家的抚恤账" : "Review Aunt Jiang's pension account",
+                    ShowChoice(0, JiangShenChoiceLabel(zh),
                         (session.StatementsHeard & M12StatementFlags.JiangShenHeard) == 0);
-                    ShowChoice(1, zh ? "问韩峤，核对名册" : "Ask Han Qiao about the register",
+                    ShowChoice(1, HanAndYiLeiChoiceLabel(zh),
                         (session.StatementsHeard & M12StatementFlags.HanAndYiLeiHeard) == 0);
                     if (session.ShenLiParticipating)
                         ShowChoice(2, zh ? "“沈砾，你说。”" : "\"Shen Li, your turn.\"",
@@ -217,8 +204,7 @@ namespace Rpg.Runtime
 
                 case M12Phase.TruthDisclosureChoice:
                     heading.text = zh ? "渡口的真相" : "THE TRUTH OF THE CROSSING";
-                    // No saved fact identifies an attending, authorized custodian.
-                    // Explain the required transfer without asserting it has occurred.
+                    // Custody copy follows whether Yi Lei is verified present with authority.
                     bool hanExposed = m10HanExposedPublicly();
                     // The last stakeholder's words come first; then the room turns to you.
                     string lastWords = lastWasLinSu
@@ -238,8 +224,11 @@ namespace Rpg.Runtime
                           (hanExposed
                               ? string.Empty
                               : "韩峤没有说话，只把账册往自己那边挪了挪。他知道，一旦公开，这把椅子就不是他的了。\n") +
-                          "设名册，不强迫，也不隐瞒。先把核实的副本和亲闻的证词交给有权保管的监察方；移交办妥后，愿意知道的家属才能查阅。多数人不会来；来的人，得自己扛。\n" +
-                          "若封存，由有权保管的人只收存未披露的材料，已经开始的抚恤核查照办。"
+                          (session.YiLeiPresentWithAuthority
+                              ? "设名册，不强迫，也不隐瞒。把核实的副本和亲闻的证词交给伊蕾保管；愿意知道的家属可以查阅。多数人不会来；来的人，得自己扛。\n" +
+                                "若封存，由伊蕾只收存未披露的材料，已经开始的抚恤核查照办。"
+                              : "设名册，不强迫，也不隐瞒。先把核实的副本和亲闻的证词交给有权保管的监察方；移交办妥后，愿意知道的家属才能查阅。多数人不会来；来的人，得自己扛。\n" +
+                                "若封存，由有权保管的人只收存未披露的材料，已经开始的抚恤核查照办。")
                         : "The lamp wick spits. Everyone is looking at you.\n" +
                           (hanExposed
                               ? "Han Qiao: \"The report I signed was made public at Jingwan. That cannot be revoked. Whatever you choose tonight starts from there.\"\n"
@@ -251,8 +240,11 @@ namespace Rpg.Runtime
                           (hanExposed
                               ? string.Empty
                               : "Han Qiao says nothing, only draws his ledger a little closer. He knows that once it goes public, his post goes with it.\n") +
-                          "A ledger means no one forced, nothing hidden. First hand the verified copies and firsthand testimony to a custodian with authority. Once the transfer is complete, families who ask can consult the verified copies. Most won't come. The ones who do will carry it alone.\n" +
-                          "If you seal it, an authorized custodian keeps only what has not been disclosed, and existing relief reviews continue.");
+                          (session.YiLeiPresentWithAuthority
+                              ? "A ledger means no one forced, nothing hidden. Hand the verified copies and firsthand testimony to Yi Lei for safekeeping; families who ask can consult them. Most won't come. The ones who do will carry it alone.\n" +
+                                "If you seal it, Yi Lei keeps only what has not been disclosed, and existing relief reviews continue."
+                              : "A ledger means no one forced, nothing hidden. First hand the verified copies and firsthand testimony to a custodian with authority. Once the transfer is complete, families who ask can consult the verified copies. Most won't come. The ones who do will carry it alone.\n" +
+                                "If you seal it, an authorized custodian keeps only what has not been disclosed, and existing relief reviews continue."));
                     ShowChoice(0, zh ? "公开已核实的材料" : "Publish verified evidence", !submitting);
                     ShowChoice(1, zh ? "设愿知者名册（交出副本）" : "Keep a ledger for those who ask", !submitting);
                     ShowChoice(2, zh ? "封存未公开的材料" : "Seal undisclosed material", !submitting);
@@ -296,11 +288,15 @@ namespace Rpg.Runtime
         private string CampEvening(bool zh)
         {
             return zh
-                ? "关外的据点是一间借来的渔棚，桌上点着一盏灯。三方的难处一样一样摆上了桌面：港务署扩大军械检查，会误伤返乡的普通人，粮路也可能被切断；陆钧动武，能很快清掉押运的威胁，东岸却有了再动员的借口；有权的监察方能监督移交，却管不住所有的部队。\n你把手上的材料一张一张摆成一排。有的地方空着，空着的就是没查到的。陆钧在钟楼下说的话，你也记下了。\n" +
+                ? "关外的据点是一间借来的渔棚，桌上点着一盏灯。三方的难处一样一样摆上了桌面：港务署扩大军械检查，会误伤返乡的普通人，粮路也可能被切断；陆钧动武，能很快清掉押运的威胁，东岸却有了再动员的借口；" +
+                  (session.YiLeiPresentWithAuthority ? "伊蕾能监督移交，却管不住所有的部队。" : "有权的监察方能监督移交，却管不住所有的部队。") +
+                  "\n你把手上的材料一张一张摆成一排。有的地方空着，空着的就是没查到的。陆钧在钟楼下说的话，你也记下了。\n" +
                   SeenBridgeClues(true) +
                   (session.LinSuEligible ? "角落里，一个女人一直没有说话。她是林素。\n" : string.Empty) +
                   "渡口那一夜的真相，说，还是不说？桌边的人等着一个一个说出自己的主张。你先听谁都行。"
-                : "The camp outside the pass is a borrowed fishing shed with a single lamp on the table. One by one, the three sides' troubles go on the table: if the harbor office widens its weapons searches, ordinary people heading home get caught in them, and the grain road may be cut; if Lu Jun uses force, the escort threat is cleared fast, but the east shore gets its excuse to mobilize again; An authorized supervisory body can oversee the handover, but cannot control every unit.\nYou lay out what you have, paper by paper, in a row. There are gaps in the row: the things you never found. You have written down what Lu Jun said at the bell tower, too.\n" +
+                : "The camp outside the pass is a borrowed fishing shed with a single lamp on the table. One by one, the three sides' troubles go on the table: if the harbor office widens its weapons searches, ordinary people heading home get caught in them, and the grain road may be cut; if Lu Jun uses force, the escort threat is cleared fast, but the east shore gets its excuse to mobilize again; " +
+                  (session.YiLeiPresentWithAuthority ? "Yi Lei can oversee the handover, but cannot control every unit." : "An authorized supervisory body can oversee the handover, but cannot control every unit.") +
+                  "\nYou lay out what you have, paper by paper, in a row. There are gaps in the row: the things you never found. You have written down what Lu Jun said at the bell tower, too.\n" +
                   SeenBridgeClues(false) +
                   (session.LinSuEligible ? "In the corner, a woman hasn't said a word. It's Lin Su.\n" : string.Empty) +
                   "The truth of that night at the crossing: tell it, or not? The people around the table are waiting to say where they stand. Hear them in any order you like.";
@@ -330,25 +326,21 @@ namespace Rpg.Runtime
             switch (statement)
             {
                 case M12StatementFlags.JiangShenHeard:
-                    // The current session cannot prove her attendance or the delivery
-                    // of a letter. Use the authored no-testimony fallback. Retain the
-                    // historical statement bit as the family-cost review checkpoint.
-                    return (zh
-                        ? "你想起姜婶家的抚恤账。没有她今晚亲口说的话，也没有送到手里的家书，你不能替她作答。\n"
-                        : "You think of Aunt Jiang's pension account. You have neither her words from tonight nor a delivered letter, and cannot answer for her.\n") +
-                        (session.MissingReturnRegistrationApproved
-                            ? (zh ? "失踪归还的登记已经盖过印，核账须沿用那次登记，不能从头再来。"
-                                  : "The missing-return registration was stamped. Any review must honor that registration, not start over.")
-                            : (zh ? "若公开真相，家属还得面对旧碑与抚恤账。没有办妥的手续不能当作已经批准。"
-                                  : "If the truth is published, families must face the old memorial and pension accounts. An unfinished procedure cannot be treated as approved."));
+                    return JiangShenStatement(zh);
                 case M12StatementFlags.HanAndYiLeiHeard:
                     return (m10HanExposedPublicly()
                             ? (zh ? "韩峤已经没有官职了。今天他坐在这里，是那份战报的签字人。\n"
                                   : "Han Qiao holds no office anymore. He sits here today as the man who signed that report.\n")
                             : string.Empty) +
                         (zh
-                        ? "韩峤坐在桌子的另一头，面前摊着一本账册，一直没有翻开。\n韩峤：“愿意知道的人来问，我就告诉他们那天签了什么字。我签过一次，这次可以签我自己的证词。”\n伊蕾是否在场、是否仍有保管权限，眼下没有核实。名册要有副本，也要有能抽查的人；须先请仍有权的监察方接收材料。"
-                        : "Han Qiao sits at the other end of the table, a ledger in front of him that he still hasn't opened.\nHan Qiao: \"If people want to know, let them come and ask, and I'll tell them what I signed that day. I signed once. This time I can sign my own testimony.\"\nYi Lei's presence and authority to hold the records are not established. The register needs copies and people who can spot-check it. An authorized supervisory body must accept the materials first.");
+                        ? "韩峤坐在桌子的另一头，面前摊着一本账册，一直没有翻开。\n韩峤：“愿意知道的人来问，我就告诉他们那天签了什么字。我签过一次，这次可以签我自己的证词。”\n" +
+                          (session.YiLeiPresentWithAuthority
+                              ? "伊蕾把一叠空白的册页推到桌子中间。\n伊蕾：“名册要有副本，要有能抽查的人。我可以做。”"
+                              : "伊蕾是否在场、是否仍有保管权限，眼下没有核实。名册要有副本，也要有能抽查的人；须先请仍有权的监察方接收材料。")
+                        : "Han Qiao sits at the other end of the table, a ledger in front of him that he still hasn't opened.\nHan Qiao: \"If people want to know, let them come and ask, and I'll tell them what I signed that day. I signed once. This time I can sign my own testimony.\"\n" +
+                          (session.YiLeiPresentWithAuthority
+                              ? "Yi Lei pushes a stack of blank ledger pages to the center of the table.\nYi Lei: \"The register needs copies and people who can spot-check it. I can do that.\""
+                              : "Yi Lei's presence and authority to hold the records are not established. The register needs copies and people who can spot-check it. An authorized supervisory body must accept the materials first."));
                 case M12StatementFlags.ShenLiHeard:
                     // The recovered cable clue is optional. In its absence,
                     // ground her position in the confession just recorded at the tower.
@@ -358,6 +350,56 @@ namespace Rpg.Runtime
                         : "Shen Li comes in from guarding the boat, sea-damp still on her clothes. She doesn't sit; she stands at the edge of the table.\nShen Li: \"" + (sawCable ? "I've seen the cut on that cable." : "You wrote down what Lu Jun said just now.") + " I don't want eleven hundred men standing guard over a lie.\"\nShen Li: \"Aunt Jiang has kept twelve years of receipts. Tell this, and they'll make her go through every one again. I know what she's afraid of. I just want you to know everything when you choose.\"";
                 default:
                     return string.Empty;
+            }
+        }
+
+        private string JiangShenChoiceLabel(bool zh)
+        {
+            switch (session.JiangShenPresence)
+            {
+                case M12JiangShenPresence.InPerson:
+                    return zh ? "听姜婶怎么说" : "Hear Aunt Jiang";
+                case M12JiangShenPresence.LetterDelivered:
+                    return zh ? "读姜婶捎来的家书" : "Read Aunt Jiang's letter";
+                default:
+                    return zh ? "核对姜婶家的抚恤账" : "Review Aunt Jiang's pension account";
+            }
+        }
+
+        private string HanAndYiLeiChoiceLabel(bool zh)
+        {
+            return session.YiLeiPresentWithAuthority
+                ? (zh ? "听韩峤与伊蕾怎么说" : "Hear Han Qiao and Yi Lei")
+                : (zh ? "问韩峤，核对名册" : "Ask Han Qiao about the register");
+        }
+
+        private string JiangShenStatement(bool zh)
+        {
+            string stampedNote = session.MissingReturnRegistrationApproved
+                ? (zh ? "\n失踪归还的登记已经盖过印，核账须沿用那次登记，不能从头再来。"
+                      : "\nThe missing-return registration was stamped. Any review must honor that registration, not start over.")
+                : string.Empty;
+            switch (session.JiangShenPresence)
+            {
+                case M12JiangShenPresence.InPerson:
+                    return (zh
+                        ? "姜婶是坐着船来的。她不常出远门，一路晕船，脸色还没缓过来。小豆没有跟来，她出门前把孩子托给了邻居。她把手放在膝盖上，手指绞着围裙的边。\n姜婶：“我不是怕钱。我是怕小豆长大了问我，她的英雄是谁。我得有一句话能答。”"
+                        : "Aunt Jiang came by boat. She rarely travels far, was seasick the whole way, and the color still hasn't returned to her face. Xiaodou didn't come—she left the child with a neighbor before setting out. Her hands rest on her knees, fingers twisting the hem of her apron.\nAunt Jiang: \"It's not the money I'm afraid of. I'm afraid Xiaodou will grow up and ask me who her hero was. I need an answer to give her.\"") +
+                        stampedNote;
+                case M12JiangShenPresence.LetterDelivered:
+                    return (zh
+                        ? "姜婶留在临潮没有过关，但托人捎来一封家书。纸页折得齐整，字迹细密。\n信里写着：她不是怕钱，只是怕小豆长大了问起她的英雄是谁，她得有一句话能答。"
+                        : "Aunt Jiang stayed behind in Linchao instead of crossing the pass, but she sent a letter by hand. The sheet is folded neatly, the handwriting close and careful.\nIn it she writes that it isn't the money she fears—only that Xiaodou will grow up asking who her hero was, and she needs an answer to give her.") +
+                        stampedNote;
+                default:
+                    return (zh
+                        ? "你想起姜婶家的抚恤账。没有她今晚亲口说的话，也没有送到手里的家书，你不能替她作答。\n"
+                        : "You think of Aunt Jiang's pension account. You have neither her words from tonight nor a delivered letter, and cannot answer for her.\n") +
+                        (session.MissingReturnRegistrationApproved
+                            ? (zh ? "失踪归还的登记已经盖过印，核账须沿用那次登记，不能从头再来。"
+                                  : "The missing-return registration was stamped. Any review must honor that registration, not start over.")
+                            : (zh ? "若公开真相，家属还得面对旧碑与抚恤账。没有办妥的手续不能当作已经批准。"
+                                  : "If the truth is published, families must face the old memorial and pension accounts. An unfinished procedure cannot be treated as approved."));
             }
         }
 

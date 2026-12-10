@@ -56,6 +56,12 @@ namespace Rpg.Runtime
         private float _visibilityProgress;
         private bool _isShowing;
 
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStaticState()
+        {
+            _instance = null;
+        }
+
         public static RpgDialogueSpeakerPlateDirector Instance
         {
             get
@@ -149,7 +155,7 @@ namespace Rpg.Runtime
                 return;
             }
 
-            float dt = Mathf.Clamp(SanitizeFinite(deltaTime, 0f), 0f, 0.25f);
+            float dt = Mathf.Clamp(RpgPresentationMath.SanitizeFinite(deltaTime, 0f), 0f, 0.25f);
             if (!string.Equals(_appliedLanguage, RpgUiLocalization.Language, StringComparison.Ordinal))
             {
                 RefreshAppearance(viewportWidth);
@@ -225,7 +231,7 @@ namespace Rpg.Runtime
 
         public static float LayoutPlateWidth(float screenWidth)
         {
-            float safeScreen = SanitizeFinite(screenWidth, 320f);
+            float safeScreen = RpgPresentationMath.SanitizeFinite(screenWidth, 320f);
             if (safeScreen <= 0f)
             {
                 return DefaultPlateWidth;
@@ -243,7 +249,7 @@ namespace Rpg.Runtime
 
             if (_canvasRoot != null)
             {
-                DestroySafe(_canvasRoot);
+                RpgPresentationMath.DestroySafe(_canvasRoot);
                 _canvasRoot = null;
                 _canvas = null;
                 _canvasGroup = null;
@@ -258,7 +264,7 @@ namespace Rpg.Runtime
             {
                 if (kvp.Value != null)
                 {
-                    DestroySafe(kvp.Value);
+                    RpgPresentationMath.DestroySafe(kvp.Value);
                 }
             }
 
@@ -333,7 +339,7 @@ namespace Rpg.Runtime
             _crestImage = crestGo.GetComponent<RawImage>();
             _crestImage.raycastTarget = false;
 
-            Font font = RpgUiLocalization.PresentationFont(ResolveFallbackFont());
+            Font font = RpgUiLocalization.ResolveUiTextFont();
 
             var nameGo = new GameObject("SpeakerNameLabel", typeof(RectTransform), typeof(Text));
             nameGo.transform.SetParent(innerGo.transform, false);
@@ -377,7 +383,7 @@ namespace Rpg.Runtime
             _appliedLanguage = RpgUiLocalization.Language;
             ResolveCrestStyle(_currentCrest, out string defaultSpeaker, out string defaultRole, out Color accent);
 
-            Font font = RpgUiLocalization.PresentationFont(ResolveFallbackFont());
+            Font font = RpgUiLocalization.ResolveUiTextFont();
             _plateRect.sizeDelta = new Vector2(LayoutPlateWidth(viewportWidth), PlateHeight);
             _accentTrim.color = accent;
             _crestImage.texture = GetCrestTexture(_currentCrest);
@@ -495,33 +501,6 @@ namespace Rpg.Runtime
             tex.SetPixels(pixels);
             tex.Apply(false, false);
             _crestTextures[kind] = tex;
-        }
-
-        private static Font ResolveFallbackFont()
-        {
-            return Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-        }
-
-        private static float SanitizeFinite(float value, float fallback)
-        {
-            return float.IsNaN(value) || float.IsInfinity(value) ? fallback : value;
-        }
-
-        private static void DestroySafe(UnityEngine.Object obj)
-        {
-            if (obj == null)
-            {
-                return;
-            }
-
-            if (Application.isPlaying)
-            {
-                UnityEngine.Object.Destroy(obj);
-            }
-            else
-            {
-                UnityEngine.Object.DestroyImmediate(obj);
-            }
         }
     }
 }

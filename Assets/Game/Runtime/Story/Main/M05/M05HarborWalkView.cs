@@ -21,7 +21,6 @@ namespace Rpg.Runtime
     {
         private readonly GameObject canvasObject;
         private readonly RectTransform panel;
-        private readonly Font latinFont;
         private readonly RpgPixelArtManifest artManifest;
         private readonly Image speakerPortrait;
         private readonly Text heading;
@@ -73,20 +72,8 @@ namespace Rpg.Runtime
             this.onBeatObserved = onBeatObserved;
             this.singleBeat = singleBeat;
             beat = startBeat;
-            latinFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             artManifest = RpgPixelArtManifest.LoadDefault();
-            canvasObject = new GameObject("M05 harbor walk canvas",
-                typeof(RectTransform), typeof(Canvas));
-            canvasObject.transform.SetParent(parent, false);
-            var canvas = canvasObject.GetComponent<Canvas>();
-            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-            canvas.sortingOrder = 132;
-            var scaler = canvasObject.AddComponent<CanvasScaler>();
-            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution = new Vector2(
-                RpgUiTheme.ReferenceWidth, RpgUiTheme.ReferenceHeight);
-            RpgUiTheme.FitReferenceArea(scaler);
-            canvasObject.AddComponent<GraphicRaycaster>();
+            canvasObject = RpgUiTheme.CreateScreenCanvas(parent, "M05 harbor walk canvas", 132).gameObject;
 
             var holder = new GameObject("M05 harbor bottom dialogue", typeof(RectTransform));
             holder.transform.SetParent(canvasObject.transform, false);
@@ -160,7 +147,7 @@ namespace Rpg.Runtime
             if (speakerPortrait != null)
                 RpgStoryArtResolver.ApplyPixelSprite(speakerPortrait, ResolveSpeakerSprite(beat));
             bool zh = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
-            Font font = RpgUiLocalization.PresentationFont(latinFont);
+            Font font = RpgUiLocalization.ResolveUiTextFont();
             heading.font = dialogue.font = advanceLabel.font = font;
             heading.text = M05HarborWalkCopy.Title(beat, zh);
             dialogue.text = M05HarborWalkCopy.Describe(beat, zh);

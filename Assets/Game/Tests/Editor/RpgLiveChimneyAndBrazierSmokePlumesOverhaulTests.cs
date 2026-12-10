@@ -136,6 +136,7 @@ namespace Rpg.Tests.Editor
             var bakeryFx = new GameObject("Bakery effect host");
             var mineFx = new GameObject("Mine effect host");
             var forgeFx = new GameObject("Forge effect host");
+            var anvilSlamFx = new GameObject("Amber anvil slam effect host");
             var props = new GameObject("Authored smoke props");
             try
             {
@@ -146,13 +147,17 @@ namespace Rpg.Tests.Editor
                 mine.ActivateBrazierGlow(Vector3.zero);
                 var forge = forgeFx.AddComponent<RpgLiveForgeAnvilSparkShowerOverhaul>();
                 forge.TriggerAnvilStrike(Vector3.zero);
+                var anvilSlam = anvilSlamFx.AddComponent<RpgLiveCombatAmberAnvilSlamOverhaul>();
+                anvilSlam.TriggerAnvilSlam(Vector3.zero);
 
                 var bakeryRenderers = bakeryFx.GetComponentsInChildren<SpriteRenderer>(true);
                 var mineRenderers = mineFx.GetComponentsInChildren<SpriteRenderer>(true);
                 var forgeRenderers = forgeFx.GetComponentsInChildren<SpriteRenderer>(true);
+                var anvilSlamRenderers = anvilSlamFx.GetComponentsInChildren<SpriteRenderer>(true);
                 Assert.AreEqual(RpgLiveBakeryChimneySmokeOverhaul.SmokeCloudCount, bakeryRenderers.Length);
                 Assert.AreEqual(RpgLiveMineCampBrazierEmberGlowOverhaul.EmberSparkCount + 2, mineRenderers.Length);
                 Assert.AreEqual(RpgLiveForgeAnvilSparkShowerOverhaul.SparkCount + 1, forgeRenderers.Length);
+                Assert.AreEqual(RpgLiveCombatAmberAnvilSlamOverhaul.ForgeSparkCount + 2, anvilSlamRenderers.Length);
                 foreach (var renderers in new[] { bakeryRenderers, mineRenderers, forgeRenderers })
                 {
                     foreach (var renderer in renderers)
@@ -162,6 +167,18 @@ namespace Rpg.Tests.Editor
                         Assert.IsFalse(overhaul.RegisterSmokeSource(renderer), renderer.name);
                     }
                 }
+                int anvilForgeKeywordHits = 0;
+                foreach (var renderer in anvilSlamRenderers)
+                {
+                    renderer.enabled = true;
+                    if (RpgLiveChimneyAndBrazierSmokePlumesOverhaul.MatchesSmokeSourceName(renderer.name))
+                    {
+                        anvilForgeKeywordHits++;
+                    }
+                    Assert.IsFalse(overhaul.RegisterSmokeSource(renderer), renderer.name);
+                }
+                Assert.AreEqual(RpgLiveCombatAmberAnvilSlamOverhaul.ForgeSparkCount + 1, anvilForgeKeywordHits,
+                    "Exercise the real AnvilForgeFlash and AnvilForgeSpark_* names that match the forge keyword.");
                 Assert.AreEqual(0, overhaul.ActiveEmitterCount);
 
                 // Generated effects must leave the entire 16-slot budget to real props.
@@ -184,10 +201,12 @@ namespace Rpg.Tests.Editor
                 Object.DestroyImmediate(bakeryFx);
                 Object.DestroyImmediate(mineFx);
                 Object.DestroyImmediate(forgeFx);
+                Object.DestroyImmediate(anvilSlamFx);
                 RpgLiveChimneyAndBrazierSmokePlumesOverhaul.ReleaseCachedSprites();
                 RpgLiveBakeryChimneySmokeOverhaul.ReleaseCachedSprites();
                 RpgLiveMineCampBrazierEmberGlowOverhaul.ReleaseCachedSprites();
                 RpgLiveForgeAnvilSparkShowerOverhaul.ReleaseCachedSprites();
+                RpgLiveCombatAmberAnvilSlamOverhaul.ReleaseCachedSprites();
             }
         }
 

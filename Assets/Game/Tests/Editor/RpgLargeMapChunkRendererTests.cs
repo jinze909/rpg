@@ -42,11 +42,10 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
-        public void RedSaltHarborAndWhitewaterCrossingBuildExpectedChunkGridsAndCleanUp()
+        public void RedSaltHarborBuildsExpectedChunkGridAndRejectsNullArguments()
         {
-            var root = new GameObject("Harbor and Whitewater chunk test");
+            var root = new GameObject("Harbor chunk test");
             RpgLargeMapChunkRenderer harbor = null;
-            RpgLargeMapChunkRenderer crossing = null;
             try
             {
                 // 140x84 => ceil(140/32)=5 x ceil(84/32)=3 => 15 chunks.
@@ -57,12 +56,6 @@ namespace Rpg.Tests.Editor
                 Assert.That(harbor.LightHaloCount,
                     Is.EqualTo(RedSaltHarborMapLayout.Build().PointLights.Count));
 
-                // 80x44 => ceil(80/32)=3 x ceil(44/32)=2 => 6 chunks.
-                crossing = RpgLargeMapChunkRenderer.BuildForWhitewaterCrossing(
-                    root.transform, WhitewaterCrossingMapLayout.Build());
-                Assert.That(crossing.ChunkCount, Is.EqualTo(6));
-                Assert.That(crossing.LightHaloCount, Is.EqualTo(4));
-
                 Assert.Throws<ArgumentNullException>(() =>
                     RpgLargeMapChunkRenderer.BuildForEchoWell(null, EchoWellLargeMapLayout.Build()));
                 Assert.Throws<ArgumentNullException>(() =>
@@ -71,7 +64,6 @@ namespace Rpg.Tests.Editor
             finally
             {
                 harbor?.Dispose();
-                crossing?.Dispose();
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }

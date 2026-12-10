@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using GamingIsLove.Makinom;
 using NUnit.Framework;
 using Rpg.Runtime;
+using UnityEngine;
+using UnityEngine.UI;
 
 namespace Rpg.Tests.Editor
 {
@@ -335,6 +337,163 @@ namespace Rpg.Tests.Editor
             Assert.That(M12BridgeTruthFacts.TryRecord(ordinary, read, write),
                 Is.True);
             Assert.That(writes, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void JiangShenPresenceAndYiLeiAuthorityRoundTripValidateTornAndReset()
+        {
+            var values = new Dictionary<string, int>();
+            SeedThroughM11(values);
+            Func<string, int> read = Reader(values);
+            Action<string, int> write = (k, v) => values[k] = v;
+
+            // Undefined presence enum fails closed before session creation.
+            Assert.That(M12BridgeTruthSession.TryCreateFromSavedFacts(
+                read, false, false, false, false,
+                (M12JiangShenPresence)99, true, out _), Is.False);
+
+            // Round-trip InPerson + YiLeiPresentWithAuthority = true.
+            Assert.That(M12BridgeTruthSession.TryCreateFromSavedFacts(
+                read, false, false, false, false,
+                M12JiangShenPresence.InPerson, yiLeiPresentWithAuthority: true,
+                out var session), Is.True);
+            Assert.That(session.JiangShenPresence, Is.EqualTo(M12JiangShenPresence.InPerson));
+            Assert.That(session.YiLeiPresentWithAuthority, Is.True);
+            Assert.That(session.TryConfrontLuJun(M12LuConfrontationReply.SomeWantNoMoreWar), Is.True);
+            Assert.That(session.TryHearStatement(M12StatementFlags.JiangShenHeard), Is.True);
+            Assert.That(session.TryHearStatement(M12StatementFlags.HanAndYiLeiHeard), Is.True);
+            Assert.That(session.TryDecideTruthAndCommit(
+                M12TruthDisclosure.WillingKnowersLedger, read, write), Is.True);
+
+            Assert.That(M12BridgeTruthFacts.TryRead(read, out M12BridgeTruthRecord? saved), Is.True);
+            Assert.That(saved.HasValue, Is.True);
+            Assert.That(saved.Value.JiangShenPresence, Is.EqualTo(M12JiangShenPresence.InPerson));
+            Assert.That(saved.Value.YiLeiPresentWithAuthority, Is.True);
+
+            // Corrupt new keys fail closed on read.
+            values[M12BridgeTruthFacts.JiangShenPresenceKey] = 99;
+            Assert.That(M12BridgeTruthFacts.TryRead(read, out M12BridgeTruthRecord? badPresence), Is.True);
+            Assert.That(badPresence, Is.Null);
+            values[M12BridgeTruthFacts.JiangShenPresenceKey] = (int)M12JiangShenPresence.LetterDelivered;
+            values[M12BridgeTruthFacts.YiLeiAuthorityKey] = 2;
+            Assert.That(M12BridgeTruthFacts.TryRead(read, out M12BridgeTruthRecord? badAuth), Is.True);
+            Assert.That(badAuth, Is.Null);
+
+            // Reset clears both keys; torn residue on either key is detected by HasAnyPersistedFacts.
+            Assert.That(M12BridgeTruthFacts.TryResetForNewVoyage(write), Is.True);
+            Assert.That(values[M12BridgeTruthFacts.JiangShenPresenceKey], Is.Zero);
+            Assert.That(values[M12BridgeTruthFacts.YiLeiAuthorityKey], Is.Zero);
+            Assert.That(M12BridgeTruthFacts.HasAnyPersistedFacts(read), Is.False);
+
+            values[M12BridgeTruthFacts.JiangShenPresenceKey] = (int)M12JiangShenPresence.LetterDelivered;
+            Assert.That(M12BridgeTruthFacts.HasAnyPersistedFacts(read), Is.True);
+            values[M12BridgeTruthFacts.JiangShenPresenceKey] = 0;
+            values[M12BridgeTruthFacts.YiLeiAuthorityKey] = 1;
+            Assert.That(M12BridgeTruthFacts.HasAnyPersistedFacts(read), Is.True);
+        }
+
+        [Test]
+        public void ViewRendersAuthoredJiangShenAndYiLeiBranchesBilinguallyAndRevalidatesLive()
+        {
+            var root = new GameObject("M12 jiang yilei branches");
+            string language = RpgUiLocalization.Language;
+            try
+            {
+                // 1. InPerson + YiLeiPresentWithAuthority = true
+                var values = new Dictionary<string, int>();
+                SeedThroughM11(values);
+                Func<string, int> read = Reader(values);
+                Action<string, int> write = (k, v) => values[k] = v;
+                var liveJiang = M12JiangShenPresence.InPerson;
+                bool liveYiLei = true;
+
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                using (var host = new M12BridgeTruthHost(
+                    root.transform, () => true, () => false, () => false,
+                    () => false, () => false,
+                    () => liveJiang, () => liveYiLei,
+                    read, write))
+                {
+                    Assert.That(host.TryOpen(), Is.True);
+                    var view = host.ActiveView;
+                    view.Pager.FinishAll();
+                    view.SomeWantNoMoreWarButton.onClick.Invoke();
+                    StringAssert.Contains("伊蕾能监督移交", view.Pager.FullText);
+                    Assert.That(view.HearJiangShenButton.GetComponentInChildren<Text>().text,
+                        Is.EqualTo("听姜婶怎么说"));
+                    Assert.That(view.HearHanAndYiLeiButton.GetComponentInChildren<Text>().text,
+                        Is.EqualTo("听韩峤与伊蕾怎么说"));
+
+                    view.Pager.FinishAll();
+                    view.HearJiangShenButton.onClick.Invoke();
+                    StringAssert.Contains("姜婶是坐着船来的", view.Pager.FullText);
+                    StringAssert.Contains("她的英雄是谁", view.Pager.FullText);
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                    StringAssert.Contains("Aunt Jiang came by boat", view.Pager.FullText);
+                    StringAssert.Contains("who her hero was", view.Pager.FullText);
+
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                    view.Pager.FinishAll();
+                    view.HearHanAndYiLeiButton.onClick.Invoke();
+                    Assert.That(host.Session.Phase, Is.EqualTo(M12Phase.TruthDisclosureChoice));
+                    StringAssert.Contains("伊蕾把一叠空白的册页推到桌子中间", view.Pager.FullText);
+                    StringAssert.Contains("我可以做", view.Pager.FullText);
+                    StringAssert.Contains("交给伊蕾保管", view.Pager.FullText);
+
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                    StringAssert.Contains("Yi Lei pushes a stack of blank ledger pages", view.Pager.FullText);
+                    StringAssert.Contains("I can do that", view.Pager.FullText);
+                    StringAssert.Contains("to Yi Lei for safekeeping", view.Pager.FullText);
+
+                    // Changing live authority before commit blocks stale submission.
+                    liveYiLei = false;
+                    view.Pager.FinishAll();
+                    view.WillingKnowersButton.onClick.Invoke();
+                    Assert.That(host.IsCompleted, Is.False);
+
+                    // Restoring live state allows commit and persists both fields.
+                    liveYiLei = true;
+                    view.WillingKnowersButton.onClick.Invoke();
+                    Assert.That(host.IsCompleted, Is.True);
+                    Assert.That(M12BridgeTruthFacts.TryRead(read, out M12BridgeTruthRecord? saved), Is.True);
+                    Assert.That(saved.Value.JiangShenPresence, Is.EqualTo(M12JiangShenPresence.InPerson));
+                    Assert.That(saved.Value.YiLeiPresentWithAuthority, Is.True);
+                }
+
+                // 2. LetterDelivered + YiLeiPresentWithAuthority = false
+                var letterValues = new Dictionary<string, int>();
+                SeedThroughM11(letterValues);
+                Func<string, int> readLetter = Reader(letterValues);
+                Action<string, int> writeLetter = (k, v) => letterValues[k] = v;
+
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                using (var host = new M12BridgeTruthHost(
+                    root.transform, () => true, () => false, () => false,
+                    () => false, () => false,
+                    () => M12JiangShenPresence.LetterDelivered, () => false,
+                    readLetter, writeLetter))
+                {
+                    Assert.That(host.TryOpen(), Is.True);
+                    var view = host.ActiveView;
+                    view.Pager.FinishAll();
+                    view.SomeWantNoMoreWarButton.onClick.Invoke();
+                    Assert.That(view.HearJiangShenButton.GetComponentInChildren<Text>().text,
+                        Is.EqualTo("读姜婶捎来的家书"));
+                    view.Pager.FinishAll();
+                    view.HearJiangShenButton.onClick.Invoke();
+                    StringAssert.Contains("托人捎来一封家书", view.Pager.FullText);
+                    StringAssert.DoesNotContain("坐着船来的", view.Pager.FullText);
+
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                    StringAssert.Contains("sent a letter by hand", view.Pager.FullText);
+                    StringAssert.DoesNotContain("came by boat", view.Pager.FullText);
+                }
+            }
+            finally
+            {
+                RpgUiLocalization.SetLanguage(language);
+                UnityEngine.Object.DestroyImmediate(root);
+            }
         }
     }
 }

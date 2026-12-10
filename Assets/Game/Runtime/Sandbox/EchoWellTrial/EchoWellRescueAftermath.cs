@@ -11,7 +11,7 @@ namespace Rpg.Runtime
     public sealed class EchoWellRescueAftermath : IDisposable
     {
         private const float Reach = 1.65f;
-        private readonly OrkPartyBridge party;
+        private readonly EchoWellOrkParty party;
         private readonly Action leave;
         private readonly AdventureArt art;
         private readonly RpgLargeMapExplorerController explorer;
@@ -48,7 +48,7 @@ namespace Rpg.Runtime
         private Vector2 Lever => (Vector2)layout.GateLeverTile + Vector2.one * 0.5f;
         private Vector2 Hatch => (Vector2)layout.ExtractionTile + Vector2.one * 0.5f;
 
-        public EchoWellRescueAftermath(OrkPartyBridge party, EchoWellLargeMapLayout layout,
+        public EchoWellRescueAftermath(EchoWellOrkParty party, EchoWellLargeMapLayout layout,
             AdventureArt art, Action returnFromTrial)
         {
             this.party = party;
@@ -273,7 +273,7 @@ namespace Rpg.Runtime
             if ((int)state == previousPrompt && previousLanguage == language) return;
             previousPrompt = (int)state;
             previousLanguage = language;
-            prompt.font = RpgUiLocalization.PresentationFont(Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf"));
+            prompt.font = RpgUiLocalization.ResolveUiTextFont();
             // M9: copy from tools/localization/strings/s00_whitewater_prologue.json;
             // {0} is the live control label.
             switch (state)

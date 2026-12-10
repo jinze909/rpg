@@ -8,7 +8,7 @@ using UnityEngine.SceneManagement;
 namespace Rpg.Runtime
 {
     /// <summary>Player-facing rescue encounter. All actions and health belong to ORK.</summary>
-    public sealed class OrkRoleEncounter : MonoBehaviour
+    public sealed class OrkRoleEncounter : MonoBehaviour, IRpgBattleActivitySource
     {
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void RegisterSceneEntry()
@@ -108,6 +108,8 @@ namespace Rpg.Runtime
             party.Beast.Actions.IsChoosing;
         public bool EnemyThreatSubmitted => false;
         public bool IsActive => configured && party != null && party.BattleInProgress;
+        /// <summary>Same predicate presentation directors used to scan for: enabled and active.</summary>
+        bool IRpgBattleActivitySource.IsBattleInProgress => this != null && isActiveAndEnabled && IsActive;
         public bool IsInterrupted => interrupted;
         public bool IsExposed => party != null && party.Beast != null &&
             party.Beast.Variables.GetInt("rpg.combat.role-exposed") > 0;
@@ -658,13 +660,14 @@ namespace Rpg.Runtime
         {
             if (!CanContinue || aftermath != null) return;
             RpgEchoWellBattleEffects.StopAll();
-            if (!party.EncounterWon)
+            // Only the Echo Well trial party owns the rescue quest settlement.
+            if (!party.EncounterWon || !(party is EchoWellOrkParty trialParty))
             {
                 Leave();
                 return;
             }
 
-            aftermath = new EchoWellRescueAftermath(party, layout, art, Leave);
+            aftermath = new EchoWellRescueAftermath(trialParty, layout, art, Leave);
             RpgBattleActionBannerDirector.Instance?.DismissRoleAction(view.Canvas);
             view.Dispose();
             view = null;
@@ -807,8 +810,14 @@ namespace Rpg.Runtime
             return null;
         }
 
+        private void OnEnable()
+        {
+            RpgBattleActivity.Register(this);
+        }
+
         private void OnDisable()
         {
+            RpgBattleActivity.Unregister(this);
             if (configured)
                 PublishLowHpRatio(1f);
         }

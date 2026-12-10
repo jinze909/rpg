@@ -13,7 +13,6 @@ namespace Rpg.Runtime
         private readonly M04QiQueCupEncounter cup;
         private readonly GameObject canvasObject;
         private readonly RectTransform authored;
-        private readonly Font latinFont;
         private readonly RpgPixelArtManifest artManifest;
         private readonly Image giftIcon;
         private readonly Text heading;
@@ -52,7 +51,6 @@ namespace Rpg.Runtime
             this.onFinished = onFinished;
             cup = new M04QiQueCupEncounter(qiQuePresent, debtKnown);
             cup.Begin();
-            latinFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             artManifest = RpgPixelArtManifest.LoadDefault();
             canvasObject = RpgUiTheme.CreateOverlayCanvas(
                 parent, "M04 Qi Que cup canvas", 128, out authored);
@@ -118,7 +116,7 @@ namespace Rpg.Runtime
             if (giftIcon != null)
                 RpgStoryArtResolver.ApplyPixelSprite(giftIcon, ResolveGiftSprite());
             bool zh = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
-            var font = RpgUiLocalization.PresentationFont(latinFont);
+            var font = RpgUiLocalization.ResolveUiTextFont();
             heading.font = dialogue.font = advanceLabel.font = font;
             heading.text = zh ? "出航前 · 祁雀的丑杯子" : "BEFORE DEPARTURE · QI QUE'S CUP";
             dialogue.text = M04QiQueCupCopy.Narration(cup, zh);

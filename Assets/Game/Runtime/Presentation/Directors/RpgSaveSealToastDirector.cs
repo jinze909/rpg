@@ -55,6 +55,12 @@ namespace Rpg.Runtime
         public string CurrentLabel => _currentLabel;
         public bool IsToastVisible => _isShowing && _canvasRoot != null && _canvasRoot.activeSelf;
 
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStaticState()
+        {
+            _instance = null;
+        }
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void EnsureRuntimeInstance()
         {
@@ -159,7 +165,7 @@ namespace Rpg.Runtime
             labelRect.offsetMax = new Vector2(-8f, -2f);
 
             _labelText = labelGo.GetComponent<Text>();
-            _labelText.font = RpgUiLocalization.PresentationFont(ResolveFallbackFont());
+            _labelText.font = RpgUiLocalization.ResolveUiTextFont();
             _labelText.fontSize = 13;
             _labelText.fontStyle = FontStyle.Bold;
             _labelText.alignment = TextAnchor.MiddleLeft;
@@ -177,12 +183,12 @@ namespace Rpg.Runtime
             ResolveSealStyle(kind, out string defaultLabel, out Color accentColor);
             _currentLabel = string.IsNullOrWhiteSpace(customLabel) ? defaultLabel : customLabel.Trim();
             _currentAccent = accentColor;
-            _holdDuration = Mathf.Clamp(SanitizeFinite(holdSeconds, 1.6f), 0.2f, 6.0f);
+            _holdDuration = Mathf.Clamp(RpgPresentationMath.SanitizeFinite(holdSeconds, 1.6f), 0.2f, 6.0f);
             _elapsed = 0f;
             _isShowing = true;
 
             _panelRect.sizeDelta = new Vector2(LayoutToastWidth(Screen.width), ToastHeightPx);
-            _labelText.font = RpgUiLocalization.PresentationFont(ResolveFallbackFont());
+            _labelText.font = RpgUiLocalization.ResolveUiTextFont();
             _labelText.text = _currentLabel;
 
             if (!_canvasRoot.activeSelf)
@@ -211,7 +217,7 @@ namespace Rpg.Runtime
                 return;
             }
 
-            float dt = Mathf.Max(0f, SanitizeFinite(deltaTime, 0f));
+            float dt = Mathf.Max(0f, RpgPresentationMath.SanitizeFinite(deltaTime, 0f));
             _elapsed += dt;
 
             float totalDuration = EnterDuration + _holdDuration + ExitDuration;
@@ -284,7 +290,7 @@ namespace Rpg.Runtime
 
         public static float LayoutToastWidth(float screenWidth)
         {
-            float safeScreen = Mathf.Max(0f, SanitizeFinite(screenWidth, 320f));
+            float safeScreen = Mathf.Max(0f, RpgPresentationMath.SanitizeFinite(screenWidth, 320f));
             if (safeScreen <= 0f)
             {
                 return 144f;
@@ -301,7 +307,7 @@ namespace Rpg.Runtime
 
             if (_canvasRoot != null)
             {
-                DestroySafe(_canvasRoot);
+                RpgPresentationMath.DestroySafe(_canvasRoot);
                 _canvasRoot = null;
                 _canvas = null;
                 _panelRect = null;
@@ -314,13 +320,13 @@ namespace Rpg.Runtime
 
             if (_sealTexture != null)
             {
-                DestroySafe(_sealTexture);
+                RpgPresentationMath.DestroySafe(_sealTexture);
                 _sealTexture = null;
             }
 
             if (_trimTexture != null)
             {
-                DestroySafe(_trimTexture);
+                RpgPresentationMath.DestroySafe(_trimTexture);
                 _trimTexture = null;
             }
         }
@@ -340,11 +346,6 @@ namespace Rpg.Runtime
             img.texture = _trimTexture;
             img.raycastTarget = false;
             return img;
-        }
-
-        private static Font ResolveFallbackFont()
-        {
-            return Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
         }
 
         private static Texture2D BuildPixelSealTexture()
@@ -419,28 +420,6 @@ namespace Rpg.Runtime
             tex.SetPixels(pixels);
             tex.Apply(false, false);
             return tex;
-        }
-
-        private static float SanitizeFinite(float value, float fallback)
-        {
-            return float.IsNaN(value) || float.IsInfinity(value) ? fallback : value;
-        }
-
-        private static void DestroySafe(UnityEngine.Object obj)
-        {
-            if (obj == null)
-            {
-                return;
-            }
-
-            if (Application.isPlaying)
-            {
-                UnityEngine.Object.Destroy(obj);
-            }
-            else
-            {
-                UnityEngine.Object.DestroyImmediate(obj);
-            }
         }
     }
 }

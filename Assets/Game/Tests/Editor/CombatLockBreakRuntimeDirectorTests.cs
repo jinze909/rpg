@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using System.Reflection;
 using NUnit.Framework;
 using Rpg.Runtime;
 using UnityEngine;
@@ -310,6 +312,56 @@ namespace Rpg.Tests.Editor
                 if (partyRoot != null)
                     UnityEngine.Object.DestroyImmediate(partyRoot);
             }
+        }
+
+        // The trial-only battle directors are created on demand by the Echo
+        // Well trial when it registers its own ORK encounter. A scene-load
+        // bootstrap would put them (and their per-frame update) into every
+        // session, including the mainline Title and S00 flow.
+        [Test]
+        public void TrialBattleDirectorsHaveNoSceneLoadBootstrapAndCreateNothingOutsidePlayMode()
+        {
+            Assert.That(RpgLazyEffectHost.CanCreate, Is.False, "EditMode must never create a director host.");
+            const BindingFlags anyStatic = BindingFlags.Static | BindingFlags.Public |
+                BindingFlags.NonPublic | BindingFlags.DeclaredOnly;
+            var problems = new List<string>();
+            foreach (System.Type type in new[]
+            {
+                typeof(CombatLockBreakRuntimeDirector), typeof(BattleClashVfxDirector),
+                typeof(BattleFeelAndTelegraphDirector)
+            })
+            {
+                foreach (MethodInfo method in type.GetMethods(anyStatic))
+                {
+                    foreach (RuntimeInitializeOnLoadMethodAttribute hook in
+                             method.GetCustomAttributes<RuntimeInitializeOnLoadMethodAttribute>(false))
+                    {
+                        if (hook.loadType != RuntimeInitializeLoadType.SubsystemRegistration)
+                            problems.Add(type.Name + "." + method.Name + ": " + hook.loadType + " bootstrap");
+                    }
+                }
+
+                MethodInfo ensure = type.GetMethod("EnsureInstance", anyStatic, null,
+                    System.Type.EmptyTypes, null);
+                if (ensure == null)
+                {
+                    problems.Add(type.Name + ": missing on-demand EnsureInstance()");
+                    continue;
+                }
+                var before = new HashSet<UnityEngine.Object>(UnityEngine.Object.FindObjectsByType(type,
+                    FindObjectsInactive.Include, FindObjectsSortMode.None));
+                ensure.Invoke(null, null);
+                foreach (UnityEngine.Object found in UnityEngine.Object.FindObjectsByType(type,
+                    FindObjectsInactive.Include, FindObjectsSortMode.None))
+                {
+                    if (before.Contains(found))
+                        continue;
+                    problems.Add(type.Name + ": EditMode EnsureInstance created a host");
+                    UnityEngine.Object.DestroyImmediate(((Component)found).gameObject);
+                }
+            }
+
+            Assert.That(problems, Is.Empty, string.Join("\n", problems));
         }
     }
 }

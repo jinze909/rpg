@@ -13,7 +13,6 @@ namespace Rpg.Runtime
     {
         private readonly GameObject canvasObject;
         private readonly RectTransform panel;
-        private readonly Font latinFont;
         private readonly Text heading;
         private readonly Text summary;
         private readonly Text confirmLabel;
@@ -51,19 +50,7 @@ namespace Rpg.Runtime
             this.onRecorded = onRecorded ?? throw new ArgumentNullException(nameof(onRecorded));
             this.lead = lead;
 
-            latinFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            canvasObject = new GameObject("M06 mine camp recon canvas",
-                typeof(RectTransform), typeof(Canvas));
-            canvasObject.transform.SetParent(parent, false);
-            var canvas = canvasObject.GetComponent<Canvas>();
-            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-            canvas.sortingOrder = 132;
-            var scaler = canvasObject.AddComponent<CanvasScaler>();
-            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution = new Vector2(
-                RpgUiTheme.ReferenceWidth, RpgUiTheme.ReferenceHeight);
-            RpgUiTheme.FitReferenceArea(scaler);
-            canvasObject.AddComponent<GraphicRaycaster>();
+            canvasObject = RpgUiTheme.CreateScreenCanvas(parent, "M06 mine camp recon canvas", 132).gameObject;
 
             var holder = new GameObject("M06 recon bottom panel", typeof(RectTransform));
             holder.transform.SetParent(canvasObject.transform, false);
@@ -131,7 +118,7 @@ namespace Rpg.Runtime
             }
 
             bool zh = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
-            Font font = RpgUiLocalization.PresentationFont(latinFont);
+            Font font = RpgUiLocalization.ResolveUiTextFont();
             heading.font = summary.font = confirmLabel.font = font;
             string prefix = zh ? "赤盐矿营侦察 · " : "RED SALT MINE CAMP · ";
             heading.text = prefix + M06MineCampReconSession.FormatLeadTitle(lead, zh);

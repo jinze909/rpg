@@ -58,6 +58,12 @@ namespace Rpg.Runtime
         private bool _hasInitializedPhase;
         private bool _isVisible;
 
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStaticState()
+        {
+            _instance = null;
+        }
+
         public static RpgTimeOfDayDialDirector Instance
         {
             get
@@ -174,7 +180,7 @@ namespace Rpg.Runtime
                 return;
             }
 
-            float dt = Mathf.Clamp(SanitizeFinite(deltaTime, 0f), 0f, 0.25f);
+            float dt = Mathf.Clamp(RpgPresentationMath.SanitizeFinite(deltaTime, 0f), 0f, 0.25f);
             if (_pulseRemaining > 0f)
             {
                 _pulseRemaining = Mathf.Max(0f, _pulseRemaining - dt);
@@ -185,7 +191,7 @@ namespace Rpg.Runtime
 
         public static float NormalizeMinutes(float timeOfDayMinutes)
         {
-            float safe = SanitizeFinite(timeOfDayMinutes, 480f);
+            float safe = RpgPresentationMath.SanitizeFinite(timeOfDayMinutes, 480f);
             float wrapped = safe % MinutesPerDay;
             return wrapped < 0f ? wrapped + MinutesPerDay : wrapped;
         }
@@ -258,7 +264,7 @@ namespace Rpg.Runtime
 
         public static float LayoutDialWidth(float screenWidth)
         {
-            float safeScreen = SanitizeFinite(screenWidth, 320f);
+            float safeScreen = RpgPresentationMath.SanitizeFinite(screenWidth, 320f);
             if (safeScreen <= 0f)
             {
                 return DefaultDialWidth;
@@ -277,7 +283,7 @@ namespace Rpg.Runtime
 
             if (_canvasRoot != null)
             {
-                DestroySafe(_canvasRoot);
+                RpgPresentationMath.DestroySafe(_canvasRoot);
                 _canvasRoot = null;
                 _canvas = null;
                 _canvasGroup = null;
@@ -290,7 +296,7 @@ namespace Rpg.Runtime
 
             foreach (KeyValuePair<TimeOfDayPhase, Texture2D> pair in _phaseIcons)
             {
-                DestroySafe(pair.Value);
+                RpgPresentationMath.DestroySafe(pair.Value);
             }
 
             _phaseIcons.Clear();
@@ -353,7 +359,7 @@ namespace Rpg.Runtime
             _iconImage.color = DayAccentColor;
             _iconImage.raycastTarget = false;
 
-            Font font = RpgUiLocalization.PresentationFont(ResolveFallbackFont());
+            Font font = RpgUiLocalization.ResolveUiTextFont();
 
             var phaseGo = new GameObject("PhaseLabel", typeof(RectTransform), typeof(Text));
             phaseGo.transform.SetParent(dialGo.transform, false);
@@ -410,7 +416,7 @@ namespace Rpg.Runtime
             if (!string.Equals(_appliedLanguage, RpgUiLocalization.Language, StringComparison.Ordinal))
             {
                 _appliedLanguage = RpgUiLocalization.Language;
-                Font font = RpgUiLocalization.PresentationFont(ResolveFallbackFont());
+                Font font = RpgUiLocalization.ResolveUiTextFont();
                 _phaseLabel.font = font;
                 _clockLabel.font = font;
             }
@@ -524,33 +530,6 @@ namespace Rpg.Runtime
             tex.SetPixels(pixels);
             tex.Apply(false, false);
             return tex;
-        }
-
-        private static Font ResolveFallbackFont()
-        {
-            return Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-        }
-
-        private static float SanitizeFinite(float value, float fallback)
-        {
-            return float.IsNaN(value) || float.IsInfinity(value) ? fallback : value;
-        }
-
-        private static void DestroySafe(UnityEngine.Object obj)
-        {
-            if (obj == null)
-            {
-                return;
-            }
-
-            if (Application.isPlaying)
-            {
-                UnityEngine.Object.Destroy(obj);
-            }
-            else
-            {
-                UnityEngine.Object.DestroyImmediate(obj);
-            }
         }
     }
 }

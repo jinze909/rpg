@@ -57,6 +57,12 @@ namespace Rpg.Runtime
         public string CurrentSubtitle => _subtitleText != null ? _subtitleText.text : string.Empty;
         public Texture2D RibbonTexture => _ribbonTexture;
 
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStaticState()
+        {
+            _instance = null;
+        }
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void EnsureRuntimeInstance()
         {
@@ -116,30 +122,7 @@ namespace Rpg.Runtime
 
         private void PollBattleState()
         {
-            bool inBattle = false;
-            foreach (var encounter in UnityEngine.Object.FindObjectsByType<OrkRoleEncounter>(FindObjectsSortMode.None))
-            {
-                if (encounter.isActiveAndEnabled && encounter.IsActive)
-                {
-                    inBattle = true;
-                    break;
-                }
-            }
-
-            if (!inBattle)
-            {
-                foreach (var encounter in UnityEngine.Object.FindObjectsByType<WhitewaterDefenseEncounter>(FindObjectsSortMode.None))
-                {
-                    if (!encounter.isActiveAndEnabled || !encounter.IsActive)
-                        continue;
-                    var party = encounter.GetComponent<OrkPartyBridge>();
-                    if (party != null && party.BattleInProgress)
-                    {
-                        inBattle = true;
-                        break;
-                    }
-                }
-            }
+            bool inBattle = RpgBattleActivity.AnyBattleInProgress();
 
             if (inBattle && !_wasInBattle)
             {
@@ -211,7 +194,7 @@ namespace Rpg.Runtime
             _topRuleRect = CreateHorizontalRule("StingerTopRule", _ribbonRect, 34f, brassTrim);
             _bottomRuleRect = CreateHorizontalRule("StingerBottomRule", _ribbonRect, -34f, brassTrim);
 
-            Font font = RpgUiLocalization.PresentationFont(ResolveFallbackFont());
+            Font font = RpgUiLocalization.ResolveUiTextFont();
             _titleText = CreateLabel("StingerTitle", _ribbonRect, 10f, 34, FontStyle.Bold,
                 new Color(0.98f, 0.94f, 0.84f, 1f), font);
             _subtitleText = CreateLabel("StingerSubtitle", _ribbonRect, -18f, 16, FontStyle.Normal,
@@ -252,7 +235,7 @@ namespace Rpg.Runtime
                 return;
             }
 
-            _elapsed += Mathf.Max(0f, SanitizeFinite(deltaTime, 0f));
+            _elapsed += Mathf.Max(0f, RpgPresentationMath.SanitizeFinite(deltaTime, 0f));
 
             if (_elapsed >= TotalDuration)
             {
@@ -299,7 +282,7 @@ namespace Rpg.Runtime
             _isPlaying = false;
             if (_canvasRoot != null)
             {
-                DestroySafe(_canvasRoot);
+                RpgPresentationMath.DestroySafe(_canvasRoot);
                 _canvasRoot = null;
                 _canvas = null;
                 _topBarRect = null;
@@ -315,7 +298,7 @@ namespace Rpg.Runtime
 
             if (_ribbonTexture != null)
             {
-                DestroySafe(_ribbonTexture);
+                RpgPresentationMath.DestroySafe(_ribbonTexture);
                 _ribbonTexture = null;
             }
         }
@@ -497,40 +480,6 @@ namespace Rpg.Runtime
             tex.SetPixels(pixels);
             tex.Apply(false, false);
             return tex;
-        }
-
-        private static float SanitizeFinite(float value, float fallback)
-        {
-            return float.IsNaN(value) || float.IsInfinity(value) ? fallback : value;
-        }
-
-        private static Font ResolveFallbackFont()
-        {
-            try
-            {
-                return Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            }
-            catch
-            {
-                return null;
-            }
-        }
-
-        private static void DestroySafe(UnityEngine.Object obj)
-        {
-            if (obj == null)
-            {
-                return;
-            }
-
-            if (Application.isPlaying)
-            {
-                UnityEngine.Object.Destroy(obj);
-            }
-            else
-            {
-                UnityEngine.Object.DestroyImmediate(obj);
-            }
         }
     }
 }

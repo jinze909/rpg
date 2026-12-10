@@ -43,9 +43,14 @@ namespace Rpg.Runtime
 
         private GameObject _canvasRoot;
         private Canvas _canvas;
-        private Font _fallbackFont;
         private readonly List<ActivePopup> _activePopups = new List<ActivePopup>(MaxActivePopups);
         private int _spawnCounter;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStaticState()
+        {
+            _instance = null;
+        }
 
         public static RpgFloatingCombatPopupsDirector Instance
         {
@@ -115,7 +120,6 @@ namespace Rpg.Runtime
                 return;
             }
 
-            _fallbackFont = ResolveFallbackFont();
             _canvasRoot = new GameObject("FloatingCombatPopupsCanvas", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler));
             _canvasRoot.transform.SetParent(transform, false);
 
@@ -177,15 +181,15 @@ namespace Rpg.Runtime
             }
 
             EnsureCanvasBuilt();
-            Font font = RpgUiLocalization.PresentationFont(_fallbackFont);
+            Font font = RpgUiLocalization.ResolveUiTextFont();
 
             if (_activePopups.Count >= MaxActivePopups)
             {
                 RemovePopupAt(0);
             }
 
-            float x = SanitizeFinite(normalizedViewportPos.x, 0.5f);
-            float y = SanitizeFinite(normalizedViewportPos.y, 0.5f);
+            float x = RpgPresentationMath.SanitizeFinite(normalizedViewportPos.x, 0.5f);
+            float y = RpgPresentationMath.SanitizeFinite(normalizedViewportPos.y, 0.5f);
             Vector2 anchor = new Vector2(Mathf.Clamp01(x), Mathf.Clamp01(y));
 
             bool isCritical = kind == CombatPopupKind.CriticalDamage || kind == CombatPopupKind.Expose;
@@ -250,7 +254,7 @@ namespace Rpg.Runtime
 
         public void StepPopups(float deltaTime)
         {
-            float dt = Mathf.Max(0f, SanitizeFinite(deltaTime, 0f));
+            float dt = Mathf.Max(0f, RpgPresentationMath.SanitizeFinite(deltaTime, 0f));
             for (int i = _activePopups.Count - 1; i >= 0; i--)
             {
                 ActivePopup popup = _activePopups[i];
@@ -278,7 +282,7 @@ namespace Rpg.Runtime
             {
                 if (_activePopups[i].Root != null)
                 {
-                    DestroySafe(_activePopups[i].Root);
+                    RpgPresentationMath.DestroySafe(_activePopups[i].Root);
                 }
             }
 
@@ -286,7 +290,7 @@ namespace Rpg.Runtime
 
             if (_canvasRoot != null)
             {
-                DestroySafe(_canvasRoot);
+                RpgPresentationMath.DestroySafe(_canvasRoot);
                 _canvasRoot = null;
                 _canvas = null;
             }
@@ -311,7 +315,7 @@ namespace Rpg.Runtime
 
         public static float EvaluatePopScale(float normalizedTime, bool isCritical)
         {
-            float t = Mathf.Clamp01(SanitizeFinite(normalizedTime, 0f));
+            float t = Mathf.Clamp01(RpgPresentationMath.SanitizeFinite(normalizedTime, 0f));
             float peak = isCritical ? 1.48f : 1.32f;
 
             if (t < 0.14f)
@@ -331,9 +335,9 @@ namespace Rpg.Runtime
 
         public static Vector2 EvaluateArcOffset(float normalizedTime, float horizontalDriftPx, float peakHeightPx)
         {
-            float t = Mathf.Clamp01(SanitizeFinite(normalizedTime, 0f));
-            float drift = SanitizeFinite(horizontalDriftPx, 0f);
-            float peak = Mathf.Max(0f, SanitizeFinite(peakHeightPx, 0f));
+            float t = Mathf.Clamp01(RpgPresentationMath.SanitizeFinite(normalizedTime, 0f));
+            float drift = RpgPresentationMath.SanitizeFinite(horizontalDriftPx, 0f);
+            float peak = Mathf.Max(0f, RpgPresentationMath.SanitizeFinite(peakHeightPx, 0f));
 
             float x = drift * (1f - Mathf.Pow(1f - t, 2f));
             // Smooth rising arc that lifts quickly and settles gently near the top
@@ -345,7 +349,7 @@ namespace Rpg.Runtime
 
         public static float EvaluateAlpha(float normalizedTime)
         {
-            float t = Mathf.Clamp01(SanitizeFinite(normalizedTime, 0f));
+            float t = Mathf.Clamp01(RpgPresentationMath.SanitizeFinite(normalizedTime, 0f));
             if (t <= 0.62f)
             {
                 return 1f;
@@ -375,44 +379,10 @@ namespace Rpg.Runtime
 
             if (_activePopups[index].Root != null)
             {
-                DestroySafe(_activePopups[index].Root);
+                RpgPresentationMath.DestroySafe(_activePopups[index].Root);
             }
 
             _activePopups.RemoveAt(index);
-        }
-
-        private static float SanitizeFinite(float value, float fallback)
-        {
-            return float.IsNaN(value) || float.IsInfinity(value) ? fallback : value;
-        }
-
-        private static Font ResolveFallbackFont()
-        {
-            try
-            {
-                return Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            }
-            catch
-            {
-                return null;
-            }
-        }
-
-        private static void DestroySafe(UnityEngine.Object obj)
-        {
-            if (obj == null)
-            {
-                return;
-            }
-
-            if (Application.isPlaying)
-            {
-                UnityEngine.Object.Destroy(obj);
-            }
-            else
-            {
-                UnityEngine.Object.DestroyImmediate(obj);
-            }
         }
     }
 }

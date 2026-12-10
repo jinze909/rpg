@@ -326,7 +326,7 @@ def check_version_pins() -> list[str]:
 
 
 LOC = "Assets/Game/Resources/Localization"
-# English-only on purpose (see EchoWellLocalizedRescueCopyTests).
+# English-only on purpose (see RpgUiLocalizationTests).
 ZH_ENGLISH_ONLY = frozenset({"diagnostic.fallback"})
 
 

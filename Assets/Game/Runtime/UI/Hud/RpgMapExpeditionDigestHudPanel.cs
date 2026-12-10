@@ -273,7 +273,7 @@ namespace Rpg.Runtime
             RestoreOutsideFocus();
             _disposed = true;
             _visible = false;
-            DestroySafe(_rootObject);
+            RpgPresentationMath.DestroySafe(_rootObject);
         }
 
         private bool IsPanelSelection(GameObject selected) => selected != null &&
@@ -425,7 +425,7 @@ namespace Rpg.Runtime
             // This panel presents Chinese text regardless of the story UI language.
             // Use the same pinned OFL font as EchoWell localization rather than
             // the Latin-only builtin font (blank CJK glyphs in CI GameView).
-            Font font = Resources.Load<Font>("Fonts/RpgCjk");
+            Font font = Resources.Load<Font>(RpgUiLocalization.CjkFontPath);
             if (font == null || !font.HasCharacter('远') ||
                 !font.HasCharacter('险') || !font.HasCharacter('境'))
             {
@@ -433,23 +433,6 @@ namespace Rpg.Runtime
             }
 
             return font;
-        }
-
-        private static void DestroySafe(UnityEngine.Object obj)
-        {
-            if (obj == null)
-            {
-                return;
-            }
-
-            if (Application.isPlaying)
-            {
-                UnityEngine.Object.Destroy(obj);
-            }
-            else
-            {
-                UnityEngine.Object.DestroyImmediate(obj);
-            }
         }
     }
 }

@@ -412,6 +412,12 @@ namespace Rpg.Runtime
         private float bubbleShownAt = -1f;
         private Vector3 bubbleAnchor;
 
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStaticState()
+        {
+            bubbleSprites.Clear();
+        }
+
         /// <summary>The resident a speech bubble is over (null when nobody speaks).</summary>
         public string SpeakingKey { get; private set; }
         /// <summary>The emote the bubble shows (see <see cref="SpeechMood"/>).</summary>

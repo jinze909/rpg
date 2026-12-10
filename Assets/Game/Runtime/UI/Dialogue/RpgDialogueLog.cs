@@ -26,6 +26,12 @@ namespace Rpg.Runtime
 
         private static readonly List<Entry> entries = new List<Entry>();
 
+        [UnityEngine.RuntimeInitializeOnLoadMethod(UnityEngine.RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStaticState()
+        {
+            entries.Clear();
+        }
+
         public static IReadOnlyList<Entry> Entries => entries;
 
         /// <summary>Add a line the reader has just been shown (repeats of the last line are skipped).</summary>

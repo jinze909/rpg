@@ -63,6 +63,12 @@ namespace Rpg.Runtime
         public float CurrentHorizonAlpha => _horizonGlowImage != null ? _horizonGlowImage.color.a : 0f;
         public int ActiveMoteCount => IsAtmosphereActive ? _motes.Count : 0;
 
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStaticState()
+        {
+            _instance = null;
+        }
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void EnsureRuntimeInstance()
         {
@@ -147,9 +153,9 @@ namespace Rpg.Runtime
                 return;
             }
 
-            float dt = Mathf.Clamp(SanitizeFinite(deltaTime, 0f), 0f, 0.25f);
-            float safeW = Mathf.Clamp(SanitizeFinite(viewportWidth, 1280f), 160f, 8192f);
-            float safeH = Mathf.Clamp(SanitizeFinite(viewportHeight, 720f), 160f, 8192f);
+            float dt = Mathf.Clamp(RpgPresentationMath.SanitizeFinite(deltaTime, 0f), 0f, 0.25f);
+            float safeW = Mathf.Clamp(RpgPresentationMath.SanitizeFinite(viewportWidth, 1280f), 160f, 8192f);
+            float safeH = Mathf.Clamp(RpgPresentationMath.SanitizeFinite(viewportHeight, 720f), 160f, 8192f);
 
             _clock += dt;
             if (_clock > 1000f)
@@ -193,7 +199,7 @@ namespace Rpg.Runtime
 
             if (_canvasRoot != null)
             {
-                DestroySafe(_canvasRoot);
+                RpgPresentationMath.DestroySafe(_canvasRoot);
                 _canvasRoot = null;
                 _canvas = null;
                 _horizonGlowImage = null;
@@ -202,13 +208,13 @@ namespace Rpg.Runtime
 
             if (_moteTexture != null)
             {
-                DestroySafe(_moteTexture);
+                RpgPresentationMath.DestroySafe(_moteTexture);
                 _moteTexture = null;
             }
 
             if (_glowTexture != null)
             {
-                DestroySafe(_glowTexture);
+                RpgPresentationMath.DestroySafe(_glowTexture);
                 _glowTexture = null;
             }
         }
@@ -358,28 +364,6 @@ namespace Rpg.Runtime
         {
             float wrapped = value % 1f;
             return wrapped < 0f ? wrapped + 1f : wrapped;
-        }
-
-        private static float SanitizeFinite(float value, float fallback)
-        {
-            return float.IsNaN(value) || float.IsInfinity(value) ? fallback : value;
-        }
-
-        private static void DestroySafe(UnityEngine.Object obj)
-        {
-            if (obj == null)
-            {
-                return;
-            }
-
-            if (Application.isPlaying)
-            {
-                UnityEngine.Object.Destroy(obj);
-            }
-            else
-            {
-                UnityEngine.Object.DestroyImmediate(obj);
-            }
         }
     }
 }

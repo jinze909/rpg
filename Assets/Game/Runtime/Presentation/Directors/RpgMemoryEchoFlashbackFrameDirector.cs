@@ -51,6 +51,12 @@ namespace Rpg.Runtime
         private bool _isActive;
         private bool _isExiting;
 
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStaticState()
+        {
+            _instance = null;
+        }
+
         public static RpgMemoryEchoFlashbackFrameDirector Instance
         {
             get
@@ -165,7 +171,7 @@ namespace Rpg.Runtime
                 return;
             }
 
-            float dt = Mathf.Clamp(SanitizeFinite(deltaTime, 0f), 0f, 0.25f);
+            float dt = Mathf.Clamp(RpgPresentationMath.SanitizeFinite(deltaTime, 0f), 0f, 0.25f);
             _elapsed += dt;
 
             if (_isActive)
@@ -192,7 +198,7 @@ namespace Rpg.Runtime
 
         public static float ComputeTargetBarHeight(float viewportHeight)
         {
-            float safeH = Mathf.Max(160f, SanitizeFinite(viewportHeight, 180f));
+            float safeH = Mathf.Max(160f, RpgPresentationMath.SanitizeFinite(viewportHeight, 180f));
             return Mathf.Clamp(safeH * 0.085f, 14f, 44f);
         }
 
@@ -226,7 +232,7 @@ namespace Rpg.Runtime
 
             if (_canvasRoot != null)
             {
-                DestroySafe(_canvasRoot);
+                RpgPresentationMath.DestroySafe(_canvasRoot);
                 _canvasRoot = null;
                 _canvas = null;
                 _canvasGroup = null;
@@ -239,7 +245,7 @@ namespace Rpg.Runtime
 
             if (_bracketTexture != null)
             {
-                DestroySafe(_bracketTexture);
+                RpgPresentationMath.DestroySafe(_bracketTexture);
                 _bracketTexture = null;
             }
         }
@@ -360,7 +366,7 @@ namespace Rpg.Runtime
 
             if (_bracketRects != null)
             {
-                float insetX = Mathf.Min(BracketInsetPx, Mathf.Max(4f, SanitizeFinite(viewportWidth, 320f) * 0.04f));
+                float insetX = Mathf.Min(BracketInsetPx, Mathf.Max(4f, RpgPresentationMath.SanitizeFinite(viewportWidth, 320f) * 0.04f));
                 float insetY = barHeight + 6f;
                 _bracketRects[0].anchoredPosition = new Vector2(insetX, -insetY);
                 _bracketRects[1].anchoredPosition = new Vector2(-insetX, -insetY);
@@ -426,28 +432,6 @@ namespace Rpg.Runtime
             tex.SetPixels(pixels);
             tex.Apply(false, false);
             return tex;
-        }
-
-        private static float SanitizeFinite(float value, float fallback)
-        {
-            return float.IsNaN(value) || float.IsInfinity(value) ? fallback : value;
-        }
-
-        private static void DestroySafe(UnityEngine.Object obj)
-        {
-            if (obj == null)
-            {
-                return;
-            }
-
-            if (Application.isPlaying)
-            {
-                UnityEngine.Object.Destroy(obj);
-            }
-            else
-            {
-                UnityEngine.Object.DestroyImmediate(obj);
-            }
         }
     }
 }

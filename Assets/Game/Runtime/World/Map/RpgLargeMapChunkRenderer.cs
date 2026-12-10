@@ -145,26 +145,6 @@ namespace Rpg.Runtime
                 skin: useSkin ? RpgTileSkin.Load(RpgTileSkin.UndergroundPath) : null);
         }
 
-        public static RpgLargeMapChunkRenderer BuildForWhitewaterCrossing(Transform parent,
-            WhitewaterCrossingMapLayout layout, Sprite[] tileSlices = null,
-            bool useSkin = true)
-        {
-            if (parent == null) throw new ArgumentNullException(nameof(parent));
-            if (layout == null) throw new ArgumentNullException(nameof(layout));
-
-            Sprite[] resolvedSlices = tileSlices ?? RpgPixelArtManifest.LoadDefault()?.HarborTiles;
-            return new RpgLargeMapChunkRenderer(parent, "Whitewater Crossing large map chunks",
-                layout.Width, layout.Height,
-                (x, y) => (int)layout.Tiles[x, y],
-                HarborFallbackColor,
-                layout.PointLights,
-                resolvedSlices,
-                streaming: false,
-                initialFocusTile: Vector2.zero,
-                streamingRadius: 0,
-                skin: useSkin ? RpgTileSkin.Load(RpgTileSkin.HarborPath) : null);
-        }
-
         /// <summary>
         /// Builds a camera-windowed streaming chunk renderer for world-map world
         /// maps. Only chunks within streamingRadiusChunks of focusTile are

@@ -55,6 +55,35 @@ namespace Rpg.Runtime
         Footprint = 16
     }
 
+    /// <summary>
+    /// Walkability of the shared <see cref="RpgTileKind"/> dungeon/camp tile
+    /// palette. Pure function owned by the map layer so mainline layouts
+    /// (M06 camp, RpgMapLayout) do not depend on a trial-specific layout type.
+    /// </summary>
+    public static class RpgTileWalkability
+    {
+        public static bool IsWalkable(RpgTileKind tile, bool gateOpen)
+        {
+            switch (tile)
+            {
+                case RpgTileKind.FloorPlain:
+                case RpgTileKind.FloorCracked:
+                case RpgTileKind.FloorPuddle:
+                case RpgTileKind.FloorMoss:
+                case RpgTileKind.GateOpen:
+                case RpgTileKind.BellPedestal:
+                case RpgTileKind.WetClothSpot:
+                case RpgTileKind.ExtractionHatch:
+                case RpgTileKind.FloorDrain:
+                    return true;
+                case RpgTileKind.GateClosed:
+                    return gateOpen;
+                default:
+                    return false;
+            }
+        }
+    }
+
     public enum HarborTileKind
     {
         WaterDeep = 0,
@@ -200,26 +229,8 @@ namespace Rpg.Runtime
             GlobalLightIntensity = 0.38f;
         }
 
-        public static bool IsWalkable(RpgTileKind tile, bool gateOpen)
-        {
-            switch (tile)
-            {
-                case RpgTileKind.FloorPlain:
-                case RpgTileKind.FloorCracked:
-                case RpgTileKind.FloorPuddle:
-                case RpgTileKind.FloorMoss:
-                case RpgTileKind.GateOpen:
-                case RpgTileKind.BellPedestal:
-                case RpgTileKind.WetClothSpot:
-                case RpgTileKind.ExtractionHatch:
-                case RpgTileKind.FloorDrain:
-                    return true;
-                case RpgTileKind.GateClosed:
-                    return gateOpen;
-                default:
-                    return false;
-            }
-        }
+        public static bool IsWalkable(RpgTileKind tile, bool gateOpen) =>
+            RpgTileWalkability.IsWalkable(tile, gateOpen);
 
         public static EchoWellLargeMapLayout Build()
         {
@@ -475,97 +486,6 @@ namespace Rpg.Runtime
 
             return new RedSaltHarborMapLayout(width, height, tiles,
                 new Vector2Int(16, 24), districts, triggers, lights, decor);
-        }
-    }
-
-    /// <summary>
-    /// 80x44 (3,520-tile) Whitewater Crossing pontoon bridge map for S00.
-    /// </summary>
-    public sealed class WhitewaterCrossingMapLayout
-    {
-        public int Width { get; }
-        public int Height { get; }
-        public HarborTileKind[,] Tiles { get; }
-        public Bounds CameraBounds { get; }
-        public Vector2Int PlayerSpawn { get; }
-        public Vector2Int CableAnchorTile { get; }
-        public Vector2Int BridgeheadDefenseTile { get; }
-        public Vector2Int FarBankFrontTile { get; }
-        public IReadOnlyList<RpgLight2DAnchor> PointLights { get; }
-
-        private WhitewaterCrossingMapLayout(int width, int height, HarborTileKind[,] tiles,
-            Vector2Int playerSpawn, Vector2Int cableAnchorTile,
-            Vector2Int bridgeheadDefenseTile, Vector2Int farBankFrontTile,
-            IReadOnlyList<RpgLight2DAnchor> pointLights)
-        {
-            Width = width;
-            Height = height;
-            Tiles = tiles;
-            CameraBounds = RpgWorldMapScale.BuildCameraBounds(width, height);
-            PlayerSpawn = playerSpawn;
-            CableAnchorTile = cableAnchorTile;
-            BridgeheadDefenseTile = bridgeheadDefenseTile;
-            FarBankFrontTile = farBankFrontTile;
-            PointLights = pointLights;
-        }
-
-        public static WhitewaterCrossingMapLayout Build()
-        {
-            const int width = RpgWorldMapScale.WhitewaterCrossingMinWidth;
-            const int height = RpgWorldMapScale.WhitewaterCrossingMinHeight;
-            var tiles = new HarborTileKind[width, height];
-
-            for (int x = 0; x < width; x++)
-            {
-                for (int y = 0; y < height; y++)
-                {
-                    if (x <= 20 || x >= 60)
-                    {
-                        tiles[x, y] = (y < 4 || y >= height - 4 || x < 2 || x >= width - 2)
-                            ? HarborTileKind.Crates
-                            : HarborTileKind.QuayStone;
-                    }
-                    else
-                    {
-                        tiles[x, y] = (x == 21 || x == 59)
-                            ? HarborTileKind.WaterFoam
-                            : HarborTileKind.WaterDeep;
-                    }
-                }
-            }
-
-            // 40-tile-long, 6-tile-wide pontoon bridge spanning both banks.
-            for (int x = 20; x <= 60; x++)
-            {
-                for (int y = 19; y <= 24; y++)
-                {
-                    tiles[x, y] = (y == 19 || y == 24)
-                        ? HarborTileKind.BridgeCable
-                        : HarborTileKind.BridgePlank;
-                }
-            }
-
-            // Bridgehead braziers flanking the crossing.
-            tiles[19, 17] = HarborTileKind.Brazier;
-            tiles[19, 26] = HarborTileKind.Brazier;
-            tiles[61, 17] = HarborTileKind.Brazier;
-            tiles[61, 26] = HarborTileKind.Brazier;
-
-            Color brazierFlame = new Color(1.0f, 0.66f, 0.30f, 1f);
-            var lights = new[]
-            {
-                new RpgLight2DAnchor("light.west-brazier-south", new Vector2Int(19, 17), 9f, 1.1f, brazierFlame),
-                new RpgLight2DAnchor("light.west-brazier-north", new Vector2Int(19, 26), 9f, 1.1f, brazierFlame),
-                new RpgLight2DAnchor("light.east-brazier-south", new Vector2Int(61, 17), 8f, 0.85f, brazierFlame),
-                new RpgLight2DAnchor("light.east-brazier-north", new Vector2Int(61, 26), 8f, 0.85f, brazierFlame)
-            };
-
-            return new WhitewaterCrossingMapLayout(width, height, tiles,
-                playerSpawn: new Vector2Int(14, 22),
-                cableAnchorTile: new Vector2Int(21, 22),
-                bridgeheadDefenseTile: new Vector2Int(26, 22),
-                farBankFrontTile: new Vector2Int(64, 22),
-                pointLights: lights);
         }
     }
 }

@@ -73,7 +73,7 @@ namespace Rpg.Runtime
             _supplyUseService = supplyUseService ?? _bootstrapper.CreateFieldSupplyUseService();
             _clockSecondsProvider = clockSecondsProvider ?? (() => Time.unscaledTime);
             _canReceiveWorldInput = canReceiveWorldInput ?? (() => true);
-            _font = ResolveUiFont();
+            _font = RpgUiLocalization.ResolveUiTextFontOrBuiltin();
             int supplyCount = RpgMapBountyAndSupplyCatalog.GetCampSupplies().Count;
             _sampledSlots = new RpgMapFieldSupplySlotReadout[supplyCount];
             _shownShortcuts = new string[supplyCount];
@@ -263,7 +263,7 @@ namespace Rpg.Runtime
             _disposed = true;
             _slotButtons.Clear();
             _slotLabels.Clear();
-            DestroySafe(_rootObject);
+            RpgPresentationMath.DestroySafe(_rootObject);
         }
 
         private void BuildSupplySlots(Transform parent)
@@ -564,42 +564,6 @@ namespace Rpg.Runtime
             text.color = color;
             text.raycastTarget = false;
             return text;
-        }
-
-        private static Font ResolveUiFont()
-        {
-            // Keep the existing font and layout when changing the panel language.
-            // It covers both languages and avoids text shifting across live locale changes.
-            Font font = Resources.Load<Font>("Fonts/RpgCjk");
-            if (font != null)
-            {
-                return font;
-            }
-
-            font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            if (font == null)
-            {
-                font = Resources.GetBuiltinResource<Font>("Arial.ttf");
-            }
-
-            return font;
-        }
-
-        private static void DestroySafe(UnityEngine.Object obj)
-        {
-            if (obj == null)
-            {
-                return;
-            }
-
-            if (Application.isPlaying)
-            {
-                UnityEngine.Object.Destroy(obj);
-            }
-            else
-            {
-                UnityEngine.Object.DestroyImmediate(obj);
-            }
         }
     }
 }

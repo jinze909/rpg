@@ -74,6 +74,12 @@ namespace Rpg.Runtime
         public bool IsTransitioning => _phase != TransitionCurtainPhase.Idle;
         public bool IsCanvasActive => _canvasRoot != null && _canvasRoot.activeSelf;
 
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStaticState()
+        {
+            _instance = null;
+        }
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void EnsureRuntimeInstance()
         {
@@ -235,9 +241,9 @@ namespace Rpg.Runtime
             EnsureVisualsBuilt();
 
             _activeMood = mood;
-            _closeDuration = Mathf.Clamp(SanitizeFinite(closeDuration, DefaultCloseDuration), 0.04f, 1.5f);
-            _holdDuration = Mathf.Clamp(SanitizeFinite(holdDuration, DefaultHoldDuration), 0f, 1.0f);
-            _openDuration = Mathf.Clamp(SanitizeFinite(openDuration, DefaultOpenDuration), 0.04f, 1.5f);
+            _closeDuration = Mathf.Clamp(RpgPresentationMath.SanitizeFinite(closeDuration, DefaultCloseDuration), 0.04f, 1.5f);
+            _holdDuration = Mathf.Clamp(RpgPresentationMath.SanitizeFinite(holdDuration, DefaultHoldDuration), 0f, 1.0f);
+            _openDuration = Mathf.Clamp(RpgPresentationMath.SanitizeFinite(openDuration, DefaultOpenDuration), 0.04f, 1.5f);
 
             _phase = TransitionCurtainPhase.Closing;
             _phaseElapsed = 0f;
@@ -271,7 +277,7 @@ namespace Rpg.Runtime
                 return;
             }
 
-            float dt = Mathf.Max(0f, SanitizeFinite(deltaTime, 0f));
+            float dt = Mathf.Max(0f, RpgPresentationMath.SanitizeFinite(deltaTime, 0f));
             _phaseElapsed += dt;
 
             if (_phase == TransitionCurtainPhase.Closing)
@@ -323,7 +329,7 @@ namespace Rpg.Runtime
 
             if (_canvasRoot != null)
             {
-                DestroySafe(_canvasRoot);
+                RpgPresentationMath.DestroySafe(_canvasRoot);
                 _canvasRoot = null;
                 _canvas = null;
                 _topBandRect = null;
@@ -340,13 +346,13 @@ namespace Rpg.Runtime
 
             if (_ditherFringeTexture != null)
             {
-                DestroySafe(_ditherFringeTexture);
+                RpgPresentationMath.DestroySafe(_ditherFringeTexture);
                 _ditherFringeTexture = null;
             }
 
             if (_crestTexture != null)
             {
-                DestroySafe(_crestTexture);
+                RpgPresentationMath.DestroySafe(_crestTexture);
                 _crestTexture = null;
             }
         }
@@ -551,28 +557,6 @@ namespace Rpg.Runtime
         {
             float c = Mathf.Clamp01(t);
             return c < 0.5f ? 2f * c * c : 1f - Mathf.Pow(-2f * c + 2f, 2f) * 0.5f;
-        }
-
-        private static float SanitizeFinite(float value, float fallback)
-        {
-            return float.IsNaN(value) || float.IsInfinity(value) ? fallback : value;
-        }
-
-        private static void DestroySafe(UnityEngine.Object obj)
-        {
-            if (obj == null)
-            {
-                return;
-            }
-
-            if (Application.isPlaying)
-            {
-                UnityEngine.Object.Destroy(obj);
-            }
-            else
-            {
-                UnityEngine.Object.DestroyImmediate(obj);
-            }
         }
     }
 }

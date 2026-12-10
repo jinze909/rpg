@@ -185,6 +185,12 @@ namespace Rpg.Runtime
 
         private static RpgPixelArtManifest cachedDefault;
 
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStaticState()
+        {
+            cachedDefault = null;
+        }
+
         public Sprite[] EchoWellTiles => echoWellTiles;
         public Sprite[] HarborTiles => harborTiles;
         public Sprite FerryGuideIdle => ferryGuideIdle;
