@@ -231,9 +231,7 @@ namespace Rpg.Runtime
                 panelImage.raycastTarget = false;
 
                 // Use the same bundled Chinese glyphs as the story, dock and weather HUD.
-                Font font = Resources.Load<Font>("Fonts/RpgCjk");
-                if (font == null)
-                    font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+                Font font = RpgUiLocalization.ResolveUiTextFontOrBuiltin();
 
                 var hObj = new GameObject("Headline", typeof(RectTransform), typeof(Text));
                 hObj.transform.SetParent(bannerPanel.transform, false);

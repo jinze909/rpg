@@ -22,7 +22,7 @@ namespace Rpg.Runtime
             label.transform.SetParent(parent, false);
             label.rectTransform.anchoredPosition = position;
             label.rectTransform.sizeDelta = size;
-            label.font = RpgUiLocalization.UiFontOr(Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf"));
+            label.font = RpgUiLocalization.ResolveUiTextFontOrBuiltin();
             label.fontSize = fontSize;
             label.alignment = TextAnchor.MiddleCenter;
             label.color = color;

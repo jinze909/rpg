@@ -52,7 +52,7 @@ namespace Rpg.Runtime
         {
             _bootstrapper = bootstrapper ?? throw new ArgumentNullException(nameof(bootstrapper));
             _campHaven = campHaven ?? throw new ArgumentNullException(nameof(campHaven));
-            _font = ResolveUiFont();
+            _font = RpgUiLocalization.ResolveUiTextFontOrBuiltin();
 
             _rootObject = new GameObject("MapCampMerchantHudPanel", typeof(RectTransform), typeof(Canvas));
             if (parent != null)
@@ -549,19 +549,6 @@ namespace Rpg.Runtime
                 interactable ? new Color(0.98f, 0.90f, 0.56f, 1f) : new Color(0.58f, 0.60f, 0.64f, 1f));
             txt.text = label;
             return btn;
-        }
-
-        private static Font ResolveUiFont()
-        {
-            Font font = Resources.Load<Font>("Fonts/RpgCjk");
-            if (font == null)
-                font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            if (font == null)
-            {
-                font = Resources.GetBuiltinResource<Font>("Arial.ttf");
-            }
-
-            return font;
         }
 
         private static void DestroySafe(UnityEngine.Object obj)
