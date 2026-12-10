@@ -115,12 +115,12 @@ namespace Rpg.Runtime
             bool narrow = aspect <= 0.60f;
             // Only enlarge the active decision rows. The same story and pager
             // own visibility and choice order, with no new submit handlers.
-            LayoutLetterAction(takeButton, takeLabel, 780f, narrow ? -127f : -139f, narrow);
-            LayoutLetterAction(leaveButton, leaveLabel, 780f, narrow ? -219f : -192f, narrow);
+            LayoutLetterAction(takeButton, takeLabel, 780f, narrow ? -121f : -139f, narrow);
+            LayoutLetterAction(leaveButton, leaveLabel, 780f, narrow ? -213f : -192f, narrow);
             LayoutLetterAction(readPacketButton, readPacketLabel, narrow ? 780f : 580f,
-                narrow ? -127f : -155f, narrow);
+                narrow ? -121f : -155f, narrow);
             LayoutLetterAction(continueButton, continueLabel, narrow ? 780f : 580f,
-                narrow ? -219f : -210f, narrow);
+                narrow ? -213f : -210f, narrow);
         }
 
         private static void LayoutLetterAction(Button button, Text label, float width, float y, bool narrow)

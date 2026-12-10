@@ -105,6 +105,12 @@ namespace Rpg.Tests.Editor
             var lower = (RectTransform)second.transform;
             var source = view.Dialogue.rectTransform;
             var next = (RectTransform)view.Pager.NextButton.transform;
+            var paper = upper.parent.Find("M05 Seran letters canvas paper") as RectTransform;
+            Assert.That(paper, Is.Not.Null, "Check the outlined paper, not just the larger authored canvas.");
+            var paperOutline = paper.GetComponent<Outline>();
+            Assert.That(paperOutline, Is.Not.Null);
+            float paperBottom = paper.anchoredPosition.y + paper.rect.yMin;
+            float clearBottom = paperBottom + Mathf.Abs(paperOutline.effectDistance.y);
             float upperTop = upper.anchoredPosition.y + upper.rect.height * 0.5f;
             // Next is held instead of the choices while reading. Its reserved
             // local footprint must also be clear if transitions share a frame.
@@ -118,7 +124,8 @@ namespace Rpg.Tests.Editor
                 Assert.That(button.IsInteractable(), Is.True);
                 var rect = (RectTransform)button.transform;
                 Assert.That(rect.rect.height / 3f, Is.GreaterThanOrEqualTo(26f));
-                Assert.That(rect.anchoredPosition.y - rect.rect.height * 0.5f, Is.GreaterThan(-270f));
+                Assert.That(rect.anchoredPosition.y + rect.rect.yMin, Is.GreaterThan(clearBottom),
+                    $"{button.name} must leave the lower brass outline exposed inside the paper edge.");
                 Text label = button.GetComponentInChildren<Text>();
                 var settings = label.GetGenerationSettings(label.rectTransform.rect.size);
                 settings.fontSize = label.resizeTextMaxSize;
