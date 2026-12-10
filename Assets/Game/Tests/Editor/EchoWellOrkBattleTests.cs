@@ -89,6 +89,13 @@ namespace Rpg.Tests.Editor
             Assert.That(titleSettings, Has.Length.EqualTo(3));
             Assert.That(titleSettings.All(button => button.interactable), Is.True,
                 "Title settings must be available before committing the dev entry.");
+            // The trial's battle directors are created on demand by its own
+            // registered encounter, never by the mainline Bootstrap session.
+            Assert.That(CombatLockBreakRuntimeDirector.Instance, Is.Null,
+                "Bootstrap must not host the trial lock-break director.");
+            Assert.That(Object.FindObjectsByType<BattleClashVfxDirector>(
+                FindObjectsInactive.Include, FindObjectsSortMode.None), Is.Empty,
+                "Bootstrap must not host the trial clash VFX director.");
             AsyncOperation load = entrance.OpenTrial();
             Assert.That(load, Is.Not.Null,
                 "The real Bootstrap developer entry must begin loading EchoWell.");
@@ -545,6 +552,11 @@ namespace Rpg.Tests.Editor
                 "The existing gate interaction must start the direct ORK rescue route.");
             Assert.That(EchoWellBattlePresentationScope.IsRegisteredFor(party), Is.True,
                 "The trial's own accepted gate encounter explicitly opts in to Echo Well presentation.");
+            Assert.That(CombatLockBreakRuntimeDirector.Instance, Is.Not.Null,
+                "Registering the trial encounter must create the lock-break director.");
+            Assert.That(Object.FindObjectsByType<BattleClashVfxDirector>(
+                FindObjectsInactive.Include, FindObjectsSortMode.None), Has.Length.EqualTo(1),
+                "Registering the trial encounter must create one clash VFX director.");
             Assert.That(ORK.Game.PlayerHandler.ActiveGroup, Is.SameAs(playerGroup));
             Assert.That(ORK.Game.ActiveGroup.Leader, Is.SameAs(party.Members[0]));
 
