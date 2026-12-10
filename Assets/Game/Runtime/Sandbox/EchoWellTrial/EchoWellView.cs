@@ -1536,8 +1536,14 @@ namespace Rpg.Runtime
             string pad = string.IsNullOrEmpty(ringPad) ? string.Empty :
                 (chinese ? "手柄 " : "Pad ") + ringPad;
             string binding = JoinRingBindings(ringKey, pad);
-            return raw.Replace(chinese ? "[E / 手柄 A] " : "[E / Pad A] ",
+            string hintText = raw.Replace(chinese ? "[E / 手柄 A] " : "[E / Pad A] ",
                 string.IsNullOrEmpty(binding) ? string.Empty : "[" + binding + "] ");
+            if (!layoutNarrowExplorationHint)
+                return hintText;
+            // Use the translators' existing action separator. Keep every
+            // binding and action (the second line can still group Wrap/Lift).
+            int split = hintText.IndexOf("   ", System.StringComparison.Ordinal);
+            return split < 0 ? hintText : hintText.Substring(0, split) + "\n" + hintText.Substring(split + 3);
         }
 
         private static Button CreateActionButton(Transform parent, string name, string caption, int index, Action action)
@@ -1982,6 +1988,11 @@ namespace Rpg.Runtime
             else
                 prompt = RpgUiLocalization.Get("hint.approach_bell");
 
+            // Fit two real lines into the same narrow panel, without moving
+            // the neighboring controls. All other prompts keep authored spacing.
+            float spacing = layoutNarrowExplorationHint && atBell && prompt.IndexOf('\n') >= 0 ? 0.82f : 1f;
+            if (!Mathf.Approximately(hint.lineSpacing, spacing))
+                hint.lineSpacing = spacing;
             if (hint.text != prompt)
                 hint.text = prompt;
             bellChime?.Step(Time.unscaledDeltaTime);

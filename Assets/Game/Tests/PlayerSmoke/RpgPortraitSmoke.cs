@@ -403,6 +403,11 @@ namespace Rpg.Runtime
             int bestFit = actual.fontSizeUsedForBestFit;
             int visible = actual.characterCountVisible;
             var settings = hint.GetGenerationSettings(hint.rectTransform.rect.size);
+            string[] rows = hint.text.Split('\n');
+            bool expectedBellRows = rows.Length == 2 && actual.lineCount == 2 &&
+                rows[0].IndexOf("[E / Pad A] Ring the bell", StringComparison.Ordinal) >= 0 &&
+                rows[1].IndexOf("[Q / Pad X] Wrap with the wet cloth", StringComparison.Ordinal) >= 0 &&
+                rows[1].IndexOf("[F / LB] Lift", StringComparison.Ordinal) >= 0;
             var canvas = hint.canvas;
             int fullVisible = -1;
             bool fullGenerated = false;
@@ -418,10 +423,11 @@ namespace Rpg.Runtime
                 }
             }
             Debug.Log(FormattableString.Invariant(
-                $"RPG_PORTRAIT_CONTEXT_HINT_METRICS frame={Screen.width}x{Screen.height} scale={canvas?.scaleFactor:F4} canvas={canvas?.pixelRect} world={world.pixelRect} panelY={bottom:F2}..{top:F2} ringTop={buttonTop:F2} guidanceBottom={guidanceBottom:F2} panelFits={panelFits} platePresent={plate != null} plateInteractive={plateInteractive} labelRect={hint.rectTransform.rect.size} font={hint.font?.name} authoredFont={hint.fontSize} bestFitMin={hint.resizeTextMinSize} bestFitMax={hint.resizeTextMaxSize} reportedBestFit={bestFit} textScale={settings.scaleFactor:F4} visible={visible} lines={actual.lineCount} fullGenerated={fullGenerated} fullVisible={fullVisible} textLength={hint.text.Length}"));
+                $"RPG_PORTRAIT_CONTEXT_HINT_METRICS frame={Screen.width}x{Screen.height} scale={canvas?.scaleFactor:F4} canvas={canvas?.pixelRect} world={world.pixelRect} panelY={bottom:F2}..{top:F2} ringTop={buttonTop:F2} guidanceBottom={guidanceBottom:F2} panelFits={panelFits} platePresent={plate != null} plateInteractive={plateInteractive} labelRect={hint.rectTransform.rect.size} font={hint.font?.name} authoredFont={hint.fontSize} bestFitMin={hint.resizeTextMinSize} bestFitMax={hint.resizeTextMaxSize} reportedBestFit={bestFit} expectedBellRows={expectedBellRows} textScale={settings.scaleFactor:F4} visible={visible} lines={actual.lineCount} fullGenerated={fullGenerated} fullVisible={fullVisible} textLength={hint.text.Length}"));
             failure = plate == null || plateInteractive || !panelFits ? "panel outside screen or rail intercepts input" :
                 bottom < buttonTop || top > guidanceBottom || top > world.pixelRect.yMin ? "panel crosses a recorded row boundary" :
                 bestFit < 8 || visible == 0 ? "reported best-fit size below eight or no visible characters" :
+                !expectedBellRows ? "the two authored bell rows or their actual wrap/lift hints are missing" :
                 settings.scaleFactor <= 0f ? "invalid generation scale" :
                 !fullGenerated || fullVisible != visible ? "unclipped reference differs from visible glyph count" :
                 null;
