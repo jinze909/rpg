@@ -35,6 +35,7 @@ namespace Rpg.Runtime
     /// S00 story framing without intercepting input, altering ORK combat math, or
     /// fabricating enemy intents. Command button pulsing is strictly gated on an
     /// explicit ORK-verified intent (null by default -> no guessed recommendation pulse).
+    /// The host exists only after the trial calls <see cref="EnsureInstance"/>.
     /// </summary>
     public sealed class BattleClashVfxDirector : MonoBehaviour
     {
@@ -90,10 +91,16 @@ namespace Rpg.Runtime
         private static bool IsFinite(Vector2 value) =>
             IsFinite(value.x) && IsFinite(value.y);
 
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-        private static void EnsureDirector()
+        /// <summary>
+        /// Creates the director host on demand. Only the Echo Well trial calls
+        /// this, when it registers its own ORK encounter in
+        /// <see cref="EchoWellBattlePresentationScope"/>; a session that never
+        /// starts that encounter (including the mainline Title and S00 flow)
+        /// never creates the host or runs its per-frame update.
+        /// </summary>
+        internal static void EnsureInstance()
         {
-            if (!Application.isPlaying || instance != null)
+            if (instance != null || !RpgLazyEffectHost.CanCreate)
                 return;
             var go = new GameObject("BattleClashVfxDirector");
             DontDestroyOnLoad(go);
