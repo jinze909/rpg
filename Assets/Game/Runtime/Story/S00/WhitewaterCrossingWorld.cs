@@ -164,6 +164,11 @@ namespace Rpg.Runtime
             if (mirror.Name == "S00 Han Qiao in water" && stage.x > HanQiaoAboardStageX)
                 return Map.StageToWorld(new Vector2(HanQiaoAboardStageX, stage.y)) +
                     new Vector2(0f, (stage.x - HanQiaoAboardStageX) / px);
+            // Mirror rear bridge-defense spearmen downward onto the open deck so
+            // their overhead intent markers stay clear of the top-left objective plate.
+            if (mirror.Name.StartsWith("S00 far-bank approaching figure ", StringComparison.Ordinal) &&
+                stage.y > 15f)
+                return Map.StageToWorld(new Vector2(stage.x, 30f - stage.y));
             return Map.StageToWorld(stage);
         }
 
