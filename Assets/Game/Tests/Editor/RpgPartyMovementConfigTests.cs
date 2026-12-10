@@ -76,14 +76,14 @@ namespace Rpg.Tests.Editor
             Assert.That(rescue.RescueQuestGuid, Is.EqualTo("f73158e9-7036-48d4-bebc-dd9532340dbc"));
             Assert.That(rescue.RescueExperience, Is.EqualTo(10));
             Assert.That(new SerializedObject(rescue).FindProperty("experienceStatus"), Is.Null);
-            Assert.That(OrkPartyBridge.RescueQuestGuid, Is.EqualTo(rescue.RescueQuestGuid));
-            Assert.That(OrkPartyBridge.RescueExperience, Is.EqualTo(10));
+            Assert.That(EchoWellOrkParty.RescueQuestGuid, Is.EqualTo(rescue.RescueQuestGuid));
+            Assert.That(EchoWellOrkParty.RescueExperience, Is.EqualTo(10));
             Assert.That(OrkPartyBridge.ExperienceStatus, Is.EqualTo(4));
             Assert.That(AssetDatabase.LoadMainAssetAtPath(
                 $"Assets/Gaming Is Love/_Data/Status Value/{OrkPartyBridge.ExperienceStatus} - EXP.asset"), Is.Not.Null);
             string scriptPath = AssetDatabase.GetAssetPath(MonoScript.FromScriptableObject(rescue));
             Assert.That(scriptPath, Does.StartWith("Assets/Game/Runtime/Sandbox/EchoWellTrial/"),
-                "Rescue data lives with the trial; OrkPartyBridge still reads it until a later isolation step.");
+                "Rescue data lives with the trial; only EchoWellOrkParty reads it.");
         }
     }
 }
