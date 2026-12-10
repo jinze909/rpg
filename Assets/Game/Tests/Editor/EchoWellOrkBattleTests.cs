@@ -1653,6 +1653,8 @@ namespace Rpg.Tests.Editor
                 Is.LessThanOrEqualTo(0.98f));
             Assert.That(trial.DirectCombatComplete, Is.True,
                 "Rescue must retain the real ORK combat route's victory.");
+            Assert.That(EchoWellBattlePresentationScope.IsRegistered, Is.False,
+                "Winning the trial battle must release its Echo Well presentation registration.");
             escortDeadline = Time.realtimeSinceStartup + 10f;
             while (!trial.FalseMarkerCleared && Time.realtimeSinceStartup < escortDeadline)
                 yield return null;
