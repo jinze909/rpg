@@ -146,30 +146,7 @@ namespace Rpg.Runtime
             // "RpgStageWorld". Pick the frontmost world camera during transitions.
             RpgStageWorld visibleWorld = RpgStageWorld.FindVisibleWorld();
 
-            bool battleActive = false;
-            foreach (var encounter in UnityEngine.Object.FindObjectsByType<OrkRoleEncounter>())
-            {
-                if (encounter.isActiveAndEnabled && encounter.IsActive)
-                {
-                    battleActive = true;
-                    break;
-                }
-            }
-
-            if (!battleActive)
-            {
-                foreach (var encounter in UnityEngine.Object.FindObjectsByType<WhitewaterDefenseEncounter>())
-                {
-                    if (!encounter.isActiveAndEnabled || !encounter.IsActive)
-                        continue;
-                    var party = encounter.GetComponent<OrkPartyBridge>();
-                    if (party != null && party.BattleInProgress)
-                    {
-                        battleActive = true;
-                        break;
-                    }
-                }
-            }
+            bool battleActive = RpgBattleActivity.AnyBattleInProgress();
 
             if (visibleWorld == null || battleActive)
             {
