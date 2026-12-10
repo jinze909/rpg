@@ -101,6 +101,10 @@ ADDITIONAL_UNITY_TESTS = {
         "PlayModeController_SupplyHotbarReservesSeparateHudRowAndCapturesEvidence":
             "Rpg.Tests.Editor.RpgMapPlayModeControllerTests.PlayModeController_SupplyHotbarReservesSeparateHudRowAndCapturesEvidence",
     },
+    "Assets/Game/Tests/Editor/RpgMapFourRegionPlayModeJournalAndBeaconE2ETests.cs": {
+        "TrackingQuestBuildsOneSkinnedJournalRowSet":
+            "Rpg.Tests.Editor.RpgMapFourRegionPlayModeJournalAndBeaconE2ETests.TrackingQuestBuildsOneSkinnedJournalRowSet",
+    },
     "Assets/Game/Tests/Editor/M06FamilyLetterDeliveryGameViewEvidenceTests.cs": {
         "FamilyLetterHandoffCapturesChineseAndEnglishGameViewEvidence":
             "Rpg.Tests.Editor.M06FamilyLetterDeliveryGameViewEvidenceTests.FamilyLetterHandoffCapturesChineseAndEnglishGameViewEvidence",

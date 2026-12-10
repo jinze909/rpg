@@ -205,6 +205,7 @@ namespace Rpg.Runtime
                 emptyStateText.color = new Color(0.84f, 0.88f, 0.92f, 1f);
                 emptyStateText.raycastTarget = false;
 
+                RpgLiveUiArtSkinOverhaul.SkinHierarchy(panelObj.transform);
                 visible = false;
                 rootObject.SetActive(false);
                 Refresh();
@@ -403,6 +404,7 @@ namespace Rpg.Runtime
             var background = tabObj.GetComponent<Image>();
             tabBackgrounds[tab] = background;
             var tabButton = tabObj.GetComponent<Button>();
+            tabButton.targetGraphic = background;
             tabButton.onClick.AddListener(() =>
             {
                 if (CanInvoke(tabButton))
@@ -468,10 +470,12 @@ namespace Rpg.Runtime
             btnRect.anchorMax = new Vector2(1f, 0.90f);
             btnRect.offsetMin = new Vector2(-70f, 0f);
             btnRect.offsetMax = new Vector2(-6f, 0f);
-            btnObj.GetComponent<Image>().color = interactable
+            var buttonImage = btnObj.GetComponent<Image>();
+            buttonImage.color = interactable
                 ? new Color(0.24f, 0.30f, 0.38f, 1f)
                 : new Color(0.15f, 0.17f, 0.20f, 1f);
             var btn = btnObj.GetComponent<Button>();
+            btn.targetGraphic = buttonImage;
             btn.interactable = interactable;
             if (interactable)
                 btnObj.AddComponent<RpgMapJournalRowFocus>().Reveal = () =>
@@ -503,6 +507,7 @@ namespace Rpg.Runtime
             btnText.color = interactable ? new Color(0.98f, 0.90f, 0.56f, 1f) : new Color(0.55f, 0.58f, 0.62f, 1f);
             btnText.raycastTarget = false;
 
+            RpgLiveUiArtSkinOverhaul.SkinButton(btn);
             spawnedRows.Add(rowObj);
             return btn;
         }
