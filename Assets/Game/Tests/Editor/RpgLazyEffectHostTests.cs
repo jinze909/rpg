@@ -1,11 +1,14 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using System.Text.RegularExpressions;
 using NUnit.Framework;
 using Rpg.Runtime;
+using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.TestTools;
 
 namespace Rpg.Tests.Editor
 {
@@ -215,9 +218,124 @@ namespace Rpg.Tests.Editor
         [Test]
         public void GlobalHostEntryPointsCreateNothingOutsidePlayMode()
         {
-            Assembly runtime = typeof(RpgLazyEffectHost).Assembly;
             Assert.That(RpgLazyEffectHost.CanCreate, Is.False, "EditMode must never create a lazy host.");
 
+            List<string> problems = InvokeHostEntryPointsAndCollectNewRoots("outside Play Mode");
+
+            Assert.That(problems, Is.Empty, string.Join("\n", problems));
+        }
+
+        // Covers the other half of RpgLazyEffectHost.CanCreate: in Play Mode,
+        // once the application is quitting, no entry point may spawn a host.
+        [UnityTest]
+        public IEnumerator GlobalHostEntryPointsCreateNothingWhileQuittingInPlayMode()
+        {
+            EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            yield return new EnterPlayMode(expectDomainReload: true);
+            // Let eager AfterSceneLoad hosts settle so only the scan's own
+            // synchronous creations are compared below.
+            yield return null;
+
+            Assert.That(Application.isPlaying, Is.True);
+            FieldInfo quitting = typeof(RpgLazyEffectHost).GetField(
+                "s_quitting", BindingFlags.Static | BindingFlags.NonPublic);
+            Assert.That(quitting, Is.Not.Null,
+                "RpgLazyEffectHost.s_quitting was renamed or removed; update this test with the new quitting flag.");
+            Assert.That(quitting.FieldType, Is.EqualTo(typeof(bool)));
+            bool original = (bool)quitting.GetValue(null);
+            Assert.That(original, Is.False, "A fresh Play Mode session must start with the quitting flag cleared.");
+            Assert.That(RpgLazyEffectHost.CanCreate, Is.True, "Play Mode must allow lazy hosts before quitting.");
+
+            List<string> problems;
+            try
+            {
+                quitting.SetValue(null, true);
+                Assert.That(RpgLazyEffectHost.CanCreate, Is.False, "Quitting must close the lazy host gate.");
+                problems = InvokeHostEntryPointsAndCollectNewRoots("while quitting in Play Mode");
+                problems.AddRange(ReadLazyInstancesAndCollectNewRoots());
+            }
+            finally
+            {
+                quitting.SetValue(null, original);
+            }
+
+            Assert.That(problems, Is.Empty, string.Join("\n", problems));
+
+            // Control: with the flag restored, a lazy entry that checks only
+            // CanCreate does create a new root host, so the scan above can
+            // see a creation in Play Mode and the quitting flag is what
+            // prevented it.
+            Assert.That(RpgLazyEffectHost.CanCreate, Is.True);
+            var before = new HashSet<GameObject>(SceneGameObjects());
+            GameObject host = null;
+            try
+            {
+                RpgLiveCombatAmberAnvilSlamOverhaul effect = RpgLiveCombatAmberAnvilSlamOverhaul.EnsureLiveInstance();
+                Assert.That(effect, Is.Not.Null, "Play Mode before quitting must create the lazy host.");
+                host = effect.gameObject;
+                Assert.That(before.Contains(host), Is.False, "The control host must be newly created.");
+                Assert.That(host.transform.parent, Is.Null, "A lazy host is a new root object.");
+            }
+            finally
+            {
+                if (host != null)
+                    UnityEngine.Object.DestroyImmediate(host);
+            }
+
+            yield return new ExitPlayMode();
+        }
+
+        // The lazy Instance getters are the main creation path; each has its
+        // own inline CanCreate check, so read every one with the gate closed.
+        private static List<string> ReadLazyInstancesAndCollectNewRoots()
+        {
+            Assembly runtime = typeof(RpgLazyEffectHost).Assembly;
+            var problems = new List<string>();
+            int read = 0;
+            foreach (string name in LazyEffectTypeNames)
+            {
+                Type type = runtime.GetType("Rpg.Runtime." + name);
+                PropertyInfo instance = type?.GetProperty("Instance",
+                    BindingFlags.Static | BindingFlags.Public | BindingFlags.DeclaredOnly);
+                if (instance == null || instance.GetIndexParameters().Length != 0)
+                    continue;
+                var before = new HashSet<GameObject>(SceneGameObjects());
+                try
+                {
+                    instance.GetValue(null);
+                    read++;
+                }
+                catch (TargetInvocationException e)
+                {
+                    Exception inner = e.InnerException ?? e;
+                    problems.Add(name + ".Instance: threw " + inner.GetType().Name + ": " + inner.Message);
+                }
+                foreach (GameObject created in SceneGameObjects())
+                {
+                    if (created == null || before.Contains(created) || created.transform.parent != null)
+                        continue;
+                    problems.Add(name + ".Instance: created GameObject '" + created.name + "' while quitting in Play Mode");
+                    UnityEngine.Object.DestroyImmediate(created);
+                }
+            }
+            if (read == 0)
+                problems.Add("No lazy Instance getter was read; the scan no longer reaches the lazy effects.");
+            return problems;
+        }
+
+        [UnityTearDown]
+        public IEnumerator RestoreEditMode()
+        {
+            if (Application.isPlaying)
+                yield return new ExitPlayMode();
+        }
+
+        // Invokes every public static host entry point of the presentation
+        // effects with arguments that request creation, and reports each new
+        // root GameObject (a host) it created. Created roots are destroyed.
+        private static List<string> InvokeHostEntryPointsAndCollectNewRoots(string context)
+        {
+            Assembly runtime = typeof(RpgLazyEffectHost).Assembly;
             Type[] types;
             try
             {
@@ -248,7 +366,7 @@ namespace Rpg.Tests.Editor
                     string label = type.Name + "." + method.Name;
                     if (!TryBuildArguments(method, out object[] args))
                     {
-                        problems.Add(label + ": cannot build arguments for the EditMode scan");
+                        problems.Add(label + ": cannot build arguments for the host entry scan");
                         continue;
                     }
 
@@ -274,7 +392,7 @@ namespace Rpg.Tests.Editor
                         {
                             if (created == null || before.Contains(created) || created.transform.parent != null)
                                 continue;
-                            problems.Add(label + ": created GameObject '" + created.name + "' outside Play Mode");
+                            problems.Add(label + ": created GameObject '" + created.name + "' " + context);
                             UnityEngine.Object.DestroyImmediate(created);
                         }
                     }
@@ -289,7 +407,7 @@ namespace Rpg.Tests.Editor
                     problems.Add(required + ": not reached by the host entry scan");
             }
 
-            Assert.That(problems, Is.Empty, string.Join("\n", problems));
+            return problems;
         }
 
         private static GameObject[] SceneGameObjects()
