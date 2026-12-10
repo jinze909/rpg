@@ -455,7 +455,7 @@ namespace Rpg.Editor
                 // Player regressions are developer runs: they may use the
                 // EchoWell dev trial entry, which the title never offers.
                 Arguments = (useVirtualDisplay ? $"-a -s \"-screen 0 1280x1024x24\" \"{playerPath}\" " : "") +
-                    arguments + " " + Rpg.Runtime.RpgTitleEntrance.DevTrialArgument + $" -logFile \"{log}\"",
+                    arguments + " " + Rpg.Runtime.RpgDevTrialEntry.DevTrialArgument + $" -logFile \"{log}\"",
                 WorkingDirectory = Directory.GetCurrentDirectory(),
                 UseShellExecute = false,
             };

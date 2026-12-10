@@ -19,7 +19,7 @@ namespace Rpg.Runtime
 
         private static void OnSceneLoaded(Scene scene, LoadSceneMode mode)
         {
-            if (scene.name != RpgTitleEntrance.SceneName || !RpgTitleEntrance.ConsumeRoleEncounterRequest())
+            if (scene.name != RpgDevTrialEntry.SceneName || !RpgDevTrialEntry.ConsumeRoleEncounterRequest())
                 return;
 #if UNITY_EDITOR
             if (IsLegacyEchoWellSmokeActive())

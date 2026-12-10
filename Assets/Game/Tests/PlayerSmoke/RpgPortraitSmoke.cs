@@ -81,9 +81,9 @@ namespace Rpg.Runtime
             Debug.Log("RPG_PORTRAIT_TITLE_CONTROLS_VALIDATED");
             Capture(Path.ChangeExtension(screenshot, "title.png"));
             // Developer entry (the launcher passes -rpg-dev-trial); no title control.
-            if (!RpgTitleEntrance.DevTrialEntryEnabled)
+            if (!RpgDevTrialEntry.DevTrialEntryEnabled)
             {
-                Fail("The portrait regression must be launched with " + RpgTitleEntrance.DevTrialArgument + ".");
+                Fail("The portrait regression must be launched with " + RpgDevTrialEntry.DevTrialArgument + ".");
                 yield break;
             }
             yield return FindFirstObjectByType<RpgTitleEntrance>().OpenTrial();

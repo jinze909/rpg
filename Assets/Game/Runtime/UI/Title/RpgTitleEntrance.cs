@@ -14,50 +14,17 @@ namespace Rpg.Runtime
 {
     public sealed class RpgTitleEntrance : MonoBehaviour
     {
-        public const string SceneName = "EchoWellTrial";
         public const string BootstrapSceneName = "Bootstrap";
-        public static bool RoleEncounterRequested { get; private set; }
 
-        // The selected player-facing encounter applies only to the next loaded
-        // EchoWell scene. Otherwise a later prototype comparison or reload
-        // can silently inherit the previous battle mode.
-        internal static bool ConsumeRoleEncounterRequest()
-        {
-            if (!RoleEncounterRequested) return false;
-            RoleEncounterRequested = false;
-            return true;
-        }
+        // The title offers only the story and ordinary settings. Developer
+        // sandboxes live outside it and may only use the type-neutral hooks
+        // below (LeaveForScene, ReturnSummarySource); F2 / Pad A never open
+        // anything from here.
 
-        // ------------------------------------------------ developer trial entry
-        // The EchoWell signal trial is a development play sample, not part of
-        // the story. The title never shows it and F2 / Pad A never open it.
-        // Editor sessions (tests, smoke, CI) and players started with this
-        // explicit argument may still enter it through OpenDevTrial/OpenTrial.
-        public const string DevTrialArgument = "-rpg-dev-trial";
-        private static bool? devTrialArgumentPresent;
-
-        public static bool DevTrialEntryEnabled
-        {
-            get
-            {
-                if (Application.isEditor)
-                    return true;
-                devTrialArgumentPresent ??= HasDevTrialArgument(Environment.GetCommandLineArgs());
-                return devTrialArgumentPresent.Value;
-            }
-        }
-
-        // Exact, case-sensitive match only: a prefix, a value or a similar
-        // switch never unlocks the developer entry in a player build.
-        public static bool HasDevTrialArgument(string[] args)
-        {
-            if (args == null)
-                return false;
-            foreach (string arg in args)
-                if (string.Equals(arg, DevTrialArgument, StringComparison.Ordinal))
-                    return true;
-            return false;
-        }
+        // Optional extra summary shown under the footer, supplied by a
+        // developer tool (its last exit). Unset in player sessions, where the
+        // line stays empty. Not reset with the title's own static state.
+        internal static Func<string> ReturnSummarySource { get; set; }
 
         // World effects that scan the scene (embers, smoke) ask this before
         // spawning, so nothing is drawn over the title, subtitle or menu.
@@ -82,17 +49,17 @@ namespace Rpg.Runtime
         private static void ResetStaticState()
         {
             liveEntrances.Clear();
-            devTrialArgumentPresent = null;
-            RoleEncounterRequested = false;
         }
 
         public bool IsTitleMenuVisible =>
             entryCanvas != null && entryCanvas.isActiveAndEnabled && currentPrelude == null &&
-            currentMemorial == null && trialLoad == null && !checkpointLoading;
+            currentMemorial == null && sceneLoad == null && !checkpointLoading;
 
-        public bool TrialLoadRequested => trialLoad != null;
+        public bool SceneLoadRequested => sceneLoad != null;
+        internal AsyncOperation PendingSceneLoad => sceneLoad;
 
-        private AsyncOperation trialLoad;
+        // A committed single-mode load of another scene (developer tools only).
+        private AsyncOperation sceneLoad;
         private Text titleText;
         private Text footerText;
         private Text outcomeText;
@@ -110,7 +77,7 @@ namespace Rpg.Runtime
         private M00MemorialSquare currentMemorial;
         // A UGUI Submit that closes S00 can be the same gamepad-A event
         // read by the entry menu on that frame. Do not treat it as a second
-        // request to reopen the prologue or start a developer trial load.
+        // request to reopen the prologue or start a developer scene load.
         private int lastOpeningExitFrame = -1;
         private Button languageButton;
         private RectTransform languageRect;
@@ -123,25 +90,16 @@ namespace Rpg.Runtime
         private float nextOutcomeRefreshAt;
         private const float OutcomeRefreshInterval = 0.20f;
         private string shownPreludeProgressKey;
-        private int shownOutcome = -1;
-        private bool shownOutcomeRecorded;
-        private bool shownCartKitRecovered;
-        private bool shownSafeRouteMarked;
-        private int shownBeastContacts = -1;
+        private string shownReturnSummary;
         private bool shownRescueSettled;
         private string shownRescuerExperience = string.Empty;
 
-        public int LastReturnOutcome => shownOutcome;
         public string ReturnSummaryText => outcomeText != null ? outcomeText.text : string.Empty;
-        public bool LastReturnCartKitRecovered => shownCartKitRecovered;
-        public bool LastReturnSafeRouteMarked => shownSafeRouteMarked;
-        public int LastReturnBeastContacts => shownBeastContacts;
         public bool MemorialSquareOpen => currentMemorial != null;
         public M00MemorialSquare CurrentMemorialSquare => currentMemorial;
 
         private void Awake()
         {
-            RoleEncounterRequested = false;
             RpgInputAdapter.SetEntryContext();
             RpgInputAdapter.EnsureEventSystem(transform);
             var canvas = new GameObject("EchoWell entry prompt", typeof(RectTransform), typeof(Canvas)).GetComponent<Canvas>();
@@ -159,8 +117,8 @@ namespace Rpg.Runtime
             // Only this heading is eligible for the title crest; other labels keep their generic name.
             titleText.gameObject.name = "EchoWell entry title heading";
 
-            // The title offers only the story and ordinary settings. The
-            // developer EchoWell trial has no button, prompt or shortcut here.
+            // The title offers only the story and ordinary settings. A
+            // developer sandbox has no button, prompt or shortcut here.
             footerText = RpgUiLabels.AddLabel(canvas.transform, "CLICK / ENTER / PAD A TO BEGIN", 15,
                 new Color(0.65f, 0.78f, 0.83f), new Vector2(0f, -65f), new Vector2(440f, 28f));
             outcomeText = RpgUiLabels.AddLabel(canvas.transform, "", 17,
@@ -478,7 +436,7 @@ namespace Rpg.Runtime
         }
 
         private bool CheckpointReady =>
-            entryCanvas != null && entryCanvas.isActiveAndEnabled && trialLoad == null &&
+            entryCanvas != null && entryCanvas.isActiveAndEnabled && sceneLoad == null &&
             currentPrelude == null && currentMemorial == null &&
             lastOpeningExitFrame != Time.frameCount &&
             SceneManager.GetActiveScene().name == BootstrapSceneName &&
@@ -957,7 +915,7 @@ namespace Rpg.Runtime
 
         public void OpenPrelude()
         {
-            if (checkpointLoading || currentPrelude != null || currentMemorial != null || trialLoad != null ||
+            if (checkpointLoading || currentPrelude != null || currentMemorial != null || sceneLoad != null ||
                 lastOpeningExitFrame == Time.frameCount)
                 return;
             // Confirmation applies to this visit to the entry screen.
@@ -1005,14 +963,9 @@ namespace Rpg.Runtime
             if (variables == null)
                 return;
 
-            int result = variables.GetInt(EchoWellTrial.EntryOutcomeKey);
-            bool outcomeRecorded = variables.GetInt(EchoWellTrial.EntryOutcomeRecordedKey) != 0;
-            bool cartKitRecovered = result == 2 &&
-                variables.GetInt(EchoWellTrial.EntryCartKitKey) != 0;
-            bool safeRouteMarked = cartKitRecovered &&
-                variables.GetInt(EchoWellTrial.EntrySafeRouteKey) != 0;
-            int contacts = Mathf.Clamp(
-                variables.GetInt(EchoWellTrial.EntryBeastContactsKey), 0, 999);
+            // A developer tool may supply its own last-exit summary; the
+            // title neither reads nor interprets that tool's state.
+            string returnSummary = ReturnSummarySource?.Invoke() ?? string.Empty;
             bool rescueSettled = EchoWellOrkParty.RescueSettled;
             // Read the banked progress from the actual ORK player group.
             // The result screen may outlive a replay or scene transition:
@@ -1020,31 +973,13 @@ namespace Rpg.Runtime
             string rescuerExperience = rescueSettled ? ReadRescuerExperience() : string.Empty;
             if (!force && rescueSettled == shownRescueSettled &&
                 rescuerExperience == shownRescuerExperience &&
-                result == shownOutcome && outcomeRecorded == shownOutcomeRecorded &&
-                cartKitRecovered == shownCartKitRecovered &&
-                safeRouteMarked == shownSafeRouteMarked && contacts == shownBeastContacts)
+                returnSummary == shownReturnSummary)
                 return;
 
-            shownOutcome = result;
             shownRescueSettled = rescueSettled;
             shownRescuerExperience = rescuerExperience;
-            shownOutcomeRecorded = outcomeRecorded;
-            shownCartKitRecovered = cartKitRecovered;
-            shownSafeRouteMarked = safeRouteMarked;
-            shownBeastContacts = contacts;
-            string encounterReport = contacts > 0
-                ? string.Format(RpgUiLocalization.Get("entry.contacts"), contacts)
-                : result > 0 ? RpgUiLocalization.Get("entry.clean_evasion") : "";
-            outcomeText.text = result == 2
-                ? RpgUiLocalization.Get("entry.safe_corrected") +
-                    (cartKitRecovered ? RpgUiLocalization.Get("entry.kit_recovered") : "") +
-                    (safeRouteMarked ? RpgUiLocalization.Get("entry.route_posted") : "") +
-                    encounterReport
-                : result == 1 ? RpgUiLocalization.Get("entry.safe_pending") +
-                    encounterReport
-                : contacts > 0 || outcomeRecorded
-                    ? string.Format(RpgUiLocalization.Get("entry.withdrawn"), contacts)
-                    : "";
+            shownReturnSummary = returnSummary;
+            outcomeText.text = returnSummary;
             if (rescueSettled)
             {
                 outcomeText.text += (outcomeText.text.Length > 0 ? "\n" : "") +
@@ -1079,30 +1014,18 @@ namespace Rpg.Runtime
                 " 1-3: " + string.Join(" / ", amount);
         }
 
-        // Developer / CI entry into the EchoWell role encounter (the former
-        // title "Enter the trial" button). Not reachable from any title
-        // control or shortcut; see DevTrialEntryEnabled.
-        public AsyncOperation OpenDevTrial()
-        {
-            if (!DevTrialEntryEnabled || checkpointLoading || trialLoad != null ||
-                currentPrelude != null || currentMemorial != null ||
-                lastOpeningExitFrame == Time.frameCount)
-                return trialLoad;
-            RoleEncounterRequested = true;
-            AsyncOperation load = OpenTrial();
-            if (load == null)
-                RoleEncounterRequested = false;
-            return load;
-        }
+        // Developer tools (see the sandbox's own entry) may leave the title
+        // for another scene. The title never calls this itself and offers no
+        // control or shortcut for it.
+        internal bool CanLeaveTitle =>
+            !checkpointLoading && sceneLoad == null &&
+            currentPrelude == null && currentMemorial == null &&
+            lastOpeningExitFrame != Time.frameCount;
 
-        // Developer / CI entry into the original movement/formation prototype
-        // (fixed formation is chosen in code: OrkPartyBridge.SetPreferredFixedFormation).
-        public AsyncOperation OpenTrial()
+        internal AsyncOperation LeaveForScene(string sceneName)
         {
-            if (!DevTrialEntryEnabled || checkpointLoading || trialLoad != null ||
-                currentPrelude != null || currentMemorial != null ||
-                lastOpeningExitFrame == Time.frameCount)
-                return trialLoad;
+            if (!CanLeaveTitle)
+                return sceneLoad;
             // The scene transition is committed. Disable the title buttons on
             // the same frame, before the async scene unload, so extra
             // Submit/clicks cannot change preferences or open the story.
@@ -1112,8 +1035,8 @@ namespace Rpg.Runtime
             saveCheckpointButton.interactable = false;
             loadCheckpointButton.interactable = false;
             RpgTitleScreenAtmosphereDirector.Instance?.HideAtmosphere();
-            trialLoad = SceneManager.LoadSceneAsync(SceneName);
-            return trialLoad;
+            sceneLoad = SceneManager.LoadSceneAsync(sceneName);
+            return sceneLoad;
         }
     }
 }

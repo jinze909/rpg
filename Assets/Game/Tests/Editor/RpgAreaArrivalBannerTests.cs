@@ -42,11 +42,11 @@ namespace Rpg.Tests.Editor
                 var trigger = typeof(RpgAreaArrivalBannerDirector).GetMethod("TryTriggerForScene",
                     BindingFlags.Instance | BindingFlags.NonPublic);
                 Assert.That(trigger, Is.Not.Null);
-                trigger.Invoke(_director, new object[] { RpgTitleEntrance.SceneName });
+                trigger.Invoke(_director, new object[] { RpgDevTrialEntry.SceneName });
                 Assert.That(_director.IsBannerVisible, Is.False, "Only the scene-transition plaque owns this arrival.");
 
                 var plaque = plaqueHost.AddComponent<RpgLiveSceneTransitionCurtainAndAreaCrestOverhaul>();
-                plaque.TriggerSceneArrival(RpgTitleEntrance.SceneName, true);
+                plaque.TriggerSceneArrival(RpgDevTrialEntry.SceneName, true);
                 plaque.StepAnimation(0.21f);
                 Assert.That(plaque.PlaqueAlpha, Is.GreaterThan(0f));
                 Assert.That(plaque.CurtainAlpha, Is.GreaterThan(0f));
