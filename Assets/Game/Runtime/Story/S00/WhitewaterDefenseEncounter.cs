@@ -1117,11 +1117,11 @@ namespace Rpg.Runtime
             // the help column beside the command list. Nothing spans the middle.
             objectivePanel = (RectTransform)CreatePanel("S00 bridgehead objective", Vector2.zero,
                 Vector2.zero, panel, CardBorder).transform;
-            heading = EchoWellView.AddLabel(hud.transform,
+            heading = RpgUiLabels.AddLabel(hud.transform,
                 Copy(PlayerCopyTitleEnglish, PlayerCopyTitleChinese), 16,
                 Brass, Vector2.zero, new Vector2(420f, 22f));
             heading.alignment = TextAnchor.MiddleLeft;
-            readout = EchoWellView.AddLabel(hud.transform,
+            readout = RpgUiLabels.AddLabel(hud.transform,
                 Copy(PlayerCopyPreparingEnglish, PlayerCopyPreparingChinese),
                 15, Ink, Vector2.zero, new Vector2(420f, 24f));
             readout.gameObject.name = "S00 bridge defence readout";
@@ -1129,7 +1129,7 @@ namespace Rpg.Runtime
             readout.resizeTextForBestFit = true;
             readout.resizeTextMinSize = 12;
             readout.resizeTextMaxSize = 15;
-            shout = EchoWellView.AddLabel(hud.transform, string.Empty, 14,
+            shout = RpgUiLabels.AddLabel(hud.transform, string.Empty, 14,
                 Brass, Vector2.zero, new Vector2(420f, 20f));
             shout.gameObject.name = "S00 tutorial shout";
             shout.alignment = TextAnchor.MiddleLeft;
@@ -1144,7 +1144,7 @@ namespace Rpg.Runtime
                 Vector2.zero, panel, CardBorder).transform;
             // The focused command's help: wrapped small text in its own
             // column inside the command panel, never floating over the deck.
-            commandHint = EchoWellView.AddLabel(hud.transform, string.Empty, CardTextSize,
+            commandHint = RpgUiLabels.AddLabel(hud.transform, string.Empty, CardTextSize,
                 new Color(0.78f, 0.80f, 0.76f), Vector2.zero, new Vector2(168f, 148f));
             commandHint.gameObject.name = "S00 battle command hint";
             commandHint.alignment = TextAnchor.UpperLeft;
@@ -1350,7 +1350,7 @@ namespace Rpg.Runtime
             // stay free for the attack target.
             button.navigation = new Navigation { mode = Navigation.Mode.Vertical };
             button.onClick.AddListener(() => action());
-            Text label = EchoWellView.AddLabel(rect, caption, 17,
+            Text label = RpgUiLabels.AddLabel(rect, caption, 17,
                 Color.white, Vector2.zero, new Vector2(140f, 36f));
             label.alignment = TextAnchor.MiddleCenter;
             label.font = RpgUiLocalization.PresentationFont(label.font);
@@ -1484,7 +1484,7 @@ namespace Rpg.Runtime
             var root = CreatePanel(name, Vector2.zero, Vector2.zero,
                 new Color(0.05f, 0.07f, 0.09f, 0.9f), CardBorder);
             // The first Text under the card is its name and HP line.
-            Text label = EchoWellView.AddLabel(root.transform, string.Empty, 15,
+            Text label = RpgUiLabels.AddLabel(root.transform, string.Empty, 15,
                 Ink, Vector2.zero, new Vector2(236f, 20f));
             label.alignment = TextAnchor.MiddleLeft;
 
@@ -1507,11 +1507,11 @@ namespace Rpg.Runtime
             string name = "S00 enemy card " + enemyIndex;
             var root = CreatePanel(name, Vector2.zero, Vector2.zero,
                 new Color(0.05f, 0.07f, 0.09f, 0.9f), CardBorder);
-            Text label = EchoWellView.AddLabel(root.transform, string.Empty, CardTextSize,
+            Text label = RpgUiLabels.AddLabel(root.transform, string.Empty, CardTextSize,
                 Ink, Vector2.zero, new Vector2(118f, 18f));
             label.gameObject.name = name + " name";
             label.alignment = TextAnchor.MiddleLeft;
-            Text intent = EchoWellView.AddLabel(root.transform, string.Empty, CardTextSize,
+            Text intent = RpgUiLabels.AddLabel(root.transform, string.Empty, CardTextSize,
                 Threat, Vector2.zero, new Vector2(118f, 18f));
             intent.gameObject.name = name + " intent";
             intent.alignment = TextAnchor.MiddleLeft;
@@ -1728,7 +1728,7 @@ namespace Rpg.Runtime
             string text = "-" + damage;
             if (braced)
                 text = RpgUiLocalization.Get("battle.s00.braced") + " " + text;
-            Text label = EchoWellView.AddLabel(hud.transform, text, braced ? 18 : 22,
+            Text label = RpgUiLabels.AddLabel(hud.transform, text, braced ? 18 : 22,
                 hero ? new Color(1f, 0.62f, 0.5f) : new Color(1f, 0.92f, 0.62f),
                 Vector2.zero, new Vector2(hero ? 200f : 90f, 30f));
             label.gameObject.name = "S00 damage popup";

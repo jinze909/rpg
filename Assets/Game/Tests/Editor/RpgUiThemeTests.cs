@@ -117,6 +117,38 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void SharedLabelFactoryBuildsCentredUiFontTextUnderItsParent()
+        {
+            var root = new GameObject("UiLabels factory test", typeof(RectTransform));
+            try
+            {
+                var color = new Color(0.2f, 0.4f, 0.6f, 1f);
+                Text label = RpgUiLabels.AddLabel(root.transform, "Shared label", 17, color,
+                    new Vector2(12f, -34f), new Vector2(240f, 28f));
+
+                Assert.That(label.transform.parent, Is.SameAs(root.transform));
+                Assert.That(label.gameObject.name, Is.EqualTo("Trial label"),
+                    "The shared factory keeps the original label object name.");
+                Assert.That(label.text, Is.EqualTo("Shared label"));
+                Assert.That(label.fontSize, Is.EqualTo(17));
+                Assert.That(label.color, Is.EqualTo(color));
+                Assert.That(label.alignment, Is.EqualTo(TextAnchor.MiddleCenter));
+                Assert.That(label.raycastTarget, Is.False);
+                Assert.That(label.resizeTextForBestFit, Is.False);
+                Assert.That(label.rectTransform.anchoredPosition, Is.EqualTo(new Vector2(12f, -34f)));
+                Assert.That(label.rectTransform.sizeDelta, Is.EqualTo(new Vector2(240f, 28f)));
+                Assert.That(label.font, Is.Not.Null);
+                Assert.That(label.font, Is.SameAs(RpgUiLocalization.UiFontOr(
+                    Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf"))),
+                    "Labels use the shared UI font, falling back to the built-in face.");
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
         public void EveryScreenShapeGetsTheWholeReferenceArea()
         {
             // 1920x1080, 2560x1440, 3840x2160, 1366x768, 1280x800, 1920x1200,

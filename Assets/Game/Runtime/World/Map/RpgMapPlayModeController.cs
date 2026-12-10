@@ -469,7 +469,7 @@ namespace Rpg.Runtime
             _autoSaveNoticePanel.anchorMin = _autoSaveNoticePanel.anchorMax = new Vector2(0.5f, 0f);
             _autoSaveNoticePanel.pivot = new Vector2(0.5f, 0f);
             SetBottomPosition(_autoSaveNoticePanel, AutoSaveNoticeBottom);
-            _autoSaveNoticeLabel = EchoWellView.AddLabel(backing.transform, "", 16,
+            _autoSaveNoticeLabel = RpgUiLabels.AddLabel(backing.transform, "", 16,
                 RpgUiTheme.DefaultPaperColor, Vector2.zero, new Vector2(282f, 32f));
             _autoSaveNoticeRoot.SetActive(false);
             _autoSaveNoticeUntil = 0f;

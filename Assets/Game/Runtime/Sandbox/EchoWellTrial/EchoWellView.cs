@@ -2144,22 +2144,8 @@ namespace Rpg.Runtime
                 Object.DestroyImmediate(asset);
         }
 
-        internal static Text AddLabel(Transform parent, string content, int fontSize, Color color,
-            Vector2 position, Vector2 size)
-        {
-            var label = new GameObject("Trial label", typeof(RectTransform), typeof(CanvasRenderer), typeof(Text))
-                .GetComponent<Text>();
-            label.transform.SetParent(parent, false);
-            label.rectTransform.anchoredPosition = position;
-            label.rectTransform.sizeDelta = size;
-            label.font = RpgUiLocalization.UiFontOr(Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf"));
-            label.fontSize = fontSize;
-            label.alignment = TextAnchor.MiddleCenter;
-            label.color = color;
-            label.raycastTarget = false;
-            label.text = content;
-            return label;
-        }
+        private static Text AddLabel(Transform parent, string content, int fontSize, Color color,
+            Vector2 position, Vector2 size) => RpgUiLabels.AddLabel(parent, content, fontSize, color, position, size);
 
         private Sprite Tile(RpgTileKind tile) => art.EchoWellTiles[(int)tile];
 
