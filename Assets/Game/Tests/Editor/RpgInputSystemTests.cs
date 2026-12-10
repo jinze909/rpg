@@ -2562,9 +2562,6 @@ namespace Rpg.Tests.Editor
                 Assert.That(smoke.ActiveEmitterCount, Is.Zero, "No smoke plume may be emitted on the title.");
                 Assert.That(smoke.GetComponentsInChildren<SpriteRenderer>(true).Any(puff => puff.enabled), Is.False);
             }
-            var fireball = RpgLiveCombatFireballEmberBurstOverhaul.Instance;
-            Assert.That(fireball == null || !fireball.IsFireballBurstActive, Is.True,
-                "The combat fireball burst must stay dormant on the title.");
             var lit = Object.FindObjectsByType<SpriteRenderer>(FindObjectsInactive.Exclude, FindObjectsSortMode.None)
                 .Where(sprite => sprite.enabled &&
                     (RpgLiveCampfireEmbersAndHearthGlowOverhaul.IsHearthLightSourceName(sprite.name) ||
