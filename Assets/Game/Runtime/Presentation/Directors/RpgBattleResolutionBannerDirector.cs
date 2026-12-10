@@ -63,6 +63,12 @@ namespace Rpg.Runtime
         private float _shimmerProgress;
         private bool _isShowing;
 
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStaticState()
+        {
+            _instance = null;
+        }
+
         public static RpgBattleResolutionBannerDirector Instance
         {
             get

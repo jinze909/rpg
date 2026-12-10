@@ -57,6 +57,12 @@ namespace Rpg.Runtime
         private float _ruleUnfurlRatio;
         private bool _isShowing;
 
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStaticState()
+        {
+            _instance = null;
+        }
+
         public static RpgChapterTitleCardDirector Instance
         {
             get

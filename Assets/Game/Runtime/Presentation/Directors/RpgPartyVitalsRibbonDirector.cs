@@ -115,6 +115,12 @@ namespace Rpg.Runtime
         public string HpLabelText => hpValueText != null ? hpValueText.text : string.Empty;
         public string ResonanceLabelText => resonanceValueText != null ? resonanceValueText.text : string.Empty;
 
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStaticState()
+        {
+            instance = null;
+        }
+
         public static RpgPartyVitalsRibbonDirector Instance
         {
             get

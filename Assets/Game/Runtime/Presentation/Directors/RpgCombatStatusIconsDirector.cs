@@ -65,6 +65,12 @@ namespace Rpg.Runtime
         public bool IsStripVisible => _canvasRoot != null && _canvasRoot.activeSelf && _activeEntries.Count > 0;
         public int CachedTextureCount => _iconTextures.Count;
 
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStaticState()
+        {
+            _instance = null;
+        }
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void EnsureRuntimeInstance()
         {

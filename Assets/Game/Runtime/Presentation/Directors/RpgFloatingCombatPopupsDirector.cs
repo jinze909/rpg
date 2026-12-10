@@ -46,6 +46,12 @@ namespace Rpg.Runtime
         private readonly List<ActivePopup> _activePopups = new List<ActivePopup>(MaxActivePopups);
         private int _spawnCounter;
 
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStaticState()
+        {
+            _instance = null;
+        }
+
         public static RpgFloatingCombatPopupsDirector Instance
         {
             get

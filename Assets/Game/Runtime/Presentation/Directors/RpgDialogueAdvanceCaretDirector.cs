@@ -46,6 +46,12 @@ namespace Rpg.Runtime
         public bool IsCaretVisible => _caretImage != null && _caretImage.gameObject.activeSelf;
         public Vector2 CaretPosition => _caretRect != null ? _caretRect.anchoredPosition : Vector2.zero;
 
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStaticState()
+        {
+            _instance = null;
+        }
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void EnsureRuntimeInstance()
         {

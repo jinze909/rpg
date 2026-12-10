@@ -16,7 +16,7 @@ namespace Rpg.Runtime
     /// </summary>
     public static class RpgInputAdapter
     {
-        private const string ResourcePath = "Input/RpgControls";
+        internal const string ResourcePath = "Input/RpgControls";
         private const string BindingOverridesKey = "rpg.settings.input-bindings.v1";
         private static InputActionAsset actions;
         internal static event Action BindingOverridesChanged;

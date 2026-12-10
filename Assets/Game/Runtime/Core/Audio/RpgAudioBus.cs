@@ -26,6 +26,15 @@ namespace Rpg.Runtime
         // still need to follow a later successful SFX mute change.
         private static readonly List<AudioSource> directMuteSources = new List<AudioSource>();
 
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStaticState()
+        {
+            cachedMixer = null;
+            cachedSfxGroup = null;
+            cachedAmbientGroup = null;
+            directMuteSources.Clear();
+        }
+
         private static void TrackDirectMuteSource(AudioSource source)
         {
             directMuteSources.RemoveAll(existing => existing == null);

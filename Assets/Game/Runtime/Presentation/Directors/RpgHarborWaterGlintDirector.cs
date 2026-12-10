@@ -75,6 +75,12 @@ namespace Rpg.Runtime
         public Texture2D GlintBarTexture => _glintBarTexture;
         public Texture2D FireflyTexture => _fireflyTexture;
 
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStaticState()
+        {
+            _instance = null;
+        }
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void EnsureRuntimeInstance()
         {

@@ -16,7 +16,7 @@ namespace Rpg.Runtime
         private static string language = English;
         public static string Language => language;
         public static event Action Changed;
-        private const string CjkFontPath = "Fonts/RpgCjk";
+        internal const string CjkFontPath = "Fonts/RpgCjk";
         private static Font cjkFont;
         private static Font builtinFallbackFont;
         // Keep references to authored tables instead of loading on every HUD
@@ -183,7 +183,7 @@ namespace Rpg.Runtime
             if (end < 0)
                 return copy;
 
-            var asset = Resources.Load<InputActionAsset>("Input/RpgControls");
+            var asset = Resources.Load<InputActionAsset>(RpgInputAdapter.ResourcePath);
             var action = asset?.FindActionMap("Gameplay", false)?.FindAction("Retry", false);
             if (action == null)
                 return copy;

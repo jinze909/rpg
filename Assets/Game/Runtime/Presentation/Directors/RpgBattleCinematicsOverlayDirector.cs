@@ -57,6 +57,12 @@ namespace Rpg.Runtime
         public string CurrentSubtitle => _subtitleText != null ? _subtitleText.text : string.Empty;
         public Texture2D RibbonTexture => _ribbonTexture;
 
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStaticState()
+        {
+            _instance = null;
+        }
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void EnsureRuntimeInstance()
         {

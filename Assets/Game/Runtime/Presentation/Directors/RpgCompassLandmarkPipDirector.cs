@@ -53,6 +53,12 @@ namespace Rpg.Runtime
         private float _normalizedBearing;
         private float _elapsed;
 
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStaticState()
+        {
+            _instance = null;
+        }
+
         public static RpgCompassLandmarkPipDirector Instance
         {
             get

@@ -53,6 +53,12 @@ namespace Rpg.Runtime
         private Color _currentAccent = new Color(0.95f, 0.82f, 0.44f, 1f);
         private float _elapsed;
 
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStaticState()
+        {
+            _instance = null;
+        }
+
         public static RpgInteractPromptBubbleDirector Instance
         {
             get

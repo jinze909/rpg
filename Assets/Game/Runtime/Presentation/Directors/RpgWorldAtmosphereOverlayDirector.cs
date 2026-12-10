@@ -83,6 +83,12 @@ namespace Rpg.Runtime
         public Texture2D MistTexture => _mistTexture;
         public Texture2D MoteTexture => _moteTexture;
 
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStaticState()
+        {
+            _instance = null;
+        }
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void EnsureRuntimeInstance()
         {

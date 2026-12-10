@@ -263,6 +263,12 @@ namespace Rpg.Runtime
         [ThreadStatic] private static bool _claimInProgress;
         private bool _recordInProgress;
 
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStaticState()
+        {
+            _claimInProgress = false;
+        }
+
         public RpgWorldMapId MapId => _mapId;
         public int TotalChunks => _chunksWide * _chunksHigh;
         public int VisitedChunkCount => _visitedChunkIndices.Count;
