@@ -1,5 +1,7 @@
 using System;
 using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem.UI;
 
 namespace Rpg.Runtime
 {
@@ -27,8 +29,11 @@ namespace Rpg.Runtime
         private bool disposed;
         private bool ownsGameplayContext;
         private RpgStoryPauseView pause;
+        private bool pauseFromGameplay;
+        private GameObject pauseSelection;
         private int resumedPauseFrame = -1;
 
+        public bool IsPaused => pause != null;
         public M06MineCampExplorationHost Exploration => exploration;
         public RpgCameraRig CameraRig => cameraRig;
         public M07ExtractionNightHost ActiveExtractionNight => extractionNight;
@@ -98,6 +103,17 @@ namespace Rpg.Runtime
                 return;
             }
 
+            if (pause != null)
+            {
+                float pausedAspect = (float)Mathf.Max(1, Screen.width) / Mathf.Max(1, Screen.height);
+                pause.LayoutForViewportAspect(pausedAspect);
+                if (RpgInputAdapter.ToggleMenuPressed())
+                    pause.TogglePause();
+                return;
+            }
+            if (resumedPauseFrame == Time.frameCount)
+                return;
+
             if (extractionNight != null || campaignEntry != null)
             {
                 TickPostMineCampFlow();
@@ -110,14 +126,10 @@ namespace Rpg.Runtime
                 return;
             }
 
-            if (pause != null || resumedPauseFrame == Time.frameCount)
-                return;
             var frame = RpgInputAdapter.ReadGameplay();
-            if (frame.Back && !exploration.IsDialogueOpen)
+            if ((frame.Back || RpgInputAdapter.ToggleMenuPressed()) && !exploration.IsDialogueOpen)
             {
-                float aspect = (float)Mathf.Max(1, Screen.width) / Mathf.Max(1, Screen.height);
-                pause = new RpgStoryPauseView(parent, aspect, ResumeFromPause, Exit);
-                RpgInputAdapter.SetUiContext();
+                OpenPause();
                 return;
             }
             if (exploration.IsDialogueOpen) return;
@@ -192,6 +204,11 @@ namespace Rpg.Runtime
             {
                 if (extractionNight.ActiveView != null)
                 {
+                    if (PostMineCampPauseRequested())
+                    {
+                        OpenPause();
+                        return;
+                    }
                     SyncPostMineCampAspect();
                     return;
                 }
@@ -208,10 +225,56 @@ namespace Rpg.Runtime
             if (campaignEntry != null)
             {
                 if (!campaignEntry.HasAnyActivePanel)
+                {
                     AdvanceCampaignEntry();
-                else
-                    SyncPostMineCampAspect();
+                    return;
+                }
+                if (PostMineCampPauseRequested())
+                {
+                    OpenPause();
+                    return;
+                }
+                SyncPostMineCampAspect();
             }
+        }
+
+        public bool OpenPause()
+        {
+            if (disposed || parent == null || pause != null)
+                return false;
+            bool inPostMineCamp = extractionNight != null || campaignEntry != null;
+            if (inPostMineCamp)
+            {
+                bool hasPanel = extractionNight?.ActiveView != null ||
+                    (campaignEntry != null && campaignEntry.HasAnyActivePanel);
+                if (!hasPanel)
+                    return false;
+            }
+            else if (exploration == null || exploration.IsDisposed || exploration.IsDialogueOpen)
+            {
+                return false;
+            }
+
+            pauseFromGameplay = !inPostMineCamp && RpgInputAdapter.IsGameplayContextActive;
+            EventSystem events = EventSystem.current;
+            pauseSelection = events != null ? events.currentSelectedGameObject : null;
+            float aspect = (float)Mathf.Max(1, Screen.width) / Mathf.Max(1, Screen.height);
+            pause = new RpgStoryPauseView(parent, aspect, ResumeFromPause, Exit);
+            RpgInputAdapter.SetUiContext();
+            return true;
+        }
+
+        private static bool PostMineCampPauseRequested() =>
+            RpgInputAdapter.ToggleMenuPressed() || UiCancelPressed();
+
+        private static bool UiCancelPressed()
+        {
+            EventSystem events = EventSystem.current;
+            if (events == null)
+                return false;
+            var module = events.currentInputModule as InputSystemUIInputModule;
+            return module != null && module.cancel != null && module.cancel.action != null &&
+                module.cancel.action.WasPressedThisFrame();
         }
 
         private void SyncPostMineCampAspect()
@@ -229,6 +292,7 @@ namespace Rpg.Runtime
         {
             pause?.Dispose();
             pause = null;
+            pauseSelection = null;
             cameraRig?.Dispose();
             if (cameraRig != null) DestroyOwned(cameraRig);
             cameraRig = null;
@@ -244,7 +308,14 @@ namespace Rpg.Runtime
             pause.Dispose();
             pause = null;
             resumedPauseFrame = Time.frameCount;
-            RpgInputAdapter.SetGameplayContext();
+            if (pauseFromGameplay)
+                RpgInputAdapter.SetGameplayContext();
+            else
+                RpgInputAdapter.SetUiContext();
+            EventSystem events = EventSystem.current;
+            if (events != null && pauseSelection != null && pauseSelection.activeInHierarchy)
+                events.SetSelectedGameObject(pauseSelection);
+            pauseSelection = null;
         }
 
         public void Exit()
