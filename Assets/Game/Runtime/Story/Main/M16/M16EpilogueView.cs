@@ -51,6 +51,8 @@ namespace Rpg.Runtime
         // Instant text speed cannot skip the final line unread.
         private const float EndingDismissGraceSeconds = 0.5f;
         private float endingShownAt = float.NegativeInfinity;
+        // Scoped test-only override for synthetic pagination stress; always null in production.
+        private Func<string> deskBodyOverrideForTests;
 
         public M16EpilogueSession Session => session;
         public M16DeliveredLettersFlags LastReadLetter => lastReadLetter;
@@ -268,7 +270,9 @@ namespace Rpg.Runtime
                 case M16Phase.DeskLettersAndRegister:
                     heading.text = zh ? "桌上的来信" : "LETTERS ON THE DESK";
                     M16DeliveredLettersFlags nextLetter = FindNextUnreadLetter();
-                    body.text = FormatDeskBody(nextLetter, zh);
+                    body.text = deskBodyOverrideForTests != null
+                        ? deskBodyOverrideForTests()
+                        : FormatDeskBody(nextLetter, zh);
                     bool receivedAnyLetters = session.EligibleLetters != M16DeliveredLettersFlags.None;
                     ShowChoice(0, receivedAnyLetters
                         ? FormatNextLetterButtonLabel(nextLetter, zh)

@@ -377,9 +377,13 @@ namespace Rpg.Tests.Editor
                             Is.LessThan(read.anchoredPosition.y - read.rect.height / 2f));
                         Assert.That(view.StepOutsideButton.IsInteractable(), Is.True);
                         Assert.That(view.StepOutsideButton.GetComponentInChildren<Text>().text, Does.Contain("2"));
-                        AssertNativeDeskEdges(canvas, view.StepOutsideButton,
-                            view.ReadNextLetterButton, view.ReviewRegisterButton);
-                        EchoWellSmokeHost.CaptureOverlayCanvasAt(canvas,
+                        AssertNativeDeskEdges(canvas, new[]
+                        {
+                            view.StepOutsideButton,
+                            view.ReadNextLetterButton,
+                            view.ReviewRegisterButton
+                        });
+                        RpgFrameCapture.CaptureOverlayCanvasAt(canvas,
                             language == RpgUiLocalization.Chinese ? "m16-desk-narrow-zh" : "m16-desk-narrow-en", 320, 800);
                     }
 
@@ -389,32 +393,59 @@ namespace Rpg.Tests.Editor
                     pager.RevealPage();
                     string officialLetter = pager.FullText;
                     Assert.That(officialLetter, Does.Contain("油纸包"));
-                    EchoWellSmokeHost.CaptureOverlayCanvasAt(canvas, "m16-desk-narrow-letter-body-zh", 320, 800);
+                    RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "m16-desk-narrow-letter-body-zh", 320, 800);
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                    pager.RevealPage();
+                    Assert.That(pager.FullText, Does.Contain("scallion pancakes"));
+                    RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "m16-desk-narrow-letter-body-en", 320, 800);
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                    pager.RevealPage();
 
                     // Separately stress pagination by repeating the complete official
-                    // letter in the live desk's existing body. Never present this
+                    // letter through a test-only seam so M16EpilogueView.Refresh()
+                    // preserves the stress text across PageTurned. Never present this
                     // as the authored letter or as a second delivered letter.
+                    string stressLetter = string.Join("\n", System.Linq.Enumerable.Repeat(officialLetter, 8));
+                    var bodyOverrideField = typeof(M16EpilogueView).GetField("deskBodyOverrideForTests",
+                        System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+                    Assert.That(bodyOverrideField, Is.Not.Null);
                     try
                     {
-                        view.Body.text = string.Join("\n", System.Linq.Enumerable.Repeat(officialLetter, 8));
+                        bodyOverrideField.SetValue(view, (Func<string>)(() => stressLetter));
+                        view.Refresh();
                         pager.RevealPage();
                         Assert.That(pager.HasMorePages, Is.True, "The stress case must actually exercise its footer.");
                         var next = (RectTransform)pager.NextButton.transform;
                         var printed = pager.PageText.rectTransform;
                         Assert.That(next.anchoredPosition.y + next.rect.height / 2f,
                             Is.LessThan(printed.anchoredPosition.y - printed.rect.height / 2f));
-                        Assert.That(view.StepOutsideButton.IsInteractable(), Is.False);
-                        AssertNativeDeskEdges(canvas, pager.NextButton);
-                        EchoWellSmokeHost.CaptureOverlayCanvasAt(canvas, "m16-desk-narrow-footer-stress-zh", 320, 800);
+                        var heldDeskButtons = new[]
+                        {
+                            view.StepOutsideButton,
+                            view.ReadNextLetterButton,
+                            view.ReviewRegisterButton
+                        };
+                        foreach (var held in heldDeskButtons)
+                        {
+                            var group = held.GetComponent<CanvasGroup>();
+                            Assert.That(group, Is.Not.Null, held.name + " must be held by the pager CanvasGroup.");
+                            Assert.That(group.alpha, Is.EqualTo(0f), held.name + " must be hidden while pages remain.");
+                            Assert.That(group.blocksRaycasts, Is.False, held.name + " must not receive raycasts while pages remain.");
+                        }
+                        AssertNativeDeskEdges(canvas, new[] { pager.NextButton }, heldDeskButtons);
+                        RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "m16-desk-narrow-footer-stress-zh", 320, 800);
                         int page = pager.PageIndex;
                         pager.NextButton.onClick.Invoke();
                         Assert.That(pager.PageIndex, Is.EqualTo(page + 1));
+                        Assert.That(pager.FullText, Is.EqualTo(stressLetter));
                         Assert.That(host.Session.Phase, Is.EqualTo(M16Phase.DeskLettersAndRegister));
+                        Assert.That(host.Session.LettersRead, Is.EqualTo(M16DeliveredLettersFlags.RC01ChenYan));
+                        Assert.That(host.Session.DeskRegisterReviewed, Is.False);
                     }
                     finally
                     {
-                        view.Body.text = officialLetter;
-                        pager.Sync();
+                        bodyOverrideField.SetValue(view, null);
+                        view.Refresh();
                     }
                     view.LayoutForViewportAspect(16f / 9f);
                     pager.FinishAll();
@@ -433,12 +464,13 @@ namespace Rpg.Tests.Editor
             }
         }
 
-        private static void AssertNativeDeskEdges(Canvas canvas, params Button[] controls)
+        private static void AssertNativeDeskEdges(Canvas canvas, Button[] controls, Button[] hidden = null)
         {
             if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null)
                 return; // No native canvas proof in the no-graphics test.
             var scaler = canvas.GetComponent<CanvasScaler>();
             var raycaster = canvas.GetComponent<GraphicRaycaster>();
+            var oldActive = RenderTexture.active;
             var oldMode = canvas.renderMode;
             var oldCamera = canvas.worldCamera;
             float oldDistance = canvas.planeDistance;
@@ -449,8 +481,10 @@ namespace Rpg.Tests.Editor
             RenderTexture target = null;
             try
             {
-                target = RenderTexture.GetTemporary(320, 800, 0);
+                target = RenderTexture.GetTemporary(320, 800, 24);
                 camera.enabled = false;
+                camera.clearFlags = CameraClearFlags.SolidColor;
+                camera.cullingMask = 1 << canvas.gameObject.layer;
                 camera.orthographic = true;
                 camera.transform.position = new Vector3(0f, 0f, -10f);
                 camera.targetTexture = target;
@@ -461,10 +495,13 @@ namespace Rpg.Tests.Editor
                 canvas.scaleFactor = Mathf.Min(320f / scaler.referenceResolution.x,
                     800f / scaler.referenceResolution.y);
                 Canvas.ForceUpdateCanvases();
+                // Populate CanvasRenderer absoluteDepth in batchmode EditMode before raycasting.
+                camera.Render();
 
                 var corners = new Vector3[4];
                 var hits = new List<RaycastResult>();
-                var data = new PointerEventData(EventSystem.current);
+                var data = new PointerEventData(EventSystem.current)
+                    { button = PointerEventData.InputButton.Left };
                 foreach (var button in controls)
                 {
                     ((RectTransform)button.transform).GetWorldCorners(corners);
@@ -482,9 +519,24 @@ namespace Rpg.Tests.Editor
                         Assert.That(handler, Is.SameAs(button.gameObject), button.name + " at y=" + y);
                     }
                 }
+                if (hidden != null)
+                {
+                    foreach (var button in hidden)
+                    {
+                        data.position = RectTransformUtility.WorldToScreenPoint(camera, button.transform.position);
+                        hits.Clear();
+                        raycaster.Raycast(data, hits);
+                        GameObject handler = hits.Count > 0
+                            ? ExecuteEvents.GetEventHandler<IPointerClickHandler>(hits[0].gameObject)
+                            : null;
+                        Assert.That(handler, Is.Not.SameAs(button.gameObject),
+                            button.name + " must not resolve a click while held by the pager.");
+                    }
+                }
             }
             finally
             {
+                RenderTexture.active = oldActive;
                 canvas.renderMode = oldMode;
                 canvas.worldCamera = oldCamera;
                 canvas.planeDistance = oldDistance;
