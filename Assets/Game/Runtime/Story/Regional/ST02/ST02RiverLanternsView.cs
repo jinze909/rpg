@@ -56,18 +56,7 @@ namespace Rpg.Runtime
             this.onRescueSubmitted = onRescueSubmitted ??
                 throw new ArgumentNullException(nameof(onRescueSubmitted));
 
-            canvasObject = new GameObject("ST02 river lanterns canvas",
-                typeof(RectTransform), typeof(Canvas));
-            canvasObject.transform.SetParent(parent, false);
-            var canvas = canvasObject.GetComponent<Canvas>();
-            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-            canvas.sortingOrder = 158;
-            var scaler = canvasObject.AddComponent<CanvasScaler>();
-            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution = new Vector2(
-                RpgUiTheme.ReferenceWidth, RpgUiTheme.ReferenceHeight);
-            RpgUiTheme.FitReferenceArea(scaler);
-            canvasObject.AddComponent<GraphicRaycaster>();
+            canvasObject = RpgUiTheme.CreateScreenCanvas(parent, "ST02 river lanterns canvas", 158).gameObject;
 
             var holder = new GameObject("ST02 river lanterns bottom panel", typeof(RectTransform));
             holder.transform.SetParent(canvasObject.transform, false);

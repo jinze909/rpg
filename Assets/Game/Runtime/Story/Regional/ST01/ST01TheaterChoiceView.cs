@@ -49,18 +49,7 @@ namespace Rpg.Runtime
             this.departure = departure;
             this.pending = pending;
 
-            canvasObject = new GameObject("ST01 Jingwan theater canvas",
-                typeof(RectTransform), typeof(Canvas));
-            canvasObject.transform.SetParent(parent, false);
-            var canvas = canvasObject.GetComponent<Canvas>();
-            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-            canvas.sortingOrder = 145;
-            var scaler = canvasObject.AddComponent<CanvasScaler>();
-            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution = new Vector2(
-                RpgUiTheme.ReferenceWidth, RpgUiTheme.ReferenceHeight);
-            RpgUiTheme.FitReferenceArea(scaler);
-            canvasObject.AddComponent<GraphicRaycaster>();
+            canvasObject = RpgUiTheme.CreateScreenCanvas(parent, "ST01 Jingwan theater canvas", 145).gameObject;
 
             var holder = new GameObject("ST01 Jingwan theater bottom panel",
                 typeof(RectTransform));

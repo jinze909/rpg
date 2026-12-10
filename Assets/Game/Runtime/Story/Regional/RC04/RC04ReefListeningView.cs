@@ -51,18 +51,7 @@ namespace Rpg.Runtime
             this.onApproachRequested = onApproachRequested ??
                 throw new ArgumentNullException(nameof(onApproachRequested));
 
-            canvasObject = new GameObject("RC04 reef listening canvas",
-                typeof(RectTransform), typeof(Canvas));
-            canvasObject.transform.SetParent(parent, false);
-            var canvas = canvasObject.GetComponent<Canvas>();
-            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-            canvas.sortingOrder = 139;
-            var scaler = canvasObject.AddComponent<CanvasScaler>();
-            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution = new Vector2(
-                RpgUiTheme.ReferenceWidth, RpgUiTheme.ReferenceHeight);
-            RpgUiTheme.FitReferenceArea(scaler);
-            canvasObject.AddComponent<GraphicRaycaster>();
+            canvasObject = RpgUiTheme.CreateScreenCanvas(parent, "RC04 reef listening canvas", 139).gameObject;
 
             var holder = new GameObject("RC04 listening bottom panel",
                 typeof(RectTransform));

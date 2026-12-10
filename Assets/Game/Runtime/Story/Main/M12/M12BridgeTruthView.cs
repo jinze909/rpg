@@ -62,18 +62,7 @@ namespace Rpg.Runtime
             this.onDisclosureSubmitted = onDisclosureSubmitted ??
                 throw new ArgumentNullException(nameof(onDisclosureSubmitted));
 
-            canvasObject = new GameObject("M12 bridge truth canvas",
-                typeof(RectTransform), typeof(Canvas));
-            canvasObject.transform.SetParent(parent, false);
-            var canvas = canvasObject.GetComponent<Canvas>();
-            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-            canvas.sortingOrder = 154;
-            var scaler = canvasObject.AddComponent<CanvasScaler>();
-            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution = new Vector2(
-                RpgUiTheme.ReferenceWidth, RpgUiTheme.ReferenceHeight);
-            RpgUiTheme.FitReferenceArea(scaler);
-            canvasObject.AddComponent<GraphicRaycaster>();
+            canvasObject = RpgUiTheme.CreateScreenCanvas(parent, "M12 bridge truth canvas", 154).gameObject;
 
             var holder = new GameObject("M12 bridge truth bottom panel", typeof(RectTransform));
             holder.transform.SetParent(canvasObject.transform, false);

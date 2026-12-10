@@ -72,18 +72,7 @@ namespace Rpg.Runtime
             this.companions = companions;
             openingTableState = TableState();
 
-            canvasObject = new GameObject("M13 departure risk canvas",
-                typeof(RectTransform), typeof(Canvas));
-            canvasObject.transform.SetParent(parent, false);
-            var canvas = canvasObject.GetComponent<Canvas>();
-            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-            canvas.sortingOrder = 140;
-            var scaler = canvasObject.AddComponent<CanvasScaler>();
-            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution = new Vector2(
-                RpgUiTheme.ReferenceWidth, RpgUiTheme.ReferenceHeight);
-            RpgUiTheme.FitReferenceArea(scaler);
-            canvasObject.AddComponent<GraphicRaycaster>();
+            canvasObject = RpgUiTheme.CreateScreenCanvas(parent, "M13 departure risk canvas", 140).gameObject;
 
             var holder = new GameObject("M13 departure bottom panel", typeof(RectTransform));
             holder.transform.SetParent(canvasObject.transform, false);

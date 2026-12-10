@@ -73,18 +73,7 @@ namespace Rpg.Runtime
             this.qiQueGain = qiQueGain;
             this.shipwrightFeePaidInWorld = shipwrightFeePaidInWorld ?? (() => false);
 
-            canvasObject = new GameObject("M09 berth table canvas",
-                typeof(RectTransform), typeof(Canvas));
-            canvasObject.transform.SetParent(parent, false);
-            var canvas = canvasObject.GetComponent<Canvas>();
-            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-            canvas.sortingOrder = 138;
-            var scaler = canvasObject.AddComponent<CanvasScaler>();
-            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution = new Vector2(
-                RpgUiTheme.ReferenceWidth, RpgUiTheme.ReferenceHeight);
-            RpgUiTheme.FitReferenceArea(scaler);
-            canvasObject.AddComponent<GraphicRaycaster>();
+            canvasObject = RpgUiTheme.CreateScreenCanvas(parent, "M09 berth table canvas", 138).gameObject;
 
             var holder = new GameObject("M09 berth bottom panel", typeof(RectTransform));
             holder.transform.SetParent(canvasObject.transform, false);
