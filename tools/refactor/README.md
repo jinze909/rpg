@@ -138,3 +138,23 @@ test package.
    This works only because the rename commit equals the script output. If the
    rename commit had been hand-edited, `-X ours` would silently keep the
    branch's unedited generated version of those hunks.
+
+## Runtime reachability ratchet
+
+`reachability.py` (Python 3 standard library) lists runtime C# under
+`Assets/Game/Runtime` that no player entry point can reach: the enabled
+non-sandbox build scenes, scripts referenced by GUID from `*.prefab`/`*.asset`,
+runtime type names in asset data (including decoded ORK/Makinom `byteData`),
+and `RuntimeInitializeOnLoadMethod` hooks that do more than reset statics. The
+module docstring states the rules and the excluded sandbox. `--why TYPE`
+prints the chain from a root.
+
+```sh
+python3 tools/refactor/reachability.py --stats
+python3 tools/refactor/reachability.py --check tools/refactor/unreachable_allowlist.txt
+```
+
+`unreachable_allowlist.txt` only shrinks: a new orphan file or type fails the
+check, and so does an entry that became reachable or was deleted. See
+`production/KNOWN_ISSUES.md` RUNTIME-REACH-001. `test_reachability.py` runs
+the check as part of `python3 -m unittest discover -s tools`.
