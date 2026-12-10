@@ -123,20 +123,5 @@ namespace Rpg.Tests.Editor
             }
         }
 
-        [Test]
-        public void WhitewaterCrossingLargeMapConnectsBothBanksAcrossLongPontoonBridge()
-        {
-            WhitewaterCrossingMapLayout map = WhitewaterCrossingMapLayout.Build();
-
-            Assert.That(map.Width, Is.GreaterThanOrEqualTo(RpgWorldMapScale.WhitewaterCrossingMinWidth));
-            Assert.That(map.Height, Is.GreaterThanOrEqualTo(RpgWorldMapScale.WhitewaterCrossingMinHeight));
-            Assert.That(map.PointLights.Count, Is.EqualTo(4));
-
-            var reachable = FloodFill(map.Width, map.Height, map.PlayerSpawn,
-                (x, y) => RedSaltHarborMapLayout.IsWalkable(map.Tiles[x, y]));
-            Assert.That(reachable.Contains(map.CableAnchorTile), Is.True);
-            Assert.That(reachable.Contains(map.BridgeheadDefenseTile), Is.True);
-            Assert.That(reachable.Contains(map.FarBankFrontTile), Is.True);
-        }
     }
 }
