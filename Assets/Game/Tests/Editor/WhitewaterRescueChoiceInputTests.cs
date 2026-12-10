@@ -2329,17 +2329,57 @@ namespace Rpg.Tests.Editor
             Assert.That(badges.Length, Is.EqualTo(1),
                 "T5 winds up exactly one spearman; the paired capture must isolate his warning badge.");
             var badge = badges[0];
-            Assert.That(badge.color.a, Is.GreaterThan(0f));
+            Color original = badge.color;
+            Assert.That(original.a, Is.GreaterThan(0f));
+            Material material = badge.sharedMaterial;
+            string shaderName = material != null && material.shader != null
+                ? material.shader.name : "<none>";
+            Debug.Log(System.FormattableString.Invariant(
+                $"RPG_S00_WINDUP_BADGE_CONTROL alpha={original.a:F3} shader={shaderName}"));
+            Assert.That(shaderName, Is.EqualTo("Sprites/Default"),
+                "The live Whitewater badge must already use its shipped unlit material.");
+            Assert.That(S00TutorialBattleEffects.TryGetFigureAnchor(stage.CrossingWorld, 2, out var spear),
+                Is.True, "T5 winds up the third actual spearman, not the selected attack target.");
+            Assert.That(badge.bounds.center.x,
+                Is.EqualTo(spear.Center.x + S00TutorialBattleEffects.WindUpBadgeSideOffset).Within(1f / 16f));
+            Assert.That(badge.bounds.min.y, Is.GreaterThanOrEqualTo(spear.Top.y));
+            Debug.Log(System.FormattableString.Invariant(
+                $"RPG_S00_WINDUP_SHIPPED spear=3 shader={shaderName} alpha={original.a:F3}"));
+            var intents = Object.FindObjectsByType<WhitewaterBridgeDefenseJuiceDirector>(
+                    FindObjectsInactive.Exclude, FindObjectsSortMode.None)
+                .Select(director => director.GetOverheadIntentMarkerForTest(2))
+                .Where(renderer => renderer != null && renderer.gameObject.activeInHierarchy &&
+                                   renderer.enabled && !renderer.forceRenderingOff)
+                .ToArray();
+            Assert.That(intents.Length, Is.EqualTo(1),
+                "Compare the real overhead intent of the same third spearman, not a synthetic overlay.");
+            SpriteRenderer intent = intents[0];
+            Assert.That(intent, Is.Not.SameAs(badge));
+            Assert.That(intent.sprite, Is.Not.Null);
+            Assert.That(intent.bounds.center.x, Is.EqualTo(spear.Center.x).Within(1f / 16f));
+            Assert.That(badge.bounds.max.x, Is.LessThan(intent.bounds.min.x - 1f / 16f),
+                "The live heavy warning and the overhead intent must have distinct visible slots.");
+            Debug.Log(System.FormattableString.Invariant(
+                $"RPG_S00_WINDUP_COEXISTENCE sprite={intent.sprite.name} badgeOrder={badge.sortingOrder} intentOrder={intent.sortingOrder}"));
+
+            // The caller already captured both sprites. Render the three
+            // remaining combinations without yielding or changing gameplay,
+            // pose, lights, HUD or ground rings. Then restore both controls.
+            bool badgeWasOff = badge.forceRenderingOff;
+            bool intentWasOff = intent.forceRenderingOff;
             try
             {
-                // Capture synchronously: no yield, command change, or light/pulse
-                // advance between the three renders. Suppress only this sprite.
                 badge.forceRenderingOff = true;
                 CaptureBridgeBattle(stage, bridge, hud, name + "-badge-off");
+                intent.forceRenderingOff = true;
+                CaptureBridgeBattle(stage, bridge, hud, name + "-both-marks-off");
+                badge.forceRenderingOff = badgeWasOff;
+                CaptureBridgeBattle(stage, bridge, hud, name + "-intent-off");
             }
             finally
             {
-                badge.forceRenderingOff = false;
+                badge.forceRenderingOff = badgeWasOff;
+                intent.forceRenderingOff = intentWasOff;
             }
             CaptureBridgeBattle(stage, bridge, hud, name + "-badge-restored");
         }

@@ -67,3 +67,4 @@ MonoBehaviour:
   fallbackThrustHintKey: s00.tutorial.hint.fallback.thrust
   fallbackQuietHintKey: s00.tutorial.hint.fallback.quiet
   shenLiTurn4ShoutKey: s00.tutorial.shout.shen_li_t4
+  windUpBadgeMaterial: {fileID: 10754, guid: 0000000000000000f000000000000000, type: 0}
