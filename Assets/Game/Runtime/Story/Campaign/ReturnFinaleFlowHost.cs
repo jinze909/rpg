@@ -37,6 +37,9 @@ namespace Rpg.Runtime
         public Func<bool> M03PriorConfession { get; set; } = () => false;
         public Func<bool> M03SecrecyPromised { get; set; } = () => false;
         public Func<bool> LinSuPresent { get; set; } = () => false;
+        public Func<M12JiangShenPresence> JiangShenPresence { get; set; } =
+            () => M12JiangShenPresence.None;
+        public Func<bool> YiLeiPresentWithAuthority { get; set; } = () => false;
 
         public Func<bool> FleetBriefingReady { get; set; } = () => false;
         public Func<bool> SafetyPrepComplete { get; set; } = () => false;
@@ -188,7 +191,9 @@ namespace Rpg.Runtime
                         context.M03PriorConfession != null &&
                         context.M03SecrecyPromised != null &&
                         context.ShenLiAccompanying != null &&
-                        context.LinSuPresent != null;
+                        context.LinSuPresent != null &&
+                        context.JiangShenPresence != null &&
+                        context.YiLeiPresentWithAuthority != null;
                 case ReturnFinaleStage.M13DepartureRisk:
                     return context.FleetBriefingReady != null &&
                         context.SafetyPrepComplete != null &&
@@ -310,6 +315,8 @@ namespace Rpg.Runtime
                         context.M03SecrecyPromised,
                         context.ShenLiAccompanying,
                         context.LinSuPresent,
+                        context.JiangShenPresence,
+                        context.YiLeiPresentWithAuthority,
                         getInt, setInt);
                     return ActivateStage(next, host, host.TryOpen());
                 }

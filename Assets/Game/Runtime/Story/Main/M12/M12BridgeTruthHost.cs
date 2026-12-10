@@ -18,6 +18,8 @@ namespace Rpg.Runtime
         private readonly Func<bool> m03SecrecyPromised;
         private readonly Func<bool> shenLiParticipating;
         private readonly Func<bool> linSuPresent;
+        private readonly Func<M12JiangShenPresence> jiangShenPresence;
+        private readonly Func<bool> yiLeiPresentWithAuthority;
         private readonly Func<string, int> getInt;
         private readonly Action<string, int> setInt;
         private M12BridgeTruthSession session;
@@ -27,6 +29,8 @@ namespace Rpg.Runtime
         private bool openedSecrecyPromised;
         private bool openedShenLiParticipating;
         private bool openedLinSuPresent;
+        private M12JiangShenPresence openedJiangShenPresence;
+        private bool openedYiLeiPresentWithAuthority;
         private bool disposed;
         private bool opening;
 
@@ -47,6 +51,31 @@ namespace Rpg.Runtime
             Func<bool> linSuPresent,
             Func<string, int> getInt,
             Action<string, int> setInt)
+            : this(
+                parent,
+                atBellTowerCamp,
+                m03PriorConfession,
+                m03SecrecyPromised,
+                shenLiParticipating,
+                linSuPresent,
+                () => M12JiangShenPresence.None,
+                () => false,
+                getInt,
+                setInt)
+        {
+        }
+
+        public M12BridgeTruthHost(
+            Transform parent,
+            Func<bool> atBellTowerCamp,
+            Func<bool> m03PriorConfession,
+            Func<bool> m03SecrecyPromised,
+            Func<bool> shenLiParticipating,
+            Func<bool> linSuPresent,
+            Func<M12JiangShenPresence> jiangShenPresence,
+            Func<bool> yiLeiPresentWithAuthority,
+            Func<string, int> getInt,
+            Action<string, int> setInt)
         {
             this.parent = parent ?? throw new ArgumentNullException(nameof(parent));
             this.atBellTowerCamp = atBellTowerCamp ??
@@ -59,6 +88,10 @@ namespace Rpg.Runtime
                 throw new ArgumentNullException(nameof(shenLiParticipating));
             this.linSuPresent = linSuPresent ??
                 throw new ArgumentNullException(nameof(linSuPresent));
+            this.jiangShenPresence = jiangShenPresence ??
+                throw new ArgumentNullException(nameof(jiangShenPresence));
+            this.yiLeiPresentWithAuthority = yiLeiPresentWithAuthority ??
+                throw new ArgumentNullException(nameof(yiLeiPresentWithAuthority));
             this.getInt = getInt ?? throw new ArgumentNullException(nameof(getInt));
             this.setInt = setInt ?? throw new ArgumentNullException(nameof(setInt));
         }
@@ -97,12 +130,16 @@ namespace Rpg.Runtime
             bool secrecyPromised = m03SecrecyPromised();
             bool shenLi = shenLiParticipating();
             bool linSu = linSuPresent();
+            M12JiangShenPresence jiangPresence = jiangShenPresence();
+            bool yiLeiAuthority = yiLeiPresentWithAuthority();
             if (!M12BridgeTruthSession.TryCreateFromSavedFacts(
                     getInt,
                     priorConfession,
                     secrecyPromised,
                     shenLi,
                     linSu,
+                    jiangPresence,
+                    yiLeiAuthority,
                     out M12BridgeTruthSession created))
                 return false;
 
@@ -120,6 +157,8 @@ namespace Rpg.Runtime
             openedSecrecyPromised = secrecyPromised;
             openedShenLiParticipating = shenLi;
             openedLinSuPresent = linSu;
+            openedJiangShenPresence = jiangPresence;
+            openedYiLeiPresentWithAuthority = yiLeiAuthority;
             activeView = new M12BridgeTruthView(
                 parent,
                 session,
@@ -130,15 +169,7 @@ namespace Rpg.Runtime
 
         private bool HasAnyPersistedFacts()
         {
-            return getInt(M12BridgeTruthFacts.ConfirmedKey) != 0 ||
-                getInt(M12BridgeTruthFacts.M03PriorConfessionKey) != 0 ||
-                getInt(M12BridgeTruthFacts.M03SecrecyPromisedKey) != 0 ||
-                getInt(M12BridgeTruthFacts.LuReplyKey) != 0 ||
-                getInt(M12BridgeTruthFacts.ShenLiParticipatingKey) != 0 ||
-                getInt(M12BridgeTruthFacts.StatementsMaskKey) != 0 ||
-                getInt(M12BridgeTruthFacts.LinSuEchoKey) != 0 ||
-                getInt(M12BridgeTruthFacts.M10HanExposedKey) != 0 ||
-                getInt(M12BridgeTruthFacts.DisclosureKey) != 0;
+            return M12BridgeTruthFacts.HasAnyPersistedFacts(getInt);
         }
 
         private void HandleDisclosureSubmitted(M12TruthDisclosure disclosure)
@@ -152,12 +183,16 @@ namespace Rpg.Runtime
             bool secrecyPromised = openedSecrecyPromised;
             bool shenLi = openedShenLiParticipating;
             bool linSu = openedLinSuPresent;
+            M12JiangShenPresence jiangPresence = openedJiangShenPresence;
+            bool yiLeiAuthority = openedYiLeiPresentWithAuthority;
             if (!IsCurrentDisclosure(committingView, committingSession) ||
                 !arrivalSequence.HasValue || !atBellTowerCamp() ||
                 m03PriorConfession() != priorConfession ||
                 m03SecrecyPromised() != secrecyPromised ||
                 shenLiParticipating() != shenLi ||
                 linSuPresent() != linSu ||
+                jiangShenPresence() != jiangPresence ||
+                yiLeiPresentWithAuthority() != yiLeiAuthority ||
                 getInt(M05LandingFacts.ArrivalSequenceKey) != arrivalSequence.Value ||
                 !IsCurrentDisclosure(committingView, committingSession))
                 return;

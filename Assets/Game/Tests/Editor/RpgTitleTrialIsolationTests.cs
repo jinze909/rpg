@@ -7,13 +7,15 @@ using Rpg.Runtime;
 
 namespace Rpg.Tests.Editor
 {
-    // Echo Well trial isolation: the mainline title must not depend on the
-    // developer sandbox. The sandbox reaches the title only through
-    // type-neutral hooks (RpgDevTrialEntry -> RpgTitleEntrance).
+    // Echo Well trial isolation: the mainline title and party bridge must not
+    // depend on the developer sandbox. The sandbox reaches the title only
+    // through type-neutral hooks (RpgDevTrialEntry -> RpgTitleEntrance) and
+    // owns its rescue quest in the EchoWellOrkParty subclass.
     public sealed class RpgTitleTrialIsolationTests
     {
         private const string TitleSources = "Assets/Game/Runtime/UI/Title";
         private const string SandboxSources = "Assets/Game/Runtime/Sandbox/EchoWellTrial";
+        private const string PartyBridgeSource = "Assets/Game/Runtime/Combat/OrkPartyBridge.cs";
 
         [Test]
         public void TitleSourcesDoNotReferenceTheEchoWellTrialSandbox()
@@ -74,6 +76,29 @@ namespace Rpg.Tests.Editor
             // Every player session: no trial exit was ever recorded, so the
             // title's summary line stays exactly as empty as before.
             Assert.That(RpgDevTrialEntry.FormatReturnSummary(0, false, false, false, 0), Is.Empty);
+        }
+
+        [Test]
+        public void MainlinePartyBridgeDoesNotOwnTheTrialRescue()
+        {
+            Assert.That(File.Exists(PartyBridgeSource), Is.True, "The mainline party bridge source must exist.");
+            // Raw source, comments included: the mainline bridge must not
+            // even describe the trial rescue as its own.
+            string source = File.ReadAllText(PartyBridgeSource);
+            string[] rescueMembers = { "RescueSettled", "RescueExperience", "RescueQuestGuid", "SettleRescue" };
+            foreach (string name in rescueMembers.Append("EchoWellRescueConfig"))
+                Assert.That(Regex.IsMatch(source, @"\b" + Regex.Escape(name) + @"\b"), Is.False,
+                    $"{PartyBridgeSource} mentions the Echo Well trial rescue ({name}).");
+
+            const BindingFlags declared = BindingFlags.Public | BindingFlags.NonPublic |
+                BindingFlags.Instance | BindingFlags.Static | BindingFlags.DeclaredOnly;
+            foreach (string name in rescueMembers)
+            {
+                Assert.That(typeof(OrkPartyBridge).GetMember(name, declared), Is.Empty,
+                    $"OrkPartyBridge.{name} belongs to the trial party (EchoWellOrkParty).");
+                Assert.That(typeof(EchoWellOrkParty).GetMember(name, declared), Is.Not.Empty,
+                    $"EchoWellOrkParty must own {name}.");
+            }
         }
 
         private static string StripComments(string source)

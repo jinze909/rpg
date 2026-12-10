@@ -169,11 +169,13 @@ ADDITIONAL_UNITY_TESTS = {
         "LeaderActionAndHitFeedbackExpireDuringPausedOrkClock":
             "Rpg.Tests.Editor.RpgPlayerVisualAnimationTests.LeaderActionAndHitFeedbackExpireDuringPausedOrkClock",
     },
+    "Assets/Game/Tests/Editor/RpgTitleGamepadEntryTests.cs": {
+        "GamepadSubmitOnTitleDoesNotEnterTrialOrChangeFormation":
+            "Rpg.Tests.Editor.RpgTitleGamepadEntryTests.GamepadSubmitOnTitleDoesNotEnterTrialOrChangeFormation",
+    },
     "Assets/Game/Tests/Editor/EchoWellOrkBattleTests.cs": {
         "FixedFormationCanFinishRescueAfterThreeOrkActions":
             "Rpg.Tests.Editor.EchoWellOrkBattleTests.FixedFormationCanFinishRescueAfterThreeOrkActions",
-        "GamepadSubmitOnTitleDoesNotEnterTrialOrChangeFormation":
-            "Rpg.Tests.Editor.EchoWellOrkBattleTests.GamepadSubmitOnTitleDoesNotEnterTrialOrChangeFormation",
         "BattleStepChangesGateAssignmentFromSameOpening":
             "Rpg.Tests.Editor.EchoWellOrkBattleTests.BattleStepChangesGateAssignmentFromSameOpening",
         "BattleBackCancelEventRetreatsAndReleasesOrkParticipants":

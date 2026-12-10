@@ -29,9 +29,13 @@ namespace Rpg.Tests.Editor
                 BattleContextMode.EchoWellParty, zh: false), Does.Contain("ECHO WELL"));
 
             Assert.That(BattleClashVfxDirector.FormatContextSubtitle(
-                BattleContextMode.WhitewaterSolo, zh: true), Does.Contain("独守渡口"));
+                BattleContextMode.WhitewaterSolo, zh: true), Is.Empty);
             Assert.That(BattleClashVfxDirector.FormatContextSubtitle(
-                BattleContextMode.WhitewaterSolo, zh: false), Does.Contain("SOLO HOLD"));
+                BattleContextMode.WhitewaterSolo, zh: false), Is.Empty);
+            Assert.That(BattleClashVfxDirector.FormatContextSubtitle(
+                BattleContextMode.WhitewaterBridgehead, zh: true), Is.Empty);
+            Assert.That(BattleClashVfxDirector.FormatContextSubtitle(
+                BattleContextMode.WhitewaterBridgehead, zh: false), Is.Empty);
         }
 
         [Test]

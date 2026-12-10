@@ -28,6 +28,13 @@ namespace Rpg.Runtime
         SealTruth = 3
     }
 
+    public enum M12JiangShenPresence
+    {
+        None = 0,
+        InPerson = 1,
+        LetterDelivered = 2
+    }
+
     /// <summary>
     /// Immutable M12 ("一面旗帜不等于每个人") truth-disclosure outcome persisted
     /// in Makinom. Enforces SCENE_SCRIPT_M12.md v1.2 (including 7bcd1577 and 0ffe8dcb):
@@ -51,6 +58,31 @@ namespace Rpg.Runtime
             bool linSuEchoHeard,
             bool m10HanExposedPublicly,
             M12TruthDisclosure disclosure)
+            : this(
+                m03PriorConfession,
+                m03SecrecyPromised,
+                luReply,
+                shenLiParticipating,
+                statementsHeard,
+                linSuEchoHeard,
+                m10HanExposedPublicly,
+                disclosure,
+                M12JiangShenPresence.None,
+                yiLeiPresentWithAuthority: false)
+        {
+        }
+
+        public M12BridgeTruthRecord(
+            bool m03PriorConfession,
+            bool m03SecrecyPromised,
+            M12LuConfrontationReply luReply,
+            bool shenLiParticipating,
+            M12StatementFlags statementsHeard,
+            bool linSuEchoHeard,
+            bool m10HanExposedPublicly,
+            M12TruthDisclosure disclosure,
+            M12JiangShenPresence jiangShenPresence,
+            bool yiLeiPresentWithAuthority)
         {
             M03PriorConfession = m03PriorConfession;
             M03SecrecyPromised = m03SecrecyPromised;
@@ -60,6 +92,8 @@ namespace Rpg.Runtime
             LinSuEchoHeard = linSuEchoHeard;
             M10HanExposedPublicly = m10HanExposedPublicly;
             Disclosure = disclosure;
+            JiangShenPresence = jiangShenPresence;
+            YiLeiPresentWithAuthority = yiLeiPresentWithAuthority;
         }
 
         public bool M03PriorConfession { get; }
@@ -70,6 +104,8 @@ namespace Rpg.Runtime
         public bool LinSuEchoHeard { get; }
         public bool M10HanExposedPublicly { get; }
         public M12TruthDisclosure Disclosure { get; }
+        public M12JiangShenPresence JiangShenPresence { get; }
+        public bool YiLeiPresentWithAuthority { get; }
 
         public bool FirstConfessionHeardHere => !M03PriorConfession;
         public bool HanQiaoAlreadyOutOfOffice => M10HanExposedPublicly;
@@ -91,6 +127,8 @@ namespace Rpg.Runtime
         public const string LinSuEchoKey = "rpg.story.m12.lin-su-echo-heard";
         public const string M10HanExposedKey = "rpg.story.m12.m10-han-exposed";
         public const string DisclosureKey = "rpg.story.m12.truth-disclosure";
+        public const string JiangShenPresenceKey = "rpg.story.m12.jiang-shen-presence";
+        public const string YiLeiAuthorityKey = "rpg.story.m12.yi-lei-custody-authority";
 
         public static bool EvaluateM10HanExposedPublicly(Func<string, int> getInt)
         {
@@ -121,7 +159,8 @@ namespace Rpg.Runtime
         {
             if (getInt == null ||
                 !Enum.IsDefined(typeof(M12LuConfrontationReply), record.LuReply) ||
-                !Enum.IsDefined(typeof(M12TruthDisclosure), record.Disclosure))
+                !Enum.IsDefined(typeof(M12TruthDisclosure), record.Disclosure) ||
+                !Enum.IsDefined(typeof(M12JiangShenPresence), record.JiangShenPresence))
                 return false;
 
             // Cannot promise secrecy for a confession that was never heard in M03.
@@ -163,7 +202,9 @@ namespace Rpg.Runtime
                 getInt(StatementsMaskKey) != 0 ||
                 getInt(LinSuEchoKey) != 0 ||
                 getInt(M10HanExposedKey) != 0 ||
-                getInt(DisclosureKey) != 0;
+                getInt(DisclosureKey) != 0 ||
+                getInt(JiangShenPresenceKey) != 0 ||
+                getInt(YiLeiAuthorityKey) != 0;
         }
 
         public static bool HasOrphanedDownstreamFacts(Func<string, int> getInt)
@@ -192,7 +233,9 @@ namespace Rpg.Runtime
                 CompatiblePending(getInt, StatementsMaskKey, (int)record.StatementsHeard) &&
                 CompatiblePending(getInt, LinSuEchoKey, record.LinSuEchoHeard ? 1 : 0) &&
                 CompatiblePending(getInt, M10HanExposedKey, record.M10HanExposedPublicly ? 1 : 0) &&
-                CompatiblePending(getInt, DisclosureKey, (int)record.Disclosure);
+                CompatiblePending(getInt, DisclosureKey, (int)record.Disclosure) &&
+                CompatiblePending(getInt, JiangShenPresenceKey, (int)record.JiangShenPresence) &&
+                CompatiblePending(getInt, YiLeiAuthorityKey, record.YiLeiPresentWithAuthority ? 1 : 0);
         }
 
         public static bool TryRecord(M12BridgeTruthRecord record)
@@ -222,6 +265,8 @@ namespace Rpg.Runtime
             setInt(ShenLiParticipatingKey, record.ShenLiParticipating ? 1 : 0);
             setInt(LinSuEchoKey, record.LinSuEchoHeard ? 1 : 0);
             setInt(M10HanExposedKey, record.M10HanExposedPublicly ? 1 : 0);
+            setInt(JiangShenPresenceKey, (int)record.JiangShenPresence);
+            setInt(YiLeiAuthorityKey, record.YiLeiPresentWithAuthority ? 1 : 0);
             setInt(ConfirmedKey, 1);
             return true;
         }
@@ -249,6 +294,8 @@ namespace Rpg.Runtime
             int rawLinSu = getInt(LinSuEchoKey);
             int rawHanExposed = getInt(M10HanExposedKey);
             int rawDisclosure = getInt(DisclosureKey);
+            int rawJiangPresence = getInt(JiangShenPresenceKey);
+            int rawYiLeiAuthority = getInt(YiLeiAuthorityKey);
 
             if ((rawPrior != 0 && rawPrior != 1) ||
                 (rawSecrecy != 0 && rawSecrecy != 1) ||
@@ -256,7 +303,9 @@ namespace Rpg.Runtime
                 (rawShen != 0 && rawShen != 1) ||
                 (rawLinSu != 0 && rawLinSu != 1) ||
                 (rawHanExposed != 0 && rawHanExposed != 1) ||
-                !Enum.IsDefined(typeof(M12TruthDisclosure), rawDisclosure))
+                !Enum.IsDefined(typeof(M12TruthDisclosure), rawDisclosure) ||
+                !Enum.IsDefined(typeof(M12JiangShenPresence), rawJiangPresence) ||
+                (rawYiLeiAuthority != 0 && rawYiLeiAuthority != 1))
                 return true;
 
             var saved = new M12BridgeTruthRecord(
@@ -267,7 +316,9 @@ namespace Rpg.Runtime
                 (M12StatementFlags)rawStatements,
                 rawLinSu == 1,
                 rawHanExposed == 1,
-                (M12TruthDisclosure)rawDisclosure);
+                (M12TruthDisclosure)rawDisclosure,
+                (M12JiangShenPresence)rawJiangPresence,
+                rawYiLeiAuthority == 1);
 
             if (IsValidRecord(saved, getInt))
                 record = saved;
@@ -294,6 +345,8 @@ namespace Rpg.Runtime
             setInt(LinSuEchoKey, 0);
             setInt(M10HanExposedKey, 0);
             setInt(DisclosureKey, 0);
+            setInt(JiangShenPresenceKey, 0);
+            setInt(YiLeiAuthorityKey, 0);
             return true;
         }
     }
