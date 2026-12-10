@@ -141,7 +141,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(next[0].y, Is.GreaterThan(choice[1].y));
             }
             Assert.That(page[0].y, Is.GreaterThan(next[1].y));
-            EchoWellSmokeHost.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(), capture);
+            RpgFrameCapture.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(), capture);
         }
 
         [Test]

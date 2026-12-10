@@ -15,11 +15,6 @@ namespace Rpg.Tests.Editor
         private const string TitleSources = "Assets/Game/Runtime/UI/Title";
         private const string SandboxSources = "Assets/Game/Runtime/Sandbox/EchoWellTrial";
 
-        // EchoWellOrkParty's inherited ORK rescue/experience members are still
-        // read by the title; moving them to a mainline owner is tracked
-        // separately (ISO-ECHO-001), not by this isolation step.
-        private static readonly string[] PendingSandboxReferences = { "EchoWellOrkParty" };
-
         [Test]
         public void TitleSourcesDoNotReferenceTheEchoWellTrialSandbox()
         {
@@ -33,8 +28,7 @@ namespace Rpg.Tests.Editor
                     .Select(path => Path.GetFileName(path).Split('.')[0])
                 : Enumerable.Empty<string>();
             forbidden = forbidden
-                .Concat(new[] { "EchoWellTrial", "RpgDevTrialEntry", "EchoWellSignalKeys" })
-                .Except(PendingSandboxReferences)
+                .Concat(new[] { "EchoWellTrial", "RpgDevTrialEntry", "EchoWellSignalKeys", "EchoWellOrkParty" })
                 .Distinct()
                 .ToArray();
 
@@ -46,6 +40,11 @@ namespace Rpg.Tests.Editor
                         $"{file} references the Echo Well sandbox type {name}.");
                 Assert.That(source, Does.Not.Contain("-rpg-dev-trial"),
                     $"{file} must not detect the developer trial argument.");
+                // The rescue quest can only be finished inside the trial: its
+                // reward and settlement belong to the trial's own summary.
+                Assert.That(Regex.IsMatch(source,
+                        @"\b(RescueSettled|RescueExperience|RescueQuestGuid|SettleRescue)\b"), Is.False,
+                    $"{file} reads the Echo Well trial's rescue state.");
             }
         }
 
@@ -60,6 +59,7 @@ namespace Rpg.Tests.Editor
                          "RoleEncounterRequested", "ConsumeRoleEncounterRequest", "OpenTrial",
                          "OpenDevTrial", "TrialLoadRequested", "LastReturnOutcome",
                          "LastReturnCartKitRecovered", "LastReturnSafeRouteMarked", "LastReturnBeastContacts",
+                         "ReadRescuerExperience", "shownRescueSettled", "shownRescuerExperience",
                      })
                 Assert.That(typeof(RpgTitleEntrance).GetMember(member, all), Is.Empty,
                     $"RpgTitleEntrance.{member} belongs to the developer trial entry (RpgDevTrialEntry).");

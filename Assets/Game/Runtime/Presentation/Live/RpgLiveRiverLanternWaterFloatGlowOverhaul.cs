@@ -57,6 +57,11 @@ namespace Rpg.Runtime
                 return s_instance;
             }
 
+            if (!RpgLazyEffectHost.CanCreate)
+            {
+                return null;
+            }
+
             var go = new GameObject("RpgLiveRiverLanternWaterFloatGlowOverhaul");
             DontDestroyOnLoad(go);
             s_instance = go.AddComponent<RpgLiveRiverLanternWaterFloatGlowOverhaul>();

@@ -345,7 +345,7 @@ namespace Rpg.Tests.Editor
                     AssertNoticeLayout(view);
                 }
                 view.LayoutForViewportAspect((float)Mathf.Max(1, Screen.width) / Mathf.Max(1, Screen.height));
-                EchoWellSmokeHost.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(),
+                RpgFrameCapture.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(),
                     "m08-dawn-notice-roster-en");
                 RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 Assert.That(view.Notice.text, Does.Contain("祁雀"));
@@ -355,7 +355,7 @@ namespace Rpg.Tests.Editor
                     AssertNoticeLayout(view);
                 }
                 view.LayoutForViewportAspect((float)Mathf.Max(1, Screen.width) / Mathf.Max(1, Screen.height));
-                EchoWellSmokeHost.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(),
+                RpgFrameCapture.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(),
                     "m08-dawn-notice-roster-zh");
                 var button = view.AcknowledgeButton;
                 host.Dispose();

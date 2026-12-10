@@ -27,7 +27,7 @@ M1–M11 已有工程贡献，部分阶段仍有范围/验收缺口。逐阶段�
 3. **逻辑与表现分开。** 剧情脚本（如 `WhitewaterPrelude`、`M00MemorialSquare`）保留自己的坐标和判定；世界组件继承 `RpgStageWorld`（S00 是 `WhitewaterCrossingWorld`，M00 是 `LinchaoSquareWorld`），每帧把场景的角色映射到世界精灵、隐藏平面副本，子类只声明替换哪些布景、镜像哪些角色、加哪些场景专属结构。映射只有一个函数（`RpgStageMap.StageToWorld`），测试把每个可到达点钉在可走的地面上。地图带 `blocked` 行时（如临潮），场景可以自由行走：移动先在舞台坐标里算，再按行走遮罩沿墙滑动。
 4. **排序和光。** 地面、遮罩、薄雾、桥面用固定排序层级；角色和道具按脚底 y 排序；所有世界精灵用 URP 2D 默认的 Sprite-Lit 材质，光由 `Light2D` 给。
 5. **镜头。** 世界用自己的相机，深度高于 Bootstrap 主相机；`RpgCameraRig.InitializeForWorldMap` 跟随一个“焦点”物体，焦点在主角下方一点，让主角落在对话框上方。虚拟相机优先级设为 0 并隔离输出通道，不抢其他大脑。
-6. **验收截图。** `EchoWellSmokeHost.CaptureWhitewater` 用世界相机一次渲染世界和对话画布，存到 `artifacts/p0/story/`。每次改画面都要看这些截图：标题不重叠、按钮不压住主角和桥面、字不糊。
+6. **验收截图。** `RpgFrameCapture.CaptureWhitewater` 用世界相机一次渲染世界和对话画布，存到 `artifacts/p0/story/`。每次改画面都要看这些截图：标题不重叠、按钮不压住主角和桥面、字不糊。
 
 ### 2.2 精灵图集（M7）
 

@@ -516,7 +516,7 @@ namespace Rpg.Tests.Editor
                     if (RpgAudioBus.IsMuted != mutedBeforePause)
                         audio.onClick.Invoke();
                 }
-                EchoWellSmokeHost.CaptureStoryCanvas(pauseCanvas, "m04-live-wharf-pause");
+                RpgFrameCapture.CaptureStoryCanvas(pauseCanvas, "m04-live-wharf-pause");
                 input.Press(keyboard.dKey);
                 yield return null;
                 input.Release(keyboard.dKey);
@@ -530,7 +530,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(resume.navigation.selectOnDown, Is.SameAs(exit));
                 Assert.That(resume.GetComponentInChildren<Text>().text, Is.EqualTo(
                     RpgUiLocalization.Language == RpgUiLocalization.Chinese ? "取消" : "Cancel"));
-                EchoWellSmokeHost.CaptureStoryCanvas(pauseCanvas, "m04-live-wharf-pause-exit-cancel");
+                RpgFrameCapture.CaptureStoryCanvas(pauseCanvas, "m04-live-wharf-pause-exit-cancel");
                 resume.onClick.Invoke();
                 Assert.That(pauseCanvas.isActiveAndEnabled, Is.True, "Cancel returns to the pause menu.");
                 Assert.That(audio.gameObject.activeSelf, Is.True);
@@ -605,7 +605,7 @@ namespace Rpg.Tests.Editor
                 yield return Interact(input, keyboard);
                 Assert.That(dock.Readiness, Is.Not.Null);
                 Assert.That(dock.Readiness.ConfirmButton.interactable, Is.False);
-                EchoWellSmokeHost.CaptureStoryCanvas(dock.Readiness.Details.GetComponentInParent<Canvas>(),
+                RpgFrameCapture.CaptureStoryCanvas(dock.Readiness.Details.GetComponentInParent<Canvas>(),
                     "m04-voyage-readiness-blocked");
                 AssertDepartureUnrecorded(read);
                 dock.Readiness.BackButton.onClick.Invoke();
@@ -627,7 +627,7 @@ namespace Rpg.Tests.Editor
                 yield return null;
                 Assert.That(dock.Readiness, Is.Not.Null);
                 Assert.That(dock.Readiness.ConfirmButton.interactable, Is.True);
-                EchoWellSmokeHost.CaptureStoryCanvas(dock.Readiness.Details.GetComponentInParent<Canvas>(),
+                RpgFrameCapture.CaptureStoryCanvas(dock.Readiness.Details.GetComponentInParent<Canvas>(),
                     "m04-voyage-readiness-ready");
                 AssertDepartureUnrecorded(read,
                     "The button that opens the ledger must not confirm it in the same press.");

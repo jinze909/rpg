@@ -51,7 +51,7 @@ namespace Rpg.Tests.Editor
                                 Assert.GreaterOrEqual(row.preferredHeight, 64f);
                             if (tab != RpgQuestJournalTab.CompletedQuests)
                                 Assert.Greater(panel.DisplayedRowCount, 0);
-                            EchoWellSmokeHost.CaptureStoryCanvas(panel.RootObject.GetComponent<Canvas>(),
+                            RpgFrameCapture.CaptureStoryCanvas(panel.RootObject.GetComponent<Canvas>(),
                                 "map-quest-journal-" + spec.MapId + "-" + tab + "-zh");
                             if (tab == RpgQuestJournalTab.ActiveQuests)
                             {
@@ -70,7 +70,7 @@ namespace Rpg.Tests.Editor
                                     surface.gameObject, wheel, ExecuteEvents.scrollHandler));
                                 Assert.Greater(scroll.content.anchoredPosition.y, startY + 1f);
                                 Assert.Less(scroll.verticalNormalizedPosition, 0.999f);
-                                EchoWellSmokeHost.CaptureStoryCanvas(panel.RootObject.GetComponent<Canvas>(),
+                                RpgFrameCapture.CaptureStoryCanvas(panel.RootObject.GetComponent<Canvas>(),
                                     "map-quest-journal-" + spec.MapId + "-scrolled-zh");
                                 scroll.verticalNormalizedPosition = 1f;
                             }
@@ -110,7 +110,7 @@ namespace Rpg.Tests.Editor
                         panel.Refresh();
                         Assert.IsFalse(empty.gameObject.activeSelf);
                         Assert.AreEqual(1, panel.DisplayedRowCount);
-                        EchoWellSmokeHost.CaptureStoryCanvas(panel.RootObject.GetComponent<Canvas>(),
+                        RpgFrameCapture.CaptureStoryCanvas(panel.RootObject.GetComponent<Canvas>(),
                             "map-quest-journal-" + spec.MapId + "-completed-populated-zh");
 
                         Assert.IsTrue(panel.SetTab(RpgQuestJournalTab.ActiveQuests));
@@ -123,7 +123,7 @@ namespace Rpg.Tests.Editor
                         StringAssert.Contains("已全部完成", empty.text);
                         Assert.AreEqual(0, panel.DisplayedRowCount);
                         Assert.AreEqual(0, panel.RootObject.GetComponentInChildren<ScrollRect>().content.childCount);
-                        EchoWellSmokeHost.CaptureStoryCanvas(panel.RootObject.GetComponent<Canvas>(),
+                        RpgFrameCapture.CaptureStoryCanvas(panel.RootObject.GetComponent<Canvas>(),
                             "map-quest-journal-" + spec.MapId + "-all-done-zh");
 
                         Assert.IsTrue(panel.SetTab(RpgQuestJournalTab.FastTravelBeacons));

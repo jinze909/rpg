@@ -121,7 +121,7 @@ namespace Rpg.Tests.Editor
                     "Every choice must stay inside the panel.");
             }
 
-            EchoWellSmokeHost.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(), capture);
+            RpgFrameCapture.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(), capture);
         }
 
         private static void AssertBilingualFooter(M07ExtractionNightView view, string capture)

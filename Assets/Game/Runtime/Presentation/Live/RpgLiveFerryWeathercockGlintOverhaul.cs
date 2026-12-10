@@ -62,6 +62,11 @@ namespace Rpg.Runtime
                 return s_instance;
             }
 
+            if (!RpgLazyEffectHost.CanCreate)
+            {
+                return null;
+            }
+
             var host = new GameObject("RpgLiveFerryWeathercockGlintOverhaul");
             DontDestroyOnLoad(host);
             s_instance = host.AddComponent<RpgLiveFerryWeathercockGlintOverhaul>();
@@ -70,7 +75,11 @@ namespace Rpg.Runtime
 
         public static void ActivateGlobal(Vector3 spireTopWorld)
         {
-            EnsureLiveInstance().ActivateWeathercockGlint(spireTopWorld);
+            var instance = EnsureLiveInstance();
+            if (instance != null)
+            {
+                instance.ActivateWeathercockGlint(spireTopWorld);
+            }
         }
 
         private void Awake()

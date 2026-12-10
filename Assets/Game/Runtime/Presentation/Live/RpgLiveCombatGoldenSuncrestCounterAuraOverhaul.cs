@@ -69,6 +69,11 @@ namespace Rpg.Runtime
                 return s_instance;
             }
 
+            if (!RpgLazyEffectHost.CanCreate)
+            {
+                return null;
+            }
+
             var host = new GameObject("RpgLiveCombatGoldenSuncrestCounterAuraOverhaul");
             DontDestroyOnLoad(host);
             s_instance = host.AddComponent<RpgLiveCombatGoldenSuncrestCounterAuraOverhaul>();
@@ -77,12 +82,20 @@ namespace Rpg.Runtime
 
         public static void TriggerGlobal(Vector3 worldOrigin, float durationSeconds = DefaultDurationSeconds)
         {
-            EnsureLiveInstance().TriggerCounterAura(worldOrigin, durationSeconds);
+            var instance = EnsureLiveInstance();
+            if (instance != null)
+            {
+                instance.TriggerCounterAura(worldOrigin, durationSeconds);
+            }
         }
 
         public static void TriggerGlobalOnTransform(Transform target, float durationSeconds = DefaultDurationSeconds)
         {
-            EnsureLiveInstance().TriggerOnTransform(target, durationSeconds);
+            var instance = EnsureLiveInstance();
+            if (instance != null)
+            {
+                instance.TriggerOnTransform(target, durationSeconds);
+            }
         }
 
         private void Awake()

@@ -178,7 +178,7 @@ namespace Rpg.Tests.Editor
                     string status = panel.StatusText;
                     Assert.IsTrue(button.IsInteractable());
 
-                    EchoWellSmokeHost.CaptureStoryCanvas(canvas, "map-beacon-pointer-close-zh");
+                    RpgFrameCapture.CaptureStoryCanvas(canvas, "map-beacon-pointer-close-zh");
                     canvas.enabled = false;
                     ExecuteEvents.Execute(close.gameObject, pointer, ExecuteEvents.pointerClickHandler);
                     Assert.IsTrue(panel.IsVisible, "A stale pointer callback on an invisible canvas cannot close.");
@@ -448,12 +448,12 @@ namespace Rpg.Tests.Editor
                     panel.Refresh();
                     Assert.AreEqual(receipt, panel.StatusText, "The receipt remains useful in the same region.");
                     var canvas = root.transform.Find("MapFastTravelBeaconHudPanel").GetComponent<Canvas>();
-                    EchoWellSmokeHost.CaptureStoryCanvas(canvas, "map-beacon-receipt-red-salt-zh");
+                    RpgFrameCapture.CaptureStoryCanvas(canvas, "map-beacon-receipt-red-salt-zh");
 
                     Assert.IsTrue(boot.SwitchMap(RpgWorldMapId.WhitewaterCrossing));
                     panel.Refresh();
                     Assert.That(panel.StatusText, Is.Empty, "A different region must not show the previous warp.");
-                    EchoWellSmokeHost.CaptureStoryCanvas(canvas, "map-beacon-receipt-whitewater-cleared-zh");
+                    RpgFrameCapture.CaptureStoryCanvas(canvas, "map-beacon-receipt-whitewater-cleared-zh");
                     Assert.IsTrue(boot.SwitchMap(RpgWorldMapId.RedSaltHarbor));
                     panel.Refresh();
                     Assert.That(panel.StatusText, Is.Empty, "Returning must not revive the old receipt.");

@@ -59,14 +59,14 @@ namespace Rpg.Tests.Editor
                 Assert.That(shaft.GetComponent<SpriteRenderer>().enabled, Is.True);
                 Assert.That(shaft.position.x, Is.EqualTo(12f).Within(0.6f),
                     "The middle shaft follows the stage camera, not Camera.main.");
-                EchoWellSmokeHost.CaptureWorldWithCanvas(town, null, "m02-linchao-town-sunshafts-day",
+                RpgFrameCapture.CaptureWorldWithCanvas(town, null, "m02-linchao-town-sunshafts-day",
                     960, 540, (width, height) => Refresh());
 
                 town.SetTimeOfDay(LinchaoTimeOfDay.Dusk);
                 Refresh();
                 Assert.That(fx.IsExplorationVisible, Is.False);
                 Assert.That(shaft.GetComponent<SpriteRenderer>().enabled, Is.False);
-                EchoWellSmokeHost.CaptureWorldWithCanvas(town, null, "m02-linchao-town-sunshafts-dusk-control",
+                RpgFrameCapture.CaptureWorldWithCanvas(town, null, "m02-linchao-town-sunshafts-dusk-control",
                     960, 540, (width, height) => Refresh());
                 town.SetTimeOfDay(LinchaoTimeOfDay.Day);
                 Refresh();

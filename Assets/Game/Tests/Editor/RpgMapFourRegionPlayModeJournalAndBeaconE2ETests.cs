@@ -158,7 +158,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(rebuiltQuest, Is.EqualTo(quest));
                 Assert.That(current.GetComponentInChildren<Text>().text, Is.EqualTo("追踪中"));
                 RpgMapPlayModeControllerTests.AssertSkinDecoration(current.transform, RpgLiveUiArtSkinOverhaul.ButtonRimName);
-                EchoWellSmokeHost.CaptureStoryCanvas(journal.RootObject.GetComponent<Canvas>(), "world-journal-tracked-first-frame");
+                RpgFrameCapture.CaptureStoryCanvas(journal.RootObject.GetComponent<Canvas>(), "world-journal-tracked-first-frame");
             }
             finally
             {

@@ -52,7 +52,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(facingTip.anchoredPosition, Is.EqualTo(Vector2.down * 4f));
                 host.Step(Vector2.right, 0.1f, camObj.transform);
                 Assert.That(facingTip.anchoredPosition, Is.EqualTo(Vector2.right * 4f));
-                EchoWellSmokeHost.CaptureStoryCanvas(host.MinimapHud.Panel.GetComponentInParent<Canvas>(),
+                RpgFrameCapture.CaptureStoryCanvas(host.MinimapHud.Panel.GetComponentInParent<Canvas>(),
                     "echo-well-exploration-minimap-facing");
                 Assert.That(host.MinimapHud.PlayerMarkerRect.anchoredPosition.x,
                     Is.GreaterThan(initialMarker.x));

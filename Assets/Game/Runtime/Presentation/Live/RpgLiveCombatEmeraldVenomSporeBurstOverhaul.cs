@@ -70,6 +70,11 @@ namespace Rpg.Runtime
                 return s_instance;
             }
 
+            if (!RpgLazyEffectHost.CanCreate)
+            {
+                return null;
+            }
+
             var host = new GameObject("RpgLiveCombatEmeraldVenomSporeBurstOverhaul");
             DontDestroyOnLoad(host);
             s_instance = host.AddComponent<RpgLiveCombatEmeraldVenomSporeBurstOverhaul>();
@@ -78,7 +83,11 @@ namespace Rpg.Runtime
 
         public static void TriggerGlobal(Vector3 worldOrigin, float durationSeconds = DefaultDurationSeconds)
         {
-            EnsureLiveInstance().TriggerSporeBurst(worldOrigin, durationSeconds);
+            var instance = EnsureLiveInstance();
+            if (instance != null)
+            {
+                instance.TriggerSporeBurst(worldOrigin, durationSeconds);
+            }
         }
 
         private void Awake()

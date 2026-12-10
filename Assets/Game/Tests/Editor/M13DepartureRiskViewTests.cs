@@ -417,7 +417,7 @@ namespace Rpg.Tests.Editor
                         (captureText == null || pager.CurrentPage.Contains(captureText)))
                     {
                         pager.RevealPage();
-                        EchoWellSmokeHost.CaptureStoryCanvas(
+                        RpgFrameCapture.CaptureStoryCanvas(
                             view.Panel.GetComponentInParent<Canvas>(), captureName);
                         captured = true;
                         Assert.That(pager.CurrentSpeaker, Is.EqualTo(speaker));
@@ -477,7 +477,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(choice[0].y, Is.GreaterThan(panel[0].y),
                     "The choices must remain inside the chart-table panel.");
             }
-            EchoWellSmokeHost.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(),
+            RpgFrameCapture.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(),
                 lines == Zh ? "m13-chart-table-footer-zh" : "m13-chart-table-footer-en");
         }
 
@@ -713,7 +713,7 @@ namespace Rpg.Tests.Editor
                 if (lines == Zh)
                 {
                     view.Pager.RevealPage();
-                    EchoWellSmokeHost.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(),
+                    RpgFrameCapture.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(),
                         "m13-response-only-zh");
                 }
                 RpgUiLocalization.SetLanguage(other.Language);

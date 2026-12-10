@@ -37,7 +37,7 @@ namespace Rpg.Tests.Editor
             Assert.That(next[0].y, Is.GreaterThan(firstRow[1].y));
             Assert.That(firstRow[0].y, Is.GreaterThan(secondRow[1].y));
             Assert.That(secondRow[0].y, Is.GreaterThan(panel[0].y));
-            EchoWellSmokeHost.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(), capture);
+            RpgFrameCapture.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(), capture);
         }
 
         [Test]
@@ -122,7 +122,7 @@ namespace Rpg.Tests.Editor
                     view.PrivateCustodianButton.onClick.Invoke();
                     Assert.That(view.Body.text, Does.Contain("answer privately afterward"));
                     view.Pager.FinishAll();
-                    EchoWellSmokeHost.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(), "m15-review-identity-before-inscription");
+                    RpgFrameCapture.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(), "m15-review-identity-before-inscription");
                 }
                 finally { RpgUiLocalization.SetLanguage(language); }
                 Assert.That(view.CarveNamesSteleButton.interactable, Is.False);

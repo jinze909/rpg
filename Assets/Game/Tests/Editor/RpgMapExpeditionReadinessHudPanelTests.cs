@@ -418,14 +418,14 @@ namespace Rpg.Tests.Editor
                     Assert.That(feedbackRect.anchorMin.y, Is.GreaterThan(rowsRect.anchorMax.y));
                     Assert.That(rowsRect.rect.height, Is.GreaterThanOrEqualTo(192f),
                         "All four stock checks must still fit above the footer.");
-                    EchoWellSmokeHost.CaptureStoryCanvas(readinessCanvas, "map-readiness-remote-before-close-zh");
+                    RpgFrameCapture.CaptureStoryCanvas(readinessCanvas, "map-readiness-remote-before-close-zh");
 
                     Assert.IsTrue(panel.Hide());
                     Assert.IsTrue(panel.Show(5f));
                     Assert.IsFalse(panel.IsPreviewingRemoteMap, "An earlier remote report is not the next local basket.");
                     Assert.AreEqual(RpgWorldMapId.EchoWell, panel.EvaluatedMapId);
                     StringAssert.Contains("【启程整备核验】", panel.HeaderText);
-                    EchoWellSmokeHost.CaptureStoryCanvas(readinessCanvas, "map-readiness-local-after-reopen-zh");
+                    RpgFrameCapture.CaptureStoryCanvas(readinessCanvas, "map-readiness-local-after-reopen-zh");
                     Assert.AreEqual(300, facade.BountyAndSupply.SaltSilverBalance);
                     Assert.AreEqual(RpgWorldMapId.EchoWell, facade.CurrentMapId);
 

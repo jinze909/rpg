@@ -162,7 +162,7 @@ namespace Rpg.Tests.Editor
 
                 SpriteRenderer sprite = PlayerSprite(world);
                 Assert.That(sprite.transform.localPosition.x, Is.EqualTo(place.x + 0.5f).Within(0.6f));
-                EchoWellSmokeHost.CaptureWorldWithCanvas(world, null, "m03-camp-overview");
+                RpgFrameCapture.CaptureWorldWithCanvas(world, null, "m03-camp-overview");
 
                 world.Dispose();
                 Assert.That(player.canvasRenderer.cull, Is.False, "Disposing restores the flat stage.");
@@ -208,7 +208,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(walk.CanArrive, Is.False, "The walk starts on the camp road.");
                 Assert.That(walk.ObjectiveText, Does.Contain("front rank"));
                 Assert.That(world.HostsScene, Is.False);
-                EchoWellSmokeHost.CaptureWorldWithCanvas(world, null, "m03-camp-road");
+                RpgFrameCapture.CaptureWorldWithCanvas(world, null, "m03-camp-road");
 
                 walk.PlaceAtTarget();
                 Assert.That(walk.CanArrive, Is.True);
@@ -261,11 +261,11 @@ namespace Rpg.Tests.Editor
                     Does.Contain("informant's tent"));
                 Assert.That(view.Dialogue.resizeTextMinSize,
                     Is.GreaterThanOrEqualTo(M03LuJunView.OnLocationMinTextSize));
-                EchoWellSmokeHost.CaptureStoryCanvas(canvas, "m03-lu-jun-on-location");
+                RpgFrameCapture.CaptureStoryCanvas(canvas, "m03-lu-jun-on-location");
                 RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 Assert.That(view.Dialogue.text, Does.Contain("陆钧"));
                 AssertTextInBox(authored, box, view);
-                EchoWellSmokeHost.CaptureStoryCanvas(canvas, "m03-lu-jun-on-location-zh");
+                RpgFrameCapture.CaptureStoryCanvas(canvas, "m03-lu-jun-on-location-zh");
                 RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
 
                 // The optional informant: walk to his tent instead of a button report.
@@ -302,7 +302,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(tentScene.Count, Is.EqualTo(3));
                 AssertCastInFreeBand(world, tentScene, box, nameplate, null, "informant's tent");
                 AssertTextInBox(authored, box, view);
-                EchoWellSmokeHost.CaptureStoryCanvas(canvas, "m03-informant-on-location");
+                RpgFrameCapture.CaptureStoryCanvas(canvas, "m03-informant-on-location");
 
                 view.AdvanceButton.onClick.Invoke();
                 Assert.That(walk.WalkerPosition, Is.EqualTo(place), "Back in the front rank for the roll call.");
@@ -320,12 +320,12 @@ namespace Rpg.Tests.Editor
                 Assert.That(view.Encounter.Stage, Is.EqualTo(M03LuJunStage.ChoosingOpening));
                 Assert.That(view.Pager.HasMorePages, Is.True, "The opening exchange spans multiple pages.");
                 Assert.That(authored.Find("M03 Lu Jun choice panel").gameObject.activeSelf, Is.False);
-                EchoWellSmokeHost.CaptureStoryCanvas(canvas, "m03-lu-jun-on-location-reading");
+                RpgFrameCapture.CaptureStoryCanvas(canvas, "m03-lu-jun-on-location-reading");
                 ReadToVisibleChoices(view, authored);
                 AssertAnswersInColumn(authored, box, column, view, 3);
                 AssertCastInFreeBand(world, rollCall, box, nameplate, column, "opening question");
                 AssertTextInBox(authored, box, view);
-                EchoWellSmokeHost.CaptureStoryCanvas(canvas, "m03-lu-jun-on-location-choices");
+                RpgFrameCapture.CaptureStoryCanvas(canvas, "m03-lu-jun-on-location-choices");
 
                 // The beat with the most answers: the voyage terms.
                 view.GetChoiceButton((int)M03LuJunOpening.NeedAShip).onClick.Invoke();
@@ -334,7 +334,7 @@ namespace Rpg.Tests.Editor
                 AssertAnswersInColumn(authored, box, column, view, MaxChoices);
                 AssertCastInFreeBand(world, rollCall, box, nameplate, column, "voyage terms");
                 AssertTextInBox(authored, box, view);
-                EchoWellSmokeHost.CaptureStoryCanvas(canvas, "m03-lu-jun-on-location-voyage");
+                RpgFrameCapture.CaptureStoryCanvas(canvas, "m03-lu-jun-on-location-voyage");
             }
             finally
             {

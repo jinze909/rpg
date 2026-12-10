@@ -364,7 +364,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(view.Body.text, Does.Contain("14 departing, 6 staying"));
                 Assert.That(view.Body.text, Does.Contain("Review these updated numbers"));
                 view.Pager.FinishAll();
-                EchoWellSmokeHost.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(), "m14-updated-civilian-count");
+                RpgFrameCapture.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(), "m14-updated-civilian-count");
                 view.VerifyCivilianExitButton.onClick.Invoke();
                 Assert.That(session.CivilianExitVerified, Is.True);
                 Assert.That(session.VerifiedDepartingCount, Is.EqualTo(14));

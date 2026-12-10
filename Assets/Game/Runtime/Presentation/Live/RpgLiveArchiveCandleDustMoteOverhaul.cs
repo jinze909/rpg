@@ -67,6 +67,11 @@ namespace Rpg.Runtime
                 return s_instance;
             }
 
+            if (!RpgLazyEffectHost.CanCreate)
+            {
+                return null;
+            }
+
             var host = new GameObject("RpgLiveArchiveCandleDustMoteOverhaul");
             DontDestroyOnLoad(host);
             s_instance = host.AddComponent<RpgLiveArchiveCandleDustMoteOverhaul>();
@@ -75,7 +80,11 @@ namespace Rpg.Runtime
 
         public static void ActivateGlobal(Vector3 candleTipWorld)
         {
-            EnsureLiveInstance().ActivateArchiveCandle(candleTipWorld);
+            var instance = EnsureLiveInstance();
+            if (instance != null)
+            {
+                instance.ActivateArchiveCandle(candleTipWorld);
+            }
         }
 
         private void Awake()

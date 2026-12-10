@@ -218,7 +218,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(world.VisibleTownspersonCount, Is.LessThan(world.TownspersonCount),
                     "At dusk the festival crowd thins out.");
                 float duskLantern = LanternIntensity(world);
-                EchoWellSmokeHost.CaptureWorldWithCanvas(world, null, "m02-linchao-dusk-overview");
+                RpgFrameCapture.CaptureWorldWithCanvas(world, null, "m02-linchao-dusk-overview");
 
                 world.SetTimeOfDay(LinchaoTimeOfDay.Night);
                 AssertLight(world, LinchaoTimeOfDay.Night);
@@ -228,7 +228,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(LanternIntensity(world), Is.GreaterThan(duskLantern), "Lanterns carry the night.");
                 Assert.That(world.VisibleTownspersonCount, Is.Zero, "At night the plaza has emptied.");
                 Assert.That(world.MirrorCount, Is.EqualTo(dayMirrors), "The player is still mirrored at night.");
-                EchoWellSmokeHost.CaptureWorldWithCanvas(world, null, "m02-linchao-night-overview");
+                RpgFrameCapture.CaptureWorldWithCanvas(world, null, "m02-linchao-night-overview");
 
                 world.SetTimeOfDay(LinchaoTimeOfDay.Day);
                 AssertLight(world, LinchaoTimeOfDay.Day);
@@ -379,10 +379,10 @@ namespace Rpg.Tests.Editor
                 Assert.That(authored.Find("M02 harbor desk choice panel").GetSiblingIndex(),
                     Is.LessThan(desk.GetActionButton(0).transform.GetSiblingIndex()));
                 Canvas deskCanvas = root.transform.Find("M02 harbor desk canvas").GetComponent<Canvas>();
-                EchoWellSmokeHost.CaptureWorldWithCanvas(world, deskCanvas, "m02-harbor-office-on-location");
+                RpgFrameCapture.CaptureWorldWithCanvas(world, deskCanvas, "m02-harbor-office-on-location");
                 // The old body preference is still available on desktop. For the controlled
                 // native A/B, render that preference at 320x800 on the same live UGUI canvas.
-                EchoWellSmokeHost.CaptureOverlayCanvasAt(deskCanvas,
+                RpgFrameCapture.CaptureOverlayCanvasAt(deskCanvas,
                     "m02-harbor-office-320x800-original-body-control-en", 320, 800);
                 RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 Assert.That(desk.Dialogue.text, Does.Contain("算盘"));
@@ -390,17 +390,17 @@ namespace Rpg.Tests.Editor
                 Assert.That(desk.Dialogue.resizeTextMaxSize, Is.EqualTo(M02HarborDeskView.OnLocationTextSize),
                     "The dialogue box keeps one body size in both languages.");
                 AssertInBox(authored, box, desk.Dialogue.transform);
-                EchoWellSmokeHost.CaptureWorldWithCanvas(world, deskCanvas, "m02-harbor-office-on-location-zh");
+                RpgFrameCapture.CaptureWorldWithCanvas(world, deskCanvas, "m02-harbor-office-on-location-zh");
                 desk.LayoutForViewportAspect(4f / 3f);
                 AssertCastInFreeBand(world, new[] { player, hanQiao }, box, nameplate, column,
                     "harbor office 4:3", width: 960, height: 720);
                 AssertDoorAndBuildingInFreeBand(world, M02HarborTown.HarborOfficeDoorMarker,
                     MapProp(world, "house_c", 57, 34), box, nameplate, column,
                     "harbor office 4:3", width: 960, height: 720);
-                EchoWellSmokeHost.CaptureWorldWithCanvas(world, deskCanvas,
+                RpgFrameCapture.CaptureWorldWithCanvas(world, deskCanvas,
                     "m02-harbor-office-on-location-4x3-zh", 960, 720);
                 Assert.That(deskPager.PageText.fontSize, Is.EqualTo(M02HarborDeskView.OnLocationTextSize));
-                EchoWellSmokeHost.CaptureOverlayCanvasAt(deskCanvas,
+                RpgFrameCapture.CaptureOverlayCanvasAt(deskCanvas,
                     "m02-harbor-office-320x800-original-body-control-zh", 320, 800);
                 // 960x2134 is a phone-shaped 9:20 logical canvas at reference width.
                 desk.LayoutForViewportAspect(960f / 2134f);
@@ -415,10 +415,10 @@ namespace Rpg.Tests.Editor
                 AssertHarborPortraitChoices(authored, box, new[] { desk.LeaveButton });
                 AssertHarborNativeHitTargets(deskCanvas, new[] { desk.LeaveButton }, topics);
                 AssertInBox(authored, box, desk.Dialogue.transform, desk.StageIcon.transform);
-                EchoWellSmokeHost.CaptureWorldWithCanvas(world, deskCanvas,
+                RpgFrameCapture.CaptureWorldWithCanvas(world, deskCanvas,
                     "m02-harbor-office-on-location-portrait-zh", 960, 2134);
                 desk.LayoutForViewportAspect(320f / 800f);
-                EchoWellSmokeHost.CaptureOverlayCanvasAt(deskCanvas,
+                RpgFrameCapture.CaptureOverlayCanvasAt(deskCanvas,
                     "m02-harbor-office-320x800-first-zh", 320, 800);
                 ReadFullHarborOpening(desk, deskPager, topics, authored, box);
                 Assert.That(deskPager.HasMorePages, Is.False);
@@ -426,9 +426,9 @@ namespace Rpg.Tests.Editor
                 AssertHarborNativeHitTargets(deskCanvas, rows);
                 Assert.That(Relative(authored, desk.LeaveButton.transform).yMax,
                     Is.LessThan(Relative(authored, topics[3].transform).yMin), "The way out is the last row.");
-                EchoWellSmokeHost.CaptureWorldWithCanvas(world, deskCanvas,
+                RpgFrameCapture.CaptureWorldWithCanvas(world, deskCanvas,
                     "m02-harbor-office-on-location-portrait-choices-zh", 960, 2134);
-                EchoWellSmokeHost.CaptureOverlayCanvasAt(deskCanvas,
+                RpgFrameCapture.CaptureOverlayCanvasAt(deskCanvas,
                     "m02-harbor-office-320x800-choices-zh", 320, 800);
                 RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                 desk.LayoutForViewportAspect(21f / 9f);
@@ -440,14 +440,14 @@ namespace Rpg.Tests.Editor
                 AssertDoorAndBuildingInFreeBand(world, M02HarborTown.HarborOfficeDoorMarker,
                     MapProp(world, "house_c", 57, 34), box, nameplate, column,
                     "harbor office 21:9", width: 1260, height: 540);
-                EchoWellSmokeHost.CaptureWorldWithCanvas(world, deskCanvas,
+                RpgFrameCapture.CaptureWorldWithCanvas(world, deskCanvas,
                     "m02-harbor-office-on-location-21x9-en", 1260, 540);
                 desk.LayoutForViewportAspect(320f / 800f);
                 AssertHarborPortraitBody(deskPager, desktopPageSize, desktopPagePosition);
                 Assert.That(deskPager.PageIndex, Is.Zero, "The new translated opening starts on its first page.");
-                EchoWellSmokeHost.CaptureWorldWithCanvas(world, deskCanvas,
+                RpgFrameCapture.CaptureWorldWithCanvas(world, deskCanvas,
                     "m02-harbor-office-on-location-portrait-en", 960, 2134);
-                EchoWellSmokeHost.CaptureOverlayCanvasAt(deskCanvas,
+                RpgFrameCapture.CaptureOverlayCanvasAt(deskCanvas,
                     "m02-harbor-office-320x800-first-en", 320, 800);
                 ReadFullHarborOpening(desk, deskPager, topics, authored, box);
                 Rect portraitColumn = AssertHarborPortraitChoices(authored, box, rows);
@@ -457,9 +457,9 @@ namespace Rpg.Tests.Editor
                 AssertDoorAndBuildingInFreeBand(world, M02HarborTown.HarborOfficeDoorMarker,
                     MapProp(world, "house_c", 57, 34), box, nameplate, portraitColumn,
                     "harbor office portrait with all five choices", width: 960, height: 2134);
-                EchoWellSmokeHost.CaptureWorldWithCanvas(world, deskCanvas,
+                RpgFrameCapture.CaptureWorldWithCanvas(world, deskCanvas,
                     "m02-harbor-office-on-location-portrait-choices-en", 960, 2134);
-                EchoWellSmokeHost.CaptureOverlayCanvasAt(deskCanvas,
+                RpgFrameCapture.CaptureOverlayCanvasAt(deskCanvas,
                     "m02-harbor-office-320x800-choices-en", 320, 800);
                 desk.LayoutForViewportAspect(16f / 9f);
                 Assert.That(deskPager.PageText.fontSize, Is.EqualTo(M02HarborDeskView.OnLocationTextSize));
@@ -485,7 +485,7 @@ namespace Rpg.Tests.Editor
                     AssertHarborNativeHitTargets(deskCanvas, rows.Where(t => t.gameObject.activeSelf).ToArray(),
                         activate: shipTopic);
                     deskPager.RevealPage();
-                    EchoWellSmokeHost.CaptureOverlayCanvasAt(deskCanvas,
+                    RpgFrameCapture.CaptureOverlayCanvasAt(deskCanvas,
                         "m02-harbor-office-320x800-ship-answer-en", 320, 800);
                     desk.LayoutForViewportAspect(16f / 9f);
                 }
@@ -510,7 +510,7 @@ namespace Rpg.Tests.Editor
                 }
                 Assert.That(visibleAnswer.ToString().Replace("\n", string.Empty), Does.Contain("mortgaged"),
                     "The ship answer must appear in the actual pager after restoring landscape.");
-                EchoWellSmokeHost.CaptureWorldWithCanvas(world, deskCanvas,
+                RpgFrameCapture.CaptureWorldWithCanvas(world, deskCanvas,
                     "m02-harbor-office-ship-answer-landscape-en");
                 deskPager.FinishAll();
                 AssertAnswersInColumn(authored, box, column, "M02 harbor desk choice panel",
@@ -580,7 +580,7 @@ namespace Rpg.Tests.Editor
                 AssertPageFooterClear(authored, box, inquiry.Pager);
                 var inquiryBacking = authored.Find("M02 bridge inquiry choice panel").GetComponent<CanvasGroup>();
                 Assert.That(inquiryBacking.alpha, Is.Zero, "An empty choice backing must not obscure the map.");
-                EchoWellSmokeHost.CaptureWorldWithCanvas(world, inquiryCanvas, "m02-bridge-keeper-on-location");
+                RpgFrameCapture.CaptureWorldWithCanvas(world, inquiryCanvas, "m02-bridge-keeper-on-location");
                 inquiry.Pager.FinishAll();
                 Assert.That(inquiryBacking.alpha, Is.EqualTo(1f), "The backing returns when the choices appear.");
 
@@ -622,7 +622,7 @@ namespace Rpg.Tests.Editor
                 AssertDoorAndBuildingInFreeBand(world, M02HarborTown.ArchiveDoorMarker,
                     MapProp(world, "house_a", 56, 40), box, nameplate, column, "archive");
                 AssertInBox(authored, box, inquiry.Narrative.transform, inquiry.ContinueButton.transform);
-                EchoWellSmokeHost.CaptureWorldWithCanvas(world, inquiryCanvas, "m02-archive-dusk-on-location");
+                RpgFrameCapture.CaptureWorldWithCanvas(world, inquiryCanvas, "m02-archive-dusk-on-location");
 
                 inquiry.GetEvidenceButton(0).onClick.Invoke();
                 Assert.That(inquiry.Narrative.text, Does.Contain("Han Qiao's signature"));
@@ -666,7 +666,7 @@ namespace Rpg.Tests.Editor
                 AssertPageFooterClear(authored, box, review.Pager);
                 var reviewBacking = authored.Find("M02 missing-return choice panel").GetComponent<CanvasGroup>();
                 Assert.That(reviewBacking.alpha, Is.Zero, "An empty choice backing must not obscure the map.");
-                EchoWellSmokeHost.CaptureWorldWithCanvas(world, reviewCanvas, "m02-front-hall-on-location");
+                RpgFrameCapture.CaptureWorldWithCanvas(world, reviewCanvas, "m02-front-hall-on-location");
                 review.Pager.FinishAll();
                 Assert.That(reviewBacking.alpha, Is.EqualTo(1f), "The backing returns when the choices appear.");
                 review.RequestButton.onClick.Invoke();
@@ -705,7 +705,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(night.Dialogue.text, Does.Contain("osmanthus cake"));
                 AssertPageFooterClear(authored, box, night.Dialogue.GetComponent<RpgDialoguePager>());
                 Canvas warehouseCanvas = root.transform.Find("M02 Qi Que warehouse canvas").GetComponent<Canvas>();
-                EchoWellSmokeHost.CaptureWorldWithCanvas(world, warehouseCanvas, "m02-qi-que-night-on-location");
+                RpgFrameCapture.CaptureWorldWithCanvas(world, warehouseCanvas, "m02-qi-que-night-on-location");
 
                 RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 night.LayoutForViewportAspect(4f / 3f);
@@ -719,7 +719,7 @@ namespace Rpg.Tests.Editor
                 AssertInBox(authored, box, night.Dialogue.transform, night.ProgressButton.transform);
                 Assert.That(night.Dialogue.text, Does.Not.Contain("osmanthus cake"));
                 AssertPageFooterClear(authored, box, night.Dialogue.GetComponent<RpgDialoguePager>());
-                EchoWellSmokeHost.CaptureWorldWithCanvas(world, warehouseCanvas,
+                RpgFrameCapture.CaptureWorldWithCanvas(world, warehouseCanvas,
                     "m02-qi-que-night-on-location-4x3-zh", 960, 720);
 
                 RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
@@ -732,7 +732,7 @@ namespace Rpg.Tests.Editor
                     MapProp(world, "warehouse", 78, 14), box, nameplate, null,
                     "Qi Que's warehouse 21:9", width: 1260, height: 540);
                 AssertInBox(authored, box, night.Dialogue.transform, night.ProgressButton.transform);
-                EchoWellSmokeHost.CaptureWorldWithCanvas(world, warehouseCanvas,
+                RpgFrameCapture.CaptureWorldWithCanvas(world, warehouseCanvas,
                     "m02-qi-que-night-on-location-21x9-en", 1260, 540);
 
                 night.LayoutForViewportAspect(960f / 2134f);
@@ -742,12 +742,12 @@ namespace Rpg.Tests.Editor
                     MapProp(world, "warehouse", 78, 14), box, nameplate, null,
                     "Qi Que's warehouse portrait", width: 960, height: 2134);
                 AssertInBox(authored, box, night.Dialogue.transform, night.ProgressButton.transform);
-                EchoWellSmokeHost.CaptureWorldWithCanvas(world, warehouseCanvas,
+                RpgFrameCapture.CaptureWorldWithCanvas(world, warehouseCanvas,
                     "m02-qi-que-night-on-location-portrait-en", 960, 2134);
                 // Isolate the real stage camera with its normal URP crop,
                 // rather than inferring native bars from the logical crop.
                 SpriteRenderer qiQueWarehouse = MapProp(world, "warehouse", 78, 14);
-                EchoWellSmokeHost.CaptureWorldWithNativePixelCrop(world,
+                RpgFrameCapture.CaptureWorldWithNativePixelCrop(world,
                     "m02-qi-que-night-native-fill-320x800", 320, 800, requirePictureAtVerticalEdges: true,
                     inspectRenderedCamera: rendered =>
                     {
@@ -759,7 +759,7 @@ namespace Rpg.Tests.Editor
                     });
                 // Return to landscape in the same session to catch a stuck
                 // portrait profile after a display rotation or target change.
-                EchoWellSmokeHost.CaptureWorldWithNativePixelCrop(world,
+                RpgFrameCapture.CaptureWorldWithNativePixelCrop(world,
                     "m02-qi-que-night-native-landscape-640x360", 640, 360, requirePictureAtVerticalEdges: true,
                     inspectRenderedCamera: rendered => AssertNativeFrameContains(rendered, qiQueWarehouse, player, qiQue));
 
@@ -944,7 +944,7 @@ namespace Rpg.Tests.Editor
             Assert.That(background.rectTransform.anchorMin, Is.EqualTo(Vector2.zero));
             Assert.That(background.rectTransform.anchorMax, Is.EqualTo(Vector2.one));
             Assert.That(night.ProgressButton.IsInteractable(), Is.EqualTo(couldProgress));
-            EchoWellSmokeHost.CaptureStoryCanvas(canvas, "m02-qi-que-night-after-town-loss");
+            RpgFrameCapture.CaptureStoryCanvas(canvas, "m02-qi-que-night-after-town-loss");
 
             Invoke(continuation, "CloseOpening");
             Assert.That(continuation.ActiveSceneBackdrop, Is.Null, "Closing the opening releases the town.");

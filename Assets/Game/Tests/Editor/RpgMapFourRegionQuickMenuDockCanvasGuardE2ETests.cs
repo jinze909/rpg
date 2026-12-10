@@ -216,7 +216,7 @@ namespace Rpg.Tests.Editor
                         StringAssert.Contains(zhAtmosphere, overlay.EnvironmentReadout);
                         StringAssert.DoesNotContain(" · " + expectedEnglishWeather, overlay.EnvironmentReadout);
                         Canvas.ForceUpdateCanvases();
-                        EchoWellSmokeHost.CaptureStoryCanvas(canvas, "map-status-overlay-chinese-" + spec.MapId);
+                        RpgFrameCapture.CaptureStoryCanvas(canvas, "map-status-overlay-chinese-" + spec.MapId);
 
                         RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                         Assert.IsTrue(overlay.SyncFromDriver(boot.Driver));
@@ -228,7 +228,7 @@ namespace Rpg.Tests.Editor
                         StringAssert.DoesNotContain("盐银", overlay.WaypointAndEconomyReadout);
                         StringAssert.DoesNotContain("探索度", overlay.WaypointAndEconomyReadout);
                         Canvas.ForceUpdateCanvases();
-                        EchoWellSmokeHost.CaptureStoryCanvas(canvas, "map-status-overlay-english-" + spec.MapId);
+                        RpgFrameCapture.CaptureStoryCanvas(canvas, "map-status-overlay-english-" + spec.MapId);
                         foreach (Text label in labels)
                             Assert.AreSame(expectedFont, label.font, label.name);
                     }

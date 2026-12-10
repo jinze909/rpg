@@ -140,14 +140,14 @@ namespace Rpg.Tests.Editor
                     if (outcome != RC01ChenYanOutcome.RestoreLivingName)
                         StringAssert.DoesNotContain("letter from Chen Yan", view.Pager.FullText);
                     view.Pager.FinishAll();
-                    EchoWellSmokeHost.CaptureStoryCanvas(view.Body.GetComponentInParent<Canvas>(),
+                    RpgFrameCapture.CaptureStoryCanvas(view.Body.GetComponentInParent<Canvas>(),
                         "m16-chen-yan-" + outcome + "-en");
                     RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                     StringAssert.Contains(zh, view.Pager.FullText);
                     if (outcome != RC01ChenYanOutcome.RestoreLivingName)
                         StringAssert.DoesNotContain("砚叔来信", view.Pager.FullText);
                     view.Pager.FinishAll();
-                    EchoWellSmokeHost.CaptureStoryCanvas(view.Body.GetComponentInParent<Canvas>(),
+                    RpgFrameCapture.CaptureStoryCanvas(view.Body.GetComponentInParent<Canvas>(),
                         "m16-chen-yan-" + outcome + "-zh");
                     Assert.That(host.Session.LettersRead, Is.EqualTo(M16DeliveredLettersFlags.RC01ChenYan));
                     Assert.That(view.ReadNextLetterButton.GetComponentInChildren<Text>().text, Does.Contain("两盏河灯"));
@@ -207,11 +207,11 @@ namespace Rpg.Tests.Editor
                     Assert.AreEqual(M16DeliveredLettersFlags.RC02ZhengYuan, view.LastReadLetter);
                     StringAssert.Contains(textEn, view.Body.text);
                     var canvas = view.Body.GetComponentInParent<Canvas>();
-                    EchoWellSmokeHost.CaptureStoryCanvas(canvas, "m16-borrowed-name-" + resolution + "-en");
+                    RpgFrameCapture.CaptureStoryCanvas(canvas, "m16-borrowed-name-" + resolution + "-en");
                     RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                     StringAssert.Contains(textZh, view.Body.text);
                     Assert.That(view.Body.text, Does.Not.Contain("郑远来信"));
-                    EchoWellSmokeHost.CaptureStoryCanvas(canvas, "m16-borrowed-name-" + resolution + "-zh");
+                    RpgFrameCapture.CaptureStoryCanvas(canvas, "m16-borrowed-name-" + resolution + "-zh");
                 }
             }
             finally
@@ -267,14 +267,14 @@ namespace Rpg.Tests.Editor
                     StringAssert.DoesNotContain("Salt and grain are moving the way we said", view.Pager.FullText);
                     StringAssert.DoesNotContain("all twelve", view.Pager.FullText);
                     view.Pager.FinishAll();
-                    EchoWellSmokeHost.CaptureStoryCanvas(view.Body.GetComponentInParent<Canvas>(),
+                    RpgFrameCapture.CaptureStoryCanvas(view.Body.GetComponentInParent<Canvas>(),
                         "m16-third-squad-" + resolution + "-en");
                     RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                     StringAssert.Contains(zhText, view.Pager.FullText);
                     StringAssert.DoesNotContain("盐和粮，也照约定走着", view.Pager.FullText);
                     StringAssert.DoesNotContain("十二个人都", view.Pager.FullText);
                     view.Pager.FinishAll();
-                    EchoWellSmokeHost.CaptureStoryCanvas(view.Body.GetComponentInParent<Canvas>(),
+                    RpgFrameCapture.CaptureStoryCanvas(view.Body.GetComponentInParent<Canvas>(),
                         "m16-third-squad-" + resolution + "-zh");
                     Assert.That(host.Session.LettersRead, Is.EqualTo(
                         M16DeliveredLettersFlags.RC01ChenYan | M16DeliveredLettersFlags.RC05ThirdSquad));
@@ -324,12 +324,12 @@ namespace Rpg.Tests.Editor
                     StringAssert.Contains(zhText, view.Body.text);
                     Assert.That(view.Body.text, Does.Not.Contain(forbiddenZh));
                     var canvas = view.Body.GetComponentInParent<Canvas>();
-                    EchoWellSmokeHost.CaptureStoryCanvas(canvas, "m16-river-lanterns-" + bidMode + "-zh");
+                    RpgFrameCapture.CaptureStoryCanvas(canvas, "m16-river-lanterns-" + bidMode + "-zh");
 
                     RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                     StringAssert.Contains(enText, view.Body.text);
                     Assert.That(view.Body.text, Does.Not.Contain(forbiddenEn));
-                    EchoWellSmokeHost.CaptureStoryCanvas(canvas, "m16-river-lanterns-" + bidMode + "-en");
+                    RpgFrameCapture.CaptureStoryCanvas(canvas, "m16-river-lanterns-" + bidMode + "-en");
                     Assert.AreEqual(M16DeliveredLettersFlags.RC01ChenYan | M16DeliveredLettersFlags.ST02RiverLanterns,
                         host.Session.LettersRead);
                 }
@@ -526,7 +526,7 @@ namespace Rpg.Tests.Editor
                     view.Pager.FinishAll();
                     Assert.That(view.StepOutsideButton.interactable, Is.True,
                         "A count informs leaving; it must not make optional mail mandatory.");
-                    EchoWellSmokeHost.CaptureStoryCanvas(outside.GetComponentInParent<Canvas>(), "m16-desk-two-unread-zh");
+                    RpgFrameCapture.CaptureStoryCanvas(outside.GetComponentInParent<Canvas>(), "m16-desk-two-unread-zh");
 
                     // Read RC-01 Chen Yan's letter and verify ZH/EN content + next button advances to ST-02.
                     view.ReadNextLetterButton.onClick.Invoke();
@@ -539,7 +539,7 @@ namespace Rpg.Tests.Editor
                     Assert.That(readLabel.text, Does.Contain("River Lanterns"));
                     Assert.That(outside.text, Is.EqualTo("Step outside (1 unread)"));
                     view.Pager.FinishAll();
-                    EchoWellSmokeHost.CaptureStoryCanvas(outside.GetComponentInParent<Canvas>(), "m16-desk-one-unread-en");
+                    RpgFrameCapture.CaptureStoryCanvas(outside.GetComponentInParent<Canvas>(), "m16-desk-one-unread-en");
 
                     // Read ST-02 River Lanterns letter; RC-02 and RC-05 must remain unfabricated.
                     view.ReadNextLetterButton.onClick.Invoke();

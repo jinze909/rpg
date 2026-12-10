@@ -324,7 +324,7 @@ namespace Rpg.Tests.Editor
                 var wideButton = ((RectTransform)buttons[0].transform).sizeDelta;
                 var wideHeading = heading.fontSize;
                 var wideDetail = detail.fontSize;
-                void Capture(string stage, int w, int h) => EchoWellSmokeHost.CaptureOverlayCanvasAt(canvas,
+                void Capture(string stage, int w, int h) => RpgFrameCapture.CaptureOverlayCanvasAt(canvas,
                     "pause-card-" + stage + "-" + suffix, w, h);
                 Capture("320x800-before", 320, 800);
                 layout.Invoke(view, new object[] { 0.4f });
@@ -475,7 +475,7 @@ namespace Rpg.Tests.Editor
                 var layout = pauseType.GetMethod("LayoutForViewportAspect", instance);
                 void ApplyAspect(float ratio) => layout.Invoke(view, new object[] { ratio });
                 string StripSpace(string value) => new string(value.Where(c => !char.IsWhiteSpace(c)).ToArray());
-                void Capture(string stage, int w, int h) => EchoWellSmokeHost.CaptureOverlayCanvasAt(canvas,
+                void Capture(string stage, int w, int h) => RpgFrameCapture.CaptureOverlayCanvasAt(canvas,
                     "pause-log-" + stage + "-" + captureSuffix, w, h);
 
                 Assert.That(UnityEngine.EventSystems.EventSystem.current, Is.SameAs(events),

@@ -256,7 +256,7 @@ namespace Rpg.Tests.Editor
                     Assert.That(noticeBounds.Overlaps(ScreenBounds(panel)), Is.False,
                         "The live notice must not cover " + panelName);
                 }
-                EchoWellSmokeHost.CaptureStoryCanvas(toast.ToastCanvas, "m02-real-recorded-clue-toast");
+                RpgFrameCapture.CaptureStoryCanvas(toast.ToastCanvas, "m02-real-recorded-clue-toast");
                 toast.DismissToast();
                 clue.onClick.Invoke();
                 Assert.That(toast.IsToastVisible, Is.False, "Reading the same clue again must stay quiet.");

@@ -167,14 +167,14 @@ namespace Rpg.Tests.Editor
                 Canvas.ForceUpdateCanvases();
                 Assert.That(amendLabel.preferredHeight, Is.LessThanOrEqualTo(amendLabel.rectTransform.rect.height + 1f));
                 Assert.That(view.Body.preferredHeight, Is.LessThanOrEqualTo(view.Body.rectTransform.rect.height + 1f));
-                EchoWellSmokeHost.CaptureStoryCanvas(canvas, "rc03-amend-charter-berth-zh");
+                RpgFrameCapture.CaptureStoryCanvas(canvas, "rc03-amend-charter-berth-zh");
                 RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                 Assert.That(amendLabel.text, Does.Contain("join queue").And.Not.Contain("boards"));
                 Assert.That(view.Body.text, Does.Contain("a berth is confirmed separately"));
                 Canvas.ForceUpdateCanvases();
                 Assert.That(amendLabel.preferredHeight, Is.LessThanOrEqualTo(amendLabel.rectTransform.rect.height + 1f));
                 Assert.That(view.Body.preferredHeight, Is.LessThanOrEqualTo(view.Body.rectTransform.rect.height + 1f));
-                EchoWellSmokeHost.CaptureStoryCanvas(canvas, "rc03-amend-charter-berth-en");
+                RpgFrameCapture.CaptureStoryCanvas(canvas, "rc03-amend-charter-berth-en");
 
                 view.AmendCharterButton.onClick.Invoke();
                 Assert.That(host.IsResolved, Is.True);

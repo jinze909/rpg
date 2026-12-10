@@ -296,7 +296,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(view.ProgressButton.IsInteractable(), Is.EqualTo(progress));
                 Assert.That(view.Decision, Is.Null);
                 Assert.That(pendingChoice.gameObject.activeInHierarchy && pendingChoice.IsInteractable(), Is.True);
-                EchoWellSmokeHost.CaptureStoryCanvas(canvas, "m01-west-lane-after-town-loss");
+                RpgFrameCapture.CaptureStoryCanvas(canvas, "m01-west-lane-after-town-loss");
                 pendingChoice.onClick.Invoke();
                 Assert.That(view.Stage, Is.EqualTo(M01WestLaneStage.Concluded));
                 Assert.That(view.Decision, Is.EqualTo(M01PensionChoice.LeaveWithoutDecision));
@@ -357,7 +357,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(view.InspectedLead, Is.EqualTo(lead));
                 Assert.That(view.Dialogue.text, Is.EqualTo(copy));
                 Assert.That(view.Pager.PageIndex, Is.EqualTo(page));
-                EchoWellSmokeHost.CaptureStoryCanvas(canvas, "m01-dock-route-after-town-loss");
+                RpgFrameCapture.CaptureStoryCanvas(canvas, "m01-dock-route-after-town-loss");
                 view.GetChoiceButton(0).onClick.Invoke();
                 Assert.That(view.InspectedLead, Is.Not.EqualTo(lead));
             }

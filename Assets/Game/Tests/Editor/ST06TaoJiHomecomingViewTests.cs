@@ -135,14 +135,14 @@ namespace Rpg.Tests.Editor
                 Assert.That(view.Pager.HasMorePages, Is.True);
                 Assert.That(view.Pager.ChoiceAlpha, Is.Zero);
                 var canvas = view.Panel.GetComponentInParent<Canvas>();
-                EchoWellSmokeHost.CaptureStoryCanvas(canvas, "st06-chair-xiaoman-speaks-" + language);
+                RpgFrameCapture.CaptureStoryCanvas(canvas, "st06-chair-xiaoman-speaks-" + language);
 
                 view.Pager.FinishAll();
                 Assert.That(view.Pager.ChoiceAlpha, Is.EqualTo(1f));
                 Assert.That(view.CoverUpButton.interactable, Is.True);
                 Assert.That(view.Step, Is.EqualTo(ST06HomecomingViewStep.ResolveChair));
                 Assert.That(session.ChairResolution.HasValue, Is.False);
-                EchoWellSmokeHost.CaptureStoryCanvas(canvas, "st06-chair-decision-after-dialogue-" + language);
+                RpgFrameCapture.CaptureStoryCanvas(canvas, "st06-chair-decision-after-dialogue-" + language);
             }
             finally
             {

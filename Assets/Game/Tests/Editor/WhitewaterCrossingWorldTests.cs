@@ -173,11 +173,11 @@ namespace Rpg.Tests.Editor
                     camera.transform.position = new Vector3(p.x, p.y + 0.8f, camera.transform.position.z);
                 }
 
-                EchoWellSmokeHost.CaptureWorldWithCanvas(world, null,
+                RpgFrameCapture.CaptureWorldWithCanvas(world, null,
                     "s00-whitewater-authored-brazier-smoke", 960, 540, FrameBrazier);
                 emitter.SetCombatPaused(true);
                 Assert.That(puffs.All(puff => !puff.enabled), Is.True);
-                EchoWellSmokeHost.CaptureWorldWithCanvas(world, null,
+                RpgFrameCapture.CaptureWorldWithCanvas(world, null,
                     "s00-whitewater-authored-brazier-smoke-control", 960, 540, FrameBrazier);
             }
             finally
@@ -240,7 +240,7 @@ namespace Rpg.Tests.Editor
 
                 player.gameObject.SetActive(true);
                 player.rectTransform.anchoredPosition = new Vector2(40f, 12f);
-                EchoWellSmokeHost.CaptureWorldWithCanvas(world, null, "s00-world-bridge-overview");
+                RpgFrameCapture.CaptureWorldWithCanvas(world, null, "s00-world-bridge-overview");
 
                 // Disposing restores the flat stage it had hidden.
                 world.Dispose();
@@ -284,14 +284,14 @@ namespace Rpg.Tests.Editor
                     Camera.main != null ? Camera.main.depth : float.MinValue));
                 for (int i = 0; i < 3; i++)
                     yield return null;
-                EchoWellSmokeHost.CaptureWhitewater(prelude, "s00-world-roll-call");
+                RpgFrameCapture.CaptureWhitewater(prelude, "s00-world-roll-call");
                 // The same moment on other screen shapes: the whole stage
                 // stays on screen at full size, the extra room goes to the
                 // sides (21:9) or above and below (16:10, 4:3).
-                foreach (var shape in EchoWellSmokeHost.ScreenShapes)
+                foreach (var shape in RpgFrameCapture.ScreenShapes)
                 {
                     prelude.LayoutForAspect((float)shape.Width / shape.Height);
-                    EchoWellSmokeHost.CaptureWhitewaterAt(prelude, "s00-world-roll-call-" + shape.Name,
+                    RpgFrameCapture.CaptureWhitewaterAt(prelude, "s00-world-roll-call-" + shape.Name,
                         shape.Width, shape.Height);
                     if (SystemInfo.graphicsDeviceType != UnityEngine.Rendering.GraphicsDeviceType.Null)
                     {
@@ -333,7 +333,7 @@ namespace Rpg.Tests.Editor
                     Vector3 local = world.PlayerWorldPosition - world.WorldRoot.position;
                     Assert.That(local.x, Is.EqualTo(feet.x).Within(0.6f),
                         "The world player must stand where the prologue's walker is.");
-                    EchoWellSmokeHost.CaptureWhitewater(prelude, stop.Item2);
+                    RpgFrameCapture.CaptureWhitewater(prelude, stop.Item2);
                 }
             }
             finally

@@ -64,7 +64,7 @@ namespace Rpg.Tests.Editor
                 ((RectTransform)pager.NextButton.transform).GetWorldCorners(next);
                 Assert.That(text[0].y, Is.GreaterThan(next[1].y),
                     "The next button must sit below the usable text area.");
-                EchoWellSmokeHost.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(),
+                RpgFrameCapture.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(),
                     language == RpgUiLocalization.Chinese ? "m06-reunion-footer-zh" : "m06-reunion-footer-en");
                 pager.NextButton.onClick.Invoke();
                 Assert.That(session.Stage, Is.EqualTo(M06ReunionStage.VesselBriefing));

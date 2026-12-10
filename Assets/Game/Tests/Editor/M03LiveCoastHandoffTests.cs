@@ -288,12 +288,12 @@ namespace Rpg.Tests.Editor
                 RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                 Canvas.ForceUpdateCanvases();
                 Assert.That(caption.text, Does.Contain("leave it with you"));
-                EchoWellSmokeHost.CaptureStoryCanvas(canvas, "m04-qi-cup-refusal-choice-en");
+                RpgFrameCapture.CaptureStoryCanvas(canvas, "m04-qi-cup-refusal-choice-en");
 
                 RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 Canvas.ForceUpdateCanvases();
                 Assert.That(caption.text, Does.Contain("我还是不收了"));
-                EchoWellSmokeHost.CaptureStoryCanvas(canvas, "m04-qi-cup-refusal-choice-zh");
+                RpgFrameCapture.CaptureStoryCanvas(canvas, "m04-qi-cup-refusal-choice-zh");
             }
             finally
             {
