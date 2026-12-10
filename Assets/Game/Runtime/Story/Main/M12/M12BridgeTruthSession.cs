@@ -24,6 +24,8 @@ namespace Rpg.Runtime
         public bool M03SecrecyPromised { get; }
         public bool ShenLiParticipating { get; }
         public bool LinSuEligible { get; }
+        public M12JiangShenPresence JiangShenPresence { get; }
+        public bool YiLeiPresentWithAuthority { get; }
         public M02BridgeEvidence PreviouslyObservedEvidence { get; }
         public bool MissingReturnRegistrationApproved { get; }
         public M12LuConfrontationReply? LuReply { get; private set; }
@@ -46,6 +48,8 @@ namespace Rpg.Runtime
             bool m03SecrecyPromised,
             bool shenLiParticipating,
             bool linSuEligible,
+            M12JiangShenPresence jiangShenPresence,
+            bool yiLeiPresentWithAuthority,
             M02BridgeEvidence previouslyObservedEvidence,
             bool missingReturnRegistrationApproved)
         {
@@ -53,6 +57,8 @@ namespace Rpg.Runtime
             M03SecrecyPromised = m03PriorConfession && m03SecrecyPromised;
             ShenLiParticipating = shenLiParticipating;
             LinSuEligible = linSuEligible;
+            JiangShenPresence = jiangShenPresence;
+            YiLeiPresentWithAuthority = yiLeiPresentWithAuthority;
             PreviouslyObservedEvidence = previouslyObservedEvidence;
             MissingReturnRegistrationApproved = missingReturnRegistrationApproved;
         }
@@ -65,10 +71,33 @@ namespace Rpg.Runtime
             bool linSuPresent,
             out M12BridgeTruthSession session)
         {
+            return TryCreateFromSavedFacts(
+                getInt,
+                m03PriorConfession,
+                m03SecrecyPromised,
+                shenLiParticipating,
+                linSuPresent,
+                M12JiangShenPresence.None,
+                yiLeiPresentWithAuthority: false,
+                out session);
+        }
+
+        public static bool TryCreateFromSavedFacts(
+            Func<string, int> getInt,
+            bool m03PriorConfession,
+            bool m03SecrecyPromised,
+            bool shenLiParticipating,
+            bool linSuPresent,
+            M12JiangShenPresence jiangShenPresence,
+            bool yiLeiPresentWithAuthority,
+            out M12BridgeTruthSession session)
+        {
             session = null;
             if (getInt == null || M12BridgeTruthFacts.HasOrphanedDownstreamFacts(getInt))
                 return false;
             if (m03SecrecyPromised && !m03PriorConfession)
+                return false;
+            if (!Enum.IsDefined(typeof(M12JiangShenPresence), jiangShenPresence))
                 return false;
             if (!M11ReverseRescueFacts.TryRead(getInt, out M11ReverseRescueRecord? m11) ||
                 !m11.HasValue)
@@ -90,6 +119,8 @@ namespace Rpg.Runtime
                 m03SecrecyPromised,
                 shenLiParticipating,
                 rc01Completed && linSuPresent,
+                jiangShenPresence,
+                yiLeiPresentWithAuthority,
                 observed,
                 approved);
             return true;
@@ -165,7 +196,9 @@ namespace Rpg.Runtime
                     StatementsHeard,
                     LinSuEchoHeard,
                     m10HanExposed,
-                    disclosure);
+                    disclosure,
+                    JiangShenPresence,
+                    YiLeiPresentWithAuthority);
 
                 if (!M12BridgeTruthFacts.TryRead(getInt, out M12BridgeTruthRecord? existing))
                     return false;
@@ -207,7 +240,9 @@ namespace Rpg.Runtime
                 expected.StatementsHeard == saved.StatementsHeard &&
                 expected.LinSuEchoHeard == saved.LinSuEchoHeard &&
                 expected.M10HanExposedPublicly == saved.M10HanExposedPublicly &&
-                expected.Disclosure == saved.Disclosure;
+                expected.Disclosure == saved.Disclosure &&
+                expected.JiangShenPresence == saved.JiangShenPresence &&
+                expected.YiLeiPresentWithAuthority == saved.YiLeiPresentWithAuthority;
         }
     }
 }

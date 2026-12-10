@@ -144,20 +144,14 @@ namespace Rpg.Runtime
         {
             switch (mode)
             {
-                case BattleContextMode.WhitewaterSolo:
-                    return zh
-                        ? "白水渡桥头 · 你独守渡口（沈砾攥紧缆索中）"
-                        : "WHITEWATER BRIDGEHEAD · SOLO HOLD (SHEN LI ON CABLE)";
-                case BattleContextMode.WhitewaterBridgehead:
-                    return zh
-                        ? "白水渡桥头 · 顶住持矛小队至第三声钟响"
-                        : "WHITEWATER BRIDGEHEAD · HOLD UNTIL THE THIRD BELL";
                 case BattleContextMode.EchoWellParty:
                     return zh
                         ? "钟岭声井 · 声学协同救援"
                         : "ECHO WELL · ACOUSTIC RESCUE FORMATION";
+                case BattleContextMode.WhitewaterSolo:
+                case BattleContextMode.WhitewaterBridgehead:
                 case BattleContextMode.Generic:
-                    // Neutral: no story framing is claimed for an unregistered battle.
+                    // Neutral: retired Whitewater framing and unregistered battles claim no subtitle.
                     return string.Empty;
                 default:
                     throw new ArgumentOutOfRangeException(nameof(mode));
@@ -180,7 +174,7 @@ namespace Rpg.Runtime
             }
         }
 
-        public static (Vector2 offset, float flashAlpha) EvaluateCardRecoil(
+        public static (Vector2 offset, float flash) EvaluateCardRecoil(
             float normalizedTime, Vector2 impulse)
         {
             if (!IsFinite(normalizedTime) || !IsFinite(impulse))

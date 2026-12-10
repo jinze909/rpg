@@ -215,7 +215,7 @@ namespace Rpg.Tests.Editor
             yield return PlayUntil(encounter, () => encounter.Party.Beast.Status.IsDead, interrupt: true);
             yield return Wait(() => !encounter.Party.BattleInProgress && !encounter.IsPresenting, "ORK victory");
             Capture(encounter, "role-03-rescue-victory");
-            Assert.That(OrkPartyBridge.RescueSettled, Is.False, "Victory alone does not rescue the surveyor.");
+            Assert.That(EchoWellOrkParty.RescueSettled, Is.False, "Victory alone does not rescue the surveyor.");
             yield return Wait(() => encounter.CanContinue, "open the victory action");
             encounter.View.PrimaryButton.onClick.Invoke();
             yield return Wait(() => encounter.Aftermath != null, "return movement to the surviving party");
@@ -223,7 +223,7 @@ namespace Rpg.Tests.Editor
             // headless editor's test coroutine and GameView advance separately.
             encounter.enabled = false;
             yield return WalkTheRescue(encounter, input, keyboard);
-            Assert.That(OrkPartyBridge.RescueSettled, Is.True);
+            Assert.That(EchoWellOrkParty.RescueSettled, Is.True);
             Assert.That(Maki.Game.Variables.GetInt(EchoWellSignalKeys.RescueKey), Is.EqualTo(1));
             LogAssert.NoUnexpectedReceived();
         }
@@ -241,21 +241,21 @@ namespace Rpg.Tests.Editor
             yield return WalkAxis(rescue, input, keyboard, 43.5f, horizontal: true);
             yield return PressInteraction(rescue, input, keyboard);
             Assert.That(rescue.Escorting, Is.True, "The nearby surveyor must follow.");
-            Assert.That(OrkPartyBridge.RescueSettled, Is.False);
+            Assert.That(EchoWellOrkParty.RescueSettled, Is.False);
             yield return WalkAxis(rescue, input, keyboard, 36.5f, horizontal: true);
             yield return WalkAxis(rescue, input, keyboard, 11.5f, horizontal: false);
             yield return WalkAxis(rescue, input, keyboard, 46.5f, horizontal: true);
             yield return PressInteraction(rescue, input, keyboard);
             Assert.That(rescue.GateOpen, Is.True, "Hauling the cable must raise the gate.");
-            Assert.That(OrkPartyBridge.RescueSettled, Is.False);
+            Assert.That(EchoWellOrkParty.RescueSettled, Is.False);
             Capture(rescue.Canvas, "role-04-evacuation");
             yield return WalkAxis(rescue, input, keyboard, 78.5f, horizontal: true);
             Assert.That(Vector2.Distance(rescue.SurveyorPosition, rescue.Position), Is.LessThan(1.7f));
             yield return PressInteraction(rescue, input, keyboard);
-            Assert.That(rescue.Rescued && OrkPartyBridge.RescueSettled, Is.True,
+            Assert.That(rescue.Rescued && EchoWellOrkParty.RescueSettled, Is.True,
                 "Reward follows the surveyor's actual arrival at the ladder.");
             int[] after = members.Select(member => member.Status[OrkPartyBridge.ExperienceStatus].GetValue()).ToArray();
-            Assert.That(after, Is.EqualTo(before.Select(x => x + OrkPartyBridge.RescueExperience).ToArray()));
+            Assert.That(after, Is.EqualTo(before.Select(x => x + EchoWellOrkParty.RescueExperience).ToArray()));
             yield return PressInteraction(rescue, input, keyboard);
             yield return Wait(() => SceneManager.GetActiveScene().name == RpgTitleEntrance.BootstrapSceneName,
                 "return from the completed evacuation");
