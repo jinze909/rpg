@@ -183,7 +183,7 @@ namespace Rpg.Runtime
             _iconImage.texture = _starIconTexture;
             _iconImage.raycastTarget = false;
 
-            Font font = RpgUiLocalization.PresentationFont(ResolveFallbackFont());
+            Font font = RpgUiLocalization.ResolveUiTextFont();
             _tagText = CreateText("ObjectiveTagText", _panelRect, new Vector2(44f, 14f), new Vector2(300f, 22f),
                 14, FontStyle.Bold, new Color(0.88f, 0.76f, 0.46f, 1f), font);
             _bodyText = CreateText("ObjectiveBodyText", _panelRect, new Vector2(44f, -11f), new Vector2(300f, 28f),
@@ -386,18 +386,6 @@ namespace Rpg.Runtime
         private static float SanitizeFinite(float value, float fallback)
         {
             return float.IsNaN(value) || float.IsInfinity(value) ? fallback : value;
-        }
-
-        private static Font ResolveFallbackFont()
-        {
-            try
-            {
-                return Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            }
-            catch
-            {
-                return null;
-            }
         }
 
         private static void DestroySafe(UnityEngine.Object obj)

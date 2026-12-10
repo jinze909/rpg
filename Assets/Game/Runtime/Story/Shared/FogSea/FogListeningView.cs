@@ -34,7 +34,6 @@ namespace Rpg.Runtime
         private readonly FogListeningSession session;
         private readonly GameObject canvasObject;
         private readonly RectTransform authored;
-        private readonly Font latinFont;
         private readonly RpgPixelArtManifest artManifest;
         private readonly Image cueIcon;
         private readonly FogListeningAudioCuePlayer cueAudio;
@@ -97,7 +96,6 @@ namespace Rpg.Runtime
             this.session = session ?? throw new ArgumentNullException(nameof(session));
             this.onFinished = onFinished ?? throw new ArgumentNullException(nameof(onFinished));
 
-            latinFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             artManifest = RpgPixelArtManifest.LoadDefault();
             canvasObject = RpgUiTheme.CreateOverlayCanvas(
                 parent, "Fog listening canvas", 131, out authored,
@@ -216,7 +214,7 @@ namespace Rpg.Runtime
             if (disposed) return;
             if (IsDestroyedExternally()) return;
             bool zh = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
-            Font font = RpgUiLocalization.PresentationFont(latinFont);
+            Font font = RpgUiLocalization.ResolveUiTextFont();
             heading.font = statusText.font = cueText.font = font;
             focusLabel.font = holdLabel.font = slowLabel.font = font;
             portLabel.font = starboardLabel.font = signalLabel.font = continueLabel.font = replayLabel.font = font;

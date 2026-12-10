@@ -24,6 +24,16 @@ namespace Rpg.Runtime
         private const int StrikeSparkCount = 8;
         private const int GuardSparkCount = 6;
         private const int BridgeEmberCount = 8;
+        private const int NewCommandBadgeSlotCount = 2;
+        private const int NewBadgeFontSize = 12;
+        private const float NewBadgePopSeconds = 0.35f;
+        private const float NewBadgePulseHz = 2.4f;
+        private const string ShieldButtonObjectName = "S00 ORK shield";
+        private const string SteadyButtonObjectName = "S00 ORK steady";
+        private static readonly Color NewBadgeBackgroundLow = new Color(0.84f, 0.64f, 0.22f, 0.96f);
+        private static readonly Color NewBadgeBackgroundHigh = new Color(0.98f, 0.84f, 0.38f, 1f);
+        private static readonly Color NewBadgeBorderColor = new Color(1f, 0.92f, 0.56f, 0.95f);
+        private static readonly Color NewBadgeTextColor = new Color(0.08f, 0.06f, 0.03f, 1f);
 
         private sealed class BurstFx
         {
@@ -52,6 +62,16 @@ namespace Rpg.Runtime
             public float Duration;
         }
 
+        private sealed class NewCommandBadgeFx
+        {
+            public GameObject Root;
+            public RectTransform Rect;
+            public Image Background;
+            public Text Label;
+            public float ShownAt = float.NegativeInfinity;
+            public string AppliedLanguage;
+        }
+
         private static WhitewaterBridgeDefenseJuiceDirector instance;
         private static Sprite slashSprite;
         private static Sprite ringSprite;
@@ -64,6 +84,7 @@ namespace Rpg.Runtime
         private Vector2[] emberAnchors;
         private readonly List<BurstFx> bursts = new List<BurstFx>();
         private readonly Dictionary<Image, FigureJuice> figureJuices = new Dictionary<Image, FigureJuice>();
+        private readonly NewCommandBadgeFx[] newCommandBadges = new NewCommandBadgeFx[NewCommandBadgeSlotCount];
 
         private bool wasActive;
         private int prevHeroHp = -1;
@@ -73,6 +94,17 @@ namespace Rpg.Runtime
 
         public int ActiveBurstCount => bursts.Count;
         public int ActiveFigureJuiceCount => figureJuices.Count;
+        public int ActiveNewCommandBadgeCount
+        {
+            get
+            {
+                int count = 0;
+                for (int i = 0; i < newCommandBadges.Length; i++)
+                    if (newCommandBadges[i]?.Root != null && newCommandBadges[i].Root.activeSelf)
+                        count++;
+                return count;
+            }
+        }
 
         private static bool IsFinite(float v) => !float.IsNaN(v) && !float.IsInfinity(v);
 
@@ -113,6 +145,24 @@ namespace Rpg.Runtime
             if (t >= 0.55f) return 0f;
             float u = (t - 0.20f) / 0.35f;
             return (1f - u) * (1f - u);
+        }
+
+        public static bool ShouldShowNewCommandBadge(int currentTurn, int unlockTurn) =>
+            unlockTurn > 0 && currentTurn == unlockTurn;
+
+        public static float EvaluateNewBadgeScale(float elapsed)
+        {
+            if (!IsFinite(elapsed) || elapsed < 0f || elapsed >= NewBadgePopSeconds)
+                return 1f;
+            float t = elapsed / NewBadgePopSeconds;
+            return 1f + 0.18f * Mathf.Sin(t * Mathf.PI);
+        }
+
+        public static float EvaluateNewBadgePulse(float elapsed)
+        {
+            if (!IsFinite(elapsed) || elapsed < 0f)
+                return 0f;
+            return 0.5f + 0.5f * Mathf.Sin(elapsed * NewBadgePulseHz * Mathf.PI * 2f);
         }
 
         private void Awake()
@@ -237,7 +287,9 @@ namespace Rpg.Runtime
             prevHeroHp = heroHp;
             prevHeroDefending = heroDefending;
 
-            StepEffects(dt, Time.unscaledTime);
+            float now = Time.unscaledTime;
+            SyncNewCommandBadges(encounter, now);
+            StepEffects(dt, now);
         }
 
         // HP of ORK enemy <paramref name="index"/>, or -1 when the roster has no such enemy.
@@ -464,6 +516,131 @@ namespace Rpg.Runtime
             }
         }
 
+        public void SyncNewCommandBadgeForTest(int slot, RectTransform targetButton, bool visible, float now)
+        {
+            if (slot < 0 || slot >= newCommandBadges.Length)
+                return;
+            EnsureOverlay();
+            SyncNewCommandBadgeSlot(slot, targetButton, visible, now);
+        }
+
+        private void SyncNewCommandBadges(WhitewaterDefenseEncounter encounter, float now)
+        {
+            S00BridgeheadTutorial tutorial = encounter != null ? encounter.Tutorial : null;
+            bool prepared = tutorial != null && tutorial.IsPrepared;
+            bool showShield = prepared && ShouldShowNewCommandBadge(
+                tutorial.State.Turn, tutorial.Rules.UnlockTurn(S00TutorialActionKind.Shield));
+            bool showSteady = prepared && ShouldShowNewCommandBadge(
+                tutorial.State.Turn, tutorial.Rules.UnlockTurn(S00TutorialActionKind.Steady));
+
+            Button shieldButton = showShield ? FindCommandButton(encounter, ShieldButtonObjectName) : null;
+            Button steadyButton = showSteady ? FindCommandButton(encounter, SteadyButtonObjectName) : null;
+
+            SyncNewCommandBadgeSlot(0, shieldButton != null ? (RectTransform)shieldButton.transform : null,
+                showShield && shieldButton != null, now);
+            SyncNewCommandBadgeSlot(1, steadyButton != null ? (RectTransform)steadyButton.transform : null,
+                showSteady && steadyButton != null, now);
+        }
+
+        private void SyncNewCommandBadgeSlot(int slot, RectTransform targetButton, bool visible, float now)
+        {
+            NewCommandBadgeFx badge = newCommandBadges[slot];
+            if (!visible || targetButton == null || fxRoot == null)
+            {
+                if (badge?.Root != null && badge.Root.activeSelf)
+                    badge.Root.SetActive(false);
+                if (badge != null)
+                {
+                    badge.ShownAt = float.NegativeInfinity;
+                    if (badge.Rect != null)
+                        badge.Rect.localScale = Vector3.one;
+                }
+                return;
+            }
+
+            if (badge == null || badge.Root == null)
+            {
+                badge = CreateNewCommandBadge(slot == 0 ? "S00 shield new badge" : "S00 steady new badge");
+                newCommandBadges[slot] = badge;
+            }
+
+            if (!badge.Root.activeSelf)
+            {
+                badge.Root.SetActive(true);
+                badge.ShownAt = IsFinite(now) ? now : 0f;
+            }
+
+            string language = RpgUiLocalization.Language;
+            if (!string.Equals(badge.AppliedLanguage, language, System.StringComparison.Ordinal))
+            {
+                badge.AppliedLanguage = language;
+                badge.Label.text = language == RpgUiLocalization.Chinese ? "新" : "NEW";
+                badge.Label.font = RpgUiLocalization.PresentationFont(badge.Label.font);
+            }
+
+            Vector3 anchorWorld = targetButton.TransformPoint(new Vector3(targetButton.rect.xMax - 6f, 0f, 0f));
+            Vector2 screenPos = RectTransformUtility.WorldToScreenPoint(null, anchorWorld);
+            if (RectTransformUtility.ScreenPointToLocalPointInRectangle(fxRoot, screenPos, null, out Vector2 local))
+                badge.Rect.anchoredPosition = local;
+
+            float elapsed = Mathf.Max(0f, (IsFinite(now) ? now : 0f) - badge.ShownAt);
+            float scale = EvaluateNewBadgeScale(elapsed);
+            badge.Rect.localScale = new Vector3(scale, scale, 1f);
+            float pulse = EvaluateNewBadgePulse(elapsed);
+            badge.Background.color = Color.Lerp(NewBadgeBackgroundLow, NewBadgeBackgroundHigh, pulse);
+        }
+
+        private NewCommandBadgeFx CreateNewCommandBadge(string objectName)
+        {
+            var root = new GameObject(objectName,
+                typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(Outline));
+            root.transform.SetParent(fxRoot, false);
+            var rect = (RectTransform)root.transform;
+            rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.5f);
+            rect.pivot = new Vector2(1f, 0.5f);
+            rect.sizeDelta = new Vector2(38f, 18f);
+
+            var background = root.GetComponent<Image>();
+            background.color = NewBadgeBackgroundLow;
+            background.raycastTarget = false;
+
+            var outline = root.GetComponent<Outline>();
+            outline.effectColor = NewBadgeBorderColor;
+            outline.effectDistance = new Vector2(1f, -1f);
+
+            string language = RpgUiLocalization.Language;
+            Text label = RpgUiLabels.AddLabel(rect, language == RpgUiLocalization.Chinese ? "新" : "NEW",
+                NewBadgeFontSize, NewBadgeTextColor, Vector2.zero, new Vector2(36f, 18f));
+            label.gameObject.name = objectName + " label";
+            label.alignment = TextAnchor.MiddleCenter;
+            label.fontStyle = FontStyle.Bold;
+            label.font = RpgUiLocalization.PresentationFont(label.font);
+            label.raycastTarget = false;
+
+            root.SetActive(false);
+            return new NewCommandBadgeFx
+            {
+                Root = root,
+                Rect = rect,
+                Background = background,
+                Label = label,
+                AppliedLanguage = language,
+            };
+        }
+
+        private static Button FindCommandButton(WhitewaterDefenseEncounter encounter, string buttonName)
+        {
+            if (encounter == null)
+                return null;
+            foreach (Button button in encounter.GetComponentsInChildren<Button>(false))
+            {
+                if (button != null && button.gameObject.activeInHierarchy &&
+                    string.Equals(button.gameObject.name, buttonName, System.StringComparison.Ordinal))
+                    return button;
+            }
+            return null;
+        }
+
         public void CleanupVisuals()
         {
             foreach (var pair in figureJuices)
@@ -480,6 +657,12 @@ namespace Rpg.Runtime
             for (int i = 0; i < bursts.Count; i++)
                 DestroySafe(bursts[i]?.Root);
             bursts.Clear();
+
+            for (int i = 0; i < newCommandBadges.Length; i++)
+            {
+                DestroySafe(newCommandBadges[i]?.Root);
+                newCommandBadges[i] = null;
+            }
 
             embers = null;
             emberAnchors = null;

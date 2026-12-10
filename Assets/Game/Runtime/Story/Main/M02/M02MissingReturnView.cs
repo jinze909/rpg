@@ -17,7 +17,6 @@ namespace Rpg.Runtime
         private readonly M02MissingReturnReview review;
         private readonly GameObject canvasObject;
         private readonly RectTransform authoredView;
-        private readonly Font latinFont;
         private readonly RpgPixelArtManifest artManifest;
         private readonly Image documentIcon;
         private readonly Text heading;
@@ -68,7 +67,6 @@ namespace Rpg.Runtime
                 assistanceAccepted);
             review.Begin();
             this.finished = finished;
-            latinFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             artManifest = RpgPixelArtManifest.LoadDefault();
             OnLocation = onLocation;
             canvasObject = RpgUiTheme.CreateOverlayCanvas(
@@ -199,7 +197,7 @@ namespace Rpg.Runtime
             if (portraitFrame != null)
                 portraitFrame.gameObject.SetActive(documentIcon != null && documentIcon.gameObject.activeSelf);
             bool chinese = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
-            Font font = RpgUiLocalization.PresentationFont(latinFont);
+            Font font = RpgUiLocalization.ResolveUiTextFont();
             heading.font = narrative.font = requestText.font =
                 stampText.font = leaveText.font = font;
             heading.text = chinese ? "港务署前厅 · 亮着的灯" :

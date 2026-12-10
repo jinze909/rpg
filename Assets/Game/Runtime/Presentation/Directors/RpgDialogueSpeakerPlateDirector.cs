@@ -333,7 +333,7 @@ namespace Rpg.Runtime
             _crestImage = crestGo.GetComponent<RawImage>();
             _crestImage.raycastTarget = false;
 
-            Font font = RpgUiLocalization.PresentationFont(ResolveFallbackFont());
+            Font font = RpgUiLocalization.ResolveUiTextFont();
 
             var nameGo = new GameObject("SpeakerNameLabel", typeof(RectTransform), typeof(Text));
             nameGo.transform.SetParent(innerGo.transform, false);
@@ -377,7 +377,7 @@ namespace Rpg.Runtime
             _appliedLanguage = RpgUiLocalization.Language;
             ResolveCrestStyle(_currentCrest, out string defaultSpeaker, out string defaultRole, out Color accent);
 
-            Font font = RpgUiLocalization.PresentationFont(ResolveFallbackFont());
+            Font font = RpgUiLocalization.ResolveUiTextFont();
             _plateRect.sizeDelta = new Vector2(LayoutPlateWidth(viewportWidth), PlateHeight);
             _accentTrim.color = accent;
             _crestImage.texture = GetCrestTexture(_currentCrest);
@@ -495,11 +495,6 @@ namespace Rpg.Runtime
             tex.SetPixels(pixels);
             tex.Apply(false, false);
             _crestTextures[kind] = tex;
-        }
-
-        private static Font ResolveFallbackFont()
-        {
-            return Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
         }
 
         private static float SanitizeFinite(float value, float fallback)

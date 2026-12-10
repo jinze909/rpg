@@ -278,8 +278,7 @@ namespace Rpg.Runtime
             textRect.offsetMax = new Vector2(-14f, -8f);
 
             labelText = textGo.GetComponent<Text>();
-            labelText.font = RpgUiLocalization.PresentationFont(
-                Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf"));
+            labelText.font = RpgUiLocalization.ResolveUiTextFont();
             labelText.fontSize = 20;
             labelText.alignment = TextAnchor.MiddleLeft;
             labelText.color = new Color(0.96f, 0.92f, 0.80f, 1f);

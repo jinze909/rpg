@@ -63,7 +63,7 @@ namespace Rpg.Runtime
         {
             _bootstrapper = bootstrapper ?? throw new ArgumentNullException(nameof(bootstrapper));
             _supplyUseService = supplyUseService;
-            _font = ResolveUiFont();
+            _font = RpgUiLocalization.ResolveUiTextFontOrBuiltin();
 
             _rootObject = new GameObject("MapExpeditionReadinessHudPanel", typeof(RectTransform), typeof(Canvas), typeof(GraphicRaycaster));
             if (parent != null)
@@ -610,21 +610,6 @@ namespace Rpg.Runtime
                 Color.white);
             txt.text = label;
             return btn;
-        }
-
-        private static Font ResolveUiFont()
-        {
-            // All readiness copy is Chinese; the platform Latin font can drop
-            // the entire label in an English Linux environment.
-            Font font = Resources.Load<Font>("Fonts/RpgCjk");
-            if (font == null)
-                font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            if (font == null)
-            {
-                font = Resources.GetBuiltinResource<Font>("Arial.ttf");
-            }
-
-            return font;
         }
 
         private static void DestroySafe(UnityEngine.Object obj)

@@ -302,7 +302,7 @@ namespace Rpg.Runtime
             innerImg.color = InnerFillColor;
             innerImg.raycastTarget = false;
 
-            Font font = RpgUiLocalization.PresentationFont(ResolveFallbackFont());
+            Font font = RpgUiLocalization.ResolveUiTextFont();
             var labelGo = new GameObject("StatusLabel", typeof(RectTransform), typeof(Text));
             labelGo.transform.SetParent(innerGo.transform, false);
             var labelRect = labelGo.GetComponent<RectTransform>();
@@ -350,7 +350,7 @@ namespace Rpg.Runtime
             bool chinese = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
 
             _meterRect.sizeDelta = new Vector2(LayoutMeterWidth(viewportWidth), MeterHeight);
-            _statusLabel.font = RpgUiLocalization.PresentationFont(ResolveFallbackFont());
+            _statusLabel.font = RpgUiLocalization.ResolveUiTextFont();
             _statusLabel.text = IsBroken
                 ? (chinese ? "破防" : "BROKEN")
                 : (chinese ? "架势" : "GUARD");
@@ -430,11 +430,6 @@ namespace Rpg.Runtime
         private static bool IsBattleActive()
         {
             return RpgBattleActivity.AnyBattleInProgress();
-        }
-
-        private static Font ResolveFallbackFont()
-        {
-            return Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
         }
 
         private static float SanitizeFinite(float value, float fallback)

@@ -161,8 +161,7 @@ namespace Rpg.Runtime
                 compassRect.pivot = Vector2.one;
                 compassRect.offsetMin = compassRect.offsetMax = Vector2.zero;
                 compassText = compassObj.GetComponent<Text>();
-                compassText.font = Resources.Load<Font>("Fonts/RpgCjk") ??
-                    Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+                compassText.font = RpgUiLocalization.ResolveUiTextFontOrBuiltin();
                 compassText.fontSize = 16;
                 compassText.alignment = TextAnchor.UpperRight;
                 compassText.color = new Color(0.95f, 0.93f, 0.86f, 1f);

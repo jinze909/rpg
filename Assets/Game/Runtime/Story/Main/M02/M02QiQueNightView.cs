@@ -16,7 +16,6 @@ namespace Rpg.Runtime
         private readonly M02QiQueNight night;
         private readonly GameObject canvasObject;
         private readonly RectTransform authoredView;
-        private readonly Font latinFont;
         private readonly RpgPixelArtManifest artManifest;
         private readonly Image stageIcon;
         private readonly Text heading;
@@ -57,7 +56,6 @@ namespace Rpg.Runtime
             night = new M02QiQueNight(debtAlreadyKnown);
             night.Begin();
             this.onFinished = onFinished;
-            latinFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             artManifest = RpgPixelArtManifest.LoadDefault();
 
             OnLocation = onLocation;
@@ -169,7 +167,7 @@ namespace Rpg.Runtime
                 portraitFrame.gameObject.SetActive(stageIcon != null && stageIcon.gameObject.activeSelf);
 
             bool chinese = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
-            Font font = RpgUiLocalization.PresentationFont(latinFont);
+            Font font = RpgUiLocalization.ResolveUiTextFont();
             heading.font = dialogue.font = progressLabel.font = font;
             heading.text = chinese ? "码头货栈 · 祁雀的实话" :
                 "DOCK WAREHOUSE · QI QUE'S PROMISE";

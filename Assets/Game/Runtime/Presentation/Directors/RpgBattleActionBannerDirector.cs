@@ -360,7 +360,7 @@ namespace Rpg.Runtime
             textRect.offsetMax = new Vector2(-10f, -2f);
 
             _actionText = textGo.GetComponent<Text>();
-            _actionText.font = RpgUiLocalization.PresentationFont(ResolveFallbackFont());
+            _actionText.font = RpgUiLocalization.ResolveUiTextFont();
             _actionText.fontSize = 13;
             _actionText.fontStyle = FontStyle.Bold;
             _actionText.color = TextColor;
@@ -382,7 +382,7 @@ namespace Rpg.Runtime
             _accentBarImage.color = accent;
             _iconImage.texture = GetIconTexture(_currentKind);
             _iconImage.color = accent;
-            _actionText.font = RpgUiLocalization.PresentationFont(ResolveFallbackFont());
+            _actionText.font = RpgUiLocalization.ResolveUiTextFont();
             _actionText.text = string.IsNullOrEmpty(_customActionLabel) ? defaultLabel : _customActionLabel;
         }
 
@@ -522,11 +522,6 @@ namespace Rpg.Runtime
         private static bool IsBattleActive()
         {
             return RpgBattleActivity.AnyBattleInProgress();
-        }
-
-        private static Font ResolveFallbackFont()
-        {
-            return Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
         }
 
         private static float SanitizeFinite(float value, float fallback)

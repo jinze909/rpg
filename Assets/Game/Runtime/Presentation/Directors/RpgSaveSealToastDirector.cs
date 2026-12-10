@@ -159,7 +159,7 @@ namespace Rpg.Runtime
             labelRect.offsetMax = new Vector2(-8f, -2f);
 
             _labelText = labelGo.GetComponent<Text>();
-            _labelText.font = RpgUiLocalization.PresentationFont(ResolveFallbackFont());
+            _labelText.font = RpgUiLocalization.ResolveUiTextFont();
             _labelText.fontSize = 13;
             _labelText.fontStyle = FontStyle.Bold;
             _labelText.alignment = TextAnchor.MiddleLeft;
@@ -182,7 +182,7 @@ namespace Rpg.Runtime
             _isShowing = true;
 
             _panelRect.sizeDelta = new Vector2(LayoutToastWidth(Screen.width), ToastHeightPx);
-            _labelText.font = RpgUiLocalization.PresentationFont(ResolveFallbackFont());
+            _labelText.font = RpgUiLocalization.ResolveUiTextFont();
             _labelText.text = _currentLabel;
 
             if (!_canvasRoot.activeSelf)
@@ -340,11 +340,6 @@ namespace Rpg.Runtime
             img.texture = _trimTexture;
             img.raycastTarget = false;
             return img;
-        }
-
-        private static Font ResolveFallbackFont()
-        {
-            return Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
         }
 
         private static Texture2D BuildPixelSealTexture()

@@ -35,7 +35,6 @@ namespace Rpg.Runtime
         private readonly RectTransform threatMarkerRect;
         private readonly Image threatMarkerImage;
         private readonly Text titleLabel;
-        private readonly Font latinFont;
         private readonly Texture2D minimapTexture;
         private readonly Sprite minimapSprite;
         private readonly int mapWidth;
@@ -200,8 +199,6 @@ namespace Rpg.Runtime
             this.mapHeight = Mathf.Max(1, mapHeight);
             this.titleZh = titleZh;
             this.titleEn = titleEn;
-            latinFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-
             minimapTexture = BakeMinimapTexture(this.mapWidth, this.mapHeight, colorAt);
             minimapSprite = Sprite.Create(
                 minimapTexture, new Rect(0, 0, this.mapWidth, this.mapHeight),
@@ -407,7 +404,7 @@ namespace Rpg.Runtime
             }
 
             bool zh = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
-            titleLabel.font = RpgUiLocalization.PresentationFont(latinFont);
+            titleLabel.font = RpgUiLocalization.ResolveUiTextFont();
             titleLabel.text = zh ? titleZh : titleEn;
         }
 

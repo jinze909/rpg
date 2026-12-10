@@ -19,7 +19,6 @@ namespace Rpg.Runtime
         private readonly Text[] labels = new Text[3];
         private readonly Button finishButton;
         private readonly Text finishLabel;
-        private readonly Font latinFont;
         private readonly M08FirstWinchOrderSession session;
         private Action<M08FirstWinchOrderSession> onCompleted;
         private bool delivered;
@@ -48,7 +47,6 @@ namespace Rpg.Runtime
             this.session = session ?? throw new ArgumentNullException(nameof(session));
             this.onCompleted = onCompleted ?? throw new ArgumentNullException(nameof(onCompleted));
 
-            latinFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             canvasObject = new GameObject("M08 first winch order canvas",
                 typeof(RectTransform), typeof(Canvas));
             canvasObject.transform.SetParent(parent, false);
@@ -132,7 +130,7 @@ namespace Rpg.Runtime
         {
             if (disposed || IsDestroyedExternally()) return;
             bool zh = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
-            Font font = RpgUiLocalization.PresentationFont(latinFont);
+            Font font = RpgUiLocalization.ResolveUiTextFont();
             heading.font = body.font = finishLabel.font = font;
             for (int i = 0; i < choices.Length; i++)
             {

@@ -353,7 +353,7 @@ namespace Rpg.Runtime
             _iconImage.color = DayAccentColor;
             _iconImage.raycastTarget = false;
 
-            Font font = RpgUiLocalization.PresentationFont(ResolveFallbackFont());
+            Font font = RpgUiLocalization.ResolveUiTextFont();
 
             var phaseGo = new GameObject("PhaseLabel", typeof(RectTransform), typeof(Text));
             phaseGo.transform.SetParent(dialGo.transform, false);
@@ -410,7 +410,7 @@ namespace Rpg.Runtime
             if (!string.Equals(_appliedLanguage, RpgUiLocalization.Language, StringComparison.Ordinal))
             {
                 _appliedLanguage = RpgUiLocalization.Language;
-                Font font = RpgUiLocalization.PresentationFont(ResolveFallbackFont());
+                Font font = RpgUiLocalization.ResolveUiTextFont();
                 _phaseLabel.font = font;
                 _clockLabel.font = font;
             }
@@ -524,11 +524,6 @@ namespace Rpg.Runtime
             tex.SetPixels(pixels);
             tex.Apply(false, false);
             return tex;
-        }
-
-        private static Font ResolveFallbackFont()
-        {
-            return Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
         }
 
         private static float SanitizeFinite(float value, float fallback)

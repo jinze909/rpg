@@ -276,7 +276,7 @@ namespace Rpg.Runtime
             _trimRuleImage.color = BrassTrimColor;
             _trimRuleImage.raycastTarget = false;
 
-            Font font = RpgUiLocalization.PresentationFont(ResolveFallbackFont());
+            Font font = RpgUiLocalization.ResolveUiTextFont();
             var captionGo = new GameObject("ResonanceCaption", typeof(RectTransform), typeof(Text));
             captionGo.transform.SetParent(gaugeGo.transform, false);
             var captionRect = captionGo.GetComponent<RectTransform>();
@@ -333,7 +333,7 @@ namespace Rpg.Runtime
             if (!string.Equals(_appliedLanguage, RpgUiLocalization.Language, StringComparison.Ordinal))
             {
                 _appliedLanguage = RpgUiLocalization.Language;
-                _captionLabel.font = RpgUiLocalization.PresentationFont(ResolveFallbackFont());
+                _captionLabel.font = RpgUiLocalization.ResolveUiTextFont();
             }
 
             _captionLabel.text = ResolveCaption();
@@ -417,11 +417,6 @@ namespace Rpg.Runtime
             tex.SetPixels(pixels);
             tex.Apply(false, false);
             return tex;
-        }
-
-        private static Font ResolveFallbackFont()
-        {
-            return Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
         }
 
         private static float SanitizeFinite(float value, float fallback)

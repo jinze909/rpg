@@ -334,7 +334,7 @@ namespace Rpg.Runtime
             _iconImage = iconGo.GetComponent<RawImage>();
             _iconImage.raycastTarget = false;
 
-            Font font = RpgUiLocalization.PresentationFont(ResolveFallbackFont());
+            Font font = RpgUiLocalization.ResolveUiTextFont();
 
             var catGo = new GameObject("CategoryLabel", typeof(RectTransform), typeof(Text));
             catGo.transform.SetParent(innerGo.transform, false);
@@ -378,7 +378,7 @@ namespace Rpg.Runtime
             _appliedLanguage = RpgUiLocalization.Language;
             ResolvePickupStyle(_currentKind, out string categoryLabel, out string fallbackItem, out Color accent);
 
-            Font font = RpgUiLocalization.PresentationFont(ResolveFallbackFont());
+            Font font = RpgUiLocalization.ResolveUiTextFont();
             _toastRect.sizeDelta = new Vector2(LayoutToastWidth(viewportWidth), ToastHeight);
             _accentStrip.color = accent;
             _iconImage.texture = GetIconTexture(_currentKind);
@@ -499,11 +499,6 @@ namespace Rpg.Runtime
             tex.SetPixels(pixels);
             tex.Apply(false, false);
             _iconTextures[kind] = tex;
-        }
-
-        private static Font ResolveFallbackFont()
-        {
-            return Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
         }
 
         private static float SanitizeFinite(float value, float fallback)

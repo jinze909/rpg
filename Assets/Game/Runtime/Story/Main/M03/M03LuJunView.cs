@@ -22,7 +22,6 @@ namespace Rpg.Runtime
         private readonly M03LuJunEncounter encounter;
         private readonly GameObject canvasObject;
         private readonly RectTransform authoredView;
-        private readonly Font latinFont;
         private readonly RpgPixelArtManifest artManifest;
         private readonly Image stageIcon;
         private readonly Text heading;
@@ -97,7 +96,6 @@ namespace Rpg.Runtime
             encounter = new M03LuJunEncounter(evidence, officialRegistrationEffective);
             encounter.Begin();
             this.onFinished = onFinished;
-            latinFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             artManifest = RpgPixelArtManifest.LoadDefault();
             OnLocation = onLocation;
             canvasObject = RpgUiTheme.CreateOverlayCanvas(
@@ -270,7 +268,7 @@ namespace Rpg.Runtime
             if (stageIcon != null)
                 RpgStoryArtResolver.ApplyPixelSprite(stageIcon, ResolveStageSprite());
             bool chinese = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
-            Font font = RpgUiLocalization.PresentationFont(latinFont);
+            Font font = RpgUiLocalization.ResolveUiTextFont();
             heading.font = dialogue.font = advanceLabel.font = informantLabel.font = font;
             heading.text = showingInformant
                 ? (chinese ? "破帐篷 · 矿区线人" : "RAGGED TENT · MINE INFORMANT")

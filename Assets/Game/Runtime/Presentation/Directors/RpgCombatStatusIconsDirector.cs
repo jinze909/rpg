@@ -151,7 +151,7 @@ namespace Rpg.Runtime
             _rowRect.sizeDelta = new Vector2(LayoutRowWidth(MaxVisibleBadges, Screen.width), BadgeHeightPx);
             _rowRect.anchoredPosition = new Vector2(0f, -TopOffsetPx);
 
-            Font font = RpgUiLocalization.PresentationFont(ResolveFallbackFont());
+            Font font = RpgUiLocalization.ResolveUiTextFont();
             _slots.Clear();
             for (int i = 0; i < MaxVisibleBadges; i++)
             {
@@ -440,7 +440,7 @@ namespace Rpg.Runtime
 
             EnsureVisualsBuilt();
             _appliedLanguage = RpgUiLocalization.Language;
-            Font font = RpgUiLocalization.PresentationFont(ResolveFallbackFont());
+            Font font = RpgUiLocalization.ResolveUiTextFont();
 
             int count = Mathf.Min(_activeEntries.Count, _slots.Count);
             float rowWidth = LayoutRowWidth(count, Screen.width);
@@ -593,11 +593,6 @@ namespace Rpg.Runtime
         private static bool IsBattleActive()
         {
             return RpgBattleActivity.AnyBattleInProgress();
-        }
-
-        private static Font ResolveFallbackFont()
-        {
-            return Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
         }
 
         private static float SanitizeFinite(float value, float fallback)

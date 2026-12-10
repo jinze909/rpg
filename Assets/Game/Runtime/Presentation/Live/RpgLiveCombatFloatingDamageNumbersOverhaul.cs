@@ -49,7 +49,6 @@ namespace Rpg.Runtime
         private Canvas overlayCanvas;
         private RectTransform canvasRect;
         private bool visualsInitialized;
-        private Font fallbackFont;
         private int driftParity;
 
         public int ActivePopupCount
@@ -177,8 +176,7 @@ namespace Rpg.Runtime
             scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
             scaler.matchWidthOrHeight = 0.5f;
 
-            fallbackFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            Font popupFont = RpgUiLocalization.PresentationFont(fallbackFont);
+            Font popupFont = RpgUiLocalization.ResolveUiTextFont();
 
             for (int i = 0; i < MaxPooledNumbers; i++)
             {
@@ -250,7 +248,7 @@ namespace Rpg.Runtime
             driftParity = (driftParity + 1) % 3;
             slot.HorizontalDrift = (driftParity - 1) * 18f;
 
-            Font popupFont = RpgUiLocalization.PresentationFont(fallbackFont);
+            Font popupFont = RpgUiLocalization.ResolveUiTextFont();
             if (popupFont != null)
                 slot.Label.font = popupFont;
 

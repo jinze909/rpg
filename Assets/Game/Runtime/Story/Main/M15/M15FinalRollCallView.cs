@@ -24,7 +24,6 @@ namespace Rpg.Runtime
     {
         private readonly GameObject canvasObject;
         private readonly RectTransform panel;
-        private readonly Font latinFont;
         private readonly Text heading;
         private readonly Text body;
         private readonly Button previousButton;
@@ -86,7 +85,6 @@ namespace Rpg.Runtime
                 ? M15RollCallViewStep.Completed
                 : M15RollCallViewStep.SelectReader;
 
-            latinFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             canvasObject = new GameObject("M15 final roll call canvas",
                 typeof(RectTransform), typeof(Canvas));
             canvasObject.transform.SetParent(parent, false);
@@ -179,7 +177,7 @@ namespace Rpg.Runtime
             if (disposed || IsDestroyedExternally()) return;
 
             bool zh = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
-            Font font = RpgUiLocalization.PresentationFont(latinFont);
+            Font font = RpgUiLocalization.ResolveUiTextFont();
             heading.font = body.font = previousLabel.font = font;
             bool canGoBack = !submitting && !session.IsCompleted &&
                 (step == M15RollCallViewStep.SelectIdentityResponse || step == M15RollCallViewStep.SelectSteleInscription);

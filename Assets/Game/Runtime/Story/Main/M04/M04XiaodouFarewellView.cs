@@ -11,7 +11,6 @@ namespace Rpg.Runtime
         private readonly M04XiaodouFarewell encounter;
         private readonly GameObject canvasObject;
         private readonly RectTransform authoredView;
-        private readonly Font latinFont;
         private readonly RpgPixelArtManifest artManifest;
         private readonly Image stageIcon;
         private readonly Text heading;
@@ -44,7 +43,6 @@ namespace Rpg.Runtime
             this.onFinished = onFinished;
             encounter = new M04XiaodouFarewell(promptedOnStage);
             encounter.Begin();
-            latinFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             artManifest = RpgPixelArtManifest.LoadDefault();
             canvasObject = RpgUiTheme.CreateOverlayCanvas(
                 parent, "M04 Xiaodou farewell canvas", 127, out authoredView);
@@ -114,7 +112,7 @@ namespace Rpg.Runtime
             if (stageIcon != null)
                 RpgStoryArtResolver.ApplyPixelSprite(stageIcon, ResolveStageSprite());
             bool zh = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
-            Font font = RpgUiLocalization.PresentationFont(latinFont);
+            Font font = RpgUiLocalization.ResolveUiTextFont();
             heading.font = dialogue.font = advanceLabel.font = font;
             heading.text = zh ? "出航前 · 小豆的糖人" : "BEFORE DEPARTURE · XIAODOU";
             dialogue.text = M04XiaodouFarewellCopy.Describe(encounter, zh);

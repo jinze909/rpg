@@ -53,6 +53,8 @@ namespace Rpg.Runtime
         public Func<bool> FogMasteryBonusAvailable { get; set; } = () => false;
         public Func<M14CivilianCounts> ReadCivilianCounts { get; set; } =
             () => default;
+        public Func<bool> M14YiLeiPresentWithAuthority { get; set; } = () => false;
+        public Func<bool> M14LuJunPresentAtPass { get; set; } = () => false;
 
         public Func<bool> CeremonyReady { get; set; } = () => false;
         public Func<int> ConsentedVerifiedNamesCount { get; set; } = () => 0;
@@ -205,7 +207,9 @@ namespace Rpg.Runtime
                         context.ThreeOpenDoorBellsRung != null &&
                         context.FogRelayCompleted != null &&
                         context.FogMasteryBonusAvailable != null &&
-                        context.ReadCivilianCounts != null;
+                        context.ReadCivilianCounts != null &&
+                        context.M14YiLeiPresentWithAuthority != null &&
+                        context.M14LuJunPresentAtPass != null;
                 case ReturnFinaleStage.M15FinalRollCall:
                     return context.CeremonyReady != null &&
                         context.ConsentedVerifiedNamesCount != null &&
@@ -341,6 +345,8 @@ namespace Rpg.Runtime
                         context.FogRelayCompleted,
                         context.FogMasteryBonusAvailable,
                         context.ReadCivilianCounts,
+                        context.M14YiLeiPresentWithAuthority,
+                        context.M14LuJunPresentAtPass,
                         getInt, setInt);
                     return ActivateStage(next, host, host.TryOpen());
                 }

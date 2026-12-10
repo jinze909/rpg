@@ -14,7 +14,6 @@ namespace Rpg.Runtime
     {
         private readonly GameObject canvasObject;
         private readonly RectTransform authored;
-        private readonly Font latinFont;
         private readonly Text heading;
         private readonly Image statusIcon;
         private readonly Text details;
@@ -47,7 +46,6 @@ namespace Rpg.Runtime
             this.onConfirmed = onConfirmed ?? throw new ArgumentNullException(nameof(onConfirmed));
             this.onBack = onBack ?? throw new ArgumentNullException(nameof(onBack));
             manifest = initial;
-            latinFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             canvasObject = RpgUiTheme.CreateOverlayCanvas(
                 parent, "M04 departure readiness canvas", 129, out authored,
                 paperColor: RpgUiTheme.DialogueBoxColor);
@@ -126,7 +124,7 @@ namespace Rpg.Runtime
         {
             if (!HasLiveUi()) return;
             bool zh = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
-            Font font = RpgUiLocalization.PresentationFont(latinFont);
+            Font font = RpgUiLocalization.ResolveUiTextFont();
             heading.font = details.font = confirmLabel.font = backLabel.font = font;
             heading.text = zh ? "启航前 · 船位与接应核验" : "BEFORE DEPARTURE · VOYAGE CHECK";
             details.text = M04DepartureReadinessCopy.Describe(manifest, zh);

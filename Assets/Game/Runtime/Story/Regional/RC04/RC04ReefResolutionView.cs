@@ -29,7 +29,6 @@ namespace Rpg.Runtime
             RC04Resolution.LeaveWithSignalBeacon
         };
         private readonly RC04DingYueReefSession session;
-        private readonly Font latinFont;
         private Func<RC04Resolution, bool> verifiedSceneConditions;
         private Func<RC04Resolution, bool> onResolutionRequested;
         private bool submitting;
@@ -62,7 +61,6 @@ namespace Rpg.Runtime
             this.onResolutionRequested = onResolutionRequested ??
                 throw new ArgumentNullException(nameof(onResolutionRequested));
 
-            latinFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             canvasObject = new GameObject("RC04 reef resolution canvas",
                 typeof(RectTransform), typeof(Canvas));
             canvasObject.transform.SetParent(parent, false);
@@ -173,7 +171,7 @@ namespace Rpg.Runtime
         private void RefreshContent()
         {
             bool zh = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
-            Font font = RpgUiLocalization.PresentationFont(latinFont);
+            Font font = RpgUiLocalization.ResolveUiTextFont();
             heading.font = story.font = font;
             foreach (Text label in labels)
                 label.font = font;

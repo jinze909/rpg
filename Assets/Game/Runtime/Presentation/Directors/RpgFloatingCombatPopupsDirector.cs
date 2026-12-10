@@ -43,7 +43,6 @@ namespace Rpg.Runtime
 
         private GameObject _canvasRoot;
         private Canvas _canvas;
-        private Font _fallbackFont;
         private readonly List<ActivePopup> _activePopups = new List<ActivePopup>(MaxActivePopups);
         private int _spawnCounter;
 
@@ -115,7 +114,6 @@ namespace Rpg.Runtime
                 return;
             }
 
-            _fallbackFont = ResolveFallbackFont();
             _canvasRoot = new GameObject("FloatingCombatPopupsCanvas", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler));
             _canvasRoot.transform.SetParent(transform, false);
 
@@ -177,7 +175,7 @@ namespace Rpg.Runtime
             }
 
             EnsureCanvasBuilt();
-            Font font = RpgUiLocalization.PresentationFont(_fallbackFont);
+            Font font = RpgUiLocalization.ResolveUiTextFont();
 
             if (_activePopups.Count >= MaxActivePopups)
             {
@@ -384,18 +382,6 @@ namespace Rpg.Runtime
         private static float SanitizeFinite(float value, float fallback)
         {
             return float.IsNaN(value) || float.IsInfinity(value) ? fallback : value;
-        }
-
-        private static Font ResolveFallbackFont()
-        {
-            try
-            {
-                return Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            }
-            catch
-            {
-                return null;
-            }
         }
 
         private static void DestroySafe(UnityEngine.Object obj)

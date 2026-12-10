@@ -175,7 +175,7 @@ namespace Rpg.Runtime
             labelRect.offsetMax = new Vector2(-8f, -2f);
 
             _labelText = labelGo.GetComponent<Text>();
-            _labelText.font = RpgUiLocalization.PresentationFont(ResolveFallbackFont());
+            _labelText.font = RpgUiLocalization.ResolveUiTextFont();
             _labelText.fontSize = 13;
             _labelText.fontStyle = FontStyle.Bold;
             _labelText.alignment = TextAnchor.MiddleCenter;
@@ -396,7 +396,7 @@ namespace Rpg.Runtime
             _appliedLanguage = RpgUiLocalization.Language;
             _currentAccent = accentColor;
 
-            _labelText.font = RpgUiLocalization.PresentationFont(ResolveFallbackFont());
+            _labelText.font = RpgUiLocalization.ResolveUiTextFont();
             _labelText.text = _currentLabel;
             _labelText.color = Color.Lerp(Color.white, accentColor, 0.30f);
             _trimTopImage.color = accentColor;
@@ -473,11 +473,6 @@ namespace Rpg.Runtime
         private static bool IsBattleActive()
         {
             return RpgBattleActivity.AnyBattleInProgress();
-        }
-
-        private static Font ResolveFallbackFont()
-        {
-            return Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
         }
 
         private static Texture2D BuildPixelTailTexture()

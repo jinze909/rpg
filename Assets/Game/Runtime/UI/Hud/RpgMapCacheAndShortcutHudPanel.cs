@@ -66,7 +66,7 @@ namespace Rpg.Runtime
             RpgMapSceneBootstrapper bootstrapper)
         {
             _bootstrapper = bootstrapper ?? throw new ArgumentNullException(nameof(bootstrapper));
-            _font = ResolveUiFont();
+            _font = RpgUiLocalization.ResolveUiTextFontOrBuiltin();
 
             _rootObject = new GameObject("MapCacheAndShortcutHudPanel", typeof(RectTransform), typeof(Canvas));
             if (parent != null)
@@ -536,18 +536,6 @@ namespace Rpg.Runtime
             txt.text = label;
             txt.raycastTarget = false;
             return btn;
-        }
-
-        private static Font ResolveUiFont()
-        {
-            Font font = Resources.Load<Font>("Fonts/RpgCjk") ??
-                Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            if (font == null)
-            {
-                font = Resources.GetBuiltinResource<Font>("Arial.ttf");
-            }
-
-            return font;
         }
 
         private static void DestroySafe(UnityEngine.Object obj)
