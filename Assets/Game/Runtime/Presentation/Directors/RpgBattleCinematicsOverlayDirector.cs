@@ -116,30 +116,7 @@ namespace Rpg.Runtime
 
         private void PollBattleState()
         {
-            bool inBattle = false;
-            foreach (var encounter in UnityEngine.Object.FindObjectsByType<OrkRoleEncounter>(FindObjectsSortMode.None))
-            {
-                if (encounter.isActiveAndEnabled && encounter.IsActive)
-                {
-                    inBattle = true;
-                    break;
-                }
-            }
-
-            if (!inBattle)
-            {
-                foreach (var encounter in UnityEngine.Object.FindObjectsByType<WhitewaterDefenseEncounter>(FindObjectsSortMode.None))
-                {
-                    if (!encounter.isActiveAndEnabled || !encounter.IsActive)
-                        continue;
-                    var party = encounter.GetComponent<OrkPartyBridge>();
-                    if (party != null && party.BattleInProgress)
-                    {
-                        inBattle = true;
-                        break;
-                    }
-                }
-            }
+            bool inBattle = RpgBattleActivity.AnyBattleInProgress();
 
             if (inBattle && !_wasInBattle)
             {
