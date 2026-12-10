@@ -62,6 +62,54 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void SpawnDamageAndHealingUseTheBundledFontForSignedCombatLabels()
+        {
+            Font bundled = Resources.Load<Font>("Fonts/RpgCjk");
+            Assert.That(bundled, Is.Not.Null);
+            foreach (char glyph in "-+!0123456789格挡")
+                Assert.That(bundled.HasCharacter(glyph), Is.True, $"Missing popup glyph: {glyph}");
+
+            string previousLanguage = RpgUiLocalization.Language;
+            var anchor = new Vector2(0.55f, 0.52f);
+            try
+            {
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                _director.SpawnDamage(4, anchor);
+                _director.SpawnDamage(24, anchor, isCritical: true);
+                _director.SpawnHeal(15, anchor);
+
+                // Switch while the same popup canvas is alive.
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                _director.SpawnDamage(4, anchor);
+                _director.SpawnStatus(CombatPopupKind.Guard, "格挡", anchor);
+
+                Text[] labels = _director.PopupCanvas.GetComponentsInChildren<Text>();
+                Assert.That(labels.Length, Is.EqualTo(5));
+                AssertPopupLabel(labels[0], bundled, "-4", 28, anchor);
+                AssertPopupLabel(labels[1], bundled, "-24!", 34, anchor);
+                AssertPopupLabel(labels[2], bundled, "+15", 28, anchor);
+                AssertPopupLabel(labels[3], bundled, "-4", 28, anchor);
+                AssertPopupLabel(labels[4], bundled, "格挡", 28, anchor);
+            }
+            finally
+            {
+                RpgUiLocalization.SetLanguage(previousLanguage);
+            }
+        }
+
+        private static void AssertPopupLabel(Text label, Font font, string text, int fontSize, Vector2 anchor)
+        {
+            Assert.That(label.font, Is.SameAs(font));
+            Assert.That(label.text, Is.EqualTo(text));
+            Assert.That(label.fontSize, Is.EqualTo(fontSize));
+            Assert.That(label.rectTransform.anchorMin, Is.EqualTo(anchor));
+            Assert.That(label.rectTransform.anchorMax, Is.EqualTo(anchor));
+            Assert.That(label.rectTransform.sizeDelta, Is.EqualTo(new Vector2(240f, 52f)));
+            Assert.That(label.preferredWidth, Is.GreaterThan(0f).And.LessThan(240f));
+            Assert.That(label.raycastTarget, Is.False);
+        }
+
+        [Test]
         public void Curves_GuardAgainstNonFiniteInputsAndFollowElasticArcProfile()
         {
             Assert.That(RpgFloatingCombatPopupsDirector.EvaluatePopScale(float.NaN, false), Is.GreaterThan(0.5f));
