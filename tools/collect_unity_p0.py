@@ -73,6 +73,10 @@ ADDITIONAL_UNITY_TESTS = {
         "SaveBookFocusStartsInThePanelAndDeleteOrOverwriteDefaultsToCancel":
             "Rpg.Tests.Editor.RpgMapSaveSlotHudPanelTests.SaveBookFocusStartsInThePanelAndDeleteOrOverwriteDefaultsToCancel",
     },
+    "Assets/Game/Tests/Editor/RpgLazyEffectHostTests.cs": {
+        "GlobalHostEntryPointsCreateNothingWhileQuittingInPlayMode":
+            "Rpg.Tests.Editor.RpgLazyEffectHostTests.GlobalHostEntryPointsCreateNothingWhileQuittingInPlayMode",
+    },
     "Assets/Game/Tests/Editor/RpgMapTravelItineraryHudPanelTests.cs": {
         "TravelItineraryHudPanel_DirectionalFocusStaysInPanelAndReturnsOnClose":
             "Rpg.Tests.Editor.RpgMapTravelItineraryHudPanelTests.TravelItineraryHudPanel_DirectionalFocusStaysInPanelAndReturnsOnClose",
