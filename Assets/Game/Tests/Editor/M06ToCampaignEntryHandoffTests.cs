@@ -124,6 +124,7 @@ namespace Rpg.Tests.Editor
             var cameraGo = new GameObject("M06ToCampaignCamera", typeof(Camera));
             cameraGo.transform.SetParent(root.transform, false);
             var camera = cameraGo.GetComponent<Camera>();
+            camera.orthographic = true;
             var values = new Dictionary<string, int>();
             SeedVerifiedM06(values, M06RescuePlan.OfficialHandover);
             Func<string, int> read = Reader(values);
