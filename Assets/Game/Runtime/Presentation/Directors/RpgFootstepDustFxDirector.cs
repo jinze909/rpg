@@ -325,7 +325,7 @@ namespace Rpg.Runtime
                 return;
             }
 
-            float dt = Mathf.Max(0f, SanitizeFinite(deltaTime, 0f));
+            float dt = Mathf.Max(0f, RpgPresentationMath.SanitizeFinite(deltaTime, 0f));
             bool anyActive = false;
 
             for (int i = 0; i < _pool.Count; i++)
@@ -395,14 +395,14 @@ namespace Rpg.Runtime
 
             if (_canvasRoot != null)
             {
-                DestroySafe(_canvasRoot);
+                RpgPresentationMath.DestroySafe(_canvasRoot);
                 _canvasRoot = null;
                 _canvas = null;
             }
 
             if (_puffTexture != null)
             {
-                DestroySafe(_puffTexture);
+                RpgPresentationMath.DestroySafe(_puffTexture);
                 _puffTexture = null;
             }
         }
@@ -509,28 +509,6 @@ namespace Rpg.Runtime
             return !(float.IsNaN(value.x) || float.IsInfinity(value.x) ||
                      float.IsNaN(value.y) || float.IsInfinity(value.y) ||
                      float.IsNaN(value.z) || float.IsInfinity(value.z));
-        }
-
-        private static float SanitizeFinite(float value, float fallback)
-        {
-            return float.IsNaN(value) || float.IsInfinity(value) ? fallback : value;
-        }
-
-        private static void DestroySafe(UnityEngine.Object obj)
-        {
-            if (obj == null)
-            {
-                return;
-            }
-
-            if (Application.isPlaying)
-            {
-                UnityEngine.Object.Destroy(obj);
-            }
-            else
-            {
-                UnityEngine.Object.DestroyImmediate(obj);
-            }
         }
     }
 }

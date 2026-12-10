@@ -584,13 +584,6 @@ namespace Rpg.Runtime
                 zoneLabel == null || promptLabel == null || feedbackLabel == null;
         }
 
-        private static void DestroySafe(UnityEngine.Object obj)
-        {
-            if (obj == null) return;
-            if (Application.isPlaying) UnityEngine.Object.Destroy(obj);
-            else UnityEngine.Object.DestroyImmediate(obj);
-        }
-
         public void Dispose()
         {
             if (disposed) return;
@@ -611,7 +604,7 @@ namespace Rpg.Runtime
             LockBreakHud.Dispose();
             MapRenderer.Dispose();
             RpgUiTheme.SafeDestroyCanvas(hudCanvasObject);
-            DestroySafe(hostRoot);
+            RpgPresentationMath.DestroySafe(hostRoot);
         }
     }
 }

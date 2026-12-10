@@ -398,20 +398,13 @@ namespace Rpg.Runtime
                 !float.IsNaN(v.y) && !float.IsInfinity(v.y);
         }
 
-        private static void DestroySafe(UnityEngine.Object obj)
-        {
-            if (obj == null) return;
-            if (Application.isPlaying) UnityEngine.Object.Destroy(obj);
-            else UnityEngine.Object.DestroyImmediate(obj);
-        }
-
         public void Dispose()
         {
             if (disposed) return;
             disposed = true;
             landmarkPins.Clear();
-            DestroySafe(rootObject);
-            DestroySafe(minimapTexture);
+            RpgPresentationMath.DestroySafe(rootObject);
+            RpgPresentationMath.DestroySafe(minimapTexture);
         }
     }
 }

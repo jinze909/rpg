@@ -149,7 +149,7 @@ namespace Rpg.Runtime
                 return;
             }
 
-            float dt = Mathf.Clamp(SanitizeFinite(deltaTime, 0f), 0f, 0.25f);
+            float dt = Mathf.Clamp(RpgPresentationMath.SanitizeFinite(deltaTime, 0f), 0f, 0.25f);
             if (!string.Equals(_appliedLanguage, RpgUiLocalization.Language, StringComparison.Ordinal))
             {
                 RefreshAppearance(viewportWidth);
@@ -225,7 +225,7 @@ namespace Rpg.Runtime
 
         public static float LayoutPlateWidth(float screenWidth)
         {
-            float safeScreen = SanitizeFinite(screenWidth, 320f);
+            float safeScreen = RpgPresentationMath.SanitizeFinite(screenWidth, 320f);
             if (safeScreen <= 0f)
             {
                 return DefaultPlateWidth;
@@ -243,7 +243,7 @@ namespace Rpg.Runtime
 
             if (_canvasRoot != null)
             {
-                DestroySafe(_canvasRoot);
+                RpgPresentationMath.DestroySafe(_canvasRoot);
                 _canvasRoot = null;
                 _canvas = null;
                 _canvasGroup = null;
@@ -258,7 +258,7 @@ namespace Rpg.Runtime
             {
                 if (kvp.Value != null)
                 {
-                    DestroySafe(kvp.Value);
+                    RpgPresentationMath.DestroySafe(kvp.Value);
                 }
             }
 
@@ -495,28 +495,6 @@ namespace Rpg.Runtime
             tex.SetPixels(pixels);
             tex.Apply(false, false);
             _crestTextures[kind] = tex;
-        }
-
-        private static float SanitizeFinite(float value, float fallback)
-        {
-            return float.IsNaN(value) || float.IsInfinity(value) ? fallback : value;
-        }
-
-        private static void DestroySafe(UnityEngine.Object obj)
-        {
-            if (obj == null)
-            {
-                return;
-            }
-
-            if (Application.isPlaying)
-            {
-                UnityEngine.Object.Destroy(obj);
-            }
-            else
-            {
-                UnityEngine.Object.DestroyImmediate(obj);
-            }
         }
     }
 }

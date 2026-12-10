@@ -432,7 +432,7 @@ namespace Rpg.Runtime
                 if (row != null)
                 {
                     row.SetActive(false);
-                    DestroySafe(row);
+                    RpgPresentationMath.DestroySafe(row);
                 }
             }
 
@@ -450,7 +450,7 @@ namespace Rpg.Runtime
             _disposed = true;
             _visible = false;
             ClearRows();
-            DestroySafe(_rootObject);
+            RpgPresentationMath.DestroySafe(_rootObject);
         }
 
         private static GameObject CreateBox(
@@ -543,23 +543,6 @@ namespace Rpg.Runtime
                 interactable ? new Color(0.88f, 0.96f, 1f, 1f) : new Color(0.56f, 0.58f, 0.62f, 1f));
             txt.text = label;
             return btn;
-        }
-
-        private static void DestroySafe(UnityEngine.Object obj)
-        {
-            if (obj == null)
-            {
-                return;
-            }
-
-            if (Application.isPlaying)
-            {
-                UnityEngine.Object.Destroy(obj);
-            }
-            else
-            {
-                UnityEngine.Object.DestroyImmediate(obj);
-            }
         }
     }
 }

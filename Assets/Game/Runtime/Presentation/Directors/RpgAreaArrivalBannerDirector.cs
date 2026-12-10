@@ -397,7 +397,7 @@ namespace Rpg.Runtime
             _isPlayingSequence = false;
             if (_canvasRoot != null)
             {
-                DestroySafe(_canvasRoot);
+                RpgPresentationMath.DestroySafe(_canvasRoot);
                 _canvasRoot = null;
                 _canvas = null;
                 _curtainImage = null;
@@ -411,13 +411,13 @@ namespace Rpg.Runtime
 
             if (_backdropTexture != null)
             {
-                DestroySafe(_backdropTexture);
+                RpgPresentationMath.DestroySafe(_backdropTexture);
                 _backdropTexture = null;
             }
 
             if (_diamondTexture != null)
             {
-                DestroySafe(_diamondTexture);
+                RpgPresentationMath.DestroySafe(_diamondTexture);
                 _diamondTexture = null;
             }
         }
@@ -539,23 +539,6 @@ namespace Rpg.Runtime
             tex.SetPixels(pixels);
             tex.Apply(false, false);
             return tex;
-        }
-
-        private static void DestroySafe(UnityEngine.Object obj)
-        {
-            if (obj == null)
-            {
-                return;
-            }
-
-            if (Application.isPlaying)
-            {
-                UnityEngine.Object.Destroy(obj);
-            }
-            else
-            {
-                UnityEngine.Object.DestroyImmediate(obj);
-            }
         }
     }
 }

@@ -320,7 +320,7 @@ namespace Rpg.Runtime
                 RefreshVisuals();
             }
 
-            float dt = Mathf.Max(0f, SanitizeFinite(deltaTime, 0f));
+            float dt = Mathf.Max(0f, RpgPresentationMath.SanitizeFinite(deltaTime, 0f));
             _elapsed += dt;
 
             for (int i = 0; i < _activeEntries.Count && i < _slots.Count; i++)
@@ -391,7 +391,7 @@ namespace Rpg.Runtime
             }
 
             float ideal = count * BadgeWidthPx + (count - 1) * BadgeGapPx;
-            float safeScreen = Mathf.Max(0f, SanitizeFinite(screenWidth, 320f));
+            float safeScreen = Mathf.Max(0f, RpgPresentationMath.SanitizeFinite(screenWidth, 320f));
             if (safeScreen <= 0f)
             {
                 return ideal;
@@ -409,7 +409,7 @@ namespace Rpg.Runtime
 
             if (_canvasRoot != null)
             {
-                DestroySafe(_canvasRoot);
+                RpgPresentationMath.DestroySafe(_canvasRoot);
                 _canvasRoot = null;
                 _canvas = null;
                 _rowRect = null;
@@ -419,7 +419,7 @@ namespace Rpg.Runtime
             {
                 if (kvp.Value != null)
                 {
-                    DestroySafe(kvp.Value);
+                    RpgPresentationMath.DestroySafe(kvp.Value);
                 }
             }
 
@@ -593,28 +593,6 @@ namespace Rpg.Runtime
         private static bool IsBattleActive()
         {
             return RpgBattleActivity.AnyBattleInProgress();
-        }
-
-        private static float SanitizeFinite(float value, float fallback)
-        {
-            return float.IsNaN(value) || float.IsInfinity(value) ? fallback : value;
-        }
-
-        private static void DestroySafe(UnityEngine.Object obj)
-        {
-            if (obj == null)
-            {
-                return;
-            }
-
-            if (Application.isPlaying)
-            {
-                UnityEngine.Object.Destroy(obj);
-            }
-            else
-            {
-                UnityEngine.Object.DestroyImmediate(obj);
-            }
         }
     }
 }

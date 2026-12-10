@@ -517,7 +517,7 @@ namespace Rpg.Runtime
 
                 if (fx.Elapsed >= fx.Duration)
                 {
-                    DestroySafe(fx.Root);
+                    RpgPresentationMath.DestroySafe(fx.Root);
                     effects.RemoveAt(i);
                 }
             }
@@ -618,19 +618,12 @@ namespace Rpg.Runtime
             recoils.Clear();
         }
 
-        private static void DestroySafe(UnityEngine.Object obj)
-        {
-            if (obj == null) return;
-            if (Application.isPlaying) Destroy(obj);
-            else DestroyImmediate(obj);
-        }
-
         private void OnDestroy()
         {
             RestorePulsedButton();
             RestoreAllRecoils();
             for (int i = 0; i < effects.Count; i++)
-                DestroySafe(effects[i]?.Root);
+                RpgPresentationMath.DestroySafe(effects[i]?.Root);
             effects.Clear();
             RpgUiTheme.SafeDestroyCanvas(canvasObject);
             if (instance == this)

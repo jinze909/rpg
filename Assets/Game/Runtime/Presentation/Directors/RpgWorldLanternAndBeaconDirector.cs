@@ -263,7 +263,7 @@ namespace Rpg.Runtime
                 LanternEntry entry = _lanterns[i];
                 if (entry.Target == null || entry.VisualObject == null)
                 {
-                    if (entry.VisualObject != null) DestroySafe(entry.VisualObject);
+                    if (entry.VisualObject != null) RpgPresentationMath.DestroySafe(entry.VisualObject);
                     _lanterns.RemoveAt(i);
                     continue;
                 }
@@ -299,7 +299,7 @@ namespace Rpg.Runtime
                 ShadowEntry entry = _shadows[i];
                 if (entry.Target == null || entry.VisualObject == null)
                 {
-                    if (entry.VisualObject != null) DestroySafe(entry.VisualObject);
+                    if (entry.VisualObject != null) RpgPresentationMath.DestroySafe(entry.VisualObject);
                     _shadows.RemoveAt(i);
                     continue;
                 }
@@ -330,7 +330,7 @@ namespace Rpg.Runtime
                 BeaconEntry entry = _beacons[i];
                 if (entry.Target == null || entry.VisualObject == null)
                 {
-                    if (entry.VisualObject != null) DestroySafe(entry.VisualObject);
+                    if (entry.VisualObject != null) RpgPresentationMath.DestroySafe(entry.VisualObject);
                     _beacons.RemoveAt(i);
                     continue;
                 }
@@ -368,17 +368,17 @@ namespace Rpg.Runtime
         {
             for (int i = 0; i < _lanterns.Count; i++)
             {
-                if (_lanterns[i].VisualObject != null) DestroySafe(_lanterns[i].VisualObject);
+                if (_lanterns[i].VisualObject != null) RpgPresentationMath.DestroySafe(_lanterns[i].VisualObject);
             }
 
             for (int i = 0; i < _shadows.Count; i++)
             {
-                if (_shadows[i].VisualObject != null) DestroySafe(_shadows[i].VisualObject);
+                if (_shadows[i].VisualObject != null) RpgPresentationMath.DestroySafe(_shadows[i].VisualObject);
             }
 
             for (int i = 0; i < _beacons.Count; i++)
             {
-                if (_beacons[i].VisualObject != null) DestroySafe(_beacons[i].VisualObject);
+                if (_beacons[i].VisualObject != null) RpgPresentationMath.DestroySafe(_beacons[i].VisualObject);
             }
 
             _lanterns.Clear();
@@ -388,7 +388,7 @@ namespace Rpg.Runtime
 
             if (_worldVisualsRoot != null)
             {
-                DestroySafe(_worldVisualsRoot.gameObject);
+                RpgPresentationMath.DestroySafe(_worldVisualsRoot.gameObject);
                 _worldVisualsRoot = null;
             }
 
@@ -694,25 +694,8 @@ namespace Rpg.Runtime
                 return;
             }
 
-            DestroySafe(asset);
+            RpgPresentationMath.DestroySafe(asset);
             asset = null;
-        }
-
-        private static void DestroySafe(UnityEngine.Object obj)
-        {
-            if (obj == null)
-            {
-                return;
-            }
-
-            if (Application.isPlaying)
-            {
-                UnityEngine.Object.Destroy(obj);
-            }
-            else
-            {
-                UnityEngine.Object.DestroyImmediate(obj);
-            }
         }
     }
 }

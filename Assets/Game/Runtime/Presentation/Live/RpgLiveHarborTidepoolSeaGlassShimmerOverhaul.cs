@@ -148,7 +148,7 @@ namespace Rpg.Runtime
 
             _tidepoolAnchor = null;
             _hasTidepoolAnchor = false;
-            _anchorWorld = SnapToPixelGrid(anchorWorld);
+            _anchorWorld = RpgPresentationMath.SnapToPixelGrid(anchorWorld);
             _shimmerTimeSeconds = 0f;
             _isShimmerActive = true;
 
@@ -168,7 +168,7 @@ namespace Rpg.Runtime
 
             _tidepoolAnchor = tidepoolAnchor;
             _hasTidepoolAnchor = true;
-            _anchorWorld = SnapToPixelGrid(tidepoolAnchor.position);
+            _anchorWorld = RpgPresentationMath.SnapToPixelGrid(tidepoolAnchor.position);
             _shimmerTimeSeconds = 0f;
             _isShimmerActive = true;
 
@@ -191,7 +191,7 @@ namespace Rpg.Runtime
                     return;
                 }
 
-                _anchorWorld = SnapToPixelGrid(_tidepoolAnchor.position);
+                _anchorWorld = RpgPresentationMath.SnapToPixelGrid(_tidepoolAnchor.position);
             }
 
             if (deltaTime > 0f)
@@ -214,14 +214,6 @@ namespace Rpg.Runtime
         public static float SnapScalar(float value)
         {
             return Mathf.Round(value * PixelsPerUnit) / PixelsPerUnit;
-        }
-
-        public static Vector3 SnapToPixelGrid(Vector3 position)
-        {
-            return new Vector3(
-                SnapScalar(position.x),
-                SnapScalar(position.y),
-                position.z);
         }
 
         public static void ReleaseCachedSprites()
@@ -313,7 +305,7 @@ namespace Rpg.Runtime
 
                     Vector2 baseOffset = s_glintOffsets[i];
                     float bobY = Mathf.Sin((timeSeconds * 2.1f) + (i * 1.3f)) * 0.0625f;
-                    renderer.transform.position = SnapToPixelGrid(new Vector3(
+                    renderer.transform.position = RpgPresentationMath.SnapToPixelGrid(new Vector3(
                         _anchorWorld.x + baseOffset.x,
                         _anchorWorld.y + baseOffset.y + bobY,
                         _anchorWorld.z));

@@ -137,7 +137,7 @@ namespace Rpg.Runtime
 
             _targetAnchor = null;
             _hasTargetAnchor = false;
-            _originWorld = SnapToPixelGrid(worldOrigin);
+            _originWorld = RpgPresentationMath.SnapToPixelGrid(worldOrigin);
             _activeDurationSeconds = Mathf.Max(0.12f, durationSeconds);
             _elapsedSeconds = 0f;
             _isEffectActive = true;
@@ -158,7 +158,7 @@ namespace Rpg.Runtime
 
             _targetAnchor = target;
             _hasTargetAnchor = true;
-            _originWorld = SnapToPixelGrid(target.position);
+            _originWorld = RpgPresentationMath.SnapToPixelGrid(target.position);
             _activeDurationSeconds = Mathf.Max(0.12f, durationSeconds);
             _elapsedSeconds = 0f;
             _isEffectActive = true;
@@ -182,7 +182,7 @@ namespace Rpg.Runtime
                     return;
                 }
 
-                _originWorld = SnapToPixelGrid(_targetAnchor.position);
+                _originWorld = RpgPresentationMath.SnapToPixelGrid(_targetAnchor.position);
             }
 
             if (deltaTime > 0f)
@@ -216,14 +216,6 @@ namespace Rpg.Runtime
         public static float SnapScalar(float value)
         {
             return Mathf.Round(value * PixelsPerUnit) / PixelsPerUnit;
-        }
-
-        public static Vector3 SnapToPixelGrid(Vector3 position)
-        {
-            return new Vector3(
-                SnapScalar(position.x),
-                SnapScalar(position.y),
-                position.z);
         }
 
         public static void ReleaseCachedSprites()
@@ -348,7 +340,7 @@ namespace Rpg.Runtime
                         _originWorld.x + (Mathf.Cos(baseAngle) * radius),
                         _originWorld.y + (Mathf.Sin(baseAngle) * radius * 0.55f) + riseY,
                         _originWorld.z);
-                    renderer.transform.position = SnapToPixelGrid(sparkWorld);
+                    renderer.transform.position = RpgPresentationMath.SnapToPixelGrid(sparkWorld);
 
                     float twinkle = 0.60f + (0.40f * Mathf.Sin((t * 14f) + (i * 1.15f)));
                     renderer.color = (i % 2 == 0)
